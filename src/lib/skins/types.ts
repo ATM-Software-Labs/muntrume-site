@@ -81,6 +81,14 @@ export type PatternStyle =
   | "iracing-blade-06"
   | "iracing-rally-07"
   | "iracing-factory-08"
+  | "neon-vector"
+  | "speed-lines-pro"
+  | "rothmans-classic"
+  | "castrol-wave"
+  | "marlboro-chevron"
+  | "night-spec-24h"
+  | "rear-fade"
+  | "carbon-hood-roof"
   | "freeform"
   // Legacy aliases kept for backwards compatibility with saved presets
   | "endurance"
@@ -94,6 +102,15 @@ export type PatternStyle =
   | "heritage-gulf"
   | "factory-chevron"
   | "lightning-drift";
+
+export interface LayerGroupVisibility {
+  base: boolean;
+  stripes: boolean;
+  accents: boolean;
+  specMap: boolean;
+  numbers: boolean;
+  sponsors: boolean;
+}
 
 export type SurfaceTexture = "none" | "carbon" | "hex-mesh" | "speed-lines" | "metallic-flake";
 
@@ -171,6 +188,7 @@ export interface SkinDesignState {
   numberMode?: NumberPlateMode;
   zones: Record<ZoneKey, ZoneRect>;
   zoneOverrides?: Partial<Record<ZoneKey, ZonePaintOverride>>;
+  layerVisibility?: Partial<LayerGroupVisibility>;
   importedSkinFilter?: { hue: number; sat: number; bright: number };
   decals: DecalLayer[];
   strokes?: BrushStroke[];

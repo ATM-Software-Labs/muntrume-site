@@ -1084,6 +1084,155 @@ function drawPatternCore(
     ctx.fillRect(0, size * 0.10, size, size * 0.025);
     ctx.fillStyle = palette.detail;
     ctx.fillRect(0, size * 0.822, size, size * 0.01);
+  } else if (pattern === "neon-vector") {
+    // Esports #15: Neon Vector (geometric cyber vectors on dark/primary base)
+    ctx.fillStyle = palette.primary;
+    ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = secColor;
+    ctx.beginPath();
+    ctx.moveTo(0, size * 0.30);
+    ctx.lineTo(size * 0.54, size * 0.50);
+    ctx.lineTo(0, size * 0.70);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = palette.accent;
+    ctx.lineWidth = Math.max(2, size * 0.014);
+    for (const off of [-0.14, 0, 0.14]) {
+      ctx.beginPath();
+      ctx.moveTo(size * 0.08, size * (0.24 + off));
+      ctx.lineTo(size * 0.62, size * (0.50 + off * 0.5));
+      ctx.lineTo(size * 0.96, size * (0.20 + off));
+      ctx.stroke();
+    }
+    ctx.strokeStyle = palette.detail;
+    ctx.lineWidth = Math.max(1.5, size * 0.006);
+    ctx.beginPath();
+    ctx.moveTo(0, size * 0.50);
+    ctx.lineTo(size, size * 0.50);
+    ctx.stroke();
+  } else if (pattern === "speed-lines-pro") {
+    // Esports #18: Speed Lines (high-velocity parallel aero streaks)
+    const g = ctx.createLinearGradient(0, 0, size, 0);
+    g.addColorStop(0, palette.primary);
+    g.addColorStop(0.7, secColor);
+    g.addColorStop(1, palette.primary);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+    let seed = 7331;
+    const rand = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+    for (let i = 0; i < 38; i++) {
+      const y = rand() * size;
+      const x0 = rand() * size * 0.65;
+      const len = size * (0.18 + rand() * 0.42);
+      const h = Math.max(2, size * (0.004 + rand() * 0.012));
+      ctx.fillStyle = i % 3 === 0 ? palette.detail : palette.accent;
+      ctx.globalAlpha = 0.35 + rand() * 0.55;
+      ctx.fillRect(x0, y, len, h);
+    }
+    ctx.globalAlpha = 1;
+  } else if (pattern === "rothmans-classic") {
+    // Heritage #25: Rothmans Classic (upper/lower two-tone separated by gold/red twin fillets)
+    ctx.fillStyle = palette.primary;
+    ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = secColor;
+    ctx.fillRect(0, size * 0.34, size, size * 0.32);
+    ctx.fillStyle = palette.accent;
+    ctx.fillRect(0, size * 0.312, size, size * 0.022);
+    ctx.fillRect(0, size * 0.666, size, size * 0.022);
+    ctx.fillStyle = palette.detail;
+    ctx.fillRect(0, size * 0.296, size, size * 0.011);
+    ctx.fillRect(0, size * 0.693, size, size * 0.011);
+  } else if (pattern === "castrol-wave") {
+    // Heritage #26: Castrol Wave (sweeping twin S-curves)
+    ctx.fillStyle = palette.primary;
+    ctx.fillRect(0, 0, size, size);
+    const drawWave = (yShift: number, thick: number, col: string) => {
+      ctx.save();
+      ctx.strokeStyle = col;
+      ctx.lineWidth = size * thick;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-size * 0.05, size * (0.62 + yShift));
+      ctx.bezierCurveTo(
+        size * 0.32,
+        size * (0.20 + yShift),
+        size * 0.66,
+        size * (0.84 + yShift),
+        size * 1.05,
+        size * (0.34 + yShift),
+      );
+      ctx.stroke();
+      ctx.restore();
+    };
+    drawWave(-0.045, 0.065, secColor);
+    drawWave(0.035, 0.055, palette.accent);
+    drawWave(0.09, 0.016, palette.detail);
+  } else if (pattern === "marlboro-chevron") {
+    // Heritage #27: Classic Formula / GT Sharp V-Chevron Nose & Tail
+    ctx.fillStyle = palette.primary;
+    ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = secColor;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(size * 0.38, 0);
+    ctx.lineTo(size * 0.62, size * 0.50);
+    ctx.lineTo(size * 0.38, size);
+    ctx.lineTo(0, size);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = palette.accent;
+    ctx.lineWidth = Math.max(3, size * 0.018);
+    ctx.beginPath();
+    ctx.moveTo(size * 0.40, 0);
+    ctx.lineTo(size * 0.64, size * 0.50);
+    ctx.lineTo(size * 0.40, size);
+    ctx.stroke();
+  } else if (pattern === "night-spec-24h") {
+    // Endurance #28: 24h Night Spec (dark stealth base with high-vis reflective safety perimeter & diagonal beams)
+    const g = ctx.createLinearGradient(0, 0, size, size);
+    g.addColorStop(0, palette.primary);
+    g.addColorStop(1, secColor);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+    drawCarbonPattern(ctx, 0, 0, size, size, size / 120);
+    ctx.strokeStyle = palette.accent;
+    ctx.lineWidth = Math.max(3, size * 0.014);
+    ctx.strokeRect(size * 0.03, size * 0.03, size * 0.94, size * 0.94);
+    ctx.fillStyle = palette.accent;
+    for (let i = 0; i < 6; i++) {
+      const x = size * (0.22 + i * 0.11);
+      ctx.beginPath();
+      ctx.moveTo(x, size * 0.14);
+      ctx.lineTo(x + size * 0.045, size * 0.14);
+      ctx.lineTo(x - size * 0.03, size * 0.86);
+      ctx.lineTo(x - size * 0.075, size * 0.86);
+      ctx.closePath();
+      ctx.fill();
+    }
+  } else if (pattern === "rear-fade") {
+    // Endurance #31: Rear Fade (smooth front-to-rear multi-stop fade with crisp micro-dots)
+    const g = ctx.createLinearGradient(0, 0, size, 0);
+    g.addColorStop(0, palette.primary);
+    g.addColorStop(0.46, palette.primary);
+    g.addColorStop(0.76, palette.accent);
+    g.addColorStop(1, secColor);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+    drawHalftoneDots(ctx, size, secColor, 0, 32);
+  } else if (pattern === "carbon-hood-roof") {
+    // Pro #32: Full Carbon Hood & Roof over painted body + accent pinstripes
+    ctx.fillStyle = palette.primary;
+    ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = "#11161f";
+    ctx.fillRect(0, size * 0.36, size * 0.72, size * 0.30);
+    drawCarbonPattern(ctx, 0, size * 0.36, size * 0.72, size * 0.30, Math.max(6, size / 128));
+    ctx.fillStyle = palette.accent;
+    ctx.fillRect(0, size * 0.348, size * 0.73, size * 0.012);
+    ctx.fillRect(0, size * 0.66, size * 0.73, size * 0.012);
+    ctx.fillRect(size * 0.72, size * 0.348, size * 0.012, size * 0.324);
   }
 
   if (carbonBase && pattern !== "carbon-exposed") {
@@ -1099,16 +1248,49 @@ function drawPatternGeometry(
   size: number,
   psdPatternCanvas?: HTMLCanvasElement | null,
 ): void {
+  const vis = state.layerVisibility;
+  if (vis?.base === false) {
+    ctx.fillStyle = "#0b0f17";
+    ctx.fillRect(0, 0, size, size);
+    return;
+  }
+  const effectivePattern: PatternStyle = vis?.stripes === false ? "solid-factory" : state.pattern;
+  const effectivePalette: PaletteConfig =
+    vis?.accents === false
+      ? {
+          ...state.palette,
+          accent: state.palette.secondary,
+          detail: state.palette.secondary,
+        }
+      : state.palette;
   drawPatternCore(
     ctx,
-    state.pattern,
-    state.palette,
+    effectivePattern,
+    effectivePalette,
     size,
     state.spec.finish === "carbon" || state.spec.carbonAccent,
     state.surfaceTexture,
     psdPatternCanvas,
     state.psdPatternName,
   );
+  // On actual car renders with carbon-hood-roof, also stamp exact hood + roof UV zones in 2x2 twill carbon
+  if (effectivePattern === "carbon-hood-roof") {
+    for (const zk of ["hood", "roof"] as ZoneKey[]) {
+      const z = state.zones[zk];
+      if (!z) continue;
+      const r = zonePx(z, size);
+      ctx.save();
+      ctx.fillStyle = "#10151e";
+      ctx.fillRect(r.x, r.y, r.w, r.h);
+      drawCarbonPattern(ctx, r.x, r.y, r.w, r.h, Math.max(6, size / 128));
+      if (vis?.accents !== false) {
+        ctx.strokeStyle = state.palette.accent;
+        ctx.lineWidth = Math.max(2, size * 0.003);
+        ctx.strokeRect(r.x, r.y, r.w, r.h);
+      }
+      ctx.restore();
+    }
+  }
 }
 
 /**
@@ -1147,7 +1329,7 @@ function drawDriverNumbers(
   // Never paint synthetic driver names or roof/hood numbers by default.
   // In official Sim-Stamped mode iRacing renders numbers on the official IMSA/GT3 plates.
   // Only in explicit Custom Number mode do we stamp the number inside the exact IMSA/GT3 side plates.
-  if (effectiveMode !== "custom-number") {
+  if (effectiveMode !== "custom-number" || state.layerVisibility?.numbers === false) {
     return;
   }
 
@@ -1243,7 +1425,41 @@ function resolveVisibleDecalColor(
   return { color: desiredHex || "#ffffff", bgLum, adjusted: false };
 }
 
+function resolveZoneUsableSpanPx(
+  state: SkinDesignState,
+  posX: number,
+  posY: number,
+  rotDeg: number,
+  size: number,
+  zoneHint?: ZoneKey,
+): { maxSpanPx: number; zone: ZoneRect | null } {
+  let targetZone: ZoneRect | null = zoneHint ? state.zones[zoneHint] ?? null : null;
+  if (!targetZone) {
+    for (const z of Object.values(state.zones)) {
+      if (z.restricted) continue;
+      if (posX >= z.x && posX <= z.x + z.w && posY >= z.y && posY <= z.y + z.h) {
+        targetZone = z;
+        break;
+      }
+    }
+  }
+  if (!targetZone) {
+    return { maxSpanPx: size * 0.85, zone: null };
+  }
+  const rad = (rotDeg * Math.PI) / 180;
+  const absCos = Math.abs(Math.cos(rad));
+  const absSin = Math.abs(Math.sin(rad));
+  // Effective usable axis along the decal's reading direction (85% strict ceiling)
+  const rawPanelSpan = absSin > absCos ? targetZone.h * size : targetZone.w * size;
+  const safetyFactor = targetZone.key === "frontBumper" ? 0.78 : 0.85;
+  return {
+    maxSpanPx: Math.max(size * 0.06, rawPanelSpan * safetyFactor),
+    zone: targetZone,
+  };
+}
+
 async function drawDecals(ctx: CanvasRenderingContext2D, state: SkinDesignState, size: number, selectedDecalId?: string | null, forExport?: boolean, for3dPreview = false): Promise<void> {
+  if (state.layerVisibility?.sponsors === false) return;
   // Always draw full-UV official sheets underneath user logos/URLs so user text & muntru.me sit cleanly on top
   const orderedDecals = [...state.decals].sort((a, b) => {
     const aSheet = a.id.startsWith("official-uv-") && a.scale >= 0.95 ? 0 : 1;
@@ -1284,9 +1500,29 @@ async function drawDecals(ctx: CanvasRenderingContext2D, state: SkinDesignState,
 
     for (let idx = 0; idx < positions.length; idx++) {
       const pos = positions[idx];
-      const cx = pos.x * size;
-      const cy = pos.y * size;
-      const drawW = decal.scale * size;
+      const { maxSpanPx, zone: activeZone } = isFullUvSheet
+        ? { maxSpanPx: size, zone: null }
+        : resolveZoneUsableSpanPx(state, pos.x, pos.y, pos.rot, size, idx === 0 ? decal.zoneHint : undefined);
+      const drawW = isFullUvSheet ? decal.scale * size : Math.min(decal.scale * size, maxSpanPx);
+
+      // Keep center safely inside panel boundaries so first/last letters never clip at UV seams
+      let cx = pos.x * size;
+      let cy = pos.y * size;
+      if (!isFullUvSheet && activeZone && decal.id.startsWith("mmt-slot-")) {
+        const rad = (pos.rot * Math.PI) / 180;
+        const halfHoriz = (Math.abs(Math.cos(rad)) * drawW * 0.5) + (Math.abs(Math.sin(rad)) * drawW * 0.16);
+        const halfVert = (Math.abs(Math.sin(rad)) * drawW * 0.5) + (Math.abs(Math.cos(rad)) * drawW * 0.16);
+        const zx0 = activeZone.x * size;
+        const zx1 = (activeZone.x + activeZone.w) * size;
+        const zy0 = activeZone.y * size;
+        const zy1 = (activeZone.y + activeZone.h) * size;
+        if (zx1 - zx0 > halfHoriz * 2) {
+          cx = Math.max(zx0 + halfHoriz, Math.min(zx1 - halfHoriz, cx));
+        }
+        if (zy1 - zy0 > halfVert * 2) {
+          cy = Math.max(zy0 + halfVert, Math.min(zy1 - halfVert, cy));
+        }
+      }
 
       ctx.save();
       ctx.globalAlpha = Math.max(0.05, Math.min(1, decal.opacity));
@@ -1328,17 +1564,24 @@ async function drawDecals(ctx: CanvasRenderingContext2D, state: SkinDesignState,
       } else if (decal.kind === "text") {
         const fontFam = getFontFamily(state.fontStyle);
         const labelText = decal.text || decal.name;
-        const fontSize = Math.max(12, Math.round(drawW * 0.24));
+        const maxTextW = Math.min(drawW, maxSpanPx);
+        let fontSize = Math.max(11, Math.round(drawW * 0.24));
         ctx.font = `800 ${fontSize}px ${fontFam}`;
+        let measured = ctx.measureText(labelText).width;
+        // Auto-fit font size via ctx.measureText so text NEVER exceeds 85% of usable panel width
+        if (measured > maxTextW * 0.92 && measured > 1) {
+          fontSize = Math.max(10, Math.floor(fontSize * ((maxTextW * 0.92) / measured)));
+          ctx.font = `800 ${fontSize}px ${fontFam}`;
+          measured = ctx.measureText(labelText).width;
+        }
         drawH = fontSize * 1.28;
         // Seamless paint-matched backing strip for custom web URLs / rear bumper text
         // so racing stripes or stock manufacturer URLs (e.g. bmw-m.com) never strike through the text
         let textColor = vis.color;
         if (decal.id.includes("team-web") || decal.zoneHint === "rearBumper") {
-          const metrics = ctx.measureText(labelText);
-          const padX = Math.max(10, fontSize * 0.55);
-          const padY = Math.max(6, fontSize * 0.32);
-          const boxW = Math.max(drawW * 0.9, metrics.width + padX * 2);
+          const padX = Math.max(8, fontSize * 0.48);
+          const padY = Math.max(5, fontSize * 0.30);
+          const boxW = Math.min(maxSpanPx, Math.max(drawW * 0.85, measured + padX * 2));
           const boxH = fontSize + padY * 2;
           const pillBg = state.palette.primary || "#0f1722";
           ctx.fillStyle = pillBg;
@@ -1781,6 +2024,12 @@ export function renderSpecMapToCanvas(canvas: HTMLCanvasElement, state: SkinDesi
   }
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
   if (!ctx) throw new Error("No se pudo obtener contexto Canvas 2D para Spec Map.");
+
+  if (state.layerVisibility?.specMap === false) {
+    ctx.fillStyle = "rgb(30, 36, 235)";
+    ctx.fillRect(0, 0, size, size);
+    return;
+  }
 
   const r = Math.round((state.spec.metallic / 100) * 255);
   const g = Math.round((state.spec.roughness / 100) * 255);

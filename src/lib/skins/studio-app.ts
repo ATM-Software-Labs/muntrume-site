@@ -375,6 +375,24 @@ export function initSkinsStudio(): void {
     }
   }
 
+  function syncLocalModelOption(savedFilename: string | null): void {
+    const glSel = byId<HTMLSelectElement>("skGlModelSelect");
+    if (!glSel) return;
+    let localOpt = glSel.querySelector<HTMLOptionElement>('option[value="local-idb"]');
+    if (savedFilename) {
+      if (!localOpt) {
+        localOpt = document.createElement("option");
+        localOpt.value = "local-idb";
+        glSel.insertBefore(localOpt, glSel.firstChild);
+      }
+      localOpt.textContent = `★ Guardado en local (${savedFilename})`;
+      glSel.value = "local-idb";
+    } else {
+      localOpt?.remove();
+      if (glSel.value === "local-idb") glSel.value = "auto";
+    }
+  }
+
   async function restoreSaved3dModelForCar(carSlug: string): Promise<void> {
     const car = getCarById(carSlug);
     const indexed = (carsIndexData?.cars || []).find((c) => c.car_slug === carSlug);
@@ -383,13 +401,15 @@ export function initSkinsStudio(): void {
       const saved = await loadCarModel(carSlug);
       if (state.carId !== carSlug) return;
       if (saved && saved.buffer.byteLength > 0) {
+        syncLocalModelOption(saved.filename);
         await glEngine.loadGltfBuffer(saved.buffer, saved.filename, true);
         glEngine.updateZones(state.zones);
         scheduleRender();
         return;
       }
+      syncLocalModelOption(null);
     } catch {
-      // IndexedDB unavailable or corrupted entry; fall back to clean parametric bodywork
+      syncLocalModelOption(null);
     }
     if (state.carId !== carSlug) return;
     await glEngine.tryLoadCategoryBaseModel(mapCategoryStringToBody(effectiveCategory), carSlug);
@@ -765,7 +785,7 @@ export function initSkinsStudio(): void {
     renderTimer = window.setTimeout(() => {
       renderTimer = null;
       requestAnimationFrame(() => void runRenderFrame());
-    }, isLowPowerDevice ? 115 : 65);
+    }, isLowPowerDevice ? 95 : 16);
   }
 
   function applyUvTransform(): void {
@@ -877,37 +897,45 @@ export function initSkinsStudio(): void {
     updateExportValidation();
   }
 
-  const GALLERY_PATTERNS: Array<{ id: PatternStyle; label: string }> = [
-    { id: "iracing-works-01", label: "#01 Works" },
-    { id: "iracing-gt-02", label: "#02 GT Sweep" },
-    { id: "iracing-enduro-03", label: "#03 Enduro" },
-    { id: "iracing-apex-04", label: "#04 Apex" },
-    { id: "iracing-sprint-05", label: "#05 Sprint" },
-    { id: "iracing-blade-06", label: "#06 Blade" },
-    { id: "iracing-rally-07", label: "#07 Slash" },
-    { id: "iracing-factory-08", label: "#08 Factory" },
-    { id: "solid-factory", label: "Fábrica" },
-    { id: "pearl-shift", label: "Perlado" },
-    { id: "carbon-exposed", label: "Carbono 2×2" },
-    { id: "forged-carbon", label: "Forjado" },
-    { id: "stealth-camo", label: "Proto Camo" },
-    { id: "hex-stealth", label: "Hex Tonal" },
-    { id: "topo-flow", label: "Topo Flow" },
-    { id: "halftone-pro", label: "Halftone" },
-    { id: "brushed-metal", label: "Titanio" },
-    { id: "racing-stripes", label: "Franjas GT" },
-    { id: "tricolor-works", label: "Tricolor" },
-    { id: "checkered-flag", label: "Cuadros GT" },
-    { id: "apex-shards", label: "Apex Shards" },
-    { id: "speed-gradient", label: "Aero Fade" },
-    { id: "grid-circuit", label: "Circuito" },
-    { id: "martini-heritage", label: "Martini GT" },
-    { id: "gulf-classic", label: "Gulf Le Mans" },
-    { id: "jps-pinstripe", label: "JPS Gold" },
-    { id: "dazzle-test", label: "Dazzle Test" },
-    { id: "chevron-works", label: "Chevron Pro" },
-    { id: "endurance-split", label: "24H Split" },
+  const GALLERY_PATTERNS: Array<{ id: PatternStyle; label: string; cat: "gt3" | "esports" | "classic" }> = [
+    // Fábrica & GT3 Pro (#01–#10)
+    { id: "solid-factory", label: "#01 Works Factory", cat: "gt3" },
+    { id: "iracing-gt-02", label: "#02 GT Split", cat: "gt3" },
+    { id: "endurance-split", label: "#03 Enduro Slash", cat: "gt3" },
+    { id: "iracing-sprint-05", label: "#04 Apex Wedge", cat: "gt3" },
+    { id: "iracing-blade-06", label: "#05 Sprint Blade", cat: "gt3" },
+    { id: "racing-stripes", label: "#06 Twin Stripe", cat: "gt3" },
+    { id: "tricolor-works", label: "#07 Squadra Flow", cat: "gt3" },
+    { id: "iracing-rally-07", label: "#08 M-Stripes Line", cat: "gt3" },
+    { id: "checkered-flag", label: "#09 Checkers", cat: "gt3" },
+    { id: "iracing-works-01", label: "#10 Corsa Shield", cat: "gt3" },
+    // Esports & Geométricos (#11–#20)
+    { id: "hex-stealth", label: "#11 Cyber Hex", cat: "esports" },
+    { id: "stealth-camo", label: "#12 Digital Camo", cat: "esports" },
+    { id: "apex-shards", label: "#13 Stealth Shatter", cat: "esports" },
+    { id: "grid-circuit", label: "#14 Circuit Trace", cat: "esports" },
+    { id: "neon-vector", label: "#15 Neon Vector", cat: "esports" },
+    { id: "topo-flow", label: "#16 Aero Vortex", cat: "esports" },
+    { id: "chevron-works", label: "#17 Carbon Chevron", cat: "esports" },
+    { id: "speed-lines-pro", label: "#18 Speed Lines", cat: "esports" },
+    { id: "speed-gradient", label: "#19 Prism Fade", cat: "esports" },
+    { id: "halftone-pro", label: "#20 Tech Grid", cat: "esports" },
+    // Clásicos & Resistencia (#21–#32)
+    { id: "iracing-enduro-03", label: "#21 Le Mans", cat: "classic" },
+    { id: "gulf-classic", label: "#22 Gulf Two-Tone", cat: "classic" },
+    { id: "martini-heritage", label: "#23 Martini Stripes", cat: "classic" },
+    { id: "jps-pinstripe", label: "#24 JPS Gold", cat: "classic" },
+    { id: "rothmans-classic", label: "#25 Rothmans", cat: "classic" },
+    { id: "castrol-wave", label: "#26 Castrol Wave", cat: "classic" },
+    { id: "marlboro-chevron", label: "#27 Marlboro V", cat: "classic" },
+    { id: "night-spec-24h", label: "#28 24h Night Spec", cat: "classic" },
+    { id: "iracing-factory-08", label: "#29 Minimalist Pro", cat: "classic" },
+    { id: "iracing-apex-04", label: "#30 Dual Tone Split", cat: "classic" },
+    { id: "rear-fade", label: "#31 Rear Fade", cat: "classic" },
+    { id: "carbon-hood-roof", label: "#32 Carbon Hood", cat: "classic" },
   ];
+
+  let activePatternCategory: "all" | "gt3" | "esports" | "classic" = "all";
 
   function renderPatternGallery(): void {
     const host = byId<HTMLElement>("skPatternGallery");
@@ -915,7 +943,7 @@ export function initSkinsStudio(): void {
     if (host.childElementCount === 0) {
       host.innerHTML = GALLERY_PATTERNS.map(
         (p) =>
-          `<button type="button" class="sk-pattern-card" data-gallery-pattern="${p.id}" title="${escapeHtml(p.label)}"><canvas width="80" height="48"></canvas><span>${escapeHtml(p.label)}</span></button>`,
+          `<button type="button" class="sk-pattern-card" data-gallery-pattern="${p.id}" data-gallery-cat="${p.cat}" title="${escapeHtml(p.label)}"><canvas width="80" height="48"></canvas><span>${escapeHtml(p.label)}</span></button>`,
       ).join("");
       host.querySelectorAll<HTMLButtonElement>("[data-gallery-pattern]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -935,11 +963,27 @@ export function initSkinsStudio(): void {
     const usingPsdPattern = Boolean(getActivePsdPatternCanvas());
     host.querySelectorAll<HTMLButtonElement>("[data-gallery-pattern]").forEach((btn) => {
       const pat = btn.dataset.galleryPattern as PatternStyle;
+      const cat = btn.dataset.galleryCat;
+      const visible = activePatternCategory === "all" || cat === activePatternCategory;
+      btn.classList.toggle("sk-hidden", !visible);
       btn.classList.toggle("is-active", !usingPsdPattern && state.pattern === pat);
-      const c = btn.querySelector("canvas");
-      if (c) renderPatternThumbnail(c, pat, state.palette, state.surfaceTexture);
+      if (visible) {
+        const c = btn.querySelector("canvas");
+        if (c) renderPatternThumbnail(c, pat, state.palette, state.surfaceTexture);
+      }
     });
   }
+
+  document.querySelectorAll<HTMLButtonElement>("[data-pat-cat]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const cat = btn.dataset.patCat as "all" | "gt3" | "esports" | "classic" | undefined;
+      activePatternCategory = cat || "all";
+      document.querySelectorAll<HTMLButtonElement>("[data-pat-cat]").forEach((b) => {
+        b.classList.toggle("is-active", b.dataset.patCat === activePatternCategory);
+      });
+      renderPatternGallery();
+    });
+  });
 
   function renderPsdPatternSelector(): void {
     const box = byId<HTMLElement>("skPsdPatternsBox");
@@ -1737,9 +1781,12 @@ export function initSkinsStudio(): void {
         state.decals.push(leftLayer, rightLayer);
         selectedDecalId = leftLayer.id;
       } else {
+        const hoodCx = state.zones.hood.x + state.zones.hood.w * 0.5;
+        const roofCx = state.zones.roof.x + state.zones.roof.w * 0.5;
+        const autoTopRot = hoodCx < roofCx - 0.04 ? 90 : hoodCx > roofCx + 0.04 ? -90 : 0;
         const isTopPanel = zk === "hood" || zk === "roof" || zk === "rearBumper";
         const isWebZone = zk === "rearWing" || zk === "frontBumper" || zk === "rearBumper";
-        const sc = Number(Math.min(0.24, Math.max(0.08, Math.min(rect.w, rect.h) * 0.62)).toFixed(3));
+        const sc = Number(Math.min(0.21, Math.max(0.08, Math.min(rect.w, rect.h) * 0.55)).toFixed(3));
         const spot = findFreeDecalSpot(rect.x + rect.w * 0.5, rect.y + rect.h * 0.5, sc, rect);
         const layer: DecalLayer = {
           id: `decal-q-${now}`,
@@ -1750,7 +1797,7 @@ export function initSkinsStudio(): void {
           x: spot.x,
           y: spot.y,
           scale: sc,
-          rotation: isTopPanel ? 90 : 0,
+          rotation: isTopPanel ? autoTopRot : 0,
           opacity: 1,
           mirrorX: false,
           zoneHint: zk,
@@ -1793,7 +1840,9 @@ export function initSkinsStudio(): void {
   document.querySelectorAll<HTMLButtonElement>("[data-res-mode]").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.resolution = (Number(btn.dataset.resMode) === 4096 ? 4096 : 2048) as ResolutionMode;
+      glEngine.disposeDynamicTextures();
       syncControlsFromState();
+      scheduleRender();
       setStatus(
         state.resolution === 4096
           ? "Modo 4096×4096px activado (exportación Ultra HD — usa más memoria al exportar)"
@@ -1861,11 +1910,39 @@ export function initSkinsStudio(): void {
       );
     });
   });
+  async function handleLocal3dModelFile(file: File): Promise<void> {
+    const lower = file.name.toLowerCase();
+    if (lower.endsWith(".glb") || lower.endsWith(".gltf")) {
+      await glEngine.loadGltfFile(file);
+      glEngine.updateZones(state.zones);
+      try {
+        await saveCarModel(state.carId, file);
+        syncLocalModelOption(file.name);
+      } catch {
+        // Non-fatal if IndexedDB quota is full
+      }
+      viewMode = "3d";
+      updateViewModeUI();
+      scheduleRender();
+      setStatus(`Modelo 3D guardado en local (${state.carId}): ${file.name} · Auto-cargará al volver.`, "ok");
+    } else if (lower.endsWith(".obj")) {
+      const text = await file.text();
+      glEngine.loadObjMesh(text, file.name);
+      glEngine.updateZones(state.zones);
+      viewMode = "3d";
+      updateViewModeUI();
+      scheduleRender();
+      setStatus(`Modelo .OBJ local cargado: ${file.name} (solo en tu navegador)`, "ok");
+    } else {
+      throw new Error("Formato no soportado. Arrastra un archivo .GLB, .GLTF o .OBJ.");
+    }
+  }
+
   byId<HTMLSelectElement>("skGlModelSelect")?.addEventListener("change", async (e) => {
     const val = (e.target as HTMLSelectElement).value;
-    if (val === "auto") {
+    if (val === "auto" || val === "local-idb") {
       await restoreSaved3dModelForCar(state.carId);
-      setStatus("Modelo 3D sincronizado automáticamente con el coche seleccionado.", "ok");
+      setStatus("Modelo 3D sincronizado con el coche seleccionado.", "ok");
       return;
     }
     setStatus("Cargando modelo 3D seleccionado...");
@@ -1883,46 +1960,58 @@ export function initSkinsStudio(): void {
     const file = input.files?.[0];
     if (!file) return;
     try {
-      const lower = file.name.toLowerCase();
-      if (lower.endsWith(".glb") || lower.endsWith(".gltf")) {
-        await glEngine.loadGltfFile(file);
-        glEngine.updateZones(state.zones);
-        try {
-          await saveCarModel(state.carId, file);
-        } catch {
-          // Non-fatal if IndexedDB quota is full
-        }
-        viewMode = "3d";
-        updateViewModeUI();
-        scheduleRender();
-        setStatus(`Modelo 3D guardado en caché local (${state.carId}): ${file.name} · Auto-cargará al volver.`, "ok");
-      } else {
-        const text = await file.text();
-        glEngine.loadObjMesh(text, file.name);
-        glEngine.updateZones(state.zones);
-        viewMode = "3d";
-        updateViewModeUI();
-        scheduleRender();
-        setStatus(`Modelo .OBJ local cargado: ${file.name} (solo en tu navegador)`, "ok");
-      }
+      await handleLocal3dModelFile(file);
     } catch (err) {
       setStatus(err instanceof Error ? err.message : "Error cargando modelo 3D (.GLB / .GLTF / .OBJ)", "err");
     } finally {
       input.value = "";
     }
   });
+
+  // Drag & Drop .GLB / .GLTF directly onto the 3D / UV stage with IndexedDB persistence per car_slug
+  const stageDropZone = byId<HTMLElement>("skCanvasWrap");
+  const dropBanner = byId<HTMLElement>("skGlDropBanner");
+  let dragDepth = 0;
+  stageDropZone?.addEventListener("dragenter", (e) => {
+    if (!e.dataTransfer?.types?.includes("Files")) return;
+    e.preventDefault();
+    dragDepth++;
+    dropBanner?.classList.remove("sk-hidden");
+  });
+  stageDropZone?.addEventListener("dragover", (e) => {
+    if (!e.dataTransfer?.types?.includes("Files")) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "copy";
+  });
+  stageDropZone?.addEventListener("dragleave", () => {
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0) dropBanner?.classList.add("sk-hidden");
+  });
+  stageDropZone?.addEventListener("drop", async (e) => {
+    dragDepth = 0;
+    dropBanner?.classList.add("sk-hidden");
+    const file = e.dataTransfer?.files?.[0];
+    if (!file) return;
+    const lower = file.name.toLowerCase();
+    if (lower.endsWith(".glb") || lower.endsWith(".gltf") || lower.endsWith(".obj")) {
+      e.preventDefault();
+      try {
+        await handleLocal3dModelFile(file);
+      } catch (err) {
+        setStatus(err instanceof Error ? err.message : "Error al soltar modelo 3D", "err");
+      }
+    }
+  });
+
   byId<HTMLButtonElement>("skGlResetMesh")?.addEventListener("click", async () => {
     try {
       await deleteCarModel(state.carId);
+      syncLocalModelOption(null);
     } catch {
       // Ignore IndexedDB error
     }
-    const car = getCarById(state.carId);
-    glEngine.resetToProofingBuck();
-    glEngine.setCategory(mapCategoryStringToBody(car.category));
-    glEngine.updateZones(state.zones);
-    scheduleRender();
-    setStatus(`Modelo cacheado eliminado para ${state.carId}. Restaurada muestra Speedform de estudio.`, "neutral");
+    await restoreSaved3dModelForCar(state.carId);
+    setStatus(`Modelo local eliminado para ${state.carId}. Restaurado el modelo 3D oficial del coche.`, "neutral");
   });
 
   // Populate Car select grouped cleanly by class (GT3 > GTP > LMP2/LMP3 > GT4 & Cup > Fórmula > TCR)
@@ -1983,6 +2072,7 @@ export function initSkinsStudio(): void {
       loadedTemplate = null;
       customPhotoShots = null;
       const bodyCat = mapCategoryStringToBody(effectiveCategory);
+      glEngine.disposeDynamicTextures();
       glEngine.setCategory(bodyCat);
       glEngine.updateZones(state.zones);
       const glSel = byId<HTMLSelectElement>("skGlModelSelect");
@@ -3117,18 +3207,36 @@ export function initSkinsStudio(): void {
   byId<HTMLButtonElement>("skAddTextDecal")?.addEventListener("click", () => {
     const txtInput = byId<HTMLInputElement>("skCustomTextInput");
     const txt = txtInput?.value.trim() || "MUNTRUME";
+    const targetZoneKey: ZoneKey = selectedZone && !state.zones[selectedZone]?.restricted ? selectedZone : "leftSide";
+    const zRect = state.zones[targetZoneKey] || state.zones.leftSide;
+    const hoodCx = state.zones.hood.x + state.zones.hood.w * 0.5;
+    const roofCx = state.zones.roof.x + state.zones.roof.w * 0.5;
+    const topRot = hoodCx < roofCx - 0.04 ? 90 : hoodCx > roofCx + 0.04 ? -90 : 0;
+    const rightInv = state.zones.rightSide.y + state.zones.rightSide.h * 0.5 < state.zones.leftSide.y + state.zones.leftSide.h * 0.5;
+    const rot =
+      targetZoneKey === "hood" || targetZoneKey === "roof"
+        ? topRot
+        : targetZoneKey === "rightSide" && rightInv
+          ? 180
+          : (targetZoneKey === "frontBumper" || targetZoneKey === "rearBumper") && zRect.h > zRect.w * 1.25
+            ? topRot || 90
+            : 0;
+    const spanAxis = Math.abs(Math.sin((rot * Math.PI) / 180)) > 0.7 ? zRect.h : zRect.w;
+    const safeScale = Number(Math.min(0.22, Math.max(0.08, spanAxis * 0.72)).toFixed(3));
+    const spot = findFreeDecalSpot(zRect.x + zRect.w * 0.5, zRect.y + zRect.h * 0.5, safeScale, zRect);
     const layer: DecalLayer = {
       id: `decal-txt-${Date.now()}`,
       name: `Texto: ${txt}`,
       kind: "text",
       text: txt,
       color: state.palette.detail,
-      x: 0.5,
-      y: 0.44,
-      scale: 0.22,
-      rotation: 0,
+      x: spot.x,
+      y: spot.y,
+      scale: safeScale,
+      rotation: rot,
       opacity: 1,
       mirrorX: false,
+      zoneHint: targetZoneKey,
     };
     state.decals.push(layer);
     selectedDecalId = layer.id;
@@ -3636,6 +3744,18 @@ export function initSkinsStudio(): void {
         if (!preset) return;
         realLiveryCycleIdx = (idx + 1) % list.length;
         applyRealLiveryPreset(preset, car.name);
+        // If no team slot sponsors are placed yet, populate calibrated category-aware sponsors automatically
+        if (!state.decals.some((d) => d.id.startsWith(SLOT_DECAL_PREFIX))) {
+          const baseSlots = MMT_TEAM_PRESETS[0].slots;
+          const catSlots = buildCategoryAwareTeamSlots(car.category, baseSlots, activeMmtBrandStyle);
+          for (const slotId of TEAM_SLOT_ORDER) {
+            const assign = catSlots[slotId];
+            if (assign) applySlotAsset(slotId, assign.assetId, assign.color, true);
+          }
+          renderSmartSlotsUI();
+          renderDecalList();
+        }
+        scheduleRender();
         grid.querySelectorAll<HTMLButtonElement>("[data-car-real-idx]").forEach((b) => {
           b.classList.toggle("is-active", b === btn);
         });
@@ -4327,6 +4447,52 @@ export function initSkinsStudio(): void {
     });
   });
   syncPaintShopStrip();
+
+  // Separated 6-Layer Group Toggles (Base, Franjas, Acentos, Spec Map, Dorsales, Sponsors)
+  const syncLayerGroupButtons = () => {
+    const vis = state.layerVisibility || {};
+    document.querySelectorAll<HTMLButtonElement>("[data-layer-group]").forEach((btn) => {
+      const grp = btn.dataset.layerGroup as keyof NonNullable<SkinDesignState["layerVisibility"]> | undefined;
+      if (!grp) return;
+      const enabled = vis[grp] !== false;
+      btn.classList.toggle("sk-btn-primary", enabled);
+      const rawName =
+        grp === "base"
+          ? "Base"
+          : grp === "stripes"
+            ? "Franjas"
+            : grp === "accents"
+              ? "Acentos"
+              : grp === "specMap"
+                ? "Spec Map"
+                : grp === "numbers"
+                  ? "Dorsales"
+                  : "Sponsors";
+      btn.textContent = `${enabled ? "✓" : "○"} ${rawName}`;
+    });
+  };
+  document.querySelectorAll<HTMLButtonElement>("[data-layer-group]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const grp = btn.dataset.layerGroup as keyof NonNullable<SkinDesignState["layerVisibility"]> | undefined;
+      if (!grp) return;
+      state.layerVisibility = { ...(state.layerVisibility || {}) };
+      state.layerVisibility[grp] = state.layerVisibility[grp] === false;
+      syncLayerGroupButtons();
+      scheduleRender();
+    });
+  });
+  syncLayerGroupButtons();
+
+  // Lightweight 1 Hz WebGL Telemetry HUD (FPS, estimated VRAM, JS Heap RAM — zero extra GPU renders)
+  const telemetryHud = byId<HTMLElement>("skGlTelemetryHud");
+  if (telemetryHud) {
+    window.setInterval(() => {
+      if (!vaultAuthenticated || viewMode !== "3d") return;
+      const snap = glEngine.getTelemetrySnapshot(state.resolution);
+      const ramPart = snap.ramMb !== null ? ` · RAM ${snap.ramMb} MB` : "";
+      telemetryHud.textContent = `${snap.fps} FPS · VRAM ~${snap.vramMb} MB${ramPart}`;
+    }, 1000);
+  }
 
   // Init: verify active muntru.me Vault session before unlocking studio
   void verifyVaultSession();

@@ -193,10 +193,31 @@ const FALLBACK_LIVERIES: RealLiveryPreset[] = [
   { id: "dazzle-proto", label: "Pre-Season Dazzle Camo", era: "Test", primary: "#090b0f", secondary: "#1e293b", accent: "#00e699", detail: "#e2e8f0", pattern: "dazzle-test", finish: "matte" },
 ];
 
+const UNIVERSAL_SERIES_KITS: RealLiveryPreset[] = [
+  { id: "uni-mmt-enduro", label: "MMT Oficial Endurance", era: "Kit Completo", primary: "#0f1722", secondary: "#1a2c3a", accent: "#00e699", detail: "#f8fafc", pattern: "pearl-shift", finish: "satin" },
+  { id: "uni-mmt-classic", label: "MMT Clásico Verde/Blanco", era: "Kit Completo", primary: "#0e8f48", secondary: "#f8fafc", accent: "#0b0f14", detail: "#00e699", pattern: "iracing-works-01", finish: "gloss" },
+  { id: "uni-carbon-hood", label: "Full Carbon Hood & Roof", era: "Kit Completo", primary: "#0b2545", secondary: "#13315c", accent: "#00e699", detail: "#f8fafc", pattern: "carbon-hood-roof", finish: "metallic" },
+  { id: "uni-night-24h", label: "24h Night Spec Reflective", era: "Endurance 24H", primary: "#090d14", secondary: "#162032", accent: "#00ff9d", detail: "#ffffff", pattern: "night-spec-24h", finish: "carbon" },
+  { id: "uni-rothmans", label: "Classic Navy & Gold", era: "Heritage", primary: "#f8fafc", secondary: "#0b2545", accent: "#d4af37", detail: "#dc2626", pattern: "rothmans-classic", finish: "gloss" },
+  { id: "uni-castrol-wave", label: "Green & Red Wave", era: "Heritage", primary: "#f8fafc", secondary: "#15803d", accent: "#dc2626", detail: "#090d14", pattern: "castrol-wave", finish: "gloss" },
+  { id: "uni-marlboro-v", label: "Formula Sharp Chevron", era: "Heritage", primary: "#f8fafc", secondary: "#dc2626", accent: "#090d14", detail: "#facc15", pattern: "marlboro-chevron", finish: "gloss" },
+  { id: "uni-neon-vector", label: "Cyber Neon Vector", era: "Esports", primary: "#130924", secondary: "#2e1065", accent: "#f43f5e", detail: "#00e699", pattern: "neon-vector", finish: "satin" },
+  { id: "uni-rear-fade", label: "Silver & Teal Rear Fade", era: "Esports", primary: "#cbd5e1", secondary: "#090d14", accent: "#00d2be", detail: "#ffffff", pattern: "rear-fade", finish: "metallic" },
+  { id: "uni-speed-lines", label: "Aero Speed Lines Pro", era: "Esports", primary: "#0f172a", secondary: "#1e293b", accent: "#38bdf8", detail: "#00e699", pattern: "speed-lines-pro", finish: "gloss" },
+];
+
 export function getRealLiveriesForCar(carSlug: string, brand: string, name: string, category?: string): RealLiveryPreset[] {
   const key = `${carSlug} ${brand} ${name} ${category || ""}`.toLowerCase();
   const specific = SPECIFIC_CAR_LIVERIES.find((b) => b.match.test(key));
-  if (specific) return specific.presets;
-  const hit = BRAND_LIVERIES.find((b) => b.match.test(key));
-  return hit ? hit.presets : FALLBACK_LIVERIES;
+  const brandHit = BRAND_LIVERIES.find((b) => b.match.test(key));
+  const primaryList = specific ? specific.presets : brandHit ? brandHit.presets : FALLBACK_LIVERIES;
+  const seen = new Set(primaryList.map((p) => p.id));
+  const merged = [...primaryList];
+  for (const extra of UNIVERSAL_SERIES_KITS) {
+    if (!seen.has(extra.id)) {
+      merged.push(extra);
+      seen.add(extra.id);
+    }
+  }
+  return merged;
 }

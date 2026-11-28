@@ -316,18 +316,24 @@ const canonical = "https://skins.muntru.me/";
           </div>
         </div>
 
-        <div id="skCanvasWrap" class="sk-canvas-wrap" style="min-height:0;">
+        <div id="skCanvasWrap" class="sk-canvas-wrap" style="min-height:0;position:relative;">
+          <div id="skGlDropBanner" class="sk-hidden" style="position:absolute;inset:12px;z-index:30;pointer-events:none;display:flex;align-items:center;justify-content:center;border:2px dashed #00e699;border-radius:12px;background:rgba(9,13,20,0.86);color:#ecfdf5;font-size:13px;font-weight:800;letter-spacing:0.02em;box-shadow:0 16px 40px rgba(0,0,0,0.6);">
+            Suelta aquí tu modelo .GLB / .GLTF · Se guardará en local (IndexedDB) para este coche
+          </div>
           <canvas id="skShowroomCanvas" class="sk-hidden" width="1024" height="640" style="width:100%;max-width:960px;height:auto;border-radius:10px;border:1px solid rgba(255,255,255,0.08);box-shadow:0 20px 54px rgba(0,0,0,0.65);"></canvas>
           <canvas id="skUvCanvas" class="sk-uv-canvas" width="1024" height="1024"></canvas>
           <canvas id="skGlCanvas" class="sk-gl-canvas sk-hidden"></canvas>
 
           <div id="skGlOverlay" class="sk-gl-overlay sk-hidden">
             <div id="skGlSpeedformCta" class="sk-hidden" style="display:flex;align-items:center;gap:10px;padding:6px 10px;margin-bottom:4px;border-radius:8px;background:rgba(9,13,20,0.88);border:1px solid rgba(0,230,153,0.42);">
-              <span style="font-size:11px;color:#cbd5e1;">Carga un modelo 3D (.GLB / .GLTF):</span>
+              <span style="font-size:11px;color:#cbd5e1;">Arrastra un .GLB / .GLTF al visor o cárgala aquí:</span>
               <label for="skObjInput" class="sk-btn sk-btn-primary sk-btn-sm" style="cursor:pointer;">Cargar .GLB</label>
             </div>
-            <div id="skGlNotice" class="sk-gl-notice">
-              Showroom 3D Three.js PBR · Arrastra para orbitar · Rueda para zoom
+            <div class="sk-row" style="justify-content:space-between;gap:8px;width:100%;">
+              <div id="skGlNotice" class="sk-gl-notice" style="flex:1;">
+                Showroom 3D Three.js PBR · Arrastra para orbitar o suelta un .GLB para guardarlo en local
+              </div>
+              <span id="skGlTelemetryHud" style="padding:3px 7px;border-radius:6px;background:rgba(9,13,20,0.82);border:1px solid rgba(255,255,255,0.12);font-family:monospace;font-size:10px;color:#94a3b8;white-space:nowrap;" title="Telemetría WebGL bajo demanda (Dirty Flag)">60 FPS · VRAM ~8 MB</span>
             </div>
             <div class="sk-row" style="flex-wrap:wrap;gap:4px;">
               <button type="button" class="sk-btn sk-btn-sm" data-gl-cam="front34">Frontal</button>
@@ -429,48 +435,69 @@ const canonical = "https://skins.muntru.me/";
           </h2>
 
           <label class="sk-label">
-            Patrón de pintura
+            Patrón de pintura (32 diseños)
             <select id="skPatternSelect" class="sk-select">
-              <option value="solid-factory">Pintura Fábrica Sólida (Limpia)</option>
-              <option value="pearl-shift">Perlado / Camaleón Suave</option>
-              <option value="carbon-exposed">Carbono Expuesto 2×2 Twill</option>
-              <option value="forged-carbon">Carbono Forjado</option>
-              <option value="stealth-camo">Camo Prototipo Tonal</option>
-              <option value="hex-stealth">Malla Hexagonal Tonal</option>
-              <option value="topo-flow">Curvas Topográficas</option>
-              <option value="halftone-pro">Degradado Halftone Pro</option>
-              <option value="brushed-metal">Titanio Cepillado</option>
-              <option value="racing-stripes">Franjas Le Mans / GT</option>
-              <option value="tricolor-works">Tricolor Escudería</option>
-              <option value="checkered-flag">Bandera a Cuadros GT</option>
-              <option value="apex-shards">Fragmentos Apex</option>
-              <option value="speed-gradient">Degradado Aero</option>
-              <option value="grid-circuit">Telemetría / Circuito</option>
-              <option value="martini-heritage">Franjas Tricolor Heritage</option>
-              <option value="gulf-classic">Banda Clásica Le Mans</option>
-              <option value="jps-pinstripe">Doble Filete Gold</option>
-              <option value="dazzle-test">Camuflaje Test (Dazzle)</option>
-              <option value="chevron-works">Chevron Oficial Works</option>
-              <option value="endurance-split">Corte Diagonal 24H</option>
-              <option value="iracing-works-01">Paint Shop #01 · Works Nose</option>
-              <option value="iracing-gt-02">Paint Shop #02 · GT Side-Sweep</option>
-              <option value="iracing-enduro-03">Paint Shop #03 · Enduro Dual</option>
-              <option value="iracing-apex-04">Paint Shop #04 · Apex Split</option>
-              <option value="iracing-sprint-05">Paint Shop #05 · Sprint Wedge</option>
-              <option value="iracing-blade-06">Paint Shop #06 · Aero Blade</option>
-              <option value="iracing-rally-07">Paint Shop #07 · Triple Slash</option>
-              <option value="iracing-factory-08">Paint Shop #08 · Factory Trim</option>
-              <option value="freeform">Lienzo Libre</option>
+              <optgroup label="Fábrica &amp; GT3 Pro (#01–#10)">
+                <option value="solid-factory">#01 · Works Factory (Sólida)</option>
+                <option value="iracing-gt-02">#02 · GT Split</option>
+                <option value="endurance-split">#03 · Enduro Slash</option>
+                <option value="iracing-sprint-05">#04 · Apex Wedge</option>
+                <option value="iracing-blade-06">#05 · Sprint Blade</option>
+                <option value="racing-stripes">#06 · Twin Stripe</option>
+                <option value="tricolor-works">#07 · Squadra Flow</option>
+                <option value="iracing-rally-07">#08 · M-Stripes Line</option>
+                <option value="checkered-flag">#09 · Motorsport Checkers</option>
+                <option value="iracing-works-01">#10 · Corsa Shield</option>
+              </optgroup>
+              <optgroup label="Esports &amp; Geométricos (#11–#20)">
+                <option value="hex-stealth">#11 · Cyber Hex</option>
+                <option value="stealth-camo">#12 · Digital Camo</option>
+                <option value="apex-shards">#13 · Stealth Shatter</option>
+                <option value="grid-circuit">#14 · Circuit Trace</option>
+                <option value="neon-vector">#15 · Neon Vector</option>
+                <option value="topo-flow">#16 · Aero Vortex</option>
+                <option value="chevron-works">#17 · Carbon Chevron</option>
+                <option value="speed-lines-pro">#18 · Speed Lines</option>
+                <option value="speed-gradient">#19 · Prism Fade</option>
+                <option value="halftone-pro">#20 · Tech Grid</option>
+              </optgroup>
+              <optgroup label="Clásicos &amp; Resistencia (#21–#32)">
+                <option value="iracing-enduro-03">#21 · Le Mans Heritage</option>
+                <option value="gulf-classic">#22 · Gulf Two-Tone</option>
+                <option value="martini-heritage">#23 · Martini Stripes</option>
+                <option value="jps-pinstripe">#24 · JPS Gold Pinstripe</option>
+                <option value="rothmans-classic">#25 · Rothmans Classic</option>
+                <option value="castrol-wave">#26 · Castrol Wave</option>
+                <option value="marlboro-chevron">#27 · Marlboro Chevron</option>
+                <option value="night-spec-24h">#28 · 24h Night Spec</option>
+                <option value="iracing-factory-08">#29 · Minimalist Pro</option>
+                <option value="iracing-apex-04">#30 · Dual Tone Split</option>
+                <option value="rear-fade">#31 · Rear Fade</option>
+                <option value="carbon-hood-roof">#32 · Full Carbon Hood/Roof</option>
+              </optgroup>
+              <optgroup label="Acabados Especiales">
+                <option value="pearl-shift">Perlado / Camaleón Suave</option>
+                <option value="carbon-exposed">Carbono Expuesto 2×2 Twill</option>
+                <option value="forged-carbon">Carbono Forjado</option>
+                <option value="brushed-metal">Titanio Cepillado</option>
+                <option value="dazzle-test">Camuflaje Test (Dazzle)</option>
+                <option value="freeform">Lienzo Libre</option>
+              </optgroup>
             </select>
           </label>
 
-          <!-- Visual Pattern Gallery with live canvas thumbnails (Paint Shop 01-08 + Factory/Racing/Carbon) -->
+          <!-- Visual 32-Pattern Gallery with category filter pills -->
           <div>
             <div class="sk-row" style="justify-content:space-between;margin-bottom:4px;">
-              <span style="font-size:9.5px;font-weight:800;color:var(--sk-muted);text-transform:uppercase;letter-spacing:0.06em;">Vista previa de diseños y patrones</span>
-              <span style="font-size:9px;color:var(--sk-accent);">En vivo ✓</span>
+              <span style="font-size:9.5px;font-weight:800;color:var(--sk-muted);text-transform:uppercase;letter-spacing:0.06em;">32 Patrones con vista previa</span>
+              <div class="sk-seg" role="group" aria-label="Filtrar familia de patrones" style="padding:1px;">
+                <button type="button" data-pat-cat="all" class="is-active" style="padding:1px 5px;font-size:9px;">32</button>
+                <button type="button" data-pat-cat="gt3" style="padding:1px 5px;font-size:9px;">GT3</button>
+                <button type="button" data-pat-cat="esports" style="padding:1px 5px;font-size:9px;">Esports</button>
+                <button type="button" data-pat-cat="classic" style="padding:1px 5px;font-size:9px;">Clásicos</button>
+              </div>
             </div>
-            <div id="skPatternGallery" class="sk-pattern-gallery" style="max-height:176px;overflow-y:auto;padding-right:2px;"></div>
+            <div id="skPatternGallery" class="sk-pattern-gallery" style="max-height:184px;overflow-y:auto;padding-right:2px;"></div>
           </div>
 
           <!-- Visual Reference Liveries Gallery for Active Car -->
@@ -597,12 +624,22 @@ const canonical = "https://skins.muntru.me/";
           </details>
         </div>
 
-        <!-- TAB 2: CAPAS (Quick add row + bounded scrollable list + selected editor) -->
+        <!-- TAB 2: CAPAS (Separated Layer Groups + Quick add row + bounded scrollable list + selected editor) -->
         <div id="skTab-decals" class="sk-card sk-hidden">
           <h2 class="sk-card-title">
             <span>Capas y Logos</span>
             <button type="button" id="skClearAllDecalsBtn" class="sk-btn sk-btn-sm sk-btn-danger" style="padding:2px 6px;font-size:10px;">Vaciar</button>
           </h2>
+
+          <!-- 6 Separated Logical Layer Group Toggles -->
+          <div class="sk-finish-grid" role="group" aria-label="Visibilidad por grupo de capa">
+            <button type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-layer-group="base" title="Mostrar/ocultar capa Base">✓ Base</button>
+            <button type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-layer-group="stripes" title="Mostrar/ocultar capa de Franjas / Patrón">✓ Franjas</button>
+            <button type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-layer-group="accents" title="Mostrar/ocultar capa de Acentos">✓ Acentos</button>
+            <button type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-layer-group="specMap" title="Activar/desactivar Spec Map PBR">✓ Spec Map</button>
+            <button type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-layer-group="numbers" title="Mostrar/ocultar Dorsales">✓ Dorsales</button>
+            <button type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-layer-group="sponsors" title="Mostrar/ocultar Sponsors y Logos">✓ Sponsors</button>
+          </div>
 
           <!-- Quick Action Row -->
           <div class="sk-finish-grid">
@@ -723,7 +760,7 @@ const canonical = "https://skins.muntru.me/";
             <span class="sk-tag" style="font-size:9px;color:#6ee7b7;border-color:rgba(0,230,153,0.4);">1-CLIC</span>
           </h2>
 
-          <div id="skTeamPresetCards" class="sk-grid-2" style="gap:5px;"></div>
+          <div id="skTeamPresetCards" class="sk-grid-2" style="gap:5px;max-height:186px;overflow-y:auto;padding-right:2px;"></div>
           <select id="skTeamPresetSelect" class="sk-select sk-hidden" aria-label="Base oficial MMT"></select>
           <p id="skTeamPresetDesc" class="sk-help" style="margin:-2px 0 0;font-size:10px;"></p>
 

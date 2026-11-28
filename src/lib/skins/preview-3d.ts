@@ -64,7 +64,7 @@ function resolveBrandSpecificGlb(slugKey: string): string {
   // 2. Dedicated Open-wheel / Formula models (6/6 individually modeled!)
   if (/dallaraf3|f312|f316/.test(slugKey)) return `${MODELS_CDN_BASE}/dallaraf3.glb?${MODEL_VER}`;
   if (/formulair04|ir04|fiaf4/.test(slugKey)) return `${MODELS_CDN_BASE}/formulair04.glb?${MODEL_VER}`;
-  if (/lights324|sfl/.test(slugKey)) return `${MODELS_CDN_BASE}/superformulalights324.glb?${MODEL_VER}`;
+  if (/lights324|superformulalights|sfl/.test(slugKey)) return `${MODELS_CDN_BASE}/superformulalights324.glb?${MODEL_VER}`;
   if (/superformula|sf23/.test(slugKey)) return `${MODELS_CDN_BASE}/superformulasf23.glb?${MODEL_VER}`;
   if (/raygr|ff1600|skipbarber/.test(slugKey)) return `${MODELS_CDN_BASE}/raygr22.glb?${MODEL_VER}`;
   if (/formulavee|\bvee\b/.test(slugKey)) return `${MODELS_CDN_BASE}/formulavee.glb?${MODEL_VER}`;
@@ -279,6 +279,11 @@ function applyIracingAutoFitUVs(
 
   const isRearWingMesh = /\b(wing|spoiler)\b/i.test(mesh.name || "");
   const inset = 0.035;
+  const hoodCx = zones.hood.x + zones.hood.w * 0.5;
+  const roofCx = zones.roof.x + zones.roof.w * 0.5;
+  const isHorizNoseLeft = hoodCx < roofCx - 0.04;
+  const isHorizNoseRight = hoodCx > roofCx + 0.04;
+  const isRightSideInverted = zones.rightSide.y + zones.rightSide.h * 0.5 < zones.leftSide.y + zones.leftSide.h * 0.5;
 
   const projectVertexToZone = (
     v: THREE.Vector3,
@@ -295,34 +300,74 @@ function applyIracingAutoFitUVs(
     let lv = 0.5;
     if (zoneKind === "rearWing") {
       zone = zones.rearWing;
-      lu = across;
-      lv = 1 - Math.max(0, Math.min(1, along / 0.22));
+      if (zone.h > zone.w * 1.25) {
+        lu = Math.max(0, Math.min(1, along / 0.22));
+        lv = 1 - across;
+      } else {
+        lu = across;
+        lv = 1 - Math.max(0, Math.min(1, along / 0.22));
+      }
     } else if (zoneKind === "frontBumper") {
       zone = zones.frontBumper;
-      lu = 1 - across;
-      lv = 1 - up;
+      if (zone.h > zone.w * 1.25) {
+        lu = 1 - up;
+        lv = 1 - across;
+      } else {
+        lu = 1 - across;
+        lv = 1 - up;
+      }
     } else if (zoneKind === "rearBumper") {
       zone = zones.rearBumper;
-      lu = across;
-      lv = 1 - up;
+      if (zone.h > zone.w * 1.25) {
+        lu = 1 - up;
+        lv = across;
+      } else {
+        lu = across;
+        lv = 1 - up;
+      }
     } else if (zoneKind === "leftSide") {
       zone = zones.leftSide;
       const doorUp = Math.max(0, Math.min(1, (up - 0.08) / 0.56));
-      lu = 1 - along;
+      lu = isHorizNoseRight ? along : 1 - along;
       lv = 1 - doorUp;
     } else if (zoneKind === "rightSide") {
       zone = zones.rightSide;
       const doorUp = Math.max(0, Math.min(1, (up - 0.08) / 0.56));
-      lu = along;
-      lv = doorUp;
+      if (isRightSideInverted) {
+        // Horizontal iRacing UV where rightSide is inverted 180° at top of UV sheet:
+        // prevents mirrored or upside-down text on the right door!
+        lu = isHorizNoseRight ? along : 1 - along;
+        lv = doorUp;
+      } else {
+        lu = along;
+        lv = 1 - doorUp;
+      }
     } else if (zoneKind === "hood") {
       zone = zones.hood;
-      lu = 1 - Math.max(0, Math.min(1, (along - 0.46) / 0.52));
-      lv = 1 - across;
+      const hAlong = Math.max(0, Math.min(1, (along - 0.46) / 0.52));
+      if (isHorizNoseLeft) {
+        lu = 1 - hAlong;
+        lv = 1 - across;
+      } else if (isHorizNoseRight) {
+        lu = hAlong;
+        lv = across;
+      } else {
+        lu = 1 - across;
+        lv = 1 - hAlong;
+      }
     } else {
       zone = zones.roof;
-      lu = 1 - Math.max(0, Math.min(1, (along - 0.14) / 0.42));
-      lv = 1 - across;
+      const rAlong = Math.max(0, Math.min(1, (along - 0.14) / 0.42));
+      if (isHorizNoseLeft) {
+        lu = 1 - rAlong;
+        lv = 1 - across;
+      } else if (isHorizNoseRight) {
+        lu = rAlong;
+        lv = across;
+      } else {
+        lu = 1 - across;
+        lv = 1 - rAlong;
+      }
     }
 
     const clampedU = inset + Math.max(0, Math.min(1, lu)) * (1 - inset * 2);
@@ -451,6 +496,9 @@ export class WebGLPreviewEngine {
 
   private rafId = 0;
   private needsRender = true;
+  private lastFps = 60;
+  private frameCounter = 0;
+  private lastFpsStamp = 0;
   private isLowPowerDevice = false;
   private currentCategory: CarBodyCategory = "gt3";
   private currentZones: Record<ZoneKey, UvRect> = { ...DEFAULT_ZONES };
@@ -656,6 +704,7 @@ export class WebGLPreviewEngine {
     const candidates = Array.from(
       new Set(
         [
+          slugKey ? `/models/${slugKey}.glb` : "",
           resolveBrandSpecificGlb(slugKey),
           slugKey && manifestModels[slugKey] ? manifestModels[slugKey] : "",
           CATEGORY_BASE_GLB_PATHS[category],
@@ -767,8 +816,15 @@ export class WebGLPreviewEngine {
         this.needsRender = true;
       });
     }
-    const tick = () => {
+    const tick = (now: number) => {
       this.rafId = requestAnimationFrame(tick);
+      if (!this.lastFpsStamp) this.lastFpsStamp = now;
+      this.frameCounter++;
+      if (now - this.lastFpsStamp >= 1000) {
+        this.lastFps = Math.min(144, Math.max(1, Math.round((this.frameCounter * 1000) / (now - this.lastFpsStamp))));
+        this.frameCounter = 0;
+        this.lastFpsStamp = now;
+      }
       // Pause WebGL rendering completely when canvas is hidden (UV 2D / Spec / GT mode)
       if (!this.canvas || this.canvas.offsetParent === null) return;
       const autoRotating = Boolean(this.controls?.autoRotate);
@@ -786,12 +842,67 @@ export class WebGLPreviewEngine {
   private clearCarGroup(): void {
     if (!this.scene || !this.carGroup) return;
     this.scene.remove(this.carGroup);
+    const paintMat = this.paintMaterial;
     this.carGroup.traverse((obj) => {
-      if (obj instanceof THREE.Mesh && obj.geometry) {
+      if (!(obj instanceof THREE.Mesh)) return;
+      if (obj.geometry) {
         obj.geometry.dispose();
       }
+      const mats = Array.isArray(obj.material) ? obj.material : obj.material ? [obj.material] : [];
+      for (const m of mats) {
+        if (m && m !== paintMat) {
+          const std = m as THREE.MeshStandardMaterial;
+          if (std.map) std.map.dispose();
+          if (std.normalMap) std.normalMap.dispose();
+          if (std.roughnessMap) std.roughnessMap.dispose();
+          if (std.metalnessMap) std.metalnessMap.dispose();
+          m.dispose();
+        }
+      }
     });
+    this.renderer?.renderLists.dispose();
     this.carGroup = null;
+  }
+
+  public disposeDynamicTextures(): void {
+    if (this.diffuseTexture) {
+      this.diffuseTexture.dispose();
+      this.diffuseTexture = null;
+      if (this.paintMaterial) {
+        this.paintMaterial.map = null;
+        this.paintMaterial.needsUpdate = true;
+      }
+    }
+    if (this.specPackedTexture) {
+      this.specPackedTexture.dispose();
+      this.specPackedTexture = null;
+      if (this.paintMaterial) {
+        this.paintMaterial.roughnessMap = null;
+        this.paintMaterial.metalnessMap = null;
+        this.paintMaterial.needsUpdate = true;
+      }
+    }
+    this.renderer?.renderLists.dispose();
+  }
+
+  public getTelemetrySnapshot(exportRes = 2048): { fps: number; vramMb: number; ramMb: number | null; geometries: number; textures: number } {
+    const info = this.renderer?.info;
+    const geometries = info?.memory?.geometries ?? 0;
+    const textures = info?.memory?.textures ?? 0;
+    const diffDim = (this.diffuseTexture?.image as HTMLCanvasElement | undefined)?.width || 1024;
+    const specDim = this.specPackedCanvas.width || 256;
+    const texBytes = diffDim * diffDim * 4 * 1.33 + specDim * specDim * 4 * 1.33 + (exportRes === 4096 ? 16 * 1024 * 1024 : 0);
+    const geoBytes = geometries * 220 * 1024;
+    const vramMb = Math.max(4, Math.round(((texBytes + geoBytes) / (1024 * 1024)) * 10) / 10);
+    const perfMem = (performance as unknown as { memory?: { usedJSHeapSize?: number } }).memory;
+    const ramMb = typeof perfMem?.usedJSHeapSize === "number" ? Math.round(perfMem.usedJSHeapSize / (1024 * 1024)) : null;
+    return {
+      fps: this.lastFps,
+      vramMb,
+      ramMb,
+      geometries,
+      textures,
+    };
   }
 
   public setCategory(category: CarBodyCategory): void {
@@ -960,6 +1071,7 @@ export class WebGLPreviewEngine {
 
     this.paintMaterial.clearcoat = Math.max(0, Math.min(1, clearcoatPct / 100));
     this.paintMaterial.clearcoatRoughness = Math.max(0.04, Math.min(0.85, (roughnessPct / 100) * 0.4));
+    this.requestRender();
   }
 
   public async loadGltfBuffer(
@@ -991,6 +1103,17 @@ export class WebGLPreviewEngine {
 
     const finalBox = new THREE.Box3().setFromObject(root);
     this.sanitizeSceneGroup(root, finalBox);
+    // Re-center X/Z = 0 and ground tires strictly at y = 0 after removing stray floor/orphan meshes
+    root.updateMatrixWorld(true);
+    const cleanBox = new THREE.Box3().setFromObject(root);
+    if (!cleanBox.isEmpty()) {
+      const cleanCenter = new THREE.Vector3();
+      cleanBox.getCenter(cleanCenter);
+      root.position.x -= cleanCenter.x;
+      root.position.y -= cleanBox.min.y;
+      root.position.z -= cleanCenter.z;
+      root.updateMatrixWorld(true);
+    }
 
     // Apply live paint ONLY to exterior bodywork panels; refine non-paintable zones into crisp motorsport PBR
     const gunmetalRimMat = new THREE.MeshStandardMaterial({ color: "#323b48", roughness: 0.24, metalness: 0.90, envMapIntensity: 1.35 });
