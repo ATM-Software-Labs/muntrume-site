@@ -1,5 +1,6 @@
 import JSZip from "jszip";
 import { renderSkinToCanvas, renderSpecMapToCanvas } from "./compositor";
+import { serializeMmtSkinJson } from "./project-share";
 import { encodeTgaFromImageData } from "./tga-codec";
 import type { CarProfile, PhotoGuideShot, SkinDesignState } from "./types";
 
@@ -287,7 +288,7 @@ export async function exportIracingZipBundle(
     zip.file(`${folderPath}/car_num_${cid}.tga`, customNumTga);
   }
   zip.file(`${folderPath}/car_spec_${cid}.tga`, specTga);
-  zip.file("design-preset.json", JSON.stringify(state, null, 2));
+  zip.file(`${car.iracingFolder}_${cid}.mmtskin.json`, serializeMmtSkinJson(state));
   zip.file("LEEME-TRADING-PAINTS.txt", buildReadmeTxt(car, state, shots));
 
   const blob = await zip.generateAsync({ type: "blob", compression: "DEFLATE", compressionOptions: { level: 6 } });

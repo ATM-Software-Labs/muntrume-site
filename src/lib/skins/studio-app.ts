@@ -53,6 +53,15 @@ import {
   sanitizeCustomerId,
 } from "./exporter";
 import { buildDefaultPhotoGuide, contrastRatio } from "./photo-guide";
+import {
+  buildShareableDesignUrl,
+  computeStateFingerprint,
+  decodeDesignFromHash,
+  downloadMmtSkinProject,
+  loadAutosaveSlots,
+  parseMmtSkinProject,
+  recordAutosaveSlot,
+} from "./project-share";
 import { getRealLiveriesForCar, type RealLiveryPreset } from "./real-liveries";
 import { WebGLPreviewEngine, mapCategoryStringToBody, type LightingPreset, type UvMappingMode } from "./preview-3d";
 import { deleteCarModel, loadCarModel, saveCarModel } from "../model-store";
@@ -639,6 +648,110 @@ export function initSkinsStudio(): void {
     if (tone === "err") statusPill.classList.add("is-err");
   }
 
+  // Full-state Undo / Redo history + 5-Slot LocalStorage Autosave
+  const undoStack: string[] = [];
+  const redoStack: string[] = [];
+  let lastRecordedFingerprint = "";
+  let isApplyingHistory = false;
+
+  function syncUndoRedoButtonsUI(): void {
+    const uBtn = byId<HTMLButtonElement>("skUndoBtn");
+    const rBtn = byId<HTMLButtonElement>("skRedoBtn");
+    const lbl = byId<HTMLElement>("skHistoryCountLabel");
+    if (uBtn) uBtn.disabled = undoStack.length <= 1;
+    if (rBtn) rBtn.disabled = redoStack.length === 0;
+    if (lbl) lbl.textContent = `Undo ${Math.max(0, undoStack.length - 1)} · Redo ${redoStack.length}`;
+  }
+
+  function recordHistorySnapshot(current: SkinDesignState): void {
+    if (isApplyingHistory) return;
+    try {
+      const fp = computeStateFingerprint(current);
+      if (fp === lastRecordedFingerprint) return;
+      lastRecordedFingerprint = fp;
+      undoStack.push(JSON.stringify(current));
+      if (undoStack.length > 30) undoStack.shift();
+      redoStack.length = 0;
+      syncUndoRedoButtonsUI();
+    } catch {}
+  }
+  const pushUndoSnapshot = () => recordHistorySnapshot(state);
+
+  function renderAutosaveSlotsUI(): void {
+    const host = byId<HTMLElement>("skAutosaveSlotsList");
+    if (!host) return;
+    const slots = loadAutosaveSlots();
+    if (slots.length === 0) {
+      host.innerHTML = `<span class="sk-help" style="font-size:10px;">Los últimos 5 estados se guardan automáticamente aquí.</span>`;
+      return;
+    }
+    host.innerHTML = slots
+      .map((slot, idx) => {
+        const dt = new Date(slot.savedAt);
+        const hhmm = Number.isNaN(dt.getTime())
+          ? ""
+          : dt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        return `<button type="button" class="sk-btn sk-btn-sm" data-autosave-idx="${idx}" title="Restaurar estado #${idx + 1} (${escapeHtml(slot.carName)} · ${hhmm})" style="justify-content:space-between;padding:4px 7px;width:100%;font-size:10px;">
+          <span class="sk-row" style="gap:5px;min-width:0;overflow:hidden;">
+            <span class="sk-pal-dots"><i style="background:${escapeHtml(slot.primary)}"></i><i style="background:${escapeHtml(slot.accent)}"></i></span>
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">#${idx + 1} · #${escapeHtml(slot.number)} ${escapeHtml(slot.carName)}</span>
+          </span>
+          <span style="font-family:monospace;font-size:9.5px;color:var(--sk-muted);flex-shrink:0;">${escapeHtml(hhmm)}</span>
+        </button>`;
+      })
+      .join("");
+
+    host.querySelectorAll<HTMLButtonElement>("[data-autosave-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.autosaveIdx || 0);
+        const chosen = slots[idx];
+        if (!chosen?.state) return;
+        applyFullProjectState(JSON.parse(JSON.stringify(chosen.state)) as SkinDesignState, `Autoguardado #${idx + 1} restaurado (${chosen.carName})`);
+      });
+    });
+  }
+
+  function applyFullProjectState(nextState: SkinDesignState, statusMsg: string, skipHistory = false): void {
+    const prevCarId = state.carId;
+    isApplyingHistory = skipHistory;
+    state = nextState;
+    selectedDecalId = state.decals[0]?.id ?? null;
+
+    if (prevCarId !== state.carId) {
+      const car = getCarById(state.carId);
+      const localUv = getLocalUvMap(state.carId);
+      if (!nextState.zones && localUv) {
+        applyUvResponseToState(state.carId, localUv);
+      } else if (!nextState.zones) {
+        state.zones = getArchetypeZones(car.category, state.carId);
+      }
+      loadKitWireframeForCar(state.carId);
+      syncOfficialKitUiForCar(state.carId);
+      renderSeriesDecalsForActiveCar();
+      renderBrandDecalsForActiveCar();
+      renderRealLiveriesForActiveCar();
+      syncRealLiveryDropdown();
+      glEngine.disposeDynamicTextures();
+      glEngine.setCategory(mapCategoryStringToBody(car.category));
+      glEngine.updateZones(state.zones);
+      void restoreSaved3dModelForCar(state.carId);
+      void syncCarUvFromWorker(state.carId);
+    } else {
+      glEngine.updateZones(state.zones);
+    }
+
+    populateCarSelectorFromWorker();
+    syncControlsFromState();
+    renderQuickDriverPills();
+    renderSmartSlotsUI();
+    isApplyingHistory = false;
+    if (!skipHistory) {
+      recordHistorySnapshot(state);
+    }
+    scheduleRender();
+    setStatus(statusMsg, "ok");
+  }
+
   function persistState(): void {
     state.updatedAt = new Date().toISOString();
     try {
@@ -646,6 +759,9 @@ export function initSkinsStudio(): void {
     } catch {
       // Ignore quota errors
     }
+    recordHistorySnapshot(state);
+    recordAutosaveSlot(state);
+    renderAutosaveSlotsUI();
   }
 
   function loadActiveDesign(): SkinDesignState {
@@ -2000,6 +2116,14 @@ export function initSkinsStudio(): void {
       } catch (err) {
         setStatus(err instanceof Error ? err.message : "Error al soltar modelo 3D", "err");
       }
+    } else if (lower.endsWith(".json")) {
+      e.preventDefault();
+      try {
+        const imported = parseMmtSkinProject(await file.text());
+        applyFullProjectState(imported, `Proyecto cargado: ${file.name}`);
+      } catch (err) {
+        setStatus(err instanceof Error ? err.message : "Archivo .mmtskin.json inválido", "err");
+      }
     }
   });
 
@@ -3157,38 +3281,33 @@ export function initSkinsStudio(): void {
   byId<HTMLInputElement>("skStampColor")?.addEventListener("input", renderDefaultStamps);
   renderDefaultStamps();
 
-  // Undo / Redo stack (Ctrl+Z / Ctrl+Y)
-  const undoStack: string[] = [];
-  const redoStack: string[] = [];
-  const pushUndoSnapshot = () => {
-    try {
-      undoStack.push(JSON.stringify({ decals: state.decals, palette: state.palette }));
-      if (undoStack.length > 35) undoStack.shift();
-      redoStack.length = 0;
-    } catch {}
-  };
-  const applySnapshot = (raw: string) => {
-    try {
-      const snap = JSON.parse(raw) as { decals: DecalLayer[]; palette: SkinDesignState["palette"] };
-      state.decals = snap.decals;
-      state.palette = snap.palette;
-      if (selectedDecalId && !state.decals.some((d) => d.id === selectedDecalId)) selectedDecalId = null;
-      renderDecalList();
-      renderDecalEditor();
-      scheduleRender();
-    } catch {}
-  };
+  // Undo / Redo stack (Ctrl+Z / Ctrl+Y) wired to full-state snapshots
+  recordHistorySnapshot(state);
   const doUndo = () => {
-    if (!undoStack.length) return;
-    redoStack.push(JSON.stringify({ decals: state.decals, palette: state.palette }));
-    const prev = undoStack.pop();
-    if (prev) applySnapshot(prev);
+    if (undoStack.length <= 1) return;
+    const currentRaw = undoStack.pop();
+    if (currentRaw) redoStack.push(currentRaw);
+    const prevRaw = undoStack[undoStack.length - 1];
+    if (prevRaw) {
+      try {
+        const parsed = JSON.parse(prevRaw) as SkinDesignState;
+        lastRecordedFingerprint = computeStateFingerprint(parsed);
+        applyFullProjectState(parsed, "Deshacer aplicado (Ctrl+Z).", true);
+      } catch {}
+    }
+    syncUndoRedoButtonsUI();
   };
   const doRedo = () => {
-    if (!redoStack.length) return;
-    undoStack.push(JSON.stringify({ decals: state.decals, palette: state.palette }));
-    const next = redoStack.pop();
-    if (next) applySnapshot(next);
+    if (redoStack.length === 0) return;
+    const nextRaw = redoStack.pop();
+    if (!nextRaw) return;
+    undoStack.push(nextRaw);
+    try {
+      const parsed = JSON.parse(nextRaw) as SkinDesignState;
+      lastRecordedFingerprint = computeStateFingerprint(parsed);
+      applyFullProjectState(parsed, "Rehacer aplicado (Ctrl+Y).", true);
+    } catch {}
+    syncUndoRedoButtonsUI();
   };
   byId<HTMLButtonElement>("skUndoBtn")?.addEventListener("click", doUndo);
   byId<HTMLButtonElement>("skRedoBtn")?.addEventListener("click", doRedo);
@@ -4494,8 +4613,84 @@ export function initSkinsStudio(): void {
     }, 1000);
   }
 
-  // Init: verify active muntru.me Vault session before unlocking studio
-  void verifyVaultSession();
+  // Zero-Cost Project (.mmtskin.json) Export/Import & Compressed URL Sharing (#design=...)
+  const handleExportMmtSkin = () => {
+    const { filename, sizeKb } = downloadMmtSkinProject(state);
+    setStatus(`Proyecto guardado: ${filename} (${sizeKb} KB · listo para compartir)`, "ok");
+  };
+  byId<HTMLButtonElement>("skExportMmtSkinBtn")?.addEventListener("click", handleExportMmtSkin);
+  byId<HTMLButtonElement>("skExportMmtSkinTeamBtn")?.addEventListener("click", handleExportMmtSkin);
+
+  const handleImportMmtSkinInput = async (e: Event) => {
+    const input = e.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const rawObj = JSON.parse(text) as PortableTeamPreset;
+      if (rawObj && rawObj.kind === "mmt-team-preset-v1") {
+        saveFleetPreset(rawObj);
+        renderFleetPresetList();
+        applyTeamPresetConfig(rawObj, false);
+      } else {
+        const importedState = parseMmtSkinProject(text);
+        applyFullProjectState(importedState, `Proyecto .mmtskin.json cargado: ${importedState.name}`);
+      }
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : "Error al cargar el archivo .mmtskin.json", "err");
+    } finally {
+      input.value = "";
+    }
+  };
+  byId<HTMLInputElement>("skImportMmtSkinInput")?.addEventListener("change", handleImportMmtSkinInput);
+  byId<HTMLInputElement>("skImportMmtSkinTeamInput")?.addEventListener("change", handleImportMmtSkinInput);
+
+  const handleCopyShareUrl = async () => {
+    try {
+      const shareUrl = await buildShareableDesignUrl(state);
+      const hashIdx = shareUrl.indexOf("#");
+      if (hashIdx >= 0) {
+        window.history.replaceState(null, "", shareUrl.slice(hashIdx));
+      }
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = shareUrl;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+      setStatus(`Enlace comprimido copiado (${shareUrl.length} car.) · Pégalo en Discord o WhatsApp.`, "ok");
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : "No se pudo copiar el enlace de diseño", "err");
+    }
+  };
+  byId<HTMLButtonElement>("skCopyShareUrlBtn")?.addEventListener("click", () => void handleCopyShareUrl());
+  byId<HTMLButtonElement>("skCopyShareUrlTeamBtn")?.addEventListener("click", () => void handleCopyShareUrl());
+
+  const tryApplyDesignFromUrlHash = async () => {
+    if (!window.location.hash || !window.location.hash.includes("design=")) return;
+    const decoded = await decodeDesignFromHash(window.location.hash);
+    if (!decoded) return;
+    const localUv = getLocalUvMap(decoded.carId);
+    if (localUv) {
+      const car = getCarById(decoded.carId);
+      decoded.zones = mapWorkerUvToZones(localUv, car.defaultZones);
+    }
+    applyFullProjectState(decoded, `Diseño compartido cargado desde enlace (${getCarById(decoded.carId).name} #${decoded.customNumber})`);
+  };
+  window.addEventListener("hashchange", () => {
+    void tryApplyDesignFromUrlHash();
+  });
+  renderAutosaveSlotsUI();
+  syncUndoRedoButtonsUI();
+
+  // Init: apply #design=... URL if present, then verify active muntru.me Vault session before unlocking studio
+  void tryApplyDesignFromUrlHash().finally(() => {
+    void verifyVaultSession();
+  });
   window.addEventListener("resize", () => {
     if (!vaultAuthenticated) return;
     if (viewMode === "3d") glEngine.render();
