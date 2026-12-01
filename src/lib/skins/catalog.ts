@@ -754,7 +754,7 @@ export function createInitialDesign(carId = "porsche992rgt3", driverId = "albert
     customNumber: driver.number,
     customerId: driver.customerId,
     resolution: 2048,
-    pattern: "pearl-shift",
+    pattern: "iracing-works-01",
     surfaceTexture: "none",
     psdPatternName: null,
     palette: { ...preset.palette },

@@ -5265,6 +5265,26 @@ export function initSkinsStudio(): void {
   const benchCopyBtn = byId<HTMLButtonElement>("skGlBenchCopyBtn");
   let lastBenchSummary = "";
 
+  byId<HTMLButtonElement>("skGlAuditBtn")?.addEventListener("click", () => {
+    if (!benchCard || !benchText) return;
+    const report = glEngine.getLastAuditReport();
+    benchCard.classList.remove("sk-hidden");
+    if (!report) {
+      benchText.textContent = "Sin modelo .GLB cargado aún. Carga o arrastra un .GLB para auditarlo.";
+      benchCopyBtn?.classList.add("sk-hidden");
+      return;
+    }
+    lastBenchSummary = report.summary;
+    benchText.textContent = report.summary;
+    benchCopyBtn?.classList.remove("sk-hidden");
+    setStatus(
+      report.status === "ready"
+        ? `Auditoría 3D OK: ${report.filename} (${report.triangleCount.toLocaleString()} tris · ${report.glassMeshes} cristales)`
+        : `Auditoría 3D: ${report.issues.join(" · ") || report.status}`,
+      report.status === "defective" ? "err" : "ok",
+    );
+  });
+
   byId<HTMLButtonElement>("skGlBenchCloseBtn")?.addEventListener("click", () => {
     benchCard?.classList.add("sk-hidden");
   });

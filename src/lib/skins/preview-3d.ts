@@ -475,6 +475,22 @@ function createSpeedformSurfaceGeometry(): THREE.BufferGeometry {
   return geo;
 }
 
+export interface ModelAuditReport {
+  filename: string;
+  status: "ready" | "warning" | "defective";
+  meshCount: number;
+  triangleCount: number;
+  paintableMeshes: number;
+  glassMeshes: number;
+  wheelMeshes: number;
+  lightMeshes: number;
+  uvValidCount: number;
+  uvMissingCount: number;
+  dimensions: { w: number; h: number; l: number };
+  issues: string[];
+  summary: string;
+}
+
 export interface Model3dConfig {
   targetLength: number;
   fov: number;
@@ -569,6 +585,11 @@ export class WebGLPreviewEngine {
   private isIdle = true;
   private gpuRendererName = "WebGL 2.0 GPU";
   private benchmarkActive = false;
+  private lastAuditReport: ModelAuditReport | null = null;
+
+  public getLastAuditReport(): ModelAuditReport | null {
+    return this.lastAuditReport;
+  }
 
   public toggleLightSweep(): boolean {
     this.lightSweep = !this.lightSweep;
@@ -1495,8 +1516,21 @@ export class WebGLPreviewEngine {
     // Apply live paint ONLY to exterior bodywork panels; refine non-paintable zones into crisp motorsport PBR
     const gunmetalRimMat = new THREE.MeshStandardMaterial({ color: "#323b48", roughness: 0.24, metalness: 0.90, envMapIntensity: 1.35 });
     const rubberTireMat = new THREE.MeshStandardMaterial({ color: "#14171c", roughness: 0.88, metalness: 0.05 });
-    const smokedGlassMat = new THREE.MeshPhysicalMaterial({ color: "#1a2f45", emissive: new THREE.Color("#0b1826"), emissiveIntensity: 0.32, roughness: 0.04, metalness: 0.32, transparent: true, opacity: 0.84, clearcoat: 1.0, clearcoatRoughness: 0.02, envMapIntensity: 2.3 });
-    const darkInteriorMat = new THREE.MeshStandardMaterial({ color: "#07090d", roughness: 0.94, metalness: 0.04 });
+    const smokedGlassMat = new THREE.MeshPhysicalMaterial({
+      color: "#c8dff2",
+      roughness: 0.06,
+      metalness: 0.08,
+      transparent: true,
+      opacity: 0.34,
+      ior: 1.52,
+      reflectivity: 0.92,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.03,
+      envMapIntensity: 1.85,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    const darkInteriorMat = new THREE.MeshStandardMaterial({ color: "#0b0f17", roughness: 0.92, metalness: 0.05 });
     const brakeSteelMat = new THREE.MeshStandardMaterial({ color: "#68727e", roughness: 0.34, metalness: 0.9 });
     const darkCarbonMat = new THREE.MeshStandardMaterial({ color: "#151a22", roughness: 0.42, metalness: 0.24, bumpMap: this.carbonBumpTexture, bumpScale: 0.003 });
     const grilleIntakeMat = new THREE.MeshStandardMaterial({ color: "#090c11", roughness: 0.85, metalness: 0.15 });
@@ -1515,6 +1549,11 @@ export class WebGLPreviewEngine {
     };
 
     const refineNonBodyMaterial = (id: string, mat: THREE.Material): THREE.Material => {
+      const matStd = mat as THREE.MeshStandardMaterial;
+      const isTransparentGlass = Boolean(matStd && (matStd.transparent || (typeof matStd.opacity === "number" && matStd.opacity < 0.92)));
+      if (isTransparentGlass || /(glass|window|windshield|windscreen|visor|black_glass|cockpit_glass|headlight_lens|lens|canopy)/.test(id)) {
+        return smokedGlassMat;
+      }
       if (/interior_dark/.test(id)) return darkInteriorMat;
       if (/lights_front/.test(id)) return frontLightMat;
       if (/lights_rear/.test(id)) return rearLightMat;
@@ -1523,7 +1562,6 @@ export class WebGLPreviewEngine {
       if (/wheel_rim/.test(id)) return gunmetalRimMat;
       if (/(wheel_tire|tireside|tiretread|sidewall|tread|tire|tyre|rubber|slick|gt3phong1|meshesff41|twixer_992_gt3rs_black|rubbertrim)/.test(id)) return rubberTireMat;
       if (/(rim1|rim2|wheel|alloy|spoke|lugs|phong9|meshesm8rim)/.test(id)) return gunmetalRimMat;
-      if (/(glass|window|windshield|windscreen|visor|black_glass|cockpit_glass)/.test(id)) return smokedGlassMat;
       if (/(rotor|disc|caliper|brake)/.test(id)) return brakeSteelMat;
       if (isMaterialUntexturedOrWhite(mat) && /(carbon|chassis|interior|cockpit|cab|misc|grille|grill|diffuser|splitter|intake|vent|badges|underbody|floor|material_0)/.test(id)) {
         return darkCarbonMat;
@@ -1631,12 +1669,79 @@ export class WebGLPreviewEngine {
     this.scene.add(wrapper);
     this.reapplyCurrentUvMapping();
 
+    // Automatic 3D Model Audit (UVs, triangles, glass/wheels/lights/bodywork, proportions)
+    let meshCount = 0;
+    let triangleCount = 0;
+    let glassMeshes = 0;
+    let wheelMeshes = 0;
+    let lightMeshes = 0;
+    let uvValidCount = 0;
+    let uvMissingCount = 0;
+    wrapper.traverse((obj) => {
+      if (!(obj instanceof THREE.Mesh)) return;
+      meshCount++;
+      const geo = obj.geometry;
+      if (geo) {
+        const idx = geo.getIndex();
+        const pos = geo.getAttribute("position");
+        triangleCount += idx ? Math.floor(idx.count / 3) : pos ? Math.floor(pos.count / 3) : 0;
+        const uv = geo.getAttribute("uv");
+        if (uv && uv.count > 0) uvValidCount++;
+        else uvMissingCount++;
+      }
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      const id = `${(obj.name || "").toLowerCase()} ${getMeshMaterialNames(obj)}`;
+      if (mats.includes(smokedGlassMat) || /(glass|window|windshield|visor)/.test(id)) glassMeshes++;
+      if (mats.includes(rubberTireMat) || mats.includes(gunmetalRimMat) || /(wheel|tire|tyre|rim)/.test(id)) wheelMeshes++;
+      if (mats.includes(frontLightMat) || mats.includes(rearLightMat) || /(light|lamp|headlight|taillight)/.test(id)) lightMeshes++;
+    });
+
+    const auditBox = new THREE.Box3().setFromObject(wrapper);
+    const auditSize = new THREE.Vector3();
+    auditBox.getSize(auditSize);
+    const dims = {
+      w: Math.round(Math.min(auditSize.x, auditSize.z) * 100) / 100,
+      h: Math.round(auditSize.y * 100) / 100,
+      l: Math.round(Math.max(auditSize.x, auditSize.z) * 100) / 100,
+    };
+    const issues: string[] = [];
+    if (paintedCount === 0) issues.push("Sin paneles de carrocería pintables detectados");
+    if (uvValidCount === 0) issues.push("Sin coordenadas UV válidas en la malla");
+    if (triangleCount < 2500) issues.push(`Geometría demasiado low-poly (${triangleCount} triángulos)`);
+    if (glassMeshes === 0) issues.push("Sin mallas de cristales separadas");
+    if (wheelMeshes === 0) issues.push("Sin ruedas/llantas separadas");
+    if (dims.h < 0.7 || dims.h > 2.2) issues.push(`Altura atípica (${dims.h} m)`);
+
+    const status: ModelAuditReport["status"] =
+      paintedCount === 0 || uvValidCount === 0 || triangleCount < 800
+        ? "defective"
+        : issues.length > 0
+          ? "warning"
+          : "ready";
+    const statusLabel = status === "ready" ? "✓ LISTO" : status === "warning" ? "⚠ REVISIÓN" : "✕ DEFECTUOSO";
+    const summary = `${statusLabel} · ${filename} · ${triangleCount.toLocaleString()} tris · ${meshCount} mallas (${paintedCount} carrocería, ${glassMeshes} cristales, ${wheelMeshes} ruedas, ${lightMeshes} ópticas) · UV ${uvValidCount}/${meshCount} · ${dims.l}×${dims.w}×${dims.h}m${issues.length ? ` · Avisos: ${issues.join("; ")}` : ""}`;
+    this.lastAuditReport = {
+      filename,
+      status,
+      meshCount,
+      triangleCount,
+      paintableMeshes: paintedCount,
+      glassMeshes,
+      wheelMeshes,
+      lightMeshes,
+      uvValidCount,
+      uvMissingCount,
+      dimensions: dims,
+      issues,
+      summary,
+    };
+
     const originTag = isBaseModel
       ? "modelo base de categoría"
       : fromCache
         ? "cargado de IndexedDB"
         : "guardado en IndexedDB local";
-    this.meshLabel = `Modelo 3D real: ${filename} (${paintedCount} paneles pintables · ${preservedCount} piezas originales preservadas · ${originTag})`;
+    this.meshLabel = `Modelo 3D real: ${filename} (${paintedCount} paneles · ${glassMeshes} cristales · ${originTag})`;
     this.syncNoticeDom();
     this.syncEmptyCtaDom(false);
     this.render();
