@@ -328,15 +328,16 @@ function applyIracingAutoFitUVs(
     } else if (zoneKind === "leftSide") {
       zone = zones.leftSide;
       const doorUp = Math.max(0, Math.min(1, (up - 0.08) / 0.56));
-      lu = isHorizNoseRight ? along : 1 - along;
+      // Standing outside the car's left door: nose (along=1) is on the left, tail (along=0) is on the right.
+      lu = 1 - along;
       lv = 1 - doorUp;
     } else if (zoneKind === "rightSide") {
       zone = zones.rightSide;
       const doorUp = Math.max(0, Math.min(1, (up - 0.08) / 0.56));
       if (isRightSideInverted) {
         // Horizontal iRacing UV where rightSide is inverted 180° at top of UV sheet:
-        // prevents mirrored or upside-down text on the right door!
-        lu = isHorizNoseRight ? along : 1 - along;
+        // un-rotating (along, 1 - doorUp) by 180° yields (1 - along, doorUp) -> reads left-to-right upright!
+        lu = 1 - along;
         lv = doorUp;
       } else {
         lu = along;
@@ -404,11 +405,13 @@ function applyIracingAutoFitUVs(
     const across = noseAtLowEnd ? 1 - rawAcross : rawAcross;
     const up = (cy - min.y) / spanY;
 
-    const rawLatN = longIsZ ? nx : nz;
+    // Right-handed car left vector: up (+Y) x forward (+Z -> +X, +X -> -Z).
+    // Positive leftN always identifies the car's LEFT side in all 4 world orientations.
+    const rawLeftN = longIsZ ? nx : -nz;
     const rawLongN = longIsZ ? nz : nx;
-    const latN = noseAtLowEnd ? -rawLatN : rawLatN;
+    const leftN = noseAtLowEnd ? -rawLeftN : rawLeftN;
     const longN = noseAtLowEnd ? -rawLongN : rawLongN;
-    const absLat = Math.abs(latN);
+    const absLat = Math.abs(leftN);
     const absLong = Math.abs(longN);
     const absUp = Math.abs(ny);
 
@@ -420,7 +423,7 @@ function applyIracingAutoFitUVs(
     } else if (absLong >= absLat && absLong >= absUp && longN < 0 && along < 0.22) {
       zoneKind = "rearBumper";
     } else if (absLat >= absUp * 0.85 && (across < 0.46 || across > 0.54)) {
-      zoneKind = latN < 0 ? "leftSide" : "rightSide";
+      zoneKind = leftN > 0 ? "leftSide" : "rightSide";
     } else if (along > 0.52) {
       zoneKind = "hood";
     } else {
