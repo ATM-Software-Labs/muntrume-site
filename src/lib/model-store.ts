@@ -119,3 +119,42 @@ export async function listSavedCarSlugs(): Promise<string[]> {
     return [];
   }
 }
+
+export async function clearAllCachedCarModels(): Promise<void> {
+  try {
+    const db = await openModelDb();
+    await new Promise<void>((resolve) => {
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      tx.objectStore(STORE_NAME).clear();
+      tx.oncomplete = () => {
+        db.close();
+        resolve();
+      };
+      tx.onerror = () => {
+        db.close();
+        resolve();
+      };
+    });
+  } catch {
+    // Ignore cleanup errors
+  }
+}
+
+const MODEL_CACHE_VER_KEY = "sk_model_cache_ver";
+
+/**
+ * Automatically purges stale cached .GLB models from IndexedDB whenever MODEL_VER
+ * bumps (e.g. v=29) so the viewer always fetches the newly smoothed/calibrated
+ * /assets/models/*.glb?v=29 files without requiring manual cache clearing.
+ */
+export async function invalidateModelCacheIfVersionChanged(modelVer: string): Promise<boolean> {
+  try {
+    const prev = localStorage.getItem(MODEL_CACHE_VER_KEY);
+    if (prev === modelVer) return false;
+    await clearAllCachedCarModels();
+    localStorage.setItem(MODEL_CACHE_VER_KEY, modelVer);
+    return true;
+  } catch {
+    return false;
+  }
+}

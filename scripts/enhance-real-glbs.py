@@ -148,43 +148,141 @@ def quat_to_rotmat(q) -> np.ndarray:
     ], dtype=np.float32)
 
 
-def compute_weighted_smooth_normals(pos: np.ndarray, idx: np.ndarray, crease_deg: float = 35.0) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+def taubin_smooth_welded(
+    welded_pos: np.ndarray,
+    w_tris: np.ndarray,
+    crease_deg: float = 35.0,
+    iterations: int = 12,
+    lam: float = 0.50,
+    mu: float = -0.53,
+) -> np.ndarray:
     """
-    Welds coincident vertices (mergeVertices at 1e-4m tolerance) and computes
+    Volume-preserving Taubin geometric surface smoothing (p <- p + lam*L(p), p <- p + mu*L(p))
+    that physically removes sculpting micro-ripples and dents on bodywork & glass while
+    locking sharp crease edges (> 35 deg: splitter, diffuser, wheel arches, vents) and mesh boundaries!
+    """
+    n_v = len(welded_pos)
+    if n_v < 8 or len(w_tris) < 4:
+        return welded_pos
+
+    # Build undirected edge list + detect sharp crease & boundary vertices
+    e0 = w_tris[:, [0, 1]]
+    e1 = w_tris[:, [1, 2]]
+    e2 = w_tris[:, [2, 0]]
+    all_e = np.vstack([e0, e1, e2])
+    a = np.minimum(all_e[:, 0], all_e[:, 1])
+    b = np.maximum(all_e[:, 0], all_e[:, 1])
+    # Pack edge key
+    ekey = a.astype(np.int64) * n_v + b.astype(np.int64)
+    face_ids = np.tile(np.arange(len(w_tris), dtype=np.int32), 3)
+
+    # Compute unit face normals for dihedral angle detection
+    v0 = welded_pos[w_tris[:, 0]]
+    v1 = welded_pos[w_tris[:, 1]]
+    v2 = welded_pos[w_tris[:, 2]]
+    fn = np.cross(v1 - v0, v2 - v0)
+    fl = np.linalg.norm(fn, axis=1, keepdims=True)
+    fn = np.where(fl > 1e-10, fn / np.maximum(fl, 1e-10), np.array([[0.0, 1.0, 0.0]], dtype=np.float32))
+
+    # Sort edges to pair adjacent triangles
+    order = np.argsort(ekey)
+    ek_s = ekey[order]
+    a_s = a[order]
+    b_s = b[order]
+    f_s = face_ids[order]
+
+    # Find unique edges and counts
+    uniq_mask = np.empty(len(ek_s), dtype=bool)
+    uniq_mask[0] = True
+    uniq_mask[1:] = ek_s[1:] != ek_s[:-1]
+    u_starts = np.nonzero(uniq_mask)[0]
+    u_counts = np.diff(np.append(u_starts, len(ek_s)))
+
+    locked = np.zeros(n_v, dtype=bool)
+    # Lock boundary edges (count == 1)
+    bnd = u_starts[u_counts == 1]
+    locked[a_s[bnd]] = True
+    locked[b_s[bnd]] = True
+
+    # Lock sharp crease edges (dihedral angle > crease_deg)
+    cos_thresh = math.cos(math.radians(crease_deg))
+    pair_starts = u_starts[u_counts == 2]
+    if len(pair_starts) > 0:
+        f1 = f_s[pair_starts]
+        f2 = f_s[pair_starts + 1]
+        dots = np.sum(fn[f1] * fn[f2], axis=1)
+        sharp = pair_starts[dots < cos_thresh]
+        locked[a_s[sharp]] = True
+        locked[b_s[sharp]] = True
+
+    # Unique undirected edges for fast vectorized Laplacian average
+    ua = a_s[u_starts]
+    ub = b_s[u_starts]
+    deg = np.zeros(n_v, dtype=np.float32)
+    np.add.at(deg, ua, 1.0)
+    np.add.at(deg, ub, 1.0)
+    inv_deg = np.where(deg > 0, 1.0 / np.maximum(deg, 1.0), 0.0)[:, None]
+    # Free vertices move 100%; locked feature/boundary vertices stay completely fixed (0%)
+    weight = np.where(locked, 0.0, 1.0).astype(np.float32)[:, None]
+
+    pts = welded_pos.copy()
+    for _ in range(iterations):
+        for factor in (lam, mu):
+            nbr_sum = np.zeros_like(pts)
+            np.add.at(nbr_sum, ua, pts[ub])
+            np.add.at(nbr_sum, ub, pts[ua])
+            lap = nbr_sum * inv_deg - pts
+            pts = pts + (factor * weight) * lap
+
+    return pts.astype(np.float32)
+
+
+def compute_weighted_smooth_normals(
+    pos: np.ndarray,
+    idx: np.ndarray,
+    crease_deg: float = 35.0,
+    smooth_surface: bool = False,
+) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """
+    Welds coincident vertices (mergeVertices at 0.1 mm tolerance), optionally applies
+    volume-preserving Taubin geometric smoothing (locking edges > 35 deg), and computes
     Area-Weighted Smooth Vertex Normals with a 35-degree crease angle threshold.
-    Returns (tri_pos, tri_norms, tri_idx) ready for clean per-face UV splitting
-    with zero faceted triangles on curved bodywork and sharp aero creases > 35 deg.
     """
     tris = idx.reshape(-1, 3)
-    v0 = pos[tris[:, 0]]
-    v1 = pos[tris[:, 1]]
-    v2 = pos[tris[:, 2]]
+
+    # 1. Spatial vertex welding (mergeVertices) by 0.1 mm quantized key
+    q = np.round(pos * 10000.0).astype(np.int64)
+    _, first_idx, inv = np.unique(q, axis=0, return_index=True, return_inverse=True)
+    welded_pos = pos[first_idx].astype(np.float32)
+    w_tris = inv[tris]
+
+    # 2. Real geometric Taubin surface smoothing on bodywork & glass (removes physical dents!)
+    if smooth_surface:
+        welded_pos = taubin_smooth_welded(welded_pos, w_tris, crease_deg=crease_deg, iterations=12)
+
+    v0 = welded_pos[w_tris[:, 0]]
+    v1 = welded_pos[w_tris[:, 1]]
+    v2 = welded_pos[w_tris[:, 2]]
     face_cross = np.cross(v1 - v0, v2 - v0)  # magnitude = 2 * triangle area
     face_len = np.linalg.norm(face_cross, axis=1, keepdims=True)
     face_unit = np.where(face_len > 1e-10, face_cross / np.maximum(face_len, 1e-10), np.array([[0.0, 1.0, 0.0]], dtype=np.float32))
 
-    # 1. Spatial vertex welding (mergeVertices) by 0.1 mm quantized key
-    q = np.round(pos * 10000.0).astype(np.int64)
-    _, inv = np.unique(q, axis=0, return_inverse=True)
-
-    # Accumulate area-weighted smooth normals per welded spatial vertex
-    n_welded = int(inv.max()) + 1
+    # 3. Accumulate area-weighted smooth normals per welded spatial vertex
+    n_welded = len(welded_pos)
     welded_n = np.zeros((n_welded, 3), dtype=np.float32)
-    w_tris = inv[tris]
     np.add.at(welded_n, w_tris[:, 0], face_cross)
     np.add.at(welded_n, w_tris[:, 1], face_cross)
     np.add.at(welded_n, w_tris[:, 2], face_cross)
     w_len = np.linalg.norm(welded_n, axis=1, keepdims=True)
     welded_unit = np.where(w_len > 1e-10, welded_n / np.maximum(w_len, 1e-10), np.array([[0.0, 1.0, 0.0]], dtype=np.float32))
 
-    # 2. Per-corner crease-angle blending: smooth if angle <= 35 deg, crisp aero edge if > 35 deg
+    # 4. Per-corner crease-angle blending: smooth if angle <= crease_deg, crisp aero edge if > crease_deg
     cos_thresh = math.cos(math.radians(crease_deg))
-    tri_pos = pos[tris].reshape(-1, 3).astype(np.float32)
+    tri_pos = welded_pos[w_tris].reshape(-1, 3).astype(np.float32)
     corner_smooth = welded_unit[w_tris].reshape(-1, 3)
     corner_flat = np.repeat(face_unit, 3, axis=0)
     dots = np.sum(corner_smooth * corner_flat, axis=1, keepdims=True)
     tri_norms = np.where(dots >= cos_thresh, corner_smooth, corner_flat).astype(np.float32)
-    # Re-normalize
     tn_len = np.linalg.norm(tri_norms, axis=1, keepdims=True)
     tri_norms = np.where(tn_len > 1e-8, tri_norms / np.maximum(tn_len, 1e-8), corner_flat).astype(np.float32)
     tri_idx = np.arange(len(tri_pos), dtype=np.uint32)
@@ -194,41 +292,37 @@ def compute_weighted_smooth_normals(pos: np.ndarray, idx: np.ndarray, crease_deg
 def project_iracing_uvs_per_face(tri_pos: np.ndarray, bmin: np.ndarray, bmax: np.ndarray) -> np.ndarray:
     """
     True 'Project from View' per-face UV projection onto calibrated iRacing panels
-    (hood, roof, rearWing, leftSide, rightSide, frontBumper, rearBumper).
-    Because every triangle is classified as a whole by its face normal & centroid,
-    side paint and numbers NEVER stretch across the rear bumper or front nose!
+    with clean inset margins (pad=0.05) and downward-facing underbody clamping so
+    NO white blotches or side-paint stretching ever appear on nose, rear bumper, or wheel arches.
     """
     n_tris = len(tri_pos) // 3
     tris_p = tri_pos.reshape(n_tris, 3, 3)
     span = np.maximum(bmax - bmin, 1e-4)
 
-    # Face normals & centroids
     fn = np.cross(tris_p[:, 1] - tris_p[:, 0], tris_p[:, 2] - tris_p[:, 0])
     fl = np.linalg.norm(fn, axis=1, keepdims=True)
     fn = np.where(fl > 1e-10, fn / np.maximum(fl, 1e-10), np.array([[0.0, 1.0, 0.0]], dtype=np.float32))
     fc = tris_p.mean(axis=1)
     fzn = np.clip((fc[:, 2] - bmin[2]) / span[2], 0.0, 1.0)
 
-    # Normalized corner coordinates
-    xn = np.clip((tri_pos[:, 0] - bmin[0]) / span[0], 0.0, 1.0)
-    yn = np.clip((tri_pos[:, 1] - bmin[1]) / span[1], 0.0, 1.0)
-    zn = np.clip((tri_pos[:, 2] - bmin[2]) / span[2], 0.0, 1.0)
+    xn = np.clip((tri_pos[:, 0] - bmin[0]) / span[0], 0.02, 0.98)
+    yn = np.clip((tri_pos[:, 1] - bmin[1]) / span[1], 0.04, 0.96)
+    zn = np.clip((tri_pos[:, 2] - bmin[2]) / span[2], 0.02, 0.98)
 
     nx, ny, nz = fn[:, 0], fn[:, 1], fn[:, 2]
     ax, ay, az = np.abs(nx), np.abs(ny), np.abs(nz)
 
-    # Classify each FACE into exactly one panel (never mixed across vertices of a triangle!)
-    is_top = (ny >= 0.45) & (ay >= ax * 0.85) & (ay >= az * 0.85)
-    is_hood = is_top & (fzn >= 0.56)
-    is_roof = is_top & (fzn >= 0.16) & (fzn < 0.56)
+    # Classify each FACE cleanly into one panel
+    is_top = (ny >= 0.42) & (ay >= ax * 0.85) & (ay >= az * 0.85)
+    is_hood = is_top & (fzn >= 0.54)
+    is_roof = is_top & (fzn >= 0.16) & (fzn < 0.54)
     is_wing = is_top & (fzn < 0.16)
 
-    is_front = (~is_top) & (nz >= 0.48) & (az >= ax * 0.80)
-    is_rear = (~is_top) & (nz <= -0.48) & (az >= ax * 0.80)
+    is_front = (~is_top) & (nz >= 0.40) & (az >= ax * 0.78)
+    is_rear = (~is_top) & (nz <= -0.40) & (az >= ax * 0.78)
     is_left = (~is_top) & (~is_front) & (~is_rear) & (nx < 0.0)
     is_right = (~is_top) & (~is_front) & (~is_rear) & (nx >= 0.0)
 
-    # Expand face masks to 3 corners per triangle
     m_hood = np.repeat(is_hood, 3)
     m_roof = np.repeat(is_roof, 3)
     m_wing = np.repeat(is_wing, 3)
@@ -239,35 +333,40 @@ def project_iracing_uvs_per_face(tri_pos: np.ndarray, bmin: np.ndarray, bmax: np
 
     uv = np.zeros((len(tri_pos), 2), dtype=np.float32)
 
-    # Hood (+Y top view): x=0.30..0.70, y=0.06..0.30
-    uv[m_hood, 0] = 0.30 + (1.0 - xn[m_hood]) * 0.40
-    uv[m_hood, 1] = 0.06 + (1.0 - np.clip((zn[m_hood] - 0.56) / 0.44, 0.0, 1.0)) * 0.24
+    # Inset helper: keeps every face safely inside its painted UV rectangle (zero white border bleed!)
+    def inset(val: np.ndarray, lo: float, hi: float, pad: float = 0.04) -> np.ndarray:
+        span_r = hi - lo
+        return (lo + span_r * pad) + np.clip(val, 0.0, 1.0) * (span_r * (1.0 - 2.0 * pad))
 
-    # Roof (+Y top view): x=0.34..0.66, y=0.33..0.55
-    uv[m_roof, 0] = 0.34 + (1.0 - xn[m_roof]) * 0.32
-    uv[m_roof, 1] = 0.33 + (1.0 - np.clip((zn[m_roof] - 0.16) / 0.40, 0.0, 1.0)) * 0.22
+    # Hood (+Y): x=0.30..0.70, y=0.06..0.30
+    uv[m_hood, 0] = inset(1.0 - xn[m_hood], 0.30, 0.70)
+    uv[m_hood, 1] = inset(1.0 - np.clip((zn[m_hood] - 0.54) / 0.46, 0.0, 1.0), 0.06, 0.30)
 
-    # Rear wing / deck (+Y top view): x=0.28..0.72, y=0.80..0.92
-    uv[m_wing, 0] = 0.28 + (1.0 - xn[m_wing]) * 0.44
-    uv[m_wing, 1] = 0.80 + (1.0 - np.clip(zn[m_wing] / 0.16, 0.0, 1.0)) * 0.12
+    # Roof (+Y): x=0.34..0.66, y=0.33..0.55
+    uv[m_roof, 0] = inset(1.0 - xn[m_roof], 0.34, 0.66)
+    uv[m_roof, 1] = inset(1.0 - np.clip((zn[m_roof] - 0.16) / 0.38, 0.0, 1.0), 0.33, 0.55)
 
-    # Left side (-X view): x=0.03..0.30, y=0.32..0.76
-    uv[m_left, 0] = 0.03 + zn[m_left] * 0.27
-    uv[m_left, 1] = 0.32 + (1.0 - yn[m_left]) * 0.44
+    # Rear wing / deck (+Y): x=0.28..0.72, y=0.80..0.92
+    uv[m_wing, 0] = inset(1.0 - xn[m_wing], 0.28, 0.72)
+    uv[m_wing, 1] = inset(1.0 - np.clip(zn[m_wing] / 0.16, 0.0, 1.0), 0.80, 0.92)
 
-    # Right side (+X view): x=0.70..0.97, y=0.32..0.76
-    uv[m_right, 0] = 0.70 + (1.0 - zn[m_right]) * 0.27
-    uv[m_right, 1] = 0.32 + (1.0 - yn[m_right]) * 0.44
+    # Left side (-X): x=0.03..0.30, y=0.32..0.76
+    uv[m_left, 0] = inset(zn[m_left], 0.03, 0.30)
+    uv[m_left, 1] = inset(1.0 - yn[m_left], 0.32, 0.76)
 
-    # Front bumper (+Z view): x=0.26..0.74, y=0.58..0.69
-    uv[m_front, 0] = 0.26 + (1.0 - xn[m_front]) * 0.48
-    uv[m_front, 1] = 0.58 + (1.0 - yn[m_front]) * 0.11
+    # Right side (+X): x=0.70..0.97, y=0.32..0.76
+    uv[m_right, 0] = inset(1.0 - zn[m_right], 0.70, 0.97)
+    uv[m_right, 1] = inset(1.0 - yn[m_right], 0.32, 0.76)
 
-    # Rear bumper (-Z view): x=0.26..0.74, y=0.70..0.79 (completely isolated from side panels!)
-    uv[m_rear, 0] = 0.26 + xn[m_rear] * 0.48
-    uv[m_rear, 1] = 0.70 + (1.0 - yn[m_rear]) * 0.09
+    # Front bumper (+Z): x=0.26..0.74, y=0.58..0.69
+    uv[m_front, 0] = inset(1.0 - xn[m_front], 0.26, 0.74)
+    uv[m_front, 1] = inset(1.0 - yn[m_front], 0.58, 0.69)
 
-    return np.clip(uv, 0.002, 0.998).astype(np.float32)
+    # Rear bumper (-Z): x=0.26..0.74, y=0.70..0.79
+    uv[m_rear, 0] = inset(xn[m_rear], 0.26, 0.74)
+    uv[m_rear, 1] = inset(1.0 - yn[m_rear], 0.70, 0.79)
+
+    return np.clip(uv, 0.005, 0.995).astype(np.float32)
 
 
 class CockpitBuilder:
@@ -551,8 +650,8 @@ def enhance_single_real_glb(path: Path) -> dict:
         else:
             pos = e["pos"]
             idx = e["idx"]
-            crease = 42.0 if ("body" in name.lower() or "glass" in name.lower()) else 35.0
-            pos, norms, idx = compute_weighted_smooth_normals(pos, idx, crease_deg=crease)
+            is_smooth_panel = ("body" in name.lower() or "glass" in name.lower())
+            pos, norms, idx = compute_weighted_smooth_normals(pos, idx, crease_deg=35.0, smooth_surface=is_smooth_panel)
             uvs = project_iracing_uvs_per_face(pos, bmin_s, bmax_s)
 
         total_verts += len(pos)

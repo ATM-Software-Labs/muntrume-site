@@ -102,8 +102,13 @@ import {
   recordAutosaveSlot,
 } from "./project-share";
 import { getRealLiveriesForCar, type RealLiveryPreset } from "./real-liveries";
-import { WebGLPreviewEngine, mapCategoryStringToBody, type LightingPreset, type UvMappingMode } from "./preview-3d";
-import { deleteCarModel, loadCarModel, saveCarModel } from "../model-store";
+import { MODEL_VER, WebGLPreviewEngine, mapCategoryStringToBody, type LightingPreset, type UvMappingMode } from "./preview-3d";
+import {
+  deleteCarModel,
+  invalidateModelCacheIfVersionChanged,
+  loadCarModel,
+  saveCarModel,
+} from "../model-store";
 import { getLocalUvMap } from "./uv-maps-loader";
 import { analyzeTemplateZones, loadTemplateFile, type LoadedTemplate } from "./template-analyzer";
 import { getArchetypeZones, lazyLoadCarUv, saveLocalCalibration } from "./uv-archetypes";
@@ -431,8 +436,13 @@ export function initSkinsStudio(): void {
 
   let autoSwitchedToGt = false;
   let lastBlockedReason = "";
+  let modelCacheVersionChecked = false;
 
   async function restoreSaved3dModelForCar(carSlug: string): Promise<void> {
+    if (!modelCacheVersionChecked) {
+      modelCacheVersionChecked = true;
+      await invalidateModelCacheIfVersionChanged(MODEL_VER);
+    }
     glEngine.setDefectiveFallbackHandler((_filename, reason) => {
       lastBlockedReason = reason;
       const banner = byId<HTMLElement>("skGtFallbackBanner");

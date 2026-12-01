@@ -1,6 +1,6 @@
 {
   "version": "4.0-real-enhanced-quality-gate",
-  "updated_at": "2026-12-01T18:45:41.363942+00:00",
+  "updated_at": "2026-12-01T19:01:07.027890+00:00",
   "criteria": {
     "min_real_exterior_verts": 15000,
     "requires_texcoord_0": true,
@@ -290,7 +290,7 @@
       "y_min": 0.0,
       "has_separate_glass": true,
       "zero_ground_plates": true,
-      "size_kb": 4264.3
+      "size_kb": 4264.4
     },
     "lamborghinievogt3.glb": {
       "status": "HD_VERIFICADO",
@@ -362,7 +362,7 @@
       "y_min": 0.0,
       "has_separate_glass": true,
       "zero_ground_plates": true,
-      "size_kb": 4771.6
+      "size_kb": 4771.5
     },
     "nascar-nextgen.glb": {
       "status": "HD_VERIFICADO",
