@@ -1065,9 +1065,13 @@ const skinsSeoSchema = {
         </div>
         <div class="sk-row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px;">
           <input id="skSponsorsSearch" type="search" class="sk-input" placeholder="Buscar AWS, Pirelli, ROWE, WeatherTech, Michelin, Rolex, DHL, TotalEnergies..." style="flex:1;min-width:220px;" />
+          <label class="sk-btn sk-btn-sm sk-btn-primary" style="cursor:pointer;" title="Sube varios archivos PNG/SVG/WEBP a la vez; se asignan automáticamente por nombre de marca">
+            + Subir en lote
+            <input id="skSponsorsBatchUpload" type="file" accept=".png,.svg,.webp,image/png,image/svg+xml,image/webp" multiple class="sk-hidden" />
+          </label>
           <label class="sk-btn sk-btn-sm" style="cursor:pointer;">
-            + Subir logo libre
-            <input id="skSponsorsUploadProxy" type="file" accept=".png,.svg,.webp" class="sk-hidden" />
+            + Subir logo propio
+            <input id="skSponsorsUploadProxy" type="file" accept=".png,.svg,.webp,image/png,image/svg+xml,image/webp" class="sk-hidden" />
           </label>
         </div>
         <div id="skSponsorsCatTabs" class="sk-row" style="gap:5px;flex-wrap:wrap;margin-bottom:10px;">
@@ -1095,7 +1099,7 @@ const skinsSeoSchema = {
 
   <script>
     import { initSkinsStudio } from "../../lib/skins/studio-app";
-    const APP_BUILD_VERSION = "mmt-skins-2026-12-01-v6";
+    const APP_BUILD_VERSION = "mmt-skins-2026-12-01-v7";
     try {
       const prevVer = localStorage.getItem("sk_app_build_version");
       if (prevVer && prevVer !== APP_BUILD_VERSION && !sessionStorage.getItem("sk_ver_reloaded")) {

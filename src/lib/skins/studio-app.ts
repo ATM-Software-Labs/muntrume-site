@@ -2394,7 +2394,7 @@ export function initSkinsStudio(): void {
         const emptyBtn = document.createElement("button");
         emptyBtn.type = "button";
         emptyBtn.className = "sk-sponsor-upload-slot";
-        emptyBtn.textContent = "+ Cargar PNG / SVG / WEBP";
+        emptyBtn.textContent = "Sin logo · Subir archivo";
         emptyBtn.addEventListener("click", () => fileInput.click());
         previewWrap.appendChild(emptyBtn);
       }
@@ -2470,6 +2470,49 @@ export function initSkinsStudio(): void {
       );
       renderSponsorsCheckboxGrid();
     });
+  });
+  byId<HTMLInputElement>("skSponsorsBatchUpload")?.addEventListener("change", async (e) => {
+    const input = e.currentTarget as HTMLInputElement;
+    const files = Array.from(input.files || []);
+    if (!files.length) return;
+    const norm = (s: string) => s.toLowerCase().replace(/\.[a-z0-9]+$/i, "").replace(/[^a-z0-9]+/g, "");
+    let matched = 0;
+    const unmatched: string[] = [];
+    for (const file of files) {
+      const fKey = norm(file.name);
+      if (!fKey) continue;
+      const target = IRACING_SPONSORS_40.find((sp) => {
+        const nameKey = norm(sp.name);
+        const idSuffix = norm(sp.id.replace(/^[a-z]+-/, ""));
+        return (
+          fKey === nameKey ||
+          fKey === idSuffix ||
+          (nameKey.length >= 3 && fKey.includes(nameKey)) ||
+          (idSuffix.length >= 3 && fKey.includes(idSuffix)) ||
+          (fKey.length >= 3 && nameKey.includes(fKey))
+        );
+      });
+      if (!target) {
+        unmatched.push(file.name);
+        continue;
+      }
+      try {
+        const dataUrl = await readFileAsDataUrl(file);
+        sponsorLogoMap[target.id] = dataUrl;
+        await saveSponsorLogoToIdb(target.id, dataUrl);
+        matched++;
+      } catch {
+        unmatched.push(file.name);
+      }
+    }
+    input.value = "";
+    renderSponsorsCheckboxGrid();
+    if (matched > 0) {
+      const extra = unmatched.length > 0 ? ` (${unmatched.length} sin coincidencia por nombre)` : "";
+      setStatus(`${matched} logo(s) asignados en lote en IndexedDB${extra}.`, "ok");
+    } else {
+      setStatus("Ningún archivo coincidió con el nombre de las 40 marcas. Usa el botón Subir de cada tarjeta o nombra el archivo como la marca (ej. pirelli.svg, aws.png).", "neutral");
+    }
   });
   byId<HTMLInputElement>("skSponsorsUploadProxy")?.addEventListener("change", (e) => {
     const proxyInput = e.currentTarget as HTMLInputElement;
