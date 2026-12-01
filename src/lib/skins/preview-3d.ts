@@ -42,7 +42,7 @@ const DEFAULT_ZONES: Record<ZoneKey, UvRect> = {
 };
 
 const MODELS_CDN_BASE = "/assets/models";
-const MODEL_VER = "v=27";
+const MODEL_VER = "v=28";
 
 // STRICT HD ALLOW-LIST (41 real sculpted motorsport .GLB models passing the Blocking Quality Gate:
 // 7 original high-poly HD + 34 real sculpted meshes enhanced with Weighted Normals, calibrated
@@ -1190,7 +1190,7 @@ export class WebGLPreviewEngine {
         }
       }
 
-      if (this.uvMappingMode === "native") {
+      if (this.uvMappingMode === "native" || (obj.name === "body_paint" && this.originalUvs.has(geo))) {
         const orig = this.originalUvs.get(geo);
         if (orig) {
           geo.setAttribute("uv", orig.clone());

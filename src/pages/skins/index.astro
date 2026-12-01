@@ -339,9 +339,9 @@ const skinsSeoSchema = {
         </section>
       </aside>
 
-      <!-- CENTER VIEWPORT (flex: 1): Single Compact 1-Row Toolbar (3D | UV 2D only — GT & Spec removed; Spec Map compiles automatically in background) -->
+      <!-- CENTER VIEWPORT (flex: 1): Single Compact Responsive Toolbar (3D | UV 2D only — zero right-edge clipping) -->
       <section class="sk-stage-col">
-        <div class="sk-stage-bar" style="padding:5px 10px;gap:6px;flex-wrap:nowrap;overflow-x:auto;align-items:center;">
+        <div class="sk-stage-bar" style="padding:4px 7px;gap:4px;flex-wrap:wrap;align-items:center;">
           <!-- 1. Vistas: únicamente 3D y UV 2D (Spec Map se compila automáticamente en segundo plano al exportar) -->
           <div class="sk-seg" role="tablist" aria-label="Vista principal" style="flex-shrink:0;">
             <button type="button" data-view-mode="3d" class="is-active">3D</button>
@@ -350,14 +350,14 @@ const skinsSeoSchema = {
             <button type="button" data-view-mode="spec" class="sk-hidden" aria-hidden="true">Spec</button>
           </div>
 
-          <!-- 2A. Cámara y Luz 3D en 1 sola fila limpia -->
-          <div id="sk3dBarControls" class="sk-row" style="gap:4px;flex-shrink:0;">
+          <!-- 2A. Cámara y Luz 3D compacta sin desbordes -->
+          <div id="sk3dBarControls" class="sk-row" style="gap:3px;flex-wrap:wrap;">
             <button type="button" class="sk-btn sk-btn-sm" data-gl-cam="front34">Frontal</button>
             <button type="button" class="sk-btn sk-btn-sm" data-gl-cam="side">Lateral</button>
             <button type="button" class="sk-btn sk-btn-sm" data-gl-cam="rear34">Trasera</button>
             <button type="button" class="sk-btn sk-btn-sm" data-gl-cam="top">Cenital</button>
             <button type="button" id="skGlAutoRotateBtn" class="sk-btn sk-btn-sm" title="Girar automáticamente">Girar</button>
-            <button type="button" id="skGlCycleLightBtn" class="sk-btn sk-btn-sm" title="Alternar iluminación Día / Atardecer / Noche / Boxes">Día / Atardecer / Noche</button>
+            <button type="button" id="skGlCycleLightBtn" class="sk-btn sk-btn-sm" title="Alternar iluminación Día / Atardecer / Noche / Boxes">Día / Noche</button>
             <button type="button" class="sk-hidden is-active" data-gl-light="noon"></button>
             <button type="button" class="sk-hidden" data-gl-light="sunset"></button>
             <button type="button" class="sk-hidden" data-gl-light="night"></button>
@@ -1105,7 +1105,7 @@ const skinsSeoSchema = {
 
   <script>
     import { initSkinsStudio } from "../../lib/skins/studio-app";
-    const APP_BUILD_VERSION = "mmt-skins-2026-12-01-v26";
+    const APP_BUILD_VERSION = "mmt-skins-2026-12-01-v27";
     try {
       const prevVer = localStorage.getItem("sk_app_build_version");
       if (prevVer && prevVer !== APP_BUILD_VERSION && !sessionStorage.getItem("sk_ver_reloaded")) {

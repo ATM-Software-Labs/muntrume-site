@@ -148,71 +148,124 @@ def quat_to_rotmat(q) -> np.ndarray:
     ], dtype=np.float32)
 
 
-def compute_weighted_smooth_normals(pos: np.ndarray, idx: np.ndarray) -> np.ndarray:
-    """Area-weighted smooth vertex normals (face cross product magnitude = 2 * triangle area)."""
-    norms = np.zeros_like(pos, dtype=np.float32)
+def compute_weighted_smooth_normals(pos: np.ndarray, idx: np.ndarray, crease_deg: float = 35.0) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """
+    Welds coincident vertices (mergeVertices at 1e-4m tolerance) and computes
+    Area-Weighted Smooth Vertex Normals with a 35-degree crease angle threshold.
+    Returns (tri_pos, tri_norms, tri_idx) ready for clean per-face UV splitting
+    with zero faceted triangles on curved bodywork and sharp aero creases > 35 deg.
+    """
     tris = idx.reshape(-1, 3)
     v0 = pos[tris[:, 0]]
     v1 = pos[tris[:, 1]]
     v2 = pos[tris[:, 2]]
-    # Unnormalized cross product naturally weights each face by triangle area!
-    fn = np.cross(v1 - v0, v2 - v0)
-    np.add.at(norms, tris[:, 0], fn)
-    np.add.at(norms, tris[:, 1], fn)
-    np.add.at(norms, tris[:, 2], fn)
-    ln = np.linalg.norm(norms, axis=1, keepdims=True)
-    return np.where(ln > 1e-8, norms / np.maximum(ln, 1e-8), np.array([[0.0, 1.0, 0.0]], dtype=np.float32)).astype(np.float32)
+    face_cross = np.cross(v1 - v0, v2 - v0)  # magnitude = 2 * triangle area
+    face_len = np.linalg.norm(face_cross, axis=1, keepdims=True)
+    face_unit = np.where(face_len > 1e-10, face_cross / np.maximum(face_len, 1e-10), np.array([[0.0, 1.0, 0.0]], dtype=np.float32))
+
+    # 1. Spatial vertex welding (mergeVertices) by 0.1 mm quantized key
+    q = np.round(pos * 10000.0).astype(np.int64)
+    _, inv = np.unique(q, axis=0, return_inverse=True)
+
+    # Accumulate area-weighted smooth normals per welded spatial vertex
+    n_welded = int(inv.max()) + 1
+    welded_n = np.zeros((n_welded, 3), dtype=np.float32)
+    w_tris = inv[tris]
+    np.add.at(welded_n, w_tris[:, 0], face_cross)
+    np.add.at(welded_n, w_tris[:, 1], face_cross)
+    np.add.at(welded_n, w_tris[:, 2], face_cross)
+    w_len = np.linalg.norm(welded_n, axis=1, keepdims=True)
+    welded_unit = np.where(w_len > 1e-10, welded_n / np.maximum(w_len, 1e-10), np.array([[0.0, 1.0, 0.0]], dtype=np.float32))
+
+    # 2. Per-corner crease-angle blending: smooth if angle <= 35 deg, crisp aero edge if > 35 deg
+    cos_thresh = math.cos(math.radians(crease_deg))
+    tri_pos = pos[tris].reshape(-1, 3).astype(np.float32)
+    corner_smooth = welded_unit[w_tris].reshape(-1, 3)
+    corner_flat = np.repeat(face_unit, 3, axis=0)
+    dots = np.sum(corner_smooth * corner_flat, axis=1, keepdims=True)
+    tri_norms = np.where(dots >= cos_thresh, corner_smooth, corner_flat).astype(np.float32)
+    # Re-normalize
+    tn_len = np.linalg.norm(tri_norms, axis=1, keepdims=True)
+    tri_norms = np.where(tn_len > 1e-8, tri_norms / np.maximum(tn_len, 1e-8), corner_flat).astype(np.float32)
+    tri_idx = np.arange(len(tri_pos), dtype=np.uint32)
+    return tri_pos, tri_norms, tri_idx
 
 
-def project_iracing_uvs_calibrated(pos: np.ndarray, norms: np.ndarray, bmin: np.ndarray, bmax: np.ndarray) -> np.ndarray:
+def project_iracing_uvs_per_face(tri_pos: np.ndarray, bmin: np.ndarray, bmax: np.ndarray) -> np.ndarray:
     """
-    Homogenous-texel-density calibrated iRacing UV projection (flipY=false)
-    matching makeBaseZones() in src/lib/skins/catalog.ts with zero mirroring.
+    True 'Project from View' per-face UV projection onto calibrated iRacing panels
+    (hood, roof, rearWing, leftSide, rightSide, frontBumper, rearBumper).
+    Because every triangle is classified as a whole by its face normal & centroid,
+    side paint and numbers NEVER stretch across the rear bumper or front nose!
     """
+    n_tris = len(tri_pos) // 3
+    tris_p = tri_pos.reshape(n_tris, 3, 3)
     span = np.maximum(bmax - bmin, 1e-4)
-    uv = np.zeros((len(pos), 2), dtype=np.float32)
 
-    nx, ny, nz = norms[:, 0], norms[:, 1], norms[:, 2]
+    # Face normals & centroids
+    fn = np.cross(tris_p[:, 1] - tris_p[:, 0], tris_p[:, 2] - tris_p[:, 0])
+    fl = np.linalg.norm(fn, axis=1, keepdims=True)
+    fn = np.where(fl > 1e-10, fn / np.maximum(fl, 1e-10), np.array([[0.0, 1.0, 0.0]], dtype=np.float32))
+    fc = tris_p.mean(axis=1)
+    fzn = np.clip((fc[:, 2] - bmin[2]) / span[2], 0.0, 1.0)
+
+    # Normalized corner coordinates
+    xn = np.clip((tri_pos[:, 0] - bmin[0]) / span[0], 0.0, 1.0)
+    yn = np.clip((tri_pos[:, 1] - bmin[1]) / span[1], 0.0, 1.0)
+    zn = np.clip((tri_pos[:, 2] - bmin[2]) / span[2], 0.0, 1.0)
+
+    nx, ny, nz = fn[:, 0], fn[:, 1], fn[:, 2]
     ax, ay, az = np.abs(nx), np.abs(ny), np.abs(nz)
 
-    xn = np.clip((pos[:, 0] - bmin[0]) / span[0], 0.0, 1.0)
-    yn = np.clip((pos[:, 1] - bmin[1]) / span[1], 0.0, 1.0)
-    zn = np.clip((pos[:, 2] - bmin[2]) / span[2], 0.0, 1.0)
+    # Classify each FACE into exactly one panel (never mixed across vertices of a triangle!)
+    is_top = (ny >= 0.45) & (ay >= ax * 0.85) & (ay >= az * 0.85)
+    is_hood = is_top & (fzn >= 0.56)
+    is_roof = is_top & (fzn >= 0.16) & (fzn < 0.56)
+    is_wing = is_top & (fzn < 0.16)
 
-    # Top surfaces (+Y)
-    top_mask = (ay >= ax) & (ay >= az) & (ny >= 0.0)
-    hood_mask = top_mask & (zn >= 0.56)
-    roof_mask = top_mask & (zn < 0.56) & (zn >= 0.16)
-    rear_top_mask = top_mask & (zn < 0.16)
+    is_front = (~is_top) & (nz >= 0.48) & (az >= ax * 0.80)
+    is_rear = (~is_top) & (nz <= -0.48) & (az >= ax * 0.80)
+    is_left = (~is_top) & (~is_front) & (~is_rear) & (nx < 0.0)
+    is_right = (~is_top) & (~is_front) & (~is_rear) & (nx >= 0.0)
 
-    uv[hood_mask, 0] = 0.30 + (1.0 - xn[hood_mask]) * 0.40
-    uv[hood_mask, 1] = 0.06 + (1.0 - np.clip((zn[hood_mask] - 0.56) / 0.44, 0.0, 1.0)) * 0.24
+    # Expand face masks to 3 corners per triangle
+    m_hood = np.repeat(is_hood, 3)
+    m_roof = np.repeat(is_roof, 3)
+    m_wing = np.repeat(is_wing, 3)
+    m_front = np.repeat(is_front, 3)
+    m_rear = np.repeat(is_rear, 3)
+    m_left = np.repeat(is_left, 3)
+    m_right = np.repeat(is_right, 3)
 
-    uv[roof_mask, 0] = 0.34 + (1.0 - xn[roof_mask]) * 0.32
-    uv[roof_mask, 1] = 0.33 + (1.0 - np.clip((zn[roof_mask] - 0.16) / 0.40, 0.0, 1.0)) * 0.22
+    uv = np.zeros((len(tri_pos), 2), dtype=np.float32)
 
-    uv[rear_top_mask, 0] = 0.28 + (1.0 - xn[rear_top_mask]) * 0.44
-    uv[rear_top_mask, 1] = 0.80 + (1.0 - np.clip(zn[rear_top_mask] / 0.16, 0.0, 1.0)) * 0.12
+    # Hood (+Y top view): x=0.30..0.70, y=0.06..0.30
+    uv[m_hood, 0] = 0.30 + (1.0 - xn[m_hood]) * 0.40
+    uv[m_hood, 1] = 0.06 + (1.0 - np.clip((zn[m_hood] - 0.56) / 0.44, 0.0, 1.0)) * 0.24
 
-    # Left side (-X): upright left-to-right when viewed from driver's left
-    left_mask = (ax > ay) & (ax >= az) & (nx < 0.0)
-    uv[left_mask, 0] = 0.03 + zn[left_mask] * 0.27
-    uv[left_mask, 1] = 0.32 + (1.0 - yn[left_mask]) * 0.44
+    # Roof (+Y top view): x=0.34..0.66, y=0.33..0.55
+    uv[m_roof, 0] = 0.34 + (1.0 - xn[m_roof]) * 0.32
+    uv[m_roof, 1] = 0.33 + (1.0 - np.clip((zn[m_roof] - 0.16) / 0.40, 0.0, 1.0)) * 0.22
 
-    # Right side (+X): upright left-to-right when viewed from right side
-    right_mask = (ax > ay) & (ax >= az) & (nx >= 0.0)
-    uv[right_mask, 0] = 0.70 + (1.0 - zn[right_mask]) * 0.27
-    uv[right_mask, 1] = 0.32 + (1.0 - yn[right_mask]) * 0.44
+    # Rear wing / deck (+Y top view): x=0.28..0.72, y=0.80..0.92
+    uv[m_wing, 0] = 0.28 + (1.0 - xn[m_wing]) * 0.44
+    uv[m_wing, 1] = 0.80 + (1.0 - np.clip(zn[m_wing] / 0.16, 0.0, 1.0)) * 0.12
 
-    # Front bumper (+Z)
-    front_mask = (~top_mask) & (~left_mask) & (~right_mask) & (nz >= 0.0)
-    uv[front_mask, 0] = 0.26 + (1.0 - xn[front_mask]) * 0.48
-    uv[front_mask, 1] = 0.58 + (1.0 - yn[front_mask]) * 0.11
+    # Left side (-X view): x=0.03..0.30, y=0.32..0.76
+    uv[m_left, 0] = 0.03 + zn[m_left] * 0.27
+    uv[m_left, 1] = 0.32 + (1.0 - yn[m_left]) * 0.44
 
-    # Rear bumper (-Z)
-    rear_mask = (~top_mask) & (~left_mask) & (~right_mask) & (nz < 0.0)
-    uv[rear_mask, 0] = 0.26 + xn[rear_mask] * 0.48
-    uv[rear_mask, 1] = 0.70 + (1.0 - yn[rear_mask]) * 0.09
+    # Right side (+X view): x=0.70..0.97, y=0.32..0.76
+    uv[m_right, 0] = 0.70 + (1.0 - zn[m_right]) * 0.27
+    uv[m_right, 1] = 0.32 + (1.0 - yn[m_right]) * 0.44
+
+    # Front bumper (+Z view): x=0.26..0.74, y=0.58..0.69
+    uv[m_front, 0] = 0.26 + (1.0 - xn[m_front]) * 0.48
+    uv[m_front, 1] = 0.58 + (1.0 - yn[m_front]) * 0.11
+
+    # Rear bumper (-Z view): x=0.26..0.74, y=0.70..0.79 (completely isolated from side panels!)
+    uv[m_rear, 0] = 0.26 + xn[m_rear] * 0.48
+    uv[m_rear, 1] = 0.70 + (1.0 - yn[m_rear]) * 0.09
 
     return np.clip(uv, 0.002, 0.998).astype(np.float32)
 
@@ -359,13 +412,16 @@ class CockpitBuilder:
 
         pos = np.vstack(self.pos).astype(np.float32)
         idx = np.concatenate(self.idx).astype(np.uint32)
-        norms = compute_weighted_smooth_normals(pos, idx)
+        pos, norms, idx = compute_weighted_smooth_normals(pos, idx, crease_deg=35.0)
         uvs = np.zeros((len(pos), 2), dtype=np.float32)
         return pos, norms, uvs, idx
 
 
 def enhance_single_real_glb(path: Path) -> dict:
-    raw = path.read_bytes()
+    # Always read from pristine .glb-backups/<name>.bak when present so re-runs are 100% lossless
+    bak = BACKUP_DIR / f"{path.name}.bak"
+    src_path = bak if bak.exists() else path
+    raw = src_path.read_bytes()
     magic, ver, _ = struct.unpack("<4sII", raw[:12])
     assert magic == b"glTF"
     c0_len, _ = struct.unpack("<II", raw[12:20])
@@ -495,8 +551,9 @@ def enhance_single_real_glb(path: Path) -> dict:
         else:
             pos = e["pos"]
             idx = e["idx"]
-            norms = compute_weighted_smooth_normals(pos, idx)
-            uvs = project_iracing_uvs_calibrated(pos, norms, bmin_s, bmax_s)
+            crease = 42.0 if ("body" in name.lower() or "glass" in name.lower()) else 35.0
+            pos, norms, idx = compute_weighted_smooth_normals(pos, idx, crease_deg=crease)
+            uvs = project_iracing_uvs_per_face(pos, bmin_s, bmax_s)
 
         total_verts += len(pos)
         bv_p = push_buf(pos.tobytes(), 34962)

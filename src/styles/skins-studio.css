@@ -245,6 +245,15 @@
 .sk-diag-menu {
   position: relative;
 }
+.sk-stage-bar .sk-btn-sm {
+  padding: 3px 6px;
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+.sk-stage-bar .sk-seg button {
+  padding: 3px 7px;
+  font-size: 10.5px;
+}
 
 .sk-diag-menu > summary::-webkit-details-marker {
   display: none;
