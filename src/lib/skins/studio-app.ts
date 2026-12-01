@@ -2359,6 +2359,7 @@ export function initSkinsStudio(): void {
   const lightCycle: Array<{ id: LightingPreset; label: string }> = [
     { id: "noon", label: "Día" },
     { id: "sunset", label: "Tarde" },
+    { id: "night", label: "Noche / Focos" },
     { id: "overcast", label: "Boxes" },
   ];
   byId<HTMLButtonElement>("skGlCycleLightBtn")?.addEventListener("click", (e) => {
@@ -2466,19 +2467,52 @@ export function initSkinsStudio(): void {
     }
     state.decals = state.decals.filter((d) => !d.id.startsWith(prefix));
 
+    let lastPlacedId = "";
+    const isNearRestrictedOrExisting = (cx: number, cy: number): boolean => {
+      for (const rk of ["numberPlateLeft", "numberPlateRight"] as ZoneKey[]) {
+        const rz = state.zones[rk];
+        if (rz && cx >= rz.x - 0.015 && cx <= rz.x + rz.w + 0.015 && cy >= rz.y - 0.015 && cy <= rz.y + rz.h + 0.015) {
+          return true;
+        }
+      }
+      return state.decals.some((d) => Math.hypot(d.x - cx, d.y - cy) < 0.055);
+    };
+
     const placeZone = (zoneKey: ZoneKey, suffix: string, extraOffsetY = 0) => {
       const z = state.zones[zoneKey] || state.zones.hood;
-      const rot = zoneKey === "rightSide" ? 180 : 0;
+      const safeXMin = z.x + z.w * 0.16;
+      const safeXMax = z.x + z.w * 0.84;
+      const safeYMin = z.y + z.h * 0.16;
+      const safeYMax = z.y + z.h * 0.84;
+      let tx = Math.max(safeXMin, Math.min(safeXMax, z.x + z.w * 0.5));
+      let ty = Math.max(safeYMin, Math.min(safeYMax, z.y + z.h * (0.5 + extraOffsetY)));
+
+      // Smart collision-avoidance: nudge inside safe zone margins if another logo or number plate occupies this spot
+      const candidates: Array<[number, number]> = [
+        [0, 0], [0, -0.22], [0, 0.22], [-0.20, 0], [0.20, 0], [-0.20, -0.22], [0.20, 0.22],
+      ];
+      for (const [dx, dy] of candidates) {
+        const cx = Math.max(safeXMin, Math.min(safeXMax, tx + z.w * dx));
+        const cy = Math.max(safeYMin, Math.min(safeYMax, ty + z.h * dy));
+        if (!isNearRestrictedOrExisting(cx, cy)) {
+          tx = cx;
+          ty = cy;
+          break;
+        }
+      }
+
+      const id = `${prefix}${suffix}`;
+      lastPlacedId = id;
       const decal: DecalLayer = {
-        id: `${prefix}${suffix}`,
+        id,
         name: `${sp.name} (${ZONE_FRIENDLY_NAME[zoneKey] || zoneKey})`,
         kind: "custom",
         dataUrl,
         color: "#ffffff",
-        x: Math.max(0.05, Math.min(0.95, z.x + z.w * 0.5)),
-        y: Math.max(0.05, Math.min(0.95, z.y + z.h * (0.5 + extraOffsetY))),
+        x: Math.max(0.05, Math.min(0.95, tx)),
+        y: Math.max(0.05, Math.min(0.95, ty)),
         scale: sp.defaultScale,
-        rotation: rot,
+        rotation: 0,
         opacity: 1,
         mirrorX: false,
       };
@@ -2490,16 +2524,20 @@ export function initSkinsStudio(): void {
 
     if (sp.mirrorSides && (sp.suggestedZone === "leftSide" || sp.suggestedZone === "frontBumper")) {
       placeZone("leftSide", "L", slotOffset);
-      placeZone("rightSide", "R", -slotOffset);
+      placeZone("rightSide", "R", slotOffset);
     } else {
       placeZone(sp.suggestedZone, "main", slotOffset * 0.6);
+    }
+
+    if (lastPlacedId) {
+      selectedDecalId = lastPlacedId;
     }
 
     pushUndoSnapshot();
     renderDecalList();
     renderDecalEditor();
     scheduleRender();
-    setStatus(`Logo de ${sp.name} (${sp.seriesOrigin}) aplicado en ${ZONE_FRIENDLY_NAME[sp.suggestedZone] || sp.suggestedZone}.`, "ok");
+    setStatus(`Logo de ${sp.name} (${sp.seriesOrigin}) aplicado en zona segura de ${ZONE_FRIENDLY_NAME[sp.suggestedZone] || sp.suggestedZone}.`, "ok");
   };
 
   const assignLogoFileToSponsor = async (sp: IracingSponsor40Item, file: File) => {

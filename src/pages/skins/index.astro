@@ -360,6 +360,7 @@ const skinsSeoSchema = {
             <button type="button" id="skGlCycleLightBtn" class="sk-btn sk-btn-sm" title="Alternar iluminación Día / Tarde / Boxes">Día / Tarde</button>
             <button type="button" class="sk-hidden is-active" data-gl-light="noon"></button>
             <button type="button" class="sk-hidden" data-gl-light="sunset"></button>
+            <button type="button" class="sk-hidden" data-gl-light="night"></button>
             <button type="button" class="sk-hidden" data-gl-light="overcast"></button>
           </div>
 
@@ -555,20 +556,20 @@ const skinsSeoSchema = {
             <option value="freeform">Libre</option>
           </select>
 
-          <!-- Unified 116+ Real Motorsport Pattern Selector -->
+          <!-- Unified 124+ Real Motorsport Pattern Selector -->
           <div>
             <div class="sk-row" style="justify-content:space-between;margin-bottom:4px;gap:4px;flex-wrap:wrap;">
-              <span id="skPat116CountLabel" style="font-size:9.5px;font-weight:800;color:var(--sk-muted);text-transform:uppercase;letter-spacing:0.05em;">116 Patrones Reales</span>
+              <span id="skPat116CountLabel" style="font-size:9.5px;font-weight:800;color:var(--sk-muted);text-transform:uppercase;letter-spacing:0.05em;">124 Patrones Reales</span>
               <div class="sk-seg" role="group" aria-label="Filtrar familia de patrones" style="padding:1px;">
-                <button type="button" data-pat-cat="all" class="is-active" style="padding:1px 4px;font-size:8.5px;">116+</button>
-                <button type="button" data-pat-cat="gtwc" style="padding:1px 4px;font-size:8.5px;" title="GT World Challenge / SRO Sprint (32)">GT3</button>
-                <button type="button" data-pat-cat="imsa" style="padding:1px 4px;font-size:8.5px;" title="IMSA WeatherTech GTD / GTP (32)">IMSA</button>
-                <button type="button" data-pat-cat="wec" style="padding:1px 4px;font-size:8.5px;" title="FIA WEC / 24H Le Mans (26)">FIA WEC</button>
-                <button type="button" data-pat-cat="classic" style="padding:1px 4px;font-size:8.5px;" title="Clásicos, Retro y Técnicos (26)">Clásicos</button>
+                <button type="button" data-pat-cat="all" class="is-active" style="padding:1px 4px;font-size:8.5px;">124+</button>
+                <button type="button" data-pat-cat="gtwc" style="padding:1px 4px;font-size:8.5px;" title="GT World Challenge / SRO Sprint">GT3</button>
+                <button type="button" data-pat-cat="imsa" style="padding:1px 4px;font-size:8.5px;" title="IMSA WeatherTech GTD / GTP">IMSA</button>
+                <button type="button" data-pat-cat="wec" style="padding:1px 4px;font-size:8.5px;" title="FIA WEC / 24H Le Mans">FIA WEC</button>
+                <button type="button" data-pat-cat="classic" style="padding:1px 4px;font-size:8.5px;" title="Clásicos, Retro y Técnicos">Clásicos</button>
                 <button type="button" data-pat-cat="favs" style="padding:1px 4px;font-size:8.5px;" title="Mis Recetas y Favoritos locales (IndexedDB)">Mis Recetas</button>
               </div>
             </div>
-            <input id="skPatternSearchInput" type="search" class="sk-input" placeholder="Buscar entre 116+ diseños (WRT, Penske, 499P, Gulf, Advan...)" style="margin-bottom:5px;padding:4px 7px;font-size:10.5px;" />
+            <input id="skPatternSearchInput" type="search" class="sk-input" placeholder="Buscar entre 124+ diseños (WRT, Penske, 499P, Gulf, Spa, Bathurst...)" style="margin-bottom:5px;padding:4px 7px;font-size:10.5px;" />
             <div id="skPatternGallery" class="sk-pattern-gallery" style="max-height:196px;overflow-y:auto;padding-right:2px;"></div>
             <div class="sk-row" style="gap:4px;margin-top:5px;flex-wrap:wrap;">
               <button type="button" id="skPatFavBtn" class="sk-btn sk-btn-sm" style="padding:2px 6px;font-size:9.5px;" title="Guardar/quitar patrón actual en Favoritos (IndexedDB)">★ Fav</button>
@@ -1054,7 +1055,7 @@ const skinsSeoSchema = {
 
   <script>
     import { initSkinsStudio } from "../../lib/skins/studio-app";
-    const APP_BUILD_VERSION = "mmt-skins-2026-12-01-v16";
+    const APP_BUILD_VERSION = "mmt-skins-2026-12-01-v17";
     try {
       const prevVer = localStorage.getItem("sk_app_build_version");
       if (prevVer && prevVer !== APP_BUILD_VERSION && !sessionStorage.getItem("sk_ver_reloaded")) {

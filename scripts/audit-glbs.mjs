@@ -48,11 +48,11 @@ function inspectGlb(filePath) {
   const meshNames = meshes.map((m) => String(m.name || "").toLowerCase());
   const allIds = [...matNames, ...meshNames].join(" ");
 
-  if (/(body_paint|paint|carpaint|livery|body|chassis|hood|door)/.test(allIds)) hasBody = true;
-  if (/(cockpit_glass|glass|window|windshield|visor)/.test(allIds)) hasGlass = true;
-  if (/(wheel_tire|wheel_rim|wheel|tire|tyre|rim)/.test(allIds)) hasWheels = true;
-  if (/(lights_front|lights_rear|light|headlight|taillight|lamp)/.test(allIds)) hasLights = true;
-  if (/(wing|spoiler|carbon_aero|aero|diffuser)/.test(allIds)) hasAero = true;
+  if (/(body_paint|paint|carpaint|livery|body|chassis|hood|door|carrozzeria)/.test(allIds)) hasBody = true;
+  if (/(cockpit_glass|glass_windows|glass|window|windshield|visor)/.test(allIds)) hasGlass = true;
+  if (/(wheels_tires|wheel_tire|wheel_rim|wheel|tire|tyre|rim)/.test(allIds)) hasWheels = true;
+  if (/(lights_emissive|lights_front|lights_rear|light|headlight|taillight|lamp|fanali)/.test(allIds)) hasLights = true;
+  if (/(wing|spoiler|carbon_aero|aero|diffuser|carbonio|splitter|carbon)/.test(allIds)) hasAero = true;
 
   for (const m of meshes) {
     for (const p of m.primitives || []) {

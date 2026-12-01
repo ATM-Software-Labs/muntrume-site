@@ -1,0 +1,782 @@
+{
+  "version": "2.0",
+  "updated_at": "2026-12-01T14:18:09.247088+00:00",
+  "models": {
+    "acuraarx06gtp.glb": {
+      "status": "verified",
+      "updated_at": "2026-12-01T14:18:08.027812+00:00",
+      "source": "cad_reconstructed_v2",
+      "name": "Acura ARX-06 GTP",
+      "archetype": "gtp",
+      "steering_wheel": "proto_yoke",
+      "dimensions_m": {
+        "L": 5.1,
+        "W": 2.0,
+        "H": 1.06,
+        "WB": 3.148
+      },
+      "verts": 17340,
+      "tris": 16628,
+      "meshes": 6,
+      "y_min": -0.0,
+      "y_max": 1.0976,
+      "size_kb": 742.6
+    },
+    "acuransxevo22gt3.glb": {
+      "status": "verified",
+      "updated_at": "2026-12-01T14:18:08.061317+00:00",
+      "source": "cad_reconstructed_v2",
+      "name": "Acura NSX GT3 EVO22",
+      "archetype": "gt3_mid",
+      "steering_wheel": "butterfly_gt3",
+      "dimensions_m": {
+        "L": 4.61,
+        "W": 2.04,
+        "H": 1.2,
+        "WB": 2.63
+      },
+      "verts": 17304,
+      "tris": 16616,
+      "meshes": 6,
+      "y_min": -0.0,
+      "y_max": 1.232,
+      "size_kb": 741.4
+    },
+    "amvantageevogt3.glb": {
+      "status": "verified",
+      "updated_at": "2026-12-01T14:18:08.096321+00:00",
+      "source": "cad_reconstructed_v2",
+      "name": "Aston Martin Vantage AMR GT3 Evo",
+      "archetype": "gt3_front",
+      "steering_wheel": "butterfly_gt3",
+      "dimensions_m": {
+        "L": 4.6,
+        "W": 2.05,
+        "H": 1.22,
+        "WB": 2.704
+      },
+      "verts": 17304,
+      "tris": 16616,
+      "meshes": 6,
+      "y_min": -0.0,
+      "y_max": 1.2512,
+      "size_kb": 741.4
+    },
+    "amvantagegt4.glb": {
+      "status": "verified",
+      "updated_at": "2026-12-01T14:18:08.128325+00:00",
+      "source": "cad_reconstructed_v2",
+      "name": "Aston Martin Vantage GT4",
+      "archetype": "gt4_cup",
+      "steering_wheel": "butterfly_gt3",
+      "dimensions_m": {
+        "L": 4.47,
+        "W": 1.95,
+        "H": 1.25,
+        "WB": 2.704
+      },
+      "verts": 17304,
+      "tris": 16616,
+      "meshes": 6,
+      "y_min": 0.0,
+      "y_max": 1.2679,
+      "size_kb": 741.3
+    },
+    "audir8lmsevo2gt3.glb": {
+      "status": "verified",
+      "updated_at": "2026-12-01T14:18:08.162333+00:00",
+      "source": "cad_reconstructed_v2",
+      "name": "Audi R8 LMS GT3 evo II",
+      "archetype": "gt3_mid",
+      "steering_wheel": "butterfly_gt3",
+      "dimensions_m": {
+        "L": 4.58,
+        "W": 2.0,
+        "H": 1.18,
+        "WB": 2.65
+      },
+      "verts": 17304,
+      "tris": 16616,
+      "meshes": 6,
+      "y_min": -0.0,
+      "y_max": 1.2128,
+      "size_kb": 741.4
+    },
+    "audirs3lmsgen2.glb": {
+      "status": "verified",
+      "updated_at": "2026-12-01T14:18:08.196857+00:00",
+      "source": "cad_reconstructed_v2",
+      "name": "Audi RS 3 LMS Gen2 TCR",
+      "archetype": "touring",
+      "steering_wheel": "round_gt",
+      "dimensions_m": {
+        "L": 4.58,
+        "W": 1.95,
+        "H": 1.34,
+        "WB": 2.665
+      },
+      "verts": 17104,
+      "tris": 16912,
+      "meshes": 6,
+      "y_min": -0.0,
+      "y_max": 1.3579,
+      "size_kb": 738.6
+    },
+    "bmwlmdh.glb": {
+      "status": "verified",
+      "updated_at": "2026-12-01T14:18:08.232357+00:00",
+      "source": "cad_reconstructed_v2",
+      "name": "BMW M Hybrid V8 GTP",
+      "archetype": "gtp",
+      "steering_wheel": "proto_yoke",
+      "dimensions_m": {
+        "L": 5.09,
+        "W": 2.0,
+        "H": 1.06,
+        "WB": 3.148
+      },
+      "verts": 17412,
+      "tris": 16652,
+      "meshes": 6,
+      "y_min": -0.0,
+      "y_max": 1.0976,
+      "size_kb": 745.2
+    },
+    "bmwm2g87.glb": {
+      "status": "verified",
+      "updated_at": "2026-12-01T14:18:08.268367+00:00",
+      "source": "cad_reconstructed_v2",
+      "name": "BMW M2 CS Racing (G87)",
+      "archetype": "gt4_cup",
+      "steering_wheel": "round_gt",
+      "dimensions_m": {
+        "L": 4.58,
+        "W": 1.89,
+        "H": 1.36,
+        "WB": 2.747
+      },
+      "verts": 17176,
+      "tris": 16936,
+      "meshes": 6,
+      "y_min": 0.0,
+      "y_max": 1.3779,
+      "size_kb": 741.1
+    },
+    "bmwm4g82gt4.glb": {
+      "status": "verified",
+      "updated_at": "2026-12-01T14:18:08.302378+00:00",
+      "source": "cad_reconstructed_v2",
+      "name": "BMW M4 GT4 (G82)",
+      "archetype": "gt4_cup",
+      "steering_wheel": "butterfly_gt3",
+      "dimensions_m": {
+        "L": 4.86,
+        "W": 1.95,
+        "H": 1.34,
+        "WB": 2.857
+      },
+      "verts": 17376,
+      "tris": 16640,
+      "meshes": 6,
+      "y_min": 0.0,
+      "y_max": 1.3579,
+      "size_kb": 743.9
+    },
+    "bmwm4gt3.glb": {
+      "status": "verified",
+      "updated_at": "2026-12-01T14:18:08.336390+00:00",
+      "source": "cad_reconstructed_v2",
+      "name": "BMW M4 GT3",
+      "archetype": "gt3_front",
+      "steering_wheel": "butterfly_gt3",
+      "dimensions_m": {
+        "L": 5.02,
+        "W": 2.04,
+        "H": 1.3,
+        "WB": 2.917
+      },
+      "verts": 17376,
+      "tris": 16640,
+      "meshes": 6,
+      "y_min": -0.0,
+      "y_max": 1.328,
+      "size_kb": 743.9
+    },
+    "cadillacvseriesrgtp.glb": {
+      "status": "verified",
+      "updated_at": "2026-12-01T14:18:08.370430+00:00",
+      "source": "cad_reconstructed_v2",
+      "name": "Cadillac V-Series.R GTP",
+      "archetype": "gtp",
+      "steering_wheel": "proto_yoke",
+      "dimensions_m": {
+        "L": 5.1,
+        "W": 2.0,
+        "H": 1.06,
+        "WB": 3.148
+      },
+      "verts": 17340,
+      "tris": 16628,
+      "meshes": 6,
+      "y_min": -0.0,
+      "y_max": 1.0976,
+      "size_kb": 742.6
+    },
+    "corvettec8gt3.glb": {
+      "status": "verified",
+      "updated_at": "2026-12-01T14:18:08.382446+00:00",
+      "source": "hd_verified_cleaned",
+      "verts": 256894,
+      "meshes": 115,
+      "uv_primitives": 115,
+      "stripped_junk": [
+        "License Plate Lights_License Plate Lights_0",
+        "License Plate_Plastic_0",
+        "License Plate_License Plate Background_0",
+        "License Plate_License Plate_0",
+        "GT3_Carbon_Aero_Kit"
+      ],
+      "size_kb": 10244.6
+    },
+    "dallaraf3.glb": {
+      "status": "verified",
+      "updated_at": "2026-12-01T14:18:08.414453+00:00",
+      "source": "cad_reconstructed_v2",
+      "name": "Dallara F317",
+      "archetype": "formula",
+      "steering_wheel": "formula_yoke",
+      "dimensions_m": {
+        "L": 4.35,
+        "W": 1.85,
+        "H": 0.96,
+        "WB": 2.8
+      },
+      "verts": 11886,
+      "tris": 16180,
+      "meshes": 5,
+      "y_min": -0.0,
+      "y_max": 0.9588,
+      "size_kb": 566.1
+    },
+    "dallarair18.glb": {
+      "status": "verified",
+      "updated_at": "2026-12-01T14:18:08.445965+00:00",
+      "source": "cad_reconstructed_v2",
+      "name": "Dallara IR18 IndyCar",
+      "archetype": "formula",
+      "steering_wheel": "formula_yoke",
+      "dimensions_m": {
+        "L": 5.12,
+        "W": 1.94,
+        "H": 1.02,
+        "WB": 3.063
+      },
+      "verts": 11886,
+      "tris": 16180,
+      "meshes": 5,
+      "y_min": 0.0,
+      "y_max": 1.0176,
+      "size_kb": 566.1
+    },
+    "dallarap217.glb": {
+      "status": "verified",
+      "updated_at": "2026-12-01T14:18:08.480482+00:00",
+      "source": "cad_reconstructed_v2",
+      "name": "Dallara P217 LMP2",
+      "archetype": "lmp",
+      "steering_wheel": "proto_yoke",
+      "dimensions_m": {
+        "L": 4.75,
+        "W": 1.9,
+        "H": 1.05,
+        "WB": 2.97
+      },
+      "verts": 17340,
+      "tris": 16628,
+      "meshes": 6,
+      "y_min": -0.0,
+      "y_max": 1.088,
+      "size_kb": 742.6
+    },
+    "ferrari296challenge.glb": {
+      "status": "verified",
+      "updated_at": "2026-12-01T14:18:08.515989+00:00",
+      "source": "cad_reconstructed_v2",
+      "name": "Ferrari 296 Challenge",
+      "archetype": "gt4_cup",
+      "steering_wheel": "butterfly_gt3",
+      "dimensions_m": {
+        "L": 4.6,
+        "W": 1.98,
+        "H": 1.18,
+        "WB": 2.6
+      },
+      "verts": 17304,
+      "tris": 16616,
+      "meshes": 6,
+      "y_min": 0.0,
+      "y_max": 1.1979,
+      "size_kb": 741.4
+    },
+    "ferrari296gt3.glb": {
+      "status": "verified",
+      "updated_at": "2026-12-01T14:18:08.551994+00:00",
+      "source": "cad_reconstructed_v2",
+      "name": "Ferrari 296 GT3",
+      "archetype": "gt3_mid",
+      "steering_wheel": "butterfly_gt3",
+      "dimensions_m": {
+        "L": 4.565,
+        "W": 2.05,
+        "H": 1.19,
+        "WB": 2.66
+      },
+      "verts": 17304,
+      "tris": 16616,
+      "meshes": 6,
+      "y_min": -0.0,
+      "y_max": 1.2224,
+      "size_kb": 741.4
+    },
+    "ferrari499p.glb": {
+      "status": "verified",
+      "updated_at": "2026-12-01T14:18:08.587001+00:00",
+      "source": "cad_reconstructed_v2",
+      "name": "Ferrari 499P LMH",
+      "archetype": "gtp",
+      "steering_wheel": "proto_yoke",
+      "dimensions_m": {
+        "L": 5.1,
+        "W": 2.0,
+        "H": 1.06,
+        "WB": 3.13
+      },
+      "verts": 17340,
+      "tris": 16628,
+      "meshes": 6,
+      "y_min": -0.0,
+      "y_max": 1.0976,
+      "size_kb": 742.6
+    },
+    "fordmustanggt3-v2.glb": {
+      "status": "verified",
+      "updated_at": "2026-12-01T14:18:08.592004+00:00",
+      "source": "hd_verified_cleaned",
+      "verts": 212293,
+      "meshes": 13,
+      "uv_primitives": 13,
+      "stripped_junk": [],
+      "size_kb": 6119.6
+    },
+    "fordmustanggt4.glb": {
+      "status": "verified",
+      "updated_at": "2026-12-01T14:18:08.626493+00:00",
+      "source": "cad_reconstructed_v2",
+      "name": "Ford Mustang GT4",
+      "archetype": "gt4_cup",
+      "steering_wheel": "butterfly_gt3",
+      "dimensions_m": {
+        "L": 4.81,
+        "W": 1.95,
+        "H": 1.35,
+        "WB": 2.72
+      },
+      "verts": 17304,
+      "tris": 16616,
+      "meshes": 6,
+      "y_min": 0.0,
+      "y_max": 1.3679,
+      "size_kb": 741.4
+    },
+    "formula-v2.glb": {
+      "status": "verified",
+      "updated_at": "2026-12-01T14:18:08.631993+00:00",
+      "source": "hd_verified_cleaned",
+      "verts": 219938,
+      "meshes": 26,
+      "uv_primitives": 25,
+      "stripped_junk": [],
+      "size_kb": 7453.6
+    },
+    "formulair04.glb": {
+      "status": "verified",
+      "updated_at": "2026-12-01T14:18:08.664502+00:00",
+      "source": "cad_reconstructed_v2",
+      "name": "FIA F4 (iRacing)",
+      "archetype": "formula",
+      "steering_wheel": "formula_yoke",
+      "dimensions_m": {
+        "L": 4.34,
+        "W": 1.74,
+        "H": 0.95,
+        "WB": 2.75
+      },
+      "verts": 11886,
+      "tris": 16180,
+      "meshes": 5,
+      "y_min": -0.0,
+      "y_max": 0.949,
+      "size_kb": 566.1
+    },
+    "formulavee.glb": {
+      "status": "verified",
+      "updated_at": "2026-12-01T14:18:08.696511+00:00",
+      "source": "cad_reconstructed_v2",
+      "name": "Formula Vee",
+      "archetype": "formula",
+      "steering_wheel": "round_gt",
+      "dimensions_m": {
+        "L": 3.35,
+        "W": 1.42,
+        "H": 0.88,
+        "WB": 2.1
+      },
+      "verts": 11686,
+      "tris": 16476,
+      "meshes": 5,
+      "y_min": 0.0,
+      "y_max": 0.9155,
+      "size_kb": 563.4
+    },
+    "gtp-prototype.glb": {
+      "status": "verified",
+      "updated_at": "2026-12-01T14:18:08.706010+00:00",
+      "source": "hd_verified_cleaned",
+      "verts": 318031,
+      "meshes": 134,
+      "uv_primitives": 134,
+      "stripped_junk": [],
+      "size_kb": 12598.9
+    },
+    "hondacivictyper.glb": {
+      "status": "verified",
+      "updated_at": "2026-12-01T14:18:08.744902+00:00",
+      "source": "cad_reconstructed_v2",
+      "name": "Honda Civic Type R TCR",
+      "archetype": "touring",
+      "steering_wheel": "round_gt",
+      "dimensions_m": {
+        "L": 4.59,
+        "W": 1.95,
+        "H": 1.35,
+        "WB": 2.735
+      },
+      "verts": 17104,
+      "tris": 16912,
+      "meshes": 6,
+      "y_min": -0.0,
+      "y_max": 1.3679,
+      "size_kb": 738.6
+    },
+    "hyundaielantrantc.glb": {
+      "status": "verified",
+      "updated_at": "2026-12-01T14:18:08.778415+00:00",
+      "source": "cad_reconstructed_v2",
+      "name": "Hyundai Elantra N TCR",
+      "archetype": "touring",
+      "steering_wheel": "round_gt",
+      "dimensions_m": {
+        "L": 4.71,
+        "W": 1.95,
+        "H": 1.34,
+        "WB": 2.75
+      },
+      "verts": 17104,
+      "tris": 16912,
+      "meshes": 6,
+      "y_min": -0.0,
+      "y_max": 1.3579,
+      "size_kb": 738.6
+    },
+    "lamborghinievogt3.glb": {
+      "status": "verified",
+      "updated_at": "2026-12-01T14:18:08.786414+00:00",
+      "source": "hd_verified_cleaned",
+      "verts": 192426,
+      "meshes": 27,
+      "uv_primitives": 59,
+      "stripped_junk": [],
+      "size_kb": 9620.9
+    },
+    "ligierjsp320.glb": {
+      "status": "verified",
+      "updated_at": "2026-12-01T14:18:08.821423+00:00",
+      "source": "cad_reconstructed_v2",
+      "name": "Ligier JS P320 LMP3",
+      "archetype": "lmp",
+      "steering_wheel": "proto_yoke",
+      "dimensions_m": {
+        "L": 4.6,
+        "W": 1.9,
+        "H": 1.05,
+        "WB": 2.86
+      },
+      "verts": 17340,
+      "tris": 16628,
+      "meshes": 6,
+      "y_min": 0.0,
+      "y_max": 1.088,
+      "size_kb": 742.6
+    },
+    "mclaren570sgt4.glb": {
+      "status": "verified",
+      "updated_at": "2026-12-01T14:18:08.855432+00:00",
+      "source": "cad_reconstructed_v2",
+      "name": "McLaren 570S GT4",
+      "archetype": "gt4_cup",
+      "steering_wheel": "butterfly_gt3",
+      "dimensions_m": {
+        "L": 4.6,
+        "W": 1.96,
+        "H": 1.19,
+        "WB": 2.67
+      },
+      "verts": 17304,
+      "tris": 16616,
+      "meshes": 6,
+      "y_min": 0.0,
+      "y_max": 1.2079,
+      "size_kb": 741.4
+    },
+    "mclaren720sgt3.glb": {
+      "status": "verified",
+      "updated_at": "2026-12-01T14:18:08.857933+00:00",
+      "source": "hd_verified_cleaned",
+      "verts": 32770,
+      "meshes": 50,
+      "uv_primitives": 64,
+      "stripped_junk": [],
+      "size_kb": 1491.7
+    },
+    "mercedesamgevogt3.glb": {
+      "status": "verified",
+      "updated_at": "2026-12-01T14:18:08.892947+00:00",
+      "source": "cad_reconstructed_v2",
+      "name": "Mercedes-AMG GT3 Evo",
+      "archetype": "gt3_front",
+      "steering_wheel": "butterfly_gt3",
+      "dimensions_m": {
+        "L": 4.746,
+        "W": 2.049,
+        "H": 1.238,
+        "WB": 2.625
+      },
+      "verts": 17304,
+      "tris": 16616,
+      "meshes": 6,
+      "y_min": -0.0,
+      "y_max": 1.2685,
+      "size_kb": 741.4
+    },
+    "mercedesamggt4.glb": {
+      "status": "verified",
+      "updated_at": "2026-12-01T14:18:08.927452+00:00",
+      "source": "cad_reconstructed_v2",
+      "name": "Mercedes-AMG GT4",
+      "archetype": "gt4_cup",
+      "steering_wheel": "butterfly_gt3",
+      "dimensions_m": {
+        "L": 4.619,
+        "W": 1.996,
+        "H": 1.268,
+        "WB": 2.63
+      },
+      "verts": 17304,
+      "tris": 16616,
+      "meshes": 6,
+      "y_min": 0.0,
+      "y_max": 1.2859,
+      "size_kb": 741.4
+    },
+    "mx5.glb": {
+      "status": "verified",
+      "updated_at": "2026-12-01T14:18:08.962458+00:00",
+      "source": "cad_reconstructed_v2",
+      "name": "Global Mazda MX-5 Cup",
+      "archetype": "touring",
+      "steering_wheel": "round_gt",
+      "dimensions_m": {
+        "L": 3.915,
+        "W": 1.735,
+        "H": 1.235,
+        "WB": 2.31
+      },
+      "verts": 17104,
+      "tris": 16912,
+      "meshes": 6,
+      "y_min": 0.0,
+      "y_max": 1.2529,
+      "size_kb": 738.6
+    },
+    "nascar-nextgen.glb": {
+      "status": "verified",
+      "updated_at": "2026-12-01T14:18:08.995966+00:00",
+      "source": "cad_reconstructed_v2",
+      "name": "NASCAR Next Gen Cup",
+      "archetype": "nascar",
+      "steering_wheel": "nascar_round",
+      "dimensions_m": {
+        "L": 4.91,
+        "W": 1.99,
+        "H": 1.28,
+        "WB": 2.794
+      },
+      "verts": 16740,
+      "tris": 16748,
+      "meshes": 6,
+      "y_min": -0.0,
+      "y_max": 1.2979,
+      "size_kb": 725.3
+    },
+    "porsche718gt4.glb": {
+      "status": "verified",
+      "updated_at": "2026-12-01T14:18:09.031974+00:00",
+      "source": "cad_reconstructed_v2",
+      "name": "Porsche 718 Cayman GT4 Clubsport",
+      "archetype": "gt4_cup",
+      "steering_wheel": "butterfly_gt3",
+      "dimensions_m": {
+        "L": 4.456,
+        "W": 1.801,
+        "H": 1.238,
+        "WB": 2.456
+      },
+      "verts": 17520,
+      "tris": 16688,
+      "meshes": 6,
+      "y_min": 0.0,
+      "y_max": 1.2559,
+      "size_kb": 749.0
+    },
+    "porsche963gtp.glb": {
+      "status": "verified",
+      "updated_at": "2026-12-01T14:18:09.069496+00:00",
+      "source": "cad_reconstructed_v2",
+      "name": "Porsche 963 GTP",
+      "archetype": "gtp",
+      "steering_wheel": "proto_yoke",
+      "dimensions_m": {
+        "L": 5.1,
+        "W": 2.0,
+        "H": 1.06,
+        "WB": 3.148
+      },
+      "verts": 17556,
+      "tris": 16700,
+      "meshes": 6,
+      "y_min": -0.0,
+      "y_max": 1.0976,
+      "size_kb": 750.2
+    },
+    "porsche992cup.glb": {
+      "status": "verified",
+      "updated_at": "2026-12-01T14:18:09.106020+00:00",
+      "source": "cad_reconstructed_v2",
+      "name": "Porsche 911 GT3 Cup (992)",
+      "archetype": "gt4_cup",
+      "steering_wheel": "butterfly_gt3",
+      "dimensions_m": {
+        "L": 4.585,
+        "W": 1.92,
+        "H": 1.26,
+        "WB": 2.459
+      },
+      "verts": 17520,
+      "tris": 16688,
+      "meshes": 6,
+      "y_min": -0.0,
+      "y_max": 1.2779,
+      "size_kb": 749.0
+    },
+    "porsche992rgt3.glb": {
+      "status": "verified",
+      "updated_at": "2026-12-01T14:18:09.114519+00:00",
+      "source": "hd_verified_cleaned",
+      "verts": 383734,
+      "meshes": 282,
+      "uv_primitives": 282,
+      "stripped_junk": [],
+      "size_kb": 8222.3
+    },
+    "raygr22.glb": {
+      "status": "verified",
+      "updated_at": "2026-12-01T14:18:09.146022+00:00",
+      "source": "cad_reconstructed_v2",
+      "name": "Ray FF1600",
+      "archetype": "formula",
+      "steering_wheel": "round_gt",
+      "dimensions_m": {
+        "L": 3.75,
+        "W": 1.6,
+        "H": 0.92,
+        "WB": 2.45
+      },
+      "verts": 11686,
+      "tris": 16476,
+      "meshes": 5,
+      "y_min": 0.0,
+      "y_max": 0.9196,
+      "size_kb": 563.3
+    },
+    "superformulalights324.glb": {
+      "status": "verified",
+      "updated_at": "2026-12-01T14:18:09.178533+00:00",
+      "source": "cad_reconstructed_v2",
+      "name": "Super Formula Lights 324",
+      "archetype": "formula",
+      "steering_wheel": "formula_yoke",
+      "dimensions_m": {
+        "L": 4.88,
+        "W": 1.85,
+        "H": 0.97,
+        "WB": 2.92
+      },
+      "verts": 11886,
+      "tris": 16180,
+      "meshes": 5,
+      "y_min": 0.0,
+      "y_max": 0.9686,
+      "size_kb": 566.1
+    },
+    "superformulasf23.glb": {
+      "status": "verified",
+      "updated_at": "2026-12-01T14:18:09.212533+00:00",
+      "source": "cad_reconstructed_v2",
+      "name": "Super Formula SF23",
+      "archetype": "formula",
+      "steering_wheel": "formula_yoke",
+      "dimensions_m": {
+        "L": 5.23,
+        "W": 1.91,
+        "H": 0.96,
+        "WB": 3.115
+      },
+      "verts": 11886,
+      "tris": 16180,
+      "meshes": 5,
+      "y_min": 0.0,
+      "y_max": 0.9588,
+      "size_kb": 566.1
+    },
+    "toyotagr86.glb": {
+      "status": "verified",
+      "updated_at": "2026-12-01T14:18:09.247088+00:00",
+      "source": "cad_reconstructed_v2",
+      "name": "Toyota GR86 Cup",
+      "archetype": "touring",
+      "steering_wheel": "round_gt",
+      "dimensions_m": {
+        "L": 4.265,
+        "W": 1.775,
+        "H": 1.31,
+        "WB": 2.575
+      },
+      "verts": 17104,
+      "tris": 16912,
+      "meshes": 6,
+      "y_min": -0.0,
+      "y_max": 1.3279,
+      "size_kb": 738.6
+    }
+  }
+}

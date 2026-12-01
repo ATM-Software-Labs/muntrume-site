@@ -175,6 +175,14 @@ const CLASSIC_26: RawSpec[] = [
   { label: "Brushed Titanium GT", insp: "Variante Técnica Metal Cepillado", base: "brushed-metal", fin: "metallic", ang: 20, sw: 0.05, pin: 2, asym: 0.42, curv: 0.08 },
   { label: "Circuit Halftone Pro", insp: "Variante Técnica Micro-Trama", base: "halftone-pro", fin: "satin", ang: 32, sw: 0.08, pin: 2, asym: 0.5, curv: 0.14 },
   { label: "Factory Zero Minimal", insp: "Fábrica Pura Sin Adornos", base: "solid-factory", fin: "gloss", ang: 0, sw: 0.02, pin: 0, asym: 0, curv: 0 },
+  { label: "Spa 24H Night Reflex", insp: "GTWC Endurance Spa Nocturno", base: "iracing-apex-04", fin: "metallic", ang: 29, sw: 0.08, pin: 3, asym: 0.44, curv: 0.15, cWing: true },
+  { label: "Monza Slipstream Cut", insp: "GTWC Monza Alta Velocidad", base: "carbon-hood-roof", fin: "gloss", ang: 16, sw: 0.07, pin: 2, asym: 0.36, curv: 0.11, cHood: true },
+  { label: "Daytona 24H Banking", insp: "IMSA Rolex 24H GTP/GTD Pro", base: "tricolor-works", fin: "satin", ang: 34, sw: 0.09, pin: 2, asym: 0.52, curv: 0.12, rearC: true },
+  { label: "Sebring Bump Aero", insp: "IMSA 12H Sebring Works", base: "forged-carbon", fin: "matte", ang: 24, sw: 0.08, pin: 3, asym: 0.40, curv: 0.09, cHood: true, cWing: true },
+  { label: "Le Mans Mulsanne Line", insp: "FIA WEC 24H Le Mans Hypercar", base: "racing-stripes", fin: "metallic", ang: 14, sw: 0.07, pin: 3, asym: 0.34, curv: 0.18 },
+  { label: "Fuji Dawn Works", insp: "FIA WEC 6H Fuji Oficial", base: "tricolor-works", fin: "gloss", ang: 22, sw: 0.07, pin: 2, asym: 0.48, curv: 0.14, rearC: true },
+  { label: "Nürburgring Karussell", insp: "Clásico 24H Nordschleife", base: "brushed-metal", fin: "satin", ang: 27, sw: 0.08, pin: 2, asym: 0.45, curv: 0.10, cHood: true },
+  { label: "Bathurst Mountain Chevron", insp: "Clásico 12H Mount Panorama", base: "halftone-pro", fin: "gloss", ang: 38, sw: 0.09, pin: 2, asym: 0.50, curv: 0.08, cWing: true },
 ];
 
 function buildCatalog(): PatternRecipe116[] {
