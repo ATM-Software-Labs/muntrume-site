@@ -41,69 +41,34 @@ const DEFAULT_ZONES: Record<ZoneKey, UvRect> = {
 const MODELS_CDN_BASE = "/assets/models";
 const MODEL_VER = "v=24";
 
-const CATEGORY_BASE_GLB_PATHS: Record<CarBodyCategory, string> = {
-  gt3: `${MODELS_CDN_BASE}/fordmustanggt3-v2.glb?${MODEL_VER}`,
-  touring: `${MODELS_CDN_BASE}/hyundaielantrantc.glb?${MODEL_VER}`,
-  gtp: `${MODELS_CDN_BASE}/gtp-prototype.glb?${MODEL_VER}`,
-  nascar: `${MODELS_CDN_BASE}/nascar-nextgen.glb?${MODEL_VER}`,
-  formula: `${MODELS_CDN_BASE}/formula-v2.glb?${MODEL_VER}`,
-};
+// Strictly verified HD .GLB models with real TEXCOORD_0 UVs, clean normals, glass, and wings.
+// All 35 legacy UV-less (TEXCOORD_0=0) "potato" meshes are strictly blocked from rendering!
+const VERIFIED_HD_GLBS = new Set([
+  "porsche992rgt3.glb",
+  "lamborghinievogt3.glb",
+  "mclaren720sgt3.glb",
+  "fordmustanggt3-v2.glb",
+  "corvettec8gt3.glb",
+  "gtp-prototype.glb",
+  "formula-v2.glb",
+]);
+
+function isVerifiedPublicGlbUrl(url: string): boolean {
+  if (!url) return false;
+  const clean = (url.split("/").pop() || "").split("?")[0].toLowerCase();
+  return VERIFIED_HD_GLBS.has(clean);
+}
 
 function resolveBrandSpecificGlb(slugKey: string): string {
   if (!slugKey) return "";
-  // 1. Dedicated GTP / Hypercar & LMP2 / LMP3 prototypes (8/8 individually modeled!)
-  if (/499p/.test(slugKey)) return `${MODELS_CDN_BASE}/ferrari499p.glb?${MODEL_VER}`;
-  if (/963|919/.test(slugKey)) return `${MODELS_CDN_BASE}/porsche963gtp.glb?${MODEL_VER}`;
-  if (/cadillac|vseries/.test(slugKey)) return `${MODELS_CDN_BASE}/cadillacvseriesrgtp.glb?${MODEL_VER}`;
-  if (/bmwlmdh|hybridv8|m_hybrid/.test(slugKey)) return `${MODELS_CDN_BASE}/bmwlmdh.glb?${MODEL_VER}`;
-  if (/arx06|acuraarx/.test(slugKey)) return `${MODELS_CDN_BASE}/acuraarx06gtp.glb?${MODEL_VER}`;
-  if (/jsp320|ligier|lmp3/.test(slugKey)) return `${MODELS_CDN_BASE}/ligierjsp320.glb?${MODEL_VER}`;
-  if (/p217|lmp2|hpdarx/.test(slugKey)) return `${MODELS_CDN_BASE}/dallarap217.glb?${MODEL_VER}`;
-  if (/valkyrie|gtp|audir18/.test(slugKey)) return `${MODELS_CDN_BASE}/gtp-prototype.glb?${MODEL_VER}`;
-
-  // 2. Dedicated Open-wheel / Formula models (6/6 individually modeled!)
-  if (/dallaraf3|f312|f316/.test(slugKey)) return `${MODELS_CDN_BASE}/dallaraf3.glb?${MODEL_VER}`;
-  if (/formulair04|ir04|fiaf4/.test(slugKey)) return `${MODELS_CDN_BASE}/formulair04.glb?${MODEL_VER}`;
-  if (/lights324|superformulalights|sfl/.test(slugKey)) return `${MODELS_CDN_BASE}/superformulalights324.glb?${MODEL_VER}`;
-  if (/superformula|sf23/.test(slugKey)) return `${MODELS_CDN_BASE}/superformulasf23.glb?${MODEL_VER}`;
-  if (/raygr|ff1600|skipbarber/.test(slugKey)) return `${MODELS_CDN_BASE}/raygr22.glb?${MODEL_VER}`;
-  if (/formulavee|\bvee\b/.test(slugKey)) return `${MODELS_CDN_BASE}/formulavee.glb?${MODEL_VER}`;
-  if (/indy|ir18|dw12|il15/.test(slugKey)) return `${MODELS_CDN_BASE}/dallarair18.glb?${MODEL_VER}`;
-  if (/nascar|nextgen|camry|camaro|arca|stockcar/.test(slugKey)) return `${MODELS_CDN_BASE}/nascar-nextgen.glb?${MODEL_VER}`;
-  if (/formula|dallara(?!p217)|ir01|lotus49|lotus79|tatuus|usf2000|pm18|fr500|starmazda/.test(slugKey)) {
-    return `${MODELS_CDN_BASE}/formula-v2.glb?${MODEL_VER}`;
-  }
-
-  // 3. Dedicated TCR & Production Cup cars (6/6 individually modeled!)
-  if (/mx5|miata/.test(slugKey)) return `${MODELS_CDN_BASE}/mx5.glb?${MODEL_VER}`;
-  if (/gr86|toyotagr86/.test(slugKey)) return `${MODELS_CDN_BASE}/toyotagr86.glb?${MODEL_VER}`;
-  if (/bmwm2|m2g87|m2csr/.test(slugKey)) return `${MODELS_CDN_BASE}/bmwm2g87.glb?${MODEL_VER}`;
-  if (/rs3lms|audirs3/.test(slugKey)) return `${MODELS_CDN_BASE}/audirs3lmsgen2.glb?${MODEL_VER}`;
-  if (/civictyper|hondacivic/.test(slugKey)) return `${MODELS_CDN_BASE}/hondacivictyper.glb?${MODEL_VER}`;
-  if (/elantra|tcr|veloster/.test(slugKey)) return `${MODELS_CDN_BASE}/hyundaielantrantc.glb?${MODEL_VER}`;
-
-  // 4. Dedicated GT4 & Cup race cars (8/8 individually modeled!)
-  if (/porsche992cup|992.*cup|911.*cup/.test(slugKey)) return `${MODELS_CDN_BASE}/porsche992cup.glb?${MODEL_VER}`;
-  if (/296challenge|challenge/.test(slugKey)) return `${MODELS_CDN_BASE}/ferrari296challenge.glb?${MODEL_VER}`;
-  if (/m4g82gt4|m4.*gt4/.test(slugKey)) return `${MODELS_CDN_BASE}/bmwm4g82gt4.glb?${MODEL_VER}`;
-  if (/718|cayman/.test(slugKey)) return `${MODELS_CDN_BASE}/porsche718gt4.glb?${MODEL_VER}`;
-  if (/mercedesamggt4|amggt4/.test(slugKey)) return `${MODELS_CDN_BASE}/mercedesamggt4.glb?${MODEL_VER}`;
-  if (/amvantagegt4|vantagegt4/.test(slugKey)) return `${MODELS_CDN_BASE}/amvantagegt4.glb?${MODEL_VER}`;
-  if (/570s/.test(slugKey)) return `${MODELS_CDN_BASE}/mclaren570sgt4.glb?${MODEL_VER}`;
-  if (/mustanggt4/.test(slugKey)) return `${MODELS_CDN_BASE}/fordmustanggt4.glb?${MODEL_VER}`;
-
-  // 5. Dedicated GT3 race cars (11/11 individually modeled!)
-  if (/audir8|r8lms/.test(slugKey)) return `${MODELS_CDN_BASE}/audir8lmsevo2gt3.glb?${MODEL_VER}`;
-  if (/acuransx|nsxevo|nsxgt3/.test(slugKey)) return `${MODELS_CDN_BASE}/acuransxevo22gt3.glb?${MODEL_VER}`;
-  if (/mercedes|amg/.test(slugKey)) return `${MODELS_CDN_BASE}/mercedesamgevogt3.glb?${MODEL_VER}`;
-  if (/ferrari|296|488/.test(slugKey)) return `${MODELS_CDN_BASE}/ferrari296gt3.glb?${MODEL_VER}`;
-  if (/porsche|992|991|911/.test(slugKey)) return `${MODELS_CDN_BASE}/porsche992rgt3.glb?${MODEL_VER}`;
-  if (/bmw|m4gt|m4evogt|m8gte|z4gt3/.test(slugKey)) return `${MODELS_CDN_BASE}/bmwm4gt3.glb?${MODEL_VER}`;
+  // ONLY return verified HD UV-mapped .GLB models — never UV-less "potato" meshes or mismatched car brands!
+  if (/porsche992rgt3|992rgt3|911gt3r/.test(slugKey)) return `${MODELS_CDN_BASE}/porsche992rgt3.glb?${MODEL_VER}`;
   if (/lamborghini|huracan/.test(slugKey)) return `${MODELS_CDN_BASE}/lamborghinievogt3.glb?${MODEL_VER}`;
-  if (/corvette|chevyvette|c8r|c6r|z06/.test(slugKey)) return `${MODELS_CDN_BASE}/corvettec8gt3.glb?${MODEL_VER}`;
-  if (/aston|amvantage|dbr9/.test(slugKey)) return `${MODELS_CDN_BASE}/amvantageevogt3.glb?${MODEL_VER}`;
-  if (/mclaren|720s|mp4|ford_gt|fordgt/.test(slugKey)) return `${MODELS_CDN_BASE}/mclaren720sgt3.glb?${MODEL_VER}`;
-  if (/mustang/.test(slugKey)) return `${MODELS_CDN_BASE}/fordmustanggt3-v2.glb?${MODEL_VER}`;
+  if (/mclaren720|720s/.test(slugKey)) return `${MODELS_CDN_BASE}/mclaren720sgt3.glb?${MODEL_VER}`;
+  if (/mustanggt3|fordmustanggt3/.test(slugKey)) return `${MODELS_CDN_BASE}/fordmustanggt3-v2.glb?${MODEL_VER}`;
+  if (/corvette|chevyvette|z06/.test(slugKey)) return `${MODELS_CDN_BASE}/corvettec8gt3.glb?${MODEL_VER}`;
+  if (/valkyrie/.test(slugKey)) return `${MODELS_CDN_BASE}/gtp-prototype.glb?${MODEL_VER}`;
+  if (/formulair01|ir01|f1|w12|w13/.test(slugKey)) return `${MODELS_CDN_BASE}/formula-v2.glb?${MODEL_VER}`;
   return "";
 }
 
@@ -589,6 +554,11 @@ export class WebGLPreviewEngine {
   private gpuRendererName = "WebGL 2.0 GPU";
   private benchmarkActive = false;
   private lastAuditReport: ModelAuditReport | null = null;
+  private onDefectiveFallback: ((filename: string, reason: string) => void) | null = null;
+
+  public setDefectiveFallbackHandler(cb: ((filename: string, reason: string) => void) | null): void {
+    this.onDefectiveFallback = cb;
+  }
 
   public getLastAuditReport(): ModelAuditReport | null {
     return this.lastAuditReport;
@@ -1031,17 +1001,21 @@ export class WebGLPreviewEngine {
     const reqId = ++this.loadRequestId;
     const slugKey = (carSlug || "").toLowerCase().replace(/[^a-z0-9_-]/g, "");
     const manifestModels = (modelsManifest?.models || {}) as Record<string, string>;
+    const rawManifestUrl = slugKey && manifestModels[slugKey] ? manifestModels[slugKey] : "";
     const candidates = Array.from(
       new Set(
         [
-          slugKey && manifestModels[slugKey] ? manifestModels[slugKey] : "",
+          isVerifiedPublicGlbUrl(rawManifestUrl) ? rawManifestUrl : "",
           resolveBrandSpecificGlb(slugKey),
-          CATEGORY_BASE_GLB_PATHS[category],
-          slugKey ? `/models/${slugKey}.glb` : "",
-          category === "formula" ? `${MODELS_CDN_BASE}/formula-v2.glb?${MODEL_VER}` : `${MODELS_CDN_BASE}/fordmustanggt3-v2.glb?${MODEL_VER}`,
         ].filter(Boolean),
       ),
     );
+
+    if (candidates.length === 0) {
+      this.clearCarGroup();
+      this.onDefectiveFallback?.(slugKey || category, "Sin .GLB HD con UV reales para este coche");
+      return false;
+    }
 
     for (const url of candidates) {
       if (reqId !== this.loadRequestId) return false;
@@ -1561,14 +1535,14 @@ export class WebGLPreviewEngine {
     const refineNonBodyMaterial = (id: string, mat: THREE.Material): THREE.Material => {
       const matStd = mat as THREE.MeshStandardMaterial;
       const isTransparentGlass = Boolean(matStd && (matStd.transparent || (typeof matStd.opacity === "number" && matStd.opacity < 0.92)));
-      if (isTransparentGlass || /(glass|window|windshield|windscreen|visor|black_glass|cockpit_glass|headlight_lens|lens|canopy)/.test(id)) {
+      if (isTransparentGlass || /(glass|window|windshield|windscreen|visor|black_glass|cockpit_glass|mat_tinted_glass|mat_lamp_cover|headlight_lens|lens|canopy)/.test(id)) {
         return smokedGlassMat;
       }
-      if (/interior_dark/.test(id)) return darkInteriorMat;
-      if (/lights_front/.test(id)) return frontLightMat;
+      if (/interior_dark|mat_alcantara|mat_black_interior|mat_dettagli_interni/.test(id)) return darkInteriorMat;
+      if (/lights_front|mat_fanali/.test(id)) return frontLightMat;
       if (/lights_rear/.test(id)) return rearLightMat;
-      if (/grille_intake/.test(id)) return grilleIntakeMat;
-      if (/carbon_aero/.test(id)) return darkCarbonMat;
+      if (/grille_intake|mat_cooling/.test(id)) return grilleIntakeMat;
+      if (/carbon_aero|mat_carbonio|mat_splitter_carbon/.test(id)) return darkCarbonMat;
       if (/wheel_rim/.test(id)) return gunmetalRimMat;
       if (/(wheel_tire|tireside|tiretread|sidewall|tread|tire|tyre|rubber|slick|gt3phong1|meshesff41|twixer_992_gt3rs_black|rubbertrim)/.test(id)) return rubberTireMat;
       if (/(rim1|rim2|wheel|alloy|spoke|lugs|phong9|meshesm8rim)/.test(id)) return gunmetalRimMat;
@@ -1844,15 +1818,22 @@ export class WebGLPreviewEngine {
       summary,
     };
 
+    // Hard block against "potato" / broken / UV-less (TEXCOORD_0=0) models:
+    // NEVER render a deformed mesh on screen — clear 3D group and switch cleanly to calibrated GT multi-angle view!
+    if (status === "defective") {
+      this.clearCarGroup();
+      this.meshLabel = `Modo GT Calibrado · ${filename} bloqueado (${issues[0] || "sin UV válidas"}) · Sube un .GLB con UV reales`;
+      this.syncNoticeDom();
+      this.onDefectiveFallback?.(filename, issues[0] || "Malla sin UV nativas (TEXCOORD_0=0)");
+      return;
+    }
+
     const originTag = isBaseModel
-      ? "modelo base"
+      ? "HD verificado"
       : fromCache
         ? "IndexedDB local"
         : "guardado en IndexedDB";
-    this.meshLabel =
-      status === "defective"
-        ? `⚠ DEFECTUOSO / REEMPLAZAR: ${filename} (${issues[0] || "revisar malla"}) · Arrastra un .GLB limpio aquí`
-        : `Modelo 3D real: ${filename} (${paintedCount} paneles · ${glassMeshes} cristales · ${originTag})`;
+    this.meshLabel = `Modelo 3D HD: ${filename} (${paintedCount} paneles · ${glassMeshes} cristales · ${originTag})`;
     this.syncNoticeDom();
     this.syncEmptyCtaDom(false);
     this.render();

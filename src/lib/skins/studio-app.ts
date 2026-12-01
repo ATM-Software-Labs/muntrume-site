@@ -417,16 +417,40 @@ export function initSkinsStudio(): void {
     }
   }
 
+  let autoSwitchedToGt = false;
+  let lastBlockedReason = "";
+
   async function restoreSaved3dModelForCar(carSlug: string): Promise<void> {
+    glEngine.setDefectiveFallbackHandler((_filename, reason) => {
+      lastBlockedReason = reason;
+      const banner = byId<HTMLElement>("skGtFallbackBanner");
+      const bannerTxt = byId<HTMLElement>("skGtFallbackText");
+      if (bannerTxt) {
+        bannerTxt.textContent = `Vista GT multi-ángulo calibrada activa (${reason}) · Sube un .GLB con UV reales para activar 3D.`;
+      }
+      banner?.classList.remove("sk-hidden");
+      if (viewMode === "3d") {
+        autoSwitchedToGt = true;
+        viewMode = "showroom";
+        updateViewModeUI();
+      }
+    });
     const car = getCarById(carSlug);
     const indexed = (carsIndexData?.cars || []).find((c) => c.car_slug === carSlug);
     const effectiveCategory = indexed?.category || car.category;
+    lastBlockedReason = "";
+    byId<HTMLElement>("skGtFallbackBanner")?.classList.add("sk-hidden");
     try {
       const saved = await loadCarModel(carSlug);
       if (state.carId !== carSlug) return;
       if (saved && saved.buffer.byteLength > 0) {
         syncLocalModelOption(saved.filename);
         await glEngine.loadGltfBuffer(saved.buffer, saved.filename, true);
+        if (!lastBlockedReason && autoSwitchedToGt) {
+          autoSwitchedToGt = false;
+          viewMode = "3d";
+          updateViewModeUI();
+        }
         glEngine.updateZones(state.zones);
         scheduleRender();
         return;
@@ -436,7 +460,12 @@ export function initSkinsStudio(): void {
       syncLocalModelOption(null);
     }
     if (state.carId !== carSlug) return;
-    await glEngine.tryLoadCategoryBaseModel(mapCategoryStringToBody(effectiveCategory), carSlug);
+    const loadedHd = await glEngine.tryLoadCategoryBaseModel(mapCategoryStringToBody(effectiveCategory), carSlug);
+    if (loadedHd && !lastBlockedReason && autoSwitchedToGt) {
+      autoSwitchedToGt = false;
+      viewMode = "3d";
+      updateViewModeUI();
+    }
     glEngine.updateZones(state.zones);
     scheduleRender();
   }
@@ -963,7 +992,9 @@ export function initSkinsStudio(): void {
     showroomCanvas.classList.toggle("sk-hidden", !isShowroom);
     uvCanvas.classList.toggle("sk-hidden", !isUvOrSpec);
     glCanvas.classList.toggle("sk-hidden", !isGl);
+    byId<HTMLElement>("sk3dBarControls")?.classList.toggle("sk-hidden", !isGl);
     byId<HTMLElement>("skShowroomControls")?.classList.toggle("sk-hidden", !isShowroom);
+    byId<HTMLElement>("skGtFallbackBanner")?.classList.toggle("sk-hidden", !isShowroom || !lastBlockedReason);
     byId<HTMLElement>("skGlOverlay")?.classList.toggle("sk-hidden", !isGl);
     byId<HTMLElement>("skUvControls")?.classList.toggle("sk-hidden", !isUvOrSpec);
     if (isGl) {
@@ -2324,6 +2355,19 @@ export function initSkinsStudio(): void {
       glEngine.setCameraPreset(btn.dataset.glCam as "front34" | "side" | "rear34" | "top");
     });
   });
+  let activeLightIdx = 0;
+  const lightCycle: Array<{ id: LightingPreset; label: string }> = [
+    { id: "noon", label: "Día" },
+    { id: "sunset", label: "Tarde" },
+    { id: "overcast", label: "Boxes" },
+  ];
+  byId<HTMLButtonElement>("skGlCycleLightBtn")?.addEventListener("click", (e) => {
+    activeLightIdx = (activeLightIdx + 1) % lightCycle.length;
+    const next = lightCycle[activeLightIdx];
+    glEngine.setLightingPreset(next.id);
+    (e.currentTarget as HTMLButtonElement).textContent = next.label;
+  });
+
   document.querySelectorAll<HTMLButtonElement>("[data-gl-light]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const preset = (btn.dataset.glLight || "noon") as LightingPreset;
@@ -5577,8 +5621,13 @@ export function initSkinsStudio(): void {
     }
   });
   byId<HTMLButtonElement>("skOpenAiTabBtn")?.addEventListener("click", () => {
-    rightTab = "gemini";
+    rightTab = "design";
     updateRightTabUI();
+    const aiDetails = byId<HTMLDetailsElement>("skInlineAiDetails");
+    if (aiDetails) {
+      aiDetails.open = !aiDetails.open;
+      if (aiDetails.open) byId<HTMLTextAreaElement>("skGeminiPrompt")?.focus();
+    }
   });
 
   // Compact Reference Livery Dropdown (replaces long open chip grid)
