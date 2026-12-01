@@ -46,7 +46,7 @@ const skinsSeoSchema = {
 };
 ---
 
-<Layout title={title} description={description} canonical={canonical} schemaJson={skinsSeoSchema}>
+<Layout title={title} description={description} canonical={canonical} schemaJson={skinsSeoSchema} hideChatbot={true}>
   <main id="mmtSkinsStudio" class="sk-root">
     <!-- Private Auth Gate Landing Page (shown when unauthenticated; unlocks Studio only with valid muntru.me session) -->
     <section id="skAuthGate" class="sk-landing">
@@ -495,7 +495,7 @@ const skinsSeoSchema = {
         </div>
       </section>
 
-      <!-- RIGHT COLUMN (294px): 5 Exclusive Symmetrical Tabs (Pintura | Capas | Acabado | Equipo | Export) -->
+      <!-- RIGHT COLUMN (294px): 6 Exclusive Symmetrical Tabs (Pintura | Capas | Acabado | IA | Equipo | Export) -->
       <aside class="sk-inspector">
         <div class="sk-tabs" role="tablist" aria-label="Secciones del editor">
           <button type="button" class="sk-tab is-active" data-right-tab="design">
@@ -509,6 +509,10 @@ const skinsSeoSchema = {
           <button type="button" class="sk-tab" data-right-tab="finish">
             <svg class="sk-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg>
             Acabado
+          </button>
+          <button type="button" class="sk-tab" data-right-tab="gemini">
+            <svg class="sk-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 0 1 4 4v1h1a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3h-1v2a4 4 0 0 1-8 0v-2H7a3 3 0 0 1-3-3v-3a3 3 0 0 1 3-3h1V6a4 4 0 0 1 4-4z"/><circle cx="9.5" cy="11.5" r="1"/><circle cx="14.5" cy="11.5" r="1"/></svg>
+            IA
           </button>
           <button type="button" class="sk-tab" data-right-tab="team">
             <svg class="sk-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L4 5v6c0 5.25 3.4 9.74 8 11 4.6-1.26 8-5.75 8-11V5l-8-3z"/></svg>
@@ -1020,12 +1024,15 @@ const skinsSeoSchema = {
           <button type="button" id="skAiPhotoGuideBtn" class="sk-hidden"></button>
         </div>
 
-        <!-- TAB 6 (Optional via Muntrume AI button): AI AUTO-DESIGNER -->
+        <!-- TAB 4: MUNTRUME AI — FREEFORM VECTOR LIVERY ENGINE -->
         <div id="skTab-gemini" class="sk-card sk-hidden">
           <h2 class="sk-card-title">
-            <span>Muntrume AI</span>
-            <button type="button" class="sk-btn sk-btn-sm" data-right-tab="design" style="padding:2px 6px;font-size:10px;">← Volver</button>
+            <span>Muntrume AI · Vector Libre</span>
+            <span id="skVectorRecipeBadge" class="sk-tag" style="font-size:9.5px;">Sin límites</span>
           </h2>
+          <p class="sk-help" style="margin:0 0 6px;font-size:11px;">
+            Genera diseños originales sin limitarte a los 32 patrones: curvas Bézier, polígonos aero, degradados, <em>pinstripes</em>, carbono y tramas técnicas adaptadas a cada zona UV.
+          </p>
           <select id="skAiSeriesSelect" class="sk-select">
             <option value="IMSA Endurance">IMSA Endurance</option>
             <option value="GT Sprint">GT Sprint Series</option>
@@ -1039,12 +1046,22 @@ const skinsSeoSchema = {
             <label class="sk-row" style="font-size:11px;cursor:pointer;"><input id="skAiIncludeLogos" type="checkbox" /> Incluir logos MMT</label>
           </div>
           <div class="sk-finish-grid">
-            <button type="button" class="sk-btn sk-btn-sm" data-ai-quick="Endurance oscuro carbono y verde esmeralda MMT elegante">Carbono</button>
-            <button type="button" class="sk-btn sk-btn-sm" data-ai-quick="Sprint blanco agresivo con franjas negras y acento esmeralda">Sprint</button>
-            <button type="button" class="sk-btn sk-btn-sm" data-ai-quick="Estilo oficial de fábrica minimalista metálico de alta legibilidad">Fábrica</button>
+            <button type="button" class="sk-btn sk-btn-sm" data-ai-quick="Cyberpunk neón magenta y cian con curvas dinámicas y trama técnica sobre negro carbono">Cyberpunk</button>
+            <button type="button" class="sk-btn sk-btn-sm" data-ai-quick="Clásico Gulf azul celeste y naranja con franja central limpia y pinstripes blancos">Gulf</button>
+            <button type="button" class="sk-btn sk-btn-sm" data-ai-quick="Endurance oscuro carbono stealth con polígonos aerodinámicos y acento verde esmeralda">Carbono</button>
+            <button type="button" class="sk-btn sk-btn-sm" data-ai-quick="Drift japonés JDM agresivo con rayos, salpicaduras rojas y degradado blanco perla">Drift JDM</button>
+            <button type="button" class="sk-btn sk-btn-sm" data-ai-quick="Prototipo oficial de fábrica minimalista metálico plateado con franjas asimétricas">Fábrica</button>
+            <button type="button" class="sk-btn sk-btn-sm" data-ai-quick="Retro años 80 vaporwave dorado y púrpura con líneas geométricas y acabado satinado">Retro 80s</button>
           </div>
-          <textarea id="skGeminiPrompt" class="sk-textarea" placeholder="Describe tu idea de livery..."></textarea>
-          <button type="button" id="skGeminiDesignBtn" class="sk-btn sk-btn-primary">Diseñar con Muntrume AI</button>
+          <textarea id="skGeminiPrompt" class="sk-textarea" placeholder="Describe cualquier diseño libre (ej: 'livery agresivo negro mate con ondas doradas, carbono en capó y líneas rojas en los laterales')..."></textarea>
+          <div class="sk-row" style="gap:6px;">
+            <button type="button" id="skVectorFreeBtn" class="sk-btn sk-btn-primary" style="flex:1;" title="Genera un diseño vectorial libre al instante en cliente (0 tokens de API)">⚡ Vector Libre (0 tokens)</button>
+            <button type="button" id="skVectorRerollBtn" class="sk-btn sk-btn-sm" title="Nueva variación con el mismo prompt">↻</button>
+          </div>
+          <div class="sk-row" style="gap:6px;">
+            <button type="button" id="skGeminiDesignBtn" class="sk-btn sk-btn-sm" style="flex:1;" title="Genera receta vectorial avanzada usando Muntrume AI">✦ Prompt IA Avanzado</button>
+            <button type="button" id="skVectorClearBtn" class="sk-btn sk-btn-sm sk-btn-danger" title="Quitar capa vectorial libre y volver al patrón estándar">Limpiar</button>
+          </div>
           <div id="skGeminiOutput"></div>
         </div>
       </aside>
@@ -1099,7 +1116,7 @@ const skinsSeoSchema = {
 
   <script>
     import { initSkinsStudio } from "../../lib/skins/studio-app";
-    const APP_BUILD_VERSION = "mmt-skins-2026-12-01-v7";
+    const APP_BUILD_VERSION = "mmt-skins-2026-12-01-v8";
     try {
       const prevVer = localStorage.getItem("sk_app_build_version");
       if (prevVer && prevVer !== APP_BUILD_VERSION && !sessionStorage.getItem("sk_ver_reloaded")) {

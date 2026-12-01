@@ -1,5 +1,6 @@
 import { BUILTIN_DECALS, getCarById } from "./catalog";
 import { DEFAULT_STAMPS } from "./stamps-library";
+import { renderFreeformVectorRecipe } from "./vector-ai-engine";
 import type { DecalLayer, FinishType, NumberPlateMode, PaletteConfig, PatternStyle, SkinDesignState, SurfaceTexture, ZoneKey, ZoneRect } from "./types";
 
 export interface ReservedGuideBox {
@@ -1847,6 +1848,9 @@ export async function renderSkinToCanvas(
     ctx.restore();
   } else {
     drawPatternGeometry(ctx, state, size, opts.psdPatternCanvas);
+    if (state.freeformRecipe && state.layerVisibility?.stripes !== false) {
+      renderFreeformVectorRecipe(ctx, state.freeformRecipe, size, state.zones);
+    }
   }
   drawZonePaintOverrides(ctx, state, size);
   drawBrushStrokes(ctx, state, size);

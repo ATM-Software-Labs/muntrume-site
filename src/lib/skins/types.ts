@@ -192,6 +192,7 @@ export interface SkinDesignState {
   importedSkinFilter?: { hue: number; sat: number; bright: number };
   decals: DecalLayer[];
   strokes?: BrushStroke[];
+  freeformRecipe?: import("./vector-ai-engine").FreeformVectorRecipe | null;
   updatedAt: string;
 }
 

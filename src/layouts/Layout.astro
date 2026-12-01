@@ -21,6 +21,7 @@ interface Props {
   schemaJson?: any;
   hideNav?: boolean;
   hideFooter?: boolean;
+  hideChatbot?: boolean;
   noindex?: boolean;
   translated?: boolean;
   i18nTitle?: string;
@@ -43,6 +44,7 @@ const {
   schemaJson = null,
   hideNav = false,
   hideFooter = false,
+  hideChatbot = false,
   noindex = false,
   translated = false,
   i18nTitle,
@@ -650,7 +652,7 @@ const finalSchema = {
   </main>
 
   {!hideFooter && <Footer />}
-  <MuntrumeChatbot />
+  {!hideChatbot && <MuntrumeChatbot />}
 
   <script is:inline src="/assets/js/notices.js?v=t272" defer></script>
   <script src="/assets/js/motion.js?v=t340" defer></script>

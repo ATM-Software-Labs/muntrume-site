@@ -20,6 +20,10 @@ import {
 import { renderShowroomCarView, type ShowroomAngle } from "./car-showroom-view";
 import { BRAND_DECALS, SERIES_DECALS, TEAM_DECALS, type LibraryDecalItem } from "./decals-library";
 import {
+  generateFreeformRecipeFromPrompt,
+  type FreeformVectorRecipe,
+} from "./vector-ai-engine";
+import {
   IRACING_SPONSORS_40,
   deleteSponsorLogoFromIdb,
   loadAllSponsorLogosFromIdb,
@@ -4145,14 +4149,67 @@ export function initSkinsStudio(): void {
     });
   });
 
-  // Muntrume AI Full-Auto Designer (1-click complete design for non-experts)
+  // Muntrume AI Freeform Vector Livery Engine (unlimited procedural Canvas2D/Path2D designs)
+  const applyFreeformVectorRecipe = (recipe: FreeformVectorRecipe) => {
+    previousStateBeforeAi = JSON.parse(JSON.stringify(state)) as SkinDesignState;
+    const keepColors = Boolean(byId<HTMLInputElement>("skAiKeepColors")?.checked);
+    state.freeformRecipe = recipe;
+    state.pattern = "solid-factory";
+    state.psdPatternName = null;
+    state.name = `${recipe.title} · #${state.customNumber}`;
+    if (!keepColors) {
+      state.palette = { ...state.palette, ...recipe.palette };
+    }
+    state.spec = { finish: recipe.finish, ...finishDefaults(recipe.finish) };
+    const badge = byId<HTMLElement>("skVectorRecipeBadge");
+    if (badge) badge.textContent = `${recipe.shapes.length} formas`;
+    const out = byId<HTMLElement>("skGeminiOutput");
+    if (out) {
+      const typesList = Array.from(new Set(recipe.shapes.map((s) => s.type))).join(", ");
+      out.innerHTML = `<div class="sk-help" style="margin-top:6px;padding:8px;border-radius:8px;background:rgba(0,230,153,0.08);border:1px solid rgba(0,230,153,0.28);font-size:11px;">
+        <strong style="color:#6ee7b7;">${recipe.title}</strong><br/>
+        <span>${recipe.shapes.length} formas vectoriales libres (${typesList}) · Acabado: <b>${recipe.finish}</b> · Seed: <code>${recipe.seed.toString(36)}</code></span>
+      </div>`;
+    }
+    pushUndoSnapshot();
+    syncControlsFromState();
+    scheduleRender();
+    setStatus(`Diseño vectorial libre aplicado (${recipe.shapes.length} formas · ${recipe.finish}). Editable capa por capa.`, "ok");
+  };
+
+  const runLocalFreeformVector = (forceNewSeed = false) => {
+    try {
+      const promptText = byId<HTMLTextAreaElement>("skGeminiPrompt")?.value?.trim() || "Livery motorsport agresivo con curvas aerodinámicas";
+      const keepColors = Boolean(byId<HTMLInputElement>("skAiKeepColors")?.checked);
+      const nextSeed = forceNewSeed ? ((Date.now() ^ (Math.random() * 0xffffffff)) >>> 0) : undefined;
+      const recipe = generateFreeformRecipeFromPrompt(promptText, nextSeed, keepColors ? state.palette : undefined);
+      applyFreeformVectorRecipe(recipe);
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : "Error generando diseño vectorial libre.", "err");
+    }
+  };
+
+  byId<HTMLButtonElement>("skVectorFreeBtn")?.addEventListener("click", () => runLocalFreeformVector(false));
+  byId<HTMLButtonElement>("skVectorRerollBtn")?.addEventListener("click", () => runLocalFreeformVector(true));
+  byId<HTMLButtonElement>("skVectorClearBtn")?.addEventListener("click", () => {
+    state.freeformRecipe = null;
+    const badge = byId<HTMLElement>("skVectorRecipeBadge");
+    if (badge) badge.textContent = "Sin límites";
+    const out = byId<HTMLElement>("skGeminiOutput");
+    if (out) out.innerHTML = "";
+    pushUndoSnapshot();
+    scheduleRender();
+    setStatus("Capa vectorial libre eliminada. Vuelves al patrón estándar.", "neutral");
+  });
+
+  // Quick inspiration chips generate instant 0-token freeform vector liveries
   document.querySelectorAll<HTMLButtonElement>("[data-ai-quick]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const promptEl = byId<HTMLTextAreaElement>("skGeminiPrompt");
       if (promptEl && btn.dataset.aiQuick) {
         promptEl.value = btn.dataset.aiQuick;
       }
-      byId<HTMLButtonElement>("skGeminiDesignBtn")?.click();
+      runLocalFreeformVector(true);
     });
   });
 
@@ -4232,7 +4289,7 @@ export function initSkinsStudio(): void {
       const keepColors = Boolean(byId<HTMLInputElement>("skAiKeepColors")?.checked);
       const includeLogos = Boolean(byId<HTMLInputElement>("skAiIncludeLogos")?.checked);
 
-      state.pattern = (allowedPatterns.has(plan.pattern) ? plan.pattern : "pearl-shift") as SkinDesignState["pattern"];
+      state.pattern = (allowedPatterns.has(plan.pattern) ? plan.pattern : "solid-factory") as SkinDesignState["pattern"];
       state.psdPatternName = null;
       state.strokes = [];
       if (!keepColors) {
@@ -4245,6 +4302,18 @@ export function initSkinsStudio(): void {
         };
       }
       state.spec = { finish: plan.finish || "satin", ...finishDefaults(plan.finish || "satin") };
+      // Synthesize unlimited freeform vector geometry on top of the AI palette & finish
+      const aiVecRecipe = generateFreeformRecipeFromPrompt(
+        `${promptText} ${plan.title || ""} ${plan.rationale || ""}`.trim(),
+        undefined,
+        state.palette,
+      );
+      aiVecRecipe.source = "ai-vector";
+      aiVecRecipe.title = plan.title || aiVecRecipe.title;
+      aiVecRecipe.finish = state.spec.finish;
+      state.freeformRecipe = aiVecRecipe;
+      const vecBadge = byId<HTMLElement>("skVectorRecipeBadge");
+      if (vecBadge) vecBadge.textContent = `IA · ${aiVecRecipe.shapes.length} formas`;
 
       const newDecals: DecalLayer[] = [];
       if (includeLogos) {
@@ -5347,8 +5416,8 @@ export function initSkinsStudio(): void {
       try {
         const snap = glEngine.getTelemetrySnapshot(state.resolution);
         const stateTag = snap.isIdle ? "Idle GPU" : `${snap.fps} FPS`;
-        const ramPart = snap.ramMb !== null ? ` · RAM ${snap.ramMb}M` : "";
-        telemetryHud.textContent = `${stateTag} · ${snap.frameTimeMs}ms (CPU ${snap.cpuMs}ms · ${snap.cores}c) · ${snap.drawCalls}dc/${Math.round(snap.triangles / 1000)}k△ · VRAM ~${snap.vramMb}M${ramPart}`;
+        const ramPart = snap.ramMb !== null ? ` · RAM ${snap.ramMb} MB` : "";
+        telemetryHud.textContent = `${stateTag} · ${snap.frameTimeMs}ms (CPU ${snap.cpuMs}ms · ${snap.cores}c) · ${snap.drawCalls}dc/${Math.round(snap.triangles / 1000)}k△ · VRAM ${snap.vramMb} MB${ramPart}`;
         telemetryHud.title = `GPU: ${snap.gpu} · ${snap.cores} hilos · ${snap.drawCalls} draw calls · ${snap.triangles.toLocaleString()} triángulos`;
       } catch {
         // Non-fatal telemetry failure

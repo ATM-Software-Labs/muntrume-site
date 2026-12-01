@@ -1074,8 +1074,9 @@ export class WebGLPreviewEngine {
     return false;
   }
 
-  private sanitizeSceneGroup(group: THREE.Object3D, refBox: THREE.Box3): void {
-    const allowed = refBox.clone().expandByScalar(0.15);
+  private sanitizeSceneGroup(group: THREE.Object3D, _refBox: THREE.Box3): void {
+    // Preserve 100% of car sub-parts (wings, wheels, wheel arches, intakes, glass);
+    // only remove stray giant ground/backdrop planes baked into third-party GLBs.
     const toRemove: THREE.Object3D[] = [];
     const mBox = new THREE.Box3();
     const mSize = new THREE.Vector3();
@@ -1089,9 +1090,8 @@ export class WebGLPreviewEngine {
       mBox.setFromObject(obj);
       if (mBox.isEmpty()) return;
       mBox.getSize(mSize);
-      const isStrayFloor = mSize.y < 0.02 && (mSize.x > 6 || mSize.z > 6);
-      const isFloatingOutside = !allowed.intersectsBox(mBox) || mBox.min.y > refBox.max.y + 0.08;
-      if (isStrayFloor || isFloatingOutside) {
+      const isStrayFloor = mSize.y < 0.02 && (mSize.x > 8 || mSize.z > 8);
+      if (isStrayFloor) {
         toRemove.push(obj);
       }
     });
@@ -1255,11 +1255,18 @@ export class WebGLPreviewEngine {
     const textures = Math.max(0, info?.memory?.textures ?? 0);
     const drawCalls = Math.max(0, info?.render?.calls ?? 0);
     const triangles = Math.max(0, info?.render?.triangles ?? 0);
-    const diffDim = (this.diffuseTexture?.image as HTMLCanvasElement | undefined)?.width || 1024;
-    const specDim = this.specPackedCanvas.width || 256;
-    const texBytes = diffDim * diffDim * 4 * 1.33 + specDim * specDim * 4 * 1.33 + (exportRes === 4096 ? 16 * 1024 * 1024 : 0);
-    const geoBytes = geometries * 220 * 1024;
-    const vramMb = Math.max(4, Math.round(((texBytes + geoBytes) / (1024 * 1024)) * 10) / 10);
+    const diffDim = Math.max(1024, (this.diffuseTexture?.image as HTMLCanvasElement | undefined)?.width || exportRes || 2048);
+    const specDim = Math.max(256, this.specPackedCanvas.width || 256);
+    const shadowDim = this.isLowPowerDevice ? 1024 : 2048;
+    const diffBytes = diffDim * diffDim * 4 * 1.33;
+    const specBytes = specDim * specDim * 4 * 1.33;
+    const shadowBytes = shadowDim * shadowDim * 4;
+    const envBytes = 256 * 256 * 6 * 4;
+    const exportBytes = exportRes >= 4096 ? 4096 * 4096 * 4 : 0;
+    const geoBytes = Math.max(1, geometries) * 260 * 1024 + Math.max(0, triangles) * 48;
+    const totalMb = (diffBytes + specBytes + shadowBytes + envBytes + exportBytes + geoBytes) / (1024 * 1024);
+    const minFloorMb = exportRes >= 4096 ? 32 : 8;
+    const vramMb = Math.max(minFloorMb, Math.round(Math.abs(totalMb) * 10) / 10);
     const perfMem = (performance as unknown as { memory?: { usedJSHeapSize?: number } }).memory;
     const ramMb = typeof perfMem?.usedJSHeapSize === "number" ? Math.max(1, Math.round(perfMem.usedJSHeapSize / (1024 * 1024))) : null;
     const cores = typeof navigator !== "undefined" ? Math.max(1, navigator.hardwareConcurrency || 4) : 4;
