@@ -1473,9 +1473,6 @@ async function drawDecals(ctx: CanvasRenderingContext2D, state: SkinDesignState,
     // and never project full-UV 2D iRacing sticker sheets onto approximate 3D preview meshes
     if (decal.opacity <= 0.001) continue;
     if ((forExport || for3dPreview) && (decal.id.includes("-wireframe") || decal.id.includes("-shell_guide"))) continue;
-    // Full-UV 2D iRacing sticker sheets align 1:1 on iRacing's 2D UV map & exported .TGA,
-    // never project them onto approximate 3D preview meshes (prevents white headlight/bumper blotches)
-    if (for3dPreview && decal.id.startsWith("official-uv-") && decal.scale >= 0.95) continue;
     const positions = decal.mirrorX
       ? [
           { x: decal.x, y: decal.y, rot: decal.rotation },
