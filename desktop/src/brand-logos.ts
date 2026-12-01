@@ -11,7 +11,10 @@ export interface CarBrandInfo {
   svg: string;
 }
 
-const normKey = (s: string) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+const normKey = (s: string) => {
+  const leaf = String(s || "").trim().split(/[\\/]/).pop() || "";
+  return leaf.toLowerCase().replace(/[^a-z0-9]/g, "");
+};
 
 const CATALOG_BRAND_BY_KEY = new Map(
   CAR_CATALOG_LIST.map((c) => [
@@ -31,11 +34,11 @@ const FALLBACK_BRAND_RULES: Array<[RegExp, BrandRule]> = [
   [/mercedes|amg|merc|w12|w13/i, { logo: "logo-mercedes", name: "Mercedes-AMG" }],
   [/porsche|911|992|991|963|718|cayman/i, { logo: "logo-porsche", name: "Porsche" }],
   [/ferrari|296|488|499p/i, { logo: "logo-ferrari", name: "Ferrari" }],
-  [/bmw|m4|m8|m2|hybridv8|lmdh/i, { logo: "logo-bmw", name: "BMW" }],
-  [/audi|r8|rs3/i, { logo: "logo-audi", name: "Audi" }],
-  [/lamborghini|lambo|huracan|sc63/i, { logo: "logo-lambo", name: "Lamborghini" }],
+  [/bmw|m4gt|m8gte|m2cs|bmwm2|bmwm4|bmwlmdh|hybridv8/i, { logo: "logo-bmw", name: "BMW" }],
+  [/audi|r8lms|rs3lms/i, { logo: "logo-audi", name: "Audi" }],
+  [/\b(lamborghini|huracan|gallardo)\b|lamborghinievogt3|lamborghinihuracan|lamborghinisc63/i, { logo: "logo-lambo", name: "Lamborghini" }],
   [/mclaren|720s|570s/i, { logo: "logo-mclaren", name: "McLaren" }],
-  [/aston|amvantage|amvalkyrie|dbr9/i, { logo: "logo-aston", name: "Aston Martin" }],
+  [/aston|amvantage|amvalkyrie|vantagegt|valkyriegtp|dbr9/i, { logo: "logo-aston", name: "Aston Martin" }],
   [/cadillac|vseries/i, { logo: "logo-cadillac", name: "Cadillac" }],
   [/acura|arx06|nsx/i, { logo: "logo-acura", name: "Acura" }],
   [/corvette|chevy|chevrolet|camaro|silverado|impala|montecarlo|vette|c8r|c6r|z06|streetstock(?!eagle)/i, { logo: "logo-chevy", name: "Chevrolet" }],
@@ -69,7 +72,6 @@ const FALLBACK_BRAND_RULES: Array<[RegExp, BrandRule]> = [
   [/williams|fw31/i, { logo: "logo-williams", name: "Williams" }],
   [/ruf|rt12/i, { logo: "logo-ruf", name: "Ruf" }],
   [/riley/i, { logo: "logo-riley", name: "Riley" }],
-  [/lotus49|lotus79|lotus/i, { logo: "logo-lotus", name: "Lotus" }],
 ];
 
 function neutralSvg(color: string): string {
@@ -86,11 +88,14 @@ const DEFAULT_BRAND: CarBrandInfo = {
 
 const brandInfoCache = new Map<string, CarBrandInfo>();
 
-export function getCarBrandInfo(carNameOrFolder: string): CarBrandInfo {
-  const rawKey = String(carNameOrFolder || "");
+export function getCarBrandInfo(carNameOrFolder: string, carScreenName?: string): CarBrandInfo {
+  const rawKey = `${String(carNameOrFolder || "").trim()}|${String(carScreenName || "").trim()}`;
   const cached = brandInfoCache.get(rawKey);
   if (cached) return cached;
-  const info = computeCarBrandInfo(rawKey);
+  let info = computeCarBrandInfo(carNameOrFolder || "");
+  if (info.id === "neutral" && carScreenName && carScreenName.trim()) {
+    info = computeCarBrandInfo(carScreenName);
+  }
   if (brandInfoCache.size > 256) brandInfoCache.clear();
   brandInfoCache.set(rawKey, info);
   return info;

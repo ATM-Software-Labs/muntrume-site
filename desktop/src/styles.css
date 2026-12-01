@@ -604,9 +604,18 @@ html.overlay-mode,
 html.overlay-mode body {
   background: transparent !important;
   background-color: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  outline: none !important;
   overflow: hidden !important;
   user-select: none;
   pointer-events: none;
+}
+
+html.overlay-mode .mmt-float-widget {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
 }
 
 html.overlay-mode.overlay-editing,

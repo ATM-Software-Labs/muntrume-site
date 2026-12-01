@@ -194,6 +194,8 @@ export interface LeaderboardEntry {
   onPitRoad: boolean;
   pitStatus?: "PIT" | "OUT" | "";
   lapsSincePit?: number;
+  lastPitLap?: number;
+  lastPitDurationSec?: number;
   pitCount?: number;
   isActiveCam: boolean;
   lapsCompleted: number;

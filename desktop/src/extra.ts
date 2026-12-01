@@ -2173,15 +2173,16 @@ export function updateOverlayBrandBadge(carFolder?: string): void {
 }
 
 const DEFAULT_SECONDARY_DISABLED = [
-  "radar", "pit", "tires", "flatmap", "traffic",
+  "radar", "pit", "tires", "flatmap", "traffic", "sessionBar",
   "weather", "spotter", "electronics", "flagMatrix", "tachometer", "lapTimer",
 ];
 
 function loadDisabledWidgets(): Set<string> {
   try {
-    if (localStorage.getItem("mmt-hud-layout-version") !== "4") {
-      localStorage.setItem("mmt-hud-layout-version", "4");
+    if (localStorage.getItem("mmt-hud-layout-version") !== "5") {
+      localStorage.setItem("mmt-hud-layout-version", "5");
       localStorage.removeItem("mmt-hud-positions");
+      localStorage.removeItem("mmt_float_hud_positions");
       const cleanDefault = new Set<string>(DEFAULT_SECONDARY_DISABLED);
       localStorage.setItem("mmt-hud-disabled-widgets", JSON.stringify(Array.from(cleanDefault)));
       return cleanDefault;

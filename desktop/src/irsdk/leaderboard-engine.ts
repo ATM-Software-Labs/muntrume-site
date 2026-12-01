@@ -26,6 +26,8 @@ export class LeaderboardEngine {
   private lastRecordedLapByCarIdx = new Map<number, number>();
   private bestLapTrackByCarIdx = new Map<number, { time: number; lap: number }>();
   private lastPitLapByCarIdx = new Map<number, number>();
+  private pitEnterTimeByCarIdx = new Map<number, number>();
+  private lastPitDurationByCarIdx = new Map<number, number>();
   private pitCountByCarIdx = new Map<number, number>();
   private wasInPitByCarIdx = new Map<number, boolean>();
   private lastSessionNum = -1;
@@ -67,6 +69,8 @@ export class LeaderboardEngine {
       this.lastRecordedLapByCarIdx.clear();
       this.bestLapTrackByCarIdx.clear();
       this.lastPitLapByCarIdx.clear();
+      this.pitEnterTimeByCarIdx.clear();
+      this.lastPitDurationByCarIdx.clear();
       this.pitCountByCarIdx.clear();
       this.wasInPitByCarIdx.clear();
     }
@@ -167,8 +171,18 @@ export class LeaderboardEngine {
       const isClassLeader = clsRank === 1;
 
       const wasPit = this.wasInPitByCarIdx.get(item.carIdx) ?? false;
-      if (item.onPit && !wasPit && item.laps > 0) {
-        this.pitCountByCarIdx.set(item.carIdx, (this.pitCountByCarIdx.get(item.carIdx) ?? 0) + 1);
+      const nowSec = typeof frame.sessionTime === "number" && frame.sessionTime > 0 ? frame.sessionTime : 0;
+      if (item.onPit && !wasPit) {
+        if (nowSec > 0) this.pitEnterTimeByCarIdx.set(item.carIdx, nowSec);
+        if (item.laps > 0) {
+          this.pitCountByCarIdx.set(item.carIdx, (this.pitCountByCarIdx.get(item.carIdx) ?? 0) + 1);
+        }
+      } else if (!item.onPit && wasPit) {
+        const enteredAt = this.pitEnterTimeByCarIdx.get(item.carIdx);
+        if (enteredAt !== undefined && nowSec > enteredAt) {
+          this.lastPitDurationByCarIdx.set(item.carIdx, Math.round(nowSec - enteredAt));
+        }
+        this.pitEnterTimeByCarIdx.delete(item.carIdx);
       }
       this.wasInPitByCarIdx.set(item.carIdx, item.onPit);
 
@@ -267,6 +281,14 @@ export class LeaderboardEngine {
         onPitRoad: item.onPit,
         pitStatus,
         lapsSincePit,
+        lastPitLap: lastPitLap && lastPitLap > 0 ? lastPitLap : undefined,
+        lastPitDurationSec: item.onPit
+          ? (() => {
+              const enteredAt = this.pitEnterTimeByCarIdx.get(item.carIdx);
+              const nowSec = typeof frame.sessionTime === "number" ? frame.sessionTime : 0;
+              return enteredAt !== undefined && nowSec > enteredAt ? Math.round(nowSec - enteredAt) : undefined;
+            })()
+          : this.lastPitDurationByCarIdx.get(item.carIdx),
         pitCount: this.pitCountByCarIdx.get(item.carIdx) ?? 0,
         isActiveCam: item.carIdx === activeCarIdx,
         lapsCompleted: item.laps,

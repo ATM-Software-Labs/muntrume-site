@@ -136,6 +136,7 @@ export function renderRelativeWidget(container: HTMLElement, state: IrsdkCompute
           : textColor;
 
       const classPosCell = `<span class="w-[18px] shrink-0 text-right text-[11px] font-bold" style="color:${isSelf ? "#10b981" : (e.carClassColor || "#38bdf8")}">${relPos > 0 ? relPos : "-"}</span>`;
+      const brandRelCell = `<span class="w-[14px] shrink-0 flex items-center justify-center">${getCarBrandSvg(e.carPath, 13, e.carScreenName)}</span>`;
       const numCell = cols.carNumber
         ? `<span class="w-[34px] shrink-0 text-right pr-1 text-[11px] font-bold font-mono" style="color:${isSelf ? "#34d399" : textColor}">#${e.carNumber}</span>`
         : ``;
@@ -156,7 +157,7 @@ export function renderRelativeWidget(container: HTMLElement, state: IrsdkCompute
         ? ``
         : `<span class="w-[38px] shrink-0 text-right text-[10.5px] font-mono tabular-nums ${irDeltaCls}">${irDeltaText}</span>`;
       const deltaCell = cols.delta
-        ? `<span class="w-[42px] shrink-0 text-right text-[11px] font-bold font-mono tabular-nums" style="color:${gapColor}">${gapStr}</span>`
+        ? `<span class="w-[44px] shrink-0 text-right text-[11px] font-bold font-mono tabular-nums" style="color:${gapColor}">${gapStr}</span>`
         : ``;
 
       const rowOpacity = e.onPitRoad && !isSelf ? "opacity:0.55;" : "";
@@ -164,6 +165,7 @@ export function renderRelativeWidget(container: HTMLElement, state: IrsdkCompute
       return `
         <div class="${rowCls}" data-car-idx="${e.carIdx}" style="border-left:3px solid ${isSelf ? "#10b981" : (e.carClassColor || "#00e699")};${isSelf ? "background:rgba(16,185,129,0.18);" : ""}${rowOpacity}">
           ${classPosCell}
+          ${brandRelCell}
           ${numCell}
           ${nameCell}
           ${tagCell}
@@ -216,7 +218,7 @@ export function renderRelativeWidget(container: HTMLElement, state: IrsdkCompute
   `;
 
   setHtmlWithFlipAnimation(container, `
-    <div class="font-mono select-none overflow-hidden w-[332px]" style="background:rgba(9,11,15,0.9);border-radius:4px;">
+    <div class="font-mono select-none overflow-hidden w-[354px]" style="background:rgba(10,14,20,0.88);border-radius:6px;">
       ${relHeaderHtml}
       ${rowsHtml}
       ${relFooterHtml}
@@ -511,10 +513,18 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
           const posColor = isLeader ? "text-amber-400" : clsPos === 2 ? "text-slate-200" : clsPos === 3 ? "text-amber-600" : "text-white/90";
           const rowCls = `mmt-std-row tabular-nums${isSelf ? " is-self" : clsIdx % 2 === 1 ? " is-alt" : ""}`;
 
-          // 1. Posición en clase (16px)
+          // 1. Posición en clase (16px) + Posiciones ganadas/perdidas desde la salida (26px)
           const posGlobalCell = cols.position
             ? `<span class="w-[16px] shrink-0 text-right text-[10.5px] font-bold ${posColor}">${clsPos}</span>`
             : ``;
+          const posDeltaVal = isPractice ? 0 : (e.posDelta ?? 0);
+          const posDeltaCell = isPractice
+            ? ``
+            : posDeltaVal > 0
+              ? `<span class="w-[26px] shrink-0 text-center font-mono tabular-nums text-[9.5px] font-black text-emerald-400" title="Posiciones ganadas desde la salida: +${posDeltaVal}">▲${posDeltaVal}</span>`
+              : posDeltaVal < 0
+                ? `<span class="w-[26px] shrink-0 text-center font-mono tabular-nums text-[9.5px] font-black text-rose-400" title="Posiciones perdidas desde la salida: ${posDeltaVal}">▼${Math.abs(posDeltaVal)}</span>`
+                : `<span class="w-[26px] shrink-0 text-center font-mono text-[9.5px] text-white/30" title="Sin cambio de posición desde la salida">—</span>`;
 
           // 2. Dorsal (34px, alineado derecha para evitar colisión con #001)
           const numCell = `<span class="w-[34px] shrink-0 text-right pr-1 text-[11px] font-bold font-mono" style="color:${isSelf ? "#34d399" : rowClassColor}">#${e.carNumber}</span>`;
@@ -534,9 +544,9 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
             ? `<span class="mmt-cell-name shrink-0 text-[11.5px] ${nameColorClass}">${displayName}</span>`
             : ``;
 
-          // 4. Icono oficial de fabricante (13px)
+          // 4. Icono oficial de fabricante real (14px — usa carPath + carScreenName, cero logos erróneos)
           const brandCell = cols.brandIcon
-            ? `<span class="w-[13px] shrink-0 flex items-center justify-center mr-1">${getCarBrandSvg(e.carPath, 13)}</span>`
+            ? `<span class="w-[15px] shrink-0 flex items-center justify-center mr-1">${getCarBrandSvg(e.carPath, 14, e.carScreenName)}</span>`
             : ``;
 
           // 5. Pill Licencia + iRating unificada
@@ -548,17 +558,24 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
           const irDeltaHtml = isPractice
             ? ``
             : irDeltaVal > 0
-            ? `<span class="w-[38px] shrink-0 text-right font-mono tabular-nums text-[10.5px] mmt-ir-gain">▲${irDeltaVal}</span>`
+            ? `<span class="w-[36px] shrink-0 text-right font-mono tabular-nums text-[10px] mmt-ir-gain" title="Estimación iRating">+${irDeltaVal}</span>`
             : irDeltaVal < 0
-            ? `<span class="w-[38px] shrink-0 text-right font-mono tabular-nums text-[10.5px] mmt-ir-loss">▼${Math.abs(irDeltaVal)}</span>`
-            : `<span class="w-[38px] shrink-0 text-right font-mono tabular-nums text-[10.5px] mmt-ir-flat">—</span>`;
+            ? `<span class="w-[36px] shrink-0 text-right font-mono tabular-nums text-[10px] mmt-ir-loss" title="Estimación iRating">${irDeltaVal}</span>`
+            : `<span class="w-[36px] shrink-0 text-right font-mono tabular-nums text-[10px] mmt-ir-flat">—</span>`;
 
-          // 7. Tag PIT (badge ámbar compacto)
+          // 7. Última parada en boxes (PIT en vivo con segundos / OUT / Vuelta última parada L12)
+          const pitTitle = e.pitStatus === "PIT"
+            ? `En boxes${e.lastPitDurationSec ? ` (${e.lastPitDurationSec}s)` : ""}`
+            : e.lastPitLap
+              ? `Última parada: Vuelta ${e.lastPitLap}${e.lastPitDurationSec ? ` · ${e.lastPitDurationSec}s` : ""}${e.pitCount ? ` (${e.pitCount} parada${e.pitCount > 1 ? "s" : ""})` : ""}`
+              : "Sin parada en boxes";
           const pitCell = e.pitStatus === "PIT"
-            ? `<span class="w-[24px] shrink-0 text-center px-0.5 rounded-[2px] bg-amber-500/25 text-amber-300 text-[9px] font-black leading-[14px]">PIT</span>`
+            ? `<span class="w-[40px] shrink-0 text-center px-0.5 rounded-[2px] bg-amber-500/25 text-amber-300 text-[9px] font-black leading-[14px]" title="${pitTitle}">${e.lastPitDurationSec && e.lastPitDurationSec > 0 ? `PIT ${e.lastPitDurationSec}s` : "PIT"}</span>`
             : e.pitStatus === "OUT"
-            ? `<span class="w-[24px] shrink-0 text-center px-0.5 rounded-[2px] bg-sky-500/25 text-sky-300 text-[9px] font-black leading-[14px]">OUT</span>`
-            : `<span class="w-[24px] shrink-0"></span>`;
+            ? `<span class="w-[40px] shrink-0 text-center px-0.5 rounded-[2px] bg-sky-500/25 text-sky-300 text-[9px] font-black leading-[14px]" title="${pitTitle}">OUT</span>`
+            : e.lastPitLap && e.lastPitLap > 0
+            ? `<span class="w-[40px] shrink-0 text-center px-0.5 rounded-[2px] bg-white/8 text-cyan-300 text-[9px] font-bold leading-[14px]" title="${pitTitle}">L${e.lastPitLap}</span>`
+            : `<span class="w-[40px] shrink-0 text-center text-[9px] text-white/25" title="${pitTitle}">—</span>`;
 
           // 8. GAP al líder e INT al coche de delante en tiempo real tick a tick
           const isRaceSession = state.session.sessionType.toLowerCase().includes("race");
@@ -604,6 +621,7 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
           return `
             <div class="${rowCls}" data-car-idx="${e.carIdx}" style="border-left:3px solid ${isSelf ? "#10b981" : rowClassColor};${isSelf ? "background:rgba(16,185,129,0.18);" : ""}">
               ${posGlobalCell}
+              ${posDeltaCell}
               ${numCell}
               ${nameCell}
               ${brandCell}
@@ -623,11 +641,39 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
     })
     .join("");
 
+  const relEntries = state.relative?.entries || [];
+  const relSelfIdx = relEntries.findIndex((r) => r.isActiveCam);
+  const aheadRel = relSelfIdx > 0 ? relEntries[relSelfIdx - 1] : null;
+  const behindRel = relSelfIdx >= 0 && relSelfIdx < relEntries.length - 1 ? relEntries[relSelfIdx + 1] : null;
+  const selfStd = leaderboard.find((e) => e.isActiveCam);
+  const selfPosDelta = selfStd && !isPractice ? (selfStd.posDelta ?? 0) : 0;
+  const selfPosDeltaStr = selfPosDelta > 0
+    ? `<span class="text-emerald-400 font-bold">▲+${selfPosDelta}</span>`
+    : selfPosDelta < 0
+      ? `<span class="text-rose-400 font-bold">▼${selfPosDelta}</span>`
+      : `<span class="text-white/50">±0</span>`;
+  const selfPitStr = selfStd?.pitStatus === "PIT"
+    ? `<span class="text-amber-300 font-bold">EN BOX${selfStd.lastPitDurationSec ? ` (${selfStd.lastPitDurationSec}s)` : ""}</span>`
+    : selfStd?.lastPitLap
+      ? `<span class="text-cyan-300 font-bold">V${selfStd.lastPitLap}${selfStd.lastPitDurationSec ? ` · ${selfStd.lastPitDurationSec}s` : ""}</span>`
+      : `<span class="text-white/45">Sin parada</span>`;
+  const aheadStr = aheadRel ? `#${aheadRel.carNumber} <strong class="text-white">${aheadRel.deltaStr}</strong>` : "—";
+  const behindStr = behindRel ? `#${behindRel.carNumber} <strong class="text-white">${behindRel.deltaStr}</strong>` : "—";
+
+  const standingsFooterHtml = `
+    <div class="flex items-center justify-between gap-3 px-2 py-1 border-t border-white/10 text-[9.5px] font-mono tabular-nums text-white/70" style="background:rgba(12,16,22,0.94);">
+      <span title="Relative pista">REL ▲ ${aheadStr} · ▼ ${behindStr}</span>
+      <span title="Última parada en boxes">BOX ${selfPitStr}</span>
+      ${!isPractice ? `<span title="Posiciones ganadas desde la salida">POS ${selfPosDeltaStr}</span>` : ""}
+    </div>
+  `;
+
   setHtmlWithFlipAnimation(container, `
     ${headerHtml}
     <div class="font-mono tabular-nums select-none overflow-y-auto max-h-[460px]">
       ${rowsHtml}
     </div>
+    ${standingsFooterHtml}
   `);
 }
 

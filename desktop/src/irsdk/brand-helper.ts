@@ -7,12 +7,12 @@ import { getCarBrandInfo } from "../brand-logos";
 
 const brandSvgCache = new Map<string, string>();
 
-export function getCarBrandSvg(carPath: string, size: number = 16): string {
-  const cacheKey = `${carPath || ""}|${size}`;
+export function getCarBrandSvg(carPath: string, size: number = 16, carScreenName?: string): string {
+  const cacheKey = `${carPath || ""}|${carScreenName || ""}|${size}`;
   const cached = brandSvgCache.get(cacheKey);
   if (cached) return cached;
 
-  const brand = getCarBrandInfo(carPath || "");
+  const brand = getCarBrandInfo(carPath || "", carScreenName);
   const sizedSvg = brand.svg.replace(
     /<svg\b([^>]*)>/i,
     (_m, attrs: string) => {
