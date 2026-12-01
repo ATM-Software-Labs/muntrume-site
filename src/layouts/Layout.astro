@@ -463,6 +463,20 @@ const finalSchema = {
           localStorage.setItem('mrt_vault_token', ckTk);
           localStorage.setItem('mm_token', ckTk);
           var ckU = cleanU(getCk('mm_sso_u'));
+          if (!ckU) {
+            try {
+              var pParts = ckTk.split('.');
+              if (pParts.length >= 2) {
+                var pB64 = pParts[1].replace(/-/g, '+').replace(/_/g, '/');
+                var pPad = pB64.length % 4 ? '='.repeat(4 - (pB64.length % 4)) : '';
+                var pJson = JSON.parse(atob(pB64 + pPad));
+                var em = pJson && (pJson.email || pJson.sub);
+                if (em && String(em).indexOf('@') !== -1) {
+                  ckU = cleanU({ email: em, name: pJson.name || String(em).split('@')[0], role: pJson.role || 'driver', has_setup_access: 1 });
+                }
+              }
+            } catch (e) {}
+          }
           if (ckU) localStorage.setItem('mrt_vault_user', JSON.stringify(ckU));
         } else if (tk) {
           setCk('mm_sso_tk', tk, 2592000);

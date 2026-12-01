@@ -739,7 +739,7 @@ const columns = [
   if (apiBadge && apiText) {
     var ac = typeof AbortController !== "undefined" ? new AbortController() : null;
     var tId = ac ? setTimeout(function () { ac.abort(); }, 4500) : null;
-    fetch("https://api.muntru.me/", { method: "GET", mode: "cors", signal: ac ? ac.signal : undefined })
+    fetch("https://api.muntru.me/health", { method: "GET", mode: "cors", signal: ac ? ac.signal : undefined })
       .then(function (r) {
         if (tId) clearTimeout(tId);
         if (r.ok || r.status < 500) {
@@ -760,13 +760,45 @@ const columns = [
     var m = document.cookie.match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
     return m ? decodeURIComponent(m[1]) : "";
   }
+  function jwtExpMs(rawTk) {
+    try {
+      var parts = String(rawTk || "").split(".");
+      if (parts.length < 2) return 0;
+      var b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+      var pad = b64.length % 4 ? "=".repeat(4 - (b64.length % 4)) : "";
+      var payload = JSON.parse(atob(b64 + pad));
+      var exp = Number(payload && payload.exp);
+      if (!Number.isFinite(exp) || exp <= 0) return 0;
+      return exp > 1e12 ? exp : exp * 1000;
+    } catch (e) { return 0; }
+  }
+  function isExpiredTk(rawTk) {
+    var expMs = jwtExpMs(rawTk);
+    return expMs > 0 && expMs <= Date.now() + 10000;
+  }
   function syncCrossSubdomainSession() {
     var tk = "";
-    try { tk = localStorage.getItem("mrt_vault_token") || ""; } catch (e) {}
-    var cookieTk = readCookie("mm_sso_tk");
-    if (!tk && cookieTk) {
+    try { tk = (localStorage.getItem("mrt_vault_token") || localStorage.getItem("mm_token") || "").trim(); } catch (e) {}
+    var cookieTk = readCookie("mm_sso_tk").trim();
+    if (tk && isExpiredTk(tk)) {
+      tk = "";
+      try {
+        localStorage.removeItem("mrt_vault_token");
+        localStorage.removeItem("mm_token");
+        localStorage.removeItem("mrt_vault_user");
+      } catch (e) {}
+    }
+    if (cookieTk && isExpiredTk(cookieTk)) {
+      cookieTk = "";
+      document.cookie = "mm_sso_tk=; Domain=.muntru.me; Path=/; Max-Age=0; SameSite=Lax; Secure";
+      document.cookie = "mm_sso_u=; Domain=.muntru.me; Path=/; Max-Age=0; SameSite=Lax; Secure";
+    }
+    if (cookieTk && (!tk || jwtExpMs(cookieTk) > jwtExpMs(tk))) {
       tk = cookieTk;
-      try { localStorage.setItem("mrt_vault_token", cookieTk); } catch (e) {}
+      try {
+        localStorage.setItem("mrt_vault_token", cookieTk);
+        localStorage.setItem("mm_token", cookieTk);
+      } catch (e) {}
     } else if (tk && !cookieTk && host.indexOf("muntru.me") !== -1) {
       document.cookie = "mm_sso_tk=" + encodeURIComponent(tk) + "; Domain=.muntru.me; Path=/; Max-Age=604800; SameSite=Lax; Secure";
     }
@@ -780,7 +812,8 @@ const columns = [
     if (!user && tk && tk.split(".").length === 3) {
       try {
         var b64 = tk.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
-        user = JSON.parse(atob(b64));
+        var pad = b64.length % 4 ? "=".repeat(4 - (b64.length % 4)) : "";
+        user = JSON.parse(atob(b64 + pad));
       } catch (e) {}
     }
 
@@ -790,11 +823,11 @@ const columns = [
     var logoutBtn = document.getElementById("mmtFooterLogoutBtn");
 
     if (loginLink) {
-      loginLink.setAttribute("href", "https://muntru.me/login/?next=" + encodeURIComponent(window.location.href));
+      loginLink.setAttribute("href", "https://muntru.me/login/?next=" + encodeURIComponent(window.location.href) + "&switch=1");
     }
 
     if (tk) {
-      var displayName = (user && (user.name || user.full_name || user.username || user.email)) || "Piloto MMT";
+      var displayName = (user && (user.name || user.full_name || user.username || user.email || user.sub)) || "Piloto MMT";
       var num = user && (user.number || user.dorsal) ? " · #" + String(user.number || user.dorsal) : "";
       if (sDot) sDot.classList.add("is-connected");
       if (sText) sText.textContent = "Conectado como " + displayName + num;
@@ -812,14 +845,18 @@ const columns = [
       logoutBtn.addEventListener("click", function () {
         try {
           localStorage.removeItem("mrt_vault_token");
+          localStorage.removeItem("mm_token");
           localStorage.removeItem("mrt_vault_user");
         } catch (e) {}
         document.cookie = "mm_sso_tk=; Domain=.muntru.me; Path=/; Max-Age=0; SameSite=Lax; Secure";
+        document.cookie = "mm_sso_u=; Domain=.muntru.me; Path=/; Max-Age=0; SameSite=Lax; Secure";
         document.cookie = "mm_sso_tk=; Path=/; Max-Age=0; SameSite=Lax";
         window.location.reload();
       });
     }
   }
   syncCrossSubdomainSession();
+  window.addEventListener("mm-auth-changed", syncCrossSubdomainSession);
+  window.addEventListener("storage", syncCrossSubdomainSession);
 })();
 </script>

@@ -704,10 +704,10 @@ export class WebGLPreviewEngine {
     const candidates = Array.from(
       new Set(
         [
-          slugKey ? `/models/${slugKey}.glb` : "",
-          resolveBrandSpecificGlb(slugKey),
           slugKey && manifestModels[slugKey] ? manifestModels[slugKey] : "",
+          resolveBrandSpecificGlb(slugKey),
           CATEGORY_BASE_GLB_PATHS[category],
+          slugKey ? `/models/${slugKey}.glb` : "",
           category === "formula" ? `${MODELS_CDN_BASE}/formula-v2.glb?${MODEL_VER}` : `${MODELS_CDN_BASE}/fordmustanggt3-v2.glb?${MODEL_VER}`,
         ].filter(Boolean),
       ),
