@@ -785,20 +785,29 @@ const skinsSeoSchema = {
           </details>
 
           <details class="sk-accordion" open>
-            <summary>Decals del coche, iRacing, Trading Paints, IMSA y GT3 <span>▾</span></summary>
-            <p class="sk-help" id="skOfficialKitStatus" style="margin:0 0 6px;font-size:10.5px;">Decals manuales limpios por coche y serie (servidos desde Worker, sin inserción automática ni parches blancos).</p>
-            <div id="skOfficialKitBar" class="sk-grid-2" style="gap:5px;margin-bottom:7px;">
-              <button type="button" id="skKitAddBrand" class="sk-btn sk-btn-sm">+ Marca UV</button>
-              <button type="button" id="skKitAddImsa" class="sk-btn sk-btn-sm">+ Distintivo iRacing</button>
-              <button type="button" id="skKitAddSeries" class="sk-btn sk-btn-sm">+ Placas iRacing</button>
-              <button type="button" id="skKitAddWire" class="sk-btn sk-btn-sm">+ Cascarón UV</button>
+            <summary>Elementos Oficiales del Coche (UV 1:1 Real) <span>▾</span></summary>
+            <div id="skOfficialKitDropZone" style="display:flex;flex-direction:column;gap:5px;padding:6px;border:1px dashed rgba(0,230,153,0.35);border-radius:7px;background:rgba(0,230,153,0.04);margin-bottom:7px;">
+              <button type="button" id="skLoadLocalKitsFolderBtn" class="sk-btn sk-btn-primary sk-btn-sm" style="width:100%;">
+                📁 Cargar Carpeta de Plantillas y Decals
+              </button>
+              <input id="skLocalKitsFolderInput" type="file" multiple class="sk-hidden" />
+              <span id="skLocalKitsBadge" class="sk-help" style="margin:0;font-size:10px;text-align:center;">
+                Selecciona tu carpeta <code>iRacing-Skins-Plantillas</code> (o arrástrala aquí) · 100 % local en IndexedDB.
+              </span>
             </div>
-            <label class="sk-label" style="margin:4px 0 3px;">Serie / Sim (iRacing · Trading Paints · IMSA · GT3)</label>
-            <div id="skSeriesDecals" class="sk-row" style="flex-wrap:wrap;gap:4px;margin-bottom:6px;max-height:92px;overflow-y:auto;"></div>
-            <label class="sk-label" style="margin:4px 0 3px;">Marca del coche activo (Ford Mustang GT3, Ferrari, Porsche...)</label>
-            <div id="skBrandDecals" class="sk-row" style="flex-wrap:wrap;gap:4px;max-height:92px;overflow-y:auto;"></div>
+            <p class="sk-help" id="skOfficialKitStatus" style="margin:0 0 6px;font-size:10.5px;">Colocación exacta 1:1 sobre el mapa UV del coche activo (sin mover a mano ni inventar vectores).</p>
+            <div id="skOfficialKitBar" class="sk-grid-2" style="gap:5px;margin-bottom:6px;">
+              <button type="button" id="skKitAddBrand" class="sk-btn sk-btn-sm">+ Logos Marca (1:1)</button>
+              <button type="button" id="skKitAddCarDecal" class="sk-btn sk-btn-sm">+ Decal Coche (1:1)</button>
+              <button type="button" id="skKitAddImsa" class="sk-btn sk-btn-sm">+ IMSA (1:1)</button>
+              <button type="button" id="skKitAddSeries" class="sk-btn sk-btn-sm">+ Placas iRacing (1:1)</button>
+              <button type="button" id="skKitAddWire" class="sk-btn sk-btn-sm">+ Cascarón UV (1:1)</button>
+              <button type="button" id="skKitAddShell" class="sk-btn sk-btn-sm">+ Guía UV (1:1)</button>
+            </div>
           </details>
 
+          <div id="skSeriesDecals" class="sk-hidden"></div>
+          <div id="skBrandDecals" class="sk-hidden"></div>
           <div id="skBuiltinDecals" class="sk-hidden"></div>
         </div>
 
@@ -1062,7 +1071,7 @@ const skinsSeoSchema = {
 
   <script>
     import { initSkinsStudio } from "../../lib/skins/studio-app";
-    const APP_BUILD_VERSION = "mmt-skins-2026-12-01-v20";
+    const APP_BUILD_VERSION = "mmt-skins-2026-12-01-v21";
     try {
       const prevVer = localStorage.getItem("sk_app_build_version");
       if (prevVer && prevVer !== APP_BUILD_VERSION && !sessionStorage.getItem("sk_ver_reloaded")) {

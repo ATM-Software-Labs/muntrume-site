@@ -66,7 +66,13 @@ import {
   type SlotAssignment,
   type TeamSlotId,
 } from "./team-presets";
-import { buildChampionshipKitLayers, getCarSeriesProfile } from "./series-kits";
+import { getCarSeriesProfile } from "./series-kits";
+import {
+  getLocalKitForCar,
+  getLocalKitsSummary,
+  indexLocalFolderFiles,
+  type LocalKitLayerKey,
+} from "./local-kits-idb";
 import { DEFAULT_STAMPS } from "./stamps-library";
 import {
   exportDirectToIracingFolder,
@@ -3943,53 +3949,90 @@ export function initSkinsStudio(): void {
   }
   renderBrandDecalsForActiveCar();
 
-  // Official iRacing 1-click UV layers (brand decals, championship kit, series plates, wireframe)
+  // Official iRacing 1-click UV layers (100% real 1:1 UV files from user's local IndexedDB folder or officialKits)
   type OfficialKitEntry = { sourceSlug: string; layers: Record<string, string> };
   type OfficialKitManifest = Record<string, OfficialKitEntry>;
   let officialKits: OfficialKitManifest = {};
+  let activeLocalKitLayers: Partial<Record<LocalKitLayerKey, string>> = {};
+  let activeLocalKitSlug = "";
+
+  const updateLocalKitsBadge = async () => {
+    const badge = byId<HTMLElement>("skLocalKitsBadge");
+    if (!badge) return;
+    const sum = await getLocalKitsSummary();
+    if (sum.layers > 0) {
+      badge.textContent = `✓ ${sum.cars} coches · ${sum.layers} capas UV 1:1 reales indexadas en local (IndexedDB)`;
+      badge.style.color = "#6ee7b7";
+    } else {
+      badge.innerHTML = `Selecciona tu carpeta <code>iRacing-Skins-Plantillas</code> (o arrástrala aquí) · 100 % local en IndexedDB.`;
+      badge.style.color = "";
+    }
+  };
+  void updateLocalKitsBadge();
 
   function syncOfficialKitUiForCar(carSlug: string): void {
     const slug = (carSlug || "").toLowerCase();
+    if (activeLocalKitSlug !== slug) {
+      activeLocalKitSlug = slug;
+      void getLocalKitForCar(slug).then((localMap) => {
+        if (activeLocalKitSlug !== slug) return;
+        activeLocalKitLayers = localMap;
+        renderOfficialKitButtonsState(carSlug);
+      });
+    }
+    renderOfficialKitButtonsState(carSlug);
+  }
+
+  function renderOfficialKitButtonsState(carSlug: string): void {
+    const slug = (carSlug || "").toLowerCase();
     const kit = officialKits[slug];
-    const layers = kit?.layers || {};
+    const remoteLayers = kit?.layers || {};
+    const getLayerUrl = (k: LocalKitLayerKey): string | undefined =>
+      activeLocalKitLayers[k] || remoteLayers[k];
+
     const car = getCarById(carSlug);
     const meta = resolveCarMeta(carSlug);
-    const profile = getCarSeriesProfile(carSlug, meta.category);
 
     const btnBrand = byId<HTMLButtonElement>("skKitAddBrand");
+    const btnCarDecal = byId<HTMLButtonElement>("skKitAddCarDecal");
     const btnImsa = byId<HTMLButtonElement>("skKitAddImsa");
     const btnSeries = byId<HTMLButtonElement>("skKitAddSeries");
     const btnWire = byId<HTMLButtonElement>("skKitAddWire");
+    const btnShell = byId<HTMLButtonElement>("skKitAddShell");
     const statusEl = byId<HTMLElement>("skOfficialKitStatus");
 
     const hasActive = (key: string) => state.decals.some((d) => d.id === `official-uv-${carSlug}-${key}`);
+    const applyBtn = (btn: HTMLButtonElement | null, key: LocalKitLayerKey, label: string) => {
+      if (!btn) return;
+      const active = hasActive(key);
+      const ready = Boolean(getLayerUrl(key));
+      btn.classList.remove("sk-hidden");
+      btn.textContent = `${active ? "✓" : "+"} ${label}`;
+      btn.classList.toggle("sk-btn-primary", active);
+      btn.style.opacity = ready || active ? "1" : "0.62";
+      btn.title = ready
+        ? `Superponer archivo UV 1:1 real (${key}) en su posición exacta de iRacing`
+        : `Carga tu carpeta iRacing-Skins-Plantillas para activar el archivo 1:1 real de ${car.name}`;
+    };
 
-    if (btnBrand) {
-      btnBrand.textContent = `${hasActive("brand_decals") ? "✓" : "+"} Logos ${car.brand} (UV)`;
-      btnBrand.classList.toggle("sk-btn-primary", hasActive("brand_decals"));
-    }
-    if (btnImsa) {
-      btnImsa.classList.remove("sk-hidden");
-      btnImsa.textContent = `${hasActive("imsa_decals") ? "✓" : "+"} ${profile.kitButtonLabel}`;
-      btnImsa.classList.toggle("sk-btn-primary", hasActive("imsa_decals"));
-    }
-    if (btnSeries) {
-      btnSeries.classList.remove("sk-hidden");
-      btnSeries.textContent = `${hasActive("series_blocks") ? "✓" : "+"} ${profile.platesButtonLabel}`;
-      btnSeries.classList.toggle("sk-btn-primary", hasActive("series_blocks"));
-    }
-    if (btnWire) {
-      btnWire.classList.toggle("sk-hidden", !layers.wireframe);
-      btnWire.textContent = `${hasActive("wireframe") ? "✓" : "+"} Cascarón UV`;
-      btnWire.classList.toggle("sk-btn-primary", hasActive("wireframe"));
-    }
+    applyBtn(btnBrand, "brand_decals", `Logos ${car.brand} (1:1)`);
+    applyBtn(btnCarDecal, "car_decal", `Decal Coche (1:1)`);
+    applyBtn(btnImsa, "imsa_decals", `IMSA (1:1)`);
+    applyBtn(btnSeries, "series_blocks", `Placas iRacing (1:1)`);
+    applyBtn(btnWire, "wireframe", `Cascarón UV (1:1)`);
+    applyBtn(btnShell, "shell_guide", `Guía UV (1:1)`);
+
     if (statusEl) {
-      const available: string[] = [profile.championshipName];
-      if (layers.brand_decals) available.push(`Logos ${car.brand}`);
-      if (layers.imsa_decals && profile.useImsaOfficialLayer) available.push("IMSA oficial");
-      if (layers.series_blocks) available.push("Placas UV");
-      if (layers.car_mandatory) available.push("Partes 2K auto");
-      statusEl.textContent = `${meta.name} · ${available.join(" · ")} ✓`;
+      const readyNames: string[] = [];
+      if (getLayerUrl("brand_decals")) readyNames.push(`Logos ${car.brand}`);
+      if (getLayerUrl("car_decal")) readyNames.push("Decal Coche");
+      if (getLayerUrl("imsa_decals")) readyNames.push("IMSA");
+      if (getLayerUrl("series_blocks")) readyNames.push("Placas");
+      if (getLayerUrl("wireframe")) readyNames.push("Cascarón");
+      if (getLayerUrl("shell_guide")) readyNames.push("Guía");
+      statusEl.textContent = readyNames.length > 0
+        ? `${meta.name} · Archivos 1:1 listos: ${readyNames.join(" · ")} ✓`
+        : `${meta.name} · Carga tu carpeta local para superponer los decals 1:1 reales al milímetro.`;
     }
   }
 
@@ -4107,126 +4150,155 @@ export function initSkinsStudio(): void {
     }
   };
 
-  const toggleOfficialUvLayer = (layerKey: "brand_decals" | "imsa_decals" | "series_blocks" | "wireframe", label: string) => {
-    const kit = officialKits[state.carId];
-    const url = kit?.layers?.[layerKey];
+  const toggleOfficialUvLayer = async (layerKey: LocalKitLayerKey, label: string) => {
+    const slug = (state.carId || "").toLowerCase();
     const layerId = `official-uv-${state.carId}-${layerKey}`;
     const existingIdx = state.decals.findIndex((d) => d.id === layerId);
     if (existingIdx !== -1) {
       state.decals = state.decals.filter((d) => d.id !== layerId && !d.id.startsWith(`${layerId}-`));
       if (selectedDecalId === layerId || selectedDecalId?.startsWith(`${layerId}-`)) selectedDecalId = null;
+      pushUndoSnapshot();
       renderDecalList();
       renderDecalEditor();
       syncOfficialKitUiForCar(state.carId);
       scheduleRender();
-      setStatus(`Capa oficial "${label}" quitada`, "ok");
+      setStatus(`Capa UV 1:1 "${label}" quitada`, "ok");
       return;
     }
-    const meta = resolveCarMeta(state.carId);
-    const seriesProfile = getCarSeriesProfile(state.carId, meta.category);
-    // Never load raster imsa_decals.webp or series_blocks.webp sheets (eliminates white IMSA/IMSA GTP/PREVIEW boxes);
-    // always use clean vector iRacing nose badge and clean iRacing number plates.
-    const effectiveUrl = layerKey === "imsa_decals" || layerKey === "series_blocks" ? undefined : url;
-    if (!effectiveUrl) {
-      // Championship-specific clean transparent vector plates & front badge tailored to this car's series
-      // (IMSA GTP / GTD Pro / Porsche Cup / Ferrari Challenge / GT4 / FIA F4 / F3 / SF23 / TCR / MX-5 / GR86)
-      if (layerKey === "imsa_decals" || layerKey === "series_blocks") {
-        const car = getCarById(state.carId);
-        const kitLayers = buildChampionshipKitLayers(seriesProfile, car.name, state.zones, layerId);
-        state.decals.push(...kitLayers);
-        selectedDecalId = kitLayers[0]?.id ?? null;
-        renderDecalList();
-        renderDecalEditor();
-        syncOfficialKitUiForCar(state.carId);
-        scheduleRender();
-        setStatus(`Kit ${seriesProfile.championshipName} aplicado limpiamente sobre ${car.name}`, "ok");
-        return;
-      }
-      if (layerKey === "brand_decals") {
-        const car = getCarById(state.carId);
-        const brandItem = BRAND_DECALS.find(
-          (b) =>
-            b.label.toLowerCase().includes(car.brand.toLowerCase()) ||
-            car.brand.toLowerCase().includes(b.label.toLowerCase()),
-        );
-        if (brandItem) {
-          const hood = state.zones.hood || { x: 0.14, y: 0.48, w: 0.28, h: 0.22 };
-          const rearB = state.zones.rearBumper || { x: 0.80, y: 0.48, w: 0.14, h: 0.22 };
-          const noseLogo: DecalLayer = {
-            id: layerId,
-            name: `Emblema ${brandItem.label} Capó (${car.name})`,
-            kind: "custom",
-            dataUrl: brandItem.src,
-            color: "#ffffff",
-            x: hood.x + hood.w * 0.5,
-            y: hood.y + hood.h * 0.35,
-            scale: 0.08,
-            rotation: 0,
-            opacity: 1,
-            mirrorX: false,
-            zoneHint: "hood",
-          };
-          const rearLogo: DecalLayer = {
-            id: `${layerId}-rear`,
-            name: `Emblema ${brandItem.label} Trasero (${car.name})`,
-            kind: "custom",
-            dataUrl: brandItem.src,
-            color: "#ffffff",
-            x: rearB.x + rearB.w * 0.5,
-            y: rearB.y + rearB.h * 0.5,
-            scale: 0.065,
-            rotation: 0,
-            opacity: 1,
-            mirrorX: false,
-            zoneHint: "rearBumper",
-          };
-          state.decals.push(noseLogo, rearLogo);
-          selectedDecalId = noseLogo.id;
-          pushUndoSnapshot();
-          renderDecalList();
-          renderDecalEditor();
-          syncOfficialKitUiForCar(state.carId);
-          scheduleRender();
-          setStatus(`Logos oficiales ${brandItem.label} aplicados en morro y trasera de ${car.name}`, "ok");
-          return;
-        }
-      }
-      setStatus(`Este coche (${state.carId}) no tiene capa oficial "${label}" en su plantilla iRacing`, "neutral");
+
+    // Ensure local IndexedDB kit layers are loaded for this car
+    if (activeLocalKitSlug !== slug) {
+      activeLocalKitSlug = slug;
+      activeLocalKitLayers = await getLocalKitForCar(slug);
+    }
+
+    const kit = officialKits[state.carId] || officialKits[slug];
+    // Priority 1: Real 1:1 UV file from user's local IndexedDB folder (iRacing-Skins-Plantillas)
+    // Priority 2: Official remote 1:1 UV kit layer (only for non-white-box sheets)
+    const realUrl =
+      activeLocalKitLayers[layerKey] ||
+      (layerKey !== "imsa_decals" && layerKey !== "series_blocks" ? kit?.layers?.[layerKey] : undefined);
+
+    if (!realUrl) {
+      setStatus(
+        `No hay archivo UV 1:1 local para "${label}" en ${getCarById(state.carId).name}. Pulsa "📁 Cargar Carpeta de Plantillas y Decals" y selecciona tu carpeta iRacing-Skins-Plantillas.`,
+        "neutral",
+      );
+      byId<HTMLElement>("skOfficialKitDropZone")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
       return;
     }
+
     const layer: DecalLayer = {
       id: layerId,
-      name: `${label} (${getCarById(state.carId).name})`,
+      name: `${label} 1:1 (${getCarById(state.carId).name})`,
       kind: "custom",
-      dataUrl: url,
+      dataUrl: realUrl,
       color: "#ffffff",
       x: 0.5,
       y: 0.5,
       scale: 1.0,
       rotation: 0,
-      opacity: layerKey === "wireframe" ? 0.55 : 1,
+      opacity: layerKey === "wireframe" || layerKey === "shell_guide" ? 0.55 : 1,
       mirrorX: false,
     };
     state.decals.push(layer);
     selectedDecalId = layer.id;
+    pushUndoSnapshot();
     renderDecalList();
     renderDecalEditor();
     syncOfficialKitUiForCar(state.carId);
     scheduleRender();
-    setStatus(`Capa oficial "${label}" aplicada al píxel exacto sobre ${getCarById(state.carId).name}`, "ok");
+    setStatus(`Capa real "${label}" superpuesta al milímetro (1:1 UV) sobre ${getCarById(state.carId).name}.`, "ok");
   };
 
-  // Purge any legacy raster imsa_decals.webp / series_blocks.webp white patches from restored localStorage state
-  if (Array.isArray(state.decals) && state.decals.length > 0) {
-    state.decals = state.decals.filter(
-      (d) => !String(d.dataUrl || "").includes("imsa_decals") && !String(d.dataUrl || "").includes("series_blocks"),
+  // Folder indexer button + webkitdirectory input + Drag & Drop folder support (100% local IndexedDB)
+  const localKitsInput = byId<HTMLInputElement>("skLocalKitsFolderInput");
+  if (localKitsInput) {
+    localKitsInput.setAttribute("webkitdirectory", "");
+    localKitsInput.setAttribute("directory", "");
+  }
+  const handleLocalKitsFiles = async (files: FileList | File[]) => {
+    if (!files || files.length === 0) return;
+    const badge = byId<HTMLElement>("skLocalKitsBadge");
+    if (badge) badge.textContent = `Indexando carpeta local (${files.length} archivos)...`;
+    setStatus(`Indexando carpeta local de plantillas y decals (${files.length} archivos)...`, "neutral");
+    const res = await indexLocalFolderFiles(files, (done, total) => {
+      if (badge) badge.textContent = `Indexando capas UV 1:1 reales: ${done}/${total}...`;
+    });
+    await updateLocalKitsBadge();
+    activeLocalKitSlug = ""; // force refresh for current car
+    syncOfficialKitUiForCar(state.carId);
+    setStatus(
+      `Carpeta local indexada en IndexedDB: ${res.carsIndexed} coches y ${res.layersIndexed} capas UV 1:1 reales listas.`,
+      res.layersIndexed > 0 ? "ok" : "neutral",
     );
+  };
+
+  byId<HTMLButtonElement>("skLoadLocalKitsFolderBtn")?.addEventListener("click", () => {
+    localKitsInput?.click();
+  });
+  localKitsInput?.addEventListener("change", () => {
+    if (localKitsInput.files && localKitsInput.files.length > 0) {
+      void handleLocalKitsFiles(localKitsInput.files);
+      localKitsInput.value = "";
+    }
+  });
+
+  const kitDropZone = byId<HTMLElement>("skOfficialKitDropZone");
+  if (kitDropZone) {
+    kitDropZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      kitDropZone.style.borderColor = "#00e699";
+    });
+    kitDropZone.addEventListener("dragleave", () => {
+      kitDropZone.style.borderColor = "rgba(0,230,153,0.35)";
+    });
+    kitDropZone.addEventListener("drop", async (e) => {
+      e.preventDefault();
+      kitDropZone.style.borderColor = "rgba(0,230,153,0.35)";
+      const dt = e.dataTransfer;
+      if (!dt) return;
+      const collected: File[] = [];
+      const readEntry = async (entry: FileSystemEntry, pathPrefix = ""): Promise<void> => {
+        if (entry.isFile) {
+          const f = await new Promise<File | null>((res) => (entry as FileSystemFileEntry).file(res, () => res(null)));
+          if (f) {
+            try {
+              Object.defineProperty(f, "webkitRelativePath", { value: `${pathPrefix}${f.name}` });
+            } catch {}
+            collected.push(f);
+          }
+        } else if (entry.isDirectory) {
+          const reader = (entry as FileSystemDirectoryEntry).createReader();
+          let batch: FileSystemEntry[] = [];
+          do {
+            batch = await new Promise<FileSystemEntry[]>((res) => reader.readEntries(res, () => res([])));
+            for (const child of batch) {
+              await readEntry(child, `${pathPrefix}${entry.name}/`);
+            }
+          } while (batch.length > 0);
+        }
+      };
+      if (dt.items && dt.items.length > 0) {
+        for (const item of Array.from(dt.items)) {
+          const entry = item.webkitGetAsEntry?.();
+          if (entry) await readEntry(entry);
+        }
+      }
+      if (collected.length > 0) {
+        await handleLocalKitsFiles(collected);
+      } else if (dt.files && dt.files.length > 0) {
+        await handleLocalKitsFiles(dt.files);
+      }
+    });
   }
 
-  byId<HTMLButtonElement>("skKitAddBrand")?.addEventListener("click", () => toggleOfficialUvLayer("brand_decals", "Logos Marca iRacing"));
-  byId<HTMLButtonElement>("skKitAddImsa")?.addEventListener("click", () => toggleOfficialUvLayer("imsa_decals", "Distintivo iRacing (Morro)"));
-  byId<HTMLButtonElement>("skKitAddSeries")?.addEventListener("click", () => toggleOfficialUvLayer("series_blocks", "Placas Dorsales iRacing"));
-  byId<HTMLButtonElement>("skKitAddWire")?.addEventListener("click", () => toggleOfficialUvLayer("wireframe", "Cascarón UV Wireframe"));
+  byId<HTMLButtonElement>("skKitAddBrand")?.addEventListener("click", () => void toggleOfficialUvLayer("brand_decals", "Logos Marca"));
+  byId<HTMLButtonElement>("skKitAddCarDecal")?.addEventListener("click", () => void toggleOfficialUvLayer("car_decal", "Decal Coche"));
+  byId<HTMLButtonElement>("skKitAddImsa")?.addEventListener("click", () => void toggleOfficialUvLayer("imsa_decals", "IMSA"));
+  byId<HTMLButtonElement>("skKitAddSeries")?.addEventListener("click", () => void toggleOfficialUvLayer("series_blocks", "Placas Dorsales iRacing"));
+  byId<HTMLButtonElement>("skKitAddWire")?.addEventListener("click", () => void toggleOfficialUvLayer("wireframe", "Cascarón UV"));
+  byId<HTMLButtonElement>("skKitAddShell")?.addEventListener("click", () => void toggleOfficialUvLayer("shell_guide", "Guía UV"));
 
   // Imported Finished Skin Editor (.TGA / .PNG / .PSD) — edit existing skins, cover/replace logos & add IMSA/brand decals
   const importSkinInput = byId<HTMLInputElement>("skImportSkinInput");
