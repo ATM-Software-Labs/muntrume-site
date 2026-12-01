@@ -21,9 +21,10 @@ import { renderShowroomCarView, type ShowroomAngle } from "./car-showroom-view";
 import { BRAND_DECALS, SERIES_DECALS, TEAM_DECALS, type LibraryDecalItem } from "./decals-library";
 import {
   IRACING_SPONSORS_40,
-  buildSponsor40SvgDataUrl,
+  deleteSponsorLogoFromIdb,
+  loadAllSponsorLogosFromIdb,
+  saveSponsorLogoToIdb,
   type IracingSponsor40Item,
-  type SponsorColorVariant,
   type SponsorSeriesOrigin,
 } from "../../data/iracing-sponsors-40";
 import {
@@ -2227,17 +2228,16 @@ export function initSkinsStudio(): void {
   });
 
   // ───────────────────────────────────────────────────────────────────────────
-  // 40 Official Sponsors (GTWC · iRacing · IMSA · FIA WEC) with Visual Logo Preview
+  // 40 Official Sponsors (GTWC · iRacing · IMSA · FIA WEC) + Local IndexedDB Logos
+  // Zero fake generated squares/monograms — clean slot for user PNG/SVG/WEBP
   // ───────────────────────────────────────────────────────────────────────────
   const sponsorsModal = byId<HTMLElement>("skSponsorsModal");
   const sponsorsGrid = byId<HTMLElement>("skSponsorsCheckGrid");
   const sponsorsSearch = byId<HTMLInputElement>("skSponsorsSearch");
   const sponsorsCountBadge = byId<HTMLElement>("skSponsorsCountBadge");
-  const sponsorPreviewImg = byId<HTMLImageElement>("skSponsorPreviewImg");
-  const sponsorPreviewName = byId<HTMLElement>("skSponsorPreviewName");
-  const sponsorPreviewMeta = byId<HTMLElement>("skSponsorPreviewMeta");
   let activeSponsorSeries: SponsorSeriesOrigin | "all" = "all";
-  let activeSponsorVariant: SponsorColorVariant = "original";
+  let sponsorLogoMap: Record<string, string> = {};
+  let sponsorLogosLoaded = false;
 
   const ZONE_FRIENDLY_NAME: Record<string, string> = {
     hood: "Capó",
@@ -2254,19 +2254,13 @@ export function initSkinsStudio(): void {
   const isSponsorChecked = (spId: string): boolean =>
     state.decals.some((d) => d.id.startsWith(sponsorDecalIdPrefix(spId)));
 
-  const updateSponsorHoverPreview = (sp: IracingSponsor40Item) => {
-    const svgUrl = buildSponsor40SvgDataUrl(sp, activeSponsorVariant);
-    if (sponsorPreviewImg) {
-      sponsorPreviewImg.src = svgUrl;
-      sponsorPreviewImg.alt = sp.name;
-      const box = sponsorPreviewImg.parentElement;
-      if (box) box.classList.toggle("is-light-bg", activeSponsorVariant === "black");
-    }
-    if (sponsorPreviewName) sponsorPreviewName.textContent = `${sp.name} · ${sp.subtitle}`;
-    if (sponsorPreviewMeta) {
-      sponsorPreviewMeta.textContent = `${sp.seriesOrigin} · Zona sugerida: ${ZONE_FRIENDLY_NAME[sp.suggestedZone] || sp.suggestedZone} · Variante: ${activeSponsorVariant}`;
-    }
-  };
+  const readFileAsDataUrl = (file: File): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ""));
+      reader.onerror = () => reject(new Error("No se pudo leer el archivo de logo."));
+      reader.readAsDataURL(file);
+    });
 
   const toggleSponsorOnSkin = (sp: IracingSponsor40Item, checked: boolean) => {
     const prefix = sponsorDecalIdPrefix(sp.id);
@@ -2279,9 +2273,12 @@ export function initSkinsStudio(): void {
       setStatus(`Sponsor ${sp.name} quitado del diseño.`, "neutral");
       return;
     }
+    const dataUrl = sponsorLogoMap[sp.id];
+    if (!dataUrl) {
+      setStatus(`Sube primero el logo (PNG/SVG/WEBP) de ${sp.name} para aplicarlo al coche.`, "neutral");
+      return;
+    }
     state.decals = state.decals.filter((d) => !d.id.startsWith(prefix));
-    const inkColor = activeSponsorVariant === "black" ? "#090d14" : "#ffffff";
-    const dataUrl = buildSponsor40SvgDataUrl(sp, activeSponsorVariant);
 
     const placeZone = (zoneKey: ZoneKey, suffix: string, extraOffsetY = 0) => {
       const z = state.zones[zoneKey] || state.zones.hood;
@@ -2291,7 +2288,7 @@ export function initSkinsStudio(): void {
         name: `${sp.name} (${ZONE_FRIENDLY_NAME[zoneKey] || zoneKey})`,
         kind: "custom",
         dataUrl,
-        color: inkColor,
+        color: "#ffffff",
         x: Math.max(0.05, Math.min(0.95, z.x + z.w * 0.5)),
         y: Math.max(0.05, Math.min(0.95, z.y + z.h * (0.5 + extraOffsetY))),
         scale: sp.defaultScale,
@@ -2316,70 +2313,146 @@ export function initSkinsStudio(): void {
     renderDecalList();
     renderDecalEditor();
     scheduleRender();
-    setStatus(`Sponsor ${sp.name} (${sp.seriesOrigin}) aplicado en ${ZONE_FRIENDLY_NAME[sp.suggestedZone] || sp.suggestedZone}.`, "ok");
+    setStatus(`Logo de ${sp.name} (${sp.seriesOrigin}) aplicado en ${ZONE_FRIENDLY_NAME[sp.suggestedZone] || sp.suggestedZone}.`, "ok");
+  };
+
+  const assignLogoFileToSponsor = async (sp: IracingSponsor40Item, file: File) => {
+    try {
+      const dataUrl = await readFileAsDataUrl(file);
+      sponsorLogoMap[sp.id] = dataUrl;
+      await saveSponsorLogoToIdb(sp.id, dataUrl);
+      renderSponsorsCheckboxGrid();
+      setStatus(`Logo de ${sp.name} guardado en local (IndexedDB). Pulsa "Aplicar" para ponerlo en el coche.`, "ok");
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : "Error cargando archivo de logo.", "err");
+    }
   };
 
   const renderSponsorsCheckboxGrid = () => {
     if (!sponsorsGrid) return;
     const q = (sponsorsSearch?.value || "").trim().toLowerCase();
     const activeTotal = IRACING_SPONSORS_40.filter((sp) => isSponsorChecked(sp.id)).length;
+    const uploadedTotal = Object.keys(sponsorLogoMap).length;
     if (sponsorsCountBadge) {
-      sponsorsCountBadge.textContent = `${activeTotal} activo${activeTotal === 1 ? "" : "s"}`;
+      sponsorsCountBadge.textContent = `${activeTotal} en coche · ${uploadedTotal}/40 logos`;
     }
     const items = IRACING_SPONSORS_40.filter((sp) => {
       if (activeSponsorSeries !== "all" && sp.seriesOrigin !== activeSponsorSeries) return false;
-      if (q && !`${sp.name} ${sp.subtitle} ${sp.seriesOrigin}`.toLowerCase().includes(q)) return false;
+      if (q && !`${sp.name} ${sp.seriesOrigin}`.toLowerCase().includes(q)) return false;
       return true;
     });
-    if (items[0] && sponsorPreviewImg && !sponsorPreviewImg.src) {
-      updateSponsorHoverPreview(items[0]);
-    }
     sponsorsGrid.innerHTML = "";
     for (const sp of items) {
       const checked = isSponsorChecked(sp.id);
+      const savedUrl = sponsorLogoMap[sp.id] || "";
       const card = document.createElement("div");
       card.className = `sk-sponsor-card${checked ? " is-checked" : ""}`;
-      card.tabIndex = 0;
-      card.addEventListener("mouseenter", () => updateSponsorHoverPreview(sp));
-      card.addEventListener("focusin", () => updateSponsorHoverPreview(sp));
 
-      const previewWrap = document.createElement("div");
-      previewWrap.className = `sk-sponsor-thumb${activeSponsorVariant === "black" ? " is-light-bg" : ""}`;
-      const img = document.createElement("img");
-      img.src = buildSponsor40SvgDataUrl(sp, activeSponsorVariant);
-      img.alt = sp.name;
-      img.loading = "lazy";
-      previewWrap.appendChild(img);
+      // Drag & Drop PNG/SVG/WEBP directly onto any sponsor card
+      card.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        card.style.borderColor = "#00e699";
+      });
+      card.addEventListener("dragleave", () => {
+        card.style.borderColor = "";
+      });
+      card.addEventListener("drop", (e) => {
+        e.preventDefault();
+        card.style.borderColor = "";
+        const file = e.dataTransfer?.files?.[0];
+        if (file) void assignLogoFileToSponsor(sp, file);
+      });
 
-      const foot = document.createElement("div");
-      foot.className = "sk-sponsor-card__foot";
+      const head = document.createElement("div");
+      head.className = "sk-sponsor-card__foot";
+      const titleEl = document.createElement("strong");
+      titleEl.style.fontSize = "12px";
+      titleEl.style.color = "#f1f5f9";
+      titleEl.textContent = sp.name;
       const badge = document.createElement("span");
       badge.className = "sk-sponsor-origin";
       badge.textContent = sp.seriesOrigin;
-      const actBtn = document.createElement("button");
-      actBtn.type = "button";
-      actBtn.className = `sk-btn sk-btn-sm ${checked ? "sk-btn-primary" : ""}`;
-      actBtn.textContent = checked ? "✓ Activo" : "Aplicar Logo";
-      actBtn.addEventListener("click", () => {
-        const nextState = !isSponsorChecked(sp.id);
-        toggleSponsorOnSkin(sp, nextState);
-        updateSponsorHoverPreview(sp);
-        card.classList.toggle("is-checked", nextState);
-        actBtn.classList.toggle("sk-btn-primary", nextState);
-        actBtn.textContent = nextState ? "✓ Activo" : "Aplicar Logo";
-        const total = IRACING_SPONSORS_40.filter((s) => isSponsorChecked(s.id)).length;
-        if (sponsorsCountBadge) sponsorsCountBadge.textContent = `${total} activo${total === 1 ? "" : "s"}`;
+      head.append(titleEl, badge);
+
+      const fileInput = document.createElement("input");
+      fileInput.type = "file";
+      fileInput.accept = ".png,.svg,.webp,image/png,image/svg+xml,image/webp";
+      fileInput.className = "sk-hidden";
+      fileInput.addEventListener("change", () => {
+        const file = fileInput.files?.[0];
+        if (file) void assignLogoFileToSponsor(sp, file);
       });
 
-      foot.append(badge, actBtn);
-      card.append(previewWrap, foot);
+      const previewWrap = document.createElement("div");
+      previewWrap.className = `sk-sponsor-thumb${savedUrl ? "" : " is-empty-slot"}`;
+      if (savedUrl) {
+        const img = document.createElement("img");
+        img.src = savedUrl;
+        img.alt = sp.name;
+        previewWrap.appendChild(img);
+      } else {
+        const emptyBtn = document.createElement("button");
+        emptyBtn.type = "button";
+        emptyBtn.className = "sk-sponsor-upload-slot";
+        emptyBtn.textContent = "+ Cargar PNG / SVG / WEBP";
+        emptyBtn.addEventListener("click", () => fileInput.click());
+        previewWrap.appendChild(emptyBtn);
+      }
+
+      const foot = document.createElement("div");
+      foot.className = "sk-sponsor-card__foot";
+      if (savedUrl) {
+        const actBtn = document.createElement("button");
+        actBtn.type = "button";
+        actBtn.className = `sk-btn sk-btn-sm ${checked ? "sk-btn-primary" : ""}`;
+        actBtn.style.flex = "1";
+        actBtn.textContent = checked ? "✓ En coche" : "Aplicar";
+        actBtn.addEventListener("click", () => {
+          const nextState = !isSponsorChecked(sp.id);
+          toggleSponsorOnSkin(sp, nextState);
+          renderSponsorsCheckboxGrid();
+        });
+        const swapBtn = document.createElement("button");
+        swapBtn.type = "button";
+        swapBtn.className = "sk-btn sk-btn-sm";
+        swapBtn.title = "Cambiar archivo de logo";
+        swapBtn.textContent = "↻";
+        swapBtn.addEventListener("click", () => fileInput.click());
+        const rmBtn = document.createElement("button");
+        rmBtn.type = "button";
+        rmBtn.className = "sk-btn sk-btn-sm sk-btn-danger";
+        rmBtn.title = "Borrar logo guardado de IndexedDB";
+        rmBtn.textContent = "✕";
+        rmBtn.addEventListener("click", async () => {
+          delete sponsorLogoMap[sp.id];
+          await deleteSponsorLogoFromIdb(sp.id).catch(() => {});
+          if (isSponsorChecked(sp.id)) toggleSponsorOnSkin(sp, false);
+          renderSponsorsCheckboxGrid();
+        });
+        foot.append(actBtn, swapBtn, rmBtn);
+      } else {
+        const zoneHint = document.createElement("span");
+        zoneHint.className = "sk-sponsor-origin";
+        zoneHint.textContent = `Zona: ${ZONE_FRIENDLY_NAME[sp.suggestedZone] || sp.suggestedZone}`;
+        const upBtn = document.createElement("button");
+        upBtn.type = "button";
+        upBtn.className = "sk-btn sk-btn-sm";
+        upBtn.textContent = "Subir";
+        upBtn.addEventListener("click", () => fileInput.click());
+        foot.append(zoneHint, upBtn);
+      }
+
+      card.append(head, previewWrap, foot, fileInput);
       sponsorsGrid.appendChild(card);
     }
   };
 
-  byId<HTMLButtonElement>("skOpenSponsorsModalBtn")?.addEventListener("click", () => {
+  byId<HTMLButtonElement>("skOpenSponsorsModalBtn")?.addEventListener("click", async () => {
+    if (!sponsorLogosLoaded) {
+      sponsorLogoMap = await loadAllSponsorLogosFromIdb();
+      sponsorLogosLoaded = true;
+    }
     renderSponsorsCheckboxGrid();
-    if (IRACING_SPONSORS_40[0]) updateSponsorHoverPreview(IRACING_SPONSORS_40[0]);
     sponsorsModal?.classList.remove("sk-hidden");
   });
   byId<HTMLButtonElement>("skCloseSponsorsModalBtn")?.addEventListener("click", () => {
@@ -2396,16 +2469,6 @@ export function initSkinsStudio(): void {
         b.classList.toggle("sk-btn-primary", b === btn),
       );
       renderSponsorsCheckboxGrid();
-    });
-  });
-  document.querySelectorAll<HTMLButtonElement>("[data-sponsor-variant]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      activeSponsorVariant = (btn.dataset.sponsorVariant || "original") as SponsorColorVariant;
-      document.querySelectorAll<HTMLButtonElement>("[data-sponsor-variant]").forEach((b) =>
-        b.classList.toggle("is-active", b === btn),
-      );
-      renderSponsorsCheckboxGrid();
-      if (IRACING_SPONSORS_40[0]) updateSponsorHoverPreview(IRACING_SPONSORS_40[0]);
     });
   });
   byId<HTMLInputElement>("skSponsorsUploadProxy")?.addEventListener("change", (e) => {
