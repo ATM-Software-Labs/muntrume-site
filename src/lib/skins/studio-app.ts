@@ -20,6 +20,11 @@ import {
 import { renderShowroomCarView, type ShowroomAngle } from "./car-showroom-view";
 import { BRAND_DECALS, SERIES_DECALS, TEAM_DECALS, type LibraryDecalItem } from "./decals-library";
 import {
+  clearAllLocalSkinsData,
+  readFileAsSafeDataUrl,
+  validateUploadFile,
+} from "./file-security";
+import {
   generateFreeformRecipeFromPrompt,
   type FreeformVectorRecipe,
 } from "./vector-ai-engine";
@@ -2258,13 +2263,7 @@ export function initSkinsStudio(): void {
   const isSponsorChecked = (spId: string): boolean =>
     state.decals.some((d) => d.id.startsWith(sponsorDecalIdPrefix(spId)));
 
-  const readFileAsDataUrl = (file: File): Promise<string> =>
-    new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result || ""));
-      reader.onerror = () => reject(new Error("No se pudo leer el archivo de logo."));
-      reader.readAsDataURL(file);
-    });
+  const readFileAsDataUrl = (file: File): Promise<string> => readFileAsSafeDataUrl(file);
 
   const toggleSponsorOnSkin = (sp: IracingSponsor40Item, checked: boolean) => {
     const prefix = sponsorDecalIdPrefix(sp.id);
@@ -2907,6 +2906,11 @@ export function initSkinsStudio(): void {
     let saved = 0;
     let activeFile: File | null = null;
     for (const file of files) {
+      try {
+        await validateUploadFile(file, "model");
+      } catch {
+        continue;
+      }
       const fKey = norm(file.name);
       const carMatch = CAR_PROFILES.find((c) => {
         const idKey = norm(c.id);
@@ -2940,10 +2944,32 @@ export function initSkinsStudio(): void {
     );
   });
 
+  byId<HTMLButtonElement>("skClearLocalDataBtn")?.addEventListener("click", async () => {
+    const ok = window.confirm(
+      "¿Borrar todos los datos locales de Skins Studio (modelos .GLB en IndexedDB, logos de los 40 sponsors, calibraciones y autoguardados)? Tu cuenta y sesión no se verán afectadas.",
+    );
+    if (!ok) return;
+    try {
+      await clearAllLocalSkinsData();
+      sponsorLogoMap = {};
+      renderSponsorsCheckboxGrid();
+      setStatus("Datos locales (IndexedDB y localStorage de Skins Studio) borrados con éxito.", "ok");
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : "No se pudieron borrar los datos locales.", "err");
+    }
+  });
+
   byId<HTMLInputElement>("skObjInput")?.addEventListener("change", async (e) => {
     const input = e.target as HTMLInputElement;
     const file = input.files?.[0];
     if (!file) return;
+    try {
+      await validateUploadFile(file, "model");
+    } catch (err) {
+      input.value = "";
+      setStatus(err instanceof Error ? err.message : "Archivo 3D no válido.", "err");
+      return;
+    }
     try {
       await handleLocal3dModelFile(file);
     } catch (err) {

@@ -1107,13 +1107,15 @@ const skinsSeoSchema = {
       </div>
     </div>
 
-    <footer aria-label="Aviso legal y propiedad intelectual de Skins Studio" class="sk-compact-footer">
-      <span style="overflow:hidden;text-overflow:ellipsis;">
-        Uso interno exclusivo Muntrume Motorsport (MMT) · Sin afiliación con iRacing, Trading Paints, IMSA ni fabricantes · Procesado 100 % local.
+    <footer aria-label="Aviso legal, privacidad y licencia Open-Source de Skins Studio" class="sk-compact-footer">
+      <span style="overflow:hidden;text-overflow:ellipsis;" title="Los diseños, modelos .GLB y logos se procesan y guardan localmente en tu navegador (IndexedDB). Sin afiliación oficial con iRacing, Trading Paints, IMSA, SRO/GT World Challenge, FIA WEC ni fabricantes; los logos o modelos cargados son responsabilidad de quien los aporta para uso en simulación.">
+        Open-Source (MIT) · 100 % Local-First (IndexedDB, sin subida a terceros) · Sin afiliación con iRacing, Trading Paints, IMSA, SRO/GTWC, FIA WEC ni fabricantes.
       </span>
-      <nav aria-label="Enlaces legales" style="display:flex;gap:10px;flex-shrink:0;">
+      <nav aria-label="Enlaces legales y privacidad" style="display:flex;gap:10px;align-items:center;flex-shrink:0;">
         <a href="https://muntru.me/aviso-legal" style="color:var(--sk-accent);text-decoration:underline;">Aviso legal</a>
+        <a href="https://muntru.me/privacidad" style="color:var(--sk-accent);text-decoration:underline;">Privacidad</a>
         <a href="https://muntru.me/legal/retirada" style="color:var(--sk-accent);text-decoration:underline;">DMCA</a>
+        <button type="button" id="skClearLocalDataBtn" class="sk-btn sk-btn-sm" style="padding:1px 6px;font-size:10px;" title="Borra con 1 clic todos los modelos .GLB, logos de sponsors y caché local guardados en este navegador">Borrar datos locales</button>
       </nav>
     </footer>
     </div>
@@ -1121,7 +1123,7 @@ const skinsSeoSchema = {
 
   <script>
     import { initSkinsStudio } from "../../lib/skins/studio-app";
-    const APP_BUILD_VERSION = "mmt-skins-2026-12-01-v9";
+    const APP_BUILD_VERSION = "mmt-skins-2026-12-01-v10";
     try {
       const prevVer = localStorage.getItem("sk_app_build_version");
       if (prevVer && prevVer !== APP_BUILD_VERSION && !sessionStorage.getItem("sk_ver_reloaded")) {
