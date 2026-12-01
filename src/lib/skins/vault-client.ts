@@ -26,17 +26,37 @@ function readCookie(name: string): string {
   }
 }
 
+function jwtExpMs(token: string): number {
+  try {
+    const parts = token.split(".");
+    if (parts.length < 2) return 0;
+    const b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const pad = b64.length % 4 ? "=".repeat(4 - (b64.length % 4)) : "";
+    const payload = JSON.parse(atob(b64 + pad)) as { exp?: number };
+    const exp = Number(payload?.exp);
+    if (!Number.isFinite(exp) || exp <= 0) return 0;
+    return exp > 1e12 ? exp : exp * 1000;
+  } catch {
+    return 0;
+  }
+}
+
+function isTokenExpired(token: string): boolean {
+  const expMs = jwtExpMs(token);
+  return expMs > 0 && expMs <= Date.now() + 10_000;
+}
+
 export function hydrateSsoFromHashOrCookie(): string {
   try {
     if (window.location.hash && window.location.hash.includes("mm_auth=")) {
       const hp = new URLSearchParams(window.location.hash.slice(1));
       const tk = (hp.get("mm_auth") || "").trim();
       const uRaw = hp.get("mm_user");
-      if (tk) {
+      if (tk && !isTokenExpired(tk)) {
         localStorage.setItem(VAULT_TOKEN_KEY, tk);
         localStorage.setItem("mm_token", tk);
       }
-      if (uRaw) {
+      if (uRaw && tk && !isTokenExpired(tk)) {
         try {
           localStorage.setItem("mrt_vault_user", decodeURIComponent(escape(atob(uRaw))));
         } catch {
@@ -44,16 +64,22 @@ export function hydrateSsoFromHashOrCookie(): string {
         }
       }
       window.history.replaceState(null, "", window.location.pathname + window.location.search);
-      if (tk) return tk;
+      if (tk && !isTokenExpired(tk)) return tk;
     }
+    const localTk = (localStorage.getItem(VAULT_TOKEN_KEY) || localStorage.getItem("mm_token") || "").trim();
     const cookieTk = readCookie("mm_sso_tk").trim();
-    if (cookieTk) {
-      if (!localStorage.getItem(VAULT_TOKEN_KEY)) {
-        localStorage.setItem(VAULT_TOKEN_KEY, cookieTk);
-        localStorage.setItem("mm_token", cookieTk);
-      }
+    const localValid = Boolean(localTk) && !isTokenExpired(localTk);
+    const cookieValid = Boolean(cookieTk) && !isTokenExpired(cookieTk);
+    if (!localValid && localTk) {
+      localStorage.removeItem(VAULT_TOKEN_KEY);
+      localStorage.removeItem("mm_token");
+    }
+    if (cookieValid && (!localValid || jwtExpMs(cookieTk) > jwtExpMs(localTk))) {
+      localStorage.setItem(VAULT_TOKEN_KEY, cookieTk);
+      localStorage.setItem("mm_token", cookieTk);
       return cookieTk;
     }
+    if (localValid) return localTk;
   } catch {
     // Ignore storage/cookie errors
   }

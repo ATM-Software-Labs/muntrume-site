@@ -559,6 +559,10 @@ export function initSkinsStudio(): void {
       void restoreSaved3dModelForCar(state.carId);
     } catch (err) {
       if (err instanceof SkinsApiError) {
+        if (err.status === 401) {
+          clearVaultSession();
+          if (authTokenInput) authTokenInput.value = "";
+        }
         lockStudio(err.message);
       } else {
         lockStudio(err instanceof Error ? err.message : "Error desconocido verificando sesión de muntru.me.");

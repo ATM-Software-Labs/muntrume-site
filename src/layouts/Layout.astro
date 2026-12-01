@@ -427,20 +427,46 @@ const finalSchema = {
           if (!u || !u.email) return null;
           return { id: u.id, email: u.email, name: u.name || u.email.split('@')[0], role: u.role || 'driver', has_setup_access: u.has_setup_access ? 1 : 0 };
         };
-        var tk = localStorage.getItem('mrt_vault_token') || localStorage.getItem('mm_token') || '';
+        var jwtExpMs = function (rawTk) {
+          try {
+            var parts = String(rawTk || '').split('.');
+            if (parts.length < 2) return 0;
+            var b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+            var pad = b64.length % 4 ? '='.repeat(4 - (b64.length % 4)) : '';
+            var payload = JSON.parse(atob(b64 + pad));
+            var exp = Number(payload && payload.exp);
+            if (!Number.isFinite(exp) || exp <= 0) return 0;
+            return exp > 1e12 ? exp : exp * 1000;
+          } catch (e) { return 0; }
+        };
+        var nowMs = Date.now() + 10000;
+        var tk = (localStorage.getItem('mrt_vault_token') || localStorage.getItem('mm_token') || '').trim();
+        var tkExp = tk ? jwtExpMs(tk) : 0;
+        if (tk && tkExp > 0 && tkExp <= nowMs) {
+          tk = '';
+          tkExp = 0;
+          localStorage.removeItem('mrt_vault_token');
+          localStorage.removeItem('mm_token');
+          localStorage.removeItem('mrt_vault_user');
+        }
+        var ckTk = isMuntru ? getCk('mm_sso_tk').trim() : '';
+        var ckExp = ckTk ? jwtExpMs(ckTk) : 0;
+        if (ckTk && ckExp > 0 && ckExp <= nowMs) {
+          ckTk = '';
+          ckExp = 0;
+          setCk('mm_sso_tk', '', 0);
+          setCk('mm_sso_u', '', 0);
+        }
         var uObj = cleanU(localStorage.getItem('mrt_vault_user'));
         if (uObj) localStorage.setItem('mrt_vault_user', JSON.stringify(uObj));
-        if (tk) {
+        if (ckTk && (!tk || (ckExp > tkExp))) {
+          localStorage.setItem('mrt_vault_token', ckTk);
+          localStorage.setItem('mm_token', ckTk);
+          var ckU = cleanU(getCk('mm_sso_u'));
+          if (ckU) localStorage.setItem('mrt_vault_user', JSON.stringify(ckU));
+        } else if (tk) {
           setCk('mm_sso_tk', tk, 2592000);
           if (uObj) setCk('mm_sso_u', JSON.stringify(uObj), 2592000);
-        } else if (isMuntru) {
-          var ckTk = getCk('mm_sso_tk');
-          if (ckTk) {
-            localStorage.setItem('mrt_vault_token', ckTk);
-            localStorage.setItem('mm_token', ckTk);
-            var ckU = cleanU(getCk('mm_sso_u'));
-            if (ckU) localStorage.setItem('mrt_vault_user', JSON.stringify(ckU));
-          }
         }
         window.__mmtClearSsoCookie = function () {
           setCk('mm_sso_tk', '', 0);
