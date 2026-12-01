@@ -4286,12 +4286,6 @@ export function initSkinsStudio(): void {
       state.decals.push(layer);
       selectedDecalId = layer.id;
 
-      // Wireframe & shell guide are 2D UV overlays; switch to UV 2D automatically so user sees them immediately
-      if ((layerKey === "wireframe" || layerKey === "shell_guide") && viewMode === "3d") {
-        viewMode = "uv";
-        updateViewModeUI();
-      }
-
       pushUndoSnapshot();
       renderDecalList();
       renderDecalEditor();
