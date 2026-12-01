@@ -189,17 +189,27 @@ export function renderRelativeWidget(container: HTMLElement, state: IrsdkCompute
   const clk = `${Math.floor(remS / 60)}:${String(remS % 60).padStart(2, "0")}`;
 
   const relHeaderHtml = `
-    <div class="flex items-center justify-between gap-2 px-2 py-1 border-b border-white/10 text-[9.5px] font-mono tabular-nums text-white/75" style="background:rgba(15,20,28,0.92);">
+    <div class="flex items-center justify-between gap-2 px-2 py-1 border-b border-white/10 text-[9.5px] font-mono tabular-nums text-white/80" style="background:rgba(12,16,24,0.94);">
       <div class="flex items-center gap-2">
+        <span class="font-extrabold tracking-wider text-emerald-400 uppercase">REL</span>
         <span>🌡 ${airC}</span>
         <span class="text-white/90">🛣 ${trkC}</span>
         ${relSof > 0 ? `<span class="text-white/60">SoF <strong class="text-white/95">${relSof}</strong></span>` : ""}
       </div>
       <div class="flex items-center gap-2">
         ${bb ? `<span class="text-sky-300 font-bold">${bb}</span>` : ""}
-        <span class="${incCnt >= Math.max(1, incLim - 4) ? "text-rose-400 font-bold" : "text-white/75"}">× ${incCnt}/${incLim}</span>
-        <span class="text-white/90 font-bold">${clk}</span>
+        <span class="${incCnt >= Math.max(1, incLim - 4) ? "text-rose-400 font-bold" : "text-white/80"}">× ${incCnt}/${incLim}</span>
+        <span class="text-white/95 font-bold">${clk}</span>
       </div>
+    </div>
+    <div class="mmt-col-strip flex items-center gap-[5px] px-[7px] h-[15px] text-[8.5px] font-bold uppercase tracking-wider text-white/45 border-b border-white/8" style="background:rgba(8,11,17,0.92);">
+      <span class="w-[18px] shrink-0 text-right">P</span>
+      <span class="w-[14px] shrink-0"></span>
+      ${cols.carNumber ? `<span class="w-[34px] shrink-0 text-right pr-1">#</span>` : ""}
+      ${cols.driverName ? `<span class="flex-1 min-w-0">PILOTO</span>` : ""}
+      ${cols.license ? `<span class="w-[82px] shrink-0 text-right">LIC · iR</span>` : ""}
+      ${isPractice ? "" : `<span class="w-[38px] shrink-0 text-right">ΔiR</span>`}
+      ${cols.delta ? `<span class="w-[44px] shrink-0 text-right text-emerald-300/80">REL</span>` : ""}
     </div>
   `;
 
@@ -451,14 +461,28 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
           ${renderIncidentPill(state)}
         </div>
       </div>
-      <div class="flex items-center justify-between px-2 py-0.5 text-[9.5px] font-mono tabular-nums text-white/65">
+      <div class="flex items-center justify-between px-2 py-0.5 text-[9.5px] font-mono tabular-nums text-white/70">
         <div class="flex items-center gap-2.5">
           <span>🌡 ${airTempVal}</span>
-          <span class="text-white/85">🛣 ${trkTempVal}</span>
+          <span class="text-white/90">🛣 ${trkTempVal}</span>
         </div>
         <div class="flex items-center gap-2">
           <span>GRIP <strong class="${wetVal >= 3 ? "text-sky-400" : "text-emerald-400"}">${gripLabel}</strong></span>
         </div>
+      </div>
+      <div class="mmt-col-strip flex items-center gap-[5px] px-[7px] h-[15px] text-[8.5px] font-bold uppercase tracking-wider text-white/45 border-t border-white/8" style="background:rgba(8,11,17,0.92);">
+        ${cols.position ? `<span class="w-[16px] shrink-0 text-right">POS</span>` : ""}
+        ${!isPractice ? `<span class="w-[26px] shrink-0 text-center text-emerald-300/80">▲/▼</span>` : ""}
+        <span class="w-[34px] shrink-0 text-right pr-1">#</span>
+        ${cols.driverName ? `<span class="w-[132px] shrink-0">PILOTO</span>` : ""}
+        ${cols.brandIcon ? `<span class="w-[15px] shrink-0 mr-1"></span>` : ""}
+        <span class="w-[82px] shrink-0 text-right">LIC · iR</span>
+        ${showCompounds ? `<span class="w-[16px] shrink-0"></span>` : ""}
+        ${!isPractice ? `<span class="w-[36px] shrink-0 text-right">ΔiR</span>` : ""}
+        <span class="w-[40px] shrink-0 text-center text-cyan-300/80">BOX</span>
+        <span class="w-[46px] shrink-0 text-right">GAP</span>
+        <span class="w-[42px] shrink-0 text-right">INT</span>
+        <span class="w-[58px] shrink-0 text-right">VUELTA</span>
       </div>
     </div>
   `;

@@ -772,8 +772,12 @@ export function getCarById(id: string): CarProfile {
   const exact = CAR_PROFILES.find((c) => c.id === id);
   if (exact) return exact;
 
-  const slug = (id || "").toLowerCase();
-  const indexed = (carsIndexData?.cars || []).find((c) => c.car_slug.toLowerCase() === slug);
+  const slug = (id || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  if (/^(corvettez06gt3r|corvettec8gt3|chevroletcorvettez06gt3r|chevroletgt3|chevygt3|corvettegt3|z06rgt3|z06gt3r)$/.test(slug)) {
+    const vette = CAR_PROFILES.find((c) => c.id === "chevyvettez06rgt3");
+    if (vette) return vette;
+  }
+  const indexed = (carsIndexData?.cars || []).find((c) => c.car_slug.toLowerCase() === (id || "").toLowerCase());
   if (indexed) {
     const validCat = (
       ["GT3", "GTP / Hypercar", "LMP2 / LMP3", "GT4 & Cup", "Fórmula", "TCR & Producción"].includes(indexed.category)

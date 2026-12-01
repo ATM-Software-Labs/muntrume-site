@@ -4317,10 +4317,10 @@ export function initSkinsStudio(): void {
       btn.classList.remove("sk-hidden");
       btn.textContent = `${active ? "✓" : "+"} ${label}`;
       btn.classList.toggle("sk-btn-primary", active);
-      btn.style.opacity = ready || active ? "1" : "0.62";
+      btn.style.opacity = "1";
       btn.title = ready
         ? `Superponer archivo UV 1:1 real (${key}) en su posición exacta de iRacing`
-        : `Carga tu carpeta iRacing-Skins-Plantillas para activar el archivo 1:1 real de ${car.name}`;
+        : `Aplicar capa 1:1 vectorial calibrada (${key}) sobre ${car.name} · Se reemplaza automáticamente al cargar tu carpeta local`;
     };
 
     applyBtn(btnBrand, "brand_decals", `Logos ${car.brand} (1:1)`);
@@ -4495,10 +4495,20 @@ export function initSkinsStudio(): void {
       // Priority 3: Integrated 1:1 calibrated vector fallback (ZERO blocking missing-file errors!)
       const localRealUrl = activeLocalKitLayers[layerKey];
       const remoteUrl = kit?.layers?.[layerKey];
-      const usedVectorFallback = !localRealUrl && !remoteUrl;
+      let verifiedRemoteUrl = "";
+      if (!localRealUrl && remoteUrl) {
+        verifiedRemoteUrl = await new Promise<string>((resolve) => {
+          const probe = new Image();
+          probe.crossOrigin = "anonymous";
+          probe.onload = () => resolve(probe.naturalWidth > 0 ? remoteUrl : "");
+          probe.onerror = () => resolve("");
+          probe.src = remoteUrl;
+        });
+      }
+      const usedVectorFallback = !localRealUrl && !verifiedRemoteUrl;
       const resolvedUrl =
         localRealUrl ||
-        remoteUrl ||
+        verifiedRemoteUrl ||
         generateVector1To1KitDataUrl(layerKey, car.name, car.brand, state.zones, car.category);
 
       const layer: DecalLayer = {

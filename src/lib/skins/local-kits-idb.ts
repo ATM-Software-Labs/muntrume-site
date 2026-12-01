@@ -70,9 +70,20 @@ const SLUG_ALIAS_MAP: Record<string, string> = {
   cadillacvseriesrgtp: "cadillacvseriesrgtp",
   vseriesr: "cadillacvseriesrgtp",
   chevroletcorvettez06gt3r: "chevyvettez06rgt3",
+  chevroletcorvette: "chevyvettez06rgt3",
+  chevroletgt3: "chevyvettez06rgt3",
   chevyvettez06rgt3: "chevyvettez06rgt3",
+  chevygt3: "chevyvettez06rgt3",
   corvettec8gt3: "chevyvettez06rgt3",
   corvettez06gt3r: "chevyvettez06rgt3",
+  corvettegt3: "chevyvettez06rgt3",
+  corvette: "chevyvettez06rgt3",
+  vettez06: "chevyvettez06rgt3",
+  z06rgt3: "chevyvettez06rgt3",
+  z06gt3r: "chevyvettez06rgt3",
+  z06gt3: "chevyvettez06rgt3",
+  c8gt3: "chevyvettez06rgt3",
+  c8z06: "chevyvettez06rgt3",
   dallaraf312f3: "dallaraf3",
   dallaraf3: "dallaraf3",
   dallarap217: "dallarap217",
@@ -465,11 +476,13 @@ export function generateVector1To1KitDataUrl(
     text: string,
     accent: string,
     sub = "",
+    rotDeg = 0,
   ) => {
     ctx.save();
     ctx.translate(cx, cy);
+    if (rotDeg) ctx.rotate((rotDeg * Math.PI) / 180);
     // Clean dark motorsport badge with accent left bar (ZERO white box!)
-    ctx.fillStyle = "rgba(10, 14, 22, 0.88)";
+    ctx.fillStyle = "rgba(10, 14, 22, 0.90)";
     ctx.strokeStyle = accent;
     ctx.lineWidth = Math.max(4, h * 0.06);
     ctx.beginPath();
@@ -483,29 +496,64 @@ export function generateVector1To1KitDataUrl(
     ctx.fillStyle = "#ffffff";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    const mainFs = Math.round(h * (sub ? 0.44 : 0.54));
+    const mainFs = Math.round(h * (sub ? 0.42 : 0.52));
     ctx.font = `900 italic ${mainFs}px Inter, system-ui, sans-serif`;
-    ctx.fillText(text, w * 0.02, sub ? -h * 0.14 : 0);
+    ctx.fillText(text, w * 0.02, sub ? -h * 0.14 : 0, w * 0.84);
     if (sub) {
       ctx.fillStyle = accent;
       ctx.font = `800 ${Math.round(h * 0.22)}px Inter, system-ui, sans-serif`;
-      ctx.fillText(sub, w * 0.02, h * 0.26);
+      ctx.fillText(sub, w * 0.02, h * 0.26, w * 0.84);
     }
     ctx.restore();
   };
 
-  const hood = zones.hood || { x: 0.30, y: 0.06, w: 0.40, h: 0.24 };
-  const left = zones.leftSide || { x: 0.03, y: 0.32, w: 0.27, h: 0.44 };
-  const right = zones.rightSide || { x: 0.70, y: 0.32, w: 0.27, h: 0.44 };
-  const rearB = zones.rearBumper || { x: 0.26, y: 0.70, w: 0.48, h: 0.09 };
-  const npL = zones.numberPlateLeft || { x: 0.10, y: 0.47, w: 0.12, h: 0.12 };
-  const npR = zones.numberPlateRight || { x: 0.78, y: 0.47, w: 0.12, h: 0.12 };
+  const drawChevyBowtie = (cx: number, cy: number, w: number, h: number, rotDeg = 0) => {
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (rotDeg) ctx.rotate((rotDeg * Math.PI) / 180);
+    const bw = w * 0.46;
+    const bh = h * 0.42;
+    ctx.fillStyle = "#facc15";
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = Math.max(3, h * 0.05);
+    ctx.beginPath();
+    ctx.moveTo(-bw * 0.5, -bh * 0.18);
+    ctx.lineTo(-bw * 0.16, -bh * 0.18);
+    ctx.lineTo(-bw * 0.16, -bh * 0.5);
+    ctx.lineTo(bw * 0.16, -bh * 0.5);
+    ctx.lineTo(bw * 0.16, -bh * 0.18);
+    ctx.lineTo(bw * 0.5, -bh * 0.18);
+    ctx.lineTo(bw * 0.40, bh * 0.18);
+    ctx.lineTo(bw * 0.16, bh * 0.18);
+    ctx.lineTo(bw * 0.16, bh * 0.5);
+    ctx.lineTo(-bw * 0.16, bh * 0.5);
+    ctx.lineTo(-bw * 0.16, bh * 0.18);
+    ctx.lineTo(-bw * 0.40, bh * 0.18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  };
+
+  type RotZone = ZoneRect & { rotation?: number };
+  const hood = (zones.hood || { x: 0.30, y: 0.06, w: 0.40, h: 0.24, label: "Capó" }) as RotZone;
+  const left = (zones.leftSide || { x: 0.03, y: 0.32, w: 0.27, h: 0.44, label: "Lat Izq" }) as RotZone;
+  const right = (zones.rightSide || { x: 0.70, y: 0.32, w: 0.27, h: 0.44, label: "Lat Der" }) as RotZone;
+  const rearB = (zones.rearBumper || { x: 0.26, y: 0.70, w: 0.48, h: 0.09, label: "Trasero" }) as RotZone;
+  const npL = (zones.numberPlateLeft || { x: 0.10, y: 0.47, w: 0.12, h: 0.12, label: "Dorsal Izq" }) as RotZone;
+  const npR = (zones.numberPlateRight || { x: 0.78, y: 0.47, w: 0.12, h: 0.12, label: "Dorsal Der" }) as RotZone;
+  const isHorizontalIracingLayout = left.w > left.h * 1.4 && right.w > right.h * 1.4;
+  const hoodRot = typeof hood.rotation === "number" ? hood.rotation : (isHorizontalIracingLayout ? 90 : 0);
+  const leftRot = typeof left.rotation === "number" ? left.rotation : 0;
+  const rightRot = typeof right.rotation === "number" ? right.rotation : (isHorizontalIracingLayout ? 180 : 0);
+  const rearRot = typeof rearB.rotation === "number" ? rearB.rotation : (rearB.h > rearB.w * 1.5 ? 90 : 0);
+  const isChevy = /chevrolet|chevy|corvette|z06/i.test(`${carBrand} ${carName}`);
 
   if (layerKey === "imsa_decals") {
     const cls = /gtp|lmdh|hyper/i.test(categoryLabel) ? "GTP" : /lmp/i.test(categoryLabel) ? "LMP2" : "GTD PRO";
-    drawPill((left.x + left.w * 0.34) * S, (left.y + left.h * 0.28) * S, S * 0.09, S * 0.036, "IMSA", "#ef4444", cls);
-    drawPill((right.x + right.w * 0.66) * S, (right.y + right.h * 0.28) * S, S * 0.09, S * 0.036, "IMSA", "#ef4444", cls);
-    drawPill((hood.x + hood.w * 0.5) * S, (hood.y + hood.h * 0.84) * S, S * 0.11, S * 0.038, "IMSA", "#ef4444", "WEATHERTECH");
+    drawPill((left.x + left.w * 0.36) * S, (left.y + left.h * 0.34) * S, S * 0.105, S * 0.042, "IMSA", "#ef4444", cls, leftRot);
+    drawPill((right.x + right.w * 0.64) * S, (right.y + right.h * 0.66) * S, S * 0.105, S * 0.042, "IMSA", "#ef4444", cls, rightRot);
+    drawPill((hood.x + hood.w * 0.5) * S, (hood.y + hood.h * 0.74) * S, S * 0.12, S * 0.044, "IMSA", "#ef4444", "WEATHERTECH", hoodRot);
   } else if (layerKey === "series_blocks") {
     for (const np of [npL, npR]) {
       const x = np.x * S;
@@ -530,14 +578,21 @@ export function generateVector1To1KitDataUrl(
       ctx.restore();
     }
   } else if (layerKey === "brand_decals") {
-    const brandUpper = (carBrand || carName || "MOTORSPORT").toUpperCase();
-    drawPill((hood.x + hood.w * 0.5) * S, (hood.y + hood.h * 0.22) * S, S * 0.14, S * 0.044, brandUpper, "#38bdf8", "MOTORSPORT");
-    drawPill((rearB.x + rearB.w * 0.5) * S, (rearB.y + rearB.h * 0.5) * S, S * 0.13, S * 0.036, brandUpper, "#38bdf8");
+    const brandUpper = isChevy ? "CHEVROLET" : (carBrand || carName || "MOTORSPORT").toUpperCase();
+    const accent = isChevy ? "#facc15" : "#38bdf8";
+    const sub = isChevy ? "CORVETTE Z06 GT3.R" : "MOTORSPORT";
+    drawPill((hood.x + hood.w * 0.5) * S, (hood.y + hood.h * 0.30) * S, S * 0.15, S * 0.048, brandUpper, accent, sub, hoodRot);
+    drawPill((rearB.x + rearB.w * 0.5) * S, (rearB.y + rearB.h * 0.5) * S, S * 0.135, S * 0.040, brandUpper, accent, "", rearRot);
+    if (isChevy) {
+      drawChevyBowtie((hood.x + hood.w * 0.5) * S, (hood.y + hood.h * 0.16) * S, S * 0.11, S * 0.052, hoodRot);
+      drawPill((left.x + left.w * 0.68) * S, (left.y + left.h * 0.68) * S, S * 0.11, S * 0.036, "CORVETTE", "#facc15", "Z06 GT3.R", leftRot);
+      drawPill((right.x + right.w * 0.32) * S, (right.y + right.h * 0.32) * S, S * 0.11, S * 0.036, "CORVETTE", "#facc15", "Z06 GT3.R", rightRot);
+    }
   } else if (layerKey === "car_decal") {
     const cls = /gtp|lmdh|hyper/i.test(categoryLabel) ? "GTP" : /fórmula|formula/i.test(categoryLabel) ? "FORMULA" : "GT3";
-    drawPill((hood.x + hood.w * 0.5) * S, (hood.y + hood.h * 0.52) * S, S * 0.12, S * 0.042, cls, "#00e699", "iRACING");
-    drawPill((left.x + left.w * 0.62) * S, (left.y + left.h * 0.72) * S, S * 0.085, S * 0.034, cls, "#00e699");
-    drawPill((right.x + right.w * 0.38) * S, (right.y + right.h * 0.72) * S, S * 0.085, S * 0.034, cls, "#00e699");
+    drawPill((hood.x + hood.w * 0.5) * S, (hood.y + hood.h * 0.52) * S, S * 0.12, S * 0.042, cls, "#00e699", "iRACING", hoodRot);
+    drawPill((left.x + left.w * 0.62) * S, (left.y + left.h * 0.72) * S, S * 0.085, S * 0.034, cls, "#00e699", "", leftRot);
+    drawPill((right.x + right.w * 0.38) * S, (right.y + right.h * 0.28) * S, S * 0.085, S * 0.034, cls, "#00e699", "", rightRot);
   } else if (layerKey === "wireframe" || layerKey === "shell_guide") {
     ctx.save();
     ctx.strokeStyle = layerKey === "wireframe" ? "rgba(56, 189, 248, 0.75)" : "rgba(0, 230, 153, 0.70)";

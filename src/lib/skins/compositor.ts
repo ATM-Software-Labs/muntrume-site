@@ -1470,12 +1470,13 @@ function resolveZoneUsableSpanPx(
 
 async function drawDecals(ctx: CanvasRenderingContext2D, state: SkinDesignState, size: number, selectedDecalId?: string | null, forExport?: boolean, for3dPreview = false): Promise<void> {
   if (state.layerVisibility?.sponsors === false) return;
-  // Always draw full-UV official sheets underneath user logos/URLs so user text & muntru.me sit cleanly on top
-  const orderedDecals = [...state.decals].sort((a, b) => {
-    const aSheet = a.id.startsWith("official-uv-") && a.scale >= 0.95 ? 0 : 1;
-    const bSheet = b.id.startsWith("official-uv-") && b.scale >= 0.95 ? 0 : 1;
-    return aSheet - bSheet;
-  });
+  // Clean z-order: 0 = wireframe/shell guides, 1 = official 1:1 IMSA/Brand/Series decals, 2 = user logos/text
+  const getDecalZOrder = (d: DecalLayer): number => {
+    if (d.id.startsWith("official-uv-") && (d.id.includes("-wireframe") || d.id.includes("-shell_guide"))) return 0;
+    if (d.id.startsWith("official-uv-")) return 1;
+    return 2;
+  };
+  const orderedDecals = [...state.decals].sort((a, b) => getDecalZOrder(a) - getDecalZOrder(b));
   for (const decal of orderedDecals) {
     // Skip hidden layers (eye toggle), never bake wireframe guide into exported TGA,
     // and never project full-UV 2D iRacing sticker sheets onto approximate 3D preview meshes
