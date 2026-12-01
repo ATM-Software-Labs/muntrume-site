@@ -3,6 +3,9 @@ import type { FinishType, PaletteConfig, ZoneKey, ZoneRect } from "./types";
 export type FreeformShapeType =
   | "bezierRibbon"
   | "aeroPolygon"
+  | "aeroFlowCut"
+  | "factoryAsymBlock"
+  | "precisionPinstripePair"
   | "pinstripe"
   | "gradientWash"
   | "techGrid"
@@ -316,7 +319,60 @@ export function generateFreeformRecipeFromPrompt(
     });
   }
 
-  // 5. Crisp aerodynamic chevron + pinstripe highlights on hood & rear wing
+  // 5. Advanced factory asymmetric block + tapered aero flow cuts + precision 1:3 pinstripes
+  shapes.push({
+    type: "factoryAsymBlock",
+    target: "full",
+    color: palette.secondary,
+    color2: palette.accent,
+    opacity: wantClassic ? 0.55 : 0.88,
+    points: [
+      [0.58 + (rng() - 0.5) * 0.14, 0],
+      [1, 0],
+      [1, 0.48 + rng() * 0.18],
+      [0.44 + (rng() - 0.5) * 0.12, 0.34 + rng() * 0.14],
+    ],
+  });
+  shapes.push({
+    type: "aeroFlowCut",
+    target: "leftSide",
+    color: palette.accent,
+    color2: palette.detail,
+    opacity: 0.94,
+    strokeWidth: 0.055,
+    points: [
+      [0.04, 0.72],
+      [0.48, 0.44],
+      [0.96, 0.28],
+    ],
+  });
+  shapes.push({
+    type: "aeroFlowCut",
+    target: "rightSide",
+    color: palette.accent,
+    color2: palette.detail,
+    opacity: 0.94,
+    strokeWidth: 0.055,
+    points: [
+      [0.04, 0.28],
+      [0.52, 0.56],
+      [0.96, 0.72],
+    ],
+  });
+  shapes.push({
+    type: "precisionPinstripePair",
+    target: "roof",
+    color: palette.accent,
+    color2: palette.detail,
+    opacity: 0.92,
+    strokeWidth: 0.022,
+    points: [
+      [0.06, 0.14],
+      [0.94, 0.14],
+    ],
+  });
+
+  // 6. Crisp aerodynamic chevron + pinstripe highlights on hood & rear wing
   shapes.push({
     type: "chevronSweep",
     target: "hood",
@@ -379,6 +435,9 @@ export function parseAiVectorRecipeJson(
     const validTypes = new Set<FreeformShapeType>([
       "bezierRibbon",
       "aeroPolygon",
+      "aeroFlowCut",
+      "factoryAsymBlock",
+      "precisionPinstripePair",
       "pinstripe",
       "gradientWash",
       "techGrid",
@@ -516,6 +575,48 @@ export function renderFreeformVectorRecipe(
           ctx.fillStyle = shape.color;
         }
         ctx.fill(path);
+      } else if (shape.type === "factoryAsymBlock" && shape.points && shape.points.length >= 4) {
+        const path = new Path2D();
+        path.moveTo(px(shape.points[0][0]), py(shape.points[0][1]));
+        for (let i = 1; i < shape.points.length; i++) {
+          path.lineTo(px(shape.points[i][0]), py(shape.points[i][1]));
+        }
+        path.closePath();
+        ctx.fillStyle = shape.color;
+        ctx.fill(path);
+        if (shape.color2) {
+          ctx.strokeStyle = shape.color2;
+          ctx.lineWidth = Math.max(3, minDim * 0.012);
+          ctx.stroke(path);
+        }
+      } else if (shape.type === "aeroFlowCut" && shape.points && shape.points.length >= 3) {
+        const [p0, p1, p2] = shape.points;
+        const w = Math.max(6, (shape.strokeWidth ?? 0.05) * minDim);
+        const path = new Path2D();
+        path.moveTo(px(p0[0]), py(p0[1]));
+        path.quadraticCurveTo(px(p1[0]), py(p1[1]) - w * 0.55, px(p2[0]), py(p2[1]) - w * 0.25);
+        path.lineTo(px(p2[0]), py(p2[1]) + w * 0.25);
+        path.quadraticCurveTo(px(p1[0]), py(p1[1]) + w * 0.35, px(p0[0]), py(p0[1]) + w * 0.12);
+        path.closePath();
+        const g = ctx.createLinearGradient(px(p0[0]), py(p0[1]), px(p2[0]), py(p2[1]));
+        g.addColorStop(0, shape.color);
+        g.addColorStop(1, shape.color2 || shape.color);
+        ctx.fillStyle = g;
+        ctx.fill(path);
+      } else if (shape.type === "precisionPinstripePair" && shape.points && shape.points.length >= 2) {
+        const lw = Math.max(2, (shape.strokeWidth ?? 0.02) * minDim);
+        const drawLine = (dy: number, width: number, col: string) => {
+          const p = new Path2D();
+          p.moveTo(px(shape.points![0][0]), py(shape.points![0][1]) + dy);
+          for (let i = 1; i < shape.points!.length; i++) {
+            p.lineTo(px(shape.points![i][0]), py(shape.points![i][1]) + dy);
+          }
+          ctx.strokeStyle = col;
+          ctx.lineWidth = width;
+          ctx.stroke(p);
+        };
+        drawLine(0, lw, shape.color);
+        drawLine(lw * 1.6, Math.max(1.5, lw * 0.35), shape.color2 || shape.color);
       } else if (shape.type === "bezierRibbon" && shape.points && shape.points.length >= 4) {
         const [p0, p1, p2, p3] = shape.points;
         const path = new Path2D();

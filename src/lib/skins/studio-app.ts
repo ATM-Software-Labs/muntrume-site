@@ -2337,7 +2337,7 @@ export function initSkinsStudio(): void {
     const activeTotal = IRACING_SPONSORS_40.filter((sp) => isSponsorChecked(sp.id)).length;
     const uploadedTotal = Object.keys(sponsorLogoMap).length;
     if (sponsorsCountBadge) {
-      sponsorsCountBadge.textContent = `${activeTotal} en coche · ${uploadedTotal}/40 logos`;
+      sponsorsCountBadge.textContent = `${activeTotal} en coche · ${uploadedTotal}/${IRACING_SPONSORS_40.length} logos`;
     }
     const items = IRACING_SPONSORS_40.filter((sp) => {
       if (activeSponsorSeries !== "all" && sp.seriesOrigin !== activeSponsorSeries) return false;
@@ -3082,7 +3082,8 @@ export function initSkinsStudio(): void {
         state.zones = getArchetypeZones(effectiveCategory, nextSlug);
       }
       loadKitWireframeForCar(nextSlug);
-      if (hadBrandUvLayer || !state.decals.some((d) => d.id.startsWith(`official-uv-${nextSlug}-`))) {
+      // Regla estricta: nunca añadir logos ni capas de sponsors automáticamente al cambiar de coche
+      if (hadBrandUvLayer) {
         ensureCarOfficialBrandDecals(nextSlug);
       }
       syncOfficialKitUiForCar(nextSlug);
@@ -3810,9 +3811,7 @@ export function initSkinsStudio(): void {
         }
         officialKits = indexed;
         void loadKitWireframeForCar(state.carId);
-        if (!state.decals.some((d) => d.id.startsWith("official-uv-"))) {
-          ensureCarOfficialBrandDecals(state.carId);
-        }
+        // Regla estricta: no inyectar logos automáticamente al arrancar; solo si el usuario los activa
         syncOfficialKitUiForCar(state.carId);
       })
       .catch(() => {});
@@ -4784,7 +4783,7 @@ export function initSkinsStudio(): void {
     state.pattern = preset.pattern;
     state.spec = { finish: preset.finish, ...finishDefaults(preset.finish) };
     state.name = `${preset.label} · ${carName} #${state.customNumber}`;
-    ensureCarOfficialBrandDecals(state.carId);
+    state.freeformRecipe = null;
     syncOfficialKitUiForCar(state.carId);
     syncControlsFromState();
     scheduleRender();
