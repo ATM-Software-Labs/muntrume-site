@@ -785,18 +785,20 @@ const skinsSeoSchema = {
           </details>
 
           <details class="sk-accordion" open>
-            <summary>Elementos oficiales iRacing / Cascarón UV <span>▾</span></summary>
-            <p class="sk-help" id="skOfficialKitStatus" style="margin:0 0 6px;font-size:10.5px;">Elementos oficiales limpios de iRacing (distintivo iRacing en el morro, emblemas de marca, placas de dorsal y cascarón UV — sin parches blancos IMSA).</p>
-            <div id="skOfficialKitBar" class="sk-grid-2" style="gap:5px;">
+            <summary>Decals del coche, iRacing, Trading Paints, IMSA y GT3 <span>▾</span></summary>
+            <p class="sk-help" id="skOfficialKitStatus" style="margin:0 0 6px;font-size:10.5px;">Decals manuales limpios por coche y serie (servidos desde Worker, sin inserción automática ni parches blancos).</p>
+            <div id="skOfficialKitBar" class="sk-grid-2" style="gap:5px;margin-bottom:7px;">
               <button type="button" id="skKitAddBrand" class="sk-btn sk-btn-sm">+ Marca UV</button>
               <button type="button" id="skKitAddImsa" class="sk-btn sk-btn-sm">+ Distintivo iRacing</button>
               <button type="button" id="skKitAddSeries" class="sk-btn sk-btn-sm">+ Placas iRacing</button>
               <button type="button" id="skKitAddWire" class="sk-btn sk-btn-sm">+ Cascarón UV</button>
             </div>
+            <label class="sk-label" style="margin:4px 0 3px;">Serie / Sim (iRacing · Trading Paints · IMSA · GT3)</label>
+            <div id="skSeriesDecals" class="sk-row" style="flex-wrap:wrap;gap:4px;margin-bottom:6px;max-height:92px;overflow-y:auto;"></div>
+            <label class="sk-label" style="margin:4px 0 3px;">Marca del coche activo (Ford Mustang GT3, Ferrari, Porsche...)</label>
+            <div id="skBrandDecals" class="sk-row" style="flex-wrap:wrap;gap:4px;max-height:92px;overflow-y:auto;"></div>
           </details>
 
-          <div id="skSeriesDecals" class="sk-hidden"></div>
-          <div id="skBrandDecals" class="sk-hidden"></div>
           <div id="skBuiltinDecals" class="sk-hidden"></div>
         </div>
 
@@ -1060,7 +1062,7 @@ const skinsSeoSchema = {
 
   <script>
     import { initSkinsStudio } from "../../lib/skins/studio-app";
-    const APP_BUILD_VERSION = "mmt-skins-2026-12-01-v18";
+    const APP_BUILD_VERSION = "mmt-skins-2026-12-01-v19";
     try {
       const prevVer = localStorage.getItem("sk_app_build_version");
       if (prevVer && prevVer !== APP_BUILD_VERSION && !sessionStorage.getItem("sk_ver_reloaded")) {

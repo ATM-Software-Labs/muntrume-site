@@ -3838,21 +3838,20 @@ export function initSkinsStudio(): void {
     });
   });
 
-  // Decals Tab Bindings (Escudería MMT + Series iRacing + Marcas)
+  // Decals Tab Bindings (Escudería MMT + Series iRacing/Trading Paints/IMSA/GT3 + Marcas por coche)
   const mountLibraryDecals = (containerId: string, items: LibraryDecalItem[], defaultMirror = false) => {
     const host = byId<HTMLElement>(containerId);
     if (!host) return;
     host.innerHTML = items
       .map(
         (item) =>
-          `<button type="button" class="sk-btn sk-btn-sm" data-lib-decal="${item.id}" style="gap:5px;"><img src="${item.src}" alt="" width="14" height="14" style="object-fit:contain;" /><span>${escapeHtml(item.label)}</span></button>`,
+          `<button type="button" class="sk-btn sk-btn-sm" data-lib-decal="${item.id}" style="gap:5px;padding:3px 6px;font-size:10px;"><img src="${item.src}" alt="" width="18" height="12" crossorigin="anonymous" loading="lazy" style="object-fit:contain;" /><span>${escapeHtml(item.label)}</span></button>`,
       )
       .join("");
     host.querySelectorAll<HTMLButtonElement>("[data-lib-decal]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const item = items.find((i) => i.id === btn.dataset.libDecal);
         if (!item) return;
-        // Encajar automáticamente el logo en los Sponsor Blocks REALES de la plantilla iRacing de este coche
         const targetZoneKey: ZoneKey =
           selectedZone ??
           (item.group === "series" ? "leftSide" : item.group === "brand" ? "hood" : "hood");
@@ -3861,7 +3860,6 @@ export function initSkinsStudio(): void {
           workerSponsorBlocks.length > 0
             ? workerSponsorBlocks[state.decals.length % workerSponsorBlocks.length]
             : null;
-        const autoMirror = false;
         const autoX = realSlot
           ? Math.max(0.05, Math.min(0.95, realSlot.cx))
           : Math.max(0.06, Math.min(0.94, z.x + z.w * 0.5));
@@ -3869,41 +3867,47 @@ export function initSkinsStudio(): void {
           ? Math.max(0.05, Math.min(0.95, realSlot.cy))
           : Math.max(
               0.06,
-              Math.min(0.94, z.y + z.h * (item.group === "brand" && targetZoneKey === "hood" ? 0.28 : 0.5)),
+              Math.min(0.94, z.y + z.h * (item.group === "brand" && targetZoneKey === "hood" ? 0.34 : 0.5)),
             );
-        const zoneCap = Math.max(0.042, Math.min(0.095, Math.min(z.w, z.h) * (item.group === "brand" ? 0.28 : 0.36)));
-        const finalScale = Math.min(item.defaultScale ?? 0.065, zoneCap);
+        const zoneCap = Math.max(0.055, Math.min(0.115, Math.min(z.w, z.h) * (item.group === "brand" ? 0.32 : 0.40)));
+        const finalScale = Math.min(item.defaultScale ?? 0.085, zoneCap);
         const freeSpot = findFreeDecalSpot(autoX, autoY, finalScale, z);
-        const panelRotation =
-          targetZoneKey === "hood" || targetZoneKey === "roof" || targetZoneKey === "rearBumper"
-            ? 90
-            : targetZoneKey === "rightSide"
-              ? 180
-              : 0;
         const layer: DecalLayer = {
           id: `decal-lib-${Date.now()}`,
-          name: item.label,
+          name: `${item.label} (${ZONE_FRIENDLY_NAME[targetZoneKey] || targetZoneKey})`,
           kind: "custom",
           dataUrl: item.src,
           color: "#ffffff",
           x: freeSpot.x,
           y: freeSpot.y,
           scale: finalScale,
-          rotation: panelRotation,
+          rotation: 0,
           opacity: 1,
-          mirrorX: autoMirror,
+          mirrorX: false,
           zoneHint: targetZoneKey,
         };
         state.decals.push(layer);
-        selectedDecalId = layer.id;
-        if (viewMode === "showroom") {
-          viewMode = "uv";
-          updateViewModeUI();
+        if (defaultMirror && (targetZoneKey === "leftSide" || targetZoneKey === "rightSide")) {
+          const oppZoneKey: ZoneKey = targetZoneKey === "leftSide" ? "rightSide" : "leftSide";
+          const oppZ = state.zones[oppZoneKey];
+          if (oppZ) {
+            const oppSpot = findFreeDecalSpot(oppZ.x + oppZ.w * 0.5, oppZ.y + oppZ.h * 0.5, finalScale, oppZ);
+            state.decals.push({
+              ...layer,
+              id: `decal-lib-${Date.now()}-R`,
+              name: `${item.label} (${ZONE_FRIENDLY_NAME[oppZoneKey] || oppZoneKey})`,
+              x: oppSpot.x,
+              y: oppSpot.y,
+              zoneHint: oppZoneKey,
+            });
+          }
         }
+        selectedDecalId = layer.id;
+        pushUndoSnapshot();
         renderDecalList();
         renderDecalEditor();
         scheduleRender();
-        setStatus(`Logo "${item.label}" añadido en ${targetZoneKey} · Arrástralo en el lienzo UV o usa las flechas`, "ok");
+        setStatus(`Decal "${item.label}" añadido manualmente en ${ZONE_FRIENDLY_NAME[targetZoneKey] || targetZoneKey} (3D, GT y UV 2D actualizados).`, "ok");
       });
     });
   };
@@ -3913,7 +3917,13 @@ export function initSkinsStudio(): void {
   function renderSeriesDecalsForActiveCar(): void {
     const meta = resolveCarMeta(state.carId);
     const profile = getCarSeriesProfile(state.carId, meta.category);
-    mountLibraryDecals("skSeriesDecals", profile.seriesDecals.length > 0 ? profile.seriesDecals : SERIES_DECALS, true);
+    const merged: LibraryDecalItem[] = [...profile.seriesDecals];
+    for (const s of SERIES_DECALS) {
+      if (!merged.some((m) => m.id === s.id || m.label.toLowerCase() === s.label.toLowerCase())) {
+        merged.push(s);
+      }
+    }
+    mountLibraryDecals("skSeriesDecals", merged, true);
   }
   renderSeriesDecalsForActiveCar();
 
@@ -4148,10 +4158,10 @@ export function initSkinsStudio(): void {
             kind: "custom",
             dataUrl: brandItem.src,
             color: "#ffffff",
-            x: hood.x + hood.w * 0.22,
-            y: hood.y + hood.h * 0.5,
-            scale: 0.065,
-            rotation: 90,
+            x: hood.x + hood.w * 0.5,
+            y: hood.y + hood.h * 0.35,
+            scale: 0.08,
+            rotation: 0,
             opacity: 1,
             mirrorX: false,
             zoneHint: "hood",
@@ -4164,14 +4174,15 @@ export function initSkinsStudio(): void {
             color: "#ffffff",
             x: rearB.x + rearB.w * 0.5,
             y: rearB.y + rearB.h * 0.5,
-            scale: 0.055,
-            rotation: 90,
+            scale: 0.065,
+            rotation: 0,
             opacity: 1,
             mirrorX: false,
             zoneHint: "rearBumper",
           };
           state.decals.push(noseLogo, rearLogo);
           selectedDecalId = noseLogo.id;
+          pushUndoSnapshot();
           renderDecalList();
           renderDecalEditor();
           syncOfficialKitUiForCar(state.carId);
