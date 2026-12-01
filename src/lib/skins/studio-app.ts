@@ -1304,7 +1304,8 @@ export function initSkinsStudio(): void {
         <label class="sk-row" style="font-size:11.5px;cursor:pointer;"><input id="skDecMirror" type="checkbox" ${decal.mirrorX ? "checked" : ""} /> Simetría L/R</label>
       </div>
       <div class="sk-row">
-        <button type="button" id="skDecDup" class="sk-btn sk-btn-sm" style="flex:1;">Clonar capa</button>
+        <button type="button" id="skDecMirrorCopyBtn" class="sk-btn sk-btn-sm" style="flex:1;" title="Duplica en el lateral opuesto con lectura correcta">⇄ Lado opuesto</button>
+        <button type="button" id="skDecDup" class="sk-btn sk-btn-sm" style="flex:1;">Clonar</button>
         <button type="button" id="skDecDel" class="sk-btn sk-btn-sm sk-btn-danger" style="flex:1;">Eliminar</button>
       </div>
     `;
@@ -1359,6 +1360,45 @@ export function initSkinsStudio(): void {
         decal.scale = 0.14;
       }
       commitDecalAdjust();
+    });
+    byId<HTMLButtonElement>("skDecMirrorCopyBtn")?.addEventListener("click", () => {
+      const lz = state.zones.leftSide;
+      const rz = state.zones.rightSide;
+      const inLeft = decal.x >= lz.x && decal.x <= lz.x + lz.w && decal.y >= lz.y && decal.y <= lz.y + lz.h;
+      const inRight = decal.x >= rz.x && decal.x <= rz.x + rz.w && decal.y >= rz.y && decal.y <= rz.y + rz.h;
+      let tx = 1 - decal.x;
+      let ty = decal.y;
+      let trot = normDeg(decal.rotation + 180);
+      if (inLeft) {
+        const relX = (decal.x - lz.x) / Math.max(0.01, lz.w);
+        const relY = (decal.y - lz.y) / Math.max(0.01, lz.h);
+        tx = rz.x + (1 - relX) * rz.w;
+        ty = rz.y + (1 - relY) * rz.h;
+        trot = normDeg(decal.rotation + 180);
+      } else if (inRight) {
+        const relX = (decal.x - rz.x) / Math.max(0.01, rz.w);
+        const relY = (decal.y - rz.y) / Math.max(0.01, rz.h);
+        tx = lz.x + (1 - relX) * lz.w;
+        ty = lz.y + (1 - relY) * lz.h;
+        trot = normDeg(decal.rotation + 180);
+      }
+      const copy: DecalLayer = {
+        ...decal,
+        id: `decal-opp-${Date.now()}`,
+        name: `${decal.name} (opuesto)`,
+        x: Math.max(0.03, Math.min(0.97, tx)),
+        y: Math.max(0.03, Math.min(0.97, ty)),
+        rotation: trot,
+        mirrorX: false,
+      };
+      state.decals.push(copy);
+      selectedDecalId = copy.id;
+      pushUndoSnapshot();
+      renderDecalList();
+      renderDecalEditor();
+      scheduleRender();
+      glEngine.requestRender();
+      setStatus("Capa duplicada en el lado opuesto con lectura natural.", "ok");
     });
 
     byId<HTMLInputElement>("skDecX")?.addEventListener("input", (e) => {
@@ -2329,11 +2369,11 @@ export function initSkinsStudio(): void {
     applySeedVariant(computeSeedVariant(code));
   });
 
-  byId<HTMLButtonElement>("skGen4VariantsBtn")?.addEventListener("click", () => {
+  const renderSeedVariants = (count: number) => {
     if (!seedVariantsGrid) return;
     seedVariantsGrid.innerHTML = "";
     const base = makeSeedCode();
-    const variants = [0, 1, 2, 3].map((idx) => computeSeedVariant(`${base.slice(0, 8)}${idx + 1}`));
+    const variants = Array.from({ length: count }, (_, idx) => computeSeedVariant(`${base.slice(0, 7)}${idx + 1}`));
     for (const v of variants) {
       const btn = document.createElement("button");
       btn.type = "button";
@@ -2351,7 +2391,142 @@ export function initSkinsStudio(): void {
       btn.addEventListener("click", () => applySeedVariant(v));
       seedVariantsGrid.appendChild(btn);
     }
-    setStatus("4 variantes paramétricas listas. Haz clic en cualquiera para aplicarla.", "ok");
+    setStatus(`${count} variantes paramétricas listas (0 cuota). Haz clic para aplicar.`, "ok");
+  };
+
+  byId<HTMLButtonElement>("skGen1VariantBtn")?.addEventListener("click", () => {
+    applySeedVariant(computeSeedVariant(makeSeedCode()));
+  });
+  byId<HTMLButtonElement>("skGen4VariantsBtn")?.addEventListener("click", () => renderSeedVariants(4));
+  byId<HTMLButtonElement>("skGen10VariantsBtn")?.addEventListener("click", () => renderSeedVariants(10));
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // GT7-Style 3D Raycasting Stamp Mode ("Estampar 3D" + "Simetría L/R")
+  // ───────────────────────────────────────────────────────────────────────────
+  let stamp3dActive = false;
+  let stamp3dSymmetry = true;
+  const stampBtn = byId<HTMLButtonElement>("skGlStampModeBtn");
+  const stampSymBtn = byId<HTMLButtonElement>("skGlStampSymBtn");
+
+  stampSymBtn?.addEventListener("click", () => {
+    stamp3dSymmetry = !stamp3dSymmetry;
+    stampSymBtn.classList.toggle("is-active", stamp3dSymmetry);
+    stampSymBtn.classList.toggle("sk-btn-primary", stamp3dSymmetry);
+  });
+
+  stampBtn?.addEventListener("click", () => {
+    stamp3dActive = !stamp3dActive;
+    stampBtn.classList.toggle("is-active", stamp3dActive);
+    stampBtn.classList.toggle("sk-btn-primary", stamp3dActive);
+    glEngine.setStampMode(stamp3dActive, ({ u, v }) => {
+      const rz = state.zones.rightSide;
+      const lz = state.zones.leftSide;
+      const onRight = u >= rz.x && u <= rz.x + rz.w && v >= rz.y && v <= rz.y + rz.h;
+      const onLeft = u >= lz.x && u <= lz.x + lz.w && v >= lz.y && v <= lz.y + lz.h;
+      const autoRot = onRight ? 180 : 0;
+
+      let target = state.decals.find((d) => d.id === selectedDecalId);
+      if (target) {
+        target.x = u;
+        target.y = v;
+        target.rotation = autoRot;
+      } else {
+        target = {
+          id: `stamp3d-${Date.now()}`,
+          name: "Escudo MMT (3D)",
+          kind: "builtin",
+          assetId: "mmt-shield",
+          color: "#00e699",
+          x: u,
+          y: v,
+          scale: 0.14,
+          rotation: autoRot,
+          opacity: 1,
+          mirrorX: false,
+        };
+        state.decals.push(target);
+        selectedDecalId = target.id;
+      }
+
+      if (stamp3dSymmetry && (onLeft || onRight)) {
+        const oppId = `${target.id}_sym`;
+        state.decals = state.decals.filter((d) => d.id !== oppId);
+        const srcZ = onLeft ? lz : rz;
+        const dstZ = onLeft ? rz : lz;
+        const relX = (u - srcZ.x) / Math.max(0.01, srcZ.w);
+        const relY = (v - srcZ.y) / Math.max(0.01, srcZ.h);
+        state.decals.push({
+          ...target,
+          id: oppId,
+          name: `${target.name} (Simetría)`,
+          x: Math.max(0.03, Math.min(0.97, dstZ.x + (1 - relX) * dstZ.w)),
+          y: Math.max(0.03, Math.min(0.97, dstZ.y + (1 - relY) * dstZ.h)),
+          rotation: onLeft ? 180 : 0,
+          mirrorX: false,
+        });
+      }
+
+      pushUndoSnapshot();
+      renderDecalList();
+      renderDecalEditor();
+      scheduleRender();
+      glEngine.requestRender();
+      setStatus(`Estampado en 3D en UV (${Math.round(u * 100)}%, ${Math.round(v * 100)}%)${stamp3dSymmetry && (onLeft || onRight) ? " + simetría L/R" : ""}.`, "ok");
+    });
+    setStatus(
+      stamp3dActive
+        ? "Modo Estampar 3D activo: haz clic en cualquier punto del coche para colocar o mover el logo seleccionado."
+        : "Modo Estampar 3D desactivado.",
+      "ok",
+    );
+  });
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // Figma / Photopea Keyboard Shortcuts (Arrows 1px / Shift 10px, Delete)
+  // ───────────────────────────────────────────────────────────────────────────
+  window.addEventListener("keydown", (e) => {
+    const tag = (e.target as HTMLElement | null)?.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target as HTMLElement | null)?.isContentEditable) return;
+    if (!selectedDecalId) return;
+    const decal = state.decals.find((d) => d.id === selectedDecalId);
+    if (!decal) return;
+
+    const step = (e.shiftKey ? 10 : 1) / 2048;
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      decal.x = Math.max(0.01, decal.x - step);
+      renderDecalEditor();
+      scheduleRender();
+      glEngine.requestRender();
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      decal.x = Math.min(0.99, decal.x + step);
+      renderDecalEditor();
+      scheduleRender();
+      glEngine.requestRender();
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      decal.y = Math.max(0.01, decal.y - step);
+      renderDecalEditor();
+      scheduleRender();
+      glEngine.requestRender();
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      decal.y = Math.min(0.99, decal.y + step);
+      renderDecalEditor();
+      scheduleRender();
+      glEngine.requestRender();
+    } else if (e.key === "Delete" || e.key === "Backspace") {
+      e.preventDefault();
+      state.decals = state.decals.filter((d) => d.id !== decal.id);
+      selectedDecalId = state.decals[0]?.id ?? null;
+      pushUndoSnapshot();
+      renderDecalList();
+      renderDecalEditor();
+      scheduleRender();
+      glEngine.requestRender();
+      setStatus("Capa eliminada (Ctrl+Z para deshacer).", "neutral");
+    }
   });
   async function handleLocal3dModelFile(file: File): Promise<void> {
     const lower = file.name.toLowerCase();

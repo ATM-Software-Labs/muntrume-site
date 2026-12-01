@@ -354,10 +354,31 @@ export async function fetchWorkerAiAssist(params: {
   zones?: Record<ZoneKey, ZoneRect>;
   colors: { primary: string; secondary: string; accent: string };
 }): Promise<WorkerAiAssistResponse> {
-  return apiFetch<WorkerAiAssistResponse>("/api/skins/ai-assist", {
+  const cacheKey = `${params.car_slug}|${params.style.trim().toLowerCase()}|${params.series || ""}|${params.finish || ""}`;
+  try {
+    const raw = localStorage.getItem("mmt_skins_ai_cache_v1");
+    const store = raw ? (JSON.parse(raw) as Record<string, { ts: number; data: WorkerAiAssistResponse }>) : {};
+    const hit = store[cacheKey];
+    if (hit && Date.now() - hit.ts < 24 * 3600 * 1000) {
+      return hit.data;
+    }
+  } catch {
+    // Ignore storage read errors
+  }
+  const fresh = await apiFetch<WorkerAiAssistResponse>("/api/skins/ai-assist", {
     method: "POST",
     body: JSON.stringify(params),
   });
+  try {
+    const raw = localStorage.getItem("mmt_skins_ai_cache_v1");
+    const store = raw ? (JSON.parse(raw) as Record<string, { ts: number; data: WorkerAiAssistResponse }>) : {};
+    store[cacheKey] = { ts: Date.now(), data: fresh };
+    const entries = Object.entries(store).sort((a, b) => b[1].ts - a[1].ts).slice(0, 16);
+    localStorage.setItem("mmt_skins_ai_cache_v1", JSON.stringify(Object.fromEntries(entries)));
+  } catch {
+    // Ignore storage quota errors
+  }
+  return fresh;
 }
 
 export function mapWorkerUvToZones(

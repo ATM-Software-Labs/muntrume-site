@@ -405,6 +405,8 @@ const skinsSeoSchema = {
               <button type="button" class="sk-btn sk-btn-sm" data-gl-cam="rear34">Trasera</button>
               <button type="button" class="sk-btn sk-btn-sm" data-gl-cam="top">Cenital</button>
               <button type="button" id="skGlAutoRotateBtn" class="sk-btn sk-btn-sm" title="Girar automáticamente">Girar</button>
+              <button type="button" id="skGlStampModeBtn" class="sk-btn sk-btn-sm" title="Haz clic sobre el coche 3D para estampar o mover el logo seleccionado (estilo GT7)">Estampar 3D</button>
+              <button type="button" id="skGlStampSymBtn" class="sk-btn sk-btn-sm is-active" title="Replica automáticamente en el lado opuesto al estampar en 3D">Simetría L/R</button>
               <button type="button" id="skGlScreenshotBtn" class="sk-btn sk-btn-sm" title="Captura 3D PNG">Foto 3D</button>
               <button type="button" class="sk-btn sk-btn-sm is-active" data-gl-light="noon">Día</button>
               <button type="button" class="sk-btn sk-btn-sm" data-gl-light="sunset">Tarde</button>
@@ -687,9 +689,11 @@ const skinsSeoSchema = {
                 <input id="skSeedInput" type="text" class="sk-input" value="MMT-16GT3" placeholder="MMT-XXXXX" style="flex:1;font-family:monospace;" />
                 <button type="button" id="skApplySeedBtn" class="sk-btn sk-btn-sm">Aplicar</button>
               </div>
-              <button type="button" id="skGen4VariantsBtn" class="sk-btn sk-btn-sm sk-btn-primary" style="width:100%;">
-                ✦ Sacar 4 variantes
-              </button>
+              <div class="sk-finish-grid">
+                <button type="button" id="skGen1VariantBtn" class="sk-btn sk-btn-sm" title="Nueva variación instantánea (0 cuota)">↻ Variación</button>
+                <button type="button" id="skGen4VariantsBtn" class="sk-btn sk-btn-sm sk-btn-primary" title="Genera 4 variantes clicables">✦ 4 variantes</button>
+                <button type="button" id="skGen10VariantsBtn" class="sk-btn sk-btn-sm" title="Sorpréndeme con 10 propuestas (100 % local)">10 propuestas</button>
+              </div>
               <div id="skSeedVariantsGrid" class="sk-seed-grid"></div>
             </div>
           </details>

@@ -557,6 +557,57 @@ export class WebGLPreviewEngine {
   private lastCssH = 0;
   private resizeObserver: ResizeObserver | null = null;
   private activeModelConfig: Model3dConfig = MODEL_CONFIGS.default_gt3;
+  private raycaster = new THREE.Raycaster();
+  private stampModeEnabled = false;
+  private stampPointerDown: { x: number; y: number } | null = null;
+  private onStampHit: ((hit: { u: number; v: number; normalX: number }) => void) | null = null;
+
+  public setStampMode(
+    enabled: boolean,
+    onHit?: (hit: { u: number; v: number; normalX: number }) => void,
+  ): void {
+    this.stampModeEnabled = enabled;
+    if (onHit) this.onStampHit = onHit;
+    this.canvas.style.cursor = enabled ? "crosshair" : "grab";
+  }
+
+  private handleCanvasPointerDown = (e: PointerEvent): void => {
+    if (!this.stampModeEnabled || e.button !== 0) return;
+    this.stampPointerDown = { x: e.clientX, y: e.clientY };
+  };
+
+  private handleCanvasPointerUp = (e: PointerEvent): void => {
+    if (!this.stampModeEnabled || !this.stampPointerDown || !this.camera || !this.carGroup || !this.onStampHit) {
+      this.stampPointerDown = null;
+      return;
+    }
+    const dx = e.clientX - this.stampPointerDown.x;
+    const dy = e.clientY - this.stampPointerDown.y;
+    this.stampPointerDown = null;
+    // Ignore orbit drags; stamp only on crisp click (< 6px travel)
+    if (Math.hypot(dx, dy) > 6) return;
+
+    const rect = this.canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const ndc = new THREE.Vector2(
+      ((e.clientX - rect.left) / rect.width) * 2 - 1,
+      -((e.clientY - rect.top) / rect.height) * 2 + 1,
+    );
+    this.raycaster.setFromCamera(ndc, this.camera);
+    const hits = this.raycaster.intersectObject(this.carGroup, true);
+    const bodyHit = hits.find((h) => {
+      const m = h.object as THREE.Mesh;
+      return m.isMesh && m.material === this.paintMaterial && Boolean(h.uv);
+    }) || hits.find((h) => Boolean(h.uv));
+
+    if (bodyHit && bodyHit.uv) {
+      const u = Math.max(0.02, Math.min(0.98, bodyHit.uv.x));
+      // CanvasTexture uses flipY = false so v maps directly 1:1 to UV Y
+      const v = Math.max(0.02, Math.min(0.98, bodyHit.uv.y));
+      const normalX = bodyHit.face ? bodyHit.face.normal.x : 0;
+      this.onStampHit({ u, v, normalX });
+    }
+  };
 
   private createShowroomFloorTexture(): THREE.CanvasTexture {
     const c = document.createElement("canvas");
@@ -747,6 +798,8 @@ export class WebGLPreviewEngine {
 
       this.setLightingPreset("noon");
       this.buildAutomotiveSpeedform();
+      this.canvas.addEventListener("pointerdown", this.handleCanvasPointerDown);
+      this.canvas.addEventListener("pointerup", this.handleCanvasPointerUp);
       if (typeof ResizeObserver !== "undefined" && this.canvas.parentElement) {
         this.resizeObserver = new ResizeObserver(() => {
           this.syncViewportSize();
@@ -1536,6 +1589,8 @@ export class WebGLPreviewEngine {
 
   public dispose(): void {
     if (this.rafId) cancelAnimationFrame(this.rafId);
+    this.canvas.removeEventListener("pointerdown", this.handleCanvasPointerDown);
+    this.canvas.removeEventListener("pointerup", this.handleCanvasPointerUp);
     this.resizeObserver?.disconnect();
     this.controls?.dispose();
     this.diffuseTexture?.dispose();
