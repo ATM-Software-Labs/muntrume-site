@@ -336,8 +336,8 @@ export const QUICK_SLOT_ASSETS: QuickSlotAsset[] = [
   },
   {
     id: "slot-aero-labs",
-    label: "AERO LABS Composites",
-    shortLabel: "Aero Labs",
+    label: "Brembo Braking Systems",
+    shortLabel: "Brembo",
     category: "sponsor",
     kind: "builtin",
     assetId: "tech-aero-labs",
@@ -345,8 +345,8 @@ export const QUICK_SLOT_ASSETS: QuickSlotAsset[] = [
   },
   {
     id: "slot-apex-tires",
-    label: "APEX Compound Tires",
-    shortLabel: "Apex Tires",
+    label: "Michelin Motorsport",
+    shortLabel: "Michelin",
     category: "sponsor",
     kind: "builtin",
     assetId: "tech-slick-grip",
@@ -354,8 +354,8 @@ export const QUICK_SLOT_ASSETS: QuickSlotAsset[] = [
   },
   {
     id: "slot-telemetry-pro",
-    label: "TELEMETRY PRO Data",
-    shortLabel: "Telemetría+",
+    label: "Garage 61 Telemetry",
+    shortLabel: "Garage 61",
     category: "sponsor",
     kind: "builtin",
     assetId: "tech-telemetry-pro",
@@ -363,8 +363,8 @@ export const QUICK_SLOT_ASSETS: QuickSlotAsset[] = [
   },
   {
     id: "slot-octane-fuel",
-    label: "OCTANE 102 Race Fuel",
-    shortLabel: "Octane 102",
+    label: "Mobil 1 Racing Oils",
+    shortLabel: "Mobil 1",
     category: "sponsor",
     kind: "builtin",
     assetId: "tech-race-fuel",

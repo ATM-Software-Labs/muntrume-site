@@ -133,8 +133,8 @@ const canonical = "https://skins.muntru.me/";
       <!-- Quick View & Export Controls -->
       <div class="sk-top-actions">
         <div class="sk-seg" role="tablist" aria-label="Vista principal">
-          <button type="button" data-view-mode="3d">3D</button>
-          <button type="button" data-view-mode="uv" class="is-active">UV 2D</button>
+          <button type="button" data-view-mode="3d" class="is-active">3D</button>
+          <button type="button" data-view-mode="uv">UV 2D</button>
           <button type="button" data-view-mode="showroom">GT</button>
           <button type="button" data-view-mode="spec">Spec</button>
         </div>
@@ -658,11 +658,14 @@ const canonical = "https://skins.muntru.me/";
           </div>
 
           <!-- Quick Action Row -->
+          <button type="button" id="skOpenSponsorsModalBtn" class="sk-btn sk-btn-primary sk-btn-sm" style="width:100%;">
+            ✓ Sponsors iRacing (40 marcas · Checkboxes)
+          </button>
           <div class="sk-finish-grid">
-            <button type="button" id="skQuickAddMmtLogoBtn" class="sk-btn sk-btn-sm sk-btn-primary">+ Logo MMT</button>
+            <button type="button" id="skQuickAddMmtLogoBtn" class="sk-btn sk-btn-sm">+ Logo MMT</button>
             <button type="button" id="skQuickAddWebBtn" class="sk-btn sk-btn-sm">+ muntru.me</button>
             <label class="sk-btn sk-btn-sm" style="cursor:pointer;">
-              + Sponsor
+              + Subir Logo
               <input id="skUploadLogoInput" type="file" accept=".png,.svg,.webp" class="sk-hidden" />
             </label>
           </div>
@@ -949,6 +952,38 @@ const canonical = "https://skins.muntru.me/";
           <div id="skGeminiOutput"></div>
         </div>
       </aside>
+    </div>
+
+    <!-- Sponsors iRacing Checkbox Selector Modal -->
+    <div id="skSponsorsModal" class="sk-modal-backdrop sk-hidden" role="dialog" aria-modal="true" aria-labelledby="skSponsorsModalTitle">
+      <div class="sk-modal-card">
+        <div class="sk-modal-head">
+          <div>
+            <h2 id="skSponsorsModalTitle">Sponsors para iRacing</h2>
+            <p class="sk-help" style="margin:2px 0 0;font-size:11px;">Marca o desmarca marcas reales de motorsport y simracing para colocarlas al instante en UV 2D y 3D.</p>
+          </div>
+          <div class="sk-row" style="gap:6px;">
+            <span id="skSponsorsCountBadge" class="sk-tag">0 activos</span>
+            <button type="button" id="skCloseSponsorsModalBtn" class="sk-btn sk-btn-sm">Cerrar ✕</button>
+          </div>
+        </div>
+        <div class="sk-row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <input id="skSponsorsSearch" type="search" class="sk-input" placeholder="Buscar Michelin, Mobil 1, Brembo, Fanatec, Rolex..." style="flex:1;min-width:200px;" />
+          <label class="sk-btn sk-btn-sm" style="cursor:pointer;">
+            + Subir logo propio
+            <input id="skSponsorsUploadProxy" type="file" accept=".png,.svg,.webp" class="sk-hidden" />
+          </label>
+        </div>
+        <div id="skSponsorsCatTabs" class="sk-row" style="gap:5px;flex-wrap:wrap;margin-bottom:10px;">
+          <button type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-sponsor-cat="all">Todos</button>
+          <button type="button" class="sk-btn sk-btn-sm" data-sponsor-cat="tires">Neumáticos</button>
+          <button type="button" class="sk-btn sk-btn-sm" data-sponsor-cat="fuel">Combustible</button>
+          <button type="button" class="sk-btn sk-btn-sm" data-sponsor-cat="parts">Frenos &amp; Equipo</button>
+          <button type="button" class="sk-btn sk-btn-sm" data-sponsor-cat="simracing">SimRacing</button>
+          <button type="button" class="sk-btn sk-btn-sm" data-sponsor-cat="lifestyle">Tech &amp; Relojes</button>
+        </div>
+        <div id="skSponsorsCheckGrid" class="sk-sponsors-grid"></div>
+      </div>
     </div>
 
     <footer aria-label="Aviso legal y propiedad intelectual de Skins Studio" class="sk-compact-footer">

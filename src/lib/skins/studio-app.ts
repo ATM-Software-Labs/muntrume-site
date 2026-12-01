@@ -20,6 +20,12 @@ import {
 import { renderShowroomCarView, type ShowroomAngle } from "./car-showroom-view";
 import { BRAND_DECALS, SERIES_DECALS, TEAM_DECALS, type LibraryDecalItem } from "./decals-library";
 import {
+  IRACING_SPONSORS_CATALOG,
+  buildSponsorSvgDataUrl,
+  type IracingSponsorItem,
+  type SponsorCategory,
+} from "./sponsors-catalog";
+import {
   MMT_TEAM_PRESETS,
   QUICK_SLOT_ASSETS,
   SLOT_DECAL_PREFIX,
@@ -135,7 +141,7 @@ export function initSkinsStudio(): void {
   if (!root) return;
 
   let state: SkinDesignState = loadActiveDesign();
-  let viewMode: ViewMode = "uv";
+  let viewMode: ViewMode = "3d";
   let showroomAngle: ShowroomAngle = "side";
   let rightTab: RightTab = "design";
   let loadedTemplate: LoadedTemplate | null = null;
@@ -2037,6 +2043,152 @@ export function initSkinsStudio(): void {
     const v = Number(glReflRange.value) || 1.45;
     glEngine.setReflectionIntensity(v);
     if (glReflVal) glReflVal.textContent = `${v.toFixed(2)}×`;
+  });
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // Real iRacing Sponsors Checkbox Modal (auto-places & removes on UV + 3D)
+  // ───────────────────────────────────────────────────────────────────────────
+  const sponsorsModal = byId<HTMLElement>("skSponsorsModal");
+  const sponsorsGrid = byId<HTMLElement>("skSponsorsCheckGrid");
+  const sponsorsSearch = byId<HTMLInputElement>("skSponsorsSearch");
+  const sponsorsCountBadge = byId<HTMLElement>("skSponsorsCountBadge");
+  let activeSponsorCat: SponsorCategory | "all" = "all";
+
+  const ZONE_FRIENDLY_NAME: Record<string, string> = {
+    hood: "Capó",
+    roof: "Techo",
+    leftSide: "Laterales L/R",
+    rightSide: "Lateral Der.",
+    rearWing: "Alerón Trasero",
+    frontBumper: "Paragolpes Del.",
+    rearBumper: "Paragolpes Tras.",
+  };
+
+  const sponsorDecalIdPrefix = (spId: string) => `irsp_${spId}_`;
+
+  const isSponsorChecked = (spId: string): boolean =>
+    state.decals.some((d) => d.id.startsWith(sponsorDecalIdPrefix(spId)));
+
+  const toggleSponsorOnSkin = (sp: IracingSponsorItem, checked: boolean) => {
+    const prefix = sponsorDecalIdPrefix(sp.id);
+    if (!checked) {
+      state.decals = state.decals.filter((d) => !d.id.startsWith(prefix));
+      pushUndoSnapshot();
+      renderDecalList();
+      renderDecalEditor();
+      scheduleRender();
+      setStatus(`Sponsor ${sp.name} quitado del diseño.`, "neutral");
+      return;
+    }
+    // Avoid duplicates
+    state.decals = state.decals.filter((d) => !d.id.startsWith(prefix));
+    const inkColor = "#ffffff";
+    const dataUrl = buildSponsorSvgDataUrl(sp, inkColor);
+
+    const placeZone = (zoneKey: ZoneKey, suffix: string, extraOffsetY = 0) => {
+      const z = state.zones[zoneKey] || state.zones.hood;
+      const rot = zoneKey === "rightSide" ? 180 : 0;
+      const decal: DecalLayer = {
+        id: `${prefix}${suffix}`,
+        name: `${sp.name} (${ZONE_FRIENDLY_NAME[zoneKey] || zoneKey})`,
+        kind: "custom",
+        dataUrl,
+        color: inkColor,
+        x: Math.max(0.05, Math.min(0.95, z.x + z.w * 0.5)),
+        y: Math.max(0.05, Math.min(0.95, z.y + z.h * (0.5 + extraOffsetY))),
+        scale: sp.defaultScale,
+        rotation: rot,
+        opacity: 1,
+        mirrorX: false,
+      };
+      state.decals.push(decal);
+    };
+
+    const existingCount = state.decals.filter((d) => d.id.startsWith("irsp_")).length;
+    const slotOffset = ((existingCount % 3) - 1) * 0.16;
+
+    if (sp.mirrorSides && (sp.suggestedZone === "leftSide" || sp.suggestedZone === "frontBumper")) {
+      placeZone("leftSide", "L", slotOffset);
+      placeZone("rightSide", "R", -slotOffset);
+    } else {
+      placeZone(sp.suggestedZone, "main", slotOffset * 0.6);
+    }
+
+    pushUndoSnapshot();
+    renderDecalList();
+    renderDecalEditor();
+    scheduleRender();
+    setStatus(`Sponsor ${sp.name} añadido en ${ZONE_FRIENDLY_NAME[sp.suggestedZone] || sp.suggestedZone}.`, "ok");
+  };
+
+  const renderSponsorsCheckboxGrid = () => {
+    if (!sponsorsGrid) return;
+    const q = (sponsorsSearch?.value || "").trim().toLowerCase();
+    const activeTotal = IRACING_SPONSORS_CATALOG.filter((sp) => isSponsorChecked(sp.id)).length;
+    if (sponsorsCountBadge) {
+      sponsorsCountBadge.textContent = `${activeTotal} activo${activeTotal === 1 ? "" : "s"}`;
+    }
+    const items = IRACING_SPONSORS_CATALOG.filter((sp) => {
+      if (activeSponsorCat !== "all" && sp.category !== activeSponsorCat) return false;
+      if (q && !`${sp.name} ${sp.subtitle || ""} ${sp.category}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    sponsorsGrid.innerHTML = "";
+    for (const sp of items) {
+      const checked = isSponsorChecked(sp.id);
+      const label = document.createElement("label");
+      label.className = `sk-sponsor-check${checked ? " is-checked" : ""}`;
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = checked;
+      cb.addEventListener("change", () => {
+        toggleSponsorOnSkin(sp, cb.checked);
+        label.classList.toggle("is-checked", cb.checked);
+        const total = IRACING_SPONSORS_CATALOG.filter((s) => isSponsorChecked(s.id)).length;
+        if (sponsorsCountBadge) sponsorsCountBadge.textContent = `${total} activo${total === 1 ? "" : "s"}`;
+      });
+      const meta = document.createElement("span");
+      meta.className = "sk-sponsor-check__meta";
+      const strong = document.createElement("strong");
+      strong.textContent = sp.name;
+      const sub = document.createElement("span");
+      sub.textContent = `${sp.subtitle || sp.category} · ${ZONE_FRIENDLY_NAME[sp.suggestedZone] || sp.suggestedZone}`;
+      meta.append(strong, sub);
+      label.append(cb, meta);
+      sponsorsGrid.appendChild(label);
+    }
+  };
+
+  byId<HTMLButtonElement>("skOpenSponsorsModalBtn")?.addEventListener("click", () => {
+    renderSponsorsCheckboxGrid();
+    sponsorsModal?.classList.remove("sk-hidden");
+  });
+  byId<HTMLButtonElement>("skCloseSponsorsModalBtn")?.addEventListener("click", () => {
+    sponsorsModal?.classList.add("sk-hidden");
+  });
+  sponsorsModal?.addEventListener("click", (e) => {
+    if (e.target === sponsorsModal) sponsorsModal.classList.add("sk-hidden");
+  });
+  sponsorsSearch?.addEventListener("input", renderSponsorsCheckboxGrid);
+  document.querySelectorAll<HTMLButtonElement>("[data-sponsor-cat]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeSponsorCat = (btn.dataset.sponsorCat || "all") as SponsorCategory | "all";
+      document.querySelectorAll<HTMLButtonElement>("[data-sponsor-cat]").forEach((b) =>
+        b.classList.toggle("sk-btn-primary", b === btn),
+      );
+      renderSponsorsCheckboxGrid();
+    });
+  });
+  byId<HTMLInputElement>("skSponsorsUploadProxy")?.addEventListener("change", (e) => {
+    const proxyInput = e.currentTarget as HTMLInputElement;
+    const realInput = byId<HTMLInputElement>("skUploadLogoInput");
+    if (proxyInput.files && proxyInput.files.length > 0 && realInput) {
+      const dt = new DataTransfer();
+      dt.items.add(proxyInput.files[0]);
+      realInput.files = dt.files;
+      realInput.dispatchEvent(new Event("change"));
+      sponsorsModal?.classList.add("sk-hidden");
+    }
   });
   async function handleLocal3dModelFile(file: File): Promise<void> {
     const lower = file.name.toLowerCase();

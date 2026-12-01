@@ -633,30 +633,30 @@ export const BUILTIN_DECALS: BuiltinDecalAsset[] = [
     svg: (c) =>
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 90"><rect x="4" y="8" width="96" height="74" rx="8" fill="#ef4444"/><text x="52" y="60" text-anchor="middle" fill="#ffffff" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="42">24H</text><text x="118" y="44" fill="${c}" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="28" letter-spacing="3">ENDURANCE</text><text x="118" y="72" fill="#00e699" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="20" letter-spacing="4">MOTORSPORT</text></svg>`,
   },
-  // Clean original technical motorsport sponsors
+  // Real motorsport & simracing technical sponsors (replaces legacy fictitious placeholders)
   {
     id: "tech-aero-labs",
-    label: "AERO LABS Composites",
+    label: "Brembo Braking Systems",
     svg: (c) =>
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 84"><polygon points="10,66 48,18 76,18 38,66" fill="#00e699"/><polygon points="48,66 86,18 106,18 68,66" fill="${c}"/><text x="116" y="47" fill="${c}" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="36" letter-spacing="3">AERO LABS</text><text x="118" y="70" fill="#94a3b8" font-family="Inter,Arial,sans-serif" font-weight="700" font-size="16" letter-spacing="5">CARBON COMPOSITES</text></svg>`,
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 84"><rect x="6" y="14" width="44" height="56" rx="8" fill="#dc2626"/><text x="28" y="54" text-anchor="middle" fill="#ffffff" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="32">b</text><text x="64" y="48" fill="${c}" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="38" letter-spacing="2">brembo</text><text x="66" y="70" fill="#ef4444" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="14" letter-spacing="4">BRAKING SYSTEMS</text></svg>`,
   },
   {
     id: "tech-slick-grip",
-    label: "APEX Compound Tires",
+    label: "Michelin Motorsport",
     svg: (c) =>
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 84"><rect x="6" y="14" width="38" height="56" rx="6" fill="#facc15"/><text x="25" y="54" text-anchor="middle" fill="#090b0f" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="32">A</text><text x="58" y="48" fill="${c}" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="34" letter-spacing="2">APEX COMPOUND</text><text x="60" y="70" fill="#facc15" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="15" letter-spacing="5">RACING SLICKS</text></svg>`,
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 84"><rect x="6" y="14" width="44" height="56" rx="8" fill="#003da5"/><text x="28" y="54" text-anchor="middle" fill="#facc15" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="30">M</text><text x="64" y="48" fill="${c}" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="36" letter-spacing="2">MICHELIN</text><text x="66" y="70" fill="#facc15" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="14" letter-spacing="5">MOTORSPORT</text></svg>`,
   },
   {
     id: "tech-telemetry-pro",
-    label: "TELEMETRY PRO Data",
+    label: "Garage 61 Telemetry",
     svg: (c) =>
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 84"><polyline points="12,56 32,56 44,24 58,64 72,38 92,38" fill="none" stroke="#38bdf8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><text x="108" y="47" fill="${c}" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="31" letter-spacing="2">TELEMETRY PRO</text><text x="110" y="70" fill="#38bdf8" font-family="Inter,Arial,sans-serif" font-weight="700" font-size="15" letter-spacing="4">LIVE RACE DATA</text></svg>`,
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 84"><rect x="6" y="14" width="52" height="56" rx="8" fill="#00e699"/><text x="32" y="54" text-anchor="middle" fill="#05120d" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="28">61</text><text x="72" y="48" fill="${c}" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="34" letter-spacing="2">GARAGE 61</text><text x="74" y="70" fill="#00e699" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="14" letter-spacing="4">IRACING TELEMETRY</text></svg>`,
   },
   {
     id: "tech-race-fuel",
-    label: "OCTANE 102 Race Fuel",
+    label: "Mobil 1 Racing Oils",
     svg: (c) =>
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 84"><rect x="8" y="14" width="96" height="56" rx="8" fill="#f97316"/><text x="56" y="54" text-anchor="middle" fill="#ffffff" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="34">102</text><text x="118" y="48" fill="${c}" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="34" letter-spacing="3">OCTANE</text><text x="120" y="70" fill="#f97316" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="15" letter-spacing="5">RACING FUEL</text></svg>`,
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 84"><rect x="8" y="14" width="54" height="56" rx="8" fill="#0f172a" stroke="#ef4444" stroke-width="3"/><text x="35" y="54" text-anchor="middle" fill="#ef4444" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="34">1</text><text x="76" y="48" fill="${c}" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="36" letter-spacing="2">Mobil 1</text><text x="78" y="70" fill="#ef4444" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="14" letter-spacing="5">RACING OILS</text></svg>`,
   },
   // Clean National Flags for roof/door pilot strip
   {

@@ -475,6 +475,47 @@ function createSpeedformSurfaceGeometry(): THREE.BufferGeometry {
   return geo;
 }
 
+export interface Model3dConfig {
+  targetLength: number;
+  fov: number;
+  cameraPos: [number, number, number];
+  targetY: number;
+  maxDistance?: number;
+}
+
+export const MODEL_CONFIGS: Record<string, Model3dConfig> = {
+  mclaren720sgt3: { targetLength: 4.58, fov: 34, cameraPos: [3.85, 1.48, 4.15], targetY: 0.56 },
+  ferrari296gt3: { targetLength: 4.56, fov: 34, cameraPos: [3.85, 1.48, 4.12], targetY: 0.56 },
+  mercedesamgevogt3: { targetLength: 4.74, fov: 35, cameraPos: [4.0, 1.52, 4.25], targetY: 0.58 },
+  porsche992rgt3: { targetLength: 4.62, fov: 34, cameraPos: [3.88, 1.52, 4.16], targetY: 0.58 },
+  bmwm4gt3: { targetLength: 4.82, fov: 35, cameraPos: [4.05, 1.56, 4.3], targetY: 0.60 },
+  lamborghinievogt3: { targetLength: 4.55, fov: 34, cameraPos: [3.85, 1.45, 4.10], targetY: 0.54 },
+  fordmustanggt3: { targetLength: 4.80, fov: 35, cameraPos: [4.02, 1.55, 4.28], targetY: 0.58 },
+  audir8lmsevo2gt3: { targetLength: 4.56, fov: 34, cameraPos: [3.85, 1.46, 4.12], targetY: 0.55 },
+  corvettec8gt3: { targetLength: 4.63, fov: 34, cameraPos: [3.9, 1.48, 4.15], targetY: 0.55 },
+  porsche963gtp: { targetLength: 5.05, fov: 35, cameraPos: [4.25, 1.50, 4.45], targetY: 0.52 },
+  ferrari499p: { targetLength: 5.05, fov: 35, cameraPos: [4.25, 1.50, 4.45], targetY: 0.52 },
+  cadillacvseriesrgtp: { targetLength: 5.05, fov: 35, cameraPos: [4.25, 1.50, 4.45], targetY: 0.52 },
+  formulair04: { targetLength: 4.30, fov: 34, cameraPos: [3.65, 1.38, 3.85], targetY: 0.48 },
+  dallaraf3: { targetLength: 4.35, fov: 34, cameraPos: [3.70, 1.40, 3.90], targetY: 0.48 },
+  superformulalights324: { targetLength: 4.55, fov: 34, cameraPos: [3.85, 1.42, 4.05], targetY: 0.50 },
+  "nascar-nextgen": { targetLength: 4.90, fov: 36, cameraPos: [4.15, 1.62, 4.40], targetY: 0.62 },
+  default_gt3: { targetLength: 4.60, fov: 34, cameraPos: [3.90, 1.50, 4.18], targetY: 0.56 },
+  default_gtp: { targetLength: 5.00, fov: 35, cameraPos: [4.20, 1.50, 4.42], targetY: 0.52 },
+  default_formula: { targetLength: 4.35, fov: 34, cameraPos: [3.70, 1.40, 3.90], targetY: 0.48 },
+};
+
+function resolveModelConfig(filename: string, category: CarBodyCategory): Model3dConfig {
+  const key = filename.toLowerCase().replace(/^.*\//, "").replace(/\.(glb|gltf|obj).*$/i, "").replace(/-v\d+$/, "");
+  if (MODEL_CONFIGS[key]) return MODEL_CONFIGS[key];
+  for (const [slug, cfg] of Object.entries(MODEL_CONFIGS)) {
+    if (!slug.startsWith("default_") && key.includes(slug)) return cfg;
+  }
+  if (category === "gtp") return MODEL_CONFIGS.default_gtp;
+  if (category === "formula") return MODEL_CONFIGS.default_formula;
+  return MODEL_CONFIGS.default_gt3;
+}
+
 export class WebGLPreviewEngine {
   private canvas: HTMLCanvasElement;
   private renderer: THREE.WebGLRenderer | null = null;
@@ -512,6 +553,10 @@ export class WebGLPreviewEngine {
   private reflectionIntensity = 1.45;
   private showroomFloorMat: THREE.MeshStandardMaterial | null = null;
   private contactShadowMesh: THREE.Mesh | null = null;
+  private lastCssW = 0;
+  private lastCssH = 0;
+  private resizeObserver: ResizeObserver | null = null;
+  private activeModelConfig: Model3dConfig = MODEL_CONFIGS.default_gt3;
 
   private createShowroomFloorTexture(): THREE.CanvasTexture {
     const c = document.createElement("canvas");
@@ -702,6 +747,12 @@ export class WebGLPreviewEngine {
 
       this.setLightingPreset("noon");
       this.buildAutomotiveSpeedform();
+      if (typeof ResizeObserver !== "undefined" && this.canvas.parentElement) {
+        this.resizeObserver = new ResizeObserver(() => {
+          this.syncViewportSize();
+        });
+        this.resizeObserver.observe(this.canvas.parentElement);
+      }
       this.startLoop();
     } catch {
       this.renderer = null;
@@ -1161,16 +1212,19 @@ export class WebGLPreviewEngine {
     });
     const root = gltf.scene;
 
-    // Normalize scale to ~4.5m and center strictly at (0, 0, 0) resting on y = 0
+    const modelCfg = resolveModelConfig(filename, this.currentCategory);
+    this.activeModelConfig = modelCfg;
+
+    // Normalize scale uniformly (1:1:1 aspect ratio preserved) and center strictly at X/Z = 0, resting on y = 0
     const rawBox = new THREE.Box3().setFromObject(root);
     const size = new THREE.Vector3();
     const center = new THREE.Vector3();
     rawBox.getSize(size);
     rawBox.getCenter(center);
     const maxSpan = Math.max(size.x, size.y, size.z) || 1;
-    const scale = 4.5 / maxSpan;
-    root.scale.setScalar(scale);
-    root.position.set(-center.x * scale, -rawBox.min.y * scale, -center.z * scale);
+    const uniformScale = modelCfg.targetLength / maxSpan;
+    root.scale.setScalar(uniformScale);
+    root.position.set(-center.x * uniformScale, -rawBox.min.y * uniformScale, -center.z * uniformScale);
     root.updateMatrixWorld(true);
 
     const finalBox = new THREE.Box3().setFromObject(root);
@@ -1180,11 +1234,26 @@ export class WebGLPreviewEngine {
     const cleanBox = new THREE.Box3().setFromObject(root);
     if (!cleanBox.isEmpty()) {
       const cleanCenter = new THREE.Vector3();
+      const cleanSize = new THREE.Vector3();
       cleanBox.getCenter(cleanCenter);
+      cleanBox.getSize(cleanSize);
       root.position.x -= cleanCenter.x;
       root.position.y -= cleanBox.min.y;
       root.position.z -= cleanCenter.z;
       root.updateMatrixWorld(true);
+      if (this.contactShadowMesh) {
+        this.contactShadowMesh.scale.set(
+          Math.max(0.75, (cleanSize.x * 1.24) / 5.6),
+          Math.max(0.75, (cleanSize.z * 1.24) / 3.1),
+          1,
+        );
+      }
+    }
+    if (this.camera && this.controls) {
+      this.camera.fov = modelCfg.fov;
+      this.camera.updateProjectionMatrix();
+      this.controls.target.set(0, modelCfg.targetY, 0);
+      this.controls.update();
     }
 
     // Apply live paint ONLY to exterior bodywork panels; refine non-paintable zones into crisp motorsport PBR
@@ -1435,21 +1504,32 @@ export class WebGLPreviewEngine {
     return this.meshLabel;
   }
 
-  public render(): void {
-    if (!this.renderer || !this.scene || !this.camera) return;
-    const rect = this.canvas.getBoundingClientRect();
-    const w = Math.max(300, Math.round(rect.width));
-    const h = Math.max(240, Math.round(rect.height));
-    if (this.canvas.width !== w || this.canvas.height !== h) {
+  public syncViewportSize(): void {
+    if (!this.renderer || !this.camera) return;
+    const host = this.canvas.parentElement || this.canvas;
+    const rect = host.getBoundingClientRect();
+    const w = Math.round(rect.width);
+    const h = Math.round(rect.height);
+    if (w < 40 || h < 40) return;
+    if (w !== this.lastCssW || h !== this.lastCssH) {
+      this.lastCssW = w;
+      this.lastCssH = h;
       this.renderer.setSize(w, h, false);
       this.camera.aspect = w / h;
       this.camera.updateProjectionMatrix();
+      this.needsRender = true;
     }
+  }
+
+  public render(): void {
+    if (!this.renderer || !this.scene || !this.camera) return;
+    this.syncViewportSize();
     this.renderer.render(this.scene, this.camera);
   }
 
   public dispose(): void {
     if (this.rafId) cancelAnimationFrame(this.rafId);
+    this.resizeObserver?.disconnect();
     this.controls?.dispose();
     this.diffuseTexture?.dispose();
     this.carbonBumpTexture?.dispose();
