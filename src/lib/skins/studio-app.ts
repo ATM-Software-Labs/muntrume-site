@@ -843,18 +843,23 @@ export function initSkinsStudio(): void {
     }, 600);
   }
 
-  async function runRenderFrame(): Promise<void> {
+  async function safeRenderAll(): Promise<void> {
     if (isRendering) {
       renderQueued = true;
       return;
     }
     isRendering = true;
     try {
-      const psdPatCanvas = getActivePsdPatternCanvas();
+      let psdPatCanvas: HTMLCanvasElement | null = null;
+      try {
+        psdPatCanvas = getActivePsdPatternCanvas();
+      } catch {
+        psdPatCanvas = null;
+      }
+
       if (viewMode === "showroom") {
         await renderShowroomCarView(showroomCanvas, state, showroomAngle);
       } else if (viewMode === "uv") {
-        // Adaptive live UV preview: 512px on mobile/low-end, 1024px on desktop (exports always 2048px / 4096px)
         await renderSkinToCanvas(uvCanvas, state, {
           size: isLowPowerDevice ? 512 : 1024,
           templateCanvas: loadedTemplate?.wireframeCanvas ?? loadedTemplate?.canvas ?? kitWireframeCanvas ?? workerWireframeCanvas,
@@ -874,7 +879,6 @@ export function initSkinsStudio(): void {
         renderSpecMapToCanvas(uvCanvas, state, isLowPowerDevice ? 256 : 512);
         applyUvTransform();
       } else if (viewMode === "3d") {
-        // Adaptive live 3D texture: 512px on mobile/low-end, 1024px on desktop (exports always 2048px / 4096px)
         await renderSkinToCanvas(offscreenTexture, state, {
           size: isLowPowerDevice ? 512 : 1024,
           partsOverlayCanvas: null,
@@ -882,17 +886,28 @@ export function initSkinsStudio(): void {
           forExport: true,
           for3dPreview: true,
         });
-        renderSpecMapToCanvas(sharedOffscreenSpec, state, liveSpecDim);
-        glEngine.updateTexture(
-          offscreenTexture,
-          state.spec.metallic,
-          state.spec.roughness,
-          sharedOffscreenSpec,
-          state.spec.clearcoat,
-          state.spec.carbonAccent || state.spec.finish === "carbon",
-        );
-        const notice = byId<HTMLElement>("skGlNotice");
-        if (notice) notice.textContent = glEngine.getMeshLabel();
+        try {
+          renderSpecMapToCanvas(sharedOffscreenSpec, state, liveSpecDim);
+        } catch {
+          // Non-fatal Spec Map failure — keep diffuse paint 100% responsive
+        }
+        try {
+          glEngine.updateTexture(
+            offscreenTexture,
+            state.spec.metallic,
+            state.spec.roughness,
+            sharedOffscreenSpec,
+            state.spec.clearcoat,
+            state.spec.carbonAccent || state.spec.finish === "carbon",
+          );
+          const notice = byId<HTMLElement>("skGlNotice");
+          if (notice) notice.textContent = glEngine.getMeshLabel();
+        } catch {
+          const notice = byId<HTMLElement>("skGlNotice");
+          if (notice) {
+            notice.textContent = "Visor 3D en respaldo seguro · UV 2D, GT, Spec, colores y exportación .TGA siguen 100 % operativos.";
+          }
+        }
       }
     } catch (err) {
       setStatus(err instanceof Error ? err.message : "Error al renderizar lienzo", "err");
@@ -900,17 +915,21 @@ export function initSkinsStudio(): void {
       isRendering = false;
       if (renderQueued) {
         renderQueued = false;
-        requestAnimationFrame(() => void runRenderFrame());
+        requestAnimationFrame(() => void safeRenderAll());
       }
     }
   }
 
   function scheduleRender(): void {
-    schedulePersistState();
+    try {
+      schedulePersistState();
+    } catch {
+      // Never block render if storage quota is full
+    }
     if (renderTimer !== null) return;
     renderTimer = window.setTimeout(() => {
       renderTimer = null;
-      requestAnimationFrame(() => void runRenderFrame());
+      requestAnimationFrame(() => void safeRenderAll());
     }, isLowPowerDevice ? 95 : 16);
   }
 
@@ -5165,16 +5184,20 @@ export function initSkinsStudio(): void {
   });
   syncLayerGroupButtons();
 
-  // Full 1 Hz WebGL Telemetry HUD (FPS, Frametime, CPU ms, Cores, GPU, Draw Calls, Tris, VRAM, RAM, Idle state)
+  // Full 1 Hz WebGL Telemetry HUD (isolated try/catch so metrics never block main thread)
   const telemetryHud = byId<HTMLElement>("skGlTelemetryHud");
   if (telemetryHud) {
     window.setInterval(() => {
       if (!vaultAuthenticated || viewMode !== "3d") return;
-      const snap = glEngine.getTelemetrySnapshot(state.resolution);
-      const stateTag = snap.isIdle ? "Idle GPU" : `${snap.fps} FPS`;
-      const ramPart = snap.ramMb !== null ? ` · RAM ${snap.ramMb}M` : "";
-      telemetryHud.textContent = `${stateTag} · ${snap.frameTimeMs}ms (CPU ${snap.cpuMs}ms · ${snap.cores}c) · ${snap.drawCalls}dc/${Math.round(snap.triangles / 1000)}k△ · VRAM ~${snap.vramMb}M${ramPart}`;
-      telemetryHud.title = `GPU: ${snap.gpu} · ${snap.cores} hilos · ${snap.drawCalls} draw calls · ${snap.triangles.toLocaleString()} triángulos`;
+      try {
+        const snap = glEngine.getTelemetrySnapshot(state.resolution);
+        const stateTag = snap.isIdle ? "Idle GPU" : `${snap.fps} FPS`;
+        const ramPart = snap.ramMb !== null ? ` · RAM ${snap.ramMb}M` : "";
+        telemetryHud.textContent = `${stateTag} · ${snap.frameTimeMs}ms (CPU ${snap.cpuMs}ms · ${snap.cores}c) · ${snap.drawCalls}dc/${Math.round(snap.triangles / 1000)}k△ · VRAM ~${snap.vramMb}M${ramPart}`;
+        telemetryHud.title = `GPU: ${snap.gpu} · ${snap.cores} hilos · ${snap.drawCalls} draw calls · ${snap.triangles.toLocaleString()} triángulos`;
+      } catch {
+        // Non-fatal telemetry failure
+      }
     }, 1000);
   }
 

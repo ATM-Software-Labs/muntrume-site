@@ -1029,6 +1029,14 @@
   text-overflow: ellipsis;
 }
 
+.sk-gl-overlay {
+  pointer-events: none;
+}
+
+.sk-gl-overlay > * {
+  pointer-events: auto;
+}
+
 .sk-hidden {
   display: none !important;
 }

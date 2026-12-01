@@ -1095,6 +1095,23 @@ const skinsSeoSchema = {
 
   <script>
     import { initSkinsStudio } from "../../lib/skins/studio-app";
+    const APP_BUILD_VERSION = "mmt-skins-2026-12-01-v6";
+    try {
+      const prevVer = localStorage.getItem("sk_app_build_version");
+      if (prevVer && prevVer !== APP_BUILD_VERSION && !sessionStorage.getItem("sk_ver_reloaded")) {
+        localStorage.setItem("sk_app_build_version", APP_BUILD_VERSION);
+        sessionStorage.setItem("sk_ver_reloaded", "1");
+        if (typeof caches !== "undefined") {
+          caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k)))).finally(() => window.location.reload());
+        } else {
+          window.location.reload();
+        }
+      } else {
+        localStorage.setItem("sk_app_build_version", APP_BUILD_VERSION);
+      }
+    } catch {
+      // Ignore storage errors
+    }
     window.addEventListener("vite:preloadError", (event) => {
       event.preventDefault();
       if (!sessionStorage.getItem("sk_preload_reloaded")) {
@@ -1102,10 +1119,17 @@ const skinsSeoSchema = {
         window.location.reload();
       }
     });
+    const boot = () => {
+      try {
+        initSkinsStudio();
+      } catch (err) {
+        console.error("[MMT Skins Studio] Boot error:", err);
+      }
+    };
     if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", () => initSkinsStudio(), { once: true });
+      document.addEventListener("DOMContentLoaded", boot, { once: true });
     } else {
-      initSkinsStudio();
+      boot();
     }
   </script>
 </Layout>
