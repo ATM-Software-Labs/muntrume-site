@@ -1284,11 +1284,36 @@ export function initSkinsStudio(): void {
       return;
     }
 
+    const VISIBLE_ZONES: Array<{ key: ZoneKey; label: string }> = [
+      { key: "hood", label: "Capó" },
+      { key: "roof", label: "Techo" },
+      { key: "leftSide", label: "Lateral Izq." },
+      { key: "rightSide", label: "Lateral Der." },
+      { key: "rearWing", label: "Alerón Trasero" },
+      { key: "frontBumper", label: "Parachoques Delantero" },
+      { key: "rearBumper", label: "Parachoques Trasero" },
+    ];
+    const currentZoneEntry = VISIBLE_ZONES.find(({ key }) => {
+      const z = state.zones[key];
+      return z && decal.x >= z.x && decal.x <= z.x + z.w && decal.y >= z.y && decal.y <= z.y + z.h;
+    });
+    const scaleUiPct = Math.max(10, Math.min(300, Math.round((decal.scale / 0.25) * 100)));
+
     box.innerHTML = `
+      <div class="sk-row" style="gap:5px;margin-bottom:4px;">
+        <select id="skDecZoneSelect" class="sk-select" style="flex:1;font-size:11px;" aria-label="Zona visible del logo">
+          <option value="">Zona libre (${Math.round(decal.x * 100)}%, ${Math.round(decal.y * 100)}%)</option>
+          ${VISIBLE_ZONES.map((z) => `<option value="${z.key}" ${currentZoneEntry?.key === z.key ? "selected" : ""}>Zona: ${z.label}</option>`).join("")}
+        </select>
+      </div>
+      <div class="sk-row" style="gap:5px;margin-bottom:4px;">
+        <button type="button" id="skDecScaleDown" class="sk-btn sk-btn-sm" style="flex:1;" title="Hacer más pequeño (-)">− Más pequeño</button>
+        <button type="button" id="skDecScaleUp" class="sk-btn sk-btn-sm sk-btn-primary" style="flex:1;" title="Hacer más grande (+)">+ Más grande</button>
+      </div>
       <div class="sk-grid-2">
         <label class="sk-label">X (${Math.round(decal.x * 100)}%)<input id="skDecX" type="range" min="2" max="98" value="${Math.round(decal.x * 100)}" /></label>
         <label class="sk-label">Y (${Math.round(decal.y * 100)}%)<input id="skDecY" type="range" min="2" max="98" value="${Math.round(decal.y * 100)}" /></label>
-        <label class="sk-label">Escala (${Math.round(decal.scale * 100)}%)<input id="skDecScale" type="range" min="4" max="55" value="${Math.round(decal.scale * 100)}" /></label>
+        <label class="sk-label">Escala (${scaleUiPct}%)<input id="skDecScale" type="range" min="10" max="300" step="2" value="${scaleUiPct}" /></label>
         <label class="sk-label">Rotación (${Math.round(decal.rotation)}°)<input id="skDecRot" type="range" min="-180" max="180" value="${Math.round(decal.rotation)}" /></label>
       </div>
       <div class="sk-finish-grid" style="margin-top:4px;">
@@ -1401,17 +1426,53 @@ export function initSkinsStudio(): void {
       setStatus("Capa duplicada en el lado opuesto con lectura natural.", "ok");
     });
 
+    byId<HTMLSelectElement>("skDecZoneSelect")?.addEventListener("change", (e) => {
+      const zKey = (e.target as HTMLSelectElement).value as ZoneKey | "";
+      if (!zKey || !state.zones[zKey]) return;
+      const z = state.zones[zKey];
+      decal.x = z.x + z.w * 0.5;
+      decal.y = z.y + z.h * 0.5;
+      decal.rotation = zKey === "rightSide" ? 180 : 0;
+      decal.scale = Math.max(0.05, Math.min(decal.scale, Math.max(z.w, z.h) * 0.78));
+      commitDecalAdjust();
+      setStatus(`Logo colocado dentro de la zona visible: ${z.label}.`, "ok");
+    });
+    byId<HTMLButtonElement>("skDecScaleDown")?.addEventListener("click", () => {
+      decal.scale = Math.max(0.025, Number((decal.scale * 0.85).toFixed(4)));
+      commitDecalAdjust();
+    });
+    byId<HTMLButtonElement>("skDecScaleUp")?.addEventListener("click", () => {
+      decal.scale = Math.min(0.75, Number((decal.scale * 1.18).toFixed(4)));
+      commitDecalAdjust();
+    });
+
+    const clampToActiveZone = () => {
+      if (!currentZoneEntry) return;
+      const z = state.zones[currentZoneEntry.key];
+      if (!z) return;
+      const padX = Math.min(z.w * 0.12, 0.02);
+      const padY = Math.min(z.h * 0.12, 0.02);
+      decal.x = Math.max(z.x + padX, Math.min(z.x + z.w - padX, decal.x));
+      decal.y = Math.max(z.y + padY, Math.min(z.y + z.h - padY, decal.y));
+    };
+
     byId<HTMLInputElement>("skDecX")?.addEventListener("input", (e) => {
       decal.x = Number((e.target as HTMLInputElement).value) / 100;
+      clampToActiveZone();
       scheduleRender();
+      glEngine.requestRender();
     });
     byId<HTMLInputElement>("skDecY")?.addEventListener("input", (e) => {
       decal.y = Number((e.target as HTMLInputElement).value) / 100;
+      clampToActiveZone();
       scheduleRender();
+      glEngine.requestRender();
     });
     byId<HTMLInputElement>("skDecScale")?.addEventListener("input", (e) => {
-      decal.scale = Number((e.target as HTMLInputElement).value) / 100;
+      const uiPct = Number((e.target as HTMLInputElement).value);
+      decal.scale = Math.max(0.025, Math.min(0.75, (uiPct / 100) * 0.25));
       scheduleRender();
+      glEngine.requestRender();
     });
     byId<HTMLInputElement>("skDecRot")?.addEventListener("input", (e) => {
       decal.rotation = Number((e.target as HTMLInputElement).value);
