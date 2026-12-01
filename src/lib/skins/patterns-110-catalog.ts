@@ -238,7 +238,7 @@ export function compilePattern116ToVectorRecipe(pat: PatternRecipe116, palette: 
       target: "full",
       color: palette.secondary,
       color2: palette.accent,
-      opacity: 0.9,
+      opacity: 0.97,
       points: [
         [Math.max(0, sx - dy * 0.5), 0],
         [1, 0],
@@ -252,7 +252,7 @@ export function compilePattern116ToVectorRecipe(pat: PatternRecipe116, palette: 
       target: "full",
       color: palette.secondary,
       color2: palette.accent,
-      opacity: 0.9,
+      opacity: 0.97,
       points: [
         [0, 0.58],
         [1, Math.max(0.25, 0.58 - dy)],
@@ -269,7 +269,7 @@ export function compilePattern116ToVectorRecipe(pat: PatternRecipe116, palette: 
       target: "full",
       color: palette.accent,
       color2: pat.pinstripeCount >= 2 ? palette.detail : undefined,
-      opacity: 0.95,
+      opacity: 1,
       strokeWidth: pat.stripeWidth,
       points: [
         [0.5, 0],
@@ -283,7 +283,7 @@ export function compilePattern116ToVectorRecipe(pat: PatternRecipe116, palette: 
       target: "leftSide",
       color: palette.accent,
       color2: palette.detail,
-      opacity: 0.95,
+      opacity: 1,
       strokeWidth: pat.stripeWidth,
       points: [
         [0.03, Math.max(0.12, Math.min(0.88, 0.68 + dy * 0.35))],
@@ -296,7 +296,7 @@ export function compilePattern116ToVectorRecipe(pat: PatternRecipe116, palette: 
       target: "rightSide",
       color: palette.accent,
       color2: palette.detail,
-      opacity: 0.95,
+      opacity: 1,
       strokeWidth: pat.stripeWidth,
       points: [
         [0.03, Math.max(0.12, Math.min(0.88, 0.32 - dy * 0.35))],
@@ -313,8 +313,8 @@ export function compilePattern116ToVectorRecipe(pat: PatternRecipe116, palette: 
       target: "hood",
       color: palette.accent,
       color2: palette.detail,
-      opacity: 0.88,
-      strokeWidth: Math.max(0.025, pat.stripeWidth * 0.42),
+      opacity: 0.98,
+      strokeWidth: Math.max(0.028, pat.stripeWidth * 0.46),
     });
   }
   if (pat.pinstripeCount >= 2) {

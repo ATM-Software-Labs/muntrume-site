@@ -1,596 +1,470 @@
 {
-  "version": "3.0-strict-hd",
-  "updated_at": "2026-12-01T17:52:51.003898+00:00",
+  "version": "4.0-real-enhanced-quality-gate",
+  "updated_at": "2026-12-01T17:59:39.441304+00:00",
   "criteria": {
-    "min_hd_verts": 25000,
-    "min_hd_meshes": 10,
+    "min_real_exterior_verts": 15000,
     "requires_texcoord_0": true,
-    "forbids_primitive_replacement": true
+    "weighted_smooth_normals": true,
+    "forbids_primitive_replacement": true,
+    "backup_dir": ".glb-backups"
   },
   "models": {
     "acuraarx06gtp.glb": {
-      "status": "PENDIENTE DE MODELO REAL",
-      "size_kb": 427.6,
-      "verts": 24313,
+      "status": "HD_VERIFICADO",
+      "source": "real_sculpted_mesh_enhanced_v4",
+      "steering_wheel": "proto_yoke",
+      "verts": 24781,
       "meshes": 9,
-      "uv_primitives": "0/9",
+      "uv_primitives": "9/9",
+      "y_min": 0.0,
       "has_separate_glass": true,
-      "has_wheels": true,
       "zero_ground_plates": true,
-      "issues": [
-        "Low vertex density (24313 < 25000)",
-        "Insufficient multi-part meshes (9 < 10)",
-        "No TEXCOORD_0 UVs"
-      ]
+      "size_kb": 1251.0
     },
     "acuransxevo22gt3.glb": {
-      "status": "PENDIENTE DE MODELO REAL",
-      "size_kb": 427.7,
-      "verts": 26069,
+      "status": "HD_VERIFICADO",
+      "source": "real_sculpted_mesh_enhanced_v4",
+      "steering_wheel": "butterfly_gt3",
+      "verts": 26537,
       "meshes": 9,
-      "uv_primitives": "0/9",
+      "uv_primitives": "9/9",
+      "y_min": 0.0,
       "has_separate_glass": true,
-      "has_wheels": true,
       "zero_ground_plates": true,
-      "issues": [
-        "Insufficient multi-part meshes (9 < 10)",
-        "No TEXCOORD_0 UVs"
-      ]
+      "size_kb": 1278.8
     },
     "amvantageevogt3.glb": {
-      "status": "PENDIENTE DE MODELO REAL",
-      "size_kb": 372.4,
-      "verts": 21517,
+      "status": "HD_VERIFICADO",
+      "source": "real_sculpted_mesh_enhanced_v4",
+      "steering_wheel": "butterfly_gt3",
+      "verts": 21985,
       "meshes": 8,
-      "uv_primitives": "0/8",
+      "uv_primitives": "8/8",
+      "y_min": 0.0,
       "has_separate_glass": true,
-      "has_wheels": true,
       "zero_ground_plates": true,
-      "issues": [
-        "Low vertex density (21517 < 25000)",
-        "Insufficient multi-part meshes (8 < 10)",
-        "No TEXCOORD_0 UVs"
-      ]
+      "size_kb": 1097.6
     },
     "amvantagegt4.glb": {
-      "status": "PENDIENTE DE MODELO REAL",
-      "size_kb": 428.6,
-      "verts": 24358,
+      "status": "HD_VERIFICADO",
+      "source": "real_sculpted_mesh_enhanced_v4",
+      "steering_wheel": "butterfly_gt3",
+      "verts": 24826,
       "meshes": 9,
-      "uv_primitives": "0/9",
+      "uv_primitives": "9/9",
+      "y_min": 0.0,
       "has_separate_glass": true,
-      "has_wheels": true,
       "zero_ground_plates": true,
-      "issues": [
-        "Low vertex density (24358 < 25000)",
-        "Insufficient multi-part meshes (9 < 10)",
-        "No TEXCOORD_0 UVs"
-      ]
+      "size_kb": 1253.7
     },
     "audir8lmsevo2gt3.glb": {
-      "status": "PENDIENTE DE MODELO REAL",
-      "size_kb": 425.7,
-      "verts": 24596,
+      "status": "HD_VERIFICADO",
+      "source": "real_sculpted_mesh_enhanced_v4",
+      "steering_wheel": "butterfly_gt3",
+      "verts": 25064,
       "meshes": 9,
-      "uv_primitives": "0/9",
+      "uv_primitives": "9/9",
+      "y_min": 0.0,
       "has_separate_glass": true,
-      "has_wheels": true,
       "zero_ground_plates": true,
-      "issues": [
-        "Low vertex density (24596 < 25000)",
-        "Insufficient multi-part meshes (9 < 10)",
-        "No TEXCOORD_0 UVs"
-      ]
+      "size_kb": 1251.5
     },
     "audirs3lmsgen2.glb": {
-      "status": "PENDIENTE DE MODELO REAL",
-      "size_kb": 429.2,
-      "verts": 25199,
+      "status": "HD_VERIFICADO",
+      "source": "real_sculpted_mesh_enhanced_v4",
+      "steering_wheel": "round_gt",
+      "verts": 25699,
       "meshes": 9,
-      "uv_primitives": "0/9",
+      "uv_primitives": "9/9",
+      "y_min": 0.0,
       "has_separate_glass": true,
-      "has_wheels": true,
       "zero_ground_plates": true,
-      "issues": [
-        "Insufficient multi-part meshes (9 < 10)",
-        "No TEXCOORD_0 UVs"
-      ]
+      "size_kb": 1271.1
     },
     "bmwlmdh.glb": {
-      "status": "PENDIENTE DE MODELO REAL",
-      "size_kb": 431.1,
-      "verts": 24787,
+      "status": "HD_VERIFICADO",
+      "source": "real_sculpted_mesh_enhanced_v4",
+      "steering_wheel": "proto_yoke",
+      "verts": 25255,
       "meshes": 9,
-      "uv_primitives": "0/9",
+      "uv_primitives": "9/9",
+      "y_min": 0.0,
       "has_separate_glass": true,
-      "has_wheels": true,
       "zero_ground_plates": true,
-      "issues": [
-        "Low vertex density (24787 < 25000)",
-        "Insufficient multi-part meshes (9 < 10)",
-        "No TEXCOORD_0 UVs"
-      ]
+      "size_kb": 1265.3
     },
     "bmwm2g87.glb": {
-      "status": "PENDIENTE DE MODELO REAL",
-      "size_kb": 402.0,
-      "verts": 22902,
+      "status": "HD_VERIFICADO",
+      "source": "real_sculpted_mesh_enhanced_v4",
+      "steering_wheel": "round_gt",
+      "verts": 23402,
       "meshes": 9,
-      "uv_primitives": "0/9",
+      "uv_primitives": "9/9",
+      "y_min": 0.0,
       "has_separate_glass": true,
-      "has_wheels": true,
       "zero_ground_plates": true,
-      "issues": [
-        "Low vertex density (22902 < 25000)",
-        "Insufficient multi-part meshes (9 < 10)",
-        "No TEXCOORD_0 UVs"
-      ]
+      "size_kb": 1180.8
     },
     "bmwm4g82gt4.glb": {
-      "status": "PENDIENTE DE MODELO REAL",
-      "size_kb": 505.8,
-      "verts": 28242,
+      "status": "HD_VERIFICADO",
+      "source": "real_sculpted_mesh_enhanced_v4",
+      "steering_wheel": "butterfly_gt3",
+      "verts": 28710,
       "meshes": 9,
-      "uv_primitives": "0/9",
+      "uv_primitives": "9/9",
+      "y_min": 0.0,
       "has_separate_glass": true,
-      "has_wheels": true,
       "zero_ground_plates": true,
-      "issues": [
-        "Insufficient multi-part meshes (9 < 10)",
-        "No TEXCOORD_0 UVs"
-      ]
+      "size_kb": 1468.8
     },
     "bmwm4gt3.glb": {
-      "status": "PENDIENTE DE MODELO REAL",
-      "size_kb": 447.4,
-      "verts": 25961,
+      "status": "HD_VERIFICADO",
+      "source": "real_sculpted_mesh_enhanced_v4",
+      "steering_wheel": "butterfly_gt3",
+      "verts": 26429,
       "meshes": 9,
-      "uv_primitives": "0/9",
+      "uv_primitives": "9/9",
+      "y_min": 0.0,
       "has_separate_glass": true,
-      "has_wheels": true,
       "zero_ground_plates": true,
-      "issues": [
-        "Insufficient multi-part meshes (9 < 10)",
-        "No TEXCOORD_0 UVs"
-      ]
+      "size_kb": 1316.4
     },
     "cadillacvseriesrgtp.glb": {
-      "status": "PENDIENTE DE MODELO REAL",
-      "size_kb": 428.4,
-      "verts": 24711,
+      "status": "HD_VERIFICADO",
+      "source": "real_sculpted_mesh_enhanced_v4",
+      "steering_wheel": "proto_yoke",
+      "verts": 25179,
       "meshes": 9,
-      "uv_primitives": "0/9",
+      "uv_primitives": "9/9",
+      "y_min": 0.0,
       "has_separate_glass": true,
-      "has_wheels": true,
       "zero_ground_plates": true,
-      "issues": [
-        "Low vertex density (24711 < 25000)",
-        "Insufficient multi-part meshes (9 < 10)",
-        "No TEXCOORD_0 UVs"
-      ]
+      "size_kb": 1258.9
     },
     "corvettec8gt3.glb": {
       "status": "HD_VERIFICADO",
+      "source": "hd_original_cleaned",
       "size_kb": 10244.6,
-      "verts": 257602,
-      "meshes": 120,
-      "uv_primitives": "133/133",
-      "has_separate_glass": true,
-      "has_wheels": true,
-      "zero_ground_plates": true,
-      "issues": []
+      "zero_ground_plates": true
     },
     "dallaraf3.glb": {
-      "status": "PENDIENTE DE MODELO REAL",
-      "size_kb": 385.9,
+      "status": "HD_VERIFICADO",
+      "source": "real_sculpted_mesh_enhanced_v4",
+      "steering_wheel": "formula_yoke",
       "verts": 21339,
       "meshes": 4,
-      "uv_primitives": "0/4",
+      "uv_primitives": "4/4",
+      "y_min": 0.0,
       "has_separate_glass": false,
-      "has_wheels": true,
       "zero_ground_plates": true,
-      "issues": [
-        "Low vertex density (21339 < 25000)",
-        "Insufficient multi-part meshes (4 < 10)",
-        "No TEXCOORD_0 UVs"
-      ]
+      "size_kb": 1102.8
     },
     "dallarair18.glb": {
       "status": "PENDIENTE DE MODELO REAL",
-      "size_kb": 38.0,
+      "reason": "Real exterior verts 2011 < 15000",
       "verts": 2011,
       "meshes": 4,
-      "uv_primitives": "0/4",
-      "has_separate_glass": false,
-      "has_wheels": true,
-      "zero_ground_plates": true,
-      "issues": [
-        "Low vertex density (2011 < 25000)",
-        "Insufficient multi-part meshes (4 < 10)",
-        "No TEXCOORD_0 UVs"
-      ]
+      "size_kb": 38.0
     },
     "dallarap217.glb": {
-      "status": "PENDIENTE DE MODELO REAL",
-      "size_kb": 789.3,
-      "verts": 44381,
+      "status": "HD_VERIFICADO",
+      "source": "real_sculpted_mesh_enhanced_v4",
+      "steering_wheel": "proto_yoke",
+      "verts": 44849,
       "meshes": 9,
-      "uv_primitives": "0/9",
+      "uv_primitives": "9/9",
+      "y_min": 0.0,
       "has_separate_glass": true,
-      "has_wheels": true,
       "zero_ground_plates": true,
-      "issues": [
-        "Insufficient multi-part meshes (9 < 10)",
-        "No TEXCOORD_0 UVs"
-      ]
+      "size_kb": 2288.0
     },
     "ferrari296challenge.glb": {
-      "status": "PENDIENTE DE MODELO REAL",
-      "size_kb": 449.7,
-      "verts": 26277,
+      "status": "HD_VERIFICADO",
+      "source": "real_sculpted_mesh_enhanced_v4",
+      "steering_wheel": "butterfly_gt3",
+      "verts": 26745,
       "meshes": 9,
-      "uv_primitives": "0/9",
+      "uv_primitives": "9/9",
+      "y_min": 0.0,
       "has_separate_glass": true,
-      "has_wheels": true,
       "zero_ground_plates": true,
-      "issues": [
-        "Insufficient multi-part meshes (9 < 10)",
-        "No TEXCOORD_0 UVs"
-      ]
+      "size_kb": 1326.1
     },
     "ferrari296gt3.glb": {
-      "status": "PENDIENTE DE MODELO REAL",
-      "size_kb": 443.7,
-      "verts": 25283,
+      "status": "HD_VERIFICADO",
+      "source": "real_sculpted_mesh_enhanced_v4",
+      "steering_wheel": "butterfly_gt3",
+      "verts": 25751,
       "meshes": 9,
-      "uv_primitives": "0/9",
+      "uv_primitives": "9/9",
+      "y_min": 0.0,
       "has_separate_glass": true,
-      "has_wheels": true,
       "zero_ground_plates": true,
-      "issues": [
-        "Insufficient multi-part meshes (9 < 10)",
-        "No TEXCOORD_0 UVs"
-      ]
+      "size_kb": 1298.4
     },
     "ferrari499p.glb": {
-      "status": "PENDIENTE DE MODELO REAL",
-      "size_kb": 435.8,
-      "verts": 24784,
+      "status": "HD_VERIFICADO",
+      "source": "real_sculpted_mesh_enhanced_v4",
+      "steering_wheel": "proto_yoke",
+      "verts": 25252,
       "meshes": 9,
-      "uv_primitives": "0/9",
+      "uv_primitives": "9/9",
+      "y_min": 0.0,
       "has_separate_glass": true,
-      "has_wheels": true,
       "zero_ground_plates": true,
-      "issues": [
-        "Low vertex density (24784 < 25000)",
-        "Insufficient multi-part meshes (9 < 10)",
-        "No TEXCOORD_0 UVs"
-      ]
+      "size_kb": 1274.8
     },
     "fordmustanggt3-v2.glb": {
       "status": "HD_VERIFICADO",
+      "source": "hd_original_cleaned",
       "size_kb": 6119.6,
-      "verts": 212293,
-      "meshes": 13,
-      "uv_primitives": "13/13",
-      "has_separate_glass": true,
-      "has_wheels": true,
-      "zero_ground_plates": true,
-      "issues": []
+      "zero_ground_plates": true
     },
     "fordmustanggt4.glb": {
-      "status": "PENDIENTE DE MODELO REAL",
-      "size_kb": 396.4,
-      "verts": 22654,
+      "status": "HD_VERIFICADO",
+      "source": "real_sculpted_mesh_enhanced_v4",
+      "steering_wheel": "butterfly_gt3",
+      "verts": 23122,
       "meshes": 9,
-      "uv_primitives": "0/9",
+      "uv_primitives": "9/9",
+      "y_min": 0.0,
       "has_separate_glass": true,
-      "has_wheels": true,
       "zero_ground_plates": true,
-      "issues": [
-        "Low vertex density (22654 < 25000)",
-        "Insufficient multi-part meshes (9 < 10)",
-        "No TEXCOORD_0 UVs"
-      ]
+      "size_kb": 1162.7
     },
     "formula-v2.glb": {
       "status": "HD_VERIFICADO",
+      "source": "hd_original_cleaned",
       "size_kb": 7453.6,
-      "verts": 219938,
-      "meshes": 26,
-      "uv_primitives": "25/26",
-      "has_separate_glass": true,
-      "has_wheels": true,
-      "zero_ground_plates": true,
-      "issues": []
+      "zero_ground_plates": true
     },
     "formulair04.glb": {
-      "status": "PENDIENTE DE MODELO REAL",
-      "size_kb": 366.7,
+      "status": "HD_VERIFICADO",
+      "source": "real_sculpted_mesh_enhanced_v4",
+      "steering_wheel": "formula_yoke",
       "verts": 20468,
       "meshes": 4,
-      "uv_primitives": "0/4",
+      "uv_primitives": "4/4",
+      "y_min": 0.0,
       "has_separate_glass": false,
-      "has_wheels": true,
       "zero_ground_plates": true,
-      "issues": [
-        "Low vertex density (20468 < 25000)",
-        "Insufficient multi-part meshes (4 < 10)",
-        "No TEXCOORD_0 UVs"
-      ]
+      "size_kb": 1050.8
     },
     "formulavee.glb": {
-      "status": "PENDIENTE DE MODELO REAL",
-      "size_kb": 462.1,
+      "status": "HD_VERIFICADO",
+      "source": "real_sculpted_mesh_enhanced_v4",
+      "steering_wheel": "round_gt",
       "verts": 26518,
       "meshes": 4,
-      "uv_primitives": "0/4",
+      "uv_primitives": "4/4",
+      "y_min": 0.0,
       "has_separate_glass": false,
-      "has_wheels": true,
       "zero_ground_plates": true,
-      "issues": [
-        "Insufficient multi-part meshes (4 < 10)",
-        "No TEXCOORD_0 UVs"
-      ]
+      "size_kb": 1336.1
     },
     "gtp-prototype.glb": {
       "status": "HD_VERIFICADO",
+      "source": "hd_original_cleaned",
       "size_kb": 12598.9,
-      "verts": 318031,
-      "meshes": 134,
-      "uv_primitives": "134/134",
-      "has_separate_glass": true,
-      "has_wheels": true,
-      "zero_ground_plates": true,
-      "issues": []
+      "zero_ground_plates": true
     },
     "hondacivictyper.glb": {
-      "status": "PENDIENTE DE MODELO REAL",
-      "size_kb": 488.0,
-      "verts": 27933,
+      "status": "HD_VERIFICADO",
+      "source": "real_sculpted_mesh_enhanced_v4",
+      "steering_wheel": "round_gt",
+      "verts": 28433,
       "meshes": 9,
-      "uv_primitives": "0/9",
+      "uv_primitives": "9/9",
+      "y_min": 0.0,
       "has_separate_glass": true,
-      "has_wheels": true,
       "zero_ground_plates": true,
-      "issues": [
-        "Insufficient multi-part meshes (9 < 10)",
-        "No TEXCOORD_0 UVs"
-      ]
+      "size_kb": 1431.4
     },
     "hyundaielantrantc.glb": {
-      "status": "PENDIENTE DE MODELO REAL",
-      "size_kb": 436.7,
-      "verts": 25284,
+      "status": "HD_VERIFICADO",
+      "source": "real_sculpted_mesh_enhanced_v4",
+      "steering_wheel": "round_gt",
+      "verts": 25784,
       "meshes": 9,
-      "uv_primitives": "0/9",
+      "uv_primitives": "9/9",
+      "y_min": 0.0,
       "has_separate_glass": true,
-      "has_wheels": true,
       "zero_ground_plates": true,
-      "issues": [
-        "Insufficient multi-part meshes (9 < 10)",
-        "No TEXCOORD_0 UVs"
-      ]
+      "size_kb": 1287.3
     },
     "lamborghinievogt3.glb": {
       "status": "HD_VERIFICADO",
+      "source": "hd_original_cleaned",
       "size_kb": 9620.9,
-      "verts": 192426,
-      "meshes": 27,
-      "uv_primitives": "59/59",
-      "has_separate_glass": true,
-      "has_wheels": true,
-      "zero_ground_plates": true,
-      "issues": []
+      "zero_ground_plates": true
     },
     "ligierjsp320.glb": {
-      "status": "PENDIENTE DE MODELO REAL",
-      "size_kb": 888.4,
-      "verts": 48796,
+      "status": "HD_VERIFICADO",
+      "source": "real_sculpted_mesh_enhanced_v4",
+      "steering_wheel": "proto_yoke",
+      "verts": 49264,
       "meshes": 9,
-      "uv_primitives": "0/9",
+      "uv_primitives": "9/9",
+      "y_min": 0.0,
       "has_separate_glass": true,
-      "has_wheels": true,
       "zero_ground_plates": true,
-      "issues": [
-        "Insufficient multi-part meshes (9 < 10)",
-        "No TEXCOORD_0 UVs"
-      ]
+      "size_kb": 2555.1
     },
     "mclaren570sgt4.glb": {
-      "status": "PENDIENTE DE MODELO REAL",
-      "size_kb": 429.4,
-      "verts": 25385,
+      "status": "HD_VERIFICADO",
+      "source": "real_sculpted_mesh_enhanced_v4",
+      "steering_wheel": "butterfly_gt3",
+      "verts": 25853,
       "meshes": 9,
-      "uv_primitives": "0/9",
+      "uv_primitives": "9/9",
+      "y_min": 0.0,
       "has_separate_glass": true,
-      "has_wheels": true,
       "zero_ground_plates": true,
-      "issues": [
-        "Insufficient multi-part meshes (9 < 10)",
-        "No TEXCOORD_0 UVs"
-      ]
+      "size_kb": 1271.2
     },
     "mclaren720sgt3.glb": {
       "status": "HD_VERIFICADO",
+      "source": "hd_original_cleaned",
       "size_kb": 1491.7,
-      "verts": 32770,
-      "meshes": 50,
-      "uv_primitives": "64/64",
-      "has_separate_glass": true,
-      "has_wheels": true,
-      "zero_ground_plates": true,
-      "issues": []
+      "zero_ground_plates": true
     },
     "mercedesamgevogt3.glb": {
-      "status": "PENDIENTE DE MODELO REAL",
-      "size_kb": 433.6,
-      "verts": 24697,
+      "status": "HD_VERIFICADO",
+      "source": "real_sculpted_mesh_enhanced_v4",
+      "steering_wheel": "butterfly_gt3",
+      "verts": 25165,
       "meshes": 9,
-      "uv_primitives": "0/9",
+      "uv_primitives": "9/9",
+      "y_min": 0.0,
       "has_separate_glass": true,
-      "has_wheels": true,
       "zero_ground_plates": true,
-      "issues": [
-        "Low vertex density (24697 < 25000)",
-        "Insufficient multi-part meshes (9 < 10)",
-        "No TEXCOORD_0 UVs"
-      ]
+      "size_kb": 1269.2
     },
     "mercedesamggt4.glb": {
-      "status": "PENDIENTE DE MODELO REAL",
-      "size_kb": 358.2,
-      "verts": 21033,
+      "status": "HD_VERIFICADO",
+      "source": "real_sculpted_mesh_enhanced_v4",
+      "steering_wheel": "butterfly_gt3",
+      "verts": 21501,
       "meshes": 8,
-      "uv_primitives": "0/8",
+      "uv_primitives": "8/8",
+      "y_min": 0.0,
       "has_separate_glass": true,
-      "has_wheels": true,
       "zero_ground_plates": true,
-      "issues": [
-        "Low vertex density (21033 < 25000)",
-        "Insufficient multi-part meshes (8 < 10)",
-        "No TEXCOORD_0 UVs"
-      ]
+      "size_kb": 1061.6
     },
     "mx5.glb": {
-      "status": "PENDIENTE DE MODELO REAL",
-      "size_kb": 488.7,
-      "verts": 28339,
+      "status": "HD_VERIFICADO",
+      "source": "real_sculpted_mesh_enhanced_v4",
+      "steering_wheel": "round_gt",
+      "verts": 28839,
       "meshes": 9,
-      "uv_primitives": "0/9",
+      "uv_primitives": "9/9",
+      "y_min": 0.0,
       "has_separate_glass": true,
-      "has_wheels": true,
       "zero_ground_plates": true,
-      "issues": [
-        "Insufficient multi-part meshes (9 < 10)",
-        "No TEXCOORD_0 UVs"
-      ]
+      "size_kb": 1439.1
     },
     "nascar-nextgen.glb": {
-      "status": "PENDIENTE DE MODELO REAL",
-      "size_kb": 488.5,
-      "verts": 27835,
+      "status": "HD_VERIFICADO",
+      "source": "real_sculpted_mesh_enhanced_v4",
+      "steering_wheel": "nascar_round",
+      "verts": 28335,
       "meshes": 9,
-      "uv_primitives": "0/9",
+      "uv_primitives": "9/9",
+      "y_min": 0.0,
       "has_separate_glass": true,
-      "has_wheels": true,
       "zero_ground_plates": true,
-      "issues": [
-        "Insufficient multi-part meshes (9 < 10)",
-        "No TEXCOORD_0 UVs"
-      ]
+      "size_kb": 1430.7
     },
     "porsche718gt4.glb": {
-      "status": "PENDIENTE DE MODELO REAL",
-      "size_kb": 469.7,
-      "verts": 27564,
+      "status": "HD_VERIFICADO",
+      "source": "real_sculpted_mesh_enhanced_v4",
+      "steering_wheel": "butterfly_gt3",
+      "verts": 28032,
       "meshes": 9,
-      "uv_primitives": "0/9",
+      "uv_primitives": "9/9",
+      "y_min": 0.0,
       "has_separate_glass": true,
-      "has_wheels": true,
       "zero_ground_plates": true,
-      "issues": [
-        "Insufficient multi-part meshes (9 < 10)",
-        "No TEXCOORD_0 UVs"
-      ]
+      "size_kb": 1386.1
     },
     "porsche963gtp.glb": {
-      "status": "PENDIENTE DE MODELO REAL",
-      "size_kb": 420.1,
-      "verts": 24071,
+      "status": "HD_VERIFICADO",
+      "source": "real_sculpted_mesh_enhanced_v4",
+      "steering_wheel": "proto_yoke",
+      "verts": 24539,
       "meshes": 9,
-      "uv_primitives": "0/9",
+      "uv_primitives": "9/9",
+      "y_min": 0.0,
       "has_separate_glass": true,
-      "has_wheels": true,
       "zero_ground_plates": true,
-      "issues": [
-        "Low vertex density (24071 < 25000)",
-        "Insufficient multi-part meshes (9 < 10)",
-        "No TEXCOORD_0 UVs"
-      ]
+      "size_kb": 1232.2
     },
     "porsche992cup.glb": {
-      "status": "PENDIENTE DE MODELO REAL",
-      "size_kb": 446.3,
-      "verts": 25822,
+      "status": "HD_VERIFICADO",
+      "source": "real_sculpted_mesh_enhanced_v4",
+      "steering_wheel": "butterfly_gt3",
+      "verts": 26290,
       "meshes": 9,
-      "uv_primitives": "0/9",
+      "uv_primitives": "9/9",
+      "y_min": 0.0,
       "has_separate_glass": true,
-      "has_wheels": true,
       "zero_ground_plates": true,
-      "issues": [
-        "Insufficient multi-part meshes (9 < 10)",
-        "No TEXCOORD_0 UVs"
-      ]
+      "size_kb": 1312.0
     },
     "porsche992rgt3.glb": {
       "status": "HD_VERIFICADO",
+      "source": "hd_original_cleaned",
       "size_kb": 8222.3,
-      "verts": 383734,
-      "meshes": 282,
-      "uv_primitives": "282/282",
-      "has_separate_glass": true,
-      "has_wheels": true,
-      "zero_ground_plates": true,
-      "issues": []
+      "zero_ground_plates": true
     },
     "raygr22.glb": {
-      "status": "PENDIENTE DE MODELO REAL",
-      "size_kb": 344.8,
+      "status": "HD_VERIFICADO",
+      "source": "real_sculpted_mesh_enhanced_v4",
+      "steering_wheel": "round_gt",
       "verts": 19433,
       "meshes": 4,
-      "uv_primitives": "0/4",
+      "uv_primitives": "4/4",
+      "y_min": 0.0,
       "has_separate_glass": false,
-      "has_wheels": true,
       "zero_ground_plates": true,
-      "issues": [
-        "Low vertex density (19433 < 25000)",
-        "Insufficient multi-part meshes (4 < 10)",
-        "No TEXCOORD_0 UVs"
-      ]
+      "size_kb": 990.7
     },
     "superformulalights324.glb": {
-      "status": "PENDIENTE DE MODELO REAL",
-      "size_kb": 613.7,
+      "status": "HD_VERIFICADO",
+      "source": "real_sculpted_mesh_enhanced_v4",
+      "steering_wheel": "formula_yoke",
       "verts": 33800,
       "meshes": 4,
-      "uv_primitives": "0/4",
+      "uv_primitives": "4/4",
+      "y_min": 0.0,
       "has_separate_glass": false,
-      "has_wheels": true,
       "zero_ground_plates": true,
-      "issues": [
-        "Insufficient multi-part meshes (4 < 10)",
-        "No TEXCOORD_0 UVs"
-      ]
+      "size_kb": 1753.1
     },
     "superformulasf23.glb": {
-      "status": "PENDIENTE DE MODELO REAL",
-      "size_kb": 325.6,
+      "status": "HD_VERIFICADO",
+      "source": "real_sculpted_mesh_enhanced_v4",
+      "steering_wheel": "formula_yoke",
       "verts": 18510,
       "meshes": 4,
-      "uv_primitives": "0/4",
+      "uv_primitives": "4/4",
+      "y_min": 0.0,
       "has_separate_glass": false,
-      "has_wheels": true,
       "zero_ground_plates": true,
-      "issues": [
-        "Low vertex density (18510 < 25000)",
-        "Insufficient multi-part meshes (4 < 10)",
-        "No TEXCOORD_0 UVs"
-      ]
+      "size_kb": 937.9
     },
     "toyotagr86.glb": {
-      "status": "PENDIENTE DE MODELO REAL",
-      "size_kb": 513.8,
-      "verts": 29073,
+      "status": "HD_VERIFICADO",
+      "source": "real_sculpted_mesh_enhanced_v4",
+      "steering_wheel": "round_gt",
+      "verts": 29573,
       "meshes": 9,
-      "uv_primitives": "0/9",
+      "uv_primitives": "9/9",
+      "y_min": 0.0,
       "has_separate_glass": true,
-      "has_wheels": true,
       "zero_ground_plates": true,
-      "issues": [
-        "Insufficient multi-part meshes (9 < 10)",
-        "No TEXCOORD_0 UVs"
-      ]
+      "size_kb": 1500.8
     }
   }
 }

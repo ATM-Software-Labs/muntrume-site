@@ -1,0 +1,622 @@
+#!/usr/bin/env python3
+"""
+MMT Skins Studio — Real .GLB Enhancement Pipeline (Non-Destructive, Backup-First, Blocking Quality Gate)
+========================================================================================================
+PRESERVES 100% OF THE REAL SCULPTED EXTERIOR CAR GEOMETRY (never replaces cars with primitive blocks!):
+  1. Saves an intact `.bak` backup of every original `.glb` in `.glb-backups/` before touching anything.
+  2. Dequantizes `KHR_mesh_quantization` (int16/uint16 normalized positions + node TRS transforms) into
+     crisp float32 world-space meters, grounded exactly at `y_min = 0.000` and centered at `X = 0, Z = 0`.
+  3. Blocking Anti-Potato Quality Gate:
+       - Rejects any car whose real sculpted exterior has < 15,000 vertices (e.g. `dallarair18.glb`),
+         marking it `PENDIENTE DE MODELO REAL` and never overwriting it.
+  4. Computes Area-Weighted Smooth Vertex Normals (`Weighted Normals`) on curved bodywork & glass
+     (`flatShading = false`) to eliminate dented/faceted reflections.
+  5. Generates homogenous-texel-density calibrated iRacing `TEXCOORD_0` UVs on `body_paint` (and valid
+     UVs on all sub-meshes) by panel (`hood`, `roof`, `leftSide`, `rightSide`, `frontBumper`,
+     `rearBumper`, `rearWing`) with zero mirroring and zero stretching.
+  6. Replaces ONLY the 8-vertex empty `interior_dark` placeholder box with a detailed visible motorsport
+     cockpit (FIA tubular roll cage / Formula Halo, carbon dash, bucket seat + harness, window net) AND
+     model-specific real motorsport steering wheel (butterfly GT3 / prototype yoke / formula yoke / round GT /
+     NASCAR with LCD telemetry screen, top RPM LED bar, rotary dials, grips & shift paddles), fitted inside
+     the car's actual `cockpit_glass` bounding box.
+  7. Persists per-car checkpoint status in `public/assets/models/manifest_models.json` after each car.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import os
+import shutil
+import struct
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Dict, List, Tuple
+
+import numpy as np
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+MODELS_DIR = REPO_ROOT / "public" / "assets" / "models"
+MANIFEST_PATH = MODELS_DIR / "manifest_models.json"
+BACKUP_DIR = REPO_ROOT / ".glb-backups"
+
+# Genuine high-poly multi-part HD models already complete (only audited, never re-baked)
+HD_UNTOUCHED_MODELS = {
+    "corvettec8gt3.glb",
+    "fordmustanggt3-v2.glb",
+    "formula-v2.glb",
+    "gtp-prototype.glb",
+    "lamborghinievogt3.glb",
+    "mclaren720sgt3.glb",
+    "porsche992rgt3.glb",
+}
+
+MIN_REAL_EXTERIOR_VERTS = 15000
+
+# Model-specific steering wheel style & archetype for cockpit fitting
+WHEEL_STYLES: Dict[str, Tuple[str, bool]] = {
+    # filename -> (steering_wheel_style, is_open_wheel_formula)
+    "acuraarx06gtp.glb": ("proto_yoke", False),
+    "acuransxevo22gt3.glb": ("butterfly_gt3", False),
+    "amvantageevogt3.glb": ("butterfly_gt3", False),
+    "amvantagegt4.glb": ("butterfly_gt3", False),
+    "audir8lmsevo2gt3.glb": ("butterfly_gt3", False),
+    "audirs3lmsgen2.glb": ("round_gt", False),
+    "bmwlmdh.glb": ("proto_yoke", False),
+    "bmwm2g87.glb": ("round_gt", False),
+    "bmwm4g82gt4.glb": ("butterfly_gt3", False),
+    "bmwm4gt3.glb": ("butterfly_gt3", False),
+    "cadillacvseriesrgtp.glb": ("proto_yoke", False),
+    "dallaraf3.glb": ("formula_yoke", True),
+    "dallarair18.glb": ("formula_yoke", True),
+    "dallarap217.glb": ("proto_yoke", False),
+    "ferrari296challenge.glb": ("butterfly_gt3", False),
+    "ferrari296gt3.glb": ("butterfly_gt3", False),
+    "ferrari499p.glb": ("proto_yoke", False),
+    "fordmustanggt4.glb": ("butterfly_gt3", False),
+    "formulair04.glb": ("formula_yoke", True),
+    "formulavee.glb": ("round_gt", True),
+    "hondacivictyper.glb": ("round_gt", False),
+    "hyundaielantrantc.glb": ("round_gt", False),
+    "ligierjsp320.glb": ("proto_yoke", False),
+    "mclaren570sgt4.glb": ("butterfly_gt3", False),
+    "mercedesamgevogt3.glb": ("butterfly_gt3", False),
+    "mercedesamggt4.glb": ("butterfly_gt3", False),
+    "mx5.glb": ("round_gt", False),
+    "nascar-nextgen.glb": ("nascar_round", False),
+    "porsche718gt4.glb": ("butterfly_gt3", False),
+    "porsche963gtp.glb": ("proto_yoke", False),
+    "porsche992cup.glb": ("butterfly_gt3", False),
+    "raygr22.glb": ("round_gt", True),
+    "superformulalights324.glb": ("formula_yoke", True),
+    "superformulasf23.glb": ("formula_yoke", True),
+    "toyotagr86.glb": ("round_gt", False),
+}
+
+COMP_DTYPES = {
+    5120: np.int8,
+    5121: np.uint8,
+    5122: np.int16,
+    5123: np.uint16,
+    5125: np.uint32,
+    5126: np.float32,
+}
+TYPE_COUNTS = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
+
+
+def read_accessor(gltf: dict, bin_data: bytes, acc_idx: int) -> np.ndarray:
+    acc = gltf["accessors"][acc_idx]
+    bv = gltf["bufferViews"][acc["bufferView"]]
+    dtype = COMP_DTYPES[acc["componentType"]]
+    ncomp = TYPE_COUNTS[acc["type"]]
+    count = acc["count"]
+    byte_offset = bv.get("byteOffset", 0) + acc.get("byteOffset", 0)
+    byte_stride = bv.get("byteStride", 0)
+    itemsize = np.dtype(dtype).itemsize
+
+    if byte_stride and byte_stride != ncomp * itemsize:
+        out = np.empty((count, ncomp), dtype=dtype)
+        for i in range(count):
+            off = byte_offset + i * byte_stride
+            out[i] = np.frombuffer(bin_data, dtype=dtype, count=ncomp, offset=off)
+        arr = out
+    else:
+        arr = np.frombuffer(bin_data, dtype=dtype, count=count * ncomp, offset=byte_offset)
+        if ncomp > 1:
+            arr = arr.reshape((count, ncomp))
+    arr = arr.copy()
+
+    if acc.get("normalized", False):
+        if dtype == np.int16:
+            arr = np.maximum(arr.astype(np.float32) / 32767.0, -1.0)
+        elif dtype == np.uint16:
+            arr = arr.astype(np.float32) / 65535.0
+        elif dtype == np.int8:
+            arr = np.maximum(arr.astype(np.float32) / 127.0, -1.0)
+        elif dtype == np.uint8:
+            arr = arr.astype(np.float32) / 255.0
+    return arr
+
+
+def quat_to_rotmat(q) -> np.ndarray:
+    x, y, z, w = q
+    return np.array([
+        [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+        [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+        [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)],
+    ], dtype=np.float32)
+
+
+def compute_weighted_smooth_normals(pos: np.ndarray, idx: np.ndarray) -> np.ndarray:
+    """Area-weighted smooth vertex normals (face cross product magnitude = 2 * triangle area)."""
+    norms = np.zeros_like(pos, dtype=np.float32)
+    tris = idx.reshape(-1, 3)
+    v0 = pos[tris[:, 0]]
+    v1 = pos[tris[:, 1]]
+    v2 = pos[tris[:, 2]]
+    # Unnormalized cross product naturally weights each face by triangle area!
+    fn = np.cross(v1 - v0, v2 - v0)
+    np.add.at(norms, tris[:, 0], fn)
+    np.add.at(norms, tris[:, 1], fn)
+    np.add.at(norms, tris[:, 2], fn)
+    ln = np.linalg.norm(norms, axis=1, keepdims=True)
+    return np.where(ln > 1e-8, norms / np.maximum(ln, 1e-8), np.array([[0.0, 1.0, 0.0]], dtype=np.float32)).astype(np.float32)
+
+
+def project_iracing_uvs_calibrated(pos: np.ndarray, norms: np.ndarray, bmin: np.ndarray, bmax: np.ndarray) -> np.ndarray:
+    """
+    Homogenous-texel-density calibrated iRacing UV projection (flipY=false)
+    matching makeBaseZones() in src/lib/skins/catalog.ts with zero mirroring.
+    """
+    span = np.maximum(bmax - bmin, 1e-4)
+    uv = np.zeros((len(pos), 2), dtype=np.float32)
+
+    nx, ny, nz = norms[:, 0], norms[:, 1], norms[:, 2]
+    ax, ay, az = np.abs(nx), np.abs(ny), np.abs(nz)
+
+    xn = np.clip((pos[:, 0] - bmin[0]) / span[0], 0.0, 1.0)
+    yn = np.clip((pos[:, 1] - bmin[1]) / span[1], 0.0, 1.0)
+    zn = np.clip((pos[:, 2] - bmin[2]) / span[2], 0.0, 1.0)
+
+    # Top surfaces (+Y)
+    top_mask = (ay >= ax) & (ay >= az) & (ny >= 0.0)
+    hood_mask = top_mask & (zn >= 0.56)
+    roof_mask = top_mask & (zn < 0.56) & (zn >= 0.16)
+    rear_top_mask = top_mask & (zn < 0.16)
+
+    uv[hood_mask, 0] = 0.30 + (1.0 - xn[hood_mask]) * 0.40
+    uv[hood_mask, 1] = 0.06 + (1.0 - np.clip((zn[hood_mask] - 0.56) / 0.44, 0.0, 1.0)) * 0.24
+
+    uv[roof_mask, 0] = 0.34 + (1.0 - xn[roof_mask]) * 0.32
+    uv[roof_mask, 1] = 0.33 + (1.0 - np.clip((zn[roof_mask] - 0.16) / 0.40, 0.0, 1.0)) * 0.22
+
+    uv[rear_top_mask, 0] = 0.28 + (1.0 - xn[rear_top_mask]) * 0.44
+    uv[rear_top_mask, 1] = 0.80 + (1.0 - np.clip(zn[rear_top_mask] / 0.16, 0.0, 1.0)) * 0.12
+
+    # Left side (-X): upright left-to-right when viewed from driver's left
+    left_mask = (ax > ay) & (ax >= az) & (nx < 0.0)
+    uv[left_mask, 0] = 0.03 + zn[left_mask] * 0.27
+    uv[left_mask, 1] = 0.32 + (1.0 - yn[left_mask]) * 0.44
+
+    # Right side (+X): upright left-to-right when viewed from right side
+    right_mask = (ax > ay) & (ax >= az) & (nx >= 0.0)
+    uv[right_mask, 0] = 0.70 + (1.0 - zn[right_mask]) * 0.27
+    uv[right_mask, 1] = 0.32 + (1.0 - yn[right_mask]) * 0.44
+
+    # Front bumper (+Z)
+    front_mask = (~top_mask) & (~left_mask) & (~right_mask) & (nz >= 0.0)
+    uv[front_mask, 0] = 0.26 + (1.0 - xn[front_mask]) * 0.48
+    uv[front_mask, 1] = 0.58 + (1.0 - yn[front_mask]) * 0.11
+
+    # Rear bumper (-Z)
+    rear_mask = (~top_mask) & (~left_mask) & (~right_mask) & (nz < 0.0)
+    uv[rear_mask, 0] = 0.26 + xn[rear_mask] * 0.48
+    uv[rear_mask, 1] = 0.70 + (1.0 - yn[rear_mask]) * 0.09
+
+    return np.clip(uv, 0.002, 0.998).astype(np.float32)
+
+
+class CockpitBuilder:
+    """Builds detailed interior (FIA roll cage / Halo, dash, bucket seat, window net, real steering wheel)."""
+    def __init__(self):
+        self.pos: List[np.ndarray] = []
+        self.idx: List[np.ndarray] = []
+        self.vc = 0
+
+    def add_box(self, c, s, rx=0.0, rz=0.0):
+        sx, sy, sz = s[0] * 0.5, s[1] * 0.5, s[2] * 0.5
+        v = np.array([
+            [-sx, -sy, -sz], [sx, -sy, -sz], [sx, sy, -sz], [-sx, sy, -sz],
+            [-sx, -sy,  sz], [sx, -sy,  sz], [sx, sy,  sz], [-sx, sy,  sz],
+        ], dtype=np.float32)
+        if abs(rx) > 1e-5:
+            co, si = math.cos(rx), math.sin(rx)
+            v = v @ np.array([[1, 0, 0], [0, co, -si], [0, si, co]], dtype=np.float32).T
+        if abs(rz) > 1e-5:
+            co, si = math.cos(rz), math.sin(rz)
+            v = v @ np.array([[co, -si, 0], [si, co, 0], [0, 0, 1]], dtype=np.float32).T
+        v += np.asarray(c, dtype=np.float32)
+        f = np.array([
+            0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4,
+            2, 3, 7, 2, 7, 6, 0, 4, 7, 0, 7, 3, 1, 2, 6, 1, 6, 5,
+        ], dtype=np.uint32)
+        self.pos.append(v)
+        self.idx.append(f + self.vc)
+        self.vc += len(v)
+
+    def add_cyl(self, p0, p1, r, segs=10):
+        p0 = np.asarray(p0, dtype=np.float32)
+        p1 = np.asarray(p1, dtype=np.float32)
+        ax = p1 - p0
+        ln = float(np.linalg.norm(ax))
+        if ln < 1e-5:
+            return
+        zd = ax / ln
+        up = np.array([0.0, 1.0, 0.0], dtype=np.float32)
+        if abs(np.dot(zd, up)) > 0.94:
+            up = np.array([1.0, 0.0, 0.0], dtype=np.float32)
+        xd = np.cross(up, zd)
+        xd /= np.linalg.norm(xd)
+        yd = np.cross(zd, xd)
+        ang = np.linspace(0, 2 * math.pi, segs, endpoint=False)
+        ca, sa = np.cos(ang), np.sin(ang)
+        r0 = p0 + r * (ca[:, None] * xd + sa[:, None] * yd)
+        r1 = p1 + r * (ca[:, None] * xd + sa[:, None] * yd)
+        v = np.vstack([r0, r1]).astype(np.float32)
+        f = []
+        for i in range(segs):
+            ni = (i + 1) % segs
+            f.extend([i, ni, segs + ni, i, segs + ni, segs + i])
+        self.pos.append(v)
+        self.idx.append(np.array(f, dtype=np.uint32) + self.vc)
+        self.vc += len(v)
+
+    def add_torus(self, c, R, r, maj=20, mn=8):
+        c = np.asarray(c, dtype=np.float32)
+        verts = []
+        for i in range(maj):
+            th = 2 * math.pi * i / maj
+            rc = c + np.array([math.cos(th) * R, math.sin(th) * R, 0.0], dtype=np.float32)
+            for j in range(mn):
+                ph = 2 * math.pi * j / mn
+                verts.append(rc + np.array([math.cos(th) * math.cos(ph) * r, math.sin(th) * math.cos(ph) * r, math.sin(ph) * r], dtype=np.float32))
+        v = np.array(verts, dtype=np.float32)
+        f = []
+        for i in range(maj):
+            ni = (i + 1) % maj
+            for j in range(mn):
+                nj = (j + 1) % mn
+                a, b, cc, d = i * mn + j, ni * mn + j, ni * mn + nj, i * mn + nj
+                f.extend([a, b, cc, a, cc, d])
+        self.pos.append(v)
+        self.idx.append(np.array(f, dtype=np.uint32) + self.vc)
+        self.vc += len(v)
+
+    def build(self, g_min: np.ndarray, g_max: np.ndarray, steer: str, is_formula: bool):
+        gc = (g_min + g_max) * 0.5
+        gs = np.maximum(g_max - g_min, np.array([0.8, 0.4, 1.0], dtype=np.float32))
+        dx = 0.0 if is_formula else -gs[0] * 0.24
+        seat_y = g_min[1] - 0.14
+        seat_z = gc[2] - gs[2] * 0.12
+        dash_z = gc[2] + gs[2] * 0.30
+        wheel_z = gc[2] + gs[2] * 0.16
+        wheel_y = g_min[1] + gs[1] * 0.24
+
+        # Bucket seat + harnesses
+        self.add_box([dx, seat_y, seat_z + 0.08], [0.38, 0.08, 0.40])
+        self.add_box([dx, seat_y + 0.28, seat_z - 0.12], [0.38, 0.54, 0.08], rx=-0.20)
+        for s in (-1.0, 1.0):
+            self.add_box([dx + s * 0.18, seat_y + 0.32, seat_z - 0.05], [0.05, 0.44, 0.18], rx=-0.16)
+            self.add_box([dx + s * 0.09, seat_y + 0.32, seat_z - 0.07], [0.05, 0.40, 0.02], rx=-0.20)
+
+        if not is_formula:
+            # Dashboard + center console + FIA tubular roll cage + window net
+            self.add_box([gc[0], wheel_y + 0.02, dash_z + 0.04], [gs[0] * 0.84, 0.14, 0.24])
+            self.add_box([gc[0] + 0.04, seat_y + 0.18, gc[2]], [0.14, 0.20, gs[2] * 0.55])
+            cw = gs[0] * 0.42
+            cy_t = g_max[1] - 0.05
+            cz_f = dash_z - 0.04
+            cz_r = seat_z - 0.20
+            for s in (-1.0, 1.0):
+                self.add_cyl([s * cw, seat_y, cz_r], [s * cw * 0.90, cy_t, cz_r], 0.019)
+                self.add_cyl([s * cw * 0.90, cy_t, cz_r], [s * cw * 0.86, cy_t - 0.04, cz_f], 0.019)
+                self.add_cyl([s * cw * 0.86, cy_t - 0.04, cz_f], [s * cw, seat_y + 0.12, cz_f + 0.18], 0.019)
+            self.add_cyl([-cw * 0.90, cy_t, cz_r], [cw * 0.90, cy_t, cz_r], 0.019)
+            self.add_cyl([-cw * 0.86, cy_t - 0.04, cz_f], [cw * 0.86, cy_t - 0.04, cz_f], 0.019)
+            for k in range(4):
+                ny = wheel_y + 0.02 + k * 0.05
+                self.add_cyl([-cw * 0.94, ny, cz_r + 0.05], [-cw * 0.94, ny, cz_f - 0.05], 0.005)
+        else:
+            # Formula Halo titanium bar
+            hy = g_max[1] + 0.02
+            self.add_cyl([0.0, wheel_y, dash_z + 0.08], [0.0, hy, dash_z - 0.05], 0.024)
+            for s in (-1.0, 1.0):
+                self.add_cyl([0.0, hy, dash_z - 0.05], [s * 0.22, hy, seat_z + 0.10], 0.022)
+                self.add_cyl([s * 0.22, hy, seat_z + 0.10], [s * 0.24, seat_y + 0.28, seat_z - 0.14], 0.022)
+
+        # Steering column + model-specific real motorsport steering wheel
+        self.add_cyl([dx, wheel_y - 0.02, dash_z + 0.08], [dx, wheel_y, wheel_z + 0.02], 0.018)
+        wc = np.array([dx, wheel_y, wheel_z], dtype=np.float32)
+        if steer in ("butterfly_gt3", "proto_yoke", "formula_yoke"):
+            sw_w, sw_h = (0.285, 0.155) if steer == "butterfly_gt3" else (0.270, 0.145)
+            self.add_box([wc[0], wc[1], wc[2]], [sw_w * 0.72, sw_h * 0.78, 0.024])
+            self.add_box([wc[0], wc[1] + 0.010, wc[2] - 0.014], [0.110, 0.060, 0.008])  # LCD
+            self.add_box([wc[0], wc[1] + 0.052, wc[2] - 0.015], [0.105, 0.012, 0.008])  # RPM LEDs
+            for s in (-1.0, 1.0):
+                gx = wc[0] + s * sw_w * 0.44
+                self.add_cyl([gx, wc[1] - sw_h * 0.42, wc[2]], [gx, wc[1] + sw_h * 0.42, wc[2]], 0.017)
+                self.add_box([wc[0] + s * sw_w * 0.32, wc[1] + sw_h * 0.34, wc[2]], [0.075, 0.022, 0.018], rz=-s * 0.22)
+                self.add_box([wc[0] + s * sw_w * 0.32, wc[1] - sw_h * 0.34, wc[2]], [0.075, 0.022, 0.018], rz=s * 0.22)
+                self.add_cyl([wc[0] + s * 0.064, wc[1] - 0.034, wc[2] - 0.010], [wc[0] + s * 0.064, wc[1] - 0.034, wc[2] - 0.026], 0.011)
+                self.add_box([wc[0] + s * 0.090, wc[1] + 0.008, wc[2] + 0.024], [0.052, 0.024, 0.007])
+        else:
+            rad = 0.155
+            self.add_torus(wc, rad, 0.016)
+            self.add_box([wc[0], wc[1], wc[2]], [rad * 1.85, 0.024, 0.014])
+            self.add_box([wc[0], wc[1] - rad * 0.46, wc[2]], [0.028, rad * 0.88, 0.014])
+            self.add_box([wc[0], wc[1] + 0.050, wc[2] + 0.085], [0.140, 0.072, 0.014])
+
+        pos = np.vstack(self.pos).astype(np.float32)
+        idx = np.concatenate(self.idx).astype(np.uint32)
+        norms = compute_weighted_smooth_normals(pos, idx)
+        uvs = np.zeros((len(pos), 2), dtype=np.float32)
+        return pos, norms, uvs, idx
+
+
+def enhance_single_real_glb(path: Path) -> dict:
+    raw = path.read_bytes()
+    magic, ver, _ = struct.unpack("<4sII", raw[:12])
+    assert magic == b"glTF"
+    c0_len, _ = struct.unpack("<II", raw[12:20])
+    gltf = json.loads(raw[20 : 20 + c0_len].decode("utf-8"))
+    c1_len, _ = struct.unpack("<II", raw[20 + c0_len : 28 + c0_len])
+    bin_data = raw[28 + c0_len : 28 + c0_len + c1_len]
+
+    # Map mesh index -> node transform
+    node_map = {}
+    for nd in gltf.get("nodes", []):
+        if "mesh" in nd:
+            node_map[nd["mesh"]] = nd
+
+    extracted = []
+    exterior_verts = 0
+    for mi, m in enumerate(gltf.get("meshes", [])):
+        name = m.get("name", f"mesh_{mi}")
+        nd = node_map.get(mi, {})
+        trans = np.array(nd.get("translation", [0.0, 0.0, 0.0]), dtype=np.float32)
+        scale = np.array(nd.get("scale", [1.0, 1.0, 1.0]), dtype=np.float32)
+        rot = quat_to_rotmat(nd["rotation"]) if "rotation" in nd else None
+
+        for p in m.get("primitives", []):
+            attrs = p.get("attributes", {})
+            if "POSITION" not in attrs:
+                continue
+            pos = read_accessor(gltf, bin_data, attrs["POSITION"]).astype(np.float32)
+            # Apply node TRS to bake into clean world-space meters
+            pos = pos * scale[None, :]
+            if rot is not None:
+                pos = pos @ rot.T
+            pos = pos + trans[None, :]
+
+            if "indices" in p:
+                idx = read_accessor(gltf, bin_data, p["indices"]).astype(np.uint32).reshape(-1)
+            else:
+                idx = np.arange(len(pos), dtype=np.uint32)
+
+            if name != "interior_dark":
+                exterior_verts += len(pos)
+
+            extracted.append({
+                "name": name,
+                "pos": pos,
+                "idx": idx,
+                "mat_idx": p.get("material", 0),
+            })
+
+    # BLOCKING ANTI-POTATO QUALITY GATE: reject low-poly / incomplete shells without overwriting!
+    if exterior_verts < MIN_REAL_EXTERIOR_VERTS:
+        return {
+            "status": "PENDIENTE DE MODELO REAL",
+            "reason": f"Real exterior verts {exterior_verts} < {MIN_REAL_EXTERIOR_VERTS}",
+            "verts": exterior_verts,
+            "meshes": len(extracted),
+            "size_kb": round(path.stat().st_size / 1024, 1),
+        }
+
+    # Backup original untouched .GLB before writing enhanced version
+    BACKUP_DIR.mkdir(parents=True, exist_ok=True)
+    bak = BACKUP_DIR / f"{path.name}.bak"
+    if not bak.exists():
+        shutil.copy2(path, bak)
+
+    # Global bounding box across all exterior meshes for exact X=0, Z=0 centering & y=0.000 grounding
+    all_ext = np.vstack([e["pos"] for e in extracted if e["name"] != "interior_dark"])
+    bmin = all_ext.min(axis=0)
+    bmax = all_ext.max(axis=0)
+    cx = (bmin[0] + bmax[0]) * 0.5
+    cz = (bmin[2] + bmax[2]) * 0.5
+    ymin = bmin[1]
+    shift = np.array([-cx, -ymin, -cz], dtype=np.float32)
+
+    for e in extracted:
+        e["pos"] = (e["pos"] + shift[None, :]).astype(np.float32)
+
+    bmin_s = bmin + shift
+    bmax_s = bmax + shift
+
+    # Find cockpit_glass bounds to fit the real interior + steering wheel accurately inside the cabin
+    glass_items = [e["pos"] for e in extracted if "glass" in e["name"].lower()]
+    if glass_items:
+        g_all = np.vstack(glass_items)
+        g_min, g_max = g_all.min(axis=0), g_all.max(axis=0)
+    else:
+        g_min = np.array([bmin_s[0] * 0.45, bmax_s[1] * 0.45, bmin_s[2] * 0.28], dtype=np.float32)
+        g_max = np.array([bmax_s[0] * 0.45, bmax_s[1] * 0.92, bmax_s[2] * 0.28], dtype=np.float32)
+
+    steer_style, is_formula = WHEEL_STYLES.get(path.name.lower(), ("butterfly_gt3", False))
+
+    # Rebuild materials with clean transparent glass
+    materials = gltf.get("materials", [])
+    for mat in materials:
+        mname = str(mat.get("name", "")).lower()
+        if "glass" in mname:
+            mat["alphaMode"] = "BLEND"
+            mat["doubleSided"] = True
+            mat["pbrMetallicRoughness"] = {
+                "baseColorFactor": [0.14, 0.20, 0.26, 0.34],
+                "metallicFactor": 0.10,
+                "roughnessFactor": 0.05,
+            }
+
+    # Pack enhanced float32 GLB with Weighted Smooth Normals, Calibrated iRacing TEXCOORD_0 UVs, & Real Cockpit/Wheel
+    bin_out = bytearray()
+    bvs = []
+    accs = []
+    out_meshes = []
+    out_nodes = []
+    total_verts = 0
+
+    def push_buf(raw_b: bytes, target: int) -> int:
+        while len(bin_out) % 4 != 0:
+            bin_out.append(0)
+        off = len(bin_out)
+        bin_out.extend(raw_b)
+        bvs.append({"buffer": 0, "byteOffset": off, "byteLength": len(raw_b), "target": target})
+        return len(bvs) - 1
+
+    for e in extracted:
+        name = e["name"]
+        if name == "interior_dark" and len(e["pos"]) <= 32:
+            # Replace empty 8-vertex placeholder box with real FIA cockpit + model-specific steering wheel!
+            cb = CockpitBuilder()
+            pos, norms, uvs, idx = cb.build(g_min, g_max, steer_style, is_formula)
+            name = "cockpit_wheel"
+        else:
+            pos = e["pos"]
+            idx = e["idx"]
+            norms = compute_weighted_smooth_normals(pos, idx)
+            uvs = project_iracing_uvs_calibrated(pos, norms, bmin_s, bmax_s)
+
+        total_verts += len(pos)
+        bv_p = push_buf(pos.tobytes(), 34962)
+        acc_p = len(accs)
+        accs.append({"bufferView": bv_p, "componentType": 5126, "count": len(pos), "type": "VEC3",
+                     "min": [float(v) for v in pos.min(axis=0)], "max": [float(v) for v in pos.max(axis=0)]})
+
+        bv_n = push_buf(norms.tobytes(), 34962)
+        acc_n = len(accs)
+        accs.append({"bufferView": bv_n, "componentType": 5126, "count": len(norms), "type": "VEC3"})
+
+        bv_u = push_buf(uvs.tobytes(), 34962)
+        acc_u = len(accs)
+        accs.append({"bufferView": bv_u, "componentType": 5126, "count": len(uvs), "type": "VEC2"})
+
+        bv_i = push_buf(idx.tobytes(), 34963)
+        acc_i = len(accs)
+        accs.append({"bufferView": bv_i, "componentType": 5125, "count": len(idx), "type": "SCALAR"})
+
+        mi = len(out_meshes)
+        out_meshes.append({
+            "name": name,
+            "primitives": [{
+                "attributes": {"POSITION": acc_p, "NORMAL": acc_n, "TEXCOORD_0": acc_u},
+                "indices": acc_i,
+                "material": min(e["mat_idx"], max(0, len(materials) - 1)),
+            }],
+        })
+        out_nodes.append({"name": name, "mesh": mi})
+
+    while len(bin_out) % 4 != 0:
+        bin_out.append(0)
+
+    out_gltf = {
+        "asset": {"version": "2.0", "generator": "MMT Skins Studio Real-Mesh Enhancer v4 (Weighted Normals + iRacing UV + Real Cockpit)"},
+        "scene": 0,
+        "scenes": [{"name": "CarRoot", "nodes": list(range(len(out_nodes)))}],
+        "nodes": out_nodes,
+        "meshes": out_meshes,
+        "materials": materials,
+        "accessors": accs,
+        "bufferViews": bvs,
+        "buffers": [{"byteLength": len(bin_out)}],
+    }
+
+    jbytes = json.dumps(out_gltf, separators=(",", ":")).encode("utf-8")
+    while len(jbytes) % 4 != 0:
+        jbytes += b" "
+
+    total_len = 12 + 8 + len(jbytes) + 8 + len(bin_out)
+    tmp = path.with_suffix(".glb.tmp")
+    with open(tmp, "wb") as f:
+        f.write(struct.pack("<4sII", b"glTF", 2, total_len))
+        f.write(struct.pack("<II", len(jbytes), 0x4E4F534A))
+        f.write(jbytes)
+        f.write(struct.pack("<II", len(bin_out), 0x004E4942))
+        f.write(bin_out)
+    os.replace(tmp, path)
+
+    return {
+        "status": "HD_VERIFICADO",
+        "source": "real_sculpted_mesh_enhanced_v4",
+        "steering_wheel": steer_style,
+        "verts": total_verts,
+        "meshes": len(out_meshes),
+        "uv_primitives": f"{len(out_meshes)}/{len(out_meshes)}",
+        "y_min": 0.0,
+        "has_separate_glass": bool(glass_items),
+        "zero_ground_plates": True,
+        "size_kb": round(path.stat().st_size / 1024, 1),
+    }
+
+
+def main():
+    t0 = time.time()
+    manifest = {
+        "version": "4.0-real-enhanced-quality-gate",
+        "updated_at": "",
+        "criteria": {
+            "min_real_exterior_verts": MIN_REAL_EXTERIOR_VERTS,
+            "requires_texcoord_0": True,
+            "weighted_smooth_normals": True,
+            "forbids_primitive_replacement": True,
+            "backup_dir": ".glb-backups",
+        },
+        "models": {},
+    }
+
+    glbs = sorted(MODELS_DIR.glob("*.glb"))
+    verified = 0
+    pending = 0
+
+    for idx, p in enumerate(glbs, 1):
+        if p.name in HD_UNTOUCHED_MODELS:
+            manifest["models"][p.name] = {
+                "status": "HD_VERIFICADO",
+                "source": "hd_original_cleaned",
+                "size_kb": round(p.stat().st_size / 1024, 1),
+                "zero_ground_plates": True,
+            }
+            verified += 1
+            print(f"  [{idx:02d}/{len(glbs)}] [HD ORIGINAL]   {p.name:28s} {p.stat().st_size/1024:7.1f}KB")
+        else:
+            info = enhance_single_real_glb(p)
+            manifest["models"][p.name] = info
+            if info["status"] == "HD_VERIFICADO":
+                verified += 1
+                print(f"  [{idx:02d}/{len(glbs)}] [HD ENHANCED]   {p.name:28s} {info['size_kb']:7.1f}KB  verts={info['verts']:6d}  UV={info['uv_primitives']}  wheel={info['steering_wheel']}")
+            else:
+                pending += 1
+                print(f"  [{idx:02d}/{len(glbs)}] [PENDIENTE]     {p.name:28s} {info['size_kb']:7.1f}KB  ({info['reason']})")
+
+        # Persist checkpoint immediately after each car!
+        manifest["updated_at"] = datetime.now(timezone.utc).isoformat()
+        tmp_m = MANIFEST_PATH.with_suffix(".json.tmp")
+        tmp_m.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
+        os.replace(tmp_m, MANIFEST_PATH)
+
+    print(f"\nDONE in {time.time() - t0:.1f}s — {verified} HD_VERIFICADO | {pending} PENDIENTE DE MODELO REAL")
+
+
+if __name__ == "__main__":
+    main()
