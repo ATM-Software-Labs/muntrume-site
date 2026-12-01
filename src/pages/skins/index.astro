@@ -559,22 +559,27 @@ const skinsSeoSchema = {
           <!-- Unified 124+ Real Motorsport Pattern Selector -->
           <div>
             <div class="sk-row" style="justify-content:space-between;margin-bottom:4px;gap:4px;flex-wrap:wrap;">
-              <span id="skPat116CountLabel" style="font-size:9.5px;font-weight:800;color:var(--sk-muted);text-transform:uppercase;letter-spacing:0.05em;">124 Patrones Reales</span>
-              <div class="sk-seg" role="group" aria-label="Filtrar familia de patrones" style="padding:1px;">
-                <button type="button" data-pat-cat="all" class="is-active" style="padding:1px 4px;font-size:8.5px;">124+</button>
+              <span id="skPat116CountLabel" style="font-size:9.5px;font-weight:800;color:var(--sk-muted);text-transform:uppercase;letter-spacing:0.05em;">152+ Patrones Reales</span>
+              <div class="sk-seg" role="group" aria-label="Filtrar familia de patrones" style="padding:1px;flex-wrap:wrap;">
+                <button type="button" data-pat-cat="all" class="is-active" style="padding:1px 4px;font-size:8.5px;">Todos</button>
                 <button type="button" data-pat-cat="gtwc" style="padding:1px 4px;font-size:8.5px;" title="GT World Challenge / SRO Sprint">GT3</button>
                 <button type="button" data-pat-cat="imsa" style="padding:1px 4px;font-size:8.5px;" title="IMSA WeatherTech GTD / GTP">IMSA</button>
-                <button type="button" data-pat-cat="wec" style="padding:1px 4px;font-size:8.5px;" title="FIA WEC / 24H Le Mans">FIA WEC</button>
+                <button type="button" data-pat-cat="wec" style="padding:1px 4px;font-size:8.5px;" title="FIA WEC / 24H Le Mans">WEC</button>
+                <button type="button" data-pat-cat="touring" style="padding:1px 4px;font-size:8.5px;" title="Turismos TCR, Supercars, BTCC, Copa">Turismos</button>
+                <button type="button" data-pat-cat="formula" style="padding:1px 4px;font-size:8.5px;" title="Fórmulas SF23, SFL, F4, IndyCar, F1">Fórmulas</button>
+                <button type="button" data-pat-cat="sim" style="padding:1px 4px;font-size:8.5px;" title="Esquemas predeterminados del simulador (placas respetadas)">Sim</button>
                 <button type="button" data-pat-cat="classic" style="padding:1px 4px;font-size:8.5px;" title="Clásicos, Retro y Técnicos">Clásicos</button>
-                <button type="button" data-pat-cat="favs" style="padding:1px 4px;font-size:8.5px;" title="Mis Recetas y Favoritos locales (IndexedDB)">Mis Recetas</button>
+                <button type="button" data-pat-cat="favs" style="padding:1px 4px;font-size:8.5px;" title="Mis Recetas, Locales y Favoritos (IndexedDB)">Mis Recetas</button>
               </div>
             </div>
-            <input id="skPatternSearchInput" type="search" class="sk-input" placeholder="Buscar entre 124+ diseños (WRT, Penske, 499P, Gulf, Spa, Bathurst...)" style="margin-bottom:5px;padding:4px 7px;font-size:10.5px;" />
+            <input id="skPatternSearchInput" type="search" class="sk-input" placeholder="Buscar entre 152+ diseños (GT3, WEC, TCR, SF23, iRacing, Local...)" style="margin-bottom:5px;padding:4px 7px;font-size:10.5px;" />
             <div id="skPatternGallery" class="sk-pattern-gallery" style="max-height:196px;overflow-y:auto;padding-right:2px;"></div>
             <div class="sk-row" style="gap:4px;margin-top:5px;flex-wrap:wrap;">
               <button type="button" id="skPatFavBtn" class="sk-btn sk-btn-sm" style="padding:2px 6px;font-size:9.5px;" title="Guardar/quitar patrón actual en Favoritos (IndexedDB)">★ Fav</button>
               <button type="button" id="skPatCloneBtn" class="sk-btn sk-btn-sm" style="padding:2px 6px;font-size:9.5px;" title="Clonar receta actual en tu biblioteca local">Clonar</button>
               <button type="button" id="skPatMutateBtn" class="sk-btn sk-btn-sm" style="padding:2px 6px;font-size:9.5px;" title="Mutar ángulos, cortes y pinstripes para crear una nueva receta real">Mutar ↻</button>
+              <button type="button" id="skPatAnalyzeFolderBtn" class="sk-btn sk-btn-sm sk-btn-primary" style="padding:2px 6px;font-size:9.5px;" title="Escanea en local tu carpeta de .tga / .png / .psd para generar recetas vectoriales originales (sin copiar archivos)">Analizar Carpeta</button>
+              <input id="skPatAnalyzeInput" type="file" multiple accept=".tga,.png,.psd,.webp,.jpg,.jpeg" class="sk-hidden" {...({ webkitdirectory: "" } as Record<string, string>)} />
               <button type="button" id="skPatExportJsonBtn" class="sk-btn sk-btn-sm" style="padding:2px 6px;font-size:9.5px;" title="Exportar tus recetas personalizadas y favoritos en un paquete .JSON local">Export JSON</button>
               <label class="sk-btn sk-btn-sm" style="padding:2px 6px;font-size:9.5px;cursor:pointer;" title="Importar paquete .JSON de patrones reales de nueva temporada">
                 Import JSON
@@ -1034,13 +1039,35 @@ const skinsSeoSchema = {
           <div class="sk-shot-card" style="border-color:rgba(16,185,129,0.4);background:rgba(16,185,129,0.06);padding:8px;">
             <span style="font-size:10px;font-weight:800;color:#34d399;text-transform:uppercase;">Live 3D iRacing (Ctrl+R)</span>
             <p id="skIracingDirStatus" class="sk-help" style="margin:3px 0 6px;font-size:10px;">
-              Vincula <code>Documents\iRacing\paint\</code> para recargar en vivo con <strong>Ctrl+R</strong>.
+              Vincula <code>Documents\iRacing\paint\</code> para detectar tu ID/resolución y recargar en vivo con <strong>Ctrl+R</strong>.
             </p>
             <div class="sk-grid-2">
               <button type="button" id="skLinkIracingDirBtn" class="sk-btn sk-btn-sm">Vincular paint\</button>
-              <button type="button" id="skSendLiveIracingBtn" class="sk-btn sk-btn-primary sk-btn-sm" disabled>Enviar (Ctrl+R)</button>
+              <button type="button" id="skSendLiveIracingBtn" class="sk-btn sk-btn-primary sk-btn-sm">Enviar / Descargar</button>
             </div>
           </div>
+
+          <!-- Megacarpeta de Recolección por Coche (100% Local-First en IndexedDB) -->
+          <details class="sk-accordion">
+            <summary>Megacarpeta por Coche (IndexedDB) <span>▾</span></summary>
+            <div id="skMegaDropZone" style="display:flex;flex-direction:column;gap:6px;">
+              <div class="sk-row" style="gap:5px;flex-wrap:wrap;">
+                <button type="button" id="skMegaScanBtn" class="sk-btn sk-btn-sm sk-btn-primary" style="flex:1;">📁 Indexar Megacarpeta</button>
+                <button type="button" id="skMegaCalibrateUvBtn" class="sk-btn sk-btn-sm" title="Calibra UV + 3D y genera receta ADN histórica del coche activo en IndexedDB">Calibrar UV + 3D</button>
+                <button type="button" id="skMegaExportTopBtn" class="sk-btn sk-btn-sm" title="Respaldar selección Top por coche en .json">⬇ Top .JSON</button>
+                <input id="skMegaScanInput" type="file" multiple accept=".tga,.png,.psd,.webp,.jpg,.jpeg,.json,.mmtskin.json" class="sk-hidden" {...({ webkitdirectory: "" } as Record<string, string>)} />
+              </div>
+              <div class="sk-row" style="justify-content:space-between;gap:6px;">
+                <select id="skMegaCarFilter" class="sk-select" style="flex:1;padding:4px 6px;font-size:10.5px;">
+                  <option value="active">Coche activo</option>
+                  <option value="all">Todos los coches</option>
+                  <option value="top">Solo ★ Top del coche</option>
+                </select>
+                <span id="skMegaCountLabel" style="font-size:9.5px;color:var(--sk-muted);white-space:nowrap;">0 diseños</span>
+              </div>
+              <div id="skMegaGrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;max-height:220px;overflow-y:auto;padding-right:2px;"></div>
+            </div>
+          </details>
 
           <div id="skPhotoGuideList" class="sk-hidden"></div>
           <button type="button" id="skAiPhotoGuideBtn" class="sk-hidden"></button>
@@ -1105,7 +1132,7 @@ const skinsSeoSchema = {
 
   <script>
     import { initSkinsStudio } from "../../lib/skins/studio-app";
-    const APP_BUILD_VERSION = "mmt-skins-2026-12-01-v28";
+    const APP_BUILD_VERSION = "mmt-skins-2026-12-01-v29";
     try {
       const prevVer = localStorage.getItem("sk_app_build_version");
       if (prevVer && prevVer !== APP_BUILD_VERSION && !sessionStorage.getItem("sk_ver_reloaded")) {
