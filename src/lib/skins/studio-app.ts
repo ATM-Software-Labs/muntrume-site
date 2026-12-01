@@ -2030,6 +2030,14 @@ export function initSkinsStudio(): void {
       );
     });
   });
+
+  const glReflRange = byId<HTMLInputElement>("skGlReflectionRange");
+  const glReflVal = byId<HTMLElement>("skGlReflectionVal");
+  glReflRange?.addEventListener("input", () => {
+    const v = Number(glReflRange.value) || 1.45;
+    glEngine.setReflectionIntensity(v);
+    if (glReflVal) glReflVal.textContent = `${v.toFixed(2)}×`;
+  });
   async function handleLocal3dModelFile(file: File): Promise<void> {
     const lower = file.name.toLowerCase();
     if (lower.endsWith(".glb") || lower.endsWith(".gltf")) {

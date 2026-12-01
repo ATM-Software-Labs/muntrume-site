@@ -398,6 +398,22 @@ const canonical = "https://skins.muntru.me/";
               </label>
               <button type="button" id="skGlResetMesh" class="sk-btn sk-btn-sm">Reset</button>
             </div>
+            <!-- Quick PBR Paint Finish & Reflection Intensity Bar -->
+            <div class="sk-gl-pbr-bar" aria-label="Acabado de pintura y reflejos en tiempo real">
+              <span class="sk-gl-pbr-label">Acabado</span>
+              <div class="sk-row" style="gap:4px;flex-wrap:wrap;">
+                <button type="button" class="sk-btn sk-btn-sm" data-finish-preset="gloss">Gloss</button>
+                <button type="button" class="sk-btn sk-btn-sm" data-finish-preset="matte">Matte</button>
+                <button type="button" class="sk-btn sk-btn-sm" data-finish-preset="satin">Satin</button>
+                <button type="button" class="sk-btn sk-btn-sm" data-finish-preset="metallic">Metallic</button>
+                <button type="button" class="sk-btn sk-btn-sm" data-finish-preset="carbon">Carbon</button>
+              </div>
+              <label class="sk-gl-refl-wrap" for="skGlReflectionRange">
+                <span>Reflejos</span>
+                <input id="skGlReflectionRange" type="range" min="0.4" max="2.5" step="0.05" value="1.45" />
+                <strong id="skGlReflectionVal">1.45×</strong>
+              </label>
+            </div>
           </div>
         </div>
       </section>

@@ -509,6 +509,62 @@ export class WebGLPreviewEngine {
   private originalUvs = new WeakMap<THREE.BufferGeometry, THREE.BufferAttribute>();
   private missingBasePaths = new Set<string>();
   private meshLabel = "Muestra de Pintura Speedform PBR · Carga tu modelo 3D real (.GLB / .GLTF)";
+  private reflectionIntensity = 1.45;
+  private showroomFloorMat: THREE.MeshStandardMaterial | null = null;
+  private contactShadowMesh: THREE.Mesh | null = null;
+
+  private createShowroomFloorTexture(): THREE.CanvasTexture {
+    const c = document.createElement("canvas");
+    c.width = 512;
+    c.height = 512;
+    const ctx = c.getContext("2d")!;
+    const g = ctx.createRadialGradient(256, 256, 18, 256, 256, 256);
+    g.addColorStop(0, "#1d2635");
+    g.addColorStop(0.32, "#121824");
+    g.addColorStop(0.68, "#0b1018");
+    g.addColorStop(1, "#06090f");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 512);
+    // Subtle concentric turntable rings (automotive photo cyclorama cue)
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.06)";
+    ctx.lineWidth = 1.25;
+    for (const r of [96, 148, 204]) {
+      ctx.beginPath();
+      ctx.arc(256, 256, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
+  private createContactShadowTexture(): THREE.CanvasTexture {
+    const c = document.createElement("canvas");
+    c.width = 256;
+    c.height = 256;
+    const ctx = c.getContext("2d")!;
+    const g = ctx.createRadialGradient(128, 128, 14, 128, 128, 122);
+    g.addColorStop(0, "rgba(0, 0, 0, 0.78)");
+    g.addColorStop(0.45, "rgba(0, 0, 0, 0.46)");
+    g.addColorStop(0.78, "rgba(0, 0, 0, 0.12)");
+    g.addColorStop(1, "rgba(0, 0, 0, 0.0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 256, 256);
+    return new THREE.CanvasTexture(c);
+  }
+
+  public setReflectionIntensity(intensity: number): void {
+    const clamped = Math.max(0.3, Math.min(2.6, Number(intensity) || 1.45));
+    this.reflectionIntensity = clamped;
+    if (this.paintMaterial) {
+      this.paintMaterial.envMapIntensity = clamped;
+      this.paintMaterial.needsUpdate = true;
+    }
+    if (this.scene && "environmentIntensity" in this.scene) {
+      (this.scene as THREE.Scene & { environmentIntensity: number }).environmentIntensity = Math.min(1.6, clamped * 0.78);
+    }
+    this.requestRender();
+  }
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
@@ -539,94 +595,108 @@ export class WebGLPreviewEngine {
       });
       this.renderer = new THREE.WebGLRenderer({
         canvas: this.canvas,
-        antialias: !this.isLowPowerDevice,
+        antialias: true,
         alpha: false,
         preserveDrawingBuffer: false,
-        powerPreference: this.isLowPowerDevice ? "low-power" : "high-performance",
+        powerPreference: "high-performance",
       });
-      this.renderer.setPixelRatio(this.isLowPowerDevice ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       this.renderer.outputColorSpace = THREE.SRGBColorSpace;
       this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      this.renderer.toneMappingExposure = 1.15;
-      this.renderer.shadowMap.enabled = !this.isLowPowerDevice;
+      this.renderer.toneMappingExposure = 1.08;
+      this.renderer.shadowMap.enabled = true;
       this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
       this.scene = new THREE.Scene();
-      this.scene.background = new THREE.Color("#090d14");
-      this.scene.fog = new THREE.Fog("#090d14", 11, 26);
+      this.scene.background = new THREE.Color("#070b12");
+      this.scene.fog = new THREE.FogExp2("#070b12", 0.042);
 
-      // Studio HDRI environment reflections via PMREMGenerator
-      // Skip expensive PMREM HDR environment baking on mobile / low-end GPUs
-      if (!this.isLowPowerDevice) {
-        const pmrem = new THREE.PMREMGenerator(this.renderer);
-        this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-        pmrem.dispose();
+      // Studio HDRI environment reflections via PMREMGenerator + RoomEnvironment
+      const pmrem = new THREE.PMREMGenerator(this.renderer);
+      this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      if ("environmentIntensity" in this.scene) {
+        (this.scene as THREE.Scene & { environmentIntensity: number }).environmentIntensity = 1.12;
       }
+      pmrem.dispose();
 
-      this.camera = new THREE.PerspectiveCamera(36, 16 / 10, 0.1, 100);
-      this.camera.position.set(3.8, 1.6, 4.1);
+      this.camera = new THREE.PerspectiveCamera(35, 16 / 10, 0.1, 100);
+      this.camera.position.set(3.8, 1.55, 4.1);
 
       this.controls = new OrbitControls(this.camera, this.canvas);
       this.controls.enableDamping = true;
       this.controls.dampingFactor = 0.065;
       this.controls.maxPolarAngle = Math.PI * 0.485;
-      this.controls.minDistance = 2.2;
+      this.controls.minDistance = 2.1;
       this.controls.maxDistance = 10.5;
-      this.controls.target.set(0, 0.6, 0);
+      this.controls.target.set(0, 0.58, 0);
 
-      // Automotive showroom studio lighting with PCFSoftShadowMap
-      this.hemiLight = new THREE.HemisphereLight("#e6f0ff", "#141c28", 0.75);
+      // Automotive showroom 3-point + hemisphere studio lighting with 2K PCFSoftShadowMap
+      this.hemiLight = new THREE.HemisphereLight("#e8f1ff", "#0e1522", 0.68);
       this.scene.add(this.hemiLight);
 
-      this.keyLight = new THREE.DirectionalLight("#ffffff", 2.35);
-      this.keyLight.position.set(4.5, 8.5, 5.2);
+      this.keyLight = new THREE.DirectionalLight("#ffffff", 2.25);
+      this.keyLight.position.set(4.8, 8.8, 5.4);
       this.keyLight.castShadow = true;
-      this.keyLight.shadow.mapSize.set(1024, 1024);
+      this.keyLight.shadow.mapSize.set(this.isLowPowerDevice ? 1024 : 2048, this.isLowPowerDevice ? 1024 : 2048);
       this.keyLight.shadow.camera.near = 1;
       this.keyLight.shadow.camera.far = 22;
-      this.keyLight.shadow.camera.left = -4.5;
-      this.keyLight.shadow.camera.right = 4.5;
-      this.keyLight.shadow.camera.top = 4.5;
-      this.keyLight.shadow.camera.bottom = -4.5;
-      this.keyLight.shadow.bias = -0.0004;
-      this.keyLight.shadow.radius = 4;
+      this.keyLight.shadow.camera.left = -4.2;
+      this.keyLight.shadow.camera.right = 4.2;
+      this.keyLight.shadow.camera.top = 4.2;
+      this.keyLight.shadow.camera.bottom = -4.2;
+      this.keyLight.shadow.bias = -0.0003;
+      this.keyLight.shadow.normalBias = 0.015;
+      this.keyLight.shadow.radius = 3.5;
       this.scene.add(this.keyLight);
 
-      this.fillLight = new THREE.DirectionalLight("#b8d8ff", 0.95);
+      this.fillLight = new THREE.DirectionalLight("#b8d8ff", 0.9);
       this.fillLight.position.set(-6, 4.2, -3.5);
       this.scene.add(this.fillLight);
 
-      this.rimLight = new THREE.DirectionalLight("#00e699", 0.48);
-      this.rimLight.position.set(0, 3.8, -6.5);
+      this.rimLight = new THREE.DirectionalLight("#38f2b0", 0.45);
+      this.rimLight.position.set(0, 3.6, -6.5);
       this.scene.add(this.rimLight);
 
-      // Subtle reflective dark showroom studio floor (roughness: 0.35, metalness: 0.2)
-      const floor = new THREE.Mesh(
-        new THREE.CircleGeometry(18, 64),
-        new THREE.MeshStandardMaterial({
-          color: "#101620",
-          roughness: 0.35,
-          metalness: 0.2,
-          envMapIntensity: 0.9,
-        }),
-      );
+      // Automotive cyclorama dark studio floor with radial falloff into FogExp2 (replaces harsh CAD grid)
+      const floorTex = this.createShowroomFloorTexture();
+      floorTex.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
+      this.showroomFloorMat = new THREE.MeshStandardMaterial({
+        map: floorTex,
+        color: "#ffffff",
+        roughness: 0.44,
+        metalness: 0.16,
+        envMapIntensity: 0.85,
+      });
+      const floor = new THREE.Mesh(new THREE.CircleGeometry(22, 72), this.showroomFloorMat);
       floor.rotation.x = -Math.PI / 2;
       floor.receiveShadow = true;
       this.scene.add(floor);
 
-      const grid = new THREE.GridHelper(20, 40, "#1d2c40", "#131c29");
-      grid.position.y = 0.002;
-      this.scene.add(grid);
+      // Soft Contact Shadow directly beneath the chassis to ground tires on the studio floor
+      const contactShadowTex = this.createContactShadowTexture();
+      this.contactShadowMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(5.6, 3.1),
+        new THREE.MeshBasicMaterial({
+          map: contactShadowTex,
+          transparent: true,
+          opacity: 0.88,
+          depthWrite: false,
+        }),
+      );
+      this.contactShadowMesh.rotation.x = -Math.PI / 2;
+      this.contactShadowMesh.position.y = 0.004;
+      this.contactShadowMesh.renderOrder = 1;
+      this.scene.add(this.contactShadowMesh);
 
       // Physical Clearcoat Paint Material (connected live to 2D Canvas + Spec Map)
       this.carbonBumpTexture = createCarbonBumpTexture();
       this.paintMaterial = new THREE.MeshPhysicalMaterial({
         color: "#ffffff",
-        roughness: 0.2,
-        metalness: 0.25,
+        roughness: 0.18,
+        metalness: 0.22,
         clearcoat: 1.0,
-        clearcoatRoughness: 0.05,
-        envMapIntensity: 1.6,
+        clearcoatRoughness: 0.08,
+        envMapIntensity: this.reflectionIntensity,
         bumpScale: 0.004,
       });
 
@@ -932,47 +1002,50 @@ export class WebGLPreviewEngine {
   public setLightingPreset(preset: LightingPreset): void {
     if (!this.scene || !this.keyLight || !this.fillLight || !this.rimLight || !this.hemiLight || !this.renderer) return;
     if (preset === "sunset") {
-      this.scene.background = new THREE.Color("#140f17");
-      this.scene.fog = new THREE.Fog("#140f17", 11, 26);
-      this.keyLight.color.set("#ffad66");
-      this.keyLight.intensity = 2.6;
-      this.keyLight.position.set(7, 3.4, 5);
-      this.fillLight.color.set("#5c7cba");
-      this.fillLight.intensity = 0.8;
-      this.rimLight.color.set("#ff6b4a");
-      this.rimLight.intensity = 1.1;
-      this.hemiLight.color.set("#ffcca8");
-      this.hemiLight.groundColor.set("#1c1524");
-      this.hemiLight.intensity = 0.75;
-      this.renderer.toneMappingExposure = 1.16;
+      this.scene.background = new THREE.Color("#120d16");
+      this.scene.fog = new THREE.FogExp2("#120d16", 0.044);
+      this.keyLight.color.set("#ffb06a");
+      this.keyLight.intensity = 2.45;
+      this.keyLight.position.set(7.2, 3.6, 5.2);
+      this.fillLight.color.set("#6384c6");
+      this.fillLight.intensity = 0.78;
+      this.rimLight.color.set("#ff6e4d");
+      this.rimLight.intensity = 1.05;
+      this.hemiLight.color.set("#ffd1ad");
+      this.hemiLight.groundColor.set("#1c1424");
+      this.hemiLight.intensity = 0.72;
+      if (this.showroomFloorMat) this.showroomFloorMat.color.set("#f2dfd4");
+      this.renderer.toneMappingExposure = 1.12;
     } else if (preset === "overcast") {
-      this.scene.background = new THREE.Color("#151d28");
-      this.scene.fog = new THREE.Fog("#151d28", 13, 28);
-      this.keyLight.color.set("#eef5ff");
+      this.scene.background = new THREE.Color("#101722");
+      this.scene.fog = new THREE.FogExp2("#101722", 0.038);
+      this.keyLight.color.set("#f0f6ff");
       this.keyLight.intensity = 1.75;
-      this.keyLight.position.set(2, 9, 4);
+      this.keyLight.position.set(2.2, 9.2, 4.2);
       this.fillLight.color.set("#d4e4f7");
-      this.fillLight.intensity = 1.25;
+      this.fillLight.intensity = 1.18;
       this.rimLight.color.set("#94b8db");
-      this.rimLight.intensity = 0.72;
+      this.rimLight.intensity = 0.68;
       this.hemiLight.color.set("#e2ecfa");
-      this.hemiLight.groundColor.set("#283446");
-      this.hemiLight.intensity = 1.15;
-      this.renderer.toneMappingExposure = 1.06;
+      this.hemiLight.groundColor.set("#222d3d");
+      this.hemiLight.intensity = 1.08;
+      if (this.showroomFloorMat) this.showroomFloorMat.color.set("#e5eef8");
+      this.renderer.toneMappingExposure = 1.04;
     } else {
-      this.scene.background = new THREE.Color("#090d14");
-      this.scene.fog = new THREE.Fog("#090d14", 11, 26);
+      this.scene.background = new THREE.Color("#070b12");
+      this.scene.fog = new THREE.FogExp2("#070b12", 0.042);
       this.keyLight.color.set("#ffffff");
-      this.keyLight.intensity = 2.35;
-      this.keyLight.position.set(4.5, 8.5, 5.2);
+      this.keyLight.intensity = 2.25;
+      this.keyLight.position.set(4.8, 8.8, 5.4);
       this.fillLight.color.set("#b8d8ff");
-      this.fillLight.intensity = 0.95;
-      this.rimLight.color.set("#00e699");
-      this.rimLight.intensity = 0.48;
-      this.hemiLight.color.set("#e6f0ff");
-      this.hemiLight.groundColor.set("#141c28");
-      this.hemiLight.intensity = 0.75;
-      this.renderer.toneMappingExposure = 1.15;
+      this.fillLight.intensity = 0.9;
+      this.rimLight.color.set("#38f2b0");
+      this.rimLight.intensity = 0.45;
+      this.hemiLight.color.set("#e8f1ff");
+      this.hemiLight.groundColor.set("#0e1522");
+      this.hemiLight.intensity = 0.68;
+      if (this.showroomFloorMat) this.showroomFloorMat.color.set("#ffffff");
+      this.renderer.toneMappingExposure = 1.08;
     }
     this.needsRender = true;
   }
@@ -1011,11 +1084,9 @@ export class WebGLPreviewEngine {
       const tex = new THREE.CanvasTexture(diffuseCanvas);
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.flipY = false; // Standard glTF orientation: zero upside-down/mirrored text
-      tex.anisotropy = this.isLowPowerDevice
-        ? 1
-        : this.renderer
-          ? Math.min(4, this.renderer.capabilities.getMaxAnisotropy())
-          : 4;
+      tex.anisotropy = this.renderer
+        ? this.renderer.capabilities.getMaxAnisotropy()
+        : 16;
       tex.minFilter = THREE.LinearMipmapLinearFilter;
       tex.magFilter = THREE.LinearFilter;
       tex.generateMipmaps = true;
@@ -1070,7 +1141,8 @@ export class WebGLPreviewEngine {
     }
 
     this.paintMaterial.clearcoat = Math.max(0, Math.min(1, clearcoatPct / 100));
-    this.paintMaterial.clearcoatRoughness = Math.max(0.04, Math.min(0.85, (roughnessPct / 100) * 0.4));
+    this.paintMaterial.clearcoatRoughness = Math.max(0.06, Math.min(0.85, 0.04 + (roughnessPct / 100) * 0.36));
+    this.paintMaterial.envMapIntensity = this.reflectionIntensity;
     this.requestRender();
   }
 
