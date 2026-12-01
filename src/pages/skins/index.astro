@@ -2,13 +2,51 @@
 import Layout from "../../layouts/Layout.astro";
 import "../../styles/skins-studio.css";
 
-const title = "Skins Studio · Muntrume Motorsport (skins.muntru.me)";
+const title = "Skins Studio · Alternativa Gratuita a Trading Paints Pro para iRacing (skins.muntru.me)";
 const description =
-  "Estudio web local-first de skins y liveries para iRacing de Muntrume Motorsport: detección asistida de zonas sobre plantillas oficiales, compositor 2K/4K, visor WebGL 3D, copiloto Gemini y exportación directa TGA/Spec Map + ZIP para Trading Paints.";
+  "Alternativa gratuita a Trading Paints Pro para iRacing: editor 2D/3D PBR de liveries y skins (.TGA, .PSD, .PNG), Spec Map real RGB, 32 patrones de competición, 40 sponsors reales y exportación 2K/4K 100 % local.";
 const canonical = "https://skins.muntru.me/";
+
+const skinsSeoSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      name: "MMT Skins Studio",
+      applicationCategory: "DesignApplication",
+      operatingSystem: "Web",
+      url: canonical,
+      isAccessibleForFree: true,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
+      description,
+      creator: { "@type": "Organization", name: "Muntrume Motorsport", url: "https://muntru.me/" },
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: [
+        {
+          "@type": "Question",
+          name: "¿Es MMT Skins Studio una alternativa gratuita a Trading Paints Pro?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "Sí. Permite diseñar liveries 2K y 4K con visor 3D PBR en tiempo real, Spec Map real RGB (Metallic/Roughness/Clearcoat) y exportación directa .TGA sin cuotas anuales.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "¿Se suben mis archivos .PSD o .TGA a algún servidor?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "No. Todo el procesado 2D/3D y la exportación de car_<id>.tga y car_spec_<id>.tga se ejecutan 100 % en local en tu navegador.",
+          },
+        },
+      ],
+    },
+  ],
+};
 ---
 
-<Layout title={title} description={description} canonical={canonical}>
+<Layout title={title} description={description} canonical={canonical} schemaJson={skinsSeoSchema}>
   <main id="mmtSkinsStudio" class="sk-root">
     <!-- Private Auth Gate Landing Page (shown when unauthenticated; unlocks Studio only with valid muntru.me session) -->
     <section id="skAuthGate" class="sk-landing">
@@ -106,6 +144,32 @@ const canonical = "https://skins.muntru.me/";
             <h3>Listo para Documents\iRacing\paint\ y Trading Paints</h3>
             <p>Generación binaria 100 % local de <code>car_&lt;id&gt;.tga</code>, <code>car_spec_&lt;id&gt;.tga</code> y paquete <code>.zip</code>, o envío directo a tu carpeta de iRacing para ver con <code>Ctrl+R</code>.</p>
           </article>
+        </div>
+
+        <!-- Public SEO Comparison Table: MMT Skins Studio (0 €) vs Trading Paints Pro (22 €/año) -->
+        <div class="sk-compare-card" aria-label="Comparativa MMT Skins Studio frente a Trading Paints Pro">
+          <div class="sk-compare-head">
+            <h3>Alternativa gratuita a Trading Paints Pro · Comparativa técnica</h3>
+            <span class="sk-tag" style="border-color:rgba(0,230,153,0.4);color:#6ee7b7;">0 € · 100 % Local</span>
+          </div>
+          <div class="sk-compare-wrap">
+            <table class="sk-compare-table">
+              <thead>
+                <tr>
+                  <th>Función</th>
+                  <th>MMT Skins Studio</th>
+                  <th>Trading Paints Pro</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Precio anual</td><td><strong>0 € (Gratis equipo MMT)</strong></td><td>~22 €/año</td></tr>
+                <tr><td>Visor 3D PBR + HDRI en vivo</td><td><strong>Sí (Three.js + Spec Map RGB)</strong></td><td>Visor web básico</td></tr>
+                <tr><td>Exportación 2K / 4K .TGA + Spec Map</td><td><strong>Sí, sin compresión RLE</strong></td><td>Solo con suscripción</td></tr>
+                <tr><td>Procesado privado en navegador</td><td><strong>100 % local (sin subir .PSD)</strong></td><td>Almacenado en la nube</td></tr>
+                <tr><td>40 Sponsors reales + 32 Patrones + Seed</td><td><strong>Incluido en 1 clic</strong></td><td>Biblioteca limitada</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
 
         <p style="margin:18px 0 0;font-size:11px;color:var(--sk-muted);text-align:center;">
@@ -617,6 +681,20 @@ const canonical = "https://skins.muntru.me/";
           </div>
 
           <details class="sk-accordion">
+            <summary>Generador por Seed (MMT-XXXXX) · 4 variantes <span>▾</span></summary>
+            <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px;">
+              <div class="sk-row" style="gap:5px;">
+                <input id="skSeedInput" type="text" class="sk-input" value="MMT-16GT3" placeholder="MMT-XXXXX" style="flex:1;font-family:monospace;" />
+                <button type="button" id="skApplySeedBtn" class="sk-btn sk-btn-sm">Aplicar</button>
+              </div>
+              <button type="button" id="skGen4VariantsBtn" class="sk-btn sk-btn-sm sk-btn-primary" style="width:100%;">
+                ✦ Sacar 4 variantes
+              </button>
+              <div id="skSeedVariantsGrid" class="sk-seed-grid"></div>
+            </div>
+          </details>
+
+          <details class="sk-accordion">
             <summary>Pincel libre y formas <span>▾</span></summary>
             <div style="display:flex;flex-direction:column;gap:6px;">
               <div class="sk-row">
@@ -1000,6 +1078,13 @@ const canonical = "https://skins.muntru.me/";
 
   <script>
     import { initSkinsStudio } from "../../lib/skins/studio-app";
+    window.addEventListener("vite:preloadError", (event) => {
+      event.preventDefault();
+      if (!sessionStorage.getItem("sk_preload_reloaded")) {
+        sessionStorage.setItem("sk_preload_reloaded", "1");
+        window.location.reload();
+      }
+    });
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", () => initSkinsStudio(), { once: true });
     } else {

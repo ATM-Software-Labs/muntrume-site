@@ -1291,6 +1291,14 @@ export function initSkinsStudio(): void {
         <label class="sk-label">Escala (${Math.round(decal.scale * 100)}%)<input id="skDecScale" type="range" min="4" max="55" value="${Math.round(decal.scale * 100)}" /></label>
         <label class="sk-label">Rotación (${Math.round(decal.rotation)}°)<input id="skDecRot" type="range" min="-180" max="180" value="${Math.round(decal.rotation)}" /></label>
       </div>
+      <div class="sk-finish-grid" style="margin-top:4px;">
+        <button type="button" id="skDecRotM90" class="sk-btn sk-btn-sm" title="Rotar -90°">↺ -90°</button>
+        <button type="button" id="skDecRotP90" class="sk-btn sk-btn-sm" title="Rotar +90°">↻ +90°</button>
+        <button type="button" id="skDecRot180" class="sk-btn sk-btn-sm" title="Girar 180°">⇅ 180°</button>
+        <button type="button" id="skDecFlipBtn" class="sk-btn sk-btn-sm" title="Espejar horizontalmente">⇄ Espejar</button>
+        <button type="button" id="skDecCenterBtn" class="sk-btn sk-btn-sm" title="Centrar en su zona UV">⌖ Centrar</button>
+        <button type="button" id="skDecFitBtn" class="sk-btn sk-btn-sm" title="Auto-ajustar escala al 80% de la zona">⤢ Auto-Fit</button>
+      </div>
       <div class="sk-row">
         <label class="sk-color-item" style="flex:1;"><span>Color</span><input id="skDecColor" type="color" value="${decal.color}" /></label>
         <label class="sk-row" style="font-size:11.5px;cursor:pointer;"><input id="skDecMirror" type="checkbox" ${decal.mirrorX ? "checked" : ""} /> Simetría L/R</label>
@@ -1300,6 +1308,58 @@ export function initSkinsStudio(): void {
         <button type="button" id="skDecDel" class="sk-btn sk-btn-sm sk-btn-danger" style="flex:1;">Eliminar</button>
       </div>
     `;
+
+    const normDeg = (deg: number) => {
+      let a = ((deg + 180) % 360 + 360) % 360 - 180;
+      if (a === -180) a = 180;
+      return Math.round(a);
+    };
+    const commitDecalAdjust = () => {
+      pushUndoSnapshot();
+      renderDecalEditor();
+      scheduleRender();
+      glEngine.requestRender();
+    };
+    byId<HTMLButtonElement>("skDecRotM90")?.addEventListener("click", () => {
+      decal.rotation = normDeg(decal.rotation - 90);
+      commitDecalAdjust();
+    });
+    byId<HTMLButtonElement>("skDecRotP90")?.addEventListener("click", () => {
+      decal.rotation = normDeg(decal.rotation + 90);
+      commitDecalAdjust();
+    });
+    byId<HTMLButtonElement>("skDecRot180")?.addEventListener("click", () => {
+      decal.rotation = normDeg(decal.rotation + 180);
+      commitDecalAdjust();
+    });
+    byId<HTMLButtonElement>("skDecFlipBtn")?.addEventListener("click", () => {
+      decal.mirrorX = !decal.mirrorX;
+      commitDecalAdjust();
+    });
+    byId<HTMLButtonElement>("skDecCenterBtn")?.addEventListener("click", () => {
+      const hitZone = Object.values(state.zones).find(
+        (z) => decal.x >= z.x && decal.x <= z.x + z.w && decal.y >= z.y && decal.y <= z.y + z.h,
+      );
+      if (hitZone) {
+        decal.x = hitZone.x + hitZone.w * 0.5;
+        decal.y = hitZone.y + hitZone.h * 0.5;
+      } else {
+        decal.x = 0.5;
+        decal.y = 0.5;
+      }
+      commitDecalAdjust();
+    });
+    byId<HTMLButtonElement>("skDecFitBtn")?.addEventListener("click", () => {
+      const hitZone = Object.values(state.zones).find(
+        (z) => decal.x >= z.x && decal.x <= z.x + z.w && decal.y >= z.y && decal.y <= z.y + z.h,
+      );
+      if (hitZone) {
+        decal.scale = Math.max(0.06, Math.min(0.42, Math.min(hitZone.w, hitZone.h) * 0.78));
+      } else {
+        decal.scale = 0.14;
+      }
+      commitDecalAdjust();
+    });
 
     byId<HTMLInputElement>("skDecX")?.addEventListener("input", (e) => {
       decal.x = Number((e.target as HTMLInputElement).value) / 100;
@@ -2189,6 +2249,109 @@ export function initSkinsStudio(): void {
       realInput.dispatchEvent(new Event("change"));
       sponsorsModal?.classList.add("sk-hidden");
     }
+  });
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // Parametric Seed Generator (MMT-XXXXX) + "Sacar 4 variantes"
+  // ───────────────────────────────────────────────────────────────────────────
+  const seedInput = byId<HTMLInputElement>("skSeedInput");
+  const seedVariantsGrid = byId<HTMLElement>("skSeedVariantsGrid");
+
+  const hashSeed = (str: string): number => {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  };
+  const mulberry32 = (seed: number) => {
+    let a = seed >>> 0;
+    return () => {
+      a |= 0;
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  };
+
+  const SEED_PALETTES = [
+    { primary: "#0a1019", secondary: "#0f241c", accent: "#00e699", detail: "#ffffff" },
+    { primary: "#0f172a", secondary: "#1e293b", accent: "#38bdf8", detail: "#f8fafc" },
+    { primary: "#18181b", secondary: "#27272a", accent: "#f59e0b", detail: "#ffffff" },
+    { primary: "#7f1d1d", secondary: "#1c1917", accent: "#facc15", detail: "#ffffff" },
+    { primary: "#064e3b", secondary: "#090d14", accent: "#34d399", detail: "#e2e8f0" },
+    { primary: "#1e3a8a", secondary: "#0f172a", accent: "#ef4444", detail: "#ffffff" },
+    { primary: "#f8fafc", secondary: "#0f172a", accent: "#00e699", detail: "#111827" },
+    { primary: "#111827", secondary: "#312e81", accent: "#22d3ee", detail: "#ffffff" },
+  ];
+  const SEED_PATTERNS: PatternStyle[] = [
+    "iracing-works-01", "iracing-gt-02", "iracing-enduro-03", "iracing-apex-04", "iracing-sprint-05",
+    "iracing-blade-06", "iracing-rally-07", "iracing-factory-08", "tricolor-works", "apex-shards",
+    "speed-gradient", "grid-circuit", "martini-heritage", "gulf-classic", "jps-pinstripe",
+    "chevron-works", "endurance-split", "neon-vector", "night-spec-24h", "carbon-hood-roof",
+  ];
+  const SEED_FINISHES: FinishType[] = ["gloss", "satin", "metallic", "matte", "carbon"];
+
+  const makeSeedCode = () => `MMT-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
+
+  const computeSeedVariant = (code: string) => {
+    const rng = mulberry32(hashSeed(code.trim().toUpperCase()));
+    const pal = SEED_PALETTES[Math.floor(rng() * SEED_PALETTES.length)];
+    const pattern = SEED_PATTERNS[Math.floor(rng() * SEED_PATTERNS.length)];
+    const finish = SEED_FINISHES[Math.floor(rng() * SEED_FINISHES.length)];
+    return { code: code.trim().toUpperCase(), palette: pal, pattern, finish };
+  };
+
+  const applySeedVariant = (v: ReturnType<typeof computeSeedVariant>) => {
+    state.pattern = v.pattern;
+    state.palette.primary = v.palette.primary;
+    state.palette.secondary = v.palette.secondary;
+    state.palette.accent = v.palette.accent;
+    state.palette.detail = v.palette.detail;
+    state.spec.finish = v.finish;
+    if (seedInput) seedInput.value = v.code;
+    const finSel = byId<HTMLSelectElement>("skFinishSelect");
+    if (finSel) {
+      finSel.value = v.finish;
+      finSel.dispatchEvent(new Event("change"));
+    }
+    pushUndoSnapshot();
+    syncControlsFromState();
+    scheduleRender();
+    glEngine.requestRender();
+    setStatus(`Seed ${v.code} aplicada (${v.pattern} · ${v.finish}).`, "ok");
+  };
+
+  byId<HTMLButtonElement>("skApplySeedBtn")?.addEventListener("click", () => {
+    const code = (seedInput?.value || "").trim() || makeSeedCode();
+    applySeedVariant(computeSeedVariant(code));
+  });
+
+  byId<HTMLButtonElement>("skGen4VariantsBtn")?.addEventListener("click", () => {
+    if (!seedVariantsGrid) return;
+    seedVariantsGrid.innerHTML = "";
+    const base = makeSeedCode();
+    const variants = [0, 1, 2, 3].map((idx) => computeSeedVariant(`${base.slice(0, 8)}${idx + 1}`));
+    for (const v of variants) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sk-seed-card";
+      const thumb = document.createElement("canvas");
+      thumb.width = 112;
+      thumb.height = 64;
+      renderPatternThumbnail(thumb, v.pattern, {
+        ...state.palette,
+        ...v.palette,
+      });
+      const cap = document.createElement("span");
+      cap.textContent = `${v.code} · ${v.finish}`;
+      btn.append(thumb, cap);
+      btn.addEventListener("click", () => applySeedVariant(v));
+      seedVariantsGrid.appendChild(btn);
+    }
+    setStatus("4 variantes paramétricas listas. Haz clic en cualquiera para aplicarla.", "ok");
   });
   async function handleLocal3dModelFile(file: File): Promise<void> {
     const lower = file.name.toLowerCase();

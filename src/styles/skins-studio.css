@@ -922,6 +922,113 @@
   color: #94a3b8;
 }
 
+/* Seed generator 4-variant grid & Megalanding comparison table */
+.sk-seed-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.sk-seed-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgba(9, 13, 20, 0.85);
+  color: #cbd5e1;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.sk-seed-card:hover {
+  border-color: var(--sk-accent);
+  transform: translateY(-1px);
+}
+
+.sk-seed-card canvas {
+  width: 100%;
+  height: 46px;
+  border-radius: 5px;
+  display: block;
+}
+
+.sk-seed-card span {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 9.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sk-compare-card {
+  margin-top: 18px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: rgba(13, 19, 29, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.sk-compare-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.sk-compare-head h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: #f1f5f9;
+}
+
+.sk-compare-wrap {
+  overflow-x: auto;
+}
+
+.sk-compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.sk-compare-table th,
+.sk-compare-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  text-align: left;
+}
+
+.sk-compare-table th {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+}
+
+.sk-compare-table td strong {
+  color: #6ee7b7;
+}
+
+/* Strict sidebar scroll containment & zero horizontal overflow */
+.sk-sidebar,
+.sk-inspector {
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.sk-btn {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .sk-hidden {
   display: none !important;
 }

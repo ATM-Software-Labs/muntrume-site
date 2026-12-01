@@ -1451,7 +1451,7 @@ function resolveZoneUsableSpanPx(
   const absSin = Math.abs(Math.sin(rad));
   // Effective usable axis along the decal's reading direction (85% strict ceiling)
   const rawPanelSpan = absSin > absCos ? targetZone.h * size : targetZone.w * size;
-  const safetyFactor = targetZone.key === "frontBumper" ? 0.78 : 0.85;
+  const safetyFactor = targetZone.key === "frontBumper" || targetZone.key === "rearWing" ? 0.76 : 0.80;
   return {
     maxSpanPx: Math.max(size * 0.06, rawPanelSpan * safetyFactor),
     zone: targetZone,
@@ -2031,44 +2031,38 @@ export function renderSpecMapToCanvas(canvas: HTMLCanvasElement, state: SkinDesi
     return;
   }
 
-  const r = Math.round((state.spec.metallic / 100) * 255);
-  const g = Math.round((state.spec.roughness / 100) * 255);
-  const b = Math.round((state.spec.clearcoat / 100) * 255);
+  const r = Math.max(0, Math.min(255, Math.round((state.spec.metallic / 100) * 255)));
+  const g = Math.max(0, Math.min(255, Math.round((state.spec.roughness / 100) * 255)));
+  const b = Math.max(0, Math.min(255, Math.round((state.spec.clearcoat / 100) * 255)));
 
+  // Uniform base PBR Spec Map following iRacing standard: R=Metallic, G=Roughness, B=Clearcoat
   ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
   ctx.fillRect(0, 0, size, size);
 
-  // Satin-matte contrast on bumpers and carbon zones
-  const carbonR = Math.min(255, Math.round(r * 0.5 + 30));
-  const carbonG = Math.min(255, Math.round(Math.max(g, 130)));
-  const carbonB = Math.round(b * 0.45);
-  ctx.fillStyle = `rgb(${carbonR}, ${carbonG}, ${carbonB})`;
-
-  for (const key of ["frontBumper", "rearBumper"] as const) {
-    const z = zonePx(state.zones[key], size);
-    ctx.fillRect(z.x, z.y, z.w, z.h);
+  // Authentic 2x2 carbon twill micro-roughness modulation when Carbon finish is active
+  if (state.spec.finish === "carbon") {
+    const cell = Math.max(4, Math.round(size / 256));
+    const altG = Math.min(255, g + 34);
+    const altB = Math.max(20, Math.round(b * 0.65));
+    ctx.fillStyle = `rgb(${Math.max(12, r - 10)}, ${altG}, ${altB})`;
+    for (let y = 0; y < size; y += cell * 2) {
+      for (let x = 0; x < size; x += cell * 2) {
+        ctx.fillRect(x, y, cell, cell);
+        ctx.fillRect(x + cell, y + cell, cell, cell);
+      }
+    }
   }
 
-  // Glossy metallic highlight on rear wing & mirrors
-  const accentR = Math.min(255, Math.round(r + 50));
-  const accentG = Math.max(16, Math.round(g * 0.55));
-  const accentB = Math.min(255, Math.round(Math.max(b, 210)));
-  ctx.fillStyle = `rgb(${accentR}, ${accentG}, ${accentB})`;
-  for (const key of ["rearWing", "mirrors"] as const) {
-    const z = zonePx(state.zones[key], size);
-    ctx.fillRect(z.x, z.y, z.w, z.h);
-  }
-
-  // Per-part Spec Map overrides (e.g. Carbon hood, Matte roof, Chrome mirrors)
+  // Explicit per-part Spec Map overrides (e.g. Carbon hood, Matte roof, Chrome mirrors) — zero random disconnected blocks
   if (state.zoneOverrides) {
     const finishToRgb = (f: FinishType): [number, number, number] => {
       switch (f) {
-        case "gloss": return [30, 36, 235];
-        case "satin": return [66, 92, 178];
-        case "matte": return [20, 210, 38];
-        case "metallic": return [189, 61, 224];
-        case "chrome": return [245, 25, 250];
-        case "carbon": return [107, 122, 140];
+        case "gloss": return [26, 30, 240];
+        case "satin": return [58, 112, 132];
+        case "matte": return [18, 208, 28];
+        case "metallic": return [192, 54, 232];
+        case "chrome": return [248, 14, 255];
+        case "carbon": return [34, 168, 56];
       }
     };
     for (const [k, ov] of Object.entries(state.zoneOverrides)) {
@@ -2080,5 +2074,25 @@ export function renderSpecMapToCanvas(canvas: HTMLCanvasElement, state: SkinDesi
       ctx.fillStyle = `rgb(${zr}, ${zg}, ${zb})`;
       ctx.fillRect(px.x, px.y, px.w, px.h);
     }
+  }
+
+  // Subtle satin-vinyl clearcoat response on active sponsor/logo decals (matches real iRacing decals over matte/carbon paint)
+  if (state.layerVisibility?.sponsors !== false && state.decals.length > 0) {
+    ctx.save();
+    ctx.fillStyle = "rgb(24, 68, 212)";
+    ctx.globalAlpha = 0.55;
+    for (const decal of state.decals) {
+      if (decal.opacity <= 0) continue;
+      const cx = decal.x * size;
+      const cy = decal.y * size;
+      const span = Math.max(12, decal.scale * size * 0.72);
+      const h = span * 0.28;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate((decal.rotation * Math.PI) / 180);
+      ctx.fillRect(-span / 2, -h / 2, span, h);
+      ctx.restore();
+    }
+    ctx.restore();
   }
 }

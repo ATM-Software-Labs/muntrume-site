@@ -1157,10 +1157,14 @@ export class WebGLPreviewEngine {
         ctx.drawImage(specCanvas, 0, 0, sw, sh);
         const img = ctx.getImageData(0, 0, sw, sh);
         const d = img.data;
+        let ccSum = 0;
         for (let i = 0; i < d.length; i += 4) {
           const irMetallic = d[i];
           const irRoughness = d[i + 1];
-          d[i] = 255;
+          const irClearcoat = d[i + 2];
+          ccSum += irClearcoat;
+          // Three.js reads metalness from B and roughness from G; store clearcoat in R
+          d[i] = irClearcoat;
           d[i + 1] = irRoughness;
           d[i + 2] = irMetallic;
           d[i + 3] = 255;
@@ -1173,12 +1177,15 @@ export class WebGLPreviewEngine {
           this.specPackedTexture = stex;
           this.paintMaterial.roughnessMap = stex;
           this.paintMaterial.metalnessMap = stex;
+          this.paintMaterial.clearcoatMap = stex;
           this.paintMaterial.needsUpdate = true;
         } else {
           this.specPackedTexture.needsUpdate = true;
         }
         this.paintMaterial.roughness = 1.0;
         this.paintMaterial.metalness = 1.0;
+        const avgCc = ccSum / Math.max(1, (d.length / 4) * 255);
+        this.paintMaterial.clearcoat = Math.max(0.05, Math.min(1, avgCc > 0.01 ? 1.0 : clearcoatPct / 100));
       }
     } else {
       this.paintMaterial.roughness = Math.max(0.05, Math.min(1, roughnessPct / 100));
