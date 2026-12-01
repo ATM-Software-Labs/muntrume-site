@@ -458,9 +458,13 @@ const skinsSeoSchema = {
                 <option value="/assets/models/audirs3lmsgen2.glb?v=24">Audi RS 3 LMS Gen 2 TCR</option>
                 <option value="/assets/models/hondacivictyper.glb?v=24">Honda Civic Type R TCR</option>
               </select>
-              <label class="sk-btn sk-btn-sm" style="cursor:pointer;">
+              <label class="sk-btn sk-btn-sm" style="cursor:pointer;" title="Cargar un modelo .GLB/.GLTF/.OBJ para el coche actual">
                 .GLB
                 <input id="skObjInput" type="file" accept=".glb,.gltf,.obj" class="sk-hidden" />
+              </label>
+              <label class="sk-btn sk-btn-sm" style="cursor:pointer;" title="Subir varios .GLB a la vez y asignarlos automáticamente por car_slug en IndexedDB">
+                Lote .GLB
+                <input id="skGlBatchUpload" type="file" accept=".glb,.gltf" multiple class="sk-hidden" />
               </label>
               <button type="button" id="skGlRotateLightBtn" class="sk-btn sk-btn-sm" title="Rota la luz principal para inspeccionar Spec Map y clearcoat">Luz Pista</button>
               <button type="button" id="skGlAuditBtn" class="sk-btn sk-btn-sm" title="Audita el modelo .GLB actual (UVs, triángulos, cristales, ruedas y proporciones)">Auditar 3D</button>
@@ -1098,6 +1102,7 @@ const skinsSeoSchema = {
           <button type="button" class="sk-btn sk-btn-sm" data-sponsor-cat="IMSA">IMSA</button>
           <button type="button" class="sk-btn sk-btn-sm" data-sponsor-cat="FIA WEC">FIA WEC</button>
         </div>
+        <div id="skSponsorsPendingBox" class="sk-hidden" style="margin-bottom:10px;padding:8px 10px;border-radius:8px;background:rgba(0,230,153,0.06);border:1px dashed rgba(0,230,153,0.38);"></div>
         <div id="skSponsorsCheckGrid" class="sk-sponsors-grid"></div>
       </div>
     </div>
@@ -1116,7 +1121,7 @@ const skinsSeoSchema = {
 
   <script>
     import { initSkinsStudio } from "../../lib/skins/studio-app";
-    const APP_BUILD_VERSION = "mmt-skins-2026-12-01-v8";
+    const APP_BUILD_VERSION = "mmt-skins-2026-12-01-v9";
     try {
       const prevVer = localStorage.getItem("sk_app_build_version");
       if (prevVer && prevVer !== APP_BUILD_VERSION && !sessionStorage.getItem("sk_ver_reloaded")) {

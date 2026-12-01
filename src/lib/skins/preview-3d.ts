@@ -1670,6 +1670,22 @@ export class WebGLPreviewEngine {
       }
     });
 
+    // Record native TEXCOORD_0 UV coverage BEFORE Auto-Fit projection so the auditor detects UV-less GLBs accurately
+    let nativeUvValidCount = 0;
+    let nativeMeshCount = 0;
+    root.traverse((obj) => {
+      if (!(obj instanceof THREE.Mesh)) return;
+      nativeMeshCount++;
+      const uv = obj.geometry?.getAttribute("uv");
+      if (uv && uv.count > 0) nativeUvValidCount++;
+    });
+
+    if (this.paintMaterial) {
+      this.paintMaterial.flatShading = false;
+      this.paintMaterial.needsUpdate = true;
+    }
+    smokedGlassMat.flatShading = false;
+
     this.clearCarGroup();
     const wrapper = new THREE.Group();
     wrapper.add(root);
@@ -1679,14 +1695,20 @@ export class WebGLPreviewEngine {
     this.scene.add(wrapper);
     this.reapplyCurrentUvMapping();
 
-    // Automatic 3D Model Audit (UVs, triangles, glass/wheels/lights/bodywork, proportions)
+    // Automatic 3D Model Audit (native UVs, triangles, glass/wheels/lights/wing, floating parts, proportions)
     let meshCount = 0;
     let triangleCount = 0;
     let glassMeshes = 0;
     let wheelMeshes = 0;
     let lightMeshes = 0;
-    let uvValidCount = 0;
-    let uvMissingCount = 0;
+    let aeroMeshes = 0;
+    let floatingMeshes = 0;
+    const uvValidCount = nativeUvValidCount;
+    const uvMissingCount = Math.max(0, nativeMeshCount - nativeUvValidCount);
+    const auditBox = new THREE.Box3().setFromObject(wrapper);
+    const auditSize = new THREE.Vector3();
+    auditBox.getSize(auditSize);
+    const subBox = new THREE.Box3();
     wrapper.traverse((obj) => {
       if (!(obj instanceof THREE.Mesh)) return;
       meshCount++;
@@ -1695,41 +1717,46 @@ export class WebGLPreviewEngine {
         const idx = geo.getIndex();
         const pos = geo.getAttribute("position");
         triangleCount += idx ? Math.floor(idx.count / 3) : pos ? Math.floor(pos.count / 3) : 0;
-        const uv = geo.getAttribute("uv");
-        if (uv && uv.count > 0) uvValidCount++;
-        else uvMissingCount++;
+      }
+      subBox.setFromObject(obj);
+      if (!subBox.isEmpty() && subBox.min.y > auditBox.max.y * 0.94 && subBox.max.y - subBox.min.y < 0.08) {
+        floatingMeshes++;
       }
       const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
       const id = `${(obj.name || "").toLowerCase()} ${getMeshMaterialNames(obj)}`;
       if (mats.includes(smokedGlassMat) || /(glass|window|windshield|visor)/.test(id)) glassMeshes++;
       if (mats.includes(rubberTireMat) || mats.includes(gunmetalRimMat) || /(wheel|tire|tyre|rim)/.test(id)) wheelMeshes++;
       if (mats.includes(frontLightMat) || mats.includes(rearLightMat) || /(light|lamp|headlight|taillight)/.test(id)) lightMeshes++;
+      if (/(wing|spoiler|carbon_aero|aero|diffuser)/.test(id)) aeroMeshes++;
     });
 
-    const auditBox = new THREE.Box3().setFromObject(wrapper);
-    const auditSize = new THREE.Vector3();
-    auditBox.getSize(auditSize);
     const dims = {
       w: Math.round(Math.min(auditSize.x, auditSize.z) * 100) / 100,
       h: Math.round(auditSize.y * 100) / 100,
       l: Math.round(Math.max(auditSize.x, auditSize.z) * 100) / 100,
     };
     const issues: string[] = [];
-    if (paintedCount === 0) issues.push("Sin paneles de carrocería pintables detectados");
-    if (uvValidCount === 0) issues.push("Sin coordenadas UV válidas en la malla");
-    if (triangleCount < 2500) issues.push(`Geometría demasiado low-poly (${triangleCount} triángulos)`);
-    if (glassMeshes === 0) issues.push("Sin mallas de cristales separadas");
+    if (paintedCount === 0) issues.push("Sin paneles de carrocería pintables");
+    if (uvValidCount === 0) issues.push("Sin UV nativas (TEXCOORD_0=0) — reemplazar por .GLB con UV");
+    if (triangleCount < 2500) issues.push(`Geometría demasiado low-poly (${triangleCount} tris)`);
+    if (glassMeshes === 0 && this.currentCategory !== "formula") issues.push("Sin mallas de cristales separadas");
     if (wheelMeshes === 0) issues.push("Sin ruedas/llantas separadas");
-    if (dims.h < 0.7 || dims.h > 2.2) issues.push(`Altura atípica (${dims.h} m)`);
+    if (aeroMeshes === 0 && (this.currentCategory === "gt3" || this.currentCategory === "gtp" || this.currentCategory === "formula")) {
+      issues.push("Sin alerón/aero etiquetado para su categoría");
+    }
+    if (floatingMeshes > 0) issues.push(`${floatingMeshes} pieza(s) flotantes detectadas`);
+    if (dims.h < 0.65 || dims.h > 2.0 || dims.w < 1.3 || dims.w > 2.55) {
+      issues.push(`Proporciones atípicas (${dims.l}×${dims.w}×${dims.h} m)`);
+    }
 
     const status: ModelAuditReport["status"] =
-      paintedCount === 0 || uvValidCount === 0 || triangleCount < 800
+      paintedCount === 0 || uvValidCount === 0 || triangleCount < 1000 || floatingMeshes > 0
         ? "defective"
         : issues.length > 0
           ? "warning"
           : "ready";
-    const statusLabel = status === "ready" ? "✓ LISTO" : status === "warning" ? "⚠ REVISIÓN" : "✕ DEFECTUOSO";
-    const summary = `${statusLabel} · ${filename} · ${triangleCount.toLocaleString()} tris · ${meshCount} mallas (${paintedCount} carrocería, ${glassMeshes} cristales, ${wheelMeshes} ruedas, ${lightMeshes} ópticas) · UV ${uvValidCount}/${meshCount} · ${dims.l}×${dims.w}×${dims.h}m${issues.length ? ` · Avisos: ${issues.join("; ")}` : ""}`;
+    const statusLabel = status === "ready" ? "✓ LISTO" : status === "warning" ? "⚠ REVISIÓN" : "✕ DEFECTUOSO / REEMPLAZAR";
+    const summary = `${statusLabel} · ${filename} · ${triangleCount.toLocaleString()} tris · ${meshCount} mallas (${paintedCount} carrocería, ${glassMeshes} cristales, ${wheelMeshes} ruedas, ${lightMeshes} ópticas) · UV nativo ${uvValidCount}/${meshCount} · ${dims.l}×${dims.w}×${dims.h}m${issues.length ? ` · Avisos: ${issues.join("; ")}` : ""}`;
     this.lastAuditReport = {
       filename,
       status,
@@ -1747,11 +1774,14 @@ export class WebGLPreviewEngine {
     };
 
     const originTag = isBaseModel
-      ? "modelo base de categoría"
+      ? "modelo base"
       : fromCache
-        ? "cargado de IndexedDB"
-        : "guardado en IndexedDB local";
-    this.meshLabel = `Modelo 3D real: ${filename} (${paintedCount} paneles · ${glassMeshes} cristales · ${originTag})`;
+        ? "IndexedDB local"
+        : "guardado en IndexedDB";
+    this.meshLabel =
+      status === "defective"
+        ? `⚠ DEFECTUOSO / REEMPLAZAR: ${filename} (${issues[0] || "revisar malla"}) · Arrastra un .GLB limpio aquí`
+        : `Modelo 3D real: ${filename} (${paintedCount} paneles · ${glassMeshes} cristales · ${originTag})`;
     this.syncNoticeDom();
     this.syncEmptyCtaDom(false);
     this.render();

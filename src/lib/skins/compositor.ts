@@ -2080,23 +2080,15 @@ export function renderSpecMapToCanvas(canvas: HTMLCanvasElement, state: SkinDesi
     }
   }
 
-  // Subtle satin-vinyl clearcoat response on active sponsor/logo decals (matches real iRacing decals over matte/carbon paint)
-  if (state.layerVisibility?.sponsors !== false && state.decals.length > 0) {
-    ctx.save();
-    ctx.fillStyle = "rgb(24, 68, 212)";
-    ctx.globalAlpha = 0.55;
-    for (const decal of state.decals) {
-      if (decal.opacity <= 0) continue;
-      const cx = decal.x * size;
-      const cy = decal.y * size;
-      const span = Math.max(12, decal.scale * size * 0.72);
-      const h = span * 0.28;
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate((decal.rotation * Math.PI) / 180);
-      ctx.fillRect(-span / 2, -h / 2, span, h);
-      ctx.restore();
+  // Coherent carbon-weave Spec Map modulation when freeform vector AI recipe places carbon zones (zero disconnected decal blocks)
+  if (state.freeformRecipe && Array.isArray(state.freeformRecipe.shapes)) {
+    for (const shape of state.freeformRecipe.shapes) {
+      if (shape.type !== "carbonWeave" || shape.target === "full") continue;
+      const z = state.zones[shape.target];
+      if (!z || z.restricted) continue;
+      const px = zonePx(z, size);
+      ctx.fillStyle = "rgb(34, 168, 56)";
+      ctx.fillRect(px.x, px.y, px.w, px.h);
     }
-    ctx.restore();
   }
 }

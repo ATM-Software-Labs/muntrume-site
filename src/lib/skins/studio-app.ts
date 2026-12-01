@@ -2475,48 +2475,134 @@ export function initSkinsStudio(): void {
       renderSponsorsCheckboxGrid();
     });
   });
+  const pendingSponsorFiles: Array<{ name: string; dataUrl: string }> = [];
+  const pendingBox = byId<HTMLElement>("skSponsorsPendingBox");
+
+  const renderPendingSponsorFiles = () => {
+    if (!pendingBox) return;
+    if (pendingSponsorFiles.length === 0) {
+      pendingBox.classList.add("sk-hidden");
+      pendingBox.innerHTML = "";
+      return;
+    }
+    pendingBox.classList.remove("sk-hidden");
+    pendingBox.innerHTML = "";
+    const title = document.createElement("div");
+    title.style.cssText = "font-size:11px;font-weight:700;color:#6ee7b7;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;";
+    title.innerHTML = `<span>Archivos sin coincidencia automática (${pendingSponsorFiles.length}) — asigna cada logo con 1 clic:</span>`;
+    const clearAll = document.createElement("button");
+    clearAll.type = "button";
+    clearAll.className = "sk-btn sk-btn-sm";
+    clearAll.textContent = "Descartar";
+    clearAll.addEventListener("click", () => {
+      pendingSponsorFiles.length = 0;
+      renderPendingSponsorFiles();
+    });
+    title.appendChild(clearAll);
+    pendingBox.appendChild(title);
+
+    for (let idx = 0; idx < pendingSponsorFiles.length; idx++) {
+      const item = pendingSponsorFiles[idx];
+      const row = document.createElement("div");
+      row.className = "sk-row";
+      row.style.cssText = "gap:6px;margin-bottom:5px;align-items:center;";
+      const thumb = document.createElement("img");
+      thumb.src = item.dataUrl;
+      thumb.alt = item.name;
+      thumb.style.cssText = "width:38px;height:24px;object-fit:contain;background:rgba(255,255,255,0.06);border-radius:4px;padding:2px;";
+      const nameSpan = document.createElement("span");
+      nameSpan.style.cssText = "font-size:11px;color:#cbd5e1;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";
+      nameSpan.textContent = item.name;
+      const sel = document.createElement("select");
+      sel.className = "sk-select";
+      sel.style.cssText = "flex:1;padding:3px 6px;font-size:11px;";
+      for (const sp of IRACING_SPONSORS_40) {
+        const opt = document.createElement("option");
+        opt.value = sp.id;
+        opt.textContent = `${sp.name} (${sp.seriesOrigin})${sponsorLogoMap[sp.id] ? " ✓" : ""}`;
+        sel.appendChild(opt);
+      }
+      const assignBtn = document.createElement("button");
+      assignBtn.type = "button";
+      assignBtn.className = "sk-btn sk-btn-sm sk-btn-primary";
+      assignBtn.textContent = "Asignar";
+      assignBtn.addEventListener("click", async () => {
+        const targetId = sel.value;
+        sponsorLogoMap[targetId] = item.dataUrl;
+        await saveSponsorLogoToIdb(targetId, item.dataUrl).catch(() => {});
+        pendingSponsorFiles.splice(idx, 1);
+        renderPendingSponsorFiles();
+        renderSponsorsCheckboxGrid();
+        const sp = IRACING_SPONSORS_40.find((s) => s.id === targetId);
+        setStatus(`Logo asignado a ${sp?.name || targetId} y guardado en IndexedDB.`, "ok");
+      });
+      row.append(thumb, nameSpan, sel, assignBtn);
+      pendingBox.appendChild(row);
+    }
+  };
+
+  const processBatchSponsorFiles = async (files: File[]) => {
+    const imgFiles = files.filter((f) => /\.(png|svg|webp)$/i.test(f.name) || /^image\/(png|svg\+xml|webp)$/i.test(f.type));
+    if (!imgFiles.length) return;
+    const norm = (s: string) => s.toLowerCase().replace(/\.[a-z0-9]+$/i, "").replace(/[^a-z0-9]+/g, "");
+    let matched = 0;
+    let queued = 0;
+    for (const file of imgFiles) {
+      let dataUrl = "";
+      try {
+        dataUrl = await readFileAsDataUrl(file);
+      } catch {
+        continue;
+      }
+      const fKey = norm(file.name);
+      const target = fKey
+        ? IRACING_SPONSORS_40.find((sp) => {
+            const nameKey = norm(sp.name);
+            const idSuffix = norm(sp.id.replace(/^[a-z]+-/, ""));
+            return (
+              fKey === nameKey ||
+              fKey === idSuffix ||
+              (nameKey.length >= 3 && fKey.includes(nameKey)) ||
+              (idSuffix.length >= 3 && fKey.includes(idSuffix)) ||
+              (fKey.length >= 3 && nameKey.includes(fKey))
+            );
+          })
+        : undefined;
+      if (target) {
+        sponsorLogoMap[target.id] = dataUrl;
+        await saveSponsorLogoToIdb(target.id, dataUrl).catch(() => {});
+        matched++;
+      } else {
+        pendingSponsorFiles.push({ name: file.name, dataUrl });
+        queued++;
+      }
+    }
+    renderPendingSponsorFiles();
+    renderSponsorsCheckboxGrid();
+    if (matched > 0) {
+      const extra = queued > 0 ? ` · ${queued} listo(s) arriba para asignar en 1 clic` : "";
+      setStatus(`${matched} logo(s) asignados en lote en IndexedDB${extra}.`, "ok");
+    } else if (queued > 0) {
+      setStatus(`${queued} archivo(s) cargados. Elige la marca en el desplegable superior para asignarlos en 1 clic.`, "neutral");
+    }
+  };
+
   byId<HTMLInputElement>("skSponsorsBatchUpload")?.addEventListener("change", async (e) => {
     const input = e.currentTarget as HTMLInputElement;
     const files = Array.from(input.files || []);
-    if (!files.length) return;
-    const norm = (s: string) => s.toLowerCase().replace(/\.[a-z0-9]+$/i, "").replace(/[^a-z0-9]+/g, "");
-    let matched = 0;
-    const unmatched: string[] = [];
-    for (const file of files) {
-      const fKey = norm(file.name);
-      if (!fKey) continue;
-      const target = IRACING_SPONSORS_40.find((sp) => {
-        const nameKey = norm(sp.name);
-        const idSuffix = norm(sp.id.replace(/^[a-z]+-/, ""));
-        return (
-          fKey === nameKey ||
-          fKey === idSuffix ||
-          (nameKey.length >= 3 && fKey.includes(nameKey)) ||
-          (idSuffix.length >= 3 && fKey.includes(idSuffix)) ||
-          (fKey.length >= 3 && nameKey.includes(fKey))
-        );
-      });
-      if (!target) {
-        unmatched.push(file.name);
-        continue;
-      }
-      try {
-        const dataUrl = await readFileAsDataUrl(file);
-        sponsorLogoMap[target.id] = dataUrl;
-        await saveSponsorLogoToIdb(target.id, dataUrl);
-        matched++;
-      } catch {
-        unmatched.push(file.name);
-      }
-    }
     input.value = "";
-    renderSponsorsCheckboxGrid();
-    if (matched > 0) {
-      const extra = unmatched.length > 0 ? ` (${unmatched.length} sin coincidencia por nombre)` : "";
-      setStatus(`${matched} logo(s) asignados en lote en IndexedDB${extra}.`, "ok");
-    } else {
-      setStatus("Ningún archivo coincidió con el nombre de las 40 marcas. Usa el botón Subir de cada tarjeta o nombra el archivo como la marca (ej. pirelli.svg, aws.png).", "neutral");
-    }
+    await processBatchSponsorFiles(files);
+  });
+
+  // Allow dropping a batch/folder of PNG/SVG/WEBP logos anywhere onto the 40-sponsors modal
+  sponsorsModal?.addEventListener("dragover", (e) => {
+    e.preventDefault();
+  });
+  sponsorsModal?.addEventListener("drop", (e) => {
+    if (e.target instanceof HTMLElement && e.target.closest(".sk-sponsor-card")) return;
+    e.preventDefault();
+    const files = Array.from(e.dataTransfer?.files || []);
+    if (files.length > 0) void processBatchSponsorFiles(files);
   });
   byId<HTMLInputElement>("skSponsorsUploadProxy")?.addEventListener("change", (e) => {
     const proxyInput = e.currentTarget as HTMLInputElement;
@@ -2812,6 +2898,48 @@ export function initSkinsStudio(): void {
       setStatus("No se pudo cargar ese modelo 3D. Intenta recargar con Ctrl+F5.", "err");
     }
   });
+  byId<HTMLInputElement>("skGlBatchUpload")?.addEventListener("change", async (e) => {
+    const input = e.currentTarget as HTMLInputElement;
+    const files = Array.from(input.files || []).filter((f) => /\.(glb|gltf)$/i.test(f.name));
+    input.value = "";
+    if (!files.length) return;
+    const norm = (s: string) => s.toLowerCase().replace(/\.(glb|gltf)$/i, "").replace(/[^a-z0-9]+/g, "");
+    let saved = 0;
+    let activeFile: File | null = null;
+    for (const file of files) {
+      const fKey = norm(file.name);
+      const carMatch = CAR_PROFILES.find((c) => {
+        const idKey = norm(c.id);
+        const folderKey = norm(c.iracingFolder.replace(/^paint\//, ""));
+        const nameKey = norm(c.name);
+        return fKey === idKey || fKey === folderKey || fKey.includes(idKey) || idKey.includes(fKey) || nameKey.includes(fKey);
+      });
+      const slug = carMatch?.id || fKey || state.carId;
+      try {
+        await saveCarModel(slug, file);
+        saved++;
+        if (slug === state.carId) activeFile = file;
+      } catch {
+        // Non-fatal IndexedDB failure
+      }
+    }
+    if (activeFile) {
+      try {
+        await glEngine.loadGltfFile(activeFile);
+        syncLocalModelOption(activeFile.name);
+        scheduleRender();
+      } catch {
+        // Non-fatal preview reload error
+      }
+    }
+    setStatus(
+      saved > 0
+        ? `Lote .GLB: ${saved} modelo(s) guardados en IndexedDB local por car_slug.`
+        : "No se pudieron guardar los archivos .GLB en IndexedDB.",
+      saved > 0 ? "ok" : "err",
+    );
+  });
+
   byId<HTMLInputElement>("skObjInput")?.addEventListener("change", async (e) => {
     const input = e.target as HTMLInputElement;
     const file = input.files?.[0];
