@@ -2265,7 +2265,21 @@ export function initSkinsStudio(): void {
 
   const readFileAsDataUrl = (file: File): Promise<string> => readFileAsSafeDataUrl(file);
 
-  const toggleSponsorOnSkin = (sp: IracingSponsor40Item, checked: boolean) => {
+  const WORKER_SPONSOR_LOGO_BASE = "https://api.muntru.me/api/skins/sponsor-logo";
+  const getWorkerSponsorUrl = (id: string) => `${WORKER_SPONSOR_LOGO_BASE}/${encodeURIComponent(id)}`;
+
+  const ensureSponsorDataUrl = async (sp: IracingSponsor40Item): Promise<string> => {
+    if (sponsorLogoMap[sp.id]) return sponsorLogoMap[sp.id];
+    const res = await fetch(getWorkerSponsorUrl(sp.id), { mode: "cors", cache: "force-cache" });
+    if (!res.ok) throw new Error(`No se pudo resolver el logo de ${sp.name} desde el Worker.`);
+    const svgText = await res.text();
+    const dataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgText)}`;
+    sponsorLogoMap[sp.id] = dataUrl;
+    await saveSponsorLogoToIdb(sp.id, dataUrl).catch(() => {});
+    return dataUrl;
+  };
+
+  const toggleSponsorOnSkin = async (sp: IracingSponsor40Item, checked: boolean) => {
     const prefix = sponsorDecalIdPrefix(sp.id);
     if (!checked) {
       state.decals = state.decals.filter((d) => !d.id.startsWith(prefix));
@@ -2276,10 +2290,14 @@ export function initSkinsStudio(): void {
       setStatus(`Sponsor ${sp.name} quitado del diseño.`, "neutral");
       return;
     }
-    const dataUrl = sponsorLogoMap[sp.id];
+    let dataUrl = sponsorLogoMap[sp.id];
     if (!dataUrl) {
-      setStatus(`Sube primero el logo (PNG/SVG/WEBP) de ${sp.name} para aplicarlo al coche.`, "neutral");
-      return;
+      try {
+        dataUrl = await ensureSponsorDataUrl(sp);
+      } catch (err) {
+        setStatus(err instanceof Error ? err.message : `No se pudo cargar el logo de ${sp.name}.`, "err");
+        return;
+      }
     }
     state.decals = state.decals.filter((d) => !d.id.startsWith(prefix));
 
@@ -2337,7 +2355,7 @@ export function initSkinsStudio(): void {
     const activeTotal = IRACING_SPONSORS_40.filter((sp) => isSponsorChecked(sp.id)).length;
     const uploadedTotal = Object.keys(sponsorLogoMap).length;
     if (sponsorsCountBadge) {
-      sponsorsCountBadge.textContent = `${activeTotal} en coche · ${uploadedTotal}/${IRACING_SPONSORS_40.length} logos`;
+      sponsorsCountBadge.textContent = `${activeTotal} en coche · ${IRACING_SPONSORS_40.length} listos (${uploadedTotal} en caché local)`;
     }
     const items = IRACING_SPONSORS_40.filter((sp) => {
       if (activeSponsorSeries !== "all" && sp.seriesOrigin !== activeSponsorSeries) return false;
@@ -2387,62 +2405,46 @@ export function initSkinsStudio(): void {
       });
 
       const previewWrap = document.createElement("div");
-      previewWrap.className = `sk-sponsor-thumb${savedUrl ? "" : " is-empty-slot"}`;
-      if (savedUrl) {
-        const img = document.createElement("img");
-        img.src = savedUrl;
-        img.alt = sp.name;
-        previewWrap.appendChild(img);
-      } else {
-        const emptyBtn = document.createElement("button");
-        emptyBtn.type = "button";
-        emptyBtn.className = "sk-sponsor-upload-slot";
-        emptyBtn.textContent = "Sin logo · Subir archivo";
-        emptyBtn.addEventListener("click", () => fileInput.click());
-        previewWrap.appendChild(emptyBtn);
-      }
+      previewWrap.className = "sk-sponsor-thumb";
+      const img = document.createElement("img");
+      img.src = savedUrl || getWorkerSponsorUrl(sp.id);
+      img.alt = sp.name;
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.crossOrigin = "anonymous";
+      previewWrap.appendChild(img);
 
       const foot = document.createElement("div");
       foot.className = "sk-sponsor-card__foot";
+      const actBtn = document.createElement("button");
+      actBtn.type = "button";
+      actBtn.className = `sk-btn sk-btn-sm ${checked ? "sk-btn-primary" : ""}`;
+      actBtn.style.flex = "1";
+      actBtn.textContent = checked ? "✓ En coche" : "Aplicar";
+      actBtn.addEventListener("click", async () => {
+        const nextState = !isSponsorChecked(sp.id);
+        await toggleSponsorOnSkin(sp, nextState);
+        renderSponsorsCheckboxGrid();
+      });
+      const swapBtn = document.createElement("button");
+      swapBtn.type = "button";
+      swapBtn.className = "sk-btn sk-btn-sm";
+      swapBtn.title = "Sustituir por tu propio archivo PNG/SVG/WEBP en IndexedDB";
+      swapBtn.textContent = "↻";
+      swapBtn.addEventListener("click", () => fileInput.click());
+      foot.append(actBtn, swapBtn);
       if (savedUrl) {
-        const actBtn = document.createElement("button");
-        actBtn.type = "button";
-        actBtn.className = `sk-btn sk-btn-sm ${checked ? "sk-btn-primary" : ""}`;
-        actBtn.style.flex = "1";
-        actBtn.textContent = checked ? "✓ En coche" : "Aplicar";
-        actBtn.addEventListener("click", () => {
-          const nextState = !isSponsorChecked(sp.id);
-          toggleSponsorOnSkin(sp, nextState);
-          renderSponsorsCheckboxGrid();
-        });
-        const swapBtn = document.createElement("button");
-        swapBtn.type = "button";
-        swapBtn.className = "sk-btn sk-btn-sm";
-        swapBtn.title = "Cambiar archivo de logo";
-        swapBtn.textContent = "↻";
-        swapBtn.addEventListener("click", () => fileInput.click());
         const rmBtn = document.createElement("button");
         rmBtn.type = "button";
         rmBtn.className = "sk-btn sk-btn-sm sk-btn-danger";
-        rmBtn.title = "Borrar logo guardado de IndexedDB";
+        rmBtn.title = "Restaurar logo del Cloudflare Worker";
         rmBtn.textContent = "✕";
         rmBtn.addEventListener("click", async () => {
           delete sponsorLogoMap[sp.id];
           await deleteSponsorLogoFromIdb(sp.id).catch(() => {});
-          if (isSponsorChecked(sp.id)) toggleSponsorOnSkin(sp, false);
           renderSponsorsCheckboxGrid();
         });
-        foot.append(actBtn, swapBtn, rmBtn);
-      } else {
-        const zoneHint = document.createElement("span");
-        zoneHint.className = "sk-sponsor-origin";
-        zoneHint.textContent = `Zona: ${ZONE_FRIENDLY_NAME[sp.suggestedZone] || sp.suggestedZone}`;
-        const upBtn = document.createElement("button");
-        upBtn.type = "button";
-        upBtn.className = "sk-btn sk-btn-sm";
-        upBtn.textContent = "Subir";
-        upBtn.addEventListener("click", () => fileInput.click());
-        foot.append(zoneHint, upBtn);
+        foot.appendChild(rmBtn);
       }
 
       card.append(head, previewWrap, foot, fileInput);

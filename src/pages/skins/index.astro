@@ -1077,7 +1077,7 @@ const skinsSeoSchema = {
         <div class="sk-modal-head">
           <div>
             <h2 id="skSponsorsModalTitle">Catálogo de 128 Marcas · GTWC · iRacing · IMSA · WEC · Motorsport</h2>
-            <p class="sk-help" style="margin:2px 0 0;font-size:11px;">Sube o arrastra tus propios logos (PNG, SVG sanitizado o WEBP) en lote o por marca. Se guardan en IndexedDB (0 cuota) y se previsualizan antes de aplicarlos.</p>
+            <p class="sk-help" style="margin:2px 0 0;font-size:11px;">Logos resueltos en el borde por Cloudflare Worker (fuera de GitHub) con caché local en IndexedDB. También puedes sustituir cualquiera arrastrando tu propio PNG/SVG/WEBP.</p>
           </div>
           <div class="sk-row" style="gap:6px;">
             <span id="skSponsorsCountBadge" class="sk-tag">0 activos</span>
@@ -1126,7 +1126,7 @@ const skinsSeoSchema = {
 
   <script>
     import { initSkinsStudio } from "../../lib/skins/studio-app";
-    const APP_BUILD_VERSION = "mmt-skins-2026-12-01-v11";
+    const APP_BUILD_VERSION = "mmt-skins-2026-12-01-v12";
     try {
       const prevVer = localStorage.getItem("sk_app_build_version");
       if (prevVer && prevVer !== APP_BUILD_VERSION && !sessionStorage.getItem("sk_ver_reloaded")) {
