@@ -20,11 +20,12 @@ import {
 import { renderShowroomCarView, type ShowroomAngle } from "./car-showroom-view";
 import { BRAND_DECALS, SERIES_DECALS, TEAM_DECALS, type LibraryDecalItem } from "./decals-library";
 import {
-  IRACING_SPONSORS_CATALOG,
-  buildSponsorSvgDataUrl,
-  type IracingSponsorItem,
-  type SponsorCategory,
-} from "./sponsors-catalog";
+  IRACING_SPONSORS_40,
+  buildSponsor40SvgDataUrl,
+  type IracingSponsor40Item,
+  type SponsorColorVariant,
+  type SponsorSeriesOrigin,
+} from "../../data/iracing-sponsors-40";
 import {
   MMT_TEAM_PRESETS,
   QUICK_SLOT_ASSETS,
@@ -2226,13 +2227,17 @@ export function initSkinsStudio(): void {
   });
 
   // ───────────────────────────────────────────────────────────────────────────
-  // Real iRacing Sponsors Checkbox Modal (auto-places & removes on UV + 3D)
+  // 40 Official Sponsors (GTWC · iRacing · IMSA · FIA WEC) with Visual Logo Preview
   // ───────────────────────────────────────────────────────────────────────────
   const sponsorsModal = byId<HTMLElement>("skSponsorsModal");
   const sponsorsGrid = byId<HTMLElement>("skSponsorsCheckGrid");
   const sponsorsSearch = byId<HTMLInputElement>("skSponsorsSearch");
   const sponsorsCountBadge = byId<HTMLElement>("skSponsorsCountBadge");
-  let activeSponsorCat: SponsorCategory | "all" = "all";
+  const sponsorPreviewImg = byId<HTMLImageElement>("skSponsorPreviewImg");
+  const sponsorPreviewName = byId<HTMLElement>("skSponsorPreviewName");
+  const sponsorPreviewMeta = byId<HTMLElement>("skSponsorPreviewMeta");
+  let activeSponsorSeries: SponsorSeriesOrigin | "all" = "all";
+  let activeSponsorVariant: SponsorColorVariant = "original";
 
   const ZONE_FRIENDLY_NAME: Record<string, string> = {
     hood: "Capó",
@@ -2249,7 +2254,21 @@ export function initSkinsStudio(): void {
   const isSponsorChecked = (spId: string): boolean =>
     state.decals.some((d) => d.id.startsWith(sponsorDecalIdPrefix(spId)));
 
-  const toggleSponsorOnSkin = (sp: IracingSponsorItem, checked: boolean) => {
+  const updateSponsorHoverPreview = (sp: IracingSponsor40Item) => {
+    const svgUrl = buildSponsor40SvgDataUrl(sp, activeSponsorVariant);
+    if (sponsorPreviewImg) {
+      sponsorPreviewImg.src = svgUrl;
+      sponsorPreviewImg.alt = sp.name;
+      const box = sponsorPreviewImg.parentElement;
+      if (box) box.classList.toggle("is-light-bg", activeSponsorVariant === "black");
+    }
+    if (sponsorPreviewName) sponsorPreviewName.textContent = `${sp.name} · ${sp.subtitle}`;
+    if (sponsorPreviewMeta) {
+      sponsorPreviewMeta.textContent = `${sp.seriesOrigin} · Zona sugerida: ${ZONE_FRIENDLY_NAME[sp.suggestedZone] || sp.suggestedZone} · Variante: ${activeSponsorVariant}`;
+    }
+  };
+
+  const toggleSponsorOnSkin = (sp: IracingSponsor40Item, checked: boolean) => {
     const prefix = sponsorDecalIdPrefix(sp.id);
     if (!checked) {
       state.decals = state.decals.filter((d) => !d.id.startsWith(prefix));
@@ -2260,10 +2279,9 @@ export function initSkinsStudio(): void {
       setStatus(`Sponsor ${sp.name} quitado del diseño.`, "neutral");
       return;
     }
-    // Avoid duplicates
     state.decals = state.decals.filter((d) => !d.id.startsWith(prefix));
-    const inkColor = "#ffffff";
-    const dataUrl = buildSponsorSvgDataUrl(sp, inkColor);
+    const inkColor = activeSponsorVariant === "black" ? "#090d14" : "#ffffff";
+    const dataUrl = buildSponsor40SvgDataUrl(sp, activeSponsorVariant);
 
     const placeZone = (zoneKey: ZoneKey, suffix: string, extraOffsetY = 0) => {
       const z = state.zones[zoneKey] || state.zones.hood;
@@ -2298,49 +2316,70 @@ export function initSkinsStudio(): void {
     renderDecalList();
     renderDecalEditor();
     scheduleRender();
-    setStatus(`Sponsor ${sp.name} añadido en ${ZONE_FRIENDLY_NAME[sp.suggestedZone] || sp.suggestedZone}.`, "ok");
+    setStatus(`Sponsor ${sp.name} (${sp.seriesOrigin}) aplicado en ${ZONE_FRIENDLY_NAME[sp.suggestedZone] || sp.suggestedZone}.`, "ok");
   };
 
   const renderSponsorsCheckboxGrid = () => {
     if (!sponsorsGrid) return;
     const q = (sponsorsSearch?.value || "").trim().toLowerCase();
-    const activeTotal = IRACING_SPONSORS_CATALOG.filter((sp) => isSponsorChecked(sp.id)).length;
+    const activeTotal = IRACING_SPONSORS_40.filter((sp) => isSponsorChecked(sp.id)).length;
     if (sponsorsCountBadge) {
       sponsorsCountBadge.textContent = `${activeTotal} activo${activeTotal === 1 ? "" : "s"}`;
     }
-    const items = IRACING_SPONSORS_CATALOG.filter((sp) => {
-      if (activeSponsorCat !== "all" && sp.category !== activeSponsorCat) return false;
-      if (q && !`${sp.name} ${sp.subtitle || ""} ${sp.category}`.toLowerCase().includes(q)) return false;
+    const items = IRACING_SPONSORS_40.filter((sp) => {
+      if (activeSponsorSeries !== "all" && sp.seriesOrigin !== activeSponsorSeries) return false;
+      if (q && !`${sp.name} ${sp.subtitle} ${sp.seriesOrigin}`.toLowerCase().includes(q)) return false;
       return true;
     });
+    if (items[0] && sponsorPreviewImg && !sponsorPreviewImg.src) {
+      updateSponsorHoverPreview(items[0]);
+    }
     sponsorsGrid.innerHTML = "";
     for (const sp of items) {
       const checked = isSponsorChecked(sp.id);
-      const label = document.createElement("label");
-      label.className = `sk-sponsor-check${checked ? " is-checked" : ""}`;
-      const cb = document.createElement("input");
-      cb.type = "checkbox";
-      cb.checked = checked;
-      cb.addEventListener("change", () => {
-        toggleSponsorOnSkin(sp, cb.checked);
-        label.classList.toggle("is-checked", cb.checked);
-        const total = IRACING_SPONSORS_CATALOG.filter((s) => isSponsorChecked(s.id)).length;
+      const card = document.createElement("div");
+      card.className = `sk-sponsor-card${checked ? " is-checked" : ""}`;
+      card.tabIndex = 0;
+      card.addEventListener("mouseenter", () => updateSponsorHoverPreview(sp));
+      card.addEventListener("focusin", () => updateSponsorHoverPreview(sp));
+
+      const previewWrap = document.createElement("div");
+      previewWrap.className = `sk-sponsor-thumb${activeSponsorVariant === "black" ? " is-light-bg" : ""}`;
+      const img = document.createElement("img");
+      img.src = buildSponsor40SvgDataUrl(sp, activeSponsorVariant);
+      img.alt = sp.name;
+      img.loading = "lazy";
+      previewWrap.appendChild(img);
+
+      const foot = document.createElement("div");
+      foot.className = "sk-sponsor-card__foot";
+      const badge = document.createElement("span");
+      badge.className = "sk-sponsor-origin";
+      badge.textContent = sp.seriesOrigin;
+      const actBtn = document.createElement("button");
+      actBtn.type = "button";
+      actBtn.className = `sk-btn sk-btn-sm ${checked ? "sk-btn-primary" : ""}`;
+      actBtn.textContent = checked ? "✓ Activo" : "Aplicar Logo";
+      actBtn.addEventListener("click", () => {
+        const nextState = !isSponsorChecked(sp.id);
+        toggleSponsorOnSkin(sp, nextState);
+        updateSponsorHoverPreview(sp);
+        card.classList.toggle("is-checked", nextState);
+        actBtn.classList.toggle("sk-btn-primary", nextState);
+        actBtn.textContent = nextState ? "✓ Activo" : "Aplicar Logo";
+        const total = IRACING_SPONSORS_40.filter((s) => isSponsorChecked(s.id)).length;
         if (sponsorsCountBadge) sponsorsCountBadge.textContent = `${total} activo${total === 1 ? "" : "s"}`;
       });
-      const meta = document.createElement("span");
-      meta.className = "sk-sponsor-check__meta";
-      const strong = document.createElement("strong");
-      strong.textContent = sp.name;
-      const sub = document.createElement("span");
-      sub.textContent = `${sp.subtitle || sp.category} · ${ZONE_FRIENDLY_NAME[sp.suggestedZone] || sp.suggestedZone}`;
-      meta.append(strong, sub);
-      label.append(cb, meta);
-      sponsorsGrid.appendChild(label);
+
+      foot.append(badge, actBtn);
+      card.append(previewWrap, foot);
+      sponsorsGrid.appendChild(card);
     }
   };
 
   byId<HTMLButtonElement>("skOpenSponsorsModalBtn")?.addEventListener("click", () => {
     renderSponsorsCheckboxGrid();
+    if (IRACING_SPONSORS_40[0]) updateSponsorHoverPreview(IRACING_SPONSORS_40[0]);
     sponsorsModal?.classList.remove("sk-hidden");
   });
   byId<HTMLButtonElement>("skCloseSponsorsModalBtn")?.addEventListener("click", () => {
@@ -2352,11 +2391,21 @@ export function initSkinsStudio(): void {
   sponsorsSearch?.addEventListener("input", renderSponsorsCheckboxGrid);
   document.querySelectorAll<HTMLButtonElement>("[data-sponsor-cat]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      activeSponsorCat = (btn.dataset.sponsorCat || "all") as SponsorCategory | "all";
+      activeSponsorSeries = (btn.dataset.sponsorCat || "all") as SponsorSeriesOrigin | "all";
       document.querySelectorAll<HTMLButtonElement>("[data-sponsor-cat]").forEach((b) =>
         b.classList.toggle("sk-btn-primary", b === btn),
       );
       renderSponsorsCheckboxGrid();
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>("[data-sponsor-variant]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeSponsorVariant = (btn.dataset.sponsorVariant || "original") as SponsorColorVariant;
+      document.querySelectorAll<HTMLButtonElement>("[data-sponsor-variant]").forEach((b) =>
+        b.classList.toggle("is-active", b === btn),
+      );
+      renderSponsorsCheckboxGrid();
+      if (IRACING_SPONSORS_40[0]) updateSponsorHoverPreview(IRACING_SPONSORS_40[0]);
     });
   });
   byId<HTMLInputElement>("skSponsorsUploadProxy")?.addEventListener("change", (e) => {

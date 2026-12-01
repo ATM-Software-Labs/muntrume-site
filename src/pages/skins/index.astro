@@ -1049,33 +1049,47 @@ const skinsSeoSchema = {
       </aside>
     </div>
 
-    <!-- Sponsors iRacing Checkbox Selector Modal -->
+    <!-- Sponsors iRacing Visual Preview & Checkbox Selector Modal (40 official partners) -->
     <div id="skSponsorsModal" class="sk-modal-backdrop sk-hidden" role="dialog" aria-modal="true" aria-labelledby="skSponsorsModalTitle">
-      <div class="sk-modal-card">
+      <div class="sk-modal-card" style="width:min(900px,100%);">
         <div class="sk-modal-head">
           <div>
-            <h2 id="skSponsorsModalTitle">Sponsors para iRacing</h2>
-            <p class="sk-help" style="margin:2px 0 0;font-size:11px;">Marca o desmarca marcas reales de motorsport y simracing para colocarlas al instante en UV 2D y 3D.</p>
+            <h2 id="skSponsorsModalTitle">40 Sponsors Oficiales · GTWC · iRacing · IMSA · FIA WEC</h2>
+            <p class="sk-help" style="margin:2px 0 0;font-size:11px;">Previsualiza cada logo antes de aplicarlo. Vectorial SVG local (0 CORS, 0 cuota) en 3 variantes de color.</p>
           </div>
           <div class="sk-row" style="gap:6px;">
             <span id="skSponsorsCountBadge" class="sk-tag">0 activos</span>
             <button type="button" id="skCloseSponsorsModalBtn" class="sk-btn sk-btn-sm">Cerrar ✕</button>
           </div>
         </div>
+        <!-- Live Hover / Focus Visual Preview Stage -->
+        <div id="skSponsorHoverStage" class="sk-sponsor-preview-stage">
+          <div class="sk-sponsor-preview-box">
+            <img id="skSponsorPreviewImg" alt="Vista previa del logo seleccionado" />
+          </div>
+          <div class="sk-sponsor-preview-info">
+            <strong id="skSponsorPreviewName">Pasa el cursor sobre cualquier marca para previsualizar el logo</strong>
+            <span id="skSponsorPreviewMeta">GT World Challenge · iRacing · IMSA · FIA WEC</span>
+          </div>
+          <div class="sk-seg" role="group" aria-label="Variante de color del logo">
+            <button type="button" class="is-active" data-sponsor-variant="original">Original</button>
+            <button type="button" data-sponsor-variant="white">Blanco</button>
+            <button type="button" data-sponsor-variant="black">Negro</button>
+          </div>
+        </div>
         <div class="sk-row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-          <input id="skSponsorsSearch" type="search" class="sk-input" placeholder="Buscar Michelin, Mobil 1, Brembo, Fanatec, Rolex..." style="flex:1;min-width:200px;" />
+          <input id="skSponsorsSearch" type="search" class="sk-input" placeholder="Buscar AWS, Pirelli, Fanatec, Michelin, WeatherTech, Rolex, DHL, TotalEnergies..." style="flex:1;min-width:220px;" />
           <label class="sk-btn sk-btn-sm" style="cursor:pointer;">
             + Subir logo propio
             <input id="skSponsorsUploadProxy" type="file" accept=".png,.svg,.webp" class="sk-hidden" />
           </label>
         </div>
         <div id="skSponsorsCatTabs" class="sk-row" style="gap:5px;flex-wrap:wrap;margin-bottom:10px;">
-          <button type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-sponsor-cat="all">Todos</button>
-          <button type="button" class="sk-btn sk-btn-sm" data-sponsor-cat="tires">Neumáticos</button>
-          <button type="button" class="sk-btn sk-btn-sm" data-sponsor-cat="fuel">Combustible</button>
-          <button type="button" class="sk-btn sk-btn-sm" data-sponsor-cat="parts">Frenos &amp; Equipo</button>
-          <button type="button" class="sk-btn sk-btn-sm" data-sponsor-cat="simracing">SimRacing</button>
-          <button type="button" class="sk-btn sk-btn-sm" data-sponsor-cat="lifestyle">Tech &amp; Relojes</button>
+          <button type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-sponsor-cat="all">Todos (40)</button>
+          <button type="button" class="sk-btn sk-btn-sm" data-sponsor-cat="GT World Challenge">GT World Challenge</button>
+          <button type="button" class="sk-btn sk-btn-sm" data-sponsor-cat="iRacing">iRacing</button>
+          <button type="button" class="sk-btn sk-btn-sm" data-sponsor-cat="IMSA">IMSA</button>
+          <button type="button" class="sk-btn sk-btn-sm" data-sponsor-cat="FIA WEC">FIA WEC</button>
         </div>
         <div id="skSponsorsCheckGrid" class="sk-sponsors-grid"></div>
       </div>
