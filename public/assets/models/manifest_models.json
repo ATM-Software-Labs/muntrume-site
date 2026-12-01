@@ -1,6 +1,6 @@
 {
   "version": "4.0-real-enhanced-quality-gate",
-  "updated_at": "2026-12-01T19:01:07.027890+00:00",
+  "updated_at": "2026-12-01T19:20:27.188019+00:00",
   "criteria": {
     "min_real_exterior_verts": 15000,
     "requires_texcoord_0": true,
@@ -13,151 +13,151 @@
       "status": "HD_VERIFICADO",
       "source": "real_sculpted_mesh_enhanced_v4",
       "steering_wheel": "proto_yoke",
-      "verts": 119763,
+      "verts": 116934,
       "meshes": 9,
       "uv_primitives": "9/9",
       "y_min": 0.0,
       "has_separate_glass": true,
       "zero_ground_plates": true,
-      "size_kb": 4219.2
+      "size_kb": 4119.7
     },
     "acuransxevo22gt3.glb": {
       "status": "HD_VERIFICADO",
       "source": "real_sculpted_mesh_enhanced_v4",
       "steering_wheel": "butterfly_gt3",
-      "verts": 112836,
+      "verts": 105192,
       "meshes": 9,
       "uv_primitives": "9/9",
       "y_min": 0.0,
       "has_separate_glass": true,
       "zero_ground_plates": true,
-      "size_kb": 3975.7
+      "size_kb": 3706.9
     },
     "amvantageevogt3.glb": {
       "status": "HD_VERIFICADO",
       "source": "real_sculpted_mesh_enhanced_v4",
       "steering_wheel": "butterfly_gt3",
-      "verts": 103104,
+      "verts": 94530,
       "meshes": 8,
       "uv_primitives": "8/8",
       "y_min": 0.0,
       "has_separate_glass": true,
       "zero_ground_plates": true,
-      "size_kb": 3632.6
+      "size_kb": 3331.2
     },
     "amvantagegt4.glb": {
       "status": "HD_VERIFICADO",
       "source": "real_sculpted_mesh_enhanced_v4",
       "steering_wheel": "butterfly_gt3",
-      "verts": 120111,
+      "verts": 111120,
       "meshes": 9,
       "uv_primitives": "9/9",
       "y_min": 0.0,
       "has_separate_glass": true,
       "zero_ground_plates": true,
-      "size_kb": 4231.4
+      "size_kb": 3915.3
     },
     "audir8lmsevo2gt3.glb": {
       "status": "HD_VERIFICADO",
       "source": "real_sculpted_mesh_enhanced_v4",
       "steering_wheel": "butterfly_gt3",
-      "verts": 117642,
+      "verts": 113376,
       "meshes": 9,
       "uv_primitives": "9/9",
       "y_min": 0.0,
       "has_separate_glass": true,
       "zero_ground_plates": true,
-      "size_kb": 4144.6
+      "size_kb": 3994.7
     },
     "audirs3lmsgen2.glb": {
       "status": "HD_VERIFICADO",
       "source": "real_sculpted_mesh_enhanced_v4",
       "steering_wheel": "round_gt",
-      "verts": 117564,
+      "verts": 113064,
       "meshes": 9,
       "uv_primitives": "9/9",
       "y_min": 0.0,
       "has_separate_glass": true,
       "zero_ground_plates": true,
-      "size_kb": 4141.9
+      "size_kb": 3983.7
     },
     "bmwlmdh.glb": {
       "status": "HD_VERIFICADO",
       "source": "real_sculpted_mesh_enhanced_v4",
       "steering_wheel": "proto_yoke",
-      "verts": 119652,
+      "verts": 117774,
       "meshes": 9,
       "uv_primitives": "9/9",
       "y_min": 0.0,
       "has_separate_glass": true,
       "zero_ground_plates": true,
-      "size_kb": 4215.3
+      "size_kb": 4149.3
     },
     "bmwm2g87.glb": {
       "status": "HD_VERIFICADO",
       "source": "real_sculpted_mesh_enhanced_v4",
       "steering_wheel": "round_gt",
-      "verts": 112827,
+      "verts": 111972,
       "meshes": 9,
       "uv_primitives": "9/9",
       "y_min": 0.0,
       "has_separate_glass": true,
       "zero_ground_plates": true,
-      "size_kb": 3975.4
+      "size_kb": 3945.3
     },
     "bmwm4g82gt4.glb": {
       "status": "HD_VERIFICADO",
       "source": "real_sculpted_mesh_enhanced_v4",
       "steering_wheel": "butterfly_gt3",
-      "verts": 144090,
+      "verts": 142119,
       "meshes": 9,
       "uv_primitives": "9/9",
       "y_min": 0.0,
       "has_separate_glass": true,
       "zero_ground_plates": true,
-      "size_kb": 5074.4
+      "size_kb": 5005.1
     },
     "bmwm4gt3.glb": {
       "status": "HD_VERIFICADO",
       "source": "real_sculpted_mesh_enhanced_v4",
       "steering_wheel": "butterfly_gt3",
-      "verts": 123324,
+      "verts": 118194,
       "meshes": 9,
       "uv_primitives": "9/9",
       "y_min": 0.0,
       "has_separate_glass": true,
       "zero_ground_plates": true,
-      "size_kb": 4344.4
+      "size_kb": 4164.1
     },
     "cadillacvseriesrgtp.glb": {
       "status": "HD_VERIFICADO",
       "source": "real_sculpted_mesh_enhanced_v4",
       "steering_wheel": "proto_yoke",
-      "verts": 118611,
+      "verts": 115944,
       "meshes": 9,
       "uv_primitives": "9/9",
       "y_min": 0.0,
       "has_separate_glass": true,
       "zero_ground_plates": true,
-      "size_kb": 4178.7
+      "size_kb": 4084.9
     },
     "corvettec8gt3.glb": {
       "status": "HD_VERIFICADO",
       "source": "hd_original_cleaned",
-      "size_kb": 10244.6,
+      "size_kb": 10273.0,
       "zero_ground_plates": true
     },
     "dallaraf3.glb": {
       "status": "HD_VERIFICADO",
       "source": "real_sculpted_mesh_enhanced_v4",
       "steering_wheel": "formula_yoke",
-      "verts": 110595,
+      "verts": 106638,
       "meshes": 4,
       "uv_primitives": "4/4",
       "y_min": 0.0,
       "has_separate_glass": false,
       "zero_ground_plates": true,
-      "size_kb": 3892.1
+      "size_kb": 3753.0
     },
     "dallarair18.glb": {
       "status": "PENDIENTE DE MODELO REAL",
@@ -170,49 +170,49 @@
       "status": "HD_VERIFICADO",
       "source": "real_sculpted_mesh_enhanced_v4",
       "steering_wheel": "proto_yoke",
-      "verts": 224700,
+      "verts": 222015,
       "meshes": 9,
       "uv_primitives": "9/9",
       "y_min": 0.0,
       "has_separate_glass": true,
       "zero_ground_plates": true,
-      "size_kb": 7908.4
+      "size_kb": 7814.0
     },
     "ferrari296challenge.glb": {
       "status": "HD_VERIFICADO",
       "source": "real_sculpted_mesh_enhanced_v4",
       "steering_wheel": "butterfly_gt3",
-      "verts": 123279,
+      "verts": 121287,
       "meshes": 9,
       "uv_primitives": "9/9",
       "y_min": 0.0,
       "has_separate_glass": true,
       "zero_ground_plates": true,
-      "size_kb": 4342.8
+      "size_kb": 4272.8
     },
     "ferrari296gt3.glb": {
       "status": "HD_VERIFICADO",
       "source": "real_sculpted_mesh_enhanced_v4",
       "steering_wheel": "butterfly_gt3",
-      "verts": 124149,
+      "verts": 117594,
       "meshes": 9,
       "uv_primitives": "9/9",
       "y_min": 0.0,
       "has_separate_glass": true,
       "zero_ground_plates": true,
-      "size_kb": 4373.4
+      "size_kb": 4142.9
     },
     "ferrari499p.glb": {
       "status": "HD_VERIFICADO",
       "source": "real_sculpted_mesh_enhanced_v4",
       "steering_wheel": "proto_yoke",
-      "verts": 122085,
+      "verts": 121146,
       "meshes": 9,
       "uv_primitives": "9/9",
       "y_min": 0.0,
       "has_separate_glass": true,
       "zero_ground_plates": true,
-      "size_kb": 4300.8
+      "size_kb": 4267.8
     },
     "fordmustanggt3-v2.glb": {
       "status": "HD_VERIFICADO",
@@ -224,13 +224,13 @@
       "status": "HD_VERIFICADO",
       "source": "real_sculpted_mesh_enhanced_v4",
       "steering_wheel": "butterfly_gt3",
-      "verts": 110442,
+      "verts": 104610,
       "meshes": 9,
       "uv_primitives": "9/9",
       "y_min": 0.0,
       "has_separate_glass": true,
       "zero_ground_plates": true,
-      "size_kb": 3891.5
+      "size_kb": 3686.5
     },
     "formula-v2.glb": {
       "status": "HD_VERIFICADO",
@@ -242,25 +242,25 @@
       "status": "HD_VERIFICADO",
       "source": "real_sculpted_mesh_enhanced_v4",
       "steering_wheel": "formula_yoke",
-      "verts": 104253,
+      "verts": 100656,
       "meshes": 4,
       "uv_primitives": "4/4",
       "y_min": 0.0,
       "has_separate_glass": false,
       "zero_ground_plates": true,
-      "size_kb": 3669.1
+      "size_kb": 3542.7
     },
     "formulavee.glb": {
       "status": "HD_VERIFICADO",
       "source": "real_sculpted_mesh_enhanced_v4",
       "steering_wheel": "round_gt",
-      "verts": 128877,
+      "verts": 124698,
       "meshes": 4,
       "uv_primitives": "4/4",
       "y_min": 0.0,
       "has_separate_glass": false,
       "zero_ground_plates": true,
-      "size_kb": 4534.8
+      "size_kb": 4387.9
     },
     "gtp-prototype.glb": {
       "status": "HD_VERIFICADO",
@@ -272,25 +272,25 @@
       "status": "HD_VERIFICADO",
       "source": "real_sculpted_mesh_enhanced_v4",
       "steering_wheel": "round_gt",
-      "verts": 136740,
+      "verts": 130419,
       "meshes": 9,
       "uv_primitives": "9/9",
       "y_min": 0.0,
       "has_separate_glass": true,
       "zero_ground_plates": true,
-      "size_kb": 4816.1
+      "size_kb": 4593.8
     },
     "hyundaielantrantc.glb": {
       "status": "HD_VERIFICADO",
       "source": "real_sculpted_mesh_enhanced_v4",
       "steering_wheel": "round_gt",
-      "verts": 121047,
+      "verts": 118359,
       "meshes": 9,
       "uv_primitives": "9/9",
       "y_min": 0.0,
       "has_separate_glass": true,
       "zero_ground_plates": true,
-      "size_kb": 4264.4
+      "size_kb": 4169.9
     },
     "lamborghinievogt3.glb": {
       "status": "HD_VERIFICADO",
@@ -302,25 +302,25 @@
       "status": "HD_VERIFICADO",
       "source": "real_sculpted_mesh_enhanced_v4",
       "steering_wheel": "proto_yoke",
-      "verts": 257760,
+      "verts": 256716,
       "meshes": 9,
       "uv_primitives": "9/9",
       "y_min": 0.0,
       "has_separate_glass": true,
       "zero_ground_plates": true,
-      "size_kb": 9070.7
+      "size_kb": 9034.0
     },
     "mclaren570sgt4.glb": {
       "status": "HD_VERIFICADO",
       "source": "real_sculpted_mesh_enhanced_v4",
       "steering_wheel": "butterfly_gt3",
-      "verts": 116379,
+      "verts": 113556,
       "meshes": 9,
       "uv_primitives": "9/9",
       "y_min": 0.0,
       "has_separate_glass": true,
       "zero_ground_plates": true,
-      "size_kb": 4100.2
+      "size_kb": 4001.0
     },
     "mclaren720sgt3.glb": {
       "status": "HD_VERIFICADO",
@@ -332,85 +332,85 @@
       "status": "HD_VERIFICADO",
       "source": "real_sculpted_mesh_enhanced_v4",
       "steering_wheel": "butterfly_gt3",
-      "verts": 121347,
+      "verts": 115857,
       "meshes": 9,
       "uv_primitives": "9/9",
       "y_min": 0.0,
       "has_separate_glass": true,
       "zero_ground_plates": true,
-      "size_kb": 4274.9
+      "size_kb": 4081.9
     },
     "mercedesamggt4.glb": {
       "status": "HD_VERIFICADO",
       "source": "real_sculpted_mesh_enhanced_v4",
       "steering_wheel": "butterfly_gt3",
-      "verts": 97767,
+      "verts": 94407,
       "meshes": 8,
       "uv_primitives": "8/8",
       "y_min": 0.0,
       "has_separate_glass": true,
       "zero_ground_plates": true,
-      "size_kb": 3445.0
+      "size_kb": 3326.8
     },
     "mx5.glb": {
       "status": "HD_VERIFICADO",
       "source": "real_sculpted_mesh_enhanced_v4",
       "steering_wheel": "round_gt",
-      "verts": 135474,
+      "verts": 130275,
       "meshes": 9,
       "uv_primitives": "9/9",
       "y_min": 0.0,
       "has_separate_glass": true,
       "zero_ground_plates": true,
-      "size_kb": 4771.5
+      "size_kb": 4588.8
     },
     "nascar-nextgen.glb": {
       "status": "HD_VERIFICADO",
       "source": "real_sculpted_mesh_enhanced_v4",
       "steering_wheel": "nascar_round",
-      "verts": 137355,
+      "verts": 134322,
       "meshes": 9,
       "uv_primitives": "9/9",
       "y_min": 0.0,
       "has_separate_glass": true,
       "zero_ground_plates": true,
-      "size_kb": 4837.7
+      "size_kb": 4731.0
     },
     "porsche718gt4.glb": {
       "status": "HD_VERIFICADO",
       "source": "real_sculpted_mesh_enhanced_v4",
       "steering_wheel": "butterfly_gt3",
-      "verts": 128346,
+      "verts": 124941,
       "meshes": 9,
       "uv_primitives": "9/9",
       "y_min": 0.0,
       "has_separate_glass": true,
       "zero_ground_plates": true,
-      "size_kb": 4521.0
+      "size_kb": 4401.2
     },
     "porsche963gtp.glb": {
       "status": "HD_VERIFICADO",
       "source": "real_sculpted_mesh_enhanced_v4",
       "steering_wheel": "proto_yoke",
-      "verts": 116904,
+      "verts": 113382,
       "meshes": 9,
       "uv_primitives": "9/9",
       "y_min": 0.0,
       "has_separate_glass": true,
       "zero_ground_plates": true,
-      "size_kb": 4118.7
+      "size_kb": 3994.9
     },
     "porsche992cup.glb": {
       "status": "HD_VERIFICADO",
       "source": "real_sculpted_mesh_enhanced_v4",
       "steering_wheel": "butterfly_gt3",
-      "verts": 123315,
+      "verts": 120849,
       "meshes": 9,
       "uv_primitives": "9/9",
       "y_min": 0.0,
       "has_separate_glass": true,
       "zero_ground_plates": true,
-      "size_kb": 4344.1
+      "size_kb": 4257.4
     },
     "porsche992rgt3.glb": {
       "status": "HD_VERIFICADO",
@@ -422,49 +422,49 @@
       "status": "HD_VERIFICADO",
       "source": "real_sculpted_mesh_enhanced_v4",
       "steering_wheel": "round_gt",
-      "verts": 97140,
+      "verts": 92604,
       "meshes": 4,
       "uv_primitives": "4/4",
       "y_min": 0.0,
       "has_separate_glass": false,
       "zero_ground_plates": true,
-      "size_kb": 3419.1
+      "size_kb": 3259.6
     },
     "superformulalights324.glb": {
       "status": "HD_VERIFICADO",
       "source": "real_sculpted_mesh_enhanced_v4",
       "steering_wheel": "formula_yoke",
-      "verts": 177375,
+      "verts": 173040,
       "meshes": 4,
       "uv_primitives": "4/4",
       "y_min": 0.0,
       "has_separate_glass": false,
       "zero_ground_plates": true,
-      "size_kb": 6239.8
+      "size_kb": 6087.4
     },
     "superformulasf23.glb": {
       "status": "HD_VERIFICADO",
       "source": "real_sculpted_mesh_enhanced_v4",
       "steering_wheel": "formula_yoke",
-      "verts": 91017,
+      "verts": 90225,
       "meshes": 4,
       "uv_primitives": "4/4",
       "y_min": 0.0,
       "has_separate_glass": false,
       "zero_ground_plates": true,
-      "size_kb": 3203.8
+      "size_kb": 3176.0
     },
     "toyotagr86.glb": {
       "status": "HD_VERIFICADO",
       "source": "real_sculpted_mesh_enhanced_v4",
       "steering_wheel": "round_gt",
-      "verts": 145389,
+      "verts": 144081,
       "meshes": 9,
       "uv_primitives": "9/9",
       "y_min": 0.0,
       "has_separate_glass": true,
       "zero_ground_plates": true,
-      "size_kb": 5120.1
+      "size_kb": 5074.1
     }
   }
 }

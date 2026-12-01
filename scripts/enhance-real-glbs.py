@@ -148,13 +148,48 @@ def quat_to_rotmat(q) -> np.ndarray:
     ], dtype=np.float32)
 
 
+def remove_floating_islands(welded_pos: np.ndarray, w_tris: np.ndarray, min_ratio: float = 0.04) -> np.ndarray:
+    """
+    Removes disconnected floating artifacts/islands around or behind the chassis
+    (e.g. Hunyuan3D floating rear debris in amvantageevogt3.glb / audir8lmsevo2gt3.glb).
+    Keeps all connected components whose triangle count is >= min_ratio of the largest component.
+    """
+    n_v = len(welded_pos)
+    if len(w_tris) < 32:
+        return w_tris
+    parent = np.arange(n_v, dtype=np.int32)
+
+    def find(x: int) -> int:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    for t in w_tris:
+        ra, rb, rc = find(int(t[0])), find(int(t[1])), find(int(t[2]))
+        if ra != rb:
+            parent[rb] = ra
+        if ra != rc:
+            parent[rc] = ra
+
+    # Flatten roots for every triangle's first vertex
+    tri_roots = np.array([find(int(t[0])) for t in w_tris], dtype=np.int32)
+    uniq_r, counts = np.unique(tri_roots, return_counts=True)
+    if len(uniq_r) <= 1:
+        return w_tris
+    max_c = int(counts.max())
+    keep_roots = set(uniq_r[counts >= max(16, int(max_c * min_ratio))].tolist())
+    keep_mask = np.array([r in keep_roots for r in tri_roots], dtype=bool)
+    return w_tris[keep_mask]
+
+
 def taubin_smooth_welded(
     welded_pos: np.ndarray,
     w_tris: np.ndarray,
-    crease_deg: float = 35.0,
-    iterations: int = 12,
-    lam: float = 0.50,
-    mu: float = -0.53,
+    crease_deg: float = 48.0,
+    iterations: int = 22,
+    lam: float = 0.52,
+    mu: float = -0.54,
 ) -> np.ndarray:
     """
     Volume-preserving Taubin geometric surface smoothing (p <- p + lam*L(p), p <- p + mu*L(p))
@@ -256,9 +291,13 @@ def compute_weighted_smooth_normals(
     welded_pos = pos[first_idx].astype(np.float32)
     w_tris = inv[tris]
 
-    # 2. Real geometric Taubin surface smoothing on bodywork & glass (removes physical dents!)
+    # 1B. Purge disconnected floating artifacts/debris around/behind the chassis
     if smooth_surface:
-        welded_pos = taubin_smooth_welded(welded_pos, w_tris, crease_deg=crease_deg, iterations=12)
+        w_tris = remove_floating_islands(welded_pos, w_tris, min_ratio=0.04)
+
+    # 2. Real geometric Taubin surface smoothing on bodywork & glass (22 passes, 48-deg lock removes AI bumps!)
+    if smooth_surface:
+        welded_pos = taubin_smooth_welded(welded_pos, w_tris, crease_deg=48.0, iterations=22)
 
     v0 = welded_pos[w_tris[:, 0]]
     v1 = welded_pos[w_tris[:, 1]]
