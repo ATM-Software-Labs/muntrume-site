@@ -160,7 +160,7 @@ export async function readFileAsSafeDataUrl(file: File): Promise<string> {
  * and studio localStorage state (autosaves, UV calibrations, AI cache) without touching external accounts.
  */
 export async function clearAllLocalSkinsData(): Promise<void> {
-  const idbNames = ["mmt_skins_sponsor_logos_v1", "mmt-skins-models-v1"];
+  const idbNames = ["mmt_skins_sponsor_logos_v1", "mmt-skins-models-v1", "mmt_skins_patterns_feedback_v1"];
   if (typeof indexedDB !== "undefined") {
     await Promise.all(
       idbNames.map(

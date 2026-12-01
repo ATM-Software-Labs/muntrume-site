@@ -193,6 +193,7 @@ export interface SkinDesignState {
   decals: DecalLayer[];
   strokes?: BrushStroke[];
   freeformRecipe?: import("./vector-ai-engine").FreeformVectorRecipe | null;
+  activePattern116?: import("./patterns-110-catalog").PatternRecipe116 | null;
   updatedAt: string;
 }
 

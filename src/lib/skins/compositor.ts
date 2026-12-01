@@ -1,4 +1,5 @@
 import { BUILTIN_DECALS, getCarById } from "./catalog";
+import { compilePattern116ToVectorRecipe } from "./patterns-110-catalog";
 import { DEFAULT_STAMPS } from "./stamps-library";
 import { renderFreeformVectorRecipe } from "./vector-ai-engine";
 import type { DecalLayer, FinishType, NumberPlateMode, PaletteConfig, PatternStyle, SkinDesignState, SurfaceTexture, ZoneKey, ZoneRect } from "./types";
@@ -1848,8 +1849,11 @@ export async function renderSkinToCanvas(
     ctx.restore();
   } else {
     drawPatternGeometry(ctx, state, size, opts.psdPatternCanvas);
-    if (state.freeformRecipe && state.layerVisibility?.stripes !== false) {
-      renderFreeformVectorRecipe(ctx, state.freeformRecipe, size, state.zones);
+    const activeVec = state.activePattern116
+      ? compilePattern116ToVectorRecipe(state.activePattern116, state.palette)
+      : state.freeformRecipe;
+    if (activeVec && state.layerVisibility?.stripes !== false) {
+      renderFreeformVectorRecipe(ctx, activeVec, size, state.zones);
     }
   }
   drawZonePaintOverrides(ctx, state, size);
@@ -2080,9 +2084,12 @@ export function renderSpecMapToCanvas(canvas: HTMLCanvasElement, state: SkinDesi
     }
   }
 
-  // Coherent carbon-weave Spec Map modulation when freeform vector AI recipe places carbon zones (zero disconnected decal blocks)
-  if (state.freeformRecipe && Array.isArray(state.freeformRecipe.shapes)) {
-    for (const shape of state.freeformRecipe.shapes) {
+  // Coherent carbon-weave Spec Map modulation when freeform vector AI or 116-pattern recipe places carbon zones (zero disconnected decal blocks)
+  const specVec = state.activePattern116
+    ? compilePattern116ToVectorRecipe(state.activePattern116, state.palette)
+    : state.freeformRecipe;
+  if (specVec && Array.isArray(specVec.shapes)) {
+    for (const shape of specVec.shapes) {
       if (shape.type !== "carbonWeave" || shape.target === "full") continue;
       const z = state.zones[shape.target];
       if (!z || z.restricted) continue;

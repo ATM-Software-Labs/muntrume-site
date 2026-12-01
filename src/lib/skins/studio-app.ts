@@ -25,6 +25,16 @@ import {
   validateUploadFile,
 } from "./file-security";
 import {
+  PATTERNS_116_CATALOG,
+  cloneOrMutatePatternRecipe,
+  loadPatternFeedbackState,
+  renderPattern116Thumbnail,
+  savePatternFeedbackState,
+  type Pattern116Category,
+  type PatternFeedbackState,
+  type PatternRecipe116,
+} from "./patterns-110-catalog";
+import {
   generateFreeformRecipeFromPrompt,
   type FreeformVectorRecipe,
 } from "./vector-ai-engine";
@@ -1041,92 +1051,215 @@ export function initSkinsStudio(): void {
     updateExportValidation();
   }
 
-  const GALLERY_PATTERNS: Array<{ id: PatternStyle; label: string; cat: "gt3" | "esports" | "classic" }> = [
-    // Fábrica & GT3 Pro (#01–#10)
-    { id: "solid-factory", label: "#01 Works Factory", cat: "gt3" },
-    { id: "iracing-gt-02", label: "#02 GT Split", cat: "gt3" },
-    { id: "endurance-split", label: "#03 Enduro Slash", cat: "gt3" },
-    { id: "iracing-sprint-05", label: "#04 Apex Wedge", cat: "gt3" },
-    { id: "iracing-blade-06", label: "#05 Sprint Blade", cat: "gt3" },
-    { id: "racing-stripes", label: "#06 Twin Stripe", cat: "gt3" },
-    { id: "tricolor-works", label: "#07 Squadra Flow", cat: "gt3" },
-    { id: "iracing-rally-07", label: "#08 M-Stripes Line", cat: "gt3" },
-    { id: "checkered-flag", label: "#09 Checkers", cat: "gt3" },
-    { id: "iracing-works-01", label: "#10 Corsa Shield", cat: "gt3" },
-    // Esports & Geométricos (#11–#20)
-    { id: "hex-stealth", label: "#11 Cyber Hex", cat: "esports" },
-    { id: "stealth-camo", label: "#12 Digital Camo", cat: "esports" },
-    { id: "apex-shards", label: "#13 Stealth Shatter", cat: "esports" },
-    { id: "grid-circuit", label: "#14 Circuit Trace", cat: "esports" },
-    { id: "neon-vector", label: "#15 Neon Vector", cat: "esports" },
-    { id: "topo-flow", label: "#16 Aero Vortex", cat: "esports" },
-    { id: "chevron-works", label: "#17 Carbon Chevron", cat: "esports" },
-    { id: "speed-lines-pro", label: "#18 Speed Lines", cat: "esports" },
-    { id: "speed-gradient", label: "#19 Prism Fade", cat: "esports" },
-    { id: "halftone-pro", label: "#20 Tech Grid", cat: "esports" },
-    // Clásicos & Resistencia (#21–#32)
-    { id: "iracing-enduro-03", label: "#21 Le Mans", cat: "classic" },
-    { id: "gulf-classic", label: "#22 Gulf Two-Tone", cat: "classic" },
-    { id: "martini-heritage", label: "#23 Martini Stripes", cat: "classic" },
-    { id: "jps-pinstripe", label: "#24 JPS Gold", cat: "classic" },
-    { id: "rothmans-classic", label: "#25 Rothmans", cat: "classic" },
-    { id: "castrol-wave", label: "#26 Castrol Wave", cat: "classic" },
-    { id: "marlboro-chevron", label: "#27 Marlboro V", cat: "classic" },
-    { id: "night-spec-24h", label: "#28 24h Night Spec", cat: "classic" },
-    { id: "iracing-factory-08", label: "#29 Minimalist Pro", cat: "classic" },
-    { id: "iracing-apex-04", label: "#30 Dual Tone Split", cat: "classic" },
-    { id: "rear-fade", label: "#31 Rear Fade", cat: "classic" },
-    { id: "carbon-hood-roof", label: "#32 Carbon Hood", cat: "classic" },
-  ];
+  // ───────────────────────────────────────────────────────────────────────────
+  // 116+ Real Motorsport Pattern Gallery (Lazy IntersectionObserver + IndexedDB Continuous Feedback)
+  // ───────────────────────────────────────────────────────────────────────────
+  let activePatternCategory: "all" | Pattern116Category | "favs" = "all";
+  let patFeedback: PatternFeedbackState = { favorites: [], usageCounts: {}, customRecipes: [] };
+  let patThumbObserver: IntersectionObserver | null = null;
+  const patByIdMap = new Map<string, PatternRecipe116>();
 
-  let activePatternCategory: "all" | "gt3" | "esports" | "classic" = "all";
+  const getAllPatterns116 = (): PatternRecipe116[] => {
+    const merged = [...patFeedback.customRecipes, ...PATTERNS_116_CATALOG];
+    patByIdMap.clear();
+    for (const p of merged) patByIdMap.set(p.id, p);
+    return merged;
+  };
+
+  void loadPatternFeedbackState().then((loaded) => {
+    patFeedback = loaded;
+    renderPatternGallery();
+  });
+
+  function applyPattern116(pat: PatternRecipe116): void {
+    // Strict rule: ONLY apply paint/pattern/finish — NEVER insert or alter logos/decals!
+    state.activePattern116 = pat;
+    state.freeformRecipe = null;
+    state.pattern = pat.basePattern;
+    state.psdPatternName = null;
+    state.spec = { finish: pat.finish, ...finishDefaults(pat.finish) };
+    patFeedback.usageCounts[pat.id] = (patFeedback.usageCounts[pat.id] || 0) + 1;
+    void savePatternFeedbackState(patFeedback);
+
+    const sel = byId<HTMLSelectElement>("skPatternSelect");
+    if (sel) sel.value = pat.basePattern;
+    pushUndoSnapshot();
+    syncControlsFromState();
+    scheduleRender();
+    setStatus(`Patrón real aplicado: ${pat.label} (${pat.inspiration}) · Sin logos automáticos.`, "ok");
+  }
 
   function renderPatternGallery(): void {
     const host = byId<HTMLElement>("skPatternGallery");
     if (!host || host.classList.contains("sk-hidden")) return;
-    if (host.childElementCount === 0) {
-      host.innerHTML = GALLERY_PATTERNS.map(
-        (p) =>
-          `<button type="button" class="sk-pattern-card" data-gallery-pattern="${p.id}" data-gallery-cat="${p.cat}" title="${escapeHtml(p.label)}"><canvas width="80" height="48"></canvas><span>${escapeHtml(p.label)}</span></button>`,
-      ).join("");
-      host.querySelectorAll<HTMLButtonElement>("[data-gallery-pattern]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const pat = btn.dataset.galleryPattern as PatternStyle;
-          if (!pat) return;
-          state.pattern = pat;
-          state.psdPatternName = null;
-          const sel = byId<HTMLSelectElement>("skPatternSelect");
-          if (sel) sel.value = pat;
-          renderPatternGallery();
-          renderPsdPatternSelector();
-          scheduleRender();
-          setStatus(`Patrón aplicado: ${btn.title}`, "ok");
-        });
-      });
-    }
-    const usingPsdPattern = Boolean(getActivePsdPatternCanvas());
-    host.querySelectorAll<HTMLButtonElement>("[data-gallery-pattern]").forEach((btn) => {
-      const pat = btn.dataset.galleryPattern as PatternStyle;
-      const cat = btn.dataset.galleryCat;
-      const visible = activePatternCategory === "all" || cat === activePatternCategory;
-      btn.classList.toggle("sk-hidden", !visible);
-      btn.classList.toggle("is-active", !usingPsdPattern && state.pattern === pat);
-      if (visible) {
-        const c = btn.querySelector("canvas");
-        if (c) renderPatternThumbnail(c, pat, state.palette, state.surfaceTexture);
+    const allPats = getAllPatterns116();
+    const countLbl = byId<HTMLElement>("skPat116CountLabel");
+    if (countLbl) countLbl.textContent = `${allPats.length} Patrones Reales`;
+
+    const q = (byId<HTMLInputElement>("skPatternSearchInput")?.value || "").trim().toLowerCase();
+    const favSet = new Set(patFeedback.favorites);
+    const filtered = allPats.filter((p) => {
+      if (activePatternCategory === "favs") {
+        if (!favSet.has(p.id) && p.cat !== "custom") return false;
+      } else if (activePatternCategory !== "all" && p.cat !== activePatternCategory) {
+        return false;
       }
+      if (q && !`${p.label} ${p.inspiration} ${p.cat}`.toLowerCase().includes(q)) return false;
+      return true;
     });
+
+    if (activePatternCategory === "favs") {
+      filtered.sort((a, b) => (patFeedback.usageCounts[b.id] || 0) - (patFeedback.usageCounts[a.id] || 0));
+    }
+
+    if (patThumbObserver) {
+      patThumbObserver.disconnect();
+    }
+    host.innerHTML = "";
+    const usingPsdPattern = Boolean(getActivePsdPatternCanvas());
+    const activeId = state.activePattern116?.id || "";
+
+    const favBtn = byId<HTMLButtonElement>("skPatFavBtn");
+    if (favBtn) {
+      const isFav = Boolean(activeId && favSet.has(activeId));
+      favBtn.classList.toggle("sk-btn-primary", isFav);
+      favBtn.textContent = isFav ? "★ Guardado" : "★ Fav";
+    }
+
+    if (typeof IntersectionObserver !== "undefined") {
+      patThumbObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            const btn = entry.target as HTMLButtonElement;
+            const pid = btn.dataset.pat116Id || "";
+            const pat = patByIdMap.get(pid);
+            const canvas = btn.querySelector("canvas");
+            if (pat && canvas && !btn.dataset.thumbRendered) {
+              btn.dataset.thumbRendered = "1";
+              renderPattern116Thumbnail(canvas, pat, state.palette);
+            }
+            patThumbObserver?.unobserve(btn);
+          }
+        },
+        { root: host, rootMargin: "90px" },
+      );
+    }
+
+    for (const p of filtered) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `sk-pattern-card${!usingPsdPattern && activeId === p.id ? " is-active" : ""}`;
+      btn.dataset.pat116Id = p.id;
+      btn.title = `${p.label} · Ref: ${p.inspiration} (${p.finish})`;
+      const starPrefix = favSet.has(p.id) ? "★ " : "";
+      const c = document.createElement("canvas");
+      c.width = 80;
+      c.height = 44;
+      const sp = document.createElement("span");
+      sp.textContent = `${starPrefix}${p.label}`;
+      btn.append(c, sp);
+      btn.addEventListener("click", () => applyPattern116(p));
+      host.appendChild(btn);
+      if (patThumbObserver) {
+        patThumbObserver.observe(btn);
+      } else {
+        renderPattern116Thumbnail(c, p, state.palette);
+      }
+    }
   }
+
+  byId<HTMLInputElement>("skPatternSearchInput")?.addEventListener("input", () => renderPatternGallery());
 
   document.querySelectorAll<HTMLButtonElement>("[data-pat-cat]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const cat = btn.dataset.patCat as "all" | "gt3" | "esports" | "classic" | undefined;
-      activePatternCategory = cat || "all";
+      const cat = (btn.dataset.patCat || "all") as "all" | Pattern116Category | "favs";
+      activePatternCategory = cat;
       document.querySelectorAll<HTMLButtonElement>("[data-pat-cat]").forEach((b) => {
         b.classList.toggle("is-active", b.dataset.patCat === activePatternCategory);
       });
       renderPatternGallery();
     });
+  });
+
+  byId<HTMLButtonElement>("skPatFavBtn")?.addEventListener("click", () => {
+    const cur = state.activePattern116 || PATTERNS_116_CATALOG[0];
+    const idx = patFeedback.favorites.indexOf(cur.id);
+    if (idx >= 0) {
+      patFeedback.favorites.splice(idx, 1);
+      setStatus(`Quitado de favoritos: ${cur.label}`, "neutral");
+    } else {
+      patFeedback.favorites.push(cur.id);
+      setStatus(`Guardado en favoritos locales (IndexedDB): ${cur.label}`, "ok");
+    }
+    void savePatternFeedbackState(patFeedback);
+    renderPatternGallery();
+  });
+
+  byId<HTMLButtonElement>("skPatCloneBtn")?.addEventListener("click", () => {
+    const base = state.activePattern116 || PATTERNS_116_CATALOG[0];
+    const cloned = cloneOrMutatePatternRecipe(base, false, patFeedback.customRecipes.length);
+    patFeedback.customRecipes.unshift(cloned);
+    void savePatternFeedbackState(patFeedback);
+    applyPattern116(cloned);
+  });
+
+  byId<HTMLButtonElement>("skPatMutateBtn")?.addEventListener("click", () => {
+    const base = state.activePattern116 || PATTERNS_116_CATALOG[Math.floor(Math.random() * PATTERNS_116_CATALOG.length)];
+    const mutated = cloneOrMutatePatternRecipe(base, true, patFeedback.customRecipes.length);
+    patFeedback.customRecipes.unshift(mutated);
+    void savePatternFeedbackState(patFeedback);
+    applyPattern116(mutated);
+  });
+
+  byId<HTMLButtonElement>("skPatExportJsonBtn")?.addEventListener("click", () => {
+    const payload = {
+      schema: "mmt-patterns-feedback-v1",
+      exportedAt: new Date().toISOString(),
+      favorites: patFeedback.favorites,
+      usageCounts: patFeedback.usageCounts,
+      customRecipes: patFeedback.customRecipes,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `mmt-patterns-pack-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    setStatus(`Paquete JSON exportado (${patFeedback.customRecipes.length} recetas propias · ${patFeedback.favorites.length} favoritos).`, "ok");
+  });
+
+  byId<HTMLInputElement>("skPatImportJsonInput")?.addEventListener("change", async (e) => {
+    const input = e.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = "";
+    if (!file) return;
+    try {
+      await validateUploadFile(file, "project");
+      const raw = JSON.parse(await file.text()) as Partial<PatternFeedbackState>;
+      let added = 0;
+      if (Array.isArray(raw.customRecipes)) {
+        const existingIds = new Set(patFeedback.customRecipes.map((r) => r.id));
+        for (const r of raw.customRecipes) {
+          if (r && typeof r.id === "string" && typeof r.label === "string" && !existingIds.has(r.id)) {
+            patFeedback.customRecipes.push(r);
+            existingIds.add(r.id);
+            added++;
+          }
+        }
+      }
+      if (Array.isArray(raw.favorites)) {
+        for (const f of raw.favorites) {
+          if (typeof f === "string" && !patFeedback.favorites.includes(f)) patFeedback.favorites.push(f);
+        }
+      }
+      await savePatternFeedbackState(patFeedback);
+      renderPatternGallery();
+      setStatus(`Paquete JSON importado en IndexedDB: ${added} nueva(s) recetas añadidas.`, "ok");
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : "Error importando paquete JSON de patrones.", "err");
+    }
   });
 
   function renderPsdPatternSelector(): void {
@@ -3431,6 +3564,8 @@ export function initSkinsStudio(): void {
 
   byId<HTMLSelectElement>("skPatternSelect")?.addEventListener("change", (e) => {
     state.pattern = (e.target as HTMLSelectElement).value as SkinDesignState["pattern"];
+    state.activePattern116 = null;
+    state.freeformRecipe = null;
     state.psdPatternName = null;
     renderPatternGallery();
     renderPsdPatternSelector();
@@ -4305,6 +4440,7 @@ export function initSkinsStudio(): void {
   const applyFreeformVectorRecipe = (recipe: FreeformVectorRecipe) => {
     previousStateBeforeAi = JSON.parse(JSON.stringify(state)) as SkinDesignState;
     const keepColors = Boolean(byId<HTMLInputElement>("skAiKeepColors")?.checked);
+    state.activePattern116 = null;
     state.freeformRecipe = recipe;
     state.pattern = "solid-factory";
     state.psdPatternName = null;
@@ -4782,6 +4918,7 @@ export function initSkinsStudio(): void {
     state.pattern = preset.pattern;
     state.spec = { finish: preset.finish, ...finishDefaults(preset.finish) };
     state.name = `${preset.label} · ${carName} #${state.customNumber}`;
+    state.activePattern116 = null;
     state.freeformRecipe = null;
     syncOfficialKitUiForCar(state.carId);
     syncControlsFromState();

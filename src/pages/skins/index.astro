@@ -587,18 +587,31 @@ const skinsSeoSchema = {
             </select>
           </label>
 
-          <!-- Visual 32-Pattern Gallery with category filter pills -->
+          <!-- Visual 116+ Real Motorsport Pattern Gallery with lazy previews & IndexedDB continuous feedback -->
           <div>
-            <div class="sk-row" style="justify-content:space-between;margin-bottom:4px;">
-              <span style="font-size:9.5px;font-weight:800;color:var(--sk-muted);text-transform:uppercase;letter-spacing:0.06em;">32 Patrones con vista previa</span>
+            <div class="sk-row" style="justify-content:space-between;margin-bottom:4px;gap:4px;flex-wrap:wrap;">
+              <span id="skPat116CountLabel" style="font-size:9.5px;font-weight:800;color:var(--sk-muted);text-transform:uppercase;letter-spacing:0.05em;">116 Patrones Reales</span>
               <div class="sk-seg" role="group" aria-label="Filtrar familia de patrones" style="padding:1px;">
-                <button type="button" data-pat-cat="all" class="is-active" style="padding:1px 5px;font-size:9px;">32</button>
-                <button type="button" data-pat-cat="gt3" style="padding:1px 5px;font-size:9px;">GT3</button>
-                <button type="button" data-pat-cat="esports" style="padding:1px 5px;font-size:9px;">Esports</button>
-                <button type="button" data-pat-cat="classic" style="padding:1px 5px;font-size:9px;">Clásicos</button>
+                <button type="button" data-pat-cat="all" class="is-active" style="padding:1px 4px;font-size:8.5px;">116+</button>
+                <button type="button" data-pat-cat="gtwc" style="padding:1px 4px;font-size:8.5px;" title="GT World Challenge / SRO Sprint (32)">GT3</button>
+                <button type="button" data-pat-cat="imsa" style="padding:1px 4px;font-size:8.5px;" title="IMSA WeatherTech GTD / GTP (32)">IMSA</button>
+                <button type="button" data-pat-cat="wec" style="padding:1px 4px;font-size:8.5px;" title="FIA WEC / 24H Le Mans (26)">WEC</button>
+                <button type="button" data-pat-cat="classic" style="padding:1px 4px;font-size:8.5px;" title="Clásicos, Retro y Técnicos (26)">Clásicos</button>
+                <button type="button" data-pat-cat="favs" style="padding:1px 4px;font-size:8.5px;" title="Favoritos y recetas propias en IndexedDB">★</button>
               </div>
             </div>
-            <div id="skPatternGallery" class="sk-pattern-gallery" style="max-height:184px;overflow-y:auto;padding-right:2px;"></div>
+            <input id="skPatternSearchInput" type="search" class="sk-input" placeholder="Buscar entre 116+ diseños (WRT, Penske, 499P, Gulf, Advan...)" style="margin-bottom:5px;padding:4px 7px;font-size:10.5px;" />
+            <div id="skPatternGallery" class="sk-pattern-gallery" style="max-height:196px;overflow-y:auto;padding-right:2px;"></div>
+            <div class="sk-row" style="gap:4px;margin-top:5px;flex-wrap:wrap;">
+              <button type="button" id="skPatFavBtn" class="sk-btn sk-btn-sm" style="padding:2px 6px;font-size:9.5px;" title="Guardar/quitar patrón actual en Favoritos (IndexedDB)">★ Fav</button>
+              <button type="button" id="skPatCloneBtn" class="sk-btn sk-btn-sm" style="padding:2px 6px;font-size:9.5px;" title="Clonar receta actual en tu biblioteca local">Clonar</button>
+              <button type="button" id="skPatMutateBtn" class="sk-btn sk-btn-sm" style="padding:2px 6px;font-size:9.5px;" title="Mutar ángulos, cortes y pinstripes para crear una nueva receta real">Mutar ↻</button>
+              <button type="button" id="skPatExportJsonBtn" class="sk-btn sk-btn-sm" style="padding:2px 6px;font-size:9.5px;" title="Exportar tus recetas personalizadas y favoritos en un paquete .JSON local">Export JSON</button>
+              <label class="sk-btn sk-btn-sm" style="padding:2px 6px;font-size:9.5px;cursor:pointer;" title="Importar paquete .JSON de patrones reales de nueva temporada">
+                Import JSON
+                <input id="skPatImportJsonInput" type="file" accept=".json,application/json" class="sk-hidden" />
+              </label>
+            </div>
           </div>
 
           <!-- Visual Reference Liveries Gallery for Active Car -->
@@ -1126,7 +1139,7 @@ const skinsSeoSchema = {
 
   <script>
     import { initSkinsStudio } from "../../lib/skins/studio-app";
-    const APP_BUILD_VERSION = "mmt-skins-2026-12-01-v14";
+    const APP_BUILD_VERSION = "mmt-skins-2026-12-01-v15";
     try {
       const prevVer = localStorage.getItem("sk_app_build_version");
       if (prevVer && prevVer !== APP_BUILD_VERSION && !sessionStorage.getItem("sk_ver_reloaded")) {
