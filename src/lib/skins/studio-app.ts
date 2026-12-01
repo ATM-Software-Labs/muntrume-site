@@ -438,12 +438,12 @@ export function initSkinsStudio(): void {
       const banner = byId<HTMLElement>("skGtFallbackBanner");
       const bannerTxt = byId<HTMLElement>("skGtFallbackText");
       if (bannerTxt) {
-        bannerTxt.textContent = `Vista GT multi-ángulo calibrada activa (${reason}) · Sube un .GLB con UV reales para activar 3D.`;
+        bannerTxt.textContent = `Vista UV 2D calibrada activa (${reason}) · Sube un .GLB HD real para activar 3D en este coche.`;
       }
       banner?.classList.remove("sk-hidden");
       if (viewMode === "3d") {
         autoSwitchedToGt = true;
-        viewMode = "showroom";
+        viewMode = "uv";
         updateViewModeUI();
       }
     });
@@ -1006,7 +1006,7 @@ export function initSkinsStudio(): void {
     glCanvas.classList.toggle("sk-hidden", !isGl);
     byId<HTMLElement>("sk3dBarControls")?.classList.toggle("sk-hidden", !isGl);
     byId<HTMLElement>("skShowroomControls")?.classList.toggle("sk-hidden", !isShowroom);
-    byId<HTMLElement>("skGtFallbackBanner")?.classList.toggle("sk-hidden", !isShowroom || !lastBlockedReason);
+    byId<HTMLElement>("skGtFallbackBanner")?.classList.toggle("sk-hidden", viewMode !== "uv" || !lastBlockedReason);
     byId<HTMLElement>("skGlOverlay")?.classList.toggle("sk-hidden", !isGl);
     byId<HTMLElement>("skUvControls")?.classList.toggle("sk-hidden", !isUvOrSpec);
     if (isGl) {
