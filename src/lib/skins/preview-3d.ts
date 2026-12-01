@@ -15,7 +15,10 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { createThreeMicroTextureMaps, type PbrMicroTexture } from "./pbr-studio-fx";
 import type { ZoneKey, ZoneRect } from "./types";
 import modelsManifest from "../../data/models-manifest.json";
 
@@ -520,6 +523,7 @@ export class WebGLPreviewEngine {
   private paintMaterial: THREE.MeshPhysicalMaterial | null = null;
   private diffuseTexture: THREE.CanvasTexture | null = null;
   private carbonBumpTexture: THREE.CanvasTexture | null = null;
+  private microBumpTexture: THREE.CanvasTexture | null = null;
   private specPackedCanvas: HTMLCanvasElement;
   private specPackedTexture: THREE.CanvasTexture | null = null;
 
@@ -784,6 +788,20 @@ export class WebGLPreviewEngine {
     if (this.scene && "environmentIntensity" in this.scene) {
       (this.scene as THREE.Scene & { environmentIntensity: number }).environmentIntensity = Math.min(1.6, clamped * 0.78);
     }
+    this.requestRender();
+  }
+
+  public setMicroTexture(kind: PbrMicroTexture): void {
+    if (this.microBumpTexture) {
+      this.microBumpTexture.dispose();
+      this.microBumpTexture = null;
+    }
+    if (!this.paintMaterial) return;
+    const maps = createThreeMicroTextureMaps(kind);
+    this.microBumpTexture = maps.bumpMap;
+    this.paintMaterial.bumpMap = maps.bumpMap;
+    this.paintMaterial.bumpScale = maps.bumpScale;
+    this.paintMaterial.needsUpdate = true;
     this.requestRender();
   }
 
@@ -1472,6 +1490,14 @@ export class WebGLPreviewEngine {
       throw new Error("Visor Three.js no inicializado.");
     }
     const loader = new GLTFLoader();
+    try {
+      loader.setMeshoptDecoder(MeshoptDecoder);
+      const draco = new DRACOLoader();
+      draco.setDecoderPath("https://www.gstatic.com/draco/versioned/decoders/1.5.7/");
+      loader.setDRACOLoader(draco);
+    } catch {
+      // Fallback safely if optional compressed mesh decoder is unavailable
+    }
     const gltf = await new Promise<{ scene: THREE.Group }>((resolve, reject) => {
       loader.parse(buffer.slice(0), "", (res) => resolve(res as unknown as { scene: THREE.Group }), reject);
     });

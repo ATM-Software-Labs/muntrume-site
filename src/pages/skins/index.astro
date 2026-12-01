@@ -858,6 +858,40 @@ const skinsSeoSchema = {
             <input id="skCarbonWeave" type="checkbox" /> Trama de carbono visible sobre base
           </label>
 
+          <!-- Pro PBR Studio FX: AO & Panel Lines (0-40%), Micro-Textures, Endurance Grime (0-100%) & UV Edge Bleed -->
+          <div style="margin-top:6px;padding:7px;border:1px solid rgba(56,189,248,0.22);border-radius:8px;background:rgba(15,23,42,0.55);display:flex;flex-direction:column;gap:6px;">
+            <div class="sk-row" style="justify-content:space-between;">
+              <span style="font-size:10px;font-weight:800;color:#7dd3fc;text-transform:uppercase;letter-spacing:0.04em;">PBR Pro · AO, Micro-Textura y Bleed</span>
+            </div>
+            <label class="sk-label" style="margin:0;">
+              Micro-Textura PBR (3D + Spec Map)
+              <select id="skPbrMicroSelect" class="sk-select" style="padding:4px 6px;font-size:11px;">
+                <option value="none">Ninguna (Pintura lisa)</option>
+                <option value="carbon2x2">Fibra de Carbono 2×2 (Normal + Spec)</option>
+                <option value="metalFlake">Metal Flake (Partículas metálicas)</option>
+                <option value="brushed">Metal Cepillado / Satinado</option>
+              </select>
+            </label>
+            <label class="sk-label" style="margin:0;">
+              <span class="sk-row" style="justify-content:space-between;"><span>Ambient Occlusion (AO) y Paneles</span><strong id="skPbrAoVal">18 %</strong></span>
+              <input id="skPbrAoRange" type="range" min="0" max="40" step="1" value="18" />
+            </label>
+            <div class="sk-row" style="gap:5px;">
+              <button type="button" id="skUploadAoBtn" class="sk-btn sk-btn-sm" style="flex:1;font-size:10px;" title="Subir mapa AO real por coche en IndexedDB">+ Subir AO (Local)</button>
+              <input id="skUploadAoInput" type="file" accept=".png,.webp,.jpg,.jpeg" class="sk-hidden" />
+              <label class="sk-row" style="font-size:10px;cursor:pointer;white-space:nowrap;">
+                <input id="skPbrAutoAo" type="checkbox" checked /> Auto AO
+              </label>
+            </div>
+            <label class="sk-label" style="margin:0;">
+              <span class="sk-row" style="justify-content:space-between;"><span>Suciedad / Goma de Resistencia</span><strong id="skPbrGrimeVal">0 %</strong></span>
+              <input id="skPbrGrimeRange" type="range" min="0" max="100" step="2" value="0" />
+            </label>
+            <label class="sk-row" style="font-size:10.5px;cursor:pointer;" title="Dilata 10 px los bordes de las islas UV al exportar .TGA para evitar líneas blancas en los mipmaps de iRacing">
+              <input id="skPbrEdgeBleed" type="checkbox" checked /> Sangrado de bordes UV (10 px) al exportar .TGA
+            </label>
+          </div>
+
           <div id="skZonePaintBox" class="sk-psd-patterns" style="margin-top:2px;">
             <div class="sk-row" style="justify-content:space-between;">
               <span id="skZonePaintTitle" style="font-size:10px;font-weight:800;color:var(--sk-accent);text-transform:uppercase;">Pieza: Capó</span>
@@ -1071,7 +1105,7 @@ const skinsSeoSchema = {
 
   <script>
     import { initSkinsStudio } from "../../lib/skins/studio-app";
-    const APP_BUILD_VERSION = "mmt-skins-2026-12-01-v22";
+    const APP_BUILD_VERSION = "mmt-skins-2026-12-01-v23";
     try {
       const prevVer = localStorage.getItem("sk_app_build_version");
       if (prevVer && prevVer !== APP_BUILD_VERSION && !sessionStorage.getItem("sk_ver_reloaded")) {

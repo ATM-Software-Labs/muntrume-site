@@ -73,6 +73,12 @@ import {
   indexLocalFolderFiles,
   type LocalKitLayerKey,
 } from "./local-kits-idb";
+import {
+  DEFAULT_PBR_STUDIO_FX,
+  loadCarAoMapFromIdb,
+  saveCarAoMapToIdb,
+  type PbrMicroTexture,
+} from "./pbr-studio-fx";
 import { DEFAULT_STAMPS } from "./stamps-library";
 import {
   exportDirectToIracingFolder,
@@ -3782,6 +3788,73 @@ export function initSkinsStudio(): void {
   byId<HTMLInputElement>("skCarbonWeave")?.addEventListener("change", (e) => {
     state.spec.carbonAccent = (e.target as HTMLInputElement).checked;
     scheduleRender();
+  });
+
+  // Pro PBR Studio FX: Micro-Texture, Ambient Occlusion (0-40%), Custom AO Upload (IndexedDB), Endurance Grime (0-100%) & UV Edge Bleed
+  const ensurePbrFx = () => {
+    if (!state.pbrFx) state.pbrFx = { ...DEFAULT_PBR_STUDIO_FX };
+    return state.pbrFx;
+  };
+  void loadCarAoMapFromIdb(state.carId).then((img) => {
+    if (img) scheduleRender();
+  });
+
+  byId<HTMLSelectElement>("skPbrMicroSelect")?.addEventListener("change", (e) => {
+    const kind = ((e.target as HTMLSelectElement).value || "none") as PbrMicroTexture;
+    ensurePbrFx().microTexture = kind;
+    glEngine.setMicroTexture(kind);
+    scheduleRender();
+    setStatus(`Micro-textura PBR aplicada: ${kind === "none" ? "Lisa" : kind}`, "ok");
+  });
+  byId<HTMLInputElement>("skPbrAoRange")?.addEventListener("input", (e) => {
+    const pct = Number((e.target as HTMLInputElement).value) || 0;
+    ensurePbrFx().aoIntensity = Math.max(0, Math.min(0.4, pct / 100));
+    const lbl = byId<HTMLElement>("skPbrAoVal");
+    if (lbl) lbl.textContent = `${pct} %`;
+    scheduleRender();
+  });
+  byId<HTMLInputElement>("skPbrAutoAo")?.addEventListener("change", (e) => {
+    ensurePbrFx().aoAutoPanelLines = (e.target as HTMLInputElement).checked;
+    scheduleRender();
+  });
+  const aoUploadInput = byId<HTMLInputElement>("skUploadAoInput");
+  byId<HTMLButtonElement>("skUploadAoBtn")?.addEventListener("click", () => aoUploadInput?.click());
+  aoUploadInput?.addEventListener("change", async () => {
+    const file = aoUploadInput.files?.[0];
+    if (!file) return;
+    try {
+      const dataUrl = await readFileAsDataUrl(file);
+      await saveCarAoMapToIdb(state.carId, dataUrl);
+      if (ensurePbrFx().aoIntensity < 0.05) {
+        ensurePbrFx().aoIntensity = 0.25;
+        const r = byId<HTMLInputElement>("skPbrAoRange");
+        const l = byId<HTMLElement>("skPbrAoVal");
+        if (r) r.value = "25";
+        if (l) l.textContent = "25 %";
+      }
+      scheduleRender();
+      setStatus(`Mapa AO real cargado en IndexedDB para ${getCarById(state.carId).name} (modo Multiply).`, "ok");
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : "No se pudo cargar el mapa AO.", "err");
+    } finally {
+      aoUploadInput.value = "";
+    }
+  });
+  byId<HTMLInputElement>("skPbrGrimeRange")?.addEventListener("input", (e) => {
+    const pct = Number((e.target as HTMLInputElement).value) || 0;
+    ensurePbrFx().grimeIntensity = Math.max(0, Math.min(1, pct / 100));
+    const lbl = byId<HTMLElement>("skPbrGrimeVal");
+    if (lbl) lbl.textContent = `${pct} %`;
+    scheduleRender();
+  });
+  byId<HTMLInputElement>("skPbrEdgeBleed")?.addEventListener("change", (e) => {
+    ensurePbrFx().edgeBleedEnabled = (e.target as HTMLInputElement).checked;
+    setStatus(
+      ensurePbrFx().edgeBleedEnabled
+        ? "Sangrado UV (Edge Padding 10 px) activo al exportar .TGA."
+        : "Sangrado UV desactivado en exportación .TGA.",
+      "neutral",
+    );
   });
 
   // Freeform Brush & Shape Controls

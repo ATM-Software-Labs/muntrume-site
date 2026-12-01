@@ -2,6 +2,14 @@ import { BUILTIN_DECALS, getCarById } from "./catalog";
 import { compilePattern116ToVectorRecipe } from "./patterns-110-catalog";
 import { DEFAULT_STAMPS } from "./stamps-library";
 import { renderFreeformVectorRecipe } from "./vector-ai-engine";
+import {
+  DEFAULT_PBR_STUDIO_FX,
+  getCachedCarAoImage,
+  renderAoAndPanelLinesOverlay,
+  renderEnduranceGrimeOverlay,
+  renderMicroTextureAlbedo,
+  renderMicroTextureSpecMap,
+} from "./pbr-studio-fx";
 import type { DecalLayer, FinishType, NumberPlateMode, PaletteConfig, PatternStyle, SkinDesignState, SurfaceTexture, ZoneKey, ZoneRect } from "./types";
 
 export interface ReservedGuideBox {
@@ -1858,6 +1866,16 @@ export async function renderSkinToCanvas(
   drawDriverNumbers(ctx, state, size, effectiveNumberMode);
   await drawDecals(ctx, state, size, opts.selectedDecalId, opts.forExport, opts.for3dPreview);
 
+  // Pro PBR Studio FX: Micro-Texture Albedo, Ambient Occlusion (AO) + Panel Lines (Multiply 0-40%), and Optional Endurance Grime (0-100%)
+  const pbrFx = { ...DEFAULT_PBR_STUDIO_FX, ...(state.pbrFx || {}) };
+  if (pbrFx.microTexture !== "none") {
+    renderMicroTextureAlbedo(ctx, size, pbrFx.microTexture);
+  }
+  renderAoAndPanelLinesOverlay(ctx, size, state.zones, pbrFx, getCachedCarAoImage(state.carId));
+  if (pbrFx.grimeIntensity > 0.005) {
+    renderEnduranceGrimeOverlay(ctx, size, state.zones, pbrFx.grimeIntensity);
+  }
+
   // Official iRacing Parts / Car_Mandatory layer (lights, grilles, vents, carbon trim — shown in 2D UV & PNG/TGA export, omitted in 3D preview so it never bleeds onto approximate 3D bodywork)
   const mandatoryLayer = opts.for3dPreview ? null : (opts.partsOverlayCanvas ?? activeKitMandatoryCanvas);
   if (mandatoryLayer) {
@@ -2094,5 +2112,10 @@ export function renderSpecMapToCanvas(canvas: HTMLCanvasElement, state: SkinDesi
       ctx.fillStyle = "rgb(34, 168, 56)";
       ctx.fillRect(px.x, px.y, px.w, px.h);
     }
+  }
+
+  const pbrSpecFx = { ...DEFAULT_PBR_STUDIO_FX, ...(state.pbrFx || {}) };
+  if (pbrSpecFx.microTexture !== "none") {
+    renderMicroTextureSpecMap(ctx, size, pbrSpecFx.microTexture);
   }
 }

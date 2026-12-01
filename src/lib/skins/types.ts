@@ -194,6 +194,7 @@ export interface SkinDesignState {
   strokes?: BrushStroke[];
   freeformRecipe?: import("./vector-ai-engine").FreeformVectorRecipe | null;
   activePattern116?: import("./patterns-110-catalog").PatternRecipe116 | null;
+  pbrFx?: import("./pbr-studio-fx").PbrStudioFxSettings;
   updatedAt: string;
 }
 

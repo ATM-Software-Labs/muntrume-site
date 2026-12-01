@@ -1,5 +1,6 @@
 import JSZip from "jszip";
 import { renderSkinToCanvas, renderSpecMapToCanvas } from "./compositor";
+import { applyUvEdgePaddingBleed, DEFAULT_PBR_STUDIO_FX } from "./pbr-studio-fx";
 import { serializeMmtSkinJson } from "./project-share";
 import { encodeTgaFromImageData } from "./tga-codec";
 import type { CarProfile, PhotoGuideShot, SkinDesignState } from "./types";
@@ -51,6 +52,12 @@ async function renderTradingPaintsTgaImageData(
     forExport: true,
     numberModeOverride,
   });
+
+  // Apply UV Edge Padding / Bleed (8–12 px) before downscaling/TGA encoding to prevent mipmap seam lines in iRacing
+  const pbrExportFx = { ...DEFAULT_PBR_STUDIO_FX, ...(state.pbrFx || {}) };
+  if (pbrExportFx.edgeBleedEnabled) {
+    applyUvEdgePaddingBleed(workCanvas, pbrExportFx.edgeBleedPx || 10);
+  }
 
   let finalCanvas = workCanvas;
   if (renderSize !== TARGET_TGA_SIZE) {

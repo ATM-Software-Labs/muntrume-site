@@ -63,6 +63,18 @@ def inspect_glb(path: Path) -> dict:
         and uv_prims >= total_prims * 0.8
     )
 
+    active_mesh_indices = {n["mesh"] for n in gltf.get("nodes", []) if "mesh" in n}
+    active_meshes = [m for i, m in enumerate(meshes) if i in active_mesh_indices] if active_mesh_indices else meshes
+    mat_names = " ".join(str(m.get("name", "")).lower() for m in gltf.get("materials", []))
+    mesh_names = " ".join(str(m.get("name", "")).lower() for m in active_meshes)
+    all_names = f"{mat_names} {mesh_names}"
+    has_glass = any(k in all_names for k in ("glass", "window", "windshield", "visor", "canopy"))
+    has_wheels = any(k in all_names for k in ("wheel", "tire", "tyre", "rim"))
+    has_ground_junk = any(k in mesh_names for k in ("gt3_carbon_aero_kit", "shadow_plane", "floor_plate", "ground_plane"))
+
+    if has_ground_junk:
+        is_hd_verified = False
+
     reasons = []
     if total_verts < MIN_HD_VERTS:
         reasons.append(f"Low vertex density ({total_verts} < {MIN_HD_VERTS})")
@@ -70,13 +82,18 @@ def inspect_glb(path: Path) -> dict:
         reasons.append(f"Insufficient multi-part meshes ({len(meshes)} < {MIN_HD_MESHES})")
     if uv_prims == 0:
         reasons.append("No TEXCOORD_0 UVs")
+    if has_ground_junk:
+        reasons.append("Ground plate / disconnected floor junk detected")
 
     return {
-        "status": "hd_verified" if is_hd_verified else "needs_real_hd_glb",
+        "status": "HD_VERIFICADO" if is_hd_verified else "PENDIENTE DE MODELO REAL",
         "size_kb": round(path.stat().st_size / 1024, 1),
         "verts": total_verts,
         "meshes": len(meshes),
         "uv_primitives": f"{uv_prims}/{total_prims}",
+        "has_separate_glass": has_glass,
+        "has_wheels": has_wheels,
+        "zero_ground_plates": not has_ground_junk,
         "issues": reasons,
     }
 
@@ -158,10 +175,10 @@ def main():
         info = inspect_glb(p)
         if removed:
             info["stripped_junk"] = removed
-        if info["status"] == "hd_verified":
+        if info["status"] == "HD_VERIFICADO":
             hd_count += 1
         manifest["models"][p.name] = info
-        tag = "[HD VERIFICADO]" if info["status"] == "hd_verified" else "[GT FALLBACK]  "
+        tag = "[HD VERIFICADO]" if info["status"] == "HD_VERIFICADO" else "[PENDIENTE]    "
         print(f"  {tag} {p.name:28s} {info['size_kb']:7.1f}KB  verts={info['verts']:6d}  meshes={info['meshes']:3d}  UV={info['uv_primitives']}")
 
     tmp = MANIFEST_PATH.with_suffix(".json.tmp")
