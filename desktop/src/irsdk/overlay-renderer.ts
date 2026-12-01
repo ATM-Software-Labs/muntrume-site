@@ -15,6 +15,29 @@ import { DigiFlagEngine } from "./digi-flag";
 import { ThemeEngine } from "../theme/theme-engine";
 import { computeClassSof, estimateAllDriversIRatingDeltas } from "./irating-calc";
 
+export interface OverlayCustomCols {
+  posDelta: boolean;
+  pitBox: boolean;
+  gapInt: boolean;
+}
+
+export function loadOverlayCustomCols(): OverlayCustomCols {
+  try {
+    if (typeof localStorage !== "undefined") {
+      const raw = localStorage.getItem("mmt_overlay_custom_cols_v1");
+      if (raw) {
+        const p = JSON.parse(raw);
+        return {
+          posDelta: p.posDelta !== false,
+          pitBox: p.pitBox !== false,
+          gapInt: p.gapInt !== false,
+        };
+      }
+    }
+  } catch {}
+  return { posDelta: true, pitBox: true, gapInt: true };
+}
+
 const lastRenderedHtml = new WeakMap<HTMLElement, string>();
 function setHtmlIfChanged(container: HTMLElement, html: string): void {
   if (lastRenderedHtml.get(container) === html) return;
@@ -414,6 +437,7 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
   const { leaderboard } = state;
   const isStreamer = SmartLayoutManager.getInstance().isStreamerMode();
   const cols = ThemeEngine.getInstance().getColumnsConfig().leaderboard;
+  const custCols = loadOverlayCustomCols();
 
   const isPractice =
     state.session.sessionType.toLowerCase().includes("practice") ||
@@ -472,16 +496,16 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
       </div>
       <div class="mmt-col-strip flex items-center gap-[5px] px-[7px] h-[15px] text-[8.5px] font-bold uppercase tracking-wider text-white/45 border-t border-white/8" style="background:rgba(8,11,17,0.92);">
         ${cols.position ? `<span class="w-[16px] shrink-0 text-right">POS</span>` : ""}
-        ${!isPractice ? `<span class="w-[26px] shrink-0 text-center text-emerald-300/80">▲/▼</span>` : ""}
+        ${!isPractice && custCols.posDelta ? `<span class="w-[26px] shrink-0 text-center text-emerald-300/80">▲/▼</span>` : ""}
         <span class="w-[34px] shrink-0 text-right pr-1">#</span>
         ${cols.driverName ? `<span class="w-[132px] shrink-0">PILOTO</span>` : ""}
         ${cols.brandIcon ? `<span class="w-[15px] shrink-0 mr-1"></span>` : ""}
         <span class="w-[82px] shrink-0 text-right">LIC · iR</span>
         ${showCompounds ? `<span class="w-[16px] shrink-0"></span>` : ""}
         ${!isPractice ? `<span class="w-[36px] shrink-0 text-right">ΔiR</span>` : ""}
-        <span class="w-[40px] shrink-0 text-center text-cyan-300/80">BOX</span>
-        <span class="w-[46px] shrink-0 text-right">GAP</span>
-        <span class="w-[42px] shrink-0 text-right">INT</span>
+        ${custCols.pitBox ? `<span class="w-[40px] shrink-0 text-center text-cyan-300/80">BOX</span>` : ""}
+        ${custCols.gapInt ? `<span class="w-[46px] shrink-0 text-right">GAP</span>` : ""}
+        ${custCols.gapInt ? `<span class="w-[42px] shrink-0 text-right">INT</span>` : ""}
         <span class="w-[58px] shrink-0 text-right">VUELTA</span>
       </div>
     </div>
@@ -645,16 +669,16 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
           return `
             <div class="${rowCls}" data-car-idx="${e.carIdx}" style="border-left:3px solid ${isSelf ? "#10b981" : rowClassColor};${isSelf ? "background:rgba(16,185,129,0.18);" : ""}">
               ${posGlobalCell}
-              ${posDeltaCell}
+              ${custCols.posDelta ? posDeltaCell : ""}
               ${numCell}
               ${nameCell}
               ${brandCell}
               ${licIrCell}
               ${compoundCell}
               ${irDeltaHtml}
-              ${pitCell}
-              ${gapCell}
-              ${intCell}
+              ${custCols.pitBox ? pitCell : ""}
+              ${custCols.gapInt ? gapCell : ""}
+              ${custCols.gapInt ? intCell : ""}
               ${lapCell}
             </div>
           `;
@@ -705,7 +729,7 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
  * Renders the Fuel Computer widget into target DOM container
  */
 export function renderFuelWidget(container: HTMLElement, state: IrsdkComputedState | null): void {
-  if (!state || state.isReplayPlaying) {
+  if (!state) {
     container.innerHTML = "";
     return;
   }

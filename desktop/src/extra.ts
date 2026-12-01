@@ -2412,7 +2412,61 @@ function ensureLayoutSchemaV2(force = false): void {
         const el = document.getElementById(id) as HTMLInputElement | null;
         if (el) el.checked = false;
       });
+      localStorage.removeItem("mmt_overlay_custom_cols_v1");
+      document.querySelectorAll<HTMLButtonElement>("[data-cust-toggle], [data-cust-col]").forEach((b) => {
+        b.setAttribute("aria-pressed", "true");
+        b.classList.add("border-emerald-500/40", "bg-emerald-500/15", "text-emerald-300");
+        b.classList.remove("border-white/10", "bg-[#090c12]", "text-white/50");
+      });
       applyHudCustomAppearance();
+    });
+
+    // Minimalist live overlay customization toggles (Standings, Relative, POS ▲/▼, BOX, GAP/INT)
+    const syncCustPillStyle = (btn: HTMLButtonElement, on: boolean) => {
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.classList.toggle("border-emerald-500/40", on);
+      btn.classList.toggle("bg-emerald-500/15", on);
+      btn.classList.toggle("text-emerald-300", on);
+      btn.classList.toggle("border-white/10", !on);
+      btn.classList.toggle("bg-[#090c12]", !on);
+      btn.classList.toggle("text-white/50", !on);
+    };
+    const disabledSetInit = loadDisabledWidgets();
+    document.querySelectorAll<HTMLButtonElement>("[data-cust-toggle]").forEach((btn) => {
+      const wid = btn.dataset.custToggle || "";
+      if (!wid) return;
+      syncCustPillStyle(btn, !disabledSetInit.has(wid));
+      btn.addEventListener("click", () => {
+        const cur = loadDisabledWidgets();
+        if (cur.has(wid)) cur.delete(wid);
+        else cur.add(wid);
+        saveDisabledWidgets(cur);
+        syncCustPillStyle(btn, !cur.has(wid));
+        applyHudCustomAppearance();
+      });
+    });
+    const readCustCols = (): Record<"posDelta" | "pitBox" | "gapInt", boolean> => {
+      try {
+        const raw = localStorage.getItem("mmt_overlay_custom_cols_v1");
+        if (raw) {
+          const p = JSON.parse(raw);
+          return { posDelta: p.posDelta !== false, pitBox: p.pitBox !== false, gapInt: p.gapInt !== false };
+        }
+      } catch {}
+      return { posDelta: true, pitBox: true, gapInt: true };
+    };
+    const initCols = readCustCols();
+    document.querySelectorAll<HTMLButtonElement>("[data-cust-col]").forEach((btn) => {
+      const colKey = btn.dataset.custCol as "posDelta" | "pitBox" | "gapInt";
+      if (!colKey) return;
+      syncCustPillStyle(btn, initCols[colKey]);
+      btn.addEventListener("click", () => {
+        const cur = readCustCols();
+        cur[colKey] = !cur[colKey];
+        try { localStorage.setItem("mmt_overlay_custom_cols_v1", JSON.stringify(cur)); } catch {}
+        syncCustPillStyle(btn, cur[colKey]);
+        applyHudCustomAppearance();
+      });
     });
 
     const presetSel = document.getElementById("hudPresetSelect") as HTMLSelectElement | null;
@@ -4561,15 +4615,15 @@ function safeRenderWidget(el: HTMLElement | null, fn: () => void): void {
       vis.applyElementVisibility(document.getElementById("floatRelativeCard"), floatEditMode || relShow);
       vis.applyElementVisibility(document.getElementById("floatStandingsCard"), floatEditMode || stdShow);
       vis.applyElementVisibility(document.getElementById("floatCarTelemetryDock"), floatEditMode);
-      vis.applyElementVisibility(document.getElementById("floatFuelCard"), floatEditMode || (fuelShow && !isReplayMode));
-      vis.applyElementVisibility(document.getElementById("floatDeltaBarCard"), floatEditMode || (inpShow && !isReplayMode && !disabledWidgets.has("delta")));
-      vis.applyElementVisibility(document.getElementById("floatRadarCard"), floatEditMode || (!isReplayMode && !disabledWidgets.has("radar")));
+      vis.applyElementVisibility(document.getElementById("floatFuelCard"), floatEditMode || fuelShow);
+      vis.applyElementVisibility(document.getElementById("floatDeltaBarCard"), floatEditMode || (inpShow && !disabledWidgets.has("delta")));
+      vis.applyElementVisibility(document.getElementById("floatRadarCard"), floatEditMode || (!disabledWidgets.has("radar") && replayAllowed));
       vis.applyElementVisibility(document.getElementById("floatTireStatusCard"), replayAllowed && !disabledWidgets.has("tires") && vis.evaluateVisibility("fuel", visCtx));
       vis.applyElementVisibility(document.getElementById("floatCenterStatusDock"), floatEditMode || (replayAllowed && !disabledWidgets.has("conditions") && irsdkState.onPitRoad && vis.getReplayHudMode() !== "hidden"));
       vis.applyElementVisibility(document.getElementById("floatTrackMapCard"), floatEditMode || mapShow);
-      vis.applyElementVisibility(document.getElementById("floatInputsCard"), floatEditMode || (inpShow && !isReplayMode));
-      vis.applyElementVisibility(document.getElementById("floatSteeringWheelCard"), floatEditMode || (inpShow && !isReplayMode));
-      vis.applyElementVisibility(document.getElementById("floatWaveformCard"), floatEditMode || (waveShow && !isReplayMode));
+      vis.applyElementVisibility(document.getElementById("floatInputsCard"), floatEditMode || inpShow);
+      vis.applyElementVisibility(document.getElementById("floatSteeringWheelCard"), floatEditMode || inpShow);
+      vis.applyElementVisibility(document.getElementById("floatWaveformCard"), floatEditMode || waveShow);
       vis.applyElementVisibility(document.getElementById("floatClusterCard"), floatEditMode || (cockpitVisible && !disabledWidgets.has("cluster")));
       vis.applyElementVisibility(document.getElementById("floatShiftLightsRow"), floatEditMode || (cockpitVisible && !disabledWidgets.has("lights")));
 

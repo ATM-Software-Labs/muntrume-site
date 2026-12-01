@@ -1151,43 +1151,50 @@
                 </div>
               </aside>
 
-              <!-- COLUMNA CENTRAL (flex-1): Barra minimalista 40px + Stage de Cabina limpio -->
+              <!-- COLUMNA CENTRAL (flex-1): Barra minimalista de personalización del overlay + Stage limpio -->
               <div class="min-w-0 flex flex-col min-h-0 bg-[#05080c] overflow-hidden">
-                <div class="h-[40px] shrink-0 px-3 border-b border-white/[0.07] bg-[#0c1018] flex items-center justify-between gap-2 text-[11px] overflow-hidden">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <div class="inline-flex items-center gap-0.5 rounded-lg border border-white/[0.08] bg-[#090c12] p-0.5 shrink-0">
-                      <button type="button" data-hud-factory-preset="esports_pro" class="px-2.5 py-1 rounded-md bg-[#10b981]/15 text-[#10b981] font-semibold cursor-pointer whitespace-nowrap transition">Esports Pro</button>
-                      <button type="button" data-hud-factory-preset="sprint_gt3" class="px-2.5 py-1 rounded-md text-white/75 hover:text-white hover:bg-white/[0.06] font-medium cursor-pointer whitespace-nowrap transition">Sprint</button>
-                      <button type="button" data-hud-factory-preset="endurance_multi" class="px-2.5 py-1 rounded-md text-white/75 hover:text-white hover:bg-white/[0.06] font-medium cursor-pointer whitespace-nowrap transition">Endurance</button>
-                      <button type="button" data-hud-factory-preset="stream_minimal" class="px-2.5 py-1 rounded-md text-white/75 hover:text-white hover:bg-white/[0.06] font-medium cursor-pointer whitespace-nowrap transition">Qualy</button>
-                    </div>
-                    <div id="mmtStudioSceneBar" class="inline-flex items-center gap-1 shrink-0">
-                      <select id="mmtCockpitSelect" aria-label="Elegir onboard de cabina" class="h-7 px-2.5 rounded-lg border border-white/10 bg-[#090c12] text-white/90 text-[11px] font-medium cursor-pointer outline-none focus:border-[#10b981]/60">
-                        <option value="porsche_gt3">Porsche 992 GT3 R (Día)</option>
-                        <option value="gt3_wet">GT3 Onboard (Lluvia)</option>
-                        <option value="gtp_night">GTP Hypercar (Noche)</option>
-                        <option value="formula">Formula Halo (Día)</option>
-                        <option value="dark">Fondo Oscuro (Rejilla)</option>
+                <div class="shrink-0 px-3 py-1.5 border-b border-white/[0.07] bg-[#0c1018] flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                  <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-white/45 mr-0.5">Módulos</span>
+                    <button type="button" id="mmtCustStandings" data-cust-toggle="standings" aria-pressed="true" class="px-2 py-0.5 rounded-md border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 font-semibold cursor-pointer transition">Standings</button>
+                    <button type="button" id="mmtCustRelative" data-cust-toggle="relative" aria-pressed="true" class="px-2 py-0.5 rounded-md border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 font-semibold cursor-pointer transition">Relative</button>
+                    <button type="button" id="mmtCustPosDelta" data-cust-col="posDelta" aria-pressed="true" class="px-2 py-0.5 rounded-md border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 font-semibold cursor-pointer transition">POS ▲/▼</button>
+                    <button type="button" id="mmtCustPitBox" data-cust-col="pitBox" aria-pressed="true" class="px-2 py-0.5 rounded-md border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 font-semibold cursor-pointer transition">BOX</button>
+                    <button type="button" id="mmtCustGapInt" data-cust-col="gapInt" aria-pressed="true" class="px-2 py-0.5 rounded-md border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 font-semibold cursor-pointer transition">GAP/INT</button>
+                    <div id="mmtStudioSceneBar" class="inline-flex items-center gap-1 ml-1 shrink-0">
+                      <select id="mmtCockpitSelect" aria-label="Elegir fondo de vista previa" class="h-6 px-2 rounded-md border border-white/10 bg-[#090c12] text-white/85 text-[10.5px] font-medium cursor-pointer outline-none focus:border-[#10b981]/60">
+                        <option value="porsche_gt3">Porsche GT3 (Día)</option>
+                        <option value="gt3_wet">GT3 (Lluvia)</option>
+                        <option value="gtp_night">GTP (Noche)</option>
+                        <option value="formula">Fórmula (Día)</option>
+                        <option value="dark">Fondo Oscuro</option>
                       </select>
                     </div>
                   </div>
-                  <div class="flex items-center gap-1.5 shrink-0">
+                  <div class="flex flex-wrap items-center gap-2 shrink-0">
                     <div class="hidden">
                       <button type="button" id="btnShellTrackMode"></button>
                       <button type="button" id="btnShellReplayMode"></button>
-                      <input id="hudOpacityRange" type="range" min="0" max="100" value="88" />
-                      <span id="hudOpacityVal">88%</span>
-                      <input id="hudScaleRange" type="range" min="70" max="135" value="100" />
-                      <span id="hudScaleVal">100%</span>
                       <button type="button" id="btnShellFocusMode" aria-pressed="false"></button>
                       <button type="button" id="btnShellSnapGrid" aria-pressed="true"></button>
+                      <button type="button" data-hud-factory-preset="esports_pro"></button>
                     </div>
-                    <button type="button" id="btnShellClickThrough" aria-pressed="true" class="px-2.5 py-1 rounded-lg border border-emerald-500/35 bg-emerald-500/10 text-emerald-300 font-medium cursor-pointer whitespace-nowrap transition" title="Permitir clics a través del HUD">Click-Through: ON</button>
-                    <button type="button" id="btnShellLockHud" onclick="document.getElementById('mmtStudioLockBtn')?.click();const lk=this.dataset.locked!=='1';this.dataset.locked=lk?'1':'0';this.textContent=lk?'Desbloquear':'Bloquear';" data-locked="1" class="px-2.5 py-1 rounded-lg border border-white/10 bg-[#121722] hover:border-[#10b981]/50 text-white/85 font-medium cursor-pointer whitespace-nowrap transition" title="Atajo Alt+H">
-                      Desbloquear
+                    <label class="inline-flex items-center gap-1.5 text-[10.5px] text-white/75" title="Escala del overlay">
+                      <span>Escala</span>
+                      <input id="hudScaleRange" type="range" min="70" max="135" value="100" class="w-16 accent-emerald-400 cursor-pointer" />
+                      <span id="hudScaleVal" class="font-mono text-[10px] text-white/90 w-8">100%</span>
+                    </label>
+                    <label class="inline-flex items-center gap-1.5 text-[10.5px] text-white/75" title="Opacidad del fondo">
+                      <span>Opacidad</span>
+                      <input id="hudOpacityRange" type="range" min="35" max="100" value="88" class="w-16 accent-emerald-400 cursor-pointer" />
+                      <span id="hudOpacityVal" class="font-mono text-[10px] text-white/90 w-7">88%</span>
+                    </label>
+                    <button type="button" id="btnShellClickThrough" aria-pressed="true" class="hidden">Click-Through: ON</button>
+                    <button type="button" id="btnShellLockHud" onclick="document.getElementById('mmtStudioLockBtn')?.click();const lk=this.dataset.locked!=='1';this.dataset.locked=lk?'1':'0';this.textContent=lk?'🔓 Mover':'🔒 Bloqueado';" data-locked="1" class="px-2.5 py-1 rounded-md border border-white/10 bg-[#121722] hover:border-[#10b981]/50 text-white/90 font-medium cursor-pointer whitespace-nowrap transition" title="Bloquear o desbloquear posición (Alt+H)">
+                      🔒 Bloqueado
                     </button>
-                    <button type="button" onclick="document.getElementById('btnRestoreHudV2')?.click()" class="px-2.5 py-1 rounded-lg border border-white/10 bg-[#090c12] hover:border-white/25 text-white/65 hover:text-white font-medium cursor-pointer whitespace-nowrap transition">
-                      Restaurar
+                    <button type="button" onclick="document.getElementById('btnRestoreHudV2')?.click()" class="px-2.5 py-1 rounded-md border border-white/10 bg-[#090c12] hover:border-white/25 text-white/70 hover:text-white font-medium cursor-pointer whitespace-nowrap transition" title="Restablecer valores por defecto">
+                      Restablecer
                     </button>
                   </div>
                 </div>

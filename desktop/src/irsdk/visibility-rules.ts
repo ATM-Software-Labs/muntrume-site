@@ -46,9 +46,9 @@ export interface TelemetryContextState {
 export const DEFAULT_VISIBILITY_RULES: Record<VisibilityWidgetId, WidgetVisibilityRuleConfig> = {
   relative: {
     hideInTrack: false,
-    hideInReplay: true,
-    hideInQualy: true,
-    hideInRaceLap1: true,
+    hideInReplay: false,
+    hideInQualy: false,
+    hideInRaceLap1: false,
     hideInPitLane: false,
     lap1SectorThreshold: 0.33,
   },
@@ -56,21 +56,21 @@ export const DEFAULT_VISIBILITY_RULES: Record<VisibilityWidgetId, WidgetVisibili
     hideInTrack: false,
     hideInReplay: false,
     hideInQualy: false,
-    hideInRaceLap1: true,
+    hideInRaceLap1: false,
     hideInPitLane: false,
     lap1SectorThreshold: 0.33,
   },
   fuel: {
     hideInTrack: false,
-    hideInReplay: true,
-    hideInQualy: true,
+    hideInReplay: false,
+    hideInQualy: false,
     hideInRaceLap1: false,
     hideInPitLane: false,
     lap1SectorThreshold: 0.33,
   },
   pedals: {
     hideInTrack: false,
-    hideInReplay: true,
+    hideInReplay: false,
     hideInQualy: false,
     hideInRaceLap1: false,
     hideInPitLane: false,
@@ -78,7 +78,7 @@ export const DEFAULT_VISIBILITY_RULES: Record<VisibilityWidgetId, WidgetVisibili
   },
   radar: {
     hideInTrack: false,
-    hideInReplay: true,
+    hideInReplay: false,
     hideInQualy: false,
     hideInRaceLap1: false,
     hideInPitLane: false,
@@ -86,7 +86,7 @@ export const DEFAULT_VISIBILITY_RULES: Record<VisibilityWidgetId, WidgetVisibili
   },
   pitbox: {
     hideInTrack: false,
-    hideInReplay: true,
+    hideInReplay: false,
     hideInQualy: false,
     hideInRaceLap1: false,
     hideInPitLane: false,
@@ -94,7 +94,7 @@ export const DEFAULT_VISIBILITY_RULES: Record<VisibilityWidgetId, WidgetVisibili
   },
   digiflag: {
     hideInTrack: false,
-    hideInReplay: true,
+    hideInReplay: false,
     hideInQualy: false,
     hideInRaceLap1: false,
     hideInPitLane: false,
@@ -102,7 +102,7 @@ export const DEFAULT_VISIBILITY_RULES: Record<VisibilityWidgetId, WidgetVisibili
   },
   waveform: {
     hideInTrack: false,
-    hideInReplay: true,
+    hideInReplay: false,
     hideInQualy: false,
     hideInRaceLap1: false,
     hideInPitLane: false,
@@ -126,15 +126,15 @@ export const DEFAULT_VISIBILITY_RULES: Record<VisibilityWidgetId, WidgetVisibili
   },
   traffic: {
     hideInTrack: false,
-    hideInReplay: true,
+    hideInReplay: false,
     hideInQualy: false,
     hideInRaceLap1: false,
-    hideInPitLane: true,
+    hideInPitLane: false,
     lap1SectorThreshold: 0.33,
   },
 };
 
-const VISIBILITY_STORAGE_KEY = "mmt_visibility_rules_v1";
+const VISIBILITY_STORAGE_KEY = "mmt_visibility_rules_v2";
 
 export class VisibilityRulesEngine {
   private static instance: VisibilityRulesEngine;

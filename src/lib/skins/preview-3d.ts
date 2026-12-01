@@ -1622,7 +1622,15 @@ export class WebGLPreviewEngine {
     });
     const darkInteriorMat = new THREE.MeshStandardMaterial({ color: "#0b0f17", roughness: 0.92, metalness: 0.05 });
     const brakeSteelMat = new THREE.MeshStandardMaterial({ color: "#68727e", roughness: 0.34, metalness: 0.9 });
-    const darkCarbonMat = new THREE.MeshStandardMaterial({ color: "#151a22", roughness: 0.42, metalness: 0.24, bumpMap: this.carbonBumpTexture, bumpScale: 0.003 });
+    const darkCarbonMat = new THREE.MeshStandardMaterial({
+      color: "#151a22",
+      roughness: 0.40,
+      metalness: 0.26,
+      bumpMap: this.carbonBumpTexture,
+      bumpScale: 0.003,
+      flatShading: false,
+      side: THREE.DoubleSide,
+    });
     const grilleIntakeMat = new THREE.MeshStandardMaterial({ color: "#090c11", roughness: 0.85, metalness: 0.15 });
     const frontLightMat = new THREE.MeshPhysicalMaterial({ color: "#f0f9ff", emissive: new THREE.Color("#e0f2fe"), emissiveIntensity: 0.95, roughness: 0.06, metalness: 0.1, clearcoat: 1.0 });
     const rearLightMat = new THREE.MeshPhysicalMaterial({ color: "#ef4444", emissive: new THREE.Color("#dc2626"), emissiveIntensity: 1.55, roughness: 0.08, metalness: 0.1, clearcoat: 1.0 });
@@ -1648,7 +1656,7 @@ export class WebGLPreviewEngine {
       if (/lights_emissive|lights_front|mat_fanali/.test(id)) return frontLightMat;
       if (/lights_rear/.test(id)) return rearLightMat;
       if (/grille_intake|mat_cooling/.test(id)) return grilleIntakeMat;
-      if (/carbon_aero|mat_carbonio|mat_splitter_carbon/.test(id)) return darkCarbonMat;
+      if (/carbon_aero|gt3_aero_carbon|mat_carbonio|mat_splitter_carbon/.test(id)) return darkCarbonMat;
       if (/wheel_rim/.test(id)) return gunmetalRimMat;
       if (/(wheels_tires|wheel_tire|tireside|tiretread|sidewall|tread|tire|tyre|rubber|slick|gt3phong1|meshesff41|twixer_992_gt3rs_black|rubbertrim)/.test(id)) return rubberTireMat;
       if (/(rim1|rim2|wheel|alloy|spoke|lugs|phong9|meshesm8rim)/.test(id)) return gunmetalRimMat;
