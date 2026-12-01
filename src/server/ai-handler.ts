@@ -252,15 +252,15 @@ async function emitStream(response: Response, send: (kind: "token" | "reasoning"
 }
 
 function timeoutFor(tier: Exclude<AiTier, "local">): number {
-  if (tier === "ultra") return 35_000;
-  if (tier === "pro") return 22_000;
-  return 12_000;
+  if (tier === "ultra") return 45_000;
+  if (tier === "pro") return 30_000;
+  return 20_000;
 }
 
 function maxTokens(tier: Exclude<AiTier, "local">): number {
-  if (tier === "ultra") return 1400;
-  if (tier === "pro") return 900;
-  return 500;
+  if (tier === "ultra") return 4096;
+  if (tier === "pro") return 2800;
+  return 1800;
 }
 
 async function tryWorkers(
