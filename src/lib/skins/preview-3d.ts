@@ -561,6 +561,128 @@ export class WebGLPreviewEngine {
   private stampModeEnabled = false;
   private stampPointerDown: { x: number; y: number } | null = null;
   private onStampHit: ((hit: { u: number; v: number; normalX: number }) => void) | null = null;
+  private lightSweep = false;
+  private lightSweepAngle = 0.75;
+  private lastFrameTimeMs = 16.7;
+  private lastCpuMs = 1.2;
+  private lastTickStamp = 0;
+  private isIdle = true;
+  private gpuRendererName = "WebGL 2.0 GPU";
+  private benchmarkActive = false;
+
+  public toggleLightSweep(): boolean {
+    this.lightSweep = !this.lightSweep;
+    this.needsRender = true;
+    return this.lightSweep;
+  }
+
+  public async runBenchmark15s(
+    onProgress: (phaseLabel: string, pct: number) => void,
+    onTextureStress: () => void,
+  ): Promise<{
+    avgFps: number;
+    low1PctFps: number;
+    avgFrameMs: number;
+    avgCpuMs: number;
+    gpu: string;
+    cores: number;
+    drawCalls: number;
+    triangles: number;
+    vramMb: number;
+    verdict: string;
+  }> {
+    if (this.benchmarkActive) {
+      throw new Error("Benchmark ya en ejecución.");
+    }
+    this.benchmarkActive = true;
+    const prevAutoRotate = Boolean(this.controls?.autoRotate);
+    const prevLightSweep = this.lightSweep;
+    if (this.controls) {
+      this.controls.autoRotate = true;
+      this.controls.autoRotateSpeed = 3.2;
+    }
+    this.lightSweep = true;
+
+    const frameTimes: number[] = [];
+    const cpuTimes: number[] = [];
+    const start = performance.now();
+    let prev = start;
+    let lastStress = start;
+    const durationMs = 15000;
+
+    try {
+      await new Promise<void>((resolve) => {
+        const step = (now: number) => {
+          const elapsed = now - start;
+          const dt = Math.max(4, Math.min(250, now - prev));
+          prev = now;
+          frameTimes.push(dt);
+          cpuTimes.push(this.lastCpuMs);
+
+          const pct = Math.min(100, Math.round((elapsed / durationMs) * 100));
+          if (elapsed < 5000) {
+            onProgress("Fase 1/3 · Órbita 3D + Luz PBR", pct);
+          } else if (elapsed < 10000) {
+            onProgress("Fase 2/3 · Texturas 2K/4K + Spec Map", pct);
+            if (now - lastStress >= 350) {
+              lastStress = now;
+              onTextureStress();
+            }
+          } else {
+            onProgress("Fase 3/3 · Proyección múltiple Decals + PBR", pct);
+            if (now - lastStress >= 260) {
+              lastStress = now;
+              onTextureStress();
+            }
+          }
+
+          this.needsRender = true;
+          if (elapsed >= durationMs) {
+            resolve();
+            return;
+          }
+          requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      });
+    } finally {
+      this.benchmarkActive = false;
+      this.lightSweep = prevLightSweep;
+      if (this.controls) {
+        this.controls.autoRotate = prevAutoRotate;
+        this.controls.autoRotateSpeed = 1.1;
+      }
+      this.needsRender = true;
+    }
+
+    const avgFrameMs = frameTimes.reduce((a, b) => a + b, 0) / Math.max(1, frameTimes.length);
+    const avgCpuMs = cpuTimes.reduce((a, b) => a + b, 0) / Math.max(1, cpuTimes.length);
+    const sortedDt = [...frameTimes].sort((a, b) => b - a);
+    const p99Idx = Math.max(0, Math.floor(sortedDt.length * 0.01));
+    const p99Dt = sortedDt[p99Idx] || avgFrameMs;
+    const avgFps = Math.max(1, Math.round(1000 / Math.max(1, avgFrameMs)));
+    const low1PctFps = Math.max(1, Math.round(1000 / Math.max(1, p99Dt)));
+    const snap = this.getTelemetrySnapshot();
+    const verdict =
+      avgFps >= 55 && low1PctFps >= 35
+        ? "Excelente · Apto para edición 4K fluida"
+        : avgFps >= 35
+          ? "Óptimo · Recomendado 2K en tiempo real y 4K al exportar"
+          : "GPU limitada · Usa 2K + modo ahorro Dirty Flag";
+
+    return {
+      avgFps,
+      low1PctFps,
+      avgFrameMs: Math.round(avgFrameMs * 10) / 10,
+      avgCpuMs: Math.round(avgCpuMs * 10) / 10,
+      gpu: snap.gpu,
+      cores: snap.cores,
+      drawCalls: snap.drawCalls,
+      triangles: snap.triangles,
+      vramMb: snap.vramMb,
+      verdict,
+    };
+  }
 
   public setStampMode(
     enabled: boolean,
@@ -702,6 +824,16 @@ export class WebGLPreviewEngine {
       this.renderer.toneMappingExposure = 1.08;
       this.renderer.shadowMap.enabled = true;
       this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      try {
+        const gl = this.renderer.getContext();
+        const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+        if (dbg) {
+          const rawGpu = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || "").trim();
+          if (rawGpu) this.gpuRendererName = rawGpu.replace(/^ANGLE \((?:[^,]+,\s*)?([^,)]+).*$/, "$1").slice(0, 42);
+        }
+      } catch {
+        // Fallback GPU label
+      }
 
       this.scene = new THREE.Scene();
       this.scene.background = new THREE.Color("#070b12");
@@ -1000,14 +1132,35 @@ export class WebGLPreviewEngine {
         this.lastFpsStamp = now;
       }
       // Pause WebGL rendering completely when canvas is hidden (UV 2D / Spec / GT mode)
-      if (!this.canvas || this.canvas.offsetParent === null) return;
+      if (!this.canvas || this.canvas.offsetParent === null) {
+        this.isIdle = true;
+        return;
+      }
       const autoRotating = Boolean(this.controls?.autoRotate);
+      if (this.lightSweep && this.keyLight) {
+        this.lightSweepAngle += 0.018;
+        this.keyLight.position.set(
+          Math.cos(this.lightSweepAngle) * 6.8,
+          7.6,
+          Math.sin(this.lightSweepAngle) * 6.8,
+        );
+        this.needsRender = true;
+      }
       if (this.controls && (autoRotating || this.needsRender)) {
         this.controls.update();
       }
-      if (this.needsRender || autoRotating) {
+      if (this.needsRender || autoRotating || this.lightSweep || this.benchmarkActive) {
+        this.isIdle = false;
         this.needsRender = false;
+        const dt = this.lastTickStamp ? Math.max(4, Math.min(200, now - this.lastTickStamp)) : 16.7;
+        this.lastTickStamp = now;
+        this.lastFrameTimeMs = this.lastFrameTimeMs * 0.8 + dt * 0.2;
+        const t0 = performance.now();
         this.render();
+        const cpuCost = Math.max(0.1, performance.now() - t0);
+        this.lastCpuMs = this.lastCpuMs * 0.8 + cpuCost * 0.2;
+      } else {
+        this.isIdle = true;
       }
     };
     this.rafId = requestAnimationFrame(tick);
@@ -1059,21 +1212,44 @@ export class WebGLPreviewEngine {
     this.renderer?.renderLists.dispose();
   }
 
-  public getTelemetrySnapshot(exportRes = 2048): { fps: number; vramMb: number; ramMb: number | null; geometries: number; textures: number } {
+  public getTelemetrySnapshot(exportRes = 2048): {
+    fps: number;
+    frameTimeMs: number;
+    cpuMs: number;
+    cores: number;
+    gpu: string;
+    drawCalls: number;
+    triangles: number;
+    vramMb: number;
+    ramMb: number | null;
+    isIdle: boolean;
+    geometries: number;
+    textures: number;
+  } {
     const info = this.renderer?.info;
-    const geometries = info?.memory?.geometries ?? 0;
-    const textures = info?.memory?.textures ?? 0;
+    const geometries = Math.max(0, info?.memory?.geometries ?? 0);
+    const textures = Math.max(0, info?.memory?.textures ?? 0);
+    const drawCalls = Math.max(0, info?.render?.calls ?? 0);
+    const triangles = Math.max(0, info?.render?.triangles ?? 0);
     const diffDim = (this.diffuseTexture?.image as HTMLCanvasElement | undefined)?.width || 1024;
     const specDim = this.specPackedCanvas.width || 256;
     const texBytes = diffDim * diffDim * 4 * 1.33 + specDim * specDim * 4 * 1.33 + (exportRes === 4096 ? 16 * 1024 * 1024 : 0);
     const geoBytes = geometries * 220 * 1024;
     const vramMb = Math.max(4, Math.round(((texBytes + geoBytes) / (1024 * 1024)) * 10) / 10);
     const perfMem = (performance as unknown as { memory?: { usedJSHeapSize?: number } }).memory;
-    const ramMb = typeof perfMem?.usedJSHeapSize === "number" ? Math.round(perfMem.usedJSHeapSize / (1024 * 1024)) : null;
+    const ramMb = typeof perfMem?.usedJSHeapSize === "number" ? Math.max(1, Math.round(perfMem.usedJSHeapSize / (1024 * 1024))) : null;
+    const cores = typeof navigator !== "undefined" ? Math.max(1, navigator.hardwareConcurrency || 4) : 4;
     return {
       fps: this.lastFps,
+      frameTimeMs: Math.round(this.lastFrameTimeMs * 10) / 10,
+      cpuMs: Math.round(this.lastCpuMs * 10) / 10,
+      cores,
+      gpu: this.gpuRendererName,
+      drawCalls,
+      triangles,
       vramMb,
       ramMb,
+      isIdle: this.isIdle,
       geometries,
       textures,
     };

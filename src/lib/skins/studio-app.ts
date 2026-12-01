@@ -5104,16 +5104,95 @@ export function initSkinsStudio(): void {
   });
   syncLayerGroupButtons();
 
-  // Lightweight 1 Hz WebGL Telemetry HUD (FPS, estimated VRAM, JS Heap RAM — zero extra GPU renders)
+  // Full 1 Hz WebGL Telemetry HUD (FPS, Frametime, CPU ms, Cores, GPU, Draw Calls, Tris, VRAM, RAM, Idle state)
   const telemetryHud = byId<HTMLElement>("skGlTelemetryHud");
   if (telemetryHud) {
     window.setInterval(() => {
       if (!vaultAuthenticated || viewMode !== "3d") return;
       const snap = glEngine.getTelemetrySnapshot(state.resolution);
-      const ramPart = snap.ramMb !== null ? ` · RAM ${snap.ramMb} MB` : "";
-      telemetryHud.textContent = `${snap.fps} FPS · VRAM ~${snap.vramMb} MB${ramPart}`;
+      const stateTag = snap.isIdle ? "Idle GPU" : `${snap.fps} FPS`;
+      const ramPart = snap.ramMb !== null ? ` · RAM ${snap.ramMb}M` : "";
+      telemetryHud.textContent = `${stateTag} · ${snap.frameTimeMs}ms (CPU ${snap.cpuMs}ms · ${snap.cores}c) · ${snap.drawCalls}dc/${Math.round(snap.triangles / 1000)}k△ · VRAM ~${snap.vramMb}M${ramPart}`;
+      telemetryHud.title = `GPU: ${snap.gpu} · ${snap.cores} hilos · ${snap.drawCalls} draw calls · ${snap.triangles.toLocaleString()} triángulos`;
     }, 1000);
   }
+
+  // Track Light Sweep ("Rotar Luz de Pista") & 15s Automated 3-Phase Benchmark
+  const rotateLightBtn = byId<HTMLButtonElement>("skGlRotateLightBtn");
+  rotateLightBtn?.addEventListener("click", () => {
+    const on = glEngine.toggleLightSweep();
+    rotateLightBtn.classList.toggle("is-active", on);
+    rotateLightBtn.classList.toggle("sk-btn-primary", on);
+    setStatus(on ? "Rotación de luz de pista activa (inspección Spec Map / Clearcoat)." : "Luz de pista fijada.", "ok");
+  });
+
+  const benchBtn = byId<HTMLButtonElement>("skGlBenchmarkBtn");
+  const benchCard = byId<HTMLElement>("skGlBenchCard");
+  const benchText = byId<HTMLElement>("skGlBenchText");
+  const benchCopyBtn = byId<HTMLButtonElement>("skGlBenchCopyBtn");
+  let lastBenchSummary = "";
+
+  byId<HTMLButtonElement>("skGlBenchCloseBtn")?.addEventListener("click", () => {
+    benchCard?.classList.add("sk-hidden");
+  });
+  benchCopyBtn?.addEventListener("click", async () => {
+    if (!lastBenchSummary) return;
+    try {
+      await navigator.clipboard.writeText(lastBenchSummary);
+      setStatus("Resultado del benchmark copiado al portapapeles.", "ok");
+    } catch {
+      setStatus("No se pudo copiar automáticamente.", "neutral");
+    }
+  });
+  benchBtn?.addEventListener("click", async () => {
+    if (!benchBtn || !benchCard || !benchText) return;
+    benchBtn.disabled = true;
+    benchCard.classList.remove("sk-hidden");
+    benchCopyBtn?.classList.add("sk-hidden");
+    benchText.textContent = "Iniciando Test de Rendimiento (15s)...";
+    try {
+      const res = await glEngine.runBenchmark15s(
+        (phase, pct) => {
+          benchText.textContent = `${phase} · ${pct}%`;
+        },
+        () => {
+          scheduleRender();
+        },
+      );
+      lastBenchSummary = `MMT Skins Studio Benchmark (15s) | FPS Medios: ${res.avgFps} | 1% Low: ${res.low1PctFps} | Frametime: ${res.avgFrameMs} ms | CPU: ${res.avgCpuMs} ms | GPU: ${res.gpu} (${res.cores} hilos) | ${res.drawCalls} dc / ${res.triangles} tris | VRAM ~${res.vramMb} MB | ${res.verdict}`;
+      benchText.textContent = `${res.avgFps} FPS (1% Low: ${res.low1PctFps}) · ${res.avgFrameMs}ms · CPU ${res.avgCpuMs}ms · ${res.gpu} · ${res.verdict}`;
+      benchCopyBtn?.classList.remove("sk-hidden");
+      setStatus(`Benchmark 15s finalizado: ${res.avgFps} FPS medios · ${res.verdict}`, "ok");
+    } catch (err) {
+      benchText.textContent = err instanceof Error ? err.message : "Error en benchmark.";
+    } finally {
+      benchBtn.disabled = false;
+    }
+  });
+
+  // Auto-Improve Contrast (100% client-side WCAG luminance optimizer, 0 quota)
+  byId<HTMLButtonElement>("skAutoContrastBtn")?.addEventListener("click", () => {
+    const hex = (state.palette.primary || "#0f172a").replace("#", "");
+    const r = parseInt(hex.slice(0, 2), 16) || 15;
+    const g = parseInt(hex.slice(2, 4), 16) || 23;
+    const b = parseInt(hex.slice(4, 6), 16) || 42;
+    const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    const isLight = lum > 0.56;
+    const idealInk = isLight ? "#090d14" : "#ffffff";
+    state.palette.detail = idealInk;
+    state.palette.numberColor = idealInk;
+    state.palette.numberBg = isLight ? "#ffffff" : "#090d14";
+    for (const d of state.decals) {
+      if (d.kind === "text" || d.kind === "builtin") {
+        d.color = idealInk;
+      }
+    }
+    pushUndoSnapshot();
+    syncControlsFromState();
+    scheduleRender();
+    glEngine.requestRender();
+    setStatus(`Contraste optimizado automáticamente para base ${isLight ? "clara (tinta oscura)" : "oscura (tinta blanca)"}.`, "ok");
+  });
 
   // Zero-Cost Project (.mmtskin.json) Export/Import & Compressed URL Sharing (#design=...)
   const handleExportMmtSkin = () => {

@@ -462,7 +462,17 @@ const skinsSeoSchema = {
                 .GLB
                 <input id="skObjInput" type="file" accept=".glb,.gltf,.obj" class="sk-hidden" />
               </label>
+              <button type="button" id="skGlRotateLightBtn" class="sk-btn sk-btn-sm" title="Rota la luz principal para inspeccionar Spec Map y clearcoat">Luz Pista</button>
+              <button type="button" id="skGlBenchmarkBtn" class="sk-btn sk-btn-sm" title="Ejecuta un test de rendimiento automatizado de 15 segundos (3 fases)">Test 15s</button>
               <button type="button" id="skGlResetMesh" class="sk-btn sk-btn-sm">Reset</button>
+            </div>
+            <!-- 15s Benchmark Result Card (hidden until benchmark runs) -->
+            <div id="skGlBenchCard" class="sk-gl-pbr-bar sk-hidden" style="justify-content:space-between;border-color:rgba(0,230,153,0.4);">
+              <span id="skGlBenchText" style="font-family:monospace;font-size:10.5px;color:#e2e8f0;">Preparando benchmark…</span>
+              <div class="sk-row" style="gap:4px;">
+                <button type="button" id="skGlBenchCopyBtn" class="sk-btn sk-btn-sm sk-btn-primary sk-hidden">Copiar resultado</button>
+                <button type="button" id="skGlBenchCloseBtn" class="sk-btn sk-btn-sm">✕</button>
+              </div>
             </div>
             <!-- Quick PBR Paint Finish & Reflection Intensity Bar -->
             <div class="sk-gl-pbr-bar" aria-label="Acabado de pintura y reflejos en tiempo real">
@@ -666,6 +676,9 @@ const skinsSeoSchema = {
             <button type="button" id="skRotateColorsBtn" class="sk-btn sk-btn-sm" title="Rota los 3 colores (1º → 2º → Acento) para probar combinaciones en 1 clic">↻ Rotar</button>
             <button type="button" id="skMonoColorBtn" class="sk-btn sk-btn-sm" title="Pinta todo el coche en un solo color limpio">Monocolor</button>
           </div>
+          <button type="button" id="skAutoContrastBtn" class="sk-btn sk-btn-sm" style="width:100%;" title="Optimiza automáticamente el contraste de textos, dorsales y logos sobre la pintura base">
+            ◐ Auto-Mejorar Contraste (0 cuota)
+          </button>
 
           <div class="sk-seg" style="width:100%;" role="group" aria-label="Modo de dorsales">
             <button type="button" data-number-mode="sim-stamped" class="is-active" style="flex:1;">Sim-Stamped</button>
