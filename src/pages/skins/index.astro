@@ -798,12 +798,12 @@ const skinsSeoSchema = {
           </details>
 
           <details class="sk-accordion" open>
-            <summary>Capas oficiales IMSA / GT3 / Cascarón <span>▾</span></summary>
-            <p class="sk-help" id="skOfficialKitStatus" style="margin:0 0 6px;font-size:10.5px;">Aplica al píxel exacto las capas oficiales de plantilla iRacing (Marca, IMSA, Placas GT3 y Cascarón UV).</p>
+            <summary>Elementos oficiales iRacing / Cascarón UV <span>▾</span></summary>
+            <p class="sk-help" id="skOfficialKitStatus" style="margin:0 0 6px;font-size:10.5px;">Elementos oficiales limpios de iRacing (distintivo iRacing en el morro, emblemas de marca, placas de dorsal y cascarón UV — sin parches blancos IMSA).</p>
             <div id="skOfficialKitBar" class="sk-grid-2" style="gap:5px;">
               <button type="button" id="skKitAddBrand" class="sk-btn sk-btn-sm">+ Marca UV</button>
-              <button type="button" id="skKitAddImsa" class="sk-btn sk-btn-sm">+ IMSA / Serie</button>
-              <button type="button" id="skKitAddSeries" class="sk-btn sk-btn-sm">+ Placas GT3</button>
+              <button type="button" id="skKitAddImsa" class="sk-btn sk-btn-sm">+ Distintivo iRacing</button>
+              <button type="button" id="skKitAddSeries" class="sk-btn sk-btn-sm">+ Placas iRacing</button>
               <button type="button" id="skKitAddWire" class="sk-btn sk-btn-sm">+ Cascarón UV</button>
             </div>
           </details>
@@ -1126,7 +1126,7 @@ const skinsSeoSchema = {
 
   <script>
     import { initSkinsStudio } from "../../lib/skins/studio-app";
-    const APP_BUILD_VERSION = "mmt-skins-2026-12-01-v12";
+    const APP_BUILD_VERSION = "mmt-skins-2026-12-01-v13";
     try {
       const prevVer = localStorage.getItem("sk_app_build_version");
       if (prevVer && prevVer !== APP_BUILD_VERSION && !sessionStorage.getItem("sk_ver_reloaded")) {

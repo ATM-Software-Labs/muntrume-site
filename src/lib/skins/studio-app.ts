@@ -378,27 +378,15 @@ export function initSkinsStudio(): void {
       label: p.label || `DORSAL #${i + 1} (iRacing)`,
     }));
 
-    // Coordenadas verificadas para Acura NSX GT3 EVO 22 (placas IMSA/GTD + dorsales oficiales)
+    // Coordenadas verificadas para dorsales oficiales iRacing (cero bloques blancos IMSA)
     if (carSlug === "acuransxevo22gt3" && workerRestrictedPlates.length === 0) {
       workerRestrictedPlates = [
         { x: 0.325, y: 0.31, w: 0.075, h: 0.095, label: "DORSAL IZQ. (iRacing)" },
         { x: 0.295, y: 0.59, w: 0.06, h: 0.09, label: "DORSAL CAPÓ (iRacing)" },
         { x: 0.325, y: 0.87, w: 0.075, h: 0.095, label: "DORSAL DER. (iRacing)" },
       ];
-      workerSeriesSlots = [
-        { x: 0.23, y: 0.165, w: 0.09, h: 0.04, label: "SERIE / IMSA FRONTAL" },
-        { x: 0.625, y: 0.33, w: 0.075, h: 0.045, label: "CATEGORÍA / GTD IZQ." },
-        { x: 0.625, y: 0.855, w: 0.075, h: 0.045, label: "CATEGORÍA / GTD DER." },
-      ];
-    } else {
-      workerSeriesSlots = workerSponsorBlocks.slice(0, 4).map((b, i) => ({
-        x: Math.max(0.01, b.cx - b.nw / 2),
-        y: Math.max(0.01, b.cy - b.nh / 2),
-        w: b.nw,
-        h: b.nh,
-        label: i === 0 ? "SERIE / SPONSOR PRINCIPAL" : `DECAL SERIE / CATEGORÍA #${i + 1}`,
-      }));
     }
+    workerSeriesSlots = [];
   }
 
   function syncLocalModelOption(savedFilename: string | null): void {
@@ -3898,7 +3886,9 @@ export function initSkinsStudio(): void {
     }
     const meta = resolveCarMeta(state.carId);
     const seriesProfile = getCarSeriesProfile(state.carId, meta.category);
-    const effectiveUrl = layerKey === "imsa_decals" && !seriesProfile.useImsaOfficialLayer ? undefined : url;
+    // Never load raster imsa_decals.webp or series_blocks.webp sheets (eliminates white IMSA/IMSA GTP/PREVIEW boxes);
+    // always use clean vector iRacing nose badge and clean iRacing number plates.
+    const effectiveUrl = layerKey === "imsa_decals" || layerKey === "series_blocks" ? undefined : url;
     if (!effectiveUrl) {
       // Championship-specific clean transparent vector plates & front badge tailored to this car's series
       // (IMSA GTP / GTD Pro / Porsche Cup / Ferrari Challenge / GT4 / FIA F4 / F3 / SF23 / TCR / MX-5 / GR86)
@@ -3987,9 +3977,16 @@ export function initSkinsStudio(): void {
     setStatus(`Capa oficial "${label}" aplicada al píxel exacto sobre ${getCarById(state.carId).name}`, "ok");
   };
 
+  // Purge any legacy raster imsa_decals.webp / series_blocks.webp white patches from restored localStorage state
+  if (Array.isArray(state.decals) && state.decals.length > 0) {
+    state.decals = state.decals.filter(
+      (d) => !String(d.dataUrl || "").includes("imsa_decals") && !String(d.dataUrl || "").includes("series_blocks"),
+    );
+  }
+
   byId<HTMLButtonElement>("skKitAddBrand")?.addEventListener("click", () => toggleOfficialUvLayer("brand_decals", "Logos Marca iRacing"));
-  byId<HTMLButtonElement>("skKitAddImsa")?.addEventListener("click", () => toggleOfficialUvLayer("imsa_decals", "Etiquetas IMSA"));
-  byId<HTMLButtonElement>("skKitAddSeries")?.addEventListener("click", () => toggleOfficialUvLayer("series_blocks", "Placas GT3 / Dorsales"));
+  byId<HTMLButtonElement>("skKitAddImsa")?.addEventListener("click", () => toggleOfficialUvLayer("imsa_decals", "Distintivo iRacing (Morro)"));
+  byId<HTMLButtonElement>("skKitAddSeries")?.addEventListener("click", () => toggleOfficialUvLayer("series_blocks", "Placas Dorsales iRacing"));
   byId<HTMLButtonElement>("skKitAddWire")?.addEventListener("click", () => toggleOfficialUvLayer("wireframe", "Cascarón UV Wireframe"));
 
   // Imported Finished Skin Editor (.TGA / .PNG / .PSD) — edit existing skins, cover/replace logos & add IMSA/brand decals
@@ -4083,8 +4080,8 @@ export function initSkinsStudio(): void {
   });
 
   byId<HTMLButtonElement>("skImportAddBrandBtn")?.addEventListener("click", () => toggleOfficialUvLayer("brand_decals", "Logos Marca iRacing"));
-  byId<HTMLButtonElement>("skImportAddImsaBtn")?.addEventListener("click", () => toggleOfficialUvLayer("imsa_decals", "Etiquetas IMSA"));
-  byId<HTMLButtonElement>("skImportAddSeriesBtn")?.addEventListener("click", () => toggleOfficialUvLayer("series_blocks", "Placas GT3 / Dorsales"));
+  byId<HTMLButtonElement>("skImportAddImsaBtn")?.addEventListener("click", () => toggleOfficialUvLayer("imsa_decals", "Distintivo iRacing (Morro)"));
+  byId<HTMLButtonElement>("skImportAddSeriesBtn")?.addEventListener("click", () => toggleOfficialUvLayer("series_blocks", "Placas Dorsales iRacing"));
 
   const syncImportedFilter = () => {
     const hue = Number(byId<HTMLInputElement>("skImpHue")?.value || 0);

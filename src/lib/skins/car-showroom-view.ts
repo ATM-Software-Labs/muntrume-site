@@ -1,5 +1,27 @@
 import { BUILTIN_DECALS, getCarById } from "./catalog";
+import { renderSkinToCanvas } from "./compositor";
 import type { DecalLayer, SkinDesignState, ZoneKey } from "./types";
+
+let livePaintSampleCanvas: HTMLCanvasElement | null = null;
+async function getLivePaintSample(state: SkinDesignState): Promise<HTMLCanvasElement | null> {
+  if (typeof document === "undefined") return null;
+  if (!livePaintSampleCanvas) {
+    livePaintSampleCanvas = document.createElement("canvas");
+    livePaintSampleCanvas.width = 512;
+    livePaintSampleCanvas.height = 512;
+  }
+  const cleanPaintState: SkinDesignState = {
+    ...state,
+    showNumberOnCar: false,
+    decals: [],
+  };
+  await renderSkinToCanvas(livePaintSampleCanvas, cleanPaintState, {
+    size: 512,
+    forExport: true,
+    for3dPreview: true,
+  });
+  return livePaintSampleCanvas;
+}
 
 export type ShowroomAngle = "side" | "top" | "front" | "rear";
 
@@ -140,7 +162,10 @@ async function drawDecalInBox(
   ctx.save();
   ctx.globalAlpha = Math.max(0.1, Math.min(1, decal.opacity));
   ctx.translate(cx, cy);
-  ctx.rotate((decal.rotation * Math.PI) / 180);
+  // Normalize UV-sheet panel rotations (±90° hood/roof, ±180° rightSide) so GT view always reads upright left-to-right
+  const normRot =
+    Math.abs(decal.rotation) >= 135 || Math.abs(Math.abs(decal.rotation) - 90) <= 12 ? 0 : decal.rotation;
+  ctx.rotate((normRot * Math.PI) / 180);
 
   if (decal.kind === "text") {
     ctx.fillStyle = decal.color || "#ffffff";
@@ -212,15 +237,27 @@ async function drawSideView(ctx: CanvasRenderingContext2D, w: number, h: number,
   ctx.stroke();
   ctx.restore();
 
-  // Paint body clipped to silhouette
+  // Paint body clipped to silhouette using live 512x512 composite (renders all 32 patterns + freeform vector AI recipes!)
+  const paintSample = await getLivePaintSample(state);
   ctx.save();
   ctx.clip(bodyPath);
 
   ctx.fillStyle = palette.primary;
   ctx.fillRect(w * 0.08, h * 0.28, w * 0.84, h * 0.44);
-
-  // Livery pattern stripes on side profile
-  if (pattern === "endurance") {
+  if (paintSample) {
+    const zL = state.zones.leftSide || { x: 0.05, y: 0.3, w: 0.4, h: 0.4 };
+    ctx.drawImage(
+      paintSample,
+      zL.x * 512,
+      zL.y * 512,
+      Math.max(16, zL.w * 512),
+      Math.max(16, zL.h * 512),
+      w * 0.10,
+      h * 0.32,
+      w * 0.80,
+      h * 0.36,
+    );
+  } else if (pattern === "endurance") {
     ctx.fillStyle = palette.secondary;
     ctx.beginPath();
     ctx.moveTo(w * 0.10, h * 0.64);
@@ -370,12 +407,15 @@ async function drawTopView(ctx: CanvasRenderingContext2D, w: number, h: number, 
   const hull = new Path2D();
   hull.roundRect(cx - carW / 2, top, carW, carH, [54, 54, 24, 24]);
 
+  const paintSample = await getLivePaintSample(state);
   ctx.save();
   ctx.clip(hull);
   ctx.fillStyle = palette.primary;
   ctx.fillRect(cx - carW / 2, top, carW, carH);
 
-  if (pattern === "endurance") {
+  if (paintSample) {
+    ctx.drawImage(paintSample, 0, 0, 512, 512, cx - carW / 2, top, carW, carH);
+  } else if (pattern === "endurance") {
     ctx.fillStyle = palette.secondary;
     ctx.beginPath();
     ctx.moveTo(cx - carW * 0.36, top);
@@ -542,12 +582,14 @@ async function drawFrontOrRearView(
     for (const d of wingDecals.slice(0, 1)) {
       await drawDecalInBox(ctx, d, cx - bw * 0.4, by - 46, bw * 0.8, 24, fontFam);
     }
-    ctx.fillStyle = palette.detail;
-    ctx.font = `800 18px ${fontFam}`;
-    ctx.textAlign = "center";
-    ctx.fillText(`#${state.customNumber || "16"} · MUNTRUME`, cx, by + bh * 0.36);
+    if (state.showNumberOnCar) {
+      ctx.fillStyle = palette.detail;
+      ctx.font = `800 18px ${fontFam}`;
+      ctx.textAlign = "center";
+      ctx.fillText(`#${state.customNumber || "16"}`, cx, by + bh * 0.36);
+    }
   } else {
-    const hoodDecals = decalsForZone(state, ["hood"]);
+    const hoodDecals = decalsForZone(state, ["hood", "frontBumper"]);
     for (const d of hoodDecals.slice(0, 1)) {
       await drawDecalInBox(ctx, d, cx - bw * 0.25, by + 22, bw * 0.5, bh * 0.28, fontFam);
     }
