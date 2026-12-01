@@ -534,7 +534,10 @@ export function renderFreeformVectorRecipe(
 
       const minDim = Math.max(16, Math.min(rect.w, rect.h));
       ctx.save();
-      ctx.globalAlpha = typeof shape.opacity === "number" ? Math.max(0.05, Math.min(1, shape.opacity)) : 0.9;
+      ctx.lineJoin = "miter";
+      ctx.miterLimit = 4;
+      ctx.lineCap = "butt";
+      ctx.globalAlpha = typeof shape.opacity === "number" ? Math.max(0.05, Math.min(1, shape.opacity)) : 0.94;
       ctx.beginPath();
       ctx.rect(rect.x, rect.y, rect.w, rect.h);
       ctx.clip();
@@ -575,6 +578,11 @@ export function renderFreeformVectorRecipe(
           ctx.fillStyle = shape.color;
         }
         ctx.fill(path);
+        // Razor-sharp motorsport keyline for crisp panel separation in UV 2D & 3D
+        ctx.strokeStyle = shape.color2 || recipe.palette?.detail || "rgba(255,255,255,0.22)";
+        ctx.lineWidth = Math.max(1.5, minDim * 0.0038);
+        ctx.globalAlpha = Math.min(1, (typeof shape.opacity === "number" ? shape.opacity : 0.94) * 0.72);
+        ctx.stroke(path);
       } else if (shape.type === "factoryAsymBlock" && shape.points && shape.points.length >= 4) {
         const path = new Path2D();
         path.moveTo(px(shape.points[0][0]), py(shape.points[0][1]));
@@ -603,6 +611,10 @@ export function renderFreeformVectorRecipe(
         g.addColorStop(1, shape.color2 || shape.color);
         ctx.fillStyle = g;
         ctx.fill(path);
+        ctx.strokeStyle = recipe.palette?.detail || "#ffffff";
+        ctx.lineWidth = Math.max(1.25, minDim * 0.0028);
+        ctx.globalAlpha = 0.45;
+        ctx.stroke(path);
       } else if (shape.type === "precisionPinstripePair" && shape.points && shape.points.length >= 2) {
         const lw = Math.max(2, (shape.strokeWidth ?? 0.02) * minDim);
         const drawLine = (dy: number, width: number, col: string) => {

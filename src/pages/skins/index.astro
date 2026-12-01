@@ -342,16 +342,16 @@ const skinsSeoSchema = {
       <!-- CENTER VIEWPORT (flex: 1): Single Compact Responsive Toolbar (3D | UV 2D only — zero right-edge clipping) -->
       <section class="sk-stage-col">
         <div class="sk-stage-bar" style="padding:4px 7px;gap:4px;flex-wrap:wrap;align-items:center;">
-          <!-- 1. Vistas: únicamente 3D y UV 2D (Spec Map se compila automáticamente en segundo plano al exportar) -->
+          <!-- 1. Vistas: UV 2D primero y 3D después (Spec Map se compila automáticamente en segundo plano al exportar) -->
           <div class="sk-seg" role="tablist" aria-label="Vista principal" style="flex-shrink:0;">
-            <button type="button" data-view-mode="3d" class="is-active">3D</button>
-            <button type="button" data-view-mode="uv">UV 2D</button>
+            <button type="button" data-view-mode="uv" class="is-active">UV 2D</button>
+            <button type="button" data-view-mode="3d">3D</button>
             <button type="button" data-view-mode="showroom" class="sk-hidden" aria-hidden="true">GT</button>
             <button type="button" data-view-mode="spec" class="sk-hidden" aria-hidden="true">Spec</button>
           </div>
 
           <!-- 2A. Cámara y Luz 3D compacta sin desbordes -->
-          <div id="sk3dBarControls" class="sk-row" style="gap:3px;flex-wrap:wrap;">
+          <div id="sk3dBarControls" class="sk-row sk-hidden" style="gap:3px;flex-wrap:wrap;">
             <button type="button" class="sk-btn sk-btn-sm" data-gl-cam="front34">Frontal</button>
             <button type="button" class="sk-btn sk-btn-sm" data-gl-cam="side">Lateral</button>
             <button type="button" class="sk-btn sk-btn-sm" data-gl-cam="rear34">Trasera</button>
@@ -374,8 +374,8 @@ const skinsSeoSchema = {
             </div>
           </div>
 
-          <!-- 2C. Zoom UV (modo UV 2D / Spec) -->
-          <div id="skUvControls" class="sk-row sk-hidden">
+          <!-- 2C. Zoom UV (modo UV 2D) -->
+          <div id="skUvControls" class="sk-row">
             <button type="button" id="skZoomOut" class="sk-btn sk-btn-sm" aria-label="Alejar">−</button>
             <span id="skZoomLabel" style="font-size:11px;font-family:monospace;min-width:38px;text-align:center;">100%</span>
             <button type="button" id="skZoomIn" class="sk-btn sk-btn-sm" aria-label="Acercar">+</button>
@@ -411,13 +411,13 @@ const skinsSeoSchema = {
                 </label>
                 <select id="skGlModelSelect" class="sk-select" style="width:100%;padding:4px 6px;font-size:10.5px;" title="Modelos 3D HD verificados con UV">
                   <option value="auto">Coche 3D: Automático (HD)</option>
-                  <option value="/assets/models/porsche992rgt3.glb?v=24">★ HD · Porsche 911 GT3 R (992)</option>
-                  <option value="/assets/models/lamborghinievogt3.glb?v=24">★ HD · Lamborghini Huracán GT3 EVO</option>
-                  <option value="/assets/models/mclaren720sgt3.glb?v=24">★ HD · McLaren 720S GT3 EVO</option>
-                  <option value="/assets/models/fordmustanggt3-v2.glb?v=24">★ HD · Ford Mustang GT3</option>
-                  <option value="/assets/models/corvettec8gt3.glb?v=24">★ HD · Corvette Z06 GT3.R</option>
-                  <option value="/assets/models/gtp-prototype.glb?v=24">★ HD · Aston Martin Valkyrie (GTP)</option>
-                  <option value="/assets/models/formula-v2.glb?v=24">★ HD · Fórmula 1 / Monoplaza</option>
+                  <option value="/assets/models/porsche992rgt3.glb?v=33">★ HD · Porsche 911 GT3 R (992)</option>
+                  <option value="/assets/models/lamborghinievogt3.glb?v=33">★ HD · Lamborghini Huracán GT3 EVO</option>
+                  <option value="/assets/models/mclaren720sgt3.glb?v=33">★ HD · McLaren 720S GT3 EVO</option>
+                  <option value="/assets/models/fordmustanggt3-v2.glb?v=33">★ HD · Ford Mustang GT3</option>
+                  <option value="/assets/models/corvettec8gt3.glb?v=33">★ HD · Corvette Z06 GT3.R</option>
+                  <option value="/assets/models/gtp-prototype.glb?v=33">★ HD · Aston Martin Valkyrie (GTP)</option>
+                  <option value="/assets/models/formula-v2.glb?v=33">★ HD · Fórmula 1 / Monoplaza</option>
                 </select>
               </div>
             </details>
@@ -1150,7 +1150,7 @@ const skinsSeoSchema = {
 
   <script>
     import { initSkinsStudio } from "../../lib/skins/studio-app";
-    const APP_BUILD_VERSION = "mmt-skins-2026-12-01-v32";
+    const APP_BUILD_VERSION = "mmt-skins-2026-12-01-v33";
     try {
       const prevVer = localStorage.getItem("sk_app_build_version");
       if (prevVer && prevVer !== APP_BUILD_VERSION && !sessionStorage.getItem("sk_ver_reloaded")) {

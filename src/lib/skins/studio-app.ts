@@ -118,7 +118,7 @@ import {
   recordAutosaveSlot,
 } from "./project-share";
 import { getRealLiveriesForCar, type RealLiveryPreset } from "./real-liveries";
-import { MODEL_VER, WebGLPreviewEngine, mapCategoryStringToBody, type LightingPreset, type UvMappingMode } from "./preview-3d";
+import { MODEL_VER, WebGLPreviewEngine, hasVerifiedOwn3dModel, mapCategoryStringToBody, type LightingPreset, type UvMappingMode } from "./preview-3d";
 import {
   deleteCarModel,
   invalidateModelCacheIfVersionChanged,
@@ -195,7 +195,10 @@ export function initSkinsStudio(): void {
   if (!root) return;
 
   let state: SkinDesignState = loadActiveDesign();
-  let viewMode: ViewMode = "3d";
+  const customUploaded3dSlugs = new Set<string>();
+  const carHas3dAvailable = (carSlug: string): boolean =>
+    hasVerifiedOwn3dModel(carSlug) || customUploaded3dSlugs.has(carSlug);
+  let viewMode: ViewMode = "uv";
   let showroomAngle: ShowroomAngle = "side";
   let rightTab: RightTab = "design";
   let loadedTemplate: LoadedTemplate | null = null;
@@ -383,11 +386,20 @@ export function initSkinsStudio(): void {
       .map((cat) => {
         const list = (groups.get(cat) || []).slice().sort((a, b) => a.name.localeCompare(b.name));
         const opts = list
-          .map((c) => `<option value="${escapeHtml(c.car_slug)}">${escapeHtml(c.name)}${c.uv_status === "extracted" ? " ✓" : ""}</option>`)
+          .map((c) => {
+            const has3d = carHas3dAvailable(c.car_slug);
+            const label = has3d
+              ? `${c.name} · 3D HD`
+              : `🔒 ${c.name} · Solo UV 2D`;
+            return `<option value="${escapeHtml(c.car_slug)}">${escapeHtml(label)}</option>`;
+          })
           .join("");
         return `<optgroup label="${escapeHtml(cat)} (${list.length})">${opts}</optgroup>`;
       })
       .join("");
+    if (state.carId && Array.from(sel.options).some((o) => o.value === state.carId)) {
+      sel.value = state.carId;
+    }
     if (items.some((i) => i.car_slug === state.carId)) {
       sel.value = state.carId;
     }
@@ -454,17 +466,42 @@ export function initSkinsStudio(): void {
   let lastBlockedReason = "";
   let modelCacheVersionChecked = false;
 
+  function sync3dLockUi(): void {
+    const locked = !carHas3dAvailable(state.carId);
+    const btn3d = document.querySelector<HTMLButtonElement>('[data-view-mode="3d"]');
+    if (btn3d) {
+      btn3d.textContent = locked ? "🔒 3D" : "3D";
+      btn3d.classList.toggle("is-locked", locked);
+      btn3d.title = locked
+        ? "🔒 Sin 3D propio — solo UV 2D (sube un .GLB con 'Subir .GLB' para activar 3D)"
+        : "Vista 3D PBR validada";
+    }
+    if (locked) {
+      lastBlockedReason = "🔒 Sin 3D propio — solo UV 2D";
+      const bannerTxt = byId<HTMLElement>("skGtFallbackText");
+      if (bannerTxt) {
+        bannerTxt.textContent = "🔒 Sin 3D propio — solo UV 2D · Sube un .GLB propio con 'Subir .GLB' para activar el visor 3D.";
+      }
+      if (viewMode === "3d") {
+        autoSwitchedToGt = true;
+        viewMode = "uv";
+      }
+    } else if (lastBlockedReason.includes("Sin 3D propio")) {
+      lastBlockedReason = "";
+    }
+  }
+
   async function restoreSaved3dModelForCar(carSlug: string): Promise<void> {
     if (!modelCacheVersionChecked) {
       modelCacheVersionChecked = true;
       await invalidateModelCacheIfVersionChanged(MODEL_VER);
     }
     glEngine.setDefectiveFallbackHandler((_filename, reason) => {
-      lastBlockedReason = reason;
+      lastBlockedReason = reason || "🔒 Sin 3D propio — solo UV 2D";
       const banner = byId<HTMLElement>("skGtFallbackBanner");
       const bannerTxt = byId<HTMLElement>("skGtFallbackText");
       if (bannerTxt) {
-        bannerTxt.textContent = `Vista UV 2D calibrada activa (${reason}) · Sube un .GLB HD real para activar 3D en este coche.`;
+        bannerTxt.textContent = `${lastBlockedReason} · Sube un .GLB propio con 'Subir .GLB' para activar el visor 3D.`;
       }
       banner?.classList.remove("sk-hidden");
       if (viewMode === "3d") {
@@ -482,8 +519,11 @@ export function initSkinsStudio(): void {
       const saved = await loadCarModel(carSlug);
       if (state.carId !== carSlug) return;
       if (saved && saved.buffer.byteLength > 0) {
+        customUploaded3dSlugs.add(carSlug);
+        populateCarSelectorFromWorker();
         syncLocalModelOption(saved.filename);
         await glEngine.loadGltfBuffer(saved.buffer, saved.filename, true);
+        sync3dLockUi();
         if (!lastBlockedReason && autoSwitchedToGt) {
           autoSwitchedToGt = false;
           viewMode = "3d";
@@ -498,7 +538,21 @@ export function initSkinsStudio(): void {
       syncLocalModelOption(null);
     }
     if (state.carId !== carSlug) return;
+    if (!hasVerifiedOwn3dModel(carSlug)) {
+      // STRICT ANTI-POTATO GATE: No own verified CAD HD .GLB -> lock 3D (🔒) and route straight to UV 2D!
+      await glEngine.tryLoadCategoryBaseModel(mapCategoryStringToBody(effectiveCategory), carSlug);
+      sync3dLockUi();
+      if (viewMode === "3d") {
+        autoSwitchedToGt = true;
+        viewMode = "uv";
+      }
+      updateViewModeUI();
+      glEngine.updateZones(state.zones);
+      scheduleRender();
+      return;
+    }
     const loadedHd = await glEngine.tryLoadCategoryBaseModel(mapCategoryStringToBody(effectiveCategory), carSlug);
+    sync3dLockUi();
     if (loadedHd && !lastBlockedReason && autoSwitchedToGt) {
       autoSwitchedToGt = false;
       viewMode = "3d";
@@ -532,7 +586,8 @@ export function initSkinsStudio(): void {
         infoEl.textContent = `Plantilla UV limpia cargada automáticamente (${localUv.car_name} · ${localUv.native_resolution}). Cambia colores, patrón y sponsors encima.`;
       }
       if (notesEl) {
-        notesEl.textContent = `Carpeta iRacing: paint/${localUv.iracing_folder}/ · Mapa UV calibrado local ✓`;
+        const lockBadge = carHas3dAvailable(carSlug) ? "3D HD validado ✓" : "🔒 Sin 3D propio — solo UV 2D";
+        notesEl.textContent = `${lockBadge} · paint/${localUv.iracing_folder}/`;
       }
       renderZoneList();
       glEngine.setCategory(mapCategoryStringToBody(meta.category));
@@ -1021,6 +1076,7 @@ export function initSkinsStudio(): void {
   }
 
   function updateViewModeUI(): void {
+    sync3dLockUi();
     document.querySelectorAll<HTMLButtonElement>("[data-view-mode]").forEach((btn) => {
       btn.classList.toggle("is-active", btn.dataset.viewMode === viewMode);
     });
@@ -1059,7 +1115,10 @@ export function initSkinsStudio(): void {
     if (carSel) carSel.value = state.carId;
     const car = getCarById(state.carId);
     const carNotes = byId<HTMLElement>("skCarNotes");
-    if (carNotes) carNotes.textContent = `${car.notes} · Carpeta iRacing: paint/${car.iracingFolder}/`;
+    if (carNotes) {
+      const lockBadge = carHas3dAvailable(state.carId) ? "3D HD validado ✓" : "🔒 Sin 3D propio — solo UV 2D";
+      carNotes.textContent = `${lockBadge} · paint/${car.iracingFolder}/`;
+    }
 
     const drvSel = byId<HTMLSelectElement>("skDriverSelect");
     if (drvSel) drvSel.value = state.driverId;
@@ -2357,7 +2416,14 @@ export function initSkinsStudio(): void {
   // Bind Top & Stage Controls
   document.querySelectorAll<HTMLButtonElement>("[data-view-mode]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      viewMode = (btn.dataset.viewMode as ViewMode) || "showroom";
+      const requested = (btn.dataset.viewMode as ViewMode) || "uv";
+      if (requested === "3d" && !carHas3dAvailable(state.carId)) {
+        viewMode = "uv";
+        updateViewModeUI();
+        setStatus("🔒 Sin 3D propio — solo UV 2D. Sube un .GLB con 'Subir .GLB' para activar 3D en este coche.", "neutral");
+        return;
+      }
+      viewMode = requested;
       updateViewModeUI();
     });
   });
@@ -3241,20 +3307,26 @@ export function initSkinsStudio(): void {
     if (lower.endsWith(".glb") || lower.endsWith(".gltf")) {
       await glEngine.loadGltfFile(file);
       glEngine.updateZones(state.zones);
+      customUploaded3dSlugs.add(state.carId);
+      populateCarSelectorFromWorker();
       try {
         await saveCarModel(state.carId, file);
         syncLocalModelOption(file.name);
       } catch {
         // Non-fatal if IndexedDB quota is full
       }
+      lastBlockedReason = "";
       viewMode = "3d";
       updateViewModeUI();
       scheduleRender();
-      setStatus(`Modelo 3D guardado en local (${state.carId}): ${file.name} · Auto-cargará al volver.`, "ok");
+      setStatus(`Modelo 3D propio desbloqueado y guardado en local (${state.carId}): ${file.name}.`, "ok");
     } else if (lower.endsWith(".obj")) {
       const text = await file.text();
       glEngine.loadObjMesh(text, file.name);
       glEngine.updateZones(state.zones);
+      customUploaded3dSlugs.add(state.carId);
+      populateCarSelectorFromWorker();
+      lastBlockedReason = "";
       viewMode = "3d";
       updateViewModeUI();
       scheduleRender();
@@ -3409,12 +3481,19 @@ export function initSkinsStudio(): void {
   byId<HTMLButtonElement>("skGlResetMesh")?.addEventListener("click", async () => {
     try {
       await deleteCarModel(state.carId);
+      customUploaded3dSlugs.delete(state.carId);
+      populateCarSelectorFromWorker();
       syncLocalModelOption(null);
     } catch {
       // Ignore IndexedDB error
     }
     await restoreSaved3dModelForCar(state.carId);
-    setStatus(`Modelo local eliminado para ${state.carId}. Restaurado el modelo 3D oficial del coche.`, "neutral");
+    setStatus(
+      carHas3dAvailable(state.carId)
+        ? `Modelo local eliminado para ${state.carId}. Restaurado el modelo 3D HD del coche.`
+        : `Modelo local eliminado para ${state.carId}. 🔒 Sin 3D propio — vista cambiada a UV 2D.`,
+      "neutral",
+    );
   });
 
   // Populate Car select grouped cleanly by class (GT3 > GTP > LMP2/LMP3 > GT4 & Cup > Fórmula > TCR)

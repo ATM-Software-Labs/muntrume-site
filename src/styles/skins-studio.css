@@ -542,6 +542,13 @@
   color: #04130d;
 }
 
+.sk-seg button.is-locked {
+  opacity: 0.62;
+  color: #fcd34d;
+  border: 1px dashed rgba(245, 158, 11, 0.45);
+  background: rgba(245, 158, 11, 0.08);
+}
+
 .sk-canvas-wrap {
   position: relative;
   flex: 1;
