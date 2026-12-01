@@ -572,7 +572,15 @@ const skinsSeoSchema = {
                 <button type="button" data-pat-cat="favs" style="padding:1px 4px;font-size:8.5px;" title="Mis Recetas, Locales y Favoritos (IndexedDB)">Mis Recetas</button>
               </div>
             </div>
-            <input id="skPatternSearchInput" type="search" class="sk-input" placeholder="Buscar entre 152+ diseños (GT3, WEC, TCR, SF23, iRacing, Local...)" style="margin-bottom:5px;padding:4px 7px;font-size:10.5px;" />
+            <div class="sk-row" style="gap:4px;margin-bottom:5px;align-items:center;">
+              <input id="skPatternSearchInput" type="search" class="sk-input" placeholder="Buscar entre 152+ diseños..." style="flex:1;padding:4px 7px;font-size:10.5px;" />
+              <div id="skPatSortBar" class="sk-seg" role="group" aria-label="Ordenar patrones" style="padding:1px;flex-shrink:0;">
+                <button type="button" data-pat-sort="all" class="is-active" style="padding:2px 5px;font-size:8.5px;" title="Ver todos los diseños sin ocultar ninguno">Todos</button>
+                <button type="button" data-pat-sort="best" style="padding:2px 5px;font-size:8.5px;" title="Aislar diseños detectados como Mejores (calidad estructural + ★ favoritos)">★ Mejores</button>
+                <button type="button" data-pat-sort="popular" style="padding:2px 5px;font-size:8.5px;" title="Ordenar por patrón de popularidad local (usos, exportaciones y recurrencia)">🔥 Pop.</button>
+                <button type="button" data-pat-sort="recent" style="padding:2px 5px;font-size:8.5px;" title="Ordenar por usados o creados más recientemente">🕒 Rec.</button>
+              </div>
+            </div>
             <div id="skPatternGallery" class="sk-pattern-gallery" style="max-height:196px;overflow-y:auto;padding-right:2px;"></div>
             <div class="sk-row" style="gap:4px;margin-top:5px;flex-wrap:wrap;">
               <button type="button" id="skPatFavBtn" class="sk-btn sk-btn-sm" style="padding:2px 6px;font-size:9.5px;" title="Guardar/quitar patrón actual en Favoritos (IndexedDB)">★ Fav</button>
@@ -1049,19 +1057,29 @@ const skinsSeoSchema = {
 
           <!-- Megacarpeta de Recolección por Coche (100% Local-First en IndexedDB) -->
           <details class="sk-accordion">
-            <summary>Megacarpeta por Coche (IndexedDB) <span>▾</span></summary>
+            <summary>Megacarpeta iRacing-Skins-Plantillas (IndexedDB) <span>▾</span></summary>
             <div id="skMegaDropZone" style="display:flex;flex-direction:column;gap:6px;">
+              <p class="sk-help" style="margin:0;font-size:10px;">
+                Selecciona <code>Descargas\iRacing-Skins-Plantillas</code>: indexa en local (sin subir nada) tus skins históricas, paletas y calibración UV por coche.
+              </p>
               <div class="sk-row" style="gap:5px;flex-wrap:wrap;">
-                <button type="button" id="skMegaScanBtn" class="sk-btn sk-btn-sm sk-btn-primary" style="flex:1;">📁 Indexar Megacarpeta</button>
+                <button type="button" id="skMegaScanBtn" class="sk-btn sk-btn-sm sk-btn-primary" style="flex:1;">📁 Indexar iRacing-Skins-Plantillas</button>
                 <button type="button" id="skMegaCalibrateUvBtn" class="sk-btn sk-btn-sm" title="Calibra UV + 3D y genera receta ADN histórica del coche activo en IndexedDB">Calibrar UV + 3D</button>
                 <button type="button" id="skMegaExportTopBtn" class="sk-btn sk-btn-sm" title="Respaldar selección Top por coche en .json">⬇ Top .JSON</button>
                 <input id="skMegaScanInput" type="file" multiple accept=".tga,.png,.psd,.webp,.jpg,.jpeg,.json,.mmtskin.json" class="sk-hidden" {...({ webkitdirectory: "" } as Record<string, string>)} />
               </div>
-              <div class="sk-row" style="justify-content:space-between;gap:6px;">
-                <select id="skMegaCarFilter" class="sk-select" style="flex:1;padding:4px 6px;font-size:10.5px;">
+              <div class="sk-row" style="justify-content:space-between;gap:4px;flex-wrap:wrap;">
+                <select id="skMegaCarFilter" class="sk-select" style="flex:1;min-width:105px;padding:4px 6px;font-size:10.5px;">
+                  <option value="all">Todos los diseños</option>
                   <option value="active">Coche activo</option>
-                  <option value="all">Todos los coches</option>
-                  <option value="top">Solo ★ Top del coche</option>
+                  <option value="top">★ Mejores / Top</option>
+                  <option value="popular">🔥 Por Popularidad</option>
+                </select>
+                <select id="skMegaSortSelect" class="sk-select" style="flex:1;min-width:105px;padding:4px 6px;font-size:10.5px;" aria-label="Ordenar Megacarpeta">
+                  <option value="all">Orden: Todos</option>
+                  <option value="best">★ Mejores</option>
+                  <option value="popular">🔥 Más populares</option>
+                  <option value="recent">🕒 Recientes</option>
                 </select>
                 <span id="skMegaCountLabel" style="font-size:9.5px;color:var(--sk-muted);white-space:nowrap;">0 diseños</span>
               </div>
@@ -1132,7 +1150,7 @@ const skinsSeoSchema = {
 
   <script>
     import { initSkinsStudio } from "../../lib/skins/studio-app";
-    const APP_BUILD_VERSION = "mmt-skins-2026-12-01-v29";
+    const APP_BUILD_VERSION = "mmt-skins-2026-12-01-v30";
     try {
       const prevVer = localStorage.getItem("sk_app_build_version");
       if (prevVer && prevVer !== APP_BUILD_VERSION && !sessionStorage.getItem("sk_ver_reloaded")) {

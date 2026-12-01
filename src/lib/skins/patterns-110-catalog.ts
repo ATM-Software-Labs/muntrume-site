@@ -14,7 +14,7 @@
 import type { FinishType, PaletteConfig, PatternStyle, ZoneKey, ZoneRect } from "./types";
 import { renderFreeformVectorRecipe, type FreeformVectorRecipe, type FreeformVectorShape } from "./vector-ai-engine";
 
-export type Pattern116Category = "gtwc" | "imsa" | "wec" | "classic" | "custom";
+export type Pattern116Category = "gtwc" | "imsa" | "wec" | "touring" | "formula" | "sim" | "classic" | "custom";
 
 export interface PatternRecipe116 {
   id: string;
@@ -32,6 +32,7 @@ export interface PatternRecipe116 {
   carbonHood: boolean;
   carbonWing: boolean;
   rearContrast: boolean;
+  suggestedPalette?: Pick<PaletteConfig, "primary" | "secondary" | "accent" | "detail">;
 }
 
 interface RawSpec {
@@ -185,6 +186,51 @@ const CLASSIC_26: RawSpec[] = [
   { label: "Bathurst Mountain Chevron", insp: "Clásico 12H Mount Panorama", base: "halftone-pro", fin: "gloss", ang: 38, sw: 0.09, pin: 2, asym: 0.50, curv: 0.08, cWing: true },
 ];
 
+const TOURING_12: RawSpec[] = [
+  { label: "BRC Hyundai N Slash", insp: "TCR World Tour Hyundai #129", base: "iracing-rally-07", fin: "gloss", ang: 32, sw: 0.10, pin: 2, asym: 0.52, curv: 0.14 },
+  { label: "Comtoyou Audi TCR Cut", insp: "TCR Europe Audi RS 3 LMS", base: "endurance-split", fin: "satin", ang: 38, sw: 0.11, pin: 2, asym: 0.56, curv: 0.06, rearC: true },
+  { label: "JAS Honda HRC Ribbon", insp: "TCR Civic Type R #18", base: "tricolor-works", fin: "gloss", ang: 24, sw: 0.08, pin: 3, asym: 0.46, curv: 0.18 },
+  { label: "Cyan Racing Lynk Aero", insp: "WTCR Cyan Racing #111", base: "solid-factory", fin: "satin", ang: 20, sw: 0.07, pin: 2, asym: 0.42, curv: 0.10 },
+  { label: "Red Bull Ampol Gen3", insp: "Supercars Triple Eight #88", base: "chevron-works", fin: "gloss", ang: 35, sw: 0.12, pin: 2, asym: 0.54, curv: 0.12, cWing: true },
+  { label: "Tickford Mustang Arrow", insp: "Supercars Tickford #55", base: "iracing-sprint-05", fin: "metallic", ang: -28, sw: 0.10, pin: 2, asym: 0, curv: 0.10 },
+  { label: "WSR BMW BTCC Blade", insp: "BTCC West Surrey #1", base: "iracing-blade-06", fin: "gloss", ang: 29, sw: 0.09, pin: 2, asym: 0.48, curv: 0.16 },
+  { label: "NAPA Ford Focus Stripe", insp: "BTCC Alliance Racing #27", base: "racing-stripes", fin: "gloss", ang: 12, sw: 0.11, pin: 3, asym: 0, curv: 0.04 },
+  { label: "Clio Cup Dual Arch", insp: "Renault Clio Cup Europe", base: "topo-flow", fin: "gloss", ang: 22, sw: 0.08, pin: 2, asym: 0.40, curv: 0.24 },
+  { label: "MX-5 Global Cup Spear", insp: "Global Mazda MX-5 Cup", base: "iracing-gt-02", fin: "gloss", ang: -25, sw: 0.09, pin: 2, asym: 0, curv: 0.12 },
+  { label: "GR86 Gazoo Cup Split", insp: "Toyota GR86 Cup", base: "endurance-split", fin: "satin", ang: 34, sw: 0.10, pin: 2, asym: 0.50, curv: 0.08, cHood: true },
+  { label: "V8 Touring Heritage", insp: "Touring Car Heritage Pack", base: "rothmans-classic", fin: "gloss", ang: 16, sw: 0.09, pin: 2, asym: 0, curv: 0.10 },
+];
+
+const FORMULA_12: RawSpec[] = [
+  { label: "SF23 Honda Mugen Nose", insp: "Super Formula #16 Team Mugen", base: "iracing-works-01", fin: "matte", ang: 18, sw: 0.08, pin: 2, asym: 0, curv: 0.12 },
+  { label: "SF23 Tom's Blade", insp: "Super Formula #37 TOM'S", base: "iracing-blade-06", fin: "gloss", ang: 26, sw: 0.09, pin: 2, asym: 0.45, curv: 0.14 },
+  { label: "SFL Motopark Arrow", insp: "Super Formula Lights", base: "chevron-works", fin: "gloss", ang: 22, sw: 0.07, pin: 2, asym: 0, curv: 0.18 },
+  { label: "IndyCar Penske Wedge", insp: "IndyCar IR18 #2/#12", base: "endurance-split", fin: "metallic", ang: 30, sw: 0.10, pin: 2, asym: 0.50, curv: 0.06 },
+  { label: "IndyCar McLaren Papaya", insp: "Arrow McLaren #5/#7", base: "iracing-apex-04", fin: "satin", ang: 34, sw: 0.11, pin: 2, asym: 0.52, curv: 0.10, cWing: true },
+  { label: "FIA F4 Prema Tricolore", insp: "FIA F4 Prema Racing", base: "tricolor-works", fin: "gloss", ang: 15, sw: 0.07, pin: 3, asym: 0, curv: 0.10 },
+  { label: "F1 Silver Arrow Halo", insp: "Formula Works Silver/Teal", base: "brushed-metal", fin: "metallic", ang: 14, sw: 0.05, pin: 2, asym: 0, curv: 0.16, cHood: true },
+  { label: "F1 Papaya Carbon Cut", insp: "Formula Works Papaya/Carbon", base: "carbon-hood-roof", fin: "matte", ang: 28, sw: 0.09, pin: 2, asym: 0.48, curv: 0.12, cWing: true },
+  { label: "F1 Rosso Monza Stripe", insp: "Formula Scuderia Works", base: "solid-factory", fin: "gloss", ang: 0, sw: 0.06, pin: 2, asym: 0, curv: 0, cWing: true },
+  { label: "F1 Bulls Matte Spear", insp: "Formula Midnight Matte", base: "iracing-sprint-05", fin: "matte", ang: -24, sw: 0.10, pin: 2, asym: 0, curv: 0.10 },
+  { label: "FF1600 Club Twin", insp: "Ray FF1600 Festival", base: "racing-stripes", fin: "gloss", ang: 0, sw: 0.09, pin: 2, asym: 0, curv: 0 },
+  { label: "Formula Vee Retro Line", insp: "Formula Vee Classic", base: "jps-pinstripe", fin: "gloss", ang: 0, sw: 0.04, pin: 2, asym: 0, curv: 0.06 },
+];
+
+const SIM_12: RawSpec[] = [
+  { label: "iRacing Default #01 Works", insp: "Esquema Oficial Simulador (Placas Libres)", base: "iracing-works-01", fin: "gloss", ang: 22, sw: 0.08, pin: 2, asym: 0.42, curv: 0.10 },
+  { label: "iRacing Default #02 GT", insp: "Esquema Simulador GT3/GT4", base: "iracing-gt-02", fin: "gloss", ang: 28, sw: 0.09, pin: 2, asym: 0.46, curv: 0.12 },
+  { label: "iRacing Default #03 Enduro", insp: "Esquema Simulador Resistencia", base: "iracing-enduro-03", fin: "satin", ang: 32, sw: 0.10, pin: 2, asym: 0.50, curv: 0.08, rearC: true },
+  { label: "iRacing Default #04 Apex", insp: "Esquema Simulador Apex Split", base: "iracing-apex-04", fin: "gloss", ang: 36, sw: 0.10, pin: 2, asym: 0.54, curv: 0.10 },
+  { label: "iRacing Default #05 Sprint", insp: "Esquema Simulador Sprint", base: "iracing-sprint-05", fin: "gloss", ang: -30, sw: 0.11, pin: 2, asym: 0, curv: 0.12 },
+  { label: "iRacing Default #06 Blade", insp: "Esquema Simulador Blade", base: "iracing-blade-06", fin: "metallic", ang: 26, sw: 0.08, pin: 2, asym: 0.48, curv: 0.16 },
+  { label: "iRacing Default #07 Rally", insp: "Esquema Simulador Turismos/TCR", base: "iracing-rally-07", fin: "gloss", ang: 20, sw: 0.08, pin: 3, asym: 0.44, curv: 0.10 },
+  { label: "iRacing Default #08 Factory", insp: "Esquema Simulador Fábrica Limpia", base: "iracing-factory-08", fin: "gloss", ang: 14, sw: 0.05, pin: 2, asym: 0, curv: 0.08 },
+  { label: "iRacing Cup Dual Stripe", insp: "Esquema Predeterminado Porsche Cup", base: "racing-stripes", fin: "gloss", ang: 0, sw: 0.09, pin: 2, asym: 0, curv: 0 },
+  { label: "iRacing Prototype Nose", insp: "Esquema Predeterminado GTP/LMP2", base: "carbon-hood-roof", fin: "satin", ang: 24, sw: 0.08, pin: 2, asym: 0.46, curv: 0.12, cHood: true },
+  { label: "iRacing Formula Nose", insp: "Esquema Predeterminado Open Wheel", base: "chevron-works", fin: "gloss", ang: 18, sw: 0.07, pin: 2, asym: 0, curv: 0.14 },
+  { label: "iRacing Dazzle Test", insp: "Camuflaje de Pruebas Pre-Temporada", base: "dazzle-test", fin: "matte", ang: 40, sw: 0.10, pin: 1, asym: 0.50, curv: 0.06 },
+];
+
 function buildCatalog(): PatternRecipe116[] {
   const out: PatternRecipe116[] = [];
   let idx = 1;
@@ -215,6 +261,9 @@ function buildCatalog(): PatternRecipe116[] {
   pushGroup(GTWC_32, "gtwc", "gtwc");
   pushGroup(IMSA_32, "imsa", "imsa");
   pushGroup(WEC_26, "wec", "wec");
+  pushGroup(TOURING_12, "touring", "tcr");
+  pushGroup(FORMULA_12, "formula", "frm");
+  pushGroup(SIM_12, "sim", "sim");
   pushGroup(CLASSIC_26, "classic", "clas");
   return out;
 }
@@ -387,17 +436,79 @@ const PAT_IDB_NAME = "mmt_skins_patterns_feedback_v1";
 const PAT_IDB_STORE = "state";
 const PAT_IDB_KEY = "feedback_v1";
 
+export type PatternSortMode = "all" | "best" | "popular" | "recent";
+
 export interface PatternFeedbackState {
   favorites: string[];
   usageCounts: Record<string, number>;
+  exportCounts?: Record<string, number>;
+  lastUsedAt?: Record<string, number>;
   customRecipes: PatternRecipe116[];
 }
 
 const DEFAULT_FEEDBACK: PatternFeedbackState = {
   favorites: [],
   usageCounts: {},
+  exportCounts: {},
+  lastUsedAt: {},
   customRecipes: [],
 };
+
+/**
+ * 100% Local-First Quality Score (0..100) for automatic "Mejores / Top" detection:
+ * evaluates aero cut sharpness, pinstripe definition, carbon/contrast depth,
+ * active car category coherence, and manual ★ Top/favorite boost.
+ */
+export function computePatternQualityScore(
+  pat: PatternRecipe116,
+  activeCarCategory = "",
+  isFavorite = false,
+): number {
+  let score = 58;
+  // Balanced motorsport aero cut angle (12–38 deg)
+  const ang = Math.abs(pat.cutAngle || 0);
+  if (ang >= 12 && ang <= 38) score += 9;
+  else if (ang === 0 && pat.stripeWidth >= 0.05) score += 6;
+  // Crisp stripe weight & precision pinstripes
+  if (pat.stripeWidth >= 0.05 && pat.stripeWidth <= 0.11) score += 7;
+  if (pat.pinstripeCount >= 2) score += 7;
+  if (pat.pinstripeCount >= 3) score += 3;
+  // Aero depth accents (carbon hood/wing, rear contrast, asymmetric works split)
+  if (pat.carbonHood) score += 4;
+  if (pat.carbonWing) score += 3;
+  if (pat.rearContrast) score += 4;
+  if (pat.asymSplit > 0.25) score += 3;
+  // Active car series coherence boost
+  const catLow = activeCarCategory.toLowerCase();
+  if (
+    (catLow.includes("gt3") && (pat.cat === "gtwc" || pat.cat === "imsa")) ||
+    ((catLow.includes("gtp") || catLow.includes("lmp")) && (pat.cat === "wec" || pat.cat === "imsa")) ||
+    ((catLow.includes("fórmula") || catLow.includes("formula")) && pat.cat === "formula") ||
+    ((catLow.includes("tcr") || catLow.includes("producción") || catLow.includes("tour")) && pat.cat === "touring")
+  ) {
+    score += 7;
+  }
+  if (isFavorite) score += 18;
+  return Math.max(0, Math.min(100, Math.round(score)));
+}
+
+/**
+ * 100% Local-First Popularity Pattern Score based on IndexedDB usage frequency,
+ * .TGA exports, manual ★ favorites, cloned/mutated recipes, and style recurrence
+ * in the user's historical Megacarpeta.
+ */
+export function computePatternPopularityScore(
+  pat: PatternRecipe116,
+  feedback: PatternFeedbackState,
+  megaStyleCounts: Record<string, number> = {},
+): number {
+  const uses = feedback.usageCounts?.[pat.id] || 0;
+  const exports = feedback.exportCounts?.[pat.id] || 0;
+  const isFav = feedback.favorites.includes(pat.id);
+  const styleHits = (megaStyleCounts[pat.basePattern] || 0) + (megaStyleCounts[pat.finish] || 0) * 0.5;
+  const customBonus = pat.cat === "custom" ? 10 : 0;
+  return Math.round(uses * 14 + exports * 22 + (isFav ? 24 : 0) + styleHits * 3 + customBonus);
+}
 
 function openPatIdb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {

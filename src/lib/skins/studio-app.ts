@@ -27,13 +27,25 @@ import {
 import {
   PATTERNS_116_CATALOG,
   cloneOrMutatePatternRecipe,
+  computePatternPopularityScore,
+  computePatternQualityScore,
   loadPatternFeedbackState,
   renderPattern116Thumbnail,
   savePatternFeedbackState,
   type Pattern116Category,
   type PatternFeedbackState,
   type PatternRecipe116,
+  type PatternSortMode,
 } from "./patterns-110-catalog";
+import { scanLocalSkinFiles } from "./local-pattern-analyzer";
+import {
+  auditIracingPaintFolder,
+  calibrateUvAndAeroFromHistory,
+  loadAllMegavaultItems,
+  scanMegavaultFiles,
+  upsertMegavaultItem,
+  type MegavaultDesignItem,
+} from "./megavault-idb";
 import {
   generateFreeformRecipeFromPrompt,
   type FreeformVectorRecipe,
@@ -1102,6 +1114,8 @@ export function initSkinsStudio(): void {
     renderDecalEditor();
     renderPhotoGuide();
     updateExportValidation();
+    renderMegavaultGrid();
+    void refreshIracingPaintAudit();
   }
 
   // ───────────────────────────────────────────────────────────────────────────
@@ -1131,7 +1145,18 @@ export function initSkinsStudio(): void {
     state.pattern = pat.basePattern;
     state.psdPatternName = null;
     state.spec = { finish: pat.finish, ...finishDefaults(pat.finish) };
+    if (pat.suggestedPalette) {
+      state.palette = {
+        ...state.palette,
+        primary: pat.suggestedPalette.primary,
+        secondary: pat.suggestedPalette.secondary,
+        accent: pat.suggestedPalette.accent,
+        detail: pat.suggestedPalette.detail,
+      };
+    }
     patFeedback.usageCounts[pat.id] = (patFeedback.usageCounts[pat.id] || 0) + 1;
+    if (!patFeedback.lastUsedAt) patFeedback.lastUsedAt = {};
+    patFeedback.lastUsedAt[pat.id] = Date.now();
     void savePatternFeedbackState(patFeedback);
 
     const sel = byId<HTMLSelectElement>("skPatternSelect");
@@ -1142,16 +1167,40 @@ export function initSkinsStudio(): void {
     setStatus(`Patrón real aplicado: ${pat.label} (${pat.inspiration}) · Sin logos automáticos.`, "ok");
   }
 
+  let activePatternSort: PatternSortMode = "all";
+  document.querySelectorAll<HTMLButtonElement>("[data-pat-sort]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activePatternSort = (btn.dataset.patSort || "all") as PatternSortMode;
+      document.querySelectorAll<HTMLButtonElement>("[data-pat-sort]").forEach((b) =>
+        b.classList.toggle("is-active", b === btn),
+      );
+      renderPatternGallery();
+    });
+  });
+
+  function buildMegaStyleCounts(): Record<string, number> {
+    const counts: Record<string, number> = {};
+    for (const item of megavaultItems) {
+      if (item.recipe?.basePattern) {
+        counts[item.recipe.basePattern] = (counts[item.recipe.basePattern] || 0) + (item.isTop ? 2 : 1);
+      }
+      if (item.recipe?.finish) {
+        counts[item.recipe.finish] = (counts[item.recipe.finish] || 0) + 1;
+      }
+    }
+    return counts;
+  }
+
   function renderPatternGallery(): void {
     const host = byId<HTMLElement>("skPatternGallery");
     if (!host || host.classList.contains("sk-hidden")) return;
     const allPats = getAllPatterns116();
-    const countLbl = byId<HTMLElement>("skPat116CountLabel");
-    if (countLbl) countLbl.textContent = `${allPats.length} Patrones Reales`;
+    const activeCarCat = getCarById(state.carId)?.category || "";
+    const megaStyleCounts = buildMegaStyleCounts();
 
     const q = (byId<HTMLInputElement>("skPatternSearchInput")?.value || "").trim().toLowerCase();
     const favSet = new Set(patFeedback.favorites);
-    const filtered = allPats.filter((p) => {
+    let filtered = allPats.filter((p) => {
       if (activePatternCategory === "favs") {
         if (!favSet.has(p.id) && p.cat !== "custom") return false;
       } else if (activePatternCategory !== "all" && p.cat !== activePatternCategory) {
@@ -1161,8 +1210,35 @@ export function initSkinsStudio(): void {
       return true;
     });
 
-    if (activePatternCategory === "favs") {
+    const qScore = (p: PatternRecipe116) => computePatternQualityScore(p, activeCarCat, favSet.has(p.id));
+    const pScore = (p: PatternRecipe116) => computePatternPopularityScore(p, patFeedback, megaStyleCounts);
+
+    if (activePatternSort === "best") {
+      const topOnly = filtered.filter((p) => favSet.has(p.id) || qScore(p) >= 78);
+      filtered = (topOnly.length > 0 ? topOnly : filtered).sort((a, b) => qScore(b) - qScore(a));
+    } else if (activePatternSort === "popular") {
+      filtered.sort((a, b) => {
+        const diff = pScore(b) - pScore(a);
+        return diff !== 0 ? diff : qScore(b) - qScore(a);
+      });
+    } else if (activePatternSort === "recent") {
+      filtered.sort((a, b) => {
+        const ta = (patFeedback.lastUsedAt?.[a.id] || 0) + (a.cat === "custom" ? 1e12 : 0);
+        const tb = (patFeedback.lastUsedAt?.[b.id] || 0) + (b.cat === "custom" ? 1e12 : 0);
+        return tb - ta;
+      });
+    } else if (activePatternCategory === "favs") {
       filtered.sort((a, b) => (patFeedback.usageCounts[b.id] || 0) - (patFeedback.usageCounts[a.id] || 0));
+    }
+
+    const countLbl = byId<HTMLElement>("skPat116CountLabel");
+    if (countLbl) {
+      countLbl.textContent =
+        activePatternSort === "best"
+          ? `${filtered.length} Mejores (de ${allPats.length})`
+          : activePatternSort === "popular"
+            ? `${filtered.length} Populares (de ${allPats.length})`
+            : `${filtered.length}/${allPats.length} Patrones`;
     }
 
     if (patThumbObserver) {
@@ -1204,8 +1280,11 @@ export function initSkinsStudio(): void {
       btn.type = "button";
       btn.className = `sk-pattern-card${!usingPsdPattern && activeId === p.id ? " is-active" : ""}`;
       btn.dataset.pat116Id = p.id;
-      btn.title = `${p.label} · Ref: ${p.inspiration} (${p.finish})`;
-      const starPrefix = favSet.has(p.id) ? "★ " : "";
+      const qs = qScore(p);
+      const ps = pScore(p);
+      const uses = patFeedback.usageCounts[p.id] || 0;
+      btn.title = `${p.label} · Ref: ${p.inspiration} (${p.finish}) · Calidad ${qs}/100 · Popularidad ${ps} (${uses} usos)`;
+      const starPrefix = favSet.has(p.id) ? "★ " : activePatternSort === "best" ? `★${qs} ` : activePatternSort === "popular" && ps > 0 ? `🔥${ps} ` : "";
       const c = document.createElement("canvas");
       c.width = 80;
       c.height = 44;
@@ -1263,6 +1342,69 @@ export function initSkinsStudio(): void {
     patFeedback.customRecipes.unshift(mutated);
     void savePatternFeedbackState(patFeedback);
     applyPattern116(mutated);
+  });
+
+  // 100% Local-First Skin Folder / Files Analyzer (.tga / .png / .psd) -> Original Vector Recipes in IndexedDB
+  async function handleLocalSkinStyleScan(files: File[]): Promise<void> {
+    if (!files.length) return;
+    setStatus(`Analizando estilos de ${files.length} diseño(s) en local (sin copiar archivos)...`);
+    const generated = await scanLocalSkinFiles(files, patFeedback.customRecipes.length, (done, total) => {
+      if (done === 1 || done % 5 === 0 || done === total) {
+        setStatus(`Extrayendo paletas y trazos vectoriales (${done}/${total})...`);
+      }
+    });
+    if (generated.length === 0) {
+      setStatus("No se encontraron archivos .tga, .png o .psd válidos en la selección.", "err");
+      return;
+    }
+    const existingInsp = new Set(patFeedback.customRecipes.map((r) => r.inspiration));
+    const uniqueNew = generated.filter((r) => !existingInsp.has(r.inspiration));
+    patFeedback.customRecipes = [...uniqueNew, ...patFeedback.customRecipes];
+    await savePatternFeedbackState(patFeedback);
+    activePatternCategory = "favs";
+    document.querySelectorAll<HTMLButtonElement>("[data-pat-cat]").forEach((b) => {
+      b.classList.toggle("is-active", b.dataset.patCat === "favs");
+    });
+    applyPattern116(uniqueNew[0] || generated[0]);
+    setStatus(
+      `${uniqueNew.length} nueva(s) recetas vectoriales originales guardadas en IndexedDB (0 archivos copiados).`,
+      "ok",
+    );
+  }
+
+  byId<HTMLButtonElement>("skPatAnalyzeFolderBtn")?.addEventListener("click", async () => {
+    const picker = (window as unknown as { showDirectoryPicker?: (o?: { mode?: string }) => Promise<FileSystemDirectoryHandle> })
+      .showDirectoryPicker;
+    if (typeof picker === "function") {
+      try {
+        const dir = await picker({ mode: "read" });
+        const collected: File[] = [];
+        const walkDir = async (handle: FileSystemDirectoryHandle, depth = 0) => {
+          if (depth > 3 || collected.length >= 80) return;
+          for await (const [, entry] of (handle as unknown as { entries(): AsyncIterable<[string, FileSystemHandle]> }).entries()) {
+            if (entry.kind === "file" && /\.(tga|png|psd|webp|jpg|jpeg)$/i.test(entry.name)) {
+              collected.push(await (entry as FileSystemFileHandle).getFile());
+              if (collected.length >= 80) break;
+            } else if (entry.kind === "directory") {
+              await walkDir(entry as FileSystemDirectoryHandle, depth + 1);
+            }
+          }
+        };
+        await walkDir(dir);
+        await handleLocalSkinStyleScan(collected);
+        return;
+      } catch (err) {
+        if ((err as DOMException)?.name === "AbortError") return;
+      }
+    }
+    byId<HTMLInputElement>("skPatAnalyzeInput")?.click();
+  });
+
+  byId<HTMLInputElement>("skPatAnalyzeInput")?.addEventListener("change", async (e) => {
+    const input = e.currentTarget as HTMLInputElement;
+    const files = Array.from(input.files || []);
+    input.value = "";
+    await handleLocalSkinStyleScan(files);
   });
 
   byId<HTMLButtonElement>("skPatExportJsonBtn")?.addEventListener("click", () => {
@@ -5273,49 +5415,328 @@ export function initSkinsStudio(): void {
   });
 
   // Direct Live Bridge to Documents\iRacing\paint\<car>\ for instant Ctrl+R 3D preview in iRacing
-  let iracingPaintDirHandle: any = null;
+  let iracingPaintDirHandle: FileSystemDirectoryHandle | null = null;
   const linkDirBtn = byId<HTMLButtonElement>("skLinkIracingDirBtn");
   const sendLiveBtn = byId<HTMLButtonElement>("skSendLiveIracingBtn");
   const dirStatusEl = byId<HTMLElement>("skIracingDirStatus");
 
+  async function refreshIracingPaintAudit(): Promise<void> {
+    if (!iracingPaintDirHandle || !dirStatusEl) return;
+    const car = getCarById(state.carId);
+    const audit = await auditIracingPaintFolder(iracingPaintDirHandle, car.iracingFolder);
+    const parts: string[] = [`Carpeta: <strong>${escapeHtml(iracingPaintDirHandle.name)}/${escapeHtml(audit.carSlug)}/</strong>`];
+    if (audit.detectedCustomerId) {
+      parts.push(`ID: <strong>${escapeHtml(audit.detectedCustomerId)}</strong>`);
+      if (!state.customerId || state.customerId === "994512" || state.customerId === "123456") {
+        state.customerId = audit.detectedCustomerId;
+        const cidIn = byId<HTMLInputElement>("skCustomerId");
+        if (cidIn) cidIn.value = audit.detectedCustomerId;
+        updateExportValidation();
+      }
+    }
+    if (audit.detectedResolution) {
+      parts.push(`Res: <strong>${audit.detectedResolution}px</strong>`);
+      if (state.resolution !== audit.detectedResolution) {
+        parts.push(`(sugerido ${audit.detectedResolution === 4096 ? "4K" : "2K"})`);
+      }
+    }
+    if (audit.hasDiffuse || audit.hasSpec) {
+      parts.push(`${audit.hasDiffuse ? "TGA✓" : ""} ${audit.hasSpec ? "Spec✓" : ""}`.trim());
+    }
+    dirStatusEl.innerHTML = `${parts.join(" · ")} — Pulsa <strong>Enviar</strong> y <strong>Ctrl+R</strong> en iRacing.`;
+  }
+
   linkDirBtn?.addEventListener("click", async () => {
-    const picker = (window as any).showDirectoryPicker;
+    const picker = (window as unknown as { showDirectoryPicker?: (o?: { mode?: string }) => Promise<FileSystemDirectoryHandle> })
+      .showDirectoryPicker;
     if (typeof picker !== "function") {
-      setStatus("Tu navegador no soporta File System Access API (usa Chrome o Edge).", "err");
+      setStatus("Tu navegador no soporta File System Access API: 'Enviar / Descargar' usará descarga directa.", "neutral");
       return;
     }
     try {
       iracingPaintDirHandle = await picker({ mode: "readwrite" });
-      if (sendLiveBtn) sendLiveBtn.disabled = false;
-      if (dirStatusEl) {
-        dirStatusEl.innerHTML = `Carpeta vinculada: <strong style="color:#34d399">${escapeHtml(iracingPaintDirHandle.name)}</strong> · Pulsa <strong>Enviar a iRacing</strong> y luego <strong>Ctrl+R</strong> en el simulador.`;
-      }
-      setStatus(`Carpeta vinculada (${iracingPaintDirHandle.name}). Listo para Ctrl+R en vivo.`, "ok");
+      await refreshIracingPaintAudit();
+      setStatus(`Carpeta iRacing vinculada (${iracingPaintDirHandle.name}). Listo para Ctrl+R en vivo.`, "ok");
     } catch {}
   });
 
   sendLiveBtn?.addEventListener("click", async () => {
-    if (!iracingPaintDirHandle) {
-      setStatus("Vincula primero tu carpeta Documents\\iRacing\\paint\\.", "err");
-      return;
-    }
     sendLiveBtn.disabled = true;
     try {
       const car = getCarById(state.carId);
-      const written = await exportDirectToIracingFolder(
-        iracingPaintDirHandle,
-        car,
-        state,
-        (m) => setStatus(m),
-        loadedTemplate?.partsOverlayCanvas,
-        getActivePsdPatternCanvas(),
-      );
-      setStatus(`Guardados ${written.join(", ")} en paint\\${car.iracingFolder}\\ — ¡Pulsa Ctrl+R en iRacing!`, "ok");
+      if (iracingPaintDirHandle) {
+        const written = await exportDirectToIracingFolder(
+          iracingPaintDirHandle,
+          car,
+          state,
+          (m) => setStatus(m),
+          loadedTemplate?.partsOverlayCanvas,
+          getActivePsdPatternCanvas(),
+        );
+        await refreshIracingPaintAudit();
+        setStatus(`Guardados ${written.join(", ")} en paint\\${car.iracingFolder}\\ — ¡Pulsa Ctrl+R en iRacing!`, "ok");
+      } else {
+        const fn = await exportSingleDiffuseTga(state, (m) => setStatus(m), loadedTemplate?.partsOverlayCanvas, getActivePsdPatternCanvas());
+        setStatus(`Descarga directa completada: ${fn} (cópialo a paint\\${car.iracingFolder}\\ y pulsa Ctrl+R).`, "ok");
+      }
     } catch (err) {
       setStatus(err instanceof Error ? err.message : "Error escribiendo en carpeta iRacing", "err");
     } finally {
       sendLiveBtn.disabled = false;
     }
+  });
+
+  // ─── Megacarpeta de Recolección por Coche (100% Local-First en IndexedDB) ───
+  let megavaultItems: MegavaultDesignItem[] = [];
+
+  function renderMegavaultGrid(): void {
+    const grid = byId<HTMLElement>("skMegaGrid");
+    const countLbl = byId<HTMLElement>("skMegaCountLabel");
+    const filterVal = byId<HTMLSelectElement>("skMegaCarFilter")?.value || "all";
+    const sortVal = (byId<HTMLSelectElement>("skMegaSortSelect")?.value || "all") as PatternSortMode;
+    if (!grid) return;
+
+    const activeSlug = getCarById(state.carId).iracingFolder.toLowerCase();
+    const carFreq: Record<string, number> = {};
+    const styleFreq: Record<string, number> = {};
+    for (const it of megavaultItems) {
+      const cs = it.carSlug.toLowerCase();
+      carFreq[cs] = (carFreq[cs] || 0) + 1;
+      if (it.recipe?.basePattern) styleFreq[it.recipe.basePattern] = (styleFreq[it.recipe.basePattern] || 0) + 1;
+    }
+
+    const megaQuality = (it: MegavaultDesignItem): number => {
+      let s = 55;
+      if (it.isTop) s += 28;
+      if ((it.width || 0) >= 2048) s += 10;
+      if (it.recipe) s += 8;
+      if (it.carSlug.toLowerCase() === activeSlug) s += 6;
+      return Math.min(100, s);
+    };
+    const megaPopularity = (it: MegavaultDesignItem): number => {
+      const cf = carFreq[it.carSlug.toLowerCase()] || 0;
+      const sf = it.recipe?.basePattern ? (styleFreq[it.recipe.basePattern] || 0) : 0;
+      const patUse = it.recipe?.id ? (patFeedback.usageCounts[it.recipe.id] || 0) : 0;
+      return (it.uses || 0) * 15 + (it.isTop ? 25 : 0) + cf * 3 + sf * 5 + patUse * 12;
+    };
+
+    const visible = megavaultItems.filter((item) => {
+      if (filterVal === "top") return item.isTop || megaQuality(item) >= 75;
+      if (filterVal === "active") return item.carSlug.toLowerCase() === activeSlug;
+      return true;
+    });
+
+    if (sortVal === "best") {
+      visible.sort((a, b) => megaQuality(b) - megaQuality(a));
+    } else if (sortVal === "popular" || filterVal === "popular") {
+      visible.sort((a, b) => megaPopularity(b) - megaPopularity(a) || megaQuality(b) - megaQuality(a));
+    } else if (sortVal === "recent") {
+      visible.sort((a, b) => String(b.id || "").localeCompare(String(a.id || "")));
+    }
+
+    if (countLbl) {
+      countLbl.textContent = `${visible.length}/${megavaultItems.length} diseños`;
+    }
+    if (visible.length === 0) {
+      grid.innerHTML = `<div class="sk-help" style="grid-column:1/-1;margin:0;font-size:10px;">Sin diseños indexados para este filtro. Pulsa <strong>Indexar Megacarpeta</strong> o arrastra una carpeta aquí.</div>`;
+      return;
+    }
+
+    grid.innerHTML = visible
+      .map(
+        (item) => {
+          const qs = megaQuality(item);
+          const ps = megaPopularity(item);
+          const badge = sortVal === "popular" ? `🔥 ${ps}` : `★ ${qs}`;
+          return `
+        <div class="sk-shot-card" style="padding:5px;display:flex;flex-direction:column;gap:4px;border-color:${item.isTop ? "rgba(250,204,21,0.55)" : "rgba(255,255,255,0.1)"};">
+          ${item.thumbDataUrl ? `<img src="${item.thumbDataUrl}" alt="${escapeHtml(item.fileName)}" loading="lazy" decoding="async" style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:4px;background:#090d14;" />` : `<div style="width:100%;aspect-ratio:1/1;border-radius:4px;background:#090d14;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--sk-accent);">.mmtskin</div>`}
+          <div style="font-size:9.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${escapeHtml(item.fileName)} · Calidad ${qs}/100 · Popularidad ${ps}">${escapeHtml(item.fileName)}</div>
+          <div style="font-size:8.5px;color:var(--sk-muted);">${escapeHtml(item.carSlug)} · ${badge}${item.width ? ` · ${item.width}px` : ""}</div>
+          <div class="sk-row" style="gap:3px;">
+            <button type="button" data-mega-top="${escapeHtml(item.id)}" class="sk-btn sk-btn-sm" style="flex:1;padding:2px 4px;font-size:9px;${item.isTop ? "color:#fcd34d;border-color:rgba(250,204,21,0.5);" : ""}">${item.isTop ? "★ Top" : "☆ Top"}</button>
+            ${item.recipe ? `<button type="button" data-mega-inspire="${escapeHtml(item.id)}" class="sk-btn sk-btn-sm sk-btn-primary" style="flex:1;padding:2px 4px;font-size:9px;">Inspirar</button>` : ""}
+            ${item.mmtskinJson ? `<button type="button" data-mega-load="${escapeHtml(item.id)}" class="sk-btn sk-btn-sm" style="flex:1;padding:2px 4px;font-size:9px;">Cargar</button>` : ""}
+          </div>
+        </div>`;
+        },
+      )
+      .join("");
+  }
+
+  void loadAllMegavaultItems().then((items) => {
+    megavaultItems = items;
+    renderMegavaultGrid();
+    renderPatternGallery();
+  });
+
+  byId<HTMLSelectElement>("skMegaCarFilter")?.addEventListener("change", () => renderMegavaultGrid());
+  byId<HTMLSelectElement>("skMegaSortSelect")?.addEventListener("change", () => renderMegavaultGrid());
+
+  async function processMegavaultBatch(files: File[]): Promise<void> {
+    if (!files.length) return;
+    setStatus(`Indexando ${files.length} archivo(s) en Megacarpeta local...`);
+    const added = await scanMegavaultFiles(files, state.carId, patFeedback.customRecipes.length, (done, total) => {
+      if (done === 1 || done % 8 === 0 || done === total) {
+        setStatus(`Indexando Megacarpeta por coche (${done}/${total})...`);
+      }
+    });
+    megavaultItems = await loadAllMegavaultItems();
+    renderMegavaultGrid();
+    setStatus(`Megacarpeta actualizada: ${added.length} diseño(s) indexados en IndexedDB (0 subidas externas).`, "ok");
+  }
+
+  byId<HTMLButtonElement>("skMegaScanBtn")?.addEventListener("click", async () => {
+    const picker = (window as unknown as { showDirectoryPicker?: (o?: { mode?: string }) => Promise<FileSystemDirectoryHandle> })
+      .showDirectoryPicker;
+    if (typeof picker === "function") {
+      try {
+        const dir = await picker({ mode: "read" });
+        const collected: File[] = [];
+        const walk = async (handle: FileSystemDirectoryHandle, relPrefix = "", depth = 0) => {
+          if (depth > 4 || collected.length >= 120) return;
+          for await (const [, entry] of (handle as unknown as { entries(): AsyncIterable<[string, FileSystemHandle]> }).entries()) {
+            const rel = relPrefix ? `${relPrefix}/${entry.name}` : entry.name;
+            if (entry.kind === "file" && /\.(tga|png|psd|webp|jpg|jpeg|json)$/i.test(entry.name)) {
+              const f = await (entry as FileSystemFileHandle).getFile();
+              Object.defineProperty(f, "webkitRelativePath", { value: rel, configurable: true });
+              collected.push(f);
+              if (collected.length >= 120) break;
+            } else if (entry.kind === "directory") {
+              await walk(entry as FileSystemDirectoryHandle, rel, depth + 1);
+            }
+          }
+        };
+        await walk(dir, dir.name);
+        await processMegavaultBatch(collected);
+        return;
+      } catch (err) {
+        if ((err as DOMException)?.name === "AbortError") return;
+      }
+    }
+    byId<HTMLInputElement>("skMegaScanInput")?.click();
+  });
+
+  byId<HTMLInputElement>("skMegaScanInput")?.addEventListener("change", async (e) => {
+    const input = e.currentTarget as HTMLInputElement;
+    const files = Array.from(input.files || []);
+    input.value = "";
+    await processMegavaultBatch(files);
+  });
+
+  const megaDrop = byId<HTMLElement>("skMegaDropZone");
+  megaDrop?.addEventListener("dragover", (e) => {
+    e.preventDefault();
+  });
+  megaDrop?.addEventListener("drop", async (e) => {
+    e.preventDefault();
+    const files = Array.from(e.dataTransfer?.files || []);
+    if (files.length > 0) await processMegavaultBatch(files);
+  });
+
+  byId<HTMLElement>("skMegaGrid")?.addEventListener("click", async (e) => {
+    const target = e.target as HTMLElement;
+    const topBtn = target.closest<HTMLButtonElement>("[data-mega-top]");
+    if (topBtn) {
+      const item = megavaultItems.find((i) => i.id === topBtn.dataset.megaTop);
+      if (item) {
+        item.isTop = !item.isTop;
+        await upsertMegavaultItem(item);
+        renderMegavaultGrid();
+      }
+      return;
+    }
+    const inspireBtn = target.closest<HTMLButtonElement>("[data-mega-inspire]");
+    if (inspireBtn) {
+      const item = megavaultItems.find((i) => i.id === inspireBtn.dataset.megaInspire);
+      if (item?.recipe) {
+        item.uses = (item.uses || 0) + 1;
+        await upsertMegavaultItem(item);
+        const exists = patFeedback.customRecipes.some((r) => r.id === item.recipe!.id);
+        if (!exists) {
+          patFeedback.customRecipes.unshift(item.recipe);
+          await savePatternFeedbackState(patFeedback);
+        }
+        applyPattern116(item.recipe);
+        renderMegavaultGrid();
+        setStatus(`Receta vectorial original generada desde ${item.fileName} (${item.carSlug}).`, "ok");
+      }
+      return;
+    }
+    const loadBtn = target.closest<HTMLButtonElement>("[data-mega-load]");
+    if (loadBtn) {
+      const item = megavaultItems.find((i) => i.id === loadBtn.dataset.megaLoad);
+      if (item?.mmtskinJson) {
+        try {
+          const parsed = JSON.parse(item.mmtskinJson);
+          if (parsed && parsed.palette && parsed.zones) {
+            item.uses = (item.uses || 0) + 1;
+            await upsertMegavaultItem(item);
+            state = parsed;
+            syncControlsFromState();
+            scheduleRender();
+            setStatus(`Proyecto cargado desde Megacarpeta: ${item.fileName}`, "ok");
+          }
+        } catch {}
+      }
+    }
+  });
+
+  byId<HTMLButtonElement>("skMegaExportTopBtn")?.addEventListener("click", () => {
+    const tops = megavaultItems.filter((i) => i.isTop);
+    const list = tops.length > 0 ? tops : megavaultItems;
+    const grouped: Record<string, Array<{ fileName: string; fileType: string; width?: number; iracingCustomerId?: string; recipe?: PatternRecipe116 }>> = {};
+    for (const item of list) {
+      if (!grouped[item.carSlug]) grouped[item.carSlug] = [];
+      grouped[item.carSlug].push({
+        fileName: item.fileName,
+        fileType: item.fileType,
+        width: item.width,
+        iracingCustomerId: item.iracingCustomerId,
+        recipe: item.recipe,
+      });
+    }
+    const blob = new Blob([JSON.stringify({ schema: "mmt-megavault-top-v1", exportedAt: new Date().toISOString(), cars: grouped }, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `mmt-megavault-top-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    setStatus(`Respaldo Top exportado (${list.length} diseños en ${Object.keys(grouped).length} coche(s)).`, "ok");
+  });
+
+  byId<HTMLButtonElement>("skMegaCalibrateUvBtn")?.addEventListener("click", async () => {
+    const car = getCarById(state.carId);
+    const { calibratedZones, masterRecipe, sampleCount } = calibrateUvAndAeroFromHistory(
+      megavaultItems,
+      car.iracingFolder,
+      state.zones,
+    );
+    state.zones = calibratedZones;
+    saveLocalCalibration(car.iracingFolder, state.zones);
+    glEngine.setCategory(mapCategoryStringToBody(car.category));
+    glEngine.updateZones(state.zones);
+
+    if (masterRecipe) {
+      patFeedback.customRecipes = [
+        masterRecipe,
+        ...patFeedback.customRecipes.filter((r) => !r.id.startsWith(`p116-hist-${car.iracingFolder}`)),
+      ];
+      await savePatternFeedbackState(patFeedback);
+      applyPattern116(masterRecipe);
+    } else {
+      syncControlsFromState();
+      scheduleRender();
+    }
+
+    const diag = glEngine.verifyUvAndAeroCalibration();
+    setStatus(
+      `Calibración UV + 3D (${diag.category.toUpperCase()} · TEXCOORD_0 ${diag.texcoordValid ? "OK" : "Speedform"} · ratio ${diag.aspectRatio}:1) · ${sampleCount} skin(s) históricas analizadas.`,
+      "ok",
+    );
   });
 
   // ─── Muntrume Motorsport (MMT) Team Presets, Click-to-Slot Sponsors & Fleet JSON ───
