@@ -2655,13 +2655,24 @@ export function initSkinsStudio(): void {
     }
   };
 
-  byId<HTMLButtonElement>("skOpenSponsorsModalBtn")?.addEventListener("click", async () => {
+  const openSponsorsModalWithCategory = async (cat: SponsorSeriesOrigin | "all") => {
     if (!sponsorLogosLoaded) {
       sponsorLogoMap = await loadAllSponsorLogosFromIdb();
       sponsorLogosLoaded = true;
     }
+    activeSponsorSeries = cat;
+    document.querySelectorAll<HTMLButtonElement>("[data-sponsor-cat]").forEach((b) =>
+      b.classList.toggle("sk-btn-primary", (b.dataset.sponsorCat || "all") === cat),
+    );
     renderSponsorsCheckboxGrid();
     sponsorsModal?.classList.remove("sk-hidden");
+  };
+
+  byId<HTMLButtonElement>("skOpenSponsorsModalBtn")?.addEventListener("click", () => {
+    void openSponsorsModalWithCategory("all");
+  });
+  byId<HTMLButtonElement>("skOpenImsaLogosBtn")?.addEventListener("click", () => {
+    void openSponsorsModalWithCategory("IMSA");
   });
   byId<HTMLButtonElement>("skCloseSponsorsModalBtn")?.addEventListener("click", () => {
     sponsorsModal?.classList.add("sk-hidden");

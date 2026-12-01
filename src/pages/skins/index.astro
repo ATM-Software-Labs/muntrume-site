@@ -744,9 +744,14 @@ const skinsSeoSchema = {
           </div>
 
           <!-- Quick Action Row -->
-          <button type="button" id="skOpenSponsorsModalBtn" class="sk-btn sk-btn-primary sk-btn-sm" style="width:100%;">
-            ✓ Sponsors y Marcas (128 marcas · Local)
-          </button>
+          <div class="sk-row" style="gap:5px;">
+            <button type="button" id="skOpenSponsorsModalBtn" class="sk-btn sk-btn-primary sk-btn-sm" style="flex:1;">
+              ✓ Sponsors y Marcas (133 · Worker)
+            </button>
+            <button type="button" id="skOpenImsaLogosBtn" class="sk-btn sk-btn-sm" style="white-space:nowrap;border-color:rgba(239,68,68,0.45);color:#fca5a5;" title="Abrir catálogo filtrado en logos manuales de IMSA (sin recuadros blancos)">
+              + Logos IMSA
+            </button>
+          </div>
           <div class="sk-finish-grid">
             <button type="button" id="skQuickAddMmtLogoBtn" class="sk-btn sk-btn-sm">+ Logo MMT</button>
             <button type="button" id="skQuickAddWebBtn" class="sk-btn sk-btn-sm">+ muntru.me</button>
@@ -1055,7 +1060,7 @@ const skinsSeoSchema = {
 
   <script>
     import { initSkinsStudio } from "../../lib/skins/studio-app";
-    const APP_BUILD_VERSION = "mmt-skins-2026-12-01-v17";
+    const APP_BUILD_VERSION = "mmt-skins-2026-12-01-v18";
     try {
       const prevVer = localStorage.getItem("sk_app_build_version");
       if (prevVer && prevVer !== APP_BUILD_VERSION && !sessionStorage.getItem("sk_ver_reloaded")) {

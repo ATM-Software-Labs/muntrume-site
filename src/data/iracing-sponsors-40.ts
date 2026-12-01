@@ -62,7 +62,12 @@ export const IRACING_SPONSORS_40: IracingSponsor40Item[] = [
   { id: "ir-trakracer", name: "Trak Racer", seriesOrigin: "iRacing", suggestedZone: "leftSide", mirrorSides: true, defaultScale: 0.14 },
   { id: "ir-coachdave", name: "Coach Dave Academy", seriesOrigin: "iRacing", suggestedZone: "rearBumper", defaultScale: 0.14 },
 
-  // ── 3. IMSA (imsa.com/partners) ───────────────────────────────────────────────
+  // ── 3. IMSA (imsa.com/partners + distintivos manuales IMSA sin recuadro blanco) ──
+  { id: "imsa-official", name: "IMSA Oficial", seriesOrigin: "IMSA", suggestedZone: "leftSide", mirrorSides: true, defaultScale: 0.14 },
+  { id: "imsa-gtp", name: "IMSA GTP", seriesOrigin: "IMSA", suggestedZone: "leftSide", mirrorSides: true, defaultScale: 0.14 },
+  { id: "imsa-gtd-pro", name: "IMSA GTD PRO", seriesOrigin: "IMSA", suggestedZone: "leftSide", mirrorSides: true, defaultScale: 0.14 },
+  { id: "imsa-gtd", name: "IMSA GTD", seriesOrigin: "IMSA", suggestedZone: "leftSide", mirrorSides: true, defaultScale: 0.14 },
+  { id: "imsa-lmp2", name: "IMSA LMP2", seriesOrigin: "IMSA", suggestedZone: "leftSide", mirrorSides: true, defaultScale: 0.14 },
   { id: "imsa-weathertech", name: "WeatherTech", seriesOrigin: "IMSA", suggestedZone: "hood", defaultScale: 0.16 },
   { id: "imsa-michelin", name: "Michelin", seriesOrigin: "IMSA", suggestedZone: "frontBumper", mirrorSides: true, defaultScale: 0.13 },
   { id: "imsa-vpracing", name: "VP Racing", seriesOrigin: "IMSA", suggestedZone: "leftSide", mirrorSides: true, defaultScale: 0.13 },
