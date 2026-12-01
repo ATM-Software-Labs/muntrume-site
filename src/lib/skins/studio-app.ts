@@ -80,9 +80,13 @@ import {
 } from "./team-presets";
 import { getCarSeriesProfile } from "./series-kits";
 import {
+  collectFilesFromDirectoryHandle,
+  generateVector1To1KitDataUrl,
   getLocalKitForCar,
   getLocalKitsSummary,
   indexLocalFolderFiles,
+  loadLocalKitsDirHandle,
+  saveLocalKitsDirHandle,
   type LocalKitLayerKey,
 } from "./local-kits-idb";
 import {
@@ -4408,25 +4412,21 @@ export function initSkinsStudio(): void {
 
       const kit = officialKits[state.carId] || officialKits[slug];
       // Priority 1: Real 1:1 UV file from user's local IndexedDB folder (iRacing-Skins-Plantillas)
-      // Priority 2: Official 1:1 UV kit layer from authenticated manifest (manual click only)
-      const realUrl = activeLocalKitLayers[layerKey] || kit?.layers?.[layerKey];
-
-      if (!realUrl) {
-        const msg = `Falta el archivo UV 1:1 "${label}" para ${car.name}: pulsa "📁 Cargar Carpeta de Plantillas y Decals" y selecciona iRacing-Skins-Plantillas.`;
-        if (statusEl) {
-          statusEl.textContent = msg;
-          statusEl.style.color = "#fbbf24";
-        }
-        setStatus(msg, "neutral");
-        byId<HTMLElement>("skOfficialKitDropZone")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        return;
-      }
+      // Priority 2: Official 1:1 UV kit layer from authenticated manifest
+      // Priority 3: Integrated 1:1 calibrated vector fallback (ZERO blocking missing-file errors!)
+      const localRealUrl = activeLocalKitLayers[layerKey];
+      const remoteUrl = kit?.layers?.[layerKey];
+      const usedVectorFallback = !localRealUrl && !remoteUrl;
+      const resolvedUrl =
+        localRealUrl ||
+        remoteUrl ||
+        generateVector1To1KitDataUrl(layerKey, car.name, car.brand, state.zones, car.category);
 
       const layer: DecalLayer = {
         id: layerId,
         name: `${label} 1:1 (${car.name})`,
         kind: "custom",
-        dataUrl: realUrl,
+        dataUrl: resolvedUrl,
         color: "#ffffff",
         x: 0.5,
         y: 0.5,
@@ -4443,7 +4443,9 @@ export function initSkinsStudio(): void {
       renderDecalEditor();
       syncOfficialKitUiForCar(state.carId);
       scheduleRender();
-      const okMsg = `✓ "${label}" (1:1 UV) aplicado al milímetro sobre ${car.name}.`;
+      const okMsg = usedVectorFallback
+        ? `✓ "${label}" (1:1 vectorial calibrado) aplicado sobre ${car.name} · Sustituible al cargar tu carpeta local.`
+        : `✓ "${label}" (archivo 1:1 real) aplicado al milímetro sobre ${car.name}.`;
       if (statusEl) {
         statusEl.textContent = okMsg;
         statusEl.style.color = "#6ee7b7";
@@ -4482,7 +4484,32 @@ export function initSkinsStudio(): void {
     );
   };
 
-  byId<HTMLButtonElement>("skLoadLocalKitsFolderBtn")?.addEventListener("click", () => {
+  // Restore saved FileSystemDirectoryHandle info on startup (zero re-selection friction!)
+  void loadLocalKitsDirHandle().then(async (savedDir) => {
+    if (!savedDir) return;
+    const badge = byId<HTMLElement>("skLocalKitsBadge");
+    const sum = await getLocalKitsSummary();
+    if (badge && sum.layers > 0) {
+      badge.textContent = `✓ Carpeta "${savedDir.name}" vinculada · ${sum.cars} coches · ${sum.layers} capas 1:1 en IndexedDB`;
+      badge.style.color = "#6ee7b7";
+    }
+  });
+
+  byId<HTMLButtonElement>("skLoadLocalKitsFolderBtn")?.addEventListener("click", async () => {
+    const picker = (window as unknown as { showDirectoryPicker?: (o?: { mode?: string }) => Promise<FileSystemDirectoryHandle> })
+      .showDirectoryPicker;
+    if (typeof picker === "function") {
+      try {
+        const dirHandle = await picker({ mode: "read" });
+        await saveLocalKitsDirHandle(dirHandle);
+        setStatus(`Leyendo carpeta "${dirHandle.name}" y guardando permiso en IndexedDB...`, "neutral");
+        const collected = await collectFilesFromDirectoryHandle(dirHandle);
+        await handleLocalKitsFiles(collected);
+        return;
+      } catch (err) {
+        if ((err as Error)?.name === "AbortError") return;
+      }
+    }
     localKitsInput?.click();
   });
   localKitsInput?.addEventListener("change", () => {
