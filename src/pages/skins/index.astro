@@ -499,28 +499,28 @@ const skinsSeoSchema = {
         </div>
       </section>
 
-      <!-- RIGHT COLUMN (294px): 6 Exclusive Symmetrical Tabs (Pintura | Capas | Acabado | IA | Equipo | Export) -->
+      <!-- RIGHT COLUMN (294px): Ordered 6-Step Workflow (Pintura -> IA -> Acabado -> Equipo -> Logos -> Export) -->
       <aside class="sk-inspector">
         <div class="sk-tabs" role="tablist" aria-label="Secciones del editor">
           <button type="button" class="sk-tab is-active" data-right-tab="design">
             <svg class="sk-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16c3.3 0 6-2.7 6-6 0-4.9-4.5-8.6-10-8.6z"/></svg>
             Pintura
           </button>
-          <button type="button" class="sk-tab" data-right-tab="decals">
-            <svg class="sk-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-            Capas
+          <button type="button" class="sk-tab" data-right-tab="gemini">
+            <svg class="sk-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 0 1 4 4v1h1a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3h-1v2a4 4 0 0 1-8 0v-2H7a3 3 0 0 1-3-3v-3a3 3 0 0 1 3-3h1V6a4 4 0 0 1 4-4z"/><circle cx="9.5" cy="11.5" r="1"/><circle cx="14.5" cy="11.5" r="1"/></svg>
+            IA
           </button>
           <button type="button" class="sk-tab" data-right-tab="finish">
             <svg class="sk-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg>
             Acabado
           </button>
-          <button type="button" class="sk-tab" data-right-tab="gemini">
-            <svg class="sk-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 0 1 4 4v1h1a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3h-1v2a4 4 0 0 1-8 0v-2H7a3 3 0 0 1-3-3v-3a3 3 0 0 1 3-3h1V6a4 4 0 0 1 4-4z"/><circle cx="9.5" cy="11.5" r="1"/><circle cx="14.5" cy="11.5" r="1"/></svg>
-            IA
-          </button>
           <button type="button" class="sk-tab" data-right-tab="team">
             <svg class="sk-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L4 5v6c0 5.25 3.4 9.74 8 11 4.6-1.26 8-5.75 8-11V5l-8-3z"/></svg>
             Equipo
+          </button>
+          <button type="button" class="sk-tab" data-right-tab="decals">
+            <svg class="sk-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            Logos
           </button>
           <button type="button" class="sk-tab" data-right-tab="export">
             <svg class="sk-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -1126,7 +1126,7 @@ const skinsSeoSchema = {
 
   <script>
     import { initSkinsStudio } from "../../lib/skins/studio-app";
-    const APP_BUILD_VERSION = "mmt-skins-2026-12-01-v13";
+    const APP_BUILD_VERSION = "mmt-skins-2026-12-01-v14";
     try {
       const prevVer = localStorage.getItem("sk_app_build_version");
       if (prevVer && prevVer !== APP_BUILD_VERSION && !sessionStorage.getItem("sk_ver_reloaded")) {

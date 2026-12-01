@@ -4820,18 +4820,8 @@ export function initSkinsStudio(): void {
       btn.addEventListener("click", () => {
         if (!preset) return;
         realLiveryCycleIdx = (idx + 1) % list.length;
+        // Regla estricta: aplicar solo pintura, patrón y acabado PBR — cero inserción automática de logos
         applyRealLiveryPreset(preset, car.name);
-        // If no team slot sponsors are placed yet, populate calibrated category-aware sponsors automatically
-        if (!state.decals.some((d) => d.id.startsWith(SLOT_DECAL_PREFIX))) {
-          const baseSlots = MMT_TEAM_PRESETS[0].slots;
-          const catSlots = buildCategoryAwareTeamSlots(car.category, baseSlots, activeMmtBrandStyle);
-          for (const slotId of TEAM_SLOT_ORDER) {
-            const assign = catSlots[slotId];
-            if (assign) applySlotAsset(slotId, assign.assetId, assign.color, true);
-          }
-          renderSmartSlotsUI();
-          renderDecalList();
-        }
         scheduleRender();
         grid.querySelectorAll<HTMLButtonElement>("[data-car-real-idx]").forEach((b) => {
           b.classList.toggle("is-active", b === btn);

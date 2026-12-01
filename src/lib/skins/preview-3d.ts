@@ -1603,9 +1603,80 @@ export class WebGLPreviewEngine {
         }
         if (allUp || zeroCount > samples * 0.25) needsRecompute = true;
       }
-      if (needsRecompute) {
+      let isFlatPerTriangle = false;
+      if (!needsRecompute && norm && !geo.getIndex() && norm.count >= 12) {
+        // Detect unindexed meshes with flat per-triangle normals (causes dented/faceted clearcoat reflections)
+        let flatTris = 0;
+        let checkedTris = 0;
+        const triStep = Math.max(3, Math.floor(norm.count / 90) * 3);
+        for (let i = 0; i + 2 < norm.count; i += triStep) {
+          checkedTris++;
+          const dx = Math.abs(norm.getX(i) - norm.getX(i + 1)) + Math.abs(norm.getX(i) - norm.getX(i + 2));
+          const dy = Math.abs(norm.getY(i) - norm.getY(i + 1)) + Math.abs(norm.getY(i) - norm.getY(i + 2));
+          const dz = Math.abs(norm.getZ(i) - norm.getZ(i + 1)) + Math.abs(norm.getZ(i) - norm.getZ(i + 2));
+          if (dx + dy + dz < 1e-4) flatTris++;
+        }
+        if (checkedTris > 0 && flatTris > checkedTris * 0.75) {
+          isFlatPerTriangle = true;
+        }
+      }
+
+      if (needsRecompute || isFlatPerTriangle) {
         geo.deleteAttribute("normal");
         geo.computeVertexNormals();
+        // Crease-angle smooth normal welding (52° threshold) for non-indexed meshes up to 120k vertices:
+        // eliminates dented/crumpled clearcoat shading while keeping sharp aero edges crisp!
+        const rawNorm = geo.getAttribute("normal");
+        if (rawNorm && !geo.getIndex() && pos.count <= 120000) {
+          geo.computeBoundingBox();
+          const span = new THREE.Vector3();
+          geo.boundingBox?.getSize(span);
+          const invTol = 2500 / Math.max(0.001, span.x, span.y, span.z);
+          const buckets = new Map<string, number[]>();
+          for (let i = 0; i < pos.count; i++) {
+            const key = `${Math.round(pos.getX(i) * invTol)}_${Math.round(pos.getY(i) * invTol)}_${Math.round(pos.getZ(i) * invTol)}`;
+            const arr = buckets.get(key);
+            if (arr) arr.push(i);
+            else buckets.set(key, [i]);
+          }
+          const smoothArr = new Float32Array(pos.count * 3);
+          const cosCrease = 0.615; // cos(52°)
+          for (const indices of buckets.values()) {
+            if (indices.length === 1) {
+              const idx = indices[0];
+              smoothArr[idx * 3] = rawNorm.getX(idx);
+              smoothArr[idx * 3 + 1] = rawNorm.getY(idx);
+              smoothArr[idx * 3 + 2] = rawNorm.getZ(idx);
+              continue;
+            }
+            for (let a = 0; a < indices.length; a++) {
+              const ia = indices[a];
+              const nax = rawNorm.getX(ia);
+              const nay = rawNorm.getY(ia);
+              const naz = rawNorm.getZ(ia);
+              let sx = nax;
+              let sy = nay;
+              let sz = naz;
+              for (let b = 0; b < indices.length; b++) {
+                if (a === b) continue;
+                const ib = indices[b];
+                const nbx = rawNorm.getX(ib);
+                const nby = rawNorm.getY(ib);
+                const nbz = rawNorm.getZ(ib);
+                if (nax * nbx + nay * nby + naz * nbz >= cosCrease) {
+                  sx += nbx;
+                  sy += nby;
+                  sz += nbz;
+                }
+              }
+              const len = Math.hypot(sx, sy, sz) || 1;
+              smoothArr[ia * 3] = sx / len;
+              smoothArr[ia * 3 + 1] = sy / len;
+              smoothArr[ia * 3 + 2] = sz / len;
+            }
+          }
+          geo.setAttribute("normal", new THREE.BufferAttribute(smoothArr, 3));
+        }
       }
       // Verify normals point outward (avoid inside-out black shading on AI meshes)
       const nAttr = geo.getAttribute("normal");
