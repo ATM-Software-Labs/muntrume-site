@@ -514,7 +514,15 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
     : `${remM}:${String(remS).padStart(2, "0")}`;
   const tTrack = state.frame.trackTempC;
   const leadClass = leaderboard[0]?.carClassShortName || (isPractice ? "PRAC" : "RACE");
-  const sessChar = isPractice ? "P" : "R";
+  const sessLower = (state.session.sessionType || "").toLowerCase();
+  const sessChar = sessLower.includes("qual") ? "Q" : sessLower.includes("race") ? "R" : sessLower.includes("test") || sessLower.includes("offline") ? "T" : "P";
+  const sessBadgeStyle = sessChar === "R"
+    ? "background:rgba(16,185,129,0.20);color:#34d399;"
+    : sessChar === "Q"
+      ? "background:rgba(245,158,11,0.22);color:#fbbf24;"
+      : sessChar === "T"
+        ? "background:rgba(148,163,184,0.20);color:#cbd5e1;"
+        : "background:rgba(56,189,248,0.20);color:#38bdf8;";
   const totalSessionCars = Math.max(
     leaderboard.length,
     Object.values(state.session.driverInfo?.drivers ?? {}).filter((d) => !d.isPaceCar && !d.isSpectator).length
@@ -535,7 +543,7 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
       <div class="mmt-std-header" style="border-bottom:1px solid rgba(255,255,255,0.06);">
         <div class="flex items-center gap-2">
           <span class="font-extrabold tracking-wide text-white uppercase">${leadClass}</span>
-          <span class="px-1.5 py-0.2 rounded-[3px] text-[9px] font-black" style="background:rgba(16,185,129,0.20);color:#34d399;">${sessChar}</span>
+          <span class="px-1.5 py-0.2 rounded-[3px] text-[9px] font-black" style="${sessBadgeStyle}">${sessChar}</span>
           <span class="text-white/70">${leaderboard.length}/${totalSessionCars}</span>
           <span class="mmt-lap-pill" title="${stdLapBadge.title}">${stdLapBadge.text}</span>
           ${validTotalLaps === 0 ? `<span class="text-white/80 font-semibold">${remClock}</span>` : ""}

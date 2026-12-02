@@ -2469,6 +2469,86 @@ function ensureLayoutSchemaV2(force = false): void {
       });
     });
 
+    // Session Visibility Modes (En pista / En boxes / En replay) + Force Visible Preview + 1-Click Presets
+    const readVisModes = (): { track: boolean; pit: boolean; replay: boolean } => {
+      try {
+        const raw = localStorage.getItem("mmt_vis_modes_v1");
+        if (raw) {
+          const p = JSON.parse(raw);
+          return { track: p.track !== false, pit: p.pit !== false, replay: p.replay !== false };
+        }
+      } catch {}
+      return { track: true, pit: true, replay: true };
+    };
+    const saveVisModes = (m: { track: boolean; pit: boolean; replay: boolean }) => {
+      try {
+        localStorage.setItem("mmt_vis_modes_v1", JSON.stringify(m));
+        localStorage.setItem("mmt-hud-show-replays", m.replay ? "1" : "0");
+      } catch {}
+    };
+    const initVisModes = readVisModes();
+    document.querySelectorAll<HTMLButtonElement>("[data-vis-mode]").forEach((btn) => {
+      const modeKey = btn.dataset.visMode as "track" | "pit" | "replay";
+      if (!modeKey) return;
+      syncCustPillStyle(btn, initVisModes[modeKey]);
+      btn.addEventListener("click", () => {
+        const cur = readVisModes();
+        cur[modeKey] = !cur[modeKey];
+        saveVisModes(cur);
+        syncCustPillStyle(btn, cur[modeKey]);
+        applyHudCustomAppearance();
+      });
+    });
+
+    const forceVisBtn = document.getElementById("mmtForceVisibleBtn") as HTMLButtonElement | null;
+    if (forceVisBtn) {
+      const syncForceBtn = (on: boolean) => {
+        forceVisBtn.setAttribute("aria-pressed", on ? "true" : "false");
+        forceVisBtn.textContent = on ? "👁 Vista previa: ON" : "👁 Forzar visible";
+        forceVisBtn.classList.toggle("bg-amber-500/30", on);
+        forceVisBtn.classList.toggle("border-amber-400", on);
+      };
+      syncForceBtn(localStorage.getItem("mmt_force_visible_v1") === "1");
+      forceVisBtn.addEventListener("click", () => {
+        const next = localStorage.getItem("mmt_force_visible_v1") !== "1";
+        try { localStorage.setItem("mmt_force_visible_v1", next ? "1" : "0"); } catch {}
+        syncForceBtn(next);
+        applyHudCustomAppearance();
+      });
+    }
+
+    const QUICK_PRESETS: Record<string, { enabled: string[]; cols: { posDelta: boolean; pitBox: boolean; gapInt: boolean } }> = {
+      race_endurance: { enabled: ["standings", "relative", "fuel", "inputs", "trackmap"], cols: { posDelta: true, pitBox: true, gapInt: true } },
+      qualy: { enabled: ["standings", "inputs", "trackmap"], cols: { posDelta: false, pitBox: false, gapInt: true } },
+      replay: { enabled: ["standings", "relative", "trackmap"], cols: { posDelta: true, pitBox: true, gapInt: true } },
+      practice_hotlap: { enabled: ["standings", "relative", "inputs"], cols: { posDelta: false, pitBox: true, gapInt: true } },
+    };
+    const ALL_QUICK_MODS = ["standings", "relative", "fuel", "inputs", "trackmap"];
+    document.querySelectorAll<HTMLButtonElement>("[data-quick-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.quickPreset || "";
+        const cfg = QUICK_PRESETS[key];
+        if (!cfg) return;
+        const curDisabled = loadDisabledWidgets();
+        for (const m of ALL_QUICK_MODS) {
+          if (cfg.enabled.includes(m)) curDisabled.delete(m);
+          else curDisabled.add(m);
+        }
+        saveDisabledWidgets(curDisabled);
+        try { localStorage.setItem("mmt_overlay_custom_cols_v1", JSON.stringify(cfg.cols)); } catch {}
+        document.querySelectorAll<HTMLButtonElement>("[data-quick-preset]").forEach((b) => syncCustPillStyle(b, b === btn));
+        document.querySelectorAll<HTMLButtonElement>("[data-cust-toggle]").forEach((b) => {
+          const w = b.dataset.custToggle || "";
+          syncCustPillStyle(b, !curDisabled.has(w));
+        });
+        document.querySelectorAll<HTMLButtonElement>("[data-cust-col]").forEach((b) => {
+          const ck = b.dataset.custCol as "posDelta" | "pitBox" | "gapInt";
+          syncCustPillStyle(b, cfg.cols[ck]);
+        });
+        applyHudCustomAppearance();
+      });
+    });
+
     const presetSel = document.getElementById("hudPresetSelect") as HTMLSelectElement | null;
     if (presetSel) {
       presetSel.value = theme.getPreset();
@@ -4598,17 +4678,26 @@ function safeRenderWidget(el: HTMLElement | null, fn: () => void): void {
         onPitRoad: irsdkState.onPitRoad,
       };
 
-      const replayAllowed = !isReplayMode || showReplays;
+      const forceVisible = localStorage.getItem("mmt_force_visible_v1") === "1";
+      let visModes = { track: true, pit: true, replay: true };
+      try {
+        const rawVm = localStorage.getItem("mmt_vis_modes_v1");
+        if (rawVm) {
+          const p = JSON.parse(rawVm);
+          visModes = { track: p.track !== false, pit: p.pit !== false, replay: p.replay !== false };
+        }
+      } catch {}
+      const replayAllowed = forceVisible || (!isReplayMode ? (irsdkState.onPitRoad ? visModes.pit : visModes.track) : (showReplays && visModes.replay));
       const ruleStdPitOnly = localStorage.getItem("mmt-rule-std-pit-only") === "1";
       const ruleRelTrackOnly = localStorage.getItem("mmt-rule-rel-track-only") === "1";
       const ruleFuelReserveOnly = localStorage.getItem("mmt-rule-fuel-reserve-only") === "1";
-      const activeTrackOrReplay = Boolean(frame.isOnTrack || irsdkState.isReplayPlaying);
-      const stdShow = replayAllowed && !disabledWidgets.has("standings") && vis.evaluateVisibility("standings", visCtx) && (!ruleStdPitOnly || irsdkState.onPitRoad || irsdkState.isReplayPlaying || !frame.isOnTrack);
-      const relShow = replayAllowed && !disabledWidgets.has("relative") && vis.evaluateVisibility("relative", visCtx) && (!ruleRelTrackOnly || activeTrackOrReplay);
-      const inpShow = replayAllowed && !disabledWidgets.has("inputs") && vis.evaluateVisibility("pedals", visCtx) && (!ruleRelTrackOnly || activeTrackOrReplay);
-      const fuelReserveOk = !ruleFuelReserveOnly || !irsdkState.fuel.isValid || irsdkState.fuel.lapsRemaining <= 5 || irsdkState.fuel.fuelToAdd > 0;
-      const fuelShow = replayAllowed && !disabledWidgets.has("fuel") && vis.evaluateVisibility("fuel", visCtx) && fuelReserveOk;
-      const mapShow = replayAllowed && !disabledWidgets.has("trackmap") && vis.evaluateVisibility("trackmap", visCtx);
+      const activeTrackOrReplay = Boolean(forceVisible || frame.isOnTrack || irsdkState.isReplayPlaying);
+      const stdShow = forceVisible ? !disabledWidgets.has("standings") : (replayAllowed && !disabledWidgets.has("standings") && vis.evaluateVisibility("standings", visCtx) && (!ruleStdPitOnly || irsdkState.onPitRoad || irsdkState.isReplayPlaying || !frame.isOnTrack));
+      const relShow = forceVisible ? !disabledWidgets.has("relative") : (replayAllowed && !disabledWidgets.has("relative") && vis.evaluateVisibility("relative", visCtx) && (!ruleRelTrackOnly || activeTrackOrReplay));
+      const inpShow = forceVisible ? !disabledWidgets.has("inputs") : (replayAllowed && !disabledWidgets.has("inputs") && vis.evaluateVisibility("pedals", visCtx) && (!ruleRelTrackOnly || activeTrackOrReplay));
+      const fuelReserveOk = forceVisible || !ruleFuelReserveOnly || !irsdkState.fuel.isValid || irsdkState.fuel.lapsRemaining <= 5 || irsdkState.fuel.fuelToAdd > 0;
+      const fuelShow = forceVisible ? !disabledWidgets.has("fuel") : (replayAllowed && !disabledWidgets.has("fuel") && vis.evaluateVisibility("fuel", visCtx) && fuelReserveOk);
+      const mapShow = forceVisible ? !disabledWidgets.has("trackmap") : (replayAllowed && !disabledWidgets.has("trackmap") && vis.evaluateVisibility("trackmap", visCtx));
       const waveShow = replayAllowed && !disabledWidgets.has("waveform") && vis.evaluateVisibility("waveform", visCtx);
       const cockpitVisible = replayAllowed && (!isReplayMode || vis.getReplayHudMode() === "full");
 
