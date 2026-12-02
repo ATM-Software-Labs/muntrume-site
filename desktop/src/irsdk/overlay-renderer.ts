@@ -206,8 +206,6 @@ export function renderRelativeWidget(container: HTMLElement, state: IrsdkCompute
   const allDrv = Object.values(state.session.driverInfo?.drivers ?? {}).filter((d) => !d.isPaceCar && !d.isSpectator && d.iRating > 0);
   const relSof = allDrv.length > 0 ? computeClassSof(allDrv.map((d) => d.iRating)) : 0;
   const bb = typeof (state.frame as any).dcBrakeBias === "number" && (state.frame as any).dcBrakeBias > 0 ? `BB ${(state.frame as any).dcBrakeBias.toFixed(1)}%` : "";
-  const incCnt = state.frame.playerCarTeamIncidentCount ?? 0;
-  const incLim = state.session.weekendInfo?.incidentLimit ?? 17;
   const remS = Math.max(0, Math.round(state.frame.sessionTimeRemain || 0));
   const clk = `${Math.floor(remS / 60)}:${String(remS % 60).padStart(2, "0")}`;
 
@@ -219,9 +217,9 @@ export function renderRelativeWidget(container: HTMLElement, state: IrsdkCompute
         <span class="text-white/90">🛣 ${trkC}</span>
         ${relSof > 0 ? `<span class="text-white/60">SoF <strong class="text-white/95">${relSof}</strong></span>` : ""}
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-1.5">
         ${bb ? `<span class="text-sky-300 font-bold">${bb}</span>` : ""}
-        <span class="${incCnt >= Math.max(1, incLim - 4) ? "text-rose-400 font-bold" : "text-white/80"}">× ${incCnt}/${incLim}</span>
+        ${renderIncidentPill(state, true)}
         <span class="text-white/95 font-bold">${clk}</span>
       </div>
     </div>
@@ -236,17 +234,13 @@ export function renderRelativeWidget(container: HTMLElement, state: IrsdkCompute
     </div>
   `;
 
-  const curLapNum = Math.max(0, state.frame.carIdxLap[state.camCarIdx] ?? 0);
-  const remLapsEx = state.frame.sessionLapsRemainEx;
-  const estTotalLaps = remLapsEx > 0 && remLapsEx < 30000
-    ? `${curLapNum + remLapsEx}`
-    : (state.fuel?.stintLapsRemaining && state.fuel.stintLapsRemaining > 0 ? `≈${(curLapNum + state.fuel.stintLapsRemaining).toFixed(1)}` : "--");
+  const relLapBadge = formatLapCounterBadge(state);
   const nowClock = new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
   const relFooterHtml = `
-    <div class="flex items-center justify-between gap-2 px-2 py-1 border-t border-white/10 text-[9.5px] font-mono tabular-nums text-white/65" style="background:rgba(15,20,28,0.92);">
-      <span>Lap <strong class="text-white/95">${curLapNum}/${estTotalLaps}</strong></span>
+    <div class="flex items-center justify-between gap-2 px-2 py-1 border-t border-white/10 text-[9.5px] font-mono tabular-nums text-white/65" style="background:rgba(12,16,24,0.94);">
+      <span class="mmt-lap-pill" title="${relLapBadge.title}">${relLapBadge.text}</span>
       <span>⏱ ${nowClock}</span>
-      <span>Rem <strong class="text-white/95">${clk}</strong></span>
+      <span>REM <strong class="text-white/95">${clk}</strong></span>
     </div>
   `;
 
@@ -402,7 +396,32 @@ export function buildZeroBloatStandings(leaderboard: LeaderboardEntry[]): Compac
 /**
  * Renders the Multiclass Standings widget into target DOM container
  */
-function renderIncidentPill(state: IrsdkComputedState): string {
+export interface DynamicIncidentInfo {
+  current: number;
+  limit: number;
+  baseLimit: number;
+  escalated: boolean;
+}
+
+export function resolveDynamicIncidentTier(currentInc: number, sessionLimit: number): DynamicIncidentInfo {
+  const current = Math.max(0, Math.round(currentInc || 0));
+  const baseLimit = sessionLimit > 0 ? Math.round(sessionLimit) : 17;
+  const ENDURANCE_TIERS = [17, 25, 33, 41, 50, 60, 75, 100];
+
+  if (current < baseLimit) {
+    return { current, limit: baseLimit, baseLimit, escalated: false };
+  }
+
+  for (const tier of ENDURANCE_TIERS) {
+    if (tier > baseLimit && current < tier) {
+      return { current, limit: tier, baseLimit, escalated: true };
+    }
+  }
+  const stepped = Math.ceil((current + 1) / 10) * 10;
+  return { current, limit: Math.max(baseLimit + 8, stepped), baseLimit, escalated: true };
+}
+
+function renderIncidentPill(state: IrsdkComputedState, compact = false): string {
   const cur = Math.max(
     0,
     Math.round(
@@ -411,15 +430,54 @@ function renderIncidentPill(state: IrsdkComputedState): string {
       0
     )
   );
-  const limit = Math.max(0, Math.round(state.session.weekendInfo?.incidentLimit ?? 0));
-  const label = limit > 0 ? `INC ${cur}/${limit}x` : `INC ${cur}x`;
-  let colorStyle = "color:#10b981;border-color:rgba(16,185,129,0.4);background:rgba(16,185,129,0.12);";
-  if (limit > 0 && limit - cur <= 2) {
-    colorStyle = "color:#ef4444;border-color:rgba(239,68,68,0.6);background:rgba(239,68,68,0.18);";
-  } else if (limit > 0 && cur >= limit * 0.5) {
-    colorStyle = "color:#f59e0b;border-color:rgba(245,158,11,0.5);background:rgba(245,158,11,0.14);";
+  const rawLimit = Math.max(0, Math.round(state.session.weekendInfo?.incidentLimit ?? 0));
+  const info = resolveDynamicIncidentTier(cur, rawLimit);
+  const prefix = compact ? "×" : "INC";
+  const label = `${prefix} ${info.current}/${info.limit}x`;
+  const title = info.escalated
+    ? `Incidentes escalados (${info.baseLimit}x → ${info.limit}x) · Actual: ${info.current}x`
+    : `Incidentes de sesión: ${info.current} / ${info.limit}x`;
+
+  let colorStyle = "color:#34d399;border-color:rgba(16,185,129,0.38);background:rgba(16,185,129,0.12);";
+  if (info.limit - info.current <= 2) {
+    colorStyle = "color:#f87171;border-color:rgba(239,68,68,0.58);background:rgba(239,68,68,0.18);";
+  } else if (info.escalated || info.current >= info.limit * 0.5) {
+    colorStyle = "color:#fbbf24;border-color:rgba(245,158,11,0.50);background:rgba(245,158,11,0.14);";
   }
-  return `<span class="px-1.5 py-0.5 rounded-[2px] border font-mono text-[10px] font-black tabular-nums leading-none" style="${colorStyle}">${label}</span>`;
+  return `<span class="mmt-inc-pill" style="${colorStyle}" title="${title}">${label}</span>`;
+}
+
+function formatLapCounterBadge(state: IrsdkComputedState): { text: string; title: string } {
+  const rawLap = state.frame.carIdxLap[state.camCarIdx] ?? 0;
+  const leaderLap = state.leaderboard[0]?.lapsCompleted ?? 0;
+  const activeLap = Math.max(0, rawLap > 0 ? rawLap : leaderLap);
+  const remainLaps = state.frame.sessionLapsRemainEx;
+  if (remainLaps > 0 && remainLaps < 30000) {
+    const total = activeLap + remainLaps;
+    return {
+      text: `LAP ${activeLap}/${total}`,
+      title: `Vuelta ${activeLap} de ${total} (${remainLaps} restantes)`,
+    };
+  }
+  const remSec = Math.max(0, Math.round(state.frame.sessionTimeRemain || 0));
+  const estLapSec = state.session.driverInfo?.driverCarEstLapTime || 0;
+  const estRemainFromTime = remSec > 0 && estLapSec > 15 ? Math.ceil(remSec / estLapSec) : 0;
+  const estTotal =
+    estRemainFromTime > 0
+      ? activeLap + estRemainFromTime
+      : state.fuel?.stintLapsRemaining && state.fuel.stintLapsRemaining > 0
+        ? Math.round(activeLap + state.fuel.stintLapsRemaining)
+        : 0;
+  if (estTotal > activeLap) {
+    return {
+      text: `LAP ${activeLap}/~${estTotal}`,
+      title: `Sesión por tiempo · Vuelta ${activeLap} (estimadas ~${estTotal} vueltas)`,
+    };
+  }
+  return {
+    text: `LAP ${activeLap}`,
+    title: `Vuelta actual: ${activeLap}`,
+  };
 }
 
 export function renderStandingsWidget(container: HTMLElement, state: IrsdkComputedState | null): void {
@@ -471,14 +529,16 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
   const allSofDrivers = Object.values(state.session.driverInfo?.drivers ?? {}).filter((d) => !d.isPaceCar && !d.isSpectator && d.iRating > 0);
   const overallSof = allSofDrivers.length > 0 ? computeClassSof(allSofDrivers.map((d) => d.iRating)) : 0;
 
+  const stdLapBadge = formatLapCounterBadge(state);
   const headerHtml = `
-    <div style="background:rgba(12,16,22,0.95);border-bottom:1px solid rgba(255,255,255,0.1);">
+    <div style="background:rgba(11,15,22,0.95);border-bottom:1px solid rgba(255,255,255,0.1);">
       <div class="mmt-std-header" style="border-bottom:1px solid rgba(255,255,255,0.06);">
         <div class="flex items-center gap-2">
           <span class="font-extrabold tracking-wide text-white uppercase">${leadClass}</span>
-          <span class="px-1.5 py-0.2 rounded-[2px] text-[9px] font-black" style="background:rgba(16,185,129,0.22);color:#34d399;">${sessChar}</span>
-          <span class="text-white/75">${leaderboard.length}/${totalSessionCars}</span>
-          <span class="text-white/95 font-bold">${validTotalLaps > 0 ? `${activeLap}/${validTotalLaps}` : remClock}</span>
+          <span class="px-1.5 py-0.2 rounded-[3px] text-[9px] font-black" style="background:rgba(16,185,129,0.20);color:#34d399;">${sessChar}</span>
+          <span class="text-white/70">${leaderboard.length}/${totalSessionCars}</span>
+          <span class="mmt-lap-pill" title="${stdLapBadge.title}">${stdLapBadge.text}</span>
+          ${validTotalLaps === 0 ? `<span class="text-white/80 font-semibold">${remClock}</span>` : ""}
         </div>
         <div class="flex items-center gap-2 text-white/85">
           ${overallSof > 0 ? `<span class="text-white/55">SOF <strong class="text-white">${overallSof}</strong></span>` : ""}
