@@ -367,27 +367,29 @@ const garageSchema = {
     .g2-logo-badge {
       display: inline-flex; align-items: center; justify-content: center;
       width: 32px; height: 32px; border-radius: 8px;
-      background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08);
+      background: var(--r-bg-2, rgba(255, 255, 255, 0.04)); border: 1px solid var(--r-line, rgba(255, 255, 255, 0.08));
     }
-    .g2-brand-fallback { font: 800 10px/1 monospace; color: #94a3b8; }
+    .g2-brand-fallback { font: 800 10px/1 monospace; color: var(--r-muted, #94a3b8); }
     .g2-cat-tag {
       display: inline-block; padding: 2px 6px; border-radius: 5px;
       font: 700 10px/1.2 monospace; letter-spacing: 0.03em;
-      background: rgba(16, 185, 129, 0.12); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.25);
+      background: color-mix(in srgb, var(--r-accent, #00e699) 14%, transparent);
+      color: var(--r-accent, #00e699);
+      border: 1px solid color-mix(in srgb, var(--r-accent, #00e699) 32%, transparent);
     }
     .g2-catbar {
       display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px;
     }
     .g2-catpill {
       padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
-      background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.10);
-      color: #cbd5e1; cursor: pointer; transition: all 0.15s ease;
+      background: var(--r-surface, #141A19); border: 1px solid var(--r-line-2, #2A3633);
+      color: var(--r-text, #F2F5F4); cursor: pointer; transition: all 0.15s ease;
     }
-    .g2-catpill:hover { border-color: rgba(16, 185, 129, 0.45); color: #f8fafc; }
-    .g2-catpill.is-active { background: #10b981; border-color: #10b981; color: #04130d; }
+    .g2-catpill:hover { border-color: var(--r-accent, #00e699); color: var(--r-accent, #00e699); }
+    .g2-catpill.is-active { background: var(--r-accent, #10b981); border-color: var(--r-accent, #10b981); color: var(--r-accent-ink, #04130d); }
     .g2-season-toggle {
       margin-left: auto; display: inline-flex; align-items: center; gap: 6px;
-      font-size: 12px; color: #94a3b8; cursor: pointer; user-select: none;
+      font-size: 12px; font-weight: 600; color: var(--r-muted, #A3B0AC); cursor: pointer; user-select: none;
     }
     .g2-brand { display: inline-block; flex-shrink: 0; width: 22px; height: 22px; opacity: 0.96; }
     .g2-track { display: inline-block; }

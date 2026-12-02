@@ -5,6 +5,7 @@ const BASE = "https://muntru.me";
 
 const groups = [
   {
+    id: "competicion",
     kicker: "Competición y Paddock",
     title: "Calendario, Circuitos y Galería",
     desc: "Planificación de temporada 2026 S4, contenido de iRacing, series oficiales y material visual en pista.",
@@ -21,6 +22,7 @@ const groups = [
     ],
   },
   {
+    id: "escuderia",
     kicker: "Escudería y Comunidad",
     title: "Pilotos, Prensa y Soporte",
     desc: "Historia del equipo, logros, comunicaciones oficiales, foro técnico y centro de ayuda.",
@@ -36,6 +38,7 @@ const groups = [
     ],
   },
   {
+    id: "ingenieria",
     kicker: "Ingeniería y Herramientas",
     title: "Ecosistema Técnico MMT",
     desc: "Setups, telemetría en vivo, estudio local de diseños y documentación oficial.",
@@ -44,7 +47,8 @@ const groups = [
       { href: `${BASE}/setup-builder/`, label: "Setup Builder", desc: "Organizador y diagnóstico de configuración" },
       { href: `${BASE}/app/`, label: "MMT Sync (App Desktop)", desc: "Sincronización de setups y HUD 60 Hz" },
       { href: `${BASE}/app/avanzado/`, label: "MMT Sync · Opciones Avanzadas", desc: "Puente local 127.0.0.1, iRSDK solo lectura y SmartScreen" },
-      { href: `${BASE}/app/install/`, label: "Instalar MMT Sync", desc: "Guía paso a paso para Windows" },
+      { href: `${BASE}/app/install/`, label: "Instalar MMT Sync", desc: "Guía paso a paso para Windows 10/11" },
+      { href: `${BASE}/app/mobile/`, label: "MMT Pocket (Móvil PWA)", desc: "Companion móvil sincronizado con tu PC" },
       { href: `${BASE}/overlay/`, label: "MMT Sync Overlays", desc: "Vista previa interactiva de los 8 módulos HUD" },
       { href: "https://skins.muntru.me/", label: "Skins Studio (2D/3D)", desc: "Editor local-first con IndexedDB para liveries" },
       { href: "https://ai.muntru.me/", label: "Muntrume AI", desc: "Copiloto de estrategia, combustible y stints" },
@@ -52,6 +56,7 @@ const groups = [
     ],
   },
   {
+    id: "legal",
     kicker: "Cuenta y Cumplimiento",
     title: "Acceso, Preferencias y Legal",
     desc: "Gestión de cuenta de piloto, vinculación de app, preferencias de correo y marco legal UE/España.",
@@ -62,12 +67,15 @@ const groups = [
       { href: `${BASE}/aviso-legal/`, label: "Aviso Legal (LSSI-CE)", desc: "Identificación del titular y propiedad intelectual" },
       { href: `${BASE}/privacidad/`, label: "Privacidad & EU AI Act", desc: "RGPD, derechos y transparencia IA" },
       { href: `${BASE}/terminos/`, label: "Términos de Uso", desc: "Condiciones de uso y descargo de responsabilidad" },
+      { href: `${BASE}/cookies/`, label: "Política de Cookies", desc: "Detalle de cookies técnicas y preferencias" },
       { href: `${BASE}/retirada/`, label: "Canal de Retirada (DSA)", desc: "Notificación y retirada de contenido" },
       { href: `${BASE}/remove-image/`, label: "Retirar imagen", desc: "Solicitud directa de retirada de fotografías" },
       { href: `${BASE}/legal/fuentes/`, label: "Fuentes RSS", desc: "Atribución de fuentes informativas" },
     ],
   },
 ];
+
+const totalRoutes = groups.reduce((acc, g) => acc + g.links.length, 0);
 ---
 
 <Layout
@@ -78,18 +86,30 @@ const groups = [
   <section class="rec-page">
     <div class="r-wrap rec-wrap">
       <header class="rec-head">
-        <span class="rec-kicker">Mapa del ecosistema · muntru.me</span>
+        <span class="rec-kicker">Mapa del ecosistema · {totalRoutes} rutas verificadas</span>
         <h1 class="rec-title">Directorio y Recursos</h1>
         <p class="rec-lead">
-          Acceso rápido y ordenado a todas las subpáginas de competición, paddock, ingeniería, comunidad y documentación de Muntrume Motorsport.
+          Acceso directo y ordenado a todas las subpáginas de competición, paddock, ingeniería, comunidad y cumplimiento legal de Muntrume Motorsport.
         </p>
+
+        <div class="rec-filters" role="group" aria-label="Filtrar categoría de recursos">
+          <button type="button" class="rec-pill is-active" data-rec-filter="all">Todas ({totalRoutes})</button>
+          {groups.map((g) => (
+            <button type="button" class="rec-pill" data-rec-filter={g.id}>
+              {g.kicker} ({g.links.length})
+            </button>
+          ))}
+        </div>
       </header>
 
-      <div class="rec-grid">
+      <div class="rec-grid" id="recGrid">
         {groups.map((g) => (
-          <article class="rec-card">
+          <article class="rec-card" data-rec-group={g.id}>
             <div class="rec-card__head">
-              <span class="rec-card__kicker">{g.kicker}</span>
+              <div class="rec-card__top">
+                <span class="rec-card__kicker">{g.kicker}</span>
+                <span class="rec-card__count">{g.links.length} enlaces</span>
+              </div>
               <h2>{g.title}</h2>
               <p>{g.desc}</p>
             </div>
@@ -109,22 +129,62 @@ const groups = [
     </div>
   </section>
 
+  <script is:inline>
+    (function () {
+      var btns = document.querySelectorAll("[data-rec-filter]");
+      var cards = document.querySelectorAll("[data-rec-group]");
+      btns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var target = btn.getAttribute("data-rec-filter") || "all";
+          btns.forEach(function (b) { b.classList.toggle("is-active", b === btn); });
+          cards.forEach(function (card) {
+            card.hidden = target !== "all" && card.getAttribute("data-rec-group") !== target;
+          });
+        });
+      });
+    })();
+  </script>
+
   <style>
     .rec-page {
       padding: 44px 0 72px;
       background: var(--r-bg, #0A0D0C);
       color: var(--r-text, #F2F5F4);
     }
-    .rec-wrap { display: grid; gap: 28px; }
-    .rec-head { max-width: 680px; display: grid; gap: 8px; }
+    .rec-wrap { display: grid; gap: 26px; }
+    .rec-head { max-width: 780px; display: grid; gap: 10px; }
     .rec-kicker {
       font: 700 11.5px/1 var(--r-mono, monospace);
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--r-accent, #00E699);
     }
-    .rec-title { margin: 0; font-size: clamp(1.9rem, 3.4vw, 2.6rem); font-weight: 800; color: var(--r-text); }
-    .rec-lead { margin: 0; font-size: 14.5px; line-height: 1.65; color: var(--r-muted); }
+    .rec-title { margin: 0; font-size: clamp(1.9rem, 3.4vw, 2.6rem); font-weight: 800; color: var(--r-text, #F2F5F4); }
+    .rec-lead { margin: 0; font-size: 14.5px; line-height: 1.65; color: var(--r-muted, #A3B0AC); }
+
+    .rec-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .rec-pill {
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--r-line-2, #2A3633);
+      background: var(--r-surface, #141A19);
+      color: var(--r-text, #F2F5F4);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .rec-pill:hover { border-color: var(--r-accent, #00E699); color: var(--r-accent, #00E699); }
+    .rec-pill.is-active {
+      background: var(--r-accent, #00E699);
+      border-color: var(--r-accent, #00E699);
+      color: var(--r-accent-ink, #04120C);
+    }
 
     .rec-grid {
       display: grid;
@@ -140,15 +200,30 @@ const groups = [
       display: grid;
       gap: 16px;
     }
+    .rec-card[hidden] { display: none !important; }
     .rec-card__head { display: grid; gap: 6px; }
+    .rec-card__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
     .rec-card__kicker {
       font: 700 10.5px/1 var(--r-mono, monospace);
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--r-accent, #00E699);
     }
-    .rec-card__head h2 { margin: 0; font-size: 1.2rem; font-weight: 800; color: var(--r-text); }
-    .rec-card__head p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--r-muted); }
+    .rec-card__count {
+      font: 700 10.5px/1 var(--r-mono, monospace);
+      color: var(--r-muted, #A3B0AC);
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--r-line, #1F2926);
+      background: var(--r-bg, #0A0D0C);
+    }
+    .rec-card__head h2 { margin: 0; font-size: 1.2rem; font-weight: 800; color: var(--r-text, #F2F5F4); }
+    .rec-card__head p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--r-muted, #A3B0AC); }
 
     .rec-list {
       list-style: none;
@@ -167,8 +242,8 @@ const groups = [
       text-decoration: none;
       transition: background-color 0.15s ease, border-color 0.15s ease;
     }
-    .rec-link strong { font-size: 13.5px; font-weight: 700; color: var(--r-text); }
-    .rec-link span { font-size: 12px; color: var(--r-muted); }
+    .rec-link strong { font-size: 13.5px; font-weight: 700; color: var(--r-text, #F2F5F4); }
+    .rec-link span { font-size: 12px; color: var(--r-muted, #A3B0AC); }
     .rec-link:hover {
       background: color-mix(in srgb, var(--r-accent, #00E699) 10%, var(--r-bg, #0A0D0C));
       border-color: color-mix(in srgb, var(--r-accent, #00E699) 35%, var(--r-line, #1F2926));
