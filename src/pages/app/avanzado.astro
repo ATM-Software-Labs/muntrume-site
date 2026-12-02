@@ -1,0 +1,295 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { SITE_METRICS } from "../../lib/site-metrics";
+
+const appVersion = SITE_METRICS.appVersion;
+---
+
+<Layout
+  title={`Opciones Avanzadas y Diagnóstico · MMT Sync v${appVersion} | Muntrume Motorsport`}
+  description={`Centro de mando local 127.0.0.1, lectura iRSDK 60 Hz solo lectura, verificación SmartScreen y vinculación en 3 pasos de MMT Sync v${appVersion}.`}
+  canonical="https://muntru.me/app/avanzado/"
+>
+  <section class="adv-page">
+    <div class="r-wrap adv-wrap">
+      <header class="adv-head">
+        <div>
+          <a href="/app/" class="adv-back">← Volver a MMT Sync</a>
+          <span class="adv-kicker">MMT Sync v{appVersion} · Diagnóstico y Control Local</span>
+          <h1 class="adv-title">Opciones Avanzadas y Puente Local</h1>
+          <p class="adv-lead">
+            Herramientas técnicas, control del puente local (<code>127.0.0.1:38421</code>), detalles de seguridad del SDK de iRacing y vinculación de equipo.
+          </p>
+        </div>
+        <div class="adv-head__actions">
+          <a href="/app/install/" class="r-btn r-btn--ghost">Guía de instalación</a>
+          <a href="/app/vincular/" class="r-btn r-btn--primary">Vincular PC →</a>
+        </div>
+      </header>
+
+      <!-- 1. Centro de Mando Remoto -->
+      <section class="adv-card">
+        <div class="adv-card__head">
+          <div>
+            <span class="adv-chip">Local Bridge · 127.0.0.1:38421</span>
+            <h2>Centro de Mando Remoto · MMT Sync v{appVersion}</h2>
+            <p>Controla la aplicación de escritorio directamente desde el navegador o lanza los módulos en iRacing con un clic.</p>
+          </div>
+          <span id="advBridgePill" class="adv-status">Esperando conexión local…</span>
+        </div>
+
+        <div class="adv-cmd-grid" data-no-translate>
+          <button type="button" data-bridge-cmd="launch-overlay" class="adv-cmd-tile">
+            <span>01 · OVERLAYS 60 HZ</span>
+            <strong>Lanzar HUD en Pista</strong>
+            <small>Activa la ventana transparente Click-Through sobre iRacing</small>
+          </button>
+          <button type="button" data-bridge-cmd="edit-hud" class="adv-cmd-tile">
+            <span>02 · LAYOUT STUDIO</span>
+            <strong>Editar Posición HUD (F9)</strong>
+            <small>Desbloquea los widgets para moverlos o pulsar Reset Posiciones</small>
+          </button>
+          <button type="button" data-bridge-cmd="sync-week" class="adv-cmd-tile">
+            <span>03 · SHA-256 VAULT</span>
+            <strong>Sincronizar Semana S4</strong>
+            <small>Descarga los setups .sto Open nuevos o actualizados en 1 clic</small>
+          </button>
+          <button type="button" data-bridge-cmd="open-app" class="adv-cmd-tile">
+            <span>04 · DESKTOP CLIENT</span>
+            <strong>Abrir Ventana Nativa</strong>
+            <small>Restaura MMT Sync desde la bandeja del sistema de Windows</small>
+          </button>
+        </div>
+        <p id="advBridgeFeedback" class="adv-feedback" hidden></p>
+      </section>
+
+      <!-- 2. Seguridad, iRSDK solo lectura y SmartScreen -->
+      <section class="adv-card">
+        <h2>Seguridad, iRSDK y Verificación</h2>
+        <p class="adv-sub">Sin publicidad · sin rastreadores de terceros · no modifica archivos del simulador</p>
+        <div class="adv-split">
+          <article class="adv-subcard">
+            <h3>SDK de iRacing solo lectura</h3>
+            <p>MMT Sync se conecta con iRacing en modo lectura (<code>FILE_MAP_READ</code>) a través de la memoria compartida oficial. Los archivos <code>.sto</code> son binarios cifrados y solo se sincronizan/replican de forma segura sin alterar bytes internos.</p>
+          </article>
+          <article class="adv-subcard">
+            <h3>Aviso de Windows SmartScreen</h3>
+            <p>Al ser una herramienta independiente sin certificado comercial de Microsoft, Windows puede mostrar un aviso preventivo. Para instalar, pulsa <strong>Más información</strong> y después <strong>Ejecutar de todas formas</strong>.</p>
+          </article>
+          <article class="adv-subcard">
+            <h3>Atajos rápidos del HUD</h3>
+            <p>Usa <code>F9</code> o <code>Ctrl+E</code> para abrir el editor de posiciones, <code>↺ Reset Posiciones</code> para restaurar el layout limpio sin tapar la Black Box de iRacing y <code>Ctrl+Shift+H</code> para ocultar/mostrar los overlays.</p>
+          </article>
+          <article class="adv-subcard">
+            <h3>Análisis .ibt y Skins Local-First</h3>
+            <p>El análisis de telemetría <code>.ibt</code> y el editor de <a href="https://skins.muntru.me/">Skins Studio</a> funcionan 100 % en local (<code>IndexedDB</code> / disco) sin subir plantillas <code>.PSD/.TGA</code> ni vueltas privadas a servidores propios.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 3. Vinculación en 3 pasos -->
+      <section class="adv-card">
+        <h2>Vincula MMT Sync en tres pasos</h2>
+        <ol class="adv-steps">
+          <li>
+            <span>1</span>
+            <h3>Instala y abre MMT Sync</h3>
+            <p>Ejecuta el instalador en Windows 10/11 y pulsa <strong>Vincular con muntru.me</strong> para generar tu código de 8 caracteres.</p>
+          </li>
+          <li>
+            <span>2</span>
+            <h3>Autoriza en la web</h3>
+            <p>Abre <a href="/app/vincular/">/app/vincular/</a> con tu sesión de piloto activa y confirma la autorización del equipo.</p>
+          </li>
+          <li>
+            <span>3</span>
+            <h3>Listo para rodar</h3>
+            <p>El token se guarda en el Credential Manager de Windows y sincroniza automáticamente tus setups y telemetría.</p>
+          </li>
+        </ol>
+      </section>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var pill = document.getElementById("advBridgePill");
+      var fb = document.getElementById("advBridgeFeedback");
+      var BRIDGE = "http://127.0.0.1:38421";
+
+      function setMsg(text) {
+        if (!fb) return;
+        fb.textContent = text;
+        fb.hidden = false;
+      }
+
+      fetch(BRIDGE + "/health", { method: "GET" })
+        .then(function (r) {
+          if (r.ok && pill) {
+            pill.textContent = "● Puente local conectado";
+            pill.classList.add("is-online");
+          }
+        })
+        .catch(function () {
+          if (pill) pill.textContent = "MMT Sync no detectado en este PC";
+        });
+
+      document.querySelectorAll("[data-bridge-cmd]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var cmd = btn.getAttribute("data-bridge-cmd");
+          if (!cmd) return;
+          setMsg("Enviando comando '" + cmd + "' a MMT Sync local...");
+          fetch(BRIDGE + "/command", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ command: cmd }),
+          })
+            .then(function (r) {
+              if (r.ok) setMsg("Comando '" + cmd + "' ejecutado en MMT Sync.");
+              else setMsg("MMT Sync respondió con estado " + r.status + ".");
+            })
+            .catch(function () {
+              setMsg("No se pudo conectar con 127.0.0.1:38421. Abre MMT Sync en Windows primero.");
+            });
+        });
+      });
+    })();
+  </script>
+
+  <style>
+    .adv-page {
+      padding: 40px 0 72px;
+      background: var(--r-bg, #0A0D0C);
+      color: var(--r-text, #F2F5F4);
+    }
+    .adv-wrap { display: grid; gap: 22px; }
+    .adv-back {
+      display: inline-block;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--r-accent, #10b981);
+      text-decoration: none;
+    }
+    .adv-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+    }
+    .adv-kicker {
+      display: block;
+      font: 700 11.5px/1 var(--r-mono, monospace);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--r-accent, #10b981);
+    }
+    .adv-title { margin: 8px 0 6px; font-size: clamp(1.75rem, 3vw, 2.35rem); font-weight: 800; color: var(--r-text); }
+    .adv-lead { margin: 0; max-width: 660px; font-size: 14px; line-height: 1.65; color: var(--r-muted); }
+    .adv-head__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .adv-card {
+      padding: 22px;
+      border-radius: 16px;
+      background: var(--r-surface, #141A19);
+      border: 1px solid var(--r-line, #1F2926);
+      display: grid;
+      gap: 16px;
+    }
+    .adv-card h2 { margin: 0; font-size: 1.25rem; font-weight: 800; color: var(--r-text); }
+    .adv-sub { margin: -8px 0 0; font-size: 13px; color: var(--r-muted); }
+    .adv-card__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .adv-card__head p { margin: 6px 0 0; font-size: 13.5px; color: var(--r-muted); }
+    .adv-chip {
+      display: inline-block;
+      margin-bottom: 8px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font: 700 11px/1 var(--r-mono, monospace);
+      background: color-mix(in srgb, var(--r-accent, #10b981) 14%, transparent);
+      color: var(--r-accent, #10b981);
+    }
+    .adv-status {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font: 700 11.5px/1.2 var(--r-mono, monospace);
+      border: 1px solid var(--r-line, #1F2926);
+      color: var(--r-muted);
+    }
+    .adv-status.is-online { color: #10b981; border-color: rgba(16, 185, 129, 0.45); }
+
+    .adv-cmd-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .adv-cmd-tile {
+      display: grid;
+      gap: 4px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--r-line, #1F2926);
+      background: var(--r-bg, #0A0D0C);
+      color: var(--r-text);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .adv-cmd-tile:hover { border-color: var(--r-accent, #10b981); transform: translateY(-1px); }
+    .adv-cmd-tile span { font: 700 10.5px/1 var(--r-mono, monospace); color: var(--r-accent, #10b981); }
+    .adv-cmd-tile strong { font-size: 14.5px; font-weight: 800; color: var(--r-text); }
+    .adv-cmd-tile small { font-size: 12px; color: var(--r-muted); line-height: 1.45; }
+    .adv-feedback { margin: 0; font-size: 12.5px; font-family: var(--r-mono, monospace); color: var(--r-accent, #10b981); }
+
+    .adv-split {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .adv-subcard {
+      padding: 16px;
+      border-radius: 12px;
+      background: var(--r-bg, #0A0D0C);
+      border: 1px solid var(--r-line, #1F2926);
+    }
+    .adv-subcard h3 { margin: 0 0 6px; font-size: 14.5px; font-weight: 800; color: var(--r-text); }
+    .adv-subcard p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--r-muted); }
+    .adv-subcard a { color: var(--r-accent, #10b981); }
+
+    .adv-steps {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .adv-steps li {
+      padding: 16px;
+      border-radius: 12px;
+      background: var(--r-bg, #0A0D0C);
+      border: 1px solid var(--r-line, #1F2926);
+    }
+    .adv-steps span {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--r-accent, #10b981);
+      color: #04130d;
+      font-weight: 900;
+      font-size: 12.5px;
+      margin-bottom: 8px;
+    }
+    .adv-steps h3 { margin: 0 0 6px; font-size: 14px; font-weight: 800; color: var(--r-text); }
+    .adv-steps p { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--r-muted); }
+    .adv-steps a { color: var(--r-accent, #10b981); }
+
+    @media (max-width: 780px) {
+      .adv-cmd-grid, .adv-split, .adv-steps { grid-template-columns: 1fr; }
+    }
+  </style>
+</Layout>

@@ -476,171 +476,38 @@ const appSchema = {
       </div>
     </section>
 
-    <!-- INTERACTIVE REMOTE COMMAND CENTER & RUST ENGINE SHOWCASE -->
-    <section class="app-card g-bento-card" data-g-reveal>
+    <!-- SUBPÁGINAS Y HERRAMIENTAS AVANZADAS DE MMT SYNC -->
+    <section class="app-card g-bento-card" data-g-reveal aria-label="Subpáginas de MMT Sync">
       <div class="app-cmd-head">
         <div>
-          <span class="g-chip-accent">Local Bridge · 127.0.0.1:38421</span>
-          <h2 style="margin-top:8px">Centro de Mando Remoto · MMT Sync v{appVersion}</h2>
-          <p class="app-sub">Controla la aplicación de escritorio en Rust directamente desde el navegador o lanza los módulos en iRacing con un clic.</p>
-        </div>
-        <span id="appBridgePill" class="g-chip-muted">Esperando conexión local…</span>
-      </div>
-
-      <div class="app-cmd-grid" data-no-translate>
-        <button type="button" data-bridge-cmd="launch-overlay" class="app-cmd-tile">
-          <span class="app-cmd-kicker">01 · OVERLAYS 60 HZ</span>
-          <strong>Lanzar HUD en Pista</strong>
-          <small>Activa la ventana transparente Click-Through sobre iRacing</small>
-        </button>
-        <button type="button" data-bridge-cmd="edit-hud" class="app-cmd-tile">
-          <span class="app-cmd-kicker">02 · LAYOUT STUDIO</span>
-          <strong>Editar Posición HUD</strong>
-          <small>Desbloquea los 11 widgets para arrastrarlos con el ratón (F9)</small>
-        </button>
-        <button type="button" data-bridge-cmd="sync-week" class="app-cmd-tile">
-          <span class="app-cmd-kicker">03 · SHA-256 VAULT</span>
-          <strong>Sincronizar Semana S4</strong>
-          <small>Descarga los setups .sto Open nuevos o actualizados en 1 clic</small>
-        </button>
-        <button type="button" data-bridge-cmd="open-app" class="app-cmd-tile">
-          <span class="app-cmd-kicker">04 · DESKTOP CLIENT</span>
-          <strong>Abrir Ventana Nativa</strong>
-          <small>Restaura MMT Sync desde la bandeja del sistema de Windows</small>
-        </button>
-      </div>
-    </section>
-
-    <!-- LIVE 60 HZ TELEMETRY & POST-STINT SETUP FEEDBACK SHOWCASE -->
-    <section class="app-card app-telemetry-card" data-g-reveal aria-label="Telemetría en directo y valoración de setups">
-      <div class="app-tel-copy">
-        <div class="app-hero__pills" style="justify-content:flex-start">
-          <span class="g-chip-accent">IRSDK Shared Memory</span>
-          <span class="g-chip-muted">60 Hz En Vivo</span>
-          <span class="g-chip-muted">Feedback Post-Stint</span>
-        </div>
-        <h2>Telemetría en directo y valoración de setups</h2>
-        <p>Lectura directa de acelerador, freno, marcha, delta de vuelta y setup <code>.sto</code> activo desde la memoria compartida de iRacing (<code>FILE_MAP_READ</code>). Al terminar tu tanda en <strong>MMT Sync</strong>, valora el setup con sensaciones, delta frente a Top Split y notas moderadas automáticamente por <strong>MMT Steward Bot</strong>.</p>
-        <div class="app-cta" style="justify-content:flex-start">
-          <a href="/overlay/" class="r-btn r-btn--primary">Abrir Simulador HUD</a>
-          <a href="/garage/#valoraciones" class="r-btn app-btn">Ver valoraciones en Garage →</a>
+          <span class="g-chip-accent">Herramientas y Guías</span>
+          <h2 style="margin-top:8px">Opciones Avanzadas y Configuración</h2>
+          <p class="app-sub">Hemos separado el puente local, la verificación SmartScreen, la instalación paso a paso y la vinculación en subpáginas dedicadas.</p>
         </div>
       </div>
 
-      <aside class="app-pod" data-no-translate aria-label="Vista previa telemetría 60 Hz">
-        <div class="app-pod__head">
-          <div class="app-pod__status">
-            <span class="app-pod__dot" aria-hidden="true"></span>
-            <span class="app-pod__tag">IRSDK SHARED MEMORY · 60 HZ</span>
-          </div>
-          <span class="app-pod__badge" id="appPodTrack">SPA-FRANCORCHAMPS · GT3</span>
-        </div>
-
-        <div class="app-pod__delta">
-          <div class="app-pod__delta-top">
-            <span>SESSION BEST Δ</span>
-            <strong id="appPodDelta">-0.24s</strong>
-          </div>
-          <div class="app-pod__delta-bar">
-            <span class="app-pod__delta-mid"></span>
-            <div class="app-pod__delta-fill" id="appPodDeltaFill" style="left:22%;width:28%"></div>
-          </div>
-        </div>
-
-        <div class="app-pod__cockpit">
-          <div class="app-pod__trace">
-            <canvas id="appTelemetryCanvas" width="320" height="84" aria-label="Curva de acelerador y freno en tiempo real"></canvas>
-            <div class="app-pod__legend">
-              <span><i style="background:#00E699"></i>THR</span>
-              <span><i style="background:#EF4444"></i>BRK</span>
-              <span><i style="background:#38BDF8"></i>RPM</span>
-            </div>
-          </div>
-
-          <div class="app-pod__pedals" aria-hidden="true">
-            <div class="app-pod__pedal">
-              <div class="app-pod__pedal-track"><div id="appBrkBar" class="app-pod__pedal-fill app-pod__pedal-fill--brk" style="height:8%"></div></div>
-              <span>B</span>
-            </div>
-            <div class="app-pod__pedal">
-              <div class="app-pod__pedal-track"><div id="appThrBar" class="app-pod__pedal-fill app-pod__pedal-fill--thr" style="height:94%"></div></div>
-              <span>T</span>
-            </div>
-          </div>
-
-          <div class="app-pod__gear">
-            <span class="app-pod__gear-lbl">GEAR</span>
-            <strong class="app-pod__gear-val" id="appGearVal">5</strong>
-            <span class="app-pod__speed"><b id="appSpeedVal">246</b> km/h</span>
-          </div>
-        </div>
-
-        <div class="app-pod__foot">
-          <div>
-            <span class="app-pod__kicker">SETUP ACTIVO (.STO)</span>
-            <code id="appSetupCode">MMT_F296_SPA_END_V2.sto</code>
-          </div>
-          <div class="app-pod__pills">
-            <span>2.84 L/lap</span>
-            <span>84°C FL</span>
-            <a href="/overlay/">Probar HUD →</a>
-          </div>
-        </div>
-      </aside>
-    </section>
-
-    <section class="app-card" data-g-reveal>
-      <h2 data-i18n="app.safe.title">Revisado por el equipo</h2>
-      <p class="app-sub" data-i18n="app.safe.sub">Sin publicidad · sin rastreadores de terceros · no modifica tus archivos privados</p>
-      <div class="app-split">
-        <article>
-          <h3 data-i18n="app.safe.sdk.title">SDK de iRacing solo lectura</h3>
-          <p data-i18n="app.safe.sdk.body">MMT Sync se conecta con iRacing en modo lectura (<code>FILE_MAP_READ</code>) a través de la memoria compartida oficial del simulador. No escribe en el juego.</p>
-        </article>
-        <article>
-          <h3 data-i18n="app.safe.screen.title">Aviso de Windows SmartScreen</h3>
-          <p data-i18n="app.safe.screen.body">Es una herramienta privada del equipo sin certificado comercial de Microsoft, así que Windows puede decir que protegió tu PC. Para instalar, elige Más información y después Ejecutar de todas formas.</p>
-        </article>
+      <div class="app-cmd-grid">
+        <a href="/app/avanzado/" class="app-cmd-tile" style="text-decoration:none">
+          <span class="app-cmd-kicker">01 · PUENTE LOCAL &amp; SEGURIDAD</span>
+          <strong>Opciones Avanzadas →</strong>
+          <small>Centro de mando 127.0.0.1, lectura iRSDK solo lectura, atajos F9 y SmartScreen</small>
+        </a>
+        <a href="/overlay/" class="app-cmd-tile" style="text-decoration:none">
+          <span class="app-cmd-kicker">02 · OVERLAYS 60 HZ</span>
+          <strong>Simulador HUD en Vivo →</strong>
+          <small>Explora los 8 módulos reales de MMT Sync en movimiento (Dark y Light)</small>
+        </a>
+        <a href="/app/install/" class="app-cmd-tile" style="text-decoration:none">
+          <span class="app-cmd-kicker">03 · WINDOWS 10 / 11</span>
+          <strong>Guía de Instalación →</strong>
+          <small>Instalación paso a paso del cliente nativo y comprobación de carpetas iRacing</small>
+        </a>
+        <a href="/app/vincular/" class="app-cmd-tile" style="text-decoration:none">
+          <span class="app-cmd-kicker">04 · CUENTA PILOTO</span>
+          <strong>Vincular PC con muntru.me →</strong>
+          <small>Introduce el código de 8 caracteres para sincronizar tus setups .sto</small>
+        </a>
       </div>
-    </section>
-
-    <section class="app-grid">
-      <article class="app-card">
-        <p class="app-num">01</p>
-        <h2 data-i18n="app.cap.1.title">Setups Open por semana</h2>
-        <p data-i18n="app.cap.1.body">Sincroniza automáticamente los reglajes .sto de la semana en <code>iRacing\setups</code>. Bloquea series Fixed para no duplicar archivos innecesarios.</p>
-      </article>
-      <article class="app-card">
-        <p class="app-num">02</p>
-        <h2 data-i18n="app.cap.2.title">HUD estilo GO Setups</h2>
-        <p data-i18n="app.cap.2.body">Overlay transparente Always-On-Top con telemetría en directo, shift lights, radar relativo y presets (Completo, Radar, Telemetría).</p>
-      </article>
-      <article class="app-card">
-        <p class="app-num">03</p>
-        <h2 data-i18n="app.cap.3.title">Análisis .ibt local</h2>
-        <p data-i18n="app.cap.3.body">Compara tu vuelta metro a metro y revisa tu última sesión sin subir datos privados ni dorsales fuera de tu PC.</p>
-      </article>
-    </section>
-
-    <section class="app-card">
-      <h2 data-i18n="app.how.title">Vincula la aplicación en tres pasos</h2>
-      <ol class="app-steps">
-        <li>
-          <span>1</span>
-          <h3 data-i18n="app.how.1.title">Instala y abre MMT Sync</h3>
-          <p data-i18n="app.how.1.body">Ejecuta el instalador y pulsa Vincular con muntru.me. Verás un código de 8 caracteres.</p>
-        </li>
-        <li>
-          <span>2</span>
-          <h3 data-i18n="app.how.2.title">Autoriza en la web</h3>
-          <p data-i18n="app.how.2.body">Se abrirá el navegador en muntru.me. Pulsa Autorizar este dispositivo con tu sesión de piloto activa.</p>
-        </li>
-        <li>
-          <span>3</span>
-          <h3 data-i18n="app.how.3.title">Listo para rodar</h3>
-          <p data-i18n="app.how.3.body">El token se guarda en el Credential Manager de Windows. Pulsa Sincronizar ahora para tener los setups en iRacing.</p>
-        </li>
-      </ol>
     </section>
 
     <div id="mmtDownloadModal" class="app-modal-backdrop" hidden>
