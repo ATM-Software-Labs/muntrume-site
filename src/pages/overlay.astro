@@ -237,10 +237,9 @@ const overlaySchema = {
 
           <div class="sim-toolbar__group sim-toolbar__right">
             <span class="sim-toolbar__label" data-i18n="ov.presets">PRESETS:</span>
-            <button type="button" class="sim-action-btn" data-sim-preset="all_on">Full HUD (8/8)</button>
-            <button type="button" class="sim-action-btn" data-sim-preset="sprint_gt3">Sprint GT3</button>
-            <button type="button" class="sim-action-btn" data-sim-preset="endurance_multi">Endurance</button>
-            <button type="button" class="sim-action-btn" data-sim-preset="minimal_qualy">Minimalist Qualy</button>
+            <button type="button" class="sim-action-btn" data-sim-preset="endurance_multi">Carrera / Endurance</button>
+            <button type="button" class="sim-action-btn" data-sim-preset="minimal_qualy">Qualy / 1 vuelta</button>
+            <button type="button" class="sim-action-btn" onclick="document.getElementById('simModeReplay')?.click()">Replay</button>
             <button type="button" id="simResetPosBtn" class="sim-action-btn" title="Restaurar posiciones originales del HUD">↺ Reset Layout</button>
             <button type="button" id="simLockHudBtn" class="sim-action-btn" aria-pressed="false" title="Bloquear o desbloquear arrastre de widgets">🔒 Lock HUD</button>
             <div class="sim-mode-switch" role="group" aria-label="Modo de sesión">

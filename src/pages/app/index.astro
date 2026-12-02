@@ -259,35 +259,177 @@ const appSchema = {
           </div>
         </div>
 
-        <!-- PANEL 3: AUTO FUEL, STINT & TIRE PRESSURES CALCULATOR -->
+        <!-- PANEL 3: FUEL & PIT STRATEGY CALCULATOR (PRO MINIMALISTA) -->
         <div class="app-comp-panel" data-comp-panel="strategy" hidden>
           <div class="app-comp-racehero">
             <div>
-              <span class="app-cmd-kicker">ESTRATEGIA PRE-CALCULADA DESDE TU ÚLTIMA SESIÓN EN CACHÉ</span>
-              <h3 id="compStratTitle" style="margin:4px 0;font-size:19px">Ferrari 296 GT3 · Circuit de Spa-Francorchamps</h3>
-              <p style="margin:0;color:var(--r-muted);font-size:13px">Ajustada automáticamente con tu tiempo por vuelta y consumo real en pista.</p>
+              <span class="app-cmd-kicker">FUEL &amp; PIT STRATEGY · CÁLCULO INSTANTÁNEO</span>
+              <h3 id="compStratTitle" style="margin:4px 0;font-size:19px">Calculadora de Combustible y Stints</h3>
+              <p style="margin:0;color:var(--r-muted);font-size:13px">Elige duración por tiempo o vueltas y obtén combustible inicial, paradas y tabla de stints lista para carrera.</p>
             </div>
-            <div style="display:flex;align-items:center;gap:10px">
-              <label for="compStratDuration" style="font-size:12.5px;font-weight:700">Duración carrera:</label>
-              <select id="compStratDuration" style="padding:7px 12px;border-radius:10px;border:1px solid var(--r-line);background:var(--r-bg);color:var(--r-text);font-weight:700">
-                <option value="20">20 min (Fixed / Sprint)</option>
-                <option value="35">35 min (IMSA Fixed)</option>
-                <option value="40" selected>40 min (GT Sprint)</option>
-                <option value="45">45 min (IMSA Open)</option>
-                <option value="60">60 min (Endurance 1h)</option>
-                <option value="180">180 min (GT Endurance 3h)</option>
-              </select>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+              <button type="button" class="r-btn r-btn--sm" data-fuel-preset="25">25m</button>
+              <button type="button" class="r-btn r-btn--sm r-btn--primary" data-fuel-preset="45">45m</button>
+              <button type="button" class="r-btn r-btn--sm" data-fuel-preset="60">60m</button>
+              <button type="button" class="r-btn r-btn--sm" data-fuel-preset="180">Endurance (3h)</button>
+              <button type="button" id="fuelCopyPlanBtn" class="r-btn r-btn--sm">📋 Copiar plan</button>
             </div>
           </div>
 
-          <div class="app-comp-kpis">
-            <div class="app-comp-kpi"><span>CONSUMO / VUELTA</span><strong id="compStFuelLap">2.78 L</strong></div>
-            <div class="app-comp-kpi"><span>AUTONOMÍA DEPÓSITO</span><strong id="compStMaxLaps">35 vueltas</strong></div>
-            <div class="app-comp-kpi"><span>LITROS TOTALES CARRERA</span><strong id="compStTotalFuel" style="color:#10b981">52 L</strong></div>
-            <div class="app-comp-kpi"><span>REPOSTAR EN BOXES</span><strong id="compStPitAdd">24 L</strong></div>
-            <div class="app-comp-kpi"><span>PRESIÓN FRÍO / CALIENTE</span><strong id="compStPress">148 → 168 kPa</strong></div>
-            <div class="app-comp-kpi"><span>BRAKE BIAS BASE</span><strong id="compStBias">54.2%</strong></div>
+          <div class="app-comp-formgrid" style="margin-bottom:14px">
+            <label style="display:grid;gap:4px;font-size:11.5px;color:#94a3b8">
+              Modo
+              <select id="fuelCalcMode">
+                <option value="time" selected>Por Tiempo (min)</option>
+                <option value="laps">Por Vueltas</option>
+              </select>
+            </label>
+            <label style="display:grid;gap:4px;font-size:11.5px;color:#94a3b8">
+              <span id="fuelCalcDurLabel">Duración (min)</span>
+              <input id="fuelCalcDur" type="number" min="1" max="1440" step="1" value="45" />
+            </label>
+            <label style="display:grid;gap:4px;font-size:11.5px;color:#94a3b8">
+              Vuelta media (seg)
+              <input id="fuelCalcLapSec" type="number" min="20" max="600" step="0.5" value="138" />
+            </label>
+            <label style="display:grid;gap:4px;font-size:11.5px;color:#94a3b8">
+              Consumo (L / vuelta)
+              <input id="fuelCalcPerLap" type="number" min="0.2" max="20" step="0.05" value="2.80" />
+            </label>
+            <label style="display:grid;gap:4px;font-size:11.5px;color:#94a3b8">
+              Depósito máx (L)
+              <input id="fuelCalcTank" type="number" min="10" max="200" step="1" value="100" />
+            </label>
+            <label style="display:grid;gap:4px;font-size:11.5px;color:#94a3b8">
+              Margen seguridad (vueltas)
+              <select id="fuelCalcMargin">
+                <option value="0.7">+0.7 vueltas</option>
+                <option value="0.85" selected>+0.85 vueltas</option>
+                <option value="1.0">+1.0 vuelta</option>
+              </select>
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#cbd5e1;padding-top:16px;cursor:pointer">
+              <input id="fuelCalcFormation" type="checkbox" checked />
+              <span>+1 vuelta formación/extra</span>
+            </label>
           </div>
+
+          <!-- Hidden legacy select kept for compatibility with existing companion script -->
+          <select id="compStratDuration" hidden><option value="45" selected>45</option></select>
+
+          <div class="app-comp-kpis">
+            <div class="app-comp-kpi"><span>COMBUSTIBLE INICIAL</span><strong id="fuelOutStart" style="color:#10b981">—</strong></div>
+            <div class="app-comp-kpi"><span>PARADAS (PIT STOPS)</span><strong id="fuelOutStops">—</strong></div>
+            <div class="app-comp-kpi"><span>VUELTAS / STINT</span><strong id="fuelOutLapsStint">—</strong></div>
+            <div class="app-comp-kpi"><span>COMBUSTIBLE TOTAL</span><strong id="fuelOutTotal">—</strong></div>
+          </div>
+
+          <div class="r-scroll" style="margin-top:14px">
+            <table class="r-table">
+              <thead>
+                <tr>
+                  <th>Stint</th>
+                  <th>Vueltas</th>
+                  <th>Combustible requerido</th>
+                  <th>Repostaje recomendado</th>
+                  <th>Nota</th>
+                </tr>
+              </thead>
+              <tbody id="fuelStintTbody"></tbody>
+            </table>
+          </div>
+
+          <script is:inline>
+            (function () {
+              var modeEl = document.getElementById("fuelCalcMode");
+              var durEl = document.getElementById("fuelCalcDur");
+              var durLbl = document.getElementById("fuelCalcDurLabel");
+              var lapSecEl = document.getElementById("fuelCalcLapSec");
+              var perLapEl = document.getElementById("fuelCalcPerLap");
+              var tankEl = document.getElementById("fuelCalcTank");
+              var marginEl = document.getElementById("fuelCalcMargin");
+              var formEl = document.getElementById("fuelCalcFormation");
+              var outStart = document.getElementById("fuelOutStart");
+              var outStops = document.getElementById("fuelOutStops");
+              var outLapsStint = document.getElementById("fuelOutLapsStint");
+              var outTotal = document.getElementById("fuelOutTotal");
+              var tbody = document.getElementById("fuelStintTbody");
+              var copyBtn = document.getElementById("fuelCopyPlanBtn");
+              var lastSummary = "";
+
+              function recalc() {
+                if (!modeEl || !durEl || !tbody) return;
+                var mode = modeEl.value;
+                if (durLbl) durLbl.textContent = mode === "laps" ? "Duración (vueltas)" : "Duración (min)";
+                var dur = Math.max(1, Number(durEl.value) || 45);
+                var lapSec = Math.max(20, Number(lapSecEl && lapSecEl.value) || 138);
+                var perLap = Math.max(0.1, Number(perLapEl && perLapEl.value) || 2.8);
+                var tank = Math.max(10, Number(tankEl && tankEl.value) || 100);
+                var marginLaps = Math.max(0, Number(marginEl && marginEl.value) || 0.85);
+                var formation = Boolean(formEl && formEl.checked);
+
+                var raceLaps = mode === "laps" ? Math.ceil(dur) : Math.ceil((dur * 60) / lapSec);
+                var extraLaps = marginLaps + (formation ? 1 : 0);
+                var totalFuel = (raceLaps + extraLaps) * perLap;
+                var maxLapsPerTank = Math.max(1, Math.floor((tank - marginLaps * perLap) / perLap));
+                var stints = Math.max(1, Math.ceil(totalFuel / tank));
+                var pitStops = Math.max(0, stints - 1);
+                var startFuel = Math.min(tank, totalFuel);
+
+                if (outStart) outStart.textContent = startFuel.toFixed(1) + " L";
+                if (outStops) outStops.textContent = String(pitStops);
+                if (outLapsStint) outLapsStint.textContent = maxLapsPerTank + " vueltas";
+                if (outTotal) outTotal.textContent = totalFuel.toFixed(1) + " L (" + raceLaps + " v)";
+
+                var rowsHtml = [];
+                var planLines = [
+                  "MMT Fuel & Pit Strategy (" + (mode === "laps" ? raceLaps + " vueltas" : dur + " min") + ")",
+                  "• Inicial: " + startFuel.toFixed(1) + " L | Pit Stops: " + pitStops + " | Total: " + totalFuel.toFixed(1) + " L | Margen: +" + marginLaps + " v"
+                ];
+                var remFuel = totalFuel;
+                var remLaps = raceLaps;
+                for (var s = 1; s <= stints; s++) {
+                  var stintFuel = Math.min(tank, remFuel);
+                  var stintLaps = s === stints ? remLaps : Math.min(remLaps, Math.floor(stintFuel / perLap));
+                  remFuel = Math.max(0, remFuel - stintFuel);
+                  remLaps = Math.max(0, remLaps - stintLaps);
+                  var refuelText = s === 1 ? "Salida (" + stintFuel.toFixed(1) + " L)" : "+" + stintFuel.toFixed(1) + " L";
+                  var note = s === 1 ? (formation ? "Incluye vuelta formación" : "Salida") : (s === stints ? "Último stint (con margen)" : "Stint completo");
+                  rowsHtml.push(
+                    "<tr><td><strong>Stint " + s + "</strong></td><td>" + stintLaps + " v</td><td>" + stintFuel.toFixed(1) + " L</td><td style=\"color:#34d399;font-weight:700\">" + refuelText + "</td><td>" + note + "</td></tr>"
+                  );
+                  planLines.push("• Stint " + s + ": " + stintLaps + " v · " + refuelText);
+                }
+                tbody.innerHTML = rowsHtml.join("");
+                lastSummary = planLines.join("\n");
+              }
+
+              document.querySelectorAll("[data-fuel-preset]").forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                  if (modeEl) modeEl.value = "time";
+                  if (durEl) durEl.value = btn.getAttribute("data-fuel-preset") || "45";
+                  document.querySelectorAll("[data-fuel-preset]").forEach(function (b) {
+                    b.classList.toggle("r-btn--primary", b === btn);
+                  });
+                  recalc();
+                });
+              });
+              [modeEl, durEl, lapSecEl, perLapEl, tankEl, marginEl, formEl].forEach(function (el) {
+                if (el) el.addEventListener("input", recalc);
+                if (el) el.addEventListener("change", recalc);
+              });
+              if (copyBtn) {
+                copyBtn.addEventListener("click", function () {
+                  if (!lastSummary) return;
+                  navigator.clipboard.writeText(lastSummary).then(function () {
+                    copyBtn.textContent = "✓ Plan copiado";
+                    setTimeout(function () { copyBtn.textContent = "📋 Copiar plan"; }, 1800);
+                  }).catch(function () {});
+                });
+              }
+              recalc();
+            })();
+          </script>
         </div>
 
         <!-- PANEL 4: WEEK RADAR & REMOTE SETUP QUEUE TO PC -->
