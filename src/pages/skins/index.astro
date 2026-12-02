@@ -6,6 +6,7 @@ const title = "Skins Studio · Editor 2D/3D PBR para iRacing (skins.muntru.me)";
 const description =
   "Editor gratuito 2D/3D PBR de liveries y skins para iRacing (.TGA, .PSD, .PNG) con Spec Map RGB, 160 patrones, plantillas locales en IndexedDB y exportación 2K/4K 100 % local.";
 const canonical = "https://skins.muntru.me/";
+const ogImage = "https://muntru.me/assets/img/og-skins.jpg";
 
 const skinsSeoSchema = {
   "@context": "https://schema.org",
@@ -20,6 +21,17 @@ const skinsSeoSchema = {
       offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
       description,
       creator: { "@type": "Organization", name: "Muntrume Motorsport", url: "https://muntru.me/" },
+    },
+    {
+      "@type": "HowTo",
+      name: "Cómo crear una skin para iRacing con MMT Skins Studio",
+      totalTime: "PT15M",
+      tool: [{ "@type": "HowToTool", name: "MMT Skins Studio" }],
+      step: [
+        { "@type": "HowToStep", position: 1, name: "Diseña en UV 2D", text: "Aplica patrones, colores y tus capas desde un .PSD, .PNG o .TGA propio en la plantilla UV del coche (2K o 4K)." },
+        { "@type": "HowToStep", position: 2, name: "Revisa el acabado en 3D PBR", text: "Previsualiza pintura sólida, metalizada, mate o fibra de carbono con el Spec Map RGB en tiempo real." },
+        { "@type": "HowToStep", position: 3, name: "Exporta los .TGA", text: "Exporta car_<id>.tga y car_spec_<id>.tga a tu carpeta de pinturas de iRacing." },
+      ],
     },
     {
       "@type": "FAQPage",
@@ -46,17 +58,17 @@ const skinsSeoSchema = {
 };
 ---
 
-<Layout title={title} description={description} canonical={canonical} schemaJson={skinsSeoSchema} hideChatbot={true}>
+<Layout title={title} description={description} canonical={canonical} ogImage={ogImage} ogImageAlt="MMT Skins Studio: editor 2D/3D PBR de skins para iRacing" ogImageWidth={1200} ogImageHeight={630} schemaJson={skinsSeoSchema} hideChatbot={true}>
   <main id="mmtSkinsStudio" class="sk-root">
     <!-- Private Auth Gate Landing Page (shown when unauthenticated; unlocks Studio only with valid muntru.me session) -->
     <section id="skAuthGate" class="sk-landing">
       <div class="sk-landing-wrap">
         <div class="sk-landing-hero">
           <div class="sk-landing-copy">
-            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <div class="sk-eyebrow">
               <span class="sk-brand-badge">MUNTRUME MOTORSPORT · SKINS STUDIO</span>
-              <span class="sk-tag" style="border-color:rgba(0,230,153,0.42);color:#6ee7b7;background:rgba(0,230,153,0.10);">UV 2D 2K/4K · 3D HD PBR</span>
-              <span class="sk-tag" style="border-color:rgba(245,158,11,0.4);color:#fcd34d;background:rgba(245,158,11,0.10);">100 % LOCAL</span>
+              <span class="sk-tag sk-tag--ok">UV 2D 2K/4K · 3D HD PBR</span>
+              <span class="sk-tag sk-tag--warn">100 % LOCAL</span>
             </div>
             <h1 class="sk-landing-title">
               Estudio 2D/3D de <span>liveries y skins</span> para iRacing
@@ -66,37 +78,36 @@ const skinsSeoSchema = {
             </p>
 
             <!-- Inline Synchronized Login Form (syncs localStorage + .muntru.me SSO cookie automatically) -->
-            <form id="skInlineLoginForm" class="sk-card" style="margin:6px 0 4px;padding:14px 16px;border-color:rgba(0,230,153,0.28);background:rgba(13,20,31,0.88);max-width:520px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-                <strong style="font-size:12.5px;letter-spacing:0.04em;text-transform:uppercase;color:#e2e8f0;">Acceso de piloto muntru.me</strong>
-                <span style="font-size:11px;color:var(--sk-accent);">Sesión sincronizada SSO ✓</span>
+            <form id="skInlineLoginForm" class="sk-card sk-login">
+              <div class="sk-login__head">
+                <strong class="sk-login__title">Acceso de piloto muntru.me</strong>
+                <span class="sk-login__sso">Cuenta muntru.me · SSO</span>
               </div>
-              <div id="skAuthError" class="sk-landing-status" style="margin-bottom:10px;">Inicia sesión con tu cuenta de muntru.me para desbloquear el estudio.</div>
-              <div class="sk-row" style="gap:8px;flex-wrap:wrap;">
-                <input id="skLoginEmail" type="email" class="sk-input" placeholder="Email de piloto (ej. piloto@muntru.me)" autocomplete="username" required style="flex:1;min-width:190px;" />
-                <input id="skLoginPass" type="password" class="sk-input" placeholder="Contraseña" autocomplete="current-password" required style="flex:1;min-width:160px;" />
+              <div id="skAuthError" class="sk-landing-status sk-login__status">Inicia sesión con tu cuenta de muntru.me para desbloquear el estudio.</div>
+              <div class="sk-row sk-row--wrap">
+                <input id="skLoginEmail" type="email" placeholder="Email de piloto (ej. piloto@muntru.me)" autocomplete="username" required class="sk-input sk-field--email" />
+                <input id="skLoginPass" type="password" placeholder="Contraseña" autocomplete="current-password" required class="sk-input sk-field--pass" />
               </div>
-              <div class="sk-row" style="gap:8px;margin-top:10px;flex-wrap:wrap;">
-                <button type="submit" id="skInlineLoginBtn" class="sk-btn sk-btn-primary sk-btn-lg" style="flex:1;min-width:180px;">
+              <div class="sk-row sk-row--wrap-top">
+                <button type="submit" id="skInlineLoginBtn" class="sk-btn sk-btn-primary sk-btn-lg sk-btn--grow">
                   Entrar al Estudio →
                 </button>
                 <a
                   href="https://muntru.me/login/?redirect=https://skins.muntru.me/&switch=1"
-                  class="sk-btn sk-btn-lg"
-                  style="text-decoration:none;"
+                  class="sk-btn sk-btn-lg sk-btn--plain"
                 >
                   Login en muntru.me
                 </a>
               </div>
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:11px;color:var(--sk-muted);">
+              <div class="sk-login__foot">
                 <span>Procesado 100 % local · Sin almacenamiento de skins</span>
-                <a href="mailto:admin@muntru.me?subject=Solicitud%20de%20acceso%20a%20skins.muntru.me" style="color:var(--sk-accent);text-decoration:underline;">Solicitar acceso</a>
+                <a href="mailto:admin@muntru.me?subject=Solicitud%20de%20acceso%20a%20skins.muntru.me" class="sk-link">Solicitar acceso</a>
               </div>
             </form>
 
-            <details class="sk-token-details" style="max-width:520px;">
+            <details class="sk-token-details sk-token-details--narrow">
               <summary>Acceso alternativo con token de sesión (<code>mrt_vault_token</code>)</summary>
-              <div class="sk-row" style="margin-top:10px;">
+              <div class="sk-row sk-row--mt">
                 <input id="skAuthTokenInput" type="password" class="sk-input" placeholder="Pega aquí tu token JWT del Vault..." autocomplete="off" />
                 <button type="button" id="skAuthVerifyBtn" class="sk-btn sk-btn-sm">Validar</button>
               </div>
@@ -147,35 +158,44 @@ const skinsSeoSchema = {
         </div>
 
         <!-- Public SEO Comparison Table: MMT Skins Studio (0 €) vs Trading Paints Pro (22 €/año) -->
-        <div class="sk-compare-card" aria-label="Comparativa MMT Skins Studio frente a Trading Paints Pro">
+        <div class="sk-compare-card" aria-label="Comparativa de precio y acceso entre MMT Skins Studio y Trading Paints Pro">
           <div class="sk-compare-head">
-            <h3>Alternativa gratuita a Trading Paints Pro · Comparativa técnica</h3>
-            <span class="sk-tag" style="border-color:rgba(0,230,153,0.4);color:#6ee7b7;">0 € · 100 % Local</span>
+            <h3>Alternativa gratuita a Trading Paints Pro</h3>
+            <span class="sk-tag sk-tag--ok">0 € · 100 % local</span>
           </div>
           <div class="sk-compare-wrap">
             <table class="sk-compare-table">
               <thead>
                 <tr>
-                  <th>Función</th>
+                  <th>Concepto</th>
                   <th>MMT Skins Studio</th>
                   <th>Trading Paints Pro</th>
                 </tr>
               </thead>
               <tbody>
-                <tr><td>Precio anual</td><td><strong>0 € (Gratis equipo MMT)</strong></td><td>~22 €/año</td></tr>
-                <tr><td>Visor 3D PBR + HDRI en vivo</td><td><strong>Sí (Three.js + Spec Map RGB)</strong></td><td>Visor web básico</td></tr>
-                <tr><td>Exportación 2K / 4K .TGA + Spec Map</td><td><strong>Sí, sin compresión RLE</strong></td><td>Solo con suscripción</td></tr>
-                <tr><td>Procesado privado en navegador</td><td><strong>100 % local (sin subir .PSD)</strong></td><td>Almacenado en la nube</td></tr>
-                <tr><td>40 Sponsors reales + 32 Patrones + Seed</td><td><strong>Incluido en 1 clic</strong></td><td>Biblioteca limitada</td></tr>
+                <tr><td>Precio anual</td><td><strong>0 €</strong> (acceso con cuenta muntru.me)</td><td>23,99 US$/año</td></tr>
+                <tr><td>Editor de pinturas en el navegador</td><td><strong>Sí</strong> · UV 2D + visor 3D PBR</td><td>Paint Builder, incluido en Pro</td></tr>
+                <tr><td>Tus archivos .PSD / .TGA</td><td><strong>No se suben</strong> · se procesan en tu navegador</td><td>Consulta su política de privacidad</td></tr>
               </tbody>
             </table>
           </div>
+          <p class="sk-compare-source">
+            Precio de Trading Paints Pro según su
+            <a class="sk-link" href="https://help.tradingpaints.com/trading-paints-pro/is-trading-paints-pro-worth-it/" rel="noopener noreferrer" target="_blank">centro de ayuda oficial</a>
+            (consultado en diciembre de 2026). Puede cambiar.
+          </p>
+          <div class="sk-compare-chips" aria-label="Incluido en MMT Skins Studio">
+            <span class="sk-tag sk-tag--ok">Spec Map RGB</span>
+            <span class="sk-tag sk-tag--ok">160 patrones</span>
+            <span class="sk-tag sk-tag--ok">40 sponsors</span>
+            <span class="sk-tag sk-tag--ok">Exportación 2K / 4K .TGA</span>
+          </div>
         </div>
 
-        <p style="margin:18px 0 0;font-size:11px;color:var(--sk-muted);text-align:center;">
+        <p class="sk-legal-note">
           Uso interno exclusivo de Muntrume Motorsport (MMT) · Sin afiliación con iRacing.com Motorsport Simulations, LLC, Trading Paints, IMSA ni fabricantes ·
-          <a href="https://muntru.me/aviso-legal" style="color:var(--sk-accent);text-decoration:underline;">Aviso legal</a> ·
-          <a href="https://muntru.me/legal/retirada" style="color:var(--sk-accent);text-decoration:underline;">DMCA</a>
+          <a href="https://muntru.me/aviso-legal" class="sk-link">Aviso legal</a> ·
+          <a href="https://muntru.me/legal/retirada" class="sk-link">DMCA</a>
         </p>
       </div>
     </section>
@@ -1144,9 +1164,9 @@ const skinsSeoSchema = {
         Open-Source (MIT) · 100 % Local-First (IndexedDB, sin subida a terceros) · Sin afiliación con iRacing, Trading Paints, IMSA, SRO/GTWC, FIA WEC ni fabricantes.
       </span>
       <nav aria-label="Enlaces legales y privacidad" style="display:flex;gap:10px;align-items:center;flex-shrink:0;">
-        <a href="https://muntru.me/aviso-legal" style="color:var(--sk-accent);text-decoration:underline;">Aviso legal</a>
-        <a href="https://muntru.me/privacidad" style="color:var(--sk-accent);text-decoration:underline;">Privacidad</a>
-        <a href="https://muntru.me/legal/retirada" style="color:var(--sk-accent);text-decoration:underline;">DMCA</a>
+        <a href="https://muntru.me/aviso-legal" class="sk-link">Aviso legal</a>
+        <a href="https://muntru.me/privacidad" class="sk-link">Privacidad</a>
+        <a href="https://muntru.me/legal/retirada" class="sk-link">DMCA</a>
         <button type="button" id="skClearLocalDataBtn" class="sk-btn sk-btn-sm" style="padding:1px 6px;font-size:10px;" title="Borra con 1 clic todos los modelos .GLB, logos de sponsors y caché local guardados en este navegador">Borrar datos locales</button>
       </nav>
     </footer>

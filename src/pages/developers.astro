@@ -1,0 +1,211 @@
+---
+import Layout from "../layouts/Layout.astro";
+
+// Cuando el Worker de api.muntru.me sirva esta página en "/", cambiar a "https://api.muntru.me/".
+const canonical = "https://muntru.me/developers/";
+const title = "API de Muntrume · Vault, Muntrume AI y artefactos (api.muntru.me)";
+const description =
+  "Referencia rápida de la API de Muntrume Motorsport: inferencia con streaming, artefactos publicados, autenticación con Passkeys y MFA, y descarga de setups .sto. Base URL https://api.muntru.me.";
+
+const curl = `curl -N https://api.muntru.me/api/ai \\
+  -H "Content-Type: application/json" \\
+  -H "Authorization: Bearer <TEAM_JWT_TOKEN>" \\
+  -d '{
+    "model": "pro",
+    "stream": true,
+    "messages": [
+      { "role": "user", "content": "/setup BMW M4 GT3 en Spa: subviraje en Pouhon" }
+    ]
+  }'`;
+
+const groups = [
+  {
+    id: "ia",
+    title: "Muntrume AI",
+    rows: [
+      { m: "POST", p: "/api/ai", a: "Equipo (JWT)", d: "Inferencia con streaming (SSE) o JSON. Modelos lite, pro y ultra." },
+    ],
+  },
+  {
+    id: "artefactos",
+    title: "Artefactos",
+    rows: [
+      { m: "POST", p: "/api/ai/artifacts", a: "Equipo (JWT)", d: "Publica un artefacto (HTML, SVG, Mermaid, slides, CSV…)." },
+      { m: "GET", p: "/a/:slug", a: "Público", d: "Página pública del artefacto con Open Graph." },
+      { m: "GET", p: "/a/:slug/raw", a: "Público", d: "Contenido crudo con su tipo MIME nativo." },
+      { m: "GET", p: "/u/:handle", a: "Público", d: "Catálogo público de artefactos de un autor." },
+      { m: "DELETE", p: "/api/ai/artifacts/:slug", a: "Autor / Admin", d: "Elimina el artefacto de forma permanente." },
+    ],
+  },
+  {
+    id: "auth",
+    title: "Autenticación",
+    rows: [
+      { m: "POST", p: "/api/auth/passkey/register/options", a: "Equipo (JWT)", d: "Reto WebAuthn para registrar una Passkey." },
+      { m: "POST", p: "/api/auth/passkey/register/verify", a: "Equipo (JWT)", d: "Verifica la atestación y guarda la clave pública." },
+      { m: "POST", p: "/api/auth/passkey/login/options", a: "Público", d: "Inicia sesión sin contraseña." },
+      { m: "POST", p: "/api/auth/passkey/login/verify", a: "Público", d: "Verifica la firma y devuelve el JWT de equipo." },
+      { m: "POST", p: "/api/auth/mfa/totp/setup", a: "Equipo (JWT)", d: "Alta de TOTP (RFC 6238); /verify lo activa." },
+    ],
+  },
+  {
+    id: "garage",
+    title: "Garage",
+    rows: [
+      { m: "GET", p: "/api/download?file=…", a: "Equipo (JWT)", d: "Descarga autenticada de setups .sto desde el Vault." },
+      { m: "GET", p: "/health", a: "Público", d: "Comprobación de estado del servicio." },
+    ],
+  },
+];
+
+const schema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      headline: "API de Muntrume Motorsport",
+      description,
+      inLanguage: "es",
+      url: canonical,
+      about: { "@type": "SoftwareApplication", name: "Muntrume API", applicationCategory: "DeveloperApplication" },
+      publisher: { "@type": "Organization", name: "Muntrume Motorsport", url: "https://muntru.me/" },
+    },
+  ],
+};
+---
+
+<Layout
+  title={title}
+  description={description}
+  canonical={canonical}
+  ogImageAlt="API de Muntrume Motorsport"
+  schemaJson={schema}
+  hideChatbot={true}
+>
+  <main class="dev">
+    <header class="dev__hero">
+      <p class="dev__kicker">api.muntru.me</p>
+      <h1>API de Muntrume</h1>
+      <p class="dev__lead">
+        Inferencia con streaming, artefactos publicados, autenticación con Passkeys y descarga de setups
+        <code>.sto</code>. Las rutas privadas usan <code>Authorization: Bearer &lt;JWT&gt;</code> de una cuenta del equipo.
+      </p>
+      <div class="dev__status" role="status" aria-live="polite">
+        <span class="dev__dot" id="devDot" data-state="check" aria-hidden="true"></span>
+        <span id="devStatus">Comprobando estado…</span>
+      </div>
+      <div class="dev__cta">
+        <a class="dev__btn dev__btn--primary" href="/ai-docs/api/">Referencia completa</a>
+        <a class="dev__btn" href="/ai-openapi.json">OpenAPI (JSON)</a>
+        <a class="dev__btn" href="/llms.txt">llms.txt</a>
+      </div>
+    </header>
+
+    <section class="dev__card" aria-labelledby="dev-base">
+      <h2 id="dev-base">Base URL</h2>
+      <p><code>https://api.muntru.me</code> — alias de <code>https://ai.muntru.me</code>.</p>
+    </section>
+
+    <section class="dev__card" aria-labelledby="dev-curl">
+      <div class="dev__row">
+        <h2 id="dev-curl">Primera petición</h2>
+        <button type="button" class="dev__copy" id="devCopy">Copiar</button>
+      </div>
+      <pre class="dev__pre"><code id="devCurl">{curl}</code></pre>
+    </section>
+
+    {groups.map((g) => (
+      <section class="dev__card" aria-labelledby={`dev-${g.id}`}>
+        <h2 id={`dev-${g.id}`}>{g.title}</h2>
+        <div class="dev__scroll">
+          <table class="dev__table">
+            <thead>
+              <tr><th scope="col">Ruta</th><th scope="col">Acceso</th><th scope="col">Descripción</th></tr>
+            </thead>
+            <tbody>
+              {g.rows.map((r) => (
+                <tr>
+                  <td><span class={`dev__m dev__m--${r.m.toLowerCase()}`}>{r.m}</span> <code>{r.p}</code></td>
+                  <td>{r.a}</td>
+                  <td>{r.d}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    ))}
+
+    <p class="dev__note">
+      Esta página es un resumen. Parámetros, códigos HTTP y ejemplos en JavaScript y Python están en la
+      <a href="/ai-docs/api/">referencia completa</a>. ¿Dudas? <a href="https://support.muntru.me/">Soporte</a>.
+    </p>
+  </main>
+</Layout>
+
+<style>
+  .dev { max-width: 980px; margin: 0 auto; padding: 96px 20px 64px; color: var(--txt); }
+  .dev__hero { margin-bottom: 28px; }
+  .dev__kicker { margin: 0 0 8px; font: 600 13px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.08em; text-transform: uppercase; color: var(--acc); }
+  .dev h1 { margin: 0 0 12px; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; }
+  .dev__lead { margin: 0 0 18px; max-width: 62ch; color: var(--mut); font-size: 1.05rem; line-height: 1.6; }
+  .dev__status { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; color: var(--mut); background: var(--panel); }
+  .dev__dot { width: 9px; height: 9px; border-radius: 50%; background: var(--mut); }
+  .dev__dot[data-state="ok"] { background: #10b981; }
+  .dev__dot[data-state="down"] { background: var(--err); }
+  .dev__cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .dev__btn { display: inline-flex; align-items: center; padding: 10px 16px; border: 1px solid var(--line); border-radius: 10px; color: var(--txt); text-decoration: none; font-weight: 600; font-size: 14px; background: var(--panel); }
+  .dev__btn--primary { background: var(--acc); border-color: var(--acc); color: #04130d; }
+  .dev__btn:hover { filter: brightness(1.08); }
+  .dev__btn:focus-visible, .dev__copy:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
+  .dev__card { margin: 0 0 18px; padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+  .dev__card h2 { margin: 0 0 12px; font-size: 1.15rem; }
+  .dev__card p { margin: 0; color: var(--mut); }
+  .dev__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  .dev__row h2 { margin: 0; }
+  .dev__copy { padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--txt); font-size: 13px; cursor: pointer; }
+  .dev__pre { margin: 0; padding: 14px; overflow-x: auto; border-radius: 10px; background: rgba(2, 6, 12, 0.55); color: #e2e8f0; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .dev__scroll { overflow-x: auto; }
+  .dev__table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .dev__table th, .dev__table td { padding: 10px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  .dev__table th { font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--mut); }
+  .dev__table td:first-child { white-space: nowrap; }
+  .dev code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.92em; }
+  .dev__m { display: inline-block; min-width: 54px; padding: 2px 6px; border-radius: 6px; font: 700 11px/1.4 ui-monospace, monospace; text-align: center; background: rgba(148, 163, 184, 0.18); }
+  .dev__m--post { background: rgba(16, 185, 129, 0.2); }
+  .dev__m--delete { background: rgba(220, 38, 38, 0.2); }
+  .dev__note { margin: 24px 0 0; color: var(--mut); font-size: 14px; }
+  .dev__note a { color: var(--acc); }
+  @media (max-width: 640px) { .dev { padding-top: 80px; } .dev__table td:first-child { white-space: normal; } }
+</style>
+
+<script is:inline>
+  (function () {
+    var dot = document.getElementById("devDot");
+    var label = document.getElementById("devStatus");
+    var ac = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = ac ? setTimeout(function () { ac.abort(); }, 6000) : null;
+    fetch("https://api.muntru.me/health", { method: "GET", mode: "cors", signal: ac ? ac.signal : undefined })
+      .then(function (r) {
+        if (timer) clearTimeout(timer);
+        dot.dataset.state = r.ok ? "ok" : "down";
+        label.textContent = r.ok ? "API operativa" : "La API respondió con un error (" + r.status + ")";
+      })
+      .catch(function () {
+        if (timer) clearTimeout(timer);
+        dot.dataset.state = "down";
+        label.textContent = "No se pudo comprobar el estado ahora mismo";
+      });
+
+    var btn = document.getElementById("devCopy");
+    var code = document.getElementById("devCurl");
+    if (btn && code && navigator.clipboard) {
+      btn.addEventListener("click", function () {
+        navigator.clipboard.writeText(code.textContent || "").then(function () {
+          btn.textContent = "Copiado";
+          setTimeout(function () { btn.textContent = "Copiar"; }, 1600);
+        });
+      });
+    } else if (btn) { btn.hidden = true; }
+  })();
+</script>
