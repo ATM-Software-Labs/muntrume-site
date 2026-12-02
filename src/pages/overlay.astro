@@ -1,10 +1,11 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import { SITE_METRICS } from "../lib/site-metrics";
+import "../styles/mmt-hud-widgets.css";
 
 const appVersion = SITE_METRICS.appVersion;
-const pageTitle = `Overlays 60 Hz para iRacing · MMT Sync v${appVersion} | Muntrume Motorsport`;
-const pageDescription = `Explora en vivo los 8 overlays reales de MMT Sync v${appVersion} para iRacing: Standings, Relative, Track Map, Flat Track Map, Fuel & Pit Strategy, Inputs & Delta, Radar 360° y Clima/Neumáticos.`;
+const pageTitle = `Overlays Reales 60 Hz · MMT Sync v${appVersion} | Muntrume Motorsport`;
+const pageDescription = `Prueba en vivo los 8 overlays reales exportados directamente desde MMT Sync v${appVersion}: Standings, Relative, Track Map, Flat Track Map, Fuel & Pit Strategy, Inputs & Delta, Radar de Proximidad y Weather/Tires.`;
 const canonical = "https://muntru.me/overlay/";
 
 interface OverlayItem {
@@ -22,64 +23,64 @@ const OVERLAYS: OverlayItem[] = [
     name: "Standings",
     tag: "Multiclase",
     title: "Clasificación Multiclase en Tiempo Real",
-    desc: "Muestra posiciones generales y por clase con logos reales de fabricante, contador de vueltas (LAP), incidentes con escalado dinámico (0/17 → 0/25+), ganancia de posiciones (Pos Δ) y estado en boxes.",
-    details: ["Logos verificados por marca", "LAP + INC dinámico", "Visible en Race, Qualy, Practice y Replay"],
+    desc: "Renderizado directamente con el motor oficial de MMT Sync: posiciones por clase, logos reales de fabricante, contador LAP sin valores corruptos, incidentes dinámicos (INC) y SOF.",
+    details: ["Renderer real desktop/src/irsdk/overlay-renderer.ts", "Logos verificados por marca", "Visible en Race, Qualy y Replay"],
   },
   {
     id: "relative",
     name: "Relative",
     tag: "Tráfico",
     title: "Relative de Tráfico y Doblados",
-    desc: "Controla en todo momento los coches delante y detrás en pista con diferencia exacta en segundos, color de clase, indicación de doblados, licencia e iRating.",
-    details: ["Colores por clase (GTP / LMP2 / GT3)", "Diferencia en vivo a 15 Hz", "Resaltado automático de compañeros MMT"],
+    desc: "Muestra en directo los coches delante y detrás en pista con diferencia exacta en segundos, color de clase, indicación de doblados, licencia e iRating.",
+    details: ["Motor RelativeEngine en tiempo real", "Colores GTP / LMP2 / GT3", "Resaltado de coche propio y compañeros MMT"],
   },
   {
     id: "trackmap",
     name: "Track Map",
     tag: "Catmull-Rom",
     title: "Mapa 2D Cerrado en Alta Nitidez (HiDPI)",
-    desc: "Trazado cerrado y suavizado con escalado nativo devicePixelRatio, sin cajas negras alrededor. Distingue de un vistazo tu coche (esmeralda), compañeros MMT (cian), líderes de clase (oro) y tráfico en boxes.",
-    details: ["Geometría cerrada Catmull-Rom", "Fondo 100 % transparente", "Respaldo estable en Replay y 1 vuelta"],
+    desc: "Trazado cerrado suavizado con devicePixelRatio nativo y fondo 100 % transparente, sin cajas negras ni recortes.",
+    details: ["Renderer real proximity-radar.ts", "Marcadores propio, MMT y líderes", "Fondo transparente sin marcos"],
   },
   {
     id: "flatmap",
     name: "Flat Track Map",
     tag: "Sectores S1–S3",
     title: "Barra Lineal de Circuito (0 % → 100 %)",
-    desc: "Visualiza todo el tráfico desplegado en línea recta con divisores de sector S1, S2 y S3, marcas de salida/meta y la misma jerarquía de colores para compañeros y líderes.",
-    details: ["Sectores S1 / S2 / S3 exactos", "Ideal para salidas de boxes limpias", "Escalado HiDPI sin bordes opacos"],
+    desc: "Despliega todo el tráfico en línea recta con divisores de sector S1, S2 y S3 para salidas de boxes limpias.",
+    details: ["Renderer real flat-track-map.ts", "Sectores S1 / S2 / S3 exactos", "Escalado HiDPI nativo"],
   },
   {
     id: "fuel",
     name: "Fuel & Pit Strategy",
     tag: "Auto-Fuel",
     title: "Combustible y Estrategia de Parada",
-    desc: "Calcula consumo medio por vuelta, vueltas restantes de depósito, litros exactos a repostar en boxes y margen de seguridad en tiempo real durante el stint.",
-    details: ["Consumo real por vuelta (L/lap)", "Cálculo automático de repostaje", "Margen configurable (+0.7 a +1.0 v)"],
+    desc: "Calcula consumo medio por vuelta, vueltas restantes de depósito, litros a repostar y margen al final de carrera en tiempo real.",
+    details: ["Motor FuelCalculator de MMT Sync", "Uso LAST / AVG / MAX en vivo", "Siempre libre de la Black Box de iRacing"],
   },
   {
     id: "inputs",
     name: "Inputs & Delta",
     tag: "60 Hz",
-    title: "Pedales, Volante y Barra de Delta",
-    desc: "Telemetría directa a 60 Hz de acelerador, freno, embrague, activación de ABS y barra de delta frente a tu mejor vuelta de sesión.",
-    details: ["Lectura directa iRSDK 60 Hz", "Trazo en vivo de freno y gas", "Delta instantáneo en verde/rojo"],
+    title: "Pedales GPU y Barra de Delta",
+    desc: "Telemetría directa de acelerador, freno, ABS y barra de delta frente a tu mejor vuelta de sesión usando los componentes reales de la app.",
+    details: ["Renderers reales gpu-pedals.ts + live-delta-bar.ts", "Curva en vivo de gas y freno", "Delta instantáneo verde/rojo"],
   },
   {
     id: "radar",
-    name: "Radar 360° & Spotter",
-    tag: "Proximidad",
-    title: "Radar de Proximidad y Alerta 3-Wide",
-    desc: "Detecta coches en paralelo a izquierda, derecha y trasera usando CarLeftRight y distancias en metros del SDK de iRacing, con aviso claro de 3-Wide.",
-    details: ["Detección izquierda / derecha / trasera", "Alerta visual 3-Wide", "Se atenúa automáticamente en pista libre"],
+    name: "Radar de Proximidad",
+    tag: "3-Wide",
+    title: "Radar Lateral de Espejo y Alerta 3-Wide",
+    desc: "Alertas laterales limpias y transparentes (izquierda, derecha y 3-Wide) sin franjas negras ni cajas opacas en el parabrisas.",
+    details: ["Renderer real renderMirrorProximityWings", "Detección izquierda / derecha / 3-Wide", "Contenedor 100 % transparente"],
   },
   {
     id: "weather",
     name: "Weather & Tires",
     tag: "Pista",
-    title: "Clima, Temperatura de Pista y Neumáticos",
-    desc: "Monitoriza temperatura de asfalto, aire, viento, humedad/lluvia y estado térmico de cada rueda para anticipar cambios de grip en stints largos.",
-    details: ["Asfalto, aire, viento y lluvia", "4 ruedas (FL / FR / RL / RR)", "Actualización ligera sin impacto en FPS"],
+    title: "Clima, SOF y Estado de Neumáticos",
+    desc: "Temperatura de pista, aire, viento, humedad y desgaste/temperatura por rueda (FL / FR / RL / RR) renderizados en directo.",
+    details: ["Renderers reales weather-laps-widget.ts + overlay-renderer.ts", "4 ruedas en tiempo real", "Consumo mínimo de CPU/GPU"],
   },
 ];
 ---
@@ -91,32 +92,32 @@ const OVERLAYS: OverlayItem[] = [
       <!-- Encabezado compacto -->
       <header class="ov-head">
         <div class="ov-head__copy">
-          <span class="ov-kicker">MMT Sync v{appVersion} · Overlays 60 Hz Open Source</span>
+          <span class="ov-kicker">MMT Sync v{appVersion} · Exportados en vivo desde la app</span>
           <h1 class="ov-title">Overlays reales de <span>MMT Sync</span></h1>
           <p class="ov-lead">
-            Selecciona cualquier módulo en el menú lateral para verlo en movimiento. Transparencia real sin franjas negras, listo para Race, Qualy, 1 vuelta y Replay.
+            Vista web conectada directamente a los renderizadores oficiales de <strong>MMT Sync</strong>. Selecciona cualquier módulo en la izquierda para verlo en movimiento tal y como aparece en iRacing.
           </p>
         </div>
         <div class="ov-head__actions">
           <a href="https://api.muntru.me/api/download/latest" target="_blank" rel="noopener noreferrer" class="r-btn r-btn--primary">
-            Descargar MMT Sync v{appVersion}
+            Descargar v{appVersion}
           </a>
           <a href="/app/" class="r-btn r-btn--ghost">Ver app</a>
           <a href="/app/avanzado/" class="r-btn r-btn--ghost">Avanzado / F9</a>
         </div>
       </header>
 
-      <!-- Barra de modos rápidos (Presets reales de MMT Sync) -->
+      <!-- Presets de sesión (sin franja blanca de fondo) -->
       <div class="ov-modebar" role="group" aria-label="Modo de sesión de vista previa">
-        <span class="ov-modebar__label">Modo de sesión:</span>
+        <span class="ov-modebar__label">Sesión en vivo:</span>
         <button type="button" class="ov-pill is-active" data-ov-session="race">Carrera / Endurance</button>
         <button type="button" class="ov-pill" data-ov-session="qualy">Qualy / 1 vuelta</button>
         <button type="button" class="ov-pill" data-ov-session="replay">Replay</button>
       </div>
 
-      <!-- Layout Modular 2 Columnas (Sidebar Izquierdo + Escenario Central) -->
+      <!-- Layout Modular 2 Columnas (Sidebar + Escenario Real MMT Sync) -->
       <div class="ov-grid">
-        <aside class="ov-sidebar" aria-label="Lista de overlays vigentes">
+        <aside class="ov-sidebar" aria-label="Overlays reales de MMT Sync">
           {OVERLAYS.map((item, idx) => (
             <button
               type="button"
@@ -131,127 +132,83 @@ const OVERLAYS: OverlayItem[] = [
         </aside>
 
         <div class="ov-main">
-          <!-- Escenario de vista previa (siempre en contraste óptimo en Dark y Light) -->
+          <!-- Escenario de vista previa HUD (contraste oscuro óptimo tanto en Dark como en Light) -->
           <div class="ov-stage" id="ovLiveStage" data-no-translate>
             <div class="ov-stage__bar">
-              <span id="ovStageBadge" class="ov-stage__badge">RACE · SILVERSTONE GP</span>
-              <span class="ov-stage__fps">60 FPS · iRSDK LIVE</span>
+              <span id="ovStageBadge" class="ov-stage__badge">RACE · IMSA MULTICLASS · LIVE</span>
+              <span class="ov-stage__fps">MOTOR REAL MMT SYNC · iRSDK</span>
             </div>
 
             <div class="ov-stage__canvas">
-              <!-- 1. STANDINGS -->
-              <div class="hud-widget hud-standings" data-ov-view="standings">
-                <div class="hud-hdr">
-                  <div class="hud-hdr__left">
-                    <span class="hud-mode-badge" id="hudStdMode">R</span>
-                    <strong>IMSA MULTICLASS</strong>
+              <!-- 1. STANDINGS (Renderer real) -->
+              <div class="ov-mount ov-mount--wide" data-ov-view="standings">
+                <div class="mmt-web-hud-box mmt-web-hud-scroll">
+                  <div id="mmtWebStandings"></div>
+                </div>
+              </div>
+
+              <!-- 2. RELATIVE (Renderer real) -->
+              <div class="ov-mount" data-ov-view="relative" hidden>
+                <div class="mmt-web-hud-box" style="width:360px;max-width:100%;">
+                  <div id="mmtWebRelative"></div>
+                </div>
+              </div>
+
+              <!-- 3. TRACK MAP 2D (Renderer real) -->
+              <div class="ov-mount" data-ov-view="trackmap" hidden>
+                <div class="mmt-web-hud-box mmt-web-hud-box--transparent">
+                  <canvas id="mmtWebTrackMap" width="320" height="220" style="width:320px;height:220px;max-width:100%;display:block;"></canvas>
+                </div>
+              </div>
+
+              <!-- 4. FLAT TRACK MAP (Renderer real) -->
+              <div class="ov-mount ov-mount--wide" data-ov-view="flatmap" hidden>
+                <div class="mmt-web-hud-box mmt-web-hud-box--transparent">
+                  <canvas id="mmtWebFlatMap" width="520" height="60" style="width:520px;height:60px;max-width:100%;display:block;"></canvas>
+                </div>
+              </div>
+
+              <!-- 5. FUEL & PIT STRATEGY (Renderer real) -->
+              <div class="ov-mount" data-ov-view="fuel" hidden>
+                <div class="mmt-web-hud-box mmt-web-hud-box--transparent" style="width:280px;max-width:100%;">
+                  <div id="mmtWebFuel"></div>
+                </div>
+              </div>
+
+              <!-- 6. INPUTS & DELTA (Renderers reales) -->
+              <div class="ov-mount" data-ov-view="inputs" hidden>
+                <div class="ov-inputs-stack">
+                  <div class="mmt-web-hud-box" style="width:260px;height:26px;">
+                    <canvas id="mmtWebDelta" width="260" height="26" style="width:260px;height:26px;display:block;"></canvas>
                   </div>
-                  <div class="hud-hdr__right">
-                    <span class="hud-pill hud-pill--lap" id="hudStdLap">LAP 14/28</span>
-                    <span class="hud-pill hud-pill--inc" id="hudStdInc">INC 2/17</span>
+                  <div class="mmt-web-hud-box mmt-web-hud-box--transparent" style="width:300px;height:90px;">
+                    <div id="mmtWebPedals" style="width:300px;height:90px;"></div>
                   </div>
                 </div>
-                <table class="hud-tbl">
-                  <thead>
-                    <tr><th>P</th><th>#</th><th>PILOTO</th><th>Δ</th><th>GAP</th><th>ÚLT.</th></tr>
-                  </thead>
-                  <tbody id="hudStandingsRows"></tbody>
-                </table>
-                <div class="hud-foot">
-                  <span>SOF 3.2K</span>
-                  <span>22°C PISTA</span>
-                  <span>REL +0.42s</span>
+              </div>
+
+              <!-- 7. RADAR DE PROXIMIDAD (Renderer real) -->
+              <div class="ov-mount ov-mount--wide" data-ov-view="radar" hidden>
+                <div class="mmt-web-hud-box mmt-web-hud-box--transparent" style="display:flex;justify-content:center;">
+                  <div id="mmtWebRadar"></div>
                 </div>
               </div>
 
-              <!-- 2. RELATIVE -->
-              <div class="hud-widget hud-relative" data-ov-view="relative" hidden>
-                <div class="hud-hdr">
-                  <strong>RELATIVE · EN PISTA</strong>
-                  <span class="hud-pill hud-pill--lap" id="hudRelLap">LAP 14</span>
-                </div>
-                <div class="hud-rel-rows" id="hudRelativeRows"></div>
-              </div>
-
-              <!-- 3. TRACK MAP -->
-              <div class="hud-widget hud-map-box" data-ov-view="trackmap" hidden>
-                <canvas id="ovPreviewTrackMap" width="320" height="220"></canvas>
-                <div class="hud-legend">
-                  <span><i style="background:#10b981"></i>Propio</span>
-                  <span><i style="background:#38bdf8"></i>MMT</span>
-                  <span><i style="background:#facc15"></i>Líder clase</span>
-                  <span><i style="background:#a855f7"></i>GT3</span>
-                </div>
-              </div>
-
-              <!-- 4. FLAT TRACK MAP -->
-              <div class="hud-widget hud-flat-box" data-ov-view="flatmap" hidden>
-                <canvas id="ovPreviewFlatMap" width="520" height="68"></canvas>
-                <div class="hud-legend" style="margin-top:12px">
-                  <span><i style="background:#10b981"></i>Propio (#16)</span>
-                  <span><i style="background:#38bdf8"></i>Compañero MMT (#22)</span>
-                  <span><i style="background:#facc15"></i>Líder GTP (#01)</span>
-                </div>
-              </div>
-
-              <!-- 5. FUEL & PIT STRATEGY -->
-              <div class="hud-widget hud-fuel" data-ov-view="fuel" hidden>
-                <div class="hud-hdr">
-                  <strong>AUTO-FUEL · STINT</strong>
-                  <span class="hud-pill hud-pill--ok">MARGEN +0.85v</span>
-                </div>
-                <div class="hud-fuel-grid">
-                  <div><span>DEPÓSITO</span><strong id="hudFuelRem">42.6 L</strong></div>
-                  <div><span>CONSUMO</span><strong>2.82 L/v</strong></div>
-                  <div><span>AUTONOMÍA</span><strong id="hudFuelLaps">15.1 v</strong></div>
-                  <div><span>REPOSTAR</span><strong style="color:#34d399" id="hudFuelAdd">+28.4 L</strong></div>
-                </div>
-              </div>
-
-              <!-- 6. INPUTS & DELTA -->
-              <div class="hud-widget hud-inputs" data-ov-view="inputs" hidden>
-                <div class="hud-delta-row">
-                  <span>DELTA MEJOR VUELTA</span>
-                  <strong id="hudDeltaVal" style="color:#34d399">-0.24s</strong>
-                </div>
-                <div class="hud-delta-bar"><div id="hudDeltaFill" class="hud-delta-fill"></div></div>
-                <canvas id="ovPreviewInputs" width="420" height="96"></canvas>
-                <div class="hud-pedals-meta">
-                  <span style="color:#10b981">THR <b id="hudThrPct">84%</b></span>
-                  <span style="color:#ef4444">BRK <b id="hudBrkPct">0%</b></span>
-                  <span style="color:#38bdf8">GEAR <b id="hudGearVal">4</b></span>
-                  <span style="color:#e2e8f0"><b id="hudSpdVal">218</b> km/h</span>
-                </div>
-              </div>
-
-              <!-- 7. RADAR 360 -->
-              <div class="hud-widget hud-radar-box" data-ov-view="radar" hidden>
-                <div id="hudRadarAlert" class="hud-radar-alert">◀ COCHE EN PARALELO ▶</div>
-                <canvas id="ovPreviewRadar" width="220" height="220"></canvas>
-              </div>
-
-              <!-- 8. WEATHER & TIRES -->
-              <div class="hud-widget hud-weather" data-ov-view="weather" hidden>
-                <div class="hud-hdr">
-                  <strong>CLIMA &amp; NEUMÁTICOS</strong>
-                  <span class="hud-pill hud-pill--lap">SECO · 0% LLUVIA</span>
-                </div>
-                <div class="hud-w-top">
-                  <span>Pista <b>26°C</b></span>
-                  <span>Aire <b>19°C</b></span>
-                  <span>Viento <b>8 km/h NE</b></span>
-                </div>
-                <div class="hud-tires-grid">
-                  <div class="hud-tire"><span>FL</span><strong id="hudTireFL">86°C</strong><small>94%</small></div>
-                  <div class="hud-tire"><span>FR</span><strong id="hudTireFR">89°C</strong><small>92%</small></div>
-                  <div class="hud-tire"><span>RL</span><strong id="hudTireRL">82°C</strong><small>96%</small></div>
-                  <div class="hud-tire"><span>RR</span><strong id="hudTireRR">84°C</strong><small>95%</small></div>
+              <!-- 8. WEATHER & TIRES (Renderers reales) -->
+              <div class="ov-mount" data-ov-view="weather" hidden>
+                <div class="ov-weather-stack">
+                  <div class="mmt-web-hud-box" style="padding:4px 6px;">
+                    <div id="mmtWebWeather"></div>
+                  </div>
+                  <div class="mmt-web-hud-box" style="padding:10px 12px;width:280px;max-width:100%;">
+                    <div id="mmtWebTires"></div>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Descripción breve debajo del escenario -->
+          <!-- Descripción breve debajo del escenario (Dark & Light) -->
           <article class="ov-desc-card" id="ovDescCard">
             <h2 id="ovDescTitle" class="ov-desc-card__title">{OVERLAYS[0].title}</h2>
             <p id="ovDescText" class="ov-desc-card__text">{OVERLAYS[0].desc}</p>
@@ -266,287 +223,19 @@ const OVERLAYS: OverlayItem[] = [
     <script type="application/json" id="ovItemsMeta" set:html={JSON.stringify(OVERLAYS)}></script>
   </section>
 
-  <script is:inline>
-    (function () {
-      var metaEl = document.getElementById("ovItemsMeta");
-      var items = [];
-      try { items = metaEl ? JSON.parse(metaEl.textContent || "[]") : []; } catch (e) {}
-      var byId = {};
-      items.forEach(function (it) { byId[it.id] = it; });
-
-      var activeId = "standings";
-      var sessionMode = "race";
-      var t = 0;
-
-      var navBtns = document.querySelectorAll("[data-ov-select]");
-      var views = document.querySelectorAll("[data-ov-view]");
-      var sessionBtns = document.querySelectorAll("[data-ov-session]");
-      var descTitle = document.getElementById("ovDescTitle");
-      var descText = document.getElementById("ovDescText");
-      var descList = document.getElementById("ovDescList");
-      var stageBadge = document.getElementById("ovStageBadge");
-
-      function selectOverlay(id) {
-        if (!byId[id]) return;
-        activeId = id;
-        navBtns.forEach(function (b) {
-          var on = b.getAttribute("data-ov-select") === id;
-          b.classList.toggle("is-active", on);
-          b.setAttribute("aria-pressed", on ? "true" : "false");
-        });
-        views.forEach(function (v) {
-          v.hidden = v.getAttribute("data-ov-view") !== id;
-        });
-        var it = byId[id];
-        if (descTitle) descTitle.textContent = it.title;
-        if (descText) descText.textContent = it.desc;
-        if (descList) {
-          descList.innerHTML = (it.details || []).map(function (d) { return "<li>" + d + "</li>"; }).join("");
-        }
-      }
-
-      navBtns.forEach(function (b) {
-        b.addEventListener("click", function () {
-          selectOverlay(b.getAttribute("data-ov-select"));
-        });
-      });
-
-      function applySessionMode(mode) {
-        sessionMode = mode;
-        sessionBtns.forEach(function (b) {
-          b.classList.toggle("is-active", b.getAttribute("data-ov-session") === mode);
-        });
-        if (stageBadge) {
-          stageBadge.textContent =
-            mode === "qualy" ? "QUALY · 1 VUELTA · SILVERSTONE GP" :
-            mode === "replay" ? "REPLAY · REVISIÓN EN PISTA" :
-            "RACE · IMSA MULTICLASS · SILVERSTONE GP";
-        }
-        var mBadge = document.getElementById("hudStdMode");
-        if (mBadge) mBadge.textContent = mode === "qualy" ? "Q" : mode === "replay" ? "REP" : "R";
-        var lapEl = document.getElementById("hudStdLap");
-        if (lapEl) lapEl.textContent = mode === "qualy" ? "LAP 1/2" : "LAP 14/28";
-        var incEl = document.getElementById("hudStdInc");
-        if (incEl) incEl.textContent = mode === "qualy" ? "INC 0/17" : "INC 2/17";
-      }
-
-      sessionBtns.forEach(function (b) {
-        b.addEventListener("click", function () {
-          applySessionMode(b.getAttribute("data-ov-session") || "race");
-        });
-      });
-
-      // Standings & Relative rows
-      var stdRows = [
-        { p: 1, cls: "#facc15", num: "01", drv: "L. Moreau", delta: "+1", gap: "LÍDER", last: "1:46.21" },
-        { p: 2, cls: "#38bdf8", num: "22", drv: "M. Berbis · MMT", delta: "+2", gap: "+1.14s", last: "1:46.58", mate: true },
-        { p: 3, cls: "#10b981", num: "16", drv: "A. Trujillo · MMT", delta: "+3", gap: "+1.56s", last: "1:46.42", me: true },
-        { p: 4, cls: "#a855f7", num: "64", drv: "J. Koster", delta: "-1", gap: "+2.89s", last: "1:54.12" },
-        { p: 5, cls: "#a855f7", num: "77", drv: "D. Vance", delta: "0", gap: "+3.44s", last: "1:54.38" },
-      ];
-      var stdBody = document.getElementById("hudStandingsRows");
-      if (stdBody) {
-        stdBody.innerHTML = stdRows.map(function (r) {
-          var rowCls = r.me ? "is-me" : r.mate ? "is-mate" : "";
-          return "<tr class=\"" + rowCls + "\">" +
-            "<td><span class=\"hud-clsbar\" style=\"background:" + r.cls + "\"></span>" + r.p + "</td>" +
-            "<td>#" + r.num + "</td>" +
-            "<td>" + r.drv + "</td>" +
-            "<td class=\"hud-posd\">" + r.delta + "</td>" +
-            "<td>" + r.gap + "</td>" +
-            "<td>" + r.last + "</td></tr>";
-        }).join("");
-      }
-
-      var relRows = [
-        { cls: "#facc15", num: "01", drv: "L. Moreau", lic: "A 3.9", gap: "+1.5s" },
-        { cls: "#38bdf8", num: "22", drv: "M. Berbis · MMT", lic: "A 4.2", gap: "+0.4s", mate: true },
-        { cls: "#10b981", num: "16", drv: "A. Trujillo · MMT", lic: "A 4.4", gap: "0.0s", me: true },
-        { cls: "#a855f7", num: "64", drv: "J. Koster", lic: "B 3.1", gap: "-0.8s" },
-      ];
-      var relHost = document.getElementById("hudRelativeRows");
-      if (relHost) {
-        relHost.innerHTML = relRows.map(function (r) {
-          var c = r.me ? "is-me" : r.mate ? "is-mate" : "";
-          return "<div class=\"hud-rel-row " + c + "\">" +
-            "<span class=\"hud-clsbar\" style=\"background:" + r.cls + "\"></span>" +
-            "<span class=\"hud-rel-num\">#" + r.num + "</span>" +
-            "<span class=\"hud-rel-drv\">" + r.drv + "</span>" +
-            "<span class=\"hud-rel-lic\">" + r.lic + "</span>" +
-            "<span class=\"hud-rel-gap\">" + r.gap + "</span></div>";
-        }).join("");
-      }
-
-      // Smooth closed track loop (Silverstone-like silhouette) for live Track Map & Flat Track Map
-      var loopPts = [];
-      for (var i = 0; i < 120; i++) {
-        var a = (i / 120) * Math.PI * 2;
-        var x = 160 + Math.cos(a) * 112 + Math.sin(a * 2) * 18;
-        var y = 110 + Math.sin(a) * 68 + Math.cos(a * 3) * 14;
-        loopPts.push({ x: x, y: y });
-      }
-      var thrHist = new Array(80).fill(0.75);
-      var brkHist = new Array(80).fill(0);
-
-      function drawTrackMap(phase) {
-        var c = document.getElementById("ovPreviewTrackMap");
-        if (!c || activeId !== "trackmap") return;
-        var ctx = c.getContext("2d");
-        if (!ctx) return;
-        var dpr = Math.min(window.devicePixelRatio || 1, 2);
-        if (c.width !== 320 * dpr) { c.width = 320 * dpr; c.height = 220 * dpr; }
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.clearRect(0, 0, 320, 220);
-
-        ctx.lineJoin = "round"; ctx.lineCap = "round";
-        ctx.strokeStyle = "rgba(6,8,13,0.92)"; ctx.lineWidth = 7;
-        ctx.beginPath();
-        loopPts.forEach(function (p, idx) { idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y); });
-        ctx.closePath(); ctx.stroke();
-        ctx.strokeStyle = "rgba(226,232,240,0.72)"; ctx.lineWidth = 3; ctx.stroke();
-
-        // Start/Finish tick
-        ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.moveTo(loopPts[0].x, loopPts[0].y - 7); ctx.lineTo(loopPts[0].x, loopPts[0].y + 7); ctx.stroke();
-
-        var cars = [
-          { pct: (phase + 0.34) % 1, color: "#a855f7", ring: "#090b0f", num: "64" },
-          { pct: (phase + 0.62) % 1, color: "#facc15", ring: "#facc15", num: "01" },
-          { pct: (phase + 0.08) % 1, color: "#38bdf8", ring: "#ffffff", num: "22" },
-          { pct: phase % 1, color: "#10b981", ring: "#ffffff", num: "16", me: true },
-        ];
-        cars.forEach(function (car) {
-          var p = loopPts[Math.floor(car.pct * loopPts.length) % loopPts.length];
-          if (car.me) {
-            ctx.fillStyle = "rgba(16,185,129,0.28)";
-            ctx.beginPath(); ctx.arc(p.x, p.y, 11, 0, Math.PI * 2); ctx.fill();
-          }
-          ctx.fillStyle = car.color; ctx.strokeStyle = car.ring; ctx.lineWidth = 1.8;
-          ctx.beginPath(); ctx.arc(p.x, p.y, car.me ? 7 : 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = car.me || car.color === "#38bdf8" || car.color === "#facc15" ? "#04130d" : "#fff";
-          ctx.font = "800 7px monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-          ctx.fillText(car.num, p.x, p.y + 0.4);
-        });
-      }
-
-      function drawFlatMap(phase) {
-        var c = document.getElementById("ovPreviewFlatMap");
-        if (!c || activeId !== "flatmap") return;
-        var ctx = c.getContext("2d");
-        if (!ctx) return;
-        var dpr = Math.min(window.devicePixelRatio || 1, 2);
-        if (c.width !== 520 * dpr) { c.width = 520 * dpr; c.height = 68 * dpr; }
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.clearRect(0, 0, 520, 68);
-
-        var pad = 24, tw = 520 - pad * 2, my = 40;
-        ctx.fillStyle = "rgba(9,11,15,0.85)"; ctx.strokeStyle = "rgba(255,255,255,0.12)"; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.roundRect(1, 1, 518, 66, 10); ctx.fill(); ctx.stroke();
-        ctx.strokeStyle = "rgba(148,163,184,0.45)"; ctx.lineWidth = 4; ctx.lineCap = "round";
-        ctx.beginPath(); ctx.moveTo(pad, my); ctx.lineTo(pad + tw, my); ctx.stroke();
-
-        [0.333, 0.666].forEach(function (sp) {
-          var sx = pad + sp * tw;
-          ctx.strokeStyle = "rgba(148,163,184,0.35)"; ctx.lineWidth = 1.2;
-          ctx.beginPath(); ctx.moveTo(sx, my - 8); ctx.lineTo(sx, my + 8); ctx.stroke();
-        });
-        ctx.fillStyle = "rgba(148,163,184,0.65)"; ctx.font = "700 9px monospace"; ctx.textAlign = "center";
-        ctx.fillText("S1", pad + tw * 0.166, 14);
-        ctx.fillText("S2", pad + tw * 0.5, 14);
-        ctx.fillText("S3", pad + tw * 0.833, 14);
-
-        var cars = [
-          { pct: (phase + 0.34) % 1, color: "#a855f7", ring: "#090b0f", num: "64" },
-          { pct: (phase + 0.62) % 1, color: "#facc15", ring: "#facc15", num: "01" },
-          { pct: (phase + 0.08) % 1, color: "#38bdf8", ring: "#ffffff", num: "22" },
-          { pct: phase % 1, color: "#10b981", ring: "#ffffff", num: "16", me: true },
-        ];
-        cars.forEach(function (car) {
-          var x = pad + car.pct * tw;
-          ctx.fillStyle = car.color; ctx.strokeStyle = car.ring; ctx.lineWidth = 1.8;
-          ctx.beginPath(); ctx.arc(x, my, car.me ? 8.5 : 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = car.me || car.color === "#38bdf8" || car.color === "#facc15" ? "#04130d" : "#fff";
-          ctx.font = "800 7.5px monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-          ctx.fillText(car.num, x, my + 0.4);
-        });
-      }
-
-      function drawInputs(phase) {
-        var c = document.getElementById("ovPreviewInputs");
-        if (!c || activeId !== "inputs") return;
-        var ctx = c.getContext("2d");
-        if (!ctx) return;
-        var wave = Math.sin(phase * Math.PI * 6);
-        var thr = wave > -0.2 ? Math.min(1, 0.72 + wave * 0.35) : 0;
-        var brk = wave <= -0.2 ? Math.min(1, (-wave - 0.15) * 1.1) : 0;
-        thrHist.push(thr); thrHist.shift();
-        brkHist.push(brk); brkHist.shift();
-
-        ctx.clearRect(0, 0, 420, 96);
-        ctx.strokeStyle = "rgba(255,255,255,0.08)"; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(0, 48); ctx.lineTo(420, 48); ctx.stroke();
-
-        var drawTrace = function (arr, col) {
-          ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.beginPath();
-          arr.forEach(function (v, idx) {
-            var x = (idx / (arr.length - 1)) * 420;
-            var y = 88 - v * 78;
-            idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-          });
-          ctx.stroke();
-        };
-        drawTrace(thrHist, "#10b981");
-        drawTrace(brkHist, "#ef4444");
-
-        var tEl = document.getElementById("hudThrPct");
-        var bEl = document.getElementById("hudBrkPct");
-        var sEl = document.getElementById("hudSpdVal");
-        var gEl = document.getElementById("hudGearVal");
-        if (tEl) tEl.textContent = Math.round(thr * 100) + "%";
-        if (bEl) bEl.textContent = Math.round(brk * 100) + "%";
-        var spd = Math.round(140 + thr * 115 - brk * 65);
-        if (sEl) sEl.textContent = String(spd);
-        if (gEl) gEl.textContent = spd > 220 ? "5" : spd > 170 ? "4" : "3";
-      }
-
-      function drawRadar(phase) {
-        var c = document.getElementById("ovPreviewRadar");
-        if (!c || activeId !== "radar") return;
-        var ctx = c.getContext("2d");
-        if (!ctx) return;
-        ctx.clearRect(0, 0, 220, 220);
-        ctx.strokeStyle = "rgba(148,163,184,0.22)"; ctx.lineWidth = 1;
-        [36, 68, 98].forEach(function (r) { ctx.beginPath(); ctx.arc(110, 110, r, 0, Math.PI * 2); ctx.stroke(); });
-        // Own car center
-        ctx.fillStyle = "#10b981";
-        ctx.beginPath(); ctx.roundRect(101, 92, 18, 36, 5); ctx.fill();
-        // Rival car passing on left
-        var ry = 110 + Math.sin(phase * Math.PI * 4) * 34;
-        ctx.fillStyle = "#f43f5e";
-        ctx.beginPath(); ctx.roundRect(72, ry - 18, 18, 36, 5); ctx.fill();
-      }
-
-      function tick() {
-        t += 0.0022;
-        drawTrackMap(t);
-        drawFlatMap(t);
-        drawInputs(t);
-        drawRadar(t);
-        requestAnimationFrame(tick);
-      }
-      requestAnimationFrame(tick);
-    })();
+  <script>
+    import { initMmtWebOverlays } from "../lib/mmt-web-overlays";
+    initMmtWebOverlays();
   </script>
 
   <style>
     .ov-page {
       position: relative;
-      padding: 40px 0 64px;
+      padding: 40px 0 68px;
       background: var(--r-bg, #0A0D0C);
       color: var(--r-text, #F2F5F4);
       overflow: hidden;
     }
-    /* Resplandor verde sutil compatible con Dark y Light */
     .ov-glow {
       position: absolute;
       inset: 0;
@@ -561,19 +250,19 @@ const OVERLAYS: OverlayItem[] = [
       align-items: flex-end;
       gap: 18px;
     }
-    .ov-head__copy { max-width: 640px; display: grid; gap: 8px; }
+    .ov-head__copy { max-width: 650px; display: grid; gap: 8px; }
     .ov-kicker {
       font: 700 11.5px/1 var(--r-mono, monospace);
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--r-accent, #10b981);
+      color: var(--r-accent, #00E699);
     }
-    .ov-title { margin: 0; font-size: clamp(1.8rem, 3.2vw, 2.5rem); font-weight: 800; letter-spacing: -0.02em; color: var(--r-text, #F2F5F4); }
-    .ov-title span { color: var(--r-accent, #10b981); }
-    .ov-lead { margin: 0; color: var(--r-muted, #9AA8A3); font-size: 14.5px; line-height: 1.6; }
+    .ov-title { margin: 0; font-size: clamp(1.85rem, 3.2vw, 2.5rem); font-weight: 800; letter-spacing: -0.02em; color: var(--r-text, #F2F5F4); }
+    .ov-title span { color: var(--r-accent, #00E699); }
+    .ov-lead { margin: 0; color: var(--r-muted, #A3B0AC); font-size: 14.5px; line-height: 1.6; }
     .ov-head__actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
-    /* Barra de modos limpia sin caja/franja blanca de fondo */
+    /* Presets de sesión sin caja/franja de fondo */
     .ov-modebar {
       display: flex;
       flex-wrap: wrap;
@@ -584,7 +273,7 @@ const OVERLAYS: OverlayItem[] = [
       border: 0 !important;
       box-shadow: none !important;
     }
-    .ov-modebar__label { font-size: 12px; font-weight: 700; color: var(--r-muted, #9AA8A3); margin-right: 4px; }
+    .ov-modebar__label { font-size: 12px; font-weight: 700; color: var(--r-muted, #A3B0AC); margin-right: 4px; }
     .ov-pill {
       padding: 7px 13px;
       border-radius: 999px;
@@ -596,11 +285,11 @@ const OVERLAYS: OverlayItem[] = [
       cursor: pointer;
       transition: all 0.15s ease;
     }
-    .ov-pill:hover { border-color: var(--r-accent, #10b981); }
+    .ov-pill:hover { border-color: var(--r-accent, #00E699); color: var(--r-accent, #00E699); }
     .ov-pill.is-active {
-      background: #10b981;
-      border-color: #10b981;
-      color: #04130d;
+      background: var(--r-accent, #00E699) !important;
+      border-color: var(--r-accent, #00E699) !important;
+      color: var(--r-accent-ink, #04120C) !important;
     }
 
     /* Layout modular 2 columnas (Sidebar + Stage) */
@@ -635,26 +324,26 @@ const OVERLAYS: OverlayItem[] = [
       cursor: pointer;
       transition: all 0.15s ease;
     }
-    .ov-nav-btn:hover { background: color-mix(in srgb, var(--r-accent, #10b981) 8%, transparent); }
+    .ov-nav-btn:hover { background: color-mix(in srgb, var(--r-accent, #00E699) 8%, transparent); }
     .ov-nav-btn.is-active {
-      background: color-mix(in srgb, var(--r-accent, #10b981) 14%, var(--r-bg, #0A0D0C));
-      border-color: color-mix(in srgb, var(--r-accent, #10b981) 45%, var(--r-line, #1F2926));
-      color: var(--r-accent, #10b981);
+      background: color-mix(in srgb, var(--r-accent, #00E699) 14%, var(--r-bg, #0A0D0C));
+      border-color: color-mix(in srgb, var(--r-accent, #00E699) 45%, var(--r-line, #1F2926));
+      color: var(--r-accent, #00E699);
     }
     .ov-nav-btn__tag {
       font: 600 10.5px/1 var(--r-mono, monospace);
-      color: var(--r-muted, #9AA8A3);
+      color: var(--r-muted, #A3B0AC);
     }
 
     .ov-main { display: grid; gap: 16px; min-width: 0; }
 
-    /* Escenario HUD: mantiene contraste oscuro translúcido de cabina en ambos temas (Dark y Light) */
+    /* Escenario HUD oscuro translúcido de cabina (siempre legible en Dark y Light) */
     .ov-stage {
       border-radius: 16px;
-      border: 1px solid var(--r-line);
+      border: 1px solid var(--r-line, #1F2926);
       background: #070b11;
       background-image:
-        radial-gradient(460px circle at 50% 42%, rgba(16, 185, 129, 0.13), transparent 68%),
+        radial-gradient(480px circle at 50% 42%, rgba(16, 185, 129, 0.13), transparent 68%),
         radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px);
       background-size: 100% 100%, 24px 24px;
       overflow: hidden;
@@ -664,9 +353,10 @@ const OVERLAYS: OverlayItem[] = [
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
       padding: 10px 16px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      background: rgba(9, 13, 20, 0.85);
+      background: rgba(9, 13, 20, 0.88);
       font: 700 11px/1 monospace;
       color: #94a3b8;
     }
@@ -674,85 +364,30 @@ const OVERLAYS: OverlayItem[] = [
     .ov-stage__fps { color: #34d399; }
     .ov-stage__canvas {
       min-height: 320px;
-      padding: 28px 20px;
+      padding: 26px 18px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    /* Widgets de telemetría (estilo real MMT Sync oscuro translúcido) */
-    .hud-widget {
-      background: rgba(9, 12, 18, 0.90);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 10px;
-      padding: 12px 14px;
-      color: #f8fafc;
-      font-family: ui-monospace, Consolas, monospace;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    .ov-mount {
+      display: flex;
+      justify-content: center;
+      align-items: center;
       max-width: 100%;
     }
-    .hud-widget[hidden] { display: none !important; }
-    .hud-hdr { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; font-size: 12px; }
-    .hud-hdr__left, .hud-hdr__right { display: inline-flex; align-items: center; gap: 6px; }
-    .hud-mode-badge {
-      display: inline-flex; align-items: center; justify-content: center;
-      padding: 2px 6px; border-radius: 4px; background: #10b981; color: #04130d; font-weight: 900; font-size: 10.5px;
-    }
-    .hud-pill { padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800; }
-    .hud-pill--lap { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
-    .hud-pill--inc { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35); }
-    .hud-pill--ok { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .ov-mount--wide { width: 100%; }
+    .ov-mount[hidden] { display: none !important; }
 
-    .hud-standings { width: 100%; max-width: 540px; }
-    .hud-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
-    .hud-tbl th { text-align: left; color: #64748b; font-size: 10px; padding: 4px 6px; border-bottom: 1px solid rgba(255,255,255,0.08); }
-    .hud-tbl td { padding: 6px; border-bottom: 1px solid rgba(255,255,255,0.05); color: #e2e8f0; }
-    .hud-tbl tr.is-me td { background: rgba(16, 185, 129, 0.14); color: #ffffff; font-weight: 700; }
-    .hud-tbl tr.is-mate td { background: rgba(56, 189, 248, 0.10); }
-    .hud-clsbar { display: inline-block; width: 3px; height: 12px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
-    .hud-posd { color: #34d399; }
-    .hud-foot { display: flex; justify-content: space-between; margin-top: 8px; font-size: 10.5px; color: #94a3b8; }
-
-    .hud-relative { width: 100%; max-width: 420px; }
-    .hud-rel-rows { display: grid; gap: 4px; }
-    .hud-rel-row { display: grid; grid-template-columns: 8px 40px 1fr 56px 52px; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 6px; font-size: 12px; background: rgba(255,255,255,0.03); }
-    .hud-rel-row.is-me { background: rgba(16, 185, 129, 0.16); font-weight: 700; }
-    .hud-rel-row.is-mate { background: rgba(56, 189, 248, 0.12); }
-    .hud-rel-lic { color: #94a3b8; font-size: 11px; }
-    .hud-rel-gap { text-align: right; color: #34d399; font-weight: 700; }
-
-    .hud-map-box, .hud-flat-box, .hud-radar-box { text-align: center; }
-    .hud-map-box canvas, .hud-flat-box canvas, .hud-inputs canvas { max-width: 100%; height: auto; display: block; margin: 0 auto; }
-    .hud-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 8px; font-size: 11px; color: #94a3b8; }
-    .hud-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
-
-    .hud-fuel { width: 100%; max-width: 420px; }
-    .hud-fuel-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .hud-fuel-grid div { padding: 10px; border-radius: 8px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); }
-    .hud-fuel-grid span { display: block; font-size: 10px; color: #94a3b8; }
-    .hud-fuel-grid strong { display: block; margin-top: 4px; font-size: 18px; color: #f8fafc; }
-
-    .hud-inputs { width: 100%; max-width: 460px; display: grid; gap: 8px; }
-    .hud-delta-row { display: flex; justify-content: space-between; font-size: 11.5px; color: #94a3b8; }
-    .hud-delta-bar { height: 6px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
-    .hud-delta-fill { width: 64%; height: 100%; background: #10b981; border-radius: 999px; }
-    .hud-pedals-meta { display: flex; justify-content: space-between; font-size: 12px; }
-
-    .hud-radar-alert {
-      margin-bottom: 8px; padding: 4px 10px; border-radius: 999px;
-      background: rgba(244, 63, 94, 0.22); border: 1px solid rgba(244, 63, 94, 0.55);
-      color: #fecdd3; font-size: 11px; font-weight: 800;
+    .ov-inputs-stack,
+    .ov-weather-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      max-width: 100%;
     }
 
-    .hud-weather { width: 100%; max-width: 420px; }
-    .hud-w-top { display: flex; justify-content: space-between; font-size: 12px; color: #cbd5e1; margin-bottom: 10px; }
-    .hud-tires-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; }
-    .hud-tire { padding: 8px 6px; border-radius: 8px; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.30); }
-    .hud-tire span { display: block; font-size: 10px; color: #94a3b8; }
-    .hud-tire strong { display: block; font-size: 14px; color: #f8fafc; margin: 2px 0; }
-    .hud-tire small { font-size: 10.5px; color: #6ee7b7; }
-
-    /* Descripción breve debajo del escenario (100 % adaptada a Dark y Light) */
     .ov-desc-card {
       padding: 18px 20px;
       border-radius: 14px;
@@ -762,7 +397,7 @@ const OVERLAYS: OverlayItem[] = [
       gap: 10px;
     }
     .ov-desc-card__title { margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--r-text, #F2F5F4); }
-    .ov-desc-card__text { margin: 0; font-size: 14px; line-height: 1.65; color: var(--r-muted, #9AA8A3); }
+    .ov-desc-card__text { margin: 0; font-size: 14px; line-height: 1.65; color: var(--r-muted, #A3B0AC); }
     .ov-desc-card__list {
       margin: 2px 0 0;
       padding: 0;
@@ -776,8 +411,8 @@ const OVERLAYS: OverlayItem[] = [
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
-      background: color-mix(in srgb, var(--r-accent, #10b981) 12%, var(--r-bg, #0A0D0C));
-      border: 1px solid color-mix(in srgb, var(--r-accent, #10b981) 30%, var(--r-line, #1F2926));
+      background: color-mix(in srgb, var(--r-accent, #00E699) 12%, var(--r-bg, #0A0D0C));
+      border: 1px solid color-mix(in srgb, var(--r-accent, #00E699) 30%, var(--r-line, #1F2926));
       color: var(--r-text, #F2F5F4);
     }
 
