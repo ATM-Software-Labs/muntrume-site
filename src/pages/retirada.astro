@@ -1,5 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import "../styles/legal.css";
 const updated = "2026-12-02";
 ---
 
@@ -8,11 +9,19 @@ const updated = "2026-12-02";
   description="Procedimiento oficial de notificación y retirada (Notice & Takedown) conforme al Reglamento de Servicios Digitales (DSA) de la UE."
   canonical="https://muntru.me/retirada/"
 >
-  <section class="r-section">
-    <div class="r-wrap" style="max-width:780px">
+  <section class="legal-section">
+    <div class="r-wrap legal-wrap">
       <p class="r-kicker">Reglamento (UE) 2022/2065 (DSA) · Puerto Seguro</p>
-      <h1 class="r-h1" style="margin-bottom:10px">Notificación y Retirada de Contenidos</h1>
-      <p class="r-muted" style="margin-bottom:28px">Última actualización: {updated}</p>
+      <h1 class="legal-h1">Notificación y Retirada de Contenidos</h1>
+      <p class="legal-updated">Última actualización: {updated}</p>
+
+      <nav class="legal-tabs" aria-label="Documentación legal">
+        <a href="/aviso-legal/">Aviso Legal</a>
+        <a href="/privacidad/">Privacidad &amp; IA</a>
+        <a href="/terminos/">Términos de Uso</a>
+        <a href="/retirada/" aria-current="page">Retirada (DSA)</a>
+        <a href="/cookies/">Cookies</a>
+      </nav>
 
       <div class="legal-prose">
         <h2>1. Punto único de contacto (Art. 16 DSA)</h2>
@@ -32,11 +41,3 @@ const updated = "2026-12-02";
     </div>
   </section>
 </Layout>
-
-<style>
-  .legal-prose { display: grid; gap: 16px; color: var(--fg-2, #cbd5e1); line-height: 1.72; }
-  .legal-prose h2 { margin: 14px 0 2px; font-size: 1.12rem; color: var(--fg, #f8fafc); }
-  .legal-prose ul { padding-left: 20px; display: grid; gap: 8px; }
-  .legal-prose a { color: #34d399; text-decoration: underline; }
-  .legal-prose code { padding: 2px 6px; border-radius: 5px; background: rgba(255,255,255,0.06); color: #e2e8f0; font-size: 0.9em; }
-</style>
