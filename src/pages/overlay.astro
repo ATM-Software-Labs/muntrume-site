@@ -1,3653 +1,790 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import desktopPkg from "../../desktop/package.json";
-import { OFFICIAL_BRAND_PATHS } from "../../desktop/src/cars/brand-icons";
-import { getCarBrandInfo, getSupportedBrandsCatalog } from "../../desktop/src/brand-logos";
+import { SITE_METRICS } from "../lib/site-metrics";
 
-const appVersion = desktopPkg.version;
-const releaseUrl = "https://github.com/ATM-Software-Labs/muntrume-site/releases/latest";
-const repoUrl = "https://github.com/ATM-Software-Labs/muntrume-site/tree/main/desktop";
+const appVersion = SITE_METRICS.appVersion;
+const pageTitle = `Overlays 60 Hz para iRacing · MMT Sync v${appVersion} | Muntrume Motorsport`;
+const pageDescription = `Explora en vivo los 8 overlays reales de MMT Sync v${appVersion} para iRacing: Standings, Relative, Track Map, Flat Track Map, Fuel & Pit Strategy, Inputs & Delta, Radar 360° y Clima/Neumáticos.`;
+const canonical = "https://muntru.me/overlay/";
 
-const pageTitle = "Free iRacing Overlays · MMT Sync 60 FPS Overlay for iRacing";
-const pageDescription = `Free open-source overlay for iRacing (MMT Sync v${appVersion}): 60 FPS native Rust HUD with Standings, Relative, GPS Track Map, Flat Track Map, Multiclass Traffic Indicator, Fuel Calculator, 60Hz Inputs, Radar & OBS single browser source. 100% free alternative to iOverlay, Racelab & Kapps.`;
-const pageUrl = "https://muntru.me/overlay/";
-const ogImage = "https://muntru.me/assets/img/og-setups.jpg";
+interface OverlayItem {
+  id: string;
+  name: string;
+  tag: string;
+  title: string;
+  desc: string;
+  details: string[];
+}
 
-const supportedBrands = getSupportedBrandsCatalog();
-
-// Extract only the manufacturer SVG paths & colors from desktop/src/brand-logos.ts (single source of truth)
-const simBrandSamples: Record<string, string> = {
-  ford: "fordmustanggt3",
-  porsche: "porsche992rgt3",
-  mclaren: "mclaren720sgt3",
-  ferrari: "ferrari296gt3",
-  lambo: "lamborghinievogt3",
-  cadillac: "cadillacvseriesrgtp",
-  acura: "acuraarx06gtp",
-  bmw: "bmwm4gt3",
-  dallara: "dallarap217",
-  mercedes: "mercedesamgevogt3",
-  aston: "amvantageevogt3",
-};
-const SIM_BRAND_PATHS: Record<string, { svg: string; color: string; name: string }> = Object.fromEntries(
-  Object.entries(simBrandSamples).map(([key, sampleCar]) => {
-    const info = getCarBrandInfo(sampleCar);
-    return [
-      key,
-      {
-        svg: info.svg,
-        color: info.color,
-        name: info.name,
-      },
-    ];
-  })
-);
-
-const overlaySchema = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "WebPage",
-      "@id": `${pageUrl}#webpage`,
-      url: pageUrl,
-      name: pageTitle,
-      description: pageDescription,
-      isPartOf: { "@id": "https://muntru.me/#website" },
-      about: { "@id": `${pageUrl}#software` },
-      primaryImageOfPage: ogImage,
-    },
-    {
-      "@type": "SoftwareApplication",
-      "@id": `${pageUrl}#software`,
-      name: "MMT Sync — Free iRacing Overlays",
-      alternateName: ["MMT Sync Overlays", "Overlay for iRacing", "iRacing Overlays Free"],
-      applicationCategory: "GameApplication",
-      operatingSystem: "Windows 10, Windows 11",
-      softwareVersion: appVersion,
-      license: "https://opensource.org/licenses/MIT",
-      url: pageUrl,
-      downloadUrl: releaseUrl,
-      description: pageDescription,
-      featureList: [
-        "Multiclass Standings with 37 manufacturer logos",
-        "Live Relative & iRating calculator",
-        "Real GPS Track Map & Flat Track Map",
-        "Multiclass Traffic Indicator & 360 Proximity Radar",
-        "Auto-Fuel & Clear Tires Black Box Pit Helper + Pit Exit Predictor",
-        "60 Hz Pedals, Steering Curve Trace, ABS Blink & Inputs Telemetry",
-        "Weather, Wind, SoF & Lap Times Stint History Widgets",
-        "Transparent Twitch Chat Cockpit Overlay (0 API keys)",
-        "OBS Single-Canvas (1920x1080) + Individual Per-Widget Browser Sources & Custom CSS",
-        "100% Free & Open Source (MIT)",
-      ],
-      offers: {
-        "@type": "Offer",
-        price: "0",
-        priceCurrency: "EUR",
-      },
-      publisher: { "@id": "https://muntru.me/#org" },
-    },
-    {
-      "@type": "BreadcrumbList",
-      "@id": `${pageUrl}#breadcrumb`,
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Inicio", item: "https://muntru.me/" },
-        { "@type": "ListItem", position: 2, name: "iRacing Overlays", item: pageUrl },
-      ],
-    },
-  ],
-};
+const OVERLAYS: OverlayItem[] = [
+  {
+    id: "standings",
+    name: "Standings",
+    tag: "Multiclase",
+    title: "Clasificación Multiclase en Tiempo Real",
+    desc: "Muestra posiciones generales y por clase con logos reales de fabricante, contador de vueltas (LAP), incidentes con escalado dinámico (0/17 → 0/25+), ganancia de posiciones (Pos Δ) y estado en boxes.",
+    details: ["Logos verificados por marca", "LAP + INC dinámico", "Visible en Race, Qualy, Practice y Replay"],
+  },
+  {
+    id: "relative",
+    name: "Relative",
+    tag: "Tráfico",
+    title: "Relative de Tráfico y Doblados",
+    desc: "Controla en todo momento los coches delante y detrás en pista con diferencia exacta en segundos, color de clase, indicación de doblados, licencia e iRating.",
+    details: ["Colores por clase (GTP / LMP2 / GT3)", "Diferencia en vivo a 15 Hz", "Resaltado automático de compañeros MMT"],
+  },
+  {
+    id: "trackmap",
+    name: "Track Map",
+    tag: "Catmull-Rom",
+    title: "Mapa 2D Cerrado en Alta Nitidez (HiDPI)",
+    desc: "Trazado cerrado y suavizado con escalado nativo devicePixelRatio, sin cajas negras alrededor. Distingue de un vistazo tu coche (esmeralda), compañeros MMT (cian), líderes de clase (oro) y tráfico en boxes.",
+    details: ["Geometría cerrada Catmull-Rom", "Fondo 100 % transparente", "Respaldo estable en Replay y 1 vuelta"],
+  },
+  {
+    id: "flatmap",
+    name: "Flat Track Map",
+    tag: "Sectores S1–S3",
+    title: "Barra Lineal de Circuito (0 % → 100 %)",
+    desc: "Visualiza todo el tráfico desplegado en línea recta con divisores de sector S1, S2 y S3, marcas de salida/meta y la misma jerarquía de colores para compañeros y líderes.",
+    details: ["Sectores S1 / S2 / S3 exactos", "Ideal para salidas de boxes limpias", "Escalado HiDPI sin bordes opacos"],
+  },
+  {
+    id: "fuel",
+    name: "Fuel & Pit Strategy",
+    tag: "Auto-Fuel",
+    title: "Combustible y Estrategia de Parada",
+    desc: "Calcula consumo medio por vuelta, vueltas restantes de depósito, litros exactos a repostar en boxes y margen de seguridad en tiempo real durante el stint.",
+    details: ["Consumo real por vuelta (L/lap)", "Cálculo automático de repostaje", "Margen configurable (+0.7 a +1.0 v)"],
+  },
+  {
+    id: "inputs",
+    name: "Inputs & Delta",
+    tag: "60 Hz",
+    title: "Pedales, Volante y Barra de Delta",
+    desc: "Telemetría directa a 60 Hz de acelerador, freno, embrague, activación de ABS y barra de delta frente a tu mejor vuelta de sesión.",
+    details: ["Lectura directa iRSDK 60 Hz", "Trazo en vivo de freno y gas", "Delta instantáneo en verde/rojo"],
+  },
+  {
+    id: "radar",
+    name: "Radar 360° & Spotter",
+    tag: "Proximidad",
+    title: "Radar de Proximidad y Alerta 3-Wide",
+    desc: "Detecta coches en paralelo a izquierda, derecha y trasera usando CarLeftRight y distancias en metros del SDK de iRacing, con aviso claro de 3-Wide.",
+    details: ["Detección izquierda / derecha / trasera", "Alerta visual 3-Wide", "Se atenúa automáticamente en pista libre"],
+  },
+  {
+    id: "weather",
+    name: "Weather & Tires",
+    tag: "Pista",
+    title: "Clima, Temperatura de Pista y Neumáticos",
+    desc: "Monitoriza temperatura de asfalto, aire, viento, humedad/lluvia y estado térmico de cada rueda para anticipar cambios de grip en stints largos.",
+    details: ["Asfalto, aire, viento y lluvia", "4 ruedas (FL / FR / RL / RR)", "Actualización ligera sin impacto en FPS"],
+  },
+];
 ---
 
-<Layout
-  title={pageTitle}
-  description={pageDescription}
-  keywords="overlay for iracing, iracing overlays, free iracing overlay, iracing hud, iracing overlay gratis, ioverlay alternative, racelab alternative, kapps alternative, open source iracing overlay, iracing track map, iracing standings overlay, iracing relative overlay, iracing obs overlay, mmt sync"
-  canonical={pageUrl}
-  ogImage={ogImage}
-  ogImageAlt="MMT Sync Overlays — Telemetría HUD de baja latencia para iRacing"
-  ogImageWidth={1200}
-  ogImageHeight={630}
-  schemaJson={overlaySchema}
->
-  <div class="ov-page">
-    <!-- ===================================================================== -->
-    <!-- 1. HERO & DESCARGA DIRECTA                                            -->
-    <!-- ===================================================================== -->
-    <section class="ov-hero">
-      <div class="ov-container">
-        <div class="ov-hero__badges">
-          <span class="ov-pill ov-pill--live">
-            <span class="ov-dot" aria-hidden="true"></span>
-            <span>MMT Sync HUD · v{appVersion}</span>
-          </span>
-          <span class="ov-pill">Windows 10/11 · iRacing SDK nativo</span>
-          <span class="ov-pill">60 FPS · Click-Through</span>
-          <a href="#opensource" class="ov-pill ov-pill--oss" style="text-decoration:none;">
-            100 % Open Source · Licencia MIT
-          </a>
-        </div>
-
-        <h1 class="ov-hero__title">
-          MMT Sync Overlays — <span class="ov-accent">Telemetría HUD</span> de baja latencia para iRacing
-        </h1>
-
-        <p class="ov-hero__lead">
-          Superposiciones nativas transparentes <code>click-through</code> a 60 FPS diseñadas con la densidad visual, legibilidad y ergonomía de los estándares clásicos de competición (Kapps / Racelab), con <strong>0 % de consumo de CPU</strong> cuando un módulo está desactivado.
-        </p>
-
-        <div class="ov-hero__actions">
-          <a
-            href={releaseUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="ov-btn ov-btn--primary"
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-              <polyline points="7 10 12 15 17 10"/>
-              <line x1="12" x2="12" y1="15" y2="3"/>
-            </svg>
-            <span>Descargar última release (v{appVersion})</span>
-          </a>
-
-          <a
-            href={repoUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="ov-btn ov-btn--secondary"
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="16 18 22 12 16 6"/>
-              <polyline points="8 6 2 12 8 18"/>
-            </svg>
-            <span>Código y documentación</span>
-          </a>
-
-          <a href="#simulador-hud" class="ov-btn ov-btn--ghost">
-            <span>Probar simulador en vivo ↓</span>
-          </a>
-        </div>
-
-        <div class="ov-specs">
-          <div class="ov-spec">
-            <span class="ov-spec__val">60 Hz</span>
-            <span class="ov-spec__lbl">Lectura memoria compartida iRSDK</span>
-          </div>
-          <div class="ov-spec">
-            <span class="ov-spec__val">0 % CPU</span>
-            <span class="ov-spec__lbl">En módulos desactivados</span>
-          </div>
-          <div class="ov-spec">
-            <span class="ov-spec__val">Tauri v2</span>
-            <span class="ov-spec__lbl">Core Rust + TypeScript nativo</span>
-          </div>
-          <div class="ov-spec">
-            <span class="ov-spec__val">SHA-256</span>
-            <span class="ov-spec__lbl">Releases verificadas en GitHub</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- 2. PREVISUALIZACIÓN INTERACTIVA EN VIVO DEL HUD                       -->
-    <!-- ===================================================================== -->
-    <section id="simulador-hud" class="ov-section">
-      <div class="ov-container">
-        <div class="ov-section__head">
-          <div>
-            <p class="ov-kicker">Simulador interactivo en navegador · Silverstone GP</p>
-            <h2 class="ov-section__title">Prueba los 8 módulos del HUD en tiempo real</h2>
-            <p class="ov-section__sub">
-              Activa o desactiva cada módulo, aplica presets instantáneos (<strong>Sprint GT3</strong>, <strong>Endurance</strong>, <strong>Minimalist Qualy</strong>), bloquea el HUD o alterna entre <strong>Pista (P)</strong> y <strong>Replay (R)</strong>.
-            </p>
-          </div>
-        </div>
-
-        <!-- Barra de control interactiva -->
-        <div class="sim-toolbar" data-no-translate role="region" aria-label="Controles del simulador HUD">
-          <div class="sim-toolbar__group">
-            <span class="sim-toolbar__label" data-i18n="ov.modules">MÓDULOS:</span>
-            <button type="button" class="sim-chip is-on" data-toggle-mod="standings" aria-pressed="true">
-              <span class="sim-chip__dot"></span>Standings
-            </button>
-            <button type="button" class="sim-chip is-on" data-toggle-mod="relative" aria-pressed="true">
-              <span class="sim-chip__dot"></span>Relative
-            </button>
-            <button type="button" class="sim-chip is-on" data-toggle-mod="trackmap" aria-pressed="true">
-              <span class="sim-chip__dot"></span>Track Map
-            </button>
-            <button type="button" class="sim-chip is-on" data-toggle-mod="fuel" aria-pressed="true">
-              <span class="sim-chip__dot"></span>Fuel Calc
-            </button>
-            <button type="button" class="sim-chip is-on" data-toggle-mod="pit" aria-pressed="true">
-              <span class="sim-chip__dot"></span>Pit Strategy
-            </button>
-            <button type="button" class="sim-chip is-on" data-toggle-mod="tires" aria-pressed="true">
-              <span class="sim-chip__dot"></span>Tire &amp; Track
-            </button>
-            <button type="button" class="sim-chip is-on" data-toggle-mod="inputs" aria-pressed="true">
-              <span class="sim-chip__dot"></span>Inputs &amp; Delta
-            </button>
-            <button type="button" class="sim-chip is-on" data-toggle-mod="radar" aria-pressed="true">
-              <span class="sim-chip__dot"></span>Radar
-            </button>
-          </div>
-
-          <div class="sim-toolbar__group sim-toolbar__right">
-            <span class="sim-toolbar__label" data-i18n="ov.presets">PRESETS:</span>
-            <button type="button" class="sim-action-btn" data-sim-preset="endurance_multi">Carrera / Endurance</button>
-            <button type="button" class="sim-action-btn" data-sim-preset="minimal_qualy">Qualy / 1 vuelta</button>
-            <button type="button" class="sim-action-btn" onclick="document.getElementById('simModeReplay')?.click()">Replay</button>
-            <button type="button" id="simResetPosBtn" class="sim-action-btn" title="Restaurar posiciones originales del HUD">↺ Reset Layout</button>
-            <button type="button" id="simLockHudBtn" class="sim-action-btn" aria-pressed="false" title="Bloquear o desbloquear arrastre de widgets">🔒 Lock HUD</button>
-            <div class="sim-mode-switch" role="group" aria-label="Modo de sesión">
-              <button type="button" id="simModeTrack" class="sim-mode-btn is-active" aria-pressed="true">
-                Track <kbd>P</kbd>
-              </button>
-              <button type="button" id="simModeReplay" class="sim-mode-btn" aria-pressed="false">
-                Replay <kbd>R</kbd>
-              </button>
-            </div>
-            <button type="button" id="simNextCircuitBtn" class="sim-action-btn" title="Rotar circuito (Silverstone / Spa / Daytona / Interlagos)">
-              Circuit ↻
-            </button>
-            <button type="button" id="simTriggerRadar" class="sim-action-btn" title="Simular coche en paralelo (1-wide / 3-wide)">
-              3-Wide
-            </button>
-            <button type="button" id="simPauseBtn" class="sim-action-btn" aria-pressed="false">
-              Pause
-            </button>
-          </div>
-        </div>
-
-        <!-- Lienzo oscuro neutro limpio (máximo contraste para los overlays vigentes de MMT Sync) -->
-        <div class="sim-stage sim-stage--clean" id="simStage" data-no-translate style="background:#070a10;background-image:radial-gradient(rgba(148,163,184,0.10) 1px, transparent 1px);background-size:24px 24px;">
-          <canvas id="simTrackBackdropCanvas" class="sim-backdrop" aria-hidden="true" style="display:none !important;opacity:0 !important;"></canvas>
-
-          <!-- Barra superior de estado del simulador -->
-          <div class="sim-statusbar">
-            <div class="sim-statusbar__left">
-              <span class="sim-status-tag" id="simCircuitBanner">SILVERSTONE GP · IMSA MULTICLASS</span>
-              <span class="sim-status-meta" id="simLapClock">LAP 14/28 · 18:42 REM</span>
-              <span class="sim-status-hint" id="simDragHint">⠿ Arrastra cualquier widget · Clic en piloto para enfocar</span>
-            </div>
-            <div class="sim-statusbar__right">
-              <span class="sim-replay-badge" id="simReplayBadge" hidden>REPLAY · isReplayPlaying=true · Controles de pilotaje ocultos</span>
-              <span class="sim-fps-badge" id="simCpuBadge">60 FPS · 8/8 activos</span>
-            </div>
-          </div>
-
-          <!-- Visor Ergonomía Real iRacing (16:9 Cockpit Layout) -->
-          <div class="sim-cockpit-layer" id="simCockpitLayer">
-            <!-- ARRIBA IZQUIERDA (top: 12px; left: 12px): STANDINGS MULTICLASE KAPPS -->
-            <div class="hud-box hud-standings hud-pos-standings" data-hud-mod="standings">
-              <div class="hud-std-sessbar">
-                <div class="flex items-center gap-2">
-                  <span class="font-extrabold text-white">RACE</span>
-                  <span class="px-1 rounded-[2px] font-extrabold text-[9.5px] bg-[#facc15]/20 text-[#facc15]">IMSA</span>
-                  <span class="text-white/90">1:12:58/2h</span>
-                </div>
-                <div class="flex items-center gap-2 text-white/80">
-                  <span>20°C</span>
-                  <span>11/11</span>
-                </div>
-              </div>
-              <div class="hud-std-colbar">
-                <span>P</span>
-                <span>#</span>
-                <span>PILOTO</span>
-                <span></span>
-                <span>LIC / iR</span>
-                <span class="text-right">GAP</span>
-                <span class="text-right">INT</span>
-                <span class="text-right">LAST</span>
-              </div>
-              <div class="hud-standings__body" id="simStandingsBody"></div>
-            </div>
-
-            <!-- CENTRO SUPERIOR (top: 14px; left: 50%): DELTA BAR (Retrovisor) -->
-            <div class="hud-box hud-delta hud-pos-delta" data-hud-mod="inputs" data-driving-only="true">
-              <div class="hud-delta__row">
-                <span class="hud-delta__tag">SESSION BEST Δ</span>
-                <span class="hud-delta__val" id="simDeltaVal">-0.28s</span>
-              </div>
-              <div class="hud-delta__track">
-                <div class="hud-delta__center"></div>
-                <div class="hud-delta__fill" id="simDeltaFill"></div>
-              </div>
-            </div>
-
-            <!-- ARRIBA DERECHA (top: 12px; right: 12px): RELATIVE COMPACTO KAPPS -->
-            <div class="hud-box hud-relative hud-pos-relative" data-hud-mod="relative">
-              <div class="hud-box__head">
-                <span class="hud-box__title">RELATIVE · Δ PISTA</span>
-                <span class="hud-box__meta" id="simRelFocusTag">#16 A. Trujillo</span>
-              </div>
-              <div class="hud-relative__body" id="simRelativeBody"></div>
-            </div>
-
-            <!-- DEBAJO DE RELATIVE (top: 184px; right: 12px): TRACK MAP KAPPS -->
-            <div class="hud-box hud-trackmap hud-pos-trackmap" data-hud-mod="trackmap">
-              <div class="hud-box__head">
-                <span class="hud-box__title" id="simTrackMapTitle">TRACK MAP · SILVERSTONE GP</span>
-                <span class="hud-box__meta">GPS 60Hz</span>
-              </div>
-              <div class="hud-trackmap__canvas">
-                <svg id="simTrackSvg" viewBox="0 0 280 200" class="hud-trackmap__svg" aria-label="Mapa de circuito en vivo">
-                  <path id="simTrackOutline" fill="none" stroke="rgba(248,250,252,0.55)" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
-                  <path id="simTrackLine" fill="none" stroke="#090b0f" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
-                  <line id="simSfLine" x1="0" y1="0" x2="0" y2="0" stroke="#ffffff" stroke-width="2.5"/>
-                  <g id="simTrackDots"></g>
-                </svg>
-              </div>
-            </div>
-
-            <!-- CENTRO INFERIOR (bottom: 128px; left: 50%): RADAR CARLEFTRIGHT -->
-            <div class="hud-radar-wrap hud-pos-radar" id="simRadarCard" data-hud-mod="radar" data-driving-only="true">
-              <div class="hud-radar" id="simRadar" data-state="clear" aria-live="polite">
-                <svg viewBox="0 0 180 180" class="hud-radar__svg" aria-label="Radar de proximidad lateral">
-                  <circle cx="90" cy="90" r="78" fill="rgba(9,11,15,0.78)" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
-                  <circle cx="90" cy="90" r="46" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1" stroke-dasharray="4 4"/>
-                  <path id="radarArcLeft" d="M 38 38 A 74 74 0 0 0 38 142" fill="none" stroke="transparent" stroke-width="8" stroke-linecap="round"/>
-                  <path id="radarArcRight" d="M 142 38 A 74 74 0 0 1 142 142" fill="none" stroke="transparent" stroke-width="8" stroke-linecap="round"/>
-                  <rect x="78" y="64" width="24" height="52" rx="6" fill="#10b981" fill-opacity="0.22" stroke="#10b981" stroke-width="1.6"/>
-                  <line x1="90" y1="68" x2="90" y2="78" stroke="#34d399" stroke-width="2" stroke-linecap="round"/>
-                  <rect id="radarCarLeft" x="34" y="70" width="20" height="44" rx="5" fill="#f59e0b" fill-opacity="0" stroke="#f59e0b" stroke-opacity="0" stroke-width="1.5"/>
-                  <rect id="radarCarRight" x="126" y="74" width="20" height="44" rx="5" fill="#ef4444" fill-opacity="0" stroke="#ef4444" stroke-opacity="0" stroke-width="1.5"/>
-                </svg>
-                <div class="hud-radar__label" id="simRadarLabel">CLEAR</div>
-              </div>
-            </div>
-
-            <!-- ABAJO CENTRO (bottom: 14px; left: 50%): INPUT TELEMETRY (Pedales + Marcha + Velocidad) -->
-            <div class="hud-box hud-inputs hud-pos-inputs" data-hud-mod="inputs" data-driving-only="true">
-              <div class="hud-inputs__trace">
-                <canvas id="simPedalCanvas" width="230" height="62" aria-label="Gráfica de pedales en vivo"></canvas>
-              </div>
-              <div class="hud-inputs__bars">
-                <div class="pedal-col">
-                  <div class="pedal-bar"><div class="pedal-fill pedal-fill--clutch" id="simClutchBar" style="height:0%"></div></div>
-                  <span class="pedal-lbl">C</span>
-                </div>
-                <div class="pedal-col">
-                  <div class="pedal-bar"><div class="pedal-fill pedal-fill--brake" id="simBrakeBar" style="height:0%"></div></div>
-                  <span class="pedal-lbl">B</span>
-                </div>
-                <div class="pedal-col">
-                  <div class="pedal-bar"><div class="pedal-fill pedal-fill--throttle" id="simThrottleBar" style="height:82%"></div></div>
-                  <span class="pedal-lbl">T</span>
-                </div>
-              </div>
-              <div class="hud-inputs__gear">
-                <span class="gear-val" id="simGear">4</span>
-                <span class="speed-val" id="simSpeed">214</span>
-                <span class="speed-unit">KM/H</span>
-              </div>
-            </div>
-
-            <!-- ABAJO DERECHA (bottom: 14px; right: 12px): FUEL & STINT CALCULATOR -->
-            <div class="hud-box hud-fuel hud-pos-fuel" data-hud-mod="fuel">
-              <div class="hud-box__head">
-                <span class="hud-box__title">FUEL &amp; STINT CALC</span>
-                <span class="hud-box__meta">FILTRO FCY / PIT</span>
-              </div>
-              <div class="hud-fuel__grid">
-                <div class="fuel-cell">
-                  <span class="fuel-lbl">FUEL REM</span>
-                  <span class="fuel-val" id="simFuelRem">34.8 L</span>
-                </div>
-                <div class="fuel-cell">
-                  <span class="fuel-lbl">AVG L/LAP</span>
-                  <span class="fuel-val fuel-val--emerald" id="simFuelAvg">2.84 L</span>
-                </div>
-                <div class="fuel-cell">
-                  <span class="fuel-lbl">LAPS EST.</span>
-                  <span class="fuel-val" id="simFuelLaps">12.2</span>
-                </div>
-                <div class="fuel-cell fuel-cell--highlight">
-                  <span class="fuel-lbl">TO ADD (+1.5L)</span>
-                  <span class="fuel-val fuel-val--amber" id="simFuelAdd">+9.4 L</span>
-                </div>
-              </div>
-              <div class="hud-fuel__bar-wrap">
-                <div class="hud-fuel__bar" id="simFuelBar" style="width: 44%"></div>
-              </div>
-            </div>
-
-            <!-- ABAJO IZQUIERDA (bottom: 14px; left: 12px): PIT & STRATEGY WINDOW -->
-            <div class="hud-box hud-pit hud-pos-pit" data-hud-mod="pit" data-driving-only="true">
-              <div class="hud-box__head">
-                <span class="hud-box__title">PIT &amp; STRATEGY</span>
-                <span class="px-1.5 py-0.5 rounded-[2px] text-[9px] font-black bg-amber-500/20 text-amber-300" id="simPitAlert">FUEL SAVE +0.12 L/lap</span>
-              </div>
-              <div class="grid grid-cols-3 gap-1.5 text-center font-mono text-[10px] mt-1">
-                <div class="p-1 rounded bg-black/45 border border-white/10">
-                  <span class="block text-[8px] text-white/45 uppercase">PIT WINDOW</span>
-                  <strong class="text-amber-300" id="simPitWindow">L16–L18</strong>
-                </div>
-                <div class="p-1 rounded bg-black/45 border border-white/10">
-                  <span class="block text-[8px] text-white/45 uppercase">EST. BOX</span>
-                  <strong class="text-white" id="simPitTime">27.4s</strong>
-                </div>
-                <div class="p-1 rounded bg-black/45 border border-white/10">
-                  <span class="block text-[8px] text-white/45 uppercase">REJOIN</span>
-                  <strong class="text-emerald-300" id="simPitRejoin">P5/18</strong>
-                </div>
-              </div>
-            </div>
-
-            <!-- DERECHA MEDIA (bottom: 122px; right: 12px): TIRE & TRACK TEMP MONITOR -->
-            <div class="hud-box hud-tires hud-pos-tires" data-hud-mod="tires">
-              <div class="hud-box__head">
-                <span class="hud-box__title">TIRE &amp; TRACK TEMP</span>
-                <span class="hud-box__meta text-emerald-300">75–92°C</span>
-              </div>
-              <div class="grid grid-cols-2 gap-1 font-mono text-[10px] mt-1" id="simTiresGrid">
-                <div class="flex items-center justify-between px-1.5 py-1 rounded bg-black/45 border border-white/10"><span>FL</span><strong id="simTireFL" class="text-emerald-300">84°C · 174kPa</strong></div>
-                <div class="flex items-center justify-between px-1.5 py-1 rounded bg-black/45 border border-white/10"><span>FR</span><strong id="simTireFR" class="text-emerald-300">82°C · 172kPa</strong></div>
-                <div class="flex items-center justify-between px-1.5 py-1 rounded bg-black/45 border border-white/10"><span>RL</span><strong id="simTireRL" class="text-emerald-300">79°C · 170kPa</strong></div>
-                <div class="flex items-center justify-between px-1.5 py-1 rounded bg-black/45 border border-white/10"><span>RR</span><strong id="simTireRR" class="text-emerald-300">77°C · 169kPa</strong></div>
-              </div>
-              <div class="flex items-center justify-between font-mono text-[9.5px] text-white/75 mt-1 pt-1 border-t border-white/10">
-                <span>Pista <strong id="simTrackTemp" class="text-amber-300">29.2°C</strong></span>
-                <span>Viento <strong id="simWind" class="text-white">14 km/h ↗</strong></span>
-                <span>Lluvia <strong id="simWetness" class="text-sky-300">0%</strong></span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Resumen técnico de los 6 módulos -->
-        <div class="ov-mod-grid">
-          <article class="ov-card">
-            <span class="ov-card__num">01</span>
-            <h3>Standings Multiclase</h3>
-            <p>Cabeceras por categoría con SOF, barra lateral de color de clase, logos oficiales SVG con <code>fill-rule="evenodd"</code>, badges de Licencia + iRating de alto contraste, ganancia/pérdida de iR en tiempo real y cálculo continuo de <code>GAP</code> e <code>INT</code> tick a tick desde <code>CarIdxLap + CarIdxLapDistPct</code>.</p>
-          </article>
-          <article class="ov-card">
-            <span class="ov-card__num">02</span>
-            <h3>Relative Compacto</h3>
-            <p>3 coches por delante y 3 por detrás ordenados por distancia temporal (<code>±0.0s</code>) con código de colores por vuelta: misma vuelta en blanco, dobladores en rojo coral, doblados en cian y coches en pit lane atenuados.</p>
-          </article>
-          <article class="ov-card">
-            <span class="ov-card__num">03</span>
-            <h3>Track Map Catmull-Rom</h3>
-            <p>Trazado interpolado mediante splines Catmull-Rom cerrados, línea de salida/meta perpendicular y burbujas numeradas con el color de clase de cada piloto más halo esmeralda en el coche enfocado (<code>CamCarIdx</code>).</p>
-          </article>
-          <article class="ov-card">
-            <span class="ov-card__num">04</span>
-            <h3>Fuel &amp; Stint Calculator</h3>
-            <p>Consumo medio real (<code>L/LAP</code>) filtrando automáticamente vueltas bajo bandera amarilla o paso por boxes, vueltas restantes reales y litros exactos a repostar con margen de seguridad configurable.</p>
-          </article>
-          <article class="ov-card">
-            <span class="ov-card__num">05</span>
-            <h3>Input Telemetry &amp; Delta Bar</h3>
-            <p>Barras de pedales de alta precisión (Gas, Freno, Embrague) con traza continua en Canvas 2D, indicador de marcha/velocidad y barra bidireccional de delta contra mejor vuelta de sesión (<code>LapDeltaToSessionBestLap</code>).</p>
-          </article>
-          <article class="ov-card">
-            <span class="ov-card__num">06</span>
-            <h3>Radar de Proximidad Lateral</h3>
-            <p>Indicador tipo Helicorsa conectado a <code>CarLeftRight</code> que permanece completamente invisible en pista libre y alerta en ámbar o rojo cuando hay coches en paralelo (<code>1-wide</code> / <code>3-wide</code>).</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- 3. ARQUITECTURA TÉCNICA ("CÓMO ESTÁ CONSTRUIDO POR DENTRO")           -->
-    <!-- ===================================================================== -->
-    <section id="arquitectura" class="ov-section ov-section--alt">
-      <div class="ov-container">
-        <div class="ov-section__head">
-          <p class="ov-kicker">Ingeniería de software · Zero-overhead</p>
-          <h2 class="ov-section__title">Cómo está construido por dentro</h2>
-          <p class="ov-section__sub">
-            Diseñado desde cero para no robar ni un solo fotograma al simulador, eliminando navegadores embebidos pesados y capas intermedias innecesarias.
+<Layout title={pageTitle} description={pageDescription} canonical={canonical}>
+  <section class="ov-page">
+    <div class="ov-glow" aria-hidden="true"></div>
+    <div class="r-wrap ov-wrap">
+      <!-- Encabezado compacto -->
+      <header class="ov-head">
+        <div class="ov-head__copy">
+          <span class="ov-kicker">MMT Sync v{appVersion} · Overlays 60 Hz Open Source</span>
+          <h1 class="ov-title">Overlays reales de <span>MMT Sync</span></h1>
+          <p class="ov-lead">
+            Selecciona cualquier módulo en el menú lateral para verlo en movimiento. Transparencia real sin franjas negras, listo para Race, Qualy, 1 vuelta y Replay.
           </p>
         </div>
-
-        <div class="ov-arch-grid">
-          <article class="ov-arch-card">
-            <div class="ov-arch-card__top">
-              <span class="ov-arch-tag">MEMORIA COMPARTIDA</span>
-              <span class="ov-arch-metric">60 Hz nativo</span>
-            </div>
-            <h3>Lectura directa del iRacing SDK</h3>
-            <p>
-              Acceso sin latencia a las variables de telemetría de memoria mapeada de Windows (<code>CarIdxLapDistPct</code>, <code>CarIdxF2Time</code>, <code>CarLeftRight</code>, <code>SessionFlags</code>, <code>FuelLevel</code>) y parsing incremental del YAML de sesión (<code>DriverInfo</code>, <code>WeekendInfo</code>).
-            </p>
-          </article>
-
-          <article class="ov-arch-card">
-            <div class="ov-arch-card__top">
-              <span class="ov-arch-tag">SHELL NATIVO</span>
-              <span class="ov-arch-metric">Tauri v2 · Rust</span>
-            </div>
-            <h3>Ventanas transparentes Click-Through</h3>
-            <p>
-              Backend en Rust + TypeScript con ventanas overlay sin bordes (<code>decorations: false</code>), transparentes (<code>transparent: true</code>), siempre visibles (<code>alwaysOnTop</code>) y con paso de clic nativo (<code>setIgnoreCursorEvents</code>) para no interferir nunca con el simulador.
-            </p>
-          </article>
-
-          <article class="ov-arch-card">
-            <div class="ov-arch-card__top">
-              <span class="ov-arch-tag">MOTOR DE RENDER</span>
-              <span class="ov-arch-metric">DOM + Canvas 2D</span>
-            </div>
-            <h3>Renderizado híbrido con caché SVG</h3>
-            <p>
-              Arquitectura híbrida DOM + Canvas 2D con caché en memoria de vectores oficiales de fabricantes (<code>brand-helper.ts</code>), animaciones FLIP suaves en adelantamientos y limpieza automática de widgets de pilotaje durante repeticiones (<code>isReplayPlaying</code>) y garaje.
-            </p>
-          </article>
-
-          <article class="ov-arch-card">
-            <div class="ov-arch-card__top">
-              <span class="ov-arch-tag">SEGURIDAD Y CI/CD</span>
-              <span class="ov-arch-metric">SHA-256 verificado</span>
-            </div>
-            <h3>Distribución reproducible</h3>
-            <p>
-              Compilación automatizada en GitHub Actions con manifiestos de integridad SHA-256, actualizaciones modulares y persistencia local independiente de posiciones, escalas y perfiles de usuario.
-            </p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- 3A. 100 % OPEN SOURCE · LICENCIA MIT                                  -->
-    <!-- ===================================================================== -->
-    <section id="opensource" class="ov-section">
-      <div class="ov-container">
-        <div class="ov-card rounded-xl border border-emerald-500/30 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div class="space-y-3 max-w-2xl">
-            <span class="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 font-mono text-[11px] font-extrabold uppercase tracking-wider">
-              100 % Open Source · Licencia MIT
-            </span>
-            <h3 class="text-2xl font-extrabold tracking-tight" style="font-size:1.5rem;margin:0">
-              Código abierto, cero suscripciones y cero DRM
-            </h3>
-            <p class="text-sm leading-relaxed">
-              MMT Sync Overlay es software libre bajo licencia MIT. Puedes auditar el parser nativo del SDK de iRacing, añadir nuevas marcas, crear tus propios módulos HUD o compilar el binario localmente en tu equipo sin cuentas de pago ni telemetría externa.
-            </p>
-            <div class="flex flex-wrap items-center gap-2.5 pt-1 font-mono text-xs">
-              <a
-                href="https://github.com/ATM-Software-Labs/muntrume-site/tree/main/desktop"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="ov-btn ov-btn--primary"
-                style="padding:8px 14px;font-size:12px"
-              >
-                Código Fuente (GitHub) ↗
-              </a>
-              <a
-                href="https://github.com/ATM-Software-Labs/muntrume-site/issues"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="ov-btn ov-btn--secondary"
-                style="padding:8px 14px;font-size:12px"
-              >
-                Issues (Reportar / Pedir Widgets) ↗
-              </a>
-              <a
-                href="https://github.com/ATM-Software-Labs/muntrume-site/pulls"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="ov-btn ov-btn--secondary"
-                style="padding:8px 14px;font-size:12px"
-              >
-                Pull Requests ↗
-              </a>
-            </div>
-          </div>
-
-          <div
-            class="ov-code-pod w-full lg:w-[400px] rounded-lg border border-white/10 bg-[#090b0f] p-4 font-mono text-xs space-y-2 shrink-0"
-            style="background-color:#090b0f;border-color:rgba(255,255,255,0.12);color:#e2e8f0"
-          >
-            <div class="text-[10px] uppercase tracking-widest font-bold" style="color:#34d399">
-              Compilación local en 3 pasos
-            </div>
-            <pre class="leading-relaxed overflow-x-auto" style="color:#e2e8f0;margin:0"><code>git clone https://github.com/ATM-Software-Labs/muntrume-site.git
-cd desktop &amp;&amp; npm install
-npm run tauri dev</code></pre>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- 3B. MATRIZ OFICIAL DE FABRICANTES & COLORES HUD                       -->
-    <!-- ===================================================================== -->
-    <section id="fabricantes" class="ov-section ov-section--alt">
-      <div class="ov-container">
-        <div class="ov-section__head flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-          <div>
-            <p class="ov-kicker">Fuente única de verdad · desktop/src/brand-logos.ts</p>
-            <h2 class="ov-section__title">Catálogo de Fabricantes iRacing SDK</h2>
-            <p class="ov-section__sub">
-              Fabricantes del catálogo con su emblema real optimizado para el HUD a 60 FPS sobre fondo oscuro.
-            </p>
-          </div>
-          <a
-            href="/overlay/brands/"
-            class="inline-flex items-center gap-2 px-3.5 py-2 rounded border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 font-mono text-xs font-bold tracking-wide transition shrink-0"
-          >
-            Ver todos los logos y colores (/overlay/brands) →
+        <div class="ov-head__actions">
+          <a href="https://api.muntru.me/api/download/latest" target="_blank" rel="noopener noreferrer" class="r-btn r-btn--primary">
+            Descargar MMT Sync v{appVersion}
           </a>
+          <a href="/app/" class="r-btn r-btn--ghost">Ver app completa</a>
         </div>
+      </header>
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2.5" data-no-translate>
-          {supportedBrands.map((b) => (
-            <a
-              href="/overlay/brands/"
-              class="brand-mini-card rounded-lg border border-white/10 bg-[#090b0f] hover:border-emerald-500/50 p-3 flex flex-col gap-2 font-mono tabular-nums transition no-underline"
-              style="background-color:#090b0f;border-color:rgba(255,255,255,0.12);color:#f8fafc"
+      <!-- Barra de modos rápidos (Presets reales de MMT Sync) -->
+      <div class="ov-modebar" role="group" aria-label="Modo de sesión de vista previa">
+        <span class="ov-modebar__label">Modo de sesión:</span>
+        <button type="button" class="ov-pill is-active" data-ov-session="race">Carrera / Endurance</button>
+        <button type="button" class="ov-pill" data-ov-session="qualy">Qualy / 1 vuelta</button>
+        <button type="button" class="ov-pill" data-ov-session="replay">Replay</button>
+      </div>
+
+      <!-- Layout Modular 2 Columnas (Sidebar Izquierdo + Escenario Central) -->
+      <div class="ov-grid">
+        <aside class="ov-sidebar" aria-label="Lista de overlays vigentes">
+          {OVERLAYS.map((item, idx) => (
+            <button
+              type="button"
+              class={`ov-nav-btn${idx === 0 ? " is-active" : ""}`}
+              data-ov-select={item.id}
+              aria-pressed={idx === 0 ? "true" : "false"}
             >
-              <div class="flex items-center justify-between gap-2">
-                <span class="w-9 h-9 flex items-center justify-center shrink-0 [&>svg]:w-full [&>svg]:h-full">
-                  <Fragment set:html={b.svg} />
-                </span>
-                <span
-                  class="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded border border-white/10 bg-white/[0.05] font-bold"
-                  style="color:#e2e8f0;border-color:rgba(255,255,255,0.14)"
-                >
-                  <span class="w-2 h-2 rounded-full shrink-0" style={`background:${b.color}`}></span>
-                  <span>{b.color.toUpperCase()}</span>
-                </span>
-              </div>
-              <div>
-                <div class="text-xs font-bold truncate" style="color:#f8fafc">{b.name}</div>
-                <div class="text-[10px] truncate" style="color:#94a3b8" title={b.carPaths.join(", ")}>
-                  {b.carPaths.length} {b.carPaths.length === 1 ? "car" : "cars"}
+              <span class="ov-nav-btn__name">{item.name}</span>
+              <span class="ov-nav-btn__tag">{item.tag}</span>
+            </button>
+          ))}
+        </aside>
+
+        <div class="ov-main">
+          <!-- Escenario de vista previa (siempre en contraste óptimo en Dark y Light) -->
+          <div class="ov-stage" id="ovLiveStage" data-no-translate>
+            <div class="ov-stage__bar">
+              <span id="ovStageBadge" class="ov-stage__badge">RACE · SILVERSTONE GP</span>
+              <span class="ov-stage__fps">60 FPS · iRSDK LIVE</span>
+            </div>
+
+            <div class="ov-stage__canvas">
+              <!-- 1. STANDINGS -->
+              <div class="hud-widget hud-standings" data-ov-view="standings">
+                <div class="hud-hdr">
+                  <div class="hud-hdr__left">
+                    <span class="hud-mode-badge" id="hudStdMode">R</span>
+                    <strong>IMSA MULTICLASS</strong>
+                  </div>
+                  <div class="hud-hdr__right">
+                    <span class="hud-pill hud-pill--lap" id="hudStdLap">LAP 14/28</span>
+                    <span class="hud-pill hud-pill--inc" id="hudStdInc">INC 2/17</span>
+                  </div>
+                </div>
+                <table class="hud-tbl">
+                  <thead>
+                    <tr><th>P</th><th>#</th><th>PILOTO</th><th>Δ</th><th>GAP</th><th>ÚLT.</th></tr>
+                  </thead>
+                  <tbody id="hudStandingsRows"></tbody>
+                </table>
+                <div class="hud-foot">
+                  <span>SOF 3.2K</span>
+                  <span>22°C PISTA</span>
+                  <span>REL +0.42s</span>
                 </div>
               </div>
-            </a>
-          ))}
+
+              <!-- 2. RELATIVE -->
+              <div class="hud-widget hud-relative" data-ov-view="relative" hidden>
+                <div class="hud-hdr">
+                  <strong>RELATIVE · EN PISTA</strong>
+                  <span class="hud-pill hud-pill--lap" id="hudRelLap">LAP 14</span>
+                </div>
+                <div class="hud-rel-rows" id="hudRelativeRows"></div>
+              </div>
+
+              <!-- 3. TRACK MAP -->
+              <div class="hud-widget hud-map-box" data-ov-view="trackmap" hidden>
+                <canvas id="ovPreviewTrackMap" width="320" height="220"></canvas>
+                <div class="hud-legend">
+                  <span><i style="background:#10b981"></i>Propio</span>
+                  <span><i style="background:#38bdf8"></i>MMT</span>
+                  <span><i style="background:#facc15"></i>Líder clase</span>
+                  <span><i style="background:#a855f7"></i>GT3</span>
+                </div>
+              </div>
+
+              <!-- 4. FLAT TRACK MAP -->
+              <div class="hud-widget hud-flat-box" data-ov-view="flatmap" hidden>
+                <canvas id="ovPreviewFlatMap" width="520" height="68"></canvas>
+                <div class="hud-legend" style="margin-top:12px">
+                  <span><i style="background:#10b981"></i>Propio (#16)</span>
+                  <span><i style="background:#38bdf8"></i>Compañero MMT (#22)</span>
+                  <span><i style="background:#facc15"></i>Líder GTP (#01)</span>
+                </div>
+              </div>
+
+              <!-- 5. FUEL & PIT STRATEGY -->
+              <div class="hud-widget hud-fuel" data-ov-view="fuel" hidden>
+                <div class="hud-hdr">
+                  <strong>AUTO-FUEL · STINT</strong>
+                  <span class="hud-pill hud-pill--ok">MARGEN +0.85v</span>
+                </div>
+                <div class="hud-fuel-grid">
+                  <div><span>DEPÓSITO</span><strong id="hudFuelRem">42.6 L</strong></div>
+                  <div><span>CONSUMO</span><strong>2.82 L/v</strong></div>
+                  <div><span>AUTONOMÍA</span><strong id="hudFuelLaps">15.1 v</strong></div>
+                  <div><span>REPOSTAR</span><strong style="color:#34d399" id="hudFuelAdd">+28.4 L</strong></div>
+                </div>
+              </div>
+
+              <!-- 6. INPUTS & DELTA -->
+              <div class="hud-widget hud-inputs" data-ov-view="inputs" hidden>
+                <div class="hud-delta-row">
+                  <span>DELTA MEJOR VUELTA</span>
+                  <strong id="hudDeltaVal" style="color:#34d399">-0.24s</strong>
+                </div>
+                <div class="hud-delta-bar"><div id="hudDeltaFill" class="hud-delta-fill"></div></div>
+                <canvas id="ovPreviewInputs" width="420" height="96"></canvas>
+                <div class="hud-pedals-meta">
+                  <span style="color:#10b981">THR <b id="hudThrPct">84%</b></span>
+                  <span style="color:#ef4444">BRK <b id="hudBrkPct">0%</b></span>
+                  <span style="color:#38bdf8">GEAR <b id="hudGearVal">4</b></span>
+                  <span style="color:#e2e8f0"><b id="hudSpdVal">218</b> km/h</span>
+                </div>
+              </div>
+
+              <!-- 7. RADAR 360 -->
+              <div class="hud-widget hud-radar-box" data-ov-view="radar" hidden>
+                <div id="hudRadarAlert" class="hud-radar-alert">◀ COCHE EN PARALELO ▶</div>
+                <canvas id="ovPreviewRadar" width="220" height="220"></canvas>
+              </div>
+
+              <!-- 8. WEATHER & TIRES -->
+              <div class="hud-widget hud-weather" data-ov-view="weather" hidden>
+                <div class="hud-hdr">
+                  <strong>CLIMA &amp; NEUMÁTICOS</strong>
+                  <span class="hud-pill hud-pill--lap">SECO · 0% LLUVIA</span>
+                </div>
+                <div class="hud-w-top">
+                  <span>Pista <b>26°C</b></span>
+                  <span>Aire <b>19°C</b></span>
+                  <span>Viento <b>8 km/h NE</b></span>
+                </div>
+                <div class="hud-tires-grid">
+                  <div class="hud-tire"><span>FL</span><strong id="hudTireFL">86°C</strong><small>94%</small></div>
+                  <div class="hud-tire"><span>FR</span><strong id="hudTireFR">89°C</strong><small>92%</small></div>
+                  <div class="hud-tire"><span>RL</span><strong id="hudTireRL">82°C</strong><small>96%</small></div>
+                  <div class="hud-tire"><span>RR</span><strong id="hudTireRR">84°C</strong><small>95%</small></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Descripción breve debajo del escenario -->
+          <article class="ov-desc-card" id="ovDescCard">
+            <h2 id="ovDescTitle" class="ov-desc-card__title">{OVERLAYS[0].title}</h2>
+            <p id="ovDescText" class="ov-desc-card__text">{OVERLAYS[0].desc}</p>
+            <ul id="ovDescList" class="ov-desc-card__list">
+              {OVERLAYS[0].details.map((d) => <li>{d}</li>)}
+            </ul>
+          </article>
         </div>
       </div>
-    </section>
+    </div>
 
-    <!-- ===================================================================== -->
-    <!-- 4. GUÍA RÁPIDA DE CONFIGURACIÓN EN IRACING (3 PASOS)                  -->
-    <!-- ===================================================================== -->
-    <section id="configuracion" class="ov-section">
-      <div class="ov-container">
-        <div class="ov-section__head">
-          <p class="ov-kicker">Puesta en marcha en 2 minutos</p>
-          <h2 class="ov-section__title">Guía rápida de configuración en iRacing</h2>
-        </div>
-
-        <ol class="ov-steps">
-          <li class="ov-step">
-            <div class="ov-step__num">01</div>
-            <div class="ov-step__body">
-              <h3>Configura iRacing en Ventana sin bordes</h3>
-              <p>
-                En los ajustes gráficos de iRacing (o en <code>rendererDX11Monitor.ini</code>), activa el modo <strong>Borderless Windowed</strong> (<em>Fullscreen = 0</em>, <em>Border = 0</em>). Esto permite a Windows componer overlays transparentes a 60 FPS sin pérdida de rendimiento ni parpadeos.
-              </p>
-            </div>
-          </li>
-
-          <li class="ov-step">
-            <div class="ov-step__num">02</div>
-            <div class="ov-step__body">
-              <h3>Activa tus módulos y ajusta con <code>Edit UI</code></h3>
-              <p>
-                Abre <strong>MMT Sync</strong>, entra en la pestaña <em>Overlays</em> y activa únicamente los módulos que necesites (los inactivos consumen 0 % de CPU). Pulsa <strong>Edit UI</strong> para arrastrar cada ventana y ajustar su escala a tu monitor o triple pantalla.
-              </p>
-            </div>
-          </li>
-
-          <li class="ov-step">
-            <div class="ov-step__num">03</div>
-            <div class="ov-step__body">
-              <h3>Alterna perfiles Pista (<code>P</code>) y Replay (<code>R</code>)</h3>
-              <p>
-                Configura layouts independientes para conducción en <strong>Pista (<code>P</code>)</strong> y análisis en <strong>Replay (<code>R</code>)</strong>. Al revisar una repetición o entrar en garaje, MMT Sync limpia automáticamente los controles de pilotaje dejando la pantalla despejada.
-              </p>
-            </div>
-          </li>
-        </ol>
-
-        <!-- CTA Final -->
-        <div class="ov-cta-band">
-          <div>
-            <h3>Listo para correr con telemetría limpia en pista</h3>
-            <p>Descarga MMT Sync v{appVersion} gratis para Windows 10/11 — sin suscripciones, sin telemetría de terceros.</p>
-          </div>
-          <div class="ov-cta-band__actions">
-            <a href={releaseUrl} target="_blank" rel="noopener noreferrer" class="ov-btn ov-btn--primary">
-              Descargar MMT Sync v{appVersion}
-            </a>
-            <a href="/app/install/" class="ov-btn ov-btn--secondary">
-              Guía de instalación
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <!-- Datos de vectores SVG oficiales para el script del simulador -->
-  <script id="simBrandData" type="application/json" set:html={JSON.stringify(SIM_BRAND_PATHS)} />
+    <script type="application/json" id="ovItemsMeta" set:html={JSON.stringify(OVERLAYS)}></script>
+  </section>
 
   <script is:inline>
-    (() => {
-      const brandMap = JSON.parse(document.getElementById("simBrandData")?.textContent || "{}");
+    (function () {
+      var metaEl = document.getElementById("ovItemsMeta");
+      var items = [];
+      try { items = metaEl ? JSON.parse(metaEl.textContent || "[]") : []; } catch (e) {}
+      var byId = {};
+      items.forEach(function (it) { byId[it.id] = it; });
 
-      function brandSvg(key, size = 15) {
-        const b = brandMap[key];
-        if (!b || !b.svg) return "";
-        return `<span class="hud-brand" style="width:${size}px;height:${size}px;display:inline-flex;align-items:center;justify-content:center" title="${b.name}">${b.svg}</span>`;
+      var activeId = "standings";
+      var sessionMode = "race";
+      var t = 0;
+
+      var navBtns = document.querySelectorAll("[data-ov-select]");
+      var views = document.querySelectorAll("[data-ov-view]");
+      var sessionBtns = document.querySelectorAll("[data-ov-session]");
+      var descTitle = document.getElementById("ovDescTitle");
+      var descText = document.getElementById("ovDescText");
+      var descList = document.getElementById("ovDescList");
+      var stageBadge = document.getElementById("ovStageBadge");
+
+      function selectOverlay(id) {
+        if (!byId[id]) return;
+        activeId = id;
+        navBtns.forEach(function (b) {
+          var on = b.getAttribute("data-ov-select") === id;
+          b.classList.toggle("is-active", on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        views.forEach(function (v) {
+          v.hidden = v.getAttribute("data-ov-view") !== id;
+        });
+        var it = byId[id];
+        if (descTitle) descTitle.textContent = it.title;
+        if (descText) descText.textContent = it.desc;
+        if (descList) {
+          descList.innerHTML = (it.details || []).map(function (d) { return "<li>" + d + "</li>"; }).join("");
+        }
       }
 
-      // -----------------------------------------------------------------------
-      // 4 Iconic Endurance Circuits (32s auto-rotation + manual button)
-      // -----------------------------------------------------------------------
-      const CIRCUITS = [
-        {
-          id: "silverstone",
-          name: "SILVERSTONE GP",
-          series: "IMSA MULTICLASS",
-          avgFuel: 2.84,
-          lapSec: { GTP: 103.820, LMP2: 109.410, GT3: 117.920 },
-          pts: [
-            // Hamilton Straight -> Abbey -> Farm -> Village V-hairpin -> The Loop -> Wellington Straight
-            [92, 168], [134, 168], [176, 168], [202, 152], [190, 128],
-            [176, 118], [194, 108], [218, 122], [234, 114], [216, 94],
-            // Wellington Straight -> Brooklands -> Luffield -> Woodcote -> Copse
-            [176, 86], [136, 78], [122, 64], [148, 52], [182, 48],
-            [226, 40], [248, 46], [246, 68],
-            // Maggotts -> Becketts -> Chapel -> Hangar Straight -> Stowe -> Vale -> Club
-            [228, 78], [212, 68], [196, 82], [176, 70], [154, 86],
-            [118, 104], [82, 122], [46, 140], [36, 156], [56, 168], [74, 168]
-          ]
-        },
-        {
-          id: "spa",
-          name: "SPA-FRANCORCHAMPS",
-          series: "24H ENDURANCE",
-          avgFuel: 3.46,
-          lapSec: { GTP: 122.180, LMP2: 128.940, GT3: 136.640 },
-          pts: [
-            // La Source V-hairpin -> Eau Rouge / Raidillon -> Kemmel Straight
-            [56, 156], [42, 168], [58, 174], [86, 158], [104, 142],
-            [128, 124], [164, 100], [200, 76], [234, 52],
-            // Les Combes chicane -> Malmedy -> Bruxelles -> Pouhon double-left
-            [248, 42], [238, 32], [220, 40], [204, 56], [186, 52],
-            [168, 66], [146, 78], [122, 68], [102, 54], [82, 44],
-            // Fagnes -> Stavelot -> Blanchimont -> Bus Stop chicane -> La Source
-            [62, 54], [48, 72], [38, 92], [52, 108], [76, 114],
-            [92, 126], [76, 140], [66, 146]
-          ]
-        },
-        {
-          id: "daytona",
-          name: "DAYTONA ROAD COURSE",
-          series: "ROLEX 24 IMSA",
-          avgFuel: 2.68,
-          lapSec: { GTP: 95.410, LMP2: 99.850, GT3: 104.380 },
-          pts: [
-            // Tri-oval S/F -> Turn 1 V-hairpin -> International Horseshoe -> West Horseshoe
-            [102, 168], [156, 168], [210, 164], [242, 142], [222, 124],
-            [184, 134], [152, 128], [168, 104], [142, 92], [116, 112],
-            // Kink -> Oval Turn 3-4 -> Backstretch Bus Stop Chicane -> Oval Turn 1-2
-            [94, 124], [76, 106], [88, 76], [124, 42], [176, 36],
-            [218, 40], [182, 34], [142, 36], [96, 38], [52, 52],
-            [32, 88], [36, 128], [62, 158]
-          ]
-        },
-        {
-          id: "interlagos",
-          name: "INTERLAGOS",
-          series: "ENDURANCE BRAZIL",
-          avgFuel: 2.24,
-          lapSec: { GTP: 83.950, LMP2: 88.120, GT3: 93.480 },
-          pts: [
-            // Main Straight -> Senna S -> Curva do Sol -> Reta Oposta -> Descida do Lago
-            [168, 168], [120, 168], [72, 168], [44, 158], [56, 140],
-            [42, 122], [36, 86], [56, 48], [96, 38], [144, 38], [192, 38],
-            // Descida do Lago -> Ferradura -> Laranjinha -> Pinheirinho -> Bico de Pato -> Mergulho -> Junção
-            [236, 46], [246, 68], [220, 82], [186, 74], [158, 90],
-            [176, 112], [148, 126], [124, 106], [116, 132], [154, 148],
-            [212, 152], [234, 162], [212, 168]
-          ]
+      navBtns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          selectOverlay(b.getAttribute("data-ov-select"));
+        });
+      });
+
+      function applySessionMode(mode) {
+        sessionMode = mode;
+        sessionBtns.forEach(function (b) {
+          b.classList.toggle("is-active", b.getAttribute("data-ov-session") === mode);
+        });
+        if (stageBadge) {
+          stageBadge.textContent =
+            mode === "qualy" ? "QUALY · 1 VUELTA · SILVERSTONE GP" :
+            mode === "replay" ? "REPLAY · REVISIÓN EN PISTA" :
+            "RACE · IMSA MULTICLASS · SILVERSTONE GP";
         }
+        var mBadge = document.getElementById("hudStdMode");
+        if (mBadge) mBadge.textContent = mode === "qualy" ? "Q" : mode === "replay" ? "REP" : "R";
+        var lapEl = document.getElementById("hudStdLap");
+        if (lapEl) lapEl.textContent = mode === "qualy" ? "LAP 1/2" : "LAP 14/28";
+        var incEl = document.getElementById("hudStdInc");
+        if (incEl) incEl.textContent = mode === "qualy" ? "INC 0/17" : "INC 2/17";
+      }
+
+      sessionBtns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          applySessionMode(b.getAttribute("data-ov-session") || "race");
+        });
+      });
+
+      // Standings & Relative rows
+      var stdRows = [
+        { p: 1, cls: "#facc15", num: "01", drv: "L. Moreau", delta: "+1", gap: "LÍDER", last: "1:46.21" },
+        { p: 2, cls: "#38bdf8", num: "22", drv: "M. Berbis · MMT", delta: "+2", gap: "+1.14s", last: "1:46.58", mate: true },
+        { p: 3, cls: "#10b981", num: "16", drv: "A. Trujillo · MMT", delta: "+3", gap: "+1.56s", last: "1:46.42", me: true },
+        { p: 4, cls: "#a855f7", num: "64", drv: "J. Koster", delta: "-1", gap: "+2.89s", last: "1:54.12" },
+        { p: 5, cls: "#a855f7", num: "77", drv: "D. Vance", delta: "0", gap: "+3.44s", last: "1:54.38" },
       ];
-
-      function sampleCatmullRomClosed(pts, segmentsPerSpan = 10) {
-        const n = pts.length;
-        const out = [];
-        const alpha = 0.5; // Centripetal Catmull-Rom: crisp straights, zero hairpin overshoot
-        const distPow = (a, b) => {
-          const dx = b[0] - a[0];
-          const dy = b[1] - a[1];
-          return Math.max(0.001, Math.pow(dx * dx + dy * dy, alpha * 0.5));
-        };
-        for (let i = 0; i < n; i++) {
-          const p0 = pts[(i - 1 + n) % n];
-          const p1 = pts[i];
-          const p2 = pts[(i + 1) % n];
-          const p3 = pts[(i + 2) % n];
-          const t0 = 0;
-          const t1 = t0 + distPow(p0, p1);
-          const t2 = t1 + distPow(p1, p2);
-          const t3 = t2 + distPow(p2, p3);
-
-          for (let s = 0; s < segmentsPerSpan; s++) {
-            const t = t1 + (s / segmentsPerSpan) * (t2 - t1);
-            const lerpPt = (a, b, ta, tb) => {
-              const w = (t - ta) / (tb - ta);
-              return [a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w];
-            };
-            const A1 = lerpPt(p0, p1, t0, t1);
-            const A2 = lerpPt(p1, p2, t1, t2);
-            const A3 = lerpPt(p2, p3, t2, t3);
-            const B1 = lerpPt(A1, A2, t0, t2);
-            const B2 = lerpPt(A2, A3, t1, t3);
-            const C = lerpPt(B1, B2, t1, t2);
-            out.push(C);
-          }
-        }
-        return out;
+      var stdBody = document.getElementById("hudStandingsRows");
+      if (stdBody) {
+        stdBody.innerHTML = stdRows.map(function (r) {
+          var rowCls = r.me ? "is-me" : r.mate ? "is-mate" : "";
+          return "<tr class=\"" + rowCls + "\">" +
+            "<td><span class=\"hud-clsbar\" style=\"background:" + r.cls + "\"></span>" + r.p + "</td>" +
+            "<td>#" + r.num + "</td>" +
+            "<td>" + r.drv + "</td>" +
+            "<td class=\"hud-posd\">" + r.delta + "</td>" +
+            "<td>" + r.gap + "</td>" +
+            "<td>" + r.last + "</td></tr>";
+        }).join("");
       }
 
-      let activeCircuitIdx = 0;
-      let splinePts = [];
-      const outlineEl = document.getElementById("simTrackOutline");
-      const lineEl = document.getElementById("simTrackLine");
-      const sfEl = document.getElementById("simSfLine");
-      const circuitBannerEl = document.getElementById("simCircuitBanner");
-      const trackMapTitleEl = document.getElementById("simTrackMapTitle");
-
-      const CLASSES = {
-        GTP:  { color: "#facc15", sof: "3.4k", lapSec: 103.820 },
-        LMP2: { color: "#38bdf8", sof: "2.8k", lapSec: 109.410 },
-        GT3:  { color: "#a855f7", sof: "2.5k", lapSec: 117.920 },
-      };
-
-      function applyCircuit(idx) {
-        activeCircuitIdx = ((idx % CIRCUITS.length) + CIRCUITS.length) % CIRCUITS.length;
-        const c = CIRCUITS[activeCircuitIdx];
-        CLASSES.GTP.lapSec = c.lapSec.GTP;
-        CLASSES.LMP2.lapSec = c.lapSec.LMP2;
-        CLASSES.GT3.lapSec = c.lapSec.GT3;
-        splinePts = sampleCatmullRomClosed(c.pts, 10);
-        const trackPathD = splinePts.map((p, i) => `${i === 0 ? "M" : "L"}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" ") + " Z";
-        if (outlineEl) outlineEl.setAttribute("d", trackPathD);
-        if (lineEl) lineEl.setAttribute("d", trackPathD);
-        if (sfEl && splinePts.length > 2) {
-          const p0 = splinePts[0];
-          const p1 = splinePts[2];
-          const dx = p1[0] - p0[0];
-          const dy = p1[1] - p0[1];
-          const len = Math.hypot(dx, dy) || 1;
-          const nx = -dy / len;
-          const ny = dx / len;
-          sfEl.setAttribute("x1", (p0[0] - nx * 8).toFixed(1));
-          sfEl.setAttribute("y1", (p0[1] - ny * 8).toFixed(1));
-          sfEl.setAttribute("x2", (p0[0] + nx * 8).toFixed(1));
-          sfEl.setAttribute("y2", (p0[1] + ny * 8).toFixed(1));
-        }
-        if (circuitBannerEl) circuitBannerEl.textContent = `${c.name} · ${c.series}`;
-        if (trackMapTitleEl) trackMapTitleEl.textContent = `TRACK MAP · ${c.name}`;
+      var relRows = [
+        { cls: "#facc15", num: "01", drv: "L. Moreau", lic: "A 3.9", gap: "+1.5s" },
+        { cls: "#38bdf8", num: "22", drv: "M. Berbis · MMT", lic: "A 4.2", gap: "+0.4s", mate: true },
+        { cls: "#10b981", num: "16", drv: "A. Trujillo · MMT", lic: "A 4.4", gap: "0.0s", me: true },
+        { cls: "#a855f7", num: "64", drv: "J. Koster", lic: "B 3.1", gap: "-0.8s" },
+      ];
+      var relHost = document.getElementById("hudRelativeRows");
+      if (relHost) {
+        relHost.innerHTML = relRows.map(function (r) {
+          var c = r.me ? "is-me" : r.mate ? "is-mate" : "";
+          return "<div class=\"hud-rel-row " + c + "\">" +
+            "<span class=\"hud-clsbar\" style=\"background:" + r.cls + "\"></span>" +
+            "<span class=\"hud-rel-num\">#" + r.num + "</span>" +
+            "<span class=\"hud-rel-drv\">" + r.drv + "</span>" +
+            "<span class=\"hud-rel-lic\">" + r.lic + "</span>" +
+            "<span class=\"hud-rel-gap\">" + r.gap + "</span></div>";
+        }).join("");
       }
 
-      applyCircuit(0);
+      // Smooth closed track loop (Silverstone-like silhouette) for live Track Map & Flat Track Map
+      var loopPts = [];
+      for (var i = 0; i < 120; i++) {
+        var a = (i / 120) * Math.PI * 2;
+        var x = 160 + Math.cos(a) * 112 + Math.sin(a * 2) * 18;
+        var y = 110 + Math.sin(a) * 68 + Math.cos(a * 3) * 14;
+        loopPts.push({ x: x, y: y });
+      }
+      var thrHist = new Array(80).fill(0.75);
+      var brkHist = new Array(80).fill(0);
 
-      function pointOnSpline(pct) {
-        if (!splinePts.length) return [140, 100];
-        const norm = ((pct % 1) + 1) % 1;
-        const idx = norm * splinePts.length;
-        const i0 = Math.floor(idx) % splinePts.length;
-        const i1 = (i0 + 1) % splinePts.length;
-        const f = idx - Math.floor(idx);
-        return [
-          splinePts[i0][0] + (splinePts[i1][0] - splinePts[i0][0]) * f,
-          splinePts[i0][1] + (splinePts[i1][1] - splinePts[i0][1]) * f,
+      function drawTrackMap(phase) {
+        var c = document.getElementById("ovPreviewTrackMap");
+        if (!c || activeId !== "trackmap") return;
+        var ctx = c.getContext("2d");
+        if (!ctx) return;
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        if (c.width !== 320 * dpr) { c.width = 320 * dpr; c.height = 220 * dpr; }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, 320, 220);
+
+        ctx.lineJoin = "round"; ctx.lineCap = "round";
+        ctx.strokeStyle = "rgba(6,8,13,0.92)"; ctx.lineWidth = 7;
+        ctx.beginPath();
+        loopPts.forEach(function (p, idx) { idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y); });
+        ctx.closePath(); ctx.stroke();
+        ctx.strokeStyle = "rgba(226,232,240,0.72)"; ctx.lineWidth = 3; ctx.stroke();
+
+        // Start/Finish tick
+        ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(loopPts[0].x, loopPts[0].y - 7); ctx.lineTo(loopPts[0].x, loopPts[0].y + 7); ctx.stroke();
+
+        var cars = [
+          { pct: (phase + 0.34) % 1, color: "#a855f7", ring: "#090b0f", num: "64" },
+          { pct: (phase + 0.62) % 1, color: "#facc15", ring: "#facc15", num: "01" },
+          { pct: (phase + 0.08) % 1, color: "#38bdf8", ring: "#ffffff", num: "22" },
+          { pct: phase % 1, color: "#10b981", ring: "#ffffff", num: "16", me: true },
         ];
-      }
-
-      const LIC_COLOR = { A: "#2563eb", B: "#16a34a", C: "#d97706", D: "#dc2626" };
-
-      const drivers = [
-        // GTP
-        { id: 1,  num: "01", name: "M. Lindqvist",  cls: "GTP",  brand: "cadillac", lic: "A", sr: "4.99", ir: "3.8k", irDelta: +58, lap: 15, pct: 0.5400, speed: 1.003, isPit: false },
-        { id: 2,  num: "07", name: "K. Takahashi",  cls: "GTP",  brand: "acura",    lic: "A", sr: "4.42", ir: "3.3k", irDelta: +24, lap: 15, pct: 0.5180, speed: 1.001, isPit: false },
-        { id: 3,  num: "24", name: "L. Van Der Berg",cls: "GTP", brand: "bmw",      lic: "A", sr: "3.85", ir: "3.1k", irDelta: -19, lap: 15, pct: 0.4500, speed: 0.998, isPit: false },
-        // LMP2 (lap 15 lapping GT3)
-        { id: 4,  num: "32", name: "R. Moretti",    cls: "LMP2", brand: "dallara",  lic: "A", sr: "4.10", ir: "2.9k", irDelta: +41, lap: 15, pct: 0.6700, speed: 0.946, isPit: false },
-        { id: 5,  num: "48", name: "J. O'Connor",   cls: "LMP2", brand: "dallara",  lic: "B", sr: "3.64", ir: "2.7k", irDelta: -14, lap: 14, pct: 0.6100, speed: 0.943, isPit: false },
-        // GT3 — Podio 1-2-3 Muntrume Motorsport (#16 A. Trujillo P1, #1 M. Berbis P2 +0.6s, #22 E. Chongkan P3 +1.3s)
-        { id: 7,  num: "16", name: "A. Trujillo",   cls: "GT3",  brand: "ford",     lic: "A", sr: "4.99", ir: "2.7k", irDelta: +65, lap: 14, pct: 0.5000, speed: 0.846, isPit: false, isMe: true },
-        { id: 6,  num: "1",  name: "M. Berbis",     cls: "GT3",  brand: "porsche",  lic: "A", sr: "4.65", ir: "2.9k", irDelta: +44, lap: 14, pct: 0.4947, speed: 0.846, isPit: false, battleSide: "left" },
-        { id: 8,  num: "22", name: "E. Chongkan",   cls: "GT3",  brand: "mclaren",  lic: "B", sr: "3.41", ir: "2.4k", irDelta: +18, lap: 14, pct: 0.4884, speed: 0.846, isPit: false, battleSide: "right" },
-        { id: 9,  num: "77", name: "D. Rossi",      cls: "GT3",  brand: "ferrari",  lic: "B", sr: "3.12", ir: "2.3k", irDelta: -24, lap: 14, pct: 0.4620, speed: 0.841, isPit: false },
-        { id: 10, num: "95", name: "T. Schneider",  cls: "GT3",  brand: "lambo",    lic: "C", sr: "2.88", ir: "1.9k", irDelta: -36, lap: 13, pct: 0.4350, speed: 0.835, isPit: false },
-        { id: 11, num: "63", name: "S. Dubois",     cls: "GT3",  brand: "aston",    lic: "D", sr: "2.40", ir: "1.6k", irDelta: -42, lap: 13, pct: 0.5450, speed: 0.420, isPit: true },
-      ];
-
-      // State
-      const enabledMods = { standings: true, relative: true, trackmap: true, fuel: true, pit: true, tires: true, inputs: true, radar: true };
-      let isReplay = false;
-      let isPaused = false;
-      let radarOverrideUntil = 0;
-      let radarOverrideMode = 1; // toggles to 3 on first "Simular 3-Wide" click
-
-      // Pedal trace history
-      const TRACE_LEN = 110;
-      const traceT = new Float32Array(TRACE_LEN).fill(0.8);
-      const traceB = new Float32Array(TRACE_LEN).fill(0);
-      const traceC = new Float32Array(TRACE_LEN).fill(0);
-
-      // DOM Refs
-      const standingsEl = document.getElementById("simStandingsBody");
-      const relativeEl = document.getElementById("simRelativeBody");
-      const trackDotsEl = document.getElementById("simTrackDots");
-      const radarEl = document.getElementById("simRadar");
-      const radarLabelEl = document.getElementById("simRadarLabel");
-      const radarArcLeft = document.getElementById("radarArcLeft");
-      const radarArcRight = document.getElementById("radarArcRight");
-      const radarCarLeft = document.getElementById("radarCarLeft");
-      const radarCarRight = document.getElementById("radarCarRight");
-      const deltaValEl = document.getElementById("simDeltaVal");
-      const deltaFillEl = document.getElementById("simDeltaFill");
-      const clutchBar = document.getElementById("simClutchBar");
-      const brakeBar = document.getElementById("simBrakeBar");
-      const throttleBar = document.getElementById("simThrottleBar");
-      const gearEl = document.getElementById("simGear");
-      const speedEl = document.getElementById("simSpeed");
-      const fuelRemEl = document.getElementById("simFuelRem");
-      const fuelAvgEl = document.getElementById("simFuelAvg");
-      const fuelLapsEl = document.getElementById("simFuelLaps");
-      const fuelAddEl = document.getElementById("simFuelAdd");
-      const fuelBarEl = document.getElementById("simFuelBar");
-      const cpuBadgeEl = document.getElementById("simCpuBadge");
-      const replayBadgeEl = document.getElementById("simReplayBadge");
-      const lapClockEl = document.getElementById("simLapClock");
-      const pedalCanvas = document.getElementById("simPedalCanvas");
-      const pedalCtx = pedalCanvas ? pedalCanvas.getContext("2d") : null;
-
-      function syncVisibility() {
-        const activeMods = new Set();
-        document.querySelectorAll("[data-hud-mod]").forEach((el) => {
-          const mod = el.getAttribute("data-hud-mod");
-          const drivingOnly = el.getAttribute("data-driving-only") === "true";
-          const visible = Boolean(enabledMods[mod]) && !(isReplay && drivingOnly);
-          el.classList.toggle("is-hidden", !visible);
-          if (visible && mod) activeMods.add(mod);
-        });
-        if (replayBadgeEl) replayBadgeEl.hidden = !isReplay;
-        if (cpuBadgeEl) {
-          cpuBadgeEl.textContent = `${isPaused ? "PAUSA" : "60 FPS"} · ${activeMods.size}/8 activos`;
-        }
-      }
-
-      const SIM_PRESETS = {
-        all_on: { standings: true, relative: true, trackmap: true, fuel: true, pit: true, tires: true, inputs: true, radar: true },
-        sprint_gt3: { standings: false, relative: true, trackmap: false, fuel: false, pit: false, tires: true, inputs: true, radar: true },
-        endurance_multi: { standings: true, relative: true, trackmap: true, fuel: true, pit: true, tires: false, inputs: false, radar: false },
-        minimal_qualy: { standings: false, relative: false, trackmap: false, fuel: false, pit: false, tires: true, inputs: true, radar: false },
-      };
-
-      document.querySelectorAll("[data-sim-preset]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const key = btn.getAttribute("data-sim-preset");
-          const preset = SIM_PRESETS[key];
-          if (!preset) return;
-          Object.assign(enabledMods, preset);
-          document.querySelectorAll("[data-toggle-mod]").forEach((chip) => {
-            const m = chip.getAttribute("data-toggle-mod");
-            const on = Boolean(enabledMods[m]);
-            chip.classList.toggle("is-on", on);
-            chip.setAttribute("aria-pressed", String(on));
-          });
-          document.querySelectorAll("[data-sim-preset]").forEach((b) => {
-            b.style.borderColor = b === btn ? "#10b981" : "";
-            b.style.color = b === btn ? "#34d399" : "";
-          });
-          syncVisibility();
-        });
-      });
-
-      const lockHudBtn = document.getElementById("simLockHudBtn");
-      const resetPosBtn = document.getElementById("simResetPosBtn");
-      const cockpitLayerEl = document.getElementById("simCockpitLayer");
-      const relFocusTagEl = document.getElementById("simRelFocusTag");
-      const simStageEl = document.getElementById("simStage");
-      let hudLocked = false;
-      lockHudBtn?.addEventListener("click", () => {
-        hudLocked = !hudLocked;
-        lockHudBtn.setAttribute("aria-pressed", String(hudLocked));
-        lockHudBtn.textContent = hudLocked ? "🔓 HUD Fijado" : "🔒 Fijar HUD";
-        lockHudBtn.style.borderColor = hudLocked ? "#10b981" : "";
-        lockHudBtn.style.color = hudLocked ? "#34d399" : "";
-        if (simStageEl) simStageEl.classList.toggle("is-hud-locked", hudLocked);
-      });
-
-      // Interactive HUD Widget Dragging & Layout Reset
-      if (cockpitLayerEl) {
-        const draggableWidgets = cockpitLayerEl.querySelectorAll(".hud-box, .hud-radar-wrap");
-        draggableWidgets.forEach((widget) => {
-          let dragging = false;
-          let startX = 0;
-          let startY = 0;
-          let baseDx = 0;
-          let baseDy = 0;
-
-          widget.addEventListener("pointerdown", (e) => {
-            if (hudLocked || window.innerWidth <= 1040) return;
-            if (e.target.closest("[data-st-id], [data-rel-slot], button")) return;
-            dragging = true;
-            startX = e.clientX;
-            startY = e.clientY;
-            baseDx = Number(widget.dataset.dx || 0);
-            baseDy = Number(widget.dataset.dy || 0);
-            widget.setPointerCapture(e.pointerId);
-            widget.classList.add("is-dragging");
-          });
-
-          widget.addEventListener("pointermove", (e) => {
-            if (!dragging) return;
-            const dx = baseDx + (e.clientX - startX);
-            const dy = baseDy + (e.clientY - startY);
-            widget.dataset.dx = String(dx);
-            widget.dataset.dy = String(dy);
-            widget.style.translate = `${dx}px ${dy}px`;
-          });
-
-          const endDrag = () => {
-            if (!dragging) return;
-            dragging = false;
-            widget.classList.remove("is-dragging");
-          };
-          widget.addEventListener("pointerup", endDrag);
-          widget.addEventListener("pointercancel", endDrag);
-        });
-
-        resetPosBtn?.addEventListener("click", () => {
-          cockpitLayerEl.querySelectorAll(".hud-box, .hud-radar-wrap").forEach((w) => {
-            delete w.dataset.dx;
-            delete w.dataset.dy;
-            w.style.translate = "";
-          });
-        });
-      }
-
-      function focusDriverById(targetId) {
-        const target = drivers.find((d) => d.id === targetId);
-        if (!target) return;
-        drivers.forEach((d) => {
-          d.isMe = d.id === targetId;
-        });
-        if (relFocusTagEl) {
-          relFocusTagEl.textContent = `#${target.num} ${target.name}`;
-        }
-        standingsRows.forEach((slot) => {
-          const isMe = slot.d.isMe;
-          slot.rowEl.classList.toggle("is-me", Boolean(isMe));
-          slot.rowEl.style.borderLeftColor = isMe ? "#10b981" : CLASSES[slot.clsKey].color;
-        });
-        relPool.forEach((s) => { s.lastKey = ""; });
-        if (trackDotsEl) {
-          trackDotsEl.innerHTML = "";
-          trackDotNodes.length = 0;
-          trackDotsInit = false;
-          initTrackMapDom();
-        }
-        renderStandings();
-        renderRelative();
-        renderTrackMap();
-      }
-
-      // Wire module toggle buttons
-      document.querySelectorAll("[data-toggle-mod]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const mod = btn.getAttribute("data-toggle-mod");
-          enabledMods[mod] = !enabledMods[mod];
-          btn.classList.toggle("is-on", enabledMods[mod]);
-          btn.setAttribute("aria-pressed", String(enabledMods[mod]));
-          syncVisibility();
-        });
-      });
-
-      const btnTrack = document.getElementById("simModeTrack");
-      const btnReplay = document.getElementById("simModeReplay");
-      if (btnTrack && btnReplay) {
-        btnTrack.addEventListener("click", () => {
-          isReplay = false;
-          btnTrack.classList.add("is-active");
-          btnReplay.classList.remove("is-active");
-          btnTrack.setAttribute("aria-pressed", "true");
-          btnReplay.setAttribute("aria-pressed", "false");
-          syncVisibility();
-        });
-        btnReplay.addEventListener("click", () => {
-          isReplay = true;
-          btnReplay.classList.add("is-active");
-          btnTrack.classList.remove("is-active");
-          btnReplay.setAttribute("aria-pressed", "true");
-          btnTrack.setAttribute("aria-pressed", "false");
-          syncVisibility();
-        });
-      }
-
-      const btnRadar = document.getElementById("simTriggerRadar");
-      if (btnRadar) {
-        btnRadar.addEventListener("click", () => {
-          if (isReplay && btnTrack) btnTrack.click();
-          if (!enabledMods.radar) {
-            const chip = document.querySelector('[data-toggle-mod="radar"]');
-            if (chip) chip.click();
+        cars.forEach(function (car) {
+          var p = loopPts[Math.floor(car.pct * loopPts.length) % loopPts.length];
+          if (car.me) {
+            ctx.fillStyle = "rgba(16,185,129,0.28)";
+            ctx.beginPath(); ctx.arc(p.x, p.y, 11, 0, Math.PI * 2); ctx.fill();
           }
-          radarOverrideMode = radarOverrideMode === 3 ? 1 : 3;
-          const now = performance.now();
-          radarOverrideUntil = now + 3600;
-          btnRadar.textContent = radarOverrideMode === 3 ? "Simular 1-Wide" : "Simular 3-Wide";
-          const meDrv = drivers.find((d) => d.isMe);
-          if (meDrv) {
-            const gt3Sec = CLASSES.GT3.lapSec;
-            const berbis = drivers.find((d) => d.num === "1");
-            const chongkan = drivers.find((d) => d.num === "22");
-            if (berbis) {
-              berbis.pct = (meDrv.pct + 0.1 / gt3Sec) % 1;
-              berbis.lap = meDrv.lap;
-            }
-            if (chongkan) {
-              const targetGapSec = radarOverrideMode === 3 ? -0.1 : -1.1;
-              chongkan.pct = (meDrv.pct + targetGapSec / gt3Sec + 1) % 1;
-              chongkan.lap = meDrv.lap;
-            }
-          }
-          renderRadar(now, simTimeSec);
-          renderRelative();
-          renderTrackMap();
-          renderTrackBackdrop(0, now, simTimeSec);
+          ctx.fillStyle = car.color; ctx.strokeStyle = car.ring; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.arc(p.x, p.y, car.me ? 7 : 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = car.me || car.color === "#38bdf8" || car.color === "#facc15" ? "#04130d" : "#fff";
+          ctx.font = "800 7px monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(car.num, p.x, p.y + 0.4);
         });
       }
 
-      const btnPause = document.getElementById("simPauseBtn");
-      if (btnPause) {
-        btnPause.addEventListener("click", () => {
-          isPaused = !isPaused;
-          btnPause.textContent = isPaused ? "Reanudar" : "Pausar";
-          btnPause.setAttribute("aria-pressed", String(isPaused));
-          syncVisibility();
+      function drawFlatMap(phase) {
+        var c = document.getElementById("ovPreviewFlatMap");
+        if (!c || activeId !== "flatmap") return;
+        var ctx = c.getContext("2d");
+        if (!ctx) return;
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        if (c.width !== 520 * dpr) { c.width = 520 * dpr; c.height = 68 * dpr; }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, 520, 68);
+
+        var pad = 24, tw = 520 - pad * 2, my = 40;
+        ctx.fillStyle = "rgba(9,11,15,0.85)"; ctx.strokeStyle = "rgba(255,255,255,0.12)"; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.roundRect(1, 1, 518, 66, 10); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = "rgba(148,163,184,0.45)"; ctx.lineWidth = 4; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(pad, my); ctx.lineTo(pad + tw, my); ctx.stroke();
+
+        [0.333, 0.666].forEach(function (sp) {
+          var sx = pad + sp * tw;
+          ctx.strokeStyle = "rgba(148,163,184,0.35)"; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(sx, my - 8); ctx.lineTo(sx, my + 8); ctx.stroke();
+        });
+        ctx.fillStyle = "rgba(148,163,184,0.65)"; ctx.font = "700 9px monospace"; ctx.textAlign = "center";
+        ctx.fillText("S1", pad + tw * 0.166, 14);
+        ctx.fillText("S2", pad + tw * 0.5, 14);
+        ctx.fillText("S3", pad + tw * 0.833, 14);
+
+        var cars = [
+          { pct: (phase + 0.34) % 1, color: "#a855f7", ring: "#090b0f", num: "64" },
+          { pct: (phase + 0.62) % 1, color: "#facc15", ring: "#facc15", num: "01" },
+          { pct: (phase + 0.08) % 1, color: "#38bdf8", ring: "#ffffff", num: "22" },
+          { pct: phase % 1, color: "#10b981", ring: "#ffffff", num: "16", me: true },
+        ];
+        cars.forEach(function (car) {
+          var x = pad + car.pct * tw;
+          ctx.fillStyle = car.color; ctx.strokeStyle = car.ring; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.arc(x, my, car.me ? 8.5 : 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = car.me || car.color === "#38bdf8" || car.color === "#facc15" ? "#04130d" : "#fff";
+          ctx.font = "800 7.5px monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(car.num, x, my + 0.4);
         });
       }
 
-      // Render Standings Multiclase (DOM built once; only textContent updated at <= 4 Hz)
-      const standingsRows = [];
-      let standingsInit = false;
+      function drawInputs(phase) {
+        var c = document.getElementById("ovPreviewInputs");
+        if (!c || activeId !== "inputs") return;
+        var ctx = c.getContext("2d");
+        if (!ctx) return;
+        var wave = Math.sin(phase * Math.PI * 6);
+        var thr = wave > -0.2 ? Math.min(1, 0.72 + wave * 0.35) : 0;
+        var brk = wave <= -0.2 ? Math.min(1, (-wave - 0.15) * 1.1) : 0;
+        thrHist.push(thr); thrHist.shift();
+        brkHist.push(brk); brkHist.shift();
 
-      function initStandingsDom() {
-        if (!standingsEl || standingsInit) return;
-        standingsInit = true;
-        let html = "";
-        ["GTP", "LMP2", "GT3"].forEach((clsKey) => {
-          const meta = CLASSES[clsKey];
-          const group = drivers.filter((d) => d.cls === clsKey);
-          if (!group.length) return;
-          html += `<div class="st-cls-head" style="border-left-color:${meta.color};background:${meta.color}24">
-            <span class="st-cls-name" style="color:${meta.color}">${clsKey}</span>
-            <span class="st-cls-sof">${group.length}/${group.length} · SOF ${meta.sof}</span>
-          </div>`;
-          group.forEach((d, idx) => {
-            const licBg = LIC_COLOR[d.lic] || "#64748b";
-            const irExact = d.ir.endsWith("k") ? Math.round(parseFloat(d.ir) * 1000) : d.ir;
-            const lapMin = Math.floor((meta.lapSec + idx * 0.312) / 60);
-            const lapRem = ((meta.lapSec + idx * 0.312) % 60).toFixed(3).padStart(6, "0");
-            const lapStr = `${lapMin}:${lapRem}`;
-            html += `<div class="st-row ${d.isMe ? "is-me" : ""} ${d.isPit ? "is-pit" : ""}" data-st-id="${d.id}" title="Clic para seguir cámara y Relative de #${d.num} ${d.name}" style="border-left-color:${d.isMe ? "#10b981" : meta.color}">
-              <span class="st-pos">${idx + 1}</span>
-              <span class="st-num" style="color:${meta.color}">#${d.num}</span>
-              <span class="st-name">${d.name}</span>
-              ${brandSvg(d.brand, 16)}
-              <span class="st-lic-ir" style="background:${licBg}">${d.lic}${d.sr} <span>${irExact}</span></span>
-              <span class="st-gap">LDR</span>
-              <span class="st-int">—</span>
-              <span class="st-lap">${lapStr}</span>
-            </div>`;
+        ctx.clearRect(0, 0, 420, 96);
+        ctx.strokeStyle = "rgba(255,255,255,0.08)"; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(0, 48); ctx.lineTo(420, 48); ctx.stroke();
+
+        var drawTrace = function (arr, col) {
+          ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.beginPath();
+          arr.forEach(function (v, idx) {
+            var x = (idx / (arr.length - 1)) * 420;
+            var y = 88 - v * 78;
+            idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
           });
-        });
-        standingsEl.innerHTML = html;
-        standingsEl.querySelectorAll("[data-st-id]").forEach((rowEl) => {
-          rowEl.addEventListener("click", () => {
-            const id = Number(rowEl.getAttribute("data-st-id"));
-            if (id) focusDriverById(id);
-          });
-        });
-        ["GTP", "LMP2", "GT3"].forEach((clsKey) => {
-          const group = drivers.filter((d) => d.cls === clsKey);
-          group.forEach((d) => {
-            const rowEl = standingsEl.querySelector(`[data-st-id="${d.id}"]`);
-            if (rowEl) {
-              standingsRows.push({
-                d,
-                clsKey,
-                rowEl,
-                posEl: rowEl.querySelector(".st-pos"),
-                intEl: rowEl.querySelector(".st-int"),
-                gapEl: rowEl.querySelector(".st-gap"),
-                lapEl: rowEl.querySelector(".st-lap"),
-                lastInt: "",
-                lastGap: "",
-                lastPos: "",
-                lastLap: "",
-              });
-            }
-          });
-        });
-      }
-
-      function formatLapSec(sec) {
-        const m = Math.floor(sec / 60);
-        const rem = (sec % 60).toFixed(3).padStart(6, "0");
-        return `${m}:${rem}`;
-      }
-
-      const stGroupBuf = [];
-      function renderStandings() {
-        if (!standingsEl || !enabledMods.standings) return;
-        if (!standingsInit) initStandingsDom();
-        ["GTP", "LMP2", "GT3"].forEach((clsKey) => {
-          const meta = CLASSES[clsKey];
-          stGroupBuf.length = 0;
-          for (let i = 0; i < standingsRows.length; i++) {
-            if (standingsRows[i].clsKey === clsKey) stGroupBuf.push(standingsRows[i]);
-          }
-          if (!stGroupBuf.length) return;
-          stGroupBuf.sort((a, b) => (b.d.lap + b.d.pct) - (a.d.lap + a.d.pct));
-          let cumGap = 0;
-          for (let idx = 0; idx < stGroupBuf.length; idx++) {
-            const slot = stGroupBuf[idx];
-            const dist = slot.d.lap + slot.d.pct;
-            const prevDist = idx > 0 ? stGroupBuf[idx - 1].d.lap + stGroupBuf[idx - 1].d.pct : dist;
-            const intRounded = idx === 0 ? 0 : Math.max(0, Number(((prevDist - dist) * meta.lapSec).toFixed(3)));
-            cumGap = idx === 0 ? 0 : Number((cumGap + intRounded).toFixed(3));
-            const gapStr = idx === 0 ? "LDR" : cumGap.toFixed(3);
-            const intStr = idx === 0 ? "—" : intRounded.toFixed(3);
-            const posStr = String(idx + 1);
-            // Realistic deterministic lap variation (±0.15s to ±0.45s across positions/laps)
-            const lapVar = idx * 0.28 + ((slot.d.lap + slot.d.id) % 3) * 0.14;
-            const lapStr = formatLapSec(meta.lapSec + lapVar);
-            if (slot.lastPos !== posStr && slot.posEl) {
-              slot.posEl.textContent = posStr;
-              slot.lastPos = posStr;
-            }
-            if (slot.lastInt !== intStr && slot.intEl) {
-              slot.intEl.textContent = intStr;
-              slot.lastInt = intStr;
-            }
-            if (slot.lastGap !== gapStr && slot.gapEl) {
-              slot.gapEl.textContent = gapStr;
-              slot.lastGap = gapStr;
-            }
-            if (slot.lastLap !== lapStr && slot.lapEl) {
-              slot.lapEl.textContent = lapStr;
-              slot.lastLap = lapStr;
-            }
-          }
-        });
-      }
-
-      // Render Relative Compacto (fixed 7-slot DOM pool; zero per-tick allocations)
-      const relPool = [];
-      const relItems = drivers.map((d) => ({ d, timeDelta: 0, tone: "same" }));
-      const relAhead = [];
-      const relBehind = [];
-      const relOrdered = [];
-      let relInit = false;
-
-      function initRelativePool() {
-        if (!relativeEl || relInit) return;
-        relInit = true;
-        let html = "";
-        for (let i = 0; i < 7; i++) {
-          html += `<div class="rel-row rel-row--same" data-rel-slot="${i}">
-            <span class="rel-pos"></span>
-            <span class="rel-num"></span>
-            <span class="rel-name"></span>
-            <span class="rel-brand"></span>
-            <span class="rel-pit" hidden>PIT</span>
-            <span class="rel-lic"></span>
-            <span class="rel-ir"></span>
-            <span class="rel-gap"></span>
-          </div>`;
-        }
-        relativeEl.innerHTML = html;
-        for (let i = 0; i < 7; i++) {
-          const rowEl = relativeEl.querySelector(`[data-rel-slot="${i}"]`);
-          rowEl?.addEventListener("click", () => {
-            const drvId = Number(rowEl.dataset.drvId || 0);
-            if (drvId) focusDriverById(drvId);
-          });
-          relPool.push({
-            rowEl,
-            posEl: rowEl.querySelector(".rel-pos"),
-            numEl: rowEl.querySelector(".rel-num"),
-            nameEl: rowEl.querySelector(".rel-name"),
-            brandEl: rowEl.querySelector(".rel-brand"),
-            pitEl: rowEl.querySelector(".rel-pit"),
-            licEl: rowEl.querySelector(".rel-lic"),
-            irEl: rowEl.querySelector(".rel-ir"),
-            gapEl: rowEl.querySelector(".rel-gap"),
-            lastKey: "",
-            lastGap: "",
-          });
-        }
-      }
-
-      function renderRelative() {
-        if (!relativeEl || !enabledMods.relative) return;
-        if (!relInit) initRelativePool();
-        const me = drivers.find((d) => d.isMe) || drivers[0];
-        const refLapSec = CLASSES[me.cls].lapSec;
-
-        relAhead.length = 0;
-        relBehind.length = 0;
-        let meItem = null;
-
-        for (let i = 0; i < drivers.length; i++) {
-          const d = drivers[i];
-          const item = relItems[i];
-          let dp = d.pct - me.pct;
-          if (dp > 0.5) dp -= 1;
-          if (dp < -0.5) dp += 1;
-          const timeDelta = dp * refLapSec;
-          const lapDiff = d.lap - me.lap;
-          let tone = "same";
-          if (d.isPit) tone = "pit";
-          else if (d.isMe) tone = "me";
-          else if (lapDiff > 0) tone = "lapping";
-          else if (lapDiff < 0) tone = "lapped";
-          item.d = d;
-          item.timeDelta = timeDelta;
-          item.tone = tone;
-          if (d.isMe) meItem = item;
-          else if (timeDelta >= 0) relAhead.push(item);
-          else relBehind.push(item);
-        }
-
-        relAhead.sort((a, b) => a.timeDelta - b.timeDelta);
-        relBehind.sort((a, b) => b.timeDelta - a.timeDelta);
-
-        relOrdered.length = 0;
-        const aheadCount = Math.min(3, relAhead.length);
-        for (let i = aheadCount - 1; i >= 0; i--) relOrdered.push(relAhead[i]);
-        if (meItem) relOrdered.push(meItem);
-        const behindCount = Math.min(3, relBehind.length);
-        for (let i = 0; i < behindCount; i++) relOrdered.push(relBehind[i]);
-
-        for (let i = 0; i < relPool.length; i++) {
-          const slot = relPool[i];
-          const entry = relOrdered[i];
-          if (!entry) {
-            slot.rowEl.style.display = "none";
-            continue;
-          }
-          slot.rowEl.style.display = "";
-          const { d, timeDelta, tone } = entry;
-          const slotKey = `${d.id}|${tone}`;
-          if (slot.lastKey !== slotKey) {
-            slot.lastKey = slotKey;
-            slot.rowEl.dataset.drvId = String(d.id);
-            slot.rowEl.className = `rel-row rel-row--${tone}`;
-            slot.rowEl.style.borderLeftColor = d.isMe ? "#10b981" : CLASSES[d.cls].color;
-            slot.posEl.textContent = String(d.id);
-            slot.numEl.textContent = `#${d.num}`;
-            slot.numEl.style.color = CLASSES[d.cls].color;
-            slot.nameEl.textContent = d.name;
-            if (slot.brandEl) slot.brandEl.innerHTML = brandSvg(d.brand, 14);
-            if (d.isPit) {
-              slot.pitEl.hidden = false;
-              slot.licEl.hidden = true;
-              slot.irEl.hidden = true;
-            } else {
-              slot.pitEl.hidden = true;
-              slot.licEl.hidden = false;
-              slot.irEl.hidden = false;
-              slot.licEl.style.background = LIC_COLOR[d.lic] || "#64748b";
-              slot.licEl.textContent = `${d.lic}${d.sr.slice(0, 3)}`;
-              slot.irEl.textContent = d.ir;
-            }
-          }
-          const gapText = d.isMe ? "0.0" : `${timeDelta >= 0 ? "+" : ""}${timeDelta.toFixed(1)}`;
-          if (slot.lastGap !== gapText) {
-            slot.lastGap = gapText;
-            slot.gapEl.textContent = gapText;
-          }
-        }
-      }
-
-      // Render Track Map Dots (SVG nodes created once; only cx/cy/x/y attributes updated)
-      const trackDotNodes = [];
-      let trackDotsInit = false;
-
-      function initTrackMapDom() {
-        if (!trackDotsEl || trackDotsInit) return;
-        trackDotsInit = true;
-        const ns = "http://www.w3.org/2000/svg";
-        drivers.forEach((d) => {
-          const color = CLASSES[d.cls].color;
-          let halo = null;
-          if (d.isMe) {
-            halo = document.createElementNS(ns, "circle");
-            halo.setAttribute("r", "10.5");
-            halo.setAttribute("fill", "rgba(16,185,129,0.28)");
-            halo.setAttribute("stroke", "#10b981");
-            halo.setAttribute("stroke-width", "1.6");
-            trackDotsEl.appendChild(halo);
-          }
-          const dot = document.createElementNS(ns, "circle");
-          dot.setAttribute("r", "6");
-          dot.setAttribute("fill", color);
-          dot.setAttribute("stroke", "#090b0f");
-          dot.setAttribute("stroke-width", "1.2");
-          trackDotsEl.appendChild(dot);
-
-          const label = document.createElementNS(ns, "text");
-          label.setAttribute("text-anchor", "middle");
-          label.setAttribute("font-size", "6.2");
-          label.setAttribute("font-family", "ui-monospace,monospace");
-          label.setAttribute("font-weight", "800");
-          label.setAttribute("fill", "#ffffff");
-          label.textContent = d.num;
-          trackDotsEl.appendChild(label);
-
-          trackDotNodes.push({ d, halo, dot, label });
-        });
-      }
-
-      function renderTrackMap() {
-        if (!trackDotsEl || !enabledMods.trackmap) return;
-        if (!trackDotsInit) initTrackMapDom();
-        for (let i = 0; i < trackDotNodes.length; i++) {
-          const node = trackDotNodes[i];
-          const [x, y] = pointOnSpline(node.d.pct);
-          const xs = x.toFixed(1);
-          const ys = y.toFixed(1);
-          if (node.halo) {
-            node.halo.setAttribute("cx", xs);
-            node.halo.setAttribute("cy", ys);
-          }
-          node.dot.setAttribute("cx", xs);
-          node.dot.setAttribute("cy", ys);
-          node.label.setAttribute("x", xs);
-          node.label.setAttribute("y", (y + 2.4).toFixed(1));
-        }
-      }
-
-      // Shared 10s lap-sector telemetry model (fast straight 275 km/h -> 200m/100m heavy braking 90-98% to 85 km/h -> apex)
-      function computeTelemetryState(tSec) {
-        const u = (tSec % 10) / 10;
-        let throttle = 1;
-        let brake = 0;
-        let clutch = 0;
-        let speed = 275;
-        let gear = 6;
-        let downshiftFlash = 0;
-
-        if (u < 0.48) {
-          // Flat-out straight acceleration up to 275 km/h
-          const p = u / 0.48;
-          throttle = Math.min(1, 0.90 + p * 0.10);
-          speed = Math.round(212 + p * 63);
-          gear = speed > 240 ? 6 : 5;
-        } else if (u < 0.74) {
-          // Heavy braking zone (90-98% brake + rapid 6->5->4->3->2 downshifts + heel-toe blip)
-          const b = (u - 0.48) / 0.26;
-          brake = b < 0.12 ? 0.65 + (b / 0.12) * 0.30 : b < 0.76 ? 0.92 + Math.sin(b * 32) * 0.05 : Math.max(0.22, 0.94 * (1 - (b - 0.76) / 0.24));
-          const blipPhase = (b * 4) % 1;
-          const isBlip = b > 0.14 && b < 0.88 && blipPhase < 0.25;
-          throttle = isBlip ? 0.46 : 0;
-          clutch = isBlip ? 0.24 : 0;
-          downshiftFlash = isBlip ? 1 : 0;
-          speed = Math.round(275 - b * 190);
-          gear = b < 0.20 ? 6 : b < 0.40 ? 5 : b < 0.60 ? 4 : b < 0.80 ? 3 : 2;
-        } else {
-          // Apex roll-on & corner exit (85 km/h -> 212 km/h)
-          const e = (u - 0.74) / 0.26;
-          throttle = Math.min(1, 0.36 + e * 0.64);
-          brake = 0;
-          speed = Math.round(85 + e * 127);
-          gear = speed > 190 ? 5 : speed > 150 ? 4 : speed > 115 ? 3 : 2;
-        }
-
-        return { u, throttle, brake, clutch, speed, gear, downshiftFlash };
-      }
-
-      // Render Pedal Canvas + Telemetry
-      function renderInputs(tSec) {
-        if (!enabledMods.inputs || isReplay) return;
-        const { throttle, brake, clutch, speed, gear } = computeTelemetryState(tSec);
-
-        traceT.copyWithin(0, 1); traceT[TRACE_LEN - 1] = throttle;
-        traceB.copyWithin(0, 1); traceB[TRACE_LEN - 1] = brake;
-        traceC.copyWithin(0, 1); traceC[TRACE_LEN - 1] = clutch;
-
-        if (throttleBar) throttleBar.style.height = `${Math.round(throttle * 100)}%`;
-        if (brakeBar) brakeBar.style.height = `${Math.round(brake * 100)}%`;
-        if (clutchBar) clutchBar.style.height = `${Math.round(clutch * 100)}%`;
-
-        if (gearEl) gearEl.textContent = String(gear);
-        if (speedEl) speedEl.textContent = String(speed);
-
-        // Delta bar oscillation (-0.52s to +0.28s)
-        const delta = -0.14 + Math.sin(tSec * 0.35) * 0.34;
-        if (deltaValEl) {
-          deltaValEl.textContent = `${delta >= 0 ? "+" : ""}${delta.toFixed(2)}s`;
-          deltaValEl.style.color = delta <= 0 ? "#34d399" : "#f87171";
-        }
-        if (deltaFillEl) {
-          const pct = Math.min(50, (Math.abs(delta) / 0.8) * 50);
-          deltaFillEl.style.width = `${pct.toFixed(1)}%`;
-          deltaFillEl.style.left = delta <= 0 ? `${(50 - pct).toFixed(1)}%` : "50%";
-          deltaFillEl.style.background = delta <= 0 ? "#10b981" : "#ef4444";
-        }
-
-        if (pedalCtx && pedalCanvas) {
-          const w = pedalCanvas.width;
-          const h = pedalCanvas.height;
-          pedalCtx.clearRect(0, 0, w, h);
-          // Grid lines
-          pedalCtx.strokeStyle = "rgba(255,255,255,0.06)";
-          pedalCtx.lineWidth = 1;
-          [0.25, 0.5, 0.75].forEach((g) => {
-            pedalCtx.beginPath();
-            pedalCtx.moveTo(0, h * g);
-            pedalCtx.lineTo(w, h * g);
-            pedalCtx.stroke();
-          });
-
-          const drawSeries = (arr, color) => {
-            pedalCtx.beginPath();
-            pedalCtx.strokeStyle = color;
-            pedalCtx.lineWidth = 2;
-            for (let i = 0; i < TRACE_LEN; i++) {
-              const x = (i / (TRACE_LEN - 1)) * w;
-              const y = h - 4 - arr[i] * (h - 8);
-              if (i === 0) pedalCtx.moveTo(x, y);
-              else pedalCtx.lineTo(x, y);
-            }
-            pedalCtx.stroke();
-          };
-          drawSeries(traceC, "#38bdf8");
-          drawSeries(traceB, "#ef4444");
-          drawSeries(traceT, "#10b981");
-        }
-      }
-
-      // Button: Cambiar Circuito manually
-      const btnNextCircuit = document.getElementById("simNextCircuitBtn");
-      let lastCircuitSwitchMs = performance.now();
-      if (btnNextCircuit) {
-        btnNextCircuit.addEventListener("click", () => {
-          applyCircuit(activeCircuitIdx + 1);
-          lastCircuitSwitchMs = performance.now();
-          renderStandings();
-          renderRelative();
-          renderTrackMap();
-        });
-      }
-
-      // Prototype multiclass overtake cycle (GTP #01 or LMP2 #32 passing GT3 pack on the inside)
-      function computePrototypePass(tSec) {
-        const cycIdx = Math.floor(tSec / 10);
-        const cyc = tSec % 10;
-        // Prototype sweeps from -0.8s behind to +0.8s ahead between 3.0s and 5.6s
-        if (cyc >= 3.0 && cyc <= 5.6) {
-          const progress = (cyc - 3.0) / 2.6; // 0..1
-          const deltaSec = -0.8 + progress * 1.6; // -0.8s -> +0.8s
-          const isGtp = cycIdx % 2 === 0;
-          return {
-            active: true,
-            progress,
-            deltaSec,
-            protoNum: isGtp ? "01" : "32",
-            isGtp,
-          };
-        }
-        return { active: false, progress: 0, deltaSec: 2.4, protoNum: cycIdx % 2 === 0 ? "01" : "32", isGtp: cycIdx % 2 === 0 };
-      }
-
-      // Render Radar (CarLeftRight) synced with prototype overtake & 3-wide GT3 battle
-      function computeBattleState(nowMs, tSec) {
-        if (nowMs < radarOverrideUntil) {
-          return radarOverrideMode; // manual trigger 1 or 3
-        }
-        const proto = computePrototypePass(tSec);
-        if (proto.active && Math.abs(proto.deltaSec) < 0.42) {
-          return 1; // Prototype alongside on the left inside!
-        }
-        const cyc = tSec % 10;
-        if (cyc >= 6.4 && cyc < 8.8) return 3; // 3-wide GT3 pack into braking/exit
-        return 0;
-      }
-
-      function renderRadar(nowMs, tSec) {
-        if (!radarEl || !enabledMods.radar || isReplay) return;
-        const state = computeBattleState(nowMs, tSec);
-
-        const active = state > 0;
-        radarEl.setAttribute("data-state", active ? (state === 3 ? "threewide" : "side") : "clear");
-
-        const leftOn = state === 1 || state === 3;
-        const rightOn = state === 2 || state === 3;
-        const color = state === 3 ? "#ef4444" : "#f59e0b";
-
-        if (radarArcLeft) radarArcLeft.setAttribute("stroke", leftOn ? color : "transparent");
-        if (radarArcRight) radarArcRight.setAttribute("stroke", rightOn ? color : "transparent");
-        if (radarCarLeft) {
-          radarCarLeft.setAttribute("fill", color);
-          radarCarLeft.setAttribute("stroke", color);
-          radarCarLeft.setAttribute("fill-opacity", leftOn ? "0.38" : "0");
-          radarCarLeft.setAttribute("stroke-opacity", leftOn ? "1" : "0");
-        }
-        if (radarCarRight) {
-          radarCarRight.setAttribute("fill", color);
-          radarCarRight.setAttribute("stroke", color);
-          radarCarRight.setAttribute("fill-opacity", rightOn ? "0.38" : "0");
-          radarCarRight.setAttribute("stroke-opacity", rightOn ? "1" : "0");
-        }
-        if (radarLabelEl) {
-          radarLabelEl.textContent = state === 3 ? "3-WIDE!" : state === 1 ? "CAR LEFT" : state === 2 ? "CAR RIGHT" : "CLEAR";
-          radarLabelEl.style.color = state === 3 ? "#f87171" : active ? "#fbbf24" : "#64748b";
-        }
-      }
-
-      // -----------------------------------------------------------------------
-      // Offscreen Sprite & Background Cache (0 gradients / 0 shadowBlur per frame)
-      // -----------------------------------------------------------------------
-      const backdropCanvas = document.getElementById("simTrackBackdropCanvas");
-      const backdropCtx = backdropCanvas ? backdropCanvas.getContext("2d", { alpha: false }) : null;
-      let roadOffset = 0;
-
-      const SPRITE_W = 160;
-      const SPRITE_H = 116;
-
-      function createGt3Sprite(model, bodyColor, accentColor, secondaryColor, numLabel, isBraking) {
-        const c = document.createElement("canvas");
-        c.width = SPRITE_W;
-        c.height = SPRITE_H;
-        const ctx = c.getContext("2d");
-        ctx.translate(SPRITE_W * 0.5, SPRITE_H * 0.62);
-
-        // Ground shadow
-        const sg = ctx.createRadialGradient(0, 20, 8, 0, 20, 66);
-        sg.addColorStop(0, "rgba(0,0,0,0.84)");
-        sg.addColorStop(0.68, "rgba(0,0,0,0.45)");
-        sg.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = sg;
-        ctx.beginPath();
-        ctx.ellipse(0, 20, 66, 13, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Wide rear slick tires + glowing brake discs
-        ctx.fillStyle = "#080a0e";
-        ctx.beginPath();
-        ctx.roundRect(-53, 3, 18, 20, 4);
-        ctx.roundRect(35, 3, 18, 20, 4);
-        ctx.fill();
-        if (isBraking) {
-          ctx.fillStyle = "rgba(249, 115, 22, 0.72)";
-          ctx.fillRect(-38, 9, 4, 10);
-          ctx.fillRect(34, 9, 4, 10);
-        }
-
-        // Carbon rear diffuser with vertical aero fins + dual exhausts
-        ctx.fillStyle = "#090b0f";
-        ctx.beginPath();
-        ctx.moveTo(-40, 11);
-        ctx.lineTo(40, 11);
-        ctx.lineTo(35, 21);
-        ctx.lineTo(-35, 21);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = "#1e293b";
-        [-24, -14, 14, 24].forEach((fx) => ctx.fillRect(fx - 1, 12, 2, 8));
-
-        ctx.fillStyle = "#475569";
-        ctx.beginPath();
-        ctx.arc(-6, 16, 3, 0, Math.PI * 2);
-        ctx.arc(6, 16, 3, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#020617";
-        ctx.beginPath();
-        ctx.arc(-6, 16, 1.8, 0, Math.PI * 2);
-        ctx.arc(6, 16, 1.8, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Rectangular FIA center brake/rain light with pre-rendered soft halo
-        ctx.save();
-        if (isBraking) {
-          ctx.fillStyle = "rgba(239, 68, 68, 0.28)";
-          ctx.beginPath();
-          ctx.arc(0, 13.5, 9, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.shadowColor = "#ef4444";
-          ctx.shadowBlur = 14;
-          ctx.fillStyle = "#ff2a2a";
-        } else {
-          ctx.fillStyle = "#7f1d1d";
-        }
-        ctx.fillRect(-3.2, 11.5, 6.4, 3.6);
-        ctx.restore();
-
-        // Wide, low GT3 body + rounded widebody rear wheel arches using Bezier curves
-        const hipExtra = model === "porsche" ? 3.5 : 0;
-        const bg = ctx.createLinearGradient(0, -23, 0, 14);
-        bg.addColorStop(0, bodyColor);
-        bg.addColorStop(1, secondaryColor);
-        ctx.fillStyle = bg;
-        ctx.beginPath();
-        ctx.moveTo(-49 - hipExtra, 11);
-        ctx.bezierCurveTo(-56 - hipExtra, 3, -55 - hipExtra, -10, -44, -17);
-        ctx.bezierCurveTo(-38, -21, -32, -23, -27, -23);
-        ctx.lineTo(27, -23);
-        ctx.bezierCurveTo(32, -23, 38, -21, 44, -17);
-        ctx.bezierCurveTo(55 + hipExtra, -10, 56 + hipExtra, 3, 49 + hipExtra, 11);
-        ctx.bezierCurveTo(44, 13, 40, 13.5, 36, 13);
-        ctx.lineTo(-36, 13);
-        ctx.bezierCurveTo(-40, 13.5, -44, 13, -49 - hipExtra, 11);
-        ctx.closePath();
-        ctx.fill();
-
-        // Center stripe & matte black hood/roof (Mustang) or wheel-arch aero vents (McLaren)
-        ctx.fillStyle = model === "mustang" ? "#0f172a" : secondaryColor;
-        ctx.fillRect(-13, -23, 26, 34);
-        ctx.fillStyle = accentColor;
-        ctx.fillRect(-15, -23, 2.2, 34);
-        ctx.fillRect(12.8, -23, 2.2, 34);
-        if (model === "mclaren") {
-          ctx.fillStyle = "#090b0f";
-          ctx.beginPath();
-          ctx.moveTo(-47, -3);
-          ctx.bezierCurveTo(-42, -3, -40, 2, -40, 8);
-          ctx.lineTo(-47, 8);
-          ctx.closePath();
-          ctx.fill();
-          ctx.beginPath();
-          ctx.moveTo(47, -3);
-          ctx.bezierCurveTo(42, -3, 40, 2, 40, 8);
-          ctx.lineTo(47, 8);
-          ctx.closePath();
-          ctx.fill();
-        }
-
-        // Domed trapezoidal GT3 greenhouse tapering upward with sloped C-pillars & meshed rear window
-        ctx.fillStyle = "#0b1120";
-        ctx.beginPath();
-        ctx.moveTo(-30, -19);
-        ctx.bezierCurveTo(-27, -29, -23, -37, -17, -38.5);
-        ctx.bezierCurveTo(-8, -40, 8, -40, 17, -38.5);
-        ctx.bezierCurveTo(23, -37, 27, -29, 30, -19);
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = "rgba(255,255,255,0.20)";
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        // Internal roll cage & subtle rear glass mesh
-        ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(-18, -34);
-        ctx.lineTo(14, -20);
-        ctx.moveTo(18, -34);
-        ctx.lineTo(-14, -20);
-        ctx.stroke();
-
-        // Model-specific horizontal LED taillights
-        ctx.save();
-        ctx.shadowColor = "#ef4444";
-        ctx.shadowBlur = isBraking ? 18 : 8;
-        ctx.fillStyle = isBraking ? "#ff1f1f" : "#dc2626";
-        if (model === "mustang") {
-          // Mustang triple vertical LED bars on each side
-          [-43, -37, -31, 28, 34, 40].forEach((bx) => {
-            ctx.fillRect(bx, -13, 3.2, 7.5);
-          });
-        } else if (model === "porsche") {
-          // Porsche 911 continuous full-width LED light bar
-          ctx.beginPath();
-          ctx.roundRect(-44, -11, 88, 3.6, 1.5);
-          ctx.fill();
-        } else {
-          // McLaren 720S thin curved LED blades
-          ctx.lineWidth = 3.2;
-          ctx.strokeStyle = isBraking ? "#ff2a2a" : "#ef4444";
-          ctx.beginPath();
-          ctx.moveTo(-44, -8);
-          ctx.quadraticCurveTo(-34, -14, -23, -9);
-          ctx.moveTo(23, -9);
-          ctx.quadraticCurveTo(34, -14, 44, -8);
           ctx.stroke();
-        }
-        ctx.restore();
-
-        // Swan-neck pylons + wide carbon GT3 rear wing with endplates
-        ctx.fillStyle = "#0f172a";
-        ctx.fillRect(-19, -42, 4, 21);
-        ctx.fillRect(15, -42, 4, 21);
-
-        ctx.fillStyle = "#090b0f";
-        ctx.beginPath();
-        ctx.moveTo(-55, -43);
-        ctx.quadraticCurveTo(0, -46, 55, -43);
-        ctx.lineTo(53, -37);
-        ctx.quadraticCurveTo(0, -40, -53, -37);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = "rgba(255,255,255,0.16)";
-        ctx.fillRect(-48, -43, 96, 1.2);
-        ctx.fillStyle = accentColor;
-        ctx.fillRect(-56, -45, 4, 14);
-        ctx.fillRect(52, -45, 4, 14);
-
-        // Number plate
-        ctx.fillStyle = "rgba(9,11,15,0.92)";
-        ctx.beginPath();
-        ctx.roundRect(-12, -13, 24, 13, 3);
-        ctx.fill();
-        ctx.strokeStyle = accentColor;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "800 9.5px ui-monospace, monospace";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(numLabel, 0, -6.5);
-
-        return c;
-      }
-
-      function createPrototypeSprite(bodyColor, accentColor, numLabel, isBraking) {
-        const c = document.createElement("canvas");
-        c.width = SPRITE_W;
-        c.height = SPRITE_H;
-        const ctx = c.getContext("2d");
-        ctx.translate(SPRITE_W * 0.5, SPRITE_H * 0.62);
-
-        // Narrower prototype proportions (~58px base width) + protruding wheel arches + bubble canopy + shark fin
-        ctx.fillStyle = "rgba(0,0,0,0.72)";
-        ctx.beginPath();
-        ctx.ellipse(0, 16, 48, 10, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Protruding front/rear wheel arches
-        ctx.fillStyle = "#090b0f";
-        ctx.beginPath();
-        ctx.roundRect(-42, 0, 84, 14, 4);
-        ctx.fill();
-
-        ctx.fillStyle = bodyColor;
-        ctx.beginPath();
-        ctx.moveTo(-42, 10);
-        ctx.quadraticCurveTo(-44, -9, -32, -13);
-        ctx.lineTo(-16, -13);
-        ctx.lineTo(-11, -24);
-        ctx.lineTo(11, -24);
-        ctx.lineTo(16, -13);
-        ctx.lineTo(32, -13);
-        ctx.quadraticCurveTo(44, -9, 42, 10);
-        ctx.closePath();
-        ctx.fill();
-
-        // Narrow central bubble canopy
-        ctx.fillStyle = "#0b1120";
-        ctx.beginPath();
-        ctx.ellipse(0, -18, 11, 11, 0, Math.PI, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "rgba(255,255,255,0.22)";
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        // Longitudinal shark fin along engine cover
-        ctx.fillStyle = accentColor;
-        ctx.beginPath();
-        ctx.moveTo(-1.5, -31);
-        ctx.lineTo(1.5, -31);
-        ctx.lineTo(2.5, -7);
-        ctx.lineTo(-2.5, -7);
-        ctx.closePath();
-        ctx.fill();
-
-        // Prototype LED light blades
-        ctx.save();
-        ctx.shadowColor = "#ef4444";
-        ctx.shadowBlur = isBraking ? 16 : 8;
-        ctx.fillStyle = isBraking ? "#ff2a2a" : "#dc2626";
-        ctx.fillRect(-38, -6, 12, 3);
-        ctx.fillRect(26, -6, 12, 3);
-        ctx.fillRect(-38, -11, 3, 8);
-        ctx.fillRect(35, -11, 3, 8);
-        ctx.restore();
-
-        // Twin-plane prototype rear wing
-        ctx.fillStyle = "#090b0f";
-        ctx.fillRect(-44, -31, 88, 5);
-        ctx.fillStyle = accentColor;
-        ctx.fillRect(-45, -33, 3.5, 15);
-        ctx.fillRect(41.5, -33, 3.5, 15);
-
-        ctx.fillStyle = "rgba(9,11,15,0.92)";
-        ctx.beginPath();
-        ctx.roundRect(-11, -8, 22, 11, 3);
-        ctx.fill();
-        ctx.strokeStyle = accentColor;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "800 8.5px ui-monospace, monospace";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(numLabel, 0, -2.5);
-
-        return c;
-      }
-
-      const CAR_SPRITES = {
-        mustang:  [createGt3Sprite("mustang", "#1d4ed8", "#10b981", "#0f172a", "16", false), createGt3Sprite("mustang", "#1d4ed8", "#10b981", "#0f172a", "16", true)],
-        porsche:  [createGt3Sprite("porsche", "#e2e8f0", "#ef4444", "#111827", "1",  false), createGt3Sprite("porsche", "#e2e8f0", "#ef4444", "#111827", "1",  true)],
-        mclaren:  [createGt3Sprite("mclaren", "#ff8000", "#ff8000", "#111827", "22", false), createGt3Sprite("mclaren", "#ff8000", "#ff8000", "#111827", "22", true)],
-        gtp01:    [createPrototypeSprite("#facc15", "#111827", "01", false), createPrototypeSprite("#facc15", "#111827", "01", true)],
-        lmp232:   [createPrototypeSprite("#06b6d4", "#0284c7", "32", false), createPrototypeSprite("#06b6d4", "#0284c7", "32", true)],
-      };
-
-      const bgCacheCanvas = document.createElement("canvas");
-      let bgCacheW = 0;
-      let bgCacheH = 0;
-
-      function ensureBgCache(w, h) {
-        if (bgCacheW === w && bgCacheH === h) return;
-        bgCacheW = w;
-        bgCacheH = h;
-        bgCacheCanvas.width = w;
-        bgCacheCanvas.height = h;
-        const bctx = bgCacheCanvas.getContext("2d");
-        const horizonY = h * 0.42;
-
-        const sky = bctx.createLinearGradient(0, 0, 0, horizonY);
-        sky.addColorStop(0, "#05070b");
-        sky.addColorStop(0.65, "#0a1019");
-        sky.addColorStop(1, "#111c26");
-        bctx.fillStyle = sky;
-        bctx.fillRect(0, 0, w, horizonY + 2);
-
-        const glow = bctx.createRadialGradient(w * 0.5, horizonY, 20, w * 0.5, horizonY, w * 0.52);
-        glow.addColorStop(0, "rgba(16, 185, 129, 0.14)");
-        glow.addColorStop(1, "rgba(5, 7, 11, 0)");
-        bctx.fillStyle = glow;
-        bctx.fillRect(0, 0, w, horizonY + 40);
-
-        bctx.fillStyle = "#080b10";
-        bctx.fillRect(0, horizonY, w, h - horizonY);
-      }
-
-      function drawCarSprite(ctx, sprite, x, y, scale, downshiftFlash, brakeAmount = 0, rollRad = 0) {
-        const pitchScale = 1 + brakeAmount * 0.042;
-        const pitchY = brakeAmount * 5.2 * scale;
-        const dw = SPRITE_W * scale * 0.84 * pitchScale;
-        const dh = SPRITE_H * scale * 0.84 * (1 - brakeAmount * 0.03);
-        ctx.save();
-        ctx.translate(x, y + pitchY);
-        if (rollRad !== 0) ctx.rotate(rollRad);
-        ctx.drawImage(sprite, -dw * 0.5, -dh * 0.62, dw, dh);
-
-        // Front-wheel brake dust / smoke particles under heavy braking
-        if (brakeAmount > 0.55) {
-          const dustAlpha = ((brakeAmount - 0.5) * 0.65).toFixed(2);
-          ctx.fillStyle = `rgba(203, 213, 225, ${dustAlpha})`;
-          ctx.beginPath();
-          ctx.arc(-44 * scale, 12 * scale, 5 * scale, 0, Math.PI * 2);
-          ctx.arc(44 * scale, 12 * scale, 5 * scale, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        if (downshiftFlash > 0) {
-          ctx.fillStyle = "#fed7aa";
-          ctx.fillRect(-8 * scale, 10 * scale, 4.5 * scale, 4.5 * scale);
-          ctx.fillRect(3.5 * scale, 10 * scale, 4.5 * scale, 4.5 * scale);
-        }
-        ctx.restore();
-      }
-
-      function renderTrackBackdrop(dt, nowMs, tSec) {
-        if (!backdropCanvas || !backdropCtx) return;
-        const rect = backdropCanvas.getBoundingClientRect();
-        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-        const w = Math.min(1280, Math.max(640, Math.round(rect.width || 1180)));
-        const h = Math.min(720, Math.max(400, Math.round(rect.height || 640)));
-        const bw = Math.round(w * dpr);
-        const bh = Math.round(h * dpr);
-        if (backdropCanvas.width !== bw || backdropCanvas.height !== bh) {
-          backdropCanvas.width = bw;
-          backdropCanvas.height = bh;
-        }
-        backdropCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-        const speedKmh = Number(speedEl?.textContent || 214);
-        const speedNorm = Math.max(0.4, speedKmh / 200);
-        roadOffset = (roadOffset + dt * 6.5 * speedNorm) % 1;
-
-        const ctx = backdropCtx;
-        const horizonY = h * 0.42;
-        ensureBgCache(w, h);
-        ctx.drawImage(bgCacheCanvas, 0, 0, w, h);
-
-        // Master lapProgress-driven smooth curvature & exponential lerped car formation (0 wobble/jumps)
-        const targetCurve = Math.sin(lapProgress * Math.PI * 2) * 0.24;
-        const lerpK = dt > 0 ? 1 - Math.exp(-6 * dt) : 1;
-        smoothCurve += (targetCurve - smoothCurve) * lerpK;
-        const curveFactor = smoothCurve;
-
-        const tel = computeTelemetryState(tSec);
-        const isBrakingZone = tel.u >= 0.44 && tel.u <= 0.74;
-
-        // Perspective road strips (moving kerbs, asphalt grain, braking marks, racing line)
-        const slices = 42;
-        for (let i = 0; i < slices; i++) {
-          const p0 = i / slices;
-          const p1 = (i + 1) / slices;
-          const z0 = p0 * p0;
-          const z1 = p1 * p1;
-          const y0 = horizonY + z0 * (h - horizonY);
-          const y1 = horizonY + z1 * (h - horizonY);
-
-          const cx0 = w * 0.5 + curveFactor * w * (1 - p0) * (1 - p0);
-          const cx1 = w * 0.5 + curveFactor * w * (1 - p1) * (1 - p1);
-          const halfW0 = w * (0.045 + z0 * 0.46);
-          const halfW1 = w * (0.045 + z1 * 0.46);
-
-          const stripePhase = Math.floor((p0 * 14 - roadOffset * 2 + 100) % 2);
-          const kerbColor = stripePhase === 0 ? "rgba(239, 68, 68, 0.65)" : "rgba(248, 250, 252, 0.55)";
-
-          // Kerbs left & right
-          const kw0 = halfW0 * 0.08;
-          const kw1 = halfW1 * 0.08;
-          ctx.fillStyle = kerbColor;
-          ctx.beginPath();
-          ctx.moveTo(cx0 - halfW0 - kw0, y0);
-          ctx.lineTo(cx0 - halfW0, y0);
-          ctx.lineTo(cx1 - halfW1, y1);
-          ctx.lineTo(cx1 - halfW1 - kw1, y1);
-          ctx.closePath();
-          ctx.fill();
-
-          ctx.beginPath();
-          ctx.moveTo(cx0 + halfW0, y0);
-          ctx.lineTo(cx0 + halfW0 + kw0, y0);
-          ctx.lineTo(cx1 + halfW1 + kw1, y1);
-          ctx.lineTo(cx1 + halfW1, y1);
-          ctx.closePath();
-          ctx.fill();
-
-          // Textured asphalt
-          ctx.fillStyle = stripePhase === 0 ? "#131822" : "#111620";
-          ctx.beginPath();
-          ctx.moveTo(cx0 - halfW0, y0);
-          ctx.lineTo(cx0 + halfW0, y0);
-          ctx.lineTo(cx1 + halfW1, y1);
-          ctx.lineTo(cx1 - halfW1, y1);
-          ctx.closePath();
-          ctx.fill();
-
-          // Dark rubber braking marks on asphalt during braking zone (intensifying with brake pressure)
-          if (isBrakingZone) {
-            const skidAlpha = (0.28 + 0.52 * tel.brake).toFixed(2);
-            ctx.fillStyle = `rgba(0,0,0,${skidAlpha})`;
-            ctx.fillRect(cx1 - halfW1 * 0.46, y0, halfW1 * 0.075, Math.max(1, y1 - y0));
-            ctx.fillRect(cx1 + halfW1 * 0.385, y0, halfW1 * 0.075, Math.max(1, y1 - y0));
-            ctx.fillRect(cx1 - halfW1 * 0.14, y0, halfW1 * 0.055, Math.max(1, y1 - y0));
-            ctx.fillRect(cx1 + halfW1 * 0.085, y0, halfW1 * 0.055, Math.max(1, y1 - y0));
-          }
-
-          // Dynamic racing line
-          ctx.strokeStyle = "rgba(16, 185, 129, 0.12)";
-          ctx.lineWidth = Math.max(1, z1 * 3.5);
-          ctx.beginPath();
-          ctx.moveTo(cx0 + curveFactor * halfW0 * 0.45, y0);
-          ctx.lineTo(cx1 + curveFactor * halfW1 * 0.45, y1);
-          ctx.stroke();
-
-          // Center dashed line
-          if (stripePhase === 0) {
-            ctx.strokeStyle = "rgba(255,255,255,0.09)";
-            ctx.lineWidth = Math.max(1, z1 * 2.2);
-            ctx.beginPath();
-            ctx.moveTo(cx0, y0);
-            ctx.lineTo(cx1, y1);
-            ctx.stroke();
-          }
-        }
-
-        // Trackside Braking Distance Marker Boards (200m, 100m, 50m)
-        if (isBrakingZone) {
-          const boards = [
-            { label: "200m", offset: 0.44 },
-            { label: "100m", offset: 0.52 },
-            { label: "50m",  offset: 0.60 },
-          ];
-          boards.forEach((b) => {
-            const p = (tel.u - b.offset) / 0.16;
-            if (p >= 0 && p <= 1) {
-              const z = p * p;
-              const by = horizonY + z * (h - horizonY);
-              const bx = w * 0.5 + curveFactor * w * (1 - p) * (1 - p) - w * (0.06 + z * 0.52);
-              const bw = 24 + z * 30;
-              const bh = 13 + z * 16;
-              ctx.fillStyle = "#f8fafc";
-              ctx.fillRect(bx - bw * 0.5, by - bh, bw, bh);
-              ctx.strokeStyle = "#090b0f";
-              ctx.lineWidth = 1.5;
-              ctx.strokeRect(bx - bw * 0.5, by - bh, bw, bh);
-              ctx.fillStyle = "#090b0f";
-              ctx.font = `900 ${Math.round(8 + z * 6)}px ui-monospace, monospace`;
-              ctx.textAlign = "center";
-              ctx.textBaseline = "middle";
-              ctx.fillText(b.label, bx, by - bh * 0.5);
-            }
-          });
-        }
-
-        // Closed track-bound positioning helpers (laneOffset strictly clamped to [-0.68, +0.68])
-        const roadCenterX = (y) => {
-          const p = Math.max(0, Math.min(1, Math.sqrt(Math.max(0, (y - horizonY) / (h - horizonY)))));
-          return w * 0.5 + curveFactor * w * (1 - p) * (1 - p);
         };
-        const roadHalfWidth = (y) => {
-          const z = Math.max(0, Math.min(1, (y - horizonY) / (h - horizonY)));
-          return w * (0.045 + z * 0.46);
-        };
-        const trackBoundX = (y, laneOffset) => {
-          const clamped = Math.max(-0.68, Math.min(0.68, laneOffset));
-          return roadCenterX(y) + clamped * roadHalfWidth(y);
-        };
+        drawTrace(thrHist, "#10b981");
+        drawTrace(brkHist, "#ef4444");
 
-        // Chase Cam perspective: #16 A. Trujillo foreground at y = 74%, scale 1.15x;
-        // clean track ahead in P1 except overtaking GTP/LMP2 prototype pulling away ahead;
-        // #1 M. Berbis (-0.6s) and #22 E. Chongkan (-1.2s) enter alongside smoothly during 3-Wide
-        const battle = computeBattleState(nowMs, tSec);
-        const proto = computePrototypePass(tSec);
-        const brakeState = tel.brake > 0.25 ? 1 : 0;
-        const rollRad = curveFactor * 0.16; // ±2.2° body roll tangential to corner
-
-        const targetPull = battle === 3 ? 1 : 0;
-        const pullLerp = dt > 0 ? 1 - Math.exp(-5 * dt) : 1;
-        smoothLeftPull += (targetPull - smoothLeftPull) * pullLerp;
-        smoothRightPull += (targetPull - smoothRightPull) * pullLerp;
-
-        // Multiclass Prototype (GTP #01 or LMP2 #32) overtaking on inside left and pulling away ahead
-        if (proto.active) {
-          const protoY = h * 0.84 - proto.progress * h * 0.42;
-          const protoLane = -0.58 + Math.sin(proto.progress * Math.PI) * 0.04;
-          const protoScale = 1.06 - proto.progress * 0.48;
-          const pSprite = proto.isGtp ? CAR_SPRITES.gtp01[brakeState] : CAR_SPRITES.lmp232[brakeState];
-          drawCarSprite(ctx, pSprite, trackBoundX(protoY, protoLane), protoY, protoScale, 0, tel.brake * 0.5, rollRad * 1.15);
-        }
-
-        // #1 M. Berbis — Porsche 911 GT3 R (992) (enters frame smoothly alongside left in 3-Wide)
-        if (smoothLeftPull > 0.04) {
-          const porscheY = h * (0.94 - smoothLeftPull * 0.22);
-          const porscheLane = -0.44 + curveFactor * 0.16;
-          drawCarSprite(ctx, CAR_SPRITES.porsche[brakeState], trackBoundX(porscheY, porscheLane), porscheY, 1.08, tel.downshiftFlash, tel.brake, rollRad);
-        }
-
-        // #22 E. Chongkan — McLaren 720S GT3 Evo (enters frame smoothly alongside right in 3-Wide)
-        if (smoothRightPull > 0.04) {
-          const mclarenY = h * (0.94 - smoothRightPull * 0.21);
-          const mclarenLane = 0.44 + curveFactor * 0.16;
-          drawCarSprite(ctx, CAR_SPRITES.mclaren[brakeState], trackBoundX(mclarenY, mclarenLane), mclarenY, 1.08, tel.downshiftFlash, tel.brake, rollRad);
-        }
-
-        // #16 A. Trujillo — Ford Mustang GT3 (P1 leading GT3 pack, Chase Cam foreground y = 74%, scale 1.15x)
-        const mustangY = h * 0.74;
-        const mustangLane = curveFactor * 0.22;
-        drawCarSprite(ctx, CAR_SPRITES.mustang[brakeState], trackBoundX(mustangY, mustangLane), mustangY, 1.15, tel.downshiftFlash, tel.brake, rollRad);
+        var tEl = document.getElementById("hudThrPct");
+        var bEl = document.getElementById("hudBrkPct");
+        var sEl = document.getElementById("hudSpdVal");
+        var gEl = document.getElementById("hudGearVal");
+        if (tEl) tEl.textContent = Math.round(thr * 100) + "%";
+        if (bEl) bEl.textContent = Math.round(brk * 100) + "%";
+        var spd = Math.round(140 + thr * 115 - brk * 65);
+        if (sEl) sEl.textContent = String(spd);
+        if (gEl) gEl.textContent = spd > 220 ? "5" : spd > 170 ? "4" : "3";
       }
 
-      // Main animation loop (bounded dt <= 0.05s, exponential lerp, master lapProgress 0..1, 4 Hz DOM)
-      let lastMs = performance.now();
-      let lastDomMs = 0;
-      let fuelLevel = 34.8;
-      let simTimeSec = 0;
-      let lapProgress = 0;
-      let smoothCurve = 0;
-      let smoothLeftPull = 0;
-      let smoothRightPull = 0;
-      let smoothBerbisGap = -0.6;
-      let smoothChongkanGap = -1.3;
-      let isViewportVisible = true;
-      let isTabVisible = !document.hidden;
-      let rafId = 0;
-
-      function shouldAnimate() {
-        return isViewportVisible && isTabVisible;
+      function drawRadar(phase) {
+        var c = document.getElementById("ovPreviewRadar");
+        if (!c || activeId !== "radar") return;
+        var ctx = c.getContext("2d");
+        if (!ctx) return;
+        ctx.clearRect(0, 0, 220, 220);
+        ctx.strokeStyle = "rgba(148,163,184,0.22)"; ctx.lineWidth = 1;
+        [36, 68, 98].forEach(function (r) { ctx.beginPath(); ctx.arc(110, 110, r, 0, Math.PI * 2); ctx.stroke(); });
+        // Own car center
+        ctx.fillStyle = "#10b981";
+        ctx.beginPath(); ctx.roundRect(101, 92, 18, 36, 5); ctx.fill();
+        // Rival car passing on left
+        var ry = 110 + Math.sin(phase * Math.PI * 4) * 34;
+        ctx.fillStyle = "#f43f5e";
+        ctx.beginPath(); ctx.roundRect(72, ry - 18, 18, 36, 5); ctx.fill();
       }
 
-      function scheduleNextFrame() {
-        if (!rafId && shouldAnimate()) {
-          lastMs = performance.now();
-          rafId = requestAnimationFrame(tick);
-        }
+      function tick() {
+        t += 0.0022;
+        drawTrackMap(t);
+        drawFlatMap(t);
+        drawInputs(t);
+        drawRadar(t);
+        requestAnimationFrame(tick);
       }
-
-      function tick(nowMs) {
-        rafId = 0;
-        if (!shouldAnimate()) return;
-
-        const dt = Math.min(0.05, Math.max(0, (nowMs - lastMs) / 1000));
-        lastMs = nowMs;
-
-        if (!isPaused) {
-          simTimeSec += dt;
-          lapProgress = (simTimeSec % 10) / 10;
-          if (nowMs - lastCircuitSwitchMs >= 32000) {
-            lastCircuitSwitchMs = nowMs;
-            applyCircuit(activeCircuitIdx + 1);
-          }
-
-          for (let i = 0; i < drivers.length; i++) {
-            const d = drivers[i];
-            d.pct += (dt / 32) * d.speed;
-            if (d.pct >= 1) {
-              d.pct -= 1;
-              d.lap += 1;
-            }
-          }
-
-          // Smooth exponential interpolation of Relative deltas (#1 Berbis & #22 Chongkan) + Prototype pass
-          const meDrv = drivers.find((d) => d.isMe);
-          const battleNow = computeBattleState(nowMs, simTimeSec);
-          const protoPass = computePrototypePass(simTimeSec);
-          if (meDrv) {
-            const gt3Sec = CLASSES.GT3.lapSec;
-            const gapLerp = 1 - Math.exp(-4.5 * dt);
-            const targetBerbisGap = battleNow === 3 ? 0.1 : -0.6;
-            const targetChongkanGap = battleNow === 3 ? -0.1 : -1.2;
-            smoothBerbisGap += (targetBerbisGap - smoothBerbisGap) * gapLerp;
-            smoothChongkanGap += (targetChongkanGap - smoothChongkanGap) * gapLerp;
-
-            const berbis = drivers.find((d) => d.num === "1");
-            const chongkan = drivers.find((d) => d.num === "22");
-            if (berbis) {
-              berbis.pct = (meDrv.pct + smoothBerbisGap / gt3Sec + 1) % 1;
-              berbis.lap = meDrv.lap;
-            }
-            if (chongkan) {
-              chongkan.pct = (meDrv.pct + smoothChongkanGap / gt3Sec + 1) % 1;
-              chongkan.lap = meDrv.lap;
-            }
-            if (protoPass.active) {
-              const protoDrv = drivers.find((d) => d.num === protoPass.protoNum);
-              if (protoDrv) {
-                protoDrv.pct = (meDrv.pct + protoPass.deltaSec / gt3Sec + 1) % 1;
-                protoDrv.lap = meDrv.lap + 1;
-              }
-            }
-          }
-
-          const cMeta = CIRCUITS[activeCircuitIdx];
-          fuelLevel -= dt * (cMeta.avgFuel / 32);
-          if (fuelLevel < 12) fuelLevel = 38.4;
-
-          renderTrackBackdrop(dt, nowMs, simTimeSec);
-          renderInputs(simTimeSec);
-          renderRadar(nowMs, simTimeSec);
-
-          // DOM tables & Track Map SVG at 4 Hz (250 ms) using cached node updates only
-          if (nowMs - lastDomMs >= 250) {
-            lastDomMs = nowMs;
-            renderStandings();
-            renderRelative();
-            renderTrackMap();
-
-            if (enabledMods.fuel) {
-              const avg = cMeta.avgFuel;
-              const lapsLeft = fuelLevel / avg;
-              const need = Math.max(0, (14 * avg + 1.5) - fuelLevel);
-              if (fuelRemEl) fuelRemEl.textContent = `${fuelLevel.toFixed(1)} L`;
-              if (fuelAvgEl) fuelAvgEl.textContent = `${avg.toFixed(2)} L`;
-              if (fuelLapsEl) fuelLapsEl.textContent = lapsLeft.toFixed(1);
-              if (fuelAddEl) fuelAddEl.textContent = need > 0.1 ? `+${need.toFixed(1)} L` : "OK";
-              if (fuelBarEl) fuelBarEl.style.width = `${Math.min(100, (fuelLevel / 80) * 100).toFixed(0)}%`;
-            }
-
-            if (enabledMods.pit && !isReplay) {
-              const me = drivers.find((d) => d.isMe);
-              const curLap = me?.lap || 14;
-              const avg = cMeta.avgFuel;
-              const lapsLeft = fuelLevel / avg;
-              const winStart = curLap + Math.max(1, Math.floor(lapsLeft - 2));
-              const winEnd = curLap + Math.max(1, Math.floor(lapsLeft));
-              const need = Math.max(0, (14 * avg + 1.5) - fuelLevel);
-              const pitTime = 21.5 + need * 0.25;
-              const pitWinEl = document.getElementById("simPitWindow");
-              const pitTimeEl = document.getElementById("simPitTime");
-              const pitRejoinEl = document.getElementById("simPitRejoin");
-              const pitAlertEl = document.getElementById("simPitAlert");
-              if (pitWinEl) pitWinEl.textContent = `L${winStart}–L${winEnd}`;
-              if (pitTimeEl) pitTimeEl.textContent = `${pitTime.toFixed(1)}s`;
-              if (pitRejoinEl) pitRejoinEl.textContent = `P${Math.min(18, (me?.pos || 4) + 2)}/18`;
-              if (pitAlertEl) {
-                if (lapsLeft <= 2) {
-                  pitAlertEl.textContent = "BOX THIS LAP";
-                  pitAlertEl.className = "px-1.5 py-0.5 rounded-[2px] text-[9px] font-black bg-rose-500/25 text-rose-300 animate-pulse";
-                } else {
-                  pitAlertEl.textContent = "FUEL SAVE +0.12 L/lap";
-                  pitAlertEl.className = "px-1.5 py-0.5 rounded-[2px] text-[9px] font-black bg-amber-500/20 text-amber-300";
-                }
-              }
-            }
-
-            if (enabledMods.tires) {
-              const osc = Math.sin(simTimeSec * 0.6) * 2.5;
-              const tVals = [
-                { id: "simTireFL", temp: 84 + osc, kpa: 174 },
-                { id: "simTireFR", temp: 81 + osc * 0.8, kpa: 172 },
-                { id: "simTireRL", temp: 78 - osc * 0.5, kpa: 170 },
-                { id: "simTireRR", temp: 76 - osc * 0.4, kpa: 169 },
-              ];
-              tVals.forEach((tv) => {
-                const el = document.getElementById(tv.id);
-                if (!el) return;
-                el.textContent = `${tv.temp.toFixed(0)}°C · ${tv.kpa}kPa`;
-                el.className = tv.temp < 70 ? "text-sky-400" : tv.temp > 98 ? "text-rose-400" : tv.temp > 92 ? "text-amber-300" : "text-emerald-300";
-              });
-            }
-
-            const me = drivers.find((d) => d.isMe);
-            if (lapClockEl && me) {
-              const remMin = Math.max(1, 18 - Math.floor(simTimeSec / 60));
-              const remSec = 59 - (Math.floor(simTimeSec) % 60);
-              lapClockEl.textContent = `LAP ${me.lap}/28 · ${String(remMin).padStart(2, "0")}:${String(remSec).padStart(2, "0")} REM`;
-            }
-          }
-        }
-
-        scheduleNextFrame();
-      }
-
-      if ("IntersectionObserver" in window && backdropCanvas) {
-        const observer = new IntersectionObserver((entries) => {
-          isViewportVisible = entries.some((e) => e.isIntersecting);
-          if (isViewportVisible) scheduleNextFrame();
-        }, { threshold: 0.05 });
-        observer.observe(backdropCanvas);
-      }
-
-      document.addEventListener("visibilitychange", () => {
-        isTabVisible = !document.hidden;
-        if (isTabVisible) scheduleNextFrame();
-      });
-
-      syncVisibility();
-      renderStandings();
-      renderRelative();
-      renderTrackMap();
-      scheduleNextFrame();
+      requestAnimationFrame(tick);
     })();
   </script>
-</Layout>
 
-<style>
-  .ov-page {
-    background: #090b0f;
-    color: #e2e8f0;
-    min-height: 100vh;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-  }
-
-  .ov-container {
-    max-width: 1220px;
-    margin: 0 auto;
-    padding: 0 20px;
-  }
-
-  /* HERO */
-  .ov-hero {
-    padding: 56px 0 44px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-    background-color: #090b0f;
-    background-image: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(16, 185, 129, 0.11), transparent 70%);
-  }
-
-  .ov-hero__badges {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 20px;
-  }
-
-  .ov-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 5px 11px;
-    border-radius: 999px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    color: #94a3b8;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.09);
-  }
-
-  .ov-pill--live,
-  .ov-pill--oss {
-    color: #34d399;
-    background: rgba(16, 185, 129, 0.1);
-    border-color: rgba(16, 185, 129, 0.28);
-  }
-
-  .ov-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #10b981;
-    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65);
-    animation: ovPulse 2s infinite;
-  }
-
-  @keyframes ovPulse {
-    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
-    70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
-  }
-
-  .ov-hero__title {
-    font-size: clamp(1.9rem, 3.8vw, 3.1rem);
-    font-weight: 850;
-    line-height: 1.1;
-    letter-spacing: -0.025em;
-    color: #f8fafc;
-    max-width: 920px;
-    margin: 0 0 18px;
-  }
-
-  .ov-accent {
-    color: #10b981;
-  }
-
-  .ov-hero__lead {
-    font-size: 1.02rem;
-    line-height: 1.65;
-    color: #94a3b8;
-    max-width: 780px;
-    margin: 0 0 28px;
-  }
-
-  .ov-hero__lead code,
-  .ov-section__sub code,
-  .ov-card code,
-  .ov-arch-card code,
-  .ov-step code,
-  .hud-radar__hint code {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.88em;
-    color: #34d399;
-    background: rgba(16, 185, 129, 0.09);
-    padding: 1px 5px;
-    border-radius: 4px;
-  }
-
-  .ov-hero__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-bottom: 34px;
-  }
-
-  .ov-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 12px 20px;
-    border-radius: 10px;
-    font-size: 13.5px;
-    font-weight: 700;
-    text-decoration: none;
-    transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
-    cursor: pointer;
-  }
-
-  .ov-btn:active {
-    transform: translateY(1px);
-  }
-
-  .ov-btn--primary {
-    background: #10b981;
-    color: #04130d;
-    border: 1px solid #34d399;
-    box-shadow: 0 8px 24px -8px rgba(16, 185, 129, 0.5);
-  }
-
-  .ov-btn--primary:hover {
-    background: #34d399;
-  }
-
-  .ov-btn--secondary {
-    background: #11161f;
-    color: #e2e8f0;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-  }
-
-  .ov-btn--secondary:hover {
-    background: #171e2a;
-    border-color: rgba(16, 185, 129, 0.4);
-  }
-
-  .ov-btn--ghost {
-    background: transparent;
-    color: #94a3b8;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-  }
-
-  .ov-btn--ghost:hover {
-    color: #f8fafc;
-    border-color: rgba(255, 255, 255, 0.2);
-  }
-
-  .ov-specs {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
-  }
-
-  .ov-spec {
-    background: #0d1117;
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: 10px;
-    padding: 14px 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .ov-spec__val {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-variant-numeric: tabular-nums;
-    font-size: 1.05rem;
-    font-weight: 800;
-    color: #10b981;
-  }
-
-  .ov-spec__lbl {
-    font-size: 12px;
-    color: #94a3b8;
-  }
-
-  /* SECTIONS */
-  .ov-section {
-    padding: 60px 0;
-  }
-
-  .ov-section--alt {
-    background: #0c0f15;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  }
-
-  .ov-section__head {
-    margin-bottom: 26px;
-  }
-
-  .ov-kicker {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: #10b981;
-    margin: 0 0 8px;
-  }
-
-  .ov-section__title {
-    font-size: clamp(1.5rem, 2.5vw, 2.1rem);
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    color: #f8fafc;
-    margin: 0 0 10px;
-  }
-
-  .ov-section__sub {
-    color: #94a3b8;
-    font-size: 0.96rem;
-    max-width: 760px;
-    line-height: 1.6;
-    margin: 0;
-  }
-
-  /* SIMULATOR TOOLBAR */
-  .sim-toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    background: #0d1117;
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    border-bottom: none;
-    border-radius: 14px 14px 0 0;
-    padding: 12px 14px;
-  }
-
-  .sim-toolbar__group {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .sim-toolbar__label {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: #64748b;
-    margin-right: 4px;
-  }
-
-  .sim-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 10px;
-    border-radius: 7px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 11px;
-    font-weight: 600;
-    color: #64748b;
-    background: #090b0f;
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    cursor: pointer;
-    transition: all 0.15s ease;
-  }
-
-  .sim-chip__dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #334155;
-  }
-
-  .sim-chip.is-on {
-    color: #e2e8f0;
-    border-color: rgba(16, 185, 129, 0.35);
-    background: rgba(16, 185, 129, 0.08);
-  }
-
-  .sim-chip.is-on .sim-chip__dot {
-    background: #10b981;
-  }
-
-  .sim-mode-switch {
-    display: inline-flex;
-    background: #090b0f;
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    border-radius: 8px;
-    padding: 2px;
-  }
-
-  .sim-mode-btn {
-    padding: 4px 10px;
-    border: none;
-    border-radius: 6px;
-    background: transparent;
-    color: #94a3b8;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 11px;
-    font-weight: 700;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-  }
-
-  .sim-mode-btn kbd {
-    font-size: 10px;
-    padding: 0 4px;
-    border-radius: 3px;
-    background: rgba(255, 255, 255, 0.08);
-    color: inherit;
-  }
-
-  .sim-mode-btn.is-active {
-    background: #10b981;
-    color: #04130d;
-  }
-
-  .sim-mode-btn.is-active kbd {
-    background: rgba(4, 19, 13, 0.22);
-  }
-
-  .sim-action-btn {
-    padding: 6px 11px;
-    border-radius: 7px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    background: #131923;
-    color: #cbd5e1;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 11px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.15s ease;
-  }
-
-  .sim-action-btn:hover {
-    border-color: rgba(16, 185, 129, 0.45);
-    color: #34d399;
-  }
-
-  /* SIMULATOR STAGE */
-  .sim-stage {
-    position: relative;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 0 0 14px 14px;
-    overflow: hidden;
-    background: #07090d;
-    min-height: 540px;
-    display: flex;
-    flex-direction: column;
-    box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.85);
-  }
-
-  .sim-backdrop {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  .sim-statusbar {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 9px 14px;
-    background: rgba(9, 11, 15, 0.78);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-variant-numeric: tabular-nums;
-    font-size: 10.5px;
-  }
-
-  .sim-statusbar__left,
-  .sim-statusbar__right {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .sim-status-tag {
-    color: #f8fafc;
-    font-weight: 800;
-    letter-spacing: 0.06em;
-  }
-
-  .sim-status-meta {
-    color: #94a3b8;
-  }
-
-  .sim-status-hint {
-    color: #34d399;
-    font-size: 9.5px;
-    font-weight: 600;
-    opacity: 0.85;
-  }
-
-  .sim-fps-badge {
-    color: #34d399;
-    background: rgba(16, 185, 129, 0.12);
-    border: 1px solid rgba(16, 185, 129, 0.28);
-    padding: 2px 8px;
-    border-radius: 999px;
-    font-weight: 700;
-  }
-
-  .sim-replay-badge {
-    color: #fbbf24;
-    background: rgba(245, 158, 11, 0.14);
-    border: 1px solid rgba(245, 158, 11, 0.35);
-    padding: 2px 8px;
-    border-radius: 999px;
-    font-weight: 700;
-  }
-
-  /* 16:9 REAL COCKPIT ERGONOMIC STAGE */
-  .sim-cockpit-layer {
-    position: relative;
-    z-index: 2;
-    flex: 1;
-    min-height: 620px;
-    padding: 12px;
-  }
-
-  @media (min-width: 1041px) {
-    .sim-cockpit-layer {
-      min-height: 640px;
-      padding: 0;
+  <style>
+    .ov-page {
+      position: relative;
+      padding: 40px 0 64px;
+      background: var(--r-bg);
+      color: var(--r-text);
+      overflow: hidden;
     }
-    .hud-pos-standings {
+    /* Resplandor verde sutil compatible con Dark y Light */
+    .ov-glow {
       position: absolute;
-      top: 12px;
-      left: 12px;
-      width: 416px;
-    }
-    .hud-pos-relative {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      width: 296px;
-    }
-    .hud-pos-trackmap {
-      position: absolute;
-      top: 184px;
-      right: 12px;
-      width: 216px;
-    }
-    .hud-pos-delta {
-      position: absolute;
-      top: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 240px;
-    }
-    .hud-pos-radar {
-      position: absolute;
-      bottom: 136px;
-      left: 50%;
-      transform: translateX(-50%);
-      margin: 0 !important;
-      min-height: 0 !important;
-      z-index: 25;
+      inset: 0;
       pointer-events: none;
+      background: radial-gradient(640px circle at 68% 18%, rgba(16, 185, 129, 0.14), transparent 62%);
     }
-    .hud-pos-inputs {
-      position: absolute;
-      bottom: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 356px;
+    .ov-wrap { position: relative; z-index: 1; display: grid; gap: 22px; }
+    .ov-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 18px;
     }
-    .hud-pos-fuel {
-      position: absolute;
-      bottom: 14px;
-      right: 12px;
-      width: 244px;
+    .ov-head__copy { max-width: 640px; display: grid; gap: 8px; }
+    .ov-kicker {
+      font: 700 11.5px/1 var(--r-mono, monospace);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--r-accent, #10b981);
     }
-    .hud-pos-pit {
-      position: absolute;
-      bottom: 14px;
-      left: 12px;
-      width: 258px;
-    }
-    .hud-pos-tires {
-      position: absolute;
-      bottom: 124px;
-      right: 12px;
-      width: 244px;
-    }
-    .sim-stage.is-hud-locked .hud-box {
-      pointer-events: none;
-      user-select: none;
-    }
-  }
+    .ov-title { margin: 0; font-size: clamp(1.8rem, 3.2vw, 2.5rem); font-weight: 800; letter-spacing: -0.02em; color: var(--r-text); }
+    .ov-title span { color: var(--r-accent, #10b981); }
+    .ov-lead { margin: 0; color: var(--r-muted); font-size: 14.5px; line-height: 1.6; }
+    .ov-head__actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
-  @media (max-width: 1040px) {
-    .sim-cockpit-layer {
+    .ov-modebar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--r-surface);
+      border: 1px solid var(--r-line);
+    }
+    .ov-modebar__label { font-size: 12px; font-weight: 700; color: var(--r-muted); margin-right: 4px; }
+    .ov-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--r-line);
+      background: var(--r-bg);
+      color: var(--r-text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .ov-pill:hover { border-color: var(--r-accent, #10b981); }
+    .ov-pill.is-active {
+      background: #10b981;
+      border-color: #10b981;
+      color: #04130d;
+    }
+
+    /* Layout modular 2 columnas (Sidebar + Stage) */
+    .ov-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      align-content: start;
+      grid-template-columns: 248px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
     }
-    .hud-pos-radar,
-    .hud-pos-inputs,
-    .hud-pos-delta {
-      grid-column: 1 / -1;
+    .ov-sidebar {
+      display: grid;
+      gap: 6px;
+      padding: 10px;
+      border-radius: 14px;
+      background: var(--r-surface);
+      border: 1px solid var(--r-line);
     }
-  }
-
-  .hud-box {
-    background: rgba(9, 11, 15, 0.90);
-    border: 1px solid rgba(255, 255, 255, 0.13);
-    border-radius: 4px;
-    overflow: hidden;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-variant-numeric: tabular-nums;
-    transition: opacity 0.2s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-    cursor: grab;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-  }
-
-  .hud-box.is-dragging {
-    cursor: grabbing;
-    border-color: rgba(16, 185, 129, 0.65);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(16, 185, 129, 0.35);
-    z-index: 40;
-  }
-
-  .hud-box.is-hidden,
-  .hud-radar-wrap.is-hidden,
-  .hud-center-bottom.is-hidden {
-    display: none !important;
-  }
-
-  .hud-box__head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 5px 9px;
-    background: rgba(255, 255, 255, 0.035);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  }
-
-  .hud-box__title {
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    color: #e2e8f0;
-  }
-
-  .hud-box__meta {
-    font-size: 9px;
-    font-weight: 600;
-    color: #64748b;
-    letter-spacing: 0.05em;
-  }
-
-  /* STANDINGS KAPPS */
-  .hud-std-sessbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 19px;
-    padding: 0 6px;
-    background: #090b0f;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    font-size: 9.5px;
-    font-weight: 700;
-  }
-
-  .hud-std-colbar {
-    display: grid;
-    grid-template-columns: 16px 26px 114px 18px 72px 44px 40px 54px;
-    align-items: center;
-    height: 16px;
-    padding: 0 5px;
-    border-left: 3px solid transparent;
-    background: rgba(255, 255, 255, 0.025);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-    font-size: 8.5px;
-    font-weight: 800;
-    letter-spacing: 0.04em;
-    color: #64748b;
-  }
-
-  .hud-standings__body {
-    padding: 0;
-  }
-
-  .sim-stage :global(.st-cls-head) {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 18px;
-    padding: 0 6px;
-    margin-top: 0;
-    border-left: 3px solid #10b981;
-    background: rgba(255, 255, 255, 0.05);
-    font-size: 9.5px;
-    font-weight: 800;
-    letter-spacing: 0.05em;
-  }
-
-  .sim-stage :global(.st-cls-sof) {
-    color: #e2e8f0;
-    font-weight: 700;
-  }
-
-  .sim-stage :global(.st-row) {
-    display: grid;
-    grid-template-columns: 16px 26px 114px 18px 72px 44px 40px 54px;
-    align-items: center;
-    gap: 0;
-    height: 21px;
-    padding: 0 5px;
-    border-left: 3px solid transparent;
-    font-size: 10.5px;
-    color: #f8fafc;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
-    cursor: pointer;
-    transition: background-color 0.12s ease;
-  }
-
-  .sim-stage :global(.st-row:hover) {
-    background: rgba(255, 255, 255, 0.06);
-  }
-
-  .sim-stage :global(.st-lic-ir) {
-    display: inline-flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 14px;
-    padding: 0 4px;
-    margin-left: 4px;
-    border-radius: 2px;
-    font-size: 9px;
-    font-weight: 800;
-    color: #ffffff;
-    line-height: 1;
-  }
-
-  .sim-stage :global(.st-lap) {
-    text-align: right;
-    color: #e2e8f0;
-    font-size: 10px;
-  }
-
-  .sim-stage :global(.st-row.is-me) {
-    background: rgba(16, 185, 129, 0.14);
-    color: #ffffff;
-    font-weight: 700;
-  }
-
-  .sim-stage :global(.st-row.is-pit) {
-    opacity: 0.48;
-  }
-
-  .sim-stage :global(.st-pos) {
-    color: #94a3b8;
-    text-align: right;
-    font-weight: 700;
-  }
-
-  .sim-stage :global(.hud-brand) {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .sim-stage :global(.st-num) {
-    color: #94a3b8;
-    font-size: 9.5px;
-  }
-
-  .sim-stage :global(.st-name) {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .sim-stage :global(.st-lic) {
-    display: inline-block;
-    text-align: center;
-    padding: 1px 3px;
-    border-radius: 3px;
-    font-size: 9px;
-    font-weight: 800;
-    color: #ffffff;
-    line-height: 1.25;
-  }
-
-  .sim-stage :global(.st-ir) {
-    text-align: right;
-    color: #cbd5e1;
-    font-size: 9.5px;
-  }
-
-  .sim-stage :global(.st-ird) {
-    text-align: right;
-    font-size: 9.5px;
-    font-weight: 800;
-  }
-
-  .sim-stage :global(.ir-pos) { color: #22c55e; }
-  .sim-stage :global(.ir-neg) { color: #f87171; }
-
-  .sim-stage :global(.st-int) {
-    text-align: right;
-    color: #64748b;
-    font-size: 9.5px;
-  }
-
-  .sim-stage :global(.st-gap) {
-    text-align: right;
-    color: #f8fafc;
-    font-weight: 700;
-    font-size: 10px;
-  }
-
-  /* RELATIVE KAPPS */
-  .hud-relative__body {
-    padding: 0;
-  }
-
-  .sim-stage :global(.rel-row) {
-    display: grid;
-    grid-template-columns: 16px 24px minmax(74px, 1fr) 16px 32px 30px 36px;
-    align-items: center;
-    gap: 4px;
-    height: 20px;
-    padding: 0 5px;
-    border-left: 3px solid transparent;
-    font-size: 10.5px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
-    cursor: pointer;
-    transition: background-color 0.12s ease;
-  }
-
-  .sim-stage :global(.rel-row:hover) {
-    background: rgba(255, 255, 255, 0.06);
-  }
-
-  .sim-stage :global(.rel-brand) {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .sim-stage :global(.rel-pos) {
-    color: #94a3b8;
-    text-align: right;
-    font-weight: 700;
-    font-size: 10px;
-  }
-
-  .sim-stage :global(.rel-row--same) { color: #f1f5f9; }
-  .sim-stage :global(.rel-row--me) { background: rgba(16, 185, 129, 0.16); color: #ffffff; font-weight: 800; }
-  .sim-stage :global(.rel-row--lapping) { color: #fb7185; }
-  .sim-stage :global(.rel-row--lapped) { color: #38bdf8; }
-  .sim-stage :global(.rel-row--pit) { color: #64748b; opacity: 0.65; }
-
-  .sim-stage :global(.rel-num) { font-size: 9.5px; opacity: 0.85; }
-  .sim-stage :global(.rel-name) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .sim-stage :global(.rel-lic) {
-    text-align: center;
-    border-radius: 3px;
-    font-size: 9px;
-    font-weight: 800;
-    color: #ffffff;
-    padding: 1px 0;
-  }
-  .sim-stage :global(.rel-ir) { text-align: right; font-size: 9.5px; opacity: 0.85; }
-  .sim-stage :global(.rel-pit) {
-    grid-column: span 2;
-    text-align: center;
-    font-size: 9px;
-    font-weight: 800;
-    color: #fbbf24;
-    background: rgba(245, 158, 11, 0.14);
-    border-radius: 3px;
-    padding: 1px 4px;
-  }
-  .sim-stage :global(.rel-gap) { text-align: right; font-weight: 700; }
-
-  /* RADAR */
-  .hud-radar-wrap {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .hud-radar {
-    position: relative;
-    width: 158px;
-    height: 158px;
-    transition: opacity 0.22s ease, transform 0.22s ease;
-  }
-
-  .hud-radar[data-state="clear"] {
-    opacity: 0;
-    pointer-events: none;
-    transform: scale(0.92);
-  }
-
-  .hud-radar[data-state="side"],
-  .hud-radar[data-state="threewide"] {
-    opacity: 1;
-    transform: scale(1);
-  }
-
-  .hud-radar__svg {
-    width: 100%;
-    height: 100%;
-    display: block;
-  }
-
-  .hud-radar__label {
-    position: absolute;
-    bottom: 12px;
-    left: 50%;
-    transform: translateX(-50%);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    white-space: nowrap;
-  }
-
-  .hud-radar__hint {
-    margin-top: 4px;
-    font-size: 10.5px;
-    color: #64748b;
-    text-align: center;
-    transition: opacity 0.2s ease;
-  }
-
-  /* INPUTS & DELTA */
-  .hud-center-bottom {
-    width: 100%;
-    max-width: 390px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .hud-delta {
-    padding: 7px 10px;
-  }
-
-  .hud-delta__row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 5px;
-  }
-
-  .hud-delta__tag {
-    font-size: 9.5px;
-    font-weight: 700;
-    color: #94a3b8;
-    letter-spacing: 0.08em;
-  }
-
-  .hud-delta__val {
-    font-size: 13px;
-    font-weight: 800;
-  }
-
-  .hud-delta__track {
-    position: relative;
-    height: 7px;
-    background: rgba(255, 255, 255, 0.07);
-    border-radius: 4px;
-    overflow: hidden;
-  }
-
-  .hud-delta__center {
-    position: absolute;
-    left: 50%;
-    top: 0;
-    bottom: 0;
-    width: 2px;
-    background: rgba(255, 255, 255, 0.35);
-    z-index: 2;
-  }
-
-  .hud-delta__fill {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    border-radius: 3px;
-    transition: width 0.08s linear, left 0.08s linear;
-  }
-
-  .hud-inputs {
-    display: grid;
-    grid-template-columns: 1fr auto auto;
-    align-items: center;
-    gap: 10px;
-    padding: 8px 10px;
-  }
-
-  .hud-inputs__trace canvas {
-    width: 100%;
-    height: 62px;
-    display: block;
-    background: rgba(4, 6, 9, 0.65);
-    border-radius: 5px;
-    border: 1px solid rgba(255, 255, 255, 0.05);
-  }
-
-  .hud-inputs__bars {
-    display: flex;
-    gap: 5px;
-    height: 62px;
-  }
-
-  .pedal-col {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 3px;
-  }
-
-  .pedal-bar {
-    width: 10px;
-    flex: 1;
-    background: rgba(255, 255, 255, 0.08);
-    border-radius: 3px;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .pedal-fill {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    border-radius: 2px;
-  }
-
-  .pedal-fill--clutch { background: #38bdf8; }
-  .pedal-fill--brake { background: #ef4444; }
-  .pedal-fill--throttle { background: #10b981; }
-
-  .pedal-lbl {
-    font-size: 9px;
-    font-weight: 800;
-    color: #94a3b8;
-  }
-
-  .hud-inputs__gear {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-width: 54px;
-    padding-left: 6px;
-    border-left: 1px solid rgba(255, 255, 255, 0.08);
-  }
-
-  .gear-val {
-    font-size: 26px;
-    font-weight: 900;
-    line-height: 1;
-    color: #10b981;
-  }
-
-  .speed-val {
-    font-size: 13px;
-    font-weight: 800;
-    color: #f8fafc;
-    margin-top: 2px;
-  }
-
-  .speed-unit {
-    font-size: 8.5px;
-    color: #64748b;
-    letter-spacing: 0.06em;
-  }
-
-  /* TRACK MAP */
-  .hud-trackmap__canvas {
-    padding: 8px;
-  }
-
-  .hud-trackmap__svg {
-    width: 100%;
-    height: auto;
-    display: block;
-  }
-
-  /* FUEL */
-  .hud-fuel__grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1px;
-    background: rgba(255, 255, 255, 0.05);
-  }
-
-  .fuel-cell {
-    background: rgba(9, 11, 15, 0.92);
-    padding: 8px 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .fuel-cell--highlight {
-    background: rgba(245, 158, 11, 0.06);
-  }
-
-  .fuel-lbl {
-    font-size: 9px;
-    font-weight: 700;
-    color: #64748b;
-    letter-spacing: 0.07em;
-  }
-
-  .fuel-val {
-    font-size: 14px;
-    font-weight: 800;
-    color: #f8fafc;
-  }
-
-  .fuel-val--emerald { color: #34d399; }
-  .fuel-val--amber { color: #fbbf24; }
-
-  .hud-fuel__bar-wrap {
-    height: 4px;
-    background: rgba(255, 255, 255, 0.07);
-  }
-
-  .hud-fuel__bar {
-    height: 100%;
-    background: linear-gradient(90deg, #10b981, #34d399);
-    transition: width 0.25s ease;
-  }
-
-  /* MODULE SUMMARY CARDS */
-  .ov-mod-grid {
-    margin-top: 28px;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
-  }
-
-  .ov-card {
-    background: #0d1117;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 12px;
-    padding: 18px 20px;
-  }
-
-  .ov-card__num {
-    display: inline-block;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 11px;
-    font-weight: 800;
-    color: #10b981;
-    margin-bottom: 8px;
-  }
-
-  .ov-card h3 {
-    font-size: 15px;
-    font-weight: 750;
-    color: #f8fafc;
-    margin: 0 0 8px;
-  }
-
-  .ov-card p {
-    font-size: 13px;
-    line-height: 1.6;
-    color: #94a3b8;
-    margin: 0;
-  }
-
-  /* ARCHITECTURE */
-  .ov-arch-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-  }
-
-  .ov-arch-card {
-    background: #090b0f;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 12px;
-    padding: 22px 24px;
-  }
-
-  .ov-arch-card__top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 12px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 10.5px;
-  }
-
-  .ov-arch-tag {
-    color: #34d399;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-  }
-
-  .ov-arch-metric {
-    color: #94a3b8;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    padding: 2px 8px;
-    border-radius: 999px;
-  }
-
-  .ov-arch-card h3 {
-    font-size: 17px;
-    font-weight: 750;
-    color: #f8fafc;
-    margin: 0 0 10px;
-  }
-
-  .ov-arch-card p {
-    font-size: 13.5px;
-    line-height: 1.65;
-    color: #94a3b8;
-    margin: 0;
-  }
-
-  /* 3-STEP GUIDE */
-  .ov-steps {
-    list-style: none;
-    padding: 0;
-    margin: 0 0 36px;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-  }
-
-  .ov-step {
-    background: #0d1117;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 12px;
-    padding: 22px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .ov-step__num {
-    width: 36px;
-    height: 36px;
-    border-radius: 9px;
-    background: rgba(16, 185, 129, 0.12);
-    border: 1px solid rgba(16, 185, 129, 0.3);
-    color: #34d399;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 13px;
-    font-weight: 800;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .ov-step__body h3 {
-    font-size: 16px;
-    font-weight: 750;
-    color: #f8fafc;
-    margin: 0 0 8px;
-  }
-
-  .ov-step__body p {
-    font-size: 13.5px;
-    line-height: 1.6;
-    color: #94a3b8;
-    margin: 0;
-  }
-
-  /* CTA BAND */
-  .ov-cta-band {
-    background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(13, 17, 23, 0.96) 55%);
-    border: 1px solid rgba(16, 185, 129, 0.26);
-    border-radius: 14px;
-    padding: 28px 30px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-  }
-
-  .ov-cta-band h3 {
-    font-size: 1.25rem;
-    font-weight: 800;
-    color: #f8fafc;
-    margin: 0 0 6px;
-  }
-
-  .ov-cta-band p {
-    font-size: 13.5px;
-    color: #94a3b8;
-    margin: 0;
-  }
-
-  .ov-cta-band__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-
-  /* RESPONSIVE */
-  @media (max-width: 1040px) {
-    .hud-radar-wrap {
-      margin-top: 0;
-      min-height: auto;
+    .ov-nav-btn {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--r-text);
+      font-size: 13.5px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
     }
-    .ov-mod-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .ov-nav-btn:hover { background: color-mix(in srgb, var(--r-accent, #10b981) 8%, transparent); }
+    .ov-nav-btn.is-active {
+      background: color-mix(in srgb, var(--r-accent, #10b981) 14%, var(--r-bg));
+      border-color: color-mix(in srgb, var(--r-accent, #10b981) 45%, var(--r-line));
+      color: var(--r-accent, #10b981);
     }
-  }
+    .ov-nav-btn__tag {
+      font: 600 10.5px/1 var(--r-mono, monospace);
+      color: var(--r-muted);
+    }
 
-  @media (max-width: 768px) {
-    .ov-specs {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .ov-main { display: grid; gap: 16px; min-width: 0; }
+
+    /* Escenario HUD: mantiene contraste oscuro translúcido de cabina en ambos temas (Dark y Light) */
+    .ov-stage {
+      border-radius: 16px;
+      border: 1px solid var(--r-line);
+      background: #070b11;
+      background-image:
+        radial-gradient(460px circle at 50% 42%, rgba(16, 185, 129, 0.13), transparent 68%),
+        radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+      background-size: 100% 100%, 24px 24px;
+      overflow: hidden;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.28);
     }
-    .sim-cockpit-layer {
-      grid-template-columns: 1fr;
+    .ov-stage__bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(9, 13, 20, 0.85);
+      font: 700 11px/1 monospace;
+      color: #94a3b8;
     }
-    .ov-mod-grid,
-    .ov-arch-grid,
-    .ov-steps {
-      grid-template-columns: 1fr;
+    .ov-stage__badge { color: #e2e8f0; letter-spacing: 0.04em; }
+    .ov-stage__fps { color: #34d399; }
+    .ov-stage__canvas {
+      min-height: 320px;
+      padding: 28px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    .ov-cta-band {
-      padding: 22px;
+
+    /* Widgets de telemetría (estilo real MMT Sync oscuro translúcido) */
+    .hud-widget {
+      background: rgba(9, 12, 18, 0.90);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: #f8fafc;
+      font-family: ui-monospace, Consolas, monospace;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      max-width: 100%;
     }
-  }
-</style>
+    .hud-widget[hidden] { display: none !important; }
+    .hud-hdr { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; font-size: 12px; }
+    .hud-hdr__left, .hud-hdr__right { display: inline-flex; align-items: center; gap: 6px; }
+    .hud-mode-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 2px 6px; border-radius: 4px; background: #10b981; color: #04130d; font-weight: 900; font-size: 10.5px;
+    }
+    .hud-pill { padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800; }
+    .hud-pill--lap { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .hud-pill--inc { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .hud-pill--ok { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+
+    .hud-standings { width: 100%; max-width: 540px; }
+    .hud-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .hud-tbl th { text-align: left; color: #64748b; font-size: 10px; padding: 4px 6px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .hud-tbl td { padding: 6px; border-bottom: 1px solid rgba(255,255,255,0.05); color: #e2e8f0; }
+    .hud-tbl tr.is-me td { background: rgba(16, 185, 129, 0.14); color: #ffffff; font-weight: 700; }
+    .hud-tbl tr.is-mate td { background: rgba(56, 189, 248, 0.10); }
+    .hud-clsbar { display: inline-block; width: 3px; height: 12px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+    .hud-posd { color: #34d399; }
+    .hud-foot { display: flex; justify-content: space-between; margin-top: 8px; font-size: 10.5px; color: #94a3b8; }
+
+    .hud-relative { width: 100%; max-width: 420px; }
+    .hud-rel-rows { display: grid; gap: 4px; }
+    .hud-rel-row { display: grid; grid-template-columns: 8px 40px 1fr 56px 52px; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 6px; font-size: 12px; background: rgba(255,255,255,0.03); }
+    .hud-rel-row.is-me { background: rgba(16, 185, 129, 0.16); font-weight: 700; }
+    .hud-rel-row.is-mate { background: rgba(56, 189, 248, 0.12); }
+    .hud-rel-lic { color: #94a3b8; font-size: 11px; }
+    .hud-rel-gap { text-align: right; color: #34d399; font-weight: 700; }
+
+    .hud-map-box, .hud-flat-box, .hud-radar-box { text-align: center; }
+    .hud-map-box canvas, .hud-flat-box canvas, .hud-inputs canvas { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+    .hud-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 8px; font-size: 11px; color: #94a3b8; }
+    .hud-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+
+    .hud-fuel { width: 100%; max-width: 420px; }
+    .hud-fuel-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .hud-fuel-grid div { padding: 10px; border-radius: 8px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); }
+    .hud-fuel-grid span { display: block; font-size: 10px; color: #94a3b8; }
+    .hud-fuel-grid strong { display: block; margin-top: 4px; font-size: 18px; color: #f8fafc; }
+
+    .hud-inputs { width: 100%; max-width: 460px; display: grid; gap: 8px; }
+    .hud-delta-row { display: flex; justify-content: space-between; font-size: 11.5px; color: #94a3b8; }
+    .hud-delta-bar { height: 6px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
+    .hud-delta-fill { width: 64%; height: 100%; background: #10b981; border-radius: 999px; }
+    .hud-pedals-meta { display: flex; justify-content: space-between; font-size: 12px; }
+
+    .hud-radar-alert {
+      margin-bottom: 8px; padding: 4px 10px; border-radius: 999px;
+      background: rgba(244, 63, 94, 0.22); border: 1px solid rgba(244, 63, 94, 0.55);
+      color: #fecdd3; font-size: 11px; font-weight: 800;
+    }
+
+    .hud-weather { width: 100%; max-width: 420px; }
+    .hud-w-top { display: flex; justify-content: space-between; font-size: 12px; color: #cbd5e1; margin-bottom: 10px; }
+    .hud-tires-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; }
+    .hud-tire { padding: 8px 6px; border-radius: 8px; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.30); }
+    .hud-tire span { display: block; font-size: 10px; color: #94a3b8; }
+    .hud-tire strong { display: block; font-size: 14px; color: #f8fafc; margin: 2px 0; }
+    .hud-tire small { font-size: 10.5px; color: #6ee7b7; }
+
+    /* Descripción breve debajo del escenario (100 % adaptada a Dark y Light) */
+    .ov-desc-card {
+      padding: 18px 20px;
+      border-radius: 14px;
+      background: var(--r-surface);
+      border: 1px solid var(--r-line);
+      display: grid;
+      gap: 10px;
+    }
+    .ov-desc-card__title { margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--r-text); }
+    .ov-desc-card__text { margin: 0; font-size: 14px; line-height: 1.65; color: var(--r-muted); }
+    .ov-desc-card__list {
+      margin: 2px 0 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .ov-desc-card__list li {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: color-mix(in srgb, var(--r-accent, #10b981) 12%, var(--r-bg));
+      border: 1px solid color-mix(in srgb, var(--r-accent, #10b981) 30%, var(--r-line));
+      color: var(--r-text);
+    }
+
+    @media (max-width: 860px) {
+      .ov-grid { grid-template-columns: 1fr; }
+      .ov-sidebar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .ov-sidebar { grid-template-columns: 1fr; }
+    }
+  </style>
+</Layout>
