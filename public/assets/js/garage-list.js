@@ -6,7 +6,11 @@
   try { meta = metaEl ? JSON.parse(metaEl.textContent || "{}") : {}; } catch (e) { meta = {}; }
   var labels = meta.labels || {};
   var categoryByCar = meta.categoryByCar || {};
+  function normSeason(v) {
+    return String(v || "").toLowerCase().replace(/^20(\d{2})/, "$1").replace(/[^a-z0-9]/g, "");
+  }
   var currentSeason = String(meta.currentSeason || "2026 S4").toLowerCase();
+  var currentSeasonKey = normSeason(currentSeason) || "26s4";
   var brandByCar = meta.brandByCar || {};
   var brandPaths = meta.brandPaths || {};
   var carsByTrack = meta.carsByTrack || {};
@@ -122,8 +126,9 @@
       var rowCat = categoryByCar[row.car] || "";
       if (activeCategory && rowCat !== activeCategory) return false;
       if (onlyCurrent) {
-        var sText = String(row.season || "").toLowerCase();
-        if (sText && sText.indexOf("2026") === -1 && sText.indexOf(currentSeason) === -1) return false;
+        var sKey = normSeason(row.season);
+        var fKey = normSeason(row.file);
+        if (sKey !== currentSeasonKey && fKey.indexOf(currentSeasonKey) === -1) return false;
       }
       if (!q) return true;
       return normText(row.carLabel + " " + rowCat + " " + row.track + " " + row.file + " " + kindLabelOf(row.kind)).indexOf(q) !== -1;
@@ -295,10 +300,13 @@
       });
       return;
     }
+    var onlyCurrent = Boolean(seasonOnly && seasonOnly.checked);
     var url = selected
       ? "/assets/data/catalog_by_car/" + slug(selected) + ".json"
-      : "/assets/data/catalog_index.json";
-    var key = selected ? "car:" + slug(selected) : "index";
+      : onlyCurrent
+        ? "/assets/data/catalog_by_season/" + slug(currentSeasonKey) + ".json"
+        : "/assets/data/catalog_index.json";
+    var key = selected ? "car:" + slug(selected) : onlyCurrent ? "season:" + slug(currentSeasonKey) : "index";
     setStatus(tr("garage.status.loading", "Cargando catálogo…"), "loading");
     if (more) more.hidden = true;
     load(url, key).then(function (next) {
@@ -418,8 +426,7 @@
   if (seasonOnly) {
     seasonOnly.addEventListener("change", function () {
       shown = PAGE;
-      if (ready) render();
-      else queue();
+      queue();
     });
   }
 })();

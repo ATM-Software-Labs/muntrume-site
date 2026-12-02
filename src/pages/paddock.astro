@@ -1,92 +1,126 @@
 ---
 import Layout from "../layouts/Layout.astro";
-
-const subpages = [
-  { href: "/albums/", tag: "Flota", title: "Álbumes de Coches", desc: "Catálogo fotográfico y fichas de los vehículos oficiales del equipo." },
-  { href: "/gallery/", tag: "En pista", title: "Galería Oficial", desc: "Capturas de carrera, eventos especiales de resistencia y podios." },
-  { href: "/wallpapers/", tag: "4K & 9:16", title: "Wallpapers 4K", desc: "Fondos en alta resolución y sincronizador multi-monitor para Windows." },
-  { href: "/tracks/", tag: "Trazados", title: "Circuitos iRacing", desc: "Guía de circuitos, sectores y enlace directo a los setups por trazado." },
-  { href: "/calendar/", tag: "2026 S4", title: "Calendario Oficial", desc: "12 semanas de temporada, Participation Credits y Special Events." },
-  { href: "/paddock/marca/", tag: "Brand Kit", title: "Identidad y Logos MMT", desc: "Logotipos oficiales, paleta de color y manual de marca para liveries." },
-  { href: "/pilotos/", tag: "Equipo", title: "Plantilla de Pilotos", desc: "Perfiles oficiales, dorsales, licencias e iRating actualizado." },
-  { href: "/rewards/", tag: "Comunidad", title: "Recompensas y Logros", desc: "Beneficios del equipo, hitos de resistencia y 108 insignias." },
-  { href: "/paddock/pass/", tag: "Acceso", title: "Solicitar Paddock Pass", desc: "Código de conducta en pista y formulario de ingreso al equipo." },
-];
-
-const channels = [
-  { href: "https://discord.gg/ehX6B8JUtE", badge: "Radio 24/7", title: "Discord Oficial", desc: "Canales de voz en carrera, estrategia de stints y avisos del equipo.", external: true },
-  { href: "https://garage61.net/app/teams/muntrume-motorsport", badge: "Telemetría", title: "Garage 61 Team", desc: "Vueltas compartidas, comparación de trazadas y ghost laps.", external: true },
-  { href: "/garage/", badge: "Setups .sto", title: "Setup Vault", desc: "Repositorio ordenado por marca, categoría y circuito.", external: false },
-  { href: "/app/", badge: "Windows", title: "MMT Sync", desc: "App desktop con overlays 60 Hz y sincronización de setups.", external: false },
-  { href: "https://ai.muntru.me/", badge: "IA Estrategia", title: "Muntrume AI", desc: "Copiloto técnico para combustible, paradas y análisis.", external: true },
-  { href: "https://forum.muntru.me/", badge: "Comunidad", title: "Foro Técnico", desc: "Debates de reglajes, hardware y carreras de resistencia.", external: true },
-];
+import { PILOTOS } from "../lib/pilotos";
+import { SITE_METRICS, formatMetricEs } from "../lib/site-metrics";
 ---
 
 <Layout
   title="Paddock · Muntrume Motorsport"
-  description="Centro del Paddock de Muntrume Motorsport: acceso rápido a álbumes, galería, circuitos, calendario, Brand Kit, pilotos y solicitud de Paddock Pass."
+  description="Punto de encuentro de Muntrume Motorsport: actividad del equipo en iRacing, radio en Discord, telemetría Garage 61, plantilla oficial y solicitud de Paddock Pass."
   canonical="https://muntru.me/paddock/"
 >
   <section class="pad-page">
     <div class="r-wrap pad-wrap">
-      <!-- 1. Portada limpia -->
-      <header class="pad-head">
-        <p class="r-kicker">Paddock · Sant Andreu, Barcelona</p>
-        <h1 class="pad-title">Paddock</h1>
-        <p class="pad-lead">
-          Punto de encuentro de la escudería. Cada sección tiene su propia subpágina corta y directa para navegar sin scroll infinito.
-        </p>
-        <div class="pad-actions">
-          <a href="/paddock/pass/" class="r-btn r-btn--primary">Solicitar Paddock Pass →</a>
-          <a href="/recursos/" class="r-btn r-btn--ghost">Directorio completo</a>
+      <!-- 1. Portada editorial con cifras reales del equipo -->
+      <header class="pad-hero">
+        <div class="pad-hero__copy">
+          <p class="r-kicker">Paddock · Sant Andreu (Barcelona) &amp; Costa Rica</p>
+          <h1 class="pad-title">El punto de encuentro de la escudería</h1>
+          <p class="pad-lead">
+            Radio de carrera en Discord, telemetría compartida en Garage 61, preparación de stints de resistencia y acceso directo a los pilotos de Muntrume Motorsport.
+          </p>
+          <div class="pad-actions">
+            <a href="https://discord.gg/ehX6B8JUtE" target="_blank" rel="noopener noreferrer" class="r-btn r-btn--primary">
+              Entrar al Discord oficial ↗
+            </a>
+            <a href="/paddock/pass/" class="r-btn r-btn--ghost">Solicitar Paddock Pass →</a>
+          </div>
+        </div>
+
+        <div class="pad-metrics">
+          <div>
+            <strong>{formatMetricEs(SITE_METRICS.totalSetups)}</strong>
+            <span>Setups .sto en Vault</span>
+          </div>
+          <div>
+            <strong>{PILOTOS.length}</strong>
+            <span>Pilotos oficiales</span>
+          </div>
+          <div>
+            <strong>{SITE_METRICS.currentSeason}</strong>
+            <span>Temporada activa</span>
+          </div>
+          <div>
+            <strong>v{SITE_METRICS.appVersion}</strong>
+            <span>MMT Sync 60 Hz</span>
+          </div>
         </div>
       </header>
 
-      <!-- 2. Hub de subpáginas del Paddock -->
-      <section class="pad-block" aria-label="Subpáginas del Paddock">
-        <div class="pad-block__head">
-          <h2>Secciones del Paddock</h2>
-          <span>{subpages.length} subpáginas</span>
+      <!-- 2. Actividad y pilares reales del Paddock (3 tarjetas editoriales) -->
+      <div class="pad-features">
+        <article class="pad-feat">
+          <span class="pad-kicker">01 · Radio &amp; Telemetría</span>
+          <h2>Operaciones en pista 24/7</h2>
+          <p>
+            Cada tanda oficial queda sincronizada en <strong>Garage 61</strong> para comparar deltas de sector, frenadas y desgaste entre compañeros, con radio limpia en Discord durante carreras de resistencia.
+          </p>
+          <div class="pad-feat__links">
+            <a href="https://garage61.net/app/teams/muntrume-motorsport" target="_blank" rel="noopener noreferrer">Garage 61 Team ↗</a>
+            <a href="/calendar/special-events/">Special Events 2026 →</a>
+          </div>
+        </article>
+
+        <article class="pad-feat">
+          <span class="pad-kicker">02 · Identidad &amp; Media</span>
+          <h2>Galería en pista y Brand Kit</h2>
+          <p>
+            Capturas reales de carrera en 4K, álbumes por vehículo y los logotipos oficiales de Muntrume Motorsport listos para liveries en Trading Paints y retransmisiones.
+          </p>
+          <div class="pad-feat__links">
+            <a href="/gallery/">Galería en pista →</a>
+            <a href="/wallpapers/">Wallpapers 4K →</a>
+            <a href="/paddock/marca/">Brand Kit →</a>
+          </div>
+        </article>
+
+        <article class="pad-feat">
+          <span class="pad-kicker">03 · Normativa &amp; Ingreso</span>
+          <h2>Código limpio en pista</h2>
+          <p>
+            Priorizamos seguridad (0x–4x), respeto en tráfico multiclase y trabajo en equipo. Si corres en iRacing y quieres compartir telemetría y resistencia con nosotros, solicita tu pase.
+          </p>
+          <div class="pad-feat__links">
+            <a href="/paddock/pass/">Código y Paddock Pass →</a>
+            <a href="/rewards/">Logros y recompensas →</a>
+          </div>
+        </article>
+      </div>
+
+      <!-- 3. Alineación activa en el Paddock -->
+      <section class="pad-roster">
+        <div class="pad-roster__head">
+          <div>
+            <span class="pad-kicker">Alineación 2026</span>
+            <h2>Pilotos en el Paddock</h2>
+          </div>
+          <a href="/pilotos/" class="r-link">Fichas completas →</a>
         </div>
-        <div class="pad-grid">
-          {subpages.map((s) => (
-            <a href={s.href} class="pad-card">
-              <div>
-                <span class="pad-tag">{s.tag}</span>
-                <h3>{s.title}</h3>
-                <p>{s.desc}</p>
+        <div class="pad-drivers">
+          {PILOTOS.map((p) => (
+            <a href={`/drivers/${p.slug}/`} class="pad-driver">
+              <div class="pad-driver__top">
+                <span class="pad-driver__flag">{p.flag} {p.country}</span>
+                <span class="pad-driver__num">{p.dorsal}</span>
               </div>
-              <span class="pad-go">Abrir →</span>
+              <strong>{p.fullName}</strong>
+              <span class="pad-driver__role">{p.role}</span>
+              <p>{p.specialty}</p>
             </a>
           ))}
         </div>
       </section>
 
-      <!-- 3. Canales oficiales -->
-      <section class="pad-block" aria-label="Canales oficiales">
-        <div class="pad-block__head">
-          <h2>Canales oficiales</h2>
-          <span>{channels.length} accesos</span>
-        </div>
-        <div class="pad-grid">
-          {channels.map((c) => (
-            <a
-              href={c.href}
-              target={c.external ? "_blank" : undefined}
-              rel={c.external ? "noopener noreferrer" : undefined}
-              class="pad-card"
-            >
-              <div>
-                <span class="pad-tag">{c.badge}</span>
-                <h3>{c.title}</h3>
-                <p>{c.desc}</p>
-              </div>
-              <span class="pad-go">{c.external ? "Abrir ↗" : "Entrar →"}</span>
-            </a>
-          ))}
-        </div>
-      </section>
+      <!-- Accesos discretos al resto del contenido -->
+      <nav class="pad-inline-nav" aria-label="Otros recursos del Paddock">
+        <span>Más en el Paddock:</span>
+        <a href="/albums/">Álbumes</a>
+        <a href="/tracks/">Circuitos</a>
+        <a href="/calendar/">Calendario S4</a>
+        <a href="/logros/">Logros</a>
+        <a href="/noticias/">Sala de prensa</a>
+        <a href="/recursos/">Directorio completo →</a>
+      </nav>
     </div>
   </section>
 
@@ -97,56 +131,118 @@ const channels = [
       color: var(--r-text, #F2F5F4);
     }
     .pad-wrap { display: grid; gap: 36px; }
-    .pad-head { max-width: 720px; display: grid; gap: 10px; }
-    .pad-title { margin: 0; font-size: clamp(2rem, 3.8vw, 2.9rem); font-weight: 800; color: var(--r-text); }
+
+    .pad-hero {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 24px;
+      align-items: center;
+      padding: 28px;
+      border-radius: 18px;
+      background: var(--r-surface, #141A19);
+      border: 1px solid var(--r-line, #1F2926);
+    }
+    .pad-hero__copy { display: grid; gap: 10px; }
+    .pad-title { margin: 0; font-size: clamp(1.9rem, 3.4vw, 2.7rem); font-weight: 800; line-height: 1.1; color: var(--r-text); }
     .pad-lead { margin: 0; font-size: 14.5px; line-height: 1.65; color: var(--r-muted); }
     .pad-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
 
-    .pad-block { display: grid; gap: 14px; }
-    .pad-block__head {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--r-line);
+    .pad-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
     }
-    .pad-block__head h2 { margin: 0; font-size: 1.25rem; font-weight: 800; color: var(--r-text); }
-    .pad-block__head span { font: 600 11.5px/1 var(--r-mono, monospace); color: var(--r-muted); }
+    .pad-metrics > div {
+      padding: 16px;
+      border-radius: 12px;
+      background: var(--r-bg, #0A0D0C);
+      border: 1px solid var(--r-line, #1F2926);
+      display: grid;
+      gap: 4px;
+    }
+    .pad-metrics strong { font: 800 1.5rem/1 var(--r-display, sans-serif); color: var(--r-accent, #00E699); }
+    .pad-metrics span { font: 600 11.5px/1.3 var(--r-mono, monospace); color: var(--r-muted); }
 
-    .pad-grid {
+    .pad-features {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .pad-feat {
+      padding: 22px;
+      border-radius: 16px;
+      background: var(--r-surface, #141A19);
+      border: 1px solid var(--r-line, #1F2926);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .pad-kicker {
+      font: 700 10.5px/1 var(--r-mono, monospace);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--r-accent, #00E699);
+    }
+    .pad-feat h2 { margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--r-text); }
+    .pad-feat p { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--r-muted); }
+    .pad-feat__links {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--r-line, #1F2926);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font: 700 12px/1 var(--r-mono, monospace);
+    }
+    .pad-feat__links a { color: var(--r-accent, #00E699); text-decoration: none; }
+    .pad-feat__links a:hover { text-decoration: underline; }
+
+    .pad-roster { display: grid; gap: 14px; }
+    .pad-roster__head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .pad-roster__head h2 { margin: 4px 0 0; font-size: 1.3rem; font-weight: 800; color: var(--r-text); }
+    .pad-drivers {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 14px;
     }
-    .pad-card {
+    .pad-driver {
       padding: 18px;
       border-radius: 14px;
       background: var(--r-surface, #141A19);
       border: 1px solid var(--r-line, #1F2926);
       text-decoration: none;
+      display: grid;
+      gap: 6px;
+      transition: border-color 0.15s ease;
+    }
+    .pad-driver:hover { border-color: var(--r-accent, #00E699); }
+    .pad-driver__top { display: flex; justify-content: space-between; align-items: center; font: 600 11px/1 var(--r-mono, monospace); color: var(--r-muted); }
+    .pad-driver__num { color: var(--r-accent, #00E699); font-weight: 800; }
+    .pad-driver strong { font-size: 1.05rem; font-weight: 800; color: var(--r-text); }
+    .pad-driver__role { font: 700 11px/1.2 var(--r-mono, monospace); color: var(--r-accent, #00E699); }
+    .pad-driver p { margin: 2px 0 0; font-size: 12.5px; color: var(--r-muted); }
+
+    .pad-inline-nav {
       display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      flex-wrap: wrap;
+      align-items: center;
       gap: 12px;
-      transition: border-color 0.15s ease, transform 0.15s ease;
+      padding-top: 16px;
+      border-top: 1px solid var(--r-line, #1F2926);
+      font: 600 12.5px/1.4 var(--r-mono, monospace);
+      color: var(--r-muted);
     }
-    .pad-card:hover { border-color: var(--r-accent, #00E699); transform: translateY(-1px); }
-    .pad-tag {
-      display: inline-block;
-      font: 700 10.5px/1 var(--r-mono, monospace);
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--r-accent, #00E699);
-    }
-    .pad-card h3 { margin: 6px 0 4px; font-size: 1rem; font-weight: 800; color: var(--r-text); }
-    .pad-card p { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--r-muted); }
-    .pad-go { font: 700 12px/1 var(--r-mono, monospace); color: var(--r-accent, #00E699); }
+    .pad-inline-nav a { color: var(--r-text); text-decoration: none; }
+    .pad-inline-nav a:hover { color: var(--r-accent, #00E699); }
 
     @media (max-width: 900px) {
-      .pad-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media (max-width: 560px) {
-      .pad-grid { grid-template-columns: 1fr; }
+      .pad-hero, .pad-features, .pad-drivers { grid-template-columns: 1fr; }
     }
   </style>
 </Layout>

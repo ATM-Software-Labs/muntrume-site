@@ -33,12 +33,12 @@ const ICONS: Record<string, string> = {
 
 const links = [
   { href: "/", label: "Inicio", key: "nav.home", icon: "home", on: active(currentPath) },
-  { href: "/garage/", label: "Garage", key: "nav.garage", icon: "garage", on: active(currentPath, "/garage", "/setups", "/setup-builder") },
   { href: "/pilotos/", label: "Pilotos", key: "nav.drivers", icon: "drivers", on: active(currentPath, "/pilotos", "/drivers", "/d/", "/team", "/p/", "/about") },
   { href: "/paddock/", label: "Paddock", key: "nav.paddock", icon: "paddock", on: active(currentPath, "/paddock", "/calendar", "/wallpapers", "/gallery", "/albums", "/noticias", "/news", "/article", "/recursos") },
 ];
 
 const ecosystemDropdown = [
+  { href: "/garage/", label: "Garage", desc: "Setup Vault (.sto) por marca y circuito", icon: "garage", on: active(currentPath, "/garage", "/setups", "/setup-builder") },
   { href: "/app/", label: "MMT Sync", desc: "App desktop + Overlays 60 Hz", icon: "sync", on: active(currentPath, "/app", "/overlay") },
   { href: "/overlay/", label: "Simulador Overlays", desc: "Vista previa en vivo del HUD", icon: "overlay", on: active(currentPath, "/overlay") },
   { href: "https://ai.muntru.me/", label: "Muntrume AI", desc: "Copiloto de estrategia y telemetría", icon: "ai", on: active(currentPath, "/ai") },
@@ -48,6 +48,7 @@ const ecosystemDropdown = [
 const ecosystemActive = ecosystemDropdown.some((item) => item.on);
 
 const secondaryLinks = [
+  { href: "/garage/", label: "Garage (Setup Vault)", icon: "garage", on: active(currentPath, "/garage", "/setups", "/setup-builder") },
   { href: "/app/", label: "MMT Sync (App)", icon: "overlay", on: active(currentPath, "/app") },
   { href: "/overlay/", label: "Overlays 60 Hz", icon: "overlay", on: active(currentPath, "/overlay") },
   { href: "https://ai.muntru.me/", label: "Muntrume AI", icon: "ai", on: active(currentPath, "/ai") },
@@ -621,18 +622,20 @@ const roster = PILOTOS.map((p) => ({ slug: p.slug, name: p.fullName, helmet: p.h
     text-align: left;
   }
   .nav-eco-copy strong {
-    font-size: 13px;
+    font-size: 12px;
     line-height: 1.25;
     color: var(--r-text, #f8fafc);
-    font-weight: 700;
-    text-transform: none;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
   }
   .nav-eco-copy span {
-    font-size: 11.5px;
+    font-size: 10.5px;
     line-height: 1.3;
     color: var(--r-muted, #94a3b8);
-    font-weight: 400;
-    text-transform: none;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
   }
   .nav-eco-item:hover { background: color-mix(in srgb, var(--r-accent, #00E699) 10%, var(--r-bg, #0A0D0C)) !important; }
   .nav-eco-item:hover .nav-eco-copy strong { color: var(--r-accent, #00E699); }
