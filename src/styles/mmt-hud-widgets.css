@@ -126,7 +126,7 @@
 .mmt-lic-ir-block {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 3px;
   height: 16px;
   line-height: 16px;
   font-variant-numeric: tabular-nums;
@@ -135,25 +135,54 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0 4px;
-  height: 15px;
+  height: 16px;
+  min-width: 36px;
+  padding: 0 5px;
   border-radius: 3px;
-  font-size: 9.5px;
+  font-family: Inter, "Segoe UI", system-ui, sans-serif;
+  font-size: 10px;
   font-weight: 800;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  line-height: 1;
+  color: #ffffff;
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+  font-variant-numeric: tabular-nums;
 }
-.mmt-ir-pill {
+.mmt-lic-A { background: #2563eb !important; color: #ffffff !important; }
+.mmt-lic-B { background: #16a34a !important; color: #ffffff !important; }
+.mmt-lic-C { background: #eab308 !important; color: #090b0f !important; text-shadow: none !important; }
+.mmt-lic-D { background: #ea580c !important; color: #ffffff !important; }
+.mmt-lic-R { background: #dc2626 !important; color: #ffffff !important; }
+.mmt-lic-P { background: #0f172a !important; color: #f8fafc !important; border: 1px solid rgba(255, 255, 255, 0.4); }
+.mmt-ir-exact {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0 4px;
-  height: 15px;
+  height: 16px;
+  min-width: 38px;
+  padding: 0 5px;
   border-radius: 3px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #e2e8f0;
-  font-size: 9.5px;
-  font-weight: 700;
+  background: #f1f5f9 !important;
+  color: #090b0f !important;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  text-shadow: none !important;
+  font-variant-numeric: tabular-nums;
+}
+.mmt-ir-gain {
+  color: #4ade80 !important;
+  font-weight: 800;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+.mmt-ir-loss {
+  color: #f87171 !important;
+  font-weight: 800;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+.mmt-ir-flat {
+  color: rgba(255, 255, 255, 0.38) !important;
 }
 
 .mmt-brand-svg,

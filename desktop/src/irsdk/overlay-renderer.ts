@@ -174,7 +174,7 @@ export function renderRelativeWidget(container: HTMLElement, state: IrsdkCompute
         : ``;
       const compoundCell = showCompounds ? renderCompoundBadge(state.frame.carIdxTireCompound?.[e.carIdx]) : "";
       const irDeltaVal = isPractice ? 0 : Math.round(irDeltas.get(e.carIdx) ?? 0);
-      const irDeltaText = isPractice ? "" : irDeltaVal > 0 ? `▲${irDeltaVal}` : irDeltaVal < 0 ? `▼${Math.abs(irDeltaVal)}` : "—";
+      const irDeltaText = isPractice ? "" : irDeltaVal > 0 ? `+${irDeltaVal}` : irDeltaVal < 0 ? `${irDeltaVal}` : "—";
       const irDeltaCls = irDeltaVal > 0 ? "mmt-ir-gain" : irDeltaVal < 0 ? "mmt-ir-loss" : "mmt-ir-flat";
       const irDeltaCell = isPractice
         ? ``
