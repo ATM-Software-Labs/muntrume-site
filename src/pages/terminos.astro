@@ -1,0 +1,47 @@
+---
+import Layout from "../layouts/Layout.astro";
+const updated = "2026-12-02";
+---
+
+<Layout
+  title="Términos de Uso y Propiedad Intelectual · Muntrume Motorsport"
+  description="Condiciones de uso del ecosistema Muntrume Motorsport, integridad de setups (.sto, .svm, .json), liveries (.tga, .mip) y no afiliación con iRacing."
+  canonical="https://muntru.me/terminos/"
+>
+  <section class="r-section">
+    <div class="r-wrap" style="max-width:780px">
+      <p class="r-kicker">Condiciones de Uso · Propiedad Intelectual</p>
+      <h1 class="r-h1" style="margin-bottom:10px">Términos de Uso</h1>
+      <p class="r-muted" style="margin-bottom:28px">Última actualización: {updated}</p>
+
+      <div class="legal-prose">
+        <h2>1. Aceptación y alcance</h2>
+        <p>El acceso y uso de <code>muntru.me</code>, el Setup Vault (<code>/garage</code>), <strong>MMT Sync</strong>, <strong>Muntrume AI</strong> y <strong>Skins Studio</strong> implica la aceptación de estos Términos de Uso.</p>
+
+        <h2>2. Integridad técnica y licencia de setups (.sto, .svm, .json)</h2>
+        <ul>
+          <li><strong>iRacing (<code>.sto</code>):</strong> Los archivos <code>.sto</code> son contenedores binarios cifrados por iRacing. Muntrume Motorsport los trata estrictamente como <strong>archivos de solo lectura de metadatos y sincronización segura</strong>; nunca modificamos ni parcheamos bytes internos de archivos <code>.sto</code>.</li>
+          <li><strong>Formatos abiertos (<code>.svm</code> / <code>.json</code>):</strong> La generación y edición estructurada de parámetros de setup aplica únicamente a formatos abiertos compatibles (como Le Mans Ultimate / rFactor 2 <code>.svm</code> y Assetto Corsa EVO <code>.json</code>).</li>
+          <li><strong>Uso permitido:</strong> Los setups compartidos por el equipo están destinados al uso deportivo personal de los pilotos autorizados; queda prohibida su reventa o redistribución comercial sin autorización expresa.</li>
+        </ul>
+
+        <h2>3. Liveries y diseños (.tga, .mip, .psd)</h2>
+        <p>Los diseños exportados desde <strong>Skins Studio</strong> en formato <code>.tga</code> o <code>.mip</code> se generan localmente en el dispositivo del usuario. Cada piloto es responsable de contar con derechos sobre los logotipos, marcas o fotografías que incorpore en sus propias pinturas.</p>
+
+        <h2>4. Declaración de no afiliación</h2>
+        <p>Muntrume Motorsport (MMT) es una escudería y comunidad independiente. <strong>No estamos afiliados, asociados, autorizados ni respaldados por iRacing.com Motorsport Simulations, LLC</strong>, ni por ningún fabricante de automóviles, campeonato (IMSA, FIA WEC, GT World Challenge) o plataforma de terceros. Todas las marcas citadas son propiedad de sus respectivos titulares.</p>
+
+        <h2>5. Notificación y retirada (DSA)</h2>
+        <p>Si consideras que algún contenido alojado en <code>muntru.me</code> vulnera derechos de propiedad intelectual, privacidad o normativa aplicable, puedes solicitar su revisión y retirada inmediata a través del canal oficial en <a href="/retirada/">muntru.me/retirada</a>.</p>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .legal-prose { display: grid; gap: 16px; color: var(--fg-2, #cbd5e1); line-height: 1.72; }
+  .legal-prose h2 { margin: 14px 0 2px; font-size: 1.12rem; color: var(--fg, #f8fafc); }
+  .legal-prose ul { padding-left: 20px; display: grid; gap: 8px; }
+  .legal-prose a { color: #34d399; text-decoration: underline; }
+  .legal-prose code { padding: 2px 6px; border-radius: 5px; background: rgba(255,255,255,0.06); color: #e2e8f0; font-size: 0.9em; }
+</style>

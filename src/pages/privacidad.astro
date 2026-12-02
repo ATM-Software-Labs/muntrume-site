@@ -1,6 +1,50 @@
 ---
-// Redirect legacy /privacidad route to /privacy
+import Layout from "../layouts/Layout.astro";
+const updated = "2026-12-02";
 ---
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><link rel="canonical" href="https://muntru.me/privacy"><meta http-equiv="refresh" content="0;url=/privacy"><title>Privacy Policy · Muntrume Motorsport</title></head>
-<body><p><a href="/privacy">Privacy Policy</a></p></body></html>
+
+<Layout
+  title="Política de Privacidad y Transparencia IA · Muntrume Motorsport"
+  description="Política de privacidad RGPD/LOPDGDD, sesión entre subdominios, procesado 100 % local en Skins Studio y cláusula de transparencia EU AI Act para Muntrume AI."
+  canonical="https://muntru.me/privacidad/"
+>
+  <section class="r-section">
+    <div class="r-wrap" style="max-width:780px">
+      <p class="r-kicker">RGPD (UE) 2016/679 · LOPDGDD · EU AI Act</p>
+      <h1 class="r-h1" style="margin-bottom:10px">Política de Privacidad y Transparencia IA</h1>
+      <p class="r-muted" style="margin-bottom:28px">Última actualización: {updated}</p>
+
+      <div class="legal-prose">
+        <h2>1. Responsable del tratamiento</h2>
+        <p><strong>Responsable:</strong> <code>[NOMBRE/RAZÓN SOCIAL]</code> · NIF/CIF: <code>[NIF/CIF]</code> · Domicilio: <code>[DIRECCIÓN EN BARCELONA]</code>, Barcelona, España · Contacto RGPD: <a href="mailto:legal@muntru.me">legal@muntru.me</a> (<code>[EMAIL DE CONTACTO]</code>).</p>
+
+        <h2>2. Datos tratados y gestión de sesión entre subdominios</h2>
+        <p>Para ofrecer acceso autenticado al Setup Vault y al área privada de pilotos, tratamos únicamente el nombre/alias, correo electrónico, identificador de piloto y registro mínimo de seguridad. La sesión se sincroniza de forma estrictamente técnica mediante una cookie de primera parte en el dominio <code>.muntru.me</code> (<code>muntru.me</code>, <code>/garage</code>, <code>ai.muntru.me</code> y <code>skins.muntru.me</code>) protegida con <code>Secure</code> y <code>SameSite=Lax</code>.</p>
+
+        <h2>3. Skins Studio — Arquitectura 100 % Local-First (sin subidas)</h2>
+        <p><strong>Skins Studio</strong> (<code>skins.muntru.me</code>) ejecuta todo el renderizado 2D/3D PBR, la indexación de carpetas de plantillas y la exportación de archivos <code>.TGA</code> / <code>.PNG</code> <strong>exclusivamente en tu navegador local</strong> mediante <code>IndexedDB</code> y File System Access API. Tus archivos <code>.PSD</code>, <code>.TGA</code>, <code>.PNG</code> y modelos <code>.GLB</code> <strong>nunca se suben ni se almacenan en servidores de Muntrume Motorsport</strong>.</p>
+
+        <h2>4. Cláusula de Transparencia EU AI Act (Reglamento (UE) 2024/1689) — Muntrume AI</h2>
+        <ul>
+          <li><strong>Interacción con sistema de IA:</strong> <strong>Muntrume AI</strong> (<code>ai.muntru.me</code>) es un asistente técnico basado en Inteligencia Artificial. Todas sus respuestas, diagnósticos de setup y estrategias de carrera son <strong>generadas automáticamente por IA</strong> y deben ser verificadas por el piloto antes de competir.</li>
+          <li><strong>Retención cero y anonimización:</strong> Los prompts técnicos y los resúmenes de telemetría (como sesiones <code>.ibt</code>) enviados para consulta se procesan de forma efímera y anonimizada para responder a tu solicitud. No utilizamos tus archivos de telemetría ni tus consultas para entrenar modelos propios ni de terceros, ni conservamos historiales personales tras finalizar la sesión salvo que decidas guardarlos en local.</li>
+          <li><strong>Limitación de riesgo:</strong> Muntrume AI es una herramienta de apoyo deportivo para simulación virtual (clasificada fuera de alto riesgo) y no sustituye decisiones de ingeniería real ni asesoramiento legal.</li>
+        </ul>
+
+        <h2>5. Base jurídica, conservación y proveedores</h2>
+        <p>El tratamiento se basa en la ejecución del servicio solicitado por el piloto (art. 6.1.b RGPD), el interés legítimo en la seguridad de la plataforma (art. 6.1.f) y, en el caso de cookies opcionales de rendimiento/analítica, tu consentimiento explícito (art. 6.1.a). La infraestructura edge se apoya en <strong>Cloudflare</strong> (Workers/D1) y el correo transaccional en <strong>Resend</strong> bajo garantías conformes al RGPD.</p>
+
+        <h2>6. Derechos del interesado</h2>
+        <p>Puedes ejercer tus derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a <a href="mailto:legal@muntru.me">legal@muntru.me</a>, así como presentar una reclamación ante la <strong>Agencia Española de Protección de Datos (AEPD)</strong> en <a href="https://www.aepd.es" target="_blank" rel="noopener noreferrer">aepd.es</a>.</p>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .legal-prose { display: grid; gap: 16px; color: var(--fg-2, #cbd5e1); line-height: 1.72; }
+  .legal-prose h2 { margin: 14px 0 2px; font-size: 1.12rem; color: var(--fg, #f8fafc); }
+  .legal-prose ul { padding-left: 20px; display: grid; gap: 8px; }
+  .legal-prose a { color: #34d399; text-decoration: underline; }
+  .legal-prose code { padding: 2px 6px; border-radius: 5px; background: rgba(255,255,255,0.06); color: #e2e8f0; font-size: 0.9em; }
+</style>

@@ -1,6 +1,7 @@
 ---
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
+import CookieConsent from '../components/CookieConsent.astro';
 import MuntrumeChatbot from '../components/MuntrumeChatbot.astro';
 import { PILOTOS } from '../lib/pilotos';
 import { formatoAprox, localeDeIdioma } from '../lib/formato-licencia.js';
@@ -652,6 +653,7 @@ const finalSchema = {
   </main>
 
   {!hideFooter && <Footer />}
+  <CookieConsent />
   {!hideChatbot && <MuntrumeChatbot />}
 
   <script is:inline src="/assets/js/notices.js?v=t272" defer></script>

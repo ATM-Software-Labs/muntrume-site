@@ -1,0 +1,181 @@
+---
+/**
+ * AEPD-compliant Cookie Management Platform (CMP) banner.
+ * - Preventively blocks non-essential scripts until explicit opt-in consent.
+ * - Clearly separates strictly necessary technical cookies (SSO .muntru.me, preferences)
+ *   from optional analytics/performance cookies.
+ * - Exposes window.mmtOpenCookieSettings() so Footer can reopen preferences anytime.
+ */
+---
+
+<div id="mmtCmpBanner" class="mmt-cmp" role="dialog" aria-modal="false" aria-label="Configuración de cookies" hidden>
+  <div class="mmt-cmp__card">
+    <div class="mmt-cmp__text">
+      <strong>Cookies y privacidad (AEPD / RGPD)</strong>
+      <p>
+        Usamos cookies técnicas estrictamente necesarias para tu sesión SSO en <code>.muntru.me</code> y preferencias.
+        Las cookies opcionales de analítica y rendimiento permanecen bloqueadas salvo que las aceptes.
+        <a href="/privacidad/">Privacidad</a> · <a href="/cookies/">Política de cookies</a>.
+      </p>
+    </div>
+
+    <div id="mmtCmpPrefs" class="mmt-cmp__prefs" hidden>
+      <label class="mmt-cmp__opt">
+        <input type="checkbox" checked disabled />
+        <span><strong>Técnicas necesarias</strong> (sesión SSO, idioma, tema) — Siempre activas</span>
+      </label>
+      <label class="mmt-cmp__opt">
+        <input id="mmtCmpAnalytics" type="checkbox" />
+        <span><strong>Analítica y rendimiento</strong> (métricas agregadas sin seguimiento publicitario)</span>
+      </label>
+    </div>
+
+    <div class="mmt-cmp__actions">
+      <button type="button" id="mmtCmpReject" class="mmt-cmp__btn">Rechazar opcionales</button>
+      <button type="button" id="mmtCmpConfig" class="mmt-cmp__btn">Configurar</button>
+      <button type="button" id="mmtCmpSave" class="mmt-cmp__btn mmt-cmp__btn--primary" hidden>Guardar selección</button>
+      <button type="button" id="mmtCmpAccept" class="mmt-cmp__btn mmt-cmp__btn--primary">Aceptar todas</button>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    var KEY = "mmt_cookie_consent_v1";
+    var banner = document.getElementById("mmtCmpBanner");
+    var prefs = document.getElementById("mmtCmpPrefs");
+    var chkAnalytics = document.getElementById("mmtCmpAnalytics");
+    var btnReject = document.getElementById("mmtCmpReject");
+    var btnConfig = document.getElementById("mmtCmpConfig");
+    var btnSave = document.getElementById("mmtCmpSave");
+    var btnAccept = document.getElementById("mmtCmpAccept");
+    if (!banner) return;
+
+    function readConsent() {
+      try {
+        var raw = localStorage.getItem(KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function applyConsent(consent) {
+      window.__mmtConsent = consent;
+      document.documentElement.dataset.mmtAnalytics = consent.analytics ? "granted" : "denied";
+      // Preventively blocked scripts use type="text/plain" data-consent="analytics"
+      if (consent.analytics) {
+        document.querySelectorAll('script[type="text/plain"][data-consent="analytics"]').forEach(function (node) {
+          if (node.dataset.loaded === "1") return;
+          node.dataset.loaded = "1";
+          var s = document.createElement("script");
+          Array.from(node.attributes).forEach(function (attr) {
+            if (attr.name !== "type" && attr.name !== "data-consent" && attr.name !== "data-loaded") {
+              s.setAttribute(attr.name, attr.value);
+            }
+          });
+          if (node.textContent) s.textContent = node.textContent;
+          node.parentNode && node.parentNode.insertBefore(s, node.nextSibling);
+        });
+      }
+      window.dispatchEvent(new CustomEvent("mmt:consent-updated", { detail: consent }));
+    }
+
+    function saveConsent(analytics) {
+      var record = { necessary: true, analytics: Boolean(analytics), updatedAt: new Date().toISOString() };
+      try {
+        localStorage.setItem(KEY, JSON.stringify(record));
+      } catch (e) {}
+      applyConsent(record);
+      banner.hidden = true;
+    }
+
+    window.mmtOpenCookieSettings = function () {
+      var cur = readConsent();
+      if (chkAnalytics) chkAnalytics.checked = Boolean(cur && cur.analytics);
+      if (prefs) prefs.hidden = false;
+      if (btnSave) btnSave.hidden = false;
+      if (btnConfig) btnConfig.hidden = true;
+      banner.hidden = false;
+    };
+
+    var existing = readConsent();
+    if (existing) {
+      applyConsent(existing);
+    } else {
+      window.__mmtConsent = { necessary: true, analytics: false };
+      document.documentElement.dataset.mmtAnalytics = "denied";
+      banner.hidden = false;
+    }
+
+    btnReject && btnReject.addEventListener("click", function () { saveConsent(false); });
+    btnAccept && btnAccept.addEventListener("click", function () { saveConsent(true); });
+    btnConfig && btnConfig.addEventListener("click", function () {
+      if (prefs) prefs.hidden = false;
+      if (btnSave) btnSave.hidden = false;
+      btnConfig.hidden = true;
+    });
+    btnSave && btnSave.addEventListener("click", function () {
+      saveConsent(Boolean(chkAnalytics && chkAnalytics.checked));
+    });
+  })();
+</script>
+
+<style>
+  .mmt-cmp {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    z-index: 9990;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .mmt-cmp[hidden] { display: none; }
+  .mmt-cmp__card {
+    pointer-events: auto;
+    width: 100%;
+    max-width: 780px;
+    background: rgba(11, 15, 22, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    padding: 14px 18px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+    display: grid;
+    gap: 12px;
+    color: #e2e8f0;
+    font-size: 13px;
+  }
+  .mmt-cmp__text strong { display: block; font-size: 13.5px; color: #f8fafc; margin-bottom: 4px; }
+  .mmt-cmp__text p { margin: 0; color: #94a3b8; line-height: 1.5; }
+  .mmt-cmp__text a { color: #34d399; text-decoration: underline; }
+  .mmt-cmp__text code { background: rgba(255,255,255,0.08); padding: 1px 5px; border-radius: 4px; color: #e2e8f0; }
+  .mmt-cmp__prefs {
+    display: grid;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .mmt-cmp__opt { display: flex; align-items: center; gap: 8px; color: #cbd5e1; font-size: 12.5px; cursor: pointer; }
+  .mmt-cmp__actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+  .mmt-cmp__btn {
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.06);
+    color: #e2e8f0;
+    border-radius: 8px;
+    padding: 7px 13px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .mmt-cmp__btn:hover { background: rgba(255, 255, 255, 0.12); }
+  .mmt-cmp__btn--primary {
+    background: #10b981;
+    border-color: #10b981;
+    color: #04130d;
+  }
+  .mmt-cmp__btn--primary:hover { background: #34d399; }
+</style>

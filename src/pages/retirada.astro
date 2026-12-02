@@ -1,0 +1,42 @@
+---
+import Layout from "../layouts/Layout.astro";
+const updated = "2026-12-02";
+---
+
+<Layout
+  title="Canal de Retirada y Puerto Seguro DSA · Muntrume Motorsport"
+  description="Procedimiento oficial de notificación y retirada (Notice & Takedown) conforme al Reglamento de Servicios Digitales (DSA) de la UE."
+  canonical="https://muntru.me/retirada/"
+>
+  <section class="r-section">
+    <div class="r-wrap" style="max-width:780px">
+      <p class="r-kicker">Reglamento (UE) 2022/2065 (DSA) · Puerto Seguro</p>
+      <h1 class="r-h1" style="margin-bottom:10px">Notificación y Retirada de Contenidos</h1>
+      <p class="r-muted" style="margin-bottom:28px">Última actualización: {updated}</p>
+
+      <div class="legal-prose">
+        <h2>1. Punto único de contacto (Art. 16 DSA)</h2>
+        <p>En cumplimiento del Reglamento de Servicios Digitales (DSA) y la LSSI-CE, Muntrume Motorsport habilita este canal directo para solicitar la retirada de cualquier setup (<code>.sto</code>, <code>.svm</code>, <code>.json</code>), imagen, captura o enlace que infrinja derechos de autor, marcas registradas o privacidad.</p>
+        <p><strong>Contacto directo:</strong> <a href="mailto:legal@muntru.me?subject=Solicitud%20de%20retirada%20DSA%20-%20muntru.me">legal@muntru.me</a> (<code>[EMAIL DE CONTACTO]</code>)</p>
+
+        <h2>2. Información necesaria para tramitar la solicitud</h2>
+        <ul>
+          <li><strong>URL exacta</strong> o identificador del contenido o archivo afectado.</li>
+          <li><strong>Motivo motivado</strong> de la ilicitud o infracción de derechos (propiedad intelectual, marca, privacidad o uso no autorizado).</li>
+          <li><strong>Identificación del solicitante</strong> (nombre/razón social y correo de contacto) y declaración de buena fe de que la información facilitada es exacta.</li>
+        </ul>
+
+        <h2>3. Plazo de respuesta y actuación</h2>
+        <p>Confirmaremos la recepción de tu aviso sin dilación indebida y resolveremos la retirada o restricción de acceso en un plazo máximo de <strong>48 horas laborables</strong> tras verificar la solicitud. Para retiradas rápidas de fotografías de galería también está disponible <a href="/remove-image/">muntru.me/remove-image</a>.</p>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .legal-prose { display: grid; gap: 16px; color: var(--fg-2, #cbd5e1); line-height: 1.72; }
+  .legal-prose h2 { margin: 14px 0 2px; font-size: 1.12rem; color: var(--fg, #f8fafc); }
+  .legal-prose ul { padding-left: 20px; display: grid; gap: 8px; }
+  .legal-prose a { color: #34d399; text-decoration: underline; }
+  .legal-prose code { padding: 2px 6px; border-radius: 5px; background: rgba(255,255,255,0.06); color: #e2e8f0; font-size: 0.9em; }
+</style>
