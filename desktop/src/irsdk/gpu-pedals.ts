@@ -91,7 +91,7 @@ export class GpuPedalsEngine {
 
   private initContainer(container: HTMLElement) {
     const dpr = Math.min(2, typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1);
-    container.innerHTML = `<canvas data-mmt-pedals-canvas width="${332 * dpr}" height="${82 * dpr}" style="width:332px;height:82px;background:rgba(9,11,15,0.9);border:1px solid rgba(255,255,255,0.12);border-radius:4px;display:block;"></canvas>`;
+    container.innerHTML = `<canvas data-mmt-pedals-canvas width="${332 * dpr}" height="${82 * dpr}" style="width:332px;height:82px;max-width:100%;background:rgba(9,12,18,0.94);border:1px solid rgba(255,255,255,0.12);border-radius:8px;display:block;"></canvas>`;
 
     const canvas = container.querySelector("[data-mmt-pedals-canvas]") as HTMLCanvasElement;
     const ctx = canvas.getContext("2d");
@@ -99,7 +99,7 @@ export class GpuPedalsEngine {
       ctx.scale(dpr, dpr);
     }
 
-    const cap = 160;
+    const cap = 180;
     const refs = {
       canvas,
       ctx,
@@ -162,19 +162,23 @@ export class GpuPedalsEngine {
 
     ctx.clearRect(0, 0, 332, 82);
 
-    // 1. Área de trazas nítidas 280x82 (192x74, x: 4..196, y: 4..78) con guías 25/50/75%
-    const traceX = 4;
-    const traceY = 4;
-    const traceW = 192;
-    const traceH = 74;
+    // 1. Área de trazas suavizadas HiDPI (x: 6..196, y: 6..76) con guías sutiles 25/50/75%
+    const traceX = 6;
+    const traceY = 6;
+    const traceW = 190;
+    const traceH = 70;
     const absAlert = Boolean(sample.absActive);
-    const brakeColor = absAlert ? "#facc15" : "#ef4444";
-    const brakeFill = absAlert ? "rgba(250, 204, 21, 0.28)" : "rgba(239, 68, 68, 0.18)";
+    const brakeColor = "#ef4444";
 
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.1)";
+    ctx.save();
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+
+    // Guías horizontales finas y limpias (sin rejilla de puntos)
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.065)";
     ctx.lineWidth = 1;
     for (const pct of [0.25, 0.5, 0.75]) {
-      const gy = traceY + traceH * (1 - pct);
+      const gy = Math.round(traceY + traceH * (1 - pct)) + 0.5;
       ctx.beginPath();
       ctx.moveTo(traceX, gy);
       ctx.lineTo(traceX + traceW, gy);
@@ -186,12 +190,41 @@ export class GpuPedalsEngine {
       const step = traceW / (cap - 1);
       const startX = traceX + traceW - (len - 1) * step;
       const oldest = refs.ringCount < cap ? 0 : refs.ringHead;
+      const baseLineY = traceY + traceH - 1;
+
+      const traceSmoothPath = (ring: Float32Array, closeForFill: boolean) => {
+        const yAt = (i: number) => {
+          const idx = (oldest + i) % cap;
+          return baseLineY - ring[idx] * (traceH - 3);
+        };
+        ctx.beginPath();
+        if (closeForFill) {
+          ctx.moveTo(startX, baseLineY);
+          ctx.lineTo(startX, yAt(0));
+        } else {
+          ctx.moveTo(startX, yAt(0));
+        }
+        for (let i = 1; i < len - 1; i++) {
+          const x0 = startX + i * step;
+          const y0 = yAt(i);
+          const x1 = startX + (i + 1) * step;
+          const y1 = yAt(i + 1);
+          ctx.quadraticCurveTo(x0, y0, (x0 + x1) * 0.5, (y0 + y1) * 0.5);
+        }
+        const lastX = startX + (len - 1) * step;
+        const lastY = yAt(len - 1);
+        ctx.lineTo(lastX, lastY);
+        if (closeForFill) {
+          ctx.lineTo(lastX, baseLineY);
+          ctx.closePath();
+        }
+      };
 
       // Ghost Compare dashed lines (1.5s ahead best-lap reference)
       if (sample.ghostEnabled) {
         ctx.save();
         ctx.setLineDash([3, 3]);
-        ctx.lineWidth = 1.5;
+        ctx.lineWidth = 1.4;
 
         ctx.strokeStyle = "rgba(239, 68, 68, 0.45)";
         ctx.beginPath();
@@ -200,7 +233,7 @@ export class GpuPedalsEngine {
           const idx = (oldest + i) % cap;
           if (!refs.gValidRing[idx]) continue;
           const x = startX + i * step;
-          const y = traceY + traceH - 1 - refs.gBrkRing[idx] * (traceH - 2);
+          const y = baseLineY - refs.gBrkRing[idx] * (traceH - 3);
           if (!startedBrk) { ctx.moveTo(x, y); startedBrk = true; }
           else ctx.lineTo(x, y);
         }
@@ -213,7 +246,7 @@ export class GpuPedalsEngine {
           const idx = (oldest + i) % cap;
           if (!refs.gValidRing[idx]) continue;
           const x = startX + i * step;
-          const y = traceY + traceH - 1 - refs.gThrRing[idx] * (traceH - 2);
+          const y = baseLineY - refs.gThrRing[idx] * (traceH - 3);
           if (!startedThr) { ctx.moveTo(x, y); startedThr = true; }
           else ctx.lineTo(x, y);
         }
@@ -221,82 +254,49 @@ export class GpuPedalsEngine {
         ctx.restore();
       }
 
-      // Steering angle trace (Kapps-style cyan center-line)
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.72)";
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      for (let i = 0; i < len; i++) {
-        const idx = (oldest + i) % cap;
-        const x = startX + i * step;
-        const y = traceY + traceH - 1 - refs.steerRing[idx] * (traceH - 2);
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
+      // Steering angle trace (subtle cyan smooth curve)
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+      ctx.lineWidth = 1.25;
+      traceSmoothPath(refs.steerRing, false);
       ctx.stroke();
 
-      // Clutch (#3b82f6, 2px)
-      ctx.strokeStyle = "#3b82f6";
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      for (let i = 0; i < len; i++) {
-        const idx = (oldest + i) % cap;
-        const x = startX + i * step;
-        const y = traceY + traceH - 1 - refs.cltRing[idx] * (traceH - 2);
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+      // Clutch (#3b82f6, only visible when pressed)
+      if (clt > 0.01) {
+        ctx.strokeStyle = "#3b82f6";
+        ctx.lineWidth = 1.6;
+        traceSmoothPath(refs.cltRing, false);
+        ctx.stroke();
       }
-      ctx.stroke();
 
-      // Brake (#ef4444 normal, #facc15 bright yellow on ABS/LOCK)
-      ctx.beginPath();
-      ctx.moveTo(startX, traceY + traceH - 1);
-      for (let i = 0; i < len; i++) {
-        const idx = (oldest + i) % cap;
-        ctx.lineTo(startX + i * step, traceY + traceH - 1 - refs.brkRing[idx] * (traceH - 2));
-      }
-      ctx.lineTo(startX + (len - 1) * step, traceY + traceH - 1);
-      ctx.closePath();
-      ctx.fillStyle = brakeFill;
-      ctx.fill();
-
-      ctx.strokeStyle = brakeColor;
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      for (let i = 0; i < len; i++) {
-        const idx = (oldest + i) % cap;
-        const x = startX + i * step;
-        const y = traceY + traceH - 1 - refs.brkRing[idx] * (traceH - 2);
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-
-      // Throttle (#10b981, 2px + soft gradient fill)
-      ctx.beginPath();
-      ctx.moveTo(startX, traceY + traceH - 1);
-      for (let i = 0; i < len; i++) {
-        const idx = (oldest + i) % cap;
-        ctx.lineTo(startX + i * step, traceY + traceH - 1 - refs.thrRing[idx] * (traceH - 2));
-      }
-      ctx.lineTo(startX + (len - 1) * step, traceY + traceH - 1);
-      ctx.closePath();
-      ctx.fillStyle = "rgba(16, 185, 129, 0.16)";
+      // Throttle (#10b981 smooth curve + vertical emerald gradient)
+      const thrGrad = ctx.createLinearGradient(0, traceY, 0, baseLineY);
+      thrGrad.addColorStop(0, "rgba(16, 185, 129, 0.24)");
+      thrGrad.addColorStop(1, "rgba(16, 185, 129, 0.01)");
+      traceSmoothPath(refs.thrRing, true);
+      ctx.fillStyle = thrGrad;
       ctx.fill();
 
       ctx.strokeStyle = "#10b981";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      for (let i = 0; i < len; i++) {
-        const idx = (oldest + i) % cap;
-        const x = startX + i * step;
-        const y = traceY + traceH - 1 - refs.thrRing[idx] * (traceH - 2);
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
+      ctx.lineWidth = 2.1;
+      traceSmoothPath(refs.thrRing, false);
+      ctx.stroke();
+
+      // Brake ON TOP (#ef4444 vivid smooth curve + rich crimson gradient for crystal-clear trail braking)
+      const brkGrad = ctx.createLinearGradient(0, traceY, 0, baseLineY);
+      brkGrad.addColorStop(0, absAlert ? "rgba(250, 204, 21, 0.34)" : "rgba(239, 68, 68, 0.36)");
+      brkGrad.addColorStop(1, "rgba(239, 68, 68, 0.02)");
+      traceSmoothPath(refs.brkRing, true);
+      ctx.fillStyle = brkGrad;
+      ctx.fill();
+
+      ctx.strokeStyle = brakeColor;
+      ctx.lineWidth = 2.6;
+      traceSmoothPath(refs.brkRing, false);
       ctx.stroke();
     }
+    ctx.restore();
 
-    // 2. 3 Barras verticales instantáneas (x: 204..248) con % debajo + Badge ABS / LOCK en amarillo
+    // 2. 3 Barras verticales redondeadas (x: 204..248) con % debajo + Badge ABS discreto
     const barY = absAlert ? 18 : 6;
     const barH = absAlert ? 44 : 56;
     const bars: Array<{ x: number; val: number; color: string }> = [
@@ -308,18 +308,24 @@ export class GpuPedalsEngine {
     ctx.textBaseline = "middle";
     if (absAlert) {
       ctx.fillStyle = "#facc15";
-      ctx.fillRect(202, 4, 72, 11);
+      ctx.beginPath();
+      ctx.roundRect(203, 4, 44, 11, 3);
+      ctx.fill();
       ctx.fillStyle = "#090b0f";
       ctx.font = "900 8px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
-      ctx.fillText("ABS / LOCK", 238, 10);
+      ctx.fillText("ABS", 225, 10);
     }
     for (const b of bars) {
-      ctx.fillStyle = "rgba(255, 255, 255, 0.12)";
-      ctx.fillRect(b.x, barY, 9, barH);
-      const fillH = Math.round(b.val * barH);
-      if (fillH > 0) {
+      ctx.fillStyle = "rgba(255, 255, 255, 0.10)";
+      ctx.beginPath();
+      ctx.roundRect(b.x, barY, 9, barH, 3);
+      ctx.fill();
+      const fillH = Math.max(0, b.val * barH);
+      if (fillH > 0.5) {
         ctx.fillStyle = b.color;
-        ctx.fillRect(b.x, barY + barH - fillH, 9, fillH);
+        ctx.beginPath();
+        ctx.roundRect(b.x, barY + barH - fillH, 9, fillH, 3);
+        ctx.fill();
       }
       ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
       ctx.font = "700 8px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";

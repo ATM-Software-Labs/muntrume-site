@@ -175,14 +175,14 @@ const OVERLAYS: OverlayItem[] = [
                 </div>
               </div>
 
-              <!-- 6. INPUTS & DELTA (Renderers reales) -->
+              <!-- 6. INPUTS & DELTA (Renderers reales 60 FPS) -->
               <div class="ov-mount" data-ov-view="inputs" hidden>
                 <div class="ov-inputs-stack">
-                  <div class="mmt-web-hud-box" style="width:260px;height:26px;">
+                  <div class="mmt-web-hud-box mmt-web-hud-box--transparent" style="width:260px;height:26px;">
                     <canvas id="mmtWebDelta" width="260" height="26" style="width:260px;height:26px;display:block;"></canvas>
                   </div>
-                  <div class="mmt-web-hud-box mmt-web-hud-box--transparent" style="width:300px;height:90px;">
-                    <div id="mmtWebPedals" style="width:300px;height:90px;"></div>
+                  <div class="mmt-web-hud-box mmt-web-hud-box--transparent" style="width:332px;height:82px;max-width:100%;">
+                    <div id="mmtWebPedals" style="width:332px;height:82px;max-width:100%;"></div>
                   </div>
                 </div>
               </div>
@@ -337,15 +337,13 @@ const OVERLAYS: OverlayItem[] = [
 
     .ov-main { display: grid; gap: 16px; min-width: 0; }
 
-    /* Escenario HUD oscuro translúcido de cabina (siempre legible en Dark y Light) */
+    /* Escenario HUD oscuro translúcido limpio (sin rejilla de puntos ni bloques) */
     .ov-stage {
       border-radius: 16px;
       border: 1px solid var(--r-line, #1F2926);
-      background: #070b11;
-      background-image:
-        radial-gradient(480px circle at 50% 42%, rgba(16, 185, 129, 0.13), transparent 68%),
-        radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px);
-      background-size: 100% 100%, 24px 24px;
+      background:
+        radial-gradient(520px circle at 50% 42%, rgba(16, 185, 129, 0.12), transparent 68%),
+        linear-gradient(180deg, #090d14 0%, #06090e 100%);
       overflow: hidden;
       box-shadow: 0 18px 46px rgba(0, 0, 0, 0.28);
     }

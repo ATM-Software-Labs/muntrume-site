@@ -100,29 +100,9 @@ export function initMmtWebOverlays(): void {
       case "fuel":
         if (elFuel) renderFuelWidget(elFuel, state);
         break;
-      case "inputs": {
-        const phase = tickCount * 0.14;
-        const wave = Math.sin(phase);
-        const throttle = wave > -0.25 ? Math.min(1, 0.72 + wave * 0.34) : 0;
-        const brake = wave <= -0.25 ? Math.min(1, (-wave - 0.18) * 1.15) : 0;
-        const deltaSec = Math.sin(phase * 0.35) * 0.48;
-        if (elDelta) {
-          renderLiveDeltaCanvas(elDelta, deltaSec, true);
-        }
-        if (elPedals) {
-          renderGpuPedalsWidget(elPedals, {
-            throttle,
-            brake,
-            clutch: 0,
-            steering: Math.sin(phase * 0.7) * 0.45,
-            absActive: brake > 0.78,
-            speedKmh: Math.round(135 + throttle * 125 - brake * 65),
-            gear: throttle > 0.8 ? 5 : brake > 0.4 ? 3 : 4,
-            rpm: Math.round(4200 + throttle * 3800),
-          });
-        }
+      case "inputs":
+        // Inputs & Delta are driven at smooth 60 FPS in stepInputs60fps()
         break;
-      }
       case "radar": {
         // Cycle realistic proximity states (Left, Right, 3-Wide) so visitors see real alerts
         const cycle = Math.floor(tickCount / 18) % 3;
@@ -212,7 +192,94 @@ export function initMmtWebOverlays(): void {
     });
   });
 
-  // Initial render + 12 Hz live update loop matching MMT Sync telemetry tick
+  // Realistic 60 FPS cornering & trail-braking telemetry loop for Inputs & Delta
+  const inputsStartMs = performance.now();
+  function sampleRealisticCorner(nowMs: number) {
+    // 5.5-second realistic GT3 corner cycle: straight -> threshold brake -> smooth trail braking -> apex -> exit
+    const u = ((nowMs - inputsStartMs) % 5500) / 5500;
+    let throttle = 0;
+    let brake = 0;
+    let steering = 0;
+    let speedKmh = 210;
+    let gear = 4;
+
+    if (u < 0.24) {
+      // Full throttle straight
+      const k = u / 0.24;
+      throttle = 1.0;
+      brake = 0;
+      steering = Math.sin(k * Math.PI) * 0.04;
+      speedKmh = 225 + k * 34;
+      gear = k > 0.55 ? 6 : 5;
+    } else if (u < 0.32) {
+      // Sharp threshold braking hit (0 -> 94%)
+      const k = (u - 0.24) / 0.08;
+      throttle = Math.max(0, 1 - k * 3.5);
+      brake = Math.pow(Math.sin(k * (Math.PI / 2)), 0.7) * 0.94;
+      steering = k * 0.14;
+      speedKmh = 259 - k * 48;
+      gear = k > 0.55 ? 4 : 5;
+    } else if (u < 0.64) {
+      // Smooth concave trail-braking release (94% -> 0%) while turning into apex
+      const k = (u - 0.32) / 0.32;
+      throttle = 0;
+      brake = 0.94 * Math.pow(1 - k, 1.85);
+      steering = 0.14 + Math.sin(k * Math.PI * 0.85) * 0.95;
+      speedKmh = 211 - k * 95;
+      gear = k < 0.35 ? 4 : k < 0.72 ? 3 : 2;
+    } else if (u < 0.72) {
+      // Apex rotation & smooth throttle pickup
+      const k = (u - 0.64) / 0.08;
+      throttle = k * 0.38;
+      brake = 0;
+      steering = 1.05 - k * 0.22;
+      speedKmh = 116 + k * 14;
+      gear = 2;
+    } else {
+      // Progressive corner exit acceleration (38% -> 100%)
+      const k = (u - 0.72) / 0.28;
+      throttle = Math.min(1, 0.38 + Math.pow(k, 0.75) * 0.65);
+      brake = 0;
+      steering = 0.83 * Math.pow(1 - k, 1.4);
+      speedKmh = 130 + k * 95;
+      gear = k < 0.3 ? 3 : k < 0.7 ? 4 : 5;
+    }
+
+    const deltaSec = -0.32 + Math.sin(u * Math.PI * 2) * 0.26;
+    return {
+      throttle,
+      brake,
+      steering,
+      speedKmh: Math.round(speedKmh),
+      gear,
+      deltaSec,
+      absActive: brake > 0.84,
+      rpm: Math.round(4100 + throttle * 3900),
+    };
+  }
+
+  function tickInputs60fps(nowMs: number): void {
+    if (activeId === "inputs") {
+      const s = sampleRealisticCorner(nowMs);
+      if (elDelta) renderLiveDeltaCanvas(elDelta, s.deltaSec, true);
+      if (elPedals) {
+        renderGpuPedalsWidget(elPedals, {
+          throttle: s.throttle,
+          brake: s.brake,
+          clutch: 0,
+          steering: s.steering,
+          absActive: s.absActive,
+          speedKmh: s.speedKmh,
+          gear: s.gear,
+          rpm: s.rpm,
+        });
+      }
+    }
+    window.requestAnimationFrame(tickInputs60fps);
+  }
+
+  // Initial render + 12 Hz telemetry tick + 60 FPS smooth pedals loop
   stepTelemetry();
   window.setInterval(stepTelemetry, 85);
+  window.requestAnimationFrame(tickInputs60fps);
 }
