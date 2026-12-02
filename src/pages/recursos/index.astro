@@ -8,9 +8,10 @@ const groups = [
     id: "competicion",
     kicker: "Competición y Paddock",
     title: "Calendario, Circuitos y Galería",
-    desc: "Planificación de temporada 2026 S4, contenido de iRacing, series oficiales y material visual en pista.",
+    desc: "Planificación de temporada 2026 S4, contenido de iRacing, series oficiales, identidad de marca y material visual.",
     links: [
-      { href: `${BASE}/paddock/`, label: "Paddock", desc: "Centro de actividad y actualidad del equipo" },
+      { href: `${BASE}/paddock/`, label: "Paddock", desc: "Centro de actividad, canales y Paddock Pass" },
+      { href: `${BASE}/paddock/marca/`, label: "Identidad Visual & Brand Kit", desc: "Logotipos oficiales, paleta y guías de marca MMT" },
       { href: `${BASE}/calendar/`, label: "Calendario 2026 S4", desc: "12 semanas de temporada y Participation Credits" },
       { href: `${BASE}/calendar/content/`, label: "Mi Contenido (Coches y Circuitos)", desc: "Gestor visual de contenido propio en iRacing" },
       { href: `${BASE}/calendar/special-events/`, label: "Special Events 2026", desc: "Calendario de pruebas de resistencia 24h y 12h" },
@@ -24,44 +25,50 @@ const groups = [
   {
     id: "escuderia",
     kicker: "Escudería y Comunidad",
-    title: "Pilotos, Prensa y Soporte",
-    desc: "Historia del equipo, logros, comunicaciones oficiales, foro técnico y centro de ayuda.",
+    title: "Pilotos, Logros, Prensa y Soporte",
+    desc: "Historia del equipo, logros, recompensas, foro técnico, comunicaciones oficiales y tickets de ayuda.",
     links: [
       { href: `${BASE}/pilotos/`, label: "Plantilla de Pilotos", desc: "Perfiles oficiales, licencias e iRating" },
       { href: `${BASE}/logros/`, label: "Logros e Insignias (108)", desc: "Hitos de resistencia, podio y trayectoria" },
+      { href: `${BASE}/rewards/`, label: "Recompensas y Ventajas", desc: "Beneficios y objetivos de la escudería" },
       { href: `${BASE}/about/`, label: "Quiénes somos", desc: "Método de ingeniería de Muntrume Motorsport" },
       { href: `${BASE}/noticias/`, label: "Sala de prensa", desc: "Crónicas de carrera y despachos de motor" },
       { href: `${BASE}/communications/`, label: "Comunicaciones", desc: "Anuncios y comunicados de la escudería" },
       { href: "https://forum.muntru.me/", label: "Foro técnico (forum.muntru.me)", desc: "Debate de telemetría, setups y comunidad" },
-      { href: "https://support.muntru.me/", label: "Centro de Ayuda y Soporte", desc: "Guías de resolución y tickets de soporte" },
+      { href: "https://support.muntru.me/", label: "Centro de Ayuda y Soporte", desc: "Guías de resolución y soporte técnico" },
+      { href: `${BASE}/support/new/`, label: "Abrir Ticket de Soporte", desc: "Crear una nueva consulta técnica" },
+      { href: `${BASE}/support/requests/`, label: "Mis Solicitudes de Soporte", desc: "Seguimiento de tickets abiertos" },
       { href: `${BASE}/contact/`, label: "Contacto", desc: "Formulario directo con el equipo" },
     ],
   },
   {
     id: "ingenieria",
-    kicker: "Ingeniería y Herramientas",
-    title: "Ecosistema Técnico MMT",
-    desc: "Setups, telemetría en vivo, estudio local de diseños y documentación oficial.",
+    kicker: "Herramientas e Ingeniería",
+    title: "Software, Overlays y Documentación",
+    desc: "Setups, telemetría 60 Hz, estudio local de diseños, biblioteca de marcas y documentación técnica.",
     links: [
       { href: `${BASE}/garage/`, label: "Setup Vault (.sto)", desc: "Repositorio de setups por categoría y circuito" },
       { href: `${BASE}/setup-builder/`, label: "Setup Builder", desc: "Organizador y diagnóstico de configuración" },
-      { href: `${BASE}/app/`, label: "MMT Sync (App Desktop)", desc: "Sincronización de setups y HUD 60 Hz" },
+      { href: `${BASE}/app/`, label: "MMT Sync (App Desktop)", desc: "Sincronización de setups, HUD 60 Hz y Calculadora Fuel" },
       { href: `${BASE}/app/avanzado/`, label: "MMT Sync · Opciones Avanzadas", desc: "Puente local 127.0.0.1, iRSDK solo lectura y SmartScreen" },
       { href: `${BASE}/app/install/`, label: "Instalar MMT Sync", desc: "Guía paso a paso para Windows 10/11" },
       { href: `${BASE}/app/mobile/`, label: "MMT Pocket (Móvil PWA)", desc: "Companion móvil sincronizado con tu PC" },
-      { href: `${BASE}/overlay/`, label: "MMT Sync Overlays", desc: "Vista previa interactiva de los 8 módulos HUD" },
+      { href: `${BASE}/overlay/`, label: "MMT Sync Overlays (Web)", desc: "Los 8 overlays reales de la app en movimiento" },
+      { href: `${BASE}/overlay/brands/`, label: "Biblioteca SVG de Fabricantes", desc: "Insignias verificadas en modos Original, Blanco y Negro" },
       { href: "https://skins.muntru.me/", label: "Skins Studio (2D/3D)", desc: "Editor local-first con IndexedDB para liveries" },
       { href: "https://ai.muntru.me/", label: "Muntrume AI", desc: "Copiloto de estrategia, combustible y stints" },
-      { href: "https://docs.muntru.me/", label: "Documentación (docs.muntru.me)", desc: "Manuales técnicos de MMT Sync y ecosistema" },
+      { href: `${BASE}/ai-docs/`, label: "Documentación Técnica (AI Docs)", desc: "Modelos, artefactos, API, MMT Sync y seguridad" },
+      { href: `${BASE}/ai-docs/mmt-sync/`, label: "Guía Técnica MMT Sync", desc: "Referencia de arquitectura y protocolos" },
     ],
   },
   {
     id: "legal",
     kicker: "Cuenta y Cumplimiento",
-    title: "Acceso, Preferencias y Legal",
-    desc: "Gestión de cuenta de piloto, vinculación de app, preferencias de correo y marco legal UE/España.",
+    title: "Acceso, Ajustes y Marco Legal",
+    desc: "Gestión de cuenta de piloto, vinculación de app, preferencias y cumplimiento normativo UE/España.",
     links: [
       { href: `${BASE}/login/`, label: "Acceso piloto", desc: "Inicio de sesión unificado en .muntru.me" },
+      { href: `${BASE}/settings/`, label: "Configuración de Cuenta", desc: "Perfil, preferencias y opciones de piloto" },
       { href: `${BASE}/app/vincular/`, label: "Vincular App / Sync", desc: "Enlaza MMT Sync con tu perfil de piloto" },
       { href: `${BASE}/email-preferences/`, label: "Preferencias de email", desc: "Controla las notificaciones que recibes" },
       { href: `${BASE}/aviso-legal/`, label: "Aviso Legal (LSSI-CE)", desc: "Identificación del titular y propiedad intelectual" },
@@ -69,6 +76,7 @@ const groups = [
       { href: `${BASE}/terminos/`, label: "Términos de Uso", desc: "Condiciones de uso y descargo de responsabilidad" },
       { href: `${BASE}/cookies/`, label: "Política de Cookies", desc: "Detalle de cookies técnicas y preferencias" },
       { href: `${BASE}/retirada/`, label: "Canal de Retirada (DSA)", desc: "Notificación y retirada de contenido" },
+      { href: `${BASE}/legal/retirada/`, label: "Formulario DMCA / Media Wire", desc: "Despublicación inmediata de artículos referenciados" },
       { href: `${BASE}/remove-image/`, label: "Retirar imagen", desc: "Solicitud directa de retirada de fotografías" },
       { href: `${BASE}/legal/fuentes/`, label: "Fuentes RSS", desc: "Atribución de fuentes informativas" },
     ],
@@ -80,16 +88,16 @@ const totalRoutes = groups.reduce((acc, g) => acc + g.links.length, 0);
 
 <Layout
   title="Directorio y Recursos · Muntrume Motorsport"
-  description="Mapa ordenado de todas las secciones, herramientas, paddock, comunidad y enlaces legales del ecosistema Muntrume Motorsport."
+  description="Mapa completo y ordenado de todas las secciones, herramientas, paddock, comunidad y enlaces legales del ecosistema Muntrume Motorsport."
   canonical="https://muntru.me/recursos/"
 >
   <section class="rec-page">
     <div class="r-wrap rec-wrap">
       <header class="rec-head">
-        <span class="rec-kicker">Mapa del ecosistema · {totalRoutes} rutas verificadas</span>
+        <span class="rec-kicker">Mapa del sitio · {totalRoutes} rutas activas</span>
         <h1 class="rec-title">Directorio y Recursos</h1>
         <p class="rec-lead">
-          Acceso directo y ordenado a todas las subpáginas de competición, paddock, ingeniería, comunidad y cumplimiento legal de Muntrume Motorsport.
+          Acceso directo y ordenado a todas las páginas y subpáginas de competición, paddock, ingeniería, comunidad y cumplimiento legal de Muntrume Motorsport.
         </p>
 
         <div class="rec-filters" role="group" aria-label="Filtrar categoría de recursos">

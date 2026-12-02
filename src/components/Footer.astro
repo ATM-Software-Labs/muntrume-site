@@ -6,12 +6,12 @@ const BASE = "https://muntru.me";
 <footer class="mmt-footer" id="mmtEcosystemFooter">
   <div class="mmt-footer__inner">
     <div class="mmt-footer__cols">
-      <!-- COL 1: MARCA, API STATUS & DISCLAIMER -->
+      <!-- COL 1: MUNTRUME MOTORSPORT (Identidad, API Status & Disclaimer) -->
       <div class="mmt-footer__col">
         <div class="mmt-footer__brand-row">
           <a class="mmt-footer__brand" href={`${BASE}/`}>
             <img src="/assets/img/logo-64.webp" width="24" height="24" alt="" loading="lazy" decoding="async" />
-            <span>MUNTRUME MOTORSPORT</span>
+            <span>Muntrume Motorsport</span>
           </a>
           <span class="mmt-footer__status" id="mmtFooterApiStatus" title="Estado de conexión con api.muntru.me">
             <span class="mmt-footer__dot" aria-hidden="true"></span>
@@ -26,45 +26,52 @@ const BASE = "https://muntru.me";
         </p>
       </div>
 
-      <!-- COL 2: ECOSISTEMA -->
+      <!-- COL 2: HERRAMIENTAS & SOFTWARE -->
       <div class="mmt-footer__col">
-        <h3 class="mmt-footer__heading">Ecosistema</h3>
+        <h3 class="mmt-footer__heading">Herramientas &amp; Software</h3>
         <ul class="mmt-footer__list">
           <li><a href={`${BASE}/garage/`}>Setup Vault (.sto)</a></li>
           <li><a href={`${BASE}/app/`}>MMT Sync (App)</a></li>
           <li><a href={`${BASE}/overlay/`}>Overlays 60 Hz</a></li>
-          <li><a href="https://skins.muntru.me/">Skins Studio (2D/3D)</a></li>
           <li><a href="https://ai.muntru.me/">Muntrume AI</a></li>
+          <li><a href="https://skins.muntru.me/">Skins Studio (2D/3D)</a></li>
+          <li><a href={`${BASE}/app/#compStratCard`}>Calculadora Fuel</a></li>
+          <li><a href={`${BASE}/app/mobile/`}>MMT Pocket (Móvil)</a></li>
           <li><a href="https://docs.muntru.me/">Documentación</a></li>
         </ul>
       </div>
 
-      <!-- COL 3: PADDOCK Y ESCUDERÍA -->
+      <!-- COL 3: ESCUDERÍA & COMPETICIÓN -->
       <div class="mmt-footer__col">
-        <h3 class="mmt-footer__heading">Paddock y Escudería</h3>
+        <h3 class="mmt-footer__heading">Escudería &amp; Competición</h3>
         <ul class="mmt-footer__list">
           <li><a href={`${BASE}/pilotos/`}>Plantilla de Pilotos</a></li>
           <li><a href={`${BASE}/calendar/`}>Calendario 2026 S4</a></li>
           <li><a href={`${BASE}/paddock/`}>Paddock y Galería</a></li>
+          <li><a href={`${BASE}/albums/`}>Álbumes de Coches</a></li>
+          <li><a href={`${BASE}/logros/`}>Logros e Insignias</a></li>
           <li><a href={`${BASE}/wallpapers/`}>Wallpapers 4K</a></li>
-          <li><a href={`${BASE}/noticias/`}>Sala de prensa</a></li>
+          <li><a href={`${BASE}/noticias/`}>Sala de Prensa</a></li>
           <li><a href={`${BASE}/recursos/`}>Directorio completo →</a></li>
         </ul>
       </div>
 
-      <!-- COL 4: LEGAL Y SOPORTE (ESPAÑA / UE) -->
+      <!-- COL 4: LEGAL & SOPORTE -->
       <div class="mmt-footer__col">
-        <h3 class="mmt-footer__heading">Legal y Soporte</h3>
+        <h3 class="mmt-footer__heading">Legal &amp; Soporte</h3>
         <ul class="mmt-footer__list">
           <li><a href="https://support.muntru.me/">Centro de Ayuda</a></li>
+          <li><a href="https://forum.muntru.me/">Foro técnico</a></li>
+          <li><a href={`${BASE}/contact/`}>Contacto</a></li>
           <li><a href={`${BASE}/aviso-legal/`}>Aviso Legal (LSSI-CE)</a></li>
           <li><a href={`${BASE}/privacidad/`}>Privacidad &amp; EU AI Act</a></li>
           <li><a href={`${BASE}/terminos/`}>Términos de Uso</a></li>
-          <li><a href={`${BASE}/retirada/`}>Canal de Retirada (DSA)</a></li>
-          <li><a href={`${BASE}/cookies/`}>Política de Cookies</a></li>
+          <li><a href={`${BASE}/retirada/`}>Canal Retirada (DSA)</a></li>
           <li>
+            <a href={`${BASE}/cookies/`}>Cookies</a>
+            &nbsp;·&nbsp;
             <button type="button" class="mmt-footer__cookie-btn" onclick="window.mmtOpenCookieSettings && window.mmtOpenCookieSettings()">
-              Configurar cookies
+              Configurar
             </button>
           </li>
         </ul>
@@ -74,9 +81,9 @@ const BASE = "https://muntru.me";
     <div class="mmt-footer__bottom">
       <span>© {year} Muntrume Motorsport · Sant Andreu, Barcelona</span>
       <span>
-        <a href={`${BASE}/contact/`}>Contacto</a>
+        <a href={`${BASE}/paddock/marca/`}>Identidad &amp; Marca</a>
         &nbsp;·&nbsp;
-        <a href="https://forum.muntru.me/">Foro</a>
+        <a href={`${BASE}/rewards/`}>Recompensas</a>
         &nbsp;·&nbsp;
         <a href="https://discord.gg/ehX6B8JUtE" target="_blank" rel="noopener noreferrer">Discord</a>
         &nbsp;·&nbsp;
@@ -183,8 +190,8 @@ const BASE = "https://muntru.me";
   }
   .mmt-footer__cols {
     display: grid;
-    grid-template-columns: 1.5fr 1fr 1fr 1fr;
-    gap: 26px;
+    grid-template-columns: 1.45fr 1fr 1fr 1fr;
+    gap: 24px;
   }
   .mmt-footer__col {
     display: flex;
@@ -203,8 +210,7 @@ const BASE = "https://muntru.me";
     gap: 9px;
     color: var(--r-text, #f8fafc);
     font-weight: 800;
-    font-size: 13.5px;
-    letter-spacing: 0.05em;
+    font-size: 14px;
     text-decoration: none;
   }
   .mmt-footer__brand img { border-radius: 6px; }
@@ -234,14 +240,12 @@ const BASE = "https://muntru.me";
     border-radius: 4px;
     color: var(--r-text, #cbd5e1);
   }
-  .mmt-footer__disclaimer { margin: 2px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--r-muted, #64748b); opacity: 0.85; max-width: 44ch; }
+  .mmt-footer__disclaimer { margin: 2px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--r-muted, #64748b); opacity: 0.88; max-width: 44ch; }
   .mmt-footer__disclaimer strong { color: var(--r-text, #94a3b8); font-weight: 600; }
   .mmt-footer__heading {
     margin: 0 0 2px;
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
     color: var(--r-text, #e2e8f0);
   }
   .mmt-footer__list {
