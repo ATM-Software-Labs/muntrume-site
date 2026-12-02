@@ -1,5 +1,5 @@
-import type { IrsdkComputedState } from "./types";
-import { resolveTrackPolygon, samplePolygonAtPct } from "./track-paths";
+import type { Driver, IrsdkComputedState } from "./types";
+import { buildSmoothClosedTrackPoints, resolveTrackPolygon } from "./track-paths";
 
 export interface ProximityStatus {
   leftActive: boolean;
@@ -174,82 +174,95 @@ export function renderMirrorProximityWings(container: HTMLElement, state: IrsdkC
   }
 }
 
+const TRACKMAP_MMT_RE = /\b(mmt|muntrume)\b/i;
+
+function isTrackMapTeammate(drv: Driver, myDrv?: Driver): boolean {
+  if (myDrv && myDrv.teamId > 0 && drv.teamId > 0 && drv.teamId === myDrv.teamId) return true;
+  if (TRACKMAP_MMT_RE.test(drv.teamName || "") || TRACKMAP_MMT_RE.test(drv.userName || "")) return true;
+  return false;
+}
+
 /**
- * Renders the clean 2D <canvas> Track Map with 3px sector-colored trace and 4px car dots (Prompt 110).
+ * Renders the crisp, DPR-scaled 2D <canvas> Track Map with smooth closed geometry,
+ * aspect-preserving padding, and clear distinction for own car, MMT teammates, class leaders, and traffic.
  */
 export function renderLiveTrackMapCanvas(canvas: HTMLCanvasElement, state: IrsdkComputedState | null): void {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
-  const w = canvas.width;
-  const h = canvas.height;
-  ctx.clearRect(0, 0, w, h);
 
-  const cx = w / 2;
-  const cy = h / 2;
-  const rx = w * 0.4;
-  const ry = h * 0.37;
+  const dpr = Math.min(typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1, 2);
+  const w = Math.max(64, Math.round(canvas.clientWidth || Number(canvas.getAttribute("width")) || 184));
+  const h = Math.max(48, Math.round(canvas.clientHeight || Number(canvas.getAttribute("height")) || 136));
+  const targetW = Math.round(w * dpr);
+  const targetH = Math.round(h * dpr);
+  if (canvas.width !== targetW || canvas.height !== targetH) {
+    canvas.width = targetW;
+    canvas.height = targetH;
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
 
   const trackName = state?.session.weekendInfo?.trackName || "";
   const trackId = state?.session.weekendInfo?.trackId || 0;
   const poly = resolveTrackPolygon(trackName, trackId);
 
-  // Muestreo de alta resolución preservando la geometría real de curvas/chicanes (sin deformación de esquinas)
-  const smoothPts: Array<{ x: number; y: number }> = [];
-  const N = poly && poly.length >= 48 ? 160 : 96;
-  for (let i = 0; i < N; i++) {
-    const pct = i / N;
-    if (poly) {
-      smoothPts.push(samplePolygonAtPct(poly, pct, w, h));
-    } else {
-      const a = pct * Math.PI * 2 - Math.PI / 2;
-      smoothPts.push({
-        x: cx + rx * Math.cos(a),
-        y: cy + ry * Math.sin(a),
-      });
-    }
-  }
-
+  const pad = Math.max(12, Math.min(18, Math.round(Math.min(w, h) * 0.11)));
+  const N = poly && poly.length >= 48 ? 180 : 128;
+  const smoothPts = buildSmoothClosedTrackPoints(poly, w, h, N, pad);
   const totalSmooth = smoothPts.length;
+  if (totalSmooth < 4) return;
+
   const pointAtPct = (pct: number): { x: number; y: number } => {
     const norm = ((pct % 1) + 1) % 1;
-    const idx = Math.floor(norm * totalSmooth) % totalSmooth;
-    return smoothPts[idx];
+    const f = norm * totalSmooth;
+    const i0 = Math.floor(f) % totalSmooth;
+    const i1 = (i0 + 1) % totalSmooth;
+    const t = f - Math.floor(f);
+    return {
+      x: smoothPts[i0].x + (smoothPts[i1].x - smoothPts[i0].x) * t,
+      y: smoothPts[i0].y + (smoothPts[i1].y - smoothPts[i0].y) * t,
+    };
   };
 
-  // 1. Contorno exterior negro Kapps (6px)
+  // 1. Contorno exterior oscuro limpio (sin caja negra alrededor, fondo 100% transparente)
   ctx.save();
-  ctx.lineWidth = 6;
+  ctx.lineWidth = 5.6;
   ctx.lineJoin = "round";
   ctx.lineCap = "round";
-  ctx.strokeStyle = "rgba(8, 10, 15, 0.95)";
+  ctx.strokeStyle = "rgba(6, 8, 13, 0.92)";
   ctx.beginPath();
-  smoothPts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+  ctx.moveTo(smoothPts[0].x, smoothPts[0].y);
+  for (let i = 1; i < totalSmooth; i++) {
+    ctx.lineTo(smoothPts[i].x, smoothPts[i].y);
+  }
   ctx.closePath();
   ctx.stroke();
 
-  // 2. Línea interior gris neutro nítida (3px)
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = "rgba(226, 232, 240, 0.65)";
+  // 2. Cinta interior neutra nítida
+  ctx.lineWidth = 2.6;
+  ctx.strokeStyle = "rgba(226, 232, 240, 0.72)";
   ctx.stroke();
   ctx.restore();
 
   // 3. Marca perpendicular blanca/roja en salida/meta (pct = 0)
+  const sfPrev = pointAtPct(0.992);
   const sf0 = pointAtPct(0);
-  const sf1 = pointAtPct(0.01);
-  const ang = Math.atan2(sf1.y - sf0.y, sf1.x - sf0.x) + Math.PI / 2;
+  const sfNext = pointAtPct(0.008);
+  const ang = Math.atan2(sfNext.y - sfPrev.y, sfNext.x - sfPrev.x) + Math.PI / 2;
   ctx.save();
+  ctx.lineCap = "round";
   ctx.strokeStyle = "#ffffff";
-  ctx.lineWidth = 3.5;
+  ctx.lineWidth = 3.2;
   ctx.beginPath();
-  ctx.moveTo(sf0.x - Math.cos(ang) * 7, sf0.y - Math.sin(ang) * 7);
-  ctx.lineTo(sf0.x + Math.cos(ang) * 7, sf0.y + Math.sin(ang) * 7);
+  ctx.moveTo(sf0.x - Math.cos(ang) * 6.5, sf0.y - Math.sin(ang) * 6.5);
+  ctx.lineTo(sf0.x + Math.cos(ang) * 6.5, sf0.y + Math.sin(ang) * 6.5);
   ctx.stroke();
 
   ctx.strokeStyle = "#ef4444";
-  ctx.lineWidth = 1.6;
+  ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.moveTo(sf0.x - Math.cos(ang) * 6, sf0.y - Math.sin(ang) * 6);
-  ctx.lineTo(sf0.x + Math.cos(ang) * 6, sf0.y + Math.sin(ang) * 6);
+  ctx.moveTo(sf0.x - Math.cos(ang) * 5.5, sf0.y - Math.sin(ang) * 5.5);
+  ctx.lineTo(sf0.x + Math.cos(ang) * 5.5, sf0.y + Math.sin(ang) * 5.5);
   ctx.stroke();
   ctx.restore();
 
@@ -257,64 +270,104 @@ export function renderLiveTrackMapCanvas(canvas: HTMLCanvasElement, state: Irsdk
 
   const myIdx = state.camCarIdx ?? 0;
   const drivers = state.session.driverInfo?.drivers || {};
+  const myDrv = drivers[myIdx];
   const pcts = state.frame.carIdxLapDistPct || [];
   const onPit = state.frame.carIdxOnPitRoad || [];
+  const classPos = state.frame.carIdxClassPosition || [];
+  const overallPos = state.frame.carIdxPosition || [];
 
-  // 4. Rivales: burbujas circulares de 11px (r=5.5) con borde negro 1.5px, color de clase y 40% opacidad en boxes
+  interface MapMarker {
+    idx: number;
+    p: { x: number; y: number };
+    drv: Driver;
+    inPit: boolean;
+    isTeammate: boolean;
+    isLeader: boolean;
+    priority: number;
+  }
+
+  const markers: MapMarker[] = [];
   for (let i = 0; i < pcts.length; i++) {
     if (i === myIdx) continue;
     const pct = pcts[i];
-    if (pct === undefined || pct < 0 || pct > 1) continue;
+    if (pct === undefined || !Number.isFinite(pct) || pct < 0 || pct > 1) continue;
     const drv = drivers[i];
     if (!drv || drv.isSpectator || drv.isPaceCar) continue;
-    const p = pointAtPct(pct);
-    const cls = (drv.carClassShortName || "").toUpperCase();
-    const dotColor =
-      drv.carClassColor ||
+    const inPit = Boolean(onPit[i]);
+    const isTeammate = isTrackMapTeammate(drv, myDrv);
+    const isLeader = classPos[i] === 1 || (classPos[i] === undefined && overallPos[i] === 1);
+    const priority = inPit ? 0 : isTeammate ? 3 : isLeader ? 2 : 1;
+    markers.push({ idx: i, p: pointAtPct(pct), drv, inPit, isTeammate, isLeader, priority });
+  }
+
+  // 4. Pintar de atrás hacia delante: boxes -> tráfico -> líderes de clase -> compañeros MMT -> coche propio
+  markers.sort((a, b) => a.priority - b.priority);
+
+  for (const m of markers) {
+    const cls = (m.drv.carClassShortName || "").toUpperCase();
+    const classColor =
+      m.drv.carClassColor ||
       (cls.includes("GTP") ? "#facc15" :
       cls.includes("LMP2") ? "#38bdf8" :
       cls.includes("GT3") ? "#a855f7" :
       "#ef4444");
+    const fillColor = m.isTeammate ? "#38bdf8" : classColor;
+    const radius = m.inPit ? 4.3 : m.isTeammate ? 5.9 : m.isLeader ? 5.6 : 5.1;
 
     ctx.save();
-    ctx.globalAlpha = onPit[i] ? 0.4 : 0.96;
-    ctx.fillStyle = dotColor;
-    ctx.strokeStyle = "#090b0f";
-    ctx.lineWidth = 1.5;
+    ctx.globalAlpha = m.inPit ? 0.36 : 0.96;
+
+    if (m.isTeammate && !m.inPit) {
+      ctx.fillStyle = "rgba(56, 189, 248, 0.28)";
+      ctx.beginPath();
+      ctx.arc(m.p.x, m.p.y, radius + 2.8, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (m.isLeader && !m.inPit) {
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(m.p.x, m.p.y, radius + 1.5, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = fillColor;
+    ctx.strokeStyle = m.isTeammate ? "#ffffff" : "#090b0f";
+    ctx.lineWidth = m.isTeammate ? 1.5 : 1.3;
     ctx.beginPath();
-    ctx.arc(p.x, p.y, 5.5, 0, Math.PI * 2);
+    ctx.arc(m.p.x, m.p.y, radius, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = cls.includes("GTP") ? "#090b0f" : "#ffffff";
-    ctx.font = "800 6.5px ui-monospace, Consolas, monospace";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(String(drv.carNumber || i), p.x, p.y + 0.3);
+    if (!m.inPit) {
+      ctx.fillStyle = m.isTeammate || cls.includes("GTP") ? "#04141c" : "#ffffff";
+      ctx.font = "800 6.2px ui-monospace, Consolas, monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(String(m.drv.carNumber || m.idx), m.p.x, m.p.y + 0.3);
+    }
     ctx.restore();
   }
 
-  // 5. Coche enfocado (CamCarIdx) encima de todos en #10b981 con halo suave y borde blanco
+  // 5. Coche propio / enfocado (CamCarIdx) siempre encima en #10b981 con halo suave y borde blanco
   const myPct = pcts[myIdx];
-  if (myPct !== undefined && myPct >= 0 && myPct <= 1) {
+  if (myPct !== undefined && Number.isFinite(myPct) && myPct >= 0 && myPct <= 1) {
     const p = pointAtPct(myPct);
-    const myDrv = drivers[myIdx];
     ctx.save();
-    ctx.fillStyle = "rgba(16, 185, 129, 0.32)";
+    ctx.fillStyle = "rgba(16, 185, 129, 0.30)";
     ctx.beginPath();
-    ctx.arc(p.x, p.y, 9.5, 0, Math.PI * 2);
+    ctx.arc(p.x, p.y, 9.2, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = "#10b981";
     ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
+    ctx.arc(p.x, p.y, 6.2, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
     ctx.fillStyle = "#052e16";
-    ctx.font = "900 7px ui-monospace, Consolas, monospace";
+    ctx.font = "900 6.8px ui-monospace, Consolas, monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(String(myDrv?.carNumber || myIdx), p.x, p.y + 0.3);

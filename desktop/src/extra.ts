@@ -1884,6 +1884,7 @@ function renderStandbyWidgets(): void {
           lat: irsdkState.frame.lat,
           lon: irsdkState.frame.lon,
           yaw: irsdkState.frame.yaw,
+          isReplay: irsdkState.frame.isReplayPlaying,
         },
       );
     }
@@ -4455,8 +4456,21 @@ function safeRenderWidget(el: HTMLElement | null, fn: () => void): void {
             frame.carIdxLapDistPct[irsdkState.camCarIdx] ?? -1,
             sample.vx ?? 0,
             sample.vy ?? 0,
+            nowHudMs,
+            {
+              trackId: irsdkState.session.weekendInfo?.trackId,
+              lat: frame.lat,
+              lon: frame.lon,
+              yaw: frame.yaw,
+              isReplay: frame.isReplayPlaying,
+            },
           );
           safeRenderWidget(trackMapCanvas, () => renderLiveTrackMapCanvas(trackMapCanvas, irsdkState));
+        }
+      });
+      document.querySelectorAll<HTMLCanvasElement>("#ovFlatMap, #ovFlatMapFloat").forEach((flatCanvas) => {
+        if (flatCanvas.offsetParent !== null) {
+          safeRenderWidget(flatCanvas, () => renderFlatTrackMapCanvas(flatCanvas, irsdkState));
         }
       });
     }

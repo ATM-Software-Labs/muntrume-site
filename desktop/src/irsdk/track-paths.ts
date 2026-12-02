@@ -119,6 +119,47 @@ function resampleArcLength(raw: Array<[number, number]>, targetCount: number): T
   return out;
 }
 
+function smoothClosedLoop(pts: Array<[number, number]>, passes = 1): Array<[number, number]> {
+  let cur = pts;
+  for (let p = 0; p < passes; p++) {
+    const n = cur.length;
+    if (n < 4) break;
+    const next: Array<[number, number]> = [];
+    for (let i = 0; i < n; i++) {
+      const prev = cur[(i - 1 + n) % n];
+      const curr = cur[i];
+      const nxt = cur[(i + 1) % n];
+      next.push([
+        0.25 * prev[0] + 0.5 * curr[0] + 0.25 * nxt[0],
+        0.25 * prev[1] + 0.5 * curr[1] + 0.25 * nxt[1],
+      ]);
+    }
+    cur = next;
+  }
+  return cur;
+}
+
+function isValidClosedTrackPolygon(poly: unknown): poly is TrackPoint[] {
+  if (!Array.isArray(poly) || poly.length < 12) return false;
+  let maxStep = 0;
+  for (let i = 0; i < poly.length; i++) {
+    const pt = poly[i];
+    if (!Array.isArray(pt) || pt.length < 2 || !Number.isFinite(pt[0]) || !Number.isFinite(pt[1])) {
+      return false;
+    }
+    if (i > 0) {
+      const d = Math.hypot(pt[0] - poly[i - 1][0], pt[1] - poly[i - 1][1]);
+      if (d > maxStep) maxStep = d;
+    }
+  }
+  const first = poly[0];
+  const last = poly[poly.length - 1];
+  const closureDist = Math.hypot(last[0] - first[0], last[1] - first[1]);
+  // Reject polygons with giant cross-track teleport spikes
+  if (closureDist > 420 || maxStep > 520) return false;
+  return true;
+}
+
 export function observeTrackAutoMap(
   trackName: string,
   lap: number,
@@ -126,19 +167,36 @@ export function observeTrackAutoMap(
   vx = 0,
   vy = 0,
   nowMs = performance.now(),
-  opts?: { trackId?: number; lat?: number; lon?: number; yaw?: number },
+  opts?: { trackId?: number; lat?: number; lon?: number; yaw?: number; isReplay?: boolean },
 ): void {
+  if (opts?.isReplay) return;
+  if (!Number.isFinite(pct) || pct < 0 || pct > 1 || !Number.isFinite(lap) || lap < 0) return;
+
   const trackId = opts?.trackId && opts.trackId > 0 ? opts.trackId : 0;
   const key = trackId ? `id_${trackId}` : trackName.toLowerCase().replace(/[^a-z0-9]+/g, "_");
   if (!key) return;
   if (!trackId && getPresetTrackPolygon(trackName)) return;
   const storageKey = `mmt_track_poly_${key}`;
-  if (typeof localStorage !== "undefined" && localStorage.getItem(storageKey)) return;
+  if (typeof localStorage !== "undefined") {
+    const existing = localStorage.getItem(storageKey);
+    if (existing) {
+      try {
+        if (isValidClosedTrackPolygon(JSON.parse(existing))) return;
+      } catch {}
+      // Corrupted cached polygon -> remove so we can re-record cleanly
+      try { localStorage.removeItem(storageKey); } catch {}
+    }
+  }
 
-  const hasGps = typeof opts?.lat === "number" && typeof opts?.lon === "number" && (Math.abs(opts.lat) > 0.001 || Math.abs(opts.lon) > 0.001);
+  const hasGps =
+    typeof opts?.lat === "number" &&
+    typeof opts?.lon === "number" &&
+    Number.isFinite(opts.lat) &&
+    Number.isFinite(opts.lon) &&
+    (Math.abs(opts.lat) > 0.001 || Math.abs(opts.lon) > 0.001);
   if (!hasGps && vx === 0 && vy === 0) return;
 
-  if (!recorder || recorder.trackKey !== key) {
+  if (!recorder || recorder.trackKey !== key || lap < recorder.lastLap) {
     recorder = { trackKey: key, lastLap: lap, points: [], x: 0, y: 0, lastTs: nowMs };
     return;
   }
@@ -150,6 +208,11 @@ export function observeTrackAutoMap(
     const lon = opts!.lon!;
     curX = lon * Math.cos((lat * Math.PI) / 180);
     curY = -lat;
+    // Reject sudden GPS teleport outliers (> ~0.015 deg in one tick)
+    const prevPt = recorder.points[recorder.points.length - 1];
+    if (prevPt && Math.hypot(curX - prevPt.x, curY - prevPt.y) > 0.015) {
+      return;
+    }
   } else {
     const dt = Math.min(0.25, Math.max(0.01, (nowMs - recorder.lastTs) / 1000));
     recorder.lastTs = nowMs;
@@ -162,17 +225,43 @@ export function observeTrackAutoMap(
     curY = recorder.y;
   }
 
-  if (lap > recorder.lastLap && recorder.points.length >= 32) {
+  if (lap > recorder.lastLap && recorder.points.length >= 48) {
     const sorted = [...recorder.points].sort((a, b) => a.pct - b.pct);
-    const norm = normalizePoints(sorted.map((p) => [p.x, p.y]));
-    const poly = resampleArcLength(norm.map((p) => [p[0], p[1]]), 96);
-    if (poly.length >= 24 && typeof localStorage !== "undefined") {
-      try { localStorage.setItem(storageKey, JSON.stringify(poly)); } catch {}
+    const firstPct = sorted[0].pct;
+    const lastPct = sorted[sorted.length - 1].pct;
+    let maxPctGap = firstPct + (1 - lastPct);
+    for (let i = 1; i < sorted.length; i++) {
+      const gap = sorted[i].pct - sorted[i - 1].pct;
+      if (gap > maxPctGap) maxPctGap = gap;
+    }
+    // Only commit when we have a complete, gap-free lap that closes cleanly
+    if (firstPct <= 0.06 && lastPct >= 0.94 && maxPctGap <= 0.12) {
+      const rawCoords: Array<[number, number]> = sorted.map((p) => [p.x, p.y]);
+      const norm = normalizePoints(rawCoords);
+      if (norm.length >= 24) {
+        const closureDist = Math.hypot(
+          norm[norm.length - 1][0] - norm[0][0],
+          norm[norm.length - 1][1] - norm[0][1],
+        );
+        if (closureDist <= 280) {
+          const smoothed = smoothClosedLoop(
+            norm.map((p) => [p[0], p[1]]),
+            1,
+          );
+          const poly = resampleArcLength(smoothed, 112);
+          if (poly.length >= 24 && isValidClosedTrackPolygon(poly) && typeof localStorage !== "undefined") {
+            try { localStorage.setItem(storageKey, JSON.stringify(poly)); } catch {}
+          }
+        }
+      }
     }
     recorder.points = [];
   }
   recorder.lastLap = lap;
-  if (pct >= 0 && pct <= 1 && (recorder.points.length === 0 || Math.abs(pct - recorder.points[recorder.points.length - 1].pct) >= 0.008)) {
+  if (
+    recorder.points.length === 0 ||
+    Math.abs(pct - recorder.points[recorder.points.length - 1].pct) >= 0.008
+  ) {
     recorder.points.push({ pct, x: curX, y: curY });
   }
 }
@@ -190,7 +279,7 @@ export function resolveTrackPolygon(trackName: string, trackId?: number): readon
       const rawById = localStorage.getItem(`mmt_track_poly_id_${trackId}`);
       if (rawById) {
         const parsed = JSON.parse(rawById);
-        if (Array.isArray(parsed) && parsed.length >= 12) return parsed;
+        if (isValidClosedTrackPolygon(parsed)) return parsed;
       }
     } catch {}
   }
@@ -202,7 +291,7 @@ export function resolveTrackPolygon(trackName: string, trackId?: number): readon
       const raw = localStorage.getItem(`mmt_track_poly_${key}`);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length >= 8) return parsed;
+        if (isValidClosedTrackPolygon(parsed)) return parsed;
       }
     } catch {}
   }
@@ -210,23 +299,113 @@ export function resolveTrackPolygon(trackName: string, trackId?: number): readon
 }
 
 /**
- * Maps normalized 0..1000 track coordinates onto any canvas while strictly preserving 1:1 aspect ratio.
+ * Strips any duplicated closing vertex so Catmull-Rom / modular indexing wraps seamlessly.
  */
-export function samplePolygonAtPct(poly: readonly TrackPoint[], pct: number, w: number, h: number): { x: number; y: number } {
+function stripClosingDuplicate(poly: readonly TrackPoint[]): readonly TrackPoint[] {
+  if (poly.length < 3) return poly;
+  const first = poly[0];
+  const last = poly[poly.length - 1];
+  if (Math.hypot(last[0] - first[0], last[1] - first[1]) < 1.5) {
+    return poly.slice(0, -1);
+  }
+  return poly;
+}
+
+/**
+ * Maps normalized 0..1000 track coordinates onto any canvas while strictly preserving 1:1 aspect ratio
+ * and uniform inner padding so car markers never clip at the edges.
+ */
+export function samplePolygonAtPct(
+  poly: readonly TrackPoint[],
+  pct: number,
+  w: number,
+  h: number,
+  pad = 14,
+): { x: number; y: number } {
+  const ring = stripClosingDuplicate(poly);
+  const n = ring.length;
+  if (n === 0) return { x: w / 2, y: h / 2 };
+
   const clamped = ((pct % 1) + 1) % 1;
-  const n = poly.length - 1;
   const f = clamped * n;
   const i = Math.floor(f) % n;
   const t = f - Math.floor(f);
-  const [x0, y0] = poly[i];
-  const [x1, y1] = poly[i + 1];
-  const nx = x0 + (x1 - x0) * t;
-  const ny = y0 + (y1 - y0) * t;
-  const side = Math.min(w, h);
+
+  // Catmull-Rom interpolation on the closed ring for smooth corners without spikes
+  const p0 = ring[(i - 1 + n) % n];
+  const p1 = ring[i];
+  const p2 = ring[(i + 1) % n];
+  const p3 = ring[(i + 2) % n];
+  const t2 = t * t;
+  const t3 = t2 * t;
+  const nx =
+    0.5 *
+    (2 * p1[0] +
+      (-p0[0] + p2[0]) * t +
+      (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 +
+      (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3);
+  const ny =
+    0.5 *
+    (2 * p1[1] +
+      (-p0[1] + p2[1]) * t +
+      (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 +
+      (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3);
+
+  const safePad = Math.min(pad, Math.min(w, h) * 0.2);
+  const side = Math.max(16, Math.min(w, h) - safePad * 2);
   const ox = (w - side) / 2;
   const oy = (h - side) / 2;
   return {
     x: ox + (nx / 1000) * side,
     y: oy + (ny / 1000) * side,
   };
+}
+
+/**
+ * Generates a high-resolution, aspect-preserving closed track loop for crisp rendering.
+ * Falls back to a clean uniform-aspect rounded stadium circuit when no polygon is available.
+ */
+export function buildSmoothClosedTrackPoints(
+  poly: readonly TrackPoint[] | null,
+  w: number,
+  h: number,
+  samples = 160,
+  pad = 14,
+): Array<{ x: number; y: number }> {
+  const pts: Array<{ x: number; y: number }> = [];
+  if (poly && poly.length >= 6) {
+    for (let i = 0; i < samples; i++) {
+      pts.push(samplePolygonAtPct(poly, i / samples, w, h, pad));
+    }
+    return pts;
+  }
+
+  // Uniform-aspect fallback stadium loop (never stretches when resizing widget)
+  const safePad = Math.min(pad, Math.min(w, h) * 0.2);
+  const availW = Math.max(24, w - safePad * 2);
+  const availH = Math.max(24, h - safePad * 2);
+  const aspect = 1.42;
+  let loopW = availW;
+  let loopH = loopW / aspect;
+  if (loopH > availH) {
+    loopH = availH;
+    loopW = loopH * aspect;
+  }
+  const cx = w / 2;
+  const cy = h / 2;
+  const rx = loopW / 2;
+  const ry = loopH / 2;
+  for (let i = 0; i < samples; i++) {
+    const a = (i / samples) * Math.PI * 2 - Math.PI / 2;
+    // Superellipse (n = 2.6) gives a realistic rounded-corner race oval/circuit silhouette
+    const ca = Math.cos(a);
+    const sa = Math.sin(a);
+    const sx = Math.sign(ca) * Math.pow(Math.abs(ca), 0.78);
+    const sy = Math.sign(sa) * Math.pow(Math.abs(sa), 0.78);
+    pts.push({
+      x: cx + rx * sx,
+      y: cy + ry * sy,
+    });
+  }
+  return pts;
 }

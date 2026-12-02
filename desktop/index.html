@@ -2378,11 +2378,11 @@
 
       <!-- Transparent Track Map floating cleanly above Relative (no ugly black box) -->
       <div id="floatTrackMapCard" class="mmt-trackmap-clean fixed bottom-[232px] right-[16px] w-[184px] h-[136px] pointer-events-auto overflow-hidden" data-widget="trackmap">
-        <canvas id="ovTrackMapFloat" width="184" height="136"></canvas>
+        <canvas id="ovTrackMapFloat" width="184" height="136" class="block w-full h-full"></canvas>
       </div>
 
-      <div id="floatFlatMapCard" class="mmt-float-widget fixed top-[14px] left-1/2 -translate-x-1/2 w-[420px] h-[46px] rounded-[10px] pointer-events-auto overflow-hidden" style="box-shadow: none !important;" data-widget="flatmap">
-        <canvas id="ovFlatMapFloat" width="420" height="46"></canvas>
+      <div id="floatFlatMapCard" class="mmt-float-widget fixed top-[14px] left-1/2 -translate-x-1/2 w-[420px] h-[46px] rounded-[8px] pointer-events-auto overflow-hidden" style="box-shadow: none !important; background: transparent !important; border: none !important;" data-widget="flatmap">
+        <canvas id="ovFlatMapFloat" width="420" height="46" class="block w-full h-full"></canvas>
       </div>
 
       <div id="floatTrafficCard" class="mmt-float-widget fixed top-[68px] left-1/2 -translate-x-1/2 pointer-events-auto" data-widget="traffic">
