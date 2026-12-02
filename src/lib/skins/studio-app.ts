@@ -81,12 +81,12 @@ import {
 import { getCarSeriesProfile } from "./series-kits";
 import {
   collectFilesFromDirectoryHandle,
-  generateVector1To1KitDataUrl,
   getLocalKitForCar,
   getLocalKitsSummary,
   indexLocalFolderFiles,
   loadLocalKitsDirHandle,
   saveLocalKitsDirHandle,
+  saveManualKitLayerForCar,
   type LocalKitLayerKey,
 } from "./local-kits-idb";
 import {
@@ -4315,12 +4315,12 @@ export function initSkinsStudio(): void {
       const active = hasActive(key);
       const ready = Boolean(getLayerUrl(key));
       btn.classList.remove("sk-hidden");
-      btn.textContent = `${active ? "✓" : "+"} ${label}`;
+      btn.textContent = active ? `✓ ${label}` : ready ? `+ ${label}` : `+ ${label} (sin archivo)`;
       btn.classList.toggle("sk-btn-primary", active);
-      btn.style.opacity = "1";
+      btn.style.opacity = active || ready ? "1" : "0.68";
       btn.title = ready
         ? `Superponer archivo UV 1:1 real (${key}) en su posición exacta de iRacing`
-        : `Aplicar capa 1:1 vectorial calibrada (${key}) sobre ${car.name} · Se reemplaza automáticamente al cargar tu carpeta local`;
+        : `Sin archivo local para ${car.name} (${key}) · Pulsa para asignar un archivo PNG/TGA/SVG manual 1:1 (no se inventan decals)`;
     };
 
     applyBtn(btnBrand, "brand_decals", `Logos ${car.brand} (1:1)`);
@@ -4491,8 +4491,8 @@ export function initSkinsStudio(): void {
 
       const kit = officialKits[state.carId] || officialKits[slug];
       // Priority 1: Real 1:1 UV file from user's local IndexedDB folder (iRacing-Skins-Plantillas)
-      // Priority 2: Official 1:1 UV kit layer from authenticated manifest
-      // Priority 3: Integrated 1:1 calibrated vector fallback (ZERO blocking missing-file errors!)
+      // Priority 2: Real 1:1 UV kit layer from authenticated manifest
+      // Strict rule: NEVER invent synthetic IMSA/GT3/brand decals when no real file exists.
       const localRealUrl = activeLocalKitLayers[layerKey];
       const remoteUrl = kit?.layers?.[layerKey];
       let verifiedRemoteUrl = "";
@@ -4505,11 +4505,39 @@ export function initSkinsStudio(): void {
           probe.src = remoteUrl;
         });
       }
-      const usedVectorFallback = !localRealUrl && !verifiedRemoteUrl;
-      const resolvedUrl =
-        localRealUrl ||
-        verifiedRemoteUrl ||
-        generateVector1To1KitDataUrl(layerKey, car.name, car.brand, state.zones, car.category);
+      const resolvedUrl = localRealUrl || verifiedRemoteUrl;
+      if (!resolvedUrl) {
+        const missingMsg = `No hay archivo local "${label}" para ${car.name} en tu carpeta. Selecciona un archivo real (PNG/TGA/SVG) para asignarlo 1:1.`;
+        if (statusEl) {
+          statusEl.textContent = missingMsg;
+          statusEl.style.color = "#fbbf24";
+        }
+        setStatus(missingMsg, "neutral");
+        // Offer manual 1:1 file assignment without painting any invented decal
+        const manualInput = document.createElement("input");
+        manualInput.type = "file";
+        manualInput.accept = ".png,.tga,.webp,.svg";
+        manualInput.onchange = async () => {
+          const picked = manualInput.files?.[0];
+          if (!picked) return;
+          try {
+            const savedUrl = await saveManualKitLayerForCar(state.carId, layerKey, picked);
+            activeLocalKitSlug = slug;
+            activeLocalKitLayers = { ...activeLocalKitLayers, [layerKey]: savedUrl };
+            syncOfficialKitUiForCar(state.carId);
+            await toggleOfficialUvLayer(layerKey, label);
+          } catch (saveErr) {
+            const msg = saveErr instanceof Error ? saveErr.message : `No se pudo asignar "${picked.name}".`;
+            if (statusEl) {
+              statusEl.textContent = msg;
+              statusEl.style.color = "#f87171";
+            }
+            setStatus(msg, "err");
+          }
+        };
+        manualInput.click();
+        return;
+      }
 
       const layer: DecalLayer = {
         id: layerId,
@@ -4532,9 +4560,7 @@ export function initSkinsStudio(): void {
       renderDecalEditor();
       syncOfficialKitUiForCar(state.carId);
       scheduleRender();
-      const okMsg = usedVectorFallback
-        ? `✓ "${label}" (1:1 vectorial calibrado) aplicado sobre ${car.name} · Sustituible al cargar tu carpeta local.`
-        : `✓ "${label}" (archivo 1:1 real) aplicado al milímetro sobre ${car.name}.`;
+      const okMsg = `✓ "${label}" (archivo 1:1 real) aplicado al milímetro sobre ${car.name}.`;
       if (statusEl) {
         statusEl.textContent = okMsg;
         statusEl.style.color = "#6ee7b7";

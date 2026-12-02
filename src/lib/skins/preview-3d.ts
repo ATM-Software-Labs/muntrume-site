@@ -42,7 +42,7 @@ const DEFAULT_ZONES: Record<ZoneKey, UvRect> = {
 };
 
 const MODELS_CDN_BASE = "/assets/models";
-export const MODEL_VER = "v=33";
+export const MODEL_VER = "v=34";
 
 // STRICT OWN-CAR QUALITY GATE ALLOW-LIST (ONLY genuine multi-part CAD HD models — hd_original_cleaned).
 // Any car NOT in this strict list (missing .GLB or AI-sculpted mesh not yet rebuilt cleanly) is locked
@@ -1557,12 +1557,23 @@ export class WebGLPreviewEngine {
     const gltf = await new Promise<{ scene: THREE.Group }>((resolve, reject) => {
       loader.parse(buffer.slice(0), "", (res) => resolve(res as unknown as { scene: THREE.Group }), reject);
     });
-    const root = gltf.scene;
+    // Wrap the entire GLB scene in a single unified transform group so all sub-meshes
+    // (chassis, wheels, diffuser, rear wing, endplates, interior) are ALWAYS scaled,
+    // centered, and grounded together as one rigid assembly — never piece by piece.
+    const root = new THREE.Group();
+    root.name = "MmtUnifiedCarAssembly";
+    root.add(gltf.scene);
+    root.updateMatrixWorld(true);
 
     const modelCfg = resolveModelConfig(filename, this.currentCategory);
     this.activeModelConfig = modelCfg;
 
-    // Normalize scale uniformly (1:1:1 aspect ratio preserved) and center strictly at X/Z = 0, resting on y = 0
+    // 1. Remove stray floor/shadow planes before measuring bounds
+    const preBox = new THREE.Box3().setFromObject(root);
+    this.sanitizeSceneGroup(root, preBox);
+    root.updateMatrixWorld(true);
+
+    // 2. Uniform 1:1:1 scale on the entire unified assembly, centered strictly at X/Z = 0
     const rawBox = new THREE.Box3().setFromObject(root);
     const size = new THREE.Vector3();
     const center = new THREE.Vector3();
@@ -1574,18 +1585,32 @@ export class WebGLPreviewEngine {
     root.position.set(-center.x * uniformScale, -rawBox.min.y * uniformScale, -center.z * uniformScale);
     root.updateMatrixWorld(true);
 
-    const finalBox = new THREE.Box3().setFromObject(root);
-    this.sanitizeSceneGroup(root, finalBox);
-    // Re-center X/Z = 0 and ground tires strictly at y = 0 after removing stray floor/orphan meshes
-    root.updateMatrixWorld(true);
+    // 3. Re-center X/Z = 0 and ground the unified assembly cleanly at y = 0
+    //    Prefer wheel/tire contact bottom when separate wheel meshes exist so tires rest
+    //    flush on y = 0 while diffuser/wing/endplates remain rigidly anchored to the chassis.
     const cleanBox = new THREE.Box3().setFromObject(root);
     if (!cleanBox.isEmpty()) {
       const cleanCenter = new THREE.Vector3();
       const cleanSize = new THREE.Vector3();
       cleanBox.getCenter(cleanCenter);
       cleanBox.getSize(cleanSize);
+
+      let wheelMinY = Infinity;
+      const wheelBox = new THREE.Box3();
+      root.traverse((obj) => {
+        if (!(obj instanceof THREE.Mesh) || !obj.visible) return;
+        const id = `${(obj.name || "").toLowerCase()} ${getMeshMaterialNames(obj)}`;
+        if (/(tire|tyre|tread|sidewall|wheel)/.test(id) && !/(steering|caliper|disc|rotor)/.test(id)) {
+          wheelBox.setFromObject(obj);
+          if (!wheelBox.isEmpty() && wheelBox.min.y < wheelMinY) {
+            wheelMinY = wheelBox.min.y;
+          }
+        }
+      });
+      const groundRefY = Number.isFinite(wheelMinY) ? wheelMinY : cleanBox.min.y;
+
       root.position.x -= cleanCenter.x;
-      root.position.y -= cleanBox.min.y;
+      root.position.y -= groundRefY;
       root.position.z -= cleanCenter.z;
       root.updateMatrixWorld(true);
       if (this.contactShadowMesh) {

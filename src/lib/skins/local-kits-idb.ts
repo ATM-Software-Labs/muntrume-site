@@ -2,16 +2,14 @@
  * 100% Local-First IndexedDB Folder Indexer for Real iRacing Templates & 1:1 UV Decals.
  * - Supports persistent `FileSystemDirectoryHandle` storage in IndexedDB so returning users
  *   don't have to re-pick `iRacing-Skins-Plantillas` from scratch.
- * - Uses flexible car-slug alias matching (`fordmustanggt3`, `mustang_gt3`, `mustanggt3`, `mustang`)
- *   and flexible keyword matching (`imsa`, `decal`, `stamp`, `number`, `plate`, `wire`, `uv`, `logo`).
- * - Includes an integrated 1:1 calibrated vector fallback generator (`generateVector1To1KitDataUrl`)
- *   so official 1:1 buttons NEVER block with a missing-file error and seamlessly upgrade whenever
- *   the user indexes their own local `.png`/`.tga`/`.psd` files.
+ * - Uses strict-first, alias-aware car-slug matching without cross-class false positives
+ *   (e.g. Corvette Z06 GT3.R never collides with Corvette C6.R / C7 DP / C8.R GTE).
+ * - NEVER invents or paints synthetic IMSA/GT3/brand decals when a real file is missing;
+ *   supports explicit manual file assignment per car/layer via `saveManualKitLayerForCar`.
  */
 
 import { sanitizeSvgMarkup } from "./file-security";
 import { decodeTgaToImageData } from "./tga-codec";
-import type { ZoneKey, ZoneRect } from "./types";
 
 export type LocalKitLayerKey =
   | "brand_decals"
@@ -60,7 +58,10 @@ const SLUG_ALIAS_MAP: Record<string, string> = {
   audirs3lmsgen2: "audirs3lmsgen2",
   rs3lms: "audirs3lmsgen2",
   bmwm4gt3: "bmwm4gt3",
+  bmwm4gt3evo: "bmwm4gt3",
+  bmwm4evogt3: "bmwm4gt3",
   m4gt3: "bmwm4gt3",
+  m4gt3evo: "bmwm4gt3",
   bmwm4evogt4: "bmwm4g82gt4",
   bmwm4gt4: "bmwm4g82gt4",
   bmwm2racingg87: "bmwm2g87",
@@ -70,20 +71,21 @@ const SLUG_ALIAS_MAP: Record<string, string> = {
   cadillacvseriesrgtp: "cadillacvseriesrgtp",
   vseriesr: "cadillacvseriesrgtp",
   chevroletcorvettez06gt3r: "chevyvettez06rgt3",
-  chevroletcorvette: "chevyvettez06rgt3",
+  chevroletcorvettez06rgt3: "chevyvettez06rgt3",
+  chevycorvettez06gt3r: "chevyvettez06rgt3",
   chevroletgt3: "chevyvettez06rgt3",
   chevyvettez06rgt3: "chevyvettez06rgt3",
   chevygt3: "chevyvettez06rgt3",
   corvettec8gt3: "chevyvettez06rgt3",
   corvettez06gt3r: "chevyvettez06rgt3",
+  corvettez06rgt3: "chevyvettez06rgt3",
   corvettegt3: "chevyvettez06rgt3",
-  corvette: "chevyvettez06rgt3",
-  vettez06: "chevyvettez06rgt3",
+  vettez06gt3: "chevyvettez06rgt3",
   z06rgt3: "chevyvettez06rgt3",
   z06gt3r: "chevyvettez06rgt3",
   z06gt3: "chevyvettez06rgt3",
   c8gt3: "chevyvettez06rgt3",
-  c8z06: "chevyvettez06rgt3",
+  c8z06gt3: "chevyvettez06rgt3",
   dallaraf312f3: "dallaraf3",
   dallaraf3: "dallaraf3",
   dallarap217: "dallarap217",
@@ -96,7 +98,6 @@ const SLUG_ALIAS_MAP: Record<string, string> = {
   "499p": "ferrari499p",
   fordmustanggt3: "fordmustanggt3",
   mustanggt3: "fordmustanggt3",
-  mustang: "fordmustanggt3",
   fordmustanggt4: "fordmustanggt4",
   mustanggt4: "fordmustanggt4",
   fordmustangnextgen: "nascar-nextgen",
@@ -122,7 +123,9 @@ const SLUG_ALIAS_MAP: Record<string, string> = {
   amggt3: "mercedesamgevogt3",
   mercedesamggt4: "mercedesamggt4",
   mx5mx52016: "mx5",
+  mazdamx52016: "mx5",
   mazdamx5cup: "mx5",
+  mazdamx5: "mx5",
   porsche911gt3r992: "porsche992rgt3",
   porsche911rgt3: "porsche992rgt3",
   porsche992rgt3: "porsche992rgt3",
@@ -138,9 +141,14 @@ const SLUG_ALIAS_MAP: Record<string, string> = {
   rayff1600: "raygr22",
   raygr22: "raygr22",
   superformulalights324: "superformulalights324",
+  superformulalightssf23: "superformulalights324",
+  superformulasf23honda: "superformulasf23",
+  superformulasf23toyota: "superformulasf23",
   superformulasf23: "superformulasf23",
   toyotagr86: "toyotagr86",
 };
+
+const SORTED_SLUG_ALIASES = Object.entries(SLUG_ALIAS_MAP).sort((a, b) => b[0].length - a[0].length);
 
 export function normalizeCarSlug(raw: string): string {
   const clean = String(raw || "")
@@ -148,8 +156,9 @@ export function normalizeCarSlug(raw: string): string {
     .replace(/\.(png|tga|webp|svg|psd|jpg|jpeg)$/i, "")
     .replace(/[^a-z0-9]/g, "");
   if (SLUG_ALIAS_MAP[clean]) return SLUG_ALIAS_MAP[clean];
-  // Flexible substring match against known canonical car aliases
-  for (const [alias, canonical] of Object.entries(SLUG_ALIAS_MAP)) {
+  // Match longest canonical alias first so specific models (gt4/gte/c6r/c7/arca/nextgen)
+  // never collide with GT3 slugs.
+  for (const [alias, canonical] of SORTED_SLUG_ALIASES) {
     if (alias.length >= 6 && clean.includes(alias)) return canonical;
   }
   return clean;
@@ -231,29 +240,49 @@ function classifyLayerKeyFromName(baseName: string): LocalKitLayerKey | null {
   const n = baseName.toLowerCase();
   if (/imsa|weathertech/.test(n)) return "imsa_decals";
   if (/car_decal|decal_team/.test(n)) return "car_decal";
-  if (/brand_decal|brand|emblem|logo/.test(n) && !/sponsor/.test(n)) return "brand_decals";
-  if (/series_number|series_block|number_block|number_plate|plate|stamp|dorsal/.test(n)) return "series_blocks";
+  if (/brand_decal/.test(n)) return "brand_decals";
+  if (/series_number|series_block|number_block|number_plate|series_plate/.test(n)) return "series_blocks";
   if (/wireframe|wire|cascaron|uv_grid/.test(n)) return "wireframe";
-  if (/shell_guide|shell|guide|guia|plantilla/.test(n)) return "shell_guide";
+  if (/shell_guide|shell|uv_guide|guia_uv/.test(n)) return "shell_guide";
   if (/car_mandatory|mandatory/.test(n)) return "car_mandatory";
   if (/carbon_fiber|carbon/.test(n)) return "carbon_fiber";
-  if (/decal/.test(n)) return "car_decal";
   return null;
 }
 
-function classifyFile(file: File): { carSlug: string; layerKey: LocalKitLayerKey } | null {
+const SKIPPED_PATH_SEGMENTS = [
+  "/logos_recortados/",
+  "/marcas_svg/",
+  "/muntrume_team/",
+  "/decals/series/",
+  "/por_coche/",
+  "/mis_skins_",
+  "/iracing-ai-skins-dataset/",
+];
+
+function classifyFile(file: File): { carSlug: string; layerKey: LocalKitLayerKey; priority: number } | null {
   const relPath = String((file as File & { webkitRelativePath?: string }).webkitRelativePath || file.name).replace(/\\/g, "/");
-  const lowerPath = relPath.toLowerCase();
+  const lowerPath = `/${relPath.toLowerCase().replace(/^\/+/, "")}`;
   const baseName = (lowerPath.split("/").pop() || "").trim();
   const ext = (baseName.split(".").pop() || "").toLowerCase();
   if (!["png", "webp", "svg", "tga"].includes(ext)) return null;
 
-  if (lowerPath.includes("/logos_recortados/")) return null;
+  // Never mis-classify cropped individual logos, finished car skins, or generic brand SVGs as 1:1 UV layers
+  if (SKIPPED_PATH_SEGMENTS.some((seg) => lowerPath.includes(seg))) return null;
 
-  // 1. Flexible filename match: `<slug>_car_decal*` or `<slug>_imsa*` etc.
+  const isCar3dKit = lowerPath.includes("/car_3d_kits/");
+  const extBonus = ext === "png" ? 4 : ext === "webp" ? 3 : ext === "svg" ? 2 : 1;
+  // Prefer latest active iRacing generation when two folders map to the same canonical car
+  // (e.g. audi_r8_lms_evo_ii_gt3 > audi_r8_lms_gt3, mercedes_amg_gt3_2020 > mercedes_amg_gt3, porsche_992r_gt3 > porsche_911r_gt3)
+  const latestGenBonus = /(evo_ii|evo_gt|_2020|992r|992_2|gen_2|_g87|mx5_2016)/.test(lowerPath) ? 5 : 0;
+
+  // 1. Official iRacing car_decal file: `<slug>_car_decal*.png|.tga`
   const carDecalMatch = baseName.match(/^([a-z0-9_-]+?)_car_decal/i);
   if (carDecalMatch) {
-    return { carSlug: normalizeCarSlug(carDecalMatch[1]), layerKey: "car_decal" };
+    return {
+      carSlug: normalizeCarSlug(carDecalMatch[1]),
+      layerKey: "car_decal",
+      priority: (isCar3dKit ? 30 : 20) + extBonus + latestGenBonus,
+    };
   }
 
   const layerKey = classifyLayerKeyFromName(baseName);
@@ -261,7 +290,17 @@ function classifyFile(file: File): { carSlug: string; layerKey: LocalKitLayerKey
 
   // 2. Infer car_slug from parent folder OR from filename prefix
   const parts = lowerPath.split("/").filter(Boolean);
-  const ignoredParents = new Set(["decals", "plantillas_psd", "extras_piloto", "car_3d_kits", "iracing_car_decals", "plantillas_png", "plantillas_cascaron", "por_coche"]);
+  const ignoredParents = new Set([
+    "iracing-skins-plantillas",
+    "decals",
+    "plantillas_psd",
+    "extras_piloto",
+    "car_3d_kits",
+    "iracing_car_decals",
+    "plantillas_png",
+    "plantillas_cascaron",
+    "por_coche",
+  ]);
   let carSlug = "";
   for (let i = parts.length - 2; i >= 0; i--) {
     const seg = parts[i];
@@ -277,7 +316,11 @@ function classifyFile(file: File): { carSlug: string; layerKey: LocalKitLayerKey
     if (fromName && fromName.length >= 3) carSlug = fromName;
   }
   if (!carSlug) return null;
-  return { carSlug, layerKey };
+  return {
+    carSlug,
+    layerKey,
+    priority: (isCar3dKit ? 30 : 10) + extBonus + latestGenBonus,
+  };
 }
 
 async function normalizeFileToBlob(file: File): Promise<Blob> {
@@ -339,13 +382,13 @@ export async function indexLocalFolderFiles(
   onProgress?: (done: number, total: number) => void,
 ): Promise<{ carsIndexed: number; layersIndexed: number }> {
   const list = Array.from(files);
-  const chosen = new Map<string, { file: File; carSlug: string; layerKey: LocalKitLayerKey }>();
+  const chosen = new Map<string, { file: File; carSlug: string; layerKey: LocalKitLayerKey; priority: number }>();
   for (const file of list) {
     const cls = classifyFile(file);
     if (!cls) continue;
     const key = `${cls.carSlug}::${cls.layerKey}`;
     const existing = chosen.get(key);
-    if (!existing || (existing.file.name.toLowerCase().endsWith(".tga") && file.name.toLowerCase().endsWith(".png"))) {
+    if (!existing || cls.priority > existing.priority) {
       chosen.set(key, { file, ...cls });
     }
   }
@@ -445,180 +488,4 @@ export async function clearLocalKitsIdb(): Promise<void> {
       req.onblocked = () => resolve();
     });
   } catch {}
-}
-
-// ─── Integrated 1:1 Vector Fallback Generator (Zero Blocking Errors) ─────────
-/**
- * Generates a crisp, transparent 2048x2048 1:1 UV layer calibrated to the active car's
- * zones whenever no local file exists yet for that car/layer, so every 1:1 button
- * responds immediately with zero missing-file errors.
- */
-export function generateVector1To1KitDataUrl(
-  layerKey: LocalKitLayerKey,
-  carName: string,
-  carBrand: string,
-  zones: Record<ZoneKey, ZoneRect>,
-  categoryLabel = "GT3",
-): string {
-  const S = 2048;
-  const c = document.createElement("canvas");
-  c.width = S;
-  c.height = S;
-  const ctx = c.getContext("2d");
-  if (!ctx) return "";
-  ctx.clearRect(0, 0, S, S);
-
-  const drawPill = (
-    cx: number,
-    cy: number,
-    w: number,
-    h: number,
-    text: string,
-    accent: string,
-    sub = "",
-    rotDeg = 0,
-  ) => {
-    ctx.save();
-    ctx.translate(cx, cy);
-    if (rotDeg) ctx.rotate((rotDeg * Math.PI) / 180);
-    // Clean dark motorsport badge with accent left bar (ZERO white box!)
-    ctx.fillStyle = "rgba(10, 14, 22, 0.90)";
-    ctx.strokeStyle = accent;
-    ctx.lineWidth = Math.max(4, h * 0.06);
-    ctx.beginPath();
-    ctx.roundRect(-w * 0.5, -h * 0.5, w, h, Math.min(14, h * 0.18));
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = accent;
-    ctx.fillRect(-w * 0.5, -h * 0.5, Math.max(10, w * 0.05), h);
-
-    ctx.fillStyle = "#ffffff";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    const mainFs = Math.round(h * (sub ? 0.42 : 0.52));
-    ctx.font = `900 italic ${mainFs}px Inter, system-ui, sans-serif`;
-    ctx.fillText(text, w * 0.02, sub ? -h * 0.14 : 0, w * 0.84);
-    if (sub) {
-      ctx.fillStyle = accent;
-      ctx.font = `800 ${Math.round(h * 0.22)}px Inter, system-ui, sans-serif`;
-      ctx.fillText(sub, w * 0.02, h * 0.26, w * 0.84);
-    }
-    ctx.restore();
-  };
-
-  const drawChevyBowtie = (cx: number, cy: number, w: number, h: number, rotDeg = 0) => {
-    ctx.save();
-    ctx.translate(cx, cy);
-    if (rotDeg) ctx.rotate((rotDeg * Math.PI) / 180);
-    const bw = w * 0.46;
-    const bh = h * 0.42;
-    ctx.fillStyle = "#facc15";
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = Math.max(3, h * 0.05);
-    ctx.beginPath();
-    ctx.moveTo(-bw * 0.5, -bh * 0.18);
-    ctx.lineTo(-bw * 0.16, -bh * 0.18);
-    ctx.lineTo(-bw * 0.16, -bh * 0.5);
-    ctx.lineTo(bw * 0.16, -bh * 0.5);
-    ctx.lineTo(bw * 0.16, -bh * 0.18);
-    ctx.lineTo(bw * 0.5, -bh * 0.18);
-    ctx.lineTo(bw * 0.40, bh * 0.18);
-    ctx.lineTo(bw * 0.16, bh * 0.18);
-    ctx.lineTo(bw * 0.16, bh * 0.5);
-    ctx.lineTo(-bw * 0.16, bh * 0.5);
-    ctx.lineTo(-bw * 0.16, bh * 0.18);
-    ctx.lineTo(-bw * 0.40, bh * 0.18);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
-  };
-
-  type RotZone = ZoneRect & { rotation?: number };
-  const hood = (zones.hood || { x: 0.30, y: 0.06, w: 0.40, h: 0.24, label: "Capó" }) as RotZone;
-  const left = (zones.leftSide || { x: 0.03, y: 0.32, w: 0.27, h: 0.44, label: "Lat Izq" }) as RotZone;
-  const right = (zones.rightSide || { x: 0.70, y: 0.32, w: 0.27, h: 0.44, label: "Lat Der" }) as RotZone;
-  const rearB = (zones.rearBumper || { x: 0.26, y: 0.70, w: 0.48, h: 0.09, label: "Trasero" }) as RotZone;
-  const npL = (zones.numberPlateLeft || { x: 0.10, y: 0.47, w: 0.12, h: 0.12, label: "Dorsal Izq" }) as RotZone;
-  const npR = (zones.numberPlateRight || { x: 0.78, y: 0.47, w: 0.12, h: 0.12, label: "Dorsal Der" }) as RotZone;
-  const isHorizontalIracingLayout = left.w > left.h * 1.4 && right.w > right.h * 1.4;
-  const hoodRot = typeof hood.rotation === "number" ? hood.rotation : (isHorizontalIracingLayout ? 90 : 0);
-  const leftRot = typeof left.rotation === "number" ? left.rotation : 0;
-  const rightRot = typeof right.rotation === "number" ? right.rotation : (isHorizontalIracingLayout ? 180 : 0);
-  const rearRot = typeof rearB.rotation === "number" ? rearB.rotation : (rearB.h > rearB.w * 1.5 ? 90 : 0);
-  const isChevy = /chevrolet|chevy|corvette|z06/i.test(`${carBrand} ${carName}`);
-
-  if (layerKey === "imsa_decals") {
-    const cls = /gtp|lmdh|hyper/i.test(categoryLabel) ? "GTP" : /lmp/i.test(categoryLabel) ? "LMP2" : "GTD PRO";
-    drawPill((left.x + left.w * 0.36) * S, (left.y + left.h * 0.34) * S, S * 0.105, S * 0.042, "IMSA", "#ef4444", cls, leftRot);
-    drawPill((right.x + right.w * 0.64) * S, (right.y + right.h * 0.66) * S, S * 0.105, S * 0.042, "IMSA", "#ef4444", cls, rightRot);
-    drawPill((hood.x + hood.w * 0.5) * S, (hood.y + hood.h * 0.74) * S, S * 0.12, S * 0.044, "IMSA", "#ef4444", "WEATHERTECH", hoodRot);
-  } else if (layerKey === "series_blocks") {
-    for (const np of [npL, npR]) {
-      const x = np.x * S;
-      const y = np.y * S;
-      const w = np.w * S;
-      const h = np.h * S;
-      ctx.save();
-      ctx.strokeStyle = "#00e699";
-      ctx.lineWidth = 6;
-      ctx.fillStyle = "rgba(10, 14, 22, 0.84)";
-      ctx.beginPath();
-      ctx.roundRect(x, y, w, h, 14);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "#ef4444";
-      ctx.fillRect(x, y, w, h * 0.24);
-      ctx.fillStyle = "#ffffff";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.font = `900 ${Math.round(h * 0.16)}px Inter, system-ui, sans-serif`;
-      ctx.fillText("iRACING · GT3", x + w * 0.5, y + h * 0.12);
-      ctx.restore();
-    }
-  } else if (layerKey === "brand_decals") {
-    const brandUpper = isChevy ? "CHEVROLET" : (carBrand || carName || "MOTORSPORT").toUpperCase();
-    const accent = isChevy ? "#facc15" : "#38bdf8";
-    const sub = isChevy ? "CORVETTE Z06 GT3.R" : "MOTORSPORT";
-    drawPill((hood.x + hood.w * 0.5) * S, (hood.y + hood.h * 0.30) * S, S * 0.15, S * 0.048, brandUpper, accent, sub, hoodRot);
-    drawPill((rearB.x + rearB.w * 0.5) * S, (rearB.y + rearB.h * 0.5) * S, S * 0.135, S * 0.040, brandUpper, accent, "", rearRot);
-    if (isChevy) {
-      drawChevyBowtie((hood.x + hood.w * 0.5) * S, (hood.y + hood.h * 0.16) * S, S * 0.11, S * 0.052, hoodRot);
-      drawPill((left.x + left.w * 0.68) * S, (left.y + left.h * 0.68) * S, S * 0.11, S * 0.036, "CORVETTE", "#facc15", "Z06 GT3.R", leftRot);
-      drawPill((right.x + right.w * 0.32) * S, (right.y + right.h * 0.32) * S, S * 0.11, S * 0.036, "CORVETTE", "#facc15", "Z06 GT3.R", rightRot);
-    }
-  } else if (layerKey === "car_decal") {
-    const cls = /gtp|lmdh|hyper/i.test(categoryLabel) ? "GTP" : /fórmula|formula/i.test(categoryLabel) ? "FORMULA" : "GT3";
-    drawPill((hood.x + hood.w * 0.5) * S, (hood.y + hood.h * 0.52) * S, S * 0.12, S * 0.042, cls, "#00e699", "iRACING", hoodRot);
-    drawPill((left.x + left.w * 0.62) * S, (left.y + left.h * 0.72) * S, S * 0.085, S * 0.034, cls, "#00e699", "", leftRot);
-    drawPill((right.x + right.w * 0.38) * S, (right.y + right.h * 0.28) * S, S * 0.085, S * 0.034, cls, "#00e699", "", rightRot);
-  } else if (layerKey === "wireframe" || layerKey === "shell_guide") {
-    ctx.save();
-    ctx.strokeStyle = layerKey === "wireframe" ? "rgba(56, 189, 248, 0.75)" : "rgba(0, 230, 153, 0.70)";
-    ctx.lineWidth = 4;
-    for (const z of Object.values(zones)) {
-      const x = z.x * S;
-      const y = z.y * S;
-      const w = z.w * S;
-      const h = z.h * S;
-      ctx.strokeRect(x, y, w, h);
-      if (layerKey === "wireframe") {
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.lineTo(x + w, y + h);
-        ctx.moveTo(x + w, y);
-        ctx.lineTo(x, y + h);
-        ctx.stroke();
-      }
-      ctx.fillStyle = "rgba(10, 14, 22, 0.80)";
-      ctx.fillRect(x + 8, y + 8, Math.min(w - 16, 220), 34);
-      ctx.fillStyle = "#e2e8f0";
-      ctx.font = "800 20px Inter, system-ui, sans-serif";
-      ctx.fillText(z.label.toUpperCase(), x + 16, y + 32);
-    }
-    ctx.restore();
-  }
-
-  return c.toDataURL("image/png");
 }

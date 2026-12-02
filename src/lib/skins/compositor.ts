@@ -1685,74 +1685,72 @@ function drawZonesOverlay(
   selectedZone?: ZoneKey | null,
 ): void {
   ctx.save();
+  const placedTags: Array<{ x: number; y: number; w: number; h: number }> = [];
+  const seenLabels = new Set<string>();
+
   for (const z of Object.values(state.zones)) {
     if (z.restricted) continue; // Placas de dorsal ya se dibujan con drawReservedGuidesOverlay
     const r = zonePx(z, size);
+    if (r.w < 8 || r.h < 8) continue;
     const isSel = selectedZone === z.key;
     const theme = ZONE_GUIDE_COLORS[z.key] || {
       stroke: "#38bdf8",
-      fill: "rgba(56, 189, 248, 0.1)",
-      badge: "rgba(9, 13, 20, 0.88)",
+      fill: "rgba(56, 189, 248, 0.04)",
+      badge: "rgba(9, 13, 20, 0.72)",
     };
     const ov = state.zoneOverrides?.[z.key];
 
-    // 1. Relleno translúcido por pieza para diferenciar visualmente cada parte del coche
-    ctx.fillStyle = isSel ? "rgba(0, 255, 157, 0.18)" : theme.fill;
+    // 1. Relleno muy sutil para no tapar el diseño ni ensuciar las piezas
+    ctx.fillStyle = isSel ? "rgba(0, 255, 157, 0.11)" : "rgba(148, 163, 184, 0.03)";
     ctx.fillRect(r.x, r.y, r.w, r.h);
 
-    // 2. Borde técnico fino
+    // 2. Contorno fino y discreto
     ctx.strokeStyle = isSel ? "#00ff9d" : theme.stroke;
-    ctx.lineWidth = isSel ? Math.max(3, size * 0.0034) : Math.max(1.5, size * 0.0018);
-    ctx.setLineDash(isSel ? [] : [7, 5]);
+    ctx.globalAlpha = isSel ? 0.92 : 0.45;
+    ctx.lineWidth = isSel ? Math.max(2, size * 0.0022) : Math.max(1, size * 0.0012);
+    ctx.setLineDash(isSel ? [] : [5, 5]);
     ctx.strokeRect(r.x, r.y, r.w, r.h);
     ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
 
-    // 3. Esquineros técnicos en L (estética plantilla oficial CAD / iRacing)
-    const arm = Math.min(Math.max(10, size * 0.016), r.w * 0.22, r.h * 0.22);
-    ctx.lineWidth = isSel ? Math.max(3.5, size * 0.0038) : Math.max(2.2, size * 0.0024);
-    ctx.beginPath();
-    // Top-left
-    ctx.moveTo(r.x, r.y + arm); ctx.lineTo(r.x, r.y); ctx.lineTo(r.x + arm, r.y);
-    // Top-right
-    ctx.moveTo(r.x + r.w - arm, r.y); ctx.lineTo(r.x + r.w, r.y); ctx.lineTo(r.x + r.w, r.y + arm);
-    // Bottom-left
-    ctx.moveTo(r.x, r.y + r.h - arm); ctx.lineTo(r.x, r.y + r.h); ctx.lineTo(r.x + arm, r.y + r.h);
-    // Bottom-right
-    ctx.moveTo(r.x + r.w - arm, r.y + r.h); ctx.lineTo(r.x + r.w, r.y + r.h); ctx.lineTo(r.x + r.w, r.y + r.h - arm);
-    ctx.stroke();
-
-    // 4. Etiqueta grande y nítida centrada dentro de cada pieza del coche
-    const fontSize = Math.max(11, Math.round(size * 0.014));
-    ctx.font = `800 ${fontSize}px Inter, system-ui, sans-serif`;
+    // 3. Etiqueta compacta en esquina superior izquierda (sin repetir ni solapar textos sobre las piezas)
+    const baseLabel = z.label.replace(/\bGT3\b/gi, "").replace(/\s{2,}/g, " ").trim() || z.label;
     const customMark = ov && (ov.color || ov.finish) ? " ●" : "";
-    const tag = `${z.label.toUpperCase()}${customMark}`;
-    const tw = ctx.measureText(tag).width + 16;
-    const th = fontSize + 10;
-    const bx = r.x + Math.max(4, (r.w - tw) / 2);
-    const by = r.y + Math.max(4, (r.h - th) / 2);
+    const tag = `${baseLabel}${customMark}`;
+    const fontSize = Math.max(9, Math.round(size * 0.0095));
+    ctx.font = `700 ${fontSize}px Inter, system-ui, sans-serif`;
+    const tw = ctx.measureText(tag).width + 10;
+    const th = fontSize + 6;
+    const bx = r.x + 4;
+    const by = r.y + 4;
 
-    ctx.fillStyle = isSel ? "rgba(5, 150, 105, 0.96)" : theme.badge;
-    ctx.fillRect(bx, by, tw, th);
-    ctx.strokeStyle = "rgba(255,255,255,0.28)";
-    ctx.lineWidth = 1;
-    ctx.strokeRect(bx, by, tw, th);
+    const fitsInZone = r.w >= tw + 6 && r.h >= th + 6;
+    const collides = placedTags.some(
+      (p) => bx < p.x + p.w + 3 && bx + tw + 3 > p.x && by < p.y + p.h + 3 && by + th + 3 > p.y,
+    );
+    const labelKey = baseLabel.toLowerCase();
+    const isDuplicate = !isSel && seenLabels.has(labelKey);
 
-    ctx.fillStyle = "#ffffff";
-    ctx.textBaseline = "middle";
-    ctx.textAlign = "center";
-    ctx.fillText(tag, bx + tw / 2, by + th / 2 + 0.5);
+    if ((isSel || (fitsInZone && !collides && !isDuplicate))) {
+      placedTags.push({ x: bx, y: by, w: tw, h: th });
+      seenLabels.add(labelKey);
+      ctx.fillStyle = isSel ? "rgba(5, 150, 105, 0.90)" : "rgba(9, 13, 20, 0.68)";
+      ctx.beginPath();
+      ctx.roundRect(bx, by, tw, th, 3);
+      ctx.fill();
+      ctx.strokeStyle = isSel ? "rgba(0, 255, 157, 0.85)" : "rgba(255, 255, 255, 0.16)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
 
-    // 5. Flecha de orientación frontal (▲ MORRO / ▲ FRENTE) en Capó y Techo
-    if (theme.arrow && r.h > th * 2.1) {
-      const aFont = Math.max(9, Math.round(size * 0.01));
-      ctx.font = `700 ${aFont}px Inter, system-ui, sans-serif`;
-      ctx.fillStyle = "rgba(255,255,255,0.82)";
-      ctx.fillText(theme.arrow, r.x + r.w / 2, r.y + aFont + 5);
+      ctx.fillStyle = isSel ? "#ffffff" : "rgba(226, 232, 240, 0.88)";
+      ctx.textBaseline = "middle";
+      ctx.textAlign = "left";
+      ctx.fillText(tag, bx + 5, by + th / 2 + 0.5);
     }
 
-    // 6. Tirador de redimensionado en la pieza seleccionada
+    // 4. Tirador de redimensionado solo en la pieza seleccionada
     if (isSel) {
-      const hs = Math.max(10, size * 0.013);
+      const hs = Math.max(9, size * 0.011);
       ctx.fillStyle = "#00ff9d";
       ctx.fillRect(r.x + r.w - hs / 2, r.y + r.h - hs / 2, hs, hs);
       ctx.strokeStyle = "#061018";
@@ -1761,33 +1759,6 @@ function drawZonesOverlay(
     }
   }
   ctx.restore();
-}
-
-async function drawBrandEmblemPreview(ctx: CanvasRenderingContext2D, state: SkinDesignState, size: number): Promise<void> {
-  const car = getCarById(state.carId);
-  if (!car.logoPath) return;
-  const img = await loadImageCached(`brand:${car.logoPath}`, car.logoPath);
-  if (!img) return;
-
-  const hood = zonePx(state.zones.hood, size);
-  const fBump = zonePx(state.zones.frontBumper, size);
-  const rBump = zonePx(state.zones.rearBumper, size);
-
-  const drawBadge = (cx: number, cy: number, badgeSize: number) => {
-    const aspect = img.naturalHeight > 0 && img.naturalWidth > 0 ? img.naturalHeight / img.naturalWidth : 1;
-    const w = aspect >= 1 ? badgeSize / aspect : badgeSize;
-    const h = aspect >= 1 ? badgeSize : badgeSize * aspect;
-    ctx.save();
-    ctx.shadowColor = "rgba(0,0,0,0.65)";
-    ctx.shadowBlur = 4;
-    ctx.drawImage(img, cx - w / 2, cy - h / 2, w, h);
-    ctx.restore();
-  };
-
-  // Nose emblem (top of hood) + front & rear bumper badges (simulates iRacing's in-game Car Decals layer)
-  drawBadge(hood.x + hood.w * 0.5, hood.y + hood.h * 0.14, size * 0.042);
-  drawBadge(fBump.x + fBump.w * 0.5, fBump.y + fBump.h * 0.45, size * 0.036);
-  drawBadge(rBump.x + rBump.w * 0.5, rBump.y + rBump.h * 0.52, size * 0.034);
 }
 
 function drawBrushStrokes(ctx: CanvasRenderingContext2D, state: SkinDesignState, size: number): void {
@@ -1894,8 +1865,8 @@ export async function renderSkinToCanvas(
     ctx.restore();
   }
 
-  // En modo Sim-Stamped, mostrar siempre la máscara visual "Zona reservada por iRacing" sobre placas de dorsal
-  if (!opts.forExport && (opts.showTemplateOverlay || effectiveNumberMode === "sim-stamped")) {
+  // Guías discretas de zonas reservadas (solo en UV 2D cuando Zonas o Plantilla están activas)
+  if (!opts.forExport && !opts.for3dPreview && (opts.showZonesOverlay || opts.showTemplateOverlay)) {
     drawReservedGuidesOverlay(
       ctx,
       state,
@@ -1927,7 +1898,6 @@ function drawReservedGuidesOverlay(
     fill: string,
     badgeBg: string,
     shortPrefix: string,
-    hatchLabel?: string,
   ) => {
     boxes.forEach((b, idx) => {
       if (!b || b.w <= 0.01 || b.h <= 0.01) return;
@@ -1940,60 +1910,42 @@ function drawReservedGuidesOverlay(
       ctx.fillStyle = fill;
       ctx.fillRect(x, y, w, h);
 
-      // Subtle diagonal safety hatch for Sim-Stamped protected zones
-      if (hatchLabel) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(x, y, w, h);
-        ctx.clip();
-        ctx.strokeStyle = "rgba(239, 68, 68, 0.28)";
-        ctx.lineWidth = Math.max(1.5, size * 0.0018);
-        const step = Math.max(12, Math.round(size * 0.014));
-        for (let d = -h; d < w + h; d += step) {
-          ctx.beginPath();
-          ctx.moveTo(x + d, y);
-          ctx.lineTo(x + d - h, y + h);
-          ctx.stroke();
-        }
-        const innerFs = Math.max(9, Math.round(Math.min(w * 0.11, size * 0.0115)));
-        ctx.font = `800 ${innerFs}px Inter, system-ui, sans-serif`;
-        ctx.fillStyle = "rgba(254, 202, 202, 0.92)";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(hatchLabel, x + w / 2, y + h / 2);
-        ctx.restore();
-      }
-
       ctx.strokeStyle = stroke;
-      ctx.lineWidth = Math.max(1.8, size * 0.002);
-      ctx.setLineDash([Math.max(5, size * 0.006), Math.max(3, size * 0.004)]);
+      ctx.lineWidth = Math.max(1.2, size * 0.0014);
+      ctx.setLineDash([Math.max(4, size * 0.005), Math.max(3, size * 0.004)]);
       ctx.strokeRect(x, y, w, h);
       ctx.setLineDash([]);
 
-      const label = `${shortPrefix} #${idx + 1}`;
-      const fontSize = Math.max(9, Math.round(size * 0.0105));
-      ctx.font = `800 ${fontSize}px Inter, system-ui, sans-serif`;
+      const label = boxes.length > 1 ? `${shortPrefix} ${idx + 1}` : shortPrefix;
+      const fontSize = Math.max(8, Math.round(size * 0.0088));
+      ctx.font = `700 ${fontSize}px Inter, system-ui, sans-serif`;
       const textW = ctx.measureText(label).width;
-      const padX = Math.max(4, size * 0.004);
+      const padX = Math.max(4, size * 0.0035);
       const tagW = textW + padX * 2;
       const tagH = fontSize + 5;
       let tagY = Math.max(2, y - tagH - 2);
-      for (const prev of placedTags) {
-        if (x < prev.x + prev.w + 2 && x + tagW + 2 > prev.x && tagY < prev.y + prev.h + 2 && tagY + tagH + 2 > prev.y) {
-          tagY = y + h + 2;
-        }
+      const collides = placedTags.some(
+        (prev) => x < prev.x + prev.w + 2 && x + tagW + 2 > prev.x && tagY < prev.y + prev.h + 2 && tagY + tagH + 2 > prev.y,
+      );
+      if (collides) tagY = y + h + 2;
+      const stillCollides = placedTags.some(
+        (prev) => x < prev.x + prev.w + 2 && x + tagW + 2 > prev.x && tagY < prev.y + prev.h + 2 && tagY + tagH + 2 > prev.y,
+      );
+      if (!stillCollides) {
+        placedTags.push({ x, y: tagY, w: tagW, h: tagH });
+        ctx.fillStyle = badgeBg;
+        ctx.beginPath();
+        ctx.roundRect(x, tagY, tagW, tagH, 3);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+        ctx.textBaseline = "middle";
+        ctx.fillText(label, x + padX, tagY + tagH / 2 + 0.5);
       }
-      placedTags.push({ x, y: tagY, w: tagW, h: tagH });
-      ctx.fillStyle = badgeBg;
-      ctx.fillRect(x, tagY, tagW, tagH);
-      ctx.fillStyle = "#ffffff";
-      ctx.textBaseline = "middle";
-      ctx.fillText(label, x + padX, tagY + tagH / 2);
       ctx.restore();
     });
   };
 
-  // 1. Huecos reservados de DORSAL iRacing (solo en modo Sim-Stamped)
+  // 1. Huecos reservados de DORSAL iRacing (discretos, solo en modo Sim-Stamped)
   if (showSimStampedMask) {
     const numBoxes: ReservedGuideBox[] =
       Array.isArray(restrictedPlates) && restrictedPlates.length > 0
@@ -2015,22 +1967,21 @@ function drawReservedGuidesOverlay(
 
     drawBoxes(
       numBoxes,
-      "rgba(239, 68, 68, 0.90)",
-      "rgba(239, 68, 68, 0.14)",
-      "rgba(185, 28, 28, 0.92)",
-      "ZONA RESERVADA iRACING",
-      "RESERVADO iRACING",
+      "rgba(239, 68, 68, 0.58)",
+      "rgba(239, 68, 68, 0.06)",
+      "rgba(153, 27, 27, 0.78)",
+      "Dorsal",
     );
   }
 
-  // 2. Huecos reservados de DECALS DE CATEGORÍA / SERIE (ámbar)
+  // 2. Huecos reservados de DECALS DE SERIE (ámbar discreto)
   if (Array.isArray(seriesSlots) && seriesSlots.length > 0) {
     drawBoxes(
       seriesSlots.slice(0, 3),
-      "rgba(245, 158, 11, 0.85)",
-      "rgba(245, 158, 11, 0.10)",
-      "rgba(180, 83, 9, 0.92)",
-      "SERIE",
+      "rgba(245, 158, 11, 0.52)",
+      "rgba(245, 158, 11, 0.05)",
+      "rgba(146, 64, 14, 0.78)",
+      "Serie",
     );
   }
 }
