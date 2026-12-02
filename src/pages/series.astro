@@ -164,30 +164,30 @@ const canonical = "https://muntru.me/series/";
     .sr-pill {
       padding: 0.4rem 0.8rem;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(255, 255, 255, 0.03);
-      color: #cbd5e1;
+      border: 1px solid var(--r-line-2, rgba(255, 255, 255, 0.14));
+      background: var(--r-surface, rgba(255, 255, 255, 0.03));
+      color: var(--r-text, #cbd5e1);
       font-size: 0.76rem;
       font-weight: 600;
       cursor: pointer;
     }
     .sr-pill.is-on {
-      background: #10b981;
-      border-color: #10b981;
-      color: #052e16;
+      background: var(--r-accent, #10b981);
+      border-color: var(--r-accent, #10b981);
+      color: var(--r-accent-ink, #052e16);
       font-weight: 700;
     }
     .sr-right { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
     .sr-search {
       padding: 0.48rem 0.85rem;
       border-radius: 0.6rem;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      background: rgba(15, 23, 42, 0.75);
-      color: #f8fafc;
+      border: 1px solid var(--r-line-2, rgba(255, 255, 255, 0.15));
+      background: var(--r-surface, rgba(15, 23, 42, 0.75));
+      color: var(--r-text, #f8fafc);
       font-size: 0.82rem;
       min-width: 220px;
     }
-    .sr-count { font-family: var(--font-mono, monospace); font-size: 0.78rem; color: #94a3b8; }
+    .sr-count { font-family: var(--font-mono, monospace); font-size: 0.78rem; color: var(--r-muted, #94a3b8); }
     .sr-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
@@ -195,8 +195,9 @@ const canonical = "https://muntru.me/series/";
     }
     .sr-card {
       border-radius: 0.9rem;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--r-line, rgba(255, 255, 255, 0.1));
+      background: var(--r-surface, rgba(15, 23, 42, 0.65));
+      color: var(--r-text, #f8fafc);
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -239,7 +240,7 @@ const canonical = "https://muntru.me/series/";
       font-size: 0.66rem;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: #34d399;
+      color: var(--r-accent, #34d399);
       font-weight: 700;
     }
     .sr-card__title {
@@ -247,24 +248,25 @@ const canonical = "https://muntru.me/series/";
       font-size: 0.96rem;
       font-weight: 800;
       line-height: 1.25;
+      color: var(--r-text, #f8fafc);
     }
     .sr-track {
       margin: 0;
       font-size: 0.78rem;
-      color: #94a3b8;
+      color: var(--r-muted, #94a3b8);
     }
     .sr-card__foot {
       margin-top: auto;
       padding-top: 0.6rem;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      border-top: 1px solid var(--r-line, rgba(255, 255, 255, 0.08));
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-family: var(--font-mono, monospace);
       font-size: 0.74rem;
-      color: #94a3b8;
+      color: var(--r-muted, #94a3b8);
     }
-    .sr-link { color: #34d399; text-decoration: none; font-weight: 700; }
+    .sr-link { color: var(--r-accent, #34d399); text-decoration: none; font-weight: 700; }
     .sr-link:hover { text-decoration: underline; }
   </style>
 
