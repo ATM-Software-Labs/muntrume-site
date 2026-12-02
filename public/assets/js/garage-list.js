@@ -5,6 +5,8 @@
   var meta = {};
   try { meta = metaEl ? JSON.parse(metaEl.textContent || "{}") : {}; } catch (e) { meta = {}; }
   var labels = meta.labels || {};
+  var categoryByCar = meta.categoryByCar || {};
+  var currentSeason = String(meta.currentSeason || "2026 S4").toLowerCase();
   var brandByCar = meta.brandByCar || {};
   var brandPaths = meta.brandPaths || {};
   var carsByTrack = meta.carsByTrack || {};
@@ -14,6 +16,8 @@
   var search = document.getElementById("garageSearch");
   var car = document.getElementById("garageCar");
   var type = document.getElementById("garageType");
+  var seasonOnly = document.getElementById("garageCurrentSeason");
+  var activeCategory = "";
   if (!list || !status) return;
 
   var cache = {};
@@ -112,21 +116,32 @@
   function filtered() {
     var q = normText((search && search.value || "").trim());
     var kind = type && type.value || "";
+    var onlyCurrent = Boolean(seasonOnly && seasonOnly.checked);
     return rows.filter(function (row) {
       if (kind && row.kind !== kind) return false;
+      var rowCat = categoryByCar[row.car] || "";
+      if (activeCategory && rowCat !== activeCategory) return false;
+      if (onlyCurrent) {
+        var sText = String(row.season || "").toLowerCase();
+        if (sText && sText.indexOf("2026") === -1 && sText.indexOf(currentSeason) === -1) return false;
+      }
       if (!q) return true;
-      return normText(row.carLabel + " " + row.track + " " + row.file + " " + kindLabelOf(row.kind)).indexOf(q) !== -1;
+      return normText(row.carLabel + " " + rowCat + " " + row.track + " " + row.file + " " + kindLabelOf(row.kind)).indexOf(q) !== -1;
     });
   }
-  function carCellHtml(carId, carLabel) {
+  function logoCellHtml(carId, carLabel) {
     var key = String(carId || "").toLowerCase().replace(/[^a-z0-9]/g, "");
     var b = brandByCar[key];
     var p = b && brandPaths[b.logo];
-    if (!p) return esc(carLabel);
-    return "<span class=\"g2-carcell\">" +
-      "<svg class=\"g2-brand\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" aria-hidden=\"true\" style=\"color:" + esc(b.color || "currentColor") + "\">" +
-      "<path fill=\"currentColor\" d=\"" + esc(p) + "\"></path></svg>" +
-      "<span>" + esc(carLabel) + "</span></span>";
+    var inner = p
+      ? "<svg class=\"g2-brand\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" aria-hidden=\"true\" style=\"color:" + esc(b.color || "currentColor") + "\"><path fill=\"currentColor\" d=\"" + esc(p) + "\"></path></svg>"
+      : "<span class=\"g2-brand-fallback\">" + esc(String(carLabel || "?").slice(0, 2).toUpperCase()) + "</span>";
+    return "<span class=\"g2-logo-badge\" title=\"" + esc(carLabel) + "\">" + inner + "</span>";
+  }
+  function carCellHtml(carId, carLabel) {
+    var cat = categoryByCar[carId] || "";
+    return "<span class=\"g2-carcell\"><span>" + esc(carLabel) + "</span>" +
+      (cat ? "<span class=\"g2-cat-tag\">" + esc(cat) + "</span>" : "") + "</span>";
   }
   function setupTags(file, kind) {
     var stem = String(file || "").replace(/\.sto$/i, "");
@@ -181,6 +196,7 @@
       var sTags = setupTags(row.file, row.kind);
       var varHtml = sTags.map(function (t) { return "<span class=\"g2-var\">" + esc(t) + "</span>"; }).join("");
       return "<tr>" +
+        "<td class=\"g2-col-logo\">" + logoCellHtml(row.car, row.carLabel) + "</td>" +
         "<td>" + carCellHtml(row.car, row.carLabel) + "</td>" +
         "<td><span class=\"g2-track\">" + esc(row.track) + "</span>" + verHtml + "</td>" +
         "<td>" + esc(kindLabelOf(row.kind)) + varHtml + "</td>" +
@@ -375,4 +391,35 @@
       queue();
     }
   } catch (e) {}
+
+  // Wire 7-category pills + current-season filter toggle
+  document.querySelectorAll("[data-garage-cat]").forEach(function (pill) {
+    pill.addEventListener("click", function () {
+      activeCategory = pill.getAttribute("data-garage-cat") || "";
+      document.querySelectorAll("[data-garage-cat]").forEach(function (p) {
+        p.classList.toggle("is-active", p === pill);
+      });
+      if (car) {
+        for (var i = 0; i < car.options.length; i++) {
+          var opt = car.options[i];
+          if (!opt.value) continue;
+          var optCat = opt.getAttribute("data-cat") || "";
+          opt.hidden = Boolean(activeCategory && optCat && optCat !== activeCategory);
+        }
+        if (car.value && activeCategory && categoryByCar[car.value] !== activeCategory) {
+          car.value = "";
+        }
+      }
+      shown = PAGE;
+      if (ready) render();
+      else queue();
+    });
+  });
+  if (seasonOnly) {
+    seasonOnly.addEventListener("change", function () {
+      shown = PAGE;
+      if (ready) render();
+      else queue();
+    });
+  }
 })();

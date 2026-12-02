@@ -263,9 +263,9 @@ const overlaySchema = {
           </div>
         </div>
 
-        <!-- Lienzo de Cabina Simulada 16:9 (60 FPS Canvas + Posición Real iRacing) -->
-        <div class="sim-stage" id="simStage" data-no-translate>
-          <canvas id="simTrackBackdropCanvas" class="sim-backdrop" aria-hidden="true"></canvas>
+        <!-- Lienzo oscuro neutro limpio (máximo contraste para los overlays vigentes de MMT Sync) -->
+        <div class="sim-stage sim-stage--clean" id="simStage" data-no-translate style="background:#070a10;background-image:radial-gradient(rgba(148,163,184,0.10) 1px, transparent 1px);background-size:24px 24px;">
+          <canvas id="simTrackBackdropCanvas" class="sim-backdrop" aria-hidden="true" style="display:none !important;opacity:0 !important;"></canvas>
 
           <!-- Barra superior de estado del simulador -->
           <div class="sim-statusbar">

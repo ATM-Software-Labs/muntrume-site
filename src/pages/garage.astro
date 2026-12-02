@@ -5,16 +5,33 @@ import Layout from "../layouts/Layout.astro";
 import catalog from "../../public/assets/data/catalog_index.json";
 import desktopPkg from "../../desktop/package.json";
 import { carOptions, previewSetups } from "../lib/garage-catalog";
+import { SITE_METRICS, formatMetricEs } from "../lib/site-metrics";
+import { GARAGE_CATEGORIES, normalizeCommercialCarName, classifyGarageCategory } from "../lib/car-normalizer";
 import { CAR_CATALOG_LIST } from "../../desktop/src/cars/catalog";
 import { OFFICIAL_BRAND_PATHS } from "../../desktop/src/cars/brand-icons";
 
 const pageTitle = "iRacing .STO Setup Vault & Garage | Muntrume Motorsport";
-const pageDescription = "Browse 42,650+ verified iRacing .sto setups by car, track, and season in the Muntrume Motorsport Setup Vault (GT3, GTP, LMP2, GT4, Porsche Cup).";
+const pageDescription = `Explora ${formatMetricEs(SITE_METRICS.totalSetups)} setups verificados (.sto) por coche, categoría, circuito y temporada en el Setup Vault de Muntrume Motorsport.`;
 const pageUrl = "https://muntru.me/garage/";
 const ogImage = "https://muntru.me/assets/img/og-setups.jpg";
-const cars = carOptions();
-const preview = previewSetups(20);
+const cars = carOptions().map((item) => {
+  const commercialLabel = normalizeCommercialCarName(item.id, item.label);
+  return {
+    ...item,
+    label: commercialLabel,
+    category: classifyGarageCategory(item.id, commercialLabel),
+  };
+});
+const preview = previewSetups(20).map((item) => {
+  const commercialLabel = normalizeCommercialCarName(item.car, item.carLabel);
+  return {
+    ...item,
+    carLabel: commercialLabel,
+    category: classifyGarageCategory(item.car, commercialLabel),
+  };
+});
 const labels = Object.fromEntries(cars.map((item) => [item.id, item.label]));
+const categoryByCar = Object.fromEntries(cars.map((item) => [item.id, item.category]));
 
 const normCarKey = (s: string) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 const catalogByKey = new Map(
@@ -204,16 +221,28 @@ const garageSchema = {
         </div>
       </article>
 
+      <!-- 7 Categorías limpias + Filtro de temporada vigente -->
+      <div class="g2-catbar" role="group" aria-label="Filtrar por categoría">
+        <button type="button" class="g2-catpill is-active" data-garage-cat="">Todas</button>
+        {GARAGE_CATEGORIES.map((cat) => (
+          <button type="button" class="g2-catpill" data-garage-cat={cat}>{cat}</button>
+        ))}
+        <label class="g2-season-toggle">
+          <input id="garageCurrentSeason" type="checkbox" />
+          <span>Solo temporada {SITE_METRICS.currentSeason}</span>
+        </label>
+      </div>
+
       <form class="g2-bar" id="garageFilters" role="search">
         <label>
           <span data-i18n="garage.search">Buscar</span>
-          <input id="garageSearch" type="search" placeholder="Coche o circuito" data-i18n-placeholder="garage.search.ph" autocomplete="off" />
+          <input id="garageSearch" type="search" placeholder="Coche, categoría o circuito" data-i18n-placeholder="garage.search.ph" autocomplete="off" />
         </label>
         <label>
           <span data-i18n="garage.car">Coche</span>
           <select id="garageCar">
             <option value="" data-i18n="garage.car.all">Todos (índice)</option>
-            {cars.map((item) => <option value={item.id}>{item.label}</option>)}
+            {cars.map((item) => <option value={item.id} data-cat={item.category}>{item.label}</option>)}
           </select>
         </label>
         <label>
@@ -228,12 +257,13 @@ const garageSchema = {
         </label>
       </form>
 
-      <p id="garageStatus" class="g2-status" role="status" data-state="ready">Índice del catálogo. Elige un coche para ver sus archivos.</p>
+      <p id="garageStatus" class="g2-status" role="status" data-state="ready">Índice del catálogo. Elige una categoría o coche para explorar los setups.</p>
       <div class="g2-scroll">
         <table class="g2-table">
           <caption class="sr-only" data-i18n="garage.caption">Setups del garage</caption>
           <thead>
             <tr>
+              <th scope="col" class="g2-col-logo">Marca</th>
               <th scope="col" data-i18n="garage.col.car">Coche</th>
               <th scope="col" data-i18n="garage.col.track">Circuito</th>
               <th scope="col" data-i18n="garage.col.type">Tipo</th>
@@ -250,14 +280,21 @@ const garageSchema = {
               const verText = [item.season, item.week, ...lTags].filter(Boolean).join(" · ");
               return (
               <tr>
-                <td>
-                  <span class="g2-carcell">
-                    {b && bPath && (
-                      <svg class="g2-brand" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style={`color:${b.color}`}>
+                <td class="g2-col-logo">
+                  <span class="g2-logo-badge" title={item.carLabel}>
+                    {b && bPath ? (
+                      <svg class="g2-brand" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style={`color:${b.color}`}>
                         <path fill="currentColor" d={bPath} />
                       </svg>
+                    ) : (
+                      <span class="g2-brand-fallback">{item.carLabel.slice(0, 2).toUpperCase()}</span>
                     )}
+                  </span>
+                </td>
+                <td>
+                  <span class="g2-carcell">
                     <span>{item.carLabel}</span>
+                    <span class="g2-cat-tag">{item.category}</span>
                   </span>
                 </td>
                 <td>
@@ -302,7 +339,7 @@ const garageSchema = {
         </table>
       </div>
       <button type="button" id="garageMore" class="r-btn" data-i18n="garage.more">Cargar más</button>
-      <script type="application/json" id="garageMeta" set:html={JSON.stringify({ labels, total: catalog.total_setups, brandByCar, brandPaths, carsByTrack })}></script>
+      <script type="application/json" id="garageMeta" set:html={JSON.stringify({ labels, categoryByCar, currentSeason: SITE_METRICS.currentSeason, total: SITE_METRICS.totalSetups, brandByCar, brandPaths, carsByTrack })}></script>
     </div>
   </section>
 
@@ -325,7 +362,33 @@ const garageSchema = {
   <script is:inline src="/assets/js/setup-reviews.js?v=1" defer></script>
 
   <style is:global>
-    .g2-carcell { display: inline-flex; align-items: center; gap: 10px; }
+    .g2-carcell { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .g2-col-logo { width: 52px; text-align: center; }
+    .g2-logo-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 32px; height: 32px; border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .g2-brand-fallback { font: 800 10px/1 monospace; color: #94a3b8; }
+    .g2-cat-tag {
+      display: inline-block; padding: 2px 6px; border-radius: 5px;
+      font: 700 10px/1.2 monospace; letter-spacing: 0.03em;
+      background: rgba(16, 185, 129, 0.12); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+    .g2-catbar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px;
+    }
+    .g2-catpill {
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.10);
+      color: #cbd5e1; cursor: pointer; transition: all 0.15s ease;
+    }
+    .g2-catpill:hover { border-color: rgba(16, 185, 129, 0.45); color: #f8fafc; }
+    .g2-catpill.is-active { background: #10b981; border-color: #10b981; color: #04130d; }
+    .g2-season-toggle {
+      margin-left: auto; display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; color: #94a3b8; cursor: pointer; user-select: none;
+    }
     .g2-brand { display: inline-block; flex-shrink: 0; width: 22px; height: 22px; opacity: 0.96; }
     .g2-track { display: inline-block; }
     .g2-meta {
