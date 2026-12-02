@@ -32,15 +32,18 @@ const ICONS: Record<string, string> = {
 };
 
 const links = [
-  { href: "/pilotos/", label: "Equipo", key: "nav.drivers", icon: "drivers", on: active(currentPath, "/pilotos", "/drivers", "/d/", "/team", "/p/", "/about") },
+  { href: "/", label: "Inicio", key: "nav.home", icon: "home", on: active(currentPath) },
   { href: "/garage/", label: "Garage", key: "nav.garage", icon: "garage", on: active(currentPath, "/garage", "/setups", "/setup-builder") },
+  { href: "/pilotos/", label: "Pilotos", key: "nav.drivers", icon: "drivers", on: active(currentPath, "/pilotos", "/drivers", "/d/", "/team", "/p/", "/about") },
+  { href: "/paddock/", label: "Paddock", key: "nav.paddock", icon: "paddock", on: active(currentPath, "/paddock", "/calendar", "/wallpapers", "/gallery", "/albums", "/noticias", "/news", "/article", "/recursos") },
 ];
 
 const ecosystemDropdown = [
   { href: "/app/", label: "MMT Sync", desc: "App desktop + Overlays 60 Hz", icon: "overlay", on: active(currentPath, "/app", "/overlay") },
+  { href: "/overlay/", label: "Simulador Overlays", desc: "Vista previa interactiva HUD", icon: "overlay", on: active(currentPath, "/overlay") },
   { href: "https://ai.muntru.me/", label: "Muntrume AI", desc: "Copiloto de estrategia y telemetría", icon: "ai", on: active(currentPath, "/ai") },
   { href: "https://skins.muntru.me/", label: "Skins Studio", desc: "Editor UV 2D / 3D PBR 100 % local", icon: "wallpapers", on: active(currentPath, "/skins") },
-  { href: "/overlay/", label: "Simulador Overlays", desc: "Vista previa interactiva HUD", icon: "overlay", on: active(currentPath, "/overlay") },
+  { href: "/recursos/", label: "Directorio completo", desc: "Calendario, logros, prensa y soporte", icon: "calendar", on: active(currentPath, "/recursos") },
 ];
 const ecosystemActive = ecosystemDropdown.some((item) => item.on);
 
@@ -49,6 +52,10 @@ const secondaryLinks = [
   { href: "/overlay/", label: "Overlays 60 Hz", icon: "overlay", on: active(currentPath, "/overlay") },
   { href: "https://ai.muntru.me/", label: "Muntrume AI", icon: "ai", on: active(currentPath, "/ai") },
   { href: "https://skins.muntru.me/", label: "Skins Studio", icon: "wallpapers", on: active(currentPath, "/skins") },
+  { href: "/calendar/", label: "Calendario 2026 S4", icon: "calendar", on: active(currentPath, "/calendar") },
+  { href: "/wallpapers/", label: "Wallpapers 4K", icon: "wallpapers", on: active(currentPath, "/wallpapers") },
+  { href: "/noticias/", label: "Sala de prensa", icon: "news", on: active(currentPath, "/noticias", "/news", "/article") },
+  { href: "/recursos/", label: "Directorio y Recursos", icon: "paddock", on: active(currentPath, "/recursos") },
 ];
 
 const roster = PILOTOS.map((p) => ({ slug: p.slug, name: p.fullName, helmet: p.helmet_url || `/img/helmets/${p.slug}.webp` }));
@@ -550,12 +557,12 @@ const roster = PILOTOS.map((p) => ({ slug: p.slug, name: p.fullName, helmet: p.h
     position: absolute;
     top: calc(100% + 8px);
     left: 0;
-    min-width: 240px;
+    min-width: 248px;
     padding: 8px;
     border-radius: 12px;
-    background: rgba(10, 14, 20, 0.98);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+    background: var(--r-surface, rgba(10, 14, 20, 0.98));
+    border: 1px solid var(--r-line, rgba(255, 255, 255, 0.12));
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.35);
     display: grid;
     gap: 4px;
     z-index: 90;
@@ -569,10 +576,10 @@ const roster = PILOTOS.map((p) => ({ slug: p.slug, name: p.fullName, helmet: p.h
     border-radius: 8px;
     text-decoration: none;
   }
-  .nav-eco-item strong { font-size: 13px; color: #f8fafc; font-weight: 700; }
-  .nav-eco-item span { font-size: 11.5px; color: #94a3b8; font-weight: 400; }
-  .nav-eco-item:hover { background: rgba(16, 185, 129, 0.12) !important; }
-  .nav-eco-item:hover strong { color: #34d399; }
+  .nav-eco-item strong { font-size: 13px; color: var(--r-text, #f8fafc); font-weight: 700; }
+  .nav-eco-item span { font-size: 11.5px; color: var(--r-muted, #94a3b8); font-weight: 400; }
+  .nav-eco-item:hover { background: color-mix(in srgb, var(--r-accent, #10b981) 12%, transparent) !important; }
+  .nav-eco-item:hover strong { color: var(--r-accent, #34d399); }
 
   .lang-flag {
     display: inline-flex;

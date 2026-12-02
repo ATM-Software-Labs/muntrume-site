@@ -2243,7 +2243,7 @@
           <button type="button" id="floatHudPresetTelemetry" class="px-2.5 py-1 rounded-lg text-[10px] font-mono uppercase font-bold text-r-muted hover:text-white transition">Telemetría</button>
         </div>
         <button type="button" id="btnFloatEditLayout" class="px-2.5 py-1.5 rounded-xl bg-black/85 border border-white/15 text-r-muted hover:text-r-accent font-mono text-[10px] font-bold uppercase transition shadow-md">✥ Mover HUD</button>
-        <button type="button" id="btnFloatResetLayout" class="px-2.5 py-1.5 rounded-xl bg-black/85 border border-white/15 text-r-muted hover:text-white font-mono text-[10px] font-bold uppercase transition shadow-md">↺</button>
+        <button type="button" id="btnFloatResetLayout" title="Restaurar posiciones y layout por defecto" class="px-2.5 py-1.5 rounded-xl bg-black/85 border border-white/15 text-r-muted hover:text-white font-mono text-[10px] font-bold uppercase transition shadow-md">↺ Reset Posiciones</button>
         <button type="button" id="btnCloseFloatOverlay" title="Quitar Overlays (Ctrl+Shift+H)" class="px-2.5 py-1.5 rounded-xl bg-red-950/90 border border-red-500/50 text-red-200 font-mono text-[10px] font-bold hover:bg-red-900 transition shadow-lg">✕ Quitar Overlays</button>
       </div>
 
@@ -2341,26 +2341,26 @@
         <div id="ovRadarFloat"></div>
       </div>
 
-      <!-- 3a. Top-Center Kapps Delta Bar (240x22 at top: 88px, hidden in Replay) -->
-      <div id="floatDeltaBarCard" class="mmt-float-widget fixed top-[88px] left-1/2 -translate-x-1/2 w-[240px] h-[22px] rounded-[3px] pointer-events-none overflow-hidden z-20" style="background: rgba(9, 11, 15, 0.88); border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: none !important;" data-widget="delta">
+      <!-- 3a. Top-Center Kapps Delta Bar (240x22 at top: 68px, hidden in Replay) -->
+      <div id="floatDeltaBarCard" class="mmt-float-widget fixed top-[68px] left-1/2 -translate-x-1/2 w-[240px] h-[22px] rounded-[3px] pointer-events-none overflow-hidden z-20" style="background: rgba(9, 11, 15, 0.88); border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: none !important;" data-widget="delta">
         <canvas id="ovLiveDeltaFloat" width="240" height="22" style="width:240px;height:22px;display:block;"></canvas>
       </div>
 
       <!-- Center status dock hidden by default so windshield stays 100% clean -->
-      <div id="floatCenterStatusDock" hidden class="mmt-float-widget fixed top-[224px] left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 pointer-events-none z-20" data-widget="conditions">
+      <div id="floatCenterStatusDock" hidden data-default-hidden="true" class="mmt-float-widget fixed top-[224px] left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 pointer-events-none z-20" data-widget="conditions">
         <div id="floatTrackConditionsCard" class="w-max h-[26px]">
           <div id="ovTrackConditionsFloat"></div>
         </div>
         <div id="floatRaceDeltasCard" class="w-max" data-widget="delta">
           <div id="ovRaceDeltasFloat"></div>
         </div>
-        <div id="floatPitHelperCard" hidden class="w-[280px] pointer-events-auto overflow-hidden" data-widget="pit">
+        <div id="floatPitHelperCard" hidden data-default-hidden="true" class="w-[280px] pointer-events-auto overflow-hidden" data-widget="pit">
           <div id="ovPitboxFloat"></div>
         </div>
       </div>
 
-      <!-- 5. Top-Right: Esports Pro Fuel Calculator -->
-      <div id="floatCarTelemetryDock" hidden class="mmt-float-widget fixed bottom-[165px] left-[18px] w-[340px] min-h-[118px] rounded-[4px] border border-white/10 text-white p-2 font-mono tabular-nums pointer-events-auto overflow-hidden" style="background: rgba(8, 10, 14, 0.88);" data-widget="fuel">
+      <!-- 5. Top-Right: Esports Pro Fuel Calculator (clear of iRacing bottom-right Black Box) -->
+      <div id="floatCarTelemetryDock" hidden data-default-hidden="true" class="mmt-float-widget fixed bottom-[165px] left-[18px] w-[340px] min-h-[118px] rounded-[4px] border border-white/10 text-white p-2 font-mono tabular-nums pointer-events-auto overflow-hidden" style="background: rgba(8, 10, 14, 0.88);" data-widget="fuel">
         <div id="ovCarTelemetryDockFloat"></div>
       </div>
 
@@ -2368,16 +2368,16 @@
         <div id="ovFuelFloat"></div>
       </div>
 
-      <div id="floatPitStrategyCard" hidden class="mmt-float-widget fixed bottom-[165px] left-[372px] w-[260px] rounded-[3px] text-white font-mono tabular-nums pointer-events-auto overflow-hidden p-2" style="background: rgba(9, 11, 15, 0.88); border: 1px solid rgba(255, 255, 255, 0.12);" data-widget="pit">
+      <div id="floatPitStrategyCard" hidden data-default-hidden="true" class="mmt-float-widget fixed bottom-[165px] left-[372px] w-[260px] rounded-[3px] text-white font-mono tabular-nums pointer-events-auto overflow-hidden p-2" style="background: rgba(9, 11, 15, 0.88); border: 1px solid rgba(255, 255, 255, 0.12);" data-widget="pit">
         <div id="ovPitStrategyFloat"></div>
       </div>
 
-      <div id="floatTireMonitorCard" hidden class="mmt-float-widget fixed bottom-[78px] right-[18px] w-[244px] rounded-[3px] text-white font-mono tabular-nums pointer-events-auto overflow-hidden p-2" style="background: rgba(9, 11, 15, 0.88); border: 1px solid rgba(255, 255, 255, 0.12);" data-widget="tires">
+      <div id="floatTireMonitorCard" hidden data-default-hidden="true" class="mmt-float-widget fixed top-[350px] right-[14px] w-[244px] rounded-[3px] text-white font-mono tabular-nums pointer-events-auto overflow-hidden p-2" style="background: rgba(9, 11, 15, 0.88); border: 1px solid rgba(255, 255, 255, 0.12);" data-widget="tires">
         <div id="ovTireMonitorFloat"></div>
       </div>
 
-      <!-- Transparent Track Map floating cleanly above Relative (no ugly black box) -->
-      <div id="floatTrackMapCard" class="mmt-trackmap-clean fixed bottom-[232px] right-[16px] w-[184px] h-[136px] pointer-events-auto overflow-hidden" data-widget="trackmap">
+      <!-- Transparent Track Map floating cleanly under Fuel (top-right, 100% clear of iRacing bottom-right Black Box) -->
+      <div id="floatTrackMapCard" class="mmt-trackmap-clean fixed top-[196px] right-[14px] w-[184px] h-[136px] pointer-events-auto overflow-hidden" data-widget="trackmap">
         <canvas id="ovTrackMapFloat" width="184" height="136" class="block w-full h-full"></canvas>
       </div>
 
@@ -2385,40 +2385,40 @@
         <canvas id="ovFlatMapFloat" width="420" height="46" class="block w-full h-full"></canvas>
       </div>
 
-      <div id="floatTrafficCard" class="mmt-float-widget fixed top-[68px] left-1/2 -translate-x-1/2 pointer-events-auto" data-widget="traffic">
+      <div id="floatTrafficCard" hidden data-default-hidden="true" class="mmt-float-widget fixed top-[96px] left-1/2 -translate-x-1/2 pointer-events-auto" style="background: transparent !important; border: none !important;" data-widget="traffic">
         <div id="ovTrafficFloat"></div>
       </div>
 
-      <div id="floatSessionBarCard" hidden class="mmt-float-widget fixed top-[14px] left-[460px] rounded-[3px] pointer-events-auto" style="background: rgba(9, 11, 15, 0.88); border: 1px solid rgba(255, 255, 255, 0.08);" data-widget="sessionBar">
+      <div id="floatSessionBarCard" hidden data-default-hidden="true" class="mmt-float-widget fixed top-[14px] left-[460px] rounded-[3px] pointer-events-auto" style="background: rgba(9, 11, 15, 0.88); border: 1px solid rgba(255, 255, 255, 0.08);" data-widget="sessionBar">
         <div id="ovSessionBarFloat"></div>
       </div>
 
-      <div id="floatWeatherCard" class="mmt-float-widget fixed top-[14px] right-[22px] rounded-[3px] pointer-events-auto" style="background: rgba(9, 11, 15, 0.88); border: 1px solid rgba(255, 255, 255, 0.08);" data-widget="weather">
+      <div id="floatWeatherCard" hidden data-default-hidden="true" class="mmt-float-widget fixed top-[348px] right-[14px] rounded-[3px] pointer-events-auto" style="background: rgba(9, 11, 15, 0.88); border: 1px solid rgba(255, 255, 255, 0.08);" data-widget="weather">
         <div id="ovWeatherFloat"></div>
       </div>
 
-      <div id="floatSpotterCard" class="mmt-float-widget fixed top-[116px] left-1/2 -translate-x-1/2 pointer-events-auto" data-widget="spotter">
+      <div id="floatSpotterCard" hidden data-default-hidden="true" class="mmt-float-widget fixed top-[116px] left-1/2 -translate-x-1/2 pointer-events-auto" style="background: transparent !important; border: none !important;" data-widget="spotter">
         <div id="ovSpotterFloat"></div>
       </div>
 
-      <div id="floatElectronicsCard" class="mmt-float-widget fixed bottom-[152px] left-[22px] w-[236px] rounded-[3px] pointer-events-auto" style="background: rgba(9, 11, 15, 0.88); border: 1px solid rgba(255, 255, 255, 0.08);" data-widget="electronics">
+      <div id="floatElectronicsCard" hidden data-default-hidden="true" class="mmt-float-widget fixed bottom-[188px] left-[10px] w-[236px] rounded-[3px] pointer-events-auto" style="background: rgba(9, 11, 15, 0.88); border: 1px solid rgba(255, 255, 255, 0.08);" data-widget="electronics">
         <div id="ovElectronicsFloat"></div>
       </div>
 
-      <div id="floatFlagMatrixCard" class="mmt-float-widget fixed top-[156px] left-1/2 -translate-x-1/2 pointer-events-auto" data-widget="flagMatrix">
+      <div id="floatFlagMatrixCard" hidden data-default-hidden="true" class="mmt-float-widget fixed top-[156px] left-1/2 -translate-x-1/2 pointer-events-auto" style="background: transparent !important; border: none !important;" data-widget="flagMatrix">
         <div id="ovFlagMatrixFloat"></div>
       </div>
 
-      <div id="floatTachometerCard" class="mmt-float-widget fixed bottom-[132px] left-1/2 -translate-x-1/2 rounded-[4px] pointer-events-auto" style="background: rgba(9, 11, 15, 0.9); border: 1px solid rgba(255, 255, 255, 0.1);" data-widget="tachometer">
+      <div id="floatTachometerCard" hidden data-default-hidden="true" class="mmt-float-widget fixed bottom-[132px] left-1/2 -translate-x-1/2 rounded-[4px] pointer-events-auto" style="background: rgba(9, 11, 15, 0.9); border: 1px solid rgba(255, 255, 255, 0.1);" data-widget="tachometer">
         <div id="ovTachometerFloat"></div>
       </div>
 
-      <div id="floatLapTimerCard" class="mmt-float-widget fixed bottom-[398px] right-[18px] rounded-[4px] pointer-events-auto" style="background: rgba(9, 11, 15, 0.88); border: 1px solid rgba(255, 255, 255, 0.08);" data-widget="lapTimer">
+      <div id="floatLapTimerCard" hidden data-default-hidden="true" class="mmt-float-widget fixed top-[348px] right-[14px] rounded-[4px] pointer-events-auto" style="background: rgba(9, 11, 15, 0.88); border: 1px solid rgba(255, 255, 255, 0.08);" data-widget="lapTimer">
         <div id="ovLapTimerFloat"></div>
       </div>
 
-      <!-- 6. Bottom-Center Pedals (280x82px scaled 1.15x left of wheel) + Centered Steering Wheel (46x46px at left: 50%) -->
-      <div id="floatInputsCard" class="mmt-float-widget fixed left-1/2 -translate-x-1/2 bottom-[24px] w-[280px] flex flex-col items-center gap-1 pointer-events-auto" style="zoom: 1.15;" data-widget="inputs">
+      <!-- 6. Bottom-Center Pedals (single compact 280x82px module, transparent wrapper) -->
+      <div id="floatInputsCard" class="mmt-float-widget fixed left-1/2 -translate-x-1/2 bottom-[20px] w-[280px] flex flex-col items-center gap-1 pointer-events-auto" style="background: transparent !important; border: none !important; box-shadow: none !important;" data-widget="inputs">
         <div id="floatShiftLightsRow" class="flex flex-col items-center gap-1 w-full" data-widget="lights">
           <div id="ovDigiFlagFloat" class="w-full max-w-[260px]" style="display: none;"></div>
           <div class="flex items-center gap-0.5 px-2 py-0.5 rounded bg-[#0a0c10]/70" id="ovShiftLightsFloat"></div>
@@ -2431,8 +2431,8 @@
         <div id="ovTyresFloat" class="hidden"></div>
       </div>
 
-      <!-- 6b. Centered Steering Wheel (46x46px at left: 50%, adjustable Y) -->
-      <div id="floatSteeringWheelCard" class="fixed left-[calc(50%+150px)] bottom-[24px] pointer-events-none z-25 flex items-center justify-center" data-widget="wheel"><div id="ovGearSpeedBadge" class="px-2.5 py-1.5 rounded-[3px] flex flex-col items-center justify-center min-w-[48px] leading-none font-mono tabular-nums" style="background: rgba(9, 11, 15, 0.88); border: 1px solid rgba(255, 255, 255, 0.12);"><span id="ovGearText" class="text-[18px] font-black font-mono text-amber-400">N</span><span id="ovSpeedText" class="text-[9.5px] font-mono font-bold text-white/80 mt-0.5">0</span></div></div>
+      <!-- 6b. Optional Steering/Gear Badge (hidden by default to prevent duplicate center inputs) -->
+      <div id="floatSteeringWheelCard" hidden data-default-hidden="true" class="fixed left-[calc(50%+150px)] bottom-[24px] pointer-events-none z-25 flex items-center justify-center" data-widget="wheel"><div id="ovGearSpeedBadge" class="px-2.5 py-1.5 rounded-[3px] flex flex-col items-center justify-center min-w-[48px] leading-none font-mono tabular-nums" style="background: rgba(9, 11, 15, 0.88); border: 1px solid rgba(255, 255, 255, 0.12);"><span id="ovGearText" class="text-[18px] font-black font-mono text-amber-400">N</span><span id="ovSpeedText" class="text-[9.5px] font-mono font-bold text-white/80 mt-0.5">0</span></div></div>
 
     <!-- Prompt 48: FirstRunWizard Modal (Onboarding en 30 Segundos) -->
     <div id="firstRunWizardModal" hidden class="fixed inset-0 z-[10000] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">

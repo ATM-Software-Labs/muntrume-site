@@ -6,12 +6,18 @@ const BASE = "https://muntru.me";
 <footer class="mmt-footer" id="mmtEcosystemFooter">
   <div class="mmt-footer__inner">
     <div class="mmt-footer__cols">
-      <!-- COL 1: MARCA & DISCLAIMER iRACING -->
+      <!-- COL 1: MARCA, API STATUS & DISCLAIMER -->
       <div class="mmt-footer__col">
-        <a class="mmt-footer__brand" href={`${BASE}/`}>
-          <img src="/assets/img/logo-64.webp" width="24" height="24" alt="" loading="lazy" decoding="async" />
-          <span>MUNTRUME MOTORSPORT</span>
-        </a>
+        <div class="mmt-footer__brand-row">
+          <a class="mmt-footer__brand" href={`${BASE}/`}>
+            <img src="/assets/img/logo-64.webp" width="24" height="24" alt="" loading="lazy" decoding="async" />
+            <span>MUNTRUME MOTORSPORT</span>
+          </a>
+          <span class="mmt-footer__status" id="mmtFooterApiStatus" title="Estado de conexión con api.muntru.me">
+            <span class="mmt-footer__dot" aria-hidden="true"></span>
+            <span id="mmtFooterApiText">API</span>
+          </span>
+        </div>
         <p class="mmt-footer__desc">
           Escudería independiente de sim racing en Barcelona. Ingeniería en pista, setups <code>.sto</code>, telemetría y herramientas open source para la comunidad.
         </p>
@@ -20,28 +26,41 @@ const BASE = "https://muntru.me";
         </p>
       </div>
 
-      <!-- COL 2: ACCESO RÁPIDO -->
+      <!-- COL 2: ECOSISTEMA -->
       <div class="mmt-footer__col">
-        <h3 class="mmt-footer__heading">Acceso rápido</h3>
+        <h3 class="mmt-footer__heading">Ecosistema</h3>
         <ul class="mmt-footer__list">
-          <li><a href={`${BASE}/garage/`}>Setup Vault (/garage)</a></li>
+          <li><a href={`${BASE}/garage/`}>Setup Vault (.sto)</a></li>
           <li><a href={`${BASE}/app/`}>MMT Sync (App)</a></li>
           <li><a href={`${BASE}/overlay/`}>Overlays 60 Hz</a></li>
+          <li><a href="https://skins.muntru.me/">Skins Studio (2D/3D)</a></li>
           <li><a href="https://ai.muntru.me/">Muntrume AI</a></li>
-          <li><a href="https://skins.muntru.me/">Skins Studio (Local-First)</a></li>
-          <li><a href={`${BASE}/pilotos/`}>Plantilla de Pilotos</a></li>
+          <li><a href="https://docs.muntru.me/">Documentación</a></li>
         </ul>
       </div>
 
-      <!-- COL 3: LEGAL (ESPAÑA / UE) -->
+      <!-- COL 3: PADDOCK Y ESCUDERÍA -->
       <div class="mmt-footer__col">
-        <h3 class="mmt-footer__heading">Legal</h3>
+        <h3 class="mmt-footer__heading">Paddock y Escudería</h3>
         <ul class="mmt-footer__list">
+          <li><a href={`${BASE}/pilotos/`}>Plantilla de Pilotos</a></li>
+          <li><a href={`${BASE}/calendar/`}>Calendario 2026 S4</a></li>
+          <li><a href={`${BASE}/paddock/`}>Paddock y Galería</a></li>
+          <li><a href={`${BASE}/wallpapers/`}>Wallpapers 4K</a></li>
+          <li><a href={`${BASE}/noticias/`}>Sala de prensa</a></li>
+          <li><a href={`${BASE}/recursos/`}>Directorio completo →</a></li>
+        </ul>
+      </div>
+
+      <!-- COL 4: LEGAL Y SOPORTE (ESPAÑA / UE) -->
+      <div class="mmt-footer__col">
+        <h3 class="mmt-footer__heading">Legal y Soporte</h3>
+        <ul class="mmt-footer__list">
+          <li><a href="https://support.muntru.me/">Centro de Ayuda</a></li>
           <li><a href={`${BASE}/aviso-legal/`}>Aviso Legal (LSSI-CE)</a></li>
           <li><a href={`${BASE}/privacidad/`}>Privacidad &amp; EU AI Act</a></li>
           <li><a href={`${BASE}/terminos/`}>Términos de Uso</a></li>
           <li><a href={`${BASE}/retirada/`}>Canal de Retirada (DSA)</a></li>
-          <li><a href={`${BASE}/cookies/`}>Política de Cookies</a></li>
           <li>
             <button type="button" class="mmt-footer__cookie-btn" onclick="window.mmtOpenCookieSettings && window.mmtOpenCookieSettings()">
               Configurar cookies
@@ -54,7 +73,9 @@ const BASE = "https://muntru.me";
     <div class="mmt-footer__bottom">
       <span>© {year} Muntrume Motorsport · Sant Andreu, Barcelona</span>
       <span>
-        <a href="mailto:legal@muntru.me">legal@muntru.me</a>
+        <a href={`${BASE}/contact/`}>Contacto</a>
+        &nbsp;·&nbsp;
+        <a href="https://forum.muntru.me/">Foro</a>
         &nbsp;·&nbsp;
         <a href="https://discord.gg/ehX6B8JUtE" target="_blank" rel="noopener noreferrer">Discord</a>
         &nbsp;·&nbsp;
@@ -64,11 +85,92 @@ const BASE = "https://muntru.me";
   </div>
 </footer>
 
+<script is:inline>
+(function () {
+  if (typeof window === "undefined" || window.__mmtFooterInit) return;
+  window.__mmtFooterInit = true;
+  var host = window.location.hostname || "";
+
+  // Estado ligero de api.muntru.me
+  var apiBadge = document.getElementById("mmtFooterApiStatus");
+  var apiText = document.getElementById("mmtFooterApiText");
+  if (apiBadge && apiText) {
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var tId = ctrl ? setTimeout(function () { ctrl.abort(); }, 4500) : null;
+    fetch("https://api.muntru.me/api/health", { method: "GET", cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) {
+        if (tId) clearTimeout(tId);
+        if (r.ok || r.status < 500) {
+          apiBadge.classList.add("is-online");
+          apiText.textContent = "API Online";
+        } else {
+          apiText.textContent = "API " + r.status;
+        }
+      })
+      .catch(function () {
+        if (tId) clearTimeout(tId);
+        apiText.textContent = "API Offline";
+      });
+  }
+
+  // Sincronización de sesión SSO ligera entre muntru.me y skins.muntru.me
+  function readCookie(name) {
+    var m = document.cookie.match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
+    return m ? decodeURIComponent(m[1]) : "";
+  }
+  function jwtExpMs(rawTk) {
+    try {
+      var parts = String(rawTk || "").split(".");
+      if (parts.length < 2) return 0;
+      var b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+      var pad = b64.length % 4 ? "=".repeat(4 - (b64.length % 4)) : "";
+      var payload = JSON.parse(atob(b64 + pad));
+      var exp = Number(payload && payload.exp);
+      if (!Number.isFinite(exp) || exp <= 0) return 0;
+      return exp > 1e12 ? exp : exp * 1000;
+    } catch (e) { return 0; }
+  }
+  function isExpiredTk(rawTk) {
+    var expMs = jwtExpMs(rawTk);
+    return expMs > 0 && expMs <= Date.now() + 10000;
+  }
+  function syncCrossSubdomainSession() {
+    var tk = "";
+    try { tk = (localStorage.getItem("mrt_vault_token") || localStorage.getItem("mm_token") || "").trim(); } catch (e) {}
+    var cookieTk = readCookie("mm_sso_tk").trim();
+    if (tk && isExpiredTk(tk)) {
+      tk = "";
+      try {
+        localStorage.removeItem("mrt_vault_token");
+        localStorage.removeItem("mm_token");
+        localStorage.removeItem("mrt_vault_user");
+      } catch (e) {}
+    }
+    if (cookieTk && isExpiredTk(cookieTk)) {
+      cookieTk = "";
+      document.cookie = "mm_sso_tk=; Domain=.muntru.me; Path=/; Max-Age=0; SameSite=Lax; Secure";
+      document.cookie = "mm_sso_u=; Domain=.muntru.me; Path=/; Max-Age=0; SameSite=Lax; Secure";
+    }
+    if (cookieTk && (!tk || jwtExpMs(cookieTk) > jwtExpMs(tk))) {
+      try {
+        localStorage.setItem("mrt_vault_token", cookieTk);
+        localStorage.setItem("mm_token", cookieTk);
+      } catch (e) {}
+    } else if (tk && !cookieTk && host.indexOf("muntru.me") !== -1) {
+      document.cookie = "mm_sso_tk=" + encodeURIComponent(tk) + "; Domain=.muntru.me; Path=/; Max-Age=604800; SameSite=Lax; Secure";
+    }
+  }
+  syncCrossSubdomainSession();
+  window.addEventListener("mm-auth-changed", syncCrossSubdomainSession);
+  window.addEventListener("storage", syncCrossSubdomainSession);
+})();
+</script>
+
 <style>
   .mmt-footer {
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-    background: #070a0f;
-    color: #94a3b8;
+    border-top: 1px solid var(--r-line, rgba(255, 255, 255, 0.08));
+    background: var(--r-bg-2, #070a0f);
+    color: var(--r-muted, #94a3b8);
     font-size: 13px;
   }
   .mmt-footer__inner {
@@ -80,36 +182,66 @@ const BASE = "https://muntru.me";
   }
   .mmt-footer__cols {
     display: grid;
-    grid-template-columns: 1.5fr 1fr 1fr;
-    gap: 28px;
+    grid-template-columns: 1.5fr 1fr 1fr 1fr;
+    gap: 26px;
   }
   .mmt-footer__col {
     display: flex;
     flex-direction: column;
     gap: 10px;
   }
+  .mmt-footer__brand-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
   .mmt-footer__brand {
     display: inline-flex;
     align-items: center;
     gap: 9px;
-    color: #f8fafc;
+    color: var(--r-text, #f8fafc);
     font-weight: 800;
     font-size: 13.5px;
     letter-spacing: 0.05em;
     text-decoration: none;
   }
   .mmt-footer__brand img { border-radius: 6px; }
-  .mmt-footer__desc { margin: 0; line-height: 1.6; color: #94a3b8; max-width: 42ch; }
-  .mmt-footer__desc code { background: rgba(255,255,255,0.06); padding: 1px 5px; border-radius: 4px; color: #cbd5e1; }
-  .mmt-footer__disclaimer { margin: 2px 0 0; font-size: 11.5px; line-height: 1.55; color: #64748b; max-width: 46ch; }
-  .mmt-footer__disclaimer strong { color: #94a3b8; font-weight: 600; }
+  .mmt-footer__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font: 700 10.5px/1.2 var(--r-mono, monospace);
+    border: 1px solid var(--r-line, rgba(255, 255, 255, 0.12));
+    background: var(--r-surface, rgba(255, 255, 255, 0.04));
+    color: var(--r-muted, #94a3b8);
+  }
+  .mmt-footer__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #f59e0b;
+  }
+  .mmt-footer__status.is-online .mmt-footer__dot { background: #10b981; }
+  .mmt-footer__status.is-online { color: var(--r-accent, #10b981); }
+  .mmt-footer__desc { margin: 0; line-height: 1.6; color: var(--r-muted, #94a3b8); max-width: 40ch; }
+  .mmt-footer__desc code {
+    background: color-mix(in srgb, var(--r-text, #f8fafc) 8%, transparent);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--r-text, #cbd5e1);
+  }
+  .mmt-footer__disclaimer { margin: 2px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--r-muted, #64748b); opacity: 0.85; max-width: 44ch; }
+  .mmt-footer__disclaimer strong { color: var(--r-text, #94a3b8); font-weight: 600; }
   .mmt-footer__heading {
     margin: 0 0 2px;
     font-size: 11.5px;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #e2e8f0;
+    color: var(--r-text, #e2e8f0);
   }
   .mmt-footer__list {
     list-style: none;
@@ -120,7 +252,7 @@ const BASE = "https://muntru.me";
   }
   .mmt-footer__list a,
   .mmt-footer__cookie-btn {
-    color: #94a3b8;
+    color: var(--r-muted, #94a3b8);
     text-decoration: none;
     background: none;
     border: 0;
@@ -131,20 +263,23 @@ const BASE = "https://muntru.me";
     transition: color 0.15s ease;
   }
   .mmt-footer__list a:hover,
-  .mmt-footer__cookie-btn:hover { color: #34d399; }
+  .mmt-footer__cookie-btn:hover { color: var(--r-accent, #34d399); }
   .mmt-footer__bottom {
     padding-top: 18px;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    border-top: 1px solid var(--r-line, rgba(255, 255, 255, 0.06));
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 10px;
     font-size: 12px;
-    color: #64748b;
+    color: var(--r-muted, #64748b);
   }
-  .mmt-footer__bottom a { color: #94a3b8; text-decoration: none; }
-  .mmt-footer__bottom a:hover { color: #34d399; }
-  @media (max-width: 760px) {
+  .mmt-footer__bottom a { color: var(--r-muted, #94a3b8); text-decoration: none; }
+  .mmt-footer__bottom a:hover { color: var(--r-accent, #34d399); }
+  @media (max-width: 900px) {
+    .mmt-footer__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+  }
+  @media (max-width: 560px) {
     .mmt-footer__cols { grid-template-columns: 1fr; gap: 22px; }
   }
 </style>

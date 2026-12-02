@@ -452,31 +452,35 @@ function formatLapCounterBadge(state: IrsdkComputedState): { text: string; title
   const leaderLap = state.leaderboard[0]?.lapsCompleted ?? 0;
   const activeLap = Math.max(0, rawLap > 0 ? rawLap : leaderLap);
   const remainLaps = state.frame.sessionLapsRemainEx;
-  if (remainLaps > 0 && remainLaps < 30000) {
-    const total = activeLap + remainLaps;
-    return {
-      text: `LAP ${activeLap}/${total}`,
-      title: `Vuelta ${activeLap} de ${total} (${remainLaps} restantes)`,
-    };
+  // Valid finite lap-limited session (exclude -1, negative values, and 32767 unlimited sentinels)
+  if (typeof remainLaps === "number" && Number.isFinite(remainLaps) && remainLaps > 0 && remainLaps < 5000) {
+    const total = Math.round(activeLap + remainLaps);
+    if (total >= activeLap && total < 5000) {
+      return {
+        text: `LAP ${activeLap}/${total}`,
+        title: `Vuelta ${activeLap} de ${total} (${Math.round(remainLaps)} restantes)`,
+      };
+    }
   }
-  const remSec = Math.max(0, Math.round(state.frame.sessionTimeRemain || 0));
+  // Timed session: only estimate when remaining time is finite and < 24h (excludes iRacing 604800s unlimited Practice/Test Drive)
+  const rawRemSec = state.frame.sessionTimeRemain;
+  const remSec = typeof rawRemSec === "number" && Number.isFinite(rawRemSec) && rawRemSec > 0 && rawRemSec < 86400
+    ? Math.round(rawRemSec)
+    : 0;
   const estLapSec = state.session.driverInfo?.driverCarEstLapTime || 0;
   const estRemainFromTime = remSec > 0 && estLapSec > 15 ? Math.ceil(remSec / estLapSec) : 0;
-  const estTotal =
-    estRemainFromTime > 0
-      ? activeLap + estRemainFromTime
-      : state.fuel?.stintLapsRemaining && state.fuel.stintLapsRemaining > 0
-        ? Math.round(activeLap + state.fuel.stintLapsRemaining)
-        : 0;
-  if (estTotal > activeLap) {
-    return {
-      text: `LAP ${activeLap}/~${estTotal}`,
-      title: `Sesión por tiempo · Vuelta ${activeLap} (estimadas ~${estTotal} vueltas)`,
-    };
+  if (estRemainFromTime > 0 && estRemainFromTime < 1500) {
+    const estTotal = activeLap + estRemainFromTime;
+    if (estTotal > activeLap && estTotal < 2000) {
+      return {
+        text: `LAP ${activeLap} / ~${estTotal}`,
+        title: `Sesión por tiempo · Vuelta ${activeLap} (estimadas ~${estTotal} vueltas)`,
+      };
+    }
   }
   return {
-    text: `LAP ${activeLap}`,
-    title: `Vuelta actual: ${activeLap}`,
+    text: activeLap > 0 ? `LAP ${activeLap}` : "LAP --",
+    title: activeLap > 0 ? `Vuelta actual: ${activeLap}` : "Sesión libre",
   };
 }
 
@@ -504,14 +508,23 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
   const rawLap = state.frame.carIdxLap[state.camCarIdx] ?? 0;
   const activeLap = Math.max(0, rawLap);
   const remainLaps = state.frame.sessionLapsRemainEx;
-  const validTotalLaps = remainLaps > 0 && remainLaps < 30000 ? activeLap + remainLaps : 0;
-  const remSec = Math.max(0, Math.round(state.frame.sessionTimeRemain || 0));
+  const validTotalLaps =
+    typeof remainLaps === "number" && Number.isFinite(remainLaps) && remainLaps > 0 && remainLaps < 5000
+      ? Math.round(activeLap + remainLaps)
+      : 0;
+  const rawRemSec = state.frame.sessionTimeRemain;
+  const remSec =
+    typeof rawRemSec === "number" && Number.isFinite(rawRemSec) && rawRemSec > 0 && rawRemSec < 86400
+      ? Math.round(rawRemSec)
+      : 0;
   const remH = Math.floor(remSec / 3600);
   const remM = Math.floor((remSec % 3600) / 60);
   const remS = remSec % 60;
-  const remClock = remH > 0
-    ? `${remH}:${String(remM).padStart(2, "0")}:${String(remS).padStart(2, "0")}`
-    : `${remM}:${String(remS).padStart(2, "0")}`;
+  const remClock = remSec <= 0
+    ? ""
+    : remH > 0
+      ? `${remH}:${String(remM).padStart(2, "0")}:${String(remS).padStart(2, "0")}`
+      : `${remM}:${String(remS).padStart(2, "0")}`;
   const tTrack = state.frame.trackTempC;
   const leadClass = leaderboard[0]?.carClassShortName || (isPractice ? "PRAC" : "RACE");
   const sessLower = (state.session.sessionType || "").toLowerCase();
@@ -808,9 +821,16 @@ export function renderFuelWidget(container: HTMLElement, state: IrsdkComputedSta
   const lastBurn = Math.max(0, (fuel as any).lastLapBurnL || avgBurn * 1.01);
   const maxBurn = Math.max(avgBurn, lastBurn * 1.03);
   const stintLaps = fuel.stintLapsRemaining ?? (avgBurn > 0 ? remL / avgBurn : 0);
-  const raceLapsRem = Math.max(0, state.frame.sessionLapsRemainEx < 30000 ? state.frame.sessionLapsRemainEx : stintLaps);
+  const validRemainLaps =
+    typeof state.frame.sessionLapsRemainEx === "number" &&
+    Number.isFinite(state.frame.sessionLapsRemainEx) &&
+    state.frame.sessionLapsRemainEx > 0 &&
+    state.frame.sessionLapsRemainEx < 5000
+      ? state.frame.sessionLapsRemainEx
+      : 0;
+  const raceLapsRem = Math.max(0, validRemainLaps > 0 ? validRemainLaps : stintLaps);
   const curLap = Math.max(0, state.frame.carIdxLap[state.camCarIdx] ?? 0);
-  const totalLaps = state.frame.sessionLapsRemainEx < 30000 && state.frame.sessionLapsRemainEx > 0 ? curLap + state.frame.sessionLapsRemainEx : 0;
+  const totalLaps = validRemainLaps > 0 ? Math.round(curLap + validRemainLaps) : 0;
 
   const tankPct = Math.max(0, Math.min(100, Math.round((remL / Math.max(remL, 60)) * 100)));
   const toFinishL = avgBurn > 0 && raceLapsRem > 0 ? avgBurn * raceLapsRem : 0;

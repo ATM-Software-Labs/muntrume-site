@@ -645,6 +645,30 @@ html.overlay-mode .mmt-float-widget {
   box-shadow: none !important;
 }
 
+/* Transparent wrapper widgets must NEVER paint a wide dark box/stripe across the screen */
+html.overlay-mode #floatRadarCard,
+html.overlay-mode #floatInputsCard,
+html.overlay-mode #floatFuelCard,
+html.overlay-mode #floatFlatMapCard,
+html.overlay-mode #floatTrackMapCard,
+html.overlay-mode #floatTrafficCard,
+html.overlay-mode #floatSpotterCard,
+html.overlay-mode #floatFlagMatrixCard,
+html.overlay-mode #floatSteeringWheelCard,
+html.overlay-mode .mmt-trackmap-clean,
+html.overlay-mode .mmt-float-widget:empty {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html.overlay-mode .mmt-float-widget:empty {
+  display: none !important;
+}
+
 html.overlay-mode.overlay-editing,
 html.overlay-mode.overlay-editing body,
 html.overlay-mode.overlay-editing .mmt-float-widget,
@@ -756,14 +780,14 @@ html[data-brand-logo-mode="black"] .mmt-brand-badge {
   font-weight: 700;
 }
 
-/* HUD Visual Themes (Prompt 48: FirstRunWizard) */
-html[data-hud-theme="minimal-transparent"] .mmt-float-widget {
+/* HUD Visual Themes (Prompt 48: FirstRunWizard) — exclude transparent wrapper widgets */
+html[data-hud-theme="minimal-transparent"] .mmt-float-widget:not(#floatRadarCard):not(#floatInputsCard):not(#floatFuelCard):not(#floatFlatMapCard):not(#floatTrackMapCard):not(#floatTrafficCard):not(#floatSpotterCard):not(#floatFlagMatrixCard):not(#floatSteeringWheelCard) {
   background: rgba(10, 12, 16, 0.72) !important;
   border-color: rgba(255, 255, 255, 0.08) !important;
   box-shadow: none !important;
 }
 
-html[data-hud-theme="high-contrast"] .mmt-float-widget {
+html[data-hud-theme="high-contrast"] .mmt-float-widget:not(#floatRadarCard):not(#floatInputsCard):not(#floatFuelCard):not(#floatFlatMapCard):not(#floatTrackMapCard):not(#floatTrafficCard):not(#floatSpotterCard):not(#floatFlagMatrixCard):not(#floatSteeringWheelCard) {
   background: rgba(0, 0, 0, 0.96) !important;
   border: 2px solid #00ff9d !important;
   color: #ffffff !important;

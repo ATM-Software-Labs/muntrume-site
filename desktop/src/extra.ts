@@ -3698,14 +3698,17 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
     if (!floatHost) return;
     localStorage.removeItem("mmt_float_hud_positions");
     localStorage.removeItem("mmt-hud-disabled-widgets");
-    floatHost.querySelectorAll<HTMLElement>(".mmt-float-widget").forEach((w) => {
+    floatHost.querySelectorAll<HTMLElement>(".mmt-float-widget, .mmt-trackmap-clean, [data-widget]").forEach((w) => {
+      if (w.closest("#floatHudChrome") || w.closest("#floatWidgetToggleBar") || w.closest("#floatLayersControlPanel")) return;
       w.style.position = "";
       w.style.left = "";
       w.style.top = "";
+      w.style.right = "";
+      w.style.bottom = "";
       w.style.transform = "";
       delete w.dataset.scale;
       (w.style as CSSStyleDeclaration & { zoom?: string }).zoom = "";
-      w.hidden = false;
+      w.hidden = w.dataset.defaultHidden === "true";
     });
     syncWidgetToggleBar();
   };

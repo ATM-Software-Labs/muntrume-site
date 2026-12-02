@@ -541,8 +541,8 @@ const OVERLAYS: OverlayItem[] = [
     .ov-page {
       position: relative;
       padding: 40px 0 64px;
-      background: var(--r-bg);
-      color: var(--r-text);
+      background: var(--r-bg, #0A0D0C);
+      color: var(--r-text, #F2F5F4);
       overflow: hidden;
     }
     /* Resplandor verde sutil compatible con Dark y Light */
@@ -552,7 +552,7 @@ const OVERLAYS: OverlayItem[] = [
       pointer-events: none;
       background: radial-gradient(640px circle at 68% 18%, rgba(16, 185, 129, 0.14), transparent 62%);
     }
-    .ov-wrap { position: relative; z-index: 1; display: grid; gap: 22px; }
+    .ov-wrap { position: relative; z-index: 1; display: grid; gap: 20px; }
     .ov-head {
       display: flex;
       flex-wrap: wrap;
@@ -567,30 +567,31 @@ const OVERLAYS: OverlayItem[] = [
       text-transform: uppercase;
       color: var(--r-accent, #10b981);
     }
-    .ov-title { margin: 0; font-size: clamp(1.8rem, 3.2vw, 2.5rem); font-weight: 800; letter-spacing: -0.02em; color: var(--r-text); }
+    .ov-title { margin: 0; font-size: clamp(1.8rem, 3.2vw, 2.5rem); font-weight: 800; letter-spacing: -0.02em; color: var(--r-text, #F2F5F4); }
     .ov-title span { color: var(--r-accent, #10b981); }
-    .ov-lead { margin: 0; color: var(--r-muted); font-size: 14.5px; line-height: 1.6; }
+    .ov-lead { margin: 0; color: var(--r-muted, #9AA8A3); font-size: 14.5px; line-height: 1.6; }
     .ov-head__actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
+    /* Barra de modos limpia sin caja/franja blanca de fondo */
     .ov-modebar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
-      padding: 10px 14px;
-      border-radius: 12px;
-      background: var(--r-surface);
-      border: 1px solid var(--r-line);
+      padding: 2px 0;
+      background: transparent !important;
+      border: 0 !important;
+      box-shadow: none !important;
     }
-    .ov-modebar__label { font-size: 12px; font-weight: 700; color: var(--r-muted); margin-right: 4px; }
+    .ov-modebar__label { font-size: 12px; font-weight: 700; color: var(--r-muted, #9AA8A3); margin-right: 4px; }
     .ov-pill {
-      padding: 6px 12px;
+      padding: 7px 13px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
-      border: 1px solid var(--r-line);
-      background: var(--r-bg);
-      color: var(--r-text);
+      border: 1px solid var(--r-line-2, #2A3633);
+      background: var(--r-surface, #141A19);
+      color: var(--r-text, #F2F5F4);
       cursor: pointer;
       transition: all 0.15s ease;
     }
@@ -613,8 +614,8 @@ const OVERLAYS: OverlayItem[] = [
       gap: 6px;
       padding: 10px;
       border-radius: 14px;
-      background: var(--r-surface);
-      border: 1px solid var(--r-line);
+      background: var(--r-surface, #141A19);
+      border: 1px solid var(--r-line, #1F2926);
     }
     .ov-nav-btn {
       display: flex;
@@ -626,7 +627,7 @@ const OVERLAYS: OverlayItem[] = [
       border-radius: 10px;
       border: 1px solid transparent;
       background: transparent;
-      color: var(--r-text);
+      color: var(--r-text, #F2F5F4);
       font-size: 13.5px;
       font-weight: 700;
       text-align: left;
@@ -635,13 +636,13 @@ const OVERLAYS: OverlayItem[] = [
     }
     .ov-nav-btn:hover { background: color-mix(in srgb, var(--r-accent, #10b981) 8%, transparent); }
     .ov-nav-btn.is-active {
-      background: color-mix(in srgb, var(--r-accent, #10b981) 14%, var(--r-bg));
-      border-color: color-mix(in srgb, var(--r-accent, #10b981) 45%, var(--r-line));
+      background: color-mix(in srgb, var(--r-accent, #10b981) 14%, var(--r-bg, #0A0D0C));
+      border-color: color-mix(in srgb, var(--r-accent, #10b981) 45%, var(--r-line, #1F2926));
       color: var(--r-accent, #10b981);
     }
     .ov-nav-btn__tag {
       font: 600 10.5px/1 var(--r-mono, monospace);
-      color: var(--r-muted);
+      color: var(--r-muted, #9AA8A3);
     }
 
     .ov-main { display: grid; gap: 16px; min-width: 0; }
@@ -754,13 +755,13 @@ const OVERLAYS: OverlayItem[] = [
     .ov-desc-card {
       padding: 18px 20px;
       border-radius: 14px;
-      background: var(--r-surface);
-      border: 1px solid var(--r-line);
+      background: var(--r-surface, #141A19);
+      border: 1px solid var(--r-line, #1F2926);
       display: grid;
       gap: 10px;
     }
-    .ov-desc-card__title { margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--r-text); }
-    .ov-desc-card__text { margin: 0; font-size: 14px; line-height: 1.65; color: var(--r-muted); }
+    .ov-desc-card__title { margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--r-text, #F2F5F4); }
+    .ov-desc-card__text { margin: 0; font-size: 14px; line-height: 1.65; color: var(--r-muted, #9AA8A3); }
     .ov-desc-card__list {
       margin: 2px 0 0;
       padding: 0;
@@ -774,9 +775,9 @@ const OVERLAYS: OverlayItem[] = [
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
-      background: color-mix(in srgb, var(--r-accent, #10b981) 12%, var(--r-bg));
-      border: 1px solid color-mix(in srgb, var(--r-accent, #10b981) 30%, var(--r-line));
-      color: var(--r-text);
+      background: color-mix(in srgb, var(--r-accent, #10b981) 12%, var(--r-bg, #0A0D0C));
+      border: 1px solid color-mix(in srgb, var(--r-accent, #10b981) 30%, var(--r-line, #1F2926));
+      color: var(--r-text, #F2F5F4);
     }
 
     @media (max-width: 860px) {
