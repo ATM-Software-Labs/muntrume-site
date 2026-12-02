@@ -54,7 +54,7 @@ DriverInfo:
     CarIsPaceCar: 0
     IsSpectator: 0
   - CarIdx: 3
-    UserName: "Alberto (Tú)"
+    UserName: "Alberto Trujillo"
     AbbrevName: "Alberto"
     CarNumber: "16"
     CarPath: "porsche992rgt3"
