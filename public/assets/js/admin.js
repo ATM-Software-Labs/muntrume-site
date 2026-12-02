@@ -1843,10 +1843,19 @@ async function issuePilotCredentials({ request_id = null, name, email, role = "d
     await refreshRaceControlData();
     if (data.email_sent) {
       const via = data.email_provider ? ` vía ${data.email_provider}` : "";
-      showRcNotice("Correo de bienvenida enviado", `Enviado a ${cleanEmail}${via} con enlace de primer acceso y métodos Passkey/2FA.`, "success");
+      showRcNotice("Correo de credenciales enviado", `Enviado a ${cleanEmail}${via}.`, "success");
     } else if (secret) {
-      openCredentialsResultModal({ name: data.pilot?.name || cleanName, email: data.pilot?.email || cleanEmail, secret, isTempPass });
-      showRcNotice("Acceso creado", data.email_error ? `Correo pendiente (${data.email_error}). Usa el modal de respaldo.` : "Credenciales listas.", "warn");
+      openCredentialsResultModal({
+        name: data.pilot?.name || cleanName,
+        email: data.pilot?.email || cleanEmail,
+        secret,
+        isTempPass,
+        emailSent: false,
+        emailProvider: data.email_provider || null,
+        emailFrom: data.email_from || null,
+        emailError: data.email_error || (send_email ? "El proveedor no confirmó el envío." : "Envío automático desactivado."),
+      });
+      showRcNotice("Acceso creado (correo no enviado)", data.email_error ? `Error: ${data.email_error}` : "Envío desactivado; puedes enviarlo desde el modal.", "warn");
     }
   } catch (err) {
     showRcNotice("No se pudo aprobar/generar acceso", err?.message || "Error en D1.", "err");
@@ -1873,22 +1882,42 @@ async function generateDriverAccessFromBtn(btn, method = "link") {
     return;
   }
   const alwaysOpenModal = method === "copy_link";
+  const shouldSendEmail = !alwaysOpenModal;
   try {
-    showRcNotice("Generando enlace de acceso...", `Procesando solicitud para ${email}...`, "info");
-    const data = await rcAdminFetch("/api/setups/admin/resend-invite", { email, kind: "auto" });
+    showRcNotice(
+      shouldSendEmail ? "Enviando correo de acceso..." : "Generando enlace de acceso...",
+      `Procesando solicitud para ${email}...`,
+      "info"
+    );
+    const data = await rcAdminFetch("/api/setups/admin/resend-invite", { email, kind: "auto", send_email: shouldSendEmail });
     const secret = data.set_password_link || "";
     const kindLbl = data.kind === "invite" ? "Bienvenida / Primer acceso 72h" : "Reset 72h";
-    appendAuditEvent("admin", "atrumin16@gmail.com", `${kindLbl} emitido para ${email}`, data.kind === "invite" ? "INVITE" : "RESET");
+    appendAuditEvent("admin", "atrumin16@gmail.com", `${kindLbl} emitido para ${email}`, data.email_sent ? "ENVIADO" : (shouldSendEmail ? "ERROR_EMAIL" : "COPIADO"));
     await refreshRaceControlData();
-    // Always open the modal with the live 72h link so the admin can copy/send it even if email goes to spam or provider fails
-    if (secret) {
-      openCredentialsResultModal({ name, email, secret, isTempPass: false });
-      try { await navigator.clipboard.writeText(secret); } catch {}
+    if (alwaysOpenModal || !data.email_sent) {
+      if (secret) {
+        openCredentialsResultModal({
+          name,
+          email,
+          secret,
+          isTempPass: false,
+          emailSent: Boolean(data.email_sent),
+          emailProvider: data.email_provider || null,
+          emailFrom: data.email_from || null,
+          emailError: shouldSendEmail ? (data.email_error || "No se confirmó el envío.") : "Solo copiado (no se solicitó envío de correo).",
+        });
+        if (alwaysOpenModal) {
+          try { await navigator.clipboard.writeText(secret); } catch {}
+        }
+      }
     }
+    const via = data.email_provider ? ` vía ${data.email_provider}` : "";
     showRcNotice(
-      alwaysOpenModal ? "Enlace 72h copiado" : (data.email_sent ? `Correo (${kindLbl}) enviado` : "Enlace listo (correo no enviado)"),
-      alwaysOpenModal ? `Enlace copiado al portapapeles para ${email}.` : (data.email_sent ? `Enviado a ${email} y copiado en el modal de respaldo.` : `${data.email_error || "Copia el enlace directamente desde el modal."}`),
-      data.email_sent || alwaysOpenModal ? "success" : "warn"
+      alwaysOpenModal ? "Enlace 72h copiado" : (data.email_sent ? `✓ Correo (${kindLbl}) enviado` : "✕ Correo no enviado"),
+      alwaysOpenModal
+        ? `Enlace copiado al portapapeles para ${email}.`
+        : (data.email_sent ? `Enviado a ${email}${via}.` : `Error exacto: ${data.email_error || "Revisa la configuración de Resend/DNS."}`),
+      data.email_sent || alwaysOpenModal ? "success" : "err"
     );
   } catch (err) {
     showRcNotice("No se pudo enviar el reset", err?.message || "Error al generar enlace.", "err");
@@ -1989,7 +2018,37 @@ async function deleteMemberBtn(btn) {
 // ============================================================================
 // CREDENTIALS MODAL, MAILBOXES, EMAIL STUDIO, AUDIT & STEWARD BOT
 // ============================================================================
-function openCredentialsResultModal({ name, email, secret, isTempPass }) {
+function setCredEmailStatusBanner({ sent, provider, from, error, pending }) {
+  const el = document.getElementById("credEmailStatus");
+  const btn = document.getElementById("credResendEmailBtn");
+  if (!el) return;
+  if (pending) {
+    el.style.borderColor = "rgba(56,189,248,0.4)";
+    el.style.background = "rgba(14,116,144,0.18)";
+    el.style.color = "#bae6fd";
+    el.textContent = "⏳ Enviando correo de credenciales…";
+    if (btn) btn.disabled = true;
+    return;
+  }
+  if (btn) {
+    btn.disabled = false;
+    btn.textContent = sent ? "↻ Reenviar por correo" : "✉ Enviar por correo";
+  }
+  if (sent) {
+    el.style.borderColor = "rgba(16,185,129,0.45)";
+    el.style.background = "rgba(6,95,70,0.22)";
+    el.style.color = "#6ee7b7";
+    const meta = [provider ? `vía ${provider}` : "", from ? `desde ${from}` : ""].filter(Boolean).join(" · ");
+    el.textContent = `✓ Correo enviado correctamente${meta ? ` (${meta})` : ""}.`;
+  } else {
+    el.style.borderColor = "rgba(245,158,11,0.45)";
+    el.style.background = "rgba(146,64,14,0.22)";
+    el.style.color = "#fde68a";
+    el.textContent = `✕ Correo no enviado: ${error || "Envío pendiente."}`;
+  }
+}
+
+function openCredentialsResultModal({ name, email, secret, isTempPass, emailSent = false, emailProvider = null, emailFrom = null, emailError = null }) {
   const modal = document.getElementById("credentialsResultModal");
   const label = document.getElementById("credSecretLabel");
   const code = document.getElementById("credSecretCode");
@@ -2001,8 +2060,42 @@ function openCredentialsResultModal({ name, email, secret, isTempPass }) {
     ? `Hola ${name},\n\n• Usuario: ${email}\n• Contraseña temporal: ${secret}\n• Acceso: https://muntru.me/garage`
     : `Hola ${name},\n\n• Usuario: ${email}\n• Enlace personal (72 h): ${secret}\n\nMuntrume Motorsport · muntru.me`;
   textarea.value = msg;
-  rcState.lastCredentials = { name, email, secret, msg };
+  rcState.lastCredentials = { name, email, secret, msg, isTempPass: Boolean(isTempPass) };
+  setCredEmailStatusBanner({ sent: emailSent, provider: emailProvider, from: emailFrom, error: emailError, pending: false });
   modal.classList.remove("hidden");
+}
+
+async function resendCredentialsEmailFromModal() {
+  const cur = rcState.lastCredentials;
+  if (!cur?.email) return;
+  setCredEmailStatusBanner({ pending: true });
+  try {
+    const data = cur.isTempPass
+      ? await rcAdminFetch("/api/setups/admin/approve", { email: cur.email, name: cur.name, method: "temp_password", send_email: true, force: true })
+      : await rcAdminFetch("/api/setups/admin/resend-invite", { email: cur.email, kind: "auto", send_email: true });
+    const nextSecret = data.temp_password || data.set_password_link || cur.secret;
+    if (nextSecret) {
+      const code = document.getElementById("credSecretCode");
+      if (code) code.textContent = nextSecret;
+      cur.secret = nextSecret;
+    }
+    setCredEmailStatusBanner({
+      sent: Boolean(data.email_sent),
+      provider: data.email_provider || null,
+      from: data.email_from || null,
+      error: data.email_error || "No se pudo confirmar el envío.",
+      pending: false,
+    });
+    showRcNotice(
+      data.email_sent ? "✓ Correo enviado" : "✕ Error al enviar correo",
+      data.email_sent ? `Credenciales enviadas a ${cur.email}${data.email_provider ? ` vía ${data.email_provider}` : ""}.` : (data.email_error || "Revisa Resend/DNS."),
+      data.email_sent ? "success" : "err"
+    );
+  } catch (err) {
+    const msg = err?.message || "Error de conexión con el worker.";
+    setCredEmailStatusBanner({ sent: false, error: msg, pending: false });
+    showRcNotice("✕ Error al enviar correo", msg, "err");
+  }
 }
 
 function closeCredentialsResultModal() { document.getElementById("credentialsResultModal")?.classList.add("hidden"); }
@@ -2266,6 +2359,7 @@ if (typeof window !== "undefined") {
     closeCredentialsResultModal,
     copyCredentialSecretOnly,
     copyWelcomeMessageTemplate,
+    resendCredentialsEmailFromModal,
     openEmailPreviewModal,
     closeEmailPreviewModal,
     sendTestEmailFromAdmin,

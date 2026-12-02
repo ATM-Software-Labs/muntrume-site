@@ -397,35 +397,46 @@ export async function indexLocalFolderFiles(
   const db = await openDb();
   const cars = new Set<string>();
   let done = 0;
+  const BATCH_SIZE = 24;
 
-  for (const [key, item] of entries) {
-    try {
-      const blob = await normalizeFileToBlob(item.file);
-      const record: LocalKitRecord = {
-        key,
-        carSlug: item.carSlug,
-        layerKey: item.layerKey,
-        fileName: item.file.name,
-        blob,
-        updatedAt: Date.now(),
-      };
-      await new Promise<void>((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, "readwrite");
-        tx.objectStore(STORE_NAME).put(record);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
-      const prevUrl = objectUrlCache.get(key);
-      if (prevUrl) {
-        URL.revokeObjectURL(prevUrl);
-        objectUrlCache.delete(key);
-      }
-      cars.add(item.carSlug);
-    } catch {}
-    done++;
-    if (onProgress && (done % 12 === 0 || done === entries.length)) {
-      onProgress(done, entries.length);
+  // Batched IndexedDB writes + event-loop yields so indexing 174+ cars never freezes the UI
+  for (let i = 0; i < entries.length; i += BATCH_SIZE) {
+    const slice = entries.slice(i, i + BATCH_SIZE);
+    const prepared: LocalKitRecord[] = [];
+    for (const [key, item] of slice) {
+      try {
+        const blob = await normalizeFileToBlob(item.file);
+        prepared.push({
+          key,
+          carSlug: item.carSlug,
+          layerKey: item.layerKey,
+          fileName: item.file.name,
+          blob,
+          updatedAt: Date.now(),
+        });
+        const prevUrl = objectUrlCache.get(key);
+        if (prevUrl) {
+          URL.revokeObjectURL(prevUrl);
+          objectUrlCache.delete(key);
+        }
+        cars.add(item.carSlug);
+      } catch {}
     }
+    if (prepared.length > 0) {
+      try {
+        await new Promise<void>((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, "readwrite");
+          const store = tx.objectStore(STORE_NAME);
+          for (const rec of prepared) store.put(rec);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch {}
+    }
+    done = Math.min(entries.length, i + slice.length);
+    if (onProgress) onProgress(done, entries.length);
+    // Yield to browser paint loop between batches
+    await new Promise<void>((r) => setTimeout(r, 0));
   }
   db.close();
   return { carsIndexed: cars.size, layersIndexed: done };

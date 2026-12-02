@@ -1,862 +1,150 @@
 ---
 const year = new Date().getFullYear();
-
 const BASE = "https://muntru.me";
-
-const ecosystemLinks = [
-  { id: "portal", href: "https://muntru.me/", label: "Portal Principal", tag: "muntru.me" },
-  { id: "vault", href: "https://muntru.me/garage/", label: "Setup Vault (.sto)", tag: "/garage" },
-  { id: "skins", href: "https://skins.muntru.me/", label: "Skins Studio (2D/3D)", tag: "skins.muntru.me" },
-  { id: "sync", href: "https://muntru.me/app/vincular/", label: "Vincular App / Sync", tag: "MMT Sync" },
-];
-
-const teamContacts = [
-  { email: "alberto@muntru.me", label: "alberto@muntru.me" },
-  { email: "mateo@muntru.me", label: "mateo@muntru.me" },
-  { email: "admin@muntru.me", label: "admin@muntru.me" },
-];
-
-const columns = [
-  {
-    title: "Escudería",
-    links: [
-      { href: `${BASE}/`, label: "Inicio", key: "nav.home" },
-      { href: `${BASE}/pilotos/`, label: "Pilotos", key: "nav.drivers" },
-      { href: `${BASE}/logros/`, label: "Logros e Insignias (108)" },
-      { href: `${BASE}/about/`, label: "Quiénes somos" },
-      { href: `${BASE}/noticias/`, label: "Sala de prensa", key: "nav.news" },
-      { href: `${BASE}/communications/`, label: "Comunicaciones" },
-      { href: "https://forum.muntru.me/", label: "Foro técnico (forum.muntru.me)" },
-      { href: "https://support.muntru.me/", label: "Centro de Ayuda y Soporte" },
-      { href: `${BASE}/contact/`, label: "Contacto", key: "footer.contact" },
-    ],
-  },
-  {
-    title: "Ingeniería y Setups",
-    links: [
-      { href: `${BASE}/garage/`, label: "Setup Vault (.sto)", key: "nav.garage" },
-      { href: "https://skins.muntru.me/", label: "Skins Studio (2D/3D)" },
-      { href: `${BASE}/setup-builder/`, label: "Setup Builder" },
-      { href: "https://ai.muntru.me/", label: "Muntrume AI" },
-      { href: "https://docs.muntru.me/", label: "Documentación (docs.muntru.me)" },
-      { href: `${BASE}/app/`, label: "MMT Sync (App)", key: "footer.app" },
-      { href: `${BASE}/app/install/`, label: "Instalar MMT Sync" },
-      { href: `${BASE}/overlay/`, label: "MMT Sync Overlays" },
-    ],
-  },
-  {
-    title: "Paddock y Competición",
-    links: [
-      { href: `${BASE}/paddock/`, label: "Paddock", key: "nav.paddock" },
-      { href: `${BASE}/calendar/`, label: "Calendario 2026 S4" },
-      { href: `${BASE}/calendar/content/`, label: "Mi Contenido (Coches y Circuitos)" },
-      { href: `${BASE}/calendar/special-events/`, label: "Special Events 2026" },
-      { href: `${BASE}/series/`, label: "Series Oficiales" },
-      { href: `${BASE}/tracks/`, label: "Circuitos" },
-      { href: `${BASE}/albums/`, label: "Álbumes de Coches" },
-      { href: `${BASE}/gallery/`, label: "Galería en Pista" },
-      { href: `${BASE}/wallpapers/`, label: "Wallpapers 16:9 & 9:16" },
-    ],
-  },
-  {
-    title: "Acceso, Comunidad y Legal",
-    links: [
-      { href: `${BASE}/login/`, label: "Acceso piloto" },
-      { href: `${BASE}/app/vincular/`, label: "Vincular App / Sync" },
-      { href: `${BASE}/email-preferences/`, label: "Preferencias de email" },
-      { href: `${BASE}/legal/fuentes/`, label: "Fuentes RSS", key: "footer.sources" },
-      { href: `${BASE}/legal/retirada/`, label: "Política de retirada", key: "footer.takedown" },
-      { href: `${BASE}/remove-image/`, label: "Retirar imagen" },
-      { href: "https://discord.gg/ehX6B8JUtE", label: "Discord oficial", external: true },
-      { href: "https://garage61.net/app/teams/muntrume-motorsport", label: "Garage 61", external: true },
-    ],
-  },
-];
 ---
 
 <footer class="mmt-footer" id="mmtEcosystemFooter">
   <div class="mmt-footer__inner">
-    <!-- Bloque Ecosistema Unificado MMT (muntru.me <-> skins.muntru.me) -->
-    <div class="mmt-eco">
-      <div class="mmt-eco__identity">
-        <div class="mmt-eco__title-row">
-          <a class="mmt-footer__wordmark" href="https://muntru.me/">
-            <img src="/assets/img/logo-64.webp" width="26" height="26" alt="" loading="lazy" decoding="async" />
-            <span>MUNTRUME MOTORSPORT (MMT)</span>
-          </a>
-          <span class="mmt-eco__status" id="mmtFooterApiStatus" title="Estado de conexión con api.muntru.me">
-            <span class="mmt-eco__dot" aria-hidden="true"></span>
-            <span id="mmtFooterApiText">Verificando API...</span>
-          </span>
-        </div>
-        <p class="mmt-eco__desc">
-          Ecosistema técnico de simracing para iRacing: gestión de setups <code>.sto</code>, telemetría MMT Sync, asistencia IA y estudio web de liveries 2D/3D.
+    <div class="mmt-footer__cols">
+      <!-- COL 1: MARCA & DISCLAIMER iRACING -->
+      <div class="mmt-footer__col">
+        <a class="mmt-footer__brand" href={`${BASE}/`}>
+          <img src="/assets/img/logo-64.webp" width="24" height="24" alt="" loading="lazy" decoding="async" />
+          <span>MUNTRUME MOTORSPORT</span>
+        </a>
+        <p class="mmt-footer__desc">
+          Escudería independiente de sim racing en Barcelona. Ingeniería en pista, setups <code>.sto</code>, telemetría y herramientas open source para la comunidad.
         </p>
-        <div class="mmt-eco__contacts" aria-label="Contacto directo del equipo">
-          <span class="mmt-eco__label">Contacto directo:</span>
-          {teamContacts.map((c) => (
-            <a href={`mailto:${c.email}`} class="mmt-eco__mail">{c.label}</a>
-          ))}
-        </div>
+        <p class="mmt-footer__disclaimer">
+          Proyecto independiente sin afiliación, patrocinio ni respaldo oficial de <strong>iRacing.com Motorsport Simulations, LLC</strong> ni de los fabricantes citados.
+        </p>
       </div>
 
-      <nav class="mmt-eco__map" aria-label="Mapa del ecosistema Muntrume Motorsport">
-        <span class="mmt-eco__label">Ecosistema .muntru.me</span>
-        <div class="mmt-eco__pills">
-          {ecosystemLinks.map((item) => (
-            <a href={item.href} class="mmt-eco__pill" data-eco-id={item.id}>
-              <span class="mmt-eco__pill-label">{item.label}</span>
-              <span class="mmt-eco__pill-tag">{item.tag}</span>
-            </a>
-          ))}
-        </div>
-      </nav>
-    </div>
-
-    <!-- Barra de sesión sincronizada entre muntru.me y skins.muntru.me -->
-    <div class="mmt-eco__session" id="mmtFooterSessionBar">
-      <div class="mmt-eco__session-info">
-        <span class="mmt-eco__session-dot" id="mmtFooterSessionDot" aria-hidden="true"></span>
-        <span id="mmtFooterSessionText">Sesión no iniciada en .muntru.me</span>
+      <!-- COL 2: ACCESO RÁPIDO -->
+      <div class="mmt-footer__col">
+        <h3 class="mmt-footer__heading">Acceso rápido</h3>
+        <ul class="mmt-footer__list">
+          <li><a href={`${BASE}/garage/`}>Setup Vault (/garage)</a></li>
+          <li><a href={`${BASE}/app/`}>MMT Sync (App)</a></li>
+          <li><a href={`${BASE}/overlay/`}>Overlays 60 Hz</a></li>
+          <li><a href="https://ai.muntru.me/">Muntrume AI</a></li>
+          <li><a href="https://skins.muntru.me/">Skins Studio (Local-First)</a></li>
+          <li><a href={`${BASE}/pilotos/`}>Plantilla de Pilotos</a></li>
+        </ul>
       </div>
-      <div class="mmt-eco__session-actions" id="mmtFooterSessionActions">
-        <a href="https://muntru.me/login/" id="mmtFooterLoginLink" class="mmt-eco__btn mmt-eco__btn--accent">Iniciar sesión</a>
-        <a href="https://muntru.me/" class="mmt-eco__btn">Portal Principal</a>
-        <button type="button" id="mmtFooterLogoutBtn" class="mmt-eco__btn mmt-eco__btn--danger" hidden>Cerrar sesión (.muntru.me)</button>
-      </div>
-    </div>
 
-    <div class="mmt-footer__grid">
-      {columns.map((col) => (
-        <div class="mmt-footer__col">
-          <h2 class="mmt-footer__heading">{col.title}</h2>
-          <ul class="mmt-footer__list">
-            {col.links.map((link) => (
-              <li>
-                <a
-                  href={link.href}
-                  data-i18n={link.key}
-                  target={link.external ? "_blank" : undefined}
-                  rel={link.external ? "noopener noreferrer" : undefined}
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
+      <!-- COL 3: LEGAL (ESPAÑA / UE) -->
+      <div class="mmt-footer__col">
+        <h3 class="mmt-footer__heading">Legal</h3>
+        <ul class="mmt-footer__list">
+          <li><a href={`${BASE}/aviso-legal/`}>Aviso Legal (LSSI-CE)</a></li>
+          <li><a href={`${BASE}/privacidad/`}>Privacidad &amp; EU AI Act</a></li>
+          <li><a href={`${BASE}/terminos/`}>Términos de Uso</a></li>
+          <li><a href={`${BASE}/retirada/`}>Canal de Retirada (DSA)</a></li>
+          <li><a href={`${BASE}/cookies/`}>Política de Cookies</a></li>
+          <li>
+            <button type="button" class="mmt-footer__cookie-btn" onclick="window.mmtOpenCookieSettings && window.mmtOpenCookieSettings()">
+              Configurar cookies
+            </button>
+          </li>
+        </ul>
+      </div>
     </div>
 
     <div class="mmt-footer__bottom">
-      <div class="mmt-footer__brand-row">
-        <a class="mmt-footer__wordmark" href="https://muntru.me/">
-          <img src="/assets/img/logo-64.webp" width="26" height="26" alt="" loading="lazy" decoding="async" />
-          <span>Muntrume Motorsport</span>
-        </a>
-        <span class="mmt-footer__pill">iRacing · Endurance &amp; GT</span>
-        <nav class="mmt-footer__legal" aria-label="Información legal" data-i18n-aria="footer.legal">
-          <a href="https://muntru.me/contact/" data-i18n="footer.contact">Contacto</a>
-          <a href="https://muntru.me/privacy/" data-i18n="footer.privacy">Privacidad</a>
-          <a href="https://muntru.me/aviso-legal/" data-i18n="footer.aviso">Términos</a>
-          <a href="https://muntru.me/cookies/" data-i18n="footer.cookies">Cookies</a>
-          <span class="mmt-footer__copy">© <span id="copyYear">{year}</span> MMT</span>
-        </nav>
-        <p class="mmt-eco__disclaimer">
-          Aviso técnico y legal: <strong>muntru.me</strong> y <strong>skins.muntru.me</strong> son herramientas independientes desarrolladas por Muntrume Motorsport (MMT), sin afiliación oficial ni respaldo de iRacing.com Motorsport Simulations, LLC ni Trading Paints.
-        </p>
-      </div>
-
-      <div class="mmt-footer__utils">
-        <!-- Custom dark-themed language selector (replaces native white-popup <select>) -->
-        <div class="mmt-footer__lang" id="footerLangWrap">
-          <button
-            type="button"
-            id="footerLangBtn"
-            class="mmt-footer__lang-btn"
-            aria-haspopup="listbox"
-            aria-expanded="false"
-            aria-label="Idioma"
-          >
-            <span class="mmt-footer__flag" data-lang-flag="active" aria-hidden="true">
-              <svg viewBox="0 0 18 12" width="18" height="12"><rect width="18" height="12" rx="2" fill="#AA151B"/><rect y="3" width="18" height="6" fill="#F1BF00"/></svg>
-            </span>
-            <span id="footerLangLabel">Español</span>
-            <svg class="mmt-footer__chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
-          </button>
-
-          <div id="footerLangMenu" class="mmt-footer__lang-menu" role="listbox" aria-label="Seleccionar idioma" hidden>
-            <button type="button" class="mmt-footer__lang-opt" data-footer-lang="es" role="option">
-              <span class="mmt-footer__flag" aria-hidden="true"><svg viewBox="0 0 18 12" width="18" height="12"><rect width="18" height="12" rx="2" fill="#AA151B"/><rect y="3" width="18" height="6" fill="#F1BF00"/></svg></span>
-              <span>ES · Español</span>
-            </button>
-            <button type="button" class="mmt-footer__lang-opt" data-footer-lang="ca" role="option">
-              <span class="mmt-footer__flag" aria-hidden="true"><svg viewBox="0 0 18 12" width="18" height="12"><rect width="18" height="12" rx="2" fill="#FCDD09"/><rect y="1.6" width="18" height="1.3" fill="#DA121A"/><rect y="4.2" width="18" height="1.3" fill="#DA121A"/><rect y="6.8" width="18" height="1.3" fill="#DA121A"/><rect y="9.4" width="18" height="1.3" fill="#DA121A"/></svg></span>
-              <span>CA · Català</span>
-            </button>
-            <button type="button" class="mmt-footer__lang-opt" data-footer-lang="en" role="option">
-              <span class="mmt-footer__flag" aria-hidden="true"><svg viewBox="0 0 18 12" width="18" height="12"><clipPath id="ft-uk"><rect width="18" height="12" rx="2"/></clipPath><g clip-path="url(#ft-uk)"><rect width="18" height="12" fill="#012169"/><path d="M0 0l18 12M18 0L0 12" stroke="#FFF" stroke-width="2.2"/><path d="M0 0l18 12M18 0L0 12" stroke="#C8102E" stroke-width="1.2"/><path d="M9 0v12M0 6h18" stroke="#FFF" stroke-width="3.6"/><path d="M9 0v12M0 6h18" stroke="#C8102E" stroke-width="2"/></g></svg></span>
-              <span>EN · English</span>
-            </button>
-            <button type="button" class="mmt-footer__lang-opt" data-footer-lang="fr" role="option">
-              <span class="mmt-footer__flag" aria-hidden="true"><svg viewBox="0 0 18 12" width="18" height="12"><clipPath id="ft-fr"><rect width="18" height="12" rx="2"/></clipPath><g clip-path="url(#ft-fr)"><rect width="6" height="12" fill="#002395"/><rect x="6" width="6" height="12" fill="#FFFFFF"/><rect x="12" width="6" height="12" fill="#ED2939"/></g></svg></span>
-              <span>FR · Français</span>
-            </button>
-          </div>
-        </div>
-        <p class="lang-fallback" data-lang-fallback data-i18n="nav.fallback" hidden>Esta página sigue en español.</p>
-      </div>
+      <span>© {year} Muntrume Motorsport · Sant Andreu, Barcelona</span>
+      <span>
+        <a href="mailto:legal@muntru.me">legal@muntru.me</a>
+        &nbsp;·&nbsp;
+        <a href="https://discord.gg/ehX6B8JUtE" target="_blank" rel="noopener noreferrer">Discord</a>
+        &nbsp;·&nbsp;
+        <a href="https://garage61.net/app/teams/muntrume-motorsport" target="_blank" rel="noopener noreferrer">Garage 61</a>
+      </span>
     </div>
   </div>
 </footer>
 
 <style>
   .mmt-footer {
-    border-top: 1px solid var(--r-line);
-    background: var(--r-surface, #0f141c);
-    color: var(--r-text);
-    padding: 48px 24px 32px;
-    margin-top: 56px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    background: #070a0f;
+    color: #94a3b8;
+    font-size: 13px;
   }
   .mmt-footer__inner {
     max-width: 1200px;
     margin: 0 auto;
-  }
-  .mmt-eco {
+    padding: 36px 20px 24px;
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    gap: 24px 32px;
-    padding-bottom: 22px;
-    margin-bottom: 22px;
-    border-bottom: 1px solid var(--r-line);
+    gap: 28px;
   }
-  .mmt-eco__title-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px 14px;
-    margin-bottom: 8px;
+  .mmt-footer__cols {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr;
+    gap: 28px;
   }
-  .mmt-eco__status {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 11px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    color: var(--r-muted);
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid var(--r-line);
-    padding: 3px 9px;
-    border-radius: 999px;
-  }
-  .mmt-eco__status.is-online {
-    color: var(--r-accent, #00e699);
-    border-color: rgba(0, 230, 153, 0.32);
-    background: rgba(0, 230, 153, 0.08);
-  }
-  .mmt-eco__dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #f59e0b;
-  }
-  .mmt-eco__status.is-online .mmt-eco__dot {
-    background: var(--r-accent, #00e699);
-    box-shadow: 0 0 8px rgba(0, 230, 153, 0.7);
-  }
-  .mmt-eco__desc {
-    margin: 0 0 12px;
-    font-size: 13px;
-    line-height: 1.55;
-    color: var(--r-muted);
-    max-width: 540px;
-  }
-  .mmt-eco__desc code {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 12px;
-    color: var(--r-text);
-  }
-  .mmt-eco__contacts {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 12px;
-    font-size: 12px;
-  }
-  .mmt-eco__label {
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--r-muted);
-  }
-  .mmt-eco__mail {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 12px;
-    color: var(--r-text);
-    text-decoration: none;
-    padding: 3px 8px;
-    border-radius: 6px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid var(--r-line);
-    transition: border-color 0.15s ease, color 0.15s ease;
-  }
-  .mmt-eco__mail:hover {
-    color: var(--r-accent, #00e699);
-    border-color: rgba(0, 230, 153, 0.4);
-  }
-  .mmt-eco__map {
+  .mmt-footer__col {
     display: flex;
     flex-direction: column;
     gap: 10px;
   }
-  .mmt-eco__pills {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-  .mmt-eco__pill {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 10px 12px;
-    border-radius: 10px;
-    text-decoration: none;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid var(--r-line);
-    transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
-  }
-  .mmt-eco__pill:hover {
-    border-color: rgba(0, 230, 153, 0.45);
-    background: rgba(0, 230, 153, 0.06);
-    transform: translateY(-1px);
-  }
-  .mmt-eco__pill.is-active {
-    border-color: rgba(0, 230, 153, 0.65);
-    background: rgba(0, 230, 153, 0.11);
-  }
-  .mmt-eco__pill-label {
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--r-text);
-  }
-  .mmt-eco__pill-tag {
-    font-size: 11px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    color: var(--r-muted);
-  }
-  .mmt-eco__pill.is-active .mmt-eco__pill-tag {
-    color: var(--r-accent, #00e699);
-  }
-  .mmt-eco__session {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px 16px;
-    padding: 10px 14px;
-    margin-bottom: 30px;
-    border-radius: 10px;
-    background: rgba(255, 255, 255, 0.025);
-    border: 1px solid var(--r-line);
-    font-size: 12.5px;
-  }
-  .mmt-eco__session-info {
+  .mmt-footer__brand {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    color: var(--r-text);
-    font-weight: 500;
-  }
-  .mmt-eco__session-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #64748b;
-  }
-  .mmt-eco__session-dot.is-connected {
-    background: var(--r-accent, #00e699);
-    box-shadow: 0 0 8px rgba(0, 230, 153, 0.65);
-  }
-  .mmt-eco__session-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-  }
-  .mmt-eco__btn {
-    display: inline-flex;
-    align-items: center;
-    padding: 5px 11px;
-    border-radius: 7px;
-    font-size: 12px;
-    font-weight: 600;
+    gap: 9px;
+    color: #f8fafc;
+    font-weight: 800;
+    font-size: 13.5px;
+    letter-spacing: 0.05em;
     text-decoration: none;
-    cursor: pointer;
-    color: var(--r-text);
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid var(--r-line);
-    transition: border-color 0.15s ease, background 0.15s ease;
   }
-  .mmt-eco__btn:hover {
-    border-color: rgba(255, 255, 255, 0.25);
-    background: rgba(255, 255, 255, 0.09);
-  }
-  .mmt-eco__btn--accent {
-    color: #06130d;
-    background: var(--r-accent, #00e699);
-    border-color: var(--r-accent, #00e699);
-  }
-  .mmt-eco__btn--accent:hover {
-    background: #10f0a4;
-    border-color: #10f0a4;
-  }
-  .mmt-eco__btn--danger {
-    color: #fca5a5;
-    border-color: rgba(239, 68, 68, 0.35);
-    background: rgba(239, 68, 68, 0.08);
-  }
-  .mmt-eco__btn--danger:hover {
-    border-color: rgba(239, 68, 68, 0.65);
-    background: rgba(239, 68, 68, 0.16);
-  }
-  .mmt-eco__disclaimer {
-    margin: 8px 0 0;
-    font-size: 11.5px;
-    line-height: 1.5;
-    color: var(--r-muted);
-    flex: 1 1 100%;
-    opacity: 0.88;
-  }
-  @media (max-width: 900px) {
-    .mmt-eco {
-      grid-template-columns: 1fr;
-    }
-  }
-  @media (max-width: 560px) {
-    .mmt-eco__pills {
-      grid-template-columns: 1fr;
-    }
-  }
-  .mmt-footer__grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 32px 28px;
-    padding-bottom: 40px;
-  }
+  .mmt-footer__brand img { border-radius: 6px; }
+  .mmt-footer__desc { margin: 0; line-height: 1.6; color: #94a3b8; max-width: 42ch; }
+  .mmt-footer__desc code { background: rgba(255,255,255,0.06); padding: 1px 5px; border-radius: 4px; color: #cbd5e1; }
+  .mmt-footer__disclaimer { margin: 2px 0 0; font-size: 11.5px; line-height: 1.55; color: #64748b; max-width: 46ch; }
+  .mmt-footer__disclaimer strong { color: #94a3b8; font-weight: 600; }
   .mmt-footer__heading {
-    margin: 0 0 16px;
-    font-size: 12px;
+    margin: 0 0 2px;
+    font-size: 11.5px;
     font-weight: 700;
-    text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: var(--r-accent, #00e699);
+    text-transform: uppercase;
+    color: #e2e8f0;
   }
   .mmt-footer__list {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 10px;
+    gap: 7px;
   }
-  .mmt-footer__list a {
-    color: var(--r-muted);
+  .mmt-footer__list a,
+  .mmt-footer__cookie-btn {
+    color: #94a3b8;
     text-decoration: none;
-    font-size: 13.5px;
-    line-height: 1.45;
-    transition: color 0.15s ease, transform 0.15s ease;
-    display: inline-block;
-  }
-  .mmt-footer__list a:hover {
-    color: var(--r-text);
-    transform: translateX(2px);
-  }
-
-  .mmt-footer__bottom {
-    border-top: 1px solid var(--r-line);
-    padding-top: 22px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 18px 24px;
-  }
-  .mmt-footer__brand-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px 18px;
-    flex: 1 1 320px;
-    min-width: 0;
-  }
-  .mmt-footer__wordmark {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    text-decoration: none;
-    color: var(--r-text);
-    font-size: 16px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-  }
-  .mmt-footer__wordmark img {
-    border-radius: 6px;
-  }
-  .mmt-footer__pill {
-    font-size: 11px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    color: var(--r-accent, #00e699);
-    background: rgba(0, 230, 153, 0.08);
-    border: 1px solid rgba(0, 230, 153, 0.22);
-    padding: 3px 9px;
-    border-radius: 999px;
-  }
-  .mmt-footer__legal {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px 16px;
-    flex: 1 1 100%;
-    font-size: 13px;
-  }
-  .mmt-footer__legal a {
-    color: var(--r-muted);
-    text-decoration: none;
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    cursor: pointer;
+    text-align: left;
     transition: color 0.15s ease;
   }
-  .mmt-footer__legal a:hover {
-    color: var(--r-text);
-  }
-  .mmt-footer__copy {
-    color: var(--r-muted);
-    font-size: 12px;
-  }
-
-  .mmt-footer__utils {
+  .mmt-footer__list a:hover,
+  .mmt-footer__cookie-btn:hover { color: #34d399; }
+  .mmt-footer__bottom {
+    padding-top: 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 12px 16px;
-    margin-left: auto;
-    /* The copilot button is fixed at the bottom-right, about 164px wide. Keep the language control clear of it. */
-    padding-right: 180px;
-  }
-
-  .mmt-footer__lang {
-    position: relative;
-  }
-  .mmt-footer__lang-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 38px;
-    padding: 0 12px;
-    border-radius: 10px;
-    border: 1px solid var(--r-line-2, var(--r-line));
-    background: var(--r-bg, #0e1211);
-    color: var(--r-text);
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: border-color 0.15s ease, background 0.15s ease;
-  }
-  .mmt-footer__lang-btn:hover,
-  .mmt-footer__lang-btn[aria-expanded="true"] {
-    border-color: var(--r-accent, #00e699);
-    background: rgba(0, 230, 153, 0.06);
-  }
-  .mmt-footer__flag {
-    display: inline-flex;
-    align-items: center;
-    line-height: 0;
-    flex-shrink: 0;
-  }
-  .mmt-footer__chev {
-    color: var(--r-muted);
-    transition: transform 0.15s ease;
-  }
-  .mmt-footer__lang-btn[aria-expanded="true"] .mmt-footer__chev {
-    transform: rotate(180deg);
-  }
-  .mmt-footer__lang-menu {
-    position: absolute;
-    bottom: calc(100% + 8px);
-    right: 0;
-    min-width: 176px;
-    padding: 6px;
-    border-radius: 12px;
-    border: 1px solid var(--r-line-2, var(--r-line));
-    background: var(--r-surface);
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
-    display: grid;
-    gap: 4px;
-    z-index: 60;
-  }
-  .mmt-footer__lang-menu[hidden] {
-    display: none;
-  }
-  .mmt-footer__lang-opt {
-    display: flex;
-    align-items: center;
+    justify-content: space-between;
     gap: 10px;
-    width: 100%;
-    padding: 8px 10px;
-    border: 0;
-    border-radius: 8px;
-    background: transparent;
-    color: var(--r-text);
-    font-size: 13px;
-    font-weight: 600;
-    text-align: left;
-    cursor: pointer;
-    transition: background 0.12s ease, color 0.12s ease;
+    font-size: 12px;
+    color: #64748b;
   }
-  .mmt-footer__lang-opt:hover {
-    background: var(--r-bg-2, rgba(128, 128, 128, 0.12));
-    color: var(--r-accent);
-  }
-  .mmt-footer__lang-opt[aria-selected="true"] {
-    background: rgba(0, 230, 153, 0.14);
-    color: var(--r-accent, #00e699);
-  }
-
-  @media (max-width: 900px) {
-    .mmt-footer__grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 28px 20px;
-    }
-  }
-  @media (max-width: 640px) {
-    .mmt-footer {
-      padding: 36px 16px 112px;
-    }
-    .mmt-footer__grid {
-      grid-template-columns: 1fr;
-      gap: 28px;
-    }
-    .mmt-footer__brand-row,
-    .mmt-footer__utils {
-      flex: 1 1 100%;
-      margin-left: 0;
-      padding-right: 0;
-    }
-    .mmt-footer__utils {
-      justify-content: space-between;
-    }
-    .mmt-footer__legal {
-      width: 100%;
-      gap: 12px 16px;
-    }
-    .mmt-footer__lang-btn {
-      min-height: 44px;
-    }
+  .mmt-footer__bottom a { color: #94a3b8; text-decoration: none; }
+  .mmt-footer__bottom a:hover { color: #34d399; }
+  @media (max-width: 760px) {
+    .mmt-footer__cols { grid-template-columns: 1fr; gap: 22px; }
   }
 </style>
-
-<script is:inline>
-(function () {
-  var y = document.getElementById("copyYear");
-  if (y) y.textContent = String(new Date().getFullYear());
-
-  var wrap = document.getElementById("footerLangWrap");
-  var btn = document.getElementById("footerLangBtn");
-  var menu = document.getElementById("footerLangMenu");
-  var label = document.getElementById("footerLangLabel");
-  if (!wrap || !btn || !menu || !label) return;
-
-  var NAMES = { es: "Español", ca: "Català", en: "English", fr: "Français" };
-
-  function currentLang() {
-    var cur = (document.documentElement.lang || localStorage.getItem("muntru_lang") || "es").slice(0, 2).toLowerCase();
-    return NAMES[cur] ? cur : "es";
-  }
-
-  function syncMenu() {
-    var cur = currentLang();
-    label.textContent = NAMES[cur];
-    menu.querySelectorAll("[data-footer-lang]").forEach(function (opt) {
-      var isCur = opt.getAttribute("data-footer-lang") === cur;
-      opt.setAttribute("aria-selected", isCur ? "true" : "false");
-    });
-  }
-
-  function closeMenu() {
-    menu.hidden = true;
-    btn.setAttribute("aria-expanded", "false");
-  }
-
-  btn.addEventListener("click", function (e) {
-    e.stopPropagation();
-    var willOpen = menu.hidden;
-    menu.hidden = !willOpen;
-    btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
-  });
-
-  menu.querySelectorAll("[data-footer-lang]").forEach(function (opt) {
-    opt.addEventListener("click", function () {
-      var lang = opt.getAttribute("data-footer-lang");
-      closeMenu();
-      if (window.muntruI18n && typeof window.muntruI18n.setLang === "function") {
-        window.muntruI18n.setLang(lang);
-      } else {
-        var navBtn = document.querySelector('[data-set-lang="' + lang + '"]');
-        if (navBtn) navBtn.click();
-      }
-      syncMenu();
-    });
-  });
-
-  document.addEventListener("click", function (e) {
-    if (!wrap.contains(e.target)) closeMenu();
-  });
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") closeMenu();
-  });
-  document.addEventListener("muntru:i18n", syncMenu);
-  syncMenu();
-
-  // --- Ecosistema MMT: dominio activo, estado API y sincronización de sesión .muntru.me ---
-  var host = (window.location.hostname || "").toLowerCase();
-  var path = (window.location.pathname || "/").toLowerCase();
-  var activeEcoId = "portal";
-  if (host === "skins.muntru.me" || path.indexOf("/skins") === 0) activeEcoId = "skins";
-  else if (path.indexOf("/garage") === 0) activeEcoId = "vault";
-  else if (path.indexOf("/app/vincular") === 0) activeEcoId = "sync";
-
-  document.querySelectorAll("[data-eco-id]").forEach(function (el) {
-    var isAct = el.getAttribute("data-eco-id") === activeEcoId;
-    el.classList.toggle("is-active", isAct);
-    if (isAct) {
-      el.setAttribute("aria-current", "page");
-      var tag = el.querySelector(".mmt-eco__pill-tag");
-      if (tag) tag.textContent = (tag.textContent || "") + " · ACTIVO";
-    }
-  });
-
-  // Estado discreto del Worker / API
-  var apiBadge = document.getElementById("mmtFooterApiStatus");
-  var apiText = document.getElementById("mmtFooterApiText");
-  if (apiBadge && apiText) {
-    var ac = typeof AbortController !== "undefined" ? new AbortController() : null;
-    var tId = ac ? setTimeout(function () { ac.abort(); }, 4500) : null;
-    fetch("https://api.muntru.me/health", { method: "GET", mode: "cors", signal: ac ? ac.signal : undefined })
-      .then(function (r) {
-        if (tId) clearTimeout(tId);
-        if (r.ok || r.status < 500) {
-          apiBadge.classList.add("is-online");
-          apiText.textContent = "API Online · Cloudflare Edge";
-        } else {
-          apiText.textContent = "API degradada (" + r.status + ")";
-        }
-      })
-      .catch(function () {
-        if (tId) clearTimeout(tId);
-        apiText.textContent = "API sin respuesta";
-      });
-  }
-
-  // Sincronización de sesión ligera entre muntru.me y skins.muntru.me (cookie .muntru.me <-> localStorage)
-  function readCookie(name) {
-    var m = document.cookie.match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
-    return m ? decodeURIComponent(m[1]) : "";
-  }
-  function jwtExpMs(rawTk) {
-    try {
-      var parts = String(rawTk || "").split(".");
-      if (parts.length < 2) return 0;
-      var b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
-      var pad = b64.length % 4 ? "=".repeat(4 - (b64.length % 4)) : "";
-      var payload = JSON.parse(atob(b64 + pad));
-      var exp = Number(payload && payload.exp);
-      if (!Number.isFinite(exp) || exp <= 0) return 0;
-      return exp > 1e12 ? exp : exp * 1000;
-    } catch (e) { return 0; }
-  }
-  function isExpiredTk(rawTk) {
-    var expMs = jwtExpMs(rawTk);
-    return expMs > 0 && expMs <= Date.now() + 10000;
-  }
-  function syncCrossSubdomainSession() {
-    var tk = "";
-    try { tk = (localStorage.getItem("mrt_vault_token") || localStorage.getItem("mm_token") || "").trim(); } catch (e) {}
-    var cookieTk = readCookie("mm_sso_tk").trim();
-    if (tk && isExpiredTk(tk)) {
-      tk = "";
-      try {
-        localStorage.removeItem("mrt_vault_token");
-        localStorage.removeItem("mm_token");
-        localStorage.removeItem("mrt_vault_user");
-      } catch (e) {}
-    }
-    if (cookieTk && isExpiredTk(cookieTk)) {
-      cookieTk = "";
-      document.cookie = "mm_sso_tk=; Domain=.muntru.me; Path=/; Max-Age=0; SameSite=Lax; Secure";
-      document.cookie = "mm_sso_u=; Domain=.muntru.me; Path=/; Max-Age=0; SameSite=Lax; Secure";
-    }
-    if (cookieTk && (!tk || jwtExpMs(cookieTk) > jwtExpMs(tk))) {
-      tk = cookieTk;
-      try {
-        localStorage.setItem("mrt_vault_token", cookieTk);
-        localStorage.setItem("mm_token", cookieTk);
-      } catch (e) {}
-    } else if (tk && !cookieTk && host.indexOf("muntru.me") !== -1) {
-      document.cookie = "mm_sso_tk=" + encodeURIComponent(tk) + "; Domain=.muntru.me; Path=/; Max-Age=604800; SameSite=Lax; Secure";
-    }
-
-    var user = null;
-    try {
-      var uStr = localStorage.getItem("mrt_vault_user");
-      if (uStr) user = JSON.parse(uStr);
-    } catch (e) {}
-
-    if (!user && tk && tk.split(".").length === 3) {
-      try {
-        var b64 = tk.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
-        var pad = b64.length % 4 ? "=".repeat(4 - (b64.length % 4)) : "";
-        user = JSON.parse(atob(b64 + pad));
-      } catch (e) {}
-    }
-
-    var sDot = document.getElementById("mmtFooterSessionDot");
-    var sText = document.getElementById("mmtFooterSessionText");
-    var loginLink = document.getElementById("mmtFooterLoginLink");
-    var logoutBtn = document.getElementById("mmtFooterLogoutBtn");
-
-    if (loginLink) {
-      loginLink.setAttribute("href", "https://muntru.me/login/?next=" + encodeURIComponent(window.location.href) + "&switch=1");
-    }
-
-    if (tk) {
-      var displayName = (user && (user.name || user.full_name || user.username || user.email || user.sub)) || "Piloto MMT";
-      var num = user && (user.number || user.dorsal) ? " · #" + String(user.number || user.dorsal) : "";
-      if (sDot) sDot.classList.add("is-connected");
-      if (sText) sText.textContent = "Conectado como " + displayName + num;
-      if (loginLink) loginLink.hidden = true;
-      if (logoutBtn) logoutBtn.hidden = false;
-    } else {
-      if (sDot) sDot.classList.remove("is-connected");
-      if (sText) sText.textContent = "Sesión no iniciada en el ecosistema .muntru.me";
-      if (loginLink) loginLink.hidden = false;
-      if (logoutBtn) logoutBtn.hidden = true;
-    }
-
-    if (logoutBtn && !logoutBtn.dataset.bound) {
-      logoutBtn.dataset.bound = "1";
-      logoutBtn.addEventListener("click", function () {
-        try {
-          localStorage.removeItem("mrt_vault_token");
-          localStorage.removeItem("mm_token");
-          localStorage.removeItem("mrt_vault_user");
-        } catch (e) {}
-        document.cookie = "mm_sso_tk=; Domain=.muntru.me; Path=/; Max-Age=0; SameSite=Lax; Secure";
-        document.cookie = "mm_sso_u=; Domain=.muntru.me; Path=/; Max-Age=0; SameSite=Lax; Secure";
-        document.cookie = "mm_sso_tk=; Path=/; Max-Age=0; SameSite=Lax";
-        window.location.reload();
-      });
-    }
-  }
-  syncCrossSubdomainSession();
-  window.addEventListener("mm-auth-changed", syncCrossSubdomainSession);
-  window.addEventListener("storage", syncCrossSubdomainSession);
-})();
-</script>

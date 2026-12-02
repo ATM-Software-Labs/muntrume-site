@@ -32,20 +32,23 @@ const ICONS: Record<string, string> = {
 };
 
 const links = [
-  { href: "/", label: "Inicio", key: "nav.home", icon: "home", on: active(currentPath) },
-  { href: "/garage/", label: "Garage", key: "nav.garage", icon: "garage", on: active(currentPath, "/garage", "/setups", "/setup-builder", "/calendar") },
-  { href: "/app/", label: "MMT Sync", key: "nav.app", icon: "overlay", on: active(currentPath, "/app", "/overlay") },
-  { href: "https://ai.muntru.me/", label: "AI", key: "nav.ai", icon: "ai", on: active(currentPath, "/ai") },
-  { href: "/drivers/", label: "Pilotos", key: "nav.drivers", icon: "drivers", on: active(currentPath, "/pilotos", "/drivers", "/d/", "/team", "/p/") },
-  { href: "/paddock/", label: "Paddock", key: "nav.paddock", icon: "paddock", on: active(currentPath, "/paddock", "/about", "/wallpapers", "/gallery", "/albums", "/noticias", "/news", "/article") },
+  { href: "/pilotos/", label: "Equipo", key: "nav.drivers", icon: "drivers", on: active(currentPath, "/pilotos", "/drivers", "/d/", "/team", "/p/", "/about") },
+  { href: "/garage/", label: "Garage", key: "nav.garage", icon: "garage", on: active(currentPath, "/garage", "/setups", "/setup-builder") },
 ];
 
+const ecosystemDropdown = [
+  { href: "/app/", label: "MMT Sync", desc: "App desktop + Overlays 60 Hz", icon: "overlay", on: active(currentPath, "/app", "/overlay") },
+  { href: "https://ai.muntru.me/", label: "Muntrume AI", desc: "Copiloto de estrategia y telemetría", icon: "ai", on: active(currentPath, "/ai") },
+  { href: "https://skins.muntru.me/", label: "Skins Studio", desc: "Editor UV 2D / 3D PBR 100 % local", icon: "wallpapers", on: active(currentPath, "/skins") },
+  { href: "/overlay/", label: "Simulador Overlays", desc: "Vista previa interactiva HUD", icon: "overlay", on: active(currentPath, "/overlay") },
+];
+const ecosystemActive = ecosystemDropdown.some((item) => item.on);
+
 const secondaryLinks = [
-  { href: "https://ai.muntru.me/", label: "Muntrume AI (ai.muntru.me)", icon: "ai", on: active(currentPath, "/ai") },
-  { href: "/overlay/", label: "Simulador HUD 60Hz", icon: "overlay", on: active(currentPath, "/overlay") },
-  { href: "/calendar/", label: "Calendario 2026 S4", icon: "calendar", on: active(currentPath, "/calendar") },
-  { href: "/wallpapers/", label: "Wallpapers 4K", icon: "wallpapers", on: active(currentPath, "/wallpapers") },
-  { href: "/noticias/", label: "Sala de prensa", icon: "news", on: active(currentPath, "/noticias", "/news", "/article") },
+  { href: "/app/", label: "MMT Sync (App)", icon: "overlay", on: active(currentPath, "/app") },
+  { href: "/overlay/", label: "Overlays 60 Hz", icon: "overlay", on: active(currentPath, "/overlay") },
+  { href: "https://ai.muntru.me/", label: "Muntrume AI", icon: "ai", on: active(currentPath, "/ai") },
+  { href: "https://skins.muntru.me/", label: "Skins Studio", icon: "wallpapers", on: active(currentPath, "/skins") },
 ];
 
 const roster = PILOTOS.map((p) => ({ slug: p.slug, name: p.fullName, helmet: p.helmet_url || `/img/helmets/${p.slug}.webp` }));
@@ -65,6 +68,21 @@ const roster = PILOTOS.map((p) => ({ slug: p.slug, name: p.fullName, helmet: p.h
           <span class="nav-label" data-i18n={link.key}>{link.label}</span>
         </a>
       ))}
+      <details class="nav-eco-drop">
+        <summary class={`nav-eco-trigger${ecosystemActive ? " is-active" : ""}`}>
+          <svg class="nav-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS.overlay} />
+          <span class="nav-label">Ecosistema</span>
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-width="2.5" d="M6 9l6 6 6-6"/></svg>
+        </summary>
+        <div class="nav-eco-panel" role="menu" aria-label="Ecosistema MMT">
+          {ecosystemDropdown.map((item) => (
+            <a href={item.href} role="menuitem" class="nav-eco-item">
+              <strong>{item.label}</strong>
+              <span>{item.desc}</span>
+            </a>
+          ))}
+        </div>
+      </details>
     </nav>
 
     <div class="site-tools">
@@ -512,6 +530,50 @@ const roster = PILOTOS.map((p) => ({ slug: p.slug, name: p.fullName, helmet: p.h
 </script>
 
 <style>
+  .nav-eco-drop { position: relative; }
+  .nav-eco-trigger {
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 11px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--fg-2, #cbd5e1);
+    cursor: pointer;
+    user-select: none;
+  }
+  .nav-eco-trigger::-webkit-details-marker { display: none; }
+  .nav-eco-trigger:hover, .nav-eco-trigger.is-active { color: #34d399; background: rgba(16, 185, 129, 0.08); }
+  .nav-eco-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    min-width: 240px;
+    padding: 8px;
+    border-radius: 12px;
+    background: rgba(10, 14, 20, 0.98);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+    display: grid;
+    gap: 4px;
+    z-index: 90;
+  }
+  .nav-eco-item {
+    display: flex !important;
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 2px;
+    padding: 8px 10px !important;
+    border-radius: 8px;
+    text-decoration: none;
+  }
+  .nav-eco-item strong { font-size: 13px; color: #f8fafc; font-weight: 700; }
+  .nav-eco-item span { font-size: 11.5px; color: #94a3b8; font-weight: 400; }
+  .nav-eco-item:hover { background: rgba(16, 185, 129, 0.12) !important; }
+  .nav-eco-item:hover strong { color: #34d399; }
+
   .lang-flag {
     display: inline-flex;
     align-items: center;

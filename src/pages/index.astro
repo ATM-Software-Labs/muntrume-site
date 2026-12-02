@@ -310,35 +310,19 @@ const appVersion = desktopPkg.version;
           </div>
         </article>
 
-        <!-- BENTO 4: CALENDARIO 2026 S4 & ROI PLANNER (Span 4) -->
+        <!-- BENTO 4: SKINS STUDIO LOCAL-FIRST (Span 4) -->
         <article class="g-bento-card" data-g-reveal>
           <div class="g-bento-card__top">
             <div class="g-bento-badges">
-              <span class="g-chip-accent">{schedule.series.length} series oficiales</span>
-              <span class="g-chip-muted">{catalog.circuits.length} circuitos</span>
+              <span class="g-chip-accent">100 % Local-First</span>
+              <span class="g-chip-muted">UV 2D · 3D PBR</span>
             </div>
-            <a href="/calendar/" class="g-bento-arrow" aria-label="Abrir Calendario">↗</a>
+            <a href="https://skins.muntru.me/" class="g-bento-arrow" aria-label="Abrir Skins Studio">↗</a>
           </div>
-          <h3 class="r-h3">Calendario S4 &amp; Store Planner</h3>
-          <p>Planificador inteligente de las 12 semanas de temporada con matriz de Participation Credits (8/12 semanas), cálculo de descuentos por volumen e impuestos locales.</p>
+          <h3 class="r-h3">Skins Studio · Editor 2K/4K</h3>
+          <p>Diseña liveries y edita tus propias plantillas <code>.PSD / .PNG / .TGA</code> directamente en el navegador con <code>IndexedDB</code>, sin subir archivos a ningún servidor.</p>
           <div class="g-bento-actions" style="margin-top:auto">
-            <a href="/calendar/" class="r-link">Planificar temporada 2026 S4 →</a>
-          </div>
-        </article>
-
-        <!-- BENTO 5: WALLPAPERS 4K & MULTI-MONITOR -->
-        <article class="g-bento-card" data-g-reveal>
-          <div class="g-bento-card__top">
-            <div class="g-bento-badges">
-              <span class="g-chip-accent">16:9 HD &amp; 9:16 4K</span>
-              <span class="g-chip-muted">Multi-Monitor Windows</span>
-            </div>
-            <a href="/wallpapers/" class="g-bento-arrow" aria-label="Abrir Wallpapers">↗</a>
-          </div>
-          <h3 class="r-h3">Wallpapers &amp; Paddock Gallery</h3>
-          <p>Capturas reales en pista exportadas en alta resolución y sincronizador multi-monitor para Windows sin permisos de administrador.</p>
-          <div class="g-bento-actions" style="margin-top:auto">
-            <a href="/wallpapers/" class="r-link">Descargar packs 4K →</a>
+            <a href="https://skins.muntru.me/" class="r-link">Abrir Skins Studio →</a>
           </div>
         </article>
       </div>
@@ -449,104 +433,19 @@ const appVersion = desktopPkg.version;
           <DriverCard driver={p} heading="h3" />
         ))}
       </div>
-    </div>
-  </section>
 
-  <!-- ===================================================================== -->
-  <!-- 5. CALENDARIO OFICIAL IRACING 2026 S4                                 -->
-  <!-- ===================================================================== -->
-  <section class="r-section" aria-labelledby="calTitle">
-    <div class="r-wrap">
-      <div class="r-head">
+      <!-- Próximo evento de resistencia integrado en el bloque Roster -->
+      <div id="calEmpty" class="mmt-cal-banner g-bento-card" style="margin-top:24px">
         <div>
-          <p class="r-kicker" data-i18n="home.cal.kicker">Temporada 2026 S4</p>
-          <h2 id="calTitle" class="r-h2" data-i18n="home.cal.title">Calendario oficial iRacing</h2>
-        </div>
-        <a href="/calendar/" class="r-link">Ver las {schedule.series.length} series →</a>
-      </div>
-      <ul class="r-list" id="calList" hidden></ul>
-      <div id="calEmpty" class="mmt-cal-banner g-bento-card">
-        <div>
-          <strong>Temporada completa 2026 Season 4 · {schedule.series.length} series · 12 semanas</strong>
-          <p class="r-meta">Consulta todas las categorías oficiales (Sports Car, Formula, Oval, Dirt Oval y Dirt Road), licencias, meteorología y acceso directo a los setups de cada circuito.</p>
+          <strong>Próxima carrera de resistencia · Temporada 2026 S4 ({schedule.series.length} series)</strong>
+          <p class="r-meta">Consulta los Special Events 2026, horarios de stints y setups preparados en el Garage.</p>
         </div>
         <div class="mmt-cal-banner__actions">
-          <a href="/calendar/" class="r-btn r-btn--primary">Abrir calendario completo →</a>
-          <a href="/calendar/special-events/" class="r-btn r-btn--ghost">Special Events 2026</a>
+          <a href="/calendar/special-events/" class="r-btn r-btn--primary">Special Events 2026 →</a>
+          <a href="/calendar/" class="r-btn r-btn--ghost">Calendario completo</a>
         </div>
       </div>
-    </div>
-  </section>
-
-  <!-- ===================================================================== -->
-  <!-- 6. MÉTODO DE INGENIERÍA & TELEMETRÍA EN PISTA                         -->
-  <!-- ===================================================================== -->
-  <section class="r-section r-section--alt" aria-labelledby="aboutTitle">
-    <div class="r-wrap">
-      <div class="r-head">
-        <div>
-          <p class="r-kicker" data-i18n="home.team.kicker">El equipo</p>
-          <h2 id="aboutTitle" class="r-h2" data-i18n="home.team.title">Quiénes somos</h2>
-          <p class="r-lead" data-i18n="home.team.lead">Un equipo de Sant Andreu (Barcelona) y Costa Rica que compite en iRacing con método de ingeniería: preparación de setups, telemetría de Garage 61 y radio en carrera.</p>
-        </div>
-      </div>
-      <div class="r-cols">
-        <div class="r-value g-method-card" data-g-reveal>
-          <div class="g-method-head">
-            <span class="g-method-num">01 · SETUP ENGINEERING</span>
-            <span class="g-chip-accent">SHA-256 Sync</span>
-          </div>
-          <h3 class="r-h3" data-i18n="home.team.prep.title">Preparación</h3>
-          <p><span data-i18n-num={catalog.total_setups}>{es(catalog.total_setups)}</span> <span data-i18n="home.team.prep.body">setups .sto, ordenados por coche, circuito y temporada, en el Garage del equipo y en el Setup Builder.</span></p>
-          <div class="g-method-spec">
-            <code>Documents\iRacing\setups\MMT</code>
-            <a href="/garage/">Explorar →</a>
-          </div>
-        </div>
-        <div class="r-value g-method-card" data-g-reveal>
-          <div class="g-method-head">
-            <span class="g-method-num">02 · 60 HZ TELEMETRY</span>
-            <span class="g-chip-accent">FILE_MAP_READ</span>
-          </div>
-          <h3 class="r-h3" data-i18n="home.team.tel.title">Telemetría</h3>
-          <p data-i18n="home.team.tel.body">Telemetría de carretera ponderada por horas reales en pista, y licencias de iRacing, vía Garage 61.</p>
-          <div class="g-method-spec">
-            <code>&lt; 15 MB RAM · 0.0% GPU Idle</code>
-            <a href="/overlay/">Simulador →</a>
-          </div>
-        </div>
-        <div class="r-value g-method-card" data-g-reveal>
-          <div class="g-method-head">
-            <span class="g-method-num">03 · ENDURANCE STRATEGY</span>
-            <span class="g-chip-accent">Stints 45m–24h</span>
-          </div>
-          <h3 class="r-h3" data-i18n="home.team.work.title">Trabajo de equipo</h3>
-          <p data-i18n="home.team.work.body">Radio de carrera en Discord, planes compartidos de combustible y stint de neumáticos, y relevos coordinados en carreras de resistencia de 24 h.</p>
-          <div class="g-method-spec">
-            <code>Auto-Fuel iRSDK + Muntrume AI</code>
-            <a href="/ai/">Copiloto →</a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===================================================================== -->
-  <!-- 7. SALA DE PRENSA Y COPILOTO IA                                       -->
-  <!-- ===================================================================== -->
-  <section class="r-section" aria-labelledby="pressTitle">
-    <div class="r-wrap r-cols" style="align-items:end">
-      <div style="display:grid;gap:16px">
-        <p class="r-kicker" data-i18n="home.media.kicker">Medios</p>
-        <h2 id="pressTitle" class="r-h2" data-i18n="home.media.title">Sala de prensa y copiloto</h2>
-        <p class="r-lead" data-i18n="home.media.lead">Despachos de carrera, titulares de motor y el copiloto de ingeniería Muntrume AI (Muntrume 1.0 Pro &amp; Apex).</p>
-      </div>
-      <div class="g-media-cta">
-        <a href="/noticias/" class="r-btn r-btn--primary" data-i18n="home.media.news">Sala de prensa</a>
-        <a href="/app/" class="r-btn r-btn--ghost" data-i18n="home.media.app">MMT Sync</a>
-        <a href="/paddock/" class="r-btn r-btn--ghost" data-i18n="home.media.paddock">Paddock</a>
-        <a href="/ai/" class="r-btn r-btn--ghost" data-i18n="home.media.ai">Copiloto AI</a>
-      </div>
+      <ul class="r-list" id="calList" hidden></ul>
     </div>
   </section>
 

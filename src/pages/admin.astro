@@ -883,7 +883,10 @@ const LICENSE_CATEGORIES = [
         <h2 id="credModalTitle">Credenciales Listas para el Piloto</h2>
         <button type="button" class="m-notice__close" onclick="closeCredentialsResultModal()" aria-label="Cerrar">×</button>
       </div>
-      <p id="credModalSub" class="rc-muted">Copia el enlace o el mensaje para enviárselo por Discord o WhatsApp.</p>
+      <div id="credEmailStatus" style="margin:6px 0 8px;padding:8px 12px;border-radius:8px;font-size:12.5px;border:1px solid rgba(255,255,255,0.12);background:rgba(15,23,42,0.55);color:#cbd5e1;">
+        Estado del correo pendiente…
+      </div>
+      <p id="credModalSub" class="rc-muted">Respaldo manual opcional por si necesitas compartirlo por Discord o WhatsApp.</p>
       <div class="rc-cred-box">
         <div class="rc-kpi-tag" id="credSecretLabel">ENLACE PERSONAL DE ACCESO (72H)</div>
         <code id="credSecretCode" class="rc-cred-secret">https://muntru.me/garage/?setpw=...</code>
@@ -892,10 +895,13 @@ const LICENSE_CATEGORIES = [
         <label for="credWelcomeTemplate">Mensaje de Bienvenida</label>
         <textarea id="credWelcomeTemplate" rows="5" readonly class="rc-mono-textarea"></textarea>
       </div>
-      <div class="rc-btn-row" style="justify-content:space-between;margin-top:10px">
-        <button type="button" class="r-btn r-btn--sm" onclick="copyCredentialSecretOnly()">Copiar enlace/clave</button>
+      <div class="rc-btn-row" style="justify-content:space-between;margin-top:10px;flex-wrap:wrap;gap:6px">
         <div class="rc-btn-row">
-          <button type="button" class="r-btn r-btn--primary r-btn--sm" onclick="copyWelcomeMessageTemplate()">📋 Copiar Mensaje</button>
+          <button type="button" id="credResendEmailBtn" class="r-btn r-btn--primary r-btn--sm" onclick="resendCredentialsEmailFromModal()">✉ Enviar por correo</button>
+          <button type="button" class="r-btn r-btn--sm" onclick="copyCredentialSecretOnly()">Copiar enlace/clave</button>
+        </div>
+        <div class="rc-btn-row">
+          <button type="button" class="r-btn r-btn--sm" onclick="copyWelcomeMessageTemplate()">📋 Copiar Mensaje</button>
           <button type="button" class="r-btn r-btn--sm" onclick="closeCredentialsResultModal()">Cerrar</button>
         </div>
       </div>
