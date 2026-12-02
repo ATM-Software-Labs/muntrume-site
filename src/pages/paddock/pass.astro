@@ -1,0 +1,124 @@
+---
+import Layout from "../../layouts/Layout.astro";
+---
+
+<Layout
+  title="Solicitar Paddock Pass y Normas · Muntrume Motorsport"
+  description="Código de conducta en pista y solicitud de acceso al Paddock, radio en Discord y telemetría de Muntrume Motorsport."
+  canonical="https://muntru.me/paddock/pass/"
+>
+  <main style="max-width:680px;margin:0 auto;padding:56px 20px 76px;color:var(--r-text);">
+    <div style="display:grid;gap:24px;">
+      <div>
+        <a href="/paddock/" style="font:700 12px/1 var(--r-mono,monospace);color:var(--r-accent);text-decoration:none;">← Volver al Paddock</a>
+        <p class="r-kicker" style="margin-top:12px;">Acceso al equipo · Normativa</p>
+        <h1 class="legal-h1" style="margin:6px 0 8px;font-size:clamp(1.75rem,3.4vw,2.4rem);font-weight:800;line-height:1.15;color:var(--r-text);">
+          Solicitar Paddock Pass
+        </h1>
+        <p style="margin:0;font-size:14px;line-height:1.6;color:var(--r-muted);">
+          Envía tus datos para pedir acceso a las salas de telemetría, setups compartidos y radio en Discord del equipo.
+        </p>
+      </div>
+
+      <!-- Código de conducta compacto -->
+      <section style="border-radius:16px;border:1px solid var(--r-line);background:var(--r-surface);padding:20px;display:grid;gap:12px;">
+        <h2 style="margin:0;font-size:1.05rem;font-weight:800;color:var(--r-text);">Código de conducta y protocolo de pista</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;font-size:12.5px;">
+          <div style="padding:12px;border-radius:10px;background:var(--r-bg);border:1px solid var(--r-line);">
+            <strong style="display:block;color:var(--r-accent);font-family:var(--r-mono,monospace);margin-bottom:4px;">#01 · Seguridad primero</strong>
+            <span style="color:var(--r-muted);">Objetivo de incidentes bajos (0x-4x) para preservar la licencia Class A.</span>
+          </div>
+          <div style="padding:12px;border-radius:10px;background:var(--r-bg);border:1px solid var(--r-line);">
+            <strong style="display:block;color:var(--r-accent);font-family:var(--r-mono,monospace);margin-bottom:4px;">#02 · Telemetría abierta</strong>
+            <span style="color:var(--r-muted);">Sincronización activa en Garage 61 para comparar deltas y mejorar en equipo.</span>
+          </div>
+          <div style="padding:12px;border-radius:10px;background:var(--r-bg);border:1px solid var(--r-line);">
+            <strong style="display:block;color:var(--r-accent);font-family:var(--r-mono,monospace);margin-bottom:4px;">#03 · Disciplina de radio</strong>
+            <span style="color:var(--r-muted);">Canal limpio en Discord con push-to-talk en clasificación y paradas.</span>
+          </div>
+          <div style="padding:12px;border-radius:10px;background:var(--r-bg);border:1px solid var(--r-line);">
+            <strong style="display:block;color:var(--r-accent);font-family:var(--r-mono,monospace);margin-bottom:4px;">#04 · Respeto deportivo</strong>
+            <span style="color:var(--r-muted);">Cero toxicidad, reincorporaciones seguras y respeto a doblados en multiclase.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Formulario centrado 680px -->
+      <section style="border-radius:16px;border:1px solid var(--r-line);background:var(--r-surface);padding:26px;box-shadow:0 16px 40px rgba(0,0,0,0.2);">
+        <form id="paddockPassForm" style="display:grid;gap:14px;" novalidate>
+          <div>
+            <label for="driverNameInput" style="display:block;font:700 11.5px/1 var(--r-mono,monospace);color:var(--r-muted);text-transform:uppercase;margin-bottom:6px;">
+              Nombre del piloto *
+            </label>
+            <input type="text" required id="driverNameInput" placeholder="Ej. Alberto Trujillo" style="width:100%;box-sizing:border-box;padding:11px 14px;border-radius:10px;background:var(--r-bg-2);border:1px solid var(--r-line);color:var(--r-text);font-size:13.5px;" />
+          </div>
+
+          <div>
+            <label for="driverEmailInput" style="display:block;font:700 11.5px/1 var(--r-mono,monospace);color:var(--r-muted);text-transform:uppercase;margin-bottom:6px;">
+              Correo de contacto *
+            </label>
+            <input type="email" required id="driverEmailInput" placeholder="piloto@correo.com" style="width:100%;box-sizing:border-box;padding:11px 14px;border-radius:10px;background:var(--r-bg-2);border:1px solid var(--r-line);color:var(--r-text);font-size:13.5px;" />
+          </div>
+
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <label for="driverMessageInput" style="font:700 11.5px/1 var(--r-mono,monospace);color:var(--r-muted);text-transform:uppercase;">
+                Mensaje / Experiencia *
+              </label>
+              <span style="font:600 11px/1 var(--r-mono,monospace);color:var(--r-muted);"><span id="msgCharCurrent">0</span> / 30 mín.</span>
+            </div>
+            <textarea rows="4" required minlength="30" id="driverMessageInput" placeholder="Cuéntanos qué categorías corres en iRacing, tu horario habitual y por qué quieres unirte..." style="width:100%;box-sizing:border-box;padding:11px 14px;border-radius:10px;background:var(--r-bg-2);border:1px solid var(--r-line);color:var(--r-text);font-size:13.5px;resize:vertical;"></textarea>
+          </div>
+
+          <button type="submit" id="paddockSubmitBtn" class="r-btn r-btn--primary" style="width:100%;cursor:pointer;">
+            Enviar solicitud de Paddock Pass →
+          </button>
+
+          <p id="paddockPassMsg" style="margin:0;font:600 12.5px/1.5 var(--r-mono,monospace);display:none;"></p>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <script is:inline>
+    (() => {
+      const form = document.getElementById("paddockPassForm");
+      const msgInput = document.getElementById("driverMessageInput");
+      const counter = document.getElementById("msgCharCurrent");
+      const out = document.getElementById("paddockPassMsg");
+      const btn = document.getElementById("paddockSubmitBtn");
+      msgInput?.addEventListener("input", () => {
+        if (counter) counter.textContent = String((msgInput.value || "").trim().length);
+      });
+      form?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const name = (document.getElementById("driverNameInput")?.value || "").trim();
+        const email = (document.getElementById("driverEmailInput")?.value || "").trim();
+        const message = (msgInput?.value || "").trim();
+        if (!name || !email || message.length < 30) {
+          if (out) { out.style.display = "block"; out.style.color = "#ef4444"; out.textContent = "Completa todos los campos (mínimo 30 caracteres en el mensaje)."; }
+          return;
+        }
+        if (btn) { btn.disabled = true; btn.textContent = "Enviando…"; }
+        try {
+          const r = await fetch("https://api.muntru.me/api/paddock-pass", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, email, message }),
+          });
+          const d = await r.json().catch(() => ({}));
+          if (out) {
+            out.style.display = "block";
+            out.style.color = r.ok ? "var(--r-accent)" : "#ef4444";
+            out.textContent = r.ok ? "Solicitud enviada correctamente. Te contactaremos pronto." : (d.error || "No se pudo enviar la solicitud.");
+          }
+          if (r.ok) form.reset();
+        } catch {
+          if (out) { out.style.display = "block"; out.style.color = "#ef4444"; out.textContent = "Error de conexión. Inténtalo de nuevo en unos segundos."; }
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = "Enviar solicitud de Paddock Pass →"; }
+        }
+      });
+    })();
+  </script>
+</Layout>

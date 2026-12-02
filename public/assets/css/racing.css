@@ -657,7 +657,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   height: 36px; padding: 0 11px; box-sizing: border-box; border-radius: 999px;
   color: var(--r-muted); text-decoration: none; border-bottom: 0;
-  font: 600 13.5px/1 var(--r-sans); letter-spacing: 0; text-transform: none;
+  font: 700 12.5px/1 var(--r-sans); letter-spacing: .06em; text-transform: uppercase;
 }
 .site-nav > a:hover { color: var(--r-text); background: color-mix(in srgb, var(--r-text) 6%, transparent); }
 .site-nav > a[aria-current="page"] {
@@ -672,7 +672,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
   height: 44px; min-width: 52px; padding: 0 10px; gap: 2px;
   display: inline-flex; align-items: center; justify-content: center;
   border-radius: 12px; border: 1px solid var(--r-line); background: var(--r-surface);
-  color: var(--r-text); cursor: pointer;
+  color: var(--r-text); cursor: pointer; text-transform: uppercase; letter-spacing: .04em;
   font: 700 12px/1 var(--r-mono); letter-spacing: .06em;
 }
 .lang-switch__btn[aria-expanded="true"] { border-color: var(--r-accent); color: var(--r-accent); }

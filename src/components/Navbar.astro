@@ -551,13 +551,18 @@ const roster = PILOTOS.map((p) => ({ slug: p.slug, name: p.fullName, helmet: p.h
     height: 36px;
     padding: 0 11px;
     border-radius: 999px;
-    font: 600 13.5px/1 var(--r-sans, Inter, system-ui, sans-serif);
-    text-transform: none;
-    letter-spacing: 0;
+    font: 700 12.5px/1 var(--r-sans, Inter, system-ui, sans-serif);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
     color: var(--r-muted, #A3B0AC);
     cursor: pointer;
     user-select: none;
     transition: color 0.15s ease, background-color 0.15s ease;
+  }
+  .site-account__btn,
+  .site-account__name {
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
   }
   .nav-eco-trigger::-webkit-details-marker { display: none; }
   .nav-eco-trigger:hover { color: var(--r-text, #f8fafc); background: color-mix(in srgb, var(--r-text, #f8fafc) 6%, transparent); }

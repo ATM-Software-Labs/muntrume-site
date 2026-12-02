@@ -1,982 +1,152 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import StatsGrid from '../components/StatsGrid.astro';
-import MediaLightbox from '../components/MediaLightbox.astro';
-import CommunityUploadModal from '../components/CommunityUploadModal.astro';
-import { PILOTOS } from '../lib/pilotos';
-import { CAR_CATALOG_LIST, type CarMetadata } from '../../desktop/src/cars/catalog';
-import { IRACING_TRACKS, getTrackGarageInfo, getTrackScheduleInfo, getHistoricTrackRank } from '../lib/track-matcher';
+import Layout from "../layouts/Layout.astro";
 
-const pageTitle = "Official iRacing Paddock & Telemetry | Muntrume Motorsport";
-const pageDescription = "Official Muntrume Motorsport (MMT) Paddock: live team radio, Garage 61 telemetry, iRacing photo gallery, official links, and Paddock Pass access.";
-
-const channels = [
-  {
-    titleKey: "paddock.ch.discord.title",
-    title: "Radio del paddock en Discord",
-    descKey: "paddock.ch.discord.desc",
-    desc: "Canal oficial de voz en carrera, salas de telemetría y contacto directo con pilotos e ingenieros.",
-    link: "https://discord.gg/ehX6B8JUtE",
-    ctaKey: "paddock.ch.discord.cta",
-    cta: "Conectar a Discord",
-    isExternal: true,
-    icon: "discord",
-    badgeKey: "paddock.ch.discord.badge",
-    badge: "Voz y radio"
-  },
-  {
-    titleKey: "paddock.ch.g61.title",
-    title: "Telemetría Garage 61",
-    descKey: "paddock.ch.g61.desc",
-    desc: "Datos reales a 60 Hz, comparación de sectores, trazadas y deltas oficiales del equipo.",
-    link: "https://garage61.net/app/teams/muntrume-motorsport",
-    ctaKey: "paddock.ch.g61.cta",
-    cta: "Abrir telemetría",
-    isExternal: true,
-    icon: "garage61",
-    badgeKey: "paddock.ch.g61.badge",
-    badge: "60 Hz en directo"
-  },
-  {
-    titleKey: "paddock.ch.vault.title",
-    title: "Setup Vault (.sto)",
-    descKey: "paddock.ch.vault.desc",
-    desc: "Catálogo verificado de reglajes de carrera, qualy y lluvia con valoraciones de pista.",
-    link: "/garage/",
-    ctaKey: "paddock.ch.vault.cta",
-    cta: "Abrir el Garage",
-    isExternal: false,
-    icon: "vault",
-    badgeKey: "paddock.ch.vault.badge",
-    badge: "Archivos .sto"
-  },
-  {
-    title: "MMT Sync & Overlays",
-    desc: "App nativa en Rust (< 80 MB RAM, 60 FPS) para sincronizar setups y lanzar HUD sobre iRacing.",
-    link: "/app/",
-    cta: "Descargar MMT Sync",
-    isExternal: false,
-    icon: "app",
-    badge: "MIT Open Source"
-  },
-  {
-    title: "Muntrume AI · Copiloto",
-    desc: "Asistente 100 % Open Source (Lite, Pro, Ultra Max y Local Ollama) con calculadora de estrategia GT3.",
-    link: "/ai/",
-    cta: "Abrir Muntrume AI",
-    isExternal: false,
-    icon: "ai",
-    badge: "Open Source"
-  },
-  {
-    title: "Repositorio GitHub (MIT)",
-    desc: "Código fuente abierto de la web, overlays y herramientas de telemetría de Muntrume Motorsport.",
-    link: "https://github.com/ATM-Software-Labs/muntrume-site",
-    cta: "Ver en GitHub",
-    isExternal: true,
-    icon: "github",
-    badge: "Licencia MIT"
-  }
+const subpages = [
+  { href: "/albums/", tag: "Flota", title: "Álbumes de Coches", desc: "Catálogo fotográfico y fichas de los vehículos oficiales del equipo." },
+  { href: "/gallery/", tag: "En pista", title: "Galería Oficial", desc: "Capturas de carrera, eventos especiales de resistencia y podios." },
+  { href: "/wallpapers/", tag: "4K & 9:16", title: "Wallpapers 4K", desc: "Fondos en alta resolución y sincronizador multi-monitor para Windows." },
+  { href: "/tracks/", tag: "Trazados", title: "Circuitos iRacing", desc: "Guía de circuitos, sectores y enlace directo a los setups por trazado." },
+  { href: "/calendar/", tag: "2026 S4", title: "Calendario Oficial", desc: "12 semanas de temporada, Participation Credits y Special Events." },
+  { href: "/paddock/marca/", tag: "Brand Kit", title: "Identidad y Logos MMT", desc: "Logotipos oficiales, paleta de color y manual de marca para liveries." },
+  { href: "/pilotos/", tag: "Equipo", title: "Plantilla de Pilotos", desc: "Perfiles oficiales, dorsales, licencias e iRating actualizado." },
+  { href: "/rewards/", tag: "Comunidad", title: "Recompensas y Logros", desc: "Beneficios del equipo, hitos de resistencia y 108 insignias." },
+  { href: "/paddock/pass/", tag: "Acceso", title: "Solicitar Paddock Pass", desc: "Código de conducta en pista y formulario de ingreso al equipo." },
 ];
 
-const top3Folders = new Set(["mx5cup", "porsche9922cup", "ferrari296gt3"]);
-const COMMUNITY_POPULARITY: Record<string, number> = {
-  // Top participación iRacing 2026 S4 (Global MX-5, GR86, Production Car Challenge, Porsche Cup, IMSA, SFL, NASCAR)
-  mx5cup: 1,
-  toyotagr86: 2,
-  porsche9922cup: 3,
-  porsche992cup: 4,
-  ferrari296gt3: 5,
-  porsche992rgt3: 6,
-  bmwm4gt3: 7,
-  mclaren720sgt3: 8,
-  fordmustanggt3: 9,
-  mercedesamgevogt3: 10,
-  bmwm2g87: 11,
-  renaultcliocup: 12,
-  superformulalights324: 13,
-  formulair04: 14,
-  dallarap217: 15,
-  porsche963gtp: 16,
-  ferrari499p: 17,
-  bmwlmdh: 18,
-  acuraarx06gtp: 19,
-  cadillacvseriesrgtp: 20,
-  amvalkyriegtp: 21,
-  stockcarsfordmustang2022: 22,
-  stockcarschevycamarozl12022: 23,
-  stockcarstoyotacamry2022: 24,
-  raygr22: 25,
-  dallaraf3: 26,
-  superformulasf23honda: 27,
-  superformulasf23toyota: 28,
-  lamborghinievogt3: 29,
-  chevyvettez06rgt3: 30,
-  audir8lmsevo2gt3: 31,
-  amvantageevogt3: 32,
-  porsche718gt4: 33,
-  bmwm4evogt4: 34,
-  mercedesamggt4: 35,
-};
-const popRankOf = (folder: string) => COMMUNITY_POPULARITY[folder.toLowerCase()] ?? 999;
-
-const seenModels = new Set<string>();
-const directoryCars: CarMetadata[] = CAR_CATALOG_LIST.filter((car) => {
-  if (!car.previewImg) return false;
-  const key = `${car.brand}|${car.model}`;
-  if (seenModels.has(key)) return false;
-  seenModels.add(key);
-  return true;
-}).sort((a, b) => {
-  const diff = popRankOf(a.carFolder) - popRankOf(b.carFolder);
-  if (diff !== 0) return diff;
-  return `${a.brand} ${a.model}`.localeCompare(`${b.brand} ${b.model}`);
-});
-const fleetCategories = ["Top 3", "Sports Car", "Formula Car", "Oval", "Dirt", "Todos"] as const;
-const slugifyBrand = (b: string) =>
-  b.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-const fleetBrands = Array.from(new Set(directoryCars.map((c) => c.brand)))
-  .filter((b) => slugifyBrand(b) !== "sin-fabricante-unico")
-  .sort((a, b) => a.localeCompare(b));
-
-const allTracksWithPop = IRACING_TRACKS.map((t) => {
-  const garage = getTrackGarageInfo(t);
-  const sched = getTrackScheduleInfo(t);
-  const isFree = t.categories.includes('Free');
-  const seriesCount = sched.entries.length;
-  const galleryCount = t.gallery?.length ?? 0;
-  const historicRank = getHistoricTrackRank(t.slug);
-  const popularityScore =
-    (historicRank < 900 ? (100 - historicRank) * 250 : 0) +
-    seriesCount * 8 +
-    Math.min(garage.setupCount, 400) * 0.25 +
-    (isFree ? 20 : 0) +
-    sched.configs.length * 2 +
-    (galleryCount > 0 ? 5 : 0);
-
-  return {
-    ...t,
-    isFree,
-    setupCount: garage.setupCount,
-    seriesCount,
-    galleryCount,
-    popularityScore,
-    historicRank,
-    configs: sched.configs,
-    garageQuery: garage.garageQuery,
-    excerpt: t.history && t.history.length > 130 ? `${t.history.slice(0, 127).trim()}…` : (t.history || 'Trazado oficial de iRacing con telemetría y setups de equipo.'),
-  };
-}).sort((a, b) => b.popularityScore - a.popularityScore || a.name.localeCompare(b.name));
-
-const topHistoricTracks = allTracksWithPop.slice(0, 8);
+const channels = [
+  { href: "https://discord.gg/ehX6B8JUtE", badge: "Radio 24/7", title: "Discord Oficial", desc: "Canales de voz en carrera, estrategia de stints y avisos del equipo.", external: true },
+  { href: "https://garage61.net/app/teams/muntrume-motorsport", badge: "Telemetría", title: "Garage 61 Team", desc: "Vueltas compartidas, comparación de trazadas y ghost laps.", external: true },
+  { href: "/garage/", badge: "Setups .sto", title: "Setup Vault", desc: "Repositorio ordenado por marca, categoría y circuito.", external: false },
+  { href: "/app/", badge: "Windows", title: "MMT Sync", desc: "App desktop con overlays 60 Hz y sincronización de setups.", external: false },
+  { href: "https://ai.muntru.me/", badge: "IA Estrategia", title: "Muntrume AI", desc: "Copiloto técnico para combustible, paradas y análisis.", external: true },
+  { href: "https://forum.muntru.me/", badge: "Comunidad", title: "Foro Técnico", desc: "Debates de reglajes, hardware y carreras de resistencia.", external: true },
+];
 ---
 
-<Layout title={pageTitle} description={pageDescription} canonical="https://muntru.me/paddock/" ogImage="https://muntru.me/assets/img/og-about.jpg" ogImageAlt="Paddock de Muntrume Motorsport" translated i18nTitle="paddock.meta.title" i18nDescription="paddock.meta.desc">
-  <section class="r-section" style="padding-top: clamp(96px, 11vw, 128px); padding-bottom: 80px; border-top: none;">
-  <div class="r-wrap space-y-16">
-
-    <section class="space-y-5">
-      <div class="max-w-3xl space-y-4">
-        <p class="r-kicker" data-i18n="paddock.kicker">Paddock · Sant Andreu, Barcelona</p>
-        <h1 class="r-h2" data-i18n="paddock.title">Paddock</h1>
-        <p class="r-lead" data-i18n="paddock.lead">Punto de encuentro del equipo. Acceso directo a la radio en carrera, telemetría Garage 61, catálogo de coches y circuitos, galería oficial y solicitud de ingreso.</p>
-      </div>
-
-      <!-- Barra de navegación rápida unificada dentro del Paddock -->
-      <nav aria-label="Secciones del Paddock" class="flex flex-wrap items-center gap-2 pt-1 font-mono text-xs">
-        <a href="#canales" class="px-3 py-1.5 rounded-full bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[var(--r-text)] hover:text-[var(--r-accent)] transition">Canales</a>
-        <a href="#fleet" class="px-3 py-1.5 rounded-full bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[var(--r-text)] hover:text-[var(--r-accent)] transition">Vehículos ({directoryCars.length})</a>
-        <a href="#tracks" class="px-3 py-1.5 rounded-full bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[var(--r-text)] hover:text-[var(--r-accent)] transition">Circuitos (150)</a>
-        <a href="#gallery" class="px-3 py-1.5 rounded-full bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[var(--r-text)] hover:text-[var(--r-accent)] transition">Galería</a>
-        <a href="#brand-kit" class="px-3 py-1.5 rounded-full bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[var(--r-text)] hover:text-[var(--r-accent)] transition">Marca</a>
-        <a href="#roster" class="px-3 py-1.5 rounded-full bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[var(--r-text)] hover:text-[var(--r-accent)] transition">Pilotos ({PILOTOS.length})</a>
-        <a href="#rules" class="px-3 py-1.5 rounded-full bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[var(--r-text)] hover:text-[var(--r-accent)] transition">Normas</a>
-        <a href="#paddock-pass" class="px-3 py-1.5 rounded-full bg-[var(--r-accent)]/15 border border-[var(--r-accent)]/50 text-[var(--r-accent)] font-bold hover:bg-[var(--r-accent)]/25 transition">Solicitar Paddock Pass →</a>
-      </nav>
-    </section>
-
-    <!-- 2. HUB UNIFICADO DE CANALES Y ACCESOS OFICIALES (100 % ENLACES VERIFICADOS) -->
-    <section id="canales" class="space-y-6">
-      <div class="pb-4 border-b border-[var(--r-line)] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <div class="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-[var(--r-accent)] mb-1">
-            <span class="w-2 h-2 rounded-full bg-[var(--r-accent)]"></span>
-            <span data-i18n="paddock.social.kicker">Canales y herramientas oficiales</span>
-          </div>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-[var(--r-text)] font-display tracking-tight" data-i18n="paddock.social.title">
-            Ecosistema y canales verificados del equipo
-          </h2>
+<Layout
+  title="Paddock · Muntrume Motorsport"
+  description="Centro del Paddock de Muntrume Motorsport: acceso rápido a álbumes, galería, circuitos, calendario, Brand Kit, pilotos y solicitud de Paddock Pass."
+  canonical="https://muntru.me/paddock/"
+>
+  <section class="pad-page">
+    <div class="r-wrap pad-wrap">
+      <!-- 1. Portada limpia -->
+      <header class="pad-head">
+        <p class="r-kicker">Paddock · Sant Andreu, Barcelona</p>
+        <h1 class="pad-title">Paddock</h1>
+        <p class="pad-lead">
+          Punto de encuentro de la escudería. Cada sección tiene su propia subpágina corta y directa para navegar sin scroll infinito.
+        </p>
+        <div class="pad-actions">
+          <a href="/paddock/pass/" class="r-btn r-btn--primary">Solicitar Paddock Pass →</a>
+          <a href="/recursos/" class="r-btn r-btn--ghost">Directorio completo</a>
         </div>
-        <span class="text-xs font-mono text-[var(--r-muted)]">{channels.length} accesos activos</span>
-      </div>
+      </header>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-        {channels.map(c => (
-          <a
-            href={c.link}
-            target={c.isExternal ? "_blank" : undefined}
-            rel={c.isExternal ? "noopener noreferrer" : undefined}
-            class="relative p-5 rounded-2xl bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-accent)] transition-all duration-200 flex flex-col justify-between gap-4 group shadow-sm"
-          >
-            <div class="flex items-center justify-between">
-              <div class="w-11 h-11 rounded-xl bg-[var(--r-bg-2)] border border-[var(--r-line)] flex items-center justify-center text-[var(--r-accent)] group-hover:scale-105 transition-transform">
-                {c.icon === 'discord' && (
-                  <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.13-.255-.01-.556-.28-.646a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
-                )}
-                {c.icon === 'garage61' && (
-                  <svg class="w-5 h-5 fill-none stroke-current" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-                )}
-                {c.icon === 'vault' && (
-                  <svg class="w-5 h-5 fill-none stroke-current" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
-                )}
-                {c.icon === 'app' && (
-                  <svg class="w-5 h-5 fill-none stroke-current" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-                )}
-                {c.icon === 'ai' && (
-                  <svg class="w-5 h-5 fill-none stroke-current" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                )}
-                {c.icon === 'github' && (
-                  <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.02c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.74.08-.74 1.21.09 1.85 1.24 1.85 1.24 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.49 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z"/></svg>
-                )}
+      <!-- 2. Hub de subpáginas del Paddock -->
+      <section class="pad-block" aria-label="Subpáginas del Paddock">
+        <div class="pad-block__head">
+          <h2>Secciones del Paddock</h2>
+          <span>{subpages.length} subpáginas</span>
+        </div>
+        <div class="pad-grid">
+          {subpages.map((s) => (
+            <a href={s.href} class="pad-card">
+              <div>
+                <span class="pad-tag">{s.tag}</span>
+                <h3>{s.title}</h3>
+                <p>{s.desc}</p>
               </div>
-              <span class="px-2.5 py-0.5 rounded-full bg-[var(--r-bg-2)] border border-[var(--r-line)] text-[10px] font-mono text-[var(--r-accent)] font-semibold" data-i18n={c.badgeKey}>
-                {c.badge}
-              </span>
-            </div>
-
-            <div>
-              <h3 class="text-base font-bold text-[var(--r-text)] font-display tracking-tight group-hover:text-[var(--r-accent)] transition-colors" data-i18n={c.titleKey}>
-                {c.title}
-              </h3>
-              <p class="text-xs text-[var(--r-muted)] mt-1.5 leading-relaxed" data-i18n={c.descKey}>
-                {c.desc}
-              </p>
-            </div>
-
-            <div class="pt-3 border-t border-[var(--r-line)] text-xs font-mono font-bold text-[var(--r-accent)] flex items-center justify-between">
-              <span data-i18n={c.ctaKey}>{c.cta}</span>
-              <span class="group-hover:translate-x-1 transition-transform">{c.isExternal ? "↗" : "→"}</span>
-            </div>
-          </a>
-        ))}
-      </div>
-    </section>
-
-    <!-- 4. HUB DE SUBPÁGINAS DEL PADDOCK (Sin scroll infinito) -->
-    <section id="paddock-hub" class="space-y-5 pt-2">
-      <div class="pb-3 border-b border-[var(--r-line)] flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-        <div>
-          <span class="text-xs font-mono uppercase tracking-widest text-[var(--r-accent)] font-bold">Secciones del Paddock</span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-[var(--r-text)] font-display tracking-tight mt-1">Explora por subpágina</h2>
+              <span class="pad-go">Abrir →</span>
+            </a>
+          ))}
         </div>
-        <a href="/recursos/" class="text-xs font-mono font-bold text-[var(--r-accent)] hover:underline">Ver directorio completo →</a>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {[
-          { href: "/albums/", tag: "Flota", title: "Álbumes de Coches", desc: "Catálogo fotográfico y fichas de los vehículos oficiales del equipo." },
-          { href: "/tracks/", tag: "Trazados", title: "Circuitos iRacing", desc: "Guía de circuitos, sectores y enlace directo a setups por trazado." },
-          { href: "/paddock/marca/", tag: "Brand Kit", title: "Identidad y Logos MMT", desc: "Logotipos oficiales, paleta de color y manual de marca para liveries." },
-          { href: "/pilotos/", tag: "Equipo", title: "Plantilla de Pilotos", desc: "Perfiles oficiales, dorsales, licencias e iRating actualizado." },
-          { href: "/wallpapers/", tag: "4K & 9:16", title: "Wallpapers y Galería", desc: "Fondos en alta resolución y sincronizador multi-monitor." },
-          { href: "/rewards/", tag: "Comunidad", title: "Recompensas y Logros", desc: "Ventajas del equipo, hitos de resistencia e insignias." },
-        ].map((card) => (
-          <a href={card.href} class="group p-5 rounded-2xl bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-accent)] transition-all flex flex-col justify-between gap-3">
-            <div>
-              <span class="text-[10.5px] font-mono font-bold uppercase tracking-wider text-[var(--r-accent)]">{card.tag}</span>
-              <h3 class="text-lg font-extrabold text-[var(--r-text)] mt-1 group-hover:text-[var(--r-accent)] transition-colors">{card.title}</h3>
-              <p class="text-xs text-[var(--r-muted)] mt-1 leading-relaxed">{card.desc}</p>
-            </div>
-            <span class="text-xs font-mono font-bold text-[var(--r-accent)]">Abrir →</span>
-          </a>
-        ))}
-      </div>
-    </section>
+      </section>
 
-<!-- 5. GALERÍA DE COMPETICIÓN (CARRUSEL SCROLL-SNAP + TOP 3 ÁLBUMES) -->
-    <section id="gallery" class="space-y-8 pt-4">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[var(--r-line)]">
-        <div>
-          <div class="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-[var(--r-accent)] mb-1">
-            <span class="w-2 h-2 rounded-full bg-[var(--r-accent)]"></span>
-            <span data-i18n="paddock.gallery.kicker">Galería de competición</span>
-          </div>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-[var(--r-text)] font-display tracking-tight" data-i18n="paddock.gallery.title">
-            Paddock y pista en competición
-          </h2>
-          <p class="text-xs sm:text-sm text-[var(--r-muted)] mt-1 max-w-xl" data-i18n="paddock.gallery.lead">
-            Capturas reales en pista de nuestros GT3, prototipos GTP nocturnos y telemetría de competición.
-          </p>
+      <!-- 3. Canales oficiales -->
+      <section class="pad-block" aria-label="Canales oficiales">
+        <div class="pad-block__head">
+          <h2>Canales oficiales</h2>
+          <span>{channels.length} accesos</span>
         </div>
-
-        <div class="flex flex-wrap items-center gap-2 shrink-0">
-          <button type="button" id="paddockSnapPrev" aria-label="Anterior" class="w-9 h-9 rounded-xl border border-[var(--r-line)] bg-[var(--r-surface)] hover:border-[var(--r-accent)] text-[var(--r-text)] font-bold cursor-pointer transition">&lsaquo;</button>
-          <button type="button" id="paddockSnapNext" aria-label="Siguiente" class="w-9 h-9 rounded-xl border border-[var(--r-line)] bg-[var(--r-surface)] hover:border-[var(--r-accent)] text-[var(--r-text)] font-bold cursor-pointer transition">&rsaquo;</button>
-          <button
-            type="button"
-            data-open-community-upload
-            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--r-accent)] text-[var(--r-accent-ink)] text-xs font-mono font-bold hover:opacity-90 transition cursor-pointer"
-          >
-            + Subir captura
-          </button>
-          <a
-            href="/gallery/"
-            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-accent)] text-xs font-mono font-bold text-[var(--r-text)] hover:text-[var(--r-accent)] transition"
-          >
-            <span>Ver todas las capturas organizadas</span>
-            <span>&rarr;</span>
-          </a>
+        <div class="pad-grid">
+          {channels.map((c) => (
+            <a
+              href={c.href}
+              target={c.external ? "_blank" : undefined}
+              rel={c.external ? "noopener noreferrer" : undefined}
+              class="pad-card"
+            >
+              <div>
+                <span class="pad-tag">{c.badge}</span>
+                <h3>{c.title}</h3>
+                <p>{c.desc}</p>
+              </div>
+              <span class="pad-go">{c.external ? "Abrir ↗" : "Entrar →"}</span>
+            </a>
+          ))}
         </div>
-      </div>
-
-      <div id="paddockSnapTrack" class="paddock-snap-track">
-        <div class="w-full rounded-2xl border border-dashed border-[var(--r-line)] bg-[var(--r-surface)]/60 p-8 text-center space-y-3">
-          <p class="text-sm font-mono text-[var(--r-muted)]">Todavía no hay capturas publicadas</p>
-          <button type="button" data-open-community-upload class="px-4 py-2 rounded-xl bg-[var(--r-accent)] text-[var(--r-accent-ink)] text-xs font-mono font-bold cursor-pointer">+ Subir captura</button>
-        </div>
-      </div>
-
-      <!-- Top 3 Álbumes Más Vistos -->
-      <div class="space-y-4 pt-4 border-t border-[var(--r-line)]">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <span class="text-[11px] font-mono uppercase tracking-widest text-[var(--r-accent)]">Top 3 Paddock</span>
-            <h3 class="text-xl font-bold text-[var(--r-text)] font-display">Álbumes más vistos del Paddock</h3>
-          </div>
-          <a
-            href="/albums/"
-            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-accent)] text-xs font-mono font-bold text-[var(--r-text)] hover:text-[var(--r-accent)] transition"
-          >
-            <span id="paddockExploreAlbumsLabel">Explorar todos los álbumes</span>
-            <span>&rarr;</span>
-          </a>
-        </div>
-
-        <div id="paddockTopAlbumsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <p class="col-span-full text-xs font-mono text-[var(--r-muted)]">Todavía no hay álbumes publicados.</p>
-        </div>
-      </div>
-
-      <p class="pt-3 border-t border-[var(--r-line)]/60 text-[11px] font-mono text-[var(--r-muted)] flex flex-wrap items-center justify-between gap-2">
-        <span>Imágenes oficiales de prensa cortesía de iRacing.com Motorsport Simulations. Todos los derechos pertenecen a sus respectivos propietarios.</span>
-        <a href="https://www.iracing.com/brand-kit/" target="_blank" rel="noopener noreferrer nofollow" class="text-[var(--r-accent)] hover:underline">Brand Kit Oficial ↗</a>
-      </p>
-    </section>
-
-    <style>
-      .paddock-snap-track {
-        display: grid !important;
-        grid-auto-flow: column !important;
-        grid-auto-columns: 86% !important;
-        overflow-x: auto !important;
-        scroll-snap-type: x mandatory;
-        scroll-behavior: smooth;
-        gap: 18px;
-        scrollbar-width: none;
-      }
-      .paddock-snap-track::-webkit-scrollbar { display: none; }
-      .paddock-snap-item {
-        min-width: 0;
-        scroll-snap-align: start;
-      }
-      @media (min-width: 768px) {
-        .paddock-snap-track {
-          grid-auto-columns: calc((100% - 36px) / 3) !important;
-        }
-      }
-    </style>
-
-    <script is:inline>
-      (() => {
-        const track = document.getElementById('paddockSnapTrack');
-        const prev = document.getElementById('paddockSnapPrev');
-        const next = document.getElementById('paddockSnapNext');
-        if (!track) return;
-        let paused = false;
-        const step = () => Math.max(300, track.clientWidth * 0.85);
-        prev?.addEventListener('click', () => { track.scrollBy({ left: -step(), behavior: 'smooth' }); });
-        next?.addEventListener('click', () => { track.scrollBy({ left: step(), behavior: 'smooth' }); });
-        track.addEventListener('mouseenter', () => { paused = true; });
-        track.addEventListener('mouseleave', () => { paused = false; });
-        setInterval(() => {
-          if (paused || document.hidden) return;
-          if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 8) {
-            track.scrollTo({ left: 0, behavior: 'smooth' });
-          } else {
-            track.scrollBy({ left: step(), behavior: 'smooth' });
-          }
-        }, 5000);
-      })();
-    </script>
-
-    <!-- 7. PROTOCOLO Y CÓDIGO DE CONDUCTA DEL EQUIPO -->
-    <section id="rules" class="space-y-6 pt-4">
-      <div class="p-6 sm:p-8 rounded-2xl bg-[var(--r-surface)] border border-[var(--r-line)] shadow-sm">
-        <div class="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-[var(--r-accent)] mb-2">
-          <span class="w-2 h-2 rounded-full bg-[var(--r-accent)]"></span>
-            <span data-i18n="paddock.rules.kicker">Estándares de competición</span>
-        </div>
-        <h2 class="text-xl sm:text-2xl font-bold text-[var(--r-text)] font-display tracking-tight mb-4" data-i18n="paddock.rules.title">
-          Código de conducta y protocolo de pista
-        </h2>
-        
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-          <div class="p-4 rounded-xl bg-[var(--r-bg-2)] border border-[var(--r-line)] space-y-1">
-            <strong class="text-[var(--r-accent)] font-mono block" data-i18n="paddock.rules.1.title">#01 · Seguridad primero</strong>
-            <p class="text-[var(--r-muted)] leading-relaxed" data-i18n="paddock.rules.1.body">Objetivo de incidentes bajos (0x-4x) para preservar la licencia Class A y el safety rating del equipo.</p>
-          </div>
-          <div class="p-4 rounded-xl bg-[var(--r-bg-2)] border border-[var(--r-line)] space-y-1">
-            <strong class="text-[var(--r-accent)] font-mono block" data-i18n="paddock.rules.2.title">#02 · Telemetría abierta</strong>
-            <p class="text-[var(--r-muted)] leading-relaxed" data-i18n="paddock.rules.2.body">Sincronización activa en Garage 61 en todas las sesiones oficiales para comparar deltas de sector.</p>
-          </div>
-          <div class="p-4 rounded-xl bg-[var(--r-bg-2)] border border-[var(--r-line)] space-y-1">
-            <strong class="text-[var(--r-accent)] font-mono block" data-i18n="paddock.rules.3.title">#03 · Disciplina de radio</strong>
-            <p class="text-[var(--r-muted)] leading-relaxed" data-i18n="paddock.rules.3.body">Canal limpio en Discord, con push-to-talk obligatorio en las clasificaciones y las paradas en boxes.</p>
-          </div>
-          <div class="p-4 rounded-xl bg-[var(--r-bg-2)] border border-[var(--r-line)] space-y-1">
-            <strong class="text-[var(--r-accent)] font-mono block" data-i18n="paddock.rules.4.title">#04 · Respeto deportivo</strong>
-            <p class="text-[var(--r-muted)] leading-relaxed" data-i18n="paddock.rules.4.body">Cero toxicidad. Reincorporaciones seguras y espacio para los doblados en multiclase.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 8. Formulario: Request Paddock Pass -->
-    <section id="paddock-pass" class="max-w-2xl mx-auto pt-4">
-      <div class="relative p-6 sm:p-10 rounded-2xl bg-[var(--r-surface)] border border-[var(--r-line)] space-y-8 overflow-hidden shadow-lg">
-        <span class="absolute top-6 right-6 w-2 h-2 rounded-full bg-[var(--r-accent)] opacity-80"></span>
-
-        <div class="space-y-2 text-center sm:text-left pb-6 border-b border-[var(--r-line)]">
-          <div class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-[var(--r-accent)]">
-            <span class="w-2 h-2 rounded-full bg-[var(--r-accent)] animate-pulse"></span>
-            <span data-i18n="paddock.form.kicker">Acceso al equipo</span>
-          </div>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-[var(--r-text)] font-display tracking-tight" data-i18n="paddock.form.title">
-            Solicitar el paddock pass
-          </h2>
-          <p class="text-xs text-[var(--r-muted)] leading-relaxed" data-i18n="paddock.form.lead">
-            Envía tus datos para pedir acceso a las salas de telemetría y radio del equipo.
-          </p>
-        </div>
-
-        <form id="paddockPassForm" class="space-y-5" onsubmit="handlePaddockPass(event)" novalidate>
-          <div>
-            <label for="driverNameInput" class="block text-xs font-mono text-[var(--r-muted)] uppercase mb-1.5 font-bold" data-i18n="paddock.form.name">
-              Nombre del piloto
-            </label>
-            <input 
-              type="text" 
-              required 
-              id="driverNameInput"
-              placeholder="Alberto Trujillo" 
-              class="w-full px-4 py-3 rounded-xl bg-[var(--r-bg-2)] border border-[var(--r-line)] text-[var(--r-text)] text-xs font-mono focus:outline-none focus:border-[var(--r-accent)] transition"
-            />
-          </div>
-
-          <div>
-            <label for="driverEmailInput" class="block text-xs font-mono text-[var(--r-muted)] uppercase mb-1.5 font-bold">
-              Email iRacing
-            </label>
-            <input 
-              type="email" 
-              required 
-              id="driverEmailInput"
-              placeholder="piloto@iracing.com" 
-              class="w-full px-4 py-3 rounded-xl bg-[var(--r-bg-2)] border border-[var(--r-line)] text-[var(--r-text)] text-xs font-mono focus:outline-none focus:border-[var(--r-accent)] transition"
-            />
-          </div>
-
-          <div>
-            <div class="flex items-center justify-between mb-1.5">
-              <label for="driverMessageInput" class="block text-xs font-mono text-[var(--r-muted)] uppercase font-bold">
-                Mensaje
-              </label>
-              <span id="msgCharCounter" class="text-[11px] font-mono text-[var(--r-muted)]">
-                <span id="msgCharCurrent">0</span> / 50 caracteres mín.
-              </span>
-            </div>
-            <textarea 
-              rows="4" 
-              required 
-              minlength="50"
-              id="driverMessageInput"
-              placeholder="Escribe tu mensaje o motivación para conectar con Muntrume Motorsport..." 
-              class="w-full px-4 py-3 rounded-xl bg-[var(--r-bg-2)] border border-[var(--r-line)] text-[var(--r-text)] text-xs font-mono focus:outline-none focus:border-[var(--r-accent)] transition resize-none"
-            ></textarea>
-          </div>
-
-          <button 
-            type="submit" 
-            id="paddockSubmitBtn"
-            class="w-full py-3.5 rounded-xl bg-[var(--r-accent)] hover:opacity-90 text-[var(--r-accent-ink)] font-black text-xs uppercase tracking-wider transition shadow-lg shadow-[var(--r-accent)]/15 flex items-center justify-center gap-2 cursor-pointer"
-          >
-            <span id="paddockBtnText" data-i18n="paddock.form.send">Enviar la solicitud de paddock pass</span>
-            <span id="paddockBtnArrow">&rarr;</span>
-          </button>
-
-          <div id="paddockPassSuccess" class="hidden relative p-5 rounded-xl bg-[var(--r-accent)]/10 border border-[var(--r-accent)]/30 text-xs font-mono text-[var(--r-accent)] text-center overflow-hidden">
-            <div id="paddockConfettiHost" class="pointer-events-none absolute inset-0 overflow-hidden"></div>
-            <span class="relative z-10 font-bold">Pase de Paddock solicitado con éxito. El copiloto te contactará por Discord.</span>
-          </div>
-          <div id="paddockPassError" class="hidden p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-xs font-mono text-red-400 text-center">
-          </div>
-        </form>
-
-      </div>
-    </section>
-
-    <!-- 9. Stats Grid Unificado -->
-    <section class="pt-4">
-      <StatsGrid />
-    </section>
-
-  </div>
+      </section>
+    </div>
   </section>
 
-  <MediaLightbox />
-  <CommunityUploadModal />
+  <style>
+    .pad-page {
+      padding: 44px 0 72px;
+      background: var(--r-bg, #0A0D0C);
+      color: var(--r-text, #F2F5F4);
+    }
+    .pad-wrap { display: grid; gap: 36px; }
+    .pad-head { max-width: 720px; display: grid; gap: 10px; }
+    .pad-title { margin: 0; font-size: clamp(2rem, 3.8vw, 2.9rem); font-weight: 800; color: var(--r-text); }
+    .pad-lead { margin: 0; font-size: 14.5px; line-height: 1.65; color: var(--r-muted); }
+    .pad-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
 
-  <script is:inline>
-    (() => {
-      const trackEl = document.getElementById("paddockSnapTrack");
-      if (!trackEl) return;
-      const usedImgs = new Set(
-        Array.from(document.querySelectorAll('a[href^="/paddock/g/"] img')).map((img) => img.getAttribute("src") || "")
-      );
-      // Deduplicate static carousel cards against album covers (Prompt 131)
-      Array.from(trackEl.querySelectorAll("article")).forEach((card) => {
-        const src = card.querySelector("img")?.getAttribute("src") || "";
-        if (usedImgs.has(src)) card.remove();
-        else usedImgs.add(src);
-      });
+    .pad-block { display: grid; gap: 14px; }
+    .pad-block__head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--r-line);
+    }
+    .pad-block__head h2 { margin: 0; font-size: 1.25rem; font-weight: 800; color: var(--r-text); }
+    .pad-block__head span { font: 600 11.5px/1 var(--r-mono, monospace); color: var(--r-muted); }
 
-      fetch("https://api.muntru.me/api/gallery?status=published")
-        .then((r) => (r.ok ? r.json() : null))
-        .then((data) => {
-          if (!data || !Array.isArray(data.photos)) return;
-          const usedForAlbums = new Set();
-          const albumsGrid = document.getElementById("paddockTopAlbumsGrid");
-          if (albumsGrid && Array.isArray(data.albums)) {
-            const CANON_MAP = {
-              "chevrolet-corvette-z06-gt3r": { slug: "chevrolet-corvette-z06-gt3-r", car: "Chevrolet Corvette Z06 GT3.R" },
-              "chevrolet-corvette-z06-gt3-r": { slug: "chevrolet-corvette-z06-gt3-r", car: "Chevrolet Corvette Z06 GT3.R" },
-              "super-formula-sf23": { slug: "super-formula-sf23", car: "Super Formula SF23" },
-              "super-formula-sf23-toyota": { slug: "super-formula-sf23", car: "Super Formula SF23" },
-              "porsche-911-cup-992-1": { slug: "porsche-911-cup-992-1", car: "Porsche 911 GT3 Cup (992.1)" },
-              "porsche-911-gt3-cup": { slug: "porsche-911-cup-992-1", car: "Porsche 911 GT3 Cup (992.1)" },
-              "dirt-micro-sprint": { slug: "dirt-micro-sprint", car: "Dirt Outlaw Micro Sprint (Winged)" },
-              "dirt-outlaw-micro-sprint-winged": { slug: "dirt-micro-sprint", car: "Dirt Outlaw Micro Sprint (Winged)" },
-              "dirt-micro-sprint-non-winged": { slug: "dirt-micro-sprint-non-winged", car: "Dirt Outlaw Micro Sprint (Non-Winged)" },
-              "dirt-outlaw-micro-sprint-non-winged": { slug: "dirt-micro-sprint-non-winged", car: "Dirt Outlaw Micro Sprint (Non-Winged)" },
-            };
-            const mergedTop = new Map();
-            for (const raw of data.albums) {
-              const s = String(raw.slug || "").toLowerCase();
-              const c = CANON_MAP[s];
-              const k = c ? `canon:${c.slug}` : String(raw.car || s).toLowerCase().replace(/[^a-z0-9]/g, "");
-              if (!mergedTop.has(k)) {
-                mergedTop.set(k, { ...raw, slug: c ? c.slug : raw.slug, car: c ? c.car : raw.car });
-              } else {
-                const cur = mergedTop.get(k);
-                cur.count = Number(cur.count || 0) + Number(raw.count || 0);
-                cur.views = Number(cur.views || 0) + Number(raw.views || 0);
-              }
-            }
-            const top3 = Array.from(mergedTop.values())
-              .filter((a) => Number(a.count || 0) > 1)
-              .slice(0, 3);
-            if (top3.length === 0) {
-              albumsGrid.innerHTML = `<p class="col-span-full text-xs font-mono text-[var(--r-muted)]">Próximamente álbumes oficiales del equipo.</p>`;
-            } else {
-              albumsGrid.innerHTML = top3.map((a) => {
-                usedForAlbums.add(a.cover);
-                return `
-                  <a href="/albums/?car=${encodeURIComponent(a.slug)}" class="group rounded-xl overflow-hidden bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-accent)] transition-all duration-300 flex flex-col justify-between">
-                    <div class="relative w-full aspect-video overflow-hidden bg-[#090d12]">
-                      <img src="${a.cover}" alt="${a.car}" width="640" height="360" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="if(!this.dataset.proxied){this.dataset.proxied='1';this.src='https://api.muntru.me/api/media/proxy?url='+encodeURIComponent(this.getAttribute('src')||'');}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                      <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded bg-black/80 border border-white/15 text-[10px] font-mono font-bold uppercase" style="color:#34d399;">${a.category}</span>
-                      <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded bg-black/75 border border-white/15 text-[10px] font-mono font-bold" style="color:#ffffff;">${a.count} ${a.count === 1 ? "foto" : "fotos"} · ${a.views} ${a.views === 1 ? "vista" : "vistas"}</span>
-                    </div>
-                    <div class="p-3.5 flex items-center justify-between gap-2">
-                      <h4 class="text-sm font-bold text-[var(--r-text)] group-hover:text-[var(--r-accent)] truncate">${a.car}</h4>
-                      <span class="text-xs font-mono text-[var(--r-accent)] font-bold shrink-0">&rarr;</span>
-                    </div>
-                  </a>
-                `;
-              }).join("");
-            }
-          }
+    .pad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .pad-card {
+      padding: 18px;
+      border-radius: 14px;
+      background: var(--r-surface, #141A19);
+      border: 1px solid var(--r-line, #1F2926);
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .pad-card:hover { border-color: var(--r-accent, #00E699); transform: translateY(-1px); }
+    .pad-tag {
+      display: inline-block;
+      font: 700 10.5px/1 var(--r-mono, monospace);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--r-accent, #00E699);
+    }
+    .pad-card h3 { margin: 6px 0 4px; font-size: 1rem; font-weight: 800; color: var(--r-text); }
+    .pad-card p { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--r-muted); }
+    .pad-go { font: 700 12px/1 var(--r-mono, monospace); color: var(--r-accent, #00E699); }
 
-          const rawPhotos = data.photos.filter((p) => p.imageUrl && !usedForAlbums.has(p.imageUrl));
-          // Interleave by car so the 3 visible cards show varied cars instead of 3-5 of the same model
-          const buckets = new Map();
-          for (const p of rawPhotos) {
-            const k = p.car || p.category || "other";
-            if (!buckets.has(k)) buckets.set(k, []);
-            buckets.get(k).push(p);
-          }
-          const photos = [];
-          let added = true;
-          while (added) {
-            added = false;
-            for (const list of buckets.values()) {
-              if (list.length > 0) {
-                photos.push(list.shift());
-                added = true;
-              }
-            }
-          }
-          if (photos.length === 0) {
-            trackEl.innerHTML = `
-              <div class="w-full rounded-2xl border border-dashed border-[var(--r-line)] bg-[var(--r-surface)]/60 p-8 text-center space-y-3">
-                <p class="text-sm font-mono text-[var(--r-muted)]">Próximamente nuevas capturas oficiales del equipo</p>
-                <button type="button" data-open-community-upload class="px-4 py-2 rounded-xl bg-[var(--r-accent)] text-[var(--r-accent-ink)] text-xs font-mono font-bold cursor-pointer">+ Subir captura</button>
-              </div>
-            `;
-            trackEl.querySelector("[data-open-community-upload]")?.addEventListener("click", () => {
-              const m = document.getElementById("communityUploadModal");
-              if (m) m.hidden = false;
-            });
-            return;
-          }
-          trackEl.innerHTML = photos.map((p) => {
-            const officialLabel = p.isOfficialPress ? "Media Oficial · iRacing.com ↗" : "Ver fuente ↗";
-            const safeSrc = p.sourceUrl ? `<a href="${p.sourceUrl}" target="_blank" rel="noopener noreferrer nofollow" class="${p.isOfficialPress ? 'text-[var(--r-accent)] font-mono' : ''} underline hover:text-[var(--r-text)]">${officialLabel}</a>` : "";
-            const thumbSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.85;"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>`;
-            return `
-              <article class="paddock-snap-item group rounded-xl overflow-hidden bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-accent)] transition-all duration-300">
-                <button type="button" data-preview-src="${p.imageUrl}" data-preview-title="${p.title}" data-preview-sub="${p.track || p.car || 'Muntrume Motorsport'}" data-preview-id="community:${p.id}" class="relative block w-full aspect-video overflow-hidden bg-[var(--r-bg-2)] cursor-zoom-in text-left">
-                  <img src="${p.imageUrl}" alt="${p.title}" width="640" height="360" loading="lazy" decoding="async" onerror="this.closest('article')?.remove()" class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105" style="filter: contrast(1.04) saturate(1.06);" />
-                  <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(to top, rgba(9,11,15,0.88) 0%, transparent 55%);"></div>
-                  <div class="absolute top-2.5 inset-x-2.5 flex items-center justify-between gap-2 pointer-events-none">
-                    <span class="px-2 py-0.5 rounded bg-black/80 border border-white/15 text-[var(--r-accent)] text-[10px] font-mono font-bold uppercase">${p.category}</span>
-                    ${p.isOfficialPress ? `<span class="px-2 py-0.5 rounded bg-black/75 border border-white/15 text-white/80 text-[9.5px] font-mono">Official Media</span>` : ""}
-                  </div>
-                  <span class="absolute bottom-2 left-2.5 text-[10px] font-mono text-white/85">📸 ${p.authorName}</span>
-                </button>
-                <div class="p-3.5 space-y-1">
-                  <div class="flex items-center justify-between gap-2">
-                    <h3 class="text-sm font-bold text-[var(--r-text)] font-display truncate">${p.title}</h3>
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-text)] font-mono text-[11px] font-bold tabular-nums shrink-0">${thumbSvg}<span>${p.likes || 0}</span></span>
-                  </div>
-                  <p class="text-[11px] text-[var(--r-muted)] flex items-center justify-between gap-2"><span>${p.car || p.track || 'iRacing'}</span>${safeSrc}</p>
-                </div>
-              </article>
-            `;
-          }).join("");
-        })
-        .catch(() => {});
-    })();
-  </script>
+    @media (max-width: 900px) {
+      .pad-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .pad-grid { grid-template-columns: 1fr; }
+    }
+  </style>
 </Layout>
-
-<script is:inline>
-  // 1. Gallery Filtering
-  (function initPaddockGallery() {
-    var filterBtns = document.querySelectorAll('.gallery-filter-btn');
-    var items = document.querySelectorAll('.gallery-item');
-
-    filterBtns.forEach(function(btn) {
-      btn.addEventListener('click', function() {
-        var filter = btn.getAttribute('data-filter');
-        filterBtns.forEach(function(b) {
-          b.className = 'gallery-filter-btn px-3.5 py-1.5 rounded-full text-xs font-mono font-semibold transition cursor-pointer bg-[var(--r-surface)] text-[var(--r-muted)] border border-[var(--r-line)] hover:border-[var(--r-accent)]';
-        });
-        btn.className = 'gallery-filter-btn px-3.5 py-1.5 rounded-full text-xs font-mono font-bold transition cursor-pointer bg-[var(--r-accent)] text-[var(--r-accent-ink)] border border-[var(--r-accent)]';
-
-        items.forEach(function(item) {
-          var cat = item.getAttribute('data-category');
-          if (filter === 'all' || cat === filter) {
-            item.style.display = '';
-          } else {
-            item.style.display = 'none';
-          }
-        });
-      });
-    });
-  })();
-
-  // 2. Form Validation & Submissions
-  (function initPaddockValidation() {
-    var nameInput = document.getElementById('driverNameInput');
-    var emailInput = document.getElementById('driverEmailInput');
-    var msgInput = document.getElementById('driverMessageInput');
-    var charCurrent = document.getElementById('msgCharCurrent');
-    var charCounter = document.getElementById('msgCharCounter');
-
-    if (!nameInput || !emailInput || !msgInput) return;
-
-    function isValidEmail(v) {
-      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
-    }
-
-    function setBorder(el, valid, empty) {
-      el.style.borderColor = empty ? 'var(--r-line)' : (valid ? 'var(--r-accent)' : '#ef4444');
-    }
-
-    nameInput.addEventListener('input', function() {
-      var v = nameInput.value.trim();
-      setBorder(nameInput, v.length >= 2, v.length === 0);
-    });
-
-    emailInput.addEventListener('input', function() {
-      var v = emailInput.value.trim();
-      setBorder(emailInput, isValidEmail(v), v.length === 0);
-    });
-
-    msgInput.addEventListener('input', function() {
-      var len = msgInput.value.trim().length;
-      if (charCurrent) charCurrent.textContent = String(len);
-      if (charCounter) {
-        charCounter.style.color = len >= 50 ? 'var(--r-accent)' : 'var(--r-muted)';
-      }
-      setBorder(msgInput, len >= 50, len === 0);
-    });
-  })();
-
-  function spawnDigitalConfetti() {
-    var host = document.getElementById('paddockConfettiHost');
-    if (!host) return;
-    host.innerHTML = '';
-    var colors = ['#00E699', '#34d399', '#ffffff'];
-    for (var i = 0; i < 20; i++) {
-      var dot = document.createElement('span');
-      var size = 4 + Math.round(Math.random() * 4);
-      dot.style.position = 'absolute';
-      dot.style.width = size + 'px';
-      dot.style.height = size + 'px';
-      dot.style.borderRadius = '999px';
-      dot.style.background = colors[i % colors.length];
-      dot.style.left = Math.round(Math.random() * 96) + '%';
-      dot.style.top = '-6px';
-      dot.style.opacity = '0.9';
-      dot.style.transition = 'transform 1s ease-out, opacity 1s ease';
-      host.appendChild(dot);
-      (function(el) {
-        requestAnimationFrame(function() {
-          var dy = 40 + Math.round(Math.random() * 60);
-          var dx = -25 + Math.round(Math.random() * 50);
-          el.style.transform = 'translate(' + dx + 'px, ' + dy + 'px)';
-          el.style.opacity = '0';
-        });
-      })(dot);
-    }
-  }
-
-  async function handlePaddockPass(e) {
-    if (e && e.preventDefault) e.preventDefault();
-    var btn = document.getElementById('paddockSubmitBtn');
-    var btnText = document.getElementById('paddockBtnText');
-    var btnArrow = document.getElementById('paddockBtnArrow');
-    var success = document.getElementById('paddockPassSuccess');
-    var errBox = document.getElementById('paddockPassError');
-    var nameInput = document.getElementById('driverNameInput');
-    var emailInput = document.getElementById('driverEmailInput');
-    var msgInput = document.getElementById('driverMessageInput');
-
-    if (!btn || !nameInput || !emailInput || !msgInput) return;
-
-    var payload = {
-      nombre_piloto: nameInput.value.trim(),
-      email_iracing: emailInput.value.trim(),
-      mensaje: msgInput.value.trim()
-    };
-
-    if (!payload.nombre_piloto || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email_iracing)) {
-      if (errBox) {
-        errBox.innerText = 'Por favor, indica tu nombre de piloto y un correo de iRacing válido.';
-        errBox.classList.remove('hidden');
-      }
-      return;
-    }
-
-    if (payload.mensaje.length < 50) {
-      if (errBox) {
-        errBox.innerText = 'El mensaje debe tener al menos 50 caracteres (' + payload.mensaje.length + '/50).';
-        errBox.classList.remove('hidden');
-      }
-      msgInput.focus();
-      return;
-    }
-
-    btn.disabled = true;
-    btn.classList.add('opacity-50', 'pointer-events-none');
-    if (btnText) btnText.textContent = 'Enviando solicitud...';
-    if (btnArrow) btnArrow.textContent = '⏳';
-    if (errBox) errBox.classList.add('hidden');
-
-    try {
-      var res = await fetch('/api/paddock-pass', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-
-      if (!res.ok && res.status === 404) {
-        res = await fetch('https://api.muntru.me/api/paddock-pass', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-      }
-
-      var data = await res.json().catch(function() { return {}; });
-      if (res.ok && (data.success || data.message)) {
-        btn.classList.add('hidden');
-        if (success) {
-          success.classList.remove('hidden');
-          spawnDigitalConfetti();
-        }
-      } else {
-        throw new Error(data.error || 'Error al enviar la solicitud.');
-      }
-    } catch (err) {
-      if (errBox) {
-        errBox.innerText = err.message || 'Error de conexión. Inténtalo de nuevo o contáctanos por Discord.';
-        errBox.classList.remove('hidden');
-      }
-      btn.disabled = false;
-      btn.classList.remove('opacity-50', 'pointer-events-none');
-      if (btnText) btnText.textContent = 'Enviar Solicitud de Paddock Pass';
-      if (btnArrow) btnArrow.innerHTML = '&rarr;';
-    }
-  }
-
-  (function initFleetDirectory() {
-    var grid = document.getElementById('fleet-grid');
-    var searchInput = document.getElementById('fleet-search');
-    var brandSelect = document.getElementById('fleet-brand');
-    var sortSelect = document.getElementById('fleet-sort');
-    var countEl = document.getElementById('fleet-count');
-    var catBtns = document.querySelectorAll('.fleet-cat-btn');
-    var cards = Array.from(document.querySelectorAll('.fleet-card'));
-    var expandWrap = document.getElementById('fleet-expand-wrap');
-    var expandBtn = document.getElementById('fleet-expand-btn');
-    var brandPageLink = document.getElementById('fleet-brand-page-link');
-    if (!grid || !cards.length) return;
-    var activeCat = 'Top 3';
-    var showAll = false;
-
-    function slugifyBrand(b) {
-      return String(b || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-    }
-
-    function applySort() {
-      var mode = sortSelect ? sortSelect.value : 'pop';
-      cards.sort(function(a, b) {
-        if (mode === 'brand') {
-          var ba = (a.getAttribute('data-brand') || '').localeCompare(b.getAttribute('data-brand') || '');
-          if (ba !== 0) return ba;
-          return (a.getAttribute('data-name') || '').localeCompare(b.getAttribute('data-name') || '');
-        }
-        if (mode === 'name') {
-          return (a.getAttribute('data-name') || '').localeCompare(b.getAttribute('data-name') || '');
-        }
-        var pa = Number(a.getAttribute('data-pop') || '999');
-        var pb = Number(b.getAttribute('data-pop') || '999');
-        if (pa !== pb) return pa - pb;
-        return (a.getAttribute('data-name') || '').localeCompare(b.getAttribute('data-name') || '');
-      });
-      cards.forEach(function(c) { grid.appendChild(c); });
-    }
-
-    function applyFilter() {
-      var q = (searchInput && searchInput.value ? searchInput.value : '').trim().toLowerCase();
-      var brand = brandSelect ? brandSelect.value : '';
-      var matched = 0;
-      var shown = 0;
-      cards.forEach(function(card) {
-        var cat = card.getAttribute('data-cat') || '';
-        var cardBrand = card.getAttribute('data-brand') || '';
-        var isTop3 = card.getAttribute('data-top3') === '1';
-        var hay = card.getAttribute('data-search') || '';
-        var matchesQuery = !q || hay.indexOf(q) !== -1;
-        var matchesBrand = !brand || cardBrand === brand;
-        var matchesCat = (q || brand)
-          ? (activeCat === 'Top 3' || activeCat === 'Todos' ? true : cat === activeCat)
-          : (activeCat === 'Todos' || (activeCat === 'Top 3' ? isTop3 : cat === activeCat));
-        var ok = matchesCat && matchesQuery && matchesBrand;
-        if (ok) {
-          matched++;
-          var canShow = showAll || matched <= 3;
-          card.classList.toggle('hidden', !canShow);
-          if (canShow) shown++;
-        } else {
-          card.classList.add('hidden');
-        }
-      });
-      if (expandWrap && expandBtn) {
-        var hasMore = matched > 3 && (activeCat !== 'Top 3' || q || brand);
-        expandWrap.classList.toggle('hidden', !hasMore);
-        if (hasMore) {
-          expandBtn.textContent = showAll
-            ? 'Mostrar solo 3'
-            : 'Ver todos (' + matched + ' coches)';
-        }
-      }
-      if (countEl) {
-        if (!q && !brand && activeCat === 'Top 3') {
-          countEl.textContent = 'Top 3 populares (de ' + cards.length + ' coches)';
-        } else if (matched > shown) {
-          countEl.textContent = 'Mostrando ' + shown + ' de ' + matched + ' coches';
-        } else {
-          countEl.textContent = matched + ' coches';
-        }
-      }
-      if (brandPageLink) {
-        if (brand) {
-          var slug = slugifyBrand(brand);
-          if (slug && slug !== 'sin-fabricante-unico') {
-            brandPageLink.setAttribute('href', '/' + slug + '/');
-            brandPageLink.textContent = 'Ver /' + slug + ' →';
-            brandPageLink.classList.remove('hidden');
-          } else {
-            brandPageLink.classList.add('hidden');
-          }
-        } else {
-          brandPageLink.classList.add('hidden');
-        }
-      }
-    }
-
-    if (expandBtn) {
-      expandBtn.addEventListener('click', function() {
-        showAll = !showAll;
-        applyFilter();
-      });
-    }
-
-    catBtns.forEach(function(btn) {
-      btn.addEventListener('click', function() {
-        activeCat = btn.getAttribute('data-fleet-cat') || 'Top 3';
-        showAll = false;
-        catBtns.forEach(function(b) {
-          var isOn = b === btn;
-          b.className = 'fleet-cat-btn px-3 py-1.5 rounded-lg border text-xs font-mono font-bold transition ' + (
-            isOn
-              ? 'bg-[var(--r-accent)]/15 border-[var(--r-accent)] text-[var(--r-accent)]'
-              : 'bg-[var(--r-surface)] border-[var(--r-line)] text-[var(--r-muted)] hover:text-[var(--r-text)]'
-          );
-        });
-        applyFilter();
-      });
-    });
-
-    if (searchInput) searchInput.addEventListener('input', function() { showAll = false; applyFilter(); });
-    if (brandSelect) brandSelect.addEventListener('change', function() { showAll = false; applyFilter(); });
-    if (sortSelect) sortSelect.addEventListener('change', function() { showAll = false; applySort(); applyFilter(); });
-    var brandsMoreBtn = document.getElementById('fleet-brands-more-btn');
-    if (brandsMoreBtn) {
-      var brandsExpanded = false;
-      brandsMoreBtn.addEventListener('click', function() {
-        brandsExpanded = !brandsExpanded;
-        document.querySelectorAll('[data-extra-brand="1"]').forEach(function(el) {
-          el.classList.toggle('hidden', !brandsExpanded);
-        });
-        brandsMoreBtn.textContent = brandsExpanded ? '− Menos marcas' : '+ Todas (' + fleetBrandsCount() + ')';
-      });
-      function fleetBrandsCount() {
-        return document.querySelectorAll('#fleet-brand-links a').length;
-      }
-    }
-  })();
-</script>
