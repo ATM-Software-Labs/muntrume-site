@@ -107,10 +107,10 @@ const weeklyAll = FEATURED
   .sort((a, b) => b.curScore - a.curScore);
 const weekly = weeklyAll.slice(0, 4);
 
-const pageTitle = "Muntrume Motorsport (MMT) · iRacing Team & .STO Setups";
-const pageDescription = "Muntrume Motorsport (MMT) is an iRacing endurance team from Barcelona. Official drivers, Garage 61 telemetry, MMT Sync app, and 42,600+ .sto setups.";
-const pageKeywords = "muntrume motorsport, official simracing team, iracing team, endurance sim racing, gt3 endurance, sim racing engineering, garage 61 telemetry, alberto trujillo, escuderia simracing, equipo iracing";
 const es = (n: number) => n.toLocaleString('es-ES');
+const pageTitle = "Muntrume Motorsport (MMT) · iRacing Team & .STO Setups";
+const pageDescription = `Muntrume Motorsport (MMT) is an iRacing endurance team from Barcelona. Official drivers, Garage 61 telemetry, MMT Sync app, and ${es(catalog.total_setups)} .sto setups.`;
+const pageKeywords = "muntrume motorsport, official simracing team, iracing team, endurance sim racing, gt3 endurance, sim racing engineering, garage 61 telemetry, alberto trujillo, escuderia simracing, equipo iracing";
 const figs = [
   { n: PILOTOS.length, k: "home.fig.drivers", l: "Pilotos oficiales" },
   { n: catalog.total_setups, k: "home.fig.setups", l: "Setups en el catálogo" },
@@ -217,7 +217,7 @@ const appVersion = desktopPkg.version;
           <div class="g-bento-card__top">
             <div class="g-bento-badges">
               <span class="g-chip-accent">Tauri v2 + Rust</span>
-              <span class="g-chip-muted">&lt; 15 MB RAM · 60 FPS</span>
+              <span class="g-chip-muted">Ligero · 60 FPS</span>
               <span class="g-chip-muted">MIT Open Source</span>
             </div>
             <a href="/overlay/" class="g-bento-arrow" aria-label="Abrir simulador de Overlays">↗</a>
@@ -225,48 +225,35 @@ const appVersion = desktopPkg.version;
 
           <div class="g-bento-split">
             <div class="g-bento-copy">
-              <h3 class="r-h3">MMT Sync &amp; Overlays 60 Hz</h3>
-              <p>Superposiciones transparentes <code>click-through</code> conectadas directamente a la memoria compartida del SDK de iRacing (<code>FILE_MAP_READ</code>). Standings multiclase, Relative, Track Map Catmull-Rom, calculadora de Stints, temperaturas de neumáticos y Radar 360°.</p>
+              <h3 class="r-h3">MMT Sync &amp; Overlays</h3>
+              <p>Overlays transparentes conectados a la memoria compartida del SDK de iRacing: Standings, Relative, Track Map, Flat Map, combustible, contador de vueltas e incidentes.</p>
               <div class="g-bento-actions">
                 <a href="/overlay/" class="r-btn r-btn--primary r-btn--sm">Simulador interactivo</a>
                 <a href="/app/" class="r-btn r-btn--ghost r-btn--sm">Descargar v{appVersion}</a>
               </div>
             </div>
 
-            <!-- Interactive Live Track Map & Radar Mini-Widget -->
+            <!-- Clean Structural HUD Preview (no invented telemetry figures) -->
             <div class="g-bento-visual" aria-hidden="true">
               <div class="g-mini-hud">
                 <div class="g-mini-hud__bar">
-                  <span>STANDINGS · SOF 3.4K</span>
-                  <span class="g-mini-hud__fps">0% CPU IDLE</span>
+                  <span>STANDINGS · MULTICLASE</span>
+                  <span class="g-mini-hud__fps">iRSDK LIVE</span>
                 </div>
                 <div class="g-mini-hud__rows">
-                  <div class="g-mini-row is-leader">
-                    <span class="pos">P1</span>
-                    <span class="cls gtp">GTP</span>
-                    <span class="drv">#16 A. Trujillo</span>
-                    <span class="ir">A 4.42</span>
-                    <span class="gap">LEADER</span>
-                  </div>
-                  <div class="g-mini-row">
-                    <span class="pos">P2</span>
-                    <span class="cls gt3">GT3</span>
-                    <span class="drv">#1 M. Berbis</span>
-                    <span class="ir">A 3.85</span>
-                    <span class="gap">+0.42s</span>
-                  </div>
-                  <div class="g-mini-row">
-                    <span class="pos">P3</span>
-                    <span class="cls gt3">GT3</span>
-                    <span class="drv">#22 E. Chongkan</span>
-                    <span class="ir">A 3.61</span>
-                    <span class="gap">+1.18s</span>
-                  </div>
+                  {PILOTOS.slice(0, 3).map((p, idx) => (
+                    <div class={`g-mini-row${idx === 0 ? " is-leader" : ""}`}>
+                      <span class="pos">P{idx + 1}</span>
+                      <span class={`cls ${idx === 0 ? "gtp" : "gt3"}`}>{idx === 0 ? "GTP" : "GT3"}</span>
+                      <span class="drv">#{p.dorsal} {p.name}</span>
+                      <span class="ir">MMT</span>
+                      <span class="gap">{idx === 0 ? "LÍDER" : "LIVE"}</span>
+                    </div>
+                  ))}
                 </div>
                 <div class="g-mini-hud__foot">
-                  <span>PIT WINDOW: <b>L16–L18</b></span>
-                  <span>TO ADD: <b>+9.4 L</b></span>
-                  <span class="ok">CLEAR 360°</span>
+                  <span>MODOS: <b>RACE · QUALY · REPLAY</b></span>
+                  <span class="ok">SIN FRANJAS</span>
                 </div>
               </div>
             </div>
@@ -339,17 +326,17 @@ const appVersion = desktopPkg.version;
           </div>
         </article>
 
-        <!-- BENTO 5: WALLPAPERS 4K & MULTI-MONITOR 0ms SYNC (Span 4) -->
+        <!-- BENTO 5: WALLPAPERS 4K & MULTI-MONITOR -->
         <article class="g-bento-card" data-g-reveal>
           <div class="g-bento-card__top">
             <div class="g-bento-badges">
               <span class="g-chip-accent">16:9 HD &amp; 9:16 4K</span>
-              <span class="g-chip-muted">0 ms Multi-Monitor</span>
+              <span class="g-chip-muted">Multi-Monitor Windows</span>
             </div>
             <a href="/wallpapers/" class="g-bento-arrow" aria-label="Abrir Wallpapers">↗</a>
           </div>
           <h3 class="r-h3">Wallpapers &amp; Paddock Gallery</h3>
-          <p>Capturas reales en pista exportadas a <code>.JPG</code> nativo y sincronizador multi-monitor para Windows sin permisos de administrador (<code>user32.dll</code>) con 0 ms de desfase entre pantallas.</p>
+          <p>Capturas reales en pista exportadas en alta resolución y sincronizador multi-monitor para Windows sin permisos de administrador.</p>
           <div class="g-bento-actions" style="margin-top:auto">
             <a href="/wallpapers/" class="r-link">Descargar packs 4K →</a>
           </div>

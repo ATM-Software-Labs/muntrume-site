@@ -1,4 +1,4 @@
-import { BUILTIN_DECALS, getCarById } from "./catalog";
+import { BUILTIN_DECALS } from "./catalog";
 import { compilePattern116ToVectorRecipe } from "./patterns-110-catalog";
 import { DEFAULT_STAMPS } from "./stamps-library";
 import { renderFreeformVectorRecipe } from "./vector-ai-engine";

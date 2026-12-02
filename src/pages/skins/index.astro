@@ -2,9 +2,9 @@
 import Layout from "../../layouts/Layout.astro";
 import "../../styles/skins-studio.css";
 
-const title = "Skins Studio · Alternativa Gratuita a Trading Paints Pro para iRacing (skins.muntru.me)";
+const title = "Skins Studio · Editor 2D/3D PBR para iRacing (skins.muntru.me)";
 const description =
-  "Alternativa gratuita a Trading Paints Pro para iRacing: editor 2D/3D PBR de liveries y skins (.TGA, .PSD, .PNG), Spec Map real RGB, 32 patrones de competición, 40 sponsors reales y exportación 2K/4K 100 % local.";
+  "Editor gratuito 2D/3D PBR de liveries y skins para iRacing (.TGA, .PSD, .PNG) con Spec Map RGB, 160 patrones, plantillas locales en IndexedDB y exportación 2K/4K 100 % local.";
 const canonical = "https://skins.muntru.me/";
 
 const skinsSeoSchema = {
@@ -54,15 +54,15 @@ const skinsSeoSchema = {
         <div class="sk-landing-hero">
           <div class="sk-landing-copy">
             <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-              <span class="sk-brand-badge">MUNTRUME MOTORSPORT (MMT) · SKINS STUDIO</span>
-              <span class="sk-tag" style="border-color:rgba(0,230,153,0.42);color:#6ee7b7;background:rgba(0,230,153,0.10);">39 COCHES 3D PBR · 2K/4K</span>
-              <span class="sk-tag" style="border-color:rgba(245,158,11,0.4);color:#fcd34d;background:rgba(245,158,11,0.10);">ACCESO PRIVADO · EQUIPO MMT</span>
+              <span class="sk-brand-badge">MUNTRUME MOTORSPORT · SKINS STUDIO</span>
+              <span class="sk-tag" style="border-color:rgba(0,230,153,0.42);color:#6ee7b7;background:rgba(0,230,153,0.10);">UV 2D 2K/4K · 3D HD PBR</span>
+              <span class="sk-tag" style="border-color:rgba(245,158,11,0.4);color:#fcd34d;background:rgba(245,158,11,0.10);">100 % LOCAL</span>
             </div>
             <h1 class="sk-landing-title">
               Estudio 2D/3D de <span>liveries y skins</span> para iRacing
             </h1>
             <p class="sk-landing-lead">
-              Diseña desde cero o sube una skin <code>.TGA/.PNG/.PSD</code> ya hecha para editar logos, aplicar kits por campeonato (IMSA, GT3, Porsche Cup, Fórmula, TCR), previsualizar acabados PBR en Three.js y exportar en local listas para Trading Paints.
+              Diseña en <code>UV 2D</code> y <code>3D PBR</code> o edita tus propias plantillas <code>.PSD / .PNG / .TGA</code> en local sin subir archivos a ningún servidor.
             </p>
 
             <!-- Inline Synchronized Login Form (syncs localStorage + .muntru.me SSO cookie automatically) -->
@@ -107,21 +107,21 @@ const skinsSeoSchema = {
           <div class="sk-landing-visual" aria-hidden="true">
             <div class="sk-visual-chrome">
               <span class="sk-dot"></span><span class="sk-dot"></span><span class="sk-dot"></span>
-              <span class="sk-visual-url">skins.muntru.me · 39 Coches 3D PBR → Editor UV 2K/4K → Trading Paints</span>
+              <span class="sk-visual-url">skins.muntru.me · UV 2D 2K/4K → 3D HD PBR → Exportar .TGA</span>
             </div>
             <div class="sk-visual-grid">
               <div class="sk-visual-uv">
-                <div class="sk-uv-zone sk-uv-hood"><span>CAPÓ · #16 / #1 / #22</span></div>
-                <div class="sk-uv-zone sk-uv-roof"><span>TECHO · DORSAL</span></div>
+                <div class="sk-uv-zone sk-uv-hood"><span>CAPÓ</span></div>
+                <div class="sk-uv-zone sk-uv-roof"><span>TECHO</span></div>
                 <div class="sk-uv-zone sk-uv-left"><span>LATERAL IZQ.</span></div>
                 <div class="sk-uv-zone sk-uv-right"><span>LATERAL DER.</span></div>
-                <div class="sk-uv-zone sk-uv-wing"><span>ALERÓN · MMT</span></div>
+                <div class="sk-uv-zone sk-uv-wing"><span>ALERÓN</span></div>
               </div>
               <div class="sk-visual-specs">
-                <div class="sk-spec-chip"><strong>39 Coches 3D</strong><span>GT3 · GTP · LMP · F3/F4 · TCR</span></div>
-                <div class="sk-spec-chip"><strong>21 Patrones PBR</strong><span>Mate · Metálico · Carbono</span></div>
+                <div class="sk-spec-chip"><strong>UV 2D + 3D HD</strong><span>Plantillas locales 1:1</span></div>
+                <div class="sk-spec-chip"><strong>160 Patrones</strong><span>Mate · Metálico · Carbono</span></div>
                 <div class="sk-spec-chip"><strong>Editor .TGA/.PSD</strong><span>Tapa y reemplaza logos</span></div>
-                <div class="sk-spec-chip"><strong>Kits por Serie</strong><span>IMSA · PCup · F3/F4 · TCR</span></div>
+                <div class="sk-spec-chip"><strong>100 % Local</strong><span>IndexedDB sin subidas</span></div>
               </div>
             </div>
           </div>
@@ -130,19 +130,19 @@ const skinsSeoSchema = {
         <!-- 3-Step Studio Workflow Bento Grid -->
         <div class="sk-bento">
           <article class="sk-bento-card">
-            <span class="sk-bento-kicker">PASO 01 · COMPOSICIÓN UV 2K/4K Y EDITOR DE SKINS</span>
-            <h3>Crea desde cero o edita cualquier .TGA / .PNG / .PSD</h3>
-            <p>Arrastra logos sobre coordenadas UV calibradas, cubre marcas previas con parche inteligente, ajusta color/saturación y aplica kits propios de cada campeonato.</p>
+            <span class="sk-bento-kicker">01 · UV 2D 2K/4K</span>
+            <h3>Diseña o edita tus .PSD / .PNG / .TGA</h3>
+            <p>Aplica patrones, colores y tus propias capas 1:1 reales desde tu carpeta local en IndexedDB.</p>
           </article>
           <article class="sk-bento-card">
-            <span class="sk-bento-kicker">PASO 02 · VISOR 3D WEBGL PBR &amp; SPEC MAP</span>
-            <h3>39 modelos 3D dedicados con acabados reales</h3>
-            <p>Previsualiza pintura sólida, metalizada, mate, satinada o fibra de carbono en Three.js con cristales oscuros, iluminación de estudio y mapa especular RGB en vivo.</p>
+            <span class="sk-bento-kicker">02 · 3D HD PBR &amp; SPEC MAP</span>
+            <h3>Acabados reales en tiempo real</h3>
+            <p>Previsualiza pintura sólida, metalizada, mate o fibra de carbono con mapa especular RGB en vivo.</p>
           </article>
           <article class="sk-bento-card">
-            <span class="sk-bento-kicker">PASO 03 · EXPORTACIÓN .TGA + PUENTE LIVE iRACING</span>
-            <h3>Listo para Documents\iRacing\paint\ y Trading Paints</h3>
-            <p>Generación binaria 100 % local de <code>car_&lt;id&gt;.tga</code>, <code>car_spec_&lt;id&gt;.tga</code> y paquete <code>.zip</code>, o envío directo a tu carpeta de iRacing para ver con <code>Ctrl+R</code>.</p>
+            <span class="sk-bento-kicker">03 · EXPORTACIÓN .TGA</span>
+            <h3>Listo para iRacing y Trading Paints</h3>
+            <p>Exporta <code>car_&lt;id&gt;.tga</code> y <code>car_spec_&lt;id&gt;.tga</code> en local directamente a tu carpeta de pinturas.</p>
           </article>
         </div>
 
@@ -295,11 +295,16 @@ const skinsSeoSchema = {
               Opacidad guía UV
               <input id="skWireOpacity" type="range" min="10" max="100" value="85" />
             </label>
-            <div class="sk-grid-2">
-              <button type="button" id="skEditZonesBtn" class="sk-btn sk-btn-sm">Ajustar cajas</button>
-              <button type="button" id="skSaveCalibLocalBtn" class="sk-btn sk-btn-sm">Guardar UV</button>
-            </div>
-            <button type="button" id="skExportCalibratedUvBtn" class="sk-btn sk-btn-sm" style="width:100%;">Exportar JSON UV</button>
+            <details style="margin-top:2px;">
+              <summary style="cursor:pointer;font-size:10.5px;color:var(--sk-muted);user-select:none;">Calibración UV avanzada ▾</summary>
+              <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px;">
+                <div class="sk-grid-2">
+                  <button type="button" id="skEditZonesBtn" class="sk-btn sk-btn-sm">Ajustar cajas</button>
+                  <button type="button" id="skSaveCalibLocalBtn" class="sk-btn sk-btn-sm">Guardar UV</button>
+                </div>
+                <button type="button" id="skExportCalibratedUvBtn" class="sk-btn sk-btn-sm" style="width:100%;">Exportar JSON UV</button>
+              </div>
+            </details>
             <div id="skZoneList" class="sk-hidden"></div>
           </div>
 
@@ -411,13 +416,13 @@ const skinsSeoSchema = {
                 </label>
                 <select id="skGlModelSelect" class="sk-select" style="width:100%;padding:4px 6px;font-size:10.5px;" title="Modelos 3D HD verificados con UV">
                   <option value="auto">Coche 3D: Automático (HD)</option>
-                  <option value="/assets/models/porsche992rgt3.glb?v=33">★ HD · Porsche 911 GT3 R (992)</option>
-                  <option value="/assets/models/lamborghinievogt3.glb?v=33">★ HD · Lamborghini Huracán GT3 EVO</option>
-                  <option value="/assets/models/mclaren720sgt3.glb?v=33">★ HD · McLaren 720S GT3 EVO</option>
-                  <option value="/assets/models/fordmustanggt3-v2.glb?v=33">★ HD · Ford Mustang GT3</option>
-                  <option value="/assets/models/corvettec8gt3.glb?v=33">★ HD · Corvette Z06 GT3.R</option>
-                  <option value="/assets/models/gtp-prototype.glb?v=33">★ HD · Aston Martin Valkyrie (GTP)</option>
-                  <option value="/assets/models/formula-v2.glb?v=33">★ HD · Fórmula 1 / Monoplaza</option>
+                  <option value="/assets/models/porsche992rgt3.glb?v=34">★ HD · Porsche 911 GT3 R (992)</option>
+                  <option value="/assets/models/lamborghinievogt3.glb?v=34">★ HD · Lamborghini Huracán GT3 EVO</option>
+                  <option value="/assets/models/mclaren720sgt3.glb?v=34">★ HD · McLaren 720S GT3 EVO</option>
+                  <option value="/assets/models/fordmustanggt3-v2.glb?v=34">★ HD · Ford Mustang GT3</option>
+                  <option value="/assets/models/corvettec8gt3.glb?v=34">★ HD · Corvette Z06 GT3.R</option>
+                  <option value="/assets/models/gtp-prototype.glb?v=34">★ HD · Aston Martin Valkyrie (GTP)</option>
+                  <option value="/assets/models/formula-v2.glb?v=34">★ HD · Fórmula 1 / Monoplaza</option>
                 </select>
               </div>
             </details>
