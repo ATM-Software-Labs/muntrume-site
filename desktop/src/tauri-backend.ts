@@ -34,7 +34,20 @@ export function createTauriBackend(): Backend {
       IrsdkClient.getInstance().processTelemetryFrame(event.payload);
     });
     if (isHudOverlayWindow()) {
+      const pending = (window as Window & { __MMT_OVERLAY_LAYOUT__?: Promise<void> }).__MMT_OVERLAY_LAYOUT__;
+      if (pending) await pending.catch(() => {});
+      await new Promise<void>((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+      });
       await invoke("notify_overlay_ready").catch(() => {});
+      requestAnimationFrame(() => {
+        const root = document.documentElement;
+        root.style.transform = "translateZ(0)";
+        void root.offsetHeight;
+        requestAnimationFrame(() => {
+          root.style.transform = "";
+        });
+      });
     }
   }
 
