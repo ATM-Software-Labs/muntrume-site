@@ -590,7 +590,8 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
         <span class="w-[58px] shrink-0 text-right">VUELTA</span>
       </div>
     </div>
-  `;
+  `;
+
 
   const classBlocks = buildMulticlassStandingsGroups(leaderboard);
   const irDeltas = estimateAllDriversIRatingDeltas(state);
@@ -966,7 +967,21 @@ export function renderTrackConditionsWidget(container: HTMLElement, state: Irsdk
 /**
  * Renders the hardware-accelerated GPU Pedals & Steering widget
  */
+let gpuPedalsEnabled = true;
+
+/** Pedales & Marcha off → no draw at all (no canvas work, no layout) until re-enabled. */
+export function setGpuPedalsEnabled(enabled: boolean): void {
+  gpuPedalsEnabled = enabled;
+}
+
+export function isGpuPedalsEnabled(): boolean {
+  return gpuPedalsEnabled;
+}
+
 export function renderGpuPedalsWidget(container: HTMLElement, sample: PedalsSample): void {
+  if (!gpuPedalsEnabled) return;
+  if (typeof document !== "undefined" && document.hidden) return;
+  if (container.offsetParent === null) return;
   gpuPedalsEngine.render(container, sample);
 }
 

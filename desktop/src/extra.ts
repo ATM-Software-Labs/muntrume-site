@@ -26,6 +26,7 @@ import {
   renderTireStatusWidget,
   renderCarTelemetryDock,
   renderGpuPedalsWidget,
+  setGpuPedalsEnabled,
   renderLiveDeltaCanvas,
   GhostTraceRecorder,
   renderPitboxWidget,
@@ -2070,9 +2071,11 @@ function renderStandbyWidgets(): void {
     }
     proStrip.innerHTML = parts.join("");
   }
-  document.querySelectorAll<HTMLElement>("#ovGpuPedals, #ovGpuPedalsFloat").forEach((container) => {
-    renderGpuPedalsWidget(container, { throttle: 0, brake: 0, clutch: 0, steering: 0, speedKmh: 0, gear: 0 });
-  });
+  if (!syncPedalsGate()) {
+    document.querySelectorAll<HTMLElement>("#ovGpuPedals, #ovGpuPedalsFloat").forEach((container) => {
+      renderGpuPedalsWidget(container, { throttle: 0, brake: 0, clutch: 0, steering: 0, speedKmh: 0, gear: 0 });
+    });
+  }
   const pitEl = document.getElementById("ovPitExitWidget");
   if (pitEl) renderPitExitWidget(pitEl, null);
   const tireEl = document.getElementById("ovTireThermalWidget");
@@ -3291,13 +3294,33 @@ function ensureLayoutSchemaV2(force = false): void {
       simHaloBtn.textContent = cur.label;
       renderProximityHaloBar(cur.val, true);
     });
-    let studioLocked = true;
+    // t346: floating HUD editing is owned by F9. The studio button runs the exact same
+    // command as the F9 hotkey (opens the overlay if needed and toggles edit mode) and only
+    // mirrors the state the backend reports.
     const lockBtn = document.getElementById("mmtStudioLockBtn");
-    lockBtn?.addEventListener("click", () => {
-      studioLocked = !studioLocked;
-      void setOverlayEdit(!studioLocked);
-      lockBtn.textContent = studioLocked ? "🔒 Bloqueado" : "🔓 Editar sobre iRacing";
-    });
+    if (lockBtn && !lockBtn.dataset.f9Wired) {
+      lockBtn.dataset.f9Wired = "1";
+      const paintLock = (editing: boolean) => {
+        lockBtn.textContent = editing ? "🔓 Editando (F9)" : "🔒 Bloqueado";
+        const shellLock = document.getElementById("btnShellLockHud");
+        if (shellLock) {
+          shellLock.dataset.locked = editing ? "0" : "1";
+          shellLock.textContent = editing ? "🔓 Mover" : "🔒 Fijo";
+        }
+      };
+      lockBtn.addEventListener("click", () => {
+        void (async () => {
+          try {
+            const { invoke } = await import("@tauri-apps/api/core");
+            await invoke("open_overlay_editing");
+          } catch {
+            // browser preview: no floating HUD to edit
+          }
+        })();
+      });
+      void listen<boolean>("mmt-overlay-edit", (ev) => paintLock(Boolean(ev.payload)));
+      paintLock(false);
+    }
 
     renderLists();
   }
@@ -3540,6 +3563,19 @@ function resetWidgetPositions(): void {
 // Module-level HUD Edit Mode and Streamer Mode control (Bloque 2)
 let floatEditMode = false;
 
+// t346: Pedales & Marcha (toggle id "inputs") gate. Hides #widgetCluster / #floatInputsCard /
+// wheel via a root class and stops the GPU pedals draw; applied only when the state flips.
+let pedalsOffApplied: boolean | null = null;
+function syncPedalsGate(disabled: Set<string> = loadDisabledWidgets()): boolean {
+  const off = disabled.has("inputs");
+  if (off !== pedalsOffApplied) {
+    pedalsOffApplied = off;
+    setGpuPedalsEnabled(!off);
+    if (typeof document !== "undefined") document.documentElement.classList.toggle("mmt-pedals-off", off);
+  }
+  return off;
+}
+
 type OverlayWorkRect = { x: number; y: number; w: number; h: number };
 type OverlayBox = { x: number; y: number; w: number; h: number };
 
@@ -3760,7 +3796,12 @@ export function isFloatHudInEditMode(): boolean {
   return floatEditMode;
 }
 
+let floatControlsWired = false;
+
 export function initFloatingOverlayControls(onClose?: () => void): void {
+  // Listeners below are window-level: wiring twice would duplicate every handler.
+  if (floatControlsWired) return;
+  floatControlsWired = true;
   if (typeof localStorage !== "undefined" && localStorage.getItem("mmt_layout_version") !== "3") {
     localStorage.removeItem("mmt_float_hud_positions");
     localStorage.removeItem("mmt-hud-disabled-widgets");
@@ -3974,15 +4015,30 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
     nudgeOverlayRepaint();
   };
 
-  const layoutDefaultFloatPositions = async () => {
+  let resetInFlight: Promise<void> | null = null;
+  const layoutDefaultFloatPositions = (): Promise<void> => {
+    // Single flight: the button, the Rust `mmt-reset-positions` event and the window
+    // resize it causes must not stack several layouts on top of each other.
+    if (!resetInFlight) {
+      resetInFlight = runLayoutDefaultFloatPositions().finally(() => {
+        resetInFlight = null;
+      });
+    }
+    return resetInFlight;
+  };
+  const runLayoutDefaultFloatPositions = async () => {
     if (!floatHost) return;
-    localStorage.removeItem("mmt-hud-disabled-widgets");
+    // Positions/scale only: disabled widgets (e.g. Pedales & Marcha) stay disabled.
+    localStorage.removeItem("mmt_float_hud_positions");
     const area = await readOverlayWorkRect();
     const taken: OverlayBox[] = [];
     overlayCards(floatHost).forEach((w, index) => {
       delete w.dataset.scale;
+      delete w.dataset.vx;
+      delete w.dataset.vy;
       (w.style as CSSStyleDeclaration & { zoom?: string }).zoom = "";
-      w.hidden = w.dataset.defaultHidden === "true";
+      const wid = w.dataset.widget || "";
+      w.hidden = w.dataset.defaultHidden === "true" || (wid !== "" && loadDisabledWidgets().has(wid));
       const box = { x: 0, y: 0, w: w.offsetWidth || 220, h: w.offsetHeight || 96 };
       const point = freeOverlayPoint(w.dataset.widget || "", area, index, box, taken);
       placeOverlayCard(w, point.x, point.y);
@@ -4119,9 +4175,15 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
     if (target && target.dataset.widget) selectFineWidget(target);
   }, true);
 
+  let resizeFrame = 0;
   window.addEventListener("resize", () => {
-    void validateFloatPositions();
-    void paintFineArea();
+    if (resizeFrame) return;
+    resizeFrame = requestAnimationFrame(() => {
+      resizeFrame = 0;
+      if (resetInFlight) return;
+      void validateFloatPositions();
+      void paintFineArea();
+    });
   });
 
   const toggleBar = document.getElementById("floatWidgetToggleBar");
@@ -4209,13 +4271,19 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
     PluginLoader.getInstance().mountPlugins(floatHost);
   }
 
+  let resetRequested = false;
   btnReset?.addEventListener("click", () => {
+    if (resetRequested || resetInFlight) return;
+    resetRequested = true;
     void (async () => {
       try {
         const { invoke } = await import("@tauri-apps/api/core");
+        // Rust re-places the window and emits `mmt-reset-positions` once; that listener lays out.
         await invoke("reset_overlay_positions");
       } catch {
         await layoutDefaultFloatPositions();
+      } finally {
+        resetRequested = false;
       }
     })();
   });
@@ -4882,10 +4950,13 @@ function safeRenderWidget(el: HTMLElement | null, fn: () => void): void {
     ghostThrottle: ghostPt?.throttle,
     ghostBrake: ghostPt?.brake,
   };
-  document.querySelectorAll<HTMLElement>("#ovGpuPedals, #ovGpuPedalsFloat").forEach((container) => {
-    if (container.offsetParent !== null) safeRenderWidget(container, () => renderGpuPedalsWidget(container, pedalSample));
-  });
-  const haloDisabled = loadDisabledWidgets().has("halo");
+  const frameDisabled = loadDisabledWidgets();
+  if (!syncPedalsGate(frameDisabled)) {
+    document.querySelectorAll<HTMLElement>("#ovGpuPedals, #ovGpuPedalsFloat").forEach((container) => {
+      if (container.offsetParent !== null) safeRenderWidget(container, () => renderGpuPedalsWidget(container, pedalSample));
+    });
+  }
+  const haloDisabled = frameDisabled.has("halo");
   const carLeftRight = haloDisabled ? 0 : (sample.carLeftRight ?? irsdkState?.frame.carLeftRight ?? 0);
   renderProximityHaloBar(carLeftRight);
 
@@ -4896,7 +4967,7 @@ function safeRenderWidget(el: HTMLElement | null, fn: () => void): void {
   }
 
   // Fallback for canvas inputs if visible
-  document.querySelectorAll<HTMLCanvasElement>("#ovInputs, #ovInputsFloat").forEach((canvas) => {
+  if (pedalsOffApplied !== true) document.querySelectorAll<HTMLCanvasElement>("#ovInputs, #ovInputsFloat").forEach((canvas) => {
     if (!canvas.classList.contains("hidden") && canvas.offsetParent !== null) {
       safeRenderWidget(canvas, () => drawInputsCanvas(canvas, sample));
     }
@@ -5193,8 +5264,9 @@ function safeRenderWidget(el: HTMLElement | null, fn: () => void): void {
       vis.applyElementVisibility(document.getElementById("floatTireStatusCard"), replayAllowed && !disabledWidgets.has("tires") && vis.evaluateVisibility("fuel", visCtx));
       vis.applyElementVisibility(document.getElementById("floatCenterStatusDock"), floatEditMode || (replayAllowed && !disabledWidgets.has("conditions") && irsdkState.onPitRoad && vis.getReplayHudMode() !== "hidden"));
       vis.applyElementVisibility(document.getElementById("floatTrackMapCard"), floatEditMode || mapShow);
-      vis.applyElementVisibility(document.getElementById("floatInputsCard"), floatEditMode || inpShow);
-      vis.applyElementVisibility(document.getElementById("floatSteeringWheelCard"), floatEditMode || inpShow);
+      const pedalsOn = !syncPedalsGate(disabledWidgets);
+      vis.applyElementVisibility(document.getElementById("floatInputsCard"), pedalsOn && (floatEditMode || inpShow));
+      vis.applyElementVisibility(document.getElementById("floatSteeringWheelCard"), pedalsOn && (floatEditMode || inpShow));
       vis.applyElementVisibility(document.getElementById("floatWaveformCard"), floatEditMode || waveShow);
       vis.applyElementVisibility(document.getElementById("floatClusterCard"), floatEditMode || (cockpitVisible && !disabledWidgets.has("cluster")));
       vis.applyElementVisibility(document.getElementById("floatShiftLightsRow"), floatEditMode || (cockpitVisible && !disabledWidgets.has("lights")));

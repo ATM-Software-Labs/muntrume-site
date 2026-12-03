@@ -3,6 +3,7 @@
  * Click-Through, JSON Profile Import/Export & Global Shortcuts (P, R, Alt+H).
  */
 
+import { initMmtRedesign, setStudioSolo, syncPedalsClass } from "./mmt-redesign";
 import { applyRuleToAll, getWidgetRule, setWidgetRule, type SessionHideRule } from "./irsdk/session-hide-rules";
 
 const OPTS_KEY = "mmt_studio_inspector_opts_v1";
@@ -49,7 +50,13 @@ function saveOpts(opts: InspectorOpts): void {
   }
 }
 
+let studioControlsWired = false;
+
 export function initStudioControls(): void {
+  // Every listener below is global; a second init would double them.
+  if (studioControlsWired) return;
+  studioControlsWired = true;
+  initMmtRedesign();
   const opts = loadOpts();
   let selectedMod = "standings";
   let radarSimActive = false;
@@ -114,6 +121,7 @@ export function initStudioControls(): void {
   paintSnapBtn();
   paintClickThroughBtn();
   syncInspectorFromWidget();
+  setStudioSolo(selectedMod);
 
   snapBtn?.addEventListener("click", () => {
     opts.snap8px = !opts.snap8px;
@@ -125,8 +133,7 @@ export function initStudioControls(): void {
     opts.clickThrough = !opts.clickThrough;
     saveOpts(opts);
     paintClickThroughBtn();
-    const lockBtn = document.getElementById("btnEditFloatingHud");
-    if (lockBtn) lockBtn.click();
+    // Floating HUD editing is owned by F9 (open_overlay_editing); no cross-click here.
   });
 
   // Track widget selection in compact list
@@ -134,7 +141,9 @@ export function initStudioControls(): void {
     const target = ev.target as HTMLElement | null;
     const row = target?.closest<HTMLElement>("[data-compact-mod]");
     if (row?.dataset.compactMod) {
+      if (selectedMod === row.dataset.compactMod) return;
       selectedMod = row.dataset.compactMod;
+      setStudioSolo(selectedMod);
       syncInspectorFromWidget();
       paintSessionRules();
     }
@@ -202,7 +211,11 @@ export function initStudioControls(): void {
       .filter((id) => id.length > 0);
     applyRuleToAll(Array.from(new Set(ids)), getWidgetRule(selectedMod));
   });
-  window.addEventListener("mmt-studio-refresh", () => paintSessionRules());
+  window.addEventListener("mmt-studio-refresh", () => {
+    syncPedalsClass();
+    setStudioSolo(selectedMod);
+    paintSessionRules();
+  });
   paintSessionRules();
 
   // Live Radar simulation (CAR LEFT / CAR RIGHT)
@@ -238,7 +251,23 @@ export function initStudioControls(): void {
       }
     };
     paintSim();
-    radarSimTimer = window.setInterval(paintSim, 1400);
+    radarSimTimer = window.setInterval(() => {
+      if (!document.hidden) paintSim();
+    }, 1400);
+  });
+
+  // Hidden window: drop the radar simulation timer entirely; restart on return.
+  document.addEventListener("visibilitychange", () => {
+    if (!radarSimActive) return;
+    if (document.hidden) {
+      if (radarSimTimer !== null) {
+        window.clearInterval(radarSimTimer);
+        radarSimTimer = null;
+      }
+    } else if (radarSimTimer === null) {
+      radarSimActive = false;
+      simRadarBtn?.click();
+    }
   });
 
   // Export / Import Profile (.json)

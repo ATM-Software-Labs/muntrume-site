@@ -1,0 +1,61 @@
+/* MMT Sync — t346 clean, dark, compact studio (Tailwind-like tokens). */
+
+html.mmt-redesign {
+  --mmt-bg: #05080c;
+  --mmt-panel: #0b0f15;
+  --mmt-line: rgba(255, 255, 255, 0.08);
+  --mmt-gap: 6px;
+}
+
+/* No cockpit photo / gradient behind the studio stage. */
+html.mmt-redesign #mmtStudioSceneBg {
+  background: var(--mmt-bg) !important;
+  background-image: none !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+html.mmt-redesign #overlayStage {
+  background: var(--mmt-bg) !important;
+  background-image: none !important;
+  box-shadow: inset 0 0 0 1px var(--mmt-line);
+  border-radius: 8px;
+}
+
+/* Buttons never touch: containers without an explicit gap get a compact one. */
+html.mmt-redesign :is(.flex, .inline-flex, .grid):has(> button + button):not([class*="gap-"]) {
+  gap: var(--mmt-gap);
+}
+html.mmt-redesign button + button:not(.flex > *, .inline-flex > *, .grid > *) {
+  margin-left: var(--mmt-gap);
+}
+html.mmt-redesign button {
+  border-radius: 6px;
+  line-height: 1.2;
+}
+html.mmt-redesign button:focus-visible {
+  outline: 2px solid #34d399;
+  outline-offset: 2px;
+}
+
+/* Studio solo: only the selected overlay, centered on the stage. */
+html.mmt-redesign #overlayStage.mmt-solo > [data-widget]:not(.is-solo),
+html.mmt-redesign #overlayStage.mmt-solo > #widgetCluster:not(.is-solo) {
+  display: none !important;
+}
+html.mmt-redesign #overlayStage.mmt-solo > .is-solo {
+  left: 50% !important;
+  top: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  translate: -50% -50% !important;
+  margin: 0 !important;
+}
+
+/* Pedales & Marcha disabled: never shown (studio or floating HUD, even in F9 edit). */
+html.mmt-pedals-off #widgetCluster,
+html.mmt-pedals-off #ovGpuPedals,
+html.mmt-pedals-off #ovGpuPedalsFloat,
+html.mmt-pedals-off #floatInputsCard,
+html.mmt-pedals-off #floatSteeringWheelCard {
+  display: none !important;
+}
