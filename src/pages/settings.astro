@@ -240,6 +240,28 @@ import Layout from '../layouts/Layout.astro';
                 <button type="submit" id="btnChangePw" class="ms-btn ms-btn--ghost">Actualizar</button>
               </form>
             </div>
+
+            <!-- IDIOMA DE LOS CORREOS -->
+            <div class="ms-card">
+              <div class="ms-card-head">
+                <div>
+                  <h2>Idioma de los correos</h2>
+                  <p>Códigos, enlaces de acceso y restablecimiento. En «Automático» usamos el idioma de la web desde la que lo pides.</p>
+                </div>
+                <span id="emailLangBadge" class="ms-badge" hidden></span>
+              </div>
+              <label class="ms-field ms-lang-field">
+                <span>Recibir los correos en</span>
+                <select id="emailLangSelect" aria-describedby="emailLangHint">
+                  <option value="auto">Automático</option>
+                  <option value="en">English</option>
+                  <option value="es">Español</option>
+                  <option value="ca">Català</option>
+                  <option value="fr">Français</option>
+                </select>
+              </label>
+              <p id="emailLangHint" class="ms-lang-hint">Si no hay preferencia ni idioma detectado, se usa inglés.</p>
+            </div>
           </div>
 
           <!-- TAB 3: CANALES OTP -->
@@ -607,6 +629,7 @@ import Layout from '../layouts/Layout.astro';
 
           document.getElementById("setMain").hidden = false;
           paintStepup();
+          loadEmailLang();
         } catch (err) {
           document.getElementById("setNeedLogin").hidden = false;
         }
@@ -635,6 +658,40 @@ import Layout from '../layouts/Layout.astro';
         } catch (err) {
           setModalMsg(err.message || "Código incorrecto.", true);
         }
+      });
+
+      // Idioma de los correos de acceso (en|es|ca|fr|auto) · se guarda en la cuenta
+      function siteLang() {
+        try {
+          var l = String(localStorage.getItem("muntrume_lang") || localStorage.getItem("mm_lang") || "").toLowerCase();
+          return /^(en|es|ca|fr)$/.test(l) ? l : "";
+        } catch (e) { return ""; }
+      }
+      var EMAIL_LANG_NAMES = { en: "English", es: "Español", ca: "Català", fr: "Français" };
+      function paintEmailLang(r) {
+        var sel = document.getElementById("emailLangSelect");
+        var badge = document.getElementById("emailLangBadge");
+        if (sel) sel.value = r.email_lang || "auto";
+        if (badge) {
+          var eff = r.effective || "en";
+          badge.textContent = (r.email_lang && r.email_lang !== "auto" ? "Fijo · " : "Auto · ") + (EMAIL_LANG_NAMES[eff] || eff);
+          badge.hidden = false;
+        }
+      }
+      async function loadEmailLang() {
+        try { paintEmailLang(await apiCall("/api/auth/email-lang", "POST", { lang: siteLang() })); } catch (e) { /* el selector queda en Automático */ }
+      }
+      document.getElementById("emailLangSelect")?.addEventListener("change", async function (ev) {
+        var sel = ev.target;
+        var value = sel.value;
+        sel.disabled = true;
+        try {
+          paintEmailLang(await apiCall("/api/auth/email-lang", "POST", { email_lang: value, lang: siteLang() }));
+          notify("Idioma de los correos guardado.", "ok");
+        } catch (err) {
+          notify(err.message || "No se pudo guardar el idioma.", "error");
+          loadEmailLang();
+        } finally { sel.disabled = false; }
       });
 
       // Profile update
@@ -883,6 +940,8 @@ import Layout from '../layouts/Layout.astro';
   .ms-btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
 
   .ms-inline-add { display: flex; gap: 8px; align-items: center; }
+  .ms-lang-field { max-width: 320px; }
+  .ms-lang-hint { margin: 10px 0 0; font-size: 12px; color: var(--r-muted); }
   .ms-inline-add input, .ms-inline-add select { flex: 1; }
   .ms-pk-list { display: grid; gap: 10px; margin-bottom: 16px; }
   :global(.ms-pk-item) {

@@ -344,6 +344,13 @@ import Layout from '../layouts/Layout.astro';
         setTimeout(function () { location.href = buildTarget(data.token, data.user); }, 320);
       }
 
+      // Idioma guardado en la web (selector de idioma): el Worker lo usa para elegir el idioma del correo.
+      function siteLang() {
+        try {
+          var l = String(localStorage.getItem("muntrume_lang") || localStorage.getItem("mm_lang") || "").toLowerCase();
+          return /^(en|es|ca|fr)$/.test(l) ? l : "";
+        } catch (e) { return ""; }
+      }
       async function postJson(path, body) {
         var r = await fetch(API + path, {
           method: "POST",
@@ -430,7 +437,7 @@ import Layout from '../layouts/Layout.astro';
         btnReqCode.disabled = true;
         setStatus("Enviando código a tu correo…", "info");
         try {
-          await postJson("/api/setups/code/request", { email: email });
+          await postJson("/api/setups/code/request", { email: email, lang: siteLang() });
           codeStep.hidden = false;
           btnVerCode.hidden = false;
           btnReqCode.textContent = "Reenviar código";
@@ -615,7 +622,7 @@ import Layout from '../layouts/Layout.astro';
         var b = document.getElementById("btnSendForgot");
         b.disabled = true;
         try {
-          await postJson("/api/setups/password/forgot", { email: email });
+          await postJson("/api/setups/password/forgot", { email: email, lang: siteLang() });
           setStatus("Si la cuenta está autorizada, hemos enviado el enlace desde mail.muntru.me.", "ok");
           forgotBox.hidden = true;
         } catch (err) {
