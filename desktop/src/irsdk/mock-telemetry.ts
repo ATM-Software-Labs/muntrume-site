@@ -14,6 +14,7 @@ WeekendInfo:
   TrackID: 95
   Category: "Road"
   TrackLength: "6.02 km"
+  TrackPitSpeedLimit: "72.00 kph"
   SessionType: "Race"
 
 DriverInfo:
@@ -57,8 +58,9 @@ DriverInfo:
     UserName: "Alberto Trujillo"
     AbbrevName: "Alberto"
     CarNumber: "16"
-    CarPath: "porsche992rgt3"
-    CarScreenName: "Porsche 911 GT3 R (992)"
+    CarPath: "fordmustanggt3"
+    CarScreenName: "Ford Mustang GT3"
+    CarScreenNameShort: "Mustang GT3"
     CarClassShortName: "GT3"
     CarClassColor: 0x38bdf8
     CarClassEstLapTime: 119.5
@@ -333,6 +335,14 @@ export class MockTelemetryProvider {
 
       fuelLevel: this.fuelRemaining,
       fuelLevelPct: this.fuelRemaining / 100.0,
+      trackTempC: 31.4,
+      airTempC: 22.8,
+      windKmh: 11,
+      precipitationPct: 0,
+      trackWetness: 1,
+      displayUnits: 1,
+      tireTempsC: [86, 88, 84, 84, 87, 82, 79, 81, 77, 78, 80, 76],
+      tireWearPct: [92, 90, 88, 87],
 
       carIdxLapDistPct,
       carIdxPosition,

@@ -1,4 +1,5 @@
 import { inTauri } from "./env";
+import { isHudOverlayWindow } from "./env";
 import { IrsdkClient, type IrsdkTelemetryFrame } from "./irsdk";
 import type { Backend, IbtSessionMeta, IbtSessionReport, IracingPathsStatus, LiveSample, Settings, SettingsPatch, StagedFile, UploadInput } from "./types";
 
@@ -32,6 +33,9 @@ export function createTauriBackend(): Backend {
     await listen<IrsdkTelemetryFrame>("mmt-irsdk-frame", (event) => {
       IrsdkClient.getInstance().processTelemetryFrame(event.payload);
     });
+    if (isHudOverlayWindow()) {
+      await invoke("notify_overlay_ready").catch(() => {});
+    }
   }
 
   return {

@@ -15,6 +15,8 @@ mod syncer;
 
 use std::fs;
 use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use serde::Serialize;
@@ -171,6 +173,10 @@ pub fn run() {
             pick_videos_folder,
             send_iracing_pit_fuel,
             send_iracing_pit_clear_tires,
+            open_external,
+            notify_overlay_ready,
+            reset_overlay_positions,
+            open_overlay_editing,
             quit
         ])
         .run(tauri::generate_context!())
@@ -683,6 +689,7 @@ pub(crate) fn trim_working_set() {
 pub(crate) fn trim_working_set() {}
 
 pub(crate) static OVERLAY_EDITING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+static OVERLAY_OPENING: AtomicBool = AtomicBool::new(false);
 pub(crate) static HIDE_OFF_TRACK: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 pub(crate) static OVERLAY_AUTO_HIDDEN_OFF_TRACK: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 static LAST_EXT_CMD_MS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
@@ -1062,13 +1069,16 @@ setInterval(tick,120);tick();
 </script></body></html>"#;
 
 fn apply_overlay_edit_state(app: &AppHandle, window: &tauri::WebviewWindow, editing: bool) {
-    OVERLAY_EDITING.store(editing, std::sync::atomic::Ordering::Relaxed);
+    OVERLAY_EDITING.store(editing, Ordering::Relaxed);
     if editing {
         fit_overlay(window);
+        let _ = window.set_focusable(true);
         let _ = window.set_ignore_cursor_events(false);
+        let _ = window.show();
         let _ = window.set_focus();
     } else {
         let _ = window.set_ignore_cursor_events(true);
+        let _ = window.set_focusable(false);
     }
     let _ = window.set_always_on_top(true);
     let _ = window.emit("mmt-overlay-edit", editing);
@@ -1101,10 +1111,10 @@ fn spawn_overlay_hotkeys(app: AppHandle) {
             let alt_r = alt_down && unsafe { (GetAsyncKeyState(b'R' as i32) as u16 & 0x8000) != 0 };
 
             if (f9_down && !prev_f9) || (alt_e && !prev_alt_e) {
-                if let Some(window) = app.get_webview_window("overlay") {
-                    let next = !OVERLAY_EDITING.load(std::sync::atomic::Ordering::Relaxed);
-                    apply_overlay_edit_state(&app, &window, next);
-                }
+                let app_clone = app.clone();
+                tauri::async_runtime::spawn(async move {
+                    let _ = open_overlay_editing(app_clone).await;
+                });
             }
             if (f10_down && !prev_f10) || (alt_h && !prev_alt_h) || (ctrl_shift_h && !prev_ctrl_shift_h) {
                 let app_clone = app.clone();
@@ -1131,8 +1141,31 @@ fn spawn_overlay_hotkeys(_app: AppHandle) {}
 
 #[tauri::command]
 async fn toggle_overlay(app: AppHandle, show: bool) -> Result<bool, String> {
-    OVERLAY_AUTO_HIDDEN_OFF_TRACK.store(false, std::sync::atomic::Ordering::Relaxed);
+    OVERLAY_AUTO_HIDDEN_OFF_TRACK.store(false, Ordering::Relaxed);
+    if show {
+        OVERLAY_EDITING.store(false, Ordering::Relaxed);
+    }
     set_overlay_visible(app, show).await
+}
+
+#[tauri::command]
+async fn open_overlay_editing(app: AppHandle) -> Result<(), String> {
+    OVERLAY_AUTO_HIDDEN_OFF_TRACK.store(false, Ordering::Relaxed);
+    let existed = app.get_webview_window("overlay").is_some();
+    if !existed {
+        OVERLAY_EDITING.store(true, Ordering::Relaxed);
+        set_overlay_visible(app.clone(), true).await?;
+        if let Some(window) = app.get_webview_window("overlay") {
+            let _ = window.emit("mmt-overlay-edit", true);
+            let _ = app.emit_to("main", "mmt-overlay-edit", true);
+        }
+        return Ok(());
+    }
+    if let Some(window) = app.get_webview_window("overlay") {
+        let next = !OVERLAY_EDITING.load(Ordering::Relaxed);
+        apply_overlay_edit_state(&app, &window, next);
+    }
+    Ok(())
 }
 
 #[tauri::command]
@@ -1143,21 +1176,49 @@ fn set_hide_off_track(enabled: bool) {
     }
 }
 
+fn present_overlay(window: &tauri::WebviewWindow) {
+    fit_overlay(window);
+    let _ = window.unminimize();
+    let _ = window.show();
+    let _ = window.set_always_on_top(true);
+    let editing = OVERLAY_EDITING.load(Ordering::Relaxed);
+    if editing {
+        let _ = window.set_focusable(true);
+        let _ = window.set_ignore_cursor_events(false);
+        let _ = window.set_focus();
+    } else {
+        let _ = window.set_ignore_cursor_events(true);
+        let _ = window.set_focusable(false);
+    }
+}
+
 pub(crate) async fn set_overlay_visible(app: AppHandle, show: bool) -> Result<bool, String> {
     if show {
-        OVERLAY_EDITING.store(false, std::sync::atomic::Ordering::Relaxed);
         if let Some(window) = app.get_webview_window("overlay") {
-            fit_overlay(&window);
-            let _ = window.set_always_on_top(true);
-            let _ = window.set_ignore_cursor_events(true);
-            let _ = window.show();
+            present_overlay(&window);
             let _ = app.emit_to("main", "mmt-overlay-visibility", true);
             return Ok(true);
         }
-        let builder = tauri::WebviewWindowBuilder::new(
+        if OVERLAY_OPENING
+            .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
+            .is_err()
+        {
+            for _ in 0..40 {
+                tokio::time::sleep(Duration::from_millis(50)).await;
+                if let Some(window) = app.get_webview_window("overlay") {
+                    present_overlay(&window);
+                    let _ = app.emit_to("main", "mmt-overlay-visibility", true);
+                    return Ok(true);
+                }
+            }
+            return Err("El overlay ya se está abriendo.".into());
+        }
+        let shown = Arc::new(AtomicBool::new(false));
+        let shown_flag = shown.clone();
+        let built = tauri::WebviewWindowBuilder::new(
             &app,
             "overlay",
-            tauri::WebviewUrl::App("index.html?overlay=1".into()),
+            tauri::WebviewUrl::App("index.html".into()),
         )
         .title("MMT Sync")
         .inner_size(1920.0, 1080.0)
@@ -1166,20 +1227,44 @@ pub(crate) async fn set_overlay_visible(app: AppHandle, show: bool) -> Result<bo
         .decorations(false)
         .skip_taskbar(true)
         .visible(false)
+        .focused(false)
         .shadow(false)
-        .resizable(true)
-        .maximized(true)
-        .additional_browser_args(LOW_MEM_WEBVIEW_ARGS);
-        let window = builder
-            .build()
-            .map_err(|e| format!("No se pudo abrir el overlay: {e}"))?;
-        fit_overlay(&window);
-        let _ = window.set_ignore_cursor_events(true);
-        let _ = window.show();
+        .resizable(false)
+        .initialization_script("window.__MMT_OVERLAY__=1;")
+        .on_page_load(move |webview, payload| {
+            if payload.event() != tauri::webview::PageLoadEvent::Finished {
+                return;
+            }
+            if shown_flag.swap(true, Ordering::SeqCst) {
+                return;
+            }
+            if let Some(window) = webview.app_handle().get_webview_window("overlay") {
+                present_overlay(&window);
+            }
+        })
+        .additional_browser_args(LOW_MEM_WEBVIEW_ARGS)
+        .build();
+        let window = match built {
+            Ok(window) => window,
+            Err(e) => {
+                OVERLAY_OPENING.store(false, Ordering::Release);
+                return Err(format!("No se pudo abrir el overlay: {e}"));
+            }
+        };
+        let fallback = window.clone();
+        let shown_fallback = shown.clone();
+        tauri::async_runtime::spawn(async move {
+            tokio::time::sleep(Duration::from_millis(900)).await;
+            if !shown_fallback.swap(true, Ordering::SeqCst) {
+                present_overlay(&fallback);
+            }
+        });
+        OVERLAY_OPENING.store(false, Ordering::Release);
         let _ = app.emit_to("main", "mmt-overlay-visibility", true);
         Ok(true)
     } else {
-        OVERLAY_EDITING.store(false, std::sync::atomic::Ordering::Relaxed);
+        OVERLAY_EDITING.store(false, Ordering::Relaxed);
+        live::note_overlay_listening(false);
         if let Some(window) = app.get_webview_window("overlay") {
             let _ = window.close();
         }
@@ -1198,7 +1283,48 @@ async fn set_overlay_edit(app: AppHandle, editing: bool) -> Result<(), String> {
 
 #[tauri::command]
 fn set_main_telemetry(enabled: bool) {
-    live::MAIN_TELEMETRY_ENABLED.store(enabled, std::sync::atomic::Ordering::Relaxed);
+    live::MAIN_TELEMETRY_ENABLED.store(enabled, Ordering::Relaxed);
+}
+
+#[tauri::command]
+fn notify_overlay_ready(app: AppHandle) {
+    live::replay_overlay_cache(&app);
+    if OVERLAY_EDITING.load(Ordering::Relaxed) {
+        if let Some(window) = app.get_webview_window("overlay") {
+            let _ = window.emit("mmt-overlay-edit", true);
+        }
+    }
+}
+
+#[tauri::command]
+fn reset_overlay_positions(app: AppHandle) {
+    let _ = app.emit_to("overlay", "mmt-reset-positions", ());
+}
+
+#[tauri::command]
+fn open_external(url: String) -> Result<(), String> {
+    let allowed = allowed_public_url(&url).ok_or_else(|| "Ese enlace no se puede abrir desde la app.".to_string())?;
+    open::that(allowed).map_err(|_| "No pude abrir el navegador.".to_string())
+}
+
+fn allowed_public_url(raw: &str) -> Option<String> {
+    let url = raw.trim();
+    let rest = url.strip_prefix("https://")?;
+    if rest.contains('@') || rest.contains('\\') {
+        return None;
+    }
+    let (host_port, path) = match rest.split_once('/') {
+        Some((host, path)) => (host, format!("/{path}")),
+        None => (rest, "/".to_string()),
+    };
+    let host = host_port.split(':').next().unwrap_or("").to_ascii_lowercase();
+    if host != "muntru.me" && !host.ends_with(".muntru.me") {
+        return None;
+    }
+    if path.contains("..") {
+        return None;
+    }
+    Some(format!("https://{host}{path}"))
 }
 
 #[tauri::command]

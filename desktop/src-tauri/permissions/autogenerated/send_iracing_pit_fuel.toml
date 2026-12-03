@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-send-iracing-pit-fuel"
+description = "Enables the send_iracing_pit_fuel command without any pre-configured scope."
+commands.allow = ["send_iracing_pit_fuel"]
+
+[[permission]]
+identifier = "deny-send-iracing-pit-fuel"
+description = "Denies the send_iracing_pit_fuel command without any pre-configured scope."
+commands.deny = ["send_iracing_pit_fuel"]

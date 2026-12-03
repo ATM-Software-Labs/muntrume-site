@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-recenter-overlay"
+description = "Enables the recenter_overlay command without any pre-configured scope."
+commands.allow = ["recenter_overlay"]
+
+[[permission]]
+identifier = "deny-recenter-overlay"
+description = "Denies the recenter_overlay command without any pre-configured scope."
+commands.deny = ["recenter_overlay"]

@@ -4,6 +4,7 @@
  */
 
 import type { Driver, SessionInfoState, SessionResultPosition, WeekendInfo } from "./types";
+import { parseTrackPitSpeedLimit } from "./pit-speed";
 
 /**
  * Sanitizes arbitrary strings from iRacing YAML (unescapes unicode, strips outer quotes, normalizes spaces)
@@ -209,6 +210,12 @@ export function parseSessionInfoYaml(yamlText: string, updateNum: number = 0): S
           if (!isNaN(num)) {
             weekendInfo.trackLengthM = val.toLowerCase().includes("km") ? num * 1000 : num * 1609.34;
           }
+        } else if (key === "TrackPitSpeedLimit") {
+          // Official SDK field. String with unit, e.g. "72.00 kph" or "45.00 mph".
+          // No per-car numeric override exists in DriverInfo (DriverPitTrkPct is a position).
+          const parsed = parseTrackPitSpeedLimit(val);
+          weekendInfo.trackPitSpeedMps = parsed ? parsed.metersPerSecond : null;
+          weekendInfo.trackPitSpeedUnit = parsed ? parsed.sourceUnit : null;
         }
       }
       continue;

@@ -2,9 +2,68 @@
 //! Solo `FILE_MAP_READ`. No hay escritura ni mensajes al simulador.
 
 use std::sync::atomic::{AtomicBool, Ordering};
-use tauri::AppHandle;
+use std::sync::Mutex;
+use tauri::{AppHandle, Emitter};
 
 pub static MAIN_TELEMETRY_ENABLED: AtomicBool = AtomicBool::new(false);
+pub static OVERLAY_LISTENING: AtomicBool = AtomicBool::new(false);
+
+struct TelemetryCache {
+    yaml_update: i32,
+    yaml: String,
+    frame_json: String,
+    sample_json: String,
+}
+
+static TELEMETRY_CACHE: Mutex<TelemetryCache> = Mutex::new(TelemetryCache {
+    yaml_update: -1,
+    yaml: String::new(),
+    frame_json: String::new(),
+    sample_json: String::new(),
+});
+
+pub fn note_overlay_listening(listening: bool) {
+    OVERLAY_LISTENING.store(listening, Ordering::Relaxed);
+}
+
+#[cfg_attr(not(windows), allow(dead_code))]
+pub fn remember_yaml(update: i32, yaml: &str) {
+    if let Ok(mut cache) = TELEMETRY_CACHE.lock() {
+        cache.yaml_update = update;
+        cache.yaml = yaml.to_string();
+    }
+}
+
+#[cfg_attr(not(windows), allow(dead_code))]
+pub fn remember_frame(json: &str) {
+    if let Ok(mut cache) = TELEMETRY_CACHE.lock() {
+        cache.frame_json = json.to_string();
+    }
+}
+
+#[cfg_attr(not(windows), allow(dead_code))]
+pub fn remember_sample(json: &str) {
+    if let Ok(mut cache) = TELEMETRY_CACHE.lock() {
+        cache.sample_json = json.to_string();
+    }
+}
+
+pub fn replay_overlay_cache(app: &AppHandle) {
+    note_overlay_listening(true);
+    let Ok(cache) = TELEMETRY_CACHE.lock() else {
+        return;
+    };
+    if !cache.yaml.is_empty() {
+        let payload = serde_json::json!({ "update": cache.yaml_update, "yaml": cache.yaml });
+        let _ = app.emit_to("overlay", "mmt-session-info", &payload);
+    }
+    if let Ok(frame) = serde_json::from_str::<serde_json::Value>(&cache.frame_json) {
+        let _ = app.emit_to("overlay", "mmt-irsdk-frame", &frame);
+    }
+    if let Ok(sample) = serde_json::from_str::<serde_json::Value>(&cache.sample_json) {
+        let _ = app.emit_to("overlay", "mmt-live", &sample);
+    }
+}
 
 pub fn spawn(app: AppHandle) {
     #[cfg(windows)]
@@ -349,10 +408,13 @@ fn windows_loop(app: AppHandle) {
                 })) {
                     tracker.update_from_yaml(&yaml);
                     recorder.update_from_yaml(&yaml);
+                    crate::live::remember_yaml(u, &yaml);
                     let payload = serde_json::json!({ "update": u, "yaml": yaml });
                     if need_overlay_yaml {
                         let _ = app.emit_to("overlay", "mmt-session-info", &payload);
-                        overlay_synced_yaml = true;
+                        if OVERLAY_LISTENING.load(Ordering::Relaxed) {
+                            overlay_synced_yaml = true;
+                        }
                     }
                     if need_main_yaml {
                         let _ = app.emit_to("main", "mmt-session-info", &payload);
@@ -370,6 +432,9 @@ fn windows_loop(app: AppHandle) {
                 })) {
                     Ok(Ok(sample)) => {
                         if last_emit.elapsed() >= Duration::from_millis(FRAME_MS) {
+                            if let Ok(sample_json) = serde_json::to_string(&sample) {
+                                remember_sample(&sample_json);
+                            }
                             if overlay_active {
                                 let _ = app.emit_to("overlay", "mmt-live", &sample);
                             }
@@ -454,6 +519,7 @@ fn windows_loop(app: AppHandle) {
                             let _ = app.emit_to("main", "mmt-race-finished", &frame);
                         }
                         if let Ok(json_str) = serde_json::to_string(&frame) {
+                            remember_frame(&json_str);
                             if json_str != last_frame_json {
                                 last_frame_json = json_str;
                                 if overlay_active {

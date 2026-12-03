@@ -98,6 +98,9 @@
               <button type="button" data-nav="week" onclick="document.getElementById('appNavMore')?.removeAttribute('open')" class="mmt-chip w-full text-left px-2.5 py-1.5 rounded-md font-mono text-[11px] font-semibold text-r-muted hover:text-white hover:bg-white/[0.06] whitespace-nowrap transition cursor-pointer">Semana S4</button>
               <button type="button" data-nav="hardware" onclick="document.getElementById('appNavMore')?.removeAttribute('open')" class="mmt-chip w-full text-left px-2.5 py-1.5 rounded-md font-mono text-[11px] font-semibold text-r-muted hover:text-white hover:bg-white/[0.06] whitespace-nowrap transition cursor-pointer">Hardware</button>
               <div class="my-1 border-t border-white/10"></div>
+              <button type="button" data-external-url="https://muntru.me/" class="w-full text-left px-2.5 py-1.5 rounded-md font-mono text-[11px] font-semibold text-emerald-300 hover:bg-white/[0.06] whitespace-nowrap transition cursor-pointer">muntru.me ↗</button>
+              <button type="button" data-external-url="https://muntru.me/garage/" class="w-full text-left px-2.5 py-1.5 rounded-md font-mono text-[11px] font-semibold text-white/80 hover:bg-white/[0.06] whitespace-nowrap transition cursor-pointer">Garage ↗</button>
+              <button type="button" data-external-url="https://muntru.me/overlay/" class="w-full text-left px-2.5 py-1.5 rounded-md font-mono text-[11px] font-semibold text-white/80 hover:bg-white/[0.06] whitespace-nowrap transition cursor-pointer">Overlays web ↗</button>
               <a href="https://muntru.me/app/mobile/" target="_blank" rel="noopener" onclick="document.getElementById('appNavMore')?.removeAttribute('open')" class="w-full text-left px-2.5 py-1.5 rounded-md font-mono text-[11px] font-semibold text-emerald-400 hover:bg-white/[0.06] whitespace-nowrap transition">📱 Companion Móvil ↗</a>
               <a href="https://muntru.me/overlay/brands/" target="_blank" rel="noopener" onclick="document.getElementById('appNavMore')?.removeAttribute('open')" class="w-full text-left px-2.5 py-1.5 rounded-md font-mono text-[11px] font-semibold text-r-muted hover:text-white hover:bg-white/[0.06] whitespace-nowrap transition">🏷️ Logos iRacing SVG ↗</a>
               <a href="https://ai.muntru.me/" target="_blank" rel="noopener" onclick="document.getElementById('appNavMore')?.removeAttribute('open')" class="w-full text-left px-2.5 py-1.5 rounded-md font-mono text-[11px] font-semibold text-r-muted hover:text-white hover:bg-white/[0.06] whitespace-nowrap transition">⚡ Muntrume AI ↗</a>
@@ -111,15 +114,15 @@
         </nav>
 
         <div class="flex items-center gap-1.5 shrink-0 font-mono text-[11px]">
-          <button type="button" id="btnTopLaunchHud" onclick="document.getElementById('btnToggleFloatingOverlay')?.click()" class="h-[28px] px-3 rounded-md bg-[#10b981] hover:bg-[#34d399] text-[#04130d] font-extrabold tracking-wide flex items-center gap-1.5 transition cursor-pointer">
+          <button type="button" id="btnTopLaunchHud" class="h-[28px] px-3 rounded-md bg-[#10b981] hover:bg-[#34d399] text-[#04130d] font-extrabold tracking-wide flex items-center gap-1.5 transition cursor-pointer">
             <span id="floatingOverlayDot" class="w-2 h-2 rounded-full bg-[#04130d]"></span>
             <span id="floatingOverlayTextTop">Lanzar HUD</span>
           </button>
-          <button type="button" id="btnTopEditPos" onclick="document.getElementById('btnUnlockLayout')?.click()" class="h-[28px] px-2.5 rounded-md border border-white/10 bg-[#121722] hover:border-[#10b981]/50 text-white/85 font-semibold transition cursor-pointer">
-            Editar Posición
+          <button type="button" id="btnTopEditPos" class="h-[28px] px-2.5 rounded-md border border-white/10 bg-[#121722] hover:border-[#10b981]/50 text-white/85 font-semibold transition cursor-pointer" title="Modo edición del HUD (F9)">
+            Editar / F9
           </button>
-          <button type="button" id="btnTopReset" onclick="document.getElementById('btnResetLayout')?.click()" class="h-[28px] px-2.5 rounded-md border border-white/10 bg-[#121722] hover:border-white/30 text-white/65 hover:text-white font-semibold transition cursor-pointer">
-            Reset
+          <button type="button" id="btnTopReset" class="h-[28px] px-2.5 rounded-md border border-white/10 bg-[#121722] hover:border-white/30 text-white/65 hover:text-white font-semibold transition cursor-pointer" title="Restaurar posiciones del HUD">
+            Reset Posiciones
           </button>
           <button type="button" id="themeToggle" class="hidden" aria-pressed="false">Tema</button>
         </div>
@@ -1201,6 +1204,11 @@
                       <button type="button" id="btnShellSnapGrid" aria-pressed="true"></button>
                       <button type="button" data-hud-factory-preset="esports_pro"></button>
                     </div>
+                    <label class="inline-flex items-center gap-1 text-[10.5px] text-white/75" title="Unidad de velocidad del pit limiter">
+                      <span>Unidad</span>
+                      <button type="button" data-speed-unit="kmh" class="px-1.5 py-0.5 rounded border border-white/15 text-[10px] font-mono font-bold text-white/80">km/h</button>
+                      <button type="button" data-speed-unit="mph" class="px-1.5 py-0.5 rounded border border-white/15 text-[10px] font-mono font-bold text-white/80">mph</button>
+                    </label>
                     <label class="inline-flex items-center gap-1.5 text-[10.5px] text-white/75" title="Escala del overlay">
                       <span>Escala</span>
                       <input id="hudScaleRange" type="range" min="70" max="135" value="100" class="w-16 accent-emerald-400 cursor-pointer" />
@@ -1275,11 +1283,11 @@
                         <div id="ovFuel"></div>
                       </div>
 
-                      <div id="widgetPitStrategy" class="mmt-hud-widget absolute left-[256px] bottom-3 w-[248px] rounded-[3px] border border-white/[0.08] text-white p-2 text-xs font-mono" style="background: rgba(9, 11, 15, 0.88);" data-widget="pit">
+                      <div id="widgetPitStrategy" class="mmt-hud-widget absolute left-[256px] bottom-3 w-[248px] rounded-[3px] border border-white/[0.08] text-white p-1 text-xs font-mono tabular-nums" style="background: rgba(9, 11, 15, 0.88);" data-widget="pit">
                         <div id="ovPitStrategy"></div>
                       </div>
 
-                      <div id="widgetTireMonitor" class="mmt-hud-widget absolute right-[196px] bottom-3 w-[224px] rounded-[3px] border border-white/[0.08] text-white p-2 text-xs font-mono" style="background: rgba(9, 11, 15, 0.88);" data-widget="tires">
+                      <div id="widgetTireMonitor" class="mmt-hud-widget absolute right-[196px] bottom-3 w-[224px] rounded-[3px] border border-white/[0.08] text-white p-1 text-xs font-mono tabular-nums" style="background: rgba(9, 11, 15, 0.88);" data-widget="tires">
                         <div id="ovTireMonitor"></div>
                       </div>
 
@@ -1287,8 +1295,8 @@
                         <canvas id="ovTrackMap" width="180" height="132"></canvas>
                       </div>
 
-                      <div id="widgetFlatMap" class="mmt-hud-widget absolute top-[146px] left-1/2 -translate-x-1/2 w-[380px] h-[44px] rounded-[10px] overflow-hidden cursor-move" data-widget="flatmap">
-                        <canvas id="ovFlatMap" width="380" height="44"></canvas>
+                      <div id="widgetFlatMap" class="mmt-hud-widget absolute top-[132px] left-1/2 -translate-x-1/2 w-[360px] h-[32px] rounded-[6px] overflow-hidden cursor-move" data-widget="flatmap">
+                        <canvas id="ovFlatMap" width="360" height="32"></canvas>
                       </div>
 
                       <div id="widgetTraffic" class="mmt-hud-widget absolute top-[198px] left-1/2 -translate-x-1/2 cursor-move" data-widget="traffic">
@@ -2381,8 +2389,8 @@
         <canvas id="ovTrackMapFloat" width="184" height="136" class="block w-full h-full"></canvas>
       </div>
 
-      <div id="floatFlatMapCard" class="mmt-float-widget fixed top-[14px] left-1/2 -translate-x-1/2 w-[420px] h-[46px] rounded-[8px] pointer-events-auto overflow-hidden" style="box-shadow: none !important; background: transparent !important; border: none !important;" data-widget="flatmap">
-        <canvas id="ovFlatMapFloat" width="420" height="46" class="block w-full h-full"></canvas>
+      <div id="floatFlatMapCard" class="mmt-float-widget fixed top-[8px] left-1/2 -translate-x-1/2 w-[420px] h-[32px] rounded-[4px] pointer-events-auto overflow-hidden" style="box-shadow: none !important; background: transparent !important; border: none !important;" data-widget="flatmap">
+        <canvas id="ovFlatMapFloat" width="420" height="32" class="block w-full h-full"></canvas>
       </div>
 
       <div id="floatTrafficCard" hidden data-default-hidden="true" class="mmt-float-widget fixed top-[96px] left-1/2 -translate-x-1/2 pointer-events-auto" style="background: transparent !important; border: none !important;" data-widget="traffic">
@@ -2533,7 +2541,7 @@
 
     <script>
       (function () {
-        if (window.location.search.includes("overlay=1")) return;
+        if (window.__MMT_OVERLAY__ === 1 || window.location.search.includes("overlay=1") || window.location.hash === "#overlay") return;
         const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         if (reduce) return;
 

@@ -84,42 +84,43 @@ export class LapHistoryTracker {
 export const sharedLapHistoryTracker = new LapHistoryTracker();
 
 export function renderWeatherSofWidget(container: HTMLElement, state: IrsdkComputedState | null): void {
-  const trackTemp = state?.frame.trackTempC ?? 28;
-  const airTemp = state?.frame.airTempC ?? 22;
-  const windKmh = Math.round(state?.frame.windKmh ?? 0);
-  const rainPct = Math.round((state?.frame.precipitationPct ?? 0) * 100);
-  const wet = wetnessLabel(state?.frame.trackWetness);
+  const hasLive = Boolean(state?.frame);
+  const trackTemp = hasLive && typeof state?.frame.trackTempC === "number" ? state.frame.trackTempC : null;
+  const airTemp = hasLive && typeof state?.frame.airTempC === "number" ? state.frame.airTempC : null;
+  const windKmh = hasLive && typeof state?.frame.windKmh === "number" ? Math.round(state.frame.windKmh) : null;
+  const rainPct = hasLive && typeof state?.frame.precipitationPct === "number" ? Math.round(state.frame.precipitationPct * 100) : null;
+  const wet = hasLive ? wetnessLabel(state?.frame.trackWetness) : { text: "—", color: "#94a3b8" };
   const irList = state
     ? Object.values(state.session.driverInfo?.drivers || {})
         .filter((d) => !d.isSpectator && !d.isPaceCar && d.iRating > 0)
         .map((d) => d.iRating)
     : [];
   const sof = irList.length > 0 ? Math.round(computeClassSof(irList)) : 0;
-  const sess = state?.session.sessionType || "LIVE";
+  const sess = state?.session.sessionType || "—";
 
   container.innerHTML = `
-    <div style="width:270px;padding:8px 10px;border-radius:8px;background:rgba(9,11,15,0.88);border:1px solid rgba(255,255,255,0.12);font-family:'JetBrains Mono',ui-monospace,monospace;color:#f8fafc;">
-      <div style="display:flex;justify-content:space-between;align-items:center;font-size:9.5px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#10b981;margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid rgba(255,255,255,0.08);">
+    <div style="width:248px;padding:4px 6px;border-radius:3px;background:rgba(9,11,15,0.92);border:1px solid rgba(255,255,255,0.12);font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums;color:#f8fafc;">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:9px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#10b981;margin-bottom:3px;padding-bottom:2px;border-bottom:1px solid rgba(255,255,255,0.08);">
         <span>CLIMA & PISTA</span>
         <span style="color:#94a3b8;">${sess}${sof > 0 ? ` · SOF ${sof}` : ""}</span>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:11px;text-align:center;">
-        <div style="background:rgba(255,255,255,0.04);padding:5px 4px;border-radius:5px;">
-          <div style="font-size:8.5px;color:#94a3b8;">PISTA</div>
-          <div style="font-weight:800;color:#fbbf24;">${trackTemp.toFixed(1)}°C</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:3px;font-size:11px;text-align:center;">
+        <div style="background:rgba(255,255,255,0.04);padding:2px 3px;border-radius:2px;">
+          <div style="font-size:8px;color:#94a3b8;">PISTA</div>
+          <div style="font-weight:800;color:#fbbf24;">${trackTemp == null ? "—" : `${trackTemp.toFixed(1)}°C`}</div>
         </div>
-        <div style="background:rgba(255,255,255,0.04);padding:5px 4px;border-radius:5px;">
-          <div style="font-size:8.5px;color:#94a3b8;">AIRE</div>
-          <div style="font-weight:800;color:#e2e8f0;">${airTemp.toFixed(1)}°C</div>
+        <div style="background:rgba(255,255,255,0.04);padding:2px 3px;border-radius:2px;">
+          <div style="font-size:8px;color:#94a3b8;">AIRE</div>
+          <div style="font-weight:800;color:#e2e8f0;">${airTemp == null ? "—" : `${airTemp.toFixed(1)}°C`}</div>
         </div>
-        <div style="background:rgba(255,255,255,0.04);padding:5px 4px;border-radius:5px;">
-          <div style="font-size:8.5px;color:#94a3b8;">VIENTO</div>
-          <div style="font-weight:800;color:#38bdf8;">${windKmh} km/h</div>
+        <div style="background:rgba(255,255,255,0.04);padding:2px 3px;border-radius:2px;">
+          <div style="font-size:8px;color:#94a3b8;">VIENTO</div>
+          <div style="font-weight:800;color:#38bdf8;">${windKmh == null ? "—" : windKmh} km/h</div>
         </div>
       </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:10px;color:#cbd5e1;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:3px;font-size:10px;color:#cbd5e1;">
         <span>Estado: <strong style="color:${wet.color};">${wet.text}</strong></span>
-        <span>Lluvia: <strong style="color:${rainPct > 0 ? "#38bdf8" : "#94a3b8"};">${rainPct}%</strong></span>
+        <span>Lluvia: <strong style="color:${(rainPct ?? 0) > 0 ? "#38bdf8" : "#94a3b8"};">${rainPct == null ? "—" : rainPct + "%"}</strong></span>
       </div>
     </div>
   `;

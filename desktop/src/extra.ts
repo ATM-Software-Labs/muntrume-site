@@ -66,6 +66,8 @@ import rawSchedule from "./season_schedule_2026_s4.json";
 import rawRealTracks from "./real_telemetry_tracks.json";
 import { clamp, finiteOr, safeDiv } from "./core/math-guards";
 import { resolveCarMetadata, createBrandBadgeElement } from "./cars/catalog";
+import { isHudOverlayWindow } from "./env";
+import { readUserSpeedUnit, resolveDisplayUnit, writeUserSpeedUnit } from "./irsdk/pit-speed";
 import { computeTrailBrakingScore } from "./telemetry/comparator";
 
 const pitExitPredictor = new PitExitPredictor();
@@ -1836,7 +1838,7 @@ let waveformCount = 0;
 let layoutUnlocked = false;
 let previewDemoActive = true;
 
-if (typeof document !== "undefined" && typeof window !== "undefined" && !window.location.search.includes("overlay=1")) {
+if (typeof document !== "undefined" && typeof window !== "undefined" && !isHudOverlayWindow()) {
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && demoAnimationTimer) {
       clearInterval(demoAnimationTimer);
@@ -2155,7 +2157,7 @@ export function updateOverlayBrandBadge(carFolder?: string): void {
     const isFloat = node.id === "ovClusterBrandFloat";
     const target = isFloat && isLiveFromSDK
       ? carFolder
-      : (carFolder || lastIbtReport?.carPath || (hudMockAllowed() ? "porsche992rgt3" : undefined));
+      : (carFolder || lastIbtReport?.carPath || (hudMockAllowed() ? "fordmustanggt3" : undefined));
     const meta = target ? resolveCarMetadata(target) : null;
     if (!meta) {
       node.hidden = true;
@@ -2852,6 +2854,30 @@ function ensureLayoutSchemaV2(force = false): void {
         saveDisabledWidgets(disabled);
         paintWidgetBtns();
         applyHudCustomAppearance();
+        if (!disabled.has(k)) {
+          void import("@tauri-apps/api/core")
+            .then(({ invoke }) => invoke("toggle_overlay", { show: true }))
+            .catch(() => {});
+        }
+      });
+    });
+
+    const paintSpeedUnit = () => {
+      const current = readUserSpeedUnit() ?? "kmh";
+      document.querySelectorAll<HTMLButtonElement>("[data-speed-unit]").forEach((btn) => {
+        const on = btn.dataset.speedUnit === current;
+        btn.classList.toggle("border-emerald-400", on);
+        btn.classList.toggle("text-emerald-300", on);
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    };
+    paintSpeedUnit();
+    document.querySelectorAll<HTMLButtonElement>("[data-speed-unit]").forEach((btn) => {
+      if (btn.dataset.unitWired === "1") return;
+      btn.dataset.unitWired = "1";
+      btn.addEventListener("click", () => {
+        writeUserSpeedUnit(btn.dataset.speedUnit === "mph" ? "mph" : "kmh");
+        paintSpeedUnit();
       });
     });
 
@@ -3810,17 +3836,20 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
   window.addEventListener("keydown", (e: KeyboardEvent) => {
     if (e.key === "F9" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "e")) {
       e.preventDefault();
-      applyEditModeUi(!floatEditMode);
+      if (!("__TAURI_INTERNALS__" in window)) applyEditModeUi(!floatEditMode);
     } else if (e.key === "Escape" && floatEditMode) {
       applyEditModeUi(false);
     }
   });
 
-  if (typeof window !== "undefined" && window.location.search.includes("overlay=1")) {
+  if (isHudOverlayWindow()) {
     void import("@tauri-apps/api/event")
       .then(async ({ listen }) => {
         await listen<boolean>("mmt-overlay-edit", (ev) => {
           applyEditModeUi(Boolean(ev.payload), true);
+        });
+        await listen("mmt-reset-positions", () => {
+          resetFloatPositions();
         });
         await listen<number>("mmt-setup-updated", (ev) => {
           const count = Number(ev.payload || 1);
@@ -3987,7 +4016,7 @@ export function stopOverlayDemoLoop(): void {
 }
 
 function startDemoOverlayLoop(): void {
-  if (typeof window !== "undefined" && window.location.search.includes("overlay=1") && !forcedDevHudMock()) {
+  if (isHudOverlayWindow() && !forcedDevHudMock()) {
     stopOverlayDemoLoop();
     setHudMode("closed");
     return;
@@ -4481,14 +4510,17 @@ function safeRenderWidget(el: HTMLElement | null, fn: () => void): void {
     if (shouldRenderSlowHud) {
       document.querySelectorAll<HTMLElement>("#ovPitbox, #ovPitboxFloat").forEach((pitbox) => {
         if (pitbox.offsetParent !== null) {
-          safeRenderWidget(pitbox, () =>
+          safeRenderWidget(pitbox, () => {
+            const limitMps = session.weekendInfo?.trackPitSpeedMps;
+            const sourceUnit = session.weekendInfo?.trackPitSpeedUnit ?? null;
             renderPitboxWidget(pitbox, {
               onPitRoad: irsdkState.onPitRoad,
               speedKmh: kmh,
-              pitSpeedLimitKmh: (frame as any).pitSpeedLimitKmh ?? 60,
+              pitSpeedLimitMps: typeof limitMps === "number" && limitMps > 0 ? limitMps : null,
+              displayUnit: resolveDisplayUnit(readUserSpeedUnit(), frame.displayUnits, sourceUnit),
               distanceToStallMeters: (frame as any).playerCarPitLocation ?? 0,
-            }),
-          );
+            });
+          });
         }
       });
 
