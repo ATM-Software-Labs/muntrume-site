@@ -197,8 +197,12 @@ async function rcAdminFetch(path, body = {}) {
     secureAdminLogout("invalid_token");
     throw new Error(data.error || "Sesión caducada. Vuelve a iniciar sesión.");
   }
-  if (!res.ok || data.success === false) {
-    throw new Error(data.error || `Error HTTP ${res.status}`);
+  if (!res.ok || data.success === false || (data.ok === false && data.success !== true)) {
+    const base = data.error || data.email_error || `Error HTTP ${res.status}`;
+    const extra = [];
+    if (data.provider) extra.push(String(data.provider));
+    if (data.status) extra.push(`HTTP ${data.status}`);
+    throw new Error(extra.length ? `${base} (${extra.join(" ")})` : base);
   }
   return data;
 }
@@ -1911,13 +1915,17 @@ async function generateDriverAccessFromBtn(btn, method = "link") {
         }
       }
     }
-    const via = data.email_provider ? ` vía ${data.email_provider}` : "";
+    const hours = Number(data.expires_hours) > 0 ? Number(data.expires_hours) : 72;
+    const providerName = data.provider || data.email_provider || "";
+    const via = providerName ? ` vía ${providerName}` : "";
+    const failedSend = shouldSendEmail && (data.ok === false || data.email_sent === false);
+    const failText = data.error || data.email_error || "El proveedor no aceptó el correo.";
     showRcNotice(
-      alwaysOpenModal ? "Enlace 72h copiado" : (data.email_sent ? `✓ Correo (${kindLbl}) enviado` : "✕ Correo no enviado"),
+      alwaysOpenModal ? "Enlace 72h copiado" : (failedSend ? "✕ Correo no enviado" : `✓ Correo (${kindLbl}) enviado`),
       alwaysOpenModal
-        ? `Enlace copiado al portapapeles para ${email}.`
-        : (data.email_sent ? `Enviado a ${email}${via}.` : `Error exacto: ${data.email_error || "Revisa la configuración de Resend/DNS."}`),
-      data.email_sent || alwaysOpenModal ? "success" : "err"
+        ? `Enlace copiado al portapapeles para ${email}. Válido ${hours} h.`
+        : (failedSend ? failText : `Enviado a ${email}${via}. El enlace caduca en ${hours} h.`),
+      failedSend ? "err" : "success"
     );
   } catch (err) {
     showRcNotice("No se pudo enviar el reset", err?.message || "Error al generar enlace.", "err");
