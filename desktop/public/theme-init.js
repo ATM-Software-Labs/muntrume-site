@@ -11,4 +11,11 @@
     theme = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
   }
   document.documentElement.setAttribute("data-theme", theme);
+  try {
+    if (localStorage.getItem("mmt-light-perf") === "1") {
+      document.documentElement.classList.add("mmt-light-perf");
+    }
+  } catch (e) {
+    /* la preferencia visual no bloquea el arranque */
+  }
 })();

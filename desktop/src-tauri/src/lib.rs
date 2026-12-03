@@ -177,6 +177,8 @@ pub fn run() {
             notify_overlay_ready,
             reset_overlay_positions,
             open_overlay_editing,
+            sync_overlay_widgets,
+            set_light_perf,
             quit
         ])
         .run(tauri::generate_context!())
@@ -690,6 +692,16 @@ pub(crate) fn trim_working_set() {}
 
 pub(crate) static OVERLAY_EDITING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 static OVERLAY_OPENING: AtomicBool = AtomicBool::new(false);
+/// `None` until the main window reports the driver's enabled widgets.
+static ENABLED_OVERLAY_WIDGETS: std::sync::Mutex<Option<Vec<String>>> = std::sync::Mutex::new(None);
+
+pub(crate) fn overlay_demand_allows_open() -> bool {
+    let guard = ENABLED_OVERLAY_WIDGETS.lock().unwrap_or_else(|err| err.into_inner());
+    match guard.as_ref() {
+        Some(enabled) => !enabled.is_empty(),
+        None => true,
+    }
+}
 pub(crate) static HIDE_OFF_TRACK: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 pub(crate) static OVERLAY_AUTO_HIDDEN_OFF_TRACK: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 static LAST_EXT_CMD_MS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
@@ -1138,6 +1150,30 @@ fn spawn_overlay_hotkeys(app: AppHandle) {
 
 #[cfg(not(windows))]
 fn spawn_overlay_hotkeys(_app: AppHandle) {}
+
+#[tauri::command]
+async fn sync_overlay_widgets(app: AppHandle, enabled: Vec<String>, present: bool) -> Result<bool, String> {
+    {
+        let mut guard = ENABLED_OVERLAY_WIDGETS.lock().unwrap_or_else(|err| err.into_inner());
+        *guard = Some(enabled.clone());
+    }
+    let _ = app.emit("mmt-overlay-widgets", &enabled);
+    if enabled.is_empty() {
+        if app.get_webview_window("overlay").is_some() {
+            return set_overlay_visible(app, false).await;
+        }
+        return Ok(false);
+    }
+    if present {
+        return set_overlay_visible(app, true).await;
+    }
+    Ok(app.get_webview_window("overlay").is_some())
+}
+
+#[tauri::command]
+fn set_light_perf(app: AppHandle, enabled: bool) {
+    let _ = app.emit("mmt-light-perf", enabled);
+}
 
 #[tauri::command]
 async fn toggle_overlay(app: AppHandle, show: bool) -> Result<bool, String> {

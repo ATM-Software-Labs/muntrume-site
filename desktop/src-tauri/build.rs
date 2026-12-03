@@ -30,6 +30,8 @@ fn main() {
                 "notify_overlay_ready",
                 "reset_overlay_positions",
                 "open_overlay_editing",
+                "sync_overlay_widgets",
+                "set_light_perf",
                 "quit",
             ]),
         ),
