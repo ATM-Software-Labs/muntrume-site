@@ -3,7 +3,7 @@ const year = new Date().getFullYear();
 const BASE = "https://muntru.me";
 
 /** Inline 15px icon. stroke uses currentColor; hidden from the accessibility tree. */
-const ico = (body) =>
+const ico = (body: string) =>
   `<svg class="mmt-footer__ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${body}</svg>`;
 
 const columns = [
