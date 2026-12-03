@@ -3,12 +3,16 @@ import Layout from "../../layouts/Layout.astro";
 
 const BASE = "https://muntru.me";
 
+const ico = (body) =>
+  `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${body}</svg>`;
+
 const groups = [
   {
     id: "competicion",
     kicker: "Competición y Paddock",
     title: "Calendario, Circuitos y Galería",
-    desc: "Planificación de temporada 2026 S4, contenido de iRacing, series oficiales, identidad de marca y material visual.",
+    desc: "Temporada 2026 S4, series, circuitos, galería y material de marca.",
+    icon: ico(`<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17"/><path d="M8 3.5v4"/><path d="M16 3.5v4"/>`),
     links: [
       { href: `${BASE}/paddock/`, label: "Paddock", desc: "Centro de actividad y acceso a subpáginas" },
       { href: `${BASE}/paddock/pass/`, label: "Solicitar Paddock Pass", desc: "Código de conducta y formulario de acceso al equipo" },
@@ -27,7 +31,8 @@ const groups = [
     id: "escuderia",
     kicker: "Escudería y Comunidad",
     title: "Pilotos, Logros, Prensa y Soporte",
-    desc: "Historia del equipo, logros, recompensas, foro técnico, comunicaciones oficiales y tickets de ayuda.",
+    desc: "Pilotos, logros, prensa, foro y soporte del equipo.",
+    icon: ico(`<path d="M16 20.5v-1.8a3.7 3.7 0 0 0-3.7-3.7H7.2A3.7 3.7 0 0 0 3.5 18.7v1.8"/><circle cx="9.7" cy="7.5" r="2.8"/><path d="M20.5 20.5v-1.6a3.5 3.5 0 0 0-2.6-3.4"/><path d="M15.2 4.7a2.8 2.8 0 0 1 0 5.3"/>`),
     links: [
       { href: `${BASE}/pilotos/`, label: "Plantilla de Pilotos", desc: "Perfiles oficiales, licencias e iRating" },
       { href: `${BASE}/logros/`, label: "Logros e Insignias (108)", desc: "Hitos de resistencia, podio y trayectoria" },
@@ -46,7 +51,8 @@ const groups = [
     id: "ingenieria",
     kicker: "Herramientas e Ingeniería",
     title: "Software, Overlays y Documentación",
-    desc: "Setups, telemetría 60 Hz, estudio local de diseños, biblioteca de marcas y documentación técnica.",
+    desc: "Setups, telemetría 60 Hz, overlays, skins y documentación.",
+    icon: ico(`<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>`),
     links: [
       { href: `${BASE}/garage/`, label: "Setup Vault (.sto)", desc: "Repositorio de setups por categoría y circuito" },
       { href: `${BASE}/setup-builder/`, label: "Setup Builder", desc: "Organizador y diagnóstico de configuración" },
@@ -66,7 +72,8 @@ const groups = [
     id: "legal",
     kicker: "Cuenta y Cumplimiento",
     title: "Acceso, Ajustes y Marco Legal",
-    desc: "Gestión de cuenta de piloto, vinculación de app, preferencias y cumplimiento normativo UE/España.",
+    desc: "Cuenta, vinculación, preferencias y marco legal UE/España.",
+    icon: ico(`<path d="M12 3.5l7.5 2.8v5.4c0 4.6-3.1 7.7-7.5 8.8-4.4-1.1-7.5-4.2-7.5-8.8V6.3L12 3.5z"/>`),
     links: [
       { href: `${BASE}/login/`, label: "Acceso piloto", desc: "Inicio de sesión unificado en .muntru.me" },
       { href: `${BASE}/settings/`, label: "Configuración de Cuenta", desc: "Perfil, preferencias y opciones de piloto" },
@@ -84,7 +91,13 @@ const groups = [
   },
 ];
 
-const totalRoutes = groups.reduce((acc, g) => acc + g.links.length, 0);
+const indexRows = groups.map((group, position) => ({
+  ...group,
+  num: String(position + 1).padStart(2, "0"),
+  count: group.links.length,
+}));
+
+const totalRoutes = indexRows.reduce((sum, group) => sum + group.count, 0);
 ---
 
 <Layout
@@ -95,46 +108,50 @@ const totalRoutes = groups.reduce((acc, g) => acc + g.links.length, 0);
   <section class="rec-page">
     <div class="r-wrap rec-wrap">
       <header class="rec-head">
-        <span class="rec-kicker">Mapa del sitio · {totalRoutes} rutas activas</span>
+        <span class="rec-kicker">Índice del sitio · {totalRoutes} rutas activas</span>
         <h1 class="rec-title">Directorio y Recursos</h1>
         <p class="rec-lead">
-          Acceso directo y ordenado a todas las páginas y subpáginas de competición, paddock, ingeniería, comunidad y cumplimiento legal de Muntrume Motorsport.
+          Índice numerado de competición, escudería, ingeniería y cumplimiento. Cada fila abre sus entradas.
         </p>
 
         <div class="rec-filters" role="group" aria-label="Filtrar categoría de recursos">
           <button type="button" class="rec-pill is-active" data-rec-filter="all">Todas ({totalRoutes})</button>
-          {groups.map((g) => (
-            <button type="button" class="rec-pill" data-rec-filter={g.id}>
-              {g.kicker} ({g.links.length})
+          {indexRows.map((row) => (
+            <button type="button" class="rec-pill" data-rec-filter={row.id}>
+              {row.kicker} ({row.count})
             </button>
           ))}
         </div>
       </header>
 
-      <div class="rec-grid" id="recGrid">
-        {groups.map((g) => (
-          <article class="rec-card" data-rec-group={g.id}>
-            <div class="rec-card__head">
-              <div class="rec-card__top">
-                <span class="rec-card__kicker">{g.kicker}</span>
-                <span class="rec-card__count">{g.links.length} enlaces</span>
+      <ol class="rec-index" id="recGrid">
+        {indexRows.map((row) => (
+          <li class="rec-row" data-rec-group={row.id}>
+            <header class="rec-row__head">
+              <span class="rec-row__num" aria-hidden="true">{row.num}</span>
+              <span class="rec-row__icon" aria-hidden="true">
+                <Fragment set:html={row.icon} />
+              </span>
+              <div class="rec-row__copy">
+                <h2>{row.title}</h2>
+                <p>{row.desc}</p>
               </div>
-              <h2>{g.title}</h2>
-              <p>{g.desc}</p>
-            </div>
-            <ul class="rec-list">
-              {g.links.map((item) => (
+              <span class="rec-row__count">{row.count}</span>
+            </header>
+            <ul class="rec-entries">
+              {row.links.map((item) => (
                 <li>
-                  <a href={item.href} class="rec-link">
-                    <strong>{item.label}</strong>
-                    <span>{item.desc}</span>
+                  <a href={item.href} class="rec-entry">
+                    <span class="rec-entry__label">{item.label}</span>
+                    <span class="rec-entry__dots" aria-hidden="true"></span>
+                    <span class="rec-entry__desc">{item.desc}</span>
                   </a>
                 </li>
               ))}
             </ul>
-          </article>
+          </li>
         ))}
-      </div>
+      </ol>
     </div>
   </section>
 
@@ -156,12 +173,12 @@ const totalRoutes = groups.reduce((acc, g) => acc + g.links.length, 0);
 
   <style>
     .rec-page {
-      padding: 44px 0 72px;
+      padding: 40px 0 64px;
       background: var(--r-bg, #0A0D0C);
       color: var(--r-text, #F2F5F4);
     }
-    .rec-wrap { display: grid; gap: 26px; }
-    .rec-head { max-width: 780px; display: grid; gap: 10px; }
+    .rec-wrap { display: grid; gap: 22px; }
+    .rec-head { max-width: 760px; display: grid; gap: 8px; }
     .rec-kicker {
       font: 700 11.5px/1 var(--r-mono, monospace);
       letter-spacing: 0.08em;
@@ -169,14 +186,9 @@ const totalRoutes = groups.reduce((acc, g) => acc + g.links.length, 0);
       color: var(--r-accent, #00E699);
     }
     .rec-title { margin: 0; font-size: clamp(1.9rem, 3.4vw, 2.6rem); font-weight: 800; color: var(--r-text, #F2F5F4); }
-    .rec-lead { margin: 0; font-size: 14.5px; line-height: 1.65; color: var(--r-muted, #A3B0AC); }
+    .rec-lead { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--r-muted, #A3B0AC); }
 
-    .rec-filters {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 6px;
-    }
+    .rec-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
     .rec-pill {
       padding: 7px 13px;
       border-radius: 999px;
@@ -186,7 +198,7 @@ const totalRoutes = groups.reduce((acc, g) => acc + g.links.length, 0);
       background: var(--r-surface, #141A19);
       color: var(--r-text, #F2F5F4);
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
     }
     .rec-pill:hover { border-color: var(--r-accent, #00E699); color: var(--r-accent, #00E699); }
     .rec-pill.is-active {
@@ -195,72 +207,114 @@ const totalRoutes = groups.reduce((acc, g) => acc + g.links.length, 0);
       color: var(--r-accent-ink, #04120C);
     }
 
-    .rec-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 20px;
-      align-items: start;
-    }
-    .rec-card {
-      padding: 22px;
-      border-radius: 16px;
-      background: var(--r-surface, #141A19);
-      border: 1px solid var(--r-line, #1F2926);
-      display: grid;
-      gap: 16px;
-    }
-    .rec-card[hidden] { display: none !important; }
-    .rec-card__head { display: grid; gap: 6px; }
-    .rec-card__top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .rec-card__kicker {
-      font: 700 10.5px/1 var(--r-mono, monospace);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--r-accent, #00E699);
-    }
-    .rec-card__count {
-      font: 700 10.5px/1 var(--r-mono, monospace);
-      color: var(--r-muted, #A3B0AC);
-      padding: 3px 8px;
-      border-radius: 999px;
-      border: 1px solid var(--r-line, #1F2926);
-      background: var(--r-bg, #0A0D0C);
-    }
-    .rec-card__head h2 { margin: 0; font-size: 1.2rem; font-weight: 800; color: var(--r-text, #F2F5F4); }
-    .rec-card__head p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--r-muted, #A3B0AC); }
-
-    .rec-list {
+    .rec-index {
       list-style: none;
       margin: 0;
       padding: 0;
       display: grid;
-      gap: 6px;
+      gap: 0;
+      border-top: 1px solid var(--r-line, #1F2926);
     }
-    .rec-link {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      padding: 9px 11px;
-      border-radius: 10px;
-      border: 1px solid transparent;
-      text-decoration: none;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
+    .rec-row {
+      display: grid;
+      gap: 8px;
+      padding: 16px 0 14px;
+      border-bottom: 1px solid var(--r-line, #1F2926);
     }
-    .rec-link strong { font-size: 13.5px; font-weight: 700; color: var(--r-text, #F2F5F4); }
-    .rec-link span { font-size: 12px; color: var(--r-muted, #A3B0AC); }
-    .rec-link:hover {
-      background: color-mix(in srgb, var(--r-accent, #00E699) 10%, var(--r-bg, #0A0D0C));
-      border-color: color-mix(in srgb, var(--r-accent, #00E699) 35%, var(--r-line, #1F2926));
+    .rec-row[hidden] { display: none !important; }
+    .rec-row__head {
+      display: grid;
+      grid-template-columns: auto auto minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
     }
-    .rec-link:hover strong { color: var(--r-accent, #00E699); }
+    .rec-row__num {
+      font: 800 1.35rem/1 var(--r-mono, monospace);
+      letter-spacing: 0.04em;
+      color: var(--r-accent, #00E699);
+      min-width: 2ch;
+    }
+    .rec-row__icon {
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      color: var(--r-accent, #00E699);
+      background: color-mix(in srgb, var(--r-accent, #00E699) 12%, var(--r-surface, #141A19));
+      border: 1px solid color-mix(in srgb, var(--r-accent, #00E699) 32%, var(--r-line, #1F2926));
+    }
+    .rec-row__icon svg { width: 16px; height: 16px; display: block; }
+    .rec-row__copy { min-width: 0; display: grid; gap: 2px; }
+    .rec-row__copy h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--r-text, #F2F5F4);
+    }
+    .rec-row__copy p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.4;
+      color: var(--r-muted, #A3B0AC);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rec-row__count {
+      font: 700 11px/1 var(--r-mono, monospace);
+      color: var(--r-muted, #A3B0AC);
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--r-line, #1F2926);
+      background: var(--r-surface, #141A19);
+    }
 
-    @media (max-width: 820px) {
-      .rec-grid { grid-template-columns: 1fr; }
+    .rec-entries {
+      list-style: none;
+      margin: 0;
+      padding: 2px 0 0 58px;
+      display: grid;
+      gap: 1px;
+    }
+    .rec-entry {
+      display: grid;
+      grid-template-columns: minmax(12rem, max-content) minmax(16px, 1fr) minmax(0, 1.3fr);
+      gap: 10px;
+      align-items: baseline;
+      padding: 5px 0;
+      text-decoration: none;
+      color: inherit;
+    }
+    .rec-entry__label {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--r-text, #F2F5F4);
+    }
+    .rec-entry__dots {
+      border-bottom: 1px dotted color-mix(in srgb, var(--r-muted, #A3B0AC) 45%, transparent);
+      transform: translateY(-3px);
+    }
+    .rec-entry__desc {
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: var(--r-muted, #A3B0AC);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rec-entry:hover .rec-entry__label { color: var(--r-accent, #00E699); }
+
+    @media (max-width: 800px) {
+      .rec-row__copy p { white-space: normal; }
+      .rec-entries { padding-left: 0; }
+      .rec-entry {
+        grid-template-columns: 1fr;
+        gap: 1px;
+        padding: 7px 0;
+      }
+      .rec-entry__dots { display: none; }
+      .rec-entry__desc { white-space: normal; }
     }
   </style>
 </Layout>
