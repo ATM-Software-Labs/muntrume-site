@@ -197,6 +197,17 @@ async function rcAdminFetch(path, body = {}) {
     secureAdminLogout("invalid_token");
     throw new Error(data.error || "Sesión caducada. Vuelve a iniciar sesión.");
   }
+  if (res.status === 429 && (data.code === "cooldown" || data.error === "cooldown")) {
+    const e = new Error(`Ya hay un código activo · válido ${data.minutesLeft ?? "?"} min · reenviar en ${data.retryAfterMin ?? "?"} min`);
+    e.code = "cooldown";
+    throw e;
+  }
+  if (res.status === 429 && data.rate_limited) {
+    const ra = Number(data.retry_after) || 0;
+    const e = new Error(`Demasiados envíos (${data.rate_limited === "ip" ? "IP" : "correo"}) · reintenta en ${ra >= 120 ? Math.ceil(ra / 60) + " min" : ra + " s"}`);
+    e.code = "rate_limited";
+    throw e;
+  }
   if (!res.ok || data.success === false || (data.ok === false && data.success !== true)) {
     const base = data.error || data.email_error || `Error HTTP ${res.status}`;
     const extra = [];
@@ -1878,8 +1889,8 @@ function openRowActionMenu(btn, ev) {
   ];
   if (!isBlocked) {
     items.push(`<div class="rc-action-popover__sep"></div>`);
-    items.push(`<button type="button" class="rc-action-popover__item" data-act="reset_link" data-email="${rcEscape(member.email)}" data-name="${rcEscape(member.name)}">🔑 Enviar enlace reset (72h)</button>`);
-    items.push(`<button type="button" class="rc-action-popover__item" data-act="copy_link" data-email="${rcEscape(member.email)}" data-name="${rcEscape(member.name)}">📋 Copiar enlace (72h)</button>`);
+    items.push(`<button type="button" class="rc-action-popover__item" data-act="reset_link" data-email="${rcEscape(member.email)}" data-name="${rcEscape(member.name)}">🔑 Enviar enlace reset (30 min)</button>`);
+    items.push(`<button type="button" class="rc-action-popover__item" data-act="copy_link" data-email="${rcEscape(member.email)}" data-name="${rcEscape(member.name)}">📋 Copiar enlace (30 min)</button>`);
     items.push(`<button type="button" class="rc-action-popover__item" data-act="temp_password" data-email="${rcEscape(member.email)}" data-name="${rcEscape(member.name)}">⚡ Emitir clave temporal</button>`);
     items.push(`<button type="button" class="rc-action-popover__item" data-act="revoke" data-email="${rcEscape(member.email)}">⎋ Cerrar sesiones activas</button>`);
   }
@@ -1995,7 +2006,7 @@ async function generateDriverAccessFromBtn(btn, method = "link") {
     );
     const data = await rcAdminFetch("/api/setups/admin/resend-invite", { email, kind: "auto", send_email: shouldSendEmail });
     const secret = data.set_password_link || "";
-    const kindLbl = data.kind === "invite" ? "Bienvenida / Primer acceso 72h" : "Reset 72h";
+    const kindLbl = data.kind === "invite" ? "Bienvenida / Primer acceso 30 min" : "Reset 30 min";
     appendAuditEvent("admin", "atrumin16@gmail.com", `${kindLbl} emitido para ${email}`, data.email_sent ? "ENVIADO" : (shouldSendEmail ? "ERROR_EMAIL" : "COPIADO"));
     await refreshRaceControlData();
     if (alwaysOpenModal || !data.email_sent) {
@@ -2015,7 +2026,7 @@ async function generateDriverAccessFromBtn(btn, method = "link") {
         }
       }
     }
-    const hours = Number(data.expires_hours) > 0 ? Number(data.expires_hours) : 72;
+    const mins = Number(data.expires_minutes) > 0 ? Number(data.expires_minutes) : 30;
     const providerName = data.provider || data.email_provider || "";
     const via = providerName ? ` vía ${providerName}` : "";
     const statusBit = data.status ? ` · HTTP ${data.status}` : "";
@@ -2024,10 +2035,10 @@ async function generateDriverAccessFromBtn(btn, method = "link") {
     const failText = data.error || data.email_error || "El proveedor no aceptó el correo.";
     const failMeta = [data.provider || data.email_provider || "", data.status ? `HTTP ${data.status}` : ""].filter(Boolean).join(" ");
     showRcNotice(
-      alwaysOpenModal ? "Enlace 72h copiado" : (failedSend ? "✕ Correo no enviado" : `✓ Correo (${kindLbl}) enviado`),
+      alwaysOpenModal ? "Enlace copiado" : (failedSend ? "✕ Correo no enviado" : `✓ Correo (${kindLbl}) enviado`),
       alwaysOpenModal
-        ? `Enlace copiado al portapapeles para ${email}. Válido ${hours} h.`
-        : (failedSend ? (failMeta ? `${failText} (${failMeta})` : failText) : `Enviado a ${email}${via}${statusBit}${idBit}. El enlace caduca en ${hours} h.`),
+        ? `Enlace copiado al portapapeles para ${email}. Válido ${mins} min.`
+        : (failedSend ? (failMeta ? `${failText} (${failMeta})` : failText) : `Enviado a ${email}${via}${statusBit}${idBit}. El enlace caduca en ${mins} min.`),
       failedSend ? "err" : "success"
     );
   } catch (err) {
