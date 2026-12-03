@@ -1990,13 +1990,16 @@ async function generateDriverAccessFromBtn(btn, method = "link") {
     const hours = Number(data.expires_hours) > 0 ? Number(data.expires_hours) : 72;
     const providerName = data.provider || data.email_provider || "";
     const via = providerName ? ` vía ${providerName}` : "";
+    const statusBit = data.status ? ` · HTTP ${data.status}` : "";
+    const idBit = data.messageId ? ` · id ${data.messageId}` : "";
     const failedSend = shouldSendEmail && (data.ok === false || data.email_sent === false);
     const failText = data.error || data.email_error || "El proveedor no aceptó el correo.";
+    const failMeta = [data.provider || data.email_provider || "", data.status ? `HTTP ${data.status}` : ""].filter(Boolean).join(" ");
     showRcNotice(
       alwaysOpenModal ? "Enlace 72h copiado" : (failedSend ? "✕ Correo no enviado" : `✓ Correo (${kindLbl}) enviado`),
       alwaysOpenModal
         ? `Enlace copiado al portapapeles para ${email}. Válido ${hours} h.`
-        : (failedSend ? failText : `Enviado a ${email}${via}. El enlace caduca en ${hours} h.`),
+        : (failedSend ? (failMeta ? `${failText} (${failMeta})` : failText) : `Enviado a ${email}${via}${statusBit}${idBit}. El enlace caduca en ${hours} h.`),
       failedSend ? "err" : "success"
     );
   } catch (err) {
@@ -2166,9 +2169,15 @@ async function resendCredentialsEmailFromModal() {
       error: data.email_error || "No se pudo confirmar el envío.",
       pending: false,
     });
+    const providerName = data.provider || data.email_provider || "";
+    const via = providerName ? ` vía ${providerName}` : "";
+    const statusBit = data.status ? ` · HTTP ${data.status}` : "";
+    const idBit = data.messageId ? ` · id ${data.messageId}` : "";
     showRcNotice(
       data.email_sent ? "✓ Correo enviado" : "✕ Error al enviar correo",
-      data.email_sent ? `Credenciales enviadas a ${cur.email}${data.email_provider ? ` vía ${data.email_provider}` : ""}.` : (data.email_error || "Revisa Resend/DNS."),
+      data.email_sent
+        ? `Credenciales enviadas a ${cur.email}${via}${statusBit}${idBit}.`
+        : (data.email_error || data.error || "Revisa Resend/DNS."),
       data.email_sent ? "success" : "err"
     );
   } catch (err) {
