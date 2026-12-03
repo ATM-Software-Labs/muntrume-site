@@ -527,6 +527,37 @@ function filterDirectory(mode) {
   renderDirectoryTable();
 }
 
+const RC_LICENSE_CATEGORY = {
+  sports_car: "Sports Car",
+  formula_car: "Formula Car",
+  oval: "Oval",
+  dirt_road: "Dirt Road",
+  dirt_oval: "Dirt Oval",
+};
+
+function directoryCategoryText(member, profile) {
+  const licenses = Array.isArray(profile?.licenses) ? profile.licenses : [];
+  const primary = licenses.find((l) => l && (l.irating || l.class_label || l.category)) || null;
+  const categoryFromLic = primary?.category && RC_LICENSE_CATEGORY[primary.category]
+    ? RC_LICENSE_CATEGORY[primary.category]
+    : "";
+  const category = String(member?.car_class || "").trim() || categoryFromLic;
+  let licence = "";
+  if (primary && (primary.class_label || primary.sr != null)) {
+    const srNum = Number(primary.sr);
+    const sr = primary.sr != null && primary.sr !== "" && Number.isFinite(srNum) ? srNum.toFixed(2) : "";
+    licence = [primary.class_label, sr].filter(Boolean).join(" ");
+  } else if (profile?.license) {
+    licence = String(profile.license).trim();
+  }
+  const irNum = Number(primary?.irating ?? profile?.irating);
+  const bits = [];
+  if (category) bits.push(category);
+  if (licence) bits.push(licence);
+  if (Number.isFinite(irNum) && irNum > 0) bits.push(`${Math.round(irNum).toLocaleString("en-US")} iR`);
+  return bits.length ? bits.join(" · ") : "—";
+}
+
 function renderDirectoryTable() {
   const tbody = document.getElementById("directoryTableBody");
   if (!tbody) return;
@@ -553,9 +584,7 @@ function renderDirectoryTable() {
       : m.has_password
       ? `<span class="rc-badge rc-badge--ok">Activa</span>`
       : `<span class="rc-badge rc-badge--warn">Pendiente clave</span>`;
-    const metaSub = linkedProf?.irating
-      ? `${Number(linkedProf.irating).toLocaleString("en-US")} iR${linkedProf.license ? ` · ${linkedProf.license}` : ""}`
-      : (m.car_class || m.team || "Setup Vault");
+    const metaSub = directoryCategoryText(m, linkedProf);
 
     return `
       <tr>
@@ -1811,14 +1840,17 @@ function openRowActionMenu(btn, ev) {
     });
   });
   pop.classList.remove("hidden");
+  if (pop.parentElement !== document.body) document.body.appendChild(pop);
   btn.setAttribute("aria-expanded", "true");
   rcActiveMenuBtn = btn;
 
+  pop.style.width = "14rem";
   const rect = btn.getBoundingClientRect();
-  const popW = pop.offsetWidth || 225;
-  const popH = pop.offsetHeight || 200;
-  const left = Math.max(12, rect.right - popW);
-  const top = rect.bottom + 6 + popH > window.innerHeight - 12 ? Math.max(12, rect.top - popH - 6) : rect.bottom + 6;
+  const popW = 224;
+  const popH = pop.offsetHeight || 280;
+  const left = Math.max(8, Math.min(rect.right - popW, window.innerWidth - popW - 8));
+  const openUp = window.innerHeight - rect.bottom < popH + 12;
+  const top = openUp ? Math.max(8, rect.top - popH - 6) : rect.bottom + 6;
   pop.style.left = `${Math.round(left)}px`;
   pop.style.top = `${Math.round(top)}px`;
 }
