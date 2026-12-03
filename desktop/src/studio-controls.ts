@@ -4,6 +4,7 @@
  */
 
 import { initMmtRedesign, setStudioSolo, syncPedalsClass } from "./mmt-redesign";
+import { publishDisabledWidgets, readDisabledWidgets } from "./overlay-demand";
 import { applyRuleToAll, getWidgetRule, setWidgetRule, type SessionHideRule } from "./irsdk/session-hide-rules";
 
 const OPTS_KEY = "mmt_studio_inspector_opts_v1";
@@ -276,7 +277,7 @@ export function initStudioControls(): void {
       version: "0.6.5",
       exportedAt: new Date().toISOString(),
       inspector: opts,
-      disabledWidgets: localStorage.getItem("mmt_disabled_widgets_v1"),
+      disabledWidgets: Array.from(readDisabledWidgets()),
       hudLayout: localStorage.getItem("mmt_hud_positions_v2"),
     };
     const blob = new Blob([JSON.stringify(profile, null, 2)], { type: "application/json" });
@@ -297,8 +298,13 @@ export function initStudioControls(): void {
     if (!file) return;
     try {
       const parsed = JSON.parse(await file.text()) as Record<string, unknown>;
-      if (typeof parsed.disabledWidgets === "string") {
-        localStorage.setItem("mmt_disabled_widgets_v1", parsed.disabledWidgets);
+      // Real HUD toggle store (the old "mmt_disabled_widgets_v1" key was never read).
+      let disabledList: unknown = parsed.disabledWidgets;
+      if (typeof disabledList === "string") {
+        try { disabledList = JSON.parse(disabledList); } catch { disabledList = null; }
+      }
+      if (Array.isArray(disabledList)) {
+        publishDisabledWidgets(new Set(disabledList.filter((v): v is string => typeof v === "string")));
       }
       if (typeof parsed.hudLayout === "string") {
         localStorage.setItem("mmt_hud_positions_v2", parsed.hudLayout);

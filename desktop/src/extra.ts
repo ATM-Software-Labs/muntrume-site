@@ -2191,6 +2191,8 @@ function loadDisabledWidgets(): Set<string> {
 
 function saveDisabledWidgets(set: Set<string>, present = false): void {
   publishDisabledWidgets(set, present);
+  // Flip the Pedales & Marcha gate right away (class + GPU draw), not on the next frame.
+  syncPedalsGate(set);
 }
 
 function applyHudCustomAppearance(): void {
@@ -2398,7 +2400,11 @@ function ensureLayoutSchemaV2(force = false): void {
     const vars = theme.getActiveVariables();
 
     document.getElementById("btnRestoreHudV2")?.addEventListener("click", () => {
+      // Reset restores layout/appearance, not the on/off set: a disabled Pedales & Marcha
+      // must not come back. Written straight to storage; applyHudCustomAppearance mounts once.
+      const keepDisabled = loadDisabledWidgets();
       ensureLayoutSchemaV2(true);
+      localStorage.setItem("mmt-hud-disabled-widgets", JSON.stringify(Array.from(keepDisabled)));
       const scR = document.getElementById("hudScaleRange") as HTMLInputElement | null;
       const scV = document.getElementById("hudScaleVal");
       if (scR) scR.value = "115";

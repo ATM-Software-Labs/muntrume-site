@@ -6,6 +6,7 @@
  */
 
 import "./mmt-redesign.css";
+import { readDisabledWidgets } from "./overlay-demand";
 
 const DISABLED_KEY = "mmt-hud-disabled-widgets";
 const PEDALS_ID = "inputs";
@@ -22,14 +23,8 @@ function stageWidgetFor(mod: string): HTMLElement | null {
 }
 
 export function isPedalsEnabled(): boolean {
-  try {
-    const raw = localStorage.getItem(DISABLED_KEY);
-    if (!raw) return true;
-    const list = JSON.parse(raw) as unknown;
-    return !(Array.isArray(list) && list.includes(PEDALS_ID));
-  } catch {
-    return true;
-  }
+  // Same source (and layout migration) as the HUD toggles in extra.ts / overlay-demand.ts.
+  return !readDisabledWidgets().has(PEDALS_ID);
 }
 
 /** Mirror the Pedales & Marcha toggle on <html>; returns whether pedals are enabled. */
@@ -48,10 +43,11 @@ export function setStudioSolo(mod: string | null): void {
   const next = mod ? stageWidgetFor(mod) : null;
   if (soloEl && soloEl !== next) soloEl.classList.remove("is-solo");
   soloEl = next;
-  // Disabled pedals never come back through the solo view.
+  // Disabled pedals never come back through the solo view (CSS also forces them hidden).
   const blocked = mod === PEDALS_ID && !isPedalsEnabled();
   if (next && !blocked) next.classList.add("is-solo");
-  stage.classList.toggle("mmt-solo", Boolean(mod));
+  // A module with no stage element (e.g. "delta") must not blank the whole stage.
+  stage.classList.toggle("mmt-solo", Boolean(next));
 }
 
 let redesignWired = false;
