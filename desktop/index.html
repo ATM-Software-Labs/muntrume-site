@@ -137,8 +137,11 @@
           <button type="button" id="btnTopEditPos" class="h-[28px] px-2.5 rounded-md border border-white/10 bg-[#121722] hover:border-[#10b981]/50 text-white/85 font-semibold transition cursor-pointer" title="Modo edición del HUD (F9)">
             Editar / F9
           </button>
-          <button type="button" id="btnTopReset" class="h-[28px] px-2.5 rounded-md border border-white/10 bg-[#121722] hover:border-white/30 text-white/65 hover:text-white font-semibold transition cursor-pointer" title="Restaurar posiciones del HUD">
-            Reset Posiciones
+          <button type="button" id="btnTopReset" class="h-[28px] px-2.5 rounded-md border border-white/10 bg-[#121722] hover:border-white/30 text-white/65 hover:text-white font-semibold transition cursor-pointer" title="Reset Posiciones: restaurar posiciones del HUD">
+            Reset
+          </button>
+          <button type="button" id="btnTopAutoPlace" class="mmt-compact-btn h-[28px] px-2.5 rounded-md border border-white/10 bg-[#121722] hover:border-[#10b981]/50 text-white/85 font-semibold transition cursor-pointer" title="Auto-colocar los widgets activos en zonas libres (deja libre el centro del parabrisas)">
+            Auto-colocar
           </button>
           <button type="button" id="btnWelcomeGuide" class="h-[28px] px-2.5 rounded-md border border-white/10 bg-[#121722] hover:border-[#10b981]/50 text-white/85 font-semibold transition cursor-pointer" title="Ver la guía de primer uso">
             Ver guía
@@ -1192,19 +1195,44 @@
                     <button type="button" id="mmtForceVisibleBtn" aria-pressed="false" class="px-2.5 py-0.5 rounded-md border border-amber-400/35 bg-amber-500/10 hover:bg-amber-500/20 text-amber-200 font-semibold cursor-pointer transition" title="Forzar visible el overlay ahora para ajustar posición y tamaño sin salir a pista">👁 Forzar visible</button>
                   </div>
                 </div>
-                <!-- Fila 2: Módulos + Columnas + Escala/Opacidad + Bloqueo/Restablecer -->
-                <div class="shrink-0 px-3 py-1.5 border-b border-white/[0.07] bg-[#0c1018] flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                  <div class="flex flex-wrap items-center gap-1.5 min-w-0">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-white/45 mr-0.5">Módulos</span>
+                <!-- Fila 2: Módulos + Escala + Fijar/Reset; controles secundarios en «Avanzado» -->
+                <div class="shrink-0 px-3 py-2 border-b border-white/[0.07] bg-[#0c1018] flex flex-col gap-1.5 text-[11px]">
+                  <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+                    <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                      <span class="text-[10px] font-bold uppercase tracking-wider text-white/45 mr-0.5">Módulos</span>
                     <button type="button" id="mmtCustStandings" data-cust-toggle="standings" aria-pressed="true" class="px-2 py-0.5 rounded-md border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 font-semibold cursor-pointer transition">Standings</button>
                     <button type="button" id="mmtCustRelative" data-cust-toggle="relative" aria-pressed="true" class="px-2 py-0.5 rounded-md border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 font-semibold cursor-pointer transition">Relative</button>
                     <button type="button" id="mmtCustFuel" data-cust-toggle="fuel" aria-pressed="true" class="px-2 py-0.5 rounded-md border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 font-semibold cursor-pointer transition">Fuel</button>
                     <button type="button" id="mmtCustInputs" data-cust-toggle="inputs" aria-pressed="true" class="px-2 py-0.5 rounded-md border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 font-semibold cursor-pointer transition">Pedales</button>
                     <button type="button" id="mmtCustTrackmap" data-cust-toggle="trackmap" aria-pressed="true" class="px-2 py-0.5 rounded-md border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 font-semibold cursor-pointer transition">Mapa</button>
-                    <span class="text-white/20">|</span>
-                    <button type="button" id="mmtCustPosDelta" data-cust-col="posDelta" aria-pressed="true" class="px-2 py-0.5 rounded-md border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 font-semibold cursor-pointer transition">POS ▲/▼</button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 min-w-0">
+                    <div class="hidden">
+                      <button type="button" id="btnShellTrackMode"></button>
+                      <button type="button" id="btnShellReplayMode"></button>
+                      <button type="button" id="btnShellFocusMode" aria-pressed="false"></button>
+                      <button type="button" id="btnShellSnapGrid" aria-pressed="true"></button>
+                      <button type="button" data-hud-factory-preset="esports_pro"></button>
+                    </div>
+                    <label class="inline-flex items-center gap-1.5 text-[10.5px] text-white/75" title="Escala del overlay">
+                      <span>Escala</span>
+                      <input id="hudScaleRange" type="range" min="70" max="135" value="100" class="w-16 accent-emerald-400 cursor-pointer" />
+                      <span id="hudScaleVal" class="font-mono text-[10px] text-white/90 w-8">100%</span>
+                    </label>
+                    <button type="button" id="btnShellClickThrough" aria-pressed="true" class="hidden">Click-Through: ON</button>
+                      <button type="button" id="btnShellLockHud" onclick="document.getElementById('mmtStudioLockBtn')?.click();const lk=this.dataset.locked!=='1';this.dataset.locked=lk?'1':'0';this.textContent=lk?'🔒 Fijo':'🔓 Mover';" data-locked="1" class="mmt-compact-btn px-2.5 py-1 rounded-md border border-white/10 bg-[#121722] hover:border-[#10b981]/50 text-white/90 font-medium cursor-pointer transition" title="Bloqueado: fija o libera la posición del HUD (Alt+H)">🔒 Fijo</button>
+                      <button type="button" onclick="document.getElementById('btnRestoreHudV2')?.click()" class="mmt-compact-btn px-2.5 py-1 rounded-md border border-white/10 bg-[#090c12] hover:border-white/25 text-white/70 hover:text-white font-medium cursor-pointer transition" title="Restablecer valores por defecto">↺ Reset</button>
+                    </div>
+                  </div>
+                  <details class="mmt-adv">
+                    <summary class="inline-flex items-center text-[10px] font-bold uppercase tracking-wider text-white/45 hover:text-white/80 transition">Avanzado</summary>
+                    <div class="mmt-adv-body mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-[10px] text-white/45">Columnas</span>
+                      <button type="button" id="mmtCustPosDelta" data-cust-col="posDelta" aria-pressed="true" class="px-2 py-0.5 rounded-md border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 font-semibold cursor-pointer transition">POS ▲/▼</button>
                     <button type="button" id="mmtCustPitBox" data-cust-col="pitBox" aria-pressed="true" class="px-2 py-0.5 rounded-md border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 font-semibold cursor-pointer transition">BOX</button>
                     <button type="button" id="mmtCustGapInt" data-cust-col="gapInt" aria-pressed="true" class="px-2 py-0.5 rounded-md border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 font-semibold cursor-pointer transition">GAP/INT</button>
+                      </div>
                     <div id="mmtStudioSceneBar" class="inline-flex items-center gap-1 ml-1 shrink-0">
                       <select id="mmtCockpitSelect" aria-label="Elegir fondo de vista previa" class="h-6 px-2 rounded-md border border-white/10 bg-[#090c12] text-white/85 text-[10.5px] font-medium cursor-pointer outline-none focus:border-[#10b981]/60">
                         <option value="porsche_gt3">Porsche GT3 (Día)</option>
@@ -1214,38 +1242,18 @@
                         <option value="dark">Fondo Oscuro</option>
                       </select>
                     </div>
-                  </div>
-                  <div class="flex flex-wrap items-center gap-2 shrink-0">
-                    <div class="hidden">
-                      <button type="button" id="btnShellTrackMode"></button>
-                      <button type="button" id="btnShellReplayMode"></button>
-                      <button type="button" id="btnShellFocusMode" aria-pressed="false"></button>
-                      <button type="button" id="btnShellSnapGrid" aria-pressed="true"></button>
-                      <button type="button" data-hud-factory-preset="esports_pro"></button>
-                    </div>
                     <label class="inline-flex items-center gap-1 text-[10.5px] text-white/75" title="Unidad de velocidad del pit limiter">
                       <span>Unidad</span>
                       <button type="button" data-speed-unit="kmh" class="px-1.5 py-0.5 rounded border border-white/15 text-[10px] font-mono font-bold text-white/80">km/h</button>
                       <button type="button" data-speed-unit="mph" class="px-1.5 py-0.5 rounded border border-white/15 text-[10px] font-mono font-bold text-white/80">mph</button>
-                    </label>
-                    <label class="inline-flex items-center gap-1.5 text-[10.5px] text-white/75" title="Escala del overlay">
-                      <span>Escala</span>
-                      <input id="hudScaleRange" type="range" min="70" max="135" value="100" class="w-16 accent-emerald-400 cursor-pointer" />
-                      <span id="hudScaleVal" class="font-mono text-[10px] text-white/90 w-8">100%</span>
                     </label>
                     <label class="inline-flex items-center gap-1.5 text-[10.5px] text-white/75" title="Opacidad del fondo">
                       <span>Opacidad</span>
                       <input id="hudOpacityRange" type="range" min="35" max="100" value="88" class="w-16 accent-emerald-400 cursor-pointer" />
                       <span id="hudOpacityVal" class="font-mono text-[10px] text-white/90 w-7">88%</span>
                     </label>
-                    <button type="button" id="btnShellClickThrough" aria-pressed="true" class="hidden">Click-Through: ON</button>
-                    <button type="button" id="btnShellLockHud" onclick="document.getElementById('mmtStudioLockBtn')?.click();const lk=this.dataset.locked!=='1';this.dataset.locked=lk?'1':'0';this.textContent=lk?'🔓 Mover':'🔒 Bloqueado';" data-locked="1" class="px-2.5 py-1 rounded-md border border-white/10 bg-[#121722] hover:border-[#10b981]/50 text-white/90 font-medium cursor-pointer whitespace-nowrap transition" title="Bloquear o desbloquear posición (Alt+H)">
-                      🔒 Bloqueado
-                    </button>
-                    <button type="button" onclick="document.getElementById('btnRestoreHudV2')?.click()" class="px-2.5 py-1 rounded-md border border-white/10 bg-[#090c12] hover:border-white/25 text-white/70 hover:text-white font-medium cursor-pointer whitespace-nowrap transition" title="Restablecer valores por defecto">
-                      Restablecer
-                    </button>
-                  </div>
+                    </div>
+                  </details>
                 </div>
 
                 <!-- Stage Viewport -->
@@ -1355,7 +1363,7 @@
               </div>
 
               <!-- COLUMNA DERECHA (252px): Inspector minimalista estilo Linear/irDashies -->
-              <aside id="mmtStudioInspector" class="border-l border-white/[0.07] bg-[#0e131c] flex flex-col min-h-0 overflow-y-auto p-3.5 space-y-3 text-[12px]">
+              <aside id="mmtStudioInspector" class="border-l border-white/[0.07] bg-[#0e131c] flex flex-col min-h-0 overflow-y-auto p-4 space-y-3.5 text-[12px]">
                 <div class="flex items-center justify-between pb-2.5 border-b border-white/[0.07]">
                   <div>
                     <span class="block text-[10px] font-medium uppercase tracking-wider text-white/40">Módulo</span>
@@ -1364,7 +1372,7 @@
                   <span id="mmtInspBadge" class="px-2 py-0.5 rounded-full bg-[#10b981]/15 text-[#10b981] text-[10px] font-semibold">Activo</span>
                 </div>
 
-                <div class="p-3 rounded-xl border border-white/[0.07] bg-[#090c12] space-y-3">
+                <div class="p-3.5 rounded-xl border border-white/[0.07] bg-[#090c12] space-y-3">
                   <span class="block text-[10.5px] font-semibold uppercase tracking-wider text-white/45">Posición rápida (3×3)</span>
                   <div id="mmtSnapGrid9" class="grid grid-cols-3 gap-1.5" role="group" aria-label="Mover widget a esquina o borde">
                     <button type="button" data-snap-pos="tl" title="Arriba izquierda" class="h-7 rounded-lg border border-white/10 bg-white/[0.03] hover:border-[#10b981]/60 hover:text-[#10b981] text-white/75 text-[12px] cursor-pointer transition">↖</button>
@@ -1400,15 +1408,24 @@
                   </button>
                 </div>
 
-                <div class="p-3 rounded-xl border border-white/[0.07] bg-[#090c12] space-y-2 text-[12px] text-white/80">
+                <div class="p-3.5 rounded-xl border border-white/[0.07] bg-[#090c12] space-y-2 text-[12px] text-white/80">
                   <span class="block text-[10.5px] font-semibold uppercase tracking-wider text-white/45 mb-1">Visibilidad</span>
                   <label class="flex items-center justify-between py-0.5 cursor-pointer"><span>En pista</span><input id="mmtInspOnTrack" type="checkbox" checked class="w-4 h-4 accent-[#10b981] rounded cursor-pointer" /></label>
                   <label class="flex items-center justify-between py-0.5 cursor-pointer"><span>En boxes</span><input id="mmtInspInPit" type="checkbox" checked class="w-4 h-4 accent-[#10b981] rounded cursor-pointer" /></label>
                   <label class="flex items-center justify-between py-0.5 cursor-pointer"><span>En replay</span><input id="mmtInspReplay" type="checkbox" checked class="w-4 h-4 accent-[#10b981] rounded cursor-pointer" /></label>
+                  <div class="pt-2 mt-1 border-t border-white/[0.06] space-y-1">
+                    <span class="block text-[10px] font-medium uppercase tracking-wider text-white/40">Por sesión (este widget)</span>
+                    <label class="flex items-center justify-between gap-2 py-0.5 cursor-pointer" title="Oculto durante toda la sesión de Qualify (SessionType de iRacing)"><span>Ocultar en Qualy</span><input id="mmtInspHideQualy" data-session-rule="qualy" type="checkbox" class="w-4 h-4 shrink-0 accent-[#10b981] rounded cursor-pointer" /></label>
+                    <label class="flex items-center justify-between gap-2 py-0.5 cursor-pointer" title="Oculto mientras el contador Lap de tu coche es 2 o menos en Qualify"><span>Ocultar en las 2 primeras vueltas de Qualy</span><input id="mmtInspHideQualy2" data-session-rule="qualyFirst2" type="checkbox" class="w-4 h-4 shrink-0 accent-[#10b981] rounded cursor-pointer" /></label>
+                    <label class="flex items-center justify-between gap-2 py-0.5 cursor-pointer" title="Oculto en la salida y la 1.ª vuelta de Race (Lap ≤ 1, antes de bandera a cuadros)"><span>Ocultar en la 1.ª vuelta de Carrera</span><input id="mmtInspHideRaceLap1" data-session-rule="raceLap1" type="checkbox" class="w-4 h-4 shrink-0 accent-[#10b981] rounded cursor-pointer" /></label>
+                    <button type="button" id="mmtInspRulesToAll" class="w-full mt-1 py-1 rounded-lg border border-white/10 bg-white/[0.02] hover:border-[#10b981]/50 hover:text-[#10b981] text-[11px] font-medium text-white/70 transition cursor-pointer">Aplicar a todos los widgets</button>
+                    <p class="text-[10px] leading-snug text-white/40">Nunca se ocultan con «Forzar visible» ni en Editar / F9.</p>
+                  </div>
                 </div>
 
-                <div id="mmtInspModuleOpts" class="p-3 rounded-xl border border-white/[0.07] bg-[#090c12] space-y-2.5 text-[12px] text-white/80">
-                  <span class="block text-[10.5px] font-semibold uppercase tracking-wider text-white/45">Estilo</span>
+                <details id="mmtInspModuleOpts" class="mmt-adv p-3.5 rounded-xl border border-white/[0.07] bg-[#090c12] text-[12px] text-white/80">
+                  <summary class="block text-[10.5px] font-semibold uppercase tracking-wider text-white/45">Avanzado · Estilo</summary>
+                  <div class="mmt-adv-body mt-2.5 space-y-2.5">
                   <div class="space-y-1.5">
                     <span class="block text-[11px] text-white/55">Logos de marcas</span>
                     <div class="grid grid-cols-3 gap-1" role="group" aria-label="Color de logos HUD">
@@ -1422,7 +1439,8 @@
                   <button type="button" id="btnSimHaloRadar" class="hidden w-full py-1.5 rounded-lg border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-[11px] font-semibold text-amber-300 transition cursor-pointer">
                     Simular Radar: Off
                   </button>
-                </div>
+                  </div>
+                </details>
               </aside>
             </div>
           </section>
@@ -2287,6 +2305,7 @@
           <button type="button" id="floatHudPresetTelemetry" class="px-2.5 py-1 rounded-lg text-[10px] font-mono uppercase font-bold text-r-muted hover:text-white transition">Telemetría</button>
         </div>
         <button type="button" id="btnFloatEditLayout" class="px-2.5 py-1.5 rounded-xl bg-black/85 border border-white/15 text-r-muted hover:text-r-accent font-mono text-[10px] font-bold uppercase transition shadow-md">✥ Mover HUD</button>
+        <button type="button" id="btnFloatAutoPlace" title="Auto-colocar widgets visibles sin solapes" class="px-2.5 py-1.5 rounded-xl bg-black/85 border border-white/15 text-r-muted hover:text-r-accent font-mono text-[10px] font-bold uppercase transition">⊞ Auto-colocar</button>
         <button type="button" id="btnFloatResetLayout" title="Restaurar posiciones y layout por defecto" class="px-2.5 py-1.5 rounded-xl bg-black/85 border border-white/15 text-r-muted hover:text-white font-mono text-[10px] font-bold uppercase transition shadow-md">↺ Reset Posiciones</button>
         <button type="button" id="btnCloseFloatOverlay" title="Quitar Overlays (Ctrl+Shift+H)" class="px-2.5 py-1.5 rounded-xl bg-red-950/90 border border-red-500/50 text-red-200 font-mono text-[10px] font-bold hover:bg-red-900 transition shadow-lg">✕ Quitar Overlays</button>
       </div>
@@ -2312,7 +2331,7 @@
             <strong class="text-xs font-semibold tracking-wide">Layers Control Panel</strong>
           </div>
           <div class="flex items-center gap-1.5 text-xs text-white/75">
-            <button type="button" id="lcpEyeAll" title="Mostrar/Ocultar todos" class="w-6 h-6 rounded hover:bg-white/10 flex items-center justify-center">ðŸ‘</button>
+            <button type="button" id="lcpEyeAll" title="Mostrar/Ocultar todos" class="w-6 h-6 rounded hover:bg-white/10 flex items-center justify-center">👁</button>
             <button type="button" id="lcpMinBtn" title="Minimizar" class="w-6 h-6 rounded hover:bg-white/10 flex items-center justify-center">—</button>
             <button type="button" id="lcpCloseBtn" title="Cerrar panel" class="w-6 h-6 rounded hover:bg-white/10 flex items-center justify-center">✕</button>
           </div>
@@ -2322,50 +2341,67 @@
             <span class="flex-1 px-2 py-1 rounded border border-white/15 bg-white/[0.03] text-xs font-medium text-center">Standings</span>
             <button type="button" data-lcp-track="standings" class="px-1.5 h-6 rounded border border-white/20 text-[10px] font-mono font-bold" title="Mostrar en Pista">P</button>
             <button type="button" data-lcp-replay="standings" class="px-1.5 h-6 rounded border border-white/20 text-[10px] font-mono font-bold" title="Mostrar en Replay">R</button>
-            <button type="button" data-lcp-eye="standings" class="w-6 h-6 rounded-full border border-white/20 hover:border-r-accent text-[11px] flex items-center justify-center" title="Mostrar/Ocultar">ðŸ‘</button>
+            <button type="button" data-lcp-eye="standings" class="w-6 h-6 rounded-full border border-white/20 hover:border-r-accent text-[11px] flex items-center justify-center" title="Mostrar/Ocultar">👁</button>
             <button type="button" data-lcp-close="standings" class="w-6 h-6 rounded-full border border-white/20 hover:border-rose-400 text-[11px] flex items-center justify-center" title="Desactivar">✕</button>
           </div>
           <div class="flex items-center gap-1" data-lcp-row="relative">
             <span class="flex-1 px-2 py-1 rounded border border-white/15 bg-white/[0.03] text-xs font-medium text-center">Relatives</span>
             <button type="button" data-lcp-track="relative" class="px-1.5 h-6 rounded border border-white/20 text-[10px] font-mono font-bold" title="Mostrar en Pista">P</button>
             <button type="button" data-lcp-replay="relative" class="px-1.5 h-6 rounded border border-white/20 text-[10px] font-mono font-bold" title="Mostrar en Replay">R</button>
-            <button type="button" data-lcp-eye="relative" class="w-6 h-6 rounded-full border border-white/20 hover:border-r-accent text-[11px] flex items-center justify-center" title="Mostrar/Ocultar">ðŸ‘</button>
+            <button type="button" data-lcp-eye="relative" class="w-6 h-6 rounded-full border border-white/20 hover:border-r-accent text-[11px] flex items-center justify-center" title="Mostrar/Ocultar">👁</button>
             <button type="button" data-lcp-close="relative" class="w-6 h-6 rounded-full border border-white/20 hover:border-rose-400 text-[11px] flex items-center justify-center" title="Desactivar">✕</button>
           </div>
           <div class="flex items-center gap-1" data-lcp-row="fuel">
             <span class="flex-1 px-2 py-1 rounded border border-white/15 bg-white/[0.03] text-xs font-medium text-center">Fuel &amp; Pit</span>
             <button type="button" data-lcp-track="fuel" class="px-1.5 h-6 rounded border border-white/20 text-[10px] font-mono font-bold" title="Mostrar en Pista">P</button>
             <button type="button" data-lcp-replay="fuel" class="px-1.5 h-6 rounded border border-white/20 text-[10px] font-mono font-bold" title="Mostrar en Replay">R</button>
-            <button type="button" data-lcp-eye="fuel" class="w-6 h-6 rounded-full border border-white/20 hover:border-r-accent text-[11px] flex items-center justify-center" title="Mostrar/Ocultar">ðŸ‘</button>
+            <button type="button" data-lcp-eye="fuel" class="w-6 h-6 rounded-full border border-white/20 hover:border-r-accent text-[11px] flex items-center justify-center" title="Mostrar/Ocultar">👁</button>
             <button type="button" data-lcp-close="fuel" class="w-6 h-6 rounded-full border border-white/20 hover:border-rose-400 text-[11px] flex items-center justify-center" title="Desactivar">✕</button>
           </div>
           <div class="flex items-center gap-1" data-lcp-row="trackmap">
             <span class="flex-1 px-2 py-1 rounded border border-white/15 bg-white/[0.03] text-xs font-medium text-center">Track Map</span>
             <button type="button" data-lcp-track="trackmap" class="px-1.5 h-6 rounded border border-white/20 text-[10px] font-mono font-bold" title="Mostrar en Pista">P</button>
             <button type="button" data-lcp-replay="trackmap" class="px-1.5 h-6 rounded border border-white/20 text-[10px] font-mono font-bold" title="Mostrar en Replay">R</button>
-            <button type="button" data-lcp-eye="trackmap" class="w-6 h-6 rounded-full border border-white/20 hover:border-r-accent text-[11px] flex items-center justify-center" title="Mostrar/Ocultar">ðŸ‘</button>
+            <button type="button" data-lcp-eye="trackmap" class="w-6 h-6 rounded-full border border-white/20 hover:border-r-accent text-[11px] flex items-center justify-center" title="Mostrar/Ocultar">👁</button>
             <button type="button" data-lcp-close="trackmap" class="w-6 h-6 rounded-full border border-white/20 hover:border-rose-400 text-[11px] flex items-center justify-center" title="Desactivar">✕</button>
           </div>
           <div class="flex items-center gap-1" data-lcp-row="radar">
             <span class="flex-1 px-2 py-1 rounded border border-white/15 bg-white/[0.03] text-xs font-medium text-center">Radar</span>
             <button type="button" data-lcp-track="radar" class="px-1.5 h-6 rounded border border-white/20 text-[10px] font-mono font-bold" title="Mostrar en Pista">P</button>
             <button type="button" data-lcp-replay="radar" class="px-1.5 h-6 rounded border border-white/20 text-[10px] font-mono font-bold" title="Mostrar en Replay">R</button>
-            <button type="button" data-lcp-eye="radar" class="w-6 h-6 rounded-full border border-white/20 hover:border-r-accent text-[11px] flex items-center justify-center" title="Mostrar/Ocultar">ðŸ‘</button>
+            <button type="button" data-lcp-eye="radar" class="w-6 h-6 rounded-full border border-white/20 hover:border-r-accent text-[11px] flex items-center justify-center" title="Mostrar/Ocultar">👁</button>
             <button type="button" data-lcp-close="radar" class="w-6 h-6 rounded-full border border-white/20 hover:border-rose-400 text-[11px] flex items-center justify-center" title="Desactivar">✕</button>
           </div>
           <div class="flex items-center gap-1" data-lcp-row="inputs">
             <span class="flex-1 px-2 py-1 rounded border border-white/15 bg-white/[0.03] text-xs font-medium text-center">Inputs</span>
             <button type="button" data-lcp-track="pedals" class="px-1.5 h-6 rounded border border-white/20 text-[10px] font-mono font-bold" title="Mostrar en Pista">P</button>
             <button type="button" data-lcp-replay="pedals" class="px-1.5 h-6 rounded border border-white/20 text-[10px] font-mono font-bold" title="Mostrar en Replay">R</button>
-            <button type="button" data-lcp-eye="inputs" class="w-6 h-6 rounded-full border border-white/20 hover:border-r-accent text-[11px] flex items-center justify-center" title="Mostrar/Ocultar">ðŸ‘</button>
+            <button type="button" data-lcp-eye="inputs" class="w-6 h-6 rounded-full border border-white/20 hover:border-r-accent text-[11px] flex items-center justify-center" title="Mostrar/Ocultar">👁</button>
             <button type="button" data-lcp-close="inputs" class="w-6 h-6 rounded-full border border-white/20 hover:border-rose-400 text-[11px] flex items-center justify-center" title="Desactivar">✕</button>
           </div>
           <div class="flex items-center gap-1" data-lcp-row="lights">
             <span class="flex-1 px-2 py-1 rounded border border-white/15 bg-white/[0.03] text-xs font-medium text-center">Shift Lights</span>
             <button type="button" data-lcp-track="digiflag" class="px-1.5 h-6 rounded border border-white/20 text-[10px] font-mono font-bold" title="Mostrar en Pista">P</button>
             <button type="button" data-lcp-replay="digiflag" class="px-1.5 h-6 rounded border border-white/20 text-[10px] font-mono font-bold" title="Mostrar en Replay">R</button>
-            <button type="button" data-lcp-eye="lights" class="w-6 h-6 rounded-full border border-white/20 hover:border-r-accent text-[11px] flex items-center justify-center" title="Mostrar/Ocultar">ðŸ‘</button>
+            <button type="button" data-lcp-eye="lights" class="w-6 h-6 rounded-full border border-white/20 hover:border-r-accent text-[11px] flex items-center justify-center" title="Mostrar/Ocultar">👁</button>
             <button type="button" data-lcp-close="lights" class="w-6 h-6 rounded-full border border-white/20 hover:border-rose-400 text-[11px] flex items-center justify-center" title="Desactivar">✕</button>
+          </div>
+        </div>
+        <div id="lcpFine" class="mmt-fine px-2.5 pb-2.5 pt-2 border-t border-white/10 grid gap-1.5 text-[11px]">
+          <div class="flex items-center justify-between gap-2">
+            <strong class="text-[10px] font-semibold uppercase tracking-wider text-white/55">Ajuste fino</strong>
+            <span id="lcpFineArea" class="font-mono text-[9.5px] text-white/40" title="Área útil de la pantalla y escala de Windows">—</span>
+          </div>
+          <select id="lcpFineWidget" aria-label="Widget a ajustar"></select>
+          <div class="grid grid-cols-3 gap-1.5">
+            <label class="grid gap-0.5"><span class="text-[9.5px] text-white/45">X (px)</span><input id="lcpFineX" type="number" step="1" /></label>
+            <label class="grid gap-0.5"><span class="text-[9.5px] text-white/45">Y (px)</span><input id="lcpFineY" type="number" step="1" /></label>
+            <label class="grid gap-0.5"><span class="text-[9.5px] text-white/45">Escala %</span><input id="lcpFineScale" type="number" min="60" max="160" step="5" /></label>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" id="lcpFineReset" title="Restablecer posición y escala de este widget">↺ Este widget</button>
+            <button type="button" id="lcpAutoPlace" title="Colocar los widgets visibles en zonas libres sin solapes (centro del parabrisas libre)">⊞ Auto-colocar</button>
+            <button type="button" id="lcpResetAll" title="Reset Posiciones de todos los widgets">↺ Todo</button>
           </div>
         </div>
       </div>

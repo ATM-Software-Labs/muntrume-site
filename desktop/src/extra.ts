@@ -71,6 +71,8 @@ import { LIGHT_VISUAL_MS, isLightPerf } from "./light-perf";
 import { markStageMountReady, mountOnlyEnabledWidgets, publishDisabledWidgets, readDisabledWidgets } from "./overlay-demand";
 import { readUserSpeedUnit, resolveDisplayUnit, writeUserSpeedUnit } from "./irsdk/pit-speed";
 import { computeTrailBrakingScore } from "./telemetry/comparator";
+import { computeAutoPlacement } from "./overlay-auto-place";
+import { applySessionHideRules, loadSessionHideRules, sanitizeRules, saveSessionHideRules } from "./irsdk/session-hide-rules";
 
 const pitExitPredictor = new PitExitPredictor();
 const tireThermalEngine = new TireThermalEngine();
@@ -2199,7 +2201,11 @@ function applyHudCustomAppearance(): void {
     }
     el.style.opacity = String(vars.opacity);
     if (el.classList.contains("mmt-float-widget")) {
-      (el.style as CSSStyleDeclaration & { zoom?: string }).zoom = String(vars.scale);
+      const own = el.dataset.scale ? Number.parseFloat(el.dataset.scale) : Number.NaN;
+      const vx = Number.parseFloat(el.dataset.vx || "");
+      const vy = Number.parseFloat(el.dataset.vy || "");
+      (el.style as CSSStyleDeclaration & { zoom?: string }).zoom = String(Number.isFinite(own) ? own : vars.scale);
+      if (Number.isFinite(vx) && Number.isFinite(vy)) placeOverlayCard(el, vx, vy);
     }
   });
   const totalWidgets = document.querySelectorAll("#mmtCompactWidgetList [data-widget-toggle]").length || 18;
@@ -2913,7 +2919,7 @@ function ensureLayoutSchemaV2(force = false): void {
     });
 
     const CUSTOM_PRESETS_KEY = "mmt_studio_custom_presets_v1";
-    type CustomPreset = { name: string; disabled: string[]; ghost: boolean };
+    type CustomPreset = { name: string; disabled: string[]; ghost: boolean; sessionRules?: unknown };
     const loadCustomPresets = (): CustomPreset[] => {
       try {
         const raw = localStorage.getItem(CUSTOM_PRESETS_KEY);
@@ -2942,6 +2948,11 @@ function ensureLayoutSchemaV2(force = false): void {
       const chosen = list[idx];
       if (!chosen) return;
       applyPresetPayload(chosen.disabled, chosen.ghost);
+      // Older presets carry no session rules: keep the current ones (all default to off).
+      if (chosen.sessionRules && typeof chosen.sessionRules === "object") {
+        saveSessionHideRules(sanitizeRules(chosen.sessionRules));
+        window.dispatchEvent(new CustomEvent("mmt-studio-refresh"));
+      }
     });
 
     document.getElementById("btnSaveCustomPreset")?.addEventListener("click", () => {
@@ -2952,6 +2963,7 @@ function ensureLayoutSchemaV2(force = false): void {
         name: name.trim(),
         disabled: Array.from(loadDisabledWidgets()),
         ghost: localStorage.getItem("mmt-ghost-compare") === "1",
+        sessionRules: loadSessionHideRules(),
       });
       localStorage.setItem(CUSTOM_PRESETS_KEY, JSON.stringify(list));
       refreshCustomSelect();
@@ -2966,6 +2978,7 @@ function ensureLayoutSchemaV2(force = false): void {
         opacity: localStorage.getItem("mmt-hud-opacity") || "92",
         scale: localStorage.getItem("mmt-hud-scale") || "100",
         positions: localStorage.getItem("mmt-hud-positions") || "{}",
+        sessionRules: loadSessionHideRules(),
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
@@ -2985,6 +2998,10 @@ function ensureLayoutSchemaV2(force = false): void {
       reader.onload = () => {
         try {
           const parsed = JSON.parse(String(reader.result || "{}"));
+          if (parsed && typeof parsed.sessionRules === "object" && parsed.sessionRules) {
+            saveSessionHideRules(sanitizeRules(parsed.sessionRules));
+            window.dispatchEvent(new CustomEvent("mmt-studio-refresh"));
+          }
           if (Array.isArray(parsed.disabledWidgets)) {
             if (parsed.opacity) localStorage.setItem("mmt-hud-opacity", String(parsed.opacity));
             if (parsed.scale) localStorage.setItem("mmt-hud-scale", String(parsed.scale));
@@ -3624,23 +3641,68 @@ function defaultOverlayPoint(id: string, area: OverlayWorkRect, index: number): 
   }
 }
 
+type ZoomStyle = CSSStyleDeclaration & { zoom?: string };
+
+function cardZoom(el: HTMLElement): number {
+  const z = Number.parseFloat((el.style as ZoomStyle).zoom || "");
+  return Number.isFinite(z) && z > 0 ? z : 1;
+}
+
+/**
+ * t343: `x`/`y` are VISUAL coordinates (what getBoundingClientRect reports). With CSS
+ * `zoom` the element's own left/top are multiplied by the zoom, so we divide here; this is
+ * what made scaled widgets jump while dragging. A one-shot check falls back to raw values
+ * on engines that do not scale them. Tailwind's `translate` utilities are cleared too.
+ */
 function placeOverlayCard(el: HTMLElement, x: number, y: number): void {
+  const vx = Math.round(x);
+  const vy = Math.round(y);
+  const z = cardZoom(el);
   el.style.position = "absolute";
-  el.style.left = `${Math.round(x)}px`;
-  el.style.top = `${Math.round(y)}px`;
   el.style.right = "auto";
   el.style.bottom = "auto";
   el.style.transform = "none";
+  el.style.translate = "none";
+  el.dataset.vx = String(vx);
+  el.dataset.vy = String(vy);
+  el.style.left = `${(vx / z).toFixed(2)}px`;
+  el.style.top = `${(vy / z).toFixed(2)}px`;
+  if (z !== 1) {
+    const r = el.getBoundingClientRect();
+    if (r.width > 0 && (Math.abs(r.left - vx) > 2 || Math.abs(r.top - vy) > 2)) {
+      el.style.left = `${vx}px`;
+      el.style.top = `${vy}px`;
+    }
+  }
 }
 
 function cardBox(el: HTMLElement): OverlayBox {
-  const w = el.offsetWidth || 220;
-  const h = el.offsetHeight || 88;
+  const rect = el.getBoundingClientRect();
+  if (rect.width > 0 && rect.height > 0) return { x: rect.left, y: rect.top, w: rect.width, h: rect.height };
+  const z = cardZoom(el);
+  const w = (el.offsetWidth || 220) * z;
+  const h = (el.offsetHeight || 88) * z;
+  const vx = Number.parseFloat(el.dataset.vx || "");
+  const vy = Number.parseFloat(el.dataset.vy || "");
+  if (Number.isFinite(vx) && Number.isFinite(vy)) return { x: vx, y: vy, w, h };
   const x = Number.parseFloat(el.style.left);
   const y = Number.parseFloat(el.style.top);
-  if (Number.isFinite(x) && Number.isFinite(y)) return { x, y, w, h };
-  const rect = el.getBoundingClientRect();
-  return { x: rect.left, y: rect.top, w: rect.width || w, h: rect.height || h };
+  return { x: Number.isFinite(x) ? x * z : 0, y: Number.isFinite(y) ? y * z : 0, w, h };
+}
+
+/** Changes a card's zoom keeping its visual top-left corner where it was. `null` = default. */
+function setCardScale(el: HTMLElement, scale: number | null): void {
+  const placed = Boolean(el.style.left && el.style.top);
+  const before = placed ? cardBox(el) : null;
+  if (scale === null) {
+    delete el.dataset.scale;
+    (el.style as ZoomStyle).zoom = "";
+  } else {
+    const clamped = Math.max(0.6, Math.min(1.6, Number(scale.toFixed(2))));
+    el.dataset.scale = String(clamped);
+    (el.style as ZoomStyle).zoom = String(clamped);
+  }
+  if (before) placeOverlayCard(el, before.x, before.y);
 }
 
 function boxesOverlap(a: OverlayBox, b: OverlayBox): boolean {
@@ -3829,14 +3891,16 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
 
   const saveFloatPositions = () => {
     if (!floatHost) return;
-    const positions: Record<string, { left?: string; top?: string; scale?: number }> = {};
+    const positions: Record<string, { left?: string; top?: string; scale?: number; v?: number }> = {};
     overlayCards(floatHost).forEach((w) => {
       const id = w.dataset.widget || w.id;
       if (!id) return;
       const scaleVal = w.dataset.scale ? Number.parseFloat(w.dataset.scale) : undefined;
-      if ((w.style.left && w.style.top) || (scaleVal && Number.isFinite(scaleVal))) {
+      const placed = Boolean(w.style.left && w.style.top);
+      const box = placed ? cardBox(w) : null;
+      if (box || (scaleVal && Number.isFinite(scaleVal))) {
         positions[id] = {
-          ...(w.style.left && w.style.top ? { left: w.style.left, top: w.style.top } : {}),
+          ...(box ? { left: `${Math.round(box.x)}px`, top: `${Math.round(box.y)}px`, v: 2 } : {}),
           ...(scaleVal && Number.isFinite(scaleVal) ? { scale: scaleVal } : {}),
         };
       }
@@ -3849,19 +3913,21 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
     try {
       const raw = localStorage.getItem("mmt_float_hud_positions");
       if (!raw) return;
-      const pos = JSON.parse(raw) as Record<string, { left?: string; top?: string; scale?: number }>;
+      const pos = JSON.parse(raw) as Record<string, { left?: string; top?: string; scale?: number; v?: number }>;
       for (const [id, coord] of Object.entries(pos)) {
         const el = floatHost.querySelector<HTMLElement>(`[data-widget="${id}"]`);
         if (!el || el.closest("#floatHudChrome, #floatWidgetToggleBar, #floatLayersControlPanel")) continue;
-        const rawLeft = Number.parseFloat(coord.left || "");
-        const rawTop = Number.parseFloat(coord.top || "");
-        if (coord.left && coord.top && Number.isFinite(rawLeft) && Number.isFinite(rawTop)) {
-          placeOverlayCard(el, rawLeft, rawTop);
-        }
         if (typeof coord.scale === "number" && Number.isFinite(coord.scale)) {
           const clamped = Math.max(0.6, Math.min(1.6, coord.scale));
           el.dataset.scale = String(clamped);
           (el.style as CSSStyleDeclaration & { zoom?: string }).zoom = String(clamped);
+        }
+        const rawLeft = Number.parseFloat(coord.left || "");
+        const rawTop = Number.parseFloat(coord.top || "");
+        if (coord.left && coord.top && Number.isFinite(rawLeft) && Number.isFinite(rawTop)) {
+          // v2 stores visual px; older saves stored the raw CSS left/top (scaled by zoom).
+          const z = coord.v === 2 ? 1 : cardZoom(el);
+          placeOverlayCard(el, rawLeft * z, rawTop * z);
         }
       }
     } catch {
@@ -3927,8 +3993,135 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
     nudgeOverlayRepaint();
   };
 
+  // t343: Auto-colocar + fine tuning (X / Y / escala) from the overlay layers panel.
+  let fineSelected: HTMLElement | null = null;
+  const fineSelect = document.getElementById("lcpFineWidget") as HTMLSelectElement | null;
+  const fineX = document.getElementById("lcpFineX") as HTMLInputElement | null;
+  const fineY = document.getElementById("lcpFineY") as HTMLInputElement | null;
+  const fineScale = document.getElementById("lcpFineScale") as HTMLInputElement | null;
+  const fineArea = document.getElementById("lcpFineArea");
+
+  function fineCards(): HTMLElement[] {
+    if (!floatHost) return [];
+    return overlayCards(floatHost).filter((el) => el.isConnected && Boolean(el.dataset.widget));
+  }
+
+  function refreshFinePanel(): void {
+    if (!fineSelect) return;
+    const cards = fineCards();
+    const ids = cards.map((el) => el.dataset.widget || "");
+    const current = fineSelected?.dataset.widget || fineSelect.value || ids[0] || "";
+    const sig = ids.join("|");
+    if (fineSelect.dataset.sig !== sig) {
+      fineSelect.dataset.sig = sig;
+      fineSelect.innerHTML = "";
+      for (const id of Array.from(new Set(ids))) {
+        const opt = document.createElement("option");
+        opt.value = id;
+        opt.textContent = id.replace(/([A-Z])/g, " $1");
+        fineSelect.appendChild(opt);
+      }
+    }
+    if (current) fineSelect.value = current;
+    fineSelected = cards.find((el) => el.dataset.widget === fineSelect.value && !el.hidden) ?? cards.find((el) => el.dataset.widget === fineSelect.value) ?? null;
+    if (!fineSelected) return;
+    const box = cardBox(fineSelected);
+    if (fineX && document.activeElement !== fineX) fineX.value = String(Math.round(box.x));
+    if (fineY && document.activeElement !== fineY) fineY.value = String(Math.round(box.y));
+    if (fineScale && document.activeElement !== fineScale) fineScale.value = String(Math.round(cardZoom(fineSelected) * 100));
+  }
+
+  function selectFineWidget(el: HTMLElement): void {
+    fineSelected = el;
+    if (fineSelect && el.dataset.widget) fineSelect.value = el.dataset.widget;
+    refreshFinePanel();
+  }
+
+  const applyFineInputs = async () => {
+    const el = fineSelected;
+    if (!el) return;
+    const scalePct = Number(fineScale?.value);
+    if (Number.isFinite(scalePct) && scalePct > 0 && Math.abs(scalePct / 100 - cardZoom(el)) > 0.004) {
+      setCardScale(el, scalePct / 100);
+    }
+    const x = Number(fineX?.value);
+    const y = Number(fineY?.value);
+    if (Number.isFinite(x) && Number.isFinite(y)) {
+      const area = await readOverlayWorkRect();
+      const point = clampToWork({ x, y }, cardBox(el), area);
+      placeOverlayCard(el, point.x, point.y);
+    }
+    saveFloatPositions();
+    nudgeOverlayRepaint();
+    refreshFinePanel();
+  };
+
+  const resetFineWidget = async () => {
+    const el = fineSelected;
+    if (!el || !floatHost) return;
+    setCardScale(el, null);
+    const area = await readOverlayWorkRect();
+    const others = overlayCards(floatHost).filter((o) => o !== el && !o.hidden).map((o) => cardBox(o));
+    const index = Math.max(0, overlayCards(floatHost).indexOf(el));
+    const box = cardBox(el);
+    const point = freeOverlayPoint(el.dataset.widget || "", area, index, box, others);
+    placeOverlayCard(el, point.x, point.y);
+    saveFloatPositions();
+    nudgeOverlayRepaint();
+    refreshFinePanel();
+  };
+
+  const autoPlaceVisible = async () => {
+    if (!floatHost) return;
+    const area = await readOverlayWorkRect();
+    const cards = overlayCards(floatHost).filter((el) => !el.hidden && el.isConnected && el.getBoundingClientRect().width > 0);
+    const items = cards.map((el) => {
+      const b = cardBox(el);
+      return { id: el.dataset.widget || el.id, w: b.w, h: b.h };
+    });
+    const points = computeAutoPlacement(items, area);
+    cards.forEach((el, i) => {
+      const p = points[i];
+      if (p) placeOverlayCard(el, p.x, p.y);
+    });
+    try { localStorage.removeItem("mmt_auto_place_pending"); } catch {}
+    saveFloatPositions();
+    nudgeOverlayRepaint();
+    refreshFinePanel();
+  };
+
+  const paintFineArea = async () => {
+    if (!fineArea) return;
+    const area = await readOverlayWorkRect();
+    const scale = window.devicePixelRatio || 1;
+    fineArea.textContent = `${Math.round(area.w)}×${Math.round(area.h)} · ${Math.round(scale * 100)}%`;
+  };
+
+  fineSelect?.addEventListener("change", () => {
+    fineSelected = null;
+    refreshFinePanel();
+  });
+  for (const input of [fineX, fineY, fineScale]) {
+    input?.addEventListener("change", () => void applyFineInputs());
+    input?.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter") void applyFineInputs();
+    });
+  }
+  document.getElementById("lcpFineReset")?.addEventListener("click", () => void resetFineWidget());
+  document.getElementById("lcpAutoPlace")?.addEventListener("click", () => void autoPlaceVisible());
+  document.getElementById("btnFloatAutoPlace")?.addEventListener("click", () => void autoPlaceVisible());
+  document.getElementById("lcpResetAll")?.addEventListener("click", () => {
+    document.getElementById("btnFloatResetLayout")?.click();
+  });
+  floatHost?.addEventListener("pointerdown", (ev) => {
+    if (!floatEditMode) return;
+    const target = ev.target instanceof Element ? ev.target.closest<HTMLElement>(".mmt-float-widget, .mmt-trackmap-clean, #floatSteeringWheelCard") : null;
+    if (target && target.dataset.widget) selectFineWidget(target);
+  }, true);
+
   window.addEventListener("resize", () => {
     void validateFloatPositions();
+    void paintFineArea();
   });
 
   const toggleBar = document.getElementById("floatWidgetToggleBar");
@@ -3974,6 +4167,8 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
       if (chromeEl) chromeEl.hidden = false;
       if (layersEl) layersEl.hidden = false;
       if (reopenEl) reopenEl.hidden = true;
+      refreshFinePanel();
+      void paintFineArea();
     } else {
       if (layersEl) layersEl.hidden = true;
     }
@@ -4058,6 +4253,9 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
         await listen("mmt-overlay-repaint", () => {
           nudgeOverlayRepaint();
         });
+        await listen("mmt-auto-place", () => {
+          void autoPlaceVisible();
+        });
         await listen<number>("mmt-setup-updated", (ev) => {
           const count = Number(ev.payload || 1);
           const host = document.getElementById("floatingOverlayHost");
@@ -4110,10 +4308,9 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
         e.preventDefault();
         const current = w.dataset.scale ? Number.parseFloat(w.dataset.scale) : 1;
         const delta = e.deltaY < 0 ? 0.06 : -0.06;
-        const next = Math.max(0.6, Math.min(1.6, Number((current + delta).toFixed(2))));
-        w.dataset.scale = String(next);
-        (w.style as CSSStyleDeclaration & { zoom?: string }).zoom = String(next);
+        setCardScale(w, current + delta);
         saveFloatPositions();
+        refreshFinePanel();
       }, { passive: false });
 
       // Inject bottom-right resize handle (70%-130%) & floating coordinate tooltip (Prompt 141)
@@ -4146,9 +4343,7 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
           const startRx = ev.clientX;
           const startScale = w.dataset.scale ? Number.parseFloat(w.dataset.scale) : 1;
           const onResMove = (mv: MouseEvent) => {
-            const next = Math.max(0.7, Math.min(1.3, Number((startScale + (mv.clientX - startRx) / 220).toFixed(2))));
-            w.dataset.scale = String(next);
-            (w.style as CSSStyleDeclaration & { zoom?: string }).zoom = String(next);
+            setCardScale(w, Math.max(0.7, Math.min(1.3, startScale + (mv.clientX - startRx) / 220)));
             showCoordTip(w);
           };
           const onResUp = () => {
@@ -4156,6 +4351,7 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
             document.removeEventListener("mouseup", onResUp);
             if (coordTip) coordTip.hidden = true;
             saveFloatPositions();
+            refreshFinePanel();
           };
           document.addEventListener("mousemove", onResMove);
           document.addEventListener("mouseup", onResUp);
@@ -4185,7 +4381,7 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
             if (ev.pointerId !== e.pointerId) return;
             let nx = Math.round((initLeft + (ev.clientX - originX)) / 8) * 8;
             let ny = Math.round((initTop + (ev.clientY - originY)) / 8) * 8;
-            const centerX = Math.round((window.innerWidth - w.offsetWidth) / 2);
+            const centerX = Math.round((window.innerWidth - w.getBoundingClientRect().width) / 2);
             if (Math.abs(nx - centerX) <= 12) nx = centerX;
             placeOverlayCard(w, nx, ny);
             showCoordTip(w);
@@ -4197,7 +4393,8 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
             handle.removeEventListener("pointercancel", onUp);
             w.style.zIndex = "10";
             if (coordTip) coordTip.hidden = true;
-            void settleCard(w);
+            selectFineWidget(w);
+            void settleCard(w).then(() => refreshFinePanel());
           };
           handle.addEventListener("pointermove", onMove);
           handle.addEventListener("pointerup", onUp);
@@ -4211,7 +4408,11 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
   const layoutReady = (async () => {
     restoreFloatPositions();
     await validateFloatPositions();
+    if (isHudOverlayWindow() && localStorage.getItem("mmt_auto_place_pending") === "1") {
+      await autoPlaceVisible();
+    }
     nudgeOverlayRepaint();
+    refreshFinePanel();
   })();
   (window as Window & { __MMT_OVERLAY_LAYOUT__?: Promise<void> }).__MMT_OVERLAY_LAYOUT__ = layoutReady;
 }
@@ -4997,6 +5198,8 @@ function safeRenderWidget(el: HTMLElement | null, fn: () => void): void {
       vis.applyElementVisibility(document.getElementById("floatWaveformCard"), floatEditMode || waveShow);
       vis.applyElementVisibility(document.getElementById("floatClusterCard"), floatEditMode || (cockpitVisible && !disabledWidgets.has("cluster")));
       vis.applyElementVisibility(document.getElementById("floatShiftLightsRow"), floatEditMode || (cockpitVisible && !disabledWidgets.has("lights")));
+      // t342: per-widget session rules (Qualy / first 2 Qualy laps / race lap 1). Never while F9 or Forzar visible.
+      applySessionHideRules(irsdkState, floatEditMode || forceVisible || document.documentElement.classList.contains("overlay-editing"));
 
       // Prompt 203: Automatic Replay Safe Zones (top >= 92px, bottom >= 140px)
       const safeActive = isReplayMode && !floatEditMode;

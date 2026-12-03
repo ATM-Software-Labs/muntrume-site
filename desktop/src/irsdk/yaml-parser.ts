@@ -110,6 +110,7 @@ export function parseSessionInfoYaml(yamlText: string, updateNum: number = 0): S
   let currentDriver: Partial<Driver> | null = null;
   let sessionType = "Practice";
   let sessionNum = 0;
+  const sessionTypes: Record<number, string> = {};
   const sectors: Array<{ sectorNum: number; startPct: number }> = [];
   let currentSectorNum: number | null = null;
   const sessionResults: Record<number, Record<number, SessionResultPosition>> = {};
@@ -280,6 +281,7 @@ export function parseSessionInfoYaml(yamlText: string, updateNum: number = 0): S
         sessionNum = currentSessNum;
       } else if (trimmed.startsWith("SessionType:")) {
         sessionType = sanitizeYamlString(trimmed.slice(12));
+        sessionTypes[currentSessNum] = sessionType;
       } else if (trimmed.startsWith("ResultsPositions:")) {
         commitResult();
         inResultsPositions = true;
@@ -331,6 +333,7 @@ export function parseSessionInfoYaml(yamlText: string, updateNum: number = 0): S
     },
     sessionType,
     sessionNum,
+    sessionTypes,
     sessionResults,
     sectors: sectors.length > 0 ? sectors : undefined,
   };
