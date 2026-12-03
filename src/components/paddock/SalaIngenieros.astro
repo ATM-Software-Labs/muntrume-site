@@ -11,17 +11,45 @@ const next = encodeURIComponent("/paddock/sala/");
       <p class="sala__kicker">Área privada</p>
       <h2 id="salaTitle">Sala de ingenieros</h2>
     </div>
-    <p id="paddockLive" class="paddock-live" data-state="off">sin conexión en vivo</p>
+    <p id="paddockLive" class="paddock-live" data-state="off" role="status">sin conexión en vivo</p>
   </header>
 
-  <ul class="sala__helmets" aria-label="Presencia del equipo">
-    {PILOTOS.map((pilot) => (
-      <li data-presence={pilot.slug} data-online="0">
-        <DriverHelmet slug={pilot.slug} name={pilot.fullName} />
-        <span>{pilot.fullName}</span>
-      </li>
-    ))}
-  </ul>
+  <nav class="sala__quick" aria-label="Accesos rápidos">
+    <a class="focus-ring" href="/setup-builder/">Setup Builder</a>
+    <a class="focus-ring" href="/garage/">Garage</a>
+    <a class="focus-ring" href="/calendar/">Calendario</a>
+  </nav>
+
+  <div class="sala__team">
+    <ul class="sala__helmets" aria-label="Presencia del equipo. Pulsa un casco para filtrar por piloto">
+      {PILOTOS.map((pilot) => (
+        <li data-presence={pilot.slug} data-online="0">
+          <button
+            type="button"
+            class="sala__pilot focus-ring"
+            data-pilot={pilot.slug}
+            data-name={pilot.fullName}
+            data-role={pilot.role || ""}
+            data-dorsal={pilot.dorsal || ""}
+            aria-pressed="false"
+            aria-describedby={`tip-${pilot.slug}`}
+          >
+            <DriverHelmet slug={pilot.slug} name={pilot.fullName} />
+            <span class="sala__pname">{pilot.fullName}</span>
+            <span class="sala__presence"><i aria-hidden="true"></i><span data-presence-label>sin conexión</span></span>
+          </button>
+          <span class="sala__tip" role="tooltip" id={`tip-${pilot.slug}`}>
+            <b>{pilot.role || "—"}</b>
+            <span>Dorsal {pilot.dorsal || "—"}</span>
+          </span>
+        </li>
+      ))}
+    </ul>
+    <div class="sala__filter">
+      <button type="button" id="salaAll" class="sala__chip focus-ring" aria-pressed="true">Todos</button>
+      <p id="salaPilotDetail" aria-live="polite">Mostrando todo el equipo.</p>
+    </div>
+  </div>
 
   <div id="paddockGate" class="sala__gate">
     <p>Esta sala es para pilotos con sesión. Los archivos .sto siguen en el Garage, detrás del inicio de sesión.</p>
@@ -32,30 +60,35 @@ const next = encodeURIComponent("/paddock/sala/");
     <section aria-labelledby="liveSetupsTitle">
       <h3 id="liveSetupsTitle">Setups en vivo</h3>
       <ul id="paddockSetups" class="sala__feed" aria-live="polite">
-        <li data-empty>Sin avisos de setup todavía.</li>
+        <li data-empty><strong>Sin avisos de setup todavía</strong><span>Aparecerán aquí cuando alguien comparta un setup con la sala conectada.</span></li>
       </ul>
     </section>
     <aside class="sala__side">
-      <section aria-labelledby="estadoTitle">
+      <section aria-labelledby="estadoTitle" class="sala__card">
         <h3 id="estadoTitle">Estado</h3>
         <dl>
           <div>
             <dt>Servidor</dt>
-            <dd id="paddockServer">sin conexión en vivo</dd>
+            <dd id="paddockServer" data-tone="off">sin conexión</dd>
           </div>
           <div>
             <dt>Telemetría</dt>
-            <dd id="paddockTelemetry">sin conexión en vivo</dd>
+            <dd id="paddockTelemetry" data-tone="off">sin conexión</dd>
           </div>
         </dl>
+        <p id="paddockStatusHelp" class="sala__help"></p>
+        <button type="button" id="paddockRetry" class="sala__mini focus-ring" hidden>Reintentar</button>
       </section>
-      <form id="paddockNoteForm" aria-labelledby="notasTitle">
-        <h3 id="notasTitle">Notas de sesión</h3>
-        <label for="paddockNoteInput">Nota para la sala (280 caracteres)</label>
-        <textarea id="paddockNoteInput" name="text" maxlength="280" rows="4"></textarea>
-        <button type="submit" class="sala__go focus-ring">Enviar nota</button>
-        <p id="paddockNoteStatus" role="status"></p>
-      </form>
+      <section aria-labelledby="notasTitle" class="sala__card">
+        <h3 id="notasTitle">Notas de sesión <span id="paddockNotesCount" class="sala__count"></span></h3>
+        <ul id="paddockNotes" class="sala__feed sala__feed--notes" aria-live="polite"></ul>
+        <form id="paddockNoteForm" aria-label="Enviar nota a la sala">
+          <label for="paddockNoteInput">Nota para la sala (280 caracteres)</label>
+          <textarea id="paddockNoteInput" name="text" maxlength="280" rows="3"></textarea>
+          <button type="submit" class="sala__go focus-ring">Enviar nota</button>
+          <p id="paddockNoteStatus" role="status"></p>
+        </form>
+      </section>
     </aside>
   </div>
 </section>
@@ -75,8 +108,8 @@ const next = encodeURIComponent("/paddock/sala/");
     background: var(--r-bg);
     color: var(--r-text);
   }
-  .sala__head,
-  .sala__helmets {
+  .sala :global(*) { box-sizing: border-box; }
+  .sala__head {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -92,6 +125,7 @@ const next = encodeURIComponent("/paddock/sala/");
   }
   .sala h2,
   .sala h3 { margin: 0; }
+  .sala h3 { display: flex; align-items: center; gap: 8px; font-size: 15px; }
   .paddock-live {
     margin: 0;
     min-height: 28px;
@@ -99,43 +133,121 @@ const next = encodeURIComponent("/paddock/sala/");
     border-radius: 999px;
     border: 1px solid var(--r-line);
     font: 700 12px/1.4 ui-monospace, monospace;
+    transition: color 0.25s, border-color 0.25s;
   }
-  .paddock-live[data-state="live"] { color: var(--r-accent); }
-  .paddock-live[data-state="retry"] { color: #b45309; }
+  .paddock-live[data-state="live"] { color: var(--r-accent); border-color: var(--r-accent); }
+  .paddock-live[data-state="retry"] { color: #b45309; border-color: #b45309; }
   .paddock-live[data-state="off"] { color: var(--r-muted); }
+
+  /* accesos rápidos */
+  .sala__quick { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sala__quick a,
+  .sala__chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--r-line);
+    background: var(--r-surface);
+    color: var(--r-text);
+    font: 600 13px/1 ui-sans-serif, system-ui, sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s, transform 0.2s, background 0.2s;
+  }
+  .sala__quick a:hover,
+  .sala__chip:hover { border-color: var(--r-accent); color: var(--r-accent); transform: translateY(-1px); }
+  .sala__chip[aria-pressed="true"] { background: var(--r-accent); border-color: var(--r-accent); color: var(--r-accent-ink); }
+
+  /* cascos */
+  .sala__team { display: grid; gap: 10px; }
   .sala__helmets {
     list-style: none;
     margin: 0;
     padding: 0;
-    justify-content: flex-start;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
   }
-  .sala__helmets li {
+  .sala__helmets li { position: relative; }
+  .sala__pilot {
     display: grid;
     justify-items: center;
+    align-content: start;
     gap: 4px;
-    width: 112px;
-    min-height: 148px;
+    width: 124px;
+    min-height: 168px;
+    padding: 10px 6px;
+    border-radius: 14px;
+    border: 1px solid transparent;
+    background: transparent;
     color: var(--r-muted);
     font: 600 12px/1.3 ui-sans-serif, system-ui, sans-serif;
     text-align: center;
+    cursor: pointer;
+    transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.2s, background 0.2s, color 0.2s;
   }
-  .sala__helmets li[data-online="1"] { color: var(--r-accent); }
+  .sala__pilot:hover { transform: translateY(-3px); border-color: var(--r-line); background: var(--r-surface); }
+  .sala__pilot[aria-pressed="true"] { border-color: var(--r-accent); background: var(--r-surface); color: var(--r-text); }
+  .sala__helmets li[data-online="1"] .sala__pilot { color: var(--r-accent); }
+  .sala__helmets li[data-online="1"] .sala__pilot[aria-pressed="true"] { color: var(--r-text); }
   .sala__helmets :global(.driver-helmet) {
     width: 84px;
     height: auto;
+    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
+  .sala__pilot:hover :global(.driver-helmet),
+  .sala__pilot[aria-pressed="true"] :global(.driver-helmet) { transform: scale(1.06); }
+  .sala__pname { color: var(--r-text); }
+  .sala__presence { display: inline-flex; align-items: center; gap: 5px; font: 600 11px/1 ui-monospace, monospace; color: var(--r-muted); }
+  .sala__presence i { width: 7px; height: 7px; border-radius: 50%; background: var(--r-muted); }
+  .sala__helmets li[data-online="1"] .sala__presence { color: var(--r-accent); }
+  .sala__helmets li[data-online="1"] .sala__presence i { background: var(--r-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--r-accent) 25%, transparent); }
+  .sala__tip {
+    position: absolute;
+    z-index: 5;
+    left: 50%;
+    top: 4px;
+    transform: translate(-50%, -100%) translateY(4px);
+    display: grid;
+    gap: 2px;
+    min-width: 150px;
+    max-width: 220px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--r-accent);
+    background: var(--r-surface);
+    color: var(--r-text);
+    font: 500 12px/1.35 ui-sans-serif, system-ui, sans-serif;
+    text-align: center;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.18s, transform 0.18s, visibility 0.18s;
+  }
+  .sala__tip b { font-weight: 700; }
+  .sala__tip span { color: var(--r-muted); font-family: ui-monospace, monospace; }
+  .sala__helmets li:hover .sala__tip,
+  .sala__helmets li:focus-within .sala__tip { opacity: 1; visibility: visible; transform: translate(-50%, -100%) translateY(0); }
+  .sala__filter { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .sala__filter p { margin: 0; color: var(--r-muted); font-size: 13px; }
+
+  /* sala */
   .sala__gate,
   .sala__side,
-  .sala__grid section {
-    display: grid;
-    gap: 8px;
-  }
-  .sala__grid {
-    display: grid;
-    gap: 16px;
-  }
+  .sala__grid section { display: grid; gap: 8px; align-content: start; }
+  .sala__grid { display: grid; gap: 16px; }
   @media (min-width: 900px) {
-    .sala__grid { grid-template-columns: minmax(0, 1.4fr) minmax(260px, 0.8fr); }
+    .sala__grid { grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.8fr); }
+  }
+  .sala__side { gap: 16px; }
+  .sala__gate,
+  .sala__card {
+    padding: 12px;
+    border: 1px solid var(--r-line);
+    border-radius: 12px;
+    background: var(--r-surface);
   }
   .sala__feed {
     list-style: none;
@@ -144,27 +256,61 @@ const next = encodeURIComponent("/paddock/sala/");
     display: grid;
     gap: 8px;
     min-height: 88px;
+    align-content: start;
   }
-  .sala__feed li,
-  .sala__gate,
-  .sala__side {
+  .sala__feed--notes { min-height: 0; max-height: 340px; overflow-y: auto; }
+  .sala__feed :global(li) {
     padding: 12px;
     border: 1px solid var(--r-line);
     border-radius: 12px;
-    background: var(--r-surface);
+    background: var(--r-bg);
+    animation: sala-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
+  .sala__feed :global(li[data-empty]) { display: grid; gap: 4px; border-style: dashed; }
+  .sala__feed :global(li[data-empty] span),
+  .sala__feed :global(li[data-filter-note]) { color: var(--r-muted); font-size: 13px; }
+  .sala__feed :global(li[data-filter-note]) { border-style: dashed; }
+  .sala__feed :global(.sala-item) { display: grid; gap: 6px; }
+  .sala__feed :global(.sala-item__text) { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+  .sala__feed :global(.sala-item__meta) {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 12px;
+    color: var(--r-muted);
+    font: 600 11px/1.3 ui-monospace, monospace;
+  }
+  .sala__feed :global(.sala-item__meta .is-muted) { opacity: 0.75; }
+  .sala__feed :global(.sala-item__actions) { display: flex; gap: 6px; }
+  @keyframes sala-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .sala dl { display: grid; gap: 8px; margin: 0; }
+  .sala dt { color: var(--r-muted); font: 600 11px/1.2 ui-monospace, monospace; text-transform: uppercase; }
+  .sala dd { margin: 2px 0 0; font-weight: 600; }
+  .sala dd[data-tone="ok"] { color: var(--r-accent); }
+  .sala dd[data-tone="wait"] { color: var(--r-text); }
+  .sala dd[data-tone="off"],
+  .sala dd[data-tone="stale"] { color: var(--r-muted); }
+  .sala__help { margin: 0; color: var(--r-muted); font-size: 13px; line-height: 1.45; }
+  .sala__count { color: var(--r-muted); font: 600 12px/1 ui-monospace, monospace; }
+  .sala__count:empty { display: none; }
+
   .sala label { font: 600 12px/1.3 ui-sans-serif, system-ui, sans-serif; }
+  .sala form { display: grid; gap: 8px; margin-top: 4px; }
+  .sala form p { margin: 0; color: var(--r-muted); font-size: 13px; }
   .sala textarea {
     width: 100%;
-    box-sizing: border-box;
-    min-height: 96px;
+    min-height: 80px;
     border-radius: 10px;
     border: 1px solid var(--r-line);
     background: var(--r-bg);
     color: var(--r-text);
     padding: 8px 10px;
     resize: vertical;
+    transition: border-color 0.2s;
   }
+  .sala textarea:focus { border-color: var(--r-accent); outline: none; }
   .sala__go {
     display: inline-flex;
     align-items: center;
@@ -179,8 +325,25 @@ const next = encodeURIComponent("/paddock/sala/");
     border: 0;
     cursor: pointer;
     width: fit-content;
+    transition: transform 0.2s, filter 0.2s;
   }
-  .sala dl { display: grid; gap: 8px; margin: 0; }
-  .sala dt { color: var(--r-muted); font: 600 11px/1.2 ui-monospace, monospace; text-transform: uppercase; }
-  .sala dd { margin: 2px 0 0; }
+  .sala__go:hover { transform: translateY(-1px); filter: brightness(1.08); }
+  .sala :global(.sala__mini) {
+    min-height: 32px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid var(--r-line);
+    background: transparent;
+    color: var(--r-text);
+    font: 600 12px/1 ui-sans-serif, system-ui, sans-serif;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .sala__card > :global(.sala__mini) { width: fit-content; }
+  .sala :global(.sala__mini:hover) { border-color: var(--r-accent); color: var(--r-accent); }
+  .sala :global(.sala__mini--danger:hover) { border-color: #dc2626; color: #dc2626; }
+  @media (prefers-reduced-motion: reduce) {
+    .sala *,
+    .sala :global(*) { animation: none !important; transition: none !important; }
+  }
 </style>
