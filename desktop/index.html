@@ -5,6 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark light" />
     <title>MMT Sync · Muntrume Motorsport</title>
+    <style id="mmt-overlay-window">
+      html.overlay-mode,
+      html.overlay-mode body,
+      html.overlay-mode #floatingOverlayHost,
+      html.overlay-mode #mainAppWrapper {
+        background: rgba(0, 0, 0, 0) !important;
+        background-color: rgba(0, 0, 0, 0) !important;
+        background-image: none !important;
+        box-shadow: none !important;
+        transition: none !important;
+        animation: none !important;
+      }
+      html.overlay-mode #mainAppWrapper { display: none !important; }
+      html.overlay-mode #floatingOverlayHost,
+      html.overlay-mode #floatingOverlayHost[hidden] { display: block !important; }
+    </style>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="alternate icon" href="./icon.png" />
     <script src="./theme-init.js"></script>
@@ -2241,7 +2257,7 @@
 
       <!-- Top control pill (auto-hidden when IsOnTrack === true unless editing via F9 / Ctrl+E) -->
       <div id="floatHudChrome" hidden class="fixed top-2 left-1/2 -translate-x-1/2 z-40 flex items-center justify-center gap-2 pointer-events-auto">
-        <div data-tauri-drag-region class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/92 border border-white/15 cursor-move shadow-2xl">
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/92 border border-white/15">
           <img src="./favicon.svg" width="18" height="18" alt="MMT" class="h-4 w-4 rounded pointer-events-none" />
           <span class="font-display font-extrabold text-[11px] text-white uppercase tracking-wider pointer-events-none">MMT HUD</span>
         </div>
