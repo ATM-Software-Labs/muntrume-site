@@ -197,8 +197,12 @@ async function rcAdminFetch(path, body = {}) {
     secureAdminLogout("invalid_token");
     throw new Error(data.error || "Sesión caducada. Vuelve a iniciar sesión.");
   }
-  if (!res.ok || data.success === false) {
-    throw new Error(data.error || `Error HTTP ${res.status}`);
+  if (!res.ok || data.success === false || (data.ok === false && data.success !== true)) {
+    const base = data.error || data.email_error || `Error HTTP ${res.status}`;
+    const extra = [];
+    if (data.provider) extra.push(String(data.provider));
+    if (data.status) extra.push(`HTTP ${data.status}`);
+    throw new Error(extra.length ? `${base} (${extra.join(" ")})` : base);
   }
   return data;
 }
@@ -344,7 +348,10 @@ async function refreshRaceControlData() {
           has_password: Boolean(dbM.has_password),
           has_setup_access: dbM.has_setup_access != null ? Boolean(dbM.has_setup_access) : ["admin", "team_driver", "driver", "pilot", "academy", "engineer"].includes(roleKey),
           last_login_at: dbM.last_login_at || null,
-          created_at: dbM.created_at || new Date().toISOString()
+          created_at: dbM.created_at || new Date().toISOString(),
+          reset_emails_sent: Number(dbM.reset_emails_sent) || 0,
+          last_email_at: dbM.last_email_at || null,
+          last_email_status: dbM.last_email_status || ""
         });
       });
     }
@@ -523,6 +530,73 @@ function filterDirectory(mode) {
   renderDirectoryTable();
 }
 
+const RC_LICENSE_CATEGORY = {
+  sports_car: "Sports Car",
+  formula_car: "Formula Car",
+  oval: "Oval",
+  dirt_road: "Dirt Road",
+  dirt_oval: "Dirt Oval",
+};
+
+function resetEmailStamp(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Madrid",
+    day: "2-digit",
+    month: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(d);
+  const pick = (type) => parts.find((p) => p.type === type)?.value || "";
+  const day = pick("day");
+  const month = pick("month");
+  const hour = pick("hour");
+  const minute = pick("minute");
+  if (!day || !month) return "";
+  return `${day}/${month} ${hour}:${minute}`;
+}
+
+function resetEmailStatHtml(member) {
+  const count = Number(member?.reset_emails_sent) || 0;
+  const status = String(member?.last_email_status || "").trim();
+  const when = resetEmailStamp(member?.last_email_at);
+  if (!count && !status && !when) return "";
+  const ok = status.toLowerCase() === "ok";
+  const statusHtml = status
+    ? (ok ? rcEscape(status) : `<span class="rc-mail-stat--err">${rcEscape(status)}</span>`)
+    : "";
+  const bits = [String(count)];
+  if (statusHtml) bits.push(statusHtml);
+  if (when) bits.push(rcEscape(when));
+  return `<div class="rc-mono-sub rc-mail-stat">${bits.join(" · ")}</div>`;
+}
+
+function directoryCategoryText(member, profile) {
+  const licenses = Array.isArray(profile?.licenses) ? profile.licenses : [];
+  const primary = licenses.find((l) => l && (l.irating || l.class_label || l.category)) || null;
+  const categoryFromLic = primary?.category && RC_LICENSE_CATEGORY[primary.category]
+    ? RC_LICENSE_CATEGORY[primary.category]
+    : "";
+  const category = String(member?.car_class || "").trim() || categoryFromLic;
+  let licence = "";
+  if (primary && (primary.class_label || primary.sr != null)) {
+    const srNum = Number(primary.sr);
+    const sr = primary.sr != null && primary.sr !== "" && Number.isFinite(srNum) ? srNum.toFixed(2) : "";
+    licence = [primary.class_label, sr].filter(Boolean).join(" ");
+  } else if (profile?.license) {
+    licence = String(profile.license).trim();
+  }
+  const irNum = Number(primary?.irating ?? profile?.irating);
+  const bits = [];
+  if (category) bits.push(category);
+  if (licence) bits.push(licence);
+  if (Number.isFinite(irNum) && irNum > 0) bits.push(`${Math.round(irNum).toLocaleString("en-US")} iR`);
+  return bits.length ? bits.join(" · ") : "—";
+}
+
 function renderDirectoryTable() {
   const tbody = document.getElementById("directoryTableBody");
   if (!tbody) return;
@@ -549,9 +623,8 @@ function renderDirectoryTable() {
       : m.has_password
       ? `<span class="rc-badge rc-badge--ok">Activa</span>`
       : `<span class="rc-badge rc-badge--warn">Pendiente clave</span>`;
-    const metaSub = linkedProf?.irating
-      ? `${Number(linkedProf.irating).toLocaleString("en-US")} iR${linkedProf.license ? ` · ${linkedProf.license}` : ""}`
-      : (m.car_class || m.team || "Setup Vault");
+    const metaSub = directoryCategoryText(m, linkedProf);
+    const resetStat = resetEmailStatHtml(m);
 
     return `
       <tr>
@@ -567,7 +640,7 @@ function renderDirectoryTable() {
         <td><code>${rcEscape(m.email)}</code></td>
         <td><span class="rc-badge ${m.role === "admin" ? "rc-badge--ok" : ""}">${rcEscape(getRoleLabel(m.role))}</span></td>
         <td><div class="rc-mono-sub">${rcEscape(metaSub)}</div></td>
-        <td>${statusBadge}</td>
+        <td>${statusBadge}${resetStat}</td>
         <td class="text-right">
           <div class="rc-row-actions">
             <button type="button" class="r-btn r-btn--sm" data-email="${rcEscape(m.email)}" data-slug="${rcEscape(linkedProf?.slug || "")}" onclick="openUnifiedPilotModal({ email: this.dataset.email, slug: this.dataset.slug })">Editar</button>
@@ -1807,14 +1880,17 @@ function openRowActionMenu(btn, ev) {
     });
   });
   pop.classList.remove("hidden");
+  if (pop.parentElement !== document.body) document.body.appendChild(pop);
   btn.setAttribute("aria-expanded", "true");
   rcActiveMenuBtn = btn;
 
+  pop.style.width = "14rem";
   const rect = btn.getBoundingClientRect();
-  const popW = pop.offsetWidth || 225;
-  const popH = pop.offsetHeight || 200;
-  const left = Math.max(12, rect.right - popW);
-  const top = rect.bottom + 6 + popH > window.innerHeight - 12 ? Math.max(12, rect.top - popH - 6) : rect.bottom + 6;
+  const popW = 224;
+  const popH = pop.offsetHeight || 280;
+  const left = Math.max(8, Math.min(rect.right - popW, window.innerWidth - popW - 8));
+  const openUp = window.innerHeight - rect.bottom < popH + 12;
+  const top = openUp ? Math.max(8, rect.top - popH - 6) : rect.bottom + 6;
   pop.style.left = `${Math.round(left)}px`;
   pop.style.top = `${Math.round(top)}px`;
 }
@@ -1911,13 +1987,17 @@ async function generateDriverAccessFromBtn(btn, method = "link") {
         }
       }
     }
-    const via = data.email_provider ? ` vía ${data.email_provider}` : "";
+    const hours = Number(data.expires_hours) > 0 ? Number(data.expires_hours) : 72;
+    const providerName = data.provider || data.email_provider || "";
+    const via = providerName ? ` vía ${providerName}` : "";
+    const failedSend = shouldSendEmail && (data.ok === false || data.email_sent === false);
+    const failText = data.error || data.email_error || "El proveedor no aceptó el correo.";
     showRcNotice(
-      alwaysOpenModal ? "Enlace 72h copiado" : (data.email_sent ? `✓ Correo (${kindLbl}) enviado` : "✕ Correo no enviado"),
+      alwaysOpenModal ? "Enlace 72h copiado" : (failedSend ? "✕ Correo no enviado" : `✓ Correo (${kindLbl}) enviado`),
       alwaysOpenModal
-        ? `Enlace copiado al portapapeles para ${email}.`
-        : (data.email_sent ? `Enviado a ${email}${via}.` : `Error exacto: ${data.email_error || "Revisa la configuración de Resend/DNS."}`),
-      data.email_sent || alwaysOpenModal ? "success" : "err"
+        ? `Enlace copiado al portapapeles para ${email}. Válido ${hours} h.`
+        : (failedSend ? failText : `Enviado a ${email}${via}. El enlace caduca en ${hours} h.`),
+      failedSend ? "err" : "success"
     );
   } catch (err) {
     showRcNotice("No se pudo enviar el reset", err?.message || "Error al generar enlace.", "err");
