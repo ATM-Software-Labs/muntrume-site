@@ -348,7 +348,10 @@ async function refreshRaceControlData() {
           has_password: Boolean(dbM.has_password),
           has_setup_access: dbM.has_setup_access != null ? Boolean(dbM.has_setup_access) : ["admin", "team_driver", "driver", "pilot", "academy", "engineer"].includes(roleKey),
           last_login_at: dbM.last_login_at || null,
-          created_at: dbM.created_at || new Date().toISOString()
+          created_at: dbM.created_at || new Date().toISOString(),
+          reset_emails_sent: Number(dbM.reset_emails_sent) || 0,
+          last_email_at: dbM.last_email_at || null,
+          last_email_status: dbM.last_email_status || ""
         });
       });
     }
@@ -535,6 +538,42 @@ const RC_LICENSE_CATEGORY = {
   dirt_oval: "Dirt Oval",
 };
 
+function resetEmailStamp(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Madrid",
+    day: "2-digit",
+    month: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(d);
+  const pick = (type) => parts.find((p) => p.type === type)?.value || "";
+  const day = pick("day");
+  const month = pick("month");
+  const hour = pick("hour");
+  const minute = pick("minute");
+  if (!day || !month) return "";
+  return `${day}/${month} ${hour}:${minute}`;
+}
+
+function resetEmailStatHtml(member) {
+  const count = Number(member?.reset_emails_sent) || 0;
+  const status = String(member?.last_email_status || "").trim();
+  const when = resetEmailStamp(member?.last_email_at);
+  if (!count && !status && !when) return "";
+  const ok = status.toLowerCase() === "ok";
+  const statusHtml = status
+    ? (ok ? rcEscape(status) : `<span class="rc-mail-stat--err">${rcEscape(status)}</span>`)
+    : "";
+  const bits = [String(count)];
+  if (statusHtml) bits.push(statusHtml);
+  if (when) bits.push(rcEscape(when));
+  return `<div class="rc-mono-sub rc-mail-stat">${bits.join(" · ")}</div>`;
+}
+
 function directoryCategoryText(member, profile) {
   const licenses = Array.isArray(profile?.licenses) ? profile.licenses : [];
   const primary = licenses.find((l) => l && (l.irating || l.class_label || l.category)) || null;
@@ -585,6 +624,7 @@ function renderDirectoryTable() {
       ? `<span class="rc-badge rc-badge--ok">Activa</span>`
       : `<span class="rc-badge rc-badge--warn">Pendiente clave</span>`;
     const metaSub = directoryCategoryText(m, linkedProf);
+    const resetStat = resetEmailStatHtml(m);
 
     return `
       <tr>
@@ -600,7 +640,7 @@ function renderDirectoryTable() {
         <td><code>${rcEscape(m.email)}</code></td>
         <td><span class="rc-badge ${m.role === "admin" ? "rc-badge--ok" : ""}">${rcEscape(getRoleLabel(m.role))}</span></td>
         <td><div class="rc-mono-sub">${rcEscape(metaSub)}</div></td>
-        <td>${statusBadge}</td>
+        <td>${statusBadge}${resetStat}</td>
         <td class="text-right">
           <div class="rc-row-actions">
             <button type="button" class="r-btn r-btn--sm" data-email="${rcEscape(m.email)}" data-slug="${rcEscape(linkedProf?.slug || "")}" onclick="openUnifiedPilotModal({ email: this.dataset.email, slug: this.dataset.slug })">Editar</button>
