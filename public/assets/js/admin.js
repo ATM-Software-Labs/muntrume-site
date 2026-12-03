@@ -317,11 +317,39 @@ function switchAdminTab(tabId) {
 // ============================================================================
 // LIVE SYNC WITH CLOUDFLARE D1 & /API/DRIVERS
 // ============================================================================
+// Indicador compacto de cuota de correo: "Correos 12/100 hoy · 340/3000 mes". Ámbar si algún tramo supera el 80 %.
+async function refreshEmailQuota() {
+  const el = document.getElementById("rcEmailQuota");
+  if (!el) return;
+  try {
+    const data = await rcAdminFetch("/api/setups/admin/stats", {});
+    const q = data && data.email_quota;
+    if (!q || !q.day || !q.month) { el.hidden = true; return; }
+    const warnPct = Number(q.warn_pct) > 0 ? Number(q.warn_pct) : 80;
+    const dayPct = q.day.limit ? (q.day.used / q.day.limit) * 100 : 0;
+    const monthPct = q.month.limit ? (q.month.used / q.month.limit) * 100 : 0;
+    const warn = dayPct >= warnPct || monthPct >= warnPct;
+    const over = dayPct >= 100 || monthPct >= 100;
+    el.textContent = `Correos ${q.day.used}/${q.day.limit} hoy · ${q.month.used}/${q.month.limit} mes${warn ? " ⚠" : ""}`;
+    el.className = `rc-badge ${warn ? "rc-badge--warn" : "rc-badge--ok"}`;
+    if (warn) { el.style.color = "#fbbf24"; el.style.borderColor = "rgba(251,191,36,0.55)"; el.style.background = "rgba(251,191,36,0.12)"; }
+    else { el.style.color = ""; el.style.borderColor = ""; el.style.background = ""; }
+    const brevo = q.brevo || {};
+    el.title = (warn ? `Aviso: más del ${warnPct} % de la cuota gratuita de Resend. ` : "Cuota de correo (Resend, plan gratuito). ")
+      + (over ? (brevo.configured ? "Superada: los envíos pasan a Brevo. " : "Superada y Brevo no está configurado. ") : "")
+      + `Brevo: ${brevo.day || 0} hoy · ${brevo.month || 0} mes.`;
+    el.hidden = false;
+  } catch {
+    el.hidden = true;
+  }
+}
+
 async function refreshRaceControlData() {
   const badge = document.getElementById("rcBackendBadgeText");
   const d1Side = document.getElementById("rcSidebarD1Status");
   if (badge) badge.textContent = "Sincronizando…";
   if (!verifyAdminSession()) return;
+  refreshEmailQuota();
 
   let d1Online = false;
   try {

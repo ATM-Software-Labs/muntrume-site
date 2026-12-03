@@ -303,7 +303,10 @@ const LICENSE_CATEGORIES = [
                 <h3 class="rc-card__title">🔑 Centro Rápido de Credenciales</h3>
                 <p class="rc-muted">Selecciona el correo del piloto y ejecuta la acción en un clic.</p>
               </div>
-              <span class="rc-badge rc-badge--ok">PBKDF2 · Zero-Trust</span>
+              <div class="rc-btn-row">
+                <span id="rcEmailQuota" class="rc-badge rc-badge--ok" title="Cuota de correo (Resend, plan gratuito)" aria-live="polite" hidden></span>
+                <span class="rc-badge rc-badge--ok">PBKDF2 · Zero-Trust</span>
+              </div>
             </div>
             <div class="rc-quick-reset-bar">
               <div class="rc-quick-reset-inputs">
@@ -1316,5 +1319,5 @@ const LICENSE_CATEGORIES = [
     }
   </style>
 
-  <script is:inline src="/assets/js/admin.js?v=t331u"></script>
+  <script is:inline src="/assets/js/admin.js?v=t332u"></script>
 </Layout>
