@@ -197,6 +197,17 @@ async function rcAdminFetch(path, body = {}) {
     secureAdminLogout("invalid_token");
     throw new Error(data.error || "Sesión caducada. Vuelve a iniciar sesión.");
   }
+  if (res.status === 429 && (data.code === "cooldown" || data.error === "cooldown")) {
+    const e = new Error(`Ya hay un código activo · válido ${data.minutesLeft ?? "?"} min · reenviar en ${data.retryAfterMin ?? "?"} min`);
+    e.code = "cooldown";
+    throw e;
+  }
+  if (res.status === 429 && data.rate_limited) {
+    const ra = Number(data.retry_after) || 0;
+    const e = new Error(`Demasiados envíos (${data.rate_limited === "ip" ? "IP" : "correo"}) · reintenta en ${ra >= 120 ? Math.ceil(ra / 60) + " min" : ra + " s"}`);
+    e.code = "rate_limited";
+    throw e;
+  }
   if (!res.ok || data.success === false || (data.ok === false && data.success !== true)) {
     const base = data.error || data.email_error || `Error HTTP ${res.status}`;
     const extra = [];
@@ -317,11 +328,39 @@ function switchAdminTab(tabId) {
 // ============================================================================
 // LIVE SYNC WITH CLOUDFLARE D1 & /API/DRIVERS
 // ============================================================================
+// Indicador compacto de cuota de correo: "Correos 12/100 hoy · 340/3000 mes". Ámbar si algún tramo supera el 80 %.
+async function refreshEmailQuota() {
+  const el = document.getElementById("rcEmailQuota");
+  if (!el) return;
+  try {
+    const data = await rcAdminFetch("/api/setups/admin/stats", {});
+    const q = data && data.email_quota;
+    if (!q || !q.day || !q.month) { el.hidden = true; return; }
+    const warnPct = Number(q.warn_pct) > 0 ? Number(q.warn_pct) : 80;
+    const dayPct = q.day.limit ? (q.day.used / q.day.limit) * 100 : 0;
+    const monthPct = q.month.limit ? (q.month.used / q.month.limit) * 100 : 0;
+    const warn = dayPct >= warnPct || monthPct >= warnPct;
+    const over = dayPct >= 100 || monthPct >= 100;
+    el.textContent = `Correos ${q.day.used}/${q.day.limit} hoy · ${q.month.used}/${q.month.limit} mes${warn ? " ⚠" : ""}`;
+    el.className = `rc-badge ${warn ? "rc-badge--warn" : "rc-badge--ok"}`;
+    if (warn) { el.style.color = "#fbbf24"; el.style.borderColor = "rgba(251,191,36,0.55)"; el.style.background = "rgba(251,191,36,0.12)"; }
+    else { el.style.color = ""; el.style.borderColor = ""; el.style.background = ""; }
+    const brevo = q.brevo || {};
+    el.title = (warn ? `Aviso: más del ${warnPct} % de la cuota gratuita de Resend. ` : "Cuota de correo (Resend, plan gratuito). ")
+      + (over ? (brevo.configured ? "Superada: los envíos pasan a Brevo. " : "Superada y Brevo no está configurado. ") : "")
+      + `Brevo: ${brevo.day || 0} hoy · ${brevo.month || 0} mes.`;
+    el.hidden = false;
+  } catch {
+    el.hidden = true;
+  }
+}
+
 async function refreshRaceControlData() {
   const badge = document.getElementById("rcBackendBadgeText");
   const d1Side = document.getElementById("rcSidebarD1Status");
   if (badge) badge.textContent = "Sincronizando…";
   if (!verifyAdminSession()) return;
+  refreshEmailQuota();
 
   let d1Online = false;
   try {
@@ -1850,8 +1889,8 @@ function openRowActionMenu(btn, ev) {
   ];
   if (!isBlocked) {
     items.push(`<div class="rc-action-popover__sep"></div>`);
-    items.push(`<button type="button" class="rc-action-popover__item" data-act="reset_link" data-email="${rcEscape(member.email)}" data-name="${rcEscape(member.name)}">🔑 Enviar enlace reset (72h)</button>`);
-    items.push(`<button type="button" class="rc-action-popover__item" data-act="copy_link" data-email="${rcEscape(member.email)}" data-name="${rcEscape(member.name)}">📋 Copiar enlace (72h)</button>`);
+    items.push(`<button type="button" class="rc-action-popover__item" data-act="reset_link" data-email="${rcEscape(member.email)}" data-name="${rcEscape(member.name)}">🔑 Enviar enlace reset (30 min)</button>`);
+    items.push(`<button type="button" class="rc-action-popover__item" data-act="copy_link" data-email="${rcEscape(member.email)}" data-name="${rcEscape(member.name)}">📋 Copiar enlace (30 min)</button>`);
     items.push(`<button type="button" class="rc-action-popover__item" data-act="temp_password" data-email="${rcEscape(member.email)}" data-name="${rcEscape(member.name)}">⚡ Emitir clave temporal</button>`);
     items.push(`<button type="button" class="rc-action-popover__item" data-act="revoke" data-email="${rcEscape(member.email)}">⎋ Cerrar sesiones activas</button>`);
   }
@@ -1967,7 +2006,7 @@ async function generateDriverAccessFromBtn(btn, method = "link") {
     );
     const data = await rcAdminFetch("/api/setups/admin/resend-invite", { email, kind: "auto", send_email: shouldSendEmail });
     const secret = data.set_password_link || "";
-    const kindLbl = data.kind === "invite" ? "Bienvenida / Primer acceso 72h" : "Reset 72h";
+    const kindLbl = data.kind === "invite" ? "Bienvenida / Primer acceso 30 min" : "Reset 30 min";
     appendAuditEvent("admin", "atrumin16@gmail.com", `${kindLbl} emitido para ${email}`, data.email_sent ? "ENVIADO" : (shouldSendEmail ? "ERROR_EMAIL" : "COPIADO"));
     await refreshRaceControlData();
     if (alwaysOpenModal || !data.email_sent) {
@@ -1987,16 +2026,19 @@ async function generateDriverAccessFromBtn(btn, method = "link") {
         }
       }
     }
-    const hours = Number(data.expires_hours) > 0 ? Number(data.expires_hours) : 72;
+    const mins = Number(data.expires_minutes) > 0 ? Number(data.expires_minutes) : 30;
     const providerName = data.provider || data.email_provider || "";
     const via = providerName ? ` vía ${providerName}` : "";
+    const statusBit = data.status ? ` · HTTP ${data.status}` : "";
+    const idBit = data.messageId ? ` · id ${data.messageId}` : "";
     const failedSend = shouldSendEmail && (data.ok === false || data.email_sent === false);
     const failText = data.error || data.email_error || "El proveedor no aceptó el correo.";
+    const failMeta = [data.provider || data.email_provider || "", data.status ? `HTTP ${data.status}` : ""].filter(Boolean).join(" ");
     showRcNotice(
-      alwaysOpenModal ? "Enlace 72h copiado" : (failedSend ? "✕ Correo no enviado" : `✓ Correo (${kindLbl}) enviado`),
+      alwaysOpenModal ? "Enlace copiado" : (failedSend ? "✕ Correo no enviado" : `✓ Correo (${kindLbl}) enviado`),
       alwaysOpenModal
-        ? `Enlace copiado al portapapeles para ${email}. Válido ${hours} h.`
-        : (failedSend ? failText : `Enviado a ${email}${via}. El enlace caduca en ${hours} h.`),
+        ? `Enlace copiado al portapapeles para ${email}. Válido ${mins} min.`
+        : (failedSend ? (failMeta ? `${failText} (${failMeta})` : failText) : `Enviado a ${email}${via}${statusBit}${idBit}. El enlace caduca en ${mins} min.`),
       failedSend ? "err" : "success"
     );
   } catch (err) {
@@ -2166,9 +2208,15 @@ async function resendCredentialsEmailFromModal() {
       error: data.email_error || "No se pudo confirmar el envío.",
       pending: false,
     });
+    const providerName = data.provider || data.email_provider || "";
+    const via = providerName ? ` vía ${providerName}` : "";
+    const statusBit = data.status ? ` · HTTP ${data.status}` : "";
+    const idBit = data.messageId ? ` · id ${data.messageId}` : "";
     showRcNotice(
       data.email_sent ? "✓ Correo enviado" : "✕ Error al enviar correo",
-      data.email_sent ? `Credenciales enviadas a ${cur.email}${data.email_provider ? ` vía ${data.email_provider}` : ""}.` : (data.email_error || "Revisa Resend/DNS."),
+      data.email_sent
+        ? `Credenciales enviadas a ${cur.email}${via}${statusBit}${idBit}.`
+        : (data.email_error || data.error || "Revisa Resend/DNS."),
       data.email_sent ? "success" : "err"
     );
   } catch (err) {
