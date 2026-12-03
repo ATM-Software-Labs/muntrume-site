@@ -211,8 +211,12 @@ export function startOverlayDemand(): void {
     (ev) => {
       const target = ev.target;
       if (!(target instanceof Element)) return;
-      if (!target.closest("#btnTopReset, #btnResetLayout, #btnFloatResetLayout, #btnRestoreHudV2")) return;
+      const hit = target.closest("#btnTopReset, #btnResetLayout, #btnFloatResetLayout, #btnRestoreHudV2");
+      if (!hit) return;
       restoreAllParked();
+      // Float reset lays cards out after an async monitor read. Reparking here
+      // would hide them before that layout. The reset event remounts afterwards.
+      if (hit.id === "btnFloatResetLayout") return;
       queueMicrotask(() => mountOnlyEnabledWidgets(readDisabledWidgets()));
     },
     true,
@@ -227,7 +231,6 @@ export function startOverlayDemand(): void {
       });
       await listen("mmt-reset-positions", () => {
         restoreAllParked();
-        queueMicrotask(() => mountOnlyEnabledWidgets(readDisabledWidgets()));
       });
     })
     .catch(() => {});

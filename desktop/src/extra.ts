@@ -3523,6 +3523,177 @@ function resetWidgetPositions(): void {
 // Module-level HUD Edit Mode and Streamer Mode control (Bloque 2)
 let floatEditMode = false;
 
+type OverlayWorkRect = { x: number; y: number; w: number; h: number };
+type OverlayBox = { x: number; y: number; w: number; h: number };
+
+function overlayCards(host: HTMLElement): HTMLElement[] {
+  return Array.from(host.querySelectorAll<HTMLElement>(".mmt-float-widget, .mmt-trackmap-clean, #floatSteeringWheelCard")).filter(
+    (el) => !el.closest("#floatHudChrome, #floatWidgetToggleBar, #floatLayersControlPanel"),
+  );
+}
+
+function axis(value: { x?: number; y?: number } | null | undefined, key: "x" | "y"): number {
+  const n = value?.[key];
+  return typeof n === "number" && Number.isFinite(n) ? n : 0;
+}
+
+function span(value: { width?: number; height?: number } | null | undefined, key: "width" | "height"): number {
+  const n = value?.[key];
+  return typeof n === "number" && Number.isFinite(n) ? n : 0;
+}
+
+async function readOverlayWorkRect(): Promise<OverlayWorkRect> {
+  const fallback = (): OverlayWorkRect => ({
+    x: 8,
+    y: 8,
+    w: Math.max(320, window.innerWidth - 16),
+    h: Math.max(240, window.innerHeight - 16),
+  });
+  try {
+    const { availableMonitors, currentMonitor, primaryMonitor } = await import("@tauri-apps/api/window");
+    const monitors = await availableMonitors();
+    if (!monitors.length) return fallback();
+    const current = await currentMonitor().catch(() => null);
+    const primary = await primaryMonitor().catch(() => null);
+    const chosen = current ?? primary ?? monitors[0];
+    const scale = chosen.scaleFactor || window.devicePixelRatio || 1;
+    const monX = axis(chosen.position, "x");
+    const monY = axis(chosen.position, "y");
+    const wa = chosen.workArea;
+    const width = span(wa?.size, "width") || span(chosen.size, "width") || window.innerWidth * scale;
+    const height = span(wa?.size, "height") || span(chosen.size, "height") || window.innerHeight * scale;
+    return {
+      x: (axis(wa?.position, "x") - monX) / scale,
+      y: (axis(wa?.position, "y") - monY) / scale,
+      w: Math.max(320, width / scale),
+      h: Math.max(240, height / scale),
+    };
+  } catch {
+    return fallback();
+  }
+}
+
+function defaultOverlayPoint(id: string, area: OverlayWorkRect, index: number): { x: number; y: number } {
+  const m = 12;
+  const right = (width: number) => area.x + Math.max(m, area.w - width - m);
+  const bottom = (height: number) => area.y + Math.max(m, area.h - height - m);
+  const center = (width: number) => area.x + Math.max(m, (area.w - width) / 2);
+  switch (id) {
+    case "standings":
+      return { x: area.x + m, y: area.y + m };
+    case "relative":
+      return { x: area.x + m, y: bottom(280) };
+    case "fuel":
+      return { x: right(260), y: area.y + m };
+    case "trackmap":
+      return { x: right(188), y: area.y + 196 };
+    case "flatmap":
+      return { x: center(420), y: area.y + 8 };
+    case "radar":
+      return { x: center(220), y: bottom(240) };
+    case "inputs":
+      return { x: center(280), y: bottom(118) };
+    case "delta":
+      return { x: center(240), y: area.y + 56 };
+    case "conditions":
+      return { x: center(280), y: area.y + 220 };
+    case "pit":
+      return { x: area.x + 380, y: bottom(170) };
+    case "tires":
+      return { x: right(248), y: area.y + 348 };
+    case "traffic":
+      return { x: center(220), y: area.y + 96 };
+    case "sessionBar":
+      return { x: area.x + 460, y: area.y + 14 };
+    case "weather":
+      return { x: right(210), y: bottom(190) };
+    case "spotter":
+      return { x: center(240), y: area.y + 128 };
+    case "electronics":
+      return { x: area.x + m, y: bottom(210) };
+    case "flagMatrix":
+      return { x: center(260), y: area.y + 168 };
+    case "tachometer":
+      return { x: center(280), y: bottom(160) };
+    case "lapTimer":
+      return { x: right(200), y: area.y + 420 };
+    case "wheel":
+      return { x: center(80) + 160, y: bottom(72) };
+    default:
+      return { x: area.x + m + (index % 4) * 36, y: area.y + m + index * 28 };
+  }
+}
+
+function placeOverlayCard(el: HTMLElement, x: number, y: number): void {
+  el.style.position = "absolute";
+  el.style.left = `${Math.round(x)}px`;
+  el.style.top = `${Math.round(y)}px`;
+  el.style.right = "auto";
+  el.style.bottom = "auto";
+  el.style.transform = "none";
+}
+
+function cardBox(el: HTMLElement): OverlayBox {
+  const w = el.offsetWidth || 220;
+  const h = el.offsetHeight || 88;
+  const x = Number.parseFloat(el.style.left);
+  const y = Number.parseFloat(el.style.top);
+  if (Number.isFinite(x) && Number.isFinite(y)) return { x, y, w, h };
+  const rect = el.getBoundingClientRect();
+  return { x: rect.left, y: rect.top, w: rect.width || w, h: rect.height || h };
+}
+
+function boxesOverlap(a: OverlayBox, b: OverlayBox): boolean {
+  const ix = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+  const iy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+  return ix > 24 && iy > 24;
+}
+
+function visibleInWork(box: OverlayBox, area: OverlayWorkRect): boolean {
+  const left = Math.max(box.x, area.x);
+  const top = Math.max(box.y, area.y);
+  const right = Math.min(box.x + box.w, area.x + area.w);
+  const bottom = Math.min(box.y + box.h, area.y + area.h);
+  return right - left >= 48 && bottom - top >= 24;
+}
+
+function clampToWork(point: { x: number; y: number }, box: OverlayBox, area: OverlayWorkRect): { x: number; y: number } {
+  const maxX = area.x + Math.max(12, area.w - Math.min(box.w, area.w - 12));
+  const maxY = area.y + Math.max(12, area.h - Math.min(box.h, area.h - 12));
+  return {
+    x: Math.max(area.x, Math.min(point.x, maxX)),
+    y: Math.max(area.y, Math.min(point.y, maxY)),
+  };
+}
+
+function freeOverlayPoint(id: string, area: OverlayWorkRect, index: number, box: OverlayBox, taken: OverlayBox[]): { x: number; y: number } {
+  let point = clampToWork(defaultOverlayPoint(id, area, index), box, area);
+  for (let guard = 0; guard < 16; guard += 1) {
+    const trial = { ...point, w: box.w, h: box.h };
+    if (visibleInWork(trial, area) && !taken.some((other) => boxesOverlap(trial, other))) return point;
+    point = clampToWork(
+      { x: area.x + 12 + (guard % 5) * 40, y: area.y + 12 + guard * 36 },
+      box,
+      area,
+    );
+  }
+  return point;
+}
+
+function nudgeOverlayRepaint(): void {
+  const root = document.documentElement;
+  const host = document.getElementById("floatingOverlayHost");
+  requestAnimationFrame(() => {
+    root.style.transform = "translateZ(0)";
+    if (host) host.style.transform = "translateZ(0)";
+    void root.offsetHeight;
+    requestAnimationFrame(() => {
+      root.style.transform = "";
+      if (host) host.style.transform = "";
+    });
+  });
+}
+
 export function isFloatHudInEditMode(): boolean {
   return floatEditMode;
 }
@@ -3656,42 +3827,11 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
   const btnReset = document.getElementById("btnFloatResetLayout");
   const floatHost = document.getElementById("floatingOverlayHost");
 
-  const restoreFloatPositions = () => {
-    try {
-      const raw = localStorage.getItem("mmt_float_hud_positions");
-      if (!raw || !floatHost) return;
-      const pos = JSON.parse(raw) as Record<string, { left?: string; top?: string; scale?: number }>;
-      const vw = Math.max(320, window.innerWidth);
-      const vh = Math.max(240, window.innerHeight);
-      for (const [id, coord] of Object.entries(pos)) {
-        const el = floatHost.querySelector<HTMLElement>(`[data-widget="${id}"]`);
-        if (el) {
-          if (coord.left && coord.top) {
-            el.style.position = "absolute";
-            const rawLeft = Number.parseFloat(coord.left);
-            const rawTop = Number.parseFloat(coord.top);
-            const maxLeft = Math.max(8, vw - (el.offsetWidth || 220) - 8);
-            const maxTop = Math.max(8, vh - (el.offsetHeight || 120) - 8);
-            el.style.left = Number.isFinite(rawLeft) ? `${Math.max(8, Math.min(maxLeft, rawLeft))}px` : coord.left;
-            el.style.top = Number.isFinite(rawTop) ? `${Math.max(8, Math.min(maxTop, rawTop))}px` : coord.top;
-            el.style.transform = "none";
-          }
-          if (typeof coord.scale === "number" && Number.isFinite(coord.scale)) {
-            const clamped = Math.max(0.6, Math.min(1.6, coord.scale));
-            el.dataset.scale = String(clamped);
-            (el.style as CSSStyleDeclaration & { zoom?: string }).zoom = String(clamped);
-          }
-        }
-      }
-    } catch {}
-  };
-  window.addEventListener("resize", restoreFloatPositions);
-
   const saveFloatPositions = () => {
     if (!floatHost) return;
     const positions: Record<string, { left?: string; top?: string; scale?: number }> = {};
-    floatHost.querySelectorAll<HTMLElement>(".mmt-float-widget").forEach((w) => {
-      const id = w.dataset.widget;
+    overlayCards(floatHost).forEach((w) => {
+      const id = w.dataset.widget || w.id;
       if (!id) return;
       const scaleVal = w.dataset.scale ? Number.parseFloat(w.dataset.scale) : undefined;
       if ((w.style.left && w.style.top) || (scaleVal && Number.isFinite(scaleVal))) {
@@ -3704,24 +3844,92 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
     localStorage.setItem("mmt_float_hud_positions", JSON.stringify(positions));
   };
 
-  const resetFloatPositions = () => {
+  const restoreFloatPositions = () => {
     if (!floatHost) return;
-    localStorage.removeItem("mmt_float_hud_positions");
+    try {
+      const raw = localStorage.getItem("mmt_float_hud_positions");
+      if (!raw) return;
+      const pos = JSON.parse(raw) as Record<string, { left?: string; top?: string; scale?: number }>;
+      for (const [id, coord] of Object.entries(pos)) {
+        const el = floatHost.querySelector<HTMLElement>(`[data-widget="${id}"]`);
+        if (!el || el.closest("#floatHudChrome, #floatWidgetToggleBar, #floatLayersControlPanel")) continue;
+        const rawLeft = Number.parseFloat(coord.left || "");
+        const rawTop = Number.parseFloat(coord.top || "");
+        if (coord.left && coord.top && Number.isFinite(rawLeft) && Number.isFinite(rawTop)) {
+          placeOverlayCard(el, rawLeft, rawTop);
+        }
+        if (typeof coord.scale === "number" && Number.isFinite(coord.scale)) {
+          const clamped = Math.max(0.6, Math.min(1.6, coord.scale));
+          el.dataset.scale = String(clamped);
+          (el.style as CSSStyleDeclaration & { zoom?: string }).zoom = String(clamped);
+        }
+      }
+    } catch {
+      // saved positions are skipped when the payload is unreadable
+    }
+  };
+
+  const validateFloatPositions = async () => {
+    if (!floatHost) return;
+    const area = await readOverlayWorkRect();
+    const taken: OverlayBox[] = [];
+    overlayCards(floatHost).forEach((el, index) => {
+      const box = cardBox(el);
+      const counts = !el.hidden;
+      const off = !visibleInWork(box, area);
+      const overlap = counts && taken.some((other) => boxesOverlap(box, other));
+      if (off || overlap) {
+        const point = freeOverlayPoint(el.dataset.widget || "", area, index, box, taken);
+        placeOverlayCard(el, point.x, point.y);
+        if (counts) taken.push({ ...point, w: box.w, h: box.h });
+      } else if (counts) {
+        taken.push(box);
+      }
+    });
+    saveFloatPositions();
+  };
+
+  const settleCard = async (moved: HTMLElement) => {
+    if (!floatHost) return;
+    const area = await readOverlayWorkRect();
+    const box = cardBox(moved);
+    const others = overlayCards(floatHost)
+      .filter((el) => el !== moved && !el.hidden)
+      .map((el) => cardBox(el));
+    if (!visibleInWork(box, area) || others.some((other) => boxesOverlap(box, other))) {
+      const index = Math.max(0, overlayCards(floatHost).indexOf(moved));
+      const point = freeOverlayPoint(moved.dataset.widget || "", area, index, box, others);
+      placeOverlayCard(moved, point.x, point.y);
+    } else {
+      const point = clampToWork({ x: box.x, y: box.y }, box, area);
+      if (Math.abs(point.x - box.x) > 1 || Math.abs(point.y - box.y) > 1) placeOverlayCard(moved, point.x, point.y);
+    }
+    saveFloatPositions();
+    nudgeOverlayRepaint();
+  };
+
+  const layoutDefaultFloatPositions = async () => {
+    if (!floatHost) return;
     localStorage.removeItem("mmt-hud-disabled-widgets");
-    floatHost.querySelectorAll<HTMLElement>(".mmt-float-widget, .mmt-trackmap-clean, [data-widget]").forEach((w) => {
-      if (w.closest("#floatHudChrome") || w.closest("#floatWidgetToggleBar") || w.closest("#floatLayersControlPanel")) return;
-      w.style.position = "";
-      w.style.left = "";
-      w.style.top = "";
-      w.style.right = "";
-      w.style.bottom = "";
-      w.style.transform = "";
+    const area = await readOverlayWorkRect();
+    const taken: OverlayBox[] = [];
+    overlayCards(floatHost).forEach((w, index) => {
       delete w.dataset.scale;
       (w.style as CSSStyleDeclaration & { zoom?: string }).zoom = "";
       w.hidden = w.dataset.defaultHidden === "true";
+      const box = { x: 0, y: 0, w: w.offsetWidth || 220, h: w.offsetHeight || 96 };
+      const point = freeOverlayPoint(w.dataset.widget || "", area, index, box, taken);
+      placeOverlayCard(w, point.x, point.y);
+      if (!w.hidden) taken.push({ ...point, w: box.w, h: box.h });
     });
+    saveFloatPositions();
     syncWidgetToggleBar();
+    nudgeOverlayRepaint();
   };
+
+  window.addEventListener("resize", () => {
+    void validateFloatPositions();
+  });
 
   const toggleBar = document.getElementById("floatWidgetToggleBar");
   const syncWidgetToggleBar = () => {
@@ -3755,6 +3963,7 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
     if (!fromBackend) {
       void setOverlayEdit(floatEditMode);
     }
+    document.documentElement.classList.toggle("overlay-editing", floatEditMode);
     if (floatHost) {
       floatHost.classList.toggle("overlay-editing", floatEditMode);
     }
@@ -3780,11 +3989,14 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
     }
     if (floatHost) {
       const disabled = loadDisabledWidgets();
-      floatHost.querySelectorAll<HTMLElement>(".mmt-float-widget").forEach((w) => {
+      overlayCards(floatHost).forEach((w) => {
         const wid = w.dataset.widget || "";
         const closeBtn = w.querySelector<HTMLElement>(".mmt-widget-close-btn");
+        const drag = w.querySelector<HTMLElement>(".mmt-overlay-drag");
+        if (drag) drag.hidden = !floatEditMode;
         if (floatEditMode) {
-          w.classList.add("ring-2", "ring-r-accent", "cursor-move", "relative");
+          w.classList.add("ring-2", "ring-r-accent", "relative");
+          w.classList.remove("cursor-move");
           if (wid === "radar" && !disabled.has("radar")) w.hidden = false;
           if (closeBtn) closeBtn.hidden = false;
         } else {
@@ -3796,7 +4008,6 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
     }
   };
 
-  restoreFloatPositions();
   ThemeEngine.getInstance().applyToDom();
   I18nManager.getInstance().updateDomTranslations();
   if (floatHost) {
@@ -3804,7 +4015,14 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
   }
 
   btnReset?.addEventListener("click", () => {
-    resetFloatPositions();
+    void (async () => {
+      try {
+        const { invoke } = await import("@tauri-apps/api/core");
+        await invoke("reset_overlay_positions");
+      } catch {
+        await layoutDefaultFloatPositions();
+      }
+    })();
   });
 
   btnEdit?.addEventListener("click", () => {
@@ -3833,7 +4051,12 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
           applyEditModeUi(Boolean(ev.payload), true);
         });
         await listen("mmt-reset-positions", () => {
-          resetFloatPositions();
+          void layoutDefaultFloatPositions().then(() => {
+            mountOnlyEnabledWidgets(readDisabledWidgets());
+          });
+        });
+        await listen("mmt-overlay-repaint", () => {
+          nudgeOverlayRepaint();
         });
         await listen<number>("mmt-setup-updated", (ev) => {
           const count = Number(ev.payload || 1);
@@ -3859,7 +4082,7 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
   }
 
   if (floatHost) {
-    floatHost.querySelectorAll<HTMLElement>(".mmt-float-widget").forEach((w) => {
+    overlayCards(floatHost).forEach((w) => {
       // Inject individual close (✕) button visible only in Mover HUD mode
       const wid = w.dataset.widget || "";
       if (wid && !w.querySelector(".mmt-widget-close-btn")) {
@@ -3940,54 +4163,57 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
         w.appendChild(resizer);
       }
 
-      let startX = 0;
-      let startY = 0;
-      let initLeft = 0;
-      let initTop = 0;
-
-      w.addEventListener("mousedown", (e) => {
-        if (!floatEditMode) return;
-        e.preventDefault();
-        startX = e.clientX;
-        startY = e.clientY;
-
-        const rect = w.getBoundingClientRect();
-        initLeft = rect.left;
-        initTop = rect.top;
-
-        w.style.position = "absolute";
-        w.style.transform = "none";
-        w.style.left = `${initLeft}px`;
-        w.style.top = `${initTop}px`;
-        w.style.zIndex = "60";
-
-        const onMove = (ev: MouseEvent) => {
-          // 8px Snap-to-Grid + edge/center magnetic snap (Prompt 141)
-          let nx = Math.round((initLeft + (ev.clientX - startX)) / 8) * 8;
-          let ny = Math.round((initTop + (ev.clientY - startY)) / 8) * 8;
-          const centerX = Math.round((window.innerWidth - w.offsetWidth) / 2);
-          if (Math.abs(nx - centerX) <= 12) nx = centerX;
-          if (nx <= 12) nx = 8;
-          if (ny <= 12) ny = 8;
-          w.style.left = `${Math.max(0, nx)}px`;
-          w.style.top = `${Math.max(0, ny)}px`;
-          showCoordTip(w);
-        };
-
-        const onUp = () => {
-          document.removeEventListener("mousemove", onMove);
-          document.removeEventListener("mouseup", onUp);
-          w.style.zIndex = "10";
-          if (coordTip) coordTip.hidden = true;
-          saveFloatPositions();
-        };
-
-        document.addEventListener("mousemove", onMove);
-        document.addEventListener("mouseup", onUp);
-      });
+      if (!w.querySelector(".mmt-overlay-drag")) {
+        const handle = document.createElement("div");
+        handle.className = "mmt-overlay-drag";
+        handle.hidden = !floatEditMode;
+        const label = (w.dataset.widget || "overlay").replace(/([A-Z])/g, " $1");
+        handle.textContent = `Mover ${label}`;
+        handle.addEventListener("pointerdown", (e: PointerEvent) => {
+          if (!floatEditMode || e.button !== 0) return;
+          e.preventDefault();
+          e.stopPropagation();
+          handle.setPointerCapture(e.pointerId);
+          const rect = w.getBoundingClientRect();
+          placeOverlayCard(w, rect.left, rect.top);
+          w.style.zIndex = "60";
+          const originX = e.clientX;
+          const originY = e.clientY;
+          const initLeft = rect.left;
+          const initTop = rect.top;
+          const onMove = (ev: PointerEvent) => {
+            if (ev.pointerId !== e.pointerId) return;
+            let nx = Math.round((initLeft + (ev.clientX - originX)) / 8) * 8;
+            let ny = Math.round((initTop + (ev.clientY - originY)) / 8) * 8;
+            const centerX = Math.round((window.innerWidth - w.offsetWidth) / 2);
+            if (Math.abs(nx - centerX) <= 12) nx = centerX;
+            placeOverlayCard(w, nx, ny);
+            showCoordTip(w);
+          };
+          const onUp = (ev: PointerEvent) => {
+            if (ev.pointerId !== e.pointerId) return;
+            handle.removeEventListener("pointermove", onMove);
+            handle.removeEventListener("pointerup", onUp);
+            handle.removeEventListener("pointercancel", onUp);
+            w.style.zIndex = "10";
+            if (coordTip) coordTip.hidden = true;
+            void settleCard(w);
+          };
+          handle.addEventListener("pointermove", onMove);
+          handle.addEventListener("pointerup", onUp);
+          handle.addEventListener("pointercancel", onUp);
+        });
+        w.prepend(handle);
+      }
     });
   }
   syncWidgetToggleBar();
+  const layoutReady = (async () => {
+    restoreFloatPositions();
+    await validateFloatPositions();
+    nudgeOverlayRepaint();
+  })();
+  (window as Window & { __MMT_OVERLAY_LAYOUT__?: Promise<void> }).__MMT_OVERLAY_LAYOUT__ = layoutReady;
 }
 
 export function stopOverlayDemoLoop(): void {

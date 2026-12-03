@@ -663,15 +663,58 @@ html:not(.overlay-mode) body {
 }
 
 html.overlay-mode,
-html.overlay-mode body {
-  background: transparent !important;
-  background-color: transparent !important;
+html.overlay-mode body,
+html.overlay-mode #floatingOverlayHost,
+html.overlay-mode #mainAppWrapper {
+  background: rgba(0, 0, 0, 0) !important;
+  background-color: rgba(0, 0, 0, 0) !important;
   background-image: none !important;
   border: none !important;
   outline: none !important;
+  box-shadow: none !important;
+  transition: none !important;
+  animation: none !important;
   overflow: hidden !important;
   user-select: none;
+}
+
+html.overlay-mode body,
+html.overlay-mode #floatingOverlayHost {
   pointer-events: none;
+}
+
+html.overlay-mode #mainAppWrapper {
+  display: none !important;
+}
+
+html.overlay-mode #floatingOverlayHost,
+html.overlay-mode #floatingOverlayHost[hidden] {
+  display: block !important;
+}
+
+html.overlay-mode .mmt-overlay-drag,
+html.overlay-mode .mmt-widget-close-btn[hidden],
+html.overlay-mode .mmt-overlay-drag[hidden] {
+  display: none !important;
+}
+
+html.overlay-mode.overlay-editing .mmt-overlay-drag {
+  display: flex !important;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  margin: 0;
+  padding: 0 8px;
+  background: rgba(10, 14, 20, 0.92);
+  color: #ffffff;
+  font: 700 10px/1 ui-monospace, Consolas, monospace;
+  letter-spacing: 0.04em;
+  text-transform: capitalize;
+  cursor: grab;
+  user-select: none;
+  pointer-events: auto;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  touch-action: none;
 }
 
 html.mmt-light-perf,
@@ -680,10 +723,10 @@ html.mmt-light-perf * {
   -webkit-backdrop-filter: none !important;
 }
 
-html.mmt-light-perf header,
-html.mmt-light-perf .backdrop-blur,
-html.mmt-light-perf .mmt-perf-card,
-html.mmt-light-perf #overlayStage .mmt-hud-widget {
+html.mmt-light-perf:not(.overlay-mode) header,
+html.mmt-light-perf:not(.overlay-mode) .backdrop-blur,
+html.mmt-light-perf:not(.overlay-mode) .mmt-perf-card,
+html.mmt-light-perf:not(.overlay-mode) #overlayStage .mmt-hud-widget {
   background-color: rgba(14, 19, 26, 0.94) !important;
 }
 
