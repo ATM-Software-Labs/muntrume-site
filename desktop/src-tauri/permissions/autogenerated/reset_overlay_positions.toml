@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-reset-overlay-positions"
+description = "Enables the reset_overlay_positions command without any pre-configured scope."
+commands.allow = ["reset_overlay_positions"]
+
+[[permission]]
+identifier = "deny-reset-overlay-positions"
+description = "Denies the reset_overlay_positions command without any pre-configured scope."
+commands.deny = ["reset_overlay_positions"]

@@ -1,4 +1,4 @@
-import { inTauri } from "./env";
+import { inTauri, isHudOverlayWindow } from "./env";
 import { createMock } from "./mock";
 import { createTauriBackend } from "./tauri-backend";
 import type { Backend, LibraryItem, LiveSample, Settings, Snapshot, StagedFile } from "./types";
@@ -2013,6 +2013,8 @@ function bind(): void {
           if (textFloat) {
             textFloat.textContent = shown ? "Ocultar Overlay de iRacing" : "Poner Overlay Flotante en iRacing";
           }
+          const textTop = document.getElementById("floatingOverlayTextTop");
+          if (textTop) textTop.textContent = shown ? "Cerrar HUD" : "Lanzar HUD";
           if (dotFloat) {
             dotFloat.className = shown
               ? "w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse border border-emerald-300"
@@ -2027,7 +2029,7 @@ function bind(): void {
         });
     });
   }
-  if (!window.location.search.includes("overlay=1")) {
+  if (!isHudOverlayWindow()) {
     void import("@tauri-apps/api/event")
       .then(async ({ listen }) => {
         await listen<boolean>("mmt-overlay-visibility", (ev) => {
@@ -2041,6 +2043,8 @@ function bind(): void {
           if (textFloat) {
             textFloat.textContent = shown ? "Ocultar Overlay de iRacing" : "Poner Overlay Flotante en iRacing";
           }
+          const textTop = document.getElementById("floatingOverlayTextTop");
+          if (textTop) textTop.textContent = shown ? "Cerrar HUD" : "Lanzar HUD";
           if (dotFloat) {
             dotFloat.className = shown
               ? "w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse border border-emerald-300"
@@ -2056,6 +2060,48 @@ function bind(): void {
       })
       .catch(() => {});
   }
+  document.getElementById("btnTopLaunchHud")?.addEventListener("click", () => {
+    document.getElementById("btnToggleFloatingOverlay")?.click();
+  });
+  document.getElementById("btnTopEditPos")?.addEventListener("click", () => {
+    void import("@tauri-apps/api/core")
+      .then(({ invoke }) => invoke("open_overlay_editing"))
+      .then(() => showNotice("Modo edición del HUD (F9). Vuelve a pulsarlo o F9 para devolver el clic a iRacing."))
+      .catch((err: unknown) => showNotice(err instanceof Error ? err.message : "No se pudo abrir el modo edición"));
+  });
+  document.getElementById("btnTopReset")?.addEventListener("click", () => {
+    document.getElementById("btnResetLayout")?.click();
+    document.getElementById("btnFloatResetLayout")?.click();
+    void import("@tauri-apps/api/core")
+      .then(({ invoke }) => invoke("reset_overlay_positions"))
+      .catch(() => {});
+    showNotice("Posiciones del HUD restauradas.");
+  });
+  const openExternal = (url: string) => {
+    if (!inTauri()) {
+      window.open(url, "_blank", "noopener,noreferrer");
+      return;
+    }
+    void import("@tauri-apps/api/core")
+      .then(({ invoke }) => invoke("open_external", { url }))
+      .catch((err: unknown) => showNotice(err instanceof Error ? err.message : "No pude abrir el navegador."));
+  };
+  document.querySelectorAll<HTMLElement>("[data-external-url]").forEach((el) => {
+    el.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      const url = el.dataset.externalUrl || "";
+      if (url) openExternal(url);
+      document.getElementById("appNavMore")?.removeAttribute("open");
+    });
+  });
+  document.addEventListener("click", (ev) => {
+    const anchor = (ev.target as HTMLElement | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+    if (!anchor || !inTauri()) return;
+    const href = anchor.getAttribute("href") || "";
+    if (!/^https:\/\/([a-z0-9-]+\.)*muntru\.me(\/|$)/i.test(href)) return;
+    ev.preventDefault();
+    openExternal(href);
+  });
   $("linkBtn").addEventListener("click", () => {
     void beginLink().catch((error: unknown) => {
       showNotice(error instanceof Error ? error.message : "No se pudo empezar la vinculación.");
@@ -2664,7 +2710,7 @@ function bind(): void {
     $("updateBar").hidden = false;
     $("updateText").textContent = `Nueva versión disponible: v${version}`;
   });
-  if (inTauri() && !window.location.search.includes("overlay=1")) {
+  if (inTauri() && !isHudOverlayWindow()) {
     void import("@tauri-apps/api/event")
       .then(async ({ listen }) => {
         await listen<string>("mmt-update-notes", (ev) => {
@@ -2748,7 +2794,7 @@ function bind(): void {
 }
 
 async function boot(): Promise<void> {
-  const isOverlayMode = window.location.search.includes("overlay=1");
+  const isOverlayMode = isHudOverlayWindow();
   if (isOverlayMode) {
     document.documentElement.classList.add("overlay-mode");
     document.body.classList.remove("bg-r-bg");

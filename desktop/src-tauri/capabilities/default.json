@@ -24,6 +24,15 @@
     "allow-detect-hardware",
     "allow-toggle-overlay",
     "allow-set-overlay-edit",
+    "allow-set-hide-off-track",
+    "allow-set-main-telemetry",
+    "allow-recenter-overlay",
+    "allow-send-iracing-pit-fuel",
+    "allow-send-iracing-pit-clear-tires",
+    "allow-open-external",
+    "allow-notify-overlay-ready",
+    "allow-reset-overlay-positions",
+    "allow-open-overlay-editing",
     "allow-quit"
   ]
 }
