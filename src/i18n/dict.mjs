@@ -162,7 +162,7 @@ export const dict = {
   "garage.auth.email": { en: "Email", ca: "Correu", fr: "E-mail" },
   "garage.auth.password": { en: "Password", ca: "Contrasenya", fr: "Mot de passe" },
   "garage.auth.show": { en: "Show", ca: "Mostra", fr: "Afficher" },
-  "garage.auth.remember": { en: "Remember session", ca: "Recorda la sessió", fr: "Mémoriser la session" },
+  "garage.auth.remember": { en: "Remember account (90 days)", ca: "Recorda el compte (90 dies)", fr: "Mémoriser le compte (90 jours)" },
   "garage.auth.forgot": { en: "Forgot your password?", ca: "Has oblidat la contrasenya?", fr: "Mot de passe oublié ?" },
   "garage.auth.joinLead": { en: "Leave your name and your iRacing email.", ca: "Deixa el nom i el correu d'iRacing.", fr: "Laisse ton nom et l'e-mail iRacing." },
   "garage.auth.name": { en: "Name", ca: "Nom", fr: "Nom" },

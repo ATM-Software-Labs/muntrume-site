@@ -420,9 +420,12 @@ const finalSchema = {
           var m = document.cookie.match(new RegExp('(?:^|;\\s*)' + k + '=([^;]*)'));
           return m ? decodeURIComponent(m[1]) : '';
         };
+        // maxAge: número → cookie persistente; null → cookie de sesión (sin Max-Age, se borra al cerrar el navegador); 0 → borrar.
         var setCk = function (k, v, maxAge) {
           if (!isMuntru) return;
-          document.cookie = k + '=' + encodeURIComponent(v) + '; domain=.muntru.me; path=/; max-age=' + maxAge + '; SameSite=Lax; Secure';
+          var age = maxAge === null || maxAge === undefined ? '' : '; max-age=' + Math.max(0, Math.floor(maxAge));
+          document.cookie = k + '=' + encodeURIComponent(v) + '; domain=.muntru.me; path=/' + age + '; SameSite=Lax; Secure';
+          if (maxAge === 0) document.cookie = k + '=; path=/; max-age=0; SameSite=Lax; Secure'; // por si quedó una cookie sin dominio
         };
         var cleanU = function (raw) {
           if (!raw) return null;
@@ -434,13 +437,29 @@ const finalSchema = {
           try {
             var parts = String(rawTk || '').split('.');
             if (parts.length < 2) return 0;
-            var b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+            // Tokens del Worker: payload.firma (2 partes); JWT estándar: cabecera.payload.firma (3 partes).
+            var b64 = (parts.length >= 3 ? parts[1] : parts[0]).replace(/-/g, '+').replace(/_/g, '/');
             var pad = b64.length % 4 ? '='.repeat(4 - (b64.length % 4)) : '';
             var payload = JSON.parse(atob(b64 + pad));
             var exp = Number(payload && payload.exp);
             if (!Number.isFinite(exp) || exp <= 0) return 0;
             return exp > 1e12 ? exp : exp * 1000;
           } catch (e) { return 0; }
+        };
+        var jwtPayload = function (rawTk) {
+          try {
+            var parts = String(rawTk || '').split('.');
+            var b64 = (parts.length >= 3 ? parts[1] : parts[0]).replace(/-/g, '+').replace(/_/g, '/');
+            var pad = b64.length % 4 ? '='.repeat(4 - (b64.length % 4)) : '';
+            return JSON.parse(atob(b64 + pad)) || {};
+          } catch (e) { return {}; }
+        };
+        // «Recordar cuenta (90 días)»: rem=1 → cookie con Max-Age hasta exp; rem=0 → cookie de sesión de ventana.
+        var ssoAge = function (rawTk) {
+          var p = jwtPayload(rawTk);
+          if (p.rem === 0) return null;
+          var e = jwtExpMs(rawTk);
+          return e ? Math.max(60, Math.floor((e - Date.now()) / 1000)) : 2592000;
         };
         var nowMs = Date.now() + 10000;
         var tk = (localStorage.getItem('mrt_vault_token') || localStorage.getItem('mm_token') || '').trim();
@@ -453,6 +472,19 @@ const finalSchema = {
           localStorage.removeItem('mrt_vault_user');
         }
         var ckTk = isMuntru ? getCk('mm_sso_tk').trim() : '';
+        // Sesión de ventana (sin «Recordar cuenta»): si el navegador se cerró, la cookie de sesión ya no existe
+        // y esta pestaña no tiene marca de ventana → se descarta el token local.
+        if (isMuntru && tk && jwtPayload(tk).rem === 0 && !ckTk) {
+          var winMark = '';
+          try { winMark = sessionStorage.getItem('mm_win') || ''; } catch (e) {}
+          var iatMs = Number(jwtPayload(tk).iat) || 0;
+          var fresh = iatMs && Date.now() - iatMs < 120000; // login recién hecho en esta página (aún sin cookie)
+          if (!winMark && !fresh) {
+            tk = '';
+            tkExp = 0;
+            ['mrt_vault_token', 'mm_token', 'mrt_vault_user', 'muntrume_user_email', 'muntrume_auth_state', 'muntrume_is_admin'].forEach(function (k) { localStorage.removeItem(k); });
+          }
+        }
         var ckExp = ckTk ? jwtExpMs(ckTk) : 0;
         if (ckTk && ckExp > 0 && ckExp <= nowMs) {
           ckTk = '';
@@ -462,7 +494,9 @@ const finalSchema = {
         }
         var uObj = cleanU(localStorage.getItem('mrt_vault_user'));
         if (uObj) localStorage.setItem('mrt_vault_user', JSON.stringify(uObj));
-        if (ckTk && (!tk || (ckExp > tkExp))) {
+        if (tk && jwtPayload(tk).rem === 0) { try { sessionStorage.setItem('mm_win', '1'); } catch (e) {} }
+        // El token local manda; la cookie solo rellena si no hay token local (otro subdominio inició sesión).
+        if (ckTk && !tk) {
           localStorage.setItem('mrt_vault_token', ckTk);
           localStorage.setItem('mm_token', ckTk);
           var ckU = cleanU(getCk('mm_sso_u'));
@@ -482,8 +516,8 @@ const finalSchema = {
           }
           if (ckU) localStorage.setItem('mrt_vault_user', JSON.stringify(ckU));
         } else if (tk) {
-          setCk('mm_sso_tk', tk, 2592000);
-          if (uObj) setCk('mm_sso_u', JSON.stringify(uObj), 2592000);
+          setCk('mm_sso_tk', tk, ssoAge(tk));
+          if (uObj) setCk('mm_sso_u', JSON.stringify(uObj), ssoAge(tk));
         }
         window.__mmtClearSsoCookie = function () {
           setCk('mm_sso_tk', '', 0);
@@ -491,12 +525,43 @@ const finalSchema = {
         };
         window.__mmtSyncSsoCookie = function (newTk, newUser) {
           if (!newTk) return;
-          setCk('mm_sso_tk', newTk, 2592000);
+          try { sessionStorage.setItem('mm_win', '1'); } catch (e) {}
+          setCk('mm_sso_tk', newTk, ssoAge(newTk));
           var cu = cleanU(newUser);
           if (cu) {
             localStorage.setItem('mrt_vault_user', JSON.stringify(cu));
-            setCk('mm_sso_u', JSON.stringify(cu), 2592000);
+            setCk('mm_sso_u', JSON.stringify(cu), ssoAge(newTk));
           }
+        };
+        // «Salir» único para toda la web: revoca la sesión en el Worker, borra cookies SSO (.muntru.me),
+        // claves de sesión en localStorage y todo sessionStorage. opts.all → cierra en todos los dispositivos.
+        var AUTH_KEYS = ['mrt_vault_token', 'mm_token', 'mrt_vault_user', 'muntrume_user_email', 'muntrume_auth_state', 'muntrume_is_admin',
+          'muntrume_rc_audit_logs', 'muntrume_rc_custom_members', 'mmt_session_token', 'mmt_admin_token', 'mmt_token', 'mrt_g61_api_token'];
+        window.__mmtLogout = function (opts) {
+          opts = opts || {};
+          var cur = '';
+          try { cur = (localStorage.getItem('mrt_vault_token') || localStorage.getItem('mm_token') || sessionStorage.getItem('mrt_vault_token') || getCk('mm_sso_tk') || '').trim(); } catch (e) {}
+          var req = Promise.resolve();
+          if (cur && cur !== 'guest_token' && opts.revoke !== false) {
+            try {
+              req = fetch('https://api.muntru.me/api/setups/logout', {
+                method: 'POST',
+                keepalive: true,
+                headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + cur },
+                body: JSON.stringify({ all: !!opts.all })
+              }).catch(function () {});
+            } catch (e) {}
+          }
+          try { AUTH_KEYS.forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
+          try { sessionStorage.clear(); } catch (e) {}
+          setCk('mm_sso_tk', '', 0);
+          setCk('mm_sso_u', '', 0);
+          try {
+            window.dispatchEvent(new Event('muntrume-auth-change'));
+            window.dispatchEvent(new Event('mm-auth-changed'));
+          } catch (e) {}
+          // Espera corta a la revocación (keepalive la completa aunque se navegue antes).
+          return Promise.race([req, new Promise(function (r) { setTimeout(r, 900); })]);
         };
       } catch (e) {}
     })();

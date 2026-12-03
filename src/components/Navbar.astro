@@ -393,8 +393,10 @@ const roster = PILOTOS.map((p) => ({ slug: p.slug, name: p.fullName, helmet: p.h
   }
 
   function logout() {
-    try {
-      ["mrt_vault_token", "mrt_vault_user", "muntrume_user_email", "muntrume_auth_state", "muntrume_is_admin"].forEach(function (key) {
+    // Revoca la sesión en el Worker y borra cookies SSO + estado local (Layout · __mmtLogout).
+    if (window.__mmtLogout) window.__mmtLogout();
+    else try {
+      ["mrt_vault_token", "mm_token", "mrt_vault_user", "muntrume_user_email", "muntrume_auth_state", "muntrume_is_admin"].forEach(function (key) {
         localStorage.removeItem(key);
       });
       sessionStorage.clear();

@@ -111,6 +111,12 @@ import Layout from '../layouts/Layout.astro';
           <button type="button" class="ml-tab" data-auth-tab="password" role="tab" aria-selected="false">Contraseña</button>
         </div>
 
+        <!-- RECORDAR CUENTA (aplica a contraseña, código, enlace del correo, Authenticator, OTP y Passkey) -->
+        <label class="ml-remember" for="rememberAccount">
+          <input type="checkbox" id="rememberAccount" />
+          <span><strong>Recordar cuenta (90 días)</strong><small>Sin marcar, la sesión se cierra al cerrar el navegador (máx. 12 h).</small></span>
+        </label>
+
         <!-- FEEDBACK ALERT -->
         <div id="loginStatus" class="ml-alert" hidden role="status" aria-live="polite"></div>
 
@@ -270,7 +276,7 @@ import Layout from '../layouts/Layout.astro';
           try {
             var p = String(rawTk || "").split(".");
             if (p.length < 2) return false;
-            var b64 = p[1].replace(/-/g, "+").replace(/_/g, "/");
+            var b64 = (p.length >= 3 ? p[1] : p[0]).replace(/-/g, "+").replace(/_/g, "/");
             var pad = b64.length % 4 ? "=".repeat(4 - (b64.length % 4)) : "";
             var pl = JSON.parse(atob(b64 + pad));
             var exp = Number(pl && pl.exp);
@@ -301,10 +307,13 @@ import Layout from '../layouts/Layout.astro';
             location.href = buildTarget(existingTk, existingUser);
           });
           document.getElementById("btnSwitchAccount").addEventListener("click", function () {
-            localStorage.removeItem("mrt_vault_token");
-            localStorage.removeItem("mm_token");
-            localStorage.removeItem("mrt_vault_user");
-            if (window.__mmtClearSsoCookie) window.__mmtClearSsoCookie();
+            if (window.__mmtLogout) window.__mmtLogout();
+            else {
+              localStorage.removeItem("mrt_vault_token");
+              localStorage.removeItem("mm_token");
+              localStorage.removeItem("mrt_vault_user");
+              if (window.__mmtClearSsoCookie) window.__mmtClearSsoCookie();
+            }
             box.hidden = true;
           });
         }
@@ -340,7 +349,7 @@ import Layout from '../layouts/Layout.astro';
           if (cleanUser) localStorage.setItem("mrt_vault_user", JSON.stringify(cleanUser));
           if (window.__mmtSyncSsoCookie) window.__mmtSyncSsoCookie(data.token, cleanUser);
         } catch (e) {}
-        setStatus("Sesión verificada (activa 30 días). Redirigiendo…", "ok");
+        setStatus(data.remember === false ? "Sesión verificada (hasta cerrar el navegador, máx. 12 h). Redirigiendo…" : "Sesión verificada (cuenta recordada 90 días). Redirigiendo…", "ok");
         setTimeout(function () { location.href = buildTarget(data.token, data.user); }, 320);
       }
 
@@ -351,6 +360,13 @@ import Layout from '../layouts/Layout.astro';
           return /^(en|es|ca|fr)$/.test(l) ? l : "";
         } catch (e) { return ""; }
       }
+      // «Recordar cuenta (90 días)»: se recuerda la última elección (no es un dato de sesión).
+      var rememberEl = document.getElementById("rememberAccount");
+      try { if (rememberEl) rememberEl.checked = localStorage.getItem("muntrume_remember_pref") === "1"; } catch (e) {}
+      rememberEl?.addEventListener("change", function () {
+        try { localStorage.setItem("muntrume_remember_pref", rememberEl.checked ? "1" : "0"); } catch (e) {}
+      });
+      function wantRemember() { return !!(rememberEl && rememberEl.checked); }
       async function postJson(path, body) {
         var r = await fetch(API + path, {
           method: "POST",
@@ -401,7 +417,7 @@ import Layout from '../layouts/Layout.astro';
         btn.disabled = true;
         setStatus("Verificando código Authenticator…", "info");
         try {
-          var data = await postJson("/api/auth/mfa/totp/login", { email: email, code: code });
+          var data = await postJson("/api/auth/mfa/totp/login", { email: email, code: code, remember: wantRemember() });
           saveSessionAndGo(data);
         } catch (err) {
           setStatus(err.message || "Código Authenticator inválido.", "error");
@@ -419,7 +435,7 @@ import Layout from '../layouts/Layout.astro';
         btn.disabled = true;
         setStatus("Verificando credenciales…", "info");
         try {
-          var data = await postJson("/api/setups/auth", { email: email, password: password });
+          var data = await postJson("/api/setups/auth", { email: email, password: password, remember: wantRemember() });
           saveSessionAndGo(data);
         } catch (err) {
           setStatus(err.message || "Error al iniciar sesión.", "error");
@@ -437,12 +453,12 @@ import Layout from '../layouts/Layout.astro';
         btnReqCode.disabled = true;
         setStatus("Enviando código a tu correo…", "info");
         try {
-          await postJson("/api/setups/code/request", { email: email, lang: siteLang() });
+          await postJson("/api/setups/code/request", { email: email, lang: siteLang(), remember: wantRemember() });
           codeStep.hidden = false;
           btnVerCode.hidden = false;
           btnReqCode.textContent = "Reenviar código";
           document.getElementById("codeInput")?.focus();
-          setStatus("Código enviado. Revisa tu bandeja de entrada.", "ok");
+          setStatus("Código enviado (válido 30 min). Puedes teclearlo aquí o pulsar el botón del correo. Si pediste uno hace menos de 15 min, usa ese.", "ok");
         } catch (err) {
           setStatus(err.message || "No se pudo enviar el código.", "error");
         } finally { btnReqCode.disabled = false; }
@@ -454,7 +470,7 @@ import Layout from '../layouts/Layout.astro';
         if (!email || !code) { setStatus("Introduce el correo y el código recibido.", "error"); return; }
         btnVerCode.disabled = true;
         try {
-          var data = await postJson("/api/setups/code/verify", { email: email, code: code });
+          var data = await postJson("/api/setups/code/verify", { email: email, code: code, remember: wantRemember() });
           saveSessionAndGo(data);
         } catch (err) {
           setStatus(err.message || "Código inválido o caducado.", "error");
@@ -489,7 +505,7 @@ import Layout from '../layouts/Layout.astro';
         if (!email || !code) { setStatus("Introduce correo y código OTP.", "error"); return; }
         btnVerifyOtp.disabled = true;
         try {
-          var data = await postJson("/api/auth/mfa/otp/verify", { email: email, code: code });
+          var data = await postJson("/api/auth/mfa/otp/verify", { email: email, code: code, remember: wantRemember() });
           saveSessionAndGo(data);
         } catch (err) {
           setStatus(err.message || "Código OTP inválido.", "error");
@@ -532,7 +548,8 @@ import Layout from '../layouts/Layout.astro';
             credential_id: cred.id,
             authenticator_data: bytesToB64u(cred.response.authenticatorData),
             client_data_json: bytesToB64u(cred.response.clientDataJSON),
-            signature: bytesToB64u(cred.response.signature)
+            signature: bytesToB64u(cred.response.signature),
+            remember: wantRemember()
           });
           saveSessionAndGo(data);
         } catch (err) {
@@ -622,8 +639,8 @@ import Layout from '../layouts/Layout.astro';
         var b = document.getElementById("btnSendForgot");
         b.disabled = true;
         try {
-          await postJson("/api/setups/password/forgot", { email: email, lang: siteLang() });
-          setStatus("Si la cuenta está autorizada, hemos enviado el enlace desde mail.muntru.me.", "ok");
+          var fr = await postJson("/api/setups/password/forgot", { email: email, lang: siteLang() });
+          setStatus((fr && fr.message) || "Si la cuenta está autorizada, hemos enviado el enlace desde mail.muntru.me (válido 30 min).", "ok");
           forgotBox.hidden = true;
         } catch (err) {
           setStatus(err.message || "Error al solicitar el enlace.", "error");
@@ -871,6 +888,11 @@ import Layout from '../layouts/Layout.astro';
   .ml-pw-wrap { position: relative; display: flex; }
   .ml-pw-wrap input { padding-right: 64px; }
   .ml-pw-eye { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: 0; background: transparent; color: var(--r-muted); font-size: 12px; font-weight: 600; cursor: pointer; padding: 4px 8px; }
+  .ml-remember { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 14px; padding: 10px 12px; border: 1px solid var(--r-line); border-radius: 10px; cursor: pointer; transition: border-color .18s ease, background-color .18s ease; }
+  .ml-remember:hover { border-color: color-mix(in srgb, var(--r-accent, #10b981) 45%, var(--r-line)); }
+  .ml-remember input { margin-top: 3px; accent-color: var(--r-accent, #10b981); }
+  .ml-remember strong { display: block; font-size: 13px; color: var(--r-text); }
+  .ml-remember small { display: block; font-size: 11.5px; color: var(--r-muted); line-height: 1.4; }
   .ml-link-btn { border: 0; background: transparent; color: var(--r-accent, #10b981); font-size: 12px; font-weight: 600; cursor: pointer; padding: 0; }
   .ml-btn-primary {
     width: 100%;

@@ -1017,6 +1017,8 @@ async function handleChangePassword(e) {
 }
 
 function handleLogout() {
+  // Revoca la sesión en el Worker y borra cookies SSO .muntru.me + estado local (Layout · __mmtLogout).
+  try { if (window.__mmtLogout) window.__mmtLogout(); } catch (e) {}
   currentToken = null;
   currentUser = null;
   allSetups = [];

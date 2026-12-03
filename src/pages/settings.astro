@@ -859,8 +859,9 @@ import Layout from '../layouts/Layout.astro';
         } catch (err) { notify(err.message, "error"); }
       });
 
-      function doLogout() {
+      async function doLogout() {
         try {
+          if (window.__mmtLogout) await window.__mmtLogout();
           localStorage.removeItem("mrt_vault_token");
           localStorage.removeItem("mm_token");
           localStorage.removeItem("mrt_vault_user");
