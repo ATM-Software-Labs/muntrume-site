@@ -8,27 +8,10 @@ import schedule from '../../desktop/src/season_schedule_2026_s4.json';
 import desktopPkg from '../../desktop/package.json';
 import { OFFICIAL_BRAND_PATHS } from '../../desktop/src/cars/brand-icons';
 
-// "Esta semana": Top 5 series Open con mayor participación semanal en iRacing 2026 S4 (incluyendo GT Sprint GT3; las Fixed usan el setup oficial de iRacing).
+// Slugs de garage ya usados en esta página. El calendario trae nombres de coche, no ids de carpeta.
 const GT3_CARS = 'acuransxevo22gt3,amvantageevogt3,audir8gt3,audir8lmsevo2gt3,bmwm4gt3,chevyvettez06rgt3,ferrari296gt3,fordmustanggt3,lamborghinievogt3,mclaren720sgt3,mercedesamgevogt3,mercedesamggt3,porsche992rgt3';
 const IMSA_CARS = `acuraarx06gtp,amvalkyriegtp,bmwlmdh,cadillacvseriesrgtp,dallarap217,ferrari499p,porsche963gtp,${GT3_CARS}`;
 const PCC_CARS = 'mx5 cup,toyotagr86,bmwm2csr,bmwm2g87,renaultcliocup';
-
-const FEATURED = [
-  { prefix: 'GT Sprint Series by Simucube', schedule: '40 min · Cada 2h (:00 UTC)', img: '/assets/img/series/gt-sprint.jpg', cars: GT3_CARS, badge: 'GT3 OPEN · SPRINT', basePart: 100 },
-  { prefix: 'IMSA iRacing Series by GO Fast', schedule: '45 min · Cada 2h (:45 UTC)', img: '/assets/img/series/imsa.jpg', cars: IMSA_CARS, badge: 'MULTICLASS · GTP/LMP2/GT3', basePart: 96 },
-  { prefix: 'Production Car Challenge by Sim-Lab', schedule: '25 min · Cada 1h (:30 UTC)', img: '/assets/img/series/pcc.jpg', cars: PCC_CARS, badge: 'MULTICLASS · TOURING', basePart: 91 },
-  { prefix: 'iRacing Porsche Cup by CONSPIT', schedule: '19 vueltas · Cada 2h (:45 UTC)', img: '/assets/img/series/porsche-cup.jpg', car: 'porsche992cup', badge: '992 GT3 CUP · OPEN', basePart: 88 },
-  { prefix: 'Formula C - Super Formula Lights by RSS', schedule: '30 min · Cada 2h (:15 UTC)', img: '/assets/img/series/sfl.jpg', car: 'superformulalights324', badge: 'SFL 324 · OPEN', basePart: 84 },
-];
-
-function trackPopularityFactor(rawTrack: string): number {
-  const t = (rawTrack || '').toLowerCase();
-  if (/spa-francorchamps|monza|daytona|nürburgring|nurburgring/.test(t)) return 1.32;
-  if (/watkins glen|sebring|road atlanta|road america|suzuka|interlagos|mugello|silverstone|imola|le mans|mans/.test(t)) return 1.24;
-  if (/okayama|laguna seca|tsukuba|charlotte|lime rock|summit point|oulton|virginia|rudskogen|navarra/.test(t)) return 1.18;
-  if (/barcelona|red bull ring|fuji|bathurst|panorama|long beach|cota|americas|zandvoort|hockenheim|portimao|algarve/.test(t)) return 1.14;
-  return 0.96;
-}
 
 const SHOWCASE_BRANDS = [
   { name: 'Porsche', code: 'P911 / P963', color: '#D5001C', path: OFFICIAL_BRAND_PATHS['logo-porsche'] },
@@ -67,10 +50,17 @@ function trackQuery(rawTrack: string): string {
   if (/barcelona/i.test(t)) return 'Barcelona';
   if (/red bull ring/i.test(t)) return 'Red Bull Ring';
   if (/americas|cota/i.test(t)) return 'COTA';
+  if (/zandvoort/i.test(t)) return 'Zandvoort';
+  if (/hockenheim/i.test(t)) return 'Hockenheim';
+  if (/oulton/i.test(t)) return 'Oulton Park';
+  if (/virginia/i.test(t)) return 'Virginia';
+  if (/charlotte/i.test(t)) return 'Charlotte';
+  if (/oswego/i.test(t)) return 'Oswego';
+  if (/pocono/i.test(t)) return 'Pocono';
   return t.replace(/\s+(International Racing Course|International Speedway|Street Circuit|Circuit|Raceway|Motorsports Park).*$/i, '').trim();
 }
 
-function garageHref(item: (typeof FEATURED)[number], trackName: string): string {
+function garageHref(item: { car?: string; cars?: string }, trackName: string): string {
   const p = new URLSearchParams();
   if (item.car) p.set('car', item.car);
   else if (item.cars) p.set('cars', item.cars);
@@ -79,33 +69,164 @@ function garageHref(item: (typeof FEATURED)[number], trackName: string): string 
   return `/garage/?${p.toString()}`;
 }
 
-const SEASON_START_MS = Date.UTC(2026, 8, 15);
-const buildWeek = Math.max(1, Math.min(12, Math.floor((Date.now() - SEASON_START_MS) / 604_800_000) + 1));
+type WeekTuple = [number, string, string, string, string];
+type WeekEntry = {
+  id: string;
+  family: string;
+  pool: 'sport' | 'formula' | 'oval';
+  order: number;
+  alt: number;
+  name: string;
+  badge: string;
+  mark: string;
+  img: string;
+  weeks: WeekTuple[];
+};
 
-const weeklyAll = FEATURED
-  .map((item) => {
-    const s = schedule.series.find((x) => x.name.startsWith(item.prefix));
-    if (!s) return undefined;
-    const weeks = s.weeks.map((w) => {
-      const score = Math.round(item.basePart * trackPopularityFactor(w.track_name));
-      return [w.week_num, w.track_name, w.config ?? '', garageHref(item, w.track_name), score] as [number, string, string, string, number];
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+// Ancla = fecha de semana 1 más repetida en el calendario (2026 S4: 2026-09-15, martes).
+// La semana cambia el martes 00:00 UTC. current_week del JSON es una foto fija, no se usa.
+function seasonClock(seriesList: { weeks?: { week_num: number; start_date?: string }[] }[]) {
+  const counts = new Map<string, number>();
+  for (const s of seriesList) {
+    const w1 = (s.weeks || []).find((w) => w.week_num === 1);
+    if (!w1?.start_date) continue;
+    counts.set(w1.start_date, (counts.get(w1.start_date) || 0) + 1);
+  }
+  let anchorDate = '';
+  let best = -1;
+  for (const [d, n] of counts) {
+    if (n > best || (n === best && d < anchorDate)) {
+      best = n;
+      anchorDate = d;
+    }
+  }
+  const raw = Date.parse(`${anchorDate}T00:00:00.000Z`);
+  const day = new Date(raw).getUTCDay();
+  const anchorMs = raw - ((day - 2 + 7) % 7) * 86_400_000;
+  let maxWeek = 1;
+  for (const s of seriesList) {
+    const w1 = (s.weeks || []).find((w) => w.week_num === 1);
+    if (w1?.start_date !== anchorDate) continue;
+    for (const w of s.weeks || []) if (w.week_num > maxWeek) maxWeek = w.week_num;
+  }
+  return { anchorDate, anchorMs, maxWeek };
+}
+
+function activeWeek(now: number, anchorMs: number, maxWeek: number): number {
+  if (!Number.isFinite(anchorMs) || now < anchorMs) return 1;
+  const n = Math.floor((now - anchorMs) / WEEK_MS) + 1;
+  return Math.max(1, Math.min(maxWeek, n));
+}
+
+/*
+ * Prioridad fija. season_schedule_2026_s4.json no tiene campo de participación.
+ * Dentro de cada familia: serie Open cuyo week 1 coincide con la ancla S4.
+ * Fixed, regionales y calendarios de año completo (week_num distinto) no puntúan.
+ * Sports Car: GT3, IMSA, Porsche Cup, GT4, Touring.
+ * Fórmulas: SFL, FIA F4, SF23, Formula Vee y si no hay semana, FF1600.
+ * Oval: NASCAR Class A S4, ARCA, Draft Master, CARS Tour Late Model.
+ */
+const WEEK_PICKS: {
+  id: string;
+  family: string;
+  pool: WeekEntry['pool'];
+  order: number;
+  alt: number;
+  badge: string;
+  mark: string;
+  img: string;
+  car?: string;
+  cars?: string;
+}[] = [
+  { id: 'gt-sprint-series-by-simucube-2026-season-4', family: 'gt3', pool: 'sport', order: 1, alt: 0, badge: 'GT3 OPEN', mark: 'GT3', img: '/assets/img/series/gt-sprint.jpg', cars: GT3_CARS },
+  { id: 'imsa-iracing-series-by-go-fast-2026-season-4', family: 'imsa', pool: 'sport', order: 2, alt: 0, badge: 'IMSA OPEN', mark: 'IMSA', img: '/assets/img/series/imsa.jpg', cars: IMSA_CARS },
+  { id: 'iracing-porsche-cup-by-conspit-2026-season-4', family: 'porsche', pool: 'sport', order: 3, alt: 0, badge: 'PORSCHE CUP', mark: 'CUP', img: '/assets/img/series/porsche-cup.jpg', car: 'porsche992cup' },
+  { id: 'gt4-falken-tyre-challenge-2026-season-4', family: 'gt4', pool: 'sport', order: 4, alt: 0, badge: 'GT4', mark: 'GT4', img: '' },
+  { id: 'production-car-challenge-by-sim-lab-2026-season-4', family: 'touring', pool: 'sport', order: 5, alt: 0, badge: 'TOURING', mark: 'PCC', img: '/assets/img/series/pcc.jpg', cars: PCC_CARS },
+  { id: 'formula-c-super-formula-lights-by-rss-2026-season-4', family: 'sfl', pool: 'formula', order: 1, alt: 0, badge: 'SFL OPEN', mark: 'SFL', img: '/assets/img/series/sfl.jpg', car: 'superformulalights324' },
+  { id: 'fia-formula-4-challenge-fixed-2026-season-4', family: 'f4', pool: 'formula', order: 2, alt: 0, badge: 'FIA F4', mark: 'F4', img: '' },
+  { id: 'formula-b-super-formula-series-2026-season-4', family: 'sf23', pool: 'formula', order: 3, alt: 0, badge: 'SF23', mark: 'SF23', img: '' },
+  { id: 'formula-vee-series-by-trophi-ai-2026-season-4', family: 'vee', pool: 'formula', order: 4, alt: 0, badge: 'FORMULA VEE', mark: 'VEE', img: '' },
+  { id: 'motorsport-uk-ff-1600-trophy-by-thrustmaster-2026-season-4', family: 'vee', pool: 'formula', order: 4, alt: 1, badge: 'FF1600', mark: 'FF', img: '' },
+  { id: 'formula-1600-rookie-series-by-asetek-racing-2026-season-4', family: 'vee', pool: 'formula', order: 4, alt: 2, badge: 'FF1600', mark: 'FF', img: '' },
+  { id: 'nascar-class-a-series-2026-season-4', family: 'nascar', pool: 'oval', order: 1, alt: 0, badge: 'NASCAR', mark: 'NAS', img: '' },
+  { id: 'arca-menards-series-2026-season-4-fixed', family: 'arca', pool: 'oval', order: 2, alt: 0, badge: 'ARCA', mark: 'ARCA', img: '' },
+  { id: 'draft-master-challenge-by-simagic-2026-season-4', family: 'draft', pool: 'oval', order: 3, alt: 0, badge: 'DRAFT MASTER', mark: 'DFT', img: '' },
+  { id: 'cars-tour-late-model-stocks-2026-season-4', family: 'late', pool: 'oval', order: 4, alt: 0, badge: 'LATE MODEL', mark: 'LM', img: '' },
+];
+
+function shortSeriesName(name: string): string {
+  return name.replace(/\s*-?\s*2026 Season.*$/i, '').trim();
+}
+
+function buildWeekEntries(seriesList: { id: string; name: string; weeks: { week_num: number; track_name: string; config?: string; duration?: string }[] }[]): WeekEntry[] {
+  const byId = new Map(seriesList.map((s) => [s.id, s]));
+  const out: WeekEntry[] = [];
+  for (const pick of WEEK_PICKS) {
+    const s = byId.get(pick.id);
+    if (!s) continue;
+    out.push({
+      id: s.id,
+      family: pick.family,
+      pool: pick.pool,
+      order: pick.order,
+      alt: pick.alt,
+      name: shortSeriesName(s.name),
+      badge: pick.badge,
+      mark: pick.mark,
+      img: pick.img,
+      weeks: s.weeks.map((w) => [
+        w.week_num,
+        w.track_name,
+        (w.config ?? '').replace(/,\s*$/, '').trim(),
+        garageHref(pick, w.track_name),
+        w.duration || '',
+      ] as WeekTuple),
     });
-    const cur = weeks.find((w) => w[0] === buildWeek);
-    return {
-      name: s.name.replace(/\s*-?\s*2026 Season.*$/i, '').trim(),
-      schedule: item.schedule,
-      badge: item.badge,
-      img: item.img,
-      car: item.car ?? '',
-      cars: item.cars ?? '',
-      basePart: item.basePart,
-      curScore: cur ? cur[4] : item.basePart,
-      weeks,
-    };
-  })
-  .filter((s) => s !== undefined)
-  .sort((a, b) => b.curScore - a.curScore);
-const weekly = weeklyAll.slice(0, 4);
+  }
+  return out;
+}
+
+function selectCards(entries: WeekEntry[], pref: string, week: number): WeekEntry[] {
+  const has = (e: WeekEntry) => e.weeks.some((w) => w[0] === week);
+  const best = (pool: WeekEntry['pool'], skipFamily: string) => {
+    const seen = new Set<string>();
+    const ranked = entries
+      .filter((e) => e.pool === pool && e.family !== skipFamily && has(e))
+      .sort((a, b) => a.order - b.order || a.alt - b.alt);
+    const picked: WeekEntry[] = [];
+    for (const e of ranked) {
+      if (seen.has(e.family)) continue;
+      seen.add(e.family);
+      picked.push(e);
+    }
+    return picked;
+  };
+  if (pref === 'sport') return best('sport', '').slice(0, 4);
+  if (pref === 'formula') return best('formula', '').slice(0, 4);
+  if (pref === 'oval') return best('oval', '').slice(0, 4);
+  const sport = best('sport', 'gt4');
+  const gt4 = best('sport', '').filter((e) => e.family === 'gt4');
+  const formula = best('formula', '');
+  const queue = [sport[0], sport[1], gt4[0], formula[0], formula[1], sport[2]];
+  const seen = new Set<string>();
+  const out: WeekEntry[] = [];
+  for (const e of queue) {
+    if (!e || seen.has(e.id)) continue;
+    seen.add(e.id);
+    out.push(e);
+    if (out.length === 4) break;
+  }
+  return out;
+}
+
+const clock = seasonClock(schedule.series);
+const buildWeek = activeWeek(Date.now(), clock.anchorMs, clock.maxWeek);
+const weekEntries = buildWeekEntries(schedule.series);
+const weekly = selectCards(weekEntries, 'variado', buildWeek);
+const weekBoot = { anchor: clock.anchorMs, maxWeek: clock.maxWeek, entries: weekEntries };
 
 const es = (n: number) => n.toLocaleString('es-ES');
 const pageTitle = "Muntrume Motorsport (MMT) · iRacing Team & .STO Setups";
@@ -339,7 +460,7 @@ const appVersion = desktopPkg.version;
   </section>
 
   <!-- ===================================================================== -->
-  <!-- 3. ESTA SEMANA EN IRACING (TOP 5 SERIES OPEN)                         -->
+  <!-- 3. ESTA SEMANA EN IRACING                                            -->
   <!-- ===================================================================== -->
   <section class="r-section" aria-labelledby="weekTitle">
     <div class="r-wrap">
@@ -350,21 +471,30 @@ const appVersion = desktopPkg.version;
         </div>
         <a href="/garage/" class="r-link">Ver todos los setups →</a>
       </div>
-      <div id="weekGrid" class="mmt-week-grid" data-weeks={JSON.stringify(weeklyAll)}>
-        {weekly.map((s, idx) => {
-          const w = s.weeks.find((x) => x[0] === buildWeek);
+      <div id="racePref" class="mmt-pref" role="group" aria-labelledby="racePrefLabel">
+        <span class="mmt-pref__label" id="racePrefLabel">¿Qué corres?</span>
+        <button type="button" class="mmt-pref__btn" data-pref="variado" aria-pressed="true">Variado</button>
+        <button type="button" class="mmt-pref__btn" data-pref="sport" aria-pressed="false">Sports Car</button>
+        <button type="button" class="mmt-pref__btn" data-pref="formula" aria-pressed="false">Fórmulas</button>
+        <button type="button" class="mmt-pref__btn" data-pref="oval" aria-pressed="false">Oval</button>
+      </div>
+      <div id="weekGrid" class="mmt-week-grid" data-catalog={JSON.stringify(weekBoot)} aria-live="polite">
+        {Array.from({ length: 4 }, (_, idx) => {
+          const s = weekly[idx];
+          const w = s?.weeks.find((x) => x[0] === buildWeek);
           return (
-            <a href={w?.[3] ?? '/garage/'} class="mmt-week-card" data-g-reveal>
+            <a href={w?.[3] ?? '/garage/'} class="mmt-week-card" data-g-reveal {...(s ? {} : { hidden: true })}>
               <div class="mmt-week-card__media">
-                <img src={s.img} alt={s.name} loading="lazy" decoding="async" />
-                <span class="mmt-week-card__pill" data-pill>#{idx + 1} · {s.badge}</span>
+                <img data-img src={s?.img || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'} alt={s?.img ? s.name : ''} loading="lazy" decoding="async" {...(s?.img ? {} : { hidden: true })} />
+                <span data-mark class="mmt-week-card__mark" aria-hidden="true" {...(s?.img ? { hidden: true } : {})}>{s?.mark ?? ''}</span>
+                <span class="mmt-week-card__pill" data-pill>{s ? `#${idx + 1} · ${s.badge}` : ''}</span>
               </div>
               <div class="mmt-week-card__body">
-                <span class="mmt-week-card__series" data-series>{s.name}</span>
+                <span class="mmt-week-card__series" data-series>{s?.name ?? ''}</span>
                 <strong class="mmt-week-card__track" data-track>{w?.[1] ?? '—'}</strong>
                 <span class="mmt-week-card__config" data-config>{w?.[2] ?? ''}</span>
                 <div class="mmt-week-card__foot">
-                  <span class="mmt-week-card__time" data-time>{s.schedule}</span>
+                  <span class="mmt-week-card__time" data-time>{w?.[4] ?? ''}</span>
                   <span class="mmt-week-card__go">Setups →</span>
                 </div>
               </div>
@@ -373,7 +503,7 @@ const appVersion = desktopPkg.version;
         })}
       </div>
       <div class="mmt-week-foot">
-        <p class="r-meta">Top 4 combos semanales ordenados dinámicamente por índice de participación (<strong>serie × circuito</strong>) en iRacing 2026 S4.</p>
+        <p class="r-meta">Circuitos reales de la semana S4 (martes 00:00 UTC, ancla {clock.anchorDate}). El calendario no trae participación: cada filtro sigue un orden fijo.</p>
         <div class="mmt-week-links">
           <a href="/calendar/" class="r-link">Calendario completo ({schedule.series.length} series) →</a>
           <a href="https://www.iracing.com/series/" target="_blank" rel="noopener noreferrer" class="r-link">Series oficiales en iRacing.com ↗</a>
@@ -384,42 +514,124 @@ const appVersion = desktopPkg.version;
 
   <script is:inline>
     (() => {
+      const PREF_KEY = 'muntrume_race_pref';
+      const PREFS = ['variado', 'sport', 'formula', 'oval'];
+      const WEEK_MS = 604800000;
       const grid = document.getElementById('weekGrid');
+      const bar = document.getElementById('racePref');
       if (!grid) return;
-      let data = [];
-      try { data = JSON.parse(grid.dataset.weeks || '[]'); } catch { return; }
-      const week = Math.max(1, Math.min(12, Math.floor((Date.now() - Date.UTC(2026, 8, 15)) / 604800000) + 1));
-      const label = document.getElementById('weekNum');
-      if (label) label.textContent = 'Semana ' + week;
-      const badge = document.getElementById('weekNumBadge');
-      if (badge) badge.textContent = 'Semana ' + week;
-      const ranked = data
-        .map((s) => {
-          const hit = (s.weeks || []).find((e) => e[0] === week);
-          return hit ? { s, hit, score: hit[4] || s.basePart || 80 } : null;
-        })
-        .filter(Boolean)
-        .sort((a, b) => b.score - a.score)
-        .slice(0, 4);
-      grid.querySelectorAll('.mmt-week-card').forEach((card, i) => {
-        const entry = ranked[i];
-        card.hidden = !entry;
-        if (!entry) return;
-        const { s, hit } = entry;
-        const img = card.querySelector('img');
-        if (img) { img.src = s.img; img.alt = s.name; }
-        const pill = card.querySelector('[data-pill]');
-        if (pill) pill.textContent = '#' + (i + 1) + ' · ' + s.badge;
-        const ser = card.querySelector('[data-series]');
-        if (ser) ser.textContent = s.name;
-        const trk = card.querySelector('[data-track]');
-        if (trk) trk.textContent = hit[1];
-        const cfg = card.querySelector('[data-config]');
-        if (cfg) cfg.textContent = hit[2];
-        const tm = card.querySelector('[data-time]');
-        if (tm) tm.textContent = s.schedule;
-        if (hit[3]) card.setAttribute('href', hit[3]);
-      });
+      let boot = { anchor: 0, maxWeek: 12, entries: [] };
+      try { boot = JSON.parse(grid.dataset.catalog || '{}'); } catch { return; }
+
+      function activeWeek(now, anchorMs, maxWeek) {
+        if (!Number.isFinite(anchorMs) || now < anchorMs) return 1;
+        const n = Math.floor((now - anchorMs) / WEEK_MS) + 1;
+        return Math.max(1, Math.min(maxWeek || 12, n));
+      }
+
+      function selectCards(entries, pref, week) {
+        const has = (e) => (e.weeks || []).some((w) => w[0] === week);
+        const best = (pool, skipFamily) => {
+          const seen = new Set();
+          const ranked = entries
+            .filter((e) => e.pool === pool && e.family !== skipFamily && has(e))
+            .sort((a, b) => a.order - b.order || a.alt - b.alt);
+          const picked = [];
+          for (const e of ranked) {
+            if (seen.has(e.family)) continue;
+            seen.add(e.family);
+            picked.push(e);
+          }
+          return picked;
+        };
+        if (pref === 'sport') return best('sport', '').slice(0, 4);
+        if (pref === 'formula') return best('formula', '').slice(0, 4);
+        if (pref === 'oval') return best('oval', '').slice(0, 4);
+        const sport = best('sport', 'gt4');
+        const gt4 = best('sport', '').filter((e) => e.family === 'gt4');
+        const formula = best('formula', '');
+        const queue = [sport[0], sport[1], gt4[0], formula[0], formula[1], sport[2]];
+        const seen = new Set();
+        const out = [];
+        for (const e of queue) {
+          if (!e || seen.has(e.id)) continue;
+          seen.add(e.id);
+          out.push(e);
+          if (out.length === 4) break;
+        }
+        return out;
+      }
+
+      function readPref() {
+        try {
+          const v = localStorage.getItem(PREF_KEY);
+          return PREFS.includes(v) ? v : 'variado';
+        } catch { return 'variado'; }
+      }
+
+      function paint(pref, animate) {
+        const week = activeWeek(Date.now(), boot.anchor, boot.maxWeek);
+        const label = document.getElementById('weekNum');
+        if (label) label.textContent = 'Semana ' + week;
+        const badge = document.getElementById('weekNumBadge');
+        if (badge) badge.textContent = 'Semana ' + week;
+        if (bar) {
+          bar.querySelectorAll('[data-pref]').forEach((btn) => {
+            btn.setAttribute('aria-pressed', btn.getAttribute('data-pref') === pref ? 'true' : 'false');
+          });
+        }
+        const picked = selectCards(boot.entries || [], pref, week);
+        grid.querySelectorAll('.mmt-week-card').forEach((card, i) => {
+          const s = picked[i];
+          const hit = s && (s.weeks || []).find((w) => w[0] === week);
+          card.hidden = !hit;
+          if (!hit) return;
+          const img = card.querySelector('[data-img]');
+          const mark = card.querySelector('[data-mark]');
+          if (img) {
+            if (s.img) {
+              img.hidden = false;
+              img.src = s.img;
+              img.alt = s.name;
+            } else {
+              img.hidden = true;
+              img.alt = '';
+            }
+          }
+          if (mark) {
+            mark.hidden = Boolean(s.img);
+            mark.textContent = s.mark || '';
+          }
+          const pill = card.querySelector('[data-pill]');
+          if (pill) pill.textContent = '#' + (i + 1) + ' · ' + s.badge;
+          const ser = card.querySelector('[data-series]');
+          if (ser) ser.textContent = s.name;
+          const trk = card.querySelector('[data-track]');
+          if (trk) trk.textContent = hit[1];
+          const cfg = card.querySelector('[data-config]');
+          if (cfg) cfg.textContent = hit[2];
+          const tm = card.querySelector('[data-time]');
+          if (tm) tm.textContent = hit[4] || '';
+          if (hit[3]) card.setAttribute('href', hit[3]);
+          if (animate) {
+            card.classList.remove('is-in');
+            void card.offsetWidth;
+            card.classList.add('is-in');
+          }
+        });
+      }
+
+      paint(readPref(), false);
+      if (bar) {
+        bar.addEventListener('click', (ev) => {
+          const btn = ev.target.closest('[data-pref]');
+          if (!btn) return;
+          const pref = btn.getAttribute('data-pref');
+          if (!PREFS.includes(pref)) return;
+          try { localStorage.setItem(PREF_KEY, pref); } catch {}
+          paint(pref, true);
+        });
+      }
     })();
   </script>
 
@@ -878,11 +1090,57 @@ const appVersion = desktopPkg.version;
     }
 
     /* WEEKLY CARDS UPGRADE */
+    .mmt-pref {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 16px;
+    }
+    .mmt-pref__label {
+      font: 700 11px/1 var(--r-mono);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--r-muted);
+      margin-right: 2px;
+    }
+    .mmt-pref__btn {
+      appearance: none;
+      border: 1px solid var(--r-line);
+      background: var(--r-bg);
+      color: var(--r-text);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font: 700 12px/1 var(--r-mono);
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: background .2s ease, border-color .2s ease, color .2s ease, transform .2s ease;
+    }
+    .mmt-pref__btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--r-accent);
+    }
+    .mmt-pref__btn[aria-pressed="true"] {
+      background: color-mix(in srgb, var(--r-accent) 16%, transparent);
+      border-color: var(--r-accent);
+      color: var(--r-accent);
+    }
+    .mmt-pref__btn:focus-visible {
+      outline: 2px solid var(--r-accent);
+      outline-offset: 2px;
+    }
+    .mmt-week-card[hidden] { display: none !important; }
     .mmt-week-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(228px, 1fr)); }
     .mmt-week-card {
       display: flex; flex-direction: column; overflow: hidden; border-radius: 16px;
       border: 1px solid var(--r-line); border-top: 2px solid var(--r-accent, #00e699);
       background: var(--r-surface); color: var(--r-text); text-decoration: none;
+      transition: transform .28s ease, box-shadow .28s ease, border-color .28s ease;
+    }
+    .mmt-week-card.is-in { animation: mmt-card-in .34s ease; }
+    @keyframes mmt-card-in {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     .mmt-week-card:hover {
       border-color: var(--r-accent);
@@ -891,6 +1149,18 @@ const appVersion = desktopPkg.version;
     }
     .mmt-week-card__media { position: relative; aspect-ratio: 16 / 9; width: 100%; overflow: hidden; background: rgba(0, 0, 0, 0.25); }
     .mmt-week-card__media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .45s var(--g-ease, ease); }
+    .mmt-week-card__mark {
+      display: grid;
+      place-items: center;
+      width: 100%;
+      height: 100%;
+      font: 800 clamp(22px, 3vw, 28px)/1 var(--r-mono);
+      letter-spacing: 0.12em;
+      color: var(--r-accent);
+      background:
+        radial-gradient(120px circle at 28% 30%, color-mix(in srgb, var(--r-accent) 30%, transparent), transparent 70%),
+        var(--r-bg);
+    }
     .mmt-week-card:hover .mmt-week-card__media img { transform: scale(1.06); }
     .mmt-week-card__pill {
       position: absolute; top: 10px; left: 10px;
@@ -1017,8 +1287,13 @@ const appVersion = desktopPkg.version;
     }
     @media (prefers-reduced-motion: reduce) {
       .g-hero-bg,
-      .g-brand-ribbon__track {
+      .g-brand-ribbon__track,
+      .mmt-week-card.is-in {
         animation: none !important;
+      }
+      .mmt-pref__btn,
+      .mmt-week-card {
+        transition: none !important;
       }
     }
   </style>
