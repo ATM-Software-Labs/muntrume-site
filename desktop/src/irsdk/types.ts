@@ -69,6 +69,8 @@ export interface SessionInfoState {
   driverInfo: DriverInfo;
   sessionType: "Practice" | "Qualify" | "Warmup" | "Race" | "Offline" | string;
   sessionNum: number;
+  /** `SessionInfo.Sessions[].SessionType` keyed by SessionNum. Resolve with the live `SessionNum` var. */
+  sessionTypes?: Record<number, string>;
   sessionResults?: Record<number, Record<number, SessionResultPosition>>;
   sectors?: Array<{ sectorNum: number; startPct: number }>;
 }

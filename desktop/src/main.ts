@@ -2828,6 +2828,18 @@ async function boot(): Promise<void> {
     return;
   }
 
+  // t343: Auto-colocar from the main window → overlay window (or on its next open).
+  document.getElementById("btnTopAutoPlace")?.addEventListener("click", () => {
+    try {
+      localStorage.setItem("mmt_auto_place_pending", "1");
+    } catch {
+      // storage blocked: the event below still reaches an open overlay
+    }
+    void import("@tauri-apps/api/event")
+      .then(({ emitTo }) => emitTo("overlay", "mmt-auto-place"))
+      .catch(() => {});
+  });
+
   applyTheme(theme());
   bind();
   if (screen === "upload") {

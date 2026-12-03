@@ -3,6 +3,8 @@
  * Click-Through, JSON Profile Import/Export & Global Shortcuts (P, R, Alt+H).
  */
 
+import { applyRuleToAll, getWidgetRule, setWidgetRule, type SessionHideRule } from "./irsdk/session-hide-rules";
+
 const OPTS_KEY = "mmt_studio_inspector_opts_v1";
 const SNAP_KEY = "mmt_studio_snap_grid_8px";
 const CLICK_THROUGH_KEY = "mmt_studio_click_through";
@@ -134,6 +136,7 @@ export function initStudioControls(): void {
     if (row?.dataset.compactMod) {
       selectedMod = row.dataset.compactMod;
       syncInspectorFromWidget();
+      paintSessionRules();
     }
   });
 
@@ -174,6 +177,33 @@ export function initStudioControls(): void {
   if (chkReplay) { chkReplay.checked = opts.replay; chkReplay.addEventListener("change", () => { opts.replay = chkReplay.checked; saveOpts(opts); }); }
   if (chkAbs) { chkAbs.checked = opts.abs; chkAbs.addEventListener("change", () => { opts.abs = chkAbs.checked; saveOpts(opts); }); }
   if (chkGhost) { chkGhost.checked = opts.ghost; chkGhost.addEventListener("change", () => { opts.ghost = chkGhost.checked; saveOpts(opts); }); }
+
+  // t342: per-widget session hide rules (Qualy / 2 primeras vueltas de Qualy / 1.ª vuelta de Carrera)
+  const ruleInputs = Array.from(document.querySelectorAll<HTMLInputElement>("input[data-session-rule]"));
+  function paintSessionRules(): void {
+    const rule = getWidgetRule(selectedMod);
+    for (const input of ruleInputs) {
+      const key = input.dataset.sessionRule as keyof SessionHideRule;
+      input.checked = rule[key] === true;
+    }
+  }
+  for (const input of ruleInputs) {
+    input.addEventListener("change", () => {
+      const key = input.dataset.sessionRule as keyof SessionHideRule;
+      if (key !== "qualy" && key !== "qualyFirst2" && key !== "raceLap1") return;
+      const patch: Partial<SessionHideRule> = {};
+      patch[key] = input.checked;
+      setWidgetRule(selectedMod, patch);
+    });
+  }
+  document.getElementById("mmtInspRulesToAll")?.addEventListener("click", () => {
+    const ids = Array.from(document.querySelectorAll<HTMLElement>("[data-widget-toggle]"))
+      .map((btn) => btn.dataset.widgetToggle || "")
+      .filter((id) => id.length > 0);
+    applyRuleToAll(Array.from(new Set(ids)), getWidgetRule(selectedMod));
+  });
+  window.addEventListener("mmt-studio-refresh", () => paintSessionRules());
+  paintSessionRules();
 
   // Live Radar simulation (CAR LEFT / CAR RIGHT)
   simRadarBtn?.addEventListener("click", () => {

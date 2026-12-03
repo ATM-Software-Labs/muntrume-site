@@ -9,6 +9,7 @@
 
 import type { IrsdkComputedState } from "./types";
 import { estimateLiveIRating } from "./irating-calc";
+import { sharedLapTimerTracker } from "./lap-timer-tracker";
 
 const lastHtml = new WeakMap<HTMLElement, string>();
 function patchHtml(el: HTMLElement, html: string): void {
@@ -314,37 +315,56 @@ export function renderTachometerWidget(container: HTMLElement, state: IrsdkCompu
 }
 
 /**
- * 7) Lap Timer & Sector Delta
+ * 7) Lap Timer & Delta — two compact columns:
+ *    left  = Current / Best Session / Optimal
+ *    right = last 5 completed laps (lap number, time, delta vs session best)
+ * Real IRSDK data only (see lap-timer-tracker.ts); empty values show "—".
  */
+function fmtLapOrDash(sec: number | null | undefined): string {
+  if (typeof sec !== "number" || !Number.isFinite(sec) || sec <= 0 || sec > 3600) return "—";
+  return fmtLap(sec);
+}
+
+function fmtDelta(sec: number): string {
+  if (!Number.isFinite(sec)) return "—";
+  if (Math.abs(sec) < 0.0005) return "±0.000";
+  return `${sec > 0 ? "+" : "−"}${Math.abs(sec).toFixed(3)}`;
+}
+
 export function renderLapTimerWidget(container: HTMLElement, state: IrsdkComputedState | null): void {
-  const f = state?.frame;
-  const cur = fmtLap((f as any)?.lapCurrentLapTime ?? 68.412);
-  const last = fmtLap((f as any)?.lapLastLapTime ?? 108.934);
-  const best = fmtLap((f as any)?.lapBestLapTime ?? 108.412);
-  const rawDelta = (f as any)?.lapDeltaToBestLap ?? (f as any)?.deltaBestSec;
-  const delta = typeof rawDelta === "number" && Number.isFinite(rawDelta) ? rawDelta : -0.18;
-  const deltaCls = delta <= 0 ? "text-emerald-400" : "text-rose-400";
-  const deltaStr = `${delta <= 0 ? "" : "+"}${delta.toFixed(2)}s`;
+  const snap = sharedLapTimerTracker.observe(state);
+  const best = snap.bestSec;
+  const lastDelta = snap.lastSec !== null && best !== null ? snap.lastSec - best : null;
+  const headCls = lastDelta === null ? "text-white/40" : lastDelta <= 0.0005 ? "text-emerald-400" : "text-rose-400";
+
+  const rows: string[] = [];
+  for (let i = 0; i < 5; i += 1) {
+    const lap = snap.recent[i];
+    if (!lap) {
+      rows.push(`<li class="mmt-lt-row is-empty"><span>—</span><span>—</span><span>—</span></li>`);
+      continue;
+    }
+    const d = best !== null ? lap.timeSec - best : null;
+    const isBest = d !== null && Math.abs(d) < 0.0005;
+    const dCls = d === null ? "text-white/40" : isBest ? "text-fuchsia-300" : d < 0.25 ? "text-emerald-300" : d < 1 ? "text-amber-300" : "text-rose-300";
+    rows.push(
+      `<li class="mmt-lt-row${isBest ? " is-best" : ""}"><span class="text-white/45">L${lap.lap}</span><span class="text-white">${fmtLap(lap.timeSec)}</span><span class="${dCls}">${d === null ? "—" : isBest ? "BEST" : fmtDelta(d)}</span></li>`,
+    );
+  }
 
   const html = `
-    <div class="w-[236px] px-2.5 py-1.5 font-mono text-[10px] tabular-nums space-y-1">
-      <div class="flex items-center justify-between">
-        <span class="text-white/50 text-[9px] font-bold">LAP TIMER</span>
-        <strong class="${deltaCls} font-black">${deltaStr}</strong>
+    <div class="mmt-lap-timer font-mono tabular-nums">
+      <div class="mmt-lt-head">
+        <span>LAP TIMER</span>
+        <strong class="${headCls}" title="Última vuelta frente a la mejor de la sesión">${lastDelta === null ? "—" : fmtDelta(lastDelta)}</strong>
       </div>
-      <div class="grid grid-cols-3 gap-1 text-center">
-        <div class="px-1 py-0.5 rounded bg-white/[0.04]">
-          <span class="block text-[8px] text-white/45">CUR</span>
-          <strong class="text-white">${cur}</strong>
-        </div>
-        <div class="px-1 py-0.5 rounded bg-white/[0.04]">
-          <span class="block text-[8px] text-white/45">BEST</span>
-          <strong class="text-purple-300">${best}</strong>
-        </div>
-        <div class="px-1 py-0.5 rounded bg-white/[0.04]">
-          <span class="block text-[8px] text-white/45">LAST</span>
-          <strong class="text-white/80">${last}</strong>
-        </div>
+      <div class="mmt-lt-cols">
+        <dl class="mmt-lt-main">
+          <div><dt>CURRENT</dt><dd class="text-white">${fmtLapOrDash(snap.currentSec)}</dd></div>
+          <div><dt>BEST SESSION</dt><dd class="text-fuchsia-300">${fmtLapOrDash(best)}</dd></div>
+          <div><dt>OPTIMAL</dt><dd class="text-sky-300" title="Suma de los mejores sectores observados">${fmtLapOrDash(snap.optimalSec)}</dd></div>
+        </dl>
+        <ol class="mmt-lt-list" aria-label="Últimas 5 vueltas">${rows.join("")}</ol>
       </div>
     </div>
   `;
