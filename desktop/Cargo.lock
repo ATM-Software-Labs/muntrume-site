@@ -2412,7 +2412,7 @@ dependencies = [
 
 [[package]]
 name = "mmt-sync"
-version = "0.7.10"
+version = "0.7.11"
 dependencies = [
  "chrono",
  "encoding_rs",
@@ -2439,7 +2439,7 @@ dependencies = [
 
 [[package]]
 name = "mmt-sync-core"
-version = "0.7.10"
+version = "0.7.11"
 dependencies = [
  "encoding_rs",
  "flate2",
