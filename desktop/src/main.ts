@@ -3,6 +3,9 @@ import { createMock } from "./mock";
 import { createTauriBackend } from "./tauri-backend";
 import type { Backend, LibraryItem, LiveSample, Settings, Snapshot, StagedFile } from "./types";
 import { getCalendarContentStatus, initPrompts48To50 } from "./features-48-50";
+import { initLightPerf, maybeSuggestLightPerf } from "./light-perf";
+import { markFloatMountReady, startOverlayDemand } from "./overlay-demand";
+import { initWelcomeGuide } from "./welcome-guide";
 
 type ExtraModule = typeof import("./extra");
 let extraMod: ExtraModule | null = null;
@@ -2794,7 +2797,13 @@ function bind(): void {
 }
 
 async function boot(): Promise<void> {
+  initLightPerf();
+  startOverlayDemand();
   const isOverlayMode = isHudOverlayWindow();
+  if (!isOverlayMode) {
+    const guideScheduled = initWelcomeGuide({ onDone: () => maybeSuggestLightPerf() });
+    if (!guideScheduled) maybeSuggestLightPerf();
+  }
   if (isOverlayMode) {
     document.documentElement.classList.add("overlay-mode");
     document.body.classList.remove("bg-r-bg");
@@ -2809,6 +2818,7 @@ async function boot(): Promise<void> {
     m.initFloatingOverlayControls(() => {
       void backend.toggleOverlay(false);
     });
+    markFloatMountReady();
 
     backend.onLive((sample) => updateLiveStatus(sample));
     if (backend.onIracingStatus) {

@@ -297,7 +297,8 @@ fn windows_loop(app: AppHandle) {
         emit_status_if_changed(&app, &mut last_status, "on_track");
 
         // Lazy WebView2: create overlay window only when entering session if overlays enabled
-        let should_auto_overlay = crate::settings::load().map(|s| s.modules.overlays).unwrap_or(true);
+        let should_auto_overlay = crate::settings::load().map(|s| s.modules.overlays).unwrap_or(true)
+            && crate::overlay_demand_allows_open();
         if should_auto_overlay && !is_window_active(&app, "overlay") {
             let app_open = app.clone();
             tauri::async_runtime::spawn(async move {

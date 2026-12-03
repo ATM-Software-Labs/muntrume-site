@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-light-perf"
+description = "Enables the set_light_perf command without any pre-configured scope."
+commands.allow = ["set_light_perf"]
+
+[[permission]]
+identifier = "deny-set-light-perf"
+description = "Denies the set_light_perf command without any pre-configured scope."
+commands.deny = ["set_light_perf"]

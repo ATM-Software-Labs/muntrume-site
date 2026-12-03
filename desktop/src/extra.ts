@@ -67,6 +67,8 @@ import rawRealTracks from "./real_telemetry_tracks.json";
 import { clamp, finiteOr, safeDiv } from "./core/math-guards";
 import { resolveCarMetadata, createBrandBadgeElement } from "./cars/catalog";
 import { isHudOverlayWindow } from "./env";
+import { LIGHT_VISUAL_MS, isLightPerf } from "./light-perf";
+import { markStageMountReady, mountOnlyEnabledWidgets, publishDisabledWidgets, readDisabledWidgets } from "./overlay-demand";
 import { readUserSpeedUnit, resolveDisplayUnit, writeUserSpeedUnit } from "./irsdk/pit-speed";
 import { computeTrailBrakingScore } from "./telemetry/comparator";
 
@@ -76,6 +78,9 @@ const broadcastDirector = new BroadcastDirector();
 const aeroAnalyzer = new AeroSuspensionAnalyzer();
 let engButtonsWired = false;
 let lastSlowHudRenderMs = 0;
+let lastVisualPaintMs = 0;
+let pendingVisualSample: LiveSample | null = null;
+let visualPaintTimer = 0;
 let lastAutoFuelPitRoad = false;
 const ghostTrace = new GhostTraceRecorder();
 let lastRadarRenderMs = 0;
@@ -2175,36 +2180,18 @@ export function updateOverlayBrandBadge(carFolder?: string): void {
   });
 }
 
-const DEFAULT_SECONDARY_DISABLED = [
-  "radar", "pit", "tires", "flatmap", "traffic", "sessionBar",
-  "weather", "spotter", "electronics", "flagMatrix", "tachometer", "lapTimer",
-];
-
 function loadDisabledWidgets(): Set<string> {
-  try {
-    if (localStorage.getItem("mmt-hud-layout-version") !== "5") {
-      localStorage.setItem("mmt-hud-layout-version", "5");
-      localStorage.removeItem("mmt-hud-positions");
-      localStorage.removeItem("mmt_float_hud_positions");
-      const cleanDefault = new Set<string>(DEFAULT_SECONDARY_DISABLED);
-      localStorage.setItem("mmt-hud-disabled-widgets", JSON.stringify(Array.from(cleanDefault)));
-      return cleanDefault;
-    }
-    const raw = localStorage.getItem("mmt-hud-disabled-widgets");
-    if (raw) return new Set(JSON.parse(raw) as string[]);
-  } catch {}
-  return new Set(DEFAULT_SECONDARY_DISABLED);
+  return readDisabledWidgets();
 }
 
-function saveDisabledWidgets(set: Set<string>): void {
-  try {
-    localStorage.setItem("mmt-hud-disabled-widgets", JSON.stringify(Array.from(set)));
-  } catch {}
+function saveDisabledWidgets(set: Set<string>, present = false): void {
+  publishDisabledWidgets(set, present);
 }
 
 function applyHudCustomAppearance(): void {
   const vars = ThemeEngine.getInstance().getActiveVariables();
   const disabled = loadDisabledWidgets();
+  mountOnlyEnabledWidgets(disabled);
   document.querySelectorAll<HTMLElement>(".mmt-float-widget, .mmt-hud-widget").forEach((el) => {
     const key = el.dataset.widget || "";
     if (key) {
@@ -2849,16 +2836,12 @@ function ensureLayoutSchemaV2(force = false): void {
         const k = btn.dataset.widgetToggle || "";
         if (!k) return;
         const disabled = loadDisabledWidgets();
-        if (disabled.has(k)) disabled.delete(k);
+        const turningOn = disabled.has(k);
+        if (turningOn) disabled.delete(k);
         else disabled.add(k);
-        saveDisabledWidgets(disabled);
+        saveDisabledWidgets(disabled, turningOn);
         paintWidgetBtns();
         applyHudCustomAppearance();
-        if (!disabled.has(k)) {
-          void import("@tauri-apps/api/core")
-            .then(({ invoke }) => invoke("toggle_overlay", { show: true }))
-            .catch(() => {});
-        }
       });
     });
 
@@ -3421,6 +3404,7 @@ function ensureLayoutSchemaV2(force = false): void {
   canvases.forEach((canvas) => {
     drawInputsCanvas(canvas, { t: 0, dist: 0, speed: 0, throttle: 0, brake: 0, gear: 0, steering: 0 });
   });
+  markStageMountReady();
 }
 
 function setupDraggableWidgets(): void {
@@ -4067,7 +4051,9 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
           applyEditModeUi(Boolean(ev.payload), true);
         });
         await listen("mmt-reset-positions", () => {
-          void layoutDefaultFloatPositions();
+          void layoutDefaultFloatPositions().then(() => {
+            mountOnlyEnabledWidgets(readDisabledWidgets());
+          });
         });
         await listen("mmt-overlay-repaint", () => {
           nudgeOverlayRepaint();
@@ -4293,7 +4279,30 @@ export function updateLiveOverlay(sample: LiveSample): void {
   isLiveFromSDK = true;
   IrsdkClient.getInstance().stopSimulation();
   setHudMode("live");
-  updateHUDDisplay(sample);
+  pendingVisualSample = sample;
+  const gap = isLightPerf() ? LIGHT_VISUAL_MS : 16;
+  const now = performance.now();
+  const elapsed = now - lastVisualPaintMs;
+  if (elapsed >= gap) {
+    if (visualPaintTimer) {
+      window.clearTimeout(visualPaintTimer);
+      visualPaintTimer = 0;
+    }
+    lastVisualPaintMs = now;
+    const next = pendingVisualSample;
+    pendingVisualSample = null;
+    if (next) updateHUDDisplay(next);
+    return;
+  }
+  if (visualPaintTimer) return;
+  visualPaintTimer = window.setTimeout(() => {
+    visualPaintTimer = 0;
+    if (!pendingVisualSample) return;
+    lastVisualPaintMs = performance.now();
+    const next = pendingVisualSample;
+    pendingVisualSample = null;
+    updateHUDDisplay(next);
+  }, Math.max(0, gap - elapsed));
 }
 
 function applyHaloStripStyle(el: HTMLElement | null, mode: "off" | "amber" | "red"): void {

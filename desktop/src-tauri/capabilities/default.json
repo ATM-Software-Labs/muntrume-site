@@ -36,6 +36,8 @@
     "allow-notify-overlay-ready",
     "allow-reset-overlay-positions",
     "allow-open-overlay-editing",
+    "allow-sync-overlay-widgets",
+    "allow-set-light-perf",
     "allow-quit"
   ]
 }

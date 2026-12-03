@@ -85,6 +85,7 @@ export class GpuPedalsEngine {
       ringCount: number;
       telemetry: PedalsSample;
       lastSampleMs: number;
+      lastDrawMs: number;
       rafId: number | null;
     }
   >();
@@ -115,6 +116,7 @@ export class GpuPedalsEngine {
       ringCount: 0,
       telemetry: { throttle: 0, brake: 0, clutch: 0, steering: 0, speedKmh: 0, gear: 0 } as PedalsSample,
       lastSampleMs: 0,
+      lastDrawMs: 0,
       rafId: null as number | null,
     };
     this.refsMap.set(container, refs);
@@ -409,13 +411,17 @@ export class GpuPedalsEngine {
           refs!.rafId = null;
           return;
         }
-        this.drawFrame(refs!);
         const now = performance.now();
+        const light = document.documentElement.classList.contains("mmt-light-perf");
+        if (!light || now - refs!.lastDrawMs >= 40) {
+          refs!.lastDrawMs = now;
+          this.drawFrame(refs!);
+        }
         if (now - refs!.lastSampleMs > 1500) {
           refs!.rafId = null;
           return;
         }
-        refs!.rafId = requestAnimationFrame(tick);
+        refs!.rafId = light ? window.setTimeout(tick, 40) : requestAnimationFrame(tick);
       };
       refs.rafId = requestAnimationFrame(tick);
     }
