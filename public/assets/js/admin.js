@@ -241,6 +241,7 @@ function verifyAdminSession() {
 }
 
 function secureAdminLogout(reason) {
+  try { if (window.__mmtLogout) window.__mmtLogout({ revoke: !reason }); } catch {}
   try {
     ["mrt_vault_token", "mrt_vault_user", "muntrume_user_email", "muntrume_auth_state", "muntrume_is_admin", "muntrume_rc_audit_logs"].forEach((k) => localStorage.removeItem(k));
     sessionStorage.clear();

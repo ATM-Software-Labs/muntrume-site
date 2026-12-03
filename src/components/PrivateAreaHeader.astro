@@ -166,6 +166,7 @@ const { activeTab } = Astro.props;
   }
 
   function logoutPrivateArea() {
+    if (window.__mmtLogout) window.__mmtLogout();
     try {
       localStorage.removeItem("mrt_vault_user");
       localStorage.removeItem("mrt_vault_token");

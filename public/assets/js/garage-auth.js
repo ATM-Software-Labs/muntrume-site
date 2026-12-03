@@ -46,8 +46,27 @@
         }
       }
     } catch (e) {}
+    // Cookie SSO .muntru.me con la duración real de la sesión (90 días o de ventana) y marca de ventana.
+    try { if (nextToken && window.__mmtSyncSsoCookie) window.__mmtSyncSsoCookie(nextToken, normalized); } catch (e) {}
     token = nextToken;
     window.dispatchEvent(new Event("muntrume-auth-change"));
+  }
+  // «Recordar cuenta (90 días)»: misma preferencia que /login (muntrume_remember_pref).
+  function rememberPref() {
+    try { return localStorage.getItem("muntrume_remember_pref") === "1"; } catch (e) { return false; }
+  }
+  function wantRemember(id) {
+    var el = $(id);
+    var on = el ? !!el.checked : rememberPref();
+    try { localStorage.setItem("muntrume_remember_pref", on ? "1" : "0"); } catch (e) {}
+    return on;
+  }
+  ["rememberMe", "setPwRemember"].forEach(function (id) { var el = $(id); if (el) el.checked = rememberPref(); });
+  function siteLang() {
+    try {
+      var l = String(localStorage.getItem("muntrume_lang") || localStorage.getItem("mm_lang") || "").toLowerCase();
+      return /^(en|es|ca|fr)$/.test(l) ? l : "";
+    } catch (e) { return ""; }
   }
   function lock(on) {
     document.body.classList.toggle("modal-lock", Boolean(on) && Boolean(document.querySelector(".g-modal:not(.hidden)")));
@@ -98,7 +117,7 @@
     fetch(API + "/api/setups/auth", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: email, password: password })
+      body: JSON.stringify({ email: email, password: password, remember: wantRemember("rememberMe") })
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (data) { return { res: res, data: data }; });
     }).then(function (out) {
@@ -159,7 +178,7 @@
     fetch(API + "/api/setups/password/forgot", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: email })
+      body: JSON.stringify({ email: email, lang: siteLang() })
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (data) { return { res: res, data: data }; });
     }).then(function (out) {
@@ -256,7 +275,7 @@
     fetch(API + "/api/setups/password/set", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ token: setPwToken, new_password: pw })
+      body: JSON.stringify({ token: setPwToken, new_password: pw, remember: wantRemember("setPwRemember") })
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (data) { return { res: res, data: data }; });
     }).then(function (out) {
@@ -311,6 +330,47 @@
 
   var params = new URLSearchParams(location.search);
   var setpw = params.get("setpw");
+  // Botón «Entrar» del correo de código: https://muntru.me/garage#magic=<token> (también ?magic= por si un cliente
+  // de correo mueve el fragmento). El token va en el fragmento para que no llegue a logs ni a escáneres de enlaces.
+  var magicTk = "";
+  var hm = /(?:^#|&)magic=([^&]+)/.exec(location.hash || "");
+  if (hm) { try { magicTk = decodeURIComponent(hm[1]); } catch (e) { magicTk = hm[1]; } }
+  if (!magicTk && params.get("magic")) { magicTk = params.get("magic"); params.delete("magic"); }
+  function redeemMagic(tk) {
+    try { history.replaceState({}, "", location.pathname + (params.toString() ? "?" + params.toString() : "")); } catch (e) {}
+    openAuth("login");
+    var error = $("loginError");
+    var label = $("loginBtnText");
+    var btn = $("loginSubmitBtn");
+    show(error, false);
+    if (btn) btn.disabled = true;
+    text(label, "Entrando con el enlace del correo…");
+    fetch(API + "/api/setups/code/verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ magic: tk })
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) { return { res: res, data: data }; });
+    }).then(function (out) {
+      if (out.res.ok && out.data.success && out.data.token) {
+        saveSession(out.data.token, normalize(out.data.user || {}, (out.data.user || {}).email));
+        closeModal("authModal");
+        if (out.data.must_change_password) { openModal("changePasswordModal"); return; }
+        var redirect = params.get("redirect") || "";
+        if (redirect.charAt(0) === "/" && redirect.charAt(1) !== "/") location.replace(redirect);
+        else location.replace("/garage/");
+        return;
+      }
+      text(error, (out.data && out.data.error) || "El enlace no es válido o ha caducado. Pide un código nuevo.");
+      show(error, true);
+    }).catch(function () {
+      text(error, "Error de conexión con el servidor.");
+      show(error, true);
+    }).then(function () {
+      if (btn) btn.disabled = false;
+      text(label, "Entrar");
+    });
+  }
   // Enlaces antiguos de correo (/setups#admin → /garage#admin) y redirecciones desde /admin.
   if (location.hash === "#admin" && !params.get("redirect")) {
     params.set("redirect", "/admin?tab=directory");
@@ -326,7 +386,9 @@
     hasSession = Boolean(t0 && t0 !== "guest_token" && u0 && u0.email && u0.role !== "guest");
     if (hasSession && params.get("auth") === "admin" && u0.role !== "admin" && String(u0.email).toLowerCase() !== ADMIN) hasSession = false;
   } catch (e) {}
-  if (setpw) {
+  if (magicTk) {
+    redeemMagic(magicTk);
+  } else if (setpw) {
     params.delete("setpw");
     var qs = params.toString();
     try { history.replaceState({}, "", location.pathname + (qs ? "?" + qs : "") + location.hash); } catch (e) {}

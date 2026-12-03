@@ -460,7 +460,7 @@ const garageSchema = {
           </div>
         </div>
         <div class="g2-authrow">
-          <label class="g-check" for="rememberMe"><input type="checkbox" id="rememberMe" checked /> <span data-i18n="garage.auth.remember">Recordar sesión</span></label>
+          <label class="g-check" for="rememberMe" title="Sin marcar, la sesión se cierra al cerrar el navegador (máx. 12 h)."><input type="checkbox" id="rememberMe" /> <span data-i18n="garage.auth.remember">Recordar cuenta (90 días)</span></label>
           <button type="button" class="r-link" id="forgotOpenBtn" data-i18n="garage.auth.forgot">¿Olvidaste la contraseña?</button>
         </div>
         <div id="loginError" class="m-notice m-notice--inline m-notice--error hidden" role="alert" hidden></div>
@@ -521,6 +521,7 @@ const garageSchema = {
           <label for="setPwConfirm" data-i18n="garage.auth.confirm">Confirmar contraseña</label>
           <input type="password" id="setPwConfirm" required minlength="10" maxlength="128" autocomplete="new-password" />
         </div>
+        <label class="g-check" for="setPwRemember" title="Sin marcar, la sesión se cierra al cerrar el navegador (máx. 12 h)."><input type="checkbox" id="setPwRemember" /> <span data-i18n="garage.auth.remember">Recordar cuenta (90 días)</span></label>
         <button type="submit" id="setPwBtn" class="r-btn r-btn--primary" data-i18n="garage.auth.saveEnter">Guardar y entrar</button>
       </form>
       <div id="setPwError" class="m-notice m-notice--inline m-notice--error hidden" role="alert" hidden></div>
@@ -773,7 +774,7 @@ const garageSchema = {
   </style>
 
   <script is:inline src="/assets/js/garage-list.js?v=t351" defer></script>
-  <script is:inline src="/assets/js/garage-auth.js?v=t350" defer></script>
+  <script is:inline src="/assets/js/garage-auth.js?v=t353" defer></script>
   <script>
     import { initSessionGate } from "../scripts/session-gate";
     initSessionGate();
