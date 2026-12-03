@@ -1,13 +1,21 @@
 /* Shared MMT Sync Desktop HUD widget styles exported for muntru.me/overlay */
+:root {
+  --mmt-hud-row: 18px;
+  --mmt-hud-header: 16px;
+  --mmt-hud-pad-x: 4px;
+  --mmt-hud-gap: 3px;
+  --mmt-hud-font: 11px;
+}
 .mmt-web-hud-box {
   background: rgba(10, 14, 20, 0.90);
   border: 1px solid rgba(255, 255, 255, 0.10);
-  border-radius: 8px;
+  border-radius: 4px;
   color: #f8fafc;
   font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
   overflow: hidden;
   max-width: 100%;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  box-shadow: none;
 }
 .mmt-web-hud-box--transparent {
   background: transparent;
@@ -26,9 +34,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  height: 22px;
-  padding: 0 8px;
+  gap: var(--mmt-hud-gap);
+  height: var(--mmt-hud-header);
+  padding: 0 var(--mmt-hud-pad-x);
   background: rgba(11, 15, 22, 0.96);
   font-size: 10px;
   font-weight: 700;
@@ -76,8 +84,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 19px;
-  padding: 0 8px;
+  height: 16px;
+  padding: 0 var(--mmt-hud-pad-x);
   font-size: 9.5px;
   font-weight: 800;
   letter-spacing: 0.05em;
@@ -90,13 +98,13 @@
 .mmt-rel-row {
   display: flex;
   align-items: center;
-  gap: 5px;
-  height: 23px;
-  padding: 0 7px;
+  gap: var(--mmt-hud-gap);
+  height: var(--mmt-hud-row);
+  padding: 0 var(--mmt-hud-pad-x);
   white-space: nowrap;
   overflow: hidden;
   font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
-  font-size: 11.5px;
+  font-size: var(--mmt-hud-font);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
@@ -126,8 +134,8 @@
 .mmt-lic-ir-block {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  height: 16px;
+  gap: 2px;
+  height: 14px;
   line-height: 16px;
   font-variant-numeric: tabular-nums;
 }
@@ -135,9 +143,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 16px;
-  min-width: 36px;
-  padding: 0 5px;
+  height: 14px;
+  min-width: 32px;
+  padding: 0 3px;
   border-radius: 3px;
   font-family: Inter, "Segoe UI", system-ui, sans-serif;
   font-size: 10px;
@@ -158,9 +166,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 16px;
-  min-width: 38px;
-  padding: 0 5px;
+  height: 14px;
+  min-width: 34px;
+  padding: 0 3px;
   border-radius: 3px;
   background: #f1f5f9 !important;
   color: #090b0f !important;

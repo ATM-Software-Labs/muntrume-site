@@ -189,6 +189,9 @@ pub struct IrsdkFrame {
     pub yaw: f64,
     pub velocity_x: f64,
     pub velocity_y: f64,
+    /// iRacing `DisplayUnits`: 0 English, 1 Metric. `None` when the var is absent.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub display_units: Option<i32>,
 }
 
 pub fn decode_irsdk_text(raw: &[u8]) -> String {
@@ -235,6 +238,12 @@ pub fn read_live_irsdk_frame_with(bytes: &[u8], table: &VarTable) -> Result<Irsd
             .find(|v| v.name == name)
             .and_then(|v| read_bool_at(&copy, 0, v, 0))
             .unwrap_or(false)
+    };
+    let val_i_opt = |name: &str| -> Option<i32> {
+        vars.iter()
+            .find(|v| v.name == name)
+            .and_then(|v| read_number_at(&copy, 0, v, 0))
+            .map(|n| n.round() as i32)
     };
     let arr_f = |name: &str| -> Vec<f64> {
         let Some(v) = vars.iter().find(|v| v.name == name) else {
@@ -349,6 +358,7 @@ pub fn read_live_irsdk_frame_with(bytes: &[u8], table: &VarTable) -> Result<Irsd
         yaw: val_f("Yaw"),
         velocity_x: val_f("VelocityX"),
         velocity_y: val_f("VelocityY"),
+        display_units: val_i_opt("DisplayUnits"),
     })
 }
 

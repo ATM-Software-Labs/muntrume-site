@@ -91,7 +91,7 @@ export function renderRelativeWidget(container: HTMLElement, state: IrsdkCompute
         <span class="text-r-muted">Radar Relativo</span>
         <span class="px-1.5 py-0.5 rounded text-[9px] bg-white/10 text-white/50 font-mono">EN ESPERA</span>
       </div>
-      <div class="p-3 text-center text-xs text-white/50 font-mono">Esperando telemetría de iRacing...</div>
+      <div class="p-2 text-center text-[11px] text-white/50 font-mono">Esperando telemetría de iRacing...</div>
     `;
     return;
   }
@@ -210,7 +210,7 @@ export function renderRelativeWidget(container: HTMLElement, state: IrsdkCompute
   const clk = `${Math.floor(remS / 60)}:${String(remS % 60).padStart(2, "0")}`;
 
   const relHeaderHtml = `
-    <div class="flex items-center justify-between gap-2 px-2 py-1 border-b border-white/10 text-[9.5px] font-mono tabular-nums text-white/80" style="background:rgba(12,16,24,0.94);">
+    <div class="flex items-center justify-between gap-1.5 px-1.5 py-0.5 border-b border-white/10 text-[9.5px] font-mono tabular-nums text-white/80" style="background:rgba(12,16,24,0.94);">
       <div class="flex items-center gap-2">
         <span class="font-extrabold tracking-wider text-emerald-400 uppercase">REL</span>
         <span>🌡 ${airC}</span>
@@ -237,7 +237,7 @@ export function renderRelativeWidget(container: HTMLElement, state: IrsdkCompute
   const relLapBadge = formatLapCounterBadge(state);
   const nowClock = new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
   const relFooterHtml = `
-    <div class="flex items-center justify-between gap-2 px-2 py-1 border-t border-white/10 text-[9.5px] font-mono tabular-nums text-white/65" style="background:rgba(12,16,24,0.94);">
+    <div class="flex items-center justify-between gap-1.5 px-1.5 py-0.5 border-t border-white/10 text-[9.5px] font-mono tabular-nums text-white/65" style="background:rgba(12,16,24,0.94);">
       <span class="mmt-lap-pill" title="${relLapBadge.title}">${relLapBadge.text}</span>
       <span>⏱ ${nowClock}</span>
       <span>REM <strong class="text-white/95">${clk}</strong></span>
@@ -857,23 +857,23 @@ export function renderFuelWidget(container: HTMLElement, state: IrsdkComputedSta
 
   setHtmlIfChanged(container, `
     <div class="font-mono tabular-nums select-none text-white" style="background:rgba(9,11,15,0.92);border:1px solid rgba(255,255,255,0.12);border-radius:4px;overflow:hidden;">
-      <div class="flex items-center justify-between px-2.5 py-1 border-b border-white/10 text-[10px]" style="background:rgba(15,20,28,0.9);">
+      <div class="flex items-center justify-between px-1.5 py-0.5 border-b border-white/10 text-[10px] tabular-nums" style="background:rgba(15,20,28,0.9);">
         <span class="font-bold text-white/90">${totalLaps > 0 ? `${curLap} / ${totalLaps}` : "FUEL PRO"}</span>
         <span class="font-extrabold text-white">${remL > 0 ? `${remL.toFixed(2)} L` : "-- L"}</span>
         <span class="font-bold" style="color:${barColor}">${stintLaps > 0 ? `${stintLaps.toFixed(2)} laps` : "--"}</span>
       </div>
       <div class="h-[3px] w-full bg-white/10"><div style="width:${tankPct}%;height:100%;background:${barColor};transition:width .25s;"></div></div>
-      <div class="px-2.5 py-1.5 flex items-center justify-between border-b border-white/10">
+      <div class="px-1.5 py-1 flex items-center justify-between border-b border-white/10 tabular-nums">
         <div>
-          <span class="block text-[8.5px] uppercase tracking-wider text-white/45">Predicted Fuel / Lap</span>
-          <strong class="text-[16px] font-black leading-tight" style="color:${barColor}">${avgBurn > 0 ? `${avgBurn.toFixed(2)} L` : "--"}</strong>
+          <span class="block text-[8px] uppercase tracking-wider text-white/45">Predicted Fuel / Lap</span>
+          <strong class="text-[13px] font-black leading-none" style="color:${barColor}">${avgBurn > 0 ? `${avgBurn.toFixed(2)} L` : "--"}</strong>
         </div>
         <div class="text-right">
-          <span class="block text-[8.5px] uppercase tracking-wider text-white/45">TO FINISH</span>
+          <span class="block text-[8px] uppercase tracking-wider text-white/45">TO FINISH</span>
           <strong class="text-[12px] font-extrabold text-white">${toFinishL > 0 ? `${toFinishL.toFixed(2)} L` : "--"}</strong>
         </div>
       </div>
-      <div class="px-2.5 py-1">
+      <div class="px-1.5 py-0.5">
         <div class="grid grid-cols-5 text-[8.5px] uppercase tracking-wider text-white/40 pb-0.5 border-b border-white/5">
           <span>USAGE</span><span class="text-right">/LAP</span><span class="text-right">REM</span><span class="text-right">REFUEL</span><span class="text-right">@END</span>
         </div>
@@ -881,7 +881,7 @@ export function renderFuelWidget(container: HTMLElement, state: IrsdkComputedSta
         ${calcRow("5 LAP", avgBurn)}
         ${calcRow("MAX", maxBurn)}
       </div>
-      <div class="flex items-center justify-between px-2.5 py-1 border-t border-white/10 text-[10px]" style="background:rgba(15,20,28,0.85);">
+      <div class="flex items-center justify-between px-1.5 py-0.5 border-t border-white/10 text-[10px] tabular-nums" style="background:rgba(15,20,28,0.85);">
         <span class="text-white/55">MARGEN</span>
         <strong style="color:${spareColor}">${spareL >= 0 ? "+" : ""}${spareL.toFixed(2)} L ${spareL >= 0 ? "spare" : "short"}</strong>
       </div>
@@ -1022,10 +1022,10 @@ export function renderTireStatusWidget(container: HTMLElement, state: IrsdkCompu
   }
   const temps = frame.tireTempsC && frame.tireTempsC.length === 12
     ? frame.tireTempsC
-    : [78, 80, 76, 80, 79, 75, 74, 76, 75, 75, 76, 74];
+    : null;
   const wear = frame.tireWearPct && frame.tireWearPct.length === 4
     ? frame.tireWearPct
-    : [100, 100, 100, 100];
+    : null;
 
   const tempColor = (c: number): string => {
     if (c < 65) return "#38bdf8";
@@ -1035,6 +1035,13 @@ export function renderTireStatusWidget(container: HTMLElement, state: IrsdkCompu
   };
 
   const renderCorner = (label: string, tIdx: number, wIdx: number) => {
+    if (!temps || !wear) {
+      return `
+      <div class="flex items-center justify-between gap-1 px-1 py-0.5 rounded-[2px] bg-white/[0.04] border border-white/10">
+        <span class="text-[8px] font-bold text-white/60 w-4">${label}</span>
+        <span class="text-[9px] font-bold text-white/40 tabular-nums">—</span>
+      </div>`;
+    }
     const i = temps[tIdx] ?? 0;
     const m = temps[tIdx + 1] ?? 0;
     const o = temps[tIdx + 2] ?? 0;

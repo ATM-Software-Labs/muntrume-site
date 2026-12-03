@@ -47,6 +47,10 @@ export interface WeekendInfo {
   seasonId?: number;
   seasonYear?: number;
   seasonQuarter?: number;
+  /** `WeekendInfo.TrackPitSpeedLimit` normalised to m/s. Absent until the YAML arrives. */
+  trackPitSpeedMps?: number | null;
+  /** Unit token published next to TrackPitSpeedLimit (`kph` → kmh, `mph` → mph). */
+  trackPitSpeedUnit?: "kmh" | "mph" | null;
 }
 
 export interface SessionResultPosition {
@@ -131,6 +135,8 @@ export interface IrsdkTelemetryFrame {
   yaw?: number;
   velocityX?: number;
   velocityY?: number;
+  /** iRacing `DisplayUnits`: 0 English, 1 Metric. Omitted when the var is not in the session. */
+  displayUnits?: number | null;
 }
 
 export interface RelativeEntry {

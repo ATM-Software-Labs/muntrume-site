@@ -164,7 +164,7 @@ const OVERLAYS: OverlayItem[] = [
               <!-- 4. FLAT TRACK MAP (Renderer real) -->
               <div class="ov-mount ov-mount--wide" data-ov-view="flatmap" hidden>
                 <div class="mmt-web-hud-box mmt-web-hud-box--transparent">
-                  <canvas id="mmtWebFlatMap" width="520" height="60" style="width:520px;height:60px;max-width:100%;display:block;"></canvas>
+                  <canvas id="mmtWebFlatMap" width="520" height="36" style="width:520px;height:36px;max-width:100%;display:block;"></canvas>
                 </div>
               </div>
 
@@ -197,10 +197,10 @@ const OVERLAYS: OverlayItem[] = [
               <!-- 8. WEATHER & TIRES (Renderers reales) -->
               <div class="ov-mount" data-ov-view="weather" hidden>
                 <div class="ov-weather-stack">
-                  <div class="mmt-web-hud-box" style="padding:4px 6px;">
+                  <div class="mmt-web-hud-box" style="padding:2px 4px;">
                     <div id="mmtWebWeather"></div>
                   </div>
-                  <div class="mmt-web-hud-box" style="padding:10px 12px;width:280px;max-width:100%;">
+                  <div class="mmt-web-hud-box" style="padding:4px 6px;width:260px;max-width:100%;">
                     <div id="mmtWebTires"></div>
                   </div>
                 </div>
@@ -361,8 +361,8 @@ const OVERLAYS: OverlayItem[] = [
     .ov-stage__badge { color: #e2e8f0; letter-spacing: 0.04em; }
     .ov-stage__fps { color: #34d399; }
     .ov-stage__canvas {
-      min-height: 320px;
-      padding: 26px 18px;
+      min-height: 0;
+      padding: 10px 12px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -382,7 +382,7 @@ const OVERLAYS: OverlayItem[] = [
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
       max-width: 100%;
     }
 

@@ -66,6 +66,7 @@ import rawSchedule from "./season_schedule_2026_s4.json";
 import rawRealTracks from "./real_telemetry_tracks.json";
 import { clamp, finiteOr, safeDiv } from "./core/math-guards";
 import { resolveCarMetadata, createBrandBadgeElement } from "./cars/catalog";
+import { readUserSpeedUnit, resolveDisplayUnit } from "./irsdk/pit-speed";
 import { computeTrailBrakingScore } from "./telemetry/comparator";
 
 const pitExitPredictor = new PitExitPredictor();
@@ -2155,7 +2156,7 @@ export function updateOverlayBrandBadge(carFolder?: string): void {
     const isFloat = node.id === "ovClusterBrandFloat";
     const target = isFloat && isLiveFromSDK
       ? carFolder
-      : (carFolder || lastIbtReport?.carPath || (hudMockAllowed() ? "porsche992rgt3" : undefined));
+      : (carFolder || lastIbtReport?.carPath || (hudMockAllowed() ? "fordmustanggt3" : undefined));
     const meta = target ? resolveCarMetadata(target) : null;
     if (!meta) {
       node.hidden = true;
@@ -4481,14 +4482,17 @@ function safeRenderWidget(el: HTMLElement | null, fn: () => void): void {
     if (shouldRenderSlowHud) {
       document.querySelectorAll<HTMLElement>("#ovPitbox, #ovPitboxFloat").forEach((pitbox) => {
         if (pitbox.offsetParent !== null) {
-          safeRenderWidget(pitbox, () =>
+          safeRenderWidget(pitbox, () => {
+            const limitMps = session.weekendInfo?.trackPitSpeedMps;
+            const sourceUnit = session.weekendInfo?.trackPitSpeedUnit ?? null;
             renderPitboxWidget(pitbox, {
               onPitRoad: irsdkState.onPitRoad,
               speedKmh: kmh,
-              pitSpeedLimitKmh: (frame as any).pitSpeedLimitKmh ?? 60,
+              pitSpeedLimitMps: typeof limitMps === "number" && limitMps > 0 ? limitMps : null,
+              displayUnit: resolveDisplayUnit(readUserSpeedUnit(), frame.displayUnits, sourceUnit),
               distanceToStallMeters: (frame as any).playerCarPitLocation ?? 0,
-            }),
-          );
+            });
+          });
         }
       });
 
