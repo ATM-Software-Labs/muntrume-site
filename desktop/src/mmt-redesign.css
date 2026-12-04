@@ -56,3 +56,18 @@ html.mmt-pedals-off #floatInputsCard,
 html.mmt-pedals-off #floatSteeringWheelCard {
   display: none !important;
 }
+
+/* Floating HUD / overlay window: always transparent (normal and F9 edit), no light fills. */
+html.overlay-mode,
+html.overlay-mode body,
+html.overlay-editing,
+html.overlay-editing body,
+#floatingOverlayHost {
+  background: transparent !important;
+  background-image: none !important;
+  color-scheme: dark;
+}
+/* iRacing status is shown only in the main app. */
+#hudStateBanner {
+  display: none !important;
+}

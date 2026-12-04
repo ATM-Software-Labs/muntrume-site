@@ -231,6 +231,8 @@ export function startOverlayDemand(): void {
       });
       await listen("mmt-reset-positions", () => {
         restoreAllParked();
+        // The HUD window remounts after its own async layout; the studio has none.
+        if (!isHudOverlayWindow()) mountOnlyEnabledWidgets(readDisabledWidgets());
       });
     })
     .catch(() => {});

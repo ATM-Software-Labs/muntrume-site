@@ -2131,8 +2131,8 @@ function setHudMode(mode: "closed" | "live" | "mock"): void {
   const banner = document.getElementById("hudStateBanner");
   if (host) host.dataset.hud = mode;
   if (banner) {
-    banner.hidden = mode === "live";
-    banner.textContent = mode === "mock" ? "DEMO · DATOS SINTÉTICOS" : "iRacing Cerrado";
+    // "iRacing cerrado" lives only in the main app (#irBadge); never on the floating HUD.
+    banner.hidden = true;
   }
   const disabled = loadDisabledWidgets();
   document.querySelectorAll<HTMLElement>(".mmt-float-widget").forEach((el) => {
@@ -2386,7 +2386,8 @@ function ensureLayoutSchemaV2(force = false): void {
   if (typeof localStorage === "undefined") return;
   if (!force && localStorage.getItem("mmt_layout_version") === "3") return;
   localStorage.removeItem("mmt_float_hud_positions");
-  localStorage.removeItem("mmt-hud-disabled-widgets");
+  // Reset (force) restores layout only: widgets the user turned off stay off.
+  if (!force) localStorage.removeItem("mmt-hud-disabled-widgets");
   localStorage.setItem("mmt-rule-std-pit-only", "0");
   localStorage.setItem("mmt-rule-rel-track-only", "0");
   localStorage.setItem("mmt-rule-fuel-reserve-only", "0");
@@ -4502,6 +4503,20 @@ export function stopOverlayDemoLoop(): void {
   IrsdkClient.getInstance().stopSimulation();
 }
 
+// Hidden window: no demo timer at all; it restarts when the window is visible again.
+if (typeof document !== "undefined") {
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      if (demoAnimationTimer) {
+        clearInterval(demoAnimationTimer);
+        demoAnimationTimer = null;
+      }
+    } else if (previewDemoActive && !isLiveFromSDK && !demoAnimationTimer && !isHudOverlayWindow()) {
+      startDemoOverlayLoop();
+    }
+  });
+}
+
 function startDemoOverlayLoop(): void {
   if (isHudOverlayWindow() && !forcedDevHudMock()) {
     stopOverlayDemoLoop();
@@ -4662,6 +4677,7 @@ function updateHUDDisplay(sample: LiveSample): void {
         shiftLights.append(led);
       }
     }
+    if (shiftLights.offsetParent === null) return;
     const leds = shiftLights.children;
     const rpmNorm = mock ? Math.max(0, Math.min(1, (rpmEst - 5000) / 3250)) : 0;
     const activeCount = Math.floor(rpmNorm * 16);
@@ -4755,9 +4771,10 @@ function safeRenderWidget(el: HTMLElement | null, fn: () => void): void {
     const floatRelCard = document.getElementById("floatRelativeCard");
     const floatStdCard = document.getElementById("floatStandingsCard");
     const floatFuelCard = document.getElementById("floatFuelCard");
-    if (floatRelCard) floatRelCard.hidden = !hasSessionField;
-    if (floatStdCard) floatStdCard.hidden = !hasSessionField;
-    if (floatFuelCard) floatFuelCard.hidden = !hasSessionField;
+    const slowDisabled = loadDisabledWidgets();
+    if (floatRelCard) floatRelCard.hidden = !hasSessionField || slowDisabled.has("relative");
+    if (floatStdCard) floatStdCard.hidden = !hasSessionField || slowDisabled.has("standings");
+    if (floatFuelCard) floatFuelCard.hidden = !hasSessionField || slowDisabled.has("fuel");
 
     document.querySelectorAll<HTMLElement>("#ovRelative, #ovRelativeFloat").forEach((rel) => {
       if (rel.offsetParent !== null) safeRenderWidget(rel, () => renderRelativeWidget(rel, irsdkState));

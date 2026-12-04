@@ -3,8 +3,8 @@
  * Click-Through, JSON Profile Import/Export & Global Shortcuts (P, R, Alt+H).
  */
 
-import { bakeWidgetPosition, centerSolo, initMmtRedesign, setStudioSolo, syncPedalsClass } from "./mmt-redesign";
-import { publishDisabledWidgets, readDisabledWidgets } from "./overlay-demand";
+import { initMmtRedesign, setStudioSolo, syncPedalsClass } from "./mmt-redesign";
+import { publishDisabledWidgets } from "./overlay-demand";
 import { applyRuleToAll, getWidgetRule, setWidgetRule, type SessionHideRule } from "./irsdk/session-hide-rules";
 
 const OPTS_KEY = "mmt_studio_inspector_opts_v1";
@@ -170,11 +170,9 @@ export function initStudioControls(): void {
     if (!el || !stage) return;
     const centerLeft = Math.max(8, Math.round((stage.clientWidth - el.offsetWidth) / 2));
     const snapped = opts.snap8px ? Math.round(centerLeft / 8) * 8 : centerLeft;
-    // Real position: bake the anchoring first so left/top mean exactly what F9/Reset save.
-    bakeWidgetPosition(el);
+    el.style.right = "auto";
     el.style.left = `${snapped}px`;
-    window.dispatchEvent(new CustomEvent("mmt-studio-save-positions"));
-    centerSolo(true);
+    el.style.transform = el.style.transform.replace(/translateX\([^)]*\)/g, "").trim();
     syncInspectorFromWidget();
   });
 
@@ -214,8 +212,6 @@ export function initStudioControls(): void {
       .filter((id) => id.length > 0);
     applyRuleToAll(Array.from(new Set(ids)), getWidgetRule(selectedMod));
   });
-  // Drag in the stage (extra.ts) moved the real position: keep the inspector X/Y in sync.
-  window.addEventListener("mmt-studio-moved", () => syncInspectorFromWidget());
   window.addEventListener("mmt-studio-refresh", () => {
     syncPedalsClass();
     setStudioSolo(selectedMod);
@@ -281,8 +277,8 @@ export function initStudioControls(): void {
       version: "0.6.5",
       exportedAt: new Date().toISOString(),
       inspector: opts,
-      disabledWidgets: Array.from(readDisabledWidgets()),
-      hudLayout: localStorage.getItem("mmt_hud_positions_v2"),
+      disabledWidgets: localStorage.getItem("mmt-hud-disabled-widgets"),
+      hudLayout: localStorage.getItem("mmt_float_hud_positions"),
     };
     const blob = new Blob([JSON.stringify(profile, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -302,16 +298,12 @@ export function initStudioControls(): void {
     if (!file) return;
     try {
       const parsed = JSON.parse(await file.text()) as Record<string, unknown>;
-      // Real HUD toggle store (the old "mmt_disabled_widgets_v1" key was never read).
-      let disabledList: unknown = parsed.disabledWidgets;
-      if (typeof disabledList === "string") {
-        try { disabledList = JSON.parse(disabledList); } catch { disabledList = null; }
-      }
-      if (Array.isArray(disabledList)) {
-        publishDisabledWidgets(new Set(disabledList.filter((v): v is string => typeof v === "string")));
+      if (typeof parsed.disabledWidgets === "string") {
+        const list = JSON.parse(parsed.disabledWidgets) as unknown;
+        if (Array.isArray(list)) publishDisabledWidgets(new Set(list.map(String)));
       }
       if (typeof parsed.hudLayout === "string") {
-        localStorage.setItem("mmt_hud_positions_v2", parsed.hudLayout);
+        localStorage.setItem("mmt_float_hud_positions", parsed.hudLayout);
       }
       if (parsed.inspector && typeof parsed.inspector === "object") {
         Object.assign(opts, parsed.inspector);
