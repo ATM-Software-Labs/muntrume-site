@@ -69,6 +69,13 @@ import { clamp, finiteOr, safeDiv } from "./core/math-guards";
 import { resolveCarMetadata, createBrandBadgeElement } from "./cars/catalog";
 import { isHudOverlayWindow } from "./env";
 import { LIGHT_VISUAL_MS, isLightPerf } from "./light-perf";
+import {
+  bakeWidgetPosition,
+  centerSolo,
+  resetWidgetInlinePosition,
+  setWidgetRealPosition,
+  stageScaleOf,
+} from "./mmt-redesign";
 import { markStageMountReady, mountOnlyEnabledWidgets, publishDisabledWidgets, readDisabledWidgets } from "./overlay-demand";
 import { readUserSpeedUnit, resolveDisplayUnit, writeUserSpeedUnit } from "./irsdk/pit-speed";
 import { computeTrailBrakingScore } from "./telemetry/comparator";
@@ -3456,6 +3463,9 @@ function ensureLayoutSchemaV2(force = false): void {
 function setupDraggableWidgets(): void {
   const stage = document.getElementById("overlayStage");
   if (!stage) return;
+  if (stage.dataset.dragWired === "1") return; // listeners below must be registered once
+  stage.dataset.dragWired = "1";
+  window.addEventListener("mmt-studio-save-positions", () => saveWidgetPositions());
   const widgets = stage.querySelectorAll<HTMLElement>(".mmt-hud-widget");
 
   widgets.forEach((w) => {
@@ -3470,24 +3480,22 @@ function setupDraggableWidgets(): void {
       startX = e.clientX;
       startY = e.clientY;
 
-      const rect = w.getBoundingClientRect();
-      const stageRect = stage.getBoundingClientRect();
-      initialLeft = rect.left - stageRect.left;
-      initialTop = rect.top - stageRect.top;
-
-      // Remove transform centering when dragging custom position
-      w.style.transform = "none";
-      w.style.left = `${initialLeft}px`;
-      w.style.top = `${initialTop}px`;
+      // Real left/top (layout px, stage-scale independent); the solo viewer offset stays on top,
+      // so the widget follows the pointer and what is saved is its true position.
+      bakeWidgetPosition(w);
+      const k = stageScaleOf(stage);
+      initialLeft = w.offsetLeft;
+      initialTop = w.offsetTop;
       w.style.zIndex = "50";
 
       const onMouseMove = (ev: MouseEvent) => {
-        const dx = ev.clientX - startX;
-        const dy = ev.clientY - startY;
-        const newLeft = Math.max(0, Math.min(stageRect.width - rect.width, initialLeft + dx));
-        const newTop = Math.max(0, Math.min(stageRect.height - rect.height, initialTop + dy));
-        w.style.left = `${newLeft}px`;
-        w.style.top = `${newTop}px`;
+        const dx = (ev.clientX - startX) / k;
+        const dy = (ev.clientY - startY) / k;
+        const newLeft = Math.max(0, Math.min(stage.offsetWidth - w.offsetWidth, initialLeft + dx));
+        const newTop = Math.max(0, Math.min(stage.offsetHeight - w.offsetHeight, initialTop + dy));
+        w.style.left = `${Math.round(newLeft)}px`;
+        w.style.top = `${Math.round(newTop)}px`;
+        window.dispatchEvent(new CustomEvent("mmt-studio-moved"));
       };
 
       const onMouseUp = () => {
@@ -3544,11 +3552,7 @@ function restoreWidgetPositions(): void {
 
     for (const [id, pos] of Object.entries(positions)) {
       const widget = stage.querySelector<HTMLElement>(`[data-widget="${id}"]`);
-      if (widget) {
-        widget.style.transform = "none";
-        widget.style.left = pos.left;
-        widget.style.top = pos.top;
-      }
+      if (widget) setWidgetRealPosition(widget, pos.left, pos.top);
     }
   } catch {
     // Ignore invalid JSON
@@ -3559,11 +3563,9 @@ function resetWidgetPositions(): void {
   const stage = document.getElementById("overlayStage");
   if (!stage) return;
   const widgets = stage.querySelectorAll<HTMLElement>(".mmt-hud-widget");
-  widgets.forEach((w) => {
-    w.style.left = "";
-    w.style.top = "";
-    w.style.transform = "";
-  });
+  widgets.forEach((w) => resetWidgetInlinePosition(w));
+  // Single re-center of the solo viewer (viewer offset only; positions are back to defaults).
+  centerSolo(true);
 }
 
 // Module-level HUD Edit Mode and Streamer Mode control (Bloque 2)

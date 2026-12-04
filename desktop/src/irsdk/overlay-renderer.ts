@@ -971,7 +971,11 @@ let gpuPedalsEnabled = true;
 
 /** Pedales & Marcha off → no draw at all (no canvas work, no layout) until re-enabled. */
 export function setGpuPedalsEnabled(enabled: boolean): void {
+  if (enabled === gpuPedalsEnabled) return;
   gpuPedalsEnabled = enabled;
+  // Off: cancel the engine's own rAF/timer loops right now. On: just allow render() again.
+  if (enabled) gpuPedalsEngine.resume();
+  else gpuPedalsEngine.stop();
 }
 
 export function isGpuPedalsEnabled(): boolean {

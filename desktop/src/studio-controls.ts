@@ -3,7 +3,7 @@
  * Click-Through, JSON Profile Import/Export & Global Shortcuts (P, R, Alt+H).
  */
 
-import { initMmtRedesign, setStudioSolo, syncPedalsClass } from "./mmt-redesign";
+import { bakeWidgetPosition, centerSolo, initMmtRedesign, setStudioSolo, syncPedalsClass } from "./mmt-redesign";
 import { publishDisabledWidgets, readDisabledWidgets } from "./overlay-demand";
 import { applyRuleToAll, getWidgetRule, setWidgetRule, type SessionHideRule } from "./irsdk/session-hide-rules";
 
@@ -170,9 +170,11 @@ export function initStudioControls(): void {
     if (!el || !stage) return;
     const centerLeft = Math.max(8, Math.round((stage.clientWidth - el.offsetWidth) / 2));
     const snapped = opts.snap8px ? Math.round(centerLeft / 8) * 8 : centerLeft;
-    el.style.right = "auto";
+    // Real position: bake the anchoring first so left/top mean exactly what F9/Reset save.
+    bakeWidgetPosition(el);
     el.style.left = `${snapped}px`;
-    el.style.transform = el.style.transform.replace(/translateX\([^)]*\)/g, "").trim();
+    window.dispatchEvent(new CustomEvent("mmt-studio-save-positions"));
+    centerSolo(true);
     syncInspectorFromWidget();
   });
 
@@ -212,6 +214,8 @@ export function initStudioControls(): void {
       .filter((id) => id.length > 0);
     applyRuleToAll(Array.from(new Set(ids)), getWidgetRule(selectedMod));
   });
+  // Drag in the stage (extra.ts) moved the real position: keep the inspector X/Y in sync.
+  window.addEventListener("mmt-studio-moved", () => syncInspectorFromWidget());
   window.addEventListener("mmt-studio-refresh", () => {
     syncPedalsClass();
     setStudioSolo(selectedMod);

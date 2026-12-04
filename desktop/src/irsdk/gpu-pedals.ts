@@ -87,8 +87,36 @@ export class GpuPedalsEngine {
       lastSampleMs: number;
       lastDrawMs: number;
       rafId: number | null;
+      rafKind: "raf" | "timeout" | null;
     }
   >();
+
+  /** Containers with a live draw loop (so stop() can cancel them all). */
+  private loops = new Set<HTMLElement>();
+  private paused = false;
+
+  private cancelLoop(container: HTMLElement): void {
+    const refs = this.refsMap.get(container);
+    if (refs && refs.rafId !== null) {
+      if (refs.rafKind === "timeout") window.clearTimeout(refs.rafId);
+      else if (typeof cancelAnimationFrame !== "undefined") cancelAnimationFrame(refs.rafId);
+      refs.rafId = null;
+      refs.rafKind = null;
+    }
+    this.loops.delete(container);
+  }
+
+  /** Stop every draw loop now (rAF + timers) and ignore render() until resume(). Idempotent. */
+  public stop(): void {
+    this.paused = true;
+    for (const container of Array.from(this.loops)) this.cancelLoop(container);
+    this.loops.clear();
+  }
+
+  /** Allow render() again; the loop restarts on the next sample (never two loops per container). */
+  public resume(): void {
+    this.paused = false;
+  }
 
   private initContainer(container: HTMLElement) {
     const dpr = Math.min(2, typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1);
@@ -118,6 +146,7 @@ export class GpuPedalsEngine {
       lastSampleMs: 0,
       lastDrawMs: 0,
       rafId: null as number | null,
+      rafKind: null as "raf" | "timeout" | null,
     };
     this.refsMap.set(container, refs);
     return refs;
@@ -392,6 +421,7 @@ export class GpuPedalsEngine {
   }
 
   public render(container: HTMLElement, sample: PedalsSample): void {
+    if (this.paused) return;
     let refs = this.refsMap.get(container);
     if (!refs || !container.contains(refs.canvas)) {
       refs = this.initContainer(container);
@@ -406,9 +436,14 @@ export class GpuPedalsEngine {
     }
 
     if (refs.rafId === null) {
+      const endLoop = () => {
+        refs!.rafId = null;
+        refs!.rafKind = null;
+        this.loops.delete(container);
+      };
       const tick = () => {
-        if (!container.isConnected || (typeof document !== "undefined" && document.hidden)) {
-          refs!.rafId = null;
+        if (this.paused || !container.isConnected || (typeof document !== "undefined" && document.hidden)) {
+          endLoop();
           return;
         }
         const now = performance.now();
@@ -418,12 +453,15 @@ export class GpuPedalsEngine {
           this.drawFrame(refs!);
         }
         if (now - refs!.lastSampleMs > 1500) {
-          refs!.rafId = null;
+          endLoop();
           return;
         }
+        refs!.rafKind = light ? "timeout" : "raf";
         refs!.rafId = light ? window.setTimeout(tick, 40) : requestAnimationFrame(tick);
       };
+      refs.rafKind = "raf";
       refs.rafId = requestAnimationFrame(tick);
+      this.loops.add(container);
     }
   }
 }

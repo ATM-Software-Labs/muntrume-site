@@ -42,13 +42,10 @@ html.mmt-redesign #overlayStage.mmt-solo > [data-widget]:not(.is-solo),
 html.mmt-redesign #overlayStage.mmt-solo > #widgetCluster:not(.is-solo) {
   display: none !important;
 }
+/* Centering is a separate viewer offset (inline `translate`, see mmt-redesign.ts): the real
+   left/top stay untouched so drag, inspector, F9 and Reset all work on the true position. */
 html.mmt-redesign #overlayStage.mmt-solo > .is-solo {
-  left: 50% !important;
-  top: 50% !important;
-  right: auto !important;
-  bottom: auto !important;
-  translate: -50% -50% !important;
-  margin: 0 !important;
+  z-index: 10;
 }
 
 /* Pedales & Marcha disabled: never shown (studio or floating HUD, even in F9 edit). */
