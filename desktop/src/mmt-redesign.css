@@ -1,4 +1,4 @@
-/* MMT Sync — t346 clean, dark, compact studio (Tailwind-like tokens). */
+﻿/* MMT Sync â€” t346 clean, dark, compact studio (Tailwind-like tokens). */
 
 html.mmt-redesign {
   --mmt-bg: #05080c;
@@ -70,4 +70,22 @@ html.overlay-editing body,
 /* iRacing status is shown only in the main app. */
 #hudStateBanner {
   display: none !important;
+}
+
+html.overlay-mode,
+html.overlay-mode[data-theme="light"],
+html.overlay-mode.mmt-perf-paused {
+  --r-bg: transparent;
+  --r-bg-2: transparent;
+  --r-surface: transparent;
+  color-scheme: dark;
+}
+
+html.overlay-mode,
+html.overlay-mode body,
+html.overlay-mode #floatingOverlayHost,
+html.overlay-mode.mmt-perf-paused body,
+html.overlay-mode.mmt-perf-paused #floatingOverlayHost {
+  background: transparent !important;
+  background-color: transparent !important;
 }
