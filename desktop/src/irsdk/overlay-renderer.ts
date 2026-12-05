@@ -1,8 +1,8 @@
-/**
- * MMT Sync — Kapps 2027 Style Overlay Renderers (Bloque 1 & 2)
+﻿/**
+ * MMT Sync â€” Kapps 2027 Style Overlay Renderers (Bloque 1 & 2)
  * High performance 60 FPS GPU-accelerated renderers, tabular numeric typography,
  * SVG local brand mappers, Driver Tags badges, Streamer Mode,
- * Radar 360°, Pitbox Helper, and DigiFlag.
+ * Radar 360Â°, Pitbox Helper, and DigiFlag.
  */
 
 import type { IrsdkComputedState, LeaderboardEntry, RelativeEntry } from "./types";
@@ -62,6 +62,14 @@ function renderLicenseIrBlock(licString: string | undefined, iRatingExact?: numb
 const gpuPedalsEngine = new GpuPedalsEngine();
 const radar360Engine = new Radar360Engine();
 const pitboxEngine = new PitboxHelperEngine();
+
+function formatPitDuration(sec: number): string {
+  const s = Math.max(0, Math.round(sec));
+  if (s < 60) return `${s}s`;
+  const m = Math.floor(s / 60);
+  const rem = s % 60;
+  return `${m}:${String(rem).padStart(2, "0")}`;
+}
 const digiFlagEngine = new DigiFlagEngine();
 
 function renderCompoundBadge(compound: number | undefined): string {
@@ -91,7 +99,7 @@ export function renderRelativeWidget(container: HTMLElement, state: IrsdkCompute
         <span class="text-r-muted">Radar Relativo</span>
         <span class="px-1.5 py-0.5 rounded text-[9px] bg-white/10 text-white/50 font-mono">EN ESPERA</span>
       </div>
-      <div class="p-2 text-center text-[11px] text-white/50 font-mono">Esperando telemetría de iRacing...</div>
+      <div class="p-2 text-center text-[11px] text-white/50 font-mono">Esperando telemetrÃ­a de iRacing...</div>
     `;
     return;
   }
@@ -136,7 +144,7 @@ export function renderRelativeWidget(container: HTMLElement, state: IrsdkCompute
       }
 
       const displayName = isStreamer
-        ? isSelf ? "Piloto (Tú)" : `Piloto #${e.carNumber}`
+        ? isSelf ? "Piloto (TÃº)" : `Piloto #${e.carNumber}`
         : (e.driverName || e.abbrevName);
 
       const relPos = e.position && e.position > 0 ? e.position : (posByCarIdx.get(e.carIdx) ?? 0);
@@ -174,7 +182,7 @@ export function renderRelativeWidget(container: HTMLElement, state: IrsdkCompute
         : ``;
       const compoundCell = showCompounds ? renderCompoundBadge(state.frame.carIdxTireCompound?.[e.carIdx]) : "";
       const irDeltaVal = isPractice ? 0 : Math.round(irDeltas.get(e.carIdx) ?? 0);
-      const irDeltaText = isPractice ? "" : irDeltaVal > 0 ? `+${irDeltaVal}` : irDeltaVal < 0 ? `${irDeltaVal}` : "—";
+      const irDeltaText = isPractice ? "" : irDeltaVal > 0 ? `+${irDeltaVal}` : irDeltaVal < 0 ? `${irDeltaVal}` : "â€”";
       const irDeltaCls = irDeltaVal > 0 ? "mmt-ir-gain" : irDeltaVal < 0 ? "mmt-ir-loss" : "mmt-ir-flat";
       const irDeltaCell = isPractice
         ? ``
@@ -201,8 +209,8 @@ export function renderRelativeWidget(container: HTMLElement, state: IrsdkCompute
     })
     .join("");
 
-  const airC = typeof state.frame.airTempC === "number" && state.frame.airTempC > -20 ? `${state.frame.airTempC.toFixed(0)}°C` : "--°C";
-  const trkC = typeof state.frame.trackTempC === "number" && state.frame.trackTempC > -20 ? `${state.frame.trackTempC.toFixed(0)}°C` : "--°C";
+  const airC = typeof state.frame.airTempC === "number" && state.frame.airTempC > -20 ? `${state.frame.airTempC.toFixed(0)}Â°C` : "--Â°C";
+  const trkC = typeof state.frame.trackTempC === "number" && state.frame.trackTempC > -20 ? `${state.frame.trackTempC.toFixed(0)}Â°C` : "--Â°C";
   const allDrv = Object.values(state.session.driverInfo?.drivers ?? {}).filter((d) => !d.isPaceCar && !d.isSpectator && d.iRating > 0);
   const relSof = allDrv.length > 0 ? computeClassSof(allDrv.map((d) => d.iRating)) : 0;
   const bb = typeof (state.frame as any).dcBrakeBias === "number" && (state.frame as any).dcBrakeBias > 0 ? `BB ${(state.frame as any).dcBrakeBias.toFixed(1)}%` : "";
@@ -213,8 +221,8 @@ export function renderRelativeWidget(container: HTMLElement, state: IrsdkCompute
     <div class="flex items-center justify-between gap-1.5 px-1.5 py-0.5 border-b border-white/10 text-[9.5px] font-mono tabular-nums text-white/80" style="background:rgba(12,16,24,0.94);">
       <div class="flex items-center gap-2">
         <span class="font-extrabold tracking-wider text-emerald-400 uppercase">REL</span>
-        <span>🌡 ${airC}</span>
-        <span class="text-white/90">🛣 ${trkC}</span>
+        <span>ðŸŒ¡ ${airC}</span>
+        <span class="text-white/90">ðŸ›£ ${trkC}</span>
         ${relSof > 0 ? `<span class="text-white/60">SoF <strong class="text-white/95">${relSof}</strong></span>` : ""}
       </div>
       <div class="flex items-center gap-1.5">
@@ -228,8 +236,8 @@ export function renderRelativeWidget(container: HTMLElement, state: IrsdkCompute
       <span class="w-[14px] shrink-0"></span>
       ${cols.carNumber ? `<span class="w-[34px] shrink-0 text-right pr-1">#</span>` : ""}
       ${cols.driverName ? `<span class="flex-1 min-w-0">PILOTO</span>` : ""}
-      ${cols.license ? `<span class="w-[82px] shrink-0 text-right">LIC · iR</span>` : ""}
-      ${isPractice ? "" : `<span class="w-[38px] shrink-0 text-right">ΔiR</span>`}
+      ${cols.license ? `<span class="w-[82px] shrink-0 text-right">LIC Â· iR</span>` : ""}
+      ${isPractice ? "" : `<span class="w-[38px] shrink-0 text-right">Î”iR</span>`}
       ${cols.delta ? `<span class="w-[44px] shrink-0 text-right text-emerald-300/80">REL</span>` : ""}
     </div>
   `;
@@ -239,7 +247,7 @@ export function renderRelativeWidget(container: HTMLElement, state: IrsdkCompute
   const relFooterHtml = `
     <div class="flex items-center justify-between gap-1.5 px-1.5 py-0.5 border-t border-white/10 text-[9.5px] font-mono tabular-nums text-white/65" style="background:rgba(12,16,24,0.94);">
       <span class="mmt-lap-pill" title="${relLapBadge.title}">${relLapBadge.text}</span>
-      <span>⏱ ${nowClock}</span>
+      <span>â± ${nowClock}</span>
       <span>REM <strong class="text-white/95">${clk}</strong></span>
     </div>
   `;
@@ -258,7 +266,7 @@ export type CompactStandingsRow =
   | { kind: "separator" };
 
 /**
- * Compact Standings window: Top 3 fixed + subtle divider + ±3 around CamCarIdx (max 11 rows total).
+ * Compact Standings window: Top 3 fixed + subtle divider + Â±3 around CamCarIdx (max 11 rows total).
  */
 export function buildCompactStandingsWindow(leaderboard: LeaderboardEntry[]): CompactStandingsRow[] {
   if (!leaderboard || leaderboard.length === 0) return [];
@@ -320,7 +328,7 @@ const resolveRacelabClassColor = (cls: string, fallback: string): string => {
 /**
  * Racelab-style Multiclass Standings window:
  * - Other classes (e.g. GTP, LMP2): Top 3
- * - Player's class (e.g. GT3/IMSA): Top 10 + player ±1 if outside Top 10
+ * - Player's class (e.g. GT3/IMSA): Top 10 + player Â±1 if outside Top 10
  */
 export function buildMulticlassStandingsGroups(leaderboard: LeaderboardEntry[]): MulticlassStandingsBlock[] {
   if (!leaderboard || leaderboard.length === 0) return [];
@@ -358,7 +366,7 @@ export function buildMulticlassStandingsGroups(leaderboard: LeaderboardEntry[]):
         if (selfIdx < 0 || g.entries.length <= 6) {
           g.entries.slice(0, 6).forEach((entry, rankIdx) => rows.push({ kind: "entry", entry, rankIdx }));
         } else {
-          // Union of Top 3 (0,1,2) and ±2 around player (selfIdx-2 .. selfIdx+2)
+          // Union of Top 3 (0,1,2) and Â±2 around player (selfIdx-2 .. selfIdx+2)
           const winStart = Math.max(0, selfIdx - 2);
           const winEnd = Math.min(g.entries.length - 1, selfIdx + 2);
           const topEnd = Math.min(2, g.entries.length - 1);
@@ -432,11 +440,11 @@ function renderIncidentPill(state: IrsdkComputedState, compact = false): string 
   );
   const rawLimit = Math.max(0, Math.round(state.session.weekendInfo?.incidentLimit ?? 0));
   const info = resolveDynamicIncidentTier(cur, rawLimit);
-  const prefix = compact ? "×" : "INC";
+  const prefix = compact ? "Ã—" : "INC";
   const label = `${prefix} ${info.current}/${info.limit}x`;
   const title = info.escalated
-    ? `Incidentes escalados (${info.baseLimit}x → ${info.limit}x) · Actual: ${info.current}x`
-    : `Incidentes de sesión: ${info.current} / ${info.limit}x`;
+    ? `Incidentes escalados (${info.baseLimit}x â†’ ${info.limit}x) Â· Actual: ${info.current}x`
+    : `Incidentes de sesiÃ³n: ${info.current} / ${info.limit}x`;
 
   let colorStyle = "color:#34d399;border-color:rgba(16,185,129,0.38);background:rgba(16,185,129,0.12);";
   if (info.limit - info.current <= 2) {
@@ -474,13 +482,13 @@ function formatLapCounterBadge(state: IrsdkComputedState): { text: string; title
     if (estTotal > activeLap && estTotal < 2000) {
       return {
         text: `LAP ${activeLap} / ~${estTotal}`,
-        title: `Sesión por tiempo · Vuelta ${activeLap} (estimadas ~${estTotal} vueltas)`,
+        title: `SesiÃ³n por tiempo Â· Vuelta ${activeLap} (estimadas ~${estTotal} vueltas)`,
       };
     }
   }
   return {
     text: activeLap > 0 ? `LAP ${activeLap}` : "LAP --",
-    title: activeLap > 0 ? `Vuelta actual: ${activeLap}` : "Sesión libre",
+    title: activeLap > 0 ? `Vuelta actual: ${activeLap}` : "SesiÃ³n libre",
   };
 }
 
@@ -488,10 +496,10 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
   if (!state || !state.leaderboard || state.leaderboard.length === 0) {
     container.innerHTML = `
       <div class="flex items-center justify-between pb-1.5 mb-2 border-b border-white/10 text-[10px] uppercase font-bold tracking-wider">
-        <span class="text-r-muted">Clasificación</span>
+        <span class="text-r-muted">ClasificaciÃ³n</span>
         <span class="text-[9px] text-r-muted font-mono">SIN DATOS</span>
       </div>
-      <div class="p-3 text-center text-xs text-white/50 font-mono">Esperando clasificación...</div>
+      <div class="p-3 text-center text-xs text-white/50 font-mono">Esperando clasificaciÃ³n...</div>
     `;
     return;
   }
@@ -543,8 +551,8 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
   const anyWetCar = (state.frame.carIdxTireCompound || []).some((c) => c === 1);
   const showCompounds = (state.frame.trackWetness ?? 1) >= 3 || (state.frame.precipitationPct ?? 0) > 0 || anyWetCar;
 
-  const airTempVal = typeof state.frame.airTempC === "number" && state.frame.airTempC > -20 ? `${state.frame.airTempC.toFixed(0)}°C` : "--°C";
-  const trkTempVal = typeof tTrack === "number" && tTrack > 0 ? `${tTrack.toFixed(0)}°C` : "--°C";
+  const airTempVal = typeof state.frame.airTempC === "number" && state.frame.airTempC > -20 ? `${state.frame.airTempC.toFixed(0)}Â°C` : "--Â°C";
+  const trkTempVal = typeof tTrack === "number" && tTrack > 0 ? `${tTrack.toFixed(0)}Â°C` : "--Â°C";
   const wetVal = state.frame.trackWetness ?? 1;
   const gripLabel = wetVal >= 3 ? "WET" : "MAX";
   const allSofDrivers = Object.values(state.session.driverInfo?.drivers ?? {}).filter((d) => !d.isPaceCar && !d.isSpectator && d.iRating > 0);
@@ -568,8 +576,8 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
       </div>
       <div class="flex items-center justify-between px-2 py-0.5 text-[9.5px] font-mono tabular-nums text-white/70">
         <div class="flex items-center gap-2.5">
-          <span>🌡 ${airTempVal}</span>
-          <span class="text-white/90">🛣 ${trkTempVal}</span>
+          <span>ðŸŒ¡ ${airTempVal}</span>
+          <span class="text-white/90">ðŸ›£ ${trkTempVal}</span>
         </div>
         <div class="flex items-center gap-2">
           <span>GRIP <strong class="${wetVal >= 3 ? "text-sky-400" : "text-emerald-400"}">${gripLabel}</strong></span>
@@ -577,14 +585,14 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
       </div>
       <div class="mmt-col-strip flex items-center gap-[5px] px-[7px] h-[15px] text-[8.5px] font-bold uppercase tracking-wider text-white/45 border-t border-white/8" style="background:rgba(8,11,17,0.92);">
         ${cols.position ? `<span class="w-[16px] shrink-0 text-right">POS</span>` : ""}
-        ${!isPractice && custCols.posDelta ? `<span class="w-[26px] shrink-0 text-center text-emerald-300/80">▲/▼</span>` : ""}
+        ${!isPractice && custCols.posDelta ? `<span class="w-[26px] shrink-0 text-center text-emerald-300/80">â–²/â–¼</span>` : ""}
         <span class="w-[34px] shrink-0 text-right pr-1">#</span>
         ${cols.driverName ? `<span class="w-[132px] shrink-0">PILOTO</span>` : ""}
         ${cols.brandIcon ? `<span class="w-[15px] shrink-0 mr-1"></span>` : ""}
-        <span class="w-[82px] shrink-0 text-right">LIC · iR</span>
+        <span class="w-[82px] shrink-0 text-right">LIC Â· iR</span>
         ${showCompounds ? `<span class="w-[16px] shrink-0"></span>` : ""}
-        ${!isPractice ? `<span class="w-[36px] shrink-0 text-right">ΔiR</span>` : ""}
-        ${custCols.pitBox ? `<span class="w-[40px] shrink-0 text-center text-cyan-300/80">BOX</span>` : ""}
+        ${!isPractice ? `<span class="w-[36px] shrink-0 text-right">Î”iR</span>` : ""}
+        ${custCols.pitBox ? `<span class="w-[52px] shrink-0 text-center text-cyan-300/80">BOX</span>` : ""}
         ${custCols.gapInt ? `<span class="w-[46px] shrink-0 text-right">GAP</span>` : ""}
         ${custCols.gapInt ? `<span class="w-[42px] shrink-0 text-right">INT</span>` : ""}
         <span class="w-[58px] shrink-0 text-right">VUELTA</span>
@@ -622,14 +630,14 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
       const classHeaderHtml = `
         <div class="mmt-std-class-header font-mono tabular-nums" style="height:18px;border-left:3px solid ${distinctClassColor};background:${distinctClassColor}2e;">
           <span class="font-extrabold tracking-wider uppercase" style="color:${distinctClassColor};">${group.className}</span>
-          <span class="text-white/90 font-bold tabular-nums text-[9.5px]">${group.totalActive}/${clsReg}${clsSofExact > 0 ? ` · SOF ${clsSofExact}` : ""}</span>
+          <span class="text-white/90 font-bold tabular-nums text-[9.5px]">${group.totalActive}/${clsReg}${clsSofExact > 0 ? ` Â· SOF ${clsSofExact}` : ""}</span>
         </div>
       `;
 
       const clsRows = group.rows
         .map((row, clsIdx) => {
           if (row.kind === "separator") {
-            return `<div class="flex items-center justify-center h-[10px] text-[9px] text-white/35 tracking-[0.35em] border-y border-white/10">···</div>`;
+            return `<div class="flex items-center justify-center h-[10px] text-[9px] text-white/35 tracking-[0.35em] border-y border-white/10">Â·Â·Â·</div>`;
           }
           const e = row.entry;
           const idx = row.rankIdx;
@@ -643,7 +651,7 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
           const posColor = isLeader ? "text-amber-400" : clsPos === 2 ? "text-slate-200" : clsPos === 3 ? "text-amber-600" : "text-white/90";
           const rowCls = `mmt-std-row tabular-nums${isSelf ? " is-self" : clsIdx % 2 === 1 ? " is-alt" : ""}`;
 
-          // 1. Posición en clase (16px) + Posiciones ganadas/perdidas desde la salida (26px)
+          // 1. PosiciÃ³n en clase (16px) + Posiciones ganadas/perdidas desde la salida (26px)
           const posGlobalCell = cols.position
             ? `<span class="w-[16px] shrink-0 text-right text-[10.5px] font-bold ${posColor}">${clsPos}</span>`
             : ``;
@@ -651,17 +659,17 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
           const posDeltaCell = isPractice
             ? ``
             : posDeltaVal > 0
-              ? `<span class="w-[26px] shrink-0 text-center font-mono tabular-nums text-[9.5px] font-black text-emerald-400" title="Posiciones ganadas desde la salida: +${posDeltaVal}">▲${posDeltaVal}</span>`
+              ? `<span class="w-[26px] shrink-0 text-center font-mono tabular-nums text-[9.5px] font-black text-emerald-400" title="Posiciones ganadas desde la salida: +${posDeltaVal}">â–²${posDeltaVal}</span>`
               : posDeltaVal < 0
-                ? `<span class="w-[26px] shrink-0 text-center font-mono tabular-nums text-[9.5px] font-black text-rose-400" title="Posiciones perdidas desde la salida: ${posDeltaVal}">▼${Math.abs(posDeltaVal)}</span>`
-                : `<span class="w-[26px] shrink-0 text-center font-mono text-[9.5px] text-white/30" title="Sin cambio de posición desde la salida">—</span>`;
+                ? `<span class="w-[26px] shrink-0 text-center font-mono tabular-nums text-[9.5px] font-black text-rose-400" title="Posiciones perdidas desde la salida: ${posDeltaVal}">â–¼${Math.abs(posDeltaVal)}</span>`
+                : `<span class="w-[26px] shrink-0 text-center font-mono text-[9.5px] text-white/30" title="Sin cambio de posiciÃ³n desde la salida">â€”</span>`;
 
-          // 2. Dorsal (34px, alineado derecha para evitar colisión con #001)
+          // 2. Dorsal (34px, alineado derecha para evitar colisiÃ³n con #001)
           const numCell = `<span class="w-[34px] shrink-0 text-right pr-1 text-[11px] font-bold font-mono" style="color:${isSelf ? "#34d399" : rowClassColor}">#${e.carNumber}</span>`;
 
           // 3. Nombre piloto (118px, truncado limpio)
           const displayName = isStreamer
-            ? isSelf ? "Piloto (Tú)" : `Piloto #${e.carNumber}`
+            ? isSelf ? "Piloto (TÃº)" : `Piloto #${e.carNumber}`
             : (cols.driverName ? (e.driverName || e.abbrevName) : "");
           const nameColorClass = isSelf
             ? "text-white font-bold"
@@ -674,7 +682,7 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
             ? `<span class="mmt-cell-name shrink-0 text-[11.5px] ${nameColorClass}">${displayName}</span>`
             : ``;
 
-          // 4. Icono oficial de fabricante real (14px — usa carPath + carScreenName, cero logos erróneos)
+          // 4. Icono oficial de fabricante real (14px â€” usa carPath + carScreenName, cero logos errÃ³neos)
           const brandCell = cols.brandIcon
             ? `<span class="w-[15px] shrink-0 flex items-center justify-center mr-1">${getCarBrandSvg(e.carPath, 14, e.carScreenName)}</span>`
             : ``;
@@ -688,26 +696,49 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
           const irDeltaHtml = isPractice
             ? ``
             : irDeltaVal > 0
-            ? `<span class="w-[36px] shrink-0 text-right font-mono tabular-nums text-[10px] mmt-ir-gain" title="Estimación iRating">+${irDeltaVal}</span>`
+            ? `<span class="w-[36px] shrink-0 text-right font-mono tabular-nums text-[10px] mmt-ir-gain" title="EstimaciÃ³n iRating">+${irDeltaVal}</span>`
             : irDeltaVal < 0
-            ? `<span class="w-[36px] shrink-0 text-right font-mono tabular-nums text-[10px] mmt-ir-loss" title="Estimación iRating">${irDeltaVal}</span>`
-            : `<span class="w-[36px] shrink-0 text-right font-mono tabular-nums text-[10px] mmt-ir-flat">—</span>`;
+            ? `<span class="w-[36px] shrink-0 text-right font-mono tabular-nums text-[10px] mmt-ir-loss" title="EstimaciÃ³n iRating">${irDeltaVal}</span>`
+            : `<span class="w-[36px] shrink-0 text-right font-mono tabular-nums text-[10px] mmt-ir-flat">â€”</span>`;
 
-          // 7. Última parada en boxes (PIT en vivo con segundos / OUT / Vuelta última parada L12)
+          // 7. Última parada en boxes y estados clave (PIT, OUT, TOW, DQ, REP, PEN/BF, OFF)
+          const pitDurStr = e.lastPitDurationSec && e.lastPitDurationSec > 0
+            ? formatPitDuration(e.lastPitDurationSec)
+            : "";
           const pitTitle = e.pitStatus === "PIT"
-            ? `En boxes${e.lastPitDurationSec ? ` (${e.lastPitDurationSec}s)` : ""}`
-            : e.lastPitLap
-              ? `Última parada: Vuelta ${e.lastPitLap}${e.lastPitDurationSec ? ` · ${e.lastPitDurationSec}s` : ""}${e.pitCount ? ` (${e.pitCount} parada${e.pitCount > 1 ? "s" : ""})` : ""}`
-              : "Sin parada en boxes";
+            ? `En boxes${pitDurStr ? ` (${pitDurStr})` : ""}`
+            : e.pitStatus === "TOW"
+              ? "Remolque a boxes (TOW)"
+              : e.pitStatus === "DQ"
+                ? "Descalificado (DQ)"
+                : e.pitStatus === "REP"
+                  ? "En reparación (REP)"
+                  : e.pitStatus === "PEN" || e.pitStatus === "BF"
+                    ? `Penalización / Bandera negra (${e.pitStatus})`
+                    : e.pitStatus === "OFF"
+                      ? "Fuera de pista (OFF)"
+                      : e.lastPitLap
+                        ? `Última parada: Vuelta ${e.lastPitLap}${pitDurStr ? ` · ${pitDurStr}` : ""}${e.pitCount ? ` (${e.pitCount} parada${e.pitCount > 1 ? "s" : ""})` : ""}`
+                        : "Sin parada en boxes";
           const pitCell = e.pitStatus === "PIT"
-            ? `<span class="w-[40px] shrink-0 text-center px-0.5 rounded-[2px] bg-amber-500/25 text-amber-300 text-[9px] font-black leading-[14px]" title="${pitTitle}">${e.lastPitDurationSec && e.lastPitDurationSec > 0 ? `PIT ${e.lastPitDurationSec}s` : "PIT"}</span>`
+            ? `<span class="w-[52px] shrink-0 text-center px-0.5 rounded-[2px] bg-amber-500/25 text-amber-300 text-[9px] font-black leading-[14px]" title="${pitTitle}">${pitDurStr ? `PIT ${pitDurStr}` : "PIT"}</span>`
             : e.pitStatus === "OUT"
-            ? `<span class="w-[40px] shrink-0 text-center px-0.5 rounded-[2px] bg-sky-500/25 text-sky-300 text-[9px] font-black leading-[14px]" title="${pitTitle}">OUT</span>`
+            ? `<span class="w-[52px] shrink-0 text-center px-0.5 rounded-[2px] bg-sky-500/25 text-sky-300 text-[9px] font-black leading-[14px]" title="${pitTitle}">OUT</span>`
+            : e.pitStatus === "TOW"
+            ? `<span class="w-[52px] shrink-0 text-center px-0.5 rounded-[2px] bg-orange-500/25 text-orange-300 text-[9px] font-black leading-[14px]" title="${pitTitle}">TOW</span>`
+            : e.pitStatus === "DQ"
+            ? `<span class="w-[52px] shrink-0 text-center px-0.5 rounded-[2px] bg-rose-500/30 text-rose-300 text-[9px] font-black leading-[14px]" title="${pitTitle}">DQ</span>`
+            : e.pitStatus === "REP"
+            ? `<span class="w-[52px] shrink-0 text-center px-0.5 rounded-[2px] bg-yellow-500/25 text-yellow-300 text-[9px] font-black leading-[14px]" title="${pitTitle}">REP</span>`
+            : e.pitStatus === "PEN" || e.pitStatus === "BF"
+            ? `<span class="w-[52px] shrink-0 text-center px-0.5 rounded-[2px] bg-red-500/30 text-red-300 text-[9px] font-black leading-[14px]" title="${pitTitle}">${e.pitStatus}</span>`
+            : e.pitStatus === "OFF"
+            ? `<span class="w-[52px] shrink-0 text-center px-0.5 rounded-[2px] bg-slate-500/25 text-slate-300 text-[9px] font-bold leading-[14px]" title="${pitTitle}">OFF</span>`
             : e.lastPitLap && e.lastPitLap > 0
-            ? `<span class="w-[40px] shrink-0 text-center px-0.5 rounded-[2px] bg-white/8 text-cyan-300 text-[9px] font-bold leading-[14px]" title="${pitTitle}">L${e.lastPitLap}</span>`
-            : `<span class="w-[40px] shrink-0 text-center text-[9px] text-white/25" title="${pitTitle}">—</span>`;
+            ? `<span class="w-[52px] shrink-0 text-center px-0.5 rounded-[2px] bg-white/8 text-cyan-300 text-[9px] font-bold leading-[14px]" title="${pitTitle}">L${e.lastPitLap}${pitDurStr ? ` ${pitDurStr}` : ""}</span>`
+            : `<span class="w-[52px] shrink-0 text-center text-[9px] text-white/25" title="${pitTitle}">—</span>`;
 
-          // 8. GAP al líder e INT al coche de delante en tiempo real tick a tick
+          // 8. GAP al lÃ­der e INT al coche de delante en tiempo real tick a tick
           const isRaceSession = state.session.sessionType.toLowerCase().includes("race");
           const classLeaderEntry = group.rows.find((r) => r.kind === "entry")?.entry;
           const prevEntry = clsIdx > 0 && group.rows[clsIdx - 1]?.kind === "entry"
@@ -715,7 +746,7 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
             : undefined;
 
           let gapText = isLeader ? "LDR" : (e.gapStr || "-");
-          let intText = isLeader ? "—" : (e.intervalStr || "-");
+          let intText = isLeader ? "â€”" : (e.intervalStr || "-");
 
           if (!isRaceSession) {
             const leaderBest = classLeaderEntry?.bestLapTime ?? 0;
@@ -729,7 +760,7 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
           const gapCell = `<span class="w-[46px] shrink-0 text-right font-mono tabular-nums text-[11px] ${isLeader ? "text-white/45 font-bold" : isLapDown ? "text-[#fbbf24]" : isLapUp ? "text-[#38bdf8]" : "text-white/90 font-semibold"}">${gapText}</span>`;
           const intCell = `<span class="w-[42px] shrink-0 text-right font-mono tabular-nums text-[11px] ${isLeader ? "text-white/35" : "text-white/65"}">${intText}</span>`;
 
-          // 9. Última / Mejor vuelta
+          // 9. Ãšltima / Mejor vuelta
           const activeLapSec = isRaceSession
             ? (e.lastLapTime > 0 ? e.lastLapTime : e.bestLapTime)
             : (e.bestLapTime > 0 ? e.bestLapTime : e.lastLapTime);
@@ -778,22 +809,25 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
   const selfStd = leaderboard.find((e) => e.isActiveCam);
   const selfPosDelta = selfStd && !isPractice ? (selfStd.posDelta ?? 0) : 0;
   const selfPosDeltaStr = selfPosDelta > 0
-    ? `<span class="text-emerald-400 font-bold">▲+${selfPosDelta}</span>`
+    ? `<span class="text-emerald-400 font-bold">â–²+${selfPosDelta}</span>`
     : selfPosDelta < 0
-      ? `<span class="text-rose-400 font-bold">▼${selfPosDelta}</span>`
-      : `<span class="text-white/50">±0</span>`;
+      ? `<span class="text-rose-400 font-bold">â–¼${selfPosDelta}</span>`
+      : `<span class="text-white/50">Â±0</span>`;
+  const selfPitDurStr = selfStd?.lastPitDurationSec && selfStd.lastPitDurationSec > 0
+    ? formatPitDuration(selfStd.lastPitDurationSec)
+    : "";
   const selfPitStr = selfStd?.pitStatus === "PIT"
-    ? `<span class="text-amber-300 font-bold">EN BOX${selfStd.lastPitDurationSec ? ` (${selfStd.lastPitDurationSec}s)` : ""}</span>`
+    ? `<span class="text-amber-300 font-bold">EN BOX${selfPitDurStr ? ` (${selfPitDurStr})` : ""}</span>`
     : selfStd?.lastPitLap
-      ? `<span class="text-cyan-300 font-bold">V${selfStd.lastPitLap}${selfStd.lastPitDurationSec ? ` · ${selfStd.lastPitDurationSec}s` : ""}</span>`
+      ? `<span class="text-cyan-300 font-bold">V${selfStd.lastPitLap}${selfPitDurStr ? ` · ${selfPitDurStr}` : ""}</span>`
       : `<span class="text-white/45">Sin parada</span>`;
-  const aheadStr = aheadRel ? `#${aheadRel.carNumber} <strong class="text-white">${aheadRel.deltaStr}</strong>` : "—";
-  const behindStr = behindRel ? `#${behindRel.carNumber} <strong class="text-white">${behindRel.deltaStr}</strong>` : "—";
+  const aheadStr = aheadRel ? `#${aheadRel.carNumber} <strong class="text-white">${aheadRel.deltaStr}</strong>` : "â€”";
+  const behindStr = behindRel ? `#${behindRel.carNumber} <strong class="text-white">${behindRel.deltaStr}</strong>` : "â€”";
 
   const standingsFooterHtml = `
     <div class="flex items-center justify-between gap-3 px-2 py-1 border-t border-white/10 text-[9.5px] font-mono tabular-nums text-white/70" style="background:rgba(12,16,22,0.94);">
-      <span title="Relative pista">REL ▲ ${aheadStr} · ▼ ${behindStr}</span>
-      <span title="Última parada en boxes">BOX ${selfPitStr}</span>
+      <span title="Relative pista">REL â–² ${aheadStr} Â· â–¼ ${behindStr}</span>
+      <span title="Ãšltima parada en boxes">BOX ${selfPitStr}</span>
       ${!isPractice ? `<span title="Posiciones ganadas desde la salida">POS ${selfPosDeltaStr}</span>` : ""}
     </div>
   `;
@@ -919,7 +953,7 @@ export function renderTrackConditionsWidget(container: HTMLElement, state: Irsdk
   const baseTemp = trackTempHistory.length > 0 ? trackTempHistory[0].temp : temp;
   const tempDelta = temp > 0 && baseTemp > 0 ? temp - baseTemp : 0;
   const trendStr = Math.abs(tempDelta) >= 0.1
-    ? ` <span class="${tempDelta < 0 ? "text-sky-400" : "text-amber-400"}">${tempDelta < 0 ? "▼" : "▲"} ${tempDelta > 0 ? "+" : ""}${tempDelta.toFixed(1)}°C</span>`
+    ? ` <span class="${tempDelta < 0 ? "text-sky-400" : "text-amber-400"}">${tempDelta < 0 ? "â–¼" : "â–²"} ${tempDelta > 0 ? "+" : ""}${tempDelta.toFixed(1)}Â°C</span>`
     : "";
 
   const wetMap: Record<number, { label: string; cls: string }> = {
@@ -940,15 +974,15 @@ export function renderTrackConditionsWidget(container: HTMLElement, state: Irsdk
   else if ((flags & 0x00004100) !== 0) flagHtml = `<span class="px-1.5 rounded-[2px] bg-yellow-500 text-black font-black">CAUTION / FCY</span>`;
   else if (flags & 0x00000008) flagHtml = `<span class="px-1.5 rounded-[2px] bg-yellow-400 text-black font-black">YELLOW</span>`;
   else if (flags & 0x00000020) flagHtml = `<span class="px-1.5 rounded-[2px] bg-blue-600 text-white font-black">BLUE FLAG</span>`;
-  else if (flags & 0x00000002) flagHtml = `<span class="px-1.5 rounded-[2px] bg-white text-black font-black">ÚLTIMA VUELTA</span>`;
+  else if (flags & 0x00000002) flagHtml = `<span class="px-1.5 rounded-[2px] bg-white text-black font-black">ÃšLTIMA VUELTA</span>`;
   else if (flags & 0x00000001) flagHtml = `<span class="px-1.5 rounded-[2px] bg-white text-black font-black">CUADROS</span>`;
 
-  const tempHtml = temp > 0 ? `<span>🌡 ${temp.toFixed(1)}°C${trendStr}</span>` : `<span>🌡 --°C</span>`;
+  const tempHtml = temp > 0 ? `<span>ðŸŒ¡ ${temp.toFixed(1)}Â°C${trendStr}</span>` : `<span>ðŸŒ¡ --Â°C</span>`;
   const wetness = frame.trackWetness ?? 1;
   const playerCompound = frame.carIdxTireCompound?.[state.camCarIdx];
   const optPill =
     wetness >= 4
-      ? `<span class="px-1.5 py-0.5 rounded-[2px] bg-[#0ea5e9] text-white font-black text-[9.5px] tracking-wider">${playerCompound === 0 ? "⚠ WET" : "WET"}</span>`
+      ? `<span class="px-1.5 py-0.5 rounded-[2px] bg-[#0ea5e9] text-white font-black text-[9.5px] tracking-wider">${playerCompound === 0 ? "âš  WET" : "WET"}</span>`
       : wetness === 3
         ? `<span class="px-1.5 py-0.5 rounded-[2px] bg-[#f59e0b] text-black font-black text-[9.5px] tracking-wider animate-pulse">CROSSOVER</span>`
         : "";
@@ -957,7 +991,7 @@ export function renderTrackConditionsWidget(container: HTMLElement, state: Irsdk
     <div class="h-[26px] rounded-[2px] border border-white/10 text-white font-mono text-[13px] font-semibold tabular-nums flex items-center whitespace-nowrap select-none" style="width: max-content; padding: 3px 10px; gap: 10px; background: rgba(8, 10, 14, 0.88);">
       ${flagHtml}
       ${tempHtml}
-      <span class="${wet.cls}">💧 ${wet.label}</span>
+      <span class="${wet.cls}">ðŸ’§ ${wet.label}</span>
       ${optPill}
       ${renderIncidentPill(state)}
     </div>
@@ -969,7 +1003,7 @@ export function renderTrackConditionsWidget(container: HTMLElement, state: Irsdk
  */
 let gpuPedalsEnabled = true;
 
-/** Pedales & Marcha off → no draw at all (no canvas work, no layout) until re-enabled. */
+/** Pedales & Marcha off â†’ no draw at all (no canvas work, no layout) until re-enabled. */
 export function setGpuPedalsEnabled(enabled: boolean): void {
   if (enabled === gpuPedalsEnabled) return;
   gpuPedalsEnabled = enabled;
@@ -990,7 +1024,7 @@ export function renderGpuPedalsWidget(container: HTMLElement, sample: PedalsSamp
 }
 
 /**
- * Renders the 360° Proximity Radar & Spotter widget
+ * Renders the 360Â° Proximity Radar & Spotter widget
  */
 export function renderRadarWidget(container: HTMLElement, state: RadarInputState): void {
   radar360Engine.render(container, state);
@@ -1028,12 +1062,12 @@ export function renderTireStatusWidget(container: HTMLElement, state: IrsdkCompu
     setHtmlIfChanged(container, `
       <div class="w-[260px] h-[68px] p-2 rounded-[2px] border border-white/10 text-white font-mono tabular-nums flex flex-col justify-between select-none" style="background: rgba(8, 10, 14, 0.88);">
         <div class="flex items-center justify-between text-[10px]">
-          <span class="text-white/70 font-bold">NEUMÁTICOS</span>
-          <span class="text-sky-300 font-bold">Stint: L${stintLaps} · Pits: ${pits}</span>
+          <span class="text-white/70 font-bold">NEUMÃTICOS</span>
+          <span class="text-sky-300 font-bold">Stint: L${stintLaps} Â· Pits: ${pits}</span>
         </div>
         <div class="flex items-center justify-between text-[9.5px] text-white/60">
           <span>#${camEntry?.carNumber || "--"} ${camEntry?.abbrevName || ""}</span>
-          <span class="px-1.5 py-0.5 rounded bg-white/10 text-white/75">Telemetría privada de rival</span>
+          <span class="px-1.5 py-0.5 rounded bg-white/10 text-white/75">TelemetrÃ­a privada de rival</span>
         </div>
       </div>
     `);
@@ -1058,7 +1092,7 @@ export function renderTireStatusWidget(container: HTMLElement, state: IrsdkCompu
       return `
       <div class="flex items-center justify-between gap-1 px-1 py-0.5 rounded-[2px] bg-white/[0.04] border border-white/10">
         <span class="text-[8px] font-bold text-white/60 w-4">${label}</span>
-        <span class="text-[9px] font-bold text-white/40 tabular-nums">—</span>
+        <span class="text-[9px] font-bold text-white/40 tabular-nums">â€”</span>
       </div>`;
     }
     const i = temps[tIdx] ?? 0;
@@ -1102,7 +1136,7 @@ export function renderTireStatusWidget(container: HTMLElement, state: IrsdkCompu
  */
 export function renderCarTelemetryDock(container: HTMLElement, state: IrsdkComputedState | null): void {
   if (!state) {
-    setHtmlIfChanged(container, `<div class="text-xs text-white/50 text-center py-8">Esperando telemetría de coche...</div>`);
+    setHtmlIfChanged(container, `<div class="text-xs text-white/50 text-center py-8">Esperando telemetrÃ­a de coche...</div>`);
     return;
   }
 
@@ -1120,15 +1154,15 @@ export function renderCarTelemetryDock(container: HTMLElement, state: IrsdkCompu
     setHtmlIfChanged(container, `
       <div class="space-y-2 select-none">
         <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
-          <span class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/50 text-sky-300 text-[10px] font-bold">Stint: L${stintLaps} · Pits: ${pits}</span>
+          <span class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/50 text-sky-300 text-[10px] font-bold">Stint: L${stintLaps} Â· Pits: ${pits}</span>
           <strong class="text-[13px] text-white truncate max-w-[200px]">#${drv?.carNumber || "?"} ${drv?.abbrevName || "Piloto"}</strong>
         </div>
         <div class="grid grid-cols-3 gap-2 text-center py-2">
-          <div><span class="block text-[9px] text-white/55">POSICIÓN</span><strong class="text-[15px] text-emerald-400">P${pos > 0 ? pos : "-"}</strong></div>
+          <div><span class="block text-[9px] text-white/55">POSICIÃ“N</span><strong class="text-[15px] text-emerald-400">P${pos > 0 ? pos : "-"}</strong></div>
           <div><span class="block text-[9px] text-white/55">VUELTA</span><strong class="text-[15px] text-white">${lap}</strong></div>
-          <div><span class="block text-[9px] text-white/55">ÚLTIMA</span><strong class="text-[13px] text-sky-300">${lastStr}</strong></div>
+          <div><span class="block text-[9px] text-white/55">ÃšLTIMA</span><strong class="text-[13px] text-sky-300">${lastStr}</strong></div>
         </div>
-        <p class="text-[10px] text-white/60 text-center">Telemetría privada de rival</p>
+        <p class="text-[10px] text-white/60 text-center">TelemetrÃ­a privada de rival</p>
       </div>
     `);
     return;
@@ -1149,7 +1183,7 @@ export function renderCarTelemetryDock(container: HTMLElement, state: IrsdkCompu
     ? "--"
     : needStop
       ? `+${fuel.fuelToAdd.toFixed(1)} L`
-      : `OK · +${surplus.toFixed(1)} L`;
+      : `OK Â· +${surplus.toFixed(1)} L`;
 
   const temps = frame.tireTempsC && frame.tireTempsC.length === 12
     ? frame.tireTempsC
@@ -1176,12 +1210,12 @@ export function renderCarTelemetryDock(container: HTMLElement, state: IrsdkCompu
         <div class="flex items-baseline justify-between gap-1">
           <span class="text-[10px] font-bold text-white/60">${label}</span>
           <span class="text-[14px] font-black leading-none ${w > 60 ? "text-emerald-400" : w > 30 ? "text-amber-400" : "text-rose-400"}">${w}%</span>
-          <span class="text-[11px] font-bold leading-none" style="color:${tempColor(avgT)}">${avgT}°C</span>
+          <span class="text-[11px] font-bold leading-none" style="color:${tempColor(avgT)}">${avgT}Â°C</span>
         </div>
         <div class="grid grid-cols-3 gap-1">
-          <div class="h-[6px] rounded-[1px]" style="background:${tempColor(i)}" title="Int ${Math.round(i)}°C"></div>
-          <div class="h-[6px] rounded-[1px]" style="background:${tempColor(m)}" title="Mid ${Math.round(m)}°C"></div>
-          <div class="h-[6px] rounded-[1px]" style="background:${tempColor(o)}" title="Ext ${Math.round(o)}°C"></div>
+          <div class="h-[6px] rounded-[1px]" style="background:${tempColor(i)}" title="Int ${Math.round(i)}Â°C"></div>
+          <div class="h-[6px] rounded-[1px]" style="background:${tempColor(m)}" title="Mid ${Math.round(m)}Â°C"></div>
+          <div class="h-[6px] rounded-[1px]" style="background:${tempColor(o)}" title="Ext ${Math.round(o)}Â°C"></div>
         </div>
       </div>
     `;
@@ -1203,7 +1237,7 @@ export function renderCarTelemetryDock(container: HTMLElement, state: IrsdkCompu
           <strong class="block text-[13px] font-bold text-sky-300 leading-tight">${avgStr}</strong>
         </div>
         <div class="text-right">
-          <span class="block text-[9px] text-white/55 uppercase mb-0.5">Añadir en Box</span>
+          <span class="block text-[9px] text-white/55 uppercase mb-0.5">AÃ±adir en Box</span>
           <span class="inline-block px-2 py-0.5 rounded-[3px] text-[17px] font-black leading-none ${pitPillCls}">${pitPillTxt}</span>
         </div>
       </div>
@@ -1304,13 +1338,13 @@ export function renderRejoinHelperWidget(
   const nearestSec = behind.length > 0 ? Math.abs(behind[0].deltaSeconds) : forcePreview ? 1.8 : 99;
 
   let cls = "border-emerald-500/70 bg-emerald-950/92 text-emerald-200";
-  let msg = nearestSec >= 20 ? "✓ PISTA DESPEJADA (>20s)" : `✓ TRÁFICO LIBRE EN ${nearestSec.toFixed(1)}s`;
+  let msg = nearestSec >= 20 ? "âœ“ PISTA DESPEJADA (>20s)" : `âœ“ TRÃFICO LIBRE EN ${nearestSec.toFixed(1)}s`;
   if (nearestSec < 3.0) {
     cls = "border-rose-500 bg-rose-950/95 text-rose-100 animate-pulse";
-    msg = `⚠ ¡NO ENTRAR! COCHE EN ${nearestSec.toFixed(1)}s`;
+    msg = `âš  Â¡NO ENTRAR! COCHE EN ${nearestSec.toFixed(1)}s`;
   } else if (nearestSec < 6.0) {
     cls = "border-amber-500 bg-amber-950/95 text-amber-100";
-    msg = `PRECAUCIÓN · COCHE EN ${nearestSec.toFixed(1)}s`;
+    msg = `PRECAUCIÃ“N Â· COCHE EN ${nearestSec.toFixed(1)}s`;
   }
 
   container.style.display = "block";
@@ -1349,7 +1383,7 @@ export function renderFasterCarAlertWidget(
   setHtmlIfChanged(container, `
     <div class="px-3 py-1.5 rounded-[4px] border border-sky-400/70 bg-sky-950/90 text-sky-100 font-mono text-[11px] font-black whitespace-nowrap shadow-xl flex items-center gap-2 animate-pulse select-none">
       <span class="px-1.5 py-0.5 rounded-[2px] bg-sky-400 text-slate-950 text-[10px]">${clsName}</span>
-      <span>▲ COCHE RÁPIDO #${carNum} EN ${gap}s</span>
+      <span>â–² COCHE RÃPIDO #${carNum} EN ${gap}s</span>
     </div>
   `);
 }
@@ -1431,7 +1465,7 @@ export function renderLapTimesWidget(
       ? recent
           .map((l) => {
             const delta = avgSec > 0 ? l.timeSec - avgSec : 0;
-            const dStr = avgSec > 0 ? `${delta >= 0 ? "+" : ""}${delta.toFixed(2)}s` : "—";
+            const dStr = avgSec > 0 ? `${delta >= 0 ? "+" : ""}${delta.toFixed(2)}s` : "â€”";
             const dCls = delta <= -0.05 ? "text-emerald-400" : delta >= 0.15 ? "text-rose-400" : "text-white/75";
             const isBest = bestLapSec > 0 && Math.abs(l.timeSec - bestLapSec) < 0.005;
             return `
@@ -1449,12 +1483,12 @@ export function renderLapTimesWidget(
     <div class="w-[240px] rounded-[4px] border border-white/10 bg-[#080a0e]/88 p-2 font-mono text-white select-none tabular-nums">
       <div class="flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-emerald-400 pb-1 mb-1 border-b border-white/10">
         <span>Historial Vueltas</span>
-        <span class="text-white/60">Últ. 5</span>
+        <span class="text-white/60">Ãšlt. 5</span>
       </div>
       <div class="space-y-0.5">${rows}</div>
       <div class="mt-1.5 pt-1 border-t border-white/10 flex items-center justify-between text-[10px]">
         <span class="text-fuchsia-300">Mejor: <strong>${fmt(bestLapSec)}</strong></span>
-        <span class="text-sky-300">Ópt: <strong>${fmt(optLapSec)}</strong></span>
+        <span class="text-sky-300">Ã“pt: <strong>${fmt(optLapSec)}</strong></span>
       </div>
     </div>
   `);
@@ -1600,8 +1634,9 @@ export function renderRaceDualDeltaWidget(container: HTMLElement, state: IrsdkCo
   setHtmlIfChanged(container, `
     <div class="px-3 py-1 rounded-[3px] border border-white/10 bg-[#080a0e]/88 text-white font-mono text-[14px] font-bold tabular-nums flex items-center gap-4 whitespace-nowrap select-none shadow-lg">
       ${carAhead ? `<span>DELANTE (P${carAhead.classPosition || myClassRank}): <strong class="text-white">+${aheadGap.toFixed(2)}s</strong> ${fmtTrend(dualDeltaMemory.aheadTrend)}</span>` : ""}
-      ${classLeader ? `<span>LÍDER (P1): <strong class="text-amber-300">+${leaderGap.toFixed(2)}s</strong> ${fmtTrend(dualDeltaMemory.leaderTrend)}</span>` : ""}
+      ${classLeader ? `<span>LÃDER (P1): <strong class="text-amber-300">+${leaderGap.toFixed(2)}s</strong> ${fmtTrend(dualDeltaMemory.leaderTrend)}</span>` : ""}
     </div>
   `);
 }
+
 

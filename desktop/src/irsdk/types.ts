@@ -200,7 +200,7 @@ export interface LeaderboardEntry {
   intervalSeconds: number;
   intervalStr: string;
   onPitRoad: boolean;
-  pitStatus?: "PIT" | "OUT" | "";
+  pitStatus?: "PIT" | "OUT" | "TOW" | "DQ" | "REP" | "PEN" | "BF" | "OFF" | "";
   lapsSincePit?: number;
   lastPitLap?: number;
   lastPitDurationSec?: number;

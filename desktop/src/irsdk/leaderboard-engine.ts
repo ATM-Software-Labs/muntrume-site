@@ -1,5 +1,5 @@
-/**
- * MMT Sync — Multiclass Leaderboard Engine (Bloque 1)
+﻿/**
+ * MMT Sync â€” Multiclass Leaderboard Engine (Bloque 1)
  * Sorts by CarIdxPosition (in Race/Qualify) or CarIdxBestLapTime (in Practice).
  * Calculates GAP and INT, and displays PIT indicators.
  */
@@ -15,8 +15,8 @@ export function formatLapTime(seconds: number): string {
 }
 
 export function formatGap(seconds: number, isLeader: boolean): string {
-  if (isLeader) return "LÍDER";
-  if (!seconds || seconds <= 0 || !isFinite(seconds)) return "—";
+  if (isLeader) return "LÃDER";
+  if (!seconds || seconds <= 0 || !isFinite(seconds)) return "â€”";
   return `+${seconds.toFixed(2)}s`;
 }
 
@@ -74,7 +74,7 @@ export class LeaderboardEngine {
       this.pitCountByCarIdx.clear();
       this.wasInPitByCarIdx.clear();
     }
-    const activePlayerLap = lapsDone[activeCarIdx] ?? 0;
+    const activePlayerLap = lapsDone[activeCarIdx] ?? (frame.playerCarIdx >= 0 ? lapsDone[frame.playerCarIdx] : 0) ?? 0;
 
     // Detect if CarIdxClassPosition is 0-based (real iRacing SDK: 0 = P1, -1 = invalid)
     const hasZeroClassPos = classPositions.some((cp, i) => cp === 0 && (trackSurfaces[i] ?? 3) >= 0 && !!drivers[i]);
@@ -205,7 +205,7 @@ export class LeaderboardEngine {
       }
       const lastPitLap = this.lastPitLapByCarIdx.get(item.carIdx);
       const lapsSincePit = lastPitLap !== undefined && item.laps >= lastPitLap ? item.laps - lastPitLap : undefined;
-      const pitStatus: "PIT" | "OUT" | "" = item.onPit
+      const pitStatus: LeaderboardEntry["pitStatus"] = item.onPit
         ? "PIT"
         : lapsSincePit !== undefined && lapsSincePit <= 1 && item.laps > 0
           ? "OUT"
@@ -277,7 +277,7 @@ export class LeaderboardEngine {
         gapSeconds: gap,
         gapStr: formatGap(gap, isClassLeader),
         intervalSeconds: interval,
-        intervalStr: isClassLeader ? "LÍDER" : interval > 0 ? `+${interval.toFixed(3)}` : "—",
+        intervalStr: isClassLeader ? "LÃDER" : interval > 0 ? `+${interval.toFixed(3)}` : "â€”",
         onPitRoad: item.onPit,
         pitStatus,
         lapsSincePit,
@@ -298,3 +298,4 @@ export class LeaderboardEngine {
     return result;
   }
 }
+

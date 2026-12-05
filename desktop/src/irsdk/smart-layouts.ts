@@ -1,5 +1,5 @@
-/**
- * MMT Sync — Smart Layouts & Streamer Mode Engine (Bloque 2)
+﻿/**
+ * MMT Sync â€” Smart Layouts & Streamer Mode Engine (Bloque 2)
  * Dynamic widget position, scale, opacity, and visibility management.
  * Automatically switches layout profiles matching Category (GT3, Formula, Oval)
  * and Session Type (Practice, Qualy, Race).
@@ -74,12 +74,12 @@ const SETTINGS_KEY = "mmt_smart_layouts_settings_v1";
 
 export const DEFAULT_WIDGET_CONFIGS: Record<OverlayWidgetId, WidgetLayoutConfig> = {
   // Top-left: Leaderboard
-  standings: { visible: true, x: 16, y: 16, scale: 1.0, opacity: 0.95 },
+  standings: { visible: true, x: 24, y: 24, scale: 1.0, opacity: 0.95 },
   // Bottom-left: Relative Radar
   relative: { visible: true, x: 16, y: 560, scale: 1.0, opacity: 0.95 },
   // Bottom-center: Hardware-accelerated Pedals
   pedals: { visible: true, x: 580, y: 820, scale: 1.0, opacity: 0.95 },
-  // Center-low / Steering area: 360° Radar
+  // Center-low / Steering area: 360Â° Radar
   radar: { visible: true, x: 860, y: 780, scale: 1.0, opacity: 0.95 },
   // Center-high / Windshield: DigiFlag
   digiflag: { visible: true, x: 860, y: 40, scale: 1.1, opacity: 1.0 },
@@ -88,7 +88,7 @@ export const DEFAULT_WIDGET_CONFIGS: Record<OverlayWidgetId, WidgetLayoutConfig>
   // Bottom-right: Fuel Computer
   fuel: { visible: true, x: 1450, y: 640, scale: 1.0, opacity: 0.95 },
   // Top-right: Track Map
-  trackmap: { visible: true, x: 1450, y: 16, scale: 1.0, opacity: 0.9 },
+  trackmap: { visible: true, x: 1450, y: 24, scale: 1.0, opacity: 0.9 },
   // Top-center: Flat Linear Track Map (iOverlay Pro-Free)
   flatmap: { visible: true, x: 560, y: 14, scale: 1.0, opacity: 0.92 },
   // Center-upper: Multiclass Traffic Indicator (iOverlay Pro-Free)
@@ -129,7 +129,7 @@ export function createDefaultProfile(category: DisciplineCategory, session: Sess
 
   return {
     id: profileId,
-    name: `${category.toUpperCase()} · ${session.toUpperCase()}`,
+    name: `${category.toUpperCase()} Â· ${session.toUpperCase()}`,
     category,
     session,
     widgets,
@@ -377,3 +377,4 @@ export class SmartLayoutManager {
     }
   }
 }
+

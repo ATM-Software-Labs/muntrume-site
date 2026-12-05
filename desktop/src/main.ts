@@ -1,4 +1,4 @@
-import { inTauri, isHudOverlayWindow } from "./env";
+﻿import { inTauri, isHudOverlayWindow } from "./env";
 import { createMock } from "./mock";
 import { createTauriBackend } from "./tauri-backend";
 import type { Backend, LibraryItem, LiveSample, Settings, Snapshot, StagedFile } from "./types";
@@ -226,7 +226,7 @@ const CAR_NAMES: Record<string, string> = {
   mclaren720sgt3: "McLaren 720S GT3 EVO",
   corvettez06gt3r: "Chevrolet Corvette Z06 GT3.R",
   fordmustanggt3: "Ford Mustang GT3",
-  lamborghinievogt3: "Lamborghini Huracán GT3 EVO2",
+  lamborghinievogt3: "Lamborghini HuracÃ¡n GT3 EVO2",
   acuraarx06gtp: "Acura ARX-06 GTP",
   bmwlmdh: "BMW M Hybrid V8 GTP",
   bmwmhybridv8: "BMW M Hybrid V8 GTP",
@@ -477,14 +477,14 @@ function showNotice(message: string, isError = false): void {
 function kindKey(kind: string): "Race" | "Qualy" | "Wet" | "other" {
   const value = kind.trim().toLowerCase();
   if (value === "race" || value === "carrera") return "Race";
-  if (value === "qualy" || value === "quali" || value === "clasificacion" || value === "clasificación") return "Qualy";
+  if (value === "qualy" || value === "quali" || value === "clasificacion" || value === "clasificaciÃ³n") return "Qualy";
   if (value === "wet" || value === "lluvia") return "Wet";
   return "other";
 }
 
 const KIND_LABEL: Record<string, string> = {
   Race: "Carrera",
-  Qualy: "Clasificación",
+  Qualy: "ClasificaciÃ³n",
   Wet: "Lluvia",
   other: "Otros",
 };
@@ -492,7 +492,7 @@ const KIND_LABEL: Record<string, string> = {
 const STATE_LABEL: Record<LibraryItem["state"], string> = {
   nuevo: "Nuevo",
   actualizado: "Actualizado",
-  al_dia: "Al día",
+  al_dia: "Al dÃ­a",
 };
 
 function formatBytes(size: number): string {
@@ -501,10 +501,10 @@ function formatBytes(size: number): string {
 }
 
 function formatWhen(iso: string | null): string {
-  if (!iso) return "Todavía no se ha sincronizado.";
+  if (!iso) return "TodavÃ­a no se ha sincronizado.";
   const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return `Última sincronización: ${iso}`;
-  return `Última sincronización: ${date.toLocaleString("es-ES", { dateStyle: "medium", timeStyle: "short" })}`;
+  if (Number.isNaN(date.getTime())) return `Ãšltima sincronizaciÃ³n: ${iso}`;
+  return `Ãšltima sincronizaciÃ³n: ${date.toLocaleString("es-ES", { dateStyle: "medium", timeStyle: "short" })}`;
 }
 
 function setNav(): void {
@@ -591,11 +591,11 @@ function paintLibrary(): void {
       parts.push(`Garaje: ${userMyCars.length} coches activos`);
     }
     if (activeCatFilter === "MY_CATS") {
-      parts.push(`Categorías (${userPreferences.length} activas)`);
+      parts.push(`CategorÃ­as (${userPreferences.length} activas)`);
     } else if (activeCatFilter !== "all") {
-      parts.push(`Categoría: ${activeCatFilter}`);
+      parts.push(`CategorÃ­a: ${activeCatFilter}`);
     }
-    filterNote.textContent = parts.join(" · ");
+    filterNote.textContent = parts.join(" Â· ");
   }
 
   // Update Garage button pills & badge
@@ -694,13 +694,13 @@ function openSetupPreview(row: LibraryItem): void {
   if (stabTag) {
     if (profile.stability === "SAFE") {
       stabTag.className = "inline-block mt-1 px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-bold text-[10px] uppercase border border-emerald-500/30";
-      stabTag.textContent = "SAFE · Máxima Estabilidad y Consistencia";
+      stabTag.textContent = "SAFE Â· MÃ¡xima Estabilidad y Consistencia";
     } else if (profile.stability === "AGGRESSIVE") {
       stabTag.className = "inline-block mt-1 px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 font-bold text-[10px] uppercase border border-amber-500/30";
-      stabTag.textContent = "AGRESIVO · Pico de Clasificación";
+      stabTag.textContent = "AGRESIVO Â· Pico de ClasificaciÃ³n";
     } else if (profile.stability === "WET") {
       stabTag.className = "inline-block mt-1 px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 font-bold text-[10px] uppercase border border-sky-500/30";
-      stabTag.textContent = "LLUVIA · Máxima Evacuación y Tracción";
+      stabTag.textContent = "LLUVIA Â· MÃ¡xima EvacuaciÃ³n y TracciÃ³n";
     } else {
       stabTag.className = "inline-block mt-1 px-2 py-0.5 rounded bg-purple-500/15 text-purple-300 font-bold text-[10px] uppercase border border-purple-500/30";
       stabTag.textContent = "BALANCE COMPETITIVO";
@@ -714,7 +714,7 @@ function openSetupPreview(row: LibraryItem): void {
   if (tireTarget) tireTarget.textContent = profile.tirePressureTarget;
 
   const fuelBrake = document.getElementById("previewFuelBrake");
-  if (fuelBrake) fuelBrake.textContent = `${profile.fuelTarget.split("(")[0].trim()} · Bias ${profile.brakeBiasEst}`;
+  if (fuelBrake) fuelBrake.textContent = `${profile.fuelTarget.split("(")[0].trim()} Â· Bias ${profile.brakeBiasEst}`;
 
   const tipsList = document.getElementById("previewTipsList");
   if (tipsList) {
@@ -758,7 +758,7 @@ function openSetupCompare(rowA: LibraryItem, rowB?: LibraryItem): void {
     for (const item of pool) {
       const opt = document.createElement("option");
       opt.value = item.id;
-      opt.textContent = `${item.track} · ${item.filename}`;
+      opt.textContent = `${item.track} Â· ${item.filename}`;
       if (item.id === selectedId) opt.selected = true;
       sel.append(opt);
     }
@@ -774,17 +774,17 @@ function openSetupCompare(rowA: LibraryItem, rowB?: LibraryItem): void {
     const profB = getSetupProfile(itemB);
 
     const metaA = document.getElementById("compareMetaA");
-    if (metaA) metaA.textContent = `${profA.carName} · ${itemA.track} (${itemA.season})`;
+    if (metaA) metaA.textContent = `${profA.carName} Â· ${itemA.track} (${itemA.season})`;
     const metaB = document.getElementById("compareMetaB");
-    if (metaB) metaB.textContent = `${profB.carName} · ${itemB.track} (${itemB.season})`;
+    if (metaB) metaB.textContent = `${profB.carName} Â· ${itemB.track} (${itemB.season})`;
 
     const tbody = document.getElementById("compareTableBody");
     if (tbody) {
       tbody.replaceChildren();
       const rows: [string, string, string][] = [
-        ["Propósito de Sesión", profA.purpose, profB.purpose],
+        ["PropÃ³sito de SesiÃ³n", profA.purpose, profB.purpose],
         ["Nivel de Estabilidad", profA.stability, profB.stability],
-        ["Carga Aerodinámica (Aero)", profA.downforce, profB.downforce],
+        ["Carga AerodinÃ¡mica (Aero)", profA.downforce, profB.downforce],
         ["Presiones Hot Objetivo", profA.tirePressureTarget, profB.tirePressureTarget],
         ["Reparto de Frenada (Brake Bias)", profA.brakeBiasEst, profB.brakeBiasEst],
         ["Precarga Diferencial (Diff)", profA.diffPreloadEst, profB.diffPreloadEst],
@@ -814,11 +814,11 @@ function openSetupCompare(rowA: LibraryItem, rowB?: LibraryItem): void {
     const verdict = document.getElementById("compareVerdictText");
     if (verdict) {
       if (profA.stability === "SAFE" && profB.stability !== "SAFE") {
-        verdict.textContent = `El archivo .sto no incluye una medición de consistencia ni de iRating. Setup A: ${itemA.filename}. Setup B: ${itemB.filename}.`;
+        verdict.textContent = `El archivo .sto no incluye una mediciÃ³n de consistencia ni de iRating. Setup A: ${itemA.filename}. Setup B: ${itemB.filename}.`;
       } else if (profA.stability === profB.stability) {
-        verdict.textContent = `Ambos setups comparten la misma filosofía de estabilidad (${profA.stability}). El Setup A está optimizado para ${profA.purpose}, mientras que el Setup B está configurado para ${profB.purpose}. Revisa las presiones de neumáticos según la temperatura en pista.`;
+        verdict.textContent = `Ambos setups comparten la misma filosofÃ­a de estabilidad (${profA.stability}). El Setup A estÃ¡ optimizado para ${profA.purpose}, mientras que el Setup B estÃ¡ configurado para ${profB.purpose}. Revisa las presiones de neumÃ¡ticos segÃºn la temperatura en pista.`;
       } else {
-        verdict.textContent = `Setup A ofrece configuración ${profA.stability} para ${profA.purpose}. Setup B presenta reglajes ${profB.stability} con mayor énfasis en ${profB.downforce}.`;
+        verdict.textContent = `Setup A ofrece configuraciÃ³n ${profA.stability} para ${profA.purpose}. Setup B presenta reglajes ${profB.stability} con mayor Ã©nfasis en ${profB.downforce}.`;
       }
     }
   };
@@ -938,7 +938,7 @@ function setupCardView(row: LibraryItem, showCar = false): HTMLElement {
   }
 
   const metaSpan = document.createElement("span");
-  metaSpan.textContent = `${row.season} · ${formatBytes(row.size)}`;
+  metaSpan.textContent = `${row.season} Â· ${formatBytes(row.size)}`;
   details.append(metaSpan);
 
   const quickActions = document.createElement("div");
@@ -1026,7 +1026,7 @@ function paintListView(items: LibraryItem[]): void {
 
     const sep = document.createElement("span");
     sep.className = "text-r-muted text-xs";
-    sep.textContent = "·";
+    sep.textContent = "Â·";
 
     const trackSpan = document.createElement("span");
     trackSpan.className = "text-xs font-medium text-r-accent truncate";
@@ -1044,7 +1044,7 @@ function paintListView(items: LibraryItem[]): void {
 
     const fileLine = document.createElement("div");
     fileLine.className = "font-mono text-[11px] text-r-muted truncate";
-    fileLine.textContent = `${row.filename} · ${row.season} · ${formatBytes(row.size)}`;
+    fileLine.textContent = `${row.filename} Â· ${row.season} Â· ${formatBytes(row.size)}`;
 
     info.append(topLine, fileLine);
     left.append(logo, info);
@@ -1186,7 +1186,7 @@ function paintGroupedByCar(items: LibraryItem[]): void {
 
     const chevron = document.createElement("span");
     chevron.className = "text-r-muted transition-transform duration-200 text-xs font-mono";
-    chevron.textContent = isCollapsed ? "▶" : "▼";
+    chevron.textContent = isCollapsed ? "â–¶" : "â–¼";
 
     const brandLogo = createBrandLogoBadge(rows[0]?.carFolder || car, "md");
 
@@ -1216,7 +1216,7 @@ function paintGroupedByCar(items: LibraryItem[]): void {
 
     const typePill = document.createElement("span");
     typePill.className = "hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-r-line bg-r-surface text-r-text text-[11px]";
-    typePill.innerHTML = `<span class="text-emerald-400 font-bold">${rCount}R</span> · <span class="text-amber-400 font-bold">${qCount}Q</span> · <span class="text-sky-400 font-bold">${wCount}W</span>`;
+    typePill.innerHTML = `<span class="text-emerald-400 font-bold">${rCount}R</span> Â· <span class="text-amber-400 font-bold">${qCount}Q</span> Â· <span class="text-sky-400 font-bold">${wCount}W</span>`;
 
     const countBadge = document.createElement("span");
     countBadge.className = "px-3 py-1 rounded-lg bg-r-accent/15 text-r-accent font-bold text-xs";
@@ -1267,7 +1267,7 @@ function paintGroupedByCar(items: LibraryItem[]): void {
             ? "px-2 py-0.5 rounded-full bg-r-accent text-r-ink font-bold text-[10px] uppercase tracking-wider shadow-sm"
             : "px-2 py-0.5 rounded-full border border-r-line bg-r-bg text-r-muted text-[10px] font-mono";
           weekBadge.textContent = weekInfo.isCurrent
-            ? `Semana ${weekInfo.week} · ACTUAL (${weekInfo.seriesContext})`
+            ? `Semana ${weekInfo.week} Â· ACTUAL (${weekInfo.seriesContext})`
             : `Semana ${weekInfo.week}`;
           trackLeft.append(weekBadge);
         }
@@ -1297,7 +1297,7 @@ function paintGroupedByCar(items: LibraryItem[]): void {
 
     header.addEventListener("click", () => {
       body.hidden = !body.hidden;
-      chevron.textContent = body.hidden ? "▶" : "▼";
+      chevron.textContent = body.hidden ? "â–¶" : "â–¼";
       if (!body.hidden) {
         renderCarCircuits();
         collapsedState.delete(`car:${car}`);
@@ -1349,7 +1349,7 @@ function paintGroupedByTrack(items: LibraryItem[]): void {
 
     const chevron = document.createElement("span");
     chevron.className = "text-r-muted transition-transform duration-200 text-xs font-mono";
-    chevron.textContent = isCollapsed ? "▶" : "▼";
+    chevron.textContent = isCollapsed ? "â–¶" : "â–¼";
 
     const icon = document.createElement("span");
     icon.className = "flex items-center text-r-accent";
@@ -1382,7 +1382,7 @@ function paintGroupedByTrack(items: LibraryItem[]): void {
         ? "px-2 py-0.5 rounded-full bg-r-accent text-r-ink font-bold uppercase tracking-wider"
         : "px-2 py-0.5 rounded-full border border-r-line bg-r-surface text-r-muted uppercase tracking-wider";
       weekBadge.textContent = weekInfo.isCurrent
-        ? `Semana ${weekInfo.week} · ACTUAL (${weekInfo.seriesContext})`
+        ? `Semana ${weekInfo.week} Â· ACTUAL (${weekInfo.seriesContext})`
         : `Semana ${weekInfo.week}`;
       right.append(weekBadge);
     }
@@ -1419,12 +1419,12 @@ function paintGroupedByTrack(items: LibraryItem[]): void {
         carTag.className = meta
           ? "px-2 py-0.5 rounded bg-r-accent/15 border border-r-accent/40 font-mono text-[9px] uppercase text-r-accent font-bold tracking-wider"
           : "px-1.5 py-0.2 rounded bg-r-bg border border-r-line font-mono text-[9px] uppercase text-r-muted font-bold";
-        carTag.textContent = meta ? `${meta.brand} · ${meta.carClass}` : classifyCar(car);
+        carTag.textContent = meta ? `${meta.brand} Â· ${meta.carClass}` : classifyCar(car);
 
         const carTitle = document.createElement("h3");
         carTitle.className = "font-bold text-sm text-r-text";
         carTitle.textContent = meta ? `${meta.brand} ${meta.model}` : formatCarName(car);
-        if (meta) carTitle.title = `${meta.category} · ${meta.specs}`;
+        if (meta) carTitle.title = `${meta.category} Â· ${meta.specs}`;
 
         carLeft.append(brandBadge, carTag, carTitle);
 
@@ -1473,7 +1473,7 @@ function paintGroupedByTrack(items: LibraryItem[]): void {
 
     header.addEventListener("click", () => {
       body.hidden = !body.hidden;
-      chevron.textContent = body.hidden ? "▶" : "▼";
+      chevron.textContent = body.hidden ? "â–¶" : "â–¼";
       if (!body.hidden) {
         renderTrackCars();
         collapsedState.delete(`track:${track}`);
@@ -1545,7 +1545,7 @@ function paintGroupedByWeek(items: LibraryItem[]): void {
 
     const chevron = document.createElement("span");
     chevron.className = "text-r-muted transition-transform duration-200 text-xs font-mono";
-    chevron.textContent = isCollapsed ? "▶" : "▼";
+    chevron.textContent = isCollapsed ? "â–¶" : "â–¼";
 
     const icon = document.createElement("span");
     icon.className = "flex items-center text-r-muted";
@@ -1555,7 +1555,7 @@ function paintGroupedByWeek(items: LibraryItem[]): void {
     const heading = document.createElement("h2");
     heading.className = "text-base md:text-lg font-bold text-r-text tracking-wide";
     if (typeof key === "number") {
-      heading.textContent = `Semana ${key} (${weekDates[key] ?? ""})${isCur ? " · SEMANA ACTUAL" : ""}`;
+      heading.textContent = `Semana ${key} (${weekDates[key] ?? ""})${isCur ? " Â· SEMANA ACTUAL" : ""}`;
     } else {
       heading.textContent = "Otras semanas y eventos especiales";
     }
@@ -1621,7 +1621,7 @@ function paintGroupedByWeek(items: LibraryItem[]): void {
           const loadBtn = document.createElement("button");
           loadBtn.type = "button";
           loadBtn.className = "h-7 px-2.5 rounded-lg border border-r-accent/40 bg-r-accent/15 text-r-accent font-mono text-[10px] font-bold hover:bg-r-accent/25 transition";
-          loadBtn.textContent = "⚡ Cargar Ref + Setup";
+          loadBtn.textContent = "âš¡ Cargar Ref + Setup";
           loadBtn.addEventListener("click", (ev) => {
             ev.stopPropagation();
             const sel = document.getElementById("telemetryTrack") as HTMLSelectElement | null;
@@ -1654,7 +1654,7 @@ function paintGroupedByWeek(items: LibraryItem[]): void {
 
     header.addEventListener("click", () => {
       body.hidden = !body.hidden;
-      chevron.textContent = body.hidden ? "▶" : "▼";
+      chevron.textContent = body.hidden ? "â–¶" : "â–¼";
       if (!body.hidden) {
         renderWeekTracks();
         collapsedState.delete(`week:${key}`);
@@ -1674,12 +1674,12 @@ function paint(data: Snapshot): void {
   $("offlineChip").hidden = !data.offline;
   const logged = Boolean(data.pilot);
   $("appNav").hidden = false;
-  $("pilotLine").textContent = data.pilot ? `${data.pilot.name} · ${data.pilot.slug}` : "Muntrume Motorsport";
+  $("pilotLine").textContent = data.pilot ? `${data.pilot.name} Â· ${data.pilot.slug}` : "Muntrume Motorsport";
   applyTheme(data.settings.theme === "light" ? "light" : themeFromSettings(data));
   const status = $( "syncStatus");
   status.textContent = formatWhen(data.lastSyncRfc3339);
   if (data.lastDownloaded > 0 && data.lastCars.length > 0) {
-    status.textContent += ` · ${data.lastDownloaded} sincronizados: ${data.lastCars.join(", ")}`;
+    status.textContent += ` Â· ${data.lastDownloaded} sincronizados: ${data.lastCars.join(", ")}`;
   }
   paintLibrary();
   if (view === "analysis" || view === "overlays" || view === "strategy" || view === "week" || view === "team" || view === "reference") {
@@ -1692,7 +1692,7 @@ function paint(data: Snapshot): void {
   paintSettings(data);
   if (data.updateVersion) {
     $("updateBar").hidden = false;
-    $("updateText").textContent = `Hay una actualización: ${data.updateVersion}`;
+    $("updateText").textContent = `Hay una actualizaciÃ³n: ${data.updateVersion}`;
   }
   showView(logged ? view : (LOCAL_UNLINKED_VIEWS.has(view) ? view : "library"));
 }
@@ -1703,8 +1703,8 @@ function themeFromSettings(data: Snapshot): "dark" | "light" {
 
 function paintStaged(staged: StagedFile | null): void {
   $("stagedName").textContent = staged
-    ? `${staged.filename} · ${formatBytes(staged.size)}`
-    : "Como máximo 1 MB.";
+    ? `${staged.filename} Â· ${formatBytes(staged.size)}`
+    : "Como mÃ¡ximo 1 MB.";
 }
 
 function paintSettings(data: Snapshot): void {
@@ -1823,13 +1823,13 @@ async function loadConfigAnalysis(): Promise<void> {
   const scoreNum = document.getElementById("configScoreNum");
   const scoreTitle = document.getElementById("configScoreTitle");
   const scoreDesc = document.getElementById("configScoreDesc");
-  if (scoreTitle) scoreTitle.textContent = "Analizando configuración de iRacing…";
+  if (scoreTitle) scoreTitle.textContent = "Analizando configuraciÃ³n de iRacingâ€¦";
   try {
     const [m, analysis] = await Promise.all([loadExtra(), backend.inspectConfig()]);
     m.paintConfigAnalysis(analysis);
   } catch (error) {
-    const msg = error instanceof Error ? error.message : "No se pudo analizar la configuración de iRacing.";
-    console.error("Error al analizar configuración de iRacing:", error);
+    const msg = error instanceof Error ? error.message : "No se pudo analizar la configuraciÃ³n de iRacing.";
+    console.error("Error al analizar configuraciÃ³n de iRacing:", error);
     if (scoreNum) scoreNum.textContent = "!";
     if (scoreTitle) scoreTitle.textContent = "Error al leer archivos de iRacing";
     if (scoreDesc) scoreDesc.textContent = msg;
@@ -1886,7 +1886,7 @@ async function beginLink(): Promise<void> {
   $("loginStart").hidden = true;
   $("loginPending").hidden = false;
   $("mockApprove").hidden = inTauri();
-  $("pollStatus").textContent = "Esperando autorización…";
+  $("pollStatus").textContent = "Esperando autorizaciÃ³nâ€¦";
   try {
     await backend.openVerify();
   } catch (error) {
@@ -1903,26 +1903,26 @@ async function pollOnce(): Promise<void> {
   try {
     const result = await backend.authPoll();
     if (result.status === "pending") {
-      $("pollStatus").textContent = "Esperando autorización…";
+      $("pollStatus").textContent = "Esperando autorizaciÃ³nâ€¦";
       return;
     }
     stopPoll();
     if (result.status === "expired") {
-      $("pollStatus").textContent = "El código ha caducado. Empieza de nuevo.";
+      $("pollStatus").textContent = "El cÃ³digo ha caducado. Empieza de nuevo.";
       return;
     }
     await refresh();
     showView("library");
   } catch (error) {
     stopPoll();
-    showNotice(error instanceof Error ? error.message : "No se pudo completar la vinculación.");
+    showNotice(error instanceof Error ? error.message : "No se pudo completar la vinculaciÃ³n.");
   }
 }
 
 function readStoFile(file: File): void {
   const lower = file.name.toLowerCase();
   if (!lower.endsWith(".sto") || file.size <= 0 || file.size > 1024 * 1024) {
-    showNotice("El archivo tiene que ser .sto y pesar como máximo 1 MB.");
+    showNotice("El archivo tiene que ser .sto y pesar como mÃ¡ximo 1 MB.");
     return;
   }
   if (inTauri()) return;
@@ -1975,7 +1975,7 @@ function bind(): void {
       floatingOverlayActive = false;
       floatingEditActive = false;
       void backend.toggleOverlay(false).then(() => {
-        showNotice("Overlays cerrados por completo (0% GPU · <12 MB RAM).");
+        showNotice("Overlays cerrados por completo (0% GPU Â· <12 MB RAM).");
       }).catch(() => {});
     });
   }
@@ -1997,7 +1997,7 @@ function bind(): void {
         })
         .catch((err: unknown) => {
           floatingEditActive = !floatingEditActive;
-          showNotice(err instanceof Error ? err.message : "No se pudo cambiar el modo de edición del HUD");
+          showNotice(err instanceof Error ? err.message : "No se pudo cambiar el modo de ediciÃ³n del HUD");
         });
     });
   }
@@ -2028,7 +2028,9 @@ function bind(): void {
           }
         })
         .catch((err: unknown) => {
-          showNotice(err instanceof Error ? err.message : "Error al alternar overlay flotante");
+          floatingOverlayActive = !floatingOverlayActive;
+          const msg = typeof err === "string" ? err : (err instanceof Error ? err.message : "Error al alternar overlay flotante");
+          showNotice(msg);
         });
     });
   }
@@ -2069,8 +2071,8 @@ function bind(): void {
   document.getElementById("btnTopEditPos")?.addEventListener("click", () => {
     void import("@tauri-apps/api/core")
       .then(({ invoke }) => invoke("open_overlay_editing"))
-      .then(() => showNotice("Modo edición del HUD (F9). Vuelve a pulsarlo o F9 para devolver el clic a iRacing."))
-      .catch((err: unknown) => showNotice(err instanceof Error ? err.message : "No se pudo abrir el modo edición"));
+      .then(() => showNotice("Modo ediciÃ³n del HUD (F9). Vuelve a pulsarlo o F9 para devolver el clic a iRacing."))
+      .catch((err: unknown) => showNotice(err instanceof Error ? err.message : "No se pudo abrir el modo ediciÃ³n"));
   });
   document.getElementById("btnTopReset")?.addEventListener("click", () => {
     document.getElementById("btnResetLayout")?.click();
@@ -2107,7 +2109,7 @@ function bind(): void {
   });
   $("linkBtn").addEventListener("click", () => {
     void beginLink().catch((error: unknown) => {
-      showNotice(error instanceof Error ? error.message : "No se pudo empezar la vinculación.");
+      showNotice(error instanceof Error ? error.message : "No se pudo empezar la vinculaciÃ³n.");
     });
   });
   $("openBrowser").addEventListener("click", () => {
@@ -2176,7 +2178,7 @@ function bind(): void {
     button.setAttribute("aria-busy", "true");
     const syncText = document.getElementById("syncText");
     const syncIcon = document.getElementById("syncIcon");
-    if (syncText) syncText.textContent = "Sincronizando…";
+    if (syncText) syncText.textContent = "Sincronizandoâ€¦";
     if (syncIcon) syncIcon.className = "animate-spin inline-block";
     showNotice("");
 
@@ -2188,7 +2190,7 @@ function bind(): void {
         await refresh();
       })
       .catch((error: unknown) => {
-        const msg = typeof error === "string" ? error : (error as { message?: string })?.message || "La sincronización no se completó.";
+        const msg = typeof error === "string" ? error : (error as { message?: string })?.message || "La sincronizaciÃ³n no se completÃ³.";
         showNotice(msg, true);
       })
       .finally(() => {
@@ -2330,7 +2332,7 @@ function bind(): void {
   const refResultEl = document.getElementById("refResult");
   if (refPackBtn && refResultEl) {
     refPackBtn.addEventListener("click", () => {
-      refResultEl.textContent = "Paquete de demostración preparado en memoria. No se ha enviado: el endpoint no existe y el módulo sigue apagado por defecto.";
+      refResultEl.textContent = "Paquete de demostraciÃ³n preparado en memoria. No se ha enviado: el endpoint no existe y el mÃ³dulo sigue apagado por defecto.";
     });
   }
   $("uploadForm").addEventListener("submit", (event) => {
@@ -2383,7 +2385,7 @@ function bind(): void {
     const txt = document.getElementById("updateText");
     const notesDet = document.getElementById("updateNotesDetails");
     const notesBody = document.getElementById("updateNotesBody");
-    if (txt) txt.textContent = `Nueva actualización v${cleanVer} disponible — Ver novedades · Actualizar ahora`;
+    if (txt) txt.textContent = `Nueva actualizaciÃ³n v${cleanVer} disponible â€” Ver novedades Â· Actualizar ahora`;
     if (notes && notesDet && notesBody) {
       notesBody.textContent = notes;
       notesDet.hidden = false;
@@ -2397,10 +2399,10 @@ function bind(): void {
       const ver = await invoke<string | null>("check_for_update");
       if (ver) {
         showUpdateBanner(ver);
-        if (manual) showNotice(`Nueva versión disponible: v${ver.replace(/^v/i, "")}`);
+        if (manual) showNotice(`Nueva versiÃ³n disponible: v${ver.replace(/^v/i, "")}`);
         return;
       }
-      if (manual) showNotice("Ya tienes la última versión de MMT Sync.");
+      if (manual) showNotice("Ya tienes la Ãºltima versiÃ³n de MMT Sync.");
     } catch {
       if (manual) showNotice("No se pudo comprobar actualizaciones ahora mismo.");
     }
@@ -2410,7 +2412,7 @@ function bind(): void {
   if (btnCheckUpdate) {
     btnCheckUpdate.addEventListener("click", () => {
       btnCheckUpdate.disabled = true;
-      btnCheckUpdate.textContent = "Comprobando…";
+      btnCheckUpdate.textContent = "Comprobandoâ€¦";
       void runUpdateCheck(true).finally(() => {
         btnCheckUpdate.disabled = false;
         btnCheckUpdate.textContent = "Buscar actualizaciones";
@@ -2427,14 +2429,14 @@ function bind(): void {
   $("updateBtn").addEventListener("click", () => {
     const btn = $("updateBtn") as HTMLButtonElement;
     btn.disabled = true;
-    btn.textContent = "Descargando…";
+    btn.textContent = "Descargandoâ€¦";
     const progWrap = document.getElementById("updateProgressWrap");
     if (progWrap) progWrap.hidden = false;
     void backend.installUpdate().catch((error: unknown) => {
       btn.disabled = false;
       btn.textContent = "Actualizar y Reiniciar";
       if (progWrap) progWrap.hidden = true;
-      showNotice(error instanceof Error ? error.message : "No se pudo instalar la actualización.");
+      showNotice(error instanceof Error ? error.message : "No se pudo instalar la actualizaciÃ³n.");
     });
   });
   let myCarsSearchTerm = "";
@@ -2711,7 +2713,7 @@ function bind(): void {
   backend.onNotice((message) => showNotice(message));
   backend.onUpdate((version) => {
     $("updateBar").hidden = false;
-    $("updateText").textContent = `Nueva versión disponible: v${version}`;
+    $("updateText").textContent = `Nueva versiÃ³n disponible: v${version}`;
   });
   if (inTauri() && !isHudOverlayWindow()) {
     void import("@tauri-apps/api/event")
@@ -2828,7 +2830,7 @@ async function boot(): Promise<void> {
     return;
   }
 
-  // t343: Auto-colocar from the main window → overlay window (or on its next open).
+  // t343: Auto-colocar from the main window â†’ overlay window (or on its next open).
   document.getElementById("btnTopAutoPlace")?.addEventListener("click", () => {
     try {
       localStorage.setItem("mmt_auto_place_pending", "1");
@@ -2846,7 +2848,7 @@ async function boot(): Promise<void> {
     ($("carFolder") as HTMLInputElement).value = "ferrari296gt3";
     ($("track") as HTMLInputElement).value = "Spa-Francorchamps";
     ($("kind") as HTMLSelectElement).value = "Race";
-    ($("notes") as HTMLTextAreaElement).value = "Presiones para 20 °C. Revisar el rake.";
+    ($("notes") as HTMLTextAreaElement).value = "Presiones para 20 Â°C. Revisar el rake.";
     $("notesCount").textContent = `${($("notes") as HTMLTextAreaElement).value.length} / 280`;
   }
   // Zero-blocking startup: paint UI immediately and hydrate snapshot/iRacing status after first paint
@@ -2865,7 +2867,7 @@ async function boot(): Promise<void> {
       })
       .catch((err: unknown) => {
         console.error("Error al cargar estado inicial:", err);
-        showNotice(err instanceof Error ? err.message : "Error al iniciar conexión. Cargando datos locales.");
+        showNotice(err instanceof Error ? err.message : "Error al iniciar conexiÃ³n. Cargando datos locales.");
       });
   }, 0);
 }
@@ -2879,3 +2881,5 @@ void boot().then(() => {
 }).catch((error: unknown) => {
   showNotice(error instanceof Error ? error.message : "MMT Sync no pudo arrancar.");
 });
+
+
