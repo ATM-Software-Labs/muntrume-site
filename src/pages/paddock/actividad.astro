@@ -1,0 +1,1565 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { PILOTOS } from "../../lib/pilotos";
+import { SITE_METRICS, formatMetricEs } from "../../lib/site-metrics";
+
+const ico = (body: string): string =>
+  `<svg class="pad-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${body}</svg>`;
+
+const mark = (body: string): string =>
+  `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${body}</svg>`;
+
+const icons = {
+  discord: ico(`<path d="M8 9.5c2.2-1 5.8-1 8 0"/><path d="M7.5 15.5c2.4 1.2 6.6 1.2 9 0"/><path d="M9 12.2h.01"/><path d="M15 12.2h.01"/><path d="M6.5 10.2c-.8 2.2-.7 4.6.4 6.2"/><path d="M17.5 10.2c.8 2.2.7 4.6-.4 6.2"/>`),
+  ticket: ico(`<path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h11A2.5 2.5 0 0 1 20 8.5V10a2 2 0 0 0 0 4v1.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 15.5V14a2 2 0 0 0 0-4V8.5z"/><path d="M12 7.5v9"/>`),
+  folder: ico(`<path d="M4 7h5l2 2h9a1 1 0 0 1 1 1v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7z"/>`),
+  users: ico(`<path d="M16 20.5v-1.8a3.7 3.7 0 0 0-3.7-3.7H7.2A3.7 3.7 0 0 0 3.5 18.7v1.8"/><circle cx="9.7" cy="7.5" r="2.8"/><path d="M20.5 20.5v-1.6a3.5 3.5 0 0 0-2.6-3.4"/><path d="M15.2 4.7a2.8 2.8 0 0 1 0 5.3"/>`),
+  calendar: ico(`<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17"/><path d="M8 3.5v4"/><path d="M16 3.5v4"/>`),
+  sync: ico(`<path d="M21 12a9 9 0 0 1-15.4 6.3L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.4-6.3L21 8"/><path d="M21 3v5h-5"/>`),
+  gauge: ico(`<path d="M5 18a8 8 0 1 1 14 0"/><path d="M12 14l3.5-4.5"/><path d="M8 18h8"/>`),
+  flag: ico(`<path d="M5 21V4"/><path d="M5 4h11l-2.2 3.5L16 11H5"/>`),
+  image: ico(`<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.4"/><path d="M20.5 15.5l-4.5-4-8 6.5"/>`),
+  frame: ico(`<rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M3 15.5l5-4 3.5 2.8 2.8-2.2L21 16"/>`),
+  pen: ico(`<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4 11.5-11.5z"/>`),
+  shield: ico(`<path d="M12 3.5l7.5 2.8v5.4c0 4.6-3.1 7.7-7.5 8.8-4.4-1.1-7.5-4.2-7.5-8.8V6.3L12 3.5z"/>`),
+  medal: ico(`<circle cx="12" cy="8.5" r="4.5"/><path d="M8.6 12.6L7.2 20.5 12 18l4.8 2.5-1.4-7.9"/>`),
+  pin: ico(`<path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.2"/>`),
+  news: ico(`<path d="M5 4.5h10.5A1.5 1.5 0 0 1 17 6v13.5H6.5A1.5 1.5 0 0 1 5 18V4.5z"/><path d="M17 8h1.2A1.8 1.8 0 0 1 20 9.8v7.4a1.8 1.8 0 0 1-1.8 1.8H17"/><path d="M8 8.5h6"/><path d="M8 12h6"/>`),
+  list: ico(`<path d="M8 6h12"/><path d="M8 12h12"/><path d="M8 18h12"/><path d="M4 6h.01"/><path d="M4 12h.01"/><path d="M4 18h.01"/>`),
+  flame: ico(`<path d="M12 3c.4 2.8-.2 4.4-1.4 5.8 1.5-.3 2.6-1.6 2.9-3.2 2.2 1.6 3.5 3.8 3.5 6.4a5 5 0 0 1-10 0c0-1.2.4-2.3 1-3.2C8.8 10 10 11.6 10.2 13c.5-1.6 1.1-2.6 1.8-3.6C12.2 8.2 12.4 5.6 12 3z"/>`),
+  bolt: ico(`<path d="M14 3L5.5 13.5H11L9.5 21 18.5 10H13L14 3z"/>`),
+  radio: mark(`<path d="M4 13a8 8 0 0 1 16 0"/><path d="M4 13v3.5A2 2 0 0 0 6 18.5h1.2V11H6a2 2 0 0 0-2 2z"/><path d="M20 13v3.5a2 2 0 0 1-2 2H16.8V11H18a2 2 0 0 1 2 2z"/>`),
+  media: mark(`<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.4"/><path d="M20.5 15.5l-4.5-4-8 6.5"/>`),
+  rules: mark(`<path d="M12 3.5l7.5 2.8v5.4c0 4.6-3.1 7.7-7.5 8.8-4.4-1.1-7.5-4.2-7.5-8.8V6.3L12 3.5z"/>`),
+};
+---
+
+<Layout
+  title="Actividad y Retos · Paddock · Muntrume Motorsport"
+  description="Retos diarios del box, quiz de ingeniería y mapa del paddock de Muntrume Motorsport."
+  canonical="https://muntru.me/paddock/actividad/"
+>
+  <section class="pad-page">
+    <div class="r-wrap pad-wrap">
+      <header class="pad-hero">
+        <div class="pad-hero__copy">
+          <p class="r-kicker">Paddock · Sant Andreu (Barcelona) &amp; Costa Rica</p>
+          <h1 class="pad-title">El punto de encuentro de la escudería</h1>
+          <p class="pad-lead">
+            Retos diarios del box, un quiz de ingeniería y el mapa para recorrer garage, skins, calendario y media. La radio sigue en Discord y la telemetría, en Garage 61.
+          </p>
+          <div class="pad-actions">
+            <a href="https://discord.gg/ehX6B8JUtE" target="_blank" rel="noopener noreferrer" class="r-btn r-btn--primary">
+              <Fragment set:html={icons.discord} />
+              Entrar al Discord oficial
+            </a>
+            <a href="/paddock/pass/" class="r-btn r-btn--ghost">
+              <Fragment set:html={icons.ticket} />
+              Solicitar Paddock Pass
+            </a>
+          </div>
+          <p class="pad-aside"><a href="/pilotos/">Plantilla de pilotos</a></p>
+        </div>
+
+        <div class="pad-metrics">
+          <div>
+            <strong>{formatMetricEs(SITE_METRICS.totalSetups)}</strong>
+            <span class="pad-metric__label">
+              <Fragment set:html={icons.folder} />
+              Setups .sto en Vault
+            </span>
+          </div>
+          <div>
+            <strong>{PILOTOS.length}</strong>
+            <span class="pad-metric__label">
+              <Fragment set:html={icons.users} />
+              Pilotos oficiales
+            </span>
+          </div>
+          <div>
+            <strong>{SITE_METRICS.currentSeason}</strong>
+            <span class="pad-metric__label">
+              <Fragment set:html={icons.calendar} />
+              Temporada activa
+            </span>
+          </div>
+          <div>
+            <strong>v{SITE_METRICS.appVersion}</strong>
+            <span class="pad-metric__label">
+              <Fragment set:html={icons.sync} />
+              MMT Sync 60 Hz
+            </span>
+          </div>
+        </div>
+      </header>
+
+      <section class="pad-block" id="pad-app" aria-labelledby="pad-today-title">
+        <div class="pad-block__head">
+          <div class="pad-feat__title">
+            <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.flag} /></span>
+            <div>
+              <span class="pad-kicker">Box diario</span>
+              <h2 id="pad-today-title">Retos de hoy</h2>
+            </div>
+          </div>
+          <p id="pad-day" class="pad-note">El día se calcula en tu hora local.</p>
+        </div>
+
+        <p id="pad-live" class="pad-sr" aria-live="polite" aria-atomic="true"></p>
+
+        <div class="pad-score__stats">
+          <div class="pad-stat">
+            <strong id="pad-points">0</strong>
+            <span class="pad-metric__label">
+              <Fragment set:html={icons.medal} />
+              Puntos acumulados
+            </span>
+          </div>
+          <div class="pad-stat">
+            <strong id="pad-rank" class="pad-rank-name">Visitante</strong>
+            <span class="pad-metric__label">
+              <Fragment set:html={icons.shield} />
+              Rango del Paddock
+            </span>
+          </div>
+          <div class="pad-stat">
+            <strong id="pad-streak">0</strong>
+            <span class="pad-metric__label">
+              <Fragment set:html={icons.flame} />
+              Días de racha
+            </span>
+          </div>
+        </div>
+
+        <div
+          id="pad-bar"
+          class="pad-bar"
+          role="progressbar"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+          aria-valuetext="Visitante. 0 de 80 puntos hacia Invitado de box"
+          aria-label="Progreso hacia el siguiente rango"
+        >
+          <span id="pad-bar-fill" class="pad-bar__fill"></span>
+        </div>
+        <p id="pad-rank-label" class="pad-note">0 de 80 pts hacia Invitado de box</p>
+        <p id="pad-streak-note" class="pad-note">Completa un reto o responde el quiz para empezar la racha.</p>
+
+        <div class="pad-row">
+          <p id="pad-mission-count" class="pad-note">0 de 4 retos de hoy</p>
+          <p class="pad-note">Pulsa un reto: se anota al momento y después se abre la sección.</p>
+        </div>
+
+        <div class="pad-missions" id="pad-missions" role="list">
+          <a class="pad-mission" role="listitem" hidden data-mission="garage" data-points="25" href="/garage/">
+            <span class="pad-mission__top">
+              <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.folder} /></span>
+              <span class="pad-mission__pts">+25</span>
+            </span>
+            <strong>Vuelta al Vault</strong>
+            <span class="pad-mission__txt">Abre el Garage y localiza un setup .sto del equipo.</span>
+            <span class="pad-mission__state">Pendiente</span>
+          </a>
+          <a class="pad-mission" role="listitem" hidden data-mission="builder" data-points="25" href="/setup-builder/">
+            <span class="pad-mission__top">
+              <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.gauge} /></span>
+              <span class="pad-mission__pts">+25</span>
+            </span>
+            <strong>Hoja de reglajes</strong>
+            <span class="pad-mission__txt">Entra en el Setup Builder y revisa cómo se monta un setup.</span>
+            <span class="pad-mission__state">Pendiente</span>
+          </a>
+          <a class="pad-mission" role="listitem" hidden data-mission="skins" data-points="25" href="/skins/">
+            <span class="pad-mission__top">
+              <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.pen} /></span>
+              <span class="pad-mission__pts">+25</span>
+            </span>
+            <strong>Pase de librea</strong>
+            <span class="pad-mission__txt">Visita Skins y mira una decoración del coche.</span>
+            <span class="pad-mission__state">Pendiente</span>
+          </a>
+          <a class="pad-mission" role="listitem" hidden data-mission="calendar" data-points="25" href="/calendar/">
+            <span class="pad-mission__top">
+              <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.calendar} /></span>
+              <span class="pad-mission__pts">+25</span>
+            </span>
+            <strong>Briefing de temporada</strong>
+            <span class="pad-mission__txt">Consulta el calendario y sitúa la próxima cita.</span>
+            <span class="pad-mission__state">Pendiente</span>
+          </a>
+          <a class="pad-mission" role="listitem" hidden data-mission="specials" data-points="25" href="/calendar/special-events/">
+            <span class="pad-mission__top">
+              <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.flag} /></span>
+              <span class="pad-mission__pts">+25</span>
+            </span>
+            <strong>Stint de enduro</strong>
+            <span class="pad-mission__txt">Revisa los Special Events y elige una prueba de resistencia.</span>
+            <span class="pad-mission__state">Pendiente</span>
+          </a>
+          <a class="pad-mission" role="listitem" hidden data-mission="series" data-points="25" href="/series/">
+            <span class="pad-mission__top">
+              <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.list} /></span>
+              <span class="pad-mission__pts">+25</span>
+            </span>
+            <strong>Mapa de campeonatos</strong>
+            <span class="pad-mission__txt">Entra en Series y mira dónde corre la escudería.</span>
+            <span class="pad-mission__state">Pendiente</span>
+          </a>
+          <a class="pad-mission" role="listitem" hidden data-mission="gallery" data-points="25" href="/gallery/">
+            <span class="pad-mission__top">
+              <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.image} /></span>
+              <span class="pad-mission__pts">+25</span>
+            </span>
+            <strong>Foto de meta</strong>
+            <span class="pad-mission__txt">Abre la galería y quédate con una captura de carrera.</span>
+            <span class="pad-mission__state">Pendiente</span>
+          </a>
+          <a class="pad-mission" role="listitem" hidden data-mission="walls" data-points="25" href="/wallpapers/">
+            <span class="pad-mission__top">
+              <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.frame} /></span>
+              <span class="pad-mission__pts">+25</span>
+            </span>
+            <strong>Fondo de box</strong>
+            <span class="pad-mission__txt">Elige un wallpaper 4K para el simulador.</span>
+            <span class="pad-mission__state">Pendiente</span>
+          </a>
+        </div>
+        <p class="pad-note">Los puntos se guardan en este navegador. No hay cuenta ni servidor.</p>
+        <noscript>
+          <style>
+            a.pad-mission[hidden] { display: flex !important; }
+          </style>
+          <p class="pad-note">Los puntos, la racha y el quiz necesitan JavaScript. Los enlaces del paddock siguen abriendo cada sección.</p>
+        </noscript>
+      </section>
+
+      <section class="pad-block" aria-labelledby="pad-quiz-title">
+        <div class="pad-block__head">
+          <div class="pad-feat__title">
+            <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.bolt} /></span>
+            <div>
+              <span class="pad-kicker">Ingeniería</span>
+              <h2 id="pad-quiz-title">Quiz de box</h2>
+            </div>
+          </div>
+          <p id="pad-quiz-count" class="pad-note">0 de 3 preguntas de hoy</p>
+        </div>
+        <p class="pad-note">Una respuesta por pregunta y día. Si aciertas, los puntos entran en el mismo marcador. Si fallas, ves el porqué y la pregunta se cierra hasta mañana.</p>
+
+        <div class="pad-quiz" id="pad-quiz">
+          <article class="pad-q" hidden data-quiz="presion-caliente" data-answer="1" data-points="20">
+            <h3 id="q-presion-caliente">La presión en caliente termina más alta que la que dejaste en el box. ¿Por qué?</h3>
+            <div class="pad-opts" role="group" aria-labelledby="q-presion-caliente">
+              <button type="button" class="pad-opt" data-choice="0">Porque el alerón aprieta la válvula al ganar velocidad</button>
+              <button type="button" class="pad-opt" data-choice="1">Porque el aire interior se calienta con la tanda y la presión sube</button>
+              <button type="button" class="pad-opt" data-choice="2">Porque el depósito de gasolina pesa sobre la carcasa</button>
+            </div>
+            <p class="pad-result" hidden></p>
+            <p class="pad-why" id="why-presion-caliente" hidden>En el box se ajusta la presión en frío. Al rodar, la carcasa calienta el aire interior y la presión sube: el objetivo de verdad es la presión en caliente.</p>
+          </article>
+
+          <article class="pad-q" hidden data-quiz="temperatura-banda" data-answer="0" data-points="20">
+            <h3 id="q-temperatura-banda">En seco, el centro de la banda sale mucho más caliente que los dos hombros. En general indica…</h3>
+            <div class="pad-opts" role="group" aria-labelledby="q-temperatura-banda">
+              <button type="button" class="pad-opt" data-choice="0">Presión en caliente demasiado alta</button>
+              <button type="button" class="pad-opt" data-choice="1">Presión en caliente demasiado baja</button>
+              <button type="button" class="pad-opt" data-choice="2">Falta de alerón delantero</button>
+            </div>
+            <p class="pad-result" hidden></p>
+            <p class="pad-why" id="why-temperatura-banda" hidden>Un neumático alto de presión apoya en el centro y ese canal se calienta más. Si mandan los hombros, suele faltar presión o sobrar caída.</p>
+          </article>
+
+          <article class="pad-q" hidden data-quiz="brake-bias" data-answer="2" data-points="20">
+            <h3 id="q-brake-bias">Subes el brake bias en iRacing (más porcentaje en el eje delantero). Lo habitual es que…</h3>
+            <div class="pad-opts" role="group" aria-labelledby="q-brake-bias">
+              <button type="button" class="pad-opt" data-choice="0">Las traseras bloqueen antes y el coche rote de más</button>
+              <button type="button" class="pad-opt" data-choice="1">Ganes velocidad punta sin cambiar la frenada</button>
+              <button type="button" class="pad-opt" data-choice="2">El tren delantero asuma más frenada y la trasera se bloquee menos</button>
+            </div>
+            <p class="pad-result" hidden></p>
+            <p class="pad-why" id="why-brake-bias" hidden>El brake bias es el porcentaje de frenada delantera. Subirlo estabiliza la trasera; si te pasas, el morro bloquea antes y el coche deja de girar.</p>
+          </article>
+
+          <article class="pad-q" hidden data-quiz="trail" data-answer="1" data-points="20">
+            <h3 id="q-trail">¿Qué es el trail braking?</h3>
+            <div class="pad-opts" role="group" aria-labelledby="q-trail">
+              <button type="button" class="pad-opt" data-choice="0">Soltar el freno del todo antes de empezar a girar</button>
+              <button type="button" class="pad-opt" data-choice="1">Seguir frenando, cada vez menos, mientras inicias el giro</button>
+              <button type="button" class="pad-opt" data-choice="2">Acelerar a fondo con el freno aún pisado en plena recta</button>
+            </div>
+            <p class="pad-result" hidden></p>
+            <p class="pad-why" id="why-trail" hidden>El trail braking es ese resto de freno, cada vez menor, en la entrada de la curva. Mantiene carga en el tren delantero y ayuda a rotar.</p>
+          </article>
+
+          <article class="pad-q" hidden data-quiz="arb" data-answer="0" data-points="20">
+            <h3 id="q-arb">Endureces la barra estabilizadora delantera. En un coche de circuito, lo habitual es…</h3>
+            <div class="pad-opts" role="group" aria-labelledby="q-arb">
+              <button type="button" class="pad-opt" data-choice="0">Más subviraje: el morro empuja en apoyo</button>
+              <button type="button" class="pad-opt" data-choice="1">Más velocidad punta en recta</button>
+              <button type="button" class="pad-opt" data-choice="2">Más sobreviraje de inmediato</button>
+            </div>
+            <p class="pad-result" hidden></p>
+            <p class="pad-why" id="why-arb" hidden>Una barra delantera más dura transfiere más carga a la rueda exterior delantera, que se satura antes. El coche tiende a irse de morro.</p>
+          </article>
+
+          <article class="pad-q" hidden data-quiz="aleron" data-answer="2" data-points="20">
+            <h3 id="q-aleron">Añades ángulo al alerón trasero. ¿Qué cambia, en términos generales?</h3>
+            <div class="pad-opts" role="group" aria-labelledby="q-aleron">
+              <button type="button" class="pad-opt" data-choice="0">Baja el drag y sube la velocidad punta</button>
+              <button type="button" class="pad-opt" data-choice="1">Solo cambia el brake bias, sin tocar el aero</button>
+              <button type="button" class="pad-opt" data-choice="2">Suben la carga y el drag atrás: más estabilidad en curva rápida y menos punta</button>
+            </div>
+            <p class="pad-result" hidden></p>
+            <p class="pad-why" id="why-aleron" hidden>Más ángulo atrás cambia apoyo por resistencia: ganas estabilidad en curva rápida y pierdes punta. En circuitos de recta larga suele sobrar.</p>
+          </article>
+
+          <article class="pad-q" hidden data-quiz="irating" data-answer="1" data-points="20">
+            <h3 id="q-irating">En iRacing, el iRating describe sobre todo…</h3>
+            <div class="pad-opts" role="group" aria-labelledby="q-irating">
+              <button type="button" class="pad-opt" data-choice="0">Las curvas limpias y los puntos de incidente</button>
+              <button type="button" class="pad-opt" data-choice="1">Tu resultado frente a la fuerza del campo, de forma parecida a un Elo</button>
+              <button type="button" class="pad-opt" data-choice="2">La clase de licencia: Rookie, D, C, B o A</button>
+            </div>
+            <p class="pad-result" hidden></p>
+            <p class="pad-why" id="why-irating" hidden>El iRating sube o baja según acabas por delante o por detrás de lo que el campo hacía esperar. La limpieza de carrera va en el Safety Rating, no aquí.</p>
+          </article>
+
+          <article class="pad-q" hidden data-quiz="licencia" data-answer="0" data-points="20">
+            <h3 id="q-licencia">Para subir de clase de licencia en iRacing hace falta, en general…</h3>
+            <div class="pad-opts" role="group" aria-labelledby="q-licencia">
+              <button type="button" class="pad-opt" data-choice="0">El Safety Rating y el mínimo de carreras oficiales (MPR)</button>
+              <button type="button" class="pad-opt" data-choice="1">Únicamente alcanzar un iRating concreto</button>
+              <button type="button" class="pad-opt" data-choice="2">Ganar al menos una carrera oficial de esa clase</button>
+            </div>
+            <p class="pad-result" hidden></p>
+            <p class="pad-why" id="why-licencia" hidden>La licencia deportiva (Rookie, D, C, B y A) mira el Safety Rating y las carreras mínimas de la clase. El iRating no cambia la letra.</p>
+          </article>
+
+          <article class="pad-q" hidden data-quiz="carga" data-answer="1" data-points="20">
+            <h3 id="q-carga">¿Dónde notas más la carga aerodinámica?</h3>
+            <div class="pad-opts" role="group" aria-labelledby="q-carga">
+              <button type="button" class="pad-opt" data-choice="0">Igual en una horquilla que a fondo de recta</button>
+              <button type="button" class="pad-opt" data-choice="1">Sobre todo en curvas rápidas, porque crece mucho con la velocidad</button>
+              <button type="button" class="pad-opt" data-choice="2">Solo dentro del pit lane</button>
+            </div>
+            <p class="pad-result" hidden></p>
+            <p class="pad-why" id="why-carga" hidden>La carga crece aproximadamente con el cuadrado de la velocidad. En una horquilla manda el agarre mecánico; en curva rápida, el alerón.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="pad-block" aria-labelledby="pad-explore-title">
+        <div class="pad-block__head">
+          <div class="pad-feat__title">
+            <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.pin} /></span>
+            <div>
+              <span class="pad-kicker">Mapa del día</span>
+              <h2 id="pad-explore-title">Qué hacer hoy en Muntrume</h2>
+            </div>
+          </div>
+          <p class="pad-note">Cuatro zonas del sitio. La sugerencia marcada cambia a medianoche, hora local.</p>
+        </div>
+
+        <div class="pad-tabs" id="pad-tabs" role="group" aria-label="Filtrar por categoría">
+          <button type="button" class="pad-tab is-on" aria-pressed="true" data-cat="all">Todo</button>
+          <button type="button" class="pad-tab" aria-pressed="false" data-cat="setups">Setups &amp; Telemetría</button>
+          <button type="button" class="pad-tab" aria-pressed="false" data-cat="design">Diseño &amp; Skins</button>
+          <button type="button" class="pad-tab" aria-pressed="false" data-cat="race">Competición &amp; Calendario</button>
+          <button type="button" class="pad-tab" aria-pressed="false" data-cat="media">Media &amp; Comunidad</button>
+        </div>
+
+        <div class="pad-xcards" id="pad-xcards">
+          <a class="pad-xcard" href="/garage/" data-cat="setups" data-xid="garage">
+            <span class="pad-xcard__top">
+              <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.folder} /></span>
+              <span class="pad-pick" hidden>Sugerencia de hoy</span>
+            </span>
+            <span class="pad-kicker">Setups &amp; Telemetría</span>
+            <strong>Garage</strong>
+            <span class="pad-xcard__txt">Biblioteca de setups .sto del Vault.</span>
+          </a>
+          <a class="pad-xcard" href="/setup-builder/" data-cat="setups" data-xid="builder">
+            <span class="pad-xcard__top">
+              <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.gauge} /></span>
+              <span class="pad-pick" hidden>Sugerencia de hoy</span>
+            </span>
+            <span class="pad-kicker">Setups &amp; Telemetría</span>
+            <strong>Setup Builder</strong>
+            <span class="pad-xcard__txt">Arma y revisa una hoja de reglajes.</span>
+          </a>
+          <a class="pad-xcard" href="https://garage61.net/app/teams/muntrume-motorsport" target="_blank" rel="noopener noreferrer" data-cat="setups" data-xid="g61">
+            <span class="pad-xcard__top">
+              <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.gauge} /></span>
+              <span class="pad-pick" hidden>Sugerencia de hoy</span>
+            </span>
+            <span class="pad-kicker">Setups &amp; Telemetría</span>
+            <strong>Garage 61</strong>
+            <span class="pad-xcard__txt">Deltas, frenadas y desgaste del equipo. Se abre en una pestaña nueva.</span>
+          </a>
+
+          <a class="pad-xcard" href="/skins/" data-cat="design" data-xid="skins">
+            <span class="pad-xcard__top">
+              <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.pen} /></span>
+              <span class="pad-pick" hidden>Sugerencia de hoy</span>
+            </span>
+            <span class="pad-kicker">Diseño &amp; Skins</span>
+            <strong>Skins</strong>
+            <span class="pad-xcard__txt">Libreas para Trading Paints y el coche del equipo.</span>
+          </a>
+          <a class="pad-xcard" href="/paddock/marca/" data-cat="design" data-xid="marca">
+            <span class="pad-xcard__top">
+              <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.pen} /></span>
+              <span class="pad-pick" hidden>Sugerencia de hoy</span>
+            </span>
+            <span class="pad-kicker">Diseño &amp; Skins</span>
+            <strong>Brand Kit</strong>
+            <span class="pad-xcard__txt">Logotipos oficiales de Muntrume Motorsport.</span>
+          </a>
+          <a class="pad-xcard" href="/wallpapers/" data-cat="design" data-xid="walls">
+            <span class="pad-xcard__top">
+              <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.frame} /></span>
+              <span class="pad-pick" hidden>Sugerencia de hoy</span>
+            </span>
+            <span class="pad-kicker">Diseño &amp; Skins</span>
+            <strong>Wallpapers 4K</strong>
+            <span class="pad-xcard__txt">Fondos para el simulador o el escritorio.</span>
+          </a>
+
+          <a class="pad-xcard" href="/calendar/" data-cat="race" data-xid="calendar">
+            <span class="pad-xcard__top">
+              <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.calendar} /></span>
+              <span class="pad-pick" hidden>Sugerencia de hoy</span>
+            </span>
+            <span class="pad-kicker">Competición &amp; Calendario</span>
+            <strong>Calendario</strong>
+            <span class="pad-xcard__txt">Citas de la temporada activa.</span>
+          </a>
+          <a class="pad-xcard" href="/calendar/special-events/" data-cat="race" data-xid="specials">
+            <span class="pad-xcard__top">
+              <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.flag} /></span>
+              <span class="pad-pick" hidden>Sugerencia de hoy</span>
+            </span>
+            <span class="pad-kicker">Competición &amp; Calendario</span>
+            <strong>Special Events</strong>
+            <span class="pad-xcard__txt">Resistencia y eventos especiales.</span>
+          </a>
+          <a class="pad-xcard" href="/series/" data-cat="race" data-xid="series">
+            <span class="pad-xcard__top">
+              <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.list} /></span>
+              <span class="pad-pick" hidden>Sugerencia de hoy</span>
+            </span>
+            <span class="pad-kicker">Competición &amp; Calendario</span>
+            <strong>Series</strong>
+            <span class="pad-xcard__txt">Campeonatos en los que corre la escudería.</span>
+          </a>
+          <a class="pad-xcard" href="/tracks/" data-cat="race" data-xid="tracks">
+            <span class="pad-xcard__top">
+              <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.pin} /></span>
+              <span class="pad-pick" hidden>Sugerencia de hoy</span>
+            </span>
+            <span class="pad-kicker">Competición &amp; Calendario</span>
+            <strong>Circuitos</strong>
+            <span class="pad-xcard__txt">Fichas de los circuitos del calendario.</span>
+          </a>
+
+          <a class="pad-xcard" href="/gallery/" data-cat="media" data-xid="gallery">
+            <span class="pad-xcard__top">
+              <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.image} /></span>
+              <span class="pad-pick" hidden>Sugerencia de hoy</span>
+            </span>
+            <span class="pad-kicker">Media &amp; Comunidad</span>
+            <strong>Galería</strong>
+            <span class="pad-xcard__txt">Capturas de carrera en pista.</span>
+          </a>
+          <a class="pad-xcard" href="/albums/" data-cat="media" data-xid="albums">
+            <span class="pad-xcard__top">
+              <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.image} /></span>
+              <span class="pad-pick" hidden>Sugerencia de hoy</span>
+            </span>
+            <span class="pad-kicker">Media &amp; Comunidad</span>
+            <strong>Álbumes</strong>
+            <span class="pad-xcard__txt">Álbumes por vehículo y por cita.</span>
+          </a>
+          <a class="pad-xcard" href="/noticias/" data-cat="media" data-xid="news">
+            <span class="pad-xcard__top">
+              <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.news} /></span>
+              <span class="pad-pick" hidden>Sugerencia de hoy</span>
+            </span>
+            <span class="pad-kicker">Media &amp; Comunidad</span>
+            <strong>Sala de prensa</strong>
+            <span class="pad-xcard__txt">Noticias y comunicados del equipo.</span>
+          </a>
+          <a class="pad-xcard" href="/logros/" data-cat="media" data-xid="logros">
+            <span class="pad-xcard__top">
+              <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.medal} /></span>
+              <span class="pad-pick" hidden>Sugerencia de hoy</span>
+            </span>
+            <span class="pad-kicker">Media &amp; Comunidad</span>
+            <strong>Logros</strong>
+            <span class="pad-xcard__txt">Marcas de la escudería.</span>
+          </a>
+          <a class="pad-xcard" href="/recursos/" data-cat="media" data-xid="recursos">
+            <span class="pad-xcard__top">
+              <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.list} /></span>
+              <span class="pad-pick" hidden>Sugerencia de hoy</span>
+            </span>
+            <span class="pad-kicker">Media &amp; Comunidad</span>
+            <strong>Directorio</strong>
+            <span class="pad-xcard__txt">Índice completo de secciones de Muntrume.</span>
+          </a>
+        </div>
+      </section>
+
+      <div class="pad-features">
+        <article class="pad-feat">
+          <div class="pad-feat__title">
+            <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.radio} /></span>
+            <div>
+              <span class="pad-kicker">01 · Radio &amp; Telemetría</span>
+              <h2>Operaciones en pista 24/7</h2>
+            </div>
+          </div>
+          <p>
+            Cada tanda oficial queda sincronizada en <strong>Garage 61</strong> para comparar deltas de sector, frenadas y desgaste entre compañeros, con radio limpia en Discord durante carreras de resistencia.
+          </p>
+          <div class="pad-feat__links">
+            <a href="https://garage61.net/app/teams/muntrume-motorsport" target="_blank" rel="noopener noreferrer">
+              <Fragment set:html={icons.gauge} />
+              Garage 61 Team
+            </a>
+            <a href="/calendar/special-events/">
+              <Fragment set:html={icons.flag} />
+              Special Events 2026
+            </a>
+          </div>
+        </article>
+
+        <article class="pad-feat">
+          <div class="pad-feat__title">
+            <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.media} /></span>
+            <div>
+              <span class="pad-kicker">02 · Identidad &amp; Media</span>
+              <h2>Galería en pista y Brand Kit</h2>
+            </div>
+          </div>
+          <p>
+            Capturas reales de carrera en 4K, álbumes por vehículo y los logotipos oficiales de Muntrume Motorsport listos para liveries en Trading Paints y retransmisiones.
+          </p>
+          <div class="pad-feat__links">
+            <a href="/gallery/">
+              <Fragment set:html={icons.image} />
+              Galería en pista
+            </a>
+            <a href="/wallpapers/">
+              <Fragment set:html={icons.frame} />
+              Wallpapers 4K
+            </a>
+            <a href="/paddock/marca/">
+              <Fragment set:html={icons.pen} />
+              Brand Kit
+            </a>
+          </div>
+        </article>
+
+        <article class="pad-feat">
+          <div class="pad-feat__title">
+            <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.rules} /></span>
+            <div>
+              <span class="pad-kicker">03 · Normativa &amp; Ingreso</span>
+              <h2>Código limpio en pista</h2>
+            </div>
+          </div>
+          <p>
+            Priorizamos seguridad (0x–4x), respeto en tráfico multiclase y trabajo en equipo. Si corres en iRacing y quieres compartir telemetría y resistencia con nosotros, solicita tu pase.
+          </p>
+          <div class="pad-feat__links">
+            <a href="/paddock/pass/">
+              <Fragment set:html={icons.shield} />
+              Código y Paddock Pass
+            </a>
+            <a href="/rewards/">
+              <Fragment set:html={icons.medal} />
+              Logros y recompensas
+            </a>
+          </div>
+        </article>
+      </div>
+
+      <nav class="pad-inline-nav" aria-label="Otros recursos del Paddock">
+        <span>Más en el Paddock:</span>
+        <a href="/albums/"><Fragment set:html={icons.image} /> Álbumes</a>
+        <a href="/tracks/"><Fragment set:html={icons.pin} /> Circuitos</a>
+        <a href="/calendar/"><Fragment set:html={icons.calendar} /> Calendario S4</a>
+        <a href="/logros/"><Fragment set:html={icons.medal} /> Logros</a>
+        <a href="/noticias/"><Fragment set:html={icons.news} /> Sala de prensa</a>
+        <a href="/recursos/"><Fragment set:html={icons.list} /> Directorio completo</a>
+      </nav>
+    </div>
+  </section>
+
+  <style>
+    .pad-page {
+      position: relative;
+      padding: 28px 0 48px;
+      background: var(--r-bg, #0A0D0C);
+      color: var(--r-text, #F2F5F4);
+    }
+    .pad-wrap { display: grid; gap: 20px; }
+    .pad-ico { width: 15px; height: 15px; flex: 0 0 15px; }
+    .pad-sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .pad-hero {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+      align-items: center;
+      padding: 16px 18px;
+      border-radius: 14px;
+      background: var(--r-surface, #141A19);
+      border: 1px solid var(--r-line, #1F2926);
+    }
+    .pad-hero__copy { display: grid; gap: 6px; }
+    .pad-title { margin: 0; font-size: clamp(1.55rem, 2.8vw, 2.15rem); font-weight: 800; line-height: 1.1; color: var(--r-text); }
+    .pad-lead { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--r-muted); }
+    .pad-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+    .pad-actions a { display: inline-flex; align-items: center; gap: 6px; }
+    .pad-aside { margin: 2px 0 0; font: 600 11px/1.3 var(--r-mono, monospace); }
+    .pad-aside a { color: var(--r-muted); text-decoration: none; }
+    .pad-aside a:hover { color: var(--r-accent, #00E699); }
+
+    .pad-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .pad-metrics > div {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--r-bg, #0A0D0C);
+      border: 1px solid var(--r-line, #1F2926);
+      display: grid;
+      gap: 3px;
+    }
+    .pad-metrics strong { font: 800 1.25rem/1 var(--r-display, sans-serif); color: var(--r-accent, #00E699); }
+    .pad-metric__label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font: 600 11px/1.3 var(--r-mono, monospace);
+      color: var(--r-muted);
+    }
+
+    .pad-block {
+      display: grid;
+      gap: 12px;
+      padding: 16px;
+      border-radius: 14px;
+      background: var(--r-surface, #141A19);
+      border: 1px solid var(--r-line, #1F2926);
+    }
+    .pad-block__head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px 16px;
+    }
+    .pad-block__head h2 {
+      margin: 3px 0 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--r-text);
+    }
+    .pad-note { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--r-muted); }
+    .pad-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px 12px;
+    }
+
+    .pad-score__stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .pad-stat {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--r-bg, #0A0D0C);
+      border: 1px solid var(--r-line, #1F2926);
+      display: grid;
+      gap: 4px;
+      min-width: 0;
+    }
+    .pad-stat strong {
+      font: 800 1.35rem/1.1 var(--r-display, sans-serif);
+      color: var(--r-accent, #00E699);
+    }
+    .pad-stat strong.pad-rank-name { font-size: 1.05rem; line-height: 1.25; }
+    .pad-bar {
+      height: 8px;
+      border-radius: 99px;
+      background: var(--r-bg, #0A0D0C);
+      border: 1px solid var(--r-line, #1F2926);
+      overflow: hidden;
+    }
+    .pad-bar__fill {
+      display: block;
+      height: 100%;
+      width: 100%;
+      transform: scaleX(0);
+      transform-origin: left center;
+      background: var(--r-accent, #00E699);
+      transition: transform 0.55s ease;
+    }
+
+    .pad-missions {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .pad-mission,
+    .pad-xcard {
+      min-width: 0;
+      text-decoration: none;
+      color: var(--r-text);
+      border-radius: 12px;
+      background: var(--r-bg, #0A0D0C);
+      border: 1px solid var(--r-line, #1F2926);
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+    .pad-mission {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 12px;
+    }
+    .pad-mission.is-on { animation: pad-rise 0.42s ease both; }
+    .pad-mission:hover,
+    .pad-xcard:hover {
+      border-color: var(--r-accent, #00E699);
+      transform: translateY(-2px);
+    }
+    .pad-mission.is-done {
+      border-color: color-mix(in srgb, var(--r-accent, #00E699) 50%, var(--r-line, #1F2926));
+    }
+    .pad-mission__top,
+    .pad-xcard__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 28px;
+    }
+    .pad-mission__pts {
+      font: 800 12px/1 var(--r-mono, monospace);
+      color: var(--r-accent, #00E699);
+    }
+    .pad-mission strong,
+    .pad-xcard strong { font-size: 1rem; font-weight: 800; color: var(--r-text); }
+    .pad-mission__txt,
+    .pad-xcard__txt { font-size: 12.5px; line-height: 1.45; color: var(--r-muted); }
+    .pad-mission__state {
+      margin-top: auto;
+      font: 700 11px/1 var(--r-mono, monospace);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--r-muted);
+    }
+    .pad-mission.is-done .pad-mission__state { color: var(--r-accent, #00E699); }
+
+    .pad-quiz { display: grid; gap: 10px; }
+    .pad-q {
+      display: grid;
+      gap: 8px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--r-bg, #0A0D0C);
+      border: 1px solid var(--r-line, #1F2926);
+    }
+    .pad-q:not([hidden]) { animation: pad-rise 0.4s ease both; }
+    .pad-q h3 { margin: 0; font-size: 0.98rem; font-weight: 800; color: var(--r-text); }
+    .pad-opts { display: grid; gap: 6px; }
+    .pad-opt {
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--r-line, #1F2926);
+      background: var(--r-surface, #141A19);
+      color: var(--r-text);
+      font: 600 13.5px/1.4 inherit;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+    }
+    .pad-opt:hover:not(:disabled) { border-color: var(--r-accent, #00E699); }
+    .pad-opt:disabled { cursor: default; }
+    .pad-opt:disabled:not(.is-correct):not(.is-wrong) { opacity: 0.55; }
+    .pad-opt.is-correct {
+      border-color: var(--r-accent, #00E699);
+      color: var(--r-accent, #00E699);
+      background: color-mix(in srgb, var(--r-accent, #00E699) 12%, var(--r-bg, #0A0D0C));
+    }
+    .pad-opt.is-wrong { color: var(--r-muted); }
+    .pad-result { margin: 0; font: 700 12px/1.3 var(--r-mono, monospace); }
+    .pad-result.is-good { color: var(--r-accent, #00E699); }
+    .pad-result.is-bad { color: var(--r-muted); }
+    .pad-why { margin: 0; font-size: 13px; line-height: 1.5; color: var(--r-text); }
+
+    .pad-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pad-tab {
+      font: 700 11px/1 var(--r-mono, monospace);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--r-line, #1F2926);
+      background: transparent;
+      color: var(--r-muted);
+      cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+    .pad-tab.is-on,
+    .pad-tab[aria-pressed="true"] {
+      color: var(--r-bg, #0A0D0C);
+      background: var(--r-accent, #00E699);
+      border-color: var(--r-accent, #00E699);
+    }
+    .pad-xcards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+    }
+    .pad-xcard {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 12px 14px;
+      animation: pad-rise 0.42s ease both;
+    }
+    .pad-xcard.is-pick {
+      border-color: var(--r-accent, #00E699);
+      background: color-mix(in srgb, var(--r-accent, #00E699) 8%, var(--r-bg, #0A0D0C));
+    }
+    .pad-pick {
+      font: 700 9px/1 var(--r-mono, monospace);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--r-bg, #0A0D0C);
+      background: var(--r-accent, #00E699);
+      border-radius: 999px;
+      padding: 4px 6px;
+    }
+
+    .pad-mission[hidden],
+    .pad-q[hidden],
+    .pad-xcard[hidden],
+    .pad-pick[hidden],
+    .pad-why[hidden],
+    .pad-result[hidden] { display: none !important; }
+
+    .pad-opt:focus-visible,
+    .pad-mission:focus-visible,
+    .pad-xcard:focus-visible,
+    .pad-aside a:focus-visible {
+      outline: 2px solid var(--r-accent, #00E699);
+      outline-offset: 2px;
+    }
+    .pad-tab:focus-visible {
+      outline: 2px solid var(--r-text, #F2F5F4);
+      outline-offset: 2px;
+    }
+
+    @keyframes pad-pop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+    @keyframes pad-rise {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: none; }
+    }
+    .pad-stat strong.is-pop { animation: pad-pop 0.35s ease; }
+
+    .pad-features {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .pad-feat {
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--r-surface, #141A19);
+      border: 1px solid var(--r-line, #1F2926);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .pad-feat__title { display: flex; align-items: flex-start; gap: 10px; }
+    .pad-feat__mark {
+      width: 28px;
+      height: 28px;
+      flex: 0 0 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      color: var(--r-accent, #00E699);
+      background: color-mix(in srgb, var(--r-accent, #00E699) 12%, transparent);
+      border: 1px solid color-mix(in srgb, var(--r-accent, #00E699) 32%, var(--r-line, #1F2926));
+    }
+    .pad-feat h2 { margin: 3px 0 0; font-size: 1.02rem; font-weight: 800; color: var(--r-text); }
+    .pad-feat__mark svg { width: 16px; height: 16px; display: block; }
+    .pad-kicker {
+      font: 700 10px/1 var(--r-mono, monospace);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--r-accent, #00E699);
+    }
+    .pad-feat p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--r-muted); }
+    .pad-feat__links {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid var(--r-line, #1F2926);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      font: 700 12px/1 var(--r-mono, monospace);
+    }
+    .pad-feat__links a {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--r-accent, #00E699);
+      text-decoration: none;
+    }
+    .pad-feat__links a:hover { text-decoration: underline; }
+
+    .pad-inline-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--r-line, #1F2926);
+      font: 600 12px/1.3 var(--r-mono, monospace);
+      color: var(--r-muted);
+    }
+    .pad-inline-nav a {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--r-text);
+      text-decoration: none;
+    }
+    .pad-inline-nav a:hover { color: var(--r-accent, #00E699); }
+
+    @media (max-width: 900px) {
+      .pad-hero,
+      .pad-features { grid-template-columns: 1fr; }
+      .pad-missions { grid-template-columns: 1fr 1fr; }
+      .pad-score__stats { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .pad-missions { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pad-page *,
+      .pad-page *::before,
+      .pad-page *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+      .pad-mission:hover,
+      .pad-xcard:hover { transform: none; }
+    }
+  </style>
+
+  <script>
+    type AnswerRec = { id: string; choice: number };
+    type Save = {
+      points: number;
+      streak: number;
+      lastActiveDay: string;
+      day: string;
+      doneMissions: string[];
+      answered: AnswerRec[];
+    };
+    type Rank = { name: string; min: number };
+    type RankView = { name: string; pct: number; text: string };
+    type StreakView = { n: number; note: string };
+    type Ctx = {
+      save: Save;
+      today: string;
+      yday: string;
+      missionIds: string[];
+      quizIds: string[];
+    };
+
+    const STORAGE_KEY = "muntrume_paddock_v1";
+    const RANKS: readonly Rank[] = [
+      { name: "Visitante", min: 0 },
+      { name: "Invitado de box", min: 80 },
+      { name: "Mecánico", min: 200 },
+      { name: "Ingeniero", min: 400 },
+      { name: "Estratega", min: 700 },
+      { name: "Jefe de equipo", min: 1100 },
+    ];
+
+    function emptySave(day: string): Save {
+      return {
+        points: 0,
+        streak: 0,
+        lastActiveDay: "",
+        day,
+        doneMissions: [],
+        answered: [],
+      };
+    }
+
+    const ctx: Ctx = {
+      save: emptySave(""),
+      today: "",
+      yday: "",
+      missionIds: [],
+      quizIds: [],
+    };
+
+    let announceTimer = 0;
+
+    function isAnswerRec(value: unknown): value is AnswerRec {
+      if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+      const rec = value as { id?: unknown; choice?: unknown };
+      return typeof rec.id === "string" && rec.id.length > 0 && rec.id.length < 80
+        && typeof rec.choice === "number" && Number.isInteger(rec.choice) && rec.choice >= 0 && rec.choice < 8;
+    }
+
+    function isStringArray(value: unknown): value is string[] {
+      if (!Array.isArray(value) || value.length > 32) return false;
+      const items = value as readonly unknown[];
+      for (const item of items) {
+        if (typeof item !== "string" || item.length === 0 || item.length > 80) return false;
+      }
+      return true;
+    }
+
+    function isAnswerList(value: unknown): value is AnswerRec[] {
+      if (!Array.isArray(value) || value.length > 32) return false;
+      const items = value as readonly unknown[];
+      for (const item of items) {
+        if (!isAnswerRec(item)) return false;
+      }
+      return true;
+    }
+
+    function isSave(value: unknown): value is Save {
+      if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+      const rec = value as {
+        points?: unknown;
+        streak?: unknown;
+        lastActiveDay?: unknown;
+        day?: unknown;
+        doneMissions?: unknown;
+        answered?: unknown;
+      };
+      if (typeof rec.points !== "number" || !Number.isFinite(rec.points) || rec.points < 0) return false;
+      if (typeof rec.streak !== "number" || !Number.isInteger(rec.streak) || rec.streak < 0 || rec.streak > 100000) return false;
+      if (typeof rec.lastActiveDay !== "string" || rec.lastActiveDay.length > 12) return false;
+      if (typeof rec.day !== "string" || rec.day.length > 12) return false;
+      if (!isStringArray(rec.doneMissions) || !isAnswerList(rec.answered)) return false;
+      return true;
+    }
+
+    function load(today: string): Save {
+      const blank = emptySave(today);
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw === null) return blank;
+        const parsed: unknown = JSON.parse(raw);
+        if (!isSave(parsed)) return blank;
+        const points = Math.max(0, Math.min(1000000, Math.floor(parsed.points)));
+        if (parsed.day !== today) {
+          return {
+            points,
+            streak: parsed.streak,
+            lastActiveDay: parsed.lastActiveDay,
+            day: today,
+            doneMissions: [],
+            answered: [],
+          };
+        }
+        return {
+          points,
+          streak: parsed.streak,
+          lastActiveDay: parsed.lastActiveDay,
+          day: today,
+          doneMissions: parsed.doneMissions.slice(),
+          answered: parsed.answered.map((item: AnswerRec): AnswerRec => ({ id: item.id, choice: item.choice })),
+        };
+      } catch {
+        return blank;
+      }
+    }
+
+    function persist(save: Save): void {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(save));
+      } catch {
+        return;
+      }
+    }
+
+    function localKey(date: Date): string {
+      const y = date.getFullYear().toString();
+      const m = (date.getMonth() + 1).toString().padStart(2, "0");
+      const d = date.getDate().toString().padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function prevKey(key: string): string {
+      const parts = key.split("-");
+      const y = Number(parts[0]);
+      const m = Number(parts[1]);
+      const d = Number(parts[2]);
+      if (!Number.isInteger(y) || !Number.isInteger(m) || !Number.isInteger(d)) return "";
+      return localKey(new Date(y, m - 1, d - 1));
+    }
+
+    function daySeed(key: string): number {
+      const n = Number(key.replace(/-/g, ""));
+      if (!Number.isFinite(n)) return 1;
+      return n >>> 0;
+    }
+
+    function mulberry32(seed: number): () => number {
+      let a = seed >>> 0;
+      return (): number => {
+        a = (a + 0x6d2b79f5) >>> 0;
+        let t = a;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function pickIds(ids: readonly string[], count: number, seed: number): string[] {
+      const pool = ids.slice();
+      const rand = mulberry32(seed);
+      for (let i = pool.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(rand() * (i + 1));
+        const left = pool[i];
+        const right = pool[j];
+        if (left === undefined || right === undefined) continue;
+        pool[i] = right;
+        pool[j] = left;
+      }
+      const picked: string[] = [];
+      const n = Math.min(count, pool.length);
+      for (let i = 0; i < n; i += 1) {
+        const id = pool[i];
+        if (id !== undefined) picked.push(id);
+      }
+      return picked;
+    }
+
+    function readInt(el: Element, attr: string): number | null {
+      const raw = el.getAttribute(attr);
+      if (raw === null || raw.trim() === "") return null;
+      const n = Number(raw);
+      if (!Number.isInteger(n)) return null;
+      return n;
+    }
+
+    function formatPts(n: number): string {
+      return new Intl.NumberFormat("es").format(n);
+    }
+
+    function formatDay(date: Date): string {
+      return new Intl.DateTimeFormat("es", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+      }).format(date);
+    }
+
+    function markActive(save: Save, today: string, yday: string): void {
+      if (save.lastActiveDay === today) return;
+      if (save.lastActiveDay === yday) save.streak += 1;
+      else save.streak = 1;
+      save.lastActiveDay = today;
+    }
+
+    function streakCopy(save: Save, today: string, yday: string): StreakView {
+      const alive = save.lastActiveDay === today || save.lastActiveDay === yday;
+      const n = alive ? save.streak : 0;
+      if (save.lastActiveDay === today) return { n, note: "Has sumado hoy. La racha sigue viva." };
+      if (save.lastActiveDay === yday) return { n, note: "Aún estás a tiempo: suma hoy para alargarla." };
+      if (save.streak > 0) return { n, note: "La racha se cortó. Hoy puedes abrir una nueva." };
+      return { n, note: "Completa un reto o responde el quiz para empezar la racha." };
+    }
+
+    function rankView(points: number): RankView {
+      let current: Rank | null = null;
+      for (const rank of RANKS) {
+        if (points >= rank.min) current = rank;
+      }
+      if (current === null) return { name: "Visitante", pct: 0, text: "0 pts" };
+      const idx = RANKS.indexOf(current);
+      const next = idx >= 0 ? RANKS[idx + 1] : undefined;
+      if (next === undefined) {
+        return { name: current.name, pct: 100, text: `${formatPts(points)} pts · rango máximo` };
+      }
+      const span = next.min - current.min;
+      const gained = Math.max(0, points - current.min);
+      const pct = span <= 0 ? 100 : Math.max(0, Math.min(100, Math.round((gained / span) * 100)));
+      return { name: current.name, pct, text: `${formatPts(gained)} de ${formatPts(span)} pts hacia ${next.name}` };
+    }
+
+    function announce(message: string): void {
+      const live = document.getElementById("pad-live");
+      if (!live) return;
+      window.clearTimeout(announceTimer);
+      live.textContent = "";
+      announceTimer = window.setTimeout((): void => {
+        live.textContent = message;
+      }, 40);
+    }
+
+    function missionEls(): HTMLAnchorElement[] {
+      return Array.from(document.querySelectorAll<HTMLAnchorElement>("#pad-missions a[data-mission]"));
+    }
+
+    function quizEls(): HTMLElement[] {
+      return Array.from(document.querySelectorAll<HTMLElement>("#pad-quiz [data-quiz]"));
+    }
+
+    function answerFor(id: string): AnswerRec | null {
+      for (const rec of ctx.save.answered) {
+        if (rec.id === id) return rec;
+      }
+      return null;
+    }
+
+    function selectMissions(): void {
+      const els = missionEls();
+      const ids: string[] = [];
+      for (const el of els) {
+        const id = el.getAttribute("data-mission");
+        if (id) ids.push(id);
+      }
+      ctx.missionIds = pickIds(ids, 4, daySeed(ctx.today));
+      let visible = 0;
+      for (const el of els) {
+        const id = el.getAttribute("data-mission") ?? "";
+        const on = ctx.missionIds.indexOf(id) !== -1;
+        el.hidden = !on;
+        el.classList.toggle("is-on", on);
+        if (on) {
+          el.style.animationDelay = `${visible * 55}ms`;
+          visible += 1;
+        }
+      }
+      syncMissions();
+    }
+
+    function syncMissions(): void {
+      for (const el of missionEls()) {
+        const id = el.getAttribute("data-mission") ?? "";
+        const done = ctx.missionIds.indexOf(id) !== -1 && ctx.save.doneMissions.indexOf(id) !== -1;
+        el.classList.toggle("is-done", done);
+        const state = el.querySelector<HTMLElement>(".pad-mission__state");
+        if (state) state.textContent = done ? "Completado" : "Pendiente";
+      }
+    }
+
+    function lockQuiz(article: HTMLElement, choice: number | null): void {
+      const answer = readInt(article, "data-answer");
+      const pts = readInt(article, "data-points") ?? 20;
+      const buttons = Array.from(article.querySelectorAll<HTMLButtonElement>("button[data-choice]"));
+      const why = article.querySelector<HTMLElement>(".pad-why");
+      const result = article.querySelector<HTMLElement>(".pad-result");
+      const group = article.querySelector<HTMLElement>(".pad-opts");
+      const whyId = why ? why.id : "";
+
+      if (choice === null || answer === null) {
+        for (const button of buttons) {
+          button.disabled = false;
+          button.classList.remove("is-correct", "is-wrong");
+          button.removeAttribute("aria-pressed");
+          const stored = button.getAttribute("data-label");
+          if (stored !== null) button.textContent = stored;
+        }
+        if (why) why.hidden = true;
+        if (result) result.hidden = true;
+        if (group) group.removeAttribute("aria-describedby");
+        return;
+      }
+
+      for (const button of buttons) {
+        const value = readInt(button, "data-choice");
+        const stored = button.getAttribute("data-label");
+        const label = stored !== null && stored !== "" ? stored : (button.textContent ?? "").trim();
+        if (stored === null) button.setAttribute("data-label", label);
+        button.disabled = true;
+        const correct = value === answer;
+        const chosen = value === choice;
+        button.classList.toggle("is-correct", correct);
+        button.classList.toggle("is-wrong", chosen && !correct);
+        if (correct) button.textContent = `${label} · correcta`;
+        else if (chosen) button.textContent = `${label} · tu elección`;
+        else button.textContent = label;
+        if (chosen) button.setAttribute("aria-pressed", "true");
+        else button.removeAttribute("aria-pressed");
+      }
+      if (why) why.hidden = false;
+      if (result) {
+        result.hidden = false;
+        const good = choice === answer;
+        result.textContent = good ? `Correcto · +${pts} pts` : "No es esa · 0 pts";
+        result.classList.toggle("is-good", good);
+        result.classList.toggle("is-bad", !good);
+      }
+      if (group && whyId !== "") group.setAttribute("aria-describedby", whyId);
+    }
+
+    function selectQuiz(): void {
+      const els = quizEls();
+      const ids: string[] = [];
+      for (const el of els) {
+        const id = el.getAttribute("data-quiz");
+        if (id) ids.push(id);
+      }
+      ctx.quizIds = pickIds(ids, 3, (daySeed(ctx.today) + 97) >>> 0);
+      let visible = 0;
+      for (const el of els) {
+        const id = el.getAttribute("data-quiz") ?? "";
+        const on = ctx.quizIds.indexOf(id) !== -1;
+        el.hidden = !on;
+        if (on) {
+          el.style.animationDelay = `${visible * 55}ms`;
+          visible += 1;
+        }
+      }
+      syncQuiz();
+    }
+
+    function syncQuiz(): void {
+      for (const article of quizEls()) {
+        if (article.hidden) continue;
+        const id = article.getAttribute("data-quiz") ?? "";
+        const rec = answerFor(id);
+        lockQuiz(article, rec ? rec.choice : null);
+      }
+    }
+
+    function countMissionDone(): number {
+      let n = 0;
+      for (const id of ctx.missionIds) {
+        if (ctx.save.doneMissions.indexOf(id) !== -1) n += 1;
+      }
+      return n;
+    }
+
+    function countQuizDone(): number {
+      let n = 0;
+      for (const id of ctx.quizIds) {
+        if (answerFor(id)) n += 1;
+      }
+      return n;
+    }
+
+    function paintScore(pop: boolean): void {
+      const pointsEl = document.getElementById("pad-points");
+      const rankEl = document.getElementById("pad-rank");
+      const labelEl = document.getElementById("pad-rank-label");
+      const bar = document.getElementById("pad-bar");
+      const fill = document.getElementById("pad-bar-fill");
+      const streakEl = document.getElementById("pad-streak");
+      const streakNote = document.getElementById("pad-streak-note");
+      const missionCount = document.getElementById("pad-mission-count");
+      const quizCount = document.getElementById("pad-quiz-count");
+      const view = rankView(ctx.save.points);
+      const streak = streakCopy(ctx.save, ctx.today, ctx.yday);
+
+      if (pointsEl) {
+        pointsEl.textContent = formatPts(ctx.save.points);
+        if (pop) {
+          pointsEl.classList.remove("is-pop");
+          void pointsEl.offsetWidth;
+          pointsEl.classList.add("is-pop");
+        }
+      }
+      if (rankEl) rankEl.textContent = view.name;
+      if (labelEl) labelEl.textContent = view.text;
+      if (bar instanceof HTMLElement) {
+        bar.setAttribute("aria-valuenow", String(view.pct));
+        bar.setAttribute("aria-valuetext", `${view.name}. ${view.text}`);
+      }
+      if (fill instanceof HTMLElement) fill.style.transform = `scaleX(${view.pct / 100})`;
+      if (streakEl) streakEl.textContent = String(streak.n);
+      if (streakNote) streakNote.textContent = streak.note;
+      if (missionCount) {
+        missionCount.textContent = `${countMissionDone()} de ${ctx.missionIds.length} retos de hoy`;
+      }
+      if (quizCount) {
+        quizCount.textContent = `${countQuizDone()} de ${ctx.quizIds.length} preguntas de hoy`;
+      }
+    }
+
+    function paintDay(now: Date): void {
+      const dayEl = document.getElementById("pad-day");
+      if (!dayEl) return;
+      dayEl.textContent = `Hoy, ${formatDay(now)}. Se reinicia a medianoche, hora local.`;
+    }
+
+    function paintPick(): void {
+      const cards = Array.from(document.querySelectorAll<HTMLElement>("#pad-xcards [data-xid]"));
+      for (const card of cards) {
+        card.classList.remove("is-pick");
+        const badge = card.querySelector<HTMLElement>(".pad-pick");
+        if (badge) badge.hidden = true;
+      }
+      if (cards.length === 0) return;
+      const idx = Math.floor(mulberry32((daySeed(ctx.today) + 193) >>> 0)() * cards.length);
+      const card = cards[idx];
+      if (!card) return;
+      card.classList.add("is-pick");
+      const badge = card.querySelector<HTMLElement>(".pad-pick");
+      if (badge) badge.hidden = false;
+    }
+
+    function applyFilter(cat: string, tabs: HTMLElement): void {
+      const buttons = Array.from(tabs.querySelectorAll<HTMLButtonElement>("button[data-cat]"));
+      for (const button of buttons) {
+        const on = button.getAttribute("data-cat") === cat;
+        button.setAttribute("aria-pressed", on ? "true" : "false");
+        button.classList.toggle("is-on", on);
+      }
+      const cards = Array.from(document.querySelectorAll<HTMLElement>("#pad-xcards [data-cat]"));
+      for (const card of cards) {
+        const cardCat = card.getAttribute("data-cat");
+        card.hidden = cat !== "all" && cardCat !== cat;
+      }
+    }
+
+    function boot(): void {
+      const now = new Date();
+      ctx.today = localKey(now);
+      ctx.yday = prevKey(ctx.today);
+      ctx.save = load(ctx.today);
+      persist(ctx.save);
+      selectMissions();
+      selectQuiz();
+      paintScore(false);
+      paintPick();
+      paintDay(now);
+      const app = document.getElementById("pad-app");
+      if (app) app.classList.add("is-ready");
+    }
+
+    function completeMission(el: HTMLAnchorElement): void {
+      const id = el.getAttribute("data-mission");
+      if (!id || ctx.missionIds.indexOf(id) === -1) return;
+      if (ctx.save.doneMissions.indexOf(id) !== -1) return;
+      const pts = readInt(el, "data-points") ?? 25;
+      ctx.save.doneMissions.push(id);
+      ctx.save.points += pts;
+      markActive(ctx.save, ctx.today, ctx.yday);
+      persist(ctx.save);
+      syncMissions();
+      paintScore(true);
+      const titleEl = el.querySelector("strong");
+      const title = titleEl && titleEl.textContent ? titleEl.textContent : "Reto";
+      const done = countMissionDone();
+      const extra = done === ctx.missionIds.length ? " Box cerrado: retos del día completos." : "";
+      announce(`${title} completado. Sumas ${pts} puntos. Total: ${formatPts(ctx.save.points)}.${extra}`);
+    }
+
+    function onQuizClick(ev: MouseEvent): void {
+      const target = ev.target;
+      if (!(target instanceof Element)) return;
+      const btn = target.closest("button[data-choice]");
+      if (!(btn instanceof HTMLButtonElement)) return;
+      const article = btn.closest("[data-quiz]");
+      if (!(article instanceof HTMLElement) || article.hidden) return;
+      const id = article.getAttribute("data-quiz");
+      if (!id || ctx.quizIds.indexOf(id) === -1 || answerFor(id)) return;
+      const choice = readInt(btn, "data-choice");
+      const answer = readInt(article, "data-answer");
+      const pts = readInt(article, "data-points") ?? 20;
+      if (choice === null || answer === null) return;
+      ctx.save.answered.push({ id, choice });
+      const correct = choice === answer;
+      if (correct) ctx.save.points += pts;
+      markActive(ctx.save, ctx.today, ctx.yday);
+      persist(ctx.save);
+      lockQuiz(article, choice);
+      paintScore(correct);
+      const whyEl = article.querySelector(".pad-why");
+      const why = whyEl && whyEl.textContent ? whyEl.textContent.trim() : "";
+      if (correct) announce(`Correcto. Sumas ${pts} puntos. ${why}`);
+      else announce(`No es esa. Esta pregunta queda cerrada hasta mañana. ${why}`);
+    }
+
+    function onMissionClick(ev: MouseEvent): void {
+      const target = ev.target;
+      if (!(target instanceof Element)) return;
+      const link = target.closest("a[data-mission]");
+      if (!(link instanceof HTMLAnchorElement) || link.hidden) return;
+      completeMission(link);
+    }
+
+    function scheduleMidnight(): void {
+      const now = new Date();
+      const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 50);
+      const wait = Math.max(1000, next.getTime() - now.getTime());
+      window.setTimeout((): void => {
+        boot();
+        announce("Nuevo día en el paddock. Retos y quiz reiniciados. Los puntos se conservan.");
+        scheduleMidnight();
+      }, wait);
+    }
+
+    function start(): void {
+      const missions = document.getElementById("pad-missions");
+      const quiz = document.getElementById("pad-quiz");
+      const tabs = document.getElementById("pad-tabs");
+      if (!(missions instanceof HTMLElement) || !(quiz instanceof HTMLElement) || !(tabs instanceof HTMLElement)) return;
+      missions.addEventListener("click", onMissionClick);
+      missions.addEventListener("auxclick", (ev: MouseEvent): void => {
+        if (ev.button !== 1) return;
+        onMissionClick(ev);
+      });
+      quiz.addEventListener("click", onQuizClick);
+      tabs.addEventListener("click", (ev: MouseEvent): void => {
+        const target = ev.target;
+        if (!(target instanceof Element)) return;
+        const button = target.closest("button[data-cat]");
+        if (!(button instanceof HTMLButtonElement)) return;
+        const cat = button.getAttribute("data-cat");
+        if (!cat) return;
+        applyFilter(cat, tabs);
+      });
+      boot();
+      const view = rankView(ctx.save.points);
+      const streak = streakCopy(ctx.save, ctx.today, ctx.yday);
+      announce(`Marcador cargado: ${formatPts(ctx.save.points)} puntos, rango ${view.name}, racha de ${streak.n} días.`);
+      scheduleMidnight();
+    }
+
+    start();
+  </script>
+</Layout>
