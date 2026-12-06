@@ -78,6 +78,20 @@ const cards = [
           <div id="padCarouselDots" class="pad-carousel-dots" aria-label="Indicadores de galería"></div>
         </div>
       </section>
+
+      <section class="pad-quick" aria-labelledby="pad-quick-title">
+        <div class="pad-quick-head">
+          <h2 id="pad-quick-title">Accesos rápidos</h2>
+          <a href="/paddock/actividad/#pad-explore-title" class="pad-gallery-all">Directorio completo →</a>
+        </div>
+        <div class="pad-quick-links">
+          <a href="/app/" class="pad-quick-pill">MMT Sync</a>
+          <a href="/setups/" class="pad-quick-pill">Setup Vault .sto</a>
+          <a href="/calendar/" class="pad-quick-pill">Calendario 2026 S4</a>
+          <a href="/skins/" class="pad-quick-pill">Skins Studio 2D/3D</a>
+          <a href="/pilotos/" class="pad-quick-pill">Plantilla de Pilotos</a>
+        </div>
+      </section>
     </div>
   </section>
 </Layout>
@@ -370,5 +384,45 @@ const cards = [
   .pad-carousel-dot.is-active {
     background: #fff;
     width: 18px;
+  }
+  .pad-quick {
+    display: grid;
+    gap: 0.85rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .pad-quick-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .pad-quick-head h2 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.85);
+  }
+  .pad-quick-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .pad-quick-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.45rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.03);
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 0.84rem;
+    text-decoration: none;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .pad-quick-pill:hover {
+    border-color: rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.08);
   }
 </style>
