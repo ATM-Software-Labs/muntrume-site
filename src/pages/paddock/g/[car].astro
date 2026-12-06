@@ -120,7 +120,7 @@ const carVideos = carMeta ? getCarVideos(carMeta.brand, carMeta.model, carMeta.c
           const isActive = alb.slug === album.slug;
           return (
             <a
-              href={`/paddock/g/${alb.slug}/`}
+              href={`/gallery/?car=${encodeURIComponent(alb.slug)}`}
               class={`px-3.5 py-1.5 rounded-xl text-xs font-mono font-bold transition flex items-center gap-2 ${
                 isActive
                   ? 'bg-[var(--r-accent)] text-[var(--r-accent-ink)] border border-[var(--r-accent)] shadow-xs'
@@ -348,7 +348,7 @@ const carVideos = carMeta ? getCarVideos(carMeta.brand, carMeta.model, carMeta.c
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {siblingAlbums.map((sibling) => (
             <a
-              href={`/paddock/g/${sibling.slug}/`}
+              href={`/gallery/?car=${encodeURIComponent(sibling.slug)}`}
               class="p-4 rounded-2xl bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-accent)] transition-all duration-300 flex items-center gap-4 group shadow-sm hover:shadow-md"
             >
               <img

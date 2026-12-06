@@ -343,7 +343,7 @@ async fn snapshot(state: State<'_, AppState>) -> Result<Snapshot, String> {
     let update_version = state
         .update_version
         .lock()
-        .map_err(|_| "No se pudo leer la actualizaciÃ³n.".to_string())?
+        .map_err(|_| "No se pudo leer la actualización.".to_string())?
         .clone();
     Ok(Snapshot {
         mock: state.api.mock,
@@ -392,9 +392,9 @@ async fn auth_start(state: State<'_, AppState>) -> Result<AuthStartView, String>
     let started = state.api.start().await.map_err(|err| err.to_string())?;
     let verify_url = allowed_verify_url(&started.verify_url)
         .or_else(|| canonical_link_url(&started.user_code))
-        .ok_or_else(|| "El API no devolviÃ³ una pÃ¡gina de muntru.me.".to_string())?;
+        .ok_or_else(|| "El API no devolvió una página de muntru.me.".to_string())?;
     let interval = started.interval.clamp(1, 30);
-    *state.pending.lock().map_err(|_| "No se pudo iniciar la vinculaciÃ³n.".to_string())? = Some(PendingAuth {
+    *state.pending.lock().map_err(|_| "No se pudo iniciar la vinculación.".to_string())? = Some(PendingAuth {
         device_code: started.device_code,
         user_code: started.user_code.clone(),
         verify_url,
@@ -403,8 +403,8 @@ async fn auth_start(state: State<'_, AppState>) -> Result<AuthStartView, String>
         next_poll: Instant::now(),
         polls: 0,
     });
-    let pending = state.pending.lock().map_err(|_| "No se pudo iniciar la vinculaciÃ³n.".to_string())?;
-    let pending = pending.as_ref().expect("reciÃ©n guardado");
+    let pending = state.pending.lock().map_err(|_| "No se pudo iniciar la vinculación.".to_string())?;
+    let pending = pending.as_ref().expect("recién guardado");
     Ok(AuthStartView {
         user_code: pending.user_code.clone(),
         verify_url: pending.verify_url.clone(),
@@ -424,10 +424,10 @@ async fn auth_poll(state: State<'_, AppState>) -> Result<PollView, String> {
     let pending = state
         .pending
         .lock()
-        .map_err(|_| "No se pudo consultar la vinculaciÃ³n.".to_string())?
+        .map_err(|_| "No se pudo consultar la vinculación.".to_string())?
         .as_ref()
         .map(|item| (item.device_code.clone(), item.expires_at, item.next_poll, item.polls, item.interval))
-        .ok_or_else(|| "No hay una vinculaciÃ³n en curso.".to_string())?;
+        .ok_or_else(|| "No hay una vinculación en curso.".to_string())?;
     let (device_code, expires_at, next_poll, polls, interval) = pending;
     if Instant::now() >= expires_at {
         *state.pending.lock().map_err(|_| "bloqueo".to_string())? = None;
@@ -468,11 +468,11 @@ async fn auth_poll(state: State<'_, AppState>) -> Result<PollView, String> {
 
 #[tauri::command]
 fn open_verify(state: State<'_, AppState>) -> Result<(), String> {
-    let guard = state.pending.lock().map_err(|_| "No hay un cÃ³digo para abrir.".to_string())?;
-    let pending = guard.as_ref().ok_or_else(|| "No hay un cÃ³digo para abrir.".to_string())?;
+    let guard = state.pending.lock().map_err(|_| "No hay un código para abrir.".to_string())?;
+    let pending = guard.as_ref().ok_or_else(|| "No hay un código para abrir.".to_string())?;
     let url = allowed_verify_url(&pending.verify_url)
         .or_else(|| canonical_link_url(&pending.user_code))
-        .ok_or_else(|| "Solo abro pÃ¡ginas https://muntru.me.".to_string())?;
+        .ok_or_else(|| "Solo abro páginas https://muntru.me.".to_string())?;
     drop(guard);
     open::that(url).map_err(|_| "No pude abrir el navegador.".to_string())
 }
@@ -613,8 +613,8 @@ async fn upload_staged(
         )
         .await
         .map_err(|err| err.to_string())?;
-    *state.staged.lock().map_err(|_| "No se pudo cerrar el envÃ­o.".to_string())? = None;
-    Ok("Enviado a revisiÃ³n en la Sala de ingenieros".into())
+    *state.staged.lock().map_err(|_| "No se pudo cerrar el envío.".to_string())? = None;
+    Ok("Enviado a revisión en la Sala de ingenieros".into())
 }
 
 #[tauri::command]
@@ -638,7 +638,7 @@ async fn install_update(app: AppHandle) -> Result<(), String> {
     use tauri_plugin_updater::UpdaterExt;
     let updater = app.updater().map_err(|err| err.to_string())?;
     let Some(update) = updater.check().await.map_err(|err| err.to_string())? else {
-        return Err("No hay una actualizaciÃ³n publicada.".into());
+        return Err("No hay una actualización publicada.".into());
     };
     let mut downloaded: usize = 0;
     let app_prog = app.clone();
@@ -901,8 +901,8 @@ fn spawn_local_bridge(app: AppHandle) {
                     let ok = handle_external_command(&app, action);
                     let resp_body = if ok {
                         match action {
-                            "edit-hud" => "{\"ok\":true,\"message\":\"Modo ediciÃ³n de HUD activado en MMT Sync\"}",
-                            "sync-week" => "{\"ok\":true,\"message\":\"SincronizaciÃ³n de setups iniciada en MMT Sync\"}",
+                            "edit-hud" => "{\"ok\":true,\"message\":\"Modo edición de HUD activado en MMT Sync\"}",
+                            "sync-week" => "{\"ok\":true,\"message\":\"Sincronización de setups iniciada en MMT Sync\"}",
                             "open-app" => "{\"ok\":true,\"message\":\"Ventana de MMT Sync abierta\"}",
                             _ => "{\"ok\":true,\"message\":\"Overlays activados en MMT Sync\"}",
                         }
@@ -967,7 +967,7 @@ fn stream_state_store() -> &'static std::sync::Mutex<String> {
 }
 
 const OBS_STREAM_CANVAS_HTML: &str = r#"<!doctype html>
-<html lang="es"><head><meta charset="utf-8"><title>MMT Sync 2.0 Â· OBS Stream Canvas</title>
+<html lang="es"><head><meta charset="utf-8"><title>MMT Sync 2.0 · OBS Stream Canvas</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:1920px;height:1080px;overflow:hidden;background:transparent;font-family:ui-monospace,Consolas,monospace;color:#f8fafc}
@@ -997,14 +997,14 @@ body.single-widget #podFlat.is-solo{display:flex!important}
 <div id="podWeather" data-w="weather" class="pod"><div class="hdr"><span>Clima & Pista</span><span id="wxSof"></span></div><div id="wxBody" style="font-size:11px;display:grid;gap:4px"></div></div>
 <div id="podLapTimes" data-w="laptimes" class="pod"><div class="hdr"><span>Lap Times</span><span id="ltAvg"></span></div><div id="ltBody" style="display:grid;gap:2px"></div></div>
 <div id="podRelative" data-w="relative" class="pod"><div class="hdr"><span>Relative</span><span id="rlSoF"></span></div><div id="rlRows"></div></div>
-<div id="podInputs" data-w="inputs" class="pod"><div class="hdr"><span>Inputs 60Hz</span><span id="inGear">N Â· 0 km/h</span></div>
+<div id="podInputs" data-w="inputs" class="pod"><div class="hdr"><span>Inputs 60Hz</span><span id="inGear">N · 0 km/h</span></div>
   <div style="display:grid;gap:6px">
     <div class="bar"><i id="inThr" style="background:#10b981;width:0%"></i></div>
     <div class="bar"><i id="inBrk" style="background:#ef4444;width:0%"></i></div>
-    <div style="display:flex;justify-content:space-between;font-size:10px;color:#94a3b8"><span id="inSteer">Volante: 0Â°</span><span id="inAbs"></span></div>
+    <div style="display:flex;justify-content:space-between;font-size:10px;color:#94a3b8"><span id="inSteer">Volante: 0°</span><span id="inAbs"></span></div>
   </div>
 </div>
-<div id="podTwitch" data-w="twitch" class="pod"><div class="hdr"><span style="color:#a78bfa">Twitch Chat</span><span id="twChan">â€”</span></div><div id="twRows" style="font-family:Inter,system-ui,sans-serif;display:grid;gap:3px;font-size:11px"></div></div>
+<div id="podTwitch" data-w="twitch" class="pod"><div class="hdr"><span style="color:#a78bfa">Twitch Chat</span><span id="twChan">—</span></div><div id="twRows" style="font-family:Inter,system-ui,sans-serif;display:grid;gap:3px;font-size:11px"></div></div>
 <script>
 const qs=new URLSearchParams(location.search);
 const soloWidget=(qs.get('widget')||'').toLowerCase();
@@ -1053,22 +1053,22 @@ async function tick(){
     document.getElementById('flSession').textContent=d.sessionType||'LIVE';
     document.getElementById('stRows').innerHTML=(d.standings||[]).slice(0,10).map(x=>`<div class="row ${x.me?'me':''}"><span>${x.pos}</span><span>#${x.num}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name)}</span><span style="text-align:right;color:#94a3b8">${esc(x.ir||'')}</span><span style="text-align:right">${esc(x.last||'')}</span></div>`).join('');
     document.getElementById('rlRows').innerHTML=(d.relative||[]).slice(0,7).map(x=>`<div class="row ${x.me?'me':''}"><span>${x.pos||''}</span><span>#${x.num}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name)}</span><span style="text-align:right;color:#94a3b8">${esc(x.ir||'')}</span><span style="text-align:right;color:${x.ahead?'#f87171':'#34d399'}">${esc(x.gap||'')}</span></div>`).join('');
-    const af=d.autoFuelTarget>0?`<div>Auto-Fuel: <span class="pill" style="background:#10b981;color:#090b0f">+${d.autoFuelTarget} L â†’ iRacing</span></div>`:'';
+    const af=d.autoFuelTarget>0?`<div>Auto-Fuel: <span class="pill" style="background:#10b981;color:#090b0f">+${d.autoFuelTarget} L → iRacing</span></div>`:'';
     document.getElementById('flBody').innerHTML=`<div>Combustible: <b>${(d.fuelL||0).toFixed(2)} L</b></div><div>Vueltas rest.: <b>${(d.fuelLaps||0).toFixed(1)}</b></div><div>Consumo/vta: <b>${(d.fuelPerLap||0).toFixed(2)} L</b></div>${af}`;
     if(d.weather){
       document.getElementById('wxSof').textContent=d.sof>0?('SOF '+Math.round(d.sof)):'';
-      document.getElementById('wxBody').innerHTML=`<div style="display:flex;justify-content:space-between"><span>Pista: <b style="color:#fbbf24">${Number(d.weather.trackTemp||0).toFixed(1)}Â°C</b></span><span>Aire: <b>${Number(d.weather.airTemp||0).toFixed(1)}Â°C</b></span></div><div style="display:flex;justify-content:space-between"><span>Viento: <b style="color:#38bdf8">${Math.round(d.weather.windKmh||0)} km/h</b></span><span>Lluvia: <b>${Math.round(d.weather.rainPct||0)}%</b></span></div>`;
+      document.getElementById('wxBody').innerHTML=`<div style="display:flex;justify-content:space-between"><span>Pista: <b style="color:#fbbf24">${Number(d.weather.trackTemp||0).toFixed(1)}°C</b></span><span>Aire: <b>${Number(d.weather.airTemp||0).toFixed(1)}°C</b></span></div><div style="display:flex;justify-content:space-between"><span>Viento: <b style="color:#38bdf8">${Math.round(d.weather.windKmh||0)} km/h</b></span><span>Lluvia: <b>${Math.round(d.weather.rainPct||0)}%</b></span></div>`;
     }
     if(Array.isArray(d.lapHistory)){
       document.getElementById('ltAvg').textContent=d.lapAvgStr?('AVG '+d.lapAvgStr):'';
       document.getElementById('ltBody').innerHTML=d.lapHistory.slice(0,6).map(l=>`<div style="display:grid;grid-template-columns:34px 1fr 58px;font-size:11px;${l.isBest?'color:#c084fc;font-weight:800':''}"><span>L${l.lap}</span><span>${esc(l.timeStr)}</span><span style="text-align:right;color:${l.isBest?'#c084fc':'#94a3b8'}">${l.isBest?'BEST':'+'+Number(l.deltaBestSec||0).toFixed(3)}</span></div>`).join('');
     }
-    document.getElementById('inGear').textContent=`${d.gear>0?d.gear:d.gear===0?'N':'R'} Â· ${Math.round(d.speedKmh||0)} km/h`;
+    document.getElementById('inGear').textContent=`${d.gear>0?d.gear:d.gear===0?'N':'R'} · ${Math.round(d.speedKmh||0)} km/h`;
     document.getElementById('inThr').style.width=Math.round((d.throttle||0)*100)+'%';
     const brkBar=document.getElementById('inBrk');
     brkBar.style.width=Math.round((d.brake||0)*100)+'%';
     brkBar.style.background=d.absActive?'#facc15':'#ef4444';
-    document.getElementById('inSteer').textContent='Volante: '+Math.round((d.steering||0)*57.2958)+'Â°';
+    document.getElementById('inSteer').textContent='Volante: '+Math.round((d.steering||0)*57.2958)+'°';
     document.getElementById('inAbs').innerHTML=d.absActive?'<span class="pill" style="background:#facc15;color:#090b0f">ABS</span>':'';
     const cv=document.getElementById('flatCv'),ctx=cv.getContext('2d');
     ctx.clearRect(0,0,cv.width,cv.height);
@@ -1393,9 +1393,9 @@ fn reveal_overlay(window: &tauri::WebviewWindow) {
 pub(crate) async fn set_overlay_visible(app: AppHandle, show: bool) -> Result<bool, String> {
     if show {
         if let Some(window) = app.get_webview_window("overlay") {
-            if window.is_visible().unwrap_or(false) {
-                reveal_overlay(&window);
-            }
+            live::note_overlay_listening(true);
+            reveal_overlay(&window);
+            let _ = window.emit("mmt-overlay-repaint", ());
             let _ = app.emit_to("main", "mmt-overlay-visibility", true);
             return Ok(true);
         }
@@ -1413,15 +1413,18 @@ pub(crate) async fn set_overlay_visible(app: AppHandle, show: bool) -> Result<bo
                     return Ok(true);
                 }
             }
-            return Err("El overlay ya se estÃ¡ abriendo.".into());
+            return Err("El overlay ya se está abriendo.".into());
         }
         let frame = resolved_overlay_frame(&app);
         let built = {
+                let overlay_data_dir = folders::app_data_dir().join("webview-overlay");
+                let _ = std::fs::create_dir_all(&overlay_data_dir);
                 let b1 = tauri::WebviewWindowBuilder::new(
                     &app,
                     "overlay",
                     tauri::WebviewUrl::App("index.html".into()),
                 )
+                .data_directory(overlay_data_dir.clone())
                 .title("MMT Sync")
                 .position(frame.x, frame.y)
                 .inner_size(frame.width, frame.height)
@@ -1440,13 +1443,22 @@ pub(crate) async fn set_overlay_visible(app: AppHandle, show: bool) -> Result<bo
 
                 match b1 {
                     Ok(win) => Ok(win),
-                    Err(_) => {
+                    Err(first_err) => {
+                        let is_state_err = first_err.to_string().to_ascii_lowercase().contains("8007139f");
+                        if is_state_err {
+                            if let Some(stale) = app.get_webview_window("overlay") {
+                                let _ = stale.destroy();
+                            }
+                            let _ = std::fs::remove_dir_all(&overlay_data_dir);
+                            let _ = std::fs::create_dir_all(&overlay_data_dir);
+                        }
                         // build_overlay_fallback: reintento sin transparencia si WebView2 rechaza la superficie alpha (0x8007139F)
                         tauri::WebviewWindowBuilder::new(
                             &app,
                             "overlay",
                             tauri::WebviewUrl::App("index.html".into()),
                         )
+                        .data_directory(overlay_data_dir)
                         .title("MMT Sync")
                         .position(frame.x, frame.y)
                         .inner_size(frame.width, frame.height)
@@ -1464,7 +1476,14 @@ pub(crate) async fn set_overlay_visible(app: AppHandle, show: bool) -> Result<bo
             Ok(window) => window,
             Err(e) => {
                 OVERLAY_OPENING.store(false, Ordering::Release);
-                return Err(format!("No se pudo abrir el overlay: {e}"));
+                if let Some(stale) = app.get_webview_window("overlay") {
+                    let _ = stale.destroy();
+                }
+                let msg = e.to_string();
+                if msg.to_ascii_lowercase().contains("8007139f") {
+                    return Err("No se pudo abrir el overlay (WebView2 0x8007139F). Cierra otros overlays o reinicia MMT Sync.".into());
+                }
+                return Err(format!("No se pudo abrir el overlay: {msg}"));
             }
         };
         prepare_overlay_surface(&window);
@@ -1478,7 +1497,10 @@ pub(crate) async fn set_overlay_visible(app: AppHandle, show: bool) -> Result<bo
         OVERLAY_REVEALED.store(false, Ordering::Release);
         live::note_overlay_listening(false);
         if let Some(window) = app.get_webview_window("overlay") {
-            let _ = window.close();
+            // Reutilizar la ventana del overlay ocultándola en lugar de destruirla para evitar HRESULT(0x8007139F)
+            let _ = window.set_ignore_cursor_events(true);
+            let _ = window.set_focusable(false);
+            let _ = window.hide();
         }
         trim_working_set();
         let _ = app.emit_to("main", "mmt-overlay-visibility", false);
@@ -1567,7 +1589,7 @@ async fn parse_ibt_telemetry(path: String) -> Result<Vec<ibt_parser::TelemetrySa
     let pb = std::path::PathBuf::from(path);
     tauri::async_runtime::spawn_blocking(move || ibt_parser::parse_ibt_channels(&pb))
         .await
-        .map_err(|e| format!("Error en tarea de telemetrÃ­a: {e}"))?
+        .map_err(|e| format!("Error en tarea de telemetría: {e}"))?
 }
 
 #[derive(serde::Serialize)]
@@ -1671,7 +1693,7 @@ async fn list_captured_sessions() -> Result<Vec<live_capture::CapturedSessionMet
 async fn read_captured_session(path: String) -> Result<Option<ibt_parser::IbtSessionReport>, String> {
     tauri::async_runtime::spawn_blocking(move || live_capture::read_captured_session(&path))
         .await
-        .map_err(|e| format!("Error leyendo sesiÃ³n capturada: {e}"))
+        .map_err(|e| format!("Error leyendo sesión capturada: {e}"))
 }
 
 #[tauri::command]
@@ -1763,7 +1785,7 @@ async fn read_latest_ibt() -> Result<Option<ibt_parser::IbtSessionReport>, Strin
     });
     match tokio::time::timeout(std::time::Duration::from_millis(15_000), task).await {
         Ok(Ok(res)) => res,
-        Ok(Err(e)) => Err(format!("Error leyendo Ãºltimo .ibt: {e}")),
+        Ok(Err(e)) => Err(format!("Error leyendo último .ibt: {e}")),
         Err(_) => Ok(None),
     }
 }
@@ -1832,7 +1854,7 @@ fn stage_paths(app: &AppHandle, paths: &[std::path::PathBuf]) -> Result<Option<S
     let Some(path) = paths.iter().find(|path| {
         path.extension().and_then(|ext| ext.to_str()).is_some_and(|ext| ext.eq_ignore_ascii_case("sto"))
     }) else {
-        return Err("Arrastra un archivo .sto de como mÃ¡ximo 1 MB.".into());
+        return Err("Arrastra un archivo .sto de como máximo 1 MB.".into());
     };
     let (name, bytes) = read_sto(path)?;
     let state = app.state::<AppState>();
@@ -1843,14 +1865,14 @@ fn read_sto(path: &Path) -> Result<(String, Vec<u8>), String> {
     let name = path
         .file_name()
         .and_then(|value| value.to_str())
-        .ok_or_else(|| "El nombre del archivo no es vÃ¡lido.".to_string())?;
+        .ok_or_else(|| "El nombre del archivo no es válido.".to_string())?;
     sanitize_filename(name).map_err(|_| "El archivo tiene que ser .sto.".to_string())?;
     let meta = fs::symlink_metadata(path).map_err(|err| err.to_string())?;
     if meta.file_type().is_symlink() || !meta.is_file() {
         return Err("Elige un archivo .sto.".into());
     }
     if meta.len() == 0 || meta.len() > MAX_STO_BYTES {
-        return Err("El archivo tiene que pesar como mÃ¡ximo 1 MB.".into());
+        return Err("El archivo tiene que pesar como máximo 1 MB.".into());
     }
     let bytes = fs::read(path).map_err(|err| err.to_string())?;
     Ok((name.to_string(), bytes))
@@ -1868,7 +1890,7 @@ fn stage_bytes(state: &AppState, filename: &str, bytes: Vec<u8>) -> Result<Stage
     })
 }
 
-/// EnvÃ­a `irsdk_BroadcastPitCommand(irsdk_PitCommand_Fuel, liters)` al simulador iRacing.
+/// Envía `irsdk_BroadcastPitCommand(irsdk_PitCommand_Fuel, liters)` al simulador iRacing.
 #[tauri::command]
 fn send_iracing_pit_fuel(liters: i32) -> Result<(), String> {
     #[cfg(windows)]
@@ -1902,7 +1924,7 @@ fn send_iracing_pit_fuel(liters: i32) -> Result<(), String> {
     }
 }
 
-/// EnvÃ­a `irsdk_BroadcastPitCommand(irsdk_PitCommand_ClearTires = 9)` al simulador iRacing (estilo Kapps Pit Helper).
+/// Envía `irsdk_BroadcastPitCommand(irsdk_PitCommand_ClearTires = 9)` al simulador iRacing (estilo Kapps Pit Helper).
 #[tauri::command]
 fn send_iracing_pit_clear_tires() -> Result<(), String> {
     #[cfg(windows)]
@@ -1924,7 +1946,7 @@ fn send_iracing_pit_clear_tires() -> Result<(), String> {
         let wparam: usize = (2usize & 0xFFFF) | ((9usize & 0xFFFF) << 16);
         let ok = unsafe { SendNotifyMessageW(HWND_BROADCAST, msg_id, wparam, 0) };
         if ok == 0 {
-            return Err("Error al desmarcar neumÃ¡ticos en iRacing".into());
+            return Err("Error al desmarcar neumáticos en iRacing".into());
         }
         Ok(())
     }

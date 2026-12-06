@@ -116,7 +116,7 @@ const cards = [
       if (!items.length) return;
       idx = (i + items.length) % items.length;
       const item = items[idx];
-      linkEl.href = `/paddock/g/${encodeURIComponent(item.slug)}/`;
+      linkEl.href = `/gallery/?car=${encodeURIComponent(item.slug)}`;
       imgEl.src = item.cover;
       imgEl.alt = item.car || "Álbum de Muntrume Motorsport";
       titleEl.textContent = item.car || item.slug;

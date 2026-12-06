@@ -1,4 +1,4 @@
-﻿/* MMT Sync â€” t346 clean, dark, compact studio (Tailwind-like tokens). */
+﻿/* MMT Sync — t346 clean, dark, compact studio (Tailwind-like tokens). */
 
 html.mmt-redesign {
   --mmt-bg: #05080c;
@@ -88,4 +88,52 @@ html.overlay-mode.mmt-perf-paused body,
 html.overlay-mode.mmt-perf-paused #floatingOverlayHost {
   background: transparent !important;
   background-color: transparent !important;
+}
+
+/* Compactar vista previa central y controles de la derecha */
+html.mmt-redesign:not(.overlay-mode) main,
+html.mmt-redesign:not(.overlay-mode) .studio-main {
+  padding: 6px !important;
+  gap: 6px !important;
+}
+
+html.mmt-redesign:not(.overlay-mode) #viewOverlays > div.grid {
+  grid-template-columns: 196px 1fr 216px !important;
+}
+
+html.mmt-redesign:not(.overlay-mode) #overlayStageViewport {
+  width: 100% !important;
+  height: 100% !important;
+  max-height: 100% !important;
+}
+
+html.mmt-redesign:not(.overlay-mode) #mmtCompactWidgetList {
+  padding: 6px !important;
+}
+
+html.mmt-redesign:not(.overlay-mode) #mmtCompactWidgetList [data-compact-mod] {
+  padding: 5px 8px !important;
+  font-size: 10.5px !important;
+}
+
+html.mmt-redesign:not(.overlay-mode) aside,
+html.mmt-redesign:not(.overlay-mode) .inspector-panel,
+html.mmt-redesign:not(.overlay-mode) #mmtStudioInspector {
+  padding: 8px !important;
+  gap: 6px !important;
+}
+
+html.mmt-redesign:not(.overlay-mode) #mmtStudioInspector > div {
+  padding: 7px 8px !important;
+  margin-top: 0 !important;
+}
+
+html.mmt-redesign:not(.overlay-mode) #mmtStudioInspector label {
+  font-size: 10px !important;
+  gap: 4px !important;
+}
+
+html.mmt-redesign:not(.overlay-mode) aside :is(section, .card, .panel) {
+  padding: 6px !important;
+  margin-bottom: 4px !important;
 }
