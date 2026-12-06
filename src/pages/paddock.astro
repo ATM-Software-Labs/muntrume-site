@@ -6,15 +6,9 @@ const ico = (body: string): string =>
 
 const cards = [
   {
-    href: "/paddock/sala/",
-    title: "Sala de Pilotos",
-    desc: "Acceso directo al box, telemetría y herramientas del equipo.",
-    icon: ico(`<path d="M5 18a8 8 0 1 1 14 0"/><path d="M12 14l3.5-4.5"/><path d="M8 18h8"/>`),
-  },
-  {
     href: "/paddock/actividad/",
-    title: "Retos, Quiz y Mapa",
-    desc: "Retos diarios de box, quiz de ingeniería y mapa completo.",
+    title: "Actividad",
+    desc: "Retos diarios de box, quiz de ingeniería y mapa del paddock.",
     icon: ico(`<path d="M14 3L5.5 13.5H11L9.5 21 18.5 10H13L14 3z"/>`),
   },
   {
@@ -34,7 +28,7 @@ const cards = [
 
 <Layout
   title="Paddock · Muntrume Motorsport"
-  description="Acceso principal al Paddock de Muntrume Motorsport: Sala de Pilotos, Retos y Quiz, Paddock Pass y Marca."
+  description="Acceso principal al Paddock de Muntrume Motorsport: Actividad, Paddock Pass y Marca y Garage."
   canonical="https://muntru.me/paddock/"
 >
   <section class="pad-hub">
@@ -42,9 +36,9 @@ const cards = [
       <header class="pad-hub-head">
         <p class="r-kicker">Paddock · Muntrume Motorsport</p>
         <h1 class="pad-hub-title">Paddock</h1>
-        <p class="pad-hub-sub">Acceso rápido a la sala de pilotos, retos diarios, pase de box y recursos del equipo.</p>
+        <p class="pad-hub-sub">Acceso rápido a la actividad diaria, pase de box y recursos del equipo.</p>
         <div class="pad-hub-actions">
-          <a href="/paddock/sala/" class="r-btn r-btn--primary">Sala de Pilotos</a>
+          <a href="/paddock/actividad/" class="r-btn r-btn--primary">Ir a Actividad</a>
           <a href="/paddock/pass/" class="r-btn r-btn--ghost">Paddock Pass</a>
         </div>
       </header>
@@ -61,16 +55,129 @@ const cards = [
           </a>
         ))}
       </div>
+
+      <section id="gallery" class="pad-gallery" aria-labelledby="pad-gallery-title">
+        <div class="pad-gallery-head">
+          <div>
+            <h2 id="pad-gallery-title">Galería del Paddock</h2>
+            <p class="pad-gallery-sub">Álbumes destacados del equipo</p>
+          </div>
+          <a href="/albums/" class="pad-gallery-all">Ver archivo completo →</a>
+        </div>
+
+        <div class="pad-carousel" id="padCarousel">
+          <a id="padCarouselLink" href="/albums/" class="pad-carousel-slide">
+            <img id="padCarouselImg" src="/assets/img/coche1.webp" alt="Álbum destacado de Muntrume Motorsport" loading="lazy" />
+            <div class="pad-carousel-overlay">
+              <span id="padCarouselBadge" class="pad-carousel-badge">Cargando…</span>
+              <h3 id="padCarouselTitle" class="pad-carousel-title">Muntrume Motorsport</h3>
+            </div>
+          </a>
+          <button type="button" id="padCarouselPrev" class="pad-carousel-nav pad-carousel-prev" aria-label="Anterior">‹</button>
+          <button type="button" id="padCarouselNext" class="pad-carousel-nav pad-carousel-next" aria-label="Siguiente">›</button>
+          <div id="padCarouselDots" class="pad-carousel-dots" aria-label="Indicadores de galería"></div>
+        </div>
+      </section>
     </div>
   </section>
 </Layout>
+
+<script is:inline>
+  (() => {
+    const root = document.getElementById("padCarousel");
+    const linkEl = document.getElementById("padCarouselLink");
+    const imgEl = document.getElementById("padCarouselImg");
+    const titleEl = document.getElementById("padCarouselTitle");
+    const badgeEl = document.getElementById("padCarouselBadge");
+    const dotsEl = document.getElementById("padCarouselDots");
+    const prevBtn = document.getElementById("padCarouselPrev");
+    const nextBtn = document.getElementById("padCarouselNext");
+    if (!root || !linkEl || !imgEl || !titleEl || !badgeEl || !dotsEl) return;
+
+    let items = [];
+    let idx = 0;
+    let timer = null;
+
+    const renderSlide = (i) => {
+      if (!items.length) return;
+      idx = (i + items.length) % items.length;
+      const item = items[idx];
+      linkEl.href = `/paddock/g/${encodeURIComponent(item.slug)}/`;
+      imgEl.src = item.cover;
+      imgEl.alt = item.car || "Álbum de Muntrume Motorsport";
+      titleEl.textContent = item.car || item.slug;
+      const count = Number(item.count || 0);
+      const views = Number(item.views || 0);
+      badgeEl.textContent = views > 0 ? `${count} capturas · ${views} vistas` : `${count} capturas`;
+      Array.from(dotsEl.children).forEach((dot, dIdx) => {
+        dot.classList.toggle("is-active", dIdx === idx);
+      });
+    };
+
+    const stopTimer = () => {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    };
+
+    const startTimer = () => {
+      stopTimer();
+      if (items.length > 1) {
+        timer = setInterval(() => renderSlide(idx + 1), 5000);
+      }
+    };
+
+    root.addEventListener("mouseenter", stopTimer);
+    root.addEventListener("mouseleave", startTimer);
+    prevBtn?.addEventListener("click", (e) => {
+      e.preventDefault();
+      renderSlide(idx - 1);
+      startTimer();
+    });
+    nextBtn?.addEventListener("click", (e) => {
+      e.preventDefault();
+      renderSlide(idx + 1);
+      startTimer();
+    });
+
+    fetch("https://api.muntru.me/v1/albums")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data || !Array.isArray(data.albums)) return;
+        items = data.albums
+          .filter((a) => a && a.cover && a.slug && Number(a.count || 0) > 1)
+          .sort((a, b) => {
+            const popA = Number(a.votes || 0) * 10 + Number(a.views || 0);
+            const popB = Number(b.votes || 0) * 10 + Number(b.views || 0);
+            if (popB !== popA) return popB - popA;
+            return Number(b.count || 0) - Number(a.count || 0);
+          })
+          .slice(0, 8);
+
+        if (!items.length) return;
+        dotsEl.innerHTML = items
+          .map((_, i) => `<button type="button" class="pad-carousel-dot${i === 0 ? " is-active" : ""}" aria-label="Álbum ${i + 1}"></button>`)
+          .join("");
+        Array.from(dotsEl.children).forEach((dot, i) => {
+          dot.addEventListener("click", () => {
+            renderSlide(i);
+            startTimer();
+          });
+        });
+        renderSlide(0);
+        startTimer();
+      })
+      .catch(() => {});
+  })();
+</script>
 
 <style>
   .pad-hub {
     padding: clamp(2.5rem, 5vw, 4.5rem) 1.25rem;
   }
   .pad-hub-inner {
-    max-width: 920px;
+    max-width: 960px;
     margin: 0 auto;
     display: grid;
     gap: 2.25rem;
@@ -150,5 +257,118 @@ const cards = [
     color: rgba(255, 255, 255, 0.4);
     font-size: 1rem;
     flex-shrink: 0;
+  }
+  .pad-gallery {
+    display: grid;
+    gap: 1rem;
+  }
+  .pad-gallery-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .pad-gallery-head h2 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+  .pad-gallery-sub {
+    margin: 0.2rem 0 0;
+    font-size: 0.85rem;
+    color: var(--text-muted, rgba(255, 255, 255, 0.65));
+  }
+  .pad-gallery-all {
+    font-size: 0.85rem;
+    color: var(--accent, #38bdf8);
+    text-decoration: none;
+  }
+  .pad-gallery-all:hover {
+    text-decoration: underline;
+  }
+  .pad-carousel {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.03);
+    aspect-ratio: 16 / 7;
+    min-height: 240px;
+  }
+  .pad-carousel-slide {
+    display: block;
+    width: 100%;
+    height: 100%;
+    position: relative;
+    text-decoration: none;
+    color: #fff;
+  }
+  .pad-carousel-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .pad-carousel-overlay {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 2.5rem 1.25rem 1.15rem;
+    background: linear-gradient(to top, rgba(8, 12, 18, 0.92), rgba(8, 12, 18, 0));
+    display: grid;
+    gap: 0.3rem;
+  }
+  .pad-carousel-badge {
+    display: inline-block;
+    width: fit-content;
+    font-size: 0.75rem;
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    color: rgba(255, 255, 255, 0.9);
+  }
+  .pad-carousel-title {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+  .pad-carousel-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(10, 14, 20, 0.65);
+    color: #fff;
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pad-carousel-prev { left: 0.75rem; }
+  .pad-carousel-next { right: 0.75rem; }
+  .pad-carousel-dots {
+    position: absolute;
+    right: 1rem;
+    bottom: 1.1rem;
+    display: flex;
+    gap: 0.4rem;
+  }
+  .pad-carousel-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    border: 0;
+    padding: 0;
+    background: rgba(255, 255, 255, 0.35);
+    cursor: pointer;
+  }
+  .pad-carousel-dot.is-active {
+    background: #fff;
+    width: 18px;
   }
 </style>
