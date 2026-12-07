@@ -61,7 +61,7 @@ const POCKET_CARS = [
     <link rel="manifest" href="/manifest-mobile.webmanifest" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/assets/img/icon-192.png" />
-    <style>
+    <style is:global>
       :root {
         --bg: #090b0f;
         --surface: #0e131c;
@@ -152,8 +152,27 @@ const POCKET_CARS = [
         display: flex; align-items: center; justify-content: space-between; gap: 10px;
         padding: 11px 12px; border-radius: 12px; background: rgba(9, 11, 15, 0.72); border: 1px solid var(--line);
       }
-      .brand-ico { width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
-      .brand-ico svg { width: 18px; height: 18px; display: block; }
+      .brand-ico {
+        width: 22px; height: 22px; min-width: 22px; max-width: 26px; max-height: 26px;
+        display: inline-flex; align-items: center; justify-content: center;
+        flex-shrink: 0; overflow: hidden; border-radius: 6px;
+      }
+      .brand-ico svg,
+      .brand-ico img,
+      .card .row-main svg,
+      .tl-item svg {
+        width: 20px !important; height: 20px !important;
+        max-width: 24px !important; max-height: 24px !important;
+        flex-shrink: 0; display: block;
+      }
+      .tl-item strong, .row strong { display: block; font-size: 13px; line-height: 1.25; }
+      .tl-item small, .row small { display: block; margin-top: 2px; font-size: 11px; color: var(--muted); line-height: 1.3; }
+      .tl-item code, .row code { display: block; font: 700 12px/1.2 var(--mono); color: var(--accent); }
+      @keyframes mmtCardIn {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .card { animation: mmtCardIn .32s cubic-bezier(.22,1,.36,1) both; }
       .ir-broker { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
       .ir-cell { background: rgba(9, 11, 15, 0.8); border: 1px solid var(--line); border-radius: 10px; padding: 8px 9px; }
       .ir-cell span { display: block; font: 700 9.5px/1 var(--mono); color: var(--muted); }
@@ -197,7 +216,7 @@ const POCKET_CARS = [
       .fuel-top code { font: 700 11.5px/1 var(--mono); color: var(--accent); flex-shrink: 0; }
       .fuel-sub { font-size: 10.5px; color: var(--muted); }
       @media (prefers-reduced-motion: reduce) {
-        .conn-dot.is-on, .pill.is-live, .ir-bar i, .badge.is-pos { animation: none !important; }
+        .conn-dot.is-on, .pill.is-live, .ir-bar i, .badge.is-pos, .card, .tl-item { animation: none !important; transition: none !important; }
       }
       @keyframes mmtTimelineIn {
         from { opacity: 0; transform: translateY(6px); }
@@ -628,7 +647,7 @@ const POCKET_CARS = [
           const k = detectBrandKey(carStr);
           const a = k && BRAND_SVGS[k];
           if (!a) return "";
-          return `<svg viewBox="${a.viewBox}" aria-hidden="true">${a.inner}</svg>`;
+          return `<svg viewBox="${a.viewBox}" width="20" height="20" style="width:20px;height:20px;max-width:20px;max-height:20px;display:block;flex-shrink:0" aria-hidden="true">${a.inner}</svg>`;
         }
 
         if ("serviceWorker" in navigator) {
