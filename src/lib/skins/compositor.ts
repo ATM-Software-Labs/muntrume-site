@@ -1536,6 +1536,9 @@ async function drawDecals(ctx: CanvasRenderingContext2D, state: SkinDesignState,
       ctx.globalAlpha = Math.max(0.05, Math.min(1, decal.opacity));
       ctx.translate(cx, cy);
       ctx.rotate((pos.rot * Math.PI) / 180);
+      if (decal.flipX || decal.flipY) {
+        ctx.scale(decal.flipX ? -1 : 1, decal.flipY ? -1 : 1);
+      }
 
       let drawH = drawW * 0.35;
       if (decal.kind === "patch") {

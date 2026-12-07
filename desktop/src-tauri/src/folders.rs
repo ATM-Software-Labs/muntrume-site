@@ -60,6 +60,52 @@ pub fn detect_telemetry_dir() -> Option<PathBuf> {
     }
 }
 
+pub fn detect_iracing_docs_dir() -> Option<PathBuf> {
+    if let Some(tel) = detect_telemetry_dir() {
+        if let Some(parent) = tel.parent() {
+            if parent.exists() {
+                return Some(parent.to_path_buf());
+            }
+        }
+    }
+    if let Some(setups) = detect_setups_dir() {
+        if let Some(parent) = setups.parent() {
+            if parent.exists() {
+                return Some(parent.to_path_buf());
+            }
+        }
+    }
+    #[cfg(windows)]
+    {
+        if let Some(docs) = known_folders::get_known_folder_path(known_folders::KnownFolder::Documents) {
+            let c = docs.join("iRacing");
+            if c.exists() {
+                return Some(c);
+            }
+        }
+    }
+    None
+}
+
+pub fn detect_iracing_local_dir() -> Option<PathBuf> {
+    #[cfg(windows)]
+    {
+        if let Some(local) = known_folders::get_known_folder_path(known_folders::KnownFolder::LocalAppData) {
+            let c = local.join("iRacing");
+            if c.exists() {
+                return Some(c);
+            }
+        }
+        if let Ok(local) = std::env::var("LOCALAPPDATA") {
+            let c = PathBuf::from(local).join("iRacing");
+            if c.exists() {
+                return Some(c);
+            }
+        }
+    }
+    None
+}
+
 pub fn app_data_dir() -> PathBuf {
     #[cfg(windows)]
     {

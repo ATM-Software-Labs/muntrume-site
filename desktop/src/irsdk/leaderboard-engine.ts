@@ -15,7 +15,7 @@ export function formatLapTime(seconds: number): string {
 }
 
 export function formatGap(seconds: number, isLeader: boolean): string {
-  if (isLeader) return "LÃDER";
+  if (isLeader) return "LÍDER";
   if (!seconds || seconds <= 0 || !isFinite(seconds)) return "â€”";
   return `+${seconds.toFixed(2)}s`;
 }
@@ -277,7 +277,7 @@ export class LeaderboardEngine {
         gapSeconds: gap,
         gapStr: formatGap(gap, isClassLeader),
         intervalSeconds: interval,
-        intervalStr: isClassLeader ? "LÃDER" : interval > 0 ? `+${interval.toFixed(3)}` : "â€”",
+        intervalStr: isClassLeader ? "LÍDER" : interval > 0 ? `+${interval.toFixed(3)}` : "â€”",
         onPitRoad: item.onPit,
         pitStatus,
         lapsSincePit,

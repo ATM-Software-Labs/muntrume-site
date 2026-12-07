@@ -46,7 +46,13 @@ const POCKET_CARS = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>MMT Pocket · App Móvil de Muntrume Motorsport</title>
+    <title>MMT Pocket · app.muntru.me</title>
+    <link rel="canonical" href="https://app.muntru.me/" />
+    <script is:inline>
+      if (typeof window !== "undefined" && window.location.hostname === "muntru.me") {
+        window.location.replace("https://app.muntru.me/" + window.location.search + window.location.hash);
+      }
+    </script>
     <meta name="description" content="MMT Pocket: tu paddock móvil conectado en tiempo real con MMT Sync PC. Consulta telemetría 60 Hz, carreras reales, envía setups a tu PC y ajusta tu HUD desde iPhone o Android." />
     <meta name="theme-color" content="#090b0f" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -146,6 +152,97 @@ const POCKET_CARS = [
         display: flex; align-items: center; justify-content: space-between; gap: 10px;
         padding: 11px 12px; border-radius: 12px; background: rgba(9, 11, 15, 0.72); border: 1px solid var(--line);
       }
+      .brand-ico { width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+      .brand-ico svg { width: 18px; height: 18px; display: block; }
+      .ir-broker { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+      .ir-cell { background: rgba(9, 11, 15, 0.8); border: 1px solid var(--line); border-radius: 10px; padding: 8px 9px; }
+      .ir-cell span { display: block; font: 700 9.5px/1 var(--mono); color: var(--muted); }
+      .ir-cell strong { display: block; margin-top: 4px; font: 800 13px/1.1 var(--mono); color: var(--text); }
+      .ir-cell strong.is-pos { color: var(--accent); }
+      .ir-cell strong.is-neg { color: var(--danger); }
+      .ir-bar { margin-top: 6px; height: 4px; border-radius: 999px; background: rgba(255,255,255,0.06); overflow: hidden; }
+      .ir-bar i { display: block; height: 100%; border-radius: 999px; background: var(--accent); width: 0%; transition: width .25s ease; }
+      .conn-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      .conn-status { display: inline-flex; align-items: center; gap: 7px; font: 700 12.5px/1.2 var(--sans); }
+      .conn-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--muted); flex-shrink: 0; }
+      .conn-dot.is-on { background: var(--accent); box-shadow: 0 0 8px rgba(0,230,153,0.6); }
+      .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+      .chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 8px; font: 600 10px/1 var(--mono); border: 1px solid var(--line); background: rgba(9,11,15,0.75); color: var(--muted); }
+      .chip.is-ok { border-color: rgba(0,230,153,0.3); color: #d1fae5; }
+      .chip i { width: 5px; height: 5px; border-radius: 999px; background: currentColor; display: inline-block; }
+      .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+      .badge { display: inline-flex; align-items: center; padding: 3px 7px; border-radius: 6px; font: 700 10.5px/1 var(--mono); background: rgba(255,255,255,0.06); color: var(--text); }
+      .badge.is-pos { background: rgba(0,230,153,0.14); color: var(--accent); }
+      .badge.is-neg { background: rgba(239,68,68,0.14); color: var(--danger); }
+      @keyframes mmtPulseRing {
+        0% { box-shadow: 0 0 0 0 rgba(0, 230, 153, 0.55); }
+        70% { box-shadow: 0 0 0 7px rgba(0, 230, 153, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(0, 230, 153, 0); }
+      }
+      @keyframes mmtBarSlide {
+        from { transform: scaleX(0); }
+        to { transform: scaleX(1); }
+      }
+      @keyframes mmtBadgeGlow {
+        0%, 100% { border-color: rgba(0, 230, 153, 0.25); }
+        50% { border-color: rgba(0, 230, 153, 0.6); }
+      }
+      .conn-dot.is-on { background: var(--accent); animation: mmtPulseRing 2.2s infinite; }
+      .pill.is-live { border-color: var(--line-hi); background: rgba(0, 230, 153, 0.14); color: var(--accent); animation: mmtBadgeGlow 2.4s ease-in-out infinite; }
+      .ir-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #00c985, #00e699); width: 0%; transform-origin: left center; animation: mmtBarSlide .55s cubic-bezier(.22,1,.36,1); transition: width .35s ease; }
+      .badge.is-pos { background: rgba(0,230,153,0.14); color: var(--accent); border: 1px solid rgba(0,230,153,0.28); animation: mmtBadgeGlow 3s ease-in-out infinite; }
+      .fuel-row { display: grid; gap: 5px; padding: 9px 11px; border-radius: 10px; background: rgba(9,11,15,0.72); border: 1px solid var(--line); }
+      .fuel-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
+      .fuel-top strong { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .fuel-top code { font: 700 11.5px/1 var(--mono); color: var(--accent); flex-shrink: 0; }
+      .fuel-sub { font-size: 10.5px; color: var(--muted); }
+      @media (prefers-reduced-motion: reduce) {
+        .conn-dot.is-on, .pill.is-live, .ir-bar i, .badge.is-pos { animation: none !important; }
+      }
+      @keyframes mmtTimelineIn {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .timeline { position: relative; display: grid; gap: 8px; padding-left: 16px; }
+      .timeline::before {
+        content: ""; position: absolute; left: 5px; top: 8px; bottom: 8px; width: 2px;
+        background: linear-gradient(180deg, rgba(0,230,153,0.45), rgba(255,255,255,0.08));
+        border-radius: 999px;
+      }
+      .tl-item {
+        position: relative; width: 100%; text-align: left; cursor: pointer;
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        padding: 10px 12px; border-radius: 12px; background: rgba(9, 11, 15, 0.78);
+        border: 1px solid var(--line); color: var(--text);
+        transition: border-color .18s ease, background .18s ease, transform .18s ease;
+        animation: mmtTimelineIn .28s ease both;
+      }
+      .tl-item:hover, .tl-item.is-selected {
+        border-color: rgba(0, 230, 153, 0.45);
+        background: rgba(0, 230, 153, 0.06);
+        transform: translateX(2px);
+      }
+      .tl-item::before {
+        content: ""; position: absolute; left: -15px; top: 50%; transform: translateY(-50%);
+        width: 8px; height: 8px; border-radius: 999px; background: var(--muted);
+        border: 2px solid var(--surface);
+      }
+      .tl-item.is-pos::before { background: var(--accent); box-shadow: 0 0 8px rgba(0,230,153,0.55); }
+      .tl-item.is-neg::before { background: var(--danger); }
+      .fuel-stints { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+      .fuel-stint-pill {
+        font: 600 10px/1 var(--mono); color: #cbd5e1;
+        background: rgba(255,255,255,0.05); border: 1px solid var(--line);
+        border-radius: 6px; padding: 3px 6px;
+      }
+      .local-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+      .local-actions .btn { height: 32px; padding: 0 10px; font-size: 11px; flex: 1 1 auto; }
+      .pc-note {
+        padding: 9px 11px; border-radius: 10px;
+        background: rgba(0, 230, 153, 0.06); border: 1px solid rgba(0, 230, 153, 0.2);
+        font-size: 11.5px; color: #cbd5e1; line-height: 1.4;
+      }
+      .pc-note code { font-family: var(--mono); font-size: 10.5px; color: var(--accent); }
       .row-main { display: flex; align-items: center; gap: 10px; min-width: 0; }
       .row-main > div { min-width: 0; }
       .row strong { display: block; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -190,6 +287,30 @@ const POCKET_CARS = [
       .banner.is-err { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.35); color: #fca5a5; }
       [hidden] { display: none !important; }
       canvas { width: 100%; height: 180px; display: block; border-radius: 12px; background: #070a0f; border: 1px solid var(--line); }
+      @media (min-width: 900px) {
+        .shell { max-width: none; width: 100%; padding: 0 24px; }
+        .topbar { max-width: 1480px; width: 100%; margin: 0 auto; border-radius: 0 0 16px 16px; padding: 12px 20px; }
+        .content {
+          display: grid;
+          grid-template-columns: minmax(360px, 440px) minmax(0, 1fr);
+          align-items: start;
+          gap: 18px;
+          max-width: 1480px;
+          width: 100%;
+          margin: 0 auto;
+          padding: 18px 0 32px;
+        }
+        #mAuthGate:not([hidden]),
+        #mInstallTip:not([hidden]) { grid-column: 1 / -1; }
+        section[data-mview="home"] { display: grid !important; gap: 14px; grid-column: 1; grid-row: 1 / span 3; }
+        section[data-mview="races"],
+        section[data-mview="telemetry"] { display: grid !important; gap: 14px; grid-column: 2; }
+        section[data-mview="setups"],
+        section[data-mview="more"] { display: none !important; }
+        .card { padding: 18px; transition: border-color .2s ease, transform .2s ease; }
+        .card:hover { border-color: rgba(0, 230, 153, 0.28); transform: translateY(-1px); }
+        .tabbar { display: none !important; }
+      }
     </style>
   </head>
   <body>
@@ -204,6 +325,7 @@ const POCKET_CARS = [
         </a>
         <div class="top-actions">
           <span id="mLivePill" class="pill">● Sincronizando…</span>
+          <button type="button" id="mTopPickFiles" class="btn" style="height:30px;padding:0 10px;font-size:11px" title="Cargar fueldata.ini, telemetry_status.json o .ibt">📄 Archivos iRacing</button>
           <button type="button" id="mBtnInstall" class="icon-btn" title="Añadir a pantalla de inicio">＋</button>
           <button type="button" id="mBtnRefresh" class="icon-btn" title="Sincronizar ahora">↻</button>
         </div>
@@ -247,13 +369,80 @@ const POCKET_CARS = [
                 <h1 id="mPilotName" class="h2" style="margin-top:4px">Cargando piloto…</h1>
                 <p id="mPilotSub" class="muted" style="margin-top:2px">Conectando con api.muntru.me…</p>
               </div>
-              <div id="mPilotCarLogo" class="brand-ico" style="width:42px;height:42px;padding:8px" hidden></div>
+              <div id="mPilotCarLogo" class="brand-ico" style="width:26px;height:26px;padding:3px" hidden></div>
             </div>
             <div class="grid2">
               <div class="kpi"><span>TIEMPO HOY</span><strong id="mPtToday">0m</strong><small id="mPtHb">—</small></div>
               <div class="kpi"><span>ESTA SEMANA</span><strong id="mPtWeek">0m</strong><small>Capturado en PC</small></div>
               <div class="kpi"><span>TOTAL EN PISTA</span><strong id="mPtTotal" style="color:var(--accent)">—</strong><small id="mPtLaps">0 vueltas</small></div>
               <div class="kpi"><span>VAULT .STO</span><strong id="mVaultCount">—</strong><small id="mDeviceName">MMT Sync PC</small></div>
+            </div>
+          </div>
+
+          <div class="card" id="mIrConnCard">
+            <div class="conn-head">
+              <div>
+                <span class="kicker">ESTADO iRACING · SYNC PC</span>
+                <div class="conn-status" style="margin-top:5px">
+                  <span id="mConnDot" class="conn-dot"></span>
+                  <span id="mConnLabel">Sin conexión con iRacing</span>
+                </div>
+              </div>
+              <button type="button" id="mBtnRebuildPc" class="btn" style="height:30px;padding:0 10px;font-size:11px">↻ Recompilar PC</button>
+            </div>
+            <p id="mConnSub" class="muted">Sin archivos locales sincronizados todavía.</p>
+            <div id="mConnChips" class="chips"></div>
+            <div class="pc-note">
+              La sincronización automática continua desde <code>Documents\iRacing</code> y <code>AppData\Local\iRacing</code> requiere tener <strong>MMT Sync</strong> instalado en el PC donde juegas.
+            </div>
+            <div class="local-actions">
+              <a href="https://muntru.me/app/install/" class="btn btn-primary">⬇ Instalar MMT Sync PC</a>
+              <button type="button" id="mPickFilesBtn" class="btn">📄 Cargar archivos</button>
+              <button type="button" id="mPickFolderBtn" class="btn">📁 Carpeta iRacing</button>
+              <button type="button" id="mPushLocalBtn" class="btn" hidden>⬆ Subir al companion</button>
+            </div>
+            <input type="file" id="mLocalFilesInput" multiple accept=".ini,.json,.ibt,.blap,.rpy" hidden />
+            <input type="file" id="mLocalFolderInput" webkitdirectory directory multiple hidden />
+          </div>
+
+          <div class="card">
+            <div class="conn-head">
+              <span class="kicker">EVOLUCIÓN iRATING (REAL)</span>
+              <small id="mIrMeta" class="muted" style="font-family:var(--mono);font-size:10px">Sin registros</small>
+            </div>
+            <div class="ir-broker" id="mIrBroker">
+              <div class="ir-cell"><span>1D</span><strong>Sin datos</strong><div class="ir-bar"><i></i></div></div>
+              <div class="ir-cell"><span>3D</span><strong>Sin datos</strong><div class="ir-bar"><i></i></div></div>
+              <div class="ir-cell"><span>5D</span><strong>Sin datos</strong><div class="ir-bar"><i></i></div></div>
+              <div class="ir-cell"><span>7D</span><strong>Sin datos</strong><div class="ir-bar"><i></i></div></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="kicker">ÚLTIMA CARRERA / SESIÓN REAL</span>
+            <div class="row-main">
+              <div id="mLrLogo" class="brand-ico" style="width:22px;height:22px" hidden></div>
+              <div style="min-width:0">
+                <h2 id="mLrTrack" class="h2">Sin datos reales</h2>
+                <p id="mLrMeta" class="muted">No hay sesiones sincronizadas todavía.</p>
+                <div id="mLrBadges" class="badges"></div>
+              </div>
+            </div>
+            <div class="grid2">
+              <div class="kpi"><span>MEJOR VUELTA</span><strong id="mLrBest" style="color:var(--accent)">—</strong></div>
+              <div class="kpi"><span>VUELTA MEDIA</span><strong id="mLrAvg">—</strong></div>
+              <div class="kpi"><span>INCIDENTES</span><strong id="mLrInc">—</strong></div>
+              <div class="kpi"><span>CONSISTENCIA</span><strong id="mLrCons">—</strong></div>
+            </div>
+          </div>
+
+          <div class="card" id="mFuelCard">
+            <div class="conn-head">
+              <span class="kicker">ANÁLISIS COMBUSTIBLE &amp; STINTS · FUELDATA.INI</span>
+              <small id="mFuelCount" class="muted" style="font-family:var(--mono);font-size:10px">Sin datos</small>
+            </div>
+            <div id="mFuelList" class="list">
+              <p class="muted">Sin datos reales de fueldata.ini todavía.</p>
             </div>
           </div>
 
@@ -286,24 +475,12 @@ const POCKET_CARS = [
         <!-- VIEW 2: CARRERAS / SESIONES -->
         <section data-mview="races" class="list" hidden>
           <div class="card">
-            <span class="kicker">ÚLTIMA SESIÓN REAL (CACHÉ PC)</span>
-            <div class="row-main">
-              <div id="mLrLogo" class="brand-ico" style="width:40px;height:40px" hidden></div>
-              <div>
-                <h2 id="mLrTrack" class="h2">—</h2>
-                <p id="mLrMeta" class="muted">—</p>
-              </div>
+            <div class="conn-head">
+              <span class="kicker">TIMELINE DE ÚLTIMAS CARRERAS</span>
+              <small id="mSessionsCount" class="muted" style="font-family:var(--mono);font-size:10px">0 sesiones</small>
             </div>
-            <div class="grid2">
-              <div class="kpi"><span>MEJOR VUELTA</span><strong id="mLrBest" style="color:var(--accent)">—</strong></div>
-              <div class="kpi"><span>VUELTA MEDIA</span><strong id="mLrAvg">—</strong></div>
-              <div class="kpi"><span>INCIDENTES</span><strong id="mLrInc">—</strong></div>
-              <div class="kpi"><span>CONSISTENCIA</span><strong id="mLrCons">—</strong></div>
-            </div>
-          </div>
-          <div class="card">
-            <span class="kicker">HISTORIAL SINCRONIZADO</span>
-            <div id="mSessionsList" class="list"></div>
+            <p class="muted" style="font-size:11.5px">Toca una sesión para inspeccionar su resumen de rendimiento.</p>
+            <div id="mSessionsList" class="timeline"></div>
           </div>
         </section>
 
@@ -422,6 +599,7 @@ const POCKET_CARS = [
         const API = "https://api.muntru.me";
         const CACHE_KEY = "mmt_pocket_state_v1";
         let state = null;
+        let selectedSessionIdx = 0;
         let deferredInstall = null;
         let hoverIdx = -1;
 
@@ -545,21 +723,136 @@ const POCKET_CARS = [
           }
         }
 
+        function normSession(s) {
+          if (!s || typeof s !== "object") return null;
+          const circuito = s.circuito || s.track_name || s.trackName || "";
+          if (!circuito) return null;
+          return {
+            circuito,
+            coche: s.coche || s.car_screen_name || s.carScreenName || "",
+            tipo_sesion: s.tipo_sesion || s.tipoSesion || "Sesión iRacing",
+            fecha: s.fecha || "",
+            pos_salida: Number(s.pos_salida ?? s.posSalida ?? 0) || 0,
+            pos_final: Number(s.pos_final ?? s.posFinal ?? 0) || 0,
+            incidentes: Number(s.incidentes ?? 0) || 0,
+            irating_delta: Number(s.irating_delta ?? s.delta_i_rating ?? s.deltaIRating ?? s.ir_delta ?? 0) || 0,
+            mejor_vuelta: Number(s.mejor_vuelta ?? s.mejorVuelta ?? 0) || 0,
+            vuelta_media: Number(s.vuelta_media ?? s.vueltaMedia ?? 0) || 0,
+            consistencia_pct: Number(s.consistencia_pct ?? s.consistenciaPct ?? 0) || 0,
+            vueltas_validas: Number(s.vueltas_validas ?? s.vueltasValidas ?? 0) || 0,
+          };
+        }
+
+        function renderIrConn(sync, pt, updatedAt) {
+          const dot = $("mConnDot");
+          const label = $("mConnLabel");
+          const sub = $("mConnSub");
+          const chips = $("mConnChips");
+          if (!dot || !label || !sub || !chips) return;
+          const lf = sync?.iracing_local_files || {};
+          const irsdk = String(sync?.irsdk_status || "").toLowerCase();
+          const isLive = Boolean(pt?.live_now || irsdk === "on_track" || irsdk === "connected");
+          const hasSync = Boolean(sync?.last_sync_at || updatedAt);
+          dot.className = isLive || hasSync ? "conn-dot is-on" : "conn-dot";
+          if (isLive) {
+            label.textContent = "iRacing activo en pista";
+          } else if (hasSync) {
+            label.textContent = `PC Sync en segundo plano · ${fmtAgo(sync?.last_sync_at || updatedAt)}`;
+          } else {
+            label.textContent = "Sin conexión con iRacing";
+          }
+          const ibtCount = Array.isArray(lf.recent_ibt_files) ? lf.recent_ibt_files.length : 0;
+          const fuelCount = Number(lf.fueldata_entries_count || 0);
+          sub.textContent = hasSync
+            ? `${ibtCount ? `${ibtCount} .ibt recientes` : "Sin .ibt"}${fuelCount ? ` · ${fuelCount} entradas fueldata.ini` : ""}${lf.telemetry_status ? " · telemetry_status.json OK" : ""}`
+            : "Abre MMT Sync o ejecuta --rebuild-iracing en tu PC para sincronizar tus archivos locales.";
+          const items = [
+            { k: "telemetry/", ok: Boolean(lf.telemetry_exists) },
+            { k: "fueldata.ini", ok: Boolean(lf.fueldata_ini_exists) },
+            { k: "lapfiles/", ok: Boolean(lf.lapfiles_exists) },
+            { k: "replay/", ok: Boolean(lf.replay_exists) },
+            { k: "telemetry_status.json", ok: Boolean(lf.telemetry_status) },
+          ];
+          chips.innerHTML = items.map((it) => `<span class="chip${it.ok ? " is-ok" : ""}"><i></i>${esc(it.k)}</span>`).join("");
+
+          const fuelList = $("mFuelList");
+          const fuelCountEl = $("mFuelCount");
+          const fuelSample = Array.isArray(lf.fueldata_sample) ? lf.fueldata_sample : [];
+          if (fuelCountEl) fuelCountEl.textContent = fuelCount ? `${fuelCount} registros` : "Sin datos";
+          if (fuelList) {
+            if (fuelSample.length) {
+              const maxFuel = Math.max(0.5, ...fuelSample.map((f) => Number(f.avg_fuel_l) || 0));
+              fuelList.innerHTML = fuelSample.slice(0, 6).map((f) => {
+                const avg = Number(f.avg_fuel_l) || 0;
+                const pct = Math.min(100, Math.max(10, Math.round((avg / maxFuel) * 100)));
+                const st15 = avg > 0 ? (avg * 15).toFixed(1) : "—";
+                const st30 = avg > 0 ? (avg * 30).toFixed(1) : "—";
+                return `<div class="fuel-row"><div class="fuel-top"><strong>${esc(f.track || "Circuito")}</strong><code>${avg.toFixed(2)} L/v</code></div><div class="fuel-sub">${esc(f.car || "")} · ${esc(f.samples || 0)} muestras válidas</div><div class="fuel-stints"><span class="fuel-stint-pill">15v ≈ ${st15} L</span><span class="fuel-stint-pill">30v ≈ ${st30} L</span></div><div class="ir-bar"><i style="width:${pct}%"></i></div></div>`;
+              }).join("");
+            } else {
+              fuelList.innerHTML = `<p class="muted">Sin datos reales de fueldata.ini todavía.</p>`;
+            }
+          }
+        }
+
+        function renderIrBroker(sessions, irHist) {
+          const el = $("mIrBroker");
+          const meta = $("mIrMeta");
+          if (!el) return;
+          const now = Date.now();
+          const records = Array.isArray(irHist) && irHist.length
+            ? irHist
+                .map((r) => ({ ts: Date.parse(r.fecha || r.ts || r.date || ""), delta: Number(r.delta ?? r.irating_delta ?? r.ir_delta) }))
+                .filter((r) => Number.isFinite(r.ts) && Number.isFinite(r.delta))
+            : (Array.isArray(sessions) ? sessions : [])
+                .map((s) => ({ ts: Date.parse(s.fecha || ""), delta: Number(s.irating_delta ?? 0) }))
+                .filter((r) => Number.isFinite(r.ts) && Number.isFinite(r.delta) && r.delta !== 0);
+          if (meta) meta.textContent = records.length ? `${records.length} reg. reales` : "Sin registros";
+          const periods = [
+            { label: "1D", days: 1 },
+            { label: "3D", days: 3 },
+            { label: "5D", days: 5 },
+            { label: "7D", days: 7 },
+          ];
+          const vals = periods.map((p) => {
+            const cutoff = now - p.days * 86400000;
+            const matching = records.filter((r) => r.ts >= cutoff);
+            if (!matching.length) return { ...p, hasData: false, sum: 0 };
+            const sum = matching.reduce((acc, r) => acc + r.delta, 0);
+            return { ...p, hasData: true, sum };
+          });
+          const maxPos = Math.max(1, ...vals.filter((v) => v.hasData && v.sum > 0).map((v) => v.sum));
+          el.innerHTML = vals.map((v) => {
+            if (!v.hasData) {
+              return `<div class="ir-cell"><span>${v.label}</span><strong>Sin datos</strong><div class="ir-bar"><i></i></div></div>`;
+            }
+            const cls = v.sum > 0 ? "is-pos" : v.sum < 0 ? "is-neg" : "";
+            const txt = v.sum > 0 ? `+${Math.round(v.sum)}` : `${Math.round(v.sum)}`;
+            const pct = v.sum > 0 ? Math.min(100, Math.max(8, Math.round((v.sum / maxPos) * 100))) : 0;
+            return `<div class="ir-cell"><span>${v.label}</span><strong class="${cls}">${txt}</strong><div class="ir-bar"><i style="width:${pct}%"></i></div></div>`;
+          }).join("");
+        }
+
         function render() {
           if (!state) return;
           const p = state.pilot || {};
           const ir = state.iracing_profile || {};
           const pt = state.playtime || {};
           const sync = state.sync_status || {};
-          const lr = state.last_race;
           const hud = state.hud_settings || {};
-          const sessions = state.recent_sessions || [];
+          const sessions = (Array.isArray(state.recent_sessions) ? state.recent_sessions : []).map(normSession).filter(Boolean);
+          if (selectedSessionIdx >= sessions.length) selectedSessionIdx = 0;
+          const lr = sessions[selectedSessionIdx] || normSession(state.last_race) || null;
           const tel = state.latest_telemetry || {};
           const queue = state.remote_queue || [];
 
-          $("mPilotName").textContent = `${p.name || "Piloto MMT"}${p.dorsal ? " " + p.dorsal : ""}`;
-          const mainCar = lr?.coche || tel.car_screen_name || ir.top_car || ir.favorite_car || "Sports Car";
-          $("mPilotSub").textContent = ir.cust_id ? `iRacing #${ir.cust_id} · ${mainCar}` : `${mainCar} · ${sync.device_name || "MMT Sync PC"}`;
+          $("mPilotName").textContent = p.name ? `${p.name}${p.dorsal ? " " + p.dorsal : ""}` : "Sin datos reales";
+          const mainCar = lr?.coche || tel.car_screen_name || ir.top_car || ir.favorite_car || "";
+          $("mPilotSub").textContent = ir.cust_id
+            ? `iRacing #${ir.cust_id}${mainCar ? ` · ${mainCar}` : ""}`
+            : mainCar
+              ? `${mainCar} · ${sync.device_name || "MMT Sync PC"}`
+              : "Sin datos reales de iRacing";
           const pLogo = $("mPilotCarLogo");
           const pSvg = brandSvgHtml(mainCar);
           if (pLogo) {
@@ -568,20 +861,22 @@ const POCKET_CARS = [
           }
 
           $("mPtToday").textContent = fmtDur(pt.today_sec || 0);
-          $("mPtHb").textContent = pt.last_heartbeat ? `Sync ${fmtAgo(pt.last_heartbeat)}` : "Conectado";
+          $("mPtHb").textContent = pt.last_heartbeat ? `Sync ${fmtAgo(pt.last_heartbeat)}` : "Sin datos";
           $("mPtWeek").textContent = fmtDur(pt.week_sec || 0);
           $("mPtTotal").textContent = pt.combined_hours > 0 ? `${Number(pt.combined_hours).toLocaleString("es-ES")} h` : fmtDur(pt.total_sec || 0);
           $("mPtLaps").textContent = `${Number(pt.laps_recorded || 0).toLocaleString("es-ES")} vueltas`;
           $("mVaultCount").textContent = sync.synced_setups_count ? Number(sync.synced_setups_count).toLocaleString("es-ES") : "—";
           $("mDeviceName").textContent = sync.device_name || "MMT Sync PC";
+          renderIrConn(sync, pt, state.updated_at);
+          renderIrBroker(sessions, state.irating_history);
 
           const pill = $("mLivePill");
           if (pt.live_now && pt.live_session) {
             pill.className = "pill is-live";
             pill.textContent = `● EN PISTA · V${pt.live_session.lap || 1}`;
           } else {
-            pill.className = "pill is-live";
-            pill.textContent = `● ${fmtAgo(state.updated_at) || "PC Sync"}`;
+            pill.className = "pill";
+            pill.textContent = state.updated_at ? `Sync ${fmtAgo(state.updated_at)}` : "Sin datos reales";
           }
 
           const logoMode = hud.brand_logo_mode || "original";
@@ -598,27 +893,76 @@ const POCKET_CARS = [
             fBtn.style.height = "34px";
           }
 
+          const lrBadges = $("mLrBadges");
           if (lr) {
             $("mLrTrack").textContent = lr.circuito;
-            $("mLrMeta").textContent = `${lr.coche} · ${lr.tipo_sesion} · ${lr.vueltas_validas} v. · ${fmtAgo(lr.fecha)}`;
+            const metaParts = [lr.coche, lr.tipo_sesion, lr.vueltas_validas > 0 ? `${lr.vueltas_validas} v.` : "", fmtAgo(lr.fecha)].filter(Boolean);
+            $("mLrMeta").textContent = metaParts.join(" · ");
             $("mLrBest").textContent = fmtLap(lr.mejor_vuelta);
             $("mLrAvg").textContent = fmtLap(lr.vuelta_media);
-            $("mLrInc").textContent = `${lr.incidentes ?? 0}x`;
-            $("mLrCons").textContent = lr.consistencia_pct ? `${Number(lr.consistencia_pct).toFixed(1)}%` : "—";
+            $("mLrInc").textContent = `${lr.incidentes}x`;
+            $("mLrCons").textContent = lr.consistencia_pct > 0 ? `${Number(lr.consistencia_pct).toFixed(1)}%` : "—";
             const lrLogo = $("mLrLogo");
             const lrSvg = brandSvgHtml(lr.coche);
             if (lrLogo) { lrLogo.innerHTML = lrSvg; lrLogo.hidden = !lrSvg; }
+            if (lrBadges) {
+              const b = [];
+              if (lr.pos_final > 0) {
+                const posDelta = lr.pos_salida > 0 ? lr.pos_salida - lr.pos_final : 0;
+                const dTxt = posDelta > 0 ? ` (+${posDelta})` : posDelta < 0 ? ` (${posDelta})` : "";
+                const cls = posDelta > 0 ? " is-pos" : posDelta < 0 ? " is-neg" : "";
+                b.push(`<span class="badge${cls}">${lr.pos_salida > 0 ? `P${lr.pos_salida} → ` : ""}P${lr.pos_final}${dTxt}</span>`);
+              }
+              if (lr.irating_delta !== 0) {
+                const cls = lr.irating_delta > 0 ? " is-pos" : " is-neg";
+                b.push(`<span class="badge${cls}">iR ${lr.irating_delta > 0 ? "+" : ""}${lr.irating_delta}</span>`);
+              }
+              lrBadges.innerHTML = b.join("");
+            }
           } else {
-            $("mLrTrack").textContent = "Sin sesiones en caché";
-            $("mLrMeta").textContent = "Abre MMT Sync en tu PC para sincronizar tus .ibt reales.";
+            $("mLrTrack").textContent = "Sin datos reales";
+            $("mLrMeta").textContent = "No hay sesiones de iRacing sincronizadas todavía.";
+            $("mLrBest").textContent = "—";
+            $("mLrAvg").textContent = "—";
+            $("mLrInc").textContent = "—";
+            $("mLrCons").textContent = "—";
+            const lrLogo = $("mLrLogo");
+            if (lrLogo) { lrLogo.innerHTML = ""; lrLogo.hidden = true; }
+            if (lrBadges) lrBadges.innerHTML = "";
           }
 
+          if ($("mSessionsCount")) $("mSessionsCount").textContent = `${sessions.length} ${sessions.length === 1 ? "sesión" : "sesiones"}`;
+          const bestByTrack = {};
+          sessions.forEach((s) => {
+            if (s.mejor_vuelta > 0) {
+              const k = s.circuito.toLowerCase();
+              if (!bestByTrack[k] || s.mejor_vuelta < bestByTrack[k]) bestByTrack[k] = s.mejor_vuelta;
+            }
+          });
           $("mSessionsList").innerHTML = sessions.length
-            ? sessions.slice(0, 12).map((s) => {
+            ? sessions.slice(0, 15).map((s, idx) => {
                 const svg = brandSvgHtml(s.coche);
-                return `<div class="row"><div class="row-main">${svg ? `<span class="brand-ico">${svg}</span>` : ""}<div><strong>${esc(s.circuito)}</strong><small>${esc(s.coche)} · ${esc(s.tipo_sesion)} · ${esc(fmtAgo(s.fecha))}</small></div></div><div style="text-align:right"><code>${esc(fmtLap(s.mejor_vuelta))}</code><small>${esc(s.vueltas_validas || 0)}v · ${esc(s.incidentes ?? 0)}x</small></div></div>`;
+                const posDelta = s.pos_salida > 0 && s.pos_final > 0 ? s.pos_salida - s.pos_final : 0;
+                const nodeCls = s.irating_delta > 0 || posDelta > 0 ? " is-pos" : s.irating_delta < 0 || posDelta < 0 ? " is-neg" : "";
+                const selCls = idx === selectedSessionIdx ? " is-selected" : "";
+                const posTag = s.pos_final > 0 ? ` · ${s.pos_salida > 0 ? `P${s.pos_salida}→` : ""}P${s.pos_final}` : "";
+                const irTag = s.irating_delta !== 0 ? ` · iR ${s.irating_delta > 0 ? "+" : ""}${s.irating_delta}` : "";
+                const refBest = bestByTrack[s.circuito.toLowerCase()] || 0;
+                const lapCmp = s.mejor_vuelta > 0 && refBest > 0 && s.mejor_vuelta > refBest
+                  ? ` (+${(s.mejor_vuelta - refBest).toFixed(2)}s)`
+                  : s.mejor_vuelta > 0 && refBest > 0 && s.mejor_vuelta === refBest
+                    ? " ★"
+                    : "";
+                const subLine = [s.coche, s.tipo_sesion, fmtAgo(s.fecha)].filter(Boolean).join(" · ");
+                return `<button type="button" class="tl-item${nodeCls}${selCls}" data-session-idx="${idx}" style="animation-delay:${idx * 35}ms"><div class="row-main">${svg ? `<span class="brand-ico">${svg}</span>` : ""}<div><strong>${esc(s.circuito)}</strong><small>${esc(subLine)}${esc(posTag)}${esc(irTag)}</small></div></div><div style="text-align:right"><code>${esc(fmtLap(s.mejor_vuelta))}${esc(lapCmp)}</code><small>${s.vueltas_validas > 0 ? `${esc(s.vueltas_validas)}v · ` : ""}${esc(s.incidentes)}x</small></div></button>`;
               }).join("")
-            : `<p class="muted">Todavía no hay sesiones sincronizadas desde tu PC.</p>`;
+            : `<p class="muted">Sin datos reales sincronizados todavía.</p>`;
+          document.querySelectorAll("[data-session-idx]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              selectedSessionIdx = Number(btn.getAttribute("data-session-idx")) || 0;
+              render();
+            });
+          });
 
           $("mTelTitle").textContent = tel.track_name ? `${tel.track_name} · ${tel.car_screen_name || ""}` : "Sin telemetría en caché";
           $("mLapsList").innerHTML = Array.isArray(tel.laps) && tel.laps.length
@@ -733,7 +1077,10 @@ const POCKET_CARS = [
               setup_type: $("mQType").value,
             });
             flash("✓ Enviado a tu PC — se instalará al abrir MMT Sync");
-            load(false);
+            // Ensure default view is always the main analysis view ("home"), never "more"
+        document.querySelectorAll("[data-mtab]").forEach((b) => b.classList.toggle("is-active", b.getAttribute("data-mtab") === "home"));
+        document.querySelectorAll("[data-mview]").forEach((v) => { v.hidden = v.getAttribute("data-mview") !== "home"; });
+        load(false);
           } catch (err) { flash(err.message, true); }
         });
 
@@ -766,7 +1113,160 @@ const POCKET_CARS = [
         $("mShowInstallAgain")?.addEventListener("click", () => { $("mInstallTip").hidden = false; });
         $("mCloseInstallTip")?.addEventListener("click", () => { $("mInstallTip").hidden = true; });
         $("mBtnRefresh")?.addEventListener("click", () => load(true));
+        $("mBtnRebuildPc")?.addEventListener("click", async () => {
+          try {
+            await api("/api/desktop/companion/queue", "POST", { action: "rebuild_iracing" });
+            flash("✓ Orden enviada al PC: recompilará desde archivos de iRacing");
+          } catch (err) {
+            flash(err.message || "Error enviando orden al PC", true);
+          }
+        });
 
+        let lastLocalParsed = null;
+
+        function parseFueldataIniText(raw) {
+          const entries = [];
+          let currentCar = "";
+          for (const line of String(raw || "").split(/\r?\n/)) {
+            const trimmed = line.trim();
+            if (!trimmed || trimmed.startsWith(";") || trimmed.startsWith("#")) continue;
+            if (trimmed.startsWith("[") && trimmed.endsWith("]")) {
+              currentCar = trimmed.slice(1, -1).trim();
+              continue;
+            }
+            if (!currentCar) continue;
+            const eq = trimmed.indexOf("=");
+            if (eq <= 0) continue;
+            const track = trimmed.slice(0, eq).trim();
+            const parts = trimmed.slice(eq + 1).split(",").map((s) => s.trim());
+            const samples = parts.slice(1).map(Number).filter((v) => Number.isFinite(v) && v > 0);
+            if (samples.length) {
+              const avg = samples.reduce((a, b) => a + b, 0) / samples.length;
+              entries.push({
+                car: currentCar,
+                track,
+                samples: samples.length,
+                avg_fuel_l: Math.round(avg * 100) / 100,
+              });
+            }
+          }
+          return entries;
+        }
+
+        async function handleLocalFiles(files) {
+          const list = Array.from(files || []);
+          if (!list.length) return;
+          let fuelEntries = [];
+          let telemetryStatus = null;
+          const ibtFiles = [];
+          let hasBlap = false;
+          let hasRpy = false;
+
+          for (const f of list) {
+            const name = (f.name || "").toLowerCase();
+            if (name === "fueldata.ini") {
+              try {
+                fuelEntries = parseFueldataIniText(await f.text());
+              } catch {}
+            } else if (name === "telemetry_status.json") {
+              try {
+                telemetryStatus = JSON.parse(await f.text());
+              } catch {}
+            } else if (name.endsWith(".ibt")) {
+              ibtFiles.push({ name: f.name, mtime: f.lastModified || 0 });
+            } else if (name.endsWith(".blap")) {
+              hasBlap = true;
+            } else if (name.endsWith(".rpy")) {
+              hasRpy = true;
+            }
+          }
+
+          ibtFiles.sort((a, b) => b.mtime - a.mtime);
+          const localFilesObj = {
+            docs_dir_exists: Boolean(fuelEntries.length || ibtFiles.length || hasBlap || hasRpy),
+            telemetry_exists: ibtFiles.length > 0,
+            fueldata_ini_exists: fuelEntries.length > 0,
+            lapfiles_exists: hasBlap,
+            replay_exists: hasRpy,
+            local_appdata_exists: Boolean(telemetryStatus),
+            recent_ibt_files: ibtFiles.slice(0, 5).map((x) => x.name),
+            telemetry_status: telemetryStatus,
+            fueldata_entries_count: fuelEntries.length,
+            fueldata_sample: fuelEntries.slice(0, 12),
+          };
+          lastLocalParsed = localFilesObj;
+
+          if (!state) state = {};
+          state.sync_status = {
+            ...(state.sync_status || {}),
+            last_sync_at: new Date().toISOString(),
+            device_name: state.sync_status?.device_name || "Lectura local navegador",
+            iracing_local_files: localFilesObj,
+          };
+          render();
+
+          const pushBtn = $("mPushLocalBtn");
+          if (pushBtn) pushBtn.hidden = !getTk();
+          flash(`✓ Leídos ${list.length} archivo(s) locales (${fuelEntries.length} fueldata · ${ibtFiles.length} .ibt)`);
+        }
+
+        $("mPickFilesBtn")?.addEventListener("click", () => $("mLocalFilesInput")?.click());
+        $("mTopPickFiles")?.addEventListener("click", () => $("mLocalFilesInput")?.click());
+        $("mLocalFilesInput")?.addEventListener("change", (e) => {
+          void handleLocalFiles(e.target?.files);
+        });
+        $("mPickFolderBtn")?.addEventListener("click", async () => {
+          if (typeof window.showDirectoryPicker === "function") {
+            try {
+              const dir = await window.showDirectoryPicker();
+              const collected = [];
+              async function scanDir(handle, depth) {
+                if (depth > 2) return;
+                for await (const entry of handle.values()) {
+                  if (entry.kind === "file") {
+                    const n = entry.name.toLowerCase();
+                    if (n === "fueldata.ini" || n === "telemetry_status.json" || n.endsWith(".ibt") || n.endsWith(".blap") || n.endsWith(".rpy")) {
+                      collected.push(await entry.getFile());
+                    }
+                  } else if (entry.kind === "directory") {
+                    const dn = entry.name.toLowerCase();
+                    if (["telemetry", "lapfiles", "replay", "internal"].includes(dn) || depth === 0) {
+                      await scanDir(entry, depth + 1);
+                    }
+                  }
+                }
+              }
+              await scanDir(dir, 0);
+              await handleLocalFiles(collected);
+              return;
+            } catch (err) {
+              if (err && err.name === "AbortError") return;
+            }
+          }
+          $("mLocalFolderInput")?.click();
+        });
+        $("mLocalFolderInput")?.addEventListener("change", (e) => {
+          void handleLocalFiles(e.target?.files);
+        });
+        $("mPushLocalBtn")?.addEventListener("click", async () => {
+          if (!lastLocalParsed) return;
+          try {
+            await api("/api/desktop/companion/push", "POST", {
+              sync_status: {
+                last_sync_at: new Date().toISOString(),
+                device_name: "Navegador local",
+                iracing_local_files: lastLocalParsed,
+              },
+            });
+            flash("✓ Datos locales enviados al companion");
+          } catch (err) {
+            flash(err.message || "Error subiendo datos locales", true);
+          }
+        });
+
+        // Ensure default view is always the main analysis view ("home"), never "more"
+        document.querySelectorAll("[data-mtab]").forEach((b) => b.classList.toggle("is-active", b.getAttribute("data-mtab") === "home"));
+        document.querySelectorAll("[data-mview]").forEach((v) => { v.hidden = v.getAttribute("data-mview") !== "home"; });
         load(false);
         setInterval(() => { if (!document.hidden) load(false); }, 30000);
       })();

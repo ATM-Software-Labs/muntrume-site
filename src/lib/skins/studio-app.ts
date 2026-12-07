@@ -8,6 +8,7 @@ import {
   getCarById,
   getDriverById,
 } from "./catalog";
+import { decodeTgaToImageData } from "./tga-codec";
 import {
   renderPatternThumbnail,
   renderSkinToCanvas,
@@ -695,17 +696,34 @@ export function initSkinsStudio(): void {
       await syncCarUvFromWorker(state.carId);
       void restoreSaved3dModelForCar(state.carId);
     } catch (err) {
-      if (err instanceof SkinsApiError) {
+      if (err instanceof SkinsApiError && (err.status === 401 || err.status === 403)) {
         if (err.status === 401) {
           clearVaultSession();
           if (authTokenInput) authTokenInput.value = "";
         }
         lockStudio(err.message);
       } else {
-        lockStudio(err instanceof Error ? err.message : "Error desconocido verificando sesión de muntru.me.");
+        workerCarsCatalog = [];
+        unlockStudio();
+        populateCarSelectorFromWorker();
+        syncControlsFromState();
+        renderSavedLibrary();
+        updateViewModeUI();
+        updateRightTabUI();
+        const reason = err instanceof Error ? err.message : "Error de red/CORS";
+        setStatus(`Sin conexión con api.muntru.me (${reason}) · Modo 100% local activo`, "warn");
       }
     }
   }
+
+  document.getElementById("skRandomLiveryBtn")?.addEventListener("click", () => {
+    const preset = MMT_TEAM_PRESETS[Math.floor(Math.random() * MMT_TEAM_PRESETS.length)];
+    if (!preset) return;
+    const qSel = document.getElementById("skQuickKitSelect") as HTMLSelectElement | null;
+    if (qSel) qSel.value = preset.id;
+    document.getElementById("skApplyTeamPresetBtn")?.click();
+    setStatus(`Variación aleatoria: ${preset.name}`, "ok");
+  });
 
   if (authTokenInput) authTokenInput.value = getVaultToken();
   byId<HTMLButtonElement>("skAuthVerifyBtn")?.addEventListener("click", async () => {
@@ -1470,6 +1488,193 @@ export function initSkinsStudio(): void {
     await handleLocalSkinStyleScan(files);
   });
 
+  async function handleLoadRealPaintFiles(files: File[]): Promise<void> {
+    const valid = files.filter((f) => /\.(tga|png|webp|jpe?g)$/i.test(f.name));
+    if (valid.length === 0) {
+      setStatus("No se encontró ningún archivo .tga/.png válido en disco (los .mip compilados por iRacing no son editables directamente).", "err");
+      return;
+    }
+    setStatus(`Cargando ${valid.length} archivo(s) real(es) de pintura/decals...`);
+    let loaded = 0;
+    for (const file of valid) {
+      try {
+        let dataUrl = "";
+        if (/\.tga$/i.test(file.name)) {
+          const imgData = decodeTgaToImageData(await file.arrayBuffer());
+          const c = document.createElement("canvas");
+          c.width = imgData.width;
+          c.height = imgData.height;
+          const ctx = c.getContext("2d");
+          if (!ctx) continue;
+          ctx.putImageData(imgData, 0, 0);
+          dataUrl = c.toDataURL("image/png");
+        } else {
+          dataUrl = await new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result || ""));
+            reader.onerror = () => reject(reader.error);
+            reader.readAsDataURL(file);
+          });
+        }
+        if (!dataUrl) continue;
+        state.decals.push({
+          id: `real-paint-${Date.now()}-${loaded}`,
+          kind: "custom",
+          name: file.name,
+          dataUrl,
+          color: "#ffffff",
+          x: 0.5,
+          y: 0.5,
+          scale: 1.0,
+          rotation: 0,
+          opacity: 1.0,
+          mirrorX: false,
+        });
+        loaded++;
+      } catch (err) {
+        console.warn("No se pudo decodificar archivo de pintura:", file.name, err);
+      }
+    }
+    if (loaded === 0) {
+      setStatus("No se pudo decodificar ningún archivo .tga/.png válido.", "err");
+      return;
+    }
+    pushHistory(`Skin real cargada (${loaded})`);
+    render();
+    setStatus(`Cargado(s) ${loaded} archivo(s) real(es) en vista 1:1 (sin datos inventados).`, "ok");
+  }
+
+  byId<HTMLButtonElement>("skLoadRealPaintBtn")?.addEventListener("click", () => {
+    byId<HTMLInputElement>("skLoadRealPaintInput")?.click();
+  });
+
+  byId<HTMLInputElement>("skLoadRealPaintInput")?.addEventListener("change", async (e) => {
+    const input = e.currentTarget as HTMLInputElement;
+    const files = Array.from(input.files || []);
+    input.value = "";
+    await handleLoadRealPaintFiles(files);
+  });
+
+  // Mis últimas skins (IndexedDB local, 100% navegador)
+  interface RecentSkinEntry {
+    id: string;
+    name: string;
+    carId: string;
+    updatedAt: number;
+    primary: string;
+    secondary: string;
+    decalsCount: number;
+    state: SkinDesignState;
+  }
+
+  function openRecentSkinsDb(): Promise<IDBDatabase> {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open("mmt-skins-recent-db", 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains("skins")) {
+          db.createObjectStore("skins", { keyPath: "id" });
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function listRecentSkins(): Promise<RecentSkinEntry[]> {
+    const db = await openRecentSkinsDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction("skins", "readonly");
+      const req = tx.objectStore("skins").getAll();
+      req.onsuccess = () => {
+        const rows = (req.result as RecentSkinEntry[]) || [];
+        rows.sort((a, b) => b.updatedAt - a.updatedAt);
+        resolve(rows.slice(0, 12));
+      };
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function saveCurrentToRecentSkins(customName?: string): Promise<void> {
+    const db = await openRecentSkinsDb();
+    const car = getCarById(state.carId);
+    const entry: RecentSkinEntry = {
+      id: `${state.carId}-${Date.now()}`,
+      name: customName || `${car.name} · ${new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}`,
+      carId: state.carId,
+      updatedAt: Date.now(),
+      primary: state.colors.primary,
+      secondary: state.colors.secondary,
+      decalsCount: state.decals.length,
+      state: JSON.parse(JSON.stringify(state)) as SkinDesignState,
+    };
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction("skins", "readwrite");
+      tx.objectStore("skins").put(entry);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    await renderRecentSkinsList();
+    setStatus("Diseño guardado en Mis últimas skins (IndexedDB).", "ok");
+  }
+
+  async function renderRecentSkinsList(): Promise<void> {
+    const host = byId<HTMLElement>("skRecentSkinsList");
+    if (!host) return;
+    try {
+      const items = await listRecentSkins();
+      if (items.length === 0) {
+        host.innerHTML = `<p class="sk-help" style="margin:0;">Aún no tienes skins recientes guardadas en IndexedDB.</p>`;
+        return;
+      }
+      host.innerHTML = items.map((item) => `
+        <div class="sk-row" style="justify-content:space-between;gap:4px;padding:4px 6px;border:1px solid rgba(148,163,184,.18);border-radius:6px;background:rgba(15,23,42,.55);">
+          <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+            <span style="width:12px;height:12px;border-radius:3px;background:linear-gradient(135deg,${item.primary} 50%,${item.secondary} 50%);flex-shrink:0;"></span>
+            <div style="min-width:0;">
+              <div style="font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(item.name)}</div>
+              <div style="font-size:9.5px;color:#94a3b8;">${item.decalsCount} capa(s)</div>
+            </div>
+          </div>
+          <div class="sk-row" style="gap:3px;flex-shrink:0;">
+            <button type="button" data-recent-open="${item.id}" class="sk-btn sk-btn-sm" style="padding:2px 6px;font-size:9.5px;" title="Reabrir diseño completo">Reabrir</button>
+            <button type="button" data-recent-reuse="${item.id}" class="sk-btn sk-btn-sm" style="padding:2px 6px;font-size:9.5px;" title="Reutilizar colores y logos en el coche actual">Reutilizar</button>
+          </div>
+        </div>
+      `).join("");
+
+      host.querySelectorAll<HTMLButtonElement>("[data-recent-open]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const found = items.find((i) => i.id === btn.dataset.recentOpen);
+          if (!found) return;
+          pushUndoSnapshot();
+          Object.assign(state, JSON.parse(JSON.stringify(found.state)));
+          render();
+          setStatus(`Reabierta skin "${found.name}".`, "ok");
+        });
+      });
+      host.querySelectorAll<HTMLButtonElement>("[data-recent-reuse]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const found = items.find((i) => i.id === btn.dataset.recentReuse);
+          if (!found) return;
+          pushUndoSnapshot();
+          state.colors = { ...found.state.colors };
+          const clonedDecals = (found.state.decals || []).map((d, i) => ({ ...d, id: `reuse-${Date.now()}-${i}` }));
+          state.decals = [...state.decals, ...clonedDecals];
+          render();
+          setStatus(`Reutilizados colores y ${clonedDecals.length} logo(s) de "${found.name}".`, "ok");
+        });
+      });
+    } catch {
+      host.innerHTML = `<p class="sk-help" style="margin:0;">IndexedDB no disponible en este navegador.</p>`;
+    }
+  }
+
+  byId<HTMLButtonElement>("skSaveRecentSkinBtn")?.addEventListener("click", () => {
+    void saveCurrentToRecentSkins();
+  });
+  void renderRecentSkinsList();
+
   byId<HTMLButtonElement>("skPatExportJsonBtn")?.addEventListener("click", () => {
     const payload = {
       schema: "mmt-patterns-feedback-v1",
@@ -1724,12 +1929,16 @@ export function initSkinsStudio(): void {
         <label class="sk-label">Y (${Math.round(decal.y * 100)}%)<input id="skDecY" type="range" min="2" max="98" value="${Math.round(decal.y * 100)}" /></label>
         <label class="sk-label">Escala (${scaleUiPct}%)<input id="skDecScale" type="range" min="10" max="300" step="2" value="${scaleUiPct}" /></label>
         <label class="sk-label">Rotación (${Math.round(decal.rotation)}°)<input id="skDecRot" type="range" min="-180" max="180" value="${Math.round(decal.rotation)}" /></label>
+        <label class="sk-label" style="grid-column:1 / -1;">Opacidad (${Math.round(decal.opacity * 100)}%)<input id="skDecOpacity" type="range" min="10" max="100" step="2" value="${Math.round(decal.opacity * 100)}" /></label>
       </div>
       <div class="sk-finish-grid" style="margin-top:4px;">
         <button type="button" id="skDecRotM90" class="sk-btn sk-btn-sm" title="Rotar -90°">↺ -90°</button>
         <button type="button" id="skDecRotP90" class="sk-btn sk-btn-sm" title="Rotar +90°">↻ +90°</button>
         <button type="button" id="skDecRot180" class="sk-btn sk-btn-sm" title="Girar 180°">⇅ 180°</button>
-        <button type="button" id="skDecFlipBtn" class="sk-btn sk-btn-sm" title="Espejar horizontalmente">⇄ Espejar</button>
+        <button type="button" id="skDecFlipBtn" class="sk-btn sk-btn-sm" title="Espejar horizontalmente">⇄ Espejo H</button>
+        <button type="button" id="skDecFlipVBtn" class="sk-btn sk-btn-sm" title="Espejar verticalmente">⇵ Espejo V</button>
+        <button type="button" id="skDecUpBtn" class="sk-btn sk-btn-sm" title="Subir orden de capa">▲ Subir</button>
+        <button type="button" id="skDecDownBtn" class="sk-btn sk-btn-sm" title="Bajar orden de capa">▼ Bajar</button>
         <button type="button" id="skDecCenterBtn" class="sk-btn sk-btn-sm" title="Centrar en su zona UV">⌖ Centrar</button>
         <button type="button" id="skDecFitBtn" class="sk-btn sk-btn-sm" title="Auto-ajustar escala al 80% de la zona">⤢ Auto-Fit</button>
       </div>
@@ -1768,8 +1977,33 @@ export function initSkinsStudio(): void {
       commitDecalAdjust();
     });
     byId<HTMLButtonElement>("skDecFlipBtn")?.addEventListener("click", () => {
-      decal.mirrorX = !decal.mirrorX;
+      decal.flipX = !decal.flipX;
       commitDecalAdjust();
+    });
+    byId<HTMLButtonElement>("skDecFlipVBtn")?.addEventListener("click", () => {
+      decal.flipY = !decal.flipY;
+      commitDecalAdjust();
+    });
+    byId<HTMLInputElement>("skDecOpacity")?.addEventListener("input", (e) => {
+      decal.opacity = Math.max(0.1, Math.min(1, Number((e.currentTarget as HTMLInputElement).value) / 100));
+      scheduleRender();
+      glEngine.requestRender();
+    });
+    byId<HTMLButtonElement>("skDecUpBtn")?.addEventListener("click", () => {
+      const idx = state.decals.findIndex((d) => d.id === decal.id);
+      if (idx >= 0 && idx < state.decals.length - 1) {
+        [state.decals[idx], state.decals[idx + 1]] = [state.decals[idx + 1], state.decals[idx]];
+        renderDecalList();
+        commitDecalAdjust();
+      }
+    });
+    byId<HTMLButtonElement>("skDecDownBtn")?.addEventListener("click", () => {
+      const idx = state.decals.findIndex((d) => d.id === decal.id);
+      if (idx > 0) {
+        [state.decals[idx - 1], state.decals[idx]] = [state.decals[idx], state.decals[idx - 1]];
+        renderDecalList();
+        commitDecalAdjust();
+      }
     });
     byId<HTMLButtonElement>("skDecCenterBtn")?.addEventListener("click", () => {
       const hitZone = Object.values(state.zones).find(

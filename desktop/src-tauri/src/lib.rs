@@ -93,15 +93,25 @@ pub fn run() {
             register_mmtsync_protocol();
             let startup_args: Vec<String> = std::env::args().collect();
             let launched_by_deeplink = handle_cli_or_deep_link(app.handle(), &startup_args);
-            if startup_args.iter().any(|arg| arg == "--minimized") || launched_by_deeplink {
+            let rebuild_only = startup_args.iter().any(|arg| arg == "--rebuild-iracing");
+            if startup_args.iter().any(|arg| arg == "--minimized") || launched_by_deeplink || rebuild_only {
                 if let Some(window) = app.get_webview_window("main") {
                     let _ = window.hide();
                 }
+            }
+            if rebuild_only {
+                let handle = app.handle().clone();
+                tauri::async_runtime::spawn(async move {
+                    let _ = syncer::rebuild_from_iracing_files(&handle).await;
+                    handle.exit(0);
+                });
+                return Ok(());
             }
             if let Ok(current) = settings::load() {
                 let _ = apply_autostart(app.handle(), current.start_with_windows);
             }
             spawn_scheduler(app.handle().clone());
+            spawn_companion_scheduler(app.handle().clone());
             spawn_update_check(app.handle().clone());
             live::spawn(app.handle().clone());
             spawn_overlay_hotkeys(app.handle().clone());
@@ -165,6 +175,7 @@ pub fn run() {
             cleanup_old_ibt_files,
             redact_session_info,
             get_race_history,
+            rebuild_from_iracing_files,
             record_race_session,
             toggle_favorite_session,
             find_reference_hotlap,
@@ -191,6 +202,7 @@ fn install_tray(app: &AppHandle) -> tauri::Result<()> {
             &MenuItem::with_id(app, "open", "Abrir MMT Sync", true, None::<&str>)?,
             &MenuItem::with_id(app, "cycle_hud_mode", "Modo HUD: Pista / Replay / Oculto", true, None::<&str>)?,
             &MenuItem::with_id(app, "sync", "Sincronizar Setups Ahora", true, None::<&str>)?,
+            &MenuItem::with_id(app, "rebuild_iracing", "Recompilar desde archivos de iRacing", true, None::<&str>)?,
             &MenuItem::with_id(app, "check_updates", "Buscar Actualizaciones", true, None::<&str>)?,
             &MenuItem::with_id(app, "quit", "Salir", true, None::<&str>)?,
         ],
@@ -210,6 +222,12 @@ fn install_tray(app: &AppHandle) -> tauri::Result<()> {
                         }
                     }
                     let _ = app.emit("mmt-refresh", ());
+                });
+            }
+            "rebuild_iracing" => {
+                let app = app.clone();
+                tauri::async_runtime::spawn(async move {
+                    let _ = syncer::rebuild_from_iracing_files(&app).await;
                 });
             }
             "cycle_hud_mode" => {
@@ -281,6 +299,21 @@ fn spawn_scheduler(app: AppHandle) {
                     }
                     let _ = handle.emit("mmt-refresh", ());
                 });
+            }
+        })
+        .ok();
+}
+
+fn spawn_companion_scheduler(app: AppHandle) {
+    std::thread::Builder::new()
+        .name("mmt-companion-sync".into())
+        .spawn(move || {
+            std::thread::sleep(Duration::from_secs(5));
+            loop {
+                if app.state::<AppState>().token().is_ok() {
+                    syncer::spawn_companion_push(&app);
+                }
+                std::thread::sleep(Duration::from_secs(60));
             }
         })
         .ok();
@@ -1805,6 +1838,11 @@ async fn get_race_history() -> history::RaceHistoryResponse {
             streaks: history::StreakSummary::default(),
         },
     }
+}
+
+#[tauri::command]
+async fn rebuild_from_iracing_files(app: AppHandle) -> Result<serde_json::Value, String> {
+    syncer::rebuild_from_iracing_files(&app).await
 }
 
 #[tauri::command]

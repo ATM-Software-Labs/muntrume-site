@@ -613,6 +613,8 @@ const skinsSeoSchema = {
               <button type="button" id="skPatMutateBtn" class="sk-btn sk-btn-sm" style="padding:2px 6px;font-size:9.5px;" title="Mutar ángulos, cortes y pinstripes para crear una nueva receta real">Mutar ↻</button>
               <button type="button" id="skPatAnalyzeFolderBtn" class="sk-btn sk-btn-sm sk-btn-primary" style="padding:2px 6px;font-size:9.5px;" title="Escanea en local tu carpeta de .tga / .png / .psd para generar recetas vectoriales originales (sin copiar archivos)">Analizar Carpeta</button>
               <input id="skPatAnalyzeInput" type="file" multiple accept=".tga,.png,.psd,.webp,.jpg,.jpeg" class="sk-hidden" {...({ webkitdirectory: "" } as Record<string, string>)} />
+              <button type="button" id="skLoadRealPaintBtn" class="sk-btn sk-btn-sm" style="padding:2px 6px;font-size:9.5px;" title="Carga y previsualiza en 1:1 tus archivos reales de Documents\iRacing\paint (car_*.tga, car_spec_*.tga, car_num_*.tga, car_decal_*.tga)">Cargar .TGA Real</button>
+              <input id="skLoadRealPaintInput" type="file" multiple accept=".tga,.png,.webp,.jpg,.jpeg" class="sk-hidden" />
               <button type="button" id="skPatExportJsonBtn" class="sk-btn sk-btn-sm" style="padding:2px 6px;font-size:9.5px;" title="Exportar tus recetas personalizadas y favoritos en un paquete .JSON local">Export JSON</button>
               <label class="sk-btn sk-btn-sm" style="padding:2px 6px;font-size:9.5px;cursor:pointer;" title="Importar paquete .JSON de patrones reales de nueva temporada">
                 Import JSON
@@ -733,6 +735,7 @@ const skinsSeoSchema = {
               </div>
               <div class="sk-finish-grid">
                 <button type="button" id="skGen1VariantBtn" class="sk-btn sk-btn-sm" title="Nueva variación instantánea (0 cuota)">↻ Variación</button>
+                <button type="button" id="skRandomLiveryBtn" class="sk-btn sk-btn-sm" title="Combinación aleatoria de familia, paleta y acabado">🎲 Aleatorio</button>
                 <button type="button" id="skGen4VariantsBtn" class="sk-btn sk-btn-sm sk-btn-primary" title="Genera 4 variantes clicables">✦ 4 variantes</button>
                 <button type="button" id="skGen10VariantsBtn" class="sk-btn sk-btn-sm" title="Sorpréndeme con 10 propuestas (100 % local)">10 propuestas</button>
               </div>
@@ -809,6 +812,17 @@ const skinsSeoSchema = {
 
           <!-- Selected Layer Controls -->
           <div id="skDecalEditor"></div>
+
+          <details class="sk-accordion">
+            <summary>Mis últimas skins (IndexedDB) <span>▾</span></summary>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <div class="sk-row" style="gap:5px;justify-content:space-between;">
+                <span class="sk-help" style="margin:0;">Historial 100 % local en tu navegador.</span>
+                <button type="button" id="skSaveRecentSkinBtn" class="sk-btn sk-btn-sm sk-btn-primary">Guardar actual</button>
+              </div>
+              <div id="skRecentSkinsList" style="display:flex;flex-direction:column;gap:4px;max-height:180px;overflow:auto;"></div>
+            </div>
+          </details>
 
           <details class="sk-accordion">
             <summary>Assets MMT y Gráficos <span>▾</span></summary>

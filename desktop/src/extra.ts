@@ -6961,8 +6961,19 @@ async function runCompanionBidirectionalCycle(snapshot?: Snapshot): Promise<void
         ? state.remote_queue.filter((q: any) => q && q.status === "queued" && q.id)
         : [];
       if (queued.length > 0) {
-        const syncBtn = document.getElementById("syncBtn") as HTMLButtonElement | null;
-        if (syncBtn && !syncBtn.disabled) syncBtn.click();
+        const hasRebuild = queued.some((q: any) => q.action === "rebuild_iracing");
+        const hasSetup = queued.some((q: any) => q.action !== "rebuild_iracing");
+        if (hasRebuild) {
+          const { inTauri } = await import("./env");
+          if (inTauri()) {
+            const { invoke } = await import("@tauri-apps/api/core");
+            await invoke("rebuild_from_iracing_files").catch(() => {});
+          }
+        }
+        if (hasSetup) {
+          const syncBtn = document.getElementById("syncBtn") as HTMLButtonElement | null;
+          if (syncBtn && !syncBtn.disabled) syncBtn.click();
+        }
         await fetch(`${API}/api/desktop/companion/push`, {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${tk}` },

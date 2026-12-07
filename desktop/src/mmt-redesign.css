@@ -137,3 +137,49 @@ html.mmt-redesign:not(.overlay-mode) aside :is(section, .card, .panel) {
   padding: 6px !important;
   margin-bottom: 4px !important;
 }
+
+/* === PC Telemetry & Race Analysis Micro-Animations & Clean Grid === */
+@keyframes mmtPcPulse {
+  0% { box-shadow: 0 0 0 0 rgba(0, 230, 153, 0.5); }
+  70% { box-shadow: 0 0 0 7px rgba(0, 230, 153, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(0, 230, 153, 0); }
+}
+
+@keyframes mmtPcBarReveal {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.status-dot.is-live,
+.live-dot,
+.mmt-live-indicator {
+  animation: mmtPcPulse 2.2s infinite;
+}
+
+.card,
+.panel,
+.kpi-card {
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover,
+.kpi-card:hover {
+  border-color: rgba(0, 230, 153, 0.28);
+  transform: translateY(-1px);
+}
+
+.progress-fill,
+.bar-fill {
+  transform-origin: left center;
+  animation: mmtPcBarReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-dot.is-live,
+  .live-dot,
+  .mmt-live-indicator,
+  .progress-fill,
+  .bar-fill {
+    animation: none !important;
+  }
+}

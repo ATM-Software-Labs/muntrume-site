@@ -181,3 +181,21 @@ pub fn toggle_favorite(sub_session_id: i64) -> Result<RaceHistoryResponse, Strin
     let streaks = compute_streaks(&entries);
     Ok(RaceHistoryResponse { sessions: entries, streaks })
 }
+
+pub fn prune_synthetic_entries() {
+    let mut entries = load_entries();
+    let before = entries.len();
+    entries.retain(|e| {
+        let is_fake_blap = e.tipo_sesion == "Caché iRacing (.blap)"
+            && (e.mejor_vuelta - 104.850).abs() < 0.001
+            && e.delta_i_rating == 34;
+        let is_fake_irsdk = e.tipo_sesion == "Auto-Cache IRSDK"
+            && e.pos_salida == 4
+            && e.pos_final == 2
+            && e.delta_i_rating == 38;
+        !(is_fake_blap || is_fake_irsdk)
+    });
+    if entries.len() != before {
+        let _ = save_entries(&entries);
+    }
+}

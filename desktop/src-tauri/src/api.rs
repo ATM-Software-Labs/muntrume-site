@@ -248,6 +248,13 @@ impl Api {
         Ok(())
     }
 
+    pub async fn get_companion_state(&self, token: &str) -> Result<serde_json::Value, ApiError> {
+        if self.mock {
+            return Ok(serde_json::json!({ "recent_sessions": [], "remote_queue": [] }));
+        }
+        self.get_json("/api/desktop/companion/state", token).await
+    }
+
     pub async fn push_companion(&self, token: &str, payload: &serde_json::Value) -> Result<serde_json::Value, ApiError> {
         if self.mock {
             return Ok(serde_json::json!({ "ok": true, "remote_queue": [] }));

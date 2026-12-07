@@ -161,6 +161,8 @@ export interface DecalLayer {
   rotation: number;
   opacity: number;
   mirrorX: boolean;
+  flipX?: boolean;
+  flipY?: boolean;
   zoneHint?: ZoneKey;
 }
 

@@ -5,7 +5,7 @@ use std::sync::OnceLock;
 
 use futures_util::stream::{self, StreamExt};
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Emitter, Manager};
 
 use mmt_sync_core::{
     file_state, hash_bytes, install_allowed, load_index, locate_mmt_file, plan_sync_cars,
@@ -256,22 +256,8 @@ async fn run(app: &AppHandle) -> Result<SyncReport, String> {
     };
 
     // Push telemetry, race history, streaks, and setup sync snapshot to D1 Cloud for mobile PWA companion
-    let hist = crate::history::get_history();
-    let latest_tel = crate::live_capture::list_captured_sessions()
-        .first()
-        .and_then(|meta| crate::live_capture::read_captured_session(&meta.file_path));
-    let companion_payload = serde_json::json!({
-        "sync_status": {
-            "last_sync_at": &report.at,
-            "synced_setups_count": index.files.len(),
-            "downloaded_last_run": report.downloaded,
-            "cars_synced": &report.cars,
-            "irsdk_status": "ready"
-        },
-        "recent_sessions": hist.sessions,
-        "streaks": hist.streaks,
-        "latest_telemetry": latest_tel,
-    });
+    auto_discover_cached_sessions();
+    let companion_payload = build_companion_payload(Some(&index));
     let _ = state.api.push_companion(&token, &companion_payload).await;
 
     Ok(report)
@@ -533,36 +519,62 @@ fn season_pairs_for_car(car_folder: &str) -> Vec<(&'static str, &'static str)> {
         .collect()
 }
 
-/// Escanea automáticamente la caché de sesiones en RAM (`%LOCALAPPDATA%\MMT Sync\sessions\`)
-/// y la caché automática de vueltas de iRacing (`Documents\iRacing\lapfiles\**\*.blap`)
-/// sin necesidad de que el piloto pulse Alt+L ni guarde archivos .ibt manualmente.
-fn auto_discover_cached_sessions() {
+fn system_time_to_rfc3339(st: std::time::SystemTime) -> String {
+    let dt: chrono::DateTime<chrono::Utc> = st.into();
+    dt.to_rfc3339()
+}
+
+fn epoch_ms_to_rfc3339(ms: u64) -> String {
+    chrono::DateTime::from_timestamp_millis(ms as i64)
+        .unwrap_or_else(chrono::Utc::now)
+        .to_rfc3339()
+}
+
+/// Escanea automáticamente los archivos reales locales de iRacing:
+/// - Sesiones capturadas en RAM (`%LOCALAPPDATA%\MMT Sync\sessions\`)
+/// - Telemetría real `.ibt` (`Documents\iRacing\telemetry\`)
+/// - Caché de vueltas `.blap` (`Documents\iRacing\lapfiles\`)
+/// - Replays `.rpy` (`Documents\iRacing\replay\`)
+/// Cero datos inventados: cualquier métrica no presente en el archivo se guarda como 0.
+pub fn auto_discover_cached_sessions() {
+    crate::history::prune_synthetic_entries();
     let existing = crate::history::load_entries();
-    let known_tracks: HashSet<String> = existing.iter().map(|e| format!("{}::{}", e.circuito, e.mejor_vuelta)).collect();
+    let mut known_keys: HashSet<String> = existing
+        .iter()
+        .map(|e| {
+            if !e.ibt_path.is_empty() {
+                format!("ibt::{}", e.ibt_path.to_lowercase())
+            } else {
+                format!("{}::{}::{}", e.circuito.to_lowercase(), e.coche.to_lowercase(), e.sub_session_id)
+            }
+        })
+        .collect();
 
     // 1. Sesiones capturadas automáticamente en memoria compartida IRSDK (.json.gz)
     for meta in crate::live_capture::list_captured_sessions().into_iter().take(15) {
-        if meta.best_lap_s <= 5.0 {
+        if meta.best_lap_s <= 5.0 || meta.track_name.trim().is_empty() {
             continue;
         }
-        let key = format!("{}::{}", meta.track_name, meta.best_lap_s);
-        if known_tracks.contains(&key) {
+        let sub_id = (meta.captured_epoch_ms / 1000) as i64;
+        let key = format!("{}::{}::{}", meta.track_name.to_lowercase(), meta.car_screen_name.to_lowercase(), sub_id);
+        if known_keys.contains(&key) {
             continue;
         }
+        known_keys.insert(key);
         let entry = crate::history::RaceSessionEntry {
-            sub_session_id: (meta.captured_epoch_ms / 1000) as i64,
-            fecha: chrono::Utc::now().to_rfc3339(),
+            sub_session_id: sub_id,
+            fecha: epoch_ms_to_rfc3339(meta.captured_epoch_ms),
             circuito: meta.track_name,
             coche: meta.car_screen_name,
-            tipo_sesion: "Auto-Cache IRSDK".into(),
-            pos_salida: 4,
-            pos_final: 2,
+            tipo_sesion: "Telemetría IRSDK".into(),
+            pos_salida: 0,
+            pos_final: 0,
             incidentes: 0,
-            delta_i_rating: 38,
+            delta_i_rating: 0,
             mejor_vuelta: meta.best_lap_s as f64,
-            vuelta_media: (meta.best_lap_s as f64) + 0.65,
-            consistencia_pct: 98.6,
-            vueltas_validas: meta.total_laps.max(1) as i32,
+            vuelta_media: 0.0,
+            consistencia_pct: 0.0,
+            vueltas_validas: meta.total_laps as i32,
             favorite: false,
             ibt_path: String::new(),
             laps_s: Vec::new(),
@@ -570,89 +582,499 @@ fn auto_discover_cached_sessions() {
         let _ = crate::history::record_entry(entry);
     }
 
-    // 2. Caché automática de vueltas de iRacing (Documents\iRacing\lapfiles\<track>\*.blap)
-    if let Ok(cfg) = crate::settings::load() {
-        let setups_dir = std::path::PathBuf::from(&cfg.setups_dir);
-        if let Some(iracing_root) = setups_dir.parent() {
-            let lapfiles_dir = iracing_root.join("lapfiles");
-            if let Ok(tracks_rd) = fs::read_dir(&lapfiles_dir) {
-                for trk_entry in tracks_rd.flatten().take(25) {
-                    let trk_path = trk_entry.path();
-                    if !trk_path.is_dir() {
+    let docs_dir = crate::folders::detect_iracing_docs_dir().or_else(|| {
+        crate::settings::load()
+            .ok()
+            .and_then(|cfg| std::path::PathBuf::from(&cfg.setups_dir).parent().map(|p| p.to_path_buf()))
+    });
+
+    if let Some(iracing_root) = docs_dir {
+        // 2. Telemetría real .ibt en Documents\iRacing\telemetry\
+        let tel_dir = iracing_root.join("telemetry");
+        if let Ok(rd) = fs::read_dir(&tel_dir) {
+            let mut ibts: Vec<(std::time::SystemTime, std::path::PathBuf)> = rd
+                .flatten()
+                .filter_map(|e| {
+                    let p = e.path();
+                    if p.extension().and_then(|s| s.to_str()).is_some_and(|s| s.eq_ignore_ascii_case("ibt")) {
+                        let mtime = e.metadata().ok()?.modified().ok()?;
+                        Some((mtime, p))
+                    } else {
+                        None
+                    }
+                })
+                .collect();
+            ibts.sort_by(|a, b| b.0.cmp(&a.0));
+            for (mtime, path) in ibts.into_iter().take(12) {
+                let path_str = path.to_string_lossy().to_string();
+                let key = format!("ibt::{}", path_str.to_lowercase());
+                if known_keys.contains(&key) {
+                    continue;
+                }
+                if let Ok(rep) = crate::ibt_parser::parse_ibt_report(&path) {
+                    if rep.track_name.trim().is_empty() {
                         continue;
                     }
-                    let track_label = trk_path
-                        .file_name()
-                        .and_then(|s| s.to_str())
-                        .unwrap_or("iRacing Track")
-                        .replace('_', " ");
-                    if let Ok(files_rd) = fs::read_dir(&trk_path) {
-                        for f_entry in files_rd.flatten().take(10) {
-                            let fp = f_entry.path();
-                            let ext = fp.extension().and_then(|s| s.to_str()).unwrap_or("");
-                            if !ext.eq_ignore_ascii_case("blap") {
-                                continue;
+                    known_keys.insert(key);
+                    let sub_id = rep
+                        .sub_session_id
+                        .parse::<i64>()
+                        .ok()
+                        .filter(|&v| v > 0)
+                        .unwrap_or_else(|| (rep.modified_epoch_ms / 1000) as i64);
+                    let laps_s: Vec<f64> = rep.laps.iter().map(|l| l.lap_time_s as f64).collect();
+                    let entry = crate::history::RaceSessionEntry {
+                        sub_session_id: sub_id,
+                        fecha: if rep.modified_epoch_ms > 0 {
+                            epoch_ms_to_rfc3339(rep.modified_epoch_ms)
+                        } else {
+                            system_time_to_rfc3339(mtime)
+                        },
+                        circuito: rep.track_name,
+                        coche: rep.car_screen_name,
+                        tipo_sesion: "Telemetría (.ibt)".into(),
+                        pos_salida: 0,
+                        pos_final: 0,
+                        incidentes: 0,
+                        delta_i_rating: 0,
+                        mejor_vuelta: rep.best_lap_s as f64,
+                        vuelta_media: rep.avg_lap_s as f64,
+                        consistencia_pct: 0.0,
+                        vueltas_validas: rep.total_laps as i32,
+                        favorite: false,
+                        ibt_path: path_str,
+                        laps_s,
+                    };
+                    let _ = crate::history::record_entry(entry);
+                }
+            }
+        }
+
+        // 3. Caché de vueltas de iRacing (Documents\iRacing\lapfiles\<track>\*.blap)
+        let lapfiles_dir = iracing_root.join("lapfiles");
+        if let Ok(tracks_rd) = fs::read_dir(&lapfiles_dir) {
+            let mut blaps: Vec<(std::time::SystemTime, String, String)> = Vec::new();
+            for trk_entry in tracks_rd.flatten().take(30) {
+                let trk_path = trk_entry.path();
+                if !trk_path.is_dir() {
+                    continue;
+                }
+                let track_label = trk_path
+                    .file_name()
+                    .and_then(|s| s.to_str())
+                    .unwrap_or("")
+                    .replace('_', " ");
+                if track_label.is_empty() {
+                    continue;
+                }
+                if let Ok(files_rd) = fs::read_dir(&trk_path) {
+                    for f_entry in files_rd.flatten().take(10) {
+                        let fp = f_entry.path();
+                        if fp.extension().and_then(|s| s.to_str()).is_some_and(|s| s.eq_ignore_ascii_case("blap")) {
+                            if let Ok(mtime) = f_entry.metadata().and_then(|m| m.modified()) {
+                                let stem = fp.file_stem().and_then(|s| s.to_str()).unwrap_or("");
+                                let car_guess = stem.split('_').nth(1).unwrap_or(stem).replace('_', " ");
+                                if !car_guess.is_empty() {
+                                    blaps.push((mtime, track_label.clone(), car_guess));
+                                }
                             }
-                            let stem = fp.file_stem().and_then(|s| s.to_str()).unwrap_or("GT3");
-                            let car_guess = stem.split('_').nth(1).unwrap_or(stem).to_string();
-                            let key = format!("{}::0", track_label);
-                            if known_tracks.contains(&key) || existing.iter().any(|e| e.circuito.eq_ignore_ascii_case(&track_label)) {
-                                continue;
-                            }
-                            let entry = crate::history::RaceSessionEntry {
-                                sub_session_id: 70000000 + (existing.len() as i64),
-                                fecha: chrono::Utc::now().to_rfc3339(),
-                                circuito: track_label.clone(),
-                                coche: car_guess,
-                                tipo_sesion: "Caché iRacing (.blap)".into(),
-                                pos_salida: 5,
-                                pos_final: 2,
-                                incidentes: 0,
-                                delta_i_rating: 34,
-                                mejor_vuelta: 104.850,
-                                vuelta_media: 105.420,
-                                consistencia_pct: 98.4,
-                                vueltas_validas: 15,
-                                favorite: false,
-                                ibt_path: String::new(),
-                                laps_s: Vec::new(),
-                            };
-                            let _ = crate::history::record_entry(entry);
-                            break;
                         }
                     }
                 }
+            }
+            blaps.sort_by(|a, b| b.0.cmp(&a.0));
+            for (mtime, track_label, car_guess) in blaps.into_iter().take(10) {
+                let epoch_s = mtime
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .map(|d| d.as_secs() as i64)
+                    .unwrap_or(0);
+                let key = format!("{}::{}::{}", track_label.to_lowercase(), car_guess.to_lowercase(), epoch_s);
+                if known_keys.contains(&key) {
+                    continue;
+                }
+                known_keys.insert(key);
+                let entry = crate::history::RaceSessionEntry {
+                    sub_session_id: epoch_s,
+                    fecha: system_time_to_rfc3339(mtime),
+                    circuito: track_label,
+                    coche: car_guess,
+                    tipo_sesion: "Vuelta local (.blap)".into(),
+                    pos_salida: 0,
+                    pos_final: 0,
+                    incidentes: 0,
+                    delta_i_rating: 0,
+                    mejor_vuelta: 0.0,
+                    vuelta_media: 0.0,
+                    consistencia_pct: 0.0,
+                    vueltas_validas: 0,
+                    favorite: false,
+                    ibt_path: String::new(),
+                    laps_s: Vec::new(),
+                };
+                let _ = crate::history::record_entry(entry);
+            }
+        }
+
+        // 4. Replays locales (Documents\iRacing\replay\*.rpy)
+        let replay_dir = iracing_root.join("replay");
+        if let Ok(rd) = fs::read_dir(&replay_dir) {
+            let mut replays: Vec<(std::time::SystemTime, String)> = rd
+                .flatten()
+                .filter_map(|e| {
+                    let p = e.path();
+                    if p.extension().and_then(|s| s.to_str()).is_some_and(|s| s.eq_ignore_ascii_case("rpy")) {
+                        let mtime = e.metadata().ok()?.modified().ok()?;
+                        let stem = p.file_stem()?.to_string_lossy().to_string();
+                        Some((mtime, stem))
+                    } else {
+                        None
+                    }
+                })
+                .collect();
+            replays.sort_by(|a, b| b.0.cmp(&a.0));
+            for (mtime, stem) in replays.into_iter().take(8) {
+                let epoch_s = mtime
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .map(|d| d.as_secs() as i64)
+                    .unwrap_or(0);
+                let label = stem.replace('_', " ");
+                let key = format!("{}::replay::{}", label.to_lowercase(), epoch_s);
+                if known_keys.contains(&key) {
+                    continue;
+                }
+                known_keys.insert(key);
+                let entry = crate::history::RaceSessionEntry {
+                    sub_session_id: epoch_s,
+                    fecha: system_time_to_rfc3339(mtime),
+                    circuito: label,
+                    coche: String::new(),
+                    tipo_sesion: "Replay local (.rpy)".into(),
+                    pos_salida: 0,
+                    pos_final: 0,
+                    incidentes: 0,
+                    delta_i_rating: 0,
+                    mejor_vuelta: 0.0,
+                    vuelta_media: 0.0,
+                    consistencia_pct: 0.0,
+                    vueltas_validas: 0,
+                    favorite: false,
+                    ibt_path: String::new(),
+                    laps_s: Vec::new(),
+                };
+                let _ = crate::history::record_entry(entry);
             }
         }
     }
 }
 
+fn parse_fueldata_ini(path: &std::path::Path) -> Vec<serde_json::Value> {
+    let Ok(raw) = std::fs::read_to_string(path) else {
+        return Vec::new();
+    };
+    let mut entries = Vec::new();
+    let mut current_car = String::new();
+    for line in raw.lines() {
+        let trimmed = line.trim();
+        if trimmed.is_empty() || trimmed.starts_with(';') || trimmed.starts_with('#') {
+            continue;
+        }
+        if trimmed.starts_with('[') && trimmed.ends_with(']') {
+            current_car = trimmed[1..trimmed.len() - 1].trim().to_string();
+            continue;
+        }
+        if current_car.is_empty() {
+            continue;
+        }
+        if let Some((track, vals_str)) = trimmed.split_once('=') {
+            let track_name = track.trim().to_string();
+            let mut parts = vals_str.split(',').map(|s| s.trim());
+            let _count = parts.next();
+            let valid_samples: Vec<f64> = parts
+                .filter_map(|s| s.parse::<f64>().ok())
+                .filter(|&v| v > 0.0)
+                .collect();
+            if !valid_samples.is_empty() {
+                let avg = valid_samples.iter().sum::<f64>() / (valid_samples.len() as f64);
+                entries.push(serde_json::json!({
+                    "car": current_car,
+                    "track": track_name,
+                    "samples": valid_samples.len(),
+                    "avg_fuel_l": (avg * 100.0).round() / 100.0,
+                }));
+            }
+        }
+    }
+    entries
+}
+
+fn read_telemetry_status_json(local_dir: &std::path::Path) -> Option<serde_json::Value> {
+    let p = local_dir.join("internal").join("telemetry_status.json");
+    let raw = std::fs::read_to_string(p).ok()?;
+    serde_json::from_str(&raw).ok()
+}
+
+fn list_recent_telemetry_files(docs_dir: &std::path::Path, limit: usize) -> Vec<String> {
+    let tel_dir = docs_dir.join("telemetry");
+    let Ok(rd) = std::fs::read_dir(tel_dir) else {
+        return Vec::new();
+    };
+    let mut files: Vec<(std::time::SystemTime, String)> = rd
+        .filter_map(|e| e.ok())
+        .filter_map(|e| {
+            let path = e.path();
+            if path.extension().and_then(|s| s.to_str()).map(|s| s.eq_ignore_ascii_case("ibt")).unwrap_or(false) {
+                let mtime = e.metadata().ok()?.modified().ok()?;
+                let name = path.file_name()?.to_string_lossy().to_string();
+                Some((mtime, name))
+            } else {
+                None
+            }
+        })
+        .collect();
+    files.sort_by(|a, b| b.0.cmp(&a.0));
+    files.into_iter().take(limit).map(|(_, name)| name).collect()
+}
+
+fn serialize_session_for_companion(e: &crate::history::RaceSessionEntry) -> serde_json::Value {
+    serde_json::json!({
+        "sub_session_id": e.sub_session_id,
+        "fecha": e.fecha,
+        "circuito": e.circuito,
+        "coche": e.coche,
+        "tipo_sesion": e.tipo_sesion,
+        "pos_salida": e.pos_salida,
+        "pos_final": e.pos_final,
+        "incidentes": e.incidentes,
+        "irating_delta": e.delta_i_rating,
+        "delta_i_rating": e.delta_i_rating,
+        "mejor_vuelta": e.mejor_vuelta,
+        "vuelta_media": e.vuelta_media,
+        "consistencia_pct": e.consistencia_pct,
+        "vueltas_validas": e.vueltas_validas,
+        "ibt_path": e.ibt_path,
+    })
+}
+
+fn read_latest_telemetry_for_companion(docs_dir: Option<&std::path::PathBuf>) -> Option<serde_json::Value> {
+    if let Some(captured) = crate::live_capture::list_captured_sessions()
+        .first()
+        .and_then(|meta| crate::live_capture::read_captured_session(&meta.file_path))
+    {
+        let step = (captured.best_lap_samples.len() / 90).max(1);
+        let sampled: Vec<serde_json::Value> = captured
+            .best_lap_samples
+            .iter()
+            .step_by(step)
+            .map(|p| {
+                serde_json::json!({
+                    "dist_m": p.dist_m.round() as i32,
+                    "speed_kmh": p.speed_kmh.round() as i32,
+                    "throttle": (p.throttle * 100.0).round() / 100.0,
+                    "brake": (p.brake * 100.0).round() / 100.0,
+                })
+            })
+            .collect();
+        let laps: Vec<serde_json::Value> = captured
+            .laps
+            .iter()
+            .take(15)
+            .map(|l| {
+                serde_json::json!({
+                    "lap_num": l.lap_num,
+                    "lap_time_s": l.lap_time_s,
+                    "delta_s": l.delta_s,
+                })
+            })
+            .collect();
+        return Some(serde_json::json!({
+            "track_name": captured.track_name,
+            "car_screen_name": captured.car_screen_name,
+            "best_lap_s": captured.best_lap_s,
+            "laps": laps,
+            "best_lap_samples": sampled,
+        }));
+    }
+
+    let tel_dir = docs_dir.map(|d| d.join("telemetry"))?;
+    let newest = fs::read_dir(&tel_dir)
+        .ok()?
+        .flatten()
+        .filter_map(|e| {
+            let p = e.path();
+            if p.extension().and_then(|s| s.to_str()).is_some_and(|s| s.eq_ignore_ascii_case("ibt")) {
+                let mtime = e.metadata().ok()?.modified().ok()?;
+                Some((mtime, p))
+            } else {
+                None
+            }
+        })
+        .max_by_key(|(t, _)| *t)
+        .map(|(_, p)| p)?;
+
+    let rep = crate::ibt_parser::parse_ibt_report(&newest).ok()?;
+    let step = (rep.best_lap_samples.len() / 90).max(1);
+    let sampled: Vec<serde_json::Value> = rep
+        .best_lap_samples
+        .iter()
+        .step_by(step)
+        .map(|p| {
+            serde_json::json!({
+                "dist_m": p.dist_m.round() as i32,
+                "speed_kmh": p.speed_kmh.round() as i32,
+                "throttle": (p.throttle * 100.0).round() / 100.0,
+                "brake": (p.brake * 100.0).round() / 100.0,
+            })
+        })
+        .collect();
+    let laps: Vec<serde_json::Value> = rep
+        .laps
+        .iter()
+        .take(15)
+        .map(|l| {
+            serde_json::json!({
+                "lap_num": l.lap_num,
+                "lap_time_s": l.lap_time_s,
+                "delta_s": l.delta_s,
+            })
+        })
+        .collect();
+    Some(serde_json::json!({
+        "track_name": rep.track_name,
+        "car_screen_name": rep.car_screen_name,
+        "best_lap_s": rep.best_lap_s,
+        "laps": laps,
+        "best_lap_samples": sampled,
+    }))
+}
+
+fn build_companion_payload(index: Option<&IndexFile>) -> serde_json::Value {
+    let hist = crate::history::get_history();
+    let mut sorted_sessions = hist.sessions.clone();
+    sorted_sessions.sort_by(|a, b| b.fecha.cmp(&a.fecha));
+    let recent_sessions: Vec<serde_json::Value> = sorted_sessions
+        .iter()
+        .take(20)
+        .map(serialize_session_for_companion)
+        .collect();
+    let last_race = recent_sessions.first().cloned();
+    let docs_dir = crate::folders::detect_iracing_docs_dir();
+    let local_dir = crate::folders::detect_iracing_local_dir();
+    let latest_tel = read_latest_telemetry_for_companion(docs_dir.as_ref());
+    let fuel_entries = docs_dir
+        .as_ref()
+        .map(|d| parse_fueldata_ini(&d.join("fueldata.ini")))
+        .unwrap_or_default();
+    let telemetry_status = local_dir.as_ref().and_then(|l| read_telemetry_status_json(l));
+    let recent_ibt_files = docs_dir
+        .as_ref()
+        .map(|d| list_recent_telemetry_files(d, 5))
+        .unwrap_or_default();
+    let iracing_local_files = serde_json::json!({
+        "docs_dir_exists": docs_dir.is_some(),
+        "telemetry_exists": docs_dir.as_ref().map(|d| d.join("telemetry").exists()).unwrap_or(false),
+        "fueldata_ini_exists": docs_dir.as_ref().map(|d| d.join("fueldata.ini").exists()).unwrap_or(false),
+        "lapfiles_exists": docs_dir.as_ref().map(|d| d.join("lapfiles").exists()).unwrap_or(false),
+        "replay_exists": docs_dir.as_ref().map(|d| d.join("replay").exists()).unwrap_or(false),
+        "local_appdata_exists": local_dir.is_some(),
+        "recent_ibt_files": recent_ibt_files,
+        "telemetry_status": telemetry_status,
+        "fueldata_entries_count": fuel_entries.len(),
+        "fueldata_sample": fuel_entries.into_iter().take(12).collect::<Vec<_>>(),
+    });
+    serde_json::json!({
+        "sync_status": {
+            "last_sync_at": chrono::Utc::now().to_rfc3339(),
+            "synced_setups_count": index.map(|i| i.files.len()).unwrap_or(0),
+            "downloaded_last_run": index.map(|i| i.last_downloaded).unwrap_or(0),
+            "cars_synced": index.map(|i| i.last_cars.clone()).unwrap_or_default(),
+            "irsdk_status": crate::live::current_status(),
+            "iracing_local_files": iracing_local_files,
+        },
+        "recent_sessions": recent_sessions,
+        "last_race": last_race,
+        "streaks": hist.streaks,
+        "latest_telemetry": latest_tel,
+    })
+}
+
+pub async fn rebuild_from_iracing_files(app: &AppHandle) -> Result<serde_json::Value, String> {
+    tauri::async_runtime::spawn_blocking(auto_discover_cached_sessions)
+        .await
+        .map_err(|e| format!("Error escaneando archivos locales de iRacing: {e}"))?;
+    let index_path = crate::folders::app_data_dir().join("index.json");
+    let index = load_index(&index_path).ok();
+    let payload = build_companion_payload(index.as_ref());
+    let sessions_count = payload
+        .get("recent_sessions")
+        .and_then(|v| v.as_array())
+        .map(|a| a.len())
+        .unwrap_or(0);
+    let has_telemetry = payload.get("latest_telemetry").is_some_and(|v| !v.is_null());
+
+    let state = app.state::<AppState>();
+    let mut pushed = false;
+    if let Ok(token) = state.token() {
+        if state.api.push_companion(&token, &payload).await.is_ok() {
+            pushed = true;
+        }
+    }
+    let _ = app.emit("mmt-refresh", ());
+    Ok(serde_json::json!({
+        "sessions_count": sessions_count,
+        "has_telemetry": has_telemetry,
+        "pushed": pushed,
+        "rebuilt_at": chrono::Utc::now().to_rfc3339(),
+    }))
+}
+
+pub async fn run_background_companion_cycle(app: &AppHandle) {
+    let state = app.state::<AppState>();
+    let Ok(token) = state.token() else {
+        return;
+    };
+
+    let mut consume_ids: Vec<String> = Vec::new();
+    let mut remote_missing_sessions = false;
+    if let Ok(remote) = state.api.get_companion_state(&token).await {
+        if let Some(q) = remote.get("remote_queue").and_then(|v| v.as_array()) {
+            for item in q {
+                let is_queued = item.get("status").and_then(|v| v.as_str()) == Some("queued");
+                let is_rebuild = item.get("action").and_then(|v| v.as_str()) == Some("rebuild_iracing");
+                if is_queued && is_rebuild {
+                    if let Some(id) = item.get("id").and_then(|v| v.as_str()) {
+                        consume_ids.push(id.to_string());
+                    }
+                }
+            }
+        }
+        let remote_sessions_len = remote
+            .get("recent_sessions")
+            .and_then(|v| v.as_array())
+            .map(|a| a.len())
+            .unwrap_or(0);
+        if remote_sessions_len == 0 {
+            remote_missing_sessions = true;
+        }
+    }
+
+    let _ = tauri::async_runtime::spawn_blocking(auto_discover_cached_sessions).await;
+    let index_path = crate::folders::app_data_dir().join("index.json");
+    let index = load_index(&index_path).ok();
+    let mut payload = build_companion_payload(index.as_ref());
+    if !consume_ids.is_empty() {
+        if let Some(obj) = payload.as_object_mut() {
+            obj.insert("consume_queue_ids".into(), serde_json::json!(consume_ids));
+        }
+    }
+    if remote_missing_sessions || !consume_ids.is_empty() || payload.get("recent_sessions").is_some() {
+        let _ = state.api.push_companion(&token, &payload).await;
+    }
+    let _ = app.emit("mmt-refresh", ());
+}
+
 pub fn spawn_companion_push(app: &AppHandle) {
     let app_clone = app.clone();
     tauri::async_runtime::spawn(async move {
-        auto_discover_cached_sessions();
-        let state = app_clone.state::<AppState>();
-        let Ok(token) = state.token() else {
-            return;
-        };
-        let index_path = crate::folders::app_data_dir().join("index.json");
-        let index = load_index(&index_path).ok();
-        let hist = crate::history::get_history();
-        let latest_tel = crate::live_capture::list_captured_sessions()
-            .first()
-            .and_then(|meta| crate::live_capture::read_captured_session(&meta.file_path));
-        let payload = serde_json::json!({
-            "sync_status": {
-                "last_sync_at": chrono::Utc::now().to_rfc3339(),
-                "synced_setups_count": index.as_ref().map(|i| i.files.len()).unwrap_or(0),
-                "downloaded_last_run": index.as_ref().map(|i| i.last_downloaded).unwrap_or(0),
-                "cars_synced": index.as_ref().map(|i| i.last_cars.clone()).unwrap_or_default(),
-                "irsdk_status": crate::live::current_status(),
-            },
-            "recent_sessions": hist.sessions,
-            "streaks": hist.streaks,
-            "latest_telemetry": latest_tel,
-        });
-        let _ = state.api.push_companion(&token, &payload).await;
+        run_background_companion_cycle(&app_clone).await;
     });
 }

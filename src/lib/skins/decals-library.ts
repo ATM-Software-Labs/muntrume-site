@@ -15,6 +15,20 @@ export const TEAM_DECALS: LibraryDecalItem[] = [
   { id: "mmt-mono-white", label: "Monograma Blanco", group: "team", src: "/assets/skins/team/muntrume-mono-white.svg", defaultScale: 0.06 },
   { id: "mmt-monogram-mtm", label: "Monograma MTM", group: "team", src: "/assets/skins/team/muntrume-monogram-mtm.svg", defaultScale: 0.065 },
   { id: "mmt-telemetry-badge", label: "Badge Telemetría MMT", group: "team", src: "/assets/skins/team/muntrume-telemetry-badge.svg", defaultScale: 0.08 },
+  {
+    id: "mmt-atm-software-labs",
+    label: "ATM Software Labs",
+    group: "team",
+    src: "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 96"><rect width="420" height="96" rx="14" fill="#0b1120"/><rect x="4" y="4" width="412" height="88" rx="11" fill="none" stroke="#38bdf8" stroke-width="3"/><text x="210" y="47" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="34" font-weight="900" fill="#ffffff" letter-spacing="4">ATM</text><text x="210" y="75" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#38bdf8" letter-spacing="3">SOFTWARE LABS</text></svg>'),
+    defaultScale: 0.11,
+  },
+  {
+    id: "mmt-etoro-clean",
+    label: "eToro",
+    group: "team",
+    src: "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96"><rect width="320" height="96" rx="16" fill="#0d1b12"/><text x="160" y="64" text-anchor="middle" font-family="Arial,sans-serif" font-size="52" font-weight="800" fill="#10b981" letter-spacing="1">eToro</text></svg>'),
+    defaultScale: 0.1,
+  },
 ];
 
 // Manual series, sim-platform & class decals served cleanly from Cloudflare Worker (outside GitHub, zero auto-insert).

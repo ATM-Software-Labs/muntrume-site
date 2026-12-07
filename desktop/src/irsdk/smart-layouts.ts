@@ -79,7 +79,7 @@ export const DEFAULT_WIDGET_CONFIGS: Record<OverlayWidgetId, WidgetLayoutConfig>
   relative: { visible: true, x: 16, y: 560, scale: 1.0, opacity: 0.95 },
   // Bottom-center: Hardware-accelerated Pedals
   pedals: { visible: true, x: 580, y: 820, scale: 1.0, opacity: 0.95 },
-  // Center-low / Steering area: 360Â° Radar
+  // Center-low / Steering area: 360° Radar
   radar: { visible: true, x: 860, y: 780, scale: 1.0, opacity: 0.95 },
   // Center-high / Windshield: DigiFlag
   digiflag: { visible: true, x: 860, y: 40, scale: 1.1, opacity: 1.0 },
@@ -129,7 +129,7 @@ export function createDefaultProfile(category: DisciplineCategory, session: Sess
 
   return {
     id: profileId,
-    name: `${category.toUpperCase()} Â· ${session.toUpperCase()}`,
+    name: `${category.toUpperCase()} · ${session.toUpperCase()}`,
     category,
     session,
     widgets,
