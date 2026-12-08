@@ -38,7 +38,7 @@ for (const key of POCKET_BRANDS) {
         window.location.replace("https://app.muntru.me/" + window.location.search + window.location.hash);
       }
     </script>
-    <meta name="description" content="MMT Companion: telemetría real de iRacing y sincronización directa desde tu PC con Muntrume Motorsport." />
+    <meta name="description" content="MMT Companion: telemetría real y sesiones de iRacing sin datos inventados. Conectado con MMT Sync PC." />
     <meta name="theme-color" content="#06080c" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -49,484 +49,285 @@ for (const key of POCKET_BRANDS) {
     <style is:global>
       :root {
         --bg: #06080c;
-        --surface: rgba(13, 18, 26, 0.86);
-        --surface-hi: rgba(18, 25, 36, 0.94);
+        --surface: rgba(14, 19, 28, 0.86);
+        --surface-2: rgba(20, 27, 40, 0.9);
         --line: rgba(255, 255, 255, 0.08);
-        --line-hi: rgba(0, 230, 153, 0.34);
+        --line-hi: rgba(0, 230, 153, 0.36);
         --text: #f8fafc;
         --muted: #94a3b8;
         --accent: #00e699;
         --accent-ink: #03150e;
-        --danger: #f87171;
+        --danger: #ef4444;
         --mono: ui-monospace, "JetBrains Mono", Consolas, monospace;
         --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-        --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+        --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
       }
-
       * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
       html, body {
-        margin: 0;
-        padding: 0;
-        min-height: 100%;
-        background:
-          radial-gradient(ellipse 70% 40% at 50% -10%, rgba(0, 230, 153, 0.12), transparent 70%),
-          radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.06), transparent 45%),
-          var(--bg);
-        color: var(--text);
+        margin: 0; padding: 0; min-height: 100%; background: var(--bg); color: var(--text);
         font-family: var(--sans);
-        font-variant-numeric: tabular-nums;
-        -webkit-font-smoothing: antialiased;
+        background-image:
+          radial-gradient(ellipse 80% 40% at 50% -10%, rgba(0, 230, 153, 0.12), transparent 65%),
+          radial-gradient(ellipse 50% 35% at 100% 20%, rgba(56, 189, 248, 0.05), transparent 60%);
+        background-attachment: fixed;
       }
+      .shell {
+        width: 100%; max-width: 960px; margin: 0 auto;
+        padding: calc(16px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom));
+        display: grid; gap: 18px;
+      }
+      @media (min-width: 900px) {
+        .shell { padding: 28px 28px 56px; gap: 22px; }
+      }
+      .topbar {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+        padding: 4px 2px;
+      }
+      .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
+      .brand img { width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--line); background: #090b0f; flex-shrink: 0; }
+      .brand-txt strong { display: block; font-size: 14px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.05; }
+      .brand-txt strong span { color: var(--accent); }
+      .brand-txt small { display: block; font: 600 10px/1 var(--mono); color: var(--muted); letter-spacing: 0.06em; margin-top: 2px; }
 
-      [hidden] { display: none !important; }
+      .banner {
+        padding: 10px 14px; border-radius: 12px; font-size: 12.5px; font-weight: 600;
+        background: rgba(0, 230, 153, 0.12); border: 1px solid rgba(0, 230, 153, 0.35); color: #34d399;
+        animation: mmtReveal 0.35s var(--ease-out) both;
+      }
+      .banner.is-err { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.35); color: #fca5a5; }
 
-      .mmt-shell {
-        width: 100%;
-        max-width: 980px;
-        margin: 0 auto;
-        padding: calc(14px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom));
-        display: grid;
-        gap: 18px;
-      }
-
-      /* Topbar */
-      .mmt-nav {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        padding: 10px 14px;
-        border-radius: 16px;
-        background: rgba(11, 15, 22, 0.78);
-        border: 1px solid var(--line);
-        backdrop-filter: blur(16px);
-      }
-      .mmt-brand {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        text-decoration: none;
-        color: var(--text);
-        min-width: 0;
-      }
-      .mmt-brand img {
-        width: 24px;
-        height: 24px;
-        max-width: 24px;
-        max-height: 24px;
-        border-radius: 6px;
-        flex-shrink: 0;
-        display: block;
-      }
-      .mmt-brand-title {
-        font-size: 13.5px;
-        font-weight: 800;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        white-space: nowrap;
-      }
-      .mmt-brand-title span { color: var(--accent); }
-      .mmt-nav-actions {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        flex-wrap: wrap;
-        justify-content: flex-end;
-      }
-
-      /* Buttons */
-      .mmt-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        height: 34px;
-        padding: 0 13px;
-        border-radius: 10px;
-        border: 1px solid var(--line);
-        background: rgba(255, 255, 255, 0.04);
-        color: var(--text);
-        font: 600 12px/1 var(--sans);
-        text-decoration: none;
-        cursor: pointer;
-        transition: transform 0.2s var(--ease-spring), border-color 0.2s ease, background-color 0.2s ease;
-      }
-      .mmt-btn:hover, .mmt-btn:focus-visible {
-        transform: translateY(-1px);
-        border-color: var(--line-hi);
-        background: rgba(0, 230, 153, 0.08);
-        outline: none;
-      }
-      .mmt-btn:active { transform: translateY(0) scale(0.98); }
-      .mmt-btn-primary {
-        background: var(--accent);
-        border-color: var(--accent);
-        color: var(--accent-ink);
-        font-weight: 800;
-      }
-      .mmt-btn-primary:hover, .mmt-btn-primary:focus-visible {
-        background: #1bf0a7;
-        border-color: #1bf0a7;
-      }
-
-      /* Banner */
-      .mmt-banner {
-        padding: 10px 14px;
-        border-radius: 12px;
-        font-size: 12.5px;
-        font-weight: 600;
-        background: rgba(0, 230, 153, 0.1);
-        border: 1px solid rgba(0, 230, 153, 0.3);
-        color: #6ee7b7;
-        animation: mmtReveal 0.3s var(--ease-out) both;
-      }
-      .mmt-banner.is-err {
-        background: rgba(248, 113, 113, 0.1);
-        border-color: rgba(248, 113, 113, 0.32);
-        color: #fca5a5;
-      }
-
-      /* 3-Block Landing Cards with Spotlight */
-      .mmt-card {
-        position: relative;
-        overflow: hidden;
-        border-radius: 20px;
-        padding: 22px;
-        background: var(--surface);
-        border: 1px solid var(--line);
-        backdrop-filter: blur(16px);
-        display: grid;
-        gap: 16px;
+      /* Spotlight landing cards */
+      .card {
+        position: relative; overflow: hidden;
+        background: var(--surface); backdrop-filter: blur(16px);
+        border: 1px solid var(--line); border-radius: 20px;
+        padding: 20px; display: grid; gap: 14px;
         animation: mmtReveal 0.55s var(--ease-out) both;
-        transition: border-color 0.25s ease, transform 0.25s var(--ease-spring);
+        transition: border-color 0.25s ease, transform 0.25s var(--ease-out);
       }
-      .mmt-card::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        pointer-events: none;
-        opacity: 0;
-        background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(0, 230, 153, 0.11), transparent 65%);
+      .card::before {
+        content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+        background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(0, 230, 153, 0.11), transparent 60%);
         transition: opacity 0.3s ease;
       }
-      .mmt-card:hover::before { opacity: 1; }
-      .mmt-card:hover { border-color: rgba(0, 230, 153, 0.24); }
-      .mmt-card-1 { animation-delay: 0ms; }
-      .mmt-card-2 { animation-delay: 80ms; }
-      .mmt-card-3 { animation-delay: 160ms; }
+      @media (hover: hover) {
+        .card:hover::before { opacity: 1; }
+        .card:hover { border-color: rgba(0, 230, 153, 0.28); }
+      }
+      .card > * { position: relative; z-index: 1; }
+      .card:nth-of-type(1) { animation-delay: 0ms; }
+      .card:nth-of-type(2) { animation-delay: 80ms; }
+      .card:nth-of-type(3) { animation-delay: 160ms; }
+      @media (min-width: 900px) { .card { padding: 26px 28px; } }
 
-      .mmt-kicker {
-        font: 700 10.5px/1 var(--mono);
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        color: var(--accent);
-      }
-      .mmt-title {
-        margin: 0;
-        font-size: clamp(20px, 3vw, 26px);
-        font-weight: 800;
-        letter-spacing: -0.025em;
-        line-height: 1.15;
-      }
-      .mmt-sub {
-        margin: 0;
-        font-size: 13px;
-        color: var(--muted);
-        line-height: 1.5;
+      .card-hero {
+        background: linear-gradient(155deg, rgba(0, 230, 153, 0.08) 0%, var(--surface) 55%);
+        border-color: rgba(0, 230, 153, 0.22);
       }
 
-      /* Status Pill & Live Pulse */
-      .mmt-hero-top {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 14px;
-        flex-wrap: wrap;
-      }
-      .mmt-status-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 6px 12px;
-        border-radius: 999px;
-        border: 1px solid var(--line);
-        background: rgba(255, 255, 255, 0.03);
-        font: 700 11px/1 var(--mono);
-        color: var(--muted);
-        white-space: nowrap;
-      }
-      .mmt-status-pill.is-live {
-        border-color: var(--line-hi);
-        background: rgba(0, 230, 153, 0.12);
-        color: var(--accent);
-      }
-      .mmt-dot {
-        width: 8px;
-        height: 8px;
-        border-radius: 999px;
-        background: var(--muted);
-        flex-shrink: 0;
-      }
-      .mmt-status-pill.is-live .mmt-dot {
-        background: var(--accent);
-        animation: mmtLivePulse 2.1s infinite;
-      }
-      .mmt-actions-row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        align-items: center;
-      }
+      .kicker { font: 800 10.5px/1.1 var(--mono); letter-spacing: 0.11em; text-transform: uppercase; color: var(--accent); }
+      .h1 { margin: 0; font-size: clamp(20px, 3.2vw, 28px); font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; }
+      .h2 { margin: 0; font-size: clamp(18px, 2.4vw, 22px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+      .muted { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.45; }
 
-      /* Strict 22px Brand Logos */
-      .brand-ico {
-        width: 22px;
-        height: 22px;
-        min-width: 22px;
-        max-width: 22px;
-        max-height: 22px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-        overflow: hidden;
+      .hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+      .status-pill {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 6px 12px; border-radius: 999px;
+        font: 700 11px/1 var(--mono); border: 1px solid var(--line);
+        background: rgba(9, 11, 15, 0.8); color: var(--muted);
       }
-      .brand-ico svg,
-      .brand-ico img,
-      .mmt-card svg {
-        width: 22px !important;
-        height: 22px !important;
-        max-width: 22px !important;
-        max-height: 22px !important;
-        flex-shrink: 0;
-        display: block;
-      }
+      .status-pill.is-live { border-color: var(--line-hi); background: rgba(0, 230, 153, 0.12); color: var(--accent); }
+      .pulse-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--muted); flex-shrink: 0; }
+      .pulse-dot.is-on { background: var(--accent); animation: mmtPulse 2.2s infinite; }
 
-      /* Block 2: Session Detail Metrics (only real non-empty metrics rendered) */
-      .mmt-session-head {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        min-width: 0;
-      }
-      .mmt-metrics {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-      }
-      .mmt-metric {
-        flex: 1 1 130px;
-        min-width: 120px;
-        padding: 12px 14px;
-        border-radius: 14px;
-        background: rgba(6, 8, 12, 0.72);
-        border: 1px solid var(--line);
-        animation: mmtSpringIn 0.35s var(--ease-spring) both;
-      }
-      .mmt-metric span {
-        display: block;
-        font: 700 10px/1 var(--mono);
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--muted);
-      }
-      .mmt-metric strong {
-        display: block;
-        margin-top: 6px;
-        font: 800 18px/1.1 var(--mono);
-        color: var(--text);
-        animation: mmtNumPop 0.32s var(--ease-out) both;
-      }
-      .mmt-metric strong.is-pos { color: var(--accent); }
-      .mmt-metric strong.is-neg { color: var(--danger); }
-
-      /* Fuel Strip (only shown when real fueldata.ini entries > 0 exist) */
-      .mmt-fuel-strip {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        padding-top: 4px;
-      }
-      .mmt-fuel-chip {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        padding: 6px 10px;
-        border-radius: 10px;
-        border: 1px solid rgba(0, 230, 153, 0.22);
-        background: rgba(0, 230, 153, 0.06);
-        font: 600 11.5px/1 var(--mono);
-        color: #d1fae5;
-      }
-      .mmt-fuel-chip strong { color: var(--accent); }
-
-      /* Block 3: Single-Column Compact History */
-      .mmt-list {
-        display: grid;
-        gap: 8px;
-      }
-      .mmt-row {
-        width: 100%;
-        text-align: left;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        padding: 12px 14px;
-        border-radius: 14px;
-        background: rgba(6, 8, 12, 0.65);
-        border: 1px solid var(--line);
-        color: var(--text);
-        animation: mmtReveal 0.35s var(--ease-out) both;
+      .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+        height: 38px; padding: 0 14px; border-radius: 11px;
+        border: 1px solid var(--line); background: var(--surface-2); color: var(--text);
+        font: 700 12.5px/1 var(--sans); cursor: pointer; text-decoration: none;
         transition: transform 0.2s var(--ease-spring), border-color 0.2s ease, background-color 0.2s ease;
       }
-      .mmt-row:hover, .mmt-row.is-selected {
-        transform: translateX(3px);
-        border-color: var(--line-hi);
-        background: rgba(0, 230, 153, 0.07);
+      .btn:hover, .btn:focus-visible { transform: translateY(-1px); border-color: var(--line-hi); outline: none; }
+      .btn:active { transform: scale(0.97); }
+      .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 800; }
+      .btn-primary:hover { background: #19f0a8; }
+
+      /* Strict 22px brand logo lock */
+      .brand-ico {
+        width: 22px; height: 22px; min-width: 22px; max-width: 22px; max-height: 22px;
+        display: inline-flex; align-items: center; justify-content: center;
+        flex-shrink: 0; overflow: hidden;
       }
-      .mmt-row-left {
-        display: flex;
-        align-items: center;
-        gap: 11px;
-        min-width: 0;
-      }
-      .mmt-row-text { min-width: 0; }
-      .mmt-row-text strong {
-        display: block;
-        font-size: 13.5px;
-        font-weight: 700;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      .mmt-row-text small {
-        display: block;
-        margin-top: 3px;
-        font-size: 11.5px;
-        color: var(--muted);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      .mmt-row-right {
-        text-align: right;
-        flex-shrink: 0;
-        font: 700 13px/1.2 var(--mono);
-        color: var(--accent);
-      }
-      .mmt-row-right small {
-        display: block;
-        margin-top: 2px;
-        font-size: 10.5px;
-        color: var(--muted);
+      .brand-ico svg, .brand-ico img {
+        width: 22px !important; height: 22px !important;
+        max-width: 22px !important; max-height: 22px !important;
+        display: block; flex-shrink: 0;
       }
 
-      /* Empty State */
-      .mmt-empty {
-        padding: 18px;
-        border-radius: 14px;
+      .session-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+      .session-head > div { min-width: 0; }
+
+      /* Dynamic metrics: only rendered when real values exist */
+      .metrics { display: flex; flex-wrap: wrap; gap: 10px; }
+      .metric {
+        min-width: 128px; flex: 1 1 130px; max-width: 240px;
+        padding: 12px 14px; border-radius: 14px;
+        background: rgba(6, 8, 12, 0.72); border: 1px solid var(--line);
+        transition: transform 0.22s var(--ease-spring), border-color 0.2s ease;
+      }
+      .metric:hover { transform: translateY(-1px); border-color: rgba(0, 230, 153, 0.3); }
+      .metric span { display: block; font: 700 10px/1 var(--mono); color: var(--muted); letter-spacing: 0.07em; text-transform: uppercase; }
+      .metric strong {
+        display: block; margin-top: 6px; font: 800 18px/1.1 var(--mono);
+        font-variant-numeric: tabular-nums; color: var(--text);
+        animation: mmtNumPop 0.32s var(--ease-spring) both;
+      }
+      .metric strong.is-accent { color: var(--accent); }
+      .metric strong.is-neg { color: var(--danger); }
+
+      .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+      .chip {
+        display: inline-flex; align-items: center; gap: 5px;
+        padding: 4px 9px; border-radius: 8px;
+        font: 600 10.5px/1 var(--mono);
+        border: 1px solid rgba(0, 230, 153, 0.28);
+        background: rgba(0, 230, 153, 0.08); color: #d1fae5;
+      }
+
+      /* Single-column compact history */
+      .history-list { display: grid; gap: 8px; }
+      .h-row {
+        width: 100%; text-align: left; cursor: pointer;
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        padding: 12px 14px; border-radius: 14px;
+        background: rgba(6, 8, 12, 0.72); border: 1px solid var(--line); color: var(--text);
+        animation: mmtReveal 0.38s var(--ease-out) both;
+        transition: transform 0.2s var(--ease-spring), border-color 0.2s ease, background-color 0.2s ease;
+      }
+      .h-row:hover, .h-row.is-active {
+        border-color: rgba(0, 230, 153, 0.42);
+        background: rgba(0, 230, 153, 0.06);
+        transform: translateX(3px);
+      }
+      .h-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+      .h-left > div { min-width: 0; }
+      .h-left strong { display: block; font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .h-left small { display: block; margin-top: 2px; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .h-right {
+        font: 700 13px/1 var(--mono); font-variant-numeric: tabular-nums;
+        color: var(--accent); flex-shrink: 0; text-align: right;
+      }
+      .h-right small { display: block; margin-top: 3px; font-size: 10.5px; color: var(--muted); font-family: var(--sans); font-weight: 500; }
+
+      .empty-box {
+        padding: 18px 16px; border-radius: 14px;
         border: 1px dashed rgba(255, 255, 255, 0.14);
         background: rgba(6, 8, 12, 0.45);
-        display: grid;
-        gap: 10px;
+        display: grid; gap: 10px;
       }
+      .spring-swap { animation: mmtSpringSwap 0.36s var(--ease-spring) both; }
+      [hidden] { display: none !important; }
 
       @keyframes mmtReveal {
         from { opacity: 0; transform: translateY(14px); }
         to { opacity: 1; transform: translateY(0); }
       }
-      @keyframes mmtSpringIn {
-        from { opacity: 0; transform: scale(0.97) translateY(6px); }
-        to { opacity: 1; transform: scale(1) translateY(0); }
+      @keyframes mmtSpringSwap {
+        from { opacity: 0; transform: translateY(6px) scale(0.99); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
       }
       @keyframes mmtNumPop {
         from { opacity: 0.35; transform: translateY(4px); }
         to { opacity: 1; transform: translateY(0); }
       }
-      @keyframes mmtLivePulse {
-        0% { box-shadow: 0 0 0 0 rgba(0, 230, 153, 0.65); }
+      @keyframes mmtPulse {
+        0% { box-shadow: 0 0 0 0 rgba(0, 230, 153, 0.55); }
         70% { box-shadow: 0 0 0 8px rgba(0, 230, 153, 0); }
         100% { box-shadow: 0 0 0 0 rgba(0, 230, 153, 0); }
       }
-
       @media (prefers-reduced-motion: reduce) {
-        .mmt-card, .mmt-row, .mmt-metric, .mmt-metric strong, .mmt-dot, .mmt-banner {
-          animation: none !important;
-          transition: none !important;
+        .card, .h-row, .metric strong, .pulse-dot.is-on, .spring-swap, .banner {
+          animation: none !important; transition: none !important;
         }
       }
     </style>
   </head>
   <body>
-    <div class="mmt-shell">
-      <header class="mmt-nav">
-        <a href="https://muntru.me/" class="mmt-brand">
-          <img src="/favicon.svg" alt="" width="24" height="24" />
-          <span class="mmt-brand-title">MMT <span>COMPANION</span></span>
+    <div class="shell">
+      <header class="topbar">
+        <a href="https://muntru.me/" class="brand" aria-label="Muntrume Motorsport">
+          <img src="/favicon.svg" alt="" width="26" height="26" />
+          <div class="brand-txt">
+            <strong>MMT <span>COMPANION</span></strong>
+            <small>app.muntru.me · v{appVersion}</small>
+          </div>
         </a>
-        <div class="mmt-nav-actions">
-          <button type="button" id="mBtnRefresh" class="mmt-btn" title="Actualizar datos reales">↻ Actualizar</button>
-          <button type="button" id="mBtnPickFiles" class="mmt-btn" title="Cargar fueldata.ini, telemetry_status.json, .ibt, .blap o .rpy">📄 Cargar archivo</button>
-          <a href="https://muntru.me/app/install/" class="mmt-btn mmt-btn-primary">⬇ MMT Sync PC</a>
+        <div id="mTopStatus" class="status-pill">
+          <span id="mStatusDot" class="pulse-dot"></span>
+          <span id="mStatusText">Sin datos aún</span>
         </div>
       </header>
 
-      <div id="mBanner" class="mmt-banner" hidden></div>
+      <div id="mBanner" class="banner" hidden></div>
 
       <!-- BLOQUE 1: HERO / ESTADO EN VIVO -->
-      <section class="mmt-card mmt-card-1" data-spotlight>
-        <div class="mmt-hero-top">
-          <div style="min-width:0">
-            <span class="mmt-kicker">ESTADO EN VIVO · iRACING</span>
-            <h1 id="mPilotName" class="mmt-title" style="margin-top:6px">Sin datos aún</h1>
-            <p id="mPilotSub" class="mmt-sub" style="margin-top:4px">Sincroniza con MMT Sync v{appVersion} en tu PC o carga archivos reales de iRacing.</p>
-          </div>
-          <div id="mStatusPill" class="mmt-status-pill">
-            <span class="mmt-dot"></span>
-            <span id="mStatusText">Sin datos aún</span>
+      <section class="card card-hero" id="b1Hero">
+        <div class="hero-top">
+          <div>
+            <span class="kicker">ESTADO EN VIVO · iRACING</span>
+            <h1 id="mPilotTitle" class="h1" style="margin-top:6px">Sin datos aún</h1>
+            <p id="mHeroSub" class="muted" style="margin-top:4px">Conecta MMT Sync en tu PC o carga un archivo local de iRacing para ver tus datos reales.</p>
           </div>
         </div>
-        <div id="mFuelStrip" class="mmt-fuel-strip" hidden></div>
-        <div class="mmt-actions-row">
-          <button type="button" id="mBtnPickFolder" class="mmt-btn">📁 Elegir carpeta iRacing</button>
-          <button type="button" id="mBtnRebuildPc" class="mmt-btn" hidden>↻ Recompilar en PC</button>
-          <button type="button" id="mBtnPushLocal" class="mmt-btn mmt-btn-primary" hidden>⬆ Subir al companion</button>
-          <a id="mLoginLink" href="https://muntru.me/login/?next=https://app.muntru.me/" class="mmt-btn" hidden>Iniciar sesión →</a>
+        <div id="mDetectedChips" class="chips" hidden></div>
+        <div class="actions">
+          <button type="button" id="mBtnRefresh" class="btn btn-primary">↻ Actualizar</button>
+          <button type="button" id="mPickFilesBtn" class="btn">📄 Cargar archivo local</button>
+          <button type="button" id="mPickFolderBtn" class="btn">📁 Carpeta iRacing</button>
+          <button type="button" id="mPushLocalBtn" class="btn" hidden>⬆ Subir al companion</button>
+          <a href="https://muntru.me/app/install/" class="btn">⬇ MMT Sync PC</a>
         </div>
         <input type="file" id="mLocalFilesInput" multiple accept=".ini,.json,.ibt,.blap,.rpy" hidden />
         <input type="file" id="mLocalFolderInput" multiple hidden />
       </section>
 
       <!-- BLOQUE 2: TARJETA ÚNICA DE ÚLTIMA SESIÓN REAL -->
-      <section class="mmt-card mmt-card-2" data-spotlight>
-        <span class="mmt-kicker">ÚLTIMA SESIÓN REAL</span>
-        <div id="mLastSessionBody"></div>
+      <section class="card" id="b2LastSession">
+        <span class="kicker">ÚLTIMA SESIÓN REAL</span>
+        <div id="mSessionBody">
+          <div class="empty-box">
+            <strong style="font-size:14px">Sin sesiones reales sincronizadas</strong>
+            <p class="muted">Abre MMT Sync en tu PC donde juegas a iRacing o carga manualmente <code>fueldata.ini</code>, <code>telemetry_status.json</code>, <code>.ibt</code>, <code>.blap</code> o <code>.rpy</code>.</p>
+          </div>
+        </div>
       </section>
 
       <!-- BLOQUE 3: HISTORIAL COMPACTO (UNA SOLA COLUMNA) -->
-      <section class="mmt-card mmt-card-3" data-spotlight>
-        <div class="mmt-hero-top" style="align-items:center">
-          <span class="mmt-kicker">HISTORIAL RECIENTE</span>
-          <small id="mHistoryCount" class="mmt-sub" style="font-family:var(--mono);font-size:11px"></small>
+      <section class="card" id="b3History">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <span class="kicker">HISTORIAL COMPACTO</span>
+          <small id="mHistoryCount" class="muted" style="font-family:var(--mono);font-size:11px"></small>
         </div>
-        <div id="mHistoryList" class="mmt-list"></div>
+        <div id="mHistoryList" class="history-list">
+          <p class="muted">Sin sesiones registradas todavía.</p>
+        </div>
       </section>
     </div>
 
-    <script type="application/json" id="mmtPocketBrandSvgs" set:html={JSON.stringify(brandSvgMap)}></script>
+    <script type="application/json" id="mmtBrandSvgs" set:html={JSON.stringify(brandSvgMap)}></script>
     <script is:inline>
       (() => {
         const API = "https://api.muntru.me";
-        const CACHE_KEY = "mmt_companion_real_v2";
+        const CACHE_KEY = "mmt_pocket_state_v1";
         let state = null;
         let selectedIdx = 0;
         let lastLocalParsed = null;
 
         let BRAND_SVGS = {};
-        try { BRAND_SVGS = JSON.parse(document.getElementById("mmtPocketBrandSvgs")?.textContent || "{}"); } catch {}
+        try { BRAND_SVGS = JSON.parse(document.getElementById("mmtBrandSvgs")?.textContent || "{}"); } catch {}
 
         const $ = (id) => document.getElementById(id);
         const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -556,32 +357,35 @@ for (const key of POCKET_BRANDS) {
           return `<span class="brand-ico"><svg viewBox="${a.viewBox}" width="22" height="22" style="width:22px;height:22px;max-width:22px;max-height:22px;display:block;flex-shrink:0" aria-hidden="true">${a.inner}</svg></span>`;
         }
 
-        function getTk() {
+        const getTk = () => {
           try {
             const t = localStorage.getItem("mrt_vault_token") || localStorage.getItem("mm_token") || "";
             if (t) return t;
             const m = document.cookie.match(/(?:^|;\s*)mm_sso_tk=([^;]*)/);
             return m ? decodeURIComponent(m[1]) : "";
           } catch { return ""; }
-        }
+        };
 
-        function numOrNull(v) {
+        const numOrNull = (v) => {
           if (v === null || v === undefined || v === "") return null;
           const n = Number(v);
           return Number.isFinite(n) ? n : null;
-        }
-        function posOrNull(v) {
+        };
+
+        const posOrNull = (v) => {
           const n = numOrNull(v);
           return n !== null && n > 0 ? n : null;
-        }
-        function fmtLap(s) {
+        };
+
+        const fmtLap = (s) => {
           const n = numOrNull(s);
           if (n === null || n <= 0) return "";
           const m = Math.floor(n / 60);
           const r = (n - m * 60).toFixed(3).padStart(6, "0");
           return m > 0 ? `${m}:${r}` : `${r}s`;
-        }
-        function fmtAgo(iso) {
+        };
+
+        const fmtAgo = (iso) => {
           if (!iso) return "";
           const d = Date.parse(iso);
           if (!Number.isFinite(d)) return "";
@@ -590,39 +394,25 @@ for (const key of POCKET_BRANDS) {
           if (m < 60) return `Hace ${m}m`;
           const h = Math.round(m / 60);
           return h < 24 ? `Hace ${h}h` : `Hace ${Math.round(h / 24)}d`;
-        }
-        function flash(msg, isErr) {
+        };
+
+        const flash = (msg, err) => {
           const b = $("mBanner");
           if (!b) return;
           b.textContent = msg;
-          b.className = isErr ? "mmt-banner is-err" : "mmt-banner";
+          b.className = err ? "banner is-err" : "banner";
           b.hidden = !msg;
           if (msg) setTimeout(() => { b.hidden = true; }, 3500);
-        }
+        };
 
-        function normSession(s) {
-          if (!s || typeof s !== "object") return null;
-          const circuito = String(s.circuito || s.track_name || s.trackName || "").trim();
-          if (!circuito) return null;
-          const best = numOrNull(s.mejor_vuelta ?? s.mejorVuelta);
-          const avg = numOrNull(s.vuelta_media ?? s.vueltaMedia);
-          const laps = numOrNull(s.vueltas_validas ?? s.vueltasValidas);
-          const cons = numOrNull(s.consistencia_pct ?? s.consistenciaPct);
-          return {
-            circuito,
-            coche: String(s.coche || s.car_screen_name || s.carScreenName || "").trim(),
-            tipo_sesion: String(s.tipo_sesion || s.tipoSesion || "").trim(),
-            fecha: String(s.fecha || "").trim(),
-            pos_salida: posOrNull(s.pos_salida ?? s.posSalida),
-            pos_final: posOrNull(s.pos_final ?? s.posFinal),
-            incidentes: numOrNull(s.incidentes),
-            irating_delta: numOrNull(s.irating_delta ?? s.delta_i_rating ?? s.deltaIRating ?? s.ir_delta),
-            mejor_vuelta: best !== null && best > 0 ? best : null,
-            vuelta_media: avg !== null && avg > 0 ? avg : null,
-            vueltas_validas: laps !== null && laps > 0 ? laps : null,
-            consistencia_pct: cons !== null && cons > 0 ? cons : null,
-          };
-        }
+        // Cursor spotlight effect on desktop cards
+        document.querySelectorAll(".card").forEach((card) => {
+          card.addEventListener("pointermove", (e) => {
+            const r = card.getBoundingClientRect();
+            card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+            card.style.setProperty("--my", `${e.clientY - r.top}px`);
+          });
+        });
 
         async function api(path, method, body) {
           const tk = getTk();
@@ -636,7 +426,7 @@ for (const key of POCKET_BRANDS) {
           });
           const ct = (r.headers.get("content-type") || "").toLowerCase();
           if (ct.includes("text/html") || ((r.status === 403 || r.status === 503) && !ct.includes("application/json"))) {
-            const err = new Error("Verificando seguridad de Cloudflare… usando datos locales.");
+            const err = new Error("Verificando seguridad de Cloudflare… usa caché local o carga archivos de iRacing.");
             err.code = "CF_CHALLENGE";
             throw err;
           }
@@ -650,165 +440,210 @@ for (const key of POCKET_BRANDS) {
           return d;
         }
 
-        function render() {
-          const tk = getTk();
+        function normSession(s) {
+          if (!s || typeof s !== "object") return null;
+          const circuito = s.circuito || s.track_name || s.trackName || "";
+          if (!circuito) return null;
+          const best = numOrNull(s.mejor_vuelta ?? s.mejorVuelta);
+          const avg = numOrNull(s.vuelta_media ?? s.vueltaMedia);
+          const laps = numOrNull(s.vueltas_validas ?? s.vueltasValidas);
+          const inc = numOrNull(s.incidentes);
+          const ir = numOrNull(s.irating_delta ?? s.delta_i_rating ?? s.deltaIRating ?? s.ir_delta);
+          return {
+            circuito,
+            coche: s.coche || s.car_screen_name || s.carScreenName || "",
+            tipo_sesion: s.tipo_sesion || s.tipoSesion || "",
+            fecha: s.fecha || "",
+            pos_salida: posOrNull(s.pos_salida ?? s.posSalida),
+            pos_final: posOrNull(s.pos_final ?? s.posFinal),
+            incidentes: inc,
+            irating_delta: ir,
+            mejor_vuelta: best !== null && best > 0 ? best : null,
+            vuelta_media: avg !== null && avg > 0 ? avg : null,
+            vueltas_validas: laps !== null && laps > 0 ? laps : null,
+          };
+        }
+
+        function findFuelForSession(session, fuelSample) {
+          if (!session || !Array.isArray(fuelSample) || !fuelSample.length) return null;
+          const trk = session.circuito.toLowerCase();
+          const match = fuelSample.find((f) => {
+            const ft = String(f.track || "").toLowerCase();
+            return ft && (trk.includes(ft) || ft.includes(trk));
+          });
+          const chosen = match || fuelSample[0];
+          const avg = numOrNull(chosen?.avg_fuel_l);
+          return avg !== null && avg > 0 ? chosen : null;
+        }
+
+        function render(animateSwap) {
           const p = state?.pilot || {};
           const pt = state?.playtime || {};
           const sync = state?.sync_status || {};
-          const lf = sync.iracing_local_files || {};
-          const sessions = (Array.isArray(state?.recent_sessions) ? state.recent_sessions : [])
-            .map(normSession)
-            .filter(Boolean);
+          const lf = sync?.iracing_local_files || {};
+          const fuelSample = Array.isArray(lf.fueldata_sample) ? lf.fueldata_sample : [];
+          const sessions = (Array.isArray(state?.recent_sessions) ? state.recent_sessions : []).map(normSession).filter(Boolean);
           if (selectedIdx >= sessions.length) selectedIdx = 0;
           const active = sessions[selectedIdx] || normSession(state?.last_race) || null;
 
-          // Bloque 1: Hero & Estado real
-          const isLive = Boolean(pt.live_now || String(sync.irsdk_status || "").toLowerCase() === "on_track");
-          const hasSync = Boolean(sync.last_sync_at || state?.updated_at);
-          const pill = $("mStatusPill");
-          const statusTxt = $("mStatusText");
-          if (pill && statusTxt) {
-            pill.className = isLive || hasSync ? "mmt-status-pill is-live" : "mmt-status-pill";
-            statusTxt.textContent = isLive
-              ? "En pista"
-              : hasSync
-                ? `PC Sync conectado · ${fmtAgo(sync.last_sync_at || state?.updated_at)}`
-                : "Sin datos aún";
+          // BLOQUE 1: Hero / Estado en vivo
+          const irsdk = String(sync?.irsdk_status || "").toLowerCase();
+          const isLive = Boolean(pt?.live_now || irsdk === "on_track" || irsdk === "connected");
+          const hasSync = Boolean(sync?.last_sync_at || state?.updated_at || sessions.length || fuelSample.length);
+
+          const statusPill = $("mTopStatus");
+          const statusDot = $("mStatusDot");
+          const statusText = $("mStatusText");
+          if (statusPill && statusDot && statusText) {
+            statusPill.className = isLive || hasSync ? "status-pill is-live" : "status-pill";
+            statusDot.className = isLive || hasSync ? "pulse-dot is-on" : "pulse-dot";
+            if (isLive) statusText.textContent = "En pista";
+            else if (hasSync) statusText.textContent = `PC Sync · ${fmtAgo(sync?.last_sync_at || state?.updated_at) || "Conectado"}`;
+            else statusText.textContent = "Sin datos aún";
           }
 
-          $("mPilotName").textContent = p.name
+          $("mPilotTitle").textContent = p.name
             ? `${p.name}${p.dorsal ? " " + p.dorsal : ""}`
-            : active?.coche
-              ? active.coche
+            : hasSync
+              ? "Sesión local de iRacing"
               : "Sin datos aún";
 
           const subParts = [];
-          if (state?.iracing_profile?.cust_id) subParts.push(`iRacing #${state.iracing_profile.cust_id}`);
-          if (sync.device_name) subParts.push(sync.device_name);
-          if (lf.telemetry_status) subParts.push("telemetry_status.json");
-          $("mPilotSub").textContent = subParts.length
+          if (sync?.device_name) subParts.push(sync.device_name);
+          if (sessions.length) subParts.push(`${sessions.length} ${sessions.length === 1 ? "sesión real" : "sesiones reales"}`);
+          if (fuelSample.length) subParts.push(`${fuelSample.length} registros fueldata.ini`);
+          $("mHeroSub").textContent = subParts.length
             ? subParts.join(" · ")
-            : "Instala MMT Sync en tu PC para sincronización automática o carga tus archivos locales de iRacing.";
+            : "Conecta MMT Sync en tu PC o carga un archivo local de iRacing para ver tus datos reales.";
 
-          if ($("mBtnRebuildPc")) $("mBtnRebuildPc").hidden = !tk;
-          if ($("mLoginLink")) $("mLoginLink").hidden = Boolean(tk);
-
-          // Combustible real (solo si hay entradas válidas > 0 de fueldata.ini)
-          const fuelStrip = $("mFuelStrip");
-          const fuelSample = Array.isArray(lf.fueldata_sample)
-            ? lf.fueldata_sample.filter((f) => Number(f.avg_fuel_l) > 0)
-            : [];
-          if (fuelStrip) {
-            if (fuelSample.length) {
-              fuelStrip.hidden = false;
-              fuelStrip.innerHTML = fuelSample.slice(0, 4).map((f) =>
-                `<span class="mmt-fuel-chip">${esc(f.track)} <strong>${Number(f.avg_fuel_l).toFixed(2)} L/v</strong></span>`
-              ).join("");
-            } else {
-              fuelStrip.hidden = true;
-              fuelStrip.innerHTML = "";
-            }
+          const detected = [];
+          if (lf.telemetry_exists) detected.push("telemetry/");
+          if (lf.fueldata_ini_exists) detected.push("fueldata.ini");
+          if (lf.lapfiles_exists) detected.push("lapfiles/");
+          if (lf.replay_exists) detected.push("replay/");
+          if (lf.telemetry_status) detected.push("telemetry_status.json");
+          const chipsEl = $("mDetectedChips");
+          if (chipsEl) {
+            chipsEl.hidden = detected.length === 0;
+            chipsEl.innerHTML = detected.map((d) => `<span class="chip">${esc(d)}</span>`).join("");
           }
 
-          // Bloque 2: Tarjeta única de Última Sesión Real (solo métricas reales con valor)
-          const lastBox = $("mLastSessionBody");
-          if (lastBox) {
+          // BLOQUE 2: Tarjeta única de Última Sesión Real (solo métricas reales existentes)
+          const bodyEl = $("mSessionBody");
+          if (bodyEl) {
             if (active) {
               const metrics = [];
               if (active.mejor_vuelta !== null) {
-                metrics.push({ label: "Mejor vuelta", val: fmtLap(active.mejor_vuelta), cls: "is-pos" });
+                metrics.push(`<div class="metric"><span>MEJOR VUELTA</span><strong class="is-accent">${esc(fmtLap(active.mejor_vuelta))}</strong></div>`);
               }
               if (active.vuelta_media !== null) {
-                metrics.push({ label: "Vuelta media", val: fmtLap(active.vuelta_media), cls: "" });
+                metrics.push(`<div class="metric"><span>VUELTA MEDIA</span><strong>${esc(fmtLap(active.vuelta_media))}</strong></div>`);
               }
               if (active.vueltas_validas !== null) {
-                metrics.push({ label: "Vueltas reales", val: String(active.vueltas_validas), cls: "" });
+                metrics.push(`<div class="metric"><span>VUELTAS REALES</span><strong>${esc(active.vueltas_validas)}</strong></div>`);
               }
               if (active.pos_final !== null) {
-                const posDelta = active.pos_salida !== null ? active.pos_salida - active.pos_final : null;
-                const posCls = posDelta !== null ? (posDelta > 0 ? "is-pos" : posDelta < 0 ? "is-neg" : "") : "";
-                const posVal = active.pos_salida !== null ? `P${active.pos_salida} → P${active.pos_final}` : `P${active.pos_final}`;
-                metrics.push({ label: "Posición oficial", val: posVal, cls: posCls });
+                const posStr = active.pos_salida !== null ? `P${active.pos_salida} → P${active.pos_final}` : `P${active.pos_final}`;
+                metrics.push(`<div class="metric"><span>POSICIÓN OFICIAL</span><strong>${esc(posStr)}</strong></div>`);
               }
               if (active.irating_delta !== null) {
-                const irCls = active.irating_delta > 0 ? "is-pos" : active.irating_delta < 0 ? "is-neg" : "";
-                metrics.push({ label: "iRating oficial", val: `${active.irating_delta > 0 ? "+" : ""}${active.irating_delta}`, cls: irCls });
+                const cls = active.irating_delta > 0 ? "is-accent" : active.irating_delta < 0 ? "is-neg" : "";
+                const irStr = active.irating_delta > 0 ? `+${active.irating_delta}` : `${active.irating_delta}`;
+                metrics.push(`<div class="metric"><span>iRATING OFICIAL</span><strong class="${cls}">${esc(irStr)}</strong></div>`);
               }
               if (active.incidentes !== null) {
-                metrics.push({ label: "Incidentes", val: `${active.incidentes}x`, cls: active.incidentes > 4 ? "is-neg" : "" });
+                metrics.push(`<div class="metric"><span>INCIDENTES</span><strong>${esc(active.incidentes)}x</strong></div>`);
               }
-              if (active.consistencia_pct !== null) {
-                metrics.push({ label: "Consistencia", val: `${active.consistencia_pct.toFixed(1)}%`, cls: "" });
+              const fuelMatch = findFuelForSession(active, fuelSample);
+              if (fuelMatch) {
+                metrics.push(`<div class="metric"><span>COMBUSTIBLE REAL</span><strong class="is-accent">${Number(fuelMatch.avg_fuel_l).toFixed(2)} L/v</strong></div>`);
               }
-
               const metaLine = [active.coche, active.tipo_sesion, fmtAgo(active.fecha)].filter(Boolean).join(" · ");
-              lastBox.innerHTML = `
-                <div class="mmt-session-head">
-                  ${brandSvgHtml(active.coche)}
-                  <div style="min-width:0">
-                    <h2 class="mmt-title" style="font-size:20px">${esc(active.circuito)}</h2>
-                    ${metaLine ? `<p class="mmt-sub" style="margin-top:3px">${esc(metaLine)}</p>` : ""}
+              bodyEl.innerHTML = `
+                <div class="${animateSwap ? "spring-swap" : ""}" style="display:grid;gap:14px">
+                  <div class="session-head">
+                    ${brandSvgHtml(active.coche)}
+                    <div>
+                      <h2 class="h2">${esc(active.circuito)}</h2>
+                      ${metaLine ? `<p class="muted" style="margin-top:3px">${esc(metaLine)}</p>` : ""}
+                    </div>
                   </div>
-                </div>
-                ${metrics.length ? `<div class="mmt-metrics" style="margin-top:14px">${metrics.map((m, i) =>
-                  `<div class="mmt-metric" style="animation-delay:${i * 45}ms"><span>${esc(m.label)}</span><strong class="${m.cls}">${esc(m.val)}</strong></div>`
-                ).join("")}</div>` : ""}
-              `;
+                  ${metrics.length ? `<div class="metrics">${metrics.join("")}</div>` : ""}
+                </div>`;
+            } else if (fuelSample.length) {
+              const f0 = fuelSample[0];
+              bodyEl.innerHTML = `
+                <div class="${animateSwap ? "spring-swap" : ""}" style="display:grid;gap:14px">
+                  <div class="session-head">
+                    ${brandSvgHtml(f0.car)}
+                    <div>
+                      <h2 class="h2">${esc(f0.track || "fueldata.ini")}</h2>
+                      <p class="muted" style="margin-top:3px">${esc(f0.car || "Consumo real de iRacing")} · ${esc(f0.samples)} muestras válidas</p>
+                    </div>
+                  </div>
+                  <div class="metrics">
+                    <div class="metric"><span>CONSUMO REAL</span><strong class="is-accent">${Number(f0.avg_fuel_l).toFixed(2)} L/v</strong></div>
+                    <div class="metric"><span>EST. 20 VUELTAS</span><strong>${(Number(f0.avg_fuel_l) * 20).toFixed(1)} L</strong></div>
+                  </div>
+                </div>`;
             } else {
-              lastBox.innerHTML = `
-                <div class="mmt-empty">
-                  <p class="mmt-sub">Todavía no hay sesiones reales sincronizadas desde tu PC.</p>
-                  <div class="mmt-actions-row">
-                    <a href="https://muntru.me/app/install/" class="mmt-btn mmt-btn-primary">⬇ Instalar MMT Sync en PC</a>
-                    <button type="button" class="mmt-btn" data-empty-pick>📄 Cargar archivos locales</button>
-                  </div>
-                </div>
-              `;
-              lastBox.querySelector("[data-empty-pick]")?.addEventListener("click", () => $("mLocalFilesInput")?.click());
+              bodyEl.innerHTML = `
+                <div class="empty-box">
+                  <strong style="font-size:14px">Sin sesiones reales sincronizadas</strong>
+                  <p class="muted">Abre MMT Sync en tu PC donde juegas a iRacing o carga manualmente <code>fueldata.ini</code>, <code>telemetry_status.json</code>, <code>.ibt</code>, <code>.blap</code> o <code>.rpy</code>.</p>
+                </div>`;
             }
           }
 
-          // Bloque 3: Historial compacto (1 columna, solo datos reales)
-          const histCount = $("mHistoryCount");
-          const histList = $("mHistoryList");
-          if (histCount) histCount.textContent = sessions.length ? `${sessions.length} ${sessions.length === 1 ? "sesión" : "sesiones"}` : "";
-          if (histList) {
+          // BLOQUE 3: Historial compacto (una sola columna)
+          const countEl = $("mHistoryCount");
+          const listEl = $("mHistoryList");
+          if (countEl) countEl.textContent = sessions.length ? `${sessions.length}` : "";
+          if (listEl) {
             if (sessions.length) {
-              histList.innerHTML = sessions.slice(0, 12).map((s, idx) => {
+              listEl.innerHTML = sessions.slice(0, 15).map((s, idx) => {
                 const sub = [s.coche, fmtAgo(s.fecha)].filter(Boolean).join(" · ");
                 const keyMetric = s.mejor_vuelta !== null
                   ? fmtLap(s.mejor_vuelta)
-                  : s.pos_final !== null
-                    ? `P${s.pos_final}`
-                    : s.vueltas_validas !== null
-                      ? `${s.vueltas_validas} v.`
-                      : "";
+                  : s.vueltas_validas !== null
+                    ? `${s.vueltas_validas} v.`
+                    : s.tipo_sesion || "";
                 const subMetric = s.irating_delta !== null
                   ? `iR ${s.irating_delta > 0 ? "+" : ""}${s.irating_delta}`
-                  : s.vueltas_validas !== null && s.mejor_vuelta !== null
-                    ? `${s.vueltas_validas} v.`
+                  : s.pos_final !== null
+                    ? `P${s.pos_final}`
                     : "";
-                return `
-                  <button type="button" class="mmt-row${idx === selectedIdx ? " is-selected" : ""}" data-sidx="${idx}" style="animation-delay:${idx * 35}ms">
-                    <div class="mmt-row-left">
-                      ${brandSvgHtml(s.coche)}
-                      <div class="mmt-row-text">
-                        <strong>${esc(s.circuito)}</strong>
-                        ${sub ? `<small>${esc(sub)}</small>` : ""}
-                      </div>
+                return `<button type="button" class="h-row${idx === selectedIdx ? " is-active" : ""}" data-sidx="${idx}" style="animation-delay:${idx * 35}ms">
+                  <div class="h-left">
+                    ${brandSvgHtml(s.coche)}
+                    <div>
+                      <strong>${esc(s.circuito)}</strong>
+                      ${sub ? `<small>${esc(sub)}</small>` : ""}
                     </div>
-                    ${keyMetric || subMetric ? `<div class="mmt-row-right">${esc(keyMetric)}${subMetric ? `<small>${esc(subMetric)}</small>` : ""}</div>` : ""}
-                  </button>
-                `;
+                  </div>
+                  <div class="h-right">${esc(keyMetric)}${subMetric ? `<small>${esc(subMetric)}</small>` : ""}</div>
+                </button>`;
               }).join("");
-              histList.querySelectorAll("[data-sidx]").forEach((btn) => {
+              listEl.querySelectorAll("[data-sidx]").forEach((btn) => {
                 btn.addEventListener("click", () => {
                   selectedIdx = Number(btn.getAttribute("data-sidx")) || 0;
-                  render();
+                  render(true);
                 });
               });
+            } else if (fuelSample.length) {
+              listEl.innerHTML = fuelSample.slice(0, 10).map((f, idx) => `
+                <div class="h-row" style="cursor:default;animation-delay:${idx * 35}ms">
+                  <div class="h-left">
+                    ${brandSvgHtml(f.car)}
+                    <div>
+                      <strong>${esc(f.track || "Circuito")}</strong>
+                      <small>${esc(f.car || "")} · ${esc(f.samples || 0)} vueltas reales</small>
+                    </div>
+                  </div>
+                  <div class="h-right">${Number(f.avg_fuel_l).toFixed(2)} L/v</div>
+                </div>`).join("");
             } else {
-              histList.innerHTML = `<p class="mmt-sub">Cuando ruedes en iRacing con MMT Sync o cargues tus archivos locales, tus sesiones reales aparecerán aquí.</p>`;
+              listEl.innerHTML = `<p class="muted">Sin sesiones registradas todavía.</p>`;
             }
           }
         }
@@ -816,19 +651,15 @@ for (const key of POCKET_BRANDS) {
         async function load(toast) {
           try {
             const cached = localStorage.getItem(CACHE_KEY);
-            if (cached && !state) { state = JSON.parse(cached); render(); }
+            if (cached && !state) { state = JSON.parse(cached); render(false); }
           } catch {}
-          if (!getTk()) {
-            render();
-            return;
-          }
+          if (!getTk()) { render(false); return; }
           try {
             state = await api("/api/desktop/companion/state", "GET");
             try { localStorage.setItem(CACHE_KEY, JSON.stringify(state)); } catch {}
-            render();
-            if (toast) flash("✓ Sincronizado con datos reales");
+            render(false);
+            if (toast) flash("✓ Sincronizado con tus datos reales");
           } catch (e) {
-            render();
             if (e && e.code === "CF_CHALLENGE") {
               if ($("mStatusText")) $("mStatusText").textContent = "Verificando Cloudflare…";
               if (toast) flash("Verificando seguridad de Cloudflare… usando datos locales");
@@ -836,26 +667,30 @@ for (const key of POCKET_BRANDS) {
               if ($("mStatusText")) $("mStatusText").textContent = "Sesión no iniciada";
               if (toast) flash("Sesión no iniciada", true);
             } else if (toast) {
-              flash(e.message || "Error de conexión", true);
+              flash(e.message || "Sin conexión con el servidor", true);
             }
           }
         }
 
-        function parseFueldataIni(raw) {
+        function parseFueldataIniText(raw) {
           const entries = [];
-          let car = "";
+          let currentCar = "";
           for (const line of String(raw || "").split(/\r?\n/)) {
-            const t = line.trim();
-            if (!t || t.startsWith(";") || t.startsWith("#")) continue;
-            if (t.startsWith("[") && t.endsWith("]")) { car = t.slice(1, -1).trim(); continue; }
-            if (!car) continue;
-            const eq = t.indexOf("=");
+            const trimmed = line.trim();
+            if (!trimmed || trimmed.startsWith(";") || trimmed.startsWith("#")) continue;
+            if (trimmed.startsWith("[") && trimmed.endsWith("]")) {
+              currentCar = trimmed.slice(1, -1).trim();
+              continue;
+            }
+            if (!currentCar) continue;
+            const eq = trimmed.indexOf("=");
             if (eq <= 0) continue;
-            const track = t.slice(0, eq).trim();
-            const vals = t.slice(eq + 1).split(",").slice(1).map((s) => Number(s.trim())).filter((v) => Number.isFinite(v) && v > 0);
-            if (vals.length) {
-              const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
-              entries.push({ car, track, samples: vals.length, avg_fuel_l: Math.round(avg * 100) / 100 });
+            const track = trimmed.slice(0, eq).trim();
+            const parts = trimmed.slice(eq + 1).split(",").map((s) => s.trim());
+            const samples = parts.slice(1).map(Number).filter((v) => Number.isFinite(v) && v > 0);
+            if (samples.length) {
+              const avg = samples.reduce((a, b) => a + b, 0) / samples.length;
+              entries.push({ car: currentCar, track, samples: samples.length, avg_fuel_l: Math.round(avg * 100) / 100 });
             }
           }
           return entries;
@@ -865,107 +700,105 @@ for (const key of POCKET_BRANDS) {
           const list = Array.from(files || []);
           if (!list.length) return;
           let fuelEntries = [];
-          let telStatus = null;
-          const ibts = [];
-          const localSessions = [];
+          let telemetryStatus = null;
+          const ibtFiles = [];
+          let hasBlap = false;
+          let hasRpy = false;
 
           for (const f of list) {
             const name = (f.name || "").toLowerCase();
             if (name === "fueldata.ini") {
-              try { fuelEntries = parseFueldataIni(await f.text()); } catch {}
+              try { fuelEntries = parseFueldataIniText(await f.text()); } catch {}
             } else if (name === "telemetry_status.json") {
-              try { telStatus = JSON.parse(await f.text()); } catch {}
-            } else if (name.endsWith(".ibt") || name.endsWith(".blap") || name.endsWith(".rpy")) {
-              if (name.endsWith(".ibt")) ibts.push(f.name);
-              const stem = f.name.replace(/\.(ibt|blap|rpy)$/i, "").replace(/_/g, " ");
-              localSessions.push({
-                circuito: stem,
-                coche: "",
-                tipo_sesion: name.endsWith(".ibt") ? "Telemetría (.ibt)" : name.endsWith(".blap") ? "Vuelta (.blap)" : "Replay (.rpy)",
-                fecha: f.lastModified ? new Date(f.lastModified).toISOString() : "",
-              });
+              try { telemetryStatus = JSON.parse(await f.text()); } catch {}
+            } else if (name.endsWith(".ibt")) {
+              ibtFiles.push({ name: f.name, mtime: f.lastModified || 0 });
+            } else if (name.endsWith(".blap")) {
+              hasBlap = true;
+            } else if (name.endsWith(".rpy")) {
+              hasRpy = true;
             }
           }
 
-          lastLocalParsed = {
-            telemetry_exists: ibts.length > 0,
+          ibtFiles.sort((a, b) => b.mtime - a.mtime);
+          const localFilesObj = {
+            docs_dir_exists: Boolean(fuelEntries.length || ibtFiles.length || hasBlap || hasRpy),
+            telemetry_exists: ibtFiles.length > 0,
             fueldata_ini_exists: fuelEntries.length > 0,
-            recent_ibt_files: ibts.slice(0, 5),
-            telemetry_status: telStatus,
+            lapfiles_exists: hasBlap,
+            replay_exists: hasRpy,
+            local_appdata_exists: Boolean(telemetryStatus),
+            recent_ibt_files: ibtFiles.slice(0, 5).map((x) => x.name),
+            telemetry_status: telemetryStatus,
             fueldata_entries_count: fuelEntries.length,
             fueldata_sample: fuelEntries.slice(0, 12),
           };
+          lastLocalParsed = localFilesObj;
 
           if (!state) state = {};
           state.sync_status = {
             ...(state.sync_status || {}),
             last_sync_at: new Date().toISOString(),
             device_name: "Lectura local navegador",
-            iracing_local_files: lastLocalParsed,
+            iracing_local_files: localFilesObj,
           };
-          if (localSessions.length && (!Array.isArray(state.recent_sessions) || !state.recent_sessions.length)) {
-            state.recent_sessions = localSessions;
-          }
-          render();
-          if ($("mBtnPushLocal")) $("mBtnPushLocal").hidden = !getTk();
+          render(true);
+          if ($("mPushLocalBtn")) $("mPushLocalBtn").hidden = !getTk();
           flash(`✓ Leídos ${list.length} archivo(s) reales`);
         }
 
-        // Spotlight cursor effect on desktop cards
-        document.querySelectorAll("[data-spotlight]").forEach((card) => {
-          card.addEventListener("pointermove", (e) => {
-            const r = card.getBoundingClientRect();
-            card.style.setProperty("--mx", `${e.clientX - r.left}px`);
-            card.style.setProperty("--my", `${e.clientY - r.top}px`);
-          });
-        });
-
         $("mBtnRefresh")?.addEventListener("click", () => load(true));
-        $("mBtnPickFiles")?.addEventListener("click", () => $("mLocalFilesInput")?.click());
+        $("mPickFilesBtn")?.addEventListener("click", () => $("mLocalFilesInput")?.click());
         $("mLocalFilesInput")?.addEventListener("change", (e) => void handleLocalFiles(e.target?.files));
-        $("mBtnPickFolder")?.addEventListener("click", async () => {
+        $("mPickFolderBtn")?.addEventListener("click", async () => {
           if (typeof window.showDirectoryPicker === "function") {
             try {
               const dir = await window.showDirectoryPicker();
-              const out = [];
-              async function scan(h, d) {
-                if (d > 2) return;
-                for await (const entry of h.values()) {
+              const collected = [];
+              async function scanDir(handle, depth) {
+                if (depth > 2) return;
+                for await (const entry of handle.values()) {
                   if (entry.kind === "file") {
                     const n = entry.name.toLowerCase();
                     if (n === "fueldata.ini" || n === "telemetry_status.json" || n.endsWith(".ibt") || n.endsWith(".blap") || n.endsWith(".rpy")) {
-                      out.push(await entry.getFile());
+                      collected.push(await entry.getFile());
                     }
-                  } else if (entry.kind === "directory" && (["telemetry", "lapfiles", "replay", "internal"].includes(entry.name.toLowerCase()) || d === 0)) {
-                    await scan(entry, d + 1);
+                  } else if (entry.kind === "directory") {
+                    const dn = entry.name.toLowerCase();
+                    if (["telemetry", "lapfiles", "replay", "internal"].includes(dn) || depth === 0) {
+                      await scanDir(entry, depth + 1);
+                    }
                   }
                 }
               }
-              await scan(dir, 0);
-              await handleLocalFiles(out);
+              await scanDir(dir, 0);
+              await handleLocalFiles(collected);
               return;
             } catch (err) {
               if (err && err.name === "AbortError") return;
             }
           }
-          const fin = $("mLocalFolderInput");
-          if (fin) { fin.setAttribute("webkitdirectory", ""); fin.click(); }
+          const folderIn = $("mLocalFolderInput");
+          if (folderIn) {
+            folderIn.setAttribute("webkitdirectory", "");
+            folderIn.click();
+          }
         });
         $("mLocalFolderInput")?.addEventListener("change", (e) => void handleLocalFiles(e.target?.files));
-        $("mBtnRebuildPc")?.addEventListener("click", async () => {
-          try {
-            await api("/api/desktop/companion/queue", "POST", { action: "rebuild_iracing" });
-            flash("✓ Orden enviada al PC para recompilar desde iRacing");
-          } catch (err) { flash(err.message || "Error enviando orden", true); }
-        });
-        $("mBtnPushLocal")?.addEventListener("click", async () => {
+        $("mPushLocalBtn")?.addEventListener("click", async () => {
           if (!lastLocalParsed) return;
           try {
             await api("/api/desktop/companion/push", "POST", {
-              sync_status: { last_sync_at: new Date().toISOString(), device_name: "Navegador local", iracing_local_files: lastLocalParsed },
+              sync_status: {
+                last_sync_at: new Date().toISOString(),
+                device_name: "Navegador local",
+                iracing_local_files: lastLocalParsed,
+              },
             });
-            flash("✓ Datos locales subidos al companion");
-          } catch (err) { flash(err.message || "Error subiendo datos", true); }
+            flash("✓ Datos locales enviados al companion");
+          } catch (err) {
+            flash(err.message || "Error subiendo datos locales", true);
+          }
         });
 
         load(false);
