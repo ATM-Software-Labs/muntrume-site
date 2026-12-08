@@ -182,7 +182,10 @@ export async function loadOfficialMediaCatalog(publicDir: string): Promise<{
   // 1. Fetch ALL published official photos from live /api/gallery (same source as gallery.astro)
   for (let offset = 0; offset <= 4000; offset += 200) {
     try {
-      const res = await fetch(`${MEDIA_API_BASE}/api/gallery?status=published&sort=popular&limit=200&offset=${offset}`);
+      const res = await fetch(`${MEDIA_API_BASE}/api/gallery?status=published&sort=popular&limit=200&offset=${offset}`, {
+        headers: { "User-Agent": "MuntrumeSiteBuild/2.0 (+https://muntru.me)" },
+        signal: AbortSignal.timeout(15000),
+      });
       if (!res.ok) break;
       const data = await res.json();
       const list = Array.isArray(data?.items) ? data.items : Array.isArray(data?.photos) ? data.photos : [];
@@ -219,7 +222,10 @@ export async function loadOfficialMediaCatalog(publicDir: string): Promise<{
   // 2. Fetch live albums from /v1/albums (same source as albums.astro)
   const albums: MediaAlbumPack[] = [];
   try {
-    const res = await fetch(`${MEDIA_API_BASE}/v1/albums`);
+    const res = await fetch(`${MEDIA_API_BASE}/v1/albums`, {
+      headers: { "User-Agent": "MuntrumeSiteBuild/2.0 (+https://muntru.me)" },
+      signal: AbortSignal.timeout(15000),
+    });
     if (res.ok) {
       const data = await res.json();
       const list = Array.isArray(data?.albums) ? data.albums : [];

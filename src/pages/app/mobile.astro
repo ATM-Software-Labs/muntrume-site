@@ -451,7 +451,7 @@ const POCKET_CARS = [
               <button type="button" id="mPushLocalBtn" class="btn" hidden>⬆ Subir al companion</button>
             </div>
             <input type="file" id="mLocalFilesInput" multiple accept=".ini,.json,.ibt,.blap,.rpy" hidden />
-            <input type="file" id="mLocalFolderInput" webkitdirectory directory multiple hidden />
+            <input type="file" id="mLocalFolderInput" multiple hidden />
           </div>
 
           <div class="card">
@@ -1319,7 +1319,11 @@ const POCKET_CARS = [
               if (err && err.name === "AbortError") return;
             }
           }
-          $("mLocalFolderInput")?.click();
+          const folderIn = $("mLocalFolderInput");
+          if (folderIn) {
+            folderIn.setAttribute("webkitdirectory", "");
+            folderIn.click();
+          }
         });
         $("mLocalFolderInput")?.addEventListener("change", (e) => {
           void handleLocalFiles(e.target?.files);

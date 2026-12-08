@@ -715,7 +715,7 @@ export function initSkinsStudio(): void {
         updateViewModeUI();
         updateRightTabUI();
         const reason = err instanceof Error ? err.message : "Error de red/CORS";
-        setStatus(`Sin conexión con api.muntru.me (${reason}) · Modo 100% local activo`, "warn");
+        setStatus(`Sin conexión con api.muntru.me (${reason}) · Modo 100% local activo`, "neutral");
       }
     }
   }
@@ -1543,8 +1543,8 @@ export function initSkinsStudio(): void {
       setStatus("No se pudo decodificar ningún archivo .tga/.png válido.", "err");
       return;
     }
-    pushHistory(`Skin real cargada (${loaded})`);
-    render();
+    pushUndoSnapshot();
+    scheduleRender();
     setStatus(`Cargado(s) ${loaded} archivo(s) real(es) en vista 1:1 (sin datos inventados).`, "ok");
   }
 
@@ -1607,8 +1607,8 @@ export function initSkinsStudio(): void {
       name: customName || `${car.name} · ${new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}`,
       carId: state.carId,
       updatedAt: Date.now(),
-      primary: state.colors.primary,
-      secondary: state.colors.secondary,
+      primary: state.palette.primary,
+      secondary: state.palette.secondary,
       decalsCount: state.decals.length,
       state: JSON.parse(JSON.stringify(state)) as SkinDesignState,
     };
@@ -1653,7 +1653,7 @@ export function initSkinsStudio(): void {
           if (!found) return;
           pushUndoSnapshot();
           Object.assign(state, JSON.parse(JSON.stringify(found.state)));
-          render();
+          scheduleRender();
           setStatus(`Reabierta skin "${found.name}".`, "ok");
         });
       });
@@ -1662,10 +1662,10 @@ export function initSkinsStudio(): void {
           const found = items.find((i) => i.id === btn.dataset.recentReuse);
           if (!found) return;
           pushUndoSnapshot();
-          state.colors = { ...found.state.colors };
+          state.palette = { ...found.state.palette };
           const clonedDecals = (found.state.decals || []).map((d, i) => ({ ...d, id: `reuse-${Date.now()}-${i}` }));
           state.decals = [...state.decals, ...clonedDecals];
-          render();
+          scheduleRender();
           setStatus(`Reutilizados colores y ${clonedDecals.length} logo(s) de "${found.name}".`, "ok");
         });
       });

@@ -1627,7 +1627,7 @@ export const MMT_TEAM_PRESETS: TeamPresetDefinition[] = [
     id: "mmt-asymmetric-racing",
     name: "Asimétrico Racing (Carmesí / Grafito)",
     tagline: "Cortes asimétricos de competición en rojo carmesí metálico, grafito y dorsal limpio",
-    pattern: "iracing-gt-01",
+    pattern: "apex-shards",
     palette: {
       primary: "#18181b",
       secondary: "#dc2626",
@@ -1673,7 +1673,7 @@ export const MMT_TEAM_PRESETS: TeamPresetDefinition[] = [
     id: "mmt-carbon-accent",
     name: "Carbono Visto + Acentos Ámbar",
     tagline: "Fibra de carbono vista mate con líneas de acento ámbar y eToro / ATM Labs",
-    pattern: "carbon-weave",
+    pattern: "carbon-exposed",
     palette: {
       primary: "#0b0d10",
       secondary: "#1f242d",
@@ -1696,7 +1696,7 @@ export const MMT_TEAM_PRESETS: TeamPresetDefinition[] = [
     id: "mmt-retro-minimal",
     name: "Retro Minimalista (Marfil / Racing Green)",
     tagline: "Estética clásica minimalista en marfil mate, verde británico y detalles dorados",
-    pattern: "retro-stripe",
+    pattern: "racing-stripes",
     palette: {
       primary: "#f5f0e6",
       secondary: "#14532d",
