@@ -326,19 +326,32 @@ impl LiveTelemetryRecorder {
                 self.lap_start_session_t = frame.session_time;
                 self.current_lap_samples.clear();
             } else if cur_lap > self.active_lap {
-                // Lap completed!
+                // Lap completed: aceptar SOLO tiempos oficiales reportados por iRacing (> 15s)
+                // y nunca usar computed_last cuando iRacing devuelve <= 0 (vuelta de salida / pit / inválida).
                 let reported_last = frame
                     .car_idx_last_lap_time
                     .get(p_idx)
                     .copied()
                     .unwrap_or(0.0) as f32;
-                let computed_last = (frame.session_time - self.lap_start_session_t).max(0.0) as f32;
-                let lap_time_s = if reported_last > 10.0 && reported_last < 900.0 {
-                    reported_last
-                } else {
-                    computed_last
-                };
-                if self.current_lap_samples.len() >= 20 && lap_time_s > 10.0 && lap_time_s < 900.0 {
+                let min_dist = self
+                    .current_lap_samples
+                    .iter()
+                    .map(|s| s.dist_m)
+                    .fold(f32::INFINITY, f32::min);
+                let max_dist = self
+                    .current_lap_samples
+                    .iter()
+                    .map(|s| s.dist_m)
+                    .fold(0.0_f32, f32::max);
+                let full_lap_covered = self.track_length_m <= 500.0
+                    || (min_dist <= self.track_length_m * 0.12 && max_dist >= self.track_length_m * 0.85);
+
+                if reported_last > 15.0
+                    && reported_last < 900.0
+                    && self.current_lap_samples.len() >= 120
+                    && full_lap_covered
+                    && !self.was_on_pit_road
+                {
                     let top_speed = self
                         .current_lap_samples
                         .iter()
@@ -348,7 +361,7 @@ impl LiveTelemetryRecorder {
                     normalize_xy(&mut lap_samples);
                     self.completed_laps.push(RecordedLap {
                         lap_num: self.active_lap,
-                        lap_time_s,
+                        lap_time_s: reported_last,
                         top_speed_kmh: top_speed,
                         samples: downsample_samples(&lap_samples, TARGET_SAMPLES_PER_LAP),
                     });

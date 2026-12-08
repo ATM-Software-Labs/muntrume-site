@@ -175,14 +175,27 @@ for (const key of POCKET_BRANDS) {
       .session-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
       .session-head > div { min-width: 0; }
 
-      /* Dynamic metrics: only rendered when real values exist */
-      .metrics { display: flex; flex-wrap: wrap; gap: 10px; }
+      /* Dynamic metrics: balanced full-width grid, zero dead space */
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 12px;
+      }
       .metric {
-        min-width: 128px; flex: 1 1 130px; max-width: 240px;
-        padding: 12px 14px; border-radius: 14px;
+        padding: 14px 16px; border-radius: 14px;
         background: rgba(6, 8, 12, 0.72); border: 1px solid var(--line);
         transition: transform 0.22s var(--ease-spring), border-color 0.2s ease;
       }
+      .util-links {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+        padding-top: 2px; font-size: 12px; color: var(--muted);
+      }
+      .util-link {
+        background: none; border: 0; padding: 0; color: var(--muted);
+        font: 600 12px/1 var(--sans); cursor: pointer; text-decoration: none;
+        transition: color 0.18s ease;
+      }
+      .util-link:hover { color: var(--accent); }
       .metric:hover { transform: translateY(-1px); border-color: rgba(0, 230, 153, 0.3); }
       .metric span { display: block; font: 700 10px/1 var(--mono); color: var(--muted); letter-spacing: 0.07em; text-transform: uppercase; }
       .metric strong {
@@ -291,10 +304,14 @@ for (const key of POCKET_BRANDS) {
         <div class="actions">
           <button type="button" id="mBtnRefresh" class="btn btn-primary">↻ Actualizar</button>
           <button type="button" id="mPickFilesBtn" class="btn">📄 Cargar archivo local</button>
-          <button type="button" id="mPickFolderBtn" class="btn">📁 Carpeta iRacing</button>
           <button type="button" id="mPushLocalBtn" class="btn" hidden>⬆ Subir al companion</button>
-          <button type="button" id="mBtnClearCache" class="btn" title="Borrar datos guardados en este navegador">🗑 Limpiar caché</button>
-          <a href="https://muntru.me/app/install/" class="btn">⬇ MMT Sync PC</a>
+        </div>
+        <div class="util-links">
+          <button type="button" id="mPickFolderBtn" class="util-link">Carpeta iRacing</button>
+          <span>·</span>
+          <button type="button" id="mBtnClearCache" class="util-link">Limpiar caché</button>
+          <span>·</span>
+          <a href="https://muntru.me/app/install/" class="util-link">Instalar MMT Sync PC →</a>
         </div>
         <input type="file" id="mLocalFilesInput" multiple accept=".ini,.json,.ibt,.blap,.rpy" hidden />
         <input type="file" id="mLocalFolderInput" multiple hidden />
@@ -327,8 +344,11 @@ for (const key of POCKET_BRANDS) {
     <script is:inline>
       (() => {
         const API = "https://api.muntru.me";
-        const CACHE_KEY = "mmt_pocket_state_v2";
-        try { localStorage.removeItem("mmt_pocket_state_v1"); } catch {}
+        const CACHE_KEY = "mmt_pocket_state_v3";
+        try {
+          localStorage.removeItem("mmt_pocket_state_v1");
+          localStorage.removeItem("mmt_pocket_state_v2");
+        } catch {}
         let state = null;
         let selectedIdx = 0;
         let lastLocalParsed = null;
@@ -447,12 +467,18 @@ for (const key of POCKET_BRANDS) {
           return d;
         }
 
-        function isPlausibleLapTime(trackName, sec) {
+        function isPlausibleLapTime(trackName, carName, sec) {
           if (sec === null || sec < 20) return false;
           const t = String(trackName || "").toLowerCase();
-          if (/suzuka|spa|monza|lemans|le mans|nordschleife|nurburgring|daytona|sebring|road america|silverstone|barcelona|imola|watkins|bathurst|mount panorama|mugello|fuji|interlagos|portimao/.test(t)) {
-            return sec >= 65;
-          }
+          const c = String(carName || "").toLowerCase();
+          const isGt = /gt3|gt4|gte|cup|tcr|mx-5|gr86|ferrari 296|audi r8|acura nsx|corvette|porsche 911|bmw m4|amg gt|hurac|mclaren 720|mustang|vantage/.test(c);
+          if (/suzuka/.test(t)) return sec >= (isGt ? 110 : 85);
+          if (/spa/.test(t)) return sec >= (isGt ? 128 : 100);
+          if (/monza/.test(t)) return sec >= (isGt ? 102 : 78);
+          if (/lemans|le mans|sarthe/.test(t)) return sec >= (isGt ? 220 : 185);
+          if (/nordschleife/.test(t)) return sec >= 360;
+          if (/sebring|road america|bathurst|mount panorama/.test(t)) return sec >= (isGt ? 112 : 90);
+          if (/silverstone|daytona|watkins|barcelona|imola|mugello|fuji|interlagos|portimao/.test(t)) return sec >= (isGt ? 90 : 70);
           return true;
         }
 
@@ -460,6 +486,7 @@ for (const key of POCKET_BRANDS) {
           if (!s || typeof s !== "object") return null;
           const circuito = s.circuito || s.track_name || s.trackName || "";
           if (!circuito) return null;
+          const coche = s.coche || s.car_screen_name || s.carScreenName || "";
           const rawTipo = String(s.tipo_sesion || s.tipoSesion || "");
           const rawPosS = posOrNull(s.pos_salida ?? s.posSalida);
           const rawPosF = posOrNull(s.pos_final ?? s.posFinal);
@@ -485,27 +512,38 @@ for (const key of POCKET_BRANDS) {
           const best =
             isLegacySynthetic && rawTipo === "Caché iRacing (.blap)" && rawBest !== null && Math.abs(rawBest - 104.85) < 0.01
               ? null
-              : isPlausibleLapTime(circuito, rawBest)
+              : isPlausibleLapTime(circuito, coche, rawBest)
                 ? rawBest
                 : null;
           const avg = isLegacySynthetic
             ? null
-            : isPlausibleLapTime(circuito, rawAvg)
+            : isPlausibleLapTime(circuito, coche, rawAvg)
               ? rawAvg
               : null;
 
+          const pos_salida = isLocalOnly ? null : rawPosS;
+          const pos_final = isLocalOnly ? null : rawPosF;
+          const irating_delta = isLocalOnly ? null : rawIr;
+          const incidentes = isLocalOnly ? null : rawInc;
+          const vueltas_validas = rawLaps !== null && rawLaps > 0 ? rawLaps : null;
+
+          // Descartar filas de ruido sin tiempo válido ni resultado oficial (ej. vueltas abortadas/salidas a pit)
+          if (best === null && pos_final === null && irating_delta === null && !s.file_key) {
+            return null;
+          }
+
           return {
             circuito,
-            coche: s.coche || s.car_screen_name || s.carScreenName || "",
+            coche,
             tipo_sesion: rawTipo === "Auto-Cache IRSDK" ? "Telemetría IRSDK" : rawTipo,
             fecha: s.fecha || "",
-            pos_salida: isLocalOnly ? null : rawPosS,
-            pos_final: isLocalOnly ? null : rawPosF,
-            incidentes: isLocalOnly ? null : rawInc,
-            irating_delta: isLocalOnly ? null : rawIr,
+            pos_salida,
+            pos_final,
+            incidentes,
+            irating_delta,
             mejor_vuelta: best,
             vuelta_media: avg,
-            vueltas_validas: rawLaps !== null && rawLaps > 0 ? rawLaps : null,
+            vueltas_validas,
           };
         }
 
@@ -532,20 +570,23 @@ for (const key of POCKET_BRANDS) {
           if (selectedIdx >= sessions.length) selectedIdx = 0;
           const active = sessions[selectedIdx] || normSession(state?.last_race) || null;
 
-          // BLOQUE 1: Hero / Estado en vivo
+          // BLOQUE 1: Hero / Estado en vivo (solo "En pista" si el heartbeat es reciente < 5 min)
           const irsdk = String(sync?.irsdk_status || "").toLowerCase();
-          const isLive = Boolean(pt?.live_now || irsdk === "on_track" || irsdk === "connected");
-          const hasSync = Boolean(sync?.last_sync_at || state?.updated_at || sessions.length || fuelSample.length);
+          const lastTsIso = pt?.last_heartbeat || sync?.last_sync_at || state?.updated_at || "";
+          const lastTsMs = Date.parse(lastTsIso);
+          const isRecent = Number.isFinite(lastTsMs) && (Date.now() - lastTsMs) < 5 * 60 * 1000;
+          const isLive = isRecent && Boolean(pt?.live_now || irsdk === "on_track" || irsdk === "connected");
+          const hasSync = Boolean(lastTsIso || sessions.length || fuelSample.length);
 
           const statusPill = $("mTopStatus");
           const statusDot = $("mStatusDot");
           const statusText = $("mStatusText");
           if (statusPill && statusDot && statusText) {
-            statusPill.className = isLive || hasSync ? "status-pill is-live" : "status-pill";
-            statusDot.className = isLive || hasSync ? "pulse-dot is-on" : "pulse-dot";
+            statusPill.className = isLive ? "status-pill is-live" : "status-pill";
+            statusDot.className = isLive ? "pulse-dot is-on" : "pulse-dot";
             if (isLive) statusText.textContent = "En pista";
-            else if (hasSync) statusText.textContent = `PC Sync · ${fmtAgo(sync?.last_sync_at || state?.updated_at) || "Conectado"}`;
-            else statusText.textContent = "Sin datos aún";
+            else if (hasSync) statusText.textContent = `Última sync · ${fmtAgo(lastTsIso) || "Offline"}`;
+            else statusText.textContent = "Sin conexión";
           }
 
           $("mPilotTitle").textContent = p.name
