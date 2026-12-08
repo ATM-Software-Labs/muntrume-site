@@ -345,14 +345,24 @@ function loadManifest(): ManifestEntry[] {
 async function fetchOfficialPhotos(): Promise<{ photos: GalleryPhoto[]; albums: Array<Record<string, unknown>> }> {
   const photos: GalleryPhoto[] = [];
   let albums: Array<Record<string, unknown>> = [];
-  for (let offset = 0; offset < 5000; offset += 200) {
-    const res = await fetch(`${API_BASE}/api/gallery?status=published&sort=popular&limit=200&offset=${offset}`);
-    if (!res.ok) throw new Error(`[wallpapers] Galería oficial respondió ${res.status}`);
-    const data = await res.json();
-    if (offset === 0 && Array.isArray(data?.albums)) albums = data.albums;
-    const list: GalleryPhoto[] = Array.isArray(data?.photos) ? data.photos : [];
-    photos.push(...list);
-    if (!list.length || !data?.hasMore) break;
+  try {
+    for (let offset = 0; offset < 5000; offset += 200) {
+      const res = await fetch(`${API_BASE}/api/gallery?status=published&sort=popular&limit=200&offset=${offset}`, {
+        headers: { "User-Agent": "MuntrumeSiteBuild/2.0 (+https://muntru.me)" },
+        signal: AbortSignal.timeout(15000),
+      });
+      if (!res.ok) {
+        console.warn(`[wallpapers] Galería oficial respondió ${res.status} — continuando compilación sin fotos remotas.`);
+        break;
+      }
+      const data = await res.json();
+      if (offset === 0 && Array.isArray(data?.albums)) albums = data.albums;
+      const list: GalleryPhoto[] = Array.isArray(data?.photos) ? data.photos : [];
+      photos.push(...list);
+      if (!list.length || !data?.hasMore) break;
+    }
+  } catch (err) {
+    console.warn(`[wallpapers] Error consultando galería oficial (${err instanceof Error ? err.message : String(err)}) — continuando compilación.`);
   }
   return { photos, albums };
 }

@@ -169,10 +169,40 @@ const POCKET_CARS = [
       .tl-item small, .row small { display: block; margin-top: 2px; font-size: 11px; color: var(--muted); line-height: 1.3; }
       .tl-item code, .row code { display: block; font: 700 12px/1.2 var(--mono); color: var(--accent); }
       @keyframes mmtCardIn {
-        from { opacity: 0; transform: translateY(8px); }
+        from { opacity: 0; transform: translateY(10px); }
         to { opacity: 1; transform: translateY(0); }
       }
-      .card { animation: mmtCardIn .32s cubic-bezier(.22,1,.36,1) both; }
+      @keyframes mmtValuePop {
+        0% { opacity: 0.45; transform: translateY(3px); }
+        100% { opacity: 1; transform: translateY(0); }
+      }
+      .card {
+        animation: mmtCardIn .38s cubic-bezier(.22,1,.36,1) both;
+        transition: transform .22s cubic-bezier(.22,1,.36,1), border-color .22s ease, box-shadow .22s ease;
+      }
+      .card:nth-child(2) { animation-delay: 45ms; }
+      .card:nth-child(3) { animation-delay: 90ms; }
+      .card:nth-child(4) { animation-delay: 135ms; }
+      .card:nth-child(5) { animation-delay: 180ms; }
+      .card:nth-child(6) { animation-delay: 225ms; }
+      .card:hover, .card:focus-within {
+        border-color: rgba(0, 230, 153, 0.28);
+        box-shadow: 0 10px 26px -14px rgba(0, 230, 153, 0.22);
+      }
+      .btn, .icon-btn, .kpi, .ir-cell, .fuel-row {
+        transition: transform .18s cubic-bezier(.22,1,.36,1), border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+      }
+      .btn:hover, .icon-btn:hover, .btn:focus-visible, .icon-btn:focus-visible {
+        transform: translateY(-1px);
+        border-color: rgba(0, 230, 153, 0.42);
+        box-shadow: 0 6px 16px -10px rgba(0, 230, 153, 0.35);
+        outline: none;
+      }
+      .kpi:hover, .ir-cell:hover, .fuel-row:hover {
+        transform: translateY(-1px);
+        border-color: rgba(0, 230, 153, 0.3);
+      }
+      .is-updated { animation: mmtValuePop .28s cubic-bezier(.22,1,.36,1); }
       .ir-broker { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
       .ir-cell { background: rgba(9, 11, 15, 0.8); border: 1px solid var(--line); border-radius: 10px; padding: 8px 9px; }
       .ir-cell span { display: block; font: 700 9.5px/1 var(--mono); color: var(--muted); }
@@ -208,7 +238,7 @@ const POCKET_CARS = [
       }
       .conn-dot.is-on { background: var(--accent); animation: mmtPulseRing 2.2s infinite; }
       .pill.is-live { border-color: var(--line-hi); background: rgba(0, 230, 153, 0.14); color: var(--accent); animation: mmtBadgeGlow 2.4s ease-in-out infinite; }
-      .ir-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #00c985, #00e699); width: 0%; transform-origin: left center; animation: mmtBarSlide .55s cubic-bezier(.22,1,.36,1); transition: width .35s ease; }
+      .ir-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #00c985, #00e699); width: 0%; transform-origin: left center; transition: width .65s cubic-bezier(.22,1,.36,1); }
       .badge.is-pos { background: rgba(0,230,153,0.14); color: var(--accent); border: 1px solid rgba(0,230,153,0.28); animation: mmtBadgeGlow 3s ease-in-out infinite; }
       .fuel-row { display: grid; gap: 5px; padding: 9px 11px; border-radius: 10px; background: rgba(9,11,15,0.72); border: 1px solid var(--line); }
       .fuel-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
@@ -216,7 +246,7 @@ const POCKET_CARS = [
       .fuel-top code { font: 700 11.5px/1 var(--mono); color: var(--accent); flex-shrink: 0; }
       .fuel-sub { font-size: 10.5px; color: var(--muted); }
       @media (prefers-reduced-motion: reduce) {
-        .conn-dot.is-on, .pill.is-live, .ir-bar i, .badge.is-pos, .card, .tl-item { animation: none !important; transition: none !important; }
+        .conn-dot.is-on, .pill.is-live, .ir-bar i, .badge.is-pos, .card, .tl-item, .is-updated { animation: none !important; transition: none !important; }
       }
       @keyframes mmtTimelineIn {
         from { opacity: 0; transform: translateY(6px); }
@@ -806,7 +836,7 @@ const POCKET_CARS = [
                 const pct = Math.min(100, Math.max(10, Math.round((avg / maxFuel) * 100)));
                 const st15 = avg > 0 ? (avg * 15).toFixed(1) : "—";
                 const st30 = avg > 0 ? (avg * 30).toFixed(1) : "—";
-                return `<div class="fuel-row"><div class="fuel-top"><strong>${esc(f.track || "Circuito")}</strong><code>${avg.toFixed(2)} L/v</code></div><div class="fuel-sub">${esc(f.car || "")} · ${esc(f.samples || 0)} muestras válidas</div><div class="fuel-stints"><span class="fuel-stint-pill">15v ≈ ${st15} L</span><span class="fuel-stint-pill">30v ≈ ${st30} L</span></div><div class="ir-bar"><i style="width:${pct}%"></i></div></div>`;
+                return `<div class="fuel-row"><div class="fuel-top"><strong>${esc(f.track || "Circuito")}</strong><code>${avg.toFixed(2)} L/v</code></div><div class="fuel-sub">${esc(f.car || "")} · ${esc(f.samples || 0)} muestras válidas</div><div class="fuel-stints"><span class="fuel-stint-pill">15v ≈ ${st15} L</span><span class="fuel-stint-pill">30v ≈ ${st30} L</span></div><div class="ir-bar"><i data-bar-target="${pct}%" style="width:0%"></i></div></div>`;
               }).join("");
             } else {
               fuelList.innerHTML = `<p class="muted">Sin datos reales de fueldata.ini todavía.</p>`;
@@ -848,7 +878,7 @@ const POCKET_CARS = [
             const cls = v.sum > 0 ? "is-pos" : v.sum < 0 ? "is-neg" : "";
             const txt = v.sum > 0 ? `+${Math.round(v.sum)}` : `${Math.round(v.sum)}`;
             const pct = v.sum > 0 ? Math.min(100, Math.max(8, Math.round((v.sum / maxPos) * 100))) : 0;
-            return `<div class="ir-cell"><span>${v.label}</span><strong class="${cls}">${txt}</strong><div class="ir-bar"><i style="width:${pct}%"></i></div></div>`;
+            return `<div class="ir-cell"><span>${v.label}</span><strong class="${cls}">${txt}</strong><div class="ir-bar"><i data-bar-target="${pct}%" style="width:0%"></i></div></div>`;
           }).join("");
         }
 
@@ -995,6 +1025,12 @@ const POCKET_CARS = [
                 return `<div class="row"><div class="row-main">${svg ? `<span class="brand-ico">${svg}</span>` : ""}<div><strong>${esc(q.track)}</strong><small>${esc(q.car)} · ${esc((q.setup_type || "race").toUpperCase())} · ${esc(fmtAgo(q.queued_at))}</small></div></div><code>${q.status === "installed" ? "✓ PC" : "Cola"}</code></div>`;
               }).join("")
             : `<p class="muted">No hay setups pendientes para el PC.</p>`;
+
+          requestAnimationFrame(() => {
+            document.querySelectorAll("[data-bar-target]").forEach((bar) => {
+              bar.style.width = bar.getAttribute("data-bar-target") || "0%";
+            });
+          });
         }
 
         async function load(toast) {

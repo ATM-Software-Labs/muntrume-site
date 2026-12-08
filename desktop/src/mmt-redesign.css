@@ -150,6 +150,11 @@ html.mmt-redesign:not(.overlay-mode) aside :is(section, .card, .panel) {
   to { transform: scaleX(1); }
 }
 
+@keyframes mmtPcCardIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 .status-dot.is-live,
 .live-dot,
 .mmt-live-indicator {
@@ -159,18 +164,38 @@ html.mmt-redesign:not(.overlay-mode) aside :is(section, .card, .panel) {
 .card,
 .panel,
 .kpi-card {
-  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  animation: mmtPcCardIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: border-color 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
 }
 
+.card:nth-child(2), .kpi-card:nth-child(2) { animation-delay: 40ms; }
+.card:nth-child(3), .kpi-card:nth-child(3) { animation-delay: 80ms; }
+.card:nth-child(4), .kpi-card:nth-child(4) { animation-delay: 120ms; }
+
 .card:hover,
-.kpi-card:hover {
-  border-color: rgba(0, 230, 153, 0.28);
+.kpi-card:hover,
+.card:focus-within {
+  border-color: rgba(0, 230, 153, 0.3);
+  box-shadow: 0 10px 24px -14px rgba(0, 230, 153, 0.22);
+  transform: translateY(-1px);
+}
+
+button,
+.btn {
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+button:hover:not(:disabled),
+button:focus-visible:not(:disabled),
+.btn:hover:not(:disabled),
+.btn:focus-visible:not(:disabled) {
   transform: translateY(-1px);
 }
 
 .progress-fill,
 .bar-fill {
   transform-origin: left center;
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   animation: mmtPcBarReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -178,8 +203,14 @@ html.mmt-redesign:not(.overlay-mode) aside :is(section, .card, .panel) {
   .status-dot.is-live,
   .live-dot,
   .mmt-live-indicator,
+  .card,
+  .panel,
+  .kpi-card,
   .progress-fill,
-  .bar-fill {
+  .bar-fill,
+  button,
+  .btn {
     animation: none !important;
+    transition: none !important;
   }
 }
