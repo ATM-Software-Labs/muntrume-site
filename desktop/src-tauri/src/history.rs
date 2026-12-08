@@ -206,15 +206,24 @@ pub fn prune_synthetic_entries() {
     let before = entries.len();
     entries.retain(|e| {
         let is_fake_blap = e.tipo_sesion == "Caché iRacing (.blap)"
-            && (e.mejor_vuelta - 104.850).abs() < 0.001
-            && e.delta_i_rating == Some(34);
+            || ((e.mejor_vuelta - 104.850).abs() < 0.001 && e.delta_i_rating == Some(34));
         let is_fake_irsdk = e.tipo_sesion == "Auto-Cache IRSDK"
-            && e.pos_salida == Some(4)
-            && e.pos_final == Some(2)
-            && e.delta_i_rating == Some(38);
+            || (e.pos_salida == Some(4) && e.pos_final == Some(2) && e.delta_i_rating == Some(38));
         !(is_fake_blap || is_fake_irsdk)
     });
-    if entries.len() != before {
-        let _ = save_entries(&entries);
+    // Eliminar duplicados consecutivos idénticos (mismo circuito, coche y mejor vuelta)
+    let mut deduped: Vec<RaceSessionEntry> = Vec::with_capacity(entries.len());
+    for e in entries {
+        let is_dup = deduped.last().is_some_and(|prev| {
+            prev.circuito.eq_ignore_ascii_case(&e.circuito)
+                && prev.coche.eq_ignore_ascii_case(&e.coche)
+                && (prev.mejor_vuelta - e.mejor_vuelta).abs() < 0.002
+        });
+        if !is_dup {
+            deduped.push(e);
+        }
+    }
+    if deduped.len() != before {
+        let _ = save_entries(&deduped);
     }
 }

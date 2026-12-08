@@ -455,29 +455,8 @@ impl LiveTelemetryRecorder {
     }
 
     fn commit_partial_if_needed(&mut self) {
-        if self.completed_laps.is_empty() && self.current_lap_samples.len() >= 120 {
-            let lap_time_s = self
-                .current_lap_samples
-                .last()
-                .map(|s| s.lap_time_s)
-                .unwrap_or(0.0);
-            if lap_time_s > 5.0 {
-                let top_speed = self
-                    .current_lap_samples
-                    .iter()
-                    .map(|s| s.speed_kmh)
-                    .fold(0.0_f32, f32::max);
-                let mut lap_samples = std::mem::take(&mut self.current_lap_samples);
-                normalize_xy(&mut lap_samples);
-                self.completed_laps.push(RecordedLap {
-                    lap_num: self.active_lap.max(1),
-                    lap_time_s,
-                    top_speed_kmh: top_speed,
-                    samples: downsample_samples(&lap_samples, TARGET_SAMPLES_PER_LAP),
-                });
-                self.dirty_since_save = true;
-            }
-        }
+        // Nunca guardar vueltas parciales/incompletas como vueltas completadas para evitar tiempos imposibles (ej. 52s en Suzuka).
+        self.current_lap_samples.clear();
     }
 
     fn save_session_to_disk(&mut self, app: &AppHandle) -> Option<CapturedSessionMeta> {

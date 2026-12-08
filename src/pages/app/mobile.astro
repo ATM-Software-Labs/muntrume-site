@@ -125,6 +125,11 @@ for (const key of POCKET_BRANDS) {
         background: linear-gradient(155deg, rgba(0, 230, 153, 0.08) 0%, var(--surface) 55%);
         border-color: rgba(0, 230, 153, 0.22);
       }
+      .card-hero.is-dragover {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px rgba(0, 230, 153, 0.28);
+        background: linear-gradient(155deg, rgba(0, 230, 153, 0.16) 0%, var(--surface) 60%);
+      }
 
       .kicker { font: 800 10.5px/1.1 var(--mono); letter-spacing: 0.11em; text-transform: uppercase; color: var(--accent); }
       .h1 { margin: 0; font-size: clamp(20px, 3.2vw, 28px); font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; }
@@ -288,6 +293,7 @@ for (const key of POCKET_BRANDS) {
           <button type="button" id="mPickFilesBtn" class="btn">📄 Cargar archivo local</button>
           <button type="button" id="mPickFolderBtn" class="btn">📁 Carpeta iRacing</button>
           <button type="button" id="mPushLocalBtn" class="btn" hidden>⬆ Subir al companion</button>
+          <button type="button" id="mBtnClearCache" class="btn" title="Borrar datos guardados en este navegador">🗑 Limpiar caché</button>
           <a href="https://muntru.me/app/install/" class="btn">⬇ MMT Sync PC</a>
         </div>
         <input type="file" id="mLocalFilesInput" multiple accept=".ini,.json,.ibt,.blap,.rpy" hidden />
@@ -321,7 +327,8 @@ for (const key of POCKET_BRANDS) {
     <script is:inline>
       (() => {
         const API = "https://api.muntru.me";
-        const CACHE_KEY = "mmt_pocket_state_v1";
+        const CACHE_KEY = "mmt_pocket_state_v2";
+        try { localStorage.removeItem("mmt_pocket_state_v1"); } catch {}
         let state = null;
         let selectedIdx = 0;
         let lastLocalParsed = null;
@@ -440,27 +447,65 @@ for (const key of POCKET_BRANDS) {
           return d;
         }
 
+        function isPlausibleLapTime(trackName, sec) {
+          if (sec === null || sec < 20) return false;
+          const t = String(trackName || "").toLowerCase();
+          if (/suzuka|spa|monza|lemans|le mans|nordschleife|nurburgring|daytona|sebring|road america|silverstone|barcelona|imola|watkins|bathurst|mount panorama|mugello|fuji|interlagos|portimao/.test(t)) {
+            return sec >= 65;
+          }
+          return true;
+        }
+
         function normSession(s) {
           if (!s || typeof s !== "object") return null;
           const circuito = s.circuito || s.track_name || s.trackName || "";
           if (!circuito) return null;
-          const best = numOrNull(s.mejor_vuelta ?? s.mejorVuelta);
-          const avg = numOrNull(s.vuelta_media ?? s.vueltaMedia);
-          const laps = numOrNull(s.vueltas_validas ?? s.vueltasValidas);
-          const inc = numOrNull(s.incidentes);
-          const ir = numOrNull(s.irating_delta ?? s.delta_i_rating ?? s.deltaIRating ?? s.ir_delta);
+          const rawTipo = String(s.tipo_sesion || s.tipoSesion || "");
+          const rawPosS = posOrNull(s.pos_salida ?? s.posSalida);
+          const rawPosF = posOrNull(s.pos_final ?? s.posFinal);
+          const rawIr = numOrNull(s.irating_delta ?? s.delta_i_rating ?? s.deltaIRating ?? s.ir_delta);
+          const rawBest = numOrNull(s.mejor_vuelta ?? s.mejorVuelta);
+          const rawAvg = numOrNull(s.vuelta_media ?? s.vueltaMedia);
+          const rawLaps = numOrNull(s.vueltas_validas ?? s.vueltasValidas);
+          const rawInc = numOrNull(s.incidentes);
+
+          const isLegacySynthetic =
+            rawTipo === "Auto-Cache IRSDK" ||
+            rawTipo === "Caché iRacing (.blap)" ||
+            (rawPosS === 4 && rawPosF === 2 && rawIr === 38) ||
+            (rawPosS === 5 && rawPosF === 2 && rawIr === 34);
+
+          const isLocalOnly =
+            isLegacySynthetic ||
+            rawTipo.includes(".ibt") ||
+            rawTipo.includes(".blap") ||
+            rawTipo.includes(".rpy") ||
+            rawTipo.includes("IRSDK");
+
+          const best =
+            isLegacySynthetic && rawTipo === "Caché iRacing (.blap)" && rawBest !== null && Math.abs(rawBest - 104.85) < 0.01
+              ? null
+              : isPlausibleLapTime(circuito, rawBest)
+                ? rawBest
+                : null;
+          const avg = isLegacySynthetic
+            ? null
+            : isPlausibleLapTime(circuito, rawAvg)
+              ? rawAvg
+              : null;
+
           return {
             circuito,
             coche: s.coche || s.car_screen_name || s.carScreenName || "",
-            tipo_sesion: s.tipo_sesion || s.tipoSesion || "",
+            tipo_sesion: rawTipo === "Auto-Cache IRSDK" ? "Telemetría IRSDK" : rawTipo,
             fecha: s.fecha || "",
-            pos_salida: posOrNull(s.pos_salida ?? s.posSalida),
-            pos_final: posOrNull(s.pos_final ?? s.posFinal),
-            incidentes: inc,
-            irating_delta: ir,
-            mejor_vuelta: best !== null && best > 0 ? best : null,
-            vuelta_media: avg !== null && avg > 0 ? avg : null,
-            vueltas_validas: laps !== null && laps > 0 ? laps : null,
+            pos_salida: isLocalOnly ? null : rawPosS,
+            pos_final: isLocalOnly ? null : rawPosF,
+            incidentes: isLocalOnly ? null : rawInc,
+            irating_delta: isLocalOnly ? null : rawIr,
+            mejor_vuelta: best,
+            vuelta_media: avg,
+            vueltas_validas: rawLaps !== null && rawLaps > 0 ? rawLaps : null,
           };
         }
 
@@ -482,7 +527,8 @@ for (const key of POCKET_BRANDS) {
           const sync = state?.sync_status || {};
           const lf = sync?.iracing_local_files || {};
           const fuelSample = Array.isArray(lf.fueldata_sample) ? lf.fueldata_sample : [];
-          const sessions = (Array.isArray(state?.recent_sessions) ? state.recent_sessions : []).map(normSession).filter(Boolean);
+          const rawSessions = Array.isArray(state?.recent_sessions) ? state.recent_sessions : [];
+          const sessions = mergeAndDedupeSessions([], rawSessions);
           if (selectedIdx >= sessions.length) selectedIdx = 0;
           const active = sessions[selectedIdx] || normSession(state?.last_race) || null;
 
@@ -696,56 +742,178 @@ for (const key of POCKET_BRANDS) {
           return entries;
         }
 
+        function sessionDedupKey(s) {
+          if (!s) return "";
+          if (s.file_key) return `file::${String(s.file_key).toLowerCase()}`;
+          const trk = String(s.circuito || "").trim().toLowerCase();
+          const car = String(s.coche || "").trim().toLowerCase();
+          const ts = String(s.fecha || "").trim().slice(0, 19);
+          return `${trk}::${car}::${ts}`;
+        }
+
+        function mergeAndDedupeSessions(existingList, incomingList) {
+          const map = new Map();
+          const all = [...(Array.isArray(incomingList) ? incomingList : []), ...(Array.isArray(existingList) ? existingList : [])];
+          for (const raw of all) {
+            const norm = normSession(raw);
+            if (!norm) continue;
+            if (raw && raw.file_key) norm.file_key = raw.file_key;
+            const key = sessionDedupKey(norm);
+            if (!map.has(key)) map.set(key, norm);
+          }
+          const sorted = Array.from(map.values())
+            .sort((a, b) => (Date.parse(b.fecha || "") || 0) - (Date.parse(a.fecha || "") || 0));
+          const noConsecutiveDups = [];
+          for (const item of sorted) {
+            const prev = noConsecutiveDups[noConsecutiveDups.length - 1];
+            const sameConsecutive =
+              prev &&
+              prev.circuito.toLowerCase() === item.circuito.toLowerCase() &&
+              prev.coche.toLowerCase() === item.coche.toLowerCase() &&
+              prev.mejor_vuelta === item.mejor_vuelta &&
+              prev.tipo_sesion === item.tipo_sesion;
+            if (!sameConsecutive) noConsecutiveDups.push(item);
+          }
+          return noConsecutiveDups.slice(0, 30);
+        }
+
+        function parseLocalFileSession(file) {
+          const rawName = String(file.name || "");
+          const lower = rawName.toLowerCase();
+          const stem = rawName.replace(/\.[^.]+$/, "");
+          const mtimeIso = file.lastModified ? new Date(file.lastModified).toISOString() : new Date().toISOString();
+          const parts = stem.split("_").filter(Boolean);
+          let tipo = "";
+          let coche = "";
+          let circuito = "";
+          if (lower.endsWith(".ibt")) {
+            tipo = "Telemetría local (.ibt)";
+            coche = parts[0] ? parts[0].replace(/-/g, " ") : "";
+            circuito = parts[1] ? parts[1].replace(/-/g, " ") : stem;
+          } else if (lower.endsWith(".blap")) {
+            tipo = "Vuelta local (.blap)";
+            coche = parts[1] ? parts[1].replace(/-/g, " ") : "";
+            circuito = parts[0] ? parts[0].replace(/-/g, " ") : stem;
+          } else if (lower.endsWith(".rpy")) {
+            tipo = "Replay local (.rpy)";
+            circuito = stem.replace(/_/g, " ");
+          } else {
+            return null;
+          }
+          return {
+            file_key: `${rawName}::${file.lastModified || 0}`,
+            circuito,
+            coche,
+            tipo_sesion: tipo,
+            fecha: mtimeIso,
+            pos_salida: null,
+            pos_final: null,
+            incidentes: null,
+            irating_delta: null,
+            mejor_vuelta: null,
+            vuelta_media: null,
+            vueltas_validas: null,
+          };
+        }
+
         async function handleLocalFiles(files) {
           const list = Array.from(files || []);
           if (!list.length) return;
           let fuelEntries = [];
           let telemetryStatus = null;
           const ibtFiles = [];
+          const localSessions = [];
+          const processedNames = [];
           let hasBlap = false;
           let hasRpy = false;
 
           for (const f of list) {
             const name = (f.name || "").toLowerCase();
             if (name === "fueldata.ini") {
-              try { fuelEntries = parseFueldataIniText(await f.text()); } catch {}
+              try {
+                fuelEntries = parseFueldataIniText(await f.text());
+                processedNames.push(f.name);
+              } catch {}
             } else if (name === "telemetry_status.json") {
-              try { telemetryStatus = JSON.parse(await f.text()); } catch {}
-            } else if (name.endsWith(".ibt")) {
-              ibtFiles.push({ name: f.name, mtime: f.lastModified || 0 });
-            } else if (name.endsWith(".blap")) {
-              hasBlap = true;
-            } else if (name.endsWith(".rpy")) {
-              hasRpy = true;
+              try {
+                telemetryStatus = JSON.parse(await f.text());
+                processedNames.push(f.name);
+              } catch {}
+            } else if (name.endsWith(".ibt") || name.endsWith(".blap") || name.endsWith(".rpy")) {
+              if (name.endsWith(".ibt")) ibtFiles.push({ name: f.name, mtime: f.lastModified || 0 });
+              if (name.endsWith(".blap")) hasBlap = true;
+              if (name.endsWith(".rpy")) hasRpy = true;
+              const sess = parseLocalFileSession(f);
+              if (sess) localSessions.push(sess);
+              processedNames.push(f.name);
             }
           }
 
+          if (!processedNames.length) {
+            flash("No se encontraron archivos compatibles (.ini, .json, .ibt, .blap, .rpy)", true);
+            return;
+          }
+
           ibtFiles.sort((a, b) => b.mtime - a.mtime);
+          const prevLf = state?.sync_status?.iracing_local_files || {};
+          const mergedFuel = fuelEntries.length ? fuelEntries : (Array.isArray(prevLf.fueldata_sample) ? prevLf.fueldata_sample : []);
           const localFilesObj = {
-            docs_dir_exists: Boolean(fuelEntries.length || ibtFiles.length || hasBlap || hasRpy),
-            telemetry_exists: ibtFiles.length > 0,
-            fueldata_ini_exists: fuelEntries.length > 0,
-            lapfiles_exists: hasBlap,
-            replay_exists: hasRpy,
-            local_appdata_exists: Boolean(telemetryStatus),
-            recent_ibt_files: ibtFiles.slice(0, 5).map((x) => x.name),
-            telemetry_status: telemetryStatus,
-            fueldata_entries_count: fuelEntries.length,
-            fueldata_sample: fuelEntries.slice(0, 12),
+            docs_dir_exists: Boolean(mergedFuel.length || ibtFiles.length || hasBlap || hasRpy || prevLf.docs_dir_exists),
+            telemetry_exists: ibtFiles.length > 0 || Boolean(prevLf.telemetry_exists),
+            fueldata_ini_exists: mergedFuel.length > 0,
+            lapfiles_exists: hasBlap || Boolean(prevLf.lapfiles_exists),
+            replay_exists: hasRpy || Boolean(prevLf.replay_exists),
+            local_appdata_exists: Boolean(telemetryStatus || prevLf.local_appdata_exists),
+            recent_ibt_files: ibtFiles.length ? ibtFiles.slice(0, 5).map((x) => x.name) : (prevLf.recent_ibt_files || []),
+            telemetry_status: telemetryStatus || prevLf.telemetry_status || null,
+            fueldata_entries_count: mergedFuel.length,
+            fueldata_sample: mergedFuel.slice(0, 12),
           };
           lastLocalParsed = localFilesObj;
 
           if (!state) state = {};
+          const mergedSessions = mergeAndDedupeSessions(state.recent_sessions, localSessions);
+          state.recent_sessions = mergedSessions;
+          if (mergedSessions.length) state.last_race = mergedSessions[0];
+          state.updated_at = new Date().toISOString();
           state.sync_status = {
             ...(state.sync_status || {}),
-            last_sync_at: new Date().toISOString(),
+            last_sync_at: state.updated_at,
             device_name: "Lectura local navegador",
             iracing_local_files: localFilesObj,
           };
+          selectedIdx = 0;
+          try { localStorage.setItem(CACHE_KEY, JSON.stringify(state)); } catch {}
           render(true);
           if ($("mPushLocalBtn")) $("mPushLocalBtn").hidden = !getTk();
-          flash(`✓ Leídos ${list.length} archivo(s) reales`);
+          const previewNames = processedNames.slice(0, 3).join(", ") + (processedNames.length > 3 ? ` (+${processedNames.length - 3})` : "");
+          flash(`✓ Procesado: ${previewNames}`);
         }
+
+        // Drag & drop support on Hero card
+        const heroDrop = $("b1Hero");
+        if (heroDrop) {
+          heroDrop.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            heroDrop.classList.add("is-dragover");
+          });
+          heroDrop.addEventListener("dragleave", () => heroDrop.classList.remove("is-dragover"));
+          heroDrop.addEventListener("drop", (e) => {
+            e.preventDefault();
+            heroDrop.classList.remove("is-dragover");
+            if (e.dataTransfer?.files?.length) void handleLocalFiles(e.dataTransfer.files);
+          });
+        }
+
+        $("mBtnClearCache")?.addEventListener("click", () => {
+          try { localStorage.removeItem(CACHE_KEY); } catch {}
+          state = null;
+          lastLocalParsed = null;
+          selectedIdx = 0;
+          if ($("mPushLocalBtn")) $("mPushLocalBtn").hidden = true;
+          render(true);
+          flash("✓ Caché local limpiada");
+        });
 
         $("mBtnRefresh")?.addEventListener("click", () => load(true));
         $("mPickFilesBtn")?.addEventListener("click", () => $("mLocalFilesInput")?.click());

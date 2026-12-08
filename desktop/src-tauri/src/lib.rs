@@ -1423,6 +1423,64 @@ fn reveal_overlay(window: &tauri::WebviewWindow) {
     let _ = window.emit("mmt-overlay-repaint", ());
 }
 
+static OVERLAY_RETRY_SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+
+fn overlay_profile_root() -> std::path::PathBuf {
+    #[cfg(windows)]
+    {
+        if let Ok(local) = std::env::var("LOCALAPPDATA") {
+            return std::path::PathBuf::from(local).join("MMT Sync");
+        }
+    }
+    folders::app_data_dir()
+}
+
+fn cleanup_stale_overlay_profiles(root: &std::path::Path) {
+    let Ok(rd) = std::fs::read_dir(root) else {
+        return;
+    };
+    for entry in rd.flatten() {
+        let name = entry.file_name();
+        if let Some(s) = name.to_str() {
+            if s.starts_with("webview-overlay-fb-") {
+                let _ = std::fs::remove_dir_all(entry.path());
+            }
+        }
+    }
+}
+
+fn build_overlay_window(
+    app: &AppHandle,
+    frame: &OverlayFrame,
+    data_dir: std::path::PathBuf,
+    transparent: bool,
+) -> tauri::Result<tauri::WebviewWindow> {
+    let mut builder = tauri::WebviewWindowBuilder::new(
+        app,
+        "overlay",
+        tauri::WebviewUrl::App("index.html".into()),
+    )
+    .data_directory(data_dir)
+    .title("MMT Sync")
+    .position(frame.x, frame.y)
+    .inner_size(frame.width, frame.height)
+    .decorations(false)
+    .shadow(false)
+    .resizable(false)
+    .skip_taskbar(true)
+    .always_on_top(true)
+    .visible(false)
+    .focused(false)
+    .focusable(OVERLAY_EDITING.load(Ordering::Relaxed))
+    .initialization_script("window.__MMT_OVERLAY__=1;try{document.documentElement.classList.add('overlay-mode')}catch(e){}");
+    if transparent {
+        builder = builder
+            .transparent(true)
+            .background_color(tauri::webview::Color(0, 0, 0, 0));
+    }
+    builder.build()
+}
+
 pub(crate) async fn set_overlay_visible(app: AppHandle, show: bool) -> Result<bool, String> {
     if show {
         if let Some(window) = app.get_webview_window("overlay") {
@@ -1449,62 +1507,39 @@ pub(crate) async fn set_overlay_visible(app: AppHandle, show: bool) -> Result<bo
             return Err("El overlay ya se está abriendo.".into());
         }
         let frame = resolved_overlay_frame(&app);
-        let built = {
-                let overlay_data_dir = folders::app_data_dir().join("webview-overlay");
-                let _ = std::fs::create_dir_all(&overlay_data_dir);
-                let b1 = tauri::WebviewWindowBuilder::new(
-                    &app,
-                    "overlay",
-                    tauri::WebviewUrl::App("index.html".into()),
-                )
-                .data_directory(overlay_data_dir.clone())
-                .title("MMT Sync")
-                .position(frame.x, frame.y)
-                .inner_size(frame.width, frame.height)
-                .transparent(true)
-                .decorations(false)
-                .shadow(false)
-                .resizable(false)
-                .skip_taskbar(true)
-                .always_on_top(true)
-                .visible(false)
-                .focused(false)
-                .focusable(OVERLAY_EDITING.load(Ordering::Relaxed))
-                .background_color(tauri::webview::Color(0, 0, 0, 0))
-                .initialization_script("window.__MMT_OVERLAY__=1;try{document.documentElement.classList.add('overlay-mode')}catch(e){}")
-                .build();
+        let profile_root = overlay_profile_root();
+        let primary_dir = profile_root.join("webview-overlay");
+        let _ = std::fs::create_dir_all(&primary_dir);
 
-                match b1 {
-                    Ok(win) => Ok(win),
-                    Err(first_err) => {
-                        let is_state_err = first_err.to_string().to_ascii_lowercase().contains("8007139f");
-                        if is_state_err {
-                            if let Some(stale) = app.get_webview_window("overlay") {
-                                let _ = stale.destroy();
-                            }
-                            let _ = std::fs::remove_dir_all(&overlay_data_dir);
-                            let _ = std::fs::create_dir_all(&overlay_data_dir);
-                        }
-                        // build_overlay_fallback: reintento sin transparencia si WebView2 rechaza la superficie alpha (0x8007139F)
-                        tauri::WebviewWindowBuilder::new(
-                            &app,
-                            "overlay",
-                            tauri::WebviewUrl::App("index.html".into()),
-                        )
-                        .data_directory(overlay_data_dir)
-                        .title("MMT Sync")
-                        .position(frame.x, frame.y)
-                        .inner_size(frame.width, frame.height)
-                        .decorations(false)
-                        .skip_taskbar(true)
-                        .always_on_top(true)
-                        .visible(false)
-                        .focused(false)
-                        .initialization_script("window.__MMT_OVERLAY__=1;try{document.documentElement.classList.add('overlay-mode')}catch(e){}")
-                        .build()
-                    }
+        let first_attempt = build_overlay_window(&app, &frame, primary_dir.clone(), true);
+        let built = match first_attempt {
+            Ok(win) => Ok(win),
+            Err(first_err) => {
+                let err_lower = first_err.to_string().to_ascii_lowercase();
+                let is_profile_or_state_err = err_lower.contains("8007139f")
+                    || err_lower.contains("invalid state")
+                    || err_lower.contains("user data")
+                    || err_lower.contains("locked")
+                    || err_lower.contains("already exists");
+
+                // Limpiar ventana a medias y dejar que WebView2 libere recursos antes de reintentar una sola vez
+                if let Some(stale) = app.get_webview_window("overlay") {
+                    let _ = stale.destroy();
                 }
-            };
+                tokio::time::sleep(Duration::from_millis(160)).await;
+                cleanup_stale_overlay_profiles(&profile_root);
+                if is_profile_or_state_err {
+                    let _ = std::fs::remove_dir_all(&primary_dir);
+                }
+
+                // Usar un subdirectorio de perfil aislado nuevo para evitar bloqueos de EBWebView/LOCK (0x8007139F)
+                let seq = OVERLAY_RETRY_SEQ.fetch_add(1, Ordering::Relaxed);
+                let isolated_dir = profile_root.join(format!("webview-overlay-fb-{}-{seq}", std::process::id()));
+                let _ = std::fs::create_dir_all(&isolated_dir);
+
+                build_overlay_window(&app, &frame, isolated_dir, !is_profile_or_state_err)
+            }
+        };
         let window = match built {
             Ok(window) => window,
             Err(e) => {
