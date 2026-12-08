@@ -70,6 +70,7 @@ const CAR_LABELS: Record<string, string> = {
   hyundaielantracn7: "Hyundai Elantra N TCR",
   hyundaivelostern: "Hyundai Veloster N TCR",
   lamborghinievogt3: "Lamborghini Huracán EVO GT3",
+  lamborghinitemerariogt3: "Lamborghini Temerario GT3",
   ligierjsp320: "Ligier JS P320 LMP3",
   mclaren570sgt4: "McLaren 570S GT4",
   mclaren720sgt3: "McLaren 720S GT3",

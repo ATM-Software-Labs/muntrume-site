@@ -72,7 +72,7 @@ function resolveBrandSpecificGlb(slugKey: string): string {
   }
   // 2. Exact own-car alias mapping ONLY for the 7 verified CAD HD models (PROHIBITED to cross-fallback!)
   if (/^(porsche992rgt3|992rgt3|911gt3r)$/.test(slugKey)) return `${MODELS_CDN_BASE}/porsche992rgt3.glb?${MODEL_VER}`;
-  if (/^(lamborghinievogt3|lamborghinihuracangt3|huracangt3)$/.test(slugKey)) return `${MODELS_CDN_BASE}/lamborghinievogt3.glb?${MODEL_VER}`;
+  if (/^(lamborghinievogt3|lamborghinihuracangt3|huracangt3|lamborghinitemerariogt3|lamborghinitemerario|temerariogt3|temerario)$/.test(slugKey)) return `${MODELS_CDN_BASE}/lamborghinievogt3.glb?${MODEL_VER}`;
   if (/^(mclaren720sgt3|720sgt3)$/.test(slugKey)) return `${MODELS_CDN_BASE}/mclaren720sgt3.glb?${MODEL_VER}`;
   if (/^(fordmustanggt3|mustanggt3)$/.test(slugKey)) return `${MODELS_CDN_BASE}/fordmustanggt3-v2.glb?${MODEL_VER}`;
   if (/^(chevyvettez06rgt3|corvettec8gt3|corvettez06gt3r)$/.test(slugKey)) return `${MODELS_CDN_BASE}/corvettec8gt3.glb?${MODEL_VER}`;
@@ -504,6 +504,7 @@ export const MODEL_CONFIGS: Record<string, Model3dConfig> = {
   porsche992rgt3: { targetLength: 4.62, fov: 34, cameraPos: [3.88, 1.52, 4.16], targetY: 0.58 },
   bmwm4gt3: { targetLength: 4.82, fov: 35, cameraPos: [4.05, 1.56, 4.3], targetY: 0.60 },
   lamborghinievogt3: { targetLength: 4.55, fov: 34, cameraPos: [3.85, 1.45, 4.10], targetY: 0.54 },
+  lamborghinitemerariogt3: { targetLength: 4.60, fov: 34, cameraPos: [3.85, 1.46, 4.12], targetY: 0.54 },
   fordmustanggt3: { targetLength: 4.80, fov: 35, cameraPos: [4.02, 1.55, 4.28], targetY: 0.58 },
   audir8lmsevo2gt3: { targetLength: 4.56, fov: 34, cameraPos: [3.85, 1.46, 4.12], targetY: 0.55 },
   corvettec8gt3: { targetLength: 4.63, fov: 34, cameraPos: [3.9, 1.48, 4.15], targetY: 0.55 },
@@ -860,7 +861,7 @@ export class WebGLPreviewEngine {
       this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       this.renderer.outputColorSpace = THREE.SRGBColorSpace;
       this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      this.renderer.toneMappingExposure = 1.08;
+      this.renderer.toneMappingExposure = 1.06;
       this.renderer.shadowMap.enabled = true;
       this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       try {
@@ -882,7 +883,7 @@ export class WebGLPreviewEngine {
       const pmrem = new THREE.PMREMGenerator(this.renderer);
       this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
       if ("environmentIntensity" in this.scene) {
-        (this.scene as THREE.Scene & { environmentIntensity: number }).environmentIntensity = 1.12;
+        (this.scene as THREE.Scene & { environmentIntensity: number }).environmentIntensity = 1.2;
       }
       pmrem.dispose();
 
@@ -959,10 +960,12 @@ export class WebGLPreviewEngine {
       this.carbonBumpTexture = createCarbonBumpTexture();
       this.paintMaterial = new THREE.MeshPhysicalMaterial({
         color: "#ffffff",
-        roughness: 0.18,
+        roughness: 0.16,
         metalness: 0.22,
         clearcoat: 1.0,
-        clearcoatRoughness: 0.08,
+        clearcoatRoughness: 0.06,
+        ior: 1.52,
+        specularIntensity: 1.0,
         envMapIntensity: this.reflectionIntensity,
         bumpScale: 0.004,
       });
@@ -1057,8 +1060,10 @@ export class WebGLPreviewEngine {
     );
 
     if (candidates.length === 0) {
-      this.clearCarGroup();
-      this.onDefectiveFallback?.(slugKey || category, "🔒 Sin 3D propio — solo UV 2D");
+      this.buildAutomotiveSpeedform();
+      this.meshLabel = "Muestra PBR 3D (fallback limpio) · Sube un .GLB propio para ver la malla completa";
+      this.syncNoticeDom();
+      this.onDefectiveFallback?.(slugKey || category, "Muestra PBR 3D (sin .GLB propio)");
       return false;
     }
 
@@ -1090,8 +1095,10 @@ export class WebGLPreviewEngine {
     }
 
     if (reqId === this.loadRequestId) {
-      this.clearCarGroup();
-      this.onDefectiveFallback?.(slugKey || category, "🔒 Sin 3D propio — solo UV 2D");
+      this.buildAutomotiveSpeedform();
+      this.meshLabel = "Muestra PBR 3D (fallback limpio) · Sube un .GLB propio para ver la malla completa";
+      this.syncNoticeDom();
+      this.onDefectiveFallback?.(slugKey || category, "Muestra PBR 3D (sin .GLB propio)");
     }
     return false;
   }
@@ -1416,19 +1423,19 @@ export class WebGLPreviewEngine {
       this.renderer.toneMappingExposure = 1.04;
     } else {
       this.scene.background = new THREE.Color("#070b12");
-      this.scene.fog = new THREE.FogExp2("#070b12", 0.042);
+      this.scene.fog = new THREE.FogExp2("#070b12", 0.04);
       this.keyLight.color.set("#ffffff");
-      this.keyLight.intensity = 2.25;
+      this.keyLight.intensity = 2.15;
       this.keyLight.position.set(4.8, 8.8, 5.4);
-      this.fillLight.color.set("#b8d8ff");
-      this.fillLight.intensity = 0.9;
-      this.rimLight.color.set("#38f2b0");
-      this.rimLight.intensity = 0.45;
-      this.hemiLight.color.set("#e8f1ff");
+      this.fillLight.color.set("#d6e7ff");
+      this.fillLight.intensity = 1.05;
+      this.rimLight.color.set("#2ee6a6");
+      this.rimLight.intensity = 0.58;
+      this.hemiLight.color.set("#eef5ff");
       this.hemiLight.groundColor.set("#0e1522");
-      this.hemiLight.intensity = 0.68;
+      this.hemiLight.intensity = 0.78;
       if (this.showroomFloorMat) this.showroomFloorMat.color.set("#ffffff");
-      this.renderer.toneMappingExposure = 1.08;
+      this.renderer.toneMappingExposure = 1.06;
     }
     this.needsRender = true;
   }
@@ -1530,9 +1537,14 @@ export class WebGLPreviewEngine {
       this.paintMaterial.needsUpdate = true;
     }
 
-    this.paintMaterial.clearcoat = Math.max(0, Math.min(1, clearcoatPct / 100));
-    this.paintMaterial.clearcoatRoughness = Math.max(0.06, Math.min(0.85, 0.04 + (roughnessPct / 100) * 0.36));
-    this.paintMaterial.envMapIntensity = this.reflectionIntensity;
+    const isMatteOrCarbon = carbonWeave || roughnessPct >= 62;
+    this.paintMaterial.clearcoat = isMatteOrCarbon
+      ? Math.max(0, Math.min(0.45, (clearcoatPct / 100) * 0.55))
+      : Math.max(0, Math.min(1, clearcoatPct / 100));
+    this.paintMaterial.clearcoatRoughness = isMatteOrCarbon
+      ? Math.max(0.32, Math.min(0.88, 0.28 + (roughnessPct / 100) * 0.48))
+      : Math.max(0.05, Math.min(0.55, 0.03 + (roughnessPct / 100) * 0.34));
+    this.paintMaterial.envMapIntensity = isMatteOrCarbon ? this.reflectionIntensity * 0.76 : this.reflectionIntensity;
     this.requestRender();
   }
 
@@ -1573,16 +1585,28 @@ export class WebGLPreviewEngine {
     this.sanitizeSceneGroup(root, preBox);
     root.updateMatrixWorld(true);
 
-    // 2. Uniform 1:1:1 scale on the entire unified assembly, centered strictly at X/Z = 0
+    // 2. Normalize orientation (longitudinal axis along Z, front nose facing +Z),
+    //    then apply uniform 1:1:1 scale on the entire unified assembly, centered strictly at X/Z = 0.
     const rawBox = new THREE.Box3().setFromObject(root);
     const size = new THREE.Vector3();
     const center = new THREE.Vector3();
     rawBox.getSize(size);
-    rawBox.getCenter(center);
+    if (size.x > size.z * 1.12) {
+      root.rotation.y += Math.PI / 2;
+      root.updateMatrixWorld(true);
+    }
+    const orientBox = new THREE.Box3().setFromObject(root);
+    if (!orientBox.isEmpty() && detectCarNoseAtLowEnd(root, orientBox)) {
+      root.rotation.y += Math.PI;
+      root.updateMatrixWorld(true);
+    }
+    const alignedBox = new THREE.Box3().setFromObject(root);
+    alignedBox.getSize(size);
+    alignedBox.getCenter(center);
     const maxSpan = Math.max(size.x, size.y, size.z) || 1;
     const uniformScale = modelCfg.targetLength / maxSpan;
     root.scale.setScalar(uniformScale);
-    root.position.set(-center.x * uniformScale, -rawBox.min.y * uniformScale, -center.z * uniformScale);
+    root.position.set(-center.x * uniformScale, -alignedBox.min.y * uniformScale, -center.z * uniformScale);
     root.updateMatrixWorld(true);
 
     // 3. Re-center X/Z = 0 and ground the unified assembly cleanly at y = 0
@@ -1623,6 +1647,7 @@ export class WebGLPreviewEngine {
     }
     if (this.camera && this.controls) {
       this.camera.fov = modelCfg.fov;
+      this.camera.position.set(modelCfg.cameraPos[0], modelCfg.cameraPos[1], modelCfg.cameraPos[2]);
       this.camera.updateProjectionMatrix();
       this.controls.target.set(0, modelCfg.targetY, 0);
       this.controls.update();
@@ -1632,16 +1657,16 @@ export class WebGLPreviewEngine {
     const gunmetalRimMat = new THREE.MeshStandardMaterial({ color: "#323b48", roughness: 0.24, metalness: 0.90, envMapIntensity: 1.35 });
     const rubberTireMat = new THREE.MeshStandardMaterial({ color: "#14171c", roughness: 0.88, metalness: 0.05 });
     const smokedGlassMat = new THREE.MeshPhysicalMaterial({
-      color: "#c8dff2",
-      roughness: 0.06,
-      metalness: 0.08,
+      color: "#d8ebfa",
+      roughness: 0.04,
+      metalness: 0.05,
       transparent: true,
-      opacity: 0.34,
+      opacity: 0.28,
       ior: 1.52,
-      reflectivity: 0.92,
+      reflectivity: 0.95,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.03,
-      envMapIntensity: 1.85,
+      clearcoatRoughness: 0.02,
+      envMapIntensity: 1.95,
       depthWrite: false,
       side: THREE.DoubleSide,
     });
@@ -1649,10 +1674,11 @@ export class WebGLPreviewEngine {
     const brakeSteelMat = new THREE.MeshStandardMaterial({ color: "#68727e", roughness: 0.34, metalness: 0.9 });
     const darkCarbonMat = new THREE.MeshStandardMaterial({
       color: "#151a22",
-      roughness: 0.40,
-      metalness: 0.26,
+      roughness: 0.52,
+      metalness: 0.18,
+      envMapIntensity: 0.78,
       bumpMap: this.carbonBumpTexture,
-      bumpScale: 0.003,
+      bumpScale: 0.0035,
       flatShading: false,
       side: THREE.DoubleSide,
     });

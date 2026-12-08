@@ -122,6 +122,16 @@ export const CAR_PROFILES: CarProfile[] = [
     defaultZones: makeBaseZones(),
   },
   {
+    id: "lamborghinitemerariogt3",
+    name: "Lamborghini Temerario GT3",
+    brand: "Lamborghini",
+    category: "GT3",
+    iracingFolder: "lamborghinitemerariogt3",
+    logoPath: "/assets/brand/logos/logo-lambo.svg",
+    notes: "Nuevo GT3 V8 biturbo de Sant'Agata; líneas hexagonales afiladas en capó y laterales limpios para dorsales y sponsors.",
+    defaultZones: makeBaseZones(),
+  },
+  {
     id: "mclaren720sgt3",
     name: "McLaren 720S GT3 EVO",
     brand: "McLaren",
@@ -597,6 +607,18 @@ export const BUILTIN_DECALS: BuiltinDecalAsset[] = [
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 72"><rect x="4" y="10" width="66" height="52" rx="8" fill="#00e699"/><text x="37" y="47" text-anchor="middle" fill="#090b0f" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="28">ATM</text><text x="84" y="46" fill="${c}" font-family="Inter,Arial,sans-serif" font-weight="700" font-size="26" letter-spacing="3">SOFTWARE LABS</text></svg>`,
   },
   {
+    id: "etoro-wordmark",
+    label: "eToro Wordmark",
+    svg: (c) =>
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 90"><rect x="8" y="18" width="12" height="54" rx="4" fill="#13c636"/><text x="34" y="64" fill="${c}" font-family="Inter,Segoe UI,Arial,sans-serif" font-weight="900" font-size="56" letter-spacing="1">eToro</text></svg>`,
+  },
+  {
+    id: "etoro-badge",
+    label: "eToro Badge Oscuro",
+    svg: () =>
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96"><rect x="4" y="6" width="312" height="84" rx="14" fill="#0b1410" stroke="#13c636" stroke-width="4"/><text x="160" y="65" text-anchor="middle" fill="#13c636" font-family="Inter,Segoe UI,Arial,sans-serif" font-weight="900" font-size="52" letter-spacing="1">eToro</text></svg>`,
+  },
+  {
     id: "mmt-stripe-chevron",
     label: "Chevrons MMT",
     svg: (c) =>
@@ -632,6 +654,18 @@ export const BUILTIN_DECALS: BuiltinDecalAsset[] = [
     label: "Badge 24H Endurance",
     svg: (c) =>
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 90"><rect x="4" y="8" width="96" height="74" rx="8" fill="#ef4444"/><text x="52" y="60" text-anchor="middle" fill="#ffffff" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="42">24H</text><text x="118" y="44" fill="${c}" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="28" letter-spacing="3">ENDURANCE</text><text x="118" y="72" fill="#00e699" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="20" letter-spacing="4">MOTORSPORT</text></svg>`,
+  },
+  {
+    id: "imsa-badge-light",
+    label: "IMSA Oficial (Claro)",
+    svg: (c) =>
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 104"><polygon points="14,10 330,10 318,94 6,94" fill="#0b1120" fill-opacity="0.88" stroke="${c}" stroke-width="3.5"/><polygon points="18,14 48,14 38,90 10,90" fill="#dc2626"/><polygon points="52,14 68,14 58,90 42,90" fill="#2563eb"/><text x="192" y="59" text-anchor="middle" fill="${c}" font-family="'Arial Black',Inter,Arial,sans-serif" font-style="italic" font-weight="900" font-size="46" letter-spacing="5">IMSA</text><text x="192" y="82" text-anchor="middle" fill="#cbd5e1" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="13" letter-spacing="5">SPORTSCAR SERIES</text></svg>`,
+  },
+  {
+    id: "imsa-badge-emerald",
+    label: "IMSA Oscuro / Esmeralda",
+    svg: () =>
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 104"><polygon points="14,10 330,10 318,94 6,94" fill="#090d14" stroke="#00e699" stroke-width="4"/><polygon points="18,14 50,14 40,90 10,90" fill="#00e699"/><polygon points="54,14 68,14 58,90 44,90" fill="#dc2626"/><text x="192" y="59" text-anchor="middle" fill="#ffffff" font-family="'Arial Black',Inter,Arial,sans-serif" font-style="italic" font-weight="900" font-size="46" letter-spacing="5">IMSA</text><text x="192" y="82" text-anchor="middle" fill="#00e699" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="13" letter-spacing="5">ENDURANCE · MMT</text></svg>`,
   },
   // Real motorsport & simracing technical sponsors (replaces legacy fictitious placeholders)
   {
@@ -776,6 +810,18 @@ export function getCarById(id: string): CarProfile {
   if (/^(corvettez06gt3r|corvettec8gt3|chevroletcorvettez06gt3r|chevroletgt3|chevygt3|corvettegt3|z06rgt3|z06gt3r)$/.test(slug)) {
     const vette = CAR_PROFILES.find((c) => c.id === "chevyvettez06rgt3");
     if (vette) return vette;
+  }
+  if (/^(lamborghinitemerariogt3|lamborghinitemerario|temerariogt3|temerario|lambotemerariogt3|lambotemerario)$/.test(slug)) {
+    const temerario = CAR_PROFILES.find((c) => c.id === "lamborghinitemerariogt3");
+    if (temerario) return temerario;
+  }
+  if (/^(amvantageevogt3|astonmartinvantageevogt3|vantageevogt3)$/.test(slug)) {
+    const aston = CAR_PROFILES.find((c) => c.id === "astonmartinvantagegt3");
+    if (aston) return { ...aston, id: "amvantageevogt3", iracingFolder: "amvantageevogt3" };
+  }
+  if (/^(mercedesamgevogt3|amgevogt3|mercedesamggt32020)$/.test(slug)) {
+    const merc = CAR_PROFILES.find((c) => c.id === "mercedesamggt3");
+    if (merc) return { ...merc, id: "mercedesamgevogt3", iracingFolder: "mercedesamgevogt3" };
   }
   const indexed = (carsIndexData?.cars || []).find((c) => c.car_slug.toLowerCase() === (id || "").toLowerCase());
   if (indexed) {

@@ -73,13 +73,114 @@ for (const key of POCKET_BRANDS) {
         background-attachment: fixed;
       }
       .shell {
-        width: 100%; max-width: 960px; margin: 0 auto;
-        padding: calc(16px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom));
+        width: 100%; max-width: 1120px; margin: 0 auto;
+        padding: calc(16px + env(safe-area-inset-top)) 16px calc(44px + env(safe-area-inset-bottom));
         display: grid; gap: 18px;
       }
       @media (min-width: 900px) {
-        .shell { padding: 28px 28px 56px; gap: 22px; }
+        .shell { padding: 28px 32px 64px; gap: 24px; }
       }
+      /* Authenticated Companion Grid on Desktop */
+      .dash-grid { display: grid; gap: 18px; }
+      @media (min-width: 960px) {
+        .dash-grid {
+          grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+          align-items: start;
+          gap: 20px;
+        }
+        .dash-main { display: grid; gap: 20px; }
+      }
+
+      /* Public Landing (Claude / Google-grade minimalist editorial) */
+      .landing { display: grid; gap: 24px; animation: mmtReveal 0.6s var(--ease-out) both; }
+      .l-hero {
+        position: relative; overflow: hidden;
+        padding: clamp(28px, 5vw, 52px) clamp(20px, 4vw, 44px);
+        border-radius: 26px;
+        background:
+          radial-gradient(600px circle at 85% 15%, rgba(0, 230, 153, 0.14), transparent 58%),
+          linear-gradient(160deg, rgba(16, 22, 34, 0.94) 0%, rgba(8, 11, 17, 0.96) 100%);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        display: grid; gap: 26px;
+      }
+      @media (min-width: 860px) {
+        .l-hero { grid-template-columns: 1.15fr 0.85fr; align-items: center; gap: 36px; }
+      }
+      .l-badge {
+        display: inline-flex; align-items: center; gap: 8px; width: fit-content;
+        padding: 5px 12px; border-radius: 999px;
+        font: 700 10.5px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase;
+        color: var(--accent); background: rgba(0, 230, 153, 0.1); border: 1px solid rgba(0, 230, 153, 0.28);
+      }
+      .l-title {
+        margin: 12px 0 0; font-size: clamp(28px, 4.4vw, 44px); font-weight: 800;
+        letter-spacing: -0.035em; line-height: 1.08;
+        background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+        -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      }
+      .l-sub { margin: 14px 0 0; font-size: 15px; line-height: 1.6; color: var(--muted); max-width: 48ch; }
+      .l-ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+      .l-ctas .btn { height: 42px; padding: 0 18px; font-size: 13px; border-radius: 12px; }
+
+      /* Animated telemetry & sync pipeline stage */
+      .l-stage {
+        position: relative; padding: 18px; border-radius: 18px;
+        background: rgba(6, 9, 14, 0.85); border: 1px solid rgba(255, 255, 255, 0.08);
+        display: grid; gap: 14px;
+        box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(0, 230, 153, 0.08) inset;
+      }
+      .l-stage-head { display: flex; align-items: center; justify-content: space-between; font: 700 10px/1 var(--mono); color: var(--muted); letter-spacing: 0.08em; }
+      .l-wave-box {
+        position: relative; height: 112px; border-radius: 12px; overflow: hidden;
+        background: linear-gradient(180deg, rgba(0, 230, 153, 0.04), rgba(6, 8, 12, 0.9));
+        border: 1px solid rgba(255, 255, 255, 0.06);
+      }
+      .l-wave-svg { width: 100%; height: 100%; display: block; }
+      .l-wave-path {
+        fill: none; stroke-width: 2.2; stroke-linecap: round;
+        stroke-dasharray: 420; stroke-dashoffset: 420;
+        animation: mmtDrawWave 2.8s var(--ease-out) forwards;
+      }
+      .l-scan {
+        position: absolute; top: 0; bottom: 0; width: 2px;
+        background: linear-gradient(180deg, transparent, var(--accent), transparent);
+        box-shadow: 0 0 14px rgba(0, 230, 153, 0.75);
+        animation: mmtScanX 4.2s ease-in-out infinite;
+      }
+      .l-pipe {
+        display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: 8px;
+      }
+      .l-node {
+        padding: 9px 10px; border-radius: 10px; text-align: center;
+        background: rgba(14, 19, 28, 0.9); border: 1px solid var(--line);
+        font: 700 10.5px/1.2 var(--mono); color: var(--text);
+      }
+      .l-node small { display: block; margin-top: 3px; font-size: 9px; color: var(--muted); font-weight: 500; }
+      .l-flow {
+        width: 22px; height: 2px; background: rgba(0, 230, 153, 0.25); position: relative; overflow: hidden; border-radius: 99px;
+      }
+      .l-flow::after {
+        content: ""; position: absolute; top: 0; left: -100%; width: 60%; height: 100%;
+        background: var(--accent); animation: mmtFlow 1.6s linear infinite;
+      }
+      .l-bento { display: grid; gap: 14px; }
+      @media (min-width: 720px) { .l-bento { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+      .l-feat {
+        padding: 20px; border-radius: 18px;
+        background: var(--surface); border: 1px solid var(--line);
+        display: grid; gap: 8px; align-content: start;
+        transition: transform 0.25s var(--ease-out), border-color 0.25s ease;
+      }
+      .l-feat:hover { transform: translateY(-2px); border-color: rgba(0, 230, 153, 0.3); }
+      .l-feat strong { font-size: 14.5px; font-weight: 700; color: var(--text); }
+      .l-feat p { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+
+      @keyframes mmtDrawWave { to { stroke-dashoffset: 0; } }
+      @keyframes mmtScanX {
+        0%, 100% { left: 8%; opacity: 0.4; }
+        50% { left: 92%; opacity: 1; }
+      }
+      @keyframes mmtFlow { to { left: 140%; } }
       .topbar {
         display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
         padding: 4px 2px;
@@ -172,8 +273,26 @@ for (const key of POCKET_BRANDS) {
         display: block; flex-shrink: 0;
       }
 
-      .session-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
-      .session-head > div { min-width: 0; }
+      .session-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; min-width: 0; }
+      .session-head-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 220px; }
+      .session-head-left > div { min-width: 0; }
+      .skin-cta {
+        display: inline-flex; align-items: center; gap: 6px;
+        height: 32px; padding: 0 12px; border-radius: 10px;
+        border: 1px solid rgba(0, 230, 153, 0.34);
+        background: rgba(0, 230, 153, 0.08);
+        color: var(--accent); text-decoration: none;
+        font: 700 11.5px/1 var(--sans); white-space: nowrap; flex-shrink: 0;
+        transition: transform 0.2s var(--ease-spring), opacity 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+      }
+      .skin-cta svg { width: 14px; height: 14px; max-width: 14px; max-height: 14px; flex-shrink: 0; }
+      .skin-cta:hover, .skin-cta:focus-visible {
+        transform: translateY(-1px);
+        background: rgba(0, 230, 153, 0.16);
+        border-color: rgba(0, 230, 153, 0.65);
+        outline: none;
+      }
+      .skin-cta:active { transform: scale(0.97); }
 
       /* Dynamic metrics: balanced full-width grid, zero dead space */
       .metrics {
@@ -267,7 +386,7 @@ for (const key of POCKET_BRANDS) {
         100% { box-shadow: 0 0 0 0 rgba(0, 230, 153, 0); }
       }
       @media (prefers-reduced-motion: reduce) {
-        .card, .h-row, .metric strong, .pulse-dot.is-on, .spring-swap, .banner {
+        .card, .h-row, .metric strong, .pulse-dot.is-on, .spring-swap, .banner, .l-wave-path, .l-scan, .l-flow::after, .landing {
           animation: none !important; transition: none !important;
         }
       }
@@ -291,53 +410,116 @@ for (const key of POCKET_BRANDS) {
 
       <div id="mBanner" class="banner" hidden></div>
 
-      <!-- BLOQUE 1: HERO / ESTADO EN VIVO -->
-      <section class="card card-hero" id="b1Hero">
-        <div class="hero-top">
+      <!-- LANDING PÚBLICA (sin sesión ni archivos locales cargados) -->
+      <section id="mPublicLanding" class="landing" hidden>
+        <div class="l-hero">
           <div>
-            <span class="kicker">ESTADO EN VIVO · iRACING</span>
-            <h1 id="mPilotTitle" class="h1" style="margin-top:6px">Sin datos aún</h1>
-            <p id="mHeroSub" class="muted" style="margin-top:4px">Conecta MMT Sync en tu PC o carga un archivo local de iRacing para ver tus datos reales.</p>
+            <span class="l-badge"><span class="pulse-dot is-on"></span>MMT COMPANION · iRACING</span>
+            <h1 class="l-title">Telemetría real de iRacing.<br />Sin ruido.</h1>
+            <p class="l-sub">
+              Consulta tus sesiones, vueltas limpias y consumo real de combustible desde cualquier dispositivo. Sincronización silenciosa en segundo plano con <strong>MMT Sync PC</strong> y cero datos inventados.
+            </p>
+            <div class="l-ctas">
+              <a href="https://muntru.me/login/?next=https://app.muntru.me/" class="btn btn-primary">Iniciar sesión →</a>
+              <a href="https://muntru.me/app/install/" class="btn">⬇ Instalar MMT Sync PC</a>
+              <button type="button" id="mLandingPickBtn" class="btn">📄 Probar con archivo local</button>
+            </div>
+          </div>
+
+          <div class="l-stage" aria-hidden="true">
+            <div class="l-stage-head">
+              <span>ARQUITECTURA 60 HZ</span>
+              <span style="color:var(--accent)">● SYNC ACTIVO</span>
+            </div>
+            <div class="l-wave-box">
+              <svg class="l-wave-svg" viewBox="0 0 360 110" preserveAspectRatio="none">
+                <path class="l-wave-path" stroke="#38bdf8" d="M0,78 C38,76 58,28 96,24 C135,20 155,70 194,66 C235,62 258,18 302,22 C332,25 346,54 360,50" />
+                <path class="l-wave-path" stroke="#00e699" style="animation-delay:.25s" d="M0,92 C42,90 54,18 106,18 C142,18 158,88 186,88 C222,88 242,20 306,20 C338,20 348,68 360,74" />
+                <path class="l-wave-path" stroke="#ef4444" style="animation-delay:.5s" d="M0,98 L68,98 C78,98 82,42 92,42 C102,42 108,98 124,98 L212,98 C222,98 228,36 238,36 C248,36 254,98 272,98 L360,98" />
+              </svg>
+              <div class="l-scan"></div>
+            </div>
+            <div class="l-pipe">
+              <div class="l-node">iRacing<small>.ibt · fueldata</small></div>
+              <div class="l-flow"></div>
+              <div class="l-node" style="border-color:rgba(0,230,153,0.35)">MMT Sync<small>2.º plano PC</small></div>
+              <div class="l-flow"></div>
+              <div class="l-node">Companion<small>app.muntru.me</small></div>
+            </div>
           </div>
         </div>
-        <div id="mDetectedChips" class="chips" hidden></div>
-        <div class="actions">
-          <button type="button" id="mBtnRefresh" class="btn btn-primary">↻ Actualizar</button>
-          <button type="button" id="mPickFilesBtn" class="btn">📄 Cargar archivo local</button>
-          <button type="button" id="mPushLocalBtn" class="btn" hidden>⬆ Subir al companion</button>
-        </div>
-        <div class="util-links">
-          <button type="button" id="mPickFolderBtn" class="util-link">Carpeta iRacing</button>
-          <span>·</span>
-          <button type="button" id="mBtnClearCache" class="util-link">Limpiar caché</button>
-          <span>·</span>
-          <a href="https://muntru.me/app/install/" class="util-link">Instalar MMT Sync PC →</a>
-        </div>
-        <input type="file" id="mLocalFilesInput" multiple accept=".ini,.json,.ibt,.blap,.rpy" hidden />
-        <input type="file" id="mLocalFolderInput" multiple hidden />
-      </section>
 
-      <!-- BLOQUE 2: TARJETA ÚNICA DE ÚLTIMA SESIÓN REAL -->
-      <section class="card" id="b2LastSession">
-        <span class="kicker">ÚLTIMA SESIÓN REAL</span>
-        <div id="mSessionBody">
-          <div class="empty-box">
-            <strong style="font-size:14px">Sin sesiones reales sincronizadas</strong>
-            <p class="muted">Abre MMT Sync en tu PC donde juegas a iRacing o carga manualmente <code>fueldata.ini</code>, <code>telemetry_status.json</code>, <code>.ibt</code>, <code>.blap</code> o <code>.rpy</code>.</p>
+        <div class="l-bento">
+          <div class="l-feat">
+            <span class="kicker">01 · PRECISIÓN</span>
+            <strong>Solo vueltas completas reales</strong>
+            <p>Filtra automáticamente salidas de pit, vueltas abortadas y valores centinela de <code>fueldata.ini</code>. Nunca inventa posiciones ni iRating.</p>
+          </div>
+          <div class="l-feat">
+            <span class="kicker">02 · SEGUNDO PLANO</span>
+            <strong>Sin abrir ventana ni overlay</strong>
+            <p>MMT Sync lee tus archivos locales de iRacing desde la bandeja del sistema y actualiza tu paddock automáticamente cada 60 segundos.</p>
+          </div>
+          <div class="l-feat">
+            <span class="kicker">03 · 100 % LOCAL</span>
+            <strong>Carga directa en navegador</strong>
+            <p>Arrastra o selecciona <code>fueldata.ini</code>, <code>telemetry_status.json</code> o tus <code>.ibt</code> directamente aquí para inspeccionarlos al instante.</p>
           </div>
         </div>
       </section>
 
-      <!-- BLOQUE 3: HISTORIAL COMPACTO (UNA SOLA COLUMNA) -->
-      <section class="card" id="b3History">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-          <span class="kicker">HISTORIAL COMPACTO</span>
-          <small id="mHistoryCount" class="muted" style="font-family:var(--mono);font-size:11px"></small>
+      <!-- DASHBOARD AUTENTICADO / DATOS LOCALES -->
+      <div id="mAppDashboard" class="dash-grid">
+        <div class="dash-main">
+          <!-- BLOQUE 1: HERO / ESTADO EN VIVO -->
+          <section class="card card-hero" id="b1Hero">
+            <div class="hero-top">
+              <div>
+                <span class="kicker">ESTADO EN VIVO · iRACING</span>
+                <h1 id="mPilotTitle" class="h1" style="margin-top:6px">Sin datos aún</h1>
+                <p id="mHeroSub" class="muted" style="margin-top:4px">Conecta MMT Sync en tu PC o carga un archivo local de iRacing para ver tus datos reales.</p>
+              </div>
+            </div>
+            <div id="mDetectedChips" class="chips" hidden></div>
+            <div class="actions">
+              <button type="button" id="mBtnRefresh" class="btn btn-primary">↻ Actualizar</button>
+              <button type="button" id="mPickFilesBtn" class="btn">📄 Cargar archivo local</button>
+              <button type="button" id="mPushLocalBtn" class="btn" hidden>⬆ Subir al companion</button>
+            </div>
+            <div class="util-links">
+              <button type="button" id="mPickFolderBtn" class="util-link">Carpeta iRacing</button>
+              <span>·</span>
+              <button type="button" id="mBtnClearCache" class="util-link">Limpiar caché</button>
+              <span>·</span>
+              <a href="https://muntru.me/app/install/" class="util-link">Instalar MMT Sync PC →</a>
+            </div>
+          </section>
+
+          <!-- BLOQUE 2: TARJETA ÚNICA DE ÚLTIMA SESIÓN REAL -->
+          <section class="card" id="b2LastSession">
+            <span class="kicker">ÚLTIMA SESIÓN REAL</span>
+            <div id="mSessionBody">
+              <div class="empty-box">
+                <strong style="font-size:14px">Sin sesiones reales sincronizadas</strong>
+                <p class="muted">Abre MMT Sync en tu PC donde juegas a iRacing o carga manualmente <code>fueldata.ini</code>, <code>telemetry_status.json</code>, <code>.ibt</code>, <code>.blap</code> o <code>.rpy</code>.</p>
+              </div>
+            </div>
+          </section>
         </div>
-        <div id="mHistoryList" class="history-list">
-          <p class="muted">Sin sesiones registradas todavía.</p>
-        </div>
-      </section>
+
+        <!-- BLOQUE 3: HISTORIAL COMPACTO (UNA SOLA COLUMNA) -->
+        <section class="card" id="b3History">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <span class="kicker">HISTORIAL COMPACTO</span>
+            <small id="mHistoryCount" class="muted" style="font-family:var(--mono);font-size:11px"></small>
+          </div>
+          <div id="mHistoryList" class="history-list">
+            <p class="muted">Sin sesiones registradas todavía.</p>
+          </div>
+        </section>
+      </div>
+      <input type="file" id="mLocalFilesInput" multiple accept=".ini,.json,.ibt,.blap,.rpy" hidden />
+      <input type="file" id="mLocalFolderInput" multiple hidden />
     </div>
 
     <script type="application/json" id="mmtBrandSvgs" set:html={JSON.stringify(brandSvgMap)}></script>
@@ -361,7 +543,7 @@ for (const key of POCKET_BRANDS) {
 
         function detectBrandKey(carStr) {
           const s = String(carStr || "").toLowerCase();
-          if (/lambo|hurac/.test(s)) return "logo-lambo";
+          if (/lambo|hurac|temerario/.test(s)) return "logo-lambo";
           if (/bmw|m4|m8|hybrid v8/.test(s)) return "logo-bmw";
           if (/ferrari|296|499|488/.test(s)) return "logo-ferrari";
           if (/porsche|911|992|963|718|cayman/.test(s)) return "logo-porsche";
@@ -382,6 +564,61 @@ for (const key of POCKET_BRANDS) {
           const a = k && BRAND_SVGS[k];
           if (!a) return "";
           return `<span class="brand-ico"><svg viewBox="${a.viewBox}" width="22" height="22" style="width:22px;height:22px;max-width:22px;max-height:22px;display:block;flex-shrink:0" aria-hidden="true">${a.inner}</svg></span>`;
+        }
+
+        function resolveSkinsStudioUrl(carStr) {
+          const raw = String(carStr || "").trim();
+          if (!raw) return null;
+          const s = raw.toLowerCase();
+          const base = window.location.hostname === "app.muntru.me" ? "https://muntru.me/skins/" : "/skins/";
+          let slug = "";
+          if (/temerario/.test(s)) slug = "lamborghinitemerariogt3";
+          else if (/lambo|hurac/.test(s)) slug = "lamborghinievogt3";
+          else if (/(corvette|chevy|chevrolet|z06).*(gt3|z06|c8)/.test(s) || /chevyvettez06rgt3/.test(s)) slug = "chevyvettez06rgt3";
+          else if (/audi.*r8|r8.*lms|audir8/.test(s)) slug = "audir8lmsevo2gt3";
+          else if (/acura.*nsx|nsx.*gt3|acuransx/.test(s)) slug = "acuransxevo22gt3";
+          else if (/ferrari.*296.*challenge|296challenge/.test(s)) slug = "ferrari296challenge";
+          else if (/ferrari.*296|296.*gt3/.test(s)) slug = "ferrari296gt3";
+          else if (/ferrari.*499|499p/.test(s)) slug = "ferrari499p";
+          else if (/porsche.*992.*cup|992.*cup/.test(s)) slug = "porsche992cup";
+          else if (/porsche.*992|911.*gt3.*r/.test(s)) slug = "porsche992rgt3";
+          else if (/porsche.*963|963/.test(s)) slug = "porsche963gtp";
+          else if (/porsche.*718|cayman.*gt4/.test(s)) slug = "porsche718gt4";
+          else if (/bmw.*m4.*gt4|m4.*g82/.test(s)) slug = "bmwm4g82gt4";
+          else if (/bmw.*m4|m4.*gt3/.test(s)) slug = "bmwm4gt3";
+          else if (/bmw.*m2|m2.*cs|g87/.test(s)) slug = "bmwm2g87";
+          else if (/bmw.*hybrid|lmdh/.test(s)) slug = "bmwlmdh";
+          else if (/(mercedes|amg).*gt4/.test(s)) slug = "mercedesamggt4";
+          else if (/(mercedes|amg).*gt3/.test(s)) slug = "mercedesamgevogt3";
+          else if (/mclaren.*720|720s/.test(s)) slug = "mclaren720sgt3";
+          else if (/mclaren.*570|570s/.test(s)) slug = "mclaren570sgt4";
+          else if (/mustang.*gt4/.test(s)) slug = "fordmustanggt4";
+          else if (/mustang.*gt3/.test(s)) slug = "fordmustanggt3";
+          else if (/aston.*valkyrie|valkyrie/.test(s)) slug = "amvalkyriegtp";
+          else if (/(aston|vantage).*gt4/.test(s)) slug = "amvantagegt4";
+          else if (/(aston|vantage).*gt3/.test(s)) slug = "amvantageevogt3";
+          else if (/cadillac|v-?series/.test(s)) slug = "cadillacvseriesrgtp";
+          else if (/acura.*arx|arx-?06/.test(s)) slug = "acuraarx06gtp";
+          else if (/p217|lmp2/.test(s)) slug = "dallarap217";
+          else if (/ligier|jsp320|lmp3/.test(s)) slug = "ligierjsp320";
+          else if (/fia.*f4|ir-?04|formulair04/.test(s)) slug = "formulair04";
+          else if (/super.*formula.*lights|324/.test(s)) slug = "superformulalights324";
+          else if (/super.*formula|sf23/.test(s)) slug = "superformulasf23";
+          else if (/dallara.*f3|f312/.test(s)) slug = "dallaraf3";
+          else if (/elantra/.test(s)) slug = "hyundaielantrantc";
+          else if (/rs\s*3|rs3/.test(s)) slug = "audirs3lmsgen2";
+          else if (/civic.*type/.test(s)) slug = "hondacivictyper";
+          else if (/mx-?5|miata/.test(s)) slug = "mx5";
+          else if (/gr86/.test(s)) slug = "toyotagr86";
+          return slug
+            ? `${base}?car=${encodeURIComponent(slug)}`
+            : `${base}?q=${encodeURIComponent(raw)}`;
+        }
+
+        function skinsShortcutHtml(carStr) {
+          const url = resolveSkinsStudioUrl(carStr);
+          if (!url) return "";
+          return `<a href="${esc(url)}" class="skin-cta" title="Abrir ${esc(carStr)} en Skins Studio"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg><span>Skins Studio →</span></a>`;
         }
 
         const getTk = () => {
@@ -471,7 +708,7 @@ for (const key of POCKET_BRANDS) {
           if (sec === null || sec < 20) return false;
           const t = String(trackName || "").toLowerCase();
           const c = String(carName || "").toLowerCase();
-          const isGt = /gt3|gt4|gte|cup|tcr|mx-5|gr86|ferrari 296|audi r8|acura nsx|corvette|porsche 911|bmw m4|amg gt|hurac|mclaren 720|mustang|vantage/.test(c);
+          const isGt = /gt3|gt4|gte|cup|tcr|mx-5|gr86|ferrari 296|audi r8|acura nsx|corvette|porsche 911|bmw m4|amg gt|hurac|temerario|mclaren 720|mustang|vantage/.test(c);
           if (/suzuka/.test(t)) return sec >= (isGt ? 110 : 85);
           if (/spa/.test(t)) return sec >= (isGt ? 128 : 100);
           if (/monza/.test(t)) return sec >= (isGt ? 102 : 78);
@@ -560,6 +797,16 @@ for (const key of POCKET_BRANDS) {
         }
 
         function render(animateSwap) {
+          const hasAuthOrData = Boolean(getTk() || state);
+          const pubEl = $("mPublicLanding");
+          const dashEl = $("mAppDashboard");
+          if (pubEl) pubEl.hidden = hasAuthOrData;
+          if (dashEl) dashEl.hidden = !hasAuthOrData;
+          if (!hasAuthOrData) {
+            if ($("mStatusText")) $("mStatusText").textContent = "Acceso Pilotos";
+            return;
+          }
+
           const p = state?.pilot || {};
           const pt = state?.playtime || {};
           const sync = state?.sync_status || {};
@@ -649,11 +896,14 @@ for (const key of POCKET_BRANDS) {
               bodyEl.innerHTML = `
                 <div class="${animateSwap ? "spring-swap" : ""}" style="display:grid;gap:14px">
                   <div class="session-head">
-                    ${brandSvgHtml(active.coche)}
-                    <div>
-                      <h2 class="h2">${esc(active.circuito)}</h2>
-                      ${metaLine ? `<p class="muted" style="margin-top:3px">${esc(metaLine)}</p>` : ""}
+                    <div class="session-head-left">
+                      ${brandSvgHtml(active.coche)}
+                      <div>
+                        <h2 class="h2">${esc(active.circuito)}</h2>
+                        ${metaLine ? `<p class="muted" style="margin-top:3px">${esc(metaLine)}</p>` : ""}
+                      </div>
                     </div>
+                    ${skinsShortcutHtml(active.coche)}
                   </div>
                   ${metrics.length ? `<div class="metrics">${metrics.join("")}</div>` : ""}
                 </div>`;
@@ -662,11 +912,14 @@ for (const key of POCKET_BRANDS) {
               bodyEl.innerHTML = `
                 <div class="${animateSwap ? "spring-swap" : ""}" style="display:grid;gap:14px">
                   <div class="session-head">
-                    ${brandSvgHtml(f0.car)}
-                    <div>
-                      <h2 class="h2">${esc(f0.track || "fueldata.ini")}</h2>
-                      <p class="muted" style="margin-top:3px">${esc(f0.car || "Consumo real de iRacing")} · ${esc(f0.samples)} muestras válidas</p>
+                    <div class="session-head-left">
+                      ${brandSvgHtml(f0.car)}
+                      <div>
+                        <h2 class="h2">${esc(f0.track || "fueldata.ini")}</h2>
+                        <p class="muted" style="margin-top:3px">${esc(f0.car || "Consumo real de iRacing")} · ${esc(f0.samples)} muestras válidas</p>
+                      </div>
                     </div>
+                    ${skinsShortcutHtml(f0.car)}
                   </div>
                   <div class="metrics">
                     <div class="metric"><span>CONSUMO REAL</span><strong class="is-accent">${Number(f0.avg_fuel_l).toFixed(2)} L/v</strong></div>
@@ -958,6 +1211,7 @@ for (const key of POCKET_BRANDS) {
 
         $("mBtnRefresh")?.addEventListener("click", () => load(true));
         $("mPickFilesBtn")?.addEventListener("click", () => $("mLocalFilesInput")?.click());
+        $("mLandingPickBtn")?.addEventListener("click", () => $("mLocalFilesInput")?.click());
         $("mLocalFilesInput")?.addEventListener("change", (e) => void handleLocalFiles(e.target?.files));
         $("mPickFolderBtn")?.addEventListener("click", async () => {
           if (typeof window.showDirectoryPicker === "function") {

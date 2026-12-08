@@ -68,6 +68,29 @@ function makeCleanIracingPlateSvg(accent = "#dc2626"): string {
   );
 }
 
+export function makeCleanImsaBadgeSvg(variant: "light" | "emerald" = "light"): string {
+  if (variant === "emerald") {
+    return svgDataUrl(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 104">` +
+        `<polygon points="14,10 330,10 318,94 6,94" fill="#090d14" stroke="#00e699" stroke-width="4"/>` +
+        `<polygon points="18,14 50,14 40,90 10,90" fill="#00e699"/>` +
+        `<polygon points="54,14 68,14 58,90 44,90" fill="#dc2626"/>` +
+        `<text x="192" y="59" text-anchor="middle" fill="#ffffff" font-family="'Arial Black','Inter',Arial,sans-serif" font-style="italic" font-weight="900" font-size="46" letter-spacing="5">IMSA</text>` +
+        `<text x="192" y="82" text-anchor="middle" fill="#00e699" font-family="'Inter',Arial,sans-serif" font-weight="800" font-size="13" letter-spacing="5">ENDURANCE · MMT</text>` +
+        `</svg>`,
+    );
+  }
+  return svgDataUrl(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 104">` +
+      `<polygon points="14,10 330,10 318,94 6,94" fill="#0b1120" fill-opacity="0.9" stroke="#ffffff" stroke-width="3.5"/>` +
+      `<polygon points="18,14 48,14 38,90 10,90" fill="#dc2626"/>` +
+      `<polygon points="52,14 68,14 58,90 42,90" fill="#2563eb"/>` +
+      `<text x="192" y="59" text-anchor="middle" fill="#ffffff" font-family="'Arial Black','Inter',Arial,sans-serif" font-style="italic" font-weight="900" font-size="46" letter-spacing="5">IMSA</text>` +
+      `<text x="192" y="82" text-anchor="middle" fill="#cbd5e1" font-family="'Inter',Arial,sans-serif" font-weight="800" font-size="13" letter-spacing="5">SPORTSCAR SERIES</text>` +
+      `</svg>`,
+  );
+}
+
 export function getCarSeriesProfile(carSlug: string, category?: string): CarSeriesProfile {
   const s = (carSlug || "").toLowerCase();
   const c = (category || "").toLowerCase();
@@ -78,10 +101,24 @@ export function getCarSeriesProfile(carSlug: string, category?: string): CarSeri
     defaultScale: 0.052,
     src: makeOfficialIracingNoseBadgeSvg(),
   };
+  const imsaLightItem: LibraryDecalItem = {
+    id: "ser-imsa-kit-light",
+    label: "IMSA (Claro)",
+    group: "series",
+    defaultScale: 0.085,
+    src: makeCleanImsaBadgeSvg("light"),
+  };
+  const imsaEmeraldItem: LibraryDecalItem = {
+    id: "ser-imsa-kit-emerald",
+    label: "IMSA (Oscuro / Esmeralda)",
+    group: "series",
+    defaultScale: 0.085,
+    src: makeCleanImsaBadgeSvg("emerald"),
+  };
 
-  const makeProfile = (id: SeriesProfileId, className: string, accent = "#dc2626"): CarSeriesProfile => ({
+  const makeProfile = (id: SeriesProfileId, className: string, accent = "#dc2626", includeImsa = false): CarSeriesProfile => ({
     id,
-    championshipName: `iRacing Official · ${className}`,
+    championshipName: includeImsa ? `IMSA / iRacing · ${className}` : `iRacing Official · ${className}`,
     kitButtonLabel: "Distintivo iRacing (Morro)",
     platesButtonLabel: "Placas Dorsales iRacing",
     useImsaOfficialLayer: false,
@@ -91,26 +128,26 @@ export function getCarSeriesProfile(carSlug: string, category?: string): CarSeri
     plateAccentColor: accent,
     frontBadgeText: "iRACING",
     frontBadgeColor: "#0b101b",
-    seriesDecals: [irNoseItem],
+    seriesDecals: includeImsa ? [irNoseItem, imsaLightItem, imsaEmeraldItem] : [irNoseItem],
   });
 
-  if (/porsche992cup|992.*cup|911.*cup/.test(s)) return makeProfile("pcup", "Porsche Cup", "#dc2626");
-  if (/296challenge|challenge/.test(s)) return makeProfile("ferrari_challenge", "Challenge", "#dc2626");
+  if (/porsche992cup|992.*cup|911.*cup/.test(s)) return makeProfile("pcup", "Porsche Cup", "#dc2626", true);
+  if (/296challenge|challenge/.test(s)) return makeProfile("ferrari_challenge", "Challenge", "#dc2626", true);
   if (/963|499p|bmwlmdh|cadillac.*gtp|vseries|arx06|valkyrie/.test(s) || c.includes("gtp") || c.includes("hypercar")) {
-    return makeProfile("gtp_iracing", "GTP Prototype", "#dc2626");
+    return makeProfile("gtp_iracing", "GTP Prototype", "#dc2626", true);
   }
-  if (/p217|lmp2/.test(s)) return makeProfile("lmp2_iracing", "LMP2 Prototype", "#2563eb");
-  if (/jsp320|lmp3/.test(s)) return makeProfile("lmp3_iracing", "LMP3 Prototype", "#f97316");
-  if (/gt4/.test(s)) return makeProfile("gt4_iracing", "GT4 Series", "#00e699");
+  if (/p217|lmp2/.test(s)) return makeProfile("lmp2_iracing", "LMP2 Prototype", "#2563eb", true);
+  if (/jsp320|lmp3/.test(s)) return makeProfile("lmp3_iracing", "LMP3 Prototype", "#f97316", true);
+  if (/gt4/.test(s)) return makeProfile("gt4_iracing", "GT4 Series", "#00e699", true);
   if (/formulair04|ir04/.test(s)) return makeProfile("formula_f4", "Formula iR-04", "#ef4444");
   if (/dallaraf3|f312/.test(s)) return makeProfile("formula_f3", "Formula F3", "#dc2626");
   if (/superformula|sf23|lights324/.test(s)) return makeProfile("formula_sf", "Super Formula", "#dc2626");
   if (/raygr|formulavee|formula|indy|ir18|lotus/.test(s) || c.includes("fórmula") || c.includes("formula")) {
     return makeProfile("formula_club", "Open-Wheel", "#16a34a");
   }
-  if (/elantra|rs3lms|civictyper|tcr|veloster/.test(s)) return makeProfile("tcr", "Touring Car", "#ea580c");
-  if (/mx5|gr86|bmwm2/.test(s) || c.includes("producción")) return makeProfile("production", "Production Sim-Lab", "#dc2626");
-  return makeProfile("gt3_iracing", "GT3 Series", "#dc2626");
+  if (/elantra|rs3lms|civictyper|tcr|veloster/.test(s)) return makeProfile("tcr", "Touring Car", "#ea580c", true);
+  if (/mx5|gr86|bmwm2/.test(s) || c.includes("producción")) return makeProfile("production", "Production Sim-Lab", "#dc2626", true);
+  return makeProfile("gt3_iracing", "GT3 Series", "#dc2626", true);
 }
 
 export function buildChampionshipKitLayers(

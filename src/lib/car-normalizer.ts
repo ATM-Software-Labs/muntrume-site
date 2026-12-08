@@ -55,6 +55,8 @@ const EXACT_COMMERCIAL_NAMES: Record<string, string> = {
   hondacivictyper: "Honda Civic Type R TCR",
   hyundaielantrantc: "Hyundai Elantra N TCR",
   lamborghinievogt3: "Lamborghini Huracán GT3 EVO",
+  lamborghinitemerariogt3: "Lamborghini Temerario GT3",
+  temerariogt3: "Lamborghini Temerario GT3",
   ligierjsp320: "Ligier JS P320 LMP3",
   mclaren720sgt3: "McLaren 720S GT3 EVO",
   mclaren570sgt4: "McLaren 570S GT4",
@@ -143,7 +145,7 @@ export function classifyGarageCategory(carId: string, carLabel = ""): GarageCate
   if (/gtp|lmdh|hypercar|499p|963|arx06|vseries|valkyrie|p217|lmp2|lmp3|jsp320|ligier|c7.*dp|hpd/.test(s)) {
     return "GTP / LMP2";
   }
-  if (/gt3|296\s*gt3|992r|z06.*gt3|m4.*gt3|r8.*lms|720s|huracan|amg.*gt3|vantage.*gt3|nsx.*gt3|mustang.*gt3|gte\b|rsr\b|c8\.?r/.test(s)) {
+  if (/gt3|296\s*gt3|992r|z06.*gt3|m4.*gt3|r8.*lms|720s|huracan|temerario|amg.*gt3|vantage.*gt3|nsx.*gt3|mustang.*gt3|gte\b|rsr\b|c8\.?r/.test(s)) {
     return "GT3";
   }
   if (/gt4|718|570s|m4.*gt4|vantage.*gt4|amg.*gt4|mustang.*gt4/.test(s)) {

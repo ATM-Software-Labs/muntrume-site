@@ -86,6 +86,7 @@ import {
   getLocalKitsSummary,
   indexLocalFolderFiles,
   loadLocalKitsDirHandle,
+  normalizeCarSlug,
   saveLocalKitsDirHandle,
   saveManualKitLayerForCar,
   type LocalKitLayerKey,
@@ -213,6 +214,7 @@ export function initSkinsStudio(): void {
   let showTemplateOverlay = true;
   let templateOpacity = 0.96;
   let showZonesOverlay = true;
+  let showNumberZonesOverlay = true;
   let selectedZone: ZoneKey | null = "hood";
   let selectedDecalId: string | null = state.decals[0]?.id ?? null;
   let customPhotoShots: PhotoGuideShot[] | null = null;
@@ -269,11 +271,12 @@ export function initSkinsStudio(): void {
     iracing_folder: string;
     uv_status: string;
   }> = [
-    // GT3 Actuales iRacing (11)
+    // GT3 Actuales iRacing (12)
     { car_slug: "porsche992rgt3", name: "Porsche 911 GT3 R (992)", brand: "Porsche", category: "GT3", iracing_folder: "porsche992rgt3", uv_status: "extracted" },
     { car_slug: "ferrari296gt3", name: "Ferrari 296 GT3", brand: "Ferrari", category: "GT3", iracing_folder: "ferrari296gt3", uv_status: "extracted" },
     { car_slug: "bmwm4gt3", name: "BMW M4 GT3 EVO", brand: "BMW", category: "GT3", iracing_folder: "bmwm4gt3", uv_status: "extracted" },
     { car_slug: "mercedesamgevogt3", name: "Mercedes-AMG GT3 2020", brand: "Mercedes-AMG", category: "GT3", iracing_folder: "mercedesamgevogt3", uv_status: "extracted" },
+    { car_slug: "lamborghinitemerariogt3", name: "Lamborghini Temerario GT3", brand: "Lamborghini", category: "GT3", iracing_folder: "lamborghinitemerariogt3", uv_status: "extracted" },
     { car_slug: "lamborghinievogt3", name: "Lamborghini Huracán GT3 EVO", brand: "Lamborghini", category: "GT3", iracing_folder: "lamborghinievogt3", uv_status: "extracted" },
     { car_slug: "mclaren720sgt3", name: "McLaren 720S GT3 EVO", brand: "McLaren", category: "GT3", iracing_folder: "mclaren720sgt3", uv_status: "extracted" },
     { car_slug: "fordmustanggt3", name: "Ford Mustang GT3", brand: "Ford", category: "GT3", iracing_folder: "fordmustanggt3", uv_status: "extracted" },
@@ -1023,6 +1026,7 @@ export function initSkinsStudio(): void {
           showTemplateOverlay,
           templateOpacity,
           showZonesOverlay,
+          showNumberZonesOverlay,
           selectedZone,
           selectedDecalId,
           forExport: false,
@@ -2810,6 +2814,10 @@ export function initSkinsStudio(): void {
 
   byId<HTMLInputElement>("skToggleZones")?.addEventListener("change", (e) => {
     showZonesOverlay = (e.target as HTMLInputElement).checked;
+    scheduleRender();
+  });
+  byId<HTMLInputElement>("skToggleNumberZones")?.addEventListener("change", (e) => {
+    showNumberZonesOverlay = (e.target as HTMLInputElement).checked;
     scheduleRender();
   });
   byId<HTMLInputElement>("skToggleWireframe")?.addEventListener("change", (e) => {
@@ -6132,7 +6140,7 @@ export function initSkinsStudio(): void {
       const asset = getSlotAssetById(assetId);
       if (asset) {
         const layout = resolveTeamLayoutForCar(state.carId, state.zones);
-        const created = buildDecalsForSlot(slotId, asset, layout, colorOverride);
+        const created = buildDecalsForSlot(slotId, asset, layout, colorOverride, workerRestrictedPlates);
         state.decals.push(...created);
         selectedDecalId = created[0]?.id ?? null;
         if (!silent) {
@@ -6973,8 +6981,47 @@ export function initSkinsStudio(): void {
   renderAutosaveSlotsUI();
   syncUndoRedoButtonsUI();
 
-  // Init: apply #design=... URL if present, then verify active muntru.me Vault session before unlocking studio
+  const tryApplyCarFromQuery = () => {
+    try {
+      if (window.location.hash && window.location.hash.includes("design=")) return;
+      const params = new URLSearchParams(window.location.search);
+      const rawCar = (params.get("car") || "").trim();
+      const rawQ = (params.get("q") || "").trim();
+      const searchInput = byId<HTMLInputElement>("skCarSearch");
+      if (rawCar) {
+        const normalized = normalizeCarSlug(rawCar);
+        const resolved = getCarById(normalized || rawCar);
+        if (resolved && resolved.id) {
+          state.carId = resolved.id;
+          state.name = `MMT · ${resolved.name} #${state.customNumber}`;
+          const localUv = getLocalUvMap(resolved.id);
+          state.zones = localUv
+            ? mapWorkerUvToZones(localUv, resolved.defaultZones)
+            : getArchetypeZones(resolved.category, resolved.id);
+          if (searchInput && !CURATED_MODERN_ROSTER.some((c) => c.car_slug === resolved.id)) {
+            searchInput.value = resolved.name;
+          }
+          populateCarSelectorFromWorker();
+          const sel = byId<HTMLSelectElement>("skCarSelect");
+          if (sel && Array.from(sel.options).some((o) => o.value === resolved.id)) {
+            sel.value = resolved.id;
+          }
+          syncControlsFromState();
+          setStatus(`Coche cargado desde MMT Companion: ${resolved.name}`, "ok");
+          return;
+        }
+      }
+      if (rawQ && searchInput) {
+        searchInput.value = rawQ;
+        populateCarSelectorFromWorker();
+        setStatus(`Filtro aplicado desde MMT Companion: "${rawQ}"`, "ok");
+      }
+    } catch {}
+  };
+
+  // Init: apply #design=... URL or ?car=/?q= from Companion, then verify active muntru.me Vault session
   void tryApplyDesignFromUrlHash().finally(() => {
+    tryApplyCarFromQuery();
     void verifyVaultSession();
   });
   window.addEventListener("resize", () => {

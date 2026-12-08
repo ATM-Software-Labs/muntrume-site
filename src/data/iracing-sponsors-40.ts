@@ -57,7 +57,6 @@ export const IRACING_SPONSORS_40: IracingSponsor40Item[] = [
   { id: "ir-asetek", name: "Asetek SimSports", seriesOrigin: "iRacing", suggestedZone: "rearWing", defaultScale: 0.15 },
   { id: "ir-simagic", name: "Simagic", seriesOrigin: "iRacing", suggestedZone: "leftSide", mirrorSides: true, defaultScale: 0.14 },
   { id: "ir-cubecontrols", name: "Cube Controls", seriesOrigin: "iRacing", suggestedZone: "frontBumper", defaultScale: 0.13 },
-  { id: "ir-logitechg", name: "Logitech G", seriesOrigin: "iRacing", suggestedZone: "hood", defaultScale: 0.15 },
   { id: "ir-simlab", name: "Sim-Lab", seriesOrigin: "iRacing", suggestedZone: "leftSide", mirrorSides: true, defaultScale: 0.14 },
   { id: "ir-trakracer", name: "Trak Racer", seriesOrigin: "iRacing", suggestedZone: "leftSide", mirrorSides: true, defaultScale: 0.14 },
   { id: "ir-coachdave", name: "Coach Dave Academy", seriesOrigin: "iRacing", suggestedZone: "rearBumper", defaultScale: 0.14 },
@@ -152,7 +151,6 @@ export const IRACING_SPONSORS_40: IracingSponsor40Item[] = [
   // ── 7. Automoción, Bebidas, Relojería y Tecnología ────────────────────────────
   { id: "at-nvidia", name: "NVIDIA", seriesOrigin: "Automoción y Tech", suggestedZone: "rearWing", defaultScale: 0.16 },
   { id: "at-intel", name: "Intel", seriesOrigin: "Automoción y Tech", suggestedZone: "hood", defaultScale: 0.14 },
-  { id: "at-redbull", name: "Red Bull", seriesOrigin: "Automoción y Tech", suggestedZone: "hood", defaultScale: 0.16 },
   { id: "at-monster", name: "Monster Energy", seriesOrigin: "Automoción y Tech", suggestedZone: "hood", defaultScale: 0.16 },
   { id: "at-martini", name: "Martini Racing", seriesOrigin: "Automoción y Tech", suggestedZone: "hood", defaultScale: 0.15 },
   { id: "at-tagheuer", name: "TAG Heuer", seriesOrigin: "Automoción y Tech", suggestedZone: "leftSide", mirrorSides: true, defaultScale: 0.13 },

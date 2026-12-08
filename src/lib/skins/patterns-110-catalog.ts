@@ -191,7 +191,7 @@ const TOURING_12: RawSpec[] = [
   { label: "Comtoyou Audi TCR Cut", insp: "TCR Europe Audi RS 3 LMS", base: "endurance-split", fin: "satin", ang: 38, sw: 0.11, pin: 2, asym: 0.56, curv: 0.06, rearC: true },
   { label: "JAS Honda HRC Ribbon", insp: "TCR Civic Type R #18", base: "tricolor-works", fin: "gloss", ang: 24, sw: 0.08, pin: 3, asym: 0.46, curv: 0.18 },
   { label: "Cyan Racing Lynk Aero", insp: "WTCR Cyan Racing #111", base: "solid-factory", fin: "satin", ang: 20, sw: 0.07, pin: 2, asym: 0.42, curv: 0.10 },
-  { label: "Red Bull Ampol Gen3", insp: "Supercars Triple Eight #88", base: "chevron-works", fin: "gloss", ang: 35, sw: 0.12, pin: 2, asym: 0.54, curv: 0.12, cWing: true },
+  { label: "Triple Eight Ampol Gen3", insp: "Supercars Triple Eight #88", base: "chevron-works", fin: "gloss", ang: 35, sw: 0.12, pin: 2, asym: 0.54, curv: 0.12, cWing: true },
   { label: "Tickford Mustang Arrow", insp: "Supercars Tickford #55", base: "iracing-sprint-05", fin: "metallic", ang: -28, sw: 0.10, pin: 2, asym: 0, curv: 0.10 },
   { label: "WSR BMW BTCC Blade", insp: "BTCC West Surrey #1", base: "iracing-blade-06", fin: "gloss", ang: 29, sw: 0.09, pin: 2, asym: 0.48, curv: 0.16 },
   { label: "NAPA Ford Focus Stripe", insp: "BTCC Alliance Racing #27", base: "racing-stripes", fin: "gloss", ang: 12, sw: 0.11, pin: 3, asym: 0, curv: 0.04 },

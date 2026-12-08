@@ -337,7 +337,7 @@
     {
       "car_slug": "c8rvettegte",
       "name": "Chevrolet Corvette C8.R GTE",
-      "brand": "iRacing",
+      "brand": "Chevrolet",
       "category": "GT3",
       "archetype": "gt3_gt4",
       "iracing_paint_dir": "paint/c8rvettegte/",
@@ -1255,6 +1255,18 @@
       "category": "GT3",
       "archetype": "gt3_gt4",
       "iracing_paint_dir": "paint/lamborghinievogt3/",
+      "resolution": "2048x2048",
+      "uv_status": "extracted",
+      "uv_url": null,
+      "wireframe_url": null
+    },
+    {
+      "car_slug": "lamborghinitemerariogt3",
+      "name": "Lamborghini Temerario GT3",
+      "brand": "Lamborghini",
+      "category": "GT3",
+      "archetype": "gt3_gt4",
+      "iracing_paint_dir": "paint/lamborghinitemerariogt3/",
       "resolution": "2048x2048",
       "uv_status": "extracted",
       "uv_url": null,

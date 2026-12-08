@@ -33,6 +33,7 @@ export interface CompositeOptions {
   showTemplateOverlay?: boolean;
   templateOpacity?: number;
   showZonesOverlay?: boolean;
+  showNumberZonesOverlay?: boolean;
   selectedZone?: ZoneKey | null;
   selectedDecalId?: string | null;
   forExport?: boolean;
@@ -1482,12 +1483,40 @@ async function drawDecals(ctx: CanvasRenderingContext2D, state: SkinDesignState,
     // and never project full-UV 2D iRacing sticker sheets onto approximate 3D preview meshes
     if (decal.opacity <= 0.001) continue;
     if ((forExport || for3dPreview) && (decal.id.includes("-wireframe") || decal.id.includes("-shell_guide"))) continue;
-    const positions = decal.mirrorX
-      ? [
+    let positions: Array<{ x: number; y: number; rot: number }>;
+    if (decal.mirrorX) {
+      const lZ = state.zones.leftSide;
+      const rZ = state.zones.rightSide;
+      const lCy = lZ.y + lZ.h * 0.5;
+      const rCy = rZ.y + rZ.h * 0.5;
+      const isHorizStackedSides = Math.abs(lCy - rCy) > 0.15;
+      if (isHorizStackedSides) {
+        const onLeft =
+          decal.zoneHint === "leftSide" ||
+          (decal.zoneHint !== "rightSide" && Math.abs(decal.y - lCy) <= Math.abs(decal.y - rCy));
+        const srcZ = onLeft ? lZ : rZ;
+        const dstZ = onLeft ? rZ : lZ;
+        const relU = srcZ.w > 0.001 ? Math.max(0, Math.min(1, (decal.x - srcZ.x) / srcZ.w)) : 0.5;
+        const relV = srcZ.h > 0.001 ? Math.max(0, Math.min(1, (decal.y - srcZ.y) / srcZ.h)) : 0.5;
+        // On iRacing horizontal UVs, rightSide is rotated 180° relative to leftSide:
+        // rotating +180° (without flipX) keeps text upright and forward-facing on both doors!
+        positions = [
+          { x: decal.x, y: decal.y, rot: decal.rotation },
+          {
+            x: dstZ.x + relU * dstZ.w,
+            y: dstZ.y + (1 - relV) * dstZ.h,
+            rot: (decal.rotation + 180) % 360,
+          },
+        ];
+      } else {
+        positions = [
           { x: decal.x, y: decal.y, rot: decal.rotation },
           { x: 1 - decal.x, y: decal.y, rot: -decal.rotation },
-        ]
-      : [{ x: decal.x, y: decal.y, rot: decal.rotation }];
+        ];
+      }
+    } else {
+      positions = [{ x: decal.x, y: decal.y, rot: decal.rotation }];
+    }
 
     const isFullUvSheet = decal.scale >= 0.95 && Math.abs(decal.x - 0.5) < 0.05 && Math.abs(decal.y - 0.5) < 0.05;
     const bgSample = isFullUvSheet
@@ -1868,15 +1897,15 @@ export async function renderSkinToCanvas(
     ctx.restore();
   }
 
-  // Guías discretas de zonas reservadas (solo en UV 2D cuando Zonas o Plantilla están activas)
-  if (!opts.forExport && !opts.for3dPreview && (opts.showZonesOverlay || opts.showTemplateOverlay)) {
+  // Guías discretas de zonas reservadas (solo en UV 2D cuando Zonas, Plantilla o Zonas de Dorsal están activas)
+  if (!opts.forExport && !opts.for3dPreview && (opts.showNumberZonesOverlay || opts.showZonesOverlay || opts.showTemplateOverlay)) {
     drawReservedGuidesOverlay(
       ctx,
       state,
       size,
       opts.restrictedPlates,
       opts.showTemplateOverlay ? opts.seriesSlots : undefined,
-      effectiveNumberMode === "sim-stamped",
+      Boolean(opts.showNumberZonesOverlay) || effectiveNumberMode === "sim-stamped",
     );
   }
 
@@ -1948,11 +1977,11 @@ function drawReservedGuidesOverlay(
     });
   };
 
-  // 1. Huecos reservados de DORSAL iRacing (discretos, solo en modo Sim-Stamped)
+  // 1. Huecos reservados de DORSAL iRacing (zonas exclusivas anti-solapamiento #16, #1, #22)
   if (showSimStampedMask) {
     const numBoxes: ReservedGuideBox[] =
       Array.isArray(restrictedPlates) && restrictedPlates.length > 0
-        ? restrictedPlates.slice(0, 4)
+        ? restrictedPlates
         : [
             {
               x: state.zones.numberPlateLeft.x,
@@ -1970,10 +1999,10 @@ function drawReservedGuidesOverlay(
 
     drawBoxes(
       numBoxes,
-      "rgba(239, 68, 68, 0.58)",
-      "rgba(239, 68, 68, 0.06)",
-      "rgba(153, 27, 27, 0.78)",
-      "Dorsal",
+      "rgba(239, 68, 68, 0.72)",
+      "rgba(239, 68, 68, 0.11)",
+      "rgba(153, 27, 27, 0.88)",
+      "Dorsal iRacing",
     );
   }
 

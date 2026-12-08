@@ -54,7 +54,7 @@ const BRAND_PATTERNS: Record<string, RegExp> = {
   mclaren: /(mclaren|720s|570s|macla)/i,
   chevrolet: /(corvette|chevy|z06|c8r|c6r|camaro)/i,
   astonmartin: /(aston|vantage|valkyrie|dbr9)/i,
-  lamborghini: /(lamborghini|lambo|huracan|hurac[aá]n)/i,
+  lamborghini: /(lamborghini|lambo|huracan|hurac[aá]n|temerario)/i,
   audi: /(audi|r8|rs3)/i,
   ford: /(ford|mustang)/i,
   toyota: /(toyota|gr86|supra|sf23)/i,

@@ -36,7 +36,7 @@ const FALLBACK_BRAND_RULES: Array<[RegExp, BrandRule]> = [
   [/ferrari|296|488|499p/i, { logo: "logo-ferrari", name: "Ferrari" }],
   [/bmw|m4gt|m4g82|m8gte|m2cs|m2g87|z4gt3|bmwm2|bmwm4|bmwlmdh|hybridv8/i, { logo: "logo-bmw", name: "BMW" }],
   [/audi|r8lms|rs3lms|90gto/i, { logo: "logo-audi", name: "Audi" }],
-  [/\b(lamborghini|huracan|gallardo)\b|lamborghinievogt3|lamborghinihuracan|lamborghinisc63/i, { logo: "logo-lambo", name: "Lamborghini" }],
+  [/\b(lamborghini|huracan|temerario|gallardo)\b|lamborghinievogt3|lamborghinitemerariogt3|lamborghinihuracan|lamborghinisc63/i, { logo: "logo-lambo", name: "Lamborghini" }],
   [/mclaren|720s|570s|mp4/i, { logo: "logo-mclaren", name: "McLaren" }],
   [/aston|amvantage|amvalkyrie|vantagegt|valkyriegtp|dbr9/i, { logo: "logo-aston", name: "Aston Martin" }],
   [/cadillac|vseries|ctsvr/i, { logo: "logo-cadillac", name: "Cadillac" }],

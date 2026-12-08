@@ -71,7 +71,6 @@ export const IRACING_SPONSORS_CATALOG: IracingSponsorItem[] = [
   { id: "sp-tagheuer", name: "TAG Heuer", subtitle: "SWISS AVANT-GARDE", category: "lifestyle", suggestedZone: "leftSide", mirrorSides: true, defaultScale: 0.13, badgeBg: "#dc2626", badgeText: "#ffffff", accent: "#22c55e" },
   { id: "sp-aws", name: "aws", subtitle: "CLOUD TELEMETRY", category: "lifestyle", suggestedZone: "rearWing", defaultScale: 0.16, badgeBg: "#0f172a", badgeText: "#f59e0b", accent: "#f59e0b" },
   { id: "sp-crowdstrike", name: "CROWDSTRIKE", subtitle: "MOTORSPORT", category: "lifestyle", suggestedZone: "hood", defaultScale: 0.16, badgeBg: "#dc2626", badgeText: "#ffffff", accent: "#ef4444" },
-  { id: "sp-redbull", name: "Red Bull", subtitle: "RACING", category: "lifestyle", suggestedZone: "leftSide", mirrorSides: true, defaultScale: 0.15, badgeBg: "#1e3a8a", badgeText: "#facc15", accent: "#ef4444" },
   { id: "sp-monster", name: "MONSTER", subtitle: "ENERGY", category: "lifestyle", suggestedZone: "leftSide", mirrorSides: true, defaultScale: 0.15, badgeBg: "#090b0f", badgeText: "#84cc16", accent: "#84cc16" },
   { id: "sp-oakley", name: "OAKLEY", subtitle: "OPTICS", category: "lifestyle", suggestedZone: "frontBumper", defaultScale: 0.12, badgeBg: "#111827", badgeText: "#ffffff", accent: "#e2e8f0" },
 ];

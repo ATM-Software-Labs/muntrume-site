@@ -36,6 +36,8 @@ interface ScheduleSeries {
 const MAX_MAIN_SERIES = 4;
 
 const CAR_SCHEDULE_ALIASES: Record<string, readonly string[]> = {
+  lamborghinitemerariogt3: ['lamborghini temerario gt3', 'lamborghini huracan gt3 evo'],
+  chevyvettez06rgt3: ['corvette z06 gt3 r', 'chevrolet corvette z06 gt3 r'],
   ferrari296challenge: ['ferrari 296 challenge'],
   porsche992cup: ['porsche 911 cup', 'porsche 911 gt3 cup 992'],
   porsche9922cup: ['porsche 911 cup', 'porsche 911 gt3 cup 992'],

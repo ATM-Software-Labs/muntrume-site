@@ -272,6 +272,35 @@ export const QUICK_SLOT_ASSETS: QuickSlotAsset[] = [
     defaultColor: "#ffffff",
   },
   {
+    id: "slot-atm-labs-dark",
+    label: "ATM Software Labs (Oscuro)",
+    shortLabel: "ATM Oscuro",
+    category: "sponsor",
+    kind: "builtin",
+    assetId: "atm-labs",
+    defaultColor: "#0f172a",
+    previewBg: "#e2e8f0",
+  },
+  {
+    id: "slot-etoro",
+    label: "eToro Wordmark",
+    shortLabel: "eToro",
+    category: "sponsor",
+    kind: "builtin",
+    assetId: "etoro-wordmark",
+    defaultColor: "#ffffff",
+  },
+  {
+    id: "slot-etoro-badge",
+    label: "eToro Badge Verde/Oscuro",
+    shortLabel: "eToro Badge",
+    category: "sponsor",
+    kind: "builtin",
+    assetId: "etoro-badge",
+    defaultColor: "#13c636",
+    previewBg: "#e2e8f0",
+  },
+  {
     id: "slot-mmt-telemetry",
     label: "Badge Telemetría MMT",
     shortLabel: "Telemetría",
@@ -335,6 +364,25 @@ export const QUICK_SLOT_ASSETS: QuickSlotAsset[] = [
     defaultColor: "#ffffff",
   },
   {
+    id: "slot-imsa-light",
+    label: "IMSA Oficial (Claro)",
+    shortLabel: "IMSA Claro",
+    category: "sponsor",
+    kind: "builtin",
+    assetId: "imsa-badge-light",
+    defaultColor: "#ffffff",
+  },
+  {
+    id: "slot-imsa-emerald",
+    label: "IMSA Oscuro / Esmeralda",
+    shortLabel: "IMSA Esmeralda",
+    category: "sponsor",
+    kind: "builtin",
+    assetId: "imsa-badge-emerald",
+    defaultColor: "#00e699",
+    previewBg: "#e2e8f0",
+  },
+  {
     id: "slot-aero-labs",
     label: "Brembo Braking Systems",
     shortLabel: "Brembo",
@@ -388,6 +436,24 @@ export const QUICK_SLOT_ASSETS: QuickSlotAsset[] = [
     assetId: "flag-eu",
     defaultColor: "#ffffff",
   },
+  {
+    id: "slot-brand-lambo",
+    label: "Lamborghini (Escudo Vector)",
+    shortLabel: "Lamborghini",
+    category: "sponsor",
+    kind: "svg-path",
+    src: "/assets/brand/logos/logo-lambo.svg",
+    defaultColor: "#ffffff",
+  },
+  {
+    id: "slot-brand-chevy",
+    label: "Chevrolet (Logo Vector)",
+    shortLabel: "Chevrolet",
+    category: "sponsor",
+    kind: "svg-path",
+    src: "/assets/brand/logos/logo-chevy.svg",
+    defaultColor: "#ffffff",
+  },
 ];
 
 /**
@@ -399,13 +465,13 @@ export const TEAM_LAYOUT_ZONES: Record<string, Partial<Record<TeamSlotId, TeamSl
   porsche992rgt3: {
     hood_main: { u: 0.16, v: 0.635, width: 0.13, height: 0.13, rotation: 90, zoneHint: "hood" },
     doors_side: {
-      u: 0.57,
+      u: 0.62,
       v: 0.89,
-      width: 0.22,
+      width: 0.18,
       height: 0.08,
       rotation: 0,
       zoneHint: "leftSide",
-      pair: { u: 0.57, v: 0.37, rotation: 180, zoneHint: "rightSide" },
+      pair: { u: 0.62, v: 0.37, rotation: 180, zoneHint: "rightSide" },
     },
     rear_wing: {
       u: 0.19,
@@ -450,7 +516,7 @@ export const TEAM_LAYOUT_ZONES: Record<string, Partial<Record<TeamSlotId, TeamSl
       zoneHint: "rearWing",
       pair: { u: 0.835, v: 0.255, rotation: 180, zoneHint: "rearWing" },
     },
-    rear_bumper: { u: 0.90, v: 0.65, width: 0.12, height: 0.05, rotation: 90, zoneHint: "rearBumper" },
+    rear_bumper: { u: 0.92, v: 0.68, width: 0.12, height: 0.05, rotation: 90, zoneHint: "rearBumper" },
     front_splitter_fenders: {
       u: 0.055,
       v: 0.53,
@@ -470,7 +536,7 @@ export const TEAM_LAYOUT_ZONES: Record<string, Partial<Record<TeamSlotId, TeamSl
       zoneHint: "leftSide",
       pair: { u: 0.56, v: 0.31, rotation: 180, zoneHint: "rightSide" },
     },
-    safety_fia: { u: 0.36, v: 0.52, width: 0.055, height: 0.04, rotation: 90, zoneHint: "hood" },
+    safety_fia: { u: 0.39, v: 0.50, width: 0.055, height: 0.04, rotation: 90, zoneHint: "hood" },
   },
   ferrari296gt3: {
     hood_main: { u: 0.17, v: 0.50, width: 0.15, height: 0.15, rotation: 90, zoneHint: "hood" },
@@ -521,9 +587,9 @@ export const TEAM_LAYOUT_ZONES: Record<string, Partial<Record<TeamSlotId, TeamSl
       v: 0.85,
       width: 0.20,
       height: 0.07,
-      rotation: -18,
+      rotation: 0,
       zoneHint: "leftSide",
-      pair: { u: 0.57, v: 0.315, rotation: 162, zoneHint: "rightSide" },
+      pair: { u: 0.57, v: 0.315, rotation: 180, zoneHint: "rightSide" },
     },
     rear_wing: {
       u: 0.16,
@@ -536,13 +602,13 @@ export const TEAM_LAYOUT_ZONES: Record<string, Partial<Record<TeamSlotId, TeamSl
     },
     rear_bumper: { u: 0.695, v: 0.105, width: 0.13, height: 0.05, rotation: 0, zoneHint: "rearBumper" },
     front_splitter_fenders: {
-      u: 0.28,
+      u: 0.30,
       v: 0.72,
       width: 0.075,
       height: 0.04,
       rotation: 0,
       zoneHint: "frontBumper",
-      pair: { u: 0.28, v: 0.45, rotation: 180, zoneHint: "frontBumper" },
+      pair: { u: 0.30, v: 0.43, rotation: 180, zoneHint: "frontBumper" },
     },
     roof_banner: { u: 0.55, v: 0.585, width: 0.15, height: 0.09, rotation: 90, zoneHint: "roof" },
     side_skirts: {
@@ -608,8 +674,34 @@ export const TEAM_LAYOUT_ZONES: Record<string, Partial<Record<TeamSlotId, TeamSl
     },
     safety_fia: { u: 0.39, v: 0.67, width: 0.08, height: 0.04, rotation: 90, zoneHint: "hood" },
   },
+  lamborghinitemerariogt3: {
+    hood_main: { u: 0.20, v: 0.67, width: 0.14, height: 0.14, rotation: 90, zoneHint: "hood" },
+    doors_side: {
+      u: 0.52,
+      v: 0.915,
+      width: 0.22,
+      height: 0.08,
+      rotation: 0,
+      zoneHint: "leftSide",
+      pair: { u: 0.52, v: 0.425, rotation: 180, zoneHint: "rightSide" },
+    },
+    rear_wing: { u: 0.17, v: 0.04, width: 0.24, height: 0.065, rotation: 0, zoneHint: "rearWing" },
+    rear_bumper: { u: 0.54, v: 0.07, width: 0.18, height: 0.05, rotation: 0, zoneHint: "rearBumper" },
+    front_splitter_fenders: { u: 0.045, v: 0.67, width: 0.10, height: 0.04, rotation: 90, zoneHint: "frontBumper" },
+    roof_banner: { u: 0.54, v: 0.67, width: 0.16, height: 0.09, rotation: 90, zoneHint: "roof" },
+    side_skirts: {
+      u: 0.52,
+      v: 0.965,
+      width: 0.15,
+      height: 0.04,
+      rotation: 0,
+      zoneHint: "leftSide",
+      pair: { u: 0.52, v: 0.375, rotation: 180, zoneHint: "rightSide" },
+    },
+    safety_fia: { u: 0.39, v: 0.67, width: 0.08, height: 0.04, rotation: 90, zoneHint: "hood" },
+  },
   fordmustanggt3: {
-    hood_main: { u: 0.27, v: 0.50, width: 0.16, height: 0.16, rotation: 90, zoneHint: "hood" },
+    hood_main: { u: 0.23, v: 0.50, width: 0.14, height: 0.14, rotation: 90, zoneHint: "hood" },
     doors_side: {
       u: 0.67,
       v: 0.77,
@@ -619,7 +711,7 @@ export const TEAM_LAYOUT_ZONES: Record<string, Partial<Record<TeamSlotId, TeamSl
       zoneHint: "leftSide",
       pair: { u: 0.67, v: 0.23, rotation: 180, zoneHint: "rightSide" },
     },
-    rear_wing: { u: 0.395, v: 0.025, width: 0.16, height: 0.045, rotation: 0, zoneHint: "rearWing" },
+    rear_wing: { u: 0.31, v: 0.025, width: 0.16, height: 0.045, rotation: 0, zoneHint: "rearWing" },
     rear_bumper: { u: 0.93, v: 0.50, width: 0.14, height: 0.05, rotation: 90, zoneHint: "rearBumper" },
     front_splitter_fenders: {
       u: 0.085,
@@ -677,15 +769,15 @@ export const TEAM_LAYOUT_ZONES: Record<string, Partial<Record<TeamSlotId, TeamSl
     safety_fia: { u: 0.93, v: 0.66, width: 0.08, height: 0.04, rotation: 90, zoneHint: "rearBumper" },
   },
   astonmartinvantagegt3: {
-    hood_main: { u: 0.19, v: 0.615, width: 0.15, height: 0.15, rotation: 90, zoneHint: "hood" },
+    hood_main: { u: 0.27, v: 0.615, width: 0.12, height: 0.12, rotation: 90, zoneHint: "hood" },
     doors_side: {
-      u: 0.52,
+      u: 0.70,
       v: 0.875,
-      width: 0.20,
+      width: 0.18,
       height: 0.08,
       rotation: 0,
       zoneHint: "leftSide",
-      pair: { u: 0.52, v: 0.355, rotation: 180, zoneHint: "rightSide" },
+      pair: { u: 0.70, v: 0.355, rotation: 180, zoneHint: "rightSide" },
     },
     rear_wing: {
       u: 0.87,
@@ -734,18 +826,18 @@ export const TEAM_LAYOUT_ZONES: Record<string, Partial<Record<TeamSlotId, TeamSl
     },
     roof_banner: { u: 0.49, v: 0.635, width: 0.14, height: 0.09, rotation: 90, zoneHint: "roof" },
     side_skirts: {
-      u: 0.41,
+      u: 0.51,
       v: 0.865,
-      width: 0.16,
+      width: 0.15,
       height: 0.04,
-      rotation: -6,
+      rotation: 0,
       zoneHint: "leftSide",
-      pair: { u: 0.41, v: 0.405, rotation: 174, zoneHint: "rightSide" },
+      pair: { u: 0.51, v: 0.405, rotation: 180, zoneHint: "rightSide" },
     },
     safety_fia: { u: 0.955, v: 0.635, width: 0.07, height: 0.04, rotation: 90, zoneHint: "rearBumper" },
   },
   audir8lmsevo2gt3: {
-    hood_main: { u: 0.18, v: 0.635, width: 0.13, height: 0.13, rotation: 90, zoneHint: "hood" },
+    hood_main: { u: 0.24, v: 0.635, width: 0.12, height: 0.12, rotation: 90, zoneHint: "hood" },
     doors_side: {
       u: 0.52,
       v: 0.885,
@@ -1533,23 +1625,23 @@ export function buildCategoryAwareTeamSlots(
     out.roof_banner = { assetId: "slot-mmt-classic-icon", color: "#ffffff" };
   }
 
-  // Enrich with category-specific technical sponsors & FIA class badges
+  // Enrich with category-specific technical sponsors & FIA class badges (without overwriting explicit preset slots)
   if (isProto) {
     out.front_splitter_fenders = out.front_splitter_fenders ?? { assetId: "slot-telemetry-pro", color: "#ffffff" };
-    out.side_skirts = { assetId: "slot-octane-fuel", color: "#ffffff" };
-    out.safety_fia = { assetId: "slot-class-24h", color: "#ffffff" };
+    out.side_skirts = out.side_skirts ?? { assetId: "slot-octane-fuel", color: "#ffffff" };
+    out.safety_fia = out.safety_fia ?? { assetId: "slot-class-24h", color: "#ffffff" };
   } else if (isGt3) {
     out.front_splitter_fenders = out.front_splitter_fenders ?? { assetId: "slot-aero-labs", color: "#ffffff" };
-    out.side_skirts = { assetId: "slot-apex-tires", color: "#ffffff" };
-    out.safety_fia = { assetId: "slot-class-gt3", color: "#ffffff" };
+    out.side_skirts = out.side_skirts ?? { assetId: "slot-apex-tires", color: "#ffffff" };
+    out.safety_fia = out.safety_fia ?? { assetId: "slot-class-gt3", color: "#ffffff" };
   } else if (isFormula) {
-    out.front_splitter_fenders = { assetId: "slot-telemetry-pro", color: "#ffffff" };
-    out.side_skirts = { assetId: "slot-aero-labs", color: "#ffffff" };
-    out.safety_fia = { assetId: "slot-fia-tow", color: "#ffffff" };
+    out.front_splitter_fenders = out.front_splitter_fenders ?? { assetId: "slot-telemetry-pro", color: "#ffffff" };
+    out.side_skirts = out.side_skirts ?? { assetId: "slot-aero-labs", color: "#ffffff" };
+    out.safety_fia = out.safety_fia ?? { assetId: "slot-fia-tow", color: "#ffffff" };
   } else {
     out.front_splitter_fenders = out.front_splitter_fenders ?? { assetId: "slot-atm-labs", color: "#ffffff" };
-    out.side_skirts = { assetId: "slot-apex-tires", color: "#ffffff" };
-    out.safety_fia = { assetId: "slot-fia-tow", color: "#ffffff" };
+    out.side_skirts = out.side_skirts ?? { assetId: "slot-apex-tires", color: "#ffffff" };
+    out.safety_fia = out.safety_fia ?? { assetId: "slot-fia-tow", color: "#ffffff" };
   }
   return out;
 }
@@ -1621,6 +1713,200 @@ export const MMT_TEAM_PRESETS: TeamPresetDefinition[] = [
       doors_side: { assetId: "slot-mmt-wordmark-white", color: "#0f172a" },
       rear_wing: { assetId: "slot-muntru-url-white", color: "#ffffff" },
       front_splitter_fenders: { assetId: "slot-etoro", color: "#00e699" },
+      safety_fia: { assetId: "slot-imsa-emerald", color: "#00e699" },
+    },
+  },
+  {
+    id: "mmt-imsa-endurance",
+    name: "MMT IMSA Endurance",
+    tagline: "Paquete oficial IMSA SportsCar en obsidiana, verde esmeralda MMT e insignia IMSA en todos los GT3/GTP",
+    pattern: "endurance-split",
+    palette: {
+      primary: "#090d14",
+      secondary: "#132238",
+      accent: "#00e699",
+      detail: "#f8fafc",
+      numberColor: "#090b0f",
+      numberBg: "#f8fafc",
+    },
+    spec: { finish: "satin", metallic: 32, roughness: 34, clearcoat: 78, carbonAccent: true },
+    fontStyle: "racing-bold",
+    showNumberOnCar: false,
+    defaultBrandStyle: "modern",
+    slots: {
+      hood_main: { assetId: "slot-mmt-escudo", color: "#ffffff" },
+      doors_side: { assetId: "slot-mmt-wordmark-white", color: "#ffffff" },
+      rear_wing: { assetId: "slot-muntru-url-emerald", color: "#00e699" },
+      rear_bumper: { assetId: "slot-muntru-url-white", color: "#ffffff" },
+      front_splitter_fenders: { assetId: "slot-atm-labs", color: "#ffffff" },
+      roof_banner: { assetId: "slot-mmt-monogram", color: "#00e699" },
+      safety_fia: { assetId: "slot-imsa-light", color: "#ffffff" },
+    },
+  },
+  {
+    id: "etoro-factory-green",
+    name: "eToro Racing (Blanco / Verde / Oscuro)",
+    tagline: "Identidad limpia eToro en blanco glaciar, verde competición #13C636 y obsidiana con alta legibilidad en pista",
+    pattern: "iracing-works-01",
+    palette: {
+      primary: "#f8fafc",
+      secondary: "#0b1410",
+      accent: "#13c636",
+      detail: "#0f172a",
+      numberColor: "#ffffff",
+      numberBg: "#0b1410",
+    },
+    spec: { finish: "gloss", metallic: 14, roughness: 14, clearcoat: 94, carbonAccent: false },
+    fontStyle: "condensed-gt",
+    showNumberOnCar: true,
+    defaultBrandStyle: "modern",
+    slots: {
+      hood_main: { assetId: "slot-etoro-badge", color: "#13c636" },
+      doors_side: { assetId: "slot-etoro", color: "#0b1410" },
+      rear_wing: { assetId: "slot-muntru-url-white", color: "#ffffff" },
+      rear_bumper: { assetId: "slot-muntru-url-dark", color: "#0b1410" },
+      front_splitter_fenders: { assetId: "slot-atm-labs-dark", color: "#0f172a" },
+      roof_banner: { assetId: "slot-mmt-escudo", color: "#0b1410" },
+      side_skirts: { assetId: "slot-etoro-badge", color: "#13c636" },
+      safety_fia: { assetId: "slot-imsa-emerald", color: "#00e699" },
+    },
+  },
+  {
+    id: "etoro-atm-endurance",
+    name: "eToro × ATM Software Labs (Endurance)",
+    tagline: "Edición conjunta eToro + ATM Software Labs en carbón satinado, verde esmeralda y dorsal de alta visibilidad",
+    pattern: "endurance-split",
+    palette: {
+      primary: "#0b1117",
+      secondary: "#132620",
+      accent: "#13c636",
+      detail: "#00e699",
+      numberColor: "#090b0f",
+      numberBg: "#f8fafc",
+    },
+    spec: { finish: "satin", metallic: 28, roughness: 30, clearcoat: 80, carbonAccent: true },
+    fontStyle: "racing-bold",
+    showNumberOnCar: true,
+    defaultBrandStyle: "modern",
+    slots: {
+      hood_main: { assetId: "slot-atm-labs", color: "#ffffff" },
+      doors_side: { assetId: "slot-etoro", color: "#ffffff" },
+      rear_wing: { assetId: "slot-muntru-url-emerald", color: "#00e699" },
+      rear_bumper: { assetId: "slot-muntru-url-white", color: "#ffffff" },
+      front_splitter_fenders: { assetId: "slot-etoro-badge", color: "#13c636" },
+      roof_banner: { assetId: "slot-mmt-monogram", color: "#00e699" },
+      side_skirts: { assetId: "slot-atm-labs", color: "#ffffff" },
+      safety_fia: { assetId: "slot-imsa-light", color: "#ffffff" },
+    },
+  },
+  {
+    id: "atm-labs-works",
+    name: "ATM Software Labs Works",
+    tagline: "Librea técnica ATM Software Labs en obsidiana, azul ingeniería y acentos esmeralda MMT",
+    pattern: "iracing-blade-06",
+    palette: {
+      primary: "#090d14",
+      secondary: "#132238",
+      accent: "#00e699",
+      detail: "#38bdf8",
+      numberColor: "#090d14",
+      numberBg: "#00e699",
+    },
+    spec: { finish: "satin", metallic: 34, roughness: 32, clearcoat: 78, carbonAccent: false },
+    fontStyle: "mono-tech",
+    showNumberOnCar: true,
+    defaultBrandStyle: "modern",
+    slots: {
+      hood_main: { assetId: "slot-atm-labs", color: "#ffffff" },
+      doors_side: { assetId: "slot-atm-labs", color: "#ffffff" },
+      rear_wing: { assetId: "slot-muntru-url-white", color: "#ffffff" },
+      rear_bumper: { assetId: "slot-muntru-url-emerald", color: "#00e699" },
+      front_splitter_fenders: { assetId: "slot-mmt-telemetry", color: "#ffffff" },
+      roof_banner: { assetId: "slot-mmt-escudo", color: "#ffffff" },
+      side_skirts: { assetId: "slot-etoro", color: "#ffffff" },
+      safety_fia: { assetId: "slot-imsa-light", color: "#ffffff" },
+    },
+  },
+  {
+    id: "mmt-endurance-minimalist",
+    name: "Endurance Minimalist (Blanco / Carbón)",
+    tagline: "Minimalismo puro de resistencia: blanco perla, carbón profundo y filete esmeralda sin recargar",
+    pattern: "jps-pinstripe",
+    palette: {
+      primary: "#f4f7f6",
+      secondary: "#11161c",
+      accent: "#00e699",
+      detail: "#090d14",
+      numberColor: "#ffffff",
+      numberBg: "#11161c",
+    },
+    spec: { finish: "satin", metallic: 12, roughness: 26, clearcoat: 84, carbonAccent: false },
+    fontStyle: "condensed-gt",
+    showNumberOnCar: true,
+    defaultBrandStyle: "modern",
+    slots: {
+      hood_main: { assetId: "slot-mmt-escudo", color: "#11161c" },
+      doors_side: { assetId: "slot-mmt-wordmark-dark", color: "#11161c" },
+      rear_wing: { assetId: "slot-muntru-url-dark", color: "#11161c" },
+      rear_bumper: { assetId: "slot-muntru-url-dark", color: "#11161c" },
+      front_splitter_fenders: { assetId: "slot-atm-labs-dark", color: "#11161c" },
+      roof_banner: { assetId: "slot-mmt-monogram", color: "#00e699" },
+      safety_fia: { assetId: "slot-imsa-emerald", color: "#00e699" },
+    },
+  },
+  {
+    id: "mmt-emerald-carbon",
+    name: "Emerald Carbon (Carbón / Esmeralda)",
+    tagline: "Fibra de carbono expuesta con acentos esmeralda MMT, dorsal limpio y estética nocturna",
+    pattern: "carbon-exposed",
+    palette: {
+      primary: "#080b0f",
+      secondary: "#141b22",
+      accent: "#00e699",
+      detail: "#f8fafc",
+      numberColor: "#00e699",
+      numberBg: "#080b0f",
+    },
+    spec: { finish: "carbon", metallic: 38, roughness: 42, clearcoat: 64, carbonAccent: true },
+    fontStyle: "mono-tech",
+    showNumberOnCar: true,
+    defaultBrandStyle: "modern",
+    slots: {
+      hood_main: { assetId: "slot-mmt-escudo", color: "#ffffff" },
+      doors_side: { assetId: "slot-mmt-wordmark-white", color: "#ffffff" },
+      rear_wing: { assetId: "slot-muntru-url-emerald", color: "#00e699" },
+      rear_bumper: { assetId: "slot-muntru-url-white", color: "#ffffff" },
+      front_splitter_fenders: { assetId: "slot-atm-labs", color: "#ffffff" },
+      roof_banner: { assetId: "slot-mmt-mono-white", color: "#ffffff" },
+      safety_fia: { assetId: "slot-imsa-light", color: "#ffffff" },
+    },
+  },
+  {
+    id: "mmt-team-clean",
+    name: "Team MMT Clean (Esmeralda / Blanco / Negro)",
+    tagline: "Diseño oficial limpio de escudería Muntrume Motorsport con equilibrio cromático y dorsal nítido",
+    pattern: "solid-factory",
+    palette: {
+      primary: "#0e1318",
+      secondary: "#f8fafc",
+      accent: "#00e699",
+      detail: "#f8fafc",
+      numberColor: "#0e1318",
+      numberBg: "#f8fafc",
+    },
+    spec: { finish: "gloss", metallic: 18, roughness: 16, clearcoat: 92, carbonAccent: false },
+    fontStyle: "racing-bold",
+    showNumberOnCar: true,
+    defaultBrandStyle: "modern",
+    slots: {
+      hood_main: { assetId: "slot-mmt-escudo", color: "#ffffff" },
+      doors_side: { assetId: "slot-mmt-wordmark-white", color: "#ffffff" },
+      rear_wing: { assetId: "slot-muntru-url-white", color: "#ffffff" },
+      rear_bumper: { assetId: "slot-muntru-url-emerald", color: "#00e699" },
+      front_splitter_fenders: { assetId: "slot-etoro", color: "#ffffff" },
+      roof_banner: { assetId: "slot-mmt-monogram", color: "#00e699" },
+      side_skirts: { assetId: "slot-atm-labs", color: "#ffffff" },
+      safety_fia: { assetId: "slot-imsa-light", color: "#ffffff" },
     },
   },
   {
@@ -1791,6 +2077,7 @@ export const MMT_TEAM_PRESETS: TeamPresetDefinition[] = [
       rear_bumper: { assetId: "slot-muntru-url-white", color: "#ffffff" },
       front_splitter_fenders: { assetId: "slot-mmt-telemetry", color: "#ffffff" },
       roof_banner: { assetId: "slot-mmt-mono-white", color: "#ffffff" },
+      safety_fia: { assetId: "slot-imsa-light", color: "#ffffff" },
     },
   },
   {
@@ -1843,6 +2130,7 @@ export const MMT_TEAM_PRESETS: TeamPresetDefinition[] = [
       rear_bumper: { assetId: "slot-muntru-url-emerald", color: "#00e699" },
       front_splitter_fenders: { assetId: "slot-telemetry-pro", color: "#ffffff" },
       roof_banner: { assetId: "slot-mmt-monogram", color: "#00e699" },
+      safety_fia: { assetId: "slot-imsa-light", color: "#ffffff" },
     },
   },
   {
@@ -1869,6 +2157,7 @@ export const MMT_TEAM_PRESETS: TeamPresetDefinition[] = [
       rear_bumper: { assetId: "slot-muntru-url-white", color: "#ffffff" },
       front_splitter_fenders: { assetId: "slot-apex-tires", color: "#090d14" },
       roof_banner: { assetId: "slot-mmt-mono-white", color: "#ffffff" },
+      safety_fia: { assetId: "slot-imsa-emerald", color: "#00e699" },
     },
   },
   {
@@ -2025,6 +2314,7 @@ export const MMT_TEAM_PRESETS: TeamPresetDefinition[] = [
       rear_bumper: { assetId: "slot-muntru-url-white", color: "#ffffff" },
       front_splitter_fenders: { assetId: "slot-aero-labs", color: "#ffffff" },
       roof_banner: { assetId: "slot-mmt-mono-white", color: "#ffffff" },
+      safety_fia: { assetId: "slot-imsa-emerald", color: "#00e699" },
     },
   },
   {
@@ -2117,15 +2407,57 @@ export function getSlotAssetById(id: string): QuickSlotAsset | undefined {
   return QUICK_SLOT_ASSETS.find((a) => a.id === id);
 }
 
+export interface KeepOutBox {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+function nudgeAwayFromKeepOut(
+  u: number,
+  v: number,
+  halfW: number,
+  halfH: number,
+  keepOuts?: KeepOutBox[],
+): { u: number; v: number } {
+  if (!keepOuts || keepOuts.length === 0) return { u, v };
+  let nu = u;
+  let nv = v;
+  const pad = 0.008;
+  for (let pass = 0; pass < 2; pass++) {
+    for (const box of keepOuts) {
+      const bx0 = box.x - pad;
+      const by0 = box.y - pad;
+      const bx1 = box.x + box.w + pad;
+      const by1 = box.y + box.h + pad;
+      const ox = Math.min(nu + halfW, bx1) - Math.max(nu - halfW, bx0);
+      const oy = Math.min(nv + halfH, by1) - Math.max(nv - halfH, by0);
+      if (ox > 0.004 && oy > 0.004) {
+        const bcx = (bx0 + bx1) * 0.5;
+        const bcy = (by0 + by1) * 0.5;
+        if (ox <= oy) {
+          nu = nu >= bcx ? Math.min(0.95, bx1 + halfW) : Math.max(0.05, bx0 - halfW);
+        } else {
+          nv = nv >= bcy ? Math.min(0.95, by1 + halfH) : Math.max(0.05, by0 - halfH);
+        }
+      }
+    }
+  }
+  return { u: nu, v: nv };
+}
+
 /**
  * Builds properly oriented, aspect-ratio-preserving DecalLayer(s) for a specific TeamSlotId.
- * Doors and paired zones automatically get 0° (left) and 180° (right) so text is never backwards.
+ * Doors and paired zones automatically get 0° (left) and 180° (right) so text is never backwards,
+ * and coordinates automatically dodge iRacing restricted number plates (keep-out safe zones).
  */
 export function buildDecalsForSlot(
   slotId: TeamSlotId,
   asset: QuickSlotAsset,
   layout: Record<TeamSlotId, TeamSlotCoord>,
   colorOverride?: string,
+  keepOutPlates?: KeepOutBox[],
 ): DecalLayer[] {
   const coord = layout[slotId];
   const meta = TEAM_SLOT_META[slotId];
@@ -2139,6 +2471,7 @@ export function buildDecalsForSlot(
     zoneHint: ZoneKey,
     suffix: string,
   ): DecalLayer => {
+    const safe = nudgeAwayFromKeepOut(u, v, coord.width * 0.45, coord.height * 0.45, keepOutPlates);
     if (asset.kind === "builtin" && asset.assetId) {
       return {
         id: makeSlotDecalId(slotId, side),
@@ -2146,8 +2479,8 @@ export function buildDecalsForSlot(
         kind: "builtin",
         assetId: asset.assetId,
         color,
-        x: u,
-        y: v,
+        x: safe.u,
+        y: safe.v,
         scale: coord.width,
         rotation,
         opacity: 1,
@@ -2162,8 +2495,8 @@ export function buildDecalsForSlot(
       assetId: asset.id,
       dataUrl: asset.src,
       color,
-      x: u,
-      y: v,
+      x: safe.u,
+      y: safe.v,
       scale: coord.width,
       rotation,
       opacity: 1,

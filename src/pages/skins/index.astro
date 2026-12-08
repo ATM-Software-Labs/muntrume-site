@@ -311,6 +311,9 @@ const skinsSeoSchema = {
               <label class="sk-row" style="font-size:11px;cursor:pointer;"><input id="skToggleWireframe" type="checkbox" checked /> Guía UV</label>
               <label class="sk-row" style="font-size:11px;cursor:pointer;"><input id="skToggleZones" type="checkbox" checked /> Zonas</label>
             </div>
+            <label class="sk-row" style="font-size:11px;cursor:pointer;color:#fca5a5;" title="Muestra las zonas exclusivas donde iRacing estampa el dorsal (#16, #1, #22) y placas IMSA">
+              <input id="skToggleNumberZones" type="checkbox" checked /> Mostrar zonas de dorsal iRacing
+            </label>
             <label class="sk-label" style="font-size:10.5px;">
               Opacidad guía UV
               <input id="skWireOpacity" type="range" min="10" max="100" value="85" />
@@ -437,7 +440,7 @@ const skinsSeoSchema = {
                 <select id="skGlModelSelect" class="sk-select" style="width:100%;padding:4px 6px;font-size:10.5px;" title="Modelos 3D HD verificados con UV">
                   <option value="auto">Coche 3D: Automático (HD)</option>
                   <option value="/assets/models/porsche992rgt3.glb?v=34">★ HD · Porsche 911 GT3 R (992)</option>
-                  <option value="/assets/models/lamborghinievogt3.glb?v=34">★ HD · Lamborghini Huracán GT3 EVO</option>
+                  <option value="/assets/models/lamborghinievogt3.glb?v=34">★ HD · Lamborghini Huracán / Temerario GT3</option>
                   <option value="/assets/models/mclaren720sgt3.glb?v=34">★ HD · McLaren 720S GT3 EVO</option>
                   <option value="/assets/models/fordmustanggt3-v2.glb?v=34">★ HD · Ford Mustang GT3</option>
                   <option value="/assets/models/corvettec8gt3.glb?v=34">★ HD · Corvette Z06 GT3.R</option>

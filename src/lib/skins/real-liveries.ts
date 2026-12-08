@@ -166,7 +166,7 @@ const BRAND_LIVERIES: Array<{ match: RegExp; presets: RealLiveryPreset[] }> = [
     ],
   },
   {
-    match: /lamborghini|huracan/,
+    match: /lamborghini|huracan|temerario/,
     presets: [
       { id: "iron-lynx-63", label: "Iron Lynx #63", era: "IMSA / WEC", primary: "#16a34a", secondary: "#090b0f", accent: "#facc15", detail: "#ffffff", pattern: "forged-carbon", finish: "satin" },
       { id: "iron-dames-85", label: "Iron Dames #85", era: "WEC / IMSA", primary: "#ec4899", secondary: "#090b0f", accent: "#ffffff", detail: "#f472b6", pattern: "apex-shards", finish: "gloss" },

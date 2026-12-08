@@ -41,6 +41,11 @@ const SLUG_ALIASES: Record<string, string> = {
   ferrari_296_gt3: "ferrari296gt3",
   ford_mustang_gt3: "fordmustanggt3",
   lamborghini_evo_gt3: "lamborghinievogt3",
+  lamborghini_temerario_gt3: "lamborghinitemerariogt3",
+  lamborghinitemerario: "lamborghinitemerariogt3",
+  temerario_gt3: "lamborghinitemerariogt3",
+  temerariogt3: "lamborghinitemerariogt3",
+  temerario: "lamborghinitemerariogt3",
   bmw_m4_gt3: "bmwm4gt3",
 };
 
