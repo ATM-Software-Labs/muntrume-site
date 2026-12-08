@@ -17,13 +17,18 @@ pub struct RaceSessionEntry {
     pub circuito: String,
     pub coche: String,
     pub tipo_sesion: String,
-    pub pos_salida: i32,
-    pub pos_final: i32,
-    pub incidentes: i32,
-    pub delta_i_rating: i32,
+    #[serde(default)]
+    pub pos_salida: Option<i32>,
+    #[serde(default)]
+    pub pos_final: Option<i32>,
+    #[serde(default)]
+    pub incidentes: Option<i32>,
+    #[serde(default)]
+    pub delta_i_rating: Option<i32>,
     pub mejor_vuelta: f64,
     pub vuelta_media: f64,
-    pub consistencia_pct: f64,
+    #[serde(default)]
+    pub consistencia_pct: Option<f64>,
     #[serde(default)]
     pub vueltas_validas: i32,
     #[serde(default)]
@@ -93,8 +98,12 @@ pub fn compute_streaks(entries: &[RaceSessionEntry]) -> StreakSummary {
 
     let mut clean_race_streak = 0u32;
     for e in &source {
-        if e.incidentes < 4 {
-            clean_race_streak += 1;
+        if let Some(inc) = e.incidentes {
+            if inc < 4 {
+                clean_race_streak += 1;
+            } else {
+                break;
+            }
         } else {
             break;
         }
@@ -102,8 +111,12 @@ pub fn compute_streaks(entries: &[RaceSessionEntry]) -> StreakSummary {
 
     let mut top5_podium_streak = 0u32;
     for e in &source {
-        if e.pos_final > 0 && e.pos_final <= 5 {
-            top5_podium_streak += 1;
+        if let Some(pf) = e.pos_final {
+            if pf > 0 && pf <= 5 {
+                top5_podium_streak += 1;
+            } else {
+                break;
+            }
         } else {
             break;
         }
@@ -111,7 +124,7 @@ pub fn compute_streaks(entries: &[RaceSessionEntry]) -> StreakSummary {
 
     let mut valid_laps_streak = 0i32;
     for e in entries {
-        if e.incidentes == 0 {
+        if e.incidentes == Some(0) {
             valid_laps_streak += e.vueltas_validas.max(1);
         } else {
             break;
@@ -123,12 +136,16 @@ pub fn compute_streaks(entries: &[RaceSessionEntry]) -> StreakSummary {
     let mut consistency_sum = 0.0f64;
     let mut consistency_count = 0usize;
     for e in last10 {
-        if e.pos_salida > 0 && e.pos_final > 0 {
-            net_positions_gained_10 += e.pos_salida - e.pos_final;
+        if let (Some(ps), Some(pf)) = (e.pos_salida, e.pos_final) {
+            if ps > 0 && pf > 0 {
+                net_positions_gained_10 += ps - pf;
+            }
         }
-        if e.consistencia_pct > 0.0 {
-            consistency_sum += e.consistencia_pct;
-            consistency_count += 1;
+        if let Some(cp) = e.consistencia_pct {
+            if cp > 0.0 {
+                consistency_sum += cp;
+                consistency_count += 1;
+            }
         }
     }
 
@@ -155,9 +172,11 @@ pub fn get_history() -> RaceHistoryResponse {
 }
 
 pub fn record_entry(mut entry: RaceSessionEntry) -> Result<RaceHistoryResponse, String> {
-    if entry.consistencia_pct <= 0.0 && entry.vuelta_media > 0.0 && entry.mejor_vuelta > 0.0 {
-        let std_est = (entry.vuelta_media - entry.mejor_vuelta).abs() * 0.5;
-        entry.consistencia_pct = (100.0 - (std_est / entry.vuelta_media) * 100.0).clamp(0.0, 100.0);
+    if entry.pos_salida.is_some_and(|v| v <= 0) {
+        entry.pos_salida = None;
+    }
+    if entry.pos_final.is_some_and(|v| v <= 0) {
+        entry.pos_final = None;
     }
     let mut entries = load_entries();
     if let Some(pos) = entries.iter().position(|e| e.sub_session_id == entry.sub_session_id && entry.sub_session_id > 0) {
@@ -188,11 +207,11 @@ pub fn prune_synthetic_entries() {
     entries.retain(|e| {
         let is_fake_blap = e.tipo_sesion == "Caché iRacing (.blap)"
             && (e.mejor_vuelta - 104.850).abs() < 0.001
-            && e.delta_i_rating == 34;
+            && e.delta_i_rating == Some(34);
         let is_fake_irsdk = e.tipo_sesion == "Auto-Cache IRSDK"
-            && e.pos_salida == 4
-            && e.pos_final == 2
-            && e.delta_i_rating == 38;
+            && e.pos_salida == Some(4)
+            && e.pos_final == Some(2)
+            && e.delta_i_rating == Some(38);
         !(is_fake_blap || is_fake_irsdk)
     });
     if entries.len() != before {
