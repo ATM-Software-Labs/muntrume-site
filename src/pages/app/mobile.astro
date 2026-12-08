@@ -729,13 +729,25 @@ const POCKET_CARS = [
 
         async function api(path, method, body) {
           const tk = getTk();
-          const headers = { "Content-Type": "application/json" };
+          const headers = { "Content-Type": "application/json", Accept: "application/json" };
           if (tk) headers.Authorization = `Bearer ${tk}`;
           const r = await fetch(API + path, {
             method: method || "GET",
             headers,
+            credentials: "include",
             body: method === "POST" ? JSON.stringify(body || {}) : undefined,
           });
+          const ct = (r.headers.get("content-type") || "").toLowerCase();
+          if (ct.includes("text/html") || ((r.status === 403 || r.status === 503) && !ct.includes("application/json"))) {
+            const err = new Error("Verificando seguridad de Cloudflare… usa caché local o carga archivos de iRacing.");
+            err.code = "CF_CHALLENGE";
+            throw err;
+          }
+          if (r.status === 401) {
+            const err = new Error("Sesión no iniciada");
+            err.code = "UNAUTHORIZED";
+            throw err;
+          }
           const d = await r.json().catch(() => ({}));
           if (!r.ok || d.error) throw new Error(d.error || `HTTP ${r.status}`);
           return d;
@@ -1047,7 +1059,16 @@ const POCKET_CARS = [
             render();
             if (toast) flash("✓ Sincronizado con caché de PC");
           } catch (e) {
-            if (toast) flash(e.message || "Error de conexión", true);
+            if (e && e.code === "CF_CHALLENGE") {
+              if ($("mConnLabel")) $("mConnLabel").textContent = "Verificando seguridad de Cloudflare…";
+              if ($("mConnSub")) $("mConnSub").textContent = "Usando caché local o carga manual de archivos de iRacing.";
+              if (toast) flash("Verificando seguridad de Cloudflare… usando datos locales");
+            } else if (e && e.code === "UNAUTHORIZED") {
+              if ($("mConnLabel")) $("mConnLabel").textContent = "Sesión no iniciada";
+              if (toast) flash("Sesión no iniciada", true);
+            } else if (toast) {
+              flash(e.message || "Error de conexión", true);
+            }
           }
           try {
             const g = await api("/api/auth/app-approve/pending", "GET");

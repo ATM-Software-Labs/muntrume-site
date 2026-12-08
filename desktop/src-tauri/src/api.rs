@@ -61,7 +61,7 @@ impl Api {
             .redirect(reqwest::redirect::Policy::limited(5))
             .timeout(Duration::from_secs(12))
             .connect_timeout(Duration::from_secs(4))
-            .user_agent(concat!("MMT-Sync/", env!("CARGO_PKG_VERSION")))
+            .user_agent(concat!("MMT-Sync/", env!("CARGO_PKG_VERSION"), " (Windows; Tauri)"))
             .build()
             .map_err(|err| err.to_string())?;
         Ok(Self { client, mock })
@@ -281,6 +281,9 @@ impl Api {
             request = self.authed(request, token)?;
         }
         let response = self.send(request).await?;
+        if is_html_response(&response) {
+            return Err(ApiError::Message("Cloudflare WAF/Under Attack devolvió HTML en lugar de JSON.".into()));
+        }
         if !response.status().is_success() {
             return Err(ApiError::Message(message_from(response.status().as_u16(), response).await));
         }
@@ -293,6 +296,9 @@ impl Api {
     async fn get_json<T: for<'de> Deserialize<'de>>(&self, path: &str, token: &str) -> Result<T, ApiError> {
         let url = api_url(path).map_err(|err| ApiError::Message(err.to_string()))?;
         let response = self.authed(self.client.get(url), token)?.send().await.map_err(offline)?;
+        if is_html_response(&response) {
+            return Err(ApiError::Message("Cloudflare WAF/Under Attack devolvió HTML en lugar de JSON.".into()));
+        }
         if response.status().as_u16() == 401 {
             return Err(ApiError::Unauthorized);
         }
@@ -429,4 +435,13 @@ fn offline(err: reqwest::Error) -> ApiError {
     } else {
         ApiError::Message("No se pudo completar la petición.".into())
     }
+}
+
+fn is_html_response(response: &reqwest::Response) -> bool {
+    response
+        .headers()
+        .get(reqwest::header::CONTENT_TYPE)
+        .and_then(|v| v.to_str().ok())
+        .map(|ct| ct.to_ascii_lowercase().contains("text/html"))
+        .unwrap_or(false)
 }

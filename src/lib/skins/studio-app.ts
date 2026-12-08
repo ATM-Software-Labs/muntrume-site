@@ -696,7 +696,11 @@ export function initSkinsStudio(): void {
       await syncCarUvFromWorker(state.carId);
       void restoreSaved3dModelForCar(state.carId);
     } catch (err) {
-      if (err instanceof SkinsApiError && (err.status === 401 || err.status === 403)) {
+      if (
+        err instanceof SkinsApiError &&
+        (err.status === 401 || err.status === 403) &&
+        err.code !== "cloudflare_challenge"
+      ) {
         if (err.status === 401) {
           clearVaultSession();
           if (authTokenInput) authTokenInput.value = "";

@@ -227,6 +227,16 @@ async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
     );
   }
 
+  const ct = (res.headers.get("content-type") || "").toLowerCase();
+  if (ct.includes("text/html") || ((res.status === 403 || res.status === 503) && !ct.includes("application/json"))) {
+    throw new SkinsApiError(
+      "Verificando seguridad de Cloudflare… usando modo 100% local.",
+      res.status,
+      "cloudflare_challenge",
+      true,
+    );
+  }
+
   let payload: Record<string, unknown> | null = null;
   try {
     payload = (await res.json()) as Record<string, unknown>;

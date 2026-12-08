@@ -1035,25 +1035,35 @@ pub async fn run_background_companion_cycle(app: &AppHandle) {
 
     let mut consume_ids: Vec<String> = Vec::new();
     let mut remote_missing_sessions = false;
-    if let Ok(remote) = state.api.get_companion_state(&token).await {
-        if let Some(q) = remote.get("remote_queue").and_then(|v| v.as_array()) {
-            for item in q {
-                let is_queued = item.get("status").and_then(|v| v.as_str()) == Some("queued");
-                let is_rebuild = item.get("action").and_then(|v| v.as_str()) == Some("rebuild_iracing");
-                if is_queued && is_rebuild {
-                    if let Some(id) = item.get("id").and_then(|v| v.as_str()) {
-                        consume_ids.push(id.to_string());
+    let mut companion_warning: Option<String> = None;
+    match state.api.get_companion_state(&token).await {
+        Ok(remote) => {
+            if let Some(q) = remote.get("remote_queue").and_then(|v| v.as_array()) {
+                for item in q {
+                    let is_queued = item.get("status").and_then(|v| v.as_str()) == Some("queued");
+                    let is_rebuild = item.get("action").and_then(|v| v.as_str()) == Some("rebuild_iracing");
+                    if is_queued && is_rebuild {
+                        if let Some(id) = item.get("id").and_then(|v| v.as_str()) {
+                            consume_ids.push(id.to_string());
+                        }
                     }
                 }
             }
+            let remote_sessions_len = remote
+                .get("recent_sessions")
+                .and_then(|v| v.as_array())
+                .map(|a| a.len())
+                .unwrap_or(0);
+            if remote_sessions_len == 0 {
+                remote_missing_sessions = true;
+            }
         }
-        let remote_sessions_len = remote
-            .get("recent_sessions")
-            .and_then(|v| v.as_array())
-            .map(|a| a.len())
-            .unwrap_or(0);
-        if remote_sessions_len == 0 {
-            remote_missing_sessions = true;
+        Err(err) => {
+            let msg = format!("{err:?}");
+            if msg.contains("Cloudflare") || msg.contains("HTML") {
+                companion_warning = Some("Cloudflare WAF/Under Attack bloqueó la lectura de companion/state".into());
+                eprintln!("[mmt-companion] {}", companion_warning.as_deref().unwrap_or(""));
+            }
         }
     }
 
@@ -1061,13 +1071,20 @@ pub async fn run_background_companion_cycle(app: &AppHandle) {
     let index_path = crate::folders::app_data_dir().join("index.json");
     let index = load_index(&index_path).ok();
     let mut payload = build_companion_payload(index.as_ref());
+    if let Some(warn) = companion_warning {
+        if let Some(sync_obj) = payload.get_mut("sync_status").and_then(|v| v.as_object_mut()) {
+            sync_obj.insert("companion_warning".into(), serde_json::json!(warn));
+        }
+    }
     if !consume_ids.is_empty() {
         if let Some(obj) = payload.as_object_mut() {
             obj.insert("consume_queue_ids".into(), serde_json::json!(consume_ids));
         }
     }
     if remote_missing_sessions || !consume_ids.is_empty() || payload.get("recent_sessions").is_some() {
-        let _ = state.api.push_companion(&token, &payload).await;
+        if let Err(err) = state.api.push_companion(&token, &payload).await {
+            eprintln!("[mmt-companion] push_companion omitido: {err:?}");
+        }
     }
     let _ = app.emit("mmt-refresh", ());
 }
