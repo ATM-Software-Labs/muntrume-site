@@ -587,6 +587,8 @@ export class WebGLPreviewEngine {
   private benchmarkActive = false;
   private lastAuditReport: ModelAuditReport | null = null;
   private onDefectiveFallback: ((filename: string, reason: string) => void) | null = null;
+  private themeMode: "dark" | "light" = "dark";
+  private currentLightingPreset: LightingPreset = "noon";
 
   public setDefectiveFallbackHandler(cb: ((filename: string, reason: string) => void) | null): void {
     this.onDefectiveFallback = cb;
@@ -939,6 +941,15 @@ export class WebGLPreviewEngine {
       floor.rotation.x = -Math.PI / 2;
       floor.receiveShadow = true;
       this.scene.add(floor);
+
+      const isLightDoc =
+        typeof document !== "undefined" &&
+        (document.documentElement.getAttribute("data-theme") === "light" ||
+          document.documentElement.classList.contains("light"));
+      if (isLightDoc) {
+        this.themeMode = "light";
+        this.setLightingPreset("noon");
+      }
 
       // Soft Contact Shadow directly beneath the chassis to ground tires on the studio floor
       const contactShadowTex = this.createContactShadowTexture();
@@ -1374,7 +1385,13 @@ export class WebGLPreviewEngine {
     };
   }
 
+  public setThemeMode(mode: "dark" | "light"): void {
+    this.themeMode = mode;
+    this.setLightingPreset(this.currentLightingPreset);
+  }
+
   public setLightingPreset(preset: LightingPreset): void {
+    this.currentLightingPreset = preset;
     if (!this.scene || !this.keyLight || !this.fillLight || !this.rimLight || !this.hemiLight || !this.renderer) return;
     if (preset === "sunset") {
       this.scene.background = new THREE.Color("#120d16");
@@ -1421,6 +1438,21 @@ export class WebGLPreviewEngine {
       this.hemiLight.intensity = 1.08;
       if (this.showroomFloorMat) this.showroomFloorMat.color.set("#e5eef8");
       this.renderer.toneMappingExposure = 1.04;
+    } else if (this.themeMode === "light") {
+      this.scene.background = new THREE.Color("#e8eff6");
+      this.scene.fog = new THREE.FogExp2("#e8eff6", 0.026);
+      this.keyLight.color.set("#ffffff");
+      this.keyLight.intensity = 2.05;
+      this.keyLight.position.set(4.8, 8.8, 5.4);
+      this.fillLight.color.set("#e2ecfa");
+      this.fillLight.intensity = 1.25;
+      this.rimLight.color.set("#059669");
+      this.rimLight.intensity = 0.55;
+      this.hemiLight.color.set("#ffffff");
+      this.hemiLight.groundColor.set("#cbd5e1");
+      this.hemiLight.intensity = 1.1;
+      if (this.showroomFloorMat) this.showroomFloorMat.color.set("#f4f7fb");
+      this.renderer.toneMappingExposure = 1.02;
     } else {
       this.scene.background = new THREE.Color("#070b12");
       this.scene.fog = new THREE.FogExp2("#070b12", 0.04);

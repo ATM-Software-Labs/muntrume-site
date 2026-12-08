@@ -101,6 +101,11 @@ impl Api {
                     .json(&serde_json::json!({ "device_code": device_code })),
             )
             .await?;
+        if is_html_response(&response) {
+            return Err(ApiError::Message(
+                "Cloudflare está verificando la conexión (WAF). Reintenta en unos segundos.".into(),
+            ));
+        }
         match response.status().as_u16() {
             428 => Err(ApiError::Pending),
             410 => Err(ApiError::Expired),
@@ -417,6 +422,9 @@ async fn read_capped(response: reqwest::Response) -> Result<Vec<u8>, ApiError> {
 }
 
 async fn message_from(status: u16, response: reqwest::Response) -> String {
+    if is_html_response(&response) {
+        return "Cloudflare está verificando la conexión (WAF). Reintenta en unos segundos.".into();
+    }
     let text = response.text().await.unwrap_or_default();
     if let Ok(value) = serde_json::from_str::<serde_json::Value>(&text) {
         if let Some(message) = value.get("error").and_then(|item| item.as_str()) {
@@ -425,7 +433,10 @@ async fn message_from(status: u16, response: reqwest::Response) -> String {
             }
         }
     }
-    let _ = text;
+    let lower = text.trim_start().to_ascii_lowercase();
+    if lower.starts_with("<!doctype html") || lower.starts_with("<html") || lower.contains("cf-browser-verification") {
+        return "Cloudflare está verificando la conexión (WAF). Reintenta en unos segundos.".into();
+    }
     format!("El API respondió {status}.")
 }
 

@@ -159,6 +159,30 @@ import type {
 
 const STATE_STORAGE_KEY = "mmt-skins-active-design-v2";
 const LIBRARY_STORAGE_KEY = "mmt-skins-saved-presets-v1";
+const LEGACY_STATE_KEYS = [
+  STATE_STORAGE_KEY,
+  "mmt-skins-active-design-v1",
+  "mmt-skins-active-design",
+  "mmt_skins_active_design",
+];
+
+function resolveLocalKnownLogoUrl(idOrUrl: string): string | null {
+  const s = String(idOrUrl || "").toLowerCase();
+  if (!s) return null;
+  const findLib = (id: string) =>
+    [...SERIES_DECALS, ...BRAND_DECALS, ...TEAM_DECALS].find((item) => item.id === id)?.src || null;
+  if (/imsa[-_]?gtp/.test(s)) return findLib("ser-imsa-gtp");
+  if (/imsa[-_]?gtd[-_]?pro/.test(s)) return findLib("ser-imsa-gtd-pro");
+  if (/imsa[-_]?gtd/.test(s)) return findLib("ser-imsa-gtd");
+  if (/imsa[-_]?(emerald|dark)/.test(s)) return findLib("ser-imsa-emerald");
+  if (/imsa/.test(s)) return findLib("ser-imsa");
+  if (/temerario/.test(s)) return findLib("brand-lamborghini-temerario");
+  if (/brand-lamborghini|logo-lambo/.test(s)) return "/assets/brand/logos/logo-lambo.svg";
+  if (/brand-chevrolet|corvette.*gt3|logo-chevy/.test(s)) return "/assets/brand/logos/logo-chevy.svg";
+  if (/etoro/.test(s)) return findLib("mmt-etoro-clean");
+  if (/atm[-_]?software|atm[-_]?labs/.test(s)) return findLib("mmt-atm-software-labs");
+  return null;
+}
 
 type ViewMode = "showroom" | "uv" | "3d" | "spec";
 type RightTab = "design" | "decals" | "finish" | "team" | "export" | "gemini";
@@ -218,7 +242,33 @@ export function initSkinsStudio(): void {
   let selectedZone: ZoneKey | null = "hood";
   let selectedDecalId: string | null = state.decals[0]?.id ?? null;
   let customPhotoShots: PhotoGuideShot[] | null = null;
+  const GUEST_MODE_KEY = "mmt_skins_guest_mode";
   let vaultAuthenticated = false;
+  let guestSessionActive = false;
+  let landingShowcaseEngine: WebGLPreviewEngine | null = null;
+  let landingShowcaseRenderSeq = 0;
+  let activeLandingShowcaseIdx = 0;
+  let startLanding3dShowcaseFn: (() => void) | null = null;
+
+  function isGuestModeStored(): boolean {
+    try {
+      return localStorage.getItem(GUEST_MODE_KEY) === "1";
+    } catch {
+      return false;
+    }
+  }
+
+  function disposeLanding3dShowcase(): void {
+    landingShowcaseRenderSeq += 1;
+    if (landingShowcaseEngine) {
+      try {
+        landingShowcaseEngine.dispose();
+      } catch {
+        // Ignore cleanup errors
+      }
+      landingShowcaseEngine = null;
+    }
+  }
 
   const authGate = byId<HTMLElement>("skAuthGate");
   const authErrorBox = byId<HTMLElement>("skAuthError");
@@ -227,21 +277,30 @@ export function initSkinsStudio(): void {
 
   function lockStudio(reason: string): void {
     vaultAuthenticated = false;
+    guestSessionActive = false;
     authGate?.classList.remove("sk-hidden");
     studioShell?.classList.add("sk-hidden");
     if (authErrorBox) authErrorBox.textContent = reason;
+    startLanding3dShowcaseFn?.();
   }
 
-  function unlockStudio(): void {
+  function unlockStudio(asGuest = false): void {
+    disposeLanding3dShowcase();
     vaultAuthenticated = true;
+    guestSessionActive = asGuest;
     authGate?.classList.add("sk-hidden");
     studioShell?.classList.remove("sk-hidden");
-    const tk = getVaultToken();
+    const tk = asGuest ? "" : getVaultToken();
     if (tk) setVaultToken(tk);
     const pill = byId<HTMLElement>("skSessionUserPill");
-    const userLabel = getCachedVaultUserLabel();
-    if (pill) pill.textContent = userLabel ? `${userLabel} ✓` : "Piloto MMT ✓";
-    if (Object.keys(officialKits).length === 0) {
+    const userLabel = asGuest ? "" : getCachedVaultUserLabel();
+    if (pill) {
+      pill.textContent = asGuest ? "Modo Local" : userLabel ? `${userLabel} ✓` : "Piloto MMT ✓";
+      pill.title = asGuest
+        ? "Sesión local sin cuenta (todos tus diseños se guardan en tu navegador)"
+        : "Sesión sincronizada con muntru.me";
+    }
+    if (!asGuest && Object.keys(officialKits).length === 0) {
       void fetchOfficialKitsAuthenticated();
     }
   }
@@ -679,11 +738,38 @@ export function initSkinsStudio(): void {
     }
   }
 
+  async function enterGuestLocalMode(statusMsg?: string): Promise<void> {
+    try {
+      localStorage.setItem(GUEST_MODE_KEY, "1");
+    } catch {
+      // Ignore storage errors
+    }
+    workerCarsCatalog = [];
+    unlockStudio(true);
+    populateCarSelectorFromWorker();
+    syncControlsFromState();
+    renderSavedLibrary();
+    updateViewModeUI();
+    updateRightTabUI();
+    setStatus(statusMsg || "Modo Local activo · Diseños guardados en tu navegador", "ok");
+    await syncCarUvFromWorker(state.carId);
+    void restoreSaved3dModelForCar(state.carId);
+  }
+
   async function verifyVaultSession(): Promise<void> {
     const currentTk = getVaultToken();
     if (!currentTk) {
-      lockStudio("Acceso restringido a pilotos autorizados de muntru.me. Inicia sesión para abrir el estudio.");
+      if (isGuestModeStored()) {
+        await enterGuestLocalMode();
+        return;
+      }
+      lockStudio("Inicia sesión con tu cuenta muntru.me o entra en Modo Local / Invitado para diseñar sin bloqueos.");
       return;
+    }
+    try {
+      localStorage.removeItem(GUEST_MODE_KEY);
+    } catch {
+      // Ignore storage errors
     }
     if (authErrorBox) authErrorBox.textContent = "Verificando tu sesión activa de muntru.me...";
     try {
@@ -769,18 +855,30 @@ export function initSkinsStudio(): void {
     }
   });
 
-  // Synchronized logout (clears localStorage + .muntru.me SSO cookie)
+  // Guest / 100% Local Mode entry button (never locked out by Cloudflare WAF or offline)
+  byId<HTMLButtonElement>("skGuestModeBtn")?.addEventListener("click", () => {
+    void enterGuestLocalMode();
+  });
+
+  // Synchronized logout (clears localStorage + .muntru.me SSO cookie + guest flag)
   byId<HTMLButtonElement>("skLogoutBtn")?.addEventListener("click", () => {
+    try {
+      localStorage.removeItem(GUEST_MODE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
     clearVaultSession();
-    lockStudio("Sesión cerrada correctamente. Vuelve a iniciar sesión para abrir el estudio.");
+    lockStudio("Sesión cerrada correctamente. Puedes iniciar sesión de nuevo o entrar en Modo Local.");
   });
 
   // Cross-tab & SSO auto-sync: if user logs in/out on muntru.me in another tab, sync automatically
   window.addEventListener("storage", (ev) => {
     if (ev.key === "mrt_vault_token" || ev.key === "mm_token") {
       if (!ev.newValue) {
-        lockStudio("Tu sesión de muntru.me se cerró en otra pestaña.");
-      } else if (!vaultAuthenticated) {
+        if (!guestSessionActive && !isGuestModeStored()) {
+          lockStudio("Tu sesión de muntru.me se cerró en otra pestaña.");
+        }
+      } else if (!vaultAuthenticated || guestSessionActive) {
         void verifyVaultSession();
       }
     }
@@ -929,31 +1027,6 @@ export function initSkinsStudio(): void {
     recordAutosaveSlot(state);
     renderAutosaveSlotsUI();
   }
-
-  const LEGACY_STATE_KEYS = [
-    STATE_STORAGE_KEY,
-    "mmt-skins-active-design-v1",
-    "mmt-skins-active-design",
-    "mmt_skins_active_design",
-  ];
-
-  const resolveLocalKnownLogoUrl = (idOrUrl: string): string | null => {
-    const s = String(idOrUrl || "").toLowerCase();
-    if (!s) return null;
-    const findLib = (id: string) =>
-      [...SERIES_DECALS, ...BRAND_DECALS, ...TEAM_DECALS].find((item) => item.id === id)?.src || null;
-    if (/imsa[-_]?gtp/.test(s)) return findLib("ser-imsa-gtp");
-    if (/imsa[-_]?gtd[-_]?pro/.test(s)) return findLib("ser-imsa-gtd-pro");
-    if (/imsa[-_]?gtd/.test(s)) return findLib("ser-imsa-gtd");
-    if (/imsa[-_]?(emerald|dark)/.test(s)) return findLib("ser-imsa-emerald");
-    if (/imsa/.test(s)) return findLib("ser-imsa");
-    if (/temerario/.test(s)) return findLib("brand-lamborghini-temerario");
-    if (/brand-lamborghini|logo-lambo/.test(s)) return "/assets/brand/logos/logo-lambo.svg";
-    if (/brand-chevrolet|corvette.*gt3|logo-chevy/.test(s)) return "/assets/brand/logos/logo-chevy.svg";
-    if (/etoro/.test(s)) return findLib("mmt-etoro-clean");
-    if (/atm[-_]?software|atm[-_]?labs/.test(s)) return findLib("mmt-atm-software-labs");
-    return null;
-  };
 
   function migrateDesignState(rawParsed: Partial<SkinDesignState> | null | undefined): SkinDesignState {
     const base = createInitialDesign();
@@ -7249,6 +7322,240 @@ export function initSkinsStudio(): void {
       }
     } catch {}
   };
+
+  // ── Real Dark / Light Theme Synchronization (CSS + 3D WebGL Viewers) ────────
+  const getCurrentThemeMode = (): "dark" | "light" => {
+    const attr = document.documentElement.getAttribute("data-theme");
+    if (attr === "light") return "light";
+    if (attr === "dark") return "dark";
+    if (document.documentElement.classList.contains("light")) return "light";
+    try {
+      const saved = localStorage.getItem("muntrume_theme");
+      if (saved === "light" || saved === "dark") return saved;
+    } catch {
+      // Ignore storage errors
+    }
+    return "dark";
+  };
+
+  const syncStudioThemeUI = (mode: "dark" | "light"): void => {
+    const topBtn = byId<HTMLButtonElement>("skThemeToggleBtn");
+    const landBtn = byId<HTMLButtonElement>("skLandingThemeBtn");
+    if (topBtn) {
+      topBtn.textContent = mode === "light" ? "☾" : "☀";
+      topBtn.title = mode === "light" ? "Cambiar a tema oscuro" : "Cambiar a tema claro";
+    }
+    if (landBtn) {
+      landBtn.textContent = mode === "light" ? "☾ Oscuro" : "☀ Claro";
+    }
+    glEngine.setThemeMode(mode);
+    landingShowcaseEngine?.setThemeMode(mode);
+  };
+
+  const toggleStudioTheme = (): void => {
+    const next: "dark" | "light" = getCurrentThemeMode() === "light" ? "dark" : "light";
+    try {
+      localStorage.setItem("muntrume_theme", next);
+    } catch {
+      // Ignore storage errors
+    }
+    document.documentElement.setAttribute("data-theme", next);
+    document.documentElement.classList.toggle("light", next === "light");
+    document.documentElement.classList.toggle("dark", next === "dark");
+    syncStudioThemeUI(next);
+  };
+
+  byId<HTMLButtonElement>("skThemeToggleBtn")?.addEventListener("click", toggleStudioTheme);
+  byId<HTMLButtonElement>("skLandingThemeBtn")?.addEventListener("click", toggleStudioTheme);
+  syncStudioThemeUI(getCurrentThemeMode());
+
+  const themeObserver = new MutationObserver(() => {
+    syncStudioThemeUI(getCurrentThemeMode());
+  });
+  themeObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-theme", "class"],
+  });
+  window.addEventListener("storage", (ev) => {
+    if (ev.key === "muntrume_theme" && (ev.newValue === "light" || ev.newValue === "dark")) {
+      document.documentElement.setAttribute("data-theme", ev.newValue);
+      document.documentElement.classList.toggle("light", ev.newValue === "light");
+      document.documentElement.classList.toggle("dark", ev.newValue === "dark");
+      syncStudioThemeUI(ev.newValue);
+    }
+  });
+
+  // ── Interactive 3D Skins Showcase on the Landing (#skAuthGate) ──────────────
+  const LANDING_SHOWCASE_ITEMS: ReadonlyArray<{
+    carSlug: string;
+    carName: string;
+    presetId: string;
+    label: string;
+    driverNumber: string;
+    driverName: string;
+  }> = [
+    {
+      carSlug: "lamborghinitemerariogt3",
+      carName: "Lamborghini Temerario GT3",
+      presetId: "etoro-atm-endurance",
+      label: "eToro × ATM Software Labs · #16",
+      driverNumber: "16",
+      driverName: "Alberto Trujillo",
+    },
+    {
+      carSlug: "chevyvettez06rgt3",
+      carName: "Chevrolet Corvette Z06 GT3.R",
+      presetId: "mmt-imsa-endurance",
+      label: "MMT IMSA Endurance · #16",
+      driverNumber: "16",
+      driverName: "Alberto Trujillo",
+    },
+    {
+      carSlug: "porsche992rgt3",
+      carName: "Porsche 911 GT3 R (992)",
+      presetId: "mmt-endurance-minimalist",
+      label: "Endurance Minimalist · #1",
+      driverNumber: "1",
+      driverName: "Mateo",
+    },
+    {
+      carSlug: "mclaren720sgt3",
+      carName: "McLaren 720S GT3 EVO",
+      presetId: "mmt-emerald-carbon",
+      label: "Emerald Carbon · #22",
+      driverNumber: "22",
+      driverName: "Eduardo",
+    },
+  ];
+
+  const renderLandingShowcaseItem = async (idx: number): Promise<void> => {
+    const item = LANDING_SHOWCASE_ITEMS[idx] || LANDING_SHOWCASE_ITEMS[0];
+    if (!item || !landingShowcaseEngine) return;
+    activeLandingShowcaseIdx = idx;
+    const seq = ++landingShowcaseRenderSeq;
+
+    const titleEl = byId<HTMLElement>("skShowcaseCarTitle");
+    const labelEl = byId<HTMLElement>("skShowcasePresetLabel");
+    const statusEl = byId<HTMLElement>("skShowcaseStatus");
+    if (titleEl) titleEl.textContent = item.carName;
+    if (labelEl) labelEl.textContent = item.label;
+    if (statusEl) statusEl.textContent = "Cargando 3D...";
+
+    document.querySelectorAll<HTMLButtonElement>("#skShowcasePills .sk-showcase-pill").forEach((btn, i) => {
+      const active = i === idx;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+    });
+
+    const preset = MMT_TEAM_PRESETS.find((p) => p.id === item.presetId) || MMT_TEAM_PRESETS[0];
+    const car = getCarById(item.carSlug);
+    const localUv = getLocalUvMap(item.carSlug);
+    const demoState = createInitialDesign(item.carSlug, "alberto");
+    demoState.customNumber = item.driverNumber;
+    demoState.customDriverName = item.driverName;
+    demoState.zones = localUv
+      ? mapWorkerUvToZones(localUv, car.defaultZones)
+      : getArchetypeZones(car.category, item.carSlug);
+
+    if (preset) {
+      demoState.pattern = preset.pattern;
+      demoState.palette = { ...preset.palette };
+      demoState.spec = { ...preset.spec };
+      demoState.fontStyle = preset.fontStyle;
+      demoState.showNumberOnCar = preset.showNumberOnCar;
+    }
+
+    const texCanvas = document.createElement("canvas");
+    texCanvas.width = 1024;
+    texCanvas.height = 1024;
+    const specCanvas = document.createElement("canvas");
+    specCanvas.width = 512;
+    specCanvas.height = 512;
+
+    try {
+      await renderSkinToCanvas(texCanvas, demoState, {
+        size: isLowPowerDevice ? 512 : 1024,
+        partsOverlayCanvas: null,
+        psdPatternCanvas: null,
+        forExport: true,
+        for3dPreview: true,
+      });
+      if (seq !== landingShowcaseRenderSeq || !landingShowcaseEngine) return;
+      renderSpecMapToCanvas(specCanvas, demoState, 512);
+      landingShowcaseEngine.updateZones(demoState.zones);
+      landingShowcaseEngine.setThemeMode(getCurrentThemeMode());
+      await landingShowcaseEngine.tryLoadCategoryBaseModel("gt3", item.carSlug);
+      if (seq !== landingShowcaseRenderSeq || !landingShowcaseEngine) return;
+      landingShowcaseEngine.updateTexture(
+        texCanvas,
+        demoState.spec.metallic,
+        demoState.spec.roughness,
+        specCanvas,
+        demoState.spec.clearcoat,
+        demoState.spec.finish === "carbon",
+      );
+      landingShowcaseEngine.setCameraPreset("front34");
+      const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+      landingShowcaseEngine.setAutoRotate(!reducedMotion);
+      if (statusEl) statusEl.textContent = "3D en vivo";
+    } catch {
+      if (statusEl) statusEl.textContent = "Vista 3D lista";
+    }
+  };
+
+  startLanding3dShowcaseFn = () => {
+    if (vaultAuthenticated) return;
+    const canvas = byId<HTMLCanvasElement>("skLanding3dCanvas");
+    if (!canvas) return;
+    if (!landingShowcaseEngine) {
+      try {
+        landingShowcaseEngine = new WebGLPreviewEngine(canvas);
+        landingShowcaseEngine.setThemeMode(getCurrentThemeMode());
+      } catch {
+        return;
+      }
+    }
+    void renderLandingShowcaseItem(activeLandingShowcaseIdx);
+  };
+
+  document.querySelectorAll<HTMLButtonElement>("#skShowcasePills .sk-showcase-pill").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.showcaseIdx || 0);
+      if (!landingShowcaseEngine) startLanding3dShowcaseFn?.();
+      else void renderLandingShowcaseItem(idx);
+    });
+  });
+
+  byId<HTMLButtonElement>("skLandingEditSkinBtn")?.addEventListener("click", async () => {
+    const item = LANDING_SHOWCASE_ITEMS[activeLandingShowcaseIdx] || LANDING_SHOWCASE_ITEMS[0];
+    if (!item) return;
+    const car = getCarById(item.carSlug);
+    state.carId = car.id;
+    state.customNumber = item.driverNumber;
+    state.customDriverName = item.driverName;
+    const localUv = getLocalUvMap(car.id);
+    state.zones = localUv
+      ? mapWorkerUvToZones(localUv, car.defaultZones)
+      : getArchetypeZones(car.category, car.id);
+
+    if (getVaultToken()) {
+      await verifyVaultSession();
+    } else {
+      await enterGuestLocalMode(`Editando ${item.carName} (${item.label}) en Modo Local`);
+    }
+
+    const sel = byId<HTMLSelectElement>("skCarSelect");
+    if (sel && Array.from(sel.options).some((o) => o.value === car.id)) {
+      sel.value = car.id;
+    }
+    const preset = MMT_TEAM_PRESETS.find((p) => p.id === item.presetId);
+    if (preset) {
+      applyTeamPresetConfig(preset, false);
+    } else {
+      syncControlsFromState();
+      scheduleRender();
+    }
+  });
 
   // Init: apply #design=... URL or ?car=/?q= from Companion, then verify active muntru.me Vault session
   void tryApplyDesignFromUrlHash().finally(() => {

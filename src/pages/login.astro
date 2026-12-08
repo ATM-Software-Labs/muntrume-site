@@ -368,11 +368,21 @@ import Layout from '../layouts/Layout.astro';
       });
       function wantRemember() { return !!(rememberEl && rememberEl.checked); }
       async function postJson(path, body) {
-        var r = await fetch(API + path, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body || {})
-        });
+        var r;
+        try {
+          r = await fetch(API + path, {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify(body || {})
+          });
+        } catch (netErr) {
+          throw new Error("No se pudo conectar con muntru.me. Comprueba tu conexión e inténtalo de nuevo.");
+        }
+        var ct = (r.headers.get("content-type") || "").toLowerCase();
+        if (ct.indexOf("text/html") !== -1) {
+          throw new Error("Cloudflare está verificando tu navegador (WAF). Espera unos segundos y reintenta.");
+        }
         var data = await r.json().catch(function () { return {}; });
         if (!r.ok || data.success === false) {
           throw new Error(data.error || ("Error HTTP " + r.status));
@@ -586,7 +596,12 @@ import Layout from '../layouts/Layout.astro';
           var cid = res.challenge_id;
           appApproveTimer = setInterval(async function () {
             try {
-              var pr = await fetch(API + "/api/auth/app-approve/poll?id=" + encodeURIComponent(cid));
+              var pr = await fetch(API + "/api/auth/app-approve/poll?id=" + encodeURIComponent(cid), {
+                credentials: "include",
+                headers: { "Accept": "application/json" }
+              });
+              var pct = (pr.headers.get("content-type") || "").toLowerCase();
+              if (pct.indexOf("text/html") !== -1) return;
               var pd = await pr.json().catch(function () { return {}; });
               if (pd.status === "approved" && pd.token) {
                 clearInterval(appApproveTimer);

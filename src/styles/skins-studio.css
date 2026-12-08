@@ -1760,3 +1760,402 @@
 .sk-compare-source { margin: 10px 2px 0; font-size: 11px; color: var(--sk-muted); }
 .sk-compare-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
 .sk-focus:focus-visible, .sk-link:focus-visible { outline: 2px solid var(--sk-accent); outline-offset: 2px; }
+
+/* ── Landing 3D Skins Showcase ─────────────────────────────────────── */
+.sk-landing-showcase {
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--sk-panel);
+  border: 1px solid var(--sk-border-strong);
+  box-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(0, 230, 153, 0.12) inset;
+  animation: skShowcaseFade 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes skShowcaseFade {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.sk-showcase-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  background: var(--sk-surface);
+  border-bottom: 1px solid var(--sk-border);
+  font-size: 11px;
+}
+
+.sk-showcase-head-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--sk-muted);
+  font-family: ui-monospace, monospace;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sk-showcase-canvas-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  min-height: 250px;
+  background: radial-gradient(ellipse at 50% 42%, rgba(0, 230, 153, 0.12), transparent 68%), #070b12;
+  overflow: hidden;
+}
+
+.sk-showcase-canvas-wrap canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+}
+
+.sk-showcase-canvas-wrap canvas:active {
+  cursor: grabbing;
+}
+
+.sk-showcase-overlay {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 10px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.sk-showcase-caption {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(7, 10, 15, 0.78);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  pointer-events: auto;
+}
+
+.sk-showcase-caption strong {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #f8fafc;
+  line-height: 1.2;
+}
+
+.sk-showcase-caption span {
+  display: block;
+  margin-top: 2px;
+  font-size: 10.5px;
+  color: var(--sk-accent);
+  font-family: ui-monospace, monospace;
+}
+
+.sk-showcase-hint {
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(7, 10, 15, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #cbd5e1;
+  font-size: 10px;
+  font-family: ui-monospace, monospace;
+  white-space: nowrap;
+}
+
+.sk-showcase-foot {
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  background: var(--sk-surface);
+  border-top: 1px solid var(--sk-border);
+}
+
+.sk-showcase-pills {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.sk-showcase-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--sk-border);
+  background: var(--sk-panel);
+  color: var(--sk-text);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.sk-showcase-pill:hover {
+  border-color: var(--sk-border-strong);
+  transform: translateY(-1px);
+}
+
+.sk-showcase-pill.is-active {
+  border-color: var(--sk-accent);
+  background: var(--sk-accent-dim);
+}
+
+.sk-showcase-pill strong {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.sk-showcase-pill small {
+  font-size: 9.5px;
+  color: var(--sk-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.sk-showcase-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sk-guest-row {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--sk-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sk-guest-note {
+  font-size: 11px;
+  color: var(--sk-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-landing-showcase,
+  .sk-showcase-pill {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ── Real Light Theme for Skins Studio (syncs with muntrume_theme) ─── */
+html[data-theme="light"] .sk-root,
+html.light .sk-root {
+  --sk-bg: #eef2f6;
+  --sk-surface: #ffffff;
+  --sk-panel: #f8fafc;
+  --sk-border: rgba(15, 23, 42, 0.11);
+  --sk-border-strong: rgba(15, 23, 42, 0.22);
+  --sk-accent: #059669;
+  --sk-accent-dim: rgba(5, 150, 105, 0.12);
+  --sk-text: #0f172a;
+  --sk-muted: #475569;
+  --sk-danger: #dc2626;
+}
+
+html[data-theme="light"] .sk-root .sk-topbar,
+html.light .sk-root .sk-topbar {
+  background: rgba(255, 255, 255, 0.96);
+  border-bottom-color: var(--sk-border);
+}
+
+html[data-theme="light"] .sk-root .sk-sidebar,
+html.light .sk-root .sk-sidebar,
+html[data-theme="light"] .sk-root .sk-inspector,
+html.light .sk-root .sk-inspector {
+  background: #f8fafc;
+}
+
+html[data-theme="light"] .sk-root .sk-card,
+html.light .sk-root .sk-card,
+html[data-theme="light"] .sk-root .sk-bento-card,
+html.light .sk-root .sk-bento-card,
+html[data-theme="light"] .sk-root .sk-compare-card,
+html.light .sk-root .sk-compare-card,
+html[data-theme="light"] .sk-root .sk-login,
+html.light .sk-root .sk-login {
+  background: #ffffff;
+  border-color: var(--sk-border);
+  box-shadow: 0 2px 10px -4px rgba(15, 23, 42, 0.08);
+}
+
+html[data-theme="light"] .sk-root .sk-landing-title,
+html.light .sk-root .sk-landing-title,
+html[data-theme="light"] .sk-root .sk-bento-card h3,
+html.light .sk-root .sk-bento-card h3,
+html[data-theme="light"] .sk-root .sk-login__title,
+html.light .sk-root .sk-login__title,
+html[data-theme="light"] .sk-root .sk-card-title,
+html.light .sk-root .sk-card-title {
+  color: #0f172a;
+}
+
+html[data-theme="light"] .sk-root .sk-input,
+html.light .sk-root .sk-input,
+html[data-theme="light"] .sk-root .sk-select,
+html.light .sk-root .sk-select,
+html[data-theme="light"] .sk-root textarea.sk-input,
+html.light .sk-root textarea.sk-input {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: rgba(15, 23, 42, 0.18);
+}
+
+html[data-theme="light"] .sk-root .sk-btn,
+html.light .sk-root .sk-btn {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: rgba(15, 23, 42, 0.16);
+}
+
+html[data-theme="light"] .sk-root .sk-btn:hover,
+html.light .sk-root .sk-btn:hover {
+  background: #f1f5f9;
+  border-color: rgba(5, 150, 105, 0.45);
+}
+
+html[data-theme="light"] .sk-root .sk-btn-primary,
+html.light .sk-root .sk-btn-primary {
+  background: #059669;
+  border-color: #059669;
+  color: #ffffff;
+}
+
+html[data-theme="light"] .sk-root .sk-btn-primary:hover,
+html.light .sk-root .sk-btn-primary:hover {
+  background: #047857;
+}
+
+html[data-theme="light"] .sk-root .sk-seg,
+html.light .sk-root .sk-seg,
+html[data-theme="light"] .sk-root .sk-tabs,
+html.light .sk-root .sk-tabs {
+  background: #e2e8f0;
+  border-color: var(--sk-border);
+}
+
+html[data-theme="light"] .sk-root .sk-seg button,
+html.light .sk-root .sk-seg button,
+html[data-theme="light"] .sk-root .sk-tabs button,
+html.light .sk-root .sk-tabs button {
+  color: #334155;
+}
+
+html[data-theme="light"] .sk-root .sk-seg button.is-active,
+html.light .sk-root .sk-seg button.is-active,
+html[data-theme="light"] .sk-root .sk-tabs button.is-active,
+html.light .sk-root .sk-tabs button.is-active {
+  background: #ffffff;
+  color: #047857;
+}
+
+html[data-theme="light"] .sk-root .sk-stage-bar,
+html.light .sk-root .sk-stage-bar,
+html[data-theme="light"] .sk-root .sk-stage-col,
+html.light .sk-root .sk-stage-col {
+  background: #e8eff6;
+}
+
+html[data-theme="light"] .sk-root .sk-viewport,
+html.light .sk-root .sk-viewport,
+html[data-theme="light"] .sk-root .sk-showcase-canvas-wrap,
+html.light .sk-root .sk-showcase-canvas-wrap {
+  background: radial-gradient(ellipse at 50% 42%, rgba(5, 150, 105, 0.08), transparent 68%), #e8eff6;
+}
+
+html[data-theme="light"] .sk-root .sk-pattern-card,
+html.light .sk-root .sk-pattern-card,
+html[data-theme="light"] .sk-root .sk-pal-chip,
+html.light .sk-root .sk-pal-chip,
+html[data-theme="light"] .sk-root .sk-decal-btn,
+html.light .sk-root .sk-decal-btn,
+html[data-theme="light"] .sk-root .sk-layer-item,
+html.light .sk-root .sk-layer-item,
+html[data-theme="light"] .sk-root .sk-spec-chip,
+html.light .sk-root .sk-spec-chip {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: var(--sk-border);
+}
+
+html[data-theme="light"] .sk-root .sk-pattern-card.is-active,
+html.light .sk-root .sk-pattern-card.is-active {
+  background: rgba(5, 150, 105, 0.12);
+  color: #065f46;
+}
+
+html[data-theme="light"] .sk-root .sk-tag--ok,
+html.light .sk-root .sk-tag--ok {
+  color: #065f46;
+  background: rgba(5, 150, 105, 0.12);
+  border-color: rgba(5, 150, 105, 0.35);
+}
+
+html[data-theme="light"] .sk-root .sk-tag--warn,
+html.light .sk-root .sk-tag--warn {
+  color: #92400e;
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.4);
+}
+
+html[data-theme="light"] .sk-root .sk-status-pill,
+html.light .sk-root .sk-status-pill {
+  background: rgba(15, 23, 42, 0.05);
+}
+
+html[data-theme="light"] .sk-root .sk-status-pill.is-err,
+html.light .sk-root .sk-status-pill.is-err {
+  color: #b91c1c;
+}
+
+html[data-theme="light"] .sk-root .sk-modal-card,
+html.light .sk-root .sk-modal-card,
+html[data-theme="light"] .sk-root .sk-modal-box,
+html.light .sk-root .sk-modal-box {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: var(--sk-border-strong);
+}
+
+html[data-theme="light"] .sk-root .sk-showcase-caption,
+html.light .sk-root .sk-showcase-caption,
+html[data-theme="light"] .sk-root .sk-showcase-hint,
+html.light .sk-root .sk-showcase-hint {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(15, 23, 42, 0.12);
+  color: #0f172a;
+}
+
+html[data-theme="light"] .sk-root .sk-showcase-caption strong,
+html.light .sk-root .sk-showcase-caption strong {
+  color: #0f172a;
+}
+
+html[data-theme="light"] .sk-root #skSessionUserPill,
+html.light .sk-root #skSessionUserPill {
+  color: #065f46 !important;
+  background: rgba(5, 150, 105, 0.12) !important;
+  border-color: rgba(5, 150, 105, 0.35) !important;
+}

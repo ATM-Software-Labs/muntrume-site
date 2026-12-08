@@ -69,6 +69,7 @@ const skinsSeoSchema = {
               <span class="sk-brand-badge">MUNTRUME MOTORSPORT · SKINS STUDIO</span>
               <span class="sk-tag sk-tag--ok">UV 2D 2K/4K · 3D HD PBR</span>
               <span class="sk-tag sk-tag--warn">100 % LOCAL</span>
+              <button type="button" id="skLandingThemeBtn" class="sk-btn sk-btn-sm" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema claro/oscuro">☀ Tema</button>
             </div>
             <h1 class="sk-landing-title">
               Estudio 2D/3D de <span>liveries y skins</span> para iRacing
@@ -99,6 +100,12 @@ const skinsSeoSchema = {
                   Login en muntru.me
                 </a>
               </div>
+              <div class="sk-guest-row">
+                <span class="sk-guest-note">¿Sin conexión o prefieres diseñar en local?</span>
+                <button type="button" id="skGuestModeBtn" class="sk-btn sk-btn-sm">
+                  Entrar en Modo Local / Invitado
+                </button>
+              </div>
               <div class="sk-login__foot">
                 <span>Procesado 100 % local · Sin almacenamiento de skins</span>
                 <a href="mailto:admin@muntru.me?subject=Solicitud%20de%20acceso%20a%20skins.muntru.me" class="sk-link">Solicitar acceso</a>
@@ -114,25 +121,49 @@ const skinsSeoSchema = {
             </details>
           </div>
 
-          <!-- Clean Conceptual 3-Step Visual Preview Mockup (zero private data exposed) -->
-          <div class="sk-landing-visual" aria-hidden="true">
-            <div class="sk-visual-chrome">
-              <span class="sk-dot"></span><span class="sk-dot"></span><span class="sk-dot"></span>
-              <span class="sk-visual-url">skins.muntru.me · UV 2D 2K/4K → 3D HD PBR → Exportar .TGA</span>
-            </div>
-            <div class="sk-visual-grid">
-              <div class="sk-visual-uv">
-                <div class="sk-uv-zone sk-uv-hood"><span>CAPÓ</span></div>
-                <div class="sk-uv-zone sk-uv-roof"><span>TECHO</span></div>
-                <div class="sk-uv-zone sk-uv-left"><span>LATERAL IZQ.</span></div>
-                <div class="sk-uv-zone sk-uv-right"><span>LATERAL DER.</span></div>
-                <div class="sk-uv-zone sk-uv-wing"><span>ALERÓN</span></div>
+          <!-- Interactive 3D Skins Showcase (real presets & GLB models rendered live in WebGL) -->
+          <div id="skLandingShowcase" class="sk-landing-showcase" aria-label="Galería interactiva 3D de skins reales">
+            <div class="sk-showcase-head">
+              <div class="sk-showcase-head-left">
+                <span class="sk-dot"></span><span class="sk-dot"></span><span class="sk-dot"></span>
+                <span>SHOWROOM 3D PBR · SKINS REALES</span>
               </div>
-              <div class="sk-visual-specs">
-                <div class="sk-spec-chip"><strong>UV 2D + 3D HD</strong><span>Plantillas locales 1:1</span></div>
-                <div class="sk-spec-chip"><strong>160 Patrones</strong><span>Mate · Metálico · Carbono</span></div>
-                <div class="sk-spec-chip"><strong>Editor .TGA/.PSD</strong><span>Tapa y reemplaza logos</span></div>
-                <div class="sk-spec-chip"><strong>100 % Local</strong><span>IndexedDB sin subidas</span></div>
+              <span id="skShowcaseStatus" class="sk-tag sk-tag--ok">3D en vivo</span>
+            </div>
+            <div class="sk-showcase-canvas-wrap">
+              <canvas id="skLanding3dCanvas" width="760" height="475" aria-label="Visor 3D interactivo de skin de muestra"></canvas>
+              <div class="sk-showcase-overlay">
+                <div class="sk-showcase-caption">
+                  <strong id="skShowcaseCarTitle">Lamborghini Temerario GT3</strong>
+                  <span id="skShowcasePresetLabel">eToro × ATM Software Labs · #16</span>
+                </div>
+                <span class="sk-showcase-hint">Arrastra para rotar 360°</span>
+              </div>
+            </div>
+            <div class="sk-showcase-foot">
+              <div id="skShowcasePills" class="sk-showcase-pills" role="tablist" aria-label="Seleccionar coche y librea 3D">
+                <button type="button" class="sk-showcase-pill is-active" data-showcase-idx="0" role="tab" aria-selected="true">
+                  <strong>Lamborghini Temerario GT3</strong>
+                  <small>eToro × ATM Endurance · #16</small>
+                </button>
+                <button type="button" class="sk-showcase-pill" data-showcase-idx="1" role="tab" aria-selected="false">
+                  <strong>Corvette Z06 GT3.R</strong>
+                  <small>MMT IMSA Endurance · #16</small>
+                </button>
+                <button type="button" class="sk-showcase-pill" data-showcase-idx="2" role="tab" aria-selected="false">
+                  <strong>Porsche 911 GT3 R (992)</strong>
+                  <small>Endurance Minimalist · #1</small>
+                </button>
+                <button type="button" class="sk-showcase-pill" data-showcase-idx="3" role="tab" aria-selected="false">
+                  <strong>McLaren 720S GT3 EVO</strong>
+                  <small>Emerald Carbon · #22</small>
+                </button>
+              </div>
+              <div class="sk-showcase-actions">
+                <span class="sk-guest-note">Renderizado en vivo con el motor UV 2D + 3D PBR del estudio</span>
+                <button type="button" id="skLandingEditSkinBtn" class="sk-btn sk-btn-primary sk-btn-sm">
+                  Editar esta skin en el Estudio →
+                </button>
               </div>
             </div>
           </div>
@@ -233,6 +264,7 @@ const skinsSeoSchema = {
         <button type="button" id="skCleanCanvasBtn" class="sk-btn sk-btn-sm" title="Limpiar lienzo">Limpiar</button>
         <button type="button" id="skTopResetCamBtn" class="sk-hidden" aria-hidden="true"></button>
         <button type="button" id="skSaveLocalBtn" class="sk-btn sk-btn-sm sk-hidden">Guardar</button>
+        <button type="button" id="skThemeToggleBtn" class="sk-btn sk-btn-sm" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema claro/oscuro">☀</button>
         <span id="skSessionUserPill" class="sk-tag" style="border-color:rgba(0,230,153,0.35);color:#a7f3d0;background:rgba(0,230,153,0.08);font-size:10px;" title="Sesión sincronizada con muntru.me">MMT ✓</span>
         <button type="button" id="skLogoutBtn" class="sk-btn sk-btn-sm" title="Cerrar sesión">Salir</button>
       </div>
@@ -1209,7 +1241,7 @@ const skinsSeoSchema = {
 
   <script>
     import { initSkinsStudio } from "../../lib/skins/studio-app";
-    const APP_BUILD_VERSION = "mmt-skins-2026-12-01-v35";
+    const APP_BUILD_VERSION = "mmt-skins-2026-12-09-v36";
     try {
       const prevVer = localStorage.getItem("sk_app_build_version");
       if (prevVer && prevVer !== APP_BUILD_VERSION && !sessionStorage.getItem("sk_ver_reloaded")) {

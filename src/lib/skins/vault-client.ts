@@ -128,12 +128,34 @@ export interface VaultLoginResult {
 }
 
 export async function loginWithVaultCredentials(email: string, password: string): Promise<VaultLoginResult> {
-  const res = await fetch(`${API_BASE}/api/setups/auth`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    credentials: "include",
-    body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}/api/setups/auth`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      credentials: "include",
+      body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
+    });
+  } catch {
+    throw new SkinsApiError(
+      "No se pudo conectar con muntru.me. Comprueba tu conexión o entra en Modo Local.",
+      0,
+      "network_error",
+      true
+    );
+  }
+  const ct = (res.headers.get("content-type") || "").toLowerCase();
+  if (ct.includes("text/html")) {
+    throw new SkinsApiError(
+      "Cloudflare está verificando la conexión (WAF). Inicia sesión en muntru.me/login o usa el Modo Local sin cuenta.",
+      res.status,
+      "cf_challenge",
+      true
+    );
+  }
   const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   if (!res.ok || typeof data.token !== "string" || !data.token) {
     const msg = typeof data.error === "string" ? data.error : `Error de acceso (HTTP ${res.status}).`;
