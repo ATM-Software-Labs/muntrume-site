@@ -151,6 +151,7 @@ pub fn run() {
             pick_folder,
             detect_folder,
             detect_iracing_paths,
+            scan_iracing_skin_resources,
             pick_sto,
             clear_staged,
             upload_staged,
@@ -587,6 +588,11 @@ fn detect_iracing_paths() -> IracingPathsStatus {
         telemetry_path: telemetry.as_ref().map(|p| p.display().to_string()).unwrap_or_default(),
         telemetry_exists: telemetry.as_ref().map(|p| p.exists()).unwrap_or(false),
     }
+}
+
+#[tauri::command]
+fn scan_iracing_skin_resources(car_slug: Option<String>) -> Result<serde_json::Value, String> {
+    Ok(folders::scan_iracing_skin_resources(car_slug.as_deref()))
 }
 
 #[tauri::command]

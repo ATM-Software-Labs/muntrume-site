@@ -79,7 +79,7 @@ import {
   type SlotAssignment,
   type TeamSlotId,
 } from "./team-presets";
-import { getCarSeriesProfile } from "./series-kits";
+import { buildChampionshipKitLayers, getCarSeriesProfile } from "./series-kits";
 import {
   collectFilesFromDirectoryHandle,
   getLocalKitForCar,
@@ -4719,23 +4719,27 @@ export function initSkinsStudio(): void {
     const statusEl = byId<HTMLElement>("skOfficialKitStatus");
 
     const hasActive = (key: string) => state.decals.some((d) => d.id === `official-uv-${carSlug}-${key}`);
+    const hasAutoVectorFallback = (key: LocalKitLayerKey) =>
+      key === "imsa_decals" || key === "brand_decals" || key === "car_decal" || key === "series_blocks";
     const applyBtn = (btn: HTMLButtonElement | null, key: LocalKitLayerKey, label: string) => {
       if (!btn) return;
       const active = hasActive(key);
-      const ready = Boolean(getLayerUrl(key));
+      const ready = Boolean(getLayerUrl(key)) || hasAutoVectorFallback(key);
       btn.classList.remove("sk-hidden");
       btn.textContent = active ? `✓ ${label}` : ready ? `+ ${label}` : `+ ${label} (sin archivo)`;
       btn.classList.toggle("sk-btn-primary", active);
       btn.style.opacity = active || ready ? "1" : "0.68";
-      btn.title = ready
-        ? `Superponer archivo UV 1:1 real (${key}) en su posición exacta de iRacing`
-        : `Sin archivo local para ${car.name} (${key}) · Pulsa para asignar un archivo PNG/TGA/SVG manual 1:1 (no se inventan decals)`;
+      btn.title = getLayerUrl(key)
+        ? `Superponer archivo UV 1:1 detectado (${key}) en su posición exacta de iRacing`
+        : hasAutoVectorFallback(key)
+          ? `Colocar automáticamente ${label} (vector local limpio sin subida manual)`
+          : `Sin archivo local de plantilla UV para ${car.name} (${key})`;
     };
 
-    applyBtn(btnBrand, "brand_decals", `Logos ${car.brand} (1:1)`);
-    applyBtn(btnCarDecal, "car_decal", `Decal Coche (1:1)`);
-    applyBtn(btnImsa, "imsa_decals", `IMSA (1:1)`);
-    applyBtn(btnSeries, "series_blocks", `Placas iRacing (1:1)`);
+    applyBtn(btnBrand, "brand_decals", `Logos ${car.brand}`);
+    applyBtn(btnCarDecal, "car_decal", `Badge ${car.brand}`);
+    applyBtn(btnImsa, "imsa_decals", `IMSA`);
+    applyBtn(btnSeries, "series_blocks", `Placas iRacing`);
     applyBtn(btnWire, "wireframe", `Cascarón UV (1:1)`);
     applyBtn(btnShell, "shell_guide", `Guía UV (1:1)`);
 
@@ -4748,8 +4752,8 @@ export function initSkinsStudio(): void {
       if (getLayerUrl("wireframe")) readyNames.push("Cascarón");
       if (getLayerUrl("shell_guide")) readyNames.push("Guía");
       statusEl.textContent = readyNames.length > 0
-        ? `${meta.name} · Archivos 1:1 listos: ${readyNames.join(" · ")} ✓`
-        : `${meta.name} · Carga tu carpeta local para superponer los decals 1:1 reales al milímetro.`;
+        ? `${meta.name} · Recursos iRacing 1:1 listos: ${readyNames.join(" · ")} ✓`
+        : `${meta.name} · Logos de marca, IMSA y series listos automáticamente (subida manual solo para sponsor personalizado).`;
     }
   }
 
@@ -4915,30 +4919,68 @@ export function initSkinsStudio(): void {
         });
       }
       const resolvedUrl = localRealUrl || verifiedRemoteUrl;
-      if (!resolvedUrl && layerKey === "imsa_decals") {
-        // Place clean local vector IMSA badge on the active car's safe keep-out-free zone
-        const imsaAsset = getSlotAssetById("slot-imsa-emerald") || getSlotAssetById("slot-imsa-light");
-        if (imsaAsset) {
-          const layout = resolveTeamLayoutForCar(state.carId, state.zones);
-          const created = buildDecalsForSlot("safety_fia", imsaAsset, layout, undefined, workerRestrictedPlates);
-          if (created.length > 0) {
-            created[0].id = layerId;
-            created[0].name = `IMSA Oficial (${car.name})`;
-            state.decals.push(created[0]);
-            selectedDecalId = created[0].id;
-            pushUndoSnapshot();
-            renderDecalList();
-            renderDecalEditor();
-            syncOfficialKitUiForCar(state.carId);
-            scheduleRender();
-            const okMsg = `✓ Insignia vectorial IMSA colocada en zona segura de ${car.name}.`;
-            if (statusEl) {
-              statusEl.textContent = okMsg;
-              statusEl.style.color = "#6ee7b7";
+      if (!resolvedUrl && (layerKey === "imsa_decals" || layerKey === "brand_decals" || layerKey === "car_decal" || layerKey === "series_blocks")) {
+        if (state.layerVisibility && state.layerVisibility.sponsors === false) {
+          state.layerVisibility.sponsors = true;
+        }
+        const layout = resolveTeamLayoutForCar(state.carId, state.zones);
+        let autoLayers: DecalLayer[] = [];
+        if (layerKey === "imsa_decals") {
+          const imsaAsset = getSlotAssetById("slot-imsa-emerald") || getSlotAssetById("slot-imsa-light");
+          if (imsaAsset) {
+            autoLayers = buildDecalsForSlot("safety_fia", imsaAsset, layout, undefined, workerRestrictedPlates);
+            if (autoLayers[0]) {
+              autoLayers[0].id = layerId;
+              autoLayers[0].name = `IMSA Oficial (${car.name})`;
             }
-            setStatus(okMsg, "ok");
-            return;
           }
+        } else if (layerKey === "brand_decals" || layerKey === "car_decal") {
+          const brandLow = (car.brand || "").toLowerCase();
+          const matchedBrand =
+            BRAND_DECALS.find((b) => state.carId.includes("temerario") && b.id === "brand-lamborghini-temerario") ||
+            BRAND_DECALS.find((b) => state.carId.includes("chevyvette") && b.id === "brand-corvette-gt3") ||
+            BRAND_DECALS.find((b) => brandLow && (b.label.toLowerCase().includes(brandLow) || brandLow.includes(b.label.toLowerCase())));
+          const brandSrc = matchedBrand?.src || car.logoPath || "/assets/brand/muntrume-mono-white.svg";
+          const targetSlot = layerKey === "car_decal" ? "front_splitter_fenders" : "hood_main";
+          autoLayers = buildDecalsForSlot(
+            targetSlot,
+            {
+              id: `auto-brand-${car.id}`,
+              label: matchedBrand?.label || car.brand,
+              shortLabel: car.brand,
+              category: "sponsor",
+              kind: "svg-path",
+              src: brandSrc,
+              defaultColor: "#ffffff",
+            },
+            layout,
+            "#ffffff",
+            workerRestrictedPlates,
+          );
+          if (autoLayers[0]) {
+            autoLayers[0].id = layerId;
+            autoLayers[0].name = `${matchedBrand?.label || car.brand} (${car.name})`;
+          }
+        } else if (layerKey === "series_blocks") {
+          const meta = resolveCarMeta(state.carId);
+          const profile = getCarSeriesProfile(state.carId, meta.category);
+          autoLayers = buildChampionshipKitLayers(profile, car.name, state.zones, layerId);
+        }
+        if (autoLayers.length > 0) {
+          state.decals.push(...autoLayers);
+          selectedDecalId = autoLayers[0].id;
+          pushUndoSnapshot();
+          renderDecalList();
+          renderDecalEditor();
+          syncOfficialKitUiForCar(state.carId);
+          scheduleRender();
+          const okMsg = `✓ "${label}" aplicado automáticamente en ${car.name} (sin subida manual).`;
+          if (statusEl) {
+            statusEl.textContent = okMsg;
+            statusEl.style.color = "#6ee7b7";
+          }
+          setStatus(okMsg, "ok");
+          return;
         }
       }
       if (!resolvedUrl) {

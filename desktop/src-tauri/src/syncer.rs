@@ -978,12 +978,16 @@ fn build_companion_payload(index: Option<&IndexFile>) -> serde_json::Value {
         .as_ref()
         .map(|d| list_recent_telemetry_files(d, 5))
         .unwrap_or_default();
+    let skin_resources = crate::folders::scan_iracing_skin_resources(None);
     let iracing_local_files = serde_json::json!({
         "docs_dir_exists": docs_dir.is_some(),
         "telemetry_exists": docs_dir.as_ref().map(|d| d.join("telemetry").exists()).unwrap_or(false),
         "fueldata_ini_exists": docs_dir.as_ref().map(|d| d.join("fueldata.ini").exists()).unwrap_or(false),
         "lapfiles_exists": docs_dir.as_ref().map(|d| d.join("lapfiles").exists()).unwrap_or(false),
         "replay_exists": docs_dir.as_ref().map(|d| d.join("replay").exists()).unwrap_or(false),
+        "paint_exists": skin_resources.get("paint_exists").and_then(|v| v.as_bool()).unwrap_or(false),
+        "paint_cars_count": skin_resources.get("cars_detected_count").and_then(|v| v.as_u64()).unwrap_or(0),
+        "skin_resource_dirs": skin_resources.get("resource_dirs").cloned().unwrap_or_else(|| serde_json::json!([])),
         "local_appdata_exists": local_dir.is_some(),
         "recent_ibt_files": recent_ibt_files,
         "telemetry_status": telemetry_status,
