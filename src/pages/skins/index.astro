@@ -485,22 +485,22 @@ const skinsSeoSchema = {
 
       <!-- RIGHT COLUMN (294px): Unified 4-Step Workflow (1. Pintura -> 2. Acabado -> 3. Logos -> 4. Exportar) -->
       <aside class="sk-inspector">
-        <div class="sk-tabs" role="tablist" aria-label="4 pasos del editor">
+        <div class="sk-tabs" role="tablist" aria-label="4 secciones principales del editor">
           <button type="button" class="sk-tab is-active" data-right-tab="design">
             <svg class="sk-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16c3.3 0 6-2.7 6-6 0-4.9-4.5-8.6-10-8.6z"/></svg>
             Pintura
           </button>
-          <button type="button" class="sk-tab" data-right-tab="finish">
-            <svg class="sk-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg>
-            Acabado
-          </button>
           <button type="button" class="sk-tab" data-right-tab="decals">
             <svg class="sk-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-            Logos
+            Logos e IMSA
+          </button>
+          <button type="button" class="sk-tab" data-right-tab="finish">
+            <svg class="sk-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg>
+            Acabado 3D
           </button>
           <button type="button" class="sk-tab" data-right-tab="export">
             <svg class="sk-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            Exportar
+            Kits y Exportar
           </button>
         </div>
 
@@ -770,39 +770,47 @@ const skinsSeoSchema = {
           </details>
         </div>
 
-        <!-- STEP 3: LOGOS (Paso Final Manual — 128+ marcas en Worker + subida local) -->
+        <!-- STEP 2: LOGOS E IMSA (Acceso directo a IMSA, Escudería MMT, eToro, ATM Labs y Marcas) -->
         <div id="skTab-decals" class="sk-card sk-hidden">
           <h2 class="sk-card-title">
-            <span>3 · Logos (Paso Final Manual)</span>
+            <span>Logos e IMSA</span>
             <button type="button" id="skClearAllDecalsBtn" class="sk-btn sk-btn-sm sk-btn-danger" style="padding:2px 6px;font-size:10px;">Vaciar</button>
           </h2>
 
-          <!-- 6 Separated Logical Layer Group Toggles -->
-          <div class="sk-finish-grid" role="group" aria-label="Visibilidad por grupo de capa">
-            <button type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-layer-group="base" title="Mostrar/ocultar capa Base">✓ Base</button>
-            <button type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-layer-group="stripes" title="Mostrar/ocultar capa de Franjas / Patrón">✓ Franjas</button>
-            <button type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-layer-group="accents" title="Mostrar/ocultar capa de Acentos">✓ Acentos</button>
-            <button type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-layer-group="specMap" title="Activar/desactivar Spec Map PBR">✓ Spec Map</button>
-            <button type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-layer-group="numbers" title="Mostrar/ocultar Dorsales">✓ Dorsales</button>
-            <button type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-layer-group="sponsors" title="Mostrar/ocultar Sponsors y Logos">✓ Sponsors</button>
+          <!-- Direct 1-click IMSA & Series Badges (ALWAYS VISIBLE on every car) -->
+          <div style="display:flex;flex-direction:column;gap:5px;padding:7px;border:1px solid rgba(0,230,153,0.28);border-radius:8px;background:rgba(0,230,153,0.05);">
+            <div class="sk-row" style="justify-content:space-between;">
+              <span style="font-size:10px;font-weight:800;color:var(--sk-accent);text-transform:uppercase;letter-spacing:0.04em;">Insignias IMSA y Series (1 clic)</span>
+              <button type="button" id="skOpenImsaLogosBtn" class="sk-btn sk-btn-sm" style="padding:1px 6px;font-size:9.5px;border-color:rgba(0,230,153,0.45);color:#6ee7b7;" title="Abrir catálogo completo filtrado en IMSA">Catálogo IMSA</button>
+            </div>
+            <div id="skSeriesDecals" class="sk-row" style="flex-wrap:wrap;gap:4px;"></div>
+          </div>
+
+          <!-- Direct Team MMT, eToro & ATM Software Labs Logos -->
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <span style="font-size:9.5px;font-weight:800;color:var(--sk-muted);text-transform:uppercase;letter-spacing:0.05em;">MMT · eToro · ATM Software Labs</span>
+            <div id="skTeamDecals" class="sk-row" style="flex-wrap:wrap;gap:4px;"></div>
+          </div>
+
+          <!-- Direct Brand Logos (Lamborghini, Temerario, Chevrolet, GT3) -->
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <span style="font-size:9.5px;font-weight:800;color:var(--sk-muted);text-transform:uppercase;letter-spacing:0.05em;">Logos de Marca (Coche activo primero)</span>
+            <div id="skBrandDecals" class="sk-row" style="flex-wrap:wrap;gap:4px;max-height:92px;overflow-y:auto;"></div>
           </div>
 
           <!-- Quick Action Row -->
           <div class="sk-row" style="gap:5px;">
             <button type="button" id="skOpenSponsorsModalBtn" class="sk-btn sk-btn-primary sk-btn-sm" style="flex:1;">
-              ✓ Sponsors y Marcas (133 · Worker)
+              + Catálogo Sponsors
             </button>
-            <button type="button" id="skOpenImsaLogosBtn" class="sk-btn sk-btn-sm" style="white-space:nowrap;border-color:rgba(239,68,68,0.45);color:#fca5a5;" title="Abrir catálogo filtrado en logos manuales de IMSA (sin recuadros blancos)">
-              + Logos IMSA
-            </button>
-          </div>
-          <div class="sk-finish-grid">
-            <button type="button" id="skQuickAddMmtLogoBtn" class="sk-btn sk-btn-sm">+ Logo MMT</button>
-            <button type="button" id="skQuickAddWebBtn" class="sk-btn sk-btn-sm">+ muntru.me</button>
             <label class="sk-btn sk-btn-sm" style="cursor:pointer;">
               + Subir Logo
               <input id="skUploadLogoInput" type="file" accept=".png,.svg,.webp" class="sk-hidden" />
             </label>
+          </div>
+          <div class="sk-grid-2">
+            <button type="button" id="skQuickAddMmtLogoBtn" class="sk-btn sk-btn-sm">+ Escudo MMT</button>
+            <button type="button" id="skQuickAddWebBtn" class="sk-btn sk-btn-sm">+ muntru.me</button>
           </div>
 
           <div class="sk-row" style="gap:5px;">
@@ -816,9 +824,34 @@ const skinsSeoSchema = {
           <!-- Selected Layer Controls -->
           <div id="skDecalEditor"></div>
 
+          <!-- 6 Separated Logical Layer Group Toggles -->
           <details class="sk-accordion">
-            <summary>Mis últimas skins (IndexedDB) <span>▾</span></summary>
-            <div style="display:flex;flex-direction:column;gap:6px;">
+            <summary>Visibilidad de capas (Base / Sponsors / Dorsales) <span>▾</span></summary>
+            <div class="sk-finish-grid" role="group" aria-label="Visibilidad por grupo de capa" style="margin-top:4px;">
+              <button type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-layer-group="base" title="Mostrar/ocultar capa Base">✓ Base</button>
+              <button type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-layer-group="stripes" title="Mostrar/ocultar capa de Franjas / Patrón">✓ Franjas</button>
+              <button type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-layer-group="accents" title="Mostrar/ocultar capa de Acentos">✓ Acentos</button>
+              <button type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-layer-group="specMap" title="Activar/desactivar Spec Map PBR">✓ Spec Map</button>
+              <button type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-layer-group="numbers" title="Mostrar/ocultar Dorsales">✓ Dorsales</button>
+              <button type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-layer-group="sponsors" title="Mostrar/ocultar Sponsors y Logos">✓ Sponsors</button>
+            </div>
+          </details>
+
+          <details class="sk-accordion">
+            <summary>Gráficos y Stickers Vectoriales <span>▾</span></summary>
+            <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px;">
+              <div id="skBuiltinDecals" class="sk-row" style="flex-wrap:wrap;gap:4px;"></div>
+              <div class="sk-row" style="gap:5px;">
+                <input id="skStampSearch" type="search" class="sk-input" placeholder="Buscar gráfico..." style="flex:1;" />
+                <input id="skStampColor" type="color" value="#00e699" style="width:30px;height:28px;border:1px solid var(--sk-border);border-radius:5px;background:transparent;cursor:pointer;" />
+              </div>
+              <div id="skDefaultStampsGrid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-height:130px;overflow-y:auto;"></div>
+            </div>
+          </details>
+
+          <details class="sk-accordion">
+            <summary>Mis últimas skins guardadas (IndexedDB) <span>▾</span></summary>
+            <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px;">
               <div class="sk-row" style="gap:5px;justify-content:space-between;">
                 <span class="sk-help" style="margin:0;">Historial 100 % local en tu navegador.</span>
                 <button type="button" id="skSaveRecentSkinBtn" class="sk-btn sk-btn-sm sk-btn-primary">Guardar actual</button>
@@ -828,20 +861,8 @@ const skinsSeoSchema = {
           </details>
 
           <details class="sk-accordion">
-            <summary>Assets MMT y Gráficos <span>▾</span></summary>
-            <div style="display:flex;flex-direction:column;gap:6px;">
-              <div id="skTeamDecals" class="sk-row" style="flex-wrap:wrap;gap:4px;"></div>
-              <div class="sk-row" style="gap:5px;">
-                <input id="skStampSearch" type="search" class="sk-input" placeholder="Buscar gráfico..." style="flex:1;" />
-                <input id="skStampColor" type="color" value="#00e699" style="width:30px;height:28px;border:1px solid var(--sk-border);border-radius:5px;background:transparent;cursor:pointer;" />
-              </div>
-              <div id="skDefaultStampsGrid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-height:130px;overflow-y:auto;"></div>
-            </div>
-          </details>
-
-          <details class="sk-accordion" open>
-            <summary>Elementos Oficiales del Coche (UV 1:1 Real) <span>▾</span></summary>
-            <div id="skOfficialKitDropZone" style="display:flex;flex-direction:column;gap:5px;padding:6px;border:1px dashed rgba(0,230,153,0.35);border-radius:7px;background:rgba(0,230,153,0.04);margin-bottom:7px;">
+            <summary>Carpeta local de Plantillas UV 1:1 (Opcional) <span>▾</span></summary>
+            <div id="skOfficialKitDropZone" style="display:flex;flex-direction:column;gap:5px;padding:6px;border:1px dashed rgba(0,230,153,0.35);border-radius:7px;background:rgba(0,230,153,0.04);margin-bottom:7px;margin-top:4px;">
               <button type="button" id="skLoadLocalKitsFolderBtn" class="sk-btn sk-btn-primary sk-btn-sm" style="width:100%;">
                 📁 Cargar Carpeta de Plantillas y Decals
               </button>
@@ -850,7 +871,7 @@ const skinsSeoSchema = {
                 Selecciona tu carpeta <code>iRacing-Skins-Plantillas</code> (o arrástrala aquí) · 100 % local en IndexedDB.
               </span>
             </div>
-            <p class="sk-help" id="skOfficialKitStatus" style="margin:0 0 6px;font-size:10.5px;">Colocación exacta 1:1 sobre el mapa UV del coche activo (sin mover a mano ni inventar vectores).</p>
+            <p class="sk-help" id="skOfficialKitStatus" style="margin:0 0 6px;font-size:10.5px;">Colocación 1:1 sobre el mapa UV del coche activo.</p>
             <div id="skOfficialKitBar" class="sk-grid-2" style="gap:5px;margin-bottom:6px;">
               <button type="button" id="skKitAddBrand" class="sk-btn sk-btn-sm">+ Logos Marca (1:1)</button>
               <button type="button" id="skKitAddCarDecal" class="sk-btn sk-btn-sm">+ Decal Coche (1:1)</button>
@@ -860,10 +881,6 @@ const skinsSeoSchema = {
               <button type="button" id="skKitAddShell" class="sk-btn sk-btn-sm">+ Guía UV (1:1)</button>
             </div>
           </details>
-
-          <div id="skSeriesDecals" class="sk-hidden"></div>
-          <div id="skBrandDecals" class="sk-hidden"></div>
-          <div id="skBuiltinDecals" class="sk-hidden"></div>
         </div>
 
         <!-- STEP 2: ACABADO Y SPEC (PBR Spec Map, Finishes & Reflections) -->
@@ -968,12 +985,12 @@ const skinsSeoSchema = {
           </div>
         </div>
 
-        <!-- STEP 4: EQUIPO Y EXPORTAR (Team MMT + 2K/4K TGA + .mmtskin.json + #design=... + Live Ctrl+R) -->
+        <!-- STEP 4: KITS Y EXPORTAR (Presets MMT/eToro/ATM/IMSA abiertos + 2K/4K TGA + .mmtskin.json) -->
         <div id="skTab-export" class="sk-card sk-hidden">
-          <h2 class="sk-card-title">4 · Equipo y Exportar</h2>
+          <h2 class="sk-card-title">Kits, Presets y Exportar</h2>
 
-          <details class="sk-accordion">
-            <summary>Equipo y Kits Muntrume (MMT) <span>▾</span></summary>
+          <details class="sk-accordion" open>
+            <summary>Kits y Presets (MMT · eToro · ATM · IMSA) <span>▾</span></summary>
             <div style="display:flex;flex-direction:column;gap:6px;">
               <div class="sk-row" style="gap:5px;">
                 <select id="skQuickKitSelect" class="sk-select" style="flex:1;padding:4px 6px;font-size:11px;" aria-label="Elegir Kit MMT"></select>

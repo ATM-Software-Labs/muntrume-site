@@ -116,7 +116,7 @@ export function getCarSeriesProfile(carSlug: string, category?: string): CarSeri
     src: makeCleanImsaBadgeSvg("emerald"),
   };
 
-  const makeProfile = (id: SeriesProfileId, className: string, accent = "#dc2626", includeImsa = false): CarSeriesProfile => ({
+  const makeProfile = (id: SeriesProfileId, className: string, accent = "#dc2626", includeImsa = true): CarSeriesProfile => ({
     id,
     championshipName: includeImsa ? `IMSA / iRacing · ${className}` : `iRacing Official · ${className}`,
     kitButtonLabel: "Distintivo iRacing (Morro)",
@@ -128,7 +128,7 @@ export function getCarSeriesProfile(carSlug: string, category?: string): CarSeri
     plateAccentColor: accent,
     frontBadgeText: "iRACING",
     frontBadgeColor: "#0b101b",
-    seriesDecals: includeImsa ? [irNoseItem, imsaLightItem, imsaEmeraldItem] : [irNoseItem],
+    seriesDecals: [imsaLightItem, imsaEmeraldItem, irNoseItem],
   });
 
   if (/porsche992cup|992.*cup|911.*cup/.test(s)) return makeProfile("pcup", "Porsche Cup", "#dc2626", true);

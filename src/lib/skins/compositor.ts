@@ -188,18 +188,33 @@ function ensureCrispSvgSize(svg: string): string {
   return svg.replace(/<svg\b/i, `<svg width="${w}" height="${h}"`);
 }
 
+const LEGACY_BUILTIN_ID_MAP: Record<string, string> = {
+  "slot-etoro": "etoro-wordmark",
+  "slot-etoro-badge": "etoro-badge",
+  "mmt-etoro-clean": "etoro-badge",
+  "slot-atm-labs": "atm-labs",
+  "slot-atm-labs-dark": "atm-labs",
+  "mmt-atm-software-labs": "atm-labs",
+  "slot-imsa-light": "imsa-badge-light",
+  "slot-imsa-emerald": "imsa-badge-emerald",
+  "imsa-official": "imsa-badge-light",
+  "ser-imsa": "imsa-badge-light",
+  "ser-imsa-emerald": "imsa-badge-emerald",
+};
+
 function getDecalSource(decal: DecalLayer): { key: string; src: string } | null {
   if (decal.kind === "custom" && decal.dataUrl) {
     return { key: `custom:${decal.id}:${decal.dataUrl.slice(0, 48)}`, src: decal.dataUrl };
   }
   if (decal.kind === "builtin" && decal.assetId) {
-    const stamp = DEFAULT_STAMPS.find((s) => s.id === decal.assetId);
+    const resolvedId = LEGACY_BUILTIN_ID_MAP[decal.assetId] || decal.assetId;
+    const stamp = DEFAULT_STAMPS.find((s) => s.id === resolvedId);
     if (stamp) {
       const svg = ensureCrispSvgSize(stamp.svg(decal.color || "#00e699"));
       const encoded = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
       return { key: `stamp:${stamp.id}:${decal.color}`, src: encoded };
     }
-    const asset = BUILTIN_DECALS.find((b) => b.id === decal.assetId);
+    const asset = BUILTIN_DECALS.find((b) => b.id === resolvedId);
     if (!asset) return null;
     const svg = ensureCrispSvgSize(asset.svg(decal.color || "#ffffff"));
     const encoded = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;

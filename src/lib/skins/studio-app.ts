@@ -728,7 +728,7 @@ export function initSkinsStudio(): void {
     if (!preset) return;
     const qSel = document.getElementById("skQuickKitSelect") as HTMLSelectElement | null;
     if (qSel) qSel.value = preset.id;
-    document.getElementById("skApplyTeamPresetBtn")?.click();
+    applyTeamPresetConfig(preset, false);
     setStatus(`Variación aleatoria: ${preset.name}`, "ok");
   });
 
@@ -930,29 +930,152 @@ export function initSkinsStudio(): void {
     renderAutosaveSlotsUI();
   }
 
-  function loadActiveDesign(): SkinDesignState {
-    try {
-      const raw = localStorage.getItem(STATE_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as SkinDesignState;
-        if (parsed && parsed.carId && parsed.palette && parsed.zones) {
-          return parsed;
+  const LEGACY_STATE_KEYS = [
+    STATE_STORAGE_KEY,
+    "mmt-skins-active-design-v1",
+    "mmt-skins-active-design",
+    "mmt_skins_active_design",
+  ];
+
+  const resolveLocalKnownLogoUrl = (idOrUrl: string): string | null => {
+    const s = String(idOrUrl || "").toLowerCase();
+    if (!s) return null;
+    const findLib = (id: string) =>
+      [...SERIES_DECALS, ...BRAND_DECALS, ...TEAM_DECALS].find((item) => item.id === id)?.src || null;
+    if (/imsa[-_]?gtp/.test(s)) return findLib("ser-imsa-gtp");
+    if (/imsa[-_]?gtd[-_]?pro/.test(s)) return findLib("ser-imsa-gtd-pro");
+    if (/imsa[-_]?gtd/.test(s)) return findLib("ser-imsa-gtd");
+    if (/imsa[-_]?(emerald|dark)/.test(s)) return findLib("ser-imsa-emerald");
+    if (/imsa/.test(s)) return findLib("ser-imsa");
+    if (/temerario/.test(s)) return findLib("brand-lamborghini-temerario");
+    if (/brand-lamborghini|logo-lambo/.test(s)) return "/assets/brand/logos/logo-lambo.svg";
+    if (/brand-chevrolet|corvette.*gt3|logo-chevy/.test(s)) return "/assets/brand/logos/logo-chevy.svg";
+    if (/etoro/.test(s)) return findLib("mmt-etoro-clean");
+    if (/atm[-_]?software|atm[-_]?labs/.test(s)) return findLib("mmt-atm-software-labs");
+    return null;
+  };
+
+  function migrateDesignState(rawParsed: Partial<SkinDesignState> | null | undefined): SkinDesignState {
+    const base = createInitialDesign();
+    if (!rawParsed || typeof rawParsed !== "object") return base;
+    const car = getCarById(rawParsed.carId || base.carId);
+    const localUv = getLocalUvMap(car.id);
+    const mergedZones =
+      rawParsed.zones && typeof rawParsed.zones === "object"
+        ? { ...car.defaultZones, ...rawParsed.zones }
+        : localUv
+          ? mapWorkerUvToZones(localUv, car.defaultZones)
+          : cloneZones(car.defaultZones);
+
+    const rawDecals = Array.isArray(rawParsed.decals) ? rawParsed.decals : [];
+    const migratedDecals: DecalLayer[] = rawDecals
+      .filter((d): d is DecalLayer => Boolean(d && typeof d === "object"))
+      .map((d, idx) => {
+        const next: DecalLayer = {
+          ...d,
+          id: d.id || `migrated-decal-${idx}-${Date.now()}`,
+          name: d.name || "Logo guardado",
+          kind: d.kind || (d.dataUrl ? "custom" : "builtin"),
+          color: d.color || "#ffffff",
+          x: typeof d.x === "number" && Number.isFinite(d.x) ? d.x : 0.5,
+          y: typeof d.y === "number" && Number.isFinite(d.y) ? d.y : 0.5,
+          scale: typeof d.scale === "number" && Number.isFinite(d.scale) && d.scale > 0 ? d.scale : 0.14,
+          rotation: typeof d.rotation === "number" && Number.isFinite(d.rotation) ? d.rotation : 0,
+          opacity: typeof d.opacity === "number" && Number.isFinite(d.opacity) && d.opacity > 0 ? d.opacity : 1,
+          mirrorX: Boolean(d.mirrorX),
+        };
+        // Repair broken remote Worker sponsor URLs or corrupted HTML-in-SVG dataUrls from Cloudflare challenges
+        if (next.dataUrl) {
+          const isCorruptedHtml =
+            next.dataUrl.startsWith("data:image/svg+xml") &&
+            /%3c!doctype|%3chtml|<html|<!doctype/i.test(next.dataUrl);
+          const isWorkerSponsor = next.dataUrl.includes("/api/skins/sponsor-logo/");
+          if (isCorruptedHtml || isWorkerSponsor) {
+            const repaired = resolveLocalKnownLogoUrl(`${next.dataUrl} ${next.id} ${next.name}`);
+            if (repaired) next.dataUrl = repaired;
+          }
+        } else if (next.kind === "builtin" && next.assetId) {
+          const legacyIdMap: Record<string, string> = {
+            "slot-etoro": "etoro-wordmark",
+            "slot-etoro-badge": "etoro-badge",
+            "mmt-etoro-clean": "etoro-badge",
+            "slot-atm-labs": "atm-labs",
+            "slot-atm-labs-dark": "atm-labs",
+            "mmt-atm-software-labs": "atm-labs",
+            "slot-imsa-light": "imsa-badge-light",
+            "slot-imsa-emerald": "imsa-badge-emerald",
+            "imsa-official": "imsa-badge-light",
+            "ser-imsa": "imsa-badge-light",
+            "ser-imsa-emerald": "imsa-badge-emerald",
+          };
+          if (legacyIdMap[next.assetId]) {
+            next.assetId = legacyIdMap[next.assetId];
+          }
         }
+        return next;
+      });
+
+    return {
+      ...base,
+      ...rawParsed,
+      version: 2,
+      carId: car.id,
+      palette: { ...base.palette, ...(rawParsed.palette || {}) },
+      spec: { ...base.spec, ...(rawParsed.spec || {}) },
+      zones: mergedZones,
+      decals: migratedDecals,
+      strokes: Array.isArray(rawParsed.strokes) ? rawParsed.strokes : [],
+      layerVisibility: {
+        base: true,
+        stripes: true,
+        accents: true,
+        specMap: true,
+        numbers: true,
+        sponsors: true,
+        ...(rawParsed.layerVisibility || {}),
+      },
+    };
+  }
+
+  function loadActiveDesign(): SkinDesignState {
+    for (const key of LEGACY_STATE_KEYS) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) continue;
+        const parsed = JSON.parse(raw) as Partial<SkinDesignState>;
+        if (parsed && (parsed.carId || parsed.palette || Array.isArray(parsed.decals))) {
+          return migrateDesignState(parsed);
+        }
+      } catch {
+        // Try next legacy key without deleting user storage
       }
-    } catch {
-      // Fallback to fresh design
     }
     return createInitialDesign();
   }
 
   function loadSavedLibrary(): SkinDesignState[] {
-    try {
-      const raw = localStorage.getItem(LIBRARY_STORAGE_KEY);
-      const parsed = raw ? (JSON.parse(raw) as SkinDesignState[]) : [];
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
+    const keys = [LIBRARY_STORAGE_KEY, "mmt-skins-saved-presets"];
+    const merged: SkinDesignState[] = [];
+    const seen = new Set<string>();
+    for (const key of keys) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) continue;
+        const parsed = JSON.parse(raw) as Partial<SkinDesignState>[];
+        if (!Array.isArray(parsed)) continue;
+        for (const item of parsed) {
+          const migrated = migrateDesignState(item);
+          const dedup = `${migrated.name}::${migrated.carId}`;
+          if (!seen.has(dedup)) {
+            seen.add(dedup);
+            merged.push(migrated);
+          }
+        }
+      } catch {
+        // Non-destructive read
+      }
     }
+    return merged;
   }
 
   function saveToLibrary(design: SkinDesignState): void {
@@ -2915,14 +3038,34 @@ export function initSkinsStudio(): void {
   const getWorkerSponsorUrl = (id: string) => `${WORKER_SPONSOR_LOGO_BASE}/${encodeURIComponent(id)}`;
 
   const ensureSponsorDataUrl = async (sp: IracingSponsor40Item): Promise<string> => {
-    if (sponsorLogoMap[sp.id]) return sponsorLogoMap[sp.id];
-    const res = await fetch(getWorkerSponsorUrl(sp.id), { mode: "cors", cache: "force-cache" });
-    if (!res.ok) throw new Error(`No se pudo resolver el logo de ${sp.name} desde el Worker.`);
-    const svgText = await res.text();
-    const dataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgText)}`;
-    sponsorLogoMap[sp.id] = dataUrl;
-    await saveSponsorLogoToIdb(sp.id, dataUrl).catch(() => {});
-    return dataUrl;
+    const cached = sponsorLogoMap[sp.id];
+    const isCorruptedCached =
+      Boolean(cached) && cached.startsWith("data:image/svg+xml") && /%3c!doctype|%3chtml|<html|<!doctype/i.test(cached);
+    if (cached && !isCorruptedCached) return cached;
+    const localKnown = resolveLocalKnownLogoUrl(`${sp.id} ${sp.name}`);
+    if (localKnown) {
+      sponsorLogoMap[sp.id] = localKnown;
+      return localKnown;
+    }
+    try {
+      const res = await fetch(getWorkerSponsorUrl(sp.id), { mode: "cors", cache: "force-cache" });
+      const ct = (res.headers.get("content-type") || "").toLowerCase();
+      if (res.ok && !ct.includes("text/html")) {
+        const svgText = await res.text();
+        if (svgText.trim().startsWith("<svg")) {
+          const dataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgText)}`;
+          sponsorLogoMap[sp.id] = dataUrl;
+          await saveSponsorLogoToIdb(sp.id, dataUrl).catch(() => {});
+          return dataUrl;
+        }
+      }
+    } catch {
+      // Fallback to crisp local vector badge below when Worker is under Cloudflare challenge
+    }
+    const cleanSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 96"><rect x="4" y="8" width="352" height="80" rx="12" fill="#090d14" stroke="#00e699" stroke-width="3"/><text x="180" y="60" text-anchor="middle" fill="#ffffff" font-family="Arial Black,Inter,Arial,sans-serif" font-weight="900" font-size="34" letter-spacing="2">${escapeHtml(sp.name.toUpperCase())}</text></svg>`;
+    const fallbackUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(cleanSvg)}`;
+    sponsorLogoMap[sp.id] = fallbackUrl;
+    return fallbackUrl;
   };
 
   const toggleSponsorOnSkin = async (sp: IracingSponsor40Item, checked: boolean) => {
@@ -2955,8 +3098,17 @@ export function initSkinsStudio(): void {
           return true;
         }
       }
+      for (const rp of workerRestrictedPlates) {
+        if (cx >= rp.x - 0.015 && cx <= rp.x + rp.w + 0.015 && cy >= rp.y - 0.015 && cy <= rp.y + rp.h + 0.015) {
+          return true;
+        }
+      }
       return state.decals.some((d) => Math.hypot(d.x - cx, d.y - cy) < 0.055);
     };
+
+    const isRightSideInverted =
+      (state.zones.rightSide?.y ?? 0) + (state.zones.rightSide?.h ?? 0) * 0.5 <
+      (state.zones.leftSide?.y ?? 1) + (state.zones.leftSide?.h ?? 0) * 0.5;
 
     const placeZone = (zoneKey: ZoneKey, suffix: string, extraOffsetY = 0) => {
       const z = state.zones[zoneKey] || state.zones.hood;
@@ -2969,7 +3121,7 @@ export function initSkinsStudio(): void {
 
       // Smart collision-avoidance: nudge inside safe zone margins if another logo or number plate occupies this spot
       const candidates: Array<[number, number]> = [
-        [0, 0], [0, -0.22], [0, 0.22], [-0.20, 0], [0.20, 0], [-0.20, -0.22], [0.20, 0.22],
+        [0, 0], [0, -0.22], [0, 0.22], [-0.20, 0], [0.20, 0], [-0.20, -0.22], [0.20, 0.22], [0.28, 0], [-0.28, 0],
       ];
       for (const [dx, dy] of candidates) {
         const cx = Math.max(safeXMin, Math.min(safeXMax, tx + z.w * dx));
@@ -2983,6 +3135,7 @@ export function initSkinsStudio(): void {
 
       const id = `${prefix}${suffix}`;
       lastPlacedId = id;
+      const sideRotation = zoneKey === "rightSide" && isRightSideInverted ? 180 : 0;
       const decal: DecalLayer = {
         id,
         name: `${sp.name} (${ZONE_FRIENDLY_NAME[zoneKey] || zoneKey})`,
@@ -2992,9 +3145,10 @@ export function initSkinsStudio(): void {
         x: Math.max(0.05, Math.min(0.95, tx)),
         y: Math.max(0.05, Math.min(0.95, ty)),
         scale: sp.defaultScale,
-        rotation: 0,
+        rotation: sideRotation,
         opacity: 1,
         mirrorX: false,
+        zoneHint: zoneKey,
       };
       state.decals.push(decal);
     };
@@ -3090,7 +3244,8 @@ export function initSkinsStudio(): void {
       const previewWrap = document.createElement("div");
       previewWrap.className = "sk-sponsor-thumb";
       const img = document.createElement("img");
-      img.src = savedUrl || getWorkerSponsorUrl(sp.id);
+      const localPreview = resolveLocalKnownLogoUrl(`${sp.id} ${sp.name}`);
+      img.src = localPreview || savedUrl || getWorkerSponsorUrl(sp.id);
       img.alt = sp.name;
       img.loading = "lazy";
       img.decoding = "async";
@@ -4432,6 +4587,13 @@ export function initSkinsStudio(): void {
         const zoneCap = Math.max(0.055, Math.min(0.115, Math.min(z.w, z.h) * (item.group === "brand" ? 0.32 : 0.40)));
         const finalScale = Math.min(item.defaultScale ?? 0.085, zoneCap);
         const freeSpot = findFreeDecalSpot(autoX, autoY, finalScale, z);
+        if (state.layerVisibility && state.layerVisibility.sponsors === false) {
+          state.layerVisibility.sponsors = true;
+        }
+        const isRightSideInv =
+          (state.zones.rightSide?.y ?? 0) + (state.zones.rightSide?.h ?? 0) * 0.5 <
+          (state.zones.leftSide?.y ?? 1) + (state.zones.leftSide?.h ?? 0) * 0.5;
+        const primaryRot = targetZoneKey === "rightSide" && isRightSideInv ? 180 : 0;
         const layer: DecalLayer = {
           id: `decal-lib-${Date.now()}`,
           name: `${item.label} (${ZONE_FRIENDLY_NAME[targetZoneKey] || targetZoneKey})`,
@@ -4441,7 +4603,7 @@ export function initSkinsStudio(): void {
           x: freeSpot.x,
           y: freeSpot.y,
           scale: finalScale,
-          rotation: 0,
+          rotation: primaryRot,
           opacity: 1,
           mirrorX: false,
           zoneHint: targetZoneKey,
@@ -4458,6 +4620,7 @@ export function initSkinsStudio(): void {
               name: `${item.label} (${ZONE_FRIENDLY_NAME[oppZoneKey] || oppZoneKey})`,
               x: oppSpot.x,
               y: oppSpot.y,
+              rotation: oppZoneKey === "rightSide" && isRightSideInv ? 180 : 0,
               zoneHint: oppZoneKey,
             });
           }
@@ -4752,6 +4915,32 @@ export function initSkinsStudio(): void {
         });
       }
       const resolvedUrl = localRealUrl || verifiedRemoteUrl;
+      if (!resolvedUrl && layerKey === "imsa_decals") {
+        // Place clean local vector IMSA badge on the active car's safe keep-out-free zone
+        const imsaAsset = getSlotAssetById("slot-imsa-emerald") || getSlotAssetById("slot-imsa-light");
+        if (imsaAsset) {
+          const layout = resolveTeamLayoutForCar(state.carId, state.zones);
+          const created = buildDecalsForSlot("safety_fia", imsaAsset, layout, undefined, workerRestrictedPlates);
+          if (created.length > 0) {
+            created[0].id = layerId;
+            created[0].name = `IMSA Oficial (${car.name})`;
+            state.decals.push(created[0]);
+            selectedDecalId = created[0].id;
+            pushUndoSnapshot();
+            renderDecalList();
+            renderDecalEditor();
+            syncOfficialKitUiForCar(state.carId);
+            scheduleRender();
+            const okMsg = `✓ Insignia vectorial IMSA colocada en zona segura de ${car.name}.`;
+            if (statusEl) {
+              statusEl.textContent = okMsg;
+              statusEl.style.color = "#6ee7b7";
+            }
+            setStatus(okMsg, "ok");
+            return;
+          }
+        }
+      }
       if (!resolvedUrl) {
         const missingMsg = `No hay archivo local "${label}" para ${car.name} en tu carpeta. Selecciona un archivo real (PNG/TGA/SVG) para asignarlo 1:1.`;
         if (statusEl) {
