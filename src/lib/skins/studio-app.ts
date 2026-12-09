@@ -8,7 +8,7 @@ import {
   getCarById,
   getDriverById,
 } from "./catalog";
-import { SKINS_KITS_MANIFEST_URL, buildEdgeFallbackCandidates } from "./assets-config";
+import { SKINS_KITS_MANIFEST_URL, edgeAssetUrl } from "./assets-config";
 import { decodeTgaToImageData } from "./tga-codec";
 import {
   renderPatternThumbnail,
@@ -4947,18 +4947,20 @@ export function initSkinsStudio(): void {
     }
   }
 
-  function ensureCarOfficialBrandDecals(carSlug: string): void {
+  async function ensureCarOfficialBrandDecals(carSlug: string): Promise<void> {
     const slug = (carSlug || "").toLowerCase();
-    const url = officialKits[slug]?.layers?.brand_decals;
-    if (!url) return;
+    const rawUrl = officialKits[slug]?.layers?.brand_decals;
+    if (!rawUrl) return;
     const layerId = `official-uv-${carSlug}-brand_decals`;
     if (state.decals.some((d) => d.id === layerId)) return;
+    const resolvedUrl = await fetchOfficialAssetAsDataUrl(rawUrl);
+    if (!resolvedUrl || (state.carId || "").toLowerCase() !== slug) return;
     const car = getCarById(carSlug);
     state.decals.push({
       id: layerId,
       name: `Logos ${car.brand} (${car.name})`,
       kind: "custom",
-      dataUrl: url,
+      dataUrl: resolvedUrl,
       color: "#ffffff",
       x: 0.5,
       y: 0.5,
@@ -4969,7 +4971,7 @@ export function initSkinsStudio(): void {
     });
     renderDecalList();
     renderDecalEditor();
-    scheduleRender();
+    void safeRenderAll();
   }
 
   const officialAssetDataUrlCache = new Map<string, string>();
@@ -4984,34 +4986,32 @@ export function initSkinsStudio(): void {
     const authHeaders: Record<string, string> = {};
     if (tk) authHeaders.Authorization = `Bearer ${tk}`;
 
-    const candidates = buildEdgeFallbackCandidates(url);
-    for (const candidate of candidates) {
-      try {
-        const isSameOrigin = candidate.startsWith("/");
-        const res = await fetch(
-          candidate,
-          isSameOrigin
-            ? { credentials: "include", headers: authHeaders }
-            : { mode: "cors", headers: authHeaders },
-        );
-        if (!res.ok) continue;
-        const ct = (res.headers.get("content-type") || "").toLowerCase();
-        if (ct.includes("text/html") || ct.includes("application/json")) continue;
-        const blob = await res.blob();
-        if (!blob.size) continue;
-        const dataUrl = await new Promise<string>((resolve) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : "");
-          reader.onerror = () => resolve("");
-          reader.readAsDataURL(blob);
-        });
-        if (dataUrl) {
-          officialAssetDataUrlCache.set(url, dataUrl);
-          return dataUrl;
-        }
-      } catch {
-        // Automatic fallback to next candidate (Worker/R2 -> local GitHub Pages)
+    const targetUrl = edgeAssetUrl(url);
+    try {
+      const isSameOrigin = targetUrl.startsWith("/");
+      const res = await fetch(
+        targetUrl,
+        isSameOrigin
+          ? { credentials: "include", headers: authHeaders }
+          : { mode: "cors", headers: authHeaders },
+      );
+      if (!res.ok) return "";
+      const ct = (res.headers.get("content-type") || "").toLowerCase();
+      if (ct.includes("text/html") || ct.includes("application/json")) return "";
+      const blob = await res.blob();
+      if (!blob.size) return "";
+      const dataUrl = await new Promise<string>((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : "");
+        reader.onerror = () => resolve("");
+        reader.readAsDataURL(blob);
+      });
+      if (dataUrl) {
+        officialAssetDataUrlCache.set(url, dataUrl);
+        return dataUrl;
       }
+    } catch {
+      // Edge kit unavailable -> user can always use local IndexedDB iRacing folder
     }
     return "";
   }
@@ -5021,21 +5021,19 @@ export function initSkinsStudio(): void {
     const headers: Record<string, string> = {};
     if (tk) headers.Authorization = `Bearer ${tk}`;
     const loadManifest = async (): Promise<OfficialKitManifest> => {
-      const candidates = buildEdgeFallbackCandidates(SKINS_KITS_MANIFEST_URL);
-      for (const candidate of candidates) {
-        try {
-          const isSameOrigin = candidate.startsWith("/");
-          const r = await fetch(
-            candidate,
-            isSameOrigin ? { credentials: "include", headers } : { mode: "cors", headers },
-          );
-          if (r.ok) {
-            const ct = (r.headers.get("content-type") || "").toLowerCase();
-            if (ct.includes("json")) return (await r.json()) as OfficialKitManifest;
-          }
-        } catch {
-          // Automatic fallback to next candidate
+      const targetUrl = `${edgeAssetUrl(SKINS_KITS_MANIFEST_URL)}?v=2`;
+      try {
+        const isSameOrigin = targetUrl.startsWith("/");
+        const r = await fetch(
+          targetUrl,
+          isSameOrigin ? { credentials: "include", headers, cache: "no-cache" } : { mode: "cors", headers, cache: "no-cache" },
+        );
+        if (r.ok) {
+          const ct = (r.headers.get("content-type") || "").toLowerCase();
+          if (ct.includes("json")) return (await r.json()) as OfficialKitManifest;
         }
+      } catch {
+        // Edge manifest unavailable -> local IndexedDB folder remains active
       }
       return {};
     };
@@ -5064,8 +5062,11 @@ export function initSkinsStudio(): void {
 
   const loadKitWireframeForCar = (carSlug: string): void => {
     const slug = (carSlug || "").toLowerCase();
+    if (Object.keys(officialKits).length === 0) {
+      void fetchOfficialKitsAuthenticated();
+    }
     const layers = officialKits[slug]?.layers;
-    const wireUrl = layers?.wireframe;
+    const wireUrl = (activeLocalKitSlug === slug ? activeLocalKitLayers.wireframe : undefined) || layers?.wireframe;
     const mandatoryUrl = layers?.car_mandatory;
 
     if (!wireUrl) {
@@ -5087,7 +5088,7 @@ export function initSkinsStudio(): void {
             cx.imageSmoothingQuality = "high";
             cx.drawImage(img, 0, 0, 2048, 2048);
             kitWireframeCanvas = c;
-            scheduleRender();
+            void safeRenderAll();
           }
         };
         img.onerror = () => {
@@ -5119,7 +5120,7 @@ export function initSkinsStudio(): void {
             cx.imageSmoothingQuality = "high";
             cx.drawImage(mImg, 0, 0, 2048, 2048);
             setKitCarMandatoryCanvas(c);
-            scheduleRender();
+            void safeRenderAll();
           }
         };
         mImg.onerror = () => setKitCarMandatoryCanvas(null);
@@ -5142,11 +5143,15 @@ export function initSkinsStudio(): void {
         renderDecalList();
         renderDecalEditor();
         syncOfficialKitUiForCar(state.carId);
-        scheduleRender();
+        void safeRenderAll();
         const msg = `Capa UV 1:1 "${label}" quitada de ${car.name}.`;
         if (statusEl) statusEl.textContent = msg;
         setStatus(msg, "ok");
         return;
+      }
+
+      if (Object.keys(officialKits).length === 0) {
+        await fetchOfficialKitsAuthenticated();
       }
 
       // Ensure local IndexedDB kit layers are loaded for this car (wrapped safely)
@@ -5362,6 +5367,92 @@ export function initSkinsStudio(): void {
     if (!entry) return;
     e.preventDefault();
     void toggleOfficialUvLayer(entry.key, entry.label);
+  });
+
+  // 1-Click batch loader: adds ALL available real 1:1 official layers for the active car together
+  byId<HTMLButtonElement>("skKitAddAll")?.addEventListener("click", async () => {
+    const btn = byId<HTMLButtonElement>("skKitAddAll");
+    const statusEl = byId<HTMLElement>("skOfficialKitStatus");
+    const slug = (state.carId || "").toLowerCase();
+    const car = getCarById(state.carId);
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "Cargando paquete oficial 1:1...";
+    }
+    try {
+      if (Object.keys(officialKits).length === 0) {
+        await fetchOfficialKitsAuthenticated();
+      }
+      if (activeLocalKitSlug !== slug) {
+        activeLocalKitSlug = slug;
+        try {
+          activeLocalKitLayers = await getLocalKitForCar(slug);
+        } catch {
+          activeLocalKitLayers = {};
+        }
+      }
+      const kit = officialKits[state.carId] || officialKits[slug];
+      const packKeys: Array<{ key: LocalKitLayerKey; label: string }> = [
+        { key: "brand_decals", label: `Logos ${car.brand}` },
+        { key: "car_decal", label: "Decal Coche" },
+        { key: "imsa_decals", label: "IMSA" },
+        { key: "series_blocks", label: "Placas iRacing" },
+      ];
+      if (state.layerVisibility && state.layerVisibility.sponsors === false) {
+        state.layerVisibility.sponsors = true;
+      }
+      const added: string[] = [];
+      for (const item of packKeys) {
+        const layerId = `official-uv-${state.carId}-${item.key}`;
+        if (state.decals.some((d) => d.id === layerId)) {
+          added.push(item.label);
+          continue;
+        }
+        const localUrl = activeLocalKitLayers[item.key];
+        const remoteUrl = kit?.layers?.[item.key];
+        const resolvedUrl = localUrl || (remoteUrl ? await fetchOfficialAssetAsDataUrl(remoteUrl) : "");
+        if (!resolvedUrl) continue;
+        state.decals.push({
+          id: layerId,
+          name: `${item.label} 1:1 (${car.name})`,
+          kind: "custom",
+          dataUrl: resolvedUrl,
+          color: "#ffffff",
+          x: 0.5,
+          y: 0.5,
+          scale: 1.0,
+          rotation: 0,
+          opacity: 1,
+          mirrorX: false,
+        });
+        added.push(item.label);
+      }
+      if (added.length > 0) {
+        pushUndoSnapshot();
+        renderDecalList();
+        renderDecalEditor();
+        syncOfficialKitUiForCar(state.carId);
+        void safeRenderAll();
+        const msg = `✓ Paquete oficial 1:1 cargado en ${car.name}: ${added.join(" · ")}`;
+        if (statusEl) {
+          statusEl.textContent = msg;
+          statusEl.style.color = "#6ee7b7";
+        }
+        setStatus(msg, "ok");
+      } else {
+        const msg = `No hay capas oficiales 1:1 disponibles en el servidor ni en tu carpeta local para ${car.name}.`;
+        if (statusEl) {
+          statusEl.textContent = msg;
+          statusEl.style.color = "#fbbf24";
+        }
+        setStatus(msg, "neutral");
+      }
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "+ Añadir Paquete Oficial Completo (1:1)";
+      }
+    }
   });
 
   // Imported Finished Skin Editor (.TGA / .PNG / .PSD) — edit existing skins, cover/replace logos & add IMSA/brand decals

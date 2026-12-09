@@ -921,6 +921,9 @@ const skinsSeoSchema = {
               </span>
             </div>
             <p class="sk-help" id="skOfficialKitStatus" style="margin:0 0 6px;font-size:10.5px;">Colocación 1:1 sobre el mapa UV del coche activo.</p>
+            <button type="button" id="skKitAddAll" class="sk-btn sk-btn-primary sk-btn-sm" style="width:100%;margin-bottom:6px;" title="Carga y añade en un solo clic todas las capas oficiales 1:1 disponibles para este coche (Logos Marca, IMSA, Placas iRacing y Decal Coche)">
+              + Añadir Paquete Oficial Completo (1:1)
+            </button>
             <div id="skOfficialKitBar" class="sk-grid-2" style="gap:5px;margin-bottom:6px;">
               <button type="button" id="skKitAddBrand" class="sk-btn sk-btn-sm">+ Logos Marca (1:1)</button>
               <button type="button" id="skKitAddCarDecal" class="sk-btn sk-btn-sm">+ Decal Coche (1:1)</button>
@@ -1258,7 +1261,7 @@ const skinsSeoSchema = {
 
   <script>
     import { initSkinsStudio } from "../../lib/skins/studio-app";
-    const APP_BUILD_VERSION = "mmt-skins-2026-12-09-v41";
+    const APP_BUILD_VERSION = "mmt-skins-2026-12-09-v43";
     try {
       const prevVer = localStorage.getItem("sk_app_build_version");
       if (prevVer && prevVer !== APP_BUILD_VERSION && !sessionStorage.getItem("sk_ver_reloaded")) {

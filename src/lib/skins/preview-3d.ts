@@ -18,7 +18,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { SKINS_MODEL_VER, buildEdgeFallbackCandidates, modelGlbUrl } from "./assets-config";
+import { SKINS_MODEL_VER, edgeAssetUrl, modelGlbUrl } from "./assets-config";
 import { createThreeMicroTextureMaps, type PbrMicroTexture } from "./pbr-studio-fx";
 import type { ZoneKey, ZoneRect } from "./types";
 import modelsManifest from "../../data/models-manifest.json";
@@ -61,7 +61,12 @@ const VERIFIED_HD_GLBS = new Set([
 function isVerifiedPublicGlbUrl(url: string): boolean {
   if (!url) return false;
   const clean = (url.split("/").pop() || "").split("?")[0].toLowerCase();
-  return VERIFIED_HD_GLBS.has(clean);
+  if (!clean.endsWith(".glb")) return false;
+  if (VERIFIED_HD_GLBS.has(clean)) return true;
+  const manifestModels = (modelsManifest?.models || {}) as Record<string, string>;
+  return Object.values(manifestModels).some(
+    (entry) => (String(entry || "").split("/").pop() || "").split("?")[0].toLowerCase() === clean,
+  );
 }
 
 function resolveBrandSpecificGlb(slugKey: string): string {
@@ -1059,15 +1064,14 @@ export class WebGLPreviewEngine {
     const slugKey = (carSlug || "").toLowerCase().replace(/[^a-z0-9_-]/g, "");
     const manifestModels = (modelsManifest?.models || {}) as Record<string, string>;
     const rawManifestUrl = slugKey && manifestModels[slugKey] ? manifestModels[slugKey] : "";
-    const basePaths = Array.from(
+    const candidates = Array.from(
       new Set(
         [
-          isVerifiedPublicGlbUrl(rawManifestUrl) ? rawManifestUrl : "",
+          isVerifiedPublicGlbUrl(rawManifestUrl) ? edgeAssetUrl(rawManifestUrl) : "",
           resolveBrandSpecificGlb(slugKey),
         ].filter(Boolean),
       ),
     );
-    const candidates = Array.from(new Set(basePaths.flatMap((u) => buildEdgeFallbackCandidates(u))));
 
     if (candidates.length === 0) {
       this.clearCarGroup();
