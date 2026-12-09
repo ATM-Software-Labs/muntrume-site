@@ -345,11 +345,17 @@ function loadManifest(): ManifestEntry[] {
 async function fetchOfficialPhotos(): Promise<{ photos: GalleryPhoto[]; albums: Array<Record<string, unknown>> }> {
   const photos: GalleryPhoto[] = [];
   let albums: Array<Record<string, unknown>> = [];
+  const skipRemote =
+    typeof process !== "undefined" &&
+    (process as unknown as { env?: Record<string, string | undefined> })?.env?.SKIP_REMOTE_GALLERY === "1";
+  if (skipRemote) {
+    return { photos, albums };
+  }
   try {
     for (let offset = 0; offset < 5000; offset += 200) {
       const res = await fetch(`${API_BASE}/api/gallery?status=published&sort=popular&limit=200&offset=${offset}`, {
         headers: { "User-Agent": "MuntrumeSiteBuild/2.0 (+https://muntru.me)" },
-        signal: AbortSignal.timeout(15000),
+        signal: AbortSignal.timeout(3000),
       });
       if (!res.ok) {
         console.warn(`[wallpapers] Galería oficial respondió ${res.status} — continuando compilación sin fotos remotas.`);

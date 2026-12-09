@@ -23,6 +23,7 @@ Thumbs.db
 dist/
 _site/
 .omega/
+.amplify/
 
 # Cloudflare local cache
 .wrangler/
