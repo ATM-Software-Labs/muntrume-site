@@ -892,8 +892,8 @@ const skinsSeoSchema = {
             </div>
           </details>
 
-          <details class="sk-accordion">
-            <summary>Carpeta local de Plantillas UV 1:1 (Opcional) <span>▾</span></summary>
+          <details class="sk-accordion" open>
+            <summary>Elementos Oficiales del Coche (IMSA / Marca / UV 1:1) <span>▾</span></summary>
             <div id="skOfficialKitDropZone" style="display:flex;flex-direction:column;gap:5px;padding:6px;border:1px dashed rgba(0,230,153,0.35);border-radius:7px;background:rgba(0,230,153,0.04);margin-bottom:7px;margin-top:4px;">
               <button type="button" id="skLoadLocalKitsFolderBtn" class="sk-btn sk-btn-primary sk-btn-sm" style="width:100%;">
                 📁 Cargar Carpeta de Plantillas y Decals
@@ -1241,7 +1241,7 @@ const skinsSeoSchema = {
 
   <script>
     import { initSkinsStudio } from "../../lib/skins/studio-app";
-    const APP_BUILD_VERSION = "mmt-skins-2026-12-09-v36";
+    const APP_BUILD_VERSION = "mmt-skins-2026-12-09-v38";
     try {
       const prevVer = localStorage.getItem("sk_app_build_version");
       if (prevVer && prevVer !== APP_BUILD_VERSION && !sessionStorage.getItem("sk_ver_reloaded")) {

@@ -33,23 +33,27 @@
 }
 
 .sk-topbar {
+  height: 46px;
   min-height: 46px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 6px 8px;
+  flex-wrap: nowrap;
+  gap: 8px;
   padding: 5px 10px;
   background: rgba(12, 17, 25, 0.96);
   border-bottom: 1px solid var(--sk-border);
+  overflow: hidden;
+  flex-shrink: 0;
 }
 
 .sk-top-actions {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 5px;
   margin-left: auto;
+  flex-shrink: 0;
 }
 
 .sk-status-pill {
@@ -59,7 +63,7 @@
   white-space: nowrap;
 }
 
-@media (max-width: 1260px) {
+@media (max-width: 1480px) {
   #skQuickDriverBar {
     display: none;
   }

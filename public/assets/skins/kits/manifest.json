@@ -422,5 +422,15 @@
       "series_blocks": "/assets/skins/kits/porsche718gt4/series_blocks.webp",
       "car_mandatory": "/assets/skins/kits/porsche718gt4/car_mandatory.webp"
     }
+  },
+  "lamborghinitemerariogt3": {
+    "sourceSlug": "lamborghini_temerario_gt3",
+    "layers": {
+      "wireframe": "/assets/skins/kits/lamborghinievogt3/wireframe.webp",
+      "brand_decals": "/assets/skins/kits/lamborghinievogt3/brand_decals.webp",
+      "imsa_decals": "/assets/skins/kits/lamborghinievogt3/imsa_decals.webp",
+      "series_blocks": "/assets/skins/kits/lamborghinievogt3/series_blocks.webp",
+      "car_mandatory": "/assets/skins/kits/lamborghinievogt3/car_mandatory.webp"
+    }
   }
 }

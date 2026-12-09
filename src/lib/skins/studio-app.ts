@@ -177,8 +177,8 @@ function resolveLocalKnownLogoUrl(idOrUrl: string): string | null {
   if (/imsa[-_]?(emerald|dark)/.test(s)) return findLib("ser-imsa-emerald");
   if (/imsa/.test(s)) return findLib("ser-imsa");
   if (/temerario/.test(s)) return findLib("brand-lamborghini-temerario");
-  if (/brand-lamborghini|logo-lambo/.test(s)) return "/assets/brand/logos/logo-lambo.svg";
-  if (/brand-chevrolet|corvette.*gt3|logo-chevy/.test(s)) return "/assets/brand/logos/logo-chevy.svg";
+  if (/brand-lamborghini|logo-lambo/.test(s)) return findLib("brand-lamborghini");
+  if (/brand-chevrolet|corvette.*gt3|logo-chevy/.test(s)) return findLib("brand-chevrolet");
   if (/etoro/.test(s)) return findLib("mmt-etoro-clean");
   if (/atm[-_]?software|atm[-_]?labs/.test(s)) return findLib("mmt-atm-software-labs");
   return null;
@@ -300,7 +300,7 @@ export function initSkinsStudio(): void {
         ? "Sesión local sin cuenta (todos tus diseños se guardan en tu navegador)"
         : "Sesión sincronizada con muntru.me";
     }
-    if (!asGuest && Object.keys(officialKits).length === 0) {
+    if (Object.keys(officialKits).length === 0) {
       void fetchOfficialKitsAuthenticated();
     }
   }
@@ -622,7 +622,11 @@ export function initSkinsStudio(): void {
       updateViewModeUI();
     }
     glEngine.updateZones(state.zones);
-    scheduleRender();
+    if (viewMode === "3d") {
+      void safeRenderAll();
+    } else {
+      scheduleRender();
+    }
   }
 
   function resolveCarMeta(carSlug: string): { name: string; category: string; iracingFolder: string } {
@@ -4792,27 +4796,23 @@ export function initSkinsStudio(): void {
     const statusEl = byId<HTMLElement>("skOfficialKitStatus");
 
     const hasActive = (key: string) => state.decals.some((d) => d.id === `official-uv-${carSlug}-${key}`);
-    const hasAutoVectorFallback = (key: LocalKitLayerKey) =>
-      key === "imsa_decals" || key === "brand_decals" || key === "car_decal" || key === "series_blocks";
     const applyBtn = (btn: HTMLButtonElement | null, key: LocalKitLayerKey, label: string) => {
       if (!btn) return;
       const active = hasActive(key);
-      const ready = Boolean(getLayerUrl(key)) || hasAutoVectorFallback(key);
+      const ready = Boolean(getLayerUrl(key));
       btn.classList.remove("sk-hidden");
       btn.textContent = active ? `✓ ${label}` : ready ? `+ ${label}` : `+ ${label} (sin archivo)`;
       btn.classList.toggle("sk-btn-primary", active);
       btn.style.opacity = active || ready ? "1" : "0.68";
-      btn.title = getLayerUrl(key)
-        ? `Superponer archivo UV 1:1 detectado (${key}) en su posición exacta de iRacing`
-        : hasAutoVectorFallback(key)
-          ? `Colocar automáticamente ${label} (vector local limpio sin subida manual)`
-          : `Sin archivo local de plantilla UV para ${car.name} (${key})`;
+      btn.title = ready
+        ? `Superponer capa oficial real de iRacing (${key}) en su posición exacta 1:1`
+        : `Sin archivo real de iRacing para ${car.name} (${key}). Haz clic para cargar tu archivo local.`;
     };
 
-    applyBtn(btnBrand, "brand_decals", `Logos ${car.brand}`);
-    applyBtn(btnCarDecal, "car_decal", `Badge ${car.brand}`);
-    applyBtn(btnImsa, "imsa_decals", `IMSA`);
-    applyBtn(btnSeries, "series_blocks", `Placas iRacing`);
+    applyBtn(btnBrand, "brand_decals", `Logos ${car.brand} (1:1)`);
+    applyBtn(btnCarDecal, "car_decal", `Decal Coche (1:1)`);
+    applyBtn(btnImsa, "imsa_decals", `IMSA (1:1)`);
+    applyBtn(btnSeries, "series_blocks", `Placas iRacing (1:1)`);
     applyBtn(btnWire, "wireframe", `Cascarón UV (1:1)`);
     applyBtn(btnShell, "shell_guide", `Guía UV (1:1)`);
 
@@ -4825,8 +4825,8 @@ export function initSkinsStudio(): void {
       if (getLayerUrl("wireframe")) readyNames.push("Cascarón");
       if (getLayerUrl("shell_guide")) readyNames.push("Guía");
       statusEl.textContent = readyNames.length > 0
-        ? `${meta.name} · Recursos iRacing 1:1 listos: ${readyNames.join(" · ")} ✓`
-        : `${meta.name} · Logos de marca, IMSA y series listos automáticamente (subida manual solo para sponsor personalizado).`;
+        ? `${meta.name} · Capas reales de iRacing 1:1 listas: ${readyNames.join(" · ")} ✓`
+        : `${meta.name} · Carga tu carpeta local de plantillas iRacing para asignar capas 1:1 reales.`;
     }
   }
 
@@ -4855,12 +4855,68 @@ export function initSkinsStudio(): void {
     scheduleRender();
   }
 
+  const officialAssetDataUrlCache = new Map<string, string>();
+
+  async function fetchOfficialAssetAsDataUrl(url: string): Promise<string> {
+    if (!url) return "";
+    if (url.startsWith("data:") || url.startsWith("blob:")) return url;
+    const cached = officialAssetDataUrlCache.get(url);
+    if (cached) return cached;
+
+    const tk = getVaultToken();
+    const authHeaders: Record<string, string> = {};
+    if (tk) authHeaders.Authorization = `Bearer ${tk}`;
+
+    const tryUrls = url.startsWith("/") ? [url, `https://muntru.me${url}`] : [url];
+    for (const candidate of tryUrls) {
+      try {
+        const isSameOrigin = candidate.startsWith("/");
+        const res = await fetch(candidate, isSameOrigin ? { credentials: "include", headers: authHeaders } : { mode: "cors" });
+        if (!res.ok) continue;
+        const ct = (res.headers.get("content-type") || "").toLowerCase();
+        if (ct.includes("text/html") || ct.includes("application/json")) continue;
+        const blob = await res.blob();
+        if (!blob.size) continue;
+        const dataUrl = await new Promise<string>((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : "");
+          reader.onerror = () => resolve("");
+          reader.readAsDataURL(blob);
+        });
+        if (dataUrl) {
+          officialAssetDataUrlCache.set(url, dataUrl);
+          return dataUrl;
+        }
+      } catch {
+        // Try next candidate
+      }
+    }
+    return "";
+  }
+
   function fetchOfficialKitsAuthenticated(): Promise<void> {
     const tk = getVaultToken();
     const headers: Record<string, string> = {};
     if (tk) headers.Authorization = `Bearer ${tk}`;
-    return fetch("/assets/skins/kits/manifest.json", { credentials: "include", headers })
-      .then((r) => (r.ok ? r.json() : {}))
+    const loadManifest = async (): Promise<OfficialKitManifest> => {
+      try {
+        const r = await fetch("/assets/skins/kits/manifest.json", { credentials: "include", headers });
+        if (r.ok) {
+          const ct = (r.headers.get("content-type") || "").toLowerCase();
+          if (ct.includes("json")) return (await r.json()) as OfficialKitManifest;
+        }
+      } catch {
+        // Fallback to public static manifest on muntru.me
+      }
+      try {
+        const r2 = await fetch("https://muntru.me/assets/skins/kits/manifest.json", { mode: "cors" });
+        if (r2.ok) return (await r2.json()) as OfficialKitManifest;
+      } catch {
+        // Ignore network errors
+      }
+      return {};
+    };
+    return loadManifest()
       .then((data: OfficialKitManifest) => {
         const indexed: OfficialKitManifest = { ...(data || {}) };
         for (const entry of Object.values(data || {})) {
@@ -4874,6 +4930,9 @@ export function initSkinsStudio(): void {
         if (indexed.mercedesamggt3 && !indexed.mercedesamgevogt3) {
           indexed.mercedesamgevogt3 = indexed.mercedesamggt3;
         }
+        if (indexed.lamborghinievogt3 && !indexed.lamborghinitemerariogt3) {
+          indexed.lamborghinitemerariogt3 = indexed.lamborghinievogt3;
+        }
         officialKits = indexed;
         void loadKitWireframeForCar(state.carId);
         // Regla estricta: no inyectar logos automáticamente al arrancar; solo si el usuario los activa
@@ -4881,9 +4940,7 @@ export function initSkinsStudio(): void {
       })
       .catch(() => {});
   }
-  if (getVaultToken()) {
-    void fetchOfficialKitsAuthenticated();
-  }
+  void fetchOfficialKitsAuthenticated();
 
   const loadKitWireframeForCar = (carSlug: string): void => {
     const slug = (carSlug || "").toLowerCase();
@@ -4896,26 +4953,28 @@ export function initSkinsStudio(): void {
       kitWireframeSlug = "";
     } else if (kitWireframeSlug !== slug || !kitWireframeCanvas) {
       kitWireframeSlug = slug;
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      img.onload = () => {
-        if (kitWireframeSlug !== slug) return;
-        const c = document.createElement("canvas");
-        c.width = 2048;
-        c.height = 2048;
-        const cx = c.getContext("2d");
-        if (cx) {
-          cx.imageSmoothingEnabled = true;
-          cx.imageSmoothingQuality = "high";
-          cx.drawImage(img, 0, 0, 2048, 2048);
-          kitWireframeCanvas = c;
-          scheduleRender();
-        }
-      };
-      img.onerror = () => {
-        if (kitWireframeSlug === slug) kitWireframeCanvas = null;
-      };
-      img.src = wireUrl;
+      void fetchOfficialAssetAsDataUrl(wireUrl).then((resolvedWire) => {
+        if (!resolvedWire || kitWireframeSlug !== slug) return;
+        const img = new Image();
+        img.onload = () => {
+          if (kitWireframeSlug !== slug) return;
+          const c = document.createElement("canvas");
+          c.width = 2048;
+          c.height = 2048;
+          const cx = c.getContext("2d");
+          if (cx) {
+            cx.imageSmoothingEnabled = true;
+            cx.imageSmoothingQuality = "high";
+            cx.drawImage(img, 0, 0, 2048, 2048);
+            kitWireframeCanvas = c;
+            scheduleRender();
+          }
+        };
+        img.onerror = () => {
+          if (kitWireframeSlug === slug) kitWireframeCanvas = null;
+        };
+        img.src = resolvedWire;
+      });
     }
 
     // Automatically load official iRacing Car_Mandatory layer (lights, grilles, vents, trim)
@@ -4923,24 +4982,29 @@ export function initSkinsStudio(): void {
     if (!mandatoryUrl) {
       setKitCarMandatoryCanvas(null);
     } else {
-      const mImg = new Image();
-      mImg.crossOrigin = "anonymous";
-      mImg.onload = () => {
-        if ((state.carId || "").toLowerCase() !== slug) return;
-        const c = document.createElement("canvas");
-        c.width = 2048;
-        c.height = 2048;
-        const cx = c.getContext("2d");
-        if (cx) {
-          cx.imageSmoothingEnabled = true;
-          cx.imageSmoothingQuality = "high";
-          cx.drawImage(mImg, 0, 0, 2048, 2048);
-          setKitCarMandatoryCanvas(c);
-          scheduleRender();
+      void fetchOfficialAssetAsDataUrl(mandatoryUrl).then((resolvedMandatory) => {
+        if (!resolvedMandatory || (state.carId || "").toLowerCase() !== slug) {
+          if (!resolvedMandatory) setKitCarMandatoryCanvas(null);
+          return;
         }
-      };
-      mImg.onerror = () => setKitCarMandatoryCanvas(null);
-      mImg.src = mandatoryUrl;
+        const mImg = new Image();
+        mImg.onload = () => {
+          if ((state.carId || "").toLowerCase() !== slug) return;
+          const c = document.createElement("canvas");
+          c.width = 2048;
+          c.height = 2048;
+          const cx = c.getContext("2d");
+          if (cx) {
+            cx.imageSmoothingEnabled = true;
+            cx.imageSmoothingQuality = "high";
+            cx.drawImage(mImg, 0, 0, 2048, 2048);
+            setKitCarMandatoryCanvas(c);
+            scheduleRender();
+          }
+        };
+        mImg.onerror = () => setKitCarMandatoryCanvas(null);
+        mImg.src = resolvedMandatory;
+      });
     }
   };
 
@@ -4983,79 +5047,9 @@ export function initSkinsStudio(): void {
       const remoteUrl = kit?.layers?.[layerKey];
       let verifiedRemoteUrl = "";
       if (!localRealUrl && remoteUrl) {
-        verifiedRemoteUrl = await new Promise<string>((resolve) => {
-          const probe = new Image();
-          probe.crossOrigin = "anonymous";
-          probe.onload = () => resolve(probe.naturalWidth > 0 ? remoteUrl : "");
-          probe.onerror = () => resolve("");
-          probe.src = remoteUrl;
-        });
+        verifiedRemoteUrl = await fetchOfficialAssetAsDataUrl(remoteUrl);
       }
       const resolvedUrl = localRealUrl || verifiedRemoteUrl;
-      if (!resolvedUrl && (layerKey === "imsa_decals" || layerKey === "brand_decals" || layerKey === "car_decal" || layerKey === "series_blocks")) {
-        if (state.layerVisibility && state.layerVisibility.sponsors === false) {
-          state.layerVisibility.sponsors = true;
-        }
-        const layout = resolveTeamLayoutForCar(state.carId, state.zones);
-        let autoLayers: DecalLayer[] = [];
-        if (layerKey === "imsa_decals") {
-          const imsaAsset = getSlotAssetById("slot-imsa-emerald") || getSlotAssetById("slot-imsa-light");
-          if (imsaAsset) {
-            autoLayers = buildDecalsForSlot("safety_fia", imsaAsset, layout, undefined, workerRestrictedPlates);
-            if (autoLayers[0]) {
-              autoLayers[0].id = layerId;
-              autoLayers[0].name = `IMSA Oficial (${car.name})`;
-            }
-          }
-        } else if (layerKey === "brand_decals" || layerKey === "car_decal") {
-          const brandLow = (car.brand || "").toLowerCase();
-          const matchedBrand =
-            BRAND_DECALS.find((b) => state.carId.includes("temerario") && b.id === "brand-lamborghini-temerario") ||
-            BRAND_DECALS.find((b) => state.carId.includes("chevyvette") && b.id === "brand-corvette-gt3") ||
-            BRAND_DECALS.find((b) => brandLow && (b.label.toLowerCase().includes(brandLow) || brandLow.includes(b.label.toLowerCase())));
-          const brandSrc = matchedBrand?.src || car.logoPath || "/assets/brand/muntrume-mono-white.svg";
-          const targetSlot = layerKey === "car_decal" ? "front_splitter_fenders" : "hood_main";
-          autoLayers = buildDecalsForSlot(
-            targetSlot,
-            {
-              id: `auto-brand-${car.id}`,
-              label: matchedBrand?.label || car.brand,
-              shortLabel: car.brand,
-              category: "sponsor",
-              kind: "svg-path",
-              src: brandSrc,
-              defaultColor: "#ffffff",
-            },
-            layout,
-            "#ffffff",
-            workerRestrictedPlates,
-          );
-          if (autoLayers[0]) {
-            autoLayers[0].id = layerId;
-            autoLayers[0].name = `${matchedBrand?.label || car.brand} (${car.name})`;
-          }
-        } else if (layerKey === "series_blocks") {
-          const meta = resolveCarMeta(state.carId);
-          const profile = getCarSeriesProfile(state.carId, meta.category);
-          autoLayers = buildChampionshipKitLayers(profile, car.name, state.zones, layerId);
-        }
-        if (autoLayers.length > 0) {
-          state.decals.push(...autoLayers);
-          selectedDecalId = autoLayers[0].id;
-          pushUndoSnapshot();
-          renderDecalList();
-          renderDecalEditor();
-          syncOfficialKitUiForCar(state.carId);
-          scheduleRender();
-          const okMsg = `✓ "${label}" aplicado automáticamente en ${car.name} (sin subida manual).`;
-          if (statusEl) {
-            statusEl.textContent = okMsg;
-            statusEl.style.color = "#6ee7b7";
-          }
-          setStatus(okMsg, "ok");
-          return;
-        }
-      }
       if (!resolvedUrl) {
         const missingMsg = `No hay archivo local "${label}" para ${car.name} en tu carpeta. Selecciona un archivo real (PNG/TGA/SVG) para asignarlo 1:1.`;
         if (statusEl) {

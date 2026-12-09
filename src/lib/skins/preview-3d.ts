@@ -971,12 +971,10 @@ export class WebGLPreviewEngine {
       this.carbonBumpTexture = createCarbonBumpTexture();
       this.paintMaterial = new THREE.MeshPhysicalMaterial({
         color: "#ffffff",
-        roughness: 0.16,
+        roughness: 0.18,
         metalness: 0.22,
         clearcoat: 1.0,
-        clearcoatRoughness: 0.06,
-        ior: 1.52,
-        specularIntensity: 1.0,
+        clearcoatRoughness: 0.08,
         envMapIntensity: this.reflectionIntensity,
         bumpScale: 0.004,
       });
@@ -1071,10 +1069,8 @@ export class WebGLPreviewEngine {
     );
 
     if (candidates.length === 0) {
-      this.buildAutomotiveSpeedform();
-      this.meshLabel = "Muestra PBR 3D (fallback limpio) · Sube un .GLB propio para ver la malla completa";
-      this.syncNoticeDom();
-      this.onDefectiveFallback?.(slugKey || category, "Muestra PBR 3D (sin .GLB propio)");
+      this.clearCarGroup();
+      this.onDefectiveFallback?.(slugKey || category, "🔒 Sin 3D propio — solo UV 2D");
       return false;
     }
 
@@ -1106,10 +1102,8 @@ export class WebGLPreviewEngine {
     }
 
     if (reqId === this.loadRequestId) {
-      this.buildAutomotiveSpeedform();
-      this.meshLabel = "Muestra PBR 3D (fallback limpio) · Sube un .GLB propio para ver la malla completa";
-      this.syncNoticeDom();
-      this.onDefectiveFallback?.(slugKey || category, "Muestra PBR 3D (sin .GLB propio)");
+      this.clearCarGroup();
+      this.onDefectiveFallback?.(slugKey || category, "🔒 Sin 3D propio — solo UV 2D");
     }
     return false;
   }
@@ -1569,14 +1563,9 @@ export class WebGLPreviewEngine {
       this.paintMaterial.needsUpdate = true;
     }
 
-    const isMatteOrCarbon = carbonWeave || roughnessPct >= 62;
-    this.paintMaterial.clearcoat = isMatteOrCarbon
-      ? Math.max(0, Math.min(0.45, (clearcoatPct / 100) * 0.55))
-      : Math.max(0, Math.min(1, clearcoatPct / 100));
-    this.paintMaterial.clearcoatRoughness = isMatteOrCarbon
-      ? Math.max(0.32, Math.min(0.88, 0.28 + (roughnessPct / 100) * 0.48))
-      : Math.max(0.05, Math.min(0.55, 0.03 + (roughnessPct / 100) * 0.34));
-    this.paintMaterial.envMapIntensity = isMatteOrCarbon ? this.reflectionIntensity * 0.76 : this.reflectionIntensity;
+    this.paintMaterial.clearcoat = Math.max(0, Math.min(1, clearcoatPct / 100));
+    this.paintMaterial.clearcoatRoughness = Math.max(0.06, Math.min(0.85, 0.04 + (roughnessPct / 100) * 0.36));
+    this.paintMaterial.envMapIntensity = this.reflectionIntensity;
     this.requestRender();
   }
 
@@ -1617,28 +1606,16 @@ export class WebGLPreviewEngine {
     this.sanitizeSceneGroup(root, preBox);
     root.updateMatrixWorld(true);
 
-    // 2. Normalize orientation (longitudinal axis along Z, front nose facing +Z),
-    //    then apply uniform 1:1:1 scale on the entire unified assembly, centered strictly at X/Z = 0.
+    // 2. Uniform 1:1:1 scale on the entire unified assembly, centered strictly at X/Z = 0
     const rawBox = new THREE.Box3().setFromObject(root);
     const size = new THREE.Vector3();
     const center = new THREE.Vector3();
     rawBox.getSize(size);
-    if (size.x > size.z * 1.12) {
-      root.rotation.y += Math.PI / 2;
-      root.updateMatrixWorld(true);
-    }
-    const orientBox = new THREE.Box3().setFromObject(root);
-    if (!orientBox.isEmpty() && detectCarNoseAtLowEnd(root, orientBox)) {
-      root.rotation.y += Math.PI;
-      root.updateMatrixWorld(true);
-    }
-    const alignedBox = new THREE.Box3().setFromObject(root);
-    alignedBox.getSize(size);
-    alignedBox.getCenter(center);
+    rawBox.getCenter(center);
     const maxSpan = Math.max(size.x, size.y, size.z) || 1;
     const uniformScale = modelCfg.targetLength / maxSpan;
     root.scale.setScalar(uniformScale);
-    root.position.set(-center.x * uniformScale, -alignedBox.min.y * uniformScale, -center.z * uniformScale);
+    root.position.set(-center.x * uniformScale, -rawBox.min.y * uniformScale, -center.z * uniformScale);
     root.updateMatrixWorld(true);
 
     // 3. Re-center X/Z = 0 and ground the unified assembly cleanly at y = 0
@@ -1679,7 +1656,6 @@ export class WebGLPreviewEngine {
     }
     if (this.camera && this.controls) {
       this.camera.fov = modelCfg.fov;
-      this.camera.position.set(modelCfg.cameraPos[0], modelCfg.cameraPos[1], modelCfg.cameraPos[2]);
       this.camera.updateProjectionMatrix();
       this.controls.target.set(0, modelCfg.targetY, 0);
       this.controls.update();
@@ -1689,16 +1665,16 @@ export class WebGLPreviewEngine {
     const gunmetalRimMat = new THREE.MeshStandardMaterial({ color: "#323b48", roughness: 0.24, metalness: 0.90, envMapIntensity: 1.35 });
     const rubberTireMat = new THREE.MeshStandardMaterial({ color: "#14171c", roughness: 0.88, metalness: 0.05 });
     const smokedGlassMat = new THREE.MeshPhysicalMaterial({
-      color: "#d8ebfa",
-      roughness: 0.04,
-      metalness: 0.05,
+      color: "#c8dff2",
+      roughness: 0.06,
+      metalness: 0.08,
       transparent: true,
-      opacity: 0.28,
+      opacity: 0.34,
       ior: 1.52,
-      reflectivity: 0.95,
+      reflectivity: 0.92,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.02,
-      envMapIntensity: 1.95,
+      clearcoatRoughness: 0.03,
+      envMapIntensity: 1.85,
       depthWrite: false,
       side: THREE.DoubleSide,
     });
@@ -1706,11 +1682,10 @@ export class WebGLPreviewEngine {
     const brakeSteelMat = new THREE.MeshStandardMaterial({ color: "#68727e", roughness: 0.34, metalness: 0.9 });
     const darkCarbonMat = new THREE.MeshStandardMaterial({
       color: "#151a22",
-      roughness: 0.52,
-      metalness: 0.18,
-      envMapIntensity: 0.78,
+      roughness: 0.40,
+      metalness: 0.26,
       bumpMap: this.carbonBumpTexture,
-      bumpScale: 0.0035,
+      bumpScale: 0.003,
       flatShading: false,
       side: THREE.DoubleSide,
     });

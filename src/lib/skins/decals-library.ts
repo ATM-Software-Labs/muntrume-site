@@ -74,6 +74,14 @@ const CORVETTE_GT3_SVG = svgDataUri(
 );
 
 // Manual manufacturer & per-car decals (crisp local SVGs for Lamborghini/Chevrolet + Worker logos for other brands).
+const LAMBO_SHIELD_SVG = svgDataUri(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 68"><path d="M12 10 L34 5 L56 10 L54 41 C54 52 34 62 34 62 C34 62 14 52 14 41 Z" fill="#0b0f16" stroke="#eab308" stroke-width="3.2"/><path d="M23 44 L31 24 L37 31 L44 22 L46 44 Z" fill="#eab308"/><text x="136" y="42" text-anchor="middle" fill="#f8fafc" font-family="Arial Black,Impact,sans-serif" font-weight="900" font-size="19" letter-spacing="1.4">LAMBORGHINI</text></svg>`
+);
+
+const CHEVY_BOWTIE_SVG = svgDataUri(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 68"><path d="M10 26 L28 26 L31 18 L47 18 L44 26 L62 26 L56 42 L38 42 L35 50 L19 50 L22 42 L4 42 Z" fill="#eab308" stroke="#f8fafc" stroke-width="2.4"/><text x="142" y="41" text-anchor="middle" fill="#f8fafc" font-family="Arial Black,Impact,sans-serif" font-weight="900" font-size="19" letter-spacing="1.4">CHEVROLET</text></svg>`
+);
+
 export const BRAND_DECALS: LibraryDecalItem[] = [
   { id: "brand-ford", label: "Ford Mustang GT3", group: "brand", src: `${WORKER_LOGO_BASE}/brand-ford`, defaultScale: 0.09 },
   { id: "brand-ferrari", label: "Ferrari", group: "brand", src: `${WORKER_LOGO_BASE}/brand-ferrari`, defaultScale: 0.09 },
@@ -81,11 +89,11 @@ export const BRAND_DECALS: LibraryDecalItem[] = [
   { id: "brand-bmw", label: "BMW M", group: "brand", src: `${WORKER_LOGO_BASE}/brand-bmw`, defaultScale: 0.09 },
   { id: "brand-mercedes", label: "Mercedes-AMG", group: "brand", src: `${WORKER_LOGO_BASE}/brand-mercedes`, defaultScale: 0.095 },
   { id: "brand-audi", label: "Audi Sport", group: "brand", src: `${WORKER_LOGO_BASE}/brand-audi`, defaultScale: 0.09 },
-  { id: "brand-lamborghini", label: "Lamborghini", group: "brand", src: "/assets/brand/logos/logo-lambo.svg", defaultScale: 0.095 },
+  { id: "brand-lamborghini", label: "Lamborghini", group: "brand", src: LAMBO_SHIELD_SVG, defaultScale: 0.095 },
   { id: "brand-lamborghini-temerario", label: "Lamborghini Temerario GT3", group: "brand", src: LAMBO_TEMERARIO_SVG, defaultScale: 0.11 },
   { id: "brand-mclaren", label: "McLaren", group: "brand", src: `${WORKER_LOGO_BASE}/brand-mclaren`, defaultScale: 0.09 },
   { id: "brand-astonmartin", label: "Aston Martin", group: "brand", src: `${WORKER_LOGO_BASE}/brand-astonmartin`, defaultScale: 0.095 },
-  { id: "brand-chevrolet", label: "Chevrolet", group: "brand", src: "/assets/brand/logos/logo-chevy.svg", defaultScale: 0.095 },
+  { id: "brand-chevrolet", label: "Chevrolet", group: "brand", src: CHEVY_BOWTIE_SVG, defaultScale: 0.095 },
   { id: "brand-corvette-gt3", label: "Chevrolet Corvette Z06 GT3.R", group: "brand", src: CORVETTE_GT3_SVG, defaultScale: 0.11 },
   { id: "brand-acura", label: "Acura", group: "brand", src: `${WORKER_LOGO_BASE}/brand-acura`, defaultScale: 0.09 },
   { id: "brand-cadillac", label: "Cadillac", group: "brand", src: `${WORKER_LOGO_BASE}/brand-cadillac`, defaultScale: 0.095 },
