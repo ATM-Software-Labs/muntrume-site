@@ -9,7 +9,7 @@
     "compress": "node scripts/compress-html.mjs",
     "i18n": "node src/i18n/emit.mjs",
     "ai-md": "node scripts/bundle-ai-md.mjs",
-    "build": "node src/i18n/emit.mjs && node scripts/bundle-ai-md.mjs && npm run css && astro build && node scripts/generate-sitemap.mjs && node scripts/minify-assets.mjs && node scripts/compress-html.mjs",
+    "build": "node src/i18n/emit.mjs && node scripts/bundle-ai-md.mjs && npm run css && astro build && node scripts/generate-sitemap.mjs && node scripts/minify-assets.mjs && node scripts/compress-html.mjs && node scripts/prepare-amplify-output.mjs",
     "check": "astro check",
     "preview": "astro preview"
   },

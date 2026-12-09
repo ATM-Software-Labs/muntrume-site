@@ -22,6 +22,7 @@ Thumbs.db
 .astro/
 dist/
 _site/
+.omega/
 
 # Cloudflare local cache
 .wrangler/
