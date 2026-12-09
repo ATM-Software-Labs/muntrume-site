@@ -263,6 +263,25 @@ async fn run(app: &AppHandle) -> Result<SyncReport, String> {
     Ok(report)
 }
 
+fn mirror_to_garage61(root: &Path, relative: &str, bytes: &[u8]) {
+    if !relative.to_ascii_lowercase().ends_with(".sto") {
+        return;
+    }
+    let parts: Vec<&str> = relative.split('/').filter(|s| !s.is_empty()).collect();
+    if parts.len() < 2 {
+        return;
+    }
+    let car = parts[0];
+    let mut g61_dest = root.join(car).join("Garage 61 - Muntrume Motorsport");
+    for seg in &parts[1..] {
+        g61_dest.push(seg);
+    }
+    if let Some(parent) = g61_dest.parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    let _ = mmt_sync_core::atomic_write(&g61_dest, bytes);
+}
+
 async fn fetch_one(
     state: &AppState,
     token: &str,
@@ -301,7 +320,7 @@ async fn fetch_one(
         }
     }
 
-    let _bytes = match local_bytes {
+    let bytes = match local_bytes {
         Some(b) => b,
         None => {
             let bytes = state.api.download(token, &item.id).await.map_err(explain)?;
@@ -328,6 +347,7 @@ async fn fetch_one(
             bytes
         }
     };
+    mirror_to_garage61(root, &item.relative, &bytes);
 
     Ok(LocalSetup {
         id: item.id.clone(),

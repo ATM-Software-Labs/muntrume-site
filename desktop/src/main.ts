@@ -1,4 +1,12 @@
 ﻿import { inTauri, isHudOverlayWindow } from "./env";
+import { initCareerModePanel } from "./career-mode";
+if (!isHudOverlayWindow()) {
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => initCareerModePanel());
+  } else {
+    initCareerModePanel();
+  }
+}
 import { createMock } from "./mock";
 import { createTauriBackend } from "./tauri-backend";
 import type { Backend, LibraryItem, LiveSample, Settings, Snapshot, StagedFile } from "./types";
