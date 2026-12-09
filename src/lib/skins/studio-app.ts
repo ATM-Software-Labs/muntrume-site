@@ -8,6 +8,7 @@ import {
   getCarById,
   getDriverById,
 } from "./catalog";
+import { SKINS_KITS_MANIFEST_URL, buildEdgeFallbackCandidates } from "./assets-config";
 import { decodeTgaToImageData } from "./tga-codec";
 import {
   renderPatternThumbnail,
@@ -2723,6 +2724,18 @@ export function initSkinsStudio(): void {
     }
   });
 
+  function getEffectiveNumberPlateBoxes(): Array<{ x: number; y: number; w: number; h: number }> {
+    if (workerRestrictedPlates.length > 0) return workerRestrictedPlates;
+    const boxes: Array<{ x: number; y: number; w: number; h: number }> = [];
+    const l = state.zones.leftSide;
+    const r = state.zones.rightSide;
+    const h = state.zones.hood;
+    if (l) boxes.push({ x: l.x + l.w * 0.34, y: l.y + l.h * 0.16, w: l.w * 0.24, h: l.h * 0.56 });
+    if (r) boxes.push({ x: r.x + r.w * 0.34, y: r.y + r.h * 0.16, w: r.w * 0.24, h: r.h * 0.56 });
+    if (h) boxes.push({ x: h.x + h.w * 0.32, y: h.y + h.h * 0.14, w: h.w * 0.36, h: h.h * 0.24 });
+    return boxes;
+  }
+
   // Anti-overlap collision check so logos/decals NEVER stack on top of each other or official iRacing number plates
   function doesDecalCollide(x: number, y: number, scale: number, excludeId?: string): boolean {
     const hw = Math.max(0.028, scale * 0.38);
@@ -2732,13 +2745,117 @@ export function initSkinsStudio(): void {
       const ohw = Math.max(0.028, other.scale * 0.38);
       const ohh = Math.max(0.022, other.scale * 0.28);
       if (Math.abs(x - other.x) < hw + ohw && Math.abs(y - other.y) < hh + ohh) return true;
+      if (other.mirrorX) {
+        const mx = 1 - other.x;
+        if (Math.abs(x - mx) < hw + ohw && Math.abs(y - other.y) < hh + ohh) return true;
+      }
     }
-    for (const plate of workerRestrictedPlates) {
+    const plates = getEffectiveNumberPlateBoxes();
+    for (const plate of plates) {
       const pcx = plate.x + plate.w * 0.5;
       const pcy = plate.y + plate.h * 0.5;
-      if (Math.abs(x - pcx) < hw + plate.w * 0.45 && Math.abs(y - pcy) < hh + plate.h * 0.45) return true;
+      if (Math.abs(x - pcx) < hw + plate.w * 0.52 && Math.abs(y - pcy) < hh + plate.h * 0.52) return true;
     }
     return false;
+  }
+
+  function resolveRaceSafePlacement(
+    choice: string,
+    scaleHint?: number,
+    excludeId?: string,
+  ): { x: number; y: number; scale: number; rotation: number; mirrorX: boolean; zoneHint: ZoneKey; zoneLabel: string } {
+    const zoneLabels: Partial<Record<ZoneKey, string>> = {
+      hood: "Capó",
+      roof: "Techo",
+      leftSide: "Laterales L/R",
+      rightSide: "Lateral Der.",
+      rearWing: "Alerón Trasero",
+      frontBumper: "Morro / Paragolpes Del.",
+      rearBumper: "Paragolpes Trasero",
+      mirrors: "Retrovisores",
+    };
+    const hoodCx = state.zones.hood.x + state.zones.hood.w * 0.5;
+    const roofCx = state.zones.roof.x + state.zones.roof.w * 0.5;
+    const topRot = hoodCx < roofCx - 0.04 ? 90 : hoodCx > roofCx + 0.04 ? -90 : 0;
+    const rightInv =
+      state.zones.rightSide.y + state.zones.rightSide.h * 0.5 <
+      state.zones.leftSide.y + state.zones.leftSide.h * 0.5;
+
+    const order: ZoneKey[] =
+      choice === "sides"
+        ? ["leftSide", "hood", "rearWing", "roof"]
+        : choice === "hood" || choice === "roof" || choice === "rearWing" || choice === "frontBumper" || choice === "rearBumper"
+          ? [choice, "hood", "leftSide", "rearWing", "roof", "frontBumper", "rearBumper"]
+          : ["hood", "leftSide", "rearWing", "roof", "frontBumper", "rearBumper"];
+
+    const uniqueOrder = Array.from(new Set(order));
+    for (const zk of uniqueOrder) {
+      const zRect = state.zones[zk];
+      if (!zRect || zRect.restricted) continue;
+      const rot =
+        zk === "hood" || zk === "roof"
+          ? topRot
+          : zk === "rightSide" && rightInv
+            ? 180
+            : (zk === "frontBumper" || zk === "rearBumper") && zRect.h > zRect.w * 1.25
+              ? topRot || 90
+              : 0;
+      const spanAxis = Math.abs(Math.sin((rot * Math.PI) / 180)) > 0.7 ? zRect.h : zRect.w;
+      const safeScale = Number(
+        Math.min(0.22, Math.max(0.085, scaleHint ?? spanAxis * 0.58)).toFixed(3),
+      );
+      const mirrorX = zk === "leftSide";
+
+      // Candidate anchors tuned for race-camera visibility (avoiding center-door number plate on leftSide and upper-hood plate on hood)
+      const anchors: Array<[number, number]> =
+        zk === "leftSide"
+          ? [
+              [zRect.x + zRect.w * 0.72, zRect.y + zRect.h * 0.48],
+              [zRect.x + zRect.w * 0.2, zRect.y + zRect.h * 0.5],
+              [zRect.x + zRect.w * 0.78, zRect.y + zRect.h * 0.3],
+              [zRect.x + zRect.w * 0.5, zRect.y + zRect.h * 0.78],
+            ]
+          : zk === "hood"
+            ? [
+                [zRect.x + zRect.w * 0.5, zRect.y + zRect.h * 0.64],
+                [zRect.x + zRect.w * 0.5, zRect.y + zRect.h * 0.45],
+                [zRect.x + zRect.w * 0.28, zRect.y + zRect.h * 0.62],
+                [zRect.x + zRect.w * 0.72, zRect.y + zRect.h * 0.62],
+              ]
+            : [
+                [zRect.x + zRect.w * 0.5, zRect.y + zRect.h * 0.5],
+                [zRect.x + zRect.w * 0.32, zRect.y + zRect.h * 0.5],
+                [zRect.x + zRect.w * 0.68, zRect.y + zRect.h * 0.5],
+                [zRect.x + zRect.w * 0.5, zRect.y + zRect.h * 0.32],
+                [zRect.x + zRect.w * 0.5, zRect.y + zRect.h * 0.68],
+              ];
+
+      for (const [ax, ay] of anchors) {
+        const spot = findFreeDecalSpot(ax, ay, safeScale, zRect, excludeId);
+        if (!doesDecalCollide(spot.x, spot.y, safeScale, excludeId)) {
+          return {
+            x: spot.x,
+            y: spot.y,
+            scale: safeScale,
+            rotation: rot,
+            mirrorX,
+            zoneHint: zk,
+            zoneLabel: zoneLabels[zk] || zk,
+          };
+        }
+      }
+    }
+
+    const fallbackRect = state.zones.hood;
+    return {
+      x: Number((fallbackRect.x + fallbackRect.w * 0.5).toFixed(3)),
+      y: Number((fallbackRect.y + fallbackRect.h * 0.65).toFixed(3)),
+      scale: 0.13,
+      rotation: topRot,
+      mirrorX: false,
+      zoneHint: "hood",
+      zoneLabel: "Capó",
+    };
   }
 
   function findFreeDecalSpot(
@@ -4867,11 +4984,16 @@ export function initSkinsStudio(): void {
     const authHeaders: Record<string, string> = {};
     if (tk) authHeaders.Authorization = `Bearer ${tk}`;
 
-    const tryUrls = url.startsWith("/") ? [url, `https://muntru.me${url}`] : [url];
-    for (const candidate of tryUrls) {
+    const candidates = buildEdgeFallbackCandidates(url);
+    for (const candidate of candidates) {
       try {
         const isSameOrigin = candidate.startsWith("/");
-        const res = await fetch(candidate, isSameOrigin ? { credentials: "include", headers: authHeaders } : { mode: "cors" });
+        const res = await fetch(
+          candidate,
+          isSameOrigin
+            ? { credentials: "include", headers: authHeaders }
+            : { mode: "cors", headers: authHeaders },
+        );
         if (!res.ok) continue;
         const ct = (res.headers.get("content-type") || "").toLowerCase();
         if (ct.includes("text/html") || ct.includes("application/json")) continue;
@@ -4888,7 +5010,7 @@ export function initSkinsStudio(): void {
           return dataUrl;
         }
       } catch {
-        // Try next candidate
+        // Automatic fallback to next candidate (Worker/R2 -> local GitHub Pages)
       }
     }
     return "";
@@ -4899,20 +5021,21 @@ export function initSkinsStudio(): void {
     const headers: Record<string, string> = {};
     if (tk) headers.Authorization = `Bearer ${tk}`;
     const loadManifest = async (): Promise<OfficialKitManifest> => {
-      try {
-        const r = await fetch("/assets/skins/kits/manifest.json", { credentials: "include", headers });
-        if (r.ok) {
-          const ct = (r.headers.get("content-type") || "").toLowerCase();
-          if (ct.includes("json")) return (await r.json()) as OfficialKitManifest;
+      const candidates = buildEdgeFallbackCandidates(SKINS_KITS_MANIFEST_URL);
+      for (const candidate of candidates) {
+        try {
+          const isSameOrigin = candidate.startsWith("/");
+          const r = await fetch(
+            candidate,
+            isSameOrigin ? { credentials: "include", headers } : { mode: "cors", headers },
+          );
+          if (r.ok) {
+            const ct = (r.headers.get("content-type") || "").toLowerCase();
+            if (ct.includes("json")) return (await r.json()) as OfficialKitManifest;
+          }
+        } catch {
+          // Automatic fallback to next candidate
         }
-      } catch {
-        // Fallback to public static manifest on muntru.me
-      }
-      try {
-        const r2 = await fetch("https://muntru.me/assets/skins/kits/manifest.json", { mode: "cors" });
-        if (r2.ok) return (await r2.json()) as OfficialKitManifest;
-      } catch {
-        // Ignore network errors
       }
       return {};
     };
@@ -4929,9 +5052,6 @@ export function initSkinsStudio(): void {
         }
         if (indexed.mercedesamggt3 && !indexed.mercedesamgevogt3) {
           indexed.mercedesamgevogt3 = indexed.mercedesamggt3;
-        }
-        if (indexed.lamborghinievogt3 && !indexed.lamborghinitemerariogt3) {
-          indexed.lamborghinitemerariogt3 = indexed.lamborghinievogt3;
         }
         officialKits = indexed;
         void loadKitWireframeForCar(state.carId);
@@ -5473,71 +5593,91 @@ export function initSkinsStudio(): void {
 
   byId<HTMLButtonElement>("skAddTextDecal")?.addEventListener("click", () => {
     const txtInput = byId<HTMLInputElement>("skCustomTextInput");
+    const colorInput = byId<HTMLInputElement>("skCustomTextColor");
+    const zoneSel = byId<HTMLSelectElement>("skCustomZoneSelect");
     const txt = txtInput?.value.trim() || "MUNTRUME";
-    const targetZoneKey: ZoneKey = selectedZone && !state.zones[selectedZone]?.restricted ? selectedZone : "leftSide";
-    const zRect = state.zones[targetZoneKey] || state.zones.leftSide;
-    const hoodCx = state.zones.hood.x + state.zones.hood.w * 0.5;
-    const roofCx = state.zones.roof.x + state.zones.roof.w * 0.5;
-    const topRot = hoodCx < roofCx - 0.04 ? 90 : hoodCx > roofCx + 0.04 ? -90 : 0;
-    const rightInv = state.zones.rightSide.y + state.zones.rightSide.h * 0.5 < state.zones.leftSide.y + state.zones.leftSide.h * 0.5;
-    const rot =
-      targetZoneKey === "hood" || targetZoneKey === "roof"
-        ? topRot
-        : targetZoneKey === "rightSide" && rightInv
-          ? 180
-          : (targetZoneKey === "frontBumper" || targetZoneKey === "rearBumper") && zRect.h > zRect.w * 1.25
-            ? topRot || 90
-            : 0;
-    const spanAxis = Math.abs(Math.sin((rot * Math.PI) / 180)) > 0.7 ? zRect.h : zRect.w;
-    const safeScale = Number(Math.min(0.22, Math.max(0.08, spanAxis * 0.72)).toFixed(3));
-    const spot = findFreeDecalSpot(zRect.x + zRect.w * 0.5, zRect.y + zRect.h * 0.5, safeScale, zRect);
+    const choice = zoneSel?.value || "auto";
+    const placed = resolveRaceSafePlacement(choice, 0.14);
     const layer: DecalLayer = {
       id: `decal-txt-${Date.now()}`,
       name: `Texto: ${txt}`,
       kind: "text",
       text: txt,
-      color: state.palette.detail,
-      x: spot.x,
-      y: spot.y,
-      scale: safeScale,
-      rotation: rot,
+      color: colorInput?.value || state.palette.detail || "#ffffff",
+      x: placed.x,
+      y: placed.y,
+      scale: placed.scale,
+      rotation: placed.rotation,
       opacity: 1,
-      mirrorX: false,
-      zoneHint: targetZoneKey,
+      mirrorX: placed.mirrorX,
+      zoneHint: placed.zoneHint,
     };
     state.decals.push(layer);
     selectedDecalId = layer.id;
+    pushUndoSnapshot();
     renderDecalList();
     renderDecalEditor();
     scheduleRender();
+    setStatus(`Texto "${txt}" colocado en ${placed.zoneLabel} (zona visible sin solapes)`, "ok");
   });
 
   byId<HTMLInputElement>("skUploadLogoInput")?.addEventListener("change", (e) => {
-    const file = (e.target as HTMLInputElement).files?.[0];
+    const inputEl = e.target as HTMLInputElement;
+    const file = inputEl.files?.[0];
     if (!file) return;
+    const zoneSel = byId<HTMLSelectElement>("skCustomZoneSelect");
+    const choice = zoneSel?.value || "auto";
     const reader = new FileReader();
     reader.onload = () => {
+      const placed = resolveRaceSafePlacement(choice, 0.15);
       const layer: DecalLayer = {
         id: `decal-img-${Date.now()}`,
         name: file.name.replace(/\.[^.]+$/, ""),
         kind: "custom",
         dataUrl: String(reader.result || ""),
         color: "#ffffff",
-        x: 0.165,
-        y: 0.58,
-        scale: 0.18,
-        rotation: 0,
+        x: placed.x,
+        y: placed.y,
+        scale: placed.scale,
+        rotation: placed.rotation,
         opacity: 1,
-        mirrorX: true,
+        mirrorX: placed.mirrorX,
+        zoneHint: placed.zoneHint,
       };
       state.decals.push(layer);
       selectedDecalId = layer.id;
+      pushUndoSnapshot();
       renderDecalList();
       renderDecalEditor();
       scheduleRender();
-      setStatus(`Logo añadido: ${file.name}`, "ok");
+      setStatus(`Logo "${layer.name}" colocado en ${placed.zoneLabel} (zona visible sin solapes)`, "ok");
     };
     reader.readAsDataURL(file);
+    inputEl.value = "";
+  });
+
+  byId<HTMLButtonElement>("skAutoPlaceSelectedBtn")?.addEventListener("click", () => {
+    const d = state.decals.find((item) => item.id === selectedDecalId);
+    if (!d) {
+      setStatus("Selecciona primero un logo o texto de tu lista de capas para reubicarlo.", "neutral");
+      return;
+    }
+    if (d.scale >= 0.95) {
+      setStatus("Las capas UV 1:1 completas de iRacing mantienen su alineación exacta.", "neutral");
+      return;
+    }
+    const zoneSel = byId<HTMLSelectElement>("skCustomZoneSelect");
+    const choice = zoneSel?.value || "auto";
+    const placed = resolveRaceSafePlacement(choice, d.scale, d.id);
+    d.x = placed.x;
+    d.y = placed.y;
+    d.rotation = placed.rotation;
+    d.mirrorX = placed.mirrorX;
+    d.zoneHint = placed.zoneHint;
+    pushUndoSnapshot();
+    renderDecalEditor();
+    scheduleRender();
+    setStatus(`"${d.name}" reubicado en ${placed.zoneLabel} sin tapar dorsales ni otros logos.`, "ok");
   });
 
   // 1-Click Pro Motorsport Palettes (inspired by dataset_manifest.json 4,483 iRacing skins)
@@ -7389,8 +7529,8 @@ export function initSkinsStudio(): void {
     driverName: string;
   }> = [
     {
-      carSlug: "lamborghinitemerariogt3",
-      carName: "Lamborghini Temerario GT3",
+      carSlug: "lamborghinievogt3",
+      carName: "Lamborghini Huracán GT3 EVO",
       presetId: "etoro-atm-endurance",
       label: "eToro × ATM Software Labs · #16",
       driverNumber: "16",

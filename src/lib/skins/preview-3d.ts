@@ -18,6 +18,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { SKINS_MODEL_VER, buildEdgeFallbackCandidates, modelGlbUrl } from "./assets-config";
 import { createThreeMicroTextureMaps, type PbrMicroTexture } from "./pbr-studio-fx";
 import type { ZoneKey, ZoneRect } from "./types";
 import modelsManifest from "../../data/models-manifest.json";
@@ -41,8 +42,7 @@ const DEFAULT_ZONES: Record<ZoneKey, UvRect> = {
   numberPlateRight: { x: 0.78, y: 0.47, w: 0.12, h: 0.12 },
 };
 
-const MODELS_CDN_BASE = "/assets/models";
-export const MODEL_VER = "v=34";
+export const MODEL_VER = SKINS_MODEL_VER;
 
 // STRICT OWN-CAR QUALITY GATE ALLOW-LIST (ONLY genuine multi-part CAD HD models — hd_original_cleaned).
 // Any car NOT in this strict list (missing .GLB or AI-sculpted mesh not yet rebuilt cleanly) is locked
@@ -68,16 +68,16 @@ function resolveBrandSpecificGlb(slugKey: string): string {
   if (!slugKey) return "";
   // 1. Direct exact car_slug match ONLY if in strict verified CAD HD allow-list
   if (VERIFIED_HD_GLBS.has(`${slugKey}.glb`)) {
-    return `${MODELS_CDN_BASE}/${slugKey}.glb?${MODEL_VER}`;
+    return modelGlbUrl(`${slugKey}.glb`);
   }
   // 2. Exact own-car alias mapping ONLY for the 7 verified CAD HD models (PROHIBITED to cross-fallback!)
-  if (/^(porsche992rgt3|992rgt3|911gt3r)$/.test(slugKey)) return `${MODELS_CDN_BASE}/porsche992rgt3.glb?${MODEL_VER}`;
-  if (/^(lamborghinievogt3|lamborghinihuracangt3|huracangt3|lamborghinitemerariogt3|lamborghinitemerario|temerariogt3|temerario)$/.test(slugKey)) return `${MODELS_CDN_BASE}/lamborghinievogt3.glb?${MODEL_VER}`;
-  if (/^(mclaren720sgt3|720sgt3)$/.test(slugKey)) return `${MODELS_CDN_BASE}/mclaren720sgt3.glb?${MODEL_VER}`;
-  if (/^(fordmustanggt3|mustanggt3)$/.test(slugKey)) return `${MODELS_CDN_BASE}/fordmustanggt3-v2.glb?${MODEL_VER}`;
-  if (/^(chevyvettez06rgt3|corvettec8gt3|corvettez06gt3r)$/.test(slugKey)) return `${MODELS_CDN_BASE}/corvettec8gt3.glb?${MODEL_VER}`;
-  if (/^(amvalkyriegtp|valkyriegtp)$/.test(slugKey)) return `${MODELS_CDN_BASE}/gtp-prototype.glb?${MODEL_VER}`;
-  if (/^(formulair01|mercedesw12|mercedesw13|f1)$/.test(slugKey)) return `${MODELS_CDN_BASE}/formula-v2.glb?${MODEL_VER}`;
+  if (/^(porsche992rgt3|992rgt3|911gt3r)$/.test(slugKey)) return modelGlbUrl("porsche992rgt3.glb");
+  if (/^(lamborghinievogt3|lamborghinihuracangt3|huracangt3)$/.test(slugKey)) return modelGlbUrl("lamborghinievogt3.glb");
+  if (/^(mclaren720sgt3|720sgt3)$/.test(slugKey)) return modelGlbUrl("mclaren720sgt3.glb");
+  if (/^(fordmustanggt3|mustanggt3)$/.test(slugKey)) return modelGlbUrl("fordmustanggt3-v2.glb");
+  if (/^(chevyvettez06rgt3|corvettec8gt3|corvettez06gt3r)$/.test(slugKey)) return modelGlbUrl("corvettec8gt3.glb");
+  if (/^(amvalkyriegtp|valkyriegtp)$/.test(slugKey)) return modelGlbUrl("gtp-prototype.glb");
+  if (/^(formulair01|mercedesw12|mercedesw13|f1)$/.test(slugKey)) return modelGlbUrl("formula-v2.glb");
   // No verified own-car HD 3D model -> return "" so UI locks 3D (🔒) and routes directly to UV 2D!
   return "";
 }
@@ -1059,7 +1059,7 @@ export class WebGLPreviewEngine {
     const slugKey = (carSlug || "").toLowerCase().replace(/[^a-z0-9_-]/g, "");
     const manifestModels = (modelsManifest?.models || {}) as Record<string, string>;
     const rawManifestUrl = slugKey && manifestModels[slugKey] ? manifestModels[slugKey] : "";
-    const candidates = Array.from(
+    const basePaths = Array.from(
       new Set(
         [
           isVerifiedPublicGlbUrl(rawManifestUrl) ? rawManifestUrl : "",
@@ -1067,6 +1067,7 @@ export class WebGLPreviewEngine {
         ].filter(Boolean),
       ),
     );
+    const candidates = Array.from(new Set(basePaths.flatMap((u) => buildEdgeFallbackCandidates(u))));
 
     if (candidates.length === 0) {
       this.clearCarGroup();

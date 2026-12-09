@@ -134,7 +134,7 @@ const skinsSeoSchema = {
               <canvas id="skLanding3dCanvas" width="760" height="475" aria-label="Visor 3D interactivo de skin de muestra"></canvas>
               <div class="sk-showcase-overlay">
                 <div class="sk-showcase-caption">
-                  <strong id="skShowcaseCarTitle">Lamborghini Temerario GT3</strong>
+                  <strong id="skShowcaseCarTitle">Lamborghini Huracán GT3 EVO</strong>
                   <span id="skShowcasePresetLabel">eToro × ATM Software Labs · #16</span>
                 </div>
                 <span class="sk-showcase-hint">Arrastra para rotar 360°</span>
@@ -143,7 +143,7 @@ const skinsSeoSchema = {
             <div class="sk-showcase-foot">
               <div id="skShowcasePills" class="sk-showcase-pills" role="tablist" aria-label="Seleccionar coche y librea 3D">
                 <button type="button" class="sk-showcase-pill is-active" data-showcase-idx="0" role="tab" aria-selected="true">
-                  <strong>Lamborghini Temerario GT3</strong>
+                  <strong>Lamborghini Huracán GT3 EVO</strong>
                   <small>eToro × ATM Endurance · #16</small>
                 </button>
                 <button type="button" class="sk-showcase-pill" data-showcase-idx="1" role="tab" aria-selected="false">
@@ -830,24 +830,41 @@ const skinsSeoSchema = {
             <div id="skBrandDecals" class="sk-row" style="flex-wrap:wrap;gap:4px;max-height:92px;overflow-y:auto;"></div>
           </div>
 
-          <!-- Quick Action Row -->
-          <div class="sk-row" style="gap:5px;">
-            <button type="button" id="skOpenSponsorsModalBtn" class="sk-btn sk-btn-primary sk-btn-sm" style="flex:1;">
-              + Catálogo Sponsors
-            </button>
-            <label class="sk-btn sk-btn-sm" style="cursor:pointer;" title="Sube un logo propio personalizado (PNG/SVG/WEBP). Los logos de IMSA, marcas, MMT, eToro y ATM se resuelven automáticamente.">
-              + Sponsor personalizado
-              <input id="skUploadLogoInput" type="file" accept=".png,.svg,.webp" class="sk-hidden" />
-            </label>
-          </div>
-          <div class="sk-grid-2">
-            <button type="button" id="skQuickAddMmtLogoBtn" class="sk-btn sk-btn-sm">+ Escudo MMT</button>
-            <button type="button" id="skQuickAddWebBtn" class="sk-btn sk-btn-sm">+ muntru.me</button>
-          </div>
-
-          <div class="sk-row" style="gap:5px;">
-            <input id="skCustomTextInput" type="text" class="sk-input" placeholder="Texto sponsor o piloto..." />
-            <button type="button" id="skAddTextDecal" class="sk-btn sk-btn-sm">+ Texto</button>
+          <!-- Custom Logo & Text Smart Race-Safe Placer -->
+          <div style="display:flex;flex-direction:column;gap:5px;padding:7px;border:1px solid var(--sk-border-strong);border-radius:8px;background:rgba(255,255,255,0.025);">
+            <div class="sk-row" style="justify-content:space-between;gap:6px;">
+              <span style="font-size:10px;font-weight:800;color:var(--sk-text);text-transform:uppercase;letter-spacing:0.04em;">Mi Logo o Texto (Zona visible · sin solapes)</span>
+            </div>
+            <select id="skCustomZoneSelect" class="sk-select" style="font-size:11px;padding:4px 7px;" aria-label="Zona visible del coche en carrera">
+              <option value="auto" selected>Automático (mejor zona visible libre)</option>
+              <option value="hood">Capó (cámara TV / frontal)</option>
+              <option value="sides">Ambos Laterales L/R (esquivando dorsal)</option>
+              <option value="rearWing">Alerón Trasero (vista persecución)</option>
+              <option value="roof">Techo (vista aérea)</option>
+              <option value="frontBumper">Morro / Paragolpes Delantero</option>
+              <option value="rearBumper">Paragolpes Trasero</option>
+            </select>
+            <div class="sk-row" style="gap:5px;">
+              <input id="skCustomTextInput" type="text" class="sk-input" placeholder="Texto, sponsor o piloto..." style="flex:1;" />
+              <input id="skCustomTextColor" type="color" value="#ffffff" title="Color del texto" style="width:28px;height:28px;border:1px solid var(--sk-border);border-radius:5px;background:transparent;cursor:pointer;padding:1px;" />
+              <button type="button" id="skAddTextDecal" class="sk-btn sk-btn-primary sk-btn-sm">+ Texto</button>
+            </div>
+            <div class="sk-row" style="gap:5px;">
+              <label class="sk-btn sk-btn-sm" style="flex:1;cursor:pointer;justify-content:center;" title="Sube tu propio logo (PNG/SVG/WEBP) y colócalo automáticamente en una zona visible libre sin tapar dorsales ni otros logos">
+                + Subir mi Logo (PNG/SVG)
+                <input id="skUploadLogoInput" type="file" accept=".png,.svg,.webp" class="sk-hidden" />
+              </label>
+              <button type="button" id="skAutoPlaceSelectedBtn" class="sk-btn sk-btn-sm" title="Reubica el logo o texto seleccionado en la zona visible libre elegida sin solapar dorsales ni otros logos">
+                ✦ Reubicar libre
+              </button>
+            </div>
+            <div class="sk-row" style="gap:5px;">
+              <button type="button" id="skOpenSponsorsModalBtn" class="sk-btn sk-btn-sm" style="flex:1;">
+                + Catálogo Sponsors
+              </button>
+              <button type="button" id="skQuickAddMmtLogoBtn" class="sk-btn sk-btn-sm">+ MMT</button>
+              <button type="button" id="skQuickAddWebBtn" class="sk-btn sk-btn-sm">+ muntru.me</button>
+            </div>
           </div>
 
           <!-- Contained Layer List (internal scroll only when needed) -->
@@ -1241,7 +1258,7 @@ const skinsSeoSchema = {
 
   <script>
     import { initSkinsStudio } from "../../lib/skins/studio-app";
-    const APP_BUILD_VERSION = "mmt-skins-2026-12-09-v38";
+    const APP_BUILD_VERSION = "mmt-skins-2026-12-09-v41";
     try {
       const prevVer = localStorage.getItem("sk_app_build_version");
       if (prevVer && prevVer !== APP_BUILD_VERSION && !sessionStorage.getItem("sk_ver_reloaded")) {

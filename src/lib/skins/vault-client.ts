@@ -1,6 +1,7 @@
+import { SKINS_API_BASE } from "./assets-config";
 import type { FinishType, PatternStyle, PhotoGuideShot, ZoneKey, ZoneRect } from "./types";
 
-const API_BASE = "https://api.muntru.me";
+const API_BASE = SKINS_API_BASE;
 const VAULT_TOKEN_KEY = "mrt_vault_token";
 
 export class SkinsApiError extends Error {
