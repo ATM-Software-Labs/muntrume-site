@@ -62,7 +62,7 @@ function muntrumeAiDev() {
 
 // https://astro.build/config
 export default defineConfig({
-  site: process.env.SITE_URL || 'https://muntru.me',
+  site: process.env.AMPLIFY_APP_URL || process.env.SITE_URL || 'https://muntru.me',
   outDir: '_site',
   build: {
     format: 'directory'
