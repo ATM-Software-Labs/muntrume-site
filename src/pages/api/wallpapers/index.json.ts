@@ -1,10 +1,13 @@
 import type { APIRoute } from "astro";
 import { absoluteWallpaperUrl, getWallpaperCatalog } from "../../../lib/wallpaper-catalog";
+import { linkTo } from "../../../lib/site-links";
 
 export const prerender = true;
 
 export const GET: APIRoute = async () => {
   const catalog = await getWallpaperCatalog();
+  // Only point to series pages that exist in the static build; otherwise fall back to a filtered gallery URL.
+  const builtSeries = new Set(catalog.series.map((s) => s.slug));
   const items = catalog.items.map((item) => ({
     id: item.id,
     title: item.title || item.model,
@@ -17,8 +20,8 @@ export const GET: APIRoute = async () => {
     seriesName: item.seriesName,
     img: item.img,
     absoluteImg: absoluteWallpaperUrl(item.img),
-    url: `/wallpapers/item/${item.id}/`,
-    seriesUrl: `/wallpapers/${item.seriesSlug}/`,
+    url: linkTo.wallpaperItem(item.id),
+    seriesUrl: builtSeries.has(item.seriesSlug) ? linkTo.wallpaperSeries(item.seriesSlug) : "/wallpapers/?q=" + encodeURIComponent(item.seriesName || item.seriesSlug),
     apiUrl: `/api/wallpapers/${item.id}.json`,
   }));
 
