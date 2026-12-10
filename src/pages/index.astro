@@ -298,6 +298,7 @@ const appVersion = desktopPkg.version;
 
 <Layout title={pageTitle} description={pageDescription} keywords={pageKeywords} canonical="https://muntru.me/" ogImage="https://muntru.me/assets/img/og-home.jpg" ogImageAlt="Muntrume Motorsport (MMT)" translated i18nTitle="home.meta.title" i18nDescription="home.meta.desc">
   <link slot="head" rel="preload" as="image" type="image/avif" fetchpriority="high" imagesrcset="/assets/img/hero-bg-640.avif 640w, /assets/img/hero-bg-960.avif 960w, /assets/img/hero-bg-1280.avif 1280w" imagesizes="100vw" />
+  <script slot="head" is:inline>if(location.hostname==="docs.muntru.me"&&(location.pathname==="/"||location.pathname==="/index.html")){location.replace("/docs/"+location.search+location.hash);}</script>
 
   <!-- ===================================================================== -->
   <!-- 1. GOOGLE-STYLE CINEMATIC HERO + LIVE TELEMETRY COCKPIT STAGE          -->
