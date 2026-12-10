@@ -1,0 +1,57 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout
+  title="Guías Rápidas de SimRacing & MMT Sync · Muntrume Motorsport"
+  description="Guías ligeras de configuración de MMT Sync, overlays 60 Hz en Borderless, estrategia de temporada 2027S1 y protección no destructiva de setups .sto."
+  canonical="https://muntru.me/guides/"
+>
+  <section class="r-section" style="padding-top:clamp(92px,11vw,130px)">
+    <div class="r-wrap" style="display:grid;gap:20px;">
+      <header style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;">
+        <div>
+          <p class="r-kicker">DOCUMENTACIÓN Y GUÍAS LIGERAS</p>
+          <h1 class="r-h1" style="margin:4px 0 6px;">Guías de Pista &amp; MMT Sync</h1>
+          <p class="r-lead" style="margin:0;max-width:68ch;">
+            Referencia rápida para configurar tus overlays a 60 Hz, preparar la temporada <strong>2027 Season 1</strong> y saltar al Nodo Europeo Pro cuando necesites herramientas avanzadas.
+          </p>
+        </div>
+        <a href="https://eu.muntru.me/overlay/" class="r-btn r-btn--primary">Abrir Nodo EU Pro (eu.muntru.me) →</a>
+      </header>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;">
+        <article style="padding:16px;border-radius:12px;border:1px solid var(--r-line);background:var(--r-surface);display:grid;gap:8px;">
+          <h2 class="r-h3" style="margin:0;">1. Instalar MMT Sync (Windows)</h2>
+          <p style="margin:0;font-size:13px;color:var(--r-muted);">App nativa Tauri v2 + Rust sin suscripciones ni paywalls. Lee telemetría IRSDK localmente y nunca sobrescribe tus <code>.sto</code> existentes.</p>
+          <a href="/app/" class="r-link">Ver instalación y descarga →</a>
+        </article>
+        <article style="padding:16px;border-radius:12px;border:1px solid var(--r-line);background:var(--r-surface);display:grid;gap:8px;">
+          <h2 class="r-h3" style="margin:0;">2. Overlays 60 Hz en Borderless</h2>
+          <p style="margin:0;font-size:13px;color:var(--r-muted);">Activa modo ventana sin bordes en iRacing, pulsa <code>F9</code> para posicionar los 8 widgets y usa <code>Alt+H</code> para mostrar/ocultar al instante.</p>
+          <a href="https://eu.muntru.me/overlay/" class="r-link">Probar visor HUD en Nodo EU →</a>
+        </article>
+        <article style="padding:16px;border-radius:12px;border:1px solid var(--r-line);background:var(--r-surface);display:grid;gap:8px;">
+          <h2 class="r-h3" style="margin:0;">3. Planificar 2027 Season 1</h2>
+          <p style="margin:0;font-size:13px;color:var(--r-muted);">69 series Road/Formula (0 óvalos), Semana 3 GT3 sincronizada con Paul Ricard, consenso BoP de <code>r/iRacing</code> y 2.403 setups provisionales.</p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <a href="/calendar/" class="r-link">Calendario 2027S1 →</a>
+            <a href="/bop/" class="r-link">BoP &amp; Compras →</a>
+          </div>
+        </article>
+        <article style="padding:16px;border-radius:12px;border:1px solid var(--r-line);background:var(--r-surface);display:grid;gap:8px;">
+          <h2 class="r-h3" style="margin:0;">4. Telemetría y Combustible</h2>
+          <p style="margin:0;font-size:13px;color:var(--r-muted);">Calcula stints, margen de seguridad y paradas en boxes sin consumo de servidor y compara coches 2027S1 lado a lado.</p>
+          <a href="https://eu.muntru.me/telemetry/" class="r-link">Abrir /telemetry en Nodo EU →</a>
+        </article>
+      </div>
+
+      <footer style="display:flex;flex-wrap:wrap;gap:14px;padding-top:10px;border-top:1px solid var(--r-line);font-size:12.5px;">
+        <a href="/legal/" class="r-link">Aviso Legal y Marcas</a>
+        <a href="/terms/" class="r-link">Términos de Uso</a>
+        <a href="/privacy/" class="r-link">Privacidad (RGPD)</a>
+        <a href="https://eu.muntru.me/setups/" class="r-link">Setups 2027S1 (Nodo EU)</a>
+      </footer>
+    </div>
+  </section>
+</Layout>

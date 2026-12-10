@@ -1,4 +1,132 @@
 ---
-const url = new URL(Astro.request.url);
-return Astro.redirect('/garage' + (url.search || '') + (url.hash || ''), 301);
+import Layout from "../layouts/Layout.astro";
+import provisionalData from "../../public/assets/data/provisional_2027s1_setups.json";
+
+interface ProvisionalEntry {
+  car: string;
+  car_label?: string;
+  track: string;
+  week: string;
+  season: string;
+  kind: string;
+  file: string;
+  status: string;
+  note?: string;
+}
+
+const rawList: ProvisionalEntry[] = Array.isArray((provisionalData as { setups?: ProvisionalEntry[] }).setups)
+  ? (provisionalData as { setups: ProvisionalEntry[] }).setups
+  : (Array.isArray(provisionalData) ? (provisionalData as ProvisionalEntry[]) : []);
+
+const cars = Array.from(new Set(rawList.map((r) => r.car_label || r.car).filter(Boolean))).sort();
+const weeks = Array.from(new Set(rawList.map((r) => r.week).filter(Boolean))).sort();
+const sampleRows = rawList.slice(0, 120);
 ---
+
+<Layout
+  title="Setups Provisionales 2027 Season 1 (.sto) · Muntrume Motorsport"
+  description="Catálogo estático de setups provisionales 2027 Season 1 (W01–W12 GT3 e IMSA) con notas de ingeniería, 0 consumo Cloudflare D1 y modo 100% no destructivo."
+  canonical="https://eu.muntru.me/setups/"
+>
+  <section class="r-section" style="padding-top:clamp(92px,11vw,130px)">
+    <div class="r-wrap" style="display:grid;gap:18px;">
+      <header style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;">
+        <div>
+          <p class="r-kicker">2027 SEASON 1 · CATÁLOGO ESTÁTICO (0 D1)</p>
+          <h1 class="r-h1" style="margin:4px 0 6px;">Setups Provisionales 2027S1</h1>
+          <p class="r-lead" style="margin:0;max-width:68ch;">
+            <strong>{rawList.length.toLocaleString("es-ES")}</strong> entradas provisionales (<code>status: provisional-2027s1</code>) servidas directamente desde JSON estático sin tocar ni sobrescribir ningún <code>.sto</code> existente.
+          </p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <a href="/garage/" class="r-btn r-btn--primary">Abrir Garage Completo →</a>
+          <a href="/telemetry/" class="r-btn r-btn--ghost">Telemetría &amp; Combustible</a>
+          <a href="/calendar/" class="r-btn r-btn--ghost">Calendario 2027S1</a>
+        </div>
+      </header>
+
+      <div id="setupsEuCta" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:12px;border:1px solid rgba(16,185,129,.35);background:rgba(16,185,129,.08);font-size:13px;">
+        <span id="setupsEuCtaText">Catálogo estático 2027S1 listo · Usa el Nodo EU Pro para comparador lado a lado y caché en borde eu-north-1.</span>
+        <a id="setupsEuCtaLink" href="https://eu.muntru.me/setups/" style="color:#34d399;font-weight:700;text-decoration:none;">Abrir en Nodo EU Pro →</a>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;padding:12px;border-radius:12px;border:1px solid var(--r-line);background:var(--r-surface);">
+        <label style="display:grid;gap:4px;font-size:12px;color:var(--r-muted);">
+          <span>Buscar circuito o archivo</span>
+          <input id="stSearch" type="search" placeholder="Monza, Paul Ricard, Spa..." style="padding:8px 10px;border-radius:8px;border:1px solid var(--r-line);background:var(--r-bg);color:var(--r-text);font-size:13px;" />
+        </label>
+        <label style="display:grid;gap:4px;font-size:12px;color:var(--r-muted);">
+          <span>Coche ({cars.length})</span>
+          <select id="stCar" style="padding:8px 10px;border-radius:8px;border:1px solid var(--r-line);background:var(--r-bg);color:var(--r-text);font-size:13px;">
+            <option value="">Todos los coches</option>
+            {cars.map((c) => <option value={c}>{c}</option>)}
+          </select>
+        </label>
+        <label style="display:grid;gap:4px;font-size:12px;color:var(--r-muted);">
+          <span>Semana</span>
+          <select id="stWeek" style="padding:8px 10px;border-radius:8px;border:1px solid var(--r-line);background:var(--r-bg);color:var(--r-text);font-size:13px;">
+            <option value="">Todas (W01–W12)</option>
+            {weeks.map((w) => <option value={w}>{w}</option>)}
+          </select>
+        </label>
+      </div>
+
+      <div style="overflow-x:auto;border:1px solid var(--r-line);border-radius:12px;background:var(--r-surface);">
+        <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+          <thead>
+            <tr style="border-bottom:1px solid var(--r-line);text-align:left;color:var(--r-muted);font-family:var(--r-mono,monospace);font-size:11px;">
+              <th style="padding:10px 12px;">Semana</th>
+              <th style="padding:10px 12px;">Coche</th>
+              <th style="padding:10px 12px;">Circuito</th>
+              <th style="padding:10px 12px;">Sesión</th>
+              <th style="padding:10px 12px;">Archivo / Nota</th>
+            </tr>
+          </thead>
+          <tbody id="stBody">
+            {sampleRows.map((r) => (
+              <tr data-car={r.car_label || r.car} data-week={r.week} data-q={`${r.car_label || r.car} ${r.track} ${r.file} ${r.week}`.toLowerCase()} style="border-bottom:1px solid color-mix(in srgb,var(--r-line) 55%,transparent);">
+                <td style="padding:9px 12px;font-family:var(--r-mono,monospace);color:#34d399;font-weight:700;">{r.week}</td>
+                <td style="padding:9px 12px;font-weight:600;">{r.car_label || r.car}</td>
+                <td style="padding:9px 12px;">{r.track}</td>
+                <td style="padding:9px 12px;text-transform:uppercase;font-family:var(--r-mono,monospace);font-size:11px;">{r.kind}</td>
+                <td style="padding:9px 12px;font-family:var(--r-mono,monospace);font-size:11.5px;color:var(--r-muted);">{r.file}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    import { isEuNode } from "../lib/node-region";
+    const eu = isEuNode();
+    const txt = document.getElementById("setupsEuCtaText");
+    const lnk = document.getElementById("setupsEuCtaLink");
+    if (eu && txt && lnk) {
+      txt.textContent = "NODO EU PRO (AWS eu-north-1) activo · Setups provisionales 2027S1 servidos desde borde europeo con 0 lecturas D1.";
+      lnk.textContent = "Abrir Comparador Profundo en /garage/ →";
+      lnk.setAttribute("href", "/garage/");
+    }
+
+    const qEl = document.getElementById("stSearch") as HTMLInputElement | null;
+    const cEl = document.getElementById("stCar") as HTMLSelectElement | null;
+    const wEl = document.getElementById("stWeek") as HTMLSelectElement | null;
+    const rows = Array.from(document.querySelectorAll<HTMLTableRowElement>("#stBody tr"));
+
+    function filterRows() {
+      const q = (qEl?.value || "").trim().toLowerCase();
+      const c = cEl?.value || "";
+      const w = wEl?.value || "";
+      rows.forEach((tr) => {
+        const okQ = !q || (tr.dataset.q || "").includes(q);
+        const okC = !c || tr.dataset.car === c;
+        const okW = !w || tr.dataset.week === w;
+        tr.hidden = !(okQ && okC && okW);
+      });
+    }
+    qEl?.addEventListener("input", filterRows);
+    cEl?.addEventListener("change", filterRows);
+    wEl?.addEventListener("change", filterRows);
+  </script>
+</Layout>

@@ -1,0 +1,152 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout
+  title="Telemetría, Combustible & Stints · Muntrume Motorsport"
+  description="Calculadora profesional de combustible, estrategia de stints GT3/IMSA y puente nativo MMT Sync (IRSDK 60 Hz) 100% en cliente sin consumo D1."
+  canonical="https://eu.muntru.me/telemetry/"
+>
+  <section class="r-section" style="padding-top:clamp(92px,11vw,130px)">
+    <div class="r-wrap" style="display:grid;gap:20px;">
+      <header style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;">
+        <div>
+          <p class="r-kicker">INGENIERÍA DE PISTA · 0 CONSUMO D1</p>
+          <h1 class="r-h1" style="margin:4px 0 6px;">Telemetría &amp; Estrategia de Combustible</h1>
+          <p class="r-lead" style="margin:0;max-width:68ch;">
+            Calcula combustible exacto, vueltas y paradas en boxes para carreras Sprint o Endurance 2027S1 y conecta directamente con el HUD nativo de <strong>MMT Sync</strong>.
+          </p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button type="button" id="telLaunchNative" class="r-btn r-btn--primary">Abrir MMT Sync HUD (mmt-sync://overlay)</button>
+          <a href="/overlay/" class="r-btn r-btn--ghost">Visor Web /overlay</a>
+          <a href="/bop/" class="r-btn r-btn--ghost">BoP r/iRacing</a>
+        </div>
+      </header>
+
+      <div id="telStatus" style="display:none;padding:10px 14px;border-radius:10px;border:1px solid rgba(56,189,248,.35);background:rgba(15,23,42,.75);font-size:12.5px;color:#e2e8f0;"></div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;">
+        <!-- Calculadora de Combustible & Stints -->
+        <article style="padding:18px;border-radius:14px;border:1px solid var(--r-line);background:var(--r-surface);display:grid;gap:12px;">
+          <h2 class="r-h3" style="margin:0;">⛽ Calculadora de Combustible &amp; Stints</h2>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
+            <label style="display:grid;gap:4px;font-size:12px;color:var(--r-muted);">
+              <span>Duración carrera (min)</span>
+              <input id="fcMin" type="number" value="45" min="5" max="1440" style="padding:8px 10px;border-radius:8px;border:1px solid var(--r-line);background:var(--r-bg);color:var(--r-text);font-family:var(--r-mono,monospace);" />
+            </label>
+            <label style="display:grid;gap:4px;font-size:12px;color:var(--r-muted);">
+              <span>Tiempo vuelta (seg)</span>
+              <input id="fcLapSec" type="number" value="137" min="20" max="600" step="0.1" style="padding:8px 10px;border-radius:8px;border:1px solid var(--r-line);background:var(--r-bg);color:var(--r-text);font-family:var(--r-mono,monospace);" />
+            </label>
+            <label style="display:grid;gap:4px;font-size:12px;color:var(--r-muted);">
+              <span>Consumo / vuelta (L)</span>
+              <input id="fcFuelLap" type="number" value="2.9" min="0.5" max="15" step="0.05" style="padding:8px 10px;border-radius:8px;border:1px solid var(--r-line);background:var(--r-bg);color:var(--r-text);font-family:var(--r-mono,monospace);" />
+            </label>
+            <label style="display:grid;gap:4px;font-size:12px;color:var(--r-muted);">
+              <span>Depósito máx. (L)</span>
+              <input id="fcTank" type="number" value="106" min="20" max="140" step="1" style="padding:8px 10px;border-radius:8px;border:1px solid var(--r-line);background:var(--r-bg);color:var(--r-text);font-family:var(--r-mono,monospace);" />
+            </label>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--r-muted);">
+            <span>Margen de seguridad:</span>
+            <select id="fcMargin" style="padding:6px 8px;border-radius:8px;border:1px solid var(--r-line);background:var(--r-bg);color:var(--r-text);font-family:var(--r-mono,monospace);">
+              <option value="0.5">+0.5 vueltas (Sprint)</option>
+              <option value="1" selected>+1.0 vuelta (Estándar)</option>
+              <option value="1.5">+1.5 vueltas (Endurance / Lluvia)</option>
+            </select>
+          </label>
+          <div id="fcResult" style="padding:12px;border-radius:10px;background:var(--r-bg);border:1px solid var(--r-line);display:grid;gap:6px;font-family:var(--r-mono,monospace);font-size:12.5px;"></div>
+        </article>
+
+        <!-- Comparador BoP & Cobertura 2027S1 desde JSON estático -->
+        <article style="padding:18px;border-radius:14px;border:1px solid var(--r-line);background:var(--r-surface);display:grid;gap:12px;align-content:start;">
+          <h2 class="r-h3" style="margin:0;">📊 Comparador Rápido de Coches (2027S1 + BoP)</h2>
+          <p style="margin:0;font-size:12.5px;color:var(--r-muted);">Datos cargados desde <code>/data/reddit-bop-2027s1.json</code> (caché borde, 0 D1).</p>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
+            <select id="telCarA" style="padding:8px 10px;border-radius:8px;border:1px solid var(--r-line);background:var(--r-bg);color:var(--r-text);font-size:12.5px;"></select>
+            <select id="telCarB" style="padding:8px 10px;border-radius:8px;border:1px solid var(--r-line);background:var(--r-bg);color:var(--r-text);font-size:12.5px;"></select>
+          </div>
+          <div id="telCmpBox" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;font-family:var(--r-mono,monospace);font-size:12px;"></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const minEl = document.getElementById("fcMin") as HTMLInputElement | null;
+    const lapEl = document.getElementById("fcLapSec") as HTMLInputElement | null;
+    const fuelEl = document.getElementById("fcFuelLap") as HTMLInputElement | null;
+    const tankEl = document.getElementById("fcTank") as HTMLInputElement | null;
+    const marginEl = document.getElementById("fcMargin") as HTMLSelectElement | null;
+    const resEl = document.getElementById("fcResult");
+
+    function calcFuel() {
+      if (!resEl) return;
+      const mins = Math.max(1, Number(minEl?.value || 45));
+      const lapSec = Math.max(15, Number(lapEl?.value || 137));
+      const fuelLap = Math.max(0.2, Number(fuelEl?.value || 2.9));
+      const tank = Math.max(10, Number(tankEl?.value || 106));
+      const marginLaps = Number(marginEl?.value || 1);
+
+      const totalLaps = Math.ceil((mins * 60) / lapSec);
+      const rawFuel = totalLaps * fuelLap;
+      const recFuel = rawFuel + marginLaps * fuelLap;
+      const lapsPerTank = Math.floor(tank / fuelLap);
+      const stops = Math.max(0, Math.ceil(recFuel / tank) - 1);
+      const stintFuel = stops > 0 ? (recFuel / (stops + 1)) : recFuel;
+
+      resEl.innerHTML = `
+        <div style="display:flex;justify-content:space-between;"><span>Vueltas estimadas</span><strong>${totalLaps} vueltas</strong></div>
+        <div style="display:flex;justify-content:space-between;"><span>Combustible neto</span><strong>${rawFuel.toFixed(1)} L</strong></div>
+        <div style="display:flex;justify-content:space-between;color:#34d399;"><span>Total recomendado (+${marginLaps} v.)</span><strong>${recFuel.toFixed(1)} L</strong></div>
+        <div style="display:flex;justify-content:space-between;"><span>Autonomía por depósito</span><strong>${lapsPerTank} vueltas (${tank} L)</strong></div>
+        <div style="display:flex;justify-content:space-between;"><span>Paradas en boxes</span><strong>${stops === 0 ? "0 paradas (Non-Stop)" : stops + (stops === 1 ? " parada" : " paradas") + " · ~" + stintFuel.toFixed(1) + " L/stint"}</strong></div>
+      `;
+    }
+    [minEl, lapEl, fuelEl, tankEl, marginEl].forEach((el) => el?.addEventListener("input", calcFuel));
+    calcFuel();
+
+    document.getElementById("telLaunchNative")?.addEventListener("click", () => {
+      const box = document.getElementById("telStatus");
+      if (box) {
+        box.style.display = "block";
+        box.innerHTML = 'Intentando abrir <strong>MMT Sync</strong> (<code>mmt-sync://overlay</code>). Si no se abre automáticamente, <a href="/app/" style="color:#34d399;text-decoration:underline;">descarga o inicia MMT Sync</a> o usa el <a href="/overlay/" style="color:#34d399;text-decoration:underline;">Visor Web /overlay</a>.';
+      }
+      window.location.href = "mmt-sync://overlay?source=telemetry";
+    });
+
+    (async function loadBopCmp() {
+      const selA = document.getElementById("telCarA") as HTMLSelectElement | null;
+      const selB = document.getElementById("telCarB") as HTMLSelectElement | null;
+      const box = document.getElementById("telCmpBox");
+      if (!selA || !selB || !box) return;
+      try {
+        const res = await fetch("/data/reddit-bop-2027s1.json");
+        if (!res.ok) return;
+        const json = await res.json();
+        const cars = Object.values(json.cars || {}) as Array<{ car: string; bopScore: number; bopTier: string; seriesCount27S1: number; profile: string; mentions: number }>;
+        const opts = cars.map((c, idx) => `<option value="${idx}">${c.car}</option>`).join("");
+        selA.innerHTML = opts;
+        selB.innerHTML = opts;
+        if (cars.length > 1) selB.value = "1";
+        const render = () => {
+          const a = cars[Number(selA.value)] || cars[0];
+          const b = cars[Number(selB.value)] || cars[1] || cars[0];
+          const card = (c: typeof a) => `
+            <div style="padding:10px;border-radius:10px;background:var(--r-bg);border:1px solid var(--r-line);display:grid;gap:5px;">
+              <strong style="color:var(--r-text);">${c.car}</strong>
+              <span style="color:#34d399;">BoP ${c.bopScore}/100 (Tier ${c.bopTier})</span>
+              <span style="color:var(--r-muted);">Series 27S1: ${c.seriesCount27S1}</span>
+              <span style="color:var(--r-muted);">Hilos r/iRacing: ${c.mentions}</span>
+              <span style="color:var(--r-muted);font-size:11px;">${c.profile}</span>
+            </div>`;
+          box.innerHTML = card(a) + card(b);
+        };
+        selA.addEventListener("change", render);
+        selB.addEventListener("change", render);
+        render();
+      } catch {}
+    })();
+  </script>
+</Layout>
