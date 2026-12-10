@@ -1,15 +1,16 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import PilotDocsGuide from "../../components/PilotDocsGuide.astro";
+import ConfluenceDocsShell from "../../components/ConfluenceDocsShell.astro";
+import { DOC_MODULES } from "../../data/mmt-docs-modules";
+
+const activeModule = DOC_MODULES[0];
 ---
 
 <Layout
-  title="Documentación y Guía Completa del Piloto (0 → Endurance) · Muntrume Motorsport"
-  description="Guía completa paso a paso para pilotos de Muntrume Motorsport: cuenta y licencias iRacing, FOV y MMT Sync, canales de Discord, setups .sto y estrategia Endurance (Driver Swap y Fair Share)."
+  title="MMT Docs · Megaguía Completa para Pilotos (0 → Endurance) · Muntrume Motorsport"
+  description="Megaguía en Español estilo Confluence de Muntrume Motorsport: 8 módulos paso a paso desde tu cuenta de iRacing y calibración hasta correr una resistencia 24h en equipo."
   canonical="https://docs.muntru.me/"
+  ogImage="https://muntru.me/og/default.png"
 >
-  <PilotDocsGuide
-    eyebrow="DOCS.MUNTRU.ME · GUÍA COMPLETA DEL PILOTO (0 → ENDURANCE)"
-    heading="Documentación Oficial del Piloto MMT"
-  />
+  <ConfluenceDocsShell activeModule={activeModule} />
 </Layout>

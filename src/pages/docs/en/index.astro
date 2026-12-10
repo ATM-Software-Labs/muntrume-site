@@ -1,0 +1,17 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import ConfluenceDocsShell from "../../../components/ConfluenceDocsShell.astro";
+import { DOC_MODULES_EN } from "../../../data/mmt-docs-modules-en";
+
+const activeModule = DOC_MODULES_EN[0];
+---
+
+<Layout
+  title="MMT Docs (EN) · Complete Driver Mega-Guide (0 → Endurance) · Muntrume Motorsport"
+  description="Confluence-style English Mega-Guide for Muntrume Motorsport drivers: 8 step-by-step modules from iRacing sign-up and FOV to 24h team Endurance and Driver Swaps."
+  canonical="https://docs.muntru.me/en/"
+  ogImage="https://muntru.me/og/default.png"
+  ogLocale="en_US"
+>
+  <ConfluenceDocsShell activeModule={activeModule} lang="en" />
+</Layout>

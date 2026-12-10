@@ -1,0 +1,631 @@
+---
+import {
+  DOC_CATEGORIES,
+  DOC_MODULES,
+  SPANISH_CREATORS,
+  type CalloutKind,
+  type DocModule,
+} from "../data/mmt-docs-modules";
+import {
+  DOC_CATEGORIES_EN,
+  DOC_MODULES_EN,
+  ENGLISH_CREATORS,
+  type EnDocModule,
+} from "../data/mmt-docs-modules-en";
+
+interface Props {
+  activeModule: DocModule | EnDocModule;
+  lang?: "es" | "en";
+}
+
+const { activeModule, lang = "es" } = Astro.props;
+const isEn = lang === "en";
+const modulesList = isEn ? DOC_MODULES_EN : DOC_MODULES;
+const categoriesList = isEn ? DOC_CATEGORIES_EN : DOC_CATEGORIES;
+const creatorsList = isEn ? ENGLISH_CREATORS : SPANISH_CREATORS;
+const baseHref = isEn ? "/docs/en" : "/docs";
+const altLangHref = isEn ? `/docs/${activeModule.slug}/` : `/docs/en/${activeModule.slug}/`;
+
+const activeIndex = modulesList.findIndex((m) => m.slug === activeModule.slug);
+const prevMod = activeIndex > 0 ? modulesList[activeIndex - 1] : null;
+const nextMod = activeIndex >= 0 && activeIndex < modulesList.length - 1 ? modulesList[activeIndex + 1] : null;
+
+const CALLOUT_SVG: Record<CalloutKind, string> = {
+  info: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+  tip: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>',
+  warn: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+  rule: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+};
+
+const LEVEL_CLASS: Record<string, string> = {
+  Principiante: "is-beg",
+  Beginner: "is-beg",
+  Intermedio: "is-int",
+  Intermediate: "is-int",
+  Equipo: "is-team",
+  Team: "is-team",
+};
+---
+
+<div class="cf-progress" aria-hidden="true"><div id="cfProgressFill" class="cf-progress__fill"></div></div>
+
+<section class="cf-page" data-cf-lang={lang} data-cf-alt={altLangHref}>
+  <div class="cf-layout">
+    <!-- COLUMNA IZQUIERDA: Árbol de documentación estilo Confluence -->
+    <aside class="cf-sidebar" aria-label={isEn ? "MMT Documentation Tree" : "Árbol de documentación MMT"}>
+      <div class="cf-sidebar__top">
+        <div class="cf-space">
+          <span class="cf-space__badge">MMT</span>
+          <div style="flex:1;min-width:0;">
+            <strong>MMT Docs</strong>
+            <span>{isEn ? "Driver Mega-Guide EN" : "Megaguía Pilotos ES"}</span>
+          </div>
+          <a href={altLangHref} class="cf-lang-pill" title={isEn ? "Cambiar a Español" : "Switch to English"}>{isEn ? "ES" : "EN"}</a>
+        </div>
+        <label class="cf-search">
+          <span class="sr-only">{isEn ? "Search guide" : "Buscar en la guía"}</span>
+          <input id="cfDocSearch" type="search" placeholder={isEn ? "Search module or topic… (/)" : "Buscar módulo o tema… (/)"} autocomplete="off" />
+        </label>
+      </div>
+
+      <nav class="cf-tree" id="cfDocTree">
+        {categoriesList.map((cat) => {
+          const mods = modulesList.filter((m) => m.category === cat);
+          return (
+            <details class="cf-tree__group" open>
+              <summary>{cat}</summary>
+              <ul>
+                {mods.map((m) => {
+                  const isActive = m.slug === activeModule.slug;
+                  const blob = `${m.number} ${m.title} ${m.shortTitle} ${m.description} ${m.sections.map((s) => s.title).join(" ")}`.toLowerCase();
+                  return (
+                    <li data-doc-item={blob}>
+                      <a href={`${baseHref}/${m.slug}/`} class={isActive ? "is-active" : ""} aria-current={isActive ? "page" : undefined}>
+                        <span class="cf-tree__num">{m.number}</span>
+                        <span>{m.shortTitle}</span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </details>
+          );
+        })}
+      </nav>
+
+      <div class="cf-sidebar__tools">
+        <span class="cf-sidebar__lbl">{isEn ? "MMT Tools" : "Herramientas MMT"}</span>
+        <a href="/setups/">{isEn ? "2027S1 Setups →" : "Setups 2027S1 →"}</a>
+        <a href="/calendar/">{isEn ? "Schedule & Store →" : "Calendario & Compras →"}</a>
+        <a href="/discord/">{isEn ? "Discord (15 channels) →" : "Discord (15 canales) →"}</a>
+        <a href="/overlay/">{isEn ? "60 Hz Overlay HUD →" : "Overlay HUD 60 Hz →"}</a>
+        <a href="/endurance/">{isEn ? "Endurance Planner →" : "Endurance Planner →"}</a>
+      </div>
+    </aside>
+
+    <!-- COLUMNA CENTRAL: Lectura estructurada -->
+    <main class="cf-main" id="cfMainArticle">
+      <nav class="cf-crumb" aria-label={isEn ? "Document breadcrumb" : "Ruta de documento"}>
+        <a href={`${baseHref}/`}>MMT Docs</a>
+        <span>/</span>
+        <span>{activeModule.category}</span>
+        <span>/</span>
+        <strong>{isEn ? `Module ${activeModule.number}` : `Módulo ${activeModule.number}`}</strong>
+      </nav>
+
+      <header class="cf-article-head">
+        <div class="cf-meta-pills">
+          <span class={`cf-pill ${LEVEL_CLASS[activeModule.level] || "is-beg"}`}>{activeModule.level}</span>
+          <span class="cf-pill">⏱ {activeModule.readMinutes} {isEn ? "min read" : "min lectura"}</span>
+          <span class="cf-pill">{isEn ? `Module ${activeModule.number} of ${modulesList.length}` : `Módulo ${activeModule.number} de ${modulesList.length}`}</span>
+          <span class="cf-pill">{isEn ? "0 D1 reads" : "0 lecturas D1"}</span>
+        </div>
+        <h1>{activeModule.title}</h1>
+        <p class="cf-lead">{activeModule.description}</p>
+      </header>
+
+      <!-- Resumen ejecutivo en 3 puntos -->
+      <section class="cf-tldr" aria-label={isEn ? "Executive Summary" : "Resumen ejecutivo"}>
+        <strong>{isEn ? "Executive Summary (3 Key Takeaways)" : "Resumen ejecutivo en 3 puntos"}</strong>
+        <ul>
+          {activeModule.tldr.map((pt) => <li>{pt}</li>)}
+        </ul>
+      </section>
+
+      <!-- Secciones del módulo -->
+      <div class="cf-sections">
+        {activeModule.sections.map((sec) => (
+          <section id={sec.id} class="cf-sec">
+            <div class="cf-sec__head">
+              <h2>{sec.title}</h2>
+              <button type="button" class="cf-anchor-btn" data-copy-anchor={`#${sec.id}`} title="Copiar enlace a esta sección" aria-label={`Copiar enlace a ${sec.title}`}>#</button>
+            </div>
+
+            {sec.paragraphs.map((p) => <p class="cf-p">{p}</p>)}
+
+            {sec.diagram === "licenses" && (
+              <figure class="cf-diagram" aria-label="Diagrama de progresión de licencias iRacing">
+                <svg viewBox="0 0 720 132" width="100%" role="img" aria-label="Rookie a Clase A en iRacing">
+                  <g font-family="ui-monospace, monospace" font-weight="700" font-size="13" text-anchor="middle">
+                    <rect x="10" y="24" width="116" height="64" rx="12" fill="rgba(239,68,68,0.14)" stroke="#ef4444" stroke-width="1.6"/>
+                    <text x="68" y="52" fill="#f87171">ROOKIE</text>
+                    <text x="68" y="72" fill="#94a3b8" font-size="10">SR ≥ 3.00 → D</text>
+
+                    <path d="M132 56h22" stroke="#64748b" stroke-width="2" marker-end="url(#cfArr)"/>
+                    <rect x="160" y="24" width="116" height="64" rx="12" fill="rgba(249,115,22,0.14)" stroke="#f97316" stroke-width="1.6"/>
+                    <text x="218" y="52" fill="#fb923c">CLASE D</text>
+                    <text x="218" y="72" fill="#94a3b8" font-size="10">MPR + SR ≥ 3.0</text>
+
+                    <path d="M282 56h22" stroke="#64748b" stroke-width="2"/>
+                    <rect x="310" y="24" width="116" height="64" rx="12" fill="rgba(234,179,8,0.14)" stroke="#eab308" stroke-width="1.6"/>
+                    <text x="368" y="52" fill="#facc15">CLASE C</text>
+                    <text x="368" y="72" fill="#94a3b8" font-size="10">Endurance / GT4</text>
+
+                    <path d="M432 56h22" stroke="#64748b" stroke-width="2"/>
+                    <rect x="460" y="24" width="116" height="64" rx="12" fill="rgba(34,197,94,0.14)" stroke="#22c55e" stroke-width="1.6"/>
+                    <text x="518" y="52" fill="#4ade80">CLASE B</text>
+                    <text x="518" y="72" fill="#94a3b8" font-size="10">GT3 Sprint / End</text>
+
+                    <path d="M582 56h22" stroke="#64748b" stroke-width="2"/>
+                    <rect x="610" y="24" width="100" height="64" rx="12" fill="rgba(59,130,246,0.14)" stroke="#3b82f6" stroke-width="1.6"/>
+                    <text x="660" y="52" fill="#60a5fa">CLASE A</text>
+                    <text x="660" y="72" fill="#94a3b8" font-size="10">IMSA / GTP</text>
+                  </g>
+                  <text x="360" y="116" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle">Fast Track automático al llegar a SR ≥ 4.00 con MPR completado · 5 licencias independientes por disciplina</text>
+                </svg>
+              </figure>
+            )}
+
+            {sec.diagram === "team-flow" && (
+              <figure class="cf-diagram" aria-label="Flujo de equipo en iRacing">
+                <svg viewBox="0 0 720 120" width="100%" role="img" aria-label="Flujo de inscripción de equipo en iRacing">
+                  <g font-family="ui-monospace, monospace" font-weight="700" font-size="12" text-anchor="middle">
+                    <rect x="10" y="22" width="160" height="68" rx="12" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+                    <text x="90" y="48" fill="#34d399">1. TEAMS</text>
+                    <text x="90" y="68" fill="#94a3b8" font-size="10">Unirse a MMT / B</text>
+
+                    <path d="M174 56h18" stroke="#64748b" stroke-width="2"/>
+                    <rect x="196" y="22" width="160" height="68" rx="12" fill="rgba(56,189,248,0.1)" stroke="#38bdf8" stroke-width="1.5"/>
+                    <text x="276" y="48" fill="#38bdf8">2. ADMIN</text>
+                    <text x="276" y="68" fill="#94a3b8" font-size="10">Inscribe el coche</text>
+
+                    <path d="M360 56h18" stroke="#64748b" stroke-width="2"/>
+                    <rect x="382" y="22" width="160" height="68" rx="12" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+                    <text x="462" y="48" fill="#fbbf24">3. TEAM ONLY</text>
+                    <text x="462" y="68" fill="#94a3b8" font-size="10">Casilla obligatoria</text>
+
+                    <path d="M546 56h18" stroke="#64748b" stroke-width="2"/>
+                    <rect x="568" y="22" width="142" height="68" rx="12" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="1.5"/>
+                    <text x="639" y="48" fill="#34d399">4. RELEVOS</text>
+                    <text x="639" y="68" fill="#94a3b8" font-size="10">Register as Driver</text>
+                  </g>
+                </svg>
+              </figure>
+            )}
+
+            {sec.diagram === "driver-swap" && (
+              <figure class="cf-diagram" aria-label="Secuencia exacta de Driver Swap en boxes">
+                <svg viewBox="0 0 720 124" width="100%" role="img" aria-label="Secuencia de Driver Swap en boxes">
+                  <g font-family="ui-monospace, monospace" font-weight="700" font-size="12" text-anchor="middle">
+                    <rect x="10" y="20" width="160" height="72" rx="12" fill="rgba(56,189,248,0.1)" stroke="#38bdf8" stroke-width="1.5"/>
+                    <text x="90" y="46" fill="#38bdf8">1. PIT BOX = 0</text>
+                    <text x="90" y="66" fill="#94a3b8" font-size="10">Limitador + Parada</text>
+
+                    <path d="M174 56h18" stroke="#64748b" stroke-width="2"/>
+                    <rect x="196" y="20" width="164" height="72" rx="12" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1.5"/>
+                    <text x="278" y="46" fill="#fbbf24">2. ESCAPE / REMOVE</text>
+                    <text x="278" y="66" fill="#94a3b8" font-size="10">Sale piloto saliente</text>
+
+                    <path d="M364 56h18" stroke="#64748b" stroke-width="2"/>
+                    <rect x="386" y="20" width="154" height="72" rx="12" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="1.5"/>
+                    <text x="463" y="46" fill="#34d399">3. DRIVE (VERDE)</text>
+                    <text x="463" y="66" fill="#94a3b8" font-size="10">Entra relevo (~30s)</text>
+
+                    <path d="M544 56h18" stroke="#64748b" stroke-width="2"/>
+                    <rect x="566" y="20" width="144" height="72" rx="12" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+                    <text x="638" y="46" fill="#34d399">4. FAIR SHARE</text>
+                    <text x="638" y="66" fill="#94a3b8" font-size="10">Control sin DQ</text>
+                  </g>
+                </svg>
+              </figure>
+            )}
+
+            {sec.steps && sec.steps.length > 0 && (
+              <ol class="cf-steps">
+                {sec.steps.map((st, idx) => (
+                  <li>
+                    <span class="cf-steps__n">{isEn ? `Step ${idx + 1}` : `Paso ${idx + 1}`}</span>
+                    <span>{st}</span>
+                  </li>
+                ))}
+              </ol>
+            )}
+
+            {sec.table && (
+              <div class="cf-table-wrap">
+                <table class="cf-table">
+                  <thead>
+                    <tr>{sec.table.headers.map((h) => <th>{h}</th>)}</tr>
+                  </thead>
+                  <tbody>
+                    {sec.table.rows.map((row) => (
+                      <tr>{row.map((cell) => <td>{cell}</td>)}</tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            {sec.callouts && sec.callouts.length > 0 && (
+              <div class="cf-callouts">
+                {sec.callouts.map((c) => (
+                  <div class={`cf-callout cf-callout--${c.kind}`}>
+                    <span class="cf-callout__ico" set:html={CALLOUT_SVG[c.kind]} />
+                    <div>
+                      <strong>{c.title}</strong>
+                      <p>{c.body}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {sec.faq && sec.faq.length > 0 && (
+              <div class="cf-faq">
+                <h3>{isEn ? "Frequently Asked Questions" : "Dudas frecuentes"}</h3>
+                {sec.faq.map((f) => (
+                  <details class="cf-faq__item">
+                    <summary>{f.q}</summary>
+                    <p>{f.a}</p>
+                  </details>
+                ))}
+              </div>
+            )}
+          </section>
+        ))}
+      </div>
+
+      <!-- Recursos de apoyo + Blindaje legal y Retirada Inmediata (Opt-out) -->
+      <section id="recursos-y-creditos" class="cf-sec cf-credits">
+        <div class="cf-sec__head">
+          <h2>{isEn ? "English Video Resources & Creator Attribution" : "Recursos de apoyo en Español y Créditos"}</h2>
+          <button type="button" class="cf-anchor-btn" data-copy-anchor="#recursos-y-creditos" title={isEn ? "Copy link" : "Copiar enlace"}>#</button>
+        </div>
+        <p class="cf-p">
+          {isEn
+            ? "To complement this written guide with video walkthroughs, we recommend visiting these respected English-language simracing creators directly (external links only; we never copy transcripts or host third-party video files):"
+            : "Si quieres complementar esta guía escrita con contenido audiovisual en castellano, recomendamos consultar directamente los canales oficiales de creadores de referencia de la comunidad hispana (enlaces externos directos; no alojamos ni copiamos contenido de terceros):"}
+        </p>
+        <div class="cf-creators">
+          {creatorsList.map((cr) => (
+            <a class="cf-creator-card" href={cr.url} target="_blank" rel="noopener noreferrer">
+              <strong>{cr.name} ↗</strong>
+              <span>{cr.focus}</span>
+              <small>{cr.note}</small>
+            </a>
+          ))}
+        </div>
+
+        <div class="cf-optout">
+          <strong>{isEn ? "Attribution, Independence & Immediate Creator Removal (Opt-Out)" : "Créditos, Independencia y Retirada Inmediata (Opt-out)"}</strong>
+          {isEn ? (
+            <p>
+              <strong>Muntrume Motorsport (MMT)</strong> is an independent simracing community not affiliated with iRacing.com Motorsport Simulations, Inc. All text and diagrams in this Mega-Guide are 100% original and free. If you are a creator or author of any linked channel or resource and would like to update your attribution or request immediate removal, you can contact us in one click via our <a href="/chat/">private web thread (/chat/)</a> (no raw email addresses exposed) and we will remove or update it immediately.
+            </p>
+          ) : (
+            <p>
+              <strong>Muntrume Motorsport (MMT)</strong> es una comunidad independiente sin afiliación oficial con iRacing.com Motorsport Simulations, Inc. Todos los textos y diagramas de esta Megaguía son 100 % originales y gratuitos. Si eres creador o autor de alguno de los canales/recursos enlazados y deseas actualizar tu atribución o solicitar su retirada inmediata, puedes indicarlo en un clic desde nuestro <a href="/chat/">hilo privado web (/chat/)</a> (sin necesidad de exponer correos electrónicos) y lo atenderemos de inmediato.
+            </p>
+          )}
+        </div>
+      </section>
+
+      <!-- Navegación inferior entre capítulos -->
+      <nav class="cf-pager" aria-label={isEn ? "Chapter navigation" : "Navegación entre módulos"}>
+        {prevMod ? (
+          <a href={`${baseHref}/${prevMod.slug}/`} class="cf-pager__btn">
+            <span>{isEn ? "← Previous Chapter" : "← Capítulo anterior"}</span>
+            <strong>{prevMod.number}. {prevMod.shortTitle}</strong>
+          </a>
+        ) : <div />}
+        {nextMod ? (
+          <a href={`${baseHref}/${nextMod.slug}/`} class="cf-pager__btn is-next">
+            <span>{isEn ? "Next Chapter →" : "Siguiente capítulo →"}</span>
+            <strong>{nextMod.number}. {nextMod.shortTitle}</strong>
+          </a>
+        ) : (
+          <a href="/endurance/" class="cf-pager__btn is-next">
+            <span>{isEn ? "Take Action →" : "Pasar a la acción →"}</span>
+            <strong>{isEn ? "Open Endurance Planner" : "Abrir Endurance Planner"}</strong>
+          </a>
+        )}
+      </nav>
+    </main>
+
+    <!-- COLUMNA DERECHA: Índice anclado "En esta página" -->
+    <aside class="cf-toc" aria-label={isEn ? "On this page" : "En esta página"}>
+      <div class="cf-toc__sticky">
+        <span class="cf-toc__title">{isEn ? "On this page" : "En esta página"}</span>
+        <ul id="cfTocList">
+          {activeModule.sections.map((s) => (
+            <li><a href={`#${s.id}`} data-toc-link={s.id}>{s.title}</a></li>
+          ))}
+          <li><a href="#recursos-y-creditos" data-toc-link="recursos-y-creditos">{isEn ? "EN Resources & Credits" : "Recursos ES & Créditos"}</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<style is:global>
+  .cf-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 90; background: transparent; pointer-events: none; }
+  .cf-progress__fill { height: 100%; width: 0%; background: var(--r-accent, #10b981); transition: width .1s linear; }
+
+  .cf-page { padding: clamp(84px, 9vw, 112px) 16px 72px; min-height: calc(100vh - 160px); }
+  .cf-layout {
+    max-width: 1360px; margin: 0 auto;
+    display: grid; grid-template-columns: 264px minmax(0, 1fr) 220px; gap: 28px; align-items: start;
+  }
+
+  /* Left Sidebar */
+  .cf-sidebar {
+    position: sticky; top: 82px; max-height: calc(100vh - 98px); overflow-y: auto;
+    display: grid; gap: 14px; padding: 14px; border-radius: 14px;
+    border: 1px solid var(--r-line); background: var(--r-surface);
+  }
+  .cf-space { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .cf-space__badge {
+    width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center;
+    background: color-mix(in srgb, var(--r-accent, #10b981) 18%, var(--r-bg));
+    border: 1px solid color-mix(in srgb, var(--r-accent, #10b981) 45%, var(--r-line));
+    color: var(--r-accent, #10b981); font: 800 11px/1 var(--r-mono, ui-monospace, monospace);
+  }
+  .cf-space strong { display: block; font-size: 13.5px; color: var(--r-text); line-height: 1.2; }
+  .cf-space span { display: block; font-size: 11px; color: var(--r-muted); }
+  .cf-lang-pill {
+    padding: 4px 8px; border-radius: 7px; border: 1px solid var(--r-line);
+    background: var(--r-bg); color: var(--r-accent, #10b981); text-decoration: none;
+    font: 800 11px/1 var(--r-mono, ui-monospace, monospace);
+  }
+  .cf-lang-pill:hover { border-color: var(--r-accent, #10b981); }
+  .cf-search input {
+    width: 100%; box-sizing: border-box; padding: 7px 10px; border-radius: 8px;
+    border: 1px solid var(--r-line); background: var(--r-bg); color: var(--r-text); font-size: 12.5px;
+  }
+  .cf-search input:focus { outline: none; border-color: var(--r-accent, #10b981); }
+
+  .cf-tree { display: grid; gap: 10px; }
+  .cf-tree__group summary {
+    cursor: pointer; font: 700 11px/1.2 var(--r-mono, ui-monospace, monospace);
+    text-transform: uppercase; letter-spacing: 0.06em; color: var(--r-muted);
+    padding: 4px 2px; list-style: none;
+  }
+  .cf-tree__group ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 3px; }
+  .cf-tree__group a {
+    display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 8px;
+    text-decoration: none; font-size: 12.5px; color: var(--r-muted); line-height: 1.3;
+    transition: background .12s ease, color .12s ease;
+  }
+  .cf-tree__group a:hover { background: var(--r-bg); color: var(--r-text); }
+  .cf-tree__group a.is-active {
+    background: color-mix(in srgb, var(--r-accent, #10b981) 14%, var(--r-bg));
+    color: var(--r-accent, #10b981); font-weight: 700;
+  }
+  .cf-tree__num { font: 700 10.5px/1 var(--r-mono, ui-monospace, monospace); opacity: 0.8; }
+
+  .cf-sidebar__tools { display: grid; gap: 5px; padding-top: 10px; border-top: 1px solid var(--r-line); }
+  .cf-sidebar__lbl { font: 700 10.5px/1.2 var(--r-mono, ui-monospace, monospace); text-transform: uppercase; color: var(--r-muted); margin-bottom: 2px; }
+  .cf-sidebar__tools a { font-size: 12px; color: var(--r-text); text-decoration: none; padding: 4px 6px; border-radius: 6px; }
+  .cf-sidebar__tools a:hover { background: var(--r-bg); color: var(--r-accent, #10b981); }
+
+  /* Center Reading Canvas */
+  .cf-main { display: grid; gap: 22px; min-width: 0; }
+  .cf-crumb { display: flex; flex-wrap: wrap; gap: 8px; font: 600 12px/1.2 var(--r-mono, ui-monospace, monospace); color: var(--r-muted); }
+  .cf-crumb a { color: var(--r-muted); text-decoration: none; }
+  .cf-crumb a:hover { color: var(--r-accent, #10b981); }
+  .cf-crumb strong { color: var(--r-accent, #10b981); }
+
+  .cf-article-head { display: grid; gap: 10px; border-bottom: 1px solid var(--r-line); padding-bottom: 18px; }
+  .cf-meta-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cf-pill {
+    padding: 3px 9px; border-radius: 999px; font: 700 11px/1.2 var(--r-mono, ui-monospace, monospace);
+    border: 1px solid var(--r-line); background: var(--r-surface); color: var(--r-muted);
+  }
+  .cf-pill.is-beg { color: #34d399; border-color: rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.08); }
+  .cf-pill.is-int { color: #38bdf8; border-color: rgba(56, 189, 248, 0.35); background: rgba(56, 189, 248, 0.08); }
+  .cf-pill.is-team { color: #fbbf24; border-color: rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.08); }
+  .cf-article-head h1 { margin: 0; font-size: clamp(26px, 3.6vw, 38px); font-weight: 800; letter-spacing: -0.025em; color: var(--r-text); line-height: 1.15; }
+  .cf-lead { margin: 0; font-size: 15px; color: var(--r-muted); line-height: 1.6; }
+
+  .cf-tldr {
+    display: grid; gap: 8px; padding: 16px 18px; border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--r-accent, #10b981) 35%, var(--r-line));
+    background: color-mix(in srgb, var(--r-accent, #10b981) 7%, var(--r-surface));
+  }
+  .cf-tldr strong { font-size: 13px; color: var(--r-accent, #10b981); font-family: var(--r-mono, ui-monospace, monospace); text-transform: uppercase; letter-spacing: 0.04em; }
+  .cf-tldr ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; font-size: 13.5px; color: var(--r-text); line-height: 1.5; }
+
+  .cf-sections { display: grid; gap: 28px; }
+  .cf-sec { display: grid; gap: 12px; scroll-margin-top: 86px; }
+  .cf-sec__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--r-line); padding-bottom: 8px; }
+  .cf-sec__head h2 { margin: 0; font-size: clamp(19px, 2.4vw, 23px); font-weight: 800; color: var(--r-text); letter-spacing: -0.015em; }
+  .cf-anchor-btn {
+    border: 1px solid var(--r-line); background: var(--r-surface); color: var(--r-muted);
+    border-radius: 7px; padding: 3px 8px; font: 700 12px/1 var(--r-mono, ui-monospace, monospace);
+    cursor: pointer; transition: border-color .15s ease, color .15s ease;
+  }
+  .cf-anchor-btn:hover { border-color: var(--r-accent, #10b981); color: var(--r-accent, #10b981); }
+  .cf-p { margin: 0; font-size: 14.5px; color: var(--r-muted); line-height: 1.7; }
+
+  .cf-diagram {
+    margin: 4px 0; padding: 14px; border-radius: 12px;
+    border: 1px solid var(--r-line); background: var(--r-surface);
+  }
+
+  .cf-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .cf-steps li {
+    display: grid; grid-template-columns: 74px 1fr; gap: 10px; align-items: baseline;
+    padding: 11px 14px; border-radius: 10px; border: 1px solid var(--r-line); background: var(--r-surface);
+    font-size: 13.5px; color: var(--r-text); line-height: 1.5;
+  }
+  .cf-steps__n { font: 800 11px/1.2 var(--r-mono, ui-monospace, monospace); color: var(--r-accent, #10b981); text-transform: uppercase; }
+
+  .cf-table-wrap { overflow-x: auto; border: 1px solid var(--r-line); border-radius: 12px; background: var(--r-surface); }
+  .cf-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .cf-table th {
+    text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--r-line);
+    font: 700 11px/1.2 var(--r-mono, ui-monospace, monospace); text-transform: uppercase; color: var(--r-muted);
+  }
+  .cf-table td { padding: 10px 12px; border-bottom: 1px solid color-mix(in srgb, var(--r-line) 55%, transparent); color: var(--r-text); line-height: 1.45; }
+  .cf-table tr:last-child td { border-bottom: 0; }
+
+  .cf-callouts { display: grid; gap: 10px; }
+  .cf-callout {
+    display: flex; align-items: flex-start; gap: 12px; padding: 13px 15px; border-radius: 11px;
+    border: 1px solid var(--r-line); border-left-width: 4px; font-size: 13px; line-height: 1.55;
+  }
+  .cf-callout strong { display: block; margin-bottom: 2px; font-size: 13.5px; }
+  .cf-callout p { margin: 0; color: var(--r-muted); }
+  .cf-callout__ico { flex-shrink: 0; margin-top: 1px; }
+  .cf-callout--info { border-left-color: #38bdf8; background: rgba(56, 189, 248, 0.07); }
+  .cf-callout--info .cf-callout__ico, .cf-callout--info strong { color: #38bdf8; }
+  .cf-callout--tip { border-left-color: #10b981; background: rgba(16, 185, 129, 0.07); }
+  .cf-callout--tip .cf-callout__ico, .cf-callout--tip strong { color: #34d399; }
+  .cf-callout--warn { border-left-color: #f59e0b; background: rgba(245, 158, 11, 0.08); }
+  .cf-callout--warn .cf-callout__ico, .cf-callout--warn strong { color: #fbbf24; }
+  .cf-callout--rule { border-left-color: #ef4444; background: rgba(239, 68, 68, 0.08); }
+  .cf-callout--rule .cf-callout__ico, .cf-callout--rule strong { color: #f87171; }
+
+  .cf-faq { display: grid; gap: 8px; }
+  .cf-faq h3 { margin: 4px 0 0; font-size: 15px; font-weight: 700; color: var(--r-text); }
+  .cf-faq__item { border: 1px solid var(--r-line); border-radius: 10px; background: var(--r-surface); padding: 10px 14px; }
+  .cf-faq__item summary { cursor: pointer; font-weight: 700; font-size: 13.5px; color: var(--r-text); }
+  .cf-faq__item p { margin: 8px 0 0; font-size: 13px; color: var(--r-muted); line-height: 1.55; }
+
+  .cf-creators { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+  .cf-creator-card {
+    display: grid; gap: 4px; padding: 12px 14px; border-radius: 11px;
+    border: 1px solid var(--r-line); background: var(--r-surface); text-decoration: none;
+    transition: border-color .15s ease;
+  }
+  .cf-creator-card:hover { border-color: var(--r-accent, #10b981); }
+  .cf-creator-card strong { font-size: 13.5px; color: var(--r-accent, #10b981); }
+  .cf-creator-card span { font-size: 12px; color: var(--r-text); line-height: 1.35; }
+  .cf-creator-card small { font-size: 11px; color: var(--r-muted); line-height: 1.35; }
+
+  .cf-optout {
+    padding: 14px 16px; border-radius: 12px;
+    border: 1px solid var(--r-line); background: var(--r-surface); font-size: 12.5px; line-height: 1.55;
+  }
+  .cf-optout strong { display: block; color: var(--r-text); margin-bottom: 4px; }
+  .cf-optout p { margin: 0; color: var(--r-muted); }
+  .cf-optout a { color: var(--r-accent, #10b981); font-weight: 700; text-decoration: none; }
+  .cf-optout a:hover { text-decoration: underline; }
+
+  .cf-pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-top: 12px; border-top: 1px solid var(--r-line); }
+  .cf-pager__btn {
+    display: grid; gap: 4px; padding: 14px 16px; border-radius: 12px;
+    border: 1px solid var(--r-line); background: var(--r-surface); text-decoration: none;
+    transition: border-color .15s ease;
+  }
+  .cf-pager__btn:hover { border-color: var(--r-accent, #10b981); }
+  .cf-pager__btn span { font: 600 11.5px/1.2 var(--r-mono, ui-monospace, monospace); color: var(--r-muted); }
+  .cf-pager__btn strong { font-size: 13.5px; color: var(--r-text); }
+  .cf-pager__btn.is-next { text-align: right; }
+
+  /* Right TOC */
+  .cf-toc__sticky {
+    position: sticky; top: 82px; display: grid; gap: 10px; padding: 14px;
+    border-radius: 12px; border: 1px solid var(--r-line); background: var(--r-surface);
+  }
+  .cf-toc__title { font: 700 11px/1.2 var(--r-mono, ui-monospace, monospace); text-transform: uppercase; letter-spacing: 0.06em; color: var(--r-muted); }
+  .cf-toc ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .cf-toc a {
+    display: block; font-size: 12px; color: var(--r-muted); text-decoration: none;
+    padding-left: 10px; border-left: 2px solid transparent; line-height: 1.35;
+  }
+  .cf-toc a:hover, .cf-toc a.is-active { color: var(--r-accent, #10b981); border-left-color: var(--r-accent, #10b981); font-weight: 700; }
+
+  @media (max-width: 1120px) {
+    .cf-layout { grid-template-columns: 240px minmax(0, 1fr); }
+    .cf-toc { display: none; }
+  }
+  @media (max-width: 820px) {
+    .cf-layout { grid-template-columns: 1fr; }
+    .cf-sidebar { position: static; max-height: none; }
+    .cf-pager { grid-template-columns: 1fr; }
+    .cf-steps li { grid-template-columns: 1fr; gap: 4px; }
+  }
+</style>
+
+<script>
+  // Instant sidebar search (shortcut /)
+  const searchInp = document.getElementById("cfDocSearch") as HTMLInputElement | null;
+  const docItems = Array.from(document.querySelectorAll<HTMLLIElement>("[data-doc-item]"));
+  searchInp?.addEventListener("input", () => {
+    const q = (searchInp.value || "").trim().toLowerCase();
+    docItems.forEach((li) => {
+      li.hidden = Boolean(q && !(li.dataset.docItem || "").includes(q));
+    });
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "/" && document.activeElement?.tagName !== "INPUT" && document.activeElement?.tagName !== "TEXTAREA") {
+      e.preventDefault();
+      searchInp?.focus();
+    }
+  });
+
+  // Copy section anchor link (#ancla)
+  document.querySelectorAll<HTMLButtonElement>("[data-copy-anchor]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const hash = btn.dataset.copyAnchor || "";
+      const url = `${window.location.origin}${window.location.pathname}${hash}`;
+      try {
+        await navigator.clipboard.writeText(url);
+        const prev = btn.textContent;
+        btn.textContent = "✓";
+        setTimeout(() => { btn.textContent = prev || "#"; }, 1400);
+      } catch {}
+    });
+  });
+
+  // Reading progress bar + Scroll-spy right TOC
+  const progFill = document.getElementById("cfProgressFill");
+  const updateProgress = () => {
+    const docH = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = docH > 0 ? Math.min(100, Math.max(0, (window.scrollY / docH) * 100)) : 0;
+    if (progFill) progFill.style.width = `${pct}%`;
+  };
+  window.addEventListener("scroll", updateProgress, { passive: true });
+  updateProgress();
+
+  const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-toc-link]"));
+  const sections = tocLinks
+    .map((a) => document.getElementById(a.dataset.tocLink || ""))
+    .filter((el): el is HTMLElement => Boolean(el));
+
+  if ("IntersectionObserver" in window && sections.length) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const ent of entries) {
+          if (ent.isIntersecting) {
+            tocLinks.forEach((a) => a.classList.toggle("is-active", a.dataset.tocLink === ent.target.id));
+          }
+        }
+      },
+      { rootMargin: "-18% 0px -68% 0px", threshold: 0.01 }
+    );
+    sections.forEach((s) => io.observe(s));
+  }
+
+  // Seamless ES <-> EN route sync when toggling header language selector
+  const cfPageEl = document.querySelector<HTMLElement>(".cf-page");
+  const cfLang = cfPageEl?.dataset.cfLang || "es";
+  const cfAlt = cfPageEl?.dataset.cfAlt || "";
+  document.addEventListener("muntru:i18n", (ev: Event) => {
+    const nextLang = (ev as CustomEvent<{ lang?: string }>)?.detail?.lang;
+    if (!nextLang || !cfAlt) return;
+    if (nextLang === "en" && cfLang === "es") window.location.href = cfAlt;
+    else if (nextLang === "es" && cfLang === "en") window.location.href = cfAlt;
+  });
+</script>

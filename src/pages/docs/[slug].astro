@@ -1,0 +1,29 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import ConfluenceDocsShell from "../../components/ConfluenceDocsShell.astro";
+import { DOC_MODULES, type DocModule } from "../../data/mmt-docs-modules";
+
+export function getStaticPaths() {
+  return DOC_MODULES.map((mod) => ({
+    params: { slug: mod.slug },
+    props: { mod },
+  }));
+}
+
+interface Props {
+  mod: DocModule;
+}
+
+const { mod } = Astro.props;
+const pageTitle = `Módulo ${mod.number}: ${mod.title} · MMT Docs`;
+const canonical = `https://docs.muntru.me/${mod.slug}/`;
+---
+
+<Layout
+  title={pageTitle}
+  description={mod.description}
+  canonical={canonical}
+  ogImage="https://muntru.me/og/default.png"
+>
+  <ConfluenceDocsShell activeModule={mod} />
+</Layout>

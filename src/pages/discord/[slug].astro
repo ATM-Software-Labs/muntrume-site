@@ -1,5 +1,5 @@
 ---
-import { ROUTES } from "../../lib/site-links";
+import { ROUTES, linkTo } from "../../lib/site-links";
 import Layout from "../../layouts/Layout.astro";
 import discordData from "../../data/discord-channels.json";
 
@@ -16,124 +16,458 @@ interface Props {
 
 const { channel } = Astro.props;
 const prefix = channel.type === "voice" ? "🔊" : "#";
-const title = `${prefix}${channel.name} · Discord · Muntrume Motorsport`;
+const idx = discordData.channels.findIndex((c) => c.slug === channel.slug);
+const prevChan = idx > 0 ? discordData.channels[idx - 1] : null;
+const nextChan = idx >= 0 && idx < discordData.channels.length - 1 ? discordData.channels[idx + 1] : null;
+
+const title = `${prefix}${channel.name} · Discord Docs · Muntrume Motorsport`;
 const description = channel.summaryEs;
 const canonical = `https://muntru.me/discord/${channel.slug}/`;
 const apiHref = `/api/discord/${channel.slug}.json`;
-const siblings = discordData.channels.filter((c) => c.categoryId === channel.categoryId && c.slug !== channel.slug);
 ---
 
 <Layout title={title} description={description} canonical={canonical}>
-  <section class="dcc-page">
-    <div class="r-wrap dcc-wrap">
-      <nav class="dcc-crumb" aria-label="Ruta de navegación">
-        <a href={ROUTES.home}>Inicio</a>
-        <span>/</span>
-        <a href="/discord/">Discord</a>
-        <span>/</span>
-        <span>{channel.categoryName}</span>
-        <span>/</span>
-        <strong>{prefix}{channel.name}</strong>
-      </nav>
-
-      <article class="dcc-card">
-        <div class="dcc-meta">
-          <span class="dcc-pill">{channel.categoryName}</span>
-          <span class="dcc-pill dcc-pill--muted">{channel.type === "voice" ? "CANAL DE VOZ" : "CANAL DE TEXTO"}</span>
+  <section class="dcf-page" data-chan-slug={channel.slug}>
+    <div class="dcf-layout">
+      <!-- COLUMNA IZQUIERDA: Árbol Confluence de los 15 canales -->
+      <aside class="dcf-sidebar" aria-label="Canales de Discord MMT">
+        <div class="dcf-space">
+          <span class="dcf-space__badge">DC</span>
+          <div>
+            <strong>Discord MMT</strong>
+            <span data-en="15 channels · 4 categories">15 canales · 4 categorías</span>
+          </div>
         </div>
-        <h1 class="dcc-title">{prefix}{channel.name}</h1>
-        <p class="dcc-lead" data-en={channel.summaryEn}>{channel.summaryEs}</p>
 
-        <div class="dcc-list-wrap">
-          <h2>Qué encontrarás en este canal</h2>
-          <ul class="dcc-list">
-            {channel.highlightsEs.map((item, idx) => (
-              <li data-en={channel.highlightsEn[idx] || item}>{item}</li>
+        <nav class="dcf-tree">
+          {discordData.categories.map((cat) => {
+            const list = discordData.channels.filter((c) => c.categoryId === cat.id);
+            return (
+              <details class="dcf-tree__group" open>
+                <summary>{cat.name}</summary>
+                <ul>
+                  {list.map((c) => {
+                    const active = c.slug === channel.slug;
+                    return (
+                      <li>
+                        <a href={linkTo.discordChannel(c.slug)} class={active ? "is-active" : ""} aria-current={active ? "page" : undefined}>
+                          <span class="dcf-tree__ico">{c.type === "voice" ? "🔊" : "#"}</span>
+                          <span>{c.name}</span>
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </details>
+            );
+          })}
+        </nav>
+
+        <div class="dcf-sidebar__links">
+          <a href="/docs/" data-en="MMT Mega-Guide →">Megaguía MMT →</a>
+          <a href={ROUTES.calendar} data-en="2027S1 Schedule →">Calendario 2027S1 →</a>
+          <a href={ROUTES.setups} data-en="2027S1 Setups →">Setups 2027S1 →</a>
+          <a href={ROUTES.overlay} data-en="60 Hz Overlay HUD →">Overlay HUD 60 Hz →</a>
+          <a href={ROUTES.endurance}>Endurance Planner →</a>
+          <a href={ROUTES.join} data-en="Join MMT →">Alta / Join →</a>
+        </div>
+      </aside>
+
+      <!-- COLUMNA CENTRAL: Documento Confluence del canal -->
+      <main class="dcf-main">
+        <nav class="dcf-crumb" aria-label="Ruta de documento">
+          <a href="/docs/">MMT Docs</a>
+          <span>/</span>
+          <a href={ROUTES.discord}>Discord</a>
+          <span>/</span>
+          <span>{channel.categoryName}</span>
+          <span>/</span>
+          <strong>{prefix}{channel.name}</strong>
+        </nav>
+
+        <header class="dcf-head">
+          <div class="dcf-pills">
+            <span class="dcf-pill is-accent">{channel.categoryName}</span>
+            <span class="dcf-pill" data-en={channel.type === "voice" ? "VOICE CHANNEL" : "TEXT CHANNEL"}>{channel.type === "voice" ? "CANAL DE VOZ" : "CANAL DE TEXTO"}</span>
+            <span class="dcf-pill">⏱ {channel.readMinutes} <span data-en="min read">min lectura</span></span>
+            <span class="dcf-pill" data-en="0 D1 reads">0 lecturas D1</span>
+          </div>
+          <h1>{prefix}{channel.name}</h1>
+          <p class="dcf-lead" data-en={channel.summaryEn}>{channel.summaryEs}</p>
+          <div class="dcf-head-actions">
+            <a href={discordData.inviteUrl} target="_blank" rel="noopener noreferrer" class="r-btn r-btn--primary" data-en="Open in Discord ↗">Abrir en Discord ↗</a>
+            <a href={channel.relatedUrl} class="r-btn r-btn--ghost" data-en={channel.relatedLabelEn}>{channel.relatedLabelEs}</a>
+            <a href={channel.docsLink} class="r-btn r-btn--ghost" data-en="Related Mega-Guide Module →">Módulo en Megaguía →</a>
+          </div>
+        </header>
+
+        <!-- Callout Confluence -->
+        <div class={`dcf-callout dcf-callout--${channel.calloutKind}`}>
+          <strong data-en={channel.calloutTitleEn}>{channel.calloutTitleEs}</strong>
+          <p data-en={channel.calloutBodyEn}>{channel.calloutBodyEs}</p>
+        </div>
+
+        <!-- 1. Propósito -->
+        <section id="proposito" class="dcf-sec">
+          <div class="dcf-sec__head">
+            <h2 data-en="Channel Purpose">Propósito del canal</h2>
+            <button type="button" class="dcf-anchor" data-copy-anchor="#proposito">#</button>
+          </div>
+          <p class="dcf-p" data-en={channel.purposeEn}>{channel.purposeEs}</p>
+        </section>
+
+        <!-- 2. Guía paso a paso -->
+        <section id="guia-paso-a-paso" class="dcf-sec">
+          <div class="dcf-sec__head">
+            <h2 data-en="Step-by-Step Usage Guide">Guía paso a paso</h2>
+            <button type="button" class="dcf-anchor" data-copy-anchor="#guia-paso-a-paso">#</button>
+          </div>
+          <ol class="dcf-steps">
+            {channel.stepsEs.map((st, i) => (
+              <li>
+                <span class="dcf-steps__n" data-en={`Step ${i + 1}`}>Paso {i + 1}</span>
+                <span data-en={channel.stepsEn[i] || st}>{st}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <!-- 3. Normas específicas -->
+        <section id="normas-de-uso" class="dcf-sec">
+          <div class="dcf-sec__head">
+            <h2 data-en="Channel Rules">Normas específicas de uso</h2>
+            <button type="button" class="dcf-anchor" data-copy-anchor="#normas-de-uso">#</button>
+          </div>
+          <ul class="dcf-rules">
+            {channel.rulesEs.map((rule, i) => (
+              <li data-en={channel.rulesEn[i] || rule}>{rule}</li>
             ))}
           </ul>
-        </div>
+        </section>
 
-        <div class="dcc-actions">
-          <a href={discordData.inviteUrl} target="_blank" rel="noopener noreferrer" class="r-btn r-btn--primary">Abrir en Discord ↗</a>
-          <a href={channel.relatedUrl} class="r-btn r-btn--ghost" data-en={channel.relatedLabelEn}>{channel.relatedLabelEs}</a>
-          <button type="button" class="r-btn r-btn--ghost" data-copy-url={canonical}>Copiar enlace directo</button>
-          <a href={apiHref} target="_blank" rel="noopener noreferrer" class="r-btn r-btn--ghost">Ver JSON API</a>
-        </div>
-      </article>
+        <!-- 4. Ejemplo práctico -->
+        <section id="ejemplo-practico" class="dcf-sec">
+          <div class="dcf-sec__head">
+            <h2 data-en="Practical Example">Ejemplo práctico</h2>
+            <button type="button" class="dcf-anchor" data-copy-anchor="#ejemplo-practico">#</button>
+          </div>
+          <pre class="dcf-example"><code data-en={channel.exampleEn}>{channel.exampleEs}</code></pre>
+        </section>
 
-      {siblings.length > 0 && (
-        <section class="dcc-rel" aria-label="Otros canales de la categoría">
-          <h2>Otros canales en {channel.categoryName}</h2>
-          <div class="dcc-rel__grid">
-            {siblings.map((s) => (
-              <a href={`/discord/${s.slug}/`} class="dcc-rel__item">
-                <span>{s.type === "voice" ? "🔊" : "#"} {s.name}</span>
-                <span aria-hidden="true">→</span>
-              </a>
+        <!-- 5. Checklist interactivo local (localStorage, 0 D1) -->
+        <section id="checklist" class="dcf-sec">
+          <div class="dcf-sec__head">
+            <h2 data-en="Interactive Checklist (Saved Locally)">Checklist interactivo</h2>
+            <span id="dcfChkCount" class="dcf-chk-count">0/{channel.checklistEs.length}</span>
+          </div>
+          <div class="dcf-chk-list">
+            {channel.checklistEs.map((item, i) => (
+              <label class="dcf-chk-item">
+                <input type="checkbox" data-chk-idx={i} />
+                <span data-en={channel.checklistEn[i] || item}>{item}</span>
+              </label>
             ))}
           </div>
         </section>
-      )}
+
+        <!-- 6. Documentos y Plantillas descargables (PDF + .md) -->
+        <section id="documentos-y-plantillas" class="dcf-sec dcf-docs-box">
+          <div class="dcf-sec__head">
+            <h2 data-en="Documents & Downloadable Templates">Documentos y Plantillas</h2>
+            <code class="dcf-doc-file">{channel.docFilename}</code>
+          </div>
+          <p class="dcf-p" data-en="Save a clean print-ready PDF document (without menus or sidebars) or download the Markdown (.md) guide/template directly in your browser (0 D1 reads).">
+            Guarda un documento PDF limpio listo para imprimir (sin menús ni barras laterales) o descarga la guía/plantilla oficial en formato Markdown (<code>.md</code>) generada al instante en tu navegador.
+          </p>
+          <div class="dcf-head-actions">
+            <button type="button" id="dcfPrintPdfBtn" class="r-btn r-btn--primary" data-en="Save / Print PDF">🖨 Guardar / Imprimir PDF</button>
+            <button type="button" id="dcfDownloadMdBtn" class="r-btn r-btn--ghost" data-en={`Download ${channel.docFilename}`}>⬇ Descargar {channel.docFilename}</button>
+            <a href={apiHref} target="_blank" rel="noopener noreferrer" class="r-btn r-btn--ghost" data-en="View JSON API">Ver JSON API</a>
+          </div>
+        </section>
+
+        <!-- Navegación inferior entre canales -->
+        <nav class="dcf-pager" aria-label="Navegación entre canales">
+          {prevChan ? (
+            <a href={linkTo.discordChannel(prevChan.slug)} class="dcf-pager__btn">
+              <span data-en="← Previous channel">← Canal anterior</span>
+              <strong>{prevChan.type === "voice" ? "🔊" : "#"} {prevChan.name}</strong>
+            </a>
+          ) : <div />}
+          {nextChan ? (
+            <a href={linkTo.discordChannel(nextChan.slug)} class="dcf-pager__btn is-next">
+              <span data-en="Next channel →">Siguiente canal →</span>
+              <strong>{nextChan.type === "voice" ? "🔊" : "#"} {nextChan.name}</strong>
+            </a>
+          ) : <div />}
+        </nav>
+      </main>
+
+      <!-- COLUMNA DERECHA: Índice anclado "En esta página" -->
+      <aside class="dcf-toc" aria-label="En esta página">
+        <div class="dcf-toc__sticky">
+          <span class="dcf-toc__title" data-en="On this page">En esta página</span>
+          <ul>
+            <li><a href="#proposito" data-en="Channel Purpose">Propósito del canal</a></li>
+            <li><a href="#guia-paso-a-paso" data-en="Step-by-Step Guide">Guía paso a paso</a></li>
+            <li><a href="#normas-de-uso" data-en="Channel Rules">Normas de uso</a></li>
+            <li><a href="#ejemplo-practico" data-en="Practical Example">Ejemplo práctico</a></li>
+            <li><a href="#checklist" data-en="Interactive Checklist">Checklist interactivo</a></li>
+            <li><a href="#documentos-y-plantillas" data-en="PDF & .md Templates">Documentos y Plantillas</a></li>
+          </ul>
+          <button type="button" class="r-btn r-btn--ghost" style="width:100%;font-size:12px;" data-copy-url={canonical} data-en="Copy direct link">Copiar enlace directo</button>
+        </div>
+      </aside>
     </div>
   </section>
 
-  <style>
-    .dcc-page { padding: clamp(92px, 10vw, 128px) 0 72px; min-height: calc(100vh - 180px); }
-    .dcc-wrap { max-width: 820px; display: grid; gap: 22px; }
-    .dcc-crumb { display: flex; flex-wrap: wrap; gap: 8px; font: 600 12px/1.2 var(--r-mono, ui-monospace, monospace); color: var(--r-muted); }
-    .dcc-crumb a { color: var(--r-muted); text-decoration: none; }
-    .dcc-crumb a:hover { color: var(--r-accent, #10b981); }
-    .dcc-crumb strong { color: var(--r-accent, #10b981); }
-    .dcc-card {
-      display: grid; gap: 16px; padding: 24px; border-radius: 16px;
+  <script id="dcfChannelJson" type="application/json" set:html={JSON.stringify(channel)}></script>
+
+  <style is:global>
+    .dcf-page { padding: clamp(86px, 9vw, 114px) 16px 72px; min-height: calc(100vh - 160px); }
+    .dcf-layout {
+      max-width: 1340px; margin: 0 auto;
+      display: grid; grid-template-columns: 256px minmax(0, 1fr) 216px; gap: 26px; align-items: start;
+    }
+
+    .dcf-sidebar {
+      position: sticky; top: 82px; max-height: calc(100vh - 98px); overflow-y: auto;
+      display: grid; gap: 14px; padding: 14px; border-radius: 14px;
       border: 1px solid var(--r-line); background: var(--r-surface);
     }
-    .dcc-meta { display: flex; flex-wrap: wrap; gap: 8px; }
-    .dcc-pill {
-      padding: 4px 10px; border-radius: 999px;
-      border: 1px solid color-mix(in srgb, var(--r-accent, #10b981) 40%, var(--r-line));
-      background: color-mix(in srgb, var(--r-accent, #10b981) 10%, var(--r-bg));
-      color: var(--r-accent, #10b981); font: 700 11px/1.2 var(--r-mono, ui-monospace, monospace);
+    .dcf-space { display: flex; align-items: center; gap: 10px; }
+    .dcf-space__badge {
+      width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center;
+      background: color-mix(in srgb, var(--r-accent, #10b981) 18%, var(--r-bg));
+      border: 1px solid color-mix(in srgb, var(--r-accent, #10b981) 45%, var(--r-line));
+      color: var(--r-accent, #10b981); font: 800 11px/1 var(--r-mono, ui-monospace, monospace);
     }
-    .dcc-pill--muted { border-color: var(--r-line); background: var(--r-bg); color: var(--r-muted); }
-    .dcc-title { margin: 0; font-size: clamp(26px, 4vw, 38px); font-weight: 800; color: var(--r-text); letter-spacing: -0.02em; font-family: var(--r-mono, ui-monospace, monospace); }
-    .dcc-lead { margin: 0; font-size: 15px; color: var(--r-muted); line-height: 1.55; }
-    .dcc-list-wrap h2 { margin: 0 0 8px; font-size: 14px; font-weight: 700; color: var(--r-text); }
-    .dcc-list { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13.5px; color: var(--r-muted); }
-    .dcc-actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 6px; }
-    .dcc-rel { display: grid; gap: 10px; }
-    .dcc-rel h2 { margin: 0; font-size: 14px; font-weight: 700; color: var(--r-muted); }
-    .dcc-rel__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
-    .dcc-rel__item {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 10px 12px; border-radius: 10px; border: 1px solid var(--r-line);
-      background: var(--r-surface); color: var(--r-text); text-decoration: none;
-      font: 600 12.5px/1.2 var(--r-mono, ui-monospace, monospace);
+    .dcf-space strong { display: block; font-size: 13.5px; color: var(--r-text); }
+    .dcf-space span { display: block; font-size: 11px; color: var(--r-muted); }
+
+    .dcf-tree { display: grid; gap: 10px; }
+    .dcf-tree__group summary {
+      cursor: pointer; font: 700 10.5px/1.2 var(--r-mono, ui-monospace, monospace);
+      text-transform: uppercase; letter-spacing: 0.06em; color: var(--r-muted); list-style: none;
     }
-    .dcc-rel__item:hover { border-color: var(--r-accent, #10b981); color: var(--r-accent, #10b981); }
+    .dcf-tree__group ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 2px; }
+    .dcf-tree__group a {
+      display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 8px;
+      text-decoration: none; font: 600 12px/1.3 var(--r-mono, ui-monospace, monospace); color: var(--r-muted);
+    }
+    .dcf-tree__group a:hover { background: var(--r-bg); color: var(--r-text); }
+    .dcf-tree__group a.is-active {
+      background: color-mix(in srgb, var(--r-accent, #10b981) 14%, var(--r-bg));
+      color: var(--r-accent, #10b981); font-weight: 700;
+    }
+    .dcf-tree__ico { opacity: 0.85; }
+    .dcf-sidebar__links { display: grid; gap: 4px; padding-top: 10px; border-top: 1px solid var(--r-line); }
+    .dcf-sidebar__links a { font-size: 12px; color: var(--r-text); text-decoration: none; padding: 4px 6px; border-radius: 6px; }
+    .dcf-sidebar__links a:hover { background: var(--r-bg); color: var(--r-accent, #10b981); }
+
+    .dcf-main { display: grid; gap: 22px; min-width: 0; }
+    .dcf-crumb { display: flex; flex-wrap: wrap; gap: 8px; font: 600 12px/1.2 var(--r-mono, ui-monospace, monospace); color: var(--r-muted); }
+    .dcf-crumb a { color: var(--r-muted); text-decoration: none; }
+    .dcf-crumb a:hover { color: var(--r-accent, #10b981); }
+    .dcf-crumb strong { color: var(--r-accent, #10b981); }
+
+    .dcf-head { display: grid; gap: 10px; border-bottom: 1px solid var(--r-line); padding-bottom: 18px; }
+    .dcf-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .dcf-pill {
+      padding: 3px 9px; border-radius: 999px; font: 700 10.5px/1.2 var(--r-mono, ui-monospace, monospace);
+      border: 1px solid var(--r-line); background: var(--r-surface); color: var(--r-muted);
+    }
+    .dcf-pill.is-accent { color: var(--r-accent, #10b981); border-color: color-mix(in srgb, var(--r-accent, #10b981) 40%, var(--r-line)); }
+    .dcf-head h1 { margin: 0; font: 800 clamp(26px, 3.6vw, 38px)/1.15 var(--r-mono, ui-monospace, monospace); color: var(--r-text); }
+    .dcf-lead { margin: 0; font-size: 15px; color: var(--r-muted); line-height: 1.6; }
+    .dcf-head-actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
+
+    .dcf-callout {
+      padding: 13px 15px; border-radius: 11px; border: 1px solid var(--r-line); border-left-width: 4px;
+      font-size: 13px; line-height: 1.55;
+    }
+    .dcf-callout strong { display: block; margin-bottom: 3px; font-size: 13.5px; }
+    .dcf-callout p { margin: 0; color: var(--r-muted); }
+    .dcf-callout--info { border-left-color: #38bdf8; background: rgba(56, 189, 248, 0.07); }
+    .dcf-callout--info strong { color: #38bdf8; }
+    .dcf-callout--tip { border-left-color: #10b981; background: rgba(16, 185, 129, 0.07); }
+    .dcf-callout--tip strong { color: #34d399; }
+    .dcf-callout--rule { border-left-color: #ef4444; background: rgba(239, 68, 68, 0.08); }
+    .dcf-callout--rule strong { color: #f87171; }
+
+    .dcf-sec { display: grid; gap: 10px; scroll-margin-top: 86px; }
+    .dcf-sec__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--r-line); padding-bottom: 6px; }
+    .dcf-sec__head h2 { margin: 0; font-size: 19px; font-weight: 800; color: var(--r-text); }
+    .dcf-anchor {
+      border: 1px solid var(--r-line); background: var(--r-surface); color: var(--r-muted);
+      border-radius: 6px; padding: 3px 8px; font: 700 12px/1 var(--r-mono, ui-monospace, monospace); cursor: pointer;
+    }
+    .dcf-anchor:hover { border-color: var(--r-accent, #10b981); color: var(--r-accent, #10b981); }
+    .dcf-p { margin: 0; font-size: 14px; color: var(--r-muted); line-height: 1.65; }
+
+    .dcf-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    .dcf-steps li {
+      display: grid; grid-template-columns: 72px 1fr; gap: 10px; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--r-line); background: var(--r-surface); font-size: 13.5px; color: var(--r-text); line-height: 1.5;
+    }
+    .dcf-steps__n { font: 800 11px/1.2 var(--r-mono, ui-monospace, monospace); color: var(--r-accent, #10b981); text-transform: uppercase; }
+
+    .dcf-rules { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13.5px; color: var(--r-muted); line-height: 1.55; }
+    .dcf-example {
+      margin: 0; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--r-line);
+      background: var(--r-surface); overflow-x: auto; white-space: pre-wrap;
+      font: 600 12.5px/1.5 var(--r-mono, ui-monospace, monospace); color: var(--r-accent, #10b981);
+    }
+
+    .dcf-chk-count { font: 700 12px/1 var(--r-mono, ui-monospace, monospace); color: var(--r-accent, #10b981); }
+    .dcf-chk-list { display: grid; gap: 8px; }
+    .dcf-chk-item {
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--r-line); background: var(--r-surface); cursor: pointer; font-size: 13.5px; color: var(--r-text);
+    }
+    .dcf-chk-item input { accent-color: var(--r-accent, #10b981); width: 16px; height: 16px; }
+
+    .dcf-docs-box {
+      padding: 16px 18px; border-radius: 14px;
+      border: 1px solid color-mix(in srgb, var(--r-accent, #10b981) 35%, var(--r-line));
+      background: var(--r-surface);
+    }
+    .dcf-doc-file { font: 700 11.5px/1 var(--r-mono, ui-monospace, monospace); color: var(--r-accent, #10b981); }
+
+    .dcf-pager { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-top: 12px; border-top: 1px solid var(--r-line); }
+    .dcf-pager__btn {
+      display: grid; gap: 4px; padding: 12px 14px; border-radius: 11px;
+      border: 1px solid var(--r-line); background: var(--r-surface); text-decoration: none;
+    }
+    .dcf-pager__btn:hover { border-color: var(--r-accent, #10b981); }
+    .dcf-pager__btn span { font: 600 11px/1.2 var(--r-mono, ui-monospace, monospace); color: var(--r-muted); }
+    .dcf-pager__btn strong { font: 700 13px/1.2 var(--r-mono, ui-monospace, monospace); color: var(--r-text); }
+    .dcf-pager__btn.is-next { text-align: right; }
+
+    .dcf-toc__sticky {
+      position: sticky; top: 82px; display: grid; gap: 10px; padding: 14px;
+      border-radius: 12px; border: 1px solid var(--r-line); background: var(--r-surface);
+    }
+    .dcf-toc__title { font: 700 11px/1.2 var(--r-mono, ui-monospace, monospace); text-transform: uppercase; color: var(--r-muted); }
+    .dcf-toc ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+    .dcf-toc a { font-size: 12px; color: var(--r-muted); text-decoration: none; }
+    .dcf-toc a:hover { color: var(--r-accent, #10b981); }
+
+    @media (max-width: 1100px) {
+      .dcf-layout { grid-template-columns: 240px minmax(0, 1fr); }
+      .dcf-toc { display: none; }
+    }
+    @media (max-width: 820px) {
+      .dcf-layout { grid-template-columns: 1fr; }
+      .dcf-sidebar { position: static; max-height: none; }
+      .dcf-pager { grid-template-columns: 1fr; }
+    }
+
+    /* Hoja limpia @media print para exportar como PDF oficial MMT */
+    @media print {
+      header.site-header, footer.mmt-footer, .dcf-sidebar, .dcf-toc, .dcf-head-actions, .dcf-pager, .dcf-anchor { display: none !important; }
+      body, .dcf-page { background: #ffffff !important; color: #0f172a !important; padding: 0 !important; }
+      .dcf-layout { display: block !important; max-width: 100% !important; }
+      .dcf-main, .dcf-p, .dcf-lead, .dcf-rules, .dcf-steps li, .dcf-chk-item { color: #0f172a !important; background: #ffffff !important; border-color: #cbd5e1 !important; }
+      .dcf-docs-box { border: 1px solid #cbd5e1 !important; background: #f8fafc !important; }
+    }
   </style>
 
   <script>
-    document.querySelectorAll<HTMLButtonElement>("[data-copy-url]").forEach((btn) => {
+    const chanData = JSON.parse(document.getElementById("dcfChannelJson")?.textContent || "{}");
+    const slug = chanData.slug || "channel";
+    const storageKey = `mmt_discord_chk_${slug}`;
+
+    // Local interactive checklist (0 D1 reads)
+    const chkInputs = Array.from(document.querySelectorAll<HTMLInputElement>("[data-chk-idx]"));
+    const chkCountEl = document.getElementById("dcfChkCount");
+    const updateChkCount = () => {
+      const done = chkInputs.filter((c) => c.checked).length;
+      if (chkCountEl) chkCountEl.textContent = `${done}/${chkInputs.length}`;
+    };
+    try {
+      const saved: boolean[] = JSON.parse(localStorage.getItem(storageKey) || "[]");
+      chkInputs.forEach((inp, i) => { if (saved[i]) inp.checked = true; });
+    } catch {}
+    updateChkCount();
+    chkInputs.forEach((inp) => {
+      inp.addEventListener("change", () => {
+        try { localStorage.setItem(storageKey, JSON.stringify(chkInputs.map((c) => c.checked))); } catch {}
+        updateChkCount();
+      });
+    });
+
+    // Copy anchor / direct link
+    document.querySelectorAll<HTMLButtonElement>("[data-copy-anchor],[data-copy-url]").forEach((btn) => {
       btn.addEventListener("click", async () => {
-        const url = btn.dataset.copyUrl || window.location.href;
+        const url = btn.dataset.copyUrl || `${window.location.origin}${window.location.pathname}${btn.dataset.copyAnchor || ""}`;
         try {
           await navigator.clipboard.writeText(url);
           const prev = btn.textContent;
-          btn.textContent = "Enlace copiado";
-          setTimeout(() => { btn.textContent = prev || "Copiar enlace directo"; }, 1800);
+          btn.textContent = btn.dataset.copyAnchor ? "✓" : "Enlace copiado";
+          setTimeout(() => { btn.textContent = prev || "#"; }, 1600);
         } catch {}
       });
     });
 
-    const syncChanLang = () => {
+    // Print / Save PDF
+    document.getElementById("dcfPrintPdfBtn")?.addEventListener("click", () => window.print());
+
+    // Download Markdown (.md) template in active language (ES / EN)
+    document.getElementById("dcfDownloadMdBtn")?.addEventListener("click", () => {
       const isEn = document.documentElement.lang === "en";
-      document.querySelectorAll<HTMLElement>("[data-en]").forEach((el) => {
+      const prefix = chanData.type === "voice" ? "🔊" : "#";
+      const steps = (isEn ? chanData.stepsEn : chanData.stepsEs) || [];
+      const rules = (isEn ? chanData.rulesEn : chanData.rulesEs) || [];
+      const chks = (isEn ? chanData.checklistEn : chanData.checklistEs) || [];
+      const md = [
+        `# Muntrume Motorsport (MMT) — ${prefix}${chanData.name}`,
+        "",
+        `> **${isEn ? "Category" : "Categoría"}:** ${chanData.categoryName} | **URL:** https://muntru.me/discord/${chanData.slug}/`,
+        "",
+        `## ${isEn ? "Purpose" : "Propósito"}`,
+        isEn ? chanData.purposeEn : chanData.purposeEs,
+        "",
+        `## ${isEn ? "Step-by-Step Guide" : "Guía paso a paso"}`,
+        ...steps.map((s: string, i: number) => `${i + 1}. ${s}`),
+        "",
+        `## ${isEn ? "Channel Rules" : "Normas específicas"}`,
+        ...rules.map((r: string) => `- ${r}`),
+        "",
+        `## ${isEn ? "Practical Example" : "Ejemplo práctico"}`,
+        "```text",
+        isEn ? chanData.exampleEn : chanData.exampleEs,
+        "```",
+        "",
+        `## ${isEn ? "Checklist" : "Checklist"}`,
+        ...chks.map((c: string) => `- [ ] ${c}`),
+        "",
+        `---`,
+        isEn
+          ? "Independent community documentation · Muntrume Motorsport (MMT) · Not affiliated with iRacing.com Motorsport Simulations, Inc."
+          : "Documentación comunitaria independiente · Muntrume Motorsport (MMT) · Sin afiliación oficial con iRacing.com Motorsport Simulations, Inc.",
+      ].join("\n");
+
+      const blob = new Blob(["\uFEFF" + md], { type: "text/markdown;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = chanData.docFilename || `MMT_${slug}.md`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    // Live ES / EN sync
+    const syncLang = () => {
+      const isEn = document.documentElement.lang === "en";
+      document.querySelectorAll<HTMLElement>(".dcf-page [data-en]").forEach((el) => {
         if (!el.dataset.es) el.dataset.es = el.textContent || "";
         el.textContent = isEn ? (el.dataset.en || el.dataset.es) : el.dataset.es;
       });
     };
-    syncChanLang();
-    document.addEventListener("muntru:i18n", syncChanLang);
+    syncLang();
+    document.addEventListener("muntru:i18n", syncLang);
   </script>
 </Layout>
