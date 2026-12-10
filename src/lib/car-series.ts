@@ -5,7 +5,7 @@
  */
 
 import type { CarMetadata } from '../../desktop/src/cars/catalog';
-import schedule from '../../desktop/src/season_schedule_2026_s4.json';
+import schedule from '../../desktop/src/season_schedule_2027_s1.json';
 import seriesLogosData from '../data/iracing-series-logos.json';
 
 export interface CarOfficialSeries {

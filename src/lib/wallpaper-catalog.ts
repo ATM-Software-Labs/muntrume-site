@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { CAR_CATALOG_LIST, type CarMetadata } from "../../desktop/src/cars/catalog";
-import schedule from "../../desktop/src/season_schedule_2026_s4.json";
+import schedule from "../../desktop/src/season_schedule_2027_s1.json";
 import manifestData from "../data/wallpaper-manifest.json";
 import { getCarOfficialSeries } from "./car-series";
 import {

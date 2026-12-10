@@ -1,19 +1,16 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import schedule from "../../desktop/src/season_schedule_2026_s4.json";
+import schedule from "../../desktop/src/season_schedule_2027_s1.json";
 import catalog from "../../public/assets/data/catalog_index.json";
 import { TAX_PROFILES } from "../lib/iracing-store-planner";
 import { buildTrackHistoricalCatalog } from "../data/iracing-track-roi";
 
-const SEASON_START_MS = Date.UTC(2026, 8, 15);
+const SEASON_START_MS = Date.UTC(2026, 11, 15);
 const buildWeek = Math.max(1, Math.min(12, Math.floor((Date.now() - SEASON_START_MS) / 604_800_000) + 1));
 
 const CAT_LABELS: Record<string, string> = {
   "SPORTS CAR": "Sports Car",
   "FORMULA CAR": "Formula Car",
-  "OVAL": "Oval",
-  "DIRT OVAL": "Dirt Oval",
-  "DIRT ROAD": "Dirt Road",
 };
 
 const TIER_ORDER: Record<string, number> = {
@@ -226,7 +223,7 @@ function buildGarageHref(carIds: string[], trackQ: string): string {
 
 const cleanSeries = schedule.series
   .map((s) => {
-    const cleanName = s.name.replace(/\s*-?\s*2026 Season.*$/i, "").trim();
+    const cleanName = s.name.replace(/\s*-?\s*202[67] Season.*$/i, "").trim();
     const cat = s.category || "SPORTS CAR";
     const tier = s.tier || "DClass";
     const fixed = isFixedSeries(cleanName);
@@ -277,7 +274,7 @@ const canonical = "https://muntru.me/calendar/";
     <div class="r-wrap">
       <header class="cal-head">
         <div>
-          <p class="r-kicker">2026 SEASON 4 · <span id="calLiveWeek">SEMANA {buildWeek}</span></p>
+          <p class="r-kicker">2027 SEASON 1 (INICIO 15 DIC) · <span id="calLiveWeek">SEMANA {buildWeek}</span> <span id="calEuNodeBadge" hidden style="margin-left:6px;padding:2px 7px;border-radius:999px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.45);color:#34d399;font-size:10px;letter-spacing:.06em;">🇪🇺 NODO EU · CIRCUITOS EUROPEOS RESALTADOS</span></p>
           <h1 id="calPageTitle" class="r-h1">Calendario iRacing</h1>
         </div>
         <div class="cal-head-meta">
@@ -716,8 +713,26 @@ const canonical = "https://muntru.me/calendar/";
       const resetBtn = document.getElementById("btnReset");
       const liveWeekEl = document.getElementById("calLiveWeek");
 
-      const week = Math.max(1, Math.min(12, Math.floor((Date.now() - Date.UTC(2026, 8, 15)) / 604800000) + 1));
-      if (liveWeekEl) liveWeekEl.textContent = "SEMANA " + week;
+      const week = Math.max(1, Math.min(12, Math.floor((Date.now() - Date.UTC(2026, 11, 15)) / 604800000) + 1));
+      if (liveWeekEl) liveWeekEl.textContent = Date.now() < Date.UTC(2026, 11, 15) ? "SEMANA 1 (PRÓXIMA · 15 DIC)" : "SEMANA " + week;
+
+      const isEuNode = window.location.hostname === "eu.muntru.me" || window.location.hostname.endsWith(".amplify.app");
+      const euBadge = document.getElementById("calEuNodeBadge");
+      if (isEuNode) {
+        if (euBadge) euBadge.hidden = false;
+        const euRx = /monza|spa|francorchamps|n[uü]rburgring|nordschleife|paul ricard|silverstone|barcelona|catalunya|imola|red bull ring|hungaroring|zandvoort|zolder|mugello|misano|brands hatch|donington|oulton|le mans|algarve|portim|arag[oó]n|jerez|navarra|hockenheim|oschersleben|snetterton|thruxton|knockhill|cadwell|rudskogen|l[eé]denon/i;
+        cards.forEach((card) => {
+          card.querySelectorAll("[data-track]").forEach((li) => {
+            const tr = li.dataset.track || "";
+            if (euRx.test(tr)) {
+              li.style.borderColor = "rgba(16, 185, 129, 0.45)";
+              li.style.background = "rgba(16, 185, 129, 0.08)";
+              const trEl = li.querySelector(".cal-week__track");
+              if (trEl && !trEl.textContent.includes("🇪🇺")) trEl.textContent = "🇪🇺 " + trEl.textContent;
+            }
+          });
+        });
+      }
 
       const FAV_KEY = "mmt_cal_favs_v1";
       let favs = new Set();

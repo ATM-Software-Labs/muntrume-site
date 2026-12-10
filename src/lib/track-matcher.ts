@@ -3,7 +3,7 @@ import path from "node:path";
 import tracksData from "../data/iracing-tracks.json";
 import seriesLogosData from "../data/iracing-series-logos.json";
 import catalogIndex from "../../public/assets/data/catalog_index.json";
-import schedule from "../../desktop/src/season_schedule_2026_s4.json";
+import schedule from "../../desktop/src/season_schedule_2027_s1.json";
 import { CAR_CATALOG_LIST } from "../../desktop/src/cars/catalog";
 import { OFFICIAL_BRAND_PATHS } from "../../desktop/src/cars/brand-icons";
 

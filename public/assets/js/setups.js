@@ -1740,7 +1740,7 @@ async function loadCatalog() {
 
   // Cargar SOLO el índice ligero de 24 KB (en vez de 42.654 objetos en RAM)
   try {
-    const idxRes = await fetch("/assets/data/catalog_index.json?v=26s4.mmt1");
+    const idxRes = await fetch("/assets/data/catalog_index.json?v=27s1.mmt1");
     if (idxRes.ok) {
       const idxData = await idxRes.json();
       totalVaultSetupsCount = idxData.total_setups || 0;
@@ -1780,12 +1780,12 @@ async function ensureScopeLoadedAndApplyFilters() {
   if (selectedCar) {
     const carSlug = safeCarChunkSlug(selectedCar);
     targetScope = `car:${carSlug}`;
-    fetchUrl = `/assets/data/catalog_by_car/${carSlug}.json?v=26s4.mmt1`;
+    fetchUrl = `/assets/data/catalog_by_car/${carSlug}.json?v=27s1.mmt1`;
   } else if (selectedSeason || selectedWeek || selectedCircuit || query || document.getElementById("catPill-nec")?.classList.contains("is-on")) {
-    const sn = selectedSeason || "26S4";
+    const sn = selectedSeason || "27S1";
     const snSlug = safeCarChunkSlug(sn);
     targetScope = `season:${snSlug}`;
-    fetchUrl = `/assets/data/catalog_by_season/${snSlug}.json?v=26s4.mmt1`;
+    fetchUrl = `/assets/data/catalog_by_season/${snSlug}.json?v=27s1.mmt1`;
   }
 
   if (targetScope !== activeLoadedScopeKey) {
