@@ -1303,6 +1303,7 @@ fn apply_overlay_edit_state(app: &AppHandle, editing: bool) {
         if !window.is_visible().unwrap_or(false) {
             continue;
         }
+        let _ = window.set_always_on_top(true);
         if editing {
             let _ = window.set_focusable(true);
             let _ = window.set_ignore_cursor_events(false);
@@ -1311,6 +1312,7 @@ fn apply_overlay_edit_state(app: &AppHandle, editing: bool) {
             let _ = window.set_ignore_cursor_events(true);
             let _ = window.set_focusable(false);
         }
+        let _ = window.set_always_on_top(true);
         let _ = window.emit("mmt-overlay-edit", editing);
     }
     let _ = app.emit_to("main", "mmt-overlay-edit", editing);
@@ -1429,6 +1431,7 @@ fn set_hide_off_track(enabled: bool) {
 fn reveal_overlay(window: &tauri::WebviewWindow) {
     OVERLAY_REVEALED.store(true, Ordering::Release);
     let _ = window.unminimize();
+    let _ = window.set_always_on_top(true);
     let editing = OVERLAY_EDITING.load(Ordering::Relaxed);
     if editing {
         let _ = window.set_focusable(true);
@@ -1440,6 +1443,7 @@ fn reveal_overlay(window: &tauri::WebviewWindow) {
         let _ = window.set_ignore_cursor_events(true);
         let _ = window.set_focusable(false);
     }
+    let _ = window.set_always_on_top(true);
     let _ = window.emit("mmt-overlay-repaint", ());
 }
 
