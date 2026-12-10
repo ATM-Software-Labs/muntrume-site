@@ -44,6 +44,30 @@ export const ENGLISH_CREATORS: CreatorCredit[] = [
     url: "https://www.youtube.com/results?search_query=Dan+Suzuki+iRacing",
     note: "Practical guides on hardware tuning, performance settings and endurance racing.",
   },
+  {
+    name: "Driver61 (Scott Mansell)",
+    focus: "Braking technique, cornering physics, vision and racecraft fundamentals",
+    url: "https://www.youtube.com/results?search_query=Driver61+iRacing",
+    note: "Structured coaching lessons connecting real-world driving physics directly to simracing.",
+  },
+  {
+    name: "Sampsoid",
+    focus: "iRacing beginner guides, graphics tuning, FOV and telemetry walkthroughs",
+    url: "https://www.youtube.com/results?search_query=Sampsoid+iRacing",
+    note: "Clear step-by-step setup tutorials for iRacing configuration and track learning.",
+  },
+  {
+    name: "Garage 61 (Free Telemetry)",
+    focus: "Lap comparison, braking traces, real fuel usage and team setup sharing",
+    url: "https://garage61.net/",
+    note: "Free telemetry platform used by Muntrume Motorsport to review laps and fuel consumption.",
+  },
+  {
+    name: "iRacing Official Sporting Code",
+    focus: "Official rules on protests, blue flags, starts, restarts and driver conduct",
+    url: "https://www.iracing.com/iracing-official-sporting-code/",
+    note: "Essential official reference every driver should read before ranked or endurance races.",
+  },
 ];
 
 export const DOC_MODULES_EN: EnDocModule[] = [
@@ -175,6 +199,23 @@ export const DOC_MODULES_EN: EnDocModule[] = [
             body: "Cranking FOV up to 85°–95° on a single 27-inch monitor to 'see more' — it destroys depth perception and causes inconsistent braking.",
           },
         ],
+      },
+      {
+        id: "fov-braking-finetune",
+        title: "Fine-Tuning FOV, Seating Position & Braking (Trail Braking & Load Cell)",
+        paragraphs: [
+          "Once your mathematical FOV is locked in, adjust only the cockpit camera position (Ctrl+F12 in replay → Save Car) so you can see the apex and shift lights cleanly without distorting speed perception.",
+          "Under braking, the biggest gain in both pace and safety comes from trail braking: reach peak pressure (75%–85% in GT3 without triggering heavy ABS) in a straight line, then bleed off pressure smoothly as you turn toward the apex. On Load Cell pedals, set Brake Force Factor to 0.00 in iRacing for a 100% linear curve.",
+        ],
+        table: {
+          headers: ["Setting", "Recommended Value", "Practical Goal"],
+          rows: [
+            ["Brake Force Factor (Load Cell)", "0.00 (linear)", "Build muscle memory by real pedal pressure"],
+            ["Brake Force Factor (Potentiometer)", "1.60 – 2.00", "Better modulation near the locking threshold"],
+            ["GT3 Peak Brake Pressure", "75% – 85% max", "Avoid aggressive ABS intervention and tire overheating"],
+            ["Cockpit Camera (Ctrl+F12)", "X/Z seat offset only", "Clear dash & apex view without breaking FOV"],
+          ],
+        },
       },
     ],
   },
@@ -312,6 +353,22 @@ export const DOC_MODULES_EN: EnDocModule[] = [
           },
         ],
       },
+      {
+        id: "fuel-stints-consistency",
+        title: "Fuel Calculation, Stint Windows & Pace Consistency",
+        paragraphs: [
+          "At Muntrume Motorsport we never grid with razor-thin fuel: calculate Estimated Laps = ceil(Race Duration / Leader Lap Time) and always add +1.0 to +1.5 safety laps to cover formation laps, traffic, or pace swings.",
+          "For race pace, running 0.3s off your qualifying best with lap-to-lap variance under ±0.35s consistently beats setting a purple lap followed by an off-track (1x) or spin. Plan full pit windows in /endurance/ before race day.",
+        ],
+        table: {
+          headers: ["Session Type", "Fuel Margin", "Consistency Target"],
+          rows: [
+            ["Sprint (20–45 min)", "Real burn × laps + 1.0 lap", "Variance < ±0.40s/lap with zero 1x"],
+            ["Endurance (6h–24h)", "Usable tank (max − 1.5 L) + margin", "Full stint without overheating tires"],
+            ["Wet / Changing Track", "+1.5 extra laps for variable pace", "Prioritize traction and 0 incidents"],
+          ],
+        },
+      },
     ],
   },
   {
@@ -353,6 +410,23 @@ export const DOC_MODULES_EN: EnDocModule[] = [
             body: "Enable only essential modules (Relative, Standings, Fuel, Inputs) in Borderless Windowed mode. Preview and configure layouts at /overlay/.",
           },
         ],
+      },
+      {
+        id: "sto-folder-organization",
+        title: "Organizing .sto Folders & Files Without Overwriting Originals",
+        paragraphs: [
+          "Keeping setups separated in dedicated subfolders prevents grid mistakes and guarantees you never overwrite a working baseline. iRacing automatically scans subfolders inside Documents\\iRacing\\setups\\<car>\\.",
+          "At Muntrume Motorsport we separate original baselines from team variants (`MMT by Muntrume\\`) and shared team mirrors (`Garage 61 - Muntrume Motorsport\\`), using clear suffixes so every file is readable at a glance: `_Q` (qualifying), `_R` (race), `_END` (endurance), `_SAFE` (more stable), and `_W` (wet).",
+        ],
+        table: {
+          headers: ["Folder / Suffix", "Recommended Use", "Safety Rule"],
+          rows: [
+            ["MMT by Muntrume\\27S1\\", "Active season team setups", "Never overwrite original baseline files"],
+            ["Garage 61 - Muntrume Motorsport\\", "Shared team mirror folder", "Non-destructive sync via MMT Sync"],
+            ["_Q / _R / _END", "Qualifying, Sprint Race & Endurance", "Always verify fuel before gridding"],
+            ["_SAFE / _W", "Stable variant & wet configuration", "Ideal for cold track, traffic, or rain"],
+          ],
+        },
       },
     ],
   },

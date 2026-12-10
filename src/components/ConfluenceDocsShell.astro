@@ -57,12 +57,14 @@ const LEVEL_CLASS: Record<string, string> = {
     <aside class="cf-sidebar" aria-label={isEn ? "MMT Documentation Tree" : "Árbol de documentación MMT"}>
       <div class="cf-sidebar__top">
         <div class="cf-space">
-          <span class="cf-space__badge">MMT</span>
+          <a href={docHref()} class="cf-space__logo" aria-label="Muntrume Motorsport · MMT Docs">
+            <img src="/assets/img/logo-64.webp" width="32" height="32" alt="Muntrume Motorsport" loading="eager" decoding="async" />
+          </a>
           <div style="flex:1;min-width:0;">
             <strong>MMT Docs</strong>
             <span>{isEn ? "Driver Mega-Guide EN" : "Megaguía Pilotos ES"}</span>
           </div>
-          <a href={altLangHref} class="cf-lang-pill" title={isEn ? "Cambiar a Español" : "Switch to English"}>{isEn ? "ES" : "EN"}</a>
+          <a href={altLangHref} class="cf-lang-pill" data-cf-switch-lang={isEn ? "es" : "en"} title={isEn ? "Cambiar a Español" : "Switch to English"}>{isEn ? "ES" : "EN"}</a>
         </div>
         <label class="cf-search">
           <span class="sr-only">{isEn ? "Search guide" : "Buscar en la guía"}</span>
@@ -140,7 +142,7 @@ const LEVEL_CLASS: Record<string, string> = {
           <section id={sec.id} class="cf-sec">
             <div class="cf-sec__head">
               <h2>{sec.title}</h2>
-              <button type="button" class="cf-anchor-btn" data-copy-anchor={`#${sec.id}`} title="Copiar enlace a esta sección" aria-label={`Copiar enlace a ${sec.title}`}>#</button>
+              <button type="button" class="cf-anchor-btn" data-copy-anchor={`#${sec.id}`} title={isEn ? "Copy link to this section" : "Copiar enlace a esta sección"} aria-label={isEn ? `Copy link to ${sec.title}` : `Copiar enlace a ${sec.title}`}>#</button>
             </div>
 
             {sec.paragraphs.map((p) => <p class="cf-p">{p}</p>)}
@@ -376,12 +378,12 @@ const LEVEL_CLASS: Record<string, string> = {
     border: 1px solid var(--r-line); background: var(--r-surface);
   }
   .cf-space { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-  .cf-space__badge {
-    width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center;
-    background: color-mix(in srgb, var(--r-accent, #10b981) 18%, var(--r-bg));
-    border: 1px solid color-mix(in srgb, var(--r-accent, #10b981) 45%, var(--r-line));
-    color: var(--r-accent, #10b981); font: 800 11px/1 var(--r-mono, ui-monospace, monospace);
+  .cf-space__logo {
+    width: 34px; height: 34px; flex: 0 0 34px; border-radius: 8px; overflow: hidden;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--r-bg); border: 1px solid var(--r-line);
   }
+  .cf-space__logo img { width: 32px; height: 32px; object-fit: contain; display: block; border-radius: 6px; }
   .cf-space strong { display: block; font-size: 13.5px; color: var(--r-text); line-height: 1.2; }
   .cf-space span { display: block; font-size: 11px; color: var(--r-muted); }
   .cf-lang-pill {
@@ -620,10 +622,21 @@ const LEVEL_CLASS: Record<string, string> = {
     sections.forEach((s) => io.observe(s));
   }
 
-  // Seamless ES <-> EN route sync when toggling header language selector
+  // Seamless ES <-> EN route sync when toggling header or sidebar language selector
   const cfPageEl = document.querySelector<HTMLElement>(".cf-page");
   const cfLang = cfPageEl?.dataset.cfLang || "es";
   const cfAlt = cfPageEl?.dataset.cfAlt || "";
+  document.querySelectorAll<HTMLAnchorElement>("[data-cf-switch-lang]").forEach((lnk) => {
+    lnk.addEventListener("click", () => {
+      const targetLang = lnk.dataset.cfSwitchLang;
+      if (targetLang === "es" || targetLang === "en") {
+        try {
+          localStorage.setItem("muntrume_lang", targetLang);
+          localStorage.setItem("mm_lang", targetLang);
+        } catch {}
+      }
+    });
+  });
   document.addEventListener("muntru:i18n", (ev: Event) => {
     const nextLang = (ev as CustomEvent<{ lang?: string }>)?.detail?.lang;
     if (!nextLang || !cfAlt) return;

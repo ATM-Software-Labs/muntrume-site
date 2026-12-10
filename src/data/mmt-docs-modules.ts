@@ -69,6 +69,30 @@ export const SPANISH_CREATORS: CreatorCredit[] = [
     url: "https://www.youtube.com/results?search_query=Digiprost+iRacing",
     note: "Referencia técnica en ajuste de periféricos, FFB y rendimiento.",
   },
+  {
+    name: "SimracingCoach",
+    focus: "Guías técnicas en español sobre frenada, FFB, telemetría y setups",
+    url: "https://www.youtube.com/results?search_query=SimracingCoach+iRacing",
+    note: "Explicaciones paso a paso orientadas a mejorar consistencia y técnica.",
+  },
+  {
+    name: "Garage 61 (Telemetría gratuita)",
+    focus: "Comparativa de trazadas, frenada, consumo real y biblioteca de setups",
+    url: "https://garage61.net/",
+    note: "Herramienta gratuita de referencia usada por Muntrume Motorsport para analizar vueltas.",
+  },
+  {
+    name: "iRacing Official Sporting Code",
+    focus: "Reglamento oficial de sanciones, protestas, banderas azules y conducta",
+    url: "https://www.iracing.com/iracing-official-sporting-code/",
+    note: "Documento oficial imprescindible antes de correr series oficiales o resistencia.",
+  },
+  {
+    name: "iRacing Buyers Guide / Calendar",
+    focus: "Planificación de circuitos por temporada y optimización de compras",
+    url: "https://irbg.net/",
+    note: "Recurso comunitario complementario a /calendar/ para priorizar circuitos más usados.",
+  },
 ];
 
 export const DOC_MODULES: DocModule[] = [
@@ -200,6 +224,23 @@ export const DOC_MODULES: DocModule[] = [
             body: "Subir el FOV a 85°–95° en un solo monitor de 27 pulgadas para 'ver más': perderás por completo la sensación real de distancia al vértice.",
           },
         ],
+      },
+      {
+        id: "fov-frenada-fino",
+        title: "Ajuste fino de FOV, asiento y frenada (Trail Braking y Load Cell)",
+        paragraphs: [
+          "Una vez fijado el FOV matemático correcto, ajusta únicamente la posición de la cámara dentro del cockpit (Ctrl+F12 en repetición → guardar en el coche) para ver el vértice y los indicadores de cambio sin deformar la perspectiva. Un ligero ajuste de altura/distancia del asiento resuelve la visibilidad sin romper la memoria muscular.",
+          "En frenada, la mayor ganancia de tiempo y seguridad viene del trail braking: alcanza el pico de presión (75%–85% en GT3 sin abusar del ABS) en línea recta y suelta el pedal de forma progresiva mientras giras hacia el vértice. Con pedales de célula de carga (Load Cell), fija Brake Force Factor en 0.00 en iRacing para tener una curva 100% lineal.",
+        ],
+        table: {
+          headers: ["Parámetro", "Valor recomendado", "Objetivo práctico"],
+          rows: [
+            ["Brake Force Factor (Load Cell)", "0.00 (lineal)", "Memoria muscular por presión real, no por recorrido"],
+            ["Brake Force Factor (Potenciómetro)", "1.60 – 2.00", "Mayor precisión en la zona media/alta sin bloquear"],
+            ["Pico de frenada en GT3", "75% – 85% máx.", "Evitar entrada agresiva del ABS y sobrecalentamiento"],
+            ["Ajuste de asiento (Ctrl+F12)", "Solo X/Z tras fijar FOV", "Ver tablero y vértice sin alterar la sensación de velocidad"],
+          ],
+        },
       },
     ],
   },
@@ -337,6 +378,22 @@ export const DOC_MODULES: DocModule[] = [
           },
         ],
       },
+      {
+        id: "combustible-stints-consistencia",
+        title: "Cálculo de combustible, ventanas de stint y consistencia de ritmo",
+        paragraphs: [
+          "La regla de seguridad en Muntrume Motorsport es no salir nunca a carrera con el combustible justo de calculadora: calcula Vueltas estimadas = ceil(Duración / Tiempo de vuelta del líder) y añade siempre +1.0 a +1.5 vueltas de margen para cubrir vueltas de formación, tráfico o cambios de ritmo.",
+          "En ritmo de carrera, rodar 0.3 s por debajo de tu vuelta de qualy pero con una variación menor a ±0.35 s entre vueltas siempre bate a hacer una vuelta récord seguida de un susto o un off-track (1x). Revisa tus stints en /endurance/ para cuadrar ventanas de parada antes de entrar a pista.",
+        ],
+        table: {
+          headers: ["Tipo de sesión", "Margen de combustible", "Consistencia objetivo"],
+          rows: [
+            ["Sprint (20–45 min)", "Consumo real × vueltas + 1.0 vuelta", "Variación < ±0.40 s/vuelta sin 1x"],
+            ["Resistencia (6h–24h)", "Depósito útil (máx − 1.5 L) + margen", "Stint completo sin sobrecalentar gomas"],
+            ["Lluvia / Pista cambiante", "+1.5 vueltas extra por ritmo variable", "Priorizar tracción y 0 incidentes"],
+          ],
+        },
+      },
     ],
   },
   {
@@ -378,6 +435,23 @@ export const DOC_MODULES: DocModule[] = [
             body: "Activa solo los módulos que necesitas (Relative, Standings, Fuel, Inputs) en modo Borderless. Puedes previsualizar y ajustar tu perfil desde /overlay/ antes de entrar a pista.",
           },
         ],
+      },
+      {
+        id: "organizacion-carpetas-sto",
+        title: "Organización de carpetas y archivos .sto sin pisar originales",
+        paragraphs: [
+          "Mantener tus setups ordenados por subcarpeta evita errores en parrilla y garantiza que nunca sobrescribas un archivo base válido. iRacing lee automáticamente cualquier subcarpeta dentro de Documents\\iRacing\\setups\\<coche>\\.",
+          "En Muntrume Motorsport separamos las bases originales de las variantes del equipo (`MMT by Muntrume\\`) y de la sincronización compartida (`Garage 61 - Muntrume Motorsport\\`), usando sufijos claros para identificar cada archivo en un segundo: `_Q` (qualy), `_R` (carrera), `_END` (resistencia), `_SAFE` (más estable) y `_W` (lluvia).",
+        ],
+        table: {
+          headers: ["Carpeta / Sufijo", "Uso recomendado", "Regla de seguridad"],
+          rows: [
+            ["MMT by Muntrume\\27S1\\", "Setups de temporada del equipo", "Nunca sobrescribir bases originales"],
+            ["Garage 61 - Muntrume Motorsport\\", "Espejo compartido con el equipo", "Sincronización no destructiva vía MMT Sync"],
+            ["_Q / _R / _END", "Qualy, Carrera Sprint y Resistencia", "Comprobar siempre fuel antes de parrilla"],
+            ["_SAFE / _W", "Variante estable y configuración lluvia", "Ideal para pista fría, tráfico o mojado"],
+          ],
+        },
       },
     ],
   },
