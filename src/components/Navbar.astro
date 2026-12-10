@@ -34,6 +34,7 @@ const ICONS: Record<string, string> = {
 const links = [
   { href: "/", label: "Inicio", key: "nav.home", icon: "home", on: active(currentPath) },
   { href: "/pilotos/", label: "Pilotos", key: "nav.drivers", icon: "drivers", on: active(currentPath, "/pilotos", "/drivers", "/d/", "/team", "/p/", "/about") },
+  { href: "/join/", label: "Nuevos Pilotos", key: "nav.join", icon: "user", on: active(currentPath, "/join") },
   { href: "/paddock/", label: "Paddock", key: "nav.paddock", icon: "paddock", on: active(currentPath, "/paddock", "/calendar", "/wallpapers", "/gallery", "/albums", "/noticias", "/news", "/article", "/recursos") },
 ];
 
@@ -53,7 +54,8 @@ const secondaryLinks = [
   { href: "/overlay/", label: "Overlays 60 Hz", icon: "overlay", on: active(currentPath, "/overlay") },
   { href: "https://ai.muntru.me/", label: "Muntrume AI", icon: "ai", on: active(currentPath, "/ai") },
   { href: "https://skins.muntru.me/", label: "Skins Studio", icon: "wallpapers", on: active(currentPath, "/skins") },
-  { href: "/calendar/", label: "Calendario 2026 S4", icon: "calendar", on: active(currentPath, "/calendar") },
+  { href: "/join/", label: "Nuevos Pilotos (Únete)", icon: "user", on: active(currentPath, "/join") },
+  { href: "/calendar/", label: "Calendario 2027 S1", icon: "calendar", on: active(currentPath, "/calendar") },
   { href: "/wallpapers/", label: "Wallpapers 4K", icon: "wallpapers", on: active(currentPath, "/wallpapers") },
   { href: "/noticias/", label: "Sala de prensa", icon: "news", on: active(currentPath, "/noticias", "/news", "/article") },
   { href: "/recursos/", label: "Directorio y Recursos", icon: "paddock", on: active(currentPath, "/recursos") },

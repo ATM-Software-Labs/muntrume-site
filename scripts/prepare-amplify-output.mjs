@@ -98,6 +98,8 @@ if (hasSite) {
     "bop.html",
     "guides/index.html",
     "guides.html",
+    "join/index.html",
+    "join.html",
     "login/index.html",
     "login.html",
     "legal/index.html",

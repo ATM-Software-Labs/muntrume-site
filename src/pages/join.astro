@@ -1,0 +1,170 @@
+---
+import Layout from "../layouts/Layout.astro";
+
+const INVITE_TEXT = `🏁 ¿Buscas equipo en iRacing para 2027 Season 1 (Road · GT3 · IMSA · Formula)?
+En Muntrume Motorsport (MMT) rodamos sprints, resistencia y Special Events con herramientas 100 % gratuitas y abiertas:
+• Calendario 2027S1 + BoP r/iRacing: https://eu.muntru.me/calendar/
+• Setups provisionales (.sto, modo no destructivo): https://eu.muntru.me/setups/
+• MMT Sync (Overlays 60 Hz sin suscripción): https://eu.muntru.me/overlay/
+• Guía de bienvenida para nuevos pilotos: https://muntru.me/join/
+• Discord oficial: https://discord.gg/ehX6B8JUtE`;
+---
+
+<Layout
+  title="Nuevos Pilotos · Únete a Muntrume Motorsport"
+  description="Todo lo que necesitas al unirte a Muntrume Motorsport (MMT): checklist 2027 Season 1, configuración de iRacing y MMT Sync, política no destructiva de setups .sto y normas."
+  canonical="https://muntru.me/join/"
+  ogImage="https://muntru.me/og/default.png"
+  ogImageAlt="Nuevos Pilotos · Muntrume Motorsport (MMT)"
+  ogImageWidth={1200}
+  ogImageHeight={630}
+>
+  <section class="r-section" style="padding-top:clamp(92px,11vw,130px)">
+    <div class="r-wrap" style="display:grid;gap:22px;max-width:1040px;">
+      <!-- Hero de bienvenida -->
+      <header style="display:grid;gap:12px;">
+        <p class="r-kicker">ONBOARDING · MUNTRUME MOTORSPORT (MMT) · 2027 SEASON 1</p>
+        <h1 class="r-h1" style="margin:0;">Todo lo que necesitas como nuevo piloto</h1>
+        <p class="r-lead" style="margin:0;max-width:72ch;">
+          Bienvenido al equipo. Aquí tienes el checklist práctico para configurar <strong>iRacing</strong> y <strong>MMT Sync</strong> en 5 minutos, cargar setups <code>.sto</code> sin riesgo y coordinar carreras de <strong>2027 Season 1</strong> (Road, GT3, IMSA y Formula).
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
+          <a href="https://discord.gg/ehX6B8JUtE" target="_blank" rel="noopener noreferrer" class="r-btn r-btn--primary">Entrar al Discord del Equipo ↗</a>
+          <a href="/calendar/" class="r-btn r-btn--ghost">Calendario 2027 Season 1</a>
+          <a href="/setups/" class="r-btn r-btn--ghost">Setups Provisionales 2027S1</a>
+          <a href="/guides/" class="r-btn r-btn--ghost">Guías Rápidas</a>
+          <a href="https://eu.muntru.me/overlay/" class="r-btn r-btn--ghost">Probar HUD 60 Hz (Nodo EU)</a>
+        </div>
+      </header>
+
+      <!-- Invitación copiable en 1 clic -->
+      <article style="padding:16px 18px;border-radius:14px;border:1px solid rgba(16,185,129,.35);background:rgba(16,185,129,.07);display:grid;gap:10px;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+          <div>
+            <strong style="font-size:13.5px;color:var(--r-text);">Invitación lista para compartir (Discord · Reddit · Foros)</strong>
+            <span style="display:block;font-size:12px;color:var(--r-muted);">Copia el mensaje con un clic para invitar a amigos o compañeros de stint.</span>
+          </div>
+          <button type="button" id="btnCopyInvite" class="r-btn r-btn--primary" style="padding:8px 14px;font-size:12.5px;">Copiar invitación</button>
+        </div>
+        <pre id="joinInvitePre" style="margin:0;padding:12px;border-radius:10px;border:1px solid var(--r-line);background:var(--r-bg);color:var(--r-text);font-family:var(--r-mono,ui-monospace,monospace);font-size:12px;line-height:1.55;white-space:pre-wrap;">{INVITE_TEXT}</pre>
+      </article>
+
+      <!-- Checklist interactivo (localStorage, 0 D1) -->
+      <article style="padding:16px 18px;border-radius:14px;border:1px solid var(--r-line);background:var(--r-surface);display:grid;gap:10px;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+          <h2 class="r-h3" style="margin:0;">Checklist rápido de incorporación</h2>
+          <span id="joinProgress" style="font-family:var(--r-mono,monospace);font-size:12px;color:#34d399;font-weight:700;">0 / 6 completados</span>
+        </div>
+        <div id="joinChecklist" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;font-size:13px;">
+          <label style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;border:1px solid var(--r-line);background:var(--r-bg);cursor:pointer;">
+            <input type="checkbox" data-chk="discord" style="accent-color:#10b981;" />
+            <span>Presentarme en Discord con mi nombre, iRating y horario</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;border:1px solid var(--r-line);background:var(--r-bg);cursor:pointer;">
+            <input type="checkbox" data-chk="series" style="accent-color:#10b981;" />
+            <span>Elegir mis series de 2027S1 en <code>/calendar</code></span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;border:1px solid var(--r-line);background:var(--r-bg);cursor:pointer;">
+            <input type="checkbox" data-chk="borderless" style="accent-color:#10b981;" />
+            <span>Activar modo <em>Borderless</em> en iRacing (Graphics)</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;border:1px solid var(--r-line);background:var(--r-bg);cursor:pointer;">
+            <input type="checkbox" data-chk="mmtsync" style="accent-color:#10b981;" />
+            <span>Instalar y abrir <code>MMT Sync</code> + probar <code>Lanzar HUD</code></span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;border:1px solid var(--r-line);background:var(--r-bg);cursor:pointer;">
+            <input type="checkbox" data-chk="setups" style="accent-color:#10b981;" />
+            <span>Revisar los setups provisionales 2027S1 en <code>/setups</code></span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;border:1px solid var(--r-line);background:var(--r-bg);cursor:pointer;">
+            <input type="checkbox" data-chk="rules" style="accent-color:#10b981;" />
+            <span>Leer normas de pista, privacidad y términos del equipo</span>
+          </label>
+        </div>
+      </article>
+
+      <!-- 4 Apartados estructurados -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px;">
+        <!-- 1. Primeros pasos -->
+        <article style="padding:18px;border-radius:14px;border:1px solid var(--r-line);background:var(--r-surface);display:grid;gap:10px;align-content:start;">
+          <span style="font-family:var(--r-mono,monospace);font-size:11px;color:#34d399;font-weight:700;">01 · PRIMEROS PASOS EN EL EQUIPO</span>
+          <h2 class="r-h3" style="margin:0;">Presentación, series 2027S1 y Endurance</h2>
+          <ul style="margin:0;padding-left:18px;display:grid;gap:6px;font-size:13px;color:var(--r-muted);line-height:1.5;">
+            <li><strong style="color:var(--r-text);">Cómo presentarte:</strong> Entra al <a href="https://discord.gg/ehX6B8JUtE" target="_blank" rel="noopener noreferrer" class="r-link">Discord oficial</a> e indica tu nombre, zona horaria, coches que conduces y si buscas sprints o resistencia.</li>
+            <li><strong style="color:var(--r-text);">Series 2027 Season 1:</strong> Rodamos exclusivamente <strong>Road / Sports Car y Formula</strong> (0 óvalos): GT Sprint, GT3 Challenge Fixed (con Paul Ricard W3 sincronizado), GT Endurance, IMSA Multiclase (GTP/LMP2/GT3), Porsche Cup y Formula C/B.</li>
+            <li><strong style="color:var(--r-text);">Entrenos y Endurance:</strong> Usa <a href="/calendar/" class="r-link">/calendar</a> para marcar tus circuitos comprados y <a href="/telemetry/" class="r-link">/telemetry</a> para planificar stints y combustible con el equipo.</li>
+          </ul>
+        </article>
+
+        <!-- 2. Configuración iRacing y MMT Sync -->
+        <article style="padding:18px;border-radius:14px;border:1px solid var(--r-line);background:var(--r-surface);display:grid;gap:10px;align-content:start;">
+          <span style="font-family:var(--r-mono,monospace);font-size:11px;color:#34d399;font-weight:700;">02 · IRACING &amp; MMT SYNC (DESKTOP)</span>
+          <h2 class="r-h3" style="margin:0;">Overlays 60 Hz y resolución de incidencias</h2>
+          <ul style="margin:0;padding-left:18px;display:grid;gap:6px;font-size:13px;color:var(--r-muted);line-height:1.5;">
+            <li><strong style="color:var(--r-text);">Modo Borderless obligatorio:</strong> En iRacing (<em>Options → Graphics</em>), desmarca <em>Full Screen</em> y activa <em>Border = Off</em> para ver los overlays transparentes encima de pista.</li>
+            <li><strong style="color:var(--r-text);">Controles de MMT Sync:</strong> Pulsa <code>Lanzar HUD</code> para activar los 8 widgets; alterna <code>Fijo</code> / <code>Editar</code> (o <code>F9</code>) para moverlos con imán de 8 px; usa <code>Reset</code> / <code>Auto-colocar</code> si algún módulo queda fuera de pantalla y <code>Alt+H</code> para ocultar todo al instante.</li>
+            <li><strong style="color:var(--r-text);">Incidencias habituales:</strong> Si Windows SmartScreen avisa al instalar, pulsa <em>Más información → Ejecutar</em>. Si un widget no recibe datos, comprueba que iRacing está en pista (IRSDK activo) o abre <a href="/app/" class="r-link">/app</a> y <a href="https://support.muntru.me/" target="_blank" rel="noopener noreferrer" class="r-link">support.muntru.me</a>.</li>
+          </ul>
+        </article>
+
+        <!-- 3. Política de setups .sto -->
+        <article style="padding:18px;border-radius:14px;border:1px solid var(--r-line);background:var(--r-surface);display:grid;gap:10px;align-content:start;">
+          <span style="font-family:var(--r-mono,monospace);font-size:11px;color:#34d399;font-weight:700;">03 · SETUPS (.STO) · MODO NO DESTRUCTIVO</span>
+          <h2 class="r-h3" style="margin:0;">0 archivos .sto borrados ni sobrescritos</h2>
+          <ul style="margin:0;padding-left:18px;display:grid;gap:6px;font-size:13px;color:var(--r-muted);line-height:1.5;">
+            <li><strong style="color:var(--r-text);">Flujo seguro:</strong> Todos los setups del Vault (<a href="/garage/" class="r-link">/garage</a>) y los provisionales <code>2027S1</code> (<a href="/setups/" class="r-link">/setups</a>) se sincronizan en subcarpetas aisladas (<code>Documents\iRacing\setups\&lt;coche&gt;\MMT\</code>) sin borrar ni sobrescribir jamás tus <code>.sto</code> personales.</li>
+            <li><strong style="color:var(--r-text);">Cómo probarlos:</strong> Empieza por la variante <code>SAFE</code> o <code>RACE</code>, comprueba presiones en caliente tras 5 vueltas y compara referencias lado a lado en el <a href="https://eu.muntru.me/garage/" class="r-link">Comparador EU Pro</a>.</li>
+            <li><strong style="color:var(--r-text);">Uso orientativo:</strong> Los setups y notas de BoP (<a href="/bop/" class="r-link">/bop</a>) se entregan «tal cual» (<em>as-is</em>) para entrenamiento y competición amateur/equipo.</li>
+          </ul>
+        </article>
+
+        <!-- 4. Normas, comunicación y legalidad -->
+        <article style="padding:18px;border-radius:14px;border:1px solid var(--r-line);background:var(--r-surface);display:grid;gap:10px;align-content:start;">
+          <span style="font-family:var(--r-mono,monospace);font-size:11px;color:#34d399;font-weight:700;">04 · NORMAS DE PISTA Y LEGALIDAD</span>
+          <h2 class="r-h3" style="margin:0;">Pilotaje limpio, privacidad y no afiliación</h2>
+          <ul style="margin:0;padding-left:18px;display:grid;gap:6px;font-size:13px;color:var(--r-muted);line-height:1.5;">
+            <li><strong style="color:var(--r-text);">Respeto en pista:</strong> Cumplimiento estricto del Código Deportivo de iRacing, comunicación calmada por radio/Discord en tráfico multiclase y cero toxicidad.</li>
+            <li><strong style="color:var(--r-text);">Independencia:</strong> Muntrume Motorsport (MMT) y <code>MMT Sync</code> son un equipo y herramientas comunitarias independientes; <strong>no están afiliados, patrocinados ni respaldados oficialmente por iRacing.com Motorsport Simulations, Inc.</strong> ni por fabricantes de automóviles.</li>
+            <li><strong style="color:var(--r-text);">Documentación legal y RGPD:</strong> Consulta siempre nuestro <a href="/legal/" class="r-link">Aviso Legal</a>, <a href="/terms/" class="r-link">Términos de Uso</a> y <a href="/privacy/" class="r-link">Política de Privacidad (RGPD)</a>.</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const copyBtn = document.getElementById("btnCopyInvite");
+    const preEl = document.getElementById("joinInvitePre");
+    copyBtn?.addEventListener("click", async () => {
+      const text = preEl?.textContent || "";
+      try {
+        await navigator.clipboard.writeText(text);
+        copyBtn.textContent = "✓ Invitación copiada";
+        setTimeout(() => { copyBtn.textContent = "Copiar invitación"; }, 2200);
+      } catch {
+        copyBtn.textContent = "Selecciona y copia el texto";
+      }
+    });
+
+    const CHK_KEY = "mmt_new_driver_checklist_v1";
+    const checks = Array.from(document.querySelectorAll<HTMLInputElement>("#joinChecklist input[data-chk]"));
+    const progEl = document.getElementById("joinProgress");
+    let saved: Record<string, boolean> = {};
+    try { saved = JSON.parse(localStorage.getItem(CHK_KEY) || "{}"); } catch {}
+
+    function updateProgress() {
+      const done = checks.filter((c) => c.checked).length;
+      if (progEl) progEl.textContent = `${done} / ${checks.length} completados`;
+    }
+    checks.forEach((chk) => {
+      const k = chk.dataset.chk || "";
+      if (saved[k]) chk.checked = true;
+      chk.addEventListener("change", () => {
+        saved[k] = chk.checked;
+        try { localStorage.setItem(CHK_KEY, JSON.stringify(saved)); } catch {}
+        updateProgress();
+      });
+    });
+    updateProgress();
+  </script>
+</Layout>

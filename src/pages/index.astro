@@ -701,15 +701,27 @@ const appVersion = desktopPkg.version;
         ))}
       </div>
 
-      <!-- Próximo evento de resistencia integrado en el bloque Roster -->
-      <div id="calEmpty" class="mmt-cal-banner g-bento-card" style="margin-top:24px">
+      <!-- Bloque de bienvenida para Nuevos Pilotos -->
+      <div class="mmt-cal-banner g-bento-card" style="margin-top:24px;border-color:rgba(16,185,129,0.38);">
         <div>
-          <strong>Próxima carrera de resistencia · Temporada 2026 S4 ({schedule.series.length} series)</strong>
-          <p class="r-meta">Consulta los Special Events 2026, horarios de stints y setups preparados en el Garage.</p>
+          <strong>¿Nuevo piloto? Únete a Muntrume Motorsport (2027 Season 1)</strong>
+          <p class="r-meta">Checklist de bienvenida, configuración de iRacing y MMT Sync en 5 minutos, política no destructiva de setups <code>.sto</code> e invitación copiable.</p>
         </div>
         <div class="mmt-cal-banner__actions">
-          <a href="/calendar/special-events/" class="r-btn r-btn--primary">Special Events 2026 →</a>
-          <a href="/calendar/" class="r-btn r-btn--ghost">Calendario completo</a>
+          <a href="/join/" class="r-btn r-btn--primary">Guía Nuevos Pilotos →</a>
+          <a href="/setups/" class="r-btn r-btn--ghost">Setups 2027S1</a>
+        </div>
+      </div>
+
+      <!-- Próximo evento de resistencia integrado en el bloque Roster -->
+      <div id="calEmpty" class="mmt-cal-banner g-bento-card" style="margin-top:14px">
+        <div>
+          <strong>Temporada 2027 Season 1 · Road &amp; Formula ({schedule.series.length} series)</strong>
+          <p class="r-meta">Consulta el calendario 2027S1 (inicio 15 Dic), consenso BoP r/iRacing y setups preparados en el Garage.</p>
+        </div>
+        <div class="mmt-cal-banner__actions">
+          <a href="/calendar/" class="r-btn r-btn--primary">Calendario 2027S1 →</a>
+          <a href="/bop/" class="r-btn r-btn--ghost">BoP &amp; Compras</a>
         </div>
       </div>
       <ul class="r-list" id="calList" hidden></ul>
