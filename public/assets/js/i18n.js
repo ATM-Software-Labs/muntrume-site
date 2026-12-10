@@ -463,6 +463,8 @@
     "Plan optimizado (motor local determinista)": "Plan optimized (local deterministic engine)",
     "CSV exportado para Excel": "CSV exported for Excel",
     "Plan restablecido": "Plan reset",
+    "Enlace de alta verificado y vigente. Completa tu comando /alta abajo para incorporarte al servidor.": "Onboarding invite link verified and active. Complete your /alta command below to join the server.",
+    "El enlace de invitación ha caducado o no es válido. Solicita uno nuevo al equipo.": "The invite link has expired or is invalid. Please request a new one from the team.",
     "¿Dudas sobre acceso, entrenos o resistencia? Envíanos un mensaje.": "Questions about joining, practice, or endurance? Send us a message.",
     "Nombre o piloto *": "Name or driver *",
     "Correo de contacto *": "Contact email *",
