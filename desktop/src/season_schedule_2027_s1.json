@@ -1226,8 +1226,7 @@
         "BMW M2 Racing (G87)",
         "Global Mazda MX-5 Cup",
         "Renault Clio",
-        "Toyota",
-        "GR86"
+        "Toyota GR86"
       ],
       "weeks": [
         {
@@ -1364,8 +1363,7 @@
         "Renault Clio",
         "Toyota GR86",
         "BMW M2 Racing (G87)",
-        "Global Mazda MX-5",
-        "Cup"
+        "Global Mazda MX-5 Cup"
       ],
       "weeks": [
         {
@@ -1769,8 +1767,7 @@
       "cars": [
         "Hyundai Elantra N TCR",
         "Honda Civic Type R TCR",
-        "Hyundai Veloster N",
-        "TCR",
+        "Hyundai Veloster N TCR",
         "Audi RS3 LMS Gen2 TCR"
       ],
       "weeks": [
@@ -1907,8 +1904,7 @@
       "cars": [
         "Hyundai Elantra N TCR",
         "Honda Civic Type R TCR",
-        "Hyundai Veloster N",
-        "TCR",
+        "Hyundai Veloster N TCR",
         "Audi RS3 LMS Gen2 TCR"
       ],
       "weeks": [
@@ -2183,15 +2179,13 @@
         "Skip Barber Formula 2000",
         "BMW M2 Racing (G87)",
         "Toyota GR86",
-        "Renault",
-        "Clio",
+        "Renault Clio",
         "Global Mazda MX-5 Cup",
         "Caterham 420R",
         "Hyundai Elantra N TCR",
         "Honda Civic Type R TCR",
         "Hyundai Veloster N TCR",
-        "Audi RS3 LMS Gen2",
-        "TCR",
+        "Audi RS3 LMS Gen2 TCR",
         "Ford Mustang FR500S"
       ],
       "weeks": [
@@ -2874,12 +2868,10 @@
       "cars": [
         "Porsche 718 Cayman GT4 Clubsport MR",
         "McLaren 570S GT4",
-        "Aston Martin",
-        "Vantage GT4",
+        "Aston Martin Vantage GT4",
         "Mercedes-AMG GT4",
         "BMW M4 G82 GT4 Evo",
-        "Ford Mustang",
-        "GT4"
+        "Ford Mustang GT4"
       ],
       "weeks": [
         {
@@ -3015,16 +3007,13 @@
       "cars": [
         "Porsche 718 Cayman GT4 Clubsport MR",
         "McLaren 570S GT4",
-        "Aston Martin",
-        "Vantage GT4",
+        "Aston Martin Vantage GT4",
         "Mercedes-AMG GT4",
         "BMW M4 G82 GT4 Evo",
-        "Ford Mustang",
-        "GT4",
+        "Ford Mustang GT4",
         "Hyundai Elantra N TCR",
         "Honda Civic Type R TCR",
-        "Hyundai Veloster",
-        "N TCR",
+        "Hyundai Veloster N TCR",
         "Audi RS3 LMS Gen2 TCR"
       ],
       "weeks": [
@@ -3101,12 +3090,10 @@
       "cars": [
         "Porsche 718 Cayman GT4 Clubsport MR",
         "McLaren 570S GT4",
-        "Aston Martin",
-        "Vantage GT4",
+        "Aston Martin Vantage GT4",
         "Mercedes-AMG GT4",
         "BMW M4 G82 GT4 Evo",
-        "Ford Mustang",
-        "GT4",
+        "Ford Mustang GT4",
         "Ligier JS P320"
       ],
       "weeks": [
@@ -3721,8 +3708,7 @@
         "Ford GT GT2",
         "HPD ARX-01c",
         "Chevrolet Corvette C6.R GT1",
-        "Aston Martin",
-        "DBR9 GT1"
+        "Aston Martin DBR9 GT1"
       ],
       "weeks": [
         {
@@ -3989,9 +3975,7 @@
       "license": "Class D (4.0) --> Pro/WC (4.0)",
       "featured": true,
       "eu_weeks": 12,
-      "cars": [
-        "See race week for cars in use that week."
-      ],
+      "cars": [],
       "weeks": [
         {
           "week_num": 1,
@@ -4126,12 +4110,10 @@
       "cars": [
         "Ligier JS P320",
         "Porsche 718 Cayman GT4 Clubsport MR",
-        "McLaren 570S",
-        "GT4",
+        "McLaren 570S GT4",
         "Aston Martin Vantage GT4",
         "Mercedes-AMG GT4",
-        "BMW M4 G82 GT4",
-        "Evo",
+        "BMW M4 G82 GT4 Evo",
         "Ford Mustang GT4"
       ],
       "weeks": [
@@ -4677,16 +4659,13 @@
         "Porsche 963 GTP",
         "Ferrari 499P",
         "Aston Martin Valkyrie AMR-LMH",
-        "BMW M4",
-        "GT3 EVO",
+        "BMW M4 GT3 EVO",
         "Mercedes-AMG GT3 2020",
         "Porsche 911 GT3 R (992)",
-        "Ferrari 296",
-        "GT3",
+        "Ferrari 296 GT3",
         "Chevrolet Corvette Z06 GT3.R",
         "Ford Mustang GT3",
-        "McLaren 720S",
-        "GT3 EVO",
+        "McLaren 720S GT3 EVO",
         "Acura NSX GT3 EVO 22",
         "Aston Martin Vantage GT3 EVO",
         "Lamborghini Temerario GT3",
@@ -4906,7 +4885,7 @@
       "tier": "BClass",
       "license": "Class C (4.0) --> Pro/WC (4.0)",
       "featured": true,
-      "eu_weeks": 5,
+      "eu_weeks": 6,
       "cars": [
         "BMW M4 GT3 EVO",
         "Mercedes-AMG GT3 2020",
@@ -4944,12 +4923,13 @@
         {
           "week_num": 3,
           "start_date": "2026-12-29",
-          "track_name": "Lime Rock Park",
+          "track_name": "Circuit Paul Ricard",
           "config": "Grand Prix",
           "weather": "Rain possible, Rolling start, Local",
           "duration": "20 mins",
           "sim_time": "2027-04-01 08:30 1x",
-          "is_european": false
+          "is_european": true,
+          "sync_note": "Sincronizado con calendario definitivo (vs PDF preliminar W13)"
         },
         {
           "week_num": 4,
@@ -5488,7 +5468,6 @@
         "Ferrari 488 GTE",
         "Porsche 911 RSR",
         "BMW M8 GTE",
-        "Chevrolet",
         "Corvette C8.R GTE"
       ],
       "weeks": [
@@ -5626,23 +5605,19 @@
         "Dallara P217",
         "BMW M4 GT3 EVO",
         "Mercedes-AMG GT3 2020",
-        "Porsche 911",
-        "GT3 R (992)",
+        "Porsche 911 GT3 R (992)",
         "Ferrari 296 GT3",
         "Chevrolet Corvette Z06 GT3.R",
-        "Ford Mustang",
-        "GT3",
+        "Ford Mustang GT3",
         "McLaren 720S GT3 EVO",
         "Acura NSX GT3 EVO 22",
-        "Aston Martin",
-        "Vantage GT3 EVO",
+        "Aston Martin Vantage GT3 EVO",
         "Lamborghini Temerario GT3",
         "BMW M Hybrid V8 (Evo)",
         "Cadillac V-Series.R GTP",
         "Acura ARX-06 GTP",
         "Porsche 963 GTP",
-        "Ferrari",
-        "499P",
+        "Ferrari 499P",
         "Aston Martin Valkyrie AMR-LMH"
       ],
       "weeks": [
@@ -5996,19 +5971,16 @@
         "Porsche 963 GTP",
         "Ferrari 499P",
         "Aston Martin Valkyrie AMR-LMH",
-        "Dallara",
-        "P217",
+        "Dallara P217",
         "BMW M4 GT3 EVO",
         "Mercedes-AMG GT3 2020",
-        "Porsche 911 GT3 R",
-        "(992)",
+        "Porsche 911 GT3 R (992)",
         "Ferrari 296 GT3",
         "Chevrolet Corvette Z06 GT3.R",
         "Ford Mustang GT3",
         "McLaren 720S GT3 EVO",
         "Acura NSX GT3 EVO 22",
-        "Aston Martin Vantage",
-        "GT3 EVO",
+        "Aston Martin Vantage GT3 EVO",
         "Lamborghini Temerario GT3"
       ],
       "weeks": [
@@ -6151,17 +6123,14 @@
         "Ford Mustang GT3",
         "McLaren 720S GT3 EVO",
         "Acura NSX GT3 EVO 22",
-        "Aston Martin Vantage",
-        "GT3 EVO",
+        "Aston Martin Vantage GT3 EVO",
         "Lamborghini Temerario GT3",
         "BMW M Hybrid V8 (Evo)",
-        "Cadillac",
-        "V-Series.R GTP",
+        "Cadillac V-Series.R GTP",
         "Acura ARX-06 GTP",
         "Porsche 963 GTP",
         "Ferrari 499P",
-        "Aston",
-        "Martin Valkyrie AMR-LMH",
+        "Aston Martin Valkyrie AMR-LMH",
         "Dallara P217"
       ],
       "weeks": [
@@ -7704,7 +7673,7 @@
         {
           "week_num": 7,
           "start_date": "2027-01-26",
-          "track_name": "Circuit Park Zandvoort",
+          "track_name": "Circuit Zandvoort",
           "config": "Grand Prix - 2009",
           "weather": "All dry events, Standing start, Local",
           "duration": "25 mins",
@@ -8106,7 +8075,7 @@
         {
           "week_num": 7,
           "start_date": "2027-01-26",
-          "track_name": "Circuit Park Zandvoort",
+          "track_name": "Circuit Zandvoort",
           "config": "Grand Prix - 2009",
           "weather": "All dry events, Standing start, Local",
           "duration": "25 mins",

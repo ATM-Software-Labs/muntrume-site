@@ -58,19 +58,54 @@ const FALLBACK_HTML = `<!doctype html>
 fs.rmSync(OMEGA_AMPLIFY_DIR, { recursive: true, force: true });
 fs.mkdirSync(STATIC_OUT, { recursive: true });
 
+const SETUPS_REDIRECT_HTML = `<!doctype html>
+<html lang="es"><head><meta charset="utf-8" /><title>Redirigiendo a Garage · Muntrume EU</title><meta http-equiv="refresh" content="0;url=/garage/" /><link rel="canonical" href="https://eu.muntru.me/garage/" /></head><body><script>location.replace('/garage/' + location.search + location.hash);</script><a href="/garage/">Ir a Garage / Setups</a></body></html>`;
+
 const hasSite = fs.existsSync(path.join(SITE_DIR, "index.html"));
 if (hasSite) {
   fs.cpSync(SITE_DIR, STATIC_OUT, { recursive: true });
+  // Guarantee setups/index.html exists even if Astro emitted a server redirect
+  const setupsDir = path.join(STATIC_OUT, "setups");
+  const setupsIndex = path.join(setupsDir, "index.html");
+  if (!fs.existsSync(setupsIndex)) {
+    fs.mkdirSync(setupsDir, { recursive: true });
+    fs.writeFileSync(setupsIndex, SETUPS_REDIRECT_HTML, "utf8");
+  }
   // Ensure clean-URL flat .html mirrors exist alongside <dir>/index.html for Amplify Gen 3 static routing
+  let mirrored = 0;
   for (const ent of fs.readdirSync(STATIC_OUT, { withFileTypes: true })) {
     if (!ent.isDirectory() || ent.name.startsWith("_") || ent.name === "assets") continue;
     const nestedIndex = path.join(STATIC_OUT, ent.name, "index.html");
     const flatHtml = path.join(STATIC_OUT, `${ent.name}.html`);
-    if (fs.existsSync(nestedIndex) && !fs.existsSync(flatHtml)) {
+    if (fs.existsSync(nestedIndex)) {
       fs.copyFileSync(nestedIndex, flatHtml);
+      mirrored++;
     }
   }
-  console.log("[amplify-output] Copied static _site/ -> .omega/.amplify/static/ (with clean-URL .html mirrors)");
+  const requiredPaths = [
+    "index.html",
+    "calendar/index.html",
+    "calendar.html",
+    "overlay/index.html",
+    "overlay.html",
+    "garage/index.html",
+    "garage.html",
+    "setups/index.html",
+    "setups.html",
+    "login/index.html",
+    "login.html",
+    "legal/index.html",
+    "legal.html",
+    "terms/index.html",
+    "terms.html",
+    "privacy/index.html",
+    "privacy.html",
+  ];
+  const missing = requiredPaths.filter((p) => !fs.existsSync(path.join(STATIC_OUT, p)));
+  if (missing.length > 0) {
+    throw new Error(`[amplify-output] Missing required static routes in .omega/.amplify/static/: ${missing.join(", ")}`);
+  }
+  console.log(`[amplify-output] Copied static _site/ -> .omega/.amplify/static/ (${mirrored} flat .html mirrors verified, 0 missing core routes)`);
 } else {
   fs.mkdirSync(SITE_DIR, { recursive: true });
   fs.writeFileSync(path.join(SITE_DIR, "index.html"), FALLBACK_HTML, "utf8");
@@ -90,6 +125,27 @@ const deployManifest = {
       target: {
         kind: "Static",
         cacheControl: "public, max-age=31536000, immutable",
+      },
+    },
+    {
+      path: "/assets/models/*",
+      target: {
+        kind: "Static",
+        cacheControl: "public, max-age=31536000, immutable",
+      },
+    },
+    {
+      path: "/data/*",
+      target: {
+        kind: "Static",
+        cacheControl: "public, max-age=1800, stale-while-revalidate=14400",
+      },
+    },
+    {
+      path: "/assets/data/*",
+      target: {
+        kind: "Static",
+        cacheControl: "public, max-age=300, stale-while-revalidate=3600",
       },
     },
     {

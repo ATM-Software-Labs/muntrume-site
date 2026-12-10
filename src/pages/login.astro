@@ -247,7 +247,9 @@ import Layout from '../layouts/Layout.astro';
       var API = "https://api.muntru.me";
       var params = new URLSearchParams(location.search);
       var nextRaw = params.get("next") || params.get("redirect") || "/garage/";
-      var nextUrl = /^https:\/\/(ai|docs|support|skins|muntru)\.muntru\.me(\/|$)/i.test(nextRaw)
+      var ALLOWED_NEXT_RX = /^https:\/\/(([a-z0-9-]+\.)?muntru\.me|([a-z0-9-]+\.)?trujillomingorance\.com|([a-z0-9-]+\.)+amplifyapp\.com)(\/|$)/i;
+      var SSO_BOUNCE_RX = /^https:\/\/(ai|support|skins|eu|mail|forum)\.muntru\.me(\/|$)/i;
+      var nextUrl = ALLOWED_NEXT_RX.test(nextRaw)
         ? nextRaw
         : (nextRaw.startsWith("/") && !nextRaw.startsWith("//") && !nextRaw.includes("\\") ? nextRaw : "/garage/");
 
@@ -260,7 +262,7 @@ import Layout from '../layouts/Layout.astro';
         var target = nextUrl;
         var cleanUser = sanitizeUser(user);
         if (window.__mmtSyncSsoCookie) window.__mmtSyncSsoCookie(token, cleanUser);
-        if (/^https:\/\/(ai|support|skins)\.muntru\.me(\/|$)/i.test(target) && token) {
+        if (SSO_BOUNCE_RX.test(target) && token) {
           var uEnc = "";
           try { if (cleanUser) uEnc = "&mm_user=" + encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(cleanUser))))); } catch (e) {}
           target = target.split("#")[0] + "#mm_auth=" + encodeURIComponent(token) + uEnc;
@@ -293,7 +295,7 @@ import Layout from '../layouts/Layout.astro';
           existingTk = "";
         }
         if (existingTk && existingUser && existingUser.email) {
-          if (/^https:\/\/(ai|support|skins)\.muntru\.me(\/|$)/i.test(nextUrl) && params.get("switch") !== "1" && params.get("fresh") !== "1") {
+          if (SSO_BOUNCE_RX.test(nextUrl) && params.get("switch") !== "1" && params.get("fresh") !== "1") {
             location.replace(buildTarget(existingTk, existingUser));
             return;
           }
@@ -385,6 +387,15 @@ import Layout from '../layouts/Layout.astro';
         }
         var data = await r.json().catch(function () { return {}; });
         if (!r.ok || data.success === false) {
+          if (r.status === 503 || data.code === "d1_quota_exceeded") {
+            throw new Error(data.error || "El servicio de autenticación está temporalmente limitado por cuota de base de datos (D1). Reintenta en unos minutos.");
+          }
+          if (r.status === 429) {
+            throw new Error(data.error || "Demasiados intentos en poco tiempo. Espera unos minutos antes de reintentar.");
+          }
+          if (r.status >= 500) {
+            throw new Error(data.error || "El servidor de autenticación respondió con un error temporal (" + r.status + "). Reintenta en unos segundos.");
+          }
           throw new Error(data.error || ("Error HTTP " + r.status));
         }
         return data;

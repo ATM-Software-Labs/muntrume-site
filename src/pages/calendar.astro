@@ -4,6 +4,7 @@ import schedule from "../../desktop/src/season_schedule_2027_s1.json";
 import catalog from "../../public/assets/data/catalog_index.json";
 import { TAX_PROFILES } from "../lib/iracing-store-planner";
 import { buildTrackHistoricalCatalog } from "../data/iracing-track-roi";
+import { OFFICIAL_BRAND_PATHS } from "../../desktop/src/cars/brand-icons";
 
 const SEASON_START_MS = Date.UTC(2026, 11, 15);
 const buildWeek = Math.max(1, Math.min(12, Math.floor((Date.now() - SEASON_START_MS) / 604_800_000) + 1));
@@ -252,6 +253,7 @@ const cleanSeries = schedule.series
           track: w.track_name,
           config: w.config ?? "",
           duration: w.duration ?? "",
+          syncNote: (w as { sync_note?: string }).sync_note ?? "",
           trackQ,
           href: buildGarageHref(carIds, trackQ),
         };
@@ -264,8 +266,8 @@ const trackCatalog = buildTrackHistoricalCatalog(cleanSeries);
 
 const catOrder = ["SPORTS CAR", "FORMULA CAR", "OVAL", "DIRT OVAL", "DIRT ROAD"];
 
-const pageTitle = "Official iRacing 2026 Season 4 Schedule Planner";
-const pageDescription = "Interactive iRacing 2026 Season 4 schedule planner (154 series · 12 weeks), filterable by popularity, license class, Fixed/Open, discipline, and owned content. MMT.";
+const pageTitle = "Official iRacing 2027 Season 1 Schedule Planner | Muntrume Motorsport";
+const pageDescription = `Planificador oficial iRacing 2027 Season 1 (${cleanSeries.length} series Road & Formula · 12 semanas), recomendador de circuitos y coches según consenso r/iRacing y setups provisionales.`;
 const canonical = "https://muntru.me/calendar/";
 ---
 
@@ -437,10 +439,18 @@ const canonical = "https://muntru.me/calendar/";
             </div>
 
             <div class="space-y-2 pt-2 border-t border-[var(--r-line)]/50">
-              <div class="flex items-center justify-between text-xs font-mono">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
                 <strong class="text-[var(--r-text)]">🏎 Top Coches Recomendados ($11.95)</strong>
-                <span class="text-[var(--r-muted)]">Multi-serie · Special Events</span>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <select id="plannerCarSort" aria-label="Ordenar coches recomendados" class="px-2 py-1 rounded-lg border border-[var(--r-line)] bg-[var(--r-bg)] text-[11px] text-[var(--r-text)]">
+                    <option value="bop">Mejor BoP / Consenso Reddit</option>
+                    <option value="analyzed">Más analizado por comunidad</option>
+                    <option value="coverage">Mayor cobertura en 2027S1</option>
+                  </select>
+                  <button type="button" id="plannerBopRefreshBtn" class="px-2 py-1 rounded-lg border border-[var(--r-line)] bg-[var(--r-bg)] hover:border-[var(--r-accent)] text-[10px] text-[var(--r-text)] cursor-pointer" title="Refrescar snapshot estático de r/iRacing (caché 4h)">↻ Refrescar BoP</button>
+                </div>
               </div>
+              <div id="plannerBopMeta" class="text-[10px] font-mono text-[var(--r-muted)]">Cargando análisis BoP de r/iRacing (caché local 4h)...</div>
               <div id="plannerCarRoiList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
             </div>
           </div>
@@ -515,7 +525,17 @@ const canonical = "https://muntru.me/calendar/";
                           {w.w}
                         </span>
                         <span class="cal-week__track">{w.track}</span>
-                        <span class="cal-week__cfg">{w.config}</span>
+                        <span class="cal-week__cfg">
+                          {w.config}
+                          {w.syncNote && (
+                            <span
+                              title={w.syncNote}
+                              style="margin-left:5px;padding:1px 5px;border-radius:999px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.4);color:#34d399;font-size:9px;font-weight:700;vertical-align:middle;"
+                            >
+                              ✓ Definitivo W3
+                            </span>
+                          )}
+                        </span>
                       </a>
                     </li>
                   );
@@ -716,7 +736,8 @@ const canonical = "https://muntru.me/calendar/";
       const week = Math.max(1, Math.min(12, Math.floor((Date.now() - Date.UTC(2026, 11, 15)) / 604800000) + 1));
       if (liveWeekEl) liveWeekEl.textContent = Date.now() < Date.UTC(2026, 11, 15) ? "SEMANA 1 (PRÓXIMA · 15 DIC)" : "SEMANA " + week;
 
-      const isEuNode = window.location.hostname === "eu.muntru.me" || window.location.hostname.endsWith(".amplify.app");
+      const h = (window.location.hostname || "").toLowerCase();
+      const isEuNode = h === "eu.muntru.me" || h.endsWith(".amplifyapp.com") || h.endsWith(".amplify.app") || new URLSearchParams(window.location.search).get("node") === "eu";
       const euBadge = document.getElementById("calEuNodeBadge");
       if (isEuNode) {
         if (euBadge) euBadge.hidden = false;
@@ -910,10 +931,11 @@ const canonical = "https://muntru.me/calendar/";
   </script>
 
   <script id="calTrackCatalogData" type="application/json" set:html={JSON.stringify(trackCatalog)}></script>
+  <script id="calBrandPathsData" type="application/json" set:html={JSON.stringify(OFFICIAL_BRAND_PATHS)}></script>
 
   <script>
     import { calculateCheckout, detectDefaultTaxProfileId } from "../lib/iracing-store-planner";
-    import type { TrackHistoricalMeta } from "../data/iracing-track-roi";
+    import { COMMUNITY_TOP_CARS, isFreeBaseCar, type TrackHistoricalMeta } from "../data/iracing-track-roi";
 
     const panel = document.getElementById("calPlannerPanel");
     const toggleBtn = document.getElementById("btnPlannerToggle");
@@ -940,6 +962,47 @@ const canonical = "https://muntru.me/calendar/";
       trackCatalog = JSON.parse(raw);
     } catch { /* ignore */ }
 
+    let brandPathsMap: Record<string, string> = {};
+    try {
+      brandPathsMap = JSON.parse(document.getElementById("calBrandPathsData")?.textContent || "{}");
+    } catch { /* ignore */ }
+
+    const CAR_BRAND_RULES: Array<[RegExp, string, string]> = [
+      [/bmw/i, "logo-bmw", "#0066B1"],
+      [/ferrari/i, "logo-ferrari", "#FF2800"],
+      [/porsche/i, "logo-porsche", "#C0C0C0"],
+      [/mclaren/i, "logo-mclaren", "#FF8000"],
+      [/mercedes/i, "logo-mercedes", "#A4A9AD"],
+      [/audi/i, "logo-audi", "#C0C0C0"],
+      [/aston/i, "logo-aston", "#00594F"],
+      [/acura/i, "logo-acura", "#C0C0C0"],
+      [/cadillac/i, "logo-cadillac", "#C0C0C0"],
+      [/corvette|chevrolet|camaro/i, "logo-chevy", "#C5A017"],
+      [/ford|mustang/i, "logo-ford", "#003478"],
+      [/lamborghini/i, "logo-lambo", "#C6A664"],
+      [/dallara|super\s*formula|\bfia\s*f4\b/i, "logo-dallara", "#C0C0C0"],
+      [/ligier/i, "logo-ligier", "#C0C0C0"],
+      [/honda/i, "logo-honda", "#E40521"],
+      [/hyundai/i, "logo-hyundai", "#002C5F"],
+      [/toyota|gr86/i, "logo-toyota", "#EB0A1E"],
+      [/mazda|mx-?5/i, "logo-mazda", "#910A2A"],
+      [/renault|clio/i, "logo-renault", "#FFCC00"],
+      [/lotus/i, "logo-lotus", "#004225"],
+      [/radical/i, "logo-radical", "#C0C0C0"],
+      [/caterham/i, "logo-caterham", "#C0C0C0"],
+      [/nissan/i, "logo-nissan", "#C3002F"],
+    ];
+
+    function renderCarBrandBadge(carName: string): string {
+      for (const [rx, logoId, color] of CAR_BRAND_RULES) {
+        if (rx.test(carName) && brandPathsMap[logoId]) {
+          return `<span class="w-7 h-7 rounded-lg border border-[var(--r-line)] bg-[var(--r-surface)] flex items-center justify-center shrink-0" title="${carName.replace(/"/g, "&quot;")}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="color:${color};display:block;flex-shrink:0;"><path fill="currentColor" d="${brandPathsMap[logoId]}" /></svg></span>`;
+        }
+      }
+      const initials = carName.split(/\s+/).map((w) => w[0] || "").join("").slice(0, 2).toUpperCase() || "MM";
+      return `<span class="w-7 h-7 rounded-lg border border-[var(--r-line)] bg-[var(--r-surface)] flex items-center justify-center shrink-0 text-[10px] font-bold text-[var(--r-muted)]">${initials}</span>`;
+    }
+
     const freeTrackSet = new Set(
       trackCatalog.filter((t) => t.isFree).map((t) => t.track.toLowerCase())
     );
@@ -951,6 +1014,74 @@ const canonical = "https://muntru.me/calendar/";
       const CART_CARS_KEY = "mmt-planner-cart-cars-v1";
       const FAV_KEY = "mmt_cal_favs_v1";
       const SCOPE_KEY = "mmt-planner-scope-v1";
+      const BOP_CACHE_KEY = "mmt-reddit-bop-cache-v1";
+      const BOP_TTL_MS = 4 * 60 * 60 * 1000;
+
+      const carSortSelect = document.getElementById("plannerCarSort") as HTMLSelectElement | null;
+      const bopRefreshBtn = document.getElementById("plannerBopRefreshBtn") as HTMLButtonElement | null;
+      const bopMetaEl = document.getElementById("plannerBopMeta");
+
+      interface RedditBopCar {
+        car: string;
+        category: string;
+        bopScore: number;
+        bopTier: string;
+        bopLabel: string;
+        mentions: number;
+        sentiment: string;
+        seriesCount27S1: number;
+        profile: string;
+        searchUrl: string;
+        topThreads?: Array<{ title: string; url: string; flair?: string; score?: number }>;
+      }
+      interface RedditBopSnapshot {
+        lastSyncedAt?: string;
+        threadsAnalyzed?: number;
+        cars?: Record<string, RedditBopCar>;
+      }
+      let redditBop: RedditBopSnapshot = {};
+
+      function updateBopMetaLabel(fromCache = false) {
+        if (!bopMetaEl) return;
+        const ts = redditBop.lastSyncedAt ? new Date(redditBop.lastSyncedAt).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" }) : "—";
+        const count = Number(redditBop.threadsAnalyzed || 0);
+        bopMetaEl.textContent = `r/iRacing BoP · Última sync: ${ts} · ${count} hilos analizados (${fromCache ? "caché local 4h" : "actualizado"} · 0 D1)`;
+      }
+
+      async function loadRedditBop(forceRefresh = false) {
+        if (!forceRefresh) {
+          try {
+            const cachedRaw = localStorage.getItem(BOP_CACHE_KEY);
+            if (cachedRaw) {
+              const cached = JSON.parse(cachedRaw);
+              if (cached && cached.fetchedAt && (Date.now() - cached.fetchedAt) < BOP_TTL_MS && cached.data) {
+                redditBop = cached.data;
+                updateBopMetaLabel(true);
+                renderPlanner();
+                return;
+              }
+            }
+          } catch {}
+        }
+        if (bopRefreshBtn) bopRefreshBtn.textContent = "⏳...";
+        try {
+          const url = forceRefresh ? `/data/reddit-bop-2027s1.json?t=${Date.now()}` : "/data/reddit-bop-2027s1.json";
+          const res = await fetch(url);
+          if (res.ok) {
+            redditBop = await res.json();
+            try {
+              localStorage.setItem(BOP_CACHE_KEY, JSON.stringify({ fetchedAt: Date.now(), data: redditBop }));
+            } catch {}
+            updateBopMetaLabel(false);
+          }
+        } catch {}
+        if (bopRefreshBtn) bopRefreshBtn.textContent = "↻ Refrescar BoP";
+        renderPlanner();
+      }
+
+      carSortSelect?.addEventListener("change", () => renderPlanner());
+      bopRefreshBtn?.addEventListener("click", () => loadRedditBop(true));
+      loadRedditBop(false);
 
       let owned = new Set<string>();
       let ownedCars = new Set<string>();
@@ -1013,11 +1144,13 @@ const canonical = "https://muntru.me/calendar/";
       const BASE_FREE_TRACKS = trackCatalog.filter((t) => t.isFree).map((t) => t.track);
       const BASE_FREE_CARS = [
         "Global Mazda MX-5 Cup",
-        "Formula Vee",
+        "Formula Vee - Classic",
         "Ray FF1600",
-        "BMW M2 CS Racing",
+        "BMW M2 Racing (G87)",
         "Toyota GR86",
-        "Street Stock",
+        "SCCA Spec Racer Ford",
+        "Cadillac CTS-V Racecar",
+        "Kia Optima",
         "Legends Ford '34 Coupe",
       ];
 
@@ -1123,51 +1256,72 @@ const canonical = "https://muntru.me/calendar/";
 
         const weekCoverage = new Array<boolean>(12).fill(false);
         const selectedWeeksMap = new Map<string, number>();
-        const carRoiMap = new Map<string, { car: string; seriesCount: number; isSpecial: boolean }>();
 
         targetCards.forEach((card) => {
-          const isEndu = card.dataset.endurance === "1";
-          let cardCars: string[] = [];
-          try {
-            cardCars = JSON.parse(card.dataset.cars || "[]");
-          } catch { /* ignore */ }
-          cardCars.forEach((carName) => {
-            const cleanCar = String(carName || "").trim();
-            if (!cleanCar || ownedCars.has(cleanCar)) return;
-            const curCar = carRoiMap.get(cleanCar) ?? { car: cleanCar, seriesCount: 0, isSpecial: isEndu };
-            curCar.seriesCount += 1;
-            if (isEndu) curCar.isSpecial = true;
-            carRoiMap.set(cleanCar, curCar);
-          });
-
           card.querySelectorAll<HTMLElement>("[data-week-num]").forEach((li) => {
             const w = Number(li.dataset.weekNum || 0);
-            const trackName = (li.querySelector(".cal-week__track")?.textContent || "").trim();
-            if (!trackName || w < 1 || w > 12) return;
-            const hasIt = isTrackOwned(trackName) || isTrackFree(trackName) || cart.has(trackName);
+            const rawTrack = (li.querySelector(".cal-week__track")?.textContent || "").replace(/^🇪🇺\s*/, "").trim();
+            if (!rawTrack || w < 1 || w > 12) return;
+            const hasIt = isTrackOwned(rawTrack) || isTrackFree(rawTrack) || cart.has(rawTrack);
             if (hasIt) weekCoverage[w - 1] = true;
-            if (!isTrackOwned(trackName) && !isTrackFree(trackName)) {
-              const key = trackName.toLowerCase();
+            if (!isTrackOwned(rawTrack) && !isTrackFree(rawTrack)) {
+              const key = rawTrack.toLowerCase();
               selectedWeeksMap.set(key, (selectedWeeksMap.get(key) ?? 0) + 1);
             }
           });
         });
 
-        // If all favorite cars are owned, fall back to popular multi-series cars across all S4 series
-        if (carRoiMap.size < 4) {
-          cards.slice(0, 40).forEach((card) => {
-            const isEndu = card.dataset.endurance === "1";
-            let cardCars: string[] = [];
-            try { cardCars = JSON.parse(card.dataset.cars || "[]"); } catch {}
-            cardCars.forEach((carName) => {
-              const cleanCar = String(carName || "").trim();
-              if (!cleanCar || ownedCars.has(cleanCar) || BASE_FREE_CARS.includes(cleanCar)) return;
-              const curCar = carRoiMap.get(cleanCar) ?? { car: cleanCar, seriesCount: 0, isSpecial: isEndu };
-              curCar.seriesCount += 1;
-              if (isEndu) curCar.isSpecial = true;
-              carRoiMap.set(cleanCar, curCar);
-            });
+        // Count real 2027S1 series appearances per paid car within active discipline scope
+        const consensusCarMap = new Map(COMMUNITY_TOP_CARS.map((c) => [c.car.toLowerCase(), c]));
+        const carRoiMap = new Map<string, {
+          car: string;
+          seriesCount: number;
+          isSpecial: boolean;
+          profile: string;
+          score: number;
+        }>();
+
+        const scopedCards = cards.filter((c) => {
+          const cat = c.dataset.cat || "SPORTS CAR";
+          return matchesScope([cat], effectiveScope);
+        });
+
+        scopedCards.forEach((card) => {
+          const isEndu = card.dataset.endurance === "1";
+          const isFav = favIds.has(card.dataset.id || "");
+          let cardCars: string[] = [];
+          try { cardCars = JSON.parse(card.dataset.cars || "[]"); } catch {}
+          cardCars.forEach((carName) => {
+            const cleanCar = String(carName || "").trim();
+            if (!cleanCar || ownedCars.has(cleanCar) || isFreeBaseCar(cleanCar)) return;
+            const cons = consensusCarMap.get(cleanCar.toLowerCase());
+            const cur = carRoiMap.get(cleanCar) ?? {
+              car: cleanCar,
+              seriesCount: 0,
+              isSpecial: isEndu,
+              profile: cons?.profile ?? (isEndu ? "Sprint + Endurance" : "Serie oficial 2027S1"),
+              score: cons?.bonus ?? 0,
+            };
+            cur.seriesCount += 1;
+            if (isEndu) cur.isSpecial = true;
+            cur.score += isFav ? 5 : 2;
+            carRoiMap.set(cleanCar, cur);
           });
+        });
+
+        // Ensure consensus multi-series cars matching scope appear even if user filtered tightly
+        for (const cons of COMMUNITY_TOP_CARS) {
+          if (ownedCars.has(cons.car) || isFreeBaseCar(cons.car)) continue;
+          if (!matchesScope(cons.cats, effectiveScope)) continue;
+          if (!carRoiMap.has(cons.car)) {
+            carRoiMap.set(cons.car, {
+              car: cons.car,
+              seriesCount: 0,
+              isSpecial: cons.profile.includes("Special Events"),
+              profile: cons.profile,
+              score: cons.bonus,
+            });
+          }
         }
 
         const coveredCount = weekCoverage.filter(Boolean).length;
@@ -1180,30 +1334,35 @@ const canonical = "https://muntru.me/calendar/";
             .join("");
         }
 
-        // Build unified multi-season paid track recommendations (never runs dry!)
+        // Build unified 2027S1 + r/iRacing consensus paid track recommendations
         interface RecommendedTrack {
           track: string;
           selectedWeeks: number;
           s4Series: number;
           s3Series: number;
           specialEvents: string[];
+          communityRank?: number;
+          note?: string;
           score: number;
         }
 
         const allCandidates: RecommendedTrack[] = [];
         for (const meta of trackCatalog) {
           if (meta.isFree || isTrackOwned(meta.track)) continue;
+          // Strictly enforce discipline scope (never leak pure ovals into Sports Car / Formula Car)
+          if (!matchesScope(meta.cats, effectiveScope)) continue;
           const selW = selectedWeeksMap.get(meta.track.toLowerCase()) ?? 0;
-          if (selW === 0 && !matchesScope(meta.cats, effectiveScope)) continue;
-          const totalMultiSeason = meta.s4Series + meta.s3Series;
-          const specialBonus = meta.specialEvents.length * 10;
-          const score = selW * 16 + totalMultiSeason * 1.5 + specialBonus;
+          const communityBonus = meta.communityRank ? (16 - Math.min(15, meta.communityRank)) * 5 : 0;
+          const specialBonus = meta.specialEvents.length * 8;
+          const score = selW * 16 + meta.s4Series * 3 + meta.s3Series * 0.8 + specialBonus + communityBonus;
           allCandidates.push({
             track: meta.track,
             selectedWeeks: selW,
             s4Series: meta.s4Series,
             s3Series: meta.s3Series,
             specialEvents: meta.specialEvents,
+            communityRank: meta.communityRank,
+            note: meta.note,
             score,
           });
         }
@@ -1244,10 +1403,10 @@ const canonical = "https://muntru.me/calendar/";
         }
 
         if (roiModeEl) {
-          const scopeLabel = effectiveScope === "ROAD" ? "Road (GT + Fórmula)" : effectiveScope === "ALL" ? "Todas las disciplinas" : effectiveScope;
+          const scopeLabel = effectiveScope === "ROAD" ? "Road (Sports Car + Formula)" : effectiveScope === "ALL" ? "Todas las disciplinas" : effectiveScope;
           roiModeEl.textContent = hasSelectedNeeds
-            ? `Priorizando tus series + historial 2026 S3/S4 (${scopeLabel})`
-            : `📈 Tus series cubiertas · Recomendando mejores compras históricas 2026 S3 + S4 + Special Events (${scopeLabel})`;
+            ? `Priorizando tus series 2027S1 + consenso r/iRacing (${scopeLabel})`
+            : `📈 Consenso r/iRacing + 2027S1 + Special Events (${scopeLabel})`;
         }
 
         if (roiListEl) {
@@ -1258,10 +1417,14 @@ const canonical = "https://muntru.me/calendar/";
               const inCart = cart.has(item.track);
               const esc = item.track.replace(/"/g, "&quot;");
               const parts: string[] = [];
-              if (item.selectedWeeks > 0) parts.push(`<span class="text-[var(--r-accent)] font-bold">+${item.selectedWeeks} sem. ahora</span>`);
-              parts.push(`S4: ${item.s4Series} · S3: ${item.s3Series} series`);
+              if (item.selectedWeeks > 0) parts.push(`<span class="text-[var(--r-accent)] font-bold">+${item.selectedWeeks} sem.</span>`);
+              parts.push(`27S1: ${item.s4Series} series`);
+              if (item.communityRank) parts.push(`<span class="text-emerald-500 font-bold">r/iRacing Top #${item.communityRank}</span>`);
               const evBadge = item.specialEvents.length > 0
                 ? `<div class="text-[10px] text-amber-600 dark:text-amber-300 font-bold truncate mt-0.5">🏆 ${item.specialEvents.slice(0, 2).join(" · ")}</div>`
+                : "";
+              const noteBadge = item.note
+                ? `<div class="text-[10px] text-sky-500 dark:text-sky-300 truncate mt-0.5">ℹ ${item.note}</div>`
                 : "";
               return `
                 <div class="p-2.5 rounded-xl border border-[var(--r-line)] bg-[var(--r-bg)] flex items-center justify-between gap-2 text-xs font-mono">
@@ -1269,6 +1432,7 @@ const canonical = "https://muntru.me/calendar/";
                     <div class="font-bold text-[var(--r-text)] truncate">${i + 1}º ${item.track}</div>
                     <div class="text-[10px] text-[var(--r-muted)] truncate">${parts.join(" · ")}</div>
                     ${evBadge}
+                    ${noteBadge}
                   </div>
                   <div class="flex items-center gap-1 shrink-0">
                     <button type="button" data-own-track="${esc}" class="px-2 py-1 rounded border border-[var(--r-line)] text-[10px] text-[var(--r-muted)] hover:text-[var(--r-accent)] hover:border-[var(--r-accent)] cursor-pointer">Tengo</button>
@@ -1311,19 +1475,60 @@ const canonical = "https://muntru.me/calendar/";
         }
 
         if (carRoiListEl) {
-          const topCars = Array.from(carRoiMap.values())
-            .sort((a, b) => (b.seriesCount + (b.isSpecial ? 2 : 0)) - (a.seriesCount + (a.isSpecial ? 2 : 0)))
-            .slice(0, 6);
+          const sortMode = carSortSelect?.value || "bop";
+          const bopCarsMap = new Map<string, RedditBopCar>();
+          Object.values(redditBop.cars || {}).forEach((entry) => {
+            bopCarsMap.set(entry.car.toLowerCase(), entry);
+          });
+
+          const enrichedCars = Array.from(carRoiMap.values()).map((item) => {
+            const bop = bopCarsMap.get(item.car.toLowerCase());
+            const bopScore = bop?.bopScore ?? 82;
+            const bopTier = bop?.bopTier ?? "A";
+            const mentions = bop?.mentions ?? 0;
+            const threadUrl = bop?.topThreads?.[0]?.url || bop?.searchUrl || `https://www.reddit.com/r/iRacing/search/?q=${encodeURIComponent(item.car + " BoP")}&restrict_sr=1&sort=new`;
+            return {
+              ...item,
+              bopScore,
+              bopTier,
+              mentions,
+              threadUrl,
+              bopLabel: bop?.bopLabel ?? "Consenso 2027S1",
+            };
+          });
+
+          const topCars = enrichedCars
+            .sort((a, b) => {
+              if (sortMode === "analyzed") {
+                return b.mentions - a.mentions || b.bopScore - a.bopScore || b.seriesCount - a.seriesCount;
+              }
+              if (sortMode === "coverage") {
+                return b.seriesCount - a.seriesCount || b.bopScore - a.bopScore;
+              }
+              return (b.bopScore + b.score * 0.5) - (a.bopScore + a.score * 0.5) || b.seriesCount - a.seriesCount;
+            })
+            .slice(0, 8);
+
           carRoiListEl.innerHTML = topCars.map((item, i) => {
             const inCart = cartCars.has(item.car);
             const esc = item.car.replace(/"/g, "&quot;");
+            const tierColor = item.bopTier === "S" ? "text-emerald-500" : item.bopTier === "A" ? "text-sky-500" : "text-amber-500";
+            const brandBadge = renderCarBrandBadge(item.car);
             return `
-              <div class="p-2.5 rounded-xl border border-[var(--r-line)] bg-[var(--r-bg)] flex items-center justify-between gap-2 text-xs font-mono">
-                <div class="min-w-0">
-                  <div class="font-bold text-[var(--r-text)] truncate">${i + 1}º ${item.car}</div>
-                  <div class="text-[10px] text-[var(--r-muted)]">Válido en ${item.seriesCount} ${item.seriesCount === 1 ? "serie" : "series"}${item.isSpecial ? " · Special Event" : ""}</div>
+              <div class="p-2.5 rounded-xl border border-[var(--r-line)] bg-[var(--r-bg)] flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 text-xs font-mono">
+                <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                  ${brandBadge}
+                  <div class="min-w-0 flex-1">
+                    <div class="font-bold text-[var(--r-text)] leading-snug break-words">${i + 1}º ${item.car}</div>
+                    <div class="text-[10px] text-[var(--r-muted)] leading-snug mt-0.5">
+                      <span class="${tierColor} font-bold">BoP ${item.bopScore} (${item.bopTier})</span> · ${item.mentions} hilos r/iRacing · 27S1: ${item.seriesCount} ${item.seriesCount === 1 ? "serie" : "series"}
+                    </div>
+                    <div class="text-[10px] text-[var(--r-muted)] leading-snug mt-0.5">
+                      ${item.profile} · <a href="${item.threadUrl}" target="_blank" rel="noopener noreferrer" class="text-[var(--r-accent)] hover:underline">r/iRacing ↗</a>
+                    </div>
+                  </div>
                 </div>
-                <div class="flex items-center gap-1 shrink-0">
+                <div class="flex items-center gap-1 shrink-0 ml-auto">
                   <button type="button" data-own-car="${esc}" class="px-2 py-1 rounded border border-[var(--r-line)] text-[10px] text-[var(--r-muted)] hover:text-[var(--r-accent)] cursor-pointer">Tengo</button>
                   <button type="button" data-cart-car="${esc}" class="px-2 py-1 rounded border text-[10px] font-bold cursor-pointer ${inCart ? "border-rose-500/50 text-rose-500" : "border-[var(--r-accent)] text-[var(--r-accent)]"}">${inCart ? "Quitar" : "+ Carrito"}</button>
                 </div>

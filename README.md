@@ -29,7 +29,61 @@
   <a href="LICENSE"><img alt="Licencia" src="https://img.shields.io/badge/licencia-Uso%20Interno%20MMT-EF4444" /></a>
 </p>
 
-> **Aviso de propiedad intelectual:** Este repositorio es **privado** y de **uso interno exclusivo de Muntrume Motorsport (MMT)**. Todos los derechos reservados. Consulta [LICENSE](LICENSE) y [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+> **Aviso de propiedad intelectual:** Este repositorio es de **Muntrume Motorsport (MMT)**. Consulta [LICENSE](LICENSE), [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md), [/legal/](https://eu.muntru.me/legal/), [/terms/](https://eu.muntru.me/terms/) y [/privacy/](https://eu.muntru.me/privacy/).
+
+## Tabla de Contenidos
+
+1. [Capturas](#capturas)
+2. [Arquitectura del Sistema](#arquitectura-del-sistema)
+3. [Instalación y Uso Rápido](#instalación-y-uso-rápido)
+4. [Atajos y Modos del HUD](#atajos-y-modos-del-hud)
+5. [Política de Protección de Setups (.sto)](#política-de-protección-de-setups-sto)
+6. [Ecosistema Muntrume Motorsport](#ecosistema-muntrume-motorsport)
+7. [Despliegue y Comandos](#despliegue)
+8. [Soporte, Contacto y Canales Oficiales](#soporte-contacto-y-canales-oficiales)
+9. [Aviso Legal, Privacidad y Atribución de Marcas](#aviso-legal-privacidad-y-atribución-de-marcas)
+
+---
+
+## Arquitectura del Sistema
+
+| Capa | Plataforma | Dominio | Función principal |
+|---|---|---|---|
+| **Web Estática Global** | GitHub Pages (Astro 7) | `muntru.me` | Portal principal, calendario **2027 Season 1** (69 series Road/Formula), Garage y documentación |
+| **Nodo Europeo Pro** | AWS Amplify (`eu-north-1`) | `eu.muntru.me` | Caché en borde (`customHttp.yml`), comparador profundo de setups, visor `/overlay` completo y JSONs estáticos (0 D1) |
+| **App Nativa Windows** | Tauri v2 + Rust (`desktop/`) | `MMT Sync` | Overlays transparentes 60 Hz (`FILE_MAP_READ`), sincronización SHA-256 no destructiva de `.sto` y auto-captura IRSDK |
+| **Pipeline BoP Comunidad** | GitHub Actions (`0 */4 * * *`) | `/data/reddit-bop-2027s1.json` | Sincronización cada 4 h de análisis/consenso `r/iRacing` con caché local 4 h en navegador (0 consumo D1) |
+
+## Instalación y Uso Rápido
+
+```bash
+# Web (raíz)
+npm ci
+npm run dev        # Servidor local Astro
+npm run build      # Genera _site/ + .omega/.amplify/static/
+
+# App de escritorio MMT Sync (desktop/)
+cd desktop
+npm ci
+npm run build      # TypeScript + Vite
+npm run tauri dev  # Ventana nativa Windows
+```
+
+## Atajos y Modos del HUD
+
+| Atajo / Modo | Acción |
+|---|---|
+| `F9` / `Editar Posición` | Activa o bloquea el arrastre magnético de widgets HUD |
+| `Alt + H` | Muestra u oculta todos los overlays al instante |
+| `P` / `R` | Alterna vista **Pista** / **Replay** en el simulador de escena |
+| `mmt-sync://overlay` | Puente nativo desde `eu.muntru.me/overlay/` hacia la ventana transparente de `MMT Sync` |
+| `Modo Rendimiento` | Desactiva blur y reduce refresco visual a 25 Hz manteniendo telemetría IRSDK a 60 Hz |
+
+## Política de Protección de Setups (`.sto`)
+
+- **Modo 100 % no destructivo:** Ni los scripts de generación ni `MMT Sync` borran ni sobrescriben archivos `.sto` existentes en disco o en `Documents\iRacing\setups\`.
+- **Integridad binaria:** Los `.sto` de iRacing se tratan únicamente en modo lectura/verificación SHA-256; nunca se parchean ni modifican sus bytes internos.
+- **Setups provisionales 2027S1:** Se sirven como catálogo estático local (`status: "provisional-2027s1"`, 0 lecturas de Cloudflare D1).
 
 ---
 
@@ -149,6 +203,9 @@ Puedes instalar MMT Sync de dos formas:
 2. **Descarga directa:**
    Descarga el instalador ejecutable `.exe` o paquete `.msi` desde [muntru.me/app/](https://muntru.me/app/) o desde [Releases](https://github.com/ATM-Software-Labs/muntrume-site/releases/latest).
 
-## Licencia
+## Aviso Legal, Privacidad y Atribución de Marcas
 
-[MIT](LICENSE) © 2026 Alberto Trujillo Mingorance / Muntrume Motorsport · [Aviso Legal](docs/LEGAL.md) · [Marcas registradas](docs/TRADEMARKS.md). Fuentes autoalojadas bajo [SIL OFL 1.1](public/assets/fonts/OFL.txt).
+- **Independencia y marcas de terceros:** Muntrume Motorsport (`MMT`) y `MMT Sync` son herramientas independientes creadas por y para la comunidad de simracing. **No están afiliadas, patrocinadas ni respaldadas oficialmente por iRacing.com Motorsport Simulations, Inc.**, fabricantes de automóviles ni organizadores de campeonatos. Todas las marcas, nombres de coches, circuitos y logotipos pertenecen a sus respectivos propietarios y se emplean únicamente con fines identificativos y descriptivos.
+- **Uso de setups `.sto` y análisis BoP:** Los setups y recomendaciones de comunidad se entregan «tal cual» (*as-is*) con fines orientativos y de entrenamiento, sin garantía de rendimiento ni responsabilidad por incidentes en pista.
+- **Privacidad (RGPD/UE):** Tratamiento mínimo de datos, caché local en navegador (`localStorage`), telemetría IRSDK procesada 100 % en local en el PC del usuario y **cero venta de datos personales**.
+- **Documentación legal completa:** [Aviso Legal (`/legal/`)](https://eu.muntru.me/legal/) · [Términos de Uso (`/terms/`)](https://eu.muntru.me/terms/) · [Política de Privacidad RGPD (`/privacy/`)](https://eu.muntru.me/privacy/) · [MIT](LICENSE) © 2026 Muntrume Motorsport.

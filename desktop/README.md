@@ -1,24 +1,33 @@
 <p align="center">
-  <strong>MMT Sync v0.6.5 · Muntrume Motorsport</strong><br/>
-  Centro de mando nativo en Rust + Tauri v2 para Windows: sincronización SHA-256 de setups <code>.sto</code>, Overlays 60 Hz y análisis de telemetría <code>.ibt</code> para iRacing.
+  <strong>MMT Sync v0.8.1 · Muntrume Motorsport</strong><br/>
+  Centro de mando nativo en Rust + Tauri v2 para Windows: sincronización SHA-256 no destructiva de setups <code>.sto</code>, Overlays 60 Hz y captura automática de telemetría IRSDK para iRacing.
 </p>
 
 <p align="center">
-  <a href="https://muntru.me/app/"><b>muntru.me/app</b></a> ·
-  <a href="https://muntru.me/overlay/">Simulador HUD</a> ·
-  <a href="https://muntru.me/overlay/brands/">Logos SVG Open-Source</a> ·
-  <a href="https://muntru.me/garage/">Setup Vault</a> ·
-  <a href="https://support.muntru.me/">Soporte</a> ·
-  <a href="docs/feature-parity.md">Arquitectura y Paridad</a>
+  <a href="https://eu.muntru.me/overlay/"><b>Nodo EU Pro (Overlay)</b></a> ·
+  <a href="https://muntru.me/app/">muntru.me/app</a> ·
+  <a href="https://eu.muntru.me/garage/">Setup Vault</a> ·
+  <a href="https://eu.muntru.me/terms/">Términos</a> ·
+  <a href="https://eu.muntru.me/privacy/">Privacidad RGPD</a> ·
+  <a href="https://eu.muntru.me/legal/">Aviso Legal</a>
 </p>
 
 <p align="center">
-  <img alt="Versión" src="https://img.shields.io/badge/versi%C3%B3n-0.6.5-10B981" />
+  <img alt="Versión" src="https://img.shields.io/badge/versi%C3%B3n-0.8.1-10B981" />
   <img alt="Tauri" src="https://img.shields.io/badge/Tauri-2.0-24C8DB?logo=tauri&logoColor=white" />
   <img alt="Rust" src="https://img.shields.io/badge/Rust-1.77+-000000?logo=rust&logoColor=white" />
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white" />
   <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind-4-06B6D4?logo=tailwindcss&logoColor=white" />
 </p>
+
+## Tabla de Contenidos
+
+1. [Módulos Principales](#módulos-principales)
+2. [Instalación Rápida (Windows 10 / 11)](#instalación-rápida-windows-10--11)
+3. [Atajos y Modos del HUD](#atajos-y-modos-del-hud)
+4. [Política de Protección de Setups (.sto)](#política-de-protección-de-setups-sto)
+5. [Desarrollo](#desarrollo)
+6. [Aviso Legal, Privacidad y Atribución de Marcas](#aviso-legal-privacidad-y-atribución-de-marcas)
 
 ---
 
@@ -91,6 +100,27 @@ El workflow publica el `.exe` de NSIS, el `.msi` y `latest.json`. No hay certifi
 - Referencias, presencia y avisos de revisión esperan a los endpoints de `docs/backend-contract.md`.
 - La comparación con VRS, HYMO y Grid and Go está en `docs/feature-parity.md`. La interfaz no dice que estemos a la par.
 
+## Atajos y Modos del HUD
+
+| Atajo / Control | Función |
+|---|---|
+| `F9` / `Editar Posición` | Habilita o bloquea el posicionamiento con guías magnéticas (`8px`) |
+| `Alt + H` | Alterna visibilidad global de todos los overlays |
+| `Click-Through` | Permite traspasar clics al simulador en modo Borderless |
+| `P` / `R` | Cambia vista de escena **Pista** / **Replay** |
+| `mmt-sync://overlay` | Abre el HUD nativo desde `eu.muntru.me/overlay/` |
+
+## Política de Protección de Setups (`.sto`)
+
+- `MMT Sync` opera en **modo 100 % no destructivo**: nunca borra ni sobrescribe archivos `.sto` existentes del piloto sin confirmación expresa.
+- Los archivos `.sto` se verifican mediante SHA-256 en modo solo lectura de metadatos y se entregan «tal cual» (*as-is*) con fines orientativos.
+
 ## Volver atrás
 
 Revertir el commit y borrar la release `desktop-v*` si se llegó a publicar. La web no embebe el instalador: quitar la tarjeta del Garage es el rollback de la página.
+
+## Aviso Legal, Privacidad y Atribución de Marcas
+
+- **No afiliación:** `MMT Sync` y Muntrume Motorsport son herramientas independientes de la comunidad de simracing, **sin afiliación, patrocinio ni respaldo oficial de iRacing.com Motorsport Simulations, Inc.** ni de fabricantes de automóviles. Todas las marcas pertenecen a sus respectivos propietarios.
+- **Privacidad (RGPD/UE):** La telemetría IRSDK se procesa 100 % en local en el PC del usuario; nunca se venden datos personales.
+- **Enlaces legales:** [Términos de Uso](https://eu.muntru.me/terms/) · [Privacidad RGPD](https://eu.muntru.me/privacy/) · [Aviso Legal](https://eu.muntru.me/legal/).

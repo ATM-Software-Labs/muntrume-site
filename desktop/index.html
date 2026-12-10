@@ -2058,6 +2058,20 @@
                   </div>
                   <div id="moduleFlags" class="hidden"></div>
                 </div>
+                <div id="aboutLegalCard" class="rounded-xl border border-r-line bg-r-surface p-3 grid gap-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <h3 class="font-display uppercase tracking-wide text-xs text-r-text">Acerca de / Legal</h3>
+                    <button type="button" id="btnOpenLegalModal" class="h-6 px-2 rounded-md border border-r-line bg-r-bg hover:border-r-accent text-[10px] font-mono text-r-text cursor-pointer">Ver términos</button>
+                  </div>
+                  <p class="text-[10px] text-r-muted leading-snug m-0">
+                    <strong>MMT Sync</strong> es una herramienta independiente de Muntrume Motorsport, <strong>sin afiliación oficial con iRacing.com Motorsport Simulations, Inc.</strong> Opera en <strong>modo 100 % no destructivo</strong> sobre tus setups <code>.sto</code> y procesa telemetría IRSDK localmente en tu PC.
+                  </p>
+                  <div class="flex flex-wrap gap-2 text-[10px] font-mono">
+                    <a href="https://eu.muntru.me/terms/" target="_blank" rel="noopener noreferrer" class="text-r-accent hover:underline">Términos ↗</a>
+                    <a href="https://eu.muntru.me/privacy/" target="_blank" rel="noopener noreferrer" class="text-r-accent hover:underline">Privacidad RGPD ↗</a>
+                    <a href="https://eu.muntru.me/legal/" target="_blank" rel="noopener noreferrer" class="text-r-accent hover:underline">Aviso Legal ↗</a>
+                  </div>
+                </div>
               </div>
             </div>
           </section>
@@ -2687,6 +2701,49 @@
           requestAnimationFrame(tick);
         }
         requestAnimationFrame(tick);
+      })();
+    </script>
+    <!-- FIRST-RUN LEGAL & TERMS MODAL -->
+    <div id="modalLegalTerms" hidden class="fixed inset-0 z-[9998] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+      <div class="w-full max-w-lg rounded-2xl border border-r-line bg-r-surface p-5 shadow-2xl space-y-3.5 text-xs text-r-text">
+        <div class="flex items-center justify-between gap-2 border-b border-r-line pb-2.5">
+          <div>
+            <span class="font-mono text-[10px] uppercase tracking-wider text-r-accent font-bold">MMT Sync · Aviso Legal y Términos</span>
+            <h2 class="font-display text-base font-extrabold uppercase tracking-wide m-0 mt-0.5">Antes de empezar</h2>
+          </div>
+        </div>
+        <ul class="space-y-1.5 text-[11.5px] text-r-muted leading-relaxed pl-4 list-disc m-0">
+          <li><strong class="text-r-text">Herramienta independiente:</strong> Muntrume Motorsport y MMT Sync no están afiliados, patrocinados ni respaldados oficialmente por <em>iRacing.com Motorsport Simulations, Inc.</em> ni fabricantes de automóviles.</li>
+          <li><strong class="text-r-text">Modo 100 % no destructivo:</strong> MMT Sync nunca borra ni sobrescribe tus archivos <code>.sto</code> existentes sin confirmación. Los setups se entregan «tal cual» (<em>as-is</em>) con fines orientativos.</li>
+          <li><strong class="text-r-text">Privacidad y telemetría local:</strong> La lectura IRSDK y la captura de vueltas se procesan íntegramente en tu PC. No vendemos datos personales.</li>
+        </ul>
+        <div class="flex flex-wrap items-center gap-3 text-[11px] font-mono pt-1">
+          <a href="https://eu.muntru.me/terms/" target="_blank" rel="noopener noreferrer" class="text-r-accent hover:underline">Términos de Uso ↗</a>
+          <a href="https://eu.muntru.me/privacy/" target="_blank" rel="noopener noreferrer" class="text-r-accent hover:underline">Privacidad (RGPD) ↗</a>
+          <a href="https://eu.muntru.me/legal/" target="_blank" rel="noopener noreferrer" class="text-r-accent hover:underline">Aviso Legal ↗</a>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-r-line">
+          <button type="button" id="btnAcceptLegalTerms" class="px-4 py-2 rounded-lg bg-r-accent text-r-ink font-mono font-bold uppercase text-[11px] cursor-pointer">Entendido y Aceptar</button>
+        </div>
+      </div>
+    </div>
+    <script>
+      (function () {
+        const KEY = "mmt_sync_terms_accepted_v1";
+        const modal = document.getElementById("modalLegalTerms");
+        const acceptBtn = document.getElementById("btnAcceptLegalTerms");
+        const openBtn = document.getElementById("btnOpenLegalModal");
+        if (!modal) return;
+        let accepted = false;
+        try { accepted = localStorage.getItem(KEY) === "1"; } catch {}
+        if (!accepted) modal.hidden = false;
+        acceptBtn?.addEventListener("click", () => {
+          try { localStorage.setItem(KEY, "1"); } catch {}
+          modal.hidden = true;
+        });
+        openBtn?.addEventListener("click", () => {
+          modal.hidden = false;
+        });
       })();
     </script>
     <script type="module" src="./src/main.ts"></script>

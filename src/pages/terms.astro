@@ -1,0 +1,59 @@
+---
+import Layout from "../layouts/Layout.astro";
+import "../styles/legal.css";
+const updated = "2026-12-10";
+---
+
+<Layout
+  title="Términos y Condiciones de Uso · Muntrume Motorsport & MMT Sync"
+  description="Términos y condiciones de uso de muntru.me, eu.muntru.me, Setup Vault (.sto), análisis BoP y la aplicación de escritorio MMT Sync."
+  canonical="https://muntru.me/terms/"
+>
+  <section class="legal-section">
+    <div class="r-wrap legal-wrap">
+      <p class="r-kicker">Condiciones de Uso · Web &amp; MMT Sync</p>
+      <h1 class="legal-h1">Términos y Condiciones de Uso</h1>
+      <p class="legal-updated">Última actualización: {updated} · Aplicable a muntru.me, eu.muntru.me y MMT Sync</p>
+
+      <nav class="legal-tabs" aria-label="Documentación legal">
+        <a href="/legal/">Aviso Legal</a>
+        <a href="/terms/" aria-current="page">Términos de Uso</a>
+        <a href="/privacy/">Privacidad (RGPD)</a>
+        <a href="/cookies/">Cookies</a>
+        <a href="/contact/?to=legal">Contacto Legal</a>
+      </nav>
+
+      <nav class="legal-toc" aria-label="Índice de secciones" style="margin:0 0 24px;padding:14px 16px;border-radius:12px;border:1px solid var(--r-line);background:var(--r-surface);font-size:13px;">
+        <strong style="display:block;margin-bottom:6px;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--r-muted);">Índice</strong>
+        <ol style="margin:0;padding-left:18px;display:grid;gap:4px;">
+          <li><a href="#alcance">Aceptación y alcance del servicio</a></li>
+          <li><a href="#independencia">Declaración de independencia y marcas</a></li>
+          <li><a href="#setups">Setups (.sto), modo no destructivo y exención «as-is»</a></li>
+          <li><a href="#mmt-sync">Uso de la app de escritorio MMT Sync</a></li>
+          <li><a href="#comunidad">Análisis BoP, comunidad y enlaces externos</a></li>
+        </ol>
+      </nav>
+
+      <div class="legal-prose">
+        <h2 id="alcance">1. Aceptación y alcance del servicio</h2>
+        <p>Al acceder a <code>muntru.me</code>, al nodo europeo <code>eu.muntru.me</code> o al utilizar la aplicación de escritorio <strong>MMT Sync</strong>, aceptas estos Términos y Condiciones de Uso. El servicio se ofrece de forma gratuita y abierta a la comunidad de simracing sin paywalls ocultos.</p>
+
+        <h2 id="independencia">2. Declaración de independencia y marcas</h2>
+        <p><strong>Muntrume Motorsport (MMT)</strong> y <strong>MMT Sync</strong> son herramientas independientes creadas por y para la comunidad de simracing; <strong>no están afiliadas, patrocinadas ni respaldadas oficialmente por iRacing.com Motorsport Simulations, Inc.</strong>, fabricantes de automóviles ni organizadores de campeonatos. Todas las marcas, nombres de coches, circuitos y logotipos pertenecen a sus respectivos propietarios y se emplean solo con fines identificativos y descriptivos.</p>
+
+        <h2 id="setups">3. Setups (.sto), modo no destructivo y exención «as-is»</h2>
+        <ul>
+          <li><strong>Protección 100 % no destructiva:</strong> Ni la web ni <code>MMT Sync</code> borran, sobrescriben ni alteran archivos <code>.sto</code> existentes en tu carpeta de iRacing sin tu confirmación expresa.</li>
+          <li><strong>Entrega «tal cual» (as-is):</strong> Todos los setups <code>.sto</code>, configuraciones provisionales de temporada y recomendaciones de BoP/compra se proporcionan exclusivamente con fines orientativos y de entrenamiento, sin garantía de rendimiento, tiempos por vuelta ni responsabilidad por incidentes en pista o pérdida de iRating/Safety Rating.</li>
+          <li><strong>Uso deportivo personal:</strong> Queda prohibida la reventa comercial de los setups o recursos del equipo sin autorización previa por escrito.</li>
+        </ul>
+
+        <h2 id="mmt-sync">4. Uso de la app de escritorio MMT Sync</h2>
+        <p><code>MMT Sync</code> lee telemetría en tiempo real a través de la memoria compartida oficial de iRacing (IRSDK) exclusivamente en local en tu PC para renderizar overlays HUD y métricas de vuelta. El usuario es responsable de configurar el simulador en modo ventana sin bordes (*Borderless*) y de utilizar la aplicación cumpliendo el Código Deportivo de iRacing.</p>
+
+        <h2 id="comunidad">5. Análisis BoP, comunidad y enlaces externos</h2>
+        <p>Los indicadores de BoP y análisis comunitarios agregados desde fuentes públicas (como <code>r/iRacing</code>) reflejan tendencias públicas de la comunidad y enlazan a sus hilos originales. Muntrume Motorsport no controla ni se responsabiliza del contenido publicado por terceros en sitios externos.</p>
+      </div>
+    </div>
+  </section>
+</Layout>

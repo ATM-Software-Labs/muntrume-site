@@ -5,19 +5,70 @@
  */
 
 export interface TrackHistoricalMeta {
-  /** Exact track name as it appears in 2026 S4 schedule JSON (or canonical name). */
+  /** Exact canonical track name (deduplicated across legacy/renamed variants). */
   track: string;
-  /** Number of series using this track in 2026 Season 4. */
+  /** Number of series using this track in 2027 Season 1. */
   s4Series: number;
-  /** Number of series using this track in 2026 Season 3 (from official 2026 S3 PDF). */
+  /** Number of series using this track in prior reference season. */
   s3Series: number;
-  /** Disciplines where this track is used across S3/S4. */
+  /** Disciplines where this track is used. */
   cats: string[];
-  /** Official 2026 Special Events hosted at this track. */
+  /** Official Special Events hosted at this track. */
   specialEvents: string[];
   /** Whether the track is included free in the iRacing base subscription. */
   isFree: boolean;
+  /** Community consensus rank (r/iRacing & official forums, 1 = highest priority). */
+  communityRank?: number;
+  /** Optional purchase/layout note (e.g. Nürburgring GP + Nordschleife). */
+  note?: string;
 }
+
+const FREE_CAR_PATTERNS: RegExp[] = [
+  /mazda\s*mx-?5/i,
+  /bmw\s*m2\s*(?:racing|cs)/i,
+  /toyota\s*gr86/i,
+  /ray\s*ff1600/i,
+  /formula\s*vee/i,
+  /spec\s*racer\s*ford/i,
+  /cadillac\s*cts-?v/i,
+  /kia\s*optima/i,
+  /pontiac\s*solstice/i,
+  /radical\s*sr8/i,
+  /legends\s*ford/i,
+  /street\s*stock/i,
+  /mini\s*stock/i,
+  /vw\s*jetta|volkswagen\s*jetta/i,
+  /dallara\s*dw12/i,
+  /see\s*race\s*week/i,
+];
+
+export function isFreeBaseCar(carName: string): boolean {
+  const clean = (carName || "").trim();
+  if (!clean) return true;
+  return FREE_CAR_PATTERNS.some((rx) => rx.test(clean));
+}
+
+export interface CommunityCarConsensus {
+  car: string;
+  profile: string;
+  bonus: number;
+  cats: string[];
+}
+
+/** Consensus multi-series cars ($11.95) from r/iRacing & official forums. */
+export const COMMUNITY_TOP_CARS: CommunityCarConsensus[] = [
+  { car: "BMW M4 GT3 EVO", profile: "Sprint + Endurance + Special Events", bonus: 18, cats: ["SPORTS CAR"] },
+  { car: "Ferrari 296 GT3", profile: "Sprint + Endurance + Special Events", bonus: 17, cats: ["SPORTS CAR"] },
+  { car: "McLaren 720S GT3 EVO", profile: "Sprint + Endurance + Special Events", bonus: 16, cats: ["SPORTS CAR"] },
+  { car: "Porsche 911 GT3 R (992)", profile: "Sprint + Endurance + Special Events", bonus: 16, cats: ["SPORTS CAR"] },
+  { car: "Porsche 911 Cup (992.2)", profile: "Porsche Cup + Endurance + Special Events", bonus: 14, cats: ["SPORTS CAR"] },
+  { car: "Ligier JS P320", profile: "Falken Tyre + Endurance Multiclase", bonus: 13, cats: ["SPORTS CAR"] },
+  { car: "Dallara P217", profile: "IMSA Multiclase + Endurance + Special Events", bonus: 13, cats: ["SPORTS CAR"] },
+  { car: "Cadillac V-Series.R GTP", profile: "IMSA GTP + Endurance + Special Events", bonus: 12, cats: ["SPORTS CAR"] },
+  { car: "FIA F4", profile: "Formula D + Regionales + Open/Fixed", bonus: 14, cats: ["FORMULA CAR"] },
+  { car: "Super Formula Lights", profile: "Formula C + Open/Fixed + Special Events", bonus: 14, cats: ["FORMULA CAR"] },
+  { car: "Dallara F3", profile: "Formula C Clásica", bonus: 10, cats: ["FORMULA CAR"] },
+];
 
 /** Normalized matchers for tracks included in the base iRacing subscription (plus Legacy free tracks). */
 const FREE_TRACK_PATTERNS: RegExp[] = [
@@ -79,22 +130,30 @@ interface HistoricalEntry {
   s3Series: number;
   cats: string[];
   specialEvents?: string[];
+  communityRank?: number;
+  note?: string;
 }
 
 /**
- * Multi-season recurrence from official 2026 Season 3 Schedule PDF + 2026 Special Events Calendar.
- * Combined dynamically with 2026 Season 4 JSON counts at build time.
+ * Multi-season recurrence + r/iRacing / official forums consensus.
+ * Combined dynamically with 2027 Season 1 JSON counts at build time.
  */
 const HISTORICAL_ENTRIES: HistoricalEntry[] = [
-  // Road & Formula Evergreen Staples
-  { match: /spa-francorchamps/i, canonical: "Circuit de Spa-Francorchamps", s3Series: 30, cats: ["SPORTS CAR", "FORMULA CAR"], specialEvents: ["Spa 24"] },
-  { match: /road america/i, canonical: "Road America", s3Series: 28, cats: ["SPORTS CAR", "FORMULA CAR"], specialEvents: ["Road America 500", "6h Road America", "iRacing Runoffs"] },
-  { match: /watkins glen/i, canonical: "Watkins Glen International", s3Series: 26, cats: ["SPORTS CAR", "FORMULA CAR", "OVAL"], specialEvents: ["Watkins Glen 6h"] },
-  { match: /daytona international/i, canonical: "Daytona International Speedway", s3Series: 24, cats: ["SPORTS CAR", "OVAL"], specialEvents: ["Roar", "Daytona 24", "Daytona 500"] },
-  { match: /n[uü]rburgring.*(nordschleife|combined|gesamt|grand-prix|gp)/i, canonical: "Nürburgring Nordschleife", s3Series: 24, cats: ["SPORTS CAR", "FORMULA CAR"], specialEvents: ["Nürburgring 24h"] },
-  { match: /suzuka/i, canonical: "Suzuka International Racing Course", s3Series: 23, cats: ["SPORTS CAR", "FORMULA CAR"], specialEvents: ["Suzuka 1000km"] },
-  { match: /monza/i, canonical: "Autodromo Nazionale Monza", s3Series: 21, cats: ["SPORTS CAR", "FORMULA CAR"] },
-  { match: /red bull ring/i, canonical: "Red Bull Ring", s3Series: 18, cats: ["SPORTS CAR", "FORMULA CAR"] },
+  // Road & Formula Evergreen Staples (Top r/iRacing consensus)
+  { match: /spa-francorchamps/i, canonical: "Circuit de Spa-Francorchamps", s3Series: 30, cats: ["SPORTS CAR", "FORMULA CAR"], specialEvents: ["Spa 24"], communityRank: 1 },
+  { match: /watkins glen/i, canonical: "Watkins Glen International", s3Series: 26, cats: ["SPORTS CAR", "FORMULA CAR", "OVAL"], specialEvents: ["Watkins Glen 6h"], communityRank: 2 },
+  { match: /road america/i, canonical: "Road America", s3Series: 28, cats: ["SPORTS CAR", "FORMULA CAR"], specialEvents: ["Road America 500", "6h Road America", "iRacing Runoffs"], communityRank: 3 },
+  { match: /monza/i, canonical: "Autodromo Nazionale Monza", s3Series: 21, cats: ["SPORTS CAR", "FORMULA CAR"], communityRank: 4 },
+  { match: /daytona international/i, canonical: "Daytona International Speedway", s3Series: 24, cats: ["SPORTS CAR", "OVAL"], specialEvents: ["Roar", "Daytona 24", "Daytona 500"], communityRank: 5 },
+  { match: /silverstone/i, canonical: "Silverstone Circuit", s3Series: 14, cats: ["SPORTS CAR", "FORMULA CAR"], specialEvents: ["Britcar 24"], communityRank: 6 },
+  { match: /red bull ring/i, canonical: "Red Bull Ring", s3Series: 18, cats: ["SPORTS CAR", "FORMULA CAR"], communityRank: 7 },
+  { match: /sebring/i, canonical: "Sebring International Raceway", s3Series: 14, cats: ["SPORTS CAR", "FORMULA CAR"], specialEvents: ["Sebring 12"], communityRank: 8 },
+  { match: /jos[eé] carlos pace|interlagos/i, canonical: "Autódromo José Carlos Pace", s3Series: 15, cats: ["SPORTS CAR", "FORMULA CAR"], communityRank: 9 },
+  { match: /suzuka/i, canonical: "Suzuka International Racing Course", s3Series: 23, cats: ["SPORTS CAR", "FORMULA CAR"], specialEvents: ["Suzuka 1000km"], communityRank: 10 },
+  { match: /imola|enzo e dino ferrari/i, canonical: "Autodromo Internazionale Enzo e Dino Ferrari", s3Series: 14, cats: ["SPORTS CAR", "FORMULA CAR"], communityRank: 11 },
+  { match: /paul ricard/i, canonical: "Circuit Paul Ricard", s3Series: 12, cats: ["SPORTS CAR", "FORMULA CAR"], communityRank: 12 },
+  { match: /n[uü]rburgring.*(nordschleife|combined|gesamt)/i, canonical: "Nürburgring Nordschleife", s3Series: 24, cats: ["SPORTS CAR", "FORMULA CAR"], specialEvents: ["Nürburgring 24h", "NEC"], note: "Requiere GP + Nordschleife para Combined / 24h / NEC" },
+  { match: /n[uü]rburgring.*(grand-prix|gp)/i, canonical: "Nürburgring Grand-Prix-Strecke", s3Series: 16, cats: ["SPORTS CAR", "FORMULA CAR"], note: "Requiere GP + Nordschleife para trazado Combined / 24h" },
   { match: /road atlanta/i, canonical: "Road Atlanta", s3Series: 17, cats: ["SPORTS CAR", "FORMULA CAR"], specialEvents: ["Petit Le Mans"] },
   { match: /indianapolis motor speedway/i, canonical: "Indianapolis Motor Speedway", s3Series: 17, cats: ["SPORTS CAR", "FORMULA CAR", "OVAL"], specialEvents: ["Indy 500", "Brickyard 400", "Indy 8h"] },
   { match: /fuji international/i, canonical: "Fuji International Speedway", s3Series: 17, cats: ["SPORTS CAR", "FORMULA CAR"] },
@@ -104,19 +163,15 @@ const HISTORICAL_ENTRIES: HistoricalEntry[] = [
   { match: /barcelona-catalunya/i, canonical: "Circuit de Barcelona-Catalunya", s3Series: 16, cats: ["SPORTS CAR", "FORMULA CAR", "DIRT ROAD"] },
   { match: /canadian tire|mosport/i, canonical: "Canadian Tire Motorsports Park", s3Series: 16, cats: ["SPORTS CAR", "FORMULA CAR"] },
   { match: /adelaide/i, canonical: "Adelaide Street Circuit", s3Series: 16, cats: ["SPORTS CAR", "FORMULA CAR"] },
-  { match: /jos[eé] carlos pace|interlagos/i, canonical: "Autódromo José Carlos Pace", s3Series: 15, cats: ["SPORTS CAR", "FORMULA CAR"] },
-  { match: /silverstone/i, canonical: "Silverstone Circuit", s3Series: 14, cats: ["SPORTS CAR", "FORMULA CAR"], specialEvents: ["Britcar 24"] },
-  { match: /imola|enzo e dino ferrari/i, canonical: "Autodromo Internazionale Enzo e Dino Ferrari", s3Series: 14, cats: ["SPORTS CAR", "FORMULA CAR"] },
   { match: /hockenheimring/i, canonical: "Hockenheimring Baden-Württemberg", s3Series: 14, cats: ["SPORTS CAR", "FORMULA CAR"] },
   { match: /mugello/i, canonical: "Autodromo Internazionale del Mugello", s3Series: 14, cats: ["SPORTS CAR", "FORMULA CAR"] },
   { match: /gilles villeneuve|montreal/i, canonical: "Circuit Gilles Villeneuve", s3Series: 14, cats: ["SPORTS CAR", "FORMULA CAR"] },
-  { match: /zandvoort/i, canonical: "Circuit Zandvoort", s3Series: 13, cats: ["SPORTS CAR", "FORMULA CAR"] },
+  { match: /circuit\s*(?:park\s*)?zandvoort/i, canonical: "Circuit Zandvoort", s3Series: 13, cats: ["SPORTS CAR", "FORMULA CAR"] },
   { match: /long beach/i, canonical: "Long Beach Street Circuit", s3Series: 13, cats: ["SPORTS CAR", "FORMULA CAR"] },
   { match: /brands hatch/i, canonical: "Brands Hatch Circuit", s3Series: 13, cats: ["SPORTS CAR", "FORMULA CAR", "DIRT ROAD"], specialEvents: ["FF1600 Festival"] },
   { match: /motegi/i, canonical: "Mobility Resort Motegi", s3Series: 11, cats: ["SPORTS CAR", "FORMULA CAR", "OVAL"] },
   { match: /algarve|portim/i, canonical: "Algarve International Circuit", s3Series: 10, cats: ["SPORTS CAR", "FORMULA CAR"], specialEvents: ["Portimão 1000km"] },
   { match: /hungaroring/i, canonical: "Hungaroring", s3Series: 8, cats: ["SPORTS CAR", "FORMULA CAR"] },
-  { match: /sebring/i, canonical: "Sebring International Raceway", s3Series: 8, cats: ["SPORTS CAR", "FORMULA CAR"], specialEvents: ["Sebring 12"] },
   { match: /circuit of the americas|cota/i, canonical: "Circuit of the Americas", s3Series: 9, cats: ["SPORTS CAR", "FORMULA CAR", "OVAL"] },
   { match: /hermanos rodr[ií]guez/i, canonical: "Autódromo Hermanos Rodríguez", s3Series: 9, cats: ["SPORTS CAR", "FORMULA CAR"] },
   { match: /donington/i, canonical: "Donington Park Racing Circuit", s3Series: 8, cats: ["SPORTS CAR", "FORMULA CAR"] },
@@ -133,13 +188,13 @@ const HISTORICAL_ENTRIES: HistoricalEntry[] = [
   { match: /sachs|sachsenring/i, canonical: "Sachsenring", s3Series: 5, cats: ["SPORTS CAR", "FORMULA CAR"] },
   { match: /the bend/i, canonical: "Shell V-Power Motorsport Park at The Bend", s3Series: 6, cats: ["SPORTS CAR", "FORMULA CAR"] },
 
-  // Oval Staples
+  // Oval Staples (strictly OVAL — never leaked into Sports Car or Formula Car)
   { match: /talladega/i, canonical: "Talladega Superspeedway", s3Series: 18, cats: ["OVAL"] },
   { match: /bristol motor/i, canonical: "Bristol Motor Speedway", s3Series: 16, cats: ["OVAL", "DIRT OVAL"] },
   { match: /martinsville/i, canonical: "Martinsville Speedway", s3Series: 15, cats: ["OVAL"] },
   { match: /darlington/i, canonical: "Darlington Raceway", s3Series: 14, cats: ["OVAL"], specialEvents: ["Southern 500"] },
   { match: /richmond raceway/i, canonical: "Richmond Raceway", s3Series: 14, cats: ["OVAL"] },
-  { match: /iowa speedway/i, canonical: "Iowa Speedway", s3Series: 14, cats: ["OVAL", "FORMULA CAR"], specialEvents: ["Dale Jr Charity"] },
+  { match: /iowa speedway/i, canonical: "Iowa Speedway", s3Series: 14, cats: ["OVAL"], specialEvents: ["Dale Jr Charity"] },
   { match: /homestead miami/i, canonical: "Homestead Miami Speedway", s3Series: 13, cats: ["OVAL"], specialEvents: ["Homestead Championship"] },
   { match: /north wilkesboro/i, canonical: "North Wilkesboro Speedway", s3Series: 12, cats: ["OVAL"] },
   { match: /new hampshire/i, canonical: "New Hampshire Motor Speedway", s3Series: 12, cats: ["OVAL"] },
@@ -195,40 +250,47 @@ export function buildTrackHistoricalCatalog(seriesList: SimpleSeriesInput[]): Tr
     cats: Set<string>;
     specialEvents: Set<string>;
     isFree: boolean;
+    communityRank?: number;
+    note?: string;
   }>();
 
   const findHist = (name: string) => HISTORICAL_ENTRIES.find((h) => h.match.test(name));
 
-  // 1. Aggregate 2026 S4 schedule appearances
+  // 1. Aggregate 2027 S1 schedule appearances (canonicalizing legacy/renamed tracks like Circuit Park Zandvoort -> Circuit Zandvoort)
   seriesList.forEach((s, sIdx) => {
     const cat = s.category || "SPORTS CAR";
     for (const w of s.weeks) {
       const raw = (w.track || "").trim();
       if (!raw) continue;
-      const key = normTrackKey(raw);
+      const hist = findHist(raw);
+      const canonical = hist ? hist.canonical : raw;
+      const key = normTrackKey(canonical);
       let entry = map.get(key);
       if (!entry) {
-        const hist = findHist(raw);
         entry = {
-          track: raw,
+          track: canonical,
           s4SeriesSet: new Set<number>(),
           s3Series: hist?.s3Series ?? 0,
           cats: new Set<string>(hist?.cats ?? []),
           specialEvents: new Set<string>(hist?.specialEvents ?? []),
-          isFree: isFreeBaseTrack(raw),
+          isFree: isFreeBaseTrack(canonical) || isFreeBaseTrack(raw),
+          communityRank: hist?.communityRank,
+          note: hist?.note,
         };
         map.set(key, entry);
       }
       entry.s4SeriesSet.add(sIdx);
-      entry.cats.add(cat);
+      // Do not tag pure-oval speedways as Sports Car / Formula Car
+      if (!(hist && hist.cats.length === 1 && hist.cats[0] === "OVAL")) {
+        entry.cats.add(cat);
+      }
     }
   });
 
-  // 2. Ensure iconic historical tracks from 2026 S3 / Special Events exist even if absent in S4
+  // 2. Ensure iconic historical tracks from r/iRacing consensus & Special Events exist even if absent in 27S1
   for (const hist of HISTORICAL_ENTRIES) {
-    const alreadyExists = Array.from(map.values()).some((v) => hist.match.test(v.track));
-    if (!alreadyExists) {
-      const key = normTrackKey(hist.canonical);
+    const key = normTrackKey(hist.canonical);
+    if (!map.has(key)) {
       map.set(key, {
         track: hist.canonical,
         s4SeriesSet: new Set<number>(),
@@ -236,6 +298,8 @@ export function buildTrackHistoricalCatalog(seriesList: SimpleSeriesInput[]): Tr
         cats: new Set<string>(hist.cats),
         specialEvents: new Set<string>(hist.specialEvents ?? []),
         isFree: isFreeBaseTrack(hist.canonical),
+        communityRank: hist.communityRank,
+        note: hist.note,
       });
     }
   }
@@ -248,10 +312,14 @@ export function buildTrackHistoricalCatalog(seriesList: SimpleSeriesInput[]): Tr
       cats: Array.from(v.cats),
       specialEvents: Array.from(v.specialEvents),
       isFree: v.isFree,
+      communityRank: v.communityRank,
+      note: v.note,
     }))
     .sort((a, b) => {
-      const scoreA = a.s4Series + a.s3Series + a.specialEvents.length * 6;
-      const scoreB = b.s4Series + b.s3Series + b.specialEvents.length * 6;
+      const rankBonusA = a.communityRank ? (20 - a.communityRank) * 4 : 0;
+      const rankBonusB = b.communityRank ? (20 - b.communityRank) * 4 : 0;
+      const scoreA = a.s4Series * 2 + a.s3Series + a.specialEvents.length * 6 + rankBonusA;
+      const scoreB = b.s4Series * 2 + b.s3Series + b.specialEvents.length * 6 + rankBonusB;
       return scoreB - scoreA || a.track.localeCompare(b.track);
     });
 }

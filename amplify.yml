@@ -20,14 +20,42 @@ frontend:
       headers:
         - key: Cache-Control
           value: 'public, max-age=31536000, immutable'
+        - key: X-Muntrume-Node
+          value: 'eu-north-1'
+    - pattern: '/assets/models/**/*'
+      headers:
+        - key: Cache-Control
+          value: 'public, max-age=31536000, immutable'
+        - key: X-Muntrume-Node
+          value: 'eu-north-1'
+    - pattern: '/assets/skins/**/*'
+      headers:
+        - key: Cache-Control
+          value: 'public, max-age=2592000, stale-while-revalidate=86400'
+        - key: X-Muntrume-Node
+          value: 'eu-north-1'
+    - pattern: '/data/**/*'
+      headers:
+        - key: Cache-Control
+          value: 'public, max-age=1800, stale-while-revalidate=14400'
+        - key: X-Muntrume-Node
+          value: 'eu-north-1'
+    - pattern: '/assets/data/**/*'
+      headers:
+        - key: Cache-Control
+          value: 'public, max-age=300, stale-while-revalidate=3600'
+        - key: X-Muntrume-Node
+          value: 'eu-north-1'
     - pattern: '/assets/**/*'
       headers:
         - key: Cache-Control
           value: 'public, max-age=2592000, stale-while-revalidate=86400'
+        - key: X-Muntrume-Node
+          value: 'eu-north-1'
     - pattern: '**/*.json'
       headers:
         - key: Cache-Control
-          value: 'public, max-age=300, stale-while-revalidate=600'
+          value: 'public, max-age=300, stale-while-revalidate=3600'
     - pattern: '**/*.html'
       headers:
         - key: Cache-Control
@@ -38,3 +66,5 @@ frontend:
           value: 'nosniff'
         - key: Referrer-Policy
           value: 'strict-origin-when-cross-origin'
+        - key: X-Muntrume-Node
+          value: 'eu-north-1'

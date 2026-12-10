@@ -221,6 +221,44 @@ const garageSchema = {
         </div>
       </article>
 
+      <!-- Banner de Nodo Global -> EU Pro (visible en muntru.me) -->
+      <div id="g2GlobalToEuBanner" class="g2-eu-banner">
+        <div class="g2-eu-banner__copy">
+          <span class="g2-eu-pill">NODO EU PRO · AWS eu-north-1</span>
+          <span>Desbloquea el <strong>comparador profundo de setups lado a lado</strong>, catálogo extendido 2027S1 y caché en borde sin límites de GitHub Pages.</span>
+        </div>
+        <a class="r-btn r-btn--primary" href="https://eu.muntru.me/garage/">Abrir en Nodo EU Pro →</a>
+      </div>
+
+      <!-- Exclusivo eu.muntru.me: Comparador Profundo de Setups (0 consumo D1) -->
+      <section id="g2EuComparator" class="g2-eu-cmp" hidden aria-labelledby="g2EuCmpTitle">
+        <div class="g2-eu-cmp__head">
+          <div>
+            <span class="g2-eu-pill">EXCLUSIVO NODO EU PRO · 0 CONSUMO D1</span>
+            <h2 id="g2EuCmpTitle" class="r-h3" style="margin:6px 0 2px;">Comparador Profundo de Setups &amp; Notas Técnicas</h2>
+            <p style="margin:0;font-size:13px;color:var(--r-muted);">Compara lado a lado cualquier par de setups del catálogo estático (incluidos los provisionales 2027 Season 1) con telemetría de referencia y descarga directa desde borde europeo.</p>
+          </div>
+          <a class="r-link" href="https://muntru.me/garage/">Volver a Portal Global</a>
+        </div>
+        <div class="g2-eu-cmp__controls">
+          <label>
+            <span>Coche</span>
+            <select id="euCmpCar">
+              {cars.map((item) => <option value={item.id}>{item.label}</option>)}
+            </select>
+          </label>
+          <label>
+            <span>Setup A (Referencia)</span>
+            <select id="euCmpA"></select>
+          </label>
+          <label>
+            <span>Setup B (Comparar)</span>
+            <select id="euCmpB"></select>
+          </label>
+        </div>
+        <div id="euCmpGrid" class="g2-eu-cmp__grid"></div>
+      </section>
+
       <!-- 7 Categorías limpias + Filtro de temporada vigente -->
       <div class="g2-catbar" role="group" aria-label="Filtrar por categoría">
         <button type="button" class="g2-catpill is-active" data-garage-cat="">Todas</button>
@@ -771,12 +809,217 @@ const garageSchema = {
       .gpv-ir-grid { grid-template-columns: 1fr; }
       .gpv-ir-search { width: 100%; flex: 1 1 100%; }
     }
+    .g2-eu-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 14px 0 18px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--r-accent, #10b981) 8%, var(--r-surface));
+      border: 1px solid color-mix(in srgb, var(--r-accent, #10b981) 30%, var(--r-line));
+      font-size: 13px;
+    }
+    .g2-eu-banner__copy {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      color: var(--r-text);
+    }
+    .g2-eu-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #34d399;
+      font: 700 10.5px/1.2 var(--r-mono, ui-monospace, monospace);
+      letter-spacing: 0.05em;
+    }
+    .g2-eu-cmp {
+      margin: 14px 0 20px;
+      padding: 16px;
+      border-radius: 14px;
+      background: var(--r-surface);
+      border: 1px solid color-mix(in srgb, var(--r-accent, #10b981) 34%, var(--r-line));
+      display: grid;
+      gap: 14px;
+    }
+    .g2-eu-cmp__head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .g2-eu-cmp__controls {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .g2-eu-cmp__controls label {
+      display: grid;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--r-muted);
+    }
+    .g2-eu-cmp__controls select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--r-line);
+      background: var(--r-bg);
+      color: var(--r-text);
+      font-size: 12.5px;
+    }
+    .g2-eu-cmp__grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .g2-eu-cmp__card {
+      border: 1px solid var(--r-line);
+      border-radius: 11px;
+      background: var(--r-bg);
+      padding: 12px 14px;
+      display: grid;
+      gap: 8px;
+    }
+    .g2-eu-cmp__row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      border-bottom: 1px solid color-mix(in srgb, var(--r-line) 55%, transparent);
+      padding-bottom: 5px;
+    }
+    .g2-eu-cmp__row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .g2-eu-cmp__row span { color: var(--r-muted); }
+    .g2-eu-cmp__row strong { color: var(--r-text); font-family: var(--r-mono, ui-monospace, monospace); text-align: right; }
+    @media (max-width: 820px) {
+      .g2-eu-cmp__controls, .g2-eu-cmp__grid { grid-template-columns: 1fr; }
+    }
   </style>
 
   <script is:inline src="/assets/js/garage-list.js?v=t351" defer></script>
   <script is:inline src="/assets/js/garage-auth.js?v=t353" defer></script>
   <script>
     import { initSessionGate } from "../scripts/session-gate";
+    import { isEuNode } from "../lib/node-region";
     initSessionGate();
+
+    (function initEuComparator() {
+      const eu = isEuNode();
+      const banner = document.getElementById("g2GlobalToEuBanner");
+      const cmp = document.getElementById("g2EuComparator");
+      if (!eu) {
+        if (banner) banner.hidden = false;
+        if (cmp) cmp.hidden = true;
+        return;
+      }
+      if (banner) banner.hidden = true;
+      if (!cmp) return;
+      cmp.hidden = false;
+
+      const carSel = document.getElementById("euCmpCar") as HTMLSelectElement | null;
+      const selA = document.getElementById("euCmpA") as HTMLSelectElement | null;
+      const selB = document.getElementById("euCmpB") as HTMLSelectElement | null;
+      const grid = document.getElementById("euCmpGrid");
+      if (!carSel || !selA || !selB || !grid) return;
+
+      type CmpRow = {
+        id: string;
+        file: string;
+        track: string;
+        season: string;
+        week: string;
+        kind: string;
+        sizeKb: number;
+        status: string;
+        aero: string;
+        note: string;
+      };
+
+      const slugId = (id: string) => String(id || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "_");
+      const cache = new Map<string, CmpRow[]>();
+      let currentRows: CmpRow[] = [];
+
+      const parseRow = (r: unknown[]): CmpRow => {
+        const file = String(r[1] || r[2] || "setup.sto");
+        const track = String(r[4] || "Circuito");
+        const season = String(r[3] || "");
+        const week = String(r[5] || "");
+        const kind = String(r[6] || "race");
+        const sizeKb = Number(r[7] || 0);
+        const status = season.toUpperCase() === "27S1" ? "provisional-2027s1" : "verificado";
+        const aeroMatch = file.match(/(?:^|_)(LDF|MDF|HDF)(?:_|$)/i);
+        const aero = aeroMatch ? aeroMatch[1].toUpperCase() : (kind === "wet" ? "HDF (Lluvia)" : "MDF (Balanceado)");
+        const note = status === "provisional-2027s1"
+          ? "Base provisional 2027 Season 1 lista en JSON estático (0 lecturas D1). Ideal para primeros stints W01–W12."
+          : `Setup verificado del Vault para ${track}. Listo para sincronizar con MMT Sync.`;
+        return { id: String(r[0] || file), file, track, season, week, kind, sizeKb, status, aero, note };
+      };
+
+      const renderComparison = () => {
+        const a = currentRows[Number(selA.value)] || currentRows[0];
+        const b = currentRows[Number(selB.value)] || currentRows[1] || currentRows[0];
+        if (!a) {
+          grid.innerHTML = `<p style="color:var(--r-muted);font-size:13px;">No hay setups cargados para este coche.</p>`;
+          return;
+        }
+        const cardHtml = (label: string, row: CmpRow, other?: CmpRow) => {
+          const diffSize = other ? (row.sizeKb - other.sizeKb).toFixed(1) : "0.0";
+          const diffBadge = other && row.id !== other.id
+            ? ` (${Number(diffSize) >= 0 ? "+" : ""}${diffSize} KB)`
+            : "";
+          return `
+            <article class="g2-eu-cmp__card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <span class="g2-eu-pill">${label}</span>
+                <span style="font-size:11px;color:${row.status === "provisional-2027s1" ? "#fbbf24" : "#34d399"};font-family:var(--r-mono,monospace);">${row.status}</span>
+              </div>
+              <strong style="font-size:13.5px;word-break:break-all;">${row.file}</strong>
+              <div class="g2-eu-cmp__row"><span>Circuito</span><strong>${row.track}</strong></div>
+              <div class="g2-eu-cmp__row"><span>Temporada / Semana</span><strong>${[row.season, row.week].filter(Boolean).join(" · ") || "—"}</strong></div>
+              <div class="g2-eu-cmp__row"><span>Sesión</span><strong>${row.kind.toUpperCase()}</strong></div>
+              <div class="g2-eu-cmp__row"><span>Carga Aero</span><strong>${row.aero}</strong></div>
+              <div class="g2-eu-cmp__row"><span>Tamaño .sto</span><strong>${row.sizeKb > 0 ? row.sizeKb.toFixed(1) + " KB" : "—"}${diffBadge}</strong></div>
+              <p style="margin:4px 0 0;font-size:12px;color:var(--r-muted);line-height:1.45;">${row.note}</p>
+            </article>
+          `;
+        };
+        grid.innerHTML = cardHtml("SETUP A", a, b) + cardHtml("SETUP B", b, a);
+      };
+
+      const loadCar = async (carId: string) => {
+        grid.innerHTML = `<p style="color:var(--r-muted);font-size:13px;">Cargando catálogo estático desde borde AWS EU...</p>`;
+        if (cache.has(carId)) {
+          currentRows = cache.get(carId) || [];
+        } else {
+          try {
+            const res = await fetch(`/assets/data/catalog_by_car/${slugId(carId)}.json`);
+            const raw = res.ok ? await res.json() : [];
+            currentRows = Array.isArray(raw) ? raw.slice(0, 120).map(parseRow) : [];
+            cache.set(carId, currentRows);
+          } catch {
+            currentRows = [];
+          }
+        }
+        const opts = currentRows.map((r, idx) => `<option value="${idx}">${r.season || "—"} ${r.week || ""} · ${r.track} · ${r.file}</option>`).join("");
+        selA.innerHTML = opts || `<option value="0">Sin setups</option>`;
+        selB.innerHTML = opts || `<option value="0">Sin setups</option>`;
+        if (currentRows.length > 1) selB.value = "1";
+        renderComparison();
+      };
+
+      carSel.addEventListener("change", () => loadCar(carSel.value));
+      selA.addEventListener("change", renderComparison);
+      selB.addEventListener("change", renderComparison);
+      if (carSel.value) loadCar(carSel.value);
+    })();
   </script>
 </Layout>

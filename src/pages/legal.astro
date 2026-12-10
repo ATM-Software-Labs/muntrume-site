@@ -1,6 +1,56 @@
 ---
-// t269: el antiguo aviso legal se sustituye por /aviso-legal, /privacidad y /cookies.
+import Layout from "../layouts/Layout.astro";
+import "../styles/legal.css";
+const updated = "2026-12-10";
 ---
-<!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex"><link rel="canonical" href="https://muntru.me/aviso-legal"><meta http-equiv="refresh" content="0;url=/aviso-legal"><title>Aviso legal · Muntrume Motorsport</title></head>
-<body><p><a href="/aviso-legal">Aviso legal</a> · <a href="/privacy">Privacidad</a> · <a href="/cookies">Cookies</a></p></body></html>
+
+<Layout
+  title="Aviso Legal y Propiedad Intelectual · Muntrume Motorsport"
+  description="Aviso legal, declaración de independencia frente a iRacing, atribución de marcas de terceros, uso de setups .sto y datos comunitarios de Muntrume Motorsport y MMT Sync."
+  canonical="https://muntru.me/legal/"
+>
+  <section class="legal-section">
+    <div class="r-wrap legal-wrap">
+      <p class="r-kicker">Documentación Legal · Propiedad Intelectual</p>
+      <h1 class="legal-h1">Aviso Legal y Marcas de Terceros</h1>
+      <p class="legal-updated">Última actualización: {updated} · Aplicable a muntru.me, eu.muntru.me y MMT Sync</p>
+
+      <nav class="legal-tabs" aria-label="Documentación legal">
+        <a href="/legal/" aria-current="page">Aviso Legal</a>
+        <a href="/terms/">Términos de Uso</a>
+        <a href="/privacy/">Privacidad (RGPD)</a>
+        <a href="/cookies/">Cookies</a>
+        <a href="/contact/?to=legal">Contacto Legal</a>
+      </nav>
+
+      <nav class="legal-toc" aria-label="Índice de secciones" style="margin:0 0 24px;padding:14px 16px;border-radius:12px;border:1px solid var(--r-line);background:var(--r-surface);font-size:13px;">
+        <strong style="display:block;margin-bottom:6px;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--r-muted);">Índice</strong>
+        <ol style="margin:0;padding-left:18px;display:grid;gap:4px;">
+          <li><a href="#identificacion">Identificación del titular</a></li>
+          <li><a href="#independencia">Independencia y marcas de terceros</a></li>
+          <li><a href="#setups">Uso orientativo de setups (.sto) y análisis BoP</a></li>
+          <li><a href="#terceros">Datos comunitarios y telemetría local</a></li>
+          <li><a href="#retirada">Notificación y retirada (DSA)</a></li>
+        </ol>
+      </nav>
+
+      <div class="legal-prose">
+        <h2 id="identificacion">1. Identificación del titular</h2>
+        <p>El ecosistema <strong>Muntrume Motorsport (MMT)</strong> —incluyendo <code>muntru.me</code>, el nodo europeo <code>eu.muntru.me</code> y la aplicación de escritorio <strong>MMT Sync</strong>— es un proyecto comunitario y deportivo gestionado desde Barcelona (España). Para consultas legales o derechos de propiedad intelectual, utiliza el canal oficial en <a href="/contact/?to=legal">/contact/?to=legal</a> o <a href="mailto:legal@muntru.me">legal@muntru.me</a>.</p>
+
+        <h2 id="independencia">2. Independencia y marcas de terceros</h2>
+        <p><strong>Muntrume Motorsport (MMT)</strong> y <strong>MMT Sync</strong> son herramientas independientes creadas por y para la comunidad de simracing. <strong>No están afiliadas, patrocinadas, asociadas ni respaldadas oficialmente por iRacing.com Motorsport Simulations, Inc.</strong>, fabricantes de automóviles, circuitos ni organizadores de campeonatos (IMSA, FIA, WEC, GT World Challenge u otros).</p>
+        <p>Todas las marcas comerciales, nombres de coches, circuitos y logotipos mostrados en la web o en la app pertenecen exclusivamente a sus respectivos propietarios y se utilizan únicamente con fines identificativos, informativos y descriptivos.</p>
+
+        <h2 id="setups">3. Uso de setups (.sto) y recomendaciones</h2>
+        <p>Los archivos de setup (<code>.sto</code>), calendarios, guías y análisis de BoP/comunidad se proporcionan <strong>«tal cual» (as-is)</strong> con fines exclusivamente orientativos y de entrenamiento. Muntrume Motorsport opera en <strong>modo 100 % no destructivo</strong> sobre los archivos <code>.sto</code> del usuario (sin sobrescribir ni borrar setups existentes) y no garantiza resultados competitivos ni asume responsabilidad por incidentes en pista.</p>
+
+        <h2 id="terceros">4. Datos de terceros y telemetría</h2>
+        <p>La lectura de telemetría local de iRacing (IRSDK) mediante <code>MMT Sync</code> se procesa íntegramente en el equipo del usuario. Cualquier resumen o análisis público de comunidad (como hilos de <code>r/iRacing</code> o calendarios oficiales) enlaza directamente a sus fuentes originales y nunca publica datos personales privados de terceros sin base legal.</p>
+
+        <h2 id="retirada">5. Notificación y retirada (DSA)</h2>
+        <p>Si eres titular de derechos y deseas solicitar la revisión o retirada de un contenido concreto, puedes tramitarlo en <a href="/legal/retirada/">/legal/retirada/</a> o escribiendo a <a href="mailto:legal@muntru.me">legal@muntru.me</a>.</p>
+      </div>
+    </div>
+  </section>
+</Layout>

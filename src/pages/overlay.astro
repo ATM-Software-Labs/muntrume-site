@@ -409,8 +409,11 @@ const OVERLAYS: OverlayItem[] = [
     const nativeBtn = document.getElementById("ovLaunchNativeHud");
     if (nativeBtn) {
       nativeBtn.addEventListener("click", () => {
-        showToast("Abriendo MMT Sync nativo (mmt-sync://overlay)... Si no abre, instala la app v0.8.1.");
-        window.location.href = "mmt-sync://overlay";
+        const h = (window.location.hostname || "").toLowerCase();
+        const euActive = h === "eu.muntru.me" || h.endsWith(".amplifyapp.com") || h.endsWith(".amplify.app") || new URLSearchParams(window.location.search).get("node") === "eu";
+        const nodeParam = euActive ? "?node=eu&region=eu-north-1" : "";
+        showToast(`Abriendo MMT Sync nativo (mmt-sync://overlay${nodeParam})... Si no abre, instala la app v0.8.1.`);
+        window.location.href = `mmt-sync://overlay${nodeParam}`;
       });
     }
 
@@ -444,17 +447,32 @@ const OVERLAYS: OverlayItem[] = [
       }
     }
     const host = (window.location.hostname || "").toLowerCase();
-    const isEu = host === "eu.muntru.me" || host.endsWith(".amplify.app");
+    const isEu =
+      host === "eu.muntru.me" ||
+      host.endsWith(".amplifyapp.com") ||
+      host.endsWith(".amplify.app") ||
+      params.get("node") === "eu";
+    const regBanner = document.getElementById("ovRegionBanner");
     const regText = document.getElementById("ovRegionText");
     const regSwitch = document.getElementById("ovRegionSwitch");
+    const demoEuBtn = document.getElementById("ovDemoEuBtn");
     if (isEu && regText && regSwitch) {
       let euTime = "";
       try {
         euTime = new Intl.DateTimeFormat("es-ES", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" }).format(new Date()) + " CET/CEST";
       } catch {}
-      regText.textContent = `NODO EU · LOW LATENCY (${euTime}) · Resistencia EU: Barcelona-Catalunya · Spa · Monza · Nürburgring · Le Mans · Portimão`;
+      regText.textContent = `NODO EU PRO · AWS eu-north-1 (${euTime}) · Visor HUD completo + puente mmt-sync://overlay + Demo EU (Spa · Monza · Barcelona · Nürburgring · Le Mans · Portimão)`;
       regSwitch.textContent = "Ir al Portal Global (muntru.me) →";
       regSwitch.setAttribute("href", "https://muntru.me/overlay/");
+      if (regBanner) {
+        regBanner.style.borderColor = "rgba(16,185,129,.45)";
+        regBanner.style.background = "rgba(16,185,129,.09)";
+      }
+      if (demoEuBtn) demoEuBtn.style.borderColor = "rgba(16,185,129,.55)";
+    } else if (regText && regSwitch) {
+      regText.textContent = "GLOBAL HUB (GitHub Pages · Vista ligera) · Salta al Nodo EU Pro para HUD completo, Demo EU y caché en borde sin límites.";
+      regSwitch.textContent = "Abrir Nodo EU Pro (eu.muntru.me/overlay) →";
+      regSwitch.setAttribute("href", "https://eu.muntru.me/overlay/");
     }
     applyPrefs();
   })();
