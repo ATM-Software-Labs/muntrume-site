@@ -102,6 +102,8 @@ if (hasSite) {
     "guides.html",
     "join/index.html",
     "join.html",
+    "chat/index.html",
+    "chat.html",
     "login/index.html",
     "login.html",
     "legal/index.html",

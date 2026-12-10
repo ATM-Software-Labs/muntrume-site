@@ -1,0 +1,251 @@
+---
+import Layout from "../../layouts/Layout.astro";
+---
+
+<Layout
+  title="Conversación · Muntrume Motorsport"
+  description="Hilo privado de conversación sin correo obligatorio con el equipo Muntrume Motorsport."
+  canonical="https://muntru.me/chat/"
+  noindex={true}
+>
+  <section class="ch-page">
+    <div class="r-wrap ch-wrap">
+      <header class="ch-head">
+        <div>
+          <span class="ch-kicker">MUNTRUME MOTORSPORT · HILO PRIVADO SIN CORREO</span>
+          <h1 class="ch-title">Conversación</h1>
+          <p class="ch-sub">Intercambia mensajes mediante este enlace único sin necesidad de dejar correo electrónico.</p>
+        </div>
+        <div class="ch-head-actions">
+          <code id="chTokenBadge" class="ch-token">Sin hilo activo</code>
+          <button type="button" id="chCopyLinkBtn" class="r-btn r-btn--ghost">Copiar enlace</button>
+          <a href="/join/" class="r-btn r-btn--ghost">← Volver a /join</a>
+        </div>
+      </header>
+
+      <div id="chMessages" class="ch-messages" aria-live="polite"></div>
+
+      <form id="chReplyForm" class="ch-form" novalidate>
+        <div class="ch-form__row">
+          <label>
+            <span>Nombre o rol (opcional)</span>
+            <input id="chAuthor" type="text" maxlength="60" placeholder="Piloto / Equipo" />
+          </label>
+          <label>
+            <span>Tipo</span>
+            <select id="chRole">
+              <option value="pilot">Piloto</option>
+              <option value="team">Equipo MMT</option>
+            </select>
+          </label>
+        </div>
+        <label>
+          <span>Respuesta *</span>
+          <textarea id="chText" rows="3" required minlength="2" maxlength="1500" placeholder="Escribe tu mensaje en el hilo..."></textarea>
+        </label>
+        <div class="ch-form__actions">
+          <button type="submit" id="chSendBtn" class="r-btn r-btn--primary">Añadir mensaje</button>
+          <span id="chStatus" class="ch-status" hidden></span>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <style>
+    .ch-page { padding: clamp(92px, 10vw, 128px) 0 72px; min-height: calc(100vh - 180px); }
+    .ch-wrap { max-width: 760px; display: grid; gap: 20px; }
+    .ch-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; }
+    .ch-kicker { font: 700 11px/1.2 var(--r-mono, ui-monospace, monospace); letter-spacing: 0.08em; color: var(--r-accent, #10b981); }
+    .ch-title { margin: 4px 0 0; font-size: clamp(24px, 3.6vw, 34px); font-weight: 800; color: var(--r-text); letter-spacing: -0.02em; }
+    .ch-sub { margin: 4px 0 0; font-size: 13.5px; color: var(--r-muted); }
+    .ch-head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .ch-token {
+      padding: 6px 10px; border-radius: 8px; border: 1px solid var(--r-line);
+      background: var(--r-surface); color: var(--r-accent, #10b981);
+      font: 600 11.5px/1.2 var(--r-mono, ui-monospace, monospace);
+    }
+    .ch-messages {
+      display: grid; gap: 10px; padding: 16px; border-radius: 14px;
+      border: 1px solid var(--r-line); background: var(--r-surface); min-height: 160px;
+    }
+    .ch-msg {
+      display: grid; gap: 5px; padding: 12px 14px; border-radius: 11px;
+      border: 1px solid var(--r-line); background: var(--r-bg);
+    }
+    .ch-msg.is-team {
+      border-color: color-mix(in srgb, var(--r-accent, #10b981) 42%, var(--r-line));
+      background: color-mix(in srgb, var(--r-accent, #10b981) 7%, var(--r-bg));
+    }
+    .ch-msg__meta {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      font: 600 11px/1.2 var(--r-mono, ui-monospace, monospace); color: var(--r-muted);
+    }
+    .ch-msg__author { color: var(--r-text); font-weight: 700; }
+    .ch-msg.is-team .ch-msg__author { color: var(--r-accent, #10b981); }
+    .ch-msg__body { margin: 0; font-size: 13.5px; color: var(--r-text); line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+    .ch-form {
+      display: grid; gap: 10px; padding: 16px 18px; border-radius: 14px;
+      border: 1px solid var(--r-line); background: var(--r-surface);
+    }
+    .ch-form__row { display: grid; grid-template-columns: 1fr 160px; gap: 10px; }
+    .ch-form label { display: grid; gap: 4px; font-size: 11.5px; font-weight: 600; color: var(--r-muted); }
+    .ch-form input, .ch-form select, .ch-form textarea {
+      width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 9px;
+      border: 1px solid var(--r-line); background: var(--r-bg); color: var(--r-text);
+      font: inherit; font-size: 13px;
+    }
+    .ch-form input:focus, .ch-form select:focus, .ch-form textarea:focus { outline: none; border-color: var(--r-accent, #10b981); }
+    .ch-form__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .ch-status { font-size: 12px; color: var(--r-accent, #10b981); }
+    @media (max-width: 600px) { .ch-form__row { grid-template-columns: 1fr; } }
+  </style>
+
+  <script>
+    type ChatMsg = { role: "pilot" | "team"; author: string; text: string; at: string };
+    type ChatThread = { token: string; createdAt: string; messages: ChatMsg[] };
+
+    const params = new URLSearchParams(window.location.search);
+    const tokenEl = document.getElementById("chTokenBadge");
+    const listEl = document.getElementById("chMessages");
+    const copyBtn = document.getElementById("chCopyLinkBtn") as HTMLButtonElement | null;
+    const form = document.getElementById("chReplyForm") as HTMLFormElement | null;
+    const authorEl = document.getElementById("chAuthor") as HTMLInputElement | null;
+    const roleEl = document.getElementById("chRole") as HTMLSelectElement | null;
+    const textEl = document.getElementById("chText") as HTMLTextAreaElement | null;
+    const statusEl = document.getElementById("chStatus") as HTMLElement | null;
+
+    const decodeSeed = (b64u: string): ChatThread | null => {
+      try {
+        const b64 = b64u.replace(/-/g, "+").replace(/_/g, "/");
+        const pad = b64.length % 4 ? "=".repeat(4 - (b64.length % 4)) : "";
+        const bin = atob(b64 + pad);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const parsed = JSON.parse(new TextDecoder().decode(bytes));
+        if (parsed && Array.isArray(parsed.messages)) return parsed;
+      } catch {}
+      return null;
+    };
+
+    const encodeSeed = (obj: ChatThread): string => {
+      try {
+        const bytes = new TextEncoder().encode(JSON.stringify(obj));
+        let bin = "";
+        bytes.forEach((b) => { bin += String.fromCharCode(b); });
+        return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      } catch {
+        return "";
+      }
+    };
+
+    const esc = (s: string) =>
+      String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] || c));
+
+    const makeToken = () => {
+      const bytes = new Uint8Array(6);
+      try { crypto.getRandomValues(bytes); } catch { for (let i = 0; i < 6; i++) bytes[i] = Math.floor(Math.random() * 256); }
+      return `mmt_${Date.now().toString(36)}_${Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("")}`;
+    };
+
+    let token = (params.get("t") || "").trim();
+    const hashMatch = window.location.hash.match(/m=([A-Za-z0-9_-]+)/);
+    const seedThread = hashMatch ? decodeSeed(hashMatch[1]) : null;
+    if (!token && seedThread?.token) token = seedThread.token;
+    if (!token) token = makeToken();
+
+    let stored: ChatThread | null = null;
+    try {
+      const raw = localStorage.getItem(`mmt_chat_thread_${token}`);
+      if (raw) stored = JSON.parse(raw);
+    } catch {}
+
+    // Merge seed + local messages deduplicating by timestamp+text
+    const mergedMap = new Map<string, ChatMsg>();
+    for (const src of [seedThread, stored]) {
+      for (const m of src?.messages || []) {
+        mergedMap.set(`${m.at}|${m.text}`, m);
+      }
+    }
+    const thread: ChatThread = {
+      token,
+      createdAt: seedThread?.createdAt || stored?.createdAt || new Date().toISOString(),
+      messages: Array.from(mergedMap.values()).sort((a, b) => a.at.localeCompare(b.at)),
+    };
+
+    const syncUrlAndStorage = () => {
+      try { localStorage.setItem(`mmt_chat_thread_${token}`, JSON.stringify(thread)); } catch {}
+      const trimmed: ChatThread = { ...thread, messages: thread.messages.slice(-12) };
+      const enc = encodeSeed(trimmed);
+      const nextUrl = `/chat/?t=${encodeURIComponent(token)}${enc && enc.length < 3200 ? `#m=${enc}` : ""}`;
+      try { history.replaceState(null, "", nextUrl); } catch {}
+    };
+
+    const renderMessages = () => {
+      if (tokenEl) tokenEl.textContent = token;
+      if (!listEl) return;
+      if (!thread.messages.length) {
+        listEl.innerHTML = `<p style="margin:auto;font-size:13px;color:var(--r-muted);">Aún no hay mensajes en este hilo. Escribe el primero abajo.</p>`;
+        return;
+      }
+      listEl.innerHTML = thread.messages.map((m) => {
+        const dt = new Date(m.at);
+        const ts = isNaN(dt.getTime()) ? m.at : dt.toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" });
+        return `
+          <article class="ch-msg ${m.role === "team" ? "is-team" : ""}">
+            <div class="ch-msg__meta">
+              <span class="ch-msg__author">${esc(m.author || (m.role === "team" ? "Equipo MMT" : "Piloto"))}</span>
+              <span>${esc(ts)}</span>
+            </div>
+            <p class="ch-msg__body">${esc(m.text)}</p>
+          </article>
+        `;
+      }).join("");
+    };
+
+    syncUrlAndStorage();
+    renderMessages();
+
+    copyBtn?.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        const prev = copyBtn.textContent;
+        copyBtn.textContent = "Enlace copiado";
+        setTimeout(() => { copyBtn.textContent = prev || "Copiar enlace"; }, 1800);
+      } catch {}
+    });
+
+    form?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = (textEl?.value || "").trim();
+      if (text.length < 2) return;
+      const role = (roleEl?.value === "team" ? "team" : "pilot") as "pilot" | "team";
+      const author = (authorEl?.value || "").trim() || (role === "team" ? "Equipo MMT" : "Piloto");
+      thread.messages.push({ role, author, text, at: new Date().toISOString() });
+      syncUrlAndStorage();
+      renderMessages();
+      if (textEl) textEl.value = "";
+      if (statusEl) {
+        statusEl.textContent = "Mensaje añadido. Comparte el enlace actualizado si respondes desde otro dispositivo.";
+        statusEl.hidden = false;
+      }
+      // If pilot replies, notify team inbox with updated link (non-blocking, 0 D1 reads on load)
+      if (role === "pilot") {
+        fetch("https://api.muntru.me/api/support/tickets", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: AbortSignal.timeout(7000),
+          body: JSON.stringify({
+            category: "acceso_equipo",
+            recipient_id: "info",
+            email: "no-reply@muntru.me",
+            name: author,
+            subject: `[Join Chat · Respuesta] ${author} · ${token}`,
+            description: `Nueva respuesta en el hilo ${token}.\n\nEnlace directo actualizado: ${window.location.href}\n\nMensaje:\n${text}`,
+            page_url: window.location.href,
+            attachments: [],
+          }),
+        }).catch(() => {});
+      }
+    });
+  </script>
+</Layout>

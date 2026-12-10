@@ -98,35 +98,35 @@ import Layout from "../layouts/Layout.astro";
 
       <section class="jn-contact" aria-labelledby="jnContactTitle">
         <div class="jn-contact__head">
-          <h2 id="jnContactTitle">Contacto del equipo</h2>
-          <p>¿Dudas sobre acceso, entrenos o resistencia? Envíanos un mensaje.</p>
+          <h2 id="jnContactTitle">Conversación rápida con el equipo</h2>
+          <p>Sin correo obligatorio. Escribe tu mensaje y se abrirá un hilo privado con enlace directo.</p>
         </div>
         <form id="jnContactForm" class="jn-form" novalidate>
           <input type="text" id="jnHp" name="website" tabindex="-1" autocomplete="off" style="display:none;" aria-hidden="true" />
-          <div class="jn-form__row">
-            <label>
-              <span>Nombre o piloto *</span>
-              <input id="jnName" type="text" required minlength="2" maxlength="80" placeholder="Tu nombre en iRacing" autocomplete="name" />
-            </label>
-            <label>
-              <span>Correo de contacto *</span>
-              <input id="jnEmail" type="email" required maxlength="120" placeholder="tu@correo.com" autocomplete="email" />
-            </label>
-          </div>
           <label>
-            <span>Dorsal / iRating (opcional)</span>
-            <input id="jnMeta" type="text" maxlength="60" placeholder="Ej. #42 · 2100 iR · GT3" />
+            <span>Nombre o piloto (opcional)</span>
+            <input id="jnName" type="text" maxlength="80" placeholder="Ej. Piloto #42 o déjalo vacío (Anónimo)" autocomplete="nickname" />
           </label>
           <label>
             <span>Mensaje *</span>
-            <textarea id="jnMessage" rows="3" required minlength="15" maxlength="1500" placeholder="Cuéntanos qué series corres o cualquier duda sobre el equipo..."></textarea>
+            <textarea id="jnMessage" rows="3" required minlength="10" maxlength="1500" placeholder="Cuéntanos qué series corres o cualquier duda sobre el equipo..."></textarea>
           </label>
           <div class="jn-form__actions">
-            <button type="submit" id="jnSubmitBtn" class="r-btn r-btn--primary">Enviar mensaje</button>
+            <button type="submit" id="jnSubmitBtn" class="r-btn r-btn--primary">Iniciar conversación</button>
             <a href="/support/new/?category=acceso_equipo" class="r-btn r-btn--ghost">Centro de soporte →</a>
           </div>
-          <p class="jn-form__privacy">Al enviar aceptas el tratamiento de tu consulta conforme a nuestra <a href="/privacy/">Política de Privacidad (RGPD)</a>. Proyecto comunitario gratuito.</p>
+          <p class="jn-form__privacy">Sin correo ni datos personales obligatorios. Consulta nuestra <a href="/privacy/">Política de Privacidad (RGPD)</a>.</p>
           <p id="jnFormStatus" class="jn-form__status" hidden aria-live="polite"></p>
+          <div id="jnThreadResult" class="jn-thread-box" hidden>
+            <div class="jn-thread-box__head">
+              <strong>Hilo creado</strong>
+              <code id="jnThreadToken"></code>
+            </div>
+            <div class="jn-form__actions">
+              <a id="jnOpenThreadLink" href="/chat/" class="r-btn r-btn--primary">Abrir conversación →</a>
+              <button type="button" id="jnCopyThreadBtn" class="r-btn r-btn--ghost">Copiar enlace</button>
+            </div>
+          </div>
         </form>
       </section>
 
@@ -375,6 +375,28 @@ import Layout from "../layouts/Layout.astro";
       background: rgba(248, 113, 113, 0.08);
       color: #fca5a5;
     }
+    .jn-thread-box {
+      display: grid;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid color-mix(in srgb, var(--r-accent, #10b981) 38%, var(--r-line));
+      background: color-mix(in srgb, var(--r-accent, #10b981) 7%, var(--r-bg));
+    }
+    .jn-thread-box[hidden] { display: none; }
+    .jn-thread-box__head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+    .jn-thread-box__head code {
+      font-family: var(--r-mono, ui-monospace, monospace);
+      font-size: 11px;
+      color: var(--r-accent, #10b981);
+    }
     @media (max-width: 680px) {
       .jn-grid,
       .jn-form__row {
@@ -399,18 +421,39 @@ import Layout from "../layouts/Layout.astro";
 
     const form = document.getElementById("jnContactForm") as HTMLFormElement | null;
     const nameEl = document.getElementById("jnName") as HTMLInputElement | null;
-    const metaEl = document.getElementById("jnMeta") as HTMLInputElement | null;
-    const emailEl = document.getElementById("jnEmail") as HTMLInputElement | null;
     const msgEl = document.getElementById("jnMessage") as HTMLTextAreaElement | null;
     const hpEl = document.getElementById("jnHp") as HTMLInputElement | null;
     const submitBtn = document.getElementById("jnSubmitBtn") as HTMLButtonElement | null;
     const statusEl = document.getElementById("jnFormStatus") as HTMLElement | null;
+    const threadBox = document.getElementById("jnThreadResult") as HTMLElement | null;
+    const threadTokenEl = document.getElementById("jnThreadToken") as HTMLElement | null;
+    const openThreadLink = document.getElementById("jnOpenThreadLink") as HTMLAnchorElement | null;
+    const copyThreadBtn = document.getElementById("jnCopyThreadBtn") as HTMLButtonElement | null;
 
     const showStatus = (text: string, isErr = false) => {
       if (!statusEl) return;
       statusEl.textContent = text;
       statusEl.classList.toggle("is-err", isErr);
       statusEl.hidden = false;
+    };
+
+    const makeThreadToken = () => {
+      const bytes = new Uint8Array(6);
+      try { crypto.getRandomValues(bytes); } catch { for (let i = 0; i < 6; i++) bytes[i] = Math.floor(Math.random() * 256); }
+      const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+      return `mmt_${Date.now().toString(36)}_${hex}`;
+    };
+
+    const encodeThreadSeed = (obj: unknown) => {
+      try {
+        const json = JSON.stringify(obj);
+        const bytes = new TextEncoder().encode(json);
+        let bin = "";
+        bytes.forEach((b) => { bin += String.fromCharCode(b); });
+        return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      } catch {
+        return "";
+      }
     };
 
     const getSupportToken = () => {
@@ -421,26 +464,54 @@ import Layout from "../layouts/Layout.astro";
       }
     };
 
+    let lastThreadUrl = "";
+
+    copyThreadBtn?.addEventListener("click", async () => {
+      if (!lastThreadUrl) return;
+      try {
+        await navigator.clipboard.writeText(lastThreadUrl);
+        const prev = copyThreadBtn.textContent;
+        copyThreadBtn.textContent = "Enlace copiado";
+        setTimeout(() => { copyThreadBtn.textContent = prev || "Copiar enlace"; }, 1800);
+      } catch {}
+    });
+
     form?.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (hpEl?.value) return;
-      const name = (nameEl?.value || "").trim();
-      const meta = (metaEl?.value || "").trim();
-      const email = (emailEl?.value || "").trim();
+      const author = (nameEl?.value || "").trim() || "Piloto anónimo";
       const message = (msgEl?.value || "").trim();
-      if (name.length < 2) { showStatus("Introduce tu nombre o piloto (mínimo 2 caracteres).", true); return; }
-      if (!email.includes("@")) { showStatus("Introduce un correo electrónico válido.", true); return; }
-      if (message.length < 15) { showStatus("Escribe un mensaje de al menos 15 caracteres.", true); return; }
+      if (message.length < 10) { showStatus("Escribe un mensaje de al menos 10 caracteres.", true); return; }
 
-      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "Enviando..."; }
-      showStatus("Enviando mensaje...");
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "Creando hilo..."; }
+      showStatus("Creando conversación y avisando al equipo...");
+
+      const token = makeThreadToken();
+      const createdAt = new Date().toISOString();
+      const threadData = {
+        token,
+        createdAt,
+        messages: [{ role: "pilot", author, text: message, at: createdAt }],
+      };
+      try {
+        localStorage.setItem(`mmt_chat_thread_${token}`, JSON.stringify(threadData));
+      } catch {}
+
+      const seed = encodeThreadSeed(threadData);
+      const threadPath = `/chat/?t=${encodeURIComponent(token)}${seed ? `#m=${seed}` : ""}`;
+      const threadUrl = `${window.location.origin}${threadPath}`;
+      lastThreadUrl = threadUrl;
+
+      if (threadTokenEl) threadTokenEl.textContent = token;
+      if (openThreadLink) openThreadLink.href = threadPath;
+      if (threadBox) threadBox.hidden = false;
 
       try {
         const API = "https://api.muntru.me";
         const headers: Record<string, string> = { "Content-Type": "application/json" };
         const tok = getSupportToken();
         if (tok && tok !== "guest_token") headers["Authorization"] = `Bearer ${tok}`;
-        const fullDesc = [meta ? `Dorsal / iRating: ${meta}` : "", message].filter(Boolean).join("\n\n");
+        const summary = message.length > 260 ? `${message.slice(0, 260)}…` : message;
         const res = await fetch(`${API}/api/support/tickets`, {
           method: "POST",
           headers,
@@ -448,24 +519,22 @@ import Layout from "../layouts/Layout.astro";
           body: JSON.stringify({
             category: "acceso_equipo",
             recipient_id: "info",
-            email,
-            name,
-            subject: `[Join] ${name}${meta ? ` · ${meta}` : ""}`,
-            description: fullDesc,
-            iracing_id: meta,
-            page_url: window.location.href,
+            email: "no-reply@muntru.me",
+            name: author,
+            subject: `[Join Chat] ${author} · ${token}`,
+            description: `Nuevo hilo web desde /join (sin correo del piloto).\n\nPiloto: ${author}\nEnlace directo de conversación: ${threadUrl}\n\nResumen del mensaje:\n${summary}`,
+            page_url: threadUrl,
             attachments: [],
           }),
         });
         const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data?.success) throw new Error(data?.error || "No se pudo registrar el mensaje.");
-        const tid = data?.ticket?.id ? ` (#${data.ticket.id})` : "";
-        showStatus(`Mensaje enviado correctamente${tid}. Te responderemos lo antes posible.`);
-        if (msgEl) msgEl.value = "";
+        if (!res.ok || !data?.success) throw new Error("remote_unavailable");
+        showStatus("Conversación creada y enlace enviado al equipo. Ya puedes abrir el hilo.");
       } catch {
-        showStatus("No se pudo enviar ahora mismo. Inténtalo de nuevo o utiliza el Centro de soporte.", true);
+        showStatus("Hilo creado en modo local. Guarda o comparte el enlace de abajo para continuar la conversación.");
       } finally {
-        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "Enviar mensaje"; }
+        if (msgEl) msgEl.value = "";
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "Iniciar conversación"; }
       }
     });
   </script>
