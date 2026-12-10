@@ -103,6 +103,9 @@ const OVERLAYS: OverlayItem[] = [
           <button type="button" id="ovLaunchBrowserHud" class="r-btn r-btn--primary">
             Lanzar HUD en navegador
           </button>
+          <button type="button" id="ovLaunchNativeHud" class="r-btn r-btn--ghost" title="Abre el overlay transparente nativo sobre iRacing (Borderless)">
+            Abrir HUD Nativo (iRacing)
+          </button>
           <a href="https://api.muntru.me/api/download/latest" target="_blank" rel="noopener noreferrer" class="r-btn r-btn--ghost">
             Descargar v{appVersion}
           </a>
@@ -403,6 +406,14 @@ const OVERLAYS: OverlayItem[] = [
       });
     }
 
+    const nativeBtn = document.getElementById("ovLaunchNativeHud");
+    if (nativeBtn) {
+      nativeBtn.addEventListener("click", () => {
+        showToast("Abriendo MMT Sync nativo (mmt-sync://overlay)... Si no abre, instala la app v0.8.1.");
+        window.location.href = "mmt-sync://overlay";
+      });
+    }
+
     const params = new URLSearchParams(window.location.search);
     if (params.get("scale")) prefs.scale = Number(params.get("scale")) || prefs.scale;
     if (params.get("profile")) prefs.profile = params.get("profile") || prefs.profile;
@@ -416,7 +427,9 @@ const OVERLAYS: OverlayItem[] = [
         html.ov-browser-hud .ov-head,
         html.ov-browser-hud .ov-modebar,
         html.ov-browser-hud .ov-sidebar,
-        html.ov-browser-hud #ovRegionBanner { display: none !important; }
+        html.ov-browser-hud #ovRegionBanner,
+        html.ov-browser-hud #ovDescCard,
+        html.ov-browser-hud .ov-desc-card { display: none !important; }
         html.ov-browser-hud body { background: #06080d !important; margin: 0 !important; min-height: 100vh !important; overflow: auto !important; font-variant-numeric: tabular-nums; }
         html.ov-browser-hud .ov-grid { display: block !important; padding: 10px !important; max-width: 100% !important; }
         html.ov-browser-hud .ov-stage { min-height: calc(100vh - 20px) !important; height: auto !important; overflow: visible !important; }
