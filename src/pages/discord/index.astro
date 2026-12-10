@@ -17,7 +17,6 @@ const canonical = "https://muntru.me/discord/";
           <span class="dc-kicker">MUNTRUME MOTORSPORT · DISCORD SERVER</span>
           <h1 data-i18n="p.8qpb87" class="dc-title">Canales de Discord</h1>
           <p class="dc-sub">Consulta cada categoría y canal del servidor o genera tu comando <code>/alta</code> para incorporarte al equipo.</p>
-          <p id="dcInviteBanner" class="dc-invite-banner" hidden role="status" aria-live="polite"></p>
         </div>
         <div class="dc-head-actions">
           <a data-i18n="p.1pyfwqt" href={discordData.inviteUrl} target="_blank" rel="noopener noreferrer" class="r-btn r-btn--primary">Entrar al Discord ↗</a>
@@ -112,13 +111,6 @@ const canonical = "https://muntru.me/discord/";
     .dc-kicker { font: 700 11px/1.2 var(--r-mono, ui-monospace, monospace); letter-spacing: 0.09em; color: var(--r-accent, #10b981); }
     .dc-title { margin: 4px 0 0; font-size: clamp(28px, 4vw, 40px); font-weight: 800; letter-spacing: -0.025em; color: var(--r-text); }
     .dc-sub { margin: 6px 0 0; font-size: 14px; color: var(--r-muted); }
-    .dc-invite-banner {
-      margin: 10px 0 0; padding: 8px 12px; border-radius: 9px; font-size: 12.5px; font-weight: 600;
-      border: 1px solid rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.1); color: #34d399;
-    }
-    .dc-invite-banner.is-err {
-      border-color: rgba(248, 113, 113, 0.35); background: rgba(248, 113, 113, 0.08); color: #fca5a5;
-    }
     .dc-head-actions { display: flex; flex-wrap: wrap; gap: 8px; }
     .dc-cats { display: grid; gap: 28px; }
     .dc-cat { display: grid; gap: 10px; }
@@ -167,6 +159,7 @@ const canonical = "https://muntru.me/discord/";
   </style>
 
   <script>
+    import { JOIN_PATH } from "../../lib/invite-token";
     const pilotEl = document.getElementById("dcAltaPilot") as HTMLInputElement | null;
     const numEl = document.getElementById("dcAltaNum") as HTMLInputElement | null;
     const irEl = document.getElementById("dcAltaIr") as HTMLInputElement | null;
@@ -210,24 +203,8 @@ const canonical = "https://muntru.me/discord/";
     syncDiscordLang();
     document.addEventListener("muntru:i18n", syncDiscordLang);
 
-    // Non-privileged invite link validation (?invite=mmt1.<exp>.<nonce>[.<sig>])
-    // Strips token from URL immediately to prevent Referer/history leakage; never logs token.
-    const inviteBanner = document.getElementById("dcInviteBanner");
-    const qp = new URLSearchParams(window.location.search);
-    const rawInvite = qp.get("invite");
-    if (rawInvite && inviteBanner) {
-      qp.delete("invite");
-      const cleanUrl = window.location.pathname + (qp.toString() ? `?${qp.toString()}` : "") + window.location.hash;
-      try { history.replaceState(null, "", cleanUrl); } catch {}
-
-      const m = rawInvite.trim().match(/^mmt1\.(\d{10,13})\.[A-Za-z0-9_-]{8,32}(?:\.[A-Za-z0-9_-]{16,64})?$/);
-      const expUnix = m ? Number(m[1]) : 0;
-      const valid = Boolean(m && Number.isFinite(expUnix) && expUnix * 1000 > Date.now());
-      inviteBanner.classList.toggle("is-err", !valid);
-      inviteBanner.textContent = valid
-        ? "Enlace de alta verificado y vigente. Completa tu comando /alta abajo para incorporarte al servidor."
-        : "El enlace de invitación ha caducado o no es válido. Solicita uno nuevo al equipo.";
-      inviteBanner.hidden = false;
-    }
+    // Old invite links (/discord/?invite=...) now live on /join/.
+    const rawInvite = new URLSearchParams(window.location.search).get("invite");
+    if (rawInvite) window.location.replace(JOIN_PATH + "?invite=" + encodeURIComponent(rawInvite));
   </script>
 </Layout>

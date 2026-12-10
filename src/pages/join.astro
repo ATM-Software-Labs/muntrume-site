@@ -20,6 +20,26 @@ import Layout from "../layouts/Layout.astro";
         <p data-i18n="p.1vw8b61" class="jn-sub">Pincha en cada tarjeta para acceder directamente.</p>
       </header>
 
+      <section id="jnInvite" class="jn-invite" hidden aria-live="polite" data-endpoint={import.meta.env.PUBLIC_ONBOARDING_ENDPOINT || ""}>
+        <h2 data-i18n="onb.join.title" class="jn-invite__title">Invitación de alta</h2>
+        <p data-invite-state="valid" data-i18n="onb.join.valid" hidden>Invitación firmada y vigente. Crea tu cuenta o inicia sesión para completar el alta.</p>
+        <p data-invite-state="unverified" data-i18n="onb.join.unverified" hidden>Invitación leída y vigente. La firma se comprueba al crear tu cuenta.</p>
+        <p data-invite-state="expired" data-i18n="onb.join.expired" class="is-err" hidden>Esta invitación ha caducado. Pide una nueva al staff en Discord.</p>
+        <p data-invite-state="invalid" data-i18n="onb.join.invalid" class="is-err" hidden>El enlace de invitación no es válido. Pide uno nuevo al staff en Discord.</p>
+        <dl id="jnInvClaims" class="jn-invite__claims" hidden>
+          <div><dt data-i18n="onb.join.dorsal">Dorsal</dt><dd id="jnInvDorsal"></dd></div>
+          <div><dt data-i18n="onb.join.role">Categoría</dt><dd id="jnInvRole"></dd></div>
+          <div><dt data-i18n="onb.join.perm">Permiso aprobado</dt><dd>
+            <span data-perm="community" data-i18n="onb.perm.community" hidden>Comunidad</span>
+            <span data-perm="pilot" data-i18n="onb.perm.pilot" hidden>Piloto</span>
+            <span data-perm="reserve" data-i18n="onb.perm.reserve" hidden>Reserva</span>
+            <span data-perm="staff" data-i18n="onb.perm.staff" hidden>Staff</span>
+          </dd></div>
+          <div><dt data-i18n="onb.join.expires">Caduca</dt><dd id="jnInvExp"></dd></div>
+        </dl>
+        <a id="jnInvCta" href={ROUTES.login} class="r-btn r-btn--primary" data-i18n="onb.join.cta" hidden>Crear cuenta o iniciar sesión →</a>
+      </section>
+
       <div class="jn-grid">
         <!-- 1. Discord del Equipo -->
         <a class="jn-card" href="https://discord.gg/ehX6B8JUtE" target="_blank" rel="noopener noreferrer">
@@ -404,9 +424,67 @@ import Layout from "../layouts/Layout.astro";
         grid-template-columns: 1fr;
       }
     }
+    .jn-invite { margin: 18px 0 6px; padding: 14px 16px; border-radius: 12px; border: 1px solid rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.08); display: grid; gap: 10px; }
+    .jn-invite__title { margin: 0; font-size: 16px; font-weight: 800; color: var(--r-text); }
+    .jn-invite p { margin: 0; font-size: 13.5px; color: var(--r-text); }
+    .jn-invite p.is-err { color: #fca5a5; }
+    .jn-invite__claims { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+    .jn-invite__claims dt { font: 700 11px/1.2 var(--r-mono, ui-monospace, monospace); letter-spacing: 0.06em; color: var(--r-muted); text-transform: uppercase; }
+    .jn-invite__claims dd { margin: 2px 0 0; font-weight: 700; color: var(--r-text); font-variant-numeric: tabular-nums; }
   </style>
 
   <script>
+    import { decodeInviteUnverified } from "../lib/invite-token";
+
+    // Signed invite (/join/?invite=mmt2...): show what staff approved. The token is removed from the URL
+    // right away and kept in sessionStorage for sign-up; its signature is checked server-side
+    // (PUBLIC_ONBOARDING_ENDPOINT, if set at build time, and at account creation).
+    (() => {
+      const box = document.getElementById("jnInvite");
+      if (!box) return;
+      const KEY = "mmt.invite";
+      const qp = new URLSearchParams(window.location.search);
+      let raw = qp.get("invite");
+      if (raw) {
+        qp.delete("invite");
+        const clean = window.location.pathname + (qp.toString() ? "?" + qp.toString() : "") + window.location.hash;
+        try { history.replaceState(null, "", clean); } catch {}
+        try { sessionStorage.setItem(KEY, raw); } catch {}
+      } else {
+        try { raw = sessionStorage.getItem(KEY); } catch {}
+      }
+      if (!raw) return;
+      const claimsEl = document.getElementById("jnInvClaims");
+      const cta = document.getElementById("jnInvCta");
+      const show = (state: string) => {
+        box.querySelectorAll<HTMLElement>("[data-invite-state]").forEach((el) => { el.hidden = el.dataset.inviteState !== state; });
+        const ok = state === "valid" || state === "unverified";
+        if (claimsEl) claimsEl.hidden = !ok;
+        if (cta) cta.hidden = !ok;
+        if (!ok) { try { sessionStorage.removeItem(KEY); } catch {} }
+      };
+      box.hidden = false;
+      const claims = decodeInviteUnverified(raw);
+      if (!claims) { show("invalid"); return; }
+      if (claims.exp * 1000 <= Date.now()) { show("expired"); return; }
+      const set = (id: string, v: string) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      set("jnInvDorsal", "#" + claims.dorsal);
+      set("jnInvRole", claims.role);
+      set("jnInvExp", new Date(claims.exp * 1000).toLocaleString(document.documentElement.lang || "es"));
+      box.querySelectorAll<HTMLElement>("[data-perm]").forEach((el) => { el.hidden = el.dataset.perm !== claims.perm; });
+      show("unverified");
+      const ep = (box.dataset.endpoint || "").replace(/\/+$/, "");
+      if (!ep) return;
+      fetch(ep + "/validate-invite", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ invite: raw }) })
+        .then((r) => r.json())
+        .then((j) => {
+          if (j && j.ok) show("valid");
+          else if (j && j.reason === "expired") show("expired");
+          else if (j && j.reason !== "no_secret") show("invalid");
+        })
+        .catch(() => {});
+    })();
+
     document.querySelectorAll<HTMLButtonElement>("[data-copy-team]").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const name = btn.dataset.copyTeam || "";
