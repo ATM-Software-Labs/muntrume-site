@@ -13,33 +13,33 @@ const canonical = "https://muntru.me/rewards/";
       <div class="rw-wrap">
         <div class="rw-beta-banner">
           <span class="rw-beta-dot" aria-hidden="true"></span>
-          <span><strong>PRUEBAS BETA PRIVADAS</strong> · Este programa aún no está lanzado al mercado. De momento te da acceso anticipado a funciones Beta y reservas de prueba.</span>
+          <span><strong data-i18n="p.xwwe5b">PRUEBAS BETA PRIVADAS</strong> · Este programa aún no está lanzado al mercado. De momento te da acceso anticipado a funciones Beta y reservas de prueba.</span>
         </div>
 
         <div class="rw-hero-grid">
           <div>
             <span class="rw-eyebrow">Muntrume Paddock Rewards · Beta</span>
-            <h1 class="rw-title">Suma puntos en la comunidad y desbloquea accesos Beta.</h1>
-            <p class="rw-subtitle">
+            <h1 data-i18n="p.11sjl1" class="rw-title">Suma puntos en la comunidad y desbloquea accesos Beta.</h1>
+            <p data-i18n="p.11zlaex" class="rw-subtitle">
               Únete al Discord, sigue nuestras redes sociales, completa acciones en tu cuenta o haz check-in diario para acumular puntos y canjear días o meses de prueba, acceso a Garage Vault y reservas de descuento de lanzamiento.
             </p>
           </div>
 
           <div class="rw-wallet-card" id="rw-wallet">
-            <div class="rw-wallet-label">Tu saldo Beta</div>
+            <div data-i18n="p.1bgzqhv" class="rw-wallet-label">Tu saldo Beta</div>
             <div class="rw-wallet-pts"><span id="rw-balance">—</span> <small>pts</small></div>
             <div class="rw-wallet-meta">
               <span>Acumulados: <strong id="rw-earned">0</strong></span>
               <span>Canjeados: <strong id="rw-spent">0</strong></span>
             </div>
             <div class="rw-wallet-ref" id="rw-ref-wrap" hidden>
-              <span>Tu código Beta:</span>
+              <span data-i18n="p.6poqk9">Tu código Beta:</span>
               <code id="rw-ref-code">MMT-000000</code>
               <button type="button" id="rw-copy-ref" class="rw-mini-btn">Copiar</button>
             </div>
             <div id="rw-anon-cta" class="rw-anon-cta" hidden>
-              <p>Inicia sesión para guardar tus puntos y canjear accesos Beta.</p>
-              <a href="/login/?next=/rewards/" class="rw-btn rw-btn-primary">Iniciar sesión</a>
+              <p data-i18n="p.1i8u9je">Inicia sesión para guardar tus puntos y canjear accesos Beta.</p>
+              <a data-i18n="p.ow65ur" href="/login/?next=/rewards/" class="rw-btn rw-btn-primary">Iniciar sesión</a>
             </div>
           </div>
         </div>
@@ -54,19 +54,19 @@ const canonical = "https://muntru.me/rewards/";
       <section class="rw-section" id="misiones">
         <div class="rw-sec-head">
           <div>
-            <span class="rw-kicker">Cómo ganar puntos</span>
-            <h2>Misiones disponibles</h2>
+            <span data-i18n="p.iytdb" class="rw-kicker">Cómo ganar puntos</span>
+            <h2 data-i18n="p.1syswj6">Misiones disponibles</h2>
           </div>
-          <div class="rw-tabs" role="tablist" aria-label="Filtrar misiones">
+          <div data-i18n-aria="p.9a9diy" class="rw-tabs" role="tablist" aria-label="Filtrar misiones">
             <button type="button" class="rw-tab is-active" data-group="all">Todas</button>
-            <button type="button" class="rw-tab" data-group="social">Discord y Redes</button>
-            <button type="button" class="rw-tab" data-group="ecosystem">Ecosistema MMT</button>
-            <button type="button" class="rw-tab" data-group="daily">Diario</button>
+            <button data-i18n="p.fvfjtp" type="button" class="rw-tab" data-group="social">Discord y Redes</button>
+            <button data-i18n="p.1bchvho" type="button" class="rw-tab" data-group="ecosystem">Ecosistema MMT</button>
+            <button data-i18n="p.16zcyv1" type="button" class="rw-tab" data-group="daily">Diario</button>
           </div>
         </div>
 
         <div id="rw-missions-grid" class="rw-missions-grid">
-          <div class="rw-skeleton">Cargando misiones Beta...</div>
+          <div data-i18n="p.1mwukyr" class="rw-skeleton">Cargando misiones Beta...</div>
         </div>
       </section>
 
@@ -74,13 +74,13 @@ const canonical = "https://muntru.me/rewards/";
       <section class="rw-section" id="recompensas">
         <div class="rw-sec-head">
           <div>
-            <span class="rw-kicker">Canje anticipado</span>
-            <h2>Recompensas y pases de prueba Beta</h2>
+            <span data-i18n="p.13ctejo" class="rw-kicker">Canje anticipado</span>
+            <h2 data-i18n="p.1hsepy">Recompensas y pases de prueba Beta</h2>
           </div>
         </div>
 
         <div id="rw-catalog-grid" class="rw-catalog-grid">
-          <div class="rw-skeleton">Cargando catálogo Beta...</div>
+          <div data-i18n="p.cjtwza" class="rw-skeleton">Cargando catálogo Beta...</div>
         </div>
       </section>
 
@@ -88,13 +88,13 @@ const canonical = "https://muntru.me/rewards/";
       <section class="rw-section rw-section-last" id="mis-pases">
         <div class="rw-sec-head">
           <div>
-            <span class="rw-kicker">Tu inventario</span>
-            <h2>Mis pases y cupones Beta</h2>
+            <span data-i18n="p.118zpa7" class="rw-kicker">Tu inventario</span>
+            <h2 data-i18n="p.ypho1o">Mis pases y cupones Beta</h2>
           </div>
         </div>
 
         <div id="rw-redemptions-wrap" class="rw-redemptions-wrap">
-          <div class="rw-empty">Todavía no has canjeado ninguna recompensa Beta.</div>
+          <div data-i18n="p.ibc9pg" class="rw-empty">Todavía no has canjeado ninguna recompensa Beta.</div>
         </div>
       </section>
     </div>

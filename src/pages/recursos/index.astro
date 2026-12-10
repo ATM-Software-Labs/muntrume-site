@@ -110,18 +110,18 @@ const totalRoutes = indexRows.reduce((sum, group) => sum + group.count, 0);
     <div class="r-wrap rec-wrap">
       <header class="rec-head">
         <span class="rec-kicker">Índice del sitio · {totalRoutes} rutas activas</span>
-        <h1 class="rec-title">Directorio y Recursos</h1>
-        <p class="rec-lead">
+        <h1 data-i18n="p.1543s5y" class="rec-title">Directorio y Recursos</h1>
+        <p data-i18n="p.18u6qbm" class="rec-lead">
           Índice numerado de competición, escudería, ingeniería y cumplimiento. Cada fila abre sus entradas.
         </p>
 
         <label class="rec-search">
-          <span class="sr-only">Buscar recurso</span>
-          <input id="recSearch" type="search" placeholder="Buscar recurso, herramienta o página..." autocomplete="off" />
-          <kbd class="mmt-kbd" title="Pulsa / para buscar">/</kbd>
+          <span data-i18n="p.1979ske" class="sr-only">Buscar recurso</span>
+          <input data-i18n-placeholder="p.xt0y5x" id="recSearch" type="search" placeholder="Buscar recurso, herramienta o página..." autocomplete="off" />
+          <kbd data-i18n-title="p.1a3vaav" class="mmt-kbd" title="Pulsa / para buscar">/</kbd>
         </label>
 
-        <div class="rec-filters" role="group" aria-label="Filtrar categoría de recursos">
+        <div data-i18n-aria="p.fsbtjf" class="rec-filters" role="group" aria-label="Filtrar categoría de recursos">
           <button type="button" class="rec-pill is-active" data-rec-filter="all">Todas ({totalRoutes})</button>
           {indexRows.map((row) => (
             <button type="button" class="rec-pill" data-rec-filter={row.id}>
@@ -144,7 +144,7 @@ const totalRoutes = indexRows.reduce((sum, group) => sum + group.count, 0);
                 <p>{row.desc}</p>
               </div>
               <span class="rec-row__count">{row.count}</span>
-              <button type="button" class="rec-row__copy-link" data-copy-url={`https://muntru.me/recursos/#${row.id}`} title="Copiar enlace directo a esta sección">Copiar enlace</button>
+              <button data-i18n-title="p.70y9j5" data-i18n="p.1ubcrvn" type="button" class="rec-row__copy-link" data-copy-url={`https://muntru.me/recursos/#${row.id}`} title="Copiar enlace directo a esta sección">Copiar enlace</button>
             </header>
             <ul class="rec-entries">
               {row.links.map((item) => (
@@ -161,8 +161,8 @@ const totalRoutes = indexRows.reduce((sum, group) => sum + group.count, 0);
         ))}
       </ol>
       <div id="recEmpty" class="mmt-empty" hidden role="status">
-        <strong>No hay recursos que coincidan</strong>
-        <span>Prueba con otra palabra o vuelve a ver todas las categorías.</span>
+        <strong data-i18n="p.qnx3oj">No hay recursos que coincidan</strong>
+        <span data-i18n="p.16ed5ji">Prueba con otra palabra o vuelve a ver todas las categorías.</span>
         <button type="button" id="recClear">Limpiar filtros</button>
       </div>
     </div>

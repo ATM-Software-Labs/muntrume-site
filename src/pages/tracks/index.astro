@@ -46,20 +46,20 @@ const pageDescription = `Directorio de ${items.length} circuitos oficiales de iR
 
     <header class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[var(--r-line)] pb-6">
       <div class="space-y-2">
-        <div class="r-kicker">iRacing Track Directory · Fotos, historia y variantes</div>
+        <div data-i18n="p.1m6mr9n" class="r-kicker">iRacing Track Directory · Fotos, historia y variantes</div>
         <h1 class="r-h2">Circuitos Oficiales ({items.length})</h1>
-        <p class="r-lead max-w-2xl">
+        <p data-i18n="p.1fn5hdr" class="r-lead max-w-2xl">
           Todos los trazados de iRacing con ficha técnica, historia, configuraciones de temporada y acceso directo a sus setups (.sto) en el Garage.
         </p>
       </div>
 
       <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-        <div class="flex flex-wrap gap-1.5" role="group" aria-label="Filtrar circuitos">
+        <div data-i18n-aria="p.yxoe64" class="flex flex-wrap gap-1.5" role="group" aria-label="Filtrar circuitos">
           <button type="button" class="trk-pill is-on" data-filter="all">Todos ({items.length})</button>
           <button type="button" class="trk-pill" data-filter="setups">Con Setups ({withSetupsCount})</button>
           <button type="button" class="trk-pill" data-filter="free">Incluidos / Free ({freeCount})</button>
         </div>
-        <select
+        <select data-i18n-aria="p.1lu5kyz"
           id="track-sort"
           aria-label="Ordenar circuitos"
           class="px-3 py-2 rounded-xl bg-[var(--r-surface)] border border-[var(--r-line)] focus:border-[var(--r-accent)] outline-none text-xs font-mono text-[var(--r-text)] cursor-pointer"
@@ -69,7 +69,7 @@ const pageDescription = `Directorio de ${items.length} circuitos oficiales de iR
           <option value="series">Orden: Más series</option>
           <option value="az">Orden: A–Z</option>
         </select>
-        <input
+        <input data-i18n-placeholder="p.1ezmxgj"
           id="track-search"
           type="search"
           placeholder="Buscar circuito..."
@@ -103,7 +103,7 @@ const pageDescription = `Directorio de ${items.length} circuitos oficiales de iR
             )}
             <div class="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5">
               {track.isFree && (
-                <span class="px-2 py-0.5 rounded bg-black/75 border border-white/15 text-[10px] font-mono font-bold uppercase text-emerald-300">
+                <span data-i18n="p.1mspftm" class="px-2 py-0.5 rounded bg-black/75 border border-white/15 text-[10px] font-mono font-bold uppercase text-emerald-300">
                   Incluido
                 </span>
               )}
@@ -130,7 +130,7 @@ const pageDescription = `Directorio de ${items.length} circuitos oficiales de iR
               <h2 class="text-sm font-bold text-[var(--r-text)] group-hover:text-[var(--r-accent)] transition leading-snug">
                 {track.name}
               </h2>
-              <span class="text-[11px] font-mono text-[var(--r-accent)] shrink-0">Ficha →</span>
+              <span data-i18n="p.sn2z76" class="text-[11px] font-mono text-[var(--r-accent)] shrink-0">Ficha →</span>
             </div>
 
             {track.configs.length > 0 && (

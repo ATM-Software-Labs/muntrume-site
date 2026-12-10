@@ -27,26 +27,26 @@ const gallerySchema = {
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[var(--r-line)]">
       <div class="space-y-2">
         <div class="flex items-center gap-4 text-xs font-mono font-bold">
-          <a href="/" class="text-[var(--r-muted)] hover:text-[var(--r-accent)]">&larr; Volver al inicio</a>
+          <a data-i18n="p.19tos3r" href="/" class="text-[var(--r-muted)] hover:text-[var(--r-accent)]">&larr; Volver al inicio</a>
           <a href="/paddock/" class="text-[var(--r-accent)] hover:underline">&larr; Paddock</a>
         </div>
-        <h1 class="text-3xl sm:text-4xl font-extrabold text-[var(--r-text)] font-display tracking-tight">
+        <h1 data-i18n="p.ojbtvv" class="text-3xl sm:text-4xl font-extrabold text-[var(--r-text)] font-display tracking-tight">
           Galería de competición
         </h1>
-        <p class="text-xs sm:text-sm text-[var(--r-muted)] max-w-xl">
+        <p data-i18n="p.1fx6980" class="text-xs sm:text-sm text-[var(--r-muted)] max-w-xl">
           Capturas en pista de nuestros programas GT3, Prototipos GTP y stints nocturnos de resistencia en iRacing.
         </p>
       </div>
 
       <div class="flex flex-wrap items-center gap-2" id="galeriaFilterBar">
-        <button
+        <button data-i18n="p.1vjnff5"
           type="button"
           data-open-community-upload
           class="px-3.5 py-1.5 rounded-full text-xs font-mono font-bold transition cursor-pointer bg-emerald-500 text-slate-950 hover:bg-emerald-400"
         >
           + Subir captura
         </button>
-        <a
+        <a data-i18n="p.1knnovc"
           href="/wallpapers/"
           class="px-3.5 py-1.5 rounded-full text-xs font-mono font-bold transition bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/35"
         >
@@ -71,8 +71,8 @@ const gallerySchema = {
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="galeriaGrid">
       <div class="col-span-full rounded-2xl border border-dashed border-[var(--r-line)] bg-[var(--r-surface)]/60 p-10 text-center space-y-3">
-        <p class="text-sm font-mono text-[var(--r-muted)]">Todavía no hay capturas publicadas</p>
-        <button type="button" data-open-community-upload class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-mono font-bold cursor-pointer">+ Subir captura</button>
+        <p data-i18n="p.9w21h" class="text-sm font-mono text-[var(--r-muted)]">Todavía no hay capturas publicadas</p>
+        <button data-i18n="p.1vjnff5" type="button" data-open-community-upload class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-mono font-bold cursor-pointer">+ Subir captura</button>
       </div>
     </div>
     <div class="mt-6 flex justify-center">
@@ -106,7 +106,7 @@ const gallerySchema = {
           >
             Descargar HD
           </a>
-          <button
+          <button data-i18n-aria="p.pcelwh"
             id="glLbClose"
             type="button"
             aria-label="Cerrar visor"
@@ -118,7 +118,7 @@ const gallerySchema = {
       </div>
 
       <div class="relative bg-[#090d12] flex items-center justify-center h-[62vh] sm:h-[72vh]">
-        <button
+        <button data-i18n-aria="p.1etkwbz"
           id="glLbPrev"
           type="button"
           aria-label="Foto anterior"
@@ -127,7 +127,7 @@ const gallerySchema = {
           &larr;
         </button>
         <img id="glLbImg" src="" alt="" referrerpolicy="no-referrer" onerror="if(!this.dataset.proxied&&this.src&&this.src.startsWith('http')){this.dataset.proxied='1';this.src='https://api.muntru.me/api/media/proxy?url='+encodeURIComponent(this.src);}" class="w-full h-full object-contain transition-transform duration-200 cursor-zoom-in" />
-        <button
+        <button data-i18n-aria="p.10kqarw"
           id="glLbNext"
           type="button"
           aria-label="Foto siguiente"
@@ -155,8 +155,8 @@ const gallerySchema = {
   <div id="glTakedownModal" style="position:fixed;inset:0;z-index:220;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.86);backdrop-filter:blur(6px);padding:16px;">
     <div class="w-full max-w-md rounded-2xl border border-white/15 bg-[#0d1117] text-white p-6 shadow-2xl relative">
       <button type="button" id="glTdClose" aria-label="Cerrar" style="position:absolute;top:14px;right:14px;" class="w-8 h-8 rounded-lg border border-white/15 text-white/70 hover:text-white cursor-pointer"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
-      <span class="text-[10.5px] font-mono uppercase tracking-widest text-rose-400">Derechos de Autor · Takedown</span>
-      <h3 class="text-lg font-extrabold font-display mt-1">Solicitar retirada de imagen</h3>
+      <span data-i18n="p.5i29fq" class="text-[10.5px] font-mono uppercase tracking-widest text-rose-400">Derechos de Autor · Takedown</span>
+      <h3 data-i18n="p.1c7we5h" class="text-lg font-extrabold font-display mt-1">Solicitar retirada de imagen</h3>
 
       <div class="mt-3 flex items-center gap-3 p-2.5 rounded-xl border border-white/10 bg-black/40">
         <img id="glTdThumb" src="" alt="" class="w-20 h-12 rounded-lg object-cover bg-black shrink-0" />
@@ -168,24 +168,24 @@ const gallerySchema = {
 
       <form id="glTdForm" class="mt-4 space-y-3 text-xs">
         <div>
-          <label class="block font-mono text-[11px] text-white/70 mb-1">Nombre o @usuario del autor *</label>
-          <input type="text" name="authorName" required maxlength="80" placeholder="Ej. @tu_usuario" class="w-full rounded-xl border border-white/15 bg-black/40 px-3 py-2 text-white" />
+          <label data-i18n="p.wmy46n" class="block font-mono text-[11px] text-white/70 mb-1">Nombre o @usuario del autor *</label>
+          <input data-i18n-placeholder="p.6zuu9o" type="text" name="authorName" required maxlength="80" placeholder="Ej. @tu_usuario" class="w-full rounded-xl border border-white/15 bg-black/40 px-3 py-2 text-white" />
         </div>
         <div>
-          <label class="block font-mono text-[11px] text-white/70 mb-1">Correo electrónico de contacto *</label>
+          <label data-i18n="p.18soivq" class="block font-mono text-[11px] text-white/70 mb-1">Correo electrónico de contacto *</label>
           <input type="email" name="email" required maxlength="120" placeholder="tu@correo.com" class="w-full rounded-xl border border-white/15 bg-black/40 px-3 py-2 text-white" />
         </div>
         <div>
-          <label class="block font-mono text-[11px] text-white/70 mb-1">Enlace a la publicación original (opcional)</label>
+          <label data-i18n="p.1fipvhb" class="block font-mono text-[11px] text-white/70 mb-1">Enlace a la publicación original (opcional)</label>
           <input type="url" name="originalUrl" maxlength="250" placeholder="https://..." class="w-full rounded-xl border border-white/15 bg-black/40 px-3 py-2 text-white" />
         </div>
         <div>
-          <label class="block font-mono text-[11px] text-white/70 mb-1">Motivo / Comentario *</label>
-          <textarea name="reason" required rows="2" maxlength="300" placeholder="Soy el autor original y solicito su retirada..." class="w-full rounded-xl border border-white/15 bg-black/40 px-3 py-2 text-white"></textarea>
+          <label data-i18n="p.1um7ix9" class="block font-mono text-[11px] text-white/70 mb-1">Motivo / Comentario *</label>
+          <textarea data-i18n-placeholder="p.18fl7ns" name="reason" required rows="2" maxlength="300" placeholder="Soy el autor original y solicito su retirada..." class="w-full rounded-xl border border-white/15 bg-black/40 px-3 py-2 text-white"></textarea>
         </div>
         <label class="flex items-start gap-2.5 text-[11px] text-white/80 cursor-pointer">
           <input type="checkbox" required style="width:16px;height:16px;min-width:16px;margin-top:2px;accent-color:#f43f5e;appearance:auto;-webkit-appearance:checkbox;" />
-          <span>Declaro bajo mi responsabilidad que soy el autor o titular de derechos de esta captura.</span>
+          <span data-i18n="p.cjnsel">Declaro bajo mi responsabilidad que soy el autor o titular de derechos de esta captura.</span>
         </label>
         <p id="glTdStatus" class="text-xs font-mono hidden"></p>
         <div class="flex justify-end gap-2 pt-1">

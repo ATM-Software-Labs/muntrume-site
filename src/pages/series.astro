@@ -78,7 +78,7 @@ const canonical = "https://muntru.me/series/";
           </p>
         </div>
         <div class="sr-actions">
-          <a href="/calendar/" class="sr-btn">Calendario 12 Semanas</a>
+          <a data-i18n="p.6c2i5w" href="/calendar/" class="sr-btn">Calendario 12 Semanas</a>
           <a href="/calendar/special-events/" class="sr-btn sr-btn--accent">Special Events →</a>
         </div>
       </header>
@@ -91,7 +91,7 @@ const canonical = "https://muntru.me/series/";
           ))}
         </div>
         <div class="sr-right">
-          <input id="srSearch" type="search" placeholder="Buscar serie o circuito…" autocomplete="off" class="sr-search" />
+          <input data-i18n-placeholder="p.1q32nfw" id="srSearch" type="search" placeholder="Buscar serie o circuito…" autocomplete="off" class="sr-search" />
           <span id="srCount" class="sr-count">{seriesList.length} series</span>
         </div>
       </div>
@@ -109,7 +109,7 @@ const canonical = "https://muntru.me/series/";
               <p class="sr-track">W{String(buildWeek).padStart(2, "0")}: {sr.currentTrack}</p>
               <div class="sr-card__foot">
                 <span>{sr.carsCount} {sr.carsCount === 1 ? "coche" : "coches"}</span>
-                <a href={`/series/${sr.id}/`} class="sr-link">Ver serie →</a>
+                <a data-i18n="p.pdddz2" href={`/series/${sr.id}/`} class="sr-link">Ver serie →</a>
               </div>
             </div>
           </article>
