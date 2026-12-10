@@ -652,7 +652,7 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
     </div>
   </section>
 
-  <style>
+  <style is:global>
     .cal { padding-top: 24px; }
     .cal-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 18px; }
     .cal-head-meta { display: flex; align-items: center; gap: 16px; }
@@ -808,6 +808,7 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
 
     /* Semanas pasadas: ligeramente atenuadas pero manteniendo visible el punto verde/naranja */
     .cal-week.is-past a { opacity: 0.56; }
+    .cal-week.is-archive a { opacity: 0.94; }
 
     /* Semana actual: resaltada limpia en blanco (sin texto HOY) */
     .cal-week.is-now a {
@@ -1921,14 +1922,25 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
           return;
         }
 
+        const CAT_NICE: Record<string, string> = {
+          "SPORTS CAR": "Sports Car",
+          "FORMULA CAR": "Formula Car",
+          "OVAL": "Oval",
+          "DIRT OVAL": "Dirt Oval",
+          "DIRT ROAD": "Dirt Road",
+        };
         archiveGrid.innerHTML = slice.map((s) => {
           const t = TIER_MAP[s.tier] || { label: s.tier || "Class", color: "#94a3b8" };
           const cleanName = s.name.replace(/\s*-\s*2026\s*Season\s*4\s*$/i, "").trim();
+          const isFixed = /fixed|rookie|mx-5 cup|bmw m2 cup|formula vee|formula 1600|ferrari 296 challenge|draft master|ring meister/i.test(cleanName);
+          const firstDur = (s.weeks || []).find((w) => w.duration)?.duration || "";
+          const catLabel = CAT_NICE[s.category] || s.category;
           const weeksHtml = (s.weeks || []).map((w) => {
             const trk = escHtml(w.track_name);
             const cfg = escHtml(w.config || "");
             const qTrk = encodeURIComponent(w.track_name.split(" - ")[0]);
-            return `<li class="cal-week is-past"><a href="/garage/?track=${qTrk}" title="Setups en ${trk}"><span class="cal-week__num">${w.week_num}</span><span class="cal-week__track">${trk}</span><span class="cal-week__cfg">${cfg}</span></a></li>`;
+            const flagSvg = typeof renderTrackFlagSvg === "function" ? renderTrackFlagSvg(w.track_name) : "";
+            return `<li class="cal-week is-archive"><a href="/garage/?track=${qTrk}" title="Setups en ${trk}"><span class="cal-week__num">${w.week_num}</span><span class="cal-week__track" style="display:inline-flex;align-items:center;gap:6px;">${flagSvg}<span style="overflow:hidden;text-overflow:ellipsis;">${trk}</span></span><span class="cal-week__cfg">${cfg}</span></a></li>`;
           }).join("");
           const carsList = (s.cars || []).slice(0, 2).join(" · ") + ((s.cars || []).length > 2 ? ` +${(s.cars || []).length - 2}` : "");
           return `
@@ -1941,12 +1953,14 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
                 <span class="cal-archive-badge">26S4</span>
               </header>
               <div class="cal-card__sub">
+                <span class="cal-tag">${isFixed ? "FIXED" : "OPEN"}</span>
                 <span class="cal-tag cal-tag--tier">${escHtml(t.label)}</span>
-                <span class="cal-tag">${escHtml(s.category)}</span>
+                <span class="cal-tag">${escHtml(catLabel)}</span>
+                ${firstDur ? `<span class="cal-tag cal-tag--dur">${escHtml(firstDur)}</span>` : ""}
               </div>
-              <ol class="cal-weeks">${weeksHtml}</ol>
+              <ol class="cal-weeks" aria-label="Calendario 12 semanas de ${escHtml(cleanName)}">${weeksHtml}</ol>
               <footer class="cal-card__foot">
-                <span class="cal-card__cars">${escHtml(carsList)}</span>
+                <span class="cal-card__cars" title="${escHtml((s.cars || []).join(" · "))}">${escHtml(carsList)}</span>
                 <a class="cal-card__cta" href="/setups/">Archivo →</a>
               </footer>
             </article>
