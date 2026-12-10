@@ -14,6 +14,7 @@ export const ROUTES = {
   aiDocs: "/ai-docs/",
   aiDocsApi: "/ai-docs/api/",
   albums: "/albums/",
+  api: "/api/",
   app: "/app/",
   appAvanzado: "/app/avanzado/",
   appInstall: "/app/install/",
@@ -79,6 +80,8 @@ export type RouteKey = keyof typeof ROUTES;
 
 export const EXTERNAL = {
   ai: "https://ai.muntru.me/",
+  api: "https://api.muntru.me/",
+  docs: "https://docs.muntru.me/",
   skinsStudio: "https://skins.muntru.me/",
   support: "https://support.muntru.me/",
   forum: "https://forum.muntru.me/",

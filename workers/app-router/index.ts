@@ -112,6 +112,29 @@ export default {
       });
     }
 
+    if (url.hostname === "api.muntru.me") {
+      if (url.pathname === "/" || url.pathname === "/index.html") {
+        const target = new URL("/api/index.html" + url.search, "https://muntru.me");
+        const upstreamHeaders = new Headers();
+        upstreamHeaders.set("x-mmt-origin-fetch", "1");
+        const resp = await fetch(target.toString(), {
+          method: request.method,
+          headers: upstreamHeaders,
+          redirect: "follow",
+          signal: AbortSignal.timeout(10000),
+        });
+        const outHeaders = new Headers(resp.headers);
+        outHeaders.delete("x-frame-options");
+        outHeaders.set("cache-control", "public, max-age=0, must-revalidate");
+        return new Response(resp.body, {
+          status: resp.status,
+          statusText: resp.statusText,
+          headers: outHeaders,
+        });
+      }
+      return fetch(request);
+    }
+
     return fetch(request);
   },
 };

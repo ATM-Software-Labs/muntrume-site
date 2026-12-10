@@ -232,8 +232,8 @@ const canonical = "https://muntru.me/endurance/";
     .ep-head-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
     .ep-panel {
-      display: grid; gap: 14px; padding: 18px; border-radius: 12px;
-      border: 1px solid var(--r-line); background: var(--r-surface);
+      display: grid; gap: 16px; padding: 20px 0; border-radius: 0;
+      border: 0; border-top: 1px solid var(--r-line); background: transparent;
     }
     .ep-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .ep-presets__lbl { font: 700 10.5px/1.2 var(--r-mono, ui-monospace, monospace); color: var(--r-muted); text-transform: uppercase; letter-spacing: 0.07em; }
@@ -310,11 +310,11 @@ const canonical = "https://muntru.me/endurance/";
     .ep-driver-state { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; }
     .ep-driver-card.is-active .ep-driver-state { color: var(--r-accent, #10b981); }
 
-    .ep-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-    .ep-kpi {
-      display: grid; gap: 6px; padding: 14px 16px; border-radius: 12px;
-      border: 1px solid var(--r-line); background: var(--r-surface);
+    .ep-kpis {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px;
+      padding: 18px 0; border-top: 1px solid var(--r-line); border-bottom: 1px solid var(--r-line);
     }
+    .ep-kpi { display: grid; gap: 5px; padding: 0; border: 0; background: transparent; }
     .ep-kpi .ep-lbl { font: 700 10.5px/1.2 var(--r-mono, ui-monospace, monospace); text-transform: uppercase; letter-spacing: 0.05em; color: var(--r-muted); }
     .ep-kpi strong { font: 800 21px/1.1 var(--r-mono, ui-monospace, monospace); color: var(--r-accent, #10b981); font-variant-numeric: tabular-nums; }
 
@@ -332,9 +332,8 @@ const canonical = "https://muntru.me/endurance/";
       letter-spacing: 0.05em; color: var(--r-muted); white-space: nowrap;
     }
     .ep-table td {
-      padding: 6px; border-bottom: 1px solid color-mix(in srgb, var(--r-line) 55%, transparent);
-      border-right: 1px solid color-mix(in srgb, var(--r-line) 35%, transparent);
-      vertical-align: middle;
+      padding: 6px 8px; border-bottom: 1px solid color-mix(in srgb, var(--r-line) 55%, transparent);
+      border-right: 0; vertical-align: middle;
     }
     .ep-table td:last-child { border-right: 0; }
     .ep-cell-num { font: 700 12px/1 var(--r-mono, ui-monospace, monospace); color: var(--r-accent, #10b981); text-align: center; width: 48px; }

@@ -1,0 +1,214 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { ROUTES, EXTERNAL } from "../../lib/site-links";
+
+const title = "API · api.muntru.me · Muntrume Motorsport";
+const description =
+  "Estado del servicio y endpoints públicos JSON de Muntrume Motorsport (0 lecturas D1, caché Edge y documentación).";
+const canonical = "https://api.muntru.me/";
+
+const endpoints = [
+  {
+    method: "GET",
+    path: "/api/resources/index.json",
+    labelKey: "api.ep.resources.t",
+    label: "Directorio de recursos",
+    descKey: "api.ep.resources.d",
+    desc: "Índice estático de todas las rutas, herramientas y categorías de muntru.me.",
+  },
+  {
+    method: "GET",
+    path: "/api/setups/index.json",
+    labelKey: "api.ep.setups.t",
+    label: "Catálogo de setups (.sto)",
+    descKey: "api.ep.setups.d",
+    desc: "Listado público de coches, circuitos y enlaces directos de setups.",
+  },
+  {
+    method: "GET",
+    path: "/api/skins/index.json",
+    labelKey: "api.ep.skins.t",
+    label: "Catálogo de skins",
+    descKey: "api.ep.skins.d",
+    desc: "Diseños oficiales, categorías y metadatos de Skins Studio.",
+  },
+  {
+    method: "GET",
+    path: "/api/wallpapers/index.json",
+    labelKey: "api.ep.wallpapers.t",
+    label: "Wallpapers 4K",
+    descKey: "api.ep.wallpapers.d",
+    desc: "Galería de fondos 16:9 y 9:16 por serie y temporada.",
+  },
+  {
+    method: "GET",
+    path: "/api/discord/index.json",
+    labelKey: "api.ep.discord.t",
+    label: "Estructura de Discord",
+    descKey: "api.ep.discord.d",
+    desc: "Las 4 categorías y 15 canales del servidor con guías y normativa.",
+  },
+  {
+    method: "GET",
+    path: "https://api.muntru.me/api/health",
+    labelKey: "api.ep.health.t",
+    label: "Healthcheck del Worker",
+    descKey: "api.ep.health.d",
+    desc: "Comprobación ligera de disponibilidad del nodo Edge api.muntru.me.",
+  },
+];
+---
+
+<Layout title={title} description={description} canonical={canonical}>
+  <section class="ap-page">
+    <div class="r-wrap ap-wrap">
+      <header class="ap-head">
+        <div class="ap-head-top">
+          <span class="ap-kicker">API.MUNTRU.ME · EDGE JSON</span>
+          <span id="apStatusPill" class="ap-pill is-online" aria-live="polite">
+            <span class="ap-dot" aria-hidden="true"></span>
+            <span id="apStatusText" data-i18n="api.status.checking">Comprobando estado…</span>
+          </span>
+        </div>
+        <h1 class="ap-title" data-i18n="api.title">API de Muntrume Motorsport</h1>
+        <p class="ap-sub" data-i18n="api.sub">
+          Endpoints públicos JSON servidos desde caché estática Edge (0 lecturas D1) y servicios de sincronización del equipo.
+        </p>
+        <div class="ap-actions">
+          <a href={ROUTES.home} class="r-btn r-btn--primary" data-i18n="api.cta.home">Volver a muntru.me</a>
+          <a href={EXTERNAL.docs} class="r-btn r-btn--ghost" data-i18n="api.cta.docs">docs.muntru.me</a>
+          <a href={ROUTES.aiDocsApi} class="r-btn r-btn--ghost" data-i18n="api.cta.ref">Referencia técnica</a>
+          <a href={ROUTES.developers} class="r-btn r-btn--ghost" data-i18n="api.cta.dev">Desarrolladores</a>
+        </div>
+      </header>
+
+      <div class="ap-strip" role="list">
+        <div class="ap-stat" role="listitem">
+          <span data-i18n="api.stat.mode.k">Arquitectura</span>
+          <strong data-i18n="api.stat.mode.v">Static-first · 0 D1</strong>
+        </div>
+        <div class="ap-stat" role="listitem">
+          <span data-i18n="api.stat.format.k">Formato</span>
+          <strong>JSON (UTF-8)</strong>
+        </div>
+        <div class="ap-stat" role="listitem">
+          <span data-i18n="api.stat.nodes.k">Nodos activos</span>
+          <strong>Global · EU (eu-north-1)</strong>
+        </div>
+      </div>
+
+      <section class="ap-section" aria-labelledby="apEpTitle">
+        <h2 id="apEpTitle" class="ap-h2" data-i18n="api.ep.heading">Endpoints públicos disponibles</h2>
+        <ul class="ap-list">
+          {endpoints.map((ep) => (
+            <li class="ap-row">
+              <div class="ap-row-main">
+                <span class="ap-method">{ep.method}</span>
+                <a
+                  href={ep.path}
+                  class="ap-path"
+                  target={ep.path.startsWith("http") ? "_blank" : undefined}
+                  rel={ep.path.startsWith("http") ? "noopener noreferrer" : undefined}
+                >
+                  {ep.path}
+                </a>
+              </div>
+              <div class="ap-row-desc">
+                <strong data-i18n={ep.labelKey}>{ep.label}</strong>
+                <span data-i18n={ep.descKey}>{ep.desc}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  </section>
+
+  <style>
+    .ap-page { padding: clamp(92px, 10vw, 120px) 0 76px; min-height: calc(100vh - 180px); }
+    .ap-wrap { max-width: 920px; display: grid; gap: 32px; }
+    .ap-head { display: grid; gap: 12px; }
+    .ap-head-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .ap-kicker { font: 700 11px/1.2 var(--r-mono, ui-monospace, monospace); letter-spacing: 0.09em; color: var(--r-accent, #10b981); }
+    .ap-title { margin: 0; font-size: clamp(26px, 4vw, 38px); font-weight: 800; letter-spacing: -0.025em; color: var(--r-text); }
+    .ap-sub { margin: 0; font-size: 14.5px; line-height: 1.6; color: var(--r-muted); max-width: 62ch; }
+    .ap-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+
+    .ap-pill {
+      display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: 999px;
+      border: 1px solid var(--r-line); font: 700 11px/1.2 var(--r-mono, ui-monospace, monospace);
+      color: var(--r-muted); background: var(--r-surface);
+    }
+    .ap-dot { width: 7px; height: 7px; border-radius: 50%; background: #f59e0b; }
+    .ap-pill.is-online { color: var(--r-accent, #10b981); border-color: color-mix(in srgb, var(--r-accent, #10b981) 40%, var(--r-line)); }
+    .ap-pill.is-online .ap-dot { background: var(--r-accent, #10b981); }
+
+    .ap-strip {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;
+      padding: 16px 0; border-top: 1px solid var(--r-line); border-bottom: 1px solid var(--r-line);
+    }
+    .ap-stat { display: grid; gap: 4px; }
+    .ap-stat span { font: 700 10.5px/1.2 var(--r-mono, ui-monospace, monospace); text-transform: uppercase; letter-spacing: 0.06em; color: var(--r-muted); }
+    .ap-stat strong { font-size: 14px; font-weight: 700; color: var(--r-text); }
+
+    .ap-section { display: grid; gap: 14px; }
+    .ap-h2 { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--r-muted); font-family: var(--r-mono, ui-monospace, monospace); }
+    .ap-list { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--r-line); }
+    .ap-row {
+      display: grid; gap: 6px; padding: 14px 0; border-bottom: 1px solid var(--r-line);
+    }
+    .ap-row-main { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .ap-method {
+      font: 700 10.5px/1 var(--r-mono, ui-monospace, monospace); padding: 3px 7px; border-radius: 5px;
+      color: var(--r-accent, #10b981); border: 1px solid color-mix(in srgb, var(--r-accent, #10b981) 35%, var(--r-line));
+    }
+    .ap-path {
+      font: 600 13px/1.3 var(--r-mono, ui-monospace, monospace); color: var(--r-text); text-decoration: none;
+    }
+    .ap-path:hover { color: var(--r-accent, #10b981); text-decoration: underline; }
+    .ap-row-desc { display: flex; flex-wrap: wrap; gap: 6px 10px; font-size: 13px; color: var(--r-muted); }
+    .ap-row-desc strong { color: var(--r-text); font-weight: 600; }
+
+    @media (max-width: 680px) {
+      .ap-strip { grid-template-columns: 1fr; gap: 12px; }
+    }
+  </style>
+
+  <script is:inline>
+    (function () {
+      var pill = document.getElementById("apStatusPill");
+      var txt = document.getElementById("apStatusText");
+      if (!pill || !txt) return;
+
+      function setOnline(label) {
+        pill.classList.add("is-online");
+        txt.textContent = label;
+      }
+
+      var c1 = typeof AbortController !== "undefined" ? new AbortController() : null;
+      var t1 = c1 ? setTimeout(function () { c1.abort(); }, 2800) : 0;
+      fetch("https://api.muntru.me/api/health", { method: "GET", cache: "no-store", signal: c1 ? c1.signal : undefined })
+        .then(function (r) {
+          clearTimeout(t1);
+          if (r.ok || r.status < 500) { setOnline("API Online"); return; }
+          throw new Error("worker");
+        })
+        .catch(function () {
+          clearTimeout(t1);
+          var c2 = typeof AbortController !== "undefined" ? new AbortController() : null;
+          var t2 = c2 ? setTimeout(function () { c2.abort(); }, 2000) : 0;
+          fetch("/api/resources/index.json", { method: "HEAD", cache: "default", signal: c2 ? c2.signal : undefined })
+            .then(function (r) {
+              clearTimeout(t2);
+              if (r.ok) setOnline("Edge API Online");
+              else { pill.classList.remove("is-online"); txt.textContent = "Offline"; }
+            })
+            .catch(function () {
+              clearTimeout(t2);
+              pill.classList.remove("is-online");
+              txt.textContent = "Offline";
+            });
+        });
+    })();
+  </script>
+</Layout>
