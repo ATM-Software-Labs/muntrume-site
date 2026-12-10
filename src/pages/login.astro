@@ -2,7 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 ---
 
-<Layout
+<Layout i18nTitle="meta.login.title" i18nDescription="meta.login.desc"
   title="Iniciar sesión · Muntrume Motorsport"
   description="Acceso unificado Zero-Trust de Muntrume Motorsport: inicia sesión sin contraseña con Passkey WebAuthn, Authenticator TOTP, código por correo o MFA Open Source con sesión persistente de hasta 30 días."
   canonical="https://muntru.me/login/"
@@ -667,7 +667,7 @@ import Layout from '../layouts/Layout.astro';
               if (pd.status === "approved" && pd.token) {
                 clearInterval(appApproveTimer);
                 appApproveTimer = null;
-                if (stateEl) stateEl.textContent = "✅ ¡Aprobado desde tu teléfono!";
+                if (stateEl) stateEl.textContent = "¡Aprobado desde tu teléfono!";
                 if (pd.purpose === "recovery" && pd.set_password_link) {
                   try {
                     var cu = sanitizeUser(pd.user);
@@ -684,7 +684,7 @@ import Layout from '../layouts/Layout.astro';
               } else if (pd.status === "denied") {
                 clearInterval(appApproveTimer);
                 appApproveTimer = null;
-                if (stateEl) stateEl.textContent = "✕ Solicitud rechazada desde tu teléfono.";
+                if (stateEl) stateEl.textContent = "Solicitud rechazada desde tu teléfono.";
                 setStatus("El inicio de sesión fue rechazado desde la App Móvil.", "error");
               } else if (pd.status === "expired") {
                 clearInterval(appApproveTimer);

@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   var LANGS = ["es", "en", "ca", "fr"];
-  var V = "t351";
+  var V = "t352";
   var dict = null;
   var DICT_CACHE = {};
   var lang = "es";
@@ -327,6 +327,10 @@
     "Resistencia": "Endurance",
     "Práctica": "Practice",
     "Libre": "Unlocked",
+    "Bloqueado": "Locked",
+    "Pantalla completa": "Fullscreen",
+    "¡Aprobado desde tu teléfono!": "Approved from your phone!",
+    "Solicitud rechazada desde tu teléfono.": "Request declined from your phone.",
     "🔓 Libre": "🔓 Unlocked",
     "🔒 Bloqueado": "🔒 Locked",
     "⊞ HUD Completo": "⊞ Full HUD",

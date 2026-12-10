@@ -39,7 +39,7 @@ const {
   canonical = Astro.url.href,
   ogImage = `${siteOrigin}/og/default.png`,
   ogType = "website",
-  ogLocale = "en_US",
+  ogLocale = "es_ES",
   ogImageAlt = "Muntrume Motorsport",
   ogImageWidth,
   ogImageHeight,
@@ -409,7 +409,7 @@ const finalSchema = {
           var preload = document.createElement('link');
           preload.rel = 'preload';
           preload.as = 'fetch';
-          preload.href = '/assets/i18n/' + lang + '.json?v=t350';
+          preload.href = '/assets/i18n/' + lang + '.json?v=t352';
           preload.crossOrigin = 'anonymous';
           document.head.appendChild(preload);
         }
@@ -596,7 +596,7 @@ const finalSchema = {
   {imageHeight && <meta property="og:image:height" content={String(imageHeight)} />}
   <meta property="og:site_name" content="Muntrume Motorsport" />
   <meta property="og:locale" content={ogLocale} />
-  <meta property="og:locale:alternate" content="en_US" />
+  {ogLocale !== "en_US" && <meta property="og:locale:alternate" content="en_US" />}
   <meta property="og:locale:alternate" content="ca_ES" />
   <meta property="og:locale:alternate" content="fr_FR" />
 
@@ -697,7 +697,7 @@ const finalSchema = {
   <!-- Core Scripts -->
   <script is:inline src="/assets/js/vpfix.js?v=m9" defer></script>
   <script is:inline set:html={`window.muntruFormato=${formatoAprox.toString()};window.muntruLocale=${localeDeIdioma.toString()};`}></script>
-  <script is:inline src="/assets/js/i18n.js?v=t367" defer></script>
+  <script is:inline src="/assets/js/i18n.js?v=t368" defer></script>
 </head>
 <body class="bg-[var(--r-bg)] text-[var(--r-text)] antialiased selection:bg-[var(--r-accent)] selection:text-[var(--r-accent-ink)] font-sans min-h-screen flex flex-col justify-between relative max-w-full overflow-x-hidden" data-i18n-coverage={translated ? "full" : "chrome"}>
   
