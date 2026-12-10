@@ -37,7 +37,7 @@ const {
   description = "Muntrume Motorsport (MMT) is an official iRacing endurance team from Barcelona. Verified .sto setups, MMT Sync telemetry, overlays, and Garage 61 data.",
   keywords = "muntrume motorsport, iracing team, iracing setups, gt3 setups, iracing endurance team, sim racing engineering, mmt sync, garage 61 telemetry, iracing overlays, alberto trujillo",
   canonical = Astro.url.href,
-  ogImage = `${siteOrigin}/assets/img/og-home.jpg`,
+  ogImage = `${siteOrigin}/og/default.png`,
   ogType = "website",
   ogLocale = "en_US",
   ogImageAlt = "Muntrume Motorsport",
@@ -104,7 +104,7 @@ function fitDesc(raw: string): string {
 
 const seoTitle = fitTitle(title);
 const seoDescription = fitDesc(description);
-const brandedOg = /\/og-(home|setups|news|cover|about|contact|team)\.jpg(?:$|\?)/.test(ogImage);
+const brandedOg = /\/og\/[a-z0-9_-]+\.png(?:$|\?)|\/og-(home|setups|news|cover|about|contact|team)\.jpg(?:$|\?)/i.test(ogImage);
 const imageWidth = ogImageWidth ?? (brandedOg ? 1200 : undefined);
 const imageHeight = ogImageHeight ?? (brandedOg ? 630 : undefined);
 

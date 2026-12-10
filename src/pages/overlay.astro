@@ -5,9 +5,10 @@ import "../styles/mmt-hud-widgets.css";
 import "../styles/overlay-page.css";
 
 const appVersion = SITE_METRICS.appVersion;
-const pageTitle = `Overlays Reales 60 Hz · MMT Sync v${appVersion} | Muntrume Motorsport`;
-const pageDescription = `Prueba en vivo los 8 overlays reales exportados directamente desde MMT Sync v${appVersion}: Standings, Relative, Track Map, Flat Track Map, Fuel & Pit Strategy, Inputs & Delta, Radar de Proximidad y Weather/Tires.`;
+const pageTitle = `Overlays 60 Hz · MMT Sync v${appVersion} | Muntrume Motorsport`;
+const pageDescription = `Prueba en vivo los 8 overlays reales de MMT Sync v${appVersion}: Standings, Relative, Track Map, Fuel & Pit Strategy, Pedales, Radar 3-Wide y Clima.`;
 const canonical = "https://muntru.me/overlay/";
+const ogImage = "https://eu.muntru.me/og/overlay.png";
 
 interface OverlayItem {
   id: string;
@@ -86,7 +87,7 @@ const OVERLAYS: OverlayItem[] = [
 ];
 ---
 
-<Layout title={pageTitle} description={pageDescription} canonical={canonical}>
+<Layout title={pageTitle} description={pageDescription} canonical={canonical} ogImage={ogImage} ogImageAlt="MMT Sync Overlays 60 Hz · Muntrume Motorsport" ogImageWidth={1200} ogImageHeight={630}>
   <section class="ov-page">
     <div class="ov-glow" aria-hidden="true"></div>
     <div class="r-wrap ov-wrap">

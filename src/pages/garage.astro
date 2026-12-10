@@ -10,10 +10,10 @@ import { GARAGE_CATEGORIES, normalizeCommercialCarName, classifyGarageCategory }
 import { CAR_CATALOG_LIST } from "../../desktop/src/cars/catalog";
 import { OFFICIAL_BRAND_PATHS } from "../../desktop/src/cars/brand-icons";
 
-const pageTitle = "iRacing .STO Setup Vault & Garage | Muntrume Motorsport";
+const pageTitle = "Setup Vault & Garage (.sto) · Muntrume Motorsport";
 const pageDescription = `Explora ${formatMetricEs(SITE_METRICS.totalSetups)} setups verificados (.sto) por coche, categoría, circuito y temporada en el Setup Vault de Muntrume Motorsport.`;
 const pageUrl = "https://muntru.me/garage/";
-const ogImage = "https://muntru.me/assets/img/og-setups.jpg";
+const ogImage = "https://muntru.me/og/garage.png";
 const cars = carOptions().map((item) => {
   const commercialLabel = normalizeCommercialCarName(item.id, item.label);
   return {

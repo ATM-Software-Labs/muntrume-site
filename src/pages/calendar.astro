@@ -5,6 +5,7 @@ import catalog from "../../public/assets/data/catalog_index.json";
 import { TAX_PROFILES } from "../lib/iracing-store-planner";
 import { buildTrackHistoricalCatalog } from "../data/iracing-track-roi";
 import { OFFICIAL_BRAND_PATHS } from "../../desktop/src/cars/brand-icons";
+import { renderTrackFlagSvg } from "../lib/track-flags";
 
 const SEASON_START_MS = Date.UTC(2026, 11, 15);
 const buildWeek = Math.max(1, Math.min(12, Math.floor((Date.now() - SEASON_START_MS) / 604_800_000) + 1));
@@ -266,17 +267,18 @@ const trackCatalog = buildTrackHistoricalCatalog(cleanSeries);
 
 const catOrder = ["SPORTS CAR", "FORMULA CAR", "OVAL", "DIRT OVAL", "DIRT ROAD"];
 
-const pageTitle = "Official iRacing 2027 Season 1 Schedule Planner | Muntrume Motorsport";
-const pageDescription = `Planificador oficial iRacing 2027 Season 1 (${cleanSeries.length} series Road & Formula · 12 semanas), recomendador de circuitos y coches según consenso r/iRacing y setups provisionales.`;
+const pageTitle = "Calendario iRacing 2027 Season 1 · Muntrume Motorsport";
+const pageDescription = `Calendario oficial iRacing 2027 Season 1 (${cleanSeries.length} series Road & Formula · 12 semanas), Paul Ricard W3, consenso BoP r/iRacing y setups provisionales.`;
 const canonical = "https://muntru.me/calendar/";
+const ogImage = "https://muntru.me/og/calendar-2027s1.png";
 ---
 
-<Layout title={pageTitle} description={pageDescription} canonical={canonical}>
+<Layout title={pageTitle} description={pageDescription} canonical={canonical} ogImage={ogImage} ogImageAlt="Calendario oficial iRacing 2027 Season 1 · Muntrume Motorsport" ogImageWidth={1200} ogImageHeight={630}>
   <section class="r-section cal" aria-labelledby="calPageTitle">
     <div class="r-wrap">
       <header class="cal-head">
         <div>
-          <p class="r-kicker">2027 SEASON 1 (INICIO 15 DIC) · <span id="calLiveWeek">SEMANA {buildWeek}</span> <span id="calEuNodeBadge" hidden style="margin-left:6px;padding:2px 7px;border-radius:999px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.45);color:#34d399;font-size:10px;letter-spacing:.06em;">🇪🇺 NODO EU · CIRCUITOS EUROPEOS RESALTADOS</span></p>
+          <p class="r-kicker">2027 SEASON 1 (INICIO 15 DIC) · <span id="calLiveWeek">SEMANA {buildWeek}</span> <span id="calEuNodeBadge" hidden style="margin-left:6px;padding:2px 7px;border-radius:999px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.45);color:#34d399;font-size:10px;letter-spacing:.06em;">NODO EU PRO · AWS eu-north-1</span></p>
           <h1 id="calPageTitle" class="r-h1">Calendario iRacing</h1>
         </div>
         <div class="cal-head-meta">
@@ -452,6 +454,10 @@ const canonical = "https://muntru.me/calendar/";
               </div>
               <div id="plannerBopMeta" class="text-[10px] font-mono text-[var(--r-muted)]">Cargando análisis BoP de r/iRacing (caché local 4h)...</div>
               <div id="plannerCarRoiList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+              <div id="plannerCarRoiMoreWrap" hidden class="flex items-center justify-between gap-2 pt-1 text-[11px] font-mono">
+                <span id="plannerCarRoiCountInfo" class="text-[var(--r-muted)]"></span>
+                <button type="button" id="plannerCarRoiMoreBtn" class="px-3 py-1.5 rounded-lg border border-[var(--r-line)] bg-[var(--r-bg)] hover:border-[var(--r-accent)] text-[var(--r-text)] font-bold cursor-pointer transition">Ver más coches recomendados ↓</button>
+              </div>
             </div>
           </div>
 
@@ -524,7 +530,10 @@ const canonical = "https://muntru.me/calendar/";
                           <span class="cal-own-dot" data-toggle-track={w.track} role="button" tabindex="0" title="Marcar / desmarcar circuito comprado"></span>
                           {w.w}
                         </span>
-                        <span class="cal-week__track">{w.track}</span>
+                        <span class="cal-week__track" style="display:inline-flex;align-items:center;gap:6px;">
+                          <Fragment set:html={renderTrackFlagSvg(w.track)} />
+                          <span>{w.track}</span>
+                        </span>
                         <span class="cal-week__cfg">
                           {w.config}
                           {w.syncNote && (
@@ -739,20 +748,8 @@ const canonical = "https://muntru.me/calendar/";
       const h = (window.location.hostname || "").toLowerCase();
       const isEuNode = h === "eu.muntru.me" || h.endsWith(".amplifyapp.com") || h.endsWith(".amplify.app") || new URLSearchParams(window.location.search).get("node") === "eu";
       const euBadge = document.getElementById("calEuNodeBadge");
-      if (isEuNode) {
-        if (euBadge) euBadge.hidden = false;
-        const euRx = /monza|spa|francorchamps|n[uü]rburgring|nordschleife|paul ricard|silverstone|barcelona|catalunya|imola|red bull ring|hungaroring|zandvoort|zolder|mugello|misano|brands hatch|donington|oulton|le mans|algarve|portim|arag[oó]n|jerez|navarra|hockenheim|oschersleben|snetterton|thruxton|knockhill|cadwell|rudskogen|l[eé]denon/i;
-        cards.forEach((card) => {
-          card.querySelectorAll("[data-track]").forEach((li) => {
-            const tr = li.dataset.track || "";
-            if (euRx.test(tr)) {
-              li.style.borderColor = "rgba(16, 185, 129, 0.45)";
-              li.style.background = "rgba(16, 185, 129, 0.08)";
-              const trEl = li.querySelector(".cal-week__track");
-              if (trEl && !trEl.textContent.includes("🇪🇺")) trEl.textContent = "🇪🇺 " + trEl.textContent;
-            }
-          });
-        });
+      if (isEuNode && euBadge) {
+        euBadge.hidden = false;
       }
 
       const FAV_KEY = "mmt_cal_favs_v1";
@@ -936,6 +933,7 @@ const canonical = "https://muntru.me/calendar/";
   <script>
     import { calculateCheckout, detectDefaultTaxProfileId } from "../lib/iracing-store-planner";
     import { COMMUNITY_TOP_CARS, isFreeBaseCar, type TrackHistoricalMeta } from "../data/iracing-track-roi";
+    import { renderTrackFlagSvg } from "../lib/track-flags";
 
     const panel = document.getElementById("calPlannerPanel");
     const toggleBtn = document.getElementById("btnPlannerToggle");
@@ -1020,6 +1018,9 @@ const canonical = "https://muntru.me/calendar/";
       const carSortSelect = document.getElementById("plannerCarSort") as HTMLSelectElement | null;
       const bopRefreshBtn = document.getElementById("plannerBopRefreshBtn") as HTMLButtonElement | null;
       const bopMetaEl = document.getElementById("plannerBopMeta");
+      const carRoiMoreWrap = document.getElementById("plannerCarRoiMoreWrap");
+      const carRoiCountInfoEl = document.getElementById("plannerCarRoiCountInfo");
+      const carRoiMoreBtn = document.getElementById("plannerCarRoiMoreBtn");
 
       interface RedditBopCar {
         car: string;
@@ -1087,7 +1088,8 @@ const canonical = "https://muntru.me/calendar/";
       let ownedCars = new Set<string>();
       let cart = new Set<string>();
       let cartCars = new Set<string>();
-      let roiLimit = 8;
+      let roiLimit = 4;
+      let carRoiLimit = 4;
       let activeCalendarCat = "ALL";
       try {
         owned = new Set(JSON.parse(localStorage.getItem(OWNED_KEY) || "[]"));
@@ -1117,18 +1119,24 @@ const canonical = "https://muntru.me/calendar/";
         });
       }
       scopeSelect?.addEventListener("change", () => {
-        roiLimit = 8;
+        roiLimit = 4;
+        carRoiLimit = 4;
         try { localStorage.setItem(SCOPE_KEY, scopeSelect.value); } catch {}
         renderPlanner();
       });
       roiMoreBtn?.addEventListener("click", () => {
-        roiLimit += 8;
+        roiLimit += 4;
+        renderPlanner();
+      });
+      carRoiMoreBtn?.addEventListener("click", () => {
+        carRoiLimit += 4;
         renderPlanner();
       });
       resetOwnedBtn?.addEventListener("click", () => {
         owned.clear();
         localStorage.setItem(OWNED_KEY, "[]");
-        roiLimit = 8;
+        roiLimit = 4;
+        carRoiLimit = 4;
         renderPlanner();
       });
       club40Chk?.addEventListener("change", renderPlanner);
@@ -1426,10 +1434,11 @@ const canonical = "https://muntru.me/calendar/";
               const noteBadge = item.note
                 ? `<div class="text-[10px] text-sky-500 dark:text-sky-300 truncate mt-0.5">ℹ ${item.note}</div>`
                 : "";
+              const flagSvg = renderTrackFlagSvg(item.track);
               return `
                 <div class="p-2.5 rounded-xl border border-[var(--r-line)] bg-[var(--r-bg)] flex items-center justify-between gap-2 text-xs font-mono">
                   <div class="min-w-0">
-                    <div class="font-bold text-[var(--r-text)] truncate">${i + 1}º ${item.track}</div>
+                    <div class="font-bold text-[var(--r-text)] flex items-center gap-1.5 min-w-0">${flagSvg}<span class="truncate">${i + 1}º ${item.track}</span></div>
                     <div class="text-[10px] text-[var(--r-muted)] truncate">${parts.join(" · ")}</div>
                     ${evBadge}
                     ${noteBadge}
@@ -1466,11 +1475,11 @@ const canonical = "https://muntru.me/calendar/";
 
         if (roiMoreWrap && roiCountInfoEl && roiMoreBtn) {
           const remaining = Math.max(0, allCandidates.length - shownRoi.length);
-          roiMoreWrap.hidden = allCandidates.length <= 8;
+          roiMoreWrap.hidden = allCandidates.length <= 4;
           roiCountInfoEl.textContent = `Mostrando ${shownRoi.length} de ${allCandidates.length} circuitos de pago recomendables`;
           roiMoreBtn.hidden = remaining === 0;
           if (remaining > 0) {
-            roiMoreBtn.textContent = `Ver +${Math.min(8, remaining)} circuitos (${remaining} restantes) ↓`;
+            roiMoreBtn.textContent = `Ver +${Math.min(4, remaining)} circuitos (${remaining} restantes) ↓`;
           }
         }
 
@@ -1497,7 +1506,7 @@ const canonical = "https://muntru.me/calendar/";
             };
           });
 
-          const topCars = enrichedCars
+          const sortedCars = enrichedCars
             .sort((a, b) => {
               if (sortMode === "analyzed") {
                 return b.mentions - a.mentions || b.bopScore - a.bopScore || b.seriesCount - a.seriesCount;
@@ -1506,8 +1515,17 @@ const canonical = "https://muntru.me/calendar/";
                 return b.seriesCount - a.seriesCount || b.bopScore - a.bopScore;
               }
               return (b.bopScore + b.score * 0.5) - (a.bopScore + a.score * 0.5) || b.seriesCount - a.seriesCount;
-            })
-            .slice(0, 8);
+            });
+          const topCars = sortedCars.slice(0, carRoiLimit);
+          if (carRoiMoreWrap && carRoiCountInfoEl && carRoiMoreBtn) {
+            const remCars = Math.max(0, sortedCars.length - topCars.length);
+            carRoiMoreWrap.hidden = sortedCars.length <= 4;
+            carRoiCountInfoEl.textContent = `Mostrando ${topCars.length} de ${sortedCars.length} coches recomendables`;
+            carRoiMoreBtn.hidden = remCars === 0;
+            if (remCars > 0) {
+              carRoiMoreBtn.textContent = `Ver +${Math.min(4, remCars)} coches (${remCars} restantes) ↓`;
+            }
+          }
 
           carRoiListEl.innerHTML = topCars.map((item, i) => {
             const inCart = cartCars.has(item.car);

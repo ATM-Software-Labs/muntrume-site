@@ -106,6 +106,11 @@ if (hasSite) {
     "terms.html",
     "privacy/index.html",
     "privacy.html",
+    "og/default.png",
+    "og/calendar-2027s1.png",
+    "og/setups.png",
+    "og/overlay.png",
+    "og/garage.png",
   ];
   const missing = requiredPaths.filter((p) => !fs.existsSync(path.join(STATIC_OUT, p)));
   if (missing.length > 0) {
@@ -138,6 +143,13 @@ const deployManifest = {
       target: {
         kind: "Static",
         cacheControl: "public, max-age=31536000, immutable",
+      },
+    },
+    {
+      path: "/og/*",
+      target: {
+        kind: "Static",
+        cacheControl: "public, max-age=86400, stale-while-revalidate=604800",
       },
     },
     {
