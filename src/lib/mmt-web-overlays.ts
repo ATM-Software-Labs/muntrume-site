@@ -40,7 +40,16 @@ interface OverlayMeta {
   details: string[];
 }
 
+type MmtWebOverlayWindow = Window & { __mmtWebOverlaysTeardown?: () => void };
+
 export function initMmtWebOverlays(): void {
+  // Dedupe: re-running init (view transitions, HMR, double script) tears down the previous loops/listeners first.
+  const w = window as MmtWebOverlayWindow;
+  if (w.__mmtWebOverlaysTeardown) w.__mmtWebOverlaysTeardown();
+  const ac = new AbortController();
+  let intervalId = 0;
+  let rafId = 0;
+  let stopped = false;
   const metaEl = document.getElementById("ovItemsMeta");
   let items: OverlayMeta[] = [];
   try {
@@ -133,13 +142,23 @@ export function initMmtWebOverlays(): void {
       rawFrame.sessionLapsRemainEx = 18;
       rawFrame.sessionTimeRemain = 2460;
     }
-    const state = client.processTelemetryFrame(rawFrame);
+    let state: IrsdkComputedState;
+    try {
+      state = client.processTelemetryFrame(rawFrame);
+    } catch {
+      return; // missing/partial telemetry during a session transition: skip this tick
+    }
+    if (!state || !state.frame) return;
     state.session = {
       ...state.session,
       sessionType: sessionMode === "qualy" ? "Lone Qualify" : "Race",
     };
     latestState = state;
-    renderActiveWidget(state);
+    try {
+      renderActiveWidget(state);
+    } catch (err) {
+      console.warn("[mmt-web-overlays] render skipped", err);
+    }
   }
 
   function selectOverlay(id: WebOverlayId): void {
@@ -182,14 +201,14 @@ export function initMmtWebOverlays(): void {
     b.addEventListener("click", () => {
       const id = b.dataset.ovSelect as WebOverlayId | undefined;
       if (id) selectOverlay(id);
-    });
+    }, { signal: ac.signal });
   });
 
   sessionBtns.forEach((b) => {
     b.addEventListener("click", () => {
       const mode = (b.dataset.ovSession as WebSessionMode) || "race";
       applySessionMode(mode);
-    });
+    }, { signal: ac.signal });
   });
 
   // Realistic 60 FPS cornering & trail-braking telemetry loop for Inputs & Delta
@@ -275,11 +294,26 @@ export function initMmtWebOverlays(): void {
         });
       }
     }
-    window.requestAnimationFrame(tickInputs60fps);
+    if (!stopped) rafId = window.requestAnimationFrame(tickInputs60fps);
   }
 
   // Initial render + 12 Hz telemetry tick + 60 FPS smooth pedals loop
   stepTelemetry();
-  window.setInterval(stepTelemetry, 85);
-  window.requestAnimationFrame(tickInputs60fps);
+  intervalId = window.setInterval(() => {
+    if (!document.hidden) stepTelemetry();
+  }, 85);
+  rafId = window.requestAnimationFrame(tickInputs60fps);
+
+  const teardown = (): void => {
+    stopped = true;
+    window.clearInterval(intervalId);
+    window.cancelAnimationFrame(rafId);
+    ac.abort();
+    if (w.__mmtWebOverlaysTeardown === teardown) delete w.__mmtWebOverlaysTeardown;
+  };
+  w.__mmtWebOverlaysTeardown = teardown;
+  window.addEventListener("pagehide", (ev) => {
+    if (!(ev as PageTransitionEvent).persisted) teardown();
+  }, { signal: ac.signal });
+  document.addEventListener("astro:before-swap", teardown, { signal: ac.signal });
 }

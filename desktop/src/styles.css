@@ -1129,3 +1129,38 @@ html.mmt-light-perf .mmt-adv[open] > .mmt-adv-body { transition: none; animation
   #appNav .mmt-chip { padding-left: 8px !important; padding-right: 8px !important; }
 }
 header .mmt-compact-btn, header button { white-space: nowrap; }
+
+/* EM-7 · Kapps-style standings: stable numeric columns, player row, states, lap highlights */
+.mmt-std-row .mmt-cell-pos,
+.mmt-std-row .mmt-cell-num,
+.mmt-std-row .mmt-cell-lap,
+.mmt-rel-row .mmt-cell-num,
+.mmt-ir-exact,
+.mmt-ir-gain,
+.mmt-ir-loss,
+.mmt-ir-flat {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+.mmt-ir-exact { display: inline-block; min-width: 4ch; text-align: right; }
+.mmt-std-row > span,
+.mmt-rel-row > span { white-space: nowrap; }
+.mmt-std-row.is-player {
+  background: rgba(16, 185, 129, 0.2) !important;
+  border-left: 3px solid #10b981 !important;
+  box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.45);
+}
+.mmt-std-row.is-player .mmt-cell-name { color: #fff; font-weight: 800; }
+.mmt-std-row.is-dnf .mmt-cell-name { text-decoration: line-through; text-decoration-color: rgba(248, 113, 113, 0.7); }
+.mmt-state-dnf { background: rgba(244, 63, 94, 0.3); color: #fda4af; }
+.mmt-pit-slow { background: rgba(239, 68, 68, 0.28); color: #fca5a5; }
+.mmt-lap-overall {
+  color: #fff !important;
+  background: rgba(168, 85, 247, 0.55);
+  border-radius: 2px;
+  padding: 0 2px;
+}
+.mmt-lap-class { color: #c084fc !important; }
+.mmt-std-footer { white-space: nowrap; overflow: hidden; }
+.mmt-std-footer > span { flex-shrink: 0; }
+.mmt-std-footer > .mmt-foot-rel { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }

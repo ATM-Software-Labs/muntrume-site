@@ -93,7 +93,7 @@ function renderCompoundBadge(compound: number | undefined): string {
  * Renders the Relative Radar widget into target DOM container
  */
 export function renderRelativeWidget(container: HTMLElement, state: IrsdkComputedState | null): void {
-  if (!state || !state.relative || state.relative.entries.length === 0) {
+  if (!state || !state.frame || !state.relative || !Array.isArray(state.relative.entries) || state.relative.entries.length === 0) {
     container.innerHTML = `
       <div class="flex items-center justify-between pb-1.5 mb-2 border-b border-white/10 text-[10px] uppercase font-bold tracking-wider">
         <span class="text-r-muted">Radar Relativo</span>
@@ -109,8 +109,8 @@ export function renderRelativeWidget(container: HTMLElement, state: IrsdkCompute
   const cols = ThemeEngine.getInstance().getColumnsConfig().relative;
   const irDeltas = estimateAllDriversIRatingDeltas(state);
   const isPractice =
-    state.session.sessionType.toLowerCase().includes("practice") ||
-    state.session.sessionType.toLowerCase().includes("warmup");
+    (state.session?.sessionType || "").toLowerCase().includes("practice") ||
+    (state.session?.sessionType || "").toLowerCase().includes("warmup");
   const posByCarIdx = new Map<number, number>();
   state.leaderboard.forEach((entry) => posByCarIdx.set(entry.carIdx, entry.position));
 
@@ -237,7 +237,7 @@ export function renderRelativeWidget(container: HTMLElement, state: IrsdkCompute
       ${cols.carNumber ? `<span class="w-[34px] shrink-0 text-right pr-1">#</span>` : ""}
       ${cols.driverName ? `<span class="flex-1 min-w-0">PILOTO</span>` : ""}
       ${cols.license ? `<span class="w-[82px] shrink-0 text-right">LIC · iR</span>` : ""}
-      ${isPractice ? "" : `<span class="w-[38px] shrink-0 text-right">Î”iR</span>`}
+      ${isPractice ? "" : `<span class="w-[38px] shrink-0 text-right">ΔiR</span>`}
       ${cols.delta ? `<span class="w-[44px] shrink-0 text-right text-emerald-300/80">REL</span>` : ""}
     </div>
   `;
@@ -456,7 +456,7 @@ function renderIncidentPill(state: IrsdkComputedState, compact = false): string 
 }
 
 function formatLapCounterBadge(state: IrsdkComputedState): { text: string; title: string } {
-  const rawLap = state.frame.carIdxLap[state.camCarIdx] ?? 0;
+  const rawLap = state.frame.carIdxLap?.[state.camCarIdx] ?? 0;
   const leaderLap = state.leaderboard[0]?.lapsCompleted ?? 0;
   const activeLap = Math.max(0, rawLap > 0 ? rawLap : leaderLap);
   const remainLaps = state.frame.sessionLapsRemainEx;
@@ -493,7 +493,8 @@ function formatLapCounterBadge(state: IrsdkComputedState): { text: string; title
 }
 
 export function renderStandingsWidget(container: HTMLElement, state: IrsdkComputedState | null): void {
-  if (!state || !state.leaderboard || state.leaderboard.length === 0) {
+  // Null guards: session transitions can briefly deliver a state without frame/session/leaderboard.
+  if (!state || !state.frame || !state.session || !Array.isArray(state.leaderboard) || state.leaderboard.length === 0) {
     container.innerHTML = `
       <div class="flex items-center justify-between pb-1.5 mb-2 border-b border-white/10 text-[10px] uppercase font-bold tracking-wider">
         <span class="text-r-muted">Clasificación</span>
@@ -510,10 +511,10 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
   const custCols = loadOverlayCustomCols();
 
   const isPractice =
-    state.session.sessionType.toLowerCase().includes("practice") ||
-    state.session.sessionType.toLowerCase().includes("warmup");
+    (state.session?.sessionType || "").toLowerCase().includes("practice") ||
+    (state.session?.sessionType || "").toLowerCase().includes("warmup");
 
-  const rawLap = state.frame.carIdxLap[state.camCarIdx] ?? 0;
+  const rawLap = state.frame.carIdxLap?.[state.camCarIdx] ?? 0;
   const activeLap = Math.max(0, rawLap);
   const remainLaps = state.frame.sessionLapsRemainEx;
   const validTotalLaps =
@@ -591,7 +592,7 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
         ${cols.brandIcon ? `<span class="w-[15px] shrink-0 mr-1"></span>` : ""}
         <span class="w-[82px] shrink-0 text-right">LIC · iR</span>
         ${showCompounds ? `<span class="w-[16px] shrink-0"></span>` : ""}
-        ${!isPractice ? `<span class="w-[36px] shrink-0 text-right">Î”iR</span>` : ""}
+        ${!isPractice ? `<span class="w-[36px] shrink-0 text-right">ΔiR</span>` : ""}
         ${custCols.pitBox ? `<span class="w-[52px] shrink-0 text-center text-cyan-300/80">BOX</span>` : ""}
         ${custCols.gapInt ? `<span class="w-[46px] shrink-0 text-right">GAP</span>` : ""}
         ${custCols.gapInt ? `<span class="w-[42px] shrink-0 text-right">INT</span>` : ""}
@@ -602,6 +603,16 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
 
 
   const classBlocks = buildMulticlassStandingsGroups(leaderboard);
+  // Player car (#16 / own car) is highlighted even when the camera is on another car.
+  const playerCarIdx = typeof state.playerCarIdx === "number" && state.playerCarIdx >= 0 ? state.playerCarIdx : (state.session.driverInfo?.driverCarIdx ?? -1);
+  // Overall fastest lap across all classes (purple); class best stays violet.
+  const overallBestLap = leaderboard.reduce((best, x) => (x.bestLapTime > 0 && (best === 0 || x.bestLapTime < best) ? x.bestLapTime : best), 0);
+  // Slow pit stop: clearly above the field median (>= +20% and >= +5 s).
+  const pitDurations = leaderboard.map((x) => x.lastPitDurationSec ?? 0).filter((d) => d > 0).sort((p, q) => p - q);
+  const pitMedian = pitDurations.length >= 2 ? pitDurations[Math.floor(pitDurations.length / 2)] : 0;
+  const isSlowPit = (d: number | undefined): boolean => !!d && d > 0 && pitMedian > 0 && d >= pitMedian * 1.2 && d - pitMedian >= 5;
+  const trackSurface = state.frame.carIdxTrackSurface ?? [];
+  const isRaceForDnf = (state.session.sessionType || "").toLowerCase().includes("race");
   const irDeltas = estimateAllDriversIRatingDeltas(state);
   const allDrivers = Object.values(state.session.driverInfo?.drivers ?? {});
   const classSofMap = new Map<string, { iRatings: number[]; registered: number }>();
@@ -644,16 +655,19 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
           const clsPos = e.classPosition > 0 ? e.classPosition : idx + 1;
           const isLeader = clsPos === 1;
           const isSelf = e.isActiveCam;
+          const isPlayer = playerCarIdx >= 0 && e.carIdx === playerCarIdx;
+          // DNF: in a race, a car no longer in the world (surface -1) and not in the pits.
+          const isDnf = isRaceForDnf && !e.pitStatus && trackSurface[e.carIdx] === -1;
           const lapDelta = !isSelf && !isPractice ? (e.lapDelta ?? 0) : 0;
           const isLapDown = lapDelta < 0;
           const isLapUp = lapDelta > 0;
           const rowClassColor = e.carClassColor || distinctClassColor;
           const posColor = isLeader ? "text-amber-400" : clsPos === 2 ? "text-slate-200" : clsPos === 3 ? "text-amber-600" : "text-white/90";
-          const rowCls = `mmt-std-row tabular-nums${isSelf ? " is-self" : clsIdx % 2 === 1 ? " is-alt" : ""}`;
+          const rowCls = `mmt-std-row tabular-nums${isSelf ? " is-self" : clsIdx % 2 === 1 ? " is-alt" : ""}${isPlayer ? " is-player" : ""}${isDnf ? " is-dnf" : ""}`;
 
           // 1. Posición en clase (16px) + Posiciones ganadas/perdidas desde la salida (26px)
           const posGlobalCell = cols.position
-            ? `<span class="w-[16px] shrink-0 text-right text-[10.5px] font-bold ${posColor}">${clsPos}</span>`
+            ? `<span class="mmt-cell-pos w-[16px] shrink-0 text-right text-[10.5px] font-bold tabular-nums ${posColor}">${clsPos}</span>`
             : ``;
           const posDeltaVal = isPractice ? 0 : (e.posDelta ?? 0);
           const posDeltaCell = isPractice
@@ -665,7 +679,7 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
                 : `<span class="w-[26px] shrink-0 text-center font-mono text-[9.5px] text-white/30" title="Sin cambio de posición desde la salida">—</span>`;
 
           // 2. Dorsal (34px, alineado derecha para evitar colisión con #001)
-          const numCell = `<span class="w-[34px] shrink-0 text-right pr-1 text-[11px] font-bold font-mono" style="color:${isSelf ? "#34d399" : rowClassColor}">#${e.carNumber}</span>`;
+          const numCell = `<span class="mmt-cell-num w-[34px] shrink-0 text-right pr-1 text-[11px] font-bold font-mono tabular-nums" style="color:${isSelf || isPlayer ? "#34d399" : rowClassColor}">#${e.carNumber}</span>`;
 
           // 3. Nombre piloto (118px, truncado limpio)
           const displayName = isStreamer
@@ -720,7 +734,10 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
                       : e.lastPitLap
                         ? `Última parada: Vuelta ${e.lastPitLap}${pitDurStr ? ` · ${pitDurStr}` : ""}${e.pitCount ? ` (${e.pitCount} parada${e.pitCount > 1 ? "s" : ""})` : ""}`
                         : "Sin parada en boxes";
-          const pitCell = e.pitStatus === "PIT"
+          const slowPit = isSlowPit(e.lastPitDurationSec);
+          const pitCell = isDnf
+            ? `<span class="mmt-state-dnf w-[52px] shrink-0 text-center px-0.5 rounded-[2px] text-[9px] font-black leading-[14px]" title="Retirado (DNF)">DNF</span>`
+            : e.pitStatus === "PIT"
             ? `<span class="w-[52px] shrink-0 text-center px-0.5 rounded-[2px] bg-amber-500/25 text-amber-300 text-[9px] font-black leading-[14px]" title="${pitTitle}">${pitDurStr ? `PIT ${pitDurStr}` : "PIT"}</span>`
             : e.pitStatus === "OUT"
             ? `<span class="w-[52px] shrink-0 text-center px-0.5 rounded-[2px] bg-sky-500/25 text-sky-300 text-[9px] font-black leading-[14px]" title="${pitTitle}">OUT</span>`
@@ -735,11 +752,11 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
             : e.pitStatus === "OFF"
             ? `<span class="w-[52px] shrink-0 text-center px-0.5 rounded-[2px] bg-slate-500/25 text-slate-300 text-[9px] font-bold leading-[14px]" title="${pitTitle}">OFF</span>`
             : e.lastPitLap && e.lastPitLap > 0
-            ? `<span class="w-[52px] shrink-0 text-center px-0.5 rounded-[2px] bg-white/8 text-cyan-300 text-[9px] font-bold leading-[14px]" title="${pitTitle}">L${e.lastPitLap}${pitDurStr ? ` ${pitDurStr}` : ""}</span>`
+            ? `<span class="w-[52px] shrink-0 text-center px-0.5 rounded-[2px] text-[9px] font-bold leading-[14px] tabular-nums ${slowPit ? "mmt-pit-slow" : "bg-white/8 text-cyan-300"}" title="${pitTitle}${slowPit ? " · Parada lenta" : ""}">L${e.lastPitLap}${pitDurStr ? ` ${pitDurStr}` : ""}</span>`
             : `<span class="w-[52px] shrink-0 text-center text-[9px] text-white/25" title="${pitTitle}">—</span>`;
 
           // 8. GAP al líder e INT al coche de delante en tiempo real tick a tick
-          const isRaceSession = state.session.sessionType.toLowerCase().includes("race");
+          const isRaceSession = (state.session?.sessionType || "").toLowerCase().includes("race");
           const classLeaderEntry = group.rows.find((r) => r.kind === "entry")?.entry;
           const prevEntry = clsIdx > 0 && group.rows[clsIdx - 1]?.kind === "entry"
             ? (group.rows[clsIdx - 1] as { kind: "entry"; entry: LeaderboardEntry }).entry
@@ -770,17 +787,20 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
 
           const isClassBest = group.classBestLap > 0 && activeLapSec > 0 && Math.abs(activeLapSec - group.classBestLap) < 0.002;
           const isPersonalBest = isSelf && e.bestLapTime > 0 && activeLapSec > 0 && Math.abs(activeLapSec - e.bestLapTime) < 0.002;
-          const lapColor = isClassBest
-            ? "text-[#c084fc] font-black"
+          const isOverallBest = overallBestLap > 0 && activeLapSec > 0 && Math.abs(activeLapSec - overallBestLap) < 0.002;
+          const lapColor = isOverallBest
+            ? "mmt-lap-overall font-black"
+            : isClassBest
+            ? "mmt-lap-class font-black"
             : isPersonalBest
               ? "text-[#22c55e] font-bold"
               : isSelf
                 ? "text-white font-bold"
                 : "text-[#f8fafc]";
-          const lapCell = `<span class="w-[58px] shrink-0 text-right font-mono text-[11px] tabular-nums ${lapColor}">${activeLapStr}</span>`;
+          const lapCell = `<span class="mmt-cell-lap w-[58px] shrink-0 text-right font-mono text-[11px] tabular-nums ${lapColor}"${isOverallBest ? ' title="Vuelta rápida absoluta"' : isClassBest ? ' title="Mejor vuelta de la clase"' : ""}>${activeLapStr}</span>`;
 
           return `
-            <div class="${rowCls}" data-car-idx="${e.carIdx}" style="border-left:3px solid ${isSelf ? "#10b981" : rowClassColor};${isSelf ? "background:rgba(16,185,129,0.18);" : ""}">
+            <div class="${rowCls}" data-car-idx="${e.carIdx}" style="border-left:3px solid ${isSelf || isPlayer ? "#10b981" : rowClassColor};${isSelf || isPlayer ? "background:rgba(16,185,129,0.18);" : ""}${isDnf ? "opacity:0.5;" : ""}">
               ${posGlobalCell}
               ${custCols.posDelta ? posDeltaCell : ""}
               ${numCell}
@@ -825,10 +845,10 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
   const behindStr = behindRel ? `#${behindRel.carNumber} <strong class="text-white">${behindRel.deltaStr}</strong>` : "—";
 
   const standingsFooterHtml = `
-    <div class="flex items-center justify-between gap-3 px-2 py-1 border-t border-white/10 text-[9.5px] font-mono tabular-nums text-white/70" style="background:rgba(12,16,22,0.94);">
-      <span title="Relative pista">REL ▲ ${aheadStr} · ▼ ${behindStr}</span>
-      <span title="Última parada en boxes">BOX ${selfPitStr}</span>
-      ${!isPractice ? `<span title="Posiciones ganadas desde la salida">POS ${selfPosDeltaStr}</span>` : ""}
+    <div class="mmt-std-footer flex items-center justify-between gap-3 px-2 py-1 border-t border-white/10 text-[9.5px] font-mono tabular-nums text-white/70" style="background:rgba(12,16,22,0.94);">
+      <span class="mmt-foot-rel min-w-0 truncate" title="Relative pista">REL ▲ ${aheadStr} · ▼ ${behindStr}</span>
+      <span class="shrink-0 whitespace-nowrap" title="Última parada en boxes">BOX ${selfPitStr}</span>
+      ${!isPractice ? `<span class="shrink-0 whitespace-nowrap" title="Posiciones ganadas desde la salida">POS ${selfPosDeltaStr}</span>` : ""}
     </div>
   `;
 
@@ -864,7 +884,7 @@ export function renderFuelWidget(container: HTMLElement, state: IrsdkComputedSta
       ? state.frame.sessionLapsRemainEx
       : 0;
   const raceLapsRem = Math.max(0, validRemainLaps > 0 ? validRemainLaps : stintLaps);
-  const curLap = Math.max(0, state.frame.carIdxLap[state.camCarIdx] ?? 0);
+  const curLap = Math.max(0, state.frame.carIdxLap?.[state.camCarIdx] ?? 0);
   const totalLaps = validRemainLaps > 0 ? Math.round(curLap + validRemainLaps) : 0;
 
   const tankPct = Math.max(0, Math.min(100, Math.round((remL / Math.max(remL, 60)) * 100)));
