@@ -1,4 +1,5 @@
 ﻿import { inTauri, isHudOverlayWindow } from "./env";
+import { I18nManager } from "./i18n/i18n-manager";
 import { initCareerModePanel } from "./career-mode";
 import { initQuickPalette } from "./quick-palette";
 if (!isHudOverlayWindow()) {
@@ -419,40 +420,76 @@ let userPreferences: string[] = (() => {
   return ["SPORTS CAR", "FORMULA CAR", "OVAL", "DIRT"];
 })();
 
+// Last painted iRacing status: updateLiveStatus() runs on every telemetry sample, so we only touch the DOM when the state changes.
+let lastIracingStatus = "";
+let lastIracingLocale = "";
+const trStatus = (key: string, fallback: string): string => {
+  try {
+    return I18nManager.getInstance().t(key, fallback);
+  } catch {
+    return fallback;
+  }
+};
+
 function applyIracingStatus(status: string): void {
   const isActiveSession = status === "on_track" || status === "in_pits" || status === "replay";
   if (!isActiveSession && extraMod) extraMod.noteHudClosed();
   if (document.documentElement.classList.contains("overlay-mode")) return;
+  let locale = "es";
+  try {
+    locale = I18nManager.getInstance().getLocale();
+  } catch {}
+  if (status === lastIracingStatus && locale === lastIracingLocale) return;
   const badge = document.getElementById("irBadge");
   const dot = document.getElementById("irDot");
   const text = document.getElementById("irText");
   if (!badge || !dot || !text) return;
+  lastIracingStatus = status;
+  lastIracingLocale = locale;
+  badge.dataset.state = status || "disconnected";
 
   if (status === "on_track") {
     dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
-    text.textContent = "iRacing · En pista";
+    text.textContent = trStatus("status.on_track", "iRacing · En pista");
     badge.className = "px-2.5 py-1 rounded-full text-[11px] font-mono font-bold border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition";
   } else if (status === "in_pits") {
     dot.className = "w-2 h-2 rounded-full bg-amber-400";
-    text.textContent = "iRacing · En boxes";
+    text.textContent = trStatus("status.in_pits", "iRacing · En boxes");
     badge.className = "px-2.5 py-1 rounded-full text-[11px] font-mono font-bold border border-amber-500/40 bg-amber-500/10 text-amber-300 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition";
   } else if (status === "replay") {
     dot.className = "w-2 h-2 rounded-full bg-sky-400";
-    text.textContent = "iRacing · Replay";
+    text.textContent = trStatus("status.replay", "iRacing · Replay");
     badge.className = "px-2.5 py-1 rounded-full text-[11px] font-mono font-bold border border-sky-500/40 bg-sky-500/10 text-sky-300 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition";
   } else if (status === "in_sim") {
     dot.className = "w-2 h-2 rounded-full bg-r-accent";
-    text.textContent = "iRacing · Simulador";
+    text.textContent = trStatus("status.in_sim", "iRacing · Simulador");
     badge.className = "px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold border border-r-accent/40 bg-r-accent/10 text-r-accent inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition";
   } else if (status === "ui_open") {
     dot.className = "w-2 h-2 rounded-full bg-amber-400";
-    text.textContent = "iRacing UI abierto";
+    text.textContent = trStatus("status.ui_open", "iRacing UI abierto");
     badge.className = "px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold border border-amber-500/40 bg-amber-500/10 text-amber-300 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition";
   } else {
     dot.className = "w-2 h-2 rounded-full bg-r-muted";
-    text.textContent = "iRacing desconectado";
+    text.textContent = trStatus("status.waiting", "Esperando iRacing");
     badge.className = "px-2.5 py-1 rounded-full text-[11px] font-mono border border-r-line text-r-muted inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition";
   }
+}
+
+try {
+  I18nManager.getInstance().subscribe(() => {
+    const prev = lastIracingStatus;
+    lastIracingLocale = "";
+    if (prev) applyIracingStatus(prev);
+  });
+} catch {}
+
+// Robustness: never let a stray promise rejection (network blips, missing telemetry) surface as an app error.
+if (typeof window !== "undefined" && !(window as Window & { __mmtRejectGuard?: boolean }).__mmtRejectGuard) {
+  (window as Window & { __mmtRejectGuard?: boolean }).__mmtRejectGuard = true;
+  window.addEventListener("unhandledrejection", (ev) => {
+    console.warn("[MMT Sync] unhandled rejection", ev.reason);
+    ev.preventDefault();
+  });
 }
 
 function updateLiveStatus(sample: LiveSample): void {
@@ -1919,9 +1956,20 @@ async function persistSettings(): Promise<void> {
   }
 }
 
+let pollIntervalMs = 5000;
+let pollFailures = 0;
+
 function stopPoll(): void {
+  window.clearTimeout(pollTimer);
   window.clearInterval(pollTimer);
   pollTimer = 0;
+}
+
+function schedulePoll(delayMs: number): void {
+  window.clearTimeout(pollTimer);
+  pollTimer = window.setTimeout(() => {
+    void pollOnce();
+  }, delayMs);
 }
 
 async function beginLink(): Promise<void> {
@@ -1938,17 +1986,18 @@ async function beginLink(): Promise<void> {
     showNotice(error instanceof Error ? error.message : "No pude abrir el navegador.");
   }
   stopPoll();
-  const wait = Math.max(1, started.interval) * 1000;
-  pollTimer = window.setInterval(() => {
-    void pollOnce();
-  }, wait);
+  pollIntervalMs = Math.max(1, started.interval) * 1000;
+  pollFailures = 0;
+  schedulePoll(pollIntervalMs);
 }
 
 async function pollOnce(): Promise<void> {
   try {
     const result = await backend.authPoll();
+    pollFailures = 0;
     if (result.status === "pending") {
       $("pollStatus").textContent = "Esperando autorización…";
+      schedulePoll(pollIntervalMs);
       return;
     }
     stopPoll();
@@ -1959,6 +2008,13 @@ async function pollOnce(): Promise<void> {
     await refresh();
     showView("library");
   } catch (error) {
+    // Network blips: retry with exponential backoff (max 5 attempts, capped at 30 s) before giving up.
+    pollFailures += 1;
+    if (pollFailures <= 5) {
+      $("pollStatus").textContent = "Reintentando conexión…";
+      schedulePoll(Math.min(30_000, pollIntervalMs * 2 ** pollFailures));
+      return;
+    }
     stopPoll();
     showNotice(error instanceof Error ? error.message : "No se pudo completar la vinculación.");
   }

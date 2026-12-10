@@ -3853,6 +3853,10 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
     updateReplayHudModeBtn();
   });
   updateReplayHudModeBtn();
+  // Dedupe: this init can run again after a view reload; Tauri listeners must only be bound once.
+  const trayWin = window as Window & { __mmtTrayListeners?: boolean };
+  if (!trayWin.__mmtTrayListeners) {
+  trayWin.__mmtTrayListeners = true;
   void listen("mmt-tray-cycle-hud-mode", () => {
     VisibilityRulesEngine.getInstance().cycleReplayHudMode();
     updateReplayHudModeBtn();
@@ -3860,6 +3864,7 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
   void listen("mmt-tray-check-updates", () => {
     document.getElementById("btnCheckUpdate")?.click();
   });
+  }
 
   // Global shortcuts: Streamer (Ctrl+Shift+S / F8), Replay HUD 3-mode (Ctrl+Alt+H), Boss Key (Ctrl+H)
   window.addEventListener("keydown", (e: KeyboardEvent) => {
@@ -4316,7 +4321,9 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
     }
   });
 
-  if (isHudOverlayWindow()) {
+  const hudWin = window as Window & { __mmtHudOverlayListeners?: boolean };
+  if (isHudOverlayWindow() && !hudWin.__mmtHudOverlayListeners) {
+    hudWin.__mmtHudOverlayListeners = true;
     void import("@tauri-apps/api/event")
       .then(async ({ listen }) => {
         await listen<boolean>("mmt-overlay-edit", (ev) => {

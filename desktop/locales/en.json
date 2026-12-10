@@ -37,5 +37,13 @@
   "settings.import_layout": "Import Layout",
   "common.save": "Save",
   "common.close": "Close",
-  "common.copied": "Copied to clipboard"
+  "common.copied": "Copied to clipboard",
+  "status.on_track": "iRacing · On track",
+  "status.in_pits": "iRacing · In pits",
+  "status.replay": "iRacing · Replay",
+  "status.in_sim": "iRacing · In sim",
+  "status.ui_open": "iRacing UI open",
+  "status.waiting": "Waiting for iRacing",
+  "status.syncing": "Syncing…",
+  "status.error": "Connection error"
 }
