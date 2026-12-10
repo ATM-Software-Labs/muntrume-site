@@ -76,7 +76,7 @@ const pageDescription = `${car.brand} ${car.model} (${car.carClass}): ${dossier.
           <span class="px-2.5 py-1 rounded-md bg-[var(--r-surface)] border border-[var(--r-line)] text-xs font-mono text-[var(--r-text)]">
             {origin.flag} {origin.country}
           </span>
-          <button
+          <button data-i18n-title="p.grfmij"
             type="button"
             data-like-btn
             data-like-id={`car:${car.carFolder}`}
@@ -123,7 +123,7 @@ const pageDescription = `${car.brand} ${car.model} (${car.carClass}): ${dossier.
       </div>
 
       <div class="lg:col-span-6">
-        <button
+        <button data-i18n-title="p.1hr80mp"
           type="button"
           data-preview-src={carSlides[0]?.src || car.previewImg || ''}
           data-preview-title={`${car.brand} ${car.model}`}
@@ -140,7 +140,7 @@ const pageDescription = `${car.brand} ${car.model} (${car.carClass}): ${dossier.
             height="387"
             class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
           />
-          <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/80 border border-white/15 text-[11px] font-mono text-white/90">
+          <span data-i18n="p.54lg8q" class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/80 border border-white/15 text-[11px] font-mono text-white/90">
             Ampliar foto completa ⤢
           </span>
         </button>
@@ -148,13 +148,13 @@ const pageDescription = `${car.brand} ${car.model} (${car.carClass}): ${dossier.
     </header>
 
     <!-- FICHA TECNICA -->
-    <section aria-label="Especificaciones de ingeniería" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <section data-i18n-aria="p.11e1z0a" aria-label="Especificaciones de ingeniería" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <div class="p-4 rounded-2xl bg-[var(--r-surface)] border border-[var(--r-line)] space-y-1">
-        <span class="text-[10px] font-mono uppercase tracking-widest text-[var(--r-accent)]">Motorización</span>
+        <span data-i18n="p.axg8pz" class="text-[10px] font-mono uppercase tracking-widest text-[var(--r-accent)]">Motorización</span>
         <p class="text-sm font-bold text-[var(--r-text)]">{dossier.powertrain}</p>
       </div>
       <div class="p-4 rounded-2xl bg-[var(--r-surface)] border border-[var(--r-line)] space-y-1">
-        <span class="text-[10px] font-mono uppercase tracking-widest text-[var(--r-accent)]">Transmisión</span>
+        <span data-i18n="p.1g93w2o" class="text-[10px] font-mono uppercase tracking-widest text-[var(--r-accent)]">Transmisión</span>
         <p class="text-sm font-bold text-[var(--r-text)]">{dossier.drivetrain}</p>
       </div>
       <div class="p-4 rounded-2xl bg-[var(--r-surface)] border border-[var(--r-line)] space-y-1">
@@ -173,7 +173,7 @@ const pageDescription = `${car.brand} ${car.model} (${car.carClass}): ${dossier.
       <div class="lg:col-span-5 rounded-2xl bg-[var(--r-surface)] border border-[var(--r-line)] p-6 space-y-4">
         <div>
           <span class="r-kicker">Paddock Real · WEC, IMSA &amp; Histórica</span>
-          <h2 class="text-xl font-extrabold text-[var(--r-text)] font-display mt-1">
+          <h2 data-i18n="p.195ntfz" class="text-xl font-extrabold text-[var(--r-text)] font-display mt-1">
             Pilotos reconocidos en la vida real
           </h2>
         </div>
@@ -199,7 +199,7 @@ const pageDescription = `${car.brand} ${car.model} (${car.carClass}): ${dossier.
           ))}
         </div>
         <div class="pt-3 border-t border-[var(--r-line)] space-y-2">
-          <span class="text-[10px] font-mono uppercase tracking-widest text-[var(--r-accent)]">Carpeta técnica iRacing</span>
+          <span data-i18n="p.e14ibh" class="text-[10px] font-mono uppercase tracking-widest text-[var(--r-accent)]">Carpeta técnica iRacing</span>
           <p class="text-xs font-mono text-[var(--r-muted)]">
             ID de chasis: <strong class="text-[var(--r-text)]">{car.carFolder}</strong>
           </p>
@@ -209,7 +209,7 @@ const pageDescription = `${car.brand} ${car.model} (${car.carClass}): ${dossier.
       <div class="lg:col-span-7 rounded-2xl bg-[var(--r-surface)] border border-[var(--r-line)] p-6 space-y-4">
         <div>
           <span class="r-kicker">Ingeniería &amp; Historia</span>
-          <h2 class="text-xl font-extrabold text-[var(--r-text)] font-display mt-1">
+          <h2 data-i18n="p.s0495u" class="text-xl font-extrabold text-[var(--r-text)] font-display mt-1">
             Curiosidades y comportamiento en pista
           </h2>
         </div>
@@ -249,13 +249,13 @@ const pageDescription = `${car.brand} ${car.model} (${car.carClass}): ${dossier.
     </section>
 
     <!-- FICHA VISUAL DE ESTUDIO Y ESPECIFICACIONES -->
-    <section aria-label="Ficha visual y especificaciones del vehículo" class="space-y-4">
+    <section data-i18n-aria="p.jjocqa" aria-label="Ficha visual y especificaciones del vehículo" class="space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-2 border-b border-[var(--r-line)]">
         <div>
-          <span class="text-[11px] font-mono uppercase tracking-widest text-[var(--r-accent)]">Estudio Oficial iRacing</span>
+          <span data-i18n="p.q27gvq" class="text-[11px] font-mono uppercase tracking-widest text-[var(--r-accent)]">Estudio Oficial iRacing</span>
           <h2 class="r-h3">{car.brand} {car.model} · Ficha Técnica</h2>
         </div>
-        <span class="text-xs font-mono text-[var(--r-muted)]">
+        <span data-i18n="p.czetuo" class="text-xs font-mono text-[var(--r-muted)]">
           Render oficial de estudio · Haz clic para ampliar en HD
         </span>
       </div>
@@ -292,7 +292,7 @@ const pageDescription = `${car.brand} ${car.model} (${car.carClass}): ${dossier.
                     Setups (.sto) →
                   </a>
                 )}
-                <a
+                <a data-i18n="p.15o57hq"
                   href={carSlides[0].src}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -306,16 +306,16 @@ const pageDescription = `${car.brand} ${car.model} (${car.carClass}): ${dossier.
         )}
         <div class="rounded-2xl border border-[var(--r-line)] bg-[var(--r-surface)] p-5 space-y-3">
           <div class="flex items-center justify-between gap-2 border-b border-[var(--r-line)] pb-2.5">
-            <span class="font-mono text-[11px] uppercase tracking-widest text-[var(--r-accent)] font-bold">Especificaciones Oficiales</span>
+            <span data-i18n="p.1me7nb5" class="font-mono text-[11px] uppercase tracking-widest text-[var(--r-accent)] font-bold">Especificaciones Oficiales</span>
             <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-[var(--r-bg)] border border-[var(--r-line)] text-[var(--r-muted)]">{car.carClass}</span>
           </div>
           <div class="grid grid-cols-2 gap-3 text-xs font-mono">
             <div class="p-2.5 rounded-xl bg-[var(--r-bg)] border border-[var(--r-line)]/60">
-              <span class="text-[10px] text-[var(--r-muted)] block uppercase">Marca</span>
+              <span data-i18n="p.3se0g9" class="text-[10px] text-[var(--r-muted)] block uppercase">Marca</span>
               <strong class="text-[var(--r-text)]">{car.brand}</strong>
             </div>
             <div class="p-2.5 rounded-xl bg-[var(--r-bg)] border border-[var(--r-line)]/60">
-              <span class="text-[10px] text-[var(--r-muted)] block uppercase">Categoría</span>
+              <span data-i18n="p.1jj42d4" class="text-[10px] text-[var(--r-muted)] block uppercase">Categoría</span>
               <strong class="text-[var(--r-text)]">{car.category}</strong>
             </div>
             <div class="p-2.5 rounded-xl bg-[var(--r-bg)] border border-[var(--r-line)]/60 col-span-2">
@@ -325,7 +325,7 @@ const pageDescription = `${car.brand} ${car.model} (${car.carClass}): ${dossier.
             {officialSeries.length > 0 && (
               <div class="p-3 rounded-xl bg-[var(--r-bg)] border border-[var(--r-line)]/60 col-span-2 space-y-2.5">
                 <div class="flex items-center justify-between gap-2">
-                  <span class="text-[10px] text-[var(--r-muted)] uppercase">Series Oficiales Principales</span>
+                  <span data-i18n="p.ptike1" class="text-[10px] text-[var(--r-muted)] uppercase">Series Oficiales Principales</span>
                   <span class="text-[10px] px-2 py-0.5 rounded-full bg-[var(--r-accent)]/15 text-[var(--r-accent)] font-bold">
                     {officialSeries.length === 1 ? '1 serie' : `${officialSeries.length} principales`}
                   </span>
@@ -362,7 +362,7 @@ const pageDescription = `${car.brand} ${car.model} (${car.carClass}): ${dossier.
 
     <!-- VIDEOS OFICIALES & COMUNIDAD -->
     {carVideos.length > 0 && (
-    <section aria-label="Vídeos y onboards del vehículo" class="space-y-4">
+    <section data-i18n-aria="p.1fa2dr0" aria-label="Vídeos y onboards del vehículo" class="space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-2 border-b border-[var(--r-line)]">
         <div>
           <span class="text-[11px] font-mono uppercase tracking-widest text-[var(--r-accent)]">Onboard &amp; Streaming</span>
@@ -374,7 +374,7 @@ const pageDescription = `${car.brand} ${car.model} (${car.carClass}): ${dossier.
           rel="noopener noreferrer"
           class="text-xs font-mono font-bold text-[var(--r-accent)] hover:underline flex items-center gap-1"
         >
-          <span>Canal Oficial de iRacing</span>
+          <span data-i18n="p.1n9kwo1">Canal Oficial de iRacing</span>
           <span>↗</span>
         </a>
       </div>
@@ -435,7 +435,7 @@ const pageDescription = `${car.brand} ${car.model} (${car.carClass}): ${dossier.
             </div>
 
             <div class="px-4 pb-4 pt-2 border-t border-[var(--r-line)] flex items-center justify-between text-xs font-mono font-bold text-[var(--r-accent)]">
-              <span>Ver vídeo en YouTube</span>
+              <span data-i18n="p.10ael7x">Ver vídeo en YouTube</span>
               <span class="group-hover:translate-x-1 transition-transform">↗</span>
             </div>
           </a>

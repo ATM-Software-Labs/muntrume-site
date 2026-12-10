@@ -88,7 +88,7 @@ const pageDescription = track.history
       <nav aria-label="Breadcrumb" class="r-kicker flex flex-wrap items-center gap-2">
         <a href={ROUTES.paddock} class="hover:text-[var(--r-accent)] transition">Paddock</a>
         <span>/</span>
-        <a href={ROUTES.tracks} class="hover:text-[var(--r-accent)] transition">Circuitos</a>
+        <a data-i18n="p.12zx5ju" href={ROUTES.tracks} class="hover:text-[var(--r-accent)] transition">Circuitos</a>
         <span>/</span>
         <span class="text-[var(--r-text)] font-bold">{track.name}</span>
       </nav>
@@ -97,7 +97,7 @@ const pageDescription = track.history
         class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--r-line)] bg-[var(--r-surface)] hover:border-[var(--r-accent)] hover:text-[var(--r-accent)] text-xs font-mono font-bold transition-colors"
       >
         <span>&larr;</span>
-        <span>Volver a Circuitos</span>
+        <span data-i18n="p.1t63ynt">Volver a Circuitos</span>
       </a>
     </div>
 
@@ -113,7 +113,7 @@ const pageDescription = track.history
               {garage.setupCount} setups (.sto)
             </span>
           )}
-          <button
+          <button data-i18n-title="p.grfmij"
             type="button"
             data-like-btn
             data-like-id={`track:${track.slug}`}
@@ -134,7 +134,7 @@ const pageDescription = track.history
           >
             {garage.setupCount > 0 ? `Ver ${garage.setupCount} Setups (.sto) en Garage →` : 'Buscar en Garage →'}
           </a>
-          <a
+          <a data-i18n="p.10am1pn"
             href={track.url}
             target="_blank"
             rel="noopener noreferrer"
@@ -146,7 +146,7 @@ const pageDescription = track.history
       </div>
 
       <div class="lg:col-span-6">
-        <button
+        <button data-i18n-title="p.1hr80mp"
           type="button"
           data-preview-src={track.img || track.thumb || ''}
           data-preview-title={track.name}
@@ -165,7 +165,7 @@ const pageDescription = track.history
               class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
             />
           )}
-          <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/80 border border-white/15 text-[11px] font-mono text-white/90">
+          <span data-i18n="p.54lg8q" class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/80 border border-white/15 text-[11px] font-mono text-white/90">
             Ampliar foto completa ⤢
           </span>
         </button>
@@ -174,8 +174,8 @@ const pageDescription = track.history
 
     <!-- HISTORIA -->
     {track.history && (
-      <section aria-label="Historia del circuito" class="p-6 rounded-2xl bg-[var(--r-surface)] border border-[var(--r-line)] space-y-3">
-        <span class="text-[11px] font-mono uppercase tracking-widest text-[var(--r-accent)]">Historia y descripción</span>
+      <section data-i18n-aria="p.1d38tfj" aria-label="Historia del circuito" class="p-6 rounded-2xl bg-[var(--r-surface)] border border-[var(--r-line)] space-y-3">
+        <span data-i18n="p.1nso0wo" class="text-[11px] font-mono uppercase tracking-widest text-[var(--r-accent)]">Historia y descripción</span>
         <p class="text-sm sm:text-base text-[var(--r-text)]/90 leading-relaxed">
           {track.history}
         </p>
@@ -184,13 +184,13 @@ const pageDescription = track.history
 
     <!-- GALERIA OFICIAL -->
     {gallery.length > 0 && (
-      <section aria-label="Galería de fotos del circuito" class="space-y-6">
+      <section data-i18n-aria="p.qaub7t" aria-label="Galería de fotos del circuito" class="space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-2 border-b border-[var(--r-line)]">
           <div>
-            <span class="text-[11px] font-mono uppercase tracking-widest text-[var(--r-accent)]">Galería propia interactiva</span>
+            <span data-i18n="p.1nglrz7" class="text-[11px] font-mono uppercase tracking-widest text-[var(--r-accent)]">Galería propia interactiva</span>
             <h2 class="r-h3">Galería oficial del circuito ({gallery.length + (track.img ? 1 : 0)} fotos)</h2>
           </div>
-          <span class="text-xs font-mono text-[var(--r-muted)]">
+          <span data-i18n="p.1sqggw3" class="text-xs font-mono text-[var(--r-muted)]">
             Carrusel automático todo en uno · Pausa al pasar el ratón · Haz clic para ampliar en HD
           </span>
         </div>
@@ -229,13 +229,13 @@ const pageDescription = track.history
                 <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-black/80 backdrop-blur-xs border border-white/15 text-[var(--r-accent)] text-[10px] font-mono font-bold">
                   Foto {idx + 1} / {gallery.length}
                 </span>
-                <span class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-black/80 backdrop-blur-xs border border-white/15 text-[10px] font-mono text-white/90 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                <span data-i18n="p.15o58zd" class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-black/80 backdrop-blur-xs border border-white/15 text-[10px] font-mono text-white/90 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                   Ampliar HD ⤢
                 </span>
               </button>
 
               <div class="px-4 py-3 border-t border-[var(--r-line)] flex items-center justify-between gap-2">
-                <button
+                <button data-i18n-title="p.grfmij"
                   type="button"
                   data-like-btn
                   data-like-id={`track:${track.slug}:photo:${idx + 1}`}
@@ -247,13 +247,13 @@ const pageDescription = track.history
                 </button>
 
                 <div class="flex items-center gap-1.5">
-                  <a
+                  <a data-i18n-title="p.gdqbz6"
                     href={photoUrl}
                     download={photoUrl.split('/').pop()}
                     class="px-2.5 py-1 rounded-lg bg-[var(--r-bg-2)] border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[11px] font-mono font-bold text-[var(--r-text)] hover:text-[var(--r-accent)] transition flex items-center gap-1"
                     title="Descargar imagen"
                   >
-                    <span>Descargar</span>
+                    <span data-i18n="p.1765bkh">Descargar</span>
                     <span>↓</span>
                   </a>
                   <button
@@ -278,7 +278,7 @@ const pageDescription = track.history
 
     <!-- VIDEOS OFICIALES & COMUNIDAD -->
     {trackVideos.length > 0 && (
-    <section aria-label="Vídeos y guías en pista" class="space-y-4">
+    <section data-i18n-aria="p.1ur2vjx" aria-label="Vídeos y guías en pista" class="space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-2 border-b border-[var(--r-line)]">
         <div>
           <span class="text-[11px] font-mono uppercase tracking-widest text-[var(--r-accent)]">Onboard &amp; Streaming</span>
@@ -290,7 +290,7 @@ const pageDescription = track.history
           rel="noopener noreferrer"
           class="text-xs font-mono font-bold text-[var(--r-accent)] hover:underline flex items-center gap-1"
         >
-          <span>Canal Oficial de iRacing</span>
+          <span data-i18n="p.1n9kwo1">Canal Oficial de iRacing</span>
           <span>↗</span>
         </a>
       </div>
@@ -351,7 +351,7 @@ const pageDescription = track.history
             </div>
 
             <div class="px-4 pb-4 pt-2 border-t border-[var(--r-line)] flex items-center justify-between text-xs font-mono font-bold text-[var(--r-accent)]">
-              <span>Ver vídeo en YouTube</span>
+              <span data-i18n="p.10ael7x">Ver vídeo en YouTube</span>
               <span class="group-hover:translate-x-1 transition-transform">↗</span>
             </div>
           </a>
@@ -362,9 +362,9 @@ const pageDescription = track.history
 
     <!-- VARIANTES DEL CIRCUITO -->
     {sched.configs.length > 0 && (
-      <section aria-label="Variantes del circuito" class="space-y-3">
+      <section data-i18n-aria="p.1ktwfyh" aria-label="Variantes del circuito" class="space-y-3">
         <div>
-          <span class="text-[11px] font-mono uppercase tracking-widest text-[var(--r-accent)]">Trazados</span>
+          <span data-i18n="p.edtjjh" class="text-[11px] font-mono uppercase tracking-widest text-[var(--r-accent)]">Trazados</span>
           <h2 class="r-h3">Variantes del circuito ({sched.configs.length})</h2>
         </div>
         <div class="flex flex-wrap gap-2">
@@ -379,13 +379,13 @@ const pageDescription = track.history
 
     <!-- 3 SERIES MAS IMPORTANTES -->
     {topSeries.length > 0 && (
-      <section aria-label="Series destacadas en 2026 Season 4" class="space-y-4">
+      <section data-i18n-aria="p.1jh9v07" aria-label="Series destacadas en 2026 Season 4" class="space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span class="text-[11px] font-mono uppercase tracking-widest text-[var(--r-accent)]">2026 Season 4</span>
             <h2 class="r-h3">Series más importantes ({Math.min(3, sched.entries.length)}{sched.entries.length > 3 ? ` de ${sched.entries.length}` : ''})</h2>
           </div>
-          <a href={ROUTES.calendar} class="r-link text-xs">Ver calendario completo →</a>
+          <a data-i18n="p.1ptm1x5" href={ROUTES.calendar} class="r-link text-xs">Ver calendario completo →</a>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -457,7 +457,7 @@ const pageDescription = track.history
 
     <!-- TOP 3 COCHES CON SETUPS -->
     {topCars.length > 0 && (
-      <section aria-label="Coches con setups disponibles" class="space-y-4">
+      <section data-i18n-aria="p.1efpymy" aria-label="Coches con setups disponibles" class="space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span class="text-[11px] font-mono uppercase tracking-widest text-[var(--r-accent)]">Setup Vault</span>
