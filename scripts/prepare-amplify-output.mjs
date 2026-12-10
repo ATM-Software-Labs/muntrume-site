@@ -86,33 +86,17 @@ const deployManifest = {
   },
   routes: [
     {
-      path: "/overlay",
-      target: {
-        kind: "Static",
-        cacheControl: "public, max-age=0, must-revalidate",
-      },
-      fallback: {
-        kind: "Static",
-      },
-    },
-    {
-      path: "/overlay/",
-      target: {
-        kind: "Static",
-        cacheControl: "public, max-age=0, must-revalidate",
-      },
-      fallback: {
-        kind: "Static",
-      },
-    },
-    {
-      path: "/*.*",
+      path: "/_astro/*",
       target: {
         kind: "Static",
         cacheControl: "public, max-age=31536000, immutable",
       },
-      fallback: {
+    },
+    {
+      path: "/assets/*",
+      target: {
         kind: "Static",
+        cacheControl: "public, max-age=2592000, stale-while-revalidate=86400",
       },
     },
     {
@@ -120,9 +104,6 @@ const deployManifest = {
       target: {
         kind: "Static",
         cacheControl: "public, max-age=0, must-revalidate",
-      },
-      fallback: {
-        kind: "Static",
       },
     },
   ],
