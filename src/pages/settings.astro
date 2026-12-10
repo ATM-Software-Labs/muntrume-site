@@ -16,15 +16,15 @@ import Layout from '../layouts/Layout.astro';
         <div class="ms-login-ico" aria-hidden="true">
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
         </div>
-        <h1>Inicia sesión para gestionar tu cuenta</h1>
-        <p>Accede con tu cuenta de miembro de Muntrume Motorsport para administrar tu perfil, Passkeys, Authenticator y sesiones.</p>
-        <a href="/login/?next=/settings/" class="ms-btn ms-btn--primary">Iniciar sesión →</a>
+        <h1 data-i18n="p.6zy2ps">Inicia sesión para gestionar tu cuenta</h1>
+        <p data-i18n="p.3d1r6x">Accede con tu cuenta de miembro de Muntrume Motorsport para administrar tu perfil, Passkeys, Authenticator y sesiones.</p>
+        <a data-i18n="p.1tvss4r" href="/login/?next=/settings/" class="ms-btn ms-btn--primary">Iniciar sesión →</a>
       </section>
 
       <!-- AUTHENTICATED 2-COLUMN GOOGLE / MSFT / X.COM SETTINGS -->
       <div id="setMain" class="ms-layout" hidden>
         <!-- LEFT SIDEBAR -->
-        <aside class="ms-sidebar" aria-label="Menú de configuración">
+        <aside data-i18n-aria="p.1atc2fn" class="ms-sidebar" aria-label="Menú de configuración">
           <div class="ms-user-chip">
             <div id="setAvatar" class="ms-avatar" aria-hidden="true">MM</div>
             <div class="ms-user-meta">
@@ -36,19 +36,19 @@ import Layout from '../layouts/Layout.astro';
           <nav class="ms-nav" role="tablist" aria-orientation="vertical">
             <button type="button" class="ms-nav-item is-active" role="tab" aria-selected="true" data-tab="account">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 12 0v1"/><path d="M16 21v-1a6 6 0 0 1 4-5.65"/></svg>
-              <span>Tu cuenta</span>
+              <span data-i18n="p.1dvcd66">Tu cuenta</span>
             </button>
             <button type="button" class="ms-nav-item" role="tab" aria-selected="false" data-tab="security">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-              <span>Seguridad y acceso</span>
+              <span data-i18n="p.1wuqxhg">Seguridad y acceso</span>
             </button>
             <button type="button" class="ms-nav-item" role="tab" aria-selected="false" data-tab="channels">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-              <span>Canales OTP</span>
+              <span data-i18n="p.p3mlvz">Canales OTP</span>
             </button>
             <button type="button" class="ms-nav-item" role="tab" aria-selected="false" data-tab="sessions">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-              <span>Sesiones y accesos</span>
+              <span data-i18n="p.bk01ag">Sesiones y accesos</span>
             </button>
           </nav>
 
@@ -58,8 +58,8 @@ import Layout from '../layouts/Layout.astro';
               <span id="stepupPillText">Verificado · 15 min</span>
             </div>
             <a href={ROUTES.garage} class="ms-side-link">Garage Vault ↗</a>
-            <a href="/rewards/" class="ms-side-link">Recompensas (Beta) ↗</a>
-            <a href="https://support.muntru.me/" class="ms-side-link">Centro de Soporte ↗</a>
+            <a data-i18n="p.kaujyh" href="/rewards/" class="ms-side-link">Recompensas (Beta) ↗</a>
+            <a data-i18n="p.12n4ipo" href="https://support.muntru.me/" class="ms-side-link">Centro de Soporte ↗</a>
             <a href="https://ai.muntru.me/" class="ms-side-link">Muntrume AI ↗</a>
             <button type="button" id="btnLogoutAll" class="ms-side-link ms-side-link--danger">Cerrar sesión</button>
           </div>
@@ -72,19 +72,19 @@ import Layout from '../layouts/Layout.astro';
           <!-- TAB 1: TU CUENTA -->
           <div class="ms-panel" id="panel-account" role="tabpanel">
             <header class="ms-panel-head">
-              <h1>Tu cuenta</h1>
-              <p>Información básica visible en Paddock, Garage Vault, Race Control y Muntrume AI.</p>
+              <h1 data-i18n="p.1dvcd66">Tu cuenta</h1>
+              <p data-i18n="p.u06uvh">Información básica visible en Paddock, Garage Vault, Race Control y Muntrume AI.</p>
             </header>
 
             <div class="ms-card">
               <div class="ms-card-head">
-                <h2>Información personal</h2>
+                <h2 data-i18n="p.ilel7m">Información personal</h2>
               </div>
               <form id="formProfile" class="ms-list-form">
                 <div class="ms-row">
                   <div class="ms-row-label">
-                    <strong>Nombre visible</strong>
-                    <span>Cómo apareces ante el resto del equipo.</span>
+                    <strong data-i18n="p.c6z95i">Nombre visible</strong>
+                    <span data-i18n="p.11wffsn">Cómo apareces ante el resto del equipo.</span>
                   </div>
                   <div class="ms-row-ctrl">
                     <input type="text" id="profName" maxlength="80" required />
@@ -92,8 +92,8 @@ import Layout from '../layouts/Layout.astro';
                 </div>
                 <div class="ms-row">
                   <div class="ms-row-label">
-                    <strong>Correo de la cuenta</strong>
-                    <span>Usado para códigos de acceso y verificación de seguridad.</span>
+                    <strong data-i18n="p.329351">Correo de la cuenta</strong>
+                    <span data-i18n="p.17bqfba">Usado para códigos de acceso y verificación de seguridad.</span>
                   </div>
                   <div class="ms-row-ctrl">
                     <input type="email" id="profEmail" disabled />
@@ -101,8 +101,8 @@ import Layout from '../layouts/Layout.astro';
                 </div>
                 <div class="ms-row">
                   <div class="ms-row-label">
-                    <strong>Rol en Muntrume Motorsport</strong>
-                    <span>Permisos asignados en D1 Race Control.</span>
+                    <strong data-i18n="p.q3rqgb">Rol en Muntrume Motorsport</strong>
+                    <span data-i18n="p.ycheua">Permisos asignados en D1 Race Control.</span>
                   </div>
                   <div class="ms-row-ctrl">
                     <span id="profRole" class="ms-badge">—</span>
@@ -118,7 +118,7 @@ import Layout from '../layouts/Layout.astro';
           <!-- TAB 2: SEGURIDAD Y ACCESO -->
           <div class="ms-panel" id="panel-security" role="tabpanel" hidden>
             <header class="ms-panel-head">
-              <h1>Seguridad y acceso</h1>
+              <h1 data-i18n="p.1wuqxhg">Seguridad y acceso</h1>
               <p>Configura el acceso sin contraseña. Si realizas un cambio sensible, enviaremos automáticamente un código de 6 dígitos a <strong id="secAccountEmail">tu correo</strong>.</p>
             </header>
 
@@ -127,13 +127,13 @@ import Layout from '../layouts/Layout.astro';
               <div class="ms-card-head">
                 <div>
                   <h2>Passkeys (Windows Hello, Touch ID, Face ID)</h2>
-                  <p>Inicia sesión en 1 toque sin contraseña ni códigos.</p>
+                  <p data-i18n="p.9xnnvp">Inicia sesión en 1 toque sin contraseña ni códigos.</p>
                 </div>
                 <span id="pkCountBadge" class="ms-badge">0 activas</span>
               </div>
               <div id="passkeysList" class="ms-pk-list"></div>
               <div class="ms-inline-add">
-                <input type="text" id="pkDeviceName" maxlength="60" placeholder="Nombre del dispositivo (ej. PC Simulador, iPhone)" />
+                <input data-i18n-placeholder="p.efnjdm" type="text" id="pkDeviceName" maxlength="60" placeholder="Nombre del dispositivo (ej. PC Simulador, iPhone)" />
                 <button type="button" id="btnAddPasskey" class="ms-btn ms-btn--primary">+ Añadir Passkey</button>
               </div>
             </div>
@@ -143,7 +143,7 @@ import Layout from '../layouts/Layout.astro';
               <div class="ms-card-head">
                 <div>
                   <h2>App Authenticator (QR · TOTP)</h2>
-                  <p>Escanea un código QR con Microsoft Authenticator, Google Authenticator, Oracle Mobile Authenticator, Ente Auth, Aegis o Bitwarden.</p>
+                  <p data-i18n="p.1ldnm62">Escanea un código QR con Microsoft Authenticator, Google Authenticator, Oracle Mobile Authenticator, Ente Auth, Aegis o Bitwarden.</p>
                 </div>
                 <span id="totpStateBadge" class="ms-badge">Inactivo</span>
               </div>
@@ -153,7 +153,7 @@ import Layout from '../layouts/Layout.astro';
               </div>
               <div id="totpSetupBox" class="ms-subbox" hidden>
                 <div class="ms-totp-step">
-                  <p class="ms-step-title"><strong>Paso 1 · Instala tu app Authenticator</strong> (si aún no la tienes)</p>
+                  <p class="ms-step-title"><strong data-i18n="p.1fd96cx">Paso 1 · Instala tu app Authenticator</strong> (si aún no la tienes)</p>
                   <div class="ms-app-grid">
                     <div class="ms-app-card">
                       <strong>Microsoft Authenticator</strong>
@@ -187,13 +187,13 @@ import Layout from '../layouts/Layout.astro';
                 </div>
 
                 <div class="ms-totp-step">
-                  <p class="ms-step-title"><strong>Paso 2 · Escanea el código QR</strong> — Abre la app, pulsa <code>+</code> → <em>Escanear código QR</em></p>
+                  <p class="ms-step-title"><strong data-i18n="p.1qrc5ni">Paso 2 · Escanea el código QR</strong> — Abre la app, pulsa <code>+</code> → <em data-i18n="p.1bye28z">Escanear código QR</em></p>
                   <div class="ms-qr-row">
-                    <div id="totpQrBox" class="ms-qr-frame" aria-label="Código QR de Authenticator"></div>
+                    <div data-i18n-aria="p.1om04n9" id="totpQrBox" class="ms-qr-frame" aria-label="Código QR de Authenticator"></div>
                     <div class="ms-qr-side">
-                      <p class="ms-qr-note">El QR se genera 100 % en local en tu navegador (la clave nunca se envía a terceros).</p>
+                      <p data-i18n="p.a6kxzh" class="ms-qr-note">El QR se genera 100 % en local en tu navegador (la clave nunca se envía a terceros).</p>
                       <details class="ms-manual-key">
-                        <summary>¿No puedes escanear? Introducir clave manual</summary>
+                        <summary data-i18n="p.yitcc4">¿No puedes escanear? Introducir clave manual</summary>
                         <div class="ms-inline-add" style="margin-top:8px">
                           <code id="totpSecretVal" class="ms-secret"></code>
                           <button type="button" id="btnCopyTotpSecret" class="ms-btn ms-btn--ghost">Copiar</button>
@@ -205,14 +205,14 @@ import Layout from '../layouts/Layout.astro';
 
                 <div class="ms-totp-step">
                   <div class="ms-step-head">
-                    <p class="ms-step-title"><strong>Paso 3 · Guarda tus 8 códigos de recuperación</strong> (un solo uso)</p>
+                    <p class="ms-step-title"><strong data-i18n="p.1pmzqbn">Paso 3 · Guarda tus 8 códigos de recuperación</strong> (un solo uso)</p>
                     <button type="button" id="btnCopyRecovery" class="ms-btn ms-btn--ghost" style="padding:5px 12px;font-size:12px">Copiar códigos</button>
                   </div>
                   <pre id="totpRecoveryVal" class="ms-recovery"></pre>
                 </div>
 
                 <div class="ms-totp-step">
-                  <p class="ms-step-title"><strong>Paso 4 · Confirma con el código de 6 dígitos</strong> que muestra tu app</p>
+                  <p class="ms-step-title"><strong data-i18n="p.11lsyb6">Paso 4 · Confirma con el código de 6 dígitos</strong> que muestra tu app</p>
                   <div class="ms-inline-add">
                     <input type="text" id="totpConfirmCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" />
                     <button type="button" id="btnTotpConfirm" class="ms-btn ms-btn--primary">Activar Authenticator</button>
@@ -225,17 +225,17 @@ import Layout from '../layouts/Layout.astro';
             <div class="ms-card">
               <div class="ms-card-head">
                 <div>
-                  <h2>Contraseña de respaldo</h2>
-                  <p>Opcional si ya usas Passkey o Authenticator.</p>
+                  <h2 data-i18n="p.1iqxreh">Contraseña de respaldo</h2>
+                  <p data-i18n="p.10z1n1g">Opcional si ya usas Passkey o Authenticator.</p>
                 </div>
               </div>
               <form id="formChangePw" class="ms-pw-grid">
                 <label class="ms-field">
-                  <span>Contraseña actual</span>
+                  <span data-i18n="p.m0hlsg">Contraseña actual</span>
                   <input type="password" id="curPw" autocomplete="current-password" required />
                 </label>
                 <label class="ms-field">
-                  <span>Nueva contraseña (mín. 10 caracteres)</span>
+                  <span data-i18n="p.1n0agm2">Nueva contraseña (mín. 10 caracteres)</span>
                   <input type="password" id="newPw" autocomplete="new-password" minlength="10" required />
                 </label>
                 <button type="submit" id="btnChangePw" class="ms-btn ms-btn--ghost">Actualizar</button>
@@ -246,15 +246,15 @@ import Layout from '../layouts/Layout.astro';
             <div class="ms-card">
               <div class="ms-card-head">
                 <div>
-                  <h2>Idioma de los correos</h2>
-                  <p>Códigos, enlaces de acceso y restablecimiento. En «Automático» usamos el idioma de la web desde la que lo pides.</p>
+                  <h2 data-i18n="p.1mwz1ak">Idioma de los correos</h2>
+                  <p data-i18n="p.yujxay">Códigos, enlaces de acceso y restablecimiento. En «Automático» usamos el idioma de la web desde la que lo pides.</p>
                 </div>
                 <span id="emailLangBadge" class="ms-badge" hidden></span>
               </div>
               <label class="ms-field ms-lang-field">
-                <span>Recibir los correos en</span>
+                <span data-i18n="p.lpjpdv">Recibir los correos en</span>
                 <select id="emailLangSelect" aria-describedby="emailLangHint">
-                  <option value="auto">Automático</option>
+                  <option data-i18n="p.1w932pn" value="auto">Automático</option>
                   <option value="en">English</option>
                   <option value="es">Español</option>
                   <option value="ca">Català</option>
@@ -268,21 +268,21 @@ import Layout from '../layouts/Layout.astro';
           <!-- TAB 3: CANALES OTP -->
           <div class="ms-panel" id="panel-channels" role="tabpanel" hidden>
             <header class="ms-panel-head">
-              <h1>Canales OTP alternativos</h1>
-              <p>Además del correo de tu cuenta, puedes recibir códigos de 6 dígitos en canales 100 % Open Source.</p>
+              <h1 data-i18n="p.aa6smj">Canales OTP alternativos</h1>
+              <p data-i18n="p.j8oop2">Además del correo de tu cuenta, puedes recibir códigos de 6 dígitos en canales 100 % Open Source.</p>
             </header>
 
             <div class="ms-card">
               <form id="formChannels" class="ms-list-form">
                 <div class="ms-row">
                   <div class="ms-row-label">
-                    <strong>Canal preferido</strong>
-                    <span>Medio por defecto para códigos OTP.</span>
+                    <strong data-i18n="p.1dslcpw">Canal preferido</strong>
+                    <span data-i18n="p.oc9fjj">Medio por defecto para códigos OTP.</span>
                   </div>
                   <div class="ms-row-ctrl">
                     <select id="chPreferred">
-                      <option value="email">Correo de mi cuenta (recomendado)</option>
-                      <option value="ntfy">ntfy.sh (Push móvil 0 €)</option>
+                      <option data-i18n="p.1f5nbc0" value="email">Correo de mi cuenta (recomendado)</option>
+                      <option data-i18n="p.c8fvrb" value="ntfy">ntfy.sh (Push móvil 0 €)</option>
                       <option value="discord">Discord DM (Bot MMT)</option>
                       <option value="sms_gateway">Android SMS Gateway</option>
                       <option value="whatsapp_oss">WhatsApp self-hosted</option>
@@ -291,12 +291,12 @@ import Layout from '../layouts/Layout.astro';
                 </div>
                 <div class="ms-row">
                   <div class="ms-row-label">
-                    <strong>Tema privado ntfy.sh</strong>
-                    <span>Notificaciones push instantáneas sin coste.</span>
+                    <strong data-i18n="p.ea81nv">Tema privado ntfy.sh</strong>
+                    <span data-i18n="p.1qvngtu">Notificaciones push instantáneas sin coste.</span>
                   </div>
                   <div class="ms-row-ctrl">
                     <div class="ms-inline-add">
-                      <input type="text" id="chNtfy" placeholder="Se genera automáticamente" />
+                      <input data-i18n-placeholder="p.1pidnm8" type="text" id="chNtfy" placeholder="Se genera automáticamente" />
                       <button type="button" id="btnGenNtfy" class="ms-btn ms-btn--ghost">Generar</button>
                     </div>
                     <small id="chNtfyHint" class="ms-hint"></small>
@@ -305,16 +305,16 @@ import Layout from '../layouts/Layout.astro';
                 <div class="ms-row">
                   <div class="ms-row-label">
                     <strong>Discord User ID</strong>
-                    <span>Opcional, para recibir códigos por DM.</span>
+                    <span data-i18n="p.xdjlom">Opcional, para recibir códigos por DM.</span>
                   </div>
                   <div class="ms-row-ctrl">
-                    <input type="text" id="chDiscord" placeholder="Ej. 123456789012345678" />
+                    <input data-i18n-placeholder="p.165o4c3" type="text" id="chDiscord" placeholder="Ej. 123456789012345678" />
                   </div>
                 </div>
                 <div class="ms-row">
                   <div class="ms-row-label">
-                    <strong>Teléfono internacional</strong>
-                    <span>Para Android SMS Gateway o WhatsApp OSS.</span>
+                    <strong data-i18n="p.6dsgek">Teléfono internacional</strong>
+                    <span data-i18n="p.m5max5">Para Android SMS Gateway o WhatsApp OSS.</span>
                   </div>
                   <div class="ms-row-ctrl">
                     <input type="tel" id="chPhone" placeholder="+34600111222" />
@@ -330,24 +330,24 @@ import Layout from '../layouts/Layout.astro';
           <!-- TAB 4: SESIONES -->
           <div class="ms-panel" id="panel-sessions" role="tabpanel" hidden>
             <header class="ms-panel-head">
-              <h1>Sesiones y accesos</h1>
-              <p>Tu sesión se mantiene iniciada automáticamente hasta 30 días en este navegador y se sincroniza con Muntrume AI.</p>
+              <h1 data-i18n="p.bk01ag">Sesiones y accesos</h1>
+              <p data-i18n="p.w2ns49">Tu sesión se mantiene iniciada automáticamente hasta 30 días en este navegador y se sincroniza con Muntrume AI.</p>
             </header>
 
             <div class="ms-card">
               <div class="ms-row">
                 <div class="ms-row-label">
-                  <strong>Sesión actual</strong>
+                  <strong data-i18n="p.1aw3e44">Sesión actual</strong>
                   <span id="sessBrowserInfo">Navegador actual · Activa (30 días)</span>
                 </div>
                 <div class="ms-row-ctrl">
-                  <span class="ms-badge ms-badge--ok">Activa</span>
+                  <span data-i18n="p.1a9l7el" class="ms-badge ms-badge--ok">Activa</span>
                 </div>
               </div>
               <div class="ms-row">
                 <div class="ms-row-label">
-                  <strong>Verificación de seguridad (15 min)</strong>
-                  <span>Desbloquea cambios de Passkeys y Authenticator sin volver a pedir código durante 15 min.</span>
+                  <strong data-i18n="p.1ijds5z">Verificación de seguridad (15 min)</strong>
+                  <span data-i18n="p.1heof6h">Desbloquea cambios de Passkeys y Authenticator sin volver a pedir código durante 15 min.</span>
                 </div>
                 <div class="ms-row-ctrl">
                   <button type="button" id="btnQuickVerify" class="ms-btn ms-btn--ghost">Verificar ahora por correo</button>
@@ -367,7 +367,7 @@ import Layout from '../layouts/Layout.astro';
       <div class="ms-modal-card">
         <div class="ms-modal-head">
           <h2 id="stepupModalTitle">Confirma que eres tú</h2>
-          <button type="button" id="btnCloseStepup" class="ms-icon-btn" aria-label="Cerrar">×</button>
+          <button data-i18n-aria="p.1blkb8k" type="button" id="btnCloseStepup" class="ms-icon-btn" aria-label="Cerrar">×</button>
         </div>
         <p id="stepupModalDesc" class="ms-modal-desc">Hemos enviado un código de 6 dígitos a <strong id="stepupTargetEmail">tu correo</strong>. Introdúcelo para confirmar este cambio.</p>
 
@@ -381,11 +381,11 @@ import Layout from '../layouts/Layout.astro';
         </form>
 
         <details class="ms-alt-channel">
-          <summary>Usar otro canal (ntfy / Discord / SMS)</summary>
+          <summary data-i18n="p.1asydzi">Usar otro canal (ntfy / Discord / SMS)</summary>
           <div class="ms-inline-add" style="margin-top:8px">
             <select id="stepupChannel">
-              <option value="email">Correo de mi cuenta</option>
-              <option value="ntfy">ntfy.sh (Push móvil)</option>
+              <option data-i18n="p.1ql9kq6" value="email">Correo de mi cuenta</option>
+              <option data-i18n="p.xp7oiz" value="ntfy">ntfy.sh (Push móvil)</option>
               <option value="discord">Discord DM</option>
               <option value="sms_gateway">Android SMS Gateway</option>
               <option value="whatsapp_oss">WhatsApp self-hosted</option>
