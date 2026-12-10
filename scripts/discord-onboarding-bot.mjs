@@ -1,264 +1,335 @@
 #!/usr/bin/env node
 /**
- * Muntrume Motorsport · Discord Onboarding Bot (/alta)
+ * Muntrume Motorsport · Discord onboarding bot (/alta -> staff approval -> signed invite).
  *
- * Non-destructive, 0 D1 reads, zero hardcoded tokens or secrets.
- * Reads configuration strictly from environment variables:
- *   DISCORD_BOT_TOKEN
- *   DISCORD_APPLICATION_ID
- *   DISCORD_GUILD_ID
- *   DISCORD_WELCOME_CHANNEL_ID   (optional, posts welcome embed in #-welcome)
- *   DISCORD_ROLE_PILOT           (optional base driver role ID)
- *   DISCORD_ROLE_GT3 / DISCORD_ROLE_GTP / DISCORD_ROLE_FORMULA / DISCORD_ROLE_ENDURANCE / DISCORD_ROLE_COMUNIDAD
+ * Flow
+ *   1. A driver runs /alta (piloto, dorsal, licencia_irating, categoria). The bot posts the request
+ *      in the staff channel with "Approve as driver", "Approve as community" and "Reject" buttons.
+ *   2. A staff member (DISCORD_ROLE_STAFF, or Manage Roles / Administrator) approves.
+ *   3. The bot signs an expiring invite (src/lib/invite-token.ts, 0 D1 reads) for
+ *      /join/?invite=..., assigns the roles, posts the welcome, and DMs the link to the driver.
+ *      If the driver's DMs are closed it alerts the staff channel so the link can be handed over.
  *
- * Usage:
- *   node scripts/discord-onboarding-bot.mjs --dry-run
- *   node scripts/discord-onboarding-bot.mjs --register
+ * Config: environment variables only (never in code, logs or output). See printConfigHelp().
+ * Texts: ES/EN from src/i18n/dict.mjs (onb.* keys).
+ * Requires Node >= 22.18 (runs src/lib/invite-token.ts directly via type stripping).
+ *
+ * Usage
+ *   node scripts/discord-onboarding-bot.mjs --dry-run     # offline simulation, no network, nothing posted
+ *   node scripts/discord-onboarding-bot.mjs --register    # register /alta in the guild
+ *   node scripts/discord-onboarding-bot.mjs --serve       # HTTP interactions endpoint (PORT, default 8787)
+ *   node scripts/discord-onboarding-bot.mjs --check-config
  */
 
-import fs from "node:fs";
+import http from "node:http";
 import path from "node:path";
+import { createPublicKey, verify as edVerify, randomBytes } from "node:crypto";
+import { dict } from "../src/i18n/dict.mjs";
+import { signInvite, inviteUrl, parseDorsal, isRole, INVITE_ROLES } from "../src/lib/invite-token.ts";
 
 const DISCORD_API = "https://discord.com/api/v10";
+const PERM_ADMINISTRATOR = 1n << 3n;
+const PERM_MANAGE_ROLES = 1n << 28n;
 
-const CATEGORY_ROLE_ENV = {
-  GT3: "DISCORD_ROLE_GT3",
-  GTP: "DISCORD_ROLE_GTP",
-  Formula: "DISCORD_ROLE_FORMULA",
-  Endurance: "DISCORD_ROLE_ENDURANCE",
-  Comunidad: "DISCORD_ROLE_COMUNIDAD",
+const ENV_KEYS = {
+  required: ["DISCORD_BOT_TOKEN", "DISCORD_APPLICATION_ID", "DISCORD_PUBLIC_KEY", "DISCORD_GUILD_ID", "DISCORD_STAFF_CHANNEL_ID", "INVITE_SIGNING_SECRET"],
+  optional: [
+    "DISCORD_WELCOME_CHANNEL_ID", "DISCORD_ROLE_STAFF", "DISCORD_ROLE_PILOT", "DISCORD_ROLE_COMMUNITY",
+    "DISCORD_ROLE_GT3", "DISCORD_ROLE_GTP", "DISCORD_ROLE_FORMULA", "DISCORD_ROLE_ENDURANCE", "DISCORD_ROLE_COMUNIDAD",
+    "PUBLIC_SITE_ORIGIN", "INVITE_TTL_SECONDS", "ONBOARDING_LANG", "PORT",
+  ],
 };
+const CATEGORY_ROLE_ENV = { GT3: "DISCORD_ROLE_GT3", GTP: "DISCORD_ROLE_GTP", Formula: "DISCORD_ROLE_FORMULA", Endurance: "DISCORD_ROLE_ENDURANCE", Comunidad: "DISCORD_ROLE_COMUNIDAD" };
+
+// ---------- texts (dict.mjs) ----------
+export function t(key, lang = "es", vars = {}) {
+  const entry = dict[key];
+  const raw = entry ? (lang === "en" ? entry.en : entry.es || entry.en) : key;
+  return String(raw).replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? String(vars[k]) : ""));
+}
+const langOf = (locale, env) => (String(locale || env.ONBOARDING_LANG || "es").toLowerCase().startsWith("en") ? "en" : "es");
+
+/** Plain text for embeds/messages: no mentions, no markdown links, bounded length. */
+function clean(raw, max = 64) {
+  return String(raw ?? "")
+    .replace(/[\u0000-\u001F\u007F\u200B-\u200D\uFEFF]/g, " ")
+    .replace(/@(everyone|here)/gi, "[redacted]")
+    .replace(/<[@#][!&]?\d+>/g, "[mention]")
+    .replace(/[\x60*_~>|\[\]]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, max);
+}
 
 export const ALTA_SLASH_COMMAND = {
   name: "alta",
-  description: "Dar de alta a un piloto en Muntrume Motorsport y asignar rol/bienvenida",
+  description: "Pedir el alta en Muntrume Motorsport (la aprueba el staff)",
+  description_localizations: { "en-US": "Request to join Muntrume Motorsport (staff approves it)", "en-GB": "Request to join Muntrume Motorsport (staff approves it)" },
   type: 1,
   options: [
-    {
-      name: "piloto",
-      description: "Nombre o apodo del piloto en iRacing",
-      type: 3,
-      required: true,
-    },
-    {
-      name: "dorsal",
-      description: "Dorsal preferido (ej. #16)",
-      type: 3,
-      required: true,
-    },
-    {
-      name: "licencia_irating",
-      description: "Licencia e iRating aproximado (ej. A 3.8 · 2400 iR)",
-      type: 3,
-      required: true,
-    },
-    {
-      name: "categoria",
-      description: "Categoría / rol principal en el servidor",
-      type: 3,
-      required: true,
-      choices: [
-        { name: "GT3", value: "GT3" },
-        { name: "GTP / Prototipos", value: "GTP" },
-        { name: "Formula", value: "Formula" },
-        { name: "Endurance (6h / 12h / 24h)", value: "Endurance" },
-        { name: "Comunidad", value: "Comunidad" },
-      ],
-    },
-    {
-      name: "canal_objetivo",
-      description: "Canal principal al que quiere incorporarse",
-      type: 3,
-      required: false,
-      choices: [
-        { name: "#-welcome", value: "-welcome" },
-        { name: "#roles", value: "roles" },
-        { name: "#car-setup", value: "car-setup" },
-        { name: "#race-strategies", value: "race-strategies" },
-        { name: "#races", value: "races" },
-        { name: "#-designs-and-liveries", value: "-designs-and-liveries" },
-        { name: "🔊 Training Room", value: "Training Room" },
-      ],
-    },
+    { name: "piloto", description: "Nombre o apodo en iRacing", type: 3, required: true, max_length: 48 },
+    { name: "dorsal", description: "Dorsal (0-999)", type: 4, required: true, min_value: 0, max_value: 999 },
+    { name: "licencia_irating", description: "Licencia e iRating (ej. A 3.8 · 2400 iR)", type: 3, required: true, max_length: 40 },
+    { name: "categoria", description: "Categoría principal", type: 3, required: true, choices: INVITE_ROLES.map((r) => ({ name: r, value: r })) },
   ],
 };
 
-function getOption(interaction, name, fallback = "") {
-  const opts = interaction?.data?.options || [];
-  const found = opts.find((o) => o.name === name);
-  return found && found.value != null ? String(found.value).trim() : fallback;
-}
-
-export function buildWelcomeEmbed(entry, userId) {
-  return {
-    title: `Nuevo piloto dado de alta · ${entry.piloto}`,
-    color: 0x10b981,
-    description: userId
-      ? `Bienvenido <@${userId}> al servidor oficial de **Muntrume Motorsport**.`
-      : `Bienvenido **${entry.piloto}** al servidor oficial de **Muntrume Motorsport**.`,
-    fields: [
-      { name: "Dorsal", value: entry.dorsal || "Sin dorsal", inline: true },
-      { name: "Licencia / iRating", value: entry.licencia_irating || "Pendiente", inline: true },
-      { name: "Rol / Categoría", value: entry.categoria || "Comunidad", inline: true },
-      { name: "Canal objetivo", value: entry.canal_objetivo || "-welcome", inline: true },
-      { name: "Recursos web", value: "https://muntru.me/discord/ · https://muntru.me/join/", inline: false },
-    ],
-    footer: { text: "Muntrume Motorsport · Alta automática (0 lecturas D1)" },
-    timestamp: entry.confirmedAt || new Date().toISOString(),
+// ---------- Discord REST ----------
+function makeApi(env, fetchImpl = fetch) {
+  const headers = { Authorization: "Bot " + env.DISCORD_BOT_TOKEN, "Content-Type": "application/json" };
+  return async function api(method, route, body, reason) {
+    const h = { ...headers };
+    if (reason) h["X-Audit-Log-Reason"] = encodeURIComponent(reason);
+    const res = await fetchImpl(DISCORD_API + route, { method, headers: h, body: body === undefined ? undefined : JSON.stringify(body) });
+    let data = null;
+    try { data = res.status === 204 ? null : await res.json(); } catch {}
+    return { ok: res.ok, status: res.status, code: data && data.code, data };
   };
 }
 
-async function assignDiscordRole(guildId, userId, roleId, botToken) {
-  if (!guildId || !userId || !roleId || !botToken) return { skipped: true };
-  const res = await fetch(`${DISCORD_API}/guilds/${guildId}/members/${userId}/roles/${roleId}`, {
-    method: "PUT",
-    headers: {
-      Authorization: `Bot ${botToken}`,
-      "X-Audit-Log-Reason": "MMT /alta pilot onboarding",
-    },
-  });
-  return { ok: res.ok, status: res.status };
+function isStaff(member, env) {
+  if (!member) return false;
+  if (env.DISCORD_ROLE_STAFF && Array.isArray(member.roles) && member.roles.includes(env.DISCORD_ROLE_STAFF)) return true;
+  try {
+    const p = BigInt(member.permissions || "0");
+    return (p & PERM_ADMINISTRATOR) !== 0n || (p & PERM_MANAGE_ROLES) !== 0n;
+  } catch {
+    return false;
+  }
 }
 
-async function postWelcomeMessage(channelId, embed, botToken) {
-  if (!channelId || !botToken) return { skipped: true };
-  const res = await fetch(`${DISCORD_API}/channels/${channelId}/messages`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bot ${botToken}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ embeds: [embed] }),
-  });
-  return { ok: res.ok, status: res.status };
+function getOption(interaction, name) {
+  const found = (interaction?.data?.options || []).find((o) => o.name === name);
+  return found && found.value != null ? found.value : undefined;
+}
+
+function requestEmbed(entry, lang) {
+  return {
+    title: t("onb.bot.request.title", lang, { piloto: entry.piloto }),
+    color: 0xf59e0b,
+    fields: [
+      { name: "Discord", value: "<@" + entry.userId + ">", inline: true },
+      { name: t("onb.join.dorsal", lang), value: "#" + entry.dorsal, inline: true },
+      { name: t("onb.join.role", lang), value: entry.categoria, inline: true },
+      { name: "Licencia / iRating", value: entry.licencia || "-", inline: true },
+    ],
+    footer: { text: "mmt-onb|" + entry.userId + "|" + entry.dorsal + "|" + entry.categoria + "|" + entry.lang },
+    timestamp: new Date().toISOString(),
+  };
+}
+function parseRequestFooter(message) {
+  const text = message?.embeds?.[0]?.footer?.text || "";
+  const m = text.match(/^mmt-onb\|(\d{17,20})\|(\d{1,3})\|([A-Za-z0-9]+)\|(es|en)$/);
+  if (!m || !isRole(m[3])) return null;
+  const piloto = clean((message.embeds[0].title || "").split("·").slice(1).join("·"), 48) || "Piloto";
+  return { userId: m[1], dorsal: Number(m[2]), categoria: m[3], lang: m[4], piloto };
 }
 
 /**
- * Handles Discord HTTP Interaction payloads (Type 1 PING, Type 2 /alta, Type 3 confirm/cancel buttons).
- * Performs 0 D1 reads; assigns roles and posts welcome only on confirmed onboarding.
+ * Approval: sign invite -> roles -> welcome -> DM (or staff alert when DMs are closed).
+ * Returns a summary; never includes the secret or the bot token.
  */
-export async function handleDiscordInteraction(interaction, env = process.env) {
-  // Type 1: PING
-  if (interaction?.type === 1) {
-    return { type: 1 };
+export async function approveOnboarding(entry, perm, approverId, env, api) {
+  const lang = entry.lang || "es";
+  const origin = (env.PUBLIC_SITE_ORIGIN || "https://muntru.me").replace(/\/+$/, "");
+  const ttl = Number(env.INVITE_TTL_SECONDS) || undefined;
+  const { token, claims } = await signInvite({ discordId: entry.userId, dorsal: entry.dorsal, role: entry.categoria, perm, ttlSeconds: ttl }, env.INVITE_SIGNING_SECRET);
+  const url = inviteUrl(origin, token);
+  const expires = new Date(claims.exp * 1000).toISOString().replace("T", " ").slice(0, 16) + " UTC";
+  const mention = "<@" + entry.userId + ">";
+
+  const roleIds = [perm === "pilot" ? env.DISCORD_ROLE_PILOT : env.DISCORD_ROLE_COMMUNITY, env[CATEGORY_ROLE_ENV[entry.categoria]]].filter(Boolean);
+  const roles = [];
+  for (const rid of roleIds) {
+    const r = await api("PUT", "/guilds/" + env.DISCORD_GUILD_ID + "/members/" + entry.userId + "/roles/" + rid, undefined, "MMT onboarding approved");
+    roles.push(r.ok ? "ok" : "error " + r.status);
   }
 
-  // Type 2: APPLICATION_COMMAND (/alta)
+  let welcome = "skipped";
+  if (env.DISCORD_WELCOME_CHANNEL_ID) {
+    const w = await api("POST", "/channels/" + env.DISCORD_WELCOME_CHANNEL_ID + "/messages", {
+      content: t("onb.bot.welcome", lang, { mention, dorsal: entry.dorsal, role: entry.categoria }),
+      allowed_mentions: { users: [entry.userId] },
+    });
+    welcome = w.ok ? "ok" : "error " + w.status;
+  }
+
+  let dm = "error";
+  const ch = await api("POST", "/users/@me/channels", { recipient_id: entry.userId });
+  if (ch.ok && ch.data && ch.data.id) {
+    const msg = await api("POST", "/channels/" + ch.data.id + "/messages", {
+      content: t("onb.bot.dm", lang, { dorsal: entry.dorsal, role: entry.categoria, perm: t("onb.perm." + perm, lang), exp: expires, url }),
+      allowed_mentions: { parse: [] },
+    });
+    dm = msg.ok ? "ok" : msg.code === 50007 || msg.status === 403 ? "closed" : "error " + msg.status;
+  } else if (ch.code === 50007 || ch.status === 403) {
+    dm = "closed";
+  }
+  if (dm !== "ok") {
+    await api("POST", "/channels/" + env.DISCORD_STAFF_CHANNEL_ID + "/messages", {
+      content: t("onb.bot.dmClosed", lang, { mention, url }),
+      allowed_mentions: { parse: [] },
+    });
+  }
+  return { roles: roles.join(", ") || "skipped", welcome, dm, expires, approver: "<@" + approverId + ">" };
+}
+
+/** Handles one verified interaction. "defer" lets the HTTP layer answer within 3 s and finish later. */
+export async function handleDiscordInteraction(interaction, env = process.env, api = makeApi(env)) {
+  if (interaction?.type === 1) return { response: { type: 1 } };
+  const lang = langOf(interaction?.locale, env);
+
   if (interaction?.type === 2 && interaction?.data?.name === "alta") {
     const userId = interaction?.member?.user?.id || interaction?.user?.id || "";
-    const entry = {
-      piloto: getOption(interaction, "piloto", "Piloto"),
-      dorsal: getOption(interaction, "dorsal", "#00"),
-      licencia_irating: getOption(interaction, "licencia_irating", "Sin especificar"),
-      categoria: getOption(interaction, "categoria", "GT3"),
-      canal_objetivo: getOption(interaction, "canal_objetivo", "-welcome"),
-    };
-    const encoded = Buffer.from(JSON.stringify(entry), "utf8").toString("base64url").slice(0, 80);
-
+    const dorsal = parseDorsal(getOption(interaction, "dorsal"));
+    const categoria = String(getOption(interaction, "categoria") || "");
+    if (dorsal === null) return { response: { type: 4, data: { flags: 64, content: t("onb.bot.invalidDorsal", lang) } } };
+    if (!isRole(categoria) || !/^\d{17,20}$/.test(userId)) return { response: { type: 4, data: { flags: 64, content: t("onb.bot.invalidRequest", lang) } } };
+    const entry = { userId, dorsal, categoria, lang, piloto: clean(getOption(interaction, "piloto"), 48) || "Piloto", licencia: clean(getOption(interaction, "licencia_irating"), 40) };
     return {
-      type: 4,
-      data: {
-        flags: 64, // Ephemeral confirmation before assigning roles
-        content: `Revisa tu solicitud de alta antes de asignar roles:\n• **Piloto:** ${entry.piloto} (${entry.dorsal})\n• **Licencia/iR:** ${entry.licencia_irating}\n• **Categoría:** ${entry.categoria}\n• **Canal objetivo:** ${entry.canal_objetivo}`,
-        components: [
-          {
-            type: 1,
-            components: [
-              { type: 2, style: 3, label: "Confirmar alta", custom_id: `alta_ok:${userId}:${encoded}` },
-              { type: 2, style: 4, label: "Cancelar", custom_id: "alta_cancel" },
-            ],
-          },
-        ],
+      response: { type: 4, data: { flags: 64, content: t("onb.bot.request.ack", lang) } },
+      after: async () => {
+        await api("POST", "/channels/" + env.DISCORD_STAFF_CHANNEL_ID + "/messages", {
+          embeds: [requestEmbed(entry, lang)],
+          allowed_mentions: { parse: [] },
+          components: [{ type: 1, components: [
+            { type: 2, style: 3, label: t("onb.bot.approve.pilot", "es"), custom_id: "onb_ok_pilot:" + userId },
+            { type: 2, style: 1, label: t("onb.bot.approve.community", "es"), custom_id: "onb_ok_community:" + userId },
+            { type: 2, style: 4, label: t("onb.bot.reject", "es"), custom_id: "onb_no:" + userId },
+          ] }],
+        });
       },
     };
   }
 
-  // Type 3: MESSAGE_COMPONENT (Confirm / Cancel button)
   if (interaction?.type === 3) {
     const cid = String(interaction?.data?.custom_id || "");
-    if (cid === "alta_cancel") {
-      return { type: 7, data: { content: "Alta cancelada. Puedes volver a ejecutar `/alta` cuando quieras.", components: [] } };
+    const m = cid.match(/^onb_(ok_pilot|ok_community|no):(\d{17,20})$/);
+    if (!m) return { response: { type: 4, data: { flags: 64, content: t("onb.bot.invalidRequest", lang) } } };
+    if (!isStaff(interaction.member, env)) return { response: { type: 4, data: { flags: 64, content: t("onb.bot.notStaff", lang) } } };
+    const approverId = interaction.member?.user?.id || "";
+    const entry = parseRequestFooter(interaction.message);
+    if (!entry || entry.userId !== m[2]) return { response: { type: 4, data: { flags: 64, content: t("onb.bot.invalidRequest", lang) } } };
+    if (m[1] === "no") {
+      return { response: { type: 7, data: { content: t("onb.bot.rejected", "es", { approver: "<@" + approverId + ">" }), components: [], allowed_mentions: { parse: [] } } } };
     }
-    if (cid.startsWith("alta_ok:")) {
-      const parts = cid.split(":");
-      const userId = parts[1] || interaction?.member?.user?.id || "";
-      let entry = { piloto: "Piloto", dorsal: "#00", licencia_irating: "-", categoria: "GT3", canal_objetivo: "-welcome" };
-      try {
-        entry = { ...entry, ...JSON.parse(Buffer.from(parts[2] || "", "base64url").toString("utf8")) };
-      } catch {}
-      entry.confirmedAt = new Date().toISOString();
-
-      const guildId = interaction?.guild_id || env.DISCORD_GUILD_ID || "";
-      const botToken = env.DISCORD_BOT_TOKEN || "";
-      const roleIds = [env.DISCORD_ROLE_PILOT, env[CATEGORY_ROLE_ENV[entry.categoria]]].filter(Boolean);
-
-      for (const rid of roleIds) {
-        await assignDiscordRole(guildId, userId, rid, botToken).catch(() => {});
-      }
-      const embed = buildWelcomeEmbed(entry, userId);
-      await postWelcomeMessage(env.DISCORD_WELCOME_CHANNEL_ID, embed, botToken).catch(() => {});
-
-      return {
-        type: 7,
-        data: {
-          content: `Alta confirmada para **${entry.piloto}** (${entry.dorsal} · ${entry.categoria}). Roles aplicados y bienvenida publicada.`,
-          embeds: [embed],
-          components: [],
-        },
-      };
-    }
-  }
-
-  return { type: 4, data: { flags: 64, content: "Interacción no reconocida." } };
-}
-
-async function registerSlashCommand() {
-  const token = process.env.DISCORD_BOT_TOKEN;
-  const appId = process.env.DISCORD_APPLICATION_ID;
-  const guildId = process.env.DISCORD_GUILD_ID;
-  if (!token || !appId || !guildId) {
-    console.error("[discord-bot] Faltan variables de entorno: DISCORD_BOT_TOKEN, DISCORD_APPLICATION_ID y DISCORD_GUILD_ID.");
-    process.exit(1);
-  }
-  const url = `${DISCORD_API}/applications/${appId}/guilds/${guildId}/commands`;
-  const res = await fetch(url, {
-    method: "POST",
-    headers: {
-      Authorization: `Bot ${token}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(ALTA_SLASH_COMMAND),
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    console.error("[discord-bot] Error registrando /alta:", res.status, data);
-    process.exit(1);
-  }
-  console.log("[discord-bot] Comando /alta registrado correctamente:", data.id || data.name);
-}
-
-// CLI entrypoint
-if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/i, "$1"))) {
-  if (process.argv.includes("--register")) {
-    await registerSlashCommand();
-  } else if (process.argv.includes("--dry-run")) {
-    const sample = {
-      type: 2,
-      member: { user: { id: "1234567890" } },
-      data: {
-        name: "alta",
-        options: [
-          { name: "piloto", value: "Alberto T" },
-          { name: "dorsal", value: "#16" },
-          { name: "licencia_irating", value: "A 3.8 · 2400 iR" },
-          { name: "categoria", value: "GT3" },
-          { name: "canal_objetivo", value: "-welcome" },
-        ],
+    const perm = m[1] === "ok_pilot" ? "pilot" : "community";
+    return {
+      response: { type: 6 }, // deferred update; the result edits the staff message
+      after: async () => {
+        let content;
+        try {
+          const r = await approveOnboarding(entry, perm, approverId, env, api);
+          content = t("onb.bot.approved", "es", { approver: r.approver, perm: t("onb.perm." + perm, "es"), roles: r.roles, welcome: r.welcome, dm: r.dm, exp: r.expires });
+        } catch (e) {
+          content = t("onb.bot.failed", "es", { error: clean(e && e.message, 120) });
+        }
+        await api("PATCH", "/webhooks/" + env.DISCORD_APPLICATION_ID + "/" + interaction.token + "/messages/@original", { content, components: [], allowed_mentions: { parse: [] } });
       },
     };
-    const preview = await handleDiscordInteraction(sample, {});
-    const catalogPath = path.join(process.cwd(), "src", "data", "discord-channels.json");
-    const catalog = JSON.parse(fs.readFileSync(catalogPath, "utf8"));
-    console.log(`[discord-bot] Dry-run OK · ${catalog.channels.length} canales cargados · Comando /alta listo (${preview.data.components[0].components.length} botones).`);
+  }
+  return { response: { type: 4, data: { flags: 64, content: t("onb.bot.invalidRequest", lang) } } };
+}
+
+// ---------- HTTP interactions endpoint (Ed25519-verified) ----------
+function verifyDiscordSignature(publicKeyHex, signatureHex, timestamp, body) {
+  try {
+    const raw = Buffer.from(publicKeyHex, "hex");
+    if (raw.length !== 32) return false;
+    const key = createPublicKey({ key: Buffer.concat([Buffer.from("302a300506032b6570032100", "hex"), raw]), format: "der", type: "spki" });
+    return edVerify(null, Buffer.from(timestamp + body), key, Buffer.from(signatureHex, "hex"));
+  } catch {
+    return false;
+  }
+}
+
+function serve(env) {
+  const port = Number(env.PORT) || 8787;
+  const server = http.createServer((req, res) => {
+    if (req.method !== "POST") { res.writeHead(405).end(); return; }
+    let body = "";
+    req.setEncoding("utf8");
+    req.on("data", (c) => { body += c; if (body.length > 64 * 1024) req.destroy(); });
+    req.on("end", async () => {
+      const sig = String(req.headers["x-signature-ed25519"] || "");
+      const ts = String(req.headers["x-signature-timestamp"] || "");
+      if (!sig || !ts || !verifyDiscordSignature(env.DISCORD_PUBLIC_KEY, sig, ts, body)) { res.writeHead(401).end("bad signature"); return; }
+      let interaction;
+      try { interaction = JSON.parse(body); } catch { res.writeHead(400).end(); return; }
+      try {
+        const out = await handleDiscordInteraction(interaction, env);
+        res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify(out.response));
+        if (out.after) out.after().catch((e) => console.error("[onboarding-bot] follow-up failed:", clean(e && e.message, 120)));
+      } catch (e) {
+        console.error("[onboarding-bot] handler error:", clean(e && e.message, 120));
+        if (!res.headersSent) res.writeHead(500).end();
+      }
+    });
+  });
+  server.listen(port, () => console.log("[onboarding-bot] listening on :" + port + " (POST, Ed25519-verified)"));
+}
+
+// ---------- CLI ----------
+function missingEnv(env) {
+  return ENV_KEYS.required.filter((k) => !env[k]);
+}
+function printConfigHelp(env) {
+  const miss = missingEnv(env);
+  console.log("[onboarding-bot] required: " + ENV_KEYS.required.map((k) => k + (env[k] ? "=set" : "=MISSING")).join(", "));
+  console.log("[onboarding-bot] optional: " + ENV_KEYS.optional.map((k) => k + (env[k] ? "=set" : "=unset")).join(", "));
+  if (env.INVITE_SIGNING_SECRET && env.INVITE_SIGNING_SECRET.length < 32) console.log("[onboarding-bot] INVITE_SIGNING_SECRET is shorter than 32 characters");
+  return miss.length === 0;
+}
+
+async function registerSlashCommand(env) {
+  for (const k of ["DISCORD_BOT_TOKEN", "DISCORD_APPLICATION_ID", "DISCORD_GUILD_ID"]) {
+    if (!env[k]) { console.error("[onboarding-bot] missing env " + k); process.exit(1); }
+  }
+  const r = await makeApi(env)("POST", "/applications/" + env.DISCORD_APPLICATION_ID + "/guilds/" + env.DISCORD_GUILD_ID + "/commands", ALTA_SLASH_COMMAND);
+  if (!r.ok) { console.error("[onboarding-bot] /alta registration failed: HTTP " + r.status); process.exit(1); }
+  console.log("[onboarding-bot] /alta registered");
+}
+
+/** Offline end-to-end simulation with fake IDs, a throwaway secret and a recording API (no network). */
+async function dryRun() {
+  const calls = [];
+  const fakeApi = async (method, route, body) => {
+    calls.push(method + " " + route.replace(/\/webhooks\/\d+\/[^/]+/, "/webhooks/<app>/<token>"));
+    if (route === "/users/@me/channels") return { ok: true, status: 200, data: { id: "900000000000000001" } };
+    if (/\/channels\/900000000000000001\/messages$/.test(route)) return { ok: false, status: 403, code: 50007 }; // simulate closed DMs
+    return { ok: true, status: 200, data: {} };
+  };
+  const env = {
+    DISCORD_APPLICATION_ID: "100000000000000001", DISCORD_GUILD_ID: "100000000000000002", DISCORD_STAFF_CHANNEL_ID: "100000000000000003",
+    DISCORD_WELCOME_CHANNEL_ID: "100000000000000004", DISCORD_ROLE_STAFF: "100000000000000005", DISCORD_ROLE_PILOT: "100000000000000006",
+    DISCORD_ROLE_GT3: "100000000000000007", INVITE_SIGNING_SECRET: randomBytes(32).toString("base64url"), PUBLIC_SITE_ORIGIN: "https://muntru.me",
+  };
+  const user = "123456789012345678";
+  const req = await handleDiscordInteraction({ type: 2, locale: "es-ES", member: { user: { id: user } }, data: { name: "alta", options: [
+    { name: "piloto", value: "Piloto Demo" }, { name: "dorsal", value: 16 }, { name: "licencia_irating", value: "A 3.8 · 2400 iR" }, { name: "categoria", value: "GT3" } ] } }, env, fakeApi);
+  await req.after();
+  const staffMsg = { embeds: [requestEmbed({ userId: user, dorsal: 16, categoria: "GT3", lang: "es", piloto: "Piloto Demo", licencia: "A" }, "es")] };
+  const denied = await handleDiscordInteraction({ type: 3, token: "tok", member: { user: { id: "222222222222222222" }, roles: [], permissions: "0" }, message: staffMsg, data: { custom_id: "onb_ok_pilot:" + user } }, env, fakeApi);
+  const ok = await handleDiscordInteraction({ type: 3, token: "tok", member: { user: { id: "333333333333333333" }, roles: [env.DISCORD_ROLE_STAFF], permissions: "0" }, message: staffMsg, data: { custom_id: "onb_ok_pilot:" + user } }, env, fakeApi);
+  await ok.after();
+  const bad = await handleDiscordInteraction({ type: 2, member: { user: { id: user } }, data: { name: "alta", options: [{ name: "dorsal", value: "abc" }] } }, env, fakeApi);
+  console.log("[onboarding-bot] dry-run (no network):");
+  console.log("  /alta -> " + (req.response.type === 4 ? "ephemeral ack" : "?") + "; non-staff approve -> " + (denied.response.data && denied.response.data.flags === 64 ? "refused" : "?") + "; bad dorsal -> " + (bad.response.data ? "refused" : "?"));
+  console.log("  staff approve -> deferred (type " + ok.response.type + "), API calls: " + calls.length);
+  for (const c of calls) console.log("    " + c);
+  console.log("  DM closed was simulated -> staff alert posted: " + calls.filter((c) => c.endsWith("/channels/100000000000000003/messages")).length + " staff message(s)");
+}
+
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/i, "$1"));
+if (isMain) {
+  const env = process.env;
+  if (process.argv.includes("--dry-run")) await dryRun();
+  else if (process.argv.includes("--check-config")) process.exit(printConfigHelp(env) ? 0 : 1);
+  else if (process.argv.includes("--register")) await registerSlashCommand(env);
+  else if (process.argv.includes("--serve")) {
+    if (!printConfigHelp(env)) { console.error("[onboarding-bot] missing required env: " + missingEnv(env).join(", ")); process.exit(1); }
+    serve(env);
+  } else {
+    console.log("Usage: node scripts/discord-onboarding-bot.mjs --dry-run | --check-config | --register | --serve");
   }
 }

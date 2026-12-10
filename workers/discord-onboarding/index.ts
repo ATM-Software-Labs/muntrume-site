@@ -9,14 +9,16 @@
  *  - In-memory IP cooldown (20s, 0 D1 reads) with bounded map pruning
  *  - Strict allowlists for category & channel + anti-mention/markdown sanitization
  *  - Discord payload locks `allowed_mentions: { parse: [] }` (zero @everyone/@here injection)
- *  - Non-privileged expiring invite tokens (mmt1.<exp>.<nonce>[.<hmac>]) via Web Crypto HMAC-SHA256
+ *  - Never mints invites for public form posts: signed invites (mmt2, see src/lib/invite-token.ts) are
+ *    created only by the Discord bot after staff approval (scripts/discord-onboarding-bot.mjs).
+ *  - POST /validate-invite verifies an mmt2 token (signature + expiry) with INVITE_SIGNING_SECRET (0 D1 reads).
  */
+
+import { verifyInvite } from "../../src/lib/invite-token";
 
 export interface Env {
   DISCORD_WEBHOOK_URL?: string;
   INVITE_SIGNING_SECRET?: string;
-  PUBLIC_SITE_ORIGIN?: string;
-  INVITE_TTL_SECONDS?: string;
   ALLOWED_ORIGINS?: string;
 }
 
@@ -118,66 +120,6 @@ function isValidWebhookUrl(raw?: string): boolean {
   }
 }
 
-function toBase64Url(bytes: Uint8Array): string {
-  let bin = "";
-  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-
-async function hmacSign(message: string, secret: string): Promise<string> {
-  const enc = new TextEncoder();
-  const key = await crypto.subtle.importKey(
-    "raw",
-    enc.encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"]
-  );
-  const sig = await crypto.subtle.sign("HMAC", key, enc.encode(message));
-  return toBase64Url(new Uint8Array(sig)).slice(0, 32);
-}
-
-function timingSafeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
-}
-
-async function createInviteToken(env: Env): Promise<{ token: string; expiresAt: string }> {
-  const ttlSec = Math.min(604_800, Math.max(300, Number(env.INVITE_TTL_SECONDS) || 86_400));
-  const expUnix = Math.floor(Date.now() / 1000) + ttlSec;
-  const nonceBytes = new Uint8Array(9);
-  crypto.getRandomValues(nonceBytes);
-  const nonce = toBase64Url(nonceBytes);
-  const base = `mmt1.${expUnix}.${nonce}`;
-  const sig = env.INVITE_SIGNING_SECRET ? `.${await hmacSign(base, env.INVITE_SIGNING_SECRET)}` : "";
-  return {
-    token: `${base}${sig}`,
-    expiresAt: new Date(expUnix * 1000).toISOString(),
-  };
-}
-
-async function verifyInviteToken(token: string, env: Env): Promise<{ valid: boolean; reason?: string; expiresAt?: string }> {
-  const m = String(token || "")
-    .trim()
-    .match(/^(mmt1\.(\d{10,13})\.([A-Za-z0-9_-]{8,32}))(?:\.([A-Za-z0-9_-]{16,64}))?$/);
-  if (!m) return { valid: false, reason: "invalid_format" };
-  const base = m[1];
-  const expUnix = Number(m[2]);
-  const sig = m[4] || "";
-  if (!Number.isFinite(expUnix) || expUnix * 1000 <= Date.now()) {
-    return { valid: false, reason: "expired" };
-  }
-  if (env.INVITE_SIGNING_SECRET) {
-    const expected = await hmacSign(base, env.INVITE_SIGNING_SECRET);
-    if (!sig || !timingSafeEqual(sig, expected)) {
-      return { valid: false, reason: "invalid_signature" };
-    }
-  }
-  return { valid: true, expiresAt: new Date(expUnix * 1000).toISOString() };
-}
-
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const origin = request.headers.get("Origin");
@@ -221,8 +163,17 @@ export default {
 
     // Optional invite verification endpoint (0 D1 reads)
     if (url.pathname.endsWith("/validate-invite")) {
-      const check = await verifyInviteToken(String(payload.invite || ""), env);
-      return jsonRes({ ok: check.valid, ...check }, check.valid ? 200 : 400, origin);
+      const check = await verifyInvite(String(payload.invite || ""), env.INVITE_SIGNING_SECRET || "");
+      if (!check.valid) {
+        const status = check.reason === "no_secret" ? 503 : 400;
+        return jsonRes({ ok: false, reason: check.reason }, status, origin);
+      }
+      const c = check.claims;
+      return jsonRes(
+        { ok: true, claims: { discordId: c.discordId, dorsal: c.dorsal, role: c.role, perm: c.perm, expiresAt: new Date(c.exp * 1000).toISOString() } },
+        200,
+        origin
+      );
     }
 
     // Bot honeypot check
@@ -268,9 +219,6 @@ export default {
 
     ipCooldowns.set(clientIp, now);
 
-    const { token, expiresAt } = await createInviteToken(env);
-    const siteOrigin = (env.PUBLIC_SITE_ORIGIN || "https://muntru.me").replace(/\/$/, "");
-    const inviteUrl = `${siteOrigin}/discord/?invite=${encodeURIComponent(token)}`;
 
     const discordBody = {
       username: "Muntrume Onboarding",
@@ -285,7 +233,7 @@ export default {
             { name: "Licencia / iRating", value: licenciaIrating, inline: true },
             { name: "Categoría / Rol", value: categoria, inline: true },
             { name: "Canal objetivo", value: canalObjetivo, inline: true },
-            { name: "Enlace de alta (24h)", value: inviteUrl, inline: false },
+            { name: "Siguiente paso", value: "Aprobar con /alta en Discord (staff)", inline: false },
           ],
           footer: { text: "Muntrume Motorsport · Webhook seguro (0 D1)" },
           timestamp: new Date(now).toISOString(),
@@ -306,8 +254,7 @@ export default {
     return jsonRes(
       {
         ok: true,
-        invite_url: inviteUrl,
-        expires_at: expiresAt,
+        queued: true,
         categoria,
         canal_objetivo: canalObjetivo,
       },
