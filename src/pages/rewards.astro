@@ -195,7 +195,7 @@ const canonical = "https://muntru.me/rewards/";
       return `<article class="rw-mission-card ${done ? "is-done" : ""}" data-mid="${esc(m.id)}">
         <div class="rw-m-top">
           <span class="rw-pts-badge">+${Number(m.points)} pts</span>
-          ${done ? `<span class="rw-done-tag">Completada ✓</span>` : `<span class="rw-group-tag">${m.group === "social" ? "Comunidad" : m.group === "daily" ? "Diario" : "Ecosistema"}</span>`}
+          ${done ? `<span class="rw-done-tag">Completada </span>` : `<span class="rw-group-tag">${m.group === "social" ? "Comunidad" : m.group === "daily" ? "Diario" : "Ecosistema"}</span>`}
         </div>
         <h3>${esc(m.title)}</h3>
         <p>${esc(m.desc)}</p>
@@ -203,7 +203,7 @@ const canonical = "https://muntru.me/rewards/";
         <div class="rw-m-actions">
           ${m.url ? `<a href="${esc(m.url)}" ${isExt ? 'target="_blank" rel="noopener noreferrer"' : ""} class="rw-btn rw-btn-ghost rw-btn-sm">Abrir ${isExt ? "↗" : "→"}</a>` : ""}
           ${done
-            ? `<button type="button" class="rw-btn rw-btn-done rw-btn-sm" disabled>${m.repeatableDaily ? "Hecho hoy ✓" : "Reclamada ✓"}</button>`
+            ? `<button type="button" class="rw-btn rw-btn-done rw-btn-sm" disabled>${m.repeatableDaily ? "Hecho hoy " : "Reclamada "}</button>`
             : `<button type="button" class="rw-btn rw-btn-primary rw-btn-sm" data-claim-id="${esc(m.id)}">Reclamar +${Number(m.points)}</button>`
           }
         </div>

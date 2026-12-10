@@ -1379,7 +1379,7 @@ const appVersion = desktopPkg.version;
                   headers: { 'Content-Type': 'application/json' },
                   body: JSON.stringify({ action: 'launch-overlay' }),
                 })
-                  .then(() => { bridgeTxt.textContent = '✓ HUD 60Hz Lanzado en iRacing'; })
+                  .then(() => { bridgeTxt.textContent = 'HUD 60Hz Lanzado en iRacing'; })
                   .catch(() => {});
               });
             }

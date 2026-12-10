@@ -112,7 +112,7 @@ const gallerySchema = {
             aria-label="Cerrar visor"
             class="w-8 h-8 rounded-lg bg-[var(--r-bg-2)] border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[var(--r-text)] flex items-center justify-center font-bold cursor-pointer"
           >
-            ✕
+            <svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M18 6 6 18M6 6l12 12"/></svg>
           </button>
         </div>
       </div>
@@ -154,7 +154,7 @@ const gallerySchema = {
   <!-- Takedown Request Modal (Prompt 174) -->
   <div id="glTakedownModal" style="position:fixed;inset:0;z-index:220;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.86);backdrop-filter:blur(6px);padding:16px;">
     <div class="w-full max-w-md rounded-2xl border border-white/15 bg-[#0d1117] text-white p-6 shadow-2xl relative">
-      <button type="button" id="glTdClose" aria-label="Cerrar" style="position:absolute;top:14px;right:14px;" class="w-8 h-8 rounded-lg border border-white/15 text-white/70 hover:text-white cursor-pointer">✕</button>
+      <button type="button" id="glTdClose" aria-label="Cerrar" style="position:absolute;top:14px;right:14px;" class="w-8 h-8 rounded-lg border border-white/15 text-white/70 hover:text-white cursor-pointer"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       <span class="text-[10.5px] font-mono uppercase tracking-widest text-rose-400">Derechos de Autor · Takedown</span>
       <h3 class="text-lg font-extrabold font-display mt-1">Solicitar retirada de imagen</h3>
 
@@ -390,7 +390,7 @@ const gallerySchema = {
         <img src="${p.imageUrl}" alt="${p.title}" width="640" height="360" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="if(!this.dataset.proxied){this.dataset.proxied='1';this.src='https://api.muntru.me/api/media/proxy?url='+encodeURIComponent(this.getAttribute('src')||'');}else{this.closest('article')?.remove();}" class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105" style="filter: contrast(1.04) saturate(1.06);${cropStyle}" />
         <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(to top, rgba(9,11,15,0.88) 0%, transparent 55%);"></div>
         <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded bg-black/80 border border-white/15 text-[var(--r-accent)] text-[10px] font-mono font-bold uppercase">${p.category}</span>
-        <span class="absolute bottom-2.5 left-2.5 text-[10px] font-mono text-white/85">📸 ${p.authorName}</span>
+        <span class="absolute bottom-2.5 left-2.5 text-[10px] font-mono text-white/85">${p.authorName}</span>
         <span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded bg-black/80 border border-white/15 text-[10px] font-mono text-white/90 opacity-0 group-hover:opacity-100 transition-opacity">Ampliar HD ⤢</span>
       </button>
       <div class="p-3.5 space-y-1">

@@ -283,8 +283,8 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
         </div>
         <div class="cal-head-meta">
           <span id="calCount" class="cal-count">{cleanSeries.length} series</span>
-          <a href="#calPastResources" id="calHemerotecaLink" class="r-link" style="color:#fbbf24;font-weight:700;">📚 Hemeroteca / Temporadas anteriores</a>
-          <a href="/calendar/content/" class="r-link" style="color:var(--r-accent,#00e699);font-weight:700;">📦 Mi Contenido (Coches &amp; Circuitos) →</a>
+          <a href="#calPastResources" id="calHemerotecaLink" class="r-link" style="color:#fbbf24;font-weight:700;"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg> Hemeroteca / Temporadas anteriores</a>
+          <a href="/calendar/content/" class="r-link" style="color:var(--r-accent,#00e699);font-weight:700;"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg> Mi Contenido (Coches &amp; Circuitos) →</a>
           <a href="/calendar/special-events/" class="r-link">Special Events 2026 →</a>
           <a href="/garage/" class="r-link">Ir al Garage →</a>
         </div>
@@ -302,7 +302,7 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
             </label>
             <span id="calArchiveBadge" class="cal-archive-badge" hidden>Archivo · Temporada pasada</span>
             <button type="button" class="cal-chip" id="btnFavFilter" aria-pressed="false">★ Favoritas</button>
-            <button type="button" class="cal-chip is-on" id="btnPlannerToggle" aria-expanded="true">🛒 Planificador &amp; Compras</button>
+            <button type="button" class="cal-chip is-on" id="btnPlannerToggle" aria-expanded="true"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.4a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L22 7H6"/></svg> Planificador &amp; Compras</button>
             <button type="button" class="cal-chip" id="btnReset">↺ Reset</button>
           </div>
 
@@ -352,14 +352,14 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
       <section id="calPlannerPanel" class="mb-6 rounded-2xl border border-[var(--r-line)] bg-[var(--r-surface)] p-5 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--r-line)]">
           <div>
-            <p class="text-[11px] font-mono uppercase tracking-widest text-[var(--r-accent)] font-bold">🛒 Planificador Inteligente · Volume Discounts + IVA</p>
+            <p class="text-[11px] font-mono uppercase tracking-widest text-[var(--r-accent)] font-bold"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.4a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L22 7H6"/></svg> Planificador Inteligente · Volume Discounts + IVA</p>
             <h2 class="text-xl font-extrabold text-[var(--r-text)] font-display">Qué comprar y qué podrás correr</h2>
           </div>
           <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
-            <button type="button" id="plannerMarkBaseBtn" class="h-8 px-2.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-[var(--r-accent)] hover:bg-emerald-500/20 font-bold cursor-pointer transition" title="Marca automáticamente circuitos y coches gratuitos incluidos en la suscripción base de iRacing">✔ Base Gratis iRacing</button>
-            <button type="button" id="plannerDetectMmtBtn" class="h-8 px-2.5 rounded-lg border border-[var(--r-line)] bg-[var(--r-bg)] hover:border-[var(--r-accent)] text-[var(--r-text)] cursor-pointer transition" title="Comprueba si MMT Sync está abierto localmente">⚡ Detectar MMT Sync</button>
+            <button type="button" id="plannerMarkBaseBtn" class="h-8 px-2.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-[var(--r-accent)] hover:bg-emerald-500/20 font-bold cursor-pointer transition" title="Marca automáticamente circuitos y coches gratuitos incluidos en la suscripción base de iRacing"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M20 6 9 17l-5-5"/></svg> Base Gratis iRacing</button>
+            <button type="button" id="plannerDetectMmtBtn" class="h-8 px-2.5 rounded-lg border border-[var(--r-line)] bg-[var(--r-bg)] hover:border-[var(--r-accent)] text-[var(--r-text)] cursor-pointer transition" title="Comprueba si MMT Sync está abierto localmente"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg> Detectar MMT Sync</button>
             <label class="flex items-center gap-1.5 text-[var(--r-muted)]">
-              <span>🌍</span>
+              <span><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg></span>
               <select id="plannerTaxSelect" class="h-8 rounded-lg border border-[var(--r-line)] bg-[var(--r-bg)] px-2 text-xs text-[var(--r-text)]">
                 {TAX_PROFILES.map((tp) => (
                   <option value={tp.id}>{tp.label}</option>
@@ -368,10 +368,10 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
             </label>
             <label class="flex items-center gap-1 text-[var(--r-muted)]" title="40+ piezas en propiedad = 20% dto. permanente">
               <input id="plannerClub40" type="checkbox" class="accent-[#00e699]" />
-              <span>🏆 Club 40</span>
+              <span><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg> Club 40</span>
             </label>
             <label class="flex items-center gap-1 text-[var(--r-muted)]">
-              <span>💳 $</span>
+              <span><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg> $</span>
               <input id="plannerCreditsInput" type="number" min="0" max="40" step="1" value="0" class="w-12 h-8 rounded-lg border border-[var(--r-line)] bg-[var(--r-bg)] px-1.5 text-xs text-[var(--r-text)]" />
             </label>
           </div>
@@ -382,7 +382,7 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
           <div class="lg:col-span-2 space-y-4">
             <div id="plannerPlayableBox" class="p-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/[0.06] space-y-1.5 font-mono text-xs">
               <div class="flex items-center justify-between gap-2">
-                <strong class="text-[var(--r-accent)]">🏁 Qué podrás correr con tu contenido + carrito</strong>
+                <strong class="text-[var(--r-accent)]"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M4 22V4M4 4h14l-2 4 2 4H4"/></svg> Qué podrás correr con tu contenido + carrito</strong>
                 <span id="plannerPlayableCount" class="text-[var(--r-accent)] font-bold">0 series esta semana</span>
               </div>
               <div id="plannerPlayableList" class="flex flex-wrap gap-1.5 text-[11px]"></div>
@@ -390,7 +390,7 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
 
             <div class="p-3.5 rounded-xl border border-[var(--r-line)] bg-[var(--r-bg)] space-y-2.5">
               <div class="flex items-center justify-between text-xs font-mono">
-                <strong class="text-[var(--r-text)]">📅 Cobertura 12 Semanas (8/12 = Credits)</strong>
+                <strong class="text-[var(--r-text)]"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> Cobertura 12 Semanas (8/12 = Credits)</strong>
                 <span id="plannerWeeksCovered" class="text-[var(--r-accent)] font-bold">0/12 semanas</span>
               </div>
               <div id="plannerMatrix" class="grid grid-cols-6 sm:grid-cols-12 gap-1.5 font-mono text-[10px]"></div>
@@ -400,7 +400,7 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
             <div class="p-3.5 rounded-xl border border-[var(--r-line)] bg-[var(--r-bg)] space-y-2.5 font-mono text-xs">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <strong class="text-[var(--r-text)]">✓ Mis Circuitos Comprados (<span id="plannerOwnedCount">0</span>)</strong>
+                  <strong class="text-[var(--r-text)]"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M20 6 9 17l-5-5"/></svg> Mis Circuitos Comprados (<span id="plannerOwnedCount">0</span>)</strong>
                   <p class="text-[10px] text-[var(--r-muted)] mt-0.5">Agrega circuitos que ya tienes o pulsa <strong>×</strong> para quitar alguno marcado sin querer (los gratuitos base siempre están incluidos).</p>
                 </div>
                 <div class="flex items-center gap-1.5">
@@ -425,7 +425,7 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
             <div class="space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
                 <div>
-                  <strong class="text-[var(--r-text)]">🏁 Circuitos Más Recomendables ($14.95)</strong>
+                  <strong class="text-[var(--r-text)]"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M4 22V4M4 4h14l-2 4 2 4H4"/></svg> Circuitos Más Recomendables ($14.95)</strong>
                   <p id="plannerRoiMode" class="text-[10px] text-[var(--r-muted)] mt-0.5">Historial 2026 S3 + S4 · Special Events</p>
                 </div>
                 <div class="flex items-center gap-1.5">
@@ -451,7 +451,7 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
 
             <div class="space-y-2 pt-2 border-t border-[var(--r-line)]/50">
               <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-                <strong class="text-[var(--r-text)]">🏎 Top Coches Recomendados ($11.95)</strong>
+                <strong class="text-[var(--r-text)]"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M5 17h14M3 13l2-5h14l2 5v4H3z"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg> Top Coches Recomendados ($11.95)</strong>
                 <div class="flex flex-wrap items-center gap-1.5">
                   <select id="plannerCarSort" aria-label="Ordenar coches recomendados" class="px-2 py-1 rounded-lg border border-[var(--r-line)] bg-[var(--r-bg)] text-[11px] text-[var(--r-text)]">
                     <option value="bop">Mejor BoP / Consenso Reddit</option>
@@ -550,7 +550,7 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
                               title={w.syncNote}
                               style="margin-left:5px;padding:1px 5px;border-radius:999px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.4);color:#34d399;font-size:9px;font-weight:700;vertical-align:middle;"
                             >
-                              ✓ Definitivo W3
+                              <svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M20 6 9 17l-5-5"/></svg> Definitivo W3
                             </span>
                           )}
                         </span>
@@ -1181,7 +1181,7 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
             }
           } catch {}
         }
-        if (bopRefreshBtn) bopRefreshBtn.textContent = "⏳...";
+        if (bopRefreshBtn) bopRefreshBtn.textContent = "...";
         try {
           const url = forceRefresh ? `/data/reddit-bop-2027s1.json?t=${Date.now()}` : "/data/reddit-bop-2027s1.json";
           const res = await fetch(url);
@@ -1318,20 +1318,20 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
         }
       });
       detectMmtBtn?.addEventListener("click", async () => {
-        detectMmtBtn.textContent = "⏳ Detectando...";
+        detectMmtBtn.textContent = "Detectando...";
         try {
           const res = await fetch("http://127.0.0.1:38421/ping");
           const data = await res.json();
           if (data && data.status === "ready") {
-            detectMmtBtn.textContent = `✅ MMT Sync v${data.version || ""} activo`;
+            detectMmtBtn.textContent = `MMT Sync v${data.version || ""} activo`;
             BASE_FREE_TRACKS.forEach((t) => owned.add(t));
             localStorage.setItem(OWNED_KEY, JSON.stringify(Array.from(owned)));
             renderPlanner();
             return;
           }
         } catch { /* ignore */ }
-        detectMmtBtn.textContent = "⚠ Abre MMT Sync para detectar";
-        setTimeout(() => { detectMmtBtn.textContent = "⚡ Detectar MMT Sync"; }, 3000);
+        detectMmtBtn.textContent = "Abre MMT Sync para detectar";
+        setTimeout(() => { detectMmtBtn.textContent = "Detectar MMT Sync"; }, 3000);
       });
 
       toggleBtn.addEventListener("click", () => {
@@ -1451,7 +1451,7 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
 
         const coveredCount = weekCoverage.filter(Boolean).length;
         if (weeksCoveredEl) {
-          weeksCoveredEl.textContent = `${coveredCount}/12 semanas ${coveredCount >= 8 ? "✓ Participation Credits OK" : `(faltan ${8 - coveredCount} para 8/12)`}`;
+          weeksCoveredEl.textContent = `${coveredCount}/12 semanas ${coveredCount >= 8 ? "Participation Credits OK" : `(faltan ${8 - coveredCount} para 8/12)`}`;
         }
         if (matrixEl) {
           matrixEl.innerHTML = weekCoverage
@@ -1532,7 +1532,7 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
           const scopeLabel = effectiveScope === "ROAD" ? "Road (Sports Car + Formula)" : effectiveScope === "ALL" ? "Todas las disciplinas" : effectiveScope;
           roiModeEl.textContent = hasSelectedNeeds
             ? `Priorizando tus series 2027S1 + consenso r/iRacing (${scopeLabel})`
-            : `📈 Consenso r/iRacing + 2027S1 + Special Events (${scopeLabel})`;
+            : `Consenso r/iRacing + 2027S1 + Special Events (${scopeLabel})`;
         }
 
         if (roiListEl) {
@@ -1547,10 +1547,10 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
               parts.push(`27S1: ${item.s4Series} series`);
               if (item.communityRank) parts.push(`<span class="text-emerald-500 font-bold">r/iRacing Top #${item.communityRank}</span>`);
               const evBadge = item.specialEvents.length > 0
-                ? `<div class="text-[10px] text-amber-600 dark:text-amber-300 font-bold truncate mt-0.5">🏆 ${item.specialEvents.slice(0, 2).join(" · ")}</div>`
+                ? `<div class="text-[10px] text-amber-600 dark:text-amber-300 font-bold truncate mt-0.5">${item.specialEvents.slice(0, 2).join(" · ")}</div>`
                 : "";
               const noteBadge = item.note
-                ? `<div class="text-[10px] text-sky-500 dark:text-sky-300 truncate mt-0.5">ℹ ${item.note}</div>`
+                ? `<div class="text-[10px] text-sky-500 dark:text-sky-300 truncate mt-0.5">${item.note}</div>`
                 : "";
               const flagSvg = renderTrackFlagSvg(item.track);
               return `
@@ -1714,9 +1714,9 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
         }
         if (playableListEl) {
           playableListEl.innerHTML = playableSeries.length === 0
-            ? `<span class="text-[var(--r-muted)]">Pulsa "✔ Base Gratis iRacing" o añade 1 coche y 1 circuito al carrito para ver qué series puedes correr.</span>`
+            ? `<span class="text-[var(--r-muted)]">Pulsa "Base Gratis iRacing" o añade 1 coche y 1 circuito al carrito para ver qué series puedes correr.</span>`
             : playableSeries.slice(0, 8).map((s) =>
-                `<span class="px-2 py-1 rounded-lg border border-emerald-500/35 bg-emerald-500/10 text-[var(--r-text)] font-semibold">✓ ${s.name} (${s.weeksReady}/12 sem.)</span>`
+                `<span class="px-2 py-1 rounded-lg border border-emerald-500/35 bg-emerald-500/10 text-[var(--r-text)] font-semibold">${s.name} (${s.weeksReady}/12 sem.)</span>`
               ).join("");
         }
         if (cartItemsEl) {
@@ -1725,13 +1725,13 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
           } else {
             const trackRows = Array.from(cart).map((t) => `
               <div class="flex items-center justify-between gap-2 py-1 border-b border-[var(--r-line)]/40">
-                <span class="truncate text-[var(--r-text)]">🏁 ${t}</span>
+                <span class="truncate text-[var(--r-text)]">${t}</span>
                 <span class="text-[var(--r-muted)] shrink-0">$14.95</span>
               </div>
             `);
             const carRows = Array.from(cartCars).map((c) => `
               <div class="flex items-center justify-between gap-2 py-1 border-b border-[var(--r-line)]/40">
-                <span class="truncate text-[var(--r-text)]">🏎 ${c}</span>
+                <span class="truncate text-[var(--r-text)]">${c}</span>
                 <span class="text-[var(--r-muted)] shrink-0">$11.95</span>
               </div>
             `);

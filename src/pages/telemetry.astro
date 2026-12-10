@@ -33,7 +33,7 @@ import Layout from "../layouts/Layout.astro";
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;">
         <!-- Calculadora de Combustible & Stints -->
         <article style="padding:18px;border-radius:14px;border:1px solid var(--r-line);background:var(--r-surface);display:grid;gap:12px;">
-          <h2 class="r-h3" style="margin:0;">⛽ Calculadora de Combustible &amp; Stints</h2>
+          <h2 class="r-h3" style="margin:0;"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M3 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18M3 22h12M3 10h12M15 8l3 3v7a2 2 0 0 0 4 0V8l-3-3"/></svg> Calculadora de Combustible &amp; Stints</h2>
           <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
             <label style="display:grid;gap:4px;font-size:12px;color:var(--r-muted);">
               <span>Duración carrera (min)</span>
@@ -65,7 +65,7 @@ import Layout from "../layouts/Layout.astro";
 
         <!-- Comparador BoP & Cobertura 2027S1 desde JSON estático -->
         <article style="padding:18px;border-radius:14px;border:1px solid var(--r-line);background:var(--r-surface);display:grid;gap:12px;align-content:start;">
-          <h2 class="r-h3" style="margin:0;">📊 Comparador Rápido de Coches (2027S1 + BoP)</h2>
+          <h2 class="r-h3" style="margin:0;"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M3 3v18h18M8 17V11M13 17V7M18 17v-4"/></svg> Comparador Rápido de Coches (2027S1 + BoP)</h2>
           <p style="margin:0;font-size:12.5px;color:var(--r-muted);">Datos cargados desde <code>/data/reddit-bop-2027s1.json</code> (caché borde, 0 D1).</p>
           <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
             <select id="telCarA" style="padding:8px 10px;border-radius:8px;border:1px solid var(--r-line);background:var(--r-bg);color:var(--r-text);font-size:12.5px;"></select>

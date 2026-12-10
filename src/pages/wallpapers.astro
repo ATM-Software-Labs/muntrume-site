@@ -172,17 +172,17 @@ const pageSchema = {
       <!-- MULTI-MONITOR ZERO-DELAY SYNC GUIDE + QUICK DOWNLOAD -->
       <div class="rounded-lg border border-emerald-500/30 bg-[var(--r-surface)] px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3 font-mono text-xs">
         <div class="space-y-1">
-          <p class="text-[var(--r-accent)] font-bold">⚡ Sincronización Exacta Multi-Monitor Windows (0 ms de desfase · Sin Admin HKCU)</p>
+          <p class="text-[var(--r-accent)] font-bold"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg> Sincronización Exacta Multi-Monitor Windows (0 ms de desfase · Sin Admin HKCU)</p>
           <p class="text-[11px] text-[var(--r-muted)] leading-relaxed">
             El modo <em>Presentación</em> nativo de Windows cambia cada monitor por separado con desfase. Nuestro script <code class="text-[var(--r-accent)] font-semibold">Sincronizar_Monitores_<span class="wp-sec-lbl">20s</span>.bat</code> usa <code class="text-[var(--r-text)]">SystemParametersInfo</code> (<code class="text-[var(--r-text)]">user32.dll</code>) en segundo plano (&lt; 5 MB RAM) con <code class="text-[var(--r-text)]">JPEGImportQuality = 100</code> para aplicar la misma imagen 4K simultáneamente en todas las pantallas.
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2 shrink-0">
           <button type="button" id="wpDownloadSyncBatBtn" class="px-3 py-1.5 rounded bg-emerald-500 hover:bg-emerald-400 text-[#04130d] font-extrabold text-[11px] transition cursor-pointer">
-            ⬇ Sincronizar_Monitores_<span class="wp-sec-lbl">20s</span>.bat
+            <svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M12 3v14M6 11l6 6 6-6M5 21h14"/></svg> Sincronizar_Monitores_<span class="wp-sec-lbl">20s</span>.bat
           </button>
           <button type="button" id="wpDownloadStopBatBtn" class="px-3 py-1.5 rounded border border-[var(--r-line)] hover:border-rose-500/60 text-[var(--r-text)] hover:text-rose-500 font-bold text-[11px] transition cursor-pointer">
-            ⏹ Detener_Sync_Wallpapers.bat
+            <svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><rect x="6" y="6" width="12" height="12" rx="1"/></svg> Detener_Sync_Wallpapers.bat
           </button>
         </div>
       </div>
@@ -197,7 +197,7 @@ const pageSchema = {
             <p class="font-mono text-[10px] uppercase tracking-wider text-[var(--r-muted)]">{group.carCount} {group.carCount === 1 ? "coche" : "coches"} · Serie oficial iRacing</p>
             <div class="flex flex-wrap gap-1.5 font-mono text-[11px]">
               <button type="button" data-pack-download={group.id} class="px-2.5 py-1 rounded bg-emerald-500 text-[#04130d] font-extrabold cursor-pointer">.ZIP</button>
-              <button type="button" data-pack-slideshow={group.id} class="px-2.5 py-1 rounded border border-emerald-500/40 text-[var(--r-accent)] font-bold cursor-pointer">▶ Slideshow</button>
+              <button type="button" data-pack-slideshow={group.id} class="px-2.5 py-1 rounded border border-emerald-500/40 text-[var(--r-accent)] font-bold cursor-pointer"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M7 4v16l13-8z"/></svg> Slideshow</button>
               <button type="button" data-pack-filter={group.id} class="px-2.5 py-1 rounded border border-[var(--r-line)] text-[var(--r-text)] cursor-pointer">Ver aquí</button>
             </div>
           </div>
@@ -229,7 +229,7 @@ const pageSchema = {
                     .ZIP (.JPG)
                   </button>
                   <button type="button" data-pack-slideshow={pack.id} class="px-2 py-1.5 rounded border border-emerald-500/40 bg-emerald-500/10 text-[var(--r-accent)] font-bold cursor-pointer" title="Previsualizar Slideshow">
-                    ▶
+                    <svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M7 4v16l13-8z"/></svg>
                   </button>
                   <button type="button" data-pack-filter={pack.id} class="px-2.5 py-1.5 rounded border border-[var(--r-line)] text-[var(--r-text)] cursor-pointer">
                     Ver
@@ -259,7 +259,7 @@ const pageSchema = {
                   Descargar Álbum .ZIP (.JPG)
                 </button>
                 <button type="button" data-pack-slideshow={`album-${alb.slug}`} class="px-3 py-2 rounded border border-emerald-500/40 bg-emerald-500/10 text-[var(--r-accent)] font-bold text-xs cursor-pointer" title="Previsualizar Slideshow">
-                  ▶
+                  <svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M7 4v16l13-8z"/></svg>
                 </button>
               </div>
             </div>
@@ -346,12 +346,12 @@ const pageSchema = {
           <div class="flex items-center gap-2 shrink-0 text-xs">
             <button type="button" id="wpSlidePrev" class="px-2 py-1 rounded border border-white/15 hover:border-emerald-400 cursor-pointer" style="color:#e2e8f0;" aria-label="Anterior">‹</button>
             <button type="button" id="wpSlideToggle" class="px-2.5 py-1 rounded border border-emerald-500/45 bg-emerald-500/15 font-bold cursor-pointer" style="color:#34d399;">
-              ▶ Slideshow (<span class="wp-sec-lbl">20s</span>)
+              <svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M7 4v16l13-8z"/></svg> Slideshow (<span class="wp-sec-lbl">20s</span>)
             </button>
             <button type="button" id="wpSlideNext" class="px-2 py-1 rounded border border-white/15 hover:border-emerald-400 cursor-pointer" style="color:#e2e8f0;" aria-label="Siguiente">›</button>
             <span id="wpSlideCounter" class="text-[11px] tabular-nums px-1" style="color:#94a3b8;">1/1</span>
             <button type="button" id="wpModalCopyLink" class="px-2.5 py-1 rounded border border-white/15 hover:border-emerald-400 cursor-pointer" style="color:#e2e8f0;" data-copy-url="" title="Copiar enlace directo a este wallpaper">Copiar enlace</button>
-            <button type="button" id="wpModalClose" class="px-2.5 py-1 rounded border border-white/15 hover:border-rose-400 cursor-pointer" style="color:#e2e8f0;">Cerrar ✕</button>
+            <button type="button" id="wpModalClose" class="px-2.5 py-1 rounded border border-white/15 hover:border-rose-400 cursor-pointer" style="color:#e2e8f0;">Cerrar <svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
           </div>
         </div>
         <div class="relative w-full aspect-video max-h-[68vh] bg-[#05070b] overflow-hidden flex items-center justify-center">
@@ -397,7 +397,7 @@ const pageSchema = {
             <h3 class="text-sm font-extrabold text-white">Subir / Sugerir Wallpaper</h3>
             <p class="text-[10px] text-slate-400">Solo capturas en pista (mín. 1920×1080 · JPG, PNG o WebP)</p>
           </div>
-          <button type="button" id="wpSubmitClose" class="px-2.5 py-1 rounded border border-white/15 text-xs text-slate-300 hover:text-white cursor-pointer">Cerrar ✕</button>
+          <button type="button" id="wpSubmitClose" class="px-2.5 py-1 rounded border border-white/15 text-xs text-slate-300 hover:text-white cursor-pointer">Cerrar <svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </div>
         <form id="wpSubmitForm" class="p-4 space-y-3 text-xs">
           <div class="grid grid-cols-2 gap-1.5 p-1 rounded-lg bg-[#090b0f] border border-white/10">
@@ -774,7 +774,7 @@ const pageSchema = {
         slideTimer = null;
       }
       if (slideToggleBtn) {
-        slideToggleBtn.innerHTML = `▶ Slideshow (<span class="wp-sec-lbl">${slideshowSec}s</span>)`;
+        slideToggleBtn.innerHTML = `<svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M7 4v16l13-8z"/></svg> Slideshow (<span class="wp-sec-lbl">${slideshowSec}s</span>)`;
       }
       if (slideProgress) {
         slideProgress.style.transition = "none";
@@ -849,7 +849,7 @@ const pageSchema = {
       if (!slideItems.length) return;
       slidePlaying = true;
       if (slideToggleBtn) {
-        slideToggleBtn.innerHTML = `⏸ Pausar (<span class="wp-sec-lbl">${slideshowSec}s</span>)`;
+        slideToggleBtn.innerHTML = `<svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M8 5v14M16 5v14"/></svg> Pausar (<span class="wp-sec-lbl">${slideshowSec}s</span>)`;
       }
       showSlideAt(slideIndex, true);
       scheduleNextSlide();

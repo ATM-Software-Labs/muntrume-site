@@ -38,7 +38,7 @@ const canonical = "https://muntru.me/discord/";
                   <a class="dc-card" href={`/discord/${ch.slug}/`}>
                     <div class="dc-card__top">
                       <span class="dc-chan-name">
-                        <span class="dc-prefix" aria-hidden="true">{ch.type === "voice" ? "🔊" : "#"}</span>
+                        <span class="dc-prefix" aria-hidden="true">{ch.type === "voice" ? <Fragment set:html={"<svg class=\"mmt-ico\" viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" style=\"display:inline-block;vertical-align:-0.125em\"><path d=\"M11 5 6 9H2v6h4l5 4z\"/><path d=\"M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14\"/></svg>"} /> : "#"}</span>
                         <strong>{ch.name}</strong>
                       </span>
                       <span class="dc-badge">{ch.type === "voice" ? "VOZ" : "TEXTO"}</span>
@@ -87,7 +87,7 @@ const canonical = "https://muntru.me/discord/";
             <span>Canal objetivo</span>
             <select id="dcAltaChan">
               {discordData.channels.map((ch) => (
-                <option value={ch.name} selected={ch.slug === "welcome"}>{ch.type === "voice" ? `🔊 ${ch.name}` : `#${ch.name}`}</option>
+                <option value={ch.name} selected={ch.slug === "welcome"}>{ch.type === "voice" ? `${ch.name}` : `#${ch.name}`}</option>
               ))}
             </select>
           </label>

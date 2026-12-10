@@ -413,7 +413,8 @@ import Layout from "../layouts/Layout.astro";
         try {
           await navigator.clipboard.writeText(name);
           const prev = btn.textContent;
-          btn.textContent = `✓ ${name}`;
+          btn.textContent = `${name}`;
+          btn.insertAdjacentHTML("afterbegin", '<svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em;margin-right:.35em"><path d="M20 6 9 17l-5-5"/></svg>');
           setTimeout(() => { btn.textContent = prev || name; }, 1800);
         } catch {}
       });

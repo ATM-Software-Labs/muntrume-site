@@ -119,7 +119,7 @@ const pageDescription = "Official Muntrume Motorsport (MMT) race dispatches, iRa
                     <span class="text-[var(--r-muted)] text-xs">Temporada 2026 Season 4</span>
                   </div>
                   <h3 class="text-2xl sm:text-3xl font-extrabold text-[var(--r-text)] tracking-tight mb-2 group-hover:text-[var(--r-accent)] transition-colors leading-tight">
-                    🏁 Despacho Oficial 24H Le Mans 26S4: Setup Valkyrie GTP y Telemetría de Mulsanne
+                    <svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M4 22V4M4 4h14l-2 4 2 4H4"/></svg> Despacho Oficial 24H Le Mans 26S4: Setup Valkyrie GTP y Telemetría de Mulsanne
                   </h3>
                   <p class="text-[var(--r-muted)] text-xs sm:text-sm line-clamp-2 mb-4 max-w-3xl leading-relaxed">
                     Análisis de telemetría a 60 Hz para prototipos GTP en Les Hunaudières. Calibración de alerón a 4.5° y gestión de consumo de 3.42 L/vuelta.
@@ -144,7 +144,7 @@ const pageDescription = "Official Muntrume Motorsport (MMT) race dispatches, iRa
                       <span class="text-[var(--r-muted)]">GT3 Endurance</span>
                     </div>
                     <h3 class="font-bold text-[var(--r-text)] text-sm sm:text-base line-clamp-2 mb-2 group-hover:text-[var(--r-accent)] transition-colors">
-                      🛠️ Calibración de Amortiguadores para Eau Rouge &amp; Raidillon en GT3
+                      <svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg> Calibración de Amortiguadores para Eau Rouge &amp; Raidillon en GT3
                     </h3>
                     <p class="text-[var(--r-muted)] text-xs line-clamp-2 leading-relaxed">
                       Actualización del setup para Ferrari 296 y Porsche 992 GT3 R en Spa-Francorchamps con control de balance en compresión rápida.
@@ -718,14 +718,14 @@ const pageDescription = "Official Muntrume Motorsport (MMT) race dispatches, iRa
           if (!r.ok || !d.success) throw new Error(d.error || "No se pudo completar la suscripción.");
           if (msg) {
             msg.className = "text-xs font-mono p-2.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-[var(--r-accent)] font-bold";
-            msg.textContent = "✓ " + (d.message || "¡Suscripción confirmada!");
+            msg.textContent = "" + (d.message || "¡Suscripción confirmada!");
           }
           form.reset();
           form.querySelectorAll('input[name="nlTopic"]').forEach(function (el) { el.checked = true; });
         } catch (err) {
           if (msg) {
             msg.className = "text-xs font-mono p-2.5 rounded-lg border border-rose-500/40 bg-rose-500/10 text-rose-500 font-bold";
-            msg.textContent = "✕ " + (err.message || "Error de conexión.");
+            msg.textContent = "" + (err.message || "Error de conexión.");
           }
         } finally {
           if (btn) btn.disabled = false;

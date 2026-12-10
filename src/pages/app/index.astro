@@ -74,7 +74,7 @@ const appSchema = {
       <p class="r-lead" data-i18n="app.lead">La aplicación de escritorio oficial de Muntrume Motorsport. Sincroniza los setups de carrera, clasificación y lluvia en tus carpetas de iRacing y muestra en pista barras en directo de acelerador, freno, dirección, marcha y velocidad.</p>
       <div class="app-cta">
         <button type="button" id="btnLaunchOverlaysWeb" class="r-btn r-btn--primary">Lanzar Overlays en iRacing</button>
-        <a class="r-btn app-btn" href="/app/mobile/">📱 Web App Móvil (iPhone / Android)</a>
+        <a class="r-btn app-btn" href="/app/mobile/"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg> Web App Móvil (iPhone / Android)</a>
         <button type="button" id="btnInstallPwaWeb" data-mmt-install-pwa class="r-btn app-btn">Instalar como App</button>
         <a id="mmtAppDownloadBtn" class="r-btn app-btn" href="https://api.muntru.me/api/download/latest" target="_blank" rel="noopener noreferrer" data-i18n="app.download">Descargar MMT Sync (.exe)</a>
         <a class="r-btn app-btn" href="/overlay/">Simulador HUD en vivo</a>
@@ -88,7 +88,7 @@ const appSchema = {
         <span class="app-winget-label">Instalación rápida por PowerShell (descarga directa sin aviso SmartScreen):</span>
         <button type="button" class="app-winget-copy" id="copyWingetBtn" title="Copiar comando PowerShell" onclick="navigator.clipboard.writeText('irm https://muntru.me/install.ps1 | iex').then(()=>{const b=this;b.dataset.copied='1';setTimeout(()=>delete b.dataset.copied,2000);})">
           <code>irm https://muntru.me/install.ps1 | iex</code>
-          <span class="app-winget-icon">📋</span>
+          <span class="app-winget-icon"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg></span>
         </button>
       </div>
 
@@ -133,7 +133,7 @@ const appSchema = {
         <div id="compGuardBox" class="app-comp-debrief" style="margin-bottom:14px;display:none;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
             <div>
-              <div class="app-cmd-kicker">🛡 MUNTRUME GUARD · ACCESO Y RECUPERACIÓN DESDE ESTE TELÉFONO</div>
+              <div class="app-cmd-kicker"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> MUNTRUME GUARD · ACCESO Y RECUPERACIÓN DESDE ESTE TELÉFONO</div>
               <strong style="font-size:15px;color:var(--r-text);">Tienes una solicitud pendiente de aprobación</strong>
             </div>
           </div>
@@ -272,7 +272,7 @@ const appSchema = {
               <button type="button" class="r-btn r-btn--sm r-btn--primary" data-fuel-preset="45">45m</button>
               <button type="button" class="r-btn r-btn--sm" data-fuel-preset="60">60m</button>
               <button type="button" class="r-btn r-btn--sm" data-fuel-preset="180">Endurance (3h)</button>
-              <button type="button" id="fuelCopyPlanBtn" class="r-btn r-btn--sm">📋 Copiar plan</button>
+              <button type="button" id="fuelCopyPlanBtn" class="r-btn r-btn--sm"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg> Copiar plan</button>
             </div>
           </div>
 
@@ -422,8 +422,8 @@ const appSchema = {
                 copyBtn.addEventListener("click", function () {
                   if (!lastSummary) return;
                   navigator.clipboard.writeText(lastSummary).then(function () {
-                    copyBtn.textContent = "✓ Plan copiado";
-                    setTimeout(function () { copyBtn.textContent = "📋 Copiar plan"; }, 1800);
+                    copyBtn.textContent = "Plan copiado";
+                    setTimeout(function () { copyBtn.textContent = "Copiar plan"; }, 1800);
                   }).catch(function () {});
                 });
               }
@@ -468,7 +468,7 @@ const appSchema = {
               <option value="wet">Wet (Lluvia)</option>
               <option value="safe">Safe (Seguro)</option>
             </select>
-            <button type="submit" class="r-btn r-btn--primary">📲 Enviar a mi PC (MMT Sync)</button>
+            <button type="submit" class="r-btn r-btn--primary"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M9 12h6M12 9l3 3-3 3"/></svg> Enviar a mi PC (MMT Sync)</button>
           </form>
 
           <div id="compQueueList" class="app-comp-qlist" style="margin-top:14px"></div>
@@ -514,7 +514,7 @@ const appSchema = {
       <div class="app-modal-card" role="dialog" aria-modal="true" aria-labelledby="mmtModalTitle">
         <div class="app-modal-head">
           <h3 id="mmtModalTitle">Instala o abre MMT Sync</h3>
-          <button type="button" id="mmtModalClose" class="app-modal-close" aria-label="Cerrar">✕</button>
+          <button type="button" id="mmtModalClose" class="app-modal-close" aria-label="Cerrar"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </div>
         <p>No hemos detectado MMT Sync abierto en tu PC. Si aún no lo tienes instalado, descarga el instalador oficial para Windows 10/11:</p>
         <div class="app-cta" style="margin-top:8px">
@@ -720,7 +720,7 @@ const appSchema = {
             guardBox.style.display = "block";
             guardList.innerHTML = list.map((item) => {
               const isRec = item.purpose === "recovery";
-              const label = isRec ? "🔑 Recuperación de cuenta / cambio de clave" : "💻 Inicio de sesión en otro dispositivo";
+              const label = isRec ? "Recuperación de cuenta / cambio de clave" : "Inicio de sesión en otro dispositivo";
               const hl = urlApproveId && item.id === urlApproveId ? "border-color:var(--r-accent);" : "";
               return `<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;background:var(--r-surface);border:1px solid var(--r-line);${hl}">
                 <div style="display:flex;align-items:center;gap:12px;">
@@ -731,8 +731,8 @@ const appSchema = {
                   </div>
                 </div>
                 <div style="display:flex;gap:8px;">
-                  <button type="button" data-guard-ok="${item.id}" class="r-btn r-btn--primary" style="padding:7px 14px;font-size:12.5px;">✔ Aprobar</button>
-                  <button type="button" data-guard-deny="${item.id}" class="r-btn app-btn" style="padding:7px 12px;font-size:12.5px;color:#ef4444;border-color:rgba(239,68,68,.4);">✕ Rechazar</button>
+                  <button type="button" data-guard-ok="${item.id}" class="r-btn r-btn--primary" style="padding:7px 14px;font-size:12.5px;">Aprobar</button>
+                  <button type="button" data-guard-deny="${item.id}" class="r-btn app-btn" style="padding:7px 12px;font-size:12.5px;color:#ef4444;border-color:rgba(239,68,68,.4);">Rechazar</button>
                 </div>
               </div>`;
             }).join("");
