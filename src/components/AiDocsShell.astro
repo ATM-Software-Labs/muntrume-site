@@ -28,29 +28,29 @@ const {
   jsonLd = null,
 } = Astro.props;
 
-const canonical = slug ? `https://docs.muntru.me/${slug}/` : "https://docs.muntru.me/";
+const canonical = slug ? `https://muntru.me/ai-docs/${slug}/` : "https://muntru.me/ai-docs/";
 
 const NAV_GROUPS = [
   {
     title: "Primeros pasos",
     items: [
-      { slug: "", href: "https://docs.muntru.me/", label: "Introducción y Arquitectura" },
-      { slug: "modelos", href: "https://docs.muntru.me/modelos/", label: "Motores 1.0, Skills y Slash" },
+      { slug: "", href: "/ai-docs/", label: "Introducción y Arquitectura" },
+      { slug: "modelos", href: "/ai-docs/modelos/", label: "Motores 1.0, Skills y Slash" },
     ],
   },
   {
     title: "Plataforma y Ecosistema",
     items: [
-      { slug: "mmt-sync", href: "https://docs.muntru.me/mmt-sync/", label: "MMT Sync, Overlays & Calendario" },
-      { slug: "artefactos", href: "https://docs.muntru.me/artefactos/", label: "Artifacts Studio y Hosting" },
-      { slug: "seguridad", href: "https://docs.muntru.me/seguridad/", label: "Seguridad, Passkeys y MFA" },
+      { slug: "mmt-sync", href: "/ai-docs/mmt-sync/", label: "MMT Sync, Overlays & Calendario" },
+      { slug: "artefactos", href: "/ai-docs/artefactos/", label: "Artifacts Studio y Hosting" },
+      { slug: "seguridad", href: "/ai-docs/seguridad/", label: "Seguridad, Passkeys y MFA" },
     ],
   },
   {
     title: "Desarrolladores e IAs",
     items: [
-      { slug: "api", href: "https://docs.muntru.me/api/", label: "Referencia API REST & SSE" },
-      { slug: "seo-llms", href: "https://docs.muntru.me/seo-llms/", label: "SEO, LLMs y OpenAPI" },
+      { slug: "api", href: "/ai-docs/api/", label: "Referencia API REST & SSE" },
+      { slug: "seo-llms", href: "/ai-docs/seo-llms/", label: "SEO, LLMs y OpenAPI" },
     ],
   },
 ];
@@ -119,7 +119,7 @@ const fullLd = jsonLd ? (Array.isArray(jsonLd) ? [defaultLd, ...jsonLd] : [defau
         <div class="mdoc-crumb">
           <a href="/">muntru.me</a>
           <span aria-hidden="true">/</span>
-          <a href="https://docs.muntru.me/">docs.muntru.me</a>
+          <a href="/ai-docs/">AI Docs</a>
           {slug && (
             <>
               <span aria-hidden="true">/</span>
@@ -167,11 +167,11 @@ const fullLd = jsonLd ? (Array.isArray(jsonLd) ? [defaultLd, ...jsonLd] : [defau
 
         <div class="mdoc-rail__box">
           <div class="mdoc-rail__title">Especificaciones</div>
-          <a href="https://docs.muntru.me/llms.txt">llms.txt ↗</a>
-          <a href="https://docs.muntru.me/llms-full.txt">llms-full.txt ↗</a>
-          <a href="https://docs.muntru.me/ai-knowledge.json">ai-knowledge.json ↗</a>
-          <a href="https://docs.muntru.me/ai-openapi.json">ai-openapi.json ↗</a>
-          <a href="https://docs.muntru.me/.well-known/ai-plugin.json">ai-plugin.json ↗</a>
+          <a href="/llms.txt">llms.txt ↗</a>
+          <a href="/llms-full.txt">llms-full.txt ↗</a>
+          <a href="/ai-knowledge.json">ai-knowledge.json ↗</a>
+          <a href="/ai-openapi.json">ai-openapi.json ↗</a>
+          <a href="/.well-known/ai-plugin.json">ai-plugin.json ↗</a>
         </div>
       </aside>
     </div>
@@ -179,14 +179,7 @@ const fullLd = jsonLd ? (Array.isArray(jsonLd) ? [defaultLd, ...jsonLd] : [defau
 
   <script is:inline>
     (function () {
-      // Canonical redirect: keep all docs served under docs.muntru.me
-      var host = location.hostname.toLowerCase();
-      if (host === 'muntru.me' || host === 'www.muntru.me' || host === 'ai.muntru.me') {
-        var sub = location.pathname.replace(/^\/(?:ai-docs|docs)\/?/i, '').replace(/\/+$/, '');
-        var dest = 'https://docs.muntru.me/' + (sub ? sub + '/' : '') + location.search + location.hash;
-        location.replace(dest);
-        return;
-      }
+      // AI docs live at muntru.me/ai-docs/ (docs.muntru.me now serves the driver Mega-Guide at /docs/).
 
       var filterInput = document.getElementById('mdocFilterInput');
       if (filterInput) {

@@ -2,6 +2,7 @@
 import Layout from "../../../layouts/Layout.astro";
 import ConfluenceDocsShell from "../../../components/ConfluenceDocsShell.astro";
 import { DOC_MODULES_EN, type EnDocModule } from "../../../data/mmt-docs-modules-en";
+import { linkTo } from "../../../lib/site-links";
 
 export function getStaticPaths() {
   return DOC_MODULES_EN.map((mod) => ({
@@ -16,13 +17,17 @@ interface Props {
 
 const { mod } = Astro.props;
 const pageTitle = `Module ${mod.number}: ${mod.title} · MMT Docs (EN)`;
-const canonical = `https://docs.muntru.me/en/${mod.slug}/`;
+const DOCS_ORIGIN = "https://docs.muntru.me";
+const toDocs = (p: string) => DOCS_ORIGIN + p.replace(/^\/docs/, "");
+const canonical = toDocs(linkTo.doc(mod.slug, "en"));
+const alternates = { es: toDocs(linkTo.doc(mod.slug)), en: canonical };
 ---
 
 <Layout
   title={pageTitle}
   description={mod.description}
   canonical={canonical}
+  alternates={alternates}
   ogImage="https://muntru.me/og/default.png"
   ogLocale="en_US"
 >

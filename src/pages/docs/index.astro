@@ -3,13 +3,17 @@ import Layout from "../../layouts/Layout.astro";
 import ConfluenceDocsShell from "../../components/ConfluenceDocsShell.astro";
 import { DOC_MODULES } from "../../data/mmt-docs-modules";
 
+import { linkTo } from "../../lib/site-links";
+
 const activeModule = DOC_MODULES[0];
+const DOCS_ORIGIN = "https://docs.muntru.me";
 ---
 
 <Layout
   title="MMT Docs · Megaguía Completa para Pilotos (0 → Endurance) · Muntrume Motorsport"
   description="Megaguía en Español estilo Confluence de Muntrume Motorsport: 8 módulos paso a paso desde tu cuenta de iRacing y calibración hasta correr una resistencia 24h en equipo."
-  canonical="https://docs.muntru.me/"
+  canonical={DOCS_ORIGIN + "/"}
+  alternates={{ es: DOCS_ORIGIN + "/", en: DOCS_ORIGIN + linkTo.doc(undefined, "en").replace(/^\/docs/, "") }}
   ogImage="https://muntru.me/og/default.png"
 >
   <ConfluenceDocsShell activeModule={activeModule} />

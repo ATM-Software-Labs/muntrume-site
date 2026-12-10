@@ -114,6 +114,7 @@ export const linkTo = {
   car: (folder: Seg): string => "/car/" + seg(folder) + "/",
   track: (slug: Seg): string => "/tracks/" + seg(slug) + "/",
   driver: (slug: Seg): string => "/drivers/" + seg(slug) + "/",
+  doc: (slug?: Seg, lang: "es" | "en" = "es"): string => "/docs/" + (lang === "en" ? "en/" : "") + (slug ? seg(slug) + "/" : ""),
   driverCard: (slug: Seg): string => "/d/" + seg(slug) + "/",
   logro: (slug: Seg): string => "/logros/" + seg(slug) + "/",
   specialEvent: (slug: Seg): string => "/calendar/special-events/" + seg(slug) + "/",

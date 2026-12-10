@@ -12,6 +12,7 @@ import {
   ENGLISH_CREATORS,
   type EnDocModule,
 } from "../data/mmt-docs-modules-en";
+import { ROUTES, linkTo } from "../lib/site-links";
 
 interface Props {
   activeModule: DocModule | EnDocModule;
@@ -23,8 +24,9 @@ const isEn = lang === "en";
 const modulesList = isEn ? DOC_MODULES_EN : DOC_MODULES;
 const categoriesList = isEn ? DOC_CATEGORIES_EN : DOC_CATEGORIES;
 const creatorsList = isEn ? ENGLISH_CREATORS : SPANISH_CREATORS;
-const baseHref = isEn ? "/docs/en" : "/docs";
-const altLangHref = isEn ? `/docs/${activeModule.slug}/` : `/docs/en/${activeModule.slug}/`;
+const docLang = isEn ? "en" : "es";
+const docHref = (slug?: string) => linkTo.doc(slug, docLang);
+const altLangHref = linkTo.doc(activeModule.slug, isEn ? "es" : "en");
 
 const activeIndex = modulesList.findIndex((m) => m.slug === activeModule.slug);
 const prevMod = activeIndex > 0 ? modulesList[activeIndex - 1] : null;
@@ -80,7 +82,7 @@ const LEVEL_CLASS: Record<string, string> = {
                   const blob = `${m.number} ${m.title} ${m.shortTitle} ${m.description} ${m.sections.map((s) => s.title).join(" ")}`.toLowerCase();
                   return (
                     <li data-doc-item={blob}>
-                      <a href={`${baseHref}/${m.slug}/`} class={isActive ? "is-active" : ""} aria-current={isActive ? "page" : undefined}>
+                      <a href={docHref(m.slug)} class={isActive ? "is-active" : ""} aria-current={isActive ? "page" : undefined}>
                         <span class="cf-tree__num">{m.number}</span>
                         <span>{m.shortTitle}</span>
                       </a>
@@ -95,18 +97,18 @@ const LEVEL_CLASS: Record<string, string> = {
 
       <div class="cf-sidebar__tools">
         <span class="cf-sidebar__lbl">{isEn ? "MMT Tools" : "Herramientas MMT"}</span>
-        <a href="/setups/">{isEn ? "2027S1 Setups →" : "Setups 2027S1 →"}</a>
-        <a href="/calendar/">{isEn ? "Schedule & Store →" : "Calendario & Compras →"}</a>
-        <a href="/discord/">{isEn ? "Discord (15 channels) →" : "Discord (15 canales) →"}</a>
-        <a href="/overlay/">{isEn ? "60 Hz Overlay HUD →" : "Overlay HUD 60 Hz →"}</a>
-        <a href="/endurance/">{isEn ? "Endurance Planner →" : "Endurance Planner →"}</a>
+        <a href={ROUTES.setups}>{isEn ? "2027S1 Setups →" : "Setups 2027S1 →"}</a>
+        <a href={ROUTES.calendar}>{isEn ? "Schedule & Store →" : "Calendario & Compras →"}</a>
+        <a href={ROUTES.discord}>{isEn ? "Discord (15 channels) →" : "Discord (15 canales) →"}</a>
+        <a href={ROUTES.overlay}>{isEn ? "60 Hz Overlay HUD →" : "Overlay HUD 60 Hz →"}</a>
+        <a href={ROUTES.endurance}>{isEn ? "Endurance Planner →" : "Endurance Planner →"}</a>
       </div>
     </aside>
 
     <!-- COLUMNA CENTRAL: Lectura estructurada -->
     <main class="cf-main" id="cfMainArticle">
       <nav class="cf-crumb" aria-label={isEn ? "Document breadcrumb" : "Ruta de documento"}>
-        <a href={`${baseHref}/`}>MMT Docs</a>
+        <a href={docHref()}>MMT Docs</a>
         <span>/</span>
         <span>{activeModule.category}</span>
         <span>/</span>
@@ -323,18 +325,18 @@ const LEVEL_CLASS: Record<string, string> = {
       <!-- Navegación inferior entre capítulos -->
       <nav class="cf-pager" aria-label={isEn ? "Chapter navigation" : "Navegación entre módulos"}>
         {prevMod ? (
-          <a href={`${baseHref}/${prevMod.slug}/`} class="cf-pager__btn">
+          <a href={docHref(prevMod.slug)} class="cf-pager__btn">
             <span>{isEn ? "← Previous Chapter" : "← Capítulo anterior"}</span>
             <strong>{prevMod.number}. {prevMod.shortTitle}</strong>
           </a>
         ) : <div />}
         {nextMod ? (
-          <a href={`${baseHref}/${nextMod.slug}/`} class="cf-pager__btn is-next">
+          <a href={docHref(nextMod.slug)} class="cf-pager__btn is-next">
             <span>{isEn ? "Next Chapter →" : "Siguiente capítulo →"}</span>
             <strong>{nextMod.number}. {nextMod.shortTitle}</strong>
           </a>
         ) : (
-          <a href="/endurance/" class="cf-pager__btn is-next">
+          <a href={ROUTES.endurance} class="cf-pager__btn is-next">
             <span>{isEn ? "Take Action →" : "Pasar a la acción →"}</span>
             <strong>{isEn ? "Open Endurance Planner" : "Abrir Endurance Planner"}</strong>
           </a>

@@ -28,6 +28,8 @@ interface Props {
   translated?: boolean;
   i18nTitle?: string;
   i18nDescription?: string;
+  /** Separate-URL translations (e.g. /docs/ vs /docs/en/). Overrides the ?lang= hreflang set. */
+  alternates?: { es: string; en: string };
 }
 
 const siteOrigin = Astro.site ? Astro.site.origin : (Astro.url ? Astro.url.origin : "https://muntru.me");
@@ -44,6 +46,7 @@ const {
   ogImageWidth,
   ogImageHeight,
   schemaJson = null,
+  alternates,
   hideNav = false,
   hideFooter = false,
   hideChatbot = false,
@@ -117,7 +120,9 @@ function hreflangSet(href: string) {
   };
   return { es: alt("es"), en: alt("en"), ca: alt("ca"), fr: alt("fr") };
 }
-const langs = hreflangSet(canon);
+const langs: { es: string; en: string; ca: string | null; fr: string | null } = alternates
+  ? { es: absoluteCanonical(alternates.es), en: absoluteCanonical(alternates.en), ca: null, fr: null }
+  : hreflangSet(canon);
 
 const CRUMB_LABEL: Record<string, string> = {
   garage: "Garage",
@@ -581,8 +586,8 @@ const finalSchema = {
   <link rel="canonical" href={canon} />
   <link rel="alternate" hreflang="en" href={langs.en} />
   <link rel="alternate" hreflang="es" href={langs.es} />
-  <link rel="alternate" hreflang="ca" href={langs.ca} />
-  <link rel="alternate" hreflang="fr" href={langs.fr} />
+  {langs.ca && <link rel="alternate" hreflang="ca" href={langs.ca} />}
+  {langs.fr && <link rel="alternate" hreflang="fr" href={langs.fr} />}
   <link rel="alternate" hreflang="x-default" href={langs.es} />
 
   <!-- Open Graph / Social Media -->

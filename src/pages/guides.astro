@@ -1,16 +1,19 @@
 ---
-import Layout from "../layouts/Layout.astro";
-import ConfluenceDocsShell from "../components/ConfluenceDocsShell.astro";
-import { DOC_MODULES } from "../data/mmt-docs-modules";
-
-const activeModule = DOC_MODULES[0];
+import { ROUTES } from "../lib/site-links";
 ---
-
-<Layout
-  title="Guías y Megaguía de Pilotos MMT · Muntrume Motorsport"
-  description="Megaguía completa en Español estilo Confluence para pilotos de Muntrume Motorsport: cuenta iRacing, FOV, SR/iR, setups .sto, Discord y Endurance."
-  canonical="https://muntru.me/guides/"
-  ogImage="https://muntru.me/og/default.png"
->
-  <ConfluenceDocsShell activeModule={activeModule} />
-</Layout>
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Redirigiendo a MMT Docs | Muntrume Motorsport</title>
+    <meta name="robots" content="noindex, follow" />
+    <link rel="canonical" href="https://docs.muntru.me/" />
+    <meta http-equiv="refresh" content="0;url=/docs/" />
+    <script is:inline>
+      window.location.replace("/docs/" + (window.location.search || "") + (window.location.hash || ""));
+    </script>
+  </head>
+  <body>
+    <p>Redirigiendo a <a href={ROUTES.docs}>MMT Docs</a>…</p>
+  </body>
+</html>
