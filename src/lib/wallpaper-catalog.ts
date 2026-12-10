@@ -345,10 +345,10 @@ function loadManifest(): ManifestEntry[] {
 async function fetchOfficialPhotos(): Promise<{ photos: GalleryPhoto[]; albums: Array<Record<string, unknown>> }> {
   const photos: GalleryPhoto[] = [];
   let albums: Array<Record<string, unknown>> = [];
-  const skipRemote =
+  const fetchRemote =
     typeof process !== "undefined" &&
-    (process as unknown as { env?: Record<string, string | undefined> })?.env?.SKIP_REMOTE_GALLERY === "1";
-  if (skipRemote) {
+    (process as unknown as { env?: Record<string, string | undefined> })?.env?.FETCH_REMOTE_GALLERY === "1";
+  if (!fetchRemote) {
     return { photos, albums };
   }
   try {

@@ -65,7 +65,7 @@ const pageSchema = {
       <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {series.items.map((item, index) => (
           <li class="group rounded-xl border border-[var(--r-line)] bg-[var(--r-surface)] overflow-hidden hover:border-[var(--r-accent)] transition shadow-sm">
-            <a href={item.img} target="_blank" rel="noopener noreferrer" class="block aspect-video bg-[#090b0f] overflow-hidden">
+            <a href={`/wallpapers/item/${item.id}/`} class="block aspect-video bg-[#090b0f] overflow-hidden">
               <img
                 src={item.img}
                 alt={item.alt}

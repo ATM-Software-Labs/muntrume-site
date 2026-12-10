@@ -139,6 +139,10 @@ const OVERLAYS: OverlayItem[] = [
         <button type="button" id="ovFullscreenBtn" class="ov-pill" title="Alternar pantalla completa">⛶ Pantalla completa</button>
         <button type="button" id="ovDemoEuBtn" class="ov-pill" title="Modo Demo / Vuelta simulada en circuito europeo">▶ Demo EU</button>
       </div>
+      <div id="ovDiagBar" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;margin-bottom:12px;border-radius:10px;border:1px solid rgba(148,163,184,.2);background:rgba(15,23,42,.55);font-size:12px;color:#cbd5e1;">
+        <span><strong>Diagnóstico HUD:</strong> Modo vista previa estática (sin telemetría en vivo). Para superponer el HUD nativo sobre iRacing usa pantalla <strong>Borderless / Ventana sin bordes</strong> y lanza <code>MMT Sync</code>.</span>
+        <span style="font-family:ui-monospace,monospace;font-size:11px;color:#34d399;">0 lecturas D1 · 60 Hz local</span>
+      </div>
       <div id="ovStatusToast" aria-live="polite" style="position:fixed;bottom:16px;right:16px;z-index:9999;padding:8px 12px;border-radius:8px;background:rgba(15,23,42,.92);border:1px solid rgba(56,189,248,.3);color:#e2e8f0;font-size:12px;display:none;"></div>
 
       <!-- Layout Modular 2 Columnas (Sidebar + Escenario Real MMT Sync) -->

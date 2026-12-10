@@ -292,6 +292,14 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
       <div class="cal-bar" role="region" aria-label="Filtros y ordenación">
         <div class="cal-bar__row">
           <div class="cal-group">
+            <label class="cal-season-wrap">
+              <span class="sr-only">Temporada</span>
+              <select id="calSeasonSelect" class="cal-season-select" aria-label="Seleccionar temporada">
+                <option value="2027s1">2027 Season 1 (Actual)</option>
+                <option value="2026s4">2026 Season 4 (Archivo)</option>
+              </select>
+            </label>
+            <span id="calArchiveBadge" class="cal-archive-badge" hidden>Archivo · Temporada pasada</span>
             <button type="button" class="cal-chip" id="btnFavFilter" aria-pressed="false">★ Favoritas</button>
             <button type="button" class="cal-chip is-on" id="btnPlannerToggle" aria-expanded="true">🛒 Planificador &amp; Compras</button>
             <button type="button" class="cal-chip" id="btnReset">↺ Reset</button>
@@ -574,6 +582,72 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
       </div>
 
       <p id="calEmptyState" class="r-empty" hidden>Ninguna serie coincide con los filtros actuales.</p>
+
+      <!-- Vista de temporada archivada (carga estática bajo demanda, 0 lecturas D1) -->
+      <section id="calArchiveView" hidden aria-label="Calendario de temporada pasada">
+        <div class="cal-archive-banner">
+          <div>
+            <span class="cal-archive-badge">Archivo · Temporada pasada</span>
+            <strong id="calArchiveTitle">2026 Season 4</strong>
+            <span id="calArchiveMeta" class="cal-archive-meta">Cargando archivo estático...</span>
+          </div>
+          <button type="button" id="calBackToActiveBtn" class="cal-chip is-on">← Volver a 2027 Season 1</button>
+        </div>
+        <div id="calArchiveGrid" class="cal-grid"></div>
+        <div id="calArchiveMoreWrap" hidden class="mt-6 flex items-center justify-center">
+          <button type="button" id="calArchiveMoreBtn" class="cal-chip is-on" style="padding:10px 18px;font-size:13px;">Mostrar más series archivadas</button>
+        </div>
+      </section>
+
+      <!-- Recursos pasados / Archivo histórico (100% estático) -->
+      <section id="calPastResources" class="cal-past" aria-labelledby="calPastTitle">
+        <div class="cal-past__head">
+          <div>
+            <p class="r-kicker">ARCHIVO HISTÓRICO · DATOS ESTÁTICOS</p>
+            <h2 id="calPastTitle" class="cal-past__title">Recursos pasados</h2>
+          </div>
+          <span class="cal-past__note">Consulta temporadas cerradas, eventos especiales y referencias BoP sin afectar la temporada activa.</span>
+        </div>
+        <div class="cal-past__grid">
+          <article class="cal-past__card">
+            <div class="cal-past__card-top">
+              <span class="cal-archive-badge">2026S4</span>
+              <span class="cal-past__meta">154 series · 12 semanas</span>
+            </div>
+            <h3>Calendario 2026 Season 4</h3>
+            <p>Archivo completo de todas las disciplinas de iRacing en 2026 Season 4 (Road, Formula, Oval y Dirt).</p>
+            <div class="cal-past__actions">
+              <button type="button" class="cal-chip is-on" data-open-season="2026s4">Ver calendario 2026S4</button>
+              <a href="/data/season_schedule_2026_s4.json" target="_blank" rel="noopener noreferrer" class="r-link">JSON estático ↗</a>
+            </div>
+          </article>
+
+          <article class="cal-past__card">
+            <div class="cal-past__card-top">
+              <span class="cal-archive-badge">2026</span>
+              <span class="cal-past__meta">Resistencia · Especiales</span>
+            </div>
+            <h3>Special Events 2026</h3>
+            <p>Calendario histórico de eventos especiales de resistencia y citas clave de la temporada 2026.</p>
+            <div class="cal-past__actions">
+              <a href="/calendar/special-events/" class="r-link">Abrir Special Events 2026 →</a>
+            </div>
+          </article>
+
+          <article class="cal-past__card">
+            <div class="cal-past__card-top">
+              <span class="cal-archive-badge">BoP</span>
+              <span class="cal-past__meta">Consenso comunidad</span>
+            </div>
+            <h3>Referencia BoP y Setups Archivados</h3>
+            <p>Consulta el snapshot estático de consenso BoP y los setups .sto de temporadas anteriores en el catálogo.</p>
+            <div class="cal-past__actions">
+              <a href="/setups/" class="r-link">Catálogo de Setups →</a>
+              <a href="/data/reddit-bop-2027s1.json" target="_blank" rel="noopener noreferrer" class="r-link">BoP JSON ↗</a>
+            </div>
+          </article>
+        </div>
+      </section>
     </div>
   </section>
 
@@ -615,6 +689,47 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
       color: var(--r-text);
     }
     .cal-pill--tier.is-on { background: color-mix(in srgb, var(--tier) 16%, transparent); }
+
+    .cal-season-select {
+      padding: 6px 10px; border-radius: 8px; border: 1px solid var(--r-accent, #00e699);
+      background: color-mix(in srgb, var(--r-accent, #00e699) 10%, var(--r-bg, #0e1211));
+      color: var(--r-text); font: 700 12px/1.2 inherit; cursor: pointer;
+    }
+    .cal-archive-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 8px; border-radius: 999px;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.14);
+      color: #fbbf24; font: 700 11px/1.2 ui-monospace, monospace;
+      letter-spacing: 0.03em;
+    }
+    .cal-archive-banner {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 16px; margin-bottom: 16px; border-radius: 12px;
+      border: 1px solid rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.07);
+    }
+    .cal-archive-banner > div { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .cal-archive-meta { font: 500 12px/1.3 ui-monospace, monospace; color: var(--r-muted); }
+
+    .cal-past {
+      margin-top: 38px; padding-top: 26px; border-top: 1px solid var(--r-line);
+      display: grid; gap: 16px;
+    }
+    .cal-past__head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 10px;
+    }
+    .cal-past__title { margin: 2px 0 0; font-size: 20px; font-weight: 800; color: var(--r-text); }
+    .cal-past__note { font-size: 12.5px; color: var(--r-muted); }
+    .cal-past__grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+    .cal-past__card {
+      display: grid; gap: 8px; padding: 16px; border-radius: 14px;
+      border: 1px solid var(--r-line); background: var(--r-surface, rgba(255,255,255,0.03));
+    }
+    .cal-past__card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .cal-past__meta { font: 600 11px/1.2 ui-monospace, monospace; color: var(--r-muted); }
+    .cal-past__card h3 { margin: 0; font-size: 15px; font-weight: 700; color: var(--r-text); }
+    .cal-past__card p { margin: 0; font-size: 12.5px; color: var(--r-muted); line-height: 1.45; }
+    .cal-past__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-top: 4px; }
 
     .cal-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
     .cal-card {
@@ -1377,7 +1492,8 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
 
         allCandidates.sort((a, b) => b.score - a.score || (b.s4Series + b.s3Series) - (a.s4Series + a.s3Series));
         const hasSelectedNeeds = allCandidates.some((c) => c.selectedWeeks > 0);
-        const shownRoi = allCandidates.slice(0, roiLimit);
+        const visibleTrackCandidates = allCandidates.filter((c) => !cart.has(c.track));
+        const shownRoi = visibleTrackCandidates.slice(0, 10);
 
         const paidOwnedList = Array.from(owned)
           .filter((t) => !isTrackFree(t))
@@ -1436,16 +1552,16 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
                 : "";
               const flagSvg = renderTrackFlagSvg(item.track);
               return `
-                <div class="p-2.5 rounded-xl border border-[var(--r-line)] bg-[var(--r-bg)] flex items-center justify-between gap-2 text-xs font-mono">
-                  <div class="min-w-0">
-                    <div class="font-bold text-[var(--r-text)] flex items-center gap-1.5 min-w-0">${flagSvg}<span class="truncate">${i + 1}º ${item.track}</span></div>
-                    <div class="text-[10px] text-[var(--r-muted)] truncate">${parts.join(" · ")}</div>
+                <div class="p-2.5 rounded-xl border border-[var(--r-line)] bg-[var(--r-bg)] flex items-center justify-between gap-2.5 text-xs font-mono">
+                  <div class="min-w-0 flex-1">
+                    <div class="font-bold text-[var(--r-text)] flex items-start gap-1.5 min-w-0 leading-snug"><span class="shrink-0 mt-0.5">${flagSvg}</span><span class="line-clamp-2 break-words">${i + 1}º ${item.track}</span></div>
+                    <div class="text-[10px] text-[var(--r-muted)] leading-snug mt-0.5">${parts.join(" · ")}</div>
                     ${evBadge}
                     ${noteBadge}
                   </div>
-                  <div class="flex items-center gap-1 shrink-0">
-                    <button type="button" data-own-track="${esc}" class="px-2 py-1 rounded border border-[var(--r-line)] text-[10px] text-[var(--r-muted)] hover:text-[var(--r-accent)] hover:border-[var(--r-accent)] cursor-pointer">Tengo</button>
-                    <button type="button" data-cart-track="${esc}" class="px-2 py-1 rounded border text-[10px] font-bold cursor-pointer ${inCart ? "border-rose-500/50 text-rose-500" : "border-[var(--r-accent)] text-[var(--r-accent)]"}">${inCart ? "Quitar" : "+ Carrito"}</button>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" data-own-track="${esc}" class="px-2 py-1 rounded-lg border border-[var(--r-line)] text-[10px] font-semibold text-[var(--r-muted)] hover:text-[var(--r-accent)] hover:border-[var(--r-accent)] cursor-pointer transition">Tengo</button>
+                    <button type="button" data-cart-track="${esc}" class="px-2 py-1 rounded-lg border text-[10px] font-bold cursor-pointer transition ${inCart ? "border-rose-500/50 text-rose-500" : "border-[var(--r-accent)] text-[var(--r-accent)] hover:bg-emerald-500/10"}">${inCart ? "Quitar" : "+ Carrito"}</button>
                   </div>
                 </div>
               `;
@@ -1474,13 +1590,9 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
         }
 
         if (roiMoreWrap && roiCountInfoEl && roiMoreBtn) {
-          const remaining = Math.max(0, allCandidates.length - shownRoi.length);
-          roiMoreWrap.hidden = allCandidates.length <= 4;
-          roiCountInfoEl.textContent = `Mostrando ${shownRoi.length} de ${allCandidates.length} circuitos de pago recomendables`;
-          roiMoreBtn.hidden = remaining === 0;
-          if (remaining > 0) {
-            roiMoreBtn.textContent = `Ver +${Math.min(4, remaining)} circuitos (${remaining} restantes) ↓`;
-          }
+          roiMoreWrap.hidden = visibleTrackCandidates.length === 0;
+          roiCountInfoEl.textContent = `Mostrando ${shownRoi.length} de ${visibleTrackCandidates.length} circuitos recomendables (máx. 10 visibles · reposición automática)`;
+          roiMoreBtn.hidden = true;
         }
 
         if (carRoiListEl) {
@@ -1516,15 +1628,12 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
               }
               return (b.bopScore + b.score * 0.5) - (a.bopScore + a.score * 0.5) || b.seriesCount - a.seriesCount;
             });
-          const topCars = sortedCars.slice(0, carRoiLimit);
+          const visibleCars = sortedCars.filter((c) => !cartCars.has(c.car));
+          const topCars = visibleCars.slice(0, 10);
           if (carRoiMoreWrap && carRoiCountInfoEl && carRoiMoreBtn) {
-            const remCars = Math.max(0, sortedCars.length - topCars.length);
-            carRoiMoreWrap.hidden = sortedCars.length <= 4;
-            carRoiCountInfoEl.textContent = `Mostrando ${topCars.length} de ${sortedCars.length} coches recomendables`;
-            carRoiMoreBtn.hidden = remCars === 0;
-            if (remCars > 0) {
-              carRoiMoreBtn.textContent = `Ver +${Math.min(4, remCars)} coches (${remCars} restantes) ↓`;
-            }
+            carRoiMoreWrap.hidden = visibleCars.length === 0;
+            carRoiCountInfoEl.textContent = `Mostrando ${topCars.length} de ${visibleCars.length} coches recomendables (máx. 10 visibles · reposición automática)`;
+            carRoiMoreBtn.hidden = true;
           }
 
           carRoiListEl.innerHTML = topCars.map((item, i) => {
@@ -1746,6 +1855,160 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
         if (custom?.detail?.cat) activeCalendarCat = custom.detail.cat;
         syncCalendarOwnershipColors();
         if (!panel.hidden) renderPlanner();
+      });
+    }
+
+    // --- Selector de temporadas anteriores (archivo 100% estático, 0 lecturas D1) ---
+    {
+      const seasonSel = document.getElementById("calSeasonSelect") as HTMLSelectElement | null;
+      const archiveBadge = document.getElementById("calArchiveBadge") as HTMLElement | null;
+      const archiveView = document.getElementById("calArchiveView") as HTMLElement | null;
+      const archiveGrid = document.getElementById("calArchiveGrid") as HTMLElement | null;
+      const archiveTitle = document.getElementById("calArchiveTitle") as HTMLElement | null;
+      const archiveMeta = document.getElementById("calArchiveMeta") as HTMLElement | null;
+      const archiveMoreWrap = document.getElementById("calArchiveMoreWrap") as HTMLElement | null;
+      const archiveMoreBtn = document.getElementById("calArchiveMoreBtn") as HTMLButtonElement | null;
+      const backToActiveBtn = document.getElementById("calBackToActiveBtn") as HTMLButtonElement | null;
+      const activeGrid = document.getElementById("calGrid") as HTMLElement | null;
+      const activeLoadMore = document.getElementById("calLoadMoreWrap") as HTMLElement | null;
+      const activeEmpty = document.getElementById("calEmptyState") as HTMLElement | null;
+      const activeLegend = document.querySelector(".cal-legend") as HTMLElement | null;
+      const plannerPanel = document.getElementById("calPlannerPanel") as HTMLElement | null;
+      const countEl = document.getElementById("calCount") as HTMLElement | null;
+      const searchInput = document.getElementById("calSearch") as HTMLInputElement | null;
+
+      type ArchWeek = { week_num: number; start_date?: string; track_name: string; config?: string; duration?: string };
+      type ArchSeries = { id: string; name: string; category: string; tier: string; cars?: string[]; weeks?: ArchWeek[] };
+      type ArchPayload = { season: string; series: ArchSeries[] };
+
+      const ARCHIVE_CACHE: Record<string, ArchPayload> = {};
+      const TIER_MAP: Record<string, { label: string; color: string }> = {
+        RClass: { label: "Rookie", color: "#ef4444" },
+        DClass: { label: "Class D", color: "#f97316" },
+        CClass: { label: "Class C", color: "#eab308" },
+        BClass: { label: "Class B", color: "#22c55e" },
+        AClass: { label: "Class A", color: "#3b82f6" },
+      };
+
+      let currentSeason = "2027s1";
+      let archiveLimit = 24;
+      let activeArchiveCat = "ALL";
+
+      const escHtml = (s: string) =>
+        String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] || c));
+
+      function renderArchiveSeries() {
+        if (!archiveGrid || currentSeason === "2027s1") return;
+        const data = ARCHIVE_CACHE[currentSeason];
+        if (!data) return;
+        const q = (searchInput?.value || "").trim().toLowerCase();
+        const filtered = data.series.filter((s) => {
+          if (activeArchiveCat !== "ALL" && activeArchiveCat !== "ENDURANCE" && s.category !== activeArchiveCat) return false;
+          if (activeArchiveCat === "ENDURANCE" && !/endurance|24h|creventic|special/i.test(s.name)) return false;
+          if (!q) return true;
+          const hay = `${s.name} ${s.category} ${(s.cars || []).join(" ")} ${(s.weeks || []).map((w) => w.track_name).join(" ")}`.toLowerCase();
+          return hay.includes(q);
+        });
+
+        const slice = filtered.slice(0, archiveLimit);
+        if (countEl) countEl.textContent = `${filtered.length} series (archivo)`;
+        if (archiveMeta) archiveMeta.textContent = `${filtered.length} series archivadas · solo lectura`;
+
+        if (!slice.length) {
+          archiveGrid.innerHTML = `<p class="r-empty" style="grid-column:1/-1;">Ninguna serie archivada coincide con la búsqueda.</p>`;
+          if (archiveMoreWrap) archiveMoreWrap.hidden = true;
+          return;
+        }
+
+        archiveGrid.innerHTML = slice.map((s) => {
+          const t = TIER_MAP[s.tier] || { label: s.tier || "Class", color: "#94a3b8" };
+          const cleanName = s.name.replace(/\s*-\s*2026\s*Season\s*4\s*$/i, "").trim();
+          const weeksHtml = (s.weeks || []).map((w) => {
+            const trk = escHtml(w.track_name);
+            const cfg = escHtml(w.config || "");
+            const qTrk = encodeURIComponent(w.track_name.split(" - ")[0]);
+            return `<li class="cal-week is-past"><a href="/garage/?track=${qTrk}" title="Setups en ${trk}"><span class="cal-week__num">${w.week_num}</span><span class="cal-week__track">${trk}</span><span class="cal-week__cfg">${cfg}</span></a></li>`;
+          }).join("");
+          const carsList = (s.cars || []).slice(0, 2).join(" · ") + ((s.cars || []).length > 2 ? ` +${(s.cars || []).length - 2}` : "");
+          return `
+            <article class="cal-card" style="--tier:${t.color}">
+              <header class="cal-card__head">
+                <div class="cal-card__title-wrap">
+                  <span class="cal-dot" title="${escHtml(t.label)}"></span>
+                  <h2 class="cal-card__title"><a href="/garage/">${escHtml(cleanName)}</a></h2>
+                </div>
+                <span class="cal-archive-badge">26S4</span>
+              </header>
+              <div class="cal-card__sub">
+                <span class="cal-tag cal-tag--tier">${escHtml(t.label)}</span>
+                <span class="cal-tag">${escHtml(s.category)}</span>
+              </div>
+              <ol class="cal-weeks">${weeksHtml}</ol>
+              <footer class="cal-card__foot">
+                <span class="cal-card__cars">${escHtml(carsList)}</span>
+                <a class="cal-card__cta" href="/setups/">Archivo →</a>
+              </footer>
+            </article>
+          `;
+        }).join("");
+
+        if (archiveMoreWrap) archiveMoreWrap.hidden = filtered.length <= archiveLimit;
+      }
+
+      async function setSeason(seasonKey: string) {
+        currentSeason = seasonKey;
+        if (seasonSel && seasonSel.value !== seasonKey) seasonSel.value = seasonKey;
+        const isArchive = seasonKey !== "2027s1";
+        if (archiveBadge) archiveBadge.hidden = !isArchive;
+        if (archiveView) archiveView.hidden = !isArchive;
+        if (activeGrid) activeGrid.hidden = isArchive;
+        if (activeLoadMore && isArchive) activeLoadMore.hidden = true;
+        if (activeEmpty && isArchive) activeEmpty.hidden = true;
+        if (activeLegend) activeLegend.hidden = isArchive;
+        if (plannerPanel && isArchive) plannerPanel.hidden = true;
+
+        if (!isArchive) {
+          searchInput?.dispatchEvent(new Event("input"));
+          return;
+        }
+
+        archiveLimit = 24;
+        if (archiveTitle) archiveTitle.textContent = "2026 Season 4";
+        if (!ARCHIVE_CACHE[seasonKey]) {
+          if (archiveMeta) archiveMeta.textContent = "Cargando archivo estático...";
+          try {
+            const res = await fetch("/data/season_schedule_2026_s4.json");
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            ARCHIVE_CACHE[seasonKey] = await res.json();
+          } catch {
+            if (archiveMeta) archiveMeta.textContent = "No se pudo cargar el archivo estático.";
+            return;
+          }
+        }
+        renderArchiveSeries();
+      }
+
+      seasonSel?.addEventListener("change", () => setSeason(seasonSel.value));
+      backToActiveBtn?.addEventListener("click", () => setSeason("2027s1"));
+      archiveMoreBtn?.addEventListener("click", () => {
+        archiveLimit += 24;
+        renderArchiveSeries();
+      });
+      searchInput?.addEventListener("input", () => {
+        if (currentSeason !== "2027s1") renderArchiveSeries();
+      });
+      document.querySelectorAll<HTMLButtonElement>("#calCatPills .cal-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeArchiveCat = btn.dataset.cat || "ALL";
+          if (currentSeason !== "2027s1") renderArchiveSeries();
+        });
+      });
+      document.querySelectorAll<HTMLButtonElement>("[data-open-season]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.openSeason || "2026s4";
+          setSeason(target);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
       });
     }
   </script>

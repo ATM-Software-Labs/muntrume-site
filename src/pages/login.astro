@@ -119,6 +119,10 @@ import Layout from '../layouts/Layout.astro';
 
         <!-- FEEDBACK ALERT -->
         <div id="loginStatus" class="ml-alert" hidden role="status" aria-live="polite"></div>
+        <div id="localFallbackBox" class="ml-local-fallback" hidden>
+          <p>El servidor remoto de cuentas está temporalmente saturado. Puedes seguir usando las herramientas locales y estáticas sin consumir D1.</p>
+          <button type="button" id="btnLocalModeFallback" class="ml-btn-subtle" style="width:100%;">Continuar en modo local (sin D1) →</button>
+        </div>
 
         <!-- TAB 1: AUTHENTICATOR (TOTP PASSWORDLESS) -->
         <form id="formTotp" class="ml-form" data-auth-panel="totp" novalidate>
@@ -236,7 +240,10 @@ import Layout from '../layouts/Layout.astro';
         <div class="ml-card__foot">
           <a href="/settings/">Configuración de cuenta</a>
           <a href="https://support.muntru.me/">¿Necesitas ayuda? Soporte</a>
-          <a href="/contact/?to=admin">Solicitar acceso →</a>
+          <a href="/join/">Solicitar acceso →</a>
+        </div>
+        <div style="margin-top:10px;text-align:center;">
+          <button type="button" id="btnDirectLocalMode" class="ml-link-btn" style="font-size:11.5px;color:var(--r-muted);">Continuar en modo local (sin D1)</button>
         </div>
       </section>
     </div>
@@ -331,13 +338,50 @@ import Layout from '../layouts/Layout.astro';
       });
 
       var statusEl = document.getElementById("loginStatus");
+      var localFallbackBox = document.getElementById("localFallbackBox");
+      function trLogin(msg) {
+        try {
+          if (window.muntruI18n && typeof window.muntruI18n.translateText === "function") {
+            return window.muntruI18n.translateText(msg);
+          }
+        } catch (e) {}
+        return msg;
+      }
       function setStatus(msg, type) {
         if (!statusEl) return;
-        if (!msg) { statusEl.hidden = true; return; }
-        statusEl.textContent = msg;
+        if (!msg) {
+          statusEl.hidden = true;
+          if (localFallbackBox) localFallbackBox.hidden = true;
+          return;
+        }
+        statusEl.textContent = trLogin(msg);
         statusEl.className = "ml-alert ml-alert--" + (type || "info");
         statusEl.hidden = false;
       }
+      function enterLocalStaticSession() {
+        var enteredEmail = "";
+        emailInputs.forEach(function (inp) {
+          if (!enteredEmail && inp.value && inp.value.trim()) enteredEmail = inp.value.trim();
+        });
+        var labelName = enteredEmail ? enteredEmail.split("@")[0] : "Piloto Local";
+        var localUser = {
+          id: "local-browser",
+          email: enteredEmail || "local@muntru.me",
+          name: labelName,
+          role: "local",
+          mode: "static-local",
+          has_setup_access: 0
+        };
+        try {
+          localStorage.setItem("mrt_vault_token", "guest_token");
+          localStorage.setItem("mm_token", "guest_token");
+          localStorage.setItem("mrt_vault_user", JSON.stringify(localUser));
+        } catch (e) {}
+        setStatus("Modo local activado (0 lecturas D1). Redirigiendo…", "ok");
+        setTimeout(function () { location.href = nextUrl || "/garage/"; }, 250);
+      }
+      document.getElementById("btnLocalModeFallback")?.addEventListener("click", enterLocalStaticSession);
+      document.getElementById("btnDirectLocalMode")?.addEventListener("click", enterLocalStaticSession);
 
       function saveSessionAndGo(data) {
         if (!data || !data.token) {
@@ -376,25 +420,31 @@ import Layout from '../layouts/Layout.astro';
             method: "POST",
             credentials: "include",
             headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            signal: AbortSignal.timeout(8000),
             body: JSON.stringify(body || {})
           });
         } catch (netErr) {
-          throw new Error("No se pudo conectar con muntru.me. Comprueba tu conexión e inténtalo de nuevo.");
+          if (localFallbackBox) localFallbackBox.hidden = false;
+          throw new Error("Servicio de autenticación remoto no disponible. Puedes continuar en modo local sin D1.");
         }
         var ct = (r.headers.get("content-type") || "").toLowerCase();
         if (ct.indexOf("text/html") !== -1) {
-          throw new Error("Cloudflare está verificando tu navegador (WAF). Espera unos segundos y reintenta.");
+          if (localFallbackBox) localFallbackBox.hidden = false;
+          throw new Error("Verificación de red en curso. Espera unos segundos o continúa en modo local.");
         }
         var data = await r.json().catch(function () { return {}; });
         if (!r.ok || data.success === false) {
-          if (r.status === 503 || data.code === "d1_quota_exceeded") {
-            throw new Error(data.error || "El servicio de autenticación está temporalmente limitado por cuota de base de datos (D1). Reintenta en unos minutos.");
+          var rawErr = String(data.error || "");
+          if (r.status === 503 || data.code === "d1_quota_exceeded" || /d1|quota|cuota/i.test(rawErr)) {
+            if (localFallbackBox) localFallbackBox.hidden = false;
+            throw new Error("El servicio remoto de cuentas está temporalmente limitado. Usa el acceso en modo local (sin D1) para entrar al instante.");
           }
           if (r.status === 429) {
             throw new Error(data.error || "Demasiados intentos en poco tiempo. Espera unos minutos antes de reintentar.");
           }
           if (r.status >= 500) {
-            throw new Error(data.error || "El servidor de autenticación respondió con un error temporal (" + r.status + "). Reintenta en unos segundos.");
+            if (localFallbackBox) localFallbackBox.hidden = false;
+            throw new Error("El servidor remoto respondió con un error temporal (" + r.status + "). Puedes continuar en modo local sin D1.");
           }
           throw new Error(data.error || ("Error HTTP " + r.status));
         }
@@ -858,7 +908,7 @@ import Layout from '../layouts/Layout.astro';
 
   .ml-tabs {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 4px;
     padding: 4px;
     border-radius: 12px;
@@ -866,6 +916,17 @@ import Layout from '../layouts/Layout.astro';
     border: 1px solid var(--r-line);
     margin-bottom: 16px;
   }
+  .ml-local-fallback {
+    display: grid;
+    gap: 8px;
+    padding: 12px;
+    margin-bottom: 14px;
+    border-radius: 10px;
+    border: 1px solid color-mix(in srgb, var(--r-accent, #10b981) 35%, var(--r-line));
+    background: color-mix(in srgb, var(--r-accent, #10b981) 8%, var(--r-bg));
+  }
+  .ml-local-fallback[hidden] { display: none; }
+  .ml-local-fallback p { margin: 0; font-size: 12px; color: var(--r-muted); line-height: 1.45; }
   .ml-tab {
     border: 0;
     background: transparent;

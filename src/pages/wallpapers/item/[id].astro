@@ -1,0 +1,74 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import { absoluteWallpaperUrl, getWallpaperCatalog, type WallpaperItem } from "../../../lib/wallpaper-catalog";
+
+export async function getStaticPaths() {
+  const catalog = await getWallpaperCatalog();
+  return catalog.items.map((item) => ({
+    params: { id: item.id },
+    props: { item },
+  }));
+}
+
+interface Props {
+  item: WallpaperItem;
+}
+
+const { item } = Astro.props;
+const title = `${item.title || item.model} · Wallpaper`;
+const description = `${item.title || item.model}${item.circuit ? ` en ${item.circuit}` : ""} · Wallpaper HD de Muntrume Motorsport.`;
+const canonical = `https://muntru.me/wallpapers/item/${item.id}/`;
+const ogImage = absoluteWallpaperUrl(item.img);
+const apiHref = `/api/wallpapers/${item.id}.json`;
+---
+
+<Layout title={title} description={description} canonical={canonical} ogImage={ogImage} ogImageAlt={item.alt || title}>
+  <main class="r-wrap py-10 sm:py-14 space-y-6">
+    <nav class="text-xs font-mono text-[var(--r-muted)] flex flex-wrap gap-2">
+      <a href="/" class="hover:text-[var(--r-accent)]">Inicio</a>
+      <span>/</span>
+      <a href="/wallpapers/" class="hover:text-[var(--r-accent)]">Wallpapers</a>
+      <span>/</span>
+      <a href={`/wallpapers/${item.seriesSlug}/`} class="hover:text-[var(--r-accent)]">{item.seriesName}</a>
+      <span>/</span>
+      <span class="text-[var(--r-accent)] font-bold">{item.id}</span>
+    </nav>
+
+    <article class="rounded-2xl border border-[var(--r-line)] bg-[var(--r-surface)] overflow-hidden">
+      <div class="bg-[var(--r-bg-2)] border-b border-[var(--r-line)]">
+        <img src={item.img} alt={item.alt || title} loading="eager" decoding="async" class="w-full max-h-[70vh] object-contain mx-auto" />
+      </div>
+      <div class="p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4">
+        <div class="space-y-1">
+          <p class="font-mono text-xs text-[var(--r-accent)] font-bold uppercase">{item.carClass} · {item.circuit || item.seriesName}</p>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-[var(--r-text)] font-display">{item.title || item.model}</h1>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <a href={item.img} download={`${item.cleanFileBase || item.id}.webp`} class="px-5 py-2.5 rounded-xl bg-[var(--r-accent)] text-[var(--r-accent-ink,#04130d)] font-bold text-sm hover:opacity-90 transition">
+            Descargar wallpaper
+          </a>
+          <button type="button" class="px-4 py-2.5 rounded-xl border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-text)] text-sm font-semibold hover:border-[var(--r-accent)] cursor-pointer transition" data-copy-url={canonical}>
+            Copiar enlace directo
+          </button>
+          <a href={apiHref} target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-muted)] text-sm font-mono hover:text-[var(--r-accent)] transition">
+            Ver JSON API
+          </a>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script>
+    document.querySelectorAll<HTMLButtonElement>("[data-copy-url]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const url = btn.dataset.copyUrl || window.location.href;
+        try {
+          await navigator.clipboard.writeText(url);
+          const prev = btn.textContent;
+          btn.textContent = "Enlace copiado";
+          setTimeout(() => { btn.textContent = prev || "Copiar enlace directo"; }, 1800);
+        } catch {}
+      });
+    });
+  </script>
+</Layout>
