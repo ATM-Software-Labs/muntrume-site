@@ -71,14 +71,16 @@ if (hasSite) {
     fs.mkdirSync(setupsDir, { recursive: true });
     fs.writeFileSync(setupsIndex, SETUPS_REDIRECT_HTML, "utf8");
   }
-  // Ensure clean-URL flat .html mirrors exist alongside <dir>/index.html for Amplify Gen 3 static routing
+  // Ensure clean-URL flat .html mirrors exist alongside <dir>/index.html in BOTH _site/ (GitHub Pages) and .omega/.amplify/static/
   let mirrored = 0;
   for (const ent of fs.readdirSync(STATIC_OUT, { withFileTypes: true })) {
-    if (!ent.isDirectory() || ent.name.startsWith("_") || ent.name === "assets") continue;
+    if (!ent.isDirectory() || ent.name.startsWith("_") || ent.name === "assets" || ent.name === "og" || ent.name === "data") continue;
     const nestedIndex = path.join(STATIC_OUT, ent.name, "index.html");
     const flatHtml = path.join(STATIC_OUT, `${ent.name}.html`);
     if (fs.existsSync(nestedIndex)) {
       fs.copyFileSync(nestedIndex, flatHtml);
+      const siteFlat = path.join(SITE_DIR, `${ent.name}.html`);
+      if (fs.existsSync(SITE_DIR)) fs.copyFileSync(nestedIndex, siteFlat);
       mirrored++;
     }
   }

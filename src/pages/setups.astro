@@ -3,20 +3,21 @@ import Layout from "../layouts/Layout.astro";
 import provisionalData from "../../public/assets/data/provisional_2027s1_setups.json";
 
 interface ProvisionalEntry {
+  id?: number;
   car: string;
   car_label?: string;
-  track: string;
+  circuit: string;
   week: string;
   season: string;
   kind: string;
-  file: string;
+  filename: string;
   status: string;
-  note?: string;
+  series_tag?: string;
 }
 
-const rawList: ProvisionalEntry[] = Array.isArray((provisionalData as { setups?: ProvisionalEntry[] }).setups)
-  ? (provisionalData as { setups: ProvisionalEntry[] }).setups
-  : (Array.isArray(provisionalData) ? (provisionalData as ProvisionalEntry[]) : []);
+const rawList: ProvisionalEntry[] = Array.isArray(provisionalData?.setups)
+  ? (provisionalData.setups as ProvisionalEntry[])
+  : [];
 
 const cars = Array.from(new Set(rawList.map((r) => r.car_label || r.car).filter(Boolean))).sort();
 const weeks = Array.from(new Set(rawList.map((r) => r.week).filter(Boolean))).sort();
@@ -88,12 +89,12 @@ const sampleRows = rawList.slice(0, 120);
           </thead>
           <tbody id="stBody">
             {sampleRows.map((r) => (
-              <tr data-car={r.car_label || r.car} data-week={r.week} data-q={`${r.car_label || r.car} ${r.track} ${r.file} ${r.week}`.toLowerCase()} style="border-bottom:1px solid color-mix(in srgb,var(--r-line) 55%,transparent);">
+              <tr data-car={r.car_label || r.car} data-week={r.week} data-q={`${r.car_label || r.car} ${r.circuit} ${r.filename} ${r.week}`.toLowerCase()} style="border-bottom:1px solid color-mix(in srgb,var(--r-line) 55%,transparent);">
                 <td style="padding:9px 12px;font-family:var(--r-mono,monospace);color:#34d399;font-weight:700;">{r.week}</td>
                 <td style="padding:9px 12px;font-weight:600;">{r.car_label || r.car}</td>
-                <td style="padding:9px 12px;">{r.track}</td>
+                <td style="padding:9px 12px;">{r.circuit}</td>
                 <td style="padding:9px 12px;text-transform:uppercase;font-family:var(--r-mono,monospace);font-size:11px;">{r.kind}</td>
-                <td style="padding:9px 12px;font-family:var(--r-mono,monospace);font-size:11.5px;color:var(--r-muted);">{r.file}</td>
+                <td style="padding:9px 12px;font-family:var(--r-mono,monospace);font-size:11.5px;color:var(--r-muted);">{r.filename}</td>
               </tr>
             ))}
           </tbody>
