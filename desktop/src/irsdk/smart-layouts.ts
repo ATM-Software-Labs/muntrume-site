@@ -1,5 +1,5 @@
-﻿/**
- * MMT Sync â€” Smart Layouts & Streamer Mode Engine (Bloque 2)
+/**
+ * MMT Sync — Smart Layouts & Streamer Mode Engine (Bloque 2)
  * Dynamic widget position, scale, opacity, and visibility management.
  * Automatically switches layout profiles matching Category (GT3, Formula, Oval)
  * and Session Type (Practice, Qualy, Race).

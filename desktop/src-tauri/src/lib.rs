@@ -116,6 +116,7 @@ pub fn run() {
             live::spawn(app.handle().clone());
             spawn_overlay_hotkeys(app.handle().clone());
             spawn_local_bridge(app.handle().clone());
+            cleanup_stale_overlay_profiles(&overlay_profile_root());
             Ok(())
         })
         .on_window_event(|window, event| match event {
@@ -151,6 +152,7 @@ pub fn run() {
             pick_folder,
             detect_folder,
             detect_iracing_paths,
+            read_career_mode_files,
             scan_iracing_skin_resources,
             pick_sto,
             clear_staged,
@@ -187,13 +189,27 @@ pub fn run() {
             open_external,
             notify_overlay_ready,
             reset_overlay_positions,
+            reset_overlay_window,
             open_overlay_editing,
             sync_overlay_widgets,
             set_light_perf,
             quit
         ])
-        .run(tauri::generate_context!())
-        .expect("MMT Sync no pudo abrir la ventana");
+        .build(tauri::generate_context!())
+        .expect("MMT Sync no pudo abrir la ventana")
+        .run(|app_handle, event| {
+            if let tauri::RunEvent::Exit = event {
+                OVERLAY_OPENING.store(false, Ordering::Release);
+                OVERLAY_EDITING.store(false, Ordering::Relaxed);
+                OVERLAY_REVEALED.store(false, Ordering::Release);
+                live::note_overlay_listening(false);
+                if let Some(overlay) = app_handle.get_webview_window("overlay") {
+                    let _ = overlay.destroy();
+                }
+                let pid_dir = overlay_profile_root().join(format!("webview-overlay-pid-{}", std::process::id()));
+                let _ = std::fs::remove_dir_all(pid_dir);
+            }
+        });
 }
 
 fn install_tray(app: &AppHandle) -> tauri::Result<()> {
@@ -713,8 +729,6 @@ fn check_iracing_status() -> &'static str {
 fn detect_hardware() -> Result<hardware::HardwareReport, String> {
     Ok(hardware::detect())
 }
-
-const LOW_MEM_WEBVIEW_ARGS: &str = "--disable-gpu-vsync --disable-features=msWebOOUI,msPdfOOUI,Translate,BackForwardCache --disable-extensions --disable-background-networking --disable-sync --disable-translate --disable-default-apps --disk-cache-size=1 --media-cache-size=1 --disable-application-cache --renderer-process-limit=1 --js-flags=--max-old-space-size=256";
 
 #[cfg(windows)]
 pub(crate) fn trim_working_set() {
@@ -1441,14 +1455,108 @@ fn overlay_profile_root() -> std::path::PathBuf {
     folders::app_data_dir()
 }
 
+#[derive(serde::Serialize)]
+struct CareerLocalDriver {
+    name: String,
+    source: String,
+    irating: Option<i32>,
+}
+
+#[derive(serde::Serialize)]
+struct CareerFilesSnapshot {
+    iracing_dir: String,
+    found_files: Vec<String>,
+    seasons: Vec<String>,
+    drivers: Vec<CareerLocalDriver>,
+    real_irating: Option<i32>,
+}
+
+#[tauri::command]
+fn read_career_mode_files() -> CareerFilesSnapshot {
+    let base = std::env::var_os("USERPROFILE")
+        .map(|u| std::path::PathBuf::from(u).join("Documents").join("iRacing"))
+        .unwrap_or_else(|| std::path::PathBuf::from("Documents").join("iRacing"));
+    let mut found_files = Vec::new();
+    let mut seasons = Vec::new();
+    let mut drivers = Vec::new();
+    let mut seen_drivers = std::collections::HashSet::new();
+
+    for sub in ["career", "aiseasons", "airosters", "profiles"] {
+        let dir = base.join(sub);
+        if let Ok(rd) = std::fs::read_dir(&dir) {
+            for entry in rd.flatten() {
+                let p = entry.path();
+                if p.is_file() {
+                    let fname = entry.file_name().to_string_lossy().to_string();
+                    found_files.push(format!("{sub}\\{fname}"));
+                    if (sub == "career" || sub == "aiseasons") && fname.to_ascii_lowercase().ends_with(".json") {
+                        seasons.push(fname.trim_end_matches(".json").to_string());
+                    }
+                    if fname.to_ascii_lowercase().ends_with(".json") {
+                        if let Ok(raw) = std::fs::read_to_string(&p) {
+                            if let Ok(val) = serde_json::from_str::<serde_json::Value>(&raw) {
+                                if let Some(arr) = val.get("drivers").and_then(|d| d.as_array()) {
+                                    for d in arr.iter().take(24) {
+                                        if let Some(name) = d.get("driverName").or_else(|| d.get("name")).and_then(|v| v.as_str()) {
+                                            if !name.trim().is_empty() && seen_drivers.insert(name.to_string()) {
+                                                let ir = d.get("iRating").or_else(|| d.get("irating")).and_then(|v| v.as_i64()).map(|n| n as i32);
+                                                drivers.push(CareerLocalDriver {
+                                                    name: name.to_string(),
+                                                    source: format!("{sub}\\{fname}"),
+                                                    irating: ir,
+                                                });
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    let mut real_irating: Option<i32> = None;
+    let skill_ini = base.join("skilldata.ini");
+    if skill_ini.is_file() {
+        found_files.push("skilldata.ini".to_string());
+        if let Ok(raw) = std::fs::read_to_string(&skill_ini) {
+            for line in raw.lines() {
+                let trimmed = line.trim();
+                if let Some((k, v)) = trimmed.split_once('=') {
+                    if k.trim().eq_ignore_ascii_case("irating") {
+                        if let Ok(n) = v.trim().parse::<i32>() {
+                            if n > 0 {
+                                real_irating = Some(n);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    CareerFilesSnapshot {
+        iracing_dir: base.to_string_lossy().to_string(),
+        found_files,
+        seasons,
+        drivers,
+        real_irating,
+    }
+}
+
 fn cleanup_stale_overlay_profiles(root: &std::path::Path) {
     let Ok(rd) = std::fs::read_dir(root) else {
         return;
     };
+    let current_pid_prefix = format!("webview-overlay-pid-{}", std::process::id());
     for entry in rd.flatten() {
         let name = entry.file_name();
         if let Some(s) = name.to_str() {
-            if s.starts_with("webview-overlay-fb-") {
+            let is_stale_fb = s.starts_with("webview-overlay-fb-");
+            let is_other_pid = s.starts_with("webview-overlay-pid-") && s != current_pid_prefix;
+            if is_stale_fb || is_other_pid {
                 let _ = std::fs::remove_dir_all(entry.path());
             }
         }
@@ -1514,7 +1622,8 @@ pub(crate) async fn set_overlay_visible(app: AppHandle, show: bool) -> Result<bo
         }
         let frame = resolved_overlay_frame(&app);
         let profile_root = overlay_profile_root();
-        let primary_dir = profile_root.join("webview-overlay");
+        cleanup_stale_overlay_profiles(&profile_root);
+        let primary_dir = profile_root.join(format!("webview-overlay-pid-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&primary_dir);
 
         let first_attempt = build_overlay_window(&app, &frame, primary_dir.clone(), true);
@@ -1532,18 +1641,18 @@ pub(crate) async fn set_overlay_visible(app: AppHandle, show: bool) -> Result<bo
                 if let Some(stale) = app.get_webview_window("overlay") {
                     let _ = stale.destroy();
                 }
-                tokio::time::sleep(Duration::from_millis(160)).await;
+                tokio::time::sleep(Duration::from_millis(180)).await;
                 cleanup_stale_overlay_profiles(&profile_root);
                 if is_profile_or_state_err {
                     let _ = std::fs::remove_dir_all(&primary_dir);
                 }
 
-                // Usar un subdirectorio de perfil aislado nuevo para evitar bloqueos de EBWebView/LOCK (0x8007139F)
+                // Usar un subdirectorio de perfil aislado nuevo manteniendo SIEMPRE transparent = true
                 let seq = OVERLAY_RETRY_SEQ.fetch_add(1, Ordering::Relaxed);
                 let isolated_dir = profile_root.join(format!("webview-overlay-fb-{}-{seq}", std::process::id()));
                 let _ = std::fs::create_dir_all(&isolated_dir);
 
-                build_overlay_window(&app, &frame, isolated_dir, !is_profile_or_state_err)
+                build_overlay_window(&app, &frame, isolated_dir, true)
             }
         };
         let window = match built {
@@ -1615,6 +1724,26 @@ fn reset_overlay_positions(app: AppHandle) {
         place_overlay_window(&window, &frame);
         let _ = window.emit("mmt-overlay-repaint", ());
         let _ = window.emit("mmt-reset-positions", ());
+    }
+}
+
+#[tauri::command]
+async fn reset_overlay_window(app: AppHandle, reopen: bool) -> Result<bool, String> {
+    OVERLAY_OPENING.store(false, Ordering::Release);
+    OVERLAY_EDITING.store(false, Ordering::Relaxed);
+    OVERLAY_REVEALED.store(false, Ordering::Release);
+    live::note_overlay_listening(false);
+    if let Some(window) = app.get_webview_window("overlay") {
+        let _ = window.destroy();
+    }
+    let _ = app.emit_to("main", "mmt-overlay-visibility", false);
+    tokio::time::sleep(Duration::from_millis(180)).await;
+    cleanup_stale_overlay_profiles(&overlay_profile_root());
+    trim_working_set();
+    if reopen {
+        set_overlay_visible(app, true).await
+    } else {
+        Ok(false)
     }
 }
 

@@ -1,5 +1,5 @@
-﻿/**
- * MMT Sync â€” Multiclass Leaderboard Engine (Bloque 1)
+/**
+ * MMT Sync — Multiclass Leaderboard Engine (Bloque 1)
  * Sorts by CarIdxPosition (in Race/Qualify) or CarIdxBestLapTime (in Practice).
  * Calculates GAP and INT, and displays PIT indicators.
  */
@@ -16,7 +16,7 @@ export function formatLapTime(seconds: number): string {
 
 export function formatGap(seconds: number, isLeader: boolean): string {
   if (isLeader) return "LÍDER";
-  if (!seconds || seconds <= 0 || !isFinite(seconds)) return "â€”";
+  if (!seconds || seconds <= 0 || !isFinite(seconds)) return "—";
   return `+${seconds.toFixed(2)}s`;
 }
 
@@ -277,7 +277,7 @@ export class LeaderboardEngine {
         gapSeconds: gap,
         gapStr: formatGap(gap, isClassLeader),
         intervalSeconds: interval,
-        intervalStr: isClassLeader ? "LÍDER" : interval > 0 ? `+${interval.toFixed(3)}` : "â€”",
+        intervalStr: isClassLeader ? "LÍDER" : interval > 0 ? `+${interval.toFixed(3)}` : "—",
         onPitRoad: item.onPit,
         pitStatus,
         lapsSincePit,

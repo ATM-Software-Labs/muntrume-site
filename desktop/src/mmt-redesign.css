@@ -7,18 +7,51 @@ html.mmt-redesign {
   --mmt-gap: 6px;
 }
 
-/* No cockpit photo / gradient behind the studio stage. */
+/* Lienzo transparente/sutil sin cajas negras opacas detrás de los widgets */
 html.mmt-redesign #mmtStudioSceneBg {
-  background: var(--mmt-bg) !important;
-  background-image: none !important;
+  background: transparent !important;
+  background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px) !important;
+  background-size: 18px 18px !important;
   filter: none !important;
   opacity: 1 !important;
 }
+html.mmt-redesign #overlayStageViewport {
+  background: transparent !important;
+  background-image: none !important;
+}
 html.mmt-redesign #overlayStage {
-  background: var(--mmt-bg) !important;
+  background: transparent !important;
   background-image: none !important;
   box-shadow: inset 0 0 0 1px var(--mmt-line);
   border-radius: 8px;
+}
+html.mmt-redesign #overlayStage > [data-widget],
+html.mmt-redesign #overlayStage > #widgetCluster,
+html.mmt-redesign #overlayStage .mmt-hud-widget {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  width: fit-content !important;
+  height: fit-content !important;
+}
+html.mmt-redesign #overlayStage .mmt-hud-widget:empty,
+html.mmt-redesign #overlayStage .mmt-hud-widget:has(> div:empty:only-child) {
+  display: none !important;
+}
+html.mmt-redesign #overlayStage .mmt-hud-widget.is-solo {
+  outline: 1px dashed rgba(16, 185, 129, 0.45);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+html.mmt-redesign header nav button,
+html.mmt-redesign header nav summary {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+html.mmt-redesign #mmtCompactWidgetList [data-compact-mod] {
+  border-radius: 9px;
+  transition: background-color 140ms ease, border-color 140ms ease;
 }
 
 /* Buttons never touch: containers without an explicit gap get a compact one. */
@@ -90,7 +123,35 @@ html.overlay-mode.mmt-perf-paused #floatingOverlayHost {
   background-color: transparent !important;
 }
 
-/* Compactar vista previa central y controles de la derecha */
+/* Navegación superior limpia sin cortes ni solapes */
+html.mmt-redesign:not(.overlay-mode) header {
+  min-height: 48px !important;
+  height: auto !important;
+  padding-top: 4px !important;
+  padding-bottom: 4px !important;
+  gap: 8px !important;
+}
+
+html.mmt-redesign:not(.overlay-mode) #appNav {
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  scrollbar-width: none !important;
+  max-width: 100% !important;
+}
+
+html.mmt-redesign:not(.overlay-mode) #appNav::-webkit-scrollbar {
+  display: none;
+}
+
+html.mmt-redesign:not(.overlay-mode) #appNav button,
+html.mmt-redesign:not(.overlay-mode) #appNav a {
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  padding: 5px 10px !important;
+  font-size: 11.5px !important;
+}
+
+/* Compactar vista previa central y controles laterales sin truncar etiquetas */
 html.mmt-redesign:not(.overlay-mode) main,
 html.mmt-redesign:not(.overlay-mode) .studio-main {
   padding: 6px !important;
@@ -98,7 +159,13 @@ html.mmt-redesign:not(.overlay-mode) .studio-main {
 }
 
 html.mmt-redesign:not(.overlay-mode) #viewOverlays > div.grid {
-  grid-template-columns: 196px 1fr 216px !important;
+  grid-template-columns: 224px minmax(0, 1fr) 256px !important;
+}
+
+@media (max-width: 1080px) {
+  html.mmt-redesign:not(.overlay-mode) #viewOverlays > div.grid {
+    grid-template-columns: 200px minmax(0, 1fr) 232px !important;
+  }
 }
 
 html.mmt-redesign:not(.overlay-mode) #overlayStageViewport {
@@ -108,34 +175,59 @@ html.mmt-redesign:not(.overlay-mode) #overlayStageViewport {
 }
 
 html.mmt-redesign:not(.overlay-mode) #mmtCompactWidgetList {
-  padding: 6px !important;
+  padding: 8px !important;
+  gap: 4px !important;
 }
 
 html.mmt-redesign:not(.overlay-mode) #mmtCompactWidgetList [data-compact-mod] {
-  padding: 5px 8px !important;
-  font-size: 10.5px !important;
+  padding: 6px 8px !important;
+  font-size: 11px !important;
+  line-height: 1.25 !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
 }
 
 html.mmt-redesign:not(.overlay-mode) aside,
 html.mmt-redesign:not(.overlay-mode) .inspector-panel,
 html.mmt-redesign:not(.overlay-mode) #mmtStudioInspector {
-  padding: 8px !important;
-  gap: 6px !important;
+  padding: 10px !important;
+  gap: 8px !important;
 }
 
 html.mmt-redesign:not(.overlay-mode) #mmtStudioInspector > div {
-  padding: 7px 8px !important;
+  padding: 8px 9px !important;
   margin-top: 0 !important;
 }
 
 html.mmt-redesign:not(.overlay-mode) #mmtStudioInspector label {
-  font-size: 10px !important;
+  font-size: 11px !important;
+  line-height: 1.25 !important;
   gap: 4px !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+
+html.mmt-redesign:not(.overlay-mode) #mmtStudioInspector :is(.flex, .grid) {
+  flex-wrap: wrap !important;
+}
+
+html.mmt-redesign:not(.overlay-mode) #mmtStudioInspector button {
+  white-space: normal !important;
+  text-overflow: clip !important;
+  overflow: visible !important;
+  min-height: 26px !important;
+  padding: 4px 8px !important;
+}
+
+html.mmt-redesign:not(.overlay-mode) #careerModePanel {
+  margin-top: 8px;
 }
 
 html.mmt-redesign:not(.overlay-mode) aside :is(section, .card, .panel) {
-  padding: 6px !important;
-  margin-bottom: 4px !important;
+  padding: 7px !important;
+  margin-bottom: 5px !important;
 }
 
 /* === PC Telemetry & Race Analysis Micro-Animations & Clean Grid === */

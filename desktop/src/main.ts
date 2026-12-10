@@ -415,7 +415,8 @@ let userPreferences: string[] = (() => {
 })();
 
 function applyIracingStatus(status: string): void {
-  if (status !== "on_track" && extraMod) extraMod.noteHudClosed();
+  const isActiveSession = status === "on_track" || status === "in_pits" || status === "replay";
+  if (!isActiveSession && extraMod) extraMod.noteHudClosed();
   if (document.documentElement.classList.contains("overlay-mode")) return;
   const badge = document.getElementById("irBadge");
   const dot = document.getElementById("irDot");
@@ -424,20 +425,28 @@ function applyIracingStatus(status: string): void {
 
   if (status === "on_track") {
     dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
-    text.textContent = "iRacing en pista";
-    badge.className = "px-3 py-1 rounded-full text-xs font-mono font-bold border border-emerald-500/40 bg-emerald-500/10 text-emerald-400 flex items-center gap-2 transition";
+    text.textContent = "iRacing · En pista";
+    badge.className = "px-2.5 py-1 rounded-full text-[11px] font-mono font-bold border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition";
+  } else if (status === "in_pits") {
+    dot.className = "w-2 h-2 rounded-full bg-amber-400";
+    text.textContent = "iRacing · En boxes";
+    badge.className = "px-2.5 py-1 rounded-full text-[11px] font-mono font-bold border border-amber-500/40 bg-amber-500/10 text-amber-300 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition";
+  } else if (status === "replay") {
+    dot.className = "w-2 h-2 rounded-full bg-sky-400";
+    text.textContent = "iRacing · Replay";
+    badge.className = "px-2.5 py-1 rounded-full text-[11px] font-mono font-bold border border-sky-500/40 bg-sky-500/10 text-sky-300 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition";
   } else if (status === "in_sim") {
-    dot.className = "w-2 h-2 rounded-full bg-r-accent animate-pulse";
-    text.textContent = "Simulador activo";
-    badge.className = "px-3 py-1 rounded-full text-xs font-mono font-bold border border-r-accent/40 bg-r-accent/10 text-r-accent flex items-center gap-2 transition";
+    dot.className = "w-2 h-2 rounded-full bg-r-accent";
+    text.textContent = "iRacing · Simulador";
+    badge.className = "px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold border border-r-accent/40 bg-r-accent/10 text-r-accent inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition";
   } else if (status === "ui_open") {
     dot.className = "w-2 h-2 rounded-full bg-amber-400";
     text.textContent = "iRacing UI abierto";
-    badge.className = "px-3 py-1 rounded-full text-xs font-mono font-semibold border border-amber-500/40 bg-amber-500/10 text-amber-300 flex items-center gap-2 transition";
+    badge.className = "px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold border border-amber-500/40 bg-amber-500/10 text-amber-300 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition";
   } else {
     dot.className = "w-2 h-2 rounded-full bg-r-muted";
-    text.textContent = "iRacing cerrado";
-    badge.className = "px-3 py-1 rounded-full text-xs font-mono border border-r-line text-r-muted flex items-center gap-2 transition";
+    text.textContent = "iRacing desconectado";
+    badge.className = "px-2.5 py-1 rounded-full text-[11px] font-mono border border-r-line text-r-muted inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition";
   }
 }
 
@@ -2823,18 +2832,35 @@ async function boot(): Promise<void> {
     const floatHost = document.getElementById("floatingOverlayHost");
     if (floatHost) floatHost.hidden = false;
 
-    const m = await loadExtra();
-    m.paintOverlays();
-    m.initFloatingOverlayControls(() => {
-      void backend.toggleOverlay(false);
-    });
-    markFloatMountReady();
-
-    backend.onLive((sample) => updateLiveStatus(sample));
-    if (backend.onIracingStatus) {
-      backend.onIracingStatus((status) => applyIracingStatus(status));
+    try {
+      const m = await loadExtra();
+      try {
+        m.paintOverlays();
+      } catch (err) {
+        console.warn("paintOverlays fallback:", err);
+      }
+      try {
+        m.initFloatingOverlayControls(() => {
+          void backend.toggleOverlay(false);
+        });
+      } catch (err) {
+        console.warn("initFloatingOverlayControls fallback:", err);
+      }
+    } catch (err) {
+      console.warn("loadExtra overlay fallback:", err);
+    } finally {
+      markFloatMountReady();
     }
-    void backend.checkIracing().then((status) => applyIracingStatus(status)).catch(() => {});
+
+    try {
+      backend.onLive((sample) => updateLiveStatus(sample));
+      if (backend.onIracingStatus) {
+        backend.onIracingStatus((status) => applyIracingStatus(status));
+      }
+      void backend.checkIracing().then((status) => applyIracingStatus(status)).catch(() => {});
+    } catch (err) {
+      console.warn("overlay live subscription fallback:", err);
+    }
     return;
   }
 

@@ -184,7 +184,7 @@
                     <img src="./favicon.svg" width="44" height="44" alt="Muntrume Motorsport" class="h-11 w-11 rounded-xl shadow-md border border-r-line bg-r-surface" />
                     <div>
                       <div class="mmt-display text-2xl leading-tight text-white">Muntrume Motorsport</div>
-                      <div class="font-mono text-[10px] uppercase tracking-widest text-r-accent font-bold">MMT Sync v0.6.7 · Native Rust Engine</div>
+                      <div class="font-mono text-[10px] uppercase tracking-widest text-r-accent font-bold">MMT Sync v0.7.8 · Native Rust Engine</div>
                     </div>
                   </div>
                   <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-r-accent/15 border border-r-accent/40 font-mono text-[10px] font-bold uppercase tracking-wider text-r-accent">
@@ -1177,7 +1177,7 @@
               </aside>
 
               <!-- COLUMNA CENTRAL (flex-1): Barra rápida de presets, modos de sesión y personalización + Stage limpio -->
-              <div class="min-w-0 flex flex-col min-h-0 bg-[#05080c] overflow-hidden">
+              <div class="min-w-0 flex flex-col min-h-0 bg-transparent overflow-hidden">
                 <!-- Fila 1: Presets 1-clic + Visibilidad por modo (En pista / En boxes / En replay) + Forzar visible -->
                 <div class="shrink-0 px-3 py-1.5 border-b border-white/[0.06] bg-[#0e131d] flex flex-wrap items-center justify-between gap-2 text-[11px]">
                   <div class="flex flex-wrap items-center gap-1.5 min-w-0">
@@ -1258,7 +1258,7 @@
 
                 <!-- Stage Viewport -->
                 <div class="flex-1 min-h-0 p-2 flex items-center justify-center overflow-hidden">
-                  <div id="overlayStageViewport" class="w-full h-full rounded-xl border border-white/[0.08] bg-[#05080c] select-none relative overflow-hidden">
+                  <div id="overlayStageViewport" class="w-full h-full rounded-xl border border-white/[0.08] bg-transparent select-none relative overflow-hidden">
                     <div id="overlayStage" class="relative select-none">
                       <div id="mmtStudioSceneBg" class="absolute inset-0 transition-all duration-300" style="background: radial-gradient(ellipse at 50% 45%, rgba(16, 185, 129, 0.12) 0%, rgba(5, 8, 12, 0.94) 72%), linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px); background-size: 100% 100%, 28px 28px, 28px 28px;"></div>
                       <div id="mmtStageHaloBar" class="hidden" data-widget="halo">
@@ -1283,12 +1283,12 @@
                         <span id="ovNextTurnBadge"></span><strong id="ovCornerApexTarget"></strong><strong id="ovCornerDelta"></strong><span id="ovCornerTip"></span>
                       </div>
 
-                      <div id="widgetStandings" class="mmt-hud-widget absolute left-3 top-3 w-[574px] rounded-[3px] border border-white/[0.08] text-white p-1 text-[11px] font-mono tabular-nums overflow-hidden" style="background: rgba(9, 11, 15, 0.88);" data-widget="standings">
+                      <div id="widgetStandings" class="mmt-hud-widget absolute left-3 top-3 w-[574px] text-white text-[11px] font-mono tabular-nums overflow-hidden" data-widget="standings">
                         <div id="ovStandings"></div>
                         <div id="ovPitbox" class="mt-1"></div>
                       </div>
 
-                      <div id="widgetRelative" class="mmt-hud-widget absolute right-3 bottom-3 w-[340px] rounded-[4px] border border-white/[0.08] text-white p-0.5 text-[11px] font-mono tabular-nums overflow-hidden" style="background: rgba(9, 11, 15, 0.9);" data-widget="relative">
+                      <div id="widgetRelative" class="mmt-hud-widget absolute right-3 bottom-3 w-[340px] text-white text-[11px] font-mono tabular-nums overflow-hidden" data-widget="relative">
                         <div id="ovRelative"></div>
                       </div>
 
@@ -1306,15 +1306,15 @@
                         <div id="ovTyres" class="hidden"></div>
                       </div>
 
-                      <div id="widgetFuel" class="mmt-hud-widget absolute right-3 top-3 w-[256px] rounded-[4px] border border-white/[0.08] text-white text-xs font-mono" style="background: rgba(9, 11, 15, 0.9);" data-widget="fuel">
+                      <div id="widgetFuel" class="mmt-hud-widget absolute right-3 top-3 w-[256px] text-white text-xs font-mono" data-widget="fuel">
                         <div id="ovFuel"></div>
                       </div>
 
-                      <div id="widgetPitStrategy" class="mmt-hud-widget absolute left-[256px] bottom-3 w-[248px] rounded-[3px] border border-white/[0.08] text-white p-1 text-xs font-mono tabular-nums" style="background: rgba(9, 11, 15, 0.88);" data-widget="pit">
+                      <div id="widgetPitStrategy" class="mmt-hud-widget absolute left-[256px] bottom-3 w-[248px] text-white text-xs font-mono tabular-nums" data-widget="pit">
                         <div id="ovPitStrategy"></div>
                       </div>
 
-                      <div id="widgetTireMonitor" class="mmt-hud-widget absolute right-[196px] bottom-3 w-[224px] rounded-[3px] border border-white/[0.08] text-white p-1 text-xs font-mono tabular-nums" style="background: rgba(9, 11, 15, 0.88);" data-widget="tires">
+                      <div id="widgetTireMonitor" class="mmt-hud-widget absolute right-[196px] bottom-3 w-[224px] text-white text-xs font-mono tabular-nums" data-widget="tires">
                         <div id="ovTireMonitor"></div>
                       </div>
 
@@ -1330,11 +1330,11 @@
                         <div id="ovTraffic"></div>
                       </div>
 
-                      <div id="widgetSessionBar" class="mmt-hud-widget absolute top-3 left-[600px] rounded-[3px] border border-white/[0.08] cursor-move" style="background: rgba(9, 11, 15, 0.86);" data-widget="sessionBar">
+                      <div id="widgetSessionBar" class="mmt-hud-widget absolute top-3 left-[600px] cursor-move" data-widget="sessionBar">
                         <div id="ovSessionBar"></div>
                       </div>
 
-                      <div id="widgetWeather" class="mmt-hud-widget absolute top-[46px] right-3 rounded-[3px] border border-white/[0.08] cursor-move" style="background: rgba(9, 11, 15, 0.86);" data-widget="weather">
+                      <div id="widgetWeather" class="mmt-hud-widget absolute top-[46px] right-3 cursor-move" data-widget="weather">
                         <div id="ovWeather"></div>
                       </div>
 
@@ -1342,7 +1342,7 @@
                         <div id="ovSpotter"></div>
                       </div>
 
-                      <div id="widgetElectronics" class="mmt-hud-widget absolute bottom-[148px] left-3 w-[236px] rounded-[3px] border border-white/[0.08] cursor-move" style="background: rgba(9, 11, 15, 0.86);" data-widget="electronics">
+                      <div id="widgetElectronics" class="mmt-hud-widget absolute bottom-[148px] left-3 w-[236px] cursor-move" data-widget="electronics">
                         <div id="ovElectronics"></div>
                       </div>
 
@@ -1350,11 +1350,11 @@
                         <div id="ovFlagMatrix"></div>
                       </div>
 
-                      <div id="widgetTachometer" class="mmt-hud-widget absolute bottom-[112px] left-1/2 -translate-x-1/2 rounded-[4px] border border-white/[0.1] cursor-move" style="background: rgba(9, 11, 15, 0.88);" data-widget="tachometer">
+                      <div id="widgetTachometer" class="mmt-hud-widget absolute bottom-[112px] left-1/2 -translate-x-1/2 cursor-move" data-widget="tachometer">
                         <div id="ovTachometer"></div>
                       </div>
 
-                      <div id="widgetLapTimer" class="mmt-hud-widget absolute bottom-[198px] right-3 rounded-[4px] border border-white/[0.08] cursor-move" style="background: rgba(9, 11, 15, 0.86);" data-widget="lapTimer">
+                      <div id="widgetLapTimer" class="mmt-hud-widget absolute bottom-[198px] right-3 cursor-move" data-widget="lapTimer">
                         <div id="ovLapTimer"></div>
                       </div>
                     </div>
@@ -1405,6 +1405,9 @@
                   </div>
                   <button type="button" id="mmtInspCenterX" class="w-full py-1.5 rounded-lg border border-white/10 bg-white/[0.02] hover:border-[#10b981]/50 hover:text-[#10b981] text-[11.5px] font-medium text-white/75 transition cursor-pointer">
                     Centrar horizontalmente
+                  </button>
+                  <button type="button" id="mmtRecoverHudBtn" class="w-full py-1.5 rounded-lg border border-amber-400/25 bg-amber-500/10 hover:bg-amber-500/20 text-amber-200 text-[11px] font-semibold transition cursor-pointer" title="Destruye y reconstruye la ventana del HUD si WebView2 se queda bloqueada">
+                    Reiniciar ventana HUD
                   </button>
                 </div>
 
