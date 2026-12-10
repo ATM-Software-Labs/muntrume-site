@@ -1,10 +1,14 @@
 ﻿/* MMT Sync — t346 clean, dark, compact studio (Tailwind-like tokens). */
 
 html.mmt-redesign {
-  --mmt-bg: #05080c;
-  --mmt-panel: #0b0f15;
-  --mmt-line: rgba(255, 255, 255, 0.08);
+  --mmt-bg: #06080d;
+  --mmt-panel: #0b1018;
+  --mmt-panel-2: #111824;
+  --mmt-line: rgba(148, 163, 184, 0.14);
+  --mmt-accent: #10b981;
+  --mmt-accent-hi: #34d399;
   --mmt-gap: 6px;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Lienzo transparente/sutil sin cajas negras opacas detrás de los widgets */

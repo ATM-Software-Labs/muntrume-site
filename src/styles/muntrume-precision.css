@@ -1,0 +1,78 @@
+/* Muntrume Motorsport — Precision Racing Engineering Design System (Web + /overlay) */
+:root {
+  --mmt-surface-0: #06080d;
+  --mmt-surface-1: #0b1018;
+  --mmt-surface-2: #111824;
+  --mmt-border: rgba(148, 163, 184, 0.14);
+  --mmt-border-strong: rgba(16, 185, 129, 0.36);
+  --mmt-green: #10b981;
+  --mmt-green-bright: #34d399;
+  --mmt-text-hi: #f8fafc;
+  --mmt-text-mid: #cbd5e1;
+  --mmt-text-lo: #94a3b8;
+  --mmt-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+body {
+  background-color: var(--mmt-surface-0);
+  color: var(--mmt-text-hi);
+}
+
+/* Tabular telemetry numerals everywhere */
+table,
+.kpi,
+.ov-pill,
+.mmt-pill,
+[data-telemetry],
+[data-delta],
+#mmtNodeClock {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Precision flat cards & crisp 1px borders (no heavy blur/drop shadows) */
+.r-card,
+.ov-sidebar,
+.ov-modebar,
+.mmt-card {
+  background: var(--mmt-surface-1);
+  border: 1px solid var(--mmt-border);
+  box-shadow: none;
+  border-radius: 10px;
+}
+
+.r-card:hover,
+.mmt-card:hover {
+  border-color: var(--mmt-border-strong);
+  transition: border-color 120ms ease;
+}
+
+/* Pill status indicators (node, sync, latency) */
+.ov-pill,
+.mmt-pill {
+  border: 1px solid var(--mmt-border);
+  background: var(--mmt-surface-2);
+  color: var(--mmt-text-mid);
+  border-radius: 999px;
+  transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
+}
+
+.ov-pill.is-active,
+.mmt-pill.is-active {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: var(--mmt-border-strong);
+  color: var(--mmt-green-bright);
+}
+
+/* Crisp primary CTA */
+.r-btn--primary {
+  background: var(--mmt-green);
+  color: #03150e;
+  border: 1px solid var(--mmt-green-bright);
+  font-weight: 700;
+  transition: filter 120ms ease, transform 120ms ease;
+}
+
+.r-btn--primary:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}

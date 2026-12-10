@@ -131,6 +131,8 @@ const OVERLAYS: OverlayItem[] = [
           <input id="ovScaleRange" type="range" min="70" max="130" step="5" value="100" style="width:84px;accent-color:#10b981;" />
         </label>
         <button type="button" id="ovLockToggle" class="ov-pill" title="Bloquear posición / click-through en modo HUD">🔓 Libre</button>
+        <button type="button" id="ovFullscreenBtn" class="ov-pill" title="Alternar pantalla completa">⛶ Pantalla completa</button>
+        <button type="button" id="ovDemoEuBtn" class="ov-pill" title="Modo Demo / Vuelta simulada en circuito europeo">▶ Demo EU</button>
       </div>
       <div id="ovStatusToast" aria-live="polite" style="position:fixed;bottom:16px;right:16px;z-index:9999;padding:8px 12px;border-radius:8px;background:rgba(15,23,42,.92);border:1px solid rgba(56,189,248,.3);color:#e2e8f0;font-size:12px;display:none;"></div>
 
@@ -322,6 +324,30 @@ const OVERLAYS: OverlayItem[] = [
       savePrefs(prefs);
       applyPrefs();
       showToast(prefs.locked ? "Posición bloqueada (click-through en HUD)" : "Posición desbloqueada");
+    });
+
+    document.getElementById("ovFullscreenBtn")?.addEventListener("click", () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+        showToast("Modo pantalla completa");
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    const EU_DEMO_LAPS = [
+      "Demo EU · Barcelona-Catalunya · 1:43.218 · Delta -0.14s · Fuel 48.2 L",
+      "Demo EU · Spa-Francorchamps · 2:16.405 · Delta -0.22s · Fuel 62.0 L",
+      "Demo EU · Monza · 1:46.890 · Delta -0.09s · Fuel 41.5 L",
+      "Demo EU · Nürburgring GP · 1:54.312 · Delta -0.18s · Fuel 53.4 L",
+    ];
+    let demoIdx = 0;
+    document.getElementById("ovDemoEuBtn")?.addEventListener("click", () => {
+      const msg = EU_DEMO_LAPS[demoIdx % EU_DEMO_LAPS.length];
+      demoIdx++;
+      const regText = document.getElementById("ovRegionText");
+      if (regText) regText.textContent = msg;
+      showToast(msg);
     });
 
     document.getElementById("ovQuickFilter")?.addEventListener("input", (e) => {

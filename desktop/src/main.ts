@@ -1,10 +1,15 @@
 ﻿import { inTauri, isHudOverlayWindow } from "./env";
 import { initCareerModePanel } from "./career-mode";
+import { initQuickPalette } from "./quick-palette";
 if (!isHudOverlayWindow()) {
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => initCareerModePanel());
+    document.addEventListener("DOMContentLoaded", () => {
+      initCareerModePanel();
+      initQuickPalette();
+    });
   } else {
     initCareerModePanel();
+    initQuickPalette();
   }
 }
 import { createMock } from "./mock";

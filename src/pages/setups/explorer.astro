@@ -1,0 +1,176 @@
+---
+import Layout from "../../layouts/Layout.astro";
+
+const pageTitle = "Explorador y Comparador de Setups (.sto) | Muntrume Motorsport";
+const pageDescription = "Filtra y compara setups .sto del equipo Muntrume Motorsport por coche, circuito, condiciones y sesión sin consumir cuota de API.";
+
+interface StaticSetupCard {
+  id: string;
+  car: string;
+  carSlug: string;
+  circuit: string;
+  region: "EU" | "Global";
+  condition: "Seco" | "Mojado";
+  session: "Qualy" | "Race" | "Endurance";
+  driver: string;
+  wing: string;
+  fuel: string;
+  notes: string;
+  filename: string;
+}
+
+const TEAM_SETUPS: StaticSetupCard[] = [
+  { id: "tem-bug-r", car: "Lamborghini Temerario GT3", carSlug: "lamborghinitemerariogt3", circuit: "Le Mans Bugatti", region: "EU", condition: "Seco", session: "Race", driver: "#16 Alberto", wing: "High-Med DF", fuel: "Carrera + margen", notes: "Estable en chicanes y frenada fuerte Dunlop; tracción limpia en salida lenta.", filename: "MMT_TEMERARIO_BUGATTI_R.sto" },
+  { id: "tem-bug-q", car: "Lamborghini Temerario GT3", carSlug: "lamborghinitemerariogt3", circuit: "Le Mans Bugatti", region: "EU", condition: "Seco", session: "Qualy", driver: "#1 Mateo", wing: "Med DF", fuel: "Qualy 3–5 v", notes: "Pico rápido en 2 vueltas, tren delantero incisivo en S Bleus.", filename: "MMT_TEMERARIO_BUGATTI_Q.sto" },
+  { id: "tem-ric-end", car: "Lamborghini Temerario GT3", carSlug: "lamborghinitemerariogt3", circuit: "Paul Ricard", region: "EU", condition: "Seco", session: "Endurance", driver: "#22 Eduardo", wing: "Med DF", fuel: "Stint completo", notes: "Consistencia en Mistral y Signes cuidando goma delantera izquierda.", filename: "MMT_TEMERARIO_RICARD_END.sto" },
+  { id: "tem-spa-w", car: "Lamborghini Temerario GT3", carSlug: "lamborghinitemerariogt3", circuit: "Spa-Francorchamps", region: "EU", condition: "Mojado", session: "Race", driver: "#16 Alberto", wing: "High DF Wet", fuel: "Carrera + margen", notes: "Base mojado suave en barras y diferencial para tracción en Eau Rouge / La Source.", filename: "MMT_TEMERARIO_SPA_R_W.sto" },
+  { id: "tem-mon-r", car: "Lamborghini Temerario GT3", carSlug: "lamborghinitemerariogt3", circuit: "Monza", region: "EU", condition: "Seco", session: "Race", driver: "#1 Mateo", wing: "Low DF", fuel: "Carrera + margen", notes: "Velocidad punta en rectas sin sacrificar estabilidad en Ascari.", filename: "MMT_TEMERARIO_MONZA_R.sto" },
+  { id: "tem-day-end", car: "Lamborghini Temerario GT3", carSlug: "lamborghinitemerariogt3", circuit: "Daytona", region: "Global", condition: "Seco", session: "Endurance", driver: "#22 Eduardo", wing: "Low DF", fuel: "Stint completo", notes: "Configuración endurance para óvalo + Bus Stop sin bottoming.", filename: "MMT_TEMERARIO_DAYTONA_END.sto" },
+];
+---
+
+<Layout title={pageTitle} description={pageDescription} canonical="https://muntru.me/setups/explorer/">
+  <main style="max-width:1180px;margin:0 auto;padding:28px 18px 60px;">
+    <header style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:18px;">
+      <div>
+        <span class="mmt-pill is-active" style="display:inline-block;padding:3px 10px;font-size:11px;font-weight:700;margin-bottom:8px;">CATÁLOGO ESTÁTICO · 0 CUOTA WORKERS/D1</span>
+        <h1 style="margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em;">Explorador y Comparador de Setups</h1>
+        <p style="margin:6px 0 0;color:#94a3b8;font-size:13.5px;">Filtra por coche, circuito, condiciones y sesión, y compara dos configuraciones lado a lado con notas de #16 Alberto, #1 Mateo y #22 Eduardo.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a href="/garage/" class="r-btn r-btn--ghost">Volver al Garage</a>
+        <a href="/overlay/" class="r-btn r-btn--primary">Abrir Overlay HUD</a>
+      </div>
+    </header>
+
+    <section class="mmt-card" style="padding:12px;margin-bottom:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">
+      <input id="expSearch" type="search" placeholder="Buscar coche o circuito..." style="padding:7px 10px;border-radius:8px;border:1px solid var(--mmt-border);background:#06080d;color:#f8fafc;font-size:12px;" />
+      <select id="expCond" style="padding:7px 10px;border-radius:8px;border:1px solid var(--mmt-border);background:#06080d;color:#f8fafc;font-size:12px;">
+        <option value="">Condición: Todas</option>
+        <option value="Seco">Seco</option>
+        <option value="Mojado">Mojado</option>
+      </select>
+      <select id="expSession" style="padding:7px 10px;border-radius:8px;border:1px solid var(--mmt-border);background:#06080d;color:#f8fafc;font-size:12px;">
+        <option value="">Sesión: Todas</option>
+        <option value="Qualy">Qualy</option>
+        <option value="Race">Race</option>
+        <option value="Endurance">Endurance</option>
+      </select>
+      <select id="expRegion" style="padding:7px 10px;border-radius:8px;border:1px solid var(--mmt-border);background:#06080d;color:#f8fafc;font-size:12px;">
+        <option value="">Nodo: Todos</option>
+        <option value="EU">EU Priority</option>
+        <option value="Global">Global</option>
+      </select>
+    </section>
+
+    <section id="expCompareBox" class="mmt-card" style="padding:14px;margin-bottom:16px;display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong style="font-size:13px;color:#34d399;">Comparación lado a lado (2 setups seleccionados)</strong>
+        <button type="button" id="expClearCompare" class="mmt-pill" style="padding:3px 10px;font-size:11px;cursor:pointer;">Limpiar selección</button>
+      </div>
+      <div id="expCompareGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;"></div>
+    </section>
+
+    <section id="expGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;">
+      {TEAM_SETUPS.map((s) => (
+        <article
+          class="mmt-card exp-item"
+          data-search={`${s.car} ${s.circuit} ${s.driver} ${s.filename}`.toLowerCase()}
+          data-cond={s.condition}
+          data-session={s.session}
+          data-region={s.region}
+          data-json={JSON.stringify(s)}
+          style="padding:14px;display:flex;flex-direction:column;gap:8px;"
+        >
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <span class="mmt-pill is-active" style="padding:2px 8px;font-size:10.5px;font-weight:700;">{s.session} · {s.condition}</span>
+            <span style="font-size:11px;color:#94a3b8;font-family:var(--mmt-mono);">{s.driver}</span>
+          </div>
+          <div style="font-weight:700;font-size:14px;color:#f8fafc;">{s.circuit}</div>
+          <div style="font-size:12px;color:#94a3b8;">{s.car}</div>
+          <div style="display:flex;gap:8px;font-size:11px;font-family:var(--mmt-mono);color:#cbd5e1;">
+            <span>Aero: {s.wing}</span>
+            <span>·</span>
+            <span>Fuel: {s.fuel}</span>
+          </div>
+          <p style="margin:0;font-size:12px;color:#94a3b8;line-height:1.45;">{s.notes}</p>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px;border-top:1px solid var(--mmt-border);">
+            <code style="font-size:10.5px;color:#34d399;">{s.filename}</code>
+            <button type="button" class="mmt-pill exp-compare-btn" data-id={s.id} style="padding:4px 10px;font-size:11px;cursor:pointer;">Comparar</button>
+          </div>
+        </article>
+      ))}
+    </section>
+  </main>
+
+  <script is:inline>
+    (function () {
+      const search = document.getElementById("expSearch");
+      const cond = document.getElementById("expCond");
+      const session = document.getElementById("expSession");
+      const region = document.getElementById("expRegion");
+      const items = Array.from(document.querySelectorAll(".exp-item"));
+      const compareBox = document.getElementById("expCompareBox");
+      const compareGrid = document.getElementById("expCompareGrid");
+      const selected = [];
+
+      const applyFilters = () => {
+        const q = (search?.value || "").trim().toLowerCase();
+        const c = cond?.value || "";
+        const s = session?.value || "";
+        const r = region?.value || "";
+        items.forEach((el) => {
+          const okQ = !q || (el.dataset.search || "").includes(q);
+          const okC = !c || el.dataset.cond === c;
+          const okS = !s || el.dataset.session === s;
+          const okR = !r || el.dataset.region === r;
+          el.style.display = okQ && okC && okS && okR ? "flex" : "none";
+        });
+      };
+
+      const renderCompare = () => {
+        if (!compareBox || !compareGrid) return;
+        if (selected.length === 0) {
+          compareBox.style.display = "none";
+          return;
+        }
+        compareBox.style.display = "block";
+        compareGrid.innerHTML = selected
+          .map(
+            (s) => `
+          <div style="padding:10px;border-radius:8px;background:#06080d;border:1px solid rgba(16,185,129,.25);font-size:12px;">
+            <div style="font-weight:700;color:#fff;margin-bottom:4px;">${s.circuit} · ${s.session} (${s.condition})</div>
+            <div style="color:#94a3b8;margin-bottom:6px;">${s.car} · ${s.driver}</div>
+            <div style="font-family:monospace;color:#34d399;margin-bottom:6px;">Aero: ${s.wing} | Fuel: ${s.fuel}</div>
+            <div style="color:#cbd5e1;margin-bottom:6px;">${s.notes}</div>
+            <code style="font-size:11px;color:#38bdf8;">${s.filename}</code>
+          </div>`,
+          )
+          .join("");
+      };
+
+      document.querySelectorAll(".exp-compare-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const card = btn.closest(".exp-item");
+          if (!card?.dataset.json) return;
+          const data = JSON.parse(card.dataset.json);
+          const idx = selected.findIndex((x) => x.id === data.id);
+          if (idx >= 0) selected.splice(idx, 1);
+          else {
+            if (selected.length >= 2) selected.shift();
+            selected.push(data);
+          }
+          renderCompare();
+        });
+      });
+
+      document.getElementById("expClearCompare")?.addEventListener("click", () => {
+        selected.length = 0;
+        renderCompare();
+      });
+
+      [search, cond, session, region].forEach((el) => el?.addEventListener("input", applyFilters));
+      [cond, session, region].forEach((el) => el?.addEventListener("change", applyFilters));
+    })();
+  </script>
+</Layout>
