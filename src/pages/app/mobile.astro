@@ -26,576 +26,325 @@ for (const key of POCKET_BRANDS) {
   const a = BRAND_LOGO_ASSETS[key];
   if (a) brandSvgMap[key] = { viewBox: a.viewBox, inner: a.inner };
 }
+
+// Accesos directos a muntru.me (rutas relativas: en eu.muntru.me se quedan en el nodo EU).
+const SITE_LINKS = [
+  { href: ROUTES.calendar, label: "Calendario", key: "app.m.nav.calendar", hint: "Temporada actual", hintKey: "app.m.nav.calendar.h" },
+  { href: ROUTES.setups, label: "Setups", key: "app.m.nav.setups", hint: "Catálogo .sto", hintKey: "app.m.nav.setups.h" },
+  { href: ROUTES.garage, label: "Garaje", key: "app.m.nav.garage", hint: "Coches y marcas", hintKey: "app.m.nav.garage.h" },
+  { href: ROUTES.overlay, label: "Overlay", key: "app.m.nav.overlay", hint: "HUD en navegador", hintKey: "app.m.nav.overlay.h" },
+  { href: ROUTES.join, label: "Únete", key: "app.m.nav.join", hint: "Entra al equipo", hintKey: "app.m.nav.join.h" },
+  { href: ROUTES.discord, label: "Discord", key: "app.m.nav.discord", hint: "Canales del equipo", hintKey: "app.m.nav.discord.h" },
+  { href: ROUTES.docs, label: "Guía", key: "app.m.nav.docs", hint: "Megaguía del piloto", hintKey: "app.m.nav.docs.h" },
+];
 ---
 <!doctype html>
 <html lang="es">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>MMT Companion · MMT Pocket</title>
+    <title data-i18n="app.m.title">MMT Companion · Muntrume Motorsport</title>
     <link rel="canonical" href="https://muntru.me/app/mobile/" />
     <script is:inline>
-      // app.muntru.me no tiene registro DNS: la app vive en /app/mobile/ de cada nodo (sin saltos entre hosts).
+      // Tema + vista inicial decididos antes del primer pintado: sin parpadeo landing <-> panel.
       (function () {
+        var d = document.documentElement;
         try {
           var saved = localStorage.getItem("muntrume_theme");
           var mode = saved === "light" || saved === "dark"
             ? saved
             : (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
-          document.documentElement.dataset.theme = mode;
-          document.documentElement.classList.toggle("light", mode === "light");
-          document.documentElement.classList.toggle("dark", mode === "dark");
+          d.dataset.theme = mode;
+        } catch (e) { d.dataset.theme = "dark"; }
+        var has = false;
+        try {
+          has = Boolean(
+            localStorage.getItem("mrt_vault_token") ||
+            localStorage.getItem("mm_token") ||
+            localStorage.getItem("mmt_pocket_state_v3") ||
+            /(?:^|;\s*)mm_sso_tk=/.test(document.cookie)
+          );
         } catch (e) {}
+        d.dataset.view = has ? "dash" : "landing";
       })();
     </script>
-    <meta name="description" content="MMT Companion: telemetría real y sesiones de iRacing sin datos inventados. Conectado con MMT Sync PC." />
-    <meta name="theme-color" content="#06080c" />
+    <meta name="description" data-i18n-content="app.m.desc" content="MMT Companion: tus sesiones reales de iRacing desde cualquier dispositivo, conectado con MMT Sync PC y muntru.me." />
+    <meta name="theme-color" content="#0a0c10" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="MMT Companion" />
     <link rel="manifest" href="/manifest-mobile.webmanifest" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/assets/img/icon-192.png" />
+    <script is:inline src="/assets/js/i18n.js?v=t355" defer></script>
     <style is:global>
       :root {
-        --bg: #06080c;
-        --surface: rgba(14, 19, 28, 0.86);
-        --surface-2: rgba(20, 27, 40, 0.9);
-        --line: rgba(255, 255, 255, 0.08);
-        --line-hi: rgba(0, 230, 153, 0.36);
-        --text: #f8fafc;
-        --muted: #94a3b8;
+        --bg: #0a0c10;
+        --surface: #11141a;
+        --surface-2: #161a22;
+        --line: #232833;
+        --line-hi: #2f6f58;
+        --text: #e8ecf2;
+        --muted: #8b95a5;
         --accent: #00e699;
         --accent-ink: #03150e;
-        --danger: #ef4444;
+        --danger: #f87171;
         --mono: ui-monospace, "JetBrains Mono", Consolas, monospace;
-        --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-        --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+        --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        color-scheme: dark;
       }
       html[data-theme="light"] {
-        --bg: #f1f5f9;
-        --surface: rgba(255, 255, 255, 0.92);
-        --surface-2: rgba(241, 245, 249, 0.96);
-        --line: rgba(15, 23, 42, 0.11);
-        --line-hi: rgba(5, 150, 105, 0.42);
+        --bg: #f4f6f9;
+        --surface: #ffffff;
+        --surface-2: #f1f4f8;
+        --line: #dde2ea;
+        --line-hi: #6fbf9f;
         --text: #0f172a;
-        --muted: #475569;
-        --accent: #059669;
+        --muted: #556070;
+        --accent: #047857;
         --accent-ink: #ffffff;
-        --danger: #dc2626;
+        --danger: #b91c1c;
+        color-scheme: light;
       }
-      html[data-theme="light"] body {
-        background-image:
-          radial-gradient(ellipse 80% 40% at 50% -10%, rgba(5, 150, 105, 0.10), transparent 65%),
-          radial-gradient(ellipse 50% 35% at 100% 20%, rgba(14, 165, 233, 0.06), transparent 60%);
-      }
-      html[data-theme="light"] .l-hero {
-        background:
-          radial-gradient(600px circle at 85% 15%, rgba(5, 150, 105, 0.11), transparent 58%),
-          linear-gradient(160deg, #ffffff 0%, #f1f5f9 100%);
-        border-color: rgba(15, 23, 42, 0.1);
-      }
-      html[data-theme="light"] .l-title {
-        background: linear-gradient(180deg, #0f172a 0%, #334155 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-      }
-      html[data-theme="light"] .l-stage {
-        background: #ffffff;
-        border-color: rgba(15, 23, 42, 0.1);
-        box-shadow: 0 18px 40px -22px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(5, 150, 105, 0.1) inset;
-      }
-      html[data-theme="light"] .l-wave-box {
-        background: linear-gradient(180deg, rgba(5, 150, 105, 0.06), rgba(241, 245, 249, 0.95));
-        border-color: rgba(15, 23, 42, 0.08);
-      }
-      html[data-theme="light"] .status-pill,
-      html[data-theme="light"] .h-row,
-      html[data-theme="light"] .empty-box {
-        background: rgba(255, 255, 255, 0.92);
-        border-color: var(--line);
-      }
-      html[data-theme="light"] .chip {
-        background: rgba(5, 150, 105, 0.1);
-        border-color: rgba(5, 150, 105, 0.3);
-        color: #065f46;
-      }
-      html[data-theme="light"] .banner {
-        background: rgba(5, 150, 105, 0.1);
-        color: #047857;
-      }
-      html[data-theme="light"] .banner.is-err {
-        background: rgba(220, 38, 38, 0.08);
-        color: #b91c1c;
-      }
-      .topbar-right { display: inline-flex; align-items: center; gap: 8px; }
-      .theme-btn {
-        width: 30px; height: 30px; border-radius: 999px;
-        display: inline-flex; align-items: center; justify-content: center;
-        border: 1px solid var(--line); background: var(--surface); color: var(--text);
-        cursor: pointer; font-size: 13px; line-height: 1; padding: 0;
-        transition: transform 0.18s var(--ease-spring), border-color 0.18s ease;
-      }
-      .theme-btn:hover { border-color: var(--line-hi); transform: scale(1.06); }
+      html[data-view="dash"] #mPublicLanding,
+      html[data-view="landing"] #mAppDashboard { display: none; }
+      [hidden] { display: none !important; }
       * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-      html, body {
-        margin: 0; padding: 0; min-height: 100%; background: var(--bg); color: var(--text);
-        font-family: var(--sans);
-        background-image:
-          radial-gradient(ellipse 80% 40% at 50% -10%, rgba(0, 230, 153, 0.12), transparent 65%),
-          radial-gradient(ellipse 50% 35% at 100% 20%, rgba(56, 189, 248, 0.05), transparent 60%);
-        background-attachment: fixed;
-      }
+      html, body { margin: 0; padding: 0; min-height: 100%; background: var(--bg); color: var(--text); font-family: var(--sans); }
+      body { -webkit-font-smoothing: antialiased; }
+      a { color: inherit; }
+      code { font-family: var(--mono); font-size: 0.92em; }
+
       .shell {
-        width: 100%; max-width: 1120px; margin: 0 auto;
-        padding: calc(16px + env(safe-area-inset-top)) 16px calc(44px + env(safe-area-inset-bottom));
-        display: grid; gap: 18px;
+        max-width: 1040px; margin: 0 auto; display: grid; gap: 16px;
+        padding: calc(14px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));
       }
-      @media (min-width: 900px) {
-        .shell { padding: 28px 32px 64px; gap: 24px; }
-      }
-      /* Authenticated Companion Grid on Desktop */
-      .dash-grid { display: grid; gap: 18px; }
-      @media (min-width: 960px) {
-        .dash-grid {
-          grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
-          align-items: start;
-          gap: 20px;
-        }
-        .dash-main { display: grid; gap: 20px; }
-      }
+      @media (min-width: 900px) { .shell { padding: 24px 28px 48px; gap: 20px; } }
 
-      /* Public Landing (Claude / Google-grade minimalist editorial) */
-      .landing { display: grid; gap: 24px; animation: mmtReveal 0.6s var(--ease-out) both; }
-      .l-hero {
-        position: relative; overflow: hidden;
-        padding: clamp(28px, 5vw, 52px) clamp(20px, 4vw, 44px);
-        border-radius: 26px;
-        background:
-          radial-gradient(600px circle at 85% 15%, rgba(0, 230, 153, 0.14), transparent 58%),
-          linear-gradient(160deg, rgba(16, 22, 34, 0.94) 0%, rgba(8, 11, 17, 0.96) 100%);
-        border: 1px solid rgba(255, 255, 255, 0.09);
-        display: grid; gap: 26px;
+      /* Cabecera */
+      .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+      .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+      .brand img { width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--line); flex-shrink: 0; }
+      .brand strong { display: block; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.1; }
+      .brand strong span { color: var(--accent); }
+      .brand small { display: block; font: 600 10px/1.2 var(--mono); color: var(--muted); }
+      .topbar-right { display: inline-flex; align-items: center; gap: 6px; }
+      .pill {
+        display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 10px;
+        border: 1px solid var(--line); border-radius: 999px; background: var(--surface);
+        font: 700 11px/1 var(--mono); color: var(--muted); white-space: nowrap;
       }
-      @media (min-width: 860px) {
-        .l-hero { grid-template-columns: 1.15fr 0.85fr; align-items: center; gap: 36px; }
+      .pill.is-live { color: var(--accent); border-color: var(--line-hi); }
+      .dot { width: 7px; height: 7px; border-radius: 999px; background: var(--muted); flex-shrink: 0; }
+      .pill.is-live .dot { background: var(--accent); }
+      .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+      .seg button, .icon-btn {
+        height: 28px; min-width: 32px; padding: 0 8px; border: 0; background: var(--surface);
+        color: var(--muted); font: 700 11px/1 var(--mono); cursor: pointer;
       }
-      .l-badge {
-        display: inline-flex; align-items: center; gap: 8px; width: fit-content;
-        padding: 5px 12px; border-radius: 999px;
-        font: 700 10.5px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase;
-        color: var(--accent); background: rgba(0, 230, 153, 0.1); border: 1px solid rgba(0, 230, 153, 0.28);
-      }
-      .l-title {
-        margin: 12px 0 0; font-size: clamp(28px, 4.4vw, 44px); font-weight: 800;
-        letter-spacing: -0.035em; line-height: 1.08;
-        background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
-        -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      }
-      .l-sub { margin: 14px 0 0; font-size: 15px; line-height: 1.6; color: var(--muted); max-width: 48ch; }
-      .l-ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
-      .l-ctas .btn { height: 42px; padding: 0 18px; font-size: 13px; border-radius: 12px; }
+      .seg button + button { border-left: 1px solid var(--line); }
+      .seg button[aria-pressed="true"] { color: var(--accent-ink); background: var(--accent); }
+      .icon-btn { border: 1px solid var(--line); border-radius: 8px; font-size: 13px; color: var(--text); }
 
-      /* Animated telemetry & sync pipeline stage */
-      .l-stage {
-        position: relative; padding: 18px; border-radius: 18px;
-        background: rgba(6, 9, 14, 0.85); border: 1px solid rgba(255, 255, 255, 0.08);
-        display: grid; gap: 14px;
-        box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(0, 230, 153, 0.08) inset;
-      }
-      .l-stage-head { display: flex; align-items: center; justify-content: space-between; font: 700 10px/1 var(--mono); color: var(--muted); letter-spacing: 0.08em; }
-      .l-wave-box {
-        position: relative; height: 112px; border-radius: 12px; overflow: hidden;
-        background: linear-gradient(180deg, rgba(0, 230, 153, 0.04), rgba(6, 8, 12, 0.9));
-        border: 1px solid rgba(255, 255, 255, 0.06);
-      }
-      .l-wave-svg { width: 100%; height: 100%; display: block; }
-      .l-wave-path {
-        fill: none; stroke-width: 2.2; stroke-linecap: round;
-        stroke-dasharray: 420; stroke-dashoffset: 420;
-        animation: mmtDrawWave 2.8s var(--ease-out) forwards;
-      }
-      .l-scan {
-        position: absolute; top: 0; bottom: 0; width: 2px;
-        background: linear-gradient(180deg, transparent, var(--accent), transparent);
-        box-shadow: 0 0 14px rgba(0, 230, 153, 0.75);
-        animation: mmtScanX 4.2s ease-in-out infinite;
-      }
-      .l-pipe {
-        display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: 8px;
-      }
-      .l-node {
-        padding: 9px 10px; border-radius: 10px; text-align: center;
-        background: rgba(14, 19, 28, 0.9); border: 1px solid var(--line);
-        font: 700 10.5px/1.2 var(--mono); color: var(--text);
-      }
-      .l-node small { display: block; margin-top: 3px; font-size: 9px; color: var(--muted); font-weight: 500; }
-      .l-flow {
-        width: 22px; height: 2px; background: rgba(0, 230, 153, 0.25); position: relative; overflow: hidden; border-radius: 99px;
-      }
-      .l-flow::after {
-        content: ""; position: absolute; top: 0; left: -100%; width: 60%; height: 100%;
-        background: var(--accent); animation: mmtFlow 1.6s linear infinite;
-      }
-      .l-bento { display: grid; gap: 14px; }
-      @media (min-width: 720px) { .l-bento { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-      .l-feat {
-        padding: 20px; border-radius: 18px;
-        background: var(--surface); border: 1px solid var(--line);
-        display: grid; gap: 8px; align-content: start;
-        transition: transform 0.25s var(--ease-out), border-color 0.25s ease;
-      }
-      .l-feat:hover { transform: translateY(-2px); border-color: rgba(0, 230, 153, 0.3); }
-      .l-feat strong { font-size: 14.5px; font-weight: 700; color: var(--text); }
-      .l-feat p { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+      .banner { padding: 9px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600; border: 1px solid var(--line-hi); color: var(--accent); background: var(--surface); }
+      .banner.is-err { border-color: var(--danger); color: var(--danger); }
 
-      @keyframes mmtDrawWave { to { stroke-dashoffset: 0; } }
-      @keyframes mmtScanX {
-        0%, 100% { left: 8%; opacity: 0.4; }
-        50% { left: 92%; opacity: 1; }
-      }
-      @keyframes mmtFlow { to { left: 140%; } }
-      .topbar {
-        display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-        padding: 4px 2px;
-      }
-      .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
-      .brand img { width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--line); background: #090b0f; flex-shrink: 0; }
-      .brand-txt strong { display: block; font-size: 14px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.05; }
-      .brand-txt strong span { color: var(--accent); }
-      .brand-txt small { display: block; font: 600 10px/1 var(--mono); color: var(--muted); letter-spacing: 0.06em; margin-top: 2px; }
-
-      .banner {
-        padding: 10px 14px; border-radius: 12px; font-size: 12.5px; font-weight: 600;
-        background: rgba(0, 230, 153, 0.12); border: 1px solid rgba(0, 230, 153, 0.35); color: #34d399;
-        animation: mmtReveal 0.35s var(--ease-out) both;
-      }
-      .banner.is-err { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.35); color: #fca5a5; }
-
-      /* Spotlight landing cards */
-      .card {
-        position: relative; overflow: hidden;
-        background: var(--surface); backdrop-filter: blur(16px);
-        border: 1px solid var(--line); border-radius: 20px;
-        padding: 20px; display: grid; gap: 14px;
-        animation: mmtReveal 0.55s var(--ease-out) both;
-        transition: border-color 0.25s ease, transform 0.25s var(--ease-out);
-      }
-      .card::before {
-        content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
-        background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(0, 230, 153, 0.11), transparent 60%);
-        transition: opacity 0.3s ease;
-      }
-      @media (hover: hover) {
-        .card:hover::before { opacity: 1; }
-        .card:hover { border-color: rgba(0, 230, 153, 0.28); }
-      }
-      .card > * { position: relative; z-index: 1; }
-      .card:nth-of-type(1) { animation-delay: 0ms; }
-      .card:nth-of-type(2) { animation-delay: 80ms; }
-      .card:nth-of-type(3) { animation-delay: 160ms; }
-      @media (min-width: 900px) { .card { padding: 26px 28px; } }
-
-      .card-hero {
-        background: linear-gradient(155deg, rgba(0, 230, 153, 0.08) 0%, var(--surface) 55%);
-        border-color: rgba(0, 230, 153, 0.22);
-      }
-      .card-hero.is-dragover {
-        border-color: var(--accent);
-        box-shadow: 0 0 0 2px rgba(0, 230, 153, 0.28);
-        background: linear-gradient(155deg, rgba(0, 230, 153, 0.16) 0%, var(--surface) 60%);
-      }
-
-      .kicker { font: 800 10.5px/1.1 var(--mono); letter-spacing: 0.11em; text-transform: uppercase; color: var(--accent); }
-      .h1 { margin: 0; font-size: clamp(20px, 3.2vw, 28px); font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; }
-      .h2 { margin: 0; font-size: clamp(18px, 2.4vw, 22px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
-      .muted { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.45; }
-
-      .hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
-      .status-pill {
-        display: inline-flex; align-items: center; gap: 8px;
-        padding: 6px 12px; border-radius: 999px;
-        font: 700 11px/1 var(--mono); border: 1px solid var(--line);
-        background: rgba(9, 11, 15, 0.8); color: var(--muted);
-      }
-      .status-pill.is-live { border-color: var(--line-hi); background: rgba(0, 230, 153, 0.12); color: var(--accent); }
-      .pulse-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--muted); flex-shrink: 0; }
-      .pulse-dot.is-on { background: var(--accent); animation: mmtPulse 2.2s infinite; }
+      /* Bloques */
+      .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+      .card.is-dragover { border-color: var(--accent); }
+      .kicker { font: 800 10.5px/1.2 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+      .h1 { margin: 0; font-size: clamp(20px, 3.2vw, 26px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+      .h2 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; overflow-wrap: anywhere; }
+      .muted { margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+      .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
       .actions { display: flex; flex-wrap: wrap; gap: 8px; }
       .btn {
-        display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-        height: 38px; padding: 0 14px; border-radius: 11px;
-        border: 1px solid var(--line); background: var(--surface-2); color: var(--text);
-        font: 700 12.5px/1 var(--sans); cursor: pointer; text-decoration: none;
-        transition: transform 0.2s var(--ease-spring), border-color 0.2s ease, background-color 0.2s ease;
+        display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+        height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--line);
+        background: var(--surface-2); color: var(--text); font: 700 12.5px/1 var(--sans);
+        text-decoration: none; cursor: pointer; transition: border-color 0.12s ease;
       }
-      .btn:hover, .btn:focus-visible { transform: translateY(-1px); border-color: var(--line-hi); outline: none; }
-      .btn:active { transform: scale(0.97); }
-      .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 800; }
-      .btn-primary:hover { background: #19f0a8; }
+      .btn:hover, .btn:focus-visible { border-color: var(--line-hi); outline: none; }
+      .btn:disabled { opacity: 0.55; cursor: progress; }
+      .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .link-btn { border: 0; background: none; padding: 0; color: var(--muted); font: 600 12px/1.4 var(--sans); cursor: pointer; text-decoration: none; }
+      .link-btn:hover { color: var(--accent); }
+      .util { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); }
 
-      /* Strict 22px brand logo lock */
-      .brand-ico {
-        width: 22px; height: 22px; min-width: 22px; max-width: 22px; max-height: 22px;
-        display: inline-flex; align-items: center; justify-content: center;
-        flex-shrink: 0; overflow: hidden;
-      }
-      .brand-ico svg, .brand-ico img {
-        width: 22px !important; height: 22px !important;
-        max-width: 22px !important; max-height: 22px !important;
-        display: block; flex-shrink: 0;
-      }
+      /* Landing */
+      .landing { display: grid; gap: 16px; }
+      .hero { padding: clamp(20px, 4vw, 36px); }
+      .hero .h1 { font-size: clamp(24px, 4vw, 36px); max-width: 22ch; }
+      .hero .muted { font-size: 14.5px; max-width: 56ch; }
+      .feats { display: grid; gap: 12px; }
+      @media (min-width: 720px) { .feats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+      .feat strong { font-size: 14px; }
 
-      .session-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; min-width: 0; }
-      .session-head-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 220px; }
-      .session-head-left > div { min-width: 0; }
-      .skin-cta {
-        display: inline-flex; align-items: center; gap: 6px;
-        height: 32px; padding: 0 12px; border-radius: 10px;
-        border: 1px solid rgba(0, 230, 153, 0.34);
-        background: rgba(0, 230, 153, 0.08);
-        color: var(--accent); text-decoration: none;
-        font: 700 11.5px/1 var(--sans); white-space: nowrap; flex-shrink: 0;
-        transition: transform 0.2s var(--ease-spring), opacity 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+      /* Panel */
+      .dash { display: grid; gap: 16px; }
+      @media (min-width: 960px) {
+        .dash { grid-template-columns: minmax(0, 1.2fr) minmax(300px, 0.8fr); align-items: start; }
+        .dash-main { display: grid; gap: 16px; }
       }
-      .skin-cta svg { width: 14px; height: 14px; max-width: 14px; max-height: 14px; flex-shrink: 0; }
-      .skin-cta:hover, .skin-cta:focus-visible {
-        transform: translateY(-1px);
-        background: rgba(0, 230, 153, 0.16);
-        border-color: rgba(0, 230, 153, 0.65);
-        outline: none;
-      }
-      .skin-cta:active { transform: scale(0.97); }
-
-      /* Dynamic metrics: balanced full-width grid, zero dead space */
-      .metrics {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-        gap: 12px;
-      }
-      .metric {
-        padding: 14px 16px; border-radius: 14px;
-        background: rgba(6, 8, 12, 0.72); border: 1px solid var(--line);
-        transition: transform 0.22s var(--ease-spring), border-color 0.2s ease;
-      }
-      .util-links {
-        display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
-        padding-top: 2px; font-size: 12px; color: var(--muted);
-      }
-      .util-link {
-        background: none; border: 0; padding: 0; color: var(--muted);
-        font: 600 12px/1 var(--sans); cursor: pointer; text-decoration: none;
-        transition: color 0.18s ease;
-      }
-      .util-link:hover { color: var(--accent); }
-      .metric:hover { transform: translateY(-1px); border-color: rgba(0, 230, 153, 0.3); }
-      .metric span { display: block; font: 700 10px/1 var(--mono); color: var(--muted); letter-spacing: 0.07em; text-transform: uppercase; }
-      .metric strong {
-        display: block; margin-top: 6px; font: 800 18px/1.1 var(--mono);
-        font-variant-numeric: tabular-nums; color: var(--text);
-        animation: mmtNumPop 0.32s var(--ease-spring) both;
-      }
-      .metric strong.is-accent { color: var(--accent); }
-      .metric strong.is-neg { color: var(--danger); }
-
+      .dash-main { display: grid; gap: 16px; min-width: 0; }
       .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-      .chip {
-        display: inline-flex; align-items: center; gap: 5px;
-        padding: 4px 9px; border-radius: 8px;
-        font: 600 10.5px/1 var(--mono);
-        border: 1px solid rgba(0, 230, 153, 0.28);
-        background: rgba(0, 230, 153, 0.08); color: #d1fae5;
-      }
+      .chip { padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line); font: 600 10.5px/1.3 var(--mono); color: var(--muted); }
 
-      /* Single-column compact history */
-      .history-list { display: grid; gap: 8px; }
+      .brand-ico { width: 22px; height: 22px; flex: 0 0 22px; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; }
+      .brand-ico svg { width: 22px; height: 22px; display: block; }
+      .s-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+      .s-head-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 200px; }
+      .s-head-left > div { min-width: 0; }
+      .skin-cta { height: 30px; padding: 0 10px; font-size: 11.5px; color: var(--accent); }
+
+      .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+      .metric { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); }
+      .metric span { display: block; font: 700 10px/1.2 var(--mono); color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
+      .metric strong { display: block; margin-top: 4px; font: 800 17px/1.15 var(--mono); font-variant-numeric: tabular-nums; }
+      .is-accent { color: var(--accent); }
+      .is-neg { color: var(--danger); }
+
+      .empty { padding: 14px; border-radius: 8px; border: 1px dashed var(--line); display: grid; gap: 6px; }
+      .history { display: grid; gap: 6px; }
       .h-row {
-        width: 100%; text-align: left; cursor: pointer;
-        display: flex; align-items: center; justify-content: space-between; gap: 12px;
-        padding: 12px 14px; border-radius: 14px;
-        background: rgba(6, 8, 12, 0.72); border: 1px solid var(--line); color: var(--text);
-        animation: mmtReveal 0.38s var(--ease-out) both;
-        transition: transform 0.2s var(--ease-spring), border-color 0.2s ease, background-color 0.2s ease;
+        width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2);
+        color: var(--text); text-align: left; font: inherit; cursor: pointer; transition: border-color 0.12s ease;
       }
-      .h-row:hover, .h-row.is-active {
-        border-color: rgba(0, 230, 153, 0.42);
-        background: rgba(0, 230, 153, 0.06);
-        transform: translateX(3px);
-      }
+      .h-row:hover, .h-row.is-active { border-color: var(--line-hi); }
+      .h-row.is-static { cursor: default; }
       .h-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
       .h-left > div { min-width: 0; }
-      .h-left strong { display: block; font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .h-left small { display: block; margin-top: 2px; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .h-right {
-        font: 700 13px/1 var(--mono); font-variant-numeric: tabular-nums;
-        color: var(--accent); flex-shrink: 0; text-align: right;
-      }
-      .h-right small { display: block; margin-top: 3px; font-size: 10.5px; color: var(--muted); font-family: var(--sans); font-weight: 500; }
+      .h-left strong, .h-left small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .h-left strong { font-size: 13px; }
+      .h-left small { margin-top: 2px; font-size: 11.5px; color: var(--muted); }
+      .h-right { flex-shrink: 0; text-align: right; font: 700 12.5px/1.2 var(--mono); font-variant-numeric: tabular-nums; color: var(--accent); }
+      .h-right small { display: block; margin-top: 2px; font: 500 10.5px/1.2 var(--sans); color: var(--muted); }
 
-      .empty-box {
-        padding: 18px 16px; border-radius: 14px;
-        border: 1px dashed rgba(255, 255, 255, 0.14);
-        background: rgba(6, 8, 12, 0.45);
-        display: grid; gap: 10px;
+      /* Accesos a muntru.me */
+      .nav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+      .nav-item {
+        display: grid; gap: 2px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line);
+        background: var(--surface-2); text-decoration: none; transition: border-color 0.12s ease;
       }
-      .spring-swap { animation: mmtSpringSwap 0.36s var(--ease-spring) both; }
-      [hidden] { display: none !important; }
+      .nav-item:hover, .nav-item:focus-visible { border-color: var(--line-hi); outline: none; }
+      .nav-item strong { font-size: 13px; }
+      .nav-item small { font-size: 11.5px; color: var(--muted); }
+      .foot { text-align: center; font-size: 11.5px; color: var(--muted); }
 
-      @keyframes mmtReveal {
-        from { opacity: 0; transform: translateY(14px); }
-        to { opacity: 1; transform: translateY(0); }
-      }
-      @keyframes mmtSpringSwap {
-        from { opacity: 0; transform: translateY(6px) scale(0.99); }
-        to { opacity: 1; transform: translateY(0) scale(1); }
-      }
-      @keyframes mmtNumPop {
-        from { opacity: 0.35; transform: translateY(4px); }
-        to { opacity: 1; transform: translateY(0); }
-      }
-      @keyframes mmtPulse {
-        0% { box-shadow: 0 0 0 0 rgba(0, 230, 153, 0.55); }
-        70% { box-shadow: 0 0 0 8px rgba(0, 230, 153, 0); }
-        100% { box-shadow: 0 0 0 0 rgba(0, 230, 153, 0); }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .card, .h-row, .metric strong, .pulse-dot.is-on, .spring-swap, .banner, .l-wave-path, .l-scan, .l-flow::after, .landing {
-          animation: none !important; transition: none !important;
-        }
-      }
+      @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
     </style>
   </head>
-  <body>
+  <body data-i18n-coverage="full">
     <div class="shell">
       <header class="topbar">
         <a href={ROUTES.home} class="brand" aria-label="Muntrume Motorsport">
           <img src="/favicon.svg" alt="" width="26" height="26" />
-          <div class="brand-txt">
+          <div>
             <strong>MMT <span>COMPANION</span></strong>
             <small>MMT Pocket · v{appVersion}</small>
           </div>
         </a>
         <div class="topbar-right">
-          <div id="mTopStatus" class="status-pill">
-            <span id="mStatusDot" class="pulse-dot"></span>
-            <span id="mStatusText">Sin datos aún</span>
+          <div id="mTopStatus" class="pill" aria-live="polite">
+            <span class="dot"></span>
+            <span id="mStatusText">—</span>
           </div>
-          <button data-i18n-title="p.wt19l0" type="button" id="mThemeToggle" class="theme-btn" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema claro/oscuro">☀</button>
+          <div class="seg" role="group" aria-label="Idioma / Language">
+            <button type="button" data-set-lang="es" aria-pressed="true">ES</button>
+            <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+          </div>
+          <button type="button" id="mThemeToggle" class="icon-btn" data-i18n-title="app.m.theme" data-i18n-aria="app.m.theme" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema claro/oscuro">☀</button>
         </div>
       </header>
 
-      <div id="mBanner" class="banner" hidden></div>
+      <div id="mBanner" class="banner" role="status" hidden></div>
 
-      <!-- LANDING PÚBLICA (sin sesión ni archivos locales cargados) -->
-      <section id="mPublicLanding" class="landing" hidden>
-        <div class="l-hero">
-          <div>
-            <span class="l-badge"><span class="pulse-dot is-on"></span>MMT COMPANION · iRACING</span>
-            <h1 class="l-title">Telemetría real de iRacing.<br />Sin ruido.</h1>
-            <p class="l-sub">
-              Consulta tus sesiones, vueltas limpias y consumo real de combustible desde cualquier dispositivo. Sincronización silenciosa en segundo plano con <strong>MMT Sync PC</strong> y cero datos inventados.
-            </p>
-            <div class="l-ctas">
-              <a data-i18n="p.1aei1e9" href={withQuery(ROUTES.login, { "next": "/app/mobile/" })} class="btn btn-primary">Iniciar sesión →</a>
-              <a href={ROUTES.appInstall} class="btn">⬇ Instalar MMT Sync PC</a>
-              <button type="button" id="mLandingPickBtn" class="btn">📄 Probar con archivo local</button>
-            </div>
-          </div>
-
-          <div class="l-stage" aria-hidden="true">
-            <div class="l-stage-head">
-              <span data-i18n="p.1klk3wv">ARQUITECTURA 60 HZ</span>
-              <span style="color:var(--accent)">● SYNC ACTIVO</span>
-            </div>
-            <div class="l-wave-box">
-              <svg class="l-wave-svg" viewBox="0 0 360 110" preserveAspectRatio="none">
-                <path class="l-wave-path" stroke="#38bdf8" d="M0,78 C38,76 58,28 96,24 C135,20 155,70 194,66 C235,62 258,18 302,22 C332,25 346,54 360,50" />
-                <path class="l-wave-path" stroke="#00e699" style="animation-delay:.25s" d="M0,92 C42,90 54,18 106,18 C142,18 158,88 186,88 C222,88 242,20 306,20 C338,20 348,68 360,74" />
-                <path class="l-wave-path" stroke="#ef4444" style="animation-delay:.5s" d="M0,98 L68,98 C78,98 82,42 92,42 C102,42 108,98 124,98 L212,98 C222,98 228,36 238,36 C248,36 254,98 272,98 L360,98" />
-              </svg>
-              <div class="l-scan"></div>
-            </div>
-            <div class="l-pipe">
-              <div class="l-node">iRacing<small>.ibt · fueldata</small></div>
-              <div class="l-flow"></div>
-              <div class="l-node" style="border-color:rgba(0,230,153,0.35)">MMT Sync<small data-i18n="p.1b4oo98">2.º plano PC</small></div>
-              <div class="l-flow"></div>
-              <div class="l-node">Companion<small>MMT Pocket</small></div>
-            </div>
+      <!-- LANDING PÚBLICA (sin sesión ni datos locales guardados) -->
+      <section id="mPublicLanding" class="landing">
+        <div class="card hero">
+          <span class="kicker">MMT Companion · iRacing</span>
+          <h1 class="h1" data-i18n="app.m.l.title">Tus sesiones reales de iRacing, en cualquier dispositivo.</h1>
+          <p class="muted" data-i18n="app.m.l.sub">Vueltas, consumo y resultados leídos de MMT Sync PC o de tus archivos locales. Sin datos inventados.</p>
+          <div class="actions">
+            <a href={withQuery(ROUTES.login, { next: ROUTES.appMobile })} class="btn btn-primary" data-i18n="app.m.login">Iniciar sesión</a>
+            <a href={ROUTES.appInstall} class="btn" data-i18n="app.m.install">Instalar MMT Sync PC</a>
+            <button type="button" id="mLandingPickBtn" class="btn" data-i18n="app.m.try">Probar con archivo local</button>
           </div>
         </div>
-
-        <div class="l-bento">
-          <div class="l-feat">
-            <span data-i18n="p.1rw7p95" class="kicker">01 · PRECISIÓN</span>
-            <strong data-i18n="p.bgqt1g">Solo vueltas completas reales</strong>
-            <p>Filtra automáticamente salidas de pit, vueltas abortadas y valores centinela de <code>fueldata.ini</code>. Nunca inventa posiciones ni iRating.</p>
+        <div class="feats">
+          <div class="card feat">
+            <span class="kicker">01</span>
+            <strong data-i18n="app.m.f1.t">Solo datos reales</strong>
+            <p class="muted" data-i18n="app.m.f1.d">Filtra salidas de pit, vueltas abortadas y valores centinela. Nunca inventa posiciones ni iRating.</p>
           </div>
-          <div class="l-feat">
-            <span data-i18n="p.14q7r65" class="kicker">02 · SEGUNDO PLANO</span>
-            <strong data-i18n="p.1xs1ipt">Sin abrir ventana ni overlay</strong>
-            <p data-i18n="p.1nueoz8">MMT Sync lee tus archivos locales de iRacing desde la bandeja del sistema y actualiza tu paddock automáticamente cada 60 segundos.</p>
+          <div class="card feat">
+            <span class="kicker">02</span>
+            <strong data-i18n="app.m.f2.t">En segundo plano</strong>
+            <p class="muted" data-i18n="app.m.f2.d">MMT Sync lee tus archivos de iRacing desde la bandeja del sistema.</p>
           </div>
-          <div class="l-feat">
-            <span class="kicker">03 · 100 % LOCAL</span>
-            <strong data-i18n="p.qrzzx3">Carga directa en navegador</strong>
-            <p>Arrastra o selecciona <code>fueldata.ini</code>, <code>telemetry_status.json</code> o tus <code>.ibt</code> directamente aquí para inspeccionarlos al instante.</p>
+          <div class="card feat">
+            <span class="kicker">03</span>
+            <strong data-i18n="app.m.f3.t">100 % local</strong>
+            <p class="muted" data-i18n="app.m.f3.d">Arrastra fueldata.ini, telemetry_status.json o .ibt y se procesan en tu navegador.</p>
           </div>
         </div>
       </section>
 
-      <!-- DASHBOARD AUTENTICADO / DATOS LOCALES -->
-      <div id="mAppDashboard" class="dash-grid">
+      <!-- PANEL (sesión iniciada o datos locales) -->
+      <div id="mAppDashboard" class="dash">
         <div class="dash-main">
-          <!-- BLOQUE 1: HERO / ESTADO EN VIVO -->
-          <section class="card card-hero" id="b1Hero">
-            <div class="hero-top">
-              <div>
-                <span data-i18n="p.novdji" class="kicker">ESTADO EN VIVO · iRACING</span>
-                <h1 id="mPilotTitle" class="h1" style="margin-top:6px">Sin datos aún</h1>
-                <p id="mHeroSub" class="muted" style="margin-top:4px">Conecta MMT Sync en tu PC o carga un archivo local de iRacing para ver tus datos reales.</p>
-              </div>
+          <section class="card" id="b1Hero">
+            <span class="kicker" data-i18n="app.m.d.kicker">Estado · iRacing</span>
+            <div>
+              <h1 id="mPilotTitle" class="h1">—</h1>
+              <p id="mHeroSub" class="muted" style="margin-top:4px"></p>
             </div>
             <div id="mDetectedChips" class="chips" hidden></div>
             <div class="actions">
-              <button type="button" id="mBtnRefresh" class="btn btn-primary">↻ Actualizar</button>
-              <button type="button" id="mPickFilesBtn" class="btn">📄 Cargar archivo local</button>
-              <button type="button" id="mPushLocalBtn" class="btn" hidden>⬆ Subir al companion</button>
+              <button type="button" id="mBtnRefresh" class="btn btn-primary" data-i18n="app.m.refresh">Actualizar</button>
+              <button type="button" id="mPickFilesBtn" class="btn" data-i18n="app.m.load">Cargar archivo</button>
+              <button type="button" id="mPushLocalBtn" class="btn" data-i18n="app.m.push" hidden>Subir al companion</button>
             </div>
-            <div class="util-links">
-              <button type="button" id="mPickFolderBtn" class="util-link">Carpeta iRacing</button>
-              <span>·</span>
-              <button type="button" id="mBtnClearCache" class="util-link">Limpiar caché</button>
-              <span>·</span>
-              <a data-i18n="p.adojop" href={ROUTES.appInstall} class="util-link">Instalar MMT Sync PC →</a>
+            <div class="util">
+              <button type="button" id="mPickFolderBtn" class="link-btn" data-i18n="app.m.folder">Carpeta iRacing</button>
+              <button type="button" id="mBtnClearCache" class="link-btn" data-i18n="app.m.clear">Limpiar caché</button>
+              <a href={ROUTES.appInstall} class="link-btn" data-i18n="app.m.install">Instalar MMT Sync PC</a>
+              <span data-i18n="app.m.drop">Arrastra aquí tus archivos de iRacing</span>
             </div>
           </section>
 
-          <!-- BLOQUE 2: TARJETA ÚNICA DE ÚLTIMA SESIÓN REAL -->
-          <section class="card" id="b2LastSession">
-            <span data-i18n="p.rxlbux" class="kicker">ÚLTIMA SESIÓN REAL</span>
-            <div id="mSessionBody">
-              <div class="empty-box">
-                <strong data-i18n="p.8v7kti" style="font-size:14px">Sin sesiones reales sincronizadas</strong>
-                <p class="muted">Abre MMT Sync en tu PC donde juegas a iRacing o carga manualmente <code>fueldata.ini</code>, <code>telemetry_status.json</code>, <code>.ibt</code>, <code>.blap</code> o <code>.rpy</code>.</p>
-              </div>
-            </div>
+          <section class="card">
+            <span class="kicker" data-i18n="app.m.last">Última sesión</span>
+            <div id="mSessionBody"></div>
           </section>
         </div>
 
-        <!-- BLOQUE 3: HISTORIAL COMPACTO (UNA SOLA COLUMNA) -->
-        <section class="card" id="b3History">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-            <span data-i18n="p.mo0wj6" class="kicker">HISTORIAL COMPACTO</span>
+        <section class="card">
+          <div class="row-between">
+            <span class="kicker" data-i18n="app.m.history">Historial</span>
             <small id="mHistoryCount" class="muted" style="font-family:var(--mono);font-size:11px"></small>
           </div>
-          <div id="mHistoryList" class="history-list">
-            <p data-i18n="p.kzsxiz" class="muted">Sin sesiones registradas todavía.</p>
-          </div>
+          <div id="mHistoryList" class="history"></div>
         </section>
       </div>
+
+      <!-- ACCESOS A MUNTRU.ME (siempre visibles, rutas estáticas) -->
+      <nav class="card" aria-labelledby="mNavTitle">
+        <span id="mNavTitle" class="kicker" data-i18n="app.m.nav.title">Ir a muntru.me</span>
+        <div class="nav-grid">
+          {SITE_LINKS.map((l) => (
+            <a href={l.href} class="nav-item">
+              <strong data-i18n={l.key}>{l.label}</strong>
+              <small data-i18n={l.hintKey}>{l.hint}</small>
+            </a>
+          ))}
+        </div>
+      </nav>
+
+      <p class="foot" data-i18n="app.m.foot">Funciona sin conexión con la última copia guardada en este dispositivo.</p>
+
       <input type="file" id="mLocalFilesInput" multiple accept=".ini,.json,.ibt,.blap,.rpy" hidden />
       <input type="file" id="mLocalFolderInput" multiple hidden />
     </div>
@@ -605,19 +354,41 @@ for (const key of POCKET_BRANDS) {
       (() => {
         const API = "https://api.muntru.me";
         const CACHE_KEY = "mmt_pocket_state_v3";
+        const FETCH_TIMEOUT_MS = 8000;
+        const POLL_BASE_MS = 60000;
+        const POLL_MAX_MS = 300000;
         try {
           localStorage.removeItem("mmt_pocket_state_v1");
           localStorage.removeItem("mmt_pocket_state_v2");
         } catch {}
+
         let state = null;
+        let stateJson = "";
         let selectedIdx = 0;
         let lastLocalParsed = null;
+        let pollDelay = POLL_BASE_MS;
+        let pollTimer = 0;
+        let inFlight = false;
+        let lastFetchAt = 0;
+        let flashTimer = 0;
+        let statusCode = ""; // "" | "noauth" | "cf" | "offline"
 
         let BRAND_SVGS = {};
         try { BRAND_SVGS = JSON.parse(document.getElementById("mmtBrandSvgs")?.textContent || "{}"); } catch {}
 
         const $ = (id) => document.getElementById(id);
-        const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+        // i18n: Spanish is the source; other languages come from /assets/i18n/<lang>.json (src/i18n/dict.mjs).
+        const T = (key, es, vars) => {
+          let s = es;
+          try {
+            const i = window.muntruI18n;
+            if (i && i.lang !== "es") { const v = i.t(key); if (v) s = v; }
+          } catch {}
+          if (vars) for (const k in vars) s = s.split(`{${k}}`).join(String(vars[k]));
+          return s;
+        };
 
         function detectBrandKey(carStr) {
           const s = String(carStr || "").toLowerCase();
@@ -641,14 +412,13 @@ for (const key of POCKET_BRANDS) {
           const k = detectBrandKey(carStr);
           const a = k && BRAND_SVGS[k];
           if (!a) return "";
-          return `<span class="brand-ico"><svg viewBox="${a.viewBox}" width="22" height="22" style="width:22px;height:22px;max-width:22px;max-height:22px;display:block;flex-shrink:0" aria-hidden="true">${a.inner}</svg></span>`;
+          return `<span class="brand-ico"><svg viewBox="${a.viewBox}" width="22" height="22" aria-hidden="true">${a.inner}</svg></span>`;
         }
 
         function resolveSkinsStudioUrl(carStr) {
           const raw = String(carStr || "").trim();
           if (!raw) return null;
           const s = raw.toLowerCase();
-          const base = window.location.hostname === "app.muntru.me" ? "https://muntru.me/skins/" : "/skins/";
           let slug = "";
           if (/temerario/.test(s)) slug = "lamborghinitemerariogt3";
           else if (/lambo|hurac/.test(s)) slug = "lamborghinievogt3";
@@ -688,15 +458,12 @@ for (const key of POCKET_BRANDS) {
           else if (/civic.*type/.test(s)) slug = "hondacivictyper";
           else if (/mx-?5|miata/.test(s)) slug = "mx5";
           else if (/gr86/.test(s)) slug = "toyotagr86";
-          return slug
-            ? `${base}?car=${encodeURIComponent(slug)}`
-            : `${base}?q=${encodeURIComponent(raw)}`;
+          return slug ? `/skins/?car=${encodeURIComponent(slug)}` : `/skins/?q=${encodeURIComponent(raw)}`;
         }
 
         function skinsShortcutHtml(carStr) {
           const url = resolveSkinsStudioUrl(carStr);
-          if (!url) return "";
-          return `<a href="${esc(url)}" class="skin-cta" title="Abrir ${esc(carStr)} en Skins Studio"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg><span>Skins Studio →</span></a>`;
+          return url ? `<a href="${esc(url)}" class="btn skin-cta">Skins Studio →</a>` : "";
         }
 
         const getTk = () => {
@@ -713,12 +480,10 @@ for (const key of POCKET_BRANDS) {
           const n = Number(v);
           return Number.isFinite(n) ? n : null;
         };
-
         const posOrNull = (v) => {
           const n = numOrNull(v);
           return n !== null && n > 0 ? n : null;
         };
-
         const fmtLap = (s) => {
           const n = numOrNull(s);
           if (n === null || n <= 0) return "";
@@ -726,59 +491,67 @@ for (const key of POCKET_BRANDS) {
           const r = (n - m * 60).toFixed(3).padStart(6, "0");
           return m > 0 ? `${m}:${r}` : `${r}s`;
         };
-
         const fmtAgo = (iso) => {
           if (!iso) return "";
           const d = Date.parse(iso);
           if (!Number.isFinite(d)) return "";
           const m = Math.max(0, Math.round((Date.now() - d) / 60000));
-          if (m < 2) return "Ahora";
-          if (m < 60) return `Hace ${m}m`;
+          if (m < 2) return T("app.m.ago.now", "Ahora");
+          if (m < 60) return T("app.m.ago.min", "Hace {n} min", { n: m });
           const h = Math.round(m / 60);
-          return h < 24 ? `Hace ${h}h` : `Hace ${Math.round(h / 24)}d`;
+          return h < 24 ? T("app.m.ago.h", "Hace {n} h", { n: h }) : T("app.m.ago.d", "Hace {n} d", { n: Math.round(h / 24) });
         };
 
         const flash = (msg, err) => {
           const b = $("mBanner");
           if (!b) return;
+          clearTimeout(flashTimer);
           b.textContent = msg;
           b.className = err ? "banner is-err" : "banner";
           b.hidden = !msg;
-          if (msg) setTimeout(() => { b.hidden = true; }, 3500);
+          if (msg) flashTimer = setTimeout(() => { b.hidden = true; }, 3500);
         };
-
-        // Cursor spotlight effect on desktop cards
-        document.querySelectorAll(".card").forEach((card) => {
-          card.addEventListener("pointermove", (e) => {
-            const r = card.getBoundingClientRect();
-            card.style.setProperty("--mx", `${e.clientX - r.left}px`);
-            card.style.setProperty("--my", `${e.clientY - r.top}px`);
-          });
-        });
 
         async function api(path, method, body) {
           const tk = getTk();
           const headers = { "Content-Type": "application/json", Accept: "application/json" };
           if (tk) headers.Authorization = `Bearer ${tk}`;
-          const r = await fetch(API + path, {
-            method: method || "GET",
-            headers,
-            credentials: "include",
-            body: method === "POST" ? JSON.stringify(body || {}) : undefined,
-          });
+          const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+          const timer = ctrl ? setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS) : 0;
+          let r;
+          try {
+            r = await fetch(API + path, {
+              method: method || "GET",
+              headers,
+              credentials: "include",
+              cache: "no-store",
+              signal: ctrl ? ctrl.signal : undefined,
+              body: method === "POST" ? JSON.stringify(body || {}) : undefined,
+            });
+          } catch (e) {
+            const err = new Error("network");
+            err.code = "NETWORK";
+            throw err;
+          } finally {
+            clearTimeout(timer);
+          }
           const ct = (r.headers.get("content-type") || "").toLowerCase();
           if (ct.includes("text/html") || ((r.status === 403 || r.status === 503) && !ct.includes("application/json"))) {
-            const err = new Error("Verificando seguridad de Cloudflare… usa caché local o carga archivos de iRacing.");
+            const err = new Error("cf");
             err.code = "CF_CHALLENGE";
             throw err;
           }
           if (r.status === 401) {
-            const err = new Error("Sesión no iniciada");
+            const err = new Error("unauthorized");
             err.code = "UNAUTHORIZED";
             throw err;
           }
           const d = await r.json().catch(() => ({}));
-          if (!r.ok || d.error) throw new Error(d.error || `HTTP ${r.status}`);
+          if (!r.ok || d.error) {
+            const err = new Error(d.error || `HTTP ${r.status}`);
+            err.code = r.status === 429 ? "RATE" : "HTTP";
+            throw err;
+          }
           return d;
         }
 
@@ -811,30 +584,20 @@ for (const key of POCKET_BRANDS) {
           const rawLaps = numOrNull(s.vueltas_validas ?? s.vueltasValidas);
           const rawInc = numOrNull(s.incidentes);
 
+          // Filas sintéticas heredadas de versiones antiguas: nunca se muestran como resultados reales.
           const isLegacySynthetic =
             rawTipo === "Auto-Cache IRSDK" ||
             rawTipo === "Caché iRacing (.blap)" ||
             (rawPosS === 4 && rawPosF === 2 && rawIr === 38) ||
             (rawPosS === 5 && rawPosF === 2 && rawIr === 34);
-
           const isLocalOnly =
-            isLegacySynthetic ||
-            rawTipo.includes(".ibt") ||
-            rawTipo.includes(".blap") ||
-            rawTipo.includes(".rpy") ||
-            rawTipo.includes("IRSDK");
+            isLegacySynthetic || rawTipo.includes(".ibt") || rawTipo.includes(".blap") || rawTipo.includes(".rpy") || rawTipo.includes("IRSDK");
 
           const best =
             isLegacySynthetic && rawTipo === "Caché iRacing (.blap)" && rawBest !== null && Math.abs(rawBest - 104.85) < 0.01
               ? null
-              : isPlausibleLapTime(circuito, coche, rawBest)
-                ? rawBest
-                : null;
-          const avg = isLegacySynthetic
-            ? null
-            : isPlausibleLapTime(circuito, coche, rawAvg)
-              ? rawAvg
-              : null;
+              : isPlausibleLapTime(circuito, coche, rawBest) ? rawBest : null;
+          const avg = isLegacySynthetic ? null : isPlausibleLapTime(circuito, coche, rawAvg) ? rawAvg : null;
 
           const pos_salida = isLocalOnly ? null : rawPosS;
           const pos_final = isLocalOnly ? null : rawPosF;
@@ -842,10 +605,7 @@ for (const key of POCKET_BRANDS) {
           const incidentes = isLocalOnly ? null : rawInc;
           const vueltas_validas = rawLaps !== null && rawLaps > 0 ? rawLaps : null;
 
-          // Descartar filas de ruido sin tiempo válido ni resultado oficial (ej. vueltas abortadas/salidas a pit)
-          if (best === null && pos_final === null && irating_delta === null && !s.file_key) {
-            return null;
-          }
+          if (best === null && pos_final === null && irating_delta === null && !s.file_key) return null;
 
           return {
             circuito,
@@ -869,249 +629,9 @@ for (const key of POCKET_BRANDS) {
             const ft = String(f.track || "").toLowerCase();
             return ft && (trk.includes(ft) || ft.includes(trk));
           });
-          const chosen = match || fuelSample[0];
-          const avg = numOrNull(chosen?.avg_fuel_l);
-          return avg !== null && avg > 0 ? chosen : null;
-        }
-
-        function render(animateSwap) {
-          const hasAuthOrData = Boolean(getTk() || state);
-          const pubEl = $("mPublicLanding");
-          const dashEl = $("mAppDashboard");
-          if (pubEl) pubEl.hidden = hasAuthOrData;
-          if (dashEl) dashEl.hidden = !hasAuthOrData;
-          if (!hasAuthOrData) {
-            if ($("mStatusText")) $("mStatusText").textContent = "Acceso Pilotos";
-            return;
-          }
-
-          const p = state?.pilot || {};
-          const pt = state?.playtime || {};
-          const sync = state?.sync_status || {};
-          const lf = sync?.iracing_local_files || {};
-          const fuelSample = Array.isArray(lf.fueldata_sample) ? lf.fueldata_sample : [];
-          const rawSessions = Array.isArray(state?.recent_sessions) ? state.recent_sessions : [];
-          const sessions = mergeAndDedupeSessions([], rawSessions);
-          if (selectedIdx >= sessions.length) selectedIdx = 0;
-          const active = sessions[selectedIdx] || normSession(state?.last_race) || null;
-
-          // BLOQUE 1: Hero / Estado en vivo (solo "En pista" si el heartbeat es reciente < 5 min)
-          const irsdk = String(sync?.irsdk_status || "").toLowerCase();
-          const lastTsIso = pt?.last_heartbeat || sync?.last_sync_at || state?.updated_at || "";
-          const lastTsMs = Date.parse(lastTsIso);
-          const isRecent = Number.isFinite(lastTsMs) && (Date.now() - lastTsMs) < 5 * 60 * 1000;
-          const isLive = isRecent && Boolean(pt?.live_now || irsdk === "on_track" || irsdk === "connected");
-          const hasSync = Boolean(lastTsIso || sessions.length || fuelSample.length);
-
-          const statusPill = $("mTopStatus");
-          const statusDot = $("mStatusDot");
-          const statusText = $("mStatusText");
-          if (statusPill && statusDot && statusText) {
-            statusPill.className = isLive ? "status-pill is-live" : "status-pill";
-            statusDot.className = isLive ? "pulse-dot is-on" : "pulse-dot";
-            if (isLive) statusText.textContent = "En pista";
-            else if (hasSync) statusText.textContent = `Última sync · ${fmtAgo(lastTsIso) || "Offline"}`;
-            else statusText.textContent = "Sin conexión";
-          }
-
-          $("mPilotTitle").textContent = p.name
-            ? `${p.name}${p.dorsal ? " " + p.dorsal : ""}`
-            : hasSync
-              ? "Sesión local de iRacing"
-              : "Sin datos aún";
-
-          const subParts = [];
-          if (sync?.device_name) subParts.push(sync.device_name);
-          if (sessions.length) subParts.push(`${sessions.length} ${sessions.length === 1 ? "sesión real" : "sesiones reales"}`);
-          if (fuelSample.length) subParts.push(`${fuelSample.length} registros fueldata.ini`);
-          $("mHeroSub").textContent = subParts.length
-            ? subParts.join(" · ")
-            : "Conecta MMT Sync en tu PC o carga un archivo local de iRacing para ver tus datos reales.";
-
-          const detected = [];
-          if (lf.telemetry_exists) detected.push("telemetry/");
-          if (lf.fueldata_ini_exists) detected.push("fueldata.ini");
-          if (lf.lapfiles_exists) detected.push("lapfiles/");
-          if (lf.replay_exists) detected.push("replay/");
-          if (lf.telemetry_status) detected.push("telemetry_status.json");
-          const chipsEl = $("mDetectedChips");
-          if (chipsEl) {
-            chipsEl.hidden = detected.length === 0;
-            chipsEl.innerHTML = detected.map((d) => `<span class="chip">${esc(d)}</span>`).join("");
-          }
-
-          // BLOQUE 2: Tarjeta única de Última Sesión Real (solo métricas reales existentes)
-          const bodyEl = $("mSessionBody");
-          if (bodyEl) {
-            if (active) {
-              const metrics = [];
-              if (active.mejor_vuelta !== null) {
-                metrics.push(`<div class="metric"><span>MEJOR VUELTA</span><strong class="is-accent">${esc(fmtLap(active.mejor_vuelta))}</strong></div>`);
-              }
-              if (active.vuelta_media !== null) {
-                metrics.push(`<div class="metric"><span>VUELTA MEDIA</span><strong>${esc(fmtLap(active.vuelta_media))}</strong></div>`);
-              }
-              if (active.vueltas_validas !== null) {
-                metrics.push(`<div class="metric"><span>VUELTAS REALES</span><strong>${esc(active.vueltas_validas)}</strong></div>`);
-              }
-              if (active.pos_final !== null) {
-                const posStr = active.pos_salida !== null ? `P${active.pos_salida} → P${active.pos_final}` : `P${active.pos_final}`;
-                metrics.push(`<div class="metric"><span>POSICIÓN OFICIAL</span><strong>${esc(posStr)}</strong></div>`);
-              }
-              if (active.irating_delta !== null) {
-                const cls = active.irating_delta > 0 ? "is-accent" : active.irating_delta < 0 ? "is-neg" : "";
-                const irStr = active.irating_delta > 0 ? `+${active.irating_delta}` : `${active.irating_delta}`;
-                metrics.push(`<div class="metric"><span>iRATING OFICIAL</span><strong class="${cls}">${esc(irStr)}</strong></div>`);
-              }
-              if (active.incidentes !== null) {
-                metrics.push(`<div class="metric"><span>INCIDENTES</span><strong>${esc(active.incidentes)}x</strong></div>`);
-              }
-              const fuelMatch = findFuelForSession(active, fuelSample);
-              if (fuelMatch) {
-                metrics.push(`<div class="metric"><span>COMBUSTIBLE REAL</span><strong class="is-accent">${Number(fuelMatch.avg_fuel_l).toFixed(2)} L/v</strong></div>`);
-              }
-              const metaLine = [active.coche, active.tipo_sesion, fmtAgo(active.fecha)].filter(Boolean).join(" · ");
-              bodyEl.innerHTML = `
-                <div class="${animateSwap ? "spring-swap" : ""}" style="display:grid;gap:14px">
-                  <div class="session-head">
-                    <div class="session-head-left">
-                      ${brandSvgHtml(active.coche)}
-                      <div>
-                        <h2 class="h2">${esc(active.circuito)}</h2>
-                        ${metaLine ? `<p class="muted" style="margin-top:3px">${esc(metaLine)}</p>` : ""}
-                      </div>
-                    </div>
-                    ${skinsShortcutHtml(active.coche)}
-                  </div>
-                  ${metrics.length ? `<div class="metrics">${metrics.join("")}</div>` : ""}
-                </div>`;
-            } else if (fuelSample.length) {
-              const f0 = fuelSample[0];
-              bodyEl.innerHTML = `
-                <div class="${animateSwap ? "spring-swap" : ""}" style="display:grid;gap:14px">
-                  <div class="session-head">
-                    <div class="session-head-left">
-                      ${brandSvgHtml(f0.car)}
-                      <div>
-                        <h2 class="h2">${esc(f0.track || "fueldata.ini")}</h2>
-                        <p class="muted" style="margin-top:3px">${esc(f0.car || "Consumo real de iRacing")} · ${esc(f0.samples)} muestras válidas</p>
-                      </div>
-                    </div>
-                    ${skinsShortcutHtml(f0.car)}
-                  </div>
-                  <div class="metrics">
-                    <div class="metric"><span>CONSUMO REAL</span><strong class="is-accent">${Number(f0.avg_fuel_l).toFixed(2)} L/v</strong></div>
-                    <div class="metric"><span>EST. 20 VUELTAS</span><strong>${(Number(f0.avg_fuel_l) * 20).toFixed(1)} L</strong></div>
-                  </div>
-                </div>`;
-            } else {
-              bodyEl.innerHTML = `
-                <div class="empty-box">
-                  <strong style="font-size:14px">Sin sesiones reales sincronizadas</strong>
-                  <p class="muted">Abre MMT Sync en tu PC donde juegas a iRacing o carga manualmente <code>fueldata.ini</code>, <code>telemetry_status.json</code>, <code>.ibt</code>, <code>.blap</code> o <code>.rpy</code>.</p>
-                </div>`;
-            }
-          }
-
-          // BLOQUE 3: Historial compacto (una sola columna)
-          const countEl = $("mHistoryCount");
-          const listEl = $("mHistoryList");
-          if (countEl) countEl.textContent = sessions.length ? `${sessions.length}` : "";
-          if (listEl) {
-            if (sessions.length) {
-              listEl.innerHTML = sessions.slice(0, 15).map((s, idx) => {
-                const sub = [s.coche, fmtAgo(s.fecha)].filter(Boolean).join(" · ");
-                const keyMetric = s.mejor_vuelta !== null
-                  ? fmtLap(s.mejor_vuelta)
-                  : s.vueltas_validas !== null
-                    ? `${s.vueltas_validas} v.`
-                    : s.tipo_sesion || "";
-                const subMetric = s.irating_delta !== null
-                  ? `iR ${s.irating_delta > 0 ? "+" : ""}${s.irating_delta}`
-                  : s.pos_final !== null
-                    ? `P${s.pos_final}`
-                    : "";
-                return `<button type="button" class="h-row${idx === selectedIdx ? " is-active" : ""}" data-sidx="${idx}" style="animation-delay:${idx * 35}ms">
-                  <div class="h-left">
-                    ${brandSvgHtml(s.coche)}
-                    <div>
-                      <strong>${esc(s.circuito)}</strong>
-                      ${sub ? `<small>${esc(sub)}</small>` : ""}
-                    </div>
-                  </div>
-                  <div class="h-right">${esc(keyMetric)}${subMetric ? `<small>${esc(subMetric)}</small>` : ""}</div>
-                </button>`;
-              }).join("");
-              listEl.querySelectorAll("[data-sidx]").forEach((btn) => {
-                btn.addEventListener("click", () => {
-                  selectedIdx = Number(btn.getAttribute("data-sidx")) || 0;
-                  render(true);
-                });
-              });
-            } else if (fuelSample.length) {
-              listEl.innerHTML = fuelSample.slice(0, 10).map((f, idx) => `
-                <div class="h-row" style="cursor:default;animation-delay:${idx * 35}ms">
-                  <div class="h-left">
-                    ${brandSvgHtml(f.car)}
-                    <div>
-                      <strong>${esc(f.track || "Circuito")}</strong>
-                      <small>${esc(f.car || "")} · ${esc(f.samples || 0)} vueltas reales</small>
-                    </div>
-                  </div>
-                  <div class="h-right">${Number(f.avg_fuel_l).toFixed(2)} L/v</div>
-                </div>`).join("");
-            } else {
-              listEl.innerHTML = `<p class="muted">Sin sesiones registradas todavía.</p>`;
-            }
-          }
-        }
-
-        async function load(toast) {
-          try {
-            const cached = localStorage.getItem(CACHE_KEY);
-            if (cached && !state) { state = JSON.parse(cached); render(false); }
-          } catch {}
-          if (!getTk()) { render(false); return; }
-          try {
-            state = await api("/api/desktop/companion/state", "GET");
-            try { localStorage.setItem(CACHE_KEY, JSON.stringify(state)); } catch {}
-            render(false);
-            if (toast) flash("✓ Sincronizado con tus datos reales");
-          } catch (e) {
-            if (e && e.code === "CF_CHALLENGE") {
-              if ($("mStatusText")) $("mStatusText").textContent = "Verificando Cloudflare…";
-              if (toast) flash("Verificando seguridad de Cloudflare… usando datos locales");
-            } else if (e && e.code === "UNAUTHORIZED") {
-              if ($("mStatusText")) $("mStatusText").textContent = "Sesión no iniciada";
-              if (toast) flash("Sesión no iniciada", true);
-            } else if (toast) {
-              flash(e.message || "Sin conexión con el servidor", true);
-            }
-          }
-        }
-
-        function parseFueldataIniText(raw) {
-          const entries = [];
-          let currentCar = "";
-          for (const line of String(raw || "").split(/\r?\n/)) {
-            const trimmed = line.trim();
-            if (!trimmed || trimmed.startsWith(";") || trimmed.startsWith("#")) continue;
-            if (trimmed.startsWith("[") && trimmed.endsWith("]")) {
-              currentCar = trimmed.slice(1, -1).trim();
-              continue;
-            }
-            if (!currentCar) continue;
-            const eq = trimmed.indexOf("=");
-            if (eq <= 0) continue;
-            const track = trimmed.slice(0, eq).trim();
-            const parts = trimmed.slice(eq + 1).split(",").map((s) => s.trim());
-            const samples = parts.slice(1).map(Number).filter((v) => Number.isFinite(v) && v > 0);
-            if (samples.length) {
-              const avg = samples.reduce((a, b) => a + b, 0) / samples.length;
-              entries.push({ car: currentCar, track, samples: samples.length, avg_fuel_l: Math.round(avg * 100) / 100 });
-            }
-          }
-          return entries;
+          if (!match) return null; // sin coincidencia de circuito no se muestra consumo de otro trazado
+          const avg = numOrNull(match.avg_fuel_l);
+          return avg !== null && avg > 0 ? match : null;
         }
 
         function sessionDedupKey(s) {
@@ -1133,31 +653,249 @@ for (const key of POCKET_BRANDS) {
             const key = sessionDedupKey(norm);
             if (!map.has(key)) map.set(key, norm);
           }
-          const sorted = Array.from(map.values())
-            .sort((a, b) => (Date.parse(b.fecha || "") || 0) - (Date.parse(a.fecha || "") || 0));
-          const noConsecutiveDups = [];
+          const sorted = Array.from(map.values()).sort((a, b) => (Date.parse(b.fecha || "") || 0) - (Date.parse(a.fecha || "") || 0));
+          const out = [];
           for (const item of sorted) {
-            const prev = noConsecutiveDups[noConsecutiveDups.length - 1];
-            const sameConsecutive =
+            const prev = out[out.length - 1];
+            const same =
               prev &&
               prev.circuito.toLowerCase() === item.circuito.toLowerCase() &&
               prev.coche.toLowerCase() === item.coche.toLowerCase() &&
               prev.mejor_vuelta === item.mejor_vuelta &&
               prev.tipo_sesion === item.tipo_sesion;
-            if (!sameConsecutive) noConsecutiveDups.push(item);
+            if (!same) out.push(item);
           }
-          return noConsecutiveDups.slice(0, 30);
+          return out.slice(0, 30);
+        }
+
+        const metric = (label, value, cls) =>
+          `<div class="metric"><span>${esc(label)}</span><strong class="${cls || ""}">${esc(value)}</strong></div>`;
+
+        const emptyHtml = () => `<div class="empty">
+            <strong style="font-size:14px">${esc(T("app.m.empty.t", "Sin sesiones reales todavía"))}</strong>
+            <p class="muted">${esc(T("app.m.empty.d", "Abre MMT Sync en el PC donde juegas o carga fueldata.ini, telemetry_status.json, .ibt, .blap o .rpy."))}</p>
+          </div>`;
+
+        // Escribe innerHTML solo si cambia: evita repintados y saltos en cada sondeo.
+        const setHtml = (el, html) => { if (el && el.__html !== html) { el.__html = html; el.innerHTML = html; } };
+        const setText = (el, txt) => { if (el && el.textContent !== txt) el.textContent = txt; };
+
+        function render() {
+          const hasAuthOrData = Boolean(getTk() || state);
+          document.documentElement.dataset.view = hasAuthOrData ? "dash" : "landing";
+          const pill = $("mTopStatus");
+          const statusText = $("mStatusText");
+          if (!hasAuthOrData) {
+            if (pill) pill.className = "pill";
+            setText(statusText, T("app.m.st.guest", "Acceso pilotos"));
+            return;
+          }
+
+          const p = state?.pilot || {};
+          const pt = state?.playtime || {};
+          const sync = state?.sync_status || {};
+          const lf = sync?.iracing_local_files || {};
+          const fuelSample = Array.isArray(lf.fueldata_sample) ? lf.fueldata_sample : [];
+          const sessions = mergeAndDedupeSessions([], Array.isArray(state?.recent_sessions) ? state.recent_sessions : []);
+          if (selectedIdx >= sessions.length) selectedIdx = 0;
+          const active = sessions[selectedIdx] || normSession(state?.last_race) || null;
+
+          // Estado: "En pista" solo con latido reciente (< 5 min).
+          const irsdk = String(sync?.irsdk_status || "").toLowerCase();
+          const lastTsIso = pt?.last_heartbeat || sync?.last_sync_at || state?.updated_at || "";
+          const lastTsMs = Date.parse(lastTsIso);
+          const isRecent = Number.isFinite(lastTsMs) && Date.now() - lastTsMs < 5 * 60 * 1000;
+          const isLive = isRecent && Boolean(pt?.live_now || irsdk === "on_track" || irsdk === "connected");
+          const hasSync = Boolean(lastTsIso || sessions.length || fuelSample.length);
+
+          if (pill) pill.className = isLive ? "pill is-live" : "pill";
+          let st;
+          if (statusCode === "noauth") st = T("app.m.st.noauth", "Sesión no iniciada");
+          else if (statusCode === "cf") st = T("app.m.st.cf", "Verificando Cloudflare…");
+          else if (statusCode === "offline") st = T("app.m.st.offline", "Sin conexión");
+          else if (isLive) st = T("app.m.st.live", "En pista");
+          else if (hasSync) st = T("app.m.st.last", "Última sync · {t}", { t: fmtAgo(lastTsIso) || "—" });
+          else st = T("app.m.st.offline", "Sin conexión");
+          setText(statusText, st);
+
+          setText($("mPilotTitle"), p.name
+            ? `${p.name}${p.dorsal ? " " + p.dorsal : ""}`
+            : hasSync ? T("app.m.title.local", "Sesión local de iRacing") : T("app.m.title.none", "Sin datos aún"));
+
+          const sub = [];
+          if (sync?.device_name) sub.push(sync.device_name);
+          if (sessions.length) sub.push(sessions.length === 1 ? T("app.m.sub.one", "1 sesión real") : T("app.m.sub.n", "{n} sesiones reales", { n: sessions.length }));
+          if (fuelSample.length) sub.push(T("app.m.sub.fuel", "{n} registros de fueldata.ini", { n: fuelSample.length }));
+          setText($("mHeroSub"), sub.length ? sub.join(" · ") : T("app.m.sub.default", "Conecta MMT Sync en tu PC o carga un archivo local de iRacing."));
+
+          const detected = [];
+          if (lf.telemetry_exists) detected.push("telemetry/");
+          if (lf.fueldata_ini_exists) detected.push("fueldata.ini");
+          if (lf.lapfiles_exists) detected.push("lapfiles/");
+          if (lf.replay_exists) detected.push("replay/");
+          if (lf.telemetry_status) detected.push("telemetry_status.json");
+          const chipsEl = $("mDetectedChips");
+          if (chipsEl) {
+            chipsEl.hidden = detected.length === 0;
+            setHtml(chipsEl, detected.map((d) => `<span class="chip">${esc(d)}</span>`).join(""));
+          }
+
+          // Última sesión: solo métricas reales existentes.
+          let body;
+          if (active) {
+            const m = [];
+            if (active.mejor_vuelta !== null) m.push(metric(T("app.m.m.best", "Mejor vuelta"), fmtLap(active.mejor_vuelta), "is-accent"));
+            if (active.vuelta_media !== null) m.push(metric(T("app.m.m.avg", "Vuelta media"), fmtLap(active.vuelta_media)));
+            if (active.vueltas_validas !== null) m.push(metric(T("app.m.m.laps", "Vueltas"), active.vueltas_validas));
+            if (active.pos_final !== null) m.push(metric(T("app.m.m.pos", "Posición"), active.pos_salida !== null ? `P${active.pos_salida} → P${active.pos_final}` : `P${active.pos_final}`));
+            if (active.irating_delta !== null) {
+              const cls = active.irating_delta > 0 ? "is-accent" : active.irating_delta < 0 ? "is-neg" : "";
+              m.push(metric("iRating", active.irating_delta > 0 ? `+${active.irating_delta}` : `${active.irating_delta}`, cls));
+            }
+            if (active.incidentes !== null) m.push(metric(T("app.m.m.inc", "Incidentes"), `${active.incidentes}x`));
+            const fuel = findFuelForSession(active, fuelSample);
+            if (fuel) m.push(metric(T("app.m.m.fuel", "Consumo"), `${Number(fuel.avg_fuel_l).toFixed(2)} L/v`, "is-accent"));
+            const meta = [active.coche, active.tipo_sesion, fmtAgo(active.fecha)].filter(Boolean).join(" · ");
+            body = `<div style="display:grid;gap:12px">
+                <div class="s-head">
+                  <div class="s-head-left">${brandSvgHtml(active.coche)}<div>
+                    <h2 class="h2">${esc(active.circuito)}</h2>
+                    ${meta ? `<p class="muted" style="margin-top:2px">${esc(meta)}</p>` : ""}
+                  </div></div>
+                  ${skinsShortcutHtml(active.coche)}
+                </div>
+                ${m.length ? `<div class="metrics">${m.join("")}</div>` : ""}
+              </div>`;
+          } else if (fuelSample.length) {
+            const f0 = fuelSample[0];
+            body = `<div style="display:grid;gap:12px">
+                <div class="s-head">
+                  <div class="s-head-left">${brandSvgHtml(f0.car)}<div>
+                    <h2 class="h2">${esc(f0.track || "fueldata.ini")}</h2>
+                    <p class="muted" style="margin-top:2px">${esc(f0.car || "fueldata.ini")} · ${esc(T("app.m.samples", "{n} muestras válidas", { n: f0.samples || 0 }))}</p>
+                  </div></div>
+                  ${skinsShortcutHtml(f0.car)}
+                </div>
+                <div class="metrics">
+                  ${metric(T("app.m.m.fuel", "Consumo"), `${Number(f0.avg_fuel_l).toFixed(2)} L/v`, "is-accent")}
+                  ${metric(T("app.m.m.est20", "Est. 20 vueltas"), `${(Number(f0.avg_fuel_l) * 20).toFixed(1)} L`)}
+                </div>
+              </div>`;
+          } else {
+            body = emptyHtml();
+          }
+          setHtml($("mSessionBody"), body);
+
+          // Historial
+          setText($("mHistoryCount"), sessions.length ? String(sessions.length) : "");
+          let hist;
+          if (sessions.length) {
+            hist = sessions.slice(0, 15).map((s, idx) => {
+              const subTxt = [s.coche, fmtAgo(s.fecha)].filter(Boolean).join(" · ");
+              const key = s.mejor_vuelta !== null ? fmtLap(s.mejor_vuelta) : s.vueltas_validas !== null ? `${s.vueltas_validas} v.` : s.tipo_sesion || "";
+              const subM = s.irating_delta !== null ? `iR ${s.irating_delta > 0 ? "+" : ""}${s.irating_delta}` : s.pos_final !== null ? `P${s.pos_final}` : "";
+              return `<button type="button" class="h-row${idx === selectedIdx ? " is-active" : ""}" data-sidx="${idx}">
+                  <div class="h-left">${brandSvgHtml(s.coche)}<div><strong>${esc(s.circuito)}</strong>${subTxt ? `<small>${esc(subTxt)}</small>` : ""}</div></div>
+                  <div class="h-right">${esc(key)}${subM ? `<small>${esc(subM)}</small>` : ""}</div>
+                </button>`;
+            }).join("");
+          } else if (fuelSample.length) {
+            hist = fuelSample.slice(0, 10).map((f) => `<div class="h-row is-static">
+                <div class="h-left">${brandSvgHtml(f.car)}<div><strong>${esc(f.track || "—")}</strong><small>${esc(f.car || "")} · ${esc(T("app.m.reallaps", "{n} vueltas reales", { n: f.samples || 0 }))}</small></div></div>
+                <div class="h-right">${Number(f.avg_fuel_l).toFixed(2)} L/v</div>
+              </div>`).join("");
+          } else {
+            hist = `<p class="muted">${esc(T("app.m.history.none", "Sin sesiones registradas."))}</p>`;
+          }
+          setHtml($("mHistoryList"), hist);
+        }
+
+        // Un solo listener delegado para el historial (no se re-enlaza en cada render).
+        $("mHistoryList")?.addEventListener("click", (e) => {
+          const btn = e.target && e.target.closest ? e.target.closest("[data-sidx]") : null;
+          if (!btn) return;
+          selectedIdx = Number(btn.getAttribute("data-sidx")) || 0;
+          render();
+        });
+
+        function saveState() {
+          try { stateJson = JSON.stringify(state); localStorage.setItem(CACHE_KEY, stateJson); } catch {}
+        }
+
+        function schedulePoll() {
+          clearTimeout(pollTimer);
+          if (!getTk() || document.hidden) return;
+          pollTimer = setTimeout(() => load(false), pollDelay);
+        }
+
+        async function load(toast) {
+          if (!state) {
+            try {
+              const cached = localStorage.getItem(CACHE_KEY);
+              if (cached) { state = JSON.parse(cached); stateJson = cached; }
+            } catch {}
+          }
+          if (!getTk()) { render(); return; }
+          if (inFlight) return;
+          inFlight = true;
+          const btn = $("mBtnRefresh");
+          if (btn && toast) btn.disabled = true;
+          lastFetchAt = Date.now();
+          try {
+            const next = await api("/api/desktop/companion/state", "GET");
+            const nextJson = JSON.stringify(next);
+            statusCode = "";
+            if (nextJson !== stateJson) { state = next; saveState(); }
+            pollDelay = POLL_BASE_MS;
+            render();
+            if (toast) flash(T("app.m.fl.synced", "✓ Sincronizado"));
+            schedulePoll();
+          } catch (e) {
+            const code = e && e.code;
+            if (code === "UNAUTHORIZED") {
+              statusCode = "noauth";
+              render();
+              if (toast) flash(T("app.m.st.noauth", "Sesión no iniciada"), true);
+              // Sin sesión válida no se vuelve a consultar hasta que el usuario pulse Actualizar.
+            } else {
+              statusCode = code === "CF_CHALLENGE" ? "cf" : "offline";
+              render();
+              if (toast) flash(T("app.m.fl.offline", "Sin conexión con el servidor: usando la copia local"), true);
+              pollDelay = Math.min(pollDelay * 2, POLL_MAX_MS);
+              schedulePoll();
+            }
+          } finally {
+            inFlight = false;
+            if (btn) btn.disabled = false;
+          }
+        }
+
+        function parseFueldataIniText(raw) {
+          const entries = [];
+          let currentCar = "";
+          for (const line of String(raw || "").split(/\r?\n/)) {
+            const trimmed = line.trim();
+            if (!trimmed || trimmed.startsWith(";") || trimmed.startsWith("#")) continue;
+            if (trimmed.startsWith("[") && trimmed.endsWith("]")) { currentCar = trimmed.slice(1, -1).trim(); continue; }
+            if (!currentCar) continue;
+            const eq = trimmed.indexOf("=");
+            if (eq <= 0) continue;
+            const track = trimmed.slice(0, eq).trim();
+            const samples = trimmed.slice(eq + 1).split(",").map((s) => s.trim()).slice(1).map(Number).filter((v) => Number.isFinite(v) && v > 0);
+            if (samples.length) {
+              const avg = samples.reduce((a, b) => a + b, 0) / samples.length;
+              entries.push({ car: currentCar, track, samples: samples.length, avg_fuel_l: Math.round(avg * 100) / 100 });
+            }
+          }
+          return entries;
         }
 
         function parseLocalFileSession(file) {
           const rawName = String(file.name || "");
           const lower = rawName.toLowerCase();
           const stem = rawName.replace(/\.[^.]+$/, "");
-          const mtimeIso = file.lastModified ? new Date(file.lastModified).toISOString() : new Date().toISOString();
           const parts = stem.split("_").filter(Boolean);
-          let tipo = "";
-          let coche = "";
-          let circuito = "";
+          let tipo = "", coche = "", circuito = "";
           if (lower.endsWith(".ibt")) {
             tipo = "Telemetría local (.ibt)";
             coche = parts[0] ? parts[0].replace(/-/g, " ") : "";
@@ -1177,14 +915,9 @@ for (const key of POCKET_BRANDS) {
             circuito,
             coche,
             tipo_sesion: tipo,
-            fecha: mtimeIso,
-            pos_salida: null,
-            pos_final: null,
-            incidentes: null,
-            irating_delta: null,
-            mejor_vuelta: null,
-            vuelta_media: null,
-            vueltas_validas: null,
+            fecha: new Date(file.lastModified || Date.now()).toISOString(),
+            pos_salida: null, pos_final: null, incidentes: null, irating_delta: null,
+            mejor_vuelta: null, vuelta_media: null, vueltas_validas: null,
           };
         }
 
@@ -1195,40 +928,33 @@ for (const key of POCKET_BRANDS) {
           let telemetryStatus = null;
           const ibtFiles = [];
           const localSessions = [];
-          const processedNames = [];
-          let hasBlap = false;
-          let hasRpy = false;
+          const processed = [];
+          let hasBlap = false, hasRpy = false;
 
           for (const f of list) {
             const name = (f.name || "").toLowerCase();
             if (name === "fueldata.ini") {
-              try {
-                fuelEntries = parseFueldataIniText(await f.text());
-                processedNames.push(f.name);
-              } catch {}
+              try { fuelEntries = parseFueldataIniText(await f.text()); processed.push(f.name); } catch {}
             } else if (name === "telemetry_status.json") {
-              try {
-                telemetryStatus = JSON.parse(await f.text());
-                processedNames.push(f.name);
-              } catch {}
+              try { telemetryStatus = JSON.parse(await f.text()); processed.push(f.name); } catch {}
             } else if (name.endsWith(".ibt") || name.endsWith(".blap") || name.endsWith(".rpy")) {
               if (name.endsWith(".ibt")) ibtFiles.push({ name: f.name, mtime: f.lastModified || 0 });
               if (name.endsWith(".blap")) hasBlap = true;
               if (name.endsWith(".rpy")) hasRpy = true;
               const sess = parseLocalFileSession(f);
               if (sess) localSessions.push(sess);
-              processedNames.push(f.name);
+              processed.push(f.name);
             }
           }
 
-          if (!processedNames.length) {
-            flash("No se encontraron archivos compatibles (.ini, .json, .ibt, .blap, .rpy)", true);
+          if (!processed.length) {
+            flash(T("app.m.fl.nofiles", "No hay archivos compatibles (.ini, .json, .ibt, .blap, .rpy)"), true);
             return;
           }
 
           ibtFiles.sort((a, b) => b.mtime - a.mtime);
           const prevLf = state?.sync_status?.iracing_local_files || {};
-          const mergedFuel = fuelEntries.length ? fuelEntries : (Array.isArray(prevLf.fueldata_sample) ? prevLf.fueldata_sample : []);
+          const mergedFuel = fuelEntries.length ? fuelEntries : Array.isArray(prevLf.fueldata_sample) ? prevLf.fueldata_sample : [];
           const localFilesObj = {
             docs_dir_exists: Boolean(mergedFuel.length || ibtFiles.length || hasBlap || hasRpy || prevLf.docs_dir_exists),
             telemetry_exists: ibtFiles.length > 0 || Boolean(prevLf.telemetry_exists),
@@ -1236,7 +962,7 @@ for (const key of POCKET_BRANDS) {
             lapfiles_exists: hasBlap || Boolean(prevLf.lapfiles_exists),
             replay_exists: hasRpy || Boolean(prevLf.replay_exists),
             local_appdata_exists: Boolean(telemetryStatus || prevLf.local_appdata_exists),
-            recent_ibt_files: ibtFiles.length ? ibtFiles.slice(0, 5).map((x) => x.name) : (prevLf.recent_ibt_files || []),
+            recent_ibt_files: ibtFiles.length ? ibtFiles.slice(0, 5).map((x) => x.name) : prevLf.recent_ibt_files || [],
             telemetry_status: telemetryStatus || prevLf.telemetry_status || null,
             fueldata_entries_count: mergedFuel.length,
             fueldata_sample: mergedFuel.slice(0, 12),
@@ -1244,31 +970,28 @@ for (const key of POCKET_BRANDS) {
           lastLocalParsed = localFilesObj;
 
           if (!state) state = {};
-          const mergedSessions = mergeAndDedupeSessions(state.recent_sessions, localSessions);
-          state.recent_sessions = mergedSessions;
-          if (mergedSessions.length) state.last_race = mergedSessions[0];
+          const merged = mergeAndDedupeSessions(state.recent_sessions, localSessions);
+          state.recent_sessions = merged;
+          if (merged.length) state.last_race = merged[0];
           state.updated_at = new Date().toISOString();
           state.sync_status = {
             ...(state.sync_status || {}),
             last_sync_at: state.updated_at,
-            device_name: "Lectura local navegador",
+            device_name: T("app.m.dev.browser", "Lectura local en navegador"),
             iracing_local_files: localFilesObj,
           };
           selectedIdx = 0;
-          try { localStorage.setItem(CACHE_KEY, JSON.stringify(state)); } catch {}
-          render(true);
+          saveState();
+          render();
           if ($("mPushLocalBtn")) $("mPushLocalBtn").hidden = !getTk();
-          const previewNames = processedNames.slice(0, 3).join(", ") + (processedNames.length > 3 ? ` (+${processedNames.length - 3})` : "");
-          flash(`✓ Procesado: ${previewNames}`);
+          const preview = processed.slice(0, 3).join(", ") + (processed.length > 3 ? ` (+${processed.length - 3})` : "");
+          flash(T("app.m.fl.processed", "✓ Procesado: {f}", { f: preview }));
         }
 
-        // Drag & drop support on Hero card
+        // Arrastrar y soltar sobre el bloque de estado
         const heroDrop = $("b1Hero");
         if (heroDrop) {
-          heroDrop.addEventListener("dragover", (e) => {
-            e.preventDefault();
-            heroDrop.classList.add("is-dragover");
-          });
+          heroDrop.addEventListener("dragover", (e) => { e.preventDefault(); heroDrop.classList.add("is-dragover"); });
           heroDrop.addEventListener("dragleave", () => heroDrop.classList.remove("is-dragover"));
           heroDrop.addEventListener("drop", (e) => {
             e.preventDefault();
@@ -1280,23 +1003,25 @@ for (const key of POCKET_BRANDS) {
         $("mBtnClearCache")?.addEventListener("click", () => {
           try { localStorage.removeItem(CACHE_KEY); } catch {}
           state = null;
+          stateJson = "";
           lastLocalParsed = null;
           selectedIdx = 0;
           if ($("mPushLocalBtn")) $("mPushLocalBtn").hidden = true;
-          render(true);
-          flash("✓ Caché local limpiada");
+          render();
+          flash(T("app.m.fl.cleared", "✓ Caché local limpiada"));
         });
 
-        $("mBtnRefresh")?.addEventListener("click", () => load(true));
+        $("mBtnRefresh")?.addEventListener("click", () => { pollDelay = POLL_BASE_MS; void load(true); });
         $("mPickFilesBtn")?.addEventListener("click", () => $("mLocalFilesInput")?.click());
         $("mLandingPickBtn")?.addEventListener("click", () => $("mLocalFilesInput")?.click());
         $("mLocalFilesInput")?.addEventListener("change", (e) => void handleLocalFiles(e.target?.files));
+        $("mLocalFolderInput")?.addEventListener("change", (e) => void handleLocalFiles(e.target?.files));
         $("mPickFolderBtn")?.addEventListener("click", async () => {
           if (typeof window.showDirectoryPicker === "function") {
             try {
               const dir = await window.showDirectoryPicker();
               const collected = [];
-              async function scanDir(handle, depth) {
+              const scanDir = async (handle, depth) => {
                 if (depth > 2) return;
                 for await (const entry of handle.values()) {
                   if (entry.kind === "file") {
@@ -1306,12 +1031,10 @@ for (const key of POCKET_BRANDS) {
                     }
                   } else if (entry.kind === "directory") {
                     const dn = entry.name.toLowerCase();
-                    if (["telemetry", "lapfiles", "replay", "internal"].includes(dn) || depth === 0) {
-                      await scanDir(entry, depth + 1);
-                    }
+                    if (["telemetry", "lapfiles", "replay", "internal"].includes(dn) || depth === 0) await scanDir(entry, depth + 1);
                   }
                 }
-              }
+              };
               await scanDir(dir, 0);
               await handleLocalFiles(collected);
               return;
@@ -1320,52 +1043,52 @@ for (const key of POCKET_BRANDS) {
             }
           }
           const folderIn = $("mLocalFolderInput");
-          if (folderIn) {
-            folderIn.setAttribute("webkitdirectory", "");
-            folderIn.click();
-          }
+          if (folderIn) { folderIn.setAttribute("webkitdirectory", ""); folderIn.click(); }
         });
-        $("mLocalFolderInput")?.addEventListener("change", (e) => void handleLocalFiles(e.target?.files));
         $("mPushLocalBtn")?.addEventListener("click", async () => {
           if (!lastLocalParsed) return;
           try {
             await api("/api/desktop/companion/push", "POST", {
-              sync_status: {
-                last_sync_at: new Date().toISOString(),
-                device_name: "Navegador local",
-                iracing_local_files: lastLocalParsed,
-              },
+              sync_status: { last_sync_at: new Date().toISOString(), device_name: "Navegador local", iracing_local_files: lastLocalParsed },
             });
-            flash("✓ Datos locales enviados al companion");
-          } catch (err) {
-            flash(err.message || "Error subiendo datos locales", true);
+            flash(T("app.m.fl.pushed", "✓ Datos locales enviados"));
+          } catch {
+            flash(T("app.m.fl.pusherr", "No se pudieron subir los datos locales"), true);
           }
         });
 
+        // Tema
         const themeBtn = $("mThemeToggle");
-        const applyCompanionTheme = (mode) => {
+        const applyTheme = (mode) => {
           const clean = mode === "light" ? "light" : "dark";
           document.documentElement.dataset.theme = clean;
-          document.documentElement.classList.toggle("light", clean === "light");
-          document.documentElement.classList.toggle("dark", clean === "dark");
           if (themeBtn) themeBtn.textContent = clean === "light" ? "☾" : "☀";
-          const meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute("content", clean === "light" ? "#f1f5f9" : "#06080c");
+          document.querySelector('meta[name="theme-color"]')?.setAttribute("content", clean === "light" ? "#f4f6f9" : "#0a0c10");
         };
-        applyCompanionTheme(document.documentElement.dataset.theme || "dark");
+        applyTheme(document.documentElement.dataset.theme || "dark");
         themeBtn?.addEventListener("click", () => {
           const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
           try { localStorage.setItem("muntrume_theme", next); } catch {}
-          applyCompanionTheme(next);
+          applyTheme(next);
         });
         window.addEventListener("storage", (ev) => {
-          if (ev.key === "muntrume_theme" && (ev.newValue === "light" || ev.newValue === "dark")) {
-            applyCompanionTheme(ev.newValue);
-          }
+          if (ev.key === "muntrume_theme" && (ev.newValue === "light" || ev.newValue === "dark")) applyTheme(ev.newValue);
         });
 
-        load(false);
-        setInterval(() => { if (!document.hidden) load(false); }, 30000);
+        // Re-render con el idioma activo y sondeo solo con la pestaña visible.
+        document.addEventListener("muntru:i18n", () => {
+          const s = $("mSessionBody"); if (s) s.__html = "";
+          const h = $("mHistoryList"); if (h) h.__html = "";
+          render();
+        });
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) { clearTimeout(pollTimer); return; }
+          if (Date.now() - lastFetchAt >= POLL_BASE_MS) void load(false);
+          else schedulePoll();
+        });
+        window.addEventListener("online", () => { pollDelay = POLL_BASE_MS; void load(false); });
+
+        void load(false);
       })();
     </script>
   </body>
