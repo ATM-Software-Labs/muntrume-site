@@ -100,6 +100,8 @@ if (hasSite) {
     "bop.html",
     "guides/index.html",
     "guides.html",
+    "docs/index.html",
+    "docs.html",
     "join/index.html",
     "join.html",
     "chat/index.html",

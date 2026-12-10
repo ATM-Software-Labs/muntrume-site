@@ -1,0 +1,380 @@
+---
+import { ROUTES } from "../lib/site-links";
+import discordData from "../data/discord-channels.json";
+
+interface Props {
+  eyebrow?: string;
+  heading?: string;
+}
+
+const {
+  eyebrow = "DOCS.MUNTRU.ME · GUÍA COMPLETA DEL PILOTO (0 → ENDURANCE)",
+  heading = "Guía Completa de Piloto MMT",
+} = Astro.props;
+---
+
+<section class="dg-page">
+  <div class="r-wrap dg-wrap">
+    <header class="dg-head">
+      <div>
+        <p class="dg-kicker" data-en="DOCS.MUNTRU.ME · COMPLETE DRIVER GUIDE (0 → ENDURANCE)">{eyebrow}</p>
+        <h1 class="dg-title" data-en="Official MMT Driver Guide (0 → Endurance)">{heading}</h1>
+        <p class="dg-lead" data-en="Step-by-step guide from your first iRacing account and wheel setup to running a 24h team Endurance race with Muntrume Motorsport (0 D1 reads, 100% static).">
+          Recorrido completo paso a paso desde crear tu cuenta de iRacing y ajustar tu volante hasta disputar una carrera de resistencia en equipo con <strong>Muntrume Motorsport (MMT)</strong>.
+        </p>
+      </div>
+      <div class="dg-quick-links">
+        <a href="/setups/" class="r-btn r-btn--ghost">Setups 2027S1</a>
+        <a href="/calendar/" class="r-btn r-btn--ghost">Calendario</a>
+        <a href="/discord/" class="r-btn r-btn--ghost">Discord</a>
+        <a href="/overlay/" class="r-btn r-btn--ghost">Overlay HUD</a>
+        <a href="/endurance/" class="r-btn r-btn--primary">Endurance Planner →</a>
+      </div>
+    </header>
+
+    <!-- Índice rápido -->
+    <nav class="dg-toc" aria-label="Índice de la guía">
+      <a href="#bloque-1"><span>01</span> <strong data-en="Account, Subscription & Content">Cuenta, Suscripción y Contenido</strong></a>
+      <a href="#bloque-2"><span>02</span> <strong data-en="Controls, FOV, UI & FPS">Controles, FOV, Interfaz y FPS</strong></a>
+      <a href="#bloque-3"><span>03</span> <strong data-en="MMT Onboarding, Discord & .sto">Alta en MMT, Discord y .sto</strong></a>
+      <a href="#bloque-4"><span>04</span> <strong data-en="Teams, Strategy & Endurance">Equipos, Estrategia y Endurance</strong></a>
+    </nav>
+
+    <!-- BLOQUE 1 -->
+    <article id="bloque-1" class="dg-block">
+      <div class="dg-block__head">
+        <span class="dg-step" data-en="BLOCK 01">BLOQUE 01</span>
+        <h2 data-en="Account, Subscription, Licenses & Content">Cuenta, suscripción, licencias y contenido</h2>
+      </div>
+
+      <div class="dg-grid">
+        <div class="dg-card">
+          <h3 data-en="Registration & Smart Renewal">Registro y renovación consciente</h3>
+          <p data-en="Create your account via iRacing directly (avoid mixing Steam/web billing) and renew during annual Black Friday promos to save 25%–50%.">
+            Regístrate preferiblemente directo en la web de iRacing para evitar problemas de facturación con Steam y aprovecha siempre las ofertas anuales de renovación (Black Friday) en lugar de renovar mes a mes.
+          </p>
+        </div>
+        <div class="dg-card">
+          <h3 data-en="Base Content vs Official vs Legacy">Base incluido vs Oficial vs Legacy</h3>
+          <p data-en="Base content is free with your subscription. Official series rotate 12 weeks per season. Legacy cars/tracks are retired content ($2.95–$4.95) and are NOT used in official series.">
+            El <strong>contenido base</strong> viene incluido sin coste extra. Las <strong>series oficiales</strong> rotan 12 semanas por temporada. El contenido marcado como <code>[Legacy]</code> está retirado y <strong>no sirve</strong> para series oficiales.
+          </p>
+        </div>
+        <div class="dg-card">
+          <h3 data-en="5 Separate Licenses, SR & iRating">5 licencias, SR, iR e incidentes</h3>
+          <p data-en="iRacing tracks 5 separate licenses: Sports Car, Formula, Oval, Dirt Oval and Dirt Road. SR (Safety Rating) governs license promotion (R → D → C → B → A); iRating matches you into equal-pace splits. Incidents: 1x off-track, 2x spin/light contact, 4x heavy contact.">
+            Existen 5 licencias independientes: <strong>Sports Car, Formula, Oval, Dirt Oval y Dirt Road</strong>. El <strong>SR</strong> mide limpieza (subes de clase con <code>SR ≥ 3.00</code> al final de temporada o <em>Fast Track</em> con <code>SR ≥ 4.00</code> + MPR) y el <strong>iR</strong> agrupa los <em>splits</em> por ritmo. Incidentes: <code>1x</code> salida de pista, <code>2x</code> pérdida de control/roce, <code>4x</code> impacto fuerte.
+          </p>
+        </div>
+        <div class="dg-card">
+          <h3 data-en="Minimum Participation (8/12 Weeks)">Participación mínima (8/12 semanas)</h3>
+          <p data-en="Complete at least 1 official race in 8 out of 12 weeks of the same Class D+ series to earn iRacing Participation Credits ($4–$10 per season).">
+            Completa al menos <strong>8 de las 12 semanas</strong> en una misma serie oficial (Clase D o superior) para recibir <em>Participation Credits</em> (hasta $10/temporada) y usa nuestro planificador para comprar solo circuitos de alto retorno.
+          </p>
+        </div>
+      </div>
+
+      <div class="dg-callouts">
+        <div class="dg-box dg-box--do">
+          <strong data-en="What to do">✓ Qué hacer</strong>
+          <p data-en="Use the /calendar/ planner to mark your owned tracks, check the 8/12 coverage matrix and buy in packs of 3 or 6 items for Volume Discounts (10%–15%).">
+            Usa el planificador de <a href="/calendar/">/calendar/</a> para marcar tus circuitos comprados, revisar la matriz 8/12 y comprar en bloques de 3 o 6 piezas (10 %–15 % de descuento por volumen).
+          </p>
+        </div>
+        <div class="dg-box dg-box--warn">
+          <strong data-en="Common mistake">⚠ Error típico</strong>
+          <p data-en="Buying [Legacy] tracks or cars because they are cheaper, or racing recklessly in Rookie thinking only wins matter (finishing clean builds SR and iR much faster).">
+            Comprar circuitos o coches <code>[Legacy]</code> por ser baratos, o pelear cada curva en Rookie acumulando <code>4x</code>: terminar limpio sube mucho más rápido tu licencia e iRating.
+          </p>
+        </div>
+      </div>
+    </article>
+
+    <!-- BLOQUE 2 -->
+    <article id="bloque-2" class="dg-block">
+      <div class="dg-block__head">
+        <span class="dg-step" data-en="BLOCK 02">BLOQUE 02</span>
+        <h2 data-en="Controls, FOV, UI & Performance (FPS)">Controles, FOV, interfaz y rendimiento</h2>
+      </div>
+
+      <div class="dg-grid">
+        <div class="dg-card">
+          <h3 data-en="Wheel & Pedal Calibration">Calibración de volante y pedales</h3>
+          <p data-en="Match your wheelbase angle (900°/1080°) in driver and iRacing. Set Force Factor to 0.0 for load-cell brakes and use Auto FFB after 3 clean laps to avoid clipping.">
+            Iguala los grados de giro (900°/1080°) en el driver y en iRacing. Si usas pedal de freno con célula de carga (<em>load cell</em>), pon <strong>Force Factor en 0.0</strong> y pulsa <code>Auto</code> en la Black Box F9 tras 3 vueltas limpias para evitar <em>clipping</em>.
+          </p>
+        </div>
+        <div class="dg-card">
+          <h3 data-en="Essential Wheel Buttons">Botones clave en el volante</h3>
+          <p data-en="Map Reset/Tow, Pit Speed Limiter, Push-to-Talk (Discord & in-sim), Black Box navigation (Next/Prev/Adjust), Brake Bias +/- and Visor Tear-Off.">
+            Asigna siempre a mano: <strong>Reset / Tow</strong>, <strong>Pit Speed Limiter</strong>, <strong>Push-to-Talk</strong>, navegación de <strong>Black Box</strong> (combustible, neumáticos y cambio de piloto), <strong>Brake Bias ±</strong> y <strong>Visor Tear-Off</strong>.
+          </p>
+        </div>
+        <div class="dg-card">
+          <h3 data-en="FOV & Mirrors">Ajuste de FOV y espejos</h3>
+          <p data-en="Enter your real screen width and eye-to-monitor distance in iRacing's Graphics tab to get a natural FOV, then enable the virtual mirror (~110°–120°) for clean traffic awareness.">
+            Introduce el ancho real de tu monitor y la distancia de tus ojos en <em>Graphics → Monitor</em> para calcular un <strong>FOV realista</strong> (mejora la referencia de frenada) y activa el espejo virtual amplio para ver tráfico multiclass sin girar la vista.
+          </p>
+        </div>
+        <div class="dg-card">
+          <h3 data-en="iRacing UI, Borderless & MMT Sync">App de iRacing, Borderless y MMT Sync</h3>
+          <p data-en="Run iRacing in Borderless Windowed mode so MMT Sync's native 60 Hz overlays float on top with zero FPS drop. Press F9 to arrange widgets and Alt+H to toggle visibility.">
+            Configura iRacing en <strong>Borderless / Ventana sin bordes</strong> (desactiva <em>Fullscreen</em> exclusivo) para que los overlays nativos de <strong>MMT Sync</strong> floten a 60 Hz sin caídas de FPS. Pulsa <code>F9</code> para colocar widgets y <code>Alt+H</code> para mostrar/ocultar.
+          </p>
+        </div>
+      </div>
+
+      <div class="dg-callouts">
+        <div class="dg-box dg-box--do">
+          <strong data-en="What to do">✓ Qué hacer</strong>
+          <p data-en="Test your HUD layout on /overlay/ first and verify you keep stable FPS (>90 FPS) with full grids before joining an official race.">
+            Prueba tu disposición en <a href="/overlay/">/overlay/</a> y comprueba en práctica con parrilla llena que mantienes FPS estables antes de entrar a carrera oficial.
+          </p>
+        </div>
+        <div class="dg-box dg-box--warn">
+          <strong data-en="Common mistake">⚠ Error típico</strong>
+          <p data-en="Leaving iRacing in Exclusive Fullscreen (which hides external overlays) or forgetting to disable 'Auto-replace tires / Full fuel' in pit Black Boxes during short sprint races.">
+            Dejar iRacing en pantalla completa exclusiva (oculta cualquier overlay) o no revisar las casillas de combustible/neumáticos en la Black Box antes de salir a pista.
+          </p>
+        </div>
+      </div>
+    </article>
+
+    <!-- BLOQUE 3 -->
+    <article id="bloque-3" class="dg-block">
+      <div class="dg-block__head">
+        <span class="dg-step" data-en="BLOCK 03">BLOQUE 03</span>
+        <h2 data-en="MMT Onboarding, Discord Channels & .sto Setups">Alta en MMT, canales de Discord y setups .sto</h2>
+      </div>
+
+      <div class="dg-grid">
+        <div class="dg-card">
+          <h3 data-en="How to Join MMT">Cómo pedir el alta en MMT</h3>
+          <p data-en="Open /join/ to start a no-email web conversation or join Discord directly, then run /alta in #-welcome or #roles with your driver name, number, license/iRating and category.">
+            Entra en <a href="/join/">/join/</a> para abrir conversación web sin correo obligatorio o entra al Discord y ejecuta <code>/alta</code> (piloto, dorsal, licencia/iRating y categoría). Si recibes un enlace <code>?invite=...</code>, caduca a las 24 h y se valida automáticamente en <a href="/discord/">/discord/</a>.
+          </p>
+        </div>
+        <div class="dg-card">
+          <h3 data-en="Installing .sto Setups Safely">Instalar setups .sto sin sobrescribir</h3>
+          <p data-en="Copy .sto files into Documents\\iRacing\\setups\\<car_folder> or use MMT Sync (1-click non-destructive sync). Never edit encrypted .sto binaries manually outside iRacing.">
+            Coloca los archivos <code>.sto</code> en <code>Documents\iRacing\setups\&lt;coche&gt;</code> o sincronízalos en 1 clic con <strong>MMT Sync</strong> (modo 100 % no destructivo). Consulta el catálogo 2027S1 en <a href="/setups/">/setups/</a> y <a href="/garage/">/garage/</a>.
+          </p>
+        </div>
+        <div class="dg-card">
+          <h3 data-en="Navigating muntru.me, eu.muntru.me & docs">Navegar sin 404 entre nodos</h3>
+          <p data-en="muntru.me (Global Hub) and eu.muntru.me (AWS EU-North low-latency mirror) share identical routes (/calendar/, /setups/, /discord/, /overlay/, /endurance/, /docs/) with 0 D1 reads.">
+            <code>muntru.me</code> (portal global), <code>eu.muntru.me</code> (nodo europeo AWS de baja latencia) y <code>docs.muntru.me</code> comparten la misma estructura de rutas estáticas sin errores 404 y con cambio instantáneo <code>ES / EN</code>.
+          </p>
+        </div>
+      </div>
+
+      <!-- Mapa completo de los 15 canales de Discord -->
+      <div class="dg-discord-map">
+        <div class="dg-discord-map__head">
+          <h3 data-en="Official Discord Server Map (15 Channels)">Mapa completo del Discord oficial (15 canales)</h3>
+          <a href="/discord/" class="r-link" data-en="Open full Discord hub →">Abrir apartado Discord →</a>
+        </div>
+        <div class="dg-discord-cats">
+          {discordData.categories.map((cat) => {
+            const list = discordData.channels.filter((c) => c.categoryId === cat.id);
+            return (
+              <div class="dg-discord-cat">
+                <h4>{cat.name}</h4>
+                <ul>
+                  {list.map((ch) => (
+                    <li>
+                      <a href={`/discord/${ch.slug}/`}>
+                        <code>{ch.type === "voice" ? `🔊 ${ch.name}` : `#${ch.name}`}</code>
+                        <span data-en={ch.summaryEn}>{ch.summaryEs}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <div class="dg-callouts">
+        <div class="dg-box dg-box--do">
+          <strong data-en="What to do">✓ Qué hacer</strong>
+          <p data-en="Check #car-setup for weekly .sto packs, #race-strategies for stint sheets, and use Training Room for clean voice comms during practice.">
+            Usa <a href="/discord/car-setup/">#car-setup</a> para los packs semanales, <a href="/discord/race-strategies/">#race-strategies</a> para estrategias y <a href="/discord/training-room/">Training Room</a> para entrenos con voz limpia.
+          </p>
+        </div>
+        <div class="dg-box dg-box--warn">
+          <strong data-en="Common mistake">⚠ Error típico</strong>
+          <p data-en="Saving a setup in the wrong car folder (e.g., Ferrari 488 instead of Ferrari 296 GT3) or running a Qualy setup in Race without enough fuel.">
+            Guardar un <code>.sto</code> en la carpeta de otro coche o salir a carrera con el setup de clasificación (<code>_Q</code>) sin suficiente combustible.
+          </p>
+        </div>
+      </div>
+    </article>
+
+    <!-- BLOQUE 4 -->
+    <article id="bloque-4" class="dg-block">
+      <div class="dg-block__head">
+        <span class="dg-step" data-en="BLOCK 04">BLOQUE 04</span>
+        <h2 data-en="Teams, Strategy & Endurance Racing (24h / 12h / 6h)">Equipos, estrategia y carrera Endurance</h2>
+      </div>
+
+      <div class="dg-grid">
+        <div class="dg-card">
+          <h3 data-en="Teams, Admin Role & Team Members Only">Equipos, rol Admin y Team members only</h3>
+          <p data-en="In iRacing go to Teams → Find a Team and join Muntrume Motorsport (or B). Only a Team Admin can register the car for an official Endurance session; always check 'Team members only' so no external driver can enter your car.">
+            En iRacing ve a <code>Teams → Find a Team</code> y únete a <strong>Muntrume Motorsport</strong> (o equipo B). Solo un <strong>Team Admin</strong> puede inscribir el coche en la sesión oficial; marca siempre <code>Team members only</code> para evitar accesos no autorizados al coche.
+          </p>
+        </div>
+        <div class="dg-card">
+          <h3 data-en="Registration Window & Flexible Joins">Ventana de inscripción y relevos flexibles</h3>
+          <p data-en="Registration opens 30 minutes before session launch. Not all drivers need to be online at the start: teammates can join the active race session later as long as they were declared or belong to the team roster.">
+            La inscripción abre <strong>30 minutos antes</strong> de la salida. No hace falta que todos los pilotos estén conectados al principio: los relevos pueden entrar más tarde a la sesión activa para ver al compañero y preparar su turno.
+          </p>
+        </div>
+        <div class="dg-card">
+          <h3 data-en="Stint, Fuel & Tire Strategy">Planificación de stints con Endurance Planner</h3>
+          <p data-en="Use the Endurance Planner (/endurance/) to assign drivers, calculate max laps per tank, plan night double-stints on tires, generate an AI baseline and export to Excel (.csv).">
+            Prepara la hoja de relevos en <a href="/endurance/">/endurance/</a> (estilo Excel editable + generador IA + exportación CSV): calcula vueltas máximas por depósito, dobles stints nocturnos de neumáticos y márgenes de combustible.
+          </p>
+        </div>
+        <div class="dg-card">
+          <h3 data-en="Pit Stop Driver Swap Procedure">Driver Swap en boxes paso a paso</h3>
+          <p data-en="1) Incoming driver enters pits with Pit Limiter on and stops cleanly in the pit stall. 2) Driver holds Escape to exit the car (or a teammate uses Remove Driver if disconnected). 3) Next driver clicks Drive once the seat is free, confirms fuel/tires and exits cleanly.">
+            <strong>1)</strong> El piloto en pista entra a boxes con limitador y detiene el coche en su casilla. <strong>2)</strong> Mantiene pulsado <code>Escape</code> para bajar (o el equipo usa <strong>Remove Driver</strong> si sufrió desconexión). <strong>3)</strong> Cuando el botón verde <strong>Drive</strong> aparece activo, el relevo entra, revisa combustible/neumáticos y sale con limitador.
+          </p>
+        </div>
+        <div class="dg-card">
+          <h3 data-en="Fair Share Minimum Laps & Post-Race Review">Cuota mínima (Fair Share) y revisión</h3>
+          <p data-en="Every declared driver must complete Fair Share laps (generally 1 / (4 × drivers) of the class winner's laps) or the team will be Disqualified (DQ) at the finish. After the race, review incidents, fuel burn and pace in #laps and #race-strategies.">
+            Cada piloto que conduzca debe cumplir la cuota mínima (<strong>Fair Share</strong>: aprox. <code>1 / (4 × nº de pilotos)</code> de las vueltas del ganador de clase) para evitar <strong>descalificación (DQ)</strong> al cruzar meta. Al terminar, revisad consumo, incidentes y ritmo en <a href="/discord/laps/">#laps</a>.
+          </p>
+        </div>
+      </div>
+
+      <div class="dg-callouts">
+        <div class="dg-box dg-box--do">
+          <strong data-en="What to do">✓ Qué hacer</strong>
+          <p data-en="Practice at least one full pit stop + driver swap in an online practice session before race day, and export your /endurance/ CSV backup so every driver has the schedule.">
+            Practicad al menos un <em>Driver Swap</em> completo en una sesión de entreno previo y exportad el CSV desde <a href="/endurance/">/endurance/</a> para que todo el equipo tenga el horario de relevos.
+          </p>
+        </div>
+        <div class="dg-box dg-box--warn">
+          <strong data-en="Common mistake">⚠ Error típico</strong>
+          <p data-en="Pressing Escape while still rolling in pit lane (causes a long Tow penalty), forgetting to check Fair Share minimum laps, or entering Drive without checking that your wheel/pedals are active.">
+            Pulsar <code>Escape</code> antes de detener el coche por completo en la casilla (penalización de <em>Tow</em>), quedarse corto de vueltas de <em>Fair Share</em> o subirse con <code>Drive</code> sin comprobar antes que volante y pedales responden.
+          </p>
+        </div>
+      </div>
+    </article>
+
+    <footer class="dg-foot">
+      <div class="dg-foot__links">
+        <a href={ROUTES.setups}>Setups 2027S1</a>
+        <a href={ROUTES.calendar}>Calendario 2027S1</a>
+        <a href="/discord/">Discord MMT</a>
+        <a href={ROUTES.overlay}>Overlay HUD</a>
+        <a href="/endurance/">Endurance Planner</a>
+        <a href={ROUTES.legal}>Aviso Legal</a>
+        <a href={ROUTES.terms}>Términos</a>
+        <a href={ROUTES.privacy}>Privacidad (RGPD)</a>
+      </div>
+      <p data-en="Independent free community guide & tools · Not officially affiliated with iRacing.com Motorsport Simulations, Inc.">
+        Guía y herramientas comunitarias gratuitas e independientes · Sin afiliación oficial con iRacing.com Motorsport Simulations, Inc.
+      </p>
+    </footer>
+  </div>
+</section>
+
+<style is:global>
+  .dg-page { padding: clamp(92px, 10vw, 128px) 0 76px; min-height: calc(100vh - 180px); }
+  .dg-wrap { max-width: 1080px; display: grid; gap: 28px; }
+  .dg-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+  .dg-kicker { margin: 0; font: 700 11px/1.2 var(--r-mono, ui-monospace, monospace); letter-spacing: 0.09em; color: var(--r-accent, #10b981); }
+  .dg-title { margin: 4px 0 6px; font-size: clamp(28px, 4vw, 42px); font-weight: 800; letter-spacing: -0.025em; color: var(--r-text); }
+  .dg-lead { margin: 0; font-size: 14.5px; color: var(--r-muted); max-width: 70ch; line-height: 1.55; }
+  .dg-quick-links { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .dg-toc {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px;
+  }
+  .dg-toc a {
+    display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px;
+    border: 1px solid var(--r-line); background: var(--r-surface);
+    color: var(--r-text); text-decoration: none; font-size: 13px;
+    transition: border-color .15s ease, transform .15s ease;
+  }
+  .dg-toc a:hover { border-color: var(--r-accent, #10b981); transform: translateY(-1px); }
+  .dg-toc span {
+    font: 800 11px/1 var(--r-mono, ui-monospace, monospace); padding: 5px 7px; border-radius: 7px;
+    background: color-mix(in srgb, var(--r-accent, #10b981) 14%, var(--r-bg));
+    color: var(--r-accent, #10b981);
+  }
+
+  .dg-block {
+    display: grid; gap: 16px; padding: 22px; border-radius: 16px;
+    border: 1px solid var(--r-line); background: var(--r-surface);
+    scroll-margin-top: 90px;
+  }
+  .dg-block__head { display: grid; gap: 4px; border-bottom: 1px solid var(--r-line); padding-bottom: 12px; }
+  .dg-step { font: 800 11px/1.2 var(--r-mono, ui-monospace, monospace); letter-spacing: 0.09em; color: var(--r-accent, #10b981); }
+  .dg-block__head h2 { margin: 0; font-size: clamp(20px, 2.8vw, 26px); font-weight: 800; color: var(--r-text); letter-spacing: -0.015em; }
+
+  .dg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .dg-card {
+    display: grid; gap: 6px; padding: 14px 16px; border-radius: 12px;
+    border: 1px solid var(--r-line); background: var(--r-bg);
+  }
+  .dg-card h3 { margin: 0; font-size: 14.5px; font-weight: 700; color: var(--r-text); }
+  .dg-card p { margin: 0; font-size: 13px; color: var(--r-muted); line-height: 1.55; }
+  .dg-card a { color: var(--r-accent, #10b981); text-decoration: none; font-weight: 600; }
+  .dg-card a:hover { text-decoration: underline; }
+  .dg-card code { font-family: var(--r-mono, ui-monospace, monospace); font-size: 11.5px; color: var(--r-text); }
+
+  .dg-callouts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .dg-box {
+    display: grid; gap: 5px; padding: 12px 14px; border-radius: 11px; font-size: 12.5px; line-height: 1.5;
+  }
+  .dg-box p { margin: 0; color: var(--r-muted); }
+  .dg-box a { color: var(--r-accent, #10b981); font-weight: 600; text-decoration: none; }
+  .dg-box--do { border: 1px solid rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.07); }
+  .dg-box--do strong { color: #34d399; }
+  .dg-box--warn { border: 1px solid rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.07); }
+  .dg-box--warn strong { color: #fbbf24; }
+
+  .dg-discord-map { display: grid; gap: 12px; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--r-line); background: var(--r-bg); }
+  .dg-discord-map__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .dg-discord-map__head h3 { margin: 0; font-size: 14.5px; font-weight: 700; color: var(--r-text); }
+  .dg-discord-cats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .dg-discord-cat h4 { margin: 0 0 6px; font: 700 11.5px/1.2 var(--r-mono, ui-monospace, monospace); text-transform: uppercase; color: var(--r-accent, #10b981); }
+  .dg-discord-cat ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .dg-discord-cat li a {
+    display: grid; gap: 2px; padding: 6px 8px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--r-line) 75%, transparent);
+    text-decoration: none; transition: border-color .15s ease;
+  }
+  .dg-discord-cat li a:hover { border-color: var(--r-accent, #10b981); }
+  .dg-discord-cat code { font: 700 12px/1.2 var(--r-mono, ui-monospace, monospace); color: var(--r-text); }
+  .dg-discord-cat span { font-size: 11.5px; color: var(--r-muted); line-height: 1.35; }
+
+  .dg-foot { display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid var(--r-line); font-size: 12px; color: var(--r-muted); }
+  .dg-foot__links { display: flex; flex-wrap: wrap; gap: 12px; }
+  .dg-foot__links a { color: var(--r-text); text-decoration: none; font-weight: 600; }
+  .dg-foot__links a:hover { color: var(--r-accent, #10b981); }
+  .dg-foot p { margin: 0; }
+
+  @media (max-width: 720px) {
+    .dg-callouts { grid-template-columns: 1fr; }
+  }
+</style>
+
+<script>
+  const syncDocsLang = () => {
+    const isEn = document.documentElement.lang === "en";
+    document.querySelectorAll<HTMLElement>(".dg-page [data-en]").forEach((el) => {
+      if (!el.dataset.es) el.dataset.es = el.textContent || "";
+      el.textContent = isEn ? (el.dataset.en || el.dataset.es) : el.dataset.es;
+    });
+  };
+  syncDocsLang();
+  document.addEventListener("muntru:i18n", syncDocsLang);
+</script>
