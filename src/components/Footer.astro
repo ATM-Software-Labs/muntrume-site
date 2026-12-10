@@ -108,8 +108,14 @@ const columns = [
     </div>
 
     <div class="mmt-footer__bottom">
-      <span>© {year} Muntrume Motorsport · Sant Andreu, Barcelona</span>
+      <span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;">
+        © {year} Muntrume Motorsport · Sant Andreu, Barcelona
+        <span id="mmtNodeBadge" style="display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:700;letter-spacing:.04em;background:rgba(56,189,248,.12);color:#38bdf8;border:1px solid rgba(56,189,248,.25);">GLOBAL HUB</span>
+        <span id="mmtNodeClock" style="font-size:11px;font-variant-numeric:tabular-nums;color:#94a3b8;"></span>
+      </span>
       <span>
+        <a id="mmtNodeSwitch" href="https://eu.muntru.me/overlay/">Nodo Europeo</a>
+        &nbsp;·&nbsp;
         <a href="https://docs.muntru.me/">Docs</a>
         &nbsp;·&nbsp;
         <a href="https://forum.muntru.me/">Foro</a>
@@ -127,6 +133,34 @@ const columns = [
   if (typeof window === "undefined" || window.__mmtFooterInit) return;
   window.__mmtFooterInit = true;
   var host = window.location.hostname || "";
+  var isEuNode = host === "eu.muntru.me" || host.endsWith(".amplify.app");
+  var nodeBadge = document.getElementById("mmtNodeBadge");
+  var nodeSwitch = document.getElementById("mmtNodeSwitch");
+  var nodeClock = document.getElementById("mmtNodeClock");
+  if (isEuNode) {
+    if (!localStorage.getItem("mmt_lang")) document.documentElement.lang = "es";
+    if (nodeBadge) {
+      nodeBadge.textContent = "NODO EU · LOW LATENCY";
+      nodeBadge.style.background = "rgba(16,185,129,.12)";
+      nodeBadge.style.color = "#34d399";
+      nodeBadge.style.borderColor = "rgba(16,185,129,.28)";
+    }
+    if (nodeSwitch) {
+      nodeSwitch.textContent = "Portal Global";
+      nodeSwitch.setAttribute("href", "https://muntru.me/");
+    }
+    if (nodeClock) {
+      try {
+        var euTime = new Intl.DateTimeFormat("es-ES", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" }).format(new Date());
+        nodeClock.textContent = euTime + " CET/CEST";
+      } catch {}
+    }
+  } else if (nodeClock) {
+    try {
+      var utcTime = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" }).format(new Date());
+      nodeClock.textContent = utcTime + " UTC";
+    } catch {}
+  }
 
   var apiBadge = document.getElementById("mmtFooterApiStatus");
   var apiText = document.getElementById("mmtFooterApiText");

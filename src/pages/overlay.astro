@@ -111,6 +111,11 @@ const OVERLAYS: OverlayItem[] = [
         </div>
       </header>
 
+      <div id="ovRegionBanner" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding:8px 12px;border-radius:10px;background:rgba(15,23,42,.65);border:1px solid rgba(148,163,184,.16);font-size:12px;color:#cbd5e1;">
+        <span id="ovRegionText">GLOBAL HUB (UTC) · Overlay web multi-nodo</span>
+        <a id="ovRegionSwitch" href="https://eu.muntru.me/overlay/" style="color:#34d399;font-weight:600;text-decoration:none;">Saltar a Nodo Europeo (eu.muntru.me) →</a>
+      </div>
+
       <!-- Presets de sesión y ergonomía estilo iOverlay / SimHub -->
       <div class="ov-modebar" role="group" aria-label="Modo de sesión y perfiles de HUD">
         <span class="ov-modebar__label">Sesión:</span>
@@ -360,6 +365,19 @@ const OVERLAYS: OverlayItem[] = [
         const btn = document.querySelector(`[data-ov-select="${CSS.escape(mod)}"]`);
         if (btn instanceof HTMLElement) btn.click();
       }
+    }
+    const host = (window.location.hostname || "").toLowerCase();
+    const isEu = host === "eu.muntru.me" || host.endsWith(".amplify.app");
+    const regText = document.getElementById("ovRegionText");
+    const regSwitch = document.getElementById("ovRegionSwitch");
+    if (isEu && regText && regSwitch) {
+      let euTime = "";
+      try {
+        euTime = new Intl.DateTimeFormat("es-ES", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" }).format(new Date()) + " CET/CEST";
+      } catch {}
+      regText.textContent = `NODO EU · LOW LATENCY (${euTime}) · Resistencia EU: Barcelona-Catalunya · Spa · Monza · Nürburgring · Le Mans · Portimão`;
+      regSwitch.textContent = "Ir al Portal Global (muntru.me) →";
+      regSwitch.setAttribute("href", "https://muntru.me/overlay/");
     }
     applyPrefs();
   })();

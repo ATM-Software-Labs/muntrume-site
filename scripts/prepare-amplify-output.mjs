@@ -61,7 +61,16 @@ fs.mkdirSync(STATIC_OUT, { recursive: true });
 const hasSite = fs.existsSync(path.join(SITE_DIR, "index.html"));
 if (hasSite) {
   fs.cpSync(SITE_DIR, STATIC_OUT, { recursive: true });
-  console.log("[amplify-output] Copied static _site/ -> .omega/.amplify/static/");
+  // Ensure clean-URL flat .html mirrors exist alongside <dir>/index.html for Amplify Gen 3 static routing
+  for (const ent of fs.readdirSync(STATIC_OUT, { withFileTypes: true })) {
+    if (!ent.isDirectory() || ent.name.startsWith("_") || ent.name === "assets") continue;
+    const nestedIndex = path.join(STATIC_OUT, ent.name, "index.html");
+    const flatHtml = path.join(STATIC_OUT, `${ent.name}.html`);
+    if (fs.existsSync(nestedIndex) && !fs.existsSync(flatHtml)) {
+      fs.copyFileSync(nestedIndex, flatHtml);
+    }
+  }
+  console.log("[amplify-output] Copied static _site/ -> .omega/.amplify/static/ (with clean-URL .html mirrors)");
 } else {
   fs.mkdirSync(SITE_DIR, { recursive: true });
   fs.writeFileSync(path.join(SITE_DIR, "index.html"), FALLBACK_HTML, "utf8");
@@ -77,6 +86,26 @@ const deployManifest = {
   },
   routes: [
     {
+      path: "/overlay",
+      target: {
+        kind: "Static",
+        cacheControl: "public, max-age=0, must-revalidate",
+      },
+      fallback: {
+        kind: "Static",
+      },
+    },
+    {
+      path: "/overlay/",
+      target: {
+        kind: "Static",
+        cacheControl: "public, max-age=0, must-revalidate",
+      },
+      fallback: {
+        kind: "Static",
+      },
+    },
+    {
       path: "/*.*",
       target: {
         kind: "Static",
@@ -89,6 +118,10 @@ const deployManifest = {
     {
       path: "/*",
       target: {
+        kind: "Static",
+        cacheControl: "public, max-age=0, must-revalidate",
+      },
+      fallback: {
         kind: "Static",
       },
     },
