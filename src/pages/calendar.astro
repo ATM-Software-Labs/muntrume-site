@@ -265,7 +265,7 @@ const cleanSeries = schedule.series
 
 const trackCatalog = buildTrackHistoricalCatalog(cleanSeries);
 
-const catOrder = ["SPORTS CAR", "FORMULA CAR", "OVAL", "DIRT OVAL", "DIRT ROAD"];
+const catOrder = ["SPORTS CAR", "FORMULA CAR"];
 
 const pageTitle = "Calendario iRacing 2027 Season 1 · Muntrume Motorsport";
 const pageDescription = `Calendario oficial iRacing 2027 Season 1 (${cleanSeries.length} series Road & Formula · 12 semanas), Paul Ricard W3, consenso BoP r/iRacing y setups provisionales.`;
@@ -283,6 +283,7 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
         </div>
         <div class="cal-head-meta">
           <span id="calCount" class="cal-count">{cleanSeries.length} series</span>
+          <a href="#calPastResources" id="calHemerotecaLink" class="r-link" style="color:#fbbf24;font-weight:700;">📚 Hemeroteca / Temporadas anteriores</a>
           <a href="/calendar/content/" class="r-link" style="color:var(--r-accent,#00e699);font-weight:700;">📦 Mi Contenido (Coches &amp; Circuitos) →</a>
           <a href="/calendar/special-events/" class="r-link">Special Events 2026 →</a>
           <a href="/garage/" class="r-link">Ir al Garage →</a>
@@ -293,10 +294,10 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
         <div class="cal-bar__row">
           <div class="cal-group">
             <label class="cal-season-wrap">
-              <span class="sr-only">Temporada</span>
-              <select id="calSeasonSelect" class="cal-season-select" aria-label="Seleccionar temporada">
+              <span class="sr-only">Hemeroteca / Temporada</span>
+              <select id="calSeasonSelect" class="cal-season-select" aria-label="Hemeroteca / Temporadas anteriores">
                 <option value="2027s1">2027 Season 1 (Actual)</option>
-                <option value="2026s4">2026 Season 4 (Archivo)</option>
+                <option value="2026s4">2026 Season 4 (Hemeroteca)</option>
               </select>
             </label>
             <span id="calArchiveBadge" class="cal-archive-badge" hidden>Archivo · Temporada pasada</span>
@@ -599,12 +600,12 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
         </div>
       </section>
 
-      <!-- Recursos pasados / Archivo histórico (100% estático) -->
+      <!-- Hemeroteca de calendarios y recursos pasados (100% estático) -->
       <section id="calPastResources" class="cal-past" aria-labelledby="calPastTitle">
         <div class="cal-past__head">
           <div>
-            <p class="r-kicker">ARCHIVO HISTÓRICO · DATOS ESTÁTICOS</p>
-            <h2 id="calPastTitle" class="cal-past__title">Recursos pasados</h2>
+            <p class="r-kicker">HEMEROTECA · ARCHIVO HISTÓRICO ESTÁTICO</p>
+            <h2 id="calPastTitle" class="cal-past__title">Hemeroteca de calendarios y recursos pasados</h2>
           </div>
           <span class="cal-past__note">Consulta temporadas cerradas, eventos especiales y referencias BoP sin afectar la temporada activa.</span>
         </div>
