@@ -45,7 +45,7 @@ const carVideos = carMeta ? getCarVideos(carMeta.brand, carMeta.model, carMeta.c
       <div class="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[var(--r-muted)]">
         <a href={ROUTES.paddock} class="hover:text-[var(--r-accent)] transition-colors">Paddock</a>
         <span>/</span>
-        <a href={withHash(ROUTES.paddock, "gallery")} class="hover:text-[var(--r-accent)] transition-colors">Galería</a>
+        <a data-i18n="p.jryc1q" href={withHash(ROUTES.paddock, "gallery")} class="hover:text-[var(--r-accent)] transition-colors">Galería</a>
         <span>/</span>
         <span class="text-[var(--r-accent)] font-bold">{album.title}</span>
       </div>
@@ -54,7 +54,7 @@ const carVideos = carMeta ? getCarVideos(carMeta.brand, carMeta.model, carMeta.c
         class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-[var(--r-line)] bg-[var(--r-surface)] hover:border-[var(--r-accent)] hover:text-[var(--r-accent)] text-xs font-mono font-bold transition-colors"
       >
         <span>&larr;</span>
-        <span>Volver al Paddock</span>
+        <span data-i18n="p.h8ucti">Volver al Paddock</span>
       </a>
     </nav>
 
@@ -115,8 +115,8 @@ const carVideos = carMeta ? getCarVideos(carMeta.brand, carMeta.model, carMeta.c
       </div>
 
       <!-- Sibling Switcher Tabs -->
-      <div class="flex flex-wrap items-center gap-2 pt-2" role="tablist" aria-label="Cambiar de álbum">
-        <span class="text-xs font-mono text-[var(--r-muted)] mr-1">Álbumes oficiales:</span>
+      <div data-i18n-aria="p.sa62vi" class="flex flex-wrap items-center gap-2 pt-2" role="tablist" aria-label="Cambiar de álbum">
+        <span data-i18n="p.9p8md3" class="text-xs font-mono text-[var(--r-muted)] mr-1">Álbumes oficiales:</span>
         {PADDOCK_ALBUMS.map((alb) => {
           const isActive = alb.slug === album.slug;
           return (
@@ -145,7 +145,7 @@ const carVideos = carMeta ? getCarVideos(carMeta.brand, carMeta.model, carMeta.c
           <span class="w-2 h-2 rounded-full bg-[var(--r-accent)] animate-pulse"></span>
           Carrusel interactivo todo en uno ({albumSlides.length} fotos)
         </span>
-        <span class="text-[var(--r-muted)] hidden sm:inline">
+        <span data-i18n="p.1xqxzmx" class="text-[var(--r-muted)] hidden sm:inline">
           Rotación automática · Pausa al pasar el ratón · Haz clic para ampliar HD
         </span>
       </div>
@@ -158,7 +158,7 @@ const carVideos = carMeta ? getCarVideos(carMeta.brand, carMeta.model, carMeta.c
     </div>
 
     <!-- Gallery Photos Grid -->
-    <section aria-label="Fotos del álbum" class="space-y-4">
+    <section data-i18n-aria="p.5twv92" aria-label="Fotos del álbum" class="space-y-4">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         {album.photos.map((photo) => (
           <article class="rounded-2xl overflow-hidden border border-[var(--r-line)] bg-[var(--r-surface)] hover:border-[var(--r-accent)] transition-all duration-300 flex flex-col justify-between shadow-sm hover:shadow-md group">
@@ -187,7 +187,7 @@ const carVideos = carMeta ? getCarVideos(carMeta.brand, carMeta.model, carMeta.c
                 <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-black/80 backdrop-blur-xs border border-white/15 text-[var(--r-accent)] text-[10px] font-mono font-bold uppercase tracking-wider">
                   {photo.tag}
                 </span>
-                <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/80 backdrop-blur-xs border border-white/15 text-[11px] font-mono text-white/90 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                <span data-i18n="p.15o58zd" class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/80 backdrop-blur-xs border border-white/15 text-[11px] font-mono text-white/90 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
                   Ampliar HD ⤢
                 </span>
               </button>
@@ -206,7 +206,7 @@ const carVideos = carMeta ? getCarVideos(carMeta.brand, carMeta.model, carMeta.c
             </div>
 
             <div class="px-5 pb-5 pt-2 border-t border-[var(--r-line)] flex items-center justify-between gap-3">
-              <button
+              <button data-i18n-title="p.grfmij"
                 type="button"
                 data-like-btn
                 data-like-id={`photo:${photo.id}`}
@@ -214,18 +214,18 @@ const carVideos = carMeta ? getCarVideos(carMeta.brand, carMeta.model, carMeta.c
                 title="Me gusta"
               >
                 <span data-heart>♡</span>
-                <span>Me gusta</span>
+                <span data-i18n="p.grfmij">Me gusta</span>
                 <span data-count>0</span>
               </button>
 
               <div class="flex items-center gap-2">
-                <a
+                <a data-i18n-title="p.1u4ua6w"
                   href={photo.img}
                   download={photo.img.split('/').pop()}
                   class="px-3 py-1.5 rounded-xl bg-[var(--r-bg-2)] border border-[var(--r-line)] hover:border-[var(--r-accent)] text-xs font-mono font-bold text-[var(--r-text)] hover:text-[var(--r-accent)] transition flex items-center gap-1"
                   title="Descargar foto en resolución completa"
                 >
-                  <span>Descargar</span>
+                  <span data-i18n="p.1765bkh">Descargar</span>
                   <span>↓</span>
                 </a>
                 <button
@@ -238,7 +238,7 @@ const carVideos = carMeta ? getCarVideos(carMeta.brand, carMeta.model, carMeta.c
                   data-preview-setups={carMeta ? `/garage?car=${encodeURIComponent(carMeta.carFolder)}` : ''}
                   class="px-3.5 py-1.5 rounded-xl bg-[var(--r-accent)]/15 border border-[var(--r-accent)]/50 text-xs font-mono font-bold text-[var(--r-accent)] hover:bg-[var(--r-accent)]/25 transition cursor-pointer flex items-center gap-1"
                 >
-                  <span>Ver HD</span>
+                  <span data-i18n="p.1nw7pum">Ver HD</span>
                   <span>⤢</span>
                 </button>
               </div>
@@ -250,7 +250,7 @@ const carVideos = carMeta ? getCarVideos(carMeta.brand, carMeta.model, carMeta.c
 
     <!-- VIDEOS OFICIALES & COMUNIDAD -->
     {carVideos.length > 0 && carMeta && (
-      <section aria-label="Vídeos y onboards del vehículo" class="space-y-4 pt-4 border-t border-[var(--r-line)]">
+      <section data-i18n-aria="p.1fa2dr0" aria-label="Vídeos y onboards del vehículo" class="space-y-4 pt-4 border-t border-[var(--r-line)]">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-2 border-b border-[var(--r-line)]">
           <div>
             <span class="text-[11px] font-mono uppercase tracking-widest text-[var(--r-accent)]">Onboard &amp; Streaming</span>
@@ -262,7 +262,7 @@ const carVideos = carMeta ? getCarVideos(carMeta.brand, carMeta.model, carMeta.c
             rel="noopener noreferrer"
             class="text-xs font-mono font-bold text-[var(--r-accent)] hover:underline flex items-center gap-1"
           >
-            <span>Canal Oficial de iRacing</span>
+            <span data-i18n="p.1n9kwo1">Canal Oficial de iRacing</span>
             <span>↗</span>
           </a>
         </div>
@@ -323,7 +323,7 @@ const carVideos = carMeta ? getCarVideos(carMeta.brand, carMeta.model, carMeta.c
               </div>
 
               <div class="px-4 pb-4 pt-2 border-t border-[var(--r-line)] flex items-center justify-between text-xs font-mono font-bold text-[var(--r-accent)]">
-                <span>Ver vídeo en YouTube</span>
+                <span data-i18n="p.10ael7x">Ver vídeo en YouTube</span>
                 <span class="group-hover:translate-x-1 transition-transform">↗</span>
               </div>
             </a>
@@ -334,14 +334,14 @@ const carVideos = carMeta ? getCarVideos(carMeta.brand, carMeta.model, carMeta.c
 
     <!-- Sibling Albums Footer -->
     {siblingAlbums.length > 0 && (
-      <section aria-label="Otros álbumes" class="space-y-4 pt-10 border-t border-[var(--r-line)]">
+      <section data-i18n-aria="p.1ik1wrp" aria-label="Otros álbumes" class="space-y-4 pt-10 border-t border-[var(--r-line)]">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
-            <span class="text-[11px] font-mono uppercase tracking-widest text-[var(--r-accent)]">Más galerías del Paddock</span>
-            <h2 class="text-xl sm:text-2xl font-bold text-[var(--r-text)] font-display tracking-tight">Otros álbumes fotográficos</h2>
+            <span data-i18n="p.1qv88f1" class="text-[11px] font-mono uppercase tracking-widest text-[var(--r-accent)]">Más galerías del Paddock</span>
+            <h2 data-i18n="p.1wye7jf" class="text-xl sm:text-2xl font-bold text-[var(--r-text)] font-display tracking-tight">Otros álbumes fotográficos</h2>
           </div>
           <a href={withHash(ROUTES.paddock, "gallery")} class="text-xs font-mono font-bold text-[var(--r-accent)] hover:underline flex items-center gap-1">
-            <span>Ver toda la galería del Paddock</span>
+            <span data-i18n="p.13ub157">Ver toda la galería del Paddock</span>
             <span>&rarr;</span>
           </a>
         </div>

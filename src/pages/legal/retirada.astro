@@ -13,7 +13,7 @@ const pageUrl = "https://muntru.me/legal/retirada";
       
       <!-- Breadcrumb -->
       <nav class="flex items-center gap-2 text-xs font-mono text-[var(--r-muted)]">
-        <a href={ROUTES.home} class="hover:text-[var(--r-text)] transition">Inicio</a>
+        <a data-i18n="p.1fnin7k" href={ROUTES.home} class="hover:text-[var(--r-text)] transition">Inicio</a>
         <span>/</span>
         <a href={ROUTES.noticias} class="hover:text-[var(--r-accent)] transition">Media Wire</a>
         <span>/</span>
@@ -28,7 +28,7 @@ const pageUrl = "https://muntru.me/legal/retirada";
           <span>●</span>
           <span>TAKEDOWN &amp; AVISO DE RETIRADA INMEDIATA</span>
         </div>
-        <h1 class="text-3xl sm:text-4xl font-extrabold font-display text-[var(--r-text)] tracking-tight">
+        <h1 data-i18n="p.1dysu3n" class="text-3xl sm:text-4xl font-extrabold font-display text-[var(--r-text)] tracking-tight">
           Formulario de Despublicación Inmediata
         </h1>
         <p class="text-sm text-[var(--r-muted)] leading-relaxed">
@@ -43,14 +43,14 @@ const pageUrl = "https://muntru.me/legal/retirada";
           <label for="articleUrl" class="block text-xs font-mono uppercase text-[var(--r-muted)] font-semibold">
             URL del artículo a retirar <span class="text-red-500">*</span>
           </label>
-          <input
+          <input data-i18n-placeholder="p.1hxveoh"
             type="url"
             id="articleUrl"
             required
             placeholder="https://muntru.me/noticias/... o URL de la fuente original"
             class="w-full px-4 py-3 rounded-xl bg-[var(--r-bg-2)] border border-[var(--r-line)] text-[var(--r-text)] placeholder-[var(--r-muted)] text-sm font-mono focus:outline-none focus:border-[var(--r-accent)] transition"
           />
-          <p class="text-[11px] font-mono text-[var(--r-muted)]">
+          <p data-i18n="p.1rz2v3r" class="text-[11px] font-mono text-[var(--r-muted)]">
             Puedes introducir tanto la URL interna de muntru.me como el enlace de la fuente original externa.
           </p>
         </div>
@@ -60,7 +60,7 @@ const pageUrl = "https://muntru.me/legal/retirada";
             <label for="claimantName" class="block text-xs font-mono uppercase text-[var(--r-muted)] font-semibold">
               Nombre o Medio Titular <span class="text-red-500">*</span>
             </label>
-            <input
+            <input data-i18n-placeholder="p.15w47do"
               type="text"
               id="claimantName"
               required
@@ -84,17 +84,17 @@ const pageUrl = "https://muntru.me/legal/retirada";
         </div>
 
         <div class="space-y-2">
-          <label for="takedownReason" class="block text-xs font-mono uppercase text-[var(--r-muted)] font-semibold">
+          <label data-i18n="p.1d20syb" for="takedownReason" class="block text-xs font-mono uppercase text-[var(--r-muted)] font-semibold">
             Motivo de la Notificación
           </label>
           <select
             id="takedownReason"
             class="w-full px-4 py-3 rounded-xl bg-[#0E1211] border border-[#242E2C] text-white text-sm font-mono focus:outline-none focus:border-[#00E699] transition"
           >
-            <option value="Titular de derechos solicita retirada conforme al Art. 32 LPI">Titular de derechos solicita retirada conforme al Art. 32 LPI</option>
-            <option value="Notificación de infracción de copyright (DMCA)">Notificación de infracción de copyright (DMCA)</option>
-            <option value="Solicitud de exclusión permanente del feed RSS">Solicitud de exclusión permanente del feed RSS</option>
-            <option value="Error o contenido desactualizado en la fuente">Error o contenido desactualizado en la fuente</option>
+            <option data-i18n="p.111k7l5" value="Titular de derechos solicita retirada conforme al Art. 32 LPI">Titular de derechos solicita retirada conforme al Art. 32 LPI</option>
+            <option data-i18n="p.18k0iog" value="Notificación de infracción de copyright (DMCA)">Notificación de infracción de copyright (DMCA)</option>
+            <option data-i18n="p.1pc65m4" value="Solicitud de exclusión permanente del feed RSS">Solicitud de exclusión permanente del feed RSS</option>
+            <option data-i18n="p.x8gbg5" value="Error o contenido desactualizado en la fuente">Error o contenido desactualizado en la fuente</option>
           </select>
         </div>
 
@@ -115,7 +115,7 @@ const pageUrl = "https://muntru.me/legal/retirada";
 
       <!-- Garantía legal -->
       <div class="p-6 rounded-2xl bg-[#121A17] border border-[#242E2C] text-xs font-mono text-[#7A8A87] space-y-2">
-        <div class="font-bold text-[#BAC5C1]">Garantía de Cumplimiento Inmediato</div>
+        <div data-i18n="p.vgquh5" class="font-bold text-[#BAC5C1]">Garantía de Cumplimiento Inmediato</div>
         <p>
           Al enviar esta solicitud, el sistema marca el despacho como <code class="text-white">status = 'removed'</code> en nuestro repositorio de base de datos Edge. A partir de ese instante, la URL devuelve un encabezado <code class="text-white">HTTP 410 Gone</code> y queda excluida permanentemente de las llamadas a la sala de prensa y de cualquier reindexación futura.
         </p>

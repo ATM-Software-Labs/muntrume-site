@@ -22,7 +22,7 @@ const relatedTracks = buildSetupRoutePairs()
 <Layout title={title} description={description} canonical={`https://muntru.me/setups/${carSlug}/${track.slug}/`}>
   <main class="r-wrap py-10 sm:py-14">
     <nav class="text-xs font-mono text-[var(--r-muted)] mb-4 flex flex-wrap gap-2">
-      <a href={ROUTES.home} class="hover:text-[var(--r-accent)]">Inicio</a>
+      <a data-i18n="p.1fnin7k" href={ROUTES.home} class="hover:text-[var(--r-accent)]">Inicio</a>
       <span>/</span>
       <a href={ROUTES.garage} class="hover:text-[var(--r-accent)]">Garage</a>
       <span>/</span>
@@ -59,16 +59,16 @@ const relatedTracks = buildSetupRoutePairs()
             >
               Sincronizar en 1 clic con MMT Sync
             </a>
-            <a href={ROUTES.calendar} class="px-4 py-3 rounded-xl border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-text)] text-sm font-semibold hover:border-[var(--r-accent)] transition">
+            <a data-i18n="p.bk0vg5" href={ROUTES.calendar} class="px-4 py-3 rounded-xl border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-text)] text-sm font-semibold hover:border-[var(--r-accent)] transition">
               Ver semana en /calendar →
             </a>
             <a href={withQuery(ROUTES.albums, { brand: car.brand })} class="px-4 py-3 rounded-xl border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-text)] text-sm font-semibold hover:border-[var(--r-accent)] transition">
               Galería {car.brand} →
             </a>
-            <button type="button" class="px-4 py-3 rounded-xl border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-text)] text-sm font-semibold hover:border-[var(--r-accent)] cursor-pointer transition" data-copy-url={`https://muntru.me/setups/${carSlug}/${track.slug}/`}>
+            <button data-i18n="p.s0tfyt" type="button" class="px-4 py-3 rounded-xl border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-text)] text-sm font-semibold hover:border-[var(--r-accent)] cursor-pointer transition" data-copy-url={`https://muntru.me/setups/${carSlug}/${track.slug}/`}>
               Copiar enlace directo
             </button>
-            <a href={`/api/setups/${carSlug}/${track.slug}.json`} target="_blank" rel="noopener noreferrer" class="px-4 py-3 rounded-xl border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-muted)] text-sm font-mono hover:text-[var(--r-accent)] transition">
+            <a data-i18n="p.1hwcyna" href={`/api/setups/${carSlug}/${track.slug}.json`} target="_blank" rel="noopener noreferrer" class="px-4 py-3 rounded-xl border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-muted)] text-sm font-mono hover:text-[var(--r-accent)] transition">
               Ver JSON API
             </a>
           </div>
@@ -93,12 +93,12 @@ const relatedTracks = buildSetupRoutePairs()
     </header>
 
     <section class="rounded-2xl border border-[var(--r-line)] bg-[var(--r-surface)] p-6 mb-6">
-      <h2 class="text-lg font-bold text-[var(--r-text)] font-display mb-4">Ficha técnica y parámetros clave</h2>
+      <h2 data-i18n="p.12bffnh" class="text-lg font-bold text-[var(--r-text)] font-display mb-4">Ficha técnica y parámetros clave</h2>
       <div class="overflow-x-auto">
         <table class="w-full text-left text-sm border-collapse">
           <tbody class="divide-y divide-[var(--r-line)]">
             <tr>
-              <th class="py-2.5 pr-4 font-mono text-xs text-[var(--r-muted)] uppercase">Carga aerodinámica</th>
+              <th data-i18n="p.fuzzpc" class="py-2.5 pr-4 font-mono text-xs text-[var(--r-muted)] uppercase">Carga aerodinámica</th>
               <td class="py-2.5 text-[var(--r-text)] font-medium">{sheet.downforce}</td>
             </tr>
             <tr>
@@ -110,7 +110,7 @@ const relatedTracks = buildSetupRoutePairs()
               <td class="py-2.5 text-[var(--r-text)] font-medium">{sheet.fuelPerLap}</td>
             </tr>
             <tr>
-              <th class="py-2.5 pr-4 font-mono text-xs text-[var(--r-muted)] uppercase">Presiones en frío / Brake Bias</th>
+              <th data-i18n="p.xiqpxz" class="py-2.5 pr-4 font-mono text-xs text-[var(--r-muted)] uppercase">Presiones en frío / Brake Bias</th>
               <td class="py-2.5 text-[var(--r-text)] font-medium">{sheet.coldPressure} · BB {sheet.brakeBias}</td>
             </tr>
           </tbody>
@@ -119,7 +119,7 @@ const relatedTracks = buildSetupRoutePairs()
     </section>
 
     <section class="rounded-2xl border border-[var(--r-line)] bg-[var(--r-surface)] p-6 mb-6">
-      <h2 class="text-lg font-bold text-[var(--r-text)] font-display mb-4">Guía rápida de frenada por sector</h2>
+      <h2 data-i18n="p.16mb523" class="text-lg font-bold text-[var(--r-text)] font-display mb-4">Guía rápida de frenada por sector</h2>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         {sheet.sectors.map((s) => (
           <div class="rounded-xl border border-[var(--r-line)] bg-[var(--r-bg-2)] p-4">

@@ -63,7 +63,7 @@ const pageSchema = {
         <h1 class="text-3xl sm:text-4xl font-extrabold font-display tracking-tight text-[var(--r-text)]">{series.name}</h1>
         <div class="flex flex-wrap items-center justify-between gap-3">
           <p class="text-sm text-[var(--r-muted)] font-mono">{series.items.length} wallpapers en este grupo, en el orden del coche y del número de toma.</p>
-          <button type="button" class="px-3.5 py-2 rounded-lg border border-[var(--r-line)] bg-[var(--r-surface)] text-[var(--r-text)] text-xs font-mono font-bold hover:border-[var(--r-accent)] cursor-pointer transition" data-copy-url={pageUrl}>
+          <button data-i18n="p.s0tfyt" type="button" class="px-3.5 py-2 rounded-lg border border-[var(--r-line)] bg-[var(--r-surface)] text-[var(--r-text)] text-xs font-mono font-bold hover:border-[var(--r-accent)] cursor-pointer transition" data-copy-url={pageUrl}>
             Copiar enlace directo
           </button>
         </div>
@@ -89,7 +89,7 @@ const pageSchema = {
                 <p class="text-xs font-bold text-[var(--r-text)] truncate">{item.title || item.model}</p>
                 {item.circuit && <p class="text-[10px] text-[var(--r-muted)] truncate">{item.circuit}</p>}
               </div>
-              <a href={item.img} target="_blank" rel="noopener noreferrer" class="shrink-0 px-2.5 py-1 rounded bg-emerald-500 hover:bg-emerald-400 text-[#04130d] text-[10px] font-extrabold">
+              <a data-i18n="p.j42t3p" href={item.img} target="_blank" rel="noopener noreferrer" class="shrink-0 px-2.5 py-1 rounded bg-emerald-500 hover:bg-emerald-400 text-[#04130d] text-[10px] font-extrabold">
                 Ver HD ↗
               </a>
             </div>

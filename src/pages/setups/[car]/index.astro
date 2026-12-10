@@ -25,7 +25,7 @@ const description = `Descarga setups .sto (${car.carClass}) para ${car.brand} ${
 <Layout title={title} description={description} canonical={`https://muntru.me/setups/${carSlug}/`}>
   <main class="r-wrap py-10 sm:py-14">
     <nav class="text-xs font-mono text-[var(--r-muted)] mb-4 flex flex-wrap gap-2">
-      <a href={ROUTES.home} class="hover:text-[var(--r-accent)]">Inicio</a>
+      <a data-i18n="p.1fnin7k" href={ROUTES.home} class="hover:text-[var(--r-accent)]">Inicio</a>
       <span>/</span>
       <a href={ROUTES.garage} class="hover:text-[var(--r-accent)]">Garage</a>
       <span>/</span>
@@ -45,17 +45,17 @@ const description = `Descarga setups .sto (${car.carClass}) para ${car.brand} ${
             {car.specs || `Reglajes .sto verificados por el equipo Muntrume Motorsport para ${car.brand} ${car.model} en todas las variantes (Qualy, Race, Safe y Wet).`}
           </p>
           <div class="mt-5 flex flex-wrap items-center gap-3">
-            <a
+            <a data-i18n="p.4polc1"
               href={`mmtsync://sync?car=${encodeURIComponent(car.carFolder)}`}
               class="px-5 py-3 rounded-xl bg-[var(--r-accent)] text-[var(--r-accent-ink,#04130d)] font-bold text-sm hover:opacity-90 transition shadow-lg"
             >
               Sincronizar en 1 clic con MMT Sync
             </a>
-            <button type="button" class="px-4 py-3 rounded-xl border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-text)] text-sm font-semibold hover:border-[var(--r-accent)] cursor-pointer transition" data-copy-url={`https://muntru.me/setups/${carSlug}/`}>
+            <button data-i18n="p.s0tfyt" type="button" class="px-4 py-3 rounded-xl border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-text)] text-sm font-semibold hover:border-[var(--r-accent)] cursor-pointer transition" data-copy-url={`https://muntru.me/setups/${carSlug}/`}>
               Copiar enlace directo
             </button>
             {carHasPage && (
-              <a href={linkTo.car(car.carFolder.toLowerCase())} class="px-4 py-3 rounded-xl border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-text)] hover:border-[var(--r-accent)] text-xs font-mono font-bold transition">
+              <a data-i18n="p.1jbpgr1" href={linkTo.car(car.carFolder.toLowerCase())} class="px-4 py-3 rounded-xl border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-text)] hover:border-[var(--r-accent)] text-xs font-mono font-bold transition">
                 Ficha técnica →
               </a>
             )}
@@ -80,13 +80,13 @@ const description = `Descarga setups .sto (${car.carClass}) para ${car.brand} ${
       </div>
 
       <div class="mt-5 pt-5 border-t border-[var(--r-line)] flex flex-wrap gap-3 text-xs font-mono">
-        <a href={ROUTES.calendar} class="px-3 py-1.5 rounded-lg border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-text)] hover:border-[var(--r-accent)] hover:text-[var(--r-accent)] transition">
+        <a data-i18n="p.eeqqsg" href={ROUTES.calendar} class="px-3 py-1.5 rounded-lg border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-text)] hover:border-[var(--r-accent)] hover:text-[var(--r-accent)] transition">
           Ver calendario 2026 →
         </a>
         <a href={ROUTES.albums} class="px-3 py-1.5 rounded-lg border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-text)] hover:border-[var(--r-accent)] hover:text-[var(--r-accent)] transition">
           Álbumes {car.brand} →
         </a>
-        <a href={ROUTES.app} class="px-3 py-1.5 rounded-lg border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-text)] hover:border-[var(--r-accent)] hover:text-[var(--r-accent)] transition">
+        <a data-i18n="p.l5g4dq" href={ROUTES.app} class="px-3 py-1.5 rounded-lg border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-text)] hover:border-[var(--r-accent)] hover:text-[var(--r-accent)] transition">
           Descargar MMT Sync →
         </a>
       </div>
@@ -99,7 +99,7 @@ const description = `Descarga setups .sto (${car.carClass}) para ${car.brand} ${
       {tracks.length === 0 && (
         <div class="rounded-xl border border-dashed border-[var(--r-line)] bg-[var(--r-surface)] p-5 text-sm text-[var(--r-muted)]">
           Las fichas por circuito de este coche aún no están publicadas. Consulta el
-          <a href={ROUTES.setupsExplorer} class="text-[var(--r-accent)] underline">explorador de setups</a> o el
+          <a data-i18n="p.dxbpyq" href={ROUTES.setupsExplorer} class="text-[var(--r-accent)] underline">explorador de setups</a> o el
           <a href={ROUTES.garage} class="text-[var(--r-accent)] underline">Setup Vault</a>.
         </div>
       )}
@@ -113,7 +113,7 @@ const description = `Descarga setups .sto (${car.carClass}) para ${car.brand} ${
               <span class="text-[11px] font-mono text-[var(--r-accent)] uppercase">{car.carClass} · .STO + .BLAP</span>
               <h3 class="text-base font-bold text-[var(--r-text)] group-hover:text-[var(--r-accent)] mt-1">{track.name}</h3>
             </div>
-            <span class="text-xs font-mono text-[var(--r-muted)] group-hover:text-[var(--r-text)]">Ver tabla técnica y sincronizar →</span>
+            <span data-i18n="p.1925my6" class="text-xs font-mono text-[var(--r-muted)] group-hover:text-[var(--r-text)]">Ver tabla técnica y sincronizar →</span>
           </a>
         ))}
       </div>

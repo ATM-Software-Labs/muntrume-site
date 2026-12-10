@@ -94,11 +94,11 @@ const brandsSchema = {
       <header class="flex flex-col gap-4 border-b border-[var(--r-line)] pb-5 lg:flex-row lg:items-end lg:justify-between">
         <div class="space-y-2">
           <div class="flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-[var(--r-accent)] font-bold">
-            <a href={ROUTES.overlay} class="hover:underline">← Volver a /overlay</a>
+            <a data-i18n="p.afhtb9" href={ROUTES.overlay} class="hover:underline">← Volver a /overlay</a>
             <span class="text-[var(--r-muted)] hidden sm:inline">·</span>
             <span class="hidden sm:inline text-[var(--r-muted)]">desktop/src/brand-logos.ts</span>
           </div>
-          <h1 class="text-2xl sm:text-3xl font-extrabold font-display tracking-tight text-[var(--r-text)]">
+          <h1 data-i18n="p.n4f0rc" class="text-2xl sm:text-3xl font-extrabold font-display tracking-tight text-[var(--r-text)]">
             Fabricantes y colores HUD
           </h1>
           <p class="text-xs sm:text-sm text-[var(--r-muted)] max-w-2xl font-mono">
@@ -109,14 +109,14 @@ const brandsSchema = {
 
         <!-- Instant Filter + Logo Color Mode (Original / Blanco / Negro) -->
         <div class="w-full lg:w-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-2 lg:shrink-0">
-          <div class="inline-flex items-center rounded-xl border border-[var(--r-line)] bg-[var(--r-surface)] p-1 font-mono text-[11px]" role="group" aria-label="Estilo de color de los logos">
+          <div data-i18n-aria="p.1nn583c" class="inline-flex items-center rounded-xl border border-[var(--r-line)] bg-[var(--r-surface)] p-1 font-mono text-[11px]" role="group" aria-label="Estilo de color de los logos">
             <button type="button" class="logo-tone-btn px-2.5 py-1 rounded-lg font-bold cursor-pointer transition" data-tone="original" aria-pressed="true">Original</button>
             <button type="button" class="logo-tone-btn px-2.5 py-1 rounded-lg font-bold cursor-pointer transition" data-tone="white" aria-pressed="false">Blanco</button>
             <button type="button" class="logo-tone-btn px-2.5 py-1 rounded-lg font-bold cursor-pointer transition" data-tone="black" aria-pressed="false">Negro</button>
           </div>
           <div class="relative sm:w-64">
-            <label for="brandSearchInput" class="sr-only">Buscar marca, CarPath o color hex</label>
-            <input
+            <label data-i18n="p.1kpvyvf" for="brandSearchInput" class="sr-only">Buscar marca, CarPath o color hex</label>
+            <input data-i18n-placeholder="p.1b2pp4p"
               id="brandSearchInput"
               type="search"
               placeholder="Buscar marca, CarPath o #HEX..."
@@ -170,7 +170,7 @@ const brandsSchema = {
                   {b.name}
                 </a>
                 <div class="flex items-center gap-2 shrink-0">
-                  <a
+                  <a data-i18n="p.4azeg8"
                     href={b.albumHref}
                     class="text-[9px] font-bold text-[var(--r-accent)] hover:underline"
                     title={`Ir al álbum de ${b.name}`}
@@ -178,7 +178,7 @@ const brandsSchema = {
                     Álbum →
                   </a>
                   {b.sourceUrl && (
-                    <a
+                    <a data-i18n-title="p.hqulm3"
                       href={b.sourceUrl}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -204,7 +204,7 @@ const brandsSchema = {
             </div>
 
             <!-- Bottom: Real Standings 24px Row Preview -->
-            <div
+            <div data-i18n-title="p.1kclxe4"
               data-no-translate
               class="brand-standings-row mt-auto h-[24px] rounded-[4px] bg-[#090b0f] border border-white/10 border-l-[3px] px-2 flex items-center justify-between gap-1.5 text-[10px]"
               style={`background-color:#090b0f;border-left-color:${b.color};color:#f8fafc`}
@@ -234,7 +234,7 @@ const brandsSchema = {
               Partners, fabricantes y campeonatos oficiales ({IRACING_PARTNERS.length})
             </h2>
           </div>
-          <a href="https://www.iracing.com/partners/" target="_blank" rel="noopener noreferrer" class="text-xs font-mono text-[var(--r-accent)] hover:underline">
+          <a data-i18n="p.nty9n5" href="https://www.iracing.com/partners/" target="_blank" rel="noopener noreferrer" class="text-xs font-mono text-[var(--r-accent)] hover:underline">
             Ver directorio oficial en iRacing.com ↗
           </a>
         </div>
@@ -283,7 +283,7 @@ const brandsSchema = {
           <p class="text-[10px] uppercase tracking-widest text-[var(--r-accent)] font-bold">Open-Source SVG Kit · HUD Minimalista</p>
           <h3 id="bkName" class="text-lg font-extrabold font-display text-[var(--r-text)] mt-0.5">Marca</h3>
         </div>
-        <button
+        <button data-i18n-aria="p.1blkb8k"
           type="button"
           id="bkClose"
           class="w-8 h-8 rounded-lg border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-muted)] hover:text-[var(--r-text)] hover:border-[var(--r-accent)] flex items-center justify-center cursor-pointer"
@@ -354,7 +354,7 @@ const brandsSchema = {
           <a id="bkSourceLink" href="#" target="_blank" rel="noopener noreferrer" class="text-[var(--r-accent)] hover:underline">
             Fuente del emblema ↗
           </a>
-          <a
+          <a data-i18n="p.1bd21ga"
             href="https://github.com/ATM-Software-Labs/muntrume-site/blob/main/desktop/src/cars/brand-logo-assets.ts"
             target="_blank"
             rel="noopener noreferrer"

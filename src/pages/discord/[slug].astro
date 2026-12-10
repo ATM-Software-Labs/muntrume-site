@@ -30,12 +30,12 @@ const apiHref = `/api/discord/${channel.slug}.json`;
   <section class="dcf-page" data-chan-slug={channel.slug}>
     <div class="dcf-layout">
       <!-- COLUMNA IZQUIERDA: Árbol Confluence de los 15 canales -->
-      <aside class="dcf-sidebar" aria-label="Canales de Discord MMT">
+      <aside data-i18n-aria="p.1na6sfv" class="dcf-sidebar" aria-label="Canales de Discord MMT">
         <div class="dcf-space">
           <span class="dcf-space__badge">DC</span>
           <div>
             <strong>Discord MMT</strong>
-            <span data-en="15 channels · 4 categories">15 canales · 4 categorías</span>
+            <span data-i18n="p.17wzsgj" data-en="15 channels · 4 categories">15 canales · 4 categorías</span>
           </div>
         </div>
 
@@ -64,7 +64,7 @@ const apiHref = `/api/discord/${channel.slug}.json`;
         </nav>
 
         <div class="dcf-sidebar__links">
-          <a href={ROUTES.docs} data-en="MMT Mega-Guide →">Megaguía MMT →</a>
+          <a data-i18n="p.xymo09" href={ROUTES.docs} data-en="MMT Mega-Guide →">Megaguía MMT →</a>
           <a href={ROUTES.calendar} data-en="2027S1 Schedule →">Calendario 2027S1 →</a>
           <a href={ROUTES.setups} data-en="2027S1 Setups →">Setups 2027S1 →</a>
           <a href={ROUTES.overlay} data-en="60 Hz Overlay HUD →">Overlay HUD 60 Hz →</a>
@@ -75,7 +75,7 @@ const apiHref = `/api/discord/${channel.slug}.json`;
 
       <!-- COLUMNA CENTRAL: Documento Confluence del canal -->
       <main class="dcf-main">
-        <nav class="dcf-crumb" aria-label="Ruta de documento">
+        <nav data-i18n-aria="p.yuvn3s" class="dcf-crumb" aria-label="Ruta de documento">
           <a href={ROUTES.docs}>MMT Docs</a>
           <span>/</span>
           <a href={ROUTES.discord}>Discord</a>
@@ -95,9 +95,9 @@ const apiHref = `/api/discord/${channel.slug}.json`;
           <h1>{prefix}{channel.name}</h1>
           <p class="dcf-lead" data-en={channel.summaryEn}>{channel.summaryEs}</p>
           <div class="dcf-head-actions">
-            <a href={discordData.inviteUrl} target="_blank" rel="noopener noreferrer" class="r-btn r-btn--primary" data-en="Open in Discord ↗">Abrir en Discord ↗</a>
+            <a data-i18n="p.gba5af" href={discordData.inviteUrl} target="_blank" rel="noopener noreferrer" class="r-btn r-btn--primary" data-en="Open in Discord ↗">Abrir en Discord ↗</a>
             <a href={channel.relatedUrl} class="r-btn r-btn--ghost" data-en={channel.relatedLabelEn}>{channel.relatedLabelEs}</a>
-            <a href={channel.docsLink} class="r-btn r-btn--ghost" data-en="Related Mega-Guide Module →">Módulo en Megaguía →</a>
+            <a data-i18n="p.1jpyl8i" href={channel.docsLink} class="r-btn r-btn--ghost" data-en="Related Mega-Guide Module →">Módulo en Megaguía →</a>
           </div>
         </header>
 
@@ -110,7 +110,7 @@ const apiHref = `/api/discord/${channel.slug}.json`;
         <!-- 1. Propósito -->
         <section id="proposito" class="dcf-sec">
           <div class="dcf-sec__head">
-            <h2 data-en="Channel Purpose">Propósito del canal</h2>
+            <h2 data-i18n="p.1cidwvg" data-en="Channel Purpose">Propósito del canal</h2>
             <button type="button" class="dcf-anchor" data-copy-anchor="#proposito">#</button>
           </div>
           <p class="dcf-p" data-en={channel.purposeEn}>{channel.purposeEs}</p>
@@ -119,7 +119,7 @@ const apiHref = `/api/discord/${channel.slug}.json`;
         <!-- 2. Guía paso a paso -->
         <section id="guia-paso-a-paso" class="dcf-sec">
           <div class="dcf-sec__head">
-            <h2 data-en="Step-by-Step Usage Guide">Guía paso a paso</h2>
+            <h2 data-i18n="p.1w0koc6" data-en="Step-by-Step Usage Guide">Guía paso a paso</h2>
             <button type="button" class="dcf-anchor" data-copy-anchor="#guia-paso-a-paso">#</button>
           </div>
           <ol class="dcf-steps">
@@ -135,7 +135,7 @@ const apiHref = `/api/discord/${channel.slug}.json`;
         <!-- 3. Normas específicas -->
         <section id="normas-de-uso" class="dcf-sec">
           <div class="dcf-sec__head">
-            <h2 data-en="Channel Rules">Normas específicas de uso</h2>
+            <h2 data-i18n="p.5eoziw" data-en="Channel Rules">Normas específicas de uso</h2>
             <button type="button" class="dcf-anchor" data-copy-anchor="#normas-de-uso">#</button>
           </div>
           <ul class="dcf-rules">
@@ -148,7 +148,7 @@ const apiHref = `/api/discord/${channel.slug}.json`;
         <!-- 4. Ejemplo práctico -->
         <section id="ejemplo-practico" class="dcf-sec">
           <div class="dcf-sec__head">
-            <h2 data-en="Practical Example">Ejemplo práctico</h2>
+            <h2 data-i18n="p.1121kva" data-en="Practical Example">Ejemplo práctico</h2>
             <button type="button" class="dcf-anchor" data-copy-anchor="#ejemplo-practico">#</button>
           </div>
           <pre class="dcf-example"><code data-en={channel.exampleEn}>{channel.exampleEs}</code></pre>
@@ -173,7 +173,7 @@ const apiHref = `/api/discord/${channel.slug}.json`;
         <!-- 6. Documentos y Plantillas descargables (PDF + .md) -->
         <section id="documentos-y-plantillas" class="dcf-sec dcf-docs-box">
           <div class="dcf-sec__head">
-            <h2 data-en="Documents & Downloadable Templates">Documentos y Plantillas</h2>
+            <h2 data-i18n="p.1ni1uk3" data-en="Documents & Downloadable Templates">Documentos y Plantillas</h2>
             <code class="dcf-doc-file">{channel.docFilename}</code>
           </div>
           <p class="dcf-p" data-en="Save a clean print-ready PDF document (without menus or sidebars) or download the Markdown (.md) guide/template directly in your browser (0 D1 reads).">
@@ -182,12 +182,12 @@ const apiHref = `/api/discord/${channel.slug}.json`;
           <div class="dcf-head-actions">
             <button type="button" id="dcfPrintPdfBtn" class="r-btn r-btn--primary" data-en="Save / Print PDF">🖨 Guardar / Imprimir PDF</button>
             <button type="button" id="dcfDownloadMdBtn" class="r-btn r-btn--ghost" data-en={`Download ${channel.docFilename}`}>⬇ Descargar {channel.docFilename}</button>
-            <a href={apiHref} target="_blank" rel="noopener noreferrer" class="r-btn r-btn--ghost" data-en="View JSON API">Ver JSON API</a>
+            <a data-i18n="p.1hwcyna" href={apiHref} target="_blank" rel="noopener noreferrer" class="r-btn r-btn--ghost" data-en="View JSON API">Ver JSON API</a>
           </div>
         </section>
 
         <!-- Navegación inferior entre canales -->
-        <nav class="dcf-pager" aria-label="Navegación entre canales">
+        <nav data-i18n-aria="p.w6ut6h" class="dcf-pager" aria-label="Navegación entre canales">
           {prevChan ? (
             <a href={linkTo.discordChannel(prevChan.slug)} class="dcf-pager__btn">
               <span data-en="← Previous channel">← Canal anterior</span>
@@ -204,18 +204,18 @@ const apiHref = `/api/discord/${channel.slug}.json`;
       </main>
 
       <!-- COLUMNA DERECHA: Índice anclado "En esta página" -->
-      <aside class="dcf-toc" aria-label="En esta página">
+      <aside data-i18n-aria="p.1ccxbth" class="dcf-toc" aria-label="En esta página">
         <div class="dcf-toc__sticky">
-          <span class="dcf-toc__title" data-en="On this page">En esta página</span>
+          <span data-i18n="p.1ccxbth" class="dcf-toc__title" data-en="On this page">En esta página</span>
           <ul>
-            <li><a href="#proposito" data-en="Channel Purpose">Propósito del canal</a></li>
-            <li><a href="#guia-paso-a-paso" data-en="Step-by-Step Guide">Guía paso a paso</a></li>
-            <li><a href="#normas-de-uso" data-en="Channel Rules">Normas de uso</a></li>
-            <li><a href="#ejemplo-practico" data-en="Practical Example">Ejemplo práctico</a></li>
+            <li><a data-i18n="p.1cidwvg" href="#proposito" data-en="Channel Purpose">Propósito del canal</a></li>
+            <li><a data-i18n="p.1w0koc6" href="#guia-paso-a-paso" data-en="Step-by-Step Guide">Guía paso a paso</a></li>
+            <li><a data-i18n="p.1iv1rzp" href="#normas-de-uso" data-en="Channel Rules">Normas de uso</a></li>
+            <li><a data-i18n="p.1121kva" href="#ejemplo-practico" data-en="Practical Example">Ejemplo práctico</a></li>
             <li><a href="#checklist" data-en="Interactive Checklist">Checklist interactivo</a></li>
-            <li><a href="#documentos-y-plantillas" data-en="PDF & .md Templates">Documentos y Plantillas</a></li>
+            <li><a data-i18n="p.1ni1uk3" href="#documentos-y-plantillas" data-en="PDF & .md Templates">Documentos y Plantillas</a></li>
           </ul>
-          <button type="button" class="r-btn r-btn--ghost" style="width:100%;font-size:12px;" data-copy-url={canonical} data-en="Copy direct link">Copiar enlace directo</button>
+          <button data-i18n="p.s0tfyt" type="button" class="r-btn r-btn--ghost" style="width:100%;font-size:12px;" data-copy-url={canonical} data-en="Copy direct link">Copiar enlace directo</button>
         </div>
       </aside>
     </div>

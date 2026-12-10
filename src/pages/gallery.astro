@@ -63,9 +63,9 @@ const gallerySchema = {
           </button>
         </div>
         <select id="glSortSelect" class="h-8 rounded-full border border-[var(--r-line)] bg-[var(--r-surface)] px-3 text-[11px] font-mono text-[var(--r-text)] outline-none cursor-pointer">
-          <option value="popular">Más Populares (iRacing + Likes)</option>
-          <option value="likes">Más Votadas</option>
-          <option value="recent">Más Recientes</option>
+          <option data-i18n="p.1xxtnqq" value="popular">Más Populares (iRacing + Likes)</option>
+          <option data-i18n="p.oq6d6g" value="likes">Más Votadas</option>
+          <option data-i18n="p.xekzs" value="recent">Más Recientes</option>
         </select>
       </div>
     </div>
@@ -155,7 +155,7 @@ const gallerySchema = {
   <!-- Takedown Request Modal (Prompt 174) -->
   <div id="glTakedownModal" style="position:fixed;inset:0;z-index:220;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.86);backdrop-filter:blur(6px);padding:16px;">
     <div class="w-full max-w-md rounded-2xl border border-white/15 bg-[#0d1117] text-white p-6 shadow-2xl relative">
-      <button type="button" id="glTdClose" aria-label="Cerrar" style="position:absolute;top:14px;right:14px;" class="w-8 h-8 rounded-lg border border-white/15 text-white/70 hover:text-white cursor-pointer"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      <button data-i18n-aria="p.1blkb8k" type="button" id="glTdClose" aria-label="Cerrar" style="position:absolute;top:14px;right:14px;" class="w-8 h-8 rounded-lg border border-white/15 text-white/70 hover:text-white cursor-pointer"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       <span data-i18n="p.5i29fq" class="text-[10.5px] font-mono uppercase tracking-widest text-rose-400">Derechos de Autor · Takedown</span>
       <h3 data-i18n="p.1c7we5h" class="text-lg font-extrabold font-display mt-1">Solicitar retirada de imagen</h3>
 
@@ -174,7 +174,7 @@ const gallerySchema = {
         </div>
         <div>
           <label data-i18n="p.18soivq" class="block font-mono text-[11px] text-white/70 mb-1">Correo electrónico de contacto *</label>
-          <input type="email" name="email" required maxlength="120" placeholder="tu@correo.com" class="w-full rounded-xl border border-white/15 bg-black/40 px-3 py-2 text-white" />
+          <input data-i18n-placeholder="p.17i4nr9" type="email" name="email" required maxlength="120" placeholder="tu@correo.com" class="w-full rounded-xl border border-white/15 bg-black/40 px-3 py-2 text-white" />
         </div>
         <div>
           <label data-i18n="p.1fipvhb" class="block font-mono text-[11px] text-white/70 mb-1">Enlace a la publicación original (opcional)</label>

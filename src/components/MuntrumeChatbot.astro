@@ -3,7 +3,7 @@
 const isAiPage = Astro.url.pathname.startsWith('/ai');
 ---
 <div id="muntrumeChatbot" class:list={["fixed z-50 font-sans", isAiPage && "hidden"]} style="right:max(0.85rem,env(safe-area-inset-right));bottom:max(0.85rem,env(safe-area-inset-bottom))" data-no-i18n>
-  <button type="button" id="chatbotLaunchBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="mmChatPanel" aria-label="Abrir Muntrume AI"
+  <button data-i18n-aria="p.ofuj30" type="button" id="chatbotLaunchBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="mmChatPanel" aria-label="Abrir Muntrume AI"
     class="flex items-center justify-center gap-2 px-3 py-2 sm:px-4 sm:py-2.5 rounded-full bg-[var(--r-surface)] hover:bg-[var(--r-bg-2)] text-[var(--r-text)] border border-[var(--r-line)] hover:border-[var(--r-accent)] shadow-[0_8px_28px_rgba(0,0,0,0.22)] transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--r-accent)]">
     <span class="relative flex items-center justify-center w-6 h-6 rounded-full bg-[var(--r-accent)]/15 shrink-0" aria-hidden="true">
       <svg class="w-3.5 h-3.5 text-[var(--r-accent)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>

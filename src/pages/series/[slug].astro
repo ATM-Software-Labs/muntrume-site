@@ -90,7 +90,7 @@ const canonical = `https://muntru.me/series/${series.id}/`;
 <Layout title={pageTitle} description={pageDescription} canonical={canonical}>
   <section class="r-section sd-page" aria-labelledby="sdTitle">
     <div class="r-wrap">
-      <nav class="sd-crumb" aria-label="Ruta">
+      <nav data-i18n-aria="p.yk2cgx" class="sd-crumb" aria-label="Ruta">
         <a href={ROUTES.series}>← Series Oficiales</a>
         <span>/</span>
         <span>{series.category}</span>
@@ -111,9 +111,9 @@ const canonical = `https://muntru.me/series/${series.id}/`;
             Temporada {seasonLabel} · {weeks.length} semanas oficiales · {carLinks.length} {carLinks.length === 1 ? "coche elegible" : "coches elegibles"}.
           </p>
           <div class="sd-actions">
-            <a href={ROUTES.garage} class="sd-btn sd-btn--primary">Ver Setups (.sto) →</a>
-            <a href={withQuery(ROUTES.calendar, { q: cleanName })} class="sd-btn">Abrir en Calendario</a>
-            <a href={officialIracingUrl} target="_blank" rel="noreferrer noopener" class="sd-btn">Página oficial iRacing ↗</a>
+            <a data-i18n="p.1bfezbx" href={ROUTES.garage} class="sd-btn sd-btn--primary">Ver Setups (.sto) →</a>
+            <a data-i18n="p.3mvu8q" href={withQuery(ROUTES.calendar, { q: cleanName })} class="sd-btn">Abrir en Calendario</a>
+            <a data-i18n="p.1dr4wtc" href={officialIracingUrl} target="_blank" rel="noreferrer noopener" class="sd-btn">Página oficial iRacing ↗</a>
           </div>
         </div>
       </header>

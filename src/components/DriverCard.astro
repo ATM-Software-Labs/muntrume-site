@@ -147,7 +147,7 @@ const achData = computeDriverAchievements(
               {driver.specialty && <span class="d-specialty-pill" data-f="specialty" data-i18n={specKey}>{specText}</span>}
             </div>
             {simBadges.length > 0 && (
-              <div class="d-sims-row" aria-label="Simuladores y plataformas">
+              <div data-i18n-aria="p.1t8h3gg" class="d-sims-row" aria-label="Simuladores y plataformas">
                 {simBadges.map((sim) => (
                   <span class="d-sim-pill" style={`--sim-color:${sim.color}`} title={sim.name}>
                     <span class="d-sim-pill__ico" set:html={sim.svg} />
@@ -156,7 +156,7 @@ const achData = computeDriverAchievements(
                 ))}
               </div>
             )}
-            <div class="d-email-bar" aria-label="Contacto directo del piloto">
+            <div data-i18n-aria="p.1r0ywra" class="d-email-bar" aria-label="Contacto directo del piloto">
               <a href={linkTo.contact(driverRecipientId)} class="d-email-link">
                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg>
                 <span>Contactar con {driver.name} →</span>
@@ -177,12 +177,12 @@ const achData = computeDriverAchievements(
                 <span class="d-stats__sub">{simBadges.map((s) => s.short).join(" · ")}</span>
               </div>
               <div>
-                <dt>Logros</dt>
+                <dt data-i18n="p.1hm3arf">Logros</dt>
                 <dd>{achData.unlocked.length}</dd>
                 <span class="d-stats__sub">Insignias MMT</span>
               </div>
               <div>
-                <dt>En el equipo</dt>
+                <dt data-i18n="p.1386ni4">En el equipo</dt>
                 <dd>{since || "2026"}</dd>
                 <span class="d-stats__sub">{club || "Muntrume"}</span>
               </div>
@@ -280,7 +280,7 @@ const achData = computeDriverAchievements(
       </div>
 
       <!-- 2B. GITHUB-STYLE ACHIEVEMENTS & TROPHIES SHOWCASE (108 LOGROS) -->
-      <section class="d-ach-section" id="logros" aria-label="Logros e insignias del piloto">
+      <section data-i18n-aria="p.x1kuz5" class="d-ach-section" id="logros" aria-label="Logros e insignias del piloto">
         <div class="d-ach-head">
           <div class="d-ach-head__title">
             <span class="d-ach-head__ico" aria-hidden="true">
@@ -336,7 +336,7 @@ const achData = computeDriverAchievements(
 
         {achData.nextMilestones.length > 0 && (
           <div class="d-ach-next">
-            <span class="d-ach-next__k">Próximos objetivos</span>
+            <span data-i18n="p.1l1xpwf" class="d-ach-next__k">Próximos objetivos</span>
             <div class="d-ach-next__grid">
               {achData.nextMilestones.map((m) => (
                 <a href={linkTo.logro(m.slug)} class="d-ach-mile">
@@ -363,7 +363,7 @@ const achData = computeDriverAchievements(
           {bio ? <p class="d-bio" data-f="bio" data-i18n={bioKey}>{bioText}</p> : <p class="d-pending" data-i18n="card.bioPending">Pendiente de publicación. La biografía todavía no está escrita.</p>}
           {achievements.length > 0 && (
             <div class="d-info-card__sub" data-block="achievements">
-              <span class="r-kicker">Palmarés destacado</span>
+              <span data-i18n="p.g0rs5i" class="r-kicker">Palmarés destacado</span>
               <ul data-list="achievements">
                 {achievements.map((item) => <li>{item}</li>)}
               </ul>
@@ -420,10 +420,10 @@ const achData = computeDriverAchievements(
                 <li data-track={item.name} data-extra-bar={idx >= 5 ? "true" : undefined} hidden={idx >= 5}>
                   <span class="d-bars__name">{item.name}</span>
                   <span class="d-bars__val">
-                    <span data-approx="h" data-n={item.hours}>{hoursText(item.hours)}</span> <span>en pista</span>
+                    <span data-approx="h" data-n={item.hours}>{hoursText(item.hours)}</span> <span data-i18n="p.6nn2c9">en pista</span>
                     {item.incidentsPerLap != null ? ` · ${item.incidentsPerLap}x/lap` : ""}
                   </span>
-                  <span class="d-bars__share">{share(item.hours, sumTrackHours)}% <span>del total</span></span>
+                  <span class="d-bars__share">{share(item.hours, sumTrackHours)}% <span data-i18n="p.wk7dj2">del total</span></span>
                   <span class="d-bar" aria-hidden="true"><span style={`width:${barWidth(item.hours, maxTrackHours)}%`}></span></span>
                 </li>
               ))}
@@ -451,8 +451,8 @@ const achData = computeDriverAchievements(
               {usedCars.map((item, idx) => (
                 <li data-car={item.name} data-extra-bar={idx >= 5 ? "true" : undefined} hidden={idx >= 5}>
                   <span class="d-bars__name">{item.name}</span>
-                  <span class="d-bars__val"><span data-approx="h" data-n={item.hours}>{hoursText(item.hours)}</span> <span>en pista</span></span>
-                  <span class="d-bars__share">{share(item.hours, sumCarHours)}% <span>del total</span></span>
+                  <span class="d-bars__val"><span data-approx="h" data-n={item.hours}>{hoursText(item.hours)}</span> <span data-i18n="p.6nn2c9">en pista</span></span>
+                  <span class="d-bars__share">{share(item.hours, sumCarHours)}% <span data-i18n="p.wk7dj2">del total</span></span>
                   <span class="d-bar" aria-hidden="true"><span style={`width:${barWidth(item.hours, maxCarHours)}%`}></span></span>
                 </li>
               ))}
@@ -470,7 +470,7 @@ const achData = computeDriverAchievements(
               </button>
             )}
           </section>
-          <p class="r-meta d-laps__src">
+          <p data-i18n="p.caqdn0" class="r-meta d-laps__src">
             Horas de Sports Car ponderadas por el tiempo de vuelta en Garage 61 · nov 2026
           </p>
         </div>

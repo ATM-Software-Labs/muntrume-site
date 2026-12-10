@@ -9,25 +9,25 @@ import { ROUTES } from "../lib/site-links";
  */
 ---
 
-<div id="mmtCmpBanner" class="mmt-cmp" role="dialog" aria-modal="false" aria-label="Configuración de cookies" hidden>
+<div data-i18n-aria="p.1xjflmu" id="mmtCmpBanner" class="mmt-cmp" role="dialog" aria-modal="false" aria-label="Configuración de cookies" hidden>
   <div class="mmt-cmp__card">
     <div class="mmt-cmp__text">
-      <strong>Cookies y privacidad (AEPD / RGPD)</strong>
+      <strong data-i18n="p.140za09">Cookies y privacidad (AEPD / RGPD)</strong>
       <p>
         Usamos cookies técnicas estrictamente necesarias para tu sesión SSO en <code>.muntru.me</code> y preferencias.
         Las cookies opcionales de analítica y rendimiento permanecen bloqueadas salvo que las aceptes.
-        <a href={ROUTES.privacidad}>Privacidad</a> · <a href={ROUTES.cookies}>Política de cookies</a>.
+        <a href={ROUTES.privacidad}>Privacidad</a> · <a data-i18n="p.2i7v90" href={ROUTES.cookies}>Política de cookies</a>.
       </p>
     </div>
 
     <div id="mmtCmpPrefs" class="mmt-cmp__prefs" hidden>
       <label class="mmt-cmp__opt">
         <input type="checkbox" checked disabled />
-        <span><strong>Técnicas necesarias</strong> (sesión SSO, idioma, tema) — Siempre activas</span>
+        <span><strong data-i18n="p.60w5xt">Técnicas necesarias</strong> (sesión SSO, idioma, tema) — Siempre activas</span>
       </label>
       <label class="mmt-cmp__opt">
         <input id="mmtCmpAnalytics" type="checkbox" />
-        <span><strong>Analítica y rendimiento</strong> (métricas agregadas sin seguimiento publicitario)</span>
+        <span><strong data-i18n="p.11i1s5i">Analítica y rendimiento</strong> (métricas agregadas sin seguimiento publicitario)</span>
       </label>
     </div>
 

@@ -104,7 +104,7 @@ const specialEventsSchema = {
         </div>
         <div class="se-head-actions">
           <a href={ROUTES.calendar} class="se-nav-btn">← Calendario 154 Series</a>
-          <a href={ROUTES.garage} class="se-nav-btn se-nav-btn--accent">Ir al Garage →</a>
+          <a data-i18n="p.1wfz8ti" href={ROUTES.garage} class="se-nav-btn se-nav-btn--accent">Ir al Garage →</a>
         </div>
       </header>
 
@@ -122,8 +122,8 @@ const specialEventsSchema = {
           <h2 id="seHeroTitle" class="se-hero__title">Cargando próximo evento…</h2>
           <p id="seHeroMeta" class="se-hero__meta"></p>
 
-          <div class="se-countdown" role="timer" aria-label="Cuenta atrás para el evento">
-            <div class="se-cd-box"><span id="cdDays">--</span><small>Días</small></div>
+          <div data-i18n-aria="p.16yy1nq" class="se-countdown" role="timer" aria-label="Cuenta atrás para el evento">
+            <div class="se-cd-box"><span id="cdDays">--</span><small data-i18n="p.yjucmi">Días</small></div>
             <div class="se-cd-sep">:</div>
             <div class="se-cd-box"><span id="cdHours">--</span><small>Horas</small></div>
             <div class="se-cd-sep">:</div>
@@ -135,16 +135,16 @@ const specialEventsSchema = {
           <div class="se-hero__cta">
             <a id="seHeroDetails" href={linkTo.specialEvent(events[0].slug)} class="se-btn se-btn--primary">Ver ficha completa →</a>
             <a id="seHeroPoster" href="#" target="_blank" rel="noreferrer noopener" class="se-btn se-btn--ghost">Ver póster oficial</a>
-            <a href="https://discord.gg/ehX6B8JUtE" target="_blank" rel="noreferrer noopener" class="se-btn se-btn--ghost">Buscar equipo en Discord</a>
+            <a data-i18n="p.tok96b" href="https://discord.gg/ehX6B8JUtE" target="_blank" rel="noreferrer noopener" class="se-btn se-btn--ghost">Buscar equipo en Discord</a>
           </div>
         </div>
       </article>
 
       <!-- Filters -->
-      <div class="se-filters" role="region" aria-label="Filtros de eventos">
+      <div data-i18n-aria="p.1nril85" class="se-filters" role="region" aria-label="Filtros de eventos">
         <div class="se-pills" id="seStatusPills">
-          <button type="button" class="se-pill is-on" data-filter="upcoming">Próximos y en curso</button>
-          <button type="button" class="se-pill" data-filter="all">Todos (2026)</button>
+          <button data-i18n="p.1w0eqoy" type="button" class="se-pill is-on" data-filter="upcoming">Próximos y en curso</button>
+          <button data-i18n="p.w2ep9l" type="button" class="se-pill" data-filter="all">Todos (2026)</button>
           <button type="button" class="se-pill" data-filter="team">Team Endurance</button>
           <button type="button" class="se-pill" data-filter="solo">Solo Events</button>
           <button type="button" class="se-pill" data-filter="past">Finalizados</button>
@@ -182,13 +182,13 @@ const specialEventsSchema = {
               <h3 class="se-card__title"><a href={linkTo.specialEvent(ev.slug)} class="hover:text-emerald-400 no-underline text-inherit">{ev.title}</a></h3>
               <p class="se-card__date">{ev.dateLabel}</p>
               <dl class="se-card__specs">
-                <div><dt>Circuito</dt><dd>{ev.track}</dd></div>
-                <div><dt>Coches</dt><dd>{ev.cars}</dd></div>
+                <div><dt data-i18n="p.1vwog7b">Circuito</dt><dd>{ev.track}</dd></div>
+                <div><dt data-i18n="p.1bsapmi">Coches</dt><dd>{ev.cars}</dd></div>
                 <div><dt>Licencia</dt><dd>{ev.license}</dd></div>
               </dl>
               <div class="se-card__foot">
                 <span class="se-card__mini-cd" data-mini-cd></span>
-                <a href={linkTo.specialEvent(ev.slug)} class="se-poster-link">Ver evento →</a>
+                <a data-i18n="p.t6jy1h" href={linkTo.specialEvent(ev.slug)} class="se-poster-link">Ver evento →</a>
               </div>
             </div>
           </article>

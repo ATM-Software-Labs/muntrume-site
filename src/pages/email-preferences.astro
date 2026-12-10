@@ -25,7 +25,7 @@ const pageDescription = "Gestiona las notificaciones y suscripciones por correo 
       <div class="bg-[var(--r-surface)] border border-[var(--r-line)] rounded-3xl p-6 sm:p-10 shadow-2xl space-y-6 relative overflow-hidden" aria-live="polite">
         <div class="border-b border-[var(--r-line)] pb-5">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[var(--r-accent)] text-xs font-semibold uppercase tracking-wider mb-2">
-            <span>⚙️ Centro de Notificaciones · @muntru.me</span>
+            <span data-i18n="p.pdgltd">⚙️ Centro de Notificaciones · @muntru.me</span>
           </div>
           <h1 id="title" class="text-2xl sm:text-3xl font-black text-[var(--r-text)] tracking-tight">Preferencias de correo</h1>
           <p id="who" class="text-xs text-[var(--r-muted)] mt-1 leading-relaxed">Cargando tus preferencias…</p>
@@ -39,17 +39,17 @@ const pageDescription = "Gestiona las notificaciones y suscripciones por correo 
           <div class="space-y-4">
             <div id="emailRow" hidden class="p-4 rounded-2xl bg-[var(--r-bg)] border border-[var(--r-line)] space-y-2">
               <label for="pref_email" class="block">
-                <span class="text-sm font-bold text-[var(--r-text)] block">Tu correo electrónico</span>
-                <span class="text-xs text-[var(--r-muted)] block leading-relaxed">Introduce el correo con el que recibes los avisos de Muntrume Motorsport.</span>
+                <span data-i18n="p.1ln45wz" class="text-sm font-bold text-[var(--r-text)] block">Tu correo electrónico</span>
+                <span data-i18n="p.1yut9ra" class="text-xs text-[var(--r-muted)] block leading-relaxed">Introduce el correo con el que recibes los avisos de Muntrume Motorsport.</span>
               </label>
-              <input type="email" id="pref_email" placeholder="piloto@muntru.me" class="w-full bg-[var(--r-surface)] border border-[var(--r-line)] rounded-xl px-4 py-2.5 text-xs text-[var(--r-text)] focus:outline-none focus:border-emerald-500 transition" />
+              <input data-i18n-placeholder="p.flxaef" type="email" id="pref_email" placeholder="piloto@muntru.me" class="w-full bg-[var(--r-surface)] border border-[var(--r-line)] rounded-xl px-4 py-2.5 text-xs text-[var(--r-text)] focus:outline-none focus:border-emerald-500 transition" />
             </div>
             
             <!-- Switch 1: Setups -->
             <label class="flex items-start justify-between gap-4 p-4 rounded-2xl bg-[var(--r-bg)] border border-[var(--r-line)] hover:border-[var(--r-accent)] transition cursor-pointer group">
               <div class="space-y-0.5">
-                <span class="text-sm font-bold text-[var(--r-text)] group-hover:text-[var(--r-accent)] transition block">Novedades del Setup Vault</span>
-                <span class="text-xs text-[var(--r-muted)] block leading-relaxed">Setups nuevos de los coches que usas y resumen de la temporada.</span>
+                <span data-i18n="p.mhnoog" class="text-sm font-bold text-[var(--r-text)] group-hover:text-[var(--r-accent)] transition block">Novedades del Setup Vault</span>
+                <span data-i18n="p.1xxo9w5" class="text-xs text-[var(--r-muted)] block leading-relaxed">Setups nuevos de los coches que usas y resumen de la temporada.</span>
               </div>
               <input type="checkbox" id="new_setups" role="switch" class="mt-1 w-5 h-5 accent-emerald-500 rounded cursor-pointer" />
             </label>
@@ -57,8 +57,8 @@ const pageDescription = "Gestiona las notificaciones y suscripciones por correo 
             <!-- Switch 2: Team News -->
             <label class="flex items-start justify-between gap-4 p-4 rounded-2xl bg-[var(--r-bg)] border border-[var(--r-line)] hover:border-[var(--r-accent)] transition cursor-pointer group">
               <div class="space-y-0.5">
-                <span class="text-sm font-bold text-[var(--r-text)] group-hover:text-[var(--r-accent)] transition block">Noticias del equipo</span>
-                <span class="text-xs text-[var(--r-muted)] block leading-relaxed">Resultados, eventos y anuncios oficiales de Muntrume Motorsport.</span>
+                <span data-i18n="p.1mw1r53" class="text-sm font-bold text-[var(--r-text)] group-hover:text-[var(--r-accent)] transition block">Noticias del equipo</span>
+                <span data-i18n="p.1oxxu0w" class="text-xs text-[var(--r-muted)] block leading-relaxed">Resultados, eventos y anuncios oficiales de Muntrume Motorsport.</span>
               </div>
               <input type="checkbox" id="team_news" role="switch" class="mt-1 w-5 h-5 accent-emerald-500 rounded cursor-pointer" />
             </label>
@@ -66,8 +66,8 @@ const pageDescription = "Gestiona las notificaciones y suscripciones por correo 
             <!-- Timezone Select -->
             <div class="p-4 rounded-2xl bg-[var(--r-bg)] border border-[var(--r-line)] space-y-2">
               <label for="tz" class="block">
-                <span class="text-sm font-bold text-[var(--r-text)] block">Tu zona horaria</span>
-                <span class="text-xs text-[var(--r-muted)] block leading-relaxed">La usamos para saludarte a la hora correcta y mostrar fechas en tu hora local.</span>
+                <span data-i18n="p.3jjsng" class="text-sm font-bold text-[var(--r-text)] block">Tu zona horaria</span>
+                <span data-i18n="p.opnc6g" class="text-xs text-[var(--r-muted)] block leading-relaxed">La usamos para saludarte a la hora correcta y mostrar fechas en tu hora local.</span>
               </label>
               <select id="tz" class="w-full bg-[var(--r-surface)] border border-[var(--r-line)] rounded-xl px-4 py-2.5 text-xs text-[var(--r-text)] focus:outline-none focus:border-emerald-500 transition cursor-pointer"></select>
             </div>
@@ -84,7 +84,7 @@ const pageDescription = "Gestiona las notificaciones y suscripciones por correo 
             </button>
           </div>
 
-          <p class="text-[11px] text-[var(--r-muted)] leading-relaxed text-center pt-2 border-t border-[var(--r-line)]">
+          <p data-i18n="p.q4rhmh" class="text-[11px] text-[var(--r-muted)] leading-relaxed text-center pt-2 border-t border-[var(--r-line)]">
             🔒 Los correos de seguridad (códigos de acceso, enlaces para crear o cambiar tu contraseña) se envían siempre, porque protegen tu cuenta.
           </p>
         </form>

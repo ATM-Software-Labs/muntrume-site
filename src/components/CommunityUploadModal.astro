@@ -4,7 +4,7 @@
 
 <div id="communityUploadModal" hidden class="fixed inset-0 z-[120] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
   <div class="w-full max-w-lg rounded-2xl border border-white/15 bg-[#0d1117] text-white p-6 shadow-2xl relative max-h-[92vh] overflow-y-auto">
-    <button
+    <button data-i18n-aria="p.148cdw1"
       type="button"
       id="cuCloseBtn"
       aria-label="Cerrar modal"
@@ -15,7 +15,7 @@
     </button>
 
     <span class="block pr-10 text-[11px] font-mono uppercase tracking-widest text-emerald-400">Comunidad Muntrume</span>
-    <h2 class="text-xl font-extrabold font-display mt-1 pr-10">Subir captura de iRacing</h2>
+    <h2 data-i18n="p.eh15ts" class="text-xl font-extrabold font-display mt-1 pr-10">Subir captura de iRacing</h2>
     <p class="text-xs text-white/65 mt-1">
       Se comprime automáticamente a WebP (máx. 1920px, &lt;350 KB) en tu navegador antes de enviarse a revisión.
     </p>
@@ -34,7 +34,7 @@
             required
             class="w-full text-xs text-white file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-500 file:px-3 file:py-1 file:text-xs file:font-bold file:text-slate-950 cursor-pointer"
           />
-          <p class="mt-1 text-[10.5px] font-mono text-white/50">Arrastra o selecciona tu captura; detectamos coche, circuito y título automáticamente.</p>
+          <p data-i18n="p.8ts1c4" class="mt-1 text-[10.5px] font-mono text-white/50">Arrastra o selecciona tu captura; detectamos coche, circuito y título automáticamente.</p>
         </div>
         <div id="cuPreviewWrap" class="hidden mt-2.5 rounded-xl border border-white/15 bg-black/60 p-2 space-y-2">
           <div class="relative w-full aspect-video rounded-lg overflow-hidden bg-black">
@@ -51,18 +51,18 @@
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label class="block font-mono text-[11px] text-white/70 mb-1">Título de la captura *</label>
-          <input type="text" name="title" required maxlength="100" placeholder="Ej. Eau Rouge al amanecer" class="w-full rounded-xl border border-white/15 bg-black/40 px-3 py-2 text-white" />
+          <label data-i18n="p.3h7fui" class="block font-mono text-[11px] text-white/70 mb-1">Título de la captura *</label>
+          <input data-i18n-placeholder="p.bbteh4" type="text" name="title" required maxlength="100" placeholder="Ej. Eau Rouge al amanecer" class="w-full rounded-xl border border-white/15 bg-black/40 px-3 py-2 text-white" />
         </div>
         <div>
-          <label class="block font-mono text-[11px] text-white/70 mb-1">Piloto / Autor *</label>
+          <label data-i18n="p.rpe80" class="block font-mono text-[11px] text-white/70 mb-1">Piloto / Autor *</label>
           <input type="text" name="authorName" required maxlength="50" placeholder="Ej. @atrumin16" class="w-full rounded-xl border border-white/15 bg-black/40 px-3 py-2 text-white" />
         </div>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div>
-          <label class="block font-mono text-[11px] text-white/70 mb-1">Categoría *</label>
+          <label data-i18n="p.pv4ugy" class="block font-mono text-[11px] text-white/70 mb-1">Categoría *</label>
           <select name="category" class="w-full rounded-xl border border-white/15 bg-[#090b0f] px-3 py-2 text-white">
             <option value="gt3">GT3</option>
             <option value="gtp">Prototipos GTP</option>
@@ -71,11 +71,11 @@
           </select>
         </div>
         <div>
-          <label class="block font-mono text-[11px] text-white/70 mb-1">Coche</label>
+          <label data-i18n="p.3lm9k7" class="block font-mono text-[11px] text-white/70 mb-1">Coche</label>
           <input type="text" name="car" maxlength="60" placeholder="Ferrari 296 GT3" class="w-full rounded-xl border border-white/15 bg-black/40 px-3 py-2 text-white" />
         </div>
         <div>
-          <label class="block font-mono text-[11px] text-white/70 mb-1">Circuito</label>
+          <label data-i18n="p.1vwog7b" class="block font-mono text-[11px] text-white/70 mb-1">Circuito</label>
           <input type="text" name="track" maxlength="60" placeholder="Spa-Francorchamps" class="w-full rounded-xl border border-white/15 bg-black/40 px-3 py-2 text-white" />
         </div>
       </div>
@@ -87,7 +87,7 @@
           required
           style="width:16px;height:16px;min-width:16px;margin-top:2px;accent-color:#10b981;appearance:auto;-webkit-appearance:checkbox;opacity:1;position:static;"
         />
-        <span>Confirmo que soy el autor de esta captura de iRacing y autorizo su publicación en muntru.me con atribución a mi usuario.</span>
+        <span data-i18n="p.1xaakqi">Confirmo que soy el autor de esta captura de iRacing y autorizo su publicación en muntru.me con atribución a mi usuario.</span>
       </label>
 
       <p id="cuStatusMsg" class="text-xs font-mono hidden"></p>

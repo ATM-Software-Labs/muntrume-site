@@ -13,14 +13,14 @@ import Layout from "../../layouts/Layout.astro";
     <div class="r-wrap ch-wrap">
       <header class="ch-head">
         <div>
-          <span class="ch-kicker">MUNTRUME MOTORSPORT · HILO PRIVADO SIN CORREO</span>
-          <h1 class="ch-title">Conversación</h1>
-          <p class="ch-sub">Intercambia mensajes mediante este enlace único sin necesidad de dejar correo electrónico.</p>
+          <span data-i18n="p.dr2sxj" class="ch-kicker">MUNTRUME MOTORSPORT · HILO PRIVADO SIN CORREO</span>
+          <h1 data-i18n="p.1xetggj" class="ch-title">Conversación</h1>
+          <p data-i18n="p.19qb7c9" class="ch-sub">Intercambia mensajes mediante este enlace único sin necesidad de dejar correo electrónico.</p>
         </div>
         <div class="ch-head-actions">
           <code id="chTokenBadge" class="ch-token">Sin hilo activo</code>
           <button type="button" id="chCopyLinkBtn" class="r-btn r-btn--ghost">Copiar enlace</button>
-          <a href={ROUTES.join} class="r-btn r-btn--ghost">← Volver a /join</a>
+          <a data-i18n="p.1jmx9wz" href={ROUTES.join} class="r-btn r-btn--ghost">← Volver a /join</a>
         </div>
       </header>
 
@@ -29,20 +29,20 @@ import Layout from "../../layouts/Layout.astro";
       <form id="chReplyForm" class="ch-form" novalidate>
         <div class="ch-form__row">
           <label>
-            <span>Nombre o rol (opcional)</span>
-            <input id="chAuthor" type="text" maxlength="60" placeholder="Piloto / Equipo" />
+            <span data-i18n="p.1e1cqkq">Nombre o rol (opcional)</span>
+            <input data-i18n-placeholder="p.2j8eri" id="chAuthor" type="text" maxlength="60" placeholder="Piloto / Equipo" />
           </label>
           <label>
-            <span>Tipo</span>
+            <span data-i18n="p.yk3lr5">Tipo</span>
             <select id="chRole">
-              <option value="pilot">Piloto</option>
-              <option value="team">Equipo MMT</option>
+              <option data-i18n="p.1k35svw" value="pilot">Piloto</option>
+              <option data-i18n="p.mknf8m" value="team">Equipo MMT</option>
             </select>
           </label>
         </div>
         <label>
           <span>Respuesta *</span>
-          <textarea id="chText" rows="3" required minlength="2" maxlength="1500" placeholder="Escribe tu mensaje en el hilo..."></textarea>
+          <textarea data-i18n-placeholder="p.1hx0v6w" id="chText" rows="3" required minlength="2" maxlength="1500" placeholder="Escribe tu mensaje en el hilo..."></textarea>
         </label>
         <div class="ch-form__actions">
           <button type="submit" id="chSendBtn" class="r-btn r-btn--primary">Añadir mensaje</button>

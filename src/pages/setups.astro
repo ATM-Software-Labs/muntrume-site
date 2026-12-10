@@ -159,14 +159,14 @@ for (const r of enriched) {
         <label>
           <span>CAR ({uniqueCars.length})</span>
           <select id="stCar">
-            <option value="">Todos los coches</option>
+            <option data-i18n="p.1b2v8dt" value="">Todos los coches</option>
             {uniqueCars.map(([id, label]) => <option value={id}>{label}</option>)}
           </select>
         </label>
         <label>
           <span>TYPE</span>
           <select id="stKind">
-            <option value="">Todas las sesiones</option>
+            <option data-i18n="p.xxa0dl" value="">Todas las sesiones</option>
             {uniqueKinds.map((k) => <option value={k}>{k}</option>)}
           </select>
         </label>

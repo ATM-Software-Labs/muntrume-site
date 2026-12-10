@@ -34,7 +34,7 @@ const totalXp = ALL_ACHIEVEMENTS.reduce((s, a) => s + a.points, 0);
     <header class="lg-hero">
       <div>
         <span class="lg-kicker">MUNTRUME ACHIEVEMENTS · {ALL_ACHIEVEMENTS.length} INSIGNIAS</span>
-        <h1 class="lg-title">Catálogo de Logros e Insignias</h1>
+        <h1 data-i18n="p.1npc6mw" class="lg-title">Catálogo de Logros e Insignias</h1>
         <p class="lg-sub">
           Sistema de progresión estilo GitHub para motivar a nuestros pilotos y staff en <strong>iRacing</strong>,
           <strong>Le Mans Ultimate</strong> y <strong>Assetto Corsa EVO</strong>. Haz clic en cualquier insignia para ver cómo desbloquearla y qué pilotos ya la tienen.
@@ -47,7 +47,7 @@ const totalXp = ALL_ACHIEVEMENTS.reduce((s, a) => s + a.points, 0);
         </div>
         <div class="lg-kpi">
           <strong>{ACHIEVEMENT_CATEGORIES.length}</strong>
-          <span>Categorías</span>
+          <span data-i18n="p.1kqwsq3">Categorías</span>
         </div>
         <div class="lg-kpi">
           <strong>{totalXp.toLocaleString("es-ES")}</strong>
@@ -57,8 +57,8 @@ const totalXp = ALL_ACHIEVEMENTS.reduce((s, a) => s + a.points, 0);
     </header>
 
     <!-- Leaderboard strip -->
-    <section class="lg-leaders" aria-label="Ranking de logros del equipo">
-      <span class="lg-leaders__k">Ranking de Trofeos MMT</span>
+    <section data-i18n-aria="p.zbntbq" class="lg-leaders" aria-label="Ranking de logros del equipo">
+      <span data-i18n="p.1aquvm0" class="lg-leaders__k">Ranking de Trofeos MMT</span>
       <div class="lg-leaders__grid">
         {rosterStats
           .slice()
@@ -78,7 +78,7 @@ const totalXp = ALL_ACHIEVEMENTS.reduce((s, a) => s + a.points, 0);
 
     <!-- Filters -->
     <div class="lg-toolbar">
-      <div class="lg-cats" role="tablist" aria-label="Categorías de logros">
+      <div data-i18n-aria="p.1kjipm2" class="lg-cats" role="tablist" aria-label="Categorías de logros">
         <button type="button" class="lg-pill is-active" data-lcat="all">Todos ({ALL_ACHIEVEMENTS.length})</button>
         {ACHIEVEMENT_CATEGORIES.map((c) => (
           <button type="button" class="lg-pill" data-lcat={c.id}>{c.label}</button>
@@ -86,14 +86,14 @@ const totalXp = ALL_ACHIEVEMENTS.reduce((s, a) => s + a.points, 0);
       </div>
       <div class="lg-subbar">
         <div class="lg-tiers">
-          <button type="button" class="lg-tpill is-active" data-ltier="all">Todas las rarezas</button>
+          <button data-i18n="p.1kp6jo8" type="button" class="lg-tpill is-active" data-ltier="all">Todas las rarezas</button>
           {(["mythic", "platinum", "gold", "silver", "bronze"] as const).map((t) => (
             <button type="button" class={`lg-tpill lg-tpill--${t}`} data-ltier={t}>{TIER_META[t].label}</button>
           ))}
         </div>
         <label class="lg-search">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-          <input type="search" id="lgSearch" placeholder="Buscar logro, circuito, coche..." />
+          <input data-i18n-placeholder="p.eyjb5a" type="search" id="lgSearch" placeholder="Buscar logro, circuito, coche..." />
         </label>
       </div>
     </div>
@@ -125,7 +125,7 @@ const totalXp = ALL_ACHIEVEMENTS.reduce((s, a) => s + a.points, 0);
               <p class="lg-card__desc">{a.desc}</p>
               <div class="lg-card__foot">
                 <span data-lock-lbl>{count > 0 ? `${count}/${totalDrivers} pilotos (${rate}%)` : "🔒 Bloqueado"}</span>
-                <span class="lg-card__go">Ver detalle →</span>
+                <span data-i18n="p.1l22nfj" class="lg-card__go">Ver detalle →</span>
               </div>
             </div>
           </a>

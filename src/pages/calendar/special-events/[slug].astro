@@ -152,7 +152,7 @@ const setupUrl = `/garage/?${setupParams.toString()}`;
 >
   <section class="r-section sed-page" aria-labelledby="sedTitle">
     <div class="r-wrap">
-      <nav class="sed-crumb" aria-label="Ruta">
+      <nav data-i18n-aria="p.yk2cgx" class="sed-crumb" aria-label="Ruta">
         <a href={ROUTES.calendarSpecialEvents}>← Special Events {event.year}</a>
         <span>/</span>
         <span>{event.title}</span>
@@ -173,8 +173,8 @@ const setupUrl = `/garage/?${setupParams.toString()}`;
           <p class="sed-date">{event.dateLabel} · {event.track}</p>
           <p class="sed-desc">{event.description}</p>
 
-          <div class="sed-cd" role="timer" aria-label="Cuenta atrás">
-            <div class="sed-cd-box"><span id="cdD">--</span><small>Días</small></div>
+          <div data-i18n-aria="p.l0kvwg" class="sed-cd" role="timer" aria-label="Cuenta atrás">
+            <div class="sed-cd-box"><span id="cdD">--</span><small data-i18n="p.yjucmi">Días</small></div>
             <div class="sed-cd-sep">:</div>
             <div class="sed-cd-box"><span id="cdH">--</span><small>Horas</small></div>
             <div class="sed-cd-sep">:</div>
@@ -184,9 +184,9 @@ const setupUrl = `/garage/?${setupParams.toString()}`;
           </div>
 
           <div class="sed-actions">
-            <a href={setupUrl} class="sed-btn sed-btn--primary">Setups .STO para este evento →</a>
+            <a data-i18n="p.e1acv9" href={setupUrl} class="sed-btn sed-btn--primary">Setups .STO para este evento →</a>
             <button type="button" id="sedShareBtn" class="sed-btn" data-share-title={`${event.title} ${event.year} · iRacing`} data-share-text={`${event.title} (${event.dateLabel}) en ${event.track} · ${event.duration}`}>Compartir</button>
-            <a href="https://discord.gg/ehX6B8JUtE" target="_blank" rel="noreferrer noopener" class="sed-btn">Apuntarme en Discord</a>
+            <a data-i18n="p.1v9yeod" href="https://discord.gg/ehX6B8JUtE" target="_blank" rel="noreferrer noopener" class="sed-btn">Apuntarme en Discord</a>
             <a href="https://www.iracing.com/special-events/" target="_blank" rel="noreferrer noopener" class="sed-btn">Web oficial iRacing ↗</a>
           </div>
         </div>
@@ -194,14 +194,14 @@ const setupUrl = `/garage/?${setupParams.toString()}`;
 
       <div class="sed-layout">
         <section class="sed-panel">
-          <h2 class="sed-h2">Información del Evento</h2>
+          <h2 data-i18n="p.13qolg" class="sed-h2">Información del Evento</h2>
           <dl class="sed-specs">
             <div><dt>Fechas oficiales</dt><dd>{event.dateLabel}</dd></div>
-            <div><dt>Circuito</dt><dd>{event.track}</dd></div>
-            <div><dt>Duración / Formato</dt><dd>{event.duration}</dd></div>
-            <div><dt>Coches elegibles</dt><dd>{event.cars}</dd></div>
-            <div><dt>Licencia mínima</dt><dd>{event.license}</dd></div>
-            <div><dt>Tamaño de equipo</dt><dd>{event.teamSize}</dd></div>
+            <div><dt data-i18n="p.1vwog7b">Circuito</dt><dd>{event.track}</dd></div>
+            <div><dt data-i18n="p.1jn7c91">Duración / Formato</dt><dd>{event.duration}</dd></div>
+            <div><dt data-i18n="p.15ibo5i">Coches elegibles</dt><dd>{event.cars}</dd></div>
+            <div><dt data-i18n="p.g2cu8s">Licencia mínima</dt><dd>{event.license}</dd></div>
+            <div><dt data-i18n="p.17u1z1g">Tamaño de equipo</dt><dd>{event.teamSize}</dd></div>
             <div><dt>Franjas horarias (UTC)</dt><dd>{event.timeSlots}</dd></div>
           </dl>
         </section>
@@ -219,7 +219,7 @@ const setupUrl = `/garage/?${setupParams.toString()}`;
       <section class="sed-more">
         <div class="sed-more__head">
           <h2 class="sed-h2">Otros Special Events {event.year}</h2>
-          <a href={ROUTES.calendarSpecialEvents} class="sed-link">Ver todos →</a>
+          <a data-i18n="p.19i4pnx" href={ROUTES.calendarSpecialEvents} class="sed-link">Ver todos →</a>
         </div>
         <div class="sed-more__grid">
           {others.map((o) => (

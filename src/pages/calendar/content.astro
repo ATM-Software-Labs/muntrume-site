@@ -175,7 +175,7 @@ const catOrder = ["SPORTS CAR", "FORMULA CAR", "OVAL", "DIRT OVAL", "DIRT ROAD"]
           <button data-i18n="p.3rvtnq" type="button" class="mc-pill is-active" data-status="ALL">Todos</button>
           <button type="button" class="mc-pill" data-status="OWNED">✓ Tengo</button>
           <button type="button" class="mc-pill" data-status="MISSING">○ Me faltan</button>
-          <button type="button" class="mc-pill" data-status="PAID">$ De pago</button>
+          <button data-i18n="p.grh121" type="button" class="mc-pill" data-status="PAID">$ De pago</button>
           <button data-i18n="p.16jpzrz" type="button" class="mc-pill" data-status="FREE">Gratis</button>
         </div>
 
@@ -204,7 +204,7 @@ const catOrder = ["SPORTS CAR", "FORMULA CAR", "OVAL", "DIRT OVAL", "DIRT ROAD"]
           data-search={`${car.name} ${car.cats.join(" ")} ${car.seriesSample.join(" ")}`.toLowerCase()}
         >
           <div class="mc-card__top">
-            <span class="mc-kind-tag">🏎 COCHE</span>
+            <span data-i18n="p.1940x2p" class="mc-kind-tag">🏎 COCHE</span>
             <span class:list={["mc-price", car.isFree && "mc-price--free"]}>
               {car.isFree ? "BASE GRATIS" : "$11.95"}
             </span>
@@ -248,7 +248,7 @@ const catOrder = ["SPORTS CAR", "FORMULA CAR", "OVAL", "DIRT OVAL", "DIRT ROAD"]
           hidden
         >
           <div class="mc-card__top">
-            <span class="mc-kind-tag mc-kind-tag--track">🏁 CIRCUITO</span>
+            <span data-i18n="p.1i1u79g" class="mc-kind-tag mc-kind-tag--track">🏁 CIRCUITO</span>
             <span class:list={["mc-price", trk.isFree && "mc-price--free"]}>
               {trk.isFree ? "BASE GRATIS" : "$14.95"}
             </span>

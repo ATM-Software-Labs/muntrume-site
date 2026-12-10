@@ -22,7 +22,7 @@ const pageDescription =
             <a href={ROUTES.home} class="text-[var(--r-muted)] hover:text-[var(--r-accent)]">&larr; Volver al inicio</a>
             <a href={ROUTES.gallery} class="text-[var(--r-accent)] hover:underline">Galería completa &rarr;</a>
           </div>
-          <h1 class="text-3xl sm:text-4xl font-extrabold text-[var(--r-text)] font-display tracking-tight">
+          <h1 data-i18n="p.166dey0" class="text-3xl sm:text-4xl font-extrabold text-[var(--r-text)] font-display tracking-tight">
             Álbumes oficiales del Paddock
           </h1>
           <p id="albumsCountLabel" class="text-xs sm:text-sm text-[var(--r-muted)] font-mono">
@@ -31,16 +31,16 @@ const pageDescription =
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <input
+          <input data-i18n-placeholder="p.gvcsze"
             type="search"
             id="albumSearchInput"
             placeholder="Buscar coche o marca (Lamborghini, Ferrari, Formula, NASCAR…)"
             class="h-10 w-full sm:w-72 rounded-xl border border-[var(--r-line)] bg-[var(--r-surface)] px-3 text-xs font-mono text-[var(--r-text)]"
           />
           <select id="albumClassFilter" class="h-10 w-full sm:w-auto rounded-xl border border-[var(--r-line)] bg-[var(--r-surface)] px-3 text-xs font-mono text-[var(--r-text)]">
-            <option value="ALL">Todas las categorías</option>
+            <option data-i18n="p.1cfgq86" value="ALL">Todas las categorías</option>
           </select>
-          <a
+          <a data-i18n="p.vvshy6"
             href={withHash(ROUTES.wallpapers, "albums")}
             class="h-10 w-full sm:w-auto justify-center inline-flex items-center px-3.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-[var(--r-accent)] text-xs font-mono font-bold transition"
           >

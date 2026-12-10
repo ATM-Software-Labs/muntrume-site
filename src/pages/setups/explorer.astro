@@ -34,31 +34,31 @@ const TEAM_SETUPS: StaticSetupCard[] = [
   <main style="max-width:1180px;margin:0 auto;padding:28px 18px 60px;">
     <header style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:18px;">
       <div>
-        <span class="mmt-pill is-active" style="display:inline-block;padding:3px 10px;font-size:11px;font-weight:700;margin-bottom:8px;">CATÁLOGO ESTÁTICO · 0 CUOTA WORKERS/D1</span>
-        <h1 style="margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em;">Explorador y Comparador de Setups</h1>
-        <p style="margin:6px 0 0;color:#94a3b8;font-size:13.5px;">Filtra por coche, circuito, condiciones y sesión, y compara dos configuraciones lado a lado con notas de #16 Alberto, #1 Mateo y #22 Eduardo.</p>
+        <span data-i18n="p.eg9j8f" class="mmt-pill is-active" style="display:inline-block;padding:3px 10px;font-size:11px;font-weight:700;margin-bottom:8px;">CATÁLOGO ESTÁTICO · 0 CUOTA WORKERS/D1</span>
+        <h1 data-i18n="p.j6y5ub" style="margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em;">Explorador y Comparador de Setups</h1>
+        <p data-i18n="p.1pfiehz" style="margin:6px 0 0;color:#94a3b8;font-size:13.5px;">Filtra por coche, circuito, condiciones y sesión, y compara dos configuraciones lado a lado con notas de #16 Alberto, #1 Mateo y #22 Eduardo.</p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <a href={ROUTES.garage} class="r-btn r-btn--ghost">Volver al Garage</a>
-        <a href={ROUTES.overlay} class="r-btn r-btn--primary">Abrir Overlay HUD</a>
+        <a data-i18n="p.11r69vb" href={ROUTES.garage} class="r-btn r-btn--ghost">Volver al Garage</a>
+        <a data-i18n="p.xw2ttk" href={ROUTES.overlay} class="r-btn r-btn--primary">Abrir Overlay HUD</a>
       </div>
     </header>
 
     <section class="mmt-card" style="padding:12px;margin-bottom:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">
-      <input id="expSearch" type="search" placeholder="Buscar coche o circuito..." style="padding:7px 10px;border-radius:8px;border:1px solid var(--mmt-border);background:#06080d;color:#f8fafc;font-size:12px;" />
+      <input data-i18n-placeholder="p.1tvs72a" id="expSearch" type="search" placeholder="Buscar coche o circuito..." style="padding:7px 10px;border-radius:8px;border:1px solid var(--mmt-border);background:#06080d;color:#f8fafc;font-size:12px;" />
       <select id="expCond" style="padding:7px 10px;border-radius:8px;border:1px solid var(--mmt-border);background:#06080d;color:#f8fafc;font-size:12px;">
-        <option value="">Condición: Todas</option>
+        <option data-i18n="p.osaor8" value="">Condición: Todas</option>
         <option value="Seco">Seco</option>
         <option value="Mojado">Mojado</option>
       </select>
       <select id="expSession" style="padding:7px 10px;border-radius:8px;border:1px solid var(--mmt-border);background:#06080d;color:#f8fafc;font-size:12px;">
-        <option value="">Sesión: Todas</option>
+        <option data-i18n="p.1qmnnzj" value="">Sesión: Todas</option>
         <option value="Qualy">Qualy</option>
         <option value="Race">Race</option>
         <option value="Endurance">Endurance</option>
       </select>
       <select id="expRegion" style="padding:7px 10px;border-radius:8px;border:1px solid var(--mmt-border);background:#06080d;color:#f8fafc;font-size:12px;">
-        <option value="">Nodo: Todos</option>
+        <option data-i18n="p.95vtk" value="">Nodo: Todos</option>
         <option value="EU">EU Priority</option>
         <option value="Global">Global</option>
       </select>
@@ -66,7 +66,7 @@ const TEAM_SETUPS: StaticSetupCard[] = [
 
     <section id="expCompareBox" class="mmt-card" style="padding:14px;margin-bottom:16px;display:none;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <strong style="font-size:13px;color:#34d399;">Comparación lado a lado (2 setups seleccionados)</strong>
+        <strong data-i18n="p.acfix" style="font-size:13px;color:#34d399;">Comparación lado a lado (2 setups seleccionados)</strong>
         <button type="button" id="expClearCompare" class="mmt-pill" style="padding:3px 10px;font-size:11px;cursor:pointer;">Limpiar selección</button>
       </div>
       <div id="expCompareGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;"></div>
@@ -99,7 +99,7 @@ const TEAM_SETUPS: StaticSetupCard[] = [
           <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px;border-top:1px solid var(--mmt-border);">
             <code style="font-size:10.5px;color:#34d399;">{s.filename}</code>
             <span style="display:flex;gap:6px;">
-              <button type="button" class="mmt-pill" data-copy-url={`https://muntru.me/setups/explorer/#setup-${s.id}`} title="Copiar enlace directo a este setup" style="padding:4px 10px;font-size:11px;cursor:pointer;">Copiar enlace</button>
+              <button data-i18n-title="p.vdn57c" data-i18n="p.ola4az" type="button" class="mmt-pill" data-copy-url={`https://muntru.me/setups/explorer/#setup-${s.id}`} title="Copiar enlace directo a este setup" style="padding:4px 10px;font-size:11px;cursor:pointer;">Copiar enlace</button>
               <button type="button" class="mmt-pill exp-compare-btn" data-id={s.id} style="padding:4px 10px;font-size:11px;cursor:pointer;">Comparar</button>
             </span>
           </div>
@@ -107,8 +107,8 @@ const TEAM_SETUPS: StaticSetupCard[] = [
       ))}
     </section>
     <div id="expEmpty" class="mmt-empty" hidden role="status">
-      <strong>Ningún setup coincide con los filtros</strong>
-      <span>Cambia la condición, la sesión o el nodo, o borra la búsqueda.</span>
+      <strong data-i18n="p.1aab8hl">Ningún setup coincide con los filtros</strong>
+      <span data-i18n="p.108wlf6">Cambia la condición, la sesión o el nodo, o borra la búsqueda.</span>
       <button type="button" id="expClearFilters">Limpiar filtros</button>
     </div>
   </main>

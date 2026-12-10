@@ -10,19 +10,19 @@ const canonical = "https://support.muntru.me/requests";
 
 <Layout title={title} description={description} canonical={canonical} noindex={true}>
   <main class="sup-page">
-    <nav class="sup-subnav" aria-label="Navegación de Soporte">
+    <nav data-i18n-aria="p.a4jvbt" class="sup-subnav" aria-label="Navegación de Soporte">
       <div class="sup-subnav-inner">
         <div class="sup-crumbs">
           <a href="https://support.muntru.me/">Muntrume Support</a>
           <span>›</span>
-          <a href="https://support.muntru.me/requests">Mis solicitudes</a>
+          <a data-i18n="p.hqz506" href="https://support.muntru.me/requests">Mis solicitudes</a>
           <span>›</span>
           <span id="sup-crumb-id">#MMT</span>
         </div>
         <div class="sup-subnav-links">
-          <a href="https://support.muntru.me/">Centro de Ayuda</a>
-          <a href="https://support.muntru.me/requests/new">Enviar una solicitud</a>
-          <a href="https://support.muntru.me/requests" class="is-active">Mis solicitudes</a>
+          <a data-i18n="p.1b2o73h" href="https://support.muntru.me/">Centro de Ayuda</a>
+          <a data-i18n="p.1vt0f7i" href="https://support.muntru.me/requests/new">Enviar una solicitud</a>
+          <a data-i18n="p.hqz506" href="https://support.muntru.me/requests" class="is-active">Mis solicitudes</a>
         </div>
       </div>
     </nav>
@@ -31,7 +31,7 @@ const canonical = "https://support.muntru.me/requests";
       <div class="sup-wrap">
         <div class="sup-card">
           <div id="sup-tk-anon" class="sup-anon-box" hidden>
-            <p>Inicia sesión con tu cuenta de Muntrume para ver y responder a esta solicitud.</p>
+            <p data-i18n="p.6bg3dq">Inicia sesión con tu cuenta de Muntrume para ver y responder a esta solicitud.</p>
             <a id="sup-tk-login-btn" href={withQuery(ROUTES.login, { "next": "https://support.muntru.me/requests" })} class="sup-btn sup-btn-primary">Iniciar sesión</a>
           </div>
 
@@ -47,7 +47,7 @@ const canonical = "https://support.muntru.me/requests";
                 <div class="sup-reply-row">
                   <div class="sup-avatar" id="sup-reply-avatar" aria-hidden="true">U</div>
                   <div class="sup-reply-fields">
-                    <textarea id="sup-reply-text" rows="3" maxlength="4000" placeholder="Añadir a la conversación..."></textarea>
+                    <textarea data-i18n-placeholder="p.19nu7gd" id="sup-reply-text" rows="3" maxlength="4000" placeholder="Añadir a la conversación..."></textarea>
                     <div class="sup-reply-bar">
                       <label class="sup-file-chip">
                         <span>📎 Adjuntar archivo</span>
@@ -66,21 +66,21 @@ const canonical = "https://support.muntru.me/requests";
               <dl class="sup-meta-list">
                 <div class="sup-meta-row"><dt>Solicitante</dt><dd id="sup-meta-requester">—</dd></div>
                 <div class="sup-meta-row"><dt>Creado</dt><dd id="sup-meta-created">—</dd></div>
-                <div class="sup-meta-row"><dt>Última actividad</dt><dd id="sup-meta-updated">—</dd></div>
+                <div class="sup-meta-row"><dt data-i18n="p.1byfjvj">Última actividad</dt><dd id="sup-meta-updated">—</dd></div>
               </dl>
 
               <hr class="sup-meta-hr" />
 
               <dl class="sup-meta-list">
                 <div class="sup-meta-row"><dt>ID</dt><dd><code id="sup-meta-id">#MMT</code></dd></div>
-                <div class="sup-meta-row"><dt>Estado</dt><dd id="sup-meta-status"></dd></div>
-                <div class="sup-meta-row"><dt>Departamento</dt><dd id="sup-meta-inbox">—</dd></div>
-                <div class="sup-meta-row"><dt>Categoría</dt><dd id="sup-meta-cat">—</dd></div>
+                <div class="sup-meta-row"><dt data-i18n="p.1d62xhh">Estado</dt><dd id="sup-meta-status"></dd></div>
+                <div class="sup-meta-row"><dt data-i18n="p.1q0s8h5">Departamento</dt><dd id="sup-meta-inbox">—</dd></div>
+                <div class="sup-meta-row"><dt data-i18n="p.1jj42d4">Categoría</dt><dd id="sup-meta-cat">—</dd></div>
               </dl>
 
               <div id="sup-meta-tech-wrap" class="sup-meta-att" hidden>
                 <hr class="sup-meta-hr" />
-                <div class="sup-meta-att-title">Contexto técnico</div>
+                <div data-i18n="p.1qymt42" class="sup-meta-att-title">Contexto técnico</div>
                 <dl class="sup-meta-list" id="sup-meta-tech-list"></dl>
               </div>
 
@@ -91,11 +91,11 @@ const canonical = "https://support.muntru.me/requests";
               </div>
 
               <div id="sup-staff-status-wrap" class="sup-meta-actions" hidden>
-                <label for="sup-staff-status-sel" style="display:block;font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--r-muted);margin-bottom:6px;">Estado (Técnico)</label>
+                <label data-i18n="p.xh1zxb" for="sup-staff-status-sel" style="display:block;font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--r-muted);margin-bottom:6px;">Estado (Técnico)</label>
                 <select id="sup-staff-status-sel" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--r-line);background:var(--r-bg);color:var(--r-text);font-size:.86rem;">
-                  <option value="open">Abierto</option>
-                  <option value="in_progress">En curso</option>
-                  <option value="solved">Resuelto</option>
+                  <option data-i18n="p.y9x2ff" value="open">Abierto</option>
+                  <option data-i18n="p.13n2skk" value="in_progress">En curso</option>
+                  <option data-i18n="p.17cuyl4" value="solved">Resuelto</option>
                 </select>
               </div>
 

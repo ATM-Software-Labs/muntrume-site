@@ -30,7 +30,7 @@ const apiHref = `/api/skins/${slug}.json`;
 <Layout title={title} description={description} canonical={canonical}>
   <main class="r-wrap py-10 sm:py-14">
     <nav class="text-xs font-mono text-[var(--r-muted)] mb-4 flex flex-wrap gap-2">
-      <a href={ROUTES.home} class="hover:text-[var(--r-accent)]">Inicio</a>
+      <a data-i18n="p.1fnin7k" href={ROUTES.home} class="hover:text-[var(--r-accent)]">Inicio</a>
       <span>/</span>
       <a href={ROUTES.skins} class="hover:text-[var(--r-accent)]">Skins Studio</a>
       <span>/</span>
@@ -50,13 +50,13 @@ const apiHref = `/api/skins/${slug}.json`;
           Abre este coche directamente en Skins Studio para editar pintura UV 2D/3D PBR, capas locales <code>.TGA / .PNG / .PSD</code> y Spec Map RGB 100 % en local.
         </p>
         <div class="flex flex-wrap gap-3 pt-2">
-          <a href={studioHref} class="px-5 py-2.5 rounded-xl bg-[var(--r-accent)] text-[var(--r-accent-ink,#04130d)] font-bold text-sm hover:opacity-90 transition">
+          <a data-i18n="p.6vwrzc" href={studioHref} class="px-5 py-2.5 rounded-xl bg-[var(--r-accent)] text-[var(--r-accent-ink,#04130d)] font-bold text-sm hover:opacity-90 transition">
             Abrir en Skins Studio
           </a>
-          <button type="button" class="px-4 py-2.5 rounded-xl border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-text)] text-sm font-semibold hover:border-[var(--r-accent)] cursor-pointer transition" data-copy-url={canonical}>
+          <button data-i18n="p.s0tfyt" type="button" class="px-4 py-2.5 rounded-xl border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-text)] text-sm font-semibold hover:border-[var(--r-accent)] cursor-pointer transition" data-copy-url={canonical}>
             Copiar enlace directo
           </button>
-          <a href={apiHref} target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-muted)] text-sm font-mono hover:text-[var(--r-accent)] transition">
+          <a data-i18n="p.1hwcyna" href={apiHref} target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-muted)] text-sm font-mono hover:text-[var(--r-accent)] transition">
             Ver JSON API
           </a>
         </div>

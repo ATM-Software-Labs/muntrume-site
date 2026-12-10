@@ -13,24 +13,24 @@ import Layout from "../layouts/Layout.astro";
     <div style="border-radius:16px;border:1px solid var(--r-line);background:var(--r-surface);padding:28px;box-shadow:0 16px 40px rgba(0,0,0,0.22);display:grid;gap:18px;">
       <a href={ROUTES.gallery} class="text-xs font-mono text-[var(--r-accent)] hover:underline">&larr; Volver a la galería</a>
       <div>
-        <span class="text-[10.5px] font-mono uppercase tracking-widest text-rose-500">Derechos de Autor · Takedown</span>
-        <h1 class="text-2xl font-extrabold font-display text-[var(--r-text)] mt-1">Solicitar retirada de imagen</h1>
+        <span data-i18n="p.1e5xbtm" class="text-[10.5px] font-mono uppercase tracking-widest text-rose-500">Derechos de Autor · Takedown</span>
+        <h1 data-i18n="p.1w59z9x" class="text-2xl font-extrabold font-display text-[var(--r-text)] mt-1">Solicitar retirada de imagen</h1>
       </div>
       <form id="riForm" class="space-y-3 text-xs">
         <div>
-          <label class="block font-mono text-[11px] text-[var(--r-muted)] mb-1">ID de la captura *</label>
+          <label data-i18n="p.1rn6m02" class="block font-mono text-[11px] text-[var(--r-muted)] mb-1">ID de la captura *</label>
           <input type="text" id="riId" name="id" required class="w-full rounded-xl border border-[var(--r-line)] bg-[var(--r-bg-2)] px-3 py-2 text-[var(--r-text)] font-mono" />
         </div>
         <div>
-          <label class="block font-mono text-[11px] text-[var(--r-muted)] mb-1">Nombre o @usuario del autor *</label>
+          <label data-i18n="p.1be6sy1" class="block font-mono text-[11px] text-[var(--r-muted)] mb-1">Nombre o @usuario del autor *</label>
           <input type="text" name="authorName" required maxlength="80" placeholder="Ej. @tu_usuario" class="w-full rounded-xl border border-[var(--r-line)] bg-[var(--r-bg-2)] px-3 py-2 text-[var(--r-text)]" />
         </div>
         <div>
-          <label class="block font-mono text-[11px] text-[var(--r-muted)] mb-1">Correo electrónico de contacto *</label>
-          <input type="email" name="email" required maxlength="120" placeholder="tu@correo.com" class="w-full rounded-xl border border-[var(--r-line)] bg-[var(--r-bg-2)] px-3 py-2 text-[var(--r-text)]" />
+          <label data-i18n="p.1dha52w" class="block font-mono text-[11px] text-[var(--r-muted)] mb-1">Correo electrónico de contacto *</label>
+          <input data-i18n-placeholder="p.17i4nr9" type="email" name="email" required maxlength="120" placeholder="tu@correo.com" class="w-full rounded-xl border border-[var(--r-line)] bg-[var(--r-bg-2)] px-3 py-2 text-[var(--r-text)]" />
         </div>
         <div>
-          <label class="block font-mono text-[11px] text-[var(--r-muted)] mb-1">Enlace a la publicación original (opcional)</label>
+          <label data-i18n="p.1uy1c4j" class="block font-mono text-[11px] text-[var(--r-muted)] mb-1">Enlace a la publicación original (opcional)</label>
           <input type="url" name="originalUrl" maxlength="250" placeholder="https://..." class="w-full rounded-xl border border-[var(--r-line)] bg-[var(--r-bg-2)] px-3 py-2 text-[var(--r-text)]" />
         </div>
         <div>
@@ -39,7 +39,7 @@ import Layout from "../layouts/Layout.astro";
         </div>
         <label class="flex items-start gap-2.5 text-[11px] text-[var(--r-muted)] cursor-pointer">
           <input type="checkbox" required style="width:16px;height:16px;min-width:16px;margin-top:2px;accent-color:#f43f5e;appearance:auto;-webkit-appearance:checkbox;" />
-          <span>Declaro bajo mi responsabilidad que soy el autor o titular de derechos de esta captura.</span>
+          <span data-i18n="p.wubh0l">Declaro bajo mi responsabilidad que soy el autor o titular de derechos de esta captura.</span>
         </label>
         <p id="riStatus" class="text-xs font-mono hidden"></p>
         <button type="submit" id="riSubmit" class="w-full py-2.5 rounded-xl bg-rose-500 text-white font-bold hover:bg-rose-400 transition cursor-pointer">

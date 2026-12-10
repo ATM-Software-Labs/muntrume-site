@@ -34,7 +34,7 @@ const RECIPIENTS = [
         <a href={ROUTES.privacy} data-i18n="footer.privacy">Privacidad</a>
         <a href={ROUTES.cookies} data-i18n="footer.cookies">Cookies</a>
         <a href={ROUTES.contact} aria-current="page" data-i18n="footer.contact">Contacto</a>
-        <a href="https://support.muntru.me/requests/new">Centro de Soporte ↗</a>
+        <a data-i18n="p.12n4ipo" href="https://support.muntru.me/requests/new">Centro de Soporte ↗</a>
       </nav>
 
       <div class="ct-layout">
@@ -54,23 +54,23 @@ const RECIPIENTS = [
             <div class="ct-grid-2">
               <div class="ct-field">
                 <label for="ct-name">Tu nombre <span class="req">*</span></label>
-                <input id="ct-name" name="name" type="text" required minlength="2" maxlength="100" placeholder="Nombre o piloto" autocomplete="name" />
+                <input data-i18n-placeholder="p.g4oq0e" id="ct-name" name="name" type="text" required minlength="2" maxlength="100" placeholder="Nombre o piloto" autocomplete="name" />
               </div>
               <div class="ct-field">
                 <label for="ct-email">Tu correo electrónico <span class="req">*</span></label>
-                <input id="ct-email" name="email" type="email" required maxlength="254" placeholder="tu@correo.com" autocomplete="email" />
+                <input data-i18n-placeholder="p.17i4nr9" id="ct-email" name="email" type="email" required maxlength="254" placeholder="tu@correo.com" autocomplete="email" />
               </div>
             </div>
 
             <div class="ct-field">
               <label for="ct-subject">Asunto <span class="req">*</span></label>
-              <input id="ct-subject" name="subject" type="text" required minlength="3" maxlength="150" placeholder="Resumen breve de tu consulta o incidencia" />
+              <input data-i18n-placeholder="p.16bt5e1" id="ct-subject" name="subject" type="text" required minlength="3" maxlength="150" placeholder="Resumen breve de tu consulta o incidencia" />
             </div>
 
             <div class="ct-field">
               <label for="ct-message">Mensaje completo <span class="req">*</span></label>
-              <textarea id="ct-message" name="message" rows="6" required minlength="15" maxlength="5000" placeholder="Explícanos todos los detalles..."></textarea>
-              <span class="ct-hint">Recibirás una confirmación en tu correo con el resumen completo y número de referencia.</span>
+              <textarea data-i18n-placeholder="p.1pqu1ou" id="ct-message" name="message" rows="6" required minlength="15" maxlength="5000" placeholder="Explícanos todos los detalles..."></textarea>
+              <span data-i18n="p.16n6or5" class="ct-hint">Recibirás una confirmación en tu correo con el resumen completo y número de referencia.</span>
             </div>
 
             <div id="ct-err" class="ct-alert ct-alert-err" role="alert" hidden></div>
@@ -95,9 +95,9 @@ const RECIPIENTS = [
             ))}
           </ul>
           <div class="ct-support-callout">
-            <strong>¿Incidencia técnica con seguimiento?</strong>
-            <p>Abre un ticket con historial y adjuntos en nuestro Centro de Soporte.</p>
-            <a href="https://support.muntru.me/requests/new" class="ct-callout-link">Abrir ticket de soporte →</a>
+            <strong data-i18n="p.n7bz9q">¿Incidencia técnica con seguimiento?</strong>
+            <p data-i18n="p.r13odj">Abre un ticket con historial y adjuntos en nuestro Centro de Soporte.</p>
+            <a data-i18n="p.597pb4" href="https://support.muntru.me/requests/new" class="ct-callout-link">Abrir ticket de soporte →</a>
           </div>
         </aside>
       </div>

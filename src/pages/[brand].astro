@@ -110,7 +110,7 @@ const brandSchema = {
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <a href={withHash(ROUTES.paddock, "fleet")} class="r-btn r-btn--ghost">
+        <a data-i18n="p.1yx4q0a" href={withHash(ROUTES.paddock, "fleet")} class="r-btn r-btn--ghost">
           ← Volver al catálogo
         </a>
         <a href={linkTo.garage({ q: brandName })} class="r-btn r-btn--primary">
@@ -127,7 +127,7 @@ const brandSchema = {
             <span class="text-[11px] font-mono uppercase tracking-widest text-[var(--r-accent)]">Galería Oficial &amp; Pista</span>
             <h2 class="r-h3">Competición y acción en pista · {brandName}</h2>
           </div>
-          <span class="text-xs font-mono text-[var(--r-muted)]">
+          <span data-i18n="p.1r3se2k" class="text-xs font-mono text-[var(--r-muted)]">
             Carrusel interactivo HD · Haz clic en cualquier foto para ampliarla
           </span>
         </div>
@@ -180,7 +180,7 @@ const brandSchema = {
                 <h2 class="text-base font-bold text-[var(--r-text)] font-display leading-snug truncate" title={`${car.brand} ${car.model}`}>
                   {car.brand} {car.model}
                 </h2>
-                <button
+                <button data-i18n-title="p.grfmij"
                   type="button"
                   data-like-btn
                   data-like-id={`car:${car.carFolder}`}
@@ -199,7 +199,7 @@ const brandSchema = {
           </div>
 
           <div class="px-4 pb-4 space-y-2">
-            <a
+            <a data-i18n="p.ajm76z"
               href={linkTo.garage({ car: car.carFolder })}
               class="block w-full py-2 px-3 rounded-xl bg-[var(--r-accent)]/15 hover:bg-[var(--r-accent)]/25 border border-[var(--r-accent)]/50 text-xs font-mono font-bold text-[var(--r-accent)] text-center transition"
             >
@@ -249,7 +249,7 @@ const brandSchema = {
       </div>
     </section>
 
-    <p class="text-[11px] font-mono text-[var(--r-muted)]">
+    <p data-i18n="p.1ng1lkb" class="text-[11px] font-mono text-[var(--r-muted)]">
       Fair Use: Marcas y nombres de vehículos mostrados con fines identificativos y de compatibilidad con iRacing. Manuales y foros oficiales alojados en iRacing.com.
     </p>
   </main>

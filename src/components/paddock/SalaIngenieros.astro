@@ -9,20 +9,20 @@ const next = encodeURIComponent("/paddock/sala/");
 <section class="sala" id="sala" aria-labelledby="salaTitle" data-no-i18n>
   <header class="sala__head">
     <div>
-      <p class="sala__kicker">Área privada</p>
+      <p data-i18n="p.1a2dy9x" class="sala__kicker">Área privada</p>
       <h2 id="salaTitle">Sala de ingenieros</h2>
     </div>
     <p id="paddockLive" class="paddock-live" data-state="off" role="status">sin conexión en vivo</p>
   </header>
 
-  <nav class="sala__quick" aria-label="Accesos rápidos">
+  <nav data-i18n-aria="p.1oy977c" class="sala__quick" aria-label="Accesos rápidos">
     <a class="focus-ring" href={ROUTES.setupBuilder}>Setup Builder</a>
     <a class="focus-ring" href={ROUTES.garage}>Garage</a>
-    <a class="focus-ring" href={ROUTES.calendar}>Calendario</a>
+    <a data-i18n="p.xuc3h3" class="focus-ring" href={ROUTES.calendar}>Calendario</a>
   </nav>
 
   <div class="sala__team">
-    <ul class="sala__helmets" aria-label="Presencia del equipo. Pulsa un casco para filtrar por piloto">
+    <ul data-i18n-aria="p.42i95y" class="sala__helmets" aria-label="Presencia del equipo. Pulsa un casco para filtrar por piloto">
       {PILOTOS.map((pilot) => (
         <li data-presence={pilot.slug} data-online="0">
           <button
@@ -53,15 +53,15 @@ const next = encodeURIComponent("/paddock/sala/");
   </div>
 
   <div id="paddockGate" class="sala__gate">
-    <p>Esta sala es para pilotos con sesión. Los archivos .sto siguen en el Garage, detrás del inicio de sesión.</p>
-    <a class="sala__go focus-ring" href={linkTo.login("/paddock/sala/")}>Inicia sesión</a>
+    <p data-i18n="p.180k1f2">Esta sala es para pilotos con sesión. Los archivos .sto siguen en el Garage, detrás del inicio de sesión.</p>
+    <a data-i18n="p.ovqznr" class="sala__go focus-ring" href={linkTo.login("/paddock/sala/")}>Inicia sesión</a>
   </div>
 
   <div id="paddockRoom" class="sala__grid" hidden>
     <section aria-labelledby="liveSetupsTitle">
       <h3 id="liveSetupsTitle">Setups en vivo</h3>
       <ul id="paddockSetups" class="sala__feed" aria-live="polite">
-        <li data-empty><strong>Sin avisos de setup todavía</strong><span>Aparecerán aquí cuando alguien comparta un setup con la sala conectada.</span></li>
+        <li data-empty><strong data-i18n="p.1f6b8ay">Sin avisos de setup todavía</strong><span data-i18n="p.8kgreb">Aparecerán aquí cuando alguien comparta un setup con la sala conectada.</span></li>
       </ul>
     </section>
     <aside class="sala__side">
@@ -73,7 +73,7 @@ const next = encodeURIComponent("/paddock/sala/");
             <dd id="paddockServer" data-tone="off">sin conexión</dd>
           </div>
           <div>
-            <dt>Telemetría</dt>
+            <dt data-i18n="p.13icu6t">Telemetría</dt>
             <dd id="paddockTelemetry" data-tone="off">sin conexión</dd>
           </div>
         </dl>
@@ -83,10 +83,10 @@ const next = encodeURIComponent("/paddock/sala/");
       <section aria-labelledby="notasTitle" class="sala__card">
         <h3 id="notasTitle">Notas de sesión <span id="paddockNotesCount" class="sala__count"></span></h3>
         <ul id="paddockNotes" class="sala__feed sala__feed--notes" aria-live="polite"></ul>
-        <form id="paddockNoteForm" aria-label="Enviar nota a la sala">
-          <label for="paddockNoteInput">Nota para la sala (280 caracteres)</label>
+        <form data-i18n-aria="p.1fvonqj" id="paddockNoteForm" aria-label="Enviar nota a la sala">
+          <label data-i18n="p.1tppgvl" for="paddockNoteInput">Nota para la sala (280 caracteres)</label>
           <textarea id="paddockNoteInput" name="text" maxlength="280" rows="3"></textarea>
-          <button type="submit" class="sala__go focus-ring">Enviar nota</button>
+          <button data-i18n="p.ta9qbg" type="submit" class="sala__go focus-ring">Enviar nota</button>
           <p id="paddockNoteStatus" role="status"></p>
         </form>
       </section>

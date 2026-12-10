@@ -129,7 +129,7 @@ import Layout from '../layouts/Layout.astro';
         <form id="formTotp" class="ml-form" data-auth-panel="totp" novalidate>
           <label class="ml-field">
             <span data-i18n="p.hzz11x">Correo de equipo</span>
-            <input type="email" id="totpEmail" data-sync-email autocomplete="username" placeholder="piloto@muntru.me" required />
+            <input data-i18n-placeholder="p.flxaef" type="email" id="totpEmail" data-sync-email autocomplete="username" placeholder="piloto@muntru.me" required />
           </label>
           <label class="ml-field">
             <span data-i18n="p.wddx0b">Código de 6 dígitos (o recuperación XXXX-XXXX)</span>
@@ -142,13 +142,13 @@ import Layout from '../layouts/Layout.astro';
         <form id="formAppApprove" class="ml-form" data-auth-panel="app" hidden novalidate>
           <label class="ml-field">
             <span data-i18n="p.hzz11x">Correo de equipo</span>
-            <input type="email" id="appApproveEmail" data-sync-email autocomplete="email" placeholder="piloto@muntru.me" required />
+            <input data-i18n-placeholder="p.flxaef" type="email" id="appApproveEmail" data-sync-email autocomplete="email" placeholder="piloto@muntru.me" required />
           </label>
           <label class="ml-field">
             <span data-i18n="p.152tqkw">Acción</span>
             <select id="appApprovePurpose">
-              <option value="login">Iniciar sesión desde la App Móvil (1 toque)</option>
-              <option value="recovery">Recuperar cuenta y crear nueva contraseña</option>
+              <option data-i18n="p.9y3a3r" value="login">Iniciar sesión desde la App Móvil (1 toque)</option>
+              <option data-i18n="p.1ficrt0" value="recovery">Recuperar cuenta y crear nueva contraseña</option>
             </select>
           </label>
           <div id="appApproveWaitBox" hidden style="padding:14px;border-radius:12px;border:1px solid var(--r-line);background:var(--r-bg);text-align:center;display:grid;gap:10px;">
@@ -165,7 +165,7 @@ import Layout from '../layouts/Layout.astro';
         <form id="formEmailCode" class="ml-form" data-auth-panel="code" hidden novalidate>
           <label class="ml-field">
             <span data-i18n="p.hzz11x">Correo de equipo</span>
-            <input type="email" id="codeEmail" data-sync-email autocomplete="email" placeholder="piloto@muntru.me" required />
+            <input data-i18n-placeholder="p.flxaef" type="email" id="codeEmail" data-sync-email autocomplete="email" placeholder="piloto@muntru.me" required />
           </label>
           <div id="codeStepVerify" hidden>
             <label class="ml-field">
@@ -183,12 +183,12 @@ import Layout from '../layouts/Layout.astro';
         <form id="formOssOtp" class="ml-form" data-auth-panel="otp" hidden novalidate>
           <label class="ml-field">
             <span data-i18n="p.hzz11x">Correo de equipo</span>
-            <input type="email" id="otpEmail" data-sync-email autocomplete="email" placeholder="piloto@muntru.me" required />
+            <input data-i18n-placeholder="p.flxaef" type="email" id="otpEmail" data-sync-email autocomplete="email" placeholder="piloto@muntru.me" required />
           </label>
           <label class="ml-field">
             <span data-i18n="p.in6hoq">Canal Open Source configurado</span>
             <select id="otpChannel">
-              <option value="ntfy">ntfy.sh (Push móvil instantáneo)</option>
+              <option data-i18n="p.iuvub3" value="ntfy">ntfy.sh (Push móvil instantáneo)</option>
               <option value="discord">Discord DM (Bot oficial MMT)</option>
               <option value="sms_gateway">Android SMS Gateway (SMS propio)</option>
               <option value="whatsapp_oss">WhatsApp self-hosted (Evolution / WAHA)</option>
@@ -210,7 +210,7 @@ import Layout from '../layouts/Layout.astro';
         <form id="formPassword" class="ml-form" data-auth-panel="password" hidden novalidate>
           <label class="ml-field">
             <span data-i18n="p.hzz11x">Correo de equipo</span>
-            <input type="email" id="pwEmail" data-sync-email name="email" autocomplete="username webauthn" placeholder="piloto@muntru.me" required />
+            <input data-i18n-placeholder="p.flxaef" type="email" id="pwEmail" data-sync-email name="email" autocomplete="username webauthn" placeholder="piloto@muntru.me" required />
           </label>
           <label class="ml-field">
             <div class="ml-field__row">
@@ -233,7 +233,7 @@ import Layout from '../layouts/Layout.astro';
           </div>
           <p>Te enviaremos un enlace firmado desde <code>mail.muntru.me</code> para definir tu contraseña.</p>
           <div class="ml-forgot__row">
-            <input type="email" id="forgotEmail" data-sync-email placeholder="piloto@muntru.me" />
+            <input data-i18n-placeholder="p.flxaef" type="email" id="forgotEmail" data-sync-email placeholder="piloto@muntru.me" />
             <button type="button" id="btnSendForgot" class="ml-btn-mini">Enviar</button>
           </div>
         </div>
