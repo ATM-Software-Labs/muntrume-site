@@ -43,17 +43,17 @@ const aiJsonLd = {
       }
     </script>
     <!-- TEAM SECURITY GATE (Blocks models & menus for unauthenticated external visitors; Docs remain 100% public) -->
-    <div id="aiTeamGate" class="ai-team-gate" hidden role="region" aria-label="Acceso restringido al equipo Muntrume Motorsport">
+    <div data-i18n-aria="p.1yjtmcj" id="aiTeamGate" class="ai-team-gate" hidden role="region" aria-label="Acceso restringido al equipo Muntrume Motorsport">
       <div class="ai-team-gate__card">
         <div class="ai-team-gate__icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
         </div>
-        <span class="ai-team-gate__badge">ZERO-TRUST · SOLO EQUIPO MUNTRUME</span>
-        <h2>Acceso protegido a Muntrume AI Studio</h2>
+        <span data-i18n="p.1mc41bs" class="ai-team-gate__badge">ZERO-TRUST · SOLO EQUIPO MUNTRUME</span>
+        <h2 data-i18n="p.4jc3ds">Acceso protegido a Muntrume AI Studio</h2>
         <p>
           Los motores de inferencia (<strong>Muntrume 1.0 Lite, Pro y Ultra Max</strong>), las skills de ingeniería, los proyectos y el estudio de artefactos están reservados a miembros verificados de <strong>Muntrume Motorsport</strong>.
         </p>
-        <p class="ai-team-gate__sub">
+        <p data-i18n="p.1ub4w4u" class="ai-team-gate__sub">
           Si eres visitante externo, desarrollador o buscador, puedes consultar toda la documentación técnica, arquitectura y especificaciones OpenAPI de forma abierta.
         </p>
         <div class="ai-team-gate__actions">
@@ -61,7 +61,7 @@ const aiJsonLd = {
           <button type="button" id="aiGateCloseBtn" class="ai-gate-docs-btn">Seguir con Muntrume 1.0 Open (gratis)</button>
         </div>
         <div class="ai-team-gate__links">
-          <a href="https://docs.muntru.me/">Documentación</a>
+          <a data-i18n="p.8rdnki" href="https://docs.muntru.me/">Documentación</a>
           <span>·</span>
           <a href="/llms.txt">llms.txt</a>
           <span>·</span>
@@ -75,7 +75,7 @@ const aiJsonLd = {
     </div>
 
     <!-- LEFT SIDEBAR (100 % REAL OPEN-SOURCE TOOLS, ZERO EMOJIS) -->
-    <aside id="aiSide" class="ai-side" aria-label="Navegación de Muntrume AI">
+    <aside data-i18n-aria="p.etlbn8" id="aiSide" class="ai-side" aria-label="Navegación de Muntrume AI">
       <div class="ai-side__head">
         <a href={ROUTES.home} class="ai-brand">
           <span class="ai-brand__mark" aria-hidden="true">
@@ -83,31 +83,31 @@ const aiJsonLd = {
           </span>
           <span>Muntrume AI</span>
         </a>
-        <button type="button" id="aiSideClose" class="ai-ico-btn" aria-label="Ocultar barra lateral" title="Ocultar barra lateral">
+        <button data-i18n-title="p.4x14q4" data-i18n-aria="p.4x14q4" type="button" id="aiSideClose" class="ai-ico-btn" aria-label="Ocultar barra lateral" title="Ocultar barra lateral">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18"/></svg>
         </button>
       </div>
 
-      <nav class="ai-side__nav" aria-label="Herramientas">
+      <nav data-i18n-aria="p.1cfu5fs" class="ai-side__nav" aria-label="Herramientas">
         <button type="button" id="aiNewChatBtn" class="ai-side-btn ai-side-btn--primary">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-          <span>Nuevo chat</span>
+          <span data-i18n="p.rvt1si">Nuevo chat</span>
           <kbd class="ai-kbd-pill">Ctrl K</kbd>
         </button>
         <button type="button" id="aiSearchBtn" class="ai-side-btn">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-          <span>Buscar</span>
+          <span data-i18n="p.1b9kmat">Buscar</span>
         </button>
         <div id="aiSearchWrap" class="ai-search-wrap" hidden>
-          <input type="search" id="aiSearchInput" placeholder="Filtrar conversaciones…" aria-label="Buscar conversaciones" />
+          <input data-i18n-aria="p.7wi9on" data-i18n-placeholder="p.5pkd29" type="search" id="aiSearchInput" placeholder="Filtrar conversaciones…" aria-label="Buscar conversaciones" />
         </div>
         <button type="button" id="aiProjectsBtn" class="ai-side-btn">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-          <span>Proyectos</span>
+          <span data-i18n="p.4k2t1p">Proyectos</span>
         </button>
         <button type="button" id="aiArtifactsBtn" class="ai-side-btn">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-          <span>Artefactos</span>
+          <span data-i18n="p.yrzrap">Artefactos</span>
         </button>
         <button type="button" id="aiCodeModeBtn" class="ai-side-btn">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
@@ -116,15 +116,15 @@ const aiJsonLd = {
         </button>
         <button type="button" id="aiCalcBtn" class="ai-side-btn">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8.01" y2="10"/><line x1="12" y1="10" x2="12.01" y2="10"/><line x1="16" y1="10" x2="16.01" y2="10"/><line x1="8" y1="14" x2="8.01" y2="14"/><line x1="12" y1="14" x2="12.01" y2="14"/><line x1="16" y1="14" x2="16.01" y2="14"/><line x1="8" y1="18" x2="16" y2="18"/></svg>
-          <span>Calculadoras</span>
+          <span data-i18n="p.1l8fek3">Calculadoras</span>
         </button>
         <button type="button" id="aiPersonalizeBtn" class="ai-side-btn">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
-          <span>Personalización</span>
+          <span data-i18n="p.tiw1i2">Personalización</span>
         </button>
       </nav>
 
-      <div class="ai-side__label">Conversaciones</div>
+      <div data-i18n="p.caewnb" class="ai-side__label">Conversaciones</div>
       <div id="aiChatList" class="ai-chat-list"></div>
 
       <div class="ai-side__foot">
@@ -147,7 +147,7 @@ const aiJsonLd = {
 
       <div class="ai-topbar">
         <div class="ai-topbar__left">
-          <button type="button" id="aiSideToggle" class="ai-ico-btn" aria-label="Mostrar u ocultar barra lateral" title="Menú lateral">
+          <button data-i18n-title="p.77d09w" data-i18n-aria="p.bjhrd" type="button" id="aiSideToggle" class="ai-ico-btn" aria-label="Mostrar u ocultar barra lateral" title="Menú lateral">
             <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18"/></svg>
           </button>
           <span class="ai-top-pill">
@@ -157,11 +157,11 @@ const aiJsonLd = {
         </div>
 
         <div class="ai-topbar__right">
-          <button type="button" id="aiExportChatBtn" class="ai-pace-btn" title="Exportar conversación activa en Markdown (.md)">
+          <button data-i18n-title="p.16kjz1i" type="button" id="aiExportChatBtn" class="ai-pace-btn" title="Exportar conversación activa en Markdown (.md)">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <span>Exportar .md</span>
+            <span data-i18n="p.noq2qh">Exportar .md</span>
           </button>
-          <button type="button" id="aiPaceBtn" class="ai-pace-btn" title="Cambiar velocidad de lectura en vivo">
+          <button data-i18n-title="p.1z00n73" type="button" id="aiPaceBtn" class="ai-pace-btn" title="Cambiar velocidad de lectura en vivo">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
             <span id="aiPaceLabel">Ritmo: Lectura</span>
           </button>
@@ -172,9 +172,9 @@ const aiJsonLd = {
       <div id="aiFeed" class="ai-feed" hidden></div>
 
       <!-- Scroll to bottom floating pill -->
-      <button type="button" id="aiScrollDownBtn" class="ai-scroll-down" hidden aria-label="Bajar al final">
+      <button data-i18n-aria="p.1q2phgc" type="button" id="aiScrollDownBtn" class="ai-scroll-down" hidden aria-label="Bajar al final">
         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
-        <span>Seguir lectura</span>
+        <span data-i18n="p.1e1zmmc">Seguir lectura</span>
       </button>
 
       <!-- Centered Welcome + Pro Composer -->
@@ -190,12 +190,12 @@ const aiJsonLd = {
             </span>
             <h1 id="aiGreeting">¿En qué trabajamos hoy?</h1>
           </div>
-          <p class="ai-empty__sub">Ingeniero de pista iRacing, estrategia de stints y combustible, análisis de telemetría Garage 61, código interactivo y presentaciones.</p>
-          <div class="ai-empty__caps" aria-label="Capacidades activas">
+          <p data-i18n="p.1tzg58f" class="ai-empty__sub">Ingeniero de pista iRacing, estrategia de stints y combustible, análisis de telemetría Garage 61, código interactivo y presentaciones.</p>
+          <div data-i18n-aria="p.fp3hpu" class="ai-empty__caps" aria-label="Capacidades activas">
             <span>Setups &amp; Clics GT3/GTP</span>
-            <span>Telemetría Garage 61</span>
-            <span>Artefactos HTML / SVG</span>
-            <span>Exportar CSV · DOC · PDF</span>
+            <span data-i18n="p.1x0ugwz">Telemetría Garage 61</span>
+            <span data-i18n="p.1eohysl">Artefactos HTML / SVG</span>
+            <span data-i18n="p.qatbt0">Exportar CSV · DOC · PDF</span>
           </div>
         </div>
 
@@ -209,7 +209,7 @@ const aiJsonLd = {
         <form id="aiComposerForm" class="ai-composer" autocomplete="off">
           <div id="aiContextPills" class="ai-ctx-bar" hidden></div>
 
-          <textarea
+          <textarea data-i18n-aria="p.px0pzn" data-i18n-placeholder="p.bos62m"
             id="aiInput"
             rows="2"
             placeholder="Escribe una consulta, pega una captura (Ctrl+V) o adjunta un archivo…"
@@ -222,40 +222,40 @@ const aiJsonLd = {
             <div class="ai-composer__left">
               <!-- Clean Simplified "+" Tools Menu (Compact, Zero Scrollbar) -->
               <div class="ai-pop-anchor">
-                <button type="button" id="aiPlusBtn" class="ai-plus-btn" aria-label="Herramientas y adjuntos" title="Adjuntar y herramientas">
+                <button data-i18n-title="p.uk460q" data-i18n-aria="p.1xlkdft" type="button" id="aiPlusBtn" class="ai-plus-btn" aria-label="Herramientas y adjuntos" title="Adjuntar y herramientas">
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
                 </button>
                 <div id="aiPlusMenu" class="ai-popover ai-popover--compact" hidden>
                   <button type="button" id="aiActUpload" class="ai-pop-item">
                     <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
-                    <span class="ai-pop-txt">Archivo o imagen</span>
+                    <span data-i18n="p.1838aup" class="ai-pop-txt">Archivo o imagen</span>
                     <kbd class="ai-pop-kbd">Ctrl+U</kbd>
                   </button>
                   <button type="button" id="aiActGithub" class="ai-pop-item">
                     <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
-                    <span class="ai-pop-txt">Importar GitHub</span>
+                    <span data-i18n="p.e65cgm" class="ai-pop-txt">Importar GitHub</span>
                   </button>
                   <button type="button" id="aiActProject" class="ai-pop-item">
                     <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-                    <span class="ai-pop-txt">Cambiar proyecto</span>
+                    <span data-i18n="p.5666nd" class="ai-pop-txt">Cambiar proyecto</span>
                   </button>
                   <div class="ai-pop-sep"></div>
-                  <div class="ai-pop-label">Modo rápido</div>
+                  <div data-i18n="p.w0kimr" class="ai-pop-label">Modo rápido</div>
                   <div class="ai-pop-grid">
                     <button type="button" class="ai-pop-chip" data-select-skill="setup">Setups iRacing</button>
-                    <button type="button" class="ai-pop-chip" data-select-skill="strategy">Estrategia</button>
-                    <button type="button" class="ai-pop-chip" data-select-skill="code">Artefacto Live</button>
+                    <button data-i18n="p.1q9al3i" type="button" class="ai-pop-chip" data-select-skill="strategy">Estrategia</button>
+                    <button data-i18n="p.hlplf2" type="button" class="ai-pop-chip" data-select-skill="code">Artefacto Live</button>
                     <button type="button" class="ai-pop-chip" data-select-skill="slides">Slides / Docs</button>
                   </div>
                   <div class="ai-pop-sep"></div>
                   <div class="ai-pop-toggles">
                     <button type="button" id="aiActWebToggle" class="ai-pop-toggle is-on">
                       <span class="ai-pop-toggle__dot"></span>
-                      <span>Web en vivo</span>
+                      <span data-i18n="p.ocyj96">Web en vivo</span>
                     </button>
                     <button type="button" id="aiActMemToggle" class="ai-pop-toggle is-on">
                       <span class="ai-pop-toggle__dot"></span>
-                      <span>Memoria</span>
+                      <span data-i18n="p.8habpr">Memoria</span>
                     </button>
                   </div>
                 </div>
@@ -265,32 +265,32 @@ const aiJsonLd = {
             <div class="ai-composer__right">
               <!-- Optimized 3-Tier Open Source Model Selector -->
               <div class="ai-pop-anchor">
-                <button type="button" id="aiModelBtn" class="ai-model-btn" title="Cambiar motor Muntrume">
+                <button data-i18n-title="p.64pqbm" type="button" id="aiModelBtn" class="ai-model-btn" title="Cambiar motor Muntrume">
                   <span id="aiModelBtnLabel">Muntrume 1.0 Pro</span>
                   <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
                 </button>
                 <div id="aiModelMenu" class="ai-popover ai-popover--right" hidden>
                   <button type="button" class="ai-model-opt" data-select-tier="open">
-                    <strong>Muntrume 1.0 Open <small style="opacity:.75;font-weight:600">· GRATIS</small></strong>
-                    <span>Abierto para todos los visitantes · Consultas generales (0 €)</span>
+                    <strong>Muntrume 1.0 Open <small data-i18n="p.1b22nc6" style="opacity:.75;font-weight:600">· GRATIS</small></strong>
+                    <span data-i18n="p.1465rt2">Abierto para todos los visitantes · Consultas generales (0 €)</span>
                   </button>
                   <button type="button" class="ai-model-opt" data-select-tier="lite" data-team-only="1">
-                    <strong>Muntrume 1.0 Lite <small class="ai-lock-tag">· Solo equipo</small></strong>
-                    <span>Ultrarrápido · Resúmenes y cálculos al instante</span>
+                    <strong>Muntrume 1.0 Lite <small data-i18n="p.uk74gc" class="ai-lock-tag">· Solo equipo</small></strong>
+                    <span data-i18n="p.f0z2qb">Ultrarrápido · Resúmenes y cálculos al instante</span>
                   </button>
                   <button type="button" class="ai-model-opt is-active" data-select-tier="pro" data-team-only="1">
-                    <strong>Muntrume 1.0 Pro <small class="ai-lock-tag">· Solo equipo</small></strong>
-                    <span>Óptimo · Setups iRacing, artefactos HTML y código</span>
+                    <strong>Muntrume 1.0 Pro <small data-i18n="p.uk74gc" class="ai-lock-tag">· Solo equipo</small></strong>
+                    <span data-i18n="p.9wfjh4">Óptimo · Setups iRacing, artefactos HTML y código</span>
                   </button>
                   <button type="button" class="ai-model-opt" data-select-tier="ultra_max" data-team-only="1">
-                    <strong>Muntrume 1.0 Ultra Max <small class="ai-lock-tag">· Solo equipo</small></strong>
-                    <span>Razonamiento profundo paso a paso · Análisis complejo</span>
+                    <strong>Muntrume 1.0 Ultra Max <small data-i18n="p.uk74gc" class="ai-lock-tag">· Solo equipo</small></strong>
+                    <span data-i18n="p.5xaw9g">Razonamiento profundo paso a paso · Análisis complejo</span>
                   </button>
                 </div>
               </div>
 
-              <button type="button" id="aiEffortBtn" class="ai-effort-btn" title="Nivel de detalle">Medio</button>
-              <button type="submit" id="aiSendBtn" class="ai-send-btn" data-state="send" aria-label="Enviar">
+              <button data-i18n-title="p.x97lev" type="button" id="aiEffortBtn" class="ai-effort-btn" title="Nivel de detalle">Medio</button>
+              <button data-i18n-aria="p.1d2lka2" type="submit" id="aiSendBtn" class="ai-send-btn" data-state="send" aria-label="Enviar">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
               </button>
             </div>
@@ -305,10 +305,10 @@ const aiJsonLd = {
             </span>
             <span class="ai-starter-card__body">
               <span class="ai-starter-card__top">
-                <strong>Ingeniería de Setups</strong>
+                <strong data-i18n="p.1ys3wup">Ingeniería de Setups</strong>
                 <em class="ai-starter-card__tag">GT3 · SPA</em>
               </span>
-              <span>Diagnóstico real iRacing, tabla de clics y telemetría Garage 61</span>
+              <span data-i18n="p.12uf7i4">Diagnóstico real iRacing, tabla de clics y telemetría Garage 61</span>
             </span>
           </button>
           <button type="button" class="ai-starter-card" data-starter-skill="strategy" data-starter-prompt="Calcula estrategia completa de combustible y paradas en tabla para una carrera de resistencia de 6 horas en GT3 (tanque 100 L, consumo 2.95 L/vuelta, vuelta de 2:17).">
@@ -317,10 +317,10 @@ const aiJsonLd = {
             </span>
             <span class="ai-starter-card__body">
               <span class="ai-starter-card__top">
-                <strong>Estrategia y Stints</strong>
+                <strong data-i18n="p.s4l2zw">Estrategia y Stints</strong>
                 <em class="ai-starter-card__tag">6H ENDURANCE</em>
               </span>
-              <span>Plan de combustible, ventanas de pit y doble stint</span>
+              <span data-i18n="p.11mgf7p">Plan de combustible, ventanas de pit y doble stint</span>
             </span>
           </button>
           <button type="button" class="ai-starter-card" data-starter-skill="code" data-starter-prompt="Crea un artefacto HTML interactivo de calculadora de combustible y stints para iRacing con modo oscuro limpio y resultados en tiempo real.">
@@ -329,10 +329,10 @@ const aiJsonLd = {
             </span>
             <span class="ai-starter-card__body">
               <span class="ai-starter-card__top">
-                <strong>Código y Artefacto Live</strong>
+                <strong data-i18n="p.1w7h6n4">Código y Artefacto Live</strong>
                 <em class="ai-starter-card__tag">HTML · SVG</em>
               </span>
-              <span>Apps interactivas, diagramas técnicos y tablas CSV</span>
+              <span data-i18n="p.mq5n1v">Apps interactivas, diagramas técnicos y tablas CSV</span>
             </span>
           </button>
           <button type="button" class="ai-starter-card" data-starter-skill="slides" data-starter-prompt="Prepara una presentación ejecutiva de 5 diapositivas en bloque slides sobre Muntrume Motorsport, su ecosistema MMT Sync y la temporada IMSA 2026 S4.">
@@ -341,10 +341,10 @@ const aiJsonLd = {
             </span>
             <span class="ai-starter-card__body">
               <span class="ai-starter-card__top">
-                <strong>Presentación y Docs</strong>
+                <strong data-i18n="p.pa1gvq">Presentación y Docs</strong>
                 <em class="ai-starter-card__tag">SLIDES · PDF</em>
               </span>
-              <span>Slides 16:9 navegables, Word (.doc) y PDF listo</span>
+              <span data-i18n="p.ketmwm">Slides 16:9 navegables, Word (.doc) y PDF listo</span>
             </span>
           </button>
         </div>
@@ -352,31 +352,31 @@ const aiJsonLd = {
     </main>
 
     <!-- SPLIT-SCREEN ARTIFACTS & EXPORT STUDIO -->
-    <aside id="aiArtifactPane" class="ai-art-pane" hidden aria-label="Estudio de Artefactos">
+    <aside data-i18n-aria="p.1f1jenr" id="aiArtifactPane" class="ai-art-pane" hidden aria-label="Estudio de Artefactos">
       <div class="ai-art-head">
         <div style="min-width:0;flex:1;display:flex;align-items:center;gap:8px">
           <span id="aiArtBadge" class="ai-art-badge">HTML</span>
-          <input type="text" id="aiArtTitleInput" class="ai-art-title-input" value="Artefacto" maxlength="90" aria-label="Título del artefacto" />
+          <input data-i18n-aria="p.1x6gpw8" type="text" id="aiArtTitleInput" class="ai-art-title-input" value="Artefacto" maxlength="90" aria-label="Título del artefacto" />
         </div>
         <div class="ai-art-tabs">
           <button type="button" id="aiArtTabPreview" class="is-active">Vista previa</button>
           <button type="button" id="aiArtTabCode">Editar código</button>
         </div>
-        <button type="button" id="aiArtClose" class="ai-ico-btn" aria-label="Cerrar panel">
+        <button data-i18n-aria="p.14a63dg" type="button" id="aiArtClose" class="ai-ico-btn" aria-label="Cerrar panel">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
       <div class="ai-art-export-bar">
         <button type="button" id="aiArtPublishBtn" class="ai-mini-btn ai-mini-btn--accent">Publicar en ai.muntru.me</button>
         <button type="button" id="aiArtAskAiBtn" class="ai-mini-btn">Mejorar con IA</button>
-        <button type="button" id="aiArtReload" class="ai-mini-btn" title="Reiniciar vista previa">Recargar</button>
-        <button type="button" id="aiArtNewTab" class="ai-mini-btn" title="Abrir vista previa en una pestaña nueva">Pestaña nueva</button>
-        <div class="ai-art-vp" role="group" aria-label="Tamaño de vista previa">
-          <button type="button" class="ai-mini-btn is-on" data-art-vp="desktop" title="Vista escritorio (100%)">PC</button>
-          <button type="button" class="ai-mini-btn" data-art-vp="tablet" title="Vista tablet (768px)">Tab</button>
-          <button type="button" class="ai-mini-btn" data-art-vp="mobile" title="Vista móvil (390px)">Móvil</button>
+        <button data-i18n-title="p.tzhlwp" type="button" id="aiArtReload" class="ai-mini-btn" title="Reiniciar vista previa">Recargar</button>
+        <button data-i18n-title="p.4tb2g" type="button" id="aiArtNewTab" class="ai-mini-btn" title="Abrir vista previa en una pestaña nueva">Pestaña nueva</button>
+        <div data-i18n-aria="p.3n4izj" class="ai-art-vp" role="group" aria-label="Tamaño de vista previa">
+          <button data-i18n-title="p.1doi5yu" type="button" class="ai-mini-btn is-on" data-art-vp="desktop" title="Vista escritorio (100%)">PC</button>
+          <button data-i18n-title="p.1bxz2cm" type="button" class="ai-mini-btn" data-art-vp="tablet" title="Vista tablet (768px)">Tab</button>
+          <button data-i18n-title="p.17fmiwc" data-i18n="p.3vikfk" type="button" class="ai-mini-btn" data-art-vp="mobile" title="Vista móvil (390px)">Móvil</button>
         </div>
-        <button type="button" id="aiArtFullscreen" class="ai-mini-btn" title="Ampliar a pantalla completa">Ampliar</button>
+        <button data-i18n-title="p.18581u6" type="button" id="aiArtFullscreen" class="ai-mini-btn" title="Ampliar a pantalla completa">Ampliar</button>
         <button type="button" id="aiArtExportDoc" class="ai-mini-btn">DOC</button>
         <button type="button" id="aiArtExportPdf" class="ai-mini-btn">PDF</button>
         <button type="button" id="aiArtExportSlides" class="ai-mini-btn">Slides</button>
@@ -391,10 +391,10 @@ const aiJsonLd = {
         <button type="button" id="aiArtPubVis" class="ai-mini-btn">Público</button>
       </div>
       <div id="aiArtFrameWrap" class="ai-art-frame-wrap">
-        <iframe id="aiArtFrame" class="ai-art-frame" sandbox="allow-scripts allow-forms allow-downloads" title="Vista previa del artefacto"></iframe>
+        <iframe data-i18n-title="p.fi84sh" id="aiArtFrame" class="ai-art-frame" sandbox="allow-scripts allow-forms allow-downloads" title="Vista previa del artefacto"></iframe>
       </div>
       <div id="aiArtCodeWrap" class="ai-art-code-wrap" hidden>
-        <textarea id="aiArtEditor" class="ai-art-editor" spellcheck="false" aria-label="Editor de código del artefacto"></textarea>
+        <textarea data-i18n-aria="p.115d3p8" id="aiArtEditor" class="ai-art-editor" spellcheck="false" aria-label="Editor de código del artefacto"></textarea>
       </div>
     </aside>
   </div>
@@ -403,8 +403,8 @@ const aiJsonLd = {
   <div id="aiCalcModal" class="ai-modal" hidden role="dialog" aria-modal="true">
     <div class="ai-modal__card" style="width:min(620px,100%)">
       <div class="ai-modal__head">
-        <h2>Calculadoras de Ingeniería iRacing</h2>
-        <button type="button" class="ai-ico-btn" data-close-ai-modal aria-label="Cerrar">×</button>
+        <h2 data-i18n="p.11qclw8">Calculadoras de Ingeniería iRacing</h2>
+        <button data-i18n-aria="p.1blkb8k" type="button" class="ai-ico-btn" data-close-ai-modal aria-label="Cerrar">×</button>
       </div>
       <div class="ai-art-tabs" style="width:fit-content">
         <button type="button" id="calcTabFuel" class="is-active">Combustible y Stints</button>
@@ -414,19 +414,19 @@ const aiJsonLd = {
       <div id="calcPanelFuel" class="ai-modal-form">
         <div class="ai-calc-grid">
           <div>
-            <label for="calcRaceMins">Duración carrera (min)</label>
+            <label data-i18n="p.iatxv7" for="calcRaceMins">Duración carrera (min)</label>
             <input type="number" id="calcRaceMins" value="45" min="5" max="1440" />
           </div>
           <div>
-            <label for="calcLapTime">Tiempo de vuelta (m:ss)</label>
+            <label data-i18n="p.1x8nhij" for="calcLapTime">Tiempo de vuelta (m:ss)</label>
             <input type="text" id="calcLapTime" value="2:17.5" placeholder="2:17.5" />
           </div>
           <div>
-            <label for="calcFuelLap">Consumo (L / vuelta)</label>
+            <label data-i18n="p.1xyqubq" for="calcFuelLap">Consumo (L / vuelta)</label>
             <input type="number" id="calcFuelLap" value="2.95" step="0.05" min="0.2" max="20" />
           </div>
           <div>
-            <label for="calcTankSize">Depósito máximo (L)</label>
+            <label data-i18n="p.1rvqh94" for="calcTankSize">Depósito máximo (L)</label>
             <input type="number" id="calcTankSize" value="100" step="1" min="10" max="200" />
           </div>
         </div>
@@ -436,7 +436,7 @@ const aiJsonLd = {
         </div>
         <div id="calcFuelResult" class="ai-calc-out"></div>
         <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px">
-          <button type="button" class="ai-mini-btn" data-close-ai-modal>Cerrar</button>
+          <button data-i18n="p.1blkb8k" type="button" class="ai-mini-btn" data-close-ai-modal>Cerrar</button>
           <button type="button" id="calcSendFuelToAi" class="ai-btn-accent">Analizar estrategia con Muntrume AI</button>
         </div>
       </div>
@@ -444,7 +444,7 @@ const aiJsonLd = {
       <div id="calcPanelBalance" class="ai-modal-form" hidden>
         <div class="ai-calc-grid">
           <div>
-            <label for="calcCarCat">Categoría / Coche</label>
+            <label data-i18n="p.khw489" for="calcCarCat">Categoría / Coche</label>
             <select id="calcCarCat" class="ai-select">
               <option value="GT3">GT3 (Ferrari 296, Porsche 992, BMW M4…)</option>
               <option value="GTP">GTP / Hypercar (499P, 963, Valkyrie…)</option>
@@ -453,20 +453,20 @@ const aiJsonLd = {
             </select>
           </div>
           <div>
-            <label for="calcSymptom">Síntoma principal en pista</label>
+            <label data-i18n="p.i0sknu" for="calcSymptom">Síntoma principal en pista</label>
             <select id="calcSymptom" class="ai-select">
-              <option value="entry_understeer">Subviraje en entrada (frenada / turn-in)</option>
-              <option value="mid_understeer">Subviraje en vértice (mitad de curva)</option>
-              <option value="exit_oversteer">Sobreviraje en salida (aceleración)</option>
-              <option value="entry_oversteer">Sobreviraje en frenada / entrada</option>
-              <option value="brake_lock">Bloqueo temprano de ruedas al frenar</option>
-              <option value="rear_wear">Sobrecalentamiento / degradación trasera</option>
+              <option data-i18n="p.kqwbs0" value="entry_understeer">Subviraje en entrada (frenada / turn-in)</option>
+              <option data-i18n="p.qlnykj" value="mid_understeer">Subviraje en vértice (mitad de curva)</option>
+              <option data-i18n="p.1kwit65" value="exit_oversteer">Sobreviraje en salida (aceleración)</option>
+              <option data-i18n="p.11xzctv" value="entry_oversteer">Sobreviraje en frenada / entrada</option>
+              <option data-i18n="p.l0faze" value="brake_lock">Bloqueo temprano de ruedas al frenar</option>
+              <option data-i18n="p.14tp49m" value="rear_wear">Sobrecalentamiento / degradación trasera</option>
             </select>
           </div>
         </div>
         <div id="calcBalanceResult" class="ai-calc-out"></div>
         <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px">
-          <button type="button" class="ai-mini-btn" data-close-ai-modal>Cerrar</button>
+          <button data-i18n="p.1blkb8k" type="button" class="ai-mini-btn" data-close-ai-modal>Cerrar</button>
           <button type="button" id="calcSendBalanceToAi" class="ai-btn-accent">Pedir clics exactos a Muntrume 1.0 Pro</button>
         </div>
       </div>
@@ -477,15 +477,15 @@ const aiJsonLd = {
   <div id="aiGithubModal" class="ai-modal" hidden role="dialog" aria-modal="true">
     <div class="ai-modal__card">
       <div class="ai-modal__head">
-        <h2>Importar contexto desde GitHub</h2>
-        <button type="button" class="ai-ico-btn" data-close-ai-modal aria-label="Cerrar">×</button>
+        <h2 data-i18n="p.81o0q7">Importar contexto desde GitHub</h2>
+        <button data-i18n-aria="p.1blkb8k" type="button" class="ai-ico-btn" data-close-ai-modal aria-label="Cerrar">×</button>
       </div>
       <form id="aiGithubForm" class="ai-modal-form">
-        <label for="aiGithubUrlInput">URL de repositorio o archivo público en GitHub</label>
+        <label data-i18n="p.lmthno" for="aiGithubUrlInput">URL de repositorio o archivo público en GitHub</label>
         <input type="url" id="aiGithubUrlInput" required placeholder="https://github.com/ATM-Software-Labs/muntrume-site" />
         <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px">
-          <button type="button" class="ai-mini-btn" data-close-ai-modal>Cancelar</button>
-          <button type="submit" class="ai-btn-accent">Adjuntar al chat</button>
+          <button data-i18n="p.10i3xry" type="button" class="ai-mini-btn" data-close-ai-modal>Cancelar</button>
+          <button data-i18n="p.1ydue7f" type="submit" class="ai-btn-accent">Adjuntar al chat</button>
         </div>
       </form>
     </div>
@@ -495,14 +495,14 @@ const aiJsonLd = {
   <div id="aiProjectsModal" class="ai-modal" hidden role="dialog" aria-modal="true">
     <div class="ai-modal__card">
       <div class="ai-modal__head">
-        <h2>Proyectos</h2>
-        <button type="button" class="ai-ico-btn" data-close-ai-modal aria-label="Cerrar">×</button>
+        <h2 data-i18n="p.4k2t1p">Proyectos</h2>
+        <button data-i18n-aria="p.1blkb8k" type="button" class="ai-ico-btn" data-close-ai-modal aria-label="Cerrar">×</button>
       </div>
       <div id="aiProjectsList" class="ai-proj-list"></div>
       <form id="aiNewProjectForm" class="ai-modal-form">
-        <input type="text" id="aiNewProjName" required placeholder="Nombre del nuevo proyecto…" />
-        <textarea id="aiNewProjPrompt" rows="2" placeholder="Instrucciones fijas para este proyecto (opcional)…"></textarea>
-        <button type="submit" class="ai-btn-accent">Crear y activar proyecto</button>
+        <input data-i18n-placeholder="p.fh5551" type="text" id="aiNewProjName" required placeholder="Nombre del nuevo proyecto…" />
+        <textarea data-i18n-placeholder="p.11um1d" id="aiNewProjPrompt" rows="2" placeholder="Instrucciones fijas para este proyecto (opcional)…"></textarea>
+        <button data-i18n="p.1nn09be" type="submit" class="ai-btn-accent">Crear y activar proyecto</button>
       </form>
     </div>
   </div>
@@ -511,8 +511,8 @@ const aiJsonLd = {
   <div id="aiArtifactsModal" class="ai-modal" hidden role="dialog" aria-modal="true">
     <div class="ai-modal__card" style="width:min(650px,100%)">
       <div class="ai-modal__head">
-        <h2>Artefactos y Apps en ai.muntru.me</h2>
-        <button type="button" class="ai-ico-btn" data-close-ai-modal aria-label="Cerrar">×</button>
+        <h2 data-i18n="p.1vanxuc">Artefactos y Apps en ai.muntru.me</h2>
+        <button data-i18n-aria="p.1blkb8k" type="button" class="ai-ico-btn" data-close-ai-modal aria-label="Cerrar">×</button>
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
         <div class="ai-art-tabs" style="width:fit-content">
@@ -531,22 +531,22 @@ const aiJsonLd = {
   <div id="aiLoginModal" class="ai-modal" hidden role="dialog" aria-modal="true">
     <div class="ai-modal__card" style="width:min(440px,100%)">
       <div class="ai-modal__head">
-        <h2>Conectar perfil Muntrume</h2>
-        <button type="button" class="ai-ico-btn" data-close-ai-modal aria-label="Cerrar">×</button>
+        <h2 data-i18n="p.1d4tgsz">Conectar perfil Muntrume</h2>
+        <button data-i18n-aria="p.1blkb8k" type="button" class="ai-ico-btn" data-close-ai-modal aria-label="Cerrar">×</button>
       </div>
       <p style="margin:0;font-size:13px;color:var(--ai-muted);line-height:1.5">
         Inicia sesión con tu cuenta de piloto para guardar y publicar artefactos con URL propia en <code>ai.muntru.me/a/…</code> bajo tu perfil.
       </p>
       <form id="aiLoginForm" class="ai-modal-form">
-        <label for="aiLoginEmail">Correo electrónico</label>
+        <label data-i18n="p.2yol62" for="aiLoginEmail">Correo electrónico</label>
         <input type="email" id="aiLoginEmail" required placeholder="tu@muntru.me" autocomplete="email" />
-        <label for="aiLoginPass">Contraseña</label>
-        <input type="password" id="aiLoginPass" required placeholder="Tu contraseña del Vault" autocomplete="current-password" />
+        <label data-i18n="p.gyeoxi" for="aiLoginPass">Contraseña</label>
+        <input data-i18n-placeholder="p.1i4lx6o" type="password" id="aiLoginPass" required placeholder="Tu contraseña del Vault" autocomplete="current-password" />
         <div id="aiLoginErr" style="font-size:12.5px;color:#ef4444" hidden></div>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap">
           <button type="button" id="aiPasskeyLoginBtn" class="ai-mini-btn">Entrar con Passkey</button>
           <div style="display:flex;gap:8px">
-            <button type="button" class="ai-mini-btn" data-close-ai-modal>Cancelar</button>
+            <button data-i18n="p.10i3xry" type="button" class="ai-mini-btn" data-close-ai-modal>Cancelar</button>
             <button type="submit" id="aiLoginSubmit" class="ai-btn-accent">Entrar y guardar</button>
           </div>
         </div>
@@ -558,25 +558,25 @@ const aiJsonLd = {
   <div id="aiPersonalizeModal" class="ai-modal" hidden role="dialog" aria-modal="true">
     <div class="ai-modal__card">
       <div class="ai-modal__head">
-        <h2>Personalización y Memoria</h2>
-        <button type="button" class="ai-ico-btn" data-close-ai-modal aria-label="Cerrar">×</button>
+        <h2 data-i18n="p.111llj1">Personalización y Memoria</h2>
+        <button data-i18n-aria="p.1blkb8k" type="button" class="ai-ico-btn" data-close-ai-modal aria-label="Cerrar">×</button>
       </div>
       <form id="aiPersonalizeForm" class="ai-modal-form">
-        <label for="aiPaceSelect">Velocidad de escritura y animación en vivo</label>
+        <label data-i18n="p.gyzxzi" for="aiPaceSelect">Velocidad de escritura y animación en vivo</label>
         <select id="aiPaceSelect" class="ai-select">
-          <option value="calm">Lectura pausada (recomendado para leer mientras escribe)</option>
-          <option value="normal">Normal equilibrada</option>
-          <option value="fast">Rápida</option>
+          <option data-i18n="p.x5d6qa" value="calm">Lectura pausada (recomendado para leer mientras escribe)</option>
+          <option data-i18n="p.16c6p3l" value="normal">Normal equilibrada</option>
+          <option data-i18n="p.1nqkjyu" value="fast">Rápida</option>
         </select>
-        <label for="aiCustomInstrInput">Instrucciones personalizadas</label>
-        <textarea id="aiCustomInstrInput" rows="3" placeholder="Ej. Sé directo, usa tablas para setups y responde siempre en español…"></textarea>
-        <label for="aiMemoryInput">Memoria persistente (hechos que recordará entre chats)</label>
-        <textarea id="aiMemoryInput" rows="3" placeholder="Ej. Piloto GT3 en iRacing, Ferrari 296 GT3…"></textarea>
+        <label data-i18n="p.1osh3e6" for="aiCustomInstrInput">Instrucciones personalizadas</label>
+        <textarea data-i18n-placeholder="p.imcsu0" id="aiCustomInstrInput" rows="3" placeholder="Ej. Sé directo, usa tablas para setups y responde siempre en español…"></textarea>
+        <label data-i18n="p.ikz1i7" for="aiMemoryInput">Memoria persistente (hechos que recordará entre chats)</label>
+        <textarea data-i18n-placeholder="p.16vwnab" id="aiMemoryInput" rows="3" placeholder="Ej. Piloto GT3 en iRacing, Ferrari 296 GT3…"></textarea>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap">
           <button type="button" id="aiClearHistoryBtn" class="ai-mini-btn" style="color:#ef4444;border-color:rgba(239,68,68,.35)">Borrar historial local</button>
           <div style="display:flex;gap:8px">
-            <button type="button" class="ai-mini-btn" data-close-ai-modal>Cancelar</button>
-            <button type="submit" class="ai-btn-accent">Guardar preferencias</button>
+            <button data-i18n="p.10i3xry" type="button" class="ai-mini-btn" data-close-ai-modal>Cancelar</button>
+            <button data-i18n="p.1rqhu9u" type="submit" class="ai-btn-accent">Guardar preferencias</button>
           </div>
         </div>
       </form>
