@@ -1,0 +1,138 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import discordData from "../../data/discord-channels.json";
+
+export function getStaticPaths() {
+  return discordData.channels.map((ch) => ({
+    params: { slug: ch.slug },
+    props: { channel: ch },
+  }));
+}
+
+interface Props {
+  channel: (typeof discordData.channels)[number];
+}
+
+const { channel } = Astro.props;
+const prefix = channel.type === "voice" ? "🔊" : "#";
+const title = `${prefix}${channel.name} · Discord · Muntrume Motorsport`;
+const description = channel.summaryEs;
+const canonical = `https://muntru.me/discord/${channel.slug}/`;
+const apiHref = `/api/discord/${channel.slug}.json`;
+const siblings = discordData.channels.filter((c) => c.categoryId === channel.categoryId && c.slug !== channel.slug);
+---
+
+<Layout title={title} description={description} canonical={canonical}>
+  <section class="dcc-page">
+    <div class="r-wrap dcc-wrap">
+      <nav class="dcc-crumb" aria-label="Ruta de navegación">
+        <a href="/">Inicio</a>
+        <span>/</span>
+        <a href="/discord/">Discord</a>
+        <span>/</span>
+        <span>{channel.categoryName}</span>
+        <span>/</span>
+        <strong>{prefix}{channel.name}</strong>
+      </nav>
+
+      <article class="dcc-card">
+        <div class="dcc-meta">
+          <span class="dcc-pill">{channel.categoryName}</span>
+          <span class="dcc-pill dcc-pill--muted">{channel.type === "voice" ? "CANAL DE VOZ" : "CANAL DE TEXTO"}</span>
+        </div>
+        <h1 class="dcc-title">{prefix}{channel.name}</h1>
+        <p class="dcc-lead" data-en={channel.summaryEn}>{channel.summaryEs}</p>
+
+        <div class="dcc-list-wrap">
+          <h2>Qué encontrarás en este canal</h2>
+          <ul class="dcc-list">
+            {channel.highlightsEs.map((item, idx) => (
+              <li data-en={channel.highlightsEn[idx] || item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="dcc-actions">
+          <a href={discordData.inviteUrl} target="_blank" rel="noopener noreferrer" class="r-btn r-btn--primary">Abrir en Discord ↗</a>
+          <a href={channel.relatedUrl} class="r-btn r-btn--ghost" data-en={channel.relatedLabelEn}>{channel.relatedLabelEs}</a>
+          <button type="button" class="r-btn r-btn--ghost" data-copy-url={canonical}>Copiar enlace directo</button>
+          <a href={apiHref} target="_blank" rel="noopener noreferrer" class="r-btn r-btn--ghost">Ver JSON API</a>
+        </div>
+      </article>
+
+      {siblings.length > 0 && (
+        <section class="dcc-rel" aria-label="Otros canales de la categoría">
+          <h2>Otros canales en {channel.categoryName}</h2>
+          <div class="dcc-rel__grid">
+            {siblings.map((s) => (
+              <a href={`/discord/${s.slug}/`} class="dcc-rel__item">
+                <span>{s.type === "voice" ? "🔊" : "#"} {s.name}</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  </section>
+
+  <style>
+    .dcc-page { padding: clamp(92px, 10vw, 128px) 0 72px; min-height: calc(100vh - 180px); }
+    .dcc-wrap { max-width: 820px; display: grid; gap: 22px; }
+    .dcc-crumb { display: flex; flex-wrap: wrap; gap: 8px; font: 600 12px/1.2 var(--r-mono, ui-monospace, monospace); color: var(--r-muted); }
+    .dcc-crumb a { color: var(--r-muted); text-decoration: none; }
+    .dcc-crumb a:hover { color: var(--r-accent, #10b981); }
+    .dcc-crumb strong { color: var(--r-accent, #10b981); }
+    .dcc-card {
+      display: grid; gap: 16px; padding: 24px; border-radius: 16px;
+      border: 1px solid var(--r-line); background: var(--r-surface);
+    }
+    .dcc-meta { display: flex; flex-wrap: wrap; gap: 8px; }
+    .dcc-pill {
+      padding: 4px 10px; border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--r-accent, #10b981) 40%, var(--r-line));
+      background: color-mix(in srgb, var(--r-accent, #10b981) 10%, var(--r-bg));
+      color: var(--r-accent, #10b981); font: 700 11px/1.2 var(--r-mono, ui-monospace, monospace);
+    }
+    .dcc-pill--muted { border-color: var(--r-line); background: var(--r-bg); color: var(--r-muted); }
+    .dcc-title { margin: 0; font-size: clamp(26px, 4vw, 38px); font-weight: 800; color: var(--r-text); letter-spacing: -0.02em; font-family: var(--r-mono, ui-monospace, monospace); }
+    .dcc-lead { margin: 0; font-size: 15px; color: var(--r-muted); line-height: 1.55; }
+    .dcc-list-wrap h2 { margin: 0 0 8px; font-size: 14px; font-weight: 700; color: var(--r-text); }
+    .dcc-list { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13.5px; color: var(--r-muted); }
+    .dcc-actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 6px; }
+    .dcc-rel { display: grid; gap: 10px; }
+    .dcc-rel h2 { margin: 0; font-size: 14px; font-weight: 700; color: var(--r-muted); }
+    .dcc-rel__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+    .dcc-rel__item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; border-radius: 10px; border: 1px solid var(--r-line);
+      background: var(--r-surface); color: var(--r-text); text-decoration: none;
+      font: 600 12.5px/1.2 var(--r-mono, ui-monospace, monospace);
+    }
+    .dcc-rel__item:hover { border-color: var(--r-accent, #10b981); color: var(--r-accent, #10b981); }
+  </style>
+
+  <script>
+    document.querySelectorAll<HTMLButtonElement>("[data-copy-url]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const url = btn.dataset.copyUrl || window.location.href;
+        try {
+          await navigator.clipboard.writeText(url);
+          const prev = btn.textContent;
+          btn.textContent = "Enlace copiado";
+          setTimeout(() => { btn.textContent = prev || "Copiar enlace directo"; }, 1800);
+        } catch {}
+      });
+    });
+
+    const syncChanLang = () => {
+      const isEn = document.documentElement.lang === "en";
+      document.querySelectorAll<HTMLElement>("[data-en]").forEach((el) => {
+        if (!el.dataset.es) el.dataset.es = el.textContent || "";
+        el.textContent = isEn ? (el.dataset.en || el.dataset.es) : el.dataset.es;
+      });
+    };
+    syncChanLang();
+    document.addEventListener("muntru:i18n", syncChanLang);
+  </script>
+</Layout>

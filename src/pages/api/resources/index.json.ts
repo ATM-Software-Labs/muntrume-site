@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { buildSetupRoutePairs, getProgrammaticSetupCars } from "../../../lib/setups-seo";
 import { getWallpaperCatalog } from "../../../lib/wallpaper-catalog";
+import discordData from "../../../data/discord-channels.json";
 
 export const prerender = true;
 
@@ -31,6 +32,12 @@ export const GET: APIRoute = async () => {
         index: "/api/wallpapers/index.json",
         item_template: "/api/wallpapers/{id}.json",
         frontend_template: "/wallpapers/item/{id}/",
+      },
+      discord: {
+        count: discordData.channels.length,
+        index: "/api/discord/index.json",
+        item_template: "/api/discord/{slug}.json",
+        frontend_template: "/discord/{slug}/",
       },
       schedules: {
         active: "/data/season_schedule_2027_s1.json",

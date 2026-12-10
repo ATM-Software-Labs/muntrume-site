@@ -1,0 +1,204 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import discordData from "../../data/discord-channels.json";
+
+const title = "Discord · Canales y Alta de Pilotos · Muntrume Motorsport";
+const description =
+  "Estructura oficial del servidor de Discord de Muntrume Motorsport: Team Information, Community, Planning and Strategy, Voice Channels y comando /alta para nuevos pilotos.";
+const canonical = "https://muntru.me/discord/";
+---
+
+<Layout title={title} description={description} canonical={canonical}>
+  <section class="dc-page">
+    <div class="r-wrap dc-wrap">
+      <header class="dc-head">
+        <div>
+          <span class="dc-kicker">MUNTRUME MOTORSPORT · DISCORD SERVER</span>
+          <h1 class="dc-title">Canales de Discord</h1>
+          <p class="dc-sub">Consulta cada categoría y canal del servidor o genera tu comando <code>/alta</code> para incorporarte al equipo.</p>
+        </div>
+        <div class="dc-head-actions">
+          <a href={discordData.inviteUrl} target="_blank" rel="noopener noreferrer" class="r-btn r-btn--primary">Entrar al Discord ↗</a>
+          <a href="/api/discord/index.json" target="_blank" rel="noopener noreferrer" class="r-btn r-btn--ghost">Ver JSON API</a>
+        </div>
+      </header>
+
+      <div class="dc-cats">
+        {discordData.categories.map((cat) => {
+          const list = discordData.channels.filter((c) => c.categoryId === cat.id);
+          return (
+            <section class="dc-cat" aria-labelledby={`cat-${cat.id}`}>
+              <div class="dc-cat__head">
+                <h2 id={`cat-${cat.id}`}>{cat.name}</h2>
+                <span>{list.length} canales</span>
+              </div>
+              <p class="dc-cat__desc" data-en={cat.descriptionEn}>{cat.descriptionEs}</p>
+              <div class="dc-grid">
+                {list.map((ch) => (
+                  <a class="dc-card" href={`/discord/${ch.slug}/`}>
+                    <div class="dc-card__top">
+                      <span class="dc-chan-name">
+                        <span class="dc-prefix" aria-hidden="true">{ch.type === "voice" ? "🔊" : "#"}</span>
+                        <strong>{ch.name}</strong>
+                      </span>
+                      <span class="dc-badge">{ch.type === "voice" ? "VOZ" : "TEXTO"}</span>
+                    </div>
+                    <p class="dc-card__desc" data-en={ch.summaryEn}>{ch.summaryEs}</p>
+                    <span class="dc-card__more">Abrir apartado →</span>
+                  </a>
+                ))}
+              </div>
+            </section>
+          );
+        })}
+      </div>
+
+      <!-- Generador minimalista de comando /alta (0 lecturas D1, sin secretos en cliente) -->
+      <section class="dc-alta" aria-labelledby="dcAltaTitle">
+        <div class="dc-alta__head">
+          <span class="dc-kicker">BOT MMT · COMANDO /ALTA</span>
+          <h2 id="dcAltaTitle">Alta rápida de piloto en Discord</h2>
+          <p>Rellena los datos mínimos para generar tu comando <code>/alta</code> y asignarte roles automáticamente en <code>#-welcome</code> o <code>#roles</code>.</p>
+        </div>
+        <div class="dc-alta__grid">
+          <label>
+            <span>Nombre / Piloto</span>
+            <input id="dcAltaPilot" type="text" maxlength="60" placeholder="Ej. Alberto T" />
+          </label>
+          <label>
+            <span>Dorsal</span>
+            <input id="dcAltaNum" type="text" maxlength="10" placeholder="Ej. #16" />
+          </label>
+          <label>
+            <span>Licencia / iRating</span>
+            <input id="dcAltaIr" type="text" maxlength="40" placeholder="Ej. A 3.8 · 2400 iR" />
+          </label>
+          <label>
+            <span>Categoría / Rol</span>
+            <select id="dcAltaRole">
+              <option value="GT3">GT3</option>
+              <option value="GTP">GTP / Prototipos</option>
+              <option value="Formula">Formula</option>
+              <option value="Endurance">Endurance (6h / 12h / 24h)</option>
+              <option value="Comunidad">Comunidad</option>
+            </select>
+          </label>
+          <label>
+            <span>Canal objetivo</span>
+            <select id="dcAltaChan">
+              {discordData.channels.map((ch) => (
+                <option value={ch.name} selected={ch.slug === "welcome"}>{ch.type === "voice" ? `🔊 ${ch.name}` : `#${ch.name}`}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <div class="dc-alta__out">
+          <code id="dcAltaPreview">/alta piloto:Piloto dorsal:#00 licencia_irating:B 2000 iR categoria:GT3 canal_objetivo:-welcome</code>
+          <div class="dc-alta__btns">
+            <button type="button" id="dcCopyCmdBtn" class="r-btn r-btn--primary">Copiar comando /alta</button>
+            <a href={discordData.inviteUrl} target="_blank" rel="noopener noreferrer" class="r-btn r-btn--ghost">Abrir Discord ↗</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <style>
+    .dc-page { padding: clamp(92px, 10vw, 128px) 0 72px; min-height: calc(100vh - 180px); }
+    .dc-wrap { max-width: 1040px; display: grid; gap: 32px; }
+    .dc-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+    .dc-kicker { font: 700 11px/1.2 var(--r-mono, ui-monospace, monospace); letter-spacing: 0.09em; color: var(--r-accent, #10b981); }
+    .dc-title { margin: 4px 0 0; font-size: clamp(28px, 4vw, 40px); font-weight: 800; letter-spacing: -0.025em; color: var(--r-text); }
+    .dc-sub { margin: 6px 0 0; font-size: 14px; color: var(--r-muted); }
+    .dc-head-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .dc-cats { display: grid; gap: 28px; }
+    .dc-cat { display: grid; gap: 10px; }
+    .dc-cat__head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--r-line); padding-bottom: 8px; }
+    .dc-cat__head h2 { margin: 0; font-size: 17px; font-weight: 800; color: var(--r-text); letter-spacing: -0.01em; }
+    .dc-cat__head span { font: 600 11.5px/1.2 var(--r-mono, ui-monospace, monospace); color: var(--r-muted); }
+    .dc-cat__desc { margin: 0; font-size: 13px; color: var(--r-muted); }
+    .dc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+    .dc-card {
+      display: grid; gap: 8px; padding: 14px 16px; border-radius: 13px;
+      border: 1px solid var(--r-line); background: var(--r-surface);
+      text-decoration: none; color: var(--r-text);
+      transition: border-color .15s ease, transform .15s ease;
+    }
+    .dc-card:hover { border-color: var(--r-accent, #10b981); transform: translateY(-2px); }
+    .dc-card__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .dc-chan-name { display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-family: var(--r-mono, ui-monospace, monospace); font-size: 13px; }
+    .dc-chan-name strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dc-prefix { color: var(--r-accent, #10b981); font-weight: 800; }
+    .dc-badge {
+      padding: 2px 6px; border-radius: 6px; border: 1px solid var(--r-line);
+      font: 700 10px/1.2 var(--r-mono, ui-monospace, monospace); color: var(--r-muted);
+    }
+    .dc-card__desc { margin: 0; font-size: 12.5px; color: var(--r-muted); line-height: 1.45; }
+    .dc-card__more { font: 700 11.5px/1.2 var(--r-mono, ui-monospace, monospace); color: var(--r-accent, #10b981); margin-top: auto; }
+
+    .dc-alta {
+      display: grid; gap: 14px; padding: 20px; border-radius: 14px;
+      border: 1px solid var(--r-line); background: var(--r-surface);
+    }
+    .dc-alta__head h2 { margin: 4px 0 0; font-size: 18px; font-weight: 800; color: var(--r-text); }
+    .dc-alta__head p { margin: 4px 0 0; font-size: 13px; color: var(--r-muted); }
+    .dc-alta__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .dc-alta__grid label { display: grid; gap: 4px; font-size: 11.5px; font-weight: 600; color: var(--r-muted); }
+    .dc-alta__grid input, .dc-alta__grid select {
+      padding: 8px 10px; border-radius: 9px; border: 1px solid var(--r-line);
+      background: var(--r-bg); color: var(--r-text); font: inherit; font-size: 13px;
+    }
+    .dc-alta__out {
+      display: grid; gap: 10px; padding: 12px 14px; border-radius: 10px;
+      border: 1px solid color-mix(in srgb, var(--r-accent, #10b981) 35%, var(--r-line));
+      background: var(--r-bg);
+    }
+    .dc-alta__out code { font-family: var(--r-mono, ui-monospace, monospace); font-size: 12.5px; color: var(--r-accent, #10b981); word-break: break-all; }
+    .dc-alta__btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  </style>
+
+  <script>
+    const pilotEl = document.getElementById("dcAltaPilot") as HTMLInputElement | null;
+    const numEl = document.getElementById("dcAltaNum") as HTMLInputElement | null;
+    const irEl = document.getElementById("dcAltaIr") as HTMLInputElement | null;
+    const roleEl = document.getElementById("dcAltaRole") as HTMLSelectElement | null;
+    const chanEl = document.getElementById("dcAltaChan") as HTMLSelectElement | null;
+    const previewEl = document.getElementById("dcAltaPreview");
+    const copyBtn = document.getElementById("dcCopyCmdBtn") as HTMLButtonElement | null;
+
+    const updateCmd = () => {
+      const p = (pilotEl?.value || "Piloto").trim();
+      const n = (numEl?.value || "#00").trim();
+      const ir = (irEl?.value || "B 2000 iR").trim();
+      const r = roleEl?.value || "GT3";
+      const c = chanEl?.value || "-welcome";
+      if (previewEl) {
+        previewEl.textContent = `/alta piloto:${p} dorsal:${n} licencia_irating:${ir} categoria:${r} canal_objetivo:${c}`;
+      }
+    };
+    [pilotEl, numEl, irEl, roleEl, chanEl].forEach((el) => el?.addEventListener("input", updateCmd));
+    [roleEl, chanEl].forEach((el) => el?.addEventListener("change", updateCmd));
+    updateCmd();
+
+    copyBtn?.addEventListener("click", async () => {
+      const txt = previewEl?.textContent || "";
+      if (!txt) return;
+      try {
+        await navigator.clipboard.writeText(txt);
+        const prev = copyBtn.textContent;
+        copyBtn.textContent = "Comando copiado";
+        setTimeout(() => { copyBtn.textContent = prev || "Copiar comando /alta"; }, 1800);
+      } catch {}
+    });
+
+    const syncDiscordLang = () => {
+      const isEn = document.documentElement.lang === "en";
+      document.querySelectorAll<HTMLElement>("[data-en]").forEach((el) => {
+        if (!el.dataset.es) el.dataset.es = el.textContent || "";
+        el.textContent = isEn ? (el.dataset.en || el.dataset.es) : el.dataset.es;
+      });
+    };
+    syncDiscordLang();
+    document.addEventListener("muntru:i18n", syncDiscordLang);
+  </script>
+</Layout>
