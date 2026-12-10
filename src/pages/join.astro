@@ -96,6 +96,39 @@ import Layout from "../layouts/Layout.astro";
         </a>
       </div>
 
+      <section class="jn-contact" aria-labelledby="jnContactTitle">
+        <div class="jn-contact__head">
+          <h2 id="jnContactTitle">Comentarios o dudas · Muntrume Motorsport</h2>
+          <p>¿Eres nuevo piloto o tienes alguna pregunta? Escríbenos directamente a <a href="mailto:alberto@muntru.me">alberto@muntru.me</a>.</p>
+        </div>
+        <form id="jnContactForm" class="jn-form" novalidate>
+          <input type="text" id="jnHp" name="website" tabindex="-1" autocomplete="off" style="display:none;" aria-hidden="true" />
+          <div class="jn-form__row">
+            <label>
+              <span>Nombre / Piloto *</span>
+              <input id="jnName" type="text" required minlength="2" maxlength="80" placeholder="Tu nombre o apodo en iRacing" />
+            </label>
+            <label>
+              <span>Dorsal / iRating (opcional)</span>
+              <input id="jnMeta" type="text" maxlength="60" placeholder="Ej. #42 · 2100 iR · GT3" />
+            </label>
+          </div>
+          <label>
+            <span>Correo de respuesta (opcional)</span>
+            <input id="jnEmail" type="email" maxlength="120" placeholder="tu@correo.com (para poder responderte)" />
+          </label>
+          <label>
+            <span>Comentario o mensaje *</span>
+            <textarea id="jnMessage" rows="3" required minlength="10" maxlength="1500" placeholder="Cuéntanos en qué series corres, qué coche llevas o cualquier duda sobre el equipo..."></textarea>
+          </label>
+          <div class="jn-form__actions">
+            <button type="submit" id="jnSubmitBtn" class="r-btn r-btn--primary">Enviar a alberto@muntru.me</button>
+            <a id="jnMailtoFallback" href="mailto:alberto@muntru.me?subject=Nuevo%20piloto%20%C2%B7%20Muntrume%20Motorsport" class="r-btn r-btn--ghost">Abrir en tu correo</a>
+          </div>
+          <p id="jnFormStatus" class="jn-form__status" hidden aria-live="polite"></p>
+        </form>
+      </section>
+
       <footer class="jn-foot">
         <div class="jn-foot__links">
           <a href="/legal/">Aviso Legal</a>
@@ -253,8 +286,85 @@ import Layout from "../layouts/Layout.astro";
       margin: 0;
       font-size: 11.5px;
     }
+    .jn-contact {
+      display: grid;
+      gap: 14px;
+      padding: 18px 20px;
+      border-radius: 12px;
+      border: 1px solid var(--r-line, rgba(148, 163, 184, 0.16));
+      background: rgba(11, 16, 24, 0.85);
+    }
+    .jn-contact__head h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--r-text, #f8fafc);
+    }
+    .jn-contact__head p {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      color: var(--r-muted, #94a3b8);
+    }
+    .jn-contact__head a {
+      color: var(--r-accent, #34d399);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .jn-form {
+      display: grid;
+      gap: 10px;
+    }
+    .jn-form__row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .jn-form label {
+      display: grid;
+      gap: 4px;
+      font-size: 11.5px;
+      color: var(--r-muted, #94a3b8);
+    }
+    .jn-form input,
+    .jn-form textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--r-line, rgba(148, 163, 184, 0.18));
+      background: #06080d;
+      color: var(--r-text, #f8fafc);
+      font: inherit;
+      font-size: 13px;
+    }
+    .jn-form input:focus,
+    .jn-form textarea:focus {
+      outline: none;
+      border-color: var(--r-accent, #10b981);
+    }
+    .jn-form__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .jn-form__status {
+      margin: 0;
+      font-size: 12.5px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      background: rgba(16, 185, 129, 0.08);
+      color: #34d399;
+    }
+    .jn-form__status.is-err {
+      border-color: rgba(248, 113, 113, 0.35);
+      background: rgba(248, 113, 113, 0.08);
+      color: #fca5a5;
+    }
     @media (max-width: 680px) {
-      .jn-grid {
+      .jn-grid,
+      .jn-form__row {
         grid-template-columns: 1fr;
       }
     }
@@ -272,6 +382,92 @@ import Layout from "../layouts/Layout.astro";
           setTimeout(() => { btn.textContent = prev || name; }, 1800);
         } catch {}
       });
+    });
+
+    const form = document.getElementById("jnContactForm") as HTMLFormElement | null;
+    const nameEl = document.getElementById("jnName") as HTMLInputElement | null;
+    const metaEl = document.getElementById("jnMeta") as HTMLInputElement | null;
+    const emailEl = document.getElementById("jnEmail") as HTMLInputElement | null;
+    const msgEl = document.getElementById("jnMessage") as HTMLTextAreaElement | null;
+    const hpEl = document.getElementById("jnHp") as HTMLInputElement | null;
+    const submitBtn = document.getElementById("jnSubmitBtn") as HTMLButtonElement | null;
+    const mailtoLink = document.getElementById("jnMailtoFallback") as HTMLAnchorElement | null;
+    const statusEl = document.getElementById("jnFormStatus") as HTMLElement | null;
+
+    const buildMailto = () => {
+      const n = (nameEl?.value || "Piloto").trim();
+      const meta = (metaEl?.value || "").trim();
+      const mail = (emailEl?.value || "").trim();
+      const body = [
+        `Piloto: ${n}`,
+        meta ? `Dorsal/iRating: ${meta}` : "",
+        mail ? `Correo de respuesta: ${mail}` : "",
+        "",
+        (msgEl?.value || "").trim(),
+      ].filter(Boolean).join("\n");
+      const subj = `[Join] ${n}${meta ? ` (${meta})` : ""}`;
+      return `mailto:alberto@muntru.me?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+    };
+
+    const showStatus = (text: string, isErr = false) => {
+      if (!statusEl) return;
+      statusEl.textContent = text;
+      statusEl.classList.toggle("is-err", isErr);
+      statusEl.hidden = false;
+    };
+
+    [nameEl, metaEl, emailEl, msgEl].forEach((el) => {
+      el?.addEventListener("input", () => {
+        if (mailtoLink) mailtoLink.href = buildMailto();
+      });
+    });
+
+    form?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = (nameEl?.value || "").trim();
+      const meta = (metaEl?.value || "").trim();
+      const replyEmail = (emailEl?.value || "").trim();
+      const message = (msgEl?.value || "").trim();
+      if (name.length < 2) { showStatus("Introduce tu nombre o apodo (mínimo 2 caracteres).", true); return; }
+      if (message.length < 10) { showStatus("Escribe un mensaje de al menos 10 caracteres.", true); return; }
+      if (replyEmail && !replyEmail.includes("@")) { showStatus("Introduce un correo de respuesta válido o déjalo vacío.", true); return; }
+
+      const mailtoUrl = buildMailto();
+      if (mailtoLink) mailtoLink.href = mailtoUrl;
+
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "Enviando..."; }
+      showStatus("Enviando comentario a alberto@muntru.me...");
+
+      try {
+        const API = "https://api.muntru.me";
+        const tokRes = await fetch(`${API}/api/contact/token`, { signal: AbortSignal.timeout(5000) });
+        const tokData = tokRes.ok ? await tokRes.json().catch(() => ({})) : {};
+        const token = tokData?.token || "";
+        const fullMsg = [meta ? `Dorsal/iRating: ${meta}` : "", message].filter(Boolean).join("\n\n");
+        const res = await fetch(`${API}/api/contact`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: AbortSignal.timeout(8000),
+          body: JSON.stringify({
+            name,
+            email: replyEmail || "no-reply@muntru.me",
+            recipient: "alberto@muntru.me",
+            to: "alberto@muntru.me",
+            subject: `[Join] ${name}${meta ? ` · ${meta}` : ""}`,
+            message: fullMsg,
+            website: hpEl?.value || "",
+            token,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data?.success) throw new Error(data?.error || "Servicio de correo temporalmente no disponible.");
+        showStatus("Mensaje enviado correctamente a alberto@muntru.me. ¡Gracias por escribirnos!");
+        if (msgEl) msgEl.value = "";
+      } catch {
+        showStatus("No se pudo enviar automáticamente desde el servidor; usa el botón 'Abrir en tu correo' (ya prellenado para alberto@muntru.me).", true);
+      } finally {
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "Enviar a alberto@muntru.me"; }
+      }
     });
   </script>
 </Layout>
