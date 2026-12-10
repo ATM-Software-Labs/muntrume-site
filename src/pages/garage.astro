@@ -209,9 +209,9 @@ const garageSchema = {
         <h1 id="garageTitle" class="r-h2" data-i18n="garage.title">Garage</h1>
         <p class="r-lead"><span data-i18n-num={catalog.total_setups}>{catalog.total_setups.toLocaleString("es-ES")}</span> <span data-i18n="garage.lead">archivos en el catálogo oficial de Muntrume Motorsport listos para descargar o sincronizar con MMT Sync.</span></p>
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:12px;">
-          <a class="r-btn r-btn--ghost" href="/setups/">Setups Provisionales 2027S1</a>
-          <a class="r-btn r-btn--ghost" href="/telemetry/">Telemetría &amp; Combustible</a>
-          <a class="r-btn r-btn--ghost" href="/overlay/">Visor Overlay 60 Hz</a>
+          <a data-i18n="p.flm9ie" class="r-btn r-btn--ghost" href="/setups/">Setups Provisionales 2027S1</a>
+          <a data-i18n="p.eqff8q" class="r-btn r-btn--ghost" href="/telemetry/">Telemetría &amp; Combustible</a>
+          <a data-i18n="p.41ysbe" class="r-btn r-btn--ghost" href="/overlay/">Visor Overlay 60 Hz</a>
           <a class="r-btn r-btn--ghost" href="https://skins.muntru.me/" target="_blank" rel="noopener noreferrer">Skins Studio #16 ↗</a>
           <a class="r-btn r-btn--ghost" href="/bop/">BoP r/iRacing</a>
         </div>
@@ -232,34 +232,34 @@ const garageSchema = {
       <div id="g2GlobalToEuBanner" class="g2-eu-banner">
         <div class="g2-eu-banner__copy">
           <span class="g2-eu-pill">NODO EU PRO · AWS eu-north-1</span>
-          <span>Desbloquea el <strong>comparador profundo de setups lado a lado</strong>, catálogo extendido 2027S1 y caché en borde sin límites de GitHub Pages.</span>
+          <span>Desbloquea el <strong data-i18n="p.amw8uo">comparador profundo de setups lado a lado</strong>, catálogo extendido 2027S1 y caché en borde sin límites de GitHub Pages.</span>
         </div>
-        <a class="r-btn r-btn--primary" href="https://eu.muntru.me/garage/">Abrir en Nodo EU Pro →</a>
+        <a data-i18n="p.18qvsgx" class="r-btn r-btn--primary" href="https://eu.muntru.me/garage/">Abrir en Nodo EU Pro →</a>
       </div>
 
       <!-- Exclusivo eu.muntru.me: Comparador Profundo de Setups (0 consumo D1) -->
       <section id="g2EuComparator" class="g2-eu-cmp" hidden aria-labelledby="g2EuCmpTitle">
         <div class="g2-eu-cmp__head">
           <div>
-            <span class="g2-eu-pill">EXCLUSIVO NODO EU PRO · 0 CONSUMO D1</span>
+            <span data-i18n="p.r1e9ya" class="g2-eu-pill">EXCLUSIVO NODO EU PRO · 0 CONSUMO D1</span>
             <h2 id="g2EuCmpTitle" class="r-h3" style="margin:6px 0 2px;">Comparador Profundo de Setups &amp; Notas Técnicas</h2>
-            <p style="margin:0;font-size:13px;color:var(--r-muted);">Compara lado a lado cualquier par de setups del catálogo estático (incluidos los provisionales 2027 Season 1) con telemetría de referencia y descarga directa desde borde europeo.</p>
+            <p data-i18n="p.36k9p1" style="margin:0;font-size:13px;color:var(--r-muted);">Compara lado a lado cualquier par de setups del catálogo estático (incluidos los provisionales 2027 Season 1) con telemetría de referencia y descarga directa desde borde europeo.</p>
           </div>
-          <a class="r-link" href="https://muntru.me/garage/">Volver a Portal Global</a>
+          <a data-i18n="p.16y8g0f" class="r-link" href="https://muntru.me/garage/">Volver a Portal Global</a>
         </div>
         <div class="g2-eu-cmp__controls">
           <label>
-            <span>Coche</span>
+            <span data-i18n="p.3ig96v">Coche</span>
             <select id="euCmpCar">
               {cars.map((item) => <option value={item.id}>{item.label}</option>)}
             </select>
           </label>
           <label>
-            <span>Setup A (Referencia)</span>
+            <span data-i18n="p.1og06pw">Setup A (Referencia)</span>
             <select id="euCmpA"></select>
           </label>
           <label>
-            <span>Setup B (Comparar)</span>
+            <span data-i18n="p.j0ixrk">Setup B (Comparar)</span>
             <select id="euCmpB"></select>
           </label>
         </div>
@@ -267,8 +267,8 @@ const garageSchema = {
       </section>
 
       <!-- 7 Categorías limpias + Filtro de temporada vigente -->
-      <div class="g2-catbar" role="group" aria-label="Filtrar por categoría">
-        <button type="button" class="g2-catpill is-active" data-garage-cat="">Todas</button>
+      <div data-i18n-aria="p.tgkwm3" class="g2-catbar" role="group" aria-label="Filtrar por categoría">
+        <button data-i18n="p.3rvtpk" type="button" class="g2-catpill is-active" data-garage-cat="">Todas</button>
         {GARAGE_CATEGORIES.map((cat) => (
           <button type="button" class="g2-catpill" data-garage-cat={cat}>{cat}</button>
         ))}
@@ -281,7 +281,7 @@ const garageSchema = {
       <form class="g2-bar" id="garageFilters" role="search">
         <label>
           <span data-i18n="garage.search">Buscar</span>
-          <input id="garageSearch" type="search" placeholder="Coche, categoría o circuito" data-i18n-placeholder="garage.search.ph" autocomplete="off" />
+          <input data-i18n-placeholder="p.1628465" id="garageSearch" type="search" placeholder="Coche, categoría o circuito" data-i18n-placeholder="garage.search.ph" autocomplete="off" />
         </label>
         <label>
           <span data-i18n="garage.car">Coche</span>
@@ -308,7 +308,7 @@ const garageSchema = {
           <caption class="sr-only" data-i18n="garage.caption">Setups del garage</caption>
           <thead>
             <tr>
-              <th scope="col" class="g2-col-logo">Marca</th>
+              <th data-i18n="p.3h6e61" scope="col" class="g2-col-logo">Marca</th>
               <th scope="col" data-i18n="garage.col.car">Coche</th>
               <th scope="col" data-i18n="garage.col.track">Circuito</th>
               <th scope="col" data-i18n="garage.col.type">Tipo</th>
@@ -353,7 +353,7 @@ const garageSchema = {
                 <td>{kb(item.sizeKb)}</td>
                 <td>
                   <div class="g2-actions">
-                    <button
+                    <button data-i18n-title="p.1fgv77z"
                       type="button"
                       class="g2-eye"
                       data-preview
@@ -486,7 +486,7 @@ const garageSchema = {
     <div class="g-dialog">
       <div class="g-dialog__bar">
         <h2 id="authTitle" data-i18n="garage.auth.title">Acceso de piloto</h2>
-        <button type="button" class="m-notice__close" data-close-modal="authModal" aria-label="Cerrar" data-i18n-aria="garage.auth.close">×</button>
+        <button data-i18n-aria="p.18uitrk" type="button" class="m-notice__close" data-close-modal="authModal" aria-label="Cerrar" data-i18n-aria="garage.auth.close">×</button>
       </div>
       <div class="g-auth-tabs">
         <button type="button" id="tabLoginBtn" class="is-on" data-auth-tab="login" data-i18n="garage.auth.login">Entrar</button>
@@ -505,7 +505,7 @@ const garageSchema = {
           </div>
         </div>
         <div class="g2-authrow">
-          <label class="g-check" for="rememberMe" title="Sin marcar, la sesión se cierra al cerrar el navegador (máx. 12 h)."><input type="checkbox" id="rememberMe" /> <span data-i18n="garage.auth.remember">Recordar cuenta (90 días)</span></label>
+          <label data-i18n-title="p.63uk8r" class="g-check" for="rememberMe" title="Sin marcar, la sesión se cierra al cerrar el navegador (máx. 12 h)."><input type="checkbox" id="rememberMe" /> <span data-i18n="garage.auth.remember">Recordar cuenta (90 días)</span></label>
           <button type="button" class="r-link" id="forgotOpenBtn" data-i18n="garage.auth.forgot">¿Olvidaste la contraseña?</button>
         </div>
         <div id="loginError" class="m-notice m-notice--inline m-notice--error hidden" role="alert" hidden></div>
@@ -537,7 +537,7 @@ const garageSchema = {
     <div class="g-dialog">
       <div class="g-dialog__bar">
         <h2 id="forgotTitle" data-i18n="garage.auth.forgotTitle">Recuperar acceso</h2>
-        <button type="button" class="m-notice__close" data-close-modal="forgotPasswordModal" aria-label="Cerrar" data-i18n-aria="garage.auth.close">×</button>
+        <button data-i18n-aria="p.18uitrk" type="button" class="m-notice__close" data-close-modal="forgotPasswordModal" aria-label="Cerrar" data-i18n-aria="garage.auth.close">×</button>
       </div>
       <p data-i18n="garage.auth.forgotLead">Escribe el correo de la cuenta.</p>
       <div class="g-field">
@@ -554,7 +554,7 @@ const garageSchema = {
     <div class="g-dialog">
       <div class="g-dialog__bar">
         <h2 id="setPwTitle" data-i18n="garage.auth.setTitle">Crea tu contraseña</h2>
-        <button type="button" class="m-notice__close" data-close-modal="setPasswordModal" aria-label="Cerrar" data-i18n-aria="garage.auth.close">×</button>
+        <button data-i18n-aria="p.18uitrk" type="button" class="m-notice__close" data-close-modal="setPasswordModal" aria-label="Cerrar" data-i18n-aria="garage.auth.close">×</button>
       </div>
       <p id="setPwIntro" data-i18n="garage.auth.setIntro">Comprobando el enlace…</p>
       <form id="setPasswordForm" class="hidden" hidden>
@@ -566,7 +566,7 @@ const garageSchema = {
           <label for="setPwConfirm" data-i18n="garage.auth.confirm">Confirmar contraseña</label>
           <input type="password" id="setPwConfirm" required minlength="10" maxlength="128" autocomplete="new-password" />
         </div>
-        <label class="g-check" for="setPwRemember" title="Sin marcar, la sesión se cierra al cerrar el navegador (máx. 12 h)."><input type="checkbox" id="setPwRemember" /> <span data-i18n="garage.auth.remember">Recordar cuenta (90 días)</span></label>
+        <label data-i18n-title="p.63uk8r" class="g-check" for="setPwRemember" title="Sin marcar, la sesión se cierra al cerrar el navegador (máx. 12 h)."><input type="checkbox" id="setPwRemember" /> <span data-i18n="garage.auth.remember">Recordar cuenta (90 días)</span></label>
         <button type="submit" id="setPwBtn" class="r-btn r-btn--primary" data-i18n="garage.auth.saveEnter">Guardar y entrar</button>
       </form>
       <div id="setPwError" class="m-notice m-notice--inline m-notice--error hidden" role="alert" hidden></div>
@@ -577,7 +577,7 @@ const garageSchema = {
     <div class="g-dialog">
       <div class="g-dialog__bar">
         <h2 id="changePwTitle" data-i18n="garage.auth.changeTitle">Nueva contraseña</h2>
-        <button type="button" class="m-notice__close" data-close-modal="changePasswordModal" aria-label="Cerrar" data-i18n-aria="garage.auth.close">×</button>
+        <button data-i18n-aria="p.18uitrk" type="button" class="m-notice__close" data-close-modal="changePasswordModal" aria-label="Cerrar" data-i18n-aria="garage.auth.close">×</button>
       </div>
       <p data-i18n="garage.auth.changeLead">Elige una contraseña permanente para la cuenta.</p>
       <form id="changePasswordForm">
@@ -604,31 +604,31 @@ const garageSchema = {
         </div>
         <div class="gpv-ir-head-actions">
           <button type="button" id="gpvDownloadBtn" class="r-btn r-btn--primary" data-download data-id="" data-file="" data-auth="pending">Descargar .sto</button>
-          <button type="button" class="m-notice__close" data-close-modal="garagePreviewModal" aria-label="Cerrar" data-i18n-aria="garage.auth.close">×</button>
+          <button data-i18n-aria="p.18uitrk" type="button" class="m-notice__close" data-close-modal="garagePreviewModal" aria-label="Cerrar" data-i18n-aria="garage.auth.close">×</button>
         </div>
       </div>
 
       <div class="gpv-meta-strip">
-        <div class="gpv-meta-chip"><span>Coche</span><strong id="gpvCar">—</strong></div>
-        <div class="gpv-meta-chip"><span>Circuito</span><strong id="gpvTrack">—</strong></div>
-        <div class="gpv-meta-chip"><span>Temporada</span><strong id="gpvSeasonWeek">—</strong></div>
-        <div class="gpv-meta-chip"><span>Tipo · Tamaño</span><strong><span id="gpvType">—</span> · <span id="gpvSize">—</span></strong></div>
+        <div class="gpv-meta-chip"><span data-i18n="p.3ig96v">Coche</span><strong id="gpvCar">—</strong></div>
+        <div class="gpv-meta-chip"><span data-i18n="p.dl7dh5">Circuito</span><strong id="gpvTrack">—</strong></div>
+        <div class="gpv-meta-chip"><span data-i18n="p.1a0mj4g">Temporada</span><strong id="gpvSeasonWeek">—</strong></div>
+        <div class="gpv-meta-chip"><span data-i18n="p.5jo6gn">Tipo · Tamaño</span><strong><span id="gpvType">—</span> · <span id="gpvSize">—</span></strong></div>
       </div>
 
       <div class="gpv-ir-toolbar">
-        <div id="gpvIrTabs" class="gpv-ir-tabs" role="tablist" aria-label="Secciones del setup iRacing">
-          <button type="button" role="tab" class="is-active" data-gpv-tab="all">Todo el Setup</button>
-          <button type="button" role="tab" data-gpv-tab="tires">Neumáticos (4)</button>
-          <button type="button" role="tab" data-gpv-tab="chassis">Chasis</button>
-          <button type="button" role="tab" data-gpv-tab="dampers">Amortiguadores</button>
-          <button type="button" role="tab" data-gpv-tab="aero">Aero / Frenos / Diff</button>
-          <button type="button" role="tab" data-gpv-tab="notes">Notas</button>
+        <div data-i18n-aria="p.m87qxq" id="gpvIrTabs" class="gpv-ir-tabs" role="tablist" aria-label="Secciones del setup iRacing">
+          <button data-i18n="p.1ipehx7" type="button" role="tab" class="is-active" data-gpv-tab="all">Todo el Setup</button>
+          <button data-i18n="p.1uv36qo" type="button" role="tab" data-gpv-tab="tires">Neumáticos (4)</button>
+          <button data-i18n="p.193fx52" type="button" role="tab" data-gpv-tab="chassis">Chasis</button>
+          <button data-i18n="p.ipr2r9" type="button" role="tab" data-gpv-tab="dampers">Amortiguadores</button>
+          <button data-i18n="p.ki0us2" type="button" role="tab" data-gpv-tab="aero">Aero / Frenos / Diff</button>
+          <button data-i18n="p.3khllu" type="button" role="tab" data-gpv-tab="notes">Notas</button>
         </div>
-        <input type="search" id="gpvIrSearch" class="gpv-ir-search" placeholder="Filtrar parámetro (ej. camber, pressure, wing, fuel)…" aria-label="Filtrar parámetro del setup" />
+        <input data-i18n-placeholder="p.1nt1smg" type="search" id="gpvIrSearch" class="gpv-ir-search" placeholder="Filtrar parámetro (ej. camber, pressure, wing, fuel)…" aria-label="Filtrar parámetro del setup" />
       </div>
 
       <div id="gpvIrBody" class="gpv-ir-body">
-        <div class="gpv-ir-loading">Cargando hoja de garage .sto…</div>
+        <div data-i18n="p.orbnak" class="gpv-ir-loading">Cargando hoja de garage .sto…</div>
       </div>
     </div>
   </div>

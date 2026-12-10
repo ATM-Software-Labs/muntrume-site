@@ -97,12 +97,12 @@ const catOrder = ["SPORTS CAR", "FORMULA CAR", "OVAL", "DIRT OVAL", "DIRT ROAD"]
     <!-- Top Navigation & Hero -->
     <header class="mc-hero">
       <div class="mc-hero__left">
-        <a href="/calendar/" class="mc-back">← Volver al Calendario 2026 S4</a>
-        <span class="mc-kicker">GESTOR DE CONTENIDO IRACING · SINCRONIZADO CON /CALENDAR</span>
-        <h1 class="mc-title">Mi Garaje de Coches &amp; Circuitos</h1>
+        <a data-i18n="p.1ligcjd" href="/calendar/" class="mc-back">← Volver al Calendario 2026 S4</a>
+        <span data-i18n="p.1143vgv" class="mc-kicker">GESTOR DE CONTENIDO IRACING · SINCRONIZADO CON /CALENDAR</span>
+        <h1 data-i18n="p.8qgsle" class="mc-title">Mi Garaje de Coches &amp; Circuitos</h1>
         <p class="mc-sub">
-          Marca con <strong>1 clic</strong> los coches y circuitos que ya tienes en tu cuenta (o vuelve a pulsar para quitar los que marcaste sin querer).
-          Todo se sincroniza al instante con el <a href="/calendar/">Calendario 2026 S4</a> y el planificador de compras.
+          Marca con <strong data-i18n="p.1quzylt">1 clic</strong> los coches y circuitos que ya tienes en tu cuenta (o vuelve a pulsar para quitar los que marcaste sin querer).
+          Todo se sincroniza al instante con el <a data-i18n="p.1babc28" href="/calendar/">Calendario 2026 S4</a> y el planificador de compras.
         </p>
       </div>
 
@@ -119,19 +119,19 @@ const catOrder = ["SPORTS CAR", "FORMULA CAR", "OVAL", "DIRT OVAL", "DIRT ROAD"]
     <!-- Live KPI Dashboard + Club 40 Progress -->
     <div class="mc-kpis">
       <div class="mc-kpi">
-        <span class="mc-kpi__k">MIS COCHES</span>
+        <span data-i18n="p.1l28c77" class="mc-kpi__k">MIS COCHES</span>
         <strong id="mcKpiCars" class="mc-kpi__v">0</strong>
         <span class="mc-kpi__sub">de {carCatalog.length} en temporada</span>
       </div>
       <div class="mc-kpi">
-        <span class="mc-kpi__k">MIS CIRCUITOS</span>
+        <span data-i18n="p.1lji9dp" class="mc-kpi__k">MIS CIRCUITOS</span>
         <strong id="mcKpiTracks" class="mc-kpi__v">0</strong>
         <span class="mc-kpi__sub">de {trackCatalog.length} en temporada</span>
       </div>
       <div class="mc-kpi">
-        <span class="mc-kpi__k">EN CARRITO</span>
+        <span data-i18n="p.ghmr9a" class="mc-kpi__k">EN CARRITO</span>
         <strong id="mcKpiCart" class="mc-kpi__v mc-kpi__v--amber">0</strong>
-        <span class="mc-kpi__sub"><a href="/calendar/?planner=1" class="mc-link">Ver pack con IVA →</a></span>
+        <span class="mc-kpi__sub"><a data-i18n="p.1sue7eb" href="/calendar/?planner=1" class="mc-link">Ver pack con IVA →</a></span>
       </div>
       <div class="mc-kpi mc-kpi--club40">
         <div class="mc-club-top">
@@ -147,7 +147,7 @@ const catOrder = ["SPORTS CAR", "FORMULA CAR", "OVAL", "DIRT OVAL", "DIRT ROAD"]
 
     <!-- Primary Tabs & Search Toolbar -->
     <div class="mc-toolbar">
-      <div class="mc-tabs" role="tablist" aria-label="Tipo de contenido">
+      <div data-i18n-aria="p.1y6qlzt" class="mc-tabs" role="tablist" aria-label="Tipo de contenido">
         <button type="button" class="mc-tab is-active" data-tab="cars" role="tab" aria-selected="true">
           🏎 Coches <span class="mc-tab__n">{carCatalog.length}</span>
         </button>
@@ -163,24 +163,24 @@ const catOrder = ["SPORTS CAR", "FORMULA CAR", "OVAL", "DIRT OVAL", "DIRT ROAD"]
       </div>
 
       <div class="mc-filters-row">
-        <div class="mc-pills" aria-label="Disciplina">
-          <button type="button" class="mc-pill is-active" data-cat="ALL">Todas</button>
+        <div data-i18n-aria="p.1zev1n" class="mc-pills" aria-label="Disciplina">
+          <button data-i18n="p.3rvtpk" type="button" class="mc-pill is-active" data-cat="ALL">Todas</button>
           {catOrder.map((c) => (
             <button type="button" class="mc-pill" data-cat={c}>{CAT_LABELS[c]}</button>
           ))}
         </div>
 
-        <div class="mc-pills" aria-label="Estado">
-          <button type="button" class="mc-pill is-active" data-status="ALL">Todos</button>
+        <div data-i18n-aria="p.12slcwd" class="mc-pills" aria-label="Estado">
+          <button data-i18n="p.3rvtnq" type="button" class="mc-pill is-active" data-status="ALL">Todos</button>
           <button type="button" class="mc-pill" data-status="OWNED">✓ Tengo</button>
           <button type="button" class="mc-pill" data-status="MISSING">○ Me faltan</button>
           <button type="button" class="mc-pill" data-status="PAID">$ De pago</button>
-          <button type="button" class="mc-pill" data-status="FREE">Gratis</button>
+          <button data-i18n="p.16jpzrz" type="button" class="mc-pill" data-status="FREE">Gratis</button>
         </div>
 
         <label class="mc-search">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-          <input type="search" id="mcSearchInput" placeholder="Buscar coche o circuito…" autocomplete="off" />
+          <input data-i18n-placeholder="p.1i0xqo6" type="search" id="mcSearchInput" placeholder="Buscar coche o circuito…" autocomplete="off" />
         </label>
       </div>
     </div>
@@ -225,10 +225,10 @@ const catOrder = ["SPORTS CAR", "FORMULA CAR", "OVAL", "DIRT OVAL", "DIRT ROAD"]
           <div class="mc-card__foot">
             <button type="button" class="mc-own-btn" data-toggle-own="car" data-item={car.name}>
               <span class="mc-dot"></span>
-              <span data-own-lbl>Me falta</span>
+              <span data-i18n="p.1blbuk3" data-own-lbl>Me falta</span>
             </button>
             {!car.isFree && (
-              <button type="button" class="mc-cart-btn" data-toggle-cart="car" data-item={car.name}>
+              <button data-i18n="p.1ksxra6" type="button" class="mc-cart-btn" data-toggle-cart="car" data-item={car.name}>
                 + Carrito
               </button>
             )}
@@ -267,10 +267,10 @@ const catOrder = ["SPORTS CAR", "FORMULA CAR", "OVAL", "DIRT OVAL", "DIRT ROAD"]
           <div class="mc-card__foot">
             <button type="button" class="mc-own-btn" data-toggle-own="track" data-item={trk.track}>
               <span class="mc-dot"></span>
-              <span data-own-lbl>Me falta</span>
+              <span data-i18n="p.1blbuk3" data-own-lbl>Me falta</span>
             </button>
             {!trk.isFree && (
-              <button type="button" class="mc-cart-btn" data-toggle-cart="track" data-item={trk.track}>
+              <button data-i18n="p.1ksxra6" type="button" class="mc-cart-btn" data-toggle-cart="track" data-item={trk.track}>
                 + Carrito
               </button>
             )}

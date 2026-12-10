@@ -23,10 +23,10 @@ const ogImage = "https://muntru.me/assets/img/og-setups.jpg";
       <nav class="inst-crumb" aria-label="Breadcrumb">
         <a href="/app/">MMT Sync</a>
         <span aria-hidden="true">/</span>
-        <span aria-current="page">Instalación</span>
+        <span data-i18n="p.kff8ji" aria-current="page">Instalación</span>
       </nav>
-      <p class="r-kicker">Guía oficial de instalación · Windows 10 & 11</p>
-      <h1>Instalar MMT Sync</h1>
+      <p data-i18n="p.xncb0p" class="r-kicker">Guía oficial de instalación · Windows 10 & 11</p>
+      <h1 data-i18n="p.194uy08">Instalar MMT Sync</h1>
       <p class="r-lead">
         Elige tu método preferido de instalación. Si Windows SmartScreen muestra el aviso de «editor desconocido» al descargar el ejecutable directo, te recomendamos usar el instalador rápido oficial por <strong>PowerShell</strong>.
       </p>
@@ -35,33 +35,33 @@ const ogImage = "https://muntru.me/assets/img/og-setups.jpg";
     <div class="inst-grid">
       <!-- Método 1: Script PowerShell oficial (sin alertas) -->
       <section class="inst-card inst-card--featured">
-        <div class="inst-badge">Método recomendado</div>
+        <div data-i18n="p.152z9wi" class="inst-badge">Método recomendado</div>
         <div class="inst-card-head">
           <span class="inst-icon">⚡</span>
           <div>
-            <h2>Instalación rápida por PowerShell</h2>
-            <p>Descarga automáticamente la última compilación oficial desde GitHub Releases y ejecuta el instalador sin bloqueos de SmartScreen.</p>
+            <h2 data-i18n="p.oiocd">Instalación rápida por PowerShell</h2>
+            <p data-i18n="p.goufg7">Descarga automáticamente la última compilación oficial desde GitHub Releases y ejecuta el instalador sin bloqueos de SmartScreen.</p>
           </div>
         </div>
 
         <div class="inst-cmd-box">
-          <label class="inst-cmd-label">Ejecuta en PowerShell (Windows 10 / 11):</label>
+          <label data-i18n="p.5y7vrg" class="inst-cmd-label">Ejecuta en PowerShell (Windows 10 / 11):</label>
           <div class="inst-cmd-row">
             <code>irm https://muntru.me/install.ps1 | iex</code>
-            <button
+            <button data-i18n-title="p.1uixc2u"
               type="button"
               class="inst-copy-btn"
               id="copyWingetMain"
               title="Copiar comando"
               onclick="navigator.clipboard.writeText('irm https://muntru.me/install.ps1 | iex').then(()=>{const b=this;b.dataset.copied='1';setTimeout(()=>delete b.dataset.copied,2000);})"
             >
-              <span>Copiar</span>
+              <span data-i18n="p.18w5foj">Copiar</span>
             </button>
           </div>
         </div>
 
         <ol class="inst-steps">
-          <li>Abre <strong>PowerShell</strong> o <strong>Terminal de Windows</strong> (Win + X &rarr; Terminal).</li>
+          <li>Abre <strong>PowerShell</strong> o <strong data-i18n="p.12v72u7">Terminal de Windows</strong> (Win + X &rarr; Terminal).</li>
           <li>Pega el comando y pulsa <kbd>Enter</kbd>.</li>
           <li>Se descargará y abrirá la última versión oficial de MMT Sync (v{appVersion}).</li>
         </ol>
@@ -72,8 +72,8 @@ const ogImage = "https://muntru.me/assets/img/og-setups.jpg";
         <div class="inst-card-head">
           <span class="inst-icon">💾</span>
           <div>
-            <h2>Descarga directa (Instalador tradicional)</h2>
-            <p>Descarga el archivo instalador ejecutable o el paquete MSI generado en nuestras compilaciones públicas de GitHub Actions.</p>
+            <h2 data-i18n="p.q848d1">Descarga directa (Instalador tradicional)</h2>
+            <p data-i18n="p.4qajp3">Descarga el archivo instalador ejecutable o el paquete MSI generado en nuestras compilaciones públicas de GitHub Actions.</p>
           </div>
         </div>
 
@@ -97,9 +97,9 @@ const ogImage = "https://muntru.me/assets/img/og-setups.jpg";
         </div>
 
         <div class="inst-notice">
-          <strong>¿Aparece el aviso azul de Windows SmartScreen?</strong>
+          <strong data-i18n="p.1o9v3qe">¿Aparece el aviso azul de Windows SmartScreen?</strong>
           <p>
-            Al ser una aplicación de código abierto pendiente de firma Authenticode corporativa (SignPath Foundation), Windows puede mostrar «Windows protegió su PC». Para continuar: haz clic en <em>«Más información»</em> y luego en <em>«Ejecutar de todas formas»</em>, o usa el comando de <strong>PowerShell</strong> superior.
+            Al ser una aplicación de código abierto pendiente de firma Authenticode corporativa (SignPath Foundation), Windows puede mostrar «Windows protegió su PC». Para continuar: haz clic en <em data-i18n="p.gmxnt9">«Más información»</em> y luego en <em data-i18n="p.18d66h2">«Ejecutar de todas formas»</em>, o usa el comando de <strong>PowerShell</strong> superior.
           </p>
         </div>
       </section>
@@ -107,26 +107,26 @@ const ogImage = "https://muntru.me/assets/img/og-setups.jpg";
 
     <!-- Pasos posteriores para vincular la cuenta -->
     <section class="inst-card inst-card--after">
-      <h2>Siguientes pasos: vincula tus setups con iRacing</h2>
+      <h2 data-i18n="p.vmb59a">Siguientes pasos: vincula tus setups con iRacing</h2>
       <div class="inst-post-steps">
         <div class="inst-post-step">
           <span class="inst-num">1</span>
           <div>
-            <h3>Abre MMT Sync</h3>
-            <p>Inicia la aplicación desde el Menú Inicio o la bandeja del sistema (System Tray junto al reloj).</p>
+            <h3 data-i18n="p.1yjipfm">Abre MMT Sync</h3>
+            <p data-i18n="p.12384og">Inicia la aplicación desde el Menú Inicio o la bandeja del sistema (System Tray junto al reloj).</p>
           </div>
         </div>
         <div class="inst-post-step">
           <span class="inst-num">2</span>
           <div>
-            <h3>Vincula tu cuenta</h3>
-            <p>Pulsa «Vincular dispositivo» para conectar con tu sesión de piloto de muntru.me y autorizar la sincronización.</p>
+            <h3 data-i18n="p.1843epy">Vincula tu cuenta</h3>
+            <p data-i18n="p.j73hj2">Pulsa «Vincular dispositivo» para conectar con tu sesión de piloto de muntru.me y autorizar la sincronización.</p>
           </div>
         </div>
         <div class="inst-post-step">
           <span class="inst-num">3</span>
           <div>
-            <h3>Sincroniza y rueda</h3>
+            <h3 data-i18n="p.w5wfn1">Sincroniza y rueda</h3>
             <p>Tus setups se descargarán en <code>Documentos\iRacing\setups\MMT</code> listos para rodar en carrera.</p>
           </div>
         </div>

@@ -481,7 +481,7 @@ for (const key of POCKET_BRANDS) {
             <span id="mStatusDot" class="pulse-dot"></span>
             <span id="mStatusText">Sin datos aún</span>
           </div>
-          <button type="button" id="mThemeToggle" class="theme-btn" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema claro/oscuro">☀</button>
+          <button data-i18n-title="p.wt19l0" type="button" id="mThemeToggle" class="theme-btn" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema claro/oscuro">☀</button>
         </div>
       </header>
 
@@ -497,7 +497,7 @@ for (const key of POCKET_BRANDS) {
               Consulta tus sesiones, vueltas limpias y consumo real de combustible desde cualquier dispositivo. Sincronización silenciosa en segundo plano con <strong>MMT Sync PC</strong> y cero datos inventados.
             </p>
             <div class="l-ctas">
-              <a href="/login/?next=/app/mobile/" class="btn btn-primary">Iniciar sesión →</a>
+              <a data-i18n="p.1aei1e9" href="/login/?next=/app/mobile/" class="btn btn-primary">Iniciar sesión →</a>
               <a href="https://muntru.me/app/install/" class="btn">⬇ Instalar MMT Sync PC</a>
               <button type="button" id="mLandingPickBtn" class="btn">📄 Probar con archivo local</button>
             </div>
@@ -505,7 +505,7 @@ for (const key of POCKET_BRANDS) {
 
           <div class="l-stage" aria-hidden="true">
             <div class="l-stage-head">
-              <span>ARQUITECTURA 60 HZ</span>
+              <span data-i18n="p.1klk3wv">ARQUITECTURA 60 HZ</span>
               <span style="color:var(--accent)">● SYNC ACTIVO</span>
             </div>
             <div class="l-wave-box">
@@ -519,7 +519,7 @@ for (const key of POCKET_BRANDS) {
             <div class="l-pipe">
               <div class="l-node">iRacing<small>.ibt · fueldata</small></div>
               <div class="l-flow"></div>
-              <div class="l-node" style="border-color:rgba(0,230,153,0.35)">MMT Sync<small>2.º plano PC</small></div>
+              <div class="l-node" style="border-color:rgba(0,230,153,0.35)">MMT Sync<small data-i18n="p.1b4oo98">2.º plano PC</small></div>
               <div class="l-flow"></div>
               <div class="l-node">Companion<small>MMT Pocket</small></div>
             </div>
@@ -528,18 +528,18 @@ for (const key of POCKET_BRANDS) {
 
         <div class="l-bento">
           <div class="l-feat">
-            <span class="kicker">01 · PRECISIÓN</span>
-            <strong>Solo vueltas completas reales</strong>
+            <span data-i18n="p.1rw7p95" class="kicker">01 · PRECISIÓN</span>
+            <strong data-i18n="p.bgqt1g">Solo vueltas completas reales</strong>
             <p>Filtra automáticamente salidas de pit, vueltas abortadas y valores centinela de <code>fueldata.ini</code>. Nunca inventa posiciones ni iRating.</p>
           </div>
           <div class="l-feat">
-            <span class="kicker">02 · SEGUNDO PLANO</span>
-            <strong>Sin abrir ventana ni overlay</strong>
-            <p>MMT Sync lee tus archivos locales de iRacing desde la bandeja del sistema y actualiza tu paddock automáticamente cada 60 segundos.</p>
+            <span data-i18n="p.14q7r65" class="kicker">02 · SEGUNDO PLANO</span>
+            <strong data-i18n="p.1xs1ipt">Sin abrir ventana ni overlay</strong>
+            <p data-i18n="p.1nueoz8">MMT Sync lee tus archivos locales de iRacing desde la bandeja del sistema y actualiza tu paddock automáticamente cada 60 segundos.</p>
           </div>
           <div class="l-feat">
             <span class="kicker">03 · 100 % LOCAL</span>
-            <strong>Carga directa en navegador</strong>
+            <strong data-i18n="p.qrzzx3">Carga directa en navegador</strong>
             <p>Arrastra o selecciona <code>fueldata.ini</code>, <code>telemetry_status.json</code> o tus <code>.ibt</code> directamente aquí para inspeccionarlos al instante.</p>
           </div>
         </div>
@@ -552,7 +552,7 @@ for (const key of POCKET_BRANDS) {
           <section class="card card-hero" id="b1Hero">
             <div class="hero-top">
               <div>
-                <span class="kicker">ESTADO EN VIVO · iRACING</span>
+                <span data-i18n="p.novdji" class="kicker">ESTADO EN VIVO · iRACING</span>
                 <h1 id="mPilotTitle" class="h1" style="margin-top:6px">Sin datos aún</h1>
                 <p id="mHeroSub" class="muted" style="margin-top:4px">Conecta MMT Sync en tu PC o carga un archivo local de iRacing para ver tus datos reales.</p>
               </div>
@@ -568,16 +568,16 @@ for (const key of POCKET_BRANDS) {
               <span>·</span>
               <button type="button" id="mBtnClearCache" class="util-link">Limpiar caché</button>
               <span>·</span>
-              <a href="https://muntru.me/app/install/" class="util-link">Instalar MMT Sync PC →</a>
+              <a data-i18n="p.adojop" href="https://muntru.me/app/install/" class="util-link">Instalar MMT Sync PC →</a>
             </div>
           </section>
 
           <!-- BLOQUE 2: TARJETA ÚNICA DE ÚLTIMA SESIÓN REAL -->
           <section class="card" id="b2LastSession">
-            <span class="kicker">ÚLTIMA SESIÓN REAL</span>
+            <span data-i18n="p.rxlbux" class="kicker">ÚLTIMA SESIÓN REAL</span>
             <div id="mSessionBody">
               <div class="empty-box">
-                <strong style="font-size:14px">Sin sesiones reales sincronizadas</strong>
+                <strong data-i18n="p.8v7kti" style="font-size:14px">Sin sesiones reales sincronizadas</strong>
                 <p class="muted">Abre MMT Sync en tu PC donde juegas a iRacing o carga manualmente <code>fueldata.ini</code>, <code>telemetry_status.json</code>, <code>.ibt</code>, <code>.blap</code> o <code>.rpy</code>.</p>
               </div>
             </div>
@@ -587,11 +587,11 @@ for (const key of POCKET_BRANDS) {
         <!-- BLOQUE 3: HISTORIAL COMPACTO (UNA SOLA COLUMNA) -->
         <section class="card" id="b3History">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-            <span class="kicker">HISTORIAL COMPACTO</span>
+            <span data-i18n="p.mo0wj6" class="kicker">HISTORIAL COMPACTO</span>
             <small id="mHistoryCount" class="muted" style="font-family:var(--mono);font-size:11px"></small>
           </div>
           <div id="mHistoryList" class="history-list">
-            <p class="muted">Sin sesiones registradas todavía.</p>
+            <p data-i18n="p.kzsxiz" class="muted">Sin sesiones registradas todavía.</p>
           </div>
         </section>
       </div>

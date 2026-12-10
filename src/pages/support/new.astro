@@ -9,17 +9,17 @@ const canonical = "https://support.muntru.me/requests/new";
 
 <Layout title={title} description={description} canonical={canonical}>
   <main class="sup-page">
-    <nav class="sup-subnav" aria-label="Navegación de Soporte">
+    <nav data-i18n-aria="p.1z0cp1l" class="sup-subnav" aria-label="Navegación de Soporte">
       <div class="sup-subnav-inner">
         <div class="sup-crumbs">
           <a href="https://support.muntru.me/">Muntrume Support</a>
           <span>›</span>
-          <span>Enviar una solicitud</span>
+          <span data-i18n="p.omn4vi">Enviar una solicitud</span>
         </div>
         <div class="sup-subnav-links">
-          <a href="https://support.muntru.me/">Centro de Ayuda</a>
-          <a href="https://support.muntru.me/requests/new" class="is-active">Enviar una solicitud</a>
-          <a href="https://support.muntru.me/requests">Mis solicitudes</a>
+          <a data-i18n="p.tm1wx9" href="https://support.muntru.me/">Centro de Ayuda</a>
+          <a data-i18n="p.omn4vi" href="https://support.muntru.me/requests/new" class="is-active">Enviar una solicitud</a>
+          <a data-i18n="p.4t5ulu" href="https://support.muntru.me/requests">Mis solicitudes</a>
         </div>
       </div>
     </nav>
@@ -27,41 +27,41 @@ const canonical = "https://support.muntru.me/requests/new";
     <section class="sup-section sup-section-last">
       <div class="sup-wrap sup-narrow">
         <div class="sup-card">
-          <div class="sup-ctx-bar" aria-label="Estado y contexto de soporte">
+          <div data-i18n-aria="p.1abeith" class="sup-ctx-bar" aria-label="Estado y contexto de soporte">
             <div class="sup-ctx-status">
               <span class="sup-ctx-dot" aria-hidden="true"></span>
-              <strong>Sistemas operativos</strong>
+              <strong data-i18n="p.1620pa4">Sistemas operativos</strong>
               <span class="sup-ctx-sep">·</span>
               <span>api.muntru.me · Vault · MMT Sync v0.6.6</span>
             </div>
             <div class="sup-ctx-links">
-              <a href="https://docs.muntru.me/" target="_blank" rel="noopener noreferrer">Guías y Docs ↗</a>
+              <a data-i18n="p.1tgsusd" href="https://docs.muntru.me/" target="_blank" rel="noopener noreferrer">Guías y Docs ↗</a>
               <a href="https://ai.muntru.me/" target="_blank" rel="noopener noreferrer">Muntrume AI ↗</a>
-              <a href="https://support.muntru.me/requests">Mis solicitudes</a>
+              <a data-i18n="p.4t5ulu" href="https://support.muntru.me/requests">Mis solicitudes</a>
             </div>
           </div>
 
-          <span class="sup-kicker">Race Control · Centro de Incidencias y Soporte</span>
-          <h1>Enviar una solicitud</h1>
+          <span data-i18n="p.busoz" class="sup-kicker">Race Control · Centro de Incidencias y Soporte</span>
+          <h1 data-i18n="p.omn4vi">Enviar una solicitud</h1>
           <p class="sup-lead">
             Cada solicitud genera un ticket trazable <code>#MMT-XXXXXX</code>, se enruta de forma privada al departamento correspondiente y te envía una confirmación oficial por correo con el resumen técnico y seguimiento en tiempo real.
           </p>
 
           <div class="sup-ctx-grid">
             <div class="sup-ctx-item">
-              <span class="sup-ctx-lbl">SLA Crítica / Seguridad</span>
-              <strong>&lt; 2 horas</strong>
-              <span>Robo de cuenta, 2FA o bloqueo</span>
+              <span data-i18n="p.5lz9zd" class="sup-ctx-lbl">SLA Crítica / Seguridad</span>
+              <strong data-i18n="p.zovtcl">&lt; 2 horas</strong>
+              <span data-i18n="p.68rxut">Robo de cuenta, 2FA o bloqueo</span>
             </div>
             <div class="sup-ctx-item">
-              <span class="sup-ctx-lbl">SLA Técnica / MMT Sync</span>
-              <strong>&lt; 12 horas</strong>
-              <span>Overlays, setups .STO o web</span>
+              <span data-i18n="p.olmkm4" class="sup-ctx-lbl">SLA Técnica / MMT Sync</span>
+              <strong data-i18n="p.1dr14jo">&lt; 12 horas</strong>
+              <span data-i18n="p.wnobf1">Overlays, setups .STO o web</span>
             </div>
             <div class="sup-ctx-item">
-              <span class="sup-ctx-lbl">SLA Consultas / Prensa</span>
-              <strong>&lt; 24 horas</strong>
-              <span>Escudería, RGPD o general (CET)</span>
+              <span data-i18n="p.6x0zs1" class="sup-ctx-lbl">SLA Consultas / Prensa</span>
+              <strong data-i18n="p.115gmqp">&lt; 24 horas</strong>
+              <span data-i18n="p.19yq90d">Escudería, RGPD o general (CET)</span>
             </div>
           </div>
 
@@ -96,17 +96,17 @@ const canonical = "https://support.muntru.me/requests/new";
               <div class="sup-grid-2">
                 <div class="sup-field">
                   <label for="sup-email">Tu correo electrónico <span class="req">*</span></label>
-                  <input id="sup-email" name="email" type="email" required placeholder="tu@correo.com" autocomplete="email" />
+                  <input data-i18n-placeholder="p.11xoyul" id="sup-email" name="email" type="email" required placeholder="tu@correo.com" autocomplete="email" />
                 </div>
                 <div class="sup-field">
-                  <label for="sup-name">Nombre o piloto</label>
-                  <input id="sup-name" name="name" type="text" maxlength="80" placeholder="Ej. Alberto Trujillo" autocomplete="name" />
+                  <label data-i18n="p.1gvjmj6" for="sup-name">Nombre o piloto</label>
+                  <input data-i18n-placeholder="p.98el4" id="sup-name" name="name" type="text" maxlength="80" placeholder="Ej. Alberto Trujillo" autocomplete="name" />
                 </div>
               </div>
 
               <div class="sup-grid-2" id="sup-dynamic-row" hidden>
                 <div class="sup-field" id="sup-wrap-platform" hidden>
-                  <label for="sup-platform">Entorno afectado (opcional)</label>
+                  <label data-i18n="p.13wjm69" for="sup-platform">Entorno afectado (opcional)</label>
                   <select id="sup-platform" name="platform">
                     <option value="">— Selecciona entorno —</option>
                     <option value="MMT Sync Desktop (Windows)">MMT Sync Desktop (Windows)</option>
@@ -117,19 +117,19 @@ const canonical = "https://support.muntru.me/requests/new";
                   </select>
                 </div>
                 <div class="sup-field" id="sup-wrap-appver" hidden>
-                  <label for="sup-app-version">Versión de MMT Sync (opcional)</label>
+                  <label data-i18n="p.1mx2ibt" for="sup-app-version">Versión de MMT Sync (opcional)</label>
                   <input id="sup-app-version" name="app_version" type="text" maxlength="40" placeholder="Ej. v0.6.6 · Windows 11" />
                 </div>
                 <div class="sup-field" id="sup-wrap-pageurl" hidden>
-                  <label for="sup-page-url">URL afectada (opcional)</label>
+                  <label data-i18n="p.ppjr6v" for="sup-page-url">URL afectada (opcional)</label>
                   <input id="sup-page-url" name="page_url" type="url" maxlength="240" placeholder="https://muntru.me/..." />
                 </div>
                 <div class="sup-field" id="sup-wrap-iracing" hidden>
-                  <label for="sup-iracing-id">iRacing Customer ID (opcional)</label>
+                  <label data-i18n="p.8h497x" for="sup-iracing-id">iRacing Customer ID (opcional)</label>
                   <input id="sup-iracing-id" name="iracing_id" type="text" maxlength="40" placeholder="Ej. 993381" />
                 </div>
                 <div class="sup-field" id="sup-wrap-priority" hidden>
-                  <label for="sup-priority">Prioridad</label>
+                  <label data-i18n="p.11gmbtn" for="sup-priority">Prioridad</label>
                   <select id="sup-priority" name="priority">
                     <option value="normal">Normal</option>
                     <option value="high">Alta (bloquea carrera o acceso)</option>
@@ -139,17 +139,17 @@ const canonical = "https://support.muntru.me/requests/new";
 
               <div class="sup-field">
                 <label for="sup-subject">Asunto <span class="req">*</span></label>
-                <input id="sup-subject" name="subject" type="text" required minlength="4" maxlength="160" placeholder="Resumen breve del problema o consulta" />
+                <input data-i18n-placeholder="p.swj1q9" id="sup-subject" name="subject" type="text" required minlength="4" maxlength="160" placeholder="Resumen breve del problema o consulta" />
               </div>
 
               <div class="sup-field">
                 <label for="sup-description">Descripción detallada <span class="req">*</span></label>
-                <textarea id="sup-description" name="description" rows="6" required minlength="15" maxlength="4000" placeholder="Explícanos qué ocurre, pasos para reproducirlo, mensajes de error o detalles relevantes..."></textarea>
+                <textarea data-i18n-placeholder="p.8mfdqr" id="sup-description" name="description" rows="6" required minlength="15" maxlength="4000" placeholder="Explícanos qué ocurre, pasos para reproducirlo, mensajes de error o detalles relevantes..."></textarea>
                 <span class="sup-hint">Recibirás un correo con el resumen completo y tu ticket <code>#MMT-XXXXXX</code>.</span>
               </div>
 
               <div class="sup-field">
-                <label for="sup-files">Adjuntos (opcional · máx. 2 archivos PDF/PNG/JPG/TXT, 350 KB c/u)</label>
+                <label data-i18n="p.eze5u6" for="sup-files">Adjuntos (opcional · máx. 2 archivos PDF/PNG/JPG/TXT, 350 KB c/u)</label>
                 <input id="sup-files" type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.txt" />
               </div>
 
@@ -162,12 +162,12 @@ const canonical = "https://support.muntru.me/requests/new";
           </form>
 
           <div id="sup-success-box" class="sup-success-box" hidden>
-            <div class="sup-success-badge">Solicitud registrada</div>
+            <div data-i18n="p.14b7lh7" class="sup-success-badge">Solicitud registrada</div>
             <h3>Hemos creado tu ticket <code id="sup-created-id">#MMT-000000</code></h3>
             <p id="sup-created-desc"></p>
             <div class="sup-hero-actions" style="justify-content:flex-start;margin-top:16px;">
               <a id="sup-open-created-link" href="https://support.muntru.me/requests" class="sup-btn sup-btn-primary">Abrir ticket →</a>
-              <a href="https://support.muntru.me/requests" class="sup-btn sup-btn-ghost">Ver Mis solicitudes</a>
+              <a data-i18n="p.6kvh9v" href="https://support.muntru.me/requests" class="sup-btn sup-btn-ghost">Ver Mis solicitudes</a>
             </div>
           </div>
         </div>
