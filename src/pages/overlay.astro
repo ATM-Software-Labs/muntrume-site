@@ -131,6 +131,7 @@ const OVERLAYS: OverlayItem[] = [
           <input id="ovScaleRange" type="range" min="70" max="130" step="5" value="100" style="width:84px;accent-color:#10b981;" />
         </label>
         <button type="button" id="ovLockToggle" class="ov-pill" title="Bloquear posición / click-through en modo HUD">🔓 Libre</button>
+        <button type="button" id="ovShowAllHud" class="ov-pill" title="Mostrar todos los módulos del HUD a la vez">⊞ HUD Completo</button>
         <button type="button" id="ovFullscreenBtn" class="ov-pill" title="Alternar pantalla completa">⛶ Pantalla completa</button>
         <button type="button" id="ovDemoEuBtn" class="ov-pill" title="Modo Demo / Vuelta simulada en circuito europeo">▶ Demo EU</button>
       </div>
@@ -358,14 +359,47 @@ const OVERLAYS: OverlayItem[] = [
       });
     });
 
+    let showAllMode = false;
+    const setShowAllHud = (enable) => {
+      showAllMode = Boolean(enable);
+      const canvas = document.querySelector(".ov-stage__canvas");
+      const allBtn = document.getElementById("ovShowAllHud");
+      if (allBtn) allBtn.classList.toggle("is-active", showAllMode);
+      if (canvas instanceof HTMLElement) {
+        if (showAllMode) {
+          canvas.style.display = "grid";
+          canvas.style.gridTemplateColumns = "repeat(auto-fit, minmax(320px, 1fr))";
+          canvas.style.gap = "12px";
+          canvas.style.alignItems = "start";
+          document.querySelectorAll("[data-ov-view]").forEach((el) => {
+            if (el instanceof HTMLElement) el.hidden = false;
+          });
+        } else {
+          canvas.style.display = "";
+          canvas.style.gridTemplateColumns = "";
+          canvas.style.gap = "";
+          const activeBtn = document.querySelector(".ov-nav-btn.is-active");
+          const activeMod = activeBtn?.getAttribute("data-ov-select") || "standings";
+          document.querySelectorAll("[data-ov-view]").forEach((el) => {
+            if (el instanceof HTMLElement) el.hidden = el.getAttribute("data-ov-view") !== activeMod;
+          });
+        }
+      }
+    };
+
+    document.getElementById("ovShowAllHud")?.addEventListener("click", () => {
+      setShowAllHud(!showAllMode);
+      showToast(showAllMode ? "HUD Completo activado (todos los módulos)" : "Vista de módulo individual");
+    });
+
     const launchBtn = document.getElementById("ovLaunchBrowserHud");
     if (launchBtn) {
       launchBtn.addEventListener("click", () => {
         const activeBtn = document.querySelector(".ov-nav-btn.is-active");
         const mod = activeBtn?.getAttribute("data-ov-select") || "standings";
-        const url = `${window.location.pathname}?hud=1&mod=${encodeURIComponent(mod)}&profile=${encodeURIComponent(prefs.profile)}&scale=${prefs.scale}`;
-        window.open(url, "mmt-browser-hud", "popup=yes,width=980,height=340,menubar=no,toolbar=no,location=no,status=no");
-        showToast("Overlay HUD lanzado en ventana independiente");
+        const url = `${window.location.pathname}?hud=1&all=1&mod=${encodeURIComponent(mod)}&profile=${encodeURIComponent(prefs.profile)}&scale=${prefs.scale}`;
+        window.open(url, "mmt-browser-hud", "popup=yes,width=1280,height=760,menubar=no,toolbar=no,location=no,status=no");
+        showToast("Overlay HUD completo lanzado en ventana independiente");
       });
     }
 
@@ -381,13 +415,17 @@ const OVERLAYS: OverlayItem[] = [
         html.ov-browser-hud nav,
         html.ov-browser-hud .ov-head,
         html.ov-browser-hud .ov-modebar,
-        html.ov-browser-hud .ov-sidebar { display: none !important; }
-        html.ov-browser-hud body { background: #070a10 !important; margin: 0 !important; overflow: hidden !important; font-variant-numeric: tabular-nums; }
-        html.ov-browser-hud .ov-grid { display: block !important; padding: 8px !important; }
+        html.ov-browser-hud .ov-sidebar,
+        html.ov-browser-hud #ovRegionBanner { display: none !important; }
+        html.ov-browser-hud body { background: #06080d !important; margin: 0 !important; min-height: 100vh !important; overflow: auto !important; font-variant-numeric: tabular-nums; }
+        html.ov-browser-hud .ov-grid { display: block !important; padding: 10px !important; max-width: 100% !important; }
+        html.ov-browser-hud .ov-stage { min-height: calc(100vh - 20px) !important; height: auto !important; overflow: visible !important; }
       `;
       document.head.appendChild(style);
-      const mod = params.get("mod");
-      if (mod) {
+      if (params.get("all") === "1" || !params.get("mod")) {
+        setTimeout(() => setShowAllHud(true), 60);
+      } else {
+        const mod = params.get("mod");
         const btn = document.querySelector(`[data-ov-select="${CSS.escape(mod)}"]`);
         if (btn instanceof HTMLElement) btn.click();
       }

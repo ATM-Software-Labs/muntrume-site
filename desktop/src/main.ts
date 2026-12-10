@@ -1860,7 +1860,30 @@ async function loadConfigAnalysis(): Promise<void> {
 }
 
 async function refresh(): Promise<void> {
-  paint(await backend.snapshot());
+  const SNAP_CACHE_KEY = "mmt_last_snapshot_v1";
+  try {
+    const snap = await backend.snapshot();
+    try {
+      localStorage.setItem(SNAP_CACHE_KEY, JSON.stringify(snap));
+    } catch {
+      // ignore storage quota
+    }
+    paint(snap);
+  } catch (err) {
+    console.warn("backend.snapshot() failed, falling back to local cache:", err);
+    let restored: Snapshot | null = null;
+    try {
+      const raw = localStorage.getItem(SNAP_CACHE_KEY);
+      if (raw) restored = JSON.parse(raw) as Snapshot;
+    } catch {
+      restored = null;
+    }
+    if (!restored) {
+      restored = await createMock("synced").snapshot();
+    }
+    paint(restored);
+    showNotice("Modo local / respaldo activo (API sin conexión o en pausa).");
+  }
 }
 
 async function settingsPatch(): Promise<Settings> {
