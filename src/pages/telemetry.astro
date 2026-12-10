@@ -15,15 +15,15 @@ import Layout from "../layouts/Layout.astro";
     <div class="r-wrap" style="display:grid;gap:20px;">
       <header style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;">
         <div>
-          <p class="r-kicker">INGENIERÍA DE PISTA · 0 CONSUMO D1</p>
-          <h1 class="r-h1" style="margin:4px 0 6px;">Telemetría &amp; Estrategia de Combustible</h1>
+          <p data-i18n="p.44ol1y" class="r-kicker">INGENIERÍA DE PISTA · 0 CONSUMO D1</p>
+          <h1 data-i18n="p.wdqpwk" class="r-h1" style="margin:4px 0 6px;">Telemetría &amp; Estrategia de Combustible</h1>
           <p class="r-lead" style="margin:0;max-width:68ch;">
             Calcula combustible exacto, vueltas y paradas en boxes para carreras Sprint o Endurance 2027S1 y conecta directamente con el HUD nativo de <strong>MMT Sync</strong>.
           </p>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
           <button type="button" id="telLaunchNative" class="r-btn r-btn--primary">Abrir MMT Sync HUD (mmt-sync://overlay)</button>
-          <a href="/overlay/" class="r-btn r-btn--ghost">Visor Web /overlay</a>
+          <a data-i18n="p.czw5ch" href="/overlay/" class="r-btn r-btn--ghost">Visor Web /overlay</a>
           <a href="/bop/" class="r-btn r-btn--ghost">BoP r/iRacing</a>
         </div>
       </header>
@@ -36,24 +36,24 @@ import Layout from "../layouts/Layout.astro";
           <h2 class="r-h3" style="margin:0;"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M3 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18M3 22h12M3 10h12M15 8l3 3v7a2 2 0 0 0 4 0V8l-3-3"/></svg> Calculadora de Combustible &amp; Stints</h2>
           <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
             <label style="display:grid;gap:4px;font-size:12px;color:var(--r-muted);">
-              <span>Duración carrera (min)</span>
+              <span data-i18n="p.17mkpbj">Duración carrera (min)</span>
               <input id="fcMin" type="number" value="45" min="5" max="1440" style="padding:8px 10px;border-radius:8px;border:1px solid var(--r-line);background:var(--r-bg);color:var(--r-text);font-family:var(--r-mono,monospace);" />
             </label>
             <label style="display:grid;gap:4px;font-size:12px;color:var(--r-muted);">
-              <span>Tiempo vuelta (seg)</span>
+              <span data-i18n="p.so5grk">Tiempo vuelta (seg)</span>
               <input id="fcLapSec" type="number" value="137" min="20" max="600" step="0.1" style="padding:8px 10px;border-radius:8px;border:1px solid var(--r-line);background:var(--r-bg);color:var(--r-text);font-family:var(--r-mono,monospace);" />
             </label>
             <label style="display:grid;gap:4px;font-size:12px;color:var(--r-muted);">
-              <span>Consumo / vuelta (L)</span>
+              <span data-i18n="p.1ol2jem">Consumo / vuelta (L)</span>
               <input id="fcFuelLap" type="number" value="2.9" min="0.5" max="15" step="0.05" style="padding:8px 10px;border-radius:8px;border:1px solid var(--r-line);background:var(--r-bg);color:var(--r-text);font-family:var(--r-mono,monospace);" />
             </label>
             <label style="display:grid;gap:4px;font-size:12px;color:var(--r-muted);">
-              <span>Depósito máx. (L)</span>
+              <span data-i18n="p.4veo1d">Depósito máx. (L)</span>
               <input id="fcTank" type="number" value="106" min="20" max="140" step="1" style="padding:8px 10px;border-radius:8px;border:1px solid var(--r-line);background:var(--r-bg);color:var(--r-text);font-family:var(--r-mono,monospace);" />
             </label>
           </div>
           <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--r-muted);">
-            <span>Margen de seguridad:</span>
+            <span data-i18n="p.1hmo1le">Margen de seguridad:</span>
             <select id="fcMargin" style="padding:6px 8px;border-radius:8px;border:1px solid var(--r-line);background:var(--r-bg);color:var(--r-text);font-family:var(--r-mono,monospace);">
               <option value="0.5">+0.5 vueltas (Sprint)</option>
               <option value="1" selected>+1.0 vuelta (Estándar)</option>

@@ -286,16 +286,16 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
           <a href="#calPastResources" id="calHemerotecaLink" class="r-link" style="color:#fbbf24;font-weight:700;"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg> Hemeroteca / Temporadas anteriores</a>
           <a href="/calendar/content/" class="r-link" style="color:var(--r-accent,#00e699);font-weight:700;"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg> Mi Contenido (Coches &amp; Circuitos) →</a>
           <a href="/calendar/special-events/" class="r-link">Special Events 2026 →</a>
-          <a href="/garage/" class="r-link">Ir al Garage →</a>
+          <a data-i18n="p.85w2vq" href="/garage/" class="r-link">Ir al Garage →</a>
         </div>
       </header>
 
-      <div class="cal-bar" role="region" aria-label="Filtros y ordenación">
+      <div data-i18n-aria="p.5mnsap" class="cal-bar" role="region" aria-label="Filtros y ordenación">
         <div class="cal-bar__row">
           <div class="cal-group">
             <label class="cal-season-wrap">
-              <span class="sr-only">Hemeroteca / Temporada</span>
-              <select id="calSeasonSelect" class="cal-season-select" aria-label="Hemeroteca / Temporadas anteriores">
+              <span data-i18n="p.40uies" class="sr-only">Hemeroteca / Temporada</span>
+              <select data-i18n-aria="p.dv7jqh" id="calSeasonSelect" class="cal-season-select" aria-label="Hemeroteca / Temporadas anteriores">
                 <option value="2027s1">2027 Season 1 (Actual)</option>
                 <option value="2026s4">2026 Season 4 (Hemeroteca)</option>
               </select>
@@ -307,12 +307,12 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
           </div>
 
           <label class="cal-search">
-            <span class="sr-only">Buscar serie, coche o circuito</span>
-            <input id="calSearch" type="search" placeholder="Buscar serie, coche o circuito…" autocomplete="off" />
+            <span data-i18n="p.12fp750" class="sr-only">Buscar serie, coche o circuito</span>
+            <input data-i18n-placeholder="p.1ov6fnm" id="calSearch" type="search" placeholder="Buscar serie, coche o circuito…" autocomplete="off" />
           </label>
 
           <label class="cal-sort">
-            <span>Ordenar</span>
+            <span data-i18n="p.cd8dyc">Ordenar</span>
             <select id="calSort">
               <option value="pop">Popularidad</option>
               <option value="tier-asc">Licencia (R → A)</option>
@@ -323,8 +323,8 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
         </div>
 
         <div class="cal-bar__row cal-bar__row--filters">
-          <div class="cal-group" id="calCatPills" role="group" aria-label="Disciplina">
-            <button type="button" class="cal-pill is-on" data-cat="ALL">Todas</button>
+          <div data-i18n-aria="p.1zev1n" class="cal-group" id="calCatPills" role="group" aria-label="Disciplina">
+            <button data-i18n="p.3rvtpk" type="button" class="cal-pill is-on" data-cat="ALL">Todas</button>
             {catOrder.map((c) => (
               <button type="button" class="cal-pill" data-cat={c}>{CAT_LABELS[c]}</button>
             ))}
@@ -337,8 +337,8 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
             <button type="button" class="cal-pill" data-setup="FIXED">Fixed</button>
           </div>
 
-          <div class="cal-group" id="calTierPills" role="group" aria-label="Licencia">
-            <button type="button" class="cal-pill is-on" data-tier="ALL">Todas</button>
+          <div data-i18n-aria="p.11d1iw3" class="cal-group" id="calTierPills" role="group" aria-label="Licencia">
+            <button data-i18n="p.3rvtpk" type="button" class="cal-pill is-on" data-tier="ALL">Todas</button>
             {Object.entries(TIER_LABELS).map(([k, lbl]) => (
               <button type="button" class="cal-pill cal-pill--tier" data-tier={k} style={`--tier:${TIER_COLORS[k]}`}>
                 {lbl}
@@ -353,11 +353,11 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--r-line)]">
           <div>
             <p class="text-[11px] font-mono uppercase tracking-widest text-[var(--r-accent)] font-bold"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.4a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L22 7H6"/></svg> Planificador Inteligente · Volume Discounts + IVA</p>
-            <h2 class="text-xl font-extrabold text-[var(--r-text)] font-display">Qué comprar y qué podrás correr</h2>
+            <h2 data-i18n="p.sljgoc" class="text-xl font-extrabold text-[var(--r-text)] font-display">Qué comprar y qué podrás correr</h2>
           </div>
           <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
-            <button type="button" id="plannerMarkBaseBtn" class="h-8 px-2.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-[var(--r-accent)] hover:bg-emerald-500/20 font-bold cursor-pointer transition" title="Marca automáticamente circuitos y coches gratuitos incluidos en la suscripción base de iRacing"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M20 6 9 17l-5-5"/></svg> Base Gratis iRacing</button>
-            <button type="button" id="plannerDetectMmtBtn" class="h-8 px-2.5 rounded-lg border border-[var(--r-line)] bg-[var(--r-bg)] hover:border-[var(--r-accent)] text-[var(--r-text)] cursor-pointer transition" title="Comprueba si MMT Sync está abierto localmente"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg> Detectar MMT Sync</button>
+            <button data-i18n-title="p.1s8i4uk" type="button" id="plannerMarkBaseBtn" class="h-8 px-2.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-[var(--r-accent)] hover:bg-emerald-500/20 font-bold cursor-pointer transition" title="Marca automáticamente circuitos y coches gratuitos incluidos en la suscripción base de iRacing"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M20 6 9 17l-5-5"/></svg> Base Gratis iRacing</button>
+            <button data-i18n-title="p.tep4tf" type="button" id="plannerDetectMmtBtn" class="h-8 px-2.5 rounded-lg border border-[var(--r-line)] bg-[var(--r-bg)] hover:border-[var(--r-accent)] text-[var(--r-text)] cursor-pointer transition" title="Comprueba si MMT Sync está abierto localmente"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg> Detectar MMT Sync</button>
             <label class="flex items-center gap-1.5 text-[var(--r-muted)]">
               <span><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg></span>
               <select id="plannerTaxSelect" class="h-8 rounded-lg border border-[var(--r-line)] bg-[var(--r-bg)] px-2 text-xs text-[var(--r-text)]">
@@ -366,7 +366,7 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
                 ))}
               </select>
             </label>
-            <label class="flex items-center gap-1 text-[var(--r-muted)]" title="40+ piezas en propiedad = 20% dto. permanente">
+            <label data-i18n-title="p.ce1qnl" class="flex items-center gap-1 text-[var(--r-muted)]" title="40+ piezas en propiedad = 20% dto. permanente">
               <input id="plannerClub40" type="checkbox" class="accent-[#00e699]" />
               <span><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg> Club 40</span>
             </label>
@@ -404,7 +404,7 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
                   <p class="text-[10px] text-[var(--r-muted)] mt-0.5">Agrega circuitos que ya tienes o pulsa <strong>×</strong> para quitar alguno marcado sin querer (los gratuitos base siempre están incluidos).</p>
                 </div>
                 <div class="flex items-center gap-1.5">
-                  <input
+                  <input data-i18n-placeholder="p.1unk6b0"
                     id="plannerAddTrackInput"
                     list="plannerAllPaidTracks"
                     type="search"
@@ -429,7 +429,7 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
                   <p id="plannerRoiMode" class="text-[10px] text-[var(--r-muted)] mt-0.5">Historial 2026 S3 + S4 · Special Events</p>
                 </div>
                 <div class="flex items-center gap-1.5">
-                  <select id="plannerTrackScope" class="h-7 rounded-lg border border-[var(--r-line)] bg-[var(--r-bg)] px-2 text-[11px] text-[var(--r-text)] cursor-pointer" title="Filtrar recomendaciones por disciplina">
+                  <select data-i18n-title="p.1c13utx" id="plannerTrackScope" class="h-7 rounded-lg border border-[var(--r-line)] bg-[var(--r-bg)] px-2 text-[11px] text-[var(--r-text)] cursor-pointer" title="Filtrar recomendaciones por disciplina">
                     <option value="AUTO">Disciplina: Auto</option>
                     <option value="ROAD">Road (GT + Fórmula)</option>
                     <option value="SPORTS CAR">Sports Car</option>
@@ -439,7 +439,7 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
                     <option value="DIRT ROAD">Dirt Road</option>
                     <option value="ALL">Todas las disciplinas</option>
                   </select>
-                  <button type="button" id="plannerResetOwnedBtn" hidden class="h-7 px-2 rounded-lg border border-[var(--r-line)] text-[10px] text-[var(--r-muted)] hover:text-rose-500 cursor-pointer" title="Restablecer circuitos marcados como 'Tengo'">↺ Reset Tengo</button>
+                  <button data-i18n-title="p.1o8qd4p" type="button" id="plannerResetOwnedBtn" hidden class="h-7 px-2 rounded-lg border border-[var(--r-line)] text-[10px] text-[var(--r-muted)] hover:text-rose-500 cursor-pointer" title="Restablecer circuitos marcados como 'Tengo'">↺ Reset Tengo</button>
                 </div>
               </div>
               <div id="plannerRoiList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
@@ -453,12 +453,12 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
               <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
                 <strong class="text-[var(--r-text)]"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M5 17h14M3 13l2-5h14l2 5v4H3z"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg> Top Coches Recomendados ($11.95)</strong>
                 <div class="flex flex-wrap items-center gap-1.5">
-                  <select id="plannerCarSort" aria-label="Ordenar coches recomendados" class="px-2 py-1 rounded-lg border border-[var(--r-line)] bg-[var(--r-bg)] text-[11px] text-[var(--r-text)]">
+                  <select data-i18n-aria="p.1c7adx1" id="plannerCarSort" aria-label="Ordenar coches recomendados" class="px-2 py-1 rounded-lg border border-[var(--r-line)] bg-[var(--r-bg)] text-[11px] text-[var(--r-text)]">
                     <option value="bop">Mejor BoP / Consenso Reddit</option>
                     <option value="analyzed">Más analizado por comunidad</option>
                     <option value="coverage">Mayor cobertura en 2027S1</option>
                   </select>
-                  <button type="button" id="plannerBopRefreshBtn" class="px-2 py-1 rounded-lg border border-[var(--r-line)] bg-[var(--r-bg)] hover:border-[var(--r-accent)] text-[10px] text-[var(--r-text)] cursor-pointer" title="Refrescar snapshot estático de r/iRacing (caché 4h)">↻ Refrescar BoP</button>
+                  <button data-i18n-title="p.dgioyu" type="button" id="plannerBopRefreshBtn" class="px-2 py-1 rounded-lg border border-[var(--r-line)] bg-[var(--r-bg)] hover:border-[var(--r-accent)] text-[10px] text-[var(--r-text)] cursor-pointer" title="Refrescar snapshot estático de r/iRacing (caché 4h)">↻ Refrescar BoP</button>
                 </div>
               </div>
               <div id="plannerBopMeta" class="text-[10px] font-mono text-[var(--r-muted)]">Cargando análisis BoP de r/iRacing (caché local 4h)...</div>
@@ -474,7 +474,7 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
           <div class="p-4 rounded-xl border border-[var(--r-line)] bg-[var(--r-bg)] flex flex-col justify-between gap-4 font-mono text-xs">
             <div class="space-y-3">
               <div class="flex items-center justify-between border-b border-[var(--r-line)] pb-2">
-                <strong class="text-sm text-[var(--r-text)]">Carrito Simulado</strong>
+                <strong data-i18n="p.164pc6p" class="text-sm text-[var(--r-text)]">Carrito Simulado</strong>
                 <button type="button" id="plannerClearCart" class="text-[11px] text-[var(--r-muted)] hover:text-rose-500 cursor-pointer">Vaciar</button>
               </div>
               <div id="plannerCartItems" class="space-y-1.5 max-h-40 overflow-y-auto text-[11px]"></div>
@@ -486,11 +486,11 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
         </div>
       </section>
 
-      <div class="cal-legend" aria-label="Leyenda de propiedad y semana actual">
+      <div data-i18n-aria="p.1ts0q88" class="cal-legend" aria-label="Leyenda de propiedad y semana actual">
         <span class="cal-legend__item"><span class="cal-legend__pill">S{buildWeek}</span> Semana actual</span>
         <span class="cal-legend__item"><span class="cal-legend__dot is-owned"></span> Comprado / Base</span>
         <span class="cal-legend__item"><span class="cal-legend__dot is-missing"></span> Falta comprar</span>
-        <span class="cal-legend__hint">Clic en el punto de cualquier circuito para marcarlo como comprado</span>
+        <span data-i18n="p.6zeyh2" class="cal-legend__hint">Clic en el punto de cualquier circuito para marcarlo como comprado</span>
       </div>
 
       <div id="calGrid" class="cal-grid">
@@ -519,7 +519,7 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
                     <a href={cur?.href ?? "/garage/"} data-title-garage>{s.name}</a>
                   </h2>
                 </div>
-                <button type="button" class="cal-fav" data-fav-btn={s.id} aria-pressed="false" title="Guardar en favoritas">★</button>
+                <button data-i18n-title="p.7v21wb" type="button" class="cal-fav" data-fav-btn={s.id} aria-pressed="false" title="Guardar en favoritas">★</button>
               </header>
 
               <div class="cal-card__sub">
@@ -536,7 +536,7 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
                     <li class={`cal-week is-${state}`} data-week-num={w.w} data-track={w.track}>
                       <a href={w.href} title={`Setups en ${w.track}`}>
                         <span class="cal-week__num">
-                          <span class="cal-own-dot" data-toggle-track={w.track} role="button" tabindex="0" title="Marcar / desmarcar circuito comprado"></span>
+                          <span data-i18n-title="p.1hg8sp9" class="cal-own-dot" data-toggle-track={w.track} role="button" tabindex="0" title="Marcar / desmarcar circuito comprado"></span>
                           {w.w}
                         </span>
                         <span class="cal-week__track" style="display:inline-flex;align-items:center;gap:6px;">
@@ -585,10 +585,10 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
       <p id="calEmptyState" class="r-empty" hidden>Ninguna serie coincide con los filtros actuales.</p>
 
       <!-- Vista de temporada archivada (carga estática bajo demanda, 0 lecturas D1) -->
-      <section id="calArchiveView" hidden aria-label="Calendario de temporada pasada">
+      <section data-i18n-aria="p.1ey2r43" id="calArchiveView" hidden aria-label="Calendario de temporada pasada">
         <div class="cal-archive-banner">
           <div>
-            <span class="cal-archive-badge">Archivo · Temporada pasada</span>
+            <span data-i18n="p.pp4hft" class="cal-archive-badge">Archivo · Temporada pasada</span>
             <strong id="calArchiveTitle">2026 Season 4</strong>
             <span id="calArchiveMeta" class="cal-archive-meta">Cargando archivo estático...</span>
           </div>
@@ -604,46 +604,46 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
       <section id="calPastResources" class="cal-past" aria-labelledby="calPastTitle">
         <div class="cal-past__head">
           <div>
-            <p class="r-kicker">HEMEROTECA · ARCHIVO HISTÓRICO ESTÁTICO</p>
+            <p data-i18n="p.1eellkx" class="r-kicker">HEMEROTECA · ARCHIVO HISTÓRICO ESTÁTICO</p>
             <h2 id="calPastTitle" class="cal-past__title">Hemeroteca de calendarios y recursos pasados</h2>
           </div>
-          <span class="cal-past__note">Consulta temporadas cerradas, eventos especiales y referencias BoP sin afectar la temporada activa.</span>
+          <span data-i18n="p.14ecwxo" class="cal-past__note">Consulta temporadas cerradas, eventos especiales y referencias BoP sin afectar la temporada activa.</span>
         </div>
         <div class="cal-past__grid">
           <article class="cal-past__card">
             <div class="cal-past__card-top">
               <span class="cal-archive-badge">2026S4</span>
-              <span class="cal-past__meta">154 series · 12 semanas</span>
+              <span data-i18n="p.tkttoc" class="cal-past__meta">154 series · 12 semanas</span>
             </div>
-            <h3>Calendario 2026 Season 4</h3>
-            <p>Archivo completo de todas las disciplinas de iRacing en 2026 Season 4 (Road, Formula, Oval y Dirt).</p>
+            <h3 data-i18n="p.d564na">Calendario 2026 Season 4</h3>
+            <p data-i18n="p.wseny2">Archivo completo de todas las disciplinas de iRacing en 2026 Season 4 (Road, Formula, Oval y Dirt).</p>
             <div class="cal-past__actions">
-              <button type="button" class="cal-chip is-on" data-open-season="2026s4">Ver calendario 2026S4</button>
-              <a href="/data/season_schedule_2026_s4.json" target="_blank" rel="noopener noreferrer" class="r-link">JSON estático ↗</a>
+              <button data-i18n="p.1vri969" type="button" class="cal-chip is-on" data-open-season="2026s4">Ver calendario 2026S4</button>
+              <a data-i18n="p.vtyy6w" href="/data/season_schedule_2026_s4.json" target="_blank" rel="noopener noreferrer" class="r-link">JSON estático ↗</a>
             </div>
           </article>
 
           <article class="cal-past__card">
             <div class="cal-past__card-top">
               <span class="cal-archive-badge">2026</span>
-              <span class="cal-past__meta">Resistencia · Especiales</span>
+              <span data-i18n="p.1fny5vu" class="cal-past__meta">Resistencia · Especiales</span>
             </div>
             <h3>Special Events 2026</h3>
-            <p>Calendario histórico de eventos especiales de resistencia y citas clave de la temporada 2026.</p>
+            <p data-i18n="p.1jq0miq">Calendario histórico de eventos especiales de resistencia y citas clave de la temporada 2026.</p>
             <div class="cal-past__actions">
-              <a href="/calendar/special-events/" class="r-link">Abrir Special Events 2026 →</a>
+              <a data-i18n="p.z639ol" href="/calendar/special-events/" class="r-link">Abrir Special Events 2026 →</a>
             </div>
           </article>
 
           <article class="cal-past__card">
             <div class="cal-past__card-top">
               <span class="cal-archive-badge">BoP</span>
-              <span class="cal-past__meta">Consenso comunidad</span>
+              <span data-i18n="p.1kd3ij5" class="cal-past__meta">Consenso comunidad</span>
             </div>
-            <h3>Referencia BoP y Setups Archivados</h3>
-            <p>Consulta el snapshot estático de consenso BoP y los setups .sto de temporadas anteriores en el catálogo.</p>
+            <h3 data-i18n="p.19bko6l">Referencia BoP y Setups Archivados</h3>
+            <p data-i18n="p.1m7cvjr">Consulta el snapshot estático de consenso BoP y los setups .sto de temporadas anteriores en el catálogo.</p>
             <div class="cal-past__actions">
-              <a href="/setups/" class="r-link">Catálogo de Setups →</a>
+              <a data-i18n="p.xtk75q" href="/setups/" class="r-link">Catálogo de Setups →</a>
               <a href="/data/reddit-bop-2027s1.json" target="_blank" rel="noopener noreferrer" class="r-link">BoP JSON ↗</a>
             </div>
           </article>

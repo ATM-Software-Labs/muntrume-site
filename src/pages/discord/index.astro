@@ -14,12 +14,12 @@ const canonical = "https://muntru.me/discord/";
       <header class="dc-head">
         <div>
           <span class="dc-kicker">MUNTRUME MOTORSPORT · DISCORD SERVER</span>
-          <h1 class="dc-title">Canales de Discord</h1>
+          <h1 data-i18n="p.8qpb87" class="dc-title">Canales de Discord</h1>
           <p class="dc-sub">Consulta cada categoría y canal del servidor o genera tu comando <code>/alta</code> para incorporarte al equipo.</p>
         </div>
         <div class="dc-head-actions">
-          <a href={discordData.inviteUrl} target="_blank" rel="noopener noreferrer" class="r-btn r-btn--primary">Entrar al Discord ↗</a>
-          <a href="/api/discord/index.json" target="_blank" rel="noopener noreferrer" class="r-btn r-btn--ghost">Ver JSON API</a>
+          <a data-i18n="p.1pyfwqt" href={discordData.inviteUrl} target="_blank" rel="noopener noreferrer" class="r-btn r-btn--primary">Entrar al Discord ↗</a>
+          <a data-i18n="p.x3r8tg" href="/api/discord/index.json" target="_blank" rel="noopener noreferrer" class="r-btn r-btn--ghost">Ver JSON API</a>
         </div>
       </header>
 
@@ -44,7 +44,7 @@ const canonical = "https://muntru.me/discord/";
                       <span class="dc-badge">{ch.type === "voice" ? "VOZ" : "TEXTO"}</span>
                     </div>
                     <p class="dc-card__desc" data-en={ch.summaryEn}>{ch.summaryEs}</p>
-                    <span class="dc-card__more">Abrir apartado →</span>
+                    <span data-i18n="p.1yjvwbl" class="dc-card__more">Abrir apartado →</span>
                   </a>
                 ))}
               </div>
@@ -56,25 +56,25 @@ const canonical = "https://muntru.me/discord/";
       <!-- Generador minimalista de comando /alta (0 lecturas D1, sin secretos en cliente) -->
       <section class="dc-alta" aria-labelledby="dcAltaTitle">
         <div class="dc-alta__head">
-          <span class="dc-kicker">BOT MMT · COMANDO /ALTA</span>
+          <span data-i18n="p.16dcrnx" class="dc-kicker">BOT MMT · COMANDO /ALTA</span>
           <h2 id="dcAltaTitle">Alta rápida de piloto en Discord</h2>
           <p>Rellena los datos mínimos para generar tu comando <code>/alta</code> y asignarte roles automáticamente en <code>#-welcome</code> o <code>#roles</code>.</p>
         </div>
         <div class="dc-alta__grid">
           <label>
-            <span>Nombre / Piloto</span>
-            <input id="dcAltaPilot" type="text" maxlength="60" placeholder="Ej. Alberto T" />
+            <span data-i18n="p.1vk3g8i">Nombre / Piloto</span>
+            <input data-i18n-placeholder="p.1hhpidv" id="dcAltaPilot" type="text" maxlength="60" placeholder="Ej. Alberto T" />
           </label>
           <label>
-            <span>Dorsal</span>
+            <span data-i18n="p.176jwzm">Dorsal</span>
             <input id="dcAltaNum" type="text" maxlength="10" placeholder="Ej. #16" />
           </label>
           <label>
-            <span>Licencia / iRating</span>
+            <span data-i18n="p.49vxs2">Licencia / iRating</span>
             <input id="dcAltaIr" type="text" maxlength="40" placeholder="Ej. A 3.8 · 2400 iR" />
           </label>
           <label>
-            <span>Categoría / Rol</span>
+            <span data-i18n="p.1ilkg1q">Categoría / Rol</span>
             <select id="dcAltaRole">
               <option value="GT3">GT3</option>
               <option value="GTP">GTP / Prototipos</option>
@@ -84,7 +84,7 @@ const canonical = "https://muntru.me/discord/";
             </select>
           </label>
           <label>
-            <span>Canal objetivo</span>
+            <span data-i18n="p.dh09r6">Canal objetivo</span>
             <select id="dcAltaChan">
               {discordData.channels.map((ch) => (
                 <option value={ch.name} selected={ch.slug === "welcome"}>{ch.type === "voice" ? `${ch.name}` : `#${ch.name}`}</option>
@@ -96,7 +96,7 @@ const canonical = "https://muntru.me/discord/";
           <code id="dcAltaPreview">/alta piloto:Piloto dorsal:#00 licencia_irating:B 2000 iR categoria:GT3 canal_objetivo:-welcome</code>
           <div class="dc-alta__btns">
             <button type="button" id="dcCopyCmdBtn" class="r-btn r-btn--primary">Copiar comando /alta</button>
-            <a href={discordData.inviteUrl} target="_blank" rel="noopener noreferrer" class="r-btn r-btn--ghost">Abrir Discord ↗</a>
+            <a data-i18n="p.1srrd7g" href={discordData.inviteUrl} target="_blank" rel="noopener noreferrer" class="r-btn r-btn--ghost">Abrir Discord ↗</a>
           </div>
         </div>
       </section>
