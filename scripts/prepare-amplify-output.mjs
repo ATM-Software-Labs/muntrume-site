@@ -106,6 +106,8 @@ if (hasSite) {
     "chat.html",
     "discord/index.html",
     "discord.html",
+    "endurance/index.html",
+    "endurance.html",
     "api/discord/index.json",
     "login/index.html",
     "login.html",

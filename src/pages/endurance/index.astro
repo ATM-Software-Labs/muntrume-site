@@ -1,0 +1,652 @@
+---
+import Layout from "../../layouts/Layout.astro";
+
+const title = "Endurance Planner · Hoja de Stints & Estrategia IA · Muntrume Motorsport";
+const description =
+  "Planificador de resistencia editable estilo hoja de cálculo (Excel/CSV) con gestión de pilotos, cálculo automático de combustible y generador de stints con IA (0 lecturas D1).";
+const canonical = "https://muntru.me/endurance/";
+---
+
+<Layout title={title} description={description} canonical={canonical}>
+  <section class="ep-page">
+    <div class="r-wrap ep-wrap">
+      <header class="ep-head">
+        <div>
+          <span class="ep-kicker">MUNTRUME MOTORSPORT · ENDURANCE PLANNER (0 D1)</span>
+          <h1 class="ep-title">Endurance Planner</h1>
+          <p class="ep-sub">Hoja de cálculo editable para stints, gestión de pilotos, generador automático con IA y exportación directa a Excel (.csv).</p>
+        </div>
+        <div class="ep-head-actions">
+          <button type="button" id="epAiGenBtn" class="r-btn r-btn--primary">✨ Generar plan con IA</button>
+          <button type="button" id="epExportCsvBtn" class="r-btn r-btn--ghost">⬇ Exportar CSV (Excel)</button>
+          <button type="button" id="epResetBtn" class="r-btn r-btn--ghost">↺ Reset</button>
+        </div>
+      </header>
+
+      <!-- Presets y parámetros de carrera -->
+      <section class="ep-panel" aria-label="Parámetros de carrera">
+        <div class="ep-presets">
+          <span class="ep-presets__lbl">Presets:</span>
+          <button type="button" class="ep-chip is-on" data-ep-preset="daytona24">24h Daytona (GT3)</button>
+          <button type="button" class="ep-chip" data-ep-preset="lemans24">24h Le Mans (GTP)</button>
+          <button type="button" class="ep-chip" data-ep-preset="sebring12">12h Sebring (GT3)</button>
+          <button type="button" class="ep-chip" data-ep-preset="watkins6">6h Watkins Glen</button>
+          <span id="epAiStatus" class="ep-ai-status" aria-live="polite">Guardado local automático</span>
+        </div>
+
+        <div class="ep-params">
+          <label>
+            <span>Evento</span>
+            <input id="epEvent" type="text" value="24h Daytona · Muntrume Motorsport" maxlength="80" />
+          </label>
+          <label>
+            <span>Duración (h)</span>
+            <input id="epHours" type="number" min="1" max="24" step="0.5" value="24" />
+          </label>
+          <label>
+            <span>Vuelta (mm:ss)</span>
+            <input id="epLapTime" type="text" value="1:44.5" placeholder="1:44.5" />
+          </label>
+          <label>
+            <span>Consumo (L/vuelta)</span>
+            <input id="epFuelLap" type="number" min="0.5" max="15" step="0.05" value="2.95" />
+          </label>
+          <label>
+            <span>Depósito máx. (L)</span>
+            <input id="epTank" type="number" min="20" max="160" step="1" value="100" />
+          </label>
+          <label>
+            <span>Box (seg)</span>
+            <input id="epPitSec" type="number" min="10" max="180" step="1" value="48" />
+          </label>
+          <label>
+            <span>Inicio (HH:MM)</span>
+            <input id="epStartTime" type="time" value="14:00" />
+          </label>
+        </div>
+      </section>
+
+      <!-- Gestor de pilotos + reparto por piloto -->
+      <section class="ep-panel" aria-label="Gestión de pilotos">
+        <div class="ep-drivers-top">
+          <div>
+            <h2>Gestión de pilotos</h2>
+            <p>Añade o quita pilotos; aparecerán al instante en el selector de cada stint y en el reparto acumulado.</p>
+          </div>
+          <div class="ep-add-driver">
+            <input id="epNewDriver" type="text" maxlength="40" placeholder="Ej. Carlos #77" />
+            <button type="button" id="epAddDriverBtn" class="r-btn r-btn--ghost">+ Añadir piloto</button>
+          </div>
+        </div>
+        <div id="epDriverChips" class="ep-driver-grid"></div>
+      </section>
+
+      <!-- Totales en vivo -->
+      <div class="ep-kpis" aria-label="Totales de estrategia">
+        <div class="ep-kpi"><span>Stints</span><strong id="epTotStints">0</strong></div>
+        <div class="ep-kpi"><span>Vueltas totales</span><strong id="epTotLaps">0</strong></div>
+        <div class="ep-kpi"><span>Combustible total</span><strong id="epTotFuel">0 L</strong></div>
+        <div class="ep-kpi"><span>Tiempo acumulado</span><strong id="epTotTime">0h 00m</strong></div>
+      </div>
+
+      <!-- Hoja de cálculo editable estilo Excel -->
+      <section class="ep-sheet-wrap" aria-label="Hoja editable de stints">
+        <div class="ep-sheet-bar">
+          <strong>Hoja de Stints (edición directa tipo Excel)</strong>
+          <button type="button" id="epAddStintBtn" class="r-btn r-btn--ghost">+ Añadir stint</button>
+        </div>
+        <div class="ep-table-scroll">
+          <table class="ep-table">
+            <thead>
+              <tr>
+                <th>Stint</th>
+                <th>Inicio</th>
+                <th>Piloto</th>
+                <th>Vueltas</th>
+                <th>Combustible (L)</th>
+                <th>Duración</th>
+                <th>Parada / Neumáticos</th>
+                <th>Notas</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="epTbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <style is:global>
+    .ep-page { padding: clamp(92px, 10vw, 124px) 0 72px; min-height: calc(100vh - 180px); }
+    .ep-wrap { max-width: 1180px; display: grid; gap: 18px; }
+    .ep-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; }
+    .ep-kicker { font: 700 11px/1.2 var(--r-mono, ui-monospace, monospace); letter-spacing: 0.09em; color: var(--r-accent, #10b981); }
+    .ep-title { margin: 4px 0 0; font-size: clamp(26px, 4vw, 38px); font-weight: 800; letter-spacing: -0.025em; color: var(--r-text); }
+    .ep-sub { margin: 4px 0 0; font-size: 13.5px; color: var(--r-muted); }
+    .ep-head-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .ep-panel {
+      display: grid; gap: 12px; padding: 16px; border-radius: 14px;
+      border: 1px solid var(--r-line); background: var(--r-surface);
+    }
+    .ep-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .ep-presets__lbl { font: 700 11px/1.2 var(--r-mono, ui-monospace, monospace); color: var(--r-muted); text-transform: uppercase; }
+    .ep-chip {
+      padding: 5px 10px; border-radius: 999px; border: 1px solid var(--r-line);
+      background: var(--r-bg); color: var(--r-muted); font: 700 11.5px/1.2 inherit; cursor: pointer;
+    }
+    .ep-chip:hover, .ep-chip.is-on {
+      border-color: var(--r-accent, #10b981); color: var(--r-accent, #10b981);
+      background: color-mix(in srgb, var(--r-accent, #10b981) 12%, var(--r-bg));
+    }
+    .ep-ai-status { margin-left: auto; font: 600 11.5px/1.2 var(--r-mono, ui-monospace, monospace); color: var(--r-accent, #10b981); }
+
+    .ep-params { display: grid; grid-template-columns: minmax(190px, 1.5fr) repeat(6, minmax(100px, 1fr)); gap: 10px; }
+    .ep-params label { display: grid; gap: 4px; font-size: 11px; font-weight: 700; color: var(--r-muted); }
+    .ep-params input {
+      width: 100%; box-sizing: border-box; padding: 7px 9px; border-radius: 8px;
+      border: 1px solid var(--r-line); background: var(--r-bg); color: var(--r-text);
+      font: 600 12.5px/1.2 var(--r-mono, ui-monospace, monospace); font-variant-numeric: tabular-nums;
+    }
+    .ep-params input:focus { outline: none; border-color: var(--r-accent, #10b981); }
+
+    .ep-drivers-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .ep-drivers-top h2 { margin: 0; font-size: 15px; font-weight: 800; color: var(--r-text); }
+    .ep-drivers-top p { margin: 2px 0 0; font-size: 12px; color: var(--r-muted); }
+    .ep-add-driver { display: flex; gap: 8px; }
+    .ep-add-driver input {
+      padding: 7px 10px; border-radius: 8px; border: 1px solid var(--r-line);
+      background: var(--r-bg); color: var(--r-text); font-size: 12.5px; min-width: 170px;
+    }
+    .ep-driver-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+    .ep-driver-card {
+      display: grid; gap: 4px; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--r-line); background: var(--r-bg);
+    }
+    .ep-driver-card__top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .ep-driver-card__top strong { font-size: 13px; color: var(--r-text); }
+    .ep-driver-card__rm {
+      border: 0; background: transparent; color: var(--r-muted); cursor: pointer;
+      font-weight: 800; font-size: 14px; line-height: 1; padding: 2px 4px;
+    }
+    .ep-driver-card__rm:hover { color: #f87171; }
+    .ep-driver-card__meta { font: 600 11px/1.3 var(--r-mono, ui-monospace, monospace); color: var(--r-muted); font-variant-numeric: tabular-nums; }
+
+    .ep-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .ep-kpi {
+      display: grid; gap: 4px; padding: 12px 14px; border-radius: 12px;
+      border: 1px solid var(--r-line); background: var(--r-surface);
+    }
+    .ep-kpi span { font: 700 10.5px/1.2 var(--r-mono, ui-monospace, monospace); text-transform: uppercase; color: var(--r-muted); }
+    .ep-kpi strong { font: 800 20px/1.1 var(--r-mono, ui-monospace, monospace); color: var(--r-accent, #10b981); font-variant-numeric: tabular-nums; }
+
+    .ep-sheet-wrap { border: 1px solid var(--r-line); border-radius: 14px; background: var(--r-surface); overflow: hidden; }
+    .ep-sheet-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 14px; border-bottom: 1px solid var(--r-line); font-size: 13.5px; color: var(--r-text);
+    }
+    .ep-table-scroll { overflow-x: auto; }
+    .ep-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .ep-table th {
+      text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--r-line);
+      background: color-mix(in srgb, var(--r-bg) 75%, var(--r-surface));
+      font: 700 10.5px/1.2 var(--r-mono, ui-monospace, monospace); text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--r-muted); white-space: nowrap;
+    }
+    .ep-table td {
+      padding: 5px 6px; border-bottom: 1px solid color-mix(in srgb, var(--r-line) 55%, transparent);
+      border-right: 1px solid color-mix(in srgb, var(--r-line) 35%, transparent);
+      vertical-align: middle;
+    }
+    .ep-table td:last-child { border-right: 0; }
+    .ep-cell-num { font: 700 12px/1 var(--r-mono, ui-monospace, monospace); color: var(--r-accent, #10b981); text-align: center; width: 54px; }
+    .ep-cell-mono { font: 600 12px/1 var(--r-mono, ui-monospace, monospace); color: var(--r-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .ep-cell-input, .ep-cell-select {
+      width: 100%; box-sizing: border-box; padding: 6px 8px; border-radius: 6px;
+      border: 1px solid transparent; background: transparent; color: var(--r-text);
+      font: inherit; font-size: 12.5px;
+    }
+    .ep-cell-input:hover, .ep-cell-select:hover { border-color: var(--r-line); background: var(--r-bg); }
+    .ep-cell-input:focus, .ep-cell-select:focus { outline: none; border-color: var(--r-accent, #10b981); background: var(--r-bg); }
+    .ep-cell-input--num { width: 76px; font-family: var(--r-mono, ui-monospace, monospace); font-variant-numeric: tabular-nums; }
+    .ep-row-btns { display: inline-flex; gap: 4px; }
+    .ep-row-btn {
+      border: 1px solid var(--r-line); background: var(--r-bg); color: var(--r-muted);
+      border-radius: 6px; padding: 3px 6px; font-size: 11px; cursor: pointer;
+    }
+    .ep-row-btn:hover { border-color: var(--r-accent, #10b981); color: var(--r-text); }
+
+    @media (max-width: 960px) {
+      .ep-params { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ep-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+
+  <script>
+    type StintRow = {
+      driver: string;
+      laps: number;
+      fuel: number;
+      stop: string;
+      notes: string;
+    };
+
+    type PlannerState = {
+      event: string;
+      hours: number;
+      lapTime: string;
+      fuelLap: number;
+      tank: number;
+      pitSec: number;
+      startTime: string;
+      drivers: string[];
+      stints: StintRow[];
+    };
+
+    const STORAGE_KEY = "mmt_endurance_planner_v1";
+    const STOP_OPTIONS = [
+      "Fuel + 4 Neumáticos",
+      "Solo Fuel (Doble stint)",
+      "Fuel + Cambio Piloto",
+      "Box Final / Meta",
+    ];
+
+    const PRESETS: Record<string, Partial<PlannerState>> = {
+      daytona24: { event: "24h Daytona · Muntrume Motorsport", hours: 24, lapTime: "1:44.5", fuelLap: 2.95, tank: 100, pitSec: 48, startTime: "14:00" },
+      lemans24: { event: "24h Le Mans · Muntrume Motorsport", hours: 24, lapTime: "3:26.0", fuelLap: 7.4, tank: 90, pitSec: 55, startTime: "15:00" },
+      sebring12: { event: "12h Sebring · Muntrume Motorsport", hours: 12, lapTime: "2:00.8", fuelLap: 3.35, tank: 100, pitSec: 46, startTime: "13:00" },
+      watkins6: { event: "6h Watkins Glen · Muntrume Motorsport", hours: 6, lapTime: "1:44.2", fuelLap: 2.9, tank: 100, pitSec: 45, startTime: "14:00" },
+    };
+
+    const parseLapSec = (str: string): number => {
+      const m = String(str || "").trim().match(/^(\d+):(\d+(?:\.\d+)?)$/);
+      if (m) return Number(m[1]) * 60 + Number(m[2]);
+      const n = Number(str);
+      return Number.isFinite(n) && n > 20 ? n : 104.5;
+    };
+
+    const formatDuration = (sec: number): string => {
+      const totalMin = Math.round(sec / 60);
+      const h = Math.floor(totalMin / 60);
+      const m = totalMin % 60;
+      return `${h}h ${String(m).padStart(2, "0")}m`;
+    };
+
+    const addMinutesToClock = (hhmm: string, addSec: number): string => {
+      const [hh, mm] = (hhmm || "14:00").split(":").map(Number);
+      const baseMin = (Number.isFinite(hh) ? hh : 14) * 60 + (Number.isFinite(mm) ? mm : 0);
+      const next = (baseMin + Math.round(addSec / 60)) % 1440;
+      const h = Math.floor((next + 1440) % 1440 / 60);
+      const m = (next + 1440) % 60;
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+    };
+
+    const buildDeterministicPlan = (st: PlannerState): StintRow[] => {
+      const lapSec = parseLapSec(st.lapTime);
+      const totalSec = Math.max(1, st.hours) * 3600;
+      const usableFuel = Math.max(10, st.tank - 1.5);
+      const maxLaps = Math.max(1, Math.floor(usableFuel / Math.max(0.2, st.fuelLap)));
+      const drivers = st.drivers.length ? st.drivers : ["Piloto #1"];
+      const rows: StintRow[] = [];
+      let elapsed = 0;
+      let idx = 0;
+
+      while (elapsed < totalSec && idx < 48) {
+        const remSec = totalSec - elapsed;
+        const estLapsRem = Math.ceil(remSec / lapSec);
+        const isLast = estLapsRem <= maxLaps;
+        const laps = isLast ? Math.max(1, estLapsRem) : maxLaps;
+        const fuel = Number(Math.min(st.tank, laps * st.fuelLap + 1.2).toFixed(1));
+        const driver = drivers[idx % drivers.length];
+        const nextDriver = drivers[(idx + 1) % drivers.length];
+        const clock = addMinutesToClock(st.startTime, elapsed);
+        const hourNum = Number(clock.split(":")[0]);
+        const isNight = hourNum >= 22 || hourNum <= 5;
+        const stop = isLast
+          ? "Box Final / Meta"
+          : driver !== nextDriver
+            ? "Fuel + Cambio Piloto"
+            : isNight && idx % 2 === 0
+              ? "Solo Fuel (Doble stint)"
+              : "Fuel + 4 Neumáticos";
+        const notes = isLast
+          ? "Splash & dash final"
+          : isNight
+            ? "Pista fría · cuidar neumáticos"
+            : idx === 0
+              ? "Salida limpia · tráfico inicial"
+              : "Ritmo constante · fuel saving leve";
+
+        rows.push({ driver, laps, fuel, stop, notes });
+        elapsed += laps * lapSec + (isLast ? 0 : st.pitSec);
+        idx++;
+      }
+      return rows;
+    };
+
+    const defaultState = (): PlannerState => {
+      const base: PlannerState = {
+        event: "24h Daytona · Muntrume Motorsport",
+        hours: 24,
+        lapTime: "1:44.5",
+        fuelLap: 2.95,
+        tank: 100,
+        pitSec: 48,
+        startTime: "14:00",
+        drivers: ["Alberto T #16", "Mateo B #1", "Eduardo #22", "Juanlu"],
+        stints: [],
+      };
+      base.stints = buildDeterministicPlan(base);
+      return base;
+    };
+
+    let state: PlannerState = defaultState();
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && Array.isArray(parsed.stints) && parsed.stints.length) {
+          state = { ...defaultState(), ...parsed };
+        }
+      }
+    } catch {}
+
+    const eventEl = document.getElementById("epEvent") as HTMLInputElement | null;
+    const hoursEl = document.getElementById("epHours") as HTMLInputElement | null;
+    const lapEl = document.getElementById("epLapTime") as HTMLInputElement | null;
+    const fuelLapEl = document.getElementById("epFuelLap") as HTMLInputElement | null;
+    const tankEl = document.getElementById("epTank") as HTMLInputElement | null;
+    const pitEl = document.getElementById("epPitSec") as HTMLInputElement | null;
+    const startEl = document.getElementById("epStartTime") as HTMLInputElement | null;
+    const newDriverEl = document.getElementById("epNewDriver") as HTMLInputElement | null;
+    const driverChipsEl = document.getElementById("epDriverChips");
+    const tbodyEl = document.getElementById("epTbody");
+    const statusEl = document.getElementById("epAiStatus");
+    const totStintsEl = document.getElementById("epTotStints");
+    const totLapsEl = document.getElementById("epTotLaps");
+    const totFuelEl = document.getElementById("epTotFuel");
+    const totTimeEl = document.getElementById("epTotTime");
+
+    const esc = (s: string) =>
+      String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] || c));
+
+    const persist = () => {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    };
+
+    const syncInputsFromState = () => {
+      if (eventEl) eventEl.value = state.event;
+      if (hoursEl) hoursEl.value = String(state.hours);
+      if (lapEl) lapEl.value = state.lapTime;
+      if (fuelLapEl) fuelLapEl.value = String(state.fuelLap);
+      if (tankEl) tankEl.value = String(state.tank);
+      if (pitEl) pitEl.value = String(state.pitSec);
+      if (startEl) startEl.value = state.startTime;
+    };
+
+    const renderTotalsAndDrivers = () => {
+      const lapSec = parseLapSec(state.lapTime);
+      let totalLaps = 0;
+      let totalFuel = 0;
+      let totalSec = 0;
+      const byDriver = new Map<string, { stints: number; laps: number; sec: number; fuel: number }>();
+      state.drivers.forEach((d) => byDriver.set(d, { stints: 0, laps: 0, sec: 0, fuel: 0 }));
+
+      state.stints.forEach((row, i) => {
+        const sSec = row.laps * lapSec + (i < state.stints.length - 1 ? state.pitSec : 0);
+        totalLaps += row.laps;
+        totalFuel += row.fuel;
+        totalSec += sSec;
+        const rec = byDriver.get(row.driver) || { stints: 0, laps: 0, sec: 0, fuel: 0 };
+        rec.stints += 1;
+        rec.laps += row.laps;
+        rec.sec += sSec;
+        rec.fuel += row.fuel;
+        byDriver.set(row.driver, rec);
+      });
+
+      if (totStintsEl) totStintsEl.textContent = String(state.stints.length);
+      if (totLapsEl) totLapsEl.textContent = String(totalLaps);
+      if (totFuelEl) totFuelEl.textContent = `${totalFuel.toFixed(1)} L`;
+      if (totTimeEl) totTimeEl.textContent = formatDuration(totalSec);
+
+      if (driverChipsEl) {
+        driverChipsEl.innerHTML = state.drivers.map((d, idx) => {
+          const rec = byDriver.get(d) || { stints: 0, laps: 0, sec: 0, fuel: 0 };
+          return `
+            <div class="ep-driver-card">
+              <div class="ep-driver-card__top">
+                <strong>${esc(d)}</strong>
+                ${state.drivers.length > 1 ? `<button type="button" class="ep-driver-card__rm" data-rm-driver="${idx}" title="Quitar piloto">×</button>` : ""}
+              </div>
+              <div class="ep-driver-card__meta">${rec.stints} stints · ${rec.laps} v · ${formatDuration(rec.sec)} · ${rec.fuel.toFixed(0)} L</div>
+            </div>
+          `;
+        }).join("");
+
+        driverChipsEl.querySelectorAll<HTMLButtonElement>("[data-rm-driver]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.rmDriver);
+            const removed = state.drivers[idx];
+            state.drivers.splice(idx, 1);
+            const fallback = state.drivers[0] || "Piloto #1";
+            state.stints.forEach((r) => { if (r.driver === removed) r.driver = fallback; });
+            persist();
+            renderAll();
+          });
+        });
+      }
+    };
+
+    const renderAll = () => {
+      const lapSec = parseLapSec(state.lapTime);
+      let accSec = 0;
+
+      if (tbodyEl) {
+        tbodyEl.innerHTML = state.stints.map((row, idx) => {
+          const startClock = addMinutesToClock(state.startTime, accSec);
+          const stintSec = row.laps * lapSec;
+          accSec += stintSec + (idx < state.stints.length - 1 ? state.pitSec : 0);
+
+          const driverOpts = Array.from(new Set([...state.drivers, row.driver]))
+            .map((d) => `<option value="${esc(d)}" ${d === row.driver ? "selected" : ""}>${esc(d)}</option>`)
+            .join("");
+          const stopOpts = STOP_OPTIONS
+            .map((opt) => `<option value="${esc(opt)}" ${opt === row.stop ? "selected" : ""}>${esc(opt)}</option>`)
+            .join("");
+
+          return `
+            <tr data-row="${idx}">
+              <td class="ep-cell-num">S${idx + 1}</td>
+              <td class="ep-cell-mono">${startClock}</td>
+              <td><select class="ep-cell-select" data-field="driver">${driverOpts}</select></td>
+              <td><input class="ep-cell-input ep-cell-input--num" type="number" min="1" max="300" data-field="laps" value="${row.laps}" /></td>
+              <td><input class="ep-cell-input ep-cell-input--num" type="number" min="0" max="200" step="0.1" data-field="fuel" value="${row.fuel}" /></td>
+              <td class="ep-cell-mono">${formatDuration(stintSec)}</td>
+              <td><select class="ep-cell-select" data-field="stop">${stopOpts}</select></td>
+              <td><input class="ep-cell-input" type="text" data-field="notes" value="${esc(row.notes)}" placeholder="Notas del stint..." /></td>
+              <td>
+                <div class="ep-row-btns">
+                  <button type="button" class="ep-row-btn" data-move="-1" title="Subir">↑</button>
+                  <button type="button" class="ep-row-btn" data-move="1" title="Bajar">↓</button>
+                  <button type="button" class="ep-row-btn" data-del="1" title="Eliminar">×</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+        tbodyEl.querySelectorAll<HTMLTableRowElement>("tr[data-row]").forEach((tr) => {
+          const idx = Number(tr.dataset.row);
+          tr.querySelectorAll<HTMLInputElement | HTMLSelectElement>("[data-field]").forEach((el) => {
+            const evName = el.tagName === "SELECT" ? "change" : "input";
+            el.addEventListener(evName, () => {
+              const field = el.dataset.field as keyof StintRow;
+              if (field === "laps") {
+                const v = Math.max(1, Number(el.value) || 1);
+                state.stints[idx].laps = v;
+                state.stints[idx].fuel = Number(Math.min(state.tank, v * state.fuelLap + 1.2).toFixed(1));
+                const fuelInp = tr.querySelector<HTMLInputElement>('[data-field="fuel"]');
+                if (fuelInp) fuelInp.value = String(state.stints[idx].fuel);
+              } else if (field === "fuel") {
+                state.stints[idx].fuel = Math.max(0, Number(el.value) || 0);
+              } else {
+                state.stints[idx][field] = el.value;
+              }
+              persist();
+              renderTotalsAndDrivers();
+            });
+          });
+
+          tr.querySelectorAll<HTMLButtonElement>("[data-move]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const delta = Number(btn.dataset.move);
+              const next = idx + delta;
+              if (next < 0 || next >= state.stints.length) return;
+              const tmp = state.stints[idx];
+              state.stints[idx] = state.stints[next];
+              state.stints[next] = tmp;
+              persist();
+              renderAll();
+            });
+          });
+
+          tr.querySelector<HTMLButtonElement>("[data-del]")?.addEventListener("click", () => {
+            state.stints.splice(idx, 1);
+            persist();
+            renderAll();
+          });
+        });
+      }
+
+      renderTotalsAndDrivers();
+    };
+
+    const bindParam = (el: HTMLInputElement | null, apply: (v: string) => void) => {
+      el?.addEventListener("input", () => {
+        apply(el.value);
+        persist();
+        renderAll();
+      });
+    };
+    bindParam(eventEl, (v) => { state.event = v; });
+    bindParam(hoursEl, (v) => { state.hours = Math.max(1, Number(v) || 1); });
+    bindParam(lapEl, (v) => { state.lapTime = v; });
+    bindParam(fuelLapEl, (v) => { state.fuelLap = Math.max(0.2, Number(v) || 2.95); });
+    bindParam(tankEl, (v) => { state.tank = Math.max(20, Number(v) || 100); });
+    bindParam(pitEl, (v) => { state.pitSec = Math.max(10, Number(v) || 48); });
+    bindParam(startEl, (v) => { state.startTime = v || "14:00"; });
+
+    document.querySelectorAll<HTMLButtonElement>("[data-ep-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const p = PRESETS[btn.dataset.epPreset || ""];
+        if (!p) return;
+        document.querySelectorAll("[data-ep-preset]").forEach((b) => b.classList.toggle("is-on", b === btn));
+        state = { ...state, ...p };
+        state.stints = buildDeterministicPlan(state);
+        syncInputsFromState();
+        persist();
+        renderAll();
+      });
+    });
+
+    document.getElementById("epAddDriverBtn")?.addEventListener("click", () => {
+      const name = (newDriverEl?.value || "").trim();
+      if (!name || state.drivers.includes(name)) return;
+      state.drivers.push(name);
+      if (newDriverEl) newDriverEl.value = "";
+      persist();
+      renderAll();
+    });
+
+    document.getElementById("epAddStintBtn")?.addEventListener("click", () => {
+      const nextDriver = state.drivers[state.stints.length % state.drivers.length] || "Piloto #1";
+      const laps = Math.max(1, Math.floor((state.tank - 1.5) / Math.max(0.2, state.fuelLap)));
+      state.stints.push({
+        driver: nextDriver,
+        laps,
+        fuel: Number(Math.min(state.tank, laps * state.fuelLap + 1.2).toFixed(1)),
+        stop: "Fuel + 4 Neumáticos",
+        notes: "",
+      });
+      persist();
+      renderAll();
+    });
+
+    document.getElementById("epAiGenBtn")?.addEventListener("click", async () => {
+      if (statusEl) statusEl.textContent = "Generando plan con IA...";
+      try {
+        const res = await fetch("https://api.muntru.me/api/ai/endurance-plan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: AbortSignal.timeout(4000),
+          body: JSON.stringify({
+            event: state.event,
+            hours: state.hours,
+            lapTime: state.lapTime,
+            fuelLap: state.fuelLap,
+            tank: state.tank,
+            pitSec: state.pitSec,
+            startTime: state.startTime,
+            drivers: state.drivers,
+          }),
+        });
+        const data = res.ok ? await res.json().catch(() => null) : null;
+        if (data && Array.isArray(data.stints) && data.stints.length > 0) {
+          state.stints = data.stints.map((r: Partial<StintRow>, i: number) => ({
+            driver: String(r.driver || state.drivers[i % state.drivers.length] || "Piloto"),
+            laps: Math.max(1, Number(r.laps) || 30),
+            fuel: Math.max(0, Number(r.fuel) || 90),
+            stop: String(r.stop || "Fuel + 4 Neumáticos"),
+            notes: String(r.notes || ""),
+          }));
+          if (statusEl) statusEl.textContent = "Plan generado con Muntrume AI";
+        } else {
+          throw new Error("fallback");
+        }
+      } catch {
+        state.stints = buildDeterministicPlan(state);
+        if (statusEl) statusEl.textContent = "Plan optimizado (motor local determinista)";
+      }
+      persist();
+      renderAll();
+    });
+
+    document.getElementById("epExportCsvBtn")?.addEventListener("click", () => {
+      const lapSec = parseLapSec(state.lapTime);
+      let accSec = 0;
+      const csvEsc = (v: string | number) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const lines = [
+        ["Stint", "Inicio", "Piloto", "Vueltas", "Combustible (L)", "Duracion", "Parada / Neumaticos", "Notas"].map(csvEsc).join(";"),
+      ];
+      state.stints.forEach((r, i) => {
+        const clock = addMinutesToClock(state.startTime, accSec);
+        const sSec = r.laps * lapSec;
+        accSec += sSec + (i < state.stints.length - 1 ? state.pitSec : 0);
+        lines.push([`S${i + 1}`, clock, r.driver, r.laps, r.fuel, formatDuration(sSec), r.stop, r.notes].map(csvEsc).join(";"));
+      });
+      const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${(state.event || "endurance-plan").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      if (statusEl) statusEl.textContent = "CSV exportado para Excel";
+    });
+
+    document.getElementById("epResetBtn")?.addEventListener("click", () => {
+      state = defaultState();
+      syncInputsFromState();
+      persist();
+      renderAll();
+      if (statusEl) statusEl.textContent = "Plan restablecido";
+    });
+
+    syncInputsFromState();
+    renderAll();
+  </script>
+</Layout>

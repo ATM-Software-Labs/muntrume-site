@@ -1,4 +1,5 @@
 ---
+import { ROUTES, EXTERNAL } from "../lib/site-links";
 const year = new Date().getFullYear();
 // Rutas relativas a la raíz: cada nodo (muntru.me / eu.muntru.me) navega dentro de sí mismo.
 const BASE = "";
@@ -11,57 +12,57 @@ const columns = [
   {
     heading: "Herramientas",
     links: [
-      { href: `${BASE}/garage/`, label: "Setup Vault (.sto)", icon: ico(`<path d="M4 7h5l2 2h9a1 1 0 0 1 1 1v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7z"/><path d="M4 7V6a1 1 0 0 1 1-1h4l2 2"/>`) },
-      { href: `${BASE}/app/`, label: "MMT Sync (App)", icon: ico(`<path d="M21 12a9 9 0 0 1-15.4 6.3L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.4-6.3L21 8"/><path d="M21 3v5h-5"/>`) },
-      { href: `${BASE}/app/install/`, label: "Instalar MMT Sync", icon: ico(`<path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/>`) },
-      { href: `${BASE}/app/vincular/`, label: "Vincular App / Sync", icon: ico(`<path d="M10 13a5 5 0 0 0 7.07.07l1.41-1.41a5 5 0 0 0-7.07-7.07L10.5 5.5"/><path d="M14 11a5 5 0 0 0-7.07-.07L5.5 12.34a5 5 0 0 0 7.07 7.07l.91-.91"/>`) },
-      { href: `${BASE}/overlay/`, label: "Overlays 60 Hz", icon: ico(`<path d="M12 3l8 4.5-8 4.5-8-4.5L12 3z"/><path d="M4 12l8 4.5L20 12"/><path d="M4 16.5L12 21l8-4.5"/>`) },
-      { href: `${BASE}/app/mobile/`, label: "MMT Pocket (Móvil)", icon: ico(`<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>`) },
-      { href: "https://ai.muntru.me/", label: "Muntrume AI", icon: ico(`<path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3z"/><path d="M18.5 14.5l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6.6-1.6z"/>`) },
-      { href: "https://skins.muntru.me/", label: "Skins Studio (2D/3D)", icon: ico(`<path d="M12 3.5a8.5 8.5 0 1 0 0 17h1.2a2.3 2.3 0 0 0 0-4.6H12a1.8 1.8 0 0 1 0-3.6h.4A4.2 4.2 0 0 0 12 3.5z"/><circle cx="7.5" cy="10" r=".9" fill="currentColor" stroke="none"/><circle cx="9.2" cy="14.6" r=".9" fill="currentColor" stroke="none"/><circle cx="14.2" cy="8" r=".9" fill="currentColor" stroke="none"/>`) },
-      { href: `${BASE}/developers/`, label: "Desarrolladores", icon: ico(`<path d="M8 8L4 12l4 4"/><path d="M16 8l4 4-4 4"/><path d="M13 6l-2 12"/>`) },
+      { href: ROUTES.garage, label: "Setup Vault (.sto)", icon: ico(`<path d="M4 7h5l2 2h9a1 1 0 0 1 1 1v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7z"/><path d="M4 7V6a1 1 0 0 1 1-1h4l2 2"/>`) },
+      { href: ROUTES.app, label: "MMT Sync (App)", icon: ico(`<path d="M21 12a9 9 0 0 1-15.4 6.3L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.4-6.3L21 8"/><path d="M21 3v5h-5"/>`) },
+      { href: ROUTES.appInstall, label: "Instalar MMT Sync", icon: ico(`<path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/>`) },
+      { href: ROUTES.appVincular, label: "Vincular App / Sync", icon: ico(`<path d="M10 13a5 5 0 0 0 7.07.07l1.41-1.41a5 5 0 0 0-7.07-7.07L10.5 5.5"/><path d="M14 11a5 5 0 0 0-7.07-.07L5.5 12.34a5 5 0 0 0 7.07 7.07l.91-.91"/>`) },
+      { href: ROUTES.overlay, label: "Overlays 60 Hz", icon: ico(`<path d="M12 3l8 4.5-8 4.5-8-4.5L12 3z"/><path d="M4 12l8 4.5L20 12"/><path d="M4 16.5L12 21l8-4.5"/>`) },
+      { href: ROUTES.appMobile, label: "MMT Pocket (Móvil)", icon: ico(`<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>`) },
+      { href: EXTERNAL.ai, label: "Muntrume AI", icon: ico(`<path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3z"/><path d="M18.5 14.5l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6.6-1.6z"/>`) },
+      { href: EXTERNAL.skinsStudio, label: "Skins Studio (2D/3D)", icon: ico(`<path d="M12 3.5a8.5 8.5 0 1 0 0 17h1.2a2.3 2.3 0 0 0 0-4.6H12a1.8 1.8 0 0 1 0-3.6h.4A4.2 4.2 0 0 0 12 3.5z"/><circle cx="7.5" cy="10" r=".9" fill="currentColor" stroke="none"/><circle cx="9.2" cy="14.6" r=".9" fill="currentColor" stroke="none"/><circle cx="14.2" cy="8" r=".9" fill="currentColor" stroke="none"/>`) },
+      { href: ROUTES.developers, label: "Desarrolladores", icon: ico(`<path d="M8 8L4 12l4 4"/><path d="M16 8l4 4-4 4"/><path d="M13 6l-2 12"/>`) },
     ],
   },
   {
     heading: "Competición",
     links: [
-      { href: `/calendar/`, label: "Calendario 2027 S1", icon: ico(`<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17"/><path d="M8 3.5v4"/><path d="M16 3.5v4"/>`) },
-      { href: `/setups/`, label: "Setups 2027S1", icon: ico(`<path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h10"/>`) },
-      { href: `/bop/`, label: "BoP & Compras (r/iRacing)", icon: ico(`<path d="M4 19h16"/><path d="M7 15v-5"/><path d="M12 15V7"/><path d="M17 15v-3"/>`) },
-      { href: `/telemetry/`, label: "Telemetría & Stints", icon: ico(`<path d="M3 12h4l3-7 4 14 3-7h4"/>`) },
-      { href: `/guides/`, label: "Guías Rápidas", icon: ico(`<path d="M5 4.5h11a2 2 0 0 1 2 2V20l-5-2.5L8 20V6.5a2 2 0 0 0-2-2z"/>`) },
-      { href: `${BASE}/calendar/special-events/`, label: "Special Events 2026", icon: ico(`<path d="M5 21V4"/><path d="M5 4h11l-2.2 3.5L16 11H5"/>`) },
-      { href: `${BASE}/series/`, label: "Series Oficiales", icon: ico(`<path d="M8 20h8"/><path d="M12 16v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4.5A2.5 2.5 0 0 0 7 9"/><path d="M17 6h2.5A2.5 2.5 0 0 1 17 9"/>`) },
-      { href: `${BASE}/tracks/`, label: "Circuitos", icon: ico(`<path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.2"/>`) },
-      { href: `${BASE}/albums/`, label: "Álbumes de Coches", icon: ico(`<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.4"/><path d="M20.5 15.5l-4.5-4-8 6.5"/>`) },
-      { href: `${BASE}/wallpapers/`, label: "Wallpapers 4K", icon: ico(`<rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M3 15.5l5-4 3.5 2.8 2.8-2.2L21 16"/>`) },
+      { href: ROUTES.calendar, label: "Calendario 2027 S1", icon: ico(`<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17"/><path d="M8 3.5v4"/><path d="M16 3.5v4"/>`) },
+      { href: ROUTES.setups, label: "Setups 2027S1", icon: ico(`<path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h10"/>`) },
+      { href: ROUTES.bop, label: "BoP & Compras (r/iRacing)", icon: ico(`<path d="M4 19h16"/><path d="M7 15v-5"/><path d="M12 15V7"/><path d="M17 15v-3"/>`) },
+      { href: ROUTES.telemetry, label: "Telemetría & Stints", icon: ico(`<path d="M3 12h4l3-7 4 14 3-7h4"/>`) },
+      { href: ROUTES.guides, label: "Guías Rápidas", icon: ico(`<path d="M5 4.5h11a2 2 0 0 1 2 2V20l-5-2.5L8 20V6.5a2 2 0 0 0-2-2z"/>`) },
+      { href: ROUTES.calendarSpecialEvents, label: "Special Events 2026", icon: ico(`<path d="M5 21V4"/><path d="M5 4h11l-2.2 3.5L16 11H5"/>`) },
+      { href: ROUTES.series, label: "Series Oficiales", icon: ico(`<path d="M8 20h8"/><path d="M12 16v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4.5A2.5 2.5 0 0 0 7 9"/><path d="M17 6h2.5A2.5 2.5 0 0 1 17 9"/>`) },
+      { href: ROUTES.tracks, label: "Circuitos", icon: ico(`<path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.2"/>`) },
+      { href: ROUTES.albums, label: "Álbumes de Coches", icon: ico(`<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.4"/><path d="M20.5 15.5l-4.5-4-8 6.5"/>`) },
+      { href: ROUTES.wallpapers, label: "Wallpapers 4K", icon: ico(`<rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M3 15.5l5-4 3.5 2.8 2.8-2.2L21 16"/>`) },
     ],
   },
   {
     heading: "Escudería",
     links: [
-      { href: `/join/`, label: "Nuevos Pilotos (Únete)", icon: ico(`<path d="M16 20.5v-1.8a3.7 3.7 0 0 0-3.7-3.7H7.2A3.7 3.7 0 0 0 3.5 18.7v1.8"/><circle cx="9.7" cy="7.5" r="2.8"/><path d="M19 8v6"/><path d="M16 11h6"/>`) },
-      { href: `${BASE}/pilotos/`, label: "Plantilla de Pilotos", icon: ico(`<path d="M16 20.5v-1.8a3.7 3.7 0 0 0-3.7-3.7H7.2A3.7 3.7 0 0 0 3.5 18.7v1.8"/><circle cx="9.7" cy="7.5" r="2.8"/><path d="M20.5 20.5v-1.6a3.5 3.5 0 0 0-2.6-3.4"/><path d="M15.2 4.7a2.8 2.8 0 0 1 0 5.3"/>`) },
-      { href: `${BASE}/paddock/`, label: "Paddock", icon: ico(`<path d="M4 20.5V10.2L12 4l8 6.2v10.3"/><path d="M9 20.5v-6h6v6"/>`) },
-      { href: `${BASE}/logros/`, label: "Logros y Recompensas", icon: ico(`<circle cx="12" cy="8.5" r="4.5"/><path d="M8.6 12.6L7.2 20.5 12 18l4.8 2.5-1.4-7.9"/>`) },
-      { href: `${BASE}/noticias/`, label: "Sala de Prensa", icon: ico(`<path d="M5 4.5h10.5A1.5 1.5 0 0 1 17 6v13.5H6.5A1.5 1.5 0 0 1 5 18V4.5z"/><path d="M17 8h1.2A1.8 1.8 0 0 1 20 9.8v7.4a1.8 1.8 0 0 1-1.8 1.8H17"/><path d="M8 8.5h6"/><path d="M8 12h6"/><path d="M8 15.5h4"/>`) },
-      { href: `${BASE}/about/`, label: "Quiénes somos", icon: ico(`<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><path d="M12 8h.01"/>`) },
-      { href: `${BASE}/recursos/`, label: "Directorio completo →", icon: ico(`<path d="M8 6h12"/><path d="M8 12h12"/><path d="M8 18h12"/><path d="M4 6h.01"/><path d="M4 12h.01"/><path d="M4 18h.01"/>`) },
+      { href: ROUTES.join, label: "Nuevos Pilotos (Únete)", icon: ico(`<path d="M16 20.5v-1.8a3.7 3.7 0 0 0-3.7-3.7H7.2A3.7 3.7 0 0 0 3.5 18.7v1.8"/><circle cx="9.7" cy="7.5" r="2.8"/><path d="M19 8v6"/><path d="M16 11h6"/>`) },
+      { href: ROUTES.pilotos, label: "Plantilla de Pilotos", icon: ico(`<path d="M16 20.5v-1.8a3.7 3.7 0 0 0-3.7-3.7H7.2A3.7 3.7 0 0 0 3.5 18.7v1.8"/><circle cx="9.7" cy="7.5" r="2.8"/><path d="M20.5 20.5v-1.6a3.5 3.5 0 0 0-2.6-3.4"/><path d="M15.2 4.7a2.8 2.8 0 0 1 0 5.3"/>`) },
+      { href: ROUTES.paddock, label: "Paddock", icon: ico(`<path d="M4 20.5V10.2L12 4l8 6.2v10.3"/><path d="M9 20.5v-6h6v6"/>`) },
+      { href: ROUTES.logros, label: "Logros y Recompensas", icon: ico(`<circle cx="12" cy="8.5" r="4.5"/><path d="M8.6 12.6L7.2 20.5 12 18l4.8 2.5-1.4-7.9"/>`) },
+      { href: ROUTES.noticias, label: "Sala de Prensa", icon: ico(`<path d="M5 4.5h10.5A1.5 1.5 0 0 1 17 6v13.5H6.5A1.5 1.5 0 0 1 5 18V4.5z"/><path d="M17 8h1.2A1.8 1.8 0 0 1 20 9.8v7.4a1.8 1.8 0 0 1-1.8 1.8H17"/><path d="M8 8.5h6"/><path d="M8 12h6"/><path d="M8 15.5h4"/>`) },
+      { href: ROUTES.about, label: "Quiénes somos", icon: ico(`<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><path d="M12 8h.01"/>`) },
+      { href: ROUTES.recursos, label: "Directorio completo →", icon: ico(`<path d="M8 6h12"/><path d="M8 12h12"/><path d="M8 18h12"/><path d="M4 6h.01"/><path d="M4 12h.01"/><path d="M4 18h.01"/>`) },
     ],
   },
   {
     heading: "Soporte y Legal",
     links: [
-      { href: "https://support.muntru.me/", label: "Centro de Ayuda", icon: ico(`<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.4 2.4 0 1 1 3.3 2.2c-.8.4-1.4 1-1.4 2"/><path d="M12 16.8h.01"/>`) },
-      { href: `${BASE}/contact/`, label: "Contacto", icon: ico(`<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 7.5l9 6.5 9-6.5"/>`) },
-      { href: `${BASE}/email-preferences/`, label: "Preferencias de email", icon: ico(`<path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/><circle cx="8" cy="7" r="1.7"/><circle cx="14" cy="12" r="1.7"/><circle cx="10" cy="17" r="1.7"/>`) },
-      { href: `/legal/`, label: "Aviso Legal y Marcas", icon: ico(`<path d="M7 3.5h7l5 5V20a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z"/><path d="M14 3.5V8.5h5"/><path d="M9 13h6"/><path d="M9 17h6"/>`) },
-      { href: `/terms/`, label: "Términos de Uso", icon: ico(`<path d="M8 3.5h8a2 2 0 0 1 2 2V20l-3-1.6L12 20l-3-1.6L6 20V5.5a2 2 0 0 1 2-2z"/><path d="M9 8.5h6"/><path d="M9 12h6"/>`) },
-      { href: `/privacy/`, label: "Privacidad (RGPD)", icon: ico(`<path d="M12 3.5l7.5 2.8v5.4c0 4.6-3.1 7.7-7.5 8.8-4.4-1.1-7.5-4.2-7.5-8.8V6.3L12 3.5z"/>`) },
-      { href: `${BASE}/legal/fuentes/`, label: "Fuentes y atribución", icon: ico(`<path d="M5 5.5A2 2 0 0 1 7 3.5h12V19H7a2 2 0 0 0-2 2V5.5z"/><path d="M5 19a2 2 0 0 1 2-2h12"/>`) },
-      { href: `${BASE}/legal/retirada/`, label: "Retirada de contenido", icon: ico(`<path d="M14 3.5H7a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V8l-4-4.5z"/><path d="M14 3.5V8h4.5"/><path d="M9.5 13l5 5"/><path d="M14.5 13l-5 5"/>`) },
-      { href: `${BASE}/remove-image/`, label: "Retirar imagen", icon: ico(`<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.4"/><path d="M20.5 16l-4.2-4"/><path d="M4 4l16 16"/>`) },
-      { href: `${BASE}/cookies/`, label: "Cookies", cookie: true, icon: ico(`<path d="M12 3.2a8.8 8.8 0 1 0 8.6 10.2 2.6 2.6 0 0 1-2.5-2.5 2.6 2.6 0 0 1-2.6-2.6A2.7 2.7 0 0 1 12 3.2z"/><circle cx="8.4" cy="10.2" r=".8" fill="currentColor" stroke="none"/><circle cx="12" cy="14.6" r=".8" fill="currentColor" stroke="none"/><circle cx="15.2" cy="9.2" r=".8" fill="currentColor" stroke="none"/>`) },
+      { href: EXTERNAL.support, label: "Centro de Ayuda", icon: ico(`<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.4 2.4 0 1 1 3.3 2.2c-.8.4-1.4 1-1.4 2"/><path d="M12 16.8h.01"/>`) },
+      { href: ROUTES.contact, label: "Contacto", icon: ico(`<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 7.5l9 6.5 9-6.5"/>`) },
+      { href: ROUTES.emailPreferences, label: "Preferencias de email", icon: ico(`<path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/><circle cx="8" cy="7" r="1.7"/><circle cx="14" cy="12" r="1.7"/><circle cx="10" cy="17" r="1.7"/>`) },
+      { href: ROUTES.legal, label: "Aviso Legal y Marcas", icon: ico(`<path d="M7 3.5h7l5 5V20a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z"/><path d="M14 3.5V8.5h5"/><path d="M9 13h6"/><path d="M9 17h6"/>`) },
+      { href: ROUTES.terms, label: "Términos de Uso", icon: ico(`<path d="M8 3.5h8a2 2 0 0 1 2 2V20l-3-1.6L12 20l-3-1.6L6 20V5.5a2 2 0 0 1 2-2z"/><path d="M9 8.5h6"/><path d="M9 12h6"/>`) },
+      { href: ROUTES.privacy, label: "Privacidad (RGPD)", icon: ico(`<path d="M12 3.5l7.5 2.8v5.4c0 4.6-3.1 7.7-7.5 8.8-4.4-1.1-7.5-4.2-7.5-8.8V6.3L12 3.5z"/>`) },
+      { href: ROUTES.legalFuentes, label: "Fuentes y atribución", icon: ico(`<path d="M5 5.5A2 2 0 0 1 7 3.5h12V19H7a2 2 0 0 0-2 2V5.5z"/><path d="M5 19a2 2 0 0 1 2-2h12"/>`) },
+      { href: ROUTES.legalRetirada, label: "Retirada de contenido", icon: ico(`<path d="M14 3.5H7a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V8l-4-4.5z"/><path d="M14 3.5V8h4.5"/><path d="M9.5 13l5 5"/><path d="M14.5 13l-5 5"/>`) },
+      { href: ROUTES.removeImage, label: "Retirar imagen", icon: ico(`<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.4"/><path d="M20.5 16l-4.2-4"/><path d="M4 4l16 16"/>`) },
+      { href: ROUTES.cookies, label: "Cookies", cookie: true, icon: ico(`<path d="M12 3.2a8.8 8.8 0 1 0 8.6 10.2 2.6 2.6 0 0 1-2.5-2.5 2.6 2.6 0 0 1-2.6-2.6A2.7 2.7 0 0 1 12 3.2z"/><circle cx="8.4" cy="10.2" r=".8" fill="currentColor" stroke="none"/><circle cx="12" cy="14.6" r=".8" fill="currentColor" stroke="none"/><circle cx="15.2" cy="9.2" r=".8" fill="currentColor" stroke="none"/>`) },
     ],
   },
 ];
@@ -98,7 +99,7 @@ const columns = [
                   <Fragment set:html={item.icon} />
                   {item.label}
                 </a>
-                {item.cookie && (
+                {"cookie" in item && item.cookie && (
                   <>
                     &nbsp;·&nbsp;
                     <button type="button" class="mmt-footer__cookie-btn" onclick="window.mmtOpenCookieSettings && window.mmtOpenCookieSettings()">
@@ -125,7 +126,7 @@ const columns = [
         &nbsp;·&nbsp;
         <a href="https://docs.muntru.me/">Docs</a>
         &nbsp;·&nbsp;
-        <a href="https://forum.muntru.me/">Foro</a>
+        <a href={EXTERNAL.forum}>Foro</a>
         &nbsp;·&nbsp;
         <a href="https://discord.gg/ehX6B8JUtE" target="_blank" rel="noopener noreferrer">Discord</a>
         &nbsp;·&nbsp;

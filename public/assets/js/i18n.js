@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   var LANGS = ["es", "en", "ca", "fr"];
-  var V = "t353";
+  var V = "t354";
   var dict = null;
   var DICT_CACHE = {};
   var lang = "es";
@@ -433,6 +433,36 @@
     "No hay setups con esos filtros": "No setups match those filters",
     "Prueba con otra categoría, coche, circuito o semana.": "Try another category, car, track, or week.",
     "Limpiar filtros": "Clear filters",
+    "Endurance Planner · Hoja de Stints & Estrategia IA · Muntrume Motorsport": "Endurance Planner · Stint Sheet & AI Strategy · Muntrume Motorsport",
+    "Hoja de cálculo editable para stints, gestión de pilotos, generador automático con IA y exportación directa a Excel (.csv).": "Editable stint spreadsheet, driver roster manager, AI plan generator, and direct Excel (.csv) export.",
+    "✨ Generar plan con IA": "✨ Generate AI plan",
+    "⬇ Exportar CSV (Excel)": "⬇ Export CSV (Excel)",
+    "Guardado local automático": "Auto-saved locally",
+    "Evento": "Event",
+    "Duración (h)": "Duration (h)",
+    "Vuelta (mm:ss)": "Lap time (mm:ss)",
+    "Consumo (L/vuelta)": "Fuel (L/lap)",
+    "Depósito máx. (L)": "Max tank (L)",
+    "Box (seg)": "Pit stop (s)",
+    "Inicio (HH:MM)": "Start (HH:MM)",
+    "Gestión de pilotos": "Driver Roster",
+    "Añade o quita pilotos; aparecerán al instante en el selector de cada stint y en el reparto acumulado.": "Add or remove drivers; they appear instantly in every stint selector and cumulative breakdown.",
+    "+ Añadir piloto": "+ Add driver",
+    "Vueltas totales": "Total laps",
+    "Combustible total": "Total fuel",
+    "Tiempo acumulado": "Total time",
+    "Hoja de Stints (edición directa tipo Excel)": "Stint Sheet (Excel-style inline editing)",
+    "+ Añadir stint": "+ Add stint",
+    "Vueltas": "Laps",
+    "Combustible (L)": "Fuel (L)",
+    "Duración": "Duration",
+    "Parada / Neumáticos": "Stop / Tires",
+    "Notas": "Notes",
+    "Generando plan con IA...": "Generating AI plan...",
+    "Plan generado con Muntrume AI": "Plan generated with Muntrume AI",
+    "Plan optimizado (motor local determinista)": "Plan optimized (local deterministic engine)",
+    "CSV exportado para Excel": "CSV exported for Excel",
+    "Plan restablecido": "Plan reset",
     "¿Dudas sobre acceso, entrenos o resistencia? Envíanos un mensaje.": "Questions about joining, practice, or endurance? Send us a message.",
     "Nombre o piloto *": "Name or driver *",
     "Correo de contacto *": "Contact email *",
