@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../../lib/site-links";
 import Layout from "../../layouts/Layout.astro";
 import schedule from "../../../desktop/src/season_schedule_2026_s4.json";
 import { buildTrackHistoricalCatalog } from "../../data/iracing-track-roi";
@@ -97,12 +98,12 @@ const catOrder = ["SPORTS CAR", "FORMULA CAR", "OVAL", "DIRT OVAL", "DIRT ROAD"]
     <!-- Top Navigation & Hero -->
     <header class="mc-hero">
       <div class="mc-hero__left">
-        <a data-i18n="p.1ligcjd" href="/calendar/" class="mc-back">← Volver al Calendario 2026 S4</a>
+        <a data-i18n="p.1ligcjd" href={ROUTES.calendar} class="mc-back">← Volver al Calendario 2026 S4</a>
         <span data-i18n="p.1143vgv" class="mc-kicker">GESTOR DE CONTENIDO IRACING · SINCRONIZADO CON /CALENDAR</span>
         <h1 data-i18n="p.8qgsle" class="mc-title">Mi Garaje de Coches &amp; Circuitos</h1>
         <p class="mc-sub">
           Marca con <strong data-i18n="p.1quzylt">1 clic</strong> los coches y circuitos que ya tienes en tu cuenta (o vuelve a pulsar para quitar los que marcaste sin querer).
-          Todo se sincroniza al instante con el <a data-i18n="p.1babc28" href="/calendar/">Calendario 2026 S4</a> y el planificador de compras.
+          Todo se sincroniza al instante con el <a data-i18n="p.1babc28" href={ROUTES.calendar}>Calendario 2026 S4</a> y el planificador de compras.
         </p>
       </div>
 

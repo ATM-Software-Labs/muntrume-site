@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../../lib/site-links";
 import Layout from "../../layouts/Layout.astro";
 import eventsData from "../../data/iracing-special-events.json";
 
@@ -102,8 +103,8 @@ const specialEventsSchema = {
           </p>
         </div>
         <div class="se-head-actions">
-          <a href="/calendar/" class="se-nav-btn">← Calendario 154 Series</a>
-          <a href="/garage/" class="se-nav-btn se-nav-btn--accent">Ir al Garage →</a>
+          <a href={ROUTES.calendar} class="se-nav-btn">← Calendario 154 Series</a>
+          <a href={ROUTES.garage} class="se-nav-btn se-nav-btn--accent">Ir al Garage →</a>
         </div>
       </header>
 

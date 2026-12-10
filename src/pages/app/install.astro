@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../../lib/site-links";
 import Layout from "../../layouts/Layout.astro";
 import desktopPkg from "../../../desktop/package.json";
 
@@ -21,7 +22,7 @@ const ogImage = "https://muntru.me/assets/img/og-setups.jpg";
   <div class="inst-page">
     <header class="inst-hero">
       <nav class="inst-crumb" aria-label="Breadcrumb">
-        <a href="/app/">MMT Sync</a>
+        <a href={ROUTES.app}>MMT Sync</a>
         <span aria-hidden="true">/</span>
         <span data-i18n="p.kff8ji" aria-current="page">Instalación</span>
       </nav>

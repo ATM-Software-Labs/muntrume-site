@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../../lib/site-links";
 import Layout from "../../layouts/Layout.astro";
 ---
 
@@ -19,7 +20,7 @@ import Layout from "../../layouts/Layout.astro";
         <div class="ch-head-actions">
           <code id="chTokenBadge" class="ch-token">Sin hilo activo</code>
           <button type="button" id="chCopyLinkBtn" class="r-btn r-btn--ghost">Copiar enlace</button>
-          <a href="/join/" class="r-btn r-btn--ghost">← Volver a /join</a>
+          <a href={ROUTES.join} class="r-btn r-btn--ghost">← Volver a /join</a>
         </div>
       </header>
 

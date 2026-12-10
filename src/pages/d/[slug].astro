@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../../lib/site-links";
 import Layout from '../../layouts/Layout.astro';
 import DriverCard from '../../components/DriverCard.astro';
 import DriverF1Stats from '../../components/DriverF1Stats.astro';
@@ -151,9 +152,9 @@ const personSchema = {
   <section class="r-section" style="border-top:0;padding-top:clamp(88px,10vw,120px);padding-bottom:40px" aria-labelledby="dTitle" data-driver={driver.slug} id="driverRoot">
     <div class="r-wrap max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
       <nav class="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[var(--r-muted)] mb-4" aria-label="Ruta" data-no-i18n>
-        <a href="/" class="hover:text-[var(--r-text)] transition-colors">Inicio</a>
+        <a href={ROUTES.home} class="hover:text-[var(--r-text)] transition-colors">Inicio</a>
         <span class="opacity-40">/</span>
-        <a href="/pilotos/" class="hover:text-[var(--r-text)] transition-colors">Pilotos</a>
+        <a href={ROUTES.pilotos} class="hover:text-[var(--r-text)] transition-colors">Pilotos</a>
         <span class="opacity-40">/</span>
         <span class="text-[var(--r-accent)] font-bold">{driver.fullName}</span>
       </nav>
@@ -394,7 +395,7 @@ const personSchema = {
 
   <section class="r-section" aria-label="More drivers">
     <div class="r-wrap max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center">
-      <a href="/pilotos/" class="r-link">← Plantilla</a>
+      <a href={ROUTES.pilotos} class="r-link">← Plantilla</a>
       <a href="https://garage61.net/app/teams/muntrume-motorsport" target="_blank" rel="noopener noreferrer" class="r-btn r-btn--primary">Official Team Telemetry on Garage 61 ↗</a>
     </div>
   </section>

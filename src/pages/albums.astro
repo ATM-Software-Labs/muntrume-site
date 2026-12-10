@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../lib/site-links";
 import Layout from '../layouts/Layout.astro';
 
 const pageTitle = 'Álbumes oficiales del Paddock | Muntrume Motorsport';
@@ -18,7 +19,7 @@ const pageDescription =
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[var(--r-line)]">
         <div class="space-y-2">
           <div class="flex items-center gap-4 text-xs font-mono font-bold">
-            <a href="/" class="text-[var(--r-muted)] hover:text-[var(--r-accent)]">&larr; Volver al inicio</a>
+            <a href={ROUTES.home} class="text-[var(--r-muted)] hover:text-[var(--r-accent)]">&larr; Volver al inicio</a>
             <a href="/gallery/" class="text-[var(--r-accent)] hover:underline">Galería completa &rarr;</a>
           </div>
           <h1 class="text-3xl sm:text-4xl font-extrabold text-[var(--r-text)] font-display tracking-tight">

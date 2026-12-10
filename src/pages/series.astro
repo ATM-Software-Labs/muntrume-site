@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../lib/site-links";
 import Layout from "../layouts/Layout.astro";
 import schedule from "../../desktop/src/season_schedule_2027_s1.json";
 import { getSeriesLogoEntry } from "../lib/car-series";
@@ -78,8 +79,8 @@ const canonical = "https://muntru.me/series/";
           </p>
         </div>
         <div class="sr-actions">
-          <a data-i18n="p.6c2i5w" href="/calendar/" class="sr-btn">Calendario 12 Semanas</a>
-          <a href="/calendar/special-events/" class="sr-btn sr-btn--accent">Special Events →</a>
+          <a data-i18n="p.6c2i5w" href={ROUTES.calendar} class="sr-btn">Calendario 12 Semanas</a>
+          <a href={ROUTES.calendarSpecialEvents} class="sr-btn sr-btn--accent">Special Events →</a>
         </div>
       </header>
 

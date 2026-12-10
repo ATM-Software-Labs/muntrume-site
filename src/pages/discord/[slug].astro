@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../../lib/site-links";
 import Layout from "../../layouts/Layout.astro";
 import discordData from "../../data/discord-channels.json";
 
@@ -26,7 +27,7 @@ const siblings = discordData.channels.filter((c) => c.categoryId === channel.cat
   <section class="dcc-page">
     <div class="r-wrap dcc-wrap">
       <nav class="dcc-crumb" aria-label="Ruta de navegación">
-        <a href="/">Inicio</a>
+        <a href={ROUTES.home}>Inicio</a>
         <span>/</span>
         <a href="/discord/">Discord</a>
         <span>/</span>

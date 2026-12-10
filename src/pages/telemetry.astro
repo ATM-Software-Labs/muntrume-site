@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../lib/site-links";
 import Layout from "../layouts/Layout.astro";
 ---
 
@@ -23,8 +24,8 @@ import Layout from "../layouts/Layout.astro";
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
           <button type="button" id="telLaunchNative" class="r-btn r-btn--primary">Abrir MMT Sync HUD (mmt-sync://overlay)</button>
-          <a data-i18n="p.czw5ch" href="/overlay/" class="r-btn r-btn--ghost">Visor Web /overlay</a>
-          <a href="/bop/" class="r-btn r-btn--ghost">BoP r/iRacing</a>
+          <a data-i18n="p.czw5ch" href={ROUTES.overlay} class="r-btn r-btn--ghost">Visor Web /overlay</a>
+          <a href={ROUTES.bop} class="r-btn r-btn--ghost">BoP r/iRacing</a>
         </div>
       </header>
 

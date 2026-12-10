@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../lib/site-links";
 import Layout from '../layouts/Layout.astro';
 
 const RECIPIENTS = [
@@ -23,16 +24,16 @@ const RECIPIENTS = [
 >
   <section class="r-section lg" style="border-top:0;padding-top:clamp(104px,13vw,150px)" aria-labelledby="contactTitle">
     <div class="r-wrap lg-wrap">
-      <nav class="r-meta" aria-label="Breadcrumb"><a href="/" style="color:inherit" data-i18n="nav.home">Inicio</a> / <span data-i18n="footer.contact">Contacto</span></nav>
+      <nav class="r-meta" aria-label="Breadcrumb"><a href={ROUTES.home} style="color:inherit" data-i18n="nav.home">Inicio</a> / <span data-i18n="footer.contact">Contacto</span></nav>
       <p class="r-kicker" data-i18n="contact.kicker">El equipo</p>
       <h1 id="contactTitle" class="r-h1 lg-title" data-i18n="contact.title">Contacto</h1>
       <p class="r-lead" data-i18n="contact.lead">Selecciona el departamento o piloto destinatario. Tu mensaje se enruta de forma privada y segura sin exponer correos internos.</p>
 
       <nav class="lg-tabs" aria-label="Información legal" data-i18n-aria="footer.legal">
         <a href="/aviso-legal/" data-i18n="footer.aviso">Aviso legal</a>
-        <a href="/privacy/" data-i18n="footer.privacy">Privacidad</a>
-        <a href="/cookies/" data-i18n="footer.cookies">Cookies</a>
-        <a href="/contact/" aria-current="page" data-i18n="footer.contact">Contacto</a>
+        <a href={ROUTES.privacy} data-i18n="footer.privacy">Privacidad</a>
+        <a href={ROUTES.cookies} data-i18n="footer.cookies">Cookies</a>
+        <a href={ROUTES.contact} aria-current="page" data-i18n="footer.contact">Contacto</a>
         <a href="https://support.muntru.me/requests/new">Centro de Soporte ↗</a>
       </nav>
 

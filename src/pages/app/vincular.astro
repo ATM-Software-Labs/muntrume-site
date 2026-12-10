@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../../lib/site-links";
 import Layout from "../../layouts/Layout.astro";
 
 const pageTitle = "Vincular MMT Sync";
@@ -14,7 +15,7 @@ const pageDescription = "Autoriza el ordenador del piloto para que MMT Sync sinc
       <p id="vincularCode" class="r-h2" style="color:var(--r-accent);letter-spacing:.08em">—</p>
       <p id="vincularWho" class="r-meta" hidden></p>
       <div id="vincularActions" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
-        <a id="vincularLogin" class="r-btn r-btn--primary" href="/login/">Inicia sesión</a>
+        <a id="vincularLogin" class="r-btn r-btn--primary" href={ROUTES.login}>Inicia sesión</a>
         <button type="button" id="vincularApprove" class="r-btn r-btn--primary" hidden>Autorizar este dispositivo</button>
         <button type="button" id="vincularGenerate" class="r-btn" style="border-color:var(--r-line-2);color:var(--r-text)" hidden>Generar nuevo código</button>
       </div>

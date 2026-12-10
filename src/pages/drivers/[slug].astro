@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../../lib/site-links";
 import Layout from '../../layouts/Layout.astro';
 import DriverCard from '../../components/DriverCard.astro';
 import DriverF1Stats from '../../components/DriverF1Stats.astro';
@@ -151,7 +152,7 @@ const personSchema = {
   <section class="r-section" style="border-top:0;padding-top:clamp(88px,10vw,120px);padding-bottom:40px" aria-labelledby="dTitle" data-driver={driver.slug} id="driverRoot">
     <div class="r-wrap max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
       <nav class="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[var(--r-muted)] mb-4" aria-label="Breadcrumb">
-        <a href="/" class="hover:text-[var(--r-text)] transition-colors">Home</a>
+        <a href={ROUTES.home} class="hover:text-[var(--r-text)] transition-colors">Home</a>
         <span class="opacity-40">/</span>
         <a href="/drivers" class="hover:text-[var(--r-text)] transition-colors">Drivers</a>
         <span class="opacity-40">/</span>

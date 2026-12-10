@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../../lib/site-links";
 import Layout from '../../layouts/Layout.astro';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -228,7 +229,7 @@ const readTimeMinutes = Math.max(1, Math.ceil(wordCount / 200));
       <!-- Breadcrumb & Back Navigation -->
       <div class="flex items-center justify-between text-xs font-mono pb-3 border-b border-[var(--r-line)]">
         <nav class="flex items-center gap-2 text-[var(--r-muted)]">
-          <a href="/" class="hover:text-[var(--r-text)] transition flex items-center gap-1">
+          <a href={ROUTES.home} class="hover:text-[var(--r-text)] transition flex items-center gap-1">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
             </svg>

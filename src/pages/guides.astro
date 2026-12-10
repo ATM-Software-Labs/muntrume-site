@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../lib/site-links";
 import Layout from "../layouts/Layout.astro";
 ---
 
@@ -24,7 +25,7 @@ import Layout from "../layouts/Layout.astro";
         <article style="padding:16px;border-radius:12px;border:1px solid var(--r-line);background:var(--r-surface);display:grid;gap:8px;">
           <h2 data-i18n="p.69i1qh" class="r-h3" style="margin:0;">1. Instalar MMT Sync (Windows)</h2>
           <p style="margin:0;font-size:13px;color:var(--r-muted);">App nativa Tauri v2 + Rust sin suscripciones ni paywalls. Lee telemetría IRSDK localmente y nunca sobrescribe tus <code>.sto</code> existentes.</p>
-          <a data-i18n="p.17z14mo" href="/app/" class="r-link">Ver instalación y descarga →</a>
+          <a data-i18n="p.17z14mo" href={ROUTES.app} class="r-link">Ver instalación y descarga →</a>
         </article>
         <article style="padding:16px;border-radius:12px;border:1px solid var(--r-line);background:var(--r-surface);display:grid;gap:8px;">
           <h2 data-i18n="p.1mj89qi" class="r-h3" style="margin:0;">2. Overlays 60 Hz en Borderless</h2>
@@ -35,8 +36,8 @@ import Layout from "../layouts/Layout.astro";
           <h2 data-i18n="p.1enf7y" class="r-h3" style="margin:0;">3. Planificar 2027 Season 1</h2>
           <p style="margin:0;font-size:13px;color:var(--r-muted);">69 series Road/Formula (0 óvalos), Semana 3 GT3 sincronizada con Paul Ricard, consenso BoP de <code>r/iRacing</code> y 2.403 setups provisionales.</p>
           <div style="display:flex;gap:12px;flex-wrap:wrap;">
-            <a href="/calendar/" class="r-link">Calendario 2027S1 →</a>
-            <a data-i18n="p.1bemz7h" href="/bop/" class="r-link">BoP &amp; Compras →</a>
+            <a href={ROUTES.calendar} class="r-link">Calendario 2027S1 →</a>
+            <a data-i18n="p.1bemz7h" href={ROUTES.bop} class="r-link">BoP &amp; Compras →</a>
           </div>
         </article>
         <article style="padding:16px;border-radius:12px;border:1px solid var(--r-line);background:var(--r-surface);display:grid;gap:8px;">
@@ -47,9 +48,9 @@ import Layout from "../layouts/Layout.astro";
       </div>
 
       <footer style="display:flex;flex-wrap:wrap;gap:14px;padding-top:10px;border-top:1px solid var(--r-line);font-size:12.5px;">
-        <a data-i18n="p.3ya1le" href="/legal/" class="r-link">Aviso Legal y Marcas</a>
-        <a data-i18n="p.16j6iqc" href="/terms/" class="r-link">Términos de Uso</a>
-        <a data-i18n="p.s5ajxu" href="/privacy/" class="r-link">Privacidad (RGPD)</a>
+        <a data-i18n="p.3ya1le" href={ROUTES.legal} class="r-link">Aviso Legal y Marcas</a>
+        <a data-i18n="p.16j6iqc" href={ROUTES.terms} class="r-link">Términos de Uso</a>
+        <a data-i18n="p.s5ajxu" href={ROUTES.privacy} class="r-link">Privacidad (RGPD)</a>
         <a data-i18n="p.bmv3tb" href="https://eu.muntru.me/setups/" class="r-link">Setups 2027S1 (Nodo EU)</a>
       </footer>
     </div>

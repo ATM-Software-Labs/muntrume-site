@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../../lib/site-links";
 import Layout from "../../layouts/Layout.astro";
 import { absoluteWallpaperUrl, getWallpaperCatalog, type WallpaperSeries } from "../../lib/wallpaper-catalog";
 
@@ -56,7 +57,7 @@ const pageSchema = {
     <div class="r-wrap space-y-6">
       <header class="border-b border-[var(--r-line)] pb-5 space-y-2">
         <p class="font-mono text-[11px] uppercase tracking-widest text-[var(--r-accent)] font-bold">
-          <a href="/wallpapers/" class="hover:underline">Wallpapers</a>
+          <a href={ROUTES.wallpapers} class="hover:underline">Wallpapers</a>
           <span class="text-[var(--r-muted)]"> · {kindLabel}</span>
         </p>
         <h1 class="text-3xl sm:text-4xl font-extrabold font-display tracking-tight text-[var(--r-text)]">{series.name}</h1>

@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../../lib/site-links";
 import Layout from "../../layouts/Layout.astro";
 import { SITE_METRICS } from "../../lib/site-metrics";
 
@@ -14,7 +15,7 @@ const appVersion = SITE_METRICS.appVersion;
     <div class="r-wrap adv-wrap">
       <header class="adv-head">
         <div>
-          <a href="/app/" class="adv-back">← Volver a MMT Sync</a>
+          <a href={ROUTES.app} class="adv-back">← Volver a MMT Sync</a>
           <span class="adv-kicker">MMT Sync v{appVersion} · Diagnóstico y Control Local</span>
           <h1 class="adv-title">Opciones Avanzadas y Puente Local</h1>
           <p class="adv-lead">
@@ -22,8 +23,8 @@ const appVersion = SITE_METRICS.appVersion;
           </p>
         </div>
         <div class="adv-head__actions">
-          <a href="/app/install/" class="r-btn r-btn--ghost">Guía de instalación</a>
-          <a href="/app/vincular/" class="r-btn r-btn--primary">Vincular PC →</a>
+          <a href={ROUTES.appInstall} class="r-btn r-btn--ghost">Guía de instalación</a>
+          <a href={ROUTES.appVincular} class="r-btn r-btn--primary">Vincular PC →</a>
         </div>
       </header>
 
@@ -99,7 +100,7 @@ const appVersion = SITE_METRICS.appVersion;
           <li>
             <span>2</span>
             <h3>Autoriza en la web</h3>
-            <p>Abre <a href="/app/vincular/">/app/vincular/</a> con tu sesión de piloto activa y confirma la autorización del equipo.</p>
+            <p>Abre <a href={ROUTES.appVincular}>/app/vincular/</a> con tu sesión de piloto activa y confirma la autorización del equipo.</p>
           </li>
           <li>
             <span>3</span>

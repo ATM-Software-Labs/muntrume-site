@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../../../lib/site-links";
 import Layout from "../../../layouts/Layout.astro";
 import { buildSetupRoutePairs, getSetupTechSheet } from "../../../lib/setups-seo";
 
@@ -21,9 +22,9 @@ const relatedTracks = buildSetupRoutePairs()
 <Layout title={title} description={description} canonical={`https://muntru.me/setups/${carSlug}/${track.slug}/`}>
   <main class="r-wrap py-10 sm:py-14">
     <nav class="text-xs font-mono text-[var(--r-muted)] mb-4 flex flex-wrap gap-2">
-      <a href="/" class="hover:text-[var(--r-accent)]">Inicio</a>
+      <a href={ROUTES.home} class="hover:text-[var(--r-accent)]">Inicio</a>
       <span>/</span>
-      <a href="/garage/" class="hover:text-[var(--r-accent)]">Garage</a>
+      <a href={ROUTES.garage} class="hover:text-[var(--r-accent)]">Garage</a>
       <span>/</span>
       <a href={`/setups/${carSlug}/`} class="hover:text-[var(--r-accent)]">{car.brand} {car.model}</a>
       <span>/</span>
@@ -58,7 +59,7 @@ const relatedTracks = buildSetupRoutePairs()
             >
               Sincronizar en 1 clic con MMT Sync
             </a>
-            <a href="/calendar/" class="px-4 py-3 rounded-xl border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-text)] text-sm font-semibold hover:border-[var(--r-accent)] transition">
+            <a href={ROUTES.calendar} class="px-4 py-3 rounded-xl border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-text)] text-sm font-semibold hover:border-[var(--r-accent)] transition">
               Ver semana en /calendar →
             </a>
             <a href={`/albums/?brand=${encodeURIComponent(car.brand)}`} class="px-4 py-3 rounded-xl border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-text)] text-sm font-semibold hover:border-[var(--r-accent)] transition">

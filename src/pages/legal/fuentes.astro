@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../../lib/site-links";
 import Layout from '../../layouts/Layout.astro';
 
 const pageTitle = "Directorio de Fuentes y Política de Agregación Legal · Muntrume Motorsport";
@@ -99,9 +100,9 @@ const FEEDS = [
       
       <!-- Breadcrumb -->
       <nav class="flex items-center gap-2 text-xs font-mono text-[var(--r-muted)]">
-        <a href="/" class="hover:text-[var(--r-text)] transition">Inicio</a>
+        <a href={ROUTES.home} class="hover:text-[var(--r-text)] transition">Inicio</a>
         <span>/</span>
-        <a href="/noticias/" class="hover:text-[var(--r-accent)] transition">Media Wire</a>
+        <a href={ROUTES.noticias} class="hover:text-[var(--r-accent)] transition">Media Wire</a>
         <span>/</span>
         <span class="text-[var(--r-accent)] font-bold">Fuentes RSS y Política Legal</span>
       </nav>
@@ -215,7 +216,7 @@ const FEEDS = [
               Introduce la URL de la noticia en nuestro formulario DMCA y el despacho se despublicará al instante devolviendo código HTTP 410 Gone.
             </p>
             <a
-              href="/legal/retirada/"
+              href={ROUTES.legalRetirada}
               class="inline-block px-4 py-2 rounded-xl bg-[var(--r-accent)] text-[var(--r-accent-ink,#04130d)] font-bold text-xs font-mono hover:opacity-90 transition"
             >
               Formulario de Retirada (DMCA) &rarr;

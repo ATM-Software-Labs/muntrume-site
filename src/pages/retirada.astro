@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../lib/site-links";
 import Layout from "../layouts/Layout.astro";
 import "../styles/legal.css";
 const updated = "2026-12-02";
@@ -20,7 +21,7 @@ const updated = "2026-12-02";
         <a href="/privacidad/">Privacidad &amp; IA</a>
         <a href="/terminos/">Términos de Uso</a>
         <a href="/retirada/" aria-current="page">Retirada (DSA)</a>
-        <a href="/cookies/">Cookies</a>
+        <a href={ROUTES.cookies}>Cookies</a>
       </nav>
 
       <div class="legal-prose">
@@ -36,7 +37,7 @@ const updated = "2026-12-02";
         </ul>
 
         <h2>3. Plazo de respuesta y actuación</h2>
-        <p>Confirmaremos la recepción de tu aviso sin dilación indebida y resolveremos la retirada o restricción de acceso en un plazo máximo de <strong>48 horas laborables</strong> tras verificar la solicitud. Para retiradas rápidas de fotografías de galería también está disponible <a href="/remove-image/">muntru.me/remove-image</a>.</p>
+        <p>Confirmaremos la recepción de tu aviso sin dilación indebida y resolveremos la retirada o restricción de acceso en un plazo máximo de <strong>48 horas laborables</strong> tras verificar la solicitud. Para retiradas rápidas de fotografías de galería también está disponible <a href={ROUTES.removeImage}>muntru.me/remove-image</a>.</p>
       </div>
     </div>
   </section>

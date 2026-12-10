@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../lib/site-links";
 import Layout from "../layouts/Layout.astro";
 import "../styles/legal.css";
 const updated = "2026-12-10";
@@ -16,10 +17,10 @@ const updated = "2026-12-10";
       <p class="legal-updated">Última actualización: {updated} · Aplicable a muntru.me, eu.muntru.me y MMT Sync</p>
 
       <nav data-i18n-aria="p.ibifvj" class="legal-tabs" aria-label="Documentación legal">
-        <a data-i18n="p.16no8bo" href="/legal/">Aviso Legal</a>
-        <a data-i18n="p.16j6iqc" href="/terms/" aria-current="page">Términos de Uso</a>
-        <a data-i18n="p.s5ajxu" href="/privacy/">Privacidad (RGPD)</a>
-        <a href="/cookies/">Cookies</a>
+        <a data-i18n="p.16no8bo" href={ROUTES.legal}>Aviso Legal</a>
+        <a data-i18n="p.16j6iqc" href={ROUTES.terms} aria-current="page">Términos de Uso</a>
+        <a data-i18n="p.s5ajxu" href={ROUTES.privacy}>Privacidad (RGPD)</a>
+        <a href={ROUTES.cookies}>Cookies</a>
         <a data-i18n="p.1ruz7nt" href="/contact/?to=legal">Contacto Legal</a>
       </nav>
 

@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../../lib/site-links";
 import Layout from '../../layouts/Layout.astro';
 import MediaLightbox from '../../components/MediaLightbox.astro';
 import MediaCarousel from '../../components/MediaCarousel.astro';
@@ -85,14 +86,14 @@ const pageDescription = track.history
   <main class="r-wrap py-12 sm:py-16 space-y-10">
     <div class="flex items-center justify-between gap-3 pb-2 border-b border-[var(--r-line)]">
       <nav aria-label="Breadcrumb" class="r-kicker flex flex-wrap items-center gap-2">
-        <a href="/paddock/" class="hover:text-[var(--r-accent)] transition">Paddock</a>
+        <a href={ROUTES.paddock} class="hover:text-[var(--r-accent)] transition">Paddock</a>
         <span>/</span>
-        <a href="/tracks/" class="hover:text-[var(--r-accent)] transition">Circuitos</a>
+        <a href={ROUTES.tracks} class="hover:text-[var(--r-accent)] transition">Circuitos</a>
         <span>/</span>
         <span class="text-[var(--r-text)] font-bold">{track.name}</span>
       </nav>
       <a
-        href="/tracks/"
+        href={ROUTES.tracks}
         class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--r-line)] bg-[var(--r-surface)] hover:border-[var(--r-accent)] hover:text-[var(--r-accent)] text-xs font-mono font-bold transition-colors"
       >
         <span>&larr;</span>
@@ -384,7 +385,7 @@ const pageDescription = track.history
             <span class="text-[11px] font-mono uppercase tracking-widest text-[var(--r-accent)]">2026 Season 4</span>
             <h2 class="r-h3">Series más importantes ({Math.min(3, sched.entries.length)}{sched.entries.length > 3 ? ` de ${sched.entries.length}` : ''})</h2>
           </div>
-          <a href="/calendar/" class="r-link text-xs">Ver calendario completo →</a>
+          <a href={ROUTES.calendar} class="r-link text-xs">Ver calendario completo →</a>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">

@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../lib/site-links";
 import Layout from "../layouts/Layout.astro";
 import schedule from "../../desktop/src/season_schedule_2027_s1.json";
 import catalog from "../../public/assets/data/catalog_index.json";
@@ -285,8 +286,8 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
           <span id="calCount" class="cal-count">{cleanSeries.length} series</span>
           <a href="#calPastResources" id="calHemerotecaLink" class="r-link" style="color:#fbbf24;font-weight:700;"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg> Hemeroteca / Temporadas anteriores</a>
           <a href="/calendar/content/" class="r-link" style="color:var(--r-accent,#00e699);font-weight:700;"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg> Mi Contenido (Coches &amp; Circuitos) →</a>
-          <a href="/calendar/special-events/" class="r-link">Special Events 2026 →</a>
-          <a data-i18n="p.85w2vq" href="/garage/" class="r-link">Ir al Garage →</a>
+          <a href={ROUTES.calendarSpecialEvents} class="r-link">Special Events 2026 →</a>
+          <a data-i18n="p.85w2vq" href={ROUTES.garage} class="r-link">Ir al Garage →</a>
         </div>
       </header>
 
@@ -631,7 +632,7 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
             <h3>Special Events 2026</h3>
             <p data-i18n="p.1jq0miq">Calendario histórico de eventos especiales de resistencia y citas clave de la temporada 2026.</p>
             <div class="cal-past__actions">
-              <a data-i18n="p.z639ol" href="/calendar/special-events/" class="r-link">Abrir Special Events 2026 →</a>
+              <a data-i18n="p.z639ol" href={ROUTES.calendarSpecialEvents} class="r-link">Abrir Special Events 2026 →</a>
             </div>
           </article>
 
@@ -643,7 +644,7 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
             <h3 data-i18n="p.19bko6l">Referencia BoP y Setups Archivados</h3>
             <p data-i18n="p.1m7cvjr">Consulta el snapshot estático de consenso BoP y los setups .sto de temporadas anteriores en el catálogo.</p>
             <div class="cal-past__actions">
-              <a data-i18n="p.xtk75q" href="/setups/" class="r-link">Catálogo de Setups →</a>
+              <a data-i18n="p.xtk75q" href={ROUTES.setups} class="r-link">Catálogo de Setups →</a>
               <a href="/data/reddit-bop-2027s1.json" target="_blank" rel="noopener noreferrer" class="r-link">BoP JSON ↗</a>
             </div>
           </article>

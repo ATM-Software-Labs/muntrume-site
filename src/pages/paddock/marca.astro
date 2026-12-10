@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../../lib/site-links";
 import Layout from "../../layouts/Layout.astro";
 import MediaLightbox from "../../components/MediaLightbox.astro";
 
@@ -219,7 +220,7 @@ const applicationSpecs = [
     <header class="pb-6 border-b border-[var(--r-line)] flex flex-col lg:flex-row lg:items-end justify-between gap-6">
       <div class="space-y-3">
         <div class="r-kicker flex items-center gap-2">
-          <a href="/paddock/" class="hover:text-[var(--r-accent)] transition-colors">Paddock</a>
+          <a href={ROUTES.paddock} class="hover:text-[var(--r-accent)] transition-colors">Paddock</a>
           <span>/</span>
           <span class="text-[var(--r-accent)]">Marca &amp; Brand Kit</span>
         </div>

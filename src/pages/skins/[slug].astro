@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../../lib/site-links";
 import Layout from "../../layouts/Layout.astro";
 import type { CarMetadata } from "../../../desktop/src/cars/catalog";
 import { getCarSlug, getProgrammaticSetupCars } from "../../lib/setups-seo";
@@ -29,7 +30,7 @@ const apiHref = `/api/skins/${slug}.json`;
 <Layout title={title} description={description} canonical={canonical}>
   <main class="r-wrap py-10 sm:py-14">
     <nav class="text-xs font-mono text-[var(--r-muted)] mb-4 flex flex-wrap gap-2">
-      <a href="/" class="hover:text-[var(--r-accent)]">Inicio</a>
+      <a href={ROUTES.home} class="hover:text-[var(--r-accent)]">Inicio</a>
       <span>/</span>
       <a href="/skins/" class="hover:text-[var(--r-accent)]">Skins Studio</a>
       <span>/</span>

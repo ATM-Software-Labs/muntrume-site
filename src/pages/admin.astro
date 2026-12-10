@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../lib/site-links";
 import Layout from '../layouts/Layout.astro';
 import catalog from '../../public/assets/data/catalog_index.json';
 import { PILOTOS } from '../lib/pilotos';
@@ -85,7 +86,7 @@ const LICENSE_CATEGORIES = [
             <span id="rcBackendBadgeText">D1 Online</span>
           </span>
           <a href="/drivers/" class="rc-btn-ghost">Pilotos ↗</a>
-          <a href="/garage/" class="rc-btn-ghost">Garage ↗</a>
+          <a href={ROUTES.garage} class="rc-btn-ghost">Garage ↗</a>
           <button type="button" class="rc-btn-primary" onclick="openAddDriverModal()">+ Alta piloto</button>
           <button type="button" class="rc-btn-danger" onclick="secureAdminLogout()" title="Cerrar sesión de administrador">Salir</button>
         </div>

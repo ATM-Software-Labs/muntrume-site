@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../lib/site-links";
 import Layout from "../layouts/Layout.astro";
 import "../styles/legal.css";
 const updated = "2026-12-10";
@@ -16,10 +17,10 @@ const updated = "2026-12-10";
       <p class="legal-updated">Última actualización: {updated} · Aplicable a muntru.me, eu.muntru.me y MMT Sync</p>
 
       <nav data-i18n-aria="p.ibifvj" class="legal-tabs" aria-label="Documentación legal">
-        <a data-i18n="p.16no8bo" href="/legal/" aria-current="page">Aviso Legal</a>
-        <a data-i18n="p.16j6iqc" href="/terms/">Términos de Uso</a>
-        <a data-i18n="p.s5ajxu" href="/privacy/">Privacidad (RGPD)</a>
-        <a href="/cookies/">Cookies</a>
+        <a data-i18n="p.16no8bo" href={ROUTES.legal} aria-current="page">Aviso Legal</a>
+        <a data-i18n="p.16j6iqc" href={ROUTES.terms}>Términos de Uso</a>
+        <a data-i18n="p.s5ajxu" href={ROUTES.privacy}>Privacidad (RGPD)</a>
+        <a href={ROUTES.cookies}>Cookies</a>
         <a data-i18n="p.1ruz7nt" href="/contact/?to=legal">Contacto Legal</a>
       </nav>
 
@@ -49,7 +50,7 @@ const updated = "2026-12-10";
         <p>La lectura de telemetría local de iRacing (IRSDK) mediante <code>MMT Sync</code> se procesa íntegramente en el equipo del usuario. Cualquier resumen o análisis público de comunidad (como hilos de <code>r/iRacing</code> o calendarios oficiales) enlaza directamente a sus fuentes originales y nunca publica datos personales privados de terceros sin base legal.</p>
 
         <h2 id="retirada">5. Notificación y retirada (DSA)</h2>
-        <p>Si eres titular de derechos y deseas solicitar la revisión o retirada de un contenido concreto, puedes tramitarlo en <a href="/legal/retirada/">/legal/retirada/</a> o escribiendo a <a href="mailto:legal@muntru.me">legal@muntru.me</a>.</p>
+        <p>Si eres titular de derechos y deseas solicitar la revisión o retirada de un contenido concreto, puedes tramitarlo en <a href={ROUTES.legalRetirada}>/legal/retirada/</a> o escribiendo a <a href="mailto:legal@muntru.me">legal@muntru.me</a>.</p>
       </div>
     </div>
   </section>

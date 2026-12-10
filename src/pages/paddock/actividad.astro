@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../../lib/site-links";
 import Layout from "../../layouts/Layout.astro";
 import { PILOTOS } from "../../lib/pilotos";
 import { SITE_METRICS, formatMetricEs } from "../../lib/site-metrics";
@@ -58,7 +59,7 @@ const icons = {
               Solicitar Paddock Pass
             </a>
           </div>
-          <p class="pad-aside"><a href="/pilotos/">Plantilla de pilotos</a></p>
+          <p class="pad-aside"><a href={ROUTES.pilotos}>Plantilla de pilotos</a></p>
         </div>
 
         <div class="pad-metrics">
@@ -152,7 +153,7 @@ const icons = {
         </div>
 
         <div class="pad-missions" id="pad-missions" role="list">
-          <a class="pad-mission" role="listitem" hidden data-mission="garage" data-points="25" href="/garage/">
+          <a class="pad-mission" role="listitem" hidden data-mission="garage" data-points="25" href={ROUTES.garage}>
             <span class="pad-mission__top">
               <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.folder} /></span>
               <span class="pad-mission__pts">+25</span>
@@ -179,7 +180,7 @@ const icons = {
             <span class="pad-mission__txt">Visita Skins y mira una decoración del coche.</span>
             <span class="pad-mission__state">Pendiente</span>
           </a>
-          <a class="pad-mission" role="listitem" hidden data-mission="calendar" data-points="25" href="/calendar/">
+          <a class="pad-mission" role="listitem" hidden data-mission="calendar" data-points="25" href={ROUTES.calendar}>
             <span class="pad-mission__top">
               <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.calendar} /></span>
               <span class="pad-mission__pts">+25</span>
@@ -188,7 +189,7 @@ const icons = {
             <span class="pad-mission__txt">Consulta el calendario y sitúa la próxima cita.</span>
             <span class="pad-mission__state">Pendiente</span>
           </a>
-          <a class="pad-mission" role="listitem" hidden data-mission="specials" data-points="25" href="/calendar/special-events/">
+          <a class="pad-mission" role="listitem" hidden data-mission="specials" data-points="25" href={ROUTES.calendarSpecialEvents}>
             <span class="pad-mission__top">
               <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.flag} /></span>
               <span class="pad-mission__pts">+25</span>
@@ -197,7 +198,7 @@ const icons = {
             <span class="pad-mission__txt">Revisa los Special Events y elige una prueba de resistencia.</span>
             <span class="pad-mission__state">Pendiente</span>
           </a>
-          <a class="pad-mission" role="listitem" hidden data-mission="series" data-points="25" href="/series/">
+          <a class="pad-mission" role="listitem" hidden data-mission="series" data-points="25" href={ROUTES.series}>
             <span class="pad-mission__top">
               <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.list} /></span>
               <span class="pad-mission__pts">+25</span>
@@ -215,7 +216,7 @@ const icons = {
             <span class="pad-mission__txt">Abre la galería y quédate con una captura de carrera.</span>
             <span class="pad-mission__state">Pendiente</span>
           </a>
-          <a class="pad-mission" role="listitem" hidden data-mission="walls" data-points="25" href="/wallpapers/">
+          <a class="pad-mission" role="listitem" hidden data-mission="walls" data-points="25" href={ROUTES.wallpapers}>
             <span class="pad-mission__top">
               <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.frame} /></span>
               <span class="pad-mission__pts">+25</span>
@@ -370,7 +371,7 @@ const icons = {
         </div>
 
         <div class="pad-xcards" id="pad-xcards">
-          <a class="pad-xcard" href="/garage/" data-cat="setups" data-xid="garage">
+          <a class="pad-xcard" href={ROUTES.garage} data-cat="setups" data-xid="garage">
             <span class="pad-xcard__top">
               <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.folder} /></span>
               <span class="pad-pick" hidden>Sugerencia de hoy</span>
@@ -416,7 +417,7 @@ const icons = {
             <strong>Brand Kit</strong>
             <span class="pad-xcard__txt">Logotipos oficiales de Muntrume Motorsport.</span>
           </a>
-          <a class="pad-xcard" href="/wallpapers/" data-cat="design" data-xid="walls">
+          <a class="pad-xcard" href={ROUTES.wallpapers} data-cat="design" data-xid="walls">
             <span class="pad-xcard__top">
               <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.frame} /></span>
               <span class="pad-pick" hidden>Sugerencia de hoy</span>
@@ -426,7 +427,7 @@ const icons = {
             <span class="pad-xcard__txt">Fondos para el simulador o el escritorio.</span>
           </a>
 
-          <a class="pad-xcard" href="/calendar/" data-cat="race" data-xid="calendar">
+          <a class="pad-xcard" href={ROUTES.calendar} data-cat="race" data-xid="calendar">
             <span class="pad-xcard__top">
               <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.calendar} /></span>
               <span class="pad-pick" hidden>Sugerencia de hoy</span>
@@ -435,7 +436,7 @@ const icons = {
             <strong>Calendario</strong>
             <span class="pad-xcard__txt">Citas de la temporada activa.</span>
           </a>
-          <a class="pad-xcard" href="/calendar/special-events/" data-cat="race" data-xid="specials">
+          <a class="pad-xcard" href={ROUTES.calendarSpecialEvents} data-cat="race" data-xid="specials">
             <span class="pad-xcard__top">
               <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.flag} /></span>
               <span class="pad-pick" hidden>Sugerencia de hoy</span>
@@ -444,7 +445,7 @@ const icons = {
             <strong>Special Events</strong>
             <span class="pad-xcard__txt">Resistencia y eventos especiales.</span>
           </a>
-          <a class="pad-xcard" href="/series/" data-cat="race" data-xid="series">
+          <a class="pad-xcard" href={ROUTES.series} data-cat="race" data-xid="series">
             <span class="pad-xcard__top">
               <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.list} /></span>
               <span class="pad-pick" hidden>Sugerencia de hoy</span>
@@ -453,7 +454,7 @@ const icons = {
             <strong>Series</strong>
             <span class="pad-xcard__txt">Campeonatos en los que corre la escudería.</span>
           </a>
-          <a class="pad-xcard" href="/tracks/" data-cat="race" data-xid="tracks">
+          <a class="pad-xcard" href={ROUTES.tracks} data-cat="race" data-xid="tracks">
             <span class="pad-xcard__top">
               <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.pin} /></span>
               <span class="pad-pick" hidden>Sugerencia de hoy</span>
@@ -472,7 +473,7 @@ const icons = {
             <strong>Galería</strong>
             <span class="pad-xcard__txt">Capturas de carrera en pista.</span>
           </a>
-          <a class="pad-xcard" href="/albums/" data-cat="media" data-xid="albums">
+          <a class="pad-xcard" href={ROUTES.albums} data-cat="media" data-xid="albums">
             <span class="pad-xcard__top">
               <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.image} /></span>
               <span class="pad-pick" hidden>Sugerencia de hoy</span>
@@ -481,7 +482,7 @@ const icons = {
             <strong>Álbumes</strong>
             <span class="pad-xcard__txt">Álbumes por vehículo y por cita.</span>
           </a>
-          <a class="pad-xcard" href="/noticias/" data-cat="media" data-xid="news">
+          <a class="pad-xcard" href={ROUTES.noticias} data-cat="media" data-xid="news">
             <span class="pad-xcard__top">
               <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.news} /></span>
               <span class="pad-pick" hidden>Sugerencia de hoy</span>
@@ -490,7 +491,7 @@ const icons = {
             <strong>Sala de prensa</strong>
             <span class="pad-xcard__txt">Noticias y comunicados del equipo.</span>
           </a>
-          <a class="pad-xcard" href="/logros/" data-cat="media" data-xid="logros">
+          <a class="pad-xcard" href={ROUTES.logros} data-cat="media" data-xid="logros">
             <span class="pad-xcard__top">
               <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.medal} /></span>
               <span class="pad-pick" hidden>Sugerencia de hoy</span>
@@ -499,7 +500,7 @@ const icons = {
             <strong>Logros</strong>
             <span class="pad-xcard__txt">Marcas de la escudería.</span>
           </a>
-          <a class="pad-xcard" href="/recursos/" data-cat="media" data-xid="recursos">
+          <a class="pad-xcard" href={ROUTES.recursos} data-cat="media" data-xid="recursos">
             <span class="pad-xcard__top">
               <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.list} /></span>
               <span class="pad-pick" hidden>Sugerencia de hoy</span>
@@ -528,7 +529,7 @@ const icons = {
               <Fragment set:html={icons.gauge} />
               Garage 61 Team
             </a>
-            <a href="/calendar/special-events/">
+            <a href={ROUTES.calendarSpecialEvents}>
               <Fragment set:html={icons.flag} />
               Special Events 2026
             </a>
@@ -551,7 +552,7 @@ const icons = {
               <Fragment set:html={icons.image} />
               Galería en pista
             </a>
-            <a href="/wallpapers/">
+            <a href={ROUTES.wallpapers}>
               <Fragment set:html={icons.frame} />
               Wallpapers 4K
             </a>
@@ -588,12 +589,12 @@ const icons = {
 
       <nav class="pad-inline-nav" aria-label="Otros recursos del Paddock">
         <span>Más en el Paddock:</span>
-        <a href="/albums/"><Fragment set:html={icons.image} /> Álbumes</a>
-        <a href="/tracks/"><Fragment set:html={icons.pin} /> Circuitos</a>
-        <a href="/calendar/"><Fragment set:html={icons.calendar} /> Calendario S4</a>
-        <a href="/logros/"><Fragment set:html={icons.medal} /> Logros</a>
-        <a href="/noticias/"><Fragment set:html={icons.news} /> Sala de prensa</a>
-        <a href="/recursos/"><Fragment set:html={icons.list} /> Directorio completo</a>
+        <a href={ROUTES.albums}><Fragment set:html={icons.image} /> Álbumes</a>
+        <a href={ROUTES.tracks}><Fragment set:html={icons.pin} /> Circuitos</a>
+        <a href={ROUTES.calendar}><Fragment set:html={icons.calendar} /> Calendario S4</a>
+        <a href={ROUTES.logros}><Fragment set:html={icons.medal} /> Logros</a>
+        <a href={ROUTES.noticias}><Fragment set:html={icons.news} /> Sala de prensa</a>
+        <a href={ROUTES.recursos}><Fragment set:html={icons.list} /> Directorio completo</a>
       </nav>
     </div>
   </section>

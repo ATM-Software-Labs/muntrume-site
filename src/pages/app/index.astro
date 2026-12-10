@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../../lib/site-links";
 import Layout from "../../layouts/Layout.astro";
 import desktopPkg from "../../../desktop/package.json";
 
@@ -74,12 +75,12 @@ const appSchema = {
       <p class="r-lead" data-i18n="app.lead">La aplicación de escritorio oficial de Muntrume Motorsport. Sincroniza los setups de carrera, clasificación y lluvia en tus carpetas de iRacing y muestra en pista barras en directo de acelerador, freno, dirección, marcha y velocidad.</p>
       <div class="app-cta">
         <button type="button" id="btnLaunchOverlaysWeb" class="r-btn r-btn--primary">Lanzar Overlays en iRacing</button>
-        <a class="r-btn app-btn" href="/app/mobile/"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg> Web App Móvil (iPhone / Android)</a>
+        <a class="r-btn app-btn" href={ROUTES.appMobile}><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg> Web App Móvil (iPhone / Android)</a>
         <button type="button" id="btnInstallPwaWeb" data-mmt-install-pwa class="r-btn app-btn">Instalar como App</button>
         <a id="mmtAppDownloadBtn" class="r-btn app-btn" href="https://api.muntru.me/api/download/latest" target="_blank" rel="noopener noreferrer" data-i18n="app.download">Descargar MMT Sync (.exe)</a>
-        <a data-i18n="p.6oyqqv" class="r-btn app-btn" href="/overlay/">Simulador HUD en vivo</a>
-        <a data-i18n="p.xjhggx" class="r-btn app-btn" href="/app/install/">Guía de instalación</a>
-        <a class="r-btn app-btn" href="/garage/" data-i18n="app.catalog">Ver catálogo web</a>
+        <a data-i18n="p.6oyqqv" class="r-btn app-btn" href={ROUTES.overlay}>Simulador HUD en vivo</a>
+        <a data-i18n="p.xjhggx" class="r-btn app-btn" href={ROUTES.appInstall}>Guía de instalación</a>
+        <a class="r-btn app-btn" href={ROUTES.garage} data-i18n="app.catalog">Ver catálogo web</a>
       </div>
       <p id="mmtPwaInstallHint" class="app-bridge-status" hidden>En Brave / Chrome / Edge: pulsa el icono «Instalar aplicación» (⊕) en la barra de direcciones para abrir Muntrume en ventana propia.</p>
       <p id="mmtLocalBridgeStatus" class="app-bridge-status" hidden></p>
@@ -144,7 +145,7 @@ const appSchema = {
           <div><span data-i18n="p.grasvy" class="app-cmd-kicker">PILOTO CONECTADO</span><strong id="compPilotBadge">Cargando piloto…</strong></div>
           <div><span data-i18n="p.1e4q4o5" class="app-cmd-kicker">PC VINCULADO (MMT SYNC)</span><strong id="compDeviceStatus">Verificando dispositivo…</strong></div>
           <div><span data-i18n="p.1ai4jqe" class="app-cmd-kicker">SETUPS .STO EN VAULT</span><strong id="compSetupsCount">—</strong></div>
-          <div><a data-i18n="p.ig1w6b" href="/app/vincular/" class="r-btn app-btn" style="padding:7px 14px;font-size:12.5px">+ Vincular otro PC</a></div>
+          <div><a data-i18n="p.ig1w6b" href={ROUTES.appVincular} class="r-btn app-btn" style="padding:7px 14px;font-size:12.5px">+ Vincular otro PC</a></div>
         </div>
 
         <!-- PERFIL IRACING & TIEMPO DE JUEGO SINCRONIZADO (MÓVIL & TABLET FIRST) -->
@@ -492,17 +493,17 @@ const appSchema = {
           <strong data-i18n="p.2zwio">Opciones Avanzadas →</strong>
           <small data-i18n="p.hqti7i">Centro de mando 127.0.0.1, lectura iRSDK solo lectura, atajos F9 y SmartScreen</small>
         </a>
-        <a href="/overlay/" class="app-cmd-tile" style="text-decoration:none">
+        <a href={ROUTES.overlay} class="app-cmd-tile" style="text-decoration:none">
           <span class="app-cmd-kicker">02 · OVERLAYS 60 HZ</span>
           <strong data-i18n="p.op1mb9">Simulador HUD en Vivo →</strong>
           <small data-i18n="p.1ou8lyh">Explora los 8 módulos reales de MMT Sync en movimiento (Dark y Light)</small>
         </a>
-        <a href="/app/install/" class="app-cmd-tile" style="text-decoration:none">
+        <a href={ROUTES.appInstall} class="app-cmd-tile" style="text-decoration:none">
           <span class="app-cmd-kicker">03 · WINDOWS 10 / 11</span>
           <strong data-i18n="p.16jm62b">Guía de Instalación →</strong>
           <small data-i18n="p.crj9bz">Instalación paso a paso del cliente nativo y comprobación de carpetas iRacing</small>
         </a>
-        <a href="/app/vincular/" class="app-cmd-tile" style="text-decoration:none">
+        <a href={ROUTES.appVincular} class="app-cmd-tile" style="text-decoration:none">
           <span data-i18n="p.7xjc4f" class="app-cmd-kicker">04 · CUENTA PILOTO</span>
           <strong data-i18n="p.ypls4d">Vincular PC con muntru.me →</strong>
           <small data-i18n="p.wyj88o">Introduce el código de 8 caracteres para sincronizar tus setups .sto</small>
@@ -519,7 +520,7 @@ const appSchema = {
         <p data-i18n="p.1vi3bb">No hemos detectado MMT Sync abierto en tu PC. Si aún no lo tienes instalado, descarga el instalador oficial para Windows 10/11:</p>
         <div class="app-cta" style="margin-top:8px">
           <a id="mmtDirectDownloadBtn" class="r-btn r-btn--primary" href="https://github.com/ATM-Software-Labs/muntrume-site/releases/latest" target="_blank" rel="noopener noreferrer">Descargar último instalador (.exe)</a>
-          <a data-i18n="p.9ok13p" class="r-btn app-btn" href="/app/install/">Ver guía rápida</a>
+          <a data-i18n="p.9ok13p" class="r-btn app-btn" href={ROUTES.appInstall}>Ver guía rápida</a>
         </div>
       </div>
     </div>

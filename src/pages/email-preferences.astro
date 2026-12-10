@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../lib/site-links";
 import Layout from '../layouts/Layout.astro';
 
 const pageTitle = "Preferencias de correo · Muntrume Motorsport";
@@ -11,7 +12,7 @@ const pageDescription = "Gestiona las notificaciones y suscripciones por correo 
       
       <!-- Brand Header -->
       <div class="text-center">
-        <a href="/" class="inline-flex items-center gap-3 group focus:outline-none mb-2">
+        <a href={ROUTES.home} class="inline-flex items-center gap-3 group focus:outline-none mb-2">
           <img src="/assets/img/logo-sm.webp" alt="Muntrume Motorsport" class="h-10 w-auto object-contain transition-transform group-hover:scale-105" width="40" height="40" />
           <div class="text-left">
             <span class="font-extrabold tracking-tight text-[var(--r-text)] text-lg block leading-tight">MUNTRUME</span>

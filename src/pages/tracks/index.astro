@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../../lib/site-links";
 import Layout from '../../layouts/Layout.astro';
 import { IRACING_TRACKS, getTrackGarageInfo, getTrackScheduleInfo, getHistoricTrackRank } from '../../lib/track-matcher';
 
@@ -39,7 +40,7 @@ const pageDescription = `Directorio de ${items.length} circuitos oficiales de iR
 <Layout title={pageTitle} description={pageDescription} canonical="https://muntru.me/tracks/">
   <main class="r-wrap py-12 sm:py-16 space-y-8">
     <nav aria-label="Breadcrumb" class="r-kicker flex items-center gap-2">
-      <a href="/paddock/" class="hover:text-[var(--r-accent)] transition">Paddock</a>
+      <a href={ROUTES.paddock} class="hover:text-[var(--r-accent)] transition">Paddock</a>
       <span>/</span>
       <span class="text-[var(--r-text)] font-bold">Circuitos</span>
     </nav>

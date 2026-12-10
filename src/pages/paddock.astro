@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../lib/site-links";
 import Layout from "../layouts/Layout.astro";
 
 const ico = (body: string): string =>
@@ -62,11 +63,11 @@ const cards = [
             <h2 id="pad-gallery-title">Galería del Paddock</h2>
             <p data-i18n="p.1p4gpz7" class="pad-gallery-sub">Álbumes destacados del equipo</p>
           </div>
-          <a data-i18n="p.1t9gtlp" href="/albums/" class="pad-gallery-all">Ver archivo completo →</a>
+          <a data-i18n="p.1t9gtlp" href={ROUTES.albums} class="pad-gallery-all">Ver archivo completo →</a>
         </div>
 
         <div class="pad-carousel" id="padCarousel">
-          <a id="padCarouselLink" href="/albums/" class="pad-carousel-slide">
+          <a id="padCarouselLink" href={ROUTES.albums} class="pad-carousel-slide">
             <img data-i18n-alt="p.14zh1yp" id="padCarouselImg" src="/assets/img/coche1.webp" alt="Álbum destacado de Muntrume Motorsport" loading="lazy" />
             <div class="pad-carousel-overlay">
               <span id="padCarouselBadge" class="pad-carousel-badge">Cargando…</span>
@@ -85,11 +86,11 @@ const cards = [
           <a href="/paddock/actividad/#pad-explore-title" class="pad-gallery-all">Directorio completo →</a>
         </div>
         <div class="pad-quick-links">
-          <a href="/app/" class="pad-quick-pill">MMT Sync</a>
-          <a href="/setups/" class="pad-quick-pill">Setup Vault .sto</a>
-          <a data-i18n="p.1babc28" href="/calendar/" class="pad-quick-pill">Calendario 2026 S4</a>
+          <a href={ROUTES.app} class="pad-quick-pill">MMT Sync</a>
+          <a href={ROUTES.setups} class="pad-quick-pill">Setup Vault .sto</a>
+          <a data-i18n="p.1babc28" href={ROUTES.calendar} class="pad-quick-pill">Calendario 2026 S4</a>
           <a href="/skins/" class="pad-quick-pill">Skins Studio 2D/3D</a>
-          <a data-i18n="p.c42ke1" href="/pilotos/" class="pad-quick-pill">Plantilla de Pilotos</a>
+          <a data-i18n="p.c42ke1" href={ROUTES.pilotos} class="pad-quick-pill">Plantilla de Pilotos</a>
         </div>
       </section>
     </div>

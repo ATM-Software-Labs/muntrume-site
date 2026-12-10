@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../lib/site-links";
 import Layout from '../layouts/Layout.astro';
 
 const pageTitle = "Team Dispatch · Muntrume Motorsport";
@@ -15,14 +16,14 @@ const pageDescription = "Muntrume Motorsport";
       <!-- Breadcrumb & Back Navigation -->
       <nav class="flex items-center justify-between gap-4 mb-8 text-xs font-medium text-[var(--r-muted)]" aria-label="Breadcrumb">
         <div class="flex items-center gap-2 overflow-x-auto py-1">
-          <a href="/" class="hover:text-[var(--r-text)] transition">Overview</a>
+          <a href={ROUTES.home} class="hover:text-[var(--r-text)] transition">Overview</a>
           <span>/</span>
-          <a href="/noticias/" class="hover:text-[var(--r-text)] transition">Press Room</a>
+          <a href={ROUTES.noticias} class="hover:text-[var(--r-text)] transition">Press Room</a>
           <span>/</span>
           <span class="text-[var(--r-accent)] truncate max-w-[200px] sm:max-w-none" id="breadcrumbCategory">Team Dispatch</span>
         </div>
 
-        <a href="/noticias/" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--r-surface)] border border-[var(--r-line)] text-[var(--r-text)] hover:border-[var(--r-accent)] transition flex-shrink-0">
+        <a href={ROUTES.noticias} class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--r-surface)] border border-[var(--r-line)] text-[var(--r-text)] hover:border-[var(--r-accent)] transition flex-shrink-0">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
           </svg>
@@ -33,7 +34,7 @@ const pageDescription = "Muntrume Motorsport";
       <div id="articleNotFound" style="display:none" class="text-center py-16">
         <h2 class="text-3xl sm:text-4xl font-extrabold font-display text-[var(--r-text)] mb-4">Dispatch not found</h2>
         <p class="text-sm text-[var(--r-muted)] mb-8">There are no team dispatches published yet, or this link no longer exists.</p>
-        <a href="/noticias/" class="inline-flex items-center justify-center px-6 rounded-xl bg-[var(--r-accent)] hover:opacity-90 text-[var(--r-accent-ink,#04130d)] font-bold text-sm transition min-h-[48px]">Go to the Press Room</a>
+        <a href={ROUTES.noticias} class="inline-flex items-center justify-center px-6 rounded-xl bg-[var(--r-accent)] hover:opacity-90 text-[var(--r-accent-ink,#04130d)] font-bold text-sm transition min-h-[48px]">Go to the Press Room</a>
       </div>
       <div id="articleWrap" style="display:none">
       <!-- Article Header -->

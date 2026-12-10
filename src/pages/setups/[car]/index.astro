@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../../../lib/site-links";
 import Layout from "../../../layouts/Layout.astro";
 import { getCarSlug, getProgrammaticSetupCars, getTopRoadTracks } from "../../../lib/setups-seo";
 import { getBuiltTrackSlugs, hasCarPage } from "../../../lib/route-guards";
@@ -24,9 +25,9 @@ const description = `Descarga setups .sto (${car.carClass}) para ${car.brand} ${
 <Layout title={title} description={description} canonical={`https://muntru.me/setups/${carSlug}/`}>
   <main class="r-wrap py-10 sm:py-14">
     <nav class="text-xs font-mono text-[var(--r-muted)] mb-4 flex flex-wrap gap-2">
-      <a href="/" class="hover:text-[var(--r-accent)]">Inicio</a>
+      <a href={ROUTES.home} class="hover:text-[var(--r-accent)]">Inicio</a>
       <span>/</span>
-      <a href="/garage/" class="hover:text-[var(--r-accent)]">Garage</a>
+      <a href={ROUTES.garage} class="hover:text-[var(--r-accent)]">Garage</a>
       <span>/</span>
       <span class="text-[var(--r-accent)] font-bold">{car.brand} {car.model}</span>
     </nav>
@@ -79,13 +80,13 @@ const description = `Descarga setups .sto (${car.carClass}) para ${car.brand} ${
       </div>
 
       <div class="mt-5 pt-5 border-t border-[var(--r-line)] flex flex-wrap gap-3 text-xs font-mono">
-        <a href="/calendar/" class="px-3 py-1.5 rounded-lg border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-text)] hover:border-[var(--r-accent)] hover:text-[var(--r-accent)] transition">
+        <a href={ROUTES.calendar} class="px-3 py-1.5 rounded-lg border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-text)] hover:border-[var(--r-accent)] hover:text-[var(--r-accent)] transition">
           Ver calendario 2026 →
         </a>
-        <a href="/albums/" class="px-3 py-1.5 rounded-lg border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-text)] hover:border-[var(--r-accent)] hover:text-[var(--r-accent)] transition">
+        <a href={ROUTES.albums} class="px-3 py-1.5 rounded-lg border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-text)] hover:border-[var(--r-accent)] hover:text-[var(--r-accent)] transition">
           Álbumes {car.brand} →
         </a>
-        <a href="/app/" class="px-3 py-1.5 rounded-lg border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-text)] hover:border-[var(--r-accent)] hover:text-[var(--r-accent)] transition">
+        <a href={ROUTES.app} class="px-3 py-1.5 rounded-lg border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-text)] hover:border-[var(--r-accent)] hover:text-[var(--r-accent)] transition">
           Descargar MMT Sync →
         </a>
       </div>
@@ -99,7 +100,7 @@ const description = `Descarga setups .sto (${car.carClass}) para ${car.brand} ${
         <div class="rounded-xl border border-dashed border-[var(--r-line)] bg-[var(--r-surface)] p-5 text-sm text-[var(--r-muted)]">
           Las fichas por circuito de este coche aún no están publicadas. Consulta el
           <a href="/setups/explorer/" class="text-[var(--r-accent)] underline">explorador de setups</a> o el
-          <a href="/garage/" class="text-[var(--r-accent)] underline">Setup Vault</a>.
+          <a href={ROUTES.garage} class="text-[var(--r-accent)] underline">Setup Vault</a>.
         </div>
       )}
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

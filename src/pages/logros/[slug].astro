@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../../lib/site-links";
 import Layout from "../../layouts/Layout.astro";
 import { PILOTOS } from "../../lib/pilotos";
 import { licenciaPrincipal } from "../../lib/licencias";
@@ -54,7 +55,7 @@ const unlockRate = Math.round((unlockedBy.length / Math.max(PILOTOS.length, 1)) 
 >
   <article class="ld-wrap">
     <nav class="ld-crumb" aria-label="Ruta">
-      <a href="/logros/">← Todos los logros ({ALL_ACHIEVEMENTS.length})</a>
+      <a href={ROUTES.logros}>← Todos los logros ({ALL_ACHIEVEMENTS.length})</a>
       <span>/</span>
       <span>{catMeta.label}</span>
     </nav>
@@ -144,7 +145,7 @@ const unlockRate = Math.round((unlockedBy.length / Math.max(PILOTOS.length, 1)) 
     <section class="ld-related">
       <div class="ld-related-head">
         <h2>Más logros en {catMeta.label}</h2>
-        <a href="/logros/">Explorar los {ALL_ACHIEVEMENTS.length} logros →</a>
+        <a href={ROUTES.logros}>Explorar los {ALL_ACHIEVEMENTS.length} logros →</a>
       </div>
       <div class="ld-rel-grid">
         {related.map((r) => (

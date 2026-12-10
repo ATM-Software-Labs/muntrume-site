@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../../../lib/site-links";
 import Layout from "../../../layouts/Layout.astro";
 import { absoluteWallpaperUrl, getWallpaperCatalog, type WallpaperItem } from "../../../lib/wallpaper-catalog";
 
@@ -31,9 +32,9 @@ const apiHref = `/api/wallpapers/${item.id}.json`;
 <Layout title={title} description={description} canonical={canonical} ogImage={ogImage} ogImageAlt={item.alt || title}>
   <main class="r-wrap py-10 sm:py-14 space-y-6">
     <nav class="text-xs font-mono text-[var(--r-muted)] flex flex-wrap gap-2">
-      <a href="/" class="hover:text-[var(--r-accent)]">Inicio</a>
+      <a href={ROUTES.home} class="hover:text-[var(--r-accent)]">Inicio</a>
       <span>/</span>
-      <a href="/wallpapers/" class="hover:text-[var(--r-accent)]">Wallpapers</a>
+      <a href={ROUTES.wallpapers} class="hover:text-[var(--r-accent)]">Wallpapers</a>
       <span>/</span>
       <a href={seriesHref} class="hover:text-[var(--r-accent)]">{item.seriesName}</a>
       <span>/</span>

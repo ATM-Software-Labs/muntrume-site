@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../lib/site-links";
 import Layout from "../layouts/Layout.astro";
 import bopSnapshot from "../../public/data/reddit-bop-2027s1.json";
 import { OFFICIAL_BRAND_PATHS } from "../../desktop/src/cars/brand-icons";
@@ -66,8 +67,8 @@ function brandFor(car: string) {
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
           <a data-i18n="p.wom7ja" href="https://eu.muntru.me/calendar/" class="r-btn r-btn--primary">Planificador Completo en Nodo EU Pro →</a>
-          <a data-i18n="p.120vtsk" href="/calendar/" class="r-btn r-btn--ghost">Calendario 2027S1</a>
-          <a data-i18n="p.1q3omd0" href="/guides/" class="r-btn r-btn--ghost">Guías Rápidas</a>
+          <a data-i18n="p.120vtsk" href={ROUTES.calendar} class="r-btn r-btn--ghost">Calendario 2027S1</a>
+          <a data-i18n="p.1q3omd0" href={ROUTES.guides} class="r-btn r-btn--ghost">Guías Rápidas</a>
         </div>
       </header>
 

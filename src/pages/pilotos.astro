@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../lib/site-links";
 import Layout from '../layouts/Layout.astro';
 import DriverCard from '../components/DriverCard.astro';
 import { PILOTOS, LICENCE_UPDATED_LABEL } from '../lib/pilotos';
@@ -17,7 +18,7 @@ const pageDescription = `Plantilla de Muntrume Motorsport: ${PILOTOS.map((p) => 
           <p class="r-lead"><span data-i18n-num={PILOTOS.length}>{PILOTOS.length}</span> <span data-i18n="pilots.lead">pilotos oficiales. El circuito favorito es el de menos incidentes, elegido por el equipo.</span></p>
           <p class="r-meta"><span data-i18n="pilots.updated">Actualizado:</span> <time datetime="2026-11-07">{LICENCE_UPDATED_LABEL}</time></p>
         </div>
-        <a href="/join/" class="r-btn r-btn--primary">Nuevos Pilotos · Únete →</a>
+        <a href={ROUTES.join} class="r-btn r-btn--primary">Nuevos Pilotos · Únete →</a>
       </div>
       <div class="d-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 items-stretch w-full">
         {PILOTOS.map((p, index) => (

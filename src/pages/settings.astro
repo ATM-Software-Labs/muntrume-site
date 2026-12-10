@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../lib/site-links";
 import Layout from '../layouts/Layout.astro';
 ---
 
@@ -56,7 +57,7 @@ import Layout from '../layouts/Layout.astro';
               <span class="ms-dot"></span>
               <span id="stepupPillText">Verificado · 15 min</span>
             </div>
-            <a href="/garage/" class="ms-side-link">Garage Vault ↗</a>
+            <a href={ROUTES.garage} class="ms-side-link">Garage Vault ↗</a>
             <a href="/rewards/" class="ms-side-link">Recompensas (Beta) ↗</a>
             <a href="https://support.muntru.me/" class="ms-side-link">Centro de Soporte ↗</a>
             <a href="https://ai.muntru.me/" class="ms-side-link">Muntrume AI ↗</a>

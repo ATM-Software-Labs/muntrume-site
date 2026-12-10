@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../../../lib/site-links";
 import Layout from "../../../layouts/Layout.astro";
 import eventsData from "../../../data/iracing-special-events.json";
 
@@ -152,7 +153,7 @@ const setupUrl = `/garage/?${setupParams.toString()}`;
   <section class="r-section sed-page" aria-labelledby="sedTitle">
     <div class="r-wrap">
       <nav class="sed-crumb" aria-label="Ruta">
-        <a href="/calendar/special-events/">← Special Events {event.year}</a>
+        <a href={ROUTES.calendarSpecialEvents}>← Special Events {event.year}</a>
         <span>/</span>
         <span>{event.title}</span>
       </nav>
@@ -218,7 +219,7 @@ const setupUrl = `/garage/?${setupParams.toString()}`;
       <section class="sed-more">
         <div class="sed-more__head">
           <h2 class="sed-h2">Otros Special Events {event.year}</h2>
-          <a href="/calendar/special-events/" class="sed-link">Ver todos →</a>
+          <a href={ROUTES.calendarSpecialEvents} class="sed-link">Ver todos →</a>
         </div>
         <div class="sed-more__grid">
           {others.map((o) => (

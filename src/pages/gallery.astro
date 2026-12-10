@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../lib/site-links";
 import Layout from '../layouts/Layout.astro';
 import CommunityUploadModal from '../components/CommunityUploadModal.astro';
 
@@ -27,8 +28,8 @@ const gallerySchema = {
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[var(--r-line)]">
       <div class="space-y-2">
         <div class="flex items-center gap-4 text-xs font-mono font-bold">
-          <a data-i18n="p.19tos3r" href="/" class="text-[var(--r-muted)] hover:text-[var(--r-accent)]">&larr; Volver al inicio</a>
-          <a href="/paddock/" class="text-[var(--r-accent)] hover:underline">&larr; Paddock</a>
+          <a data-i18n="p.19tos3r" href={ROUTES.home} class="text-[var(--r-muted)] hover:text-[var(--r-accent)]">&larr; Volver al inicio</a>
+          <a href={ROUTES.paddock} class="text-[var(--r-accent)] hover:underline">&larr; Paddock</a>
         </div>
         <h1 data-i18n="p.ojbtvv" class="text-3xl sm:text-4xl font-extrabold text-[var(--r-text)] font-display tracking-tight">
           Galería de competición
@@ -47,7 +48,7 @@ const gallerySchema = {
           + Subir captura
         </button>
         <a data-i18n="p.1knnovc"
-          href="/wallpapers/"
+          href={ROUTES.wallpapers}
           class="px-3.5 py-1.5 rounded-full text-xs font-mono font-bold transition bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/35"
         >
           ↓ Descargar como Pack Wallpapers (.ZIP)

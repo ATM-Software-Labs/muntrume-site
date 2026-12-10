@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../../lib/site-links";
 import Layout from "../../layouts/Layout.astro";
 
 const pageTitle = "Explorador y Comparador de Setups (.sto) | Muntrume Motorsport";
@@ -38,8 +39,8 @@ const TEAM_SETUPS: StaticSetupCard[] = [
         <p style="margin:6px 0 0;color:#94a3b8;font-size:13.5px;">Filtra por coche, circuito, condiciones y sesión, y compara dos configuraciones lado a lado con notas de #16 Alberto, #1 Mateo y #22 Eduardo.</p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <a href="/garage/" class="r-btn r-btn--ghost">Volver al Garage</a>
-        <a href="/overlay/" class="r-btn r-btn--primary">Abrir Overlay HUD</a>
+        <a href={ROUTES.garage} class="r-btn r-btn--ghost">Volver al Garage</a>
+        <a href={ROUTES.overlay} class="r-btn r-btn--primary">Abrir Overlay HUD</a>
       </div>
     </header>
 

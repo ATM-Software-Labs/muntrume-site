@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../lib/site-links";
 import fs from "node:fs";
 import path from "node:path";
 import Layout from "../layouts/Layout.astro";
@@ -209,11 +210,11 @@ const garageSchema = {
         <h1 id="garageTitle" class="r-h2" data-i18n="garage.title">Garage</h1>
         <p class="r-lead"><span data-i18n-num={catalog.total_setups}>{catalog.total_setups.toLocaleString("es-ES")}</span> <span data-i18n="garage.lead">archivos en el catálogo oficial de Muntrume Motorsport listos para descargar o sincronizar con MMT Sync.</span></p>
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:12px;">
-          <a data-i18n="p.flm9ie" class="r-btn r-btn--ghost" href="/setups/">Setups Provisionales 2027S1</a>
-          <a data-i18n="p.eqff8q" class="r-btn r-btn--ghost" href="/telemetry/">Telemetría &amp; Combustible</a>
-          <a data-i18n="p.41ysbe" class="r-btn r-btn--ghost" href="/overlay/">Visor Overlay 60 Hz</a>
+          <a data-i18n="p.flm9ie" class="r-btn r-btn--ghost" href={ROUTES.setups}>Setups Provisionales 2027S1</a>
+          <a data-i18n="p.eqff8q" class="r-btn r-btn--ghost" href={ROUTES.telemetry}>Telemetría &amp; Combustible</a>
+          <a data-i18n="p.41ysbe" class="r-btn r-btn--ghost" href={ROUTES.overlay}>Visor Overlay 60 Hz</a>
           <a class="r-btn r-btn--ghost" href="https://skins.muntru.me/" target="_blank" rel="noopener noreferrer">Skins Studio #16 ↗</a>
-          <a class="r-btn r-btn--ghost" href="/bop/">BoP r/iRacing</a>
+          <a class="r-btn r-btn--ghost" href={ROUTES.bop}>BoP r/iRacing</a>
         </div>
       </header>
 
@@ -224,7 +225,7 @@ const garageSchema = {
         </div>
         <div class="g2-sync__actions">
           <a class="r-btn r-btn--primary" href="https://api.muntru.me/api/download/latest" target="_blank" rel="noopener noreferrer" data-i18n="garage.sync.download">Descargar</a>
-          <a class="r-link" href="/app/" data-i18n="garage.sync.more">Qué es MMT Sync</a>
+          <a class="r-link" href={ROUTES.app} data-i18n="garage.sync.more">Qué es MMT Sync</a>
         </div>
       </article>
 

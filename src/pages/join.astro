@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../lib/site-links";
 import Layout from "../layouts/Layout.astro";
 ---
 
@@ -48,7 +49,7 @@ import Layout from "../layouts/Layout.astro";
         </div>
 
         <!-- 3. Calendario 2027 Season 1 -->
-        <a class="jn-card" href="/calendar/">
+        <a class="jn-card" href={ROUTES.calendar}>
           <span class="jn-ico" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
           </span>
@@ -60,7 +61,7 @@ import Layout from "../layouts/Layout.astro";
         </a>
 
         <!-- 4. Setups (.sto no destructivos) -->
-        <a class="jn-card" href="/setups/">
+        <a class="jn-card" href={ROUTES.setups}>
           <span class="jn-ico" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
           </span>
@@ -72,7 +73,7 @@ import Layout from "../layouts/Layout.astro";
         </a>
 
         <!-- 5. MMT Sync (Overlay 60 Hz) -->
-        <a class="jn-card" href="/overlay/">
+        <a class="jn-card" href={ROUTES.overlay}>
           <span class="jn-ico" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/><path d="M6 10h4l2-3 2 6 2-3h2"/></svg>
           </span>
@@ -115,7 +116,7 @@ import Layout from "../layouts/Layout.astro";
             <button type="submit" id="jnSubmitBtn" class="r-btn r-btn--primary">Iniciar conversación</button>
             <a data-i18n="p.16r87iv" href="/support/new/?category=acceso_equipo" class="r-btn r-btn--ghost">Centro de soporte →</a>
           </div>
-          <p class="jn-form__privacy">Sin correo ni datos personales obligatorios. Consulta nuestra <a data-i18n="p.178gm6q" href="/privacy/">Política de Privacidad (RGPD)</a>.</p>
+          <p class="jn-form__privacy">Sin correo ni datos personales obligatorios. Consulta nuestra <a data-i18n="p.178gm6q" href={ROUTES.privacy}>Política de Privacidad (RGPD)</a>.</p>
           <p id="jnFormStatus" class="jn-form__status" hidden aria-live="polite"></p>
           <div id="jnThreadResult" class="jn-thread-box" hidden>
             <div class="jn-thread-box__head">
@@ -132,11 +133,11 @@ import Layout from "../layouts/Layout.astro";
 
       <footer class="jn-foot">
         <div class="jn-foot__links">
-          <a data-i18n="p.16no8bo" href="/legal/">Aviso Legal</a>
+          <a data-i18n="p.16no8bo" href={ROUTES.legal}>Aviso Legal</a>
           <span>·</span>
-          <a data-i18n="p.51spoc" href="/terms/">Términos</a>
+          <a data-i18n="p.51spoc" href={ROUTES.terms}>Términos</a>
           <span>·</span>
-          <a data-i18n="p.s5ajxu" href="/privacy/">Privacidad (RGPD)</a>
+          <a data-i18n="p.s5ajxu" href={ROUTES.privacy}>Privacidad (RGPD)</a>
         </div>
         <p data-i18n="p.4k866n">Herramienta y equipo comunitario independiente · Sin afiliación oficial con iRacing.com Motorsport Simulations, Inc.</p>
       </footer>

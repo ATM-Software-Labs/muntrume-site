@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../lib/site-links";
 import Layout from "../layouts/Layout.astro";
 import { SITE_METRICS } from "../lib/site-metrics";
 import "../styles/mmt-hud-widgets.css";
@@ -110,7 +111,7 @@ const OVERLAYS: OverlayItem[] = [
           <a href="https://api.muntru.me/api/download/latest" target="_blank" rel="noopener noreferrer" class="r-btn r-btn--ghost">
             Descargar v{appVersion}
           </a>
-          <a data-i18n="p.cb2w91" href="/app/" class="r-btn r-btn--ghost">Ver app</a>
+          <a data-i18n="p.cb2w91" href={ROUTES.app} class="r-btn r-btn--ghost">Ver app</a>
           <a data-i18n="p.1ijzym5" href="/app/avanzado/" class="r-btn r-btn--ghost">Avanzado / F9</a>
         </div>
       </header>

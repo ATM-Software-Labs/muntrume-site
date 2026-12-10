@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../../lib/site-links";
 import Layout from "../../layouts/Layout.astro";
 import schedule2026 from "../../../desktop/src/season_schedule_2026_s4.json";
 import schedule2027 from "../../../desktop/src/season_schedule_2027_s1.json";
@@ -90,7 +91,7 @@ const canonical = `https://muntru.me/series/${series.id}/`;
   <section class="r-section sd-page" aria-labelledby="sdTitle">
     <div class="r-wrap">
       <nav class="sd-crumb" aria-label="Ruta">
-        <a href="/series/">← Series Oficiales</a>
+        <a href={ROUTES.series}>← Series Oficiales</a>
         <span>/</span>
         <span>{series.category}</span>
       </nav>
@@ -110,7 +111,7 @@ const canonical = `https://muntru.me/series/${series.id}/`;
             Temporada {seasonLabel} · {weeks.length} semanas oficiales · {carLinks.length} {carLinks.length === 1 ? "coche elegible" : "coches elegibles"}.
           </p>
           <div class="sd-actions">
-            <a href="/garage/" class="sd-btn sd-btn--primary">Ver Setups (.sto) →</a>
+            <a href={ROUTES.garage} class="sd-btn sd-btn--primary">Ver Setups (.sto) →</a>
             <a href={`/calendar/?q=${encodeURIComponent(cleanName)}`} class="sd-btn">Abrir en Calendario</a>
             <a href={officialIracingUrl} target="_blank" rel="noreferrer noopener" class="sd-btn">Página oficial iRacing ↗</a>
           </div>

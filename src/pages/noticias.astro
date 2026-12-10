@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../lib/site-links";
 import Layout from '../layouts/Layout.astro';
 
 const pageTitle = "Motorsport & iRacing News Dispatches | Muntrume Motorsport";
@@ -250,7 +251,7 @@ const pageDescription = "Official Muntrume Motorsport (MMT) race dispatches, iRa
             </div>
             <label class="flex items-start gap-2 text-[11px] text-[var(--r-muted)] cursor-pointer leading-snug">
               <input type="checkbox" id="nlPrivacyChk" required class="mt-0.5 accent-emerald-500" />
-              <span>He leído y acepto la <a data-i18n="p.1s1hjea" href="/privacy/" class="text-[var(--r-accent)] underline">Política de privacidad</a>. Baja en 1 clic.</span>
+              <span>He leído y acepto la <a data-i18n="p.1s1hjea" href={ROUTES.privacy} class="text-[var(--r-accent)] underline">Política de privacidad</a>. Baja en 1 clic.</span>
             </label>
             <p id="nlStatusMsg" hidden class="text-xs font-mono p-2.5 rounded-lg border"></p>
           </form>

@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../../lib/site-links";
 import Layout from "../../layouts/Layout.astro";
 import { getSupportedBrandsCatalog } from "../../../desktop/src/brand-logos";
 import { BRAND_LOGO_ASSETS } from "../../../desktop/src/cars/brand-logo-assets";
@@ -93,7 +94,7 @@ const brandsSchema = {
       <header class="flex flex-col gap-4 border-b border-[var(--r-line)] pb-5 lg:flex-row lg:items-end lg:justify-between">
         <div class="space-y-2">
           <div class="flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-[var(--r-accent)] font-bold">
-            <a href="/overlay/" class="hover:underline">← Volver a /overlay</a>
+            <a href={ROUTES.overlay} class="hover:underline">← Volver a /overlay</a>
             <span class="text-[var(--r-muted)] hidden sm:inline">·</span>
             <span class="hidden sm:inline text-[var(--r-muted)]">desktop/src/brand-logos.ts</span>
           </div>
@@ -308,7 +309,7 @@ const brandsSchema = {
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
         <a
           id="bkAlbumBtn"
-          href="/albums/"
+          href={ROUTES.albums}
           class="sm:col-span-2 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold bg-[var(--r-accent)] text-[#04140d] hover:opacity-90 transition"
         >
           <span id="bkAlbumLabel">Ir al álbum de la marca →</span>
