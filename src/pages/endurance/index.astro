@@ -14,7 +14,7 @@ const canonical = "https://muntru.me/endurance/";
         <div>
           <span class="ep-kicker">MUNTRUME MOTORSPORT · ENDURANCE PLANNER (0 D1)</span>
           <h1 class="ep-title">Endurance Planner</h1>
-          <p class="ep-sub">Hoja de cálculo editable para stints, gestión de pilotos, generador automático con IA y exportación directa a Excel (.csv).</p>
+          <p data-i18n="p.18jet5x" class="ep-sub">Hoja de cálculo editable para stints, gestión de pilotos, generador automático con IA y exportación directa a Excel (.csv).</p>
         </div>
         <div class="ep-head-actions">
           <button type="button" id="epAiGenBtn" class="r-btn r-btn--primary">✨ Generar plan con IA</button>
@@ -24,7 +24,7 @@ const canonical = "https://muntru.me/endurance/";
       </header>
 
       <!-- Presets y parámetros de carrera -->
-      <section class="ep-panel" aria-label="Parámetros de carrera">
+      <section data-i18n-aria="p.177hbik" class="ep-panel" aria-label="Parámetros de carrera">
         <div class="ep-presets">
           <span class="ep-presets__lbl">Presets:</span>
           <button type="button" class="ep-chip is-on" data-ep-preset="daytona24">24h Daytona (GT3)</button>
@@ -36,45 +36,45 @@ const canonical = "https://muntru.me/endurance/";
 
         <div class="ep-params">
           <label>
-            <span>Evento</span>
+            <span data-i18n="p.1d7vy2e">Evento</span>
             <input id="epEvent" type="text" value="24h Daytona · Muntrume Motorsport" maxlength="80" />
           </label>
           <label>
-            <span>Duración (h)</span>
+            <span data-i18n="p.trmc0n">Duración (h)</span>
             <input id="epHours" type="number" min="1" max="24" step="0.5" value="24" />
           </label>
           <label>
-            <span>Vuelta (mm:ss)</span>
+            <span data-i18n="p.p7yrwh">Vuelta (mm:ss)</span>
             <input id="epLapTime" type="text" value="1:44.5" placeholder="1:44.5" />
           </label>
           <label>
-            <span>Consumo (L/vuelta)</span>
+            <span data-i18n="p.1qqe3s6">Consumo (L/vuelta)</span>
             <input id="epFuelLap" type="number" min="0.5" max="15" step="0.05" value="2.95" />
           </label>
           <label>
-            <span>Depósito máx. (L)</span>
+            <span data-i18n="p.1kn7bvl">Depósito máx. (L)</span>
             <input id="epTank" type="number" min="20" max="160" step="1" value="100" />
           </label>
           <label>
-            <span>Box (seg)</span>
+            <span data-i18n="p.1l3aw2m">Box (seg)</span>
             <input id="epPitSec" type="number" min="10" max="180" step="1" value="48" />
           </label>
           <label>
-            <span>Inicio (HH:MM)</span>
+            <span data-i18n="p.77s6t1">Inicio (HH:MM)</span>
             <input id="epStartTime" type="time" value="14:00" />
           </label>
         </div>
       </section>
 
       <!-- Gestor de pilotos + reparto por piloto -->
-      <section class="ep-panel" aria-label="Gestión de pilotos">
+      <section data-i18n-aria="p.1r3wm5x" class="ep-panel" aria-label="Gestión de pilotos">
         <div class="ep-drivers-top">
           <div>
-            <h2>Gestión de pilotos</h2>
-            <p>Añade o quita pilotos; aparecerán al instante en el selector de cada stint y en el reparto acumulado.</p>
+            <h2 data-i18n="p.1r3wm5x">Gestión de pilotos</h2>
+            <p data-i18n="p.1txtq7e">Añade o quita pilotos; aparecerán al instante en el selector de cada stint y en el reparto acumulado.</p>
           </div>
           <div class="ep-add-driver">
-            <input id="epNewDriver" type="text" maxlength="40" placeholder="Ej. Carlos #77" />
+            <input data-i18n-placeholder="p.j89e53" id="epNewDriver" type="text" maxlength="40" placeholder="Ej. Carlos #77" />
             <button type="button" id="epAddDriverBtn" class="r-btn r-btn--ghost">+ Añadir piloto</button>
           </div>
         </div>
@@ -82,17 +82,17 @@ const canonical = "https://muntru.me/endurance/";
       </section>
 
       <!-- Totales en vivo -->
-      <div class="ep-kpis" aria-label="Totales de estrategia">
+      <div data-i18n-aria="p.10uvlo3" class="ep-kpis" aria-label="Totales de estrategia">
         <div class="ep-kpi"><span>Stints</span><strong id="epTotStints">0</strong></div>
-        <div class="ep-kpi"><span>Vueltas totales</span><strong id="epTotLaps">0</strong></div>
-        <div class="ep-kpi"><span>Combustible total</span><strong id="epTotFuel">0 L</strong></div>
-        <div class="ep-kpi"><span>Tiempo acumulado</span><strong id="epTotTime">0h 00m</strong></div>
+        <div class="ep-kpi"><span data-i18n="p.h2lbph">Vueltas totales</span><strong id="epTotLaps">0</strong></div>
+        <div class="ep-kpi"><span data-i18n="p.1e48pqa">Combustible total</span><strong id="epTotFuel">0 L</strong></div>
+        <div class="ep-kpi"><span data-i18n="p.ofozse">Tiempo acumulado</span><strong id="epTotTime">0h 00m</strong></div>
       </div>
 
       <!-- Hoja de cálculo editable estilo Excel -->
-      <section class="ep-sheet-wrap" aria-label="Hoja editable de stints">
+      <section data-i18n-aria="p.13iym27" class="ep-sheet-wrap" aria-label="Hoja editable de stints">
         <div class="ep-sheet-bar">
-          <strong>Hoja de Stints (edición directa tipo Excel)</strong>
+          <strong data-i18n="p.27qmry">Hoja de Stints (edición directa tipo Excel)</strong>
           <button type="button" id="epAddStintBtn" class="r-btn r-btn--ghost">+ Añadir stint</button>
         </div>
         <div class="ep-table-scroll">
@@ -100,13 +100,13 @@ const canonical = "https://muntru.me/endurance/";
             <thead>
               <tr>
                 <th>Stint</th>
-                <th>Inicio</th>
-                <th>Piloto</th>
-                <th>Vueltas</th>
-                <th>Combustible (L)</th>
-                <th>Duración</th>
-                <th>Parada / Neumáticos</th>
-                <th>Notas</th>
+                <th data-i18n="p.1fnin7k">Inicio</th>
+                <th data-i18n="p.1k35svw">Piloto</th>
+                <th data-i18n="p.1wuba4p">Vueltas</th>
+                <th data-i18n="p.ym45bv">Combustible (L)</th>
+                <th data-i18n="p.yk3wce">Duración</th>
+                <th data-i18n="p.120a1o5">Parada / Neumáticos</th>
+                <th data-i18n="p.3te9d6">Notas</th>
                 <th></th>
               </tr>
             </thead>

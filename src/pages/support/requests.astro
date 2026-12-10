@@ -10,17 +10,17 @@ const canonical = "https://support.muntru.me/requests";
 
 <Layout title={title} description={description} canonical={canonical} noindex={true}>
   <main class="sup-page">
-    <nav class="sup-subnav" aria-label="Navegación de Soporte">
+    <nav data-i18n-aria="p.a4jvbt" class="sup-subnav" aria-label="Navegación de Soporte">
       <div class="sup-subnav-inner">
         <div class="sup-crumbs">
           <a href="https://support.muntru.me/">Muntrume Support</a>
           <span>›</span>
-          <span>Mis solicitudes</span>
+          <span data-i18n="p.hqz506">Mis solicitudes</span>
         </div>
         <div class="sup-subnav-links">
-          <a href="https://support.muntru.me/">Centro de Ayuda</a>
-          <a href="https://support.muntru.me/requests/new">Enviar una solicitud</a>
-          <a href="https://support.muntru.me/requests" class="is-active">Mis solicitudes</a>
+          <a data-i18n="p.1b2o73h" href="https://support.muntru.me/">Centro de Ayuda</a>
+          <a data-i18n="p.1vt0f7i" href="https://support.muntru.me/requests/new">Enviar una solicitud</a>
+          <a data-i18n="p.hqz506" href="https://support.muntru.me/requests" class="is-active">Mis solicitudes</a>
         </div>
       </div>
     </nav>
@@ -39,52 +39,52 @@ const canonical = "https://support.muntru.me/requests";
                   <circle cx="11" cy="11" r="7"></circle>
                   <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                 </svg>
-                <input id="sup-req-filter-q" type="search" placeholder="Buscar por asunto, piloto o #MMT..." aria-label="Buscar solicitudes" />
+                <input data-i18n-aria="p.1pzgutp" data-i18n-placeholder="p.1pyubjx" id="sup-req-filter-q" type="search" placeholder="Buscar por asunto, piloto o #MMT..." aria-label="Buscar solicitudes" />
               </div>
-              <select id="sup-req-filter-status" aria-label="Filtrar por estado">
-                <option value="all">Estado: Todos</option>
-                <option value="open">Abierto</option>
-                <option value="in_progress">En curso</option>
-                <option value="solved">Resuelto</option>
+              <select data-i18n-aria="p.1mpi3re" id="sup-req-filter-status" aria-label="Filtrar por estado">
+                <option data-i18n="p.x6qmyw" value="all">Estado: Todos</option>
+                <option data-i18n="p.y9x2ff" value="open">Abierto</option>
+                <option data-i18n="p.13n2skk" value="in_progress">En curso</option>
+                <option data-i18n="p.17cuyl4" value="solved">Resuelto</option>
               </select>
-              <select id="sup-req-filter-prio" aria-label="Filtrar por prioridad" hidden>
-                <option value="all">Prioridad: Todas</option>
-                <option value="critical">Crítica</option>
-                <option value="high">Alta</option>
+              <select data-i18n-aria="p.11mccug" id="sup-req-filter-prio" aria-label="Filtrar por prioridad" hidden>
+                <option data-i18n="p.h429js" value="all">Prioridad: Todas</option>
+                <option data-i18n="p.iwxrrc" value="critical">Crítica</option>
+                <option data-i18n="p.yjp1if" value="high">Alta</option>
                 <option value="normal">Normal</option>
               </select>
-              <select id="sup-req-filter-dept" aria-label="Filtrar por departamento" hidden>
-                <option value="all">Depto: Todos</option>
-                <option value="Soporte">Soporte Técnico</option>
-                <option value="Legal">Legal y Privacidad</option>
-                <option value="Prensa">Prensa</option>
-                <option value="Información">Información</option>
+              <select data-i18n-aria="p.12uc7ce" id="sup-req-filter-dept" aria-label="Filtrar por departamento" hidden>
+                <option data-i18n="p.1eh9lfo" value="all">Depto: Todos</option>
+                <option data-i18n="p.ky7ksa" value="Soporte">Soporte Técnico</option>
+                <option data-i18n="p.1tp6dcq" value="Legal">Legal y Privacidad</option>
+                <option data-i18n="p.1k9d5gu" value="Prensa">Prensa</option>
+                <option data-i18n="p.1ngfkri" value="Información">Información</option>
               </select>
-              <button type="button" id="sup-req-refresh" class="sup-btn sup-btn-ghost sup-btn-sm" title="Actualizar cola">↻</button>
-              <a href="https://support.muntru.me/requests/new" class="sup-btn sup-btn-primary sup-btn-sm">+ Nueva solicitud</a>
+              <button data-i18n-title="p.91wbdg" type="button" id="sup-req-refresh" class="sup-btn sup-btn-ghost sup-btn-sm" title="Actualizar cola">↻</button>
+              <a data-i18n="p.18n0am7" href="https://support.muntru.me/requests/new" class="sup-btn sup-btn-primary sup-btn-sm">+ Nueva solicitud</a>
             </div>
           </div>
 
           <div id="sup-staff-panel" class="sup-staff-panel" hidden>
             <div class="sup-staff-bar">
-              <div class="sup-scope-tabs" role="tablist" aria-label="Vista de tickets">
-                <button type="button" class="sup-scope-tab is-active" data-scope="all">Cola de Técnicos (Todos)</button>
-                <button type="button" class="sup-scope-tab" data-scope="mine">Solo mis tickets</button>
+              <div data-i18n-aria="p.12r2yto" class="sup-scope-tabs" role="tablist" aria-label="Vista de tickets">
+                <button data-i18n="p.1e9blv" type="button" class="sup-scope-tab is-active" data-scope="all">Cola de Técnicos (Todos)</button>
+                <button data-i18n="p.dnjfj6" type="button" class="sup-scope-tab" data-scope="mine">Solo mis tickets</button>
               </div>
-              <span class="sup-staff-pill">Modo Técnico · Race Control</span>
+              <span data-i18n="p.1mcerow" class="sup-staff-pill">Modo Técnico · Race Control</span>
             </div>
             <div class="sup-kpi-row" id="sup-kpi-row">
-              <button type="button" class="sup-kpi-card" data-kpi-status="open"><span>Abiertos</span><strong id="kpi-open">0</strong></button>
-              <button type="button" class="sup-kpi-card" data-kpi-status="in_progress"><span>En curso</span><strong id="kpi-prog">0</strong></button>
-              <button type="button" class="sup-kpi-card is-crit" data-kpi-prio="critical"><span>Críticos</span><strong id="kpi-crit">0</strong></button>
-              <button type="button" class="sup-kpi-card" data-kpi-status="solved"><span>Resueltos</span><strong id="kpi-solved">0</strong></button>
+              <button type="button" class="sup-kpi-card" data-kpi-status="open"><span data-i18n="p.1tmmela">Abiertos</span><strong id="kpi-open">0</strong></button>
+              <button type="button" class="sup-kpi-card" data-kpi-status="in_progress"><span data-i18n="p.13n2skk">En curso</span><strong id="kpi-prog">0</strong></button>
+              <button type="button" class="sup-kpi-card is-crit" data-kpi-prio="critical"><span data-i18n="p.1jy20p5">Críticos</span><strong id="kpi-crit">0</strong></button>
+              <button type="button" class="sup-kpi-card" data-kpi-status="solved"><span data-i18n="p.a64lxn">Resueltos</span><strong id="kpi-solved">0</strong></button>
               <button type="button" class="sup-kpi-card" data-kpi-status="all"><span>Total</span><strong id="kpi-total">0</strong></button>
             </div>
           </div>
 
           <div id="sup-req-anon" class="sup-anon-box" hidden>
-            <p>Inicia sesión con tu cuenta de Muntrume para consultar el estado y el historial de tus solicitudes.</p>
-            <a href={withQuery(ROUTES.login, { "next": "https://support.muntru.me/requests" })} class="sup-btn sup-btn-primary">Iniciar sesión</a>
+            <p data-i18n="p.fyb97e">Inicia sesión con tu cuenta de Muntrume para consultar el estado y el historial de tus solicitudes.</p>
+            <a data-i18n="p.skb69l" href={withQuery(ROUTES.login, { "next": "https://support.muntru.me/requests" })} class="sup-btn sup-btn-primary">Iniciar sesión</a>
           </div>
 
           <div id="sup-req-loading" class="sup-muted-state">Comprobando sesión...</div>
@@ -93,13 +93,13 @@ const canonical = "https://support.muntru.me/requests";
             <table class="sup-table">
               <thead>
                 <tr>
-                  <th>Asunto</th>
+                  <th data-i18n="p.1akwsan">Asunto</th>
                   <th id="sup-th-requester" hidden>Solicitante</th>
                   <th>ID</th>
-                  <th>Prioridad</th>
-                  <th>Departamento</th>
-                  <th>Última actividad</th>
-                  <th>Estado</th>
+                  <th data-i18n="p.c95odf">Prioridad</th>
+                  <th data-i18n="p.1q0s8h5">Departamento</th>
+                  <th data-i18n="p.1byfjvj">Última actividad</th>
+                  <th data-i18n="p.1d62xhh">Estado</th>
                 </tr>
               </thead>
               <tbody id="sup-req-tbody"></tbody>

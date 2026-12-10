@@ -15,16 +15,16 @@ const appVersion = SITE_METRICS.appVersion;
     <div class="r-wrap adv-wrap">
       <header class="adv-head">
         <div>
-          <a href={ROUTES.app} class="adv-back">← Volver a MMT Sync</a>
+          <a data-i18n="p.jxdmcf" href={ROUTES.app} class="adv-back">← Volver a MMT Sync</a>
           <span class="adv-kicker">MMT Sync v{appVersion} · Diagnóstico y Control Local</span>
-          <h1 class="adv-title">Opciones Avanzadas y Puente Local</h1>
+          <h1 data-i18n="p.1fxgiur" class="adv-title">Opciones Avanzadas y Puente Local</h1>
           <p class="adv-lead">
             Herramientas técnicas, control del puente local (<code>127.0.0.1:38421</code>), detalles de seguridad del SDK de iRacing y vinculación de equipo.
           </p>
         </div>
         <div class="adv-head__actions">
-          <a href={ROUTES.appInstall} class="r-btn r-btn--ghost">Guía de instalación</a>
-          <a href={ROUTES.appVincular} class="r-btn r-btn--primary">Vincular PC →</a>
+          <a data-i18n="p.18fqmvl" href={ROUTES.appInstall} class="r-btn r-btn--ghost">Guía de instalación</a>
+          <a data-i18n="p.b895ce" href={ROUTES.appVincular} class="r-btn r-btn--primary">Vincular PC →</a>
         </div>
       </header>
 
@@ -34,7 +34,7 @@ const appVersion = SITE_METRICS.appVersion;
           <div>
             <span class="adv-chip">Local Bridge · 127.0.0.1:38421</span>
             <h2>Centro de Mando Remoto · MMT Sync v{appVersion}</h2>
-            <p>Controla la aplicación de escritorio directamente desde el navegador o lanza los módulos en iRacing con un clic.</p>
+            <p data-i18n="p.1eyjerz">Controla la aplicación de escritorio directamente desde el navegador o lanza los módulos en iRacing con un clic.</p>
           </div>
           <span id="advBridgePill" class="adv-status">Esperando conexión local…</span>
         </div>
@@ -42,23 +42,23 @@ const appVersion = SITE_METRICS.appVersion;
         <div class="adv-cmd-grid" data-no-translate>
           <button type="button" data-bridge-cmd="launch-overlay" class="adv-cmd-tile">
             <span>01 · OVERLAYS 60 HZ</span>
-            <strong>Lanzar HUD en Pista</strong>
-            <small>Activa la ventana transparente Click-Through sobre iRacing</small>
+            <strong data-i18n="p.ks86ma">Lanzar HUD en Pista</strong>
+            <small data-i18n="p.12032ii">Activa la ventana transparente Click-Through sobre iRacing</small>
           </button>
           <button type="button" data-bridge-cmd="edit-hud" class="adv-cmd-tile">
             <span>02 · LAYOUT STUDIO</span>
-            <strong>Editar Posición HUD (F9)</strong>
-            <small>Desbloquea los widgets para moverlos o pulsar Reset Posiciones</small>
+            <strong data-i18n="p.6hh74n">Editar Posición HUD (F9)</strong>
+            <small data-i18n="p.1q4bdm7">Desbloquea los widgets para moverlos o pulsar Reset Posiciones</small>
           </button>
           <button type="button" data-bridge-cmd="sync-week" class="adv-cmd-tile">
             <span>03 · SHA-256 VAULT</span>
-            <strong>Sincronizar Semana S4</strong>
-            <small>Descarga los setups .sto Open nuevos o actualizados en 1 clic</small>
+            <strong data-i18n="p.11vgd9v">Sincronizar Semana S4</strong>
+            <small data-i18n="p.nh9dyx">Descarga los setups .sto Open nuevos o actualizados en 1 clic</small>
           </button>
           <button type="button" data-bridge-cmd="open-app" class="adv-cmd-tile">
             <span>04 · DESKTOP CLIENT</span>
-            <strong>Abrir Ventana Nativa</strong>
-            <small>Restaura MMT Sync desde la bandeja del sistema de Windows</small>
+            <strong data-i18n="p.uoksud">Abrir Ventana Nativa</strong>
+            <small data-i18n="p.1icqai5">Restaura MMT Sync desde la bandeja del sistema de Windows</small>
           </button>
         </div>
         <p id="advBridgeFeedback" class="adv-feedback" hidden></p>
@@ -66,23 +66,23 @@ const appVersion = SITE_METRICS.appVersion;
 
       <!-- 2. Seguridad, iRSDK solo lectura y SmartScreen -->
       <section class="adv-card">
-        <h2>Seguridad, iRSDK y Verificación</h2>
-        <p class="adv-sub">Sin publicidad · sin rastreadores de terceros · no modifica archivos del simulador</p>
+        <h2 data-i18n="p.1zgumt">Seguridad, iRSDK y Verificación</h2>
+        <p data-i18n="p.yudfv8" class="adv-sub">Sin publicidad · sin rastreadores de terceros · no modifica archivos del simulador</p>
         <div class="adv-split">
           <article class="adv-subcard">
-            <h3>SDK de iRacing solo lectura</h3>
+            <h3 data-i18n="p.o2ynx6">SDK de iRacing solo lectura</h3>
             <p>MMT Sync se conecta con iRacing en modo lectura (<code>FILE_MAP_READ</code>) a través de la memoria compartida oficial. Los archivos <code>.sto</code> son binarios cifrados y solo se sincronizan/replican de forma segura sin alterar bytes internos.</p>
           </article>
           <article class="adv-subcard">
-            <h3>Aviso de Windows SmartScreen</h3>
-            <p>Al ser una herramienta independiente sin certificado comercial de Microsoft, Windows puede mostrar un aviso preventivo. Para instalar, pulsa <strong>Más información</strong> y después <strong>Ejecutar de todas formas</strong>.</p>
+            <h3 data-i18n="p.1yd1ps2">Aviso de Windows SmartScreen</h3>
+            <p>Al ser una herramienta independiente sin certificado comercial de Microsoft, Windows puede mostrar un aviso preventivo. Para instalar, pulsa <strong data-i18n="p.ag3127">Más información</strong> y después <strong data-i18n="p.1dot6ck">Ejecutar de todas formas</strong>.</p>
           </article>
           <article class="adv-subcard">
-            <h3>Atajos rápidos del HUD</h3>
+            <h3 data-i18n="p.1j4zxqn">Atajos rápidos del HUD</h3>
             <p>Usa <code>F9</code> o <code>Ctrl+E</code> para abrir el editor de posiciones, <code>↺ Reset Posiciones</code> para restaurar el layout limpio sin tapar la Black Box de iRacing y <code>Ctrl+Shift+H</code> para ocultar/mostrar los overlays.</p>
           </article>
           <article class="adv-subcard">
-            <h3>Análisis .ibt y Skins Local-First</h3>
+            <h3 data-i18n="p.vq4n3b">Análisis .ibt y Skins Local-First</h3>
             <p>El análisis de telemetría <code>.ibt</code> y el editor de <a href="https://skins.muntru.me/">Skins Studio</a> funcionan 100 % en local (<code>IndexedDB</code> / disco) sin subir plantillas <code>.PSD/.TGA</code> ni vueltas privadas a servidores propios.</p>
           </article>
         </div>
@@ -90,22 +90,22 @@ const appVersion = SITE_METRICS.appVersion;
 
       <!-- 3. Vinculación en 3 pasos -->
       <section class="adv-card">
-        <h2>Vincula MMT Sync en tres pasos</h2>
+        <h2 data-i18n="p.1xsn1nd">Vincula MMT Sync en tres pasos</h2>
         <ol class="adv-steps">
           <li>
             <span>1</span>
-            <h3>Instala y abre MMT Sync</h3>
-            <p>Ejecuta el instalador en Windows 10/11 y pulsa <strong>Vincular con muntru.me</strong> para generar tu código de 8 caracteres.</p>
+            <h3 data-i18n="p.1nb23z">Instala y abre MMT Sync</h3>
+            <p>Ejecuta el instalador en Windows 10/11 y pulsa <strong data-i18n="p.bsjkvo">Vincular con muntru.me</strong> para generar tu código de 8 caracteres.</p>
           </li>
           <li>
             <span>2</span>
-            <h3>Autoriza en la web</h3>
+            <h3 data-i18n="p.1c4eh3m">Autoriza en la web</h3>
             <p>Abre <a href={ROUTES.appVincular}>/app/vincular/</a> con tu sesión de piloto activa y confirma la autorización del equipo.</p>
           </li>
           <li>
             <span>3</span>
-            <h3>Listo para rodar</h3>
-            <p>El token se guarda en el Credential Manager de Windows y sincroniza automáticamente tus setups y telemetría.</p>
+            <h3 data-i18n="p.tmadcc">Listo para rodar</h3>
+            <p data-i18n="p.fymn5u">El token se guarda en el Credential Manager de Windows y sincroniza automáticamente tus setups y telemetría.</p>
           </li>
         </ol>
       </section>

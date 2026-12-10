@@ -281,8 +281,8 @@ const appSchema = {
             <label style="display:grid;gap:4px;font-size:11.5px;font-weight:600;color:var(--r-muted)">
               Modo
               <select id="fuelCalcMode">
-                <option value="time" selected>Por Tiempo (min)</option>
-                <option value="laps">Por Vueltas</option>
+                <option data-i18n="p.1al4sc9" value="time" selected>Por Tiempo (min)</option>
+                <option data-i18n="p.1e7oure" value="laps">Por Vueltas</option>
               </select>
             </label>
             <label style="display:grid;gap:4px;font-size:11.5px;font-weight:600;color:var(--r-muted)">
@@ -304,9 +304,9 @@ const appSchema = {
             <label style="display:grid;gap:4px;font-size:11.5px;font-weight:600;color:var(--r-muted)">
               Margen seguridad (vueltas)
               <select id="fuelCalcMargin">
-                <option value="0.7">+0.7 vueltas</option>
-                <option value="0.85" selected>+0.85 vueltas</option>
-                <option value="1.0">+1.0 vuelta</option>
+                <option data-i18n="p.uwre2x" value="0.7">+0.7 vueltas</option>
+                <option data-i18n="p.ls2yn" value="0.85" selected>+0.85 vueltas</option>
+                <option data-i18n="p.3t86hc" value="1.0">+1.0 vuelta</option>
               </select>
             </label>
             <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--r-text);padding-top:16px;cursor:pointer">
@@ -463,11 +463,11 @@ const appSchema = {
             </select>
             <input data-i18n-placeholder="p.1kvdr4k" type="text" id="compQueueTrack" placeholder="Circuito (ej. Silverstone, Road Atlanta, Spa)" value="Silverstone Circuit - Grand Prix" required />
             <select id="compQueueType">
-              <option value="race">Race (Carrera)</option>
-              <option value="quali">Qualy (Clasificación)</option>
-              <option value="endurance">Endurance (Resistencia)</option>
-              <option value="wet">Wet (Lluvia)</option>
-              <option value="safe">Safe (Seguro)</option>
+              <option data-i18n="p.u5mp4h" value="race">Race (Carrera)</option>
+              <option data-i18n="p.n4ervy" value="quali">Qualy (Clasificación)</option>
+              <option data-i18n="p.igfjs5" value="endurance">Endurance (Resistencia)</option>
+              <option data-i18n="p.1j0p09f" value="wet">Wet (Lluvia)</option>
+              <option data-i18n="p.1mbvane" value="safe">Safe (Seguro)</option>
             </select>
             <button type="submit" class="r-btn r-btn--primary"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M9 12h6M12 9l3 3-3 3"/></svg> Enviar a mi PC (MMT Sync)</button>
           </form>
