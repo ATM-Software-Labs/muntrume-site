@@ -165,22 +165,37 @@ const columns = [
   var apiBadge = document.getElementById("mmtFooterApiStatus");
   var apiText = document.getElementById("mmtFooterApiText");
   if (apiBadge && apiText) {
-    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-    var tId = ctrl ? setTimeout(function () { ctrl.abort(); }, 4500) : null;
-    fetch("https://api.muntru.me/api/health", { method: "GET", cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
-      .then(function (r) {
-        if (tId) clearTimeout(tId);
-        if (r.ok || r.status < 500) {
-          apiBadge.classList.add("is-online");
-          apiText.textContent = "API Online";
-        } else {
-          apiText.textContent = "API " + r.status;
-        }
-      })
-      .catch(function () {
-        if (tId) clearTimeout(tId);
-        apiText.textContent = "API Offline";
-      });
+    var HEALTH_CACHE_KEY = "mmt_api_health_v1";
+    var HEALTH_TTL_MS = 300000;
+    var cachedHealth = null;
+    try {
+      var rawH = sessionStorage.getItem(HEALTH_CACHE_KEY);
+      if (rawH) {
+        var parsedH = JSON.parse(rawH);
+        if (parsedH && Date.now() - parsedH.ts < HEALTH_TTL_MS) cachedHealth = parsedH;
+      }
+    } catch {}
+    if (cachedHealth) {
+      if (cachedHealth.online) apiBadge.classList.add("is-online");
+      apiText.textContent = cachedHealth.label;
+    } else {
+      var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      var tId = ctrl ? setTimeout(function () { ctrl.abort(); }, 3500) : null;
+      fetch("https://api.muntru.me/api/health", { method: "GET", cache: "default", signal: ctrl ? ctrl.signal : undefined })
+        .then(function (r) {
+          if (tId) clearTimeout(tId);
+          var online = r.ok || r.status < 500;
+          var label = online ? "API Online" : "API " + r.status;
+          if (online) apiBadge.classList.add("is-online");
+          apiText.textContent = label;
+          try { sessionStorage.setItem(HEALTH_CACHE_KEY, JSON.stringify({ ts: Date.now(), online: online, label: label })); } catch {}
+        })
+        .catch(function () {
+          if (tId) clearTimeout(tId);
+          apiText.textContent = "API Offline";
+          try { sessionStorage.setItem(HEALTH_CACHE_KEY, JSON.stringify({ ts: Date.now(), online: false, label: "API Offline" })); } catch {}
+        });
+    }
   }
 
   function readCookie(name) {

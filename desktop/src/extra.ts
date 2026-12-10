@@ -7068,7 +7068,8 @@ export function startCompanionBidirectionalSync(snapshot?: Snapshot): void {
   if (companionSyncTimer !== null) return;
   void runCompanionBidirectionalCycle(snapshot);
   companionSyncTimer = window.setInterval(() => {
+    if (typeof document !== "undefined" && document.hidden) return;
     void runCompanionBidirectionalCycle(snapshot);
-  }, 45_000);
+  }, 180_000);
 }
 
