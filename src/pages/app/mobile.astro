@@ -31,12 +31,10 @@ for (const key of POCKET_BRANDS) {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>MMT Companion · app.muntru.me</title>
-    <link rel="canonical" href="https://app.muntru.me/" />
+    <title>MMT Companion · MMT Pocket</title>
+    <link rel="canonical" href="https://muntru.me/app/mobile/" />
     <script is:inline>
-      if (typeof window !== "undefined" && window.location.hostname === "muntru.me") {
-        window.location.replace("https://app.muntru.me/" + window.location.search + window.location.hash);
-      }
+      // app.muntru.me no tiene registro DNS: la app vive en /app/mobile/ de cada nodo (sin saltos entre hosts).
       (function () {
         try {
           var saved = localStorage.getItem("muntrume_theme");
@@ -475,7 +473,7 @@ for (const key of POCKET_BRANDS) {
           <img src="/favicon.svg" alt="" width="26" height="26" />
           <div class="brand-txt">
             <strong>MMT <span>COMPANION</span></strong>
-            <small>app.muntru.me · v{appVersion}</small>
+            <small>MMT Pocket · v{appVersion}</small>
           </div>
         </a>
         <div class="topbar-right">
@@ -499,7 +497,7 @@ for (const key of POCKET_BRANDS) {
               Consulta tus sesiones, vueltas limpias y consumo real de combustible desde cualquier dispositivo. Sincronización silenciosa en segundo plano con <strong>MMT Sync PC</strong> y cero datos inventados.
             </p>
             <div class="l-ctas">
-              <a href="https://muntru.me/login/?next=https://app.muntru.me/" class="btn btn-primary">Iniciar sesión →</a>
+              <a href="/login/?next=/app/mobile/" class="btn btn-primary">Iniciar sesión →</a>
               <a href="https://muntru.me/app/install/" class="btn">⬇ Instalar MMT Sync PC</a>
               <button type="button" id="mLandingPickBtn" class="btn">📄 Probar con archivo local</button>
             </div>
@@ -523,7 +521,7 @@ for (const key of POCKET_BRANDS) {
               <div class="l-flow"></div>
               <div class="l-node" style="border-color:rgba(0,230,153,0.35)">MMT Sync<small>2.º plano PC</small></div>
               <div class="l-flow"></div>
-              <div class="l-node">Companion<small>app.muntru.me</small></div>
+              <div class="l-node">Companion<small>MMT Pocket</small></div>
             </div>
           </div>
         </div>

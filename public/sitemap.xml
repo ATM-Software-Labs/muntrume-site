@@ -157,6 +157,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://muntru.me/app/mobile/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://muntru.me/article/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
@@ -2095,6 +2101,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://muntru.me/series/advanced-mazda-mx-5-cup-by-heusinkveld-2027-season-1/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://muntru.me/series/advanced-pro2-lite-off-road-series-2026-season-4/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
@@ -2131,7 +2143,19 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://muntru.me/series/bmw-m-power-challenge-2027-season-1/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://muntru.me/series/bmw-m2-cup-by-vero-motion-2026-season-4/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://muntru.me/series/bmw-m2-cup-by-vero-motion-2027-season-1/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -2155,13 +2179,31 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://muntru.me/series/caterham-420r-cup-2027-season-1/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://muntru.me/series/caterham-academy-challenge-2026-season-4/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://muntru.me/series/caterham-academy-challenge-2027-season-1/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://muntru.me/series/clio-cup-2026-season-4/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://muntru.me/series/clio-cup-2027-season-1/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -2180,6 +2222,12 @@
   </url>
   <url>
     <loc>https://muntru.me/series/dallara-formula-ir-2026-season-4/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://muntru.me/series/dallara-formula-ir-2027-season-1/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -2299,6 +2347,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://muntru.me/series/ferrari-296-challenge-2027-season-1/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://muntru.me/series/fia-cross-car-championship-2026-season-4/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
@@ -2311,7 +2365,19 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://muntru.me/series/fia-f4-esports-regional-tour-america-2027-season-1/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://muntru.me/series/fia-f4-esports-regional-tour-asia-pacific-2026-season-4/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://muntru.me/series/fia-f4-esports-regional-tour-asia-pacific-2027-season-1/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -2323,7 +2389,19 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://muntru.me/series/fia-f4-esports-regional-tour-europe-2027-season-1/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://muntru.me/series/fia-formula-4-challenge-fixed-2026-season-4/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://muntru.me/series/fia-formula-4-challenge-fixed-2027-season-1/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -2335,13 +2413,31 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://muntru.me/series/ford-mustang-challenge-by-skip-barber-2027-season-1/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://muntru.me/series/formula-1600-rookie-series-by-asetek-racing-2026-season-4/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://muntru.me/series/formula-1600-rookie-series-by-asetek-racing-2027-season-1/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://muntru.me/series/formula-a-cosworth-cup-grand-prix-2026-season-4/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://muntru.me/series/formula-a-cosworth-cup-grand-prix-2027-season-1/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -2365,7 +2461,19 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://muntru.me/series/formula-b-super-formula-series-2027-season-1/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://muntru.me/series/formula-b-super-formula-series-fixed-2026-season-4/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://muntru.me/series/formula-b-super-formula-series-fixed-2027-season-1/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -2383,13 +2491,43 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://muntru.me/series/formula-c-dallara-f3-series-by-thrustmaster-2027-season-1-fixed/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://muntru.me/series/formula-c-dallara-f3-series-by-thrustmaster-2027-season-1/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://muntru.me/series/formula-c-super-formula-lights-2027-season-1/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://muntru.me/series/formula-c-super-formula-lights-by-rss-2026-season-4/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://muntru.me/series/formula-c-super-formula-lights-fixed-2027-season-1/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://muntru.me/series/formula-c-super-formula-lights-fixed-by-rss-2026-season-4/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://muntru.me/series/formula-vee-series-2027-season-1/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -2407,7 +2545,19 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://muntru.me/series/global-endurance-tour-2027-season-1/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://muntru.me/series/global-mazda-mx-5-cup-by-fanatec-2026-season-4/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://muntru.me/series/global-mazda-mx-5-cup-by-fanatec-2027-season-1/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -2419,7 +2569,19 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://muntru.me/series/global-sports-car-challenge-by-fanatec-2027-season-1/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://muntru.me/series/gt-endurance-series-by-simucube-2026-season-4/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://muntru.me/series/gt-endurance-series-by-simucube-2027-season-1/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -2431,7 +2593,19 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://muntru.me/series/gt-sprint-series-by-simucube-2027-season-1/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://muntru.me/series/gt3-challenge-fixed-by-fanatec-2026-season-4/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://muntru.me/series/gt3-challenge-fixed-by-fanatec-2027-season-1/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -2443,7 +2617,19 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://muntru.me/series/gt3-regional-tour-by-sensithaptics-americas-2027-season-1/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://muntru.me/series/gt3-regional-tour-by-sensithaptics-asia-pacific-2026-season-4/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://muntru.me/series/gt3-regional-tour-by-sensithaptics-asia-pacific-2027-season-1/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -2455,7 +2641,19 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://muntru.me/series/gt3-regional-tour-by-sensithaptics-europe-2027-season-1/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://muntru.me/series/gt4-falken-tyre-challenge-2026-season-4/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://muntru.me/series/gt4-falken-tyre-challenge-2027-season-1/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -2467,7 +2665,19 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://muntru.me/series/gte-sprint-series-2027-season-1/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://muntru.me/series/imsa-endurance-series-2026-season-4/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://muntru.me/series/imsa-endurance-series-2027-season-1/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -2479,7 +2689,19 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://muntru.me/series/imsa-iracing-series-by-go-fast-2027-season-1/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://muntru.me/series/imsa-iracing-series-fixed-by-go-fast-2026-season-4/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://muntru.me/series/imsa-iracing-series-fixed-by-go-fast-2027-season-1/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -2491,13 +2713,31 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://muntru.me/series/imsa-michelin-pilot-challenge-2027-season-1/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://muntru.me/series/imsa-sportscar-endurance-challenge-2026-season-4/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://muntru.me/series/imsa-sportscar-endurance-challenge-2027-season-1/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://muntru.me/series/imsa-vintage-series-2026-season-4/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://muntru.me/series/imsa-vintage-series-2027-season-1/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -2515,13 +2755,31 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://muntru.me/series/indy-nxt-road-series-fixed-2027-season-1/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://muntru.me/series/indycar-series-2026-season-4/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://muntru.me/series/indycar-series-2027-season-1/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://muntru.me/series/indycar-series-fixed-2026-season-4/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://muntru.me/series/indycar-series-fixed-2027-season-1/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -2551,13 +2809,31 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://muntru.me/series/iracing-lotus-79-grand-prix-series-2027-season-1/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://muntru.me/series/iracing-porsche-cup-by-conspit-2026-season-4/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://muntru.me/series/iracing-porsche-cup-by-conspit-2027-season-1/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://muntru.me/series/iracing-porsche-cup-fixed-by-conspit-2026-season-4/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://muntru.me/series/iracing-porsche-cup-fixed-by-conspit-2027-season-1/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -2587,7 +2863,19 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://muntru.me/series/legends-road-cup-by-go-motorsports-shop-2027-season-1/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://muntru.me/series/lmp2-challenge-2026-season-4-fixed/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://muntru.me/series/lmp2-challenge-2027-season-1-fixed/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -2599,7 +2887,19 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://muntru.me/series/lmp3-trophy-2027-season-1/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://muntru.me/series/lotus-49-grand-prix-legends-2026-season-4/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://muntru.me/series/lotus-49-grand-prix-legends-2027-season-1/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -2624,6 +2924,18 @@
   </url>
   <url>
     <loc>https://muntru.me/series/mission-r-challenge-2026-season-4/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://muntru.me/series/mission-r-challenge-2027-season-1/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://muntru.me/series/motorsport-uk-ff-1600-trophy-2027-season-1/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -2779,7 +3091,19 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://muntru.me/series/production-car-challenge-by-sim-lab-2027-season-1/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://muntru.me/series/production-endurance-challenge-2026-season-4/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://muntru.me/series/production-endurance-challenge-2027-season-1/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -2791,7 +3115,19 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://muntru.me/series/proto-gt-challenge-2027-season-1/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://muntru.me/series/prototype-challenge-2026-season-4-fixed/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://muntru.me/series/prototype-challenge-2027-season-1-fixed/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -2803,7 +3139,19 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://muntru.me/series/radical-esports-cup-2027-season-1/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://muntru.me/series/rain-master-challenge-by-podium-1-2026-season-4/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://muntru.me/series/rain-master-challenge-by-podium-1-2027-season-1/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -2822,6 +3170,12 @@
   </url>
   <url>
     <loc>https://muntru.me/series/ring-meister-by-lvry-2026-season-4/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://muntru.me/series/ring-meister-by-lvry-2027-season-1/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -2863,13 +3217,31 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://muntru.me/series/skip-barber-race-series-2027-season-1/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://muntru.me/series/spec-racer-ford-challenge-2026-season-4/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://muntru.me/series/spec-racer-ford-challenge-2027-season-1/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://muntru.me/series/sports-car-challenge-by-falken-tyre-2026-season-4/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://muntru.me/series/sports-car-challenge-by-falken-tyre-2027-season-1/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -2888,6 +3260,12 @@
   </url>
   <url>
     <loc>https://muntru.me/series/stock-car-brasil-2026-season-4/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://muntru.me/series/stock-car-brasil-2027-season-1/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -2923,7 +3301,19 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://muntru.me/series/supercars-series-2027-season-1/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://muntru.me/series/supercars-series-australian-servers-2026-season-4/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://muntru.me/series/supercars-series-australian-servers-2027-season-1/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -2935,7 +3325,19 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://muntru.me/series/tcr-virtual-challenge-2027-season-1/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://muntru.me/series/tcr-virtual-challenge-fixed-2026-season-4/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://muntru.me/series/tcr-virtual-challenge-fixed-2027-season-1/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -2947,13 +3349,31 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://muntru.me/series/toyota-gr86-cup-by-simagic-2027-season-1/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://muntru.me/series/track-day-2026-season-4/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://muntru.me/series/track-day-2027-season-1/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://muntru.me/series/us-open-wheel-d-usf-2000-series-2026-season-4-fixed/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://muntru.me/series/us-open-wheel-d-usf-2000-series-2027-season-1-fixed/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>

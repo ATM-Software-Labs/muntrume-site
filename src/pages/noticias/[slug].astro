@@ -74,6 +74,10 @@ function getAuthorRole(author: string) {
 }
 
 export async function getStaticPaths() {
+  // /news/[slug] reutiliza esta función: se comparte el resultado en todo el build para que
+  // ambos conjuntos de rutas coincidan y para consultar la API de despachos una sola vez.
+  const g = globalThis as unknown as { __mmtNoticiasPaths?: Promise<any[]> };
+  if (!g.__mmtNoticiasPaths) g.__mmtNoticiasPaths = (async () => {
   function slugify(text: string): string {
     return (text || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
   }
@@ -181,6 +185,10 @@ export async function getStaticPaths() {
   }
 
   return paths;
+  })();
+  const shared = await g.__mmtNoticiasPaths;
+  // Copia por llamador: Astro puede mutar los objetos devueltos.
+  return shared.map((p: any) => ({ params: { ...p.params }, props: { ...p.props } }));
 }
 
 interface Props {

@@ -1,6 +1,7 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import schedule from "../../../desktop/src/season_schedule_2026_s4.json";
+import schedule2026 from "../../../desktop/src/season_schedule_2026_s4.json";
+import schedule2027 from "../../../desktop/src/season_schedule_2027_s1.json";
 import { CAR_CATALOG_LIST } from "../../../desktop/src/cars/catalog";
 import { getSeriesLogoEntry } from "../../lib/car-series";
 
@@ -21,8 +22,15 @@ interface ScheduleSeries {
 }
 
 export function getStaticPaths() {
-  const allSeries = (schedule as { series?: ScheduleSeries[] }).series ?? [];
-  return allSeries.map((sr) => ({
+  // Mismas fuentes que /series/ y las fichas de coche (2027 S1) + temporada anterior (2026 S4),
+  // para que ningún enlace a /series/<id>/ termine en 404.
+  const byId = new Map<string, ScheduleSeries>();
+  for (const sch of [schedule2027, schedule2026]) {
+    for (const sr of (sch as { series?: ScheduleSeries[] }).series ?? []) {
+      if (!byId.has(sr.id)) byId.set(sr.id, sr);
+    }
+  }
+  return [...byId.values()].map((sr) => ({
     params: { slug: sr.id },
     props: { series: sr },
   }));
@@ -33,12 +41,16 @@ interface Props {
 }
 
 const { series } = Astro.props;
-const cleanName = series.name.replace(/\s*-\s*2026 Season \d+$/i, "").trim();
+const cleanName = series.name.replace(/\s*-\s*20\d{2} Season \d+$/i, "").trim();
+const seasonMatch = series.name.match(/(20\d{2}) Season (\d+)$/i);
+const seasonLabel = seasonMatch ? `${seasonMatch[1]} Season ${seasonMatch[2]}` : "2026 Season 4";
+const seasonShort = seasonMatch ? `${seasonMatch[1]} S${seasonMatch[2]}` : "2026 S4";
 const { logo, officialSlug } = getSeriesLogoEntry(series.name);
 const heroLogo = logo || "/assets/img/series/gt-sprint.jpg";
 const officialIracingUrl = officialSlug ? `https://www.iracing.com/series/${officialSlug}/` : "https://www.iracing.com/series/";
 
-const SEASON_START_MS = Date.UTC(2026, 8, 15);
+const firstWeekStart = Date.parse(series.weeks?.[0]?.start_date ?? "");
+const SEASON_START_MS = Number.isFinite(firstWeekStart) ? firstWeekStart : Date.UTC(2026, 8, 15);
 const currentWeek = Math.max(1, Math.min(12, Math.floor((Date.now() - SEASON_START_MS) / 604_800_000) + 1));
 
 const TIER_COLORS: Record<string, string> = {
@@ -69,8 +81,8 @@ const carLinks = (series.cars ?? []).map((carName) => {
 const weeks = series.weeks ?? [];
 const activeWeek = weeks.find((w) => w.week_num === currentWeek);
 
-const pageTitle = `${cleanName} · iRacing 2026 S4 | Muntrume Motorsport`;
-const pageDescription = `Calendario de 12 semanas, coches elegibles, licencia ${series.license} y setups .STO para ${cleanName} en iRacing 2026 Season 4.`;
+const pageTitle = `${cleanName} · iRacing ${seasonShort} | Muntrume Motorsport`;
+const pageDescription = `Calendario de 12 semanas, coches elegibles, licencia ${series.license} y setups .STO para ${cleanName} en iRacing ${seasonLabel}.`;
 const canonical = `https://muntru.me/series/${series.id}/`;
 ---
 
@@ -95,7 +107,7 @@ const canonical = `https://muntru.me/series/${series.id}/`;
           </div>
           <h1 id="sdTitle" class="r-h1">{cleanName}</h1>
           <p class="sd-sub">
-            Temporada 2026 Season 4 · {weeks.length} semanas oficiales · {carLinks.length} {carLinks.length === 1 ? "coche elegible" : "coches elegibles"}.
+            Temporada {seasonLabel} · {weeks.length} semanas oficiales · {carLinks.length} {carLinks.length === 1 ? "coche elegible" : "coches elegibles"}.
           </p>
           <div class="sd-actions">
             <a href="/garage/" class="sd-btn sd-btn--primary">Ver Setups (.sto) →</a>

@@ -1,6 +1,7 @@
 ---
 import Layout from "../../../layouts/Layout.astro";
 import { getCarSlug, getProgrammaticSetupCars, getTopRoadTracks } from "../../../lib/setups-seo";
+import { getBuiltTrackSlugs, hasCarPage } from "../../../lib/route-guards";
 
 export function getStaticPaths() {
   const cars = getProgrammaticSetupCars();
@@ -12,7 +13,10 @@ export function getStaticPaths() {
 
 const { car } = Astro.props;
 const carSlug = getCarSlug(car);
-const tracks = getTopRoadTracks();
+// Solo se enlazan las fichas /setups/<coche>/<circuito>/ que existen en el build.
+const builtSlugs = new Set(getBuiltTrackSlugs(carSlug));
+const tracks = getTopRoadTracks().filter((t) => builtSlugs.has(t.slug));
+const carHasPage = hasCarPage(car.carFolder);
 const title = `Setups ${car.brand} ${car.model} · iRacing`;
 const description = `Descarga setups .sto (${car.carClass}) para ${car.brand} ${car.model} en iRacing: variantes Qualy, Race, Safe y Wet con sincronización automática vía MMT Sync.`;
 ---
@@ -49,9 +53,11 @@ const description = `Descarga setups .sto (${car.carClass}) para ${car.brand} ${
             <button type="button" class="px-4 py-3 rounded-xl border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-text)] text-sm font-semibold hover:border-[var(--r-accent)] cursor-pointer transition" data-copy-url={`https://muntru.me/setups/${carSlug}/`}>
               Copiar enlace directo
             </button>
-            <a href={`/car/${car.carFolder.toLowerCase()}/`} class="px-4 py-3 rounded-xl border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-text)] hover:border-[var(--r-accent)] text-xs font-mono font-bold transition">
-              Ficha técnica →
-            </a>
+            {carHasPage && (
+              <a href={`/car/${car.carFolder.toLowerCase()}/`} class="px-4 py-3 rounded-xl border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-text)] hover:border-[var(--r-accent)] text-xs font-mono font-bold transition">
+                Ficha técnica →
+              </a>
+            )}
           </div>
         </div>
         {car.previewImg && (
@@ -89,6 +95,13 @@ const description = `Descarga setups .sto (${car.carClass}) para ${car.brand} ${
       <h2 id="tracks-heading" class="text-xl font-bold text-[var(--r-text)] font-display mb-4">
         Circuitos disponibles para {car.brand} {car.model} ({tracks.length})
       </h2>
+      {tracks.length === 0 && (
+        <div class="rounded-xl border border-dashed border-[var(--r-line)] bg-[var(--r-surface)] p-5 text-sm text-[var(--r-muted)]">
+          Las fichas por circuito de este coche aún no están publicadas. Consulta el
+          <a href="/setups/explorer/" class="text-[var(--r-accent)] underline">explorador de setups</a> o el
+          <a href="/garage/" class="text-[var(--r-accent)] underline">Setup Vault</a>.
+        </div>
+      )}
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {tracks.map((track) => (
           <a

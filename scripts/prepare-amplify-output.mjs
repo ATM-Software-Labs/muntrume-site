@@ -40,7 +40,7 @@ const FALLBACK_HTML = `<!doctype html>
       <a class="btn" href="/overlay/?hud=1">Abrir Overlay HUD</a>
       <a class="btn" href="https://muntru.me/garage/">Setup Vault</a>
       <a class="btn" href="https://muntru.me/skins/">Skins Studio</a>
-      <a class="btn" href="https://app.muntru.me/">MMT Pocket</a>
+      <a class="btn" href="/app/mobile/">MMT Pocket</a>
       <a class="btn" href="https://muntru.me/">Espejo Principal</a>
     </div>
     <div id="catBox" class="cat">Comprobando catálogo estático (setups-catalog.json)...</div>

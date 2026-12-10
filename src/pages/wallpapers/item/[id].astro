@@ -4,17 +4,23 @@ import { absoluteWallpaperUrl, getWallpaperCatalog, type WallpaperItem } from ".
 
 export async function getStaticPaths() {
   const catalog = await getWallpaperCatalog();
+  const seriesPages = new Set(catalog.series.map((s) => s.slug));
   return catalog.items.map((item) => ({
     params: { id: item.id },
-    props: { item },
+    props: { item, hasSeriesPage: seriesPages.has(item.seriesSlug) },
   }));
 }
 
 interface Props {
   item: WallpaperItem;
+  hasSeriesPage: boolean;
 }
 
-const { item } = Astro.props;
+const { item, hasSeriesPage } = Astro.props;
+// Si la página de la serie no existe en el build, se enlaza al listado filtrado (nunca a un 404).
+const seriesHref = hasSeriesPage
+  ? `/wallpapers/${item.seriesSlug}/`
+  : `/wallpapers/?q=${encodeURIComponent(item.seriesName || item.model || "")}`;
 const title = `${item.title || item.model} · Wallpaper`;
 const description = `${item.title || item.model}${item.circuit ? ` en ${item.circuit}` : ""} · Wallpaper HD de Muntrume Motorsport.`;
 const canonical = `https://muntru.me/wallpapers/item/${item.id}/`;
@@ -29,7 +35,7 @@ const apiHref = `/api/wallpapers/${item.id}.json`;
       <span>/</span>
       <a href="/wallpapers/" class="hover:text-[var(--r-accent)]">Wallpapers</a>
       <span>/</span>
-      <a href={`/wallpapers/${item.seriesSlug}/`} class="hover:text-[var(--r-accent)]">{item.seriesName}</a>
+      <a href={seriesHref} class="hover:text-[var(--r-accent)]">{item.seriesName}</a>
       <span>/</span>
       <span class="text-[var(--r-accent)] font-bold">{item.id}</span>
     </nav>

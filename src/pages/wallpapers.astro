@@ -438,8 +438,17 @@ const pageSchema = {
 
   <script>
     // JSZip (~100 KB) se carga bajo demanda solo al generar un .ZIP, no en el primer pintado.
-    let jszipPromise: Promise<typeof import("jszip")> | null = null;
-    const loadJsZip = () => (jszipPromise ||= import("jszip"));
+    type ZipLike = {
+      file(name: string, data: string | Blob): unknown;
+      generateAsync(opts: { type: "blob" }): Promise<Blob>;
+    };
+    type JSZipCtor = new () => ZipLike;
+    let jszipPromise: Promise<JSZipCtor> | null = null;
+    const loadJsZip = (): Promise<JSZipCtor> =>
+      (jszipPromise ||= import("jszip").then((m) => {
+        const mod = m as unknown as { default?: JSZipCtor };
+        return mod.default ?? (m as unknown as JSZipCtor);
+      }));
     const notify = (msg: string) => {
       const t = (window as unknown as { mmtToast?: (m: string) => void }).mmtToast;
       if (t) t(msg);
@@ -682,9 +691,9 @@ const pageSchema = {
 
     async function downloadZipPack(items: typeof allItems, slug: string) {
       if (!items.length) return;
-      let JSZip: (typeof import("jszip"))["default"];
+      let JSZip: JSZipCtor;
       try {
-        JSZip = (await loadJsZip()).default;
+        JSZip = await loadJsZip();
       } catch {
         jszipPromise = null;
         notify("No se pudo cargar el compresor .ZIP. Revisa la conexión y vuelve a intentarlo.");
