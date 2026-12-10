@@ -388,7 +388,7 @@
           <div class="adm-field"><label for="admPubLinks">Enlaces (uno por línea: Texto | https://…)</label><textarea id="admPubLinks" rows="3" placeholder="Twitch | https://twitch.tv/…">${esc(pubLinksText(m.public_links))}</textarea></div>
           <p class="adm-muted" style="margin:0;font-size:12px">Se publica: alias, foto, equipo, clase, bio, enlaces y mes de alta. Nunca el email ni las descargas.</p>
           <div><button type="submit" class="adm-btn adm-btn-primary adm-btn-sm">Guardar perfil público</button> <span id="admPubMsg" class="adm-muted"></span>
-          ${m.public_visible && m.public_slug ? `<a class="adm-btn adm-btn-ghost adm-btn-sm" href="/p/${esc(m.public_slug)}/" target="_blank" rel="noopener">Ver ↗</a>` : ""}</div>
+          ${m.public_visible && m.public_slug ? `<a class="adm-btn adm-btn-ghost adm-btn-sm" href="/p/${esc(m.public_slug)}/" target="_blank" rel="noopener noreferrer">Ver ↗</a>` : ""}</div>
         </form>
         <div><h3 class="adm-h3">Acceso</h3><div class="adm-actions">
           ${st !== "inactive" ? `<button type="button" class="adm-btn adm-btn-ghost adm-btn-sm" onclick="confirmResendInvite(${esc(JSON.stringify(m.email))})">✉️ Enviar enlace de acceso</button>` : ""}
@@ -527,7 +527,7 @@
     if (!adminEvents.length) { box.innerHTML = '<div class="adm-empty">No hay eventos. La portada muestra «calendario por anunciar» y los correos no incluyen sección de eventos.</div>'; return; }
     box.innerHTML = `<div class="adm-list">${adminEvents.map((e) => `<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap">
       <div><div style="color:#fff;font-weight:700">${esc(e.title)}</div><div class="adm-muted">${esc(new Date(e.starts_at).toLocaleString("es-ES", { dateStyle: "medium", timeStyle: "short" }))}${e.track ? " · " + esc(e.track) : ""}${e.car_class ? " · " + esc(e.car_class) : ""}</div></div>
-      <div style="display:flex;gap:6px"><a class="adm-btn adm-btn-ghost" href="${esc(e.ics)}" target="_blank" rel="noopener">.ics</a><button type="button" class="adm-btn adm-btn-ghost" onclick="editAdminEvent(${Number(e.id)})">Editar</button><button type="button" class="adm-btn adm-btn-ghost" onclick="deleteAdminEvent(${Number(e.id)})">Borrar</button></div></div>`).join("")}</div>`;
+      <div style="display:flex;gap:6px"><a class="adm-btn adm-btn-ghost" href="${esc(e.ics)}" target="_blank" rel="noopener noreferrer">.ics</a><button type="button" class="adm-btn adm-btn-ghost" onclick="editAdminEvent(${Number(e.id)})">Editar</button><button type="button" class="adm-btn adm-btn-ghost" onclick="deleteAdminEvent(${Number(e.id)})">Borrar</button></div></div>`).join("")}</div>`;
   }
   async function eventsCall(payload) {
     const { res, data } = await adminApi("admin/events", payload);

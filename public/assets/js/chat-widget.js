@@ -473,9 +473,9 @@ function build() {
       </div>
     </header>
     <nav class="mm-qnav" aria-label="Accesos rápidos Muntrume">
-      <a href="https://support.muntru.me/" target="_blank" rel="noopener">Soporte</a>
-      <a href="https://support.muntru.me/requests/new" target="_blank" rel="noopener">Abrir ticket</a>
-      <a href="https://docs.muntru.me/" target="_blank" rel="noopener">Docs</a>
+      <a href="https://support.muntru.me/" target="_blank" rel="noopener noreferrer">Soporte</a>
+      <a href="https://support.muntru.me/requests/new" target="_blank" rel="noopener noreferrer">Abrir ticket</a>
+      <a href="https://docs.muntru.me/" target="_blank" rel="noopener noreferrer">Docs</a>
       <a href="https://muntru.me/garage/">Garage</a>
       <a href="https://muntru.me/app/">MMT Sync</a>
       <a href="https://muntru.me/contact/">Contacto</a>

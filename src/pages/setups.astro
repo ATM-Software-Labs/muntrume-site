@@ -57,7 +57,7 @@ const sampleRows = rawList.slice(0, 120);
 
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;padding:12px;border-radius:12px;border:1px solid var(--r-line);background:var(--r-surface);">
         <label style="display:grid;gap:4px;font-size:12px;color:var(--r-muted);">
-          <span>Buscar circuito o archivo</span>
+          <span>Buscar circuito o archivo <kbd class="mmt-kbd" title="Pulsa / para buscar">/</kbd></span>
           <input id="stSearch" type="search" placeholder="Monza, Paul Ricard, Spa..." style="padding:8px 10px;border-radius:8px;border:1px solid var(--r-line);background:var(--r-bg);color:var(--r-text);font-size:13px;" />
         </label>
         <label style="display:grid;gap:4px;font-size:12px;color:var(--r-muted);">
@@ -99,6 +99,11 @@ const sampleRows = rawList.slice(0, 120);
             ))}
           </tbody>
         </table>
+        <div id="stEmpty" class="mmt-empty" hidden role="status">
+          <strong>No hay setups con esos filtros</strong>
+          <span>Prueba con otro circuito, coche o semana.</span>
+          <button type="button" id="stClear">Limpiar filtros</button>
+        </div>
       </div>
     </div>
   </section>
@@ -119,19 +124,54 @@ const sampleRows = rawList.slice(0, 120);
     const wEl = document.getElementById("stWeek") as HTMLSelectElement | null;
     const rows = Array.from(document.querySelectorAll<HTMLTableRowElement>("#stBody tr"));
 
+    const emptyEl = document.getElementById("stEmpty");
+
+    // Filtros enlazables: /setups/?q=monza&car=...&week=W03
+    const params = new URLSearchParams(location.search);
+    if (qEl && params.get("q")) qEl.value = params.get("q") || "";
+    if (cEl && params.get("car")) cEl.value = params.get("car") || "";
+    if (wEl && params.get("week")) wEl.value = params.get("week") || "";
+
+    function syncUrl(q: string, c: string, w: string) {
+      const u = new URL(location.href);
+      const set = (k: string, v: string) => (v ? u.searchParams.set(k, v) : u.searchParams.delete(k));
+      set("q", q);
+      set("car", c);
+      set("week", w);
+      history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+    }
+
+    let raf = 0;
     function filterRows() {
       const q = (qEl?.value || "").trim().toLowerCase();
       const c = cEl?.value || "";
       const w = wEl?.value || "";
+      let visible = 0;
       rows.forEach((tr) => {
         const okQ = !q || (tr.dataset.q || "").includes(q);
         const okC = !c || tr.dataset.car === c;
         const okW = !w || tr.dataset.week === w;
-        tr.hidden = !(okQ && okC && okW);
+        const show = okQ && okC && okW;
+        if (tr.hidden === show) tr.hidden = !show;
+        if (show) visible++;
       });
+      if (emptyEl) emptyEl.hidden = visible > 0;
+      syncUrl((qEl?.value || "").trim(), c, w);
     }
-    qEl?.addEventListener("input", filterRows);
+    const scheduleFilter = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(filterRows);
+    };
+    qEl?.addEventListener("input", scheduleFilter);
     cEl?.addEventListener("change", filterRows);
     wEl?.addEventListener("change", filterRows);
+    document.getElementById("stClear")?.addEventListener("click", () => {
+      if (qEl) qEl.value = "";
+      if (cEl) cEl.value = "";
+      if (wEl) wEl.value = "";
+      filterRows();
+      qEl?.focus();
+    });
+    if (params.has("q") || params.has("car") || params.has("week")) filterRows();
   </script>
 </Layout>

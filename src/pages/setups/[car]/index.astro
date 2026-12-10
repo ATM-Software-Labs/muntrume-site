@@ -46,6 +46,9 @@ const description = `Descarga setups .sto (${car.carClass}) para ${car.brand} ${
             >
               Sincronizar en 1 clic con MMT Sync
             </a>
+            <button type="button" class="px-4 py-3 rounded-xl border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-text)] text-sm font-semibold hover:border-[var(--r-accent)] cursor-pointer transition" data-copy-url={`https://muntru.me/setups/${carSlug}/`}>
+              Copiar enlace directo
+            </button>
             <a href={`/car/${car.carFolder.toLowerCase()}/`} class="px-4 py-3 rounded-xl border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-text)] hover:border-[var(--r-accent)] text-xs font-mono font-bold transition">
               Ficha técnica →
             </a>

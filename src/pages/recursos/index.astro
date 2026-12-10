@@ -114,6 +114,12 @@ const totalRoutes = indexRows.reduce((sum, group) => sum + group.count, 0);
           Índice numerado de competición, escudería, ingeniería y cumplimiento. Cada fila abre sus entradas.
         </p>
 
+        <label class="rec-search">
+          <span class="sr-only">Buscar recurso</span>
+          <input id="recSearch" type="search" placeholder="Buscar recurso, herramienta o página..." autocomplete="off" />
+          <kbd class="mmt-kbd" title="Pulsa / para buscar">/</kbd>
+        </label>
+
         <div class="rec-filters" role="group" aria-label="Filtrar categoría de recursos">
           <button type="button" class="rec-pill is-active" data-rec-filter="all">Todas ({totalRoutes})</button>
           {indexRows.map((row) => (
@@ -126,7 +132,7 @@ const totalRoutes = indexRows.reduce((sum, group) => sum + group.count, 0);
 
       <ol class="rec-index" id="recGrid">
         {indexRows.map((row) => (
-          <li class="rec-row" data-rec-group={row.id}>
+          <li class="rec-row" id={row.id} data-rec-group={row.id}>
             <header class="rec-row__head">
               <span class="rec-row__num" aria-hidden="true">{row.num}</span>
               <span class="rec-row__icon" aria-hidden="true">
@@ -137,10 +143,11 @@ const totalRoutes = indexRows.reduce((sum, group) => sum + group.count, 0);
                 <p>{row.desc}</p>
               </div>
               <span class="rec-row__count">{row.count}</span>
+              <button type="button" class="rec-row__copy-link" data-copy-url={`https://muntru.me/recursos/#${row.id}`} title="Copiar enlace directo a esta sección">Copiar enlace</button>
             </header>
             <ul class="rec-entries">
               {row.links.map((item) => (
-                <li>
+                <li data-rec-q={`${item.label} ${item.desc} ${item.href}`.toLowerCase()}>
                   <a href={item.href} class="rec-entry">
                     <span class="rec-entry__label">{item.label}</span>
                     <span class="rec-entry__dots" aria-hidden="true"></span>
@@ -152,6 +159,11 @@ const totalRoutes = indexRows.reduce((sum, group) => sum + group.count, 0);
           </li>
         ))}
       </ol>
+      <div id="recEmpty" class="mmt-empty" hidden role="status">
+        <strong>No hay recursos que coincidan</strong>
+        <span>Prueba con otra palabra o vuelve a ver todas las categorías.</span>
+        <button type="button" id="recClear">Limpiar filtros</button>
+      </div>
     </div>
   </section>
 
@@ -159,15 +171,56 @@ const totalRoutes = indexRows.reduce((sum, group) => sum + group.count, 0);
     (function () {
       var btns = document.querySelectorAll("[data-rec-filter]");
       var cards = document.querySelectorAll("[data-rec-group]");
-      btns.forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          var target = btn.getAttribute("data-rec-filter") || "all";
-          btns.forEach(function (b) { b.classList.toggle("is-active", b === btn); });
-          cards.forEach(function (card) {
-            card.hidden = target !== "all" && card.getAttribute("data-rec-group") !== target;
+      var search = document.getElementById("recSearch");
+      var empty = document.getElementById("recEmpty");
+      var group = "all";
+
+      function apply() {
+        var q = ((search && search.value) || "").trim().toLowerCase();
+        var visibleRows = 0;
+        btns.forEach(function (b) { b.classList.toggle("is-active", (b.getAttribute("data-rec-filter") || "all") === group); });
+        cards.forEach(function (card) {
+          var inGroup = group === "all" || card.getAttribute("data-rec-group") === group;
+          var hits = 0;
+          card.querySelectorAll("[data-rec-q]").forEach(function (li) {
+            var ok = !q || (li.getAttribute("data-rec-q") || "").indexOf(q) !== -1;
+            li.hidden = !ok;
+            if (ok) hits++;
           });
+          var show = inGroup && hits > 0;
+          card.hidden = !show;
+          if (show) visibleRows++;
         });
+        if (empty) empty.hidden = visibleRows > 0;
+      }
+
+      function setGroup(next, updateHash) {
+        group = next || "all";
+        if (updateHash) {
+          history.replaceState(history.state, "", location.pathname + location.search + (group === "all" ? "" : "#" + group));
+        }
+        apply();
+      }
+
+      btns.forEach(function (btn) {
+        btn.addEventListener("click", function () { setGroup(btn.getAttribute("data-rec-filter"), true); });
       });
+      if (search) search.addEventListener("input", apply);
+      var clear = document.getElementById("recClear");
+      if (clear) clear.addEventListener("click", function () {
+        if (search) search.value = "";
+        setGroup("all", true);
+        if (search) search.focus();
+      });
+
+      // Enlace directo a una sección: /recursos/#ingenieria
+      function fromHash() {
+        var id = decodeURIComponent(location.hash.slice(1));
+        var exists = id && document.querySelector('[data-rec-filter="' + id.replace(/[^a-z0-9_-]/gi, "") + '"]');
+        setGroup(exists ? id : "all", false);
+      }
+      window.addEventListener("hashchange", fromHash);
+      fromHash();
     })();
   </script>
 
@@ -189,6 +242,29 @@ const totalRoutes = indexRows.reduce((sum, group) => sum + group.count, 0);
     .rec-lead { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--r-muted, #A3B0AC); }
 
     .rec-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .rec-search { display: flex; align-items: center; gap: 8px; margin-top: 6px; max-width: 460px; }
+    .rec-search input {
+      flex: 1;
+      min-width: 0;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--r-line-2, #2A3633);
+      background: var(--r-surface, #141A19);
+      color: var(--r-text, #F2F5F4);
+      font-size: 13.5px;
+    }
+    .rec-search input:focus { outline: none; border-color: var(--r-accent, #00E699); }
+    .rec-entries li[hidden] { display: none !important; }
+    .rec-row__copy-link {
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--r-line, #1F2926);
+      background: transparent;
+      color: var(--r-muted, #A3B0AC);
+      font: 700 11px/1 var(--r-mono, monospace);
+      cursor: pointer;
+    }
+    .rec-row__copy-link:hover { color: var(--r-accent, #00E699); border-color: var(--r-accent, #00E699); }
     .rec-pill {
       padding: 7px 13px;
       border-radius: 999px;
@@ -224,7 +300,7 @@ const totalRoutes = indexRows.reduce((sum, group) => sum + group.count, 0);
     .rec-row[hidden] { display: none !important; }
     .rec-row__head {
       display: grid;
-      grid-template-columns: auto auto minmax(0, 1fr) auto;
+      grid-template-columns: auto auto minmax(0, 1fr) auto auto;
       gap: 12px;
       align-items: center;
     }
@@ -307,6 +383,8 @@ const totalRoutes = indexRows.reduce((sum, group) => sum + group.count, 0);
 
     @media (max-width: 800px) {
       .rec-row__copy p { white-space: normal; }
+      .rec-row__head { grid-template-columns: auto minmax(0, 1fr) auto; }
+      .rec-row__icon, .rec-row__count { display: none; }
       .rec-entries { padding-left: 0; }
       .rec-entry {
         grid-template-columns: 1fr;

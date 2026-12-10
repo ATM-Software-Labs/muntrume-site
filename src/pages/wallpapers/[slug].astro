@@ -60,7 +60,12 @@ const pageSchema = {
           <span class="text-[var(--r-muted)]"> · {kindLabel}</span>
         </p>
         <h1 class="text-3xl sm:text-4xl font-extrabold font-display tracking-tight text-[var(--r-text)]">{series.name}</h1>
-        <p class="text-sm text-[var(--r-muted)] font-mono">{series.items.length} wallpapers en este grupo, en el orden del coche y del número de toma.</p>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <p class="text-sm text-[var(--r-muted)] font-mono">{series.items.length} wallpapers en este grupo, en el orden del coche y del número de toma.</p>
+          <button type="button" class="px-3.5 py-2 rounded-lg border border-[var(--r-line)] bg-[var(--r-surface)] text-[var(--r-text)] text-xs font-mono font-bold hover:border-[var(--r-accent)] cursor-pointer transition" data-copy-url={pageUrl}>
+            Copiar enlace directo
+          </button>
+        </div>
       </header>
       <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {series.items.map((item, index) => (

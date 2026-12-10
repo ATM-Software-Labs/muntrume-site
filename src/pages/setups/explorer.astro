@@ -74,6 +74,7 @@ const TEAM_SETUPS: StaticSetupCard[] = [
     <section id="expGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;">
       {TEAM_SETUPS.map((s) => (
         <article
+          id={`setup-${s.id}`}
           class="mmt-card exp-item"
           data-search={`${s.car} ${s.circuit} ${s.driver} ${s.filename}`.toLowerCase()}
           data-cond={s.condition}
@@ -96,11 +97,19 @@ const TEAM_SETUPS: StaticSetupCard[] = [
           <p style="margin:0;font-size:12px;color:#94a3b8;line-height:1.45;">{s.notes}</p>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px;border-top:1px solid var(--mmt-border);">
             <code style="font-size:10.5px;color:#34d399;">{s.filename}</code>
-            <button type="button" class="mmt-pill exp-compare-btn" data-id={s.id} style="padding:4px 10px;font-size:11px;cursor:pointer;">Comparar</button>
+            <span style="display:flex;gap:6px;">
+              <button type="button" class="mmt-pill" data-copy-url={`https://muntru.me/setups/explorer/#setup-${s.id}`} title="Copiar enlace directo a este setup" style="padding:4px 10px;font-size:11px;cursor:pointer;">Copiar enlace</button>
+              <button type="button" class="mmt-pill exp-compare-btn" data-id={s.id} style="padding:4px 10px;font-size:11px;cursor:pointer;">Comparar</button>
+            </span>
           </div>
         </article>
       ))}
     </section>
+    <div id="expEmpty" class="mmt-empty" hidden role="status">
+      <strong>Ningún setup coincide con los filtros</strong>
+      <span>Cambia la condición, la sesión o el nodo, o borra la búsqueda.</span>
+      <button type="button" id="expClearFilters">Limpiar filtros</button>
+    </div>
   </main>
 
   <script is:inline>
@@ -114,18 +123,42 @@ const TEAM_SETUPS: StaticSetupCard[] = [
       const compareGrid = document.getElementById("expCompareGrid");
       const selected = [];
 
+      const emptyEl = document.getElementById("expEmpty");
+      const esc = (v) =>
+        String(v ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+
+      // Filtros enlazables: /setups/explorer/?q=spa&cond=Mojado&session=Race&region=EU
+      const params = new URLSearchParams(location.search);
+      const pairs = [["q", search], ["cond", cond], ["session", session], ["region", region]];
+      pairs.forEach(([k, el]) => { if (el && params.get(k)) el.value = params.get(k) || ""; });
+
+      const syncUrl = () => {
+        const u = new URL(location.href);
+        pairs.forEach(([k, el]) => {
+          const v = (el?.value || "").trim();
+          if (v) u.searchParams.set(k, v);
+          else u.searchParams.delete(k);
+        });
+        history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+      };
+
       const applyFilters = () => {
         const q = (search?.value || "").trim().toLowerCase();
         const c = cond?.value || "";
         const s = session?.value || "";
         const r = region?.value || "";
+        let visible = 0;
         items.forEach((el) => {
           const okQ = !q || (el.dataset.search || "").includes(q);
           const okC = !c || el.dataset.cond === c;
           const okS = !s || el.dataset.session === s;
           const okR = !r || el.dataset.region === r;
-          el.style.display = okQ && okC && okS && okR ? "flex" : "none";
+          const show = okQ && okC && okS && okR;
+          el.style.display = show ? "flex" : "none";
+          if (show) visible++;
         });
+        if (emptyEl) emptyEl.hidden = visible > 0;
+        syncUrl();
       };
 
       const renderCompare = () => {
@@ -139,11 +172,11 @@ const TEAM_SETUPS: StaticSetupCard[] = [
           .map(
             (s) => `
           <div style="padding:10px;border-radius:8px;background:#06080d;border:1px solid rgba(16,185,129,.25);font-size:12px;">
-            <div style="font-weight:700;color:#fff;margin-bottom:4px;">${s.circuit} · ${s.session} (${s.condition})</div>
-            <div style="color:#94a3b8;margin-bottom:6px;">${s.car} · ${s.driver}</div>
-            <div style="font-family:monospace;color:#34d399;margin-bottom:6px;">Aero: ${s.wing} | Fuel: ${s.fuel}</div>
-            <div style="color:#cbd5e1;margin-bottom:6px;">${s.notes}</div>
-            <code style="font-size:11px;color:#38bdf8;">${s.filename}</code>
+            <div style="font-weight:700;color:#fff;margin-bottom:4px;">${esc(s.circuit)} · ${esc(s.session)} (${esc(s.condition)})</div>
+            <div style="color:#94a3b8;margin-bottom:6px;">${esc(s.car)} · ${esc(s.driver)}</div>
+            <div style="font-family:monospace;color:#34d399;margin-bottom:6px;">Aero: ${esc(s.wing)} | Fuel: ${esc(s.fuel)}</div>
+            <div style="color:#cbd5e1;margin-bottom:6px;">${esc(s.notes)}</div>
+            <code style="font-size:11px;color:#38bdf8;">${esc(s.filename)}</code>
           </div>`,
           )
           .join("");
@@ -169,8 +202,33 @@ const TEAM_SETUPS: StaticSetupCard[] = [
         renderCompare();
       });
 
-      [search, cond, session, region].forEach((el) => el?.addEventListener("input", applyFilters));
+      // Un único listener por control (antes los selects disparaban "input" y "change" a la vez).
+      search?.addEventListener("input", applyFilters);
       [cond, session, region].forEach((el) => el?.addEventListener("change", applyFilters));
+      document.getElementById("expClearFilters")?.addEventListener("click", () => {
+        pairs.forEach(([, el]) => { if (el) el.value = ""; });
+        applyFilters();
+        search?.focus();
+      });
+      if (pairs.some(([k]) => params.has(k))) applyFilters();
+
+      // Enlace directo a un setup: /setups/explorer/#setup-<id>
+      const focusHash = () => {
+        const id = decodeURIComponent(location.hash.slice(1));
+        if (!id.startsWith("setup-")) return;
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (el.style.display === "none") {
+          pairs.forEach(([, c]) => { if (c) c.value = ""; });
+          applyFilters();
+        }
+        el.scrollIntoView({ block: "center" });
+        el.style.outline = "2px solid #34d399";
+        el.style.outlineOffset = "2px";
+        setTimeout(() => { el.style.outline = ""; }, 2400);
+      };
+      window.addEventListener("hashchange", focusHash);
+      focusHash();
     })();
   </script>
 </Layout>

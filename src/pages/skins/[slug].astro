@@ -71,17 +71,4 @@ const apiHref = `/api/skins/${slug}.json`;
     </article>
   </main>
 
-  <script>
-    document.querySelectorAll<HTMLButtonElement>("[data-copy-url]").forEach((btn) => {
-      btn.addEventListener("click", async () => {
-        const url = btn.dataset.copyUrl || window.location.href;
-        try {
-          await navigator.clipboard.writeText(url);
-          const prev = btn.textContent;
-          btn.textContent = "Enlace copiado";
-          setTimeout(() => { btn.textContent = prev || "Copiar enlace directo"; }, 1800);
-        } catch {}
-      });
-    });
-  </script>
 </Layout>

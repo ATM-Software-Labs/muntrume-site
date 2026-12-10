@@ -283,12 +283,18 @@ const pageSchema = {
               <option value="all">Todas las marcas ({allWallpapers.length})</option>
               {brandsList.map((brand) => <option value={brand}>{brand}</option>)}
             </select>
-            <input id="wpSearchInput" type="search" placeholder="Buscar coche o circuito..." class="bg-[var(--r-surface)] border border-[var(--r-line)] rounded px-3 py-1.5 text-[var(--r-text)] placeholder:text-[var(--r-muted)] outline-none w-full sm:w-52 max-w-full" />
+            <input id="wpSearchInput" type="search" placeholder="Buscar coche o circuito... (/)" aria-keyshortcuts="/" class="bg-[var(--r-surface)] border border-[var(--r-line)] rounded px-3 py-1.5 text-[var(--r-text)] placeholder:text-[var(--r-muted)] outline-none w-full sm:w-52 max-w-full" />
             <button type="button" id="wpClearSelBtn" class="px-2.5 py-1.5 rounded border border-[var(--r-line)] text-[var(--r-muted)] hover:text-[var(--r-text)] cursor-pointer">Limpiar</button>
             <button type="button" id="wpDownloadSelBtn" disabled class="px-3.5 py-1.5 rounded bg-emerald-500 disabled:bg-[var(--r-line)] disabled:text-[var(--r-muted)] text-[#04130d] font-extrabold cursor-pointer tabular-nums">
               Descargar Selección (<span id="wpSelCount">0</span>)
             </button>
           </div>
+        </div>
+
+        <div id="wpEmpty" class="mmt-empty" hidden role="status">
+          <strong>No hay wallpapers con esos filtros</strong>
+          <span>Prueba con otra marca, coche o circuito.</span>
+          <button type="button" id="wpEmptyClear">Limpiar filtros</button>
         </div>
 
         <div id="wpGrid" class="space-y-8">
@@ -344,6 +350,7 @@ const pageSchema = {
             </button>
             <button type="button" id="wpSlideNext" class="px-2 py-1 rounded border border-white/15 hover:border-emerald-400 cursor-pointer" style="color:#e2e8f0;" aria-label="Siguiente">›</button>
             <span id="wpSlideCounter" class="text-[11px] tabular-nums px-1" style="color:#94a3b8;">1/1</span>
+            <button type="button" id="wpModalCopyLink" class="px-2.5 py-1 rounded border border-white/15 hover:border-emerald-400 cursor-pointer" style="color:#e2e8f0;" data-copy-url="" title="Copiar enlace directo a este wallpaper">Copiar enlace</button>
             <button type="button" id="wpModalClose" class="px-2.5 py-1 rounded border border-white/15 hover:border-rose-400 cursor-pointer" style="color:#e2e8f0;">Cerrar ✕</button>
           </div>
         </div>
@@ -430,7 +437,14 @@ const pageSchema = {
   ></script>
 
   <script>
-    import JSZip from "jszip";
+    // JSZip (~100 KB) se carga bajo demanda solo al generar un .ZIP, no en el primer pintado.
+    let jszipPromise: Promise<typeof import("jszip")> | null = null;
+    const loadJsZip = () => (jszipPromise ||= import("jszip"));
+    const notify = (msg: string) => {
+      const t = (window as unknown as { mmtToast?: (m: string) => void }).mmtToast;
+      if (t) t(msg);
+      else console.warn(msg);
+    };
 
     const PROXY_BASE = "https://api.muntru.me/api/media/proxy?url=";
     const payload = JSON.parse(document.getElementById("wpCatalogData")?.textContent || "{}");
@@ -482,10 +496,15 @@ const pageSchema = {
         document.querySelectorAll<HTMLElement>(".wp-tab-panel").forEach((p) => {
           p.hidden = p.id !== `tab-${target}`;
         });
+        if (target && location.hash !== `#${target}` && (target !== "categories" || location.hash)) {
+          history.replaceState(history.state, "", location.pathname + location.search + (target === "categories" ? "" : `#${target}`));
+        }
       });
     });
-    if (location.hash === "#albums") {
-      document.querySelector<HTMLButtonElement>('[data-view-tab="albums"]')?.click();
+    // Enlace directo a una pestaña: /wallpapers/#cars o /wallpapers/#albums
+    const hashTab = location.hash.slice(1);
+    if (hashTab === "albums" || hashTab === "cars") {
+      document.querySelector<HTMLButtonElement>(`[data-view-tab="${hashTab}"]`)?.click();
     }
 
     function setFormat(fmt: "desktop" | "mobile") {
@@ -503,21 +522,47 @@ const pageSchema = {
     fmtDesktopBtn?.addEventListener("click", () => setFormat("desktop"));
     fmtMobileBtn?.addEventListener("click", () => setFormat("mobile"));
 
+    // Tarjetas y secciones se consultan una sola vez (antes en cada pulsación de tecla).
+    const cardEls = Array.from(document.querySelectorAll<HTMLElement>(".wp-card"));
+    const sectionEls = Array.from(document.querySelectorAll<HTMLElement>(".wp-series")).map((section) => ({
+      section,
+      cards: Array.from(section.querySelectorAll<HTMLElement>(".wp-card")),
+    }));
+    const emptyEl = document.getElementById("wpEmpty");
+
+    function syncFilterUrl() {
+      const u = new URL(location.href);
+      const q = (searchInput?.value || "").trim();
+      const brand = brandSelect?.value || "all";
+      if (q) u.searchParams.set("q", q); else u.searchParams.delete("q");
+      if (brand !== "all") u.searchParams.set("brand", brand); else u.searchParams.delete("brand");
+      if (activePackFilter) u.searchParams.set("pack", activePackFilter); else u.searchParams.delete("pack");
+      history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+    }
+
     function applyFilters() {
       const brand = brandSelect?.value || "all";
       const q = (searchInput?.value || "").trim().toLowerCase();
       const packIds = activePackFilter ? new Set(packsMeta.find((p) => p.id === activePackFilter)?.itemIds || []) : null;
-      document.querySelectorAll<HTMLElement>(".wp-card").forEach((card) => {
+      let visibleTotal = 0;
+      cardEls.forEach((card) => {
         const ok = (brand === "all" || card.dataset.brand === brand) && (!q || (card.dataset.search || "").includes(q)) && (!packIds || packIds.has(card.dataset.id || ""));
-        card.style.display = ok ? "" : "none";
+        const next = ok ? "" : "none";
+        if (card.style.display !== next) card.style.display = next;
+        if (ok) visibleTotal++;
       });
-      document.querySelectorAll<HTMLElement>(".wp-series").forEach((section) => {
-        const visible = [...section.querySelectorAll<HTMLElement>(".wp-card")].some((card) => card.style.display !== "none");
-        section.hidden = !visible;
+      sectionEls.forEach(({ section, cards }) => {
+        section.hidden = !cards.some((card) => card.style.display !== "none");
       });
+      if (emptyEl) emptyEl.hidden = visibleTotal > 0;
+      syncFilterUrl();
     }
+    let filterRaf = 0;
     brandSelect?.addEventListener("change", () => { activePackFilter = null; applyFilters(); });
-    searchInput?.addEventListener("input", applyFilters);
+    searchInput?.addEventListener("input", () => {
+      cancelAnimationFrame(filterRaf);
+      filterRaf = requestAnimationFrame(applyFilters);
+    });
     document.querySelectorAll<HTMLButtonElement>("[data-pack-filter]").forEach((btn) => {
       btn.addEventListener("click", () => {
         activePackFilter = btn.dataset.packFilter || null;
@@ -526,6 +571,18 @@ const pageSchema = {
         document.getElementById("galleryHeading")?.scrollIntoView({ behavior: "smooth", block: "start" });
       });
     });
+
+    // Filtros enlazables: /wallpapers/?q=spa&brand=Porsche&pack=<id>
+    {
+      const params = new URLSearchParams(location.search);
+      const q = params.get("q");
+      const brand = params.get("brand");
+      const pack = params.get("pack");
+      if (q && searchInput) searchInput.value = q;
+      if (brand && brandSelect && [...brandSelect.options].some((o) => o.value === brand)) brandSelect.value = brand;
+      if (pack && packsMeta.some((p) => p.id === pack)) activePackFilter = pack;
+      if (q || brand || pack) applyFilters();
+    }
 
     function syncSelectionUi() {
       if (selCountEl) selCountEl.textContent = String(selectedIds.size);
@@ -537,6 +594,13 @@ const pageSchema = {
         else selectedIds.delete(chk.value);
         syncSelectionUi();
       });
+    });
+    document.getElementById("wpEmptyClear")?.addEventListener("click", () => {
+      activePackFilter = null;
+      if (brandSelect) brandSelect.value = "all";
+      if (searchInput) searchInput.value = "";
+      applyFilters();
+      searchInput?.focus();
     });
     clearSelBtn?.addEventListener("click", () => {
       selectedIds.clear();
@@ -601,8 +665,31 @@ const pageSchema = {
       setTimeout(() => URL.revokeObjectURL(url), 4000);
     }
 
+    const buildSyncBatContent = (sec: number) => [
+      "@echo off",
+      "chcp 65001 >nul",
+      'reg add "HKCU\\Control Panel\\Desktop" /v WallpaperStyle /t REG_SZ /d 10 /f >nul',
+      'reg add "HKCU\\Control Panel\\Desktop" /v TileWallpaper /t REG_SZ /d 0 /f >nul',
+      'reg add "HKCU\\Control Panel\\Desktop" /v JPEGImportQuality /t REG_DWORD /d 100 /f >nul',
+      `start "" /min powershell -WindowStyle Hidden -NoProfile -ExecutionPolicy Bypass -Command "$dir='%~dp0'; Add-Type -TypeDefinition 'using System.Runtime.InteropServices; public class W { [DllImport(\\"user32.dll\\", CharSet=CharSet.Auto)] public static extern int SystemParametersInfo(int uAction, int uParam, string lpvParam, int fuWinIni); }'; while($true){$imgs = Get-ChildItem -Path $dir -Include *.jpg,*.jpeg,*.png -File | Get-Random -Count 999; foreach($img in $imgs){ [W]::SystemParametersInfo(20, 0, $img.FullName, 3) | Out-Null; Start-Sleep -Seconds ${sec} } }"`,
+    ].join("\r\n");
+
+    const buildStopBatContent = () => [
+      "@echo off",
+      "chcp 65001 >nul",
+      `powershell -NoProfile -ExecutionPolicy Bypass -Command "Get-CimInstance Win32_Process -Filter \\"Name='powershell.exe'\\" | Where-Object { $_.CommandLine -like '*SystemParametersInfo*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"`,
+    ].join("\r\n");
+
     async function downloadZipPack(items: typeof allItems, slug: string) {
       if (!items.length) return;
+      let JSZip: (typeof import("jszip"))["default"];
+      try {
+        JSZip = (await loadJsZip()).default;
+      } catch {
+        jszipPromise = null;
+        notify("No se pudo cargar el compresor .ZIP. Revisa la conexión y vuelve a intentarlo.");
+        return;
+      }
       const zip = new JSZip();
       const suffix = outputFormat === "mobile" ? "Mobile" : "Desktop";
       const zipName = `Muntrume-Wallpapers-${slug}-${suffix}.zip`;
@@ -613,21 +700,6 @@ const pageSchema = {
         if (progressPct) progressPct.textContent = `${pct}%`;
         if (progressFill) progressFill.style.width = `${pct}%`;
       };
-      const buildSyncBatContent = (sec: number) => [
-        "@echo off",
-        "chcp 65001 >nul",
-        'reg add "HKCU\\Control Panel\\Desktop" /v WallpaperStyle /t REG_SZ /d 10 /f >nul',
-        'reg add "HKCU\\Control Panel\\Desktop" /v TileWallpaper /t REG_SZ /d 0 /f >nul',
-        'reg add "HKCU\\Control Panel\\Desktop" /v JPEGImportQuality /t REG_DWORD /d 100 /f >nul',
-        `start "" /min powershell -WindowStyle Hidden -NoProfile -ExecutionPolicy Bypass -Command "$dir='%~dp0'; Add-Type -TypeDefinition 'using System.Runtime.InteropServices; public class W { [DllImport(\\"user32.dll\\", CharSet=CharSet.Auto)] public static extern int SystemParametersInfo(int uAction, int uParam, string lpvParam, int fuWinIni); }'; while($true){$imgs = Get-ChildItem -Path $dir -Include *.jpg,*.jpeg,*.png -File | Get-Random -Count 999; foreach($img in $imgs){ [W]::SystemParametersInfo(20, 0, $img.FullName, 3) | Out-Null; Start-Sleep -Seconds ${sec} } }"`,
-      ].join("\r\n");
-
-      const buildStopBatContent = () => [
-        "@echo off",
-        "chcp 65001 >nul",
-        `powershell -NoProfile -ExecutionPolicy Bypass -Command "Get-CimInstance Win32_Process -Filter \\"Name='powershell.exe'\\" | Where-Object { $_.CommandLine -like '*SystemParametersInfo*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"`,
-      ].join("\r\n");
-
       zip.file("README_Windows_Slideshow.txt", `MUNTRUME MOTORSPORT WALLPAPERS (.JPG nativo 4K)\r\nIntervalo configurado: ${slideshowSec}s · Sincronizacion simultanea 0 ms entre monitores.\r\n1. Descomprime la carpeta.\r\n2. Ejecuta Sincronizar_Monitores_${slideshowSec}s.bat (sin permisos de administrador, < 5 MB RAM).\r\n3. Para detener la rotacion en cualquier momento, ejecuta Detener_Sync_Wallpapers.bat.`);
       if (outputFormat === "desktop") {
         zip.file(`Sincronizar_Monitores_${slideshowSec}s.bat`, buildSyncBatContent(slideshowSec));
@@ -642,7 +714,11 @@ const pageSchema = {
         } catch {}
       }
       updateProg(items.length, items.length, `Comprimiendo ${zipName}...`);
-      triggerDownload(await zip.generateAsync({ type: "blob" }), zipName);
+      try {
+        triggerDownload(await zip.generateAsync({ type: "blob" }), zipName);
+      } catch {
+        notify("No se pudo generar el .ZIP. Vuelve a intentarlo.");
+      }
       setTimeout(() => { if (progressWrap) progressWrap.hidden = true; }, 1500);
     }
 
@@ -659,24 +735,11 @@ const pageSchema = {
     });
 
     document.getElementById("wpDownloadSyncBatBtn")?.addEventListener("click", () => {
-      const bat = [
-        "@echo off",
-        "chcp 65001 >nul",
-        'reg add "HKCU\\Control Panel\\Desktop" /v WallpaperStyle /t REG_SZ /d 10 /f >nul',
-        'reg add "HKCU\\Control Panel\\Desktop" /v TileWallpaper /t REG_SZ /d 0 /f >nul',
-        'reg add "HKCU\\Control Panel\\Desktop" /v JPEGImportQuality /t REG_DWORD /d 100 /f >nul',
-        `start "" /min powershell -WindowStyle Hidden -NoProfile -ExecutionPolicy Bypass -Command "$dir='%~dp0'; Add-Type -TypeDefinition 'using System.Runtime.InteropServices; public class W { [DllImport(\\"user32.dll\\", CharSet=CharSet.Auto)] public static extern int SystemParametersInfo(int uAction, int uParam, string lpvParam, int fuWinIni); }'; while($true){$imgs = Get-ChildItem -Path $dir -Include *.jpg,*.jpeg,*.png -File | Get-Random -Count 999; foreach($img in $imgs){ [W]::SystemParametersInfo(20, 0, $img.FullName, 3) | Out-Null; Start-Sleep -Seconds ${slideshowSec} } }"`,
-      ].join("\r\n");
-      triggerDownload(new Blob([bat], { type: "text/plain;charset=utf-8" }), `Sincronizar_Monitores_${slideshowSec}s.bat`);
+      triggerDownload(new Blob([buildSyncBatContent(slideshowSec)], { type: "text/plain;charset=utf-8" }), `Sincronizar_Monitores_${slideshowSec}s.bat`);
     });
 
     document.getElementById("wpDownloadStopBatBtn")?.addEventListener("click", () => {
-      const stopBat = [
-        "@echo off",
-        "chcp 65001 >nul",
-        `powershell -NoProfile -ExecutionPolicy Bypass -Command "Get-CimInstance Win32_Process -Filter \\"Name='powershell.exe'\\" | Where-Object { $_.CommandLine -like '*SystemParametersInfo*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"`,
-      ].join("\r\n");
-      triggerDownload(new Blob([stopBat], { type: "text/plain;charset=utf-8" }), "Detener_Sync_Wallpapers.bat");
+      triggerDownload(new Blob([buildStopBatContent()], { type: "text/plain;charset=utf-8" }), "Detener_Sync_Wallpapers.bat");
     });
 
     const modalEl = document.getElementById("wpModal");
@@ -687,6 +750,7 @@ const pageSchema = {
     const slideProgress = document.getElementById("wpSlideProgress") as HTMLElement | null;
     const slideToggleBtn = document.getElementById("wpSlideToggle");
     const slideCounter = document.getElementById("wpSlideCounter");
+    const modalCopyBtn = document.getElementById("wpModalCopyLink");
     let activeModalItem: (typeof allItems)[number] | null = null;
     let slideItems: (typeof allItems) = [];
     let slideIndex = 0;
@@ -714,6 +778,7 @@ const pageSchema = {
       slideIndex = ((idx % slideItems.length) + slideItems.length) % slideItems.length;
       const item = slideItems[slideIndex];
       activeModalItem = item;
+      modalCopyBtn?.setAttribute("data-copy-url", `https://muntru.me/wallpapers/item/${encodeURIComponent(item.id)}/`);
       if (modalTitle) modalTitle.textContent = item.model;
       if (modalSub) modalSub.textContent = [item.carClass, item.circuit].filter(Boolean).join(" · ");
       if (slideCounter) slideCounter.textContent = `${slideIndex + 1}/${slideItems.length}`;
@@ -838,9 +903,20 @@ const pageSchema = {
     document.getElementById("wpModalClose")?.addEventListener("click", closePreviewModal);
     modalEl?.addEventListener("click", (e) => { if (e.target === modalEl) closePreviewModal(); });
 
+    // Enlace directo a la vista previa: /wallpapers/?w=<id>
+    {
+      const wid = new URLSearchParams(location.search).get("w");
+      const idx = wid ? allItems.findIndex((i) => i.id === wid) : -1;
+      if (idx >= 0) openPreviewModal(allItems, idx, false);
+    }
+
     async function downloadSingleItem(item: (typeof allItems)[number], fmt: "desktop" | "mobile") {
-      const jpgBlob = await renderNativeJpgBlob(item.img, fmt);
-      triggerDownload(jpgBlob, `Muntrume_${item.cleanFileBase}${fmt === "mobile" ? "_9x16_4K" : "_16x9"}.jpg`);
+      try {
+        const jpgBlob = await renderNativeJpgBlob(item.img, fmt);
+        triggerDownload(jpgBlob, `Muntrume_${item.cleanFileBase}${fmt === "mobile" ? "_9x16_4K" : "_16x9"}.jpg`);
+      } catch {
+        notify("No se pudo descargar la imagen. Comprueba la conexión y vuelve a intentarlo.");
+      }
     }
     document.querySelectorAll<HTMLButtonElement>("[data-direct-dl]").forEach((btn) => {
       btn.addEventListener("click", () => {
