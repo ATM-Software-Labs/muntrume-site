@@ -46,10 +46,28 @@ frontend:
           value: 'public, max-age=300, stale-while-revalidate=3600'
         - key: X-Muntrume-Node
           value: 'eu-north-1'
+    - pattern: '/assets/js/**/*'
+      headers:
+        - key: Cache-Control
+          value: 'public, max-age=0, must-revalidate'
+        - key: X-Muntrume-Node
+          value: 'eu-north-1'
+    - pattern: '/assets/css/**/*'
+      headers:
+        - key: Cache-Control
+          value: 'public, max-age=0, must-revalidate'
+        - key: X-Muntrume-Node
+          value: 'eu-north-1'
     - pattern: '/assets/**/*'
       headers:
         - key: Cache-Control
-          value: 'public, max-age=2592000, stale-while-revalidate=86400'
+          value: 'public, max-age=86400, stale-while-revalidate=86400'
+        - key: X-Muntrume-Node
+          value: 'eu-north-1'
+    - pattern: '/calendar*'
+      headers:
+        - key: Cache-Control
+          value: 'public, max-age=0, must-revalidate'
         - key: X-Muntrume-Node
           value: 'eu-north-1'
     - pattern: '**/*.json'

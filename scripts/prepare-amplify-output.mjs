@@ -121,6 +121,10 @@ if (hasSite) {
     "api/skins/index.json",
     "api/wallpapers/index.json",
     "data/season_schedule_2026_s4.json",
+    "data/season_schedule_2027_s1.json",
+    "data/reddit-bop-2027s1.json",
+    "assets/js/i18n.js",
+    "assets/css/tailwind.min.css",
     "og/default.png",
     "og/calendar-2027s1.png",
     "og/setups.png",
@@ -182,10 +186,24 @@ const deployManifest = {
       },
     },
     {
+      path: "/assets/js/*",
+      target: {
+        kind: "Static",
+        cacheControl: "public, max-age=0, must-revalidate",
+      },
+    },
+    {
+      path: "/assets/css/*",
+      target: {
+        kind: "Static",
+        cacheControl: "public, max-age=0, must-revalidate",
+      },
+    },
+    {
       path: "/assets/*",
       target: {
         kind: "Static",
-        cacheControl: "public, max-age=2592000, stale-while-revalidate=86400",
+        cacheControl: "public, max-age=86400, stale-while-revalidate=86400",
       },
     },
     {
