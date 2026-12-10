@@ -9,7 +9,7 @@ frontend:
         - npm run build || true
         - node scripts/prepare-amplify-output.mjs
   artifacts:
-    baseDirectory: _site
+    baseDirectory: .omega/.amplify/static
     files:
       - '**/*'
   cache:
