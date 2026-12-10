@@ -305,7 +305,7 @@ const appVersion = desktopPkg.version;
     <picture>
       <source type="image/avif" srcset="/assets/img/hero-bg-640.avif 640w, /assets/img/hero-bg-960.avif 960w, /assets/img/hero-bg-1280.avif 1280w" sizes="100vw" />
       <source type="image/webp" srcset="/assets/img/hero-bg-640.webp 640w, /assets/img/hero-bg-960.webp 960w, /assets/img/hero-bg-1280.webp 1280w, /assets/img/hero-bg.webp 1920w" sizes="100vw" />
-      <img src="/assets/img/hero-bg-1280.webp" width="1920" height="1080" alt="Muntrume Motorsport en pista" fetchpriority="high" decoding="async" class="g-hero-bg" />
+      <img data-i18n-alt="p.su6gt9" src="/assets/img/hero-bg-1280.webp" width="1920" height="1080" alt="Muntrume Motorsport en pista" fetchpriority="high" decoding="async" class="g-hero-bg" />
     </picture>
 
     <!-- Animated ambient aurora & telemetry laser lines -->
@@ -324,7 +324,7 @@ const appVersion = desktopPkg.version;
             <span>60 Hz Native Rust</span>
             <span aria-hidden="true">→</span>
           </a>
-          <button type="button" id="heroLocalBridgeBadge" hidden class="g-bridge-live-pill" title="Lanzar Overlays directamente en tu iRacing local">
+          <button data-i18n-title="p.64bjer" type="button" id="heroLocalBridgeBadge" hidden class="g-bridge-live-pill" title="Lanzar Overlays directamente en tu iRacing local">
             <span class="g-live-dot" aria-hidden="true"></span>
             <span id="heroLocalBridgeText">MMT Sync Detectado · Lanzar HUD</span>
           </button>
@@ -336,11 +336,11 @@ const appVersion = desktopPkg.version;
         <div class="r-hero__cta">
           <a href="/app/" class="r-btn r-btn--primary g-btn-glow">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-            <span>Descargar MMT Sync</span>
+            <span data-i18n="p.tfkxc0">Descargar MMT Sync</span>
           </a>
           <a href="/garage/" class="r-btn r-btn--ghost" data-i18n="home.cta.vault">Entrar al Garage</a>
-          <a href="/overlay/" class="r-btn r-btn--ghost">Simulador HUD 60Hz</a>
-          <a href="/login" class="r-btn r-btn--ghost">Acceso piloto</a>
+          <a data-i18n="p.nqk3zy" href="/overlay/" class="r-btn r-btn--ghost">Simulador HUD 60Hz</a>
+          <a data-i18n="p.1203rvg" href="/login" class="r-btn r-btn--ghost">Acceso piloto</a>
         </div>
 
         <div class="r-hero__meta">
@@ -358,7 +358,7 @@ const appVersion = desktopPkg.version;
   <!-- ===================================================================== -->
   <!-- 1B. INFINITE MANUFACTURER & TELEMETRY TICKER                          -->
   <!-- ===================================================================== -->
-  <div class="g-brand-ribbon" aria-label="Fabricantes soportados en el Garage y HUD">
+  <div data-i18n-aria="p.c9vjlo" class="g-brand-ribbon" aria-label="Fabricantes soportados en el Garage y HUD">
     <div class="g-brand-ribbon__track">
       {[...SHOWCASE_BRANDS, ...SHOWCASE_BRANDS].map((b, idx) => (
         <a href="/garage/" class="g-brand-chip" tabindex={idx >= SHOWCASE_BRANDS.length ? -1 : undefined} aria-hidden={idx >= SHOWCASE_BRANDS.length ? "true" : undefined}>
@@ -379,11 +379,11 @@ const appVersion = desktopPkg.version;
     <div class="r-wrap">
       <div class="r-head">
         <div>
-          <p class="r-kicker">Ingeniería Open Source · Ecosistema MMT</p>
+          <p data-i18n="p.3zu1mz" class="r-kicker">Ingeniería Open Source · Ecosistema MMT</p>
           <h2 id="ecosystemTitle" class="r-h2">Tecnología de competición diseñada al milímetro</h2>
-          <p class="r-lead">Herramientas nativas creadas en Sant Andreu (Barcelona) para reducir la carga cognitiva en pista: cero suscripciones, cero telemetría espía y máximo rendimiento.</p>
+          <p data-i18n="p.1kxv7jy" class="r-lead">Herramientas nativas creadas en Sant Andreu (Barcelona) para reducir la carga cognitiva en pista: cero suscripciones, cero telemetría espía y máximo rendimiento.</p>
         </div>
-        <a href="/app/" class="r-link">Explorar suite MMT Sync →</a>
+        <a data-i18n="p.17iw8z9" href="/app/" class="r-link">Explorar suite MMT Sync →</a>
       </div>
 
       <div class="g-bento-grid">
@@ -392,18 +392,18 @@ const appVersion = desktopPkg.version;
           <div class="g-bento-card__top">
             <div class="g-bento-badges">
               <span class="g-chip-accent">Tauri v2 + Rust</span>
-              <span class="g-chip-muted">Ligero · 60 FPS</span>
+              <span data-i18n="p.1siuqff" class="g-chip-muted">Ligero · 60 FPS</span>
               <span class="g-chip-muted">MIT Open Source</span>
             </div>
-            <a href="/overlay/" class="g-bento-arrow" aria-label="Abrir simulador de Overlays">↗</a>
+            <a data-i18n-aria="p.dlli9d" href="/overlay/" class="g-bento-arrow" aria-label="Abrir simulador de Overlays">↗</a>
           </div>
 
           <div class="g-bento-split">
             <div class="g-bento-copy">
               <h3 class="r-h3">MMT Sync &amp; Overlays</h3>
-              <p>Overlays transparentes conectados a la memoria compartida del SDK de iRacing: Standings, Relative, Track Map, Flat Map, combustible, contador de vueltas e incidentes.</p>
+              <p data-i18n="p.1au6o8c">Overlays transparentes conectados a la memoria compartida del SDK de iRacing: Standings, Relative, Track Map, Flat Map, combustible, contador de vueltas e incidentes.</p>
               <div class="g-bento-actions">
-                <a href="/overlay/" class="r-btn r-btn--primary r-btn--sm">Simulador interactivo</a>
+                <a data-i18n="p.lpwcz5" href="/overlay/" class="r-btn r-btn--primary r-btn--sm">Simulador interactivo</a>
                 <a href="/app/" class="r-btn r-btn--ghost r-btn--sm">Descargar v{appVersion}</a>
               </div>
             </div>
@@ -412,7 +412,7 @@ const appVersion = desktopPkg.version;
             <div class="g-bento-visual" aria-hidden="true">
               <div class="g-mini-hud">
                 <div class="g-mini-hud__bar">
-                  <span>STANDINGS · MULTICLASE</span>
+                  <span data-i18n="p.rh4z4s">STANDINGS · MULTICLASE</span>
                   <span class="g-mini-hud__fps">iRSDK LIVE</span>
                 </div>
                 <div class="g-mini-hud__rows">
@@ -428,7 +428,7 @@ const appVersion = desktopPkg.version;
                 </div>
                 <div class="g-mini-hud__foot">
                   <span>MODOS: <b>RACE · QUALY · REPLAY</b></span>
-                  <span class="ok">SIN FRANJAS</span>
+                  <span data-i18n="p.13z8ksy" class="ok">SIN FRANJAS</span>
                 </div>
               </div>
             </div>
@@ -442,16 +442,16 @@ const appVersion = desktopPkg.version;
               <span class="g-chip-accent">{es(catalog.total_setups)} archivos .sto</span>
               <span class="g-chip-muted">{catalog.cars.length} coches</span>
             </div>
-            <a href="/garage/" class="g-bento-arrow" aria-label="Abrir Setup Vault">↗</a>
+            <a data-i18n-aria="p.1pgsn02" href="/garage/" class="g-bento-arrow" aria-label="Abrir Setup Vault">↗</a>
           </div>
 
-          <h3 class="r-h3">Setup Vault &amp; Estándar MMT</h3>
+          <h3 data-i18n="p.kdb41c" class="r-h3">Setup Vault &amp; Estándar MMT</h3>
           <p>Catálogo sincronizado en un clic en <code>Documents\iRacing\setups\MMT</code> con nomenclatura oficial de ingeniería para identificar cada reglaje al instante en el box:</p>
 
           <!-- Interactive Setup Filename Decoder (from Google Drive MMT_Nomenclatura_Setups) -->
-          <div class="g-sto-decoder" aria-label="Estructura oficial de archivos de setup MMT">
+          <div data-i18n-aria="p.sbxszi" class="g-sto-decoder" aria-label="Estructura oficial de archivos de setup MMT">
             <div class="g-sto-code">
-              <span class="t-team" title="Escudería Muntrume Motorsport">MMT</span>_<span class="t-car" title="Modelo (4-5 letras: F296, P911, M4, P963)">F296</span>_<span class="t-trk" title="Circuito oficial">SPA</span>_<span class="t-ses" title="Sesión: Q, Q2, R, END, W, SAFE">END</span>_<span class="t-ver" title="Iteración verificada">V2</span><small>.sto</small>
+              <span data-i18n-title="p.16x5piu" class="t-team" title="Escudería Muntrume Motorsport">MMT</span>_<span data-i18n-title="p.lad6qs" class="t-car" title="Modelo (4-5 letras: F296, P911, M4, P963)">F296</span>_<span data-i18n-title="p.1fw0yri" class="t-trk" title="Circuito oficial">SPA</span>_<span data-i18n-title="p.1rybn0r" class="t-ses" title="Sesión: Q, Q2, R, END, W, SAFE">END</span>_<span data-i18n-title="p.38s7q1" class="t-ver" title="Iteración verificada">V2</span><small>.sto</small>
             </div>
             <div class="g-sto-pills">
               <span><b>Q / Q2</b> Qualy 1–2 vueltas</span>
@@ -463,7 +463,7 @@ const appVersion = desktopPkg.version;
           </div>
 
           <div class="g-bento-actions" style="margin-top:auto">
-            <a href="/garage/" class="r-btn r-btn--primary r-btn--sm">Abrir el Garage</a>
+            <a data-i18n="p.tymbjl" href="/garage/" class="r-btn r-btn--primary r-btn--sm">Abrir el Garage</a>
             <a href="/setup-builder/" class="r-btn r-btn--ghost r-btn--sm">Setup Builder</a>
           </div>
         </article>
@@ -475,13 +475,13 @@ const appVersion = desktopPkg.version;
               <span class="g-chip-accent">Muntrume 1.0 Pro</span>
               <span class="g-chip-muted">1.0 Apex &amp; PitWall</span>
             </div>
-            <a href="/ai/" class="g-bento-arrow" aria-label="Abrir Muntrume AI">↗</a>
+            <a data-i18n-aria="p.jd0t0q" href="/ai/" class="g-bento-arrow" aria-label="Abrir Muntrume AI">↗</a>
           </div>
-          <h3 class="r-h3">Muntrume AI · Copiloto de pista</h3>
-          <p>Modelos propios de ingeniería con Artifacts exportables a Word (.doc), PDF y Presentación 16:9, cálculo de combustible, ventanas de parada y diagnóstico de setups .sto.</p>
+          <h3 data-i18n="p.19nr4o4" class="r-h3">Muntrume AI · Copiloto de pista</h3>
+          <p data-i18n="p.l2vfjd">Modelos propios de ingeniería con Artifacts exportables a Word (.doc), PDF y Presentación 16:9, cálculo de combustible, ventanas de parada y diagnóstico de setups .sto.</p>
           <div class="g-ai-prompt-preview">
             <code>"Calcula combustible y estrategia GT3 para 8h Indy"</code>
-            <a href="/ai/">Preguntar →</a>
+            <a data-i18n="p.1w5rqrv" href="/ai/">Preguntar →</a>
           </div>
         </article>
 
@@ -492,12 +492,12 @@ const appVersion = desktopPkg.version;
               <span class="g-chip-accent">100 % Local-First</span>
               <span class="g-chip-muted">UV 2D · 3D PBR</span>
             </div>
-            <a href="https://skins.muntru.me/" class="g-bento-arrow" aria-label="Abrir Skins Studio">↗</a>
+            <a data-i18n-aria="p.cgqjtf" href="https://skins.muntru.me/" class="g-bento-arrow" aria-label="Abrir Skins Studio">↗</a>
           </div>
-          <h3 class="r-h3">Skins Studio · Editor 2K/4K</h3>
+          <h3 data-i18n="p.1x4k3ie" class="r-h3">Skins Studio · Editor 2K/4K</h3>
           <p>Diseña liveries y edita tus propias plantillas <code>.PSD / .PNG / .TGA</code> directamente en el navegador con <code>IndexedDB</code>, sin subir archivos a ningún servidor.</p>
           <div class="g-bento-actions" style="margin-top:auto">
-            <a href="https://skins.muntru.me/" class="r-link">Abrir Skins Studio →</a>
+            <a data-i18n="p.7emsbl" href="https://skins.muntru.me/" class="r-link">Abrir Skins Studio →</a>
           </div>
         </article>
       </div>
@@ -506,9 +506,9 @@ const appVersion = desktopPkg.version;
       <div class="mmt-week-links" style="margin-top:18px;display:flex;flex-wrap:wrap;gap:14px;align-items:center">
         <a href="/calendar/" class="r-link">Calendario S4 ({schedule.series.length} series) →</a>
         <a href="/wallpapers/" class="r-link">Wallpapers 4K →</a>
-        <a href="/about/" class="r-link">Quiénes somos →</a>
-        <a href="/noticias/" class="r-link">Sala de prensa →</a>
-        <a href="/recursos/" class="r-link">Directorio completo →</a>
+        <a data-i18n="p.1bky3ja" href="/about/" class="r-link">Quiénes somos →</a>
+        <a data-i18n="p.1vvl4uq" href="/noticias/" class="r-link">Sala de prensa →</a>
+        <a data-i18n="p.ify6qq" href="/recursos/" class="r-link">Directorio completo →</a>
       </div>
     </div>
   </section>
@@ -523,13 +523,13 @@ const appVersion = desktopPkg.version;
           <p class="r-kicker">2026 Season 4 · <span id="weekNum">Semana {buildWeek}</span></p>
           <h2 id="weekTitle" class="r-h2">Esta semana en iRacing · <span id="weekNumBadge">Semana {buildWeek}</span></h2>
         </div>
-        <a href="/garage/" class="r-link">Ver todos los setups →</a>
+        <a data-i18n="p.108s9o1" href="/garage/" class="r-link">Ver todos los setups →</a>
       </div>
       <div id="racePref" class="mmt-pref" role="group" aria-labelledby="racePrefLabel">
         <span class="mmt-pref__label" id="racePrefLabel">¿Qué corres?</span>
-        <button type="button" class="mmt-pref__btn" data-pref="variado" aria-pressed="true">Variado</button>
+        <button data-i18n="p.9rhc2r" type="button" class="mmt-pref__btn" data-pref="variado" aria-pressed="true">Variado</button>
         <button type="button" class="mmt-pref__btn" data-pref="sport" aria-pressed="false">Sports Car</button>
-        <button type="button" class="mmt-pref__btn" data-pref="formula" aria-pressed="false">Fórmulas</button>
+        <button data-i18n="p.1bodhwk" type="button" class="mmt-pref__btn" data-pref="formula" aria-pressed="false">Fórmulas</button>
         <button type="button" class="mmt-pref__btn" data-pref="oval" aria-pressed="false">Oval</button>
       </div>
       <div id="weekGrid" class="mmt-week-grid" data-catalog={JSON.stringify(weekBoot)} aria-live="polite">
@@ -560,7 +560,7 @@ const appVersion = desktopPkg.version;
         <p class="r-meta">Orden estimado de participación de esta semana: adopción de coche y circuito + historial por categoría + contenido nuevo. Es una estimación, no un recuento de iRacing. Semana S4 con cambio el martes 00:00 UTC (ancla {clock.anchorDate}).</p>
         <div class="mmt-week-links">
           <a href="/calendar/" class="r-link">Calendario completo ({schedule.series.length} series) →</a>
-          <a href="https://www.iracing.com/series/" target="_blank" rel="noopener noreferrer" class="r-link">Series oficiales en iRacing.com ↗</a>
+          <a data-i18n="p.fn5id" href="https://www.iracing.com/series/" target="_blank" rel="noopener noreferrer" class="r-link">Series oficiales en iRacing.com ↗</a>
         </div>
       </div>
     </div>
@@ -704,11 +704,11 @@ const appVersion = desktopPkg.version;
       <!-- Bloque de bienvenida para Nuevos Pilotos -->
       <div class="mmt-cal-banner g-bento-card" style="margin-top:24px;border-color:rgba(16,185,129,0.38);">
         <div>
-          <strong>¿Nuevo piloto? Únete a Muntrume Motorsport (2027 Season 1)</strong>
+          <strong data-i18n="p.n622t8">¿Nuevo piloto? Únete a Muntrume Motorsport (2027 Season 1)</strong>
           <p class="r-meta">Checklist de bienvenida, configuración de iRacing y MMT Sync en 5 minutos, política no destructiva de setups <code>.sto</code> e invitación copiable.</p>
         </div>
         <div class="mmt-cal-banner__actions">
-          <a href="/join/" class="r-btn r-btn--primary">Guía Nuevos Pilotos →</a>
+          <a data-i18n="p.m5pynj" href="/join/" class="r-btn r-btn--primary">Guía Nuevos Pilotos →</a>
           <a href="/setups/" class="r-btn r-btn--ghost">Setups 2027S1</a>
         </div>
       </div>
@@ -717,11 +717,11 @@ const appVersion = desktopPkg.version;
       <div id="calEmpty" class="mmt-cal-banner g-bento-card" style="margin-top:14px">
         <div>
           <strong>Temporada 2027 Season 1 · Road &amp; Formula ({schedule.series.length} series)</strong>
-          <p class="r-meta">Consulta el calendario 2027S1 (inicio 15 Dic), consenso BoP r/iRacing y setups preparados en el Garage.</p>
+          <p data-i18n="p.1jxzos8" class="r-meta">Consulta el calendario 2027S1 (inicio 15 Dic), consenso BoP r/iRacing y setups preparados en el Garage.</p>
         </div>
         <div class="mmt-cal-banner__actions">
-          <a href="/calendar/" class="r-btn r-btn--primary">Calendario 2027S1 →</a>
-          <a href="/bop/" class="r-btn r-btn--ghost">BoP &amp; Compras</a>
+          <a data-i18n="p.1wr85d2" href="/calendar/" class="r-btn r-btn--primary">Calendario 2027S1 →</a>
+          <a data-i18n="p.1480j2n" href="/bop/" class="r-btn r-btn--ghost">BoP &amp; Compras</a>
         </div>
       </div>
       <ul class="r-list" id="calList" hidden></ul>

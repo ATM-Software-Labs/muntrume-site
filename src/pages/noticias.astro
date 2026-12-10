@@ -35,7 +35,7 @@ const pageDescription = "Official Muntrume Motorsport (MMT) race dispatches, iRa
         <span id="currentDate"></span>
         <button type="button" id="refreshNewsBtn" onclick="window.loadAllNews && window.loadAllNews()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[11px] font-mono text-[var(--r-text)] hover:text-[var(--r-accent)] transition">
           <span>↻</span>
-          <span>Actualizar wire</span>
+          <span data-i18n="p.1iwb98i">Actualizar wire</span>
         </button>
       </p>
     </div>
@@ -66,7 +66,7 @@ const pageDescription = "Official Muntrume Motorsport (MMT) race dispatches, iRa
                 <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--r-muted)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                 </svg>
-                <input 
+                <input data-i18n-placeholder="p.al4www" 
                   type="text" 
                   id="searchInput" 
                   placeholder="Buscar noticias o fuentes" data-i18n-placeholder="news.search.ph" 
@@ -89,7 +89,7 @@ const pageDescription = "Official Muntrume Motorsport (MMT) race dispatches, iRa
 
             <!-- Dynamic Source Filter Pills -->
             <div class="pt-3 border-t border-[var(--r-line)]/60 flex flex-wrap items-center gap-2">
-              <span class="text-[10px] font-mono uppercase tracking-wider text-[var(--r-muted)] mr-1">Fuentes:</span>
+              <span data-i18n="p.1pky2g5" class="text-[10px] font-mono uppercase tracking-wider text-[var(--r-muted)] mr-1">Fuentes:</span>
               <div id="sourceFilterPills" class="flex flex-wrap gap-1.5"></div>
             </div>
 
@@ -116,16 +116,16 @@ const pageDescription = "Official Muntrume Motorsport (MMT) race dispatches, iRa
                   <div class="flex items-center gap-2.5 mb-3 flex-wrap text-xs">
                     <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-[var(--r-accent)] border border-emerald-500/30 font-bold text-[10px] tracking-wider uppercase">Breaking</span>
                     <span class="px-2.5 py-0.5 rounded-full bg-[var(--r-bg-2)] text-[var(--r-text)] border border-[var(--r-line)] text-[11px] font-medium">Muntrume Engineering</span>
-                    <span class="text-[var(--r-muted)] text-xs">Temporada 2026 Season 4</span>
+                    <span data-i18n="p.qb1rk7" class="text-[var(--r-muted)] text-xs">Temporada 2026 Season 4</span>
                   </div>
                   <h3 class="text-2xl sm:text-3xl font-extrabold text-[var(--r-text)] tracking-tight mb-2 group-hover:text-[var(--r-accent)] transition-colors leading-tight">
                     <svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M4 22V4M4 4h14l-2 4 2 4H4"/></svg> Despacho Oficial 24H Le Mans 26S4: Setup Valkyrie GTP y Telemetría de Mulsanne
                   </h3>
-                  <p class="text-[var(--r-muted)] text-xs sm:text-sm line-clamp-2 mb-4 max-w-3xl leading-relaxed">
+                  <p data-i18n="p.1cu4rgo" class="text-[var(--r-muted)] text-xs sm:text-sm line-clamp-2 mb-4 max-w-3xl leading-relaxed">
                     Análisis de telemetría a 60 Hz para prototipos GTP en Les Hunaudières. Calibración de alerón a 4.5° y gestión de consumo de 3.42 L/vuelta.
                   </p>
                   <div class="inline-flex items-center gap-2 text-[var(--r-accent)] font-semibold text-xs group-hover:translate-x-1 transition-transform">
-                    <span>Acceder a Setups del Vault &rarr;</span>
+                    <span data-i18n="p.63vchq">Acceder a Setups del Vault &rarr;</span>
                   </div>
                 </div>
               </a>
@@ -146,14 +146,14 @@ const pageDescription = "Official Muntrume Motorsport (MMT) race dispatches, iRa
                     <h3 class="font-bold text-[var(--r-text)] text-sm sm:text-base line-clamp-2 mb-2 group-hover:text-[var(--r-accent)] transition-colors">
                       <svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg> Calibración de Amortiguadores para Eau Rouge &amp; Raidillon en GT3
                     </h3>
-                    <p class="text-[var(--r-muted)] text-xs line-clamp-2 leading-relaxed">
+                    <p data-i18n="p.97hixz" class="text-[var(--r-muted)] text-xs line-clamp-2 leading-relaxed">
                       Actualización del setup para Ferrari 296 y Porsche 992 GT3 R en Spa-Francorchamps con control de balance en compresión rápida.
                     </p>
                   </div>
                 </div>
                 <div class="px-5 pb-5 pt-0">
                   <span class="text-[var(--r-accent)] text-xs font-semibold flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                    <span>Ver Setups &rarr;</span>
+                    <span data-i18n="p.csafb2">Ver Setups &rarr;</span>
                   </span>
                 </div>
               </a>
@@ -210,10 +210,10 @@ const pageDescription = "Official Muntrume Motorsport (MMT) race dispatches, iRa
         <!-- WIDGET 0: NEWSLETTER SIMRACING & MMT SYNC -->
         <section id="newsletter" class="rounded-2xl border border-emerald-500/35 bg-[var(--r-surface)] p-6 shadow-lg relative overflow-hidden">
           <div class="space-y-2.5">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[var(--r-accent)] font-mono text-[10px] font-bold uppercase tracking-widest">
+            <span data-i18n="p.1azwurr" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[var(--r-accent)] font-mono text-[10px] font-bold uppercase tracking-widest">
               Newsletter Oficial MMT
             </span>
-            <h3 class="text-lg font-extrabold text-[var(--r-text)] leading-snug">
+            <h3 data-i18n="p.1h4hw31" class="text-lg font-extrabold text-[var(--r-text)] leading-snug">
               Noticias de simracing y actualizaciones de MMT Sync
             </h3>
             <p class="text-xs text-[var(--r-muted)] leading-relaxed">
@@ -232,7 +232,7 @@ const pageDescription = "Official Muntrume Motorsport (MMT) race dispatches, iRa
               </label>
             </div>
             <div class="flex flex-col sm:flex-row gap-2">
-              <input
+              <input data-i18n-placeholder="p.11xoyul"
                 type="email"
                 id="nlEmailInput"
                 required
@@ -250,7 +250,7 @@ const pageDescription = "Official Muntrume Motorsport (MMT) race dispatches, iRa
             </div>
             <label class="flex items-start gap-2 text-[11px] text-[var(--r-muted)] cursor-pointer leading-snug">
               <input type="checkbox" id="nlPrivacyChk" required class="mt-0.5 accent-emerald-500" />
-              <span>He leído y acepto la <a href="/privacy/" class="text-[var(--r-accent)] underline">Política de privacidad</a>. Baja en 1 clic.</span>
+              <span>He leído y acepto la <a data-i18n="p.1s1hjea" href="/privacy/" class="text-[var(--r-accent)] underline">Política de privacidad</a>. Baja en 1 clic.</span>
             </label>
             <p id="nlStatusMsg" hidden class="text-xs font-mono p-2.5 rounded-lg border"></p>
           </form>
