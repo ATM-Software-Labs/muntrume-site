@@ -126,21 +126,21 @@ for (const r of enriched) {
     <div class="r-wrap st-wrap">
       <header class="st-head">
         <div>
-          <p class="r-kicker">2027 SEASON 1 · CATÁLOGO ESTÁTICO (0 D1)</p>
-          <h1 class="r-h1" style="margin:4px 0 6px;">Setups Provisionales 2027S1</h1>
+          <p data-i18n="p.aw1l57" class="r-kicker">2027 SEASON 1 · CATÁLOGO ESTÁTICO (0 D1)</p>
+          <h1 data-i18n="p.flm9ie" class="r-h1" style="margin:4px 0 6px;">Setups Provisionales 2027S1</h1>
           <p class="r-lead" style="margin:0;max-width:68ch;">
             <strong>{enriched.length.toLocaleString("es-ES")}</strong> setups provisionales listos para sincronizar con <strong>MMT Sync</strong> sin tocar ni sobrescribir archivos <code>.sto</code> existentes.
           </p>
         </div>
         <div class="st-head-actions">
-          <a href="/garage/" class="r-btn r-btn--primary">Abrir Garage Completo →</a>
-          <a href="/calendar/" class="r-btn r-btn--ghost">Calendario 2027S1</a>
-          <a href="/telemetry/" class="r-btn r-btn--ghost">Telemetría &amp; Fuel</a>
+          <a data-i18n="p.13kx32h" href="/garage/" class="r-btn r-btn--primary">Abrir Garage Completo →</a>
+          <a data-i18n="p.120vtsk" href="/calendar/" class="r-btn r-btn--ghost">Calendario 2027S1</a>
+          <a data-i18n="p.1aui1ib" href="/telemetry/" class="r-btn r-btn--ghost">Telemetría &amp; Fuel</a>
         </div>
       </header>
 
       <!-- Píldoras de categoría superiores (mismo estilo que /garage/) -->
-      <div class="st-catbar" role="group" aria-label="Filtrar por categoría">
+      <div data-i18n-aria="p.tgkwm3" class="st-catbar" role="group" aria-label="Filtrar por categoría">
         <button type="button" class="st-catpill is-active" data-st-cat="">Todas ({enriched.length.toLocaleString("es-ES")})</button>
         {categorySet.map((cat) => {
           const cnt = enriched.filter((r) => r.carClass === cat).length;
@@ -152,7 +152,7 @@ for (const r of enriched) {
       <!-- Barra de filtros limpia: SEARCH / CAR / TYPE / WEEK -->
       <div class="st-filters">
         <label>
-          <span>SEARCH <kbd class="mmt-kbd" title="Pulsa / para buscar">/</kbd></span>
+          <span>SEARCH <kbd data-i18n-title="p.1a3vaav" class="mmt-kbd" title="Pulsa / para buscar">/</kbd></span>
           <input id="stSearch" type="search" placeholder="Monza, Spa, Ferrari, W01..." autocomplete="off" />
         </label>
         <label>
@@ -220,8 +220,8 @@ for (const r of enriched) {
         </div>
 
         <div id="stEmpty" class="st-empty" hidden role="status">
-          <strong>No hay setups con esos filtros</strong>
-          <span>Prueba con otra categoría, coche, circuito o semana.</span>
+          <strong data-i18n="p.7hj0pd">No hay setups con esos filtros</strong>
+          <span data-i18n="p.1seiiep">Prueba con otra categoría, coche, circuito o semana.</span>
           <button type="button" id="stClear" class="r-btn r-btn--ghost">Limpiar filtros</button>
         </div>
       </div>

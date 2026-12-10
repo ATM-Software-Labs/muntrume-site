@@ -104,14 +104,14 @@ const OVERLAYS: OverlayItem[] = [
           <button type="button" id="ovLaunchBrowserHud" class="r-btn r-btn--primary">
             Lanzar HUD en navegador
           </button>
-          <button type="button" id="ovLaunchNativeHud" class="r-btn r-btn--ghost" title="Abre el overlay transparente nativo sobre iRacing (Borderless)">
+          <button data-i18n-title="p.yhr0ou" type="button" id="ovLaunchNativeHud" class="r-btn r-btn--ghost" title="Abre el overlay transparente nativo sobre iRacing (Borderless)">
             Abrir HUD Nativo (iRacing)
           </button>
           <a href="https://api.muntru.me/api/download/latest" target="_blank" rel="noopener noreferrer" class="r-btn r-btn--ghost">
             Descargar v{appVersion}
           </a>
-          <a href="/app/" class="r-btn r-btn--ghost">Ver app</a>
-          <a href="/app/avanzado/" class="r-btn r-btn--ghost">Avanzado / F9</a>
+          <a data-i18n="p.cb2w91" href="/app/" class="r-btn r-btn--ghost">Ver app</a>
+          <a data-i18n="p.1ijzym5" href="/app/avanzado/" class="r-btn r-btn--ghost">Avanzado / F9</a>
         </div>
       </header>
 
@@ -121,12 +121,12 @@ const OVERLAYS: OverlayItem[] = [
       </div>
 
       <!-- Presets de sesión y ergonomía estilo iOverlay / SimHub -->
-      <div class="ov-modebar" role="group" aria-label="Modo de sesión y perfiles de HUD">
-        <span class="ov-modebar__label">Sesión:</span>
-        <button type="button" class="ov-pill is-active" data-ov-session="race">Carrera / Endurance</button>
-        <button type="button" class="ov-pill" data-ov-session="qualy">Qualy / 1 vuelta</button>
+      <div data-i18n-aria="p.miidsf" class="ov-modebar" role="group" aria-label="Modo de sesión y perfiles de HUD">
+        <span data-i18n="p.19cn7la" class="ov-modebar__label">Sesión:</span>
+        <button data-i18n="p.34x00v" type="button" class="ov-pill is-active" data-ov-session="race">Carrera / Endurance</button>
+        <button data-i18n="p.1g2tnw4" type="button" class="ov-pill" data-ov-session="qualy">Qualy / 1 vuelta</button>
         <button type="button" class="ov-pill" data-ov-session="replay">Replay</button>
-        <span class="ov-modebar__label" style="margin-left:8px;">Perfil HUD:</span>
+        <span data-i18n="p.18o7u76" class="ov-modebar__label" style="margin-left:8px;">Perfil HUD:</span>
         <button type="button" class="ov-pill is-active" data-ov-profile="race">Race</button>
         <button type="button" class="ov-pill" data-ov-profile="telemetry">Telemetry</button>
         <button type="button" class="ov-pill" data-ov-profile="compact">Compact</button>
@@ -134,21 +134,21 @@ const OVERLAYS: OverlayItem[] = [
           Escala <span id="ovScaleVal">100%</span>
           <input id="ovScaleRange" type="range" min="70" max="130" step="5" value="100" style="width:84px;accent-color:#10b981;" />
         </label>
-        <button type="button" id="ovLockToggle" class="ov-pill" title="Bloquear posición / click-through en modo HUD" data-i18n-title="overlay.lock" aria-label="Bloquear posición / click-through en modo HUD" data-i18n-aria="overlay.lock"><svg class="ov-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg> <span data-ov-lock-label>Libre</span></button>
-        <button type="button" id="ovShowAllHud" class="ov-pill" title="Mostrar todos los módulos del HUD a la vez">⊞ HUD Completo</button>
-        <button type="button" id="ovFullscreenBtn" class="ov-pill" title="Alternar pantalla completa" data-i18n-title="overlay.fs"><svg class="ov-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg> <span>Pantalla completa</span></button>
-        <button type="button" id="ovDemoEuBtn" class="ov-pill" title="Modo Demo / Vuelta simulada en circuito europeo">▶ Demo EU</button>
+        <button data-i18n-title="p.text60" type="button" id="ovLockToggle" class="ov-pill" title="Bloquear posición / click-through en modo HUD" data-i18n-title="overlay.lock" aria-label="Bloquear posición / click-through en modo HUD" data-i18n-aria="overlay.lock"><svg class="ov-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg> <span data-i18n="p.3lolsl" data-ov-lock-label>Libre</span></button>
+        <button data-i18n-title="p.icwmxo" type="button" id="ovShowAllHud" class="ov-pill" title="Mostrar todos los módulos del HUD a la vez">⊞ HUD Completo</button>
+        <button data-i18n-title="p.1b4nwkw" type="button" id="ovFullscreenBtn" class="ov-pill" title="Alternar pantalla completa" data-i18n-title="overlay.fs"><svg class="ov-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg> <span data-i18n="p.1htkov7">Pantalla completa</span></button>
+        <button data-i18n-title="p.xz2it1" type="button" id="ovDemoEuBtn" class="ov-pill" title="Modo Demo / Vuelta simulada en circuito europeo">▶ Demo EU</button>
       </div>
       <div id="ovDiagBar" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;margin-bottom:12px;border-radius:10px;border:1px solid rgba(148,163,184,.2);background:rgba(15,23,42,.55);font-size:12px;color:#cbd5e1;">
-        <span><strong>Diagnóstico HUD:</strong> Modo vista previa estática (sin telemetría en vivo). Para superponer el HUD nativo sobre iRacing usa pantalla <strong>Borderless / Ventana sin bordes</strong> y lanza <code>MMT Sync</code>.</span>
-        <span style="font-family:ui-monospace,monospace;font-size:11px;color:#34d399;">0 lecturas D1 · 60 Hz local</span>
+        <span><strong data-i18n="p.rwtfo2">Diagnóstico HUD:</strong> Modo vista previa estática (sin telemetría en vivo). Para superponer el HUD nativo sobre iRacing usa pantalla <strong data-i18n="p.10qhsep">Borderless / Ventana sin bordes</strong> y lanza <code>MMT Sync</code>.</span>
+        <span data-i18n="p.no9dqd" style="font-family:ui-monospace,monospace;font-size:11px;color:#34d399;">0 lecturas D1 · 60 Hz local</span>
       </div>
       <div id="ovStatusToast" aria-live="polite" style="position:fixed;bottom:16px;right:16px;z-index:9999;padding:8px 12px;border-radius:8px;background:rgba(15,23,42,.92);border:1px solid rgba(56,189,248,.3);color:#e2e8f0;font-size:12px;display:none;"></div>
 
       <!-- Layout Modular 2 Columnas (Sidebar + Escenario Real MMT Sync) -->
       <div class="ov-grid">
-        <aside class="ov-sidebar" aria-label="Overlays reales de MMT Sync">
-          <input id="ovQuickFilter" type="search" placeholder="Filtrar módulos HUD..." aria-label="Filtrar módulos HUD" style="width:100%;margin-bottom:8px;padding:7px 10px;border-radius:8px;border:1px solid rgba(148,163,184,.2);background:rgba(15,23,42,.75);color:#f8fafc;font-size:12px;" />
+        <aside data-i18n-aria="p.tunuj6" class="ov-sidebar" aria-label="Overlays reales de MMT Sync">
+          <input data-i18n-placeholder="p.d2y8uz" id="ovQuickFilter" type="search" placeholder="Filtrar módulos HUD..." aria-label="Filtrar módulos HUD" style="width:100%;margin-bottom:8px;padding:7px 10px;border-radius:8px;border:1px solid rgba(148,163,184,.2);background:rgba(15,23,42,.75);color:#f8fafc;font-size:12px;" />
           {OVERLAYS.map((item, idx) => (
             <button
               type="button"
@@ -167,7 +167,7 @@ const OVERLAYS: OverlayItem[] = [
           <div class="ov-stage" id="ovLiveStage" data-no-translate>
             <div class="ov-stage__bar">
               <span id="ovStageBadge" class="ov-stage__badge">RACE · IMSA MULTICLASS · LIVE</span>
-              <span class="ov-stage__fps">MOTOR REAL MMT SYNC · iRSDK</span>
+              <span data-i18n="p.1jxge5z" class="ov-stage__fps">MOTOR REAL MMT SYNC · iRSDK</span>
             </div>
 
             <div class="ov-stage__canvas">

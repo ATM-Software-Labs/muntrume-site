@@ -6,6 +6,8 @@ for (const lang of langs) {
   const out = {};
   for (const [key, value] of Object.entries(dict)) {
     if (!value || typeof value[lang] !== "string" || !value[lang]) {
+      // EN is mandatory; CA/FR may be missing (the Spanish HTML stays as the fallback).
+      if (lang !== "en") continue;
       throw new Error(`Missing ${lang} for ${key}`);
     }
     out[key] = value[lang];

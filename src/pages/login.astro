@@ -21,11 +21,11 @@ import Layout from '../layouts/Layout.astro';
           <img src="/assets/img/icon-192.png" alt="Muntrume Motorsport" width="32" height="32" class="ml-brand__logo" />
           <div class="ml-brand__meta">
             <strong>Muntrume ID</strong>
-            <span>ZERO-TRUST · SESIÓN HASTA 30 DÍAS</span>
+            <span data-i18n="p.e0q7cf">ZERO-TRUST · SESIÓN HASTA 30 DÍAS</span>
           </div>
         </div>
 
-        <h1>Un solo acceso para todo el equipo</h1>
+        <h1 data-i18n="p.10mfqt">Un solo acceso para todo el equipo</h1>
         <p class="ml-aside__lead">
           Entra sin fricción al <strong>Setup Vault</strong> (+42.600 setups <code>.sto</code>), <strong>Muntrume AI Studio</strong>, <strong>MMT Sync</strong> y <strong>Race Control</strong> con seguridad criptográfica sin coste.
         </p>
@@ -36,8 +36,8 @@ import Layout from '../layouts/Layout.astro';
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
             </div>
             <div>
-              <strong>Passkeys FIDO2 y Authenticator sin contraseña</strong>
-              <p>Accede en 1 toque con Windows Hello, Touch ID, Face ID o código de 6 dígitos TOTP RFC 6238.</p>
+              <strong data-i18n="p.1k97719">Passkeys FIDO2 y Authenticator sin contraseña</strong>
+              <p data-i18n="p.1wmzrzk">Accede en 1 toque con Windows Hello, Touch ID, Face ID o código de 6 dígitos TOTP RFC 6238.</p>
             </div>
           </div>
 
@@ -46,7 +46,7 @@ import Layout from '../layouts/Layout.astro';
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
             </div>
             <div>
-              <strong>MFA 100 % Open Source y verificación Step-Up</strong>
+              <strong data-i18n="p.aa8sar">MFA 100 % Open Source y verificación Step-Up</strong>
               <p>Compatible con <code>ntfy.sh</code>, Discord DM, Android SMS Gateway y WhatsApp self-hosted. Cualquier cambio de seguridad confirma antes tu identidad.</p>
             </div>
           </div>
@@ -56,23 +56,23 @@ import Layout from '../layouts/Layout.astro';
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
             </div>
             <div>
-              <strong>Sesión persistente de 30 días</strong>
+              <strong data-i18n="p.wo0mml">Sesión persistente de 30 días</strong>
               <p>Mantén tu sesión abierta entre <code>muntru.me</code> y <code>ai.muntru.me</code> sin volver a escribir claves cada semana.</p>
             </div>
           </div>
         </div>
 
-        <div class="ml-ecosys" aria-label="Servicios incluidos">
+        <div data-i18n-aria="p.c2vix0" class="ml-ecosys" aria-label="Servicios incluidos">
           <a href="/garage/">Garage Vault</a>
           <a href="https://ai.muntru.me/">Muntrume AI</a>
-          <a href="https://docs.muntru.me/">Documentación</a>
-          <a href="https://support.muntru.me/">Centro de Soporte</a>
+          <a data-i18n="p.1m7x6n0" href="https://docs.muntru.me/">Documentación</a>
+          <a data-i18n="p.xvk79" href="https://support.muntru.me/">Centro de Soporte</a>
           <a href="/app/">MMT Sync</a>
         </div>
       </section>
 
       <!-- RIGHT FLOATING AUTH CARD -->
-      <section class="ml-card" aria-label="Iniciar sesión">
+      <section data-i18n-aria="p.ow65ur" class="ml-card" aria-label="Iniciar sesión">
         <!-- ACTIVE SESSION QUICK-CONTINUE -->
         <div id="activeSessionBox" class="ml-session-box" hidden>
           <div class="ml-session-box__info">
@@ -89,49 +89,49 @@ import Layout from '../layouts/Layout.astro';
         </div>
 
         <div class="ml-card__head">
-          <h2>Iniciar sesión</h2>
-          <p>Elige acceso instantáneo sin contraseña o tus credenciales de equipo.</p>
+          <h2 data-i18n="p.ow65ur">Iniciar sesión</h2>
+          <p data-i18n="p.21iynt">Elige acceso instantáneo sin contraseña o tus credenciales de equipo.</p>
         </div>
 
         <!-- PRIMARY 1-TAP PASSKEY -->
         <button type="button" id="btnPasskeyLogin" class="ml-btn-passkey">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          <span>Entrar con Passkey</span>
-          <span class="ml-pk-tag">1 toque</span>
+          <span data-i18n="p.lrhtr3">Entrar con Passkey</span>
+          <span data-i18n="p.e1doi6" class="ml-pk-tag">1 toque</span>
         </button>
 
-        <div class="ml-divider"><span>o selecciona otro método</span></div>
+        <div class="ml-divider"><span data-i18n="p.1dl1dce">o selecciona otro método</span></div>
 
         <!-- SEGMENTED METHOD TABS -->
         <div class="ml-tabs" role="tablist">
           <button type="button" class="ml-tab is-active" data-auth-tab="totp" role="tab" aria-selected="true">Authenticator</button>
-          <button type="button" class="ml-tab" data-auth-tab="app" role="tab" aria-selected="false">App Móvil</button>
+          <button data-i18n="p.11kay89" type="button" class="ml-tab" data-auth-tab="app" role="tab" aria-selected="false">App Móvil</button>
           <button type="button" class="ml-tab" data-auth-tab="code" role="tab" aria-selected="false">Email</button>
           <button type="button" class="ml-tab" data-auth-tab="otp" role="tab" aria-selected="false">MFA OSS</button>
-          <button type="button" class="ml-tab" data-auth-tab="password" role="tab" aria-selected="false">Contraseña</button>
+          <button data-i18n="p.ulvtja" type="button" class="ml-tab" data-auth-tab="password" role="tab" aria-selected="false">Contraseña</button>
         </div>
 
         <!-- RECORDAR CUENTA (aplica a contraseña, código, enlace del correo, Authenticator, OTP y Passkey) -->
         <label class="ml-remember" for="rememberAccount">
           <input type="checkbox" id="rememberAccount" />
-          <span><strong>Recordar cuenta (90 días)</strong><small>Sin marcar, la sesión se cierra al cerrar el navegador (máx. 12 h).</small></span>
+          <span><strong data-i18n="p.1exun0g">Recordar cuenta (90 días)</strong><small data-i18n="p.63uk8r">Sin marcar, la sesión se cierra al cerrar el navegador (máx. 12 h).</small></span>
         </label>
 
         <!-- FEEDBACK ALERT -->
         <div id="loginStatus" class="ml-alert" hidden role="status" aria-live="polite"></div>
         <div id="localFallbackBox" class="ml-local-fallback" hidden>
-          <p>El servidor remoto de cuentas está temporalmente saturado. Puedes seguir usando las herramientas locales y estáticas sin consumir D1.</p>
+          <p data-i18n="p.1wy9n1v">El servidor remoto de cuentas está temporalmente saturado. Puedes seguir usando las herramientas locales y estáticas sin consumir D1.</p>
           <button type="button" id="btnLocalModeFallback" class="ml-btn-subtle" style="width:100%;">Continuar en modo local (sin D1) →</button>
         </div>
 
         <!-- TAB 1: AUTHENTICATOR (TOTP PASSWORDLESS) -->
         <form id="formTotp" class="ml-form" data-auth-panel="totp" novalidate>
           <label class="ml-field">
-            <span>Correo de equipo</span>
+            <span data-i18n="p.hzz11x">Correo de equipo</span>
             <input type="email" id="totpEmail" data-sync-email autocomplete="username" placeholder="piloto@muntru.me" required />
           </label>
           <label class="ml-field">
-            <span>Código de 6 dígitos (o recuperación XXXX-XXXX)</span>
+            <span data-i18n="p.wddx0b">Código de 6 dígitos (o recuperación XXXX-XXXX)</span>
             <input type="text" id="totpCode" class="ml-code-input" inputmode="text" maxlength="12" autocomplete="one-time-code" placeholder="000 000" required />
           </label>
           <button type="submit" id="btnSubmitTotp" class="ml-btn-primary">Entrar con Authenticator</button>
@@ -140,21 +140,21 @@ import Layout from '../layouts/Layout.astro';
         <!-- TAB 1B: MOBILE APP APPROVAL & ACCOUNT RECOVERY -->
         <form id="formAppApprove" class="ml-form" data-auth-panel="app" hidden novalidate>
           <label class="ml-field">
-            <span>Correo de equipo</span>
+            <span data-i18n="p.hzz11x">Correo de equipo</span>
             <input type="email" id="appApproveEmail" data-sync-email autocomplete="email" placeholder="piloto@muntru.me" required />
           </label>
           <label class="ml-field">
-            <span>Acción</span>
+            <span data-i18n="p.152tqkw">Acción</span>
             <select id="appApprovePurpose">
               <option value="login">Iniciar sesión desde la App Móvil (1 toque)</option>
               <option value="recovery">Recuperar cuenta y crear nueva contraseña</option>
             </select>
           </label>
           <div id="appApproveWaitBox" hidden style="padding:14px;border-radius:12px;border:1px solid var(--r-line);background:var(--r-bg);text-align:center;display:grid;gap:10px;">
-            <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--r-muted);">Número de confirmación</div>
+            <div data-i18n="p.15we401" style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--r-muted);">Número de confirmación</div>
             <div id="appApproveCode" style="font:800 36px/1 var(--r-mono,monospace);color:var(--r-accent);letter-spacing:0.12em;">--</div>
-            <p style="margin:0;font-size:12.5px;color:var(--r-muted);line-height:1.45;">Abre la <strong>App Muntrume</strong> en tu teléfono (<a href="/app/" style="color:var(--r-accent);">muntru.me/app</a>), comprueba este número y pulsa <strong>Aprobar</strong>, o escanea este QR:</p>
-            <img id="appApproveQr" alt="QR de aprobación móvil" width="150" height="150" style="margin:0 auto;border-radius:10px;background:#fff;padding:6px;border:1px solid var(--r-line);" />
+            <p style="margin:0;font-size:12.5px;color:var(--r-muted);line-height:1.45;">Abre la <strong>App Muntrume</strong> en tu teléfono (<a href="/app/" style="color:var(--r-accent);">muntru.me/app</a>), comprueba este número y pulsa <strong data-i18n="p.hx3q9k">Aprobar</strong>, o escanea este QR:</p>
+            <img data-i18n-alt="p.1kyyooi" id="appApproveQr" alt="QR de aprobación móvil" width="150" height="150" style="margin:0 auto;border-radius:10px;background:#fff;padding:6px;border:1px solid var(--r-line);" />
             <div id="appApproveState" style="font-size:12px;font-weight:600;color:var(--r-accent);">⏳ Esperando aprobación en tu teléfono…</div>
           </div>
           <button type="submit" id="btnStartAppApprove" class="ml-btn-primary">Enviar solicitud a mi App Móvil</button>
@@ -163,12 +163,12 @@ import Layout from '../layouts/Layout.astro';
         <!-- TAB 2: EMAIL MAGIC CODE -->
         <form id="formEmailCode" class="ml-form" data-auth-panel="code" hidden novalidate>
           <label class="ml-field">
-            <span>Correo de equipo</span>
+            <span data-i18n="p.hzz11x">Correo de equipo</span>
             <input type="email" id="codeEmail" data-sync-email autocomplete="email" placeholder="piloto@muntru.me" required />
           </label>
           <div id="codeStepVerify" hidden>
             <label class="ml-field">
-              <span>Código recibido en tu correo</span>
+              <span data-i18n="p.rgn3fl">Código recibido en tu correo</span>
               <input type="text" id="codeInput" class="ml-code-input" inputmode="numeric" maxlength="8" autocomplete="one-time-code" placeholder="000 000" />
             </label>
           </div>
@@ -181,11 +181,11 @@ import Layout from '../layouts/Layout.astro';
         <!-- TAB 3: OPEN-SOURCE OTP -->
         <form id="formOssOtp" class="ml-form" data-auth-panel="otp" hidden novalidate>
           <label class="ml-field">
-            <span>Correo de equipo</span>
+            <span data-i18n="p.hzz11x">Correo de equipo</span>
             <input type="email" id="otpEmail" data-sync-email autocomplete="email" placeholder="piloto@muntru.me" required />
           </label>
           <label class="ml-field">
-            <span>Canal Open Source configurado</span>
+            <span data-i18n="p.in6hoq">Canal Open Source configurado</span>
             <select id="otpChannel">
               <option value="ntfy">ntfy.sh (Push móvil instantáneo)</option>
               <option value="discord">Discord DM (Bot oficial MMT)</option>
@@ -195,7 +195,7 @@ import Layout from '../layouts/Layout.astro';
           </label>
           <div id="otpStepVerify" hidden>
             <label class="ml-field">
-              <span>Código OTP de 6 dígitos</span>
+              <span data-i18n="p.1fn5q77">Código OTP de 6 dígitos</span>
               <input type="text" id="otpCodeInput" class="ml-code-input" inputmode="numeric" maxlength="8" autocomplete="one-time-code" placeholder="000 000" />
             </label>
           </div>
@@ -208,17 +208,17 @@ import Layout from '../layouts/Layout.astro';
         <!-- TAB 4: PASSWORD -->
         <form id="formPassword" class="ml-form" data-auth-panel="password" hidden novalidate>
           <label class="ml-field">
-            <span>Correo de equipo</span>
+            <span data-i18n="p.hzz11x">Correo de equipo</span>
             <input type="email" id="pwEmail" data-sync-email name="email" autocomplete="username webauthn" placeholder="piloto@muntru.me" required />
           </label>
           <label class="ml-field">
             <div class="ml-field__row">
-              <span>Contraseña</span>
+              <span data-i18n="p.ulvtja">Contraseña</span>
               <button type="button" id="btnForgotToggle" class="ml-link-btn">¿Primer acceso u olvidaste tu clave?</button>
             </div>
             <div class="ml-pw-wrap">
               <input type="password" id="pwPass" name="password" autocomplete="current-password" placeholder="••••••••••••" required />
-              <button type="button" id="btnTogglePw" class="ml-pw-eye" aria-label="Mostrar u ocultar contraseña">Ver</button>
+              <button data-i18n-aria="p.1fc4d9h" type="button" id="btnTogglePw" class="ml-pw-eye" aria-label="Mostrar u ocultar contraseña">Ver</button>
             </div>
           </label>
           <button type="submit" id="btnSubmitPw" class="ml-btn-primary">Iniciar sesión</button>
@@ -227,7 +227,7 @@ import Layout from '../layouts/Layout.astro';
         <!-- INLINE FORGOT PASSWORD -->
         <div id="forgotBox" class="ml-forgot" hidden>
           <div class="ml-forgot__head">
-            <strong>Restablecer o crear contraseña</strong>
+            <strong data-i18n="p.14dasqo">Restablecer o crear contraseña</strong>
             <button type="button" id="btnForgotClose" class="ml-link-btn">Cerrar</button>
           </div>
           <p>Te enviaremos un enlace firmado desde <code>mail.muntru.me</code> para definir tu contraseña.</p>
@@ -238,9 +238,9 @@ import Layout from '../layouts/Layout.astro';
         </div>
 
         <div class="ml-card__foot">
-          <a href="/settings/">Configuración de cuenta</a>
-          <a href="https://support.muntru.me/">¿Necesitas ayuda? Soporte</a>
-          <a href="/join/">Solicitar acceso →</a>
+          <a data-i18n="p.1snwb13" href="/settings/">Configuración de cuenta</a>
+          <a data-i18n="p.1ib34m4" href="https://support.muntru.me/">¿Necesitas ayuda? Soporte</a>
+          <a data-i18n="p.62603f" href="/join/">Solicitar acceso →</a>
         </div>
         <div style="margin-top:10px;text-align:center;">
           <button type="button" id="btnDirectLocalMode" class="ml-link-btn" style="font-size:11.5px;color:var(--r-muted);">Continuar en modo local (sin D1)</button>
