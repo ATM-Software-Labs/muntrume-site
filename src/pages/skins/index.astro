@@ -58,7 +58,7 @@ const skinsSeoSchema = {
 };
 ---
 
-<Layout title={title} description={description} canonical={canonical} ogImage={ogImage} ogImageAlt="MMT Skins Studio: editor 2D/3D PBR de skins para iRacing" ogImageWidth={1200} ogImageHeight={630} schemaJson={skinsSeoSchema} hideChatbot={true}>
+<Layout title={title} description={description} i18nTitle="meta.skins.title" i18nDescription="meta.skins.desc" canonical={canonical} ogImage={ogImage} ogImageAlt="MMT Skins Studio: editor 2D/3D PBR de skins para iRacing" ogImageWidth={1200} ogImageHeight={630} schemaJson={skinsSeoSchema} hideChatbot={true}>
   <main id="mmtSkinsStudio" class="sk-root">
     <!-- Private Auth Gate Landing Page (shown when unauthenticated; unlocks Studio only with valid muntru.me session) -->
     <section id="skAuthGate" class="sk-landing">
@@ -68,11 +68,11 @@ const skinsSeoSchema = {
             <div class="sk-eyebrow">
               <span class="sk-brand-badge">MUNTRUME MOTORSPORT · SKINS STUDIO</span>
               <span class="sk-tag sk-tag--ok">UV 2D 2K/4K · 3D HD PBR</span>
-              <span class="sk-tag sk-tag--warn">100 % LOCAL</span>
+              <span data-i18n="skn.14jkcm" class="sk-tag sk-tag--warn">100 % LOCAL</span>
               <button type="button" id="skLandingThemeBtn" class="sk-btn sk-btn-sm" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema claro/oscuro">☀ Tema</button>
             </div>
             <h1 class="sk-landing-title">
-              Estudio 2D/3D de <span>liveries y skins</span> para iRacing
+              Estudio 2D/3D de <span data-i18n="skn.afjdu1">liveries y skins</span> para iRacing
             </h1>
             <p class="sk-landing-lead">
               Diseña en <code>UV 2D</code> y <code>3D PBR</code> o edita tus propias plantillas <code>.PSD / .PNG / .TGA</code> en local sin subir archivos a ningún servidor.
@@ -81,19 +81,19 @@ const skinsSeoSchema = {
             <!-- Inline Synchronized Login Form (syncs localStorage + .muntru.me SSO cookie automatically) -->
             <form id="skInlineLoginForm" class="sk-card sk-login">
               <div class="sk-login__head">
-                <strong class="sk-login__title">Acceso de piloto muntru.me</strong>
-                <span class="sk-login__sso">Cuenta muntru.me · SSO</span>
+                <strong data-i18n="skn.plo732" class="sk-login__title">Acceso de piloto muntru.me</strong>
+                <span data-i18n="skn.m0yzx8" class="sk-login__sso">Cuenta muntru.me · SSO</span>
               </div>
               <div id="skAuthError" class="sk-landing-status sk-login__status">Inicia sesión con tu cuenta de muntru.me para desbloquear el estudio.</div>
               <div class="sk-row sk-row--wrap">
-                <input id="skLoginEmail" type="email" placeholder="Email de piloto (ej. piloto@muntru.me)" autocomplete="username" required class="sk-input sk-field--email" />
-                <input id="skLoginPass" type="password" placeholder="Contraseña" autocomplete="current-password" required class="sk-input sk-field--pass" />
+                <input data-i18n-placeholder="skn.r389i5" id="skLoginEmail" type="email" placeholder="Email de piloto (ej. piloto@muntru.me)" autocomplete="username" required class="sk-input sk-field--email" />
+                <input data-i18n-placeholder="skn.gyeoxi" id="skLoginPass" type="password" placeholder="Contraseña" autocomplete="current-password" required class="sk-input sk-field--pass" />
               </div>
               <div class="sk-row sk-row--wrap-top">
                 <button type="submit" id="skInlineLoginBtn" class="sk-btn sk-btn-primary sk-btn-lg sk-btn--grow">
                   Entrar al Estudio →
                 </button>
-                <a
+                <a data-i18n="skn.1ocr6qk"
                   href="https://muntru.me/login/?redirect=https://skins.muntru.me/&switch=1"
                   class="sk-btn sk-btn-lg sk-btn--plain"
                 >
@@ -101,47 +101,47 @@ const skinsSeoSchema = {
                 </a>
               </div>
               <div class="sk-guest-row">
-                <span class="sk-guest-note">¿Sin conexión o prefieres diseñar en local?</span>
-                <button type="button" id="skGuestModeBtn" class="sk-btn sk-btn-sm">
+                <span data-i18n="skn.zt51ov" class="sk-guest-note">¿Sin conexión o prefieres diseñar en local?</span>
+                <button data-i18n="skn.b3dbfv" type="button" id="skGuestModeBtn" class="sk-btn sk-btn-sm">
                   Entrar en Modo Local / Invitado
                 </button>
               </div>
               <div class="sk-login__foot">
-                <span>Procesado 100 % local · Sin almacenamiento de skins</span>
-                <a href="mailto:admin@muntru.me?subject=Solicitud%20de%20acceso%20a%20skins.muntru.me" class="sk-link">Solicitar acceso</a>
+                <span data-i18n="skn.hr3h86">Procesado 100 % local · Sin almacenamiento de skins</span>
+                <a data-i18n="skn.rj6j6l" href="mailto:admin@muntru.me?subject=Solicitud%20de%20acceso%20a%20skins.muntru.me" class="sk-link">Solicitar acceso</a>
               </div>
             </form>
 
             <details class="sk-token-details sk-token-details--narrow">
               <summary>Acceso alternativo con token de sesión (<code>mrt_vault_token</code>)</summary>
               <div class="sk-row sk-row--mt">
-                <input id="skAuthTokenInput" type="password" class="sk-input" placeholder="Pega aquí tu token JWT del Vault..." autocomplete="off" />
-                <button type="button" id="skAuthVerifyBtn" class="sk-btn sk-btn-sm">Validar</button>
+                <input data-i18n-placeholder="skn.9pim80" id="skAuthTokenInput" type="password" class="sk-input" placeholder="Pega aquí tu token JWT del Vault..." autocomplete="off" />
+                <button data-i18n="skn.1k16doo" type="button" id="skAuthVerifyBtn" class="sk-btn sk-btn-sm">Validar</button>
               </div>
             </details>
           </div>
 
           <!-- Interactive 3D Skins Showcase (real presets & GLB models rendered live in WebGL) -->
-          <div id="skLandingShowcase" class="sk-landing-showcase" aria-label="Galería interactiva 3D de skins reales">
+          <div data-i18n-aria="skn.1jguynw" id="skLandingShowcase" class="sk-landing-showcase" aria-label="Galería interactiva 3D de skins reales">
             <div class="sk-showcase-head">
               <div class="sk-showcase-head-left">
                 <span class="sk-dot"></span><span class="sk-dot"></span><span class="sk-dot"></span>
-                <span>SHOWROOM 3D PBR · SKINS REALES</span>
+                <span data-i18n="skn.17bhdsp">SHOWROOM 3D PBR · SKINS REALES</span>
               </div>
               <span id="skShowcaseStatus" class="sk-tag sk-tag--ok">3D en vivo</span>
             </div>
             <div class="sk-showcase-canvas-wrap">
-              <canvas id="skLanding3dCanvas" width="760" height="475" aria-label="Visor 3D interactivo de skin de muestra"></canvas>
+              <canvas data-i18n-aria="skn.1r9cp33" id="skLanding3dCanvas" width="760" height="475" aria-label="Visor 3D interactivo de skin de muestra"></canvas>
               <div class="sk-showcase-overlay">
                 <div class="sk-showcase-caption">
                   <strong id="skShowcaseCarTitle">Lamborghini Huracán GT3 EVO</strong>
                   <span id="skShowcasePresetLabel">eToro × ATM Software Labs · #16</span>
                 </div>
-                <span class="sk-showcase-hint">Arrastra para rotar 360°</span>
+                <span data-i18n="skn.1qzl38a" class="sk-showcase-hint">Arrastra para rotar 360°</span>
               </div>
             </div>
             <div class="sk-showcase-foot">
-              <div id="skShowcasePills" class="sk-showcase-pills" role="tablist" aria-label="Seleccionar coche y librea 3D">
+              <div data-i18n-aria="skn.kwqiha" id="skShowcasePills" class="sk-showcase-pills" role="tablist" aria-label="Seleccionar coche y librea 3D">
                 <button type="button" class="sk-showcase-pill is-active" data-showcase-idx="0" role="tab" aria-selected="true">
                   <strong>Lamborghini Huracán GT3 EVO</strong>
                   <small>eToro × ATM Endurance · #16</small>
@@ -160,8 +160,8 @@ const skinsSeoSchema = {
                 </button>
               </div>
               <div class="sk-showcase-actions">
-                <span class="sk-guest-note">Renderizado en vivo con el motor UV 2D + 3D PBR del estudio</span>
-                <button type="button" id="skLandingEditSkinBtn" class="sk-btn sk-btn-primary sk-btn-sm">
+                <span data-i18n="skn.1i0z87i" class="sk-guest-note">Renderizado en vivo con el motor UV 2D + 3D PBR del estudio</span>
+                <button data-i18n="skn.1focs1f" type="button" id="skLandingEditSkinBtn" class="sk-btn sk-btn-primary sk-btn-sm">
                   Editar esta skin en el Estudio →
                 </button>
               </div>
@@ -173,59 +173,59 @@ const skinsSeoSchema = {
         <div class="sk-bento">
           <article class="sk-bento-card">
             <span class="sk-bento-kicker">01 · UV 2D 2K/4K</span>
-            <h3>Diseña o edita tus .PSD / .PNG / .TGA</h3>
-            <p>Aplica patrones, colores y tus propias capas 1:1 reales desde tu carpeta local en IndexedDB.</p>
+            <h3 data-i18n="skn.pjk57i">Diseña o edita tus .PSD / .PNG / .TGA</h3>
+            <p data-i18n="skn.c9kv2q">Aplica patrones, colores y tus propias capas 1:1 reales desde tu carpeta local en IndexedDB.</p>
           </article>
           <article class="sk-bento-card">
             <span class="sk-bento-kicker">02 · 3D HD PBR &amp; SPEC MAP</span>
-            <h3>Acabados reales en tiempo real</h3>
-            <p>Previsualiza pintura sólida, metalizada, mate o fibra de carbono con mapa especular RGB en vivo.</p>
+            <h3 data-i18n="skn.1m68qes">Acabados reales en tiempo real</h3>
+            <p data-i18n="skn.14pr1yd">Previsualiza pintura sólida, metalizada, mate o fibra de carbono con mapa especular RGB en vivo.</p>
           </article>
           <article class="sk-bento-card">
-            <span class="sk-bento-kicker">03 · EXPORTACIÓN .TGA</span>
-            <h3>Listo para iRacing y Trading Paints</h3>
+            <span data-i18n="skn.1lsuji1" class="sk-bento-kicker">03 · EXPORTACIÓN .TGA</span>
+            <h3 data-i18n="skn.17he9wi">Listo para iRacing y Trading Paints</h3>
             <p>Exporta <code>car_&lt;id&gt;.tga</code> y <code>car_spec_&lt;id&gt;.tga</code> en local directamente a tu carpeta de pinturas.</p>
           </article>
         </div>
 
         <!-- Public SEO Comparison Table: MMT Skins Studio (0 €) vs Trading Paints Pro (22 €/año) -->
-        <div class="sk-compare-card" aria-label="Comparativa de precio y acceso entre MMT Skins Studio y Trading Paints Pro">
+        <div data-i18n-aria="skn.16dzl5o" class="sk-compare-card" aria-label="Comparativa de precio y acceso entre MMT Skins Studio y Trading Paints Pro">
           <div class="sk-compare-head">
-            <h3>Alternativa gratuita a Trading Paints Pro</h3>
-            <span class="sk-tag sk-tag--ok">0 € · 100 % local</span>
+            <h3 data-i18n="skn.19urdm3">Alternativa gratuita a Trading Paints Pro</h3>
+            <span data-i18n="skn.11ei849" class="sk-tag sk-tag--ok">0 € · 100 % local</span>
           </div>
           <div class="sk-compare-wrap">
             <table class="sk-compare-table">
               <thead>
                 <tr>
-                  <th>Concepto</th>
+                  <th data-i18n="skn.1fecslc">Concepto</th>
                   <th>MMT Skins Studio</th>
                   <th>Trading Paints Pro</th>
                 </tr>
               </thead>
               <tbody>
-                <tr><td>Precio anual</td><td><strong>0 €</strong> (acceso con cuenta muntru.me)</td><td>23,99 US$/año</td></tr>
-                <tr><td>Editor de pinturas en el navegador</td><td><strong>Sí</strong> · UV 2D + visor 3D PBR</td><td>Paint Builder, incluido en Pro</td></tr>
-                <tr><td>Tus archivos .PSD / .TGA</td><td><strong>No se suben</strong> · se procesan en tu navegador</td><td>Consulta su política de privacidad</td></tr>
+                <tr><td data-i18n="skn.jabxiw">Precio anual</td><td><strong>0 €</strong> (acceso con cuenta muntru.me)</td><td data-i18n="skn.kz4x5w">23,99 US$/año</td></tr>
+                <tr><td data-i18n="skn.r61pmu">Editor de pinturas en el navegador</td><td><strong data-i18n="skn.3hntx">Sí</strong> · UV 2D + visor 3D PBR</td><td data-i18n="skn.pm7yen">Paint Builder, incluido en Pro</td></tr>
+                <tr><td data-i18n="skn.1jb8fpq">Tus archivos .PSD / .TGA</td><td><strong data-i18n="skn.1d59wd3">No se suben</strong> · se procesan en tu navegador</td><td data-i18n="skn.1bfp7f3">Consulta su política de privacidad</td></tr>
               </tbody>
             </table>
           </div>
           <p class="sk-compare-source">
             Precio de Trading Paints Pro según su
-            <a class="sk-link" href="https://help.tradingpaints.com/trading-paints-pro/is-trading-paints-pro-worth-it/" rel="noopener noreferrer" target="_blank">centro de ayuda oficial</a>
+            <a data-i18n="skn.1q9h1k4" class="sk-link" href="https://help.tradingpaints.com/trading-paints-pro/is-trading-paints-pro-worth-it/" rel="noopener noreferrer" target="_blank">centro de ayuda oficial</a>
             (consultado en diciembre de 2026). Puede cambiar.
           </p>
-          <div class="sk-compare-chips" aria-label="Incluido en MMT Skins Studio">
+          <div data-i18n-aria="skn.zbh5a5" class="sk-compare-chips" aria-label="Incluido en MMT Skins Studio">
             <span class="sk-tag sk-tag--ok">Spec Map RGB</span>
-            <span class="sk-tag sk-tag--ok">160 patrones</span>
+            <span data-i18n="skn.1jpwz9k" class="sk-tag sk-tag--ok">160 patrones</span>
             <span class="sk-tag sk-tag--ok">40 sponsors</span>
-            <span class="sk-tag sk-tag--ok">Exportación 2K / 4K .TGA</span>
+            <span data-i18n="skn.6uvlyi" class="sk-tag sk-tag--ok">Exportación 2K / 4K .TGA</span>
           </div>
         </div>
 
         <p class="sk-legal-note">
           Uso interno exclusivo de Muntrume Motorsport (MMT) · Sin afiliación con iRacing.com Motorsport Simulations, LLC, Trading Paints, IMSA ni fabricantes ·
-          <a href="/aviso-legal" class="sk-link">Aviso legal</a> ·
+          <a data-i18n="skn.hvo5gs" href="/aviso-legal" class="sk-link">Aviso legal</a> ·
           <a href="/legal/retirada" class="sk-link">DMCA</a>
         </p>
       </div>
@@ -247,26 +247,26 @@ const skinsSeoSchema = {
 
       <!-- Quick Resolution, Undo/Redo & Export Controls (View switcher unified in single stage bar below) -->
       <div class="sk-top-actions">
-        <div class="sk-seg" role="group" aria-label="Resolución">
+        <div data-i18n-aria="skn.1y3nff0" class="sk-seg" role="group" aria-label="Resolución">
           <button type="button" data-res-mode="2048" class="is-active">2K</button>
           <button type="button" data-res-mode="4096">4K</button>
         </div>
-        <button type="button" id="skUndoBtn" class="sk-btn sk-btn-sm" title="Deshacer (Ctrl+Z)" aria-label="Deshacer">
+        <button data-i18n-aria="skn.1crcvlw" data-i18n-title="skn.1nmb2a7" type="button" id="skUndoBtn" class="sk-btn sk-btn-sm" title="Deshacer (Ctrl+Z)" aria-label="Deshacer">
           <svg class="sk-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
         </button>
-        <button type="button" id="skRedoBtn" class="sk-btn sk-btn-sm" title="Rehacer (Ctrl+Y)" aria-label="Rehacer">
+        <button data-i18n-aria="skn.184v8u7" data-i18n-title="skn.jcbbwp" type="button" id="skRedoBtn" class="sk-btn sk-btn-sm" title="Rehacer (Ctrl+Y)" aria-label="Rehacer">
           <svg class="sk-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
         </button>
-        <button type="button" id="skHeaderExportTgaBtn" class="sk-btn sk-btn-primary sk-btn-sm" title="Exportar .TGA a resolución completa para iRacing">
+        <button data-i18n-title="skn.1xy5e8y" type="button" id="skHeaderExportTgaBtn" class="sk-btn sk-btn-primary sk-btn-sm" title="Exportar .TGA a resolución completa para iRacing">
           <svg class="sk-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           Exportar .TGA
         </button>
-        <button type="button" id="skCleanCanvasBtn" class="sk-btn sk-btn-sm" title="Limpiar lienzo">Limpiar</button>
+        <button data-i18n="skn.1oqpiur" data-i18n-title="skn.1gq1es" type="button" id="skCleanCanvasBtn" class="sk-btn sk-btn-sm" title="Limpiar lienzo">Limpiar</button>
         <button type="button" id="skTopResetCamBtn" class="sk-hidden" aria-hidden="true"></button>
-        <button type="button" id="skSaveLocalBtn" class="sk-btn sk-btn-sm sk-hidden">Guardar</button>
+        <button data-i18n="skn.wiggrv" type="button" id="skSaveLocalBtn" class="sk-btn sk-btn-sm sk-hidden">Guardar</button>
         <button type="button" id="skThemeToggleBtn" class="sk-btn sk-btn-sm" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema claro/oscuro">☀</button>
         <span id="skSessionUserPill" class="sk-tag" style="border-color:rgba(0,230,153,0.35);color:#a7f3d0;background:rgba(0,230,153,0.08);font-size:10px;" title="Sesión sincronizada con muntru.me">MMT ✓</span>
-        <button type="button" id="skLogoutBtn" class="sk-btn sk-btn-sm" title="Cerrar sesión">Salir</button>
+        <button data-i18n="skn.3wmdy8" data-i18n-title="skn.1gse8qh" type="button" id="skLogoutBtn" class="sk-btn sk-btn-sm" title="Cerrar sesión">Salir</button>
       </div>
     </header>
 
@@ -282,7 +282,7 @@ const skinsSeoSchema = {
               Coche &amp; Dorsal
             </span>
           </h2>
-          <input id="skCarSearch" type="search" class="sk-input" placeholder="Buscar GT3, GTP, F4, NASCAR..." autocomplete="off" />
+          <input data-i18n-placeholder="skn.l6c6wu" id="skCarSearch" type="search" class="sk-input" placeholder="Buscar GT3, GTP, F4, NASCAR..." autocomplete="off" />
           <select id="skCarSelect" class="sk-select" aria-label="Coche iRacing"></select>
           <p id="skCarNotes" class="sk-help" style="margin:0;font-size:10.5px;"></p>
 
@@ -324,9 +324,9 @@ const skinsSeoSchema = {
             <button type="button" id="skResetZones" class="sk-btn sk-btn-sm" style="padding:2px 6px;font-size:10px;">Reset UV</button>
           </h2>
 
-          <div class="sk-left-tabs" role="tablist" aria-label="Base o plantilla">
-            <button type="button" data-left-tab="template" class="is-active">Plantilla UV</button>
-            <button type="button" data-left-tab="import">Editar .TGA</button>
+          <div data-i18n-aria="skn.1x27zhs" class="sk-left-tabs" role="tablist" aria-label="Base o plantilla">
+            <button data-i18n="skn.9aq11t" type="button" data-left-tab="template" class="is-active">Plantilla UV</button>
+            <button data-i18n="skn.ytmeh4" type="button" data-left-tab="import">Editar .TGA</button>
           </div>
 
           <!-- Sub-panel A: Official UV Template & Guides -->
@@ -343,7 +343,7 @@ const skinsSeoSchema = {
               <label class="sk-row" style="font-size:11px;cursor:pointer;"><input id="skToggleWireframe" type="checkbox" checked /> Guía UV</label>
               <label class="sk-row" style="font-size:11px;cursor:pointer;"><input id="skToggleZones" type="checkbox" checked /> Zonas</label>
             </div>
-            <label class="sk-row" style="font-size:11px;cursor:pointer;color:#fca5a5;" title="Muestra las zonas exclusivas donde iRacing estampa el dorsal (#16, #1, #22) y placas IMSA">
+            <label data-i18n-title="skn.aem5ol" class="sk-row" style="font-size:11px;cursor:pointer;color:#fca5a5;" title="Muestra las zonas exclusivas donde iRacing estampa el dorsal (#16, #1, #22) y placas IMSA">
               <input id="skToggleNumberZones" type="checkbox" checked /> Mostrar zonas de dorsal iRacing
             </label>
             <label class="sk-label" style="font-size:10.5px;">
@@ -351,13 +351,13 @@ const skinsSeoSchema = {
               <input id="skWireOpacity" type="range" min="10" max="100" value="85" />
             </label>
             <details style="margin-top:2px;">
-              <summary style="cursor:pointer;font-size:10.5px;color:var(--sk-muted);user-select:none;">Calibración UV avanzada ▾</summary>
+              <summary data-i18n="skn.12bv0wf" style="cursor:pointer;font-size:10.5px;color:var(--sk-muted);user-select:none;">Calibración UV avanzada ▾</summary>
               <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px;">
                 <div class="sk-grid-2">
                   <button type="button" id="skEditZonesBtn" class="sk-btn sk-btn-sm">Ajustar cajas</button>
-                  <button type="button" id="skSaveCalibLocalBtn" class="sk-btn sk-btn-sm">Guardar UV</button>
+                  <button data-i18n="skn.lpetme" type="button" id="skSaveCalibLocalBtn" class="sk-btn sk-btn-sm">Guardar UV</button>
                 </div>
-                <button type="button" id="skExportCalibratedUvBtn" class="sk-btn sk-btn-sm" style="width:100%;">Exportar JSON UV</button>
+                <button data-i18n="skn.742ha7" type="button" id="skExportCalibratedUvBtn" class="sk-btn sk-btn-sm" style="width:100%;">Exportar JSON UV</button>
               </div>
             </details>
             <div id="skZoneList" class="sk-hidden"></div>
@@ -370,7 +370,7 @@ const skinsSeoSchema = {
                 Subir Skin (.TGA/.PNG/.PSD)
                 <input id="skImportSkinInput" type="file" accept=".tga,.png,.jpg,.jpeg,.webp,.psd" class="sk-hidden" />
               </label>
-              <button type="button" id="skImpClearBtn" class="sk-btn sk-btn-sm sk-btn-danger sk-hidden">Quitar</button>
+              <button data-i18n="skn.1kyvf8b" type="button" id="skImpClearBtn" class="sk-btn sk-btn-sm sk-btn-danger sk-hidden">Quitar</button>
             </div>
             <p id="skImportedSkinStatus" class="sk-help" style="margin:0;font-size:10.5px;">
               Sube un <code>.TGA/.PNG/.PSD</code> para editar logos y color.
@@ -378,7 +378,7 @@ const skinsSeoSchema = {
             <div id="skImportedSkinTools" class="sk-hidden" style="display:flex;flex-direction:column;gap:6px;">
               <div class="sk-grid-2">
                 <button type="button" id="skPatchModeBtn" class="sk-btn sk-btn-primary sk-btn-sm">Tapar logo</button>
-                <button type="button" id="skImportReplaceTextBtn" class="sk-btn sk-btn-sm">+ Texto / Web</button>
+                <button data-i18n="skn.14ey4sx" type="button" id="skImportReplaceTextBtn" class="sk-btn sk-btn-sm">+ Texto / Web</button>
               </div>
               <div class="sk-grid-2" style="gap:5px;">
                 <label class="sk-label" style="font-size:10px;">Tono (<span id="skImpHueVal">0°</span>)<input id="skImpHue" type="range" min="-180" max="180" value="0" /></label>
@@ -403,7 +403,7 @@ const skinsSeoSchema = {
       <section class="sk-stage-col">
         <div class="sk-stage-bar" style="padding:4px 7px;gap:4px;flex-wrap:wrap;align-items:center;">
           <!-- 1. Vistas: UV 2D primero y 3D después (Spec Map se compila automáticamente en segundo plano al exportar) -->
-          <div class="sk-seg" role="tablist" aria-label="Vista principal" style="flex-shrink:0;">
+          <div data-i18n-aria="skn.sc0a26" class="sk-seg" role="tablist" aria-label="Vista principal" style="flex-shrink:0;">
             <button type="button" data-view-mode="uv" class="is-active">UV 2D</button>
             <button type="button" data-view-mode="3d">3D</button>
             <button type="button" data-view-mode="showroom" class="sk-hidden" aria-hidden="true">GT</button>
@@ -412,12 +412,12 @@ const skinsSeoSchema = {
 
           <!-- 2A. Cámara y Luz 3D compacta sin desbordes -->
           <div id="sk3dBarControls" class="sk-row sk-hidden" style="gap:3px;flex-wrap:wrap;">
-            <button type="button" class="sk-btn sk-btn-sm" data-gl-cam="front34">Frontal</button>
-            <button type="button" class="sk-btn sk-btn-sm" data-gl-cam="side">Lateral</button>
-            <button type="button" class="sk-btn sk-btn-sm" data-gl-cam="rear34">Trasera</button>
-            <button type="button" class="sk-btn sk-btn-sm" data-gl-cam="top">Cenital</button>
-            <button type="button" id="skGlAutoRotateBtn" class="sk-btn sk-btn-sm" title="Girar automáticamente">Girar</button>
-            <button type="button" id="skGlCycleLightBtn" class="sk-btn sk-btn-sm" title="Alternar iluminación Día / Atardecer / Noche / Boxes">Día / Noche</button>
+            <button data-i18n="skn.9hgjx7" type="button" class="sk-btn sk-btn-sm" data-gl-cam="front34">Frontal</button>
+            <button data-i18n="skn.1jp0qbu" type="button" class="sk-btn sk-btn-sm" data-gl-cam="side">Lateral</button>
+            <button data-i18n="skn.o3wyhj" type="button" class="sk-btn sk-btn-sm" data-gl-cam="rear34">Trasera</button>
+            <button data-i18n="skn.804x6t" type="button" class="sk-btn sk-btn-sm" data-gl-cam="top">Cenital</button>
+            <button data-i18n="skn.3obnve" data-i18n-title="skn.mcz0jf" type="button" id="skGlAutoRotateBtn" class="sk-btn sk-btn-sm" title="Girar automáticamente">Girar</button>
+            <button data-i18n="skn.eavwur" data-i18n-title="skn.1mi8g9e" type="button" id="skGlCycleLightBtn" class="sk-btn sk-btn-sm" title="Alternar iluminación Día / Atardecer / Noche / Boxes">Día / Noche</button>
             <button type="button" class="sk-hidden is-active" data-gl-light="noon"></button>
             <button type="button" class="sk-hidden" data-gl-light="sunset"></button>
             <button type="button" class="sk-hidden" data-gl-light="night"></button>
@@ -426,58 +426,58 @@ const skinsSeoSchema = {
 
           <!-- 2B. Ángulos GT calibrados (modo GT) -->
           <div id="skShowroomControls" class="sk-row sk-hidden">
-            <div class="sk-seg" role="group" aria-label="Ángulo GT">
-              <button type="button" data-showroom-angle="side" class="is-active">Lateral</button>
-              <button type="button" data-showroom-angle="front">Frontal</button>
-              <button type="button" data-showroom-angle="rear">Trasera</button>
-              <button type="button" data-showroom-angle="top">Superior</button>
+            <div data-i18n-aria="skn.ovwh9i" class="sk-seg" role="group" aria-label="Ángulo GT">
+              <button data-i18n="skn.1jp0qbu" type="button" data-showroom-angle="side" class="is-active">Lateral</button>
+              <button data-i18n="skn.9hgjx7" type="button" data-showroom-angle="front">Frontal</button>
+              <button data-i18n="skn.o3wyhj" type="button" data-showroom-angle="rear">Trasera</button>
+              <button data-i18n="skn.m7ocny" type="button" data-showroom-angle="top">Superior</button>
             </div>
           </div>
 
           <!-- 2C. Zoom UV (modo UV 2D) -->
           <div id="skUvControls" class="sk-row">
-            <button type="button" id="skZoomOut" class="sk-btn sk-btn-sm" aria-label="Alejar">−</button>
+            <button data-i18n-aria="skn.1afmfck" type="button" id="skZoomOut" class="sk-btn sk-btn-sm" aria-label="Alejar">−</button>
             <span id="skZoomLabel" style="font-size:11px;font-family:monospace;min-width:38px;text-align:center;">100%</span>
-            <button type="button" id="skZoomIn" class="sk-btn sk-btn-sm" aria-label="Acercar">+</button>
-            <button type="button" id="skZoomReset" class="sk-btn sk-btn-sm">Centrar</button>
+            <button data-i18n-aria="skn.yunumu" type="button" id="skZoomIn" class="sk-btn sk-btn-sm" aria-label="Acercar">+</button>
+            <button data-i18n="skn.80dcj8" type="button" id="skZoomReset" class="sk-btn sk-btn-sm">Centrar</button>
           </div>
 
           <!-- 3. Utilidades compactas + menú Diagnóstico -->
           <div class="sk-row" style="gap:5px;margin-left:auto;">
-            <label class="sk-btn sk-btn-sm" style="cursor:pointer;" title="Cargar un modelo .GLB/.GLTF con UV reales en IndexedDB">
+            <label data-i18n-title="skn.13a1f6u" class="sk-btn sk-btn-sm" style="cursor:pointer;" title="Cargar un modelo .GLB/.GLTF con UV reales en IndexedDB">
               Subir .GLB
               <input id="skObjInput" type="file" accept=".glb,.gltf,.obj" class="sk-hidden" />
             </label>
-            <button type="button" id="skGlResetMesh" class="sk-btn sk-btn-sm" title="Centrar cámara / restaurar modelo 3D">Reset</button>
+            <button data-i18n-title="skn.kw6lw8" type="button" id="skGlResetMesh" class="sk-btn sk-btn-sm" title="Centrar cámara / restaurar modelo 3D">Reset</button>
             <button type="button" id="skExpandStageBtn" class="sk-btn sk-btn-sm" title="Ampliar visor (Esc para salir)">Ampliar</button>
             <details class="sk-diag-menu">
-              <summary class="sk-btn sk-btn-sm" style="list-style:none;">Diagnóstico ▾</summary>
+              <summary data-i18n="skn.1fc564b" class="sk-btn sk-btn-sm" style="list-style:none;">Diagnóstico ▾</summary>
               <div class="sk-diag-popover">
-                <button type="button" id="skGlAuditBtn" class="sk-btn sk-btn-sm" style="width:100%;">Auditar 3D</button>
-                <button type="button" id="skGlBenchmarkBtn" class="sk-btn sk-btn-sm" style="width:100%;">Test 15s</button>
-                <button type="button" id="skGlRotateLightBtn" class="sk-btn sk-btn-sm" style="width:100%;">Luz Pista</button>
-                <button type="button" id="skGlScreenshotBtn" class="sk-btn sk-btn-sm" style="width:100%;">Foto 3D (.PNG)</button>
+                <button data-i18n="skn.trkkrq" type="button" id="skGlAuditBtn" class="sk-btn sk-btn-sm" style="width:100%;">Auditar 3D</button>
+                <button data-i18n="skn.wc85ni" type="button" id="skGlBenchmarkBtn" class="sk-btn sk-btn-sm" style="width:100%;">Test 15s</button>
+                <button data-i18n="skn.zrtsw1" type="button" id="skGlRotateLightBtn" class="sk-btn sk-btn-sm" style="width:100%;">Luz Pista</button>
+                <button data-i18n="skn.9s4e6w" type="button" id="skGlScreenshotBtn" class="sk-btn sk-btn-sm" style="width:100%;">Foto 3D (.PNG)</button>
                 <div class="sk-grid-2" style="gap:4px;">
                   <button type="button" id="skGlStampModeBtn" class="sk-btn sk-btn-sm">Estampar 3D</button>
                   <button type="button" id="skGlStampSymBtn" class="sk-btn sk-btn-sm is-active">Simetría L/R</button>
                 </div>
                 <div class="sk-grid-2" style="gap:4px;">
-                  <button type="button" class="sk-btn sk-btn-sm" data-gl-uv="native">UV Nativo</button>
+                  <button data-i18n="skn.oxto0x" type="button" class="sk-btn sk-btn-sm" data-gl-uv="native">UV Nativo</button>
                   <button type="button" class="sk-btn sk-btn-sm is-active" data-gl-uv="autofit">Auto-Fit</button>
                 </div>
                 <label class="sk-btn sk-btn-sm" style="cursor:pointer;width:100%;text-align:center;">
                   Lote .GLB por coche
                   <input id="skGlBatchUpload" type="file" accept=".glb,.gltf" multiple class="sk-hidden" />
                 </label>
-                <select id="skGlModelSelect" class="sk-select" style="width:100%;padding:4px 6px;font-size:10.5px;" title="Modelos 3D HD verificados con UV">
-                  <option value="auto">Coche 3D: Automático (HD)</option>
+                <select data-i18n-title="skn.h1h8k5" id="skGlModelSelect" class="sk-select" style="width:100%;padding:4px 6px;font-size:10.5px;" title="Modelos 3D HD verificados con UV">
+                  <option data-i18n="skn.1nhegaz" value="auto">Coche 3D: Automático (HD)</option>
                   <option value="/assets/models/porsche992rgt3.glb?v=34">★ HD · Porsche 911 GT3 R (992)</option>
                   <option value="/assets/models/lamborghinievogt3.glb?v=34">★ HD · Lamborghini Huracán / Temerario GT3</option>
                   <option value="/assets/models/mclaren720sgt3.glb?v=34">★ HD · McLaren 720S GT3 EVO</option>
                   <option value="/assets/models/fordmustanggt3-v2.glb?v=34">★ HD · Ford Mustang GT3</option>
                   <option value="/assets/models/corvettec8gt3.glb?v=34">★ HD · Corvette Z06 GT3.R</option>
                   <option value="/assets/models/gtp-prototype.glb?v=34">★ HD · Aston Martin Valkyrie (GTP)</option>
-                  <option value="/assets/models/formula-v2.glb?v=34">★ HD · Fórmula 1 / Monoplaza</option>
+                  <option data-i18n="skn.t7hyhk" value="/assets/models/formula-v2.glb?v=34">★ HD · Fórmula 1 / Monoplaza</option>
                 </select>
               </div>
             </details>
@@ -489,7 +489,7 @@ const skinsSeoSchema = {
             <span id="skGtFallbackText">Vista GT multi-ángulo calibrada activa · Sube un .GLB con UV reales para activar 3D en este coche.</span>
             <label for="skObjInput" class="sk-btn sk-btn-primary sk-btn-sm" style="cursor:pointer;flex-shrink:0;">Subir .GLB</label>
           </div>
-          <div id="skGlDropBanner" class="sk-hidden" style="position:absolute;inset:12px;z-index:30;pointer-events:none;display:flex;align-items:center;justify-content:center;border:2px dashed #00e699;border-radius:12px;background:rgba(9,13,20,0.86);color:#ecfdf5;font-size:13px;font-weight:800;letter-spacing:0.02em;box-shadow:0 16px 40px rgba(0,0,0,0.6);">
+          <div data-i18n="skn.iz1c5c" id="skGlDropBanner" class="sk-hidden" style="position:absolute;inset:12px;z-index:30;pointer-events:none;display:flex;align-items:center;justify-content:center;border:2px dashed #00e699;border-radius:12px;background:rgba(9,13,20,0.86);color:#ecfdf5;font-size:13px;font-weight:800;letter-spacing:0.02em;box-shadow:0 16px 40px rgba(0,0,0,0.6);">
             Suelta aquí tu modelo .GLB / .GLTF · Se guardará en local (IndexedDB) para este coche
           </div>
           <canvas id="skShowroomCanvas" class="sk-hidden" width="1024" height="640" style="width:100%;max-width:960px;height:auto;border-radius:10px;border:1px solid rgba(255,255,255,0.08);box-shadow:0 20px 54px rgba(0,0,0,0.65);"></canvas>
@@ -501,7 +501,7 @@ const skinsSeoSchema = {
             <div id="skGlBenchCard" class="sk-gl-pbr-bar sk-hidden" style="justify-content:space-between;border-color:rgba(0,230,153,0.4);">
               <span id="skGlBenchText" style="font-family:monospace;font-size:10.5px;color:#e2e8f0;">Preparando diagnóstico…</span>
               <div class="sk-row" style="gap:4px;">
-                <button type="button" id="skGlBenchCopyBtn" class="sk-btn sk-btn-sm sk-btn-primary sk-hidden">Copiar resultado</button>
+                <button data-i18n="skn.t6m5qu" type="button" id="skGlBenchCopyBtn" class="sk-btn sk-btn-sm sk-btn-primary sk-hidden">Copiar resultado</button>
                 <button type="button" id="skGlBenchCloseBtn" class="sk-btn sk-btn-sm">✕</button>
               </div>
             </div>
@@ -517,7 +517,7 @@ const skinsSeoSchema = {
 
       <!-- RIGHT COLUMN (294px): Unified 4-Step Workflow (1. Pintura -> 2. Acabado -> 3. Logos -> 4. Exportar) -->
       <aside class="sk-inspector">
-        <div class="sk-tabs" role="tablist" aria-label="4 secciones principales del editor">
+        <div data-i18n-aria="skn.p1107f" class="sk-tabs" role="tablist" aria-label="4 secciones principales del editor">
           <button type="button" class="sk-tab is-active" data-right-tab="design">
             <svg class="sk-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16c3.3 0 6-2.7 6-6 0-4.9-4.5-8.6-10-8.6z"/></svg>
             Pintura
@@ -539,7 +539,7 @@ const skinsSeoSchema = {
         <!-- STEP 1: PINTURA Y PATRONES (Muntrume AI integrated + Single 116+ Pattern Selector + Palettes) -->
         <div id="skTab-design" class="sk-card">
           <h2 class="sk-card-title">
-            <span>1 · Pintura y Patrones</span>
+            <span data-i18n="skn.zg8uet">1 · Pintura y Patrones</span>
             <button type="button" id="skOpenAiTabBtn" class="sk-btn sk-btn-sm" style="padding:2px 7px;font-size:10px;border-color:rgba(0,230,153,0.4);color:#6ee7b7;">✦ Muntrume AI</button>
           </h2>
 
@@ -558,17 +558,17 @@ const skinsSeoSchema = {
               <div class="sk-finish-grid">
                 <button type="button" class="sk-btn sk-btn-sm" data-ai-quick="Cyberpunk neón magenta y cian con curvas dinámicas y trama técnica sobre negro carbono">Cyberpunk</button>
                 <button type="button" class="sk-btn sk-btn-sm" data-ai-quick="Clásico Gulf azul celeste y naranja con franja central limpia y pinstripes blancos">Gulf</button>
-                <button type="button" class="sk-btn sk-btn-sm" data-ai-quick="Endurance oscuro carbono stealth con polígonos aerodinámicos y acento verde esmeralda">Carbono</button>
+                <button data-i18n="skn.5hlv7t" type="button" class="sk-btn sk-btn-sm" data-ai-quick="Endurance oscuro carbono stealth con polígonos aerodinámicos y acento verde esmeralda">Carbono</button>
                 <button type="button" class="sk-btn sk-btn-sm" data-ai-quick="Drift japonés JDM agresivo con rayos, salpicaduras rojas y degradado blanco perla">Drift JDM</button>
-                <button type="button" class="sk-btn sk-btn-sm" data-ai-quick="Prototipo oficial de fábrica minimalista metálico plateado con franjas asimétricas">Fábrica</button>
+                <button data-i18n="skn.a1khsd" type="button" class="sk-btn sk-btn-sm" data-ai-quick="Prototipo oficial de fábrica minimalista metálico plateado con franjas asimétricas">Fábrica</button>
                 <button type="button" class="sk-btn sk-btn-sm" data-ai-quick="Retro años 80 vaporwave dorado y púrpura con líneas geométricas y acabado satinado">Retro 80s</button>
               </div>
               <textarea id="skGeminiPrompt" class="sk-textarea" style="min-height:52px;" placeholder="Describe cualquier livery libre (curvas, cortes aero, carbono, colores)..."></textarea>
               <div class="sk-row" style="gap:5px;">
-                <button type="button" id="skVectorFreeBtn" class="sk-btn sk-btn-primary sk-btn-sm" style="flex:1;">⚡ Vector Libre</button>
-                <button type="button" id="skVectorRerollBtn" class="sk-btn sk-btn-sm" title="Nueva variación">↻</button>
+                <button data-i18n="skn.ehyvk7" type="button" id="skVectorFreeBtn" class="sk-btn sk-btn-primary sk-btn-sm" style="flex:1;">⚡ Vector Libre</button>
+                <button data-i18n-title="skn.1m0vdlw" type="button" id="skVectorRerollBtn" class="sk-btn sk-btn-sm" title="Nueva variación">↻</button>
                 <button type="button" id="skGeminiDesignBtn" class="sk-btn sk-btn-sm" title="Generar con IA">✦ IA</button>
-                <button type="button" id="skVectorClearBtn" class="sk-btn sk-btn-sm sk-btn-danger" title="Quitar capa vectorial">✕</button>
+                <button data-i18n-title="skn.uqx7y1" type="button" id="skVectorClearBtn" class="sk-btn sk-btn-sm sk-btn-danger" title="Quitar capa vectorial">✕</button>
               </div>
               <div id="skGeminiOutput"></div>
             </div>
@@ -608,50 +608,50 @@ const skinsSeoSchema = {
             <option value="iracing-apex-04">#30</option>
             <option value="rear-fade">#31</option>
             <option value="carbon-hood-roof">#32</option>
-            <option value="pearl-shift">Perlado</option>
-            <option value="carbon-exposed">Carbono</option>
-            <option value="forged-carbon">Forjado</option>
-            <option value="brushed-metal">Titanio</option>
+            <option data-i18n="skn.1mckng" value="pearl-shift">Perlado</option>
+            <option data-i18n="skn.5hlv7t" value="carbon-exposed">Carbono</option>
+            <option data-i18n="skn.7lkv4a" value="forged-carbon">Forjado</option>
+            <option data-i18n="skn.in8zbx" value="brushed-metal">Titanio</option>
             <option value="dazzle-test">Dazzle</option>
-            <option value="freeform">Libre</option>
+            <option data-i18n="skn.3rue5v" value="freeform">Libre</option>
           </select>
 
           <!-- Unified 124+ Real Motorsport Pattern Selector -->
           <div>
             <div class="sk-row" style="justify-content:space-between;margin-bottom:4px;gap:4px;flex-wrap:wrap;">
               <span id="skPat116CountLabel" style="font-size:9.5px;font-weight:800;color:var(--sk-muted);text-transform:uppercase;letter-spacing:0.05em;">152+ Patrones Reales</span>
-              <div class="sk-seg" role="group" aria-label="Filtrar familia de patrones" style="padding:1px;flex-wrap:wrap;">
-                <button type="button" data-pat-cat="all" class="is-active" style="padding:1px 4px;font-size:8.5px;">Todos</button>
+              <div data-i18n-aria="skn.2xfgkh" class="sk-seg" role="group" aria-label="Filtrar familia de patrones" style="padding:1px;flex-wrap:wrap;">
+                <button data-i18n="skn.3xmeni" type="button" data-pat-cat="all" class="is-active" style="padding:1px 4px;font-size:8.5px;">Todos</button>
                 <button type="button" data-pat-cat="gtwc" style="padding:1px 4px;font-size:8.5px;" title="GT World Challenge / SRO Sprint">GT3</button>
                 <button type="button" data-pat-cat="imsa" style="padding:1px 4px;font-size:8.5px;" title="IMSA WeatherTech GTD / GTP">IMSA</button>
                 <button type="button" data-pat-cat="wec" style="padding:1px 4px;font-size:8.5px;" title="FIA WEC / 24H Le Mans">WEC</button>
-                <button type="button" data-pat-cat="touring" style="padding:1px 4px;font-size:8.5px;" title="Turismos TCR, Supercars, BTCC, Copa">Turismos</button>
-                <button type="button" data-pat-cat="formula" style="padding:1px 4px;font-size:8.5px;" title="Fórmulas SF23, SFL, F4, IndyCar, F1">Fórmulas</button>
-                <button type="button" data-pat-cat="sim" style="padding:1px 4px;font-size:8.5px;" title="Esquemas predeterminados del simulador (placas respetadas)">Sim</button>
-                <button type="button" data-pat-cat="classic" style="padding:1px 4px;font-size:8.5px;" title="Clásicos, Retro y Técnicos">Clásicos</button>
-                <button type="button" data-pat-cat="favs" style="padding:1px 4px;font-size:8.5px;" title="Mis Recetas, Locales y Favoritos (IndexedDB)">Mis Recetas</button>
+                <button data-i18n="skn.i3x3fv" data-i18n-title="skn.1b0wmsv" type="button" data-pat-cat="touring" style="padding:1px 4px;font-size:8.5px;" title="Turismos TCR, Supercars, BTCC, Copa">Turismos</button>
+                <button data-i18n="skn.fuikgi" data-i18n-title="skn.11hl868" type="button" data-pat-cat="formula" style="padding:1px 4px;font-size:8.5px;" title="Fórmulas SF23, SFL, F4, IndyCar, F1">Fórmulas</button>
+                <button data-i18n-title="skn.19thuqt" type="button" data-pat-cat="sim" style="padding:1px 4px;font-size:8.5px;" title="Esquemas predeterminados del simulador (placas respetadas)">Sim</button>
+                <button data-i18n="skn.1q2j6gm" data-i18n-title="skn.52tgyr" type="button" data-pat-cat="classic" style="padding:1px 4px;font-size:8.5px;" title="Clásicos, Retro y Técnicos">Clásicos</button>
+                <button data-i18n="skn.b0wz91" data-i18n-title="skn.ek8102" type="button" data-pat-cat="favs" style="padding:1px 4px;font-size:8.5px;" title="Mis Recetas, Locales y Favoritos (IndexedDB)">Mis Recetas</button>
               </div>
             </div>
             <div class="sk-row" style="gap:4px;margin-bottom:5px;align-items:center;">
-              <input id="skPatternSearchInput" type="search" class="sk-input" placeholder="Buscar entre 152+ diseños..." style="flex:1;padding:4px 7px;font-size:10.5px;" />
-              <div id="skPatSortBar" class="sk-seg" role="group" aria-label="Ordenar patrones" style="padding:1px;flex-shrink:0;">
-                <button type="button" data-pat-sort="all" class="is-active" style="padding:2px 5px;font-size:8.5px;" title="Ver todos los diseños sin ocultar ninguno">Todos</button>
-                <button type="button" data-pat-sort="best" style="padding:2px 5px;font-size:8.5px;" title="Aislar diseños detectados como Mejores (calidad estructural + ★ favoritos)">★ Mejores</button>
-                <button type="button" data-pat-sort="popular" style="padding:2px 5px;font-size:8.5px;" title="Ordenar por patrón de popularidad local (usos, exportaciones y recurrencia)">🔥 Pop.</button>
-                <button type="button" data-pat-sort="recent" style="padding:2px 5px;font-size:8.5px;" title="Ordenar por usados o creados más recientemente">🕒 Rec.</button>
+              <input data-i18n-placeholder="skn.1xr6q88" id="skPatternSearchInput" type="search" class="sk-input" placeholder="Buscar entre 152+ diseños..." style="flex:1;padding:4px 7px;font-size:10.5px;" />
+              <div data-i18n-aria="skn.ftwnuk" id="skPatSortBar" class="sk-seg" role="group" aria-label="Ordenar patrones" style="padding:1px;flex-shrink:0;">
+                <button data-i18n="skn.3xmeni" data-i18n-title="skn.1vdj283" type="button" data-pat-sort="all" class="is-active" style="padding:2px 5px;font-size:8.5px;" title="Ver todos los diseños sin ocultar ninguno">Todos</button>
+                <button data-i18n="skn.nciy4f" data-i18n-title="skn.31mzne" type="button" data-pat-sort="best" style="padding:2px 5px;font-size:8.5px;" title="Aislar diseños detectados como Mejores (calidad estructural + ★ favoritos)">★ Mejores</button>
+                <button data-i18n-title="skn.npi88p" type="button" data-pat-sort="popular" style="padding:2px 5px;font-size:8.5px;" title="Ordenar por patrón de popularidad local (usos, exportaciones y recurrencia)">🔥 Pop.</button>
+                <button data-i18n-title="skn.1kl5d55" type="button" data-pat-sort="recent" style="padding:2px 5px;font-size:8.5px;" title="Ordenar por usados o creados más recientemente">🕒 Rec.</button>
               </div>
             </div>
             <div id="skPatternGallery" class="sk-pattern-gallery" style="max-height:196px;overflow-y:auto;padding-right:2px;"></div>
             <div class="sk-row" style="gap:4px;margin-top:5px;flex-wrap:wrap;">
               <button type="button" id="skPatFavBtn" class="sk-btn sk-btn-sm" style="padding:2px 6px;font-size:9.5px;" title="Guardar/quitar patrón actual en Favoritos (IndexedDB)">★ Fav</button>
-              <button type="button" id="skPatCloneBtn" class="sk-btn sk-btn-sm" style="padding:2px 6px;font-size:9.5px;" title="Clonar receta actual en tu biblioteca local">Clonar</button>
-              <button type="button" id="skPatMutateBtn" class="sk-btn sk-btn-sm" style="padding:2px 6px;font-size:9.5px;" title="Mutar ángulos, cortes y pinstripes para crear una nueva receta real">Mutar ↻</button>
-              <button type="button" id="skPatAnalyzeFolderBtn" class="sk-btn sk-btn-sm sk-btn-primary" style="padding:2px 6px;font-size:9.5px;" title="Escanea en local tu carpeta de .tga / .png / .psd para generar recetas vectoriales originales (sin copiar archivos)">Analizar Carpeta</button>
+              <button data-i18n="skn.1bqfu4k" data-i18n-title="skn.6wtfon" type="button" id="skPatCloneBtn" class="sk-btn sk-btn-sm" style="padding:2px 6px;font-size:9.5px;" title="Clonar receta actual en tu biblioteca local">Clonar</button>
+              <button data-i18n="skn.iyqio9" data-i18n-title="skn.f42yrd" type="button" id="skPatMutateBtn" class="sk-btn sk-btn-sm" style="padding:2px 6px;font-size:9.5px;" title="Mutar ángulos, cortes y pinstripes para crear una nueva receta real">Mutar ↻</button>
+              <button data-i18n="skn.149ks6v" data-i18n-title="skn.111kwtm" type="button" id="skPatAnalyzeFolderBtn" class="sk-btn sk-btn-sm sk-btn-primary" style="padding:2px 6px;font-size:9.5px;" title="Escanea en local tu carpeta de .tga / .png / .psd para generar recetas vectoriales originales (sin copiar archivos)">Analizar Carpeta</button>
               <input id="skPatAnalyzeInput" type="file" multiple accept=".tga,.png,.psd,.webp,.jpg,.jpeg" class="sk-hidden" {...({ webkitdirectory: "" } as Record<string, string>)} />
-              <button type="button" id="skLoadRealPaintBtn" class="sk-btn sk-btn-sm" style="padding:2px 6px;font-size:9.5px;" title="Carga y previsualiza en 1:1 tus archivos reales de Documents\iRacing\paint (car_*.tga, car_spec_*.tga, car_num_*.tga, car_decal_*.tga)">Cargar .TGA Real</button>
+              <button data-i18n="skn.1wrr1r7" data-i18n-title="skn.a3hhhz" type="button" id="skLoadRealPaintBtn" class="sk-btn sk-btn-sm" style="padding:2px 6px;font-size:9.5px;" title="Carga y previsualiza en 1:1 tus archivos reales de Documents\iRacing\paint (car_*.tga, car_spec_*.tga, car_num_*.tga, car_decal_*.tga)">Cargar .TGA Real</button>
               <input id="skLoadRealPaintInput" type="file" multiple accept=".tga,.png,.webp,.jpg,.jpeg" class="sk-hidden" />
-              <button type="button" id="skPatExportJsonBtn" class="sk-btn sk-btn-sm" style="padding:2px 6px;font-size:9.5px;" title="Exportar tus recetas personalizadas y favoritos en un paquete .JSON local">Export JSON</button>
-              <label class="sk-btn sk-btn-sm" style="padding:2px 6px;font-size:9.5px;cursor:pointer;" title="Importar paquete .JSON de patrones reales de nueva temporada">
+              <button data-i18n-title="skn.1u48zxt" type="button" id="skPatExportJsonBtn" class="sk-btn sk-btn-sm" style="padding:2px 6px;font-size:9.5px;" title="Exportar tus recetas personalizadas y favoritos en un paquete .JSON local">Export JSON</button>
+              <label data-i18n-title="skn.ze4m12" class="sk-btn sk-btn-sm" style="padding:2px 6px;font-size:9.5px;cursor:pointer;" title="Importar paquete .JSON de patrones reales de nueva temporada">
                 Import JSON
                 <input id="skPatImportJsonInput" type="file" accept=".json,application/json" class="sk-hidden" />
               </label>
@@ -661,8 +661,8 @@ const skinsSeoSchema = {
           <!-- Visual Reference Liveries Gallery for Active Car -->
           <div>
             <div class="sk-row" style="justify-content:space-between;margin-bottom:4px;">
-              <span style="font-size:9.5px;font-weight:800;color:var(--sk-muted);text-transform:uppercase;letter-spacing:0.06em;">Liveries de referencia del coche</span>
-              <button type="button" id="skAutoRealLiveryBtn" class="sk-btn sk-btn-sm" style="padding:1px 6px;font-size:9.5px;">Siguiente ↻</button>
+              <span data-i18n="skn.1qgibng" style="font-size:9.5px;font-weight:800;color:var(--sk-muted);text-transform:uppercase;letter-spacing:0.06em;">Liveries de referencia del coche</span>
+              <button data-i18n="skn.d3q0y5" type="button" id="skAutoRealLiveryBtn" class="sk-btn sk-btn-sm" style="padding:1px 6px;font-size:9.5px;">Siguiente ↻</button>
             </div>
             <div id="skCarRealLiveriesGrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;max-height:150px;overflow-y:auto;padding-right:2px;"></div>
             <select id="skRealLiverySelect" class="sk-select sk-hidden" aria-label="Liveries de referencia del coche"></select>
@@ -670,57 +670,57 @@ const skinsSeoSchema = {
 
           <div id="skPsdPatternsBox" class="sk-psd-patterns sk-hidden">
             <div class="sk-row" style="justify-content:space-between;">
-              <span style="font-size:10px;font-weight:800;color:var(--sk-accent);">PATRONES .PSD</span>
-              <button type="button" id="skPsdPatternClear" class="sk-btn sk-btn-sm">Quitar</button>
+              <span data-i18n="skn.b55886" style="font-size:10px;font-weight:800;color:var(--sk-accent);">PATRONES .PSD</span>
+              <button data-i18n="skn.1kyvf8b" type="button" id="skPsdPatternClear" class="sk-btn sk-btn-sm">Quitar</button>
             </div>
             <select id="skPsdPatternSelect" class="sk-select" style="margin-top:4px;"></select>
           </div>
 
           <!-- Predefined Muntrume Team Palettes (1-click, primary workflow) -->
           <div>
-            <span style="display:block;font-size:9.5px;font-weight:800;color:var(--sk-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;">Paletas del Equipo Muntrume</span>
+            <span data-i18n="skn.14snfn8" style="display:block;font-size:9.5px;font-weight:800;color:var(--sk-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;">Paletas del Equipo Muntrume</span>
             <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;">
-              <button type="button" class="sk-pal-chip" data-quick-pal="#0f1722,#1a2c3a,#00e699,#f8fafc" title="Grafito Esmeralda Oficial MMT"><span class="sk-pal-dots"><i style="background:#0f1722"></i><i style="background:#00e699"></i></span>MMT Oficial</button>
-              <button type="button" class="sk-pal-chip" data-quick-pal="#0e8f48,#f8fafc,#0b0f14,#00e699" title="Verde Racing + Blanco Clásico MMT"><span class="sk-pal-dots"><i style="background:#0e8f48"></i><i style="background:#f8fafc"></i></span>MMT Clásico</button>
-              <button type="button" class="sk-pal-chip" data-quick-pal="#090d14,#131c28,#00ff9d,#ffffff" title="Carbono 24H + Neón Esmeralda"><span class="sk-pal-dots"><i style="background:#090d14"></i><i style="background:#00ff9d"></i></span>MMT Carbono</button>
-              <button type="button" class="sk-pal-chip" data-quick-pal="#f1f5f9,#0f172a,#00e699,#090b0f" title="Blanco Glaciar Sprint MMT"><span class="sk-pal-dots"><i style="background:#f1f5f9"></i><i style="background:#0f172a"></i></span>MMT Sprint</button>
-              <button type="button" class="sk-pal-chip" data-quick-pal="#0b0d12,#1b1f2a,#f59e0b,#ffffff" title="Negro + Oro Motorsport (GT4)"><span class="sk-pal-dots"><i style="background:#0b0d12"></i><i style="background:#f59e0b"></i></span>MMT Gold</button>
-              <button type="button" class="sk-pal-chip" data-quick-pal="#0a192f,#172a45,#00e699,#e2e8f0" title="Azul Noche Endurance MMT"><span class="sk-pal-dots"><i style="background:#0a192f"></i><i style="background:#00e699"></i></span>MMT Navy</button>
+              <button data-i18n-title="skn.dqxpok" type="button" class="sk-pal-chip" data-quick-pal="#0f1722,#1a2c3a,#00e699,#f8fafc" title="Grafito Esmeralda Oficial MMT"><span class="sk-pal-dots"><i style="background:#0f1722"></i><i style="background:#00e699"></i></span>MMT Oficial</button>
+              <button data-i18n-title="skn.fqyp2t" type="button" class="sk-pal-chip" data-quick-pal="#0e8f48,#f8fafc,#0b0f14,#00e699" title="Verde Racing + Blanco Clásico MMT"><span class="sk-pal-dots"><i style="background:#0e8f48"></i><i style="background:#f8fafc"></i></span>MMT Clásico</button>
+              <button data-i18n-title="skn.1x3ekqs" type="button" class="sk-pal-chip" data-quick-pal="#090d14,#131c28,#00ff9d,#ffffff" title="Carbono 24H + Neón Esmeralda"><span class="sk-pal-dots"><i style="background:#090d14"></i><i style="background:#00ff9d"></i></span>MMT Carbono</button>
+              <button data-i18n-title="skn.ffhg51" type="button" class="sk-pal-chip" data-quick-pal="#f1f5f9,#0f172a,#00e699,#090b0f" title="Blanco Glaciar Sprint MMT"><span class="sk-pal-dots"><i style="background:#f1f5f9"></i><i style="background:#0f172a"></i></span>MMT Sprint</button>
+              <button data-i18n-title="skn.9nya78" type="button" class="sk-pal-chip" data-quick-pal="#0b0d12,#1b1f2a,#f59e0b,#ffffff" title="Negro + Oro Motorsport (GT4)"><span class="sk-pal-dots"><i style="background:#0b0d12"></i><i style="background:#f59e0b"></i></span>MMT Gold</button>
+              <button data-i18n-title="skn.1qwc74h" type="button" class="sk-pal-chip" data-quick-pal="#0a192f,#172a45,#00e699,#e2e8f0" title="Azul Noche Endurance MMT"><span class="sk-pal-dots"><i style="background:#0a192f"></i><i style="background:#00e699"></i></span>MMT Navy</button>
             </div>
           </div>
 
           <!-- Motorsport Most-Used Color Dictionary (click any swatch to apply to active channel) -->
           <div>
             <div class="sk-row" style="justify-content:space-between;margin-bottom:4px;">
-              <span style="font-size:9.5px;font-weight:800;color:var(--sk-muted);text-transform:uppercase;letter-spacing:0.06em;">Colores predeterminados</span>
-              <div class="sk-seg" role="group" aria-label="Canal de color destino" style="padding:1px;">
+              <span data-i18n="skn.1nkb336" style="font-size:9.5px;font-weight:800;color:var(--sk-muted);text-transform:uppercase;letter-spacing:0.06em;">Colores predeterminados</span>
+              <div data-i18n-aria="skn.10s1eoy" class="sk-seg" role="group" aria-label="Canal de color destino" style="padding:1px;">
                 <button type="button" data-dict-target="primary" class="is-active" style="padding:1px 5px;font-size:9px;">1º</button>
                 <button type="button" data-dict-target="secondary" style="padding:1px 5px;font-size:9px;">2º</button>
-                <button type="button" data-dict-target="accent" style="padding:1px 5px;font-size:9px;">Ac.</button>
+                <button data-i18n="skn.376btj" type="button" data-dict-target="accent" style="padding:1px 5px;font-size:9px;">Ac.</button>
                 <button type="button" data-dict-target="detail" style="padding:1px 5px;font-size:9px;">Det.</button>
               </div>
             </div>
             <div id="skColorDictionaryGrid" style="display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;">
-              <button type="button" data-dict-color="#00e699" title="Muntrume Esmeralda (#00e699)" style="height:22px;border-radius:4px;border:1px solid rgba(255,255,255,0.22);background:#00e699;cursor:pointer;"></button>
-              <button type="button" data-dict-color="#0e8f48" title="Verde Muntrume Racing (#0e8f48)" style="height:22px;border-radius:4px;border:1px solid rgba(255,255,255,0.22);background:#0e8f48;cursor:pointer;"></button>
+              <button data-i18n-title="skn.1lvepd" type="button" data-dict-color="#00e699" title="Muntrume Esmeralda (#00e699)" style="height:22px;border-radius:4px;border:1px solid rgba(255,255,255,0.22);background:#00e699;cursor:pointer;"></button>
+              <button data-i18n-title="skn.1drkyjj" type="button" data-dict-color="#0e8f48" title="Verde Muntrume Racing (#0e8f48)" style="height:22px;border-radius:4px;border:1px solid rgba(255,255,255,0.22);background:#0e8f48;cursor:pointer;"></button>
               <button type="button" data-dict-color="#004225" title="British Racing Green (#004225)" style="height:22px;border-radius:4px;border:1px solid rgba(255,255,255,0.22);background:#004225;cursor:pointer;"></button>
-              <button type="button" data-dict-color="#76ff03" title="Verde Lima Manthey (#76ff03)" style="height:22px;border-radius:4px;border:1px solid rgba(255,255,255,0.22);background:#76ff03;cursor:pointer;"></button>
-              <button type="button" data-dict-color="#00d2be" title="Cian Petronas (#00d2be)" style="height:22px;border-radius:4px;border:1px solid rgba(255,255,255,0.22);background:#00d2be;cursor:pointer;"></button>
-              <button type="button" data-dict-color="#6cb4ee" title="Azul Gulf (#6cb4ee)" style="height:22px;border-radius:4px;border:1px solid rgba(255,255,255,0.22);background:#6cb4ee;cursor:pointer;"></button>
-              <button type="button" data-dict-color="#0066b1" title="Azul BMW M (#0066b1)" style="height:22px;border-radius:4px;border:1px solid rgba(255,255,255,0.22);background:#0066b1;cursor:pointer;"></button>
-              <button type="button" data-dict-color="#0b2545" title="Azul Endurance Navy (#0b2545)" style="height:22px;border-radius:4px;border:1px solid rgba(255,255,255,0.22);background:#0b2545;cursor:pointer;"></button>
-              <button type="button" data-dict-color="#6d28d9" title="Púrpura Nocturno (#6d28d9)" style="height:22px;border-radius:4px;border:1px solid rgba(255,255,255,0.22);background:#6d28d9;cursor:pointer;"></button>
+              <button data-i18n-title="skn.os5b5w" type="button" data-dict-color="#76ff03" title="Verde Lima Manthey (#76ff03)" style="height:22px;border-radius:4px;border:1px solid rgba(255,255,255,0.22);background:#76ff03;cursor:pointer;"></button>
+              <button data-i18n-title="skn.1s5hwl9" type="button" data-dict-color="#00d2be" title="Cian Petronas (#00d2be)" style="height:22px;border-radius:4px;border:1px solid rgba(255,255,255,0.22);background:#00d2be;cursor:pointer;"></button>
+              <button data-i18n-title="skn.1sw6y9o" type="button" data-dict-color="#6cb4ee" title="Azul Gulf (#6cb4ee)" style="height:22px;border-radius:4px;border:1px solid rgba(255,255,255,0.22);background:#6cb4ee;cursor:pointer;"></button>
+              <button data-i18n-title="skn.54638n" type="button" data-dict-color="#0066b1" title="Azul BMW M (#0066b1)" style="height:22px;border-radius:4px;border:1px solid rgba(255,255,255,0.22);background:#0066b1;cursor:pointer;"></button>
+              <button data-i18n-title="skn.uo5ydm" type="button" data-dict-color="#0b2545" title="Azul Endurance Navy (#0b2545)" style="height:22px;border-radius:4px;border:1px solid rgba(255,255,255,0.22);background:#0b2545;cursor:pointer;"></button>
+              <button data-i18n-title="skn.chnfmu" type="button" data-dict-color="#6d28d9" title="Púrpura Nocturno (#6d28d9)" style="height:22px;border-radius:4px;border:1px solid rgba(255,255,255,0.22);background:#6d28d9;cursor:pointer;"></button>
               <button type="button" data-dict-color="#e11d48" title="Magenta Racing (#e11d48)" style="height:22px;border-radius:4px;border:1px solid rgba(255,255,255,0.22);background:#e11d48;cursor:pointer;"></button>
               <button type="button" data-dict-color="#d40000" title="Rosso Corsa (#d40000)" style="height:22px;border-radius:4px;border:1px solid rgba(255,255,255,0.22);background:#d40000;cursor:pointer;"></button>
-              <button type="button" data-dict-color="#991b1b" title="Rojo Carmesí (#991b1b)" style="height:22px;border-radius:4px;border:1px solid rgba(255,255,255,0.22);background:#991b1b;cursor:pointer;"></button>
-              <button type="button" data-dict-color="#ff8000" title="Naranja Papaya McLaren (#ff8000)" style="height:22px;border-radius:4px;border:1px solid rgba(255,255,255,0.22);background:#ff8000;cursor:pointer;"></button>
-              <button type="button" data-dict-color="#ffd000" title="Amarillo Módena (#ffd000)" style="height:22px;border-radius:4px;border:1px solid rgba(255,255,255,0.22);background:#ffd000;cursor:pointer;"></button>
-              <button type="button" data-dict-color="#d4af37" title="Oro Motorsport (#d4af37)" style="height:22px;border-radius:4px;border:1px solid rgba(255,255,255,0.22);background:#d4af37;cursor:pointer;"></button>
-              <button type="button" data-dict-color="#f8fafc" title="Blanco Glaciar (#f8fafc)" style="height:22px;border-radius:4px;border:1px solid rgba(255,255,255,0.35);background:#f8fafc;cursor:pointer;"></button>
-              <button type="button" data-dict-color="#c0c7d1" title="Plata Flecha AMG (#c0c7d1)" style="height:22px;border-radius:4px;border:1px solid rgba(255,255,255,0.22);background:#c0c7d1;cursor:pointer;"></button>
-              <button type="button" data-dict-color="#6b7280" title="Gris Nardo (#6b7280)" style="height:22px;border-radius:4px;border:1px solid rgba(255,255,255,0.22);background:#6b7280;cursor:pointer;"></button>
-              <button type="button" data-dict-color="#1e293b" title="Grafito Mate (#1e293b)" style="height:22px;border-radius:4px;border:1px solid rgba(255,255,255,0.22);background:#1e293b;cursor:pointer;"></button>
-              <button type="button" data-dict-color="#090d14" title="Negro Carbono (#090d14)" style="height:22px;border-radius:4px;border:1px solid rgba(255,255,255,0.3);background:#090d14;cursor:pointer;"></button>
+              <button data-i18n-title="skn.16wso5v" type="button" data-dict-color="#991b1b" title="Rojo Carmesí (#991b1b)" style="height:22px;border-radius:4px;border:1px solid rgba(255,255,255,0.22);background:#991b1b;cursor:pointer;"></button>
+              <button data-i18n-title="skn.11xoc2u" type="button" data-dict-color="#ff8000" title="Naranja Papaya McLaren (#ff8000)" style="height:22px;border-radius:4px;border:1px solid rgba(255,255,255,0.22);background:#ff8000;cursor:pointer;"></button>
+              <button data-i18n-title="skn.qrhyzm" type="button" data-dict-color="#ffd000" title="Amarillo Módena (#ffd000)" style="height:22px;border-radius:4px;border:1px solid rgba(255,255,255,0.22);background:#ffd000;cursor:pointer;"></button>
+              <button data-i18n-title="skn.1k086hn" type="button" data-dict-color="#d4af37" title="Oro Motorsport (#d4af37)" style="height:22px;border-radius:4px;border:1px solid rgba(255,255,255,0.22);background:#d4af37;cursor:pointer;"></button>
+              <button data-i18n-title="skn.e8mhah" type="button" data-dict-color="#f8fafc" title="Blanco Glaciar (#f8fafc)" style="height:22px;border-radius:4px;border:1px solid rgba(255,255,255,0.35);background:#f8fafc;cursor:pointer;"></button>
+              <button data-i18n-title="skn.1npxflx" type="button" data-dict-color="#c0c7d1" title="Plata Flecha AMG (#c0c7d1)" style="height:22px;border-radius:4px;border:1px solid rgba(255,255,255,0.22);background:#c0c7d1;cursor:pointer;"></button>
+              <button data-i18n-title="skn.1lt6tt7" type="button" data-dict-color="#6b7280" title="Gris Nardo (#6b7280)" style="height:22px;border-radius:4px;border:1px solid rgba(255,255,255,0.22);background:#6b7280;cursor:pointer;"></button>
+              <button data-i18n-title="skn.kmx89u" type="button" data-dict-color="#1e293b" title="Grafito Mate (#1e293b)" style="height:22px;border-radius:4px;border:1px solid rgba(255,255,255,0.22);background:#1e293b;cursor:pointer;"></button>
+              <button data-i18n-title="skn.735tve" type="button" data-dict-color="#090d14" title="Negro Carbono (#090d14)" style="height:22px;border-radius:4px;border:1px solid rgba(255,255,255,0.3);background:#090d14;cursor:pointer;"></button>
             </div>
           </div>
 
@@ -730,30 +730,30 @@ const skinsSeoSchema = {
             <div class="sk-grid-2" style="margin-top:4px;">
               <label class="sk-color-item"><span>Primario</span><input id="skColorPrimary" type="color" /></label>
               <label class="sk-color-item"><span>Secundario</span><input id="skColorSecondary" type="color" /></label>
-              <label class="sk-color-item"><span>Acento MMT</span><input id="skColorAccent" type="color" /></label>
+              <label class="sk-color-item"><span data-i18n="skn.1aqzybx">Acento MMT</span><input id="skColorAccent" type="color" /></label>
               <label class="sk-color-item"><span>Detalles</span><input id="skColorDetail" type="color" /></label>
-              <label class="sk-color-item"><span>Dorsal</span><input id="skColorNum" type="color" /></label>
-              <label class="sk-color-item"><span>Fondo Dorsal</span><input id="skColorNumBg" type="color" /></label>
+              <label class="sk-color-item"><span data-i18n="skn.1cfxbre">Dorsal</span><input id="skColorNum" type="color" /></label>
+              <label class="sk-color-item"><span data-i18n="skn.1038r5s">Fondo Dorsal</span><input id="skColorNumBg" type="color" /></label>
             </div>
           </details>
 
           <div class="sk-finish-grid">
-            <button type="button" id="skSwapColorsBtn" class="sk-btn sk-btn-sm" title="Intercambia el color Primario y el Secundario al instante">⇄ 1º ↔ 2º</button>
-            <button type="button" id="skRotateColorsBtn" class="sk-btn sk-btn-sm" title="Rota los 3 colores (1º → 2º → Acento) para probar combinaciones en 1 clic">↻ Rotar</button>
-            <button type="button" id="skMonoColorBtn" class="sk-btn sk-btn-sm" title="Pinta todo el coche en un solo color limpio">Monocolor</button>
+            <button data-i18n-title="skn.1ngwaqp" type="button" id="skSwapColorsBtn" class="sk-btn sk-btn-sm" title="Intercambia el color Primario y el Secundario al instante">⇄ 1º ↔ 2º</button>
+            <button data-i18n="skn.1m07pl4" data-i18n-title="skn.4h2c4c" type="button" id="skRotateColorsBtn" class="sk-btn sk-btn-sm" title="Rota los 3 colores (1º → 2º → Acento) para probar combinaciones en 1 clic">↻ Rotar</button>
+            <button data-i18n="skn.1287jvh" data-i18n-title="skn.a50obq" type="button" id="skMonoColorBtn" class="sk-btn sk-btn-sm" title="Pinta todo el coche en un solo color limpio">Monocolor</button>
           </div>
-          <button type="button" id="skAutoContrastBtn" class="sk-btn sk-btn-sm" style="width:100%;" title="Optimiza automáticamente el contraste de textos, dorsales y logos sobre la pintura base">
+          <button data-i18n="skn.odcud7" data-i18n-title="skn.15ydeer" type="button" id="skAutoContrastBtn" class="sk-btn sk-btn-sm" style="width:100%;" title="Optimiza automáticamente el contraste de textos, dorsales y logos sobre la pintura base">
             ◐ Auto-Mejorar Contraste (0 cuota)
           </button>
 
-          <div class="sk-seg" style="width:100%;" role="group" aria-label="Modo de dorsales">
+          <div data-i18n-aria="skn.1q4d5tm" class="sk-seg" style="width:100%;" role="group" aria-label="Modo de dorsales">
             <button type="button" data-number-mode="sim-stamped" class="is-active" style="flex:1;">Sim-Stamped</button>
-            <button type="button" data-number-mode="custom-number" style="flex:1;">Dorsal Fijo</button>
+            <button data-i18n="skn.iiy7w2" type="button" data-number-mode="custom-number" style="flex:1;">Dorsal Fijo</button>
           </div>
           <p id="skNumberModeHelp" class="sk-hidden"></p>
 
           <div class="sk-row">
-            <select id="skFontSelect" class="sk-select" aria-label="Tipografía dorsales">
+            <select data-i18n-aria="skn.qljpl8" id="skFontSelect" class="sk-select" aria-label="Tipografía dorsales">
               <option value="racing-bold">Racing Bold</option>
               <option value="condensed-gt">GT Condensed</option>
               <option value="mono-tech">Tech Mono</option>
@@ -769,10 +769,10 @@ const skinsSeoSchema = {
                 <button type="button" id="skApplySeedBtn" class="sk-btn sk-btn-sm">Aplicar</button>
               </div>
               <div class="sk-finish-grid">
-                <button type="button" id="skGen1VariantBtn" class="sk-btn sk-btn-sm" title="Nueva variación instantánea (0 cuota)">↻ Variación</button>
-                <button type="button" id="skRandomLiveryBtn" class="sk-btn sk-btn-sm" title="Combinación aleatoria de familia, paleta y acabado">🎲 Aleatorio</button>
-                <button type="button" id="skGen4VariantsBtn" class="sk-btn sk-btn-sm sk-btn-primary" title="Genera 4 variantes clicables">✦ 4 variantes</button>
-                <button type="button" id="skGen10VariantsBtn" class="sk-btn sk-btn-sm" title="Sorpréndeme con 10 propuestas (100 % local)">10 propuestas</button>
+                <button data-i18n="skn.1e80lb4" data-i18n-title="skn.11nmbbr" type="button" id="skGen1VariantBtn" class="sk-btn sk-btn-sm" title="Nueva variación instantánea (0 cuota)">↻ Variación</button>
+                <button data-i18n="skn.1cjfz2r" data-i18n-title="skn.qyp2c0" type="button" id="skRandomLiveryBtn" class="sk-btn sk-btn-sm" title="Combinación aleatoria de familia, paleta y acabado">🎲 Aleatorio</button>
+                <button data-i18n="skn.1q487ho" data-i18n-title="skn.fi8yvu" type="button" id="skGen4VariantsBtn" class="sk-btn sk-btn-sm sk-btn-primary" title="Genera 4 variantes clicables">✦ 4 variantes</button>
+                <button data-i18n="skn.moqu0s" data-i18n-title="skn.54rb2u" type="button" id="skGen10VariantsBtn" class="sk-btn sk-btn-sm" title="Sorpréndeme con 10 propuestas (100 % local)">10 propuestas</button>
               </div>
               <div id="skSeedVariantsGrid" class="sk-seed-grid"></div>
             </div>
@@ -790,13 +790,13 @@ const skinsSeoSchema = {
                 <label class="sk-row" style="font-size:10.5px;cursor:pointer;"><input id="skBrushMirror" type="checkbox" checked /> L/R</label>
               </div>
               <div class="sk-grid-2">
-                <button type="button" id="skBrushUndo" class="sk-btn sk-btn-sm">Deshacer</button>
-                <button type="button" id="skBrushClear" class="sk-btn sk-btn-sm sk-btn-danger">Limpiar</button>
+                <button data-i18n="skn.1crcvlw" type="button" id="skBrushUndo" class="sk-btn sk-btn-sm">Deshacer</button>
+                <button data-i18n="skn.1oqpiur" type="button" id="skBrushClear" class="sk-btn sk-btn-sm sk-btn-danger">Limpiar</button>
               </div>
               <div class="sk-finish-grid">
-                <button type="button" class="sk-btn sk-btn-sm" data-add-shape="stripe">+ Franja</button>
-                <button type="button" class="sk-btn sk-btn-sm" data-add-shape="triangle">+ Triáng.</button>
-                <button type="button" class="sk-btn sk-btn-sm" data-add-shape="circle">+ Círculo</button>
+                <button data-i18n="skn.wmn19e" type="button" class="sk-btn sk-btn-sm" data-add-shape="stripe">+ Franja</button>
+                <button data-i18n="skn.qes3ur" type="button" class="sk-btn sk-btn-sm" data-add-shape="triangle">+ Triáng.</button>
+                <button data-i18n="skn.r5em4l" type="button" class="sk-btn sk-btn-sm" data-add-shape="circle">+ Círculo</button>
               </div>
             </div>
           </details>
@@ -805,15 +805,15 @@ const skinsSeoSchema = {
         <!-- STEP 2: LOGOS E IMSA (Acceso directo a IMSA, Escudería MMT, eToro, ATM Labs y Marcas) -->
         <div id="skTab-decals" class="sk-card sk-hidden">
           <h2 class="sk-card-title">
-            <span>Logos e IMSA</span>
-            <button type="button" id="skClearAllDecalsBtn" class="sk-btn sk-btn-sm sk-btn-danger" style="padding:2px 6px;font-size:10px;">Vaciar</button>
+            <span data-i18n="skn.10y56pk">Logos e IMSA</span>
+            <button data-i18n="skn.1nt47ob" type="button" id="skClearAllDecalsBtn" class="sk-btn sk-btn-sm sk-btn-danger" style="padding:2px 6px;font-size:10px;">Vaciar</button>
           </h2>
 
           <!-- Direct 1-click IMSA & Series Badges (ALWAYS VISIBLE on every car) -->
           <div style="display:flex;flex-direction:column;gap:5px;padding:7px;border:1px solid rgba(0,230,153,0.28);border-radius:8px;background:rgba(0,230,153,0.05);">
             <div class="sk-row" style="justify-content:space-between;">
-              <span style="font-size:10px;font-weight:800;color:var(--sk-accent);text-transform:uppercase;letter-spacing:0.04em;">Insignias IMSA y Series (1 clic)</span>
-              <button type="button" id="skOpenImsaLogosBtn" class="sk-btn sk-btn-sm" style="padding:1px 6px;font-size:9.5px;border-color:rgba(0,230,153,0.45);color:#6ee7b7;" title="Abrir catálogo completo filtrado en IMSA">Catálogo IMSA</button>
+              <span data-i18n="skn.1854d3p" style="font-size:10px;font-weight:800;color:var(--sk-accent);text-transform:uppercase;letter-spacing:0.04em;">Insignias IMSA y Series (1 clic)</span>
+              <button data-i18n="skn.lhh4nt" data-i18n-title="skn.dnauj8" type="button" id="skOpenImsaLogosBtn" class="sk-btn sk-btn-sm" style="padding:1px 6px;font-size:9.5px;border-color:rgba(0,230,153,0.45);color:#6ee7b7;" title="Abrir catálogo completo filtrado en IMSA">Catálogo IMSA</button>
             </div>
             <div id="skSeriesDecals" class="sk-row" style="flex-wrap:wrap;gap:4px;"></div>
           </div>
@@ -826,40 +826,40 @@ const skinsSeoSchema = {
 
           <!-- Direct Brand Logos (Lamborghini, Temerario, Chevrolet, GT3) -->
           <div style="display:flex;flex-direction:column;gap:4px;">
-            <span style="font-size:9.5px;font-weight:800;color:var(--sk-muted);text-transform:uppercase;letter-spacing:0.05em;">Logos de Marca (Coche activo primero)</span>
+            <span data-i18n="skn.ue2fal" style="font-size:9.5px;font-weight:800;color:var(--sk-muted);text-transform:uppercase;letter-spacing:0.05em;">Logos de Marca (Coche activo primero)</span>
             <div id="skBrandDecals" class="sk-row" style="flex-wrap:wrap;gap:4px;max-height:92px;overflow-y:auto;"></div>
           </div>
 
           <!-- Custom Logo & Text Smart Race-Safe Placer -->
           <div style="display:flex;flex-direction:column;gap:5px;padding:7px;border:1px solid var(--sk-border-strong);border-radius:8px;background:rgba(255,255,255,0.025);">
             <div class="sk-row" style="justify-content:space-between;gap:6px;">
-              <span style="font-size:10px;font-weight:800;color:var(--sk-text);text-transform:uppercase;letter-spacing:0.04em;">Mi Logo o Texto (Zona visible · sin solapes)</span>
+              <span data-i18n="skn.1hpoflq" style="font-size:10px;font-weight:800;color:var(--sk-text);text-transform:uppercase;letter-spacing:0.04em;">Mi Logo o Texto (Zona visible · sin solapes)</span>
             </div>
-            <select id="skCustomZoneSelect" class="sk-select" style="font-size:11px;padding:4px 7px;" aria-label="Zona visible del coche en carrera">
-              <option value="auto" selected>Automático (mejor zona visible libre)</option>
-              <option value="hood">Capó (cámara TV / frontal)</option>
-              <option value="sides">Ambos Laterales L/R (esquivando dorsal)</option>
-              <option value="rearWing">Alerón Trasero (vista persecución)</option>
-              <option value="roof">Techo (vista aérea)</option>
-              <option value="frontBumper">Morro / Paragolpes Delantero</option>
+            <select data-i18n-aria="skn.1oh4qqd" id="skCustomZoneSelect" class="sk-select" style="font-size:11px;padding:4px 7px;" aria-label="Zona visible del coche en carrera">
+              <option data-i18n="skn.19cnnq5" value="auto" selected>Automático (mejor zona visible libre)</option>
+              <option data-i18n="skn.w3avld" value="hood">Capó (cámara TV / frontal)</option>
+              <option data-i18n="skn.hl8u46" value="sides">Ambos Laterales L/R (esquivando dorsal)</option>
+              <option data-i18n="skn.19q8oh2" value="rearWing">Alerón Trasero (vista persecución)</option>
+              <option data-i18n="skn.xcr0mq" value="roof">Techo (vista aérea)</option>
+              <option data-i18n="skn.1ts2azz" value="frontBumper">Morro / Paragolpes Delantero</option>
               <option value="rearBumper">Paragolpes Trasero</option>
             </select>
             <div class="sk-row" style="gap:5px;">
-              <input id="skCustomTextInput" type="text" class="sk-input" placeholder="Texto, sponsor o piloto..." style="flex:1;" />
-              <input id="skCustomTextColor" type="color" value="#ffffff" title="Color del texto" style="width:28px;height:28px;border:1px solid var(--sk-border);border-radius:5px;background:transparent;cursor:pointer;padding:1px;" />
-              <button type="button" id="skAddTextDecal" class="sk-btn sk-btn-primary sk-btn-sm">+ Texto</button>
+              <input data-i18n-placeholder="skn.li34rt" id="skCustomTextInput" type="text" class="sk-input" placeholder="Texto, sponsor o piloto..." style="flex:1;" />
+              <input data-i18n-title="skn.9qvn2l" id="skCustomTextColor" type="color" value="#ffffff" title="Color del texto" style="width:28px;height:28px;border:1px solid var(--sk-border);border-radius:5px;background:transparent;cursor:pointer;padding:1px;" />
+              <button data-i18n="skn.ih4fhg" type="button" id="skAddTextDecal" class="sk-btn sk-btn-primary sk-btn-sm">+ Texto</button>
             </div>
             <div class="sk-row" style="gap:5px;">
-              <label class="sk-btn sk-btn-sm" style="flex:1;cursor:pointer;justify-content:center;" title="Sube tu propio logo (PNG/SVG/WEBP) y colócalo automáticamente en una zona visible libre sin tapar dorsales ni otros logos">
+              <label data-i18n-title="skn.azotb3" class="sk-btn sk-btn-sm" style="flex:1;cursor:pointer;justify-content:center;" title="Sube tu propio logo (PNG/SVG/WEBP) y colócalo automáticamente en una zona visible libre sin tapar dorsales ni otros logos">
                 + Subir mi Logo (PNG/SVG)
                 <input id="skUploadLogoInput" type="file" accept=".png,.svg,.webp" class="sk-hidden" />
               </label>
-              <button type="button" id="skAutoPlaceSelectedBtn" class="sk-btn sk-btn-sm" title="Reubica el logo o texto seleccionado en la zona visible libre elegida sin solapar dorsales ni otros logos">
+              <button data-i18n="skn.16vdhuu" data-i18n-title="skn.17lx4qg" type="button" id="skAutoPlaceSelectedBtn" class="sk-btn sk-btn-sm" title="Reubica el logo o texto seleccionado en la zona visible libre elegida sin solapar dorsales ni otros logos">
                 ✦ Reubicar libre
               </button>
             </div>
             <div class="sk-row" style="gap:5px;">
-              <button type="button" id="skOpenSponsorsModalBtn" class="sk-btn sk-btn-sm" style="flex:1;">
+              <button data-i18n="skn.1jzzapt" type="button" id="skOpenSponsorsModalBtn" class="sk-btn sk-btn-sm" style="flex:1;">
                 + Catálogo Sponsors
               </button>
               <button type="button" id="skQuickAddMmtLogoBtn" class="sk-btn sk-btn-sm">+ MMT</button>
@@ -876,13 +876,13 @@ const skinsSeoSchema = {
           <!-- 6 Separated Logical Layer Group Toggles -->
           <details class="sk-accordion">
             <summary>Visibilidad de capas (Base / Sponsors / Dorsales) <span>▾</span></summary>
-            <div class="sk-finish-grid" role="group" aria-label="Visibilidad por grupo de capa" style="margin-top:4px;">
-              <button type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-layer-group="base" title="Mostrar/ocultar capa Base">✓ Base</button>
-              <button type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-layer-group="stripes" title="Mostrar/ocultar capa de Franjas / Patrón">✓ Franjas</button>
-              <button type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-layer-group="accents" title="Mostrar/ocultar capa de Acentos">✓ Acentos</button>
-              <button type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-layer-group="specMap" title="Activar/desactivar Spec Map PBR">✓ Spec Map</button>
-              <button type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-layer-group="numbers" title="Mostrar/ocultar Dorsales">✓ Dorsales</button>
-              <button type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-layer-group="sponsors" title="Mostrar/ocultar Sponsors y Logos">✓ Sponsors</button>
+            <div data-i18n-aria="skn.t1ktr9" class="sk-finish-grid" role="group" aria-label="Visibilidad por grupo de capa" style="margin-top:4px;">
+              <button data-i18n-title="skn.17t437q" type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-layer-group="base" title="Mostrar/ocultar capa Base">✓ Base</button>
+              <button data-i18n="skn.dxt48t" data-i18n-title="skn.d0py0w" type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-layer-group="stripes" title="Mostrar/ocultar capa de Franjas / Patrón">✓ Franjas</button>
+              <button data-i18n="skn.13kttyd" data-i18n-title="skn.9yxgkh" type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-layer-group="accents" title="Mostrar/ocultar capa de Acentos">✓ Acentos</button>
+              <button data-i18n-title="skn.cfp3ip" type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-layer-group="specMap" title="Activar/desactivar Spec Map PBR">✓ Spec Map</button>
+              <button data-i18n="skn.1qt9n6d" data-i18n-title="skn.1mkufqr" type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-layer-group="numbers" title="Mostrar/ocultar Dorsales">✓ Dorsales</button>
+              <button data-i18n-title="skn.nhosl6" type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-layer-group="sponsors" title="Mostrar/ocultar Sponsors y Logos">✓ Sponsors</button>
             </div>
           </details>
 
@@ -891,7 +891,7 @@ const skinsSeoSchema = {
             <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px;">
               <div id="skBuiltinDecals" class="sk-row" style="flex-wrap:wrap;gap:4px;"></div>
               <div class="sk-row" style="gap:5px;">
-                <input id="skStampSearch" type="search" class="sk-input" placeholder="Buscar gráfico..." style="flex:1;" />
+                <input data-i18n-placeholder="skn.10cevii" id="skStampSearch" type="search" class="sk-input" placeholder="Buscar gráfico..." style="flex:1;" />
                 <input id="skStampColor" type="color" value="#00e699" style="width:30px;height:28px;border:1px solid var(--sk-border);border-radius:5px;background:transparent;cursor:pointer;" />
               </div>
               <div id="skDefaultStampsGrid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-height:130px;overflow-y:auto;"></div>
@@ -902,8 +902,8 @@ const skinsSeoSchema = {
             <summary>Mis últimas skins guardadas (IndexedDB) <span>▾</span></summary>
             <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px;">
               <div class="sk-row" style="gap:5px;justify-content:space-between;">
-                <span class="sk-help" style="margin:0;">Historial 100 % local en tu navegador.</span>
-                <button type="button" id="skSaveRecentSkinBtn" class="sk-btn sk-btn-sm sk-btn-primary">Guardar actual</button>
+                <span data-i18n="skn.gfacom" class="sk-help" style="margin:0;">Historial 100 % local en tu navegador.</span>
+                <button data-i18n="skn.aoy3hh" type="button" id="skSaveRecentSkinBtn" class="sk-btn sk-btn-sm sk-btn-primary">Guardar actual</button>
               </div>
               <div id="skRecentSkinsList" style="display:flex;flex-direction:column;gap:4px;max-height:180px;overflow:auto;"></div>
             </div>
@@ -912,7 +912,7 @@ const skinsSeoSchema = {
           <details class="sk-accordion" open>
             <summary>Elementos Oficiales del Coche (IMSA / Marca / UV 1:1) <span>▾</span></summary>
             <div id="skOfficialKitDropZone" style="display:flex;flex-direction:column;gap:5px;padding:6px;border:1px dashed rgba(0,230,153,0.35);border-radius:7px;background:rgba(0,230,153,0.04);margin-bottom:7px;margin-top:4px;">
-              <button type="button" id="skLoadLocalKitsFolderBtn" class="sk-btn sk-btn-primary sk-btn-sm" style="width:100%;">
+              <button data-i18n="skn.121jvcl" type="button" id="skLoadLocalKitsFolderBtn" class="sk-btn sk-btn-primary sk-btn-sm" style="width:100%;">
                 📁 Cargar Carpeta de Plantillas y Decals
               </button>
               <input id="skLocalKitsFolderInput" type="file" multiple class="sk-hidden" />
@@ -925,42 +925,42 @@ const skinsSeoSchema = {
               + Añadir Paquete Oficial Completo (1:1)
             </button>
             <div id="skOfficialKitBar" class="sk-grid-2" style="gap:5px;margin-bottom:6px;">
-              <button type="button" id="skKitAddBrand" class="sk-btn sk-btn-sm">+ Logos Marca (1:1)</button>
-              <button type="button" id="skKitAddCarDecal" class="sk-btn sk-btn-sm">+ Decal Coche (1:1)</button>
+              <button data-i18n="skn.4vw0lh" type="button" id="skKitAddBrand" class="sk-btn sk-btn-sm">+ Logos Marca (1:1)</button>
+              <button data-i18n="skn.35g3g8" type="button" id="skKitAddCarDecal" class="sk-btn sk-btn-sm">+ Decal Coche (1:1)</button>
               <button type="button" id="skKitAddImsa" class="sk-btn sk-btn-sm">+ IMSA (1:1)</button>
-              <button type="button" id="skKitAddSeries" class="sk-btn sk-btn-sm">+ Placas iRacing (1:1)</button>
-              <button type="button" id="skKitAddWire" class="sk-btn sk-btn-sm">+ Cascarón UV (1:1)</button>
-              <button type="button" id="skKitAddShell" class="sk-btn sk-btn-sm">+ Guía UV (1:1)</button>
+              <button data-i18n="skn.rndbke" type="button" id="skKitAddSeries" class="sk-btn sk-btn-sm">+ Placas iRacing (1:1)</button>
+              <button data-i18n="skn.p9vbiu" type="button" id="skKitAddWire" class="sk-btn sk-btn-sm">+ Cascarón UV (1:1)</button>
+              <button data-i18n="skn.1xjm5iq" type="button" id="skKitAddShell" class="sk-btn sk-btn-sm">+ Guía UV (1:1)</button>
             </div>
           </details>
         </div>
 
         <!-- STEP 2: ACABADO Y SPEC (PBR Spec Map, Finishes & Reflections) -->
         <div id="skTab-finish" class="sk-card sk-hidden">
-          <h2 class="sk-card-title">2 · Acabado y Spec Map</h2>
+          <h2 data-i18n="skn.l9db3f" class="sk-card-title">2 · Acabado y Spec Map</h2>
 
           <!-- 2x3 Symmetrical Quick Finish Presets -->
           <div class="sk-finish-grid">
-            <button type="button" class="sk-btn sk-btn-sm" data-finish-preset="gloss">Gloss (Brillo)</button>
-            <button type="button" class="sk-btn sk-btn-sm" data-finish-preset="satin">Satin (Satinado)</button>
-            <button type="button" class="sk-btn sk-btn-sm" data-finish-preset="matte">Matte (Mate)</button>
+            <button data-i18n="skn.looztu" type="button" class="sk-btn sk-btn-sm" data-finish-preset="gloss">Gloss (Brillo)</button>
+            <button data-i18n="skn.wmhgco" type="button" class="sk-btn sk-btn-sm" data-finish-preset="satin">Satin (Satinado)</button>
+            <button data-i18n="skn.uwapko" type="button" class="sk-btn sk-btn-sm" data-finish-preset="matte">Matte (Mate)</button>
             <button type="button" class="sk-btn sk-btn-sm" data-finish-preset="metallic">Metallic</button>
             <button type="button" class="sk-btn sk-btn-sm" data-finish-preset="chrome">Chrome</button>
             <button type="button" class="sk-btn sk-btn-sm" data-finish-preset="carbon">Carbon</button>
           </div>
 
           <label class="sk-label">
-            <span class="sk-row" style="justify-content:space-between;"><span>Intensidad de reflejos HDRI</span><strong id="skGlReflectionVal">1.45×</strong></span>
+            <span class="sk-row" style="justify-content:space-between;"><span data-i18n="skn.1xi62j6">Intensidad de reflejos HDRI</span><strong id="skGlReflectionVal">1.45×</strong></span>
             <input id="skGlReflectionRange" type="range" min="0.4" max="2.5" step="0.05" value="1.45" />
           </label>
 
-          <select id="skFinishSelect" class="sk-select sk-hidden" aria-label="Tipo de pintura">
-            <option value="gloss">Brillo</option>
-            <option value="satin">Satinado</option>
-            <option value="matte">Mate</option>
-            <option value="metallic">Metálico</option>
-            <option value="chrome">Cromado</option>
-            <option value="carbon">Carbono</option>
+          <select data-i18n-aria="skn.1mynpm5" id="skFinishSelect" class="sk-select sk-hidden" aria-label="Tipo de pintura">
+            <option data-i18n="skn.1b78vnt" value="gloss">Brillo</option>
+            <option data-i18n="skn.nw5hug" value="satin">Satinado</option>
+            <option data-i18n="skn.yjy10s" value="matte">Mate</option>
+            <option data-i18n="skn.2hh90z" value="metallic">Metálico</option>
+            <option data-i18n="skn.gfth3e" value="chrome">Cromado</option>
+            <option data-i18n="skn.5hlv7t" value="carbon">Carbono</option>
           </select>
 
           <label class="sk-label">Metalizado (Canal R)<input id="skSpecMetallic" type="range" min="0" max="100" /></label>
@@ -970,11 +970,11 @@ const skinsSeoSchema = {
           <label class="sk-label">
             Textura sobre pintura
             <select id="skSurfaceTexture" class="sk-select">
-              <option value="none">Lisa (Sin textura)</option>
-              <option value="carbon">Fibra de Carbono 2×2</option>
-              <option value="hex-mesh">Malla Hexagonal</option>
-              <option value="speed-lines">Líneas Aero</option>
-              <option value="metallic-flake">Flake Metálico</option>
+              <option data-i18n="skn.1p55mqe" value="none">Lisa (Sin textura)</option>
+              <option data-i18n="skn.mmnxdd" value="carbon">Fibra de Carbono 2×2</option>
+              <option data-i18n="skn.lfj55v" value="hex-mesh">Malla Hexagonal</option>
+              <option data-i18n="skn.1gm9wx8" value="speed-lines">Líneas Aero</option>
+              <option data-i18n="skn.1fvuzp2" value="metallic-flake">Flake Metálico</option>
             </select>
           </label>
 
@@ -985,33 +985,33 @@ const skinsSeoSchema = {
           <!-- Pro PBR Studio FX: AO & Panel Lines (0-40%), Micro-Textures, Endurance Grime (0-100%) & UV Edge Bleed -->
           <div style="margin-top:6px;padding:7px;border:1px solid rgba(56,189,248,0.22);border-radius:8px;background:rgba(15,23,42,0.55);display:flex;flex-direction:column;gap:6px;">
             <div class="sk-row" style="justify-content:space-between;">
-              <span style="font-size:10px;font-weight:800;color:#7dd3fc;text-transform:uppercase;letter-spacing:0.04em;">PBR Pro · AO, Micro-Textura y Bleed</span>
+              <span data-i18n="skn.rpd2pi" style="font-size:10px;font-weight:800;color:#7dd3fc;text-transform:uppercase;letter-spacing:0.04em;">PBR Pro · AO, Micro-Textura y Bleed</span>
             </div>
             <label class="sk-label" style="margin:0;">
               Micro-Textura PBR (3D + Spec Map)
               <select id="skPbrMicroSelect" class="sk-select" style="padding:4px 6px;font-size:11px;">
-                <option value="none">Ninguna (Pintura lisa)</option>
-                <option value="carbon2x2">Fibra de Carbono 2×2 (Normal + Spec)</option>
-                <option value="metalFlake">Metal Flake (Partículas metálicas)</option>
-                <option value="brushed">Metal Cepillado / Satinado</option>
+                <option data-i18n="skn.11hec9e" value="none">Ninguna (Pintura lisa)</option>
+                <option data-i18n="skn.8ow9j5" value="carbon2x2">Fibra de Carbono 2×2 (Normal + Spec)</option>
+                <option data-i18n="skn.1djx16j" value="metalFlake">Metal Flake (Partículas metálicas)</option>
+                <option data-i18n="skn.1aebnev" value="brushed">Metal Cepillado / Satinado</option>
               </select>
             </label>
             <label class="sk-label" style="margin:0;">
-              <span class="sk-row" style="justify-content:space-between;"><span>Ambient Occlusion (AO) y Paneles</span><strong id="skPbrAoVal">18 %</strong></span>
+              <span class="sk-row" style="justify-content:space-between;"><span data-i18n="skn.1eex2qe">Ambient Occlusion (AO) y Paneles</span><strong id="skPbrAoVal">18 %</strong></span>
               <input id="skPbrAoRange" type="range" min="0" max="40" step="1" value="18" />
             </label>
             <div class="sk-row" style="gap:5px;">
-              <button type="button" id="skUploadAoBtn" class="sk-btn sk-btn-sm" style="flex:1;font-size:10px;" title="Subir mapa AO real por coche en IndexedDB">+ Subir AO (Local)</button>
+              <button data-i18n="skn.iiyi8x" data-i18n-title="skn.1yllgay" type="button" id="skUploadAoBtn" class="sk-btn sk-btn-sm" style="flex:1;font-size:10px;" title="Subir mapa AO real por coche en IndexedDB">+ Subir AO (Local)</button>
               <input id="skUploadAoInput" type="file" accept=".png,.webp,.jpg,.jpeg" class="sk-hidden" />
               <label class="sk-row" style="font-size:10px;cursor:pointer;white-space:nowrap;">
                 <input id="skPbrAutoAo" type="checkbox" checked /> Auto AO
               </label>
             </div>
             <label class="sk-label" style="margin:0;">
-              <span class="sk-row" style="justify-content:space-between;"><span>Suciedad / Goma de Resistencia</span><strong id="skPbrGrimeVal">0 %</strong></span>
+              <span class="sk-row" style="justify-content:space-between;"><span data-i18n="skn.63356l">Suciedad / Goma de Resistencia</span><strong id="skPbrGrimeVal">0 %</strong></span>
               <input id="skPbrGrimeRange" type="range" min="0" max="100" step="2" value="0" />
             </label>
-            <label class="sk-row" style="font-size:10.5px;cursor:pointer;" title="Dilata 10 px los bordes de las islas UV al exportar .TGA para evitar líneas blancas en los mipmaps de iRacing">
+            <label data-i18n-title="skn.s6lmsn" class="sk-row" style="font-size:10.5px;cursor:pointer;" title="Dilata 10 px los bordes de las islas UV al exportar .TGA para evitar líneas blancas en los mipmaps de iRacing">
               <input id="skPbrEdgeBleed" type="checkbox" checked /> Sangrado de bordes UV (10 px) al exportar .TGA
             </label>
           </div>
@@ -1024,58 +1024,58 @@ const skinsSeoSchema = {
             <div class="sk-grid-2" style="margin-top:6px;">
               <label class="sk-color-item"><span>Color</span><input id="skZonePaintColor" type="color" /></label>
               <select id="skZonePaintFinish" class="sk-select" style="padding:4px 6px;font-size:11px;">
-                <option value="">Acabado: Base</option>
-                <option value="gloss">Brillo</option>
-                <option value="satin">Satinado</option>
-                <option value="matte">Mate</option>
-                <option value="metallic">Metálico</option>
-                <option value="chrome">Cromado</option>
-                <option value="carbon">Carbono</option>
+                <option data-i18n="skn.1tw134l" value="">Acabado: Base</option>
+                <option data-i18n="skn.1b78vnt" value="gloss">Brillo</option>
+                <option data-i18n="skn.nw5hug" value="satin">Satinado</option>
+                <option data-i18n="skn.yjy10s" value="matte">Mate</option>
+                <option data-i18n="skn.2hh90z" value="metallic">Metálico</option>
+                <option data-i18n="skn.gfth3e" value="chrome">Cromado</option>
+                <option data-i18n="skn.5hlv7t" value="carbon">Carbono</option>
               </select>
             </div>
-            <button type="button" id="skZoneMirrorBtn" class="sk-btn sk-btn-sm sk-hidden" style="width:100%;margin-top:5px;">Copiar L ↔ R</button>
+            <button data-i18n="skn.19k9f3p" type="button" id="skZoneMirrorBtn" class="sk-btn sk-btn-sm sk-hidden" style="width:100%;margin-top:5px;">Copiar L ↔ R</button>
           </div>
         </div>
 
         <!-- STEP 4: KITS Y EXPORTAR (Presets MMT/eToro/ATM/IMSA abiertos + 2K/4K TGA + .mmtskin.json) -->
         <div id="skTab-export" class="sk-card sk-hidden">
-          <h2 class="sk-card-title">Kits, Presets y Exportar</h2>
+          <h2 data-i18n="skn.1sc2mio" class="sk-card-title">Kits, Presets y Exportar</h2>
 
           <details class="sk-accordion" open>
             <summary>Kits y Presets (MMT · eToro · ATM · IMSA) <span>▾</span></summary>
             <div style="display:flex;flex-direction:column;gap:6px;">
               <div class="sk-row" style="gap:5px;">
                 <select id="skQuickKitSelect" class="sk-select" style="flex:1;padding:4px 6px;font-size:11px;" aria-label="Elegir Kit MMT"></select>
-                <button type="button" id="skApplyTeamKitBtn" class="sk-btn sk-btn-sm sk-btn-primary">Aplicar Kit</button>
+                <button data-i18n="skn.jrnkjt" type="button" id="skApplyTeamKitBtn" class="sk-btn sk-btn-sm sk-btn-primary">Aplicar Kit</button>
               </div>
               <div id="skTeamPresetCards" class="sk-grid-2" style="gap:5px;max-height:150px;overflow-y:auto;padding-right:2px;"></div>
               <select id="skTeamPresetSelect" class="sk-select sk-hidden" aria-label="Base oficial MMT"></select>
               <p id="skTeamPresetDesc" class="sk-help" style="margin:0;font-size:10px;"></p>
-              <div class="sk-seg" style="width:100%;" role="group" aria-label="Estilo de logos Muntrume">
-                <button type="button" data-mmt-logo-style="modern" class="is-active" style="flex:1;">Logos Actuales</button>
-                <button type="button" data-mmt-logo-style="classic" style="flex:1;">Logos Clásicos</button>
+              <div data-i18n-aria="skn.105g9r" class="sk-seg" style="width:100%;" role="group" aria-label="Estilo de logos Muntrume">
+                <button data-i18n="skn.1ki6ku3" type="button" data-mmt-logo-style="modern" class="is-active" style="flex:1;">Logos Actuales</button>
+                <button data-i18n="skn.o5yfbu" type="button" data-mmt-logo-style="classic" style="flex:1;">Logos Clásicos</button>
               </div>
-              <button type="button" id="skApplyMmtBaseBtn" class="sk-btn sk-btn-sm sk-btn-primary" style="width:100%;">★ Aplicar Base MMT</button>
+              <button data-i18n="skn.1fbkjvz" type="button" id="skApplyMmtBaseBtn" class="sk-btn sk-btn-sm sk-btn-primary" style="width:100%;">★ Aplicar Base MMT</button>
               <div class="sk-row" style="gap:5px;">
-                <input id="skTeamWebUrlInput" type="text" class="sk-input" value="muntru.me" placeholder="Tu web (ej. muntru.me)" style="flex:1;" />
-                <button type="button" id="skApplyTeamWebBtn" class="sk-btn sk-btn-sm">Poner Web</button>
+                <input data-i18n-placeholder="skn.20gi3p" id="skTeamWebUrlInput" type="text" class="sk-input" value="muntru.me" placeholder="Tu web (ej. muntru.me)" style="flex:1;" />
+                <button data-i18n="skn.1lxmg3r" type="button" id="skApplyTeamWebBtn" class="sk-btn sk-btn-sm">Poner Web</button>
               </div>
               <div class="sk-row" style="justify-content:space-between;">
                 <span id="skSlotPickerHeader" style="font-size:10px;font-weight:800;color:var(--sk-accent);text-transform:uppercase;">Slot: Capó</span>
                 <div class="sk-row" style="gap:4px;">
                   <input id="skSlotColorInput" type="color" value="#ffffff" style="width:22px;height:18px;border:1px solid rgba(255,255,255,0.2);border-radius:4px;background:transparent;cursor:pointer;" />
-                  <button type="button" id="skClearActiveSlotBtn" class="sk-btn sk-btn-sm" style="padding:1px 5px;font-size:9.5px;">Vaciar</button>
+                  <button data-i18n="skn.1nt47ob" type="button" id="skClearActiveSlotBtn" class="sk-btn sk-btn-sm" style="padding:1px 5px;font-size:9.5px;">Vaciar</button>
                 </div>
               </div>
               <div id="skSmartSlotsGrid" class="sk-grid-2" style="gap:5px;"></div>
-              <label class="sk-btn sk-btn-sm" style="width:100%;cursor:pointer;border-style:dashed;" title="Sube un archivo propio solo si quieres un sponsor personalizado en este slot">
+              <label data-i18n-title="skn.e1coy3" class="sk-btn sk-btn-sm" style="width:100%;cursor:pointer;border-style:dashed;" title="Sube un archivo propio solo si quieres un sponsor personalizado en este slot">
                 + Sponsor personalizado en este slot
                 <input id="skUploadToActiveSlotInput" type="file" accept=".png,.svg,.webp" class="sk-hidden" />
               </label>
               <div id="skSlotAssetGrid" class="sk-finish-grid" style="max-height:110px;overflow-y:auto;"></div>
               <div class="sk-grid-2">
-                <button type="button" id="skSaveFleetPresetBtn" class="sk-btn sk-btn-sm">+ Guardar Preset</button>
-                <button type="button" id="skExportFleetJsonBtn" class="sk-btn sk-btn-sm">Preset Flota</button>
+                <button data-i18n="skn.av6ykp" type="button" id="skSaveFleetPresetBtn" class="sk-btn sk-btn-sm">+ Guardar Preset</button>
+                <button data-i18n="skn.pbbham" type="button" id="skExportFleetJsonBtn" class="sk-btn sk-btn-sm">Preset Flota</button>
               </div>
               <button type="button" id="skCopyShareUrlTeamBtn" class="sk-hidden"></button>
               <button type="button" id="skExportMmtSkinTeamBtn" class="sk-hidden"></button>
@@ -1085,7 +1085,7 @@ const skinsSeoSchema = {
             </div>
           </details>
 
-          <div class="sk-seg" style="width:100%;" role="group" aria-label="Modo de dorsal al exportar">
+          <div data-i18n-aria="skn.3hff0k" class="sk-seg" style="width:100%;" role="group" aria-label="Modo de dorsal al exportar">
             <button type="button" data-number-mode="sim-stamped" class="is-active" style="flex:1;">Sim-Stamped</button>
             <button type="button" data-number-mode="custom-number" style="flex:1;">Custom Number</button>
           </div>
@@ -1097,12 +1097,12 @@ const skinsSeoSchema = {
               <canvas id="skExportDiffusePreview" width="96" height="96" style="width:48px;height:48px;border-radius:5px;border:1px solid rgba(255,255,255,0.15);background:#090d14;flex-shrink:0;"></canvas>
               <div style="flex:1;min-width:0;">
                 <strong id="skExportDiffuseName" style="display:block;font-size:12px;">car_994512.tga</strong>
-                <span style="font-size:10px;color:var(--sk-muted);">Base 24-bit sin solapes</span>
+                <span data-i18n="skn.wqbc43" style="font-size:10px;color:var(--sk-muted);">Base 24-bit sin solapes</span>
               </div>
             </div>
             <div class="sk-grid-2" style="margin-top:6px;">
               <button type="button" id="skExportTgaBtn" class="sk-btn sk-btn-primary sk-btn-sm">Pintura .TGA</button>
-              <button type="button" id="skExportPngBtn" class="sk-btn sk-btn-sm">Pintura .PNG</button>
+              <button data-i18n="skn.rwowr" type="button" id="skExportPngBtn" class="sk-btn sk-btn-sm">Pintura .PNG</button>
             </div>
           </div>
 
@@ -1133,10 +1133,10 @@ const skinsSeoSchema = {
           <!-- Zero-Cost Project (.mmtskin.json) + Compressed Share URL + 5 Autosave Slots -->
           <div class="sk-shot-card" style="border-color:rgba(0,230,153,0.35);padding:8px;display:flex;flex-direction:column;gap:5px;">
             <div class="sk-row" style="justify-content:space-between;">
-              <span style="font-size:10px;font-weight:800;color:var(--sk-accent);text-transform:uppercase;">Proyecto y Enlace Rápido</span>
+              <span data-i18n="skn.1er3nfe" style="font-size:10px;font-weight:800;color:var(--sk-accent);text-transform:uppercase;">Proyecto y Enlace Rápido</span>
               <span style="font-size:9px;color:var(--sk-muted);">Zero-Cost</span>
             </div>
-            <button type="button" id="skCopyShareUrlBtn" class="sk-btn sk-btn-primary sk-btn-sm" style="width:100%;">
+            <button data-i18n="skn.fzi38t" type="button" id="skCopyShareUrlBtn" class="sk-btn sk-btn-primary sk-btn-sm" style="width:100%;">
               🔗 Copiar enlace de diseño
             </button>
             <div class="sk-grid-2">
@@ -1148,7 +1148,7 @@ const skinsSeoSchema = {
             </div>
             <div style="margin-top:2px;padding-top:5px;border-top:1px solid rgba(255,255,255,0.08);">
               <div class="sk-row" style="justify-content:space-between;margin-bottom:4px;">
-                <span style="font-size:9.5px;font-weight:800;color:var(--sk-muted);text-transform:uppercase;">Autoguardado local (5 últimos)</span>
+                <span data-i18n="skn.w681ns" style="font-size:9.5px;font-weight:800;color:var(--sk-muted);text-transform:uppercase;">Autoguardado local (5 últimos)</span>
                 <span id="skHistoryCountLabel" style="font-size:9px;color:var(--sk-muted);">Ctrl+Z / Y</span>
               </div>
               <div id="skAutosaveSlotsList" style="display:flex;flex-direction:column;gap:3px;max-height:112px;overflow-y:auto;"></div>
@@ -1174,23 +1174,23 @@ const skinsSeoSchema = {
                 Selecciona <code>Descargas\iRacing-Skins-Plantillas</code>: indexa en local (sin subir nada) tus skins históricas, paletas y calibración UV por coche.
               </p>
               <div class="sk-row" style="gap:5px;flex-wrap:wrap;">
-                <button type="button" id="skMegaScanBtn" class="sk-btn sk-btn-sm sk-btn-primary" style="flex:1;">📁 Indexar iRacing-Skins-Plantillas</button>
-                <button type="button" id="skMegaCalibrateUvBtn" class="sk-btn sk-btn-sm" title="Calibra UV + 3D y genera receta ADN histórica del coche activo en IndexedDB">Calibrar UV + 3D</button>
-                <button type="button" id="skMegaExportTopBtn" class="sk-btn sk-btn-sm" title="Respaldar selección Top por coche en .json">⬇ Top .JSON</button>
+                <button data-i18n="skn.ituphd" type="button" id="skMegaScanBtn" class="sk-btn sk-btn-sm sk-btn-primary" style="flex:1;">📁 Indexar iRacing-Skins-Plantillas</button>
+                <button data-i18n="skn.1inonma" data-i18n-title="skn.8m2vtf" type="button" id="skMegaCalibrateUvBtn" class="sk-btn sk-btn-sm" title="Calibra UV + 3D y genera receta ADN histórica del coche activo en IndexedDB">Calibrar UV + 3D</button>
+                <button data-i18n-title="skn.1w5ig65" type="button" id="skMegaExportTopBtn" class="sk-btn sk-btn-sm" title="Respaldar selección Top por coche en .json">⬇ Top .JSON</button>
                 <input id="skMegaScanInput" type="file" multiple accept=".tga,.png,.psd,.webp,.jpg,.jpeg,.json,.mmtskin.json" class="sk-hidden" {...({ webkitdirectory: "" } as Record<string, string>)} />
               </div>
               <div class="sk-row" style="justify-content:space-between;gap:4px;flex-wrap:wrap;">
                 <select id="skMegaCarFilter" class="sk-select" style="flex:1;min-width:105px;padding:4px 6px;font-size:10.5px;">
-                  <option value="all">Todos los diseños</option>
-                  <option value="active">Coche activo</option>
-                  <option value="top">★ Mejores / Top</option>
-                  <option value="popular">🔥 Por Popularidad</option>
+                  <option data-i18n="skn.8qkxbo" value="all">Todos los diseños</option>
+                  <option data-i18n="skn.17jmr7x" value="active">Coche activo</option>
+                  <option data-i18n="skn.1tk15z5" value="top">★ Mejores / Top</option>
+                  <option data-i18n="skn.13p7u25" value="popular">🔥 Por Popularidad</option>
                 </select>
-                <select id="skMegaSortSelect" class="sk-select" style="flex:1;min-width:105px;padding:4px 6px;font-size:10.5px;" aria-label="Ordenar Megacarpeta">
-                  <option value="all">Orden: Todos</option>
-                  <option value="best">★ Mejores</option>
-                  <option value="popular">🔥 Más populares</option>
-                  <option value="recent">🕒 Recientes</option>
+                <select data-i18n-aria="skn.1n4egay" id="skMegaSortSelect" class="sk-select" style="flex:1;min-width:105px;padding:4px 6px;font-size:10.5px;" aria-label="Ordenar Megacarpeta">
+                  <option data-i18n="skn.1a2nkxs" value="all">Orden: Todos</option>
+                  <option data-i18n="skn.nciy4f" value="best">★ Mejores</option>
+                  <option data-i18n="skn.1a45i8z" value="popular">🔥 Más populares</option>
+                  <option data-i18n="skn.1qnmw9i" value="recent">🕒 Recientes</option>
                 </select>
                 <span id="skMegaCountLabel" style="font-size:9.5px;color:var(--sk-muted);white-space:nowrap;">0 diseños</span>
               </div>
@@ -1211,17 +1211,17 @@ const skinsSeoSchema = {
       <div class="sk-modal-card" style="width:min(900px,100%);">
         <div class="sk-modal-head">
           <div>
-            <h2 id="skSponsorsModalTitle">Catálogo de 128 Marcas · GTWC · iRacing · IMSA · WEC · Motorsport</h2>
-            <p class="sk-help" style="margin:2px 0 0;font-size:11px;">Logos resueltos en el borde por Cloudflare Worker (fuera de GitHub) con caché local en IndexedDB. También puedes sustituir cualquiera arrastrando tu propio PNG/SVG/WEBP.</p>
+            <h2 data-i18n="skn.1q7yce9" id="skSponsorsModalTitle">Catálogo de 128 Marcas · GTWC · iRacing · IMSA · WEC · Motorsport</h2>
+            <p data-i18n="skn.1fk7xey" class="sk-help" style="margin:2px 0 0;font-size:11px;">Logos resueltos en el borde por Cloudflare Worker (fuera de GitHub) con caché local en IndexedDB. También puedes sustituir cualquiera arrastrando tu propio PNG/SVG/WEBP.</p>
           </div>
           <div class="sk-row" style="gap:6px;">
             <span id="skSponsorsCountBadge" class="sk-tag">0 activos</span>
-            <button type="button" id="skCloseSponsorsModalBtn" class="sk-btn sk-btn-sm">Cerrar ✕</button>
+            <button data-i18n="skn.1hsc6c9" type="button" id="skCloseSponsorsModalBtn" class="sk-btn sk-btn-sm">Cerrar ✕</button>
           </div>
         </div>
         <div class="sk-row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-          <input id="skSponsorsSearch" type="search" class="sk-input" placeholder="Buscar AWS, Pirelli, ROWE, WeatherTech, Michelin, Rolex, DHL, TotalEnergies..." style="flex:1;min-width:220px;" />
-          <label class="sk-btn sk-btn-sm sk-btn-primary" style="cursor:pointer;" title="Sube varios archivos PNG/SVG/WEBP a la vez; se asignan automáticamente por nombre de marca">
+          <input data-i18n-placeholder="skn.16cnrkh" id="skSponsorsSearch" type="search" class="sk-input" placeholder="Buscar AWS, Pirelli, ROWE, WeatherTech, Michelin, Rolex, DHL, TotalEnergies..." style="flex:1;min-width:220px;" />
+          <label data-i18n-title="skn.l84dc1" class="sk-btn sk-btn-sm sk-btn-primary" style="cursor:pointer;" title="Sube varios archivos PNG/SVG/WEBP a la vez; se asignan automáticamente por nombre de marca">
             + Subir en lote
             <input id="skSponsorsBatchUpload" type="file" accept=".png,.svg,.webp,image/png,image/svg+xml,image/webp" multiple class="sk-hidden" />
           </label>
@@ -1231,29 +1231,29 @@ const skinsSeoSchema = {
           </label>
         </div>
         <div id="skSponsorsCatTabs" class="sk-row" style="gap:5px;flex-wrap:wrap;margin-bottom:10px;">
-          <button type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-sponsor-cat="all">Todos (128)</button>
+          <button data-i18n="skn.i6v95m" type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-sponsor-cat="all">Todos (128)</button>
           <button type="button" class="sk-btn sk-btn-sm" data-sponsor-cat="GT World Challenge">GT World Challenge</button>
           <button type="button" class="sk-btn sk-btn-sm" data-sponsor-cat="iRacing">iRacing / Sim</button>
           <button type="button" class="sk-btn sk-btn-sm" data-sponsor-cat="IMSA">IMSA</button>
           <button type="button" class="sk-btn sk-btn-sm" data-sponsor-cat="FIA WEC">FIA WEC</button>
-          <button type="button" class="sk-btn sk-btn-sm" data-sponsor-cat="Neumáticos y Lubricantes">Neumáticos / Aceites</button>
-          <button type="button" class="sk-btn sk-btn-sm" data-sponsor-cat="Frenos y Técnica">Frenos / Técnica</button>
-          <button type="button" class="sk-btn sk-btn-sm" data-sponsor-cat="Automoción y Tech">Automoción / Tech</button>
+          <button data-i18n="skn.1ebnsa2" type="button" class="sk-btn sk-btn-sm" data-sponsor-cat="Neumáticos y Lubricantes">Neumáticos / Aceites</button>
+          <button data-i18n="skn.gumyjg" type="button" class="sk-btn sk-btn-sm" data-sponsor-cat="Frenos y Técnica">Frenos / Técnica</button>
+          <button data-i18n="skn.suulkq" type="button" class="sk-btn sk-btn-sm" data-sponsor-cat="Automoción y Tech">Automoción / Tech</button>
         </div>
         <div id="skSponsorsPendingBox" class="sk-hidden" style="margin-bottom:10px;padding:8px 10px;border-radius:8px;background:rgba(0,230,153,0.06);border:1px dashed rgba(0,230,153,0.38);"></div>
         <div id="skSponsorsCheckGrid" class="sk-sponsors-grid"></div>
       </div>
     </div>
 
-    <footer aria-label="Aviso legal, privacidad y licencia Open-Source de Skins Studio" class="sk-compact-footer">
-      <span style="overflow:hidden;text-overflow:ellipsis;" title="Los diseños, modelos .GLB y logos se procesan y guardan localmente en tu navegador (IndexedDB). Sin afiliación oficial con iRacing, Trading Paints, IMSA, SRO/GT World Challenge, FIA WEC ni fabricantes; los logos o modelos cargados son responsabilidad de quien los aporta para uso en simulación.">
+    <footer data-i18n-aria="skn.9ycfw9" aria-label="Aviso legal, privacidad y licencia Open-Source de Skins Studio" class="sk-compact-footer">
+      <span data-i18n="skn.jng1ks" data-i18n-title="skn.13zkvck" style="overflow:hidden;text-overflow:ellipsis;" title="Los diseños, modelos .GLB y logos se procesan y guardan localmente en tu navegador (IndexedDB). Sin afiliación oficial con iRacing, Trading Paints, IMSA, SRO/GT World Challenge, FIA WEC ni fabricantes; los logos o modelos cargados son responsabilidad de quien los aporta para uso en simulación.">
         Open-Source (MIT) · 100 % Local-First (IndexedDB, sin subida a terceros) · Sin afiliación con iRacing, Trading Paints, IMSA, SRO/GTWC, FIA WEC ni fabricantes.
       </span>
-      <nav aria-label="Enlaces legales y privacidad" style="display:flex;gap:10px;align-items:center;flex-shrink:0;">
-        <a href="/aviso-legal" class="sk-link">Aviso legal</a>
-        <a href="/privacidad" class="sk-link">Privacidad</a>
+      <nav data-i18n-aria="skn.1x5m91p" aria-label="Enlaces legales y privacidad" style="display:flex;gap:10px;align-items:center;flex-shrink:0;">
+        <a data-i18n="skn.hvo5gs" href="/aviso-legal" class="sk-link">Aviso legal</a>
+        <a data-i18n="skn.19kj4n0" href="/privacidad" class="sk-link">Privacidad</a>
         <a href="/legal/retirada" class="sk-link">DMCA</a>
-        <button type="button" id="skClearLocalDataBtn" class="sk-btn sk-btn-sm" style="padding:1px 6px;font-size:10px;" title="Borra con 1 clic todos los modelos .GLB, logos de sponsors y caché local guardados en este navegador">Borrar datos locales</button>
+        <button data-i18n="skn.gfj5uz" data-i18n-title="skn.yzsyyt" type="button" id="skClearLocalDataBtn" class="sk-btn sk-btn-sm" style="padding:1px 6px;font-size:10px;" title="Borra con 1 clic todos los modelos .GLB, logos de sponsors y caché local guardados en este navegador">Borrar datos locales</button>
       </nav>
     </footer>
     </div>

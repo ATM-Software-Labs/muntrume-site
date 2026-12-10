@@ -22,6 +22,8 @@ const LICENSE_CATEGORIES = [
   title="Muntrume Admin | Consola de Equipo · Muntrume Motorsport"
   description="Consola unificada de administración de Muntrume Motorsport: pilotos, roles, 5 licencias iRacing, importador de capturas Garage 61, stats MTI y seguridad D1."
   noindex={true}
+  i18nTitle="meta.admin.title"
+  i18nDescription="meta.admin.desc"
 >
   <Fragment slot="head">
     <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0, post-check=0, pre-check=0" />
@@ -70,7 +72,7 @@ const LICENSE_CATEGORIES = [
             <circle cx="11" cy="11" r="8"></circle>
             <path d="M21 21l-4.35-4.35"></path>
           </svg>
-          <input
+          <input data-i18n-aria="adm.s221z2" data-i18n-placeholder="adm.1wse2n9"
             type="search"
             id="adminGlobalSearch"
             class="rc-search-input"
@@ -81,40 +83,40 @@ const LICENSE_CATEGORIES = [
         </div>
 
         <div class="rc-topbar__actions">
-          <span id="rcBackendBadge" class="rc-badge rc-badge--ok" title="Estado de conexión con Cloudflare D1">
+          <span data-i18n-title="adm.zw7x4b" id="rcBackendBadge" class="rc-badge rc-badge--ok" title="Estado de conexión con Cloudflare D1">
             <span class="rc-dot"></span>
             <span id="rcBackendBadgeText">D1 Online</span>
           </span>
-          <a href={ROUTES.drivers} class="rc-btn-ghost">Pilotos ↗</a>
+          <a data-i18n="adm.1in65t2" href={ROUTES.drivers} class="rc-btn-ghost">Pilotos ↗</a>
           <a href={ROUTES.garage} class="rc-btn-ghost">Garage ↗</a>
-          <button type="button" class="rc-btn-primary" onclick="openAddDriverModal()">+ Alta piloto</button>
-          <button type="button" class="rc-btn-danger" onclick="secureAdminLogout()" title="Cerrar sesión de administrador">Salir</button>
+          <button data-i18n="adm.tnplah" type="button" class="rc-btn-primary" onclick="openAddDriverModal()">+ Alta piloto</button>
+          <button data-i18n="adm.3wmdy8" data-i18n-title="adm.1f3ys43" type="button" class="rc-btn-danger" onclick="secureAdminLogout()" title="Cerrar sesión de administrador">Salir</button>
         </div>
       </div>
     </div>
 
     <!-- Main Google Admin Workspace (3 Clean Sections Only) -->
     <div class="rc-container rc-workspace">
-      <aside class="rc-sidebar" aria-label="Navegación de administración">
+      <aside data-i18n-aria="adm.1cp92me" class="rc-sidebar" aria-label="Navegación de administración">
         <div class="rc-sidebar__group">
-          <p class="rc-sidebar__label">Consola</p>
-          <nav class="rc-nav" role="tablist" aria-label="Secciones">
+          <p data-i18n="adm.ehcl6c" class="rc-sidebar__label">Consola</p>
+          <nav data-i18n-aria="adm.18c7myp" class="rc-nav" role="tablist" aria-label="Secciones">
             <button type="button" id="nav-overview" data-rc-tab="overview" class="rc-nav__btn is-active" onclick="switchAdminTab('overview')">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-              <span>Pilotos &amp; Perfiles</span>
+              <span data-i18n="adm.lgianj">Pilotos &amp; Perfiles</span>
               <span id="sidebarPendingBadge" class="rc-nav__pill">{PILOTOS.length}</span>
             </button>
             <button type="button" id="nav-access" data-rc-tab="access" class="rc-nav__btn" onclick="switchAdminTab('access')">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-              <span>Accesos &amp; Correos</span>
+              <span data-i18n="adm.l9w3rd">Accesos &amp; Correos</span>
             </button>
             <button type="button" id="nav-security" data-rc-tab="security" class="rc-nav__btn" onclick="switchAdminTab('security')">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-              <span>Seguridad &amp; Logs</span>
+              <span data-i18n="adm.1ek87ug">Seguridad &amp; Logs</span>
             </button>
             <button type="button" id="nav-season" data-rc-tab="season" class="rc-nav__btn" onclick="switchAdminTab('season')">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-              <span>Nueva Season</span>
+              <span data-i18n="adm.u7ib8t">Nueva Season</span>
             </button>
           </nav>
         </div>
@@ -122,15 +124,15 @@ const LICENSE_CATEGORIES = [
         <div class="rc-sidebar__card">
           <div class="rc-sidebar__card-head">
             <span class="rc-dot"></span>
-            <span>ESTADO EN VIVO</span>
+            <span data-i18n="adm.1dfyon0">ESTADO EN VIVO</span>
           </div>
           <dl class="rc-sidebar__dl">
-            <div><dt>Dominio</dt><dd>muntru.me</dd></div>
-            <div><dt>Base D1</dt><dd id="rcSidebarD1Status">Sincronizada</dd></div>
+            <div><dt data-i18n="adm.ztc2z8">Dominio</dt><dd>muntru.me</dd></div>
+            <div><dt data-i18n="adm.1j6j4vp">Base D1</dt><dd id="rcSidebarD1Status">Sincronizada</dd></div>
             <div><dt>Vault .STO</dt><dd class="rc-accent">{fmt(totalSetups)}</dd></div>
-            <div><dt>Steward Bot</dt><dd>Activo</dd></div>
+            <div><dt>Steward Bot</dt><dd data-i18n="adm.1a9l7ez">Activo</dd></div>
           </dl>
-          <button type="button" class="r-btn r-btn--sm" style="width:100%" onclick="refreshRaceControlData()">↻ Sincronizar D1</button>
+          <button data-i18n="adm.1msvu4n" type="button" class="r-btn r-btn--sm" style="width:100%" onclick="refreshRaceControlData()">↻ Sincronizar D1</button>
           <button type="button" class="r-btn r-btn--sm" id="btnStewardBotSweep" style="width:100%" onclick="runStewardBotSweep()">🛡 Pasar Steward Bot</button>
         </div>
       </aside>
@@ -142,7 +144,7 @@ const LICENSE_CATEGORIES = [
             <p class="m-notice__title" id="rcFeedbackTitle">Estado</p>
             <p class="m-notice__msg" id="rcFeedbackMsg"></p>
           </div>
-          <button type="button" class="m-notice__close" onclick="hideRcNotice()" aria-label="Cerrar">×</button>
+          <button data-i18n-aria="adm.1blkb8k" type="button" class="m-notice__close" onclick="hideRcNotice()" aria-label="Cerrar">×</button>
         </div>
 
         <!-- =============================================================== -->
@@ -151,13 +153,13 @@ const LICENSE_CATEGORIES = [
         <section id="tab-overview" class="rc-panel">
           <div class="rc-section-head">
             <div>
-              <p class="r-kicker">Panel Todo en Uno · Cloudflare D1</p>
-              <h2 class="r-h3">Pilotos, Licencias, Garage 61 &amp; Cuentas</h2>
-              <p class="rc-muted">Edita en un solo modal nombres, roles, las 5 licencias de iRacing, sube capturas de Garage 61 para coches/circuitos y recalcula la media OVR en vivo.</p>
+              <p data-i18n="adm.1urmmcd" class="r-kicker">Panel Todo en Uno · Cloudflare D1</p>
+              <h2 data-i18n="adm.qt0y3d" class="r-h3">Pilotos, Licencias, Garage 61 &amp; Cuentas</h2>
+              <p data-i18n="adm.uzgr9h" class="rc-muted">Edita en un solo modal nombres, roles, las 5 licencias de iRacing, sube capturas de Garage 61 para coches/circuitos y recalcula la media OVR en vivo.</p>
             </div>
             <div class="rc-btn-row">
-              <button type="button" class="r-btn r-btn--sm" onclick="refreshRaceControlData()">↻ Actualizar</button>
-              <button type="button" class="r-btn r-btn--primary r-btn--sm" onclick="openAddDriverModal()">+ Alta de Piloto</button>
+              <button data-i18n="adm.q4mnps" type="button" class="r-btn r-btn--sm" onclick="refreshRaceControlData()">↻ Actualizar</button>
+              <button data-i18n="adm.30z5ki" type="button" class="r-btn r-btn--primary r-btn--sm" onclick="openAddDriverModal()">+ Alta de Piloto</button>
             </div>
           </div>
 
@@ -165,29 +167,29 @@ const LICENSE_CATEGORIES = [
           <div class="rc-kpi-grid">
             <article class="rc-kpi-card">
               <div class="rc-kpi-card__top">
-                <span class="rc-kpi-tag">CUENTAS D1</span>
-                <span class="rc-badge rc-badge--ok" id="kpiDriversBadge">D1 Activo</span>
+                <span data-i18n="adm.1p67365" class="rc-kpi-tag">CUENTAS D1</span>
+                <span data-i18n="adm.oy7ig0" class="rc-badge rc-badge--ok" id="kpiDriversBadge">D1 Activo</span>
               </div>
               <div class="rc-kpi-val" id="kpiDriversCount">{PILOTOS.length}</div>
-              <p class="rc-kpi-sub" id="kpiPendingSub">Pilotos y cuentas autorizadas</p>
+              <p data-i18n="adm.1xiijgi" class="rc-kpi-sub" id="kpiPendingSub">Pilotos y cuentas autorizadas</p>
             </article>
 
             <article class="rc-kpi-card">
               <div class="rc-kpi-card__top">
-                <span class="rc-kpi-tag">MEDIA DEL EQUIPO</span>
+                <span data-i18n="adm.1j3v1ql" class="rc-kpi-tag">MEDIA DEL EQUIPO</span>
                 <span class="rc-badge rc-badge--ok" id="kpiTeamAvgOvrBadge">OVR —</span>
               </div>
               <div class="rc-kpi-val" id="kpiTeamAvgIr">—</div>
-              <p class="rc-kpi-sub" id="kpiTeamAvgSub">iRating medio Sports Car en vivo</p>
+              <p data-i18n="adm.1h6co9l" class="rc-kpi-sub" id="kpiTeamAvgSub">iRating medio Sports Car en vivo</p>
             </article>
 
             <article class="rc-kpi-card">
               <div class="rc-kpi-card__top">
-                <span class="rc-kpi-tag">SOLICITUDES</span>
+                <span data-i18n="adm.dowykt" class="rc-kpi-tag">SOLICITUDES</span>
                 <span class="rc-badge rc-badge--ok" id="kpiPendingStatusBadge">Al día</span>
               </div>
               <div class="rc-kpi-val" id="kpiPendingCount">0</div>
-              <p class="rc-kpi-sub">Pendientes de aprobar en el Vault</p>
+              <p data-i18n="adm.1o92tjo" class="rc-kpi-sub">Pendientes de aprobar en el Vault</p>
             </article>
 
             <article class="rc-kpi-card">
@@ -204,7 +206,7 @@ const LICENSE_CATEGORIES = [
           <div id="pendingRequestsCard" class="rc-card hidden" style="border-left:3px solid var(--r-accent)">
             <div class="rc-card__head">
               <div>
-                <h3 class="rc-card__title">Solicitudes de Acceso Pendientes</h3>
+                <h3 data-i18n="adm.l589ar" class="rc-card__title">Solicitudes de Acceso Pendientes</h3>
                 <p class="rc-muted">Aprobación directa desde <code>/garage</code>.</p>
               </div>
               <span id="pendingRequestsCountBadge" class="rc-badge rc-badge--warn">0 pendientes</span>
@@ -216,24 +218,24 @@ const LICENSE_CATEGORIES = [
           <div class="rc-card">
             <div class="rc-card__head">
               <div>
-                <h3 class="rc-card__title">Plantilla Oficial · Perfiles, Licencias &amp; Stats en Vivo</h3>
-                <p class="rc-muted">Pulsa <strong>Editar todo</strong> en cualquier piloto para cambiar nombre, dorsal, rol, las 5 licencias iRacing, subir foto de Garage 61 y recalcular su media MTI.</p>
+                <h3 data-i18n="adm.1z4c1d" class="rc-card__title">Plantilla Oficial · Perfiles, Licencias &amp; Stats en Vivo</h3>
+                <p class="rc-muted">Pulsa <strong data-i18n="adm.yv4yz8">Editar todo</strong> en cualquier piloto para cambiar nombre, dorsal, rol, las 5 licencias iRacing, subir foto de Garage 61 y recalcular su media MTI.</p>
               </div>
               <div class="rc-btn-row">
-                <button type="button" class="r-btn r-btn--primary r-btn--sm" onclick="openUnifiedPilotModal({ isNew: true })">+ Nuevo Piloto / Staff en /drivers</button>
-                <a href={ROUTES.drivers} class="r-btn r-btn--sm">Ver Roster Público ↗</a>
+                <button data-i18n="adm.osvml4" type="button" class="r-btn r-btn--primary r-btn--sm" onclick="openUnifiedPilotModal({ isNew: true })">+ Nuevo Piloto / Staff en /drivers</button>
+                <a data-i18n="adm.y7ijrv" href={ROUTES.drivers} class="r-btn r-btn--sm">Ver Roster Público ↗</a>
               </div>
             </div>
             <div class="r-scroll">
               <table class="r-table">
                 <thead>
                   <tr>
-                    <th>Dorsal &amp; Piloto</th>
-                    <th>Rol / Ficha</th>
-                    <th>Licencias Activas</th>
+                    <th data-i18n="adm.h82dlz">Dorsal &amp; Piloto</th>
+                    <th data-i18n="adm.104dli4">Rol / Ficha</th>
+                    <th data-i18n="adm.dsb7gb">Licencias Activas</th>
                     <th>iRating · OVR</th>
                     <th>Garage 61</th>
-                    <th class="text-right">Acciones</th>
+                    <th data-i18n="adm.c5dd2i" class="text-right">Acciones</th>
                   </tr>
                 </thead>
                 <tbody id="overviewRosterBody"></tbody>
@@ -245,17 +247,17 @@ const LICENSE_CATEGORIES = [
           <div class="rc-card rc-card--accounts">
             <div class="rc-card__head">
               <div>
-                <h3 class="rc-card__title">Directorio de Cuentas &amp; Permisos (Cloudflare D1)</h3>
+                <h3 data-i18n="adm.1kaui7o" class="rc-card__title">Directorio de Cuentas &amp; Permisos (Cloudflare D1)</h3>
                 <p class="rc-muted">Gestiona todas las cuentas con acceso al Vault, cambia roles, permisos <code>.sto</code> o credenciales.</p>
               </div>
               <div class="rc-toolbar" style="gap:8px">
-                <div class="g-views" role="group" aria-label="Filtrar cuentas">
-                  <button type="button" id="dirFilter-all" class="is-on" onclick="filterDirectory('all')">Todos</button>
-                  <button type="button" id="dirFilter-active" onclick="filterDirectory('active')">Activos</button>
+                <div data-i18n-aria="adm.ses7v0" class="g-views" role="group" aria-label="Filtrar cuentas">
+                  <button data-i18n="adm.3xmeni" type="button" id="dirFilter-all" class="is-on" onclick="filterDirectory('all')">Todos</button>
+                  <button data-i18n="adm.z52nby" type="button" id="dirFilter-active" onclick="filterDirectory('active')">Activos</button>
                   <button type="button" id="dirFilter-admin" onclick="filterDirectory('admin')">Admins</button>
-                  <button type="button" id="dirFilter-inactive" onclick="filterDirectory('inactive')">Bloqueadas</button>
+                  <button data-i18n="adm.1sf5bie" type="button" id="dirFilter-inactive" onclick="filterDirectory('inactive')">Bloqueadas</button>
                 </div>
-                <input
+                <input data-i18n-placeholder="adm.e5eo36"
                   type="search"
                   id="directorySearchInput"
                   class="g-search"
@@ -270,11 +272,11 @@ const LICENSE_CATEGORIES = [
                 <thead>
                   <tr>
                     <th>Usuario</th>
-                    <th>Correo de Acceso</th>
-                    <th>Rol</th>
-                    <th>Categoría / iRating</th>
-                    <th>Estado</th>
-                    <th class="text-right">Acciones</th>
+                    <th data-i18n="adm.4e541y">Correo de Acceso</th>
+                    <th data-i18n="adm.376qgi">Rol</th>
+                    <th data-i18n="adm.t0jm0l">Categoría / iRating</th>
+                    <th data-i18n="adm.1d62xhh">Estado</th>
+                    <th data-i18n="adm.c5dd2i" class="text-right">Acciones</th>
                   </tr>
                 </thead>
                 <tbody id="directoryTableBody"></tbody>
@@ -289,20 +291,20 @@ const LICENSE_CATEGORIES = [
         <section id="tab-access" class="rc-panel hidden">
           <div class="rc-section-head">
             <div>
-              <p class="r-kicker">Credenciales &amp; Comunicaciones · @muntru.me</p>
-              <h2 class="r-h3">Accesos en 1 Clic &amp; Estudio de Correos</h2>
-              <p class="rc-muted">Envía enlaces de reseteo de 72 h, genera claves temporales, revoca sesiones o prueba plantillas transaccionales de Resend.</p>
+              <p data-i18n="adm.jlq27z" class="r-kicker">Credenciales &amp; Comunicaciones · @muntru.me</p>
+              <h2 data-i18n="adm.9l83ta" class="r-h3">Accesos en 1 Clic &amp; Estudio de Correos</h2>
+              <p data-i18n="adm.10cc11u" class="rc-muted">Envía enlaces de reseteo de 72 h, genera claves temporales, revoca sesiones o prueba plantillas transaccionales de Resend.</p>
             </div>
             <div class="rc-btn-row">
-              <button type="button" class="r-btn r-btn--primary r-btn--sm" onclick="openEmailPreviewModal('welcome')">✉️ Abrir Plantillas de Correo</button>
+              <button data-i18n="adm.c5x6s4" type="button" class="r-btn r-btn--primary r-btn--sm" onclick="openEmailPreviewModal('welcome')">✉️ Abrir Plantillas de Correo</button>
             </div>
           </div>
 
           <div class="rc-card" style="border-left:3px solid var(--r-accent)">
             <div class="rc-card__head">
               <div>
-                <h3 class="rc-card__title">🔑 Centro Rápido de Credenciales</h3>
-                <p class="rc-muted">Selecciona el correo del piloto y ejecuta la acción en un clic.</p>
+                <h3 data-i18n="adm.1rph0o" class="rc-card__title">🔑 Centro Rápido de Credenciales</h3>
+                <p data-i18n="adm.q4jr6h" class="rc-muted">Selecciona el correo del piloto y ejecuta la acción en un clic.</p>
               </div>
               <div class="rc-btn-row">
                 <span id="rcEmailQuota" class="rc-badge rc-badge--ok" title="Cuota de correo (Resend, plan gratuito)" aria-live="polite" hidden></span>
@@ -311,7 +313,7 @@ const LICENSE_CATEGORIES = [
             </div>
             <div class="rc-quick-reset-bar">
               <div class="rc-quick-reset-inputs">
-                <input
+                <input data-i18n-placeholder="adm.qfkqi8"
                   type="email"
                   id="quickResetEmailInput"
                   list="quickResetDriversDatalist"
@@ -321,10 +323,10 @@ const LICENSE_CATEGORIES = [
                 <datalist id="quickResetDriversDatalist"></datalist>
               </div>
               <div class="rc-btn-row">
-                <button type="button" class="r-btn r-btn--primary r-btn--sm" onclick="runQuickCredentialAction('send_reset')">✉️ Enviar Link Reset</button>
-                <button type="button" class="r-btn r-btn--sm" onclick="runQuickCredentialAction('copy_link')">📋 Copiar Link (72h)</button>
-                <button type="button" class="r-btn r-btn--sm" onclick="runQuickCredentialAction('temp_password')">⚡ Clave Temporal</button>
-                <button type="button" class="r-btn r-btn--sm" onclick="runQuickCredentialAction('revoke_sessions')">⎋ Cerrar Sesiones</button>
+                <button data-i18n="adm.11eckxf" type="button" class="r-btn r-btn--primary r-btn--sm" onclick="runQuickCredentialAction('send_reset')">✉️ Enviar Link Reset</button>
+                <button data-i18n="adm.17qhff" type="button" class="r-btn r-btn--sm" onclick="runQuickCredentialAction('copy_link')">📋 Copiar Link (72h)</button>
+                <button data-i18n="adm.1kwlred" type="button" class="r-btn r-btn--sm" onclick="runQuickCredentialAction('temp_password')">⚡ Clave Temporal</button>
+                <button data-i18n="adm.1e9tik8" type="button" class="r-btn r-btn--sm" onclick="runQuickCredentialAction('revoke_sessions')">⎋ Cerrar Sesiones</button>
               </div>
             </div>
           </div>
@@ -332,20 +334,20 @@ const LICENSE_CATEGORIES = [
           <div class="rc-card">
             <div class="rc-card__head">
               <div>
-                <h3 class="rc-card__title">Buzones Institucionales @muntru.me</h3>
-                <p class="rc-muted">Infraestructura Resend + Cloudflare Email Routing con SPF, DKIM y DMARC activos.</p>
+                <h3 data-i18n="adm.14yjxec" class="rc-card__title">Buzones Institucionales @muntru.me</h3>
+                <p data-i18n="adm.1e78tj9" class="rc-muted">Infraestructura Resend + Cloudflare Email Routing con SPF, DKIM y DMARC activos.</p>
               </div>
-              <button type="button" class="r-btn r-btn--sm" onclick="openEmailPreviewModal('reset')">Previsualizar correos →</button>
+              <button data-i18n="adm.tqtvfp" type="button" class="r-btn r-btn--sm" onclick="openEmailPreviewModal('reset')">Previsualizar correos →</button>
             </div>
             <div class="r-scroll">
               <table class="r-table">
                 <thead>
                   <tr>
-                    <th>Buzón</th>
-                    <th>Titular</th>
-                    <th>Función</th>
-                    <th>Estado</th>
-                    <th class="text-right">Acciones</th>
+                    <th data-i18n="adm.3l23qv">Buzón</th>
+                    <th data-i18n="adm.inoc16">Titular</th>
+                    <th data-i18n="adm.beexi3">Función</th>
+                    <th data-i18n="adm.1d62xhh">Estado</th>
+                    <th data-i18n="adm.c5dd2i" class="text-right">Acciones</th>
                   </tr>
                 </thead>
                 <tbody id="mailboxesTableBody"></tbody>
@@ -360,46 +362,46 @@ const LICENSE_CATEGORIES = [
         <section id="tab-security" class="rc-panel hidden">
           <div class="rc-section-head">
             <div>
-              <p class="r-kicker">Criptografía &amp; Trazabilidad</p>
-              <h2 class="r-h3">Seguridad Zero-Trust &amp; Auditoría</h2>
-              <p class="rc-muted">Registro cronológico de cambios en perfiles, roles, accesos y moderación automática.</p>
+              <p data-i18n="adm.13b3hhx" class="r-kicker">Criptografía &amp; Trazabilidad</p>
+              <h2 data-i18n="adm.uyfjlk" class="r-h3">Seguridad Zero-Trust &amp; Auditoría</h2>
+              <p data-i18n="adm.xn8toc" class="rc-muted">Registro cronológico de cambios en perfiles, roles, accesos y moderación automática.</p>
             </div>
             <div class="rc-btn-row">
-              <button type="button" class="r-btn r-btn--sm" onclick="exportAuditLogsCsv()">⬇ Exportar CSV</button>
-              <button type="button" class="r-btn r-btn--primary r-btn--sm" onclick="refreshRaceControlData()">↻ Refrescar</button>
+              <button data-i18n="adm.pxfevh" type="button" class="r-btn r-btn--sm" onclick="exportAuditLogsCsv()">⬇ Exportar CSV</button>
+              <button data-i18n="adm.3sjrul" type="button" class="r-btn r-btn--primary r-btn--sm" onclick="refreshRaceControlData()">↻ Refrescar</button>
             </div>
           </div>
 
           <div class="rc-kpi-grid">
             <div class="rc-kpi-card">
-              <span class="rc-kpi-tag">CIFRADO</span>
+              <span data-i18n="adm.1o42pj1" class="rc-kpi-tag">CIFRADO</span>
               <div class="rc-kpi-val">PBKDF2</div>
-              <p class="rc-kpi-sub">100,000 iteraciones SHA-256</p>
+              <p data-i18n="adm.hdddvy" class="rc-kpi-sub">100,000 iteraciones SHA-256</p>
             </div>
             <div class="rc-kpi-card">
               <span class="rc-kpi-tag">RATE LIMITING</span>
               <div class="rc-kpi-val">10 req/m</div>
-              <p class="rc-kpi-sub">Protección Edge por IP</p>
+              <p data-i18n="adm.3gr5em" class="rc-kpi-sub">Protección Edge por IP</p>
             </div>
             <div class="rc-kpi-card">
-              <span class="rc-kpi-tag">MARCA DE AGUA .STO</span>
+              <span data-i18n="adm.160hj2s" class="rc-kpi-tag">MARCA DE AGUA .STO</span>
               <div class="rc-kpi-val">UTF-16LE</div>
               <p class="rc-kpi-sub">Firma <code>muntru.me</code></p>
             </div>
             <div class="rc-kpi-card">
               <span class="rc-kpi-tag">STEWARD BOT</span>
               <div class="rc-kpi-val">Auto</div>
-              <p class="rc-kpi-sub">Moderación de comentarios</p>
+              <p data-i18n="adm.7tnm5z" class="rc-kpi-sub">Moderación de comentarios</p>
             </div>
           </div>
 
           <div class="rc-card">
             <div class="rc-card__head">
-              <h3 class="rc-card__title">Registro de Actividad</h3>
-              <div class="g-views" role="group" aria-label="Filtrar eventos">
-                <button type="button" id="auditFilter-all" class="is-on" onclick="filterAuditLogs('all')">Todos</button>
+              <h3 data-i18n="adm.142wh46" class="rc-card__title">Registro de Actividad</h3>
+              <div data-i18n-aria="adm.qs9fh" class="g-views" role="group" aria-label="Filtrar eventos">
+                <button data-i18n="adm.3xmeni" type="button" id="auditFilter-all" class="is-on" onclick="filterAuditLogs('all')">Todos</button>
                 <button type="button" id="auditFilter-auth" onclick="filterAuditLogs('auth')">Auth</button>
-                <button type="button" id="auditFilter-download" onclick="filterAuditLogs('download')">Descargas</button>
+                <button data-i18n="adm.1765bki" type="button" id="auditFilter-download" onclick="filterAuditLogs('download')">Descargas</button>
                 <button type="button" id="auditFilter-admin" onclick="filterAuditLogs('admin')">Admin</button>
               </div>
             </div>
@@ -407,11 +409,11 @@ const LICENSE_CATEGORIES = [
               <table class="r-table">
                 <thead>
                   <tr>
-                    <th>Fecha / Hora</th>
-                    <th>Categoría</th>
+                    <th data-i18n="adm.1lmgdbp">Fecha / Hora</th>
+                    <th data-i18n="adm.1jj42d4">Categoría</th>
                     <th>Actor</th>
-                    <th>Detalle</th>
-                    <th>Estado</th>
+                    <th data-i18n="adm.th3qcg">Detalle</th>
+                    <th data-i18n="adm.1d62xhh">Estado</th>
                   </tr>
                 </thead>
                 <tbody id="auditLogsTableBody"></tbody>
@@ -425,8 +427,8 @@ const LICENSE_CATEGORIES = [
           <div class="rc-card">
             <div class="rc-card__head">
               <div>
-                <h2>Generador de Nueva Season · MMT Sync &amp; Garage</h2>
-                <p class="rc-muted">Sube el <strong>PDF oficial o provisional de iRacing</strong> (<code>SeasonSchedule.pdf</code>) o pega el calendario manualmente. Race Control detecta la temporada, las series, los coches y las semanas, y empareja automáticamente los <code>.sto</code> verificados del Vault en <strong>MMT Sync</strong> y <code>/garage/</code>.</p>
+                <h2 data-i18n="adm.vql2d8">Generador de Nueva Season · MMT Sync &amp; Garage</h2>
+                <p class="rc-muted">Sube el <strong data-i18n="adm.29mkxt">PDF oficial o provisional de iRacing</strong> (<code>SeasonSchedule.pdf</code>) o pega el calendario manualmente. Race Control detecta la temporada, las series, los coches y las semanas, y empareja automáticamente los <code>.sto</code> verificados del Vault en <strong>MMT Sync</strong> y <code>/garage/</code>.</p>
               </div>
             </div>
 
@@ -434,71 +436,71 @@ const LICENSE_CATEGORIES = [
               <input type="file" id="rcSeasonPdfInput" accept="application/pdf,.pdf" hidden onchange="handleSeasonPdfFile(this.files && this.files[0])" />
               <div class="rc-pdf-drop__top">
                 <div>
-                  <strong style="font-size:13.5px">Importar calendario desde PDF de iRacing</strong>
+                  <strong data-i18n="adm.1wvmqcq" style="font-size:13.5px">Importar calendario desde PDF de iRacing</strong>
                   <p class="rc-muted" id="rcSeasonPdfStatus" style="margin:3px 0 0;font-size:12px">Arrastra aquí el <code>SeasonSchedule.pdf</code> oficial de iRacing o selecciónalo. Se procesa 100% en tu navegador.</p>
                 </div>
-                <button type="button" id="rcSeasonPdfBtn" class="r-btn r-btn--sm" onclick="document.getElementById('rcSeasonPdfInput')?.click()">📄 Subir PDF iRacing</button>
+                <button data-i18n="adm.aenhmq" type="button" id="rcSeasonPdfBtn" class="r-btn r-btn--sm" onclick="document.getElementById('rcSeasonPdfInput')?.click()">📄 Subir PDF iRacing</button>
               </div>
               <div id="rcSeasonPdfPicker" class="rc-pdf-picker hidden">
                 <div class="rc-two-col" style="gap:10px;align-items:end">
                   <div class="g-field">
-                    <label for="rcSeasonPdfSearch">Buscar / autocompletar serie</label>
-                    <input type="text" id="rcSeasonPdfSearch" list="rcSeasonPdfDatalist" placeholder="Escribe para autocompletar (ej. GT Sprint, IMSA, GT4, Porsche Cup)..." oninput="filterSeasonPdfSeries()" />
+                    <label data-i18n="adm.11d5ab0" for="rcSeasonPdfSearch">Buscar / autocompletar serie</label>
+                    <input data-i18n-placeholder="adm.12561le" type="text" id="rcSeasonPdfSearch" list="rcSeasonPdfDatalist" placeholder="Escribe para autocompletar (ej. GT Sprint, IMSA, GT4, Porsche Cup)..." oninput="filterSeasonPdfSeries()" />
                     <datalist id="rcSeasonPdfDatalist"></datalist>
                   </div>
                   <div class="g-field">
-                    <label for="rcSeasonPdfSeries">Modo / Serie detectada</label>
+                    <label data-i18n="adm.1gtr4q" for="rcSeasonPdfSeries">Modo / Serie detectada</label>
                     <select id="rcSeasonPdfSeries" onchange="applySelectedPdfSeries()"></select>
                   </div>
                 </div>
                 <div class="rc-pdf-picker__meta">
                   <span id="rcSeasonPdfSeriesMeta" class="rc-muted" style="font-size:12px"></span>
-                  <button type="button" class="r-btn r-btn--sm r-btn--primary" onclick="applySelectedPdfSeries()">Cargar serie en el calendario</button>
+                  <button data-i18n="adm.9i7wub" type="button" class="r-btn r-btn--sm r-btn--primary" onclick="applySelectedPdfSeries()">Cargar serie en el calendario</button>
                 </div>
               </div>
             </div>
 
             <div class="rc-two-col" style="gap:12px;margin-bottom:12px">
               <div class="g-field">
-                <label for="rcSeasonCode">Código de Temporada *</label>
-                <input type="text" id="rcSeasonCode" value="27S1" maxlength="12" placeholder="Ej. 26S4" />
+                <label data-i18n="adm.gd5j5a" for="rcSeasonCode">Código de Temporada *</label>
+                <input data-i18n-placeholder="adm.wxziup" type="text" id="rcSeasonCode" value="27S1" maxlength="12" placeholder="Ej. 26S4" />
               </div>
               <div class="g-field">
-                <label for="rcSeasonStatus">Estado del calendario</label>
+                <label data-i18n="adm.1ro4urw" for="rcSeasonStatus">Estado del calendario</label>
                 <select id="rcSeasonStatus">
-                  <option value="provisional">Provisional (añade sufijo _PROV)</option>
-                  <option value="official">Oficial iRacing (producción)</option>
+                  <option data-i18n="adm.1ruifb2" value="provisional">Provisional (añade sufijo _PROV)</option>
+                  <option data-i18n="adm.1bmmk9w" value="official">Oficial iRacing (producción)</option>
                 </select>
               </div>
             </div>
 
             <div class="rc-two-col" style="gap:12px;margin-bottom:12px">
               <div class="g-field">
-                <label for="rcSeasonPreset">Flota de coches objetivo</label>
+                <label data-i18n="adm.5qn2fv" for="rcSeasonPreset">Flota de coches objetivo</label>
                 <select id="rcSeasonPreset" onchange="applySeasonCarPreset()">
-                  <option value="gt3">GT3 Oficial (11 coches)</option>
-                  <option value="imsa">IMSA Multicategoría (GTP + LMP2 + GT3)</option>
-                  <option value="gtp">GTP / Hypercar (6 coches)</option>
+                  <option data-i18n="adm.1bznbiq" value="gt3">GT3 Oficial (11 coches)</option>
+                  <option data-i18n="adm.u0jmco" value="imsa">IMSA Multicategoría (GTP + LMP2 + GT3)</option>
+                  <option data-i18n="adm.1g7bujd" value="gtp">GTP / Hypercar (6 coches)</option>
                   <option value="pcup">Porsche 911 GT3 Cup (992)</option>
                   <option value="lmp2">LMP2 Dallara P217</option>
-                  <option value="gt4">GT4 (6 coches)</option>
-                  <option value="custom">Personalizada (editar a la derecha)</option>
+                  <option data-i18n="adm.1ceq5ps" value="gt4">GT4 (6 coches)</option>
+                  <option data-i18n="adm.1mngdkm" value="custom">Personalizada (editar a la derecha)</option>
                 </select>
               </div>
               <div class="g-field">
-                <label for="rcSeasonCars">Slugs de coches (separados por coma)</label>
+                <label data-i18n="adm.15e5wj9" for="rcSeasonCars">Slugs de coches (separados por coma)</label>
                 <input type="text" id="rcSeasonCars" value="porsche992rgt3, ferrari296gt3, bmwm4gt3, mercedesamgevogt3, audir8lmsevo2gt3, mclaren720sgt3, lamborghinievogt3, fordmustanggt3, chevyvettez06rgt3, acuransxevo22gt3, amvantageevogt3" />
               </div>
             </div>
 
             <div class="g-field" style="margin-bottom:12px">
-              <label for="rcSeasonSchedule">Calendario iRacing (una semana por línea o JSON)</label>
+              <label data-i18n="adm.yl9y3p" for="rcSeasonSchedule">Calendario iRacing (una semana por línea o JSON)</label>
               <textarea id="rcSeasonSchedule" rows="8" placeholder="Week 1 - Circuit de Spa-Francorchamps&#10;Week 2 - Autodromo Nazionale Monza&#10;Week 3 - Daytona International Speedway&#10;Week 4 - Watkins Glen International&#10;Week 5 - Sebring International Raceway&#10;Week 6 - Nürburgring Grand-Prix-Strecke"></textarea>
             </div>
 
             <div class="rc-btn-row" style="gap:10px;flex-wrap:wrap">
-              <button type="button" id="rcSeasonDryRunBtn" class="r-btn" onclick="runSeasonAutoGenerate(true)">1. Simular emparejamiento (Dry-Run)</button>
-              <button type="button" id="rcSeasonPublishBtn" class="r-btn r-btn--primary" onclick="runSeasonAutoGenerate(false)">2. Generar y publicar en MMT Sync + Garage</button>
+              <button data-i18n="adm.haqgs4" type="button" id="rcSeasonDryRunBtn" class="r-btn" onclick="runSeasonAutoGenerate(true)">1. Simular emparejamiento (Dry-Run)</button>
+              <button data-i18n="adm.ftkdhg" type="button" id="rcSeasonPublishBtn" class="r-btn r-btn--primary" onclick="runSeasonAutoGenerate(false)">2. Generar y publicar en MMT Sync + Garage</button>
               <span id="rcSeasonProgress" class="rc-muted" style="font-size:12.5px"></span>
             </div>
 
@@ -519,15 +521,15 @@ const LICENSE_CATEGORIES = [
           <h2 id="unifiedPilotTitle">Editor Todo-en-Uno del Piloto</h2>
           <p class="rc-muted" id="unifiedPilotSub" style="margin:2px 0 0;font-size:12px">Identidad, rol, 5 licencias iRacing, captura Garage 61 y recálculo automático de media MTI.</p>
         </div>
-        <button type="button" class="m-notice__close" onclick="closeUnifiedPilotModal()" aria-label="Cerrar">×</button>
+        <button data-i18n-aria="adm.1blkb8k" type="button" class="m-notice__close" onclick="closeUnifiedPilotModal()" aria-label="Cerrar">×</button>
       </div>
 
       <!-- Inner Section Pills -->
       <div class="rc-modal-tabs" role="tablist">
-        <button type="button" id="umTabBtn-identity" class="is-on" onclick="switchUnifiedModalTab('identity')">1. Identidad &amp; Rol</button>
-        <button type="button" id="umTabBtn-licenses" onclick="switchUnifiedModalTab('licenses')">2. Licencias (5)</button>
-        <button type="button" id="umTabBtn-g61" onclick="switchUnifiedModalTab('g61')">3. Foto Garage 61</button>
-        <button type="button" id="umTabBtn-stats" onclick="switchUnifiedModalTab('stats')">4. Media &amp; Stats</button>
+        <button data-i18n="adm.rjg6e5" type="button" id="umTabBtn-identity" class="is-on" onclick="switchUnifiedModalTab('identity')">1. Identidad &amp; Rol</button>
+        <button data-i18n="adm.15njo46" type="button" id="umTabBtn-licenses" onclick="switchUnifiedModalTab('licenses')">2. Licencias (5)</button>
+        <button data-i18n="adm.xe07t8" type="button" id="umTabBtn-g61" onclick="switchUnifiedModalTab('g61')">3. Foto Garage 61</button>
+        <button data-i18n="adm.mg1198" type="button" id="umTabBtn-stats" onclick="switchUnifiedModalTab('stats')">4. Media &amp; Stats</button>
       </div>
 
       <form id="unifiedPilotForm" class="rc-modal-form" onsubmit="submitUnifiedPilotForm(event)">
@@ -537,32 +539,32 @@ const LICENSE_CATEGORIES = [
         <div id="umPanel-identity" class="rc-um-panel">
           <div class="rc-two-col" style="gap:12px">
             <div class="g-field">
-              <label for="umFullName">Nombre visible *</label>
-              <input type="text" id="umFullName" required maxlength="80" placeholder="Ej. Carlos Martínez" />
+              <label data-i18n="adm.1vdhotc" for="umFullName">Nombre visible *</label>
+              <input data-i18n-placeholder="adm.3djn9w" type="text" id="umFullName" required maxlength="80" placeholder="Ej. Carlos Martínez" />
             </div>
             <div class="g-field">
-              <label for="umSlug">Slug público (/drivers/slug) *</label>
-              <input type="text" id="umSlug" required maxlength="32" placeholder="Ej. carlosm" />
+              <label data-i18n="adm.1r0alae" for="umSlug">Slug público (/drivers/slug) *</label>
+              <input data-i18n-placeholder="adm.1cr16fn" type="text" id="umSlug" required maxlength="32" placeholder="Ej. carlosm" />
             </div>
           </div>
 
           <div class="rc-two-col" style="gap:12px">
             <div class="rc-two-col" style="gap:10px">
               <div class="g-field">
-                <label for="umDorsal">Dorsal (opcional)</label>
-                <input type="text" id="umDorsal" maxlength="8" placeholder="#24 o STAFF" />
+                <label data-i18n="adm.1h2lxgw" for="umDorsal">Dorsal (opcional)</label>
+                <input data-i18n-placeholder="adm.1ms5yvl" type="text" id="umDorsal" maxlength="8" placeholder="#24 o STAFF" />
               </div>
               <div class="g-field">
-                <label for="umKind">Tipo de perfil</label>
+                <label data-i18n="adm.ch0l4c" for="umKind">Tipo de perfil</label>
                 <select id="umKind">
-                  <option value="driver">Piloto (iRacing / Multi-Sim)</option>
-                  <option value="staff">Staff / Ingeniería / Media</option>
+                  <option data-i18n="adm.kgfuhm" value="driver">Piloto (iRacing / Multi-Sim)</option>
+                  <option data-i18n="adm.3l2x06" value="staff">Staff / Ingeniería / Media</option>
                 </select>
               </div>
             </div>
             <div class="rc-two-col" style="gap:10px">
               <div class="g-field">
-                <label for="umCountry">País</label>
+                <label data-i18n="adm.yk0fau" for="umCountry">País</label>
                 <input type="text" id="umCountry" list="rcCountryList" maxlength="60" placeholder="Spain, Costa Rica, Argentina…" />
                 <datalist id="rcCountryList">
                   <option value="Spain" /><option value="Costa Rica" /><option value="Argentina" /><option value="Mexico" />
@@ -572,18 +574,18 @@ const LICENSE_CATEGORIES = [
                 </datalist>
               </div>
               <div class="g-field">
-                <label for="umMemberSince">En el equipo desde</label>
+                <label data-i18n="adm.q3szb5" for="umMemberSince">En el equipo desde</label>
                 <input type="text" id="umMemberSince" maxlength="10" placeholder="2026" />
               </div>
               <div class="g-field">
-                <label for="umHelmetStyle">Modelo de casco</label>
+                <label data-i18n="adm.j6v4dz" for="umHelmetStyle">Modelo de casco</label>
                 <select id="umHelmetStyle">
-                  <option value="mmt_green">Muntrume Esmeralda</option>
-                  <option value="carbon_red">Rojo Competición</option>
-                  <option value="electric_blue">Azul Eléctrico</option>
-                  <option value="gold_pro">Oro &amp; Carbono</option>
-                  <option value="stealth_white">Blanco Perlado</option>
-                  <option value="cyber_purple">Violeta Neón</option>
+                  <option data-i18n="adm.er6168" value="mmt_green">Muntrume Esmeralda</option>
+                  <option data-i18n="adm.15sa3z1" value="carbon_red">Rojo Competición</option>
+                  <option data-i18n="adm.8mphnj" value="electric_blue">Azul Eléctrico</option>
+                  <option data-i18n="adm.1uao7tr" value="gold_pro">Oro &amp; Carbono</option>
+                  <option data-i18n="adm.j9undn" value="stealth_white">Blanco Perlado</option>
+                  <option data-i18n="adm.q8jky5" value="cyber_purple">Violeta Neón</option>
                 </select>
               </div>
             </div>
@@ -591,7 +593,7 @@ const LICENSE_CATEGORIES = [
 
           <!-- Multi-Sim Selector -->
           <div class="g-field">
-            <label>Simuladores y plataformas (no hace falta iRacing)</label>
+            <label data-i18n="adm.1xmjq1w">Simuladores y plataformas (no hace falta iRacing)</label>
             <div id="umSimsGrid" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
               <label class="g-check" style="margin:0;padding:4px 9px;border:1px solid var(--r-line);border-radius:8px;"><input type="checkbox" name="umSim" value="iracing" /> iRacing</label>
               <label class="g-check" style="margin:0;padding:4px 9px;border:1px solid var(--r-line);border-radius:8px;"><input type="checkbox" name="umSim" value="lmu" /> Le Mans Ultimate</label>
@@ -607,9 +609,9 @@ const LICENSE_CATEGORIES = [
 
           <div class="rc-two-col" style="gap:12px">
             <div class="g-field">
-              <label for="umAccountRole">Rol de cuenta (permisos)</label>
+              <label data-i18n="adm.1isn7q6" for="umAccountRole">Rol de cuenta (permisos)</label>
               <select id="umAccountRole">
-                <option value="driver">Official Driver (Titular)</option>
+                <option data-i18n="adm.vavzdw" value="driver">Official Driver (Titular)</option>
                 <option value="team_driver">Team Endurance Driver</option>
                 <option value="academy">Academy Driver</option>
                 <option value="engineer">Race Engineer</option>
@@ -618,26 +620,26 @@ const LICENSE_CATEGORIES = [
               </select>
             </div>
             <div class="g-field">
-              <label for="umRoleTitle">Cargo visible en la ficha</label>
-              <input type="text" id="umRoleTitle" maxlength="80" placeholder="Ej. Piloto LMU &amp; Estrategia / Ingeniero Media" />
+              <label data-i18n="adm.mhjygq" for="umRoleTitle">Cargo visible en la ficha</label>
+              <input data-i18n-placeholder="adm.9qolgl" type="text" id="umRoleTitle" maxlength="80" placeholder="Ej. Piloto LMU &amp; Estrategia / Ingeniero Media" />
             </div>
           </div>
 
           <div class="rc-two-col" style="gap:12px">
             <div class="g-field">
-              <label for="umEmail">Correo de acceso / vinculado (opcional)</label>
+              <label data-i18n="adm.1m2i85c" for="umEmail">Correo de acceso / vinculado (opcional)</label>
               <input type="email" id="umEmail" placeholder="piloto@muntru.me" />
             </div>
             <div class="g-field">
-              <label for="umCustId">iRacing cust_id (solo si usa iRacing)</label>
-              <input type="text" id="umCustId" inputmode="numeric" maxlength="10" placeholder="Dejar vacío si no juega iRacing" />
+              <label data-i18n="adm.1vtcrr1" for="umCustId">iRacing cust_id (solo si usa iRacing)</label>
+              <input data-i18n-placeholder="adm.1mnxfib" type="text" id="umCustId" inputmode="numeric" maxlength="10" placeholder="Dejar vacío si no juega iRacing" />
             </div>
           </div>
 
           <div class="rc-two-col" style="gap:12px">
             <div class="g-field">
-              <label for="umSpecialty">Especialidad</label>
-              <input type="text" id="umSpecialty" maxlength="120" placeholder="Ej. Resistencia LMGT3 / Fotografía &amp; Media" />
+              <label data-i18n="adm.1w5izh" for="umSpecialty">Especialidad</label>
+              <input data-i18n-placeholder="adm.14nai9q" type="text" id="umSpecialty" maxlength="120" placeholder="Ej. Resistencia LMGT3 / Fotografía &amp; Media" />
             </div>
             <div class="g-field">
               <label for="umClub">Club / Base</label>
@@ -647,17 +649,17 @@ const LICENSE_CATEGORIES = [
 
           <div class="rc-two-col" style="gap:12px">
             <div class="g-field">
-              <label for="umTeam">Equipo / División (cuenta D1)</label>
+              <label data-i18n="adm.4cufjq" for="umTeam">Equipo / División (cuenta D1)</label>
               <input type="text" id="umTeam" maxlength="80" placeholder="Muntrume Motorsport" />
             </div>
             <div class="g-field">
-              <label for="umCarClass">Categoría principal</label>
+              <label data-i18n="adm.1t48e8q" for="umCarClass">Categoría principal</label>
               <input type="text" id="umCarClass" maxlength="80" placeholder="GT3 · LMU · AC EVO" />
             </div>
           </div>
 
           <div class="g-field">
-            <label for="umBio">Biografía pública</label>
+            <label data-i18n="adm.rvg236" for="umBio">Biografía pública</label>
             <textarea id="umBio" rows="2" maxlength="400" placeholder="Resumen deportivo o técnico del piloto / miembro del staff…"></textarea>
           </div>
 
@@ -684,7 +686,7 @@ const LICENSE_CATEGORIES = [
                   <span>{cat.hint}</span>
                 </div>
                 <select id={`umLicClass-${cat.key}`} aria-label={`Clase ${cat.label}`} onchange="recalcUnifiedPilotStats()">
-                  <option value="">Sin licencia</option>
+                  <option data-i18n="adm.rkpgbr" value="">Sin licencia</option>
                   <option value="Pro">Pro / WC</option>
                   <option value="Class A">Class A</option>
                   <option value="Class B">Class B</option>
@@ -722,51 +724,51 @@ const LICENSE_CATEGORIES = [
           <div class="rc-g61-drop" id="umG61Dropzone">
             <div class="rc-g61-drop__top">
               <div>
-                <strong style="font-size:13.5px;color:var(--r-text)">Cargar captura de Garage 61 o iRacing</strong>
-                <p class="rc-muted" style="margin:2px 0 0;font-size:12px">Sube una foto de <em>Coches más usados</em>, <em>Circuitos más corridos</em> o <em>Licencias</em> (también puedes pegarla con <code>Ctrl+V</code> aquí).</p>
+                <strong data-i18n="adm.1dfczqg" style="font-size:13.5px;color:var(--r-text)">Cargar captura de Garage 61 o iRacing</strong>
+                <p class="rc-muted" style="margin:2px 0 0;font-size:12px">Sube una foto de <em data-i18n="adm.np4y3u">Coches más usados</em>, <em data-i18n="adm.1q9of4">Circuitos más corridos</em> o <em data-i18n="adm.anrmk0">Licencias</em> (también puedes pegarla con <code>Ctrl+V</code> aquí).</p>
               </div>
               <div class="rc-btn-row">
                 <select id="umG61Kind" style="width:auto;min-width:165px">
-                  <option value="auto">Detección automática</option>
-                  <option value="cars">Coches más usados</option>
-                  <option value="tracks">Circuitos más corridos</option>
-                  <option value="licenses">Licencias iRacing</option>
+                  <option data-i18n="adm.1uk4dq7" value="auto">Detección automática</option>
+                  <option data-i18n="adm.np4y3u" value="cars">Coches más usados</option>
+                  <option data-i18n="adm.1q9of4" value="tracks">Circuitos más corridos</option>
+                  <option data-i18n="adm.4dkl0t" value="licenses">Licencias iRacing</option>
                 </select>
-                <label class="r-btn r-btn--sm" for="umG61FileInput" style="cursor:pointer">Elegir foto…</label>
+                <label data-i18n="adm.1iexlbv" class="r-btn r-btn--sm" for="umG61FileInput" style="cursor:pointer">Elegir foto…</label>
                 <input type="file" id="umG61FileInput" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="handleG61FileSelected(event)" />
                 <button type="button" id="umG61AnalyzeBtn" class="r-btn r-btn--primary r-btn--sm" onclick="analyzeG61Screenshot()" disabled>Analizar y recalcular</button>
               </div>
             </div>
             <div id="umG61PreviewWrap" class="rc-g61-preview hidden">
-              <img id="umG61PreviewImg" alt="Vista previa captura Garage 61" />
+              <img data-i18n-alt="adm.342m9d" id="umG61PreviewImg" alt="Vista previa captura Garage 61" />
               <span id="umG61StatusMsg" class="rc-mono-sub">Lista para analizar con Visión IA.</span>
             </div>
           </div>
 
           <div class="rc-two-col" style="gap:12px">
             <div class="g-field">
-              <label for="umFavoriteTrack">Circuito favorito</label>
-              <input type="text" id="umFavoriteTrack" maxlength="90" placeholder="Se autocompleta con el #1 de Garage 61" />
+              <label data-i18n="adm.2cuipd" for="umFavoriteTrack">Circuito favorito</label>
+              <input data-i18n-placeholder="adm.1t2tmx3" type="text" id="umFavoriteTrack" maxlength="90" placeholder="Se autocompleta con el #1 de Garage 61" />
             </div>
             <div class="g-field">
-              <label for="umTotalHours">Horas totales en pista (auto-sumado)</label>
-              <input type="number" id="umTotalHours" step="0.1" min="0" placeholder="Ej. 184.5" oninput="recalcUnifiedPilotStats()" />
+              <label data-i18n="adm.19lrh3m" for="umTotalHours">Horas totales en pista (auto-sumado)</label>
+              <input data-i18n-placeholder="adm.lo6uqq" type="number" id="umTotalHours" step="0.1" min="0" placeholder="Ej. 184.5" oninput="recalcUnifiedPilotStats()" />
             </div>
           </div>
 
           <div class="rc-two-col" style="gap:14px">
             <div class="rc-subcard">
               <div class="rc-subcard__head">
-                <strong>Coches más usados</strong>
-                <button type="button" class="r-btn r-btn--sm" onclick="addG61ListRow('cars')">+ Añadir coche</button>
+                <strong data-i18n="adm.np4y3u">Coches más usados</strong>
+                <button data-i18n="adm.utfy04" type="button" class="r-btn r-btn--sm" onclick="addG61ListRow('cars')">+ Añadir coche</button>
               </div>
               <div id="umTopCarsList" class="rc-g61-list"></div>
             </div>
 
             <div class="rc-subcard">
               <div class="rc-subcard__head">
-                <strong>Circuitos más corridos</strong>
-                <button type="button" class="r-btn r-btn--sm" onclick="addG61ListRow('tracks')">+ Añadir circuito</button>
+                <strong data-i18n="adm.1q9of4">Circuitos más corridos</strong>
+                <button data-i18n="adm.b0l71g" type="button" class="r-btn r-btn--sm" onclick="addG61ListRow('tracks')">+ Añadir circuito</button>
               </div>
               <div id="umTopTracksList" class="rc-g61-list"></div>
             </div>
@@ -781,14 +783,14 @@ const LICENSE_CATEGORIES = [
               <strong id="umOvrBig">—</strong>
             </div>
             <div style="flex:1;min-width:200px">
-              <div class="rc-strong">Motor de Media MTI (F1 25)</div>
-              <p class="rc-muted" style="margin:3px 0 8px;font-size:12.5px">Se recalcula en tiempo real usando el iRating, Safety Rating y las horas acumuladas de Garage 61 (máximo 98).</p>
+              <div data-i18n="adm.k9ltbs" class="rc-strong">Motor de Media MTI (F1 25)</div>
+              <p data-i18n="adm.68znlo" class="rc-muted" style="margin:3px 0 8px;font-size:12.5px">Se recalcula en tiempo real usando el iRating, Safety Rating y las horas acumuladas de Garage 61 (máximo 98).</p>
               <div class="rc-btn-row">
                 <label class="g-check" for="umStatsAuto" style="margin:0">
                   <input type="checkbox" id="umStatsAuto" checked onchange="toggleUnifiedStatsAuto()" />
                   Recalcular automáticamente
                 </label>
-                <button type="button" class="r-btn r-btn--sm" onclick="recalcUnifiedPilotStats(true)">↻ Recalcular ahora</button>
+                <button data-i18n="adm.a49d1l" type="button" class="r-btn r-btn--sm" onclick="recalcUnifiedPilotStats(true)">↻ Recalcular ahora</button>
               </div>
             </div>
           </div>
@@ -821,8 +823,8 @@ const LICENSE_CATEGORIES = [
         <div class="rc-modal-foot">
           <div class="rc-mono-sub" id="umLiveSummary">iRating: — · Horas: — · OVR: —</div>
           <div class="rc-btn-row">
-            <button type="button" id="umDeleteProfileBtn" class="r-btn r-btn--sm hidden" style="color:#ef4444;border-color:rgba(239,68,68,.4)" onclick="deleteUnifiedPilotProfile()">Eliminar de /drivers</button>
-            <button type="button" class="r-btn r-btn--sm" onclick="closeUnifiedPilotModal()">Cancelar</button>
+            <button data-i18n="adm.lq26ul" type="button" id="umDeleteProfileBtn" class="r-btn r-btn--sm hidden" style="color:#ef4444;border-color:rgba(239,68,68,.4)" onclick="deleteUnifiedPilotProfile()">Eliminar de /drivers</button>
+            <button data-i18n="adm.10i3xry" type="button" class="r-btn r-btn--sm" onclick="closeUnifiedPilotModal()">Cancelar</button>
             <button type="submit" id="umSubmitBtn" class="r-btn r-btn--primary r-btn--sm">Guardar todo en D1</button>
           </div>
         </div>
@@ -834,24 +836,24 @@ const LICENSE_CATEGORIES = [
   <div id="addDriverModal" class="g-modal hidden" role="dialog" aria-modal="true" aria-labelledby="addDriverModalTitle">
     <div class="g-dialog rc-modal-dialog">
       <div class="g-dialog__bar">
-        <h2 id="addDriverModalTitle">Alta de Piloto en el Vault</h2>
-        <button type="button" class="m-notice__close" onclick="closeAddDriverModal()" aria-label="Cerrar">×</button>
+        <h2 data-i18n="adm.1rnqhj" id="addDriverModalTitle">Alta de Piloto en el Vault</h2>
+        <button data-i18n-aria="adm.1blkb8k" type="button" class="m-notice__close" onclick="closeAddDriverModal()" aria-label="Cerrar">×</button>
       </div>
-      <p class="rc-muted">Autoriza a un nuevo piloto en Cloudflare D1 y emite sus credenciales.</p>
+      <p data-i18n="adm.16iacv1" class="rc-muted">Autoriza a un nuevo piloto en Cloudflare D1 y emite sus credenciales.</p>
       <form id="addDriverForm" class="rc-modal-form" onsubmit="submitAddDriverForm(event)">
         <div class="g-field">
-          <label for="newDriverName">Nombre y Apellido</label>
-          <input type="text" id="newDriverName" required placeholder="Ej. Carlos Sainz" />
+          <label data-i18n="adm.8jnnt7" for="newDriverName">Nombre y Apellido</label>
+          <input data-i18n-placeholder="adm.1mrubkb" type="text" id="newDriverName" required placeholder="Ej. Carlos Sainz" />
         </div>
         <div class="g-field">
-          <label for="newDriverEmail">Correo Electrónico</label>
+          <label data-i18n="adm.qdugay" for="newDriverEmail">Correo Electrónico</label>
           <input type="email" id="newDriverEmail" required placeholder="piloto@dominio.com" />
         </div>
         <div class="rc-two-col" style="gap:10px">
           <div class="g-field">
-            <label for="newDriverRole">Rol en el Equipo</label>
+            <label data-i18n="adm.sdo4w9" for="newDriverRole">Rol en el Equipo</label>
             <select id="newDriverRole">
-              <option value="driver">Official Driver (Titular)</option>
+              <option data-i18n="adm.vavzdw" value="driver">Official Driver (Titular)</option>
               <option value="team_driver">Team Endurance Driver</option>
               <option value="academy">Academy Driver</option>
               <option value="engineer">Race Engineer</option>
@@ -860,11 +862,11 @@ const LICENSE_CATEGORIES = [
             </select>
           </div>
           <div class="g-field">
-            <label for="newDriverMethod">Método de Credencial</label>
+            <label data-i18n="adm.1dchix0" for="newDriverMethod">Método de Credencial</label>
             <select id="newDriverMethod">
-              <option value="link">Bienvenida + Enlace crear contraseña (72 h)</option>
-              <option value="passwordless">Bienvenida + Código OTP + Passkey + Enlace (72 h)</option>
-              <option value="temp_password">Bienvenida + Contraseña temporal</option>
+              <option data-i18n="adm.1pgkfjh" value="link">Bienvenida + Enlace crear contraseña (72 h)</option>
+              <option data-i18n="adm.15yibdd" value="passwordless">Bienvenida + Código OTP + Passkey + Enlace (72 h)</option>
+              <option data-i18n="adm.1qbxbju" value="temp_password">Bienvenida + Contraseña temporal</option>
             </select>
           </div>
         </div>
@@ -873,8 +875,8 @@ const LICENSE_CATEGORIES = [
           Enviar correo automático de bienvenida (@muntru.me)
         </label>
         <div class="rc-btn-row" style="justify-content:flex-end;margin-top:8px">
-          <button type="button" class="r-btn r-btn--sm" onclick="closeAddDriverModal()">Cancelar</button>
-          <button type="submit" id="addDriverSubmitBtn" class="r-btn r-btn--primary r-btn--sm">Autorizar Piloto</button>
+          <button data-i18n="adm.10i3xry" type="button" class="r-btn r-btn--sm" onclick="closeAddDriverModal()">Cancelar</button>
+          <button data-i18n="adm.1qcg18d" type="submit" id="addDriverSubmitBtn" class="r-btn r-btn--primary r-btn--sm">Autorizar Piloto</button>
         </div>
       </form>
     </div>
@@ -884,29 +886,29 @@ const LICENSE_CATEGORIES = [
   <div id="credentialsResultModal" class="g-modal hidden" role="dialog" aria-modal="true" aria-labelledby="credModalTitle">
     <div class="g-dialog g-dialog--wide rc-modal-dialog">
       <div class="g-dialog__bar">
-        <h2 id="credModalTitle">Credenciales Listas para el Piloto</h2>
-        <button type="button" class="m-notice__close" onclick="closeCredentialsResultModal()" aria-label="Cerrar">×</button>
+        <h2 data-i18n="adm.dsavkz" id="credModalTitle">Credenciales Listas para el Piloto</h2>
+        <button data-i18n-aria="adm.1blkb8k" type="button" class="m-notice__close" onclick="closeCredentialsResultModal()" aria-label="Cerrar">×</button>
       </div>
       <div id="credEmailStatus" style="margin:6px 0 8px;padding:8px 12px;border-radius:8px;font-size:12.5px;border:1px solid rgba(255,255,255,0.12);background:rgba(15,23,42,0.55);color:#cbd5e1;">
         Estado del correo pendiente…
       </div>
-      <p id="credModalSub" class="rc-muted">Respaldo manual opcional por si necesitas compartirlo por Discord o WhatsApp.</p>
+      <p data-i18n="adm.1e3kilk" id="credModalSub" class="rc-muted">Respaldo manual opcional por si necesitas compartirlo por Discord o WhatsApp.</p>
       <div class="rc-cred-box">
         <div class="rc-kpi-tag" id="credSecretLabel">ENLACE PERSONAL DE ACCESO (72H)</div>
         <code id="credSecretCode" class="rc-cred-secret">https://muntru.me/garage/?setpw=...</code>
       </div>
       <div class="g-field" style="margin-top:10px">
-        <label for="credWelcomeTemplate">Mensaje de Bienvenida</label>
+        <label data-i18n="adm.1w9jbom" for="credWelcomeTemplate">Mensaje de Bienvenida</label>
         <textarea id="credWelcomeTemplate" rows="5" readonly class="rc-mono-textarea"></textarea>
       </div>
       <div class="rc-btn-row" style="justify-content:space-between;margin-top:10px;flex-wrap:wrap;gap:6px">
         <div class="rc-btn-row">
           <button type="button" id="credResendEmailBtn" class="r-btn r-btn--primary r-btn--sm" onclick="resendCredentialsEmailFromModal()">✉ Enviar por correo</button>
-          <button type="button" class="r-btn r-btn--sm" onclick="copyCredentialSecretOnly()">Copiar enlace/clave</button>
+          <button data-i18n="adm.1kqs085" type="button" class="r-btn r-btn--sm" onclick="copyCredentialSecretOnly()">Copiar enlace/clave</button>
         </div>
         <div class="rc-btn-row">
-          <button type="button" class="r-btn r-btn--sm" onclick="copyWelcomeMessageTemplate()">📋 Copiar Mensaje</button>
-          <button type="button" class="r-btn r-btn--sm" onclick="closeCredentialsResultModal()">Cerrar</button>
+          <button data-i18n="adm.9usp9q" type="button" class="r-btn r-btn--sm" onclick="copyWelcomeMessageTemplate()">📋 Copiar Mensaje</button>
+          <button data-i18n="adm.1blkb8k" type="button" class="r-btn r-btn--sm" onclick="closeCredentialsResultModal()">Cerrar</button>
         </div>
       </div>
     </div>
@@ -916,32 +918,32 @@ const LICENSE_CATEGORIES = [
   <div id="emailTemplateModal" class="g-modal hidden" role="dialog" aria-modal="true" aria-labelledby="emailTemplateModalTitle">
     <div class="g-dialog g-dialog--wide rc-modal-dialog" style="max-width:760px !important">
       <div class="g-dialog__bar">
-        <h2 id="emailTemplateModalTitle">Plantillas de Correo @muntru.me</h2>
-        <button type="button" class="m-notice__close" onclick="closeEmailPreviewModal()" aria-label="Cerrar">×</button>
+        <h2 data-i18n="adm.tbvgyf" id="emailTemplateModalTitle">Plantillas de Correo @muntru.me</h2>
+        <button data-i18n-aria="adm.1blkb8k" type="button" class="m-notice__close" onclick="closeEmailPreviewModal()" aria-label="Cerrar">×</button>
       </div>
       <div class="g-views" role="group" style="flex-wrap:wrap;margin-bottom:10px">
-        <button type="button" id="tplBtn-welcome" class="is-on" onclick="openEmailPreviewModal('welcome')">Bienvenida</button>
-        <button type="button" id="tplBtn-reset" onclick="openEmailPreviewModal('reset')">Reseteo</button>
-        <button type="button" id="tplBtn-code" onclick="openEmailPreviewModal('code')">Código 6D</button>
-        <button type="button" id="tplBtn-temp_password" onclick="openEmailPreviewModal('temp_password')">Clave Temp</button>
+        <button data-i18n="adm.tujdlm" type="button" id="tplBtn-welcome" class="is-on" onclick="openEmailPreviewModal('welcome')">Bienvenida</button>
+        <button data-i18n="adm.18cqbq4" type="button" id="tplBtn-reset" onclick="openEmailPreviewModal('reset')">Reseteo</button>
+        <button data-i18n="adm.1h3iat4" type="button" id="tplBtn-code" onclick="openEmailPreviewModal('code')">Código 6D</button>
+        <button data-i18n="adm.o7sism" type="button" id="tplBtn-temp_password" onclick="openEmailPreviewModal('temp_password')">Clave Temp</button>
         <button type="button" id="tplBtn-nec" onclick="openEmailPreviewModal('nec')">Briefing NEC</button>
       </div>
       <div class="rc-email-preview">
         <div class="rc-email-preview__meta">
-          <div><strong>De:</strong> <code>Muntrume Race Control &lt;racecontrol@muntru.me&gt;</code> · <span class="rc-badge rc-badge--ok" id="tplBadgeText">ACCESO</span></div>
-          <div><strong>Asunto:</strong> <span id="tplSubjectText"></span></div>
+          <div><strong data-i18n="adm.376eeg">De:</strong> <code>Muntrume Race Control &lt;racecontrol@muntru.me&gt;</code> · <span class="rc-badge rc-badge--ok" id="tplBadgeText">ACCESO</span></div>
+          <div><strong data-i18n="adm.19iosbd">Asunto:</strong> <span id="tplSubjectText"></span></div>
         </div>
         <div id="tplVisualHtmlBox" class="rc-email-visual-card"></div>
         <details class="rc-email-raw-details">
-          <summary>Ver texto plano / mensaje para Discord</summary>
+          <summary data-i18n="adm.1hc6xb2">Ver texto plano / mensaje para Discord</summary>
           <pre id="tplBodyText" class="rc-email-preview__body"></pre>
         </details>
       </div>
       <div class="rc-btn-row" style="justify-content:space-between;margin-top:12px">
         <button type="button" id="btnSendPreviewEmail" class="r-btn r-btn--sm" onclick="sendTestEmailFromAdmin()">🚀 Enviarme prueba real</button>
         <div class="rc-btn-row">
-          <button type="button" class="r-btn r-btn--primary r-btn--sm" onclick="copyCurrentEmailTemplate()">📋 Copiar Texto</button>
-          <button type="button" class="r-btn r-btn--sm" onclick="closeEmailPreviewModal()">Cerrar</button>
+          <button data-i18n="adm.bvxrof" type="button" class="r-btn r-btn--primary r-btn--sm" onclick="copyCurrentEmailTemplate()">📋 Copiar Texto</button>
+          <button data-i18n="adm.1blkb8k" type="button" class="r-btn r-btn--sm" onclick="closeEmailPreviewModal()">Cerrar</button>
         </div>
       </div>
     </div>
