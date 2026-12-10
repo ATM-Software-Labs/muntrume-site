@@ -1,5 +1,5 @@
 ---
-import { ROUTES } from "../../lib/site-links";
+import { ROUTES, withHash } from "../../lib/site-links";
 import Layout from "../../layouts/Layout.astro";
 import MediaLightbox from "../../components/MediaLightbox.astro";
 
@@ -233,13 +233,13 @@ const applicationSpecs = [
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <a data-i18n="p.1n4640w" href="/overlay/brands/" class="r-btn r-btn--ghost">
+        <a data-i18n="p.1n4640w" href={ROUTES.overlayBrands} class="r-btn r-btn--ghost">
           Catálogo Logos iRacing SVG
         </a>
-        <a data-i18n="p.yxr10c" href="/aviso-legal/" class="r-btn r-btn--ghost">
+        <a data-i18n="p.yxr10c" href={ROUTES.avisoLegal} class="r-btn r-btn--ghost">
           Marco Legal
         </a>
-        <a href="/paddock/#brand-kit" class="r-btn r-btn--primary">
+        <a href={withHash(ROUTES.paddock, "brand-kit")} class="r-btn r-btn--primary">
           &larr; Volver al Paddock
         </a>
       </div>

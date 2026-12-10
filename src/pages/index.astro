@@ -341,7 +341,7 @@ const appVersion = desktopPkg.version;
           </a>
           <a href={ROUTES.garage} class="r-btn r-btn--ghost" data-i18n="home.cta.vault">Entrar al Garage</a>
           <a data-i18n="p.nqk3zy" href={ROUTES.overlay} class="r-btn r-btn--ghost">Simulador HUD 60Hz</a>
-          <a data-i18n="p.1203rvg" href="/login" class="r-btn r-btn--ghost">Acceso piloto</a>
+          <a data-i18n="p.1203rvg" href={ROUTES.login} class="r-btn r-btn--ghost">Acceso piloto</a>
         </div>
 
         <div class="r-hero__meta">
@@ -465,7 +465,7 @@ const appVersion = desktopPkg.version;
 
           <div class="g-bento-actions" style="margin-top:auto">
             <a data-i18n="p.tymbjl" href={ROUTES.garage} class="r-btn r-btn--primary r-btn--sm">Abrir el Garage</a>
-            <a href="/setup-builder/" class="r-btn r-btn--ghost r-btn--sm">Setup Builder</a>
+            <a href={ROUTES.setupBuilder} class="r-btn r-btn--ghost r-btn--sm">Setup Builder</a>
           </div>
         </article>
 
@@ -476,13 +476,13 @@ const appVersion = desktopPkg.version;
               <span class="g-chip-accent">Muntrume 1.0 Pro</span>
               <span class="g-chip-muted">1.0 Apex &amp; PitWall</span>
             </div>
-            <a data-i18n-aria="p.jd0t0q" href="/ai/" class="g-bento-arrow" aria-label="Abrir Muntrume AI">↗</a>
+            <a data-i18n-aria="p.jd0t0q" href={ROUTES.ai} class="g-bento-arrow" aria-label="Abrir Muntrume AI">↗</a>
           </div>
           <h3 data-i18n="p.19nr4o4" class="r-h3">Muntrume AI · Copiloto de pista</h3>
           <p data-i18n="p.l2vfjd">Modelos propios de ingeniería con Artifacts exportables a Word (.doc), PDF y Presentación 16:9, cálculo de combustible, ventanas de parada y diagnóstico de setups .sto.</p>
           <div class="g-ai-prompt-preview">
             <code>"Calcula combustible y estrategia GT3 para 8h Indy"</code>
-            <a data-i18n="p.1w5rqrv" href="/ai/">Preguntar →</a>
+            <a data-i18n="p.1w5rqrv" href={ROUTES.ai}>Preguntar →</a>
           </div>
         </article>
 

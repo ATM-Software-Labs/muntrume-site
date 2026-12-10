@@ -1,5 +1,5 @@
 ---
-import { ROUTES } from "../../../lib/site-links";
+import { ROUTES, linkTo } from "../../../lib/site-links";
 import Layout from "../../../layouts/Layout.astro";
 import { getCarSlug, getProgrammaticSetupCars, getTopRoadTracks } from "../../../lib/setups-seo";
 import { getBuiltTrackSlugs, hasCarPage } from "../../../lib/route-guards";
@@ -55,7 +55,7 @@ const description = `Descarga setups .sto (${car.carClass}) para ${car.brand} ${
               Copiar enlace directo
             </button>
             {carHasPage && (
-              <a href={`/car/${car.carFolder.toLowerCase()}/`} class="px-4 py-3 rounded-xl border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-text)] hover:border-[var(--r-accent)] text-xs font-mono font-bold transition">
+              <a href={linkTo.car(car.carFolder.toLowerCase())} class="px-4 py-3 rounded-xl border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-text)] hover:border-[var(--r-accent)] text-xs font-mono font-bold transition">
                 Ficha técnica →
               </a>
             )}
@@ -99,14 +99,14 @@ const description = `Descarga setups .sto (${car.carClass}) para ${car.brand} ${
       {tracks.length === 0 && (
         <div class="rounded-xl border border-dashed border-[var(--r-line)] bg-[var(--r-surface)] p-5 text-sm text-[var(--r-muted)]">
           Las fichas por circuito de este coche aún no están publicadas. Consulta el
-          <a href="/setups/explorer/" class="text-[var(--r-accent)] underline">explorador de setups</a> o el
+          <a href={ROUTES.setupsExplorer} class="text-[var(--r-accent)] underline">explorador de setups</a> o el
           <a href={ROUTES.garage} class="text-[var(--r-accent)] underline">Setup Vault</a>.
         </div>
       )}
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {tracks.map((track) => (
           <a
-            href={`/setups/${carSlug}/${track.slug}/`}
+            href={linkTo.setup(carSlug, track.slug)}
             class="group rounded-xl border border-[var(--r-line)] bg-[var(--r-surface)] p-4 hover:border-[var(--r-accent)] transition flex flex-col justify-between gap-2"
           >
             <div>

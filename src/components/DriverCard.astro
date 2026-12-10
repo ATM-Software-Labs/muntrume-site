@@ -1,5 +1,5 @@
 ---
-import { ROUTES } from "../lib/site-links";
+import { ROUTES, linkTo } from "../lib/site-links";
 import DriverHelmet from "./DriverHelmet.astro";
 import { formatoAprox, localeDeIdioma } from "../lib/formato-licencia.js";
 import { licenciaPrincipal } from "../lib/licencias";
@@ -157,7 +157,7 @@ const achData = computeDriverAchievements(
               </div>
             )}
             <div class="d-email-bar" aria-label="Contacto directo del piloto">
-              <a href={`/contact/?to=${driverRecipientId}`} class="d-email-link">
+              <a href={linkTo.contact(driverRecipientId)} class="d-email-link">
                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg>
                 <span>Contactar con {driver.name} →</span>
               </a>
@@ -299,7 +299,7 @@ const achData = computeDriverAchievements(
 
         <div class="d-ach-grid">
           {achData.unlocked.slice(0, 12).map((a) => (
-            <a href={`/logros/${a.slug}/`} class={`d-ach-card d-ach-card--${a.tier}`}>
+            <a href={linkTo.logro(a.slug)} class={`d-ach-card d-ach-card--${a.tier}`}>
               <div class="d-ach-medal-svg" set:html={renderAchievementBadgeSvg(a.slug, a.tier, a.icon, 48, false)} />
               <div class="d-ach-body">
                 <div class="d-ach-top">
@@ -318,7 +318,7 @@ const achData = computeDriverAchievements(
             <summary class="d-ach-more__btn">Ver los {achData.unlocked.length - 12} logros desbloqueados restantes ▾</summary>
             <div class="d-ach-grid" style="margin-top:10px;">
               {achData.unlocked.slice(12).map((a) => (
-                <a href={`/logros/${a.slug}/`} class={`d-ach-card d-ach-card--${a.tier}`}>
+                <a href={linkTo.logro(a.slug)} class={`d-ach-card d-ach-card--${a.tier}`}>
                   <div class="d-ach-medal-svg" set:html={renderAchievementBadgeSvg(a.slug, a.tier, a.icon, 48, false)} />
                   <div class="d-ach-body">
                     <div class="d-ach-top">
@@ -339,7 +339,7 @@ const achData = computeDriverAchievements(
             <span class="d-ach-next__k">Próximos objetivos</span>
             <div class="d-ach-next__grid">
               {achData.nextMilestones.map((m) => (
-                <a href={`/logros/${m.slug}/`} class="d-ach-mile">
+                <a href={linkTo.logro(m.slug)} class="d-ach-mile">
                   <div class="d-ach-mile__top">
                     <span class="d-ach-mile__badge" set:html={renderAchievementBadgeSvg(m.slug, m.tier, m.icon, 28, true)} />
                     <strong class="d-ach-mile__title">{m.title}</strong>
@@ -596,7 +596,7 @@ const achData = computeDriverAchievements(
           </details>
 
           <div class="d-email-bar d-email-bar--compact">
-            <a href={`/contact/?to=${driverRecipientId}`} class="d-email-link">
+            <a href={linkTo.contact(driverRecipientId)} class="d-email-link">
               <span aria-hidden="true">✉</span>
               <span>Contactar con {driver.name} →</span>
             </a>

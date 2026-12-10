@@ -1,5 +1,5 @@
 ---
-import { ROUTES } from "../../lib/site-links";
+import { ROUTES, withQuery } from "../../lib/site-links";
 import Layout from "../../layouts/Layout.astro";
 import schedule2026 from "../../../desktop/src/season_schedule_2026_s4.json";
 import schedule2027 from "../../../desktop/src/season_schedule_2027_s1.json";
@@ -112,7 +112,7 @@ const canonical = `https://muntru.me/series/${series.id}/`;
           </p>
           <div class="sd-actions">
             <a href={ROUTES.garage} class="sd-btn sd-btn--primary">Ver Setups (.sto) →</a>
-            <a href={`/calendar/?q=${encodeURIComponent(cleanName)}`} class="sd-btn">Abrir en Calendario</a>
+            <a href={withQuery(ROUTES.calendar, { q: cleanName })} class="sd-btn">Abrir en Calendario</a>
             <a href={officialIracingUrl} target="_blank" rel="noreferrer noopener" class="sd-btn">Página oficial iRacing ↗</a>
           </div>
         </div>

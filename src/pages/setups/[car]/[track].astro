@@ -1,5 +1,5 @@
 ---
-import { ROUTES } from "../../../lib/site-links";
+import { ROUTES, linkTo, withQuery } from "../../../lib/site-links";
 import Layout from "../../../layouts/Layout.astro";
 import { buildSetupRoutePairs, getSetupTechSheet } from "../../../lib/setups-seo";
 
@@ -26,7 +26,7 @@ const relatedTracks = buildSetupRoutePairs()
       <span>/</span>
       <a href={ROUTES.garage} class="hover:text-[var(--r-accent)]">Garage</a>
       <span>/</span>
-      <a href={`/setups/${carSlug}/`} class="hover:text-[var(--r-accent)]">{car.brand} {car.model}</a>
+      <a href={linkTo.setupCar(carSlug)} class="hover:text-[var(--r-accent)]">{car.brand} {car.model}</a>
       <span>/</span>
       <span class="text-[var(--r-accent)] font-bold">{track.name}</span>
     </nav>
@@ -62,7 +62,7 @@ const relatedTracks = buildSetupRoutePairs()
             <a href={ROUTES.calendar} class="px-4 py-3 rounded-xl border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-text)] text-sm font-semibold hover:border-[var(--r-accent)] transition">
               Ver semana en /calendar →
             </a>
-            <a href={`/albums/?brand=${encodeURIComponent(car.brand)}`} class="px-4 py-3 rounded-xl border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-text)] text-sm font-semibold hover:border-[var(--r-accent)] transition">
+            <a href={withQuery(ROUTES.albums, { brand: car.brand })} class="px-4 py-3 rounded-xl border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-text)] text-sm font-semibold hover:border-[var(--r-accent)] transition">
               Galería {car.brand} →
             </a>
             <button type="button" class="px-4 py-3 rounded-xl border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[var(--r-text)] text-sm font-semibold hover:border-[var(--r-accent)] cursor-pointer transition" data-copy-url={`https://muntru.me/setups/${carSlug}/${track.slug}/`}>
@@ -135,7 +135,7 @@ const relatedTracks = buildSetupRoutePairs()
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
         {relatedTracks.map((rel) => (
           <a
-            href={`/setups/${carSlug}/${rel.track.slug}/`}
+            href={linkTo.setup(carSlug, rel.track.slug)}
             class="rounded-xl border border-[var(--r-line)] bg-[var(--r-surface)] p-3.5 hover:border-[var(--r-accent)] transition text-sm text-[var(--r-text)] hover:text-[var(--r-accent)]"
           >
             {rel.track.name} →

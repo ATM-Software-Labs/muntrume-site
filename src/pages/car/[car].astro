@@ -1,5 +1,5 @@
 ---
-import { ROUTES } from "../../lib/site-links";
+import { ROUTES, linkTo } from "../../lib/site-links";
 import Layout from '../../layouts/Layout.astro';
 import MediaLightbox from '../../components/MediaLightbox.astro';
 import { CAR_CATALOG_LIST, type CarMetadata } from '../../../desktop/src/cars/catalog';
@@ -61,7 +61,7 @@ const pageDescription = `${car.brand} ${car.model} (${car.carClass}): ${dossier.
     <nav aria-label="Breadcrumb" class="r-kicker flex flex-wrap items-center gap-2">
       <a href={ROUTES.paddock} class="hover:text-[var(--r-accent)] transition">Paddock</a>
       <span>/</span>
-      <a href={`/${brandSlug}/`} class="hover:text-[var(--r-accent)] transition">{car.brand}</a>
+      <a href={linkTo.brand(brandSlug)} class="hover:text-[var(--r-accent)] transition">{car.brand}</a>
       <span>/</span>
       <span class="text-[var(--r-text)] font-bold">{car.model}</span>
     </nav>
@@ -98,7 +98,7 @@ const pageDescription = `${car.brand} ${car.model} (${car.carClass}): ${dossier.
 
         <div class="flex flex-wrap items-center gap-3 pt-2">
           <a
-            href={`/garage?car=${encodeURIComponent(car.carFolder)}`}
+            href={linkTo.garage({ car: car.carFolder })}
             class="r-btn r-btn--primary"
           >
             {hasGarageSetups ? 'Ver Setups (.sto) en Garage →' : 'Buscar en Garage →'}
@@ -232,7 +232,7 @@ const pageDescription = `${car.brand} ${car.model} (${car.carClass}): ${dossier.
             Mejores vueltas de referencia &amp; Benchmarks
           </h2>
         </div>
-        <a href={`/${brandSlug}/`} class="r-link">
+        <a href={linkTo.brand(brandSlug)} class="r-link">
           Ver todos los {car.brand} →
         </a>
       </div>
@@ -286,7 +286,7 @@ const pageDescription = `${car.brand} ${car.model} (${car.carClass}): ${dossier.
               <div class="flex items-center gap-2 shrink-0">
                 {hasGarageSetups && (
                   <a
-                    href={`/garage?car=${encodeURIComponent(car.carFolder)}`}
+                    href={linkTo.garage({ car: car.carFolder })}
                     class="px-3.5 py-1.5 rounded-xl bg-[var(--r-accent)]/15 hover:bg-[var(--r-accent)]/25 border border-[var(--r-accent)]/40 text-xs font-mono font-bold text-[var(--r-accent)] transition"
                   >
                     Setups (.sto) →
@@ -333,7 +333,7 @@ const pageDescription = `${car.brand} ${car.model} (${car.carClass}): ${dossier.
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {officialSeries.map((sr) => (
                     <a
-                      href={`/series/${sr.id}/`}
+                      href={linkTo.series(sr.id)}
                       class="flex items-center gap-2.5 p-2 rounded-xl bg-[var(--r-surface)] border border-[var(--r-line)]/80 hover:border-[var(--r-accent)] transition-colors no-underline group"
                       title={sr.currentTrack ? `${sr.name} · Semana actual: ${sr.currentTrack}` : sr.name}
                     >

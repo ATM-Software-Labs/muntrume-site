@@ -1,5 +1,5 @@
 ---
-import { ROUTES } from "../lib/site-links";
+import { ROUTES, withQuery } from "../lib/site-links";
 import Layout from "../layouts/Layout.astro";
 ---
 
@@ -85,7 +85,7 @@ import Layout from "../layouts/Layout.astro";
         </a>
 
         <!-- 6. 24h Daytona · Preparación -->
-        <a class="jn-card" href="/endurance/">
+        <a class="jn-card" href={ROUTES.endurance}>
           <span class="jn-ico" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
           </span>
@@ -114,7 +114,7 @@ import Layout from "../layouts/Layout.astro";
           </label>
           <div class="jn-form__actions">
             <button type="submit" id="jnSubmitBtn" class="r-btn r-btn--primary">Iniciar conversación</button>
-            <a data-i18n="p.16r87iv" href="/support/new/?category=acceso_equipo" class="r-btn r-btn--ghost">Centro de soporte →</a>
+            <a data-i18n="p.16r87iv" href={withQuery(ROUTES.supportNew, { "category": "acceso_equipo" })} class="r-btn r-btn--ghost">Centro de soporte →</a>
           </div>
           <p class="jn-form__privacy">Sin correo ni datos personales obligatorios. Consulta nuestra <a data-i18n="p.178gm6q" href={ROUTES.privacy}>Política de Privacidad (RGPD)</a>.</p>
           <p id="jnFormStatus" class="jn-form__status" hidden aria-live="polite"></p>
@@ -124,7 +124,7 @@ import Layout from "../layouts/Layout.astro";
               <code id="jnThreadToken"></code>
             </div>
             <div class="jn-form__actions">
-              <a id="jnOpenThreadLink" href="/chat/" class="r-btn r-btn--primary">Abrir conversación →</a>
+              <a id="jnOpenThreadLink" href={ROUTES.chat} class="r-btn r-btn--primary">Abrir conversación →</a>
               <button type="button" id="jnCopyThreadBtn" class="r-btn r-btn--ghost">Copiar enlace</button>
             </div>
           </div>

@@ -1,5 +1,5 @@
 ---
-import { ROUTES } from "../../lib/site-links";
+import { ROUTES, linkTo } from "../../lib/site-links";
 import Layout from '../../layouts/Layout.astro';
 import { IRACING_TRACKS, getTrackGarageInfo, getTrackScheduleInfo, getHistoricTrackRank } from '../../lib/track-matcher';
 
@@ -82,7 +82,7 @@ const pageDescription = `Directorio de ${items.length} circuitos oficiales de iR
     <section id="track-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
       {items.map((track) => (
         <a
-          href={`/tracks/${track.slug}/`}
+          href={linkTo.track(track.slug)}
           data-track-name={`${track.name} ${track.configs.join(' ')}`.toLowerCase()}
           data-track-title={track.name.toLowerCase()}
           data-pop={String(track.popularityScore)}

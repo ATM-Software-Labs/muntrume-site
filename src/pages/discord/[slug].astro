@@ -64,7 +64,7 @@ const apiHref = `/api/discord/${channel.slug}.json`;
         </nav>
 
         <div class="dcf-sidebar__links">
-          <a href="/docs/" data-en="MMT Mega-Guide →">Megaguía MMT →</a>
+          <a href={ROUTES.docs} data-en="MMT Mega-Guide →">Megaguía MMT →</a>
           <a href={ROUTES.calendar} data-en="2027S1 Schedule →">Calendario 2027S1 →</a>
           <a href={ROUTES.setups} data-en="2027S1 Setups →">Setups 2027S1 →</a>
           <a href={ROUTES.overlay} data-en="60 Hz Overlay HUD →">Overlay HUD 60 Hz →</a>
@@ -76,7 +76,7 @@ const apiHref = `/api/discord/${channel.slug}.json`;
       <!-- COLUMNA CENTRAL: Documento Confluence del canal -->
       <main class="dcf-main">
         <nav class="dcf-crumb" aria-label="Ruta de documento">
-          <a href="/docs/">MMT Docs</a>
+          <a href={ROUTES.docs}>MMT Docs</a>
           <span>/</span>
           <a href={ROUTES.discord}>Discord</a>
           <span>/</span>

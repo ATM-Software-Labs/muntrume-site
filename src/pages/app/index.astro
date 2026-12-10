@@ -1,5 +1,5 @@
 ---
-import { ROUTES } from "../../lib/site-links";
+import { ROUTES, withQuery } from "../../lib/site-links";
 import Layout from "../../layouts/Layout.astro";
 import desktopPkg from "../../../desktop/package.json";
 
@@ -125,7 +125,7 @@ const appSchema = {
           <strong data-i18n="p.16uwmph">Inicia sesión para ver tu telemetría, última carrera y setups sincronizados</strong>
           <p>Tu cuenta conecta automáticamente <strong>MMT Sync</strong> en tu PC de simracing con la app de tu teléfono.</p>
         </div>
-        <a data-i18n="p.1aei1e9" href="/login/?next=/app/" class="r-btn r-btn--primary">Iniciar sesión →</a>
+        <a data-i18n="p.1aei1e9" href={withQuery(ROUTES.login, { "next": "/app/" })} class="r-btn r-btn--primary">Iniciar sesión →</a>
       </div>
 
       <!-- Shown when signed in -->
@@ -488,7 +488,7 @@ const appSchema = {
       </div>
 
       <div class="app-cmd-grid">
-        <a href="/app/avanzado/" class="app-cmd-tile" style="text-decoration:none">
+        <a href={ROUTES.appAvanzado} class="app-cmd-tile" style="text-decoration:none">
           <span data-i18n="p.3b6mwp" class="app-cmd-kicker">01 · PUENTE LOCAL &amp; SEGURIDAD</span>
           <strong data-i18n="p.2zwio">Opciones Avanzadas →</strong>
           <small data-i18n="p.hqti7i">Centro de mando 127.0.0.1, lectura iRSDK solo lectura, atajos F9 y SmartScreen</small>

@@ -1,5 +1,5 @@
 ---
-import { ROUTES } from "../../lib/site-links";
+import { ROUTES, withQuery } from "../../lib/site-links";
 import Layout from "../../layouts/Layout.astro";
 import schedule from "../../../desktop/src/season_schedule_2026_s4.json";
 import { buildTrackHistoricalCatalog } from "../../data/iracing-track-roi";
@@ -132,7 +132,7 @@ const catOrder = ["SPORTS CAR", "FORMULA CAR", "OVAL", "DIRT OVAL", "DIRT ROAD"]
       <div class="mc-kpi">
         <span data-i18n="p.ghmr9a" class="mc-kpi__k">EN CARRITO</span>
         <strong id="mcKpiCart" class="mc-kpi__v mc-kpi__v--amber">0</strong>
-        <span class="mc-kpi__sub"><a data-i18n="p.1sue7eb" href="/calendar/?planner=1" class="mc-link">Ver pack con IVA →</a></span>
+        <span class="mc-kpi__sub"><a data-i18n="p.1sue7eb" href={withQuery(ROUTES.calendar, { "planner": "1" })} class="mc-link">Ver pack con IVA →</a></span>
       </div>
       <div class="mc-kpi mc-kpi--club40">
         <div class="mc-club-top">

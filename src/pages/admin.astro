@@ -85,7 +85,7 @@ const LICENSE_CATEGORIES = [
             <span class="rc-dot"></span>
             <span id="rcBackendBadgeText">D1 Online</span>
           </span>
-          <a href="/drivers/" class="rc-btn-ghost">Pilotos ↗</a>
+          <a href={ROUTES.drivers} class="rc-btn-ghost">Pilotos ↗</a>
           <a href={ROUTES.garage} class="rc-btn-ghost">Garage ↗</a>
           <button type="button" class="rc-btn-primary" onclick="openAddDriverModal()">+ Alta piloto</button>
           <button type="button" class="rc-btn-danger" onclick="secureAdminLogout()" title="Cerrar sesión de administrador">Salir</button>
@@ -221,7 +221,7 @@ const LICENSE_CATEGORIES = [
               </div>
               <div class="rc-btn-row">
                 <button type="button" class="r-btn r-btn--primary r-btn--sm" onclick="openUnifiedPilotModal({ isNew: true })">+ Nuevo Piloto / Staff en /drivers</button>
-                <a href="/drivers/" class="r-btn r-btn--sm">Ver Roster Público ↗</a>
+                <a href={ROUTES.drivers} class="r-btn r-btn--sm">Ver Roster Público ↗</a>
               </div>
             </div>
             <div class="r-scroll">

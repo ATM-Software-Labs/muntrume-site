@@ -1,5 +1,5 @@
 ---
-import { ROUTES } from "../lib/site-links";
+import { ROUTES, withQuery } from "../lib/site-links";
 import Layout from '../layouts/Layout.astro';
 
 const pageTitle = "Team Dispatch · Muntrume Motorsport";
@@ -110,7 +110,7 @@ const pageDescription = "Muntrume Motorsport";
         </div>
 
         <div class="flex items-center gap-3 w-full sm:w-auto">
-          <a href="/news" class="flex-1 sm:flex-initial text-center px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-neutral-950 font-bold text-xs transition shadow-md">
+          <a href={ROUTES.news} class="flex-1 sm:flex-initial text-center px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-neutral-950 font-bold text-xs transition shadow-md">
             Return to Press Room
           </a>
         </div>
@@ -123,7 +123,7 @@ const pageDescription = "Muntrume Motorsport";
             <h2 class="text-xl font-bold text-white tracking-tight">More Team Dispatches</h2>
             <p class="text-xs text-neutral-400 mt-0.5">Other posts from the team.</p>
           </div>
-          <a href="/news?filter=team" class="text-xs text-emerald-400 hover:text-emerald-300 font-semibold transition">
+          <a href={withQuery(ROUTES.news, { "filter": "team" })} class="text-xs text-emerald-400 hover:text-emerald-300 font-semibold transition">
             View All Dispatches &rarr;
           </a>
         </div>

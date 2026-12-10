@@ -1,4 +1,5 @@
 ---
+import { ROUTES, withQuery } from "../lib/site-links";
 import Layout from '../layouts/Layout.astro';
 
 const pageTitle = "Communications & Official Mailboxes | Muntrume Motorsport";
@@ -24,14 +25,14 @@ const pageDescription = "Official Team Communications Hub, @muntru.me Direct Mai
 
       <div class="flex flex-wrap items-center gap-2.5 shrink-0">
         <a
-          href="/contact/?to=admin"
+          href={withQuery(ROUTES.contact, { "to": "admin" })}
           class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--r-accent)] hover:opacity-90 text-neutral-950 font-black text-xs font-mono uppercase tracking-wider transition shadow-lg"
         >
           <span>Contactar con Race Control</span>
           <span>↗</span>
         </a>
         <a
-          href="/garage"
+          href={ROUTES.garage}
           class="px-3.5 py-2.5 rounded-xl bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-accent)] text-xs font-mono text-[var(--r-text)] hover:text-[var(--r-accent)] transition"
         >
           ← Back to Garage
@@ -50,14 +51,14 @@ const pageDescription = "Official Team Communications Hub, @muntru.me Direct Mai
       </div>
       <div class="flex flex-wrap items-center gap-2.5">
         <a
-          href="/garage"
+          href={ROUTES.garage}
           id="commsLoginBtn"
           class="px-3.5 py-2 rounded-xl bg-[var(--r-accent)] hover:opacity-90 text-neutral-950 font-black text-xs font-mono uppercase tracking-wider transition"
         >
           Sign In via Garage
         </a>
         <a
-          href="/email-preferences"
+          href={ROUTES.emailPreferences}
           class="px-3.5 py-2 rounded-xl bg-[var(--r-bg-2)] border border-[var(--r-line)] hover:border-[var(--r-accent)] text-xs font-mono text-[var(--r-accent)] transition"
         >
           Preferencias @muntru.me ↗
@@ -76,7 +77,7 @@ const pageDescription = "Official Team Communications Hub, @muntru.me Direct Mai
             Infraestructura de correo directa sobre <code class="text-[var(--r-accent)]">muntru.me</code> (Resend SPF/DKIM + Cloudflare Email Routing) para dirección deportiva, ingeniería y pilotos oficiales.
           </p>
           <a
-            href="/contact/?to=admin"
+            href={withQuery(ROUTES.contact, { "to": "admin" })}
             class="w-full py-3 px-4 rounded-xl bg-[var(--r-accent)] hover:opacity-90 text-neutral-950 font-black text-xs font-mono uppercase tracking-wider transition flex items-center justify-center gap-2"
           >
             <span>Escribir a Race Control</span>
@@ -138,8 +139,8 @@ const pageDescription = "Official Team Communications Hub, @muntru.me Direct Mai
               Updated high-efficiency downforce and damper packs for Ford Mustang GT3, Ferrari 296 GT3, Porsche 992 GT3 R, and Porsche 718 Cayman GT4 are now live in the Setup Vault. Sync your local iRacing folder or use the Setup Builder before qualifying.
             </p>
             <div class="pt-1 flex flex-wrap gap-3 text-xs font-mono">
-              <a href="/garage" class="text-[var(--r-accent)] hover:underline">Open Setup Vault →</a>
-              <a href="/setup-builder" class="text-[#38bdf8] hover:underline">Open Setup Builder →</a>
+              <a href={ROUTES.garage} class="text-[var(--r-accent)] hover:underline">Open Setup Vault →</a>
+              <a href={ROUTES.setupBuilder} class="text-[#38bdf8] hover:underline">Open Setup Builder →</a>
             </div>
           </article>
 
@@ -158,7 +159,7 @@ const pageDescription = "Official Team Communications Hub, @muntru.me Direct Mai
               <a href="https://garage61.net/app/teams/muntrume-motorsport" target="_blank" rel="noopener noreferrer" class="text-[var(--r-accent)] hover:underline">
                 garage61.net/app/teams/muntrume-motorsport ↗
               </a>
-              <a href="/drivers" class="text-[var(--r-muted)] hover:underline">View Driver Profiles →</a>
+              <a href={ROUTES.drivers} class="text-[var(--r-muted)] hover:underline">View Driver Profiles →</a>
             </div>
           </article>
 
@@ -174,7 +175,7 @@ const pageDescription = "Official Team Communications Hub, @muntru.me Direct Mai
               Todos los correos transaccionales y comunicaciones oficiales se enrutan de forma privada por departamento bajo nuestro dominio verificado <code class="text-[var(--r-accent)]">muntru.me</code>, sin exponer direcciones personales al público.
             </p>
             <div class="pt-1">
-              <a href="/email-preferences" class="text-xs font-mono text-[var(--r-accent)] hover:underline">
+              <a href={ROUTES.emailPreferences} class="text-xs font-mono text-[var(--r-accent)] hover:underline">
                 Gestionar preferencias de correo @muntru.me →
               </a>
             </div>

@@ -1,4 +1,5 @@
 ---
+import { ROUTES, withQuery } from "../../lib/site-links";
 import Layout from "../../layouts/Layout.astro";
 import "../../styles/support.css";
 
@@ -83,7 +84,7 @@ const canonical = "https://support.muntru.me/requests";
 
           <div id="sup-req-anon" class="sup-anon-box" hidden>
             <p>Inicia sesión con tu cuenta de Muntrume para consultar el estado y el historial de tus solicitudes.</p>
-            <a href="/login/?next=https%3A%2F%2Fsupport.muntru.me%2Frequests" class="sup-btn sup-btn-primary">Iniciar sesión</a>
+            <a href={withQuery(ROUTES.login, { "next": "https://support.muntru.me/requests" })} class="sup-btn sup-btn-primary">Iniciar sesión</a>
           </div>
 
           <div id="sup-req-loading" class="sup-muted-state">Comprobando sesión...</div>

@@ -1,5 +1,5 @@
 ---
-import { ROUTES } from "../lib/site-links";
+import { ROUTES, withQuery } from "../lib/site-links";
 import Layout from "../layouts/Layout.astro";
 import "../styles/legal.css";
 const updated = "2026-12-02";
@@ -17,10 +17,10 @@ const updated = "2026-12-02";
       <p class="legal-updated">Última actualización: {updated}</p>
 
       <nav data-i18n-aria="p.ibifvj" class="legal-tabs" aria-label="Documentación legal">
-        <a data-i18n="p.16no8bo" href="/aviso-legal/">Aviso Legal</a>
-        <a data-i18n="p.flycxo" href="/privacidad/">Privacidad &amp; IA</a>
-        <a data-i18n="p.16j6iqc" href="/terminos/">Términos de Uso</a>
-        <a data-i18n="p.4l75im" href="/retirada/">Retirada (DSA)</a>
+        <a data-i18n="p.16no8bo" href={ROUTES.avisoLegal}>Aviso Legal</a>
+        <a data-i18n="p.flycxo" href={ROUTES.privacidad}>Privacidad &amp; IA</a>
+        <a data-i18n="p.16j6iqc" href={ROUTES.terminos}>Términos de Uso</a>
+        <a data-i18n="p.4l75im" href={ROUTES.retirada}>Retirada (DSA)</a>
         <a href={ROUTES.cookies} aria-current="page">Cookies</a>
       </nav>
 
@@ -41,7 +41,7 @@ const updated = "2026-12-02";
         <p>Puedes abrir en cualquier momento el panel de configuración de cookies desde el enlace <strong data-i18n="p.1tpfeoc">Configurar cookies</strong> del pie de página o borrar los datos desde los ajustes de tu navegador.</p>
 
         <h2 data-i18n="p.16cxypf">4. Contacto legal</h2>
-        <p>Para cualquier consulta sobre privacidad o cookies, escribe a <a href="mailto:legal@muntru.me">legal@muntru.me</a> o utiliza nuestro <a data-i18n="p.49l2c1" href="/contact/?to=legal">formulario de contacto</a>.</p>
+        <p>Para cualquier consulta sobre privacidad o cookies, escribe a <a href="mailto:legal@muntru.me">legal@muntru.me</a> o utiliza nuestro <a data-i18n="p.49l2c1" href={withQuery(ROUTES.contact, { "to": "legal" })}>formulario de contacto</a>.</p>
       </div>
     </div>
   </section>

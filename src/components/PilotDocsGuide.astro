@@ -1,5 +1,5 @@
 ---
-import { ROUTES } from "../lib/site-links";
+import { ROUTES, linkTo } from "../lib/site-links";
 import discordData from "../data/discord-channels.json";
 
 interface Props {
@@ -24,11 +24,11 @@ const {
         </p>
       </div>
       <div class="dg-quick-links">
-        <a href="/setups/" class="r-btn r-btn--ghost">Setups 2027S1</a>
-        <a href="/calendar/" class="r-btn r-btn--ghost">Calendario</a>
-        <a href="/discord/" class="r-btn r-btn--ghost">Discord</a>
-        <a href="/overlay/" class="r-btn r-btn--ghost">Overlay HUD</a>
-        <a href="/endurance/" class="r-btn r-btn--primary">Endurance Planner →</a>
+        <a href={ROUTES.setups} class="r-btn r-btn--ghost">Setups 2027S1</a>
+        <a href={ROUTES.calendar} class="r-btn r-btn--ghost">Calendario</a>
+        <a href={ROUTES.discord} class="r-btn r-btn--ghost">Discord</a>
+        <a href={ROUTES.overlay} class="r-btn r-btn--ghost">Overlay HUD</a>
+        <a href={ROUTES.endurance} class="r-btn r-btn--primary">Endurance Planner →</a>
       </div>
     </header>
 
@@ -78,7 +78,7 @@ const {
         <div class="dg-box dg-box--do">
           <strong data-en="What to do">✓ Qué hacer</strong>
           <p data-en="Use the /calendar/ planner to mark your owned tracks, check the 8/12 coverage matrix and buy in packs of 3 or 6 items for Volume Discounts (10%–15%).">
-            Usa el planificador de <a href="/calendar/">/calendar/</a> para marcar tus circuitos comprados, revisar la matriz 8/12 y comprar en bloques de 3 o 6 piezas (10 %–15 % de descuento por volumen).
+            Usa el planificador de <a href={ROUTES.calendar}>/calendar/</a> para marcar tus circuitos comprados, revisar la matriz 8/12 y comprar en bloques de 3 o 6 piezas (10 %–15 % de descuento por volumen).
           </p>
         </div>
         <div class="dg-box dg-box--warn">
@@ -128,7 +128,7 @@ const {
         <div class="dg-box dg-box--do">
           <strong data-en="What to do">✓ Qué hacer</strong>
           <p data-en="Test your HUD layout on /overlay/ first and verify you keep stable FPS (>90 FPS) with full grids before joining an official race.">
-            Prueba tu disposición en <a href="/overlay/">/overlay/</a> y comprueba en práctica con parrilla llena que mantienes FPS estables antes de entrar a carrera oficial.
+            Prueba tu disposición en <a href={ROUTES.overlay}>/overlay/</a> y comprueba en práctica con parrilla llena que mantienes FPS estables antes de entrar a carrera oficial.
           </p>
         </div>
         <div class="dg-box dg-box--warn">
@@ -151,13 +151,13 @@ const {
         <div class="dg-card">
           <h3 data-en="How to Join MMT">Cómo pedir el alta en MMT</h3>
           <p data-en="Open /join/ to start a no-email web conversation or join Discord directly, then run /alta in #-welcome or #roles with your driver name, number, license/iRating and category.">
-            Entra en <a href="/join/">/join/</a> para abrir conversación web sin correo obligatorio o entra al Discord y ejecuta <code>/alta</code> (piloto, dorsal, licencia/iRating y categoría). Si recibes un enlace <code>?invite=...</code>, caduca a las 24 h y se valida automáticamente en <a href="/discord/">/discord/</a>.
+            Entra en <a href={ROUTES.join}>/join/</a> para abrir conversación web sin correo obligatorio o entra al Discord y ejecuta <code>/alta</code> (piloto, dorsal, licencia/iRating y categoría). Si recibes un enlace <code>?invite=...</code>, caduca a las 24 h y se valida automáticamente en <a href={ROUTES.discord}>/discord/</a>.
           </p>
         </div>
         <div class="dg-card">
           <h3 data-en="Installing .sto Setups Safely">Instalar setups .sto sin sobrescribir</h3>
           <p data-en="Copy .sto files into Documents\\iRacing\\setups\\<car_folder> or use MMT Sync (1-click non-destructive sync). Never edit encrypted .sto binaries manually outside iRacing.">
-            Coloca los archivos <code>.sto</code> en <code>Documents\iRacing\setups\&lt;coche&gt;</code> o sincronízalos en 1 clic con <strong>MMT Sync</strong> (modo 100 % no destructivo). Consulta el catálogo 2027S1 en <a href="/setups/">/setups/</a> y <a href="/garage/">/garage/</a>.
+            Coloca los archivos <code>.sto</code> en <code>Documents\iRacing\setups\&lt;coche&gt;</code> o sincronízalos en 1 clic con <strong>MMT Sync</strong> (modo 100 % no destructivo). Consulta el catálogo 2027S1 en <a href={ROUTES.setups}>/setups/</a> y <a href={ROUTES.garage}>/garage/</a>.
           </p>
         </div>
         <div class="dg-card">
@@ -172,7 +172,7 @@ const {
       <div class="dg-discord-map">
         <div class="dg-discord-map__head">
           <h3 data-en="Official Discord Server Map (15 Channels)">Mapa completo del Discord oficial (15 canales)</h3>
-          <a href="/discord/" class="r-link" data-en="Open full Discord hub →">Abrir apartado Discord →</a>
+          <a href={ROUTES.discord} class="r-link" data-en="Open full Discord hub →">Abrir apartado Discord →</a>
         </div>
         <div class="dg-discord-cats">
           {discordData.categories.map((cat) => {
@@ -183,7 +183,7 @@ const {
                 <ul>
                   {list.map((ch) => (
                     <li>
-                      <a href={`/discord/${ch.slug}/`}>
+                      <a href={linkTo.discordChannel(ch.slug)}>
                         <code>{ch.type === "voice" ? `🔊 ${ch.name}` : `#${ch.name}`}</code>
                         <span data-en={ch.summaryEn}>{ch.summaryEs}</span>
                       </a>
@@ -200,7 +200,7 @@ const {
         <div class="dg-box dg-box--do">
           <strong data-en="What to do">✓ Qué hacer</strong>
           <p data-en="Check #car-setup for weekly .sto packs, #race-strategies for stint sheets, and use Training Room for clean voice comms during practice.">
-            Usa <a href="/discord/car-setup/">#car-setup</a> para los packs semanales, <a href="/discord/race-strategies/">#race-strategies</a> para estrategias y <a href="/discord/training-room/">Training Room</a> para entrenos con voz limpia.
+            Usa <a href={linkTo.discordChannel("car-setup")}>#car-setup</a> para los packs semanales, <a href={linkTo.discordChannel("race-strategies")}>#race-strategies</a> para estrategias y <a href={linkTo.discordChannel("training-room")}>Training Room</a> para entrenos con voz limpia.
           </p>
         </div>
         <div class="dg-box dg-box--warn">
@@ -235,7 +235,7 @@ const {
         <div class="dg-card">
           <h3 data-en="Stint, Fuel & Tire Strategy">Planificación de stints con Endurance Planner</h3>
           <p data-en="Use the Endurance Planner (/endurance/) to assign drivers, calculate max laps per tank, plan night double-stints on tires, generate an AI baseline and export to Excel (.csv).">
-            Prepara la hoja de relevos en <a href="/endurance/">/endurance/</a> (estilo Excel editable + generador IA + exportación CSV): calcula vueltas máximas por depósito, dobles stints nocturnos de neumáticos y márgenes de combustible.
+            Prepara la hoja de relevos en <a href={ROUTES.endurance}>/endurance/</a> (estilo Excel editable + generador IA + exportación CSV): calcula vueltas máximas por depósito, dobles stints nocturnos de neumáticos y márgenes de combustible.
           </p>
         </div>
         <div class="dg-card">
@@ -247,7 +247,7 @@ const {
         <div class="dg-card">
           <h3 data-en="Fair Share Minimum Laps & Post-Race Review">Cuota mínima (Fair Share) y revisión</h3>
           <p data-en="Every declared driver must complete Fair Share laps (generally 1 / (4 × drivers) of the class winner's laps) or the team will be Disqualified (DQ) at the finish. After the race, review incidents, fuel burn and pace in #laps and #race-strategies.">
-            Cada piloto que conduzca debe cumplir la cuota mínima (<strong>Fair Share</strong>: aprox. <code>1 / (4 × nº de pilotos)</code> de las vueltas del ganador de clase) para evitar <strong>descalificación (DQ)</strong> al cruzar meta. Al terminar, revisad consumo, incidentes y ritmo en <a href="/discord/laps/">#laps</a>.
+            Cada piloto que conduzca debe cumplir la cuota mínima (<strong>Fair Share</strong>: aprox. <code>1 / (4 × nº de pilotos)</code> de las vueltas del ganador de clase) para evitar <strong>descalificación (DQ)</strong> al cruzar meta. Al terminar, revisad consumo, incidentes y ritmo en <a href={linkTo.discordChannel("laps")}>#laps</a>.
           </p>
         </div>
       </div>
@@ -256,7 +256,7 @@ const {
         <div class="dg-box dg-box--do">
           <strong data-en="What to do">✓ Qué hacer</strong>
           <p data-en="Practice at least one full pit stop + driver swap in an online practice session before race day, and export your /endurance/ CSV backup so every driver has the schedule.">
-            Practicad al menos un <em>Driver Swap</em> completo en una sesión de entreno previo y exportad el CSV desde <a href="/endurance/">/endurance/</a> para que todo el equipo tenga el horario de relevos.
+            Practicad al menos un <em>Driver Swap</em> completo en una sesión de entreno previo y exportad el CSV desde <a href={ROUTES.endurance}>/endurance/</a> para que todo el equipo tenga el horario de relevos.
           </p>
         </div>
         <div class="dg-box dg-box--warn">
@@ -272,9 +272,9 @@ const {
       <div class="dg-foot__links">
         <a href={ROUTES.setups}>Setups 2027S1</a>
         <a href={ROUTES.calendar}>Calendario 2027S1</a>
-        <a href="/discord/">Discord MMT</a>
+        <a href={ROUTES.discord}>Discord MMT</a>
         <a href={ROUTES.overlay}>Overlay HUD</a>
-        <a href="/endurance/">Endurance Planner</a>
+        <a href={ROUTES.endurance}>Endurance Planner</a>
         <a href={ROUTES.legal}>Aviso Legal</a>
         <a href={ROUTES.terms}>Términos</a>
         <a href={ROUTES.privacy}>Privacidad (RGPD)</a>

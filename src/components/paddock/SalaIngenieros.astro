@@ -1,4 +1,5 @@
 ---
+import { ROUTES, linkTo } from "../../lib/site-links";
 import DriverHelmet from "../DriverHelmet.astro";
 import { PILOTOS } from "../../lib/pilotos";
 
@@ -15,9 +16,9 @@ const next = encodeURIComponent("/paddock/sala/");
   </header>
 
   <nav class="sala__quick" aria-label="Accesos rápidos">
-    <a class="focus-ring" href="/setup-builder/">Setup Builder</a>
-    <a class="focus-ring" href="/garage/">Garage</a>
-    <a class="focus-ring" href="/calendar/">Calendario</a>
+    <a class="focus-ring" href={ROUTES.setupBuilder}>Setup Builder</a>
+    <a class="focus-ring" href={ROUTES.garage}>Garage</a>
+    <a class="focus-ring" href={ROUTES.calendar}>Calendario</a>
   </nav>
 
   <div class="sala__team">
@@ -53,7 +54,7 @@ const next = encodeURIComponent("/paddock/sala/");
 
   <div id="paddockGate" class="sala__gate">
     <p>Esta sala es para pilotos con sesión. Los archivos .sto siguen en el Garage, detrás del inicio de sesión.</p>
-    <a class="sala__go focus-ring" href={`/login/?next=${next}`}>Inicia sesión</a>
+    <a class="sala__go focus-ring" href={linkTo.login("/paddock/sala/")}>Inicia sesión</a>
   </div>
 
   <div id="paddockRoom" class="sala__grid" hidden>

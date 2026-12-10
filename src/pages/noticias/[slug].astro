@@ -236,12 +236,12 @@ const readTimeMinutes = Math.max(1, Math.ceil(wordCount / 200));
             <span>Inicio</span>
           </a>
           <span>/</span>
-          <a href="/news" class="hover:text-[var(--r-accent)] transition">Sala de Prensa</a>
+          <a href={ROUTES.news} class="hover:text-[var(--r-accent)] transition">Sala de Prensa</a>
           <span>/</span>
           <span class="text-[var(--r-accent)] font-semibold truncate max-w-[200px]">{category}</span>
         </nav>
         <a 
-          href="/news" 
+          href={ROUTES.news} 
           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--r-bg-2)] border border-[var(--r-line)] text-[var(--r-muted)] hover:text-[var(--r-text)] hover:border-[var(--r-accent)] transition font-mono shadow-sm"
         >
           <span>&larr;</span>
@@ -357,7 +357,7 @@ const readTimeMinutes = Math.max(1, Math.ceil(wordCount / 200));
             </p>
             <div class="flex flex-wrap gap-3 pt-2">
               <a 
-                href="/garage" 
+                href={ROUTES.garage} 
                 class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--r-accent)] text-[var(--r-accent-ink)] font-bold font-mono text-xs hover:brightness-110 shadow-sm transition"
               >
                 <span>📂 Sincronizar Setup Vault</span>
@@ -373,7 +373,7 @@ const readTimeMinutes = Math.max(1, Math.ceil(wordCount / 200));
                 <span>&nearr;</span>
               </a>
               <a 
-                href="/paddock" 
+                href={ROUTES.paddock} 
                 class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--r-bg-2)] text-[var(--r-text)] hover:border-[var(--r-accent)] border border-[var(--r-line)] font-mono text-xs transition shadow-sm"
               >
                 <span>🏎️ Paddock &amp; Discord</span>
@@ -461,9 +461,9 @@ const readTimeMinutes = Math.max(1, Math.ceil(wordCount / 200));
               Fuente original: <a href={urlOriginal} target="_blank" rel="noopener noreferrer" class="text-[var(--r-accent)] underline break-all">{urlOriginal}</a>
             </p>
             <div class="pt-2 flex flex-wrap items-center gap-4 text-[11px] text-[var(--r-muted)]">
-              <a href="/legal/fuentes" class="hover:text-[var(--r-text)] underline">Directorio de Fuentes y Contacto 24h</a>
+              <a href={ROUTES.legalFuentes} class="hover:text-[var(--r-text)] underline">Directorio de Fuentes y Contacto 24h</a>
               <span>•</span>
-              <a href="/legal/retirada" class="hover:text-[var(--r-text)] underline">Solicitar Retirada Inmediata (Takedown)</a>
+              <a href={ROUTES.legalRetirada} class="hover:text-[var(--r-text)] underline">Solicitar Retirada Inmediata (Takedown)</a>
             </div>
           </div>
         </article>
@@ -481,7 +481,7 @@ const readTimeMinutes = Math.max(1, Math.ceil(wordCount / 200));
           Este despacho ha sido retirado permanentemente a petición del titular de derechos conforme a la normativa legal (Art. 32 LPI / DMCA).
         </p>
         <div class="pt-4">
-          <a href="/news" class="inline-block px-4 py-2 rounded-xl bg-[var(--r-bg-2)] hover:border-[var(--r-accent)] border border-[var(--r-line)] text-xs text-[var(--r-text)] transition shadow-sm">
+          <a href={ROUTES.news} class="inline-block px-4 py-2 rounded-xl bg-[var(--r-bg-2)] hover:border-[var(--r-accent)] border border-[var(--r-line)] text-xs text-[var(--r-text)] transition shadow-sm">
             &larr; Volver a la Sala de Prensa
           </a>
         </div>

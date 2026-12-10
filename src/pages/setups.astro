@@ -1,5 +1,5 @@
 ---
-import { ROUTES } from "../lib/site-links";
+import { ROUTES, linkTo } from "../lib/site-links";
 import Layout from "../layouts/Layout.astro";
 import provisionalData from "../../public/assets/data/provisional_2027s1_setups.json";
 import { CAR_CATALOG_LIST } from "../../desktop/src/cars/catalog";
@@ -210,7 +210,7 @@ for (const r of enriched) {
 
               <div class="st-row__actions">
                 <a href={`mmtsync://sync?car=${encodeURIComponent(r.car)}&track=${encodeURIComponent(r.trackSlug)}`} class="st-act st-act--primary">MMT Sync</a>
-                <a href={`/garage/?car=${encodeURIComponent(r.car)}&track=${encodeURIComponent(r.circuit)}`} class="st-act">Garage →</a>
+                <a href={linkTo.garage({ car: r.car, track: r.circuit })} class="st-act">Garage →</a>
               </div>
             </article>
           ))}

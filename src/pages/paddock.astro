@@ -1,5 +1,5 @@
 ---
-import { ROUTES } from "../lib/site-links";
+import { ROUTES, withHash } from "../lib/site-links";
 import Layout from "../layouts/Layout.astro";
 
 const ico = (body: string): string =>
@@ -39,8 +39,8 @@ const cards = [
         <h1 class="pad-hub-title">Paddock</h1>
         <p data-i18n="p.1k2ji21" class="pad-hub-sub">Acceso rápido a la actividad diaria, pase de box y recursos del equipo.</p>
         <div class="pad-hub-actions">
-          <a data-i18n="p.1d3ysn2" href="/paddock/actividad/" class="r-btn r-btn--primary">Ir a Actividad</a>
-          <a href="/paddock/pass/" class="r-btn r-btn--ghost">Paddock Pass</a>
+          <a data-i18n="p.1d3ysn2" href={ROUTES.paddockActividad} class="r-btn r-btn--primary">Ir a Actividad</a>
+          <a href={ROUTES.paddockPass} class="r-btn r-btn--ghost">Paddock Pass</a>
         </div>
       </header>
 
@@ -83,13 +83,13 @@ const cards = [
       <section class="pad-quick" aria-labelledby="pad-quick-title">
         <div class="pad-quick-head">
           <h2 id="pad-quick-title">Accesos rápidos</h2>
-          <a href="/paddock/actividad/#pad-explore-title" class="pad-gallery-all">Directorio completo →</a>
+          <a href={withHash(ROUTES.paddockActividad, "pad-explore-title")} class="pad-gallery-all">Directorio completo →</a>
         </div>
         <div class="pad-quick-links">
           <a href={ROUTES.app} class="pad-quick-pill">MMT Sync</a>
           <a href={ROUTES.setups} class="pad-quick-pill">Setup Vault .sto</a>
           <a data-i18n="p.1babc28" href={ROUTES.calendar} class="pad-quick-pill">Calendario 2026 S4</a>
-          <a href="/skins/" class="pad-quick-pill">Skins Studio 2D/3D</a>
+          <a href={ROUTES.skins} class="pad-quick-pill">Skins Studio 2D/3D</a>
           <a data-i18n="p.c42ke1" href={ROUTES.pilotos} class="pad-quick-pill">Plantilla de Pilotos</a>
         </div>
       </section>

@@ -1,5 +1,5 @@
 ---
-import { ROUTES } from "../../lib/site-links";
+import { ROUTES, linkTo, withHash } from "../../lib/site-links";
 import Layout from "../../layouts/Layout.astro";
 import { PILOTOS } from "../../lib/pilotos";
 import { licenciaPrincipal } from "../../lib/licencias";
@@ -102,7 +102,7 @@ const unlockRate = Math.round((unlockedBy.length / Math.max(PILOTOS.length, 1)) 
           <ul class="ld-driver-list">
             {unlockedBy.map((item) => (
               <li>
-                <a href={`/drivers/${item.driver.slug}/#logros`} class="ld-driver-row">
+                <a href={withHash(linkTo.driver(item.driver.slug), "logros")} class="ld-driver-row">
                   <span class="ld-dorsal">{item.driver.dorsal}</span>
                   <div class="ld-dinfo">
                     <strong>{item.driver.fullName}</strong>
@@ -124,7 +124,7 @@ const unlockRate = Math.round((unlockedBy.length / Math.max(PILOTOS.length, 1)) 
           <ul class="ld-driver-list">
             {inProgress.map((item) => (
               <li>
-                <a href={`/drivers/${item.driver.slug}/#logros`} class="ld-driver-row ld-driver-row--prog">
+                <a href={withHash(linkTo.driver(item.driver.slug), "logros")} class="ld-driver-row ld-driver-row--prog">
                   <span class="ld-dorsal">{item.driver.dorsal}</span>
                   <div class="ld-dinfo">
                     <strong>{item.driver.fullName}</strong>
@@ -149,7 +149,7 @@ const unlockRate = Math.round((unlockedBy.length / Math.max(PILOTOS.length, 1)) 
       </div>
       <div class="ld-rel-grid">
         {related.map((r) => (
-          <a href={`/logros/${r.slug}/`} class="ld-rel-card">
+          <a href={linkTo.logro(r.slug)} class="ld-rel-card">
             <div set:html={renderAchievementBadgeSvg(r.slug, r.tier, r.icon, 48, false)} />
             <div>
               <strong>{r.title}</strong>

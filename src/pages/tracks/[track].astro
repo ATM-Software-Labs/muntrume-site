@@ -1,5 +1,5 @@
 ---
-import { ROUTES } from "../../lib/site-links";
+import { ROUTES, linkTo } from "../../lib/site-links";
 import Layout from '../../layouts/Layout.astro';
 import MediaLightbox from '../../components/MediaLightbox.astro';
 import MediaCarousel from '../../components/MediaCarousel.astro';
@@ -129,7 +129,7 @@ const pageDescription = track.history
 
         <div class="flex flex-wrap items-center gap-3 pt-2">
           <a
-            href={`/garage/?track=${encodeURIComponent(garage.garageQuery)}`}
+            href={linkTo.garage({ track: garage.garageQuery })}
             class="r-btn r-btn--primary"
           >
             {garage.setupCount > 0 ? `Ver ${garage.setupCount} Setups (.sto) en Garage →` : 'Buscar en Garage →'}
@@ -391,7 +391,7 @@ const pageDescription = track.history
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
           {topSeries.map((entry) => (
             <a
-              href={`/garage/?track=${encodeURIComponent(garage.garageQuery)}`}
+              href={linkTo.garage({ track: garage.garageQuery })}
               class="p-3.5 rounded-xl bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-accent)] transition flex items-center gap-3"
             >
               {entry.logo ? (
@@ -419,7 +419,7 @@ const pageDescription = track.history
             <div id="extraSeriesGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3 hidden" hidden>
               {extraSeries.map((entry) => (
                 <a
-                  href={`/garage/?track=${encodeURIComponent(garage.garageQuery)}`}
+                  href={linkTo.garage({ track: garage.garageQuery })}
                   class="p-3.5 rounded-xl bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-accent)] transition flex items-center gap-3"
                 >
                   {entry.logo ? (
@@ -464,7 +464,7 @@ const pageDescription = track.history
             <h2 class="r-h3">Coches principales con Setups ({Math.min(3, garage.cars.length)}{garage.cars.length > 3 ? ` de ${garage.cars.length}` : ''})</h2>
           </div>
           {garage.cars.length > 3 && (
-            <a href={`/garage/?track=${encodeURIComponent(garage.garageQuery)}`} class="r-link text-xs">
+            <a href={linkTo.garage({ track: garage.garageQuery })} class="r-link text-xs">
               Ver los {garage.cars.length} coches en Garage →
             </a>
           )}
@@ -473,7 +473,7 @@ const pageDescription = track.history
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
           {topCars.map((car) => (
             <a
-              href={`/garage/?car=${encodeURIComponent(car.id)}&track=${encodeURIComponent(garage.garageQuery)}`}
+              href={linkTo.garage({ car: car.id, track: garage.garageQuery })}
               class="p-3.5 rounded-xl bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-accent)] transition flex items-center justify-between gap-3"
             >
               <span class="inline-flex items-center gap-2.5 min-w-0">
@@ -494,7 +494,7 @@ const pageDescription = track.history
             <div id="extraCarsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3 hidden" hidden>
               {extraCars.map((car) => (
                 <a
-                  href={`/garage/?car=${encodeURIComponent(car.id)}&track=${encodeURIComponent(garage.garageQuery)}`}
+                  href={linkTo.garage({ car: car.id, track: garage.garageQuery })}
                   class="p-3.5 rounded-xl bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-accent)] transition flex items-center justify-between gap-3"
                 >
                   <span class="inline-flex items-center gap-2.5 min-w-0">

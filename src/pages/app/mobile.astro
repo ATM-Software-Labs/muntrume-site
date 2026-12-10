@@ -1,5 +1,5 @@
 ---
-import { ROUTES } from "../../lib/site-links";
+import { ROUTES, withQuery } from "../../lib/site-links";
 import desktopPkg from "../../../desktop/package.json";
 import { BRAND_LOGO_ASSETS } from "../../../desktop/src/cars/brand-logo-assets";
 
@@ -498,7 +498,7 @@ for (const key of POCKET_BRANDS) {
               Consulta tus sesiones, vueltas limpias y consumo real de combustible desde cualquier dispositivo. Sincronización silenciosa en segundo plano con <strong>MMT Sync PC</strong> y cero datos inventados.
             </p>
             <div class="l-ctas">
-              <a data-i18n="p.1aei1e9" href="/login/?next=/app/mobile/" class="btn btn-primary">Iniciar sesión →</a>
+              <a data-i18n="p.1aei1e9" href={withQuery(ROUTES.login, { "next": "/app/mobile/" })} class="btn btn-primary">Iniciar sesión →</a>
               <a href={ROUTES.appInstall} class="btn">⬇ Instalar MMT Sync PC</a>
               <button type="button" id="mLandingPickBtn" class="btn">📄 Probar con archivo local</button>
             </div>

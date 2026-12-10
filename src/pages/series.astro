@@ -1,5 +1,5 @@
 ---
-import { ROUTES } from "../lib/site-links";
+import { ROUTES, linkTo } from "../lib/site-links";
 import Layout from "../layouts/Layout.astro";
 import schedule from "../../desktop/src/season_schedule_2027_s1.json";
 import { getSeriesLogoEntry } from "../lib/car-series";
@@ -100,17 +100,17 @@ const canonical = "https://muntru.me/series/";
       <div id="srGrid" class="sr-grid">
         {seriesList.map((sr) => (
           <article class="sr-card" data-cat={sr.category} data-search={`${sr.name} ${sr.currentTrack} ${sr.license}`.toLowerCase()}>
-            <a href={`/series/${sr.id}/`} class="sr-card__media">
+            <a href={linkTo.series(sr.id)} class="sr-card__media">
               <img src={sr.logo} alt={sr.name} loading="lazy" decoding="async" />
               <span class="sr-lic" style={`border-color:${sr.color}66;color:${sr.color};background:${sr.color}1a`}>{sr.license}</span>
             </a>
             <div class="sr-card__body">
               <span class="sr-cat">{CAT_LABELS[sr.category] || sr.category}</span>
-              <h2 class="sr-card__title"><a href={`/series/${sr.id}/`} class="hover:text-emerald-400 no-underline text-inherit">{sr.name}</a></h2>
+              <h2 class="sr-card__title"><a href={linkTo.series(sr.id)} class="hover:text-emerald-400 no-underline text-inherit">{sr.name}</a></h2>
               <p class="sr-track">W{String(buildWeek).padStart(2, "0")}: {sr.currentTrack}</p>
               <div class="sr-card__foot">
                 <span>{sr.carsCount} {sr.carsCount === 1 ? "coche" : "coches"}</span>
-                <a data-i18n="p.pdddz2" href={`/series/${sr.id}/`} class="sr-link">Ver serie →</a>
+                <a data-i18n="p.pdddz2" href={linkTo.series(sr.id)} class="sr-link">Ver serie →</a>
               </div>
             </div>
           </article>

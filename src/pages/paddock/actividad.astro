@@ -54,7 +54,7 @@ const icons = {
               <Fragment set:html={icons.discord} />
               Entrar al Discord oficial
             </a>
-            <a href="/paddock/pass/" class="r-btn r-btn--ghost">
+            <a href={ROUTES.paddockPass} class="r-btn r-btn--ghost">
               <Fragment set:html={icons.ticket} />
               Solicitar Paddock Pass
             </a>
@@ -162,7 +162,7 @@ const icons = {
             <span data-i18n="p.1qyusx9" class="pad-mission__txt">Abre el Garage y localiza un setup .sto del equipo.</span>
             <span class="pad-mission__state">Pendiente</span>
           </a>
-          <a class="pad-mission" role="listitem" hidden data-mission="builder" data-points="25" href="/setup-builder/">
+          <a class="pad-mission" role="listitem" hidden data-mission="builder" data-points="25" href={ROUTES.setupBuilder}>
             <span class="pad-mission__top">
               <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.gauge} /></span>
               <span class="pad-mission__pts">+25</span>
@@ -171,7 +171,7 @@ const icons = {
             <span data-i18n="p.1pogxu1" class="pad-mission__txt">Entra en el Setup Builder y revisa cómo se monta un setup.</span>
             <span class="pad-mission__state">Pendiente</span>
           </a>
-          <a class="pad-mission" role="listitem" hidden data-mission="skins" data-points="25" href="/skins/">
+          <a class="pad-mission" role="listitem" hidden data-mission="skins" data-points="25" href={ROUTES.skins}>
             <span class="pad-mission__top">
               <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.pen} /></span>
               <span class="pad-mission__pts">+25</span>
@@ -207,7 +207,7 @@ const icons = {
             <span data-i18n="p.1y15tto" class="pad-mission__txt">Entra en Series y mira dónde corre la escudería.</span>
             <span class="pad-mission__state">Pendiente</span>
           </a>
-          <a class="pad-mission" role="listitem" hidden data-mission="gallery" data-points="25" href="/gallery/">
+          <a class="pad-mission" role="listitem" hidden data-mission="gallery" data-points="25" href={ROUTES.gallery}>
             <span class="pad-mission__top">
               <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.image} /></span>
               <span class="pad-mission__pts">+25</span>
@@ -380,7 +380,7 @@ const icons = {
             <strong>Garage</strong>
             <span data-i18n="p.16zjyab" class="pad-xcard__txt">Biblioteca de setups .sto del Vault.</span>
           </a>
-          <a class="pad-xcard" href="/setup-builder/" data-cat="setups" data-xid="builder">
+          <a class="pad-xcard" href={ROUTES.setupBuilder} data-cat="setups" data-xid="builder">
             <span class="pad-xcard__top">
               <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.gauge} /></span>
               <span data-i18n="p.7u4apw" class="pad-pick" hidden>Sugerencia de hoy</span>
@@ -399,7 +399,7 @@ const icons = {
             <span data-i18n="p.z17pue" class="pad-xcard__txt">Deltas, frenadas y desgaste del equipo. Se abre en una pestaña nueva.</span>
           </a>
 
-          <a class="pad-xcard" href="/skins/" data-cat="design" data-xid="skins">
+          <a class="pad-xcard" href={ROUTES.skins} data-cat="design" data-xid="skins">
             <span class="pad-xcard__top">
               <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.pen} /></span>
               <span data-i18n="p.7u4apw" class="pad-pick" hidden>Sugerencia de hoy</span>
@@ -408,7 +408,7 @@ const icons = {
             <strong>Skins</strong>
             <span data-i18n="p.1o6n1ol" class="pad-xcard__txt">Libreas para Trading Paints y el coche del equipo.</span>
           </a>
-          <a class="pad-xcard" href="/paddock/marca/" data-cat="design" data-xid="marca">
+          <a class="pad-xcard" href={ROUTES.paddockMarca} data-cat="design" data-xid="marca">
             <span class="pad-xcard__top">
               <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.pen} /></span>
               <span data-i18n="p.7u4apw" class="pad-pick" hidden>Sugerencia de hoy</span>
@@ -464,7 +464,7 @@ const icons = {
             <span data-i18n="p.mt53dg" class="pad-xcard__txt">Fichas de los circuitos del calendario.</span>
           </a>
 
-          <a class="pad-xcard" href="/gallery/" data-cat="media" data-xid="gallery">
+          <a class="pad-xcard" href={ROUTES.gallery} data-cat="media" data-xid="gallery">
             <span class="pad-xcard__top">
               <span class="pad-feat__mark" aria-hidden="true"><Fragment set:html={icons.image} /></span>
               <span data-i18n="p.7u4apw" class="pad-pick" hidden>Sugerencia de hoy</span>
@@ -548,7 +548,7 @@ const icons = {
             Capturas reales de carrera en 4K, álbumes por vehículo y los logotipos oficiales de Muntrume Motorsport listos para liveries en Trading Paints y retransmisiones.
           </p>
           <div class="pad-feat__links">
-            <a href="/gallery/">
+            <a href={ROUTES.gallery}>
               <Fragment set:html={icons.image} />
               Galería en pista
             </a>
@@ -556,7 +556,7 @@ const icons = {
               <Fragment set:html={icons.frame} />
               Wallpapers 4K
             </a>
-            <a href="/paddock/marca/">
+            <a href={ROUTES.paddockMarca}>
               <Fragment set:html={icons.pen} />
               Brand Kit
             </a>
@@ -575,11 +575,11 @@ const icons = {
             Priorizamos seguridad (0x–4x), respeto en tráfico multiclase y trabajo en equipo. Si corres en iRacing y quieres compartir telemetría y resistencia con nosotros, solicita tu pase.
           </p>
           <div class="pad-feat__links">
-            <a href="/paddock/pass/">
+            <a href={ROUTES.paddockPass}>
               <Fragment set:html={icons.shield} />
               Código y Paddock Pass
             </a>
-            <a href="/rewards/">
+            <a href={ROUTES.rewards}>
               <Fragment set:html={icons.medal} />
               Logros y recompensas
             </a>

@@ -1,5 +1,5 @@
 ---
-import { ROUTES } from "../lib/site-links";
+import { ROUTES, withQuery } from "../lib/site-links";
 import Layout from '../layouts/Layout.astro';
 ---
 
@@ -18,7 +18,7 @@ import Layout from '../layouts/Layout.astro';
         </div>
         <h1 data-i18n="p.6zy2ps">Inicia sesión para gestionar tu cuenta</h1>
         <p data-i18n="p.3d1r6x">Accede con tu cuenta de miembro de Muntrume Motorsport para administrar tu perfil, Passkeys, Authenticator y sesiones.</p>
-        <a data-i18n="p.1tvss4r" href="/login/?next=/settings/" class="ms-btn ms-btn--primary">Iniciar sesión →</a>
+        <a data-i18n="p.1tvss4r" href={withQuery(ROUTES.login, { "next": "/settings/" })} class="ms-btn ms-btn--primary">Iniciar sesión →</a>
       </section>
 
       <!-- AUTHENTICATED 2-COLUMN GOOGLE / MSFT / X.COM SETTINGS -->
@@ -58,7 +58,7 @@ import Layout from '../layouts/Layout.astro';
               <span id="stepupPillText">Verificado · 15 min</span>
             </div>
             <a href={ROUTES.garage} class="ms-side-link">Garage Vault ↗</a>
-            <a data-i18n="p.kaujyh" href="/rewards/" class="ms-side-link">Recompensas (Beta) ↗</a>
+            <a data-i18n="p.kaujyh" href={ROUTES.rewards} class="ms-side-link">Recompensas (Beta) ↗</a>
             <a data-i18n="p.12n4ipo" href="https://support.muntru.me/" class="ms-side-link">Centro de Soporte ↗</a>
             <a href="https://ai.muntru.me/" class="ms-side-link">Muntrume AI ↗</a>
             <button type="button" id="btnLogoutAll" class="ms-side-link ms-side-link--danger">Cerrar sesión</button>

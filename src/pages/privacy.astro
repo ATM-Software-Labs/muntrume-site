@@ -1,5 +1,5 @@
 ---
-import { ROUTES } from "../lib/site-links";
+import { ROUTES, withQuery } from "../lib/site-links";
 import Layout from "../layouts/Layout.astro";
 import "../styles/legal.css";
 const updated = "2026-12-10";
@@ -21,7 +21,7 @@ const updated = "2026-12-10";
         <a data-i18n="p.16j6iqc" href={ROUTES.terms}>Términos de Uso</a>
         <a data-i18n="p.s5ajxu" href={ROUTES.privacy} aria-current="page">Privacidad (RGPD)</a>
         <a href={ROUTES.cookies}>Cookies</a>
-        <a data-i18n="p.1ruz7nt" href="/contact/?to=legal">Contacto Legal</a>
+        <a data-i18n="p.1ruz7nt" href={withQuery(ROUTES.contact, { "to": "legal" })}>Contacto Legal</a>
       </nav>
 
       <nav data-i18n-aria="p.88m8mc" class="legal-toc" aria-label="Índice de secciones" style="margin:0 0 24px;padding:14px 16px;border-radius:12px;border:1px solid var(--r-line);background:var(--r-surface);font-size:13px;">
@@ -39,7 +39,7 @@ const updated = "2026-12-10";
       <div class="legal-prose">
         <h2 id="responsable">1. Responsable del tratamiento</h2>
         <p><strong data-i18n="p.13qyfqr">Responsable:</strong> Alberto Trujillo, titular de Muntrume Motorsport (Barcelona, España).<br />
-        <strong data-i18n="p.1j3i1hk">Contacto de privacidad y ejercicio de derechos:</strong> <a href="/contact/?to=legal">/contact/?to=legal</a> · <a href="mailto:legal@muntru.me">legal@muntru.me</a>.</p>
+        <strong data-i18n="p.1j3i1hk">Contacto de privacidad y ejercicio de derechos:</strong> <a href={withQuery(ROUTES.contact, { "to": "legal" })}>/contact/?to=legal</a> · <a href="mailto:legal@muntru.me">legal@muntru.me</a>.</p>
 
         <h2 id="minimizacion">2. Principio de minimización y cero venta de datos</h2>
         <p>Muntrume Motorsport aplica el principio de <strong data-i18n="p.186vu02">minimización de datos</strong>: la mayor parte de la web (calendario 2027S1, recomendador de circuitos/coches, visor <code>/overlay</code> y catálogo estático) funciona sin cuenta ni seguimiento publicitario. <strong data-i18n="p.66ws8p">Nunca vendemos, alquilamos ni cedemos tus datos personales a terceros con fines comerciales.</strong></p>
@@ -61,7 +61,7 @@ const updated = "2026-12-10";
         <p>Utilizamos infraestructura técnica estándar en la UE y global (AWS Amplify <code>eu-north-1</code> para el nodo europeo <code>eu.muntru.me</code>, GitHub Pages para <code>muntru.me</code> y Cloudflare para APIs autenticadas). Los resúmenes públicos de comunidad (como hilos de <code>r/iRacing</code> o calendarios públicos) enlazan a sus fuentes originales y no incorporan datos personales privados de terceros sin base legal.</p>
 
         <h2 id="derechos">6. Tus derechos RGPD</h2>
-        <p>Puedes ejercer en cualquier momento tus derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a <a href="mailto:legal@muntru.me">legal@muntru.me</a> o a través de <a href="/contact/?to=legal">/contact/?to=legal</a>. También puedes presentar una reclamación ante la Agencia Española de Protección de Datos (<a href="https://www.aepd.es" target="_blank" rel="noopener noreferrer">aepd.es</a>).</p>
+        <p>Puedes ejercer en cualquier momento tus derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a <a href="mailto:legal@muntru.me">legal@muntru.me</a> o a través de <a href={withQuery(ROUTES.contact, { "to": "legal" })}>/contact/?to=legal</a>. También puedes presentar una reclamación ante la Agencia Española de Protección de Datos (<a href="https://www.aepd.es" target="_blank" rel="noopener noreferrer">aepd.es</a>).</p>
 
         <p data-i18n="p.i0jiog" style="margin-top:18px;font-size:12.5px;color:var(--r-muted);">Muntrume Motorsport (MMT) y MMT Sync son herramientas independientes de la comunidad de simracing, no afiliadas ni respaldadas oficialmente por iRacing.com Motorsport Simulations, Inc.</p>
       </div>

@@ -8,18 +8,32 @@ export const CANONICAL_ORIGIN = "https://muntru.me";
 
 export const ROUTES = {
   about: "/about/",
+  admin: "/admin/",
+  adminGallery: "/admin/gallery/",
+  ai: "/ai/",
+  aiDocs: "/ai-docs/",
+  aiDocsApi: "/ai-docs/api/",
   albums: "/albums/",
   app: "/app/",
+  appAvanzado: "/app/avanzado/",
   appInstall: "/app/install/",
   appMobile: "/app/mobile/",
   appVincular: "/app/vincular/",
+  avisoLegal: "/aviso-legal/",
   bop: "/bop/",
   calendar: "/calendar/",
+  calendarContent: "/calendar/content/",
   calendarSpecialEvents: "/calendar/special-events/",
+  chat: "/chat/",
   contact: "/contact/",
   cookies: "/cookies/",
   developers: "/developers/",
+  discord: "/discord/",
+  docs: "/docs/",
+  drivers: "/drivers/",
   emailPreferences: "/email-preferences/",
+  endurance: "/endurance/",
+  gallery: "/gallery/",
   garage: "/garage/",
   guides: "/guides/",
   home: "/",
@@ -29,18 +43,33 @@ export const ROUTES = {
   legalRetirada: "/legal/retirada/",
   login: "/login/",
   logros: "/logros/",
+  mail: "/mail/",
+  news: "/news/",
   noticias: "/noticias/",
   overlay: "/overlay/",
+  overlayBrands: "/overlay/brands/",
   paddock: "/paddock/",
+  paddockActividad: "/paddock/actividad/",
+  paddockMarca: "/paddock/marca/",
+  paddockPass: "/paddock/pass/",
+  paddockSala: "/paddock/sala/",
   pilotos: "/pilotos/",
   pocket: "/pocket/",
+  privacidad: "/privacidad/",
   privacy: "/privacy/",
   recursos: "/recursos/",
   removeImage: "/remove-image/",
+  retirada: "/retirada/",
+  rewards: "/rewards/",
   series: "/series/",
   settings: "/settings/",
+  setupBuilder: "/setup-builder/",
   setups: "/setups/",
+  setupsExplorer: "/setups/explorer/",
+  skins: "/skins/",
+  supportNew: "/support/new/",
   telemetry: "/telemetry/",
+  terminos: "/terminos/",
   terms: "/terms/",
   tracks: "/tracks/",
   wallpapers: "/wallpapers/",
@@ -55,21 +84,44 @@ export const EXTERNAL = {
   forum: "https://forum.muntru.me/",
 } as const;
 
-const seg = (v: string): string => encodeURIComponent(String(v).trim());
+type Seg = string | number;
+const seg = (v: Seg): string => encodeURIComponent(String(v).trim());
+
+/** Appends ?k=v (skips empty values). */
+export function withQuery(path: string, params: Record<string, Seg | null | undefined>): string {
+  const q = Object.entries(params)
+    .filter(([, v]) => v !== null && v !== undefined && String(v) !== "")
+    .map(([k, v]) => encodeURIComponent(k) + "=" + encodeURIComponent(String(v)))
+    .join("&");
+  return q ? path + (path.includes("?") ? "&" : "?") + q : path;
+}
+/** Appends #hash. */
+export function withHash(path: string, hash: string): string {
+  return path + "#" + hash.replace(/^#/, "");
+}
 
 /** Direct URL builders: every catalog item gets exactly one root-relative URL. */
 export const linkTo = {
-  setupCar: (carSlug: string): string => "/setups/" + seg(carSlug) + "/",
-  setup: (carSlug: string, trackSlug: string): string => "/setups/" + seg(carSlug) + "/" + seg(trackSlug) + "/",
-  skin: (slug: string): string => "/skins/" + seg(slug) + "/",
-  skinStudio: (carFolder: string): string => "/skins/?car=" + seg(carFolder),
-  wallpaperItem: (id: string): string => "/wallpapers/item/" + seg(id) + "/",
-  wallpaperSeries: (seriesSlug: string): string => "/wallpapers/" + seg(seriesSlug) + "/",
-  discordChannel: (slug: string): string => "/discord/" + seg(slug) + "/",
-  resourceGroup: (groupId: string): string => "/recursos/#" + seg(groupId),
-  series: (id: string): string => "/series/" + seg(id) + "/",
-  car: (folder: string): string => "/car/" + seg(folder) + "/",
-  track: (slug: string): string => "/tracks/" + seg(slug) + "/",
+  setupCar: (carSlug: Seg): string => "/setups/" + seg(carSlug) + "/",
+  setup: (carSlug: Seg, trackSlug: Seg): string => "/setups/" + seg(carSlug) + "/" + seg(trackSlug) + "/",
+  skin: (slug: Seg): string => "/skins/" + seg(slug) + "/",
+  skinStudio: (carFolder: Seg): string => "/skins/?car=" + seg(carFolder),
+  wallpaperItem: (id: Seg): string => "/wallpapers/item/" + seg(id) + "/",
+  wallpaperSeries: (seriesSlug: Seg): string => "/wallpapers/" + seg(seriesSlug) + "/",
+  discordChannel: (slug: Seg): string => "/discord/" + seg(slug) + "/",
+  resourceGroup: (groupId: Seg): string => "/recursos/#" + seg(groupId),
+  series: (id: Seg): string => "/series/" + seg(id) + "/",
+  car: (folder: Seg): string => "/car/" + seg(folder) + "/",
+  track: (slug: Seg): string => "/tracks/" + seg(slug) + "/",
+  driver: (slug: Seg): string => "/drivers/" + seg(slug) + "/",
+  driverCard: (slug: Seg): string => "/d/" + seg(slug) + "/",
+  logro: (slug: Seg): string => "/logros/" + seg(slug) + "/",
+  specialEvent: (slug: Seg): string => "/calendar/special-events/" + seg(slug) + "/",
+  brand: (slug: Seg): string => "/" + seg(slug) + "/",
+  contact: (to: Seg): string => withQuery(ROUTES.contact, { to }),
+  login: (next: string): string => withQuery(ROUTES.login, { next }),
+  garage: (q: { car?: Seg; track?: Seg; q?: Seg }): string => withQuery(ROUTES.garage, q),
+  gallery: (q: { car?: Seg }): string => withQuery(ROUTES.gallery, q),
 } as const;
 
 /** Canonical (always muntru.me) for a root-relative path. */

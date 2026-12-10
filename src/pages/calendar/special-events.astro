@@ -1,5 +1,5 @@
 ---
-import { ROUTES } from "../../lib/site-links";
+import { ROUTES, linkTo } from "../../lib/site-links";
 import Layout from "../../layouts/Layout.astro";
 import eventsData from "../../data/iracing-special-events.json";
 
@@ -133,7 +133,7 @@ const specialEventsSchema = {
           </div>
 
           <div class="se-hero__cta">
-            <a id="seHeroDetails" href={`/calendar/special-events/${events[0].slug}/`} class="se-btn se-btn--primary">Ver ficha completa →</a>
+            <a id="seHeroDetails" href={linkTo.specialEvent(events[0].slug)} class="se-btn se-btn--primary">Ver ficha completa →</a>
             <a id="seHeroPoster" href="#" target="_blank" rel="noreferrer noopener" class="se-btn se-btn--ghost">Ver póster oficial</a>
             <a href="https://discord.gg/ehX6B8JUtE" target="_blank" rel="noreferrer noopener" class="se-btn se-btn--ghost">Buscar equipo en Discord</a>
           </div>
@@ -170,7 +170,7 @@ const specialEventsSchema = {
             data-logo={ev.logo}
             data-poster={ev.poster}
           >
-            <a href={`/calendar/special-events/${ev.slug}/`} class="se-card__img">
+            <a href={linkTo.specialEvent(ev.slug)} class="se-card__img">
               <img src={ev.logo} alt={ev.title} loading="lazy" decoding="async" />
               <span class="se-card__status" data-status-badge>—</span>
             </a>
@@ -179,7 +179,7 @@ const specialEventsSchema = {
                 <span class="se-tag">{ev.type === "TEAM EVENT" ? "Team Endurance" : "Solo Event"}</span>
                 <span class="se-tag se-tag--muted">{ev.duration}</span>
               </div>
-              <h3 class="se-card__title"><a href={`/calendar/special-events/${ev.slug}/`} class="hover:text-emerald-400 no-underline text-inherit">{ev.title}</a></h3>
+              <h3 class="se-card__title"><a href={linkTo.specialEvent(ev.slug)} class="hover:text-emerald-400 no-underline text-inherit">{ev.title}</a></h3>
               <p class="se-card__date">{ev.dateLabel}</p>
               <dl class="se-card__specs">
                 <div><dt>Circuito</dt><dd>{ev.track}</dd></div>
@@ -188,7 +188,7 @@ const specialEventsSchema = {
               </dl>
               <div class="se-card__foot">
                 <span class="se-card__mini-cd" data-mini-cd></span>
-                <a href={`/calendar/special-events/${ev.slug}/`} class="se-poster-link">Ver evento →</a>
+                <a href={linkTo.specialEvent(ev.slug)} class="se-poster-link">Ver evento →</a>
               </div>
             </div>
           </article>

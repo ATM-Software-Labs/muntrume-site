@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../lib/site-links";
 interface Props {
   activeTab: 'setups' | 'mail' | 'paddock';
 }
@@ -22,7 +23,7 @@ const { activeTab } = Astro.props;
       <!-- Navigation Tabs: Setups vs Mail -->
       <nav class="pa-hub__nav flex items-center p-1 rounded-xl border text-xs font-bold" aria-label="Navegación Área Privada">
         <a 
-          href="/setups" 
+          href={ROUTES.setups} 
           class={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition ${activeTab === 'setups' ? 'bg-[var(--r-bg)] text-[var(--r-accent)] shadow-sm border border-[var(--r-accent)]/30' : 'text-[var(--r-muted)] hover:text-[var(--r-text)] border border-transparent'}`}
           title="Repositorio oficial con más de 41.000 setups para 105 vehículos y explorador FTP"
         >
@@ -30,7 +31,7 @@ const { activeTab } = Astro.props;
           <span>⚡ Setup Vault & FTP</span>
         </a>
         <a 
-          href="/mail" 
+          href={ROUTES.mail} 
           class={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition ${activeTab === 'mail' ? 'bg-[var(--r-bg)] text-[var(--r-accent)] shadow-sm border border-[var(--r-accent)]/30' : 'text-[var(--r-muted)] hover:text-[var(--r-text)] border border-transparent'}`}
           title="Webmail institucional cifrado para pilotos y dirección de equipo"
         >
@@ -38,7 +39,7 @@ const { activeTab } = Astro.props;
           <span>✉️ Webmail de Escudería</span>
         </a>
         <a
-          href="/paddock/sala/"
+          href={ROUTES.paddockSala}
           class={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition ${activeTab === 'paddock' ? 'bg-[var(--r-bg)] text-[var(--r-accent)] shadow-sm border border-[var(--r-accent)]/30' : 'text-[var(--r-muted)] hover:text-[var(--r-text)] border border-transparent'}`}
           title="Sala de ingenieros"
         >

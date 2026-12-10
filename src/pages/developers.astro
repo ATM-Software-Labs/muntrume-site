@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "../lib/site-links";
 import Layout from "../layouts/Layout.astro";
 
 // Cuando el Worker de api.muntru.me sirva esta página en "/", cambiar a "https://api.muntru.me/".
@@ -95,7 +96,7 @@ const schema = {
         <span id="devStatus">Comprobando estado…</span>
       </div>
       <div class="dev__cta">
-        <a data-i18n="p.nd3ary" class="dev__btn dev__btn--primary" href="/ai-docs/api/">Referencia completa</a>
+        <a data-i18n="p.nd3ary" class="dev__btn dev__btn--primary" href={ROUTES.aiDocsApi}>Referencia completa</a>
         <a class="dev__btn" href="/ai-openapi.json">OpenAPI (JSON)</a>
         <a class="dev__btn" href="/llms.txt">llms.txt</a>
       </div>
@@ -138,7 +139,7 @@ const schema = {
 
     <p class="dev__note">
       Esta página es un resumen. Parámetros, códigos HTTP y ejemplos en JavaScript y Python están en la
-      <a data-i18n="p.qszg6m" href="/ai-docs/api/">referencia completa</a>. ¿Dudas? <a data-i18n="p.1ataq91" href="https://support.muntru.me/">Soporte</a>.
+      <a data-i18n="p.qszg6m" href={ROUTES.aiDocsApi}>referencia completa</a>. ¿Dudas? <a data-i18n="p.1ataq91" href="https://support.muntru.me/">Soporte</a>.
     </p>
   </main>
 </Layout>

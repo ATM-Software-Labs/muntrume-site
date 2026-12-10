@@ -1,4 +1,5 @@
 ---
+import { ROUTES, withQuery } from "../lib/site-links";
 import Layout from "../layouts/Layout.astro";
 
 const title = "Muntrume Rewards (Beta) · Puntos y Acceso Anticipado";
@@ -39,7 +40,7 @@ const canonical = "https://muntru.me/rewards/";
             </div>
             <div id="rw-anon-cta" class="rw-anon-cta" hidden>
               <p data-i18n="p.1i8u9je">Inicia sesión para guardar tus puntos y canjear accesos Beta.</p>
-              <a data-i18n="p.ow65ur" href="/login/?next=/rewards/" class="rw-btn rw-btn-primary">Iniciar sesión</a>
+              <a data-i18n="p.ow65ur" href={withQuery(ROUTES.login, { "next": "/rewards/" })} class="rw-btn rw-btn-primary">Iniciar sesión</a>
             </div>
           </div>
         </div>

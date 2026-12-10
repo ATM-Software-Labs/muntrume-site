@@ -1,5 +1,5 @@
 ---
-import { ROUTES } from "../../lib/site-links";
+import { ROUTES, withQuery } from "../../lib/site-links";
 import Layout from '../../layouts/Layout.astro';
 
 const pageTitle = "Directorio de Fuentes y Política de Agregación Legal · Muntrume Motorsport";
@@ -229,7 +229,7 @@ const FEEDS = [
               Escríbenos directamente solicitando el bloqueo permanente de tu feed o dominio. Respuesta garantizada en menos de 24 horas.
             </p>
             <a
-              href="/contact/?to=legal"
+              href={withQuery(ROUTES.contact, { "to": "legal" })}
               class="inline-block px-4 py-2 rounded-xl bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[var(--r-text)] font-bold text-xs font-mono transition"
             >
               Contactar con Departamento Legal &rarr;

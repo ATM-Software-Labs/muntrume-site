@@ -108,7 +108,7 @@ const pageDescription = "Official Muntrume Motorsport (MMT) race dispatches, iRa
           <!-- Loaded Articles Container (Visible by default) -->
           <div id="featuredGrid" class="space-y-6">
             <div id="mainFeatured">
-              <a href="/setups" class="group block relative overflow-hidden rounded-3xl bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-line-2)] transition duration-300 shadow-2xl">
+              <a href={ROUTES.setups} class="group block relative overflow-hidden rounded-3xl bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-line-2)] transition duration-300 shadow-2xl">
                 <div class="h-80 sm:h-96 w-full relative overflow-hidden bg-[var(--r-bg-2)]">
                   <img src="/assets/img/coche1-640.webp" alt="Despacho Oficial 24H Le Mans" width="640" height="360" loading="eager" decoding="async" class="w-full h-full object-cover transition duration-500 group-hover:scale-105 opacity-80 group-hover:opacity-90" />
                   <div class="absolute inset-0" style="background: linear-gradient(to top, var(--r-surface) 0%, var(--r-surface) 55%, transparent 100%);"></div>
@@ -133,7 +133,7 @@ const pageDescription = "Official Muntrume Motorsport (MMT) race dispatches, iRa
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="sideStories">
-              <a href="/setups" class="group block bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-line-2)] rounded-2xl overflow-hidden transition duration-300 shadow-md flex flex-col justify-between">
+              <a href={ROUTES.setups} class="group block bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-line-2)] rounded-2xl overflow-hidden transition duration-300 shadow-md flex flex-col justify-between">
                 <div>
                   <div class="h-44 w-full overflow-hidden bg-[var(--r-bg-2)] relative">
                     <img src="/assets/img/coche2-640.webp" alt="Setup Spa GT3" width="640" height="360" loading="lazy" decoding="async" class="w-full h-full object-cover transition duration-500 group-hover:scale-105 opacity-80 group-hover:opacity-100" />
@@ -304,7 +304,7 @@ const pageDescription = "Official Muntrume Motorsport (MMT) race dispatches, iRa
               <span class="text-[var(--r-text)] font-semibold">3 Drivers</span>
             </div>
           </div>
-          <a href="/drivers" class="mt-4 block text-center py-2.5 rounded-xl bg-[var(--r-bg-2)] border border-[var(--r-line)] hover:border-[var(--r-line-2)] text-[var(--r-accent)] text-xs font-semibold transition">
+          <a href={ROUTES.drivers} class="mt-4 block text-center py-2.5 rounded-xl bg-[var(--r-bg-2)] border border-[var(--r-line)] hover:border-[var(--r-line-2)] text-[var(--r-accent)] text-xs font-semibold transition">
             View Full Driver Roster &rarr;
           </a>
         </div>
@@ -552,10 +552,10 @@ const pageDescription = "Official Muntrume Motorsport (MMT) race dispatches, iRa
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-3 shrink-0">
-          <a href="/legal/fuentes" class="px-3 py-1.5 rounded-xl bg-[var(--r-bg-2)] border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[var(--r-text)] hover:text-[var(--r-accent)] transition text-xs">
+          <a href={ROUTES.legalFuentes} class="px-3 py-1.5 rounded-xl bg-[var(--r-bg-2)] border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[var(--r-text)] hover:text-[var(--r-accent)] transition text-xs">
             <span data-i18n="news.legal.sources">Directorio de fuentes →</span>
           </a>
-          <a href="/legal/retirada" class="px-3 py-1.5 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 hover:bg-red-500/20 transition text-xs font-semibold">
+          <a href={ROUTES.legalRetirada} class="px-3 py-1.5 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 hover:bg-red-500/20 transition text-xs font-semibold">
             <span data-i18n="news.legal.takedown">Retirada →</span>
           </a>
         </div>

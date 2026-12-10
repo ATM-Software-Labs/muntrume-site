@@ -17,10 +17,10 @@ const updated = "2026-12-02";
       <p class="legal-updated">Última actualización: {updated}</p>
 
       <nav data-i18n-aria="p.ibifvj" class="legal-tabs" aria-label="Documentación legal">
-        <a data-i18n="p.16no8bo" href="/aviso-legal/">Aviso Legal</a>
-        <a data-i18n="p.flycxo" href="/privacidad/">Privacidad &amp; IA</a>
-        <a data-i18n="p.16j6iqc" href="/terminos/" aria-current="page">Términos de Uso</a>
-        <a data-i18n="p.4l75im" href="/retirada/">Retirada (DSA)</a>
+        <a data-i18n="p.16no8bo" href={ROUTES.avisoLegal}>Aviso Legal</a>
+        <a data-i18n="p.flycxo" href={ROUTES.privacidad}>Privacidad &amp; IA</a>
+        <a data-i18n="p.16j6iqc" href={ROUTES.terminos} aria-current="page">Términos de Uso</a>
+        <a data-i18n="p.4l75im" href={ROUTES.retirada}>Retirada (DSA)</a>
         <a href={ROUTES.cookies}>Cookies</a>
       </nav>
 
@@ -42,7 +42,7 @@ const updated = "2026-12-02";
         <p>Muntrume Motorsport (MMT) es una escudería y comunidad independiente. <strong data-i18n="p.3vckh7">No estamos afiliados, asociados, autorizados ni respaldados por iRacing.com Motorsport Simulations, LLC</strong>, ni por ningún fabricante de automóviles, campeonato (IMSA, FIA WEC, GT World Challenge) o plataforma de terceros. Todas las marcas citadas son propiedad de sus respectivos titulares.</p>
 
         <h2 data-i18n="p.tteg96">5. Notificación y retirada (DSA)</h2>
-        <p>Si consideras que algún contenido alojado en <code>muntru.me</code> vulnera derechos de propiedad intelectual, privacidad o normativa aplicable, puedes solicitar su revisión y retirada inmediata a través del canal oficial en <a href="/retirada/">muntru.me/retirada</a>.</p>
+        <p>Si consideras que algún contenido alojado en <code>muntru.me</code> vulnera derechos de propiedad intelectual, privacidad o normativa aplicable, puedes solicitar su revisión y retirada inmediata a través del canal oficial en <a href={ROUTES.retirada}>muntru.me/retirada</a>.</p>
       </div>
     </div>
   </section>

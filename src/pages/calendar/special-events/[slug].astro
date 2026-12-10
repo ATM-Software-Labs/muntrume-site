@@ -1,5 +1,5 @@
 ---
-import { ROUTES } from "../../../lib/site-links";
+import { ROUTES, linkTo } from "../../../lib/site-links";
 import Layout from "../../../layouts/Layout.astro";
 import eventsData from "../../../data/iracing-special-events.json";
 
@@ -223,7 +223,7 @@ const setupUrl = `/garage/?${setupParams.toString()}`;
         </div>
         <div class="sed-more__grid">
           {others.map((o) => (
-            <a href={`/calendar/special-events/${o.slug}/`} class="sed-mini">
+            <a href={linkTo.specialEvent(o.slug)} class="sed-mini">
               <img src={o.logo} alt={o.title} loading="lazy" decoding="async" />
               <div>
                 <strong>{o.title}</strong>

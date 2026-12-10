@@ -1,5 +1,5 @@
 ---
-import { ROUTES } from "../../lib/site-links";
+import { ROUTES, linkTo, withQuery } from "../../lib/site-links";
 import Layout from '../../layouts/Layout.astro';
 import DriverCard from '../../components/DriverCard.astro';
 import DriverF1Stats from '../../components/DriverF1Stats.astro';
@@ -186,7 +186,7 @@ const personSchema = {
         <a data-i18n-aria="p.xuc3h3" href="#eventos" id="eventosTab" data-tip="Calendario" aria-label="Calendario">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
         </a>
-        <a data-i18n-aria="p.1fq9itc" href={`/contact/?to=${driverRecipientId}`} data-tip="Contacto" aria-label="Contacto">
+        <a data-i18n-aria="p.1fq9itc" href={linkTo.contact(driverRecipientId)} data-tip="Contacto" aria-label="Contacto">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg>
         </a>
       </nav>
@@ -195,8 +195,8 @@ const personSchema = {
       <DriverRatingsChart slug={driver.slug} driverName={driver.fullName} />
       <div class="d-tools">
         <nav class="d-pager" aria-label="Other drivers">
-          <a href={`/d/${prev.slug}/`}>← {prev.fullName}</a>
-          <a href={`/d/${next.slug}/`}>{next.fullName} →</a>
+          <a href={linkTo.driverCard(prev.slug)}>← {prev.fullName}</a>
+          <a href={linkTo.driverCard(next.slug)}>{next.fullName} →</a>
         </nav>
         <div class="d-share">
           <button type="button" id="nativeShare">Compartir ficha</button>
@@ -217,7 +217,7 @@ const personSchema = {
           <div class="d-contact-item d-contact-item--primary">
             <span class="d-contact-item__label">Piloto · {driver.fullName}</span>
             <div class="d-contact-item__row">
-              <a data-i18n="p.o25221" href={`/contact/?to=${driverRecipientId}`} class="d-contact-item__mail">Enviar mensaje directo →</a>
+              <a data-i18n="p.o25221" href={linkTo.contact(driverRecipientId)} class="d-contact-item__mail">Enviar mensaje directo →</a>
             </div>
           </div>
           <div class="d-contact-item">
@@ -229,7 +229,7 @@ const personSchema = {
           <div class="d-contact-item">
             <span data-i18n="p.vyampk" class="d-contact-item__label">Legal / Privacidad / Administración</span>
             <div class="d-contact-item__row">
-              <a data-i18n="p.vpcnvj" href="/contact/?to=legal" class="d-contact-item__mail">Contactar con Departamento Legal →</a>
+              <a data-i18n="p.vpcnvj" href={withQuery(ROUTES.contact, { "to": "legal" })} class="d-contact-item__mail">Contactar con Departamento Legal →</a>
             </div>
           </div>
         </div>
@@ -243,7 +243,7 @@ const personSchema = {
               <h2 id="setupsTitle" class="d-block__title">Setups destacados ({driverSetups.length})</h2>
               <p class="r-meta">Solo los setups que mejor funcionan para {driver.name}, con sensaciones, delta vs Top Split y notas desde MMT Sync.</p>
             </div>
-            <a data-i18n="p.1upxtw1" href="/garage" class="r-link">Ver catálogo completo →</a>
+            <a data-i18n="p.1upxtw1" href={ROUTES.garage} class="r-link">Ver catálogo completo →</a>
           </div>
           <div class="d-setups__grid grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
             {driverSetups.map((item) => {
