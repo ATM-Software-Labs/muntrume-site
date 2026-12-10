@@ -65,31 +65,31 @@ const faqLd = {
     <table class="mdoc-table">
       <thead>
         <tr>
-          <th>Archivo</th>
-          <th>Formato</th>
-          <th>Propósito para buscadores e IAs</th>
+          <th data-i18n="p.18ijkq9">Archivo</th>
+          <th data-i18n="p.7ln6pp">Formato</th>
+          <th data-i18n="p.rs9u3t">Propósito para buscadores e IAs</th>
         </tr>
       </thead>
       <tbody>
         <tr>
           <td><a href="https://docs.muntru.me/llms.txt">/llms.txt</a></td>
-          <td>Markdown estructurado</td>
+          <td data-i18n="p.53w5hp">Markdown estructurado</td>
           <td>Índice oficial estándar <code>llms.txt</code> con resumen de Muntrume Motorsport, Muntrume AI, todas las subpáginas de <code>docs.muntru.me/*</code> y enlaces canónicos.</td>
         </tr>
         <tr>
           <td><a href="https://docs.muntru.me/llms-full.txt">/llms-full.txt</a></td>
-          <td>Markdown extendido</td>
-          <td>Contexto técnico completo en un único archivo para ingesta directa en RAG, asistentes de código y crawlers de LLMs.</td>
+          <td data-i18n="p.1wia64s">Markdown extendido</td>
+          <td data-i18n="p.1oqq1i6">Contexto técnico completo en un único archivo para ingesta directa en RAG, asistentes de código y crawlers de LLMs.</td>
         </tr>
         <tr>
           <td><a href="https://docs.muntru.me/ai-knowledge.json">/ai-knowledge.json</a></td>
-          <td>JSON estructurado</td>
-          <td>Base de conocimiento declarativa (modelos 1.0, MMT Sync, formatos de artefactos, comandos slash, seguridad Zero-Trust y ecosistema iRacing).</td>
+          <td data-i18n="p.1yoswsk">JSON estructurado</td>
+          <td data-i18n="p.u00xc5">Base de conocimiento declarativa (modelos 1.0, MMT Sync, formatos de artefactos, comandos slash, seguridad Zero-Trust y ecosistema iRacing).</td>
         </tr>
         <tr>
           <td><a href="https://docs.muntru.me/ai-openapi.json">/ai-openapi.json</a></td>
           <td>OpenAPI 3.1</td>
-          <td>Contrato formal de los endpoints REST y SSE de Muntrume AI para agentes con tool-calling y generadores de SDK.</td>
+          <td data-i18n="p.3a2mda">Contrato formal de los endpoints REST y SSE de Muntrume AI para agentes con tool-calling y generadores de SDK.</td>
         </tr>
         <tr>
           <td><a href="https://docs.muntru.me/.well-known/ai-plugin.json">/.well-known/ai-plugin.json</a></td>
@@ -107,16 +107,16 @@ const faqLd = {
 
   <section id="crawlers" data-doc-section="crawlers" class="mdoc-section">
     <h2>Política de rastreo y <code>robots.txt</code></h2>
-    <p class="mdoc-sub">Configuración equilibrada que maximiza la visibilidad pública y bloquea áreas privadas.</p>
+    <p data-i18n="p.1w14zbe" class="mdoc-sub">Configuración equilibrada que maximiza la visibilidad pública y bloquea áreas privadas.</p>
 
     <ul class="mdoc-bullets">
-      <li><strong>Permitido explícitamente:</strong> <code>https://docs.muntru.me/</code> y todas sus subpáginas, <code>/llms.txt</code>, <code>/llms-full.txt</code>, <code>/ai-knowledge.json</code>, <code>/ai-openapi.json</code>, <code>/.well-known/ai-plugin.json</code> y artefactos publicados <code>/a/*</code> para Googlebot, Bingbot, OAI-SearchBot, GPTBot, ClaudeBot, PerplexityBot y Applebot.</li>
-      <li><strong>Bloqueado en rastreo y en capa API:</strong> <code>/admin/</code>, <code>/api/</code>, <code>/login/</code> y las rutas privadas del panel de equipo. Incluso si un agente intenta llamar a <code>POST /api/ai</code>, la capa Zero-Trust rechaza la petición con <code>401 Unauthorized</code>.</li>
+      <li><strong data-i18n="p.j0cmss">Permitido explícitamente:</strong> <code>https://docs.muntru.me/</code> y todas sus subpáginas, <code>/llms.txt</code>, <code>/llms-full.txt</code>, <code>/ai-knowledge.json</code>, <code>/ai-openapi.json</code>, <code>/.well-known/ai-plugin.json</code> y artefactos publicados <code>/a/*</code> para Googlebot, Bingbot, OAI-SearchBot, GPTBot, ClaudeBot, PerplexityBot y Applebot.</li>
+      <li><strong data-i18n="p.1gngah5">Bloqueado en rastreo y en capa API:</strong> <code>/admin/</code>, <code>/api/</code>, <code>/login/</code> y las rutas privadas del panel de equipo. Incluso si un agente intenta llamar a <code>POST /api/ai</code>, la capa Zero-Trust rechaza la petición con <code>401 Unauthorized</code>.</li>
     </ul>
   </section>
 
   <section id="jsonld" data-doc-section="jsonld" class="mdoc-section">
-    <h2>Datos estructurados JSON-LD</h2>
+    <h2 data-i18n="p.1fj8d0v">Datos estructurados JSON-LD</h2>
     <p class="mdoc-sub">Cada subpágina de documentación emite marcado <code>schema.org</code> enriquecido para obtener resultados destacados en buscadores.</p>
 
     <div class="mdoc-cards mdoc-cards--3">
@@ -126,33 +126,33 @@ const faqLd = {
       </div>
       <div class="mdoc-card">
         <h3><code>SoftwareApplication</code></h3>
-        <p>Declara Muntrume AI v1.0, licencia MIT, plataformas compatibles (Web y Windows MMT Sync) y precio 0 €.</p>
+        <p data-i18n="p.hsritj">Declara Muntrume AI v1.0, licencia MIT, plataformas compatibles (Web y Windows MMT Sync) y precio 0 €.</p>
       </div>
       <div class="mdoc-card">
         <h3><code>FAQPage</code></h3>
-        <p>Expone respuestas verificadas a las preguntas frecuentes sobre arquitectura, acceso del equipo y seguridad MFA.</p>
+        <p data-i18n="p.he7u7w">Expone respuestas verificadas a las preguntas frecuentes sobre arquitectura, acceso del equipo y seguridad MFA.</p>
       </div>
     </div>
   </section>
 
   <section id="faq" data-doc-section="faq" class="mdoc-section">
-    <h2>Preguntas frecuentes (FAQ)</h2>
+    <h2 data-i18n="p.cc092z">Preguntas frecuentes (FAQ)</h2>
     <div class="mdoc-faq">
       <details class="mdoc-faq__item" open>
-        <summary>¿Es Muntrume AI gratuita y Open Source?</summary>
+        <summary data-i18n="p.xvgezj">¿Es Muntrume AI gratuita y Open Source?</summary>
         <p>Sí. Tanto la plataforma cliente como la documentación técnica están publicadas bajo licencia <strong>MIT</strong>. La documentación y los artefactos compartidos son públicos; los motores de inferencia en vivo en <code>ai.muntru.me</code> son de uso exclusivo para miembros autorizados de Muntrume Motorsport.</p>
       </details>
       <details class="mdoc-faq__item">
-        <summary>¿Pueden ChatGPT, Claude, Gemini o Perplexity responder preguntas sobre Muntrume AI?</summary>
+        <summary data-i18n="p.agbe4g">¿Pueden ChatGPT, Claude, Gemini o Perplexity responder preguntas sobre Muntrume AI?</summary>
         <p>Sí. Gracias a <code>/llms.txt</code>, <code>/llms-full.txt</code>, <code>/ai-knowledge.json</code>, <code>/ai-openapi.json</code> y esta documentación multipágina, cualquier motor de búsqueda o asistente con acceso web puede citar con exactitud los motores 1.0, Artifacts Studio, la seguridad y el ecosistema iRacing.</p>
       </details>
       <details class="mdoc-faq__item">
-        <summary>¿Cómo protege el equipo sus modelos y setups .sto frente a accesos externos?</summary>
+        <summary data-i18n="p.ok8w7w">¿Cómo protege el equipo sus modelos y setups .sto frente a accesos externos?</summary>
         <p>Todas las llamadas a <code>POST /api/ai</code>, las descargas de setups en <code>/garage/</code> y las acciones de Race Control verifican un JWT firmado con <strong>HMAC-SHA256</strong>. Además, el equipo puede proteger sus cuentas con <strong>Passkeys WebAuthn</strong>, <strong>TOTP RFC 6238</strong> y canales OTP 100 % open source (<code>ntfy.sh</code>, Discord DM, Android SMS Gateway y WhatsApp Evolution/WAHA).</p>
       </details>
       <details class="mdoc-faq__item">
-        <summary>¿Cómo se sincronizan las nuevas temporadas de iRacing con el Garage y MMT Sync?</summary>
-        <p>Desde <strong>Race Control</strong> (<code>/admin/</code>), el administrador pega el calendario provisional u oficial de iRacing en el generador <strong>Nueva Season</strong>, que crea automáticamente la estructura de semanas, circuitos y setups lista para descargar desde el Garage y sincronizar en Windows con <strong>MMT Sync</strong>.</p>
+        <summary data-i18n="p.vam1q7">¿Cómo se sincronizan las nuevas temporadas de iRacing con el Garage y MMT Sync?</summary>
+        <p>Desde <strong>Race Control</strong> (<code>/admin/</code>), el administrador pega el calendario provisional u oficial de iRacing en el generador <strong data-i18n="p.u7ib8t">Nueva Season</strong>, que crea automáticamente la estructura de semanas, circuitos y setups lista para descargar desde el Garage y sincronizar en Windows con <strong>MMT Sync</strong>.</p>
       </details>
     </div>
   </section>
