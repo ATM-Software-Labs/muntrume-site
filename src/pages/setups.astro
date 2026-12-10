@@ -1,6 +1,9 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import provisionalData from "../../public/assets/data/provisional_2027s1_setups.json";
+import { CAR_CATALOG_LIST } from "../../desktop/src/cars/catalog";
+import { OFFICIAL_BRAND_PATHS } from "../../desktop/src/cars/brand-icons";
+import { slugifySetup } from "../lib/setups-seo";
 
 interface ProvisionalEntry {
   id?: number;
@@ -10,168 +13,481 @@ interface ProvisionalEntry {
   week: string;
   season: string;
   kind: string;
+  size?: number;
   filename: string;
   status: string;
   series_tag?: string;
+  is_european?: boolean;
+}
+
+const FALLBACK_CAR_META: Record<string, { label: string; brand: string; carClass: string }> = {
+  acuransxevo22gt3: { label: "Acura NSX GT3 EVO 22", brand: "Acura", carClass: "GT3" },
+  amvantageevogt3: { label: "Aston Martin Vantage GT3 EVO", brand: "Aston Martin", carClass: "GT3" },
+  audir8lmsevo2gt3: { label: "Audi R8 LMS EVO II GT3", brand: "Audi", carClass: "GT3" },
+  bmwm4gt3: { label: "BMW M4 GT3", brand: "BMW", carClass: "GT3" },
+  chevyvettez06rgt3: { label: "Chevrolet Corvette Z06 GT3.R", brand: "Chevrolet", carClass: "GT3" },
+  ferrari296gt3: { label: "Ferrari 296 GT3", brand: "Ferrari", carClass: "GT3" },
+  fordmustanggt3: { label: "Ford Mustang GT3", brand: "Ford", carClass: "GT3" },
+  lamborghinievogt3: { label: "Lamborghini Huracán GT3 EVO", brand: "Lamborghini", carClass: "GT3" },
+  lamborghinitemerariogt3: { label: "Lamborghini Temerario GT3", brand: "Lamborghini", carClass: "GT3" },
+  mclaren720sgt3: { label: "McLaren 720S GT3 EVO", brand: "McLaren", carClass: "GT3" },
+  mercedesamgevogt3: { label: "Mercedes-AMG GT3 2020", brand: "Mercedes-AMG", carClass: "GT3" },
+  porsche992rgt3: { label: "Porsche 911 GT3 R (992)", brand: "Porsche", carClass: "GT3" },
+  acuraarx06gtp: { label: "Acura ARX-06 GTP", brand: "Acura", carClass: "GTP" },
+  amvalkyriegtp: { label: "Aston Martin Valkyrie GTP", brand: "Aston Martin", carClass: "GTP" },
+  bmwlmdh: { label: "BMW M Hybrid V8", brand: "BMW", carClass: "GTP" },
+  cadillacvseriesrgtp: { label: "Cadillac V-Series.R GTP", brand: "Cadillac", carClass: "GTP" },
+  ferrari499p: { label: "Ferrari 499P", brand: "Ferrari", carClass: "GTP" },
+  porsche963gtp: { label: "Porsche 963 GTP", brand: "Porsche", carClass: "GTP" },
+  dallarap217: { label: "Dallara P217 LMP2", brand: "Dallara", carClass: "LMP2" },
+};
+
+const catalogByFolder = new Map<string, { label: string; brand: string; carClass: string }>();
+for (const c of CAR_CATALOG_LIST) {
+  catalogByFolder.set(c.carFolder.toLowerCase(), {
+    label: `${c.brand} ${c.model}`.trim(),
+    brand: c.brand,
+    carClass: c.carClass || "GT3",
+  });
+}
+
+function resolveCarMeta(folder: string, fallbackLabel?: string, seriesTag?: string) {
+  const key = (folder || "").toLowerCase().trim();
+  const hit = catalogByFolder.get(key) || FALLBACK_CAR_META[key];
+  if (hit) return hit;
+  const clean = fallbackLabel || key.replace(/gt3$/i, " GT3").replace(/gtp$/i, " GTP").replace(/gt4$/i, " GT4");
+  const brand = clean.split(/\s+/)[0] || "MMT";
+  const carClass = /gtp|lmdh|499p|963/i.test(key) ? "GTP" : /lmp2/i.test(key) ? "LMP2" : /gt4/i.test(key) ? "GT4" : (seriesTag || "GT3");
+  return { label: clean, brand, carClass };
+}
+
+function getBrandSvg(brand: string): string {
+  const b = brand.toLowerCase();
+  const match = Object.entries(OFFICIAL_BRAND_PATHS).find(([k]) => b.includes(k.toLowerCase()) || k.toLowerCase().includes(b));
+  if (match && match[1]) {
+    return `<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="${match[1]}"/></svg>`;
+  }
+  const init = brand.slice(0, 2).toUpperCase();
+  return `<span class="st-mono-ico">${init}</span>`;
+}
+
+function formatSize(bytes?: number): string {
+  if (!bytes || !Number.isFinite(bytes)) return "2.4 KB";
+  return `${(bytes / 1024).toFixed(1)} KB`;
 }
 
 const rawList: ProvisionalEntry[] = Array.isArray(provisionalData?.setups)
   ? (provisionalData.setups as ProvisionalEntry[])
   : [];
 
-const cars = Array.from(new Set(rawList.map((r) => r.car_label || r.car).filter(Boolean))).sort();
-const weeks = Array.from(new Set(rawList.map((r) => r.week).filter(Boolean))).sort();
-const sampleRows = rawList.slice(0, 120);
+const enriched = rawList.map((r) => {
+  const meta = resolveCarMeta(r.car, r.car_label, r.series_tag);
+  const trackSlug = slugifySetup(r.circuit || "");
+  return {
+    id: r.id ?? 0,
+    car: r.car,
+    carLabel: meta.label,
+    brand: meta.brand,
+    carClass: meta.carClass,
+    seriesTag: r.series_tag || meta.carClass,
+    circuit: r.circuit,
+    trackSlug,
+    season: r.season || "27S1",
+    week: r.week || "W01",
+    kind: r.kind || "Race",
+    sizeLabel: formatSize(r.size),
+    filename: r.filename,
+    isEu: Boolean(r.is_european),
+  };
+});
+
+const categorySet = Array.from(new Set(enriched.map((r) => r.carClass))).sort();
+const uniqueCars = Array.from(new Map(enriched.map((r) => [r.car, r.carLabel])).entries()).sort((a, b) => a[1].localeCompare(b[1]));
+const uniqueKinds = Array.from(new Set(enriched.map((r) => r.kind))).sort();
+const uniqueWeeks = Array.from(new Set(enriched.map((r) => r.week))).sort();
+const initialRows = enriched.slice(0, 80);
+
+const brandSvgMap: Record<string, string> = {};
+for (const r of enriched) {
+  if (!brandSvgMap[r.brand]) brandSvgMap[r.brand] = getBrandSvg(r.brand);
+}
 ---
 
 <Layout
   title="Setups Provisionales 2027S1 · Muntrume Motorsport"
-  description="Catálogo estático de setups provisionales 2027 Season 1 (GT3 e IMSA · W01–W12) en modo 100% no destructivo y 0 consumo D1."
-  canonical="https://eu.muntru.me/setups/"
-  ogImage="https://eu.muntru.me/og/setups.png"
+  description="Catálogo estático de setups provisionales 2027 Season 1 (GT3, GTP e IMSA · W01–W12) en modo 100 % no destructivo y 0 consumo D1."
+  canonical="https://muntru.me/setups/"
+  ogImage="https://muntru.me/og/setups.png"
   ogImageAlt="Setups Provisionales 2027 Season 1 (.sto) · Muntrume Motorsport"
   ogImageWidth={1200}
   ogImageHeight={630}
 >
-  <section class="r-section" style="padding-top:clamp(92px,11vw,130px)">
-    <div class="r-wrap" style="display:grid;gap:18px;">
-      <header style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;">
+  <section class="st-page">
+    <div class="r-wrap st-wrap">
+      <header class="st-head">
         <div>
           <p class="r-kicker">2027 SEASON 1 · CATÁLOGO ESTÁTICO (0 D1)</p>
           <h1 class="r-h1" style="margin:4px 0 6px;">Setups Provisionales 2027S1</h1>
           <p class="r-lead" style="margin:0;max-width:68ch;">
-            <strong>{rawList.length.toLocaleString("es-ES")}</strong> entradas provisionales (<code>status: provisional-2027s1</code>) servidas directamente desde JSON estático sin tocar ni sobrescribir ningún <code>.sto</code> existente.
+            <strong>{enriched.length.toLocaleString("es-ES")}</strong> setups provisionales listos para sincronizar con <strong>MMT Sync</strong> sin tocar ni sobrescribir archivos <code>.sto</code> existentes.
           </p>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <div class="st-head-actions">
           <a href="/garage/" class="r-btn r-btn--primary">Abrir Garage Completo →</a>
-          <a href="/telemetry/" class="r-btn r-btn--ghost">Telemetría &amp; Combustible</a>
           <a href="/calendar/" class="r-btn r-btn--ghost">Calendario 2027S1</a>
+          <a href="/telemetry/" class="r-btn r-btn--ghost">Telemetría &amp; Fuel</a>
         </div>
       </header>
 
-      <div id="setupsEuCta" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:12px;border:1px solid rgba(16,185,129,.35);background:rgba(16,185,129,.08);font-size:13px;">
-        <span id="setupsEuCtaText">Catálogo estático 2027S1 listo · Usa el Nodo EU Pro para comparador lado a lado y caché en borde eu-north-1.</span>
-        <a id="setupsEuCtaLink" href="https://eu.muntru.me/setups/" style="color:#34d399;font-weight:700;text-decoration:none;">Abrir en Nodo EU Pro →</a>
+      <!-- Píldoras de categoría superiores (mismo estilo que /garage/) -->
+      <div class="st-catbar" role="group" aria-label="Filtrar por categoría">
+        <button type="button" class="st-catpill is-active" data-st-cat="">Todas ({enriched.length.toLocaleString("es-ES")})</button>
+        {categorySet.map((cat) => {
+          const cnt = enriched.filter((r) => r.carClass === cat).length;
+          return <button type="button" class="st-catpill" data-st-cat={cat}>{cat} ({cnt})</button>;
+        })}
+        <span id="stResultCount" class="st-count">Mostrando {initialRows.length} de {enriched.length}</span>
       </div>
 
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;padding:12px;border-radius:12px;border:1px solid var(--r-line);background:var(--r-surface);">
-        <label style="display:grid;gap:4px;font-size:12px;color:var(--r-muted);">
-          <span>Buscar circuito o archivo <kbd class="mmt-kbd" title="Pulsa / para buscar">/</kbd></span>
-          <input id="stSearch" type="search" placeholder="Monza, Paul Ricard, Spa..." style="padding:8px 10px;border-radius:8px;border:1px solid var(--r-line);background:var(--r-bg);color:var(--r-text);font-size:13px;" />
+      <!-- Barra de filtros limpia: SEARCH / CAR / TYPE / WEEK -->
+      <div class="st-filters">
+        <label>
+          <span>SEARCH <kbd class="mmt-kbd" title="Pulsa / para buscar">/</kbd></span>
+          <input id="stSearch" type="search" placeholder="Monza, Spa, Ferrari, W01..." autocomplete="off" />
         </label>
-        <label style="display:grid;gap:4px;font-size:12px;color:var(--r-muted);">
-          <span>Coche ({cars.length})</span>
-          <select id="stCar" style="padding:8px 10px;border-radius:8px;border:1px solid var(--r-line);background:var(--r-bg);color:var(--r-text);font-size:13px;">
+        <label>
+          <span>CAR ({uniqueCars.length})</span>
+          <select id="stCar">
             <option value="">Todos los coches</option>
-            {cars.map((c) => <option value={c}>{c}</option>)}
+            {uniqueCars.map(([id, label]) => <option value={id}>{label}</option>)}
           </select>
         </label>
-        <label style="display:grid;gap:4px;font-size:12px;color:var(--r-muted);">
-          <span>Semana</span>
-          <select id="stWeek" style="padding:8px 10px;border-radius:8px;border:1px solid var(--r-line);background:var(--r-bg);color:var(--r-text);font-size:13px;">
+        <label>
+          <span>TYPE</span>
+          <select id="stKind">
+            <option value="">Todas las sesiones</option>
+            {uniqueKinds.map((k) => <option value={k}>{k}</option>)}
+          </select>
+        </label>
+        <label>
+          <span>WEEK</span>
+          <select id="stWeek">
             <option value="">Todas (W01–W12)</option>
-            {weeks.map((w) => <option value={w}>{w}</option>)}
+            {uniqueWeeks.map((w) => <option value={w}>{w}</option>)}
           </select>
         </label>
       </div>
 
-      <div style="overflow-x:auto;border:1px solid var(--r-line);border-radius:12px;background:var(--r-surface);">
-        <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
-          <thead>
-            <tr style="border-bottom:1px solid var(--r-line);text-align:left;color:var(--r-muted);font-family:var(--r-mono,monospace);font-size:11px;">
-              <th style="padding:10px 12px;">Semana</th>
-              <th style="padding:10px 12px;">Coche</th>
-              <th style="padding:10px 12px;">Circuito</th>
-              <th style="padding:10px 12px;">Sesión</th>
-              <th style="padding:10px 12px;">Archivo / Nota</th>
-            </tr>
-          </thead>
-          <tbody id="stBody">
-            {sampleRows.map((r) => (
-              <tr data-car={r.car_label || r.car} data-week={r.week} data-q={`${r.car_label || r.car} ${r.circuit} ${r.filename} ${r.week}`.toLowerCase()} style="border-bottom:1px solid color-mix(in srgb,var(--r-line) 55%,transparent);">
-                <td style="padding:9px 12px;font-family:var(--r-mono,monospace);color:#34d399;font-weight:700;">{r.week}</td>
-                <td style="padding:9px 12px;font-weight:600;">{r.car_label || r.car}</td>
-                <td style="padding:9px 12px;">{r.circuit}</td>
-                <td style="padding:9px 12px;text-transform:uppercase;font-family:var(--r-mono,monospace);font-size:11px;">{r.kind}</td>
-                <td style="padding:9px 12px;font-family:var(--r-mono,monospace);font-size:11.5px;color:var(--r-muted);">{r.filename}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <div id="stEmpty" class="mmt-empty" hidden role="status">
+      <!-- Lista de catálogo estilo /garage/ -->
+      <div class="st-table-wrap">
+        <div id="stList" class="st-list">
+          {initialRows.map((r) => (
+            <article class="st-row">
+              <div class="st-row__car">
+                <span class="st-brand-ico" set:html={brandSvgMap[r.brand]} />
+                <div class="st-row__car-meta">
+                  <div class="st-row__car-line">
+                    <strong>{r.carLabel}</strong>
+                    <span class="st-badge st-badge--class">{r.carClass}</span>
+                  </div>
+                  <code class="st-filename">{r.filename}</code>
+                </div>
+              </div>
+
+              <div class="st-row__track">
+                <strong>{r.circuit}</strong>
+                <div class="st-row__subtags">
+                  <span class="st-badge st-badge--season">{r.season} · {r.week}</span>
+                  {r.isEu && <span class="st-badge st-badge--eu">EU</span>}
+                </div>
+              </div>
+
+              <div class="st-row__session">
+                <span class={`st-badge st-badge--kind is-${r.kind.toLowerCase()}`}>{r.kind}</span>
+                <span class="st-size">{r.sizeLabel}</span>
+              </div>
+
+              <div class="st-row__actions">
+                <a href={`mmtsync://sync?car=${encodeURIComponent(r.car)}&track=${encodeURIComponent(r.trackSlug)}`} class="st-act st-act--primary">MMT Sync</a>
+                <a href={`/garage/?car=${encodeURIComponent(r.car)}&track=${encodeURIComponent(r.circuit)}`} class="st-act">Garage →</a>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <div id="stMoreWrap" class="st-more" hidden={enriched.length <= initialRows.length}>
+          <button type="button" id="stLoadMore" class="r-btn r-btn--ghost">Mostrar más setups</button>
+        </div>
+
+        <div id="stEmpty" class="st-empty" hidden role="status">
           <strong>No hay setups con esos filtros</strong>
-          <span>Prueba con otro circuito, coche o semana.</span>
-          <button type="button" id="stClear">Limpiar filtros</button>
+          <span>Prueba con otra categoría, coche, circuito o semana.</span>
+          <button type="button" id="stClear" class="r-btn r-btn--ghost">Limpiar filtros</button>
         </div>
       </div>
     </div>
   </section>
 
-  <script>
-    import { isEuNode } from "../lib/node-region";
-    const eu = isEuNode();
-    const txt = document.getElementById("setupsEuCtaText");
-    const lnk = document.getElementById("setupsEuCtaLink");
-    if (eu && txt && lnk) {
-      txt.textContent = "NODO EU PRO (AWS eu-north-1) activo · Setups provisionales 2027S1 servidos desde borde europeo con 0 lecturas D1.";
-      lnk.textContent = "Abrir Comparador Profundo en /garage/ →";
-      lnk.setAttribute("href", "/garage/");
+  <script id="stCatalogJson" type="application/json" set:html={JSON.stringify(enriched)}></script>
+  <script id="stBrandIconsJson" type="application/json" set:html={JSON.stringify(brandSvgMap)}></script>
+
+  <style is:global>
+    .st-page { padding: clamp(92px, 10vw, 128px) 0 72px; min-height: calc(100vh - 180px); }
+    .st-wrap { display: grid; gap: 18px; }
+    .st-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; }
+    .st-head-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .st-catbar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      padding: 10px 12px; border-radius: 12px;
+      border: 1px solid var(--r-line); background: var(--r-surface);
+    }
+    .st-catpill {
+      padding: 6px 11px; border-radius: 999px; border: 1px solid var(--r-line);
+      background: var(--r-bg); color: var(--r-muted); font: 700 12px/1.2 inherit;
+      cursor: pointer; transition: border-color .15s ease, color .15s ease, background .15s ease;
+    }
+    .st-catpill:hover { border-color: var(--r-accent, #10b981); color: var(--r-text); }
+    .st-catpill.is-active {
+      border-color: var(--r-accent, #10b981);
+      background: color-mix(in srgb, var(--r-accent, #10b981) 16%, var(--r-bg));
+      color: var(--r-accent, #10b981);
+    }
+    .st-count { margin-left: auto; font: 600 11.5px/1.2 var(--r-mono, ui-monospace, monospace); color: var(--r-muted); }
+
+    .st-filters {
+      display: grid; grid-template-columns: minmax(220px, 1.4fr) repeat(3, minmax(150px, 1fr)); gap: 10px;
+      padding: 12px; border-radius: 12px; border: 1px solid var(--r-line); background: var(--r-surface);
+    }
+    .st-filters label { display: grid; gap: 5px; font: 700 10.5px/1.2 var(--r-mono, ui-monospace, monospace); letter-spacing: 0.06em; color: var(--r-muted); }
+    .st-filters input, .st-filters select {
+      width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 8px;
+      border: 1px solid var(--r-line); background: var(--r-bg); color: var(--r-text);
+      font: 500 13px/1.3 var(--r-sans, system-ui, sans-serif);
+    }
+    .st-filters input:focus, .st-filters select:focus { outline: none; border-color: var(--r-accent, #10b981); }
+
+    .st-table-wrap { border: 1px solid var(--r-line); border-radius: 14px; background: var(--r-surface); overflow: hidden; }
+    .st-list { display: grid; }
+    .st-row {
+      display: grid; grid-template-columns: minmax(240px, 1.5fr) minmax(180px, 1fr) 120px auto;
+      align-items: center; gap: 12px; padding: 12px 16px;
+      border-bottom: 1px solid color-mix(in srgb, var(--r-line) 65%, transparent);
+      transition: background .12s ease;
+    }
+    .st-row:last-child { border-bottom: 0; }
+    .st-row:hover { background: color-mix(in srgb, var(--r-accent, #10b981) 4%, transparent); }
+
+    .st-row__car { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .st-brand-ico {
+      width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;
+      display: grid; place-items: center;
+      border: 1px solid var(--r-line); background: var(--r-bg); color: var(--r-text);
+    }
+    .st-mono-ico { font: 800 11px/1 var(--r-mono, ui-monospace, monospace); color: var(--r-accent, #10b981); }
+    .st-row__car-meta { min-width: 0; display: grid; gap: 3px; }
+    .st-row__car-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .st-row__car-line strong { font-size: 13.5px; font-weight: 700; color: var(--r-text); }
+    .st-filename { font: 500 11px/1.2 var(--r-mono, ui-monospace, monospace); color: var(--r-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .st-row__track { display: grid; gap: 4px; min-width: 0; }
+    .st-row__track strong { font-size: 13px; font-weight: 700; color: var(--r-text); }
+    .st-row__subtags { display: flex; flex-wrap: wrap; gap: 5px; }
+
+    .st-row__session { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+    .st-size { font: 600 11px/1 var(--r-mono, ui-monospace, monospace); color: var(--r-muted); font-variant-numeric: tabular-nums; }
+
+    .st-badge {
+      display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 6px;
+      font: 700 10px/1.2 var(--r-mono, ui-monospace, monospace); text-transform: uppercase; letter-spacing: 0.04em;
+      border: 1px solid var(--r-line); color: var(--r-muted); background: var(--r-bg);
+    }
+    .st-badge--class { color: var(--r-accent, #10b981); border-color: color-mix(in srgb, var(--r-accent, #10b981) 40%, var(--r-line)); }
+    .st-badge--season { color: #38bdf8; border-color: rgba(56, 189, 248, 0.35); background: rgba(56, 189, 248, 0.08); }
+    .st-badge--eu { color: #34d399; border-color: rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.08); }
+    .st-badge--kind.is-race { color: #34d399; border-color: rgba(16, 185, 129, 0.35); }
+    .st-badge--kind.is-qualy { color: #fbbf24; border-color: rgba(245, 158, 11, 0.35); }
+    .st-badge--kind.is-wet { color: #60a5fa; border-color: rgba(96, 165, 250, 0.35); }
+
+    .st-row__actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+    .st-act {
+      padding: 6px 10px; border-radius: 8px; border: 1px solid var(--r-line);
+      background: var(--r-bg); color: var(--r-text); text-decoration: none;
+      font: 700 11.5px/1.2 inherit; white-space: nowrap; transition: border-color .15s ease, color .15s ease;
+    }
+    .st-act:hover { border-color: var(--r-accent, #10b981); color: var(--r-accent, #10b981); }
+    .st-act--primary {
+      border-color: color-mix(in srgb, var(--r-accent, #10b981) 50%, var(--r-line));
+      background: color-mix(in srgb, var(--r-accent, #10b981) 14%, var(--r-bg));
+      color: var(--r-accent, #10b981);
     }
 
-    const qEl = document.getElementById("stSearch") as HTMLInputElement | null;
-    const cEl = document.getElementById("stCar") as HTMLSelectElement | null;
-    const wEl = document.getElementById("stWeek") as HTMLSelectElement | null;
-    const rows = Array.from(document.querySelectorAll<HTMLTableRowElement>("#stBody tr"));
+    .st-more { padding: 14px; text-align: center; border-top: 1px solid var(--r-line); }
+    .st-empty { padding: 28px 16px; display: grid; justify-items: center; gap: 6px; text-align: center; color: var(--r-muted); font-size: 13px; }
+    .st-empty strong { color: var(--r-text); font-size: 14px; }
 
+    @media (max-width: 880px) {
+      .st-filters { grid-template-columns: 1fr 1fr; }
+      .st-row { grid-template-columns: 1fr; gap: 8px; }
+      .st-row__session { flex-direction: row; align-items: center; }
+      .st-row__actions { justify-content: flex-start; }
+    }
+    @media (max-width: 560px) {
+      .st-filters { grid-template-columns: 1fr; }
+    }
+  </style>
+
+  <script>
+    type RowItem = {
+      car: string;
+      carLabel: string;
+      brand: string;
+      carClass: string;
+      circuit: string;
+      trackSlug: string;
+      season: string;
+      week: string;
+      kind: string;
+      sizeLabel: string;
+      filename: string;
+      isEu: boolean;
+    };
+
+    const allRows: RowItem[] = JSON.parse(document.getElementById("stCatalogJson")?.textContent || "[]");
+    const brandIcons: Record<string, string> = JSON.parse(document.getElementById("stBrandIconsJson")?.textContent || "{}");
+
+    const listEl = document.getElementById("stList");
+    const countEl = document.getElementById("stResultCount");
+    const moreWrap = document.getElementById("stMoreWrap");
+    const moreBtn = document.getElementById("stLoadMore");
     const emptyEl = document.getElementById("stEmpty");
+    const qEl = document.getElementById("stSearch") as HTMLInputElement | null;
+    const carEl = document.getElementById("stCar") as HTMLSelectElement | null;
+    const kindEl = document.getElementById("stKind") as HTMLSelectElement | null;
+    const weekEl = document.getElementById("stWeek") as HTMLSelectElement | null;
+    const catBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-st-cat]"));
 
-    // Filtros enlazables: /setups/?q=monza&car=...&week=W03
+    let activeCat = "";
+    let limit = 80;
+
+    const esc = (s: string) =>
+      String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] || c));
+
     const params = new URLSearchParams(location.search);
     if (qEl && params.get("q")) qEl.value = params.get("q") || "";
-    if (cEl && params.get("car")) cEl.value = params.get("car") || "";
-    if (wEl && params.get("week")) wEl.value = params.get("week") || "";
+    if (carEl && params.get("car")) carEl.value = params.get("car") || "";
+    if (kindEl && params.get("kind")) kindEl.value = params.get("kind") || "";
+    if (weekEl && params.get("week")) weekEl.value = params.get("week") || "";
+    if (params.get("cat")) {
+      activeCat = params.get("cat") || "";
+      catBtns.forEach((b) => b.classList.toggle("is-active", (b.dataset.stCat || "") === activeCat));
+    }
 
-    function syncUrl(q: string, c: string, w: string) {
+    function render() {
+      const q = (qEl?.value || "").trim().toLowerCase();
+      const car = carEl?.value || "";
+      const kind = kindEl?.value || "";
+      const week = weekEl?.value || "";
+
+      const filtered = allRows.filter((r) => {
+        if (activeCat && r.carClass !== activeCat) return false;
+        if (car && r.car !== car) return false;
+        if (kind && r.kind !== kind) return false;
+        if (week && r.week !== week) return false;
+        if (q) {
+          const hay = `${r.carLabel} ${r.car} ${r.circuit} ${r.filename} ${r.week} ${r.kind} ${r.carClass}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const slice = filtered.slice(0, limit);
+      if (countEl) countEl.textContent = `Mostrando ${slice.length} de ${filtered.length}`;
+      if (emptyEl) emptyEl.hidden = filtered.length > 0;
+      if (moreWrap) moreWrap.hidden = filtered.length <= limit;
+
+      if (listEl) {
+        listEl.innerHTML = slice.map((r) => `
+          <article class="st-row">
+            <div class="st-row__car">
+              <span class="st-brand-ico">${brandIcons[r.brand] || ""}</span>
+              <div class="st-row__car-meta">
+                <div class="st-row__car-line">
+                  <strong>${esc(r.carLabel)}</strong>
+                  <span class="st-badge st-badge--class">${esc(r.carClass)}</span>
+                </div>
+                <code class="st-filename">${esc(r.filename)}</code>
+              </div>
+            </div>
+            <div class="st-row__track">
+              <strong>${esc(r.circuit)}</strong>
+              <div class="st-row__subtags">
+                <span class="st-badge st-badge--season">${esc(r.season)} · ${esc(r.week)}</span>
+                ${r.isEu ? `<span class="st-badge st-badge--eu">EU</span>` : ""}
+              </div>
+            </div>
+            <div class="st-row__session">
+              <span class="st-badge st-badge--kind is-${esc(r.kind.toLowerCase())}">${esc(r.kind)}</span>
+              <span class="st-size">${esc(r.sizeLabel)}</span>
+            </div>
+            <div class="st-row__actions">
+              <a href="mmtsync://sync?car=${encodeURIComponent(r.car)}&track=${encodeURIComponent(r.trackSlug)}" class="st-act st-act--primary">MMT Sync</a>
+              <a href="/garage/?car=${encodeURIComponent(r.car)}&track=${encodeURIComponent(r.circuit)}" class="st-act">Garage →</a>
+            </div>
+          </article>
+        `).join("");
+      }
+
       const u = new URL(location.href);
       const set = (k: string, v: string) => (v ? u.searchParams.set(k, v) : u.searchParams.delete(k));
-      set("q", q);
-      set("car", c);
-      set("week", w);
-      history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+      set("q", (qEl?.value || "").trim());
+      set("car", car);
+      set("kind", kind);
+      set("week", week);
+      set("cat", activeCat);
+      try { history.replaceState(history.state, "", u.pathname + u.search + u.hash); } catch {}
     }
 
     let raf = 0;
-    function filterRows() {
-      const q = (qEl?.value || "").trim().toLowerCase();
-      const c = cEl?.value || "";
-      const w = wEl?.value || "";
-      let visible = 0;
-      rows.forEach((tr) => {
-        const okQ = !q || (tr.dataset.q || "").includes(q);
-        const okC = !c || tr.dataset.car === c;
-        const okW = !w || tr.dataset.week === w;
-        const show = okQ && okC && okW;
-        if (tr.hidden === show) tr.hidden = !show;
-        if (show) visible++;
-      });
-      if (emptyEl) emptyEl.hidden = visible > 0;
-      syncUrl((qEl?.value || "").trim(), c, w);
-    }
-    const scheduleFilter = () => {
+    const schedule = () => {
+      limit = 80;
       cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(filterRows);
+      raf = requestAnimationFrame(render);
     };
-    qEl?.addEventListener("input", scheduleFilter);
-    cEl?.addEventListener("change", filterRows);
-    wEl?.addEventListener("change", filterRows);
+
+    qEl?.addEventListener("input", schedule);
+    carEl?.addEventListener("change", () => { limit = 80; render(); });
+    kindEl?.addEventListener("change", () => { limit = 80; render(); });
+    weekEl?.addEventListener("change", () => { limit = 80; render(); });
+    catBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeCat = btn.dataset.stCat || "";
+        catBtns.forEach((b) => b.classList.toggle("is-active", b === btn));
+        limit = 80;
+        render();
+      });
+    });
+    moreBtn?.addEventListener("click", () => { limit += 80; render(); });
     document.getElementById("stClear")?.addEventListener("click", () => {
+      activeCat = "";
       if (qEl) qEl.value = "";
-      if (cEl) cEl.value = "";
-      if (wEl) wEl.value = "";
-      filterRows();
+      if (carEl) carEl.value = "";
+      if (kindEl) kindEl.value = "";
+      if (weekEl) weekEl.value = "";
+      catBtns.forEach((b) => b.classList.toggle("is-active", (b.dataset.stCat || "") === ""));
+      limit = 80;
+      render();
       qEl?.focus();
     });
-    if (params.has("q") || params.has("car") || params.has("week")) filterRows();
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "/" && document.activeElement?.tagName !== "INPUT" && document.activeElement?.tagName !== "TEXTAREA") {
+        e.preventDefault();
+        qEl?.focus();
+      }
+    });
+
+    if (params.has("q") || params.has("car") || params.has("kind") || params.has("week") || params.has("cat")) {
+      render();
+    }
   </script>
 </Layout>
