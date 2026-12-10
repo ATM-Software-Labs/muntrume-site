@@ -33,10 +33,11 @@ const FALLBACK_HTML = `<!doctype html>
 </head>
 <body>
   <main class="card">
-    <span class="badge">● AWS Amplify EU-North · Nodo Activo</span>
+    <span class="badge">● AWS Amplify EU-North · eu.muntru.me</span>
     <h1>Muntrume Motorsport</h1>
-    <p>Nodo espejo de alta disponibilidad en AWS (eu-north-1) para descarga estática y rebalanceo junto a Cloudflare.</p>
+    <p>Nodo espejo de alta disponibilidad en AWS (eu-north-1) para descarga estática, overlay web y rebalanceo junto a Cloudflare.</p>
     <div class="grid">
+      <a class="btn" href="/overlay/?hud=1">Abrir Overlay HUD</a>
       <a class="btn" href="https://muntru.me/garage/">Setup Vault</a>
       <a class="btn" href="https://muntru.me/skins/">Skins Studio</a>
       <a class="btn" href="https://app.muntru.me/">MMT Pocket</a>

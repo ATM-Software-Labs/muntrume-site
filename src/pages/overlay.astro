@@ -100,7 +100,10 @@ const OVERLAYS: OverlayItem[] = [
           </p>
         </div>
         <div class="ov-head__actions">
-          <a href="https://api.muntru.me/api/download/latest" target="_blank" rel="noopener noreferrer" class="r-btn r-btn--primary">
+          <button type="button" id="ovLaunchBrowserHud" class="r-btn r-btn--primary">
+            Lanzar HUD en navegador
+          </button>
+          <a href="https://api.muntru.me/api/download/latest" target="_blank" rel="noopener noreferrer" class="r-btn r-btn--ghost">
             Descargar v{appVersion}
           </a>
           <a href="/app/" class="r-btn r-btn--ghost">Ver app</a>
@@ -108,17 +111,28 @@ const OVERLAYS: OverlayItem[] = [
         </div>
       </header>
 
-      <!-- Presets de sesión (sin franja blanca de fondo) -->
-      <div class="ov-modebar" role="group" aria-label="Modo de sesión de vista previa">
-        <span class="ov-modebar__label">Sesión en vivo:</span>
+      <!-- Presets de sesión y ergonomía estilo iOverlay / SimHub -->
+      <div class="ov-modebar" role="group" aria-label="Modo de sesión y perfiles de HUD">
+        <span class="ov-modebar__label">Sesión:</span>
         <button type="button" class="ov-pill is-active" data-ov-session="race">Carrera / Endurance</button>
         <button type="button" class="ov-pill" data-ov-session="qualy">Qualy / 1 vuelta</button>
         <button type="button" class="ov-pill" data-ov-session="replay">Replay</button>
+        <span class="ov-modebar__label" style="margin-left:8px;">Perfil HUD:</span>
+        <button type="button" class="ov-pill is-active" data-ov-profile="race">Race</button>
+        <button type="button" class="ov-pill" data-ov-profile="telemetry">Telemetry</button>
+        <button type="button" class="ov-pill" data-ov-profile="compact">Compact</button>
+        <label style="display:inline-flex;align-items:center;gap:6px;margin-left:8px;font-size:12px;color:#94a3b8;font-variant-numeric:tabular-nums;">
+          Escala <span id="ovScaleVal">100%</span>
+          <input id="ovScaleRange" type="range" min="70" max="130" step="5" value="100" style="width:84px;accent-color:#10b981;" />
+        </label>
+        <button type="button" id="ovLockToggle" class="ov-pill" title="Bloquear posición / click-through en modo HUD">🔓 Libre</button>
       </div>
+      <div id="ovStatusToast" aria-live="polite" style="position:fixed;bottom:16px;right:16px;z-index:9999;padding:8px 12px;border-radius:8px;background:rgba(15,23,42,.92);border:1px solid rgba(56,189,248,.3);color:#e2e8f0;font-size:12px;display:none;"></div>
 
       <!-- Layout Modular 2 Columnas (Sidebar + Escenario Real MMT Sync) -->
       <div class="ov-grid">
         <aside class="ov-sidebar" aria-label="Overlays reales de MMT Sync">
+          <input id="ovQuickFilter" type="search" placeholder="Filtrar módulos HUD..." aria-label="Filtrar módulos HUD" style="width:100%;margin-bottom:8px;padding:7px 10px;border-radius:8px;border:1px solid rgba(148,163,184,.2);background:rgba(15,23,42,.75);color:#f8fafc;font-size:12px;" />
           {OVERLAYS.map((item, idx) => (
             <button
               type="button"
@@ -229,3 +243,124 @@ const OVERLAYS: OverlayItem[] = [
     initMmtWebOverlays();
   </script>
 </Layout>
+<script is:inline>
+  (function () {
+    const PREFS_KEY = "mmt_browser_hud_prefs_v1";
+    const loadPrefs = () => {
+      try {
+        const raw = localStorage.getItem(PREFS_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      return { profile: "race", scale: 100, locked: false };
+    };
+    const savePrefs = (p) => {
+      try { localStorage.setItem(PREFS_KEY, JSON.stringify(p)); } catch {}
+    };
+    const prefs = loadPrefs();
+    let toastTimer = null;
+    const showToast = (msg) => {
+      const el = document.getElementById("ovStatusToast");
+      if (!el) return;
+      el.textContent = msg;
+      el.style.display = "block";
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.display = "none"; }, 2200);
+    };
+
+    const applyPrefs = () => {
+      const stage = document.querySelector(".ov-stage") || document.querySelector(".ov-grid");
+      const scaleVal = document.getElementById("ovScaleVal");
+      const scaleRange = document.getElementById("ovScaleRange");
+      const lockBtn = document.getElementById("ovLockToggle");
+      if (scaleVal) scaleVal.textContent = `${prefs.scale}%`;
+      if (scaleRange) scaleRange.value = String(prefs.scale);
+      if (stage instanceof HTMLElement) {
+        stage.style.transform = `scale(${prefs.scale / 100})`;
+        stage.style.transformOrigin = "top left";
+        stage.style.fontVariantNumeric = "tabular-nums";
+        stage.style.pointerEvents = prefs.locked && document.documentElement.classList.contains("ov-browser-hud") ? "none" : "";
+      }
+      if (lockBtn) {
+        lockBtn.textContent = prefs.locked ? "🔒 Bloqueado" : "🔓 Libre";
+        lockBtn.classList.toggle("is-active", Boolean(prefs.locked));
+      }
+      document.querySelectorAll("[data-ov-profile]").forEach((b) => {
+        b.classList.toggle("is-active", b.getAttribute("data-ov-profile") === prefs.profile);
+      });
+    };
+
+    document.querySelectorAll("[data-ov-profile]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const prof = btn.getAttribute("data-ov-profile") || "race";
+        prefs.profile = prof;
+        if (prof === "race") prefs.scale = 100;
+        if (prof === "telemetry") {
+          prefs.scale = 105;
+          const fuelBtn = document.querySelector('[data-ov-select="fuel"]');
+          if (fuelBtn instanceof HTMLElement) fuelBtn.click();
+        }
+        if (prof === "compact") prefs.scale = 85;
+        savePrefs(prefs);
+        applyPrefs();
+        showToast(`Perfil HUD: ${prof.toUpperCase()} (${prefs.scale}%)`);
+      });
+    });
+
+    document.getElementById("ovScaleRange")?.addEventListener("input", (e) => {
+      prefs.scale = Number(e.target.value) || 100;
+      savePrefs(prefs);
+      applyPrefs();
+    });
+
+    document.getElementById("ovLockToggle")?.addEventListener("click", () => {
+      prefs.locked = !prefs.locked;
+      savePrefs(prefs);
+      applyPrefs();
+      showToast(prefs.locked ? "Posición bloqueada (click-through en HUD)" : "Posición desbloqueada");
+    });
+
+    document.getElementById("ovQuickFilter")?.addEventListener("input", (e) => {
+      const q = String(e.target.value || "").trim().toLowerCase();
+      document.querySelectorAll(".ov-nav-btn").forEach((btn) => {
+        const txt = (btn.textContent || "").toLowerCase();
+        btn.style.display = !q || txt.includes(q) ? "" : "none";
+      });
+    });
+
+    const launchBtn = document.getElementById("ovLaunchBrowserHud");
+    if (launchBtn) {
+      launchBtn.addEventListener("click", () => {
+        const activeBtn = document.querySelector(".ov-nav-btn.is-active");
+        const mod = activeBtn?.getAttribute("data-ov-select") || "standings";
+        const url = `${window.location.pathname}?hud=1&mod=${encodeURIComponent(mod)}&profile=${encodeURIComponent(prefs.profile)}&scale=${prefs.scale}`;
+        window.open(url, "mmt-browser-hud", "popup=yes,width=980,height=340,menubar=no,toolbar=no,location=no,status=no");
+        showToast("Overlay HUD lanzado en ventana independiente");
+      });
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("scale")) prefs.scale = Number(params.get("scale")) || prefs.scale;
+    if (params.get("profile")) prefs.profile = params.get("profile") || prefs.profile;
+    if (params.get("hud") === "1") {
+      document.documentElement.classList.add("ov-browser-hud");
+      const style = document.createElement("style");
+      style.textContent = `
+        html.ov-browser-hud header,
+        html.ov-browser-hud footer,
+        html.ov-browser-hud nav,
+        html.ov-browser-hud .ov-head,
+        html.ov-browser-hud .ov-modebar,
+        html.ov-browser-hud .ov-sidebar { display: none !important; }
+        html.ov-browser-hud body { background: #070a10 !important; margin: 0 !important; overflow: hidden !important; font-variant-numeric: tabular-nums; }
+        html.ov-browser-hud .ov-grid { display: block !important; padding: 8px !important; }
+      `;
+      document.head.appendChild(style);
+      const mod = params.get("mod");
+      if (mod) {
+        const btn = document.querySelector(`[data-ov-select="${CSS.escape(mod)}"]`);
+        if (btn instanceof HTMLElement) btn.click();
+      }
+    }
+    applyPrefs();
+  })();
+</script>

@@ -10,7 +10,7 @@ export interface ApiRebalanceConfig {
   publishableKey: string;
 }
 
-const DEFAULT_AMPLIFY_APP = "https://muntrume-site.amplify.app";
+const DEFAULT_AMPLIFY_APP = "https://eu.muntru.me";
 const DEFAULT_AMPLIFY_BACKEND = "https://muntrume-site.backend.amplify.app";
 const DEFAULT_CLOUDFLARE_API = "https://api.muntru.me";
 
