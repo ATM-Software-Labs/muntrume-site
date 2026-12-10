@@ -31,7 +31,7 @@ const canonical = "https://support.muntru.me/requests";
         <div class="sup-card">
           <div id="sup-tk-anon" class="sup-anon-box" hidden>
             <p>Inicia sesión con tu cuenta de Muntrume para ver y responder a esta solicitud.</p>
-            <a id="sup-tk-login-btn" href="https://muntru.me/login/?next=https%3A%2F%2Fsupport.muntru.me%2Frequests" class="sup-btn sup-btn-primary">Iniciar sesión</a>
+            <a id="sup-tk-login-btn" href="/login/?next=https%3A%2F%2Fsupport.muntru.me%2Frequests" class="sup-btn sup-btn-primary">Iniciar sesión</a>
           </div>
 
           <div id="sup-tk-loading" class="sup-muted-state">Cargando conversación...</div>
@@ -189,7 +189,7 @@ const canonical = "https://support.muntru.me/requests";
   const m = location.pathname.match(/\/requests\/(MMT-\d{6})/i);
   const ticketId = m ? m[1].toUpperCase() : (new URLSearchParams(location.search).get("id") || "").toUpperCase();
   const loginBtn = document.getElementById("sup-tk-login-btn");
-  if (loginBtn) loginBtn.href = `https://muntru.me/login/?next=${encodeURIComponent(location.href)}`;
+  if (loginBtn) loginBtn.href = `/login/?next=${encodeURIComponent(location.href)}`;
   document.getElementById("sup-crumb-id").textContent = ticketId ? `#${ticketId}` : "Ticket";
 
   const anonBox = document.getElementById("sup-tk-anon");
