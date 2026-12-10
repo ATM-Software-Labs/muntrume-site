@@ -22,12 +22,18 @@ html.mmt-redesign #mmtStudioSceneBg {
 html.mmt-redesign #overlayStageViewport {
   background: transparent !important;
   background-image: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
 }
 html.mmt-redesign #overlayStage {
   background: transparent !important;
   background-image: none !important;
   box-shadow: inset 0 0 0 1px var(--mmt-line);
   border-radius: 8px;
+  margin: auto !important;
+  transform-origin: center center !important;
 }
 html.mmt-redesign #overlayStage > [data-widget],
 html.mmt-redesign #overlayStage > #widgetCluster,
@@ -36,8 +42,6 @@ html.mmt-redesign #overlayStage .mmt-hud-widget {
   border-color: transparent !important;
   box-shadow: none !important;
   padding: 0 !important;
-  width: fit-content !important;
-  height: fit-content !important;
 }
 html.mmt-redesign #overlayStage .mmt-hud-widget:empty,
 html.mmt-redesign #overlayStage .mmt-hud-widget:has(> div:empty:only-child) {

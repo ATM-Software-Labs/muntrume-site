@@ -1566,7 +1566,7 @@ fn cleanup_stale_overlay_profiles(root: &std::path::Path) {
 fn build_overlay_window(
     app: &AppHandle,
     frame: &OverlayFrame,
-    data_dir: std::path::PathBuf,
+    data_dir: Option<std::path::PathBuf>,
     transparent: bool,
 ) -> tauri::Result<tauri::WebviewWindow> {
     let mut builder = tauri::WebviewWindowBuilder::new(
@@ -1574,7 +1574,6 @@ fn build_overlay_window(
         "overlay",
         tauri::WebviewUrl::App("index.html".into()),
     )
-    .data_directory(data_dir)
     .title("MMT Sync")
     .position(frame.x, frame.y)
     .inner_size(frame.width, frame.height)
@@ -1587,6 +1586,9 @@ fn build_overlay_window(
     .focused(false)
     .focusable(OVERLAY_EDITING.load(Ordering::Relaxed))
     .initialization_script("window.__MMT_OVERLAY__=1;try{document.documentElement.classList.add('overlay-mode')}catch(e){}");
+    if let Some(dir) = data_dir {
+        builder = builder.data_directory(dir);
+    }
     if transparent {
         builder = builder
             .transparent(true)
@@ -1623,36 +1625,34 @@ pub(crate) async fn set_overlay_visible(app: AppHandle, show: bool) -> Result<bo
         let frame = resolved_overlay_frame(&app);
         let profile_root = overlay_profile_root();
         cleanup_stale_overlay_profiles(&profile_root);
-        let primary_dir = profile_root.join(format!("webview-overlay-pid-{}", std::process::id()));
-        let _ = std::fs::create_dir_all(&primary_dir);
 
-        let first_attempt = build_overlay_window(&app, &frame, primary_dir.clone(), true);
+        // Intento 1: reutilizar el entorno WebView2 ya inicializado de la app principal (evita colisión 0x8007139F)
+        let first_attempt = build_overlay_window(&app, &frame, None, true);
         let built = match first_attempt {
             Ok(win) => Ok(win),
-            Err(first_err) => {
-                let err_lower = first_err.to_string().to_ascii_lowercase();
-                let is_profile_or_state_err = err_lower.contains("8007139f")
-                    || err_lower.contains("invalid state")
-                    || err_lower.contains("user data")
-                    || err_lower.contains("locked")
-                    || err_lower.contains("already exists");
-
-                // Limpiar ventana a medias y dejar que WebView2 libere recursos antes de reintentar una sola vez
+            Err(_) => {
                 if let Some(stale) = app.get_webview_window("overlay") {
                     let _ = stale.destroy();
                 }
                 tokio::time::sleep(Duration::from_millis(180)).await;
                 cleanup_stale_overlay_profiles(&profile_root);
-                if is_profile_or_state_err {
-                    let _ = std::fs::remove_dir_all(&primary_dir);
-                }
 
-                // Usar un subdirectorio de perfil aislado nuevo manteniendo SIEMPRE transparent = true
+                // Intento 2: perfil aislado nuevo con transparencia
                 let seq = OVERLAY_RETRY_SEQ.fetch_add(1, Ordering::Relaxed);
                 let isolated_dir = profile_root.join(format!("webview-overlay-fb-{}-{seq}", std::process::id()));
                 let _ = std::fs::create_dir_all(&isolated_dir);
 
-                build_overlay_window(&app, &frame, isolated_dir, true)
+                match build_overlay_window(&app, &frame, Some(isolated_dir), true) {
+                    Ok(win) => Ok(win),
+                    Err(_) => {
+                        if let Some(stale) = app.get_webview_window("overlay") {
+                            let _ = stale.destroy();
+                        }
+                        tokio::time::sleep(Duration::from_millis(120)).await;
+                        // Intento 3: respaldo sin transparencia sobre el entorno principal
+                        build_overlay_window(&app, &frame, None, false)
+                    }
+                }
             }
         };
         let window = match built {
