@@ -1,5 +1,5 @@
 ---
-import { ROUTES } from "../../lib/site-links";
+import { ROUTES, EXTERNAL } from "../../lib/site-links";
 import AiDocsShell from '../../components/AiDocsShell.astro';
 
 const toc = [
@@ -29,7 +29,7 @@ const softwareLd = {
   description="Documentación técnica oficial de Muntrume (docs.muntru.me): Muntrume AI Studio, MMT Sync, Overlays 60 FPS, Artifacts Studio, seguridad Zero-Trust y ecosistema iRacing."
   slug=""
   toc={toc}
-  next={{ href: "/ai-docs/modelos/", label: "Motores 1.0, Skills y Slash" }}
+  next={{ href: ROUTES.aiDocsModelos, label: "Motores 1.0, Skills y Slash" }}
   jsonLd={softwareLd}
 >
   <h1 id="overview" data-doc-section="overview">Documentación oficial de Muntrume</h1>
@@ -38,9 +38,9 @@ const softwareLd = {
   </p>
 
   <div class="mdoc-hero-actions">
-    <a data-i18n="p.1403ky3" href="https://ai.muntru.me/" class="mm-btn mm-btn-primary">Abrir Muntrume AI Studio ↗</a>
-    <a href="/ai-docs/mmt-sync/" class="mm-btn mm-btn-ghost">Guía MMT Sync &amp; Overlays →</a>
-    <a data-i18n="p.yluhoz" href="/ai-docs/api/" class="mm-btn mm-btn-ghost">Referencia API</a>
+    <a data-i18n="p.1403ky3" href={EXTERNAL.ai} class="mm-btn mm-btn-primary">Abrir Muntrume AI Studio ↗</a>
+    <a href={ROUTES.aiDocsMmtSync} class="mm-btn mm-btn-ghost">Guía MMT Sync &amp; Overlays →</a>
+    <a data-i18n="p.yluhoz" href={ROUTES.aiDocsApi} class="mm-btn mm-btn-ghost">Referencia API</a>
   </div>
 
   <div class="mdoc-callout">
@@ -55,37 +55,37 @@ const softwareLd = {
     <p data-i18n="p.1ilnjbc" class="mdoc-sub">Cada subsistema cuenta con su propia guía técnica detallada, tablas de referencia y ejemplos listos para copiar.</p>
 
     <div class="mdoc-cards mdoc-cards--2">
-      <a href="/ai-docs/modelos/" class="mdoc-card">
+      <a href={ROUTES.aiDocsModelos} class="mdoc-card">
         <div class="mdoc-card__head"><strong data-i18n="p.nbu9gv">Motores 1.0, Skills y Slash</strong><span data-i18n="p.1rt3utt">01 · INFERENCIA</span></div>
         <p>Comparativa técnica de <strong>Lite</strong>, <strong>Pro</strong> y <strong>Ultra Max</strong>, enrutamiento con fallback automático, 6 skills especializadas, comandos <code>/setup</code>, <code>/strategy</code>, <code>/code</code>, <code>/mermaid</code>, visión por imagen y lectura de repositorios GitHub.</p>
         <div data-i18n="p.1qxs2x1" class="mdoc-card__more">Leer guía de modelos →</div>
       </a>
 
-      <a href="/ai-docs/mmt-sync/" class="mdoc-card">
+      <a href={ROUTES.aiDocsMmtSync} class="mdoc-card">
         <div class="mdoc-card__head"><strong>MMT Sync, Overlays &amp; Calendario</strong><span>02 · IRACING</span></div>
         <p>Sincronización automática de setups <code>.sto</code> y telemetría/últimas carreras sin guardar archivos, HUD click-through a 60 FPS con 8 módulos, emblemas SVG, app móvil PWA y planificador multi-temporada 2026 S3+S4.</p>
         <div data-i18n="p.12i5otw" class="mdoc-card__more">Leer guía MMT Sync →</div>
       </a>
 
-      <a href="/ai-docs/artefactos/" class="mdoc-card">
+      <a href={ROUTES.aiDocsArtefactos} class="mdoc-card">
         <div class="mdoc-card__head"><strong data-i18n="p.lu3p83">Artifacts Studio y Hosting</strong><span>03 · STUDIO</span></div>
         <p>Renderizado en sandbox aislado de 7 formatos (<code>html</code>, <code>svg</code>, <code>mermaid</code>, <code>slides</code>, <code>csv</code>, <code>doc</code>, <code>code</code>), vista responsive PC/Tablet/Móvil, editor en vivo y publicación en <code>ai.muntru.me/a/&lt;slug&gt;</code> respaldada por Cloudflare D1.</p>
         <div data-i18n="p.iz7ta6" class="mdoc-card__more">Leer guía de artefactos →</div>
       </a>
 
-      <a href="/ai-docs/seguridad/" class="mdoc-card">
+      <a href={ROUTES.aiDocsSeguridad} class="mdoc-card">
         <div class="mdoc-card__head"><strong data-i18n="p.1p96utl">Seguridad, Passkeys y MFA</strong><span>04 · ZERO-TRUST</span></div>
         <p>Team Access Gate en <code>ai.muntru.me</code>, SSO compartido en <code>.muntru.me</code>, tokens JWT HMAC-SHA256, PBKDF2-SHA256 (100k iteraciones), Passkeys FIDO2/WebAuthn, TOTP RFC 6238 y canales OTP 100 % open source.</p>
         <div data-i18n="p.1ivmiwa" class="mdoc-card__more">Leer guía de seguridad →</div>
       </a>
 
-      <a href="/ai-docs/api/" class="mdoc-card">
+      <a href={ROUTES.aiDocsApi} class="mdoc-card">
         <div class="mdoc-card__head"><strong>Referencia API REST &amp; SSE</strong><span data-i18n="p.1pou23r">05 · DESARROLLADORES</span></div>
         <p>Especificación completa de <code>POST /api/ai</code> en streaming SSE y JSON, gestión de artefactos, endpoints de autenticación Passkey/MFA, ejemplos interactivos en cURL, JavaScript y Python y matriz de códigos HTTP.</p>
         <div data-i18n="p.1gfwawi" class="mdoc-card__more">Ver referencia API →</div>
       </a>
 
-      <a href="/ai-docs/seo-llms/" class="mdoc-card">
+      <a href={ROUTES.aiDocsSeoLlms} class="mdoc-card">
         <div class="mdoc-card__head"><strong data-i18n="p.ftc1jp">SEO, LLMs y OpenAPI</strong><span data-i18n="p.1dzgekf">06 · DESCUBRIMIENTO</span></div>
         <p>Cómo entrenar e indexar Muntrume en Google, Bing, ChatGPT, Claude y Perplexity mediante <code>llms.txt</code>, <code>llms-full.txt</code>, <code>ai-knowledge.json</code>, <code>ai-openapi.json</code>, JSON-LD y preguntas frecuentes.</p>
         <div data-i18n="p.wa8orb" class="mdoc-card__more">Ver guía SEO e IAs →</div>

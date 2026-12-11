@@ -1,5 +1,5 @@
 ---
-import { ROUTES } from "../lib/site-links";
+import { ROUTES, linkTo } from "../lib/site-links";
 import Layout from '../layouts/Layout.astro';
 import DriverCard from '../components/DriverCard.astro';
 import { PILOTOS, LICENCE_UPDATED_LABEL } from '../lib/pilotos';
@@ -22,7 +22,7 @@ const pageDescription = `Plantilla de Muntrume Motorsport: ${PILOTOS.map((p) => 
       </div>
       <div class="d-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 items-stretch w-full">
         {PILOTOS.map((p, index) => (
-          <DriverCard driver={p} heading="h2" profileHref={`/d/${p.slug}/`} eagerHelmet={index === 0} />
+          <DriverCard driver={p} heading="h2" profileHref={linkTo.driverCard(p.slug)} eagerHelmet={index === 0} />
         ))}
       </div>
     </div>

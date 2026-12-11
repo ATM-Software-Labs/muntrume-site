@@ -1,5 +1,6 @@
 ---
 import Layout from "../../layouts/Layout.astro";
+import { ROUTES } from "../../lib/site-links";
 import { SIM_BADGES } from "../../lib/sim-badges";
 
 const SEED_POSTS = [
@@ -461,7 +462,7 @@ const simList = Object.values(SIM_BADGES);
         </div>
         <div class="rd-about-btns">
           <button type="button" id="rdSideCreateBtn" class="rd-btn rd-btn--primary rd-btn--full">Crear publicación</button>
-          <a href="/pilotos/" class="rd-btn rd-btn--ghost rd-btn--full">Roster y Logros →</a>
+          <a href={ROUTES.pilotos} class="rd-btn rd-btn--ghost rd-btn--full">Roster y Logros →</a>
         </div>
       </div>
 

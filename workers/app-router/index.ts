@@ -59,6 +59,7 @@ export default {
         p.startsWith("/data/") ||
         p.startsWith("/api/") ||
         p.startsWith("/docs") ||
+        p.startsWith("/ai-docs") ||
         p.startsWith("/guides") ||
         p.startsWith("/discord") ||
         p.startsWith("/setups") ||

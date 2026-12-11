@@ -1,5 +1,6 @@
 ---
 import Layout from "../../layouts/Layout.astro";
+import { ROUTES } from "../../lib/site-links";
 import "../../styles/skins-studio.css";
 
 const title = "Skins Studio · Editor 2D/3D PBR para iRacing (skins.muntru.me)";
@@ -226,7 +227,7 @@ const skinsSeoSchema = {
         <p class="sk-legal-note">
           Uso interno exclusivo de Muntrume Motorsport (MMT) · Sin afiliación con iRacing.com Motorsport Simulations, LLC, Trading Paints, IMSA ni fabricantes ·
           <a data-i18n="skn.hvo5gs" href="/aviso-legal" class="sk-link">Aviso legal</a> ·
-          <a href="/legal/retirada" class="sk-link">DMCA</a>
+          <a href={ROUTES.legalRetirada} class="sk-link">DMCA</a>
         </p>
       </div>
     </section>
@@ -1252,7 +1253,7 @@ const skinsSeoSchema = {
       <nav data-i18n-aria="skn.1x5m91p" aria-label="Enlaces legales y privacidad" style="display:flex;gap:10px;align-items:center;flex-shrink:0;">
         <a data-i18n="skn.hvo5gs" href="/aviso-legal" class="sk-link">Aviso legal</a>
         <a data-i18n="skn.19kj4n0" href="/privacidad" class="sk-link">Privacidad</a>
-        <a href="/legal/retirada" class="sk-link">DMCA</a>
+        <a href={ROUTES.legalRetirada} class="sk-link">DMCA</a>
         <button data-i18n="skn.gfj5uz" data-i18n-title="skn.yzsyyt" type="button" id="skClearLocalDataBtn" class="sk-btn sk-btn-sm" style="padding:1px 6px;font-size:10px;" title="Borra con 1 clic todos los modelos .GLB, logos de sponsors y caché local guardados en este navegador">Borrar datos locales</button>
       </nav>
     </footer>

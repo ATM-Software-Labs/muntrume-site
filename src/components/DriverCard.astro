@@ -15,7 +15,7 @@ interface Props {
   profileHref?: string;
   eagerHelmet?: boolean;
 }
-const { driver, heading = "h2", headingId, hero = false, profileHref = `/drivers/${driver.slug}/`, eagerHelmet = false } = Astro.props;
+const { driver, heading = "h2", headingId, hero = false, profileHref = linkTo.driver(driver.slug), eagerHelmet = false } = Astro.props;
 const Tag = heading;
 const BlockTag = hero ? "h2" : "h3";
 const lic = licenciaPrincipal(driver.slug);
