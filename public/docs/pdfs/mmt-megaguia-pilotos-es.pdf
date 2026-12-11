@@ -1,0 +1,135 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+3 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R] /Count 2 >>
+endobj
+4 0 obj
+<< /Length 4105 >>
+stream
+0.04 0.48 0.34 rg
+48 785 499 4 re f
+0.07 0.09 0.13 rg
+BT /F2 18 Tf 48 756 Td (MMT Docs - Megaguia para Pilotos \(ES\)) Tj ET
+0.35 0.40 0.48 rg
+BT /F1 10 Tf 48 738 Td (Muntrume Motorsport \(Comunidad independiente\)  |  docs.muntru.me  |  0 -> Endurance) Tj ET
+0.85 0.88 0.91 RG 0.6 w 48 726 m 547 726 l S
+0.04 0.48 0.34 rg
+BT /F2 12.5 Tf 48 706 Td (01. Cuenta iRacing, Suscripcion y Contenido Base) Tj ET
+0.12 0.15 0.20 rg
+BT /F1 9.8 Tf 48 689 Td (- Registrate en iRacing.com \(o solicita a Soporte convertir Steam a cuenta web\) para) Tj ET
+BT /F1 9.8 Tf 58 675.5 Td (aprovechar el 25% de descuento en Black Friday.) Tj ET
+BT /F1 9.8 Tf 48 659 Td (- Desactiva Auto-Renew tras crear tu cuenta para controlar siempre tus renovaciones.) Tj ET
+BT /F1 9.8 Tf 48 642.5 Td (- No compres contenido [Legacy] para series oficiales: es contenido retirado.) Tj ET
+BT /F1 9.8 Tf 48 626 Td (- Empieza con el contenido base incluido \(MX-5, Formula Vee, FF1600, circuitos base\)) Tj ET
+BT /F1 9.8 Tf 58 612.5 Td (antes de comprar packs.) Tj ET
+0.04 0.48 0.34 rg
+BT /F2 12.5 Tf 48 588 Td (02. Hardware, Calibracion, FOV y Frenada) Tj ET
+0.12 0.15 0.20 rg
+BT /F1 9.8 Tf 48 571 Td (- Mide con cinta metrica el ancho de pantalla y la distancia ojos-monitor para) Tj ET
+BT /F1 9.8 Tf 58 557.5 Td (calcular tu FOV real en Options -> Graphics.) Tj ET
+BT /F1 9.8 Tf 48 541 Td (- Ajusta solo la posicion del asiento \(Ctrl+F12 en repeticion -> Save Car\) sin) Tj ET
+BT /F1 9.8 Tf 58 527.5 Td (distorsionar el FOV.) Tj ET
+BT /F1 9.8 Tf 48 511 Td (- Con pedales Load Cell fija Brake Force Factor en 0.00 \(lineal\). En GT3 busca picos) Tj ET
+BT /F1 9.8 Tf 58 497.5 Td (del 75%-85% sin abusar del ABS.) Tj ET
+BT /F1 9.8 Tf 48 481 Td (- Configura Active Reset \(Save Start Point / Run\) para entrenar curvas clave con) Tj ET
+BT /F1 9.8 Tf 58 467.5 Td (gomas calientes.) Tj ET
+0.04 0.48 0.34 rg
+BT /F2 12.5 Tf 48 443 Td (03. Licencias \(R -> A\), Safety Rating \(SR\) e iRating \(iR\)) Tj ET
+0.12 0.15 0.20 rg
+BT /F1 9.8 Tf 48 426 Td (- SR mide curvas limpias \(1x off-track, 2x perdida de control, 4x contacto fuerte\) y) Tj ET
+BT /F1 9.8 Tf 58 412.5 Td (controla ascensos de licencia.) Tj ET
+BT /F1 9.8 Tf 48 396 Td (- iRating te empareja en splits de tu nivel real. No salgas desde boxes en Rookie:) Tj ET
+BT /F1 9.8 Tf 58 382.5 Td (aprende trafico desde parrilla.) Tj ET
+BT /F1 9.8 Tf 48 366 Td (- Completa 8 de 12 semanas en series Clase D+ para cobrar Participation Credits cada) Tj ET
+BT /F1 9.8 Tf 58 352.5 Td (temporada.) Tj ET
+0.04 0.48 0.34 rg
+BT /F2 12.5 Tf 48 328 Td (04. Aprendizaje de Circuitos y Compras Inteligentes) Tj ET
+0.12 0.15 0.20 rg
+BT /F1 9.8 Tf 48 311 Td (- Aplica el metodo en 4 fases: reconocimiento limpio, referencias de frenada,) Tj ET
+BT /F1 9.8 Tf 58 297.5 Td (consistencia \(5 vueltas seguidas sin 1x\) y analisis de telemetria.) Tj ET
+BT /F1 9.8 Tf 48 281 Td (- Prioriza circuitos multi-serie de alta rotacion \(Spa, Monza, Daytona, Watkins) Tj ET
+BT /F1 9.8 Tf 58 267.5 Td (Glen, Sebring, Suzuka, Road Atlanta\).) Tj ET
+BT /F1 9.8 Tf 48 251 Td (- Planifica tu temporada y compras en muntru.me/calendar/ antes de adquirir) Tj ET
+BT /F1 9.8 Tf 58 237.5 Td (contenido.) Tj ET
+0.04 0.48 0.34 rg
+BT /F2 12.5 Tf 48 213 Td (05. Conduccion, Combustible, Stints y Consistencia) Tj ET
+0.12 0.15 0.20 rg
+BT /F1 9.8 Tf 48 196 Td (- Formula de seguridad MMT: Vueltas estimadas = ceil\(Duracion / Vuelta del lider\) +) Tj ET
+BT /F1 9.8 Tf 58 182.5 Td (1.0 a 1.5 vueltas de margen.) Tj ET
+BT /F1 9.8 Tf 48 166 Td (- En carrera, rodar con variacion menor a +/-0.35 s/vuelta sin 1x supera a una) Tj ET
+BT /F1 9.8 Tf 58 152.5 Td (vuelta record seguida de un susto.) Tj ET
+BT /F1 9.8 Tf 48 136 Td (- Usa lift & coast \(soltar gas 50-80 m antes de frenar\) en stints largos para) Tj ET
+BT /F1 9.8 Tf 58 122.5 Td (ahorrar combustible y cuidar neumaticos.) Tj ET
+BT /F1 9.8 Tf 48 106 Td (- Planifica stints, pilotos y paradas en muntru.me/endurance/ \(exportable a CSV\).) Tj ET
+0.45 0.50 0.56 rg
+BT /F1 8 Tf 48 34 Td (Muntrume Motorsport \(MMT\) - docs.muntru.me - Proyecto comunitario independiente  |  Page 1) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Length 2266 >>
+stream
+0.35 0.40 0.48 rg
+BT /F2 9 Tf 48 796 Td (MMT Docs - Megaguia para Pilotos \(ES\)) Tj ET
+0.85 0.88 0.91 RG 0.5 w 48 788 m 547 788 l S
+0.04 0.48 0.34 rg
+BT /F2 12.5 Tf 48 766 Td (06. Setups .sto, Fixed vs. Open y MMT Sync) Tj ET
+0.12 0.15 0.20 rg
+BT /F1 9.8 Tf 48 749 Td (- Fixed bloquea el reglaje \(ideal para centrarse en pilotaje\); Open permite cargar) Tj ET
+BT /F1 9.8 Tf 58 735.5 Td (setups .sto del equipo.) Tj ET
+BT /F1 9.8 Tf 48 719 Td (- Guarda siempre en subcarpetas \(Documents\\iRacing\\setups\\<coche>\\MMT by Muntrume\\\)) Tj ET
+BT /F1 9.8 Tf 58 705.5 Td (sin sobrescribir originales.) Tj ET
+BT /F1 9.8 Tf 48 689 Td (- Sufijos claros: _Q \(Qualy\), _R \(Carrera\), _END \(Resistencia\), _SAFE \(Estable\) y _W) Tj ET
+BT /F1 9.8 Tf 58 675.5 Td (\(Lluvia\).) Tj ET
+BT /F1 9.8 Tf 48 659 Td (- Verifica siempre 'Tech' en verde y litros suficientes antes de salir a parrilla.) Tj ET
+0.04 0.48 0.34 rg
+BT /F2 12.5 Tf 48 634.5 Td (07. Alta en MMT, Discord y Equipos en iRacing) Tj ET
+0.12 0.15 0.20 rg
+BT /F1 9.8 Tf 48 617.5 Td (- Solicita alta en muntru.me/join/ o mediante /alta en Discord \(guia de los 15) Tj ET
+BT /F1 9.8 Tf 58 604 Td (canales en muntru.me/discord/\).) Tj ET
+BT /F1 9.8 Tf 48 587.5 Td (- En iRacing Teams, solo un Admin inscribe el coche: marca siempre la casilla 'Team) Tj ET
+BT /F1 9.8 Tf 58 574 Td (members only'.) Tj ET
+BT /F1 9.8 Tf 48 557.5 Td (- Cada relevo entra a su hora via Teams -> Sessions -> Register as a Driver \(sin) Tj ET
+BT /F1 9.8 Tf 58 544 Td (estar 24h conectado\).) Tj ET
+0.04 0.48 0.34 rg
+BT /F2 12.5 Tf 48 519.5 Td (08. Resistencia, Driver Swap y Fair Share) Tj ET
+0.12 0.15 0.20 rg
+BT /F1 9.8 Tf 48 502.5 Td (- Secuencia exacta en box: 1\) Parar en cajon a 0 km/h -> 2\) Piloto saliente pulsa) Tj ET
+BT /F1 9.8 Tf 58 489 Td (Escape/Remove -> 3\) Relevo pulsa Drive \(verde, ~30 s\).) Tj ET
+BT /F1 9.8 Tf 48 472.5 Td (- Respeta siempre el Fair Share \(minimo de vueltas por piloto declarado\) para evitar) Tj ET
+BT /F1 9.8 Tf 58 459 Td (descalificacion.) Tj ET
+BT /F1 9.8 Tf 48 442.5 Td (- Prepara el plan de relevos y notas de noche/lluvia en muntru.me/endurance/.) Tj ET
+0.45 0.50 0.56 rg
+BT /F1 8 Tf 48 34 Td (Muntrume Motorsport \(MMT\) - docs.muntru.me - Proyecto comunitario independiente  |  Page 2) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 6 0 R >>
+endobj
+8 0 obj
+<< /Type /Catalog /Pages 3 0 R >>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000015 00000 n 
+0000000112 00000 n 
+0000000214 00000 n 
+0000000277 00000 n 
+0000004434 00000 n 
+0000004570 00000 n 
+0000006888 00000 n 
+0000007024 00000 n 
+trailer
+<< /Size 9 /Root 8 0 R >>
+startxref
+7073
+%%EOF

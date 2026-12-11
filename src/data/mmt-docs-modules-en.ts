@@ -1,4 +1,4 @@
-import type { CreatorCredit, DocModule } from "./mmt-docs-modules";
+import type { CreatorCredit, DocModule, DocPdfAsset, WebSource } from "./mmt-docs-modules";
 
 export type EnCategory = "Getting Started" | "Trackcraft & Performance" | "Team & Endurance";
 
@@ -13,60 +13,102 @@ export const DOC_CATEGORIES_EN: EnCategory[] = [
   "Team & Endurance",
 ];
 
+export const DOC_PDFS_EN: DocPdfAsset[] = [
+  {
+    title: "Complete MMT Driver Mega-Guide (EN)",
+    desc: "Printable 8-module handbook (0 → Endurance) ready for offline reference.",
+    href: "/docs/pdfs/mmt-driver-megaguide-en.pdf",
+    badge: "PDF · EN",
+  },
+  {
+    title: "Endurance & Driver Swap Checklist",
+    desc: "Quick pit-wall checklist covering Team entry, fuel margin, swaps & Fair Share.",
+    href: "/docs/pdfs/mmt-endurance-checklist.pdf",
+    badge: "PDF · Pit Wall",
+  },
+];
+
+export const WEB_SOURCES_EN: WebSource[] = [
+  {
+    name: "iRacing Official Sporting Code",
+    domain: "iracing.com",
+    url: "https://www.iracing.com/iracing-official-sporting-code/",
+    scope: "Official rules on licensing, Safety Rating (SR), incident points (1x/2x/4x), blue flags, and protests.",
+  },
+  {
+    name: "iRacing Support & Knowledge Base",
+    domain: "support.iracing.com",
+    url: "https://support.iracing.com/",
+    scope: "Steam-to-web account conversion, renewals, Active Reset, iRacing Teams setup, and Fair Share rules.",
+  },
+  {
+    name: "iRacing Official Series & Season Schedule",
+    domain: "iracing.com/seasons",
+    url: "https://www.iracing.com/seasons/",
+    scope: "12-week seasonal structure, 8/12 Participation Credits, and Special Events calendar.",
+  },
+  {
+    name: "Garage 61 Documentation & Telemetry",
+    domain: "garage61.net",
+    url: "https://garage61.net/",
+    scope: "Technical reference for telemetry comparison, braking traces, and real fuel consumption.",
+  },
+  {
+    name: "iRacing Buyers Guide (Community)",
+    domain: "irbg.net",
+    url: "https://irbg.net/",
+    scope: "Community reference for multi-series track rotation and smart content planning.",
+  },
+  {
+    name: "Muntrume Motorsport · API & Static Catalogs",
+    domain: "muntru.me / api.muntru.me",
+    url: "https://muntru.me/api/",
+    scope: "Internal technical docs, 2027 S1 calendar, Endurance Planner (/endurance/), and .sto catalog.",
+  },
+];
+
 export const ENGLISH_CREATORS: CreatorCredit[] = [
   {
-    name: "iRacing Official Driving School",
+    name: "iRacing Official Driving School (YouTube)",
     focus: "Official iRacing fundamentals, Sporting Code, licensing and racecraft",
     url: "https://www.youtube.com/results?search_query=iRacing+Official+Driving+School",
     note: "Official instructional video series covering foundational car control and sim rules.",
   },
   {
-    name: "Dave Cam",
+    name: "Dave Cam (YouTube)",
     focus: "Track guides, braking markers, weekly official series and clean racecraft",
     url: "https://www.youtube.com/results?search_query=Dave+Cam+iRacing",
     note: "Clear, beginner-friendly track walkthroughs and commentary across Road & GT series.",
   },
   {
-    name: "Suellio Almeida",
+    name: "Suellio Almeida (YouTube)",
     focus: "Advanced driving technique, trail braking, weight transfer and rotation",
     url: "https://www.youtube.com/results?search_query=Suellio+Almeida+iRacing",
     note: "In-depth coaching on car balance, braking modulation and finding lap time.",
   },
   {
-    name: "Moradness / Daniel Morad",
+    name: "Moradness / Daniel Morad (YouTube)",
     focus: "Real-world GT3 driver insights, endurance racecraft and tire management",
     url: "https://www.youtube.com/results?search_query=Daniel+Morad+iRacing",
     note: "Pro GT3 racing perspective applied directly to iRacing officials and 24h events.",
   },
   {
-    name: "Dan Suzuki",
+    name: "Dan Suzuki (YouTube)",
     focus: "Sim hardware, FOV setup, iRacing UI optimization and competitive racing",
     url: "https://www.youtube.com/results?search_query=Dan+Suzuki+iRacing",
     note: "Practical guides on hardware tuning, performance settings and endurance racing.",
   },
   {
-    name: "Driver61 (Scott Mansell)",
+    name: "Driver61 · Scott Mansell (YouTube)",
     focus: "Braking technique, cornering physics, vision and racecraft fundamentals",
     url: "https://www.youtube.com/results?search_query=Driver61+iRacing",
     note: "Structured coaching lessons connecting real-world driving physics directly to simracing.",
   },
   {
-    name: "Sampsoid",
+    name: "Sampsoid (YouTube)",
     focus: "iRacing beginner guides, graphics tuning, FOV and telemetry walkthroughs",
     url: "https://www.youtube.com/results?search_query=Sampsoid+iRacing",
-    note: "Clear step-by-step setup tutorials for iRacing configuration and track learning.",
-  },
-  {
-    name: "Garage 61 (Free Telemetry)",
-    focus: "Lap comparison, braking traces, real fuel usage and team setup sharing",
-    url: "https://garage61.net/",
-    note: "Free telemetry platform used by Muntrume Motorsport to review laps and fuel consumption.",
-  },
-  {
-    name: "iRacing Official Sporting Code",
-    focus: "Official rules on protests, blue flags, starts, restarts and driver conduct",
-    url: "https://www.iracing.com/iracing-official-sporting-code/",
-    note: "Essential official reference every driver should read before ranked or endurance races.",
+    note: "Clear step-by-step tutorials for iRacing configuration and track learning.",
   },
 ];
 

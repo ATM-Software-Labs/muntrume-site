@@ -38,60 +38,110 @@ export interface CreatorCredit {
   note: string;
 }
 
+export interface WebSource {
+  name: string;
+  domain: string;
+  url: string;
+  scope: string;
+}
+
+export interface DocPdfAsset {
+  title: string;
+  desc: string;
+  href: string;
+  badge: string;
+}
+
+export const DOC_PDFS_ES: DocPdfAsset[] = [
+  {
+    title: "Megaguía Completa MMT (ES)",
+    desc: "Resumen imprimible de los 8 módulos (0 → Endurance) listo para llevar offline.",
+    href: "/docs/pdfs/mmt-megaguia-pilotos-es.pdf",
+    badge: "PDF · ES",
+  },
+  {
+    title: "Checklist de Resistencia & Driver Swap",
+    desc: "Hoja de verificación rápida pre-carrera, relevos en boxes y Fair Share (ES/EN).",
+    href: "/docs/pdfs/mmt-endurance-checklist.pdf",
+    badge: "PDF · Pit Wall",
+  },
+];
+
+export const WEB_SOURCES_ES: WebSource[] = [
+  {
+    name: "iRacing Official Sporting Code",
+    domain: "iracing.com",
+    url: "https://www.iracing.com/iracing-official-sporting-code/",
+    scope: "Reglamento oficial de licencias, Safety Rating (SR), incidentes (1x/2x/4x), banderas azules y protestas.",
+  },
+  {
+    name: "iRacing Support & Knowledge Base",
+    domain: "support.iracing.com",
+    url: "https://support.iracing.com/",
+    scope: "Conversión de cuentas Steam a web, renovaciones, Active Reset, configuración de Teams y Fair Share.",
+  },
+  {
+    name: "iRacing Official Series & Season Schedule",
+    domain: "iracing.com/seasons",
+    url: "https://www.iracing.com/seasons/",
+    scope: "Estructura de temporadas de 12 semanas, créditos de participación (8/12) y eventos especiales.",
+  },
+  {
+    name: "Garage 61 Documentation & Telemetry",
+    domain: "garage61.net",
+    url: "https://garage61.net/",
+    scope: "Referencia técnica de análisis de telemetría, comparativa de vueltas y consumo real de combustible.",
+  },
+  {
+    name: "iRacing Buyers Guide (Comunidad)",
+    domain: "irbg.net",
+    url: "https://irbg.net/",
+    scope: "Referencia comunitaria para analizar rotación de circuitos por temporada.",
+  },
+  {
+    name: "Muntrume Motorsport · API & Catálogos Estáticos",
+    domain: "muntru.me / api.muntru.me",
+    url: "https://muntru.me/api/",
+    scope: "Documentación técnica interna, calendario 2027 S1, planificación de stints (/endurance/) y catálogo .sto.",
+  },
+];
+
 export const SPANISH_CREATORS: CreatorCredit[] = [
   {
-    name: "Stradi",
+    name: "Stradi (YouTube)",
     focus: "Guías de iniciación en iRacing, FOV, compras y licencias",
     url: "https://www.youtube.com/results?search_query=Stradi+iRacing",
     note: "Referente hispanohablante en tutoriales claros para empezar en iRacing.",
   },
   {
-    name: "Sim On You",
+    name: "Sim On You (YouTube)",
     focus: "Técnica de conducción, trazadas y progresión desde Rookie",
     url: "https://www.youtube.com/results?search_query=Sim+On+You+iRacing",
     note: "Explicaciones prácticas sobre gestión de carrera y aprendizaje de circuitos.",
   },
   {
-    name: "Heikki360ES",
+    name: "Heikki360ES (YouTube)",
     focus: "Directos, análisis de series oficiales, resistencia y actualidad iRacing",
     url: "https://www.youtube.com/results?search_query=Heikki360ES+iRacing",
     note: "Cobertura en español de eventos especiales, splits altos y comunidad.",
   },
   {
-    name: "Pablo López",
-    focus: "Telemetría, setups, estrategia de carrera y entrenamiento",
+    name: "Pablo López (YouTube)",
+    focus: "Telemetría, técnica de vuelta, estrategia de carrera y entrenamiento",
     url: "https://www.youtube.com/results?search_query=Pablo+Lopez+iRacing",
     note: "Enfoque técnico en ritmo, análisis de vueltas y gestión de neumáticos.",
   },
   {
-    name: "Digiprost",
+    name: "Digiprost (YouTube)",
     focus: "Hardware simracing, calibración, volantes, pedales y configuración",
     url: "https://www.youtube.com/results?search_query=Digiprost+iRacing",
     note: "Referencia técnica en ajuste de periféricos, FFB y rendimiento.",
   },
   {
-    name: "SimracingCoach",
-    focus: "Guías técnicas en español sobre frenada, FFB, telemetría y setups",
+    name: "SimracingCoach (YouTube)",
+    focus: "Guías técnicas en español sobre frenada, FFB y consistencia en pista",
     url: "https://www.youtube.com/results?search_query=SimracingCoach+iRacing",
-    note: "Explicaciones paso a paso orientadas a mejorar consistencia y técnica.",
-  },
-  {
-    name: "Garage 61 (Telemetría gratuita)",
-    focus: "Comparativa de trazadas, frenada, consumo real y biblioteca de setups",
-    url: "https://garage61.net/",
-    note: "Herramienta gratuita de referencia usada por Muntrume Motorsport para analizar vueltas.",
-  },
-  {
-    name: "iRacing Official Sporting Code",
-    focus: "Reglamento oficial de sanciones, protestas, banderas azules y conducta",
-    url: "https://www.iracing.com/iracing-official-sporting-code/",
-    note: "Documento oficial imprescindible antes de correr series oficiales o resistencia.",
-  },
-  {
-    name: "iRacing Buyers Guide / Calendar",
-    focus: "Planificación de circuitos por temporada y optimización de compras",
-    url: "https://irbg.net/",
-    note: "Recurso comunitario complementario a /calendar/ para priorizar circuitos más usados.",
+    note: "Explicaciones paso a paso orientadas a mejorar técnica y regularidad.",
   },
 ];
 

@@ -2,14 +2,18 @@
 import {
   DOC_CATEGORIES,
   DOC_MODULES,
+  DOC_PDFS_ES,
   SPANISH_CREATORS,
+  WEB_SOURCES_ES,
   type CalloutKind,
   type DocModule,
 } from "../data/mmt-docs-modules";
 import {
   DOC_CATEGORIES_EN,
   DOC_MODULES_EN,
+  DOC_PDFS_EN,
   ENGLISH_CREATORS,
+  WEB_SOURCES_EN,
   type EnDocModule,
 } from "../data/mmt-docs-modules-en";
 import { ROUTES, linkTo } from "../lib/site-links";
@@ -24,9 +28,50 @@ const isEn = lang === "en";
 const modulesList = isEn ? DOC_MODULES_EN : DOC_MODULES;
 const categoriesList = isEn ? DOC_CATEGORIES_EN : DOC_CATEGORIES;
 const creatorsList = isEn ? ENGLISH_CREATORS : SPANISH_CREATORS;
+const webSourcesList = isEn ? WEB_SOURCES_EN : WEB_SOURCES_ES;
+const pdfList = isEn ? DOC_PDFS_EN : DOC_PDFS_ES;
 const docLang = isEn ? "en" : "es";
 const docHref = (slug?: string) => linkTo.doc(slug, docLang);
 const altLangHref = linkTo.doc(activeModule.slug, isEn ? "es" : "en");
+
+const DOCS_ORIGIN = "https://docs.muntru.me";
+const pageCanonical = `${DOCS_ORIGIN}${docHref(activeModule.slug).replace(/^\/docs/, "")}`;
+const faqEntries = activeModule.sections.flatMap((s) => s.faq || []);
+const jsonLdGraph: Record<string, unknown>[] = [
+  {
+    "@type": "TechArticle",
+    headline: activeModule.title,
+    description: activeModule.description,
+    inLanguage: isEn ? "en" : "es",
+    url: pageCanonical,
+    timeRequired: `PT${activeModule.readMinutes}M`,
+    isAccessibleForFree: true,
+    articleSection: activeModule.category,
+    proficiencyLevel: activeModule.level,
+    author: { "@type": "Organization", name: "Muntrume Motorsport (MMT)", url: "https://muntru.me/" },
+    publisher: { "@type": "Organization", name: "Muntrume Motorsport (MMT)", url: "https://muntru.me/" },
+    about: { "@type": "Thing", name: "iRacing Simracing" },
+  },
+  {
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "MMT Docs", item: `${DOCS_ORIGIN}${isEn ? "/en/" : "/"}` },
+      { "@type": "ListItem", position: 2, name: activeModule.category, item: pageCanonical },
+      { "@type": "ListItem", position: 3, name: activeModule.shortTitle, item: pageCanonical },
+    ],
+  },
+];
+if (faqEntries.length > 0) {
+  jsonLdGraph.push({
+    "@type": "FAQPage",
+    mainEntity: faqEntries.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  });
+}
+const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@graph": jsonLdGraph });
 
 const activeIndex = modulesList.findIndex((m) => m.slug === activeModule.slug);
 const prevMod = activeIndex > 0 ? modulesList[activeIndex - 1] : null;
@@ -49,6 +94,7 @@ const LEVEL_CLASS: Record<string, string> = {
 };
 ---
 
+<script type="application/ld+json" set:html={jsonLd}></script>
 <div class="cf-progress" aria-hidden="true"><div id="cfProgressFill" class="cf-progress__fill"></div></div>
 
 <section class="cf-page" data-cf-lang={lang} data-cf-alt={altLangHref}>
@@ -134,6 +180,27 @@ const LEVEL_CLASS: Record<string, string> = {
         <ul>
           {activeModule.tldr.map((pt) => <li>{pt}</li>)}
         </ul>
+      </section>
+
+      <!-- PDFs incluidos + Imprimir capítulo -->
+      <section id="pdfs-incluidos" class="cf-pdfs" aria-label={isEn ? "Included PDFs" : "PDFs incluidos"}>
+        <div class="cf-pdfs__head">
+          <strong>{isEn ? "Included Downloadable PDFs" : "PDFs incluidos y descarga offline"}</strong>
+          <button type="button" class="cf-print-btn" onclick="window.print()">
+            {isEn ? "Print this chapter (PDF)" : "Imprimir este capítulo (PDF)"}
+          </button>
+        </div>
+        <div class="cf-pdfs__grid">
+          {pdfList.map((pdf) => (
+            <a href={pdf.href} class="cf-pdf-card" download>
+              <span class="cf-pdf-card__badge">{pdf.badge}</span>
+              <div>
+                <strong>{pdf.title}</strong>
+                <small>{pdf.desc}</small>
+              </div>
+            </a>
+          ))}
+        </div>
       </section>
 
       <!-- Secciones del módulo -->
@@ -289,16 +356,16 @@ const LEVEL_CLASS: Record<string, string> = {
         ))}
       </div>
 
-      <!-- Recursos de apoyo + Blindaje legal y Retirada Inmediata (Opt-out) -->
+      <!-- YouTube recomendado por idioma + Fuentes web + Retirada inmediata -->
       <section id="recursos-y-creditos" class="cf-sec cf-credits">
         <div class="cf-sec__head">
-          <h2>{isEn ? "English Video Resources & Creator Attribution" : "Recursos de apoyo en Español y Créditos"}</h2>
+          <h2>{isEn ? "Recommended YouTube Channels (EN)" : "Enlaces a YouTube recomendables (ES)"}</h2>
           <button type="button" class="cf-anchor-btn" data-copy-anchor="#recursos-y-creditos" title={isEn ? "Copy link" : "Copiar enlace"}>#</button>
         </div>
         <p class="cf-p">
           {isEn
-            ? "To complement this written guide with video walkthroughs, we recommend visiting these respected English-language simracing creators directly (external links only; we never copy transcripts or host third-party video files):"
-            : "Si quieres complementar esta guía escrita con contenido audiovisual en castellano, recomendamos consultar directamente los canales oficiales de creadores de referencia de la comunidad hispana (enlaces externos directos; no alojamos ni copiamos contenido de terceros):"}
+            ? "To complement this written guide with video walkthroughs, we recommend visiting these respected English-language simracing creators on YouTube directly (external links only; we never copy transcripts or host third-party video files):"
+            : "Para complementar esta guía escrita con vídeo en castellano, recomendamos consultar directamente estos canales de YouTube de referencia de la comunidad hispana (enlaces externos directos; no alojamos ni copiamos contenido de terceros):"}
         </p>
         <div class="cf-creators">
           {creatorsList.map((cr) => (
@@ -309,16 +376,39 @@ const LEVEL_CLASS: Record<string, string> = {
             </a>
           ))}
         </div>
+      </section>
+
+      <section id="fuentes-web" class="cf-sec cf-sources">
+        <div class="cf-sec__head">
+          <h2>{isEn ? "Web Sources & Official References" : "Fuentes de las páginas web consultadas"}</h2>
+          <button type="button" class="cf-anchor-btn" data-copy-anchor="#fuentes-web" title={isEn ? "Copy link" : "Copiar enlace"}>#</button>
+        </div>
+        <p class="cf-p">
+          {isEn
+            ? "All factual rules, licensing thresholds, and technical references in MMT Docs are verified against the following official documentation and technical web sources:"
+            : "Todas las reglas, umbrales de licencia y referencias técnicas de MMT Docs se contrastan con las siguientes páginas web oficiales y fuentes técnicas:"}
+        </p>
+        <ul class="cf-sources__list">
+          {webSourcesList.map((src) => (
+            <li>
+              <a href={src.url} target="_blank" rel="noopener noreferrer">
+                <strong>{src.name} ↗</strong>
+                <span class="cf-sources__dom">{src.domain}</span>
+              </a>
+              <p>{src.scope}</p>
+            </li>
+          ))}
+        </ul>
 
         <div class="cf-optout">
           <strong>{isEn ? "Attribution, Independence & Immediate Creator Removal (Opt-Out)" : "Créditos, Independencia y Retirada Inmediata (Opt-out)"}</strong>
           {isEn ? (
             <p>
-              <strong>Muntrume Motorsport (MMT)</strong> is an independent simracing community not affiliated with iRacing.com Motorsport Simulations, Inc. All text and diagrams in this Mega-Guide are 100% original and free. If you are a creator or author of any linked channel or resource and would like to update your attribution or request immediate removal, you can contact us in one click via our <a href="/chat/">private web thread (/chat/)</a> (no raw email addresses exposed) and we will remove or update it immediately.
+              <strong>Muntrume Motorsport (MMT)</strong> is an independent simracing community not affiliated with iRacing.com Motorsport Simulations, Inc. All text, diagrams, and PDFs in this Mega-Guide are 100% original and free. If you are a creator or author of any linked channel or web source and would like to update your attribution or request immediate removal, contact us in one click via our <a href="/chat/">private web thread (/chat/)</a> (no raw email addresses exposed) and we will act immediately.
             </p>
           ) : (
             <p>
-              <strong>Muntrume Motorsport (MMT)</strong> es una comunidad independiente sin afiliación oficial con iRacing.com Motorsport Simulations, Inc. Todos los textos y diagramas de esta Megaguía son 100 % originales y gratuitos. Si eres creador o autor de alguno de los canales/recursos enlazados y deseas actualizar tu atribución o solicitar su retirada inmediata, puedes indicarlo en un clic desde nuestro <a href="/chat/">hilo privado web (/chat/)</a> (sin necesidad de exponer correos electrónicos) y lo atenderemos de inmediato.
+              <strong>Muntrume Motorsport (MMT)</strong> es una comunidad independiente sin afiliación oficial con iRacing.com Motorsport Simulations, Inc. Todos los textos, diagramas y PDFs de esta Megaguía son 100 % originales y gratuitos. Si eres creador o autor de alguno de los canales o fuentes web enlazados y deseas actualizar tu atribución o solicitar su retirada inmediata, indícalo en un clic desde nuestro <a href="/chat/">hilo privado web (/chat/)</a> (sin correos en texto plano) y lo atenderemos de inmediato.
             </p>
           )}
         </div>
@@ -351,10 +441,12 @@ const LEVEL_CLASS: Record<string, string> = {
       <div class="cf-toc__sticky">
         <span class="cf-toc__title">{isEn ? "On this page" : "En esta página"}</span>
         <ul id="cfTocList">
+          <li><a href="#pdfs-incluidos" data-toc-link="pdfs-incluidos">{isEn ? "Included PDFs" : "PDFs incluidos"}</a></li>
           {activeModule.sections.map((s) => (
             <li><a href={`#${s.id}`} data-toc-link={s.id}>{s.title}</a></li>
           ))}
-          <li><a href="#recursos-y-creditos" data-toc-link="recursos-y-creditos">{isEn ? "EN Resources & Credits" : "Recursos ES & Créditos"}</a></li>
+          <li><a href="#recursos-y-creditos" data-toc-link="recursos-y-creditos">{isEn ? "YouTube (EN)" : "YouTube (ES)"}</a></li>
+          <li><a href="#fuentes-web" data-toc-link="fuentes-web">{isEn ? "Web Sources" : "Fuentes web"}</a></li>
         </ul>
       </div>
     </aside>
@@ -550,6 +642,36 @@ const LEVEL_CLASS: Record<string, string> = {
   }
   .cf-toc a:hover, .cf-toc a.is-active { color: var(--r-accent, #10b981); border-left-color: var(--r-accent, #10b981); font-weight: 700; }
 
+  /* Included PDFs & Web Sources */
+  .cf-pdfs { display: grid; gap: 10px; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--r-line); background: var(--r-surface); }
+  .cf-pdfs__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .cf-pdfs__head strong { font-size: 13px; color: var(--r-text); }
+  .cf-print-btn {
+    padding: 5px 10px; border-radius: 8px; border: 1px solid var(--r-line); background: var(--r-bg);
+    color: var(--r-text); font: 600 11.5px/1.2 inherit; cursor: pointer;
+  }
+  .cf-print-btn:hover { border-color: var(--r-accent, #10b981); color: var(--r-accent, #10b981); }
+  .cf-pdfs__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+  .cf-pdf-card {
+    display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 10px;
+    border: 1px solid var(--r-line); background: var(--r-bg); text-decoration: none;
+    transition: border-color .14s ease;
+  }
+  .cf-pdf-card:hover { border-color: var(--r-accent, #10b981); }
+  .cf-pdf-card__badge {
+    flex-shrink: 0; padding: 3px 7px; border-radius: 6px; font: 700 10px/1.2 var(--r-mono, ui-monospace, monospace);
+    color: var(--r-accent, #10b981); border: 1px solid color-mix(in srgb, var(--r-accent, #10b981) 35%, var(--r-line));
+  }
+  .cf-pdf-card strong { display: block; font-size: 12.5px; color: var(--r-text); line-height: 1.3; }
+  .cf-pdf-card small { display: block; margin-top: 3px; font-size: 11.5px; color: var(--r-muted); line-height: 1.4; }
+
+  .cf-sources__list { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--r-line); }
+  .cf-sources__list li { padding: 11px 0; border-bottom: 1px solid var(--r-line); display: grid; gap: 4px; }
+  .cf-sources__list a { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; text-decoration: none; color: var(--r-text); }
+  .cf-sources__list a:hover strong { color: var(--r-accent, #10b981); }
+  .cf-sources__dom { font: 600 11px/1.2 var(--r-mono, ui-monospace, monospace); color: var(--r-muted); }
+  .cf-sources__list p { margin: 0; font-size: 12.5px; color: var(--r-muted); line-height: 1.5; }
+
   @media (max-width: 1120px) {
     .cf-layout { grid-template-columns: 240px minmax(0, 1fr); }
     .cf-toc { display: none; }
@@ -559,6 +681,12 @@ const LEVEL_CLASS: Record<string, string> = {
     .cf-sidebar { position: static; max-height: none; }
     .cf-pager { grid-template-columns: 1fr; }
     .cf-steps li { grid-template-columns: 1fr; gap: 4px; }
+  }
+  @media print {
+    .cf-progress, .cf-sidebar, .cf-toc, .cf-pager, .cf-anchor-btn, .cf-print-btn, header, footer, nav.cf-crumb { display: none !important; }
+    .cf-page { padding: 0 !important; }
+    .cf-layout { display: block !important; max-width: 100% !important; }
+    body, .cf-page { background: #fff !important; color: #111 !important; }
   }
 </style>
 

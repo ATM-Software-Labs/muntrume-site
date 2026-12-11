@@ -1,0 +1,134 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+3 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R] /Count 2 >>
+endobj
+4 0 obj
+<< /Length 3916 >>
+stream
+0.04 0.48 0.34 rg
+48 785 499 4 re f
+0.07 0.09 0.13 rg
+BT /F2 18 Tf 48 756 Td (MMT Docs - Complete Driver Mega-Guide \(EN\)) Tj ET
+0.35 0.40 0.48 rg
+BT /F1 10 Tf 48 738 Td (Muntrume Motorsport \(Independent Community\)  |  docs.muntru.me/en/  |  0 -> Endurance) Tj ET
+0.85 0.88 0.91 RG 0.6 w 48 726 m 547 726 l S
+0.04 0.48 0.34 rg
+BT /F2 12.5 Tf 48 706 Td (01. iRacing Account, Subscription Savings & Base Content) Tj ET
+0.12 0.15 0.20 rg
+BT /F1 9.8 Tf 48 689 Td (- Sign up on iRacing.com \(or ask Support to convert Steam to direct web billing\) to) Tj ET
+BT /F1 9.8 Tf 58 675.5 Td (stack 25% off Black Friday renewals.) Tj ET
+BT /F1 9.8 Tf 48 659 Td (- Disable Auto-Renew immediately so you always control renewal timing and discounts.) Tj ET
+BT /F1 9.8 Tf 48 642.5 Td (- Never buy [Legacy] cars or tracks for official ranked series: Legacy items are) Tj ET
+BT /F1 9.8 Tf 58 629 Td (retired content.) Tj ET
+BT /F1 9.8 Tf 48 612.5 Td (- Start with included base content \(MX-5, Formula Vee, FF1600, base tracks\) before) Tj ET
+BT /F1 9.8 Tf 58 599 Td (buying bundles.) Tj ET
+0.04 0.48 0.34 rg
+BT /F2 12.5 Tf 48 574.5 Td (02. Hardware, Calibration, FOV & Braking) Tj ET
+0.12 0.15 0.20 rg
+BT /F1 9.8 Tf 48 557.5 Td (- Measure monitor width and eye-to-screen distance to lock in your exact) Tj ET
+BT /F1 9.8 Tf 58 544 Td (mathematical FOV in Options -> Graphics.) Tj ET
+BT /F1 9.8 Tf 48 527.5 Td (- Adjust only cockpit seat offset \(Ctrl+F12 in replay -> Save Car\) without) Tj ET
+BT /F1 9.8 Tf 58 514 Td (distorting FOV.) Tj ET
+BT /F1 9.8 Tf 48 497.5 Td (- On Load Cell pedals set Brake Force Factor to 0.00 \(linear\). In GT3 target 75%-85%) Tj ET
+BT /F1 9.8 Tf 58 484 Td (peak pressure without heavy ABS.) Tj ET
+BT /F1 9.8 Tf 48 467.5 Td (- Map Active Reset \(Save Start Point / Run\) to practice tricky corners on warm) Tj ET
+BT /F1 9.8 Tf 58 454 Td (tires.) Tj ET
+0.04 0.48 0.34 rg
+BT /F2 12.5 Tf 48 429.5 Td (03. Licenses \(R -> A\), Safety Rating \(SR\) & iRating \(iR\)) Tj ET
+0.12 0.15 0.20 rg
+BT /F1 9.8 Tf 48 412.5 Td (- SR tracks clean corners \(1x off-track, 2x loss of control, 4x heavy contact\) and) Tj ET
+BT /F1 9.8 Tf 58 399 Td (drives promotions.) Tj ET
+BT /F1 9.8 Tf 48 382.5 Td (- iRating matches you into equal-pace splits. Start Rookie races from the grid to) Tj ET
+BT /F1 9.8 Tf 58 369 Td (build real traffic awareness.) Tj ET
+BT /F1 9.8 Tf 48 352.5 Td (- Complete 8 of 12 weeks in Class D+ official series to earn seasonal Participation) Tj ET
+BT /F1 9.8 Tf 58 339 Td (Credits.) Tj ET
+0.04 0.48 0.34 rg
+BT /F2 12.5 Tf 48 314.5 Td (04. Track Learning & Smart Content Purchases) Tj ET
+0.12 0.15 0.20 rg
+BT /F1 9.8 Tf 48 297.5 Td (- Follow the 4-phase method: clean laps, braking markers, 5 consecutive 0x laps, and) Tj ET
+BT /F1 9.8 Tf 58 284 Td (telemetry review.) Tj ET
+BT /F1 9.8 Tf 48 267.5 Td (- Prioritize high-rotation tracks \(Spa, Monza, Daytona, Watkins Glen, Sebring,) Tj ET
+BT /F1 9.8 Tf 58 254 Td (Suzuka, Road Atlanta\).) Tj ET
+BT /F1 9.8 Tf 48 237.5 Td (- Plan purchases and 2027 S1 schedules at muntru.me/calendar/.) Tj ET
+0.04 0.48 0.34 rg
+BT /F2 12.5 Tf 48 213 Td (05. Racecraft, Fuel Windows, Stints & Consistency) Tj ET
+0.12 0.15 0.20 rg
+BT /F1 9.8 Tf 48 196 Td (- MMT fuel safety rule: Estimated Laps = ceil\(Duration / Leader Lap Time\) + 1.0 to) Tj ET
+BT /F1 9.8 Tf 58 182.5 Td (1.5 safety laps.) Tj ET
+BT /F1 9.8 Tf 48 166 Td (- Running within +/-0.35s lap-to-lap with zero 1x beats one hero lap followed by an) Tj ET
+BT /F1 9.8 Tf 58 152.5 Td (off-track.) Tj ET
+BT /F1 9.8 Tf 48 136 Td (- Use lift & coast \(lift 50-80 m before braking\) in long stints to save fuel and) Tj ET
+BT /F1 9.8 Tf 58 122.5 Td (manage tire temps.) Tj ET
+BT /F1 9.8 Tf 48 106 Td (- Build full team stint sheets and export CSV at muntru.me/endurance/.) Tj ET
+0.45 0.50 0.56 rg
+BT /F1 8 Tf 48 34 Td (Muntrume Motorsport \(MMT\) - docs.muntru.me/en/ - Independent community project  |  Page 1) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Length 2138 >>
+stream
+0.35 0.40 0.48 rg
+BT /F2 9 Tf 48 796 Td (MMT Docs - Complete Driver Mega-Guide \(EN\)) Tj ET
+0.85 0.88 0.91 RG 0.5 w 48 788 m 547 788 l S
+0.04 0.48 0.34 rg
+BT /F2 12.5 Tf 48 766 Td (06. .sto Setups, Fixed vs. Open & MMT Sync) Tj ET
+0.12 0.15 0.20 rg
+BT /F1 9.8 Tf 48 749 Td (- Fixed series lock setups for pure driving focus; Open series let you load team) Tj ET
+BT /F1 9.8 Tf 58 735.5 Td (.sto setups.) Tj ET
+BT /F1 9.8 Tf 48 719 Td (- Keep setups in subfolders \(Documents\\iRacing\\setups\\<car>\\MMT by Muntrume\\\)) Tj ET
+BT /F1 9.8 Tf 58 705.5 Td (without overwriting originals.) Tj ET
+BT /F1 9.8 Tf 48 689 Td (- Clear naming suffixes: _Q \(Qualy\), _R \(Race\), _END \(Endurance\), _SAFE \(Stable\), _W) Tj ET
+BT /F1 9.8 Tf 58 675.5 Td (\(Wet\).) Tj ET
+BT /F1 9.8 Tf 48 659 Td (- Always verify green 'Tech' pass and full race fuel before gridding.) Tj ET
+0.04 0.48 0.34 rg
+BT /F2 12.5 Tf 48 634.5 Td (07. MMT Onboarding, Discord & iRacing Teams) Tj ET
+0.12 0.15 0.20 rg
+BT /F1 9.8 Tf 48 617.5 Td (- Apply at muntru.me/join/ or run /alta in Discord \(all 15 channels documented at) Tj ET
+BT /F1 9.8 Tf 58 604 Td (muntru.me/discord/\).) Tj ET
+BT /F1 9.8 Tf 48 587.5 Td (- In iRacing Teams only an Admin registers the car - always tick 'Team members) Tj ET
+BT /F1 9.8 Tf 58 574 Td (only'.) Tj ET
+BT /F1 9.8 Tf 48 557.5 Td (- Teammates join before their stint via Teams -> Sessions -> Register as a Driver.) Tj ET
+0.04 0.48 0.34 rg
+BT /F2 12.5 Tf 48 533 Td (08. Endurance Racing, Driver Swap & Fair Share) Tj ET
+0.12 0.15 0.20 rg
+BT /F1 9.8 Tf 48 516 Td (- Exact pit swap sequence: 1\) Stop in pit box at 0 km/h -> 2\) Outgoing driver) Tj ET
+BT /F1 9.8 Tf 58 502.5 Td (presses Escape/Remove -> 3\) Incoming driver clicks Drive \(~30s\).) Tj ET
+BT /F1 9.8 Tf 48 486 Td (- Always satisfy Fair Share minimum laps per registered driver to avoid post-race) Tj ET
+BT /F1 9.8 Tf 58 472.5 Td (DQ.) Tj ET
+BT /F1 9.8 Tf 48 456 Td (- Coordinate stints, tires, and night notes in muntru.me/endurance/.) Tj ET
+0.45 0.50 0.56 rg
+BT /F1 8 Tf 48 34 Td (Muntrume Motorsport \(MMT\) - docs.muntru.me/en/ - Independent community project  |  Page 2) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 6 0 R >>
+endobj
+8 0 obj
+<< /Type /Catalog /Pages 3 0 R >>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000015 00000 n 
+0000000112 00000 n 
+0000000214 00000 n 
+0000000277 00000 n 
+0000004245 00000 n 
+0000004381 00000 n 
+0000006571 00000 n 
+0000006707 00000 n 
+trailer
+<< /Size 9 /Root 8 0 R >>
+startxref
+6756
+%%EOF
