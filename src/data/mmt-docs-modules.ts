@@ -397,26 +397,26 @@ export const DOC_MODULES: DocModule[] = [
     ],
   },
   {
-    slug: "setups-hymo-mmt-sync",
+    slug: "setups-sto-mmt-sync",
     number: "06",
     category: "Pista & Rendimiento",
-    title: "Setups .sto, HYMO, Plataformas de Setups y MMT Sync",
-    shortTitle: "Setups .sto, HYMO y MMT Sync",
+    title: "Setups .sto, Fixed vs. Open y MMT Sync",
+    shortTitle: "Setups .sto y MMT Sync",
     level: "Intermedio",
     readMinutes: 6,
-    description: "Diferencia entre Fixed y Open, cómo evaluar setups de equipo (MMT), HYMO o plataformas externas, instalar .sto sin sobrescribir y usar MMT Sync sin perder FPS.",
+    description: "Diferencia entre series Fixed y Open, organización de archivos .sto del equipo en Documents\\iRacing\\setups\\<coche> sin sobrescribir originales y comprobación en pista con MMT Sync.",
     tldr: [
       "Las series Fixed bloquean el setup (solo ajustas brake bias y pequeños parámetros); en Open puedes cargar setups .sto propios o del equipo.",
       "Los archivos .sto van en Documents\\iRacing\\setups\\<carpeta-del-coche> y nunca deben sobrescribirse a ciegas ni editarse fuera del simulador.",
-      "MMT Sync instala setups de forma no destructiva y ofrece overlays 60 Hz estilo Kapps en modo Borderless sin restar FPS.",
+      "MMT Sync instala setups de forma no destructiva y ofrece overlays 60 Hz en modo Borderless sin restar FPS.",
     ],
     sections: [
       {
-        id: "fixed-open-hymo",
-        title: "Series Fixed vs. Open, setups MMT y HYMO",
+        id: "fixed-open-sto",
+        title: "Series Fixed vs. Open, setups .sto del equipo y comprobación en pista",
         paragraphs: [
           "En series Fixed todos los pilotos llevan el mismo reglaje oficial de iRacing: son perfectas para centrarte en el pilotaje y la consistencia. En series Open (GT Sprint, IMSA, Endurance) el reglaje influye en la velocidad punta, estabilidad en frenada, desgaste de goma y consumo.",
-          "Tanto si utilizas los packs del equipo MMT (/setups/ y /garage/) como si pruebas una referencia de HYMO u otra plataforma de setups, trátalo siempre como una base de partida: da 5 vueltas en condiciones reales de pista y evalúa 4 puntos clave —estabilidad en frenada fuerte, rotación en curva lenta, temperatura de neumáticos tras 10 minutos y litros de combustible necesarios para el stint completo.",
+          "Al cargar un setup .sto del catálogo del equipo (/setups/ y /garage/) o un reglaje propio, trátalo siempre como una base de partida verificable: da 5 vueltas en condiciones reales de pista y comprueba 4 puntos clave —estabilidad en frenada fuerte, rotación en curva lenta, temperatura de neumáticos tras 10 minutos y litros de combustible necesarios para el stint completo.",
         ],
         steps: [
           "Ruta manual en Windows: copia el .sto dentro de Documents\\iRacing\\setups\\<carpeta-del-coche> (por ejemplo ferrari296gt3 o lamborghinitemerariogt3).",
@@ -427,11 +427,11 @@ export const DOC_MODULES: DocModule[] = [
           {
             kind: "warn",
             title: "Error típico",
-            body: "Cargar un setup de vuelta rápida (Qualy / Esports) para una carrera de 45 minutos: suele llevar poca gasolina y un tren trasero demasiado nervioso cuando caen las gomas.",
+            body: "Cargar un setup de vuelta rápida (Qualy) para una carrera de 45 minutos: suele llevar poca gasolina y un tren trasero demasiado nervioso cuando caen las gomas.",
           },
           {
             kind: "tip",
-            title: "Overlays ligeros estilo Kapps con MMT Sync",
+            title: "Overlays ligeros 60 Hz con MMT Sync",
             body: "Activa solo los módulos que necesitas (Relative, Standings, Fuel, Inputs) en modo Borderless. Puedes previsualizar y ajustar tu perfil desde /overlay/ antes de entrar a pista.",
           },
         ],

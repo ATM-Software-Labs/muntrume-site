@@ -372,26 +372,26 @@ export const DOC_MODULES_EN: EnDocModule[] = [
     ],
   },
   {
-    slug: "setups-hymo-mmt-sync",
+    slug: "setups-sto-mmt-sync",
     number: "06",
     category: "Trackcraft & Performance",
-    title: ".sto Setups, HYMO, Setup Shops & MMT Sync",
-    shortTitle: "Setups, HYMO & MMT Sync",
+    title: ".sto Setups, Fixed vs. Open & MMT Sync",
+    shortTitle: ".sto Setups & MMT Sync",
     level: "Intermediate",
     readMinutes: 6,
-    description: "Fixed vs. Open series, evaluating MMT team setups, HYMO and external setup platforms, non-destructive .sto installation, and lightweight MMT Sync HUD.",
+    description: "Fixed vs. Open series, organizing team .sto files in Documents\\iRacing\\setups\\<car> without overwriting originals, track validation, and lightweight MMT Sync HUD.",
     tldr: [
       "Fixed series lock the car setup; Open series allow custom or team .sto setups tailored to fuel, balance and weather.",
       "Place .sto files in Documents\\iRacing\\setups\\<car-folder> and never overwrite existing setups or edit encrypted binaries outside iRacing.",
-      "MMT Sync syncs setups non-destructively and runs 60 Hz Kapps-style Standings/HUD overlays in Borderless mode with minimal FPS impact.",
+      "MMT Sync syncs setups non-destructively and runs 60 Hz Standings/HUD overlays in Borderless mode with minimal FPS impact.",
     ],
     sections: [
       {
-        id: "fixed-open-hymo",
-        title: "Fixed vs. Open, MMT Setups & HYMO Baselines",
+        id: "fixed-open-sto",
+        title: "Fixed vs. Open, Team .sto Setups & Track Validation",
         paragraphs: [
           "Fixed series give everyone the same iRacing baseline — ideal for pure driving focus. In Open series (GT Sprint, IMSA, Endurance), setups shape braking stability, low-speed rotation, tire wear, and top speed.",
-          "Whether using MMT team packs (/setups/ and /garage/), HYMO, or another setup shop, always treat a new .sto as a baseline: run 5 laps in representative track conditions and check 4 items — hard-braking stability, slow-corner rotation, tire temps after 10 minutes, and exact fuel burn per lap.",
+          "When loading a team .sto setup from /setups/ or /garage/ —or your own baseline— always validate it on track: run 5 laps in representative track conditions and check 4 items: hard-braking stability, slow-corner rotation, tire temps after 10 minutes, and exact fuel burn per lap.",
         ],
         steps: [
           "Manual path on Windows: Documents\\iRacing\\setups\\<car-folder> (e.g. ferrari296gt3 or lamborghinitemerariogt3).",
@@ -402,11 +402,11 @@ export const DOC_MODULES_EN: EnDocModule[] = [
           {
             kind: "warn",
             title: "Common Mistake",
-            body: "Loading a low-fuel Qualifying / Esports setup for a 45-minute race — you will run dry or lose rear stability as tires wear.",
+            body: "Loading a low-fuel Qualifying setup for a 45-minute race — you will run dry or lose rear stability as tires wear.",
           },
           {
             kind: "tip",
-            title: "Lightweight Kapps-Style HUD with MMT Sync",
+            title: "Lightweight 60 Hz HUD with MMT Sync",
             body: "Enable only essential modules (Relative, Standings, Fuel, Inputs) in Borderless Windowed mode. Preview and configure layouts at /overlay/.",
           },
         ],
