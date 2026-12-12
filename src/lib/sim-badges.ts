@@ -32,7 +32,7 @@ export const SIM_BADGES: Record<SimId, SimBadgeMeta> = {
     community: "m/iRacing",
     color: "#2563EB",
     logoUrl: "/assets/img/sims/iracing.png",
-    svg: `<img src="/assets/img/sims/iracing.png" alt="iRacing" class="sim-real-logo" loading="lazy" decoding="async" />`,
+    svg: `<img src="/assets/img/sims/iracing.png" alt="iRacing" class="sim-real-logo" width="634" height="118" loading="lazy" decoding="async" />`,
   },
   lmu: {
     id: "lmu",
@@ -41,7 +41,7 @@ export const SIM_BADGES: Record<SimId, SimBadgeMeta> = {
     community: "m/LeMansUltimate",
     color: "#E11D48",
     logoUrl: "/assets/img/sims/lmu.png",
-    svg: `<img src="/assets/img/sims/lmu.png" alt="Le Mans Ultimate" class="sim-real-logo" loading="lazy" decoding="async" />`,
+    svg: `<img src="/assets/img/sims/lmu.png" alt="Le Mans Ultimate" class="sim-real-logo" width="530" height="150" loading="lazy" decoding="async" />`,
   },
   ac: {
     id: "ac",
@@ -50,7 +50,7 @@ export const SIM_BADGES: Record<SimId, SimBadgeMeta> = {
     community: "m/AssettoCorsa",
     color: "#E11D48",
     logoUrl: "/assets/img/sims/ac.png",
-    svg: `<img src="/assets/img/sims/ac.png" alt="Assetto Corsa" class="sim-real-logo" loading="lazy" decoding="async" />`,
+    svg: `<img src="/assets/img/sims/ac.png" alt="Assetto Corsa" class="sim-real-logo" width="414" height="331" loading="lazy" decoding="async" />`,
   },
   ac_evo: {
     id: "ac_evo",
@@ -59,7 +59,7 @@ export const SIM_BADGES: Record<SimId, SimBadgeMeta> = {
     community: "m/AssettoCorsaEVO",
     color: "#DC2626",
     logoUrl: "/assets/img/sims/ac_evo.png",
-    svg: `<img src="/assets/img/sims/ac_evo.png" alt="Assetto Corsa EVO" class="sim-real-logo" loading="lazy" decoding="async" />`,
+    svg: `<img src="/assets/img/sims/ac_evo.png" alt="Assetto Corsa EVO" class="sim-real-logo" width="635" height="229" loading="lazy" decoding="async" />`,
   },
   acc: {
     id: "acc",
@@ -68,7 +68,7 @@ export const SIM_BADGES: Record<SimId, SimBadgeMeta> = {
     community: "m/ACC",
     color: "#EF4444",
     logoUrl: "/assets/img/sims/acc.png",
-    svg: `<img src="/assets/img/sims/acc.png" alt="Assetto Corsa Competizione" class="sim-real-logo" loading="lazy" decoding="async" />`,
+    svg: `<img src="/assets/img/sims/acc.png" alt="Assetto Corsa Competizione" class="sim-real-logo" width="606" height="191" loading="lazy" decoding="async" />`,
   },
   rf2: {
     id: "rf2",
@@ -77,7 +77,7 @@ export const SIM_BADGES: Record<SimId, SimBadgeMeta> = {
     community: "m/rFactor2",
     color: "#0EA5E9",
     logoUrl: "/assets/img/sims/rf2.png",
-    svg: `<img src="/assets/img/sims/rf2.png" alt="rFactor 2" class="sim-real-logo" loading="lazy" decoding="async" />`,
+    svg: `<img src="/assets/img/sims/rf2.png" alt="rFactor 2" class="sim-real-logo" width="610" height="360" loading="lazy" decoding="async" />`,
   },
   ams2: {
     id: "ams2",
@@ -86,7 +86,7 @@ export const SIM_BADGES: Record<SimId, SimBadgeMeta> = {
     community: "m/AMS2",
     color: "#F59E0B",
     logoUrl: "/assets/img/sims/ams2.png",
-    svg: `<img src="/assets/img/sims/ams2.png" alt="Automobilista 2" class="sim-real-logo" loading="lazy" decoding="async" />`,
+    svg: `<img src="/assets/img/sims/ams2.png" alt="Automobilista 2" class="sim-real-logo" width="627" height="73" loading="lazy" decoding="async" />`,
   },
   f1: {
     id: "f1",
@@ -95,7 +95,7 @@ export const SIM_BADGES: Record<SimId, SimBadgeMeta> = {
     community: "m/F1",
     color: "#E10600",
     logoUrl: "/assets/img/sims/f1.png",
-    svg: `<img src="/assets/img/sims/f1.png" alt="F1" class="sim-real-logo" loading="lazy" decoding="async" />`,
+    svg: `<img src="/assets/img/sims/f1.png" alt="F1" class="sim-real-logo" width="640" height="119" loading="lazy" decoding="async" />`,
   },
   staff: {
     id: "staff",

@@ -150,7 +150,7 @@ html.light .r-section,html[data-theme="light"] .r-section{background:var(--r-bg)
 .r-card::after{content:"";position:absolute;left:0;top:0;height:2px;width:0;background:var(--r-accent);transition:width .35s ease}
 .r-card:hover::after,.r-card:focus-visible::after{width:100%}
 .r-btn{position:relative;overflow:hidden}
-.r-btn--primary:hover{box-shadow:0 0 0 1px var(--r-accent),0 8px 28px rgba(0,230,153,.28)}
+.r-btn--primary:hover{box-shadow:none}
 
 /* t269: movimiento (solo si JS lo activa y el usuario no pide menos movimiento) */
 html.r-motion .r-reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
@@ -307,7 +307,7 @@ a.sc-card .driver-helmet{max-height:220px;margin:0 auto}
 .d-grid{display:grid;gap:18px;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;width:100%}
 @media (min-width:1280px){.d-grid .d-card__body{padding:18px 18px 20px}.d-grid .d-stats dd{font-size:15.5px}.d-grid .d-name{font-size:clamp(18px,1.45vw,21px)}}
 .d-card{display:flex;flex-direction:column;justify-content:space-between;height:100%;width:100%;background:var(--r-surface);border:1px solid var(--r-line);border-radius:12px;color:var(--r-text);overflow:hidden;transition:transform .2s,border-color .2s;box-sizing:border-box}
-.d-card:hover{transform:translateY(-3px);border-color:rgba(0,230,153,.55);box-shadow:0 14px 36px rgba(0,0,0,.28)}
+.d-card:hover{transform:translateY(-3px);border-color:rgba(0,230,153,.55);box-shadow:none}
 .d-stage{--team:rgba(0,230,153,.2);position:relative;display:flex;align-items:center;justify-content:center;height:168px;padding:16px;background:radial-gradient(ellipse at 50% 42%, var(--team), transparent 70%);border-bottom:1px solid var(--r-line)}
 .d-stage::after{content:"";position:absolute;left:50%;bottom:10px;width:44%;height:12px;transform:translateX(-50%);background:radial-gradient(ellipse, rgba(0,0,0,.55), transparent 72%);pointer-events:none}
 .d-stage[data-team="albertot"]{--team:rgba(94,214,176,.38)}
@@ -324,8 +324,8 @@ a.sc-card .driver-helmet{max-height:220px;margin:0 auto}
 .d-grid .d-kicker{min-height:0}
 .d-grid .d-name{min-height:0}
 .d-num{color:var(--r-accent);font-family:var(--r-mono)}
-.d-stage-dorsal{position:absolute;top:12px;right:12px;z-index:2;padding:4px 10px;border-radius:8px;background:var(--r-surface);border:1px solid var(--r-line);color:var(--r-accent);font:700 13px/1 var(--r-mono);letter-spacing:.06em;box-shadow:0 0 18px var(--r-accent-glow)}
-.d-num-pill{display:inline-flex;align-items:center;justify-content:center;padding:3px 10px;border-radius:8px;background:var(--r-bg-2);border:1px solid var(--r-line);color:var(--r-accent);font:700 .72em/1 var(--r-mono);letter-spacing:.04em;box-shadow:0 0 16px var(--r-accent-glow)}
+.d-stage-dorsal{position:absolute;top:12px;right:12px;z-index:2;padding:4px 10px;border-radius:8px;background:var(--r-surface);border:1px solid var(--r-line);color:var(--r-accent);font:700 13px/1 var(--r-mono);letter-spacing:.06em;box-shadow:none}
+.d-num-pill{display:inline-flex;align-items:center;justify-content:center;padding:3px 10px;border-radius:8px;background:var(--r-bg-2);border:1px solid var(--r-line);color:var(--r-accent);font:700 .72em/1 var(--r-mono);letter-spacing:.04em;box-shadow:none}
 .d-num-pill--sm{padding:2px 8px;border-radius:6px;font-size:.75em}
 .d-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 0;padding:12px 0;border-top:1px solid var(--r-line);border-bottom:1px solid var(--r-line);align-items:end}
 .d-stats div{min-height:42px;min-width:0;overflow:hidden}
@@ -344,12 +344,12 @@ a.sc-card .driver-helmet{max-height:220px;margin:0 auto}
 .d-card__link{margin-top:auto;width:100%;min-height:44px;padding:0 16px;border-radius:8px;background:var(--r-bg-2);border:1px solid var(--r-line);color:var(--r-accent);font:700 12px/1 var(--r-mono);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;display:inline-flex;align-items:center;justify-content:space-between;box-sizing:border-box;transition:background-color .2s,border-color .2s}
 .d-card__link:hover{background:var(--r-surface);border-color:var(--r-accent)}
 .d-hero-wrap{display:grid;gap:24px;width:100%}
-.d-hero-card{display:grid;grid-template-columns:280px minmax(0,1fr);gap:28px;align-items:center;padding:28px;border:1px solid var(--r-line);border-radius:16px;background:var(--r-surface);width:100%;box-sizing:border-box;box-shadow:0 4px 24px -4px rgba(0,0,0,0.04)}
+.d-hero-card{display:grid;grid-template-columns:280px minmax(0,1fr);gap:28px;align-items:center;padding:28px;border:1px solid var(--r-line);border-radius:16px;background:var(--r-surface);width:100%;box-sizing:border-box;box-shadow:none}
 .d-hero-card .d-stage{height:100%;min-height:240px;border:1px solid var(--r-line);border-radius:14px;background:radial-gradient(circle at 50% 50%, rgba(0,230,153,.08) 0%, var(--r-bg) 80%);padding:20px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
 html.light .d-hero-card .d-stage{background:radial-gradient(circle at 50% 50%, rgba(0,122,80,.07) 0%, var(--r-bg) 85%)}
 .d-hero-card .driver-helmet{max-height:190px;transition:transform .3s ease;filter:drop-shadow(0 12px 24px rgba(0,0,0,0.18))}
 .d-hero-card .d-stage:hover .driver-helmet{transform:scale(1.04)}
-.d-stage-dorsal{position:absolute;top:12px;right:12px;font:800 12px/1 var(--r-mono);padding:4px 8px;border-radius:6px;background:var(--r-surface);border:1px solid var(--r-line);color:var(--r-accent);letter-spacing:.05em;box-shadow:0 2px 6px rgba(0,0,0,0.05)}
+.d-stage-dorsal{position:absolute;top:12px;right:12px;font:800 12px/1 var(--r-mono);padding:4px 8px;border-radius:6px;background:var(--r-surface);border:1px solid var(--r-line);color:var(--r-accent);letter-spacing:.05em;box-shadow:none}
 .d-hero-main{display:flex;flex-direction:column;justify-content:space-between;gap:16px;min-width:0;width:100%}
 .d-hero-identity{display:flex;flex-direction:column;gap:6px}
 .d-hero-card .d-name{font:700 clamp(26px,3.2vw,38px)/1.08 var(--r-sans);gap:12px}
@@ -1034,3 +1034,6 @@ html[data-theme="light"] .ov-card p, html[data-theme="light"] .ov-arch-card p, h
 }
 
 
+
+/* shared thin SVG icon: replaces the repeated inline style */
+.mmt-ico{display:inline-block;vertical-align:-.125em}

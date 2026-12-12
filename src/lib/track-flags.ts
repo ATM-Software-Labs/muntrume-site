@@ -83,5 +83,5 @@ export function resolveTrackCountry(trackName: string): CountryFlagInfo | null {
 export function renderTrackFlagSvg(trackName: string): string {
   const info = resolveTrackCountry(trackName);
   if (!info) return "";
-  return `<svg class="cal-flag" viewBox="0 0 18 12" width="18" height="12" role="img" aria-label="${info.name}" title="${info.name}" style="display:inline-block;width:18px;height:12px;border-radius:2px;border:1px solid rgba(148,163,184,0.35);flex-shrink:0;vertical-align:middle;">${info.svgInner}</svg>`;
+  return `<svg class="cal-flag" viewBox="0 0 18 12" width="18" height="12" role="img" aria-label="${info.name}" title="${info.name}">${info.svgInner}</svg>`;
 }
