@@ -11,7 +11,12 @@
     "ai-md": "node scripts/bundle-ai-md.mjs",
     "build": "node src/i18n/emit.mjs && node scripts/bundle-ai-md.mjs && npm run css && astro build && node scripts/generate-sitemap.mjs && node scripts/minify-assets.mjs && node scripts/compress-html.mjs && node scripts/prepare-amplify-output.mjs",
     "check": "astro check",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "test:discord": "node --test discord-bot/tests/invite-token.test.mjs discord-bot/tests/bot.test.mjs",
+    "discord:check": "node scripts/discord-onboarding-bot.mjs --check-config",
+    "discord:dry-run": "node scripts/discord-onboarding-bot.mjs --dry-run",
+    "discord:register": "node discord-bot/register-commands.mjs",
+    "discord:serve": "node scripts/discord-onboarding-bot.mjs --serve"
   },
   "repository": {
     "type": "git",

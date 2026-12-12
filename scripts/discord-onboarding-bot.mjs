@@ -31,12 +31,12 @@ const DISCORD_API = "https://discord.com/api/v10";
 const PERM_ADMINISTRATOR = 1n << 3n;
 const PERM_MANAGE_ROLES = 1n << 28n;
 
-const ENV_KEYS = {
+export const ENV_KEYS = {
   required: ["DISCORD_BOT_TOKEN", "DISCORD_APPLICATION_ID", "DISCORD_PUBLIC_KEY", "DISCORD_GUILD_ID", "DISCORD_STAFF_CHANNEL_ID", "INVITE_SIGNING_SECRET"],
   optional: [
     "DISCORD_WELCOME_CHANNEL_ID", "DISCORD_ROLE_STAFF", "DISCORD_ROLE_PILOT", "DISCORD_ROLE_COMMUNITY",
     "DISCORD_ROLE_GT3", "DISCORD_ROLE_GTP", "DISCORD_ROLE_FORMULA", "DISCORD_ROLE_ENDURANCE", "DISCORD_ROLE_COMUNIDAD",
-    "PUBLIC_SITE_ORIGIN", "INVITE_TTL_SECONDS", "ONBOARDING_LANG", "PORT",
+    "DISCORD_SET_NICKNAME", "PUBLIC_SITE_ORIGIN", "PUBLIC_ONBOARDING_ENDPOINT", "INVITE_TTL_SECONDS", "ONBOARDING_LANG", "PORT",
   ],
 };
 const CATEGORY_ROLE_ENV = { GT3: "DISCORD_ROLE_GT3", GTP: "DISCORD_ROLE_GTP", Formula: "DISCORD_ROLE_FORMULA", Endurance: "DISCORD_ROLE_ENDURANCE", Comunidad: "DISCORD_ROLE_COMUNIDAD" };
@@ -145,6 +145,14 @@ export async function approveOnboarding(entry, perm, approverId, env, api) {
     roles.push(r.ok ? "ok" : "error " + r.status);
   }
 
+  // Optional dorsal in the server nickname (DISCORD_SET_NICKNAME=1, needs the Manage Nicknames permission). Never blocks the approval.
+  let nick = "skipped";
+  if (env.DISCORD_SET_NICKNAME === "1") {
+    const nm = ("#" + entry.dorsal + " " + clean(entry.piloto, 40)).slice(0, 32);
+    const nr = await api("PATCH", "/guilds/" + env.DISCORD_GUILD_ID + "/members/" + entry.userId, { nick: nm }, "MMT onboarding dorsal");
+    nick = nr.ok ? "ok" : "error " + nr.status;
+  }
+
   let welcome = "skipped";
   if (env.DISCORD_WELCOME_CHANNEL_ID) {
     const w = await api("POST", "/channels/" + env.DISCORD_WELCOME_CHANNEL_ID + "/messages", {
@@ -171,7 +179,7 @@ export async function approveOnboarding(entry, perm, approverId, env, api) {
       allowed_mentions: { parse: [] },
     });
   }
-  return { roles: roles.join(", ") || "skipped", welcome, dm, expires, approver: "<@" + approverId + ">" };
+  return { roles: (roles.join(", ") || "skipped") + (nick !== "skipped" ? " · nick: " + nick : ""), welcome, dm, expires, approver: "<@" + approverId + ">" };
 }
 
 /** Handles one verified interaction. "defer" lets the HTTP layer answer within 3 s and finish later. */
@@ -232,7 +240,12 @@ export async function handleDiscordInteraction(interaction, env = process.env, a
 }
 
 // ---------- HTTP interactions endpoint (Ed25519-verified) ----------
-function verifyDiscordSignature(publicKeyHex, signatureHex, timestamp, body) {
+/** Discord signs "timestamp + body"; reject stale timestamps (replay window, seconds). */
+export function isFreshTimestamp(ts, nowMs = Date.now(), windowSeconds = 300) {
+  const n = Number(ts);
+  return Number.isFinite(n) && Math.abs(nowMs / 1000 - n) <= windowSeconds;
+}
+export function verifyDiscordSignature(publicKeyHex, signatureHex, timestamp, body) {
   try {
     const raw = Buffer.from(publicKeyHex, "hex");
     if (raw.length !== 32) return false;
@@ -253,7 +266,7 @@ function serve(env) {
     req.on("end", async () => {
       const sig = String(req.headers["x-signature-ed25519"] || "");
       const ts = String(req.headers["x-signature-timestamp"] || "");
-      if (!sig || !ts || !verifyDiscordSignature(env.DISCORD_PUBLIC_KEY, sig, ts, body)) { res.writeHead(401).end("bad signature"); return; }
+      if (!sig || !ts || !isFreshTimestamp(ts) || !verifyDiscordSignature(env.DISCORD_PUBLIC_KEY, sig, ts, body)) { res.writeHead(401).end("bad signature"); return; }
       let interaction;
       try { interaction = JSON.parse(body); } catch { res.writeHead(400).end(); return; }
       try {
@@ -270,7 +283,7 @@ function serve(env) {
 }
 
 // ---------- CLI ----------
-function missingEnv(env) {
+export function missingEnv(env) {
   return ENV_KEYS.required.filter((k) => !env[k]);
 }
 function printConfigHelp(env) {
@@ -281,13 +294,16 @@ function printConfigHelp(env) {
   return miss.length === 0;
 }
 
-async function registerSlashCommand(env) {
-  for (const k of ["DISCORD_BOT_TOKEN", "DISCORD_APPLICATION_ID", "DISCORD_GUILD_ID"]) {
-    if (!env[k]) { console.error("[onboarding-bot] missing env " + k); process.exit(1); }
+/** Registers /alta in the guild. Returns { ok, missing?, status? }; never throws and never prints secrets. */
+export async function registerSlashCommand(env, api = makeApi(env)) {
+  const missing = ["DISCORD_BOT_TOKEN", "DISCORD_APPLICATION_ID", "DISCORD_GUILD_ID"].filter((k) => !env[k]);
+  if (missing.length) return { ok: false, missing };
+  try {
+    const r = await api("POST", "/applications/" + env.DISCORD_APPLICATION_ID + "/guilds/" + env.DISCORD_GUILD_ID + "/commands", ALTA_SLASH_COMMAND);
+    return r.ok ? { ok: true } : { ok: false, status: r.status };
+  } catch {
+    return { ok: false, status: 0 };
   }
-  const r = await makeApi(env)("POST", "/applications/" + env.DISCORD_APPLICATION_ID + "/guilds/" + env.DISCORD_GUILD_ID + "/commands", ALTA_SLASH_COMMAND);
-  if (!r.ok) { console.error("[onboarding-bot] /alta registration failed: HTTP " + r.status); process.exit(1); }
-  console.log("[onboarding-bot] /alta registered");
 }
 
 /** Offline end-to-end simulation with fake IDs, a throwaway secret and a recording API (no network). */
@@ -325,7 +341,13 @@ if (isMain) {
   const env = process.env;
   if (process.argv.includes("--dry-run")) await dryRun();
   else if (process.argv.includes("--check-config")) process.exit(printConfigHelp(env) ? 0 : 1);
-  else if (process.argv.includes("--register")) await registerSlashCommand(env);
+  else if (process.argv.includes("--register")) {
+    const r = await registerSlashCommand(env);
+    if (r.ok) console.log("[onboarding-bot] /alta registered");
+    else if (r.missing) console.log("[onboarding-bot] nothing registered, missing env: " + r.missing.join(", "));
+    else console.log("[onboarding-bot] /alta registration failed: HTTP " + r.status);
+    process.exit(r.ok || r.missing ? 0 : 1);
+  }
   else if (process.argv.includes("--serve")) {
     if (!printConfigHelp(env)) { console.error("[onboarding-bot] missing required env: " + missingEnv(env).join(", ")); process.exit(1); }
     serve(env);

@@ -2536,6 +2536,7 @@ export const dict = {
   "app.m.fl.pushed": { es: "✓ Datos locales enviados", en: "✓ Local data sent" },
   "app.m.fl.pusherr": { es: "No se pudieron subir los datos locales", en: "Could not upload local data" },
   // onb.* = onboarding (join page + Discord bot). Bot reads es/en directly; the site uses en via en.json.
+  "onb.join.noinvite": { es: "¿Sin invitación? Pide el alta con el comando /alta en el Discord del equipo y el staff te enviará tu enlace.", en: "No invite yet? Request to join with the /alta command in the team Discord and the staff will send you your link." },
   "onb.join.title": { es: "Invitación de alta", en: "Onboarding invite" },
   "onb.join.valid": { es: "Invitación firmada y vigente. Crea tu cuenta o inicia sesión para completar el alta.", en: "Signed, active invite. Create your account or sign in to finish joining." },
   "onb.join.unverified": { es: "Invitación leída y vigente. La firma se comprueba al crear tu cuenta.", en: "Invite read and still active. Its signature is checked when you create your account." },

@@ -20,6 +20,8 @@ import Layout from "../layouts/Layout.astro";
         <p data-i18n="p.1vw8b61" class="jn-sub">Pincha en cada tarjeta para acceder directamente.</p>
       </header>
 
+      <p id="jnNoInvite" class="jn-sub"><span data-i18n="onb.join.noinvite">¿Sin invitación? Pide el alta con el comando /alta en el Discord del equipo y el staff te enviará tu enlace.</span> <a href={ROUTES.discord} data-i18n="p.1srrd7g">Abrir Discord ↗</a></p>
+
       <section id="jnInvite" class="jn-invite" hidden aria-live="polite" data-endpoint={import.meta.env.PUBLIC_ONBOARDING_ENDPOINT || ""}>
         <h2 data-i18n="onb.join.title" class="jn-invite__title">Invitación de alta</h2>
         <p data-invite-state="valid" data-i18n="onb.join.valid" hidden>Invitación firmada y vigente. Crea tu cuenta o inicia sesión para completar el alta.</p>
@@ -464,6 +466,8 @@ import Layout from "../layouts/Layout.astro";
         if (!ok) { try { sessionStorage.removeItem(KEY); } catch {} }
       };
       box.hidden = false;
+      const noInv = document.getElementById("jnNoInvite");
+      if (noInv) noInv.hidden = true;
       const claims = decodeInviteUnverified(raw);
       if (!claims) { show("invalid"); return; }
       if (claims.exp * 1000 <= Date.now()) { show("expired"); return; }
