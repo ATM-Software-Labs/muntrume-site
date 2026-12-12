@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070b0e"/>
+      <stop offset="55%" stop-color="#0d151b"/>
+      <stop offset="100%" stop-color="#071a14"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="60%" stop-color="#00E5FF"/>
+      <stop offset="100%" stop-color="#EAB308"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="960" height="540" fill="url(#bg)"/>
+  <rect width="960" height="540" fill="url(#glow)"/>
+  <g stroke="#10B981" stroke-opacity="0.10" stroke-width="1">
+    <line x1="0" y1="118" x2="960" y2="118"/>
+    <line x1="0" y1="421" x2="960" y2="421"/>
+    <line x1="134" y1="0" x2="134" y2="540"/>
+    <line x1="825" y1="0" x2="825" y2="540"/>
+  </g>
+  <rect x="134" y="118" width="691" height="3" fill="url(#accent)"/>
+  <rect x="134" y="421" width="691" height="2" fill="url(#accent)" opacity="0.6"/>
+  <text x="480" y="218" text-anchor="middle" fill="#10B981" font-family="ui-monospace,Consolas,monospace" font-size="22" font-weight="700" letter-spacing="4">DISCORD OFFICIAL SERVER</text>
+  <text x="480" y="282" text-anchor="middle" fill="#FFFFFF" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="67" font-weight="900" letter-spacing="3">MUNTRUME MOTORSPORT</text>
+  <text x="480" y="320" text-anchor="middle" fill="#CBD5E1" font-family="ui-monospace,Consolas,monospace" font-size="19" font-weight="600" letter-spacing="2">iRACING ENDURANCE & SPRINT · TELEMETRY 60Hz · MUNTRU.ME/DISCORD</text>
+</svg>

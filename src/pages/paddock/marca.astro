@@ -1,5 +1,5 @@
 ---
-import { ROUTES, withHash } from "../../lib/site-links";
+import { ROUTES, EXTERNAL, withHash } from "../../lib/site-links";
 import Layout from "../../layouts/Layout.astro";
 import MediaLightbox from "../../components/MediaLightbox.astro";
 
@@ -127,6 +127,121 @@ const colorPalette = [
   { name: "Carbon Pitch", hex: "#090D12", rgb: "9, 13, 18", role: "Fondo principal oscuro y fibra de carbono." },
   { name: "Surface Slate", hex: "#111827", rgb: "17, 24, 39", role: "Tarjetas de interfaz, paddock y paneles HUD." },
   { name: "Pure White", hex: "#FFFFFF", rgb: "255, 255, 255", role: "Fondos claros puros, emblemas monocromos y dorsal." }
+];
+
+const socialBanners = [
+  {
+    name: "Banner Servidor Discord",
+    nameKey: "marca.ban.discord.t",
+    fmt: "SVG · 960×540",
+    desc: "Cabecera oficial para servidor de Discord, anuncios de resistencia e invitaciones.",
+    descKey: "marca.ban.discord.d",
+    src: "/assets/brand/banners/muntrume-banner-discord.svg",
+    file: "muntrume-banner-discord.svg",
+    badge: "Discord"
+  },
+  {
+    name: "Cabecera X / Twitter",
+    nameKey: "marca.ban.x.t",
+    fmt: "SVG · 1500×500",
+    desc: "Banner panorámico 3:1 optimizado para perfil oficial de X y pilotos de la escudería.",
+    descKey: "marca.ban.x.d",
+    src: "/assets/brand/banners/muntrume-banner-x.svg",
+    file: "muntrume-banner-x.svg",
+    badge: "X"
+  },
+  {
+    name: "Cabecera Canal YouTube",
+    nameKey: "marca.ban.yt.t",
+    fmt: "SVG · 2560×1440",
+    desc: "Arte de canal 16:9 con zona segura centrada para TV, escritorio y móvil.",
+    descKey: "marca.ban.yt.d",
+    src: "/assets/brand/banners/muntrume-banner-youtube.svg",
+    file: "muntrume-banner-youtube.svg",
+    badge: "YouTube"
+  },
+  {
+    name: "Banner Perfil / Twitch / iRacing",
+    nameKey: "marca.ban.profile.t",
+    fmt: "SVG · 1200×400",
+    desc: "Banner horizontal limpio para Twitch, foros de iRacing y cabeceras de comunidad.",
+    descKey: "marca.ban.profile.d",
+    src: "/assets/brand/banners/muntrume-banner-profile.svg",
+    file: "muntrume-banner-profile.svg",
+    badge: "Perfil"
+  }
+];
+
+const animatedGifs = [
+  {
+    name: "Banner Animado Discord / Redes",
+    nameKey: "marca.gif.banner.t",
+    fmt: "GIF · 600×180 · 32 KB",
+    desc: "Barrido esmeralda/cian ultraligero para encabezados de Discord, firmas y anuncios.",
+    descKey: "marca.gif.banner.d",
+    src: "/assets/brand/gifs/muntrume-discord-banner.gif",
+    file: "muntrume-discord-banner.gif",
+    badge: "GIF 32 KB"
+  },
+  {
+    name: "Sello Animado MMT 60Hz",
+    nameKey: "marca.gif.badge.t",
+    fmt: "GIF · 360×110 · 33 KB",
+    desc: "Distintivo compacto con pulso verde esmeralda para servidores, perfiles y bio.",
+    descKey: "marca.gif.badge.d",
+    src: "/assets/brand/gifs/muntrume-badge-pulse.gif",
+    file: "muntrume-badge-pulse.gif",
+    badge: "GIF 33 KB"
+  },
+  {
+    name: "Loop Telemetría 60 Hz",
+    nameKey: "marca.gif.tel.t",
+    fmt: "GIF · 480×150 · 42 KB",
+    desc: "Curva continua de acelerador y trail braking en tiempo real con enlace a Discord.",
+    descKey: "marca.gif.tel.d",
+    src: "/assets/brand/gifs/muntrume-telemetry-loop.gif",
+    file: "muntrume-telemetry-loop.gif",
+    badge: "GIF 42 KB"
+  }
+];
+
+const promoCopies = [
+  {
+    id: "bio",
+    labelEs: "Bio corta (X / Instagram / Twitch)",
+    labelEn: "Short bio (X / Instagram / Twitch)",
+    es: "Muntrume Motorsport (MMT) · Escudería de iRacing desde Barcelona. Telemetría 60 Hz, setups .sto, Skins Studio 2D/3D y carreras de resistencia. Únete: muntru.me/join",
+    en: "Muntrume Motorsport (MMT) · Engineering-led iRacing team from Barcelona. 60 Hz telemetry, .sto setups, 2D/3D Skins Studio & endurance racing. Join: muntru.me/join"
+  },
+  {
+    id: "discord",
+    labelEs: "Presentación para Discord / Comunidades",
+    labelEn: "Discord / Community invite pitch",
+    es: "¿Corres en iRacing (GT3, GTP, GT4 o Fórmulas)? En Muntrume Motorsport compartimos telemetría 60 Hz, setups Fixed/Endurance, Skins Studio gratuito 100 % local y estrategia de stints en equipo. Pasa por Discord: https://muntru.me/discord/ · Alta de pilotos: https://muntru.me/join/",
+    en: "Racing iRacing (GT3, GTP, GT4 or Formula)? At Muntrume Motorsport we share 60 Hz telemetry, team setups, a free 100% local 2D/3D Skins Studio, and endurance stint planning. Join our Discord: https://muntru.me/discord/ · Driver sign-up: https://muntru.me/join/"
+  },
+  {
+    id: "team",
+    labelEs: "Descripción oficial iRacing Team / Ligas",
+    labelEn: "Official iRacing Team / League description",
+    es: "Muntrume Motorsport (MMT) compite en eventos especiales de resistencia y campeonatos oficiales de iRacing con método de ingeniería: MMT Sync (overlays 60 Hz open-source), documentación técnica en docs.muntru.me y editor de liveries en skins.muntru.me.",
+    en: "Muntrume Motorsport (MMT) competes in iRacing Special Events and official championships with an engineering method: MMT Sync (open-source 60 Hz overlays), technical guides at docs.muntru.me, and livery creation at skins.muntru.me."
+  },
+  {
+    id: "tags",
+    labelEs: "Etiquetas y hashtags oficiales",
+    labelEn: "Official tags & hashtags",
+    es: "#MuntrumeMotorsport #MMT #iRacing #SimRacing #GT3 #GTP #IMSA #Endurance #MMTSync #SkinsStudio",
+    en: "#MuntrumeMotorsport #MMT #iRacing #SimRacing #GT3 #GTP #IMSA #Endurance #MMTSync #SkinsStudio"
+  }
+];
+
+const promoLinks = [
+  { labelEs: "Portal oficial", labelEn: "Official portal", url: "https://muntru.me/", href: ROUTES.home },
+  { labelEs: "Únete al equipo", labelEn: "Join the team", url: "https://muntru.me/join/", href: ROUTES.join },
+  { labelEs: "Discord oficial", labelEn: "Official Discord", url: "https://muntru.me/discord/", href: ROUTES.discord },
+  { labelEs: "Skins Studio 2D/3D", labelEn: "2D/3D Skins Studio", url: "https://skins.muntru.me/", href: EXTERNAL.skinsStudio, external: true },
+  { labelEs: "Documentación y guías", labelEn: "Docs & driver guides", url: "https://docs.muntru.me/", href: EXTERNAL.docs, external: true },
 ];
 
 const ecosystemReferences = [
@@ -463,6 +578,203 @@ const applicationSpecs = [
       </div>
     </section>
 
+    <!-- BANNERS FOR SOCIAL MEDIA -->
+    <section id="banners" class="space-y-6">
+      <div class="pb-3 border-b border-[var(--r-line)] flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span data-i18n="marca.ban.kicker" class="r-kicker">Banners Oficiales · Redes y Servidores</span>
+          <h2 data-i18n="marca.ban.title" class="text-2xl font-extrabold text-[var(--r-text)] font-display mt-1">
+            Banners Listos para Usar (Discord, X, YouTube y Perfil)
+          </h2>
+          <p data-i18n="marca.ban.lead" class="text-xs text-[var(--r-muted)] mt-1">
+            Cabeceras vectoriales escalables sin pérdida de calidad con zona segura para escritorio y móvil.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        {socialBanners.map((b) => (
+          <article class="marca-card rounded-2xl border border-[var(--r-line)] bg-[var(--r-surface)] p-5 flex flex-col justify-between gap-4 hover:border-[var(--r-accent)] transition-colors">
+            <div class="space-y-3">
+              <button
+                type="button"
+                data-preview-src={b.src}
+                data-preview-title={b.name}
+                data-preview-sub={b.fmt}
+                data-preview-id={`banner:${b.file}`}
+                data-preview-download={b.file}
+                class="relative w-full h-36 rounded-xl bg-[#090d12] border border-[var(--r-line)] flex items-center justify-center p-2 overflow-hidden cursor-zoom-in group"
+              >
+                <img src={b.src} alt={b.name} loading="lazy" decoding="async" class="max-h-full max-w-full object-contain rounded-lg transition-transform duration-300 group-hover:scale-[1.03]" />
+                <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded bg-black/80 border border-white/15 text-[10px] font-mono font-bold text-[var(--r-accent)] uppercase">
+                  {b.badge}
+                </span>
+              </button>
+              <div>
+                <h3 data-i18n={b.nameKey} class="text-sm font-bold text-[var(--r-text)] leading-tight">{b.name}</h3>
+                <span class="text-[11px] font-mono text-[var(--r-accent)] block mt-0.5">{b.fmt}</span>
+                <p data-i18n={b.descKey} class="text-xs text-[var(--r-muted)] mt-1 leading-relaxed">{b.desc}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <a
+                href={b.src}
+                download={b.file}
+                data-i18n="marca.dlSvg"
+                class="marca-box flex-1 py-2 px-3 rounded-xl bg-[var(--r-bg-2)] hover:bg-[var(--r-accent)]/15 border border-[var(--r-line)] hover:border-[var(--r-accent)] text-xs font-mono font-bold text-[var(--r-text)] hover:text-[var(--r-accent)] text-center transition-colors"
+              >
+                Descargar SVG
+              </a>
+              <button
+                type="button"
+                data-copy-text={`https://muntru.me${b.src}`}
+                data-i18n="marca.copyUrl"
+                class="marca-box py-2 px-3 rounded-xl bg-[var(--r-bg-2)] border border-[var(--r-line)] hover:border-[var(--r-accent)] text-xs font-mono text-[var(--r-muted)] hover:text-[var(--r-accent)] transition-colors cursor-pointer"
+              >
+                Copiar URL
+              </button>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- ANIMATED GIFS -->
+    <section id="gifs" class="space-y-6">
+      <div class="pb-3 border-b border-[var(--r-line)] flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span data-i18n="marca.gif.kicker" class="r-kicker">Animación Ligera · Discord &amp; Comunidades</span>
+          <h2 data-i18n="marca.gif.title" class="text-2xl font-extrabold text-[var(--r-text)] font-display mt-1">
+            GIFs Oficiales Ultraligeros (&lt; 45 KB)
+          </h2>
+          <p data-i18n="marca.gif.lead" class="text-xs text-[var(--r-muted)] mt-1">
+            Optimizado para cargar al instante en servidores de Discord, firmas de foro y publicaciones en redes.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        {animatedGifs.map((g) => (
+          <article class="marca-card rounded-2xl border border-[var(--r-line)] bg-[var(--r-surface)] p-5 flex flex-col justify-between gap-4 hover:border-[var(--r-accent)] transition-colors">
+            <div class="space-y-3">
+              <div class="relative w-full h-32 rounded-xl bg-[#090d12] border border-[var(--r-line)] flex items-center justify-center p-2 overflow-hidden">
+                <img src={g.src} alt={g.name} loading="lazy" decoding="async" class="max-h-full max-w-full object-contain rounded" />
+                <span class="absolute top-2 right-2 px-2 py-0.5 rounded bg-black/80 border border-white/15 text-[10px] font-mono font-bold text-[var(--r-accent)] uppercase">
+                  {g.badge}
+                </span>
+              </div>
+              <div>
+                <h3 data-i18n={g.nameKey} class="text-sm font-bold text-[var(--r-text)] leading-tight">{g.name}</h3>
+                <span class="text-[11px] font-mono text-[var(--r-accent)] block mt-0.5">{g.fmt}</span>
+                <p data-i18n={g.descKey} class="text-xs text-[var(--r-muted)] mt-1 leading-relaxed">{g.desc}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <a
+                href={g.src}
+                download={g.file}
+                data-i18n="marca.dlGif"
+                class="marca-box flex-1 py-2 px-3 rounded-xl bg-[var(--r-bg-2)] hover:bg-[var(--r-accent)]/15 border border-[var(--r-line)] hover:border-[var(--r-accent)] text-xs font-mono font-bold text-[var(--r-text)] hover:text-[var(--r-accent)] text-center transition-colors"
+              >
+                Descargar GIF
+              </a>
+              <button
+                type="button"
+                data-copy-text={`https://muntru.me${g.src}`}
+                data-i18n="marca.copyUrl"
+                class="marca-box py-2 px-3 rounded-xl bg-[var(--r-bg-2)] border border-[var(--r-line)] hover:border-[var(--r-accent)] text-xs font-mono text-[var(--r-muted)] hover:text-[var(--r-accent)] transition-colors cursor-pointer"
+              >
+                Copiar URL
+              </button>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- PROMO KIT ES / EN -->
+    <section id="promo-kit" class="marca-card rounded-2xl border border-[var(--r-line)] bg-[var(--r-surface)] p-6 sm:p-8 space-y-6">
+      <div class="pb-4 border-b border-[var(--r-line)] flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span data-i18n="marca.promo.kicker" class="r-kicker">Kit de Promoción · Redes y Comunidad</span>
+          <h2 data-i18n="marca.promo.title" class="text-2xl font-extrabold text-[var(--r-text)] font-display mt-1">
+            Textos, Bios y Enlaces Promocionales (ES / EN)
+          </h2>
+          <p data-i18n="marca.promo.lead" class="text-xs text-[var(--r-muted)] mt-1">
+            Copia en 1 clic presentaciones oficiales, bios, hashtags y enlaces directos listos para compartir en español o inglés.
+          </p>
+        </div>
+        <div class="inline-flex items-center rounded-xl border border-[var(--r-line)] bg-[var(--r-bg-2)] p-1 text-xs font-mono" role="group" aria-label="Idioma del kit promocional">
+          <button type="button" data-promo-lang="es" class="px-3 py-1.5 rounded-lg font-bold bg-[var(--r-accent)] text-black cursor-pointer transition">ES · Castellano</button>
+          <button type="button" data-promo-lang="en" class="px-3 py-1.5 rounded-lg font-bold text-[var(--r-muted)] hover:text-[var(--r-text)] cursor-pointer transition">EN · English</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {promoCopies.map((item) => (
+          <div class="marca-box p-4 rounded-xl bg-[var(--r-bg-2)] border border-[var(--r-line)] flex flex-col justify-between gap-3">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-[var(--r-accent)]" data-promo-label-es={item.labelEs} data-promo-label-en={item.labelEn}>
+                  {item.labelEs}
+                </h3>
+                <button
+                  type="button"
+                  data-copy-promo={item.id}
+                  data-i18n="marca.copy"
+                  class="px-2.5 py-1 rounded-lg bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[11px] font-mono font-bold text-[var(--r-text)] hover:text-[var(--r-accent)] cursor-pointer transition"
+                >
+                  Copiar
+                </button>
+              </div>
+              <p
+                data-promo-body={item.id}
+                data-promo-es={item.es}
+                data-promo-en={item.en}
+                class="text-xs text-[var(--r-text)] leading-relaxed select-all"
+              >
+                {item.es}
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <!-- Direct Promo Links -->
+      <div class="space-y-3 pt-2 border-t border-[var(--r-line)]">
+        <h3 data-i18n="marca.links.title" class="text-xs font-mono font-bold uppercase tracking-wider text-[var(--r-muted)]">
+          Enlaces Oficiales Directos
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          {promoLinks.map((lnk) => (
+            <div class="marca-box p-3 rounded-xl bg-[var(--r-bg-2)] border border-[var(--r-line)] flex flex-col justify-between gap-2">
+              <div>
+                <a
+                  href={lnk.href}
+                  target={lnk.external ? "_blank" : undefined}
+                  rel={lnk.external ? "noopener noreferrer" : undefined}
+                  data-promo-label-es={lnk.labelEs}
+                  data-promo-label-en={lnk.labelEn}
+                  class="text-xs font-bold text-[var(--r-text)] hover:text-[var(--r-accent)] transition-colors block"
+                >
+                  {lnk.labelEs}
+                </a>
+                <span class="text-[10px] font-mono text-[var(--r-muted)] break-all">{lnk.url.replace(/^https:\/\//, "")}</span>
+              </div>
+              <button
+                type="button"
+                data-copy-text={lnk.url}
+                data-i18n="marca.copyUrl"
+                class="w-full py-1 px-2 rounded-lg bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[10px] font-mono font-bold text-[var(--r-muted)] hover:text-[var(--r-accent)] cursor-pointer transition"
+              >
+                Copiar URL
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
     <!-- ECOSYSTEM & SUB-BRAND REFERENCES -->
     <section class="space-y-6">
       <div class="pb-3 border-b border-[var(--r-line)] flex flex-wrap items-end justify-between gap-4">
@@ -597,17 +909,71 @@ const applicationSpecs = [
 </Layout>
 
 <script is:inline>
-  document.querySelectorAll('[data-copy-hex]').forEach(function(btn) {
-    btn.addEventListener('click', function() {
-      var hex = btn.getAttribute('data-copy-hex');
-      if (!hex || !navigator.clipboard) return;
-      navigator.clipboard.writeText(hex).then(function() {
-        var tag = btn.querySelector('.font-mono.text-\\[var\\(--r-accent\\)\\]');
-        if (!tag) return;
-        var orig = tag.textContent;
-        tag.textContent = '¡Copiado!';
-        setTimeout(function() { tag.textContent = orig; }, 1200);
+  (function () {
+    function isEn() {
+      var l = (window.muntruI18n && window.muntruI18n.lang) || document.documentElement.lang || "es";
+      return String(l).toLowerCase().indexOf("en") === 0;
+    }
+    function flashBtn(btn, msg) {
+      var orig = btn.textContent;
+      btn.textContent = msg;
+      setTimeout(function () { btn.textContent = orig; }, 1200);
+    }
+    document.querySelectorAll('[data-copy-hex]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var hex = btn.getAttribute('data-copy-hex');
+        if (!hex || !navigator.clipboard) return;
+        navigator.clipboard.writeText(hex).then(function () {
+          var tag = btn.querySelector('.font-mono.text-\\[var\\(--r-accent\\)\\]');
+          if (!tag) return;
+          flashBtn(tag, isEn() ? 'Copied!' : '¡Copiado!');
+        });
       });
     });
-  });
+    document.querySelectorAll('[data-copy-text]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var txt = btn.getAttribute('data-copy-text');
+        if (!txt || !navigator.clipboard) return;
+        navigator.clipboard.writeText(txt).then(function () {
+          flashBtn(btn, isEn() ? 'Copied!' : '¡Copiado!');
+        });
+      });
+    });
+    document.querySelectorAll('[data-copy-promo]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-copy-promo');
+        var body = document.querySelector('[data-promo-body="' + id + '"]');
+        if (!body || !navigator.clipboard) return;
+        navigator.clipboard.writeText((body.textContent || '').trim()).then(function () {
+          flashBtn(btn, isEn() ? 'Copied!' : '¡Copiado!');
+        });
+      });
+    });
+    function setPromoLang(code) {
+      var lang = code === 'en' ? 'en' : 'es';
+      document.querySelectorAll('[data-promo-lang]').forEach(function (b) {
+        var on = b.getAttribute('data-promo-lang') === lang;
+        b.classList.toggle('bg-[var(--r-accent)]', on);
+        b.classList.toggle('text-black', on);
+        b.classList.toggle('text-[var(--r-muted)]', !on);
+      });
+      document.querySelectorAll('[data-promo-body]').forEach(function (el) {
+        var next = el.getAttribute(lang === 'en' ? 'data-promo-en' : 'data-promo-es');
+        if (next) el.textContent = next;
+      });
+      document.querySelectorAll('[data-promo-label-es]').forEach(function (el) {
+        var next = el.getAttribute(lang === 'en' ? 'data-promo-label-en' : 'data-promo-label-es');
+        if (next) el.textContent = next;
+      });
+    }
+    document.querySelectorAll('[data-promo-lang]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        setPromoLang(b.getAttribute('data-promo-lang') || 'es');
+      });
+    });
+    setPromoLang(isEn() ? 'en' : 'es');
+    document.addEventListener('muntru:i18n', function () {
+      setPromoLang(isEn() ? 'en' : 'es');
+    });
+  })();
 </script>

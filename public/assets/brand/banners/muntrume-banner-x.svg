@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 500" width="1500" height="500">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070b0e"/>
+      <stop offset="55%" stop-color="#0d151b"/>
+      <stop offset="100%" stop-color="#071a14"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="60%" stop-color="#00E5FF"/>
+      <stop offset="100%" stop-color="#EAB308"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1500" height="500" fill="url(#bg)"/>
+  <rect width="1500" height="500" fill="url(#glow)"/>
+  <g stroke="#10B981" stroke-opacity="0.10" stroke-width="1">
+    <line x1="0" y1="110" x2="1500" y2="110"/>
+    <line x1="0" y1="390" x2="1500" y2="390"/>
+    <line x1="210" y1="0" x2="210" y2="500"/>
+    <line x1="1290" y1="0" x2="1290" y2="500"/>
+  </g>
+  <rect x="210" y="110" width="1080" height="3" fill="url(#accent)"/>
+  <rect x="210" y="390" width="1080" height="2" fill="url(#accent)" opacity="0.6"/>
+  <text x="750" y="202" text-anchor="middle" fill="#10B981" font-family="ui-monospace,Consolas,monospace" font-size="21" font-weight="700" letter-spacing="4">OFFICIAL SIM RACING TEAM · BARCELONA</text>
+  <text x="750" y="261" text-anchor="middle" fill="#FFFFFF" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="62" font-weight="900" letter-spacing="3">MUNTRUME MOTORSPORT</text>
+  <text x="750" y="297" text-anchor="middle" fill="#CBD5E1" font-family="ui-monospace,Consolas,monospace" font-size="18" font-weight="600" letter-spacing="2">GT3 · GTP · FORMULA · SETUPS .STO · MUNTRU.ME</text>
+</svg>
