@@ -45,3 +45,5 @@ migrations/
 AUDIT.md
 *.map
 .aider*
+# Muntrume Assistant local store (driver prefs, agenda, reminders)
+discord-bot/data/

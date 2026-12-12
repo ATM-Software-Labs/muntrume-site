@@ -26,6 +26,7 @@ import path from "node:path";
 import { createPublicKey, verify as edVerify, randomBytes } from "node:crypto";
 import { dict } from "../src/i18n/dict.mjs";
 import { signInvite, inviteUrl, parseDorsal, isRole, INVITE_ROLES } from "../src/lib/invite-token.ts";
+import { createAssistant, createFileStore, createMemoryStore, ASSISTANT_COMMANDS } from "./discord-assistant.mjs";
 
 const DISCORD_API = "https://discord.com/api/v10";
 const PERM_ADMINISTRATOR = 1n << 3n;
@@ -37,6 +38,8 @@ export const ENV_KEYS = {
     "DISCORD_WELCOME_CHANNEL_ID", "DISCORD_ROLE_STAFF", "DISCORD_ROLE_PILOT", "DISCORD_ROLE_COMMUNITY",
     "DISCORD_ROLE_GT3", "DISCORD_ROLE_GTP", "DISCORD_ROLE_FORMULA", "DISCORD_ROLE_ENDURANCE", "DISCORD_ROLE_COMUNIDAD",
     "DISCORD_SET_NICKNAME", "PUBLIC_SITE_ORIGIN", "PUBLIC_ONBOARDING_ENDPOINT", "INVITE_TTL_SECONDS", "ONBOARDING_LANG", "PORT",
+    "ASSISTANT_DATA_DIR", "ASSISTANT_CACHE_TTL_SECONDS", "ASSISTANT_MAX_REMINDERS", "ASSISTANT_MAX_AGENDA", "ASSISTANT_GATEWAY", "ASSISTANT_GUILD_EVENTS",
+    "ASSISTANT_AI_BASE_URL", "ASSISTANT_AI_API_KEY", "ASSISTANT_AI_MODEL", "ASSISTANT_AI_RATE_PER_HOUR", "ASSISTANT_AI_MAX_QUESTION", "ASSISTANT_AI_TIMEOUT_MS",
   ],
 };
 const CATEGORY_ROLE_ENV = { GT3: "DISCORD_ROLE_GT3", GTP: "DISCORD_ROLE_GTP", Formula: "DISCORD_ROLE_FORMULA", Endurance: "DISCORD_ROLE_ENDURANCE", Comunidad: "DISCORD_ROLE_COMUNIDAD" };
@@ -74,13 +77,25 @@ export const ALTA_SLASH_COMMAND = {
   ],
 };
 
+export const ALL_COMMANDS = [ALTA_SLASH_COMMAND, ...ASSISTANT_COMMANDS];
+
 // ---------- Discord REST ----------
 function makeApi(env, fetchImpl = fetch) {
   const headers = { Authorization: "Bot " + env.DISCORD_BOT_TOKEN, "Content-Type": "application/json" };
   return async function api(method, route, body, reason) {
     const h = { ...headers };
     if (reason) h["X-Audit-Log-Reason"] = encodeURIComponent(reason);
-    const res = await fetchImpl(DISCORD_API + route, { method, headers: h, body: body === undefined ? undefined : JSON.stringify(body) });
+    let payload = body === undefined ? undefined : JSON.stringify(body);
+    if (body && Array.isArray(body.files) && body.files.length) {
+      // File attachments (e.g. the .ics agenda export): multipart/form-data with payload_json + files[n].
+      const { files, ...rest } = body;
+      const form = new FormData();
+      form.append("payload_json", JSON.stringify({ ...rest, attachments: files.map((f, i) => ({ id: i, filename: f.name })) }));
+      files.forEach((f, i) => form.append("files[" + i + "]", new Blob([f.content], { type: f.type || "application/octet-stream" }), f.name));
+      delete h["Content-Type"];
+      payload = form;
+    }
+    const res = await fetchImpl(DISCORD_API + route, { method, headers: h, body: payload });
     let data = null;
     try { data = res.status === 204 ? null : await res.json(); } catch {}
     return { ok: res.ok, status: res.status, code: data && data.code, data };
@@ -183,8 +198,26 @@ export async function approveOnboarding(entry, perm, approverId, env, api) {
 }
 
 /** Handles one verified interaction. "defer" lets the HTTP layer answer within 3 s and finish later. */
-export async function handleDiscordInteraction(interaction, env = process.env, api = makeApi(env)) {
+let defaultAssistantInstance = null;
+/** Assistant used when none is passed: in-memory prefs (the --serve entry point passes a file-backed one). */
+function defaultAssistant(env) {
+  if (!defaultAssistantInstance) defaultAssistantInstance = createAssistant({ env, store: createMemoryStore() });
+  return defaultAssistantInstance;
+}
+function bindAfter(out, api) {
+  if (out && out.after) { const f = out.after; return { ...out, after: () => f(api) }; }
+  return out;
+}
+
+export async function handleDiscordInteraction(interaction, env = process.env, api = makeApi(env), assistant = defaultAssistant(env)) {
   if (interaction?.type === 1) return { response: { type: 1 } };
+  // Muntrume Assistant: personal commands, autocomplete and agenda confirmation buttons.
+  if ((interaction?.type === 2 || interaction?.type === 4) && interaction?.data?.name !== "alta" && assistant.handles(interaction?.data?.name)) {
+    return bindAfter(await assistant.handle(interaction), api);
+  }
+  if (interaction?.type === 3 && assistant.handlesComponent(interaction?.data?.custom_id)) {
+    return bindAfter(await assistant.handle(interaction), api);
+  }
   const lang = langOf(interaction?.locale, env);
 
   if (interaction?.type === 2 && interaction?.data?.name === "alta") {
@@ -258,6 +291,11 @@ export function verifyDiscordSignature(publicKeyHex, signatureHex, timestamp, bo
 
 function serve(env) {
   const port = Number(env.PORT) || 8787;
+  const dataDir = env.ASSISTANT_DATA_DIR || path.join(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/i, "$1")), "..", "discord-bot", "data");
+  const api = makeApi(env);
+  const assistant = createAssistant({ env: { ...env, ASSISTANT_DATA_DIR: dataDir }, store: createFileStore(dataDir) });
+  setInterval(() => { assistant.runDueReminders(api).catch(() => {}); }, 60000).unref?.();
+  if (env.ASSISTANT_GATEWAY === "1") runGateway(env, assistant, api);
   const server = http.createServer((req, res) => {
     if (req.method !== "POST") { res.writeHead(405).end(); return; }
     let body = "";
@@ -270,7 +308,7 @@ function serve(env) {
       let interaction;
       try { interaction = JSON.parse(body); } catch { res.writeHead(400).end(); return; }
       try {
-        const out = await handleDiscordInteraction(interaction, env);
+        const out = await handleDiscordInteraction(interaction, env, api, assistant);
         res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify(out.response));
         if (out.after) out.after().catch((e) => console.error("[onboarding-bot] follow-up failed:", clean(e && e.message, 120)));
       } catch (e) {
@@ -280,6 +318,36 @@ function serve(env) {
     });
   });
   server.listen(port, () => console.log("[onboarding-bot] listening on :" + port + " (POST, Ed25519-verified)"));
+}
+
+// ---------- Gateway (only for @mentions and DMs; needs the Message Content intent) ----------
+const GATEWAY_INTENTS = (1 << 9) | (1 << 12) | (1 << 15); // GUILD_MESSAGES | DIRECT_MESSAGES | MESSAGE_CONTENT
+export function runGateway(env, assistant, api, WS = globalThis.WebSocket) {
+  if (typeof WS !== "function") { console.error("[assistant] WebSocket not available: mentions/DMs disabled"); return null; }
+  let seq = null, botId = null, hb = null, ws = null, stopped = false;
+  const connect = () => {
+    ws = new WS("wss://gateway.discord.gg/?v=10&encoding=json");
+    ws.onmessage = async (ev) => {
+      let m; try { m = JSON.parse(ev.data); } catch { return; }
+      if (m.s) seq = m.s;
+      if (m.op === 10) {
+        clearInterval(hb);
+        hb = setInterval(() => ws.send(JSON.stringify({ op: 1, d: seq })), m.d.heartbeat_interval);
+        ws.send(JSON.stringify({ op: 2, d: { token: env.DISCORD_BOT_TOKEN, intents: GATEWAY_INTENTS, properties: { os: "linux", browser: "muntrume-assistant", device: "muntrume-assistant" } } }));
+      } else if (m.op === 0 && m.t === "READY") {
+        botId = m.d.user.id;
+        console.log("[assistant] gateway ready (mentions + DMs)");
+      } else if (m.op === 0 && m.t === "MESSAGE_CREATE" && botId) {
+        try {
+          const out = await assistant.handleMessage(m.d, botId);
+          if (out) await api("POST", "/channels/" + m.d.channel_id + "/messages", out);
+        } catch (e) { console.error("[assistant] message failed:", clean(e && e.message, 120)); }
+      } else if (m.op === 7 || m.op === 9) { try { ws.close(); } catch {} }
+    };
+    ws.onclose = () => { clearInterval(hb); if (!stopped) setTimeout(connect, 5000); };
+  };
+  connect();
+  return { stop: () => { stopped = true; clearInterval(hb); try { ws.close(); } catch {} } };
 }
 
 // ---------- CLI ----------
@@ -299,7 +367,8 @@ export async function registerSlashCommand(env, api = makeApi(env)) {
   const missing = ["DISCORD_BOT_TOKEN", "DISCORD_APPLICATION_ID", "DISCORD_GUILD_ID"].filter((k) => !env[k]);
   if (missing.length) return { ok: false, missing };
   try {
-    const r = await api("POST", "/applications/" + env.DISCORD_APPLICATION_ID + "/guilds/" + env.DISCORD_GUILD_ID + "/commands", ALTA_SLASH_COMMAND);
+    // Bulk overwrite of the guild's commands: /alta + every Muntrume Assistant command (idempotent).
+    const r = await api("PUT", "/applications/" + env.DISCORD_APPLICATION_ID + "/guilds/" + env.DISCORD_GUILD_ID + "/commands", ALL_COMMANDS);
     return r.ok ? { ok: true } : { ok: false, status: r.status };
   } catch {
     return { ok: false, status: 0 };
@@ -333,6 +402,23 @@ async function dryRun() {
   console.log("  /alta -> " + (req.response.type === 4 ? "ephemeral ack" : "?") + "; non-staff approve -> " + (denied.response.data && denied.response.data.flags === 64 ? "refused" : "?") + "; bad dorsal -> " + (bad.response.data ? "refused" : "?"));
   console.log("  staff approve -> deferred (type " + ok.response.type + "), API calls: " + calls.length);
   for (const c of calls) console.log("    " + c);
+  // Muntrume Assistant demo with a fake site (no network)
+  const fakeSite = async (url) => {
+    const u = String(url);
+    const body = u.endsWith("/api/calendar/index.json") ? { seasons: [{ id: "demo", role: "active", season: "Demo Season", file: "/data/demo.json" }], specialEvents: { items: [{ id: "demo-12h", year: 2099, title: "Demo 12 Hours", dateLabel: "Demo", startUtc: "2099-01-10T18:00:00Z", endUtc: "2099-01-11T06:00:00Z", type: "TEAM EVENT", discipline: "Endurance", url: "/calendar/special-events/" }] } }
+      : u.endsWith("/data/demo.json") ? { season: "Demo Season", season_start: "2099-01-01", series: [{ name: "GT3 Demo Cup", category: "SPORTS CAR", cars: ["Demo GT3"], weeks: Array.from({ length: 12 }, (_, i) => ({ week_num: i + 1, track_name: "Demo Ring", config: "GP", duration: "40 mins" })) }] }
+      : u.endsWith("/api/setups/index.json") ? { items: [{ car: "Demo GT3", carSlug: "demo-gt3", carClass: "GT3", track: "Demo Ring", trackSlug: "demo-ring", url: "/setups/demo-gt3/demo-ring/" }] }
+      : null;
+    return body ? { ok: true, status: 200, json: async () => body, text: async () => "" } : { ok: false, status: 404 };
+  };
+  const asst = createAssistant({ env, store: createMemoryStore(), fetchImpl: fakeSite, now: () => Date.parse("2098-12-20T10:00:00Z") });
+  const member = { user: { id: user, username: "demo", global_name: "Piloto Demo" }, roles: [], permissions: "0" };
+  const run = async (name, opts) => { const o = await handleDiscordInteraction({ type: 2, token: "tok", locale: "es-ES", member, data: { name, options: opts || [] } }, env, fakeApi, asst); if (o.after) await o.after(); return o; };
+  await run("perfil", [{ type: 1, name: "set", options: [{ name: "clase", value: "GT3" }, { name: "zona_horaria", value: "Europe/Madrid" }, { name: "coche", value: "demo-gt3" }] }]);
+  for (const n of ["semana", "proxima-carrera", "endurance", "ayuda"]) await run(n);
+  await run("setup", [{ name: "coche", value: "demo-gt3" }, { name: "circuito", value: "demo-ring" }]);
+  await run("agenda", [{ type: 1, name: "add", options: [{ name: "carrera", value: "ev:demo-12h:2099" }, { name: "minutos", value: 30 }] }]);
+  console.log("  assistant: " + ALL_COMMANDS.length + " commands; profile, week, next race, endurance, help, setup and agenda answered offline; agenda entries: " + asst.store.listAgenda(user).length + ", reminders: " + asst.store.allReminders().length);
   console.log("  DM closed was simulated -> staff alert posted: " + calls.filter((c) => c.endsWith("/channels/100000000000000003/messages")).length + " staff message(s)");
 }
 

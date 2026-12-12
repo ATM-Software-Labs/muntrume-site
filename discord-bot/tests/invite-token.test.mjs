@@ -36,7 +36,9 @@ test("rejects a tampered payload (dorsal/permission escalation)", async () => {
 
 test("rejects a tampered or truncated signature", async () => {
   const { token } = await signInvite(input, SECRET, NOW);
-  const flipped = token.slice(0, -1) + (token.endsWith("A") ? "B" : "A");
+  // flip the first signature char: the last base64url char carries 2 padding bits a lenient decoder ignores (flaky)
+  const cut = token.lastIndexOf(".") + 1;
+  const flipped = token.slice(0, cut) + (token[cut] === "A" ? "Q" : "A") + token.slice(cut + 1);
   assert.equal((await verifyInvite(flipped, SECRET, NOW)).valid, false);
   assert.equal((await verifyInvite(token.slice(0, -3), SECRET, NOW)).reason, "invalid_format");
 });

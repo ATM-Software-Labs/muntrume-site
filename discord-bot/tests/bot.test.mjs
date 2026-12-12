@@ -152,9 +152,11 @@ test("command registration is graceful without env and uses the guild route with
   const seen = [];
   const r = await registerSlashCommand(env, async (m, route, body) => { seen.push([m, route, body]); return { ok: true, status: 200 }; });
   assert.equal(r.ok, true);
-  assert.equal(seen[0][0], "POST");
+  assert.equal(seen[0][0], "PUT");
   assert.equal(seen[0][1], "/applications/" + env.DISCORD_APPLICATION_ID + "/guilds/" + env.DISCORD_GUILD_ID + "/commands");
-  assert.equal(seen[0][2].name, "alta");
+  assert.ok(Array.isArray(seen[0][2]));
+  assert.equal(seen[0][2][0].name, "alta");
+  assert.ok(seen[0][2].some((c) => c.name === "perfil" && c.name_localizations["en-US"] === "profile"));
   assert.equal(ALTA_SLASH_COMMAND.options.length, 4);
   assert.deepEqual(await registerSlashCommand(env, async () => { throw new Error("net"); }), { ok: false, status: 0 });
 });

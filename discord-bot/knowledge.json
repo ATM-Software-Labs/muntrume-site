@@ -1,0 +1,260 @@
+{
+ "version": 1,
+ "note": "Curated ES/EN tips and FAQ for Muntrume Assistant (/consejo, /pregunta, AI grounding). Generic sim-racing advice, no brands.",
+ "topics": {
+  "combustible": [
+   {
+    "es": "Calcula consumo por vuelta en 3 vueltas limpias y añade 1 vuelta de margen + la vuelta de salida. Mejor sobrar 0,5 L que quedarse en la última curva.",
+    "en": "Measure fuel per lap over 3 clean laps and add 1 lap of margin plus the out lap. Better 0.5 L spare than running dry in the last corner.",
+    "url": "/endurance/"
+   },
+   {
+    "es": "Lift and coast: suelta el acelerador 50-100 m antes de la frenada en rectas largas. Ahorras combustible perdiendo muy poco tiempo.",
+    "en": "Lift and coast: lift 50-100 m before the braking point on long straights. You save fuel for very little lap time."
+   },
+   {
+    "es": "En carreras con repostaje, compara el tiempo de pit (entrada + parada + salida) con lo que pierdes ahorrando: a veces una parada extra es más rápida.",
+    "en": "In races with refuelling, compare pit time (entry + stop + exit) with what fuel saving costs you: sometimes an extra stop is faster."
+   }
+  ],
+  "neumaticos": [
+   {
+    "es": "Las 2-3 primeras vueltas con neumáticos fríos: frena antes y acelera progresivo. La mayoría de trompos de salida vienen de ahí.",
+    "en": "The first 2-3 laps on cold tyres: brake earlier and feed in throttle gently. Most opening-lap spins come from that."
+   },
+   {
+    "es": "Mira las temperaturas izquierda-centro-derecha: si el interior está mucho más caliente, sobra caída negativa o presión baja.",
+    "en": "Check inner-middle-outer temperatures: a much hotter inner edge means too much negative camber or too low pressure."
+   },
+   {
+    "es": "Presión en caliente es lo que importa: ajusta en frío para llegar a la ventana objetivo tras 4-5 vueltas.",
+    "en": "Hot pressure is what matters: set cold pressures so you hit the target window after 4-5 laps."
+   }
+  ],
+  "setup": [
+   {
+    "es": "Cambia una sola cosa cada vez y prueba 3 vueltas. Si no notas diferencia, vuelve atrás.",
+    "en": "Change one thing at a time and test 3 laps. If you can't feel it, revert.",
+    "url": "/setups/"
+   },
+   {
+    "es": "Subviraje en entrada: más freno atrás (bias) o barra delantera más blanda. Sobreviraje en salida: menos diferencial o barra trasera más blanda.",
+    "en": "Entry understeer: move brake bias rearward or soften the front bar. Exit oversteer: less diff lock or a softer rear bar."
+   },
+   {
+    "es": "Empieza siempre por un setup base fiable del equipo y ajusta solo frenos y ala hasta ser constante.",
+    "en": "Always start from a reliable team baseline setup and only adjust brakes and wing until you're consistent.",
+    "url": "/setups/"
+   }
+  ],
+  "circuito": [
+   {
+    "es": "Aprende el circuito por sectores: primero puntos de frenada, luego líneas, y solo después ritmo.",
+    "en": "Learn a track by sectors: braking points first, then lines, and only then pace."
+   },
+   {
+    "es": "Usa referencias fijas (carteles, pianos) en lugar de la distancia que crees ver; son repetibles vuelta a vuelta.",
+    "en": "Use fixed references (boards, kerbs) instead of perceived distance; they're repeatable lap after lap."
+   },
+   {
+    "es": "Una curva lenta antes de una recta larga vale más que cualquier otra: sacrifica la entrada para salir rápido.",
+    "en": "A slow corner before a long straight is worth more than any other: sacrifice the entry to exit fast."
+   }
+  ],
+  "carrera": [
+   {
+    "es": "En la salida tu objetivo es terminar la primera vuelta sin daños, no ganar 3 posiciones.",
+    "en": "At the start your goal is to finish lap 1 without damage, not gain 3 places."
+   },
+   {
+    "es": "Si te defienden por dentro, cruza la trayectoria y prepara la salida: el adelantamiento se hace en la recta siguiente.",
+    "en": "If they defend the inside, cross over and set up the exit: the pass happens on the next straight."
+   },
+   {
+    "es": "Avisa por radio o chat si tienes un problema y aparta la línea: respeto en pista = invitaciones a más carreras.",
+    "en": "Call it on radio or chat if you have a problem and get off the line: respect on track = more race invites."
+   }
+  ],
+  "resistencia": [
+   {
+    "es": "Planifica stints con 2-3 pilotos por igual y deja margen para un safety car; revisa el plan en el planificador.",
+    "en": "Plan stints evenly across 2-3 drivers and leave room for a safety car; check the plan in the planner.",
+    "url": "/endurance/"
+   },
+   {
+    "es": "De noche, sube un poco el brillo del sim y baja el del dash: verás antes las frenadas.",
+    "en": "At night, raise sim brightness a little and dim the dash: you'll spot braking points sooner."
+   },
+   {
+    "es": "El cambio de piloto es tiempo perdido: ensaya el procedimiento y deja el setup ya acordado.",
+    "en": "Driver swaps cost time: rehearse the procedure and agree the setup beforehand."
+   }
+  ],
+  "lluvia": [
+   {
+    "es": "En mojado sal de la trazada seca: hay más agarre fuera de la goma de la línea ideal.",
+    "en": "In the wet, leave the dry line: there's more grip off the rubbered racing line."
+   },
+   {
+    "es": "Frena en línea recta, suelta antes y acelera con marchas más largas para no patinar.",
+    "en": "Brake in a straight line, release earlier and use higher gears to avoid wheelspin."
+   },
+   {
+    "es": "Si dudas entre secos y mojados, mira los tiempos de los que han cambiado: 2 vueltas bastan para decidir.",
+    "en": "If you're unsure between slicks and wets, watch the times of those who switched: 2 laps are enough to decide."
+   }
+  ]
+ },
+ "faq": [
+  {
+   "keywords": [
+    "setup",
+    "sto",
+    "descargar",
+    "download",
+    "cargar",
+    "load"
+   ],
+   "q": {
+    "es": "¿Cómo cargo un setup del equipo?",
+    "en": "How do I load a team setup?"
+   },
+   "a": {
+    "es": "Descarga el .sto desde la página del setup en muntru.me y cópialo en la carpeta de setups del coche; luego cárgalo en el garaje del simulador. Con MMT Sync se sincronizan solos.",
+    "en": "Download the .sto from the setup page on muntru.me and copy it into the car's setups folder, then load it in the sim garage. With MMT Sync they sync automatically."
+   },
+   "url": "/setups/"
+  },
+  {
+   "keywords": [
+    "unirme",
+    "alta",
+    "join",
+    "equipo",
+    "team",
+    "entrar"
+   ],
+   "q": {
+    "es": "¿Cómo entro en el equipo?",
+    "en": "How do I join the team?"
+   },
+   "a": {
+    "es": "Usa /alta en este servidor; el staff la aprueba y te llega un enlace de invitación por DM.",
+    "en": "Use /alta in this server; staff approves it and you get an invite link by DM."
+   },
+   "url": "/join/"
+  },
+  {
+   "keywords": [
+    "calendario",
+    "calendar",
+    "semana",
+    "week",
+    "series",
+    "temporada",
+    "season"
+   ],
+   "q": {
+    "es": "¿Dónde veo el calendario?",
+    "en": "Where's the calendar?"
+   },
+   "a": {
+    "es": "En /semana tienes tu semana filtrada por clase y en la web el calendario completo con BoP.",
+    "en": "Use /week for your week filtered by class, and the site has the full calendar with BoP."
+   },
+   "url": "/calendar/"
+  },
+  {
+   "keywords": [
+    "combustible",
+    "fuel",
+    "stint",
+    "resistencia",
+    "endurance",
+    "paradas",
+    "pit"
+   ],
+   "q": {
+    "es": "¿Cómo calculo combustible y stints?",
+    "en": "How do I plan fuel and stints?"
+   },
+   "a": {
+    "es": "El planificador de resistencia calcula consumo, stints y paradas a partir de tu ritmo.",
+    "en": "The endurance planner works out fuel, stints and stops from your pace."
+   },
+   "url": "/endurance/"
+  },
+  {
+   "keywords": [
+    "overlay",
+    "hud",
+    "sync",
+    "app",
+    "telemetria",
+    "telemetry"
+   ],
+   "q": {
+    "es": "¿Qué es MMT Sync?",
+    "en": "What is MMT Sync?"
+   },
+   "a": {
+    "es": "La app de escritorio del equipo: overlays a 60 Hz, sincronización de setups y telemetría.",
+    "en": "The team's desktop app: 60 Hz overlays, setup sync and telemetry."
+   },
+   "url": "/app/"
+  },
+  {
+   "keywords": [
+    "skin",
+    "skins",
+    "pintura",
+    "livery",
+    "diseño"
+   ],
+   "q": {
+    "es": "¿Dónde están las skins del equipo?",
+    "en": "Where are the team skins?"
+   },
+   "a": {
+    "es": "En la galería de skins y en Skins Studio para crear la tuya.",
+    "en": "In the skins gallery, and in Skins Studio to make your own."
+   },
+   "url": "/skins/"
+  },
+  {
+   "keywords": [
+    "recordatorio",
+    "reminder",
+    "avisar",
+    "aviso",
+    "agenda",
+    "ics"
+   ],
+   "q": {
+    "es": "¿Puedo recibir avisos antes de correr?",
+    "en": "Can I get reminders before racing?"
+   },
+   "a": {
+    "es": "Sí: /agenda add o /recordatorio crear y te escribo por DM los minutos que elijas antes.",
+    "en": "Yes: /agenda add or /reminder create and I'll DM you the minutes you choose beforehand."
+   }
+  },
+  {
+   "keywords": [
+    "licencia",
+    "license",
+    "irating",
+    "safety",
+    "rating"
+   ],
+   "q": {
+    "es": "¿Cómo subo de licencia?",
+    "en": "How do I get a license promotion?"
+   },
+   "a": {
+    "es": "Corre limpio: el safety rating sube con vueltas sin incidentes. Prioriza terminar carreras sin contacto antes que el ritmo.",
+    "en": "Race clean: safety rating rises with incident-free laps. Prioritise finishing without contact over pace."
+   }
+  }
+ ]
+}
