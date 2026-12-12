@@ -569,7 +569,7 @@ export function createEngine({ env = {}, site, knowledge = { topics: {}, faq: []
     const q = cleanText(text, maxQ());
     if (!q) return { ...help(p.lang), source: "command" };
     const intent = detectIntent(q);
-    if (intent) return { ...(await runIntent(intent, p)), source: "command" };
+    if (intent) return { ...(await runIntent(intent, p)), source: "command", kind: intent.kind };
     if (ai.enabled()) {
       if (!ai.rateOk(key)) return { text: et(p.lang, "rate"), ok: false, source: "rate" };
       const context = await buildGrounding({ site, knowledge, prefs: p.prefs, lang: p.lang, question: q, now: now(), origin, news });

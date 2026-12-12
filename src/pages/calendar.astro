@@ -926,7 +926,7 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
     }
     async function calLoadDict(code) {
       if (code === "es" || calDicts[code]) return;
-      try { const r = await fetch("/assets/i18n/" + code + ".json?v=t361"); if (r.ok) calDicts[code] = await r.json(); } catch (e) {}
+      try { const r = await fetch("/assets/i18n/" + code + ".json?v=t362"); if (r.ok) calDicts[code] = await r.json(); } catch (e) {}
     }
     function calApplyLang(code) {
       const c = ["en", "ca", "fr"].includes(code) ? code : "es";
