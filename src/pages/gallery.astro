@@ -2,10 +2,66 @@
 import { ROUTES } from "../lib/site-links";
 import Layout from '../layouts/Layout.astro';
 import CommunityUploadModal from '../components/CommunityUploadModal.astro';
+import { TRACK_GALLERY_PHOTOS, PADDOCK_ALBUMS } from '../data/paddock-gallery';
 
 const pageTitle = 'Galería de competición | Muntrume Motorsport';
 const pageDescription =
   'Capturas reales en pista de Muntrume Motorsport en iRacing: GT3, prototipos GTP y stints nocturnos de resistencia.';
+
+interface StaticGalleryItem {
+  id: string;
+  category: string;
+  badge: string;
+  title: string;
+  caption: string;
+  circuit: string;
+  img: string;
+  carSlug: string;
+}
+
+const seenImgs = new Set<string>();
+const staticGalleryItems: StaticGalleryItem[] = [];
+for (const p of TRACK_GALLERY_PHOTOS) {
+  if (seenImgs.has(p.img)) continue;
+  seenImgs.add(p.img);
+  staticGalleryItems.push({
+    id: p.id,
+    category: p.category,
+    badge: p.badge,
+    title: p.title,
+    caption: p.caption,
+    circuit: p.circuit,
+    img: p.img,
+    carSlug: '',
+  });
+}
+for (const alb of PADDOCK_ALBUMS) {
+  for (const ph of alb.photos) {
+    if (seenImgs.has(ph.img)) continue;
+    seenImgs.add(ph.img);
+    staticGalleryItems.push({
+      id: ph.id,
+      category: alb.carClass.toLowerCase(),
+      badge: alb.carClass,
+      title: ph.title,
+      caption: ph.desc,
+      circuit: ph.subtitle,
+      img: ph.img,
+      carSlug: alb.slug,
+    });
+  }
+}
+
+const staticCategoryCounts: Record<string, number> = {};
+for (const item of staticGalleryItems) {
+  staticCategoryCounts[item.category] = (staticCategoryCounts[item.category] || 0) + 1;
+}
+const staticFilterCats = [
+  { key: 'gt3', label: 'GT3', i18n: '' },
+  { key: 'gtp', label: 'Prototipos GTP', i18n: 'gal.filter.gtp' },
+  { key: 'cup', label: 'Cup', i18n: '' },
+  { key: 'night', label: 'Noche / Resistencia', i18n: 'gal.filter.night' },
+].filter((c) => (staticCategoryCounts[c.key] || 0) > 0);
 
 const gallerySchema = {
   '@context': 'https://schema.org',
@@ -18,6 +74,8 @@ const gallerySchema = {
 <Layout
   title={pageTitle}
   description={pageDescription}
+  i18nTitle="meta.gallery.title"
+  i18nDescription="meta.gallery.desc"
   canonical="https://muntru.me/galeria/"
   ogImage="https://muntru.me/assets/img/coche1.webp"
   ogImageAlt="Galería de competición Muntrume Motorsport"
@@ -59,8 +117,17 @@ const gallerySchema = {
             data-filter="all"
             class="galeria-filter-btn px-3.5 py-1.5 rounded-full text-xs font-mono font-bold transition cursor-pointer bg-[var(--r-accent)] text-[var(--r-accent-ink)] border border-[var(--r-accent)]"
           >
-            Todas
+            <span data-i18n="gal.filter.all">Todas</span> ({staticGalleryItems.length})
           </button>
+          {staticFilterCats.map((cat) => (
+            <button
+              type="button"
+              data-filter={cat.key}
+              class="galeria-filter-btn px-3.5 py-1.5 rounded-full text-xs font-mono font-semibold transition cursor-pointer bg-[var(--r-surface)] text-[var(--r-muted)] border border-[var(--r-line)] hover:border-[var(--r-accent)]"
+            >
+              {cat.i18n ? <span data-i18n={cat.i18n}>{cat.label}</span> : cat.label} ({staticCategoryCounts[cat.key]})
+            </button>
+          ))}
         </div>
         <select id="glSortSelect" class="h-8 rounded-full border border-[var(--r-line)] bg-[var(--r-surface)] px-3 text-[11px] font-mono text-[var(--r-text)] outline-none cursor-pointer">
           <option data-i18n="p.1xxtnqq" value="popular">Más Populares (iRacing + Likes)</option>
@@ -71,13 +138,47 @@ const gallerySchema = {
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="galeriaGrid">
-      <div class="col-span-full rounded-2xl border border-dashed border-[var(--r-line)] bg-[var(--r-surface)]/60 p-10 text-center space-y-3">
-        <p data-i18n="p.9w21h" class="text-sm font-mono text-[var(--r-muted)]">Todavía no hay capturas publicadas</p>
-        <button data-i18n="p.1vjnff5" type="button" data-open-community-upload class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-mono font-bold cursor-pointer">+ Subir captura</button>
-      </div>
+      {staticGalleryItems.map((item) => (
+        <article
+          class="galeria-card group rounded-2xl border border-[var(--r-line)] bg-[var(--r-surface)] overflow-hidden flex flex-col hover:border-[var(--r-accent)] transition-colors"
+          data-category={item.category}
+        >
+          <button
+            type="button"
+            class="galeria-open-btn relative block w-full aspect-video bg-[#090d12] overflow-hidden text-left cursor-zoom-in"
+            data-src={item.img}
+            data-title={item.title}
+            data-sub={`${item.circuit} · ${item.badge}`}
+            data-photo-id={item.id}
+            data-car-slug={item.carSlug}
+            data-author="Muntrume Motorsport"
+            data-likes="0"
+          >
+            <img
+              src={item.img}
+              alt={item.title}
+              loading="lazy"
+              decoding="async"
+              class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+            />
+            <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-black/75 border border-white/15 text-[10px] font-mono font-bold text-[var(--r-accent)] uppercase">
+              {item.badge}
+            </span>
+          </button>
+          <div class="p-4 flex-1 flex flex-col justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-[var(--r-text)] leading-snug">{item.title}</h2>
+              <p class="text-xs text-[var(--r-muted)] mt-1 leading-relaxed">{item.caption}</p>
+            </div>
+            <div class="text-[11px] font-mono text-[var(--r-muted)] pt-2 border-t border-[var(--r-line)]/60 truncate">
+              {item.circuit}
+            </div>
+          </div>
+        </article>
+      ))}
     </div>
     <div class="mt-6 flex justify-center">
-      <button type="button" id="glLoadMoreBtn" hidden class="px-5 py-2.5 rounded-xl border border-[var(--r-line)] bg-[var(--r-surface)] hover:border-[var(--r-accent)] text-xs font-mono font-bold text-[var(--r-text)] transition cursor-pointer">
+      <button data-i18n="gal.loadMore" type="button" id="glLoadMoreBtn" hidden class="px-5 py-2.5 rounded-xl border border-[var(--r-line)] bg-[var(--r-surface)] hover:border-[var(--r-accent)] text-xs font-mono font-bold text-[var(--r-text)] transition cursor-pointer">
         Cargar más capturas ↓
       </button>
     </div>
@@ -103,6 +204,7 @@ const gallerySchema = {
             id="glLbDownload"
             href="#"
             download
+            data-i18n="gal.dlHd"
             class="px-3 py-1.5 rounded-lg bg-[var(--r-bg-2)] border border-[var(--r-line)] hover:border-[var(--r-accent)] text-xs font-mono font-bold text-[var(--r-text)] transition"
           >
             Descargar HD
@@ -513,16 +615,7 @@ const gallerySchema = {
       const grid = document.getElementById('galeriaGrid');
       if (!grid) return;
       if (data.photos.length === 0) {
-        grid.innerHTML = `
-          <div class="col-span-full rounded-2xl border border-dashed border-[var(--r-line)] bg-[var(--r-surface)]/60 p-10 text-center space-y-3">
-            <p class="text-sm font-mono text-[var(--r-muted)]">Próximamente nuevas capturas oficiales del equipo</p>
-            <button type="button" data-open-community-upload class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-mono font-bold cursor-pointer">+ Subir captura</button>
-          </div>
-        `;
-        grid.querySelector('[data-open-community-upload]')?.addEventListener('click', () => {
-          const m = document.getElementById('communityUploadModal');
-          if (m) m.hidden = false;
-        });
+        // Keep the pre-rendered static team captures visible instead of showing an empty state
         return;
       }
       grid.innerHTML = data.photos.map((p: any, idx: number) => renderCardHtml(p, idx)).join('');

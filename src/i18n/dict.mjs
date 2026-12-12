@@ -3640,4 +3640,12 @@ export const dict = {
   "rec.v.custom.k": { en: "Customization & API", ca: "Personalització i API", fr: "Personnalisation & API" },
   "rec.v.custom.t": { en: "Skins Studio, Brand, Apps, API & Legal", ca: "Skins Studio, Marca, Apps, API i Legal", fr: "Skins Studio, Marque, Apps, API & Légal" },
   "rec.v.custom.d": { en: "Design 2D/3D liveries, install MMT Sync/Pocket and check the API.", ca: "Dissenya liveries 2D/3D, instal·la MMT Sync/Pocket i consulta l'API.", fr: "Créez des livrées 2D/3D, installez MMT Sync/Pocket et consultez l'API." },
+  // /gallery/ static track gallery (ES / EN)
+  "meta.gallery.title": { en: "Racing Gallery | Muntrume Motorsport", ca: "Galeria de competició | Muntrume Motorsport", fr: "Galerie de course | Muntrume Motorsport" },
+  "meta.gallery.desc": { en: "On-track iRacing captures from Muntrume Motorsport: GT3, GTP prototypes and night endurance stints.", ca: "Captures reals en pista de Muntrume Motorsport a iRacing: GT3, prototips GTP i stints nocturns.", fr: "Captures en piste iRacing de Muntrume Motorsport : GT3, prototypes GTP et relais de nuit." },
+  "gal.filter.all": { en: "All", ca: "Totes", fr: "Toutes" },
+  "gal.filter.gtp": { en: "GTP Prototypes", ca: "Prototips GTP", fr: "Prototypes GTP" },
+  "gal.filter.night": { en: "Night / Endurance", ca: "Nit / Resistència", fr: "Nuit / Endurance" },
+  "gal.dlHd": { en: "Download HD", ca: "Descarrega HD", fr: "Télécharger HD" },
+  "gal.loadMore": { en: "Load more captures ↓", ca: "Carrega més captures ↓", fr: "Charger plus de captures ↓" },
 };
