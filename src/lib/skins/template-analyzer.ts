@@ -1,4 +1,4 @@
-import { readPsd, type Layer } from "ag-psd";
+import { readPsd, type Layer, type Psd } from "ag-psd";
 import { decodeTgaToImageData } from "./tga-codec";
 import type { TemplateAnalysisResult, ZoneKey, ZoneRect } from "./types";
 
@@ -23,7 +23,17 @@ export interface LoadedTemplate {
   filename: string;
   format: string;
   layerCount?: number;
+  /**
+   * True when the file carries no recognisable iRacing layer structure (flat PNG/TGA/WEBP, PSD without layers
+   * or without Wire/Mask/Car_Mandatory/Car Patterns groups). Such "legacy" skins are loaded as a clean flattened
+   * base layer (`canvas`) instead of failing.
+   */
+  legacy?: boolean;
+  legacyReason?: "flat-image" | "psd-no-layers" | "psd-no-iracing-structure" | "psd-layer-read-fallback";
 }
+
+/** Fired on `window` after a legacy skin was decoded (detail = { filename, format, reason, width, height }). */
+export const LEGACY_SKIN_EVENT = "mmt:skin-legacy-loaded";
 
 const SKIP_GROUP_RE = /custom\s*spec\s*map|car\s*patterns|imsa\s*style\s*size|pit\s*box|pitboard/i;
 const WIRE_LAYER_RE = /^wire(frame)?$|\bwireframe\b|uv\s*grid/i;
@@ -120,14 +130,62 @@ function countPsdLayers(layers: Layer[] | undefined): number {
 }
 
 export async function loadTemplateFile(file: File): Promise<LoadedTemplate> {
+  const loaded = await loadTemplateFileCore(file);
+  if (loaded.legacy && typeof window !== "undefined") {
+    try {
+      window.dispatchEvent(
+        new CustomEvent(LEGACY_SKIN_EVENT, {
+          detail: {
+            filename: loaded.filename,
+            format: loaded.format,
+            reason: loaded.legacyReason ?? "flat-image",
+            width: loaded.width,
+            height: loaded.height,
+          },
+        }),
+      );
+    } catch {
+      /* the event is optional UI sugar; never block loading */
+    }
+  }
+  return loaded;
+}
+
+function flattenVisiblePsdLayers(psd: Psd, w: number, h: number): HTMLCanvasElement | null {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext("2d");
+  if (!ctx) return null;
+  const drawn = drawMatchingPsdLayers(ctx, psd.children, () => true, { includeHidden: false, alphaMultiplier: 1 });
+  return drawn > 0 ? c : null;
+}
+
+async function loadTemplateFileCore(file: File): Promise<LoadedTemplate> {
   const lower = file.name.toLowerCase();
   if (lower.endsWith(".psd")) {
     const buf = await file.arrayBuffer();
-    const psd = readPsd(buf, {
-      skipThumbnail: true,
-      skipCompositeImageData: true,
-      skipLayerImageData: false,
-    });
+    let psd: Psd;
+    let layerReadFallback = false;
+    try {
+      psd = readPsd(buf, {
+        skipThumbnail: true,
+        skipCompositeImageData: true,
+        skipLayerImageData: false,
+      });
+    } catch {
+      // Old / unusual PSDs whose layer records cannot be parsed: fall back to the flattened composite.
+      try {
+        psd = readPsd(buf, {
+          skipThumbnail: true,
+          skipCompositeImageData: false,
+          skipLayerImageData: true,
+        });
+        layerReadFallback = true;
+      } catch {
+        throw new Error("No se pudo leer el PSD (archivo dañado o formato no soportado). Exporta la skin como PNG o TGA e inténtalo de nuevo.");
+      }
+    }
     const w = psd.width || 2048;
     const h = psd.height || 2048;
 
@@ -198,6 +256,40 @@ export async function loadTemplateFile(file: File): Promise<LoadedTemplate> {
     // 5. Analysis canvas (prefer crisp Mask, otherwise Wireframe)
     const analysisCanvas = maskCount > 0 ? maskCanvas : wfCanvas;
 
+    // 6. Legacy skins: no Wire / Mask / Car_Mandatory / Car Patterns structure detected → load as a clean base layer.
+    const hasIracingStructure = wfCount > 0 || maskCount > 0 || partsCount > 0 || carPatterns.length > 0;
+    if (!hasIracingStructure) {
+      const layerTotal = countPsdLayers(psd.children);
+      let flat: HTMLCanvasElement | null = layerReadFallback ? null : flattenVisiblePsdLayers(psd, w, h);
+      if (!flat) {
+        let composite: HTMLCanvasElement | undefined = psd.canvas as HTMLCanvasElement | undefined;
+        if (!composite && !layerReadFallback) {
+          try {
+            composite = readPsd(buf, { skipThumbnail: true, skipLayerImageData: true, skipCompositeImageData: false }).canvas as
+              | HTMLCanvasElement
+              | undefined;
+          } catch {
+            composite = undefined;
+          }
+        }
+        flat = document.createElement("canvas");
+        flat.width = w;
+        flat.height = h;
+        if (composite) flat.getContext("2d")?.drawImage(composite, 0, 0);
+        // Without any pixel data the skin simply becomes an empty (transparent) clean base.
+      }
+      return {
+        canvas: flat,
+        width: w,
+        height: h,
+        filename: file.name,
+        format: "PSD",
+        layerCount: layerTotal,
+        legacy: true,
+        legacyReason: layerReadFallback ? "psd-layer-read-fallback" : layerTotal === 0 ? "psd-no-layers" : "psd-no-iracing-structure",
+      };
+    }
+
     return {
       canvas: analysisCanvas,
       wireframeCanvas: wfCount > 0 ? wfCanvas : null,
@@ -221,7 +313,7 @@ export async function loadTemplateFile(file: File): Promise<LoadedTemplate> {
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("No se pudo inicializar Canvas 2D.");
     ctx.putImageData(imgData, 0, 0);
-    return { canvas, width: imgData.width, height: imgData.height, filename: file.name, format: "TGA" };
+    return { canvas, width: imgData.width, height: imgData.height, filename: file.name, format: "TGA", legacy: true, legacyReason: "flat-image" };
   }
 
   const dataUrl = await new Promise<string>((resolve, reject) => {
@@ -251,6 +343,8 @@ export async function loadTemplateFile(file: File): Promise<LoadedTemplate> {
     height: canvas.height,
     filename: file.name,
     format: lower.endsWith(".png") ? "PNG" : lower.endsWith(".webp") ? "WEBP" : "IMAGE",
+    legacy: true,
+    legacyReason: "flat-image",
   };
 }
 

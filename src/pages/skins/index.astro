@@ -1262,7 +1262,8 @@ const skinsSeoSchema = {
 
   <script>
     import { initSkinsStudio } from "../../lib/skins/studio-app";
-    const APP_BUILD_VERSION = "mmt-skins-2026-12-09-v43";
+    import { initLegacySkinTopLayer } from "../../lib/skins/legacy-skin-top-layer";
+    const APP_BUILD_VERSION = "mmt-skins-2026-12-12-v44";
     try {
       const prevVer = localStorage.getItem("sk_app_build_version");
       if (prevVer && prevVer !== APP_BUILD_VERSION && !sessionStorage.getItem("sk_ver_reloaded")) {
@@ -1291,6 +1292,11 @@ const skinsSeoSchema = {
         initSkinsStudio();
       } catch (err) {
         console.error("[MMT Skins Studio] Boot error:", err);
+      }
+      try {
+        initLegacySkinTopLayer();
+      } catch (err) {
+        console.warn("[MMT Skins Studio] Legacy skin helper skipped:", err);
       }
     };
     if (document.readyState === "loading") {

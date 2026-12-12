@@ -3387,4 +3387,8 @@ export const dict = {
   "cal.dyn.archiveLoading": {"en": "Loading static archive..."},
   "cal.dyn.archiveError": {"en": "Could not load the static archive."},
   "cal.dyn.archiveMeta": {"en": "{n} archived series · read-only"},
+  // skn.legacy.* = runtime notes of /skins/ for legacy skins (script-set text, no data-i18n; Spanish source in legacy-skin-top-layer.ts).
+  "skn.legacy.loaded": { en: "Legacy skin loaded as a clean base layer (no layer structure detected).", ca: "Skin antiga carregada com a capa base neta (sense estructura de capes detectada).", fr: "Ancien skin chargé comme calque de base propre (aucune structure de calques détectée)." },
+  "skn.legacy.top": { en: "Your layers ({n}) stay on top of the stack.", ca: "Les teves capes ({n}) queden al capdamunt de la pila.", fr: "Vos calques ({n}) restent tout en haut de la pile." },
+  "skn.legacy.topNone": { en: "Your new layers will be placed on top of the stack.", ca: "Les teves capes noves es col·locaran al capdamunt de la pila.", fr: "Vos nouveaux calques seront placés tout en haut de la pile." },
 };

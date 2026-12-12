@@ -1,7 +1,8 @@
 /**
  * Pure browser TGA (Truevision Targa) encoder & decoder for iRacing paints.
  * - Encoder outputs uncompressed 24-bit BGR (type 2, bottom-up) — 100% compatible with iRacing & Trading Paints.
- * - Decoder supports 24/32-bit uncompressed (type 2) and RLE (type 10) templates exported from Photoshop/GIMP/iRacing.
+ * - Decoder supports 24/32-bit true-color (type 2 / RLE 10) templates exported from Photoshop/GIMP/iRacing,
+ *   plus legacy skins: 15/16-bit true-color, color-mapped (1/9) and grayscale (3/11).
  */
 
 export function encodeTgaFromImageData(imageData: ImageData, includeAlpha = false): Uint8Array {
@@ -60,6 +61,7 @@ export function decodeTgaToImageData(buffer: ArrayBuffer): ImageData {
   const idLength = bytes[0];
   const colorMapType = bytes[1];
   const imageType = bytes[2];
+  const colorMapFirst = bytes[3] | (bytes[4] << 8);
   const colorMapLength = bytes[5] | (bytes[6] << 8);
   const colorMapEntrySize = bytes[7];
   const width = bytes[12] | (bytes[13] << 8);
@@ -68,66 +70,107 @@ export function decodeTgaToImageData(buffer: ArrayBuffer): ImageData {
   const descriptor = bytes[17];
 
   if (width <= 0 || height <= 0 || width > 8192 || height > 8192) {
-    throw new Error(`Dimensiones TGA no soportadas (${width}×${height}).`);
+    throw new Error("Dimensiones TGA no soportadas (" + width + "×" + height + ").");
   }
-  if (imageType !== 2 && imageType !== 10) {
-    throw new Error(`Tipo TGA ${imageType} no soportado. Usa TGA RGB/RGBA 24 o 32 bits (sin compresión o RLE).`);
+  // Legacy skins: besides true-color (2/10) accept color-mapped (1/9) and grayscale (3/11), plain or RLE.
+  const isRle = imageType === 9 || imageType === 10 || imageType === 11;
+  const baseType = isRle ? imageType - 8 : imageType;
+  if (baseType !== 1 && baseType !== 2 && baseType !== 3) {
+    throw new Error("Tipo TGA " + imageType + " no soportado. Usa TGA RGB/RGBA, con paleta o en escala de grises (sin compresión o RLE).");
   }
-  if (bpp !== 24 && bpp !== 32) {
-    throw new Error(`Profundidad TGA de ${bpp} bits no soportada (requiere 24 o 32 bits).`);
+  if (baseType === 2 && bpp !== 15 && bpp !== 16 && bpp !== 24 && bpp !== 32) {
+    throw new Error("Profundidad TGA de " + bpp + " bits no soportada (requiere 15, 16, 24 o 32 bits).");
+  }
+  if (baseType === 1 && (bpp !== 8 && bpp !== 16)) {
+    throw new Error("Profundidad TGA con paleta de " + bpp + " bits no soportada.");
+  }
+  if (baseType === 3 && bpp !== 8 && bpp !== 16) {
+    throw new Error("Profundidad TGA en grises de " + bpp + " bits no soportada.");
   }
 
-  const pixelDepth = bpp / 8;
-  const colorMapBytes = colorMapType === 1 ? colorMapLength * Math.ceil(colorMapEntrySize / 8) : 0;
-  let offset = 18 + idLength + colorMapBytes;
+  const pixelDepth = Math.ceil(bpp / 8);
+  const mapEntryBytes = Math.ceil(colorMapEntrySize / 8);
+  const colorMapBytes = colorMapType === 1 ? colorMapLength * mapEntryBytes : 0;
+  let offset = 18 + idLength;
+  const mapStart = offset;
+  offset += colorMapBytes;
+
+  // Decode one packed pixel value (little-endian raw integer) / true-color bytes into RGBA.
+  const out = [0, 0, 0, 255];
+  const unpack16 = (lo: number, hi: number, hasAlpha: boolean) => {
+    const v = lo | (hi << 8);
+    out[0] = (((v >> 10) & 31) * 255 / 31) | 0;
+    out[1] = (((v >> 5) & 31) * 255 / 31) | 0;
+    out[2] = ((v & 31) * 255 / 31) | 0;
+    out[3] = hasAlpha ? ((v & 0x8000) !== 0 ? 255 : 0) : 255;
+  };
+  const alphaBits = descriptor & 0x0f;
+  const readPixel = (at: number) => {
+    if (baseType === 2) {
+      if (pixelDepth === 2) {
+        unpack16(bytes[at], bytes[at + 1], bpp === 16 && alphaBits > 0);
+      } else {
+        out[0] = bytes[at + 2];
+        out[1] = bytes[at + 1];
+        out[2] = bytes[at];
+        out[3] = pixelDepth === 4 ? bytes[at + 3] : 255;
+      }
+    } else if (baseType === 3) {
+      const g = bytes[at];
+      out[0] = g;
+      out[1] = g;
+      out[2] = g;
+      out[3] = pixelDepth === 2 ? bytes[at + 1] : 255;
+    } else {
+      const idx = (pixelDepth === 2 ? bytes[at] | (bytes[at + 1] << 8) : bytes[at]) - colorMapFirst;
+      const m = mapStart + (idx >= 0 && idx < colorMapLength ? idx : 0) * mapEntryBytes;
+      if (colorMapType !== 1 || mapEntryBytes < 2) {
+        out[0] = out[1] = out[2] = bytes[at] || 0;
+        out[3] = 255;
+      } else if (mapEntryBytes === 2) {
+        unpack16(bytes[m], bytes[m + 1], colorMapEntrySize === 16 && alphaBits > 0);
+      } else {
+        out[0] = bytes[m + 2];
+        out[1] = bytes[m + 1];
+        out[2] = bytes[m];
+        out[3] = mapEntryBytes >= 4 ? bytes[m + 3] : 255;
+      }
+    }
+  };
 
   const totalPixels = width * height;
   const rawPixels = new Uint8ClampedArray(totalPixels * 4);
+  const put = (idx: number) => {
+    const p = idx * 4;
+    rawPixels[p] = out[0];
+    rawPixels[p + 1] = out[1];
+    rawPixels[p + 2] = out[2];
+    rawPixels[p + 3] = out[3];
+  };
 
-  if (imageType === 2) {
+  if (!isRle) {
     for (let i = 0; i < totalPixels; i++) {
       if (offset + pixelDepth > bytes.length) break;
-      const b = bytes[offset++];
-      const g = bytes[offset++];
-      const r = bytes[offset++];
-      const a = pixelDepth === 4 ? bytes[offset++] : 255;
-      const p = i * 4;
-      rawPixels[p] = r;
-      rawPixels[p + 1] = g;
-      rawPixels[p + 2] = b;
-      rawPixels[p + 3] = a;
+      readPixel(offset);
+      offset += pixelDepth;
+      put(i);
     }
   } else {
-    // RLE compressed (type 10)
     let pixelIdx = 0;
     while (pixelIdx < totalPixels && offset < bytes.length) {
       const header = bytes[offset++];
       const count = (header & 0x7f) + 1;
       if ((header & 0x80) !== 0) {
         if (offset + pixelDepth > bytes.length) break;
-        const b = bytes[offset++];
-        const g = bytes[offset++];
-        const r = bytes[offset++];
-        const a = pixelDepth === 4 ? bytes[offset++] : 255;
-        for (let k = 0; k < count && pixelIdx < totalPixels; k++) {
-          const p = pixelIdx++ * 4;
-          rawPixels[p] = r;
-          rawPixels[p + 1] = g;
-          rawPixels[p + 2] = b;
-          rawPixels[p + 3] = a;
-        }
+        readPixel(offset);
+        offset += pixelDepth;
+        for (let k = 0; k < count && pixelIdx < totalPixels; k++) put(pixelIdx++);
       } else {
         for (let k = 0; k < count && pixelIdx < totalPixels; k++) {
           if (offset + pixelDepth > bytes.length) break;
-          const b = bytes[offset++];
-          const g = bytes[offset++];
-          const r = bytes[offset++];
-          const a = pixelDepth === 4 ? bytes[offset++] : 255;
-          const p = pixelIdx++ * 4;
-          rawPixels[p] = r;
-          rawPixels[p + 1] = g;
-          rawPixels[p + 2] = b;
-          rawPixels[p + 3] = a;
+          readPixel(offset);
+          offset += pixelDepth;
+          put(pixelIdx++);
         }
       }
     }
