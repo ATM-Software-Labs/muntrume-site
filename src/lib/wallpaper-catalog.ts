@@ -445,29 +445,66 @@ async function buildWallpaperCatalog(): Promise<WallpaperCatalog> {
     });
   }
 
-  for (const entry of loadManifest()) {
-    const placed = assignSeries(entry.car || entry.title, entry.category);
-    const circuit = entry.circuit.trim();
+  // Local static catalog of verified car renders in public/assets/cars/*.webp (0 D1 reads)
+  const publicDir = path.join(process.cwd(), "public");
+  for (const car of CAR_CATALOG_LIST) {
+    const imgPath = pathnameOf(car.previewImg || "");
+    if (!imgPath.startsWith("/assets/cars/") || hasBlockedPathSegment(imgPath)) continue;
+    if (!fs.existsSync(path.join(publicDir, imgPath))) continue;
+    const fullName = car.brand && car.brand !== "Sin fabricante único"
+      ? `${car.brand} ${car.model}`.trim()
+      : car.model.trim();
+    const placed = assignSeries(fullName, car.carClass);
+    const id = `car-${car.carFolder.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+    const title = fullName;
     pushItem({
-      id: entry.id,
+      id,
       brand: placed.brand,
-      model: entry.car.trim() || placed.model,
-      carSlug: placed.carSlug || entry.id,
+      model: fullName,
+      carSlug: car.carFolder,
       carClass: placed.carClass,
-      categoryKey: entry.category,
-      circuit,
-      img: pathnameOf(entry.img),
-      cleanFileBase: cleanFileBase(placed.brand, entry.car || entry.title, entry.id),
-      accentColor: placed.accent,
-      title: entry.title,
-      alt: altText(entry.title, entry.car || placed.model, circuit),
+      categoryKey: car.carClass.toLowerCase(),
+      circuit: "",
+      img: imgPath,
+      cleanFileBase: cleanFileBase(placed.brand, fullName, id),
+      accentColor: car.accentColor || placed.accent,
+      title,
+      alt: `${title} · ${placed.carClass}`,
       seriesId: placed.seriesId,
       seriesSlug: placed.seriesSlug,
       seriesName: placed.seriesName,
       seriesKind: placed.seriesKind,
       seriesOrder: placed.seriesOrder,
-      shotIndex: shotIndexOf(entry.title, entry.img),
+      shotIndex: 1,
     });
+  }
+
+  // Only fall back to the 5 generic manifest items if neither remote photos nor local car images exist
+  if (items.length === 0) {
+    for (const entry of loadManifest()) {
+      const placed = assignSeries(entry.car || entry.title, entry.category);
+      const circuit = entry.circuit.trim();
+      pushItem({
+        id: entry.id,
+        brand: placed.brand,
+        model: entry.car.trim() || placed.model,
+        carSlug: placed.carSlug || entry.id,
+        carClass: placed.carClass,
+        categoryKey: entry.category,
+        circuit,
+        img: pathnameOf(entry.img),
+        cleanFileBase: cleanFileBase(placed.brand, entry.car || entry.title, entry.id),
+        accentColor: placed.accent,
+        title: entry.title,
+        alt: altText(entry.title, entry.car || placed.model, circuit),
+        seriesId: placed.seriesId,
+        seriesSlug: placed.seriesSlug,
+        seriesName: placed.seriesName,
+        seriesKind: placed.seriesKind,
+        seriesOrder: placed.seriesOrder,
+        shotIndex: shotIndexOf(entry.title, entry.img),
+      });
+    }
   }
 
   items.sort(compareItems);
