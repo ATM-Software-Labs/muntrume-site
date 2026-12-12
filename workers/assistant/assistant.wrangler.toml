@@ -1,0 +1,10 @@
+# Muntrume Assistant Worker: ready but NOT deployed. No routes, no secrets, no D1, no KV.
+# Try locally: npx wrangler dev -c workers/assistant/assistant.wrangler.toml
+# Secrets: npx wrangler secret put ASSISTANT_AI_BASE_URL -c workers/assistant/assistant.wrangler.toml (and ASSISTANT_AI_API_KEY, ...)
+name = "muntrume-assistant"
+main = "index.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[vars]
+PUBLIC_SITE_ORIGIN = "https://muntru.me"

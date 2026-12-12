@@ -26,6 +26,7 @@ import path from "node:path";
 import { createPublicKey, verify as edVerify, randomBytes } from "node:crypto";
 import { dict } from "../src/i18n/dict.mjs";
 import { signInvite, inviteUrl, parseDorsal, isRole, INVITE_ROLES } from "../src/lib/invite-token.ts";
+import { buildServices, nodeHandler, startBackground } from "./assistant/node-http.mjs";
 import { createAssistant, createFileStore, createMemoryStore, ASSISTANT_COMMANDS } from "./discord-assistant.mjs";
 
 const DISCORD_API = "https://discord.com/api/v10";
@@ -296,7 +297,12 @@ function serve(env) {
   const assistant = createAssistant({ env: { ...env, ASSISTANT_DATA_DIR: dataDir }, store: createFileStore(dataDir) });
   setInterval(() => { assistant.runDueReminders(api).catch(() => {}); }, 60000).unref?.();
   if (env.ASSISTANT_GATEWAY === "1") runGateway(env, assistant, api);
-  const server = http.createServer((req, res) => {
+  // Same process also serves the web/Telegram/API/MCP endpoints under /assistant/* (all off until their env vars are set)
+  const svc = buildServices({ ...env, ASSISTANT_DATA_DIR: dataDir }, { store: assistant.store, site: assistant.site, news: assistant.news || undefined });
+  const assistantHttp = nodeHandler(svc.app, env);
+  startBackground(svc, env);
+  const server = http.createServer(async (req, res) => {
+    if (String(req.url || "").startsWith("/assistant")) { try { if (await assistantHttp(req, res)) return; } catch { if (!res.headersSent) res.writeHead(500).end(); return; } }
     if (req.method !== "POST") { res.writeHead(405).end(); return; }
     let body = "";
     req.setEncoding("utf8");

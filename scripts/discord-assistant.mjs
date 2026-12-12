@@ -1,5 +1,5 @@
 /**
- * Muntrume Assistant: personal sim-racing assistant for the team Discord.
+ * Muntrume Assistant · Discord adapter (slash commands, components, mentions). Shared logic: ./assistant/core.mjs.
  *
  * - Speaks to each driver by their server display name, in their language (profile > Discord locale > ONBOARDING_LANG > es),
  *   with a friendly race-engineer tone.
@@ -13,357 +13,11 @@
  *   passes the Discord REST helper in.
  * - Optional answer hook for /pregunta (ASSISTANT_ANSWER_HOOK_URL) is disabled unless that variable is set.
  */
-import { readFileSync, writeFileSync, mkdirSync, renameSync, existsSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-
-const HERE = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(HERE, "..");
-export const ASSISTANT_NAME = "Muntrume Assistant";
-const COLOR = 0x10b981;
-export const CLASSES = ["GT3", "GTP", "LMP2", "GT4", "Formula"];
-const DAY = 86400000;
-
-// ---------------------------------------------------------------- texts (ES / EN)
-export const TEXTS = {
-  es: {
-    hello: ["¡Hola, {name}!", "¿Qué tal, {name}?", "Aquí tu ingeniero, {name}.", "Radio check, {name}: te recibo alto y claro."],
-    noProfile: "Aún no tengo tu perfil. Usa /perfil set para decirme tu clase, coche y zona horaria y te lo preparo todo a medida.",
-    profileTitle: "Tu perfil de piloto",
-    profileSaved: "Perfil actualizado. Lo tengo apuntado en la pizarra del box.",
-    profileDeleted: "Perfil y recordatorios borrados. Si vuelves, empezamos de cero.",
-    profileNothing: "No me has pasado ningún cambio. Prueba /perfil set clase:GT3 zona_horaria:Europe/Madrid.",
-    badTz: "No reconozco la zona horaria «{tz}». Usa un nombre como Europe/Madrid o America/Mexico_City.",
-    fClass: "Clase", fCar: "Coche favorito", fLang: "Idioma", fTz: "Zona horaria", fRem: "Recordatorios", yes: "Sí", no: "No", unset: "Sin definir",
-    weekTitle: "Semana {week} · {season}", weekUpcoming: "La temporada arranca {when}. Te adelanto la semana 1.",
-    weekFor: "Series de {cls} esta semana", weekAll: "Series destacadas esta semana", weekNone: "No veo series de {cls} esta semana. Prueba otra clase con la opción clase.",
-    weekEnds: "La semana cierra {when}.", moreSeries: "…y {n} más en el calendario.",
-    nextTitle: "Próxima carrera", nextEvent: "Evento especial: **{title}** ({type}) · {when} · {rel}", nextLocal: "En tu hora ({tz}): {local}",
-    nextWeek: "Series oficiales de {cls}: esta semana corres en {tracks}.", nextNone: "No tengo eventos especiales próximos para tu clase. Revisa el calendario.",
-    setupTitle: "Setup · {car} · {track}", setupFound: "Aquí lo tienes, listo para cargar en el garaje.", setupNotFound: "No encuentro ese setup exacto. Te dejo los más parecidos:",
-    setupNone: "No hay setups publicados para esa combinación todavía.", setupNeedCar: "Dime el coche (opción coche) o guárdalo en tu perfil con /perfil set coche.",
-    weeklySetupsTitle: "Setups de la semana · {car}", weeklySetupsNone: "Esta semana no hay setups publicados para {car} en los circuitos del calendario. Catálogo completo:",
-    enduranceTitle: "Próximos eventos de resistencia", enduranceNone: "No hay eventos de resistencia próximos en el calendario ahora mismo.", endurancePlanner: "Planificador de combustible y stints",
-    linksTitle: "Enlaces de Muntrume", skinsTitle: "Skins", resourcesTitle: "Recursos", docsTitle: "Documentación", apiTitle: "API pública (0 lecturas a base de datos)",
-    remSaved: "Recordatorio #{id} guardado: te escribo por DM {min} min antes de {when}.", remPast: "Esa hora ya ha pasado. Dame una fecha futura (AAAA-MM-DD HH:MM, en tu zona {tz}).",
-    remBadDate: "No entiendo la fecha «{v}». Formato: AAAA-MM-DD HH:MM (tu zona {tz}).", remList: "Tus recordatorios", remNone: "No tienes recordatorios activos.",
-    remDeleted: "Recordatorio #{id} borrado.", remMissing: "No encuentro el recordatorio #{id}.", remLimit: "Ya tienes {n} recordatorios activos; borra alguno antes de crear otro.",
-    remAutoNone: "No hay un evento próximo para tu clase al que apuntarte.", remDm: "{hello} Aviso de tu ingeniero: {what} empieza {when} ({rel}). ¡Calienta neumáticos y revisa combustible!",
-    remWhatEvent: "**{title}**", remWhatCustom: "tu carrera", remNote: "Nota: {note}", remOff: "Tienes los recordatorios desactivados en el perfil; los he activado para este aviso.",
-    tipTitle: "Consejo del ingeniero · {topic}", askTitle: "Esto es lo que encuentro", askNone: "No encuentro nada claro sobre eso. Prueba con otras palabras o mira la documentación:",
-    helpTitle: "Lo que puedo hacer por ti", helpIntro: "Te hablo en {lang} y uso tu perfil para filtrar todo.",
-    siteDown: "Ahora mismo no puedo leer los datos de muntru.me. Te dejo el enlace directo mientras vuelve:", stale: "Datos de la última copia guardada (la web no responde ahora).",
-    signoff: "Box, box: lo que necesites.", footer: ASSISTANT_NAME,
-    aiRate: "Vas muy rápido con las preguntas: espera un rato y seguimos.", agendaTitle: "Tu agenda", agendaEmpty: "Tu agenda está vacía. Usa /agenda add.",
-    agendaSaved: "Apuntado #{id}: **{title}** · {when}.", agendaRem: "Te aviso por DM {min} min antes.", agendaRemoved: "Entrada #{id} quitada (y su aviso).",
-    agendaLimit: "Tu agenda ya tiene {n} entradas; quita alguna antes.", agendaIcs: "Aquí tienes tu agenda ({n} entradas) en .ics para tu calendario.",
-    agendaNeedTime: "Para una serie semanal dime también la hora: opción cuando (AAAA-MM-DD HH:MM, zona {tz}).", agendaHow: "Elige una carrera (opción carrera) o una fecha (opción cuando, AAAA-MM-DD HH:MM, zona {tz}).",
-    agendaNoAi: "Para entender frases necesito la IA configurada. Mientras, usa carrera o cuando (AAAA-MM-DD HH:MM, zona {tz}).", agendaNlFail: "No he sacado una fecha clara. Prueba con «el jueves a las 21:00» o usa cuando (zona {tz}).",
-    agendaConfirm: "¿Te apunto a **{title}** el {when} ({local}) con aviso {min} min antes?", btnConfirm: "Apuntar", btnCancel: "Cancelar", agendaExpired: "Esa propuesta ha caducado o no es tuya.", agendaCancelled: "Cancelado, no apunto nada.",
-    guildEvTitle: "Evento del servidor", guildEvOff: "Los eventos del servidor están desactivados (ASSISTANT_GUILD_EVENTS).", guildEvStaff: "Solo el staff puede crear eventos del servidor.",
-    guildEvOk: "Evento creado: **{title}** · {when}.", guildEvFail: "Discord no ha aceptado el evento (HTTP {status}). Revisa el permiso Gestionar eventos.",
-  },
-  en: {
-    hello: ["Hi, {name}!", "How's it going, {name}?", "Your engineer here, {name}.", "Radio check, {name}: loud and clear."],
-    noProfile: "I don't have your profile yet. Use /profile set to tell me your class, car and timezone and I'll tailor everything.",
-    profileTitle: "Your driver profile",
-    profileSaved: "Profile updated. It's on the pit wall board.",
-    profileDeleted: "Profile and reminders deleted. If you come back, we start fresh.",
-    profileNothing: "You didn't give me any changes. Try /profile set class:GT3 timezone:Europe/Madrid.",
-    badTz: "I don't recognise the timezone \"{tz}\". Use a name like Europe/Madrid or America/New_York.",
-    fClass: "Class", fCar: "Favourite car", fLang: "Language", fTz: "Timezone", fRem: "Reminders", yes: "Yes", no: "No", unset: "Not set",
-    weekTitle: "Week {week} · {season}", weekUpcoming: "The season starts {when}. Here's week 1 in advance.",
-    weekFor: "{cls} series this week", weekAll: "Featured series this week", weekNone: "I don't see {cls} series this week. Try another class with the class option.",
-    weekEnds: "The week closes {when}.", moreSeries: "…and {n} more on the calendar.",
-    nextTitle: "Next race", nextEvent: "Special event: **{title}** ({type}) · {when} · {rel}", nextLocal: "Your time ({tz}): {local}",
-    nextWeek: "Official {cls} series: this week you race at {tracks}.", nextNone: "No upcoming special events for your class. Check the calendar.",
-    setupTitle: "Setup · {car} · {track}", setupFound: "Here it is, ready to load in the garage.", setupNotFound: "I can't find that exact setup. Closest matches:",
-    setupNone: "No setups published for that combination yet.", setupNeedCar: "Tell me the car (car option) or save it in your profile with /profile set car.",
-    weeklySetupsTitle: "This week's setups · {car}", weeklySetupsNone: "No setups published for {car} on this week's tracks. Full catalogue:",
-    enduranceTitle: "Upcoming endurance events", enduranceNone: "No upcoming endurance events on the calendar right now.", endurancePlanner: "Fuel and stint planner",
-    linksTitle: "Muntrume links", skinsTitle: "Skins", resourcesTitle: "Resources", docsTitle: "Documentation", apiTitle: "Public API (0 database reads)",
-    remSaved: "Reminder #{id} saved: I'll DM you {min} min before {when}.", remPast: "That time has already passed. Give me a future date (YYYY-MM-DD HH:MM, in your {tz} zone).",
-    remBadDate: "I can't read the date \"{v}\". Format: YYYY-MM-DD HH:MM (your {tz} zone).", remList: "Your reminders", remNone: "You have no active reminders.",
-    remDeleted: "Reminder #{id} deleted.", remMissing: "I can't find reminder #{id}.", remLimit: "You already have {n} active reminders; delete one first.",
-    remAutoNone: "There's no upcoming event for your class to remind you about.", remDm: "{hello} Engineer's call: {what} starts {when} ({rel}). Warm up the tyres and check your fuel!",
-    remWhatEvent: "**{title}**", remWhatCustom: "your race", remNote: "Note: {note}", remOff: "Reminders were off in your profile; I switched them on for this one.",
-    tipTitle: "Engineer's tip · {topic}", askTitle: "Here's what I found", askNone: "I can't find anything clear about that. Try other words or check the docs:",
-    helpTitle: "What I can do for you", helpIntro: "I talk to you in {lang} and use your profile to filter everything.",
-    siteDown: "I can't read muntru.me data right now. Here's the direct link while it comes back:", stale: "Data from the last saved copy (the site isn't answering right now).",
-    signoff: "Box, box: whatever you need.", footer: ASSISTANT_NAME,
-    aiRate: "You're asking fast: give it a little while and we'll carry on.", agendaTitle: "Your agenda", agendaEmpty: "Your agenda is empty. Use /agenda add.",
-    agendaSaved: "Added #{id}: **{title}** · {when}.", agendaRem: "I'll DM you {min} min before.", agendaRemoved: "Entry #{id} removed (and its reminder).",
-    agendaLimit: "Your agenda already has {n} entries; remove one first.", agendaIcs: "Here's your agenda ({n} entries) as .ics for your calendar.",
-    agendaNeedTime: "For a weekly series also give me the time: when option (YYYY-MM-DD HH:MM, {tz} zone).", agendaHow: "Pick a race (race option) or a date (when option, YYYY-MM-DD HH:MM, {tz} zone).",
-    agendaNoAi: "To understand sentences I need the AI configured. Meanwhile use race or when (YYYY-MM-DD HH:MM, {tz} zone).", agendaNlFail: "I couldn't get a clear date. Try \"Thursday at 21:00\" or use when ({tz} zone).",
-    agendaConfirm: "Add **{title}** on {when} ({local}) with a reminder {min} min before?", btnConfirm: "Add it", btnCancel: "Cancel", agendaExpired: "That proposal expired or isn't yours.", agendaCancelled: "Cancelled, nothing added.",
-    guildEvTitle: "Server event", guildEvOff: "Server events are turned off (ASSISTANT_GUILD_EVENTS).", guildEvStaff: "Only staff can create server events.",
-    guildEvOk: "Event created: **{title}** · {when}.", guildEvFail: "Discord didn't accept the event (HTTP {status}). Check the Manage Events permission.",
-  },
-};
-export function tr(lang, key, vars = {}) {
-  const table = TEXTS[lang] || TEXTS.es;
-  let raw = table[key] ?? TEXTS.es[key] ?? key;
-  if (Array.isArray(raw)) raw = raw[Math.abs(Number(vars.__pick || 0)) % raw.length];
-  return String(raw).replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? String(vars[k]) : ""));
-}
-
-// ---------------------------------------------------------------- small helpers
-export function cleanText(raw, max = 64) {
-  return String(raw ?? "")
-    .replace(/[\u0000-\u001F\u007F\u200B-\u200D\uFEFF]/g, " ")
-    .replace(/@(everyone|here)/gi, "[redacted]")
-    .replace(/<[@#][!&]?\d+>/g, "[mention]")
-    .replace(/[\x60*_~>|\[\]]/g, "")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, max);
-}
-export function displayName(interaction) {
-  const m = interaction?.member;
-  const u = m?.user || interaction?.user || {};
-  return cleanText(m?.nick || u.global_name || u.username || "piloto", 32) || "piloto";
-}
-const userIdOf = (i) => String(i?.member?.user?.id || i?.user?.id || "");
-const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
-const hashStr = (s) => { let h = 5381; for (const ch of String(s)) h = ((h << 5) + h + ch.charCodeAt(0)) | 0; return Math.abs(h); };
-
-export function resolveLang(interaction, prefs, env = {}) {
-  if (prefs && (prefs.lang === "es" || prefs.lang === "en")) return prefs.lang;
-  const loc = String(interaction?.locale || env.ONBOARDING_LANG || "es").toLowerCase();
-  return loc.startsWith("en") ? "en" : "es";
-}
-export function isValidTimeZone(tz) {
-  if (!tz || typeof tz !== "string" || tz.length > 64) return false;
-  try { new Intl.DateTimeFormat("en-US", { timeZone: tz }); return true; } catch { return false; }
-}
-function tzOffsetMs(utcMs, tz) {
-  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" })
-    .formatToParts(new Date(utcMs)).map((p) => [p.type, p.value]));
-  const asUtc = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour % 24, +parts.minute, +parts.second);
-  return asUtc - Math.floor(utcMs / 1000) * 1000;
-}
-/** "2026-12-20 19:30" in tz -> UTC ms, or null. */
-export function parseLocalDateTime(text, tz = "Europe/Madrid") {
-  const m = String(text || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})$/);
-  if (!m || !isValidTimeZone(tz)) return null;
-  const [y, mo, d, h, mi] = m.slice(1).map(Number);
-  if (mo < 1 || mo > 12 || d < 1 || d > 31 || h > 23 || mi > 59) return null;
-  const guess = Date.UTC(y, mo - 1, d, h, mi);
-  let utc = guess - tzOffsetMs(guess, tz);
-  utc = guess - tzOffsetMs(utc, tz);
-  return utc;
-}
-export function formatInTz(utcMs, tz, lang) {
-  const zone = isValidTimeZone(tz) ? tz : "Europe/Madrid";
-  return new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "es-ES", { timeZone: zone, weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(utcMs));
-}
-export const discordTs = (utcMs, style = "F") => "<t:" + Math.floor(utcMs / 1000) + ":" + style + ">";
-
-// ---------------------------------------------------------------- site links (single source: src/lib/site-links.ts)
-export function loadSiteLinks(file = path.join(ROOT, "src/lib/site-links.ts")) {
-  const out = { ROUTES: {}, EXTERNAL: {} };
-  try {
-    const src = readFileSync(file, "utf8");
-    for (const name of ["ROUTES", "EXTERNAL"]) {
-      const m = src.match(new RegExp("export const " + name + " = \\{([\\s\\S]*?)\\n\\}"));
-      if (!m) continue;
-      for (const kv of m[1].matchAll(/^\s*([A-Za-z0-9_]+):\s*"([^"]+)"/gm)) out[name][kv[1]] = kv[2];
-    }
-  } catch {}
-  const fallback = { home: "/", calendar: "/calendar/", setups: "/setups/", endurance: "/endurance/", skins: "/skins/", recursos: "/recursos/", docs: "/docs/", api: "/api/", discord: "/discord/", join: "/join/", calendarSpecialEvents: "/calendar/special-events/" };
-  for (const [k, v] of Object.entries(fallback)) if (!out.ROUTES[k]) out.ROUTES[k] = v;
-  return out;
-}
-
-// ---------------------------------------------------------------- stores
-export function createMemoryStore(initial) {
-  const data = initial || { users: {}, reminders: [], agenda: [], seq: 0 };
-  return {
-    data,
-    getUser: (id) => data.users[id] || null,
-    setUser: (id, prefs) => { data.users[id] = { ...(data.users[id] || {}), ...prefs, updatedAt: new Date().toISOString() }; return data.users[id]; },
-    deleteUser: (id) => { delete data.users[id]; data.reminders = data.reminders.filter((r) => r.userId !== id); data.agenda = (data.agenda || []).filter((a) => a.userId !== id); },
-    listReminders: (id) => data.reminders.filter((r) => r.userId === id),
-    addReminder: (r) => { const rem = { ...r, id: ++data.seq }; data.reminders.push(rem); return rem; },
-    removeReminder: (id, remId) => { const n = data.reminders.length; data.reminders = data.reminders.filter((r) => !(r.userId === id && r.id === remId)); return data.reminders.length !== n; },
-    allReminders: () => data.reminders.slice(),
-    listAgenda: (id) => (data.agenda || []).filter((a) => a.userId === id),
-    addAgenda: (a) => { data.agenda = data.agenda || []; const e = { ...a, id: ++data.seq }; data.agenda.push(e); return e; },
-    removeAgenda: (id, aId) => { data.agenda = data.agenda || []; const n = data.agenda.length; data.agenda = data.agenda.filter((a) => !(a.userId === id && a.id === aId)); data.reminders = data.reminders.filter((r) => !(r.userId === id && r.agendaId === aId)); return data.agenda.length !== n; },
-    save() {},
-  };
-}
-/** JSON file store (atomic write). File: <dir>/assistant-store.json */
-export function createFileStore(dir) {
-  const file = path.join(dir, "assistant-store.json");
-  let initial;
-  try { initial = JSON.parse(readFileSync(file, "utf8")); } catch {}
-  if (!initial || typeof initial !== "object" || !initial.users) initial = { users: {}, reminders: [], seq: 0 };
-  const mem = createMemoryStore(initial);
-  const save = () => {
-    mkdirSync(dir, { recursive: true });
-    const tmp = file + ".tmp";
-    writeFileSync(tmp, JSON.stringify(mem.data, null, 1));
-    renameSync(tmp, file);
-  };
-  const wrap = (fn) => (...a) => { const r = fn(...a); save(); return r; };
-  return { ...mem, file, setUser: wrap(mem.setUser), deleteUser: wrap(mem.deleteUser), addReminder: wrap(mem.addReminder), removeReminder: wrap(mem.removeReminder), addAgenda: wrap(mem.addAgenda), removeAgenda: wrap(mem.removeAgenda), save };
-}
-
-// ---------------------------------------------------------------- site data (static JSON, cached)
-export class SiteDownError extends Error {}
-export function createSiteData({ origin = "https://muntru.me", fetchImpl = globalThis.fetch, ttlMs = 900000, cacheDir = null, now = () => Date.now(), timeoutMs = 2500 } = {}) {
-  const mem = new Map();
-  const base = String(origin).replace(/\/+$/, "");
-  const diskFile = (p) => cacheDir && path.join(cacheDir, "cache", p.replace(/[^a-z0-9]+/gi, "_") + ".json");
-  async function get(p, { text = false } = {}) {
-    const hit = mem.get(p);
-    if (hit && now() - hit.at < ttlMs) return { data: hit.data, stale: false };
-    try {
-      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
-      const res = await fetchImpl(base + p, { headers: { Accept: text ? "text/plain" : "application/json" }, signal: ctrl?.signal });
-      if (timer) clearTimeout(timer);
-      if (!res || !res.ok) throw new Error("HTTP " + (res && res.status));
-      const data = text ? await res.text() : await res.json();
-      mem.set(p, { at: now(), data });
-      const f = diskFile(p);
-      if (f) { try { mkdirSync(path.dirname(f), { recursive: true }); writeFileSync(f, JSON.stringify({ data })); } catch {} }
-      return { data, stale: false };
-    } catch (e) {
-      if (hit) return { data: hit.data, stale: true };
-      const f = diskFile(p);
-      if (f && existsSync(f)) { try { return { data: JSON.parse(readFileSync(f, "utf8")).data, stale: true }; } catch {} }
-      throw new SiteDownError(p);
-    }
-  }
-  async function schedule() {
-    const cal = await get("/api/calendar/index.json");
-    const active = (cal.data.seasons || []).find((s) => s.role === "active") || (cal.data.seasons || [])[0];
-    if (!active || !active.file) throw new SiteDownError("schedule");
-    const sch = await get(active.file);
-    return { calendar: cal.data, season: active, schedule: sch.data, stale: cal.stale || sch.stale };
-  }
-  return { get, schedule, origin: base, peek: (p) => mem.get(p)?.data };
-}
-
-// ---------------------------------------------------------------- calendar logic
-const CLASS_RX = {
-  GT3: /\bGT3\b/i,
-  GT4: /\bGT4\b/i,
-  LMP2: /\bLMP2\b|\bP217\b/i,
-  GTP: /\bGTP\b(?! ZX-T)|\bLMDh\b|Hybrid V8|\b963\b|\b499P\b|V-Series\.R|ARX-06|Valkyrie/i,
-};
-export function seriesMatchesClass(series, cls) {
-  if (!cls) return true;
-  if (cls === "Formula") return /FORMULA/i.test(series.category || "");
-  const rx = CLASS_RX[cls];
-  return !!rx && rx.test(series.name + " " + (series.cars || []).join(" "));
-}
-export function weekIndexFor(schedule, nowMs) {
-  const start = Date.parse((schedule.season_start || "") + "T00:00:00Z");
-  if (!Number.isFinite(start)) return { index: 0, upcoming: false, startMs: NaN };
-  if (nowMs < start) return { index: 0, upcoming: true, startMs: start };
-  const idx = Math.min(11, Math.floor((nowMs - start) / (7 * DAY)));
-  return { index: idx, upcoming: false, startMs: start };
-}
-export function weekView(schedule, nowMs, cls, weekNum) {
-  const w = weekIndexFor(schedule, nowMs);
-  const index = weekNum ? Math.max(0, Math.min(11, weekNum - 1)) : w.index;
-  const rows = [];
-  for (const s of schedule.series || []) {
-    if (!seriesMatchesClass(s, cls)) continue;
-    const wk = (s.weeks || [])[index];
-    if (!wk) continue;
-    rows.push({ series: s.name.replace(/ - \d{4} Season \d+$/i, ""), track: wk.track_name + (wk.config && !/^\s*$/.test(wk.config) ? " · " + wk.config : ""), trackName: wk.track_name, duration: wk.duration || "", featured: !!s.featured, cars: s.cars || [] });
-  }
-  rows.sort((a, b) => Number(b.featured) - Number(a.featured) || a.series.localeCompare(b.series));
-  const startMs = w.startMs + index * 7 * DAY;
-  return { week: index + 1, upcoming: w.upcoming && !weekNum, startMs, endMs: startMs + 7 * DAY, rows };
-}
-function eventMatchesClass(ev, cls) {
-  const d = String(ev.discipline || "");
-  if (!cls) return /road|formula|endurance/i.test(d);
-  if (cls === "Formula") return /formula/i.test(d);
-  return /road|endurance/i.test(d) && !/dirt/i.test(d);
-}
-export function upcomingEvents(calendar, nowMs, { cls, enduranceOnly = false, limit = 5 } = {}) {
-  return ((calendar.specialEvents && calendar.specialEvents.items) || [])
-    .map((e) => ({ ...e, startMs: Date.parse(e.startUtc), endMs: Date.parse(e.endUtc) }))
-    .filter((e) => Number.isFinite(e.startMs) && (e.endMs || e.startMs) > nowMs)
-    .filter((e) => (enduranceOnly ? /endurance|team/i.test(e.discipline + " " + e.type) || /\b(6|8|10|12|24)\s*(h|hours|horas)\b/i.test(e.title) : eventMatchesClass(e, cls)))
-    .sort((a, b) => a.startMs - b.startMs)
-    .slice(0, limit);
-}
-
-// ---------------------------------------------------------------- setups logic
-export function setupCars(items) {
-  const m = new Map();
-  for (const it of items || []) if (!m.has(it.carSlug)) m.set(it.carSlug, { slug: it.carSlug, name: it.car, cls: it.carClass });
-  return [...m.values()].sort((a, b) => a.name.localeCompare(b.name));
-}
-export function findCar(items, query) {
-  const q = norm(query);
-  if (!q) return null;
-  const cars = setupCars(items);
-  return cars.find((c) => c.slug === query) || cars.find((c) => norm(c.name) === q) || cars.find((c) => norm(c.name).includes(q) || norm(c.slug).includes(q.replace(/ /g, "-"))) || null;
-}
-function scoreMatch(text, q) {
-  const a = norm(text), b = norm(q);
-  if (!b) return 1;
-  if (a === b) return 100;
-  if (a.startsWith(b)) return 60;
-  if (a.includes(b)) return 40;
-  const words = b.split(" ").filter(Boolean);
-  return words.every((w) => a.includes(w)) ? 20 : 0;
-}
-export function autocompleteChoices(list, query, limit = 25) {
-  return list.map((x) => ({ ...x, s: scoreMatch(x.name, query) })).filter((x) => x.s > 0).map((x) => ({ ...x, s: x.s + (x.boost || 0) })).sort((a, b) => b.s - a.s || a.name.localeCompare(b.name)).slice(0, limit).map((x) => ({ name: x.name.slice(0, 100), value: String(x.value).slice(0, 100) }));
-}
-const sameTrack = (a, b) => { const x = norm(a), y = norm(b); return !!x && !!y && (x === y || x.includes(y) || y.includes(x)); };
-
-// ---------------------------------------------------------------- ICS export
-const icsDate = (ms) => new Date(ms).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-const icsEsc = (s) => String(s || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
-export function buildIcs(entries, nowMs = Date.now()) {
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Muntrume Motorsport//Muntrume Assistant//ES", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:Muntrume"];
-  for (const e of entries) {
-    lines.push("BEGIN:VEVENT", "UID:mmt-" + e.userId + "-" + e.id + "@muntru.me", "DTSTAMP:" + icsDate(nowMs), "DTSTART:" + icsDate(e.startMs), "DTEND:" + icsDate(e.endMs || e.startMs + 3600000), "SUMMARY:" + icsEsc(e.title));
-    if (e.url) lines.push("URL:" + e.url);
-    if (e.note) lines.push("DESCRIPTION:" + icsEsc(e.note));
-    lines.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsEsc(e.title), "TRIGGER:-PT" + (e.leadMin > 0 ? e.leadMin : 30) + "M", "END:VALARM", "END:VEVENT");
-  }
-  lines.push("END:VCALENDAR");
-  return lines.join("\r\n") + "\r\n";
-}
-
-// ---------------------------------------------------------------- knowledge (tips + FAQ)
-export function loadKnowledge(file = path.join(ROOT, "discord-bot/knowledge.json")) {
-  try { return JSON.parse(readFileSync(file, "utf8")); } catch { return { topics: {}, faq: [] }; }
-}
-export function searchKnowledge({ knowledge, question, lang, pages = [], llms = "" }) {
-  const words = norm(question).split(" ").filter((w) => w.length > 2);
-  if (!words.length) return [];
-  const score = (text) => { const t = norm(text); return words.reduce((n, w) => n + (t.includes(w) ? 1 : 0), 0); };
-  const hits = [];
-  for (const f of knowledge.faq || []) {
-    const s = score((f.keywords || []).join(" ") + " " + (f.q?.es || "") + " " + (f.q?.en || ""));
-    if (s) hits.push({ s: s + 1, title: f.q?.[lang] || f.q?.es, text: f.a?.[lang] || f.a?.es, url: f.url || "" });
-  }
-  for (const p of pages) {
-    const s = score((p.title?.es || "") + " " + (p.title?.en || "") + " " + (p.description?.es || "") + " " + (p.description?.en || ""));
-    if (s) hits.push({ s, title: p.title?.[lang] || p.title?.es, text: p.description?.[lang] || p.description?.es || "", url: p.path || "" });
-  }
-  for (const line of String(llms).split("\n")) {
-    const m = line.match(/^-\s*\[([^\]]+)\]\(([^)]+)\)\s*:?\s*(.*)$/);
-    if (!m) continue;
-    const s = score(m[1] + " " + m[3]);
-    if (s) hits.push({ s, title: m[1], text: m[3], url: m[2] });
-  }
-  const seen = new Set();
-  return hits.sort((a, b) => b.s - a.s).filter((h) => { const k = h.url || h.title; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 4);
-}
+import { ASSISTANT_NAME, COLOR, CLASSES, DAY, TEXTS, tr, cleanText, displayName, userIdOf, norm, hashStr, resolveLang, isValidTimeZone, tzOffsetMs, parseLocalDateTime, formatInTz, discordTs, createMemoryStore, SiteDownError, seriesMatchesClass, weekIndexFor, weekView, eventMatchesClass, upcomingEvents, setupCars, findCar, scoreMatch, autocompleteChoices, sameTrack, icsDate, icsEsc, buildIcs, searchKnowledge, DEFAULT_AI_MODEL, createAi, buildGrounding, buildSystemPrompt, TIP_TOPICS, normalizeProfile, createEngine, calendarLinks, feedToken, verifyFeedToken, safeEqual } from "./assistant/core.mjs";
+import { loadSiteLinks, createFileStore, loadKnowledge, createSiteData, fileDisk, loadXSources } from "./assistant/node-io.mjs";
+import { createXFeed } from "./assistant/x.mjs";
+export * from "./assistant/core.mjs";
+export { loadSiteLinks, createFileStore, loadKnowledge, createSiteData, fileDisk } from "./assistant/node-io.mjs";
 
 // ---------------------------------------------------------------- command definitions
 const L = (es, en) => ({ name: es, name_localizations: en ? { "en-US": en, "en-GB": en } : undefined });
@@ -397,6 +51,7 @@ export const ASSISTANT_COMMANDS = [
   ] },
   { type: 1, ...L("setups-semana", "weekly-setups"), ...D("Setups de esta semana para tu coche", "This week's setups for your car"), options: [opt(3, "coche", "car", "Coche (si no, el de tu perfil)", "Car (defaults to your profile)", { autocomplete: true, max_length: 80 })] },
   { type: 1, ...L("endurance", "endurance"), ...D("Próximos eventos de resistencia", "Upcoming endurance events") },
+  { type: 1, ...L("novedades", "news"), ...D("Novedades de la comunidad del simracing", "Sim-racing community news"), options: [opt(3, "sim", "sim", "Filtrar por simulador", "Filter by sim", { autocomplete: true, max_length: 20 }), opt(3, "tipo", "type", "Tipo de novedad", "News type", { choices: [["Actualización", "Update", "update"], ["Rumor", "Rumour", "leak"], ["Vídeo", "Video", "video"], ["Evento", "Event", "event"]].map(([es, en, v]) => ({ name: es, name_localizations: { "en-US": en, "en-GB": en }, value: v })) })] },
   { type: 1, ...L("skins", "skins"), ...D("Enlaces a skins y al estudio", "Links to skins and the studio") },
   { type: 1, ...L("recursos", "resources"), ...D("Directorio de recursos del equipo", "Team resources directory") },
   { type: 1, ...L("docs", "docs"), ...D("Documentación y guías", "Documentation and guides") },
@@ -448,6 +103,7 @@ const HELP = [
   ["setup", "setup", "setup por coche y circuito", "setup by car and track"],
   ["setups-semana", "weekly-setups", "setups de la semana para tu coche", "this week's setups for your car"],
   ["endurance", "endurance", "eventos de resistencia", "endurance events"],
+  ["novedades", "news", "novedades de la comunidad", "community news"],
   ["recordatorio", "reminder", "avisos por DM antes de correr", "DM reminders before racing"],
   ["consejo", "tip", "combustible, neumáticos, setup, lluvia…", "fuel, tyres, setup, rain…"],
   ["pregunta", "ask", "busca en docs y FAQ", "search docs and FAQ"],
@@ -468,7 +124,8 @@ function options(interaction) {
 }
 const TZ_SUGGEST = ["Europe/Madrid", "Europe/Lisbon", "Europe/London", "Europe/Paris", "Europe/Berlin", "Atlantic/Canary", "America/Mexico_City", "America/Bogota", "America/Argentina/Buenos_Aires", "America/Santiago", "America/Lima", "America/New_York", "America/Los_Angeles", "UTC"];
 
-export function createAssistant({ env = {}, store = createMemoryStore(), site, knowledge, links, now = () => Date.now(), fetchImpl = globalThis.fetch } = {}) {
+export function createAssistant({ env = {}, store = createMemoryStore(), site, knowledge, links, now = () => Date.now(), fetchImpl = globalThis.fetch, news } = {}) {
+  if (news === undefined) news = env.X_BEARER_TOKEN ? createXFeed({ env, config: loadXSources(), fetchImpl, now, disk: env.ASSISTANT_DATA_DIR ? fileDisk(env.ASSISTANT_DATA_DIR) : null }) : null;
   const origin = String(env.PUBLIC_SITE_ORIGIN || "https://muntru.me").replace(/\/+$/, "");
   site = site || createSiteData({ origin, fetchImpl, ttlMs: (Number(env.ASSISTANT_CACHE_TTL_SECONDS) || 900) * 1000, cacheDir: env.ASSISTANT_DATA_DIR || null, now });
   knowledge = knowledge || loadKnowledge();
@@ -610,6 +267,14 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
   }
 
   // ---- endurance + links
+  async function cmdNovedades(interaction, c) {
+    const { get } = options(interaction);
+    return deferred(interaction, async () => {
+      if (!news || !news.enabled) return embed(c, c.lang === "en" ? "Community news" : "Novedades de la comunidad", c.hello + " " + (c.lang === "en" ? "Community news isn't connected yet (staff: set X_BEARER_TOKEN)." : "Las novedades aún no están conectadas (staff: define X_BEARER_TOKEN)."));
+      const list = await news.latest({ sim: String(get("sim") || ""), type: String(get("tipo") || ""), limit: 8 });
+      return embed(c, c.lang === "en" ? "Community news" : "Novedades de la comunidad", c.hello + "\n\n" + news.format(list, c.lang));
+    }, false);
+  }
   async function cmdEndurance(interaction, c) {
     return deferred(interaction, async () => {
       let cal;
@@ -673,7 +338,7 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
   async function runDueReminders(api) {
     let sent = 0, closed = 0;
     for (const r of store.allReminders()) {
-      if (r.sent || r.atMs - r.leadMin * 60000 > now()) continue;
+      if (r.sent || !/^\d{5,}$/.test(String(r.userId)) || r.atMs - r.leadMin * 60000 > now()) continue; // other channels (tg:...) are dispatched by their connector
       const prefs = store.getUser(r.userId) || {};
       store.removeReminder(r.userId, r.id);
       if (prefs.reminders === false || r.atMs < now() - 30 * 60000) continue;
@@ -710,62 +375,13 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
   }
 
 
-  // ---- AI (optional, chat-completions-compatible endpoint; env only) + rate limit
-  const aiOn = () => !!(env.ASSISTANT_AI_BASE_URL && env.ASSISTANT_AI_MODEL);
-  const rate = new Map();
-  function rateOk(userId) {
-    const perHour = Number(env.ASSISTANT_AI_RATE_PER_HOUR) || 12;
-    const list = (rate.get(userId) || []).filter((t) => now() - t < 3600000);
-    if (list.length >= perHour) { rate.set(userId, list); return false; }
-    list.push(now()); rate.set(userId, list); return true;
-  }
-  async function groundingContext(c, question) {
-    const parts = [];
-    try {
-      const data = await site.schedule();
-      const v = weekView(data.schedule, now(), c.prefs.cls || null, null);
-      parts.push("This week (week " + v.week + ", ends " + new Date(v.endMs).toISOString().slice(0, 10) + "): " + v.rows.slice(0, 10).map((r) => r.series + " @ " + r.track).join("; "));
-      parts.push("Upcoming special events: " + upcomingEvents(data.calendar, now(), { cls: c.prefs.cls || null, limit: 4 }).map((e) => e.title + " " + e.startUtc).join("; "));
-      parts.push("Upcoming endurance: " + upcomingEvents(data.calendar, now(), { enduranceOnly: true, limit: 3 }).map((e) => e.title + " " + e.startUtc).join("; "));
-    } catch {}
-    try {
-      const s = await site.get("/api/setups/index.json");
-      const car = c.prefs.car ? findCar(s.data.items, c.prefs.car) : null;
-      if (car) parts.push("Setups for " + car.name + ": " + s.data.items.filter((i) => i.carSlug === car.slug).slice(0, 15).map((i) => i.track + " " + abs(i.url)).join("; "));
-    } catch {}
-    const hits = searchKnowledge({ knowledge, question, lang: c.lang });
-    if (hits.length) parts.push("Team FAQ: " + hits.map((h) => h.title + ": " + h.text + (h.url ? " " + abs(h.url) : "")).join(" | "));
-    return parts.join("\n").slice(0, 6000);
-  }
-  function systemPrompt(c, context) {
-    return [
-      "You are " + ASSISTANT_NAME + ", the personal race engineer of the Muntrume Motorsport sim-racing team.",
-      "Talk to the driver by name (" + c.name + "), friendly and concise, like a race engineer on the radio. Reply in " + (c.lang === "en" ? "English" : "Spanish") + ".",
-      "Driver profile: class " + (c.prefs.cls || "unknown") + ", favourite car " + (c.prefs.carName || c.prefs.car || "unknown") + ", timezone " + c.tz + ".",
-      "Only answer sim-racing topics (driving technique, setups, fuel, tyres, strategy, calendar, team tools). For anything else, politely decline in one sentence.",
-      "Use the context below when relevant and include muntru.me links from it. Never invent schedules or links. Max 120 words. No company or product names other than the team's own.",
-      "Context:\n" + context,
-    ].join("\n");
-  }
-  /** Calls the configured chat endpoint. Returns text or null (disabled, error, empty). */
-  async function chat(messages, maxTokens = 350) {
-    if (!aiOn()) return null;
-    try {
-      const headers = { "Content-Type": "application/json" };
-      if (env.ASSISTANT_AI_API_KEY) headers.Authorization = "Bearer " + env.ASSISTANT_AI_API_KEY;
-      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(() => ctrl.abort(), Number(env.ASSISTANT_AI_TIMEOUT_MS) || 15000) : null;
-      const res = await fetchImpl(String(env.ASSISTANT_AI_BASE_URL).replace(/\/+$/, "") + "/chat/completions", {
-        method: "POST", headers, signal: ctrl?.signal,
-        body: JSON.stringify({ model: env.ASSISTANT_AI_MODEL, messages, max_tokens: maxTokens, temperature: 0.4 }),
-      });
-      if (timer) clearTimeout(timer);
-      if (!res || !res.ok) return null;
-      const j = await res.json();
-      const text = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
-      return typeof text === "string" && text.trim() ? text.trim() : null;
-    } catch { return null; }
-  }
+  // ---- AI (shared core client: any chat-completions-compatible endpoint; env only) + rate limit
+  const ai = createAi({ env, fetchImpl, now });
+  const aiOn = () => ai.enabled();
+  const rateOk = (userId) => ai.rateOk(userId);
+  const groundingContext = (c, question) => buildGrounding({ site, knowledge, prefs: c.prefs, lang: c.lang, question, now: now(), origin, news });
+  const systemPrompt = (c, context) => buildSystemPrompt({ name: c.name, lang: c.lang, prefs: c.prefs, tz: c.tz, context });
+  const chat = (messages, maxTokens = 350) => ai.chat(messages, maxTokens);
   /** Free-form question: AI when configured (grounded + rate limited), else local knowledge search. Returns a message payload. */
   async function answer(c, rawQuestion) {
     const q = cleanText(rawQuestion, Number(env.ASSISTANT_AI_MAX_QUESTION) || 400);
@@ -840,7 +456,8 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
       const list = store.listAgenda(c.userId);
       if (!list.length) return reply(embed(c, c.t("agendaTitle"), c.t("agendaEmpty")));
       const ics = buildIcs(list, now());
-      return deferred(interaction, async () => ({ ...embed(c, c.t("agendaTitle"), c.hello + " " + c.t("agendaIcs", { n: list.length })), files: [{ name: "muntrume-agenda.ics", type: "text/calendar", content: ics }] }));
+      const feed = env.ASSISTANT_FEED_SECRET && env.ASSISTANT_PUBLIC_URL ? async () => "\n" + (c.lang === "en" ? "Live calendar feed: " : "Feed de calendario en vivo: ") + String(env.ASSISTANT_PUBLIC_URL).replace(/\/+$/, "") + "/assistant/ics/" + (await feedToken(env.ASSISTANT_FEED_SECRET, c.userId)) + ".ics" : async () => "";
+      return deferred(interaction, async () => ({ ...embed(c, c.t("agendaTitle"), c.hello + " " + c.t("agendaIcs", { n: list.length }) + (await feed())), files: [{ name: "muntrume-agenda.ics", type: "text/calendar", content: ics }] }));
     }
     // add
     const leadMin = get("minutos") === undefined ? 30 : Math.max(0, Math.min(180, Number(get("minutos")) || 0));
@@ -945,12 +562,16 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
     return { ...(await answer(c, text)), message_reference: { message_id: message.id } };
   }
 
-  const HANDLERS = { perfil: cmdPerfil, semana: cmdSemana, calendario: cmdCalendario, "proxima-carrera": cmdProxima, setup: cmdSetup, "setups-semana": cmdSetupsSemana, endurance: cmdEndurance, skins: (i, c) => linksEmbed(c, "skins"), recursos: (i, c) => linksEmbed(c, "recursos"), docs: (i, c) => linksEmbed(c, "docs"), api: (i, c) => linksEmbed(c, "api"), enlaces: cmdEnlaces, recordatorio: cmdRecordatorio, consejo: cmdConsejo, pregunta: cmdPregunta, ayuda: cmdAyuda, agenda: cmdAgenda, "evento-servidor": cmdEventoServidor };
+  const HANDLERS = { perfil: cmdPerfil, semana: cmdSemana, calendario: cmdCalendario, "proxima-carrera": cmdProxima, setup: cmdSetup, "setups-semana": cmdSetupsSemana, endurance: cmdEndurance, novedades: cmdNovedades, skins: (i, c) => linksEmbed(c, "skins"), recursos: (i, c) => linksEmbed(c, "recursos"), docs: (i, c) => linksEmbed(c, "docs"), api: (i, c) => linksEmbed(c, "api"), enlaces: cmdEnlaces, recordatorio: cmdRecordatorio, consejo: cmdConsejo, pregunta: cmdPregunta, ayuda: cmdAyuda, agenda: cmdAgenda, "evento-servidor": cmdEventoServidor };
 
   async function autocomplete(interaction) {
     const { focused, get } = options(interaction);
     if (!focused) return { type: 8, data: { choices: [] } };
     const q = String(focused.value || "");
+    if (focused.name === "sim") {
+      const ids = news && news.sims ? news.sims() : [];
+      return { type: 8, data: { choices: autocompleteChoices(ids.map((id) => ({ name: news.simLabel(id), value: id })), q) } };
+    }
     if (focused.name === "zona_horaria") {
       const list = TZ_SUGGEST.map((z) => ({ name: z, value: z }));
       if (isValidTimeZone(q) && !TZ_SUGGEST.includes(q)) list.unshift({ name: q, value: q });
@@ -979,6 +600,7 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
     handleMessage,
     answer: (interactionLike, q) => answer(ctx(interactionLike), q),
     aiEnabled: aiOn,
+    news,
     async handle(interaction) {
       if (interaction?.type === 4) return { response: await autocomplete(interaction) };
       const c = ctx(interaction);

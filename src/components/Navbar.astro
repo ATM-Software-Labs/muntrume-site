@@ -41,6 +41,7 @@ const links = [
 
 const ecosystemDropdown = [
   { href: ROUTES.garage, label: "Garage", desc: "Setup Vault (.sto) por marca y circuito", icon: "garage", on: active(currentPath, "/garage", "/setups", "/setup-builder") },
+  { href: ROUTES.asistente, label: "Asistente de carrera", desc: "Semana, setups, agenda y novedades", icon: "sync", on: active(currentPath, "/asistente") },
   { href: ROUTES.app, label: "MMT Sync", desc: "App desktop + Overlays 60 Hz", icon: "sync", on: active(currentPath, "/app", "/overlay") },
   { href: ROUTES.overlay, label: "Simulador Overlays", desc: "Vista previa en vivo del HUD", icon: "overlay", on: active(currentPath, "/overlay") },
   { href: EXTERNAL.ai, label: "Muntrume AI", desc: "Copiloto de estrategia y telemetría", icon: "ai", on: active(currentPath, "/ai") },

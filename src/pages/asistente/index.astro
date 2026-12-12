@@ -1,0 +1,278 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { ROUTES } from "../../lib/site-links";
+
+const title = "Asistente de carrera · Muntrume Assistant · Muntrume Motorsport";
+const description = "Tu ingeniero de carrera: semana de la temporada, próxima carrera, setups, consejos, agenda con recordatorios y novedades de la comunidad. Funciona sin cuenta y sin servidor.";
+const canonical = "https://muntru.me/asistente/";
+const endpoint = (import.meta.env.PUBLIC_ASSISTANT_ENDPOINT || "").replace(/\/+$/, "");
+---
+
+<Layout title={title} description={description} canonical={canonical}>
+  <section class="as-page" id="asApp" data-endpoint={endpoint}>
+    <div class="as-shell">
+      <aside class="as-side" aria-label="Panel del piloto">
+        <header class="as-head">
+          <span class="as-kicker">MUNTRUME ASSISTANT</span>
+          <h1 data-i18n="as.title" class="as-title">Tu ingeniero de carrera</h1>
+          <p data-i18n="as.lead" class="as-lead">Semana, próxima carrera, setups, consejos y tu agenda. Sin cuenta: tu perfil se guarda solo en este navegador.</p>
+          <span id="asMode" class="as-mode" data-mode="local"><span class="as-dot" aria-hidden="true"></span><span id="asModeText" data-i18n="as.mode.local">Modo local</span></span>
+        </header>
+
+        <details class="as-card" id="asProfileCard">
+          <summary data-i18n="as.profile">Tu perfil</summary>
+          <form id="asProfile" class="as-form">
+            <label><span data-i18n="as.f.name">Nombre</span><input name="name" maxlength="40" autocomplete="nickname" /></label>
+            <label><span data-i18n="as.f.class">Clase</span>
+              <select name="cls"><option value="" data-i18n="as.f.any">Todas</option><option>GT3</option><option>GTP</option><option>LMP2</option><option>GT4</option><option>Formula</option></select>
+            </label>
+            <label><span data-i18n="as.f.car">Coche favorito</span><input name="car" maxlength="80" list="asCars" /></label>
+            <label><span data-i18n="as.f.tz">Zona horaria</span><input name="tz" maxlength="60" list="asTzs" /></label>
+            <datalist id="asCars"></datalist>
+            <datalist id="asTzs"><option>Europe/Madrid</option><option>Europe/Lisbon</option><option>Europe/London</option><option>Atlantic/Canary</option><option>America/Mexico_City</option><option>America/Bogota</option><option>America/Argentina/Buenos_Aires</option><option>America/New_York</option><option>UTC</option></datalist>
+            <div class="as-row">
+              <button type="submit" class="r-btn r-btn--primary" data-i18n="as.save">Guardar</button>
+              <button type="button" class="r-btn r-btn--ghost" id="asProfileDel" data-i18n="as.delete">Borrar</button>
+            </div>
+          </form>
+        </details>
+
+        <details class="as-card" id="asAgendaCard" open>
+          <summary data-i18n="as.agenda">Tu agenda</summary>
+          <ul id="asAgenda" class="as-agenda"></ul>
+          <p id="asAgendaEmpty" class="as-muted" data-i18n="as.agenda.empty">Aún no tienes nada en la agenda. Pide «próxima carrera» y pulsa «Añadir».</p>
+          <form id="asAgendaForm" class="as-form">
+            <label><span data-i18n="as.f.title">Título</span><input name="title" maxlength="90" required /></label>
+            <label><span data-i18n="as.f.when">Fecha y hora (tu zona)</span><input name="when" type="datetime-local" required /></label>
+            <label><span data-i18n="as.f.lead">Aviso (min antes)</span><input name="lead" type="number" min="0" max="180" value="30" /></label>
+            <button type="submit" class="r-btn r-btn--ghost" data-i18n="as.add">Añadir</button>
+          </form>
+          <div class="as-row">
+            <button type="button" class="r-btn r-btn--ghost" id="asIcs" data-i18n="as.ics">Exportar .ics</button>
+            <button type="button" class="r-btn r-btn--ghost" id="asNotify" data-i18n="as.notify">Activar avisos</button>
+          </div>
+        </details>
+
+        <details class="as-card" id="asNewsCard">
+          <summary data-i18n="as.news">Novedades de la comunidad</summary>
+          <div id="asNews" class="as-news"><p class="as-muted" data-i18n="as.news.off">Las novedades aparecen cuando el asistente está conectado a su servidor.</p></div>
+        </details>
+        <p class="as-foot as-muted"><a href={ROUTES.discord} data-i18n="as.discord">También en Discord</a> · <a href={ROUTES.calendar} data-i18n="as.calendar">Calendario</a> · <a href={ROUTES.setups}>Setups</a></p>
+      </aside>
+
+      <div class="as-chat">
+        <div class="as-quick" role="toolbar" aria-label="Acciones rápidas">
+          <button type="button" data-q="semana" data-i18n="as.q.week">Semana</button>
+          <button type="button" data-q="proxima carrera" data-i18n="as.q.next">Próxima carrera</button>
+          <button type="button" data-q="setup" data-i18n="as.q.setup">Setup</button>
+          <button type="button" data-q="consejo" data-i18n="as.q.tip">Consejo</button>
+          <button type="button" data-q="endurance" data-i18n="as.q.endurance">Resistencia</button>
+          <button type="button" data-q="novedades" data-i18n="as.q.news">Novedades</button>
+          <button type="button" data-open="asAgendaCard" data-i18n="as.q.agenda">Agenda</button>
+        </div>
+        <div id="asLog" class="as-log" aria-live="polite" data-no-i18n></div>
+        <form id="asForm" class="as-input">
+          <label class="sr-only" for="asText" data-i18n="as.ask">Pregunta</label>
+          <input id="asText" maxlength="400" autocomplete="off" placeholder="Pregunta a tu ingeniero…" data-i18n-placeholder="as.ph" />
+          <button type="submit" class="r-btn r-btn--primary" data-i18n="as.send">Enviar</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <style is:global>
+    .as-page { min-height: calc(100dvh - 64px); display: flex; }
+    .as-shell { width: min(1180px, 100%); margin: 0 auto; padding: 18px 16px 22px; display: grid; grid-template-columns: 340px 1fr; gap: 18px; flex: 1; min-height: 0; }
+    .as-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    .as-kicker { font: 700 11px/1.2 var(--r-mono, ui-monospace, monospace); letter-spacing: .09em; color: var(--r-accent, #10b981); }
+    .as-title { margin: 4px 0 0; font-size: clamp(26px, 3.4vw, 34px); font-weight: 800; letter-spacing: -.025em; color: var(--r-text); }
+    .as-lead { margin: 6px 0 10px; font-size: 14px; color: var(--r-muted); }
+    .as-mode { display: inline-flex; align-items: center; gap: 6px; font: 600 11.5px/1 var(--r-mono, ui-monospace, monospace); color: var(--r-muted); border: 1px solid var(--r-line); border-radius: 999px; padding: 5px 10px; }
+    .as-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--r-muted); }
+    .as-mode[data-mode="ai"] .as-dot { background: var(--r-accent, #10b981); }
+    .as-card { border: 1px solid var(--r-line); background: var(--r-surface); border-radius: 12px; padding: 10px 12px; }
+    .as-card > summary { cursor: pointer; font-weight: 700; font-size: 14px; color: var(--r-text); }
+    .as-form { display: grid; gap: 8px; margin-top: 10px; }
+    .as-form label { display: grid; gap: 4px; font-size: 12px; color: var(--r-muted); }
+    .as-form input, .as-form select { font: inherit; font-size: 14px; color: var(--r-text); background: var(--r-bg, transparent); border: 1px solid var(--r-line); border-radius: 8px; padding: 8px 10px; }
+    .as-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .as-muted { color: var(--r-muted); font-size: 13px; }
+    .as-agenda { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+    .as-agenda li { border-top: 1px solid var(--r-line); padding-top: 8px; font-size: 13px; color: var(--r-text); }
+    .as-agenda .as-links { display: flex; gap: 10px; margin-top: 4px; font-size: 12px; }
+    .as-agenda button { background: none; border: 0; color: var(--r-muted); cursor: pointer; font-size: 12px; padding: 0; }
+    .as-news { display: grid; gap: 8px; margin-top: 8px; max-height: 320px; overflow: auto; }
+    .as-news a { color: var(--r-text); font-size: 13px; text-decoration: none; border-top: 1px solid var(--r-line); padding-top: 6px; display: block; }
+    .as-news small { color: var(--r-muted); font-family: var(--r-mono, ui-monospace, monospace); }
+    .as-foot a { color: var(--r-muted); }
+    .as-chat { display: flex; flex-direction: column; min-height: 70dvh; max-height: calc(100dvh - 100px); border: 1px solid var(--r-line); background: var(--r-surface); border-radius: 14px; overflow: hidden; position: sticky; top: 76px; }
+    .as-quick { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px; border-bottom: 1px solid var(--r-line); }
+    .as-quick button { font: 600 12.5px/1 inherit; color: var(--r-text); background: transparent; border: 1px solid var(--r-line); border-radius: 999px; padding: 7px 12px; cursor: pointer; }
+    .as-quick button:hover, .as-quick button:focus-visible { border-color: var(--r-accent, #10b981); }
+    .as-log { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .as-msg { max-width: 86%; padding: 10px 13px; border-radius: 12px; font-size: 14px; line-height: 1.5; color: var(--r-text); white-space: normal; overflow-wrap: anywhere; }
+    .as-msg--bot { background: var(--r-bg-2, rgba(127,127,127,.08)); border: 1px solid var(--r-line); align-self: flex-start; }
+    .as-msg--me { background: var(--r-accent, #10b981); color: #fff; align-self: flex-end; }
+    .as-msg a { color: inherit; text-decoration: underline; }
+    .as-msg .as-add { margin: 6px 6px 0 0; font-size: 12px; border: 1px solid var(--r-line); border-radius: 999px; background: transparent; color: var(--r-text); padding: 4px 10px; cursor: pointer; }
+    .as-input { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--r-line); }
+    .as-input input { flex: 1; font: inherit; font-size: 15px; color: var(--r-text); background: transparent; border: 1px solid var(--r-line); border-radius: 10px; padding: 10px 12px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    @media (max-width: 860px) { .as-shell { grid-template-columns: 1fr; } .as-chat { order: -1; position: static; min-height: 68dvh; } }
+  </style>
+
+  <script>
+    // @ts-nocheck
+    import { createEngine, createSiteData, buildIcs, calendarLinks, parseLocalDateTime, isValidTimeZone, setupCars } from "../../../scripts/assistant/core.mjs";
+    import knowledge from "../../../discord-bot/knowledge.json";
+
+    const app = document.getElementById("asApp");
+    if (app) {
+      const endpoint = app.dataset.endpoint || "";
+      const $ = (id) => document.getElementById(id);
+      const store = {
+        get: (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "null") ?? d; } catch { return d; } },
+        set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+      };
+      const lang = () => (/^(en|fr)/.test(document.documentElement.lang || "") ? "en" : "es");
+      const T = {
+        es: { hello: "¡Hola, {n}! Soy tu ingeniero de carrera. Pide la semana, la próxima carrera, un setup («setup porsche spa») o un consejo.", add: "Añadir a mi agenda", added: "Añadido a tu agenda.", saved: "Perfil guardado.", offline: "Sin conexión con el asistente: respuesta local.", del: "Quitar", notifOn: "Avisos activados", notifNo: "El navegador no permite avisos.", local: "Modo local", ai: "IA conectada", newsNone: "Sin novedades ahora mismo.", reminder: "Recordatorio" },
+        en: { hello: "Hi, {n}! I'm your race engineer. Ask for this week, the next race, a setup (\"setup porsche spa\") or a tip.", add: "Add to my agenda", added: "Added to your agenda.", saved: "Profile saved.", offline: "Assistant offline: local answer.", del: "Remove", notifOn: "Alerts on", notifNo: "This browser doesn't allow alerts.", local: "Local mode", ai: "AI connected", newsNone: "No community news right now.", reminder: "Reminder" },
+      };
+      const t = (k, v = {}) => String(T[lang()][k] || k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? "");
+      const site = createSiteData({ origin: location.origin, ttlMs: 600000, disk: { read: (k) => store.get("mmtAsCache:" + k, null), write: (k, d) => { if (JSON.stringify(d).length < 400000) store.set("mmtAsCache:" + k, d); } } });
+      const engine = createEngine({ env: { PUBLIC_SITE_ORIGIN: location.origin }, site, knowledge, links: { ROUTES: { calendar: "/calendar/", setups: "/setups/", endurance: "/endurance/", docs: "/docs/" } } });
+      let profile = store.get("mmtAssistantProfile", {});
+      let agenda = store.get("mmtAssistantAgenda", []);
+      const history = [];
+
+      const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+      const fmt = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/__(.+?)__/g, "<strong>$1</strong>").replace(/(https?:\/\/[^\s<]+)/g, (u) => '<a href="' + u + '" rel="noopener"' + (u.startsWith(location.origin) ? "" : ' target="_blank"') + ">" + u.replace(/^https?:\/\//, "") + "</a>").replace(/\n/g, "<br>");
+      function say(text, who = "bot", events = []) {
+        const el = document.createElement("div");
+        el.className = "as-msg as-msg--" + who;
+        el.innerHTML = fmt(text);
+        for (const e of events) {
+          const b = document.createElement("button");
+          b.type = "button"; b.className = "as-add"; b.textContent = t("add") + " · " + e.title;
+          b.addEventListener("click", () => { addEntry({ title: e.title, startMs: Date.parse(e.startUtc), endMs: Date.parse(e.endUtc) || 0, url: e.url, leadMin: 30 }); b.disabled = true; b.textContent = t("added"); });
+          el.appendChild(b);
+        }
+        $("asLog").appendChild(el);
+        $("asLog").scrollTop = $("asLog").scrollHeight;
+        return el;
+      }
+      const prof = () => ({ name: profile.name || "", cls: profile.cls || "", car: profile.car || "", tz: isValidTimeZone(profile.tz) ? profile.tz : Intl.DateTimeFormat().resolvedOptions().timeZone, lang: lang() });
+
+      async function ask(text) {
+        const q = String(text || "").trim().slice(0, 400);
+        if (!q) return;
+        say(q, "me");
+        let reply = null, events = [];
+        const local = engine.detectIntent(q);
+        if (local && local.kind === "next") { const r = await engine.nextRace({ cls: prof().cls || null, lang: lang(), tz: prof().tz }); reply = r.text; events = (r.data && r.data.events) || []; }
+        else if (/^\/?(novedades|news)\b/i.test(q)) { await loadNews(true); reply = $("asNews").innerText.trim() || t("newsNone"); }
+        else if (endpoint && !local) {
+          try {
+            const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 20000);
+            const res = await fetch(endpoint + "/assistant/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: q, profile: prof(), history: history.slice(-6) }), signal: ctrl.signal });
+            clearTimeout(timer);
+            if (res.ok) reply = (await res.json()).reply;
+          } catch {}
+          if (!reply) reply = t("offline") + "\n\n" + (await engine.reply({ key: "web", profile: prof(), text: q })).text;
+        }
+        if (!reply) reply = (await engine.reply({ key: "web", profile: prof(), text: q })).text;
+        history.push({ role: "user", content: q }, { role: "assistant", content: reply });
+        say(reply, "bot", events);
+      }
+
+      function renderAgenda() {
+        agenda = agenda.filter((e) => e.endMs > Date.now() - 86400000).sort((a, b) => a.startMs - b.startMs);
+        store.set("mmtAssistantAgenda", agenda);
+        const ul = $("asAgenda"); ul.innerHTML = "";
+        $("asAgendaEmpty").hidden = agenda.length > 0;
+        const tz = prof().tz;
+        for (const e of agenda) {
+          const li = document.createElement("li");
+          const l = calendarLinks({ title: e.title, startMs: e.startMs, endMs: e.endMs, url: e.url || "" });
+          li.innerHTML = "<strong>" + esc(e.title) + "</strong><br>" + esc(new Intl.DateTimeFormat(lang() === "en" ? "en-GB" : "es-ES", { timeZone: tz, weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(e.startMs)) +
+            '<div class="as-links"><a target="_blank" rel="noopener" href="' + esc(l.google) + '">Google</a><a target="_blank" rel="noopener" href="' + esc(l.outlook) + '">Outlook</a><button type="button">' + esc(t("del")) + "</button></div>";
+          li.querySelector("button").addEventListener("click", () => { agenda = agenda.filter((x) => x.id !== e.id); renderAgenda(); });
+          ul.appendChild(li);
+        }
+      }
+      function addEntry(e) {
+        if (!Number.isFinite(e.startMs)) return;
+        agenda.push({ id: Date.now() + Math.floor(Math.random() * 1000), title: String(e.title).slice(0, 90), startMs: e.startMs, endMs: e.endMs || e.startMs + 3600000, url: e.url || "", leadMin: Math.max(0, Math.min(180, Number(e.leadMin) || 0)), notified: false });
+        renderAgenda();
+      }
+      function checkReminders() {
+        if (!("Notification" in window) || Notification.permission !== "granted") return;
+        let changed = false;
+        for (const e of agenda) {
+          if (e.notified || !e.leadMin || e.startMs - e.leadMin * 60000 > Date.now() || e.startMs < Date.now() - 1800000) continue;
+          try { new Notification(t("reminder") + " · " + e.title, { body: new Date(e.startMs).toLocaleString(), tag: "mmt-" + e.id }); } catch {}
+          e.notified = true; changed = true;
+        }
+        if (changed) store.set("mmtAssistantAgenda", agenda);
+      }
+      async function loadNews(force = false) {
+        if (!endpoint) return;
+        try {
+          const res = await fetch(endpoint + "/assistant/news?limit=12&lang=" + lang());
+          if (!res.ok) return;
+          const j = await res.json();
+          const box = $("asNews"); box.innerHTML = "";
+          if (!j.items || !j.items.length) { box.innerHTML = '<p class="as-muted">' + esc(t("newsNone")) + "</p>"; return; }
+          for (const it of j.items) {
+            const a = document.createElement("a");
+            a.href = it.url; a.target = "_blank"; a.rel = "noopener";
+            a.innerHTML = "<small>" + esc([it.type, (it.sims || []).join(" · "), new Date(it.createdAt).toLocaleDateString()].filter(Boolean).join(" · ")) + "</small><br>" + esc(it.text.slice(0, 220));
+            box.appendChild(a);
+          }
+        } catch {}
+      }
+      function fillProfile() {
+        const f = $("asProfile");
+        for (const k of ["name", "cls", "car", "tz"]) if (f.elements[k]) f.elements[k].value = profile[k] || "";
+      }
+
+      $("asForm").addEventListener("submit", (ev) => { ev.preventDefault(); const v = $("asText").value; $("asText").value = ""; ask(v); });
+      for (const b of document.querySelectorAll(".as-quick [data-q]")) b.addEventListener("click", () => ask(b.dataset.q === "setup" && profile.car ? "setup " + profile.car : b.dataset.q));
+      for (const b of document.querySelectorAll(".as-quick [data-open]")) b.addEventListener("click", () => { const d = $(b.dataset.open); d.open = true; d.scrollIntoView({ behavior: "smooth", block: "start" }); });
+      $("asProfile").addEventListener("submit", (ev) => {
+        ev.preventDefault();
+        const f = ev.target;
+        profile = { name: f.elements.name.value.trim().slice(0, 40), cls: f.elements.cls.value, car: f.elements.car.value.trim().slice(0, 80), tz: isValidTimeZone(f.elements.tz.value.trim()) ? f.elements.tz.value.trim() : "" };
+        store.set("mmtAssistantProfile", profile); say(t("saved")); renderAgenda();
+      });
+      $("asProfileDel").addEventListener("click", () => { profile = {}; agenda = []; localStorage.removeItem("mmtAssistantProfile"); localStorage.removeItem("mmtAssistantAgenda"); fillProfile(); renderAgenda(); });
+      $("asAgendaForm").addEventListener("submit", (ev) => {
+        ev.preventDefault();
+        const f = ev.target;
+        const startMs = parseLocalDateTime(String(f.elements.when.value).replace("T", " "), prof().tz);
+        addEntry({ title: f.elements.title.value, startMs, leadMin: f.elements.lead.value });
+        f.reset();
+      });
+      $("asIcs").addEventListener("click", () => {
+        const blob = new Blob([buildIcs(agenda.map((e) => ({ ...e, userId: "web" })))], { type: "text/calendar" });
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "muntrume-agenda.ics"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      });
+      $("asNotify").addEventListener("click", async () => {
+        if (!("Notification" in window)) { say(t("notifNo")); return; }
+        const p = await Notification.requestPermission();
+        $("asNotify").textContent = p === "granted" ? t("notifOn") : t("notifNo");
+      });
+
+      fillProfile(); renderAgenda();
+      site.get("/api/setups/index.json").then((r) => { const dl = $("asCars"); for (const c of setupCars(r.data.items || []).slice(0, 300)) { const o = document.createElement("option"); o.value = c.name; dl.appendChild(o); } }).catch(() => {});
+      if (endpoint) fetch(endpoint + "/assistant/health").then((r) => r.json()).then((h) => { if (h && h.ai) { $("asMode").dataset.mode = "ai"; $("asModeText").textContent = t("ai"); } }).catch(() => {});
+      loadNews();
+      say(t("hello", { n: profile.name || (lang() === "en" ? "driver" : "piloto") }));
+      setInterval(checkReminders, 30000); checkReminders();
+      app.dataset.ready = "1";
+      const m = location.hash.match(/^#q=(.+)$/);
+      if (m) ask(decodeURIComponent(m[1])).then(() => { app.dataset.answered = "1"; });
+    }
+  </script>
+</Layout>

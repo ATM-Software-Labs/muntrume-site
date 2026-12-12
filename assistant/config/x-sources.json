@@ -1,0 +1,155 @@
+{
+  "_comment": "Fuentes de novedades de la comunidad (X API v2). Editable. Solo datos: estos nombres no aparecen en la web ni en la interfaz. Cada handle se verificó con búsqueda web pública el 2026-12-12; añade o quita libremente.",
+  "categories": {
+    "sims": [
+      {
+        "handle": "iRacing",
+        "sims": [
+          "iracing"
+        ]
+      },
+      {
+        "handle": "rFactor2",
+        "sims": [
+          "rfactor2"
+        ]
+      },
+      {
+        "handle": "ReizaStudios",
+        "sims": [
+          "ams2"
+        ]
+      },
+      {
+        "handle": "RaceRoom",
+        "sims": [
+          "raceroom"
+        ]
+      },
+      {
+        "handle": "ForzaMotorsport",
+        "sims": [
+          "forza"
+        ]
+      },
+      {
+        "handle": "EASPORTSF1",
+        "sims": [
+          "f1"
+        ]
+      },
+      {
+        "handle": "EASPORTSWRC",
+        "sims": [
+          "wrc"
+        ]
+      }
+    ],
+    "leaks": [],
+    "creators": [
+      {
+        "handle": "JimmyBroadbent",
+        "sims": []
+      },
+      {
+        "handle": "traxiongg",
+        "sims": []
+      }
+    ],
+    "leagues": [
+      {
+        "handle": "F1Esports",
+        "sims": [
+          "f1"
+        ]
+      },
+      {
+        "handle": "LeMansVirtual",
+        "sims": [
+          "lmu"
+        ]
+      },
+      {
+        "handle": "OverTake_gg",
+        "sims": []
+      }
+    ]
+  },
+  "sims": {
+    "iracing": {
+      "label": "iRacing",
+      "keywords": [
+        "iracing"
+      ]
+    },
+    "acc": {
+      "label": "ACC",
+      "keywords": [
+        "assetto corsa competizione",
+        "#acc"
+      ]
+    },
+    "ac": {
+      "label": "AC / AC EVO",
+      "keywords": [
+        "assetto corsa",
+        "ac evo"
+      ]
+    },
+    "lmu": {
+      "label": "LMU",
+      "keywords": [
+        "le mans ultimate",
+        "#lmu"
+      ]
+    },
+    "rfactor2": {
+      "label": "rF2",
+      "keywords": [
+        "rfactor"
+      ]
+    },
+    "ams2": {
+      "label": "AMS2",
+      "keywords": [
+        "automobilista"
+      ]
+    },
+    "raceroom": {
+      "label": "RaceRoom",
+      "keywords": [
+        "raceroom",
+        "r3e"
+      ]
+    },
+    "gt": {
+      "label": "GT",
+      "keywords": [
+        "gran turismo",
+        "#gt7"
+      ]
+    },
+    "forza": {
+      "label": "Forza",
+      "keywords": [
+        "forza"
+      ]
+    },
+    "f1": {
+      "label": "F1",
+      "keywords": [
+        "f1 25",
+        "f1 26",
+        "f1 game",
+        "#f125"
+      ]
+    },
+    "wrc": {
+      "label": "WRC",
+      "keywords": [
+        "ea sports wrc",
+        "#easportswrc"
+      ]
+    }
+  }
+}

@@ -54,6 +54,8 @@ En el worker de Cloudflare: secreto `INVITE_SIGNING_SECRET` (y los `DISCORD_WEBH
 
 ## Muntrume Assistant
 
+> Web, Telegram, webhooks, API, feed ICS, MCP y novedades: guía de activación en [`assistant/README.md`](../assistant/README.md).
+
 El mismo proceso (`npm run discord:serve`) responde además a los comandos del asistente: se dirige a cada piloto por su
 nombre en el servidor (apodo → nombre global → usuario), recuerda su perfil y contesta en tono de ingeniero de carrera.
 Idioma: perfil del piloto → idioma de su Discord (`locale`) → `ONBOARDING_LANG` → español. Todos los comandos tienen nombre
@@ -68,6 +70,7 @@ y descripción en español con traducción `en-US`/`en-GB` (`name_localizations`
 | `/setup` | Enlace al setup de coche + circuito (ambos con autocompletado; usa tu coche del perfil) o las coincidencias más cercanas |
 | `/setups-semana` (`/weekly-setups`) | Setups de tu coche en los circuitos de esta semana |
 | `/endurance` | Próximas carreras de resistencia + planificador |
+| `/novedades` (`/news`) | Novedades de la comunidad (filtro por simulador y tipo; requiere `X_BEARER_TOKEN`) |
 | `/skins`, `/recursos` (`/resources`), `/docs`, `/api`, `/enlaces` (`/links`) | Enlaces del sitio (salen de `src/lib/site-links.ts`) |
 | `/recordatorio` (`/reminder`) `crear · auto · lista · borrar` | Aviso por DM X minutos antes de una hora tuya (`AAAA-MM-DD HH:MM` en tu zona) o del próximo evento |
 | `/agenda` `add · ver · quitar · exportar` | Agenda personal: evento especial o serie de la semana (autocompletado), fecha propia o texto libre (con IA, se confirma con botones); recordatorio DM automático; `exportar` adjunta un `.ics` |

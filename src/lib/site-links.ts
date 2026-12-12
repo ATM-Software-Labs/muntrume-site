@@ -21,6 +21,7 @@ export const ROUTES = {
   albums: "/albums/",
   api: "/api/",
   app: "/app/",
+  asistente: "/asistente/",
   appAvanzado: "/app/avanzado/",
   appInstall: "/app/install/",
   appMobile: "/app/mobile/",
