@@ -3648,4 +3648,11 @@ export const dict = {
   "gal.filter.night": { en: "Night / Endurance", ca: "Nit / Resistència", fr: "Nuit / Endurance" },
   "gal.dlHd": { en: "Download HD", ca: "Descarrega HD", fr: "Télécharger HD" },
   "gal.loadMore": { en: "Load more captures ↓", ca: "Carrega més captures ↓", fr: "Charger plus de captures ↓" },
+  // /albums/ official & historical iRacing catalog (ES / EN)
+  "meta.albums.title": { en: "Official Paddock Albums | Muntrume Motorsport", ca: "Àlbums oficials del Paddock | Muntrume Motorsport", fr: "Albums officiels du Paddock | Muntrume Motorsport" },
+  "meta.albums.desc": { en: "Complete archive of official and historical iRacing car albums at Muntrume Motorsport, filterable by brand, search and category.", ca: "Arxiu complet d'àlbums i cotxes oficials i històrics d'iRacing a Muntrume Motorsport.", fr: "Archive complète des albums officiels et historiques iRacing de Muntrume Motorsport." },
+  "alb.backHome": { en: "← Back to home", ca: "← Torna a l'inici", fr: "← Retour à l'accueil" },
+  "alb.fullGallery": { en: "Full gallery →", ca: "Galeria completa →", fr: "Galerie complète →" },
+  "gal.filter.circuits": { en: "iRacing Circuits", ca: "Circuits iRacing", fr: "Circuits iRacing" },
+  "gal.backAlbums": { en: "← All albums", ca: "← Tots els àlbums", fr: "← Tous les albums" },
 };
