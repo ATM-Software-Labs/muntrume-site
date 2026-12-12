@@ -1,0 +1,26 @@
+[package]
+name = "mmt-sync-sto"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.77"
+description = "MMT Sync (Tauri v2) .sto parser: mirrors src/lib/sto/stoParser.ts and produces the same setupHash"
+license = "UNLICENSED"
+publish = false
+
+[lib]
+name = "mmt_sync_sto"
+path = "src/lib.rs"
+
+[dependencies]
+flate2 = "1"
+sha2 = "0.10"
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+hex = "0.4"
+tauri = { version = "2", optional = true }
+
+[features]
+default = []
+# Enables the #[tauri::command] wrappers in src/commands.rs (needs the Tauri system libraries to build).
+tauri = ["dep:tauri"]

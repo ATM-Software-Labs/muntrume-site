@@ -1,0 +1,5 @@
+{
+  "setupHash": "e77b8c7a529c84b8668bf18a7171bde99be4646bad0a00f6e26edf8a1ed4c544",
+  "canonical": "mmt-setup-v1\naxle.front.arb=s:medium\naxle.front.arbBlades=s:p2\naxle.front.toeMm=n:-60\naxle.rear.arb=s:soft\naxle.rear.arbBlades=s:p3\ncorner.fl.camberDeg=n:-380\ncorner.fl.casterDeg=n:950\ncorner.fl.coldPressureKpa=n:16203\ncorner.fl.rideHeightMm=n:5400\ncorner.fl.springPerchOffsetMm=n:6200\ncorner.fl.springRateNmm=n:19000\ncorner.fr.camberDeg=n:-360\ncorner.fr.coldPressureKpa=n:16200\ncorner.fr.rideHeightMm=n:5410\ncorner.fr.springRateNmm=n:19001\ncorner.rl.camberDeg=n:-290\ncorner.rl.coldPressureKpa=n:16050\ncorner.rl.rideHeightMm=n:6650\ncorner.rl.toeMm=n:120\ncorner.rr.camberDeg=n:-280\ncorner.rr.coldPressureKpa=n:16050\ncorner.rr.rideHeightMm=n:6690\ncorner.rr.toeMm=n:120\nglobal.abs=n:600\nglobal.brakeBiasPct=n:5420\nglobal.clutchPlates=n:800\nglobal.diffPreloadNm=n:10000\nglobal.engineMap=n:300\nglobal.fuelL=n:9993\nglobal.rearWingDeg=n:750\nglobal.tc1=n:400\nglobal.tc2=n:300",
+  "paramCount": 32
+}

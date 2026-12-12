@@ -1,0 +1,339 @@
+{
+  "version": 1,
+  "cornerPrefixes": [
+    [
+      "left front",
+      "fl"
+    ],
+    [
+      "front left",
+      "fl"
+    ],
+    [
+      "lf",
+      "fl"
+    ],
+    [
+      "fl",
+      "fl"
+    ],
+    [
+      "right front",
+      "fr"
+    ],
+    [
+      "front right",
+      "fr"
+    ],
+    [
+      "rf",
+      "fr"
+    ],
+    [
+      "fr",
+      "fr"
+    ],
+    [
+      "left rear",
+      "rl"
+    ],
+    [
+      "rear left",
+      "rl"
+    ],
+    [
+      "lr",
+      "rl"
+    ],
+    [
+      "rl",
+      "rl"
+    ],
+    [
+      "right rear",
+      "rr"
+    ],
+    [
+      "rear right",
+      "rr"
+    ],
+    [
+      "rr",
+      "rr"
+    ]
+  ],
+  "axlePrefixes": [
+    [
+      "front",
+      "front"
+    ],
+    [
+      "rear",
+      "rear"
+    ]
+  ],
+  "rules": [
+    {
+      "field": "coldPressureKpa",
+      "scope": "corner",
+      "kind": "pressure",
+      "patterns": [
+        "starting pressure",
+        "cold pressure",
+        "cold tyre pressure",
+        "cold tire pressure",
+        "tire pressure",
+        "tyre pressure",
+        "pressure",
+        "start pressure",
+        "cold air pressure"
+      ]
+    },
+    {
+      "field": "camberDeg",
+      "scope": "corner",
+      "kind": "angle",
+      "patterns": [
+        "camber",
+        "static camber"
+      ]
+    },
+    {
+      "field": "casterDeg",
+      "scope": "cornerOrAxle",
+      "kind": "angle",
+      "patterns": [
+        "caster",
+        "caster angle"
+      ]
+    },
+    {
+      "field": "toe",
+      "scope": "cornerOrAxle",
+      "kind": "toe",
+      "patterns": [
+        "toe",
+        "toe in",
+        "toe setting",
+        "static toe",
+        "total toe"
+      ]
+    },
+    {
+      "field": "rideHeightMm",
+      "scope": "cornerOrAxle",
+      "kind": "length",
+      "patterns": [
+        "ride height",
+        "rideheight",
+        "static ride height"
+      ]
+    },
+    {
+      "field": "springPerchOffsetMm",
+      "scope": "cornerOrAxle",
+      "kind": "length",
+      "patterns": [
+        "spring perch offset",
+        "perch offset",
+        "spring offset",
+        "spring perch"
+      ]
+    },
+    {
+      "field": "springRateNmm",
+      "scope": "cornerOrAxle",
+      "kind": "spring",
+      "patterns": [
+        "spring rate",
+        "spring",
+        "coil spring rate",
+        "corner spring rate",
+        "torsion bar rate"
+      ]
+    },
+    {
+      "field": "heaveSpringNmm",
+      "scope": "axle",
+      "kind": "spring",
+      "patterns": [
+        "heave spring",
+        "heave spring rate",
+        "third spring",
+        "third spring rate"
+      ]
+    },
+    {
+      "field": "arb",
+      "scope": "axle",
+      "kind": "mixed",
+      "patterns": [
+        "arb",
+        "anti roll bar",
+        "arb size",
+        "anti roll bar size",
+        "arb diameter",
+        "arb setting",
+        "sway bar",
+        "roll bar",
+        "anti roll bar setting"
+      ]
+    },
+    {
+      "field": "arbBlades",
+      "scope": "axle",
+      "kind": "mixed",
+      "patterns": [
+        "arb blades",
+        "arb blade",
+        "arb arm",
+        "arb arms",
+        "anti roll bar blades",
+        "arb stiffness"
+      ]
+    },
+    {
+      "field": "rearWingDeg",
+      "scope": "global",
+      "kind": "angle",
+      "patterns": [
+        "rear wing angle",
+        "wing angle",
+        "rear wing",
+        "wing setting",
+        "rear wing setting",
+        "wing",
+        "rear wing flap angle"
+      ]
+    },
+    {
+      "field": "frontWingDeg",
+      "scope": "global",
+      "kind": "angle",
+      "patterns": [
+        "front wing angle",
+        "front wing",
+        "front flap angle",
+        "front wing flap angle"
+      ]
+    },
+    {
+      "field": "brakeBiasPct",
+      "scope": "global",
+      "kind": "percent",
+      "patterns": [
+        "brake pressure bias",
+        "brake bias",
+        "front brake bias",
+        "brake balance",
+        "base brake bias",
+        "brake bias setting"
+      ]
+    },
+    {
+      "field": "diffPreloadNm",
+      "scope": "global",
+      "kind": "torque",
+      "patterns": [
+        "diff preload",
+        "differential preload",
+        "preload",
+        "diff preload torque",
+        "rear diff preload"
+      ]
+    },
+    {
+      "field": "clutchPlates",
+      "scope": "global",
+      "kind": "count",
+      "patterns": [
+        "clutch plates",
+        "friction faces",
+        "clutch friction faces",
+        "diff clutch plates",
+        "diff friction faces",
+        "clutch friction plates"
+      ]
+    },
+    {
+      "field": "tc1",
+      "scope": "global",
+      "kind": "count",
+      "patterns": [
+        "tc1",
+        "tc 1",
+        "traction control 1",
+        "traction control setting",
+        "traction control",
+        "tc setting",
+        "tc gain",
+        "tc"
+      ]
+    },
+    {
+      "field": "tc2",
+      "scope": "global",
+      "kind": "count",
+      "patterns": [
+        "tc2",
+        "tc 2",
+        "traction control 2",
+        "tc slip",
+        "traction control slip"
+      ]
+    },
+    {
+      "field": "abs",
+      "scope": "global",
+      "kind": "count",
+      "patterns": [
+        "abs setting",
+        "abs",
+        "abs switch",
+        "abs level"
+      ]
+    },
+    {
+      "field": "engineMap",
+      "scope": "global",
+      "kind": "mixed",
+      "patterns": [
+        "engine map",
+        "engine map setting",
+        "throttle map",
+        "throttle shape",
+        "engine mode",
+        "map",
+        "power map"
+      ]
+    },
+    {
+      "field": "fuelL",
+      "scope": "global",
+      "kind": "fuel",
+      "patterns": [
+        "fuel level",
+        "fuel",
+        "fuel fill",
+        "starting fuel",
+        "fuel quantity",
+        "fuel load"
+      ]
+    },
+    {
+      "field": "hybridDeployMode",
+      "scope": "global",
+      "kind": "mixed",
+      "patterns": [
+        "hybrid deployment mode",
+        "hybrid deploy mode",
+        "deploy mode",
+        "deployment mode",
+        "mgu k deploy mode",
+        "mguk deploy mode",
+        "hybrid mode",
+        "mgu k deployment mode"
+      ]
+    }
+  ]
+}
