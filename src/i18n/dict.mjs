@@ -3387,10 +3387,14 @@ export const dict = {
   "cal.dyn.archiveLoading": {"en": "Loading static archive..."},
   "cal.dyn.archiveError": {"en": "Could not load the static archive."},
   "cal.dyn.archiveMeta": {"en": "{n} archived series · read-only"},
-  // skn.legacy.* = runtime notes of /skins/ for legacy skins (script-set text, no data-i18n; Spanish source in legacy-skin-top-layer.ts).
+  // skn.legacy.* = runtime notes of /skins/ for legacy skins, TGA real loading & JSON project restore (script-set text, no data-i18n).
   "skn.legacy.loaded": { en: "Legacy skin loaded as a clean base layer (no layer structure detected).", ca: "Skin antiga carregada com a capa base neta (sense estructura de capes detectada).", fr: "Ancien skin chargé comme calque de base propre (aucune structure de calques détectée)." },
   "skn.legacy.top": { en: "Your layers ({n}) stay on top of the stack.", ca: "Les teves capes ({n}) queden al capdamunt de la pila.", fr: "Vos calques ({n}) restent tout en haut de la pile." },
   "skn.legacy.topNone": { en: "Your new layers will be placed on top of the stack.", ca: "Les teves capes noves es col·locaran al capdamunt de la pila.", fr: "Vos nouveaux calques seront placés tout en haut de la pile." },
+  "skn.legacy.carDetected": { en: "Car detected automatically: {car}.", ca: "Cotxe detectat automàticament: {car}.", fr: "Voiture détectée automatiquement : {car}." },
+  "skn.tga.carDetected": { en: "Real TGA loaded · Car detected: {car}. Your layer stays on top.", ca: "TGA real carregat · Cotxe detectat: {car}. La teva capa queda a dalt de tot.", fr: "TGA réel chargé · Voiture détectée : {car}. Votre calque reste tout en haut." },
+  "skn.tga.loadedTop": { en: "Real TGA loaded without errors. Your layer stays on top.", ca: "TGA real carregat sense errors. La teva capa queda a dalt de tot.", fr: "TGA réel chargé sans erreur. Votre calque reste tout en haut." },
+  "skn.project.restored": { en: "Project restored with car ({car}), layers and exact stack order.", ca: "Projecte restaurat amb cotxe ({car}), capes i ordre exacte.", fr: "Projet restauré avec voiture ({car}), calques et ordre exact." },
   "ft.l.asistente": { es: "Asistente de carrera", en: "Race engineer assistant" },
   "ai.l.asistente": { es: "Abrir el asistente de carrera", en: "Open the race engineer assistant" },
   "as.title": { en: "Muntrume Assistant" },

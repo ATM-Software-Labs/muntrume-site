@@ -5,6 +5,7 @@
  */
 
 import { cloneZones, createInitialDesign, getCarById } from "./catalog";
+import { detectCarFromText } from "./car-autodetect";
 import type {
   DecalLayer,
   FinishType,
@@ -27,7 +28,10 @@ export interface MmtSkinProjectFile {
   version: 1;
   app: "skins.muntru.me";
   exportedAt: string;
+  carId: string;
   carSlug: string;
+  carName: string;
+  layerOrder: string[];
   design: SkinDesignState;
 }
 
@@ -74,8 +78,11 @@ export function buildCleanProjectObject(state: SkinDesignState, stripLargeDataUr
     .map((d) => compactDecalForStorage(d, stripLargeDataUrls))
     .filter((d): d is DecalLayer => Boolean(d));
 
+  const car = getCarById(state.carId);
+  const resolvedCarId = car?.id || state.carId;
   const cleanDesign: SkinDesignState = {
     ...state,
+    carId: resolvedCarId,
     version: state.version || 2,
     decals,
     strokes: (state.strokes || []).map((st) => ({
@@ -91,7 +98,10 @@ export function buildCleanProjectObject(state: SkinDesignState, stripLargeDataUr
     version: 1,
     app: "skins.muntru.me",
     exportedAt: cleanDesign.updatedAt,
-    carSlug: state.carId,
+    carId: resolvedCarId,
+    carSlug: resolvedCarId,
+    carName: car?.name || resolvedCarId,
+    layerOrder: decals.map((d) => d.id),
     design: cleanDesign,
   };
 }
@@ -122,28 +132,94 @@ export function downloadMmtSkinProject(state: SkinDesignState): { filename: stri
   return { filename, sizeKb };
 }
 
+function normalizeRestoredDecal(raw: Partial<DecalLayer>, index: number): DecalLayer {
+  const num = (v: unknown, fallback: number): number =>
+    typeof v === "number" && Number.isFinite(v) ? v : fallback;
+  return {
+    id: typeof raw.id === "string" && raw.id ? raw.id : `restored-layer-${index}`,
+    name: typeof raw.name === "string" && raw.name ? raw.name : `Layer ${index + 1}`,
+    kind: raw.kind || "custom",
+    ...(raw.assetId ? { assetId: raw.assetId } : {}),
+    ...(raw.dataUrl ? { dataUrl: raw.dataUrl } : {}),
+    ...(raw.text != null ? { text: String(raw.text) } : {}),
+    ...(raw.shapeType ? { shapeType: raw.shapeType } : {}),
+    ...(typeof raw.patchH === "number" && Number.isFinite(raw.patchH) ? { patchH: raw.patchH } : {}),
+    color: typeof raw.color === "string" && raw.color ? raw.color : "#ffffff",
+    x: num(raw.x, 0.5),
+    y: num(raw.y, 0.5),
+    scale: num(raw.scale, 1),
+    rotation: num(raw.rotation, 0),
+    opacity: Math.max(0, Math.min(1, num(raw.opacity, 1))),
+    mirrorX: Boolean(raw.mirrorX),
+    ...(raw.zoneHint ? { zoneHint: raw.zoneHint } : {}),
+  };
+}
+
+function applyExactLayerOrder(decals: DecalLayer[], layerOrder?: unknown): DecalLayer[] {
+  if (!Array.isArray(layerOrder) || layerOrder.length === 0) return decals;
+  const byId = new Map<string, DecalLayer>();
+  for (const d of decals) byId.set(d.id, d);
+  const ordered: DecalLayer[] = [];
+  const used = new Set<string>();
+  for (const id of layerOrder) {
+    if (typeof id !== "string" || used.has(id)) continue;
+    const hit = byId.get(id);
+    if (hit) {
+      ordered.push(hit);
+      used.add(id);
+    }
+  }
+  for (const d of decals) {
+    if (!used.has(d.id)) ordered.push(d);
+  }
+  return ordered;
+}
+
 /**
  * Parses `.mmtskin.json` (mmtskin-v1) as well as legacy `SkinDesignState` `.json` files.
+ * Restores carId (auto-detecting aliases if needed), pattern, palette, spec, zones,
+ * all layer properties (position, scale, rotation, color, opacity), and exact stack order.
  */
 export function parseMmtSkinProject(rawJson: string): SkinDesignState {
   const parsed = JSON.parse(rawJson) as Partial<MmtSkinProjectFile> & Partial<SkinDesignState>;
   const candidate: Partial<SkinDesignState> =
     parsed.format === MMTSKIN_FORMAT && parsed.design ? parsed.design : parsed;
 
-  if (!candidate || typeof candidate !== "object" || !candidate.carId || !candidate.palette) {
+  if (!candidate || typeof candidate !== "object") {
     throw new Error("El archivo no es un proyecto .mmtskin.json válido de skins.muntru.me.");
   }
 
-  const base = createInitialDesign();
-  const car = getCarById(candidate.carId);
+  const rawCarHint =
+    candidate.carId ||
+    parsed.carId ||
+    parsed.carSlug ||
+    parsed.carName ||
+    candidate.name ||
+    "";
+  const detected = detectCarFromText(rawCarHint);
+  const resolvedCarId = detected?.carId || candidate.carId || parsed.carSlug || "";
+
+  if (!resolvedCarId || (!candidate.palette && !Array.isArray(candidate.decals))) {
+    throw new Error("El archivo no es un proyecto .mmtskin.json válido de skins.muntru.me.");
+  }
+
+  const base = createInitialDesign(resolvedCarId);
+  const car = getCarById(resolvedCarId);
+  const restoredDecals = Array.isArray(candidate.decals)
+    ? applyExactLayerOrder(
+        candidate.decals.map((d, idx) => normalizeRestoredDecal(d, idx)),
+        parsed.layerOrder,
+      )
+    : [];
+
   return {
     ...base,
     ...candidate,
-    carId: candidate.carId,
-    palette: { ...base.palette, ...candidate.palette },
+    carId: car?.id || resolvedCarId,
+    palette: { ...base.palette, ...(candidate.palette || {}) },
     spec: { ...base.spec, ...(candidate.spec || {}) },
     zones: candidate.zones ? candidate.zones : cloneZones(car.defaultZones),
-    decals: Array.isArray(candidate.decals) ? candidate.decals : [],
+    decals: restoredDecals,
     strokes: Array.isArray(candidate.strokes) ? candidate.strokes : [],
     updatedAt: new Date().toISOString(),
   };

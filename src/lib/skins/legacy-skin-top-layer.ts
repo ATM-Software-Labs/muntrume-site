@@ -1,17 +1,20 @@
 /**
- * Legacy skins + "my layers on top" for the skins studio (skins.muntru.me).
+ * Legacy skins, automatic car detection, full JSON project Export/Import routing,
+ * and "my layers on top" for the skins studio (skins.muntru.me).
  *
  * Runs next to studio-app.ts WITHOUT touching it. It hooks through:
  *  - the "mmt:skin-legacy-loaded" window event that template-analyzer.ts emits when a skin without a detected
  *    layer structure (flat PNG/TGA, PSD without layers / without iRacing groups) is decoded as a clean base layer;
- *  - the DOM of the layer list (#skDecalList): the studio's own "▲ subir capa" buttons are used to reorder, so the
- *    studio's private state stays the single source of truth.
+ *  - capture-phase listeners on #skPatExportJsonBtn, #skPatImportJsonInput, #skLoadRealPaintInput, and #skImportSkinInput;
+ *  - the DOM of the layer list (#skDecalList) and #skCarSelect so the studio's private state stays the single source of truth.
  *
  * Stack model: state.decals[0] is the bottom, the last item is the topmost layer. Official kit layers have ids
- * "official-uv-*"; every other layer (logos, texts, MMT / team web, sponsors, patches...) is the user's own group.
+ * "official-uv-*"; every other layer (logos, texts, MMT / team web, sponsors, patches, real-paint-*) is the user's own group.
  * No network access, no Cloudflare D1.
  */
 import { LEGACY_SKIN_EVENT } from "./template-analyzer";
+import { detectCarFromFiles, selectCarInStudioUi } from "./car-autodetect";
+import { MMTSKIN_FORMAT } from "./project-share";
 
 type Vars = Record<string, string | number>;
 
@@ -19,6 +22,10 @@ const ES: Record<string, string> = {
   "skn.legacy.loaded": "Skin antigua cargada como capa base limpia (sin estructura de capas detectada).",
   "skn.legacy.top": "Tus capas ({n}) quedan arriba del todo.",
   "skn.legacy.topNone": "Tus capas nuevas quedarán arriba del todo.",
+  "skn.legacy.carDetected": "Coche detectado automáticamente: {car}.",
+  "skn.tga.carDetected": "TGA real cargado · Coche detectado: {car}. Tu capa queda arriba del todo.",
+  "skn.tga.loadedTop": "TGA real cargado sin errores. Tu capa queda arriba del todo.",
+  "skn.project.restored": "Proyecto restaurado con coche ({car}), capas y orden exacto.",
 };
 
 const OFFICIAL_PREFIX = "official-uv-";
@@ -79,6 +86,25 @@ export function bringUserLayersToTop(host: HTMLElement): { userLayers: number; s
   return { userLayers, steps };
 }
 
+function isFullSkinProjectJson(raw: unknown): boolean {
+  if (!raw || typeof raw !== "object") return false;
+  const obj = raw as Record<string, unknown>;
+  if (obj.schema === "mmt-patterns-feedback-v1") return false;
+  if (obj.format === MMTSKIN_FORMAT && obj.design && typeof obj.design === "object") return true;
+  if (typeof obj.carId === "string" && (obj.palette || Array.isArray(obj.decals))) return true;
+  if (typeof obj.carSlug === "string" && obj.design && typeof obj.design === "object") return true;
+  return false;
+}
+
+function forwardFileToInput(targetInput: HTMLInputElement, file: File): boolean {
+  if (typeof DataTransfer === "undefined") return false;
+  const dt = new DataTransfer();
+  dt.items.add(file);
+  targetInput.files = dt.files;
+  targetInput.dispatchEvent(new Event("change", { bubbles: true }));
+  return true;
+}
+
 let started = false;
 
 export function initLegacySkinTopLayer(): void {
@@ -90,6 +116,7 @@ export function initLegacySkinTopLayer(): void {
 
   let armed = false; // a file was just picked in the "import finished skin" input
   let legacyActive = false; // the current imported base skin is a legacy skin
+  let lastDetectedCarName = "";
   let busy = false;
   let lastCount = layerIds(host).length;
   let note: { key: string; vars?: Vars }[] = [];
@@ -110,13 +137,21 @@ export function initLegacySkinTopLayer(): void {
     noteEl.textContent = note.map((n) => tr(n.key, n.vars)).join(" ");
   };
 
-  const enforce = (announce: boolean) => {
+  const enforce = (announce: boolean, customNote?: { key: string; vars?: Vars }[]) => {
     if (busy) return;
     busy = true;
     try {
       const res = bringUserLayersToTop(host);
-      if (announce) {
-        note = [{ key: "skn.legacy.loaded" }, res.userLayers > 0 ? { key: "skn.legacy.top", vars: { n: res.userLayers } } : { key: "skn.legacy.topNone" }];
+      if (customNote) {
+        note = customNote;
+        paint();
+      } else if (announce) {
+        const parts: { key: string; vars?: Vars }[] = [{ key: "skn.legacy.loaded" }];
+        if (lastDetectedCarName) {
+          parts.push({ key: "skn.legacy.carDetected", vars: { car: lastDetectedCarName } });
+        }
+        parts.push(res.userLayers > 0 ? { key: "skn.legacy.top", vars: { n: res.userLayers } } : { key: "skn.legacy.topNone" });
+        note = parts;
         paint();
       }
     } catch (err) {
@@ -131,11 +166,108 @@ export function initLegacySkinTopLayer(): void {
     }
   };
 
-  // Capture phase: runs before the studio's own "change" listener on the same input.
+  // 1. Export JSON button -> export FULL .mmtskin.json project (carId, model, pattern, colors, decals & exact stack order)
+  const patExportBtn = document.getElementById("skPatExportJsonBtn") as HTMLButtonElement | null;
+  const fullExportBtn = document.getElementById("skExportMmtSkinBtn") as HTMLButtonElement | null;
+  if (patExportBtn && fullExportBtn) {
+    patExportBtn.addEventListener(
+      "click",
+      (ev) => {
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        fullExportBtn.click();
+      },
+      true,
+    );
+  }
+
+  // 2. Import JSON input -> route full skin projects (.mmtskin.json / SkinDesignState) to #skImportMmtSkinInput
+  const patImportInput = document.getElementById("skPatImportJsonInput") as HTMLInputElement | null;
+  const fullImportInput = document.getElementById("skImportMmtSkinInput") as HTMLInputElement | null;
+  if (patImportInput && fullImportInput) {
+    let bypassPatImport = false;
+    patImportInput.addEventListener(
+      "change",
+      (ev) => {
+        if (bypassPatImport) return;
+        const file = patImportInput.files?.[0];
+        if (!file) return;
+        ev.stopImmediatePropagation();
+        void file
+          .text()
+          .then((text) => {
+            let parsed: unknown = null;
+            try {
+              parsed = JSON.parse(text);
+            } catch {
+              parsed = null;
+            }
+            if (isFullSkinProjectJson(parsed)) {
+              patImportInput.value = "";
+              forwardFileToInput(fullImportInput, file);
+              const obj = parsed as { carName?: string; carId?: string; design?: { carId?: string } };
+              const carLabel = obj.carName || obj.carId || obj.design?.carId || "";
+              if (carLabel) {
+                note = [{ key: "skn.project.restored", vars: { car: carLabel } }];
+                paint();
+              }
+              return;
+            }
+            // Otherwise it's a pattern-only pack: re-dispatch to studio-app's own listener
+            bypassPatImport = true;
+            try {
+              forwardFileToInput(patImportInput, file);
+            } finally {
+              bypassPatImport = false;
+            }
+          })
+          .catch(() => {
+            /* ignore read error */
+          });
+      },
+      true,
+    );
+  }
+
+  // 3. Cargar .TGA Real -> auto-detect car, switch #skCarSelect before decoding, and keep user layer on top
+  const realPaintInput = document.getElementById("skLoadRealPaintInput") as HTMLInputElement | null;
+  if (realPaintInput) {
+    realPaintInput.addEventListener(
+      "change",
+      () => {
+        const files = Array.from(realPaintInput.files || []);
+        if (!files.length) return;
+        const detected = detectCarFromFiles(files);
+        if (detected) {
+          selectCarInStudioUi(detected.carId);
+        }
+        legacyActive = true;
+        setTimeout(() => {
+          enforce(false, [
+            detected
+              ? { key: "skn.tga.carDetected", vars: { car: detected.carName } }
+              : { key: "skn.tga.loadedTop" },
+          ]);
+        }, 120);
+      },
+      true,
+    );
+  }
+
+  // 4. Legacy skin import (.TGA / .PNG / .PSD) -> auto-detect car before studio-app decodes + keep user layers on top
   importInput.addEventListener(
     "change",
     () => {
-      armed = !!importInput.files && importInput.files.length > 0;
+      const files = Array.from(importInput.files || []);
+      armed = files.length > 0;
+      lastDetectedCarName = "";
+      if (files.length > 0) {
+        const detected = detectCarFromFiles(files);
+        if (detected) {
+          lastDetectedCarName = detected.carName;
+          selectCarInStudioUi(detected.carId);
+        }
+      }
     },
     true,
   );
@@ -151,11 +283,12 @@ export function initLegacySkinTopLayer(): void {
   document.getElementById("skImpClearBtn")?.addEventListener("click", () => {
     legacyActive = false;
     armed = false;
+    lastDetectedCarName = "";
     note = [];
     paint();
   });
 
-  // While a legacy skin is the base, layers the user adds later also land on top of the official ones.
+  // While a legacy skin or real TGA is active, layers the user adds later also land on top of the official ones.
   new MutationObserver(() => {
     if (busy) return;
     const count = layerIds(host).length;
