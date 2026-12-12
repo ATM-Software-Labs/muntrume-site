@@ -1,0 +1,57 @@
+/**
+ * Muntru Bot · Cloudflare Worker (Discord HTTP interactions + Gateway presence).
+ * - POST /interactions: Ed25519-verified (Web Crypto), PING -> PONG, routes /alta and the assistant commands to the
+ *   shared logic (scripts/discord-onboarding-bot.mjs -> scripts/discord-assistant.mjs -> scripts/assistant/core.mjs).
+ *   Slow commands answer "deferred" within 3 s and finish with ctx.waitUntil + the follow-up webhook.
+ * - Gateway Durable Object keeps the bot online (presence) with heartbeat/resume driven by alarms; a cron re-checks it.
+ * - 0 D1, no KV: site JSON and news use caches.default. Secret: DISCORD_BOT_TOKEN (wrangler secret put). Never logged.
+ */
+import { handleDiscordInteraction } from "../../scripts/discord-onboarding-bot.mjs";
+import { createAssistant, createMemoryStore, createSiteData } from "../../scripts/discord-assistant.mjs";
+import { cacheDisk } from "./node-io.worker.mjs";
+import { verifySignature } from "./verify.mjs";
+export { Gateway } from "./gateway.mjs";
+
+let assistant = null; // per isolate (in-memory prefs; no D1/KV)
+function getAssistant(env) {
+  if (assistant) return assistant;
+  const origin = String(env.PUBLIC_SITE_ORIGIN || "https://muntru.me").replace(/\/+$/, "");
+  const site = createSiteData({ origin, disk: cacheDisk(), ttlMs: (Number(env.ASSISTANT_CACHE_TTL_SECONDS) || 900) * 1000 });
+  assistant = createAssistant({ env, store: createMemoryStore(), site });
+  return assistant;
+}
+const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
+
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    if (url.pathname === "/" || url.pathname === "/health") return json({ ok: true, name: "Muntru Bot", interactions: "/interactions" });
+    if (url.pathname === "/gateway/status") {
+      if (!env.GATEWAY) return json({ ok: false, error: "gateway_disabled" }, 503);
+      const stub = env.GATEWAY.getByName("main");
+      if (env.GATEWAY_ENABLED !== "0") await stub.ensure(); // idempotent: (re)connects only when it is down
+      return json(await stub.status());
+    }
+    if (url.pathname !== "/interactions") return json({ ok: false, error: "not_found" }, 404);
+    if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
+    const body = await request.text();
+    if (body.length > 64 * 1024) return json({ ok: false, error: "payload_too_large" }, 413);
+    const ok = await verifySignature(env.DISCORD_PUBLIC_KEY || "", request.headers.get("X-Signature-Ed25519"), request.headers.get("X-Signature-Timestamp") || "", body);
+    if (!ok) return new Response("invalid request signature", { status: 401 });
+    let interaction;
+    try { interaction = JSON.parse(body); } catch { return json({ ok: false, error: "invalid_json" }, 400); }
+    if (interaction.type === 1) return json({ type: 1 });
+    try {
+      const out = await handleDiscordInteraction(interaction, env, undefined, getAssistant(env));
+      if (out && typeof out.after === "function") ctx.waitUntil(Promise.resolve().then(out.after).catch((e) => console.error(JSON.stringify({ msg: "followup_failed", error: String(e && e.message).slice(0, 120) }))));
+      return json(out && out.response ? out.response : { type: 4, data: { flags: 64, content: "…" } });
+    } catch (e) {
+      console.error(JSON.stringify({ msg: "interaction_failed", command: interaction?.data?.name, error: String(e && e.message).slice(0, 120) }));
+      return json({ type: 4, data: { flags: 64, content: "Error interno, inténtalo de nuevo en un momento. · Internal error, please try again shortly." } });
+    }
+  },
+  /** If a cron is ever added (Paid plan): make sure the Gateway connection (presence) is alive. Cheap no-op when it is. */
+  async scheduled(_event, env, ctx) {
+    if (env.GATEWAY && env.GATEWAY_ENABLED !== "0") ctx.waitUntil(env.GATEWAY.getByName("main").ensure());
+  },
+};

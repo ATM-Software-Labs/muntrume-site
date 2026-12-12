@@ -1,0 +1,26 @@
+// Muntru Bot: Discord interactions + Gateway presence. workers.dev only (no routes, no custom domains), 0 D1, no KV.
+// Deploy (from the repo root): npx wrangler deploy -c workers/muntru-bot/muntru-bot.wrangler.jsonc
+// Secret: npx wrangler secret put DISCORD_BOT_TOKEN -c workers/muntru-bot/muntru-bot.wrangler.jsonc
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "muntru-bot",
+  "main": "dist/index.js",
+  "no_bundle": true,
+  "build": { "command": "node workers/muntru-bot/build.mjs" },
+  "compatibility_date": "2026-12-12",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "triggers": { "crons": [] }, // Free plan: cron slots are full; the Gateway DO keeps itself alive with alarms
+  "durable_objects": { "bindings": [{ "name": "GATEWAY", "class_name": "Gateway" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Gateway"] }],
+  "vars": {
+    "DISCORD_APPLICATION_ID": "1581452035994292278",
+    "DISCORD_PUBLIC_KEY": "f1e43fc60692e1ab61cce04a5d1019615234c6d750cb28b53ce112a9f81f1aac",
+    "DISCORD_GUILD_ID": "1188239582865661992",
+    "PUBLIC_SITE_ORIGIN": "https://muntru.me",
+    "GATEWAY_ENABLED": "1",
+    "AUTO_SORT": "0"
+  },
+  "observability": { "enabled": true, "head_sampling_rate": 1, "traces": { "enabled": true } }
+}
