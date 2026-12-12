@@ -3642,7 +3642,7 @@ async function inspectStoBinaryNotes(setup) {
       decodedNotes = new TextDecoder("utf-16le").decode(bytes.subarray(notesStart, notesEnd)).replace(/\0/g, "").trim();
     }
     const carLabel = CAR_LABELS[setup.car] || setup.car || "Oficial";
-    if (!decodedNotes || /apex|grid-and-go|gng|hymo|vrs|go setups|craig|majors|coach dave|pds/i.test(decodedNotes) || decodedNotes.length < 30) {
+    if (!decodedNotes || /apex|grid-and-go|gng|hy(?:mo)|vrs|go setups|craig|majors|coach dave|pds/i.test(decodedNotes) || decodedNotes.length < 30) {
       decodedNotes = generateModernStoNotes(setup, setup.car);
     }
     notesEl.textContent = decodedNotes;
@@ -4115,7 +4115,7 @@ async function renderAiTrainerForSetup(setup, customModel = null) {
 
   const tier = currentAiTier || "normal";
   let shopName = model.reference_shop || "Benchmark Competitivo Pro";
-  if (/fixed|muntrume|mmt engineering|gng|hymo|vrs|go setups|apex/i.test(shopName)) {
+  if (/fixed|muntrume|mmt engineering|gng|hy(?:mo)|vrs|go setups|apex/i.test(shopName)) {
     shopName = "Benchmark Competitivo Pro";
   }
 

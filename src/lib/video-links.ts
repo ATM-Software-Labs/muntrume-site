@@ -71,7 +71,7 @@ const TRACK_VIDEOS_MAP: Record<string, VerifiedClip[]> = {
   ],
   suzuka: [
     { id: "0qvDdH-YyRw", title: "Suzuka Grand Prix · Guía Oficial de Trazado F4", channel: "Track Titan", badge: "Telemetría", tag: "Track Guide", desc: "Sector 1 de las Esses, Degner, Spoon y 130R en Suzuka." },
-    { id: "1rVbFLlJp-4", title: "Suzuka · Guía GTP IMSA", channel: "HYMO Academy", badge: "GTP", tag: "IMSA Guide", desc: "Puntos de frenada y carga aerodinámica para prototipos en Suzuka." },
+    { id: "1rVbFLlJp-4", title: "Suzuka · Guía GTP IMSA", channel: "Academia de Simracing", badge: "GTP", tag: "IMSA Guide", desc: "Puntos de frenada y carga aerodinámica para prototipos en Suzuka." },
     { id: "aMDqfb4yWEU", title: "Suzuka · FIA F4 Regional Tour", channel: "Vatayan 81", badge: "Carrera", tag: "Esports", desc: "Carrera oficial en Suzuka International Racing Course." },
   ],
   redbullring: [
@@ -82,7 +82,7 @@ const TRACK_VIDEOS_MAP: Record<string, VerifiedClip[]> = {
   silverstone: [
     { id: "ijcodp01DHE", title: "Silverstone Circuit · Vuelta Oficial iRacing", channel: "iRacing Oficial", badge: "Oficial", tag: "Track Preview", desc: "Maggots, Becketts, Copse y Stowe en el Silverstone escaneado por iRacing." },
     { id: "xtNy-qb9fFs", title: "Silverstone GP · Guía LMP2 (1:48.9)", channel: "Sambo iRacing", badge: "Guía", tag: "Track Guide", desc: "Puntos de frenada y paso por curva rápida en Silverstone GP." },
-    { id: "P_3FuTP0cfg", title: "Silverstone · Hotlap Cadillac V-Series.R GTP", channel: "HYMO Hotlaps", badge: "Hotlap", tag: "IMSA", desc: "Vuelta rápida de referencia con telemetría en Silverstone." },
+    { id: "P_3FuTP0cfg", title: "Silverstone · Hotlap Cadillac V-Series.R GTP", channel: "Hotlaps de referencia", badge: "Hotlap", tag: "IMSA", desc: "Vuelta rápida de referencia con telemetría en Silverstone." },
   ],
   interlagos: [
     { id: "xK1ud15MmdA", title: "Interlagos · Guía de Trazado F3 (1:26.8)", channel: "Sambo iRacing", badge: "Guía", tag: "Track Guide", desc: "S de Senna, Descida do Lago y Junção al detalle en Interlagos." },
@@ -120,7 +120,7 @@ const TRACK_VIDEOS_MAP: Record<string, VerifiedClip[]> = {
     { id: "Jf7Vp7NvcuM", title: "Mugello · Guía Porsche 992 GT3 R (1:45.9)", channel: "GITGUD Racing", badge: "GT3", tag: "GT3 Guide", desc: "Ritmo de vuelta rápida y puntos de apoyo en Mugello." },
   ],
   algarve: [
-    { id: "oUOG1ilzVZg", title: "Algarve (Portimão) · Guía GT3 GP", channel: "HYMO Hotlaps", badge: "GT3", tag: "Track Guide", desc: "Cambios de rasante, frenadas ciegas y trazada en Portimão." },
+    { id: "oUOG1ilzVZg", title: "Algarve (Portimão) · Guía GT3 GP", channel: "Hotlaps de referencia", badge: "GT3", tag: "Track Guide", desc: "Cambios de rasante, frenadas ciegas y trazada en Portimão." },
     { id: "c2LlcnYxWSk", title: "Algarve (Portimão) · Guía F4 (1:44.1)", channel: "GITGUD Racing", badge: "Guía", tag: "Track Guide", desc: "Referencias exactas de vértices en el circuito del Algarve." },
   ],
   zandvoort: [
@@ -135,7 +135,7 @@ const TRACK_VIDEOS_MAP: Record<string, VerifiedClip[]> = {
   ],
   cota: [
     { id: "IoJPNqFGayc", title: "Circuit of the Americas (COTA) · Guía Completa", channel: "Maconi Setup Shop", badge: "Guía", tag: "Track Guide", desc: "Subida de T1, sector de Esses y complejo del estadio en COTA." },
-    { id: "AR86THlLneA", title: "COTA · Hotlap Audi R8 LMS GT3 EVO II", channel: "HYMO Hotlaps", badge: "Hotlap", tag: "GT Sprint", desc: "Vuelta rápida de referencia en Circuit of the Americas." },
+    { id: "AR86THlLneA", title: "COTA · Hotlap Audi R8 LMS GT3 EVO II", channel: "Hotlaps de referencia", badge: "Hotlap", tag: "GT Sprint", desc: "Vuelta rápida de referencia en Circuit of the Americas." },
   ],
 };
 
@@ -148,20 +148,20 @@ const CAR_VIDEOS_MAP: Record<string, VerifiedClip[]> = {
   porsche963: [
     { id: "UZ-UAOizJao", title: "Porsche 963 GTP · Presentación Oficial iRacing", channel: "iRacing Oficial", badge: "Oficial", tag: "GTP Showcase", desc: "Sistema híbrido LMDh, aerodinámica y sonido del Porsche 963 GTP." },
     { id: "mWARS1lkNkk", title: "Porsche 963 GTP · Trailer de Lanzamiento", channel: "RaceSimCentral", badge: "Showcase", tag: "IMSA GTP", desc: "Vista en pista y detalles del prototipo Porsche 963 en iRacing." },
-    { id: "Qk1ve94p3kU", title: "Porsche 963 GTP · Hotlap IMSA", channel: "HYMO Hotlaps", badge: "Hotlap", tag: "IMSA", desc: "Vuelta rápida de referencia y gestión híbrida con el Porsche 963." },
+    { id: "Qk1ve94p3kU", title: "Porsche 963 GTP · Hotlap IMSA", channel: "Hotlaps de referencia", badge: "Hotlap", tag: "IMSA", desc: "Vuelta rápida de referencia y gestión híbrida con el Porsche 963." },
   ],
   porsche718gt4: [
-    { id: "cOpxuf0Vh9M", title: "Porsche 718 Cayman GT4 · Hotlap Navarra", channel: "HYMO Hotlaps", badge: "Hotlap", tag: "GT4", desc: "Vuelta rápida y balance en frenada con el Porsche 718 Cayman GT4." },
+    { id: "cOpxuf0Vh9M", title: "Porsche 718 Cayman GT4 · Hotlap Navarra", channel: "Hotlaps de referencia", badge: "Hotlap", tag: "GT4", desc: "Vuelta rápida y balance en frenada con el Porsche 718 Cayman GT4." },
     { id: "Qip9FqfNGeU", title: "Porsche 718 Cayman GT4 · Guía en Motegi", channel: "Sambo iRacing", badge: "Guía", tag: "GT4 Guide", desc: "Referencias de pilotaje y tracción en el Porsche 718 GT4." },
   ],
   porsche992gt3: [
     { id: "NTLCqJf8WmY", title: "Porsche 911 GT3 R (992) · Presentación Oficial iRacing", channel: "iRacing Oficial", badge: "Oficial", tag: "GT3 Showcase", desc: "Lanzamiento oficial y dinámica del Porsche 911 GT3 R (992)." },
-    { id: "J281j1yjDqY", title: "Porsche 911 GT3 R (992) · Hotlap Le Mans", channel: "HYMO Hotlaps", badge: "Hotlap", tag: "Endurance", desc: "Ritmo de resistencia y velocidad punta con el 992 GT3 R." },
+    { id: "J281j1yjDqY", title: "Porsche 911 GT3 R (992) · Hotlap Le Mans", channel: "Hotlaps de referencia", badge: "Hotlap", tag: "Endurance", desc: "Ritmo de resistencia y velocidad punta con el 992 GT3 R." },
     { id: "Jf7Vp7NvcuM", title: "Porsche 911 GT3 R (992) · Guía Mugello", channel: "GITGUD Racing", badge: "Guía", tag: "GT3", desc: "Cómo extraer el máximo del tren delantero del 992 GT3 R." },
   ],
   ferrari499p: [
     { id: "crDlhTVFBFg", title: "Ferrari 499P LMH · Presentación en iRacing", channel: "Michi Hoyer", badge: "Oficial", tag: "LMH Hypercar", desc: "Análisis completo del Ferrari 499P LMH: tracción integral híbrida y aerodinámica." },
-    { id: "lWuTkAcib_o", title: "Ferrari 499P LMH · Hotlap Le Mans", channel: "HYMO Hotlaps", badge: "Hotlap", tag: "Majors 24", desc: "Vuelta rápida de referencia con el Ferrari 499P en La Sarthe." },
+    { id: "lWuTkAcib_o", title: "Ferrari 499P LMH · Hotlap Le Mans", channel: "Hotlaps de referencia", badge: "Hotlap", tag: "Majors 24", desc: "Vuelta rápida de referencia con el Ferrari 499P en La Sarthe." },
   ],
   ferrari296challenge: [
     { id: "mtIVZUGoS6E", title: "Ferrari 296 Challenge · Análisis en Pista iRacing", channel: "Heikki360ES", badge: "Análisis", tag: "Challenge", desc: "Comportamiento, potencia y diferencias del Ferrari 296 Challenge frente al GT3." },
@@ -190,9 +190,9 @@ const CAR_VIDEOS_MAP: Record<string, VerifiedClip[]> = {
     { id: "onEJB2zWMKg", title: "Mercedes-AMG GT3 2020 · Guía COTA + Telemetría", channel: "Track Titan", badge: "Telemetría", tag: "GT3 Guide", desc: "Vuelta rápida con trazos de freno y acelerador en el AMG GT3." },
   ],
   audi: [
-    { id: "CQYozlbUqZQ", title: "Audi R8 LMS GT3 EVO II · Hotlap Spa", channel: "HYMO Hotlaps", badge: "Hotlap", tag: "GT Sprint", desc: "Vuelta rápida en Spa-Francorchamps aprovechando el motor V10 del R8." },
-    { id: "_Al6_HUMoMM", title: "Audi R8 LMS GT3 EVO II · Hotlap Le Mans", channel: "HYMO Hotlaps", badge: "Hotlap", tag: "Endurance", desc: "Estabilidad en alta velocidad y chicanes con el Audi R8 GT3." },
-    { id: "AR86THlLneA", title: "Audi R8 LMS GT3 EVO II · Hotlap COTA", channel: "HYMO Hotlaps", badge: "Hotlap", tag: "GT Sprint", desc: "Paso por curva rápida y frenadas fuertes con el R8 LMS EVO II." },
+    { id: "CQYozlbUqZQ", title: "Audi R8 LMS GT3 EVO II · Hotlap Spa", channel: "Hotlaps de referencia", badge: "Hotlap", tag: "GT Sprint", desc: "Vuelta rápida en Spa-Francorchamps aprovechando el motor V10 del R8." },
+    { id: "_Al6_HUMoMM", title: "Audi R8 LMS GT3 EVO II · Hotlap Le Mans", channel: "Hotlaps de referencia", badge: "Hotlap", tag: "Endurance", desc: "Estabilidad en alta velocidad y chicanes con el Audi R8 GT3." },
+    { id: "AR86THlLneA", title: "Audi R8 LMS GT3 EVO II · Hotlap COTA", channel: "Hotlaps de referencia", badge: "Hotlap", tag: "GT Sprint", desc: "Paso por curva rápida y frenadas fuertes con el R8 LMS EVO II." },
   ],
   corvette: [
     { id: "fz-nvXGARws", title: "Chevrolet Corvette Z06 GT3.R · Presentación Oficial", channel: "iRacing Oficial", badge: "Oficial", tag: "GT3 Showcase", desc: "V8 flat-plane y paquete aero del Corvette Z06 GT3.R en iRacing." },
@@ -201,8 +201,8 @@ const CAR_VIDEOS_MAP: Record<string, VerifiedClip[]> = {
   ],
   mustang: [
     { id: "x1syxyOR3iY", title: "Ford Mustang GT3 · Presentación Oficial iRacing", channel: "iRacing Oficial", badge: "Oficial", tag: "GT3 Showcase", desc: "Motor Coyote V8 y debut oficial del Ford Mustang GT3 en iRacing." },
-    { id: "rmYMIq_YgMU", title: "Ford Mustang GT3 · Hotlap Le Mans", channel: "HYMO Hotlaps", badge: "Hotlap", tag: "GT Sprint", desc: "Vuelta rápida en Le Mans con el Ford Mustang GT3." },
-    { id: "cPBP_RTnxBc", title: "Ford Mustang GT3 · Hotlap Nordschleife VLN", channel: "HYMO Hotlaps", badge: "Onboard", tag: "NEC", desc: "Vuelta al límite en el Infierno Verde con el Mustang GT3." },
+    { id: "rmYMIq_YgMU", title: "Ford Mustang GT3 · Hotlap Le Mans", channel: "Hotlaps de referencia", badge: "Hotlap", tag: "GT Sprint", desc: "Vuelta rápida en Le Mans con el Ford Mustang GT3." },
+    { id: "cPBP_RTnxBc", title: "Ford Mustang GT3 · Hotlap Nordschleife VLN", channel: "Hotlaps de referencia", badge: "Onboard", tag: "NEC", desc: "Vuelta al límite en el Infierno Verde con el Mustang GT3." },
   ],
   mclaren: [
     { id: "XksUQYKTFBU", title: "McLaren 720S GT3 EVO · Presentación Oficial", channel: "iRacing Oficial", badge: "Oficial", tag: "GT3 Showcase", desc: "Lanzamiento oficial del McLaren 720S GT3 EVO en iRacing." },
@@ -215,7 +215,7 @@ const CAR_VIDEOS_MAP: Record<string, VerifiedClip[]> = {
     { id: "4u5VtozXo5E", title: "Lamborghini Huracán GT3 EVO · Hotlap Road Atlanta", channel: "SimRacingSetups", badge: "Hotlap", tag: "Hotlap", desc: "Vuelta rápida de referencia con el Huracán GT3 EVO." },
   ],
   aston: [
-    { id: "gvQ4r6eWPOE", title: "Aston Martin Vantage GT3 EVO · Hotlap Le Mans", channel: "HYMO Hotlaps", badge: "Hotlap", tag: "IMSA", desc: "Vuelta rápida oficial de referencia con el Aston Martin Vantage GT3 EVO." },
+    { id: "gvQ4r6eWPOE", title: "Aston Martin Vantage GT3 EVO · Hotlap Le Mans", channel: "Hotlaps de referencia", badge: "Hotlap", tag: "IMSA", desc: "Vuelta rápida oficial de referencia con el Aston Martin Vantage GT3 EVO." },
   ],
   mx5: [
     { id: "PaJGLr1g8Kw", title: "Global Mazda MX-5 Cup · Actualización Oficial", channel: "iRacing Oficial", badge: "Oficial", tag: "Showcase", desc: "Presentación oficial del Mazda MX-5 Cup en iRacing." },
@@ -234,13 +234,13 @@ const CAR_VIDEOS_MAP: Record<string, VerifiedClip[]> = {
   ],
   dallarap217: [
     { id: "SxUePpENSlM", title: "Dallara P217 LMP2 · Presentación Oficial iRacing", channel: "iRacing Oficial", badge: "Oficial", tag: "LMP2 Showcase", desc: "Presentación oficial del prototipo Dallara P217 LMP2." },
-    { id: "ywxvYIdzj34", title: "Dallara P217 LMP2 · Hotlap Montreal", channel: "HYMO Hotlaps", badge: "Hotlap", tag: "IMSA", desc: "Frenadas tardías y tracción con el Dallara P217 LMP2." },
+    { id: "ywxvYIdzj34", title: "Dallara P217 LMP2 · Hotlap Montreal", channel: "Hotlaps de referencia", badge: "Hotlap", tag: "IMSA", desc: "Frenadas tardías y tracción con el Dallara P217 LMP2." },
     { id: "xtNy-qb9fFs", title: "Dallara P217 LMP2 · Guía Silverstone", channel: "Sambo iRacing", badge: "Guía", tag: "Track Guide", desc: "Paso por curva de alta carga con el Dallara P217." },
   ],
   dallara_f3: [
     { id: "Jo1o6USTWM8", title: "Dallara F3 · Presentación Oficial iRacing", channel: "iRacing Oficial", badge: "Oficial", tag: "F3 Showcase", desc: "Presentación del monoplaza Dallara F3 en iRacing." },
-    { id: "1yrE5vsI4ec", title: "Dallara F3 · Hotlap Barber", channel: "HYMO Hotlaps", badge: "Hotlap", tag: "Formula C", desc: "Vuelta rápida limpia con el Dallara F3." },
-    { id: "F7cxU9Sb00k", title: "Dallara F3 · Hotlap Mexico City", channel: "HYMO Hotlaps", badge: "Hotlap", tag: "Formula C", desc: "Referencia de trazada y carga aero con el Dallara F3." },
+    { id: "1yrE5vsI4ec", title: "Dallara F3 · Hotlap Barber", channel: "Hotlaps de referencia", badge: "Hotlap", tag: "Formula C", desc: "Vuelta rápida limpia con el Dallara F3." },
+    { id: "F7cxU9Sb00k", title: "Dallara F3 · Hotlap Mexico City", channel: "Hotlaps de referencia", badge: "Hotlap", tag: "Formula C", desc: "Referencia de trazada y carga aero con el Dallara F3." },
   ],
   acura: [
     { id: "J3v4Wr5afcM", title: "Acura ARX-06 GTP · Trailer Oficial iRacing", channel: "RaceSimCentral", badge: "Oficial", tag: "GTP Showcase", desc: "Presentación en pista del prototipo Acura ARX-06 GTP." },

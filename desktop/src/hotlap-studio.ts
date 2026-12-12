@@ -50,7 +50,7 @@ export async function mountHotlapStudio(params: {
   const mount = document.getElementById("hotlapStudioMount");
   if (!mount) return;
   mount.hidden = false;
-  mount.innerHTML = `<div class="p-4 text-center font-mono text-xs text-r-muted">Buscando hotlap de referencia (HYMO / VRS / GnG)…</div>`;
+  mount.innerHTML = `<div class="p-4 text-center font-mono text-xs text-r-muted">Buscando hotlap de referencia…</div>`;
 
   let ref: HotlapRefResult | null = null;
   let clip: ReplayClipInfo | null = null;
@@ -120,7 +120,7 @@ export async function mountHotlapStudio(params: {
           ${localMediaHtml}
         </div>
         <div>
-          <p class="font-mono text-[10px] uppercase tracking-wider text-r-muted mb-1">Referencia HYMO / VRS / GnG</p>
+          <p class="font-mono text-[10px] uppercase tracking-wider text-r-muted mb-1">Referencia de hotlap</p>
           ${ytHtml}
         </div>
       </div>

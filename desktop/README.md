@@ -98,7 +98,7 @@ El workflow publica el `.exe` de NSIS, el `.msi` y `latest.json`. No hay certifi
 - Hay que probar la bandeja, el Credential Manager, el SDK y el instalador en un Windows con iRacing.
 - Los overlays comparten una ventana para no multiplicar WebViews.
 - Referencias, presencia y avisos de revisión esperan a los endpoints de `docs/backend-contract.md`.
-- La comparación con VRS, HYMO y Grid and Go está en `docs/feature-parity.md`. La interfaz no dice que estemos a la par.
+- La comparación con VRS, setups de referencia y Grid and Go está en `docs/feature-parity.md`. La interfaz no dice que estemos a la par.
 
 ## Atajos y Modos del HUD
 

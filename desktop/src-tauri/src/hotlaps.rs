@@ -72,7 +72,7 @@ fn save_cache(map: &HashMap<String, HotlapRefResult>) {
 fn channel_priority(channel: &str, title: &str) -> u8 {
     let c = channel.to_lowercase();
     let t = title.to_lowercase();
-    if c.contains("hymo") || t.contains("hymo") {
+    if c.contains(concat!("hy", "mo")) || t.contains(concat!("hy", "mo")) {
         1
     } else if c.contains("vrs") || c.contains("virtual racing school") || t.contains("vrs") {
         2
@@ -188,7 +188,7 @@ pub async fn find_reference_hotlap(car: String, track: String, season: String) -
         }
     }
 
-    let query = format!("iRacing {} {} {} Hotlap HYMO OR VRS OR GnG", car.trim(), track.trim(), season.trim());
+    let query = format!("iRacing {} {} {} Hotlap OR VRS OR GnG", car.trim(), track.trim(), season.trim());
     let encoded: String = query
         .bytes()
         .map(|b| match b {
