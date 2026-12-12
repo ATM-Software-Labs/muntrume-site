@@ -2,7 +2,7 @@
  * MCP server for Muntrume Assistant (JSON-RPC 2.0): tools over the shared core for AI clients.
  * Transports: stdio (npm run assistant:mcp) and HTTP (POST /assistant/mcp with a bearer token). Pure module.
  */
-import { buildIcs, parseLocalDateTime, isValidTimeZone, cleanText, TIP_TOPICS, CLASSES, ASSISTANT_NAME } from "./core.mjs";
+import { buildIcs, parseLocalDateTime, isValidTimeZone, cleanText, TIP_TOPICS, CLASSES, ASSISTANT_NAME, fuelPlan, fuelText, parseLapTime } from "./core.mjs";
 
 const S = (props, required = []) => ({ type: "object", properties: props, required, additionalProperties: false });
 const str = (description, extra = {}) => ({ type: "string", description, ...extra });
@@ -17,6 +17,9 @@ export const MCP_TOOLS = [
   { name: "search_team_docs", description: "Search the team FAQ, site pages and llms.txt.", inputSchema: S({ question: str("Question"), lang }, ["question"]) },
   { name: "ask_engineer", description: "Ask the race engineer (AI when configured, local search otherwise).", inputSchema: S({ question: str("Question"), name: str("Driver name"), class: cls, car: str("Favourite car"), timezone: str("IANA timezone"), lang }, ["question"]) },
   { name: "community_news", description: "Latest community news from sim-racing and racing-game sources (updates, rumours, videos, events). Filter by sim id and type.", inputSchema: S({ sim: str("Sim id from the sources file (see sims in assistant/config/x-sources.json)"), type: str("Type", { enum: ["update", "leak", "video", "event", "news"] }), limit: { type: "integer", minimum: 1, maximum: 30 }, lang }) },
+  { name: "fuel_calculator", description: "Fuel and stint plan: total fuel, fuel at the start, stints and pit stops. Give minutes + lap_time (timed race) or laps.", inputSchema: S({ fuel_per_lap: { type: "number", exclusiveMinimum: 0, description: "Litres per lap" }, minutes: { type: "number", minimum: 1 }, lap_time: str("Lap time, e.g. 1:40.5 or 100.5"), laps: { type: "integer", minimum: 1 }, tank: { type: "number", minimum: 1, description: "Tank size in litres" }, safety_laps: { type: "integer", minimum: 0, maximum: 10 }, lang }, ["fuel_per_lap"]) },
+  { name: "convert_time", description: "Convert a race time to UTC, Europe/Madrid and a timezone, with chat timestamp snippets.", inputSchema: S({ when: str("YYYY-MM-DD HH:MM (in timezone), HH:MM (today) or ISO UTC; append utc for UTC"), timezone: str("IANA timezone"), lang }, ["when"]) },
+  { name: "series_explorer", description: "Season series filtered by class, category, license (R/D/C/B/A) or name, with the track of a given week; one match returns its 12 weeks.", inputSchema: S({ query: str("Series name words"), class: cls, category: str("SPORTS CAR or FORMULA CAR"), license: str("License letter", { enum: ["R", "D", "C", "B", "A"] }), week: { type: "integer", minimum: 1, maximum: 12 }, lang }) },
   { name: "agenda_list", description: "List a user's personal race agenda.", inputSchema: S({ user: str("User id in your integration") }, ["user"]) },
   { name: "agenda_add", description: "Add an entry to a user's agenda (start as ISO UTC or 'YYYY-MM-DD HH:MM' in timezone).", inputSchema: S({ user: str("User id"), title: str("Title"), start: str("Start"), timezone: str("IANA timezone"), hours: { type: "number", minimum: 0.25, maximum: 48 } }, ["user", "title", "start"]) },
   { name: "agenda_remove", description: "Remove an agenda entry by id.", inputSchema: S({ user: str("User id"), id: { type: "integer" } }, ["user", "id"]) },
@@ -64,6 +67,9 @@ export function createMcp({ engine, store, env = {}, now = () => Date.now(), pre
       case "get_tip": { const r = engine.tip({ topic: a.topic, lang: L(a), cls: a.class || null, seed: "mcp" }); return text(r.text, r.data); }
       case "search_team_docs": { const r = await engine.search({ question: a.question, lang: L(a) }); return text(r.text, r.data); }
       case "community_news": { const r = await engine.news({ sim: a.sim || "", type: a.type || "", lang: L(a), limit: Math.min(30, Number(a.limit) || 8) }); return text(r.text, r.data, !r.ok); }
+      case "fuel_calculator": { const p = fuelPlan({ minutes: a.minutes, lapSec: parseLapTime(a.lap_time) || 0, laps: a.laps, perLap: a.fuel_per_lap, tank: a.tank, safetyLaps: a.safety_laps ?? 1 }); return text(fuelText(p, L(a)), p, !p.ok); }
+      case "convert_time": { const r = engine.time({ when: String(a.when || ""), tz: tz(a), lang: L(a) }); return text(r.text, r.data, !r.ok); }
+      case "series_explorer": { const r = await engine.series({ query: a.query || "", cls: a.class || null, category: a.category || "", license: a.license || "", week: a.week || null, lang: L(a) }); return text(r.text, r.data, !r.ok); }
       case "ask_engineer": { const r = await engine.reply({ key: "mcp", profile: { name: a.name, cls: a.class, car: a.car, tz: a.timezone, lang: L(a) }, text: a.question }); return text(r.text, { source: r.source }); }
       case "agenda_list": case "agenda_add": case "agenda_remove": case "agenda_ics": {
         if (!agenda) return text("Agenda storage is not available in this deployment.", null, true);

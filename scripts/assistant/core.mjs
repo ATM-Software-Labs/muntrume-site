@@ -425,7 +425,7 @@ const ET = {
     endurance: "Próximas carreras de resistencia", enduranceNone: "No hay carreras de resistencia anunciadas ahora mismo.", planner: "Planificador de stints",
     setupNone: "No encuentro ese setup. Prueba con otro nombre de coche o circuito.", setupNeed: "Dime el coche (y si quieres el circuito): «setup porsche 992 spa».",
     setupMatches: "Lo más parecido que tengo:", tip: "Consejo · {topic}", searchNone: "No encuentro nada sobre eso en la web del equipo. Mira la megaguía:",
-    help: "Puedo darte: la semana (series y circuitos de tu clase), la próxima carrera, setups por coche y circuito, consejos, carreras de resistencia y tu agenda. Pregúntame lo que quieras de simracing.",
+    help: "Puedo darte: la semana (series y circuitos de tu clase), la próxima carrera, setups por coche y circuito, consejos, carreras de resistencia, tu agenda y herramientas: «combustible 60m 1:40 2.5 100», «hora 2026-12-18 19:00», «serie gt3». Pregúntame lo que quieras de simracing.",
     siteDown: "Ahora mismo no puedo leer los datos de muntru.me. Enlace directo:", stale: "(datos de la última copia guardada)", rate: "Vas muy rápido: espera un poco antes de otra pregunta.",
     digestTitle: "Semana {week} · {season} · lo que toca esta semana", local: "hora local", any: "todas",
   },
@@ -435,7 +435,7 @@ const ET = {
     endurance: "Upcoming endurance races", enduranceNone: "No endurance races announced right now.", planner: "Stint planner",
     setupNone: "I can't find that setup. Try another car or track name.", setupNeed: "Tell me the car (and the track if you like): \"setup porsche 992 spa\".",
     setupMatches: "Closest matches:", tip: "Tip · {topic}", searchNone: "I can't find that on the team site. Check the driver guide:",
-    help: "I can give you: this week (series and tracks for your class), the next race, setups by car and track, tips, endurance races and your agenda. Ask me anything sim-racing.",
+    help: "I can give you: this week (series and tracks for your class), the next race, setups by car and track, tips, endurance races, your agenda and tools: \"fuel 60m 1:40 2.5 100\", \"time 2026-12-18 19:00\", \"series gt3\". Ask me anything sim-racing.",
     siteDown: "I can't read muntru.me data right now. Direct link:", stale: "(data from the last saved copy)", rate: "Easy on the throttle: wait a bit before the next question.",
     digestTitle: "Week {week} · {season} · what's on this week", local: "local time", any: "all classes",
   },
@@ -513,6 +513,37 @@ export function createEngine({ env = {}, site, knowledge = { topics: {}, faq: []
     return { text: hits.map((h) => "**" + cleanText(h.title, 90) + "**\n" + String(h.text || "").slice(0, 400) + (h.url ? "\n" + abs(h.url) : "")).join("\n\n"), ok: true, data: { hits: hits.map((h) => ({ title: h.title, text: h.text, url: h.url ? abs(h.url) : "" })) } };
   }
   const help = (lang = "es") => ({ text: et(lang, "help"), ok: true });
+  /** Fuel and stint calculator (pure, works without site data). args: fuelPlan args, or { text } to parse. */
+  function fuel({ text = "", lang = "es", ...args } = {}) {
+    const a = text ? parseFuelQuery(text) : args;
+    const plan = fuelPlan(a);
+    return { text: fuelText(plan.ok || Object.keys(a).some((k) => k !== "safetyLaps") ? plan : null, lang), ok: plan.ok, data: { ...plan, input: a } };
+  }
+  /** Time converter: UTC, Madrid and the user's zone + chat timestamp snippets. */
+  function time({ when = "", tz = "Europe/Madrid", lang = "es" } = {}) {
+    const ms = typeof when === "number" ? when : parseWhen(when, tz, now());
+    const table = timeTable(ms, { tz, lang });
+    return { text: timeText(table, lang), ok: !!table, data: table || { zones: [] } };
+  }
+  /** Series explorer: filter by class / category / license / name; one match -> its 12 weeks. */
+  async function series({ query = "", cls = null, category = "", license = "", week = null, lang = "es" } = {}) {
+    let data;
+    try { data = await site.schedule(); } catch { return down(lang, R.calendar); }
+    const cur = weekIndexFor(data.schedule, now());
+    const wk = week ? Math.max(1, Math.min(12, Number(week))) : cur.index + 1;
+    const all = seriesCatalog(data.schedule);
+    const list = filterSeries(all, { cls: cls || "", category, license, query });
+    const exact = query ? list.filter((s) => norm(s.name) === norm(query)) : [];
+    const one = exact.length === 1 ? exact[0] : list.length === 1 ? list[0] : null;
+    const L = lang === "en";
+    if (one) {
+      const lines = one.weeks.map((w) => (w.week === wk ? "▸ " : "• ") + (L ? "W" : "S") + w.week + " · " + w.track + (w.duration && /\d/.test(w.duration) ? " · " + w.duration : ""));
+      return { text: "**" + one.name + "**" + (one.license ? " · " + (L ? "License " : "Licencia ") + one.license : "") + "\n" + lines.join("\n") + "\n" + abs(R.calendar), ok: true, data: { week: wk, season: data.schedule.season || "", total: 1, detail: one, items: [one].map(({ weeks, ...x }) => ({ ...x, track: (weeks[wk - 1] || {}).track || "" })) } };
+    }
+    if (!list.length) return { text: L ? "No series match that filter." : "Ninguna serie coincide con ese filtro.", ok: true, data: { week: wk, total: 0, items: [] } };
+    const items = list.map(({ weeks, ...x }) => ({ ...x, track: (weeks[wk - 1] || {}).track || "", duration: (weeks[wk - 1] || {}).duration || "" }));
+    return { text: "**" + (L ? "Series · week " : "Series · semana ") + wk + "**\n" + items.slice(0, 12).map((x) => "• **" + x.name + "** · " + x.track).join("\n") + (items.length > 12 ? "\n+" + (items.length - 12) : ""), ok: true, data: { week: wk, season: data.schedule.season || "", total: items.length, items } };
+  }
   /** Community news (X connector). Off -> friendly note. */
   async function newsCmd({ sim = "", type = "", lang = "es", limit = 6 } = {}) {
     if (!news || !news.enabled) return { text: lang === "en" ? "Community news isn't connected yet." : "Las novedades de la comunidad aún no están conectadas.", ok: false, data: { items: [] } };
@@ -537,6 +568,9 @@ export function createEngine({ env = {}, site, knowledge = { topics: {}, faq: []
       return { kind: "setup", car: words.length > 1 ? words.slice(0, -1).join(" ") : rest, track: words.length > 1 ? words[words.length - 1] : "", raw: rest };
     }
     if (/^setups?$/.test(s)) return { kind: "setup", car: "", track: "" };
+    if ((m = q.trim().replace(/^\//, "").match(/^(?:combustible|fuel|gasolina|calcular combustible|fuel calc)(?:\s+(.*))?$/i))) return { kind: "fuel", text: (m[1] || "").trim() };
+    if ((m = q.trim().replace(/^\//, "").match(/^(?:hora|time|convertir hora|convert time|conversor)\s+(.+)$/i))) return { kind: "time", when: m[1].trim() };
+    if ((m = q.trim().replace(/^\//, "").match(/^(?:serie|series|explorar series|series explorer)(?:\s+(.+))?$/i))) return { kind: "series", query: (m[1] || "").trim() };
     if ((m = s.match(/^(novedades|news)( (.+))?$/))) {
       const w = (m[3] || "").trim();
       const sims = news && news.sims ? news.sims() : [];
@@ -552,6 +586,9 @@ export function createEngine({ env = {}, site, knowledge = { topics: {}, faq: []
     if (intent.kind === "next") return nextRace({ cls, lang, tz });
     if (intent.kind === "endurance") return endurance({ lang, tz });
     if (intent.kind === "news") return newsCmd({ sim: intent.sim, lang });
+    if (intent.kind === "fuel") return fuel({ text: intent.text || "", lang });
+    if (intent.kind === "time") return time({ when: intent.when, tz, lang });
+    if (intent.kind === "series") return series({ query: intent.query, cls: intent.query ? null : cls, lang });
     if (intent.kind === "tip") return tip({ topic: intent.topic, lang, cls, seed: p.name });
     if (intent.kind === "setup") {
       let r = await setup({ car: intent.car || p.prefs.car || "", track: intent.track, lang });
@@ -601,7 +638,117 @@ export function createEngine({ env = {}, site, knowledge = { topics: {}, faq: []
     parts.push(abs(R.calendar));
     return { text: parts.join("\n\n").slice(0, 1900), week: v0.week, season: data.schedule.season || "" };
   }
-  return { reply, week, nextRace, endurance, setup, tip, search, help, digest, news: newsCmd, newsFeed: news, detectIntent, ai, site, knowledge, origin, abs };
+  return { reply, week, nextRace, endurance, setup, tip, search, help, digest, fuel, time, series, news: newsCmd, newsFeed: news, detectIntent, ai, site, knowledge, origin, abs };
+}
+
+// ---------------------------------------------------------------- tools shared by every channel (pure, offline)
+const num = (s) => { const n = Number(String(s ?? "").replace(",", ".")); return Number.isFinite(n) ? n : NaN; };
+const ceil1 = (x) => Math.ceil(x * 10 - 1e-9) / 10;
+/** "1:40.5" | "100.5" | "100s" | "1m40s" -> seconds, or NaN. */
+export function parseLapTime(s) {
+  const t = String(s ?? "").trim().toLowerCase().replace(",", ".");
+  let m;
+  if ((m = t.match(/^(\d{1,2}):(\d{1,2}(?:\.\d+)?)$/))) return Number(m[1]) * 60 + Number(m[2]);
+  if ((m = t.match(/^(\d{1,2})m\s*(\d{1,2}(?:\.\d+)?)s?$/))) return Number(m[1]) * 60 + Number(m[2]);
+  if ((m = t.match(/^(\d+(?:\.\d+)?)\s*s?$/))) return Number(m[1]);
+  return NaN;
+}
+/**
+ * Fuel and stint plan. Timed race: laps = floor(minutes*60 / lapSec) + 1 (the lap that starts before the flag still counts).
+ * fuel = (laps + safetyLaps) * perLap, rounded up to 0.1 L. With a tank: laps per full tank, stints, pit stops and fuel per stint.
+ */
+export function fuelPlan({ minutes = 0, laps = 0, lapSec = 0, perLap = 0, tank = 0, safetyLaps = 1 } = {}) {
+  minutes = num(minutes) || 0; laps = Math.floor(num(laps) || 0); lapSec = num(lapSec) || 0; perLap = num(perLap) || 0; tank = num(tank) || 0;
+  safetyLaps = Math.max(0, Math.min(10, Math.floor(num(safetyLaps) || 0)));
+  if (!(perLap > 0 && perLap < 50)) return { ok: false, error: "perLap" };
+  if (!(laps > 0) && !(minutes > 0 && lapSec > 0)) return { ok: false, error: "length" };
+  if (laps > 2000 || minutes > 2880 || (lapSec && (lapSec < 10 || lapSec > 1200)) || tank < 0 || tank > 1000) return { ok: false, error: "range" };
+  const raceLaps = laps > 0 ? laps : Math.floor((minutes * 60) / lapSec) + 1;
+  const totalLaps = raceLaps + safetyLaps;
+  const fuel = ceil1(totalLaps * perLap);
+  const lapsPerTank = tank > 0 ? Math.floor(tank / perLap + 1e-9) : totalLaps;
+  if (lapsPerTank < 1) return { ok: false, error: "tank" };
+  const plan = [];
+  for (let left = totalLaps, i = 1; left > 0; i++) { const l = Math.min(lapsPerTank, left); plan.push({ stint: i, laps: l, fuel: ceil1(l * perLap) }); left -= l; }
+  const raceMin = laps > 0 ? (lapSec > 0 ? Math.round((laps * lapSec) / 60) : null) : minutes;
+  return { ok: true, raceLaps, safetyLaps, totalLaps, perLap, tank: tank || null, lapSec: lapSec || null, raceMin, fuel, lapsPerTank: tank > 0 ? lapsPerTank : null, stints: plan.length, stops: plan.length - 1, fuelStart: plan[0].fuel, plan };
+}
+/** Free text -> fuelPlan args. "60m 1:40 2.5 100", "25 vueltas 1:40.2 2.8 tank 60 seguridad 2", "1h30 100s 3.1l". */
+export function parseFuelQuery(text) {
+  let s = " " + String(text || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/(\d),(\d)/g, "$1.$2") + " ";
+  const a = {}; let m;
+  const take = (rx, f) => { const r = s.match(rx); if (r) { f(r); s = s.replace(r[0], " "); return true; } return false; };
+  take(/\b(?:deposito|tanque|tank)\s*:?\s*(\d+(?:\.\d+)?)\s*l?\b/, (r) => (a.tank = Number(r[1])));
+  take(/\b(?:seguridad|safety|extra|margen|margin)\s*:?\s*(\d+)\b/, (r) => (a.safetyLaps = Number(r[1])));
+  take(/\b(?:consumo|consumption|cons)\s*:?\s*(\d+(?:\.\d+)?)\b/, (r) => (a.perLap = Number(r[1])));
+  take(/\b(\d+(?:\.\d+)?)\s*(?:l\/v(?:uelta)?|l\/lap|lpv|lpl)\b/, (r) => (a.perLap = Number(r[1])));
+  take(/\b(\d+)\s*h\s*(\d{1,2})\b(?!\s*(?:s|:))/, (r) => (a.minutes = Number(r[1]) * 60 + Number(r[2])));
+  take(/\b(\d+(?:\.\d+)?)\s*(?:h|horas?|hours?)\b/, (r) => (a.minutes = Math.round(Number(r[1]) * 60)));
+  take(/\b(\d+)\s*(?:m|min|mins|minutos|minutes)\b/, (r) => (a.minutes = Number(r[1])));
+  take(/\b(\d+)\s*(?:v|vueltas?|laps?)\b/, (r) => (a.laps = Number(r[1])));
+  take(/\b(\d{1,2}:\d{1,2}(?:\.\d+)?)\b/, (r) => (a.lapSec = parseLapTime(r[1])));
+  take(/\b(\d{1,2}m\d{1,2}(?:\.\d+)?s?)\b/, (r) => (a.lapSec = parseLapTime(r[1])));
+  take(/\b(\d+(?:\.\d+)?)\s*s\b/, (r) => (a.lapSec = Number(r[1])));
+  const bare = [...s.matchAll(/(?:^|\s)(\d+(?:\.\d+)?)\s*l?(?=\s)/g)].map((x) => Number(x[1]));
+  for (const k of ["perLap", "tank", "safetyLaps"]) if (a[k] === undefined && bare.length) a[k] = bare.shift();
+  if (a.safetyLaps === undefined) a.safetyLaps = 1;
+  return a;
+}
+const FT = {
+  es: { title: "Combustible y stints", laps: "{n} vueltas de carrera + {s} de seguridad", total: "Combustible total: **{f} L** ({p} L/vuelta)", start: "Carga al inicio: **{f} L**", one: "Cabe en un depósito: sin paradas por combustible.", stints: "{n} stints · {p} {pw} · {l} vueltas por depósito de {t} L", stop1: "parada", stopN: "paradas", stint: "Stint {i}: {l} vueltas · {f} L", need: "Dime duración (60m, 1h30 o 25 vueltas), tiempo por vuelta (1:40.5), consumo por vuelta y depósito. Ejemplo: «combustible 60m 1:40 2.5 100».", err: "Revisa los datos: hace falta consumo por vuelta y la duración (en minutos con tiempo por vuelta, o en vueltas)." },
+  en: { title: "Fuel and stints", laps: "{n} race laps + {s} safety", total: "Total fuel: **{f} L** ({p} L/lap)", start: "Fuel at the start: **{f} L**", one: "Fits in one tank: no fuel stops.", stints: "{n} stints · {p} {pw} · {l} laps per {t} L tank", stop1: "stop", stopN: "stops", stint: "Stint {i}: {l} laps · {f} L", need: "Give me length (60m, 1h30 or 25 laps), lap time (1:40.5), fuel per lap and tank size. Example: \"fuel 60m 1:40 2.5 100\".", err: "Check the numbers: I need fuel per lap and the length (minutes plus lap time, or laps)." },
+};
+const ft = (lang, k, v = {}) => String(FT[lang === "en" ? "en" : "es"][k]).replace(/\{(\w+)\}/g, (_, n) => (v[n] != null ? String(v[n]) : ""));
+export function fuelText(p, lang = "es") {
+  if (!p || !p.ok) return ft(lang, p && p.error ? "err" : "need") + (p && p.error ? "\n" + ft(lang, "need") : "");
+  const out = ["**" + ft(lang, "title") + "**", ft(lang, "laps", { n: p.raceLaps, s: p.safetyLaps }), ft(lang, "total", { f: p.fuel.toFixed(1), p: p.perLap })];
+  if (!p.tank || p.stints === 1) out.push(ft(lang, "start", { f: p.fuelStart.toFixed(1) }), ft(lang, "one"));
+  else { out.push(ft(lang, "stints", { n: p.stints, p: p.stops, pw: ft(lang, p.stops === 1 ? "stop1" : "stopN"), l: p.lapsPerTank, t: p.tank })); for (const s of p.plan) out.push("• " + ft(lang, "stint", { i: s.stint, l: s.laps, f: s.fuel.toFixed(1) })); }
+  return out.join("\n");
+}
+
+/** One instant in several zones + chat timestamp snippets. */
+export function timeTable(utcMs, { tz = "Europe/Madrid", lang = "es" } = {}) {
+  if (!Number.isFinite(utcMs)) return null;
+  const zones = [...new Set(["UTC", "Europe/Madrid", isValidTimeZone(tz) ? tz : "Europe/Madrid"])];
+  const fmt = (z) => new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "es-ES", { timeZone: z, weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(utcMs));
+  return { utcMs, iso: new Date(utcMs).toISOString(), zones: zones.map((z) => ({ tz: z, text: fmt(z) })), snippets: ["F", "f", "t", "R"].map((s) => ({ style: s, code: discordTs(utcMs, s) })) };
+}
+/** "2026-12-18 19:00" (in tz) | "2026-12-18T18:00Z" | "19:00" (today in tz) | "... utc" -> UTC ms or null. */
+export function parseWhen(text, tz = "Europe/Madrid", nowMs = Date.now()) {
+  let s = String(text || "").trim();
+  if (!s) return null;
+  let zone = isValidTimeZone(tz) ? tz : "Europe/Madrid";
+  const z = s.match(/\s+([A-Za-z_]+\/[A-Za-z_/]+|utc|gmt|z)$/i);
+  if (z) { const cand = /^(utc|gmt|z)$/i.test(z[1]) ? "UTC" : z[1]; if (isValidTimeZone(cand)) { zone = cand; s = s.slice(0, z.index).trim(); } }
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})$/.test(s)) { const ms = Date.parse(s); return Number.isFinite(ms) ? ms : null; }
+  let m = s.match(/^(\d{1,2})[:h.](\d{2})$/);
+  if (m) {
+    const day = new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(nowMs));
+    s = day + " " + m[1].padStart(2, "0") + ":" + m[2];
+  }
+  m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})[ T](\d{1,2}):(\d{2})$/);
+  if (m) s = m[3] + "-" + m[2].padStart(2, "0") + "-" + m[1].padStart(2, "0") + " " + m[4].padStart(2, "0") + ":" + m[5];
+  return parseLocalDateTime(s.replace("T", " "), zone);
+}
+export function timeText(t, lang = "es") {
+  if (!t) return lang === "en" ? "Give me a date and time: \"time 2026-12-18 19:00\" (your zone), add \"utc\" or a zone like America/New_York at the end." : "Dime fecha y hora: «hora 2026-12-18 19:00» (tu zona); añade «utc» o una zona como America/New_York al final.";
+  return "**" + (lang === "en" ? "Time converter" : "Conversor horario") + "**\n" + t.zones.map((z) => "• " + z.tz + ": " + z.text).join("\n") + "\n" + (lang === "en" ? "Chat timestamp" : "Marca de tiempo para el chat") + ": " + t.snippets[0].code + " · " + t.snippets[3].code;
+}
+
+/** Season series as a catalogue: license letter (R/D/C/B/A), category, 12 weeks with tracks. */
+export function licenseLetter(text) { const m = String(text || "").match(/^\s*(Rookie|Class\s+([A-DP]))/i); return m ? (m[2] ? m[2].toUpperCase() : "R") : ""; }
+export function seriesCatalog(schedule) {
+  return (schedule && schedule.series ? schedule.series : []).map((s) => ({
+    id: s.id || norm(s.name).replace(/ /g, "-"), name: String(s.name || "").replace(/ - \d{4} Season \d+$/i, ""), category: s.category || "", license: licenseLetter(s.license), licenseText: s.license || "", featured: !!s.featured, cars: s.cars || [],
+    classes: CLASSES.filter((c) => seriesMatchesClass(s, c)),
+    weeks: (s.weeks || []).map((w, i) => ({ week: w.week_num || i + 1, start: w.start_date || "", track: w.track_name + (w.config && !/^\s*$/.test(w.config) ? " · " + w.config : ""), duration: w.duration || "" })),
+  }));
+}
+export function filterSeries(list, { cls = "", category = "", license = "", query = "" } = {}) {
+  const q = norm(query);
+  return list.filter((s) => (!cls || s.classes.includes(cls)) && (!category || norm(s.category).includes(norm(category))) && (!license || s.license === String(license).toUpperCase()) && (!q || q.split(" ").every((w) => norm(s.name + " " + s.cars.join(" ")).includes(w))))
+    .sort((a, b) => Number(b.featured) - Number(a.featured) || a.name.localeCompare(b.name));
 }
 
 // ---------------------------------------------------------------- agenda helpers shared by every channel

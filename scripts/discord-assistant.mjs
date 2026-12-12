@@ -13,7 +13,7 @@
  *   passes the Discord REST helper in.
  * - Optional answer hook for /pregunta (ASSISTANT_ANSWER_HOOK_URL) is disabled unless that variable is set.
  */
-import { ASSISTANT_NAME, COLOR, CLASSES, DAY, TEXTS, tr, cleanText, displayName, userIdOf, norm, hashStr, resolveLang, isValidTimeZone, tzOffsetMs, parseLocalDateTime, formatInTz, discordTs, createMemoryStore, SiteDownError, seriesMatchesClass, weekIndexFor, weekView, eventMatchesClass, upcomingEvents, setupCars, findCar, scoreMatch, autocompleteChoices, sameTrack, icsDate, icsEsc, buildIcs, searchKnowledge, DEFAULT_AI_MODEL, createAi, buildGrounding, buildSystemPrompt, TIP_TOPICS, normalizeProfile, createEngine, calendarLinks, feedToken, verifyFeedToken, safeEqual } from "./assistant/core.mjs";
+import { ASSISTANT_NAME, COLOR, CLASSES, DAY, TEXTS, tr, cleanText, displayName, userIdOf, norm, hashStr, resolveLang, isValidTimeZone, tzOffsetMs, parseLocalDateTime, formatInTz, discordTs, createMemoryStore, SiteDownError, seriesMatchesClass, weekIndexFor, weekView, eventMatchesClass, upcomingEvents, setupCars, findCar, scoreMatch, autocompleteChoices, sameTrack, icsDate, icsEsc, buildIcs, searchKnowledge, DEFAULT_AI_MODEL, createAi, buildGrounding, buildSystemPrompt, TIP_TOPICS, normalizeProfile, createEngine, calendarLinks, feedToken, verifyFeedToken, safeEqual, fuelPlan, fuelText, parseLapTime, parseWhen, timeTable, timeText } from "./assistant/core.mjs";
 import { loadSiteLinks, createFileStore, loadKnowledge, createSiteData, fileDisk, loadXSources } from "./assistant/node-io.mjs";
 import { createXFeed } from "./assistant/x.mjs";
 export * from "./assistant/core.mjs";
@@ -90,6 +90,17 @@ export const ASSISTANT_COMMANDS = [
     opt(3, "lugar", "location", "Lugar o servidor", "Location or server", { max_length: 100 }),
     opt(3, "descripcion", "description", "Descripción", "Description", { max_length: 900 }),
   ] },
+  { type: 1, ...L("combustible", "fuel"), ...D("Calculadora de combustible y stints", "Fuel and stint calculator"), options: [
+    opt(10, "consumo", "fuel_per_lap", "Consumo por vuelta (L)", "Fuel per lap (L)", { required: true, min_value: 0.1, max_value: 49 }),
+    opt(4, "minutos", "minutes", "Duración en minutos (carrera por tiempo)", "Length in minutes (timed race)", { min_value: 1, max_value: 2880 }),
+    opt(3, "tiempo_vuelta", "lap_time", "Tiempo por vuelta, ej. 1:40.5", "Lap time, e.g. 1:40.5", { max_length: 12 }),
+    opt(4, "vueltas", "laps", "Vueltas (carrera por vueltas)", "Laps (lap race)", { min_value: 1, max_value: 2000 }),
+    opt(10, "deposito", "tank", "Depósito (L)", "Tank size (L)", { min_value: 1, max_value: 1000 }),
+    opt(4, "seguridad", "safety_laps", "Vueltas de seguridad (por defecto 1)", "Safety laps (default 1)", { min_value: 0, max_value: 10 }),
+  ] },
+  { type: 1, ...L("hora", "time"), ...D("Convierte una hora de carrera a UTC, Madrid y tu zona", "Convert a race time to UTC, Madrid and your zone"), options: [
+    opt(3, "cuando", "when", "AAAA-MM-DD HH:MM (tu zona) o HH:MM; añade utc al final si es UTC", "YYYY-MM-DD HH:MM (your zone) or HH:MM; add utc at the end for UTC", { required: true, max_length: 40 }),
+  ] },
   { type: 1, ...L("ayuda", "help"), ...D("Todo lo que puede hacer el asistente", "Everything the assistant can do") },
 ];
 for (const c of ASSISTANT_COMMANDS) for (const o of c.options || []) { if (!o.name_localizations) delete o.name_localizations; for (const p of o.options || []) if (!p.name_localizations) delete p.name_localizations; }
@@ -109,6 +120,8 @@ const HELP = [
   ["pregunta", "ask", "busca en docs y FAQ", "search docs and FAQ"],
   ["enlaces", "links", "skins · recursos · docs · api", "skins · resources · docs · api"],
   ["agenda", "agenda", "apunta carreras, avisos y .ics", "add races, reminders and .ics"],
+  ["combustible", "fuel", "combustible, stints y paradas", "fuel, stints and stops"],
+  ["hora", "time", "hora de carrera en UTC, Madrid y tu zona", "race time in UTC, Madrid and your zone"],
   ["evento-servidor", "server-event", "staff: evento del servidor", "staff: server event"],
   ["alta", "alta", "pedir el alta en el equipo", "request to join the team"],
 ];
@@ -367,6 +380,16 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
     const text = pick ? pick[c.lang] || pick.es : "";
     return reply(embed(c, c.t("tipTitle", { topic: name }), c.hello + "\n\n" + text + (pick && pick.url ? "\n" + abs(pick.url) : "")));
   }
+  function cmdCombustible(interaction, c) {
+    const { get } = options(interaction);
+    const plan = fuelPlan({ minutes: get("minutos") || 0, laps: get("vueltas") || 0, lapSec: parseLapTime(get("tiempo_vuelta") || "") || 0, perLap: get("consumo"), tank: get("deposito") || 0, safetyLaps: get("seguridad") ?? 1 });
+    return reply(embed(c, c.lang === "en" ? "Fuel and stints" : "Combustible y stints", fuelText(plan, c.lang) + "\n" + abs(R.endurance || "/endurance/")));
+  }
+  function cmdHora(interaction, c) {
+    const { get } = options(interaction);
+    const t = timeTable(parseWhen(get("cuando"), c.tz, now()), { tz: c.tz, lang: c.lang });
+    return reply(embed(c, c.lang === "en" ? "Time converter" : "Conversor horario", timeText(t, c.lang) + (t ? "\n\u0060" + t.snippets[0].code + "\u0060" : "")));
+  }
   function cmdAyuda(interaction, c) {
     const en = c.lang === "en";
     const rows = HELP.map(([es, enName, des, den]) => "• **/" + (en ? enName : es) + "** · " + (en ? den : des)).join("\n");
@@ -562,7 +585,7 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
     return { ...(await answer(c, text)), message_reference: { message_id: message.id } };
   }
 
-  const HANDLERS = { perfil: cmdPerfil, semana: cmdSemana, calendario: cmdCalendario, "proxima-carrera": cmdProxima, setup: cmdSetup, "setups-semana": cmdSetupsSemana, endurance: cmdEndurance, novedades: cmdNovedades, skins: (i, c) => linksEmbed(c, "skins"), recursos: (i, c) => linksEmbed(c, "recursos"), docs: (i, c) => linksEmbed(c, "docs"), api: (i, c) => linksEmbed(c, "api"), enlaces: cmdEnlaces, recordatorio: cmdRecordatorio, consejo: cmdConsejo, pregunta: cmdPregunta, ayuda: cmdAyuda, agenda: cmdAgenda, "evento-servidor": cmdEventoServidor };
+  const HANDLERS = { perfil: cmdPerfil, semana: cmdSemana, calendario: cmdCalendario, "proxima-carrera": cmdProxima, setup: cmdSetup, "setups-semana": cmdSetupsSemana, endurance: cmdEndurance, novedades: cmdNovedades, skins: (i, c) => linksEmbed(c, "skins"), recursos: (i, c) => linksEmbed(c, "recursos"), docs: (i, c) => linksEmbed(c, "docs"), api: (i, c) => linksEmbed(c, "api"), enlaces: cmdEnlaces, recordatorio: cmdRecordatorio, consejo: cmdConsejo, pregunta: cmdPregunta, ayuda: cmdAyuda, combustible: cmdCombustible, hora: cmdHora, agenda: cmdAgenda, "evento-servidor": cmdEventoServidor };
 
   async function autocomplete(interaction) {
     const { focused, get } = options(interaction);
