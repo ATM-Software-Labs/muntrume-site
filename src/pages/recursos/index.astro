@@ -3,50 +3,163 @@ import Layout from "../../layouts/Layout.astro";
 import { ROUTES, EXTERNAL } from "../../lib/site-links";
 
 const ico = (body: string) =>
-  `<svg class="rec-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${body}</svg>`;
+  `<svg class="rec-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${body}</svg>`;
+
+const ICONS = {
+  start: ico(`<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>`),
+  book: ico(`<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>`),
+  cal: ico(`<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17"/><path d="M8 3.5v4"/><path d="M16 3.5v4"/>`),
+  clock: ico(`<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>`),
+  palette: ico(`<circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1"/><circle cx="15" cy="10" r="1"/><circle cx="12" cy="15" r="1"/>`),
+  app: ico(`<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>`),
+  team: ico(`<path d="M16 20.5v-1.8a3.7 3.7 0 0 0-3.7-3.7H7.2A3.7 3.7 0 0 0 3.5 18.7v1.8"/><circle cx="9.7" cy="7.5" r="2.8"/><path d="M20.5 20.5v-1.6a3.5 3.5 0 0 0-2.6-3.4"/><path d="M15.2 4.7a2.8 2.8 0 0 1 0 5.3"/>`),
+  shield: ico(`<path d="M12 3.5l7.5 2.8v5.4c0 4.6-3.1 7.7-7.5 8.8-4.4-1.1-7.5-4.2-7.5-8.8V6.3L12 3.5z"/>`),
+};
+
+const guidedSteps = [
+  {
+    step: "01",
+    titleKey: "rec.step1.t",
+    title: "Empieza en el equipo",
+    descKey: "rec.step1.d",
+    desc: "Date de alta como piloto y entra en los canales oficiales de Discord.",
+    href: ROUTES.join,
+    ctaKey: "rec.step1.cta",
+    cta: "Ir a Únete →",
+    secondaryHref: ROUTES.discord,
+    secondaryKey: "rec.step1.sec",
+    secondary: "Ver Discord",
+  },
+  {
+    step: "02",
+    titleKey: "rec.step2.t",
+    title: "Lee la Megaguía",
+    descKey: "rec.step2.d",
+    desc: "Aprende telemetría, setups, Safety Rating y estrategia paso a paso.",
+    href: ROUTES.docs,
+    ctaKey: "rec.step2.cta",
+    cta: "Abrir Guías (ES) →",
+    secondaryHref: "/docs/en/",
+    secondaryKey: "rec.step2.sec",
+    secondary: "Docs (EN)",
+  },
+  {
+    step: "03",
+    titleKey: "rec.step3.t",
+    title: "Prepara la semana",
+    descKey: "rec.step3.d",
+    desc: "Consulta 2027 S1, descarga tus setups .sto y planifica los stints.",
+    href: ROUTES.calendar,
+    ctaKey: "rec.step3.cta",
+    cta: "Calendario 2027 S1 →",
+    secondaryHref: ROUTES.garage,
+    secondaryKey: "rec.step3.sec",
+    secondary: "Setup Vault",
+  },
+  {
+    step: "04",
+    titleKey: "rec.step4.t",
+    title: "Sal a pista con MMT",
+    descKey: "rec.step4.d",
+    desc: "Activa overlays 60 Hz en MMT Sync, pinta tu coche en Skins Studio o usa Pocket.",
+    href: ROUTES.app,
+    ctaKey: "rec.step4.cta",
+    cta: "MMT Sync →",
+    secondaryHref: EXTERNAL.skinsStudio,
+    secondaryKey: "rec.step4.sec",
+    secondary: "Skins Studio",
+  },
+];
 
 const groups = [
   {
-    id: "competicion",
-    kickerKey: "rec.g.comp.k",
-    kicker: "Competición",
-    titleKey: "rec.g.comp.t",
-    title: "Calendario, Setups y Resistencia",
-    descKey: "rec.g.comp.d",
-    desc: "Temporada 2027 S1, planificación de stints, series, circuitos y material visual.",
-    icon: ico(`<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17"/><path d="M8 3.5v4"/><path d="M16 3.5v4"/>`),
+    id: "empezar",
+    kickerKey: "rec.g.start.k",
+    kicker: "Empezar y Guías",
+    titleKey: "rec.g.start.t",
+    title: "Primeros Pasos, Guías y Documentación",
+    descKey: "rec.g.start.d",
+    desc: "Todo lo necesario para incorporarte a Muntrume Motorsport y dominar la base técnica.",
+    icon: ICONS.book,
+    links: [
+      { href: ROUTES.join, labelKey: "rec.l.join.t", label: "Únete al equipo", descKey: "rec.l.join.d", desc: "Alta de nuevos pilotos y consulta directa" },
+      { href: ROUTES.discord, labelKey: "rec.l.discord.t", label: "Canales de Discord", descKey: "rec.l.discord.d", desc: "Guías, normativa y checklists de los 15 canales" },
+      { href: ROUTES.docs, labelKey: "rec.l.docs.t", label: "Megaguía del Piloto (ES)", descKey: "rec.l.docs.d", desc: "Guía completa paso a paso desde cero hasta resistencia" },
+      { href: "/docs/en/", labelKey: "rec.l.docsEn.t", label: "Driver Mega-Guide (EN)", descKey: "rec.l.docsEn.d", desc: "Complete English guide from rookie to endurance" },
+      { href: ROUTES.aiDocs, labelKey: "rec.l.aidocs.t", label: "Documentación Muntrume AI", descKey: "rec.l.aidocs.d", desc: "Modelos, artefactos, seguridad y arquitectura del asistente" },
+      { href: ROUTES.asistente, labelKey: "rec.l.asistente.t", label: "Asistente de carrera", descKey: "rec.l.asistente.d", desc: "Calculadora rápida de combustible, agenda y buscador de series" },
+      { href: ROUTES.paddockActividad, labelKey: "rec.l.act.t", label: "Retos y Actividad Paddock", descKey: "rec.l.act.d", desc: "Checklist diario, quiz de box y seguimiento de temporada" },
+    ],
+  },
+  {
+    id: "setups",
+    kickerKey: "rec.g.setups.k",
+    kicker: "Setups y Calendario",
+    titleKey: "rec.g.setups.t",
+    title: "Setups .sto, Series y Calendario 2027 S1",
+    descKey: "rec.g.setups.d",
+    desc: "Planifica tus 12 semanas, revisa BoP y accede a los setups verificados por coche y circuito.",
+    icon: ICONS.cal,
     links: [
       { href: ROUTES.calendar, labelKey: "rec.l.cal.t", label: "Calendario 2027 S1", descKey: "rec.l.cal.d", desc: "12 semanas activas, hemeroteca y créditos de participación" },
-      { href: ROUTES.endurance, labelKey: "rec.l.end.t", label: "Endurance Planner", descKey: "rec.l.end.d", desc: "Hoja de stints, selección de pilotos y exportación CSV" },
+      { href: ROUTES.garage, labelKey: "rec.l.garage.t", label: "Setup Vault (.sto)", descKey: "rec.l.garage.d", desc: "Repositorio por categoría, coche y circuito" },
       { href: ROUTES.setups, labelKey: "rec.l.setups.t", label: "Setups 2027 S1", descKey: "rec.l.setups.d", desc: "Catálogo filtrable de configuraciones .sto por coche y circuito" },
+      { href: ROUTES.setupBuilder, labelKey: "rec.l.builder.t", label: "Generador de Setups Fixed", descKey: "rec.l.builder.d", desc: "Montador restringido a series Fixed confirmadas" },
       { href: ROUTES.bop, labelKey: "rec.l.bop.t", label: "BoP & Compras", descKey: "rec.l.bop.d", desc: "Guía de contenido y equilibrio por categoría" },
       { href: ROUTES.calendarContent, labelKey: "rec.l.content.t", label: "Mi Contenido", descKey: "rec.l.content.d", desc: "Gestor de coches y circuitos propios en iRacing" },
-      { href: ROUTES.calendarSpecialEvents, labelKey: "rec.l.special.t", label: "Special Events", descKey: "rec.l.special.d", desc: "Pruebas de resistencia 24h y 12h" },
       { href: ROUTES.series, labelKey: "rec.l.series.t", label: "Series Oficiales", descKey: "rec.l.series.d", desc: "Índice de series y requisitos de licencia" },
       { href: ROUTES.tracks, labelKey: "rec.l.tracks.t", label: "Circuitos", descKey: "rec.l.tracks.d", desc: "Trazados y referencias disponibles" },
+    ],
+  },
+  {
+    id: "endurance",
+    kickerKey: "rec.g.end.k",
+    kicker: "Endurance y Telemetría",
+    titleKey: "rec.g.end.t",
+    title: "Resistencia, Stints, Telemetría y Overlays",
+    descKey: "rec.g.end.d",
+    desc: "Herramientas para carreras de 6h, 12h y 24h, análisis de telemetría y HUD en vivo.",
+    icon: ICONS.clock,
+    links: [
+      { href: ROUTES.endurance, labelKey: "rec.l.end.t", label: "Endurance Planner", descKey: "rec.l.end.d", desc: "Hoja de stints, selección de pilotos y exportación CSV" },
+      { href: ROUTES.calendarSpecialEvents, labelKey: "rec.l.special.t", label: "Special Events", descKey: "rec.l.special.d", desc: "Pruebas de resistencia 24h y 12h" },
+      { href: ROUTES.telemetry, labelKey: "rec.l.tel.t", label: "Telemetría & Stints", descKey: "rec.l.tel.d", desc: "Comparativa de ritmo, combustible y ventanas de parada" },
+      { href: ROUTES.overlay, labelKey: "rec.l.overlay.t", label: "Overlays 60 Hz", descKey: "rec.l.overlay.d", desc: "Visor HUD en navegador y presets de carrera" },
+      { href: EXTERNAL.ai, labelKey: "rec.l.ai.t", label: "Muntrume AI", descKey: "rec.l.ai.d", desc: "Asistente de estrategia, combustible y setups" },
+    ],
+  },
+  {
+    id: "skins",
+    kickerKey: "rec.g.skins.k",
+    kicker: "Skins y Marca",
+    titleKey: "rec.g.skins.t",
+    title: "Skins Studio, Brand Kit, Logos y Galería",
+    descKey: "rec.g.skins.d",
+    desc: "Editor 2D/3D PBR local, logos oficiales, banners, GIFs, wallpapers y capturas.",
+    icon: ICONS.palette,
+    links: [
+      { href: EXTERNAL.skinsStudio, labelKey: "rec.l.skins.t", label: "Skins Studio (2D/3D)", descKey: "rec.l.skins.d", desc: "Editor local-first para diseños, TGA y decals 1:1" },
+      { href: ROUTES.paddockMarca, labelKey: "rec.l.marca.t", label: "Marca & Brand Kit", descKey: "rec.l.marca.d", desc: "Escudo heráldico, 12 logos oficiales, banners, GIFs y kit redes ES/EN" },
+      { href: ROUTES.overlayBrands, labelKey: "rec.l.brands.t", label: "Catálogo Logos iRacing SVG", descKey: "rec.l.brands.d", desc: "Emblemas vectoriales de fabricantes en Original, Blanco y Negro" },
       { href: ROUTES.wallpapers, labelKey: "rec.l.wall.t", label: "Wallpapers 4K", descKey: "rec.l.wall.d", desc: "Fondos 16:9 y 9:16 por serie" },
       { href: ROUTES.gallery, labelKey: "rec.l.gal.t", label: "Galería en Pista", descKey: "rec.l.gal.d", desc: "Capturas de carrera y eventos" },
     ],
   },
   {
-    id: "ingenieria",
-    kickerKey: "rec.g.eng.k",
-    kicker: "Herramientas",
-    titleKey: "rec.g.eng.t",
-    title: "Software, Overlays, API y Guías",
-    descKey: "rec.g.eng.d",
-    desc: "MMT Sync, Companion móvil, Overlays 60 Hz, Skins Studio, API y documentación.",
-    icon: ico(`<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>`),
+    id: "apps",
+    kickerKey: "rec.g.apps.k",
+    kicker: "Apps y API",
+    titleKey: "rec.g.apps.t",
+    title: "MMT Sync Desktop, App Móvil y API Pública",
+    descKey: "rec.g.apps.d",
+    desc: "Descarga e instalación de MMT Sync, Companion móvil Pocket y endpoints JSON estáticos.",
+    icon: ICONS.app,
     links: [
-      { href: ROUTES.garage, labelKey: "rec.l.garage.t", label: "Setup Vault (.sto)", descKey: "rec.l.garage.d", desc: "Repositorio por categoría, coche y circuito" },
       { href: ROUTES.app, labelKey: "rec.l.app.t", label: "MMT Sync (Desktop)", descKey: "rec.l.app.d", desc: "Sincronización de setups, HUD 60 Hz y combustible" },
       { href: ROUTES.appInstall, labelKey: "rec.l.install.t", label: "Instalar MMT Sync", descKey: "rec.l.install.d", desc: "Guía paso a paso para Windows 10/11" },
+      { href: ROUTES.appVincular, labelKey: "rec.l.link.t", label: "Vincular App / Sync", descKey: "rec.l.link.d", desc: "Enlaza MMT Sync con tu perfil" },
       { href: ROUTES.appMobile, labelKey: "rec.l.mobile.t", label: "MMT Pocket (Móvil)", descKey: "rec.l.mobile.d", desc: "Companion ligero con respaldo local sin conexión" },
-      { href: ROUTES.overlay, labelKey: "rec.l.overlay.t", label: "Overlays 60 Hz", descKey: "rec.l.overlay.d", desc: "Visor HUD en navegador y presets de carrera" },
-      { href: EXTERNAL.skinsStudio, labelKey: "rec.l.skins.t", label: "Skins Studio (2D/3D)", descKey: "rec.l.skins.d", desc: "Editor local-first para diseños y decals" },
-      { href: EXTERNAL.ai, labelKey: "rec.l.ai.t", label: "Muntrume AI", descKey: "rec.l.ai.d", desc: "Asistente de estrategia, combustible y setups" },
-      { href: ROUTES.docs, labelKey: "rec.l.docs.t", label: "Megaguía del Piloto (ES)", descKey: "rec.l.docs.d", desc: "Guía completa paso a paso desde cero hasta resistencia" },
-      { href: "/docs/en/", labelKey: "rec.l.docsEn.t", label: "Driver Mega-Guide (EN)", descKey: "rec.l.docsEn.d", desc: "Complete English guide from rookie to endurance" },
+      { href: ROUTES.appAvanzado, labelKey: "rec.l.appAdv.t", label: "MMT Sync Avanzado", descKey: "rec.l.appAdv.d", desc: "Calibración, diagnósticos IRSDK y configuración pro" },
       { href: ROUTES.api, labelKey: "rec.l.api.t", label: "API (api.muntru.me)", descKey: "rec.l.api.d", desc: "Estado del servicio y endpoints JSON estáticos (0 D1)" },
       { href: ROUTES.developers, labelKey: "rec.l.dev.t", label: "Desarrolladores", descKey: "rec.l.dev.d", desc: "Integraciones y referencia técnica" },
     ],
@@ -54,40 +167,23 @@ const groups = [
   {
     id: "escuderia",
     kickerKey: "rec.g.team.k",
-    kicker: "Escudería",
+    kicker: "Escudería y Legal",
     titleKey: "rec.g.team.t",
-    title: "Comunidad, Discord, Pilotos y Soporte",
+    title: "Pilotos, Comunidad, Cuenta y Marco Legal",
     descKey: "rec.g.team.d",
-    desc: "Acceso al equipo, canales de Discord, plantilla, prensa y soporte.",
-    icon: ico(`<path d="M16 20.5v-1.8a3.7 3.7 0 0 0-3.7-3.7H7.2A3.7 3.7 0 0 0 3.5 18.7v1.8"/><circle cx="9.7" cy="7.5" r="2.8"/><path d="M20.5 20.5v-1.6a3.5 3.5 0 0 0-2.6-3.4"/><path d="M15.2 4.7a2.8 2.8 0 0 1 0 5.3"/>`),
+    desc: "Plantilla oficial, sala de prensa, soporte, cuenta de piloto y documentación legal RGPD.",
+    icon: ICONS.shield,
     links: [
-      { href: ROUTES.join, labelKey: "rec.l.join.t", label: "Únete al equipo", descKey: "rec.l.join.d", desc: "Alta de nuevos pilotos y consulta directa" },
-      { href: ROUTES.discord, labelKey: "rec.l.discord.t", label: "Canales de Discord", descKey: "rec.l.discord.d", desc: "Guías, normativa y checklists de los 15 canales" },
       { href: ROUTES.pilotos, labelKey: "rec.l.pilots.t", label: "Plantilla de Pilotos", descKey: "rec.l.pilots.d", desc: "Perfiles oficiales, licencias e iRating" },
       { href: ROUTES.paddock, labelKey: "rec.l.paddock.t", label: "Paddock", descKey: "rec.l.paddock.d", desc: "Centro de actividad e identidad de marca" },
-      { href: ROUTES.paddockMarca, labelKey: "rec.l.marca.t", label: "Marca & Brand Kit", descKey: "rec.l.marca.d", desc: "Escudo heráldico, 12 logos oficiales y variantes SVG" },
-      { href: ROUTES.overlayBrands, labelKey: "rec.l.brands.t", label: "Catálogo Logos iRacing SVG", descKey: "rec.l.brands.d", desc: "Emblemas vectoriales de fabricantes en Original, Blanco y Negro" },
       { href: ROUTES.logros, labelKey: "rec.l.logros.t", label: "Logros e Insignias", descKey: "rec.l.logros.d", desc: "Hitos de resistencia, podio y trayectoria" },
       { href: ROUTES.noticias, labelKey: "rec.l.news.t", label: "Sala de Prensa", descKey: "rec.l.news.d", desc: "Crónicas de carrera y anuncios" },
       { href: ROUTES.about, labelKey: "rec.l.about.t", label: "Quiénes somos", descKey: "rec.l.about.d", desc: "Método de ingeniería de Muntrume Motorsport" },
       { href: EXTERNAL.forum, labelKey: "rec.l.forum.t", label: "Foro técnico", descKey: "rec.l.forum.d", desc: "Debate de telemetría y setups" },
       { href: EXTERNAL.support, labelKey: "rec.l.support.t", label: "Centro de Ayuda", descKey: "rec.l.support.d", desc: "Resolución de dudas y tickets" },
       { href: ROUTES.contact, labelKey: "rec.l.contact.t", label: "Contacto", descKey: "rec.l.contact.d", desc: "Mensaje directo con el equipo" },
-    ],
-  },
-  {
-    id: "legal",
-    kickerKey: "rec.g.legal.k",
-    kicker: "Cuenta y Legal",
-    titleKey: "rec.g.legal.t",
-    title: "Acceso, Preferencias y Marco Legal",
-    descKey: "rec.g.legal.d",
-    desc: "Cuenta de piloto, privacidad RGPD, términos y avisos legales.",
-    icon: ico(`<path d="M12 3.5l7.5 2.8v5.4c0 4.6-3.1 7.7-7.5 8.8-4.4-1.1-7.5-4.2-7.5-8.8V6.3L12 3.5z"/>`),
-    links: [
       { href: ROUTES.login, labelKey: "rec.l.login.t", label: "Acceso piloto", descKey: "rec.l.login.d", desc: "Inicio de sesión en .muntru.me" },
       { href: ROUTES.settings, labelKey: "rec.l.settings.t", label: "Configuración de Cuenta", descKey: "rec.l.settings.d", desc: "Perfil y preferencias de piloto" },
-      { href: ROUTES.appVincular, labelKey: "rec.l.link.t", label: "Vincular App / Sync", descKey: "rec.l.link.d", desc: "Enlaza MMT Sync con tu perfil" },
       { href: ROUTES.emailPreferences, labelKey: "rec.l.email.t", label: "Preferencias de email", descKey: "rec.l.email.d", desc: "Control de notificaciones" },
       { href: ROUTES.legal, labelKey: "rec.l.legal.t", label: "Aviso Legal (LSSI-CE)", descKey: "rec.l.legal.d", desc: "Titularidad y marcas" },
       { href: ROUTES.privacy, labelKey: "rec.l.privacy.t", label: "Privacidad (RGPD)", descKey: "rec.l.privacy.d", desc: "Protección de datos y transparencia IA" },
@@ -108,17 +204,34 @@ const totalRoutes = indexRows.reduce((sum, group) => sum + group.count, 0);
 
 <Layout
   title="Directorio y Recursos · Muntrume Motorsport"
-  description="Mapa limpio y filtrable de todas las secciones, herramientas, guías, Discord, API y marco legal de Muntrume Motorsport."
+  description="Mapa guiado y filtrable por objetivo de todas las secciones, guías, setups, endurance, skins, app móvil, API y marco legal de Muntrume Motorsport."
   canonical="https://muntru.me/recursos/"
 >
   <section class="rec-page">
     <div class="r-wrap rec-wrap">
       <header class="rec-head">
-        <span class="rec-kicker" data-i18n="rec.kicker">Índice del sitio · {totalRoutes} rutas</span>
+        <span class="rec-kicker" data-i18n="rec.kicker">Mapa guiado · {totalRoutes} rutas</span>
         <h1 data-i18n="rec.title" class="rec-title">Directorio y Recursos</h1>
         <p data-i18n="rec.lead" class="rec-lead">
-          Acceso directo y filtrable a competición, herramientas, escudería, documentación y legal.
+          Sigue la ruta rápida en 4 pasos o filtra directamente por objetivo: empezar, guías, setups, endurance, skins, app móvil o API.
         </p>
+
+        <!-- Guided 4-Step Quick-Start Flow -->
+        <div class="rec-steps" aria-label="Ruta guiada de inicio">
+          {guidedSteps.map((s) => (
+            <article class="rec-step">
+              <div class="rec-step__top">
+                <span class="rec-step__num">{s.step}</span>
+                <h2 class="rec-step__title" data-i18n={s.titleKey}>{s.title}</h2>
+              </div>
+              <p class="rec-step__desc" data-i18n={s.descKey}>{s.desc}</p>
+              <div class="rec-step__actions">
+                <a href={s.href} class="rec-step__cta" data-i18n={s.ctaKey}>{s.cta}</a>
+                <a href={s.secondaryHref} class="rec-step__sec" data-i18n={s.secondaryKey}>{s.secondary}</a>
+              </div>
+            </article>
+          ))}
+        </div>
 
         <div class="rec-controls">
           <label class="rec-search">
@@ -159,7 +272,12 @@ const totalRoutes = indexRows.reduce((sum, group) => sum + group.count, 0);
               {row.links.map((item) => (
                 <li data-rec-q={`${item.label} ${item.desc} ${item.href}`.toLowerCase()}>
                   <a href={item.href} class="rec-entry">
-                    <span class="rec-entry__label" data-i18n={item.labelKey}>{item.label}</span>
+                    <span class="rec-entry__left">
+                      <span class="rec-entry__dot" aria-hidden="true">
+                        <Fragment set:html={ICONS.start} />
+                      </span>
+                      <span class="rec-entry__label" data-i18n={item.labelKey}>{item.label}</span>
+                    </span>
                     <span class="rec-entry__desc" data-i18n={item.descKey}>{item.desc}</span>
                   </a>
                 </li>
@@ -243,17 +361,49 @@ const totalRoutes = indexRows.reduce((sum, group) => sum + group.count, 0);
 
   <style>
     .rec-page { padding: clamp(92px, 10vw, 120px) 0 76px; min-height: calc(100vh - 180px); }
-    .rec-wrap { max-width: 980px; display: grid; gap: 28px; }
-    .rec-head { display: grid; gap: 10px; }
+    .rec-wrap { max-width: 1020px; display: grid; gap: 28px; }
+    .rec-head { display: grid; gap: 14px; }
     .rec-kicker { font: 700 11px/1.2 var(--r-mono, ui-monospace, monospace); letter-spacing: 0.09em; text-transform: uppercase; color: var(--r-accent, #10b981); }
     .rec-title { margin: 0; font-size: clamp(26px, 4vw, 38px); font-weight: 800; letter-spacing: -0.025em; color: var(--r-text); }
-    .rec-lead { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--r-muted); max-width: 60ch; }
+    .rec-lead { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--r-muted); max-width: 66ch; }
+
+    .rec-steps {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 4px;
+    }
+    .rec-step {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--r-line);
+      background: var(--r-surface);
+    }
+    .rec-step__top { display: flex; align-items: center; gap: 8px; }
+    .rec-step__num {
+      font: 800 11px/1 var(--r-mono, ui-monospace, monospace);
+      color: var(--r-accent, #10b981);
+      padding: 4px 6px;
+      border-radius: 6px;
+      border: 1px solid color-mix(in srgb, var(--r-accent, #10b981) 35%, transparent);
+    }
+    .rec-step__title { margin: 0; font-size: 13.5px; font-weight: 800; color: var(--r-text); }
+    .rec-step__desc { margin: 0; font-size: 12px; line-height: 1.45; color: var(--r-muted); }
+    .rec-step__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 4px; }
+    .rec-step__cta { font-size: 12px; font-weight: 700; color: var(--r-accent, #10b981); text-decoration: none; }
+    .rec-step__cta:hover { text-decoration: underline; }
+    .rec-step__sec { font-size: 11.5px; color: var(--r-muted); text-decoration: none; }
+    .rec-step__sec:hover { color: var(--r-text); text-decoration: underline; }
 
     .rec-controls { display: grid; gap: 12px; margin-top: 6px; }
     .rec-search {
       display: flex; align-items: center; gap: 8px; max-width: 460px;
       padding: 0 12px; height: 40px; border-radius: 10px;
-      border: 1px solid var(--r-line); background: var(--r-surface); color: var(--r-muted);
+      border: 1px solid var(--r-line); background: transparent; color: var(--r-muted);
     }
     .rec-search:focus-within { border-color: var(--r-accent, #10b981); }
     .rec-search input {
@@ -267,10 +417,10 @@ const totalRoutes = indexRows.reduce((sum, group) => sum + group.count, 0);
     .rec-filters { display: flex; flex-wrap: wrap; gap: 8px; }
     .rec-pill {
       padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
-      border: 1px solid var(--r-line); background: transparent; color: var(--r-muted);
+      border: 1px solid transparent; background: transparent; color: var(--r-muted);
       cursor: pointer; transition: border-color 0.14s ease, color 0.14s ease;
     }
-    .rec-pill:hover { border-color: var(--r-accent, #10b981); color: var(--r-text); }
+    .rec-pill:hover { border-color: var(--r-line); color: var(--r-text); }
     .rec-pill.is-active {
       background: var(--r-accent, #10b981); border-color: var(--r-accent, #10b981);
       color: var(--r-accent-ink, #04120c);
@@ -280,7 +430,7 @@ const totalRoutes = indexRows.reduce((sum, group) => sum + group.count, 0);
     .rec-row { display: grid; gap: 12px; padding: 22px 0; border-bottom: 1px solid var(--r-line); }
     .rec-row__head { display: flex; align-items: center; gap: 12px; }
     .rec-row__num { font: 700 11.5px/1 var(--r-mono, ui-monospace, monospace); color: var(--r-accent, #10b981); }
-    .rec-row__icon { color: var(--r-muted); display: inline-flex; }
+    .rec-row__icon { color: var(--r-accent, #10b981); display: inline-flex; }
     .rec-row__copy { flex: 1; min-width: 0; }
     .rec-row__copy h2 { margin: 0; font-size: 16px; font-weight: 800; color: var(--r-text); }
     .rec-row__copy p { margin: 2px 0 0; font-size: 12.5px; color: var(--r-muted); }
@@ -289,11 +439,14 @@ const totalRoutes = indexRows.reduce((sum, group) => sum + group.count, 0);
     .rec-entries { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
     .rec-entries li[hidden] { display: none !important; }
     .rec-entry {
-      display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px;
       padding: 8px 10px; border-radius: 8px; text-decoration: none;
       transition: background-color 0.12s ease;
     }
     .rec-entry:hover { background: var(--r-surface); }
+    .rec-entry__left { display: inline-flex; align-items: center; gap: 8px; }
+    .rec-entry__dot { display: inline-flex; color: var(--r-muted); opacity: 0.7; }
+    .rec-entry:hover .rec-entry__dot { color: var(--r-accent, #10b981); opacity: 1; }
     .rec-entry__label { font-size: 13.5px; font-weight: 600; color: var(--r-text); }
     .rec-entry:hover .rec-entry__label { color: var(--r-accent, #10b981); }
     .rec-entry__desc { font-size: 12.5px; color: var(--r-muted); }
@@ -303,9 +456,8 @@ const totalRoutes = indexRows.reduce((sum, group) => sum + group.count, 0);
       border-top: 1px solid var(--r-line); color: var(--r-muted); font-size: 13.5px;
     }
     .rec-empty strong { color: var(--r-text); }
-    /* Minimal pass: search without a filled box. */
-    .rec-search { background: transparent; }
-    .rec-pill:not(.is-active) { border-color: transparent; }
-    .rec-pill:not(.is-active):hover { border-color: var(--r-line); }
+
+    @media (max-width: 900px) { .rec-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 540px) { .rec-steps { grid-template-columns: 1fr; } }
   </style>
 </Layout>
