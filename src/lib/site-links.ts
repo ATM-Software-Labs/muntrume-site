@@ -58,6 +58,7 @@ export const ROUTES = {
   paddock: "/paddock/",
   paddockActividad: "/paddock/actividad/",
   paddockMarca: "/paddock/marca/",
+  marca: "/marca/",
   paddockPass: "/paddock/pass/",
   paddockSala: "/paddock/sala/",
   pilotos: "/pilotos/",

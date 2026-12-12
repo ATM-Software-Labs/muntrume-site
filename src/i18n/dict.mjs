@@ -3528,4 +3528,13 @@ export const dict = {
   "builder.blockedRegional": { en: "This regional series is not marked as Fixed in the 2027 S1 schedule data (pending review). Generation is blocked until it is confirmed as Fixed." },
   "builder.blockedRequired": { en: "Select a confirmed Fixed series before generating a setup." },
   "builder.blockedCarMismatch": { en: "The selected car does not belong to the chosen confirmed Fixed series." },
+  // Brand Kit & Logos navigation links (ES / EN)
+  "ft.l.brandKit": { en: "Brand & Logos (Brand Kit)", ca: "Marca i Logos (Brand Kit)", fr: "Marque & Logos (Brand Kit)" },
+  "ft.l.overlayBrands": { en: "iRacing SVG Logos", ca: "Logos iRacing SVG", fr: "Logos iRacing SVG" },
+  "rec.l.marca.t": { en: "Brand & Brand Kit", ca: "Marca i Brand Kit", fr: "Marque & Brand Kit" },
+  "rec.l.marca.d": { en: "Heraldic crest, 12 official logos and SVG variants", ca: "Escut heràldic, 12 logos oficials i variants SVG", fr: "Blason héraldique, 12 logos officiels et variantes SVG" },
+  "rec.l.brands.t": { en: "iRacing SVG Logos Catalog", ca: "Catàleg Logos iRacing SVG", fr: "Catalogue Logos iRacing SVG" },
+  "rec.l.brands.d": { en: "Vector manufacturer emblems in Original, White and Black", ca: "Emblemes vectorials de fabricants en Original, Blanc i Negre", fr: "Emblèmes vectoriels des constructeurs en Original, Blanc et Noir" },
+  "meta.marca.title": { en: "Official Brand & Brand Kit | Muntrume Motorsport", ca: "Marca i Brand Kit Oficial | Muntrume Motorsport", fr: "Marque & Brand Kit Officiel | Muntrume Motorsport" },
+  "meta.marca.desc": { en: "Official visual identity, heraldic crest, 12 team logos, vector SVG variants, color palette and legal brand guidelines for Muntrume Motorsport™.", ca: "Identitat visual oficial, escut heràldic, 12 logos de l'equip, variants vectorials SVG, paleta cromàtica i normativa legal de marca de Muntrume Motorsport™.", fr: "Identité visuelle officielle, blason héraldique, 12 logos d'équipe, variantes vectorielles SVG, palette de couleurs et charte légale de Muntrume Motorsport™." },
 };
