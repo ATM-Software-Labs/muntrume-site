@@ -302,9 +302,9 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
               </select>
             </label>
             <span data-i18n="cal.k3r5wxb" id="calArchiveBadge" class="cal-archive-badge" hidden>Archivo · Temporada pasada</span>
-            <button data-i18n="cal.k1ctt6bd" type="button" class="cal-chip" id="btnFavFilter" aria-pressed="false">★ Favoritas</button>
+            <button type="button" class="cal-chip" id="btnFavFilter" aria-pressed="false"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><polygon points="12 2.6 14.9 8.6 21.5 9.5 16.7 14.1 17.9 20.7 12 17.6 6.1 20.7 7.3 14.1 2.5 9.5 9.1 8.6 12 2.6"/></svg> <span data-i18n="cal.k1ctt6bd">Favoritas</span></button>
             <button type="button" class="cal-chip is-on" id="btnPlannerToggle" aria-expanded="true"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.4a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L22 7H6"/></svg> Planificador &amp; Compras</button>
-            <button type="button" class="cal-chip" id="btnReset">↺ Reset</button>
+            <button type="button" class="cal-chip" id="btnReset"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><polyline points="3.5 3.5 3.5 8.5 8.5 8.5"/></svg> Reset</button>
           </div>
 
           <label class="cal-search">
@@ -440,7 +440,7 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
                     <option value="DIRT ROAD">Dirt Road</option>
                     <option data-i18n="p.w8q2dv" value="ALL">Todas las disciplinas</option>
                   </select>
-                  <button data-i18n="cal.k108n2lb" data-i18n-title="p.1o8qd4p" type="button" id="plannerResetOwnedBtn" hidden class="h-7 px-2 rounded-lg border border-[var(--r-line)] text-[10px] text-[var(--r-muted)] hover:text-rose-500 cursor-pointer" title="Restablecer circuitos marcados como 'Tengo'">↺ Reset Tengo</button>
+                  <button data-i18n-title="p.1o8qd4p" type="button" id="plannerResetOwnedBtn" hidden class="h-7 px-2 rounded-lg border border-[var(--r-line)] text-[10px] text-[var(--r-muted)] hover:text-rose-500 cursor-pointer" title="Restablecer circuitos marcados como 'Tengo'"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><polyline points="3.5 3.5 3.5 8.5 8.5 8.5"/></svg> <span data-i18n="cal.k108n2lb">Reset Tengo</span></button>
                 </div>
               </div>
               <div id="plannerRoiList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
@@ -459,7 +459,7 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
                     <option data-i18n="p.167e732" value="analyzed">Más analizado por comunidad</option>
                     <option data-i18n="p.1jugs7q" value="coverage">Mayor cobertura en 2027S1</option>
                   </select>
-                  <button data-i18n-title="p.dgioyu" type="button" id="plannerBopRefreshBtn" class="px-2 py-1 rounded-lg border border-[var(--r-line)] bg-[var(--r-bg)] hover:border-[var(--r-accent)] text-[10px] text-[var(--r-text)] cursor-pointer" title="Refrescar snapshot estático de r/iRacing (caché 4h)">↻ Refrescar BoP</button>
+                  <button data-i18n-title="p.dgioyu" type="button" id="plannerBopRefreshBtn" class="px-2 py-1 rounded-lg border border-[var(--r-line)] bg-[var(--r-bg)] hover:border-[var(--r-accent)] text-[10px] text-[var(--r-text)] cursor-pointer" title="Refrescar snapshot estático de r/iRacing (caché 4h)"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><polyline points="20.5 3.5 20.5 8.5 15.5 8.5"/></svg> <span>Refrescar BoP</span></button>
                 </div>
               </div>
               <div id="plannerBopMeta" class="text-[10px] font-mono text-[var(--r-muted)]">Cargando análisis BoP de r/iRacing (caché local 4h)...</div>
@@ -520,7 +520,7 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
                     <a href={cur?.href ?? "/garage/"} data-title-garage>{s.name}</a>
                   </h2>
                 </div>
-                <button data-i18n-title="p.7v21wb" type="button" class="cal-fav" data-fav-btn={s.id} aria-pressed="false" title="Guardar en favoritas">★</button>
+                <button data-i18n-title="p.7v21wb" type="button" class="cal-fav" data-fav-btn={s.id} aria-pressed="false" title="Guardar en favoritas"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-0.125em"><polygon points="12 2.6 14.9 8.6 21.5 9.5 16.7 14.1 17.9 20.7 12 17.6 6.1 20.7 7.3 14.1 2.5 9.5 9.1 8.6 12 2.6"/></svg></button>
               </header>
 
               <div class="cal-card__sub">
@@ -871,6 +871,84 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
   </style>
 
   <script is:inline>
+    // Runtime labels this page rewrites: resolved from src/i18n/dict.mjs (cal.dyn.* in the en/ca/fr JSON; Spanish below is the source).
+    // They deliberately carry no data-i18n attribute: the i18n observer would overwrite script-set text.
+    const CAL_DYN_ES = {
+      "cal.dyn.weekSeries": "{n} series esta semana",
+      "cal.dyn.playableOne": "{n} serie desbloqueada",
+      "cal.dyn.playableMany": "{n} series desbloqueadas",
+      "cal.dyn.weeksCovered": "{n}/12 semanas",
+      "cal.dyn.weeksMissing": "{n}/12 semanas (faltan {m} para 8/12)",
+      "cal.dyn.weeksOk": "{n}/12 semanas Participation Credits OK",
+      "cal.dyn.roiHistory": "Historial 2026 S3 + S4 · Special Events",
+      "cal.dyn.roiPriority": "Priorizando tus series 2027S1 + consenso r/iRacing ({scope})",
+      "cal.dyn.roiConsensus": "Consenso r/iRacing + 2027S1 + Special Events ({scope})",
+      "cal.dyn.scopeAll": "Todas las disciplinas",
+      "cal.dyn.bopLoading": "Cargando análisis BoP de r/iRacing (caché local 4h)...",
+      "cal.dyn.bopMeta": "r/iRacing BoP · Última sync: {ts} · {count} hilos analizados ({src} · 0 D1)",
+      "cal.dyn.bopCache": "caché local 4h",
+      "cal.dyn.bopUpdated": "actualizado",
+      "cal.dyn.bopRefresh": "Refrescar BoP",
+      "cal.dyn.showMoreInit": "Mostrar más series",
+      "cal.dyn.showMore": "Mostrar +6 series ({n} restantes)",
+      "cal.dyn.archiveTitle": "2026 Season 4",
+      "cal.dyn.archiveLoading": "Cargando archivo estático...",
+      "cal.dyn.archiveError": "No se pudo cargar el archivo estático.",
+      "cal.dyn.archiveMeta": "{n} series archivadas · solo lectura",
+    };
+    let calLang = "es";
+    const calDicts = {};
+    const calDynState = new Map();
+    function calText(key, vars) {
+      const d = calLang !== "es" ? calDicts[calLang] : undefined;
+      const en = calDicts.en;
+      let out = (d && typeof d[key] === "string" && d[key]) || (calLang !== "es" && en && typeof en[key] === "string" && en[key]) || CAL_DYN_ES[key] || key;
+      if (vars) for (const k of Object.keys(vars)) out = out.split("{" + k + "}").join(String(vars[k]));
+      return out;
+    }
+    function calPaint(id, st) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const vars = st.vars ? Object.assign({}, st.vars) : undefined;
+      if (st.cache !== undefined && vars) vars.src = calText(st.cache ? "cal.dyn.bopCache" : "cal.dyn.bopUpdated");
+      el.textContent = calText(st.key, vars);
+    }
+    function calSet(id, key, vars) {
+      const st = { key: key, vars: vars };
+      calDynState.set(id, st);
+      calPaint(id, st);
+    }
+    function calRefreshDyn() {
+      calDynState.forEach(function (st, id) { calPaint(id, st); });
+      const lbl = document.querySelector("#plannerBopRefreshBtn span");
+      if (lbl && lbl.textContent !== "...") lbl.textContent = calText("cal.dyn.bopRefresh");
+    }
+    async function calLoadDict(code) {
+      if (code === "es" || calDicts[code]) return;
+      try { const r = await fetch("/assets/i18n/" + code + ".json?v=t357"); if (r.ok) calDicts[code] = await r.json(); } catch (e) {}
+    }
+    function calApplyLang(code) {
+      const c = ["en", "ca", "fr"].includes(code) ? code : "es";
+      return Promise.all([calLoadDict("en"), calLoadDict(c)]).then(function () { calLang = c; calRefreshDyn(); });
+    }
+    document.addEventListener("muntru:i18n", function (ev) { calApplyLang((ev.detail && ev.detail.lang) || "es"); });
+    (function () {
+      let code = "es";
+      try {
+        const q = new URLSearchParams(location.search).get("lang");
+        code = q || localStorage.getItem("muntrume_lang") || localStorage.getItem("mm_lang") || "es";
+      } catch (e) {}
+      if (code !== "es") calApplyLang(code);
+    })();
+    calDynState.set("plannerPlayableCount", { key: "cal.dyn.weekSeries", vars: { n: 0 } });
+    calDynState.set("plannerWeeksCovered", { key: "cal.dyn.weeksCovered", vars: { n: 0 } });
+    calDynState.set("plannerRoiMode", { key: "cal.dyn.roiHistory" });
+    calDynState.set("plannerBopMeta", { key: "cal.dyn.bopLoading" });
+    calDynState.set("calShowMoreBtn", { key: "cal.dyn.showMoreInit" });
+    calDynState.set("calArchiveTitle", { key: "cal.dyn.archiveTitle" });
+    calDynState.set("calArchiveMeta", { key: "cal.dyn.archiveLoading" });
+    window.__calDyn = { calText: calText, calSet: calSet, state: calDynState };
+
     (() => {
       const grid = document.getElementById("calGrid");
       if (!grid) return;
@@ -985,7 +1063,7 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
             : matching + (matching === 1 ? " serie" : " series");
         }
         if (loadMoreWrap) loadMoreWrap.hidden = remaining === 0;
-        if (showMoreBtn) showMoreBtn.textContent = `Mostrar +6 series (${remaining} restantes)`;
+        if (showMoreBtn) calSet("calShowMoreBtn", "cal.dyn.showMore", { n: remaining });
         if (emptyEl) emptyEl.hidden = matching > 0;
       }
 
@@ -1076,6 +1154,10 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
     import { COMMUNITY_TOP_CARS, isFreeBaseCar, type TrackHistoricalMeta } from "../data/iracing-track-roi";
     import { renderTrackFlagSvg } from "../lib/track-flags";
 
+    const calDyn = (): any => (window as any).__calDyn;
+    const calText = (k: string, v?: Record<string, string | number>): string => calDyn().calText(k, v);
+    const calSet = (id: string, k: string, v?: Record<string, string | number>): void => calDyn().calSet(id, k, v);
+    const calDynState = { set: (id: string, st: unknown): void => { calDyn().state.set(id, st); } };
     const panel = document.getElementById("calPlannerPanel");
     const toggleBtn = document.getElementById("btnPlannerToggle");
     const taxSelect = document.getElementById("plannerTaxSelect") as HTMLSelectElement | null;
@@ -1187,7 +1269,8 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
         if (!bopMetaEl) return;
         const ts = redditBop.lastSyncedAt ? new Date(redditBop.lastSyncedAt).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" }) : "—";
         const count = Number(redditBop.threadsAnalyzed || 0);
-        bopMetaEl.textContent = `r/iRacing BoP · Última sync: ${ts} · ${count} hilos analizados (${fromCache ? "caché local 4h" : "actualizado"} · 0 D1)`;
+        calDynState.set("plannerBopMeta", { key: "cal.dyn.bopMeta", vars: { ts, count }, cache: fromCache });
+        bopMetaEl.textContent = calText("cal.dyn.bopMeta", { ts, count, src: calText(fromCache ? "cal.dyn.bopCache" : "cal.dyn.bopUpdated") });
       }
 
       async function loadRedditBop(forceRefresh = false) {
@@ -1205,7 +1288,7 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
             }
           } catch {}
         }
-        if (bopRefreshBtn) bopRefreshBtn.textContent = "...";
+        if (bopRefreshBtn) { const lbl = bopRefreshBtn.querySelector("span"); if (lbl) lbl.textContent = "..."; else bopRefreshBtn.textContent = "..."; }
         try {
           const url = forceRefresh ? `/data/reddit-bop-2027s1.json?t=${Date.now()}` : "/data/reddit-bop-2027s1.json";
           const res = await fetch(url);
@@ -1217,7 +1300,7 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
             updateBopMetaLabel(false);
           }
         } catch {}
-        if (bopRefreshBtn) bopRefreshBtn.textContent = "↻ Refrescar BoP";
+        if (bopRefreshBtn) { const lbl = bopRefreshBtn.querySelector("span"); if (lbl) lbl.textContent = calText("cal.dyn.bopRefresh"); else bopRefreshBtn.textContent = calText("cal.dyn.bopRefresh"); }
         renderPlanner();
       }
 
@@ -1475,7 +1558,7 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
 
         const coveredCount = weekCoverage.filter(Boolean).length;
         if (weeksCoveredEl) {
-          weeksCoveredEl.textContent = `${coveredCount}/12 semanas ${coveredCount >= 8 ? "Participation Credits OK" : `(faltan ${8 - coveredCount} para 8/12)`}`;
+          calSet("plannerWeeksCovered", coveredCount >= 8 ? "cal.dyn.weeksOk" : "cal.dyn.weeksMissing", { n: coveredCount, m: 8 - coveredCount });
         }
         if (matrixEl) {
           matrixEl.innerHTML = weekCoverage
@@ -1554,9 +1637,8 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
 
         if (roiModeEl) {
           const scopeLabel = effectiveScope === "ROAD" ? "Road (Sports Car + Formula)" : effectiveScope === "ALL" ? "Todas las disciplinas" : effectiveScope;
-          roiModeEl.textContent = hasSelectedNeeds
-            ? `Priorizando tus series 2027S1 + consenso r/iRacing (${scopeLabel})`
-            : `Consenso r/iRacing + 2027S1 + Special Events (${scopeLabel})`;
+          const scopeTxt = scopeLabel === "Todas las disciplinas" ? calText("cal.dyn.scopeAll") : scopeLabel;
+          calSet("plannerRoiMode", hasSelectedNeeds ? "cal.dyn.roiPriority" : "cal.dyn.roiConsensus", { scope: scopeTxt });
         }
 
         if (roiListEl) {
@@ -1734,7 +1816,7 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
           }
         });
         if (playableCountEl) {
-          playableCountEl.textContent = `${playableSeries.length} ${playableSeries.length === 1 ? "serie desbloqueada" : "series desbloqueadas"}`;
+          calSet("plannerPlayableCount", playableSeries.length === 1 ? "cal.dyn.playableOne" : "cal.dyn.playableMany", { n: playableSeries.length });
         }
         if (playableListEl) {
           playableListEl.innerHTML = playableSeries.length === 0
@@ -1938,7 +2020,7 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
 
         const slice = filtered.slice(0, archiveLimit);
         if (countEl) countEl.textContent = `${filtered.length} series (archivo)`;
-        if (archiveMeta) archiveMeta.textContent = `${filtered.length} series archivadas · solo lectura`;
+        calSet("calArchiveMeta", "cal.dyn.archiveMeta", { n: filtered.length });
 
         if (!slice.length) {
           archiveGrid.innerHTML = `<p class="r-empty" style="grid-column:1/-1;">Ninguna serie archivada coincide con la búsqueda.</p>`;
@@ -2012,15 +2094,15 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
         }
 
         archiveLimit = 24;
-        if (archiveTitle) archiveTitle.textContent = "2026 Season 4";
+        calSet("calArchiveTitle", "cal.dyn.archiveTitle");
         if (!ARCHIVE_CACHE[seasonKey]) {
-          if (archiveMeta) archiveMeta.textContent = "Cargando archivo estático...";
+          calSet("calArchiveMeta", "cal.dyn.archiveLoading");
           try {
             const res = await fetch("/data/season_schedule_2026_s4.json");
             if (!res.ok) throw new Error("HTTP " + res.status);
             ARCHIVE_CACHE[seasonKey] = await res.json();
           } catch {
-            if (archiveMeta) archiveMeta.textContent = "No se pudo cargar el archivo estático.";
+            calSet("calArchiveMeta", "cal.dyn.archiveError");
             return;
           }
         }
