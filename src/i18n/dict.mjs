@@ -3619,4 +3619,8 @@ export const dict = {
   "ft.l.forum": { en: "Technical Forum" },
   "ft.l.login": { en: "Driver Login" },
   "ft.l.settings": { en: "Account Settings" },
+  // /recursos/ interactive discovery HUD (ES / EN)
+  "rec.q.kicker": { en: "Explorer Rank · Local", ca: "Rang d'Explorador · Local", fr: "Rang d'Explorateur · Local" },
+  "rec.q.next": { en: "Next recommended stop", ca: "Següent parada recomanada", fr: "Prochaine étape recommandée" },
+  "rec.q.reset": { en: "Reset", ca: "Reinicia", fr: "Réinitialiser" },
 };

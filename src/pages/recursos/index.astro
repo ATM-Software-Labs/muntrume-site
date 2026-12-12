@@ -7,6 +7,9 @@ const ico = (body: string) =>
 
 const ICONS = {
   start: ico(`<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>`),
+  check: ico(`<polyline points="20 6 9 17 4 12"/>`),
+  trophy: ico(`<path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3"/><path d="M17 6h3v2a3 3 0 0 1-3 3"/>`),
+  reset: ico(`<polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>`),
   book: ico(`<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>`),
   cal: ico(`<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17"/><path d="M8 3.5v4"/><path d="M16 3.5v4"/>`),
   clock: ico(`<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>`),
@@ -213,16 +216,47 @@ const totalRoutes = indexRows.reduce((sum, group) => sum + group.count, 0);
         <span class="rec-kicker" data-i18n="rec.kicker">Mapa guiado · {totalRoutes} rutas</span>
         <h1 data-i18n="rec.title" class="rec-title">Directorio y Recursos</h1>
         <p data-i18n="rec.lead" class="rec-lead">
-          Sigue la ruta rápida en 4 pasos o filtra directamente por objetivo: empezar, guías, setups, endurance, skins, app móvil o API.
+          Explora todo el ecosistema de Muntrume paso a paso: cada página o herramienta que visitas se marca automáticamente en tu progreso local.
         </p>
+
+        <!-- Interactive Ecosystem Discovery HUD (100% localStorage, 0 D1) -->
+        <section class="rec-quest" id="recQuestHud" aria-label="Progreso de exploración del ecosistema">
+          <div class="rec-quest__top">
+            <div class="rec-quest__rank">
+              <span class="rec-quest__trophy" aria-hidden="true"><Fragment set:html={ICONS.trophy} /></span>
+              <div>
+                <span class="rec-quest__kicker" data-i18n="rec.q.kicker">Rango de Explorador · Local</span>
+                <div class="rec-quest__rank-row">
+                  <strong id="recRankName" class="rec-quest__rank-name">Rookie</strong>
+                  <span id="recProgressText" class="rec-quest__count">0/{totalRoutes} · 0%</span>
+                </div>
+              </div>
+            </div>
+            <div class="rec-quest__next">
+              <span class="rec-quest__next-lbl" data-i18n="rec.q.next">Siguiente parada recomendada</span>
+              <a id="recNextLink" href={ROUTES.join} class="rec-quest__next-btn">
+                <span id="recNextLabel">Únete al equipo</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+            <button type="button" id="recResetBtn" class="rec-quest__reset" data-i18n-title="rec.q.reset" title="Reiniciar progreso">
+              <Fragment set:html={ICONS.reset} />
+              <span data-i18n="rec.q.reset">Reiniciar</span>
+            </button>
+          </div>
+          <div class="rec-quest__bar" role="progressbar" aria-valuemin="0" aria-valuemax={totalRoutes} aria-valuenow="0" id="recProgressBarWrap">
+            <div class="rec-quest__fill" id="recProgressFill" style="width:0%"></div>
+          </div>
+        </section>
 
         <!-- Guided 4-Step Quick-Start Flow -->
         <div class="rec-steps" aria-label="Ruta guiada de inicio">
           {guidedSteps.map((s) => (
-            <article class="rec-step">
+            <article class="rec-step" data-step-href={s.href}>
               <div class="rec-step__top">
                 <span class="rec-step__num">{s.step}</span>
                 <h2 class="rec-step__title" data-i18n={s.titleKey}>{s.title}</h2>
+                <span class="rec-step__check" aria-hidden="true" hidden><Fragment set:html={ICONS.check} /></span>
               </div>
               <p class="rec-step__desc" data-i18n={s.descKey}>{s.desc}</p>
               <div class="rec-step__actions">
@@ -266,15 +300,18 @@ const totalRoutes = indexRows.reduce((sum, group) => sum + group.count, 0);
                 <h2 data-i18n={row.titleKey}>{row.title}</h2>
                 <p data-i18n={row.descKey}>{row.desc}</p>
               </div>
-              <span class="rec-row__count">{row.count}</span>
+              <span class="rec-row__count" data-group-count={row.id}>0/{row.count}</span>
             </div>
             <ul class="rec-entries">
               {row.links.map((item) => (
-                <li data-rec-q={`${item.label} ${item.desc} ${item.href}`.toLowerCase()}>
+                <li data-rec-q={`${item.label} ${item.desc} ${item.href}`.toLowerCase()} data-rec-route={item.href}>
                   <a href={item.href} class="rec-entry">
                     <span class="rec-entry__left">
                       <span class="rec-entry__dot" aria-hidden="true">
                         <Fragment set:html={ICONS.start} />
+                      </span>
+                      <span class="rec-entry__check" aria-hidden="true" hidden>
+                        <Fragment set:html={ICONS.check} />
                       </span>
                       <span class="rec-entry__label" data-i18n={item.labelKey}>{item.label}</span>
                     </span>
@@ -356,6 +393,152 @@ const totalRoutes = indexRows.reduce((sum, group) => sum + group.count, 0);
       }
       window.addEventListener("hashchange", fromHash);
       fromHash();
+
+      // Interactive Discovery Progress & Rank HUD (100% localStorage, 0 D1)
+      var TRACK_KEY = "mmt_eco_visited_v1";
+      var RECOMMENDED_ORDER = [
+        "/join/",
+        "/discord/",
+        "/docs/",
+        "/calendar/",
+        "/garage/",
+        "/endurance/",
+        "https://skins.muntru.me/",
+        "/app/",
+        "/app/mobile/",
+        "/paddock/marca/",
+        "/api/"
+      ];
+      var RANKS = [
+        { min: 100, es: "Pro/WC · Maestro MMT", en: "Pro/WC · MMT Master" },
+        { min: 85, es: "Licencia A · Pro Resistencia", en: "Class A · Endurance Pro" },
+        { min: 60, es: "Licencia B · Estratega", en: "Class B · Race Strategist" },
+        { min: 35, es: "Licencia C · Ingeniero de Box", en: "Class C · Pit Engineer" },
+        { min: 15, es: "Licencia D · Explorador", en: "Class D · Track Scout" },
+        { min: 0, es: "Rookie · Recién llegado", en: "Rookie · Newcomer" }
+      ];
+
+      function isEn() {
+        var l = (window.muntruI18n && window.muntruI18n.lang) || document.documentElement.lang || "es";
+        return String(l).toLowerCase().indexOf("en") === 0;
+      }
+      function canon(href) {
+        if (window.__mmtEcoTracker && typeof window.__mmtEcoTracker.canon === "function") {
+          return window.__mmtEcoTracker.canon(href);
+        }
+        try {
+          var u = new URL(href, location.origin);
+          if (/^(skins|ai|docs|forum|support)\.muntru\.me$/i.test(u.hostname)) {
+            return "https://" + u.hostname.toLowerCase() + "/";
+          }
+          var p = (u.pathname || "/").replace(/\/+$/, "") + "/";
+          return p === "//" ? "/" : p;
+        } catch (e) {
+          return href;
+        }
+      }
+      function getVisitedSet() {
+        try {
+          var arr = JSON.parse(localStorage.getItem(TRACK_KEY) || "[]");
+          return new Set(Array.isArray(arr) ? arr : []);
+        } catch (e) {
+          return new Set();
+        }
+      }
+      function paintDiscovery() {
+        var visited = getVisitedSet();
+        var items = Array.prototype.slice.call(document.querySelectorAll("[data-rec-route]"));
+        var total = items.length;
+        var done = 0;
+        var routeToLabel = {};
+        var routeToHref = {};
+
+        items.forEach(function (li) {
+          var rawHref = li.getAttribute("data-rec-route") || "";
+          var key = canon(rawHref);
+          var hit = visited.has(key);
+          var lblEl = li.querySelector(".rec-entry__label");
+          if (key && lblEl) {
+            routeToLabel[key] = (lblEl.textContent || "").trim();
+            routeToHref[key] = rawHref;
+          }
+          li.classList.toggle("is-visited", hit);
+          var dot = li.querySelector(".rec-entry__dot");
+          var chk = li.querySelector(".rec-entry__check");
+          if (dot) dot.hidden = hit;
+          if (chk) chk.hidden = !hit;
+          if (hit) done++;
+        });
+
+        // Per-group counters
+        cards.forEach(function (card) {
+          var gid = card.getAttribute("data-rec-group");
+          var badge = gid ? card.querySelector('[data-group-count="' + gid + '"]') : null;
+          if (!badge) return;
+          var gItems = card.querySelectorAll("[data-rec-route]");
+          var gDone = card.querySelectorAll("[data-rec-route].is-visited").length;
+          badge.textContent = gDone + "/" + gItems.length;
+          badge.classList.toggle("is-complete", gItems.length > 0 && gDone === gItems.length);
+        });
+
+        // 4-step strip checkmarks
+        document.querySelectorAll("[data-step-href]").forEach(function (stepEl) {
+          var hit = visited.has(canon(stepEl.getAttribute("data-step-href") || ""));
+          stepEl.classList.toggle("is-visited", hit);
+          var chk = stepEl.querySelector(".rec-step__check");
+          if (chk) chk.hidden = !hit;
+        });
+
+        // Overall HUD progress + rank
+        var pct = total > 0 ? Math.round((done / total) * 100) : 0;
+        var rank = RANKS[RANKS.length - 1];
+        for (var i = 0; i < RANKS.length; i++) {
+          if (pct >= RANKS[i].min) { rank = RANKS[i]; break; }
+        }
+        var rankEl = document.getElementById("recRankName");
+        var txtEl = document.getElementById("recProgressText");
+        var fillEl = document.getElementById("recProgressFill");
+        var barEl = document.getElementById("recProgressBarWrap");
+        if (rankEl) rankEl.textContent = isEn() ? rank.en : rank.es;
+        if (txtEl) txtEl.textContent = done + "/" + total + " · " + pct + "%";
+        if (fillEl) fillEl.style.width = pct + "%";
+        if (barEl) barEl.setAttribute("aria-valuenow", String(done));
+
+        // Next recommended unvisited stop
+        var nextKey = "";
+        for (var j = 0; j < RECOMMENDED_ORDER.length; j++) {
+          var rk = canon(RECOMMENDED_ORDER[j]);
+          if (routeToHref[rk] && !visited.has(rk)) { nextKey = rk; break; }
+        }
+        if (!nextKey) {
+          var allKeys = Object.keys(routeToHref);
+          for (var k = 0; k < allKeys.length; k++) {
+            if (!visited.has(allKeys[k])) { nextKey = allKeys[k]; break; }
+          }
+        }
+        var nextLink = document.getElementById("recNextLink");
+        var nextLabel = document.getElementById("recNextLabel");
+        if (nextLink && nextLabel) {
+          if (nextKey) {
+            nextLink.setAttribute("href", routeToHref[nextKey]);
+            nextLabel.textContent = routeToLabel[nextKey] || nextKey;
+          } else {
+            nextLink.setAttribute("href", "/paddock/marca/");
+            nextLabel.textContent = isEn() ? "All discovered!" : "¡Todo descubierto!";
+          }
+        }
+      }
+
+      var resetBtn = document.getElementById("recResetBtn");
+      if (resetBtn) {
+        resetBtn.addEventListener("click", function () {
+          try { localStorage.removeItem(TRACK_KEY); } catch (e) {}
+          paintDiscovery();
+        });
+      }
+      paintDiscovery();
+      document.addEventListener("muntru:i18n", paintDiscovery);
+      window.addEventListener("storage", function (e) { if (e.key === TRACK_KEY) paintDiscovery(); });
     })();
   </script>
 
@@ -366,6 +549,96 @@ const totalRoutes = indexRows.reduce((sum, group) => sum + group.count, 0);
     .rec-kicker { font: 700 11px/1.2 var(--r-mono, ui-monospace, monospace); letter-spacing: 0.09em; text-transform: uppercase; color: var(--r-accent, #10b981); }
     .rec-title { margin: 0; font-size: clamp(26px, 4vw, 38px); font-weight: 800; letter-spacing: -0.025em; color: var(--r-text); }
     .rec-lead { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--r-muted); max-width: 66ch; }
+
+    .rec-quest {
+      display: grid;
+      gap: 12px;
+      padding: 16px 18px;
+      border-radius: 14px;
+      border: 1px solid var(--r-line);
+      background: var(--r-surface);
+    }
+    .rec-quest__top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 18px;
+    }
+    .rec-quest__rank { display: flex; align-items: center; gap: 11px; }
+    .rec-quest__trophy {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--r-accent, #10b981) 14%, transparent);
+      color: var(--r-accent, #10b981);
+      border: 1px solid color-mix(in srgb, var(--r-accent, #10b981) 30%, transparent);
+    }
+    .rec-quest__kicker {
+      display: block;
+      font: 700 10px/1.2 var(--r-mono, ui-monospace, monospace);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--r-muted);
+    }
+    .rec-quest__rank-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin-top: 2px; }
+    .rec-quest__rank-name { font-size: 14.5px; font-weight: 800; color: var(--r-text); }
+    .rec-quest__count {
+      font: 700 12px/1 var(--r-mono, ui-monospace, monospace);
+      color: var(--r-accent, #10b981);
+    }
+    .rec-quest__next { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .rec-quest__next-lbl { font-size: 11.5px; color: var(--r-muted); }
+    .rec-quest__next-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--r-accent, #10b981);
+      color: var(--r-accent-ink, #04120c);
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: opacity 0.14s ease;
+    }
+    .rec-quest__next-btn:hover { opacity: 0.9; }
+    .rec-quest__reset {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--r-line);
+      background: transparent;
+      color: var(--r-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.14s ease, color 0.14s ease;
+    }
+    .rec-quest__reset:hover { border-color: var(--r-accent, #10b981); color: var(--r-text); }
+    .rec-quest__bar {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--r-line);
+      overflow: hidden;
+    }
+    .rec-quest__fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #10b981, #00e5ff);
+      transition: width 0.25s ease;
+    }
+    .rec-step.is-visited { border-color: color-mix(in srgb, var(--r-accent, #10b981) 45%, var(--r-line)); }
+    .rec-step__check { margin-left: auto; display: inline-flex; color: var(--r-accent, #10b981); }
+    .rec-row__count.is-complete { color: var(--r-accent, #10b981); }
+    .rec-entry__check { display: inline-flex; color: var(--r-accent, #10b981); }
+    li.is-visited .rec-entry__label { color: var(--r-accent, #10b981); }
 
     .rec-steps {
       display: grid;

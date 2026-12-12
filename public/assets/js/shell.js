@@ -656,4 +656,67 @@ if (!window.__mmtCopyEmailBound) {
     setTimeout(function () { btn.textContent = orig; }, 1800);
   });
 }
+
+// Global 100% client-side Muntrume Ecosystem discovery tracker (localStorage, 0 D1 reads)
+if (!window.__mmtEcoTrackerBound) {
+  window.__mmtEcoTrackerBound = true;
+  (function () {
+    var KEY = "mmt_eco_visited_v1";
+    function canonRoute(rawHref) {
+      try {
+        var u = new URL(rawHref, location.origin);
+        var host = (u.hostname || "").toLowerCase();
+        var path = (u.pathname || "/").replace(/\/+$/, "") + "/";
+        if (path === "//") path = "/";
+        if (/^(skins|ai|docs|forum|support)\.muntru\.me$/.test(host)) {
+          return "https://" + host + "/";
+        }
+        if (/^(www\.|eu\.)?muntru\.me$/.test(host) || host === "localhost" || host === "127.0.0.1") {
+          if (path === "/marca/") return "/paddock/marca/";
+          if (path === "/montador/") return "/setup-builder/";
+          if (path === "/directorio/") return "/recursos/";
+          if (path.indexOf("/docs/en/") === 0) return "/docs/en/";
+          if (path.indexOf("/docs/") === 0) return "/docs/";
+          if (path.indexOf("/ai-docs/") === 0) return "/ai-docs/";
+          if (path.indexOf("/discord/") === 0) return "/discord/";
+          if (path.indexOf("/noticias/") === 0 || path.indexOf("/news/") === 0) return "/noticias/";
+          if (path.indexOf("/logros/") === 0) return "/logros/";
+          if (path.indexOf("/tracks/") === 0) return "/tracks/";
+          if (path.indexOf("/series/") === 0) return "/series/";
+          if (path.indexOf("/wallpapers/") === 0) return "/wallpapers/";
+          if (path.indexOf("/setups/") === 0) return "/setups/";
+          if (path.indexOf("/pilotos/") === 0 || path.indexOf("/driver/") === 0 || path.indexOf("/d/") === 0) return "/pilotos/";
+          if (path.indexOf("/calendar/special-events/") === 0) return "/calendar/special-events/";
+          return path;
+        }
+        return "";
+      } catch (e) {
+        return "";
+      }
+    }
+    function markVisited(rawHref) {
+      var id = canonRoute(rawHref);
+      if (!id) return;
+      try {
+        var arr = JSON.parse(localStorage.getItem(KEY) || "[]");
+        if (!Array.isArray(arr)) arr = [];
+        if (arr.indexOf(id) === -1) {
+          arr.push(id);
+          localStorage.setItem(KEY, JSON.stringify(arr));
+        }
+      } catch (e) {}
+    }
+    markVisited(location.href);
+    document.addEventListener("click", function (ev) {
+      var a = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null;
+      if (!a) return;
+      var href = a.getAttribute("href") || "";
+      if (!href || href.charAt(0) === "#" || href.indexOf("mailto:") === 0) return;
+      if (/^https?:\/\/(skins|ai|docs|forum|support)\.muntru\.me/i.test(href)) {
+        markVisited(href);
+      }
+    }, true);
+    window.__mmtEcoTracker = { key: KEY, canon: canonRoute, mark: markVisited };
+  })();
+}
 } catch (e) {}
