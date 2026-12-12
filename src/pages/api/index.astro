@@ -1,62 +1,68 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import { ROUTES, EXTERNAL } from "../../lib/site-links";
+import { buildSetupRoutePairs, getProgrammaticSetupCars } from "../../lib/setups-seo";
+import { getWallpaperCatalog } from "../../lib/wallpaper-catalog";
+import discordData from "../../data/discord-channels.json";
+import { API_ENDPOINTS, API_PAGES, API_TEMPLATES } from "../../lib/api-catalog";
 
 const title = "API · api.muntru.me · Muntrume Motorsport";
 const description =
   "Estado del servicio y endpoints públicos JSON de Muntrume Motorsport (0 lecturas D1, caché Edge y documentación).";
 const canonical = "https://api.muntru.me/";
 
-const endpoints = [
-  {
-    method: "GET",
-    path: "/api/resources/index.json",
-    labelKey: "api.ep.resources.t",
-    label: "Directorio de recursos",
-    descKey: "api.ep.resources.d",
-    desc: "Índice estático de todas las rutas, herramientas y categorías de muntru.me.",
-  },
-  {
-    method: "GET",
-    path: "/api/setups/index.json",
-    labelKey: "api.ep.setups.t",
-    label: "Catálogo de setups (.sto)",
-    descKey: "api.ep.setups.d",
-    desc: "Listado público de coches, circuitos y enlaces directos de setups.",
-  },
-  {
-    method: "GET",
-    path: "/api/skins/index.json",
-    labelKey: "api.ep.skins.t",
-    label: "Catálogo de skins",
-    descKey: "api.ep.skins.d",
-    desc: "Diseños oficiales, categorías y metadatos de Skins Studio.",
-  },
-  {
-    method: "GET",
-    path: "/api/wallpapers/index.json",
-    labelKey: "api.ep.wallpapers.t",
-    label: "Wallpapers 4K",
-    descKey: "api.ep.wallpapers.d",
-    desc: "Galería de fondos 16:9 y 9:16 por serie y temporada.",
-  },
-  {
-    method: "GET",
-    path: "/api/discord/index.json",
-    labelKey: "api.ep.discord.t",
-    label: "Estructura de Discord",
-    descKey: "api.ep.discord.d",
-    desc: "Las 4 categorías y 15 canales del servidor con guías y normativa.",
-  },
-  {
-    method: "GET",
-    path: "https://api.muntru.me/api/health",
-    labelKey: "api.ep.health.t",
-    label: "Healthcheck del Worker",
-    descKey: "api.ep.health.d",
-    desc: "Comprobación ligera de disponibilidad del nodo Edge api.muntru.me.",
-  },
-];
+// Build-time counts (static data already in the repo; 0 D1).
+const wallpapers = await getWallpaperCatalog();
+const counts: Record<string, number | undefined> = {
+  setups: buildSetupRoutePairs().length,
+  skins: getProgrammaticSetupCars().length,
+  wallpapers: wallpapers.items.length,
+  discord: discordData.channels.length,
+};
+
+// Fallback text in Spanish (the source language); other languages come from dict.mjs via data-i18n.
+const ES: Record<string, string> = {
+  "api.ep.index.t": "Índice de la API",
+  "api.ep.index.d": "Descriptor del servicio: todos los endpoints, rutas por elemento y páginas relacionadas, en ES y EN.",
+  "api.ep.resources.t": "Directorio de recursos",
+  "api.ep.resources.d": "Índice estático de todas las rutas, herramientas y categorías de muntru.me.",
+  "api.ep.setups.t": "Catálogo de setups (.sto)",
+  "api.ep.setups.d": "Listado público de coches, circuitos y enlaces directos de setups.",
+  "api.ep.skins.t": "Catálogo de skins",
+  "api.ep.skins.d": "Diseños oficiales, categorías y metadatos de Skins Studio.",
+  "api.ep.wallpapers.t": "Wallpapers 4K",
+  "api.ep.wallpapers.d": "Galería de fondos 16:9 y 9:16 por serie y temporada.",
+  "api.ep.discord.t": "Estructura de Discord",
+  "api.ep.discord.d": "Las 4 categorías y 15 canales del servidor con guías y normativa.",
+  "api.ep.calendar.t": "Calendario y temporadas",
+  "api.ep.calendar.d": "Temporada activa, archivo de la anterior y eventos especiales con sus fechas.",
+  "api.tpl.setup.t": "Setup por coche y circuito",
+  "api.tpl.setup.d": "Ficha pública de un setup concreto.",
+  "api.tpl.skin.t": "Skin por coche",
+  "api.tpl.skin.d": "Metadatos de un coche en Skins Studio.",
+  "api.tpl.wallpaper.t": "Wallpaper por id",
+  "api.tpl.wallpaper.d": "Un fondo con sus formatos y enlaces.",
+  "api.tpl.discord.t": "Canal de Discord",
+  "api.tpl.discord.d": "Descripción y normas de un canal.",
+  "api.pg.docs.t": "Documentación",
+  "api.pg.docs.d": "Megaguía del piloto, paso a paso.",
+  "api.pg.endurance.t": "Endurance",
+  "api.pg.endurance.d": "Estrategia, paradas y combustible de resistencia.",
+  "api.pg.calendar.t": "Calendario",
+  "api.pg.calendar.d": "Series por semana, coches y eventos especiales.",
+  "api.pg.recursos.t": "Recursos",
+  "api.pg.recursos.d": "Directorio filtrable de todo el sitio.",
+};
+const es = (k: string) => ES[k] ?? k;
+
+const ICONS: Record<string, string> = {
+  docs: '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/>',
+  endurance: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/>',
+  calendar: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  recursos: '<rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/>',
+};
+
+const HEALTH = "https://api.muntru.me/api/health";
 ---
 
 <Layout title={title} description={description} canonical={canonical}>
@@ -65,9 +71,11 @@ const endpoints = [
       <header class="ap-head">
         <div class="ap-head-top">
           <span class="ap-kicker">API.MUNTRU.ME · EDGE JSON</span>
-          <span id="apStatusPill" class="ap-pill is-online" aria-live="polite">
+          <span id="apStatusPill" class="ap-pill is-online" role="status" aria-live="polite">
             <span class="ap-dot" aria-hidden="true"></span>
-            <span id="apStatusText" data-i18n="api.status.checking">Comprobando estado…</span>
+            <span id="apStOnline" data-i18n="api.status.online">API Online</span>
+            <span id="apStEdge" data-i18n="api.status.edge" hidden>API Edge Online</span>
+            <span id="apStOff" data-i18n="api.status.offline" hidden>Sin conexión</span>
           </span>
         </div>
         <h1 class="ap-title" data-i18n="api.title">API de Muntrume Motorsport</h1>
@@ -93,40 +101,105 @@ const endpoints = [
         </div>
         <div class="ap-stat" role="listitem">
           <span data-i18n="api.stat.nodes.k">Nodos activos</span>
-          <strong>Global · EU (eu-north-1)</strong>
+          <strong data-i18n="api.stat.nodes.v">Global · EU</strong>
         </div>
       </div>
 
       <section class="ap-section" aria-labelledby="apEpTitle">
-        <h2 id="apEpTitle" class="ap-h2" data-i18n="api.ep.heading">Endpoints públicos disponibles</h2>
+        <h2 id="apEpTitle" class="ap-h2" data-i18n="api.sec.catalog">Catálogos JSON</h2>
         <ul class="ap-list">
-          {endpoints.map((ep) => (
+          {API_ENDPOINTS.map((ep) => (
             <li class="ap-row">
               <div class="ap-row-main">
-                <span class="ap-method">{ep.method}</span>
-                <a
-                  href={ep.path}
-                  class="ap-path"
-                  target={ep.path.startsWith("http") ? "_blank" : undefined}
-                  rel={ep.path.startsWith("http") ? "noopener noreferrer" : undefined}
-                >
-                  {ep.path}
-                </a>
+                <span class="ap-method">GET</span>
+                <a href={ep.path} class="ap-path">{ep.path}</a>
+                {counts[ep.id] != null && (
+                  <span class="ap-count"><b>{counts[ep.id]}</b> <span data-i18n="api.unit.items">elementos</span></span>
+                )}
+                <span class="ap-acts">
+                  <button type="button" class="ap-act" data-copy={ep.path} aria-label={es("api.act.copy")}>
+                    <span data-i18n="api.act.copy">Copiar</span><span data-i18n="api.act.copied" hidden>Copiado</span>
+                  </button>
+                  <a class="ap-act" href={ep.path} data-i18n="api.act.open">Abrir</a>
+                </span>
               </div>
               <div class="ap-row-desc">
-                <strong data-i18n={ep.labelKey}>{ep.label}</strong>
-                <span data-i18n={ep.descKey}>{ep.desc}</span>
+                <strong data-i18n={ep.tKey}>{es(ep.tKey)}</strong>
+                <span data-i18n={ep.dKey}>{es(ep.dKey)}</span>
               </div>
             </li>
           ))}
         </ul>
+      </section>
+
+      <section class="ap-section" aria-labelledby="apTplTitle">
+        <h2 id="apTplTitle" class="ap-h2" data-i18n="api.sec.templates">Rutas por elemento</h2>
+        <ul class="ap-list">
+          {API_TEMPLATES.map((t) => (
+            <li class="ap-row">
+              <div class="ap-row-main">
+                <span class="ap-method">GET</span>
+                <code class="ap-path ap-path--tpl">{t.path}</code>
+              </div>
+              <div class="ap-row-desc">
+                <strong data-i18n={t.tKey}>{es(t.tKey)}</strong>
+                <span data-i18n={t.dKey}>{es(t.dKey)}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="ap-section" aria-labelledby="apSvcTitle">
+        <h2 id="apSvcTitle" class="ap-h2" data-i18n="api.sec.service">Servicio</h2>
+        <ul class="ap-list">
+          <li class="ap-row">
+            <div class="ap-row-main">
+              <span class="ap-method">GET</span>
+              <a href={HEALTH} class="ap-path" target="_blank" rel="noopener noreferrer">{HEALTH}</a>
+              <span class="ap-acts">
+                <button type="button" class="ap-act" data-copy={HEALTH} aria-label={es("api.act.copy")}>
+                  <span data-i18n="api.act.copy">Copiar</span><span data-i18n="api.act.copied" hidden>Copiado</span>
+                </button>
+                <a class="ap-act" href={HEALTH} target="_blank" rel="noopener noreferrer" data-i18n="api.act.open">Abrir</a>
+              </span>
+            </div>
+            <div class="ap-row-desc">
+              <strong data-i18n="api.ep.health.t">Healthcheck del Worker</strong>
+              <span data-i18n="api.ep.health.d">Comprobación ligera de disponibilidad del nodo Edge api.muntru.me.</span>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <section class="ap-section" aria-labelledby="apPgTitle">
+        <h2 id="apPgTitle" class="ap-h2" data-i18n="api.sec.pages">Recursos y documentación</h2>
+        <ul class="ap-pages">
+          {API_PAGES.map((p) => (
+            <li>
+              <a class="ap-page-link" href={p.href}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS[p.id]} />
+                <span class="ap-page-txt">
+                  <strong data-i18n={p.tKey}>{es(p.tKey)}</strong>
+                  <span data-i18n={p.dKey}>{es(p.dKey)}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="ap-section" aria-labelledby="apUseTitle">
+        <h2 id="apUseTitle" class="ap-h2" data-i18n="api.sec.usage">Ejemplo de uso</h2>
+        <pre class="ap-code"><code>curl -s https://muntru.me/api/index.json</code></pre>
+        <p class="ap-note" data-i18n="api.usage.note">Todo es estático y de solo lectura: sin claves, sin cuentas y sin consultas a la base de datos.</p>
       </section>
     </div>
   </section>
 
   <style>
     .ap-page { padding: clamp(92px, 10vw, 120px) 0 76px; min-height: calc(100vh - 180px); }
-    .ap-wrap { max-width: 920px; display: grid; gap: 32px; }
+    .ap-wrap { max-width: 920px; display: grid; gap: 36px; }
     .ap-head { display: grid; gap: 12px; }
     .ap-head-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
     .ap-kicker { font: 700 11px/1.2 var(--r-mono, ui-monospace, monospace); letter-spacing: 0.09em; color: var(--r-accent, #10b981); }
@@ -154,35 +227,58 @@ const endpoints = [
     .ap-section { display: grid; gap: 14px; }
     .ap-h2 { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--r-muted); font-family: var(--r-mono, ui-monospace, monospace); }
     .ap-list { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--r-line); }
-    .ap-row {
-      display: grid; gap: 6px; padding: 14px 0; border-bottom: 1px solid var(--r-line);
-    }
+    .ap-row { display: grid; gap: 6px; padding: 14px 0; border-bottom: 1px solid var(--r-line); }
     .ap-row-main { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
     .ap-method {
       font: 700 10.5px/1 var(--r-mono, ui-monospace, monospace); padding: 3px 7px; border-radius: 5px;
       color: var(--r-accent, #10b981); border: 1px solid color-mix(in srgb, var(--r-accent, #10b981) 35%, var(--r-line));
     }
-    .ap-path {
-      font: 600 13px/1.3 var(--r-mono, ui-monospace, monospace); color: var(--r-text); text-decoration: none;
+    .ap-path { font: 600 13px/1.3 var(--r-mono, ui-monospace, monospace); color: var(--r-text); text-decoration: none; overflow-wrap: anywhere; }
+    a.ap-path:hover { color: var(--r-accent, #10b981); text-decoration: underline; }
+    .ap-path--tpl { color: var(--r-muted); background: none; padding: 0; }
+    .ap-count { font: 600 11px/1 var(--r-mono, ui-monospace, monospace); color: var(--r-muted); }
+    .ap-count b { color: var(--r-text); font-weight: 700; }
+    .ap-acts { margin-left: auto; display: inline-flex; gap: 6px; }
+    .ap-act {
+      font: 600 11px/1 var(--r-mono, ui-monospace, monospace); padding: 5px 9px; border-radius: 6px; cursor: pointer;
+      color: var(--r-muted); background: transparent; border: 1px solid var(--r-line); text-decoration: none;
     }
-    .ap-path:hover { color: var(--r-accent, #10b981); text-decoration: underline; }
+    .ap-act:hover, .ap-act:focus-visible { color: var(--r-accent, #10b981); border-color: color-mix(in srgb, var(--r-accent, #10b981) 45%, var(--r-line)); }
     .ap-row-desc { display: flex; flex-wrap: wrap; gap: 6px 10px; font-size: 13px; color: var(--r-muted); }
     .ap-row-desc strong { color: var(--r-text); font-weight: 600; }
 
+    .ap-pages { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--r-line); }
+    .ap-page-link {
+      display: flex; gap: 12px; align-items: flex-start; padding: 16px 12px 16px 0; text-decoration: none;
+      color: var(--r-muted); border-bottom: 1px solid var(--r-line);
+    }
+    .ap-page-link svg { flex: none; margin-top: 2px; color: var(--r-accent, #10b981); }
+    .ap-page-txt { display: grid; gap: 3px; font-size: 13px; }
+    .ap-page-txt strong { color: var(--r-text); font-size: 14px; font-weight: 700; }
+    .ap-page-link:hover strong, .ap-page-link:focus-visible strong { color: var(--r-accent, #10b981); }
+
+    .ap-code { margin: 0; padding: 12px 0; border-top: 1px solid var(--r-line); border-bottom: 1px solid var(--r-line); overflow-x: auto; font: 600 13px/1.5 var(--r-mono, ui-monospace, monospace); color: var(--r-text); }
+    .ap-note { margin: 0; font-size: 13px; color: var(--r-muted); }
+
     @media (max-width: 680px) {
       .ap-strip { grid-template-columns: 1fr; gap: 12px; }
+      .ap-pages { grid-template-columns: 1fr; }
+      .ap-acts { margin-left: 0; }
     }
   </style>
 
   <script is:inline>
     (function () {
       var pill = document.getElementById("apStatusPill");
-      var txt = document.getElementById("apStatusText");
-      if (!pill || !txt) return;
+      var on = document.getElementById("apStOnline");
+      var edge = document.getElementById("apStEdge");
+      var off = document.getElementById("apStOff");
+      if (!pill || !on || !edge || !off) return;
 
-      function setOnline(label) {
-        pill.classList.add("is-online");
-        txt.textContent = label;
+      // Labels carry data-i18n (translated by the site runtime); the script only toggles which one is visible.
+      function show(which, online) {
+        on.hidden = which !== on; edge.hidden = which !== edge; off.hidden = which !== off;
+        pill.classList.toggle("is-online", online);
       }
 
       var c1 = typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -190,7 +286,7 @@ const endpoints = [
       fetch("https://api.muntru.me/api/health", { method: "GET", cache: "no-store", signal: c1 ? c1.signal : undefined })
         .then(function (r) {
           clearTimeout(t1);
-          if (r.ok || r.status < 500) { setOnline("API Online"); return; }
+          if (r.ok || r.status < 500) { show(on, true); return; }
           throw new Error("worker");
         })
         .catch(function () {
@@ -198,17 +294,23 @@ const endpoints = [
           var c2 = typeof AbortController !== "undefined" ? new AbortController() : null;
           var t2 = c2 ? setTimeout(function () { c2.abort(); }, 2000) : 0;
           fetch("/api/resources/index.json", { method: "HEAD", cache: "default", signal: c2 ? c2.signal : undefined })
-            .then(function (r) {
-              clearTimeout(t2);
-              if (r.ok) setOnline("Edge API Online");
-              else { pill.classList.remove("is-online"); txt.textContent = "Offline"; }
-            })
-            .catch(function () {
-              clearTimeout(t2);
-              pill.classList.remove("is-online");
-              txt.textContent = "Offline";
-            });
+            .then(function (r) { clearTimeout(t2); if (r.ok) show(edge, true); else show(off, false); })
+            .catch(function () { clearTimeout(t2); show(off, false); });
         });
+
+      document.querySelectorAll("[data-copy]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var raw = btn.getAttribute("data-copy") || "";
+          var full = /^https?:/.test(raw) ? raw : location.origin + raw;
+          var spans = btn.querySelectorAll("span");
+          function flash() {
+            if (spans.length < 2) return;
+            spans[0].hidden = true; spans[1].hidden = false;
+            setTimeout(function () { spans[0].hidden = false; spans[1].hidden = true; }, 1400);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(full).then(flash, function () {});
+        });
+      });
     })();
   </script>
 </Layout>

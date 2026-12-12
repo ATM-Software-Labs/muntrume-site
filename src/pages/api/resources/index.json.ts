@@ -2,6 +2,7 @@ import type { APIRoute } from "astro";
 import { buildSetupRoutePairs, getProgrammaticSetupCars } from "../../../lib/setups-seo";
 import { getWallpaperCatalog } from "../../../lib/wallpaper-catalog";
 import discordData from "../../../data/discord-channels.json";
+import { API_PAGES, biText } from "../../../lib/api-catalog";
 
 export const prerender = true;
 
@@ -39,12 +40,15 @@ export const GET: APIRoute = async () => {
         item_template: "/api/discord/{slug}.json",
         frontend_template: "/discord/{slug}/",
       },
+      index: { index: "/api/index.json" },
+      calendar: { index: "/api/calendar/index.json" },
       schedules: {
         active: "/data/season_schedule_2027_s1.json",
         archive_2026s4: "/data/season_schedule_2026_s4.json",
         bop_2027s1: "/data/reddit-bop-2027s1.json",
       },
     },
+    pages: API_PAGES.map((p) => ({ id: p.id, path: p.href, title: biText(p.tKey), description: biText(p.dKey) })),
   };
 
   return new Response(JSON.stringify(body), {
