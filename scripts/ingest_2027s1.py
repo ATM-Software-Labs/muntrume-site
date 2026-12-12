@@ -369,12 +369,21 @@ def parse_pdf():
     return road_series, skipped_ovals
 
 
+def is_confirmed_fixed_series(series: dict) -> bool:
+    if series.get("fixed") is True:
+        return True
+    return bool(re.search(r"\bfixed\b", str(series.get("name", "")), re.I))
+
+
 def build_provisional_setups(road_series):
-    # Collect unique (week_num, circuit_canon, scope) from GT3 & IMSA series
+    # Collect unique (week_num, circuit_canon, scope) ONLY from confirmed Fixed GT3 & IMSA series
+    # (Open series and unmarked regional tours are excluded)
     gt3_tracks_by_week = {}
     imsa_tracks_by_week = {}
 
     for s in road_series:
+        if not is_confirmed_fixed_series(s):
+            continue
         low = s["name"].lower()
         is_gt3 = any(k in low for k in ("gt sprint", "gt3 challenge", "gt3 regional", "gt endurance"))
         is_imsa = "imsa iracing" in low or "imsa endurance" in low

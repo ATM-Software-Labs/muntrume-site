@@ -13,9 +13,138 @@
     { id: "endurance", type: "Endurance" }
   ];
   var last = null;
+  var policy = null;
+  var catalogCars = [];
+  var catalogCircuits = [];
+
+  var MESSAGES = {
+    es: {
+      blockedTitle: "Generación bloqueada: serie no Fixed",
+      blockedOpen: "Esta serie es Open o no está marcada como Fixed. El generador de setups solo está habilitado para series Fixed confirmadas.",
+      blockedRegional: "Esta serie regional no está marcada como Fixed en el calendario 2027 S1 (pendiente de revisión). La generación queda bloqueada hasta confirmarse como Fixed.",
+      blockedRequired: "Selecciona una serie Fixed confirmada antes de generar un setup.",
+      blockedCarMismatch: "El coche indicado no pertenece a la serie Fixed seleccionada.",
+    },
+    en: {
+      blockedTitle: "Generation blocked: non-Fixed series",
+      blockedOpen: "This series is Open or not marked as Fixed. Setup generation is only enabled for confirmed Fixed series.",
+      blockedRegional: "This regional series is not marked as Fixed in the 2027 S1 schedule data (pending review). Generation is blocked until it is confirmed as Fixed.",
+      blockedRequired: "Select a confirmed Fixed series before generating a setup.",
+      blockedCarMismatch: "The selected car does not belong to the chosen confirmed Fixed series.",
+    },
+  };
 
   function $(id) { return document.getElementById(id); }
-  function lang() { return (window.muntruI18n && window.muntruI18n.lang) || document.documentElement.lang || "en"; }
+  function lang() {
+    var l = (window.muntruI18n && window.muntruI18n.lang) || document.documentElement.lang || "es";
+    return String(l).toLowerCase().indexOf("en") === 0 ? "en" : "es";
+  }
+  function tr(key) {
+    var l = lang();
+    if (window.muntruI18n && typeof window.muntruI18n.t === "function") {
+      var val = window.muntruI18n.t("builder." + key);
+      if (val && val !== "builder." + key) return val;
+    }
+    return (MESSAGES[l] && MESSAGES[l][key]) || MESSAGES.es[key] || "";
+  }
+  function normToken(s) {
+    return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  }
+  function loadPolicy() {
+    if (policy) return policy;
+    var el = $("fixedSeriesPolicy");
+    if (!el) return null;
+    try { policy = JSON.parse(el.textContent || "{}"); } catch (e) { policy = null; }
+    return policy;
+  }
+  function findSeriesById(id) {
+    var p = loadPolicy();
+    if (!p || !id) return null;
+    var all = [].concat(p.confirmedFixed || [], p.regionalNeedsReview || [], p.nonFixed || []);
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].id === id) return all[i];
+    }
+    return null;
+  }
+  function carMatchesSeries(series, carSlug, carText) {
+    if (!series) return false;
+    var slugs = (series.carSlugs || []).map(function (c) { return String(c).toLowerCase(); });
+    var names = (series.cars || []).map(normToken);
+    if (carSlug) {
+      var slugLow = String(carSlug).toLowerCase();
+      if (slugs.indexOf(slugLow) >= 0) return true;
+      var slugNorm = normToken(carSlug);
+      if (names.some(function (n) { return n === slugNorm || n.indexOf(slugNorm) >= 0 || slugNorm.indexOf(n) >= 0; })) return true;
+    }
+    if (carText) {
+      var q = normToken(carText);
+      if (!q) return false;
+      if (names.some(function (n) { return n === q || n.indexOf(q) >= 0 || q.indexOf(n) >= 0; })) return true;
+      if (slugs.some(function (s) { var sn = normToken(s); return sn === q || sn.indexOf(q) >= 0 || q.indexOf(sn) >= 0; })) return true;
+    }
+    return false;
+  }
+  function setBlockedUI(show, reasonKey) {
+    var box = $("builderFixedBlocked");
+    var titleEl = $("builderFixedBlockedTitle");
+    var msgEl = $("builderFixedBlockedMsg");
+    var submitBtn = $("builderSubmit");
+    if (titleEl) titleEl.textContent = tr("blockedTitle");
+    if (msgEl && reasonKey) msgEl.textContent = tr(reasonKey);
+    if (box) box.hidden = !show;
+    if (submitBtn) submitBtn.disabled = !!show;
+  }
+  function repopulateCarsForSeries(series) {
+    var sel = $("builderCar");
+    if (!sel) return;
+    var current = sel.value;
+    while (sel.options.length > 1) sel.remove(1);
+    var p = loadPolicy();
+    var allowedSlugs = (series && series.confirmedFixed)
+      ? (series.carSlugs || [])
+      : ((p && p.allowedCarSlugs) || []);
+    var filtered = catalogCars.filter(function (slug) {
+      return !allowedSlugs.length || allowedSlugs.indexOf(slug) >= 0;
+    });
+    if (series && series.confirmedFixed && !filtered.length && Array.isArray(series.cars)) {
+      series.cars.forEach(function (name) {
+        var opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        sel.appendChild(opt);
+      });
+    } else {
+      filtered.forEach(function (slug) {
+        var opt = document.createElement("option");
+        opt.value = slug;
+        opt.textContent = slug;
+        sel.appendChild(opt);
+      });
+    }
+    if (current && Array.prototype.some.call(sel.options, function (o) { return o.value === current; })) {
+      sel.value = current;
+    } else {
+      sel.value = "";
+    }
+  }
+  function onSeriesChange() {
+    var sel = $("builderSeries");
+    var id = sel ? sel.value : "";
+    var sr = findSeriesById(id);
+    if (!sr) {
+      setBlockedUI(false);
+      repopulateCarsForSeries(null);
+      return;
+    }
+    if (!sr.confirmedFixed) {
+      var reasonKey = sr.needsReview ? "blockedRegional" : "blockedOpen";
+      setBlockedUI(true, reasonKey);
+      notice("warning", tr("blockedTitle"), tr(reasonKey));
+      return;
+    }
+    setBlockedUI(false);
+    repopulateCarsForSeries(sr);
+  }
   function session() {
     var token = localStorage.getItem("mrt_vault_token") || sessionStorage.getItem("mrt_vault_token");
     var raw = localStorage.getItem("mrt_vault_user") || sessionStorage.getItem("mrt_vault_user");
@@ -74,6 +203,8 @@
     }).filter(Boolean);
   }
   function payload() {
+    var seriesId = ($("builderSeries") && $("builderSeries").value) || "";
+    var sr = findSeriesById(seriesId);
     var car = ($("builderCar") && $("builderCar").value) || "";
     var track = ($("builderTrack") && $("builderTrack").value) || "";
     var carText = ($("builderCarText") && $("builderCarText").value.trim()) || "";
@@ -82,6 +213,9 @@
     var types = SESSIONS.filter(function (s) { return sessions.indexOf(s.id) >= 0; }).map(function (s) { return s.type; });
     return {
       mode: "setup_builder",
+      fixed_only: true,
+      series_id: seriesId,
+      series_name: sr ? sr.name : "",
       car: car,
       track: track || trackText,
       circuit: track || trackText,
@@ -258,10 +392,28 @@
   }
   async function build(ev) {
     ev.preventDefault();
+    var body = payload();
+    var sr = findSeriesById(body.series_id);
+    if (!sr) {
+      setBlockedUI(true, "blockedRequired");
+      notice("warning", tr("blockedTitle"), tr("blockedRequired"));
+      return;
+    }
+    if (!sr.confirmedFixed) {
+      var reasonKey = sr.needsReview ? "blockedRegional" : "blockedOpen";
+      setBlockedUI(true, reasonKey);
+      notice("warning", tr("blockedTitle"), tr(reasonKey));
+      return;
+    }
+    setBlockedUI(false);
     var auth = session();
     if (!auth) { notice("warning", "Hace falta la cuenta de piloto", "Entra para pedir un montaje."); if (window.openAuthModal) window.openAuthModal("login"); return; }
-    var body = payload();
     if (!body.car && !body.car_query) { notice("warning", "Falta el coche", "Elige uno del catálogo o escríbelo."); return; }
+    if (!carMatchesSeries(sr, body.car, body.car_query)) {
+      setBlockedUI(true, "blockedCarMismatch");
+      notice("warning", tr("blockedTitle"), tr("blockedCarMismatch"));
+      return;
+    }
     if (!body.track && !body.track_query) { notice("warning", "Falta el circuito", "Elige uno del catálogo o escríbelo."); return; }
     if (!body.sessions.length) { notice("warning", "Elige al menos una sesión", "Qualy, carrera, mojado o endurance."); return; }
     var btn = $("builderSubmit");
@@ -335,13 +487,19 @@
   function loadLists() {
     fetch("/assets/data/catalog_index.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (idx) {
       if (!idx) return;
-      fillSelect($("builderCar"), idx.cars || []);
-      fillSelect($("builderTrack"), idx.circuits || []);
+      catalogCars = Array.isArray(idx.cars) ? idx.cars : [];
+      catalogCircuits = Array.isArray(idx.circuits) ? idx.circuits : [];
+      var sr = findSeriesById(($("builderSeries") && $("builderSeries").value) || "");
+      repopulateCarsForSeries(sr);
+      fillSelect($("builderTrack"), catalogCircuits);
     }).catch(function () {});
   }
   function init() {
     var form = $("builderForm");
     if (!form) return;
+    loadPolicy();
+    var seriesSel = $("builderSeries");
+    if (seriesSel) seriesSel.addEventListener("change", onSeriesChange);
     form.addEventListener("submit", build);
     var dl = $("builderDownload");
     if (dl) dl.addEventListener("click", download);
@@ -354,6 +512,7 @@
     loadLists();
     syncGate();
     document.addEventListener("muntrume-auth-change", syncGate);
+    document.addEventListener("muntrume-lang-change", onSeriesChange);
   }
   window.muntruBuilderSync = syncGate;
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

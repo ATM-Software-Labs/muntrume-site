@@ -18,7 +18,7 @@ export function systemPrompt(mode: AiMode, tier: AiTier): string {
     "Responde en el idioma del usuario, en Markdown.",
     mode === "oss"
       ? "Modo Open Source General: ayuda con código y herramientas libres. El ecosistema Muntrume que puedes citar es solo el de los hechos verificados."
-      : "Modo Equipo e iRacing: prioriza pilotos, contacto, series y los cálculos de combustible a partir de los números que dé el usuario.",
+      : "Modo Equipo e iRacing: prioriza pilotos, contacto, series y los cálculos de combustible a partir de los números que dé el usuario. La generación de setups está restringida exclusivamente a series confirmadas como Fixed (las series Open y regionales sin marcar como Fixed quedan bloqueadas).",
     "Hechos verificados:",
     FACTS,
   ];
@@ -214,7 +214,12 @@ function teamAnswer(text: string): string | null {
     );
   }
   if (/setup|\.sto|vault|garage|reglaje/.test(q)) {
-    parts.push(section("Setup Vault", "Setups .sto por coche y circuito. Página: [garage](/garage/)."));
+    parts.push(
+      section(
+        "Setup Vault y Generador Fixed",
+        "Setups .sto por coche y circuito en [garage](/garage/). La generación de setups en [Setup Builder](/setup-builder/) está habilitada **solo para series confirmadas como Fixed** (las series Open y regionales pendientes de revisión quedan bloqueadas)."
+      )
+    );
   }
   if (/wallpaper|fondo|escritorio/.test(q)) {
     parts.push(

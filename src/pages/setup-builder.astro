@@ -1,9 +1,55 @@
 ---
 import { ROUTES } from "../lib/site-links";
-import Layout from '../layouts/Layout.astro';
+import Layout from "../layouts/Layout.astro";
+import { getFixedSeriesPolicy } from "../lib/fixed-series";
 
-const pageTitle = "Setup Builder | Muntrume Motorsport";
-const pageDescription = "Dynamic iRacing Setup Builder by Muntrume Motorsport. Select a car and Road circuit from the 41,000+ .STO Vault or type a custom combination across Qualy, Race, Wet, and Endurance sessions.";
+const pageTitle = "Setup Builder Fixed | Muntrume Motorsport";
+const pageDescription =
+  "Generador de setups de Muntrume Motorsport restringido exclusivamente a series Fixed confirmadas de iRacing 2027 S1.";
+
+const policy = getFixedSeriesPolicy();
+const serializedPolicy = JSON.stringify({
+  season: policy.season,
+  seasonCode: policy.seasonCode,
+  confirmedFixed: policy.confirmedFixed.map((s) => ({
+    id: s.id,
+    name: s.name,
+    shortName: s.shortName,
+    category: s.category,
+    cars: s.cars,
+    carSlugs: s.carSlugs,
+    tracks: s.tracks,
+    isRegional: s.isRegional,
+    confirmedFixed: true,
+    needsReview: false,
+  })),
+  regionalNeedsReview: policy.regionalNeedsReview.map((s) => ({
+    id: s.id,
+    name: s.name,
+    shortName: s.shortName,
+    category: s.category,
+    cars: s.cars,
+    carSlugs: s.carSlugs,
+    isRegional: true,
+    confirmedFixed: false,
+    needsReview: true,
+  })),
+  nonFixed: policy.nonFixed
+    .filter((s) => !s.needsReview)
+    .map((s) => ({
+      id: s.id,
+      name: s.name,
+      shortName: s.shortName,
+      category: s.category,
+      cars: s.cars,
+      carSlugs: s.carSlugs,
+      isRegional: false,
+      confirmedFixed: false,
+      needsReview: false,
+    })),
+  allowedCarSlugs: policy.allowedCarSlugs,
+  allowedCarNames: policy.allowedCarNames,
+});
 ---
 
 <Layout title={pageTitle} description={pageDescription} canonical="https://muntru.me/setup-builder">
@@ -13,91 +59,171 @@ const pageDescription = "Dynamic iRacing Setup Builder by Muntrume Motorsport. S
       <div class="space-y-2">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--r-surface)] border border-[var(--r-accent)] text-[var(--r-accent)] text-[11px] font-mono uppercase tracking-wider">
           <span class="w-2 h-2 rounded-full bg-[var(--r-accent)] animate-pulse"></span>
-          <span>DYNAMIC .STO ASSEMBLER · 41,016 SETUPS</span>
+          <span data-i18n="builder.badge">GENERADOR SOLO SERIES FIXED · 2027 S1</span>
         </div>
-        <h1 class="text-3xl sm:text-5xl font-extrabold text-[var(--r-text)] tracking-tight font-display uppercase">
-          DYNAMIC <span class="text-[var(--r-accent)]">SETUP BUILDER</span>
+        <h1 class="text-3xl sm:text-5xl font-extrabold text-[var(--r-text)] tracking-tight font-display uppercase" data-i18n="builder.title">
+          GENERADOR DE SETUPS <span class="text-[var(--r-accent)]">FIXED</span>
         </h1>
-        <p class="text-xs sm:text-sm text-[var(--r-muted)] max-w-2xl leading-relaxed">
-          Combine catalog vehicles and Road circuits with free-text overrides to assemble tailored qualifying, race, wet, and endurance setup packages.
+        <p class="text-xs sm:text-sm text-[var(--r-muted)] max-w-2xl leading-relaxed" data-i18n="builder.lead">
+          Genera setups exclusivamente para series oficiales confirmadas como Fixed en iRacing. Las series Open o sin marcar quedan bloqueadas automáticamente.
         </p>
       </div>
 
       <div class="flex flex-wrap items-center gap-2.5 shrink-0">
         <a
           href={ROUTES.garage}
+          data-i18n="builder.backGarage"
           class="px-3.5 py-2.5 rounded-xl bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-accent)] text-xs font-mono text-[var(--r-text)] hover:text-[var(--r-accent)] transition"
         >
-          ← Back to Garage Vault
+          ← Volver al Garage Vault
         </a>
         <a
           href={ROUTES.ai}
+          data-i18n="builder.openAi"
           class="px-3.5 py-2.5 rounded-xl bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-accent)] text-xs font-mono text-[var(--r-accent)] transition"
         >
-          Open AI Copilot →
+          Abrir Copiloto IA →
         </a>
       </div>
     </div>
 
-    <!-- Main Symmetrical Setup Builder Card -->
+    <!-- Main Setup Builder Card -->
     <div class="g-panel p-6 sm:p-8 rounded-2xl bg-[var(--r-surface)] border border-[var(--r-line)] space-y-6" id="builderPanel">
       <div id="builderGate" class="p-4 rounded-xl bg-[var(--r-bg-2)] border border-[var(--r-line)] flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 text-xs font-mono text-[var(--r-muted)]">
           <span class="w-2 h-2 rounded-full bg-[var(--r-accent)]"></span>
-          <span>Sign in with your official driver account in the Garage to download assembled <code>.sto</code> packages directly.</span>
+          <span data-i18n="builder.gateNote">Inicia sesión con tu cuenta oficial de piloto en el Garage para descargar paquetes <code>.sto</code> directamente.</span>
         </div>
-        <a href={ROUTES.garage} class="r-btn r-btn--primary r-btn--sm">Driver Sign In</a>
+        <a href={ROUTES.garage} data-i18n="builder.gateBtn" class="r-btn r-btn--primary r-btn--sm">Acceso Piloto</a>
+      </div>
+
+      <!-- Fixed-Only Policy Banner -->
+      <div class="p-4 rounded-xl bg-[var(--r-bg-2)] border border-[var(--r-accent)]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[var(--r-accent)]">
+            <span class="w-2 h-2 rounded-full bg-[var(--r-accent)]"></span>
+            <strong data-i18n="builder.policyTitle">Política activa: solo series Fixed</strong>
+          </div>
+          <p class="text-xs text-[var(--r-muted)] leading-relaxed" data-i18n="builder.policyBody">
+            La generación de setups está restringida a series confirmadas como Fixed (incluyendo series regionales confirmadas como Fixed en el calendario). Las series Open y las regionales pendientes de revisión quedan bloqueadas.
+          </p>
+        </div>
+        <div class="shrink-0 flex items-center gap-2 text-[11px] font-mono">
+          <span class="px-2.5 py-1 rounded-lg bg-[var(--r-accent)]/15 text-[var(--r-accent)] border border-[var(--r-accent)]/30">
+            {policy.confirmedFixed.length} Fixed
+          </span>
+          <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-400 border border-amber-500/30">
+            {policy.regionalNeedsReview.length} Regionales (revisión)
+          </span>
+        </div>
+      </div>
+
+      <!-- Blocked Series Alert (hidden until a non-Fixed / regional unverified series is selected) -->
+      <div
+        id="builderFixedBlocked"
+        hidden
+        role="alert"
+        class="p-4 rounded-xl bg-red-950/50 border border-red-500/50 text-red-200 text-xs space-y-1"
+      >
+        <div id="builderFixedBlockedTitle" class="font-mono font-bold uppercase tracking-wider text-red-300" data-i18n="builder.blockedTitle">
+          Generación bloqueada: serie no Fixed
+        </div>
+        <p id="builderFixedBlockedMsg" class="leading-relaxed" data-i18n="builder.blockedOpen">
+          Esta serie es Open o no está marcada como Fixed. El generador de setups solo está habilitado para series Fixed confirmadas.
+        </p>
       </div>
 
       <form id="builderForm" class="space-y-6">
+        <!-- Step 01: Official Fixed Series Selection -->
+        <div class="sb-col">
+          <div class="sb-col__head">
+            <span class="sb-col__step">01</span>
+            <div>
+              <h2 class="sb-col__title" data-i18n="builder.seriesStepTitle">Serie oficial Fixed</h2>
+              <p class="sb-col__sub" data-i18n="builder.seriesStepSub">
+                Solo se permite generar para series confirmadas como Fixed; las series Open y regionales sin verificar están bloqueadas
+              </p>
+            </div>
+          </div>
+          <div class="g-field">
+            <label for="builderSeries" data-i18n="builder.seriesLabel">Serie oficial (2027 S1)</label>
+            <select id="builderSeries">
+              <option value="" data-i18n="builder.seriesPlaceholder">Selecciona una serie Fixed confirmada...</option>
+              <optgroup label="Series Fixed confirmadas (permitidas)" data-i18n-label="builder.seriesGroupFixed">
+                {policy.confirmedFixed.map((s) => (
+                  <option value={s.id} data-fixed="true" data-regional={s.isRegional ? "true" : "false"}>
+                    ✓ {s.shortName} ({s.category} · {s.cars.length} {s.cars.length === 1 ? "coche" : "coches"})
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label="Series regionales pendientes de revisión (bloqueadas)" data-i18n-label="builder.seriesGroupRegional">
+                {policy.regionalNeedsReview.map((s) => (
+                  <option value={s.id} data-fixed="false" data-regional="true">
+                    ⚠ {s.shortName} [Regional · Revisión / Bloqueada]
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label="Series Open / No Fixed (bloqueadas)" data-i18n-label="builder.seriesGroupOpen">
+                {policy.nonFixed
+                  .filter((s) => !s.needsReview)
+                  .map((s) => (
+                    <option value={s.id} data-fixed="false" data-regional="false">
+                      ✕ {s.shortName} [Open / No Fixed]
+                    </option>
+                  ))}
+              </optgroup>
+            </select>
+          </div>
+        </div>
+
         <!-- Symmetrical 2x2 Grid: Car Select + Car Free Text | Circuit Select + Circuit Free Text -->
         <div class="sb-grid">
           <!-- Column 1: Vehicle Selection -->
           <div class="sb-col">
             <div class="sb-col__head">
-              <span class="sb-col__step">01</span>
+              <span class="sb-col__step">02</span>
               <div>
-                <h2 class="sb-col__title">Vehicle Selection</h2>
-                <p class="sb-col__sub">Choose from the 105 Vault cars or type a model</p>
+                <h2 class="sb-col__title" data-i18n="builder.carStepTitle">Selección de vehículo</h2>
+                <p class="sb-col__sub" data-i18n="builder.carStepSub">Filtrado automáticamente a los coches admitidos en la serie Fixed elegida</p>
               </div>
             </div>
             <div class="g-field">
-              <label for="builderCar">Catalog Car</label>
-              <select id="builderCar"><option value="">Select car from catalog...</option></select>
+              <label for="builderCar" data-i18n="builder.carLabel">Coche del catálogo</label>
+              <select id="builderCar"><option value="" data-i18n="builder.carPlaceholder">Selecciona un coche de la serie Fixed...</option></select>
             </div>
             <div class="g-field">
-              <label for="builderCarText">Or type car name (Free text)</label>
-              <input id="builderCarText" type="text" autocomplete="off" placeholder="e.g. Ferrari 296 GT3, Mustang GT3, Porsche 992 GT3 R, Cayman GT4" />
+              <label for="builderCarText" data-i18n="builder.carTextLabel">O escribe el nombre del coche (texto libre)</label>
+              <input id="builderCarText" type="text" autocomplete="off" placeholder="ej. Ferrari 296 GT3, Porsche 911 GT3 R (992), FIA F4" />
             </div>
           </div>
 
           <!-- Column 2: Road Circuit Selection -->
           <div class="sb-col">
             <div class="sb-col__head">
-              <span class="sb-col__step">02</span>
+              <span class="sb-col__step">03</span>
               <div>
-                <h2 class="sb-col__title">Road Circuit Selection</h2>
-                <p class="sb-col__sub">Choose from the 127 calibrated tracks or type a circuit</p>
+                <h2 class="sb-col__title" data-i18n="builder.trackStepTitle">Selección de circuito</h2>
+                <p class="sb-col__sub" data-i18n="builder.trackStepSub">Elige un circuito calibrado o escribe el nombre del trazado</p>
               </div>
             </div>
             <div class="g-field">
-              <label for="builderTrack">Catalog Circuit</label>
-              <select id="builderTrack"><option value="">Select circuit from catalog...</option></select>
+              <label for="builderTrack" data-i18n="builder.trackLabel">Circuito del catálogo</label>
+              <select id="builderTrack"><option value="" data-i18n="builder.trackPlaceholder">Selecciona un circuito del catálogo...</option></select>
             </div>
             <div class="g-field">
-              <label for="builderTrackText">Or type circuit name (Free text)</label>
-              <input id="builderTrackText" type="text" autocomplete="off" placeholder="e.g. Spa-Francorchamps, Le Mans, Watkins Glen" />
+              <label for="builderTrackText" data-i18n="builder.trackTextLabel">O escribe el nombre del circuito (texto libre)</label>
+              <input id="builderTrackText" type="text" autocomplete="off" placeholder="ej. Spa-Francorchamps, Le Mans, Watkins Glen" />
             </div>
           </div>
         </div>
 
-        <!-- Step 03: Structured Session Type Selectors (Qualy, Race, Wet, Endurance) -->
+        <!-- Step 04: Structured Session Type Selectors (Qualy, Race, Wet, Endurance) -->
         <div class="sb-sessions-box">
           <div class="sb-col__head" style="margin-bottom:12px">
-            <span class="sb-col__step">03</span>
+            <span class="sb-col__step">04</span>
             <div>
-              <h2 class="sb-col__title">Setup Session Types</h2>
-              <p class="sb-col__sub">Toggle one or more session configurations to include in the build</p>
+              <h2 class="sb-col__title" data-i18n="builder.sessionsTitle">Tipos de sesión</h2>
+              <p class="sb-col__sub" data-i18n="builder.sessionsSub">Activa una o más configuraciones de sesión para incluir en el paquete</p>
             </div>
           </div>
           <div id="builderSessions" class="sb-sessions-grid" role="group" aria-label="Setup Session Types">
@@ -128,8 +254,8 @@ const pageDescription = "Dynamic iRacing Setup Builder by Muntrume Motorsport. S
         <div class="g-actions" style="justify-content:space-between;padding-top:8px;border-top:1px solid var(--r-line)">
           <span class="r-meta">Powered by Muntrume Setup Vault &amp; Trujillo AI Engineering</span>
           <div style="display:flex;flex-wrap:wrap;gap:10px">
-            <button type="submit" id="builderSubmit" class="r-btn r-btn--primary">Build Setup Package →</button>
-            <button type="button" id="builderDownload" class="r-btn" hidden>Download .STO Package</button>
+            <button type="submit" id="builderSubmit" class="r-btn r-btn--primary" data-i18n="builder.submit">Construir paquete Fixed →</button>
+            <button type="button" id="builderDownload" class="r-btn" hidden data-i18n="builder.download">Descargar paquete .STO</button>
           </div>
         </div>
 
@@ -139,5 +265,6 @@ const pageDescription = "Dynamic iRacing Setup Builder by Muntrume Motorsport. S
     </div>
   </section>
 
-  <script is:inline src="/assets/js/setup-builder.js?v=t300" defer></script>
+  <script type="application/json" id="fixedSeriesPolicy" set:html={serializedPolicy} />
+  <script is:inline src="/assets/js/setup-builder.js?v=t301" defer></script>
 </Layout>
