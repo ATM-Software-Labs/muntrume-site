@@ -53,36 +53,28 @@ export function isUserLayerId(id: string): boolean {
 export function bringUserLayersToTop(host: HTMLElement): { userLayers: number; steps: number } {
   let steps = 0;
   const first = layerIds(host);
+  const n = first.length;
   const userLayers = first.filter(isUserLayerId).length;
-  if (userLayers === 0 || userLayers === first.length) return { userLayers, steps };
-  const guard = first.length * first.length + 8;
-  // Process user layers from the topmost to the lowest; each one climbs until it meets the previous user layer.
-  let target = first.length - 1;
-  for (let pass = 0; pass < first.length && steps <= guard; pass++) {
-    let ids = layerIds(host);
-    // find the highest user layer that is not yet in its final slot
-    let moved = false;
-    for (let i = ids.length - 1; i >= 0; i--) {
-      if (!isUserLayerId(ids[i])) continue;
-      if (i === target) {
-        target--;
-        continue;
+  if (userLayers === 0 || userLayers === n) return { userLayers, steps };
+  const guard = n * n + 8;
+  // The topmost user layer goes to the last slot, the next one just below it, and so on (relative order is kept).
+  for (let placed = 0; placed < userLayers && steps <= guard; placed++) {
+    const target = n - 1 - placed;
+    const ids = layerIds(host);
+    let from = -1;
+    for (let i = target; i >= 0; i--) {
+      if (isUserLayerId(ids[i])) {
+        from = i;
+        break;
       }
-      // climb layer i up to index "target"
-      let idx = i;
-      while (idx < target && steps <= guard) {
-        const btn = host.querySelector<HTMLButtonElement>('[data-decal-up="' + idx + '"]');
-        if (!btn || btn.disabled) break;
-        btn.click(); // the studio swaps the layer with the one above it and re-renders the list
-        steps++;
-        idx++;
-        ids = layerIds(host);
-      }
-      target--;
-      moved = true;
-      break;
     }
-    if (!moved) break;
+    if (from < 0) break;
+    for (let idx = from; idx < target && steps <= guard; idx++) {
+      const btn = host.querySelector<HTMLButtonElement>('[data-decal-up="' + idx + '"]');
+      if (!btn || btn.disabled) break;
+      btn.click(); // the studio swaps the layer with the one above it and re-renders the list
+      steps++;
+    }
   }
   return { userLayers, steps };
 }
