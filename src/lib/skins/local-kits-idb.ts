@@ -242,16 +242,34 @@ export async function collectFilesFromDirectoryHandle(
   return out;
 }
 
-function classifyLayerKeyFromName(baseName: string): LocalKitLayerKey | null {
-  const n = baseName.toLowerCase();
-  if (/imsa|weathertech/.test(n)) return "imsa_decals";
-  if (/car_decal|decal_team/.test(n)) return "car_decal";
-  if (/brand_decal/.test(n)) return "brand_decals";
-  if (/series_number|series_block|number_block|number_plate|series_plate/.test(n)) return "series_blocks";
-  if (/wireframe|wire|cascaron|uv_grid/.test(n)) return "wireframe";
-  if (/shell_guide|shell|uv_guide|guia_uv/.test(n)) return "shell_guide";
+function normalizeLayerToken(raw: string): string {
+  return String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\.(png|tga|webp|svg|psd|jpg|jpeg)$/i, "")
+    .replace(/[\s\-]+/g, "_")
+    .replace(/_+/g, "_")
+    .trim();
+}
+
+function classifyLayerKeyFromName(baseName: string, parentDir = ""): LocalKitLayerKey | null {
+  const n = normalizeLayerToken(baseName);
+  const p = normalizeLayerToken(parentDir);
+  const combo = p ? `${p}/${n}` : n;
+
+  if (/\bimsa\b|imsa_|_imsa|weathertech/.test(combo)) return "imsa_decals";
+  if (/car_decal|decal_coche|decal_team/.test(n)) return "car_decal";
+  if (/brand_decal|brand_logo|logos?_marca|marca_logos?|logos?_(ford|ferrari|porsche|bmw|mercedes|audi|chevy|chevrolet|corvette|mclaren|lamborghini|aston|acura|cadillac|toyota|honda|hyundai|mazda|dallara|ligier)/.test(n)) {
+    return "brand_decals";
+  }
+  if (/series_number|series_block|number_block|number_plate|series_plate|placas?_iracing|placas?_serie|^placas?$/.test(n)) {
+    return "series_blocks";
+  }
+  if (/wireframe|\bwire\b|cascaron|uv_grid|malla_uv/.test(n)) return "wireframe";
+  if (/shell_guide|\bshell\b|uv_guide|guia_uv/.test(n)) return "shell_guide";
   if (/car_mandatory|mandatory/.test(n)) return "car_mandatory";
-  if (/carbon_fiber|carbon/.test(n)) return "carbon_fiber";
+  if (/carbon_fiber|\bcarbon\b/.test(n)) return "carbon_fiber";
   return null;
 }
 
@@ -265,24 +283,48 @@ const SKIPPED_PATH_SEGMENTS = [
   "/iracing-ai-skins-dataset/",
 ];
 
+const IGNORED_PARENTS = new Set([
+  "iracing_skins_plantillas",
+  "decals",
+  "plantillas_psd",
+  "extras_piloto",
+  "car_3d_kits",
+  "iracing_car_decals",
+  "plantillas_png",
+  "plantillas_cascaron",
+  "por_coche",
+  "imsa",
+  "logos",
+  "placas",
+  "wireframe",
+  "cascaron",
+  "guia",
+  "guia_uv",
+  "shell_guide",
+]);
+
 function classifyFile(file: File): { carSlug: string; layerKey: LocalKitLayerKey; priority: number } | null {
   const relPath = String((file as File & { webkitRelativePath?: string }).webkitRelativePath || file.name).replace(/\\/g, "/");
   const lowerPath = `/${relPath.toLowerCase().replace(/^\/+/, "")}`;
+  const normPath = lowerPath
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
   const baseName = (lowerPath.split("/").pop() || "").trim();
   const ext = (baseName.split(".").pop() || "").toLowerCase();
   if (!["png", "webp", "svg", "tga"].includes(ext)) return null;
 
   // Never mis-classify cropped individual logos, finished car skins, or generic brand SVGs as 1:1 UV layers
-  if (SKIPPED_PATH_SEGMENTS.some((seg) => lowerPath.includes(seg))) return null;
+  if (SKIPPED_PATH_SEGMENTS.some((seg) => normPath.includes(seg))) return null;
 
-  const isCar3dKit = lowerPath.includes("/car_3d_kits/");
+  const isCar3dKit = normPath.includes("/car_3d_kits/");
   const extBonus = ext === "png" ? 4 : ext === "webp" ? 3 : ext === "svg" ? 2 : 1;
   // Prefer latest active iRacing generation when two folders map to the same canonical car
   // (e.g. audi_r8_lms_evo_ii_gt3 > audi_r8_lms_gt3, mercedes_amg_gt3_2020 > mercedes_amg_gt3, porsche_992r_gt3 > porsche_911r_gt3)
-  const latestGenBonus = /(evo_ii|evo_gt|_2020|992r|992_2|gen_2|_g87|mx5_2016)/.test(lowerPath) ? 5 : 0;
+  const latestGenBonus = /(evo_ii|evo_gt|_2020|992r|992_2|gen_2|_g87|mx5_2016)/.test(normPath) ? 5 : 0;
 
-  // 1. Official iRacing car_decal file: `<slug>_car_decal*.png|.tga`
-  const carDecalMatch = baseName.match(/^([a-z0-9_-]+?)_car_decal/i);
+  // 1. Official iRacing car_decal file: `<slug>_car_decal*.png|.tga` (supports spaces/hyphens/underscores)
+  const normBase = normalizeLayerToken(baseName);
+  const carDecalMatch = normBase.match(/^([a-z0-9_]+?)_car_decal/);
   if (carDecalMatch) {
     return {
       carSlug: normalizeCarSlug(carDecalMatch[1]),
@@ -291,27 +333,17 @@ function classifyFile(file: File): { carSlug: string; layerKey: LocalKitLayerKey
     };
   }
 
-  const layerKey = classifyLayerKeyFromName(baseName);
+  const parts = normPath.split("/").filter(Boolean);
+  const immediateParent = parts.length >= 2 ? parts[parts.length - 2] : "";
+  const layerKey = classifyLayerKeyFromName(baseName, immediateParent);
   if (!layerKey) return null;
 
-  // 2. Infer car_slug from parent folder OR from filename prefix
-  const parts = lowerPath.split("/").filter(Boolean);
-  const ignoredParents = new Set([
-    "iracing-skins-plantillas",
-    "decals",
-    "plantillas_psd",
-    "extras_piloto",
-    "car_3d_kits",
-    "iracing_car_decals",
-    "plantillas_png",
-    "plantillas_cascaron",
-    "por_coche",
-  ]);
+  // 2. Infer car_slug from parent folders OR from filename prefix
   let carSlug = "";
   for (let i = parts.length - 2; i >= 0; i--) {
-    const seg = parts[i];
-    if (ignoredParents.has(seg)) continue;
-    const candidate = normalizeCarSlug(seg);
+    const segNorm = normalizeLayerToken(parts[i]);
+    if (!segNorm || IGNORED_PARENTS.has(segNorm)) continue;
+    const candidate = normalizeCarSlug(parts[i]);
     if (candidate && candidate.length >= 3) {
       carSlug = candidate;
       break;
@@ -468,6 +500,11 @@ export async function getLocalKitForCar(carSlug: string): Promise<Partial<Record
         objectUrlCache.set(rec.key, url);
       }
       result[rec.layerKey] = url;
+    }
+    // Some official iRacing PSD kits (e.g. Ford Mustang GT3) store manufacturer brand logos
+    // in `car_mandatory.png` rather than a separate `brand_decals.png` layer.
+    if (!result.brand_decals && result.car_mandatory) {
+      result.brand_decals = result.car_mandatory;
     }
   } catch {}
   return result;

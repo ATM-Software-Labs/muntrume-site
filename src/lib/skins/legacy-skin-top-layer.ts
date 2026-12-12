@@ -26,6 +26,13 @@ const ES: Record<string, string> = {
   "skn.tga.carDetected": "TGA real cargado · Coche detectado: {car}. Tu capa queda arriba del todo.",
   "skn.tga.loadedTop": "TGA real cargado sin errores. Tu capa queda arriba del todo.",
   "skn.project.restored": "Proyecto restaurado con coche ({car}), capas y orden exacto.",
+  "skn.kit.noFile": "(sin archivo)",
+  "skn.kit.carDecal": "Decal Coche (1:1)",
+  "skn.kit.series": "Placas iRacing (1:1)",
+  "skn.kit.wire": "Cascarón UV (1:1)",
+  "skn.kit.shell": "Guía UV (1:1)",
+  "skn.kit.readyPrefix": "Capas reales de iRacing 1:1 listas:",
+  "skn.kit.emptyHint": "Carga tu carpeta local de plantillas iRacing para asignar capas 1:1 reales.",
 };
 
 const OFFICIAL_PREFIX = "official-uv-";
@@ -297,5 +304,73 @@ export function initLegacySkinTopLayer(): void {
     if (legacyActive && grew) enforce(false);
   }).observe(host, { childList: true });
 
-  document.addEventListener("muntru:i18n", paint);
+  // 5. Localize Official Kit 1:1 buttons & status in ES / EN without touching studio-app.ts
+  const kitBtnIds = [
+    "skKitAddBrand",
+    "skKitAddCarDecal",
+    "skKitAddImsa",
+    "skKitAddSeries",
+    "skKitAddWire",
+    "skKitAddShell",
+  ];
+  const kitStatusEl = document.getElementById("skOfficialKitStatus");
+  let kitI18nBusy = false;
+
+  const isEnglish = (): boolean => {
+    try {
+      const i18n = (window as unknown as { muntruI18n?: { lang?: string } }).muntruI18n;
+      if (i18n?.lang) return i18n.lang === "en";
+    } catch {}
+    return document.documentElement.lang === "en";
+  };
+
+  const syncKitI18n = () => {
+    if (kitI18nBusy || !isEnglish()) return;
+    kitI18nBusy = true;
+    try {
+      const noFileLabel = tr("skn.kit.noFile");
+      for (const id of kitBtnIds) {
+        const btn = document.getElementById(id);
+        if (!btn) continue;
+        let txt = btn.textContent || "";
+        txt = txt
+          .replace(/\(sin archivo\)/g, noFileLabel)
+          .replace(/\bDecal Coche \(1:1\)/g, tr("skn.kit.carDecal"))
+          .replace(/\bPlacas iRacing \(1:1\)/g, tr("skn.kit.series"))
+          .replace(/\bCascarón UV \(1:1\)/g, tr("skn.kit.wire"))
+          .replace(/\bGuía UV \(1:1\)/g, tr("skn.kit.shell"))
+          .replace(/\bLogos ([A-Za-z0-9 .-]+) \(1:1\)/g, "$1 Logos (1:1)");
+        if (btn.textContent !== txt) btn.textContent = txt;
+      }
+      if (kitStatusEl) {
+        let st = kitStatusEl.textContent || "";
+        st = st
+          .replace(/Capas reales de iRacing 1:1 listas:/g, tr("skn.kit.readyPrefix"))
+          .replace(/Carga tu carpeta local de plantillas iRacing para asignar capas 1:1 reales\./g, tr("skn.kit.emptyHint"))
+          .replace(/\bDecal Coche\b/g, "Car Decal")
+          .replace(/\bPlacas\b/g, "Plates")
+          .replace(/\bCascarón\b/g, "Wireframe")
+          .replace(/\bGuía\b/g, "UV Guide");
+        if (kitStatusEl.textContent !== st) kitStatusEl.textContent = st;
+      }
+    } finally {
+      setTimeout(() => {
+        kitI18nBusy = false;
+      }, 0);
+    }
+  };
+
+  if (kitStatusEl && kitStatusEl.parentElement) {
+    new MutationObserver(syncKitI18n).observe(kitStatusEl.parentElement, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
+  }
+  syncKitI18n();
+
+  document.addEventListener("muntru:i18n", () => {
+    paint();
+    syncKitI18n();
+  });
 }
