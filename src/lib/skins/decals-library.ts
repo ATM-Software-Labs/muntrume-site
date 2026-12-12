@@ -1,4 +1,5 @@
 import { sponsorLogoUrl, teamAssetUrl } from "./assets-config";
+import { makeCleanImsaBadgeSvg, makeImsaClassBadgeSvg, makeOfficialIracingNoseBadgeSvg } from "./series-kits";
 
 export interface LibraryDecalItem {
   id: string;
@@ -27,13 +28,13 @@ export const TEAM_DECALS: LibraryDecalItem[] = [
 ];
 
 export const SERIES_DECALS: LibraryDecalItem[] = [
-  { id: "ser-iracing", label: "iRacing", group: "series", src: sponsorLogoUrl("iracing-official"), defaultScale: 0.095 },
+  { id: "ser-iracing", label: "iRacing", group: "series", src: makeOfficialIracingNoseBadgeSvg(), defaultScale: 0.095 },
   { id: "ser-trading-paints", label: "Trading Paints", group: "series", src: sponsorLogoUrl("trading-paints"), defaultScale: 0.105 },
-  { id: "ser-imsa", label: "IMSA (Claro)", group: "series", src: sponsorLogoUrl("imsa-official"), defaultScale: 0.095 },
-  { id: "ser-imsa-emerald", label: "IMSA (Oscuro / Esmeralda)", group: "series", src: sponsorLogoUrl("imsa-emerald"), defaultScale: 0.095 },
-  { id: "ser-imsa-gtp", label: "IMSA GTP", group: "series", src: sponsorLogoUrl("imsa-gtp"), defaultScale: 0.095 },
-  { id: "ser-imsa-gtd-pro", label: "IMSA GTD PRO", group: "series", src: sponsorLogoUrl("imsa-gtd-pro"), defaultScale: 0.095 },
-  { id: "ser-imsa-gtd", label: "IMSA GTD", group: "series", src: sponsorLogoUrl("imsa-gtd"), defaultScale: 0.095 },
+  { id: "ser-imsa", label: "IMSA (Claro)", group: "series", src: makeCleanImsaBadgeSvg("light"), defaultScale: 0.095 },
+  { id: "ser-imsa-emerald", label: "IMSA (Oscuro / Esmeralda)", group: "series", src: makeCleanImsaBadgeSvg("emerald"), defaultScale: 0.095 },
+  { id: "ser-imsa-gtp", label: "IMSA GTP", group: "series", src: makeImsaClassBadgeSvg("gtp"), defaultScale: 0.095 },
+  { id: "ser-imsa-gtd-pro", label: "IMSA GTD PRO", group: "series", src: makeImsaClassBadgeSvg("gtd-pro"), defaultScale: 0.095 },
+  { id: "ser-imsa-gtd", label: "IMSA GTD", group: "series", src: makeImsaClassBadgeSvg("gtd"), defaultScale: 0.095 },
   { id: "ser-gt3", label: "GT3", group: "series", src: sponsorLogoUrl("gt3-class"), defaultScale: 0.085 },
   { id: "ser-gtwc", label: "GT World Challenge", group: "series", src: sponsorLogoUrl("gtwc-series"), defaultScale: 0.105 },
   { id: "ser-wec", label: "FIA WEC", group: "series", src: sponsorLogoUrl("fia-wec-series"), defaultScale: 0.095 },

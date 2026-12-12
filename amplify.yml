@@ -76,6 +76,12 @@ frontend:
           value: 'public, max-age=0, must-revalidate'
         - key: X-Muntrume-Node
           value: 'eu-north-1'
+    - pattern: '/app/mobile*'
+      headers:
+        - key: Cache-Control
+          value: 'public, max-age=0, must-revalidate'
+        - key: X-Muntrume-Node
+          value: 'eu-north-1'
     - pattern: '**/*.json'
       headers:
         - key: Cache-Control

@@ -200,6 +200,11 @@ const LEGACY_BUILTIN_ID_MAP: Record<string, string> = {
   "imsa-official": "imsa-badge-light",
   "ser-imsa": "imsa-badge-light",
   "ser-imsa-emerald": "imsa-badge-emerald",
+  "ser-imsa-kit-light": "imsa-badge-light",
+  "ser-imsa-kit-emerald": "imsa-badge-emerald",
+  "ser-imsa-gtp": "imsa-badge-light",
+  "ser-imsa-gtd-pro": "imsa-badge-light",
+  "ser-imsa-gtd": "imsa-badge-emerald",
 };
 
 function getDecalSource(decal: DecalLayer): { key: string; src: string } | null {

@@ -131,6 +131,7 @@ if (hasSite) {
     "discord.html",
     "endurance/index.html",
     "endurance.html",
+    "app/mobile/index.html",
     "recursos/index.html",
     "api/index.html",
     "api/discord/index.json",
