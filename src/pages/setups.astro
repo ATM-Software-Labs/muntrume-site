@@ -154,7 +154,7 @@ for (const r of enriched) {
       <div class="st-filters">
         <label>
           <span>SEARCH <kbd data-i18n-title="p.1a3vaav" class="mmt-kbd" title="Pulsa / para buscar">/</kbd></span>
-          <input id="stSearch" type="search" placeholder="Monza, Spa, Ferrari, W01..." autocomplete="off" />
+          <input data-i18n-placeholder="stp.k1h963zz" id="stSearch" type="search" placeholder="Monza, Spa, Ferrari, W01..." autocomplete="off" />
         </label>
         <label>
           <span>CAR ({uniqueCars.length})</span>
@@ -173,7 +173,7 @@ for (const r of enriched) {
         <label>
           <span>WEEK</span>
           <select id="stWeek">
-            <option value="">Todas (W01–W12)</option>
+            <option data-i18n="stp.kxeamuu" value="">Todas (W01–W12)</option>
             {uniqueWeeks.map((w) => <option value={w}>{w}</option>)}
           </select>
         </label>
@@ -217,13 +217,13 @@ for (const r of enriched) {
         </div>
 
         <div id="stMoreWrap" class="st-more" hidden={enriched.length <= initialRows.length}>
-          <button type="button" id="stLoadMore" class="r-btn r-btn--ghost">Mostrar más setups</button>
+          <button data-i18n="stp.k1xwvfn6" type="button" id="stLoadMore" class="r-btn r-btn--ghost">Mostrar más setups</button>
         </div>
 
         <div id="stEmpty" class="st-empty" hidden role="status">
           <strong data-i18n="p.7hj0pd">No hay setups con esos filtros</strong>
           <span data-i18n="p.1seiiep">Prueba con otra categoría, coche, circuito o semana.</span>
-          <button type="button" id="stClear" class="r-btn r-btn--ghost">Limpiar filtros</button>
+          <button data-i18n="stp.k1qdpxau" type="button" id="stClear" class="r-btn r-btn--ghost">Limpiar filtros</button>
         </div>
       </div>
     </div>
@@ -336,6 +336,20 @@ for (const r of enriched) {
     @media (max-width: 560px) {
       .st-filters { grid-template-columns: 1fr; }
     }
+    /* Minimal pass: filters without frames, list with hairlines, quieter badges. */
+    .st-wrap { gap: 26px; }
+    .st-catbar, .st-filters { padding: 0; border: 0; border-radius: 0; background: transparent; }
+    .st-catpill { border-color: transparent; background: transparent; }
+    .st-catpill:hover { border-color: var(--r-line); }
+    .st-table-wrap { border: 0; border-top: 1px solid var(--r-line); border-radius: 0; background: transparent; }
+    .st-row { padding: 14px 2px; }
+    .st-brand-ico { border-color: transparent; background: transparent; }
+    .st-badge { border-color: transparent; background: transparent; padding-left: 0; }
+    .st-badge--season, .st-badge--eu { background: transparent; border-color: transparent; }
+    .st-act { border-color: transparent; background: transparent; }
+    .st-act:hover { border-color: var(--r-line); }
+    .st-act--primary { border-color: color-mix(in srgb, var(--r-accent, #10b981) 45%, transparent); background: transparent; }
+    .st-more { border-top: 0; }
   </style>
 
   <script>

@@ -76,7 +76,7 @@ const SITE_LINKS = [
     <link rel="manifest" href="/manifest-mobile.webmanifest" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/assets/img/icon-192.png" />
-    <script is:inline src="/assets/js/i18n.js?v=t355" defer></script>
+    <script is:inline src="/assets/js/i18n.js?v=t372" defer></script>
     <style is:global>
       :root {
         --bg: #0a0c10;
@@ -234,6 +234,14 @@ const SITE_LINKS = [
       .foot { text-align: center; font-size: 11.5px; color: var(--muted); }
 
       @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+      /* Minimal pass: hairline cards, metrics and history without inner boxes, more air. */
+      .shell { gap: 22px; }
+      .card { border-color: color-mix(in srgb, var(--line) 60%, transparent); }
+      .metric { border: 0; background: transparent; padding: 4px 0; }
+      .chip { border-color: transparent; background: var(--surface-2); }
+      .history { gap: 0; }
+      .h-row { border-width: 0 0 1px; border-radius: 0; background: transparent; padding-left: 0; padding-right: 0; }
+      .h-row:last-child { border-bottom: 0; }
     </style>
   </head>
   <body data-i18n-coverage="full">
@@ -837,6 +845,9 @@ const SITE_LINKS = [
           }
           if (!getTk()) { render(); return; }
           if (inFlight) return;
+          // La copia local se pinta al instante; la red (api.muntru.me) nunca bloquea la vista.
+          if (state) render();
+          if (typeof navigator !== "undefined" && navigator.onLine === false) { statusCode = "offline"; render(); schedulePoll(); return; }
           inFlight = true;
           const btn = $("mBtnRefresh");
           if (btn && toast) btn.disabled = true;

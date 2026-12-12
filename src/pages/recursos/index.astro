@@ -301,5 +301,9 @@ const totalRoutes = indexRows.reduce((sum, group) => sum + group.count, 0);
       border-top: 1px solid var(--r-line); color: var(--r-muted); font-size: 13.5px;
     }
     .rec-empty strong { color: var(--r-text); }
+    /* Minimal pass: search without a filled box. */
+    .rec-search { background: transparent; }
+    .rec-pill:not(.is-active) { border-color: transparent; }
+    .rec-pill:not(.is-active):hover { border-color: var(--r-line); }
   </style>
 </Layout>

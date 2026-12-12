@@ -1,10 +1,22 @@
+// APP_HOST_LIVE="1" only once app.muntru.me resolves (DNS + Worker custom domain/route).
+// Until then muntru.me/app/mobile/ is served same-origin instead of redirecting to a dead host.
+type Env = { APP_HOST_LIVE?: string };
+
+const APP_SHELL = "/app/mobile/index.html";
+
+function offlineShell(): Response {
+  const html = "<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>MMT Companion</title><meta name=\"robots\" content=\"noindex\"><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0a0c10;color:#e6e8eb;font:15px/1.5 system-ui,sans-serif}main{max-width:420px;padding:24px}a{color:#00e699}</style></head><body><main><h1 style=\"font-size:18px\">MMT Companion</h1><p>Servidor lento o en mantenimiento. Reintenta en unos segundos o abre la copia del nodo EU.</p><p lang=\"en\">Server slow or under maintenance. Retry in a few seconds or open the EU node copy.</p><p><a href=\"/\">Reintentar / Retry</a> · <a href=\"https://eu.muntru.me/app/mobile/\">eu.muntru.me/app/mobile/</a></p></main></body></html>";
+  return new Response(html, { status: 503, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "retry-after": "15" } });
+}
+
 export default {
-  async fetch(request: Request): Promise<Response> {
+  async fetch(request: Request, env: Env = {}): Promise<Response> {
     const url = new URL(request.url);
 
     if (
       url.hostname === "muntru.me" &&
       url.pathname.startsWith("/app/mobile") &&
+      env.APP_HOST_LIVE === "1" &&
       request.headers.get("x-mmt-origin-fetch") !== "1"
     ) {
       return Response.redirect("https://app.muntru.me/" + url.search, 301);
@@ -16,7 +28,8 @@ export default {
       }
 
       const isRootHtml = url.pathname === "/" || url.pathname === "/index.html";
-      const originPath = isRootHtml ? "/app/mobile/index.html" : url.pathname;
+      const wantsHtml = isRootHtml || (request.headers.get("accept") || "").includes("text/html");
+      const originPath = isRootHtml ? APP_SHELL : url.pathname;
       const target = new URL(originPath + url.search, "https://muntru.me");
 
       // Do not forward the original Host header ("app.muntru.me") to avoid redirect loops
@@ -30,12 +43,27 @@ export default {
         upstreamHeaders.set("cache-control", "no-cache");
       }
 
-      const resp = await fetch(target.toString(), {
-        method: request.method,
-        headers: upstreamHeaders,
-        redirect: "follow",
-        signal: AbortSignal.timeout(10000),
-      });
+      let resp: Response;
+      try {
+        resp = await fetch(target.toString(), {
+          method: request.method,
+          headers: upstreamHeaders,
+          redirect: "follow",
+          signal: AbortSignal.timeout(8000),
+        });
+        // Unknown page on app.muntru.me: serve the app shell instead of a 404.
+        if (resp.status === 404 && wantsHtml && originPath !== APP_SHELL) {
+          resp = await fetch(new URL(APP_SHELL, "https://muntru.me").toString(), {
+            headers: upstreamHeaders,
+            redirect: "follow",
+            signal: AbortSignal.timeout(8000),
+          });
+        }
+      } catch {
+        if (wantsHtml) return offlineShell();
+        return new Response("upstream timeout", { status: 504, headers: { "cache-control": "no-store" } });
+      }
+      if (wantsHtml && resp.status >= 500) return offlineShell();
 
       const outHeaders = new Headers(resp.headers);
       outHeaders.delete("x-frame-options");
