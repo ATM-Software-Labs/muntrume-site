@@ -27,7 +27,25 @@
     "GATEWAY_ENABLED": "1",
     "AUTO_SORT": "1",
     "DRY_RUN": "0",
-    "AUTOSORT_REV": "2", // bump to push AUTO_SORT / DRY_RUN / AUTOSORT to the running Gateway (resets the /autosort override)
+    "AUTOSORT_REV": "3", // bump to push AUTO_SORT / DRY_RUN / AUTOSORT / IDLE / ENGAGE to the running Gateway
+    // Inactivity watcher (anti-loop, 0 D1 reads): nudges quiet channels when last message is human and older than 4 h
+    "DISCORD_IDLE_ENABLED": "1",
+    "DISCORD_IDLE_CHANNELS": "1188239583478022167:general,1218987338600939590:setups,1374758830977712148:races,1581462692743356499:help,1310645521664311328:clips",
+    "DISCORD_IDLE_AFTER_MINUTES": "240",
+    "DISCORD_IDLE_COOLDOWN_MINUTES": "720",
+    "DISCORD_IDLE_POLL_MINUTES": "15",
+    "DISCORD_IDLE_LANG": "auto",
+    "DISCORD_IDLE_DRY_RUN": "0",
+    // Member engagement (0 D1 reads): greets new joins (DM + channel fallback) and active members with strict cooldowns
+    "DISCORD_ENGAGE_ENABLED": "1",
+    "DISCORD_ENGAGE_WELCOME_DM": "1",
+    "DISCORD_ENGAGE_FALLBACK_CHANNEL_ID": "1188239583478022167",
+    "DISCORD_ENGAGE_ACTIVE_CHANNELS": "1188239583478022167,1218987338600939590,1374758830977712148",
+    "DISCORD_ENGAGE_USER_COOLDOWN_MINUTES": "1440",
+    "DISCORD_ENGAGE_CHANNEL_COOLDOWN_MINUTES": "180",
+    "DISCORD_ENGAGE_ACTIVE_MIN_MESSAGES": "3",
+    "DISCORD_ENGAGE_LANG": "auto",
+    "DISCORD_ENGAGE_DRY_RUN": "0",
     // AutoSort config (channel IDs, not names). sources = where misplaced messages are detected; targets = destinations.
     "AUTOSORT": {
       "sources": ["1188239583478022167"],

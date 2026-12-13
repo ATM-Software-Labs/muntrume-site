@@ -5,26 +5,47 @@
  */
 import { DurableObject } from "cloudflare:workers";
 import { createSorter } from "./autosort.mjs";
+import { createAssistant, createMemoryStore, createSiteData } from "../../scripts/discord-assistant.mjs";
+import { cacheDisk } from "./node-io.worker.mjs";
+import { createInactivityWatcher } from "../../discord-bot/inactivity-watcher.mjs";
+import { createMemberEngagement } from "../../discord-bot/member-engagement.mjs";
 
 const GATEWAY = "https://gateway.discord.gg/?v=10&encoding=json";
-// GUILDS + GUILD_MESSAGES + MESSAGE_CONTENT (privileged, enabled in the portal). Falls back to GUILDS only if Discord refuses (4014).
-const INTENTS_FULL = 1 | (1 << 9) | (1 << 15);
-const INTENTS_BASE = 1;
+// GUILDS + GUILD_MEMBERS (optional) + GUILD_MESSAGES + DIRECT_MESSAGES + MESSAGE_CONTENT.
+// Falls back cleanly on 4014 (first drops GUILD_MEMBERS, then drops MESSAGE_CONTENT) so the bot always stays online.
+const INTENTS_WITH_MEMBERS = 1 | (1 << 1) | (1 << 9) | (1 << 12) | (1 << 15);
+const INTENTS_FULL = 1 | (1 << 9) | (1 << 12) | (1 << 15);
+const INTENTS_BASE = 1 | (1 << 12);
 const PRESENCE = { since: null, afk: false, status: "online", activities: [{ name: "muntru.me", type: 3 }] };
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "2";
+export const CODE_REV = "3";
 
 export class GatewayBot extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
-    this.sorter = null; this.intents = INTENTS_FULL;
-    this.ws = null; this.seq = null; this.acked = true; this.interval = 41250; this.ready = false; this.connecting = null;
+    this.sorter = null; this.assistant = null; this.idleWatcher = null; this.engagement = null;
+    this.intents = env.DISCORD_ENGAGE_ENABLED === "1" ? INTENTS_WITH_MEMBERS : INTENTS_FULL;
+    this.ws = null; this.seq = null; this.botId = env.DISCORD_APPLICATION_ID || null;
+    this.acked = true; this.interval = 41250; this.ready = false; this.connecting = null;
+    this.lastIdleTick = 0;
   }
   async status() {
     const s = (await this.ctx.storage.get(["session", "lastReady", "lastAck"])) || new Map();
-    return { ok: true, connected: !!this.ws && this.ready, lastReady: s.get("lastReady") || null, lastAck: s.get("lastAck") || null, intents: this.intents, autoSort: await (await this.getSorter()).status(), codeRev: CODE_REV };
+    const idle = await this.getIdleWatcher();
+    const eng = await this.getEngagement();
+    return {
+      ok: true,
+      connected: !!this.ws && this.ready,
+      lastReady: s.get("lastReady") || null,
+      lastAck: s.get("lastAck") || null,
+      intents: this.intents,
+      autoSort: await (await this.getSorter()).status(),
+      idle: idle ? { enabled: true, channels: idle.channels.length, idleAfterMin: Math.round(idle.idleAfterMs / 60000), cooldownMin: Math.round(idle.cooldownMs / 60000), dryRun: idle.defaultDryRun } : { enabled: false },
+      engagement: eng ? { enabled: true, ...eng.getSnapshot(), dryRun: eng.defaultDryRun } : { enabled: false },
+      codeRev: CODE_REV,
+    };
   }
   /** Called by the Worker with its current vars: deploys reach this long-lived object this way (a plain deploy does not restart it). */
   async configure(conf) {
@@ -33,20 +54,58 @@ export class GatewayBot extends DurableObject {
     if (stored && stored.rev === String(conf?.rev || "")) { this.conf = stored; return { ok: true, changed: false }; }
     const next = { rev: String(conf?.rev || ""), vars: conf?.vars || {} };
     await this.ctx.storage.put("conf", next); await this.ctx.storage.delete("autosort"); // a new config revision resets the runtime /autosort override
-    this.conf = next; this.sorter = null;
+    this.conf = next; this.sorter = null; this.idleWatcher = null; this.engagement = null;
     return { ok: true, changed: true };
   }
-  async getSorter() {
+  async mergedEnv() {
     if (!this.conf) this.conf = (await this.ctx.storage.get("conf")) || { rev: "", vars: {} };
+    return { ...this.env, ...this.conf.vars };
+  }
+  async getSorter() {
+    const env = await this.mergedEnv();
     if (!this.sorter) {
       this.sorter = createSorter({
-        env: { ...this.env, ...this.conf.vars },
+        env,
         api: (method, route, body, reason) => this.api(method, route, body, reason),
         store: { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) },
         log,
       });
     }
     return this.sorter;
+  }
+  async getAssistant() {
+    if (!this.assistant) {
+      const env = await this.mergedEnv();
+      const origin = String(env.PUBLIC_SITE_ORIGIN || "https://muntru.me").replace(/\/+$/, "");
+      const site = createSiteData({ origin, disk: cacheDisk(), ttlMs: (Number(env.ASSISTANT_CACHE_TTL_SECONDS) || 900) * 1000 });
+      this.assistant = createAssistant({ env, store: createMemoryStore(), site });
+    }
+    return this.assistant;
+  }
+  async getIdleWatcher() {
+    const env = await this.mergedEnv();
+    if (env.DISCORD_IDLE_ENABLED !== "1" || !env.DISCORD_IDLE_CHANNELS) return null;
+    if (!this.idleWatcher) {
+      this.idleWatcher = createInactivityWatcher({
+        env,
+        api: (method, route, body) => this.api(method, route, body),
+        botId: this.botId || env.DISCORD_APPLICATION_ID || null,
+        log: (entry) => log({ msg: "idle_watcher", ...entry }),
+      });
+    }
+    return this.idleWatcher;
+  }
+  async getEngagement() {
+    const env = await this.mergedEnv();
+    if (env.DISCORD_ENGAGE_ENABLED !== "1") return null;
+    if (!this.engagement) {
+      this.engagement = createMemberEngagement({
+        env,
+        api: (method, route, body) => this.api(method, route, body),
+        log: (entry) => log({ msg: "member_engage", ...entry }),
+      });
+    }
+    return this.engagement;
   }
   async api(method, route, body, reason) {
     for (let i = 0; i < 2; i++) {
@@ -116,13 +175,29 @@ export class GatewayBot extends DurableObject {
       case 0: {
         if (m.t === "READY") {
           this.ready = true;
+          if (m.d && m.d.user && m.d.user.id) this.botId = String(m.d.user.id);
           await this.ctx.storage.put({ session: m.d.session_id, resumeUrl: m.d.resume_gateway_url, seq: this.seq, lastReady: new Date().toISOString() });
-          log({ msg: "gateway_ready" });
+          log({ msg: "gateway_ready", intents: this.intents });
         } else if (m.t === "RESUMED") {
           this.ready = true; log({ msg: "gateway_resumed" });
+        } else if (m.t === "GUILD_MEMBER_ADD") {
+          const eng = await this.getEngagement();
+          if (eng) await eng.onGuildMemberAdd(m.d);
         } else if (m.t === "MESSAGE_CREATE") {
+          const selfId = this.botId || this.env.DISCORD_APPLICATION_ID || null;
+          const isDm = !m.d.guild_id;
+          const isMention = Boolean(selfId && (m.d.mentions || []).some((u) => String(u.id) === String(selfId)));
+          if ((isDm || isMention) && selfId) {
+            const reply = await (await this.getAssistant()).handleMessage(m.d, selfId);
+            if (reply) {
+              await this.api("POST", "/channels/" + m.d.channel_id + "/messages", reply);
+              break;
+            }
+          }
           const out = await (await this.getSorter()).handleMessage(m.d);
           if (out === "forwarded" || out === "failed" || out === "dry" || out === "rate_limited") log({ msg: "autosort", out });
+          const eng = await this.getEngagement();
+          if (eng && m.d.guild_id) await eng.onMemberMessage(m.d, selfId);
         }
         break;
       }
@@ -132,8 +207,11 @@ export class GatewayBot extends DurableObject {
     if (ws !== this.ws) return;
     this.ws = null; this.ready = false;
     log({ msg: "gateway_closed", code });
-    if (code === 4014 && this.intents !== INTENTS_BASE) { // privileged intent refused: stay online without message events
-      this.intents = INTENTS_BASE; log({ msg: "gateway_intents_downgraded" }); this.ctx.storage.setAlarm(Date.now() + 2000); return;
+    if (code === 4014 && this.intents === INTENTS_WITH_MEMBERS) { // Server Members intent not enabled in portal: keep Message Content + DMs
+      this.intents = INTENTS_FULL; log({ msg: "gateway_intents_downgraded", to: "full_no_members" }); this.ctx.storage.setAlarm(Date.now() + 2000); return;
+    }
+    if (code === 4014 && this.intents !== INTENTS_BASE) { // privileged intent refused: stay online without message content
+      this.intents = INTENTS_BASE; log({ msg: "gateway_intents_downgraded", to: "base" }); this.ctx.storage.setAlarm(Date.now() + 2000); return;
     }
     if ([4004, 4010, 4011, 4012, 4013, 4014].includes(code)) return; // fatal (auth/intents): wait for /gateway/status to retry
     if ([4007, 4009].includes(code)) this.ctx.storage.delete(["session", "seq", "resumeUrl"]);
@@ -146,6 +224,15 @@ export class GatewayBot extends DurableObject {
     this.acked = false;
     this.send(1, this.seq);
     await this.ctx.storage.put({ seq: this.seq, lastAck: new Date().toISOString() });
+    try {
+      const idle = await this.getIdleWatcher();
+      if (idle && Date.now() - this.lastIdleTick >= idle.pollMs) {
+        this.lastIdleTick = Date.now();
+        await idle.tick();
+      }
+    } catch (e) {
+      log({ msg: "idle_tick_error", error: String(e && e.message).slice(0, 120) });
+    }
     await this.ctx.storage.setAlarm(Date.now() + this.interval);
   }
 }
