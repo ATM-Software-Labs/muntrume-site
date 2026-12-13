@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "dryRun": false,
+  "d1Reads": 0,
+  "nonDestructive": {
+    "deletedWithoutBackup": 0,
+    "overwritten": 0
+  },
+  "archiveRoot": "C:\\Users\\Alberto\\Documents\\iRacing\\setups\\_MuntrumeArchive\\2027-s1-wrong-week",
+  "stats": {
+    "carsProcessed": 71,
+    "movedWrongTrackFolders": 232,
+    "movedWrongFilesToArchive": 640,
+    "createdMissingVariantFiles": 480
+  },
+  "temerarioCanonicalWeeks": [
+    {
+      "week": 1,
+      "tracks": [
+        "Watkins Glen International [imsa-iracing-series-by-go-fast-2027-season-1]",
+        "Autodromo Nazionale Monza [gt-sprint-series-by-simucube-2027-season-1]"
+      ]
+    },
+    {
+      "week": 2,
+      "tracks": [
+        "Circuit Paul Ricard [imsa-iracing-series-by-go-fast-2027-season-1]",
+        "Road America [gt-sprint-series-by-simucube-2027-season-1]"
+      ]
+    },
+    {
+      "week": 3,
+      "tracks": [
+        "Mobility Resort Motegi [imsa-iracing-series-by-go-fast-2027-season-1]",
+        "Circuit Paul Ricard [gt-sprint-series-by-simucube-2027-season-1]"
+      ]
+    },
+    {
+      "week": 4,
+      "tracks": [
+        "Canadian Tire Motorsports Park [imsa-iracing-series-by-go-fast-2027-season-1]",
+        "Watkins Glen International [gt-sprint-series-by-simucube-2027-season-1]"
+      ]
+    },
+    {
+      "week": 5,
+      "tracks": [
+        "MotorLand Aragón [imsa-iracing-series-by-go-fast-2027-season-1]",
+        "Nürburgring Grand-Prix-Strecke [gt-sprint-series-by-simucube-2027-season-1]"
+      ]
+    },
+    {
+      "week": 6,
+      "tracks": [
+        "Daytona International Speedway [imsa-iracing-series-by-go-fast-2027-season-1]",
+        "Road America [imsa-endurance-series-2027-season-1]"
+      ]
+    },
+    {
+      "week": 7,
+      "tracks": [
+        "Hockenheimring Baden-Württemberg [imsa-iracing-series-by-go-fast-2027-season-1]",
+        "Silverstone Circuit [gt-sprint-series-by-simucube-2027-season-1]"
+      ]
+    },
+    {
+      "week": 8,
+      "tracks": [
+        "Autodromo Internazionale Enzo e Dino Ferrari [imsa-iracing-series-by-go-fast-2027-season-1]",
+        "Circuit de Spa-Francorchamps [gt-sprint-series-by-simucube-2027-season-1]"
+      ]
+    },
+    {
+      "week": 9,
+      "tracks": [
+        "Autodromo Internazionale del Mugello [imsa-iracing-series-by-go-fast-2027-season-1]",
+        "St. Petersburg Grand Prix [gt-sprint-series-by-simucube-2027-season-1]"
+      ]
+    },
+    {
+      "week": 10,
+      "tracks": [
+        "Autódromo José Carlos Pace [imsa-iracing-series-by-go-fast-2027-season-1]",
+        "Red Bull Ring [gt-sprint-series-by-simucube-2027-season-1]"
+      ]
+    },
+    {
+      "week": 11,
+      "tracks": [
+        "Road America [imsa-iracing-series-by-go-fast-2027-season-1]",
+        "Mount Panorama Circuit [gt-sprint-series-by-simucube-2027-season-1]"
+      ]
+    },
+    {
+      "week": 12,
+      "tracks": [
+        "Circuit de Spa-Francorchamps [imsa-iracing-series-by-go-fast-2027-season-1]",
+        "Circuit des 24 Heures du Mans [gt-sprint-series-by-simucube-2027-season-1]"
+      ]
+    }
+  ]
+}
