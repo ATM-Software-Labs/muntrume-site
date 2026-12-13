@@ -1,11 +1,22 @@
 #!/usr/bin/env node
 /** Bundles workers/muntru-bot for Cloudflare: swaps the Node-only modules (fs, http server) for Worker versions. */
 import { build } from "esbuild";
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadSiteLinks } from "../../scripts/assistant/node-io.mjs";
+import { extractWeeklyBriefingData } from "./weekly-briefing.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, "..", "..");
+
+function loadWeeklyBriefingData() {
+  const schedPath = path.join(ROOT, "public", "data", "season_schedule_2027_s1.json");
+  const auditPath = path.join(ROOT, "public", "data", "garage61-team-audit.json");
+  const scheduleJson = JSON.parse(fs.readFileSync(schedPath, "utf8"));
+  const auditJson = fs.existsSync(auditPath) ? JSON.parse(fs.readFileSync(auditPath, "utf8")) : null;
+  return extractWeeklyBriefingData(scheduleJson, auditJson);
+}
 const swap = {
   name: "muntru-bot-swaps",
   setup(b) {
@@ -13,8 +24,10 @@ const swap = {
     b.onResolve({ filter: /\/node-http\.mjs$/ }, () => ({ path: "node-http-stub", namespace: "stub" }));
     b.onResolve({ filter: /^node:http$/ }, () => ({ path: "http-stub", namespace: "stub" }));
     b.onResolve({ filter: /^virtual:site-links$/ }, () => ({ path: "site-links", namespace: "stub" }));
+    b.onResolve({ filter: /^virtual:weekly-briefing-data$/ }, () => ({ path: "weekly-briefing-data", namespace: "stub" }));
     b.onLoad({ filter: /.*/, namespace: "stub" }, (a) => {
       if (a.path === "site-links") return { contents: "export default " + JSON.stringify(loadSiteLinks()), loader: "js" };
+      if (a.path === "weekly-briefing-data") return { contents: "export default " + JSON.stringify(loadWeeklyBriefingData()), loader: "js" };
       if (a.path === "http-stub") return { contents: "export default {};", loader: "js" };
       return { contents: "const no = () => null; export const buildServices = no, nodeHandler = no, startBackground = no, defaultDataDir = no;", loader: "js" };
     });

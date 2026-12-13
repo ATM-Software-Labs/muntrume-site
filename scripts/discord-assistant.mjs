@@ -45,7 +45,10 @@ export const ASSISTANT_COMMANDS = [
     ] }),
     opt(1, "borrar", "delete", "Borrar tu perfil y recordatorios", "Delete your profile and reminders"),
   ] },
-  { type: 1, ...L("semana", "week"), ...D("Series y circuitos de esta semana para tu clase", "This week's series and tracks for your class"), options: [opt(3, "clase", "class", "Otra clase", "Another class", { choices: CLASS_CHOICES })] },
+  { type: 1, ...L("semana", "week"), ...D("Briefing semanal 2027 S1 (GT Sprint, IMSA, NEC en W13 y Garage 61)", "2027 S1 weekly briefing (GT Sprint, IMSA, NEC in W13 & Garage 61)"), options: [
+    opt(4, "semana", "week", "Semana concreta (1-12 regular, 13 NEC)", "Specific week (1-12 regular, 13 NEC)", { min_value: 1, max_value: 13 }),
+    opt(3, "clase", "class", "Otra clase", "Another class", { choices: CLASS_CHOICES }),
+  ] },
   { type: 1, ...L("calendario", "calendar"), ...D("Calendario de una semana concreta", "Calendar for a given week"), options: [
     opt(4, "semana", "week", "Número de semana (1-12)", "Week number (1-12)", { min_value: 1, max_value: 12 }),
     opt(3, "clase", "class", "Clase", "Class", { choices: CLASS_CHOICES }),
