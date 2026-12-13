@@ -28,7 +28,7 @@ import { applyProgressiveAccess, handleSelfRoleInteraction } from "./progressive
 import { handleCondicionesInteraction } from "./event-conditions.mjs";
 import eventConditionsData from "virtual:event-conditions-data";
 import { isGeneralChannel, canReplyToGeneralMention, sanitizeBotText, CHANNEL_ROUTES } from "./channel-policy.mjs";
-import { syncBopLapsTable, handleBopLapsInteraction } from "./bop-laps.mjs";
+import { syncBopLapsTable, handleBopLapsInteraction, handleBopLapsAutocomplete } from "./bop-laps.mjs";
 import { runFullGeneralMaintenance } from "./general-cleanup-and-archive.mjs";
 
 const GATEWAY = "https://gateway.discord.gg/?v=10&encoding=json";
@@ -41,7 +41,7 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "35";
+export const CODE_REV = "36";
 
 export class GatewayBot extends DurableObject {
   constructor(ctx, env) {
@@ -332,8 +332,14 @@ export class GatewayBot extends DurableObject {
       now: new Date(),
     });
   }
-  async getBopLapsCache() {
-    return (await this.ctx.storage.get("bop_laps_cache")) || null;
+  async getBopLapsCache(opts = {}) {
+    const cached = (await this.ctx.storage.get("bop_laps_cache")) || null;
+    const ageMs = cached?.updatedAt ? (Date.now() - Date.parse(String(cached.updatedAt))) : Infinity;
+    if (opts.refreshIfStale && (!cached || !Number.isFinite(ageMs) || ageMs > 60_000)) {
+      await this.syncBopLaps({ dryRun: false }).catch(() => {});
+      return (await this.ctx.storage.get("bop_laps_cache")) || cached;
+    }
+    return cached;
   }
   async runGeneralMaintenance(opts = {}) {
     const env = await this.mergedEnv();
@@ -435,8 +441,8 @@ export class GatewayBot extends DurableObject {
     // 3g) Apply progressive channel access & pinned role selector (backup overwrites first, 0 D1)
     const progressiveAccess = await this.applyProgressiveAccess({ dryRun: false });
 
-    // 3h) Sync A->Z BoP Lap Table from #laps -> editable message in #setups (0 D1, never #general)
-    const bopLaps = await this.syncBopLaps({ dryRun: false });
+    // 3h) Force-push clean #setups BoP Lap Table once on CODE_REV 36 (removes old SUPPRESS_EMBEDS & refreshes #laps)
+    const bopLaps = await this.syncBopLaps({ dryRun: false, force: true });
 
     // 3h) Clean ONLY Muntru Bot's unpinned messages in #general, index historical eras & audit abandoned channels (0 D1)
     const generalMaintenance = await this.runGeneralMaintenance({ dryRun: false });
@@ -661,9 +667,14 @@ export class GatewayBot extends DurableObject {
             this.trackCommand({ name: interaction.data.name, userId: uid, query: qOpt ? String(qOpt.value || "") : "", isAi: interaction.data.name === "preguntar" || interaction.data.name === "pregunta" }).catch(() => {});
           }
           try {
+            const bopAutoOut = interaction.type === 4 ? handleBopLapsAutocomplete(interaction, weeklyBriefingData) : null;
+            if (bopAutoOut) {
+              await this.api("POST", `/interactions/${interaction.id}/${interaction.token}/callback`, bopAutoOut.response);
+              break;
+            }
             const own = handleAutosortInteraction(interaction, { stub: this, env });
             const selfRoleOut = own ? null : await handleSelfRoleInteraction(interaction, { env, api: (m, r, b) => this.api(m, r, b) });
-            const cachedLaps = interaction?.data?.name === "bop-laps" ? await this.getBopLapsCache() : null;
+            const cachedLaps = interaction?.data?.name === "bop-laps" ? await this.getBopLapsCache({ refreshIfStale: true }) : null;
             const briefingOut = (own || selfRoleOut) ? null : (handleSemanaBriefingInteraction(interaction, weeklyBriefingData, env) || handleNovedadesSetupsInteraction(interaction, setupsUpdatesSnapshot, env) || handleRadarInteraction(interaction, raceForumFeed, env) || handleCondicionesInteraction(interaction, eventConditionsData, env) || handleBopLapsInteraction(interaction, { weeklyData: weeklyBriefingData, cachedLaps, env }));
             const out = own || selfRoleOut || briefingOut || await handleDiscordInteraction(interaction, env, (method, route, body, reason) => this.api(method, route, body, reason), await this.getAssistant());
             const resp = out && out.response ? out.response : { type: 4, data: { flags: 64, content: "…" } };

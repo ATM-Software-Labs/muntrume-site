@@ -14,6 +14,7 @@ import {
   buildBopLapsPayload,
   syncBopLapsTable,
   handleBopLapsInteraction,
+  handleBopLapsAutocomplete,
 } from "../../workers/muntru-bot/bop-laps.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -59,9 +60,11 @@ test("bop-laps: parses real #laps entries, omits driver names, filters old weeks
   // Strictly anonymous: no driver field stored
   assert.equal("driver" in parsed[0], false);
 
-  const icons = resolveBrandIcons([{ id: "777", name: "porsche" }]);
-  assert.equal(icons["Porsche"], "<:porsche:777>");
-  assert.equal(icons["BMW"], "`[BMW]`");
+  const icons = resolveBrandIcons([{ id: "777", name: "porsche" }], [{ id: "888", name: "bmw" }]);
+  assert.equal(icons["Porsche"].prefix, "<:porsche:777>");
+  assert.equal(icons["BMW"].prefix, "<:bmw:888>");
+  assert.equal(icons["Acura"].isEmoji, false);
+  assert.match(icons["Acura"].logoUrl, /logo-acura\.svg$/);
 
   const weekWindow = { minMs: Date.parse("2026-12-11T00:00:00Z"), maxMs: Date.parse("2026-12-22T00:00:00Z") };
   const table = buildTrackBopTable("Watkins Glen International", parsed, icons, weekWindow);
@@ -171,4 +174,31 @@ test("bop-laps: enforces max 1/day automatic post ONLY on new weekly records & e
   assert.equal(v2Parsed[0].brand, "Ferrari");
   assert.equal(v2Parsed[0].category, "GT3");
   assert.equal(v2Parsed[0].lapFormatted, "1:43.420");
+
+  // Autocomplete for /bop-laps (semana, serie, circuito)
+  const autoWeek = handleBopLapsAutocomplete({
+    type: 4,
+    data: { name: "bop-laps", options: [{ name: "semana", value: "W0", focused: true }] },
+  }, weeklyData);
+  assert.equal(autoWeek.response.type, 8);
+  assert.ok(autoWeek.response.data.choices.some((c) => c.value === "W01"));
+
+  const autoSerie = handleBopLapsAutocomplete({
+    type: 4,
+    data: { name: "bop-laps", options: [{ name: "serie", value: "", focused: true }] },
+  }, weeklyData);
+  assert.equal(autoSerie.response.data.choices[0].value, "GT3");
+
+  const autoTrack = handleBopLapsAutocomplete({
+    type: 4,
+    data: {
+      name: "bop-laps",
+      options: [
+        { name: "semana", value: "W01" },
+        { name: "circuito", value: "", focused: true },
+      ],
+    },
+  }, weeklyData);
+  assert.ok(autoTrack.response.data.choices.some((c) => /Watkins Glen/.test(c.value)));
+  assert.ok(autoTrack.response.data.choices.some((c) => /Monza/.test(c.value)));
 });

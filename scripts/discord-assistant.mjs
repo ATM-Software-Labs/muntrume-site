@@ -90,16 +90,10 @@ export const ASSISTANT_COMMANDS = [
     ] }),
     opt(3, "circuito", "track", "Buscar por circuito (ej. Monza, Watkins, Paul Ricard)", "Search by track (e.g. Monza, Watkins, Paul Ricard)", { max_length: 80 }),
   ] },
-  { type: 1, ...L("bop-laps", "bop-laps"), ...D("Tabla BoP semanal por categoría y marca (A-Z) sin nombres de piloto, desde #laps", "Weekly BoP lap table by category & brand (A-Z), anonymous, from #laps"), options: [
-    opt(3, "categoria", "category", "Categoría road 2027 S1", "2027 S1 road category", { choices: [
-      { name: "GT3", value: "GT3" },
-      { name: "GTP", value: "GTP" },
-      { name: "LMP2", value: "LMP2" },
-      { name: "GT4", value: "GT4" },
-      { name: "Formula", value: "Formula" },
-    ] }),
-    opt(4, "semana", "week", "Semana (1-12 regular, 13 NEC)", "Week (1-12 regular, 13 NEC)", { min_value: 1, max_value: 13 }),
-    opt(3, "circuito", "track", "Circuito concreto (ej. Monza, Watkins Glen)", "Specific track (e.g. Monza, Watkins Glen)", { max_length: 80 }),
+  { type: 1, ...L("bop-laps", "bop-laps"), ...D("Tabla BoP semanal por serie y marca (A-Z) sin nombres de piloto, desde #laps", "Weekly BoP lap table by series & brand (A-Z), anonymous, from #laps"), options: [
+    opt(3, "serie", "series", "Serie o categoría road 2027 S1 (GT3 primero)", "2027 S1 road series/category (GT3 first)", { autocomplete: true, max_length: 40 }),
+    opt(3, "semana", "week", "Semana (W01..W12 regular, W13 NEC)", "Week (W01..W12 regular, W13 NEC)", { autocomplete: true, max_length: 20 }),
+    opt(3, "circuito", "track", "Circuito (filtrado por semana/serie)", "Track (filtered by week/series)", { autocomplete: true, max_length: 80 }),
     opt(5, "solo_para_mi", "private", "Responder solo para mí (efímero; automático en #general)", "Reply only to me (ephemeral; automatic in #general)"),
   ] },
   { type: 1, ...L("endurance", "endurance"), ...D("Próximos eventos de resistencia", "Upcoming endurance events") },
