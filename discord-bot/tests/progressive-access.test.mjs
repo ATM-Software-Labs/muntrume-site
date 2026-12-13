@@ -8,12 +8,23 @@ import {
   CORE_ROLE_IDS,
 } from "../../workers/muntru-bot/progressive-access.mjs";
 
-test("progressive-access: classifies channels into 5 tiers (public, iracing, endurance, setups, staff)", () => {
+test("progressive-access: classifies channels into 5 tiers and keeps #laps permanently public", () => {
   assert.equal(classifyChannelTier({ id: "1188239583478022167", name: "general" }), "public");
-  assert.equal(classifyChannelTier({ id: "1302272941643272243", name: "telemetry" }), "iracing");
+  assert.equal(classifyChannelTier({ id: "1302272941643272243", name: "⏱️┃laps" }), "public");
+  assert.equal(classifyChannelTier({ id: "1310645684059504640", name: "liveries" }), "iracing");
   assert.equal(classifyChannelTier({ id: "1374758830977712148", name: "endurance-races" }), "endurance");
   assert.equal(classifyChannelTier({ id: "1218987338600939590", name: "setups" }), "setups");
   assert.equal(classifyChannelTier({ id: "1581462727489232987", name: "bot-log" }), "staff");
+
+  const lapsMerged = mergeProgressiveOverwrites({
+    existingOverwrites: [{ id: "1188239582865661992", type: 0, allow: "0", deny: "1024" }],
+    tier: "public",
+    guildId: "1188239582865661992",
+    roles: { ...CORE_ROLE_IDS, setups: "999000111" },
+  });
+  assert.equal(lapsMerged.find((ow) => ow.id === "1188239582865661992")?.allow, "1024");
+  assert.equal(lapsMerged.find((ow) => ow.id === "1188239582865661992")?.deny, "0");
+  assert.equal(lapsMerged.find((ow) => ow.id === CORE_ROLE_IDS.fan)?.allow, "1024");
 });
 
 test("progressive-access: preserves other bot overwrites while enforcing tier visibility", () => {

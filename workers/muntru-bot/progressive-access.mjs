@@ -45,6 +45,10 @@ export function classifyChannelTier(ch) {
   const id = String(ch?.id || "");
   const name = String(ch?.name || "").toLowerCase();
 
+  // #laps (1302272941643272243) is ALWAYS public (Garage 61 lap times are public)
+  if (id === "1302272941643272243" || /\blaps?\b/i.test(name)) {
+    return "public";
+  }
   if (id === "1581462727489232987" || /\b(bot-log|staff|admin|mod|developments|archive-)\b/i.test(name)) {
     return "staff";
   }
@@ -55,7 +59,6 @@ export function classifyChannelTier(ch) {
     return "endurance";
   }
   if (
-    id === "1302272941643272243" ||
     id === "1310645684059504640" ||
     id === "1581462692743356499" ||
     /\b(telemetr|liver|skin|iracing|series|training\s*room|race\s*room|calendar|bop|support|soporte|help)\b/i.test(name)
@@ -88,11 +91,10 @@ export function mergeProgressiveOverwrites({ existingOverwrites = [], tier, guil
   const deny = (id) => (id ? { id: String(id), type: 0, allow: "0", deny: denyBits } : null);
 
   if (tier === "public") {
-    // Public zone: keep @everyone visible (do not lock out existing members), ensure core roles allowed
-    const baseEveryone = (Array.isArray(existingOverwrites) ? existingOverwrites : []).find((ow) => String(ow?.id) === String(guildId));
+    // Public zone: explicitly allow @everyone & Fan (never deny VIEW_CHANNEL on public channels like #laps)
     return [
-      ...(baseEveryone ? [baseEveryone] : []),
       ...kept,
+      allow(guildId),
       allow(roles.fan),
       allow(roles.iracing),
       allow(roles.endurance),
@@ -232,6 +234,7 @@ export async function applyProgressiveAccess({ env = {}, api, store, dryRun = fa
   const summary = { public: [], iracing: [], endurance: [], setups: [], staff: [] };
   const updated = [];
   const failed = [];
+  let lapsPublicStatus = 0;
 
   for (const ch of channels) {
     // Only apply to text (0), voice (2), category (4), announcement (5), forum (15)
@@ -239,8 +242,9 @@ export async function applyProgressiveAccess({ env = {}, api, store, dryRun = fa
     const tier = classifyChannelTier(ch);
     summary[tier].push(String(ch.name || ch.id));
 
-    // Only patch non-public channels so public channels never risk accidental lockout
-    if (tier === "public") continue;
+    const isLapsCh = String(ch.id) === "1302272941643272243" || /\blaps?\b/i.test(String(ch.name || ""));
+    // Keep other public channels untouched, but explicitly ensure #laps is set public (ViewChannel: true for @everyone & Fan)
+    if (tier === "public" && !isLapsCh) continue;
 
     const merged = mergeProgressiveOverwrites({
       existingOverwrites: ch.permission_overwrites || [],
@@ -256,6 +260,7 @@ export async function applyProgressiveAccess({ env = {}, api, store, dryRun = fa
     }
 
     const res = await api("PATCH", `/channels/${ch.id}`, { permission_overwrites: merged });
+    if (isLapsCh) lapsPublicStatus = res?.status || 0;
     if (res?.ok) {
       updated.push({ id: String(ch.id), name: ch.name, tier, status: res.status });
     } else {
@@ -289,6 +294,7 @@ export async function applyProgressiveAccess({ env = {}, api, store, dryRun = fa
     d1Reads: 0,
     roles,
     createdSetupsRole,
+    lapsPublicStatus,
     updatedCount: updated.length,
     failedCount: failed.length,
     tiers: {

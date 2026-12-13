@@ -41,7 +41,7 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "33";
+export const CODE_REV = "34";
 
 export class GatewayBot extends DurableObject {
   constructor(ctx, env) {
@@ -516,6 +516,7 @@ export class GatewayBot extends DurableObject {
       progressiveAccess: {
         createdSetupsRole: Boolean(progressiveAccess.createdSetupsRole),
         setupsRoleId: progressiveAccess.roles?.setups || null,
+        lapsPublicStatus: progressiveAccess.lapsPublicStatus || 0,
         updatedChannels: progressiveAccess.updatedCount || 0,
         failedChannels: progressiveAccess.failedCount || 0,
         tiers: progressiveAccess.tiers || null,
