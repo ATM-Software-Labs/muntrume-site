@@ -12,10 +12,11 @@
     "approvedSeriesEvaluated": 50,
     "omittedNoCarSeriesCount": 1,
     "omittedOvalWeeksCount": 11,
-    "totalRoadSetups": 1099,
+    "totalRoadSetups": 1081,
     "generatedNew": 0,
     "skippedExisting": 1099,
-    "verifiedWithStoParser": 1099
+    "verifiedWithStoParser": 1099,
+    "excludedBrandsHatch": 18
   },
   "excludedRegionalSeries": [
     "gt3-regional-tour-by-sensithaptics-americas-2027-season-1",
@@ -2147,27 +2148,6 @@
       ]
     },
     {
-      "id": "audi-90-gto/brands-hatch-circuit",
-      "car": "Audi 90 GTO",
-      "carSlug": "audi-90-gto",
-      "carClass": "ROAD",
-      "track": "Brands Hatch Circuit",
-      "config": "Grand Prix",
-      "trackSlug": "brands-hatch-circuit",
-      "file": "/setups/2027-s1/audi-90-gto/brands-hatch-circuit.sto",
-      "setupHash": "b061846aefb1258a3ac67d8226bc1cc8a8ccf66d814c1330ae2e85d68107acb4",
-      "bopTier": null,
-      "downforce": "High Downforce",
-      "fuelL": 42,
-      "brakeBias": 56.2,
-      "series": [
-        "imsa-vintage-series-2027-season-1"
-      ],
-      "weeks": [
-        2
-      ]
-    },
-    {
       "id": "audi-90-gto/circuito-de-navarra",
       "car": "Audi 90 GTO",
       "carSlug": "audi-90-gto",
@@ -2662,27 +2642,6 @@
       ],
       "weeks": [
         10
-      ]
-    },
-    {
-      "id": "audi-rs3-lms-gen2-tcr/brands-hatch-circuit",
-      "car": "Audi RS3 LMS Gen2 TCR",
-      "carSlug": "audi-rs3-lms-gen2-tcr",
-      "carClass": "TCR",
-      "track": "Brands Hatch Circuit",
-      "config": "Indy",
-      "trackSlug": "brands-hatch-circuit",
-      "file": "/setups/2027-s1/audi-rs3-lms-gen2-tcr/brands-hatch-circuit.sto",
-      "setupHash": "7c54309cf2223a5fed583d8d681ce417b29001dfdab3fd30b4037f2b52d71d5e",
-      "bopTier": null,
-      "downforce": "High Downforce",
-      "fuelL": 38,
-      "brakeBias": 61.2,
-      "series": [
-        "track-day-2027-season-1"
-      ],
-      "weeks": [
-        4
       ]
     },
     {
@@ -3394,29 +3353,6 @@
       ],
       "weeks": [
         10
-      ]
-    },
-    {
-      "id": "bmw-m2-racing-g87/brands-hatch-circuit",
-      "car": "BMW M2 Racing (G87)",
-      "carSlug": "bmw-m2-racing-g87",
-      "carClass": "CUP",
-      "track": "Brands Hatch Circuit",
-      "config": "Grand Prix",
-      "trackSlug": "brands-hatch-circuit",
-      "file": "/setups/2027-s1/bmw-m2-racing-g87/brands-hatch-circuit.sto",
-      "setupHash": "1a07ba9e699b78d0f3b7f37c6c3059dd6907b4b2756d4cf21b46c93730f10c30",
-      "bopTier": null,
-      "downforce": "High Downforce",
-      "fuelL": 44,
-      "brakeBias": 54.2,
-      "series": [
-        "bmw-m-power-challenge-2027-season-1",
-        "track-day-2027-season-1"
-      ],
-      "weeks": [
-        2,
-        4
       ]
     },
     {
@@ -5565,28 +5501,6 @@
       ],
       "weeks": [
         10
-      ]
-    },
-    {
-      "id": "caterham-420r/brands-hatch-circuit",
-      "car": "Caterham 420R",
-      "carSlug": "caterham-420r",
-      "carClass": "CUP",
-      "track": "Brands Hatch Circuit",
-      "config": "Indy",
-      "trackSlug": "brands-hatch-circuit",
-      "file": "/setups/2027-s1/caterham-420r/brands-hatch-circuit.sto",
-      "setupHash": "1a07ba9e699b78d0f3b7f37c6c3059dd6907b4b2756d4cf21b46c93730f10c30",
-      "bopTier": null,
-      "downforce": "High Downforce",
-      "fuelL": 44,
-      "brakeBias": 54.2,
-      "series": [
-        "caterham-420r-cup-2027-season-1",
-        "track-day-2027-season-1"
-      ],
-      "weeks": [
-        4
       ]
     },
     {
@@ -9724,27 +9638,6 @@
       ]
     },
     {
-      "id": "ford-mustang-fr500s/brands-hatch-circuit",
-      "car": "Ford Mustang FR500S",
-      "carSlug": "ford-mustang-fr500s",
-      "carClass": "ROAD",
-      "track": "Brands Hatch Circuit",
-      "config": "Indy",
-      "trackSlug": "brands-hatch-circuit",
-      "file": "/setups/2027-s1/ford-mustang-fr500s/brands-hatch-circuit.sto",
-      "setupHash": "b061846aefb1258a3ac67d8226bc1cc8a8ccf66d814c1330ae2e85d68107acb4",
-      "bopTier": null,
-      "downforce": "High Downforce",
-      "fuelL": 42,
-      "brakeBias": 56.2,
-      "series": [
-        "track-day-2027-season-1"
-      ],
-      "weeks": [
-        4
-      ]
-    },
-    {
       "id": "ford-mustang-fr500s/circuit-de-spa-francorchamps",
       "car": "Ford Mustang FR500S",
       "carSlug": "ford-mustang-fr500s",
@@ -10899,27 +10792,6 @@
       ]
     },
     {
-      "id": "formula-vee-classic/brands-hatch-circuit",
-      "car": "Formula Vee - Classic",
-      "carSlug": "formula-vee-classic",
-      "carClass": "FORMULA",
-      "track": "Brands Hatch Circuit",
-      "config": "Indy",
-      "trackSlug": "brands-hatch-circuit",
-      "file": "/setups/2027-s1/formula-vee-classic/brands-hatch-circuit.sto",
-      "setupHash": "1c2540086e18da4edcf82844557bc6ca39c38178b5ec96c1129bff74ecd2316f",
-      "bopTier": null,
-      "downforce": "High Downforce",
-      "fuelL": 34,
-      "brakeBias": 56.2,
-      "series": [
-        "track-day-2027-season-1"
-      ],
-      "weeks": [
-        4
-      ]
-    },
-    {
       "id": "formula-vee-classic/circuit-de-ledenon",
       "car": "Formula Vee - Classic",
       "carSlug": "formula-vee-classic",
@@ -11344,27 +11216,6 @@
       ]
     },
     {
-      "id": "formula-vee-conqueror/brands-hatch-circuit",
-      "car": "Formula Vee - Conqueror",
-      "carSlug": "formula-vee-conqueror",
-      "carClass": "FORMULA",
-      "track": "Brands Hatch Circuit",
-      "config": "Indy",
-      "trackSlug": "brands-hatch-circuit",
-      "file": "/setups/2027-s1/formula-vee-conqueror/brands-hatch-circuit.sto",
-      "setupHash": "1c2540086e18da4edcf82844557bc6ca39c38178b5ec96c1129bff74ecd2316f",
-      "bopTier": null,
-      "downforce": "High Downforce",
-      "fuelL": 34,
-      "brakeBias": 56.2,
-      "series": [
-        "track-day-2027-season-1"
-      ],
-      "weeks": [
-        4
-      ]
-    },
-    {
       "id": "formula-vee-conqueror/circuit-de-ledenon",
       "car": "Formula Vee - Conqueror",
       "carSlug": "formula-vee-conqueror",
@@ -11786,27 +11637,6 @@
       ],
       "weeks": [
         10
-      ]
-    },
-    {
-      "id": "formula-vee-sabre/brands-hatch-circuit",
-      "car": "Formula Vee - Sabre",
-      "carSlug": "formula-vee-sabre",
-      "carClass": "FORMULA",
-      "track": "Brands Hatch Circuit",
-      "config": "Indy",
-      "trackSlug": "brands-hatch-circuit",
-      "file": "/setups/2027-s1/formula-vee-sabre/brands-hatch-circuit.sto",
-      "setupHash": "1c2540086e18da4edcf82844557bc6ca39c38178b5ec96c1129bff74ecd2316f",
-      "bopTier": null,
-      "downforce": "High Downforce",
-      "fuelL": 34,
-      "brakeBias": 56.2,
-      "series": [
-        "track-day-2027-season-1"
-      ],
-      "weeks": [
-        4
       ]
     },
     {
@@ -12317,27 +12147,6 @@
       ],
       "weeks": [
         10
-      ]
-    },
-    {
-      "id": "global-mazda-mx-5-cup/brands-hatch-circuit",
-      "car": "Global Mazda MX-5 Cup",
-      "carSlug": "global-mazda-mx-5-cup",
-      "carClass": "CUP",
-      "track": "Brands Hatch Circuit",
-      "config": "Indy",
-      "trackSlug": "brands-hatch-circuit",
-      "file": "/setups/2027-s1/global-mazda-mx-5-cup/brands-hatch-circuit.sto",
-      "setupHash": "1a07ba9e699b78d0f3b7f37c6c3059dd6907b4b2756d4cf21b46c93730f10c30",
-      "bopTier": null,
-      "downforce": "High Downforce",
-      "fuelL": 44,
-      "brakeBias": 54.2,
-      "series": [
-        "track-day-2027-season-1"
-      ],
-      "weeks": [
-        4
       ]
     },
     {
@@ -12993,27 +12802,6 @@
       ],
       "weeks": [
         10
-      ]
-    },
-    {
-      "id": "honda-civic-type-r-tcr/brands-hatch-circuit",
-      "car": "Honda Civic Type R TCR",
-      "carSlug": "honda-civic-type-r-tcr",
-      "carClass": "TCR",
-      "track": "Brands Hatch Circuit",
-      "config": "Indy",
-      "trackSlug": "brands-hatch-circuit",
-      "file": "/setups/2027-s1/honda-civic-type-r-tcr/brands-hatch-circuit.sto",
-      "setupHash": "7c54309cf2223a5fed583d8d681ce417b29001dfdab3fd30b4037f2b52d71d5e",
-      "bopTier": null,
-      "downforce": "High Downforce",
-      "fuelL": 38,
-      "brakeBias": 61.2,
-      "series": [
-        "track-day-2027-season-1"
-      ],
-      "weeks": [
-        4
       ]
     },
     {
@@ -13705,27 +13493,6 @@
       ]
     },
     {
-      "id": "hyundai-elantra-n-tcr/brands-hatch-circuit",
-      "car": "Hyundai Elantra N TCR",
-      "carSlug": "hyundai-elantra-n-tcr",
-      "carClass": "TCR",
-      "track": "Brands Hatch Circuit",
-      "config": "Indy",
-      "trackSlug": "brands-hatch-circuit",
-      "file": "/setups/2027-s1/hyundai-elantra-n-tcr/brands-hatch-circuit.sto",
-      "setupHash": "7c54309cf2223a5fed583d8d681ce417b29001dfdab3fd30b4037f2b52d71d5e",
-      "bopTier": null,
-      "downforce": "High Downforce",
-      "fuelL": 38,
-      "brakeBias": 61.2,
-      "series": [
-        "track-day-2027-season-1"
-      ],
-      "weeks": [
-        4
-      ]
-    },
-    {
       "id": "hyundai-elantra-n-tcr/circuit-de-spa-francorchamps",
       "car": "Hyundai Elantra N TCR",
       "carSlug": "hyundai-elantra-n-tcr",
@@ -14159,27 +13926,6 @@
       ],
       "weeks": [
         10
-      ]
-    },
-    {
-      "id": "hyundai-veloster-n-tcr/brands-hatch-circuit",
-      "car": "Hyundai Veloster N TCR",
-      "carSlug": "hyundai-veloster-n-tcr",
-      "carClass": "TCR",
-      "track": "Brands Hatch Circuit",
-      "config": "Indy",
-      "trackSlug": "brands-hatch-circuit",
-      "file": "/setups/2027-s1/hyundai-veloster-n-tcr/brands-hatch-circuit.sto",
-      "setupHash": "7c54309cf2223a5fed583d8d681ce417b29001dfdab3fd30b4037f2b52d71d5e",
-      "bopTier": null,
-      "downforce": "High Downforce",
-      "fuelL": 38,
-      "brakeBias": 61.2,
-      "series": [
-        "track-day-2027-season-1"
-      ],
-      "weeks": [
-        4
       ]
     },
     {
@@ -15246,27 +14992,6 @@
       "weeks": [
         1,
         4
-      ]
-    },
-    {
-      "id": "legends-ford-34-coupe/brands-hatch-circuit",
-      "car": "Legends Ford '34 Coupe",
-      "carSlug": "legends-ford-34-coupe",
-      "carClass": "ROAD",
-      "track": "Brands Hatch Circuit",
-      "config": "Grand Prix",
-      "trackSlug": "brands-hatch-circuit",
-      "file": "/setups/2027-s1/legends-ford-34-coupe/brands-hatch-circuit.sto",
-      "setupHash": "b061846aefb1258a3ac67d8226bc1cc8a8ccf66d814c1330ae2e85d68107acb4",
-      "bopTier": null,
-      "downforce": "High Downforce",
-      "fuelL": 42,
-      "brakeBias": 56.2,
-      "series": [
-        "legends-road-cup-by-go-motorsports-shop-2027-season-1"
-      ],
-      "weeks": [
-        8
       ]
     },
     {
@@ -18034,27 +17759,6 @@
       ]
     },
     {
-      "id": "nissan-gtp-zx-t/brands-hatch-circuit",
-      "car": "Nissan GTP ZX-T",
-      "carSlug": "nissan-gtp-zx-t",
-      "carClass": "GTP",
-      "track": "Brands Hatch Circuit",
-      "config": "Grand Prix",
-      "trackSlug": "brands-hatch-circuit",
-      "file": "/setups/2027-s1/nissan-gtp-zx-t/brands-hatch-circuit.sto",
-      "setupHash": "6477e648c92dfac92b4d1687d8e7fe51a1fd05daa0be797596ced5e0a04aebaf",
-      "bopTier": null,
-      "downforce": "High Downforce",
-      "fuelL": 68,
-      "brakeBias": 50.2,
-      "series": [
-        "imsa-vintage-series-2027-season-1"
-      ],
-      "weeks": [
-        2
-      ]
-    },
-    {
       "id": "nissan-gtp-zx-t/circuito-de-navarra",
       "car": "Nissan GTP ZX-T",
       "carSlug": "nissan-gtp-zx-t",
@@ -20748,29 +20452,6 @@
       ]
     },
     {
-      "id": "renault-clio/brands-hatch-circuit",
-      "car": "Renault Clio",
-      "carSlug": "renault-clio",
-      "carClass": "CUP",
-      "track": "Brands Hatch Circuit",
-      "config": "Grand Prix",
-      "trackSlug": "brands-hatch-circuit",
-      "file": "/setups/2027-s1/renault-clio/brands-hatch-circuit.sto",
-      "setupHash": "1a07ba9e699b78d0f3b7f37c6c3059dd6907b4b2756d4cf21b46c93730f10c30",
-      "bopTier": null,
-      "downforce": "High Downforce",
-      "fuelL": 44,
-      "brakeBias": 54.2,
-      "series": [
-        "clio-cup-2027-season-1",
-        "track-day-2027-season-1"
-      ],
-      "weeks": [
-        2,
-        4
-      ]
-    },
-    {
       "id": "renault-clio/charlotte-motor-speedway",
       "car": "Renault Clio",
       "carSlug": "renault-clio",
@@ -21296,27 +20977,6 @@
       ]
     },
     {
-      "id": "scca-spec-racer-ford/brands-hatch-circuit",
-      "car": "SCCA Spec Racer Ford",
-      "carSlug": "scca-spec-racer-ford",
-      "carClass": "ROAD",
-      "track": "Brands Hatch Circuit",
-      "config": "Indy",
-      "trackSlug": "brands-hatch-circuit",
-      "file": "/setups/2027-s1/scca-spec-racer-ford/brands-hatch-circuit.sto",
-      "setupHash": "b061846aefb1258a3ac67d8226bc1cc8a8ccf66d814c1330ae2e85d68107acb4",
-      "bopTier": null,
-      "downforce": "High Downforce",
-      "fuelL": 42,
-      "brakeBias": 56.2,
-      "series": [
-        "spec-racer-ford-challenge-2027-season-1"
-      ],
-      "weeks": [
-        8
-      ]
-    },
-    {
       "id": "scca-spec-racer-ford/charlotte-motor-speedway",
       "car": "SCCA Spec Racer Ford",
       "carSlug": "scca-spec-racer-ford",
@@ -21545,27 +21205,6 @@
       ],
       "weeks": [
         10
-      ]
-    },
-    {
-      "id": "skip-barber-formula-2000/brands-hatch-circuit",
-      "car": "Skip Barber Formula 2000",
-      "carSlug": "skip-barber-formula-2000",
-      "carClass": "FORMULA",
-      "track": "Brands Hatch Circuit",
-      "config": "Indy",
-      "trackSlug": "brands-hatch-circuit",
-      "file": "/setups/2027-s1/skip-barber-formula-2000/brands-hatch-circuit.sto",
-      "setupHash": "1c2540086e18da4edcf82844557bc6ca39c38178b5ec96c1129bff74ecd2316f",
-      "bopTier": null,
-      "downforce": "High Downforce",
-      "fuelL": 34,
-      "brakeBias": 56.2,
-      "series": [
-        "track-day-2027-season-1"
-      ],
-      "weeks": [
-        4
       ]
     },
     {
@@ -23803,29 +23442,6 @@
       ],
       "weeks": [
         10
-      ]
-    },
-    {
-      "id": "toyota-gr86/brands-hatch-circuit",
-      "car": "Toyota GR86",
-      "carSlug": "toyota-gr86",
-      "carClass": "CUP",
-      "track": "Brands Hatch Circuit",
-      "config": "Indy",
-      "trackSlug": "brands-hatch-circuit",
-      "file": "/setups/2027-s1/toyota-gr86/brands-hatch-circuit.sto",
-      "setupHash": "1a07ba9e699b78d0f3b7f37c6c3059dd6907b4b2756d4cf21b46c93730f10c30",
-      "bopTier": null,
-      "downforce": "High Downforce",
-      "fuelL": 44,
-      "brakeBias": 54.2,
-      "series": [
-        "toyota-gr86-cup-by-simagic-2027-season-1",
-        "track-day-2027-season-1"
-      ],
-      "weeks": [
-        4,
-        9
       ]
     },
     {

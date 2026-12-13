@@ -11,13 +11,18 @@ interface ManifestItem {
   weeks?: number[];
 }
 
+const EXCLUDED_SETUP_RE = /brands[\s-]*hatch|_PROV\b/i;
+
 export const GET: APIRoute = () => {
   const byId = new Map<string, ManifestItem>();
   for (const m of (manifest2027S1.items || []) as ManifestItem[]) {
+    if (EXCLUDED_SETUP_RE.test(`${m.id} ${m.file}`)) continue;
     byId.set(m.id, m);
   }
 
-  const items = buildSetupRoutePairs().map(({ car, carSlug, track }) => {
+  const items = buildSetupRoutePairs()
+    .filter(({ track }) => !EXCLUDED_SETUP_RE.test(`${track.name} ${track.slug}`))
+    .map(({ car, carSlug, track }) => {
     const id = `${carSlug}/${track.slug}`;
     const sto = byId.get(id);
     return {
