@@ -11,6 +11,8 @@ import {
 test("progressive-access: classifies channels into 5 tiers and keeps #laps permanently public", () => {
   assert.equal(classifyChannelTier({ id: "1188239583478022167", name: "general" }), "public");
   assert.equal(classifyChannelTier({ id: "1302272941643272243", name: "⏱️┃laps" }), "public");
+  assert.equal(classifyChannelTier({ id: "999000111222333444", name: "📊┃bop-laps" }), "public");
+  assert.equal(classifyChannelTier({ id: "999000111222333445", name: "📡┃live-timing" }), "iracing");
   assert.equal(classifyChannelTier({ id: "1310645684059504640", name: "liveries" }), "iracing");
   assert.equal(classifyChannelTier({ id: "1374758830977712148", name: "endurance-races" }), "endurance");
   assert.equal(classifyChannelTier({ id: "1218987338600939590", name: "setups" }), "setups");

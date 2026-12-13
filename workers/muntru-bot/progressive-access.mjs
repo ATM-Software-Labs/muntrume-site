@@ -45,8 +45,8 @@ export function classifyChannelTier(ch) {
   const id = String(ch?.id || "");
   const name = String(ch?.name || "").toLowerCase();
 
-  // #laps (1302272941643272243) is ALWAYS public (Garage 61 lap times are public)
-  if (id === "1302272941643272243" || /\blaps?\b/i.test(name)) {
+  // #laps (1302272941643272243) & #bop-laps are ALWAYS public (Garage 61 lap times & BoP tables are public)
+  if (id === "1302272941643272243" || /\bbop[-_]?laps?\b/i.test(name) || /(?:^|┃|\s)laps?$/i.test(name)) {
     return "public";
   }
   if (id === "1581462727489232987" || /\b(bot-log|staff|admin|mod|developments|archive-)\b/i.test(name)) {
@@ -61,7 +61,7 @@ export function classifyChannelTier(ch) {
   if (
     id === "1310645684059504640" ||
     id === "1581462692743356499" ||
-    /\b(telemetr|liver|skin|iracing|series|training\s*room|race\s*room|calendar|bop|support|soporte|help)\b/i.test(name)
+    /\b(live[-_]?timing|telemetr|liver|skin|iracing|series|training\s*room|race\s*room|calendar|bop|support|soporte|help)\b/i.test(name)
   ) {
     return "iracing";
   }
@@ -212,7 +212,59 @@ export async function applyProgressiveAccess({ env = {}, api, store, dryRun = fa
   const { roles, createdSetupsRole } = await ensureFiveCoreRoles({ env, api, store, dryRun });
 
   const chRes = await api("GET", `/guilds/${guildId}/channels`);
-  const channels = chRes?.ok && Array.isArray(chRes.data) ? chRes.data : [];
+  const channels = chRes?.ok && Array.isArray(chRes.data) ? [...chRes.data] : [];
+
+  // Ensure dedicated Garage 61 / Bot channels exist with emoji names (non-destructive, 0 D1)
+  const lapsCh = channels.find((c) => String(c.id) === "1302272941643272243") || null;
+  const setupsCh = channels.find((c) => String(c.id) === "1218987338600939590") || null;
+  const parentCatId = lapsCh?.parent_id || setupsCh?.parent_id || null;
+
+  let bopLapsCh = channels.find((c) => /\bbop[-_]?laps?\b/i.test(String(c.name || ""))) || null;
+  let liveTimingCh = channels.find((c) => /\blive[-_]?timing\b/i.test(String(c.name || ""))) || null;
+
+  if (!dryRun) {
+    if (!bopLapsCh) {
+      const payload = {
+        name: "📊┃bop-laps",
+        type: 0,
+        topic: "Tablas BoP semanales por categoría y marca (A–Z, sin nombres de piloto) · 2027 Season 1 · /bop-laps",
+        permission_overwrites: mergeProgressiveOverwrites({ existingOverwrites: [], tier: "public", guildId, roles }),
+      };
+      if (parentCatId) payload.parent_id = parentCatId;
+      const cr = await api("POST", `/guilds/${guildId}/channels`, payload);
+      if (cr?.ok && cr.data?.id) {
+        bopLapsCh = cr.data;
+        channels.push(cr.data);
+      }
+    }
+    if (!liveTimingCh) {
+      const payload = {
+        name: "📡┃live-timing",
+        type: 0,
+        topic: "Canal dedicado a Live Timing de Garage 61 (visible para rol iRacing y Endurance Team).",
+        permission_overwrites: mergeProgressiveOverwrites({ existingOverwrites: [], tier: "iracing", guildId, roles }),
+      };
+      if (parentCatId) payload.parent_id = parentCatId;
+      const cr = await api("POST", `/guilds/${guildId}/channels`, payload);
+      if (cr?.ok && cr.data?.id) {
+        liveTimingCh = cr.data;
+        channels.push(cr.data);
+      }
+    }
+  }
+
+  const dedicatedChannels = {
+    laps: lapsCh ? String(lapsCh.id) : "1302272941643272243",
+    bopLaps: bopLapsCh ? String(bopLapsCh.id) : null,
+    liveTiming: liveTimingCh ? String(liveTimingCh.id) : null,
+    setups: setupsCh ? String(setupsCh.id) : "1218987338600939590",
+    botLog: botLogId || "1581462727489232987",
+    general: String(env.GENERAL_CHANNEL_ID || "1188239583478022167"),
+    updatedAt: new Date().toISOString(),
+  };
+  if (store) {
+    await store.put("dedicated_channels_map", dedicatedChannels);
+  }
 
   // Save full backup of original overwrites before touching anything
   if (store) {
@@ -242,8 +294,8 @@ export async function applyProgressiveAccess({ env = {}, api, store, dryRun = fa
     const tier = classifyChannelTier(ch);
     summary[tier].push(String(ch.name || ch.id));
 
-    const isLapsCh = String(ch.id) === "1302272941643272243" || /\blaps?\b/i.test(String(ch.name || ""));
-    // Keep other public channels untouched, but explicitly ensure #laps is set public (ViewChannel: true for @everyone & Fan)
+    const isLapsCh = String(ch.id) === "1302272941643272243" || /\b(bop[-_]?laps?|laps?)\b/i.test(String(ch.name || ""));
+    // Keep other generic public channels untouched, but explicitly ensure #laps & #bop-laps stay public
     if (tier === "public" && !isLapsCh) continue;
 
     const merged = mergeProgressiveOverwrites({
@@ -294,6 +346,7 @@ export async function applyProgressiveAccess({ env = {}, api, store, dryRun = fa
     d1Reads: 0,
     roles,
     createdSetupsRole,
+    dedicatedChannels,
     lapsPublicStatus,
     updatedCount: updated.length,
     failedCount: failed.length,

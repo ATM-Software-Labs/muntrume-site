@@ -475,7 +475,14 @@ export function hasNewWeeklyRecords(prevSnapshot = null, currSnapshot = {}) {
 export async function syncBopLapsTable({ env = {}, api, store, weeklyData, weekNum = null, force = false, dryRun = false, now = new Date() }) {
   const guildId = String(env.DISCORD_GUILD_ID || "1188239582865661992");
   const defaultLapsId = String(env.AUTOSORT?.targets?.laps || env.DISCORD_CH_TELEMETRY || LAPS_CHANNEL_ID);
-  const setupsChannelId = String(env.SETUPS_UPDATES_CHANNEL_ID || env.DISCORD_CH_FIXED_SETUPS || CHANNEL_ROUTES.setups);
+  const dedicatedMap = store ? await store.get("dedicated_channels_map") : null;
+  const setupsChannelId = String(
+    env.BOP_LAPS_CHANNEL_ID ||
+    dedicatedMap?.bopLaps ||
+    env.SETUPS_UPDATES_CHANNEL_ID ||
+    env.DISCORD_CH_FIXED_SETUPS ||
+    CHANNEL_ROUTES.setups
+  );
   const nowMs = now instanceof Date ? now.getTime() : Number(now) || Date.now();
 
   if (isAutomatedPostBlocked(setupsChannelId, env)) {
