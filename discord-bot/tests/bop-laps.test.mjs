@@ -137,4 +137,26 @@ test("bop-laps: enforces max 1/day automatic post ONLY on new weekly records & e
 
   const built = buildBopLapsPayload({ weeklyData, weekNum: 13 });
   assert.deepEqual(built.tracks, ["Nürburgring Combined"]);
+
+  // Discord Components V2 (Garage 61 format: empty content & embeds, text inside components)
+  const v2Parsed = parseLapsFromMessages([
+    {
+      id: "v2_1",
+      timestamp: "2026-12-16T15:00:00Z",
+      content: "",
+      embeds: [],
+      components: [
+        {
+          type: 17,
+          components: [
+            { type: 10, content: "Watkins Glen International · Ferrari 296 GT3 · 1:43.420" },
+          ],
+        },
+      ],
+    },
+  ]);
+  assert.equal(v2Parsed.length, 1);
+  assert.equal(v2Parsed[0].brand, "Ferrari");
+  assert.equal(v2Parsed[0].category, "GT3");
+  assert.equal(v2Parsed[0].lapFormatted, "1:43.420");
 });

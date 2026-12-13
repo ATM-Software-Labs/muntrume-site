@@ -120,6 +120,19 @@ function trackAliases(trackName) {
   return [...new Set(aliases.filter(Boolean))];
 }
 
+function collectComponentText(nodes, out) {
+  if (!Array.isArray(nodes)) return;
+  for (const c of nodes) {
+    if (!c || typeof c !== "object") continue;
+    if (c.content) out.push(String(c.content));
+    if (c.label) out.push(String(c.label));
+    if (c.title) out.push(String(c.title));
+    if (c.description) out.push(String(c.description));
+    if (Array.isArray(c.components)) collectComponentText(c.components, out);
+    if (c.accessory) collectComponentText([c.accessory], out);
+  }
+}
+
 function extractMessageText(msg) {
   const parts = [String(msg?.content || "")];
   for (const emb of Array.isArray(msg?.embeds) ? msg.embeds : []) {
@@ -130,6 +143,10 @@ function extractMessageText(msg) {
       parts.push(`${f.name || ""} ${f.value || ""}`);
     }
     if (emb.footer?.text) parts.push(String(emb.footer.text));
+  }
+  collectComponentText(msg?.components, parts);
+  for (const snap of Array.isArray(msg?.message_snapshots) ? msg.message_snapshots : []) {
+    if (snap?.message) parts.push(extractMessageText(snap.message));
   }
   return parts.join(" \n ");
 }
@@ -360,8 +377,8 @@ export function buildBopLapsPayload({
         {
           title,
           description: isEn
-            ? "11 GT3 brands sorted alphabetically (A -> Z) showing best active-week time & delta only (anonymous, zero driver names, zero fabricated times)."
-            : "11 marcas GT3 ordenadas alfabéticamente (A -> Z) con mejor tiempo de la semana activa y delta frente a referencia (anónimo, sin nombres de piloto ni tiempos inventados).",
+            ? "Road categories & brands sorted alphabetically (A -> Z) showing best active-week time & delta only (anonymous, zero driver names, zero fabricated times)."
+            : "Categorías road y marcas ordenadas alfabéticamente (A -> Z) con mejor tiempo de la semana activa y delta frente a referencia (anónimo, sin nombres de piloto ni tiempos inventados).",
           color: 0x22C55E,
           fields,
           footer: { text: `Muntru Bot · BoP Laps 2027 S1 ${weekCode} · A–Z` },
@@ -401,7 +418,7 @@ export function hasNewWeeklyRecords(prevSnapshot = null, currSnapshot = {}) {
  */
 export async function syncBopLapsTable({ env = {}, api, store, weeklyData, weekNum = null, force = false, dryRun = false, now = new Date() }) {
   const guildId = String(env.DISCORD_GUILD_ID || "1188239582865661992");
-  const lapsChannelId = String(env.AUTOSORT?.targets?.laps || env.DISCORD_CH_TELEMETRY || LAPS_CHANNEL_ID);
+  const defaultLapsId = String(env.AUTOSORT?.targets?.laps || env.DISCORD_CH_TELEMETRY || LAPS_CHANNEL_ID);
   const setupsChannelId = String(env.SETUPS_UPDATES_CHANNEL_ID || env.DISCORD_CH_FIXED_SETUPS || CHANNEL_ROUTES.setups);
   const nowMs = now instanceof Date ? now.getTime() : Number(now) || Date.now();
 
@@ -409,12 +426,70 @@ export async function syncBopLapsTable({ env = {}, api, store, weeklyData, weekN
     return { ok: true, skipped: true, reason: "blocked_in_general", channelId: setupsChannelId };
   }
 
-  const [lapsRes, emojisRes] = await Promise.all([
-    api("GET", `/channels/${lapsChannelId}/messages?limit=100`),
+  // Dynamically discover all accessible laps / telemetry / Garage 61 text channels in the guild
+  const [guildChRes, emojisRes] = await Promise.all([
+    api("GET", `/guilds/${guildId}/channels`),
     api("GET", `/guilds/${guildId}/emojis`),
   ]);
 
-  const rawMessages = lapsRes?.ok && Array.isArray(lapsRes.data) ? lapsRes.data : [];
+  const guildChannels = guildChRes?.ok && Array.isArray(guildChRes.data) ? guildChRes.data : [];
+  const discoveredLapsChannels = guildChannels.filter(
+    (c) => (Number(c.type) === 0 || Number(c.type) === 5) && /\b(laps?|garage\s*61|g61|telemetr|tiempos?|records?)\b/i.test(String(c.name || ""))
+  );
+  const scanChannelMap = new Map();
+  scanChannelMap.set(defaultLapsId, guildChannels.find((c) => String(c.id) === defaultLapsId)?.name || "laps");
+  for (const c of discoveredLapsChannels) {
+    scanChannelMap.set(String(c.id), String(c.name || c.id));
+  }
+
+  const rawMessages = [];
+  const seenMsgIds = new Set();
+  const channelsScanned = [];
+  let diagWithTime = 0;
+  let diagWithBrand = 0;
+  let diagWithEmbed = 0;
+  let diagWithAttachment = 0;
+  let sampleShapes = [];
+  const allBrandsFlat = Object.values(CATEGORY_BRANDS_AZ).flat();
+  for (const [cid, cname] of scanChannelMap.entries()) {
+    const res = await api("GET", `/channels/${cid}/messages?limit=100`);
+    const list = res?.ok && Array.isArray(res.data) ? res.data : [];
+    const parsedHere = parseLapsFromMessages(list);
+    for (const m of list) {
+      const txt = extractMessageText(m);
+      if (parseLapTimeMs(txt)) diagWithTime++;
+      if (allBrandsFlat.some((b) => b.matchRe.test(txt))) diagWithBrand++;
+      if (Array.isArray(m?.embeds) && m.embeds.length) diagWithEmbed++;
+      if (Array.isArray(m?.attachments) && m.attachments.length) diagWithAttachment++;
+      if (sampleShapes.length < 3 && (m?.embeds?.length || m?.content)) {
+        sampleShapes.push({
+          ts: String(m.timestamp || "").slice(0, 10),
+          isWebhook: Boolean(m.webhook_id),
+          embeds: (m.embeds || []).length,
+          embedTitle: String(m.embeds?.[0]?.title || "").slice(0, 60),
+          embedFields: (m.embeds?.[0]?.fields || []).map((f) => String(f.name || "")).slice(0, 5),
+          hasTime: Boolean(parseLapTimeMs(txt)),
+          hasBrand: allBrandsFlat.some((b) => b.matchRe.test(txt)),
+        });
+      }
+    }
+    channelsScanned.push({
+      id: cid,
+      name: cname,
+      status: res?.status || 0,
+      msgCount: list.length,
+      parsedCount: parsedHere.length,
+      latestAt: list[0]?.timestamp ? String(list[0].timestamp) : null,
+      diag: { diagWithTime, diagWithBrand, diagWithEmbed, diagWithAttachment, sampleShapes },
+    });
+    for (const m of list) {
+      const mid = String(m?.id || "");
+      if (mid && seenMsgIds.has(mid)) continue;
+      if (mid) seenMsgIds.add(mid);
+      rawMessages.push(m);
+    }
+  }
+
   const guildEmojis = emojisRes?.ok && Array.isArray(emojisRes.data) ? emojisRes.data : [];
   const parsedLaps = parseLapsFromMessages(rawMessages);
   const brandIcons = resolveBrandIcons(guildEmojis);
@@ -427,14 +502,21 @@ export async function syncBopLapsTable({ env = {}, api, store, weeklyData, weekN
   if (store) {
     await store.put("bop_laps_cache", {
       updatedAt: new Date(nowMs).toISOString(),
+      channelsScanned,
       messagesScanned: rawMessages.length,
       latestMessageAt,
       latestHasEmbed,
       latestIsWebhook,
       parsedLapsCount: parsedLaps.length,
-      parsedLaps: parsedLaps.slice(0, 120),
+      parsedLaps: parsedLaps.slice(0, 160),
       brandIcons,
     });
+  }
+
+  // Group active categories that have laps (default GT3 always included)
+  const activeCategories = ["GT3"];
+  for (const cat of ["GTP", "LMP2", "GT4", "Formula"]) {
+    if (parsedLaps.some((l) => l.category === cat)) activeCategories.push(cat);
   }
 
   const built = buildBopLapsPayload({
@@ -442,10 +524,38 @@ export async function syncBopLapsTable({ env = {}, api, store, weeklyData, weekN
     parsedLaps,
     brandIcons,
     weekNum,
+    category: activeCategories[0],
     lang: "es",
     origin: env.PUBLIC_SITE_ORIGIN || "https://muntru.me",
     now: new Date(nowMs),
   });
+
+  // If additional categories (GTP/LMP2/GT4/Formula) also have weekly laps, append their fields cleanly
+  if (activeCategories.length > 1) {
+    for (const extraCat of activeCategories.slice(1)) {
+      const extraBuilt = buildBopLapsPayload({
+        weeklyData,
+        parsedLaps,
+        brandIcons,
+        weekNum,
+        category: extraCat,
+        lang: "es",
+        origin: env.PUBLIC_SITE_ORIGIN || "https://muntru.me",
+        now: new Date(nowMs),
+      });
+      if (extraBuilt.totalRecorded > 0 && built.payload.embeds?.[0]?.fields) {
+        const footerField = built.payload.embeds[0].fields.pop();
+        for (const f of (extraBuilt.payload.embeds?.[0]?.fields || []).slice(0, -1)) {
+          built.payload.embeds[0].fields.push(f);
+        }
+        if (footerField) built.payload.embeds[0].fields.push(footerField);
+        built.totalRecorded += extraBuilt.totalRecorded;
+        for (const [trk, bmap] of Object.entries(extraBuilt.recordsSnapshot || {})) {
+          built.recordsSnapshot[`${extraCat}:${trk}`] = bmap;
+        }
+      }
+    }
+  }
 
   const storageKey = "bop_laps_table_message";
   const prev = store ? await store.get(storageKey) : null;
@@ -461,6 +571,8 @@ export async function syncBopLapsTable({ env = {}, api, store, weeklyData, weekN
         reason: "no_new_records",
         channelId: setupsChannelId,
         messageId: prev?.messageId || null,
+        channelsScanned,
+        activeCategories,
         messagesScanned: rawMessages.length,
         latestMessageAt,
         latestHasEmbed,
@@ -480,6 +592,8 @@ export async function syncBopLapsTable({ env = {}, api, store, weeklyData, weekN
         nextAllowedInMin: Math.ceil((BOP_DAILY_COOLDOWN_MS - (nowMs - lastPubMs)) / 60_000),
         channelId: setupsChannelId,
         messageId: prev?.messageId || null,
+        channelsScanned,
+        activeCategories,
         tracks: built.tracks,
         totalRecorded: built.totalRecorded,
       };
@@ -493,6 +607,8 @@ export async function syncBopLapsTable({ env = {}, api, store, weeklyData, weekN
       action: prev?.messageId ? "would_update" : "would_create",
       foundNewRecords,
       channelId: setupsChannelId,
+      channelsScanned,
+      activeCategories,
       messagesScanned: rawMessages.length,
       parsedLapsCount: parsedLaps.length,
       tracks: built.tracks,
@@ -515,13 +631,13 @@ export async function syncBopLapsTable({ env = {}, api, store, weeklyData, weekN
         updatedAt: new Date(nowMs).toISOString(),
       };
       if (store) await store.put(storageKey, rec);
-      return { ok: true, skipped: false, action: "updated", status: patchRes.status, ...rec, messagesScanned: rawMessages.length, parsedLapsCount: parsedLaps.length, tracks: built.tracks, totalRecorded: built.totalRecorded };
+      return { ok: true, skipped: false, action: "updated", status: patchRes.status, ...rec, channelsScanned, activeCategories, messagesScanned: rawMessages.length, parsedLapsCount: parsedLaps.length, tracks: built.tracks, totalRecorded: built.totalRecorded };
     }
   }
 
   const postRes = await api("POST", `/channels/${setupsChannelId}/messages`, built.payload);
   if (!postRes?.ok || !postRes.data?.id) {
-    return { ok: false, action: "post_failed", status: postRes?.status || 0, channelId: setupsChannelId };
+    return { ok: false, action: "post_failed", status: postRes?.status || 0, channelId: setupsChannelId, channelsScanned };
   }
   const messageId = String(postRes.data.id);
   const rec = {
@@ -540,6 +656,8 @@ export async function syncBopLapsTable({ env = {}, api, store, weeklyData, weekN
     action: "created",
     status: postRes.status,
     ...rec,
+    channelsScanned,
+    activeCategories,
     messagesScanned: rawMessages.length,
     parsedLapsCount: parsedLaps.length,
     tracks: built.tracks,
