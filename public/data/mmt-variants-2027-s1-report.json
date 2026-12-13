@@ -1,0 +1,417 @@
+{
+  "schemaVersion": 1,
+  "season": "2027 Season 1",
+  "namingPattern": "MMT_<CAR_SHORT>_<TRACK_SHORT>_<Q|R|END|W>.sto",
+  "variants": [
+    "Q",
+    "R",
+    "END",
+    "W"
+  ],
+  "dryRun": false,
+  "d1Reads": 0,
+  "stats": {
+    "approvedSeries": 50,
+    "excludedFixed": 13,
+    "excludedRegional": 6,
+    "omittedNoCar": 1,
+    "omittedOvalWeeks": 11,
+    "totalSlotsEvaluated": 1438,
+    "syncedCarFolders": 61,
+    "createdVariantStoFiles": 15708,
+    "existingVariantStoFiles": 0,
+    "temerarioVariantFilesCreated": 408,
+    "minRealTemplateBytes": 1068,
+    "maxRealTemplateBytes": 18526,
+    "deletedSto": 0,
+    "overwrittenSto": 0
+  },
+  "temerarioAudit": [
+    {
+      "week": 1,
+      "track": "Autodromo Nazionale Monza",
+      "aero": "low",
+      "files": {
+        "Q": "MMT_TEMERARIO_MONZA_Q.sto <- 26S4_W13_MMT_TEMERARIO_MONZA_Q.sto (18478 B)",
+        "R": "MMT_TEMERARIO_MONZA_R.sto <- 26S4_W13_MMT_TEMERARIO_MONZA_R.sto (18478 B)",
+        "END": "MMT_TEMERARIO_MONZA_END.sto <- 26S4_W13_MMT_TEMERARIO_MONZA_END.sto (18478 B)",
+        "W": "MMT_TEMERARIO_MONZA_W.sto <- 26S4_W13_MMT_TEMERARIO_MONZA_END_W.sto (18478 B)"
+      }
+    },
+    {
+      "week": 1,
+      "track": "Circuit Paul Ricard",
+      "aero": "low",
+      "files": {
+        "Q": "MMT_TEMERARIO_PAULRICARD_Q.sto <- R_LOW_DF_TEMERARIO.sto (18478 B)",
+        "R": "MMT_TEMERARIO_PAULRICARD_R.sto <- R_LOW_DF_TEMERARIO.sto (18478 B)",
+        "END": "MMT_TEMERARIO_PAULRICARD_END.sto <- END_TEMERARIO.sto (18478 B)",
+        "W": "MMT_TEMERARIO_PAULRICARD_W.sto <- WET_BASE_TEMERARIO.sto (18478 B)"
+      }
+    },
+    {
+      "week": 1,
+      "track": "Watkins Glen International",
+      "aero": "medium",
+      "files": {
+        "Q": "MMT_TEMERARIO_WATKINS_Q.sto <- 26S4_W13_MMT_TEMERARIO_WATKINS_Q.sto (18478 B)",
+        "R": "MMT_TEMERARIO_WATKINS_R.sto <- 26S4_W13_MMT_TEMERARIO_WATKINS_R.sto (18478 B)",
+        "END": "MMT_TEMERARIO_WATKINS_END.sto <- 26S4_W13_MMT_TEMERARIO_WATKINS_END.sto (18478 B)",
+        "W": "MMT_TEMERARIO_WATKINS_W.sto <- 26S4_W13_MMT_TEMERARIO_WATKINS_END_W.sto (18478 B)"
+      }
+    },
+    {
+      "week": 2,
+      "track": "Canadian Tire Motorsports Park",
+      "aero": "medium",
+      "files": {
+        "Q": "MMT_TEMERARIO_MOSPORT_Q.sto <- R_MED_DF_TEMERARIO.sto (18478 B)",
+        "R": "MMT_TEMERARIO_MOSPORT_R.sto <- R_MED_DF_TEMERARIO.sto (18478 B)",
+        "END": "MMT_TEMERARIO_MOSPORT_END.sto <- END_TEMERARIO.sto (18478 B)",
+        "W": "MMT_TEMERARIO_MOSPORT_W.sto <- WET_BASE_TEMERARIO.sto (18478 B)"
+      }
+    },
+    {
+      "week": 2,
+      "track": "Mobility Resort Motegi",
+      "aero": "medium",
+      "files": {
+        "Q": "MMT_TEMERARIO_MOTEGI_Q.sto <- R_MED_DF_TEMERARIO.sto (18478 B)",
+        "R": "MMT_TEMERARIO_MOTEGI_R.sto <- R_MED_DF_TEMERARIO.sto (18478 B)",
+        "END": "MMT_TEMERARIO_MOTEGI_END.sto <- END_TEMERARIO.sto (18478 B)",
+        "W": "MMT_TEMERARIO_MOTEGI_W.sto <- WET_BASE_TEMERARIO.sto (18478 B)"
+      }
+    },
+    {
+      "week": 2,
+      "track": "Circuit Paul Ricard",
+      "aero": "low",
+      "files": {
+        "Q": "MMT_TEMERARIO_PAULRICARD_Q.sto <- R_LOW_DF_TEMERARIO.sto (18478 B)",
+        "R": "MMT_TEMERARIO_PAULRICARD_R.sto <- R_LOW_DF_TEMERARIO.sto (18478 B)",
+        "END": "MMT_TEMERARIO_PAULRICARD_END.sto <- END_TEMERARIO.sto (18478 B)",
+        "W": "MMT_TEMERARIO_PAULRICARD_W.sto <- WET_BASE_TEMERARIO.sto (18478 B)"
+      }
+    },
+    {
+      "week": 2,
+      "track": "Road America",
+      "aero": "low",
+      "files": {
+        "Q": "MMT_TEMERARIO_ROADAMERICA_Q.sto <- R_LOW_DF_TEMERARIO.sto (18478 B)",
+        "R": "MMT_TEMERARIO_ROADAMERICA_R.sto <- R_LOW_DF_TEMERARIO.sto (18478 B)",
+        "END": "MMT_TEMERARIO_ROADAMERICA_END.sto <- END_TEMERARIO.sto (18478 B)",
+        "W": "MMT_TEMERARIO_ROADAMERICA_W.sto <- WET_BASE_TEMERARIO.sto (18478 B)"
+      }
+    },
+    {
+      "week": 3,
+      "track": "MotorLand Aragón",
+      "aero": "medium",
+      "files": {
+        "Q": "MMT_TEMERARIO_ARAGON_Q.sto <- R_MED_DF_TEMERARIO.sto (18478 B)",
+        "R": "MMT_TEMERARIO_ARAGON_R.sto <- R_MED_DF_TEMERARIO.sto (18478 B)",
+        "END": "MMT_TEMERARIO_ARAGON_END.sto <- END_TEMERARIO.sto (18478 B)",
+        "W": "MMT_TEMERARIO_ARAGON_W.sto <- WET_BASE_TEMERARIO.sto (18478 B)"
+      }
+    },
+    {
+      "week": 3,
+      "track": "Daytona International Speedway",
+      "aero": "low",
+      "files": {
+        "Q": "MMT_TEMERARIO_DAYTONA_Q.sto <- 26S4_W13_MMT_TEMERARIO_DAYTONA_Q.sto (18478 B)",
+        "R": "MMT_TEMERARIO_DAYTONA_R.sto <- 26S4_OW_daytona_sprint.sto (18526 B)",
+        "END": "MMT_TEMERARIO_DAYTONA_END.sto <- 26S4_W13_MMT_TEMERARIO_DAYTONA_END.sto (18478 B)",
+        "W": "MMT_TEMERARIO_DAYTONA_W.sto <- 26S4_W13_MMT_TEMERARIO_DAYTONA_END_W.sto (18478 B)"
+      }
+    },
+    {
+      "week": 3,
+      "track": "Mobility Resort Motegi",
+      "aero": "medium",
+      "files": {
+        "Q": "MMT_TEMERARIO_MOTEGI_Q.sto <- R_MED_DF_TEMERARIO.sto (18478 B)",
+        "R": "MMT_TEMERARIO_MOTEGI_R.sto <- R_MED_DF_TEMERARIO.sto (18478 B)",
+        "END": "MMT_TEMERARIO_MOTEGI_END.sto <- END_TEMERARIO.sto (18478 B)",
+        "W": "MMT_TEMERARIO_MOTEGI_W.sto <- WET_BASE_TEMERARIO.sto (18478 B)"
+      }
+    },
+    {
+      "week": 3,
+      "track": "Circuit Paul Ricard",
+      "aero": "low",
+      "files": {
+        "Q": "MMT_TEMERARIO_PAULRICARD_Q.sto <- R_LOW_DF_TEMERARIO.sto (18478 B)",
+        "R": "MMT_TEMERARIO_PAULRICARD_R.sto <- R_LOW_DF_TEMERARIO.sto (18478 B)",
+        "END": "MMT_TEMERARIO_PAULRICARD_END.sto <- END_TEMERARIO.sto (18478 B)",
+        "W": "MMT_TEMERARIO_PAULRICARD_W.sto <- WET_BASE_TEMERARIO.sto (18478 B)"
+      }
+    },
+    {
+      "week": 4,
+      "track": "Hockenheimring Baden-Württemberg",
+      "aero": "medium",
+      "files": {
+        "Q": "MMT_TEMERARIO_HOCKENHEIM_Q.sto <- 26S4_W13_MMT_TEMERARIO_HOCKENHEIM_Q.sto (18478 B)",
+        "R": "MMT_TEMERARIO_HOCKENHEIM_R.sto <- 26S4_W13_MMT_TEMERARIO_HOCKENHEIM_R.sto (18478 B)",
+        "END": "MMT_TEMERARIO_HOCKENHEIM_END.sto <- 26S4_W13_MMT_TEMERARIO_HOCKENHEIM_END.sto (18478 B)",
+        "W": "MMT_TEMERARIO_HOCKENHEIM_W.sto <- 26S4_W13_MMT_TEMERARIO_HOCKENHEIM_END_W.sto (18478 B)"
+      }
+    },
+    {
+      "week": 4,
+      "track": "Autodromo Internazionale Enzo e Dino Ferrari",
+      "aero": "medium",
+      "files": {
+        "Q": "MMT_TEMERARIO_IMOLA_Q.sto <- 26S4_W13_MMT_TEMERARIO_IMOLA_Q.sto (18478 B)",
+        "R": "MMT_TEMERARIO_IMOLA_R.sto <- 26S4_W13_MMT_TEMERARIO_IMOLA_R.sto (18478 B)",
+        "END": "MMT_TEMERARIO_IMOLA_END.sto <- 26S4_W13_MMT_TEMERARIO_IMOLA_END.sto (18478 B)",
+        "W": "MMT_TEMERARIO_IMOLA_W.sto <- 26S4_W13_MMT_TEMERARIO_IMOLA_END_W.sto (18478 B)"
+      }
+    },
+    {
+      "week": 4,
+      "track": "Canadian Tire Motorsports Park",
+      "aero": "medium",
+      "files": {
+        "Q": "MMT_TEMERARIO_MOSPORT_Q.sto <- R_MED_DF_TEMERARIO.sto (18478 B)",
+        "R": "MMT_TEMERARIO_MOSPORT_R.sto <- R_MED_DF_TEMERARIO.sto (18478 B)",
+        "END": "MMT_TEMERARIO_MOSPORT_END.sto <- END_TEMERARIO.sto (18478 B)",
+        "W": "MMT_TEMERARIO_MOSPORT_W.sto <- WET_BASE_TEMERARIO.sto (18478 B)"
+      }
+    },
+    {
+      "week": 4,
+      "track": "Watkins Glen International",
+      "aero": "medium",
+      "files": {
+        "Q": "MMT_TEMERARIO_WATKINS_Q.sto <- 26S4_W13_MMT_TEMERARIO_WATKINS_Q.sto (18478 B)",
+        "R": "MMT_TEMERARIO_WATKINS_R.sto <- 26S4_W13_MMT_TEMERARIO_WATKINS_R.sto (18478 B)",
+        "END": "MMT_TEMERARIO_WATKINS_END.sto <- 26S4_W13_MMT_TEMERARIO_WATKINS_END.sto (18478 B)",
+        "W": "MMT_TEMERARIO_WATKINS_W.sto <- 26S4_W13_MMT_TEMERARIO_WATKINS_END_W.sto (18478 B)"
+      }
+    },
+    {
+      "week": 5,
+      "track": "MotorLand Aragón",
+      "aero": "medium",
+      "files": {
+        "Q": "MMT_TEMERARIO_ARAGON_Q.sto <- R_MED_DF_TEMERARIO.sto (18478 B)",
+        "R": "MMT_TEMERARIO_ARAGON_R.sto <- R_MED_DF_TEMERARIO.sto (18478 B)",
+        "END": "MMT_TEMERARIO_ARAGON_END.sto <- END_TEMERARIO.sto (18478 B)",
+        "W": "MMT_TEMERARIO_ARAGON_W.sto <- WET_BASE_TEMERARIO.sto (18478 B)"
+      }
+    },
+    {
+      "week": 5,
+      "track": "Autódromo José Carlos Pace",
+      "aero": "medium",
+      "files": {
+        "Q": "MMT_TEMERARIO_AUTODROMOJOS_Q.sto <- R_MED_DF_TEMERARIO.sto (18478 B)",
+        "R": "MMT_TEMERARIO_AUTODROMOJOS_R.sto <- R_MED_DF_TEMERARIO.sto (18478 B)",
+        "END": "MMT_TEMERARIO_AUTODROMOJOS_END.sto <- END_TEMERARIO.sto (18478 B)",
+        "W": "MMT_TEMERARIO_AUTODROMOJOS_W.sto <- WET_BASE_TEMERARIO.sto (18478 B)"
+      }
+    },
+    {
+      "week": 5,
+      "track": "Autodromo Internazionale del Mugello",
+      "aero": "medium",
+      "files": {
+        "Q": "MMT_TEMERARIO_MUGELLO_Q.sto <- 26S4_W13_MMT_TEMERARIO_MUGELLO_Q.sto (18478 B)",
+        "R": "MMT_TEMERARIO_MUGELLO_R.sto <- 26S4_W13_MMT_TEMERARIO_MUGELLO_R.sto (18478 B)",
+        "END": "MMT_TEMERARIO_MUGELLO_END.sto <- 26S4_W13_MMT_TEMERARIO_MUGELLO_END.sto (18478 B)",
+        "W": "MMT_TEMERARIO_MUGELLO_W.sto <- 26S4_W13_MMT_TEMERARIO_MUGELLO_END_W.sto (18478 B)"
+      }
+    },
+    {
+      "week": 5,
+      "track": "Nürburgring Grand-Prix-Strecke",
+      "aero": "medium",
+      "files": {
+        "Q": "MMT_TEMERARIO_NURBURGRING_Q.sto <- R_MED_DF_TEMERARIO.sto (18478 B)",
+        "R": "MMT_TEMERARIO_NURBURGRING_R.sto <- R_MED_DF_TEMERARIO.sto (18478 B)",
+        "END": "MMT_TEMERARIO_NURBURGRING_END.sto <- END_TEMERARIO.sto (18478 B)",
+        "W": "MMT_TEMERARIO_NURBURGRING_W.sto <- WET_BASE_TEMERARIO.sto (18478 B)"
+      }
+    },
+    {
+      "week": 6,
+      "track": "Daytona International Speedway",
+      "aero": "low",
+      "files": {
+        "Q": "MMT_TEMERARIO_DAYTONA_Q.sto <- 26S4_W13_MMT_TEMERARIO_DAYTONA_Q.sto (18478 B)",
+        "R": "MMT_TEMERARIO_DAYTONA_R.sto <- 26S4_OW_daytona_sprint.sto (18526 B)",
+        "END": "MMT_TEMERARIO_DAYTONA_END.sto <- 26S4_W13_MMT_TEMERARIO_DAYTONA_END.sto (18478 B)",
+        "W": "MMT_TEMERARIO_DAYTONA_W.sto <- 26S4_W13_MMT_TEMERARIO_DAYTONA_END_W.sto (18478 B)"
+      }
+    },
+    {
+      "week": 6,
+      "track": "Road America",
+      "aero": "low",
+      "files": {
+        "Q": "MMT_TEMERARIO_ROADAMERICA_Q.sto <- R_LOW_DF_TEMERARIO.sto (18478 B)",
+        "R": "MMT_TEMERARIO_ROADAMERICA_R.sto <- R_LOW_DF_TEMERARIO.sto (18478 B)",
+        "END": "MMT_TEMERARIO_ROADAMERICA_END.sto <- END_TEMERARIO.sto (18478 B)",
+        "W": "MMT_TEMERARIO_ROADAMERICA_W.sto <- WET_BASE_TEMERARIO.sto (18478 B)"
+      }
+    },
+    {
+      "week": 6,
+      "track": "Circuit de Spa-Francorchamps",
+      "aero": "low",
+      "files": {
+        "Q": "MMT_TEMERARIO_SPA_Q.sto <- 26S4_W13_MMT_TEMERARIO_SPA_Q.sto (18478 B)",
+        "R": "MMT_TEMERARIO_SPA_R.sto <- 26S4_W13_MMT_TEMERARIO_SPA_R.sto (18478 B)",
+        "END": "MMT_TEMERARIO_SPA_END.sto <- 26S4_W13_MMT_TEMERARIO_SPA_END.sto (18478 B)",
+        "W": "MMT_TEMERARIO_SPA_W.sto <- 26S4_W13_MMT_TEMERARIO_SPA_END_W.sto (18478 B)"
+      }
+    },
+    {
+      "week": 7,
+      "track": "Hockenheimring Baden-Württemberg",
+      "aero": "medium",
+      "files": {
+        "Q": "MMT_TEMERARIO_HOCKENHEIM_Q.sto <- 26S4_W13_MMT_TEMERARIO_HOCKENHEIM_Q.sto (18478 B)",
+        "R": "MMT_TEMERARIO_HOCKENHEIM_R.sto <- 26S4_W13_MMT_TEMERARIO_HOCKENHEIM_R.sto (18478 B)",
+        "END": "MMT_TEMERARIO_HOCKENHEIM_END.sto <- 26S4_W13_MMT_TEMERARIO_HOCKENHEIM_END.sto (18478 B)",
+        "W": "MMT_TEMERARIO_HOCKENHEIM_W.sto <- 26S4_W13_MMT_TEMERARIO_HOCKENHEIM_END_W.sto (18478 B)"
+      }
+    },
+    {
+      "week": 7,
+      "track": "Silverstone Circuit",
+      "aero": "medium",
+      "files": {
+        "Q": "MMT_TEMERARIO_SILVERSTONE_Q.sto <- 26S4_W13_MMT_TEMERARIO_SILVERSTONE_Q.sto (18478 B)",
+        "R": "MMT_TEMERARIO_SILVERSTONE_R.sto <- 26S4_W13_MMT_TEMERARIO_SILVERSTONE_R.sto (18478 B)",
+        "END": "MMT_TEMERARIO_SILVERSTONE_END.sto <- 26S4_W13_MMT_TEMERARIO_SILVERSTONE_END.sto (18478 B)",
+        "W": "MMT_TEMERARIO_SILVERSTONE_W.sto <- 26S4_W13_MMT_TEMERARIO_SILVERSTONE_END_W.sto (18478 B)"
+      }
+    },
+    {
+      "week": 8,
+      "track": "Autodromo Internazionale Enzo e Dino Ferrari",
+      "aero": "medium",
+      "files": {
+        "Q": "MMT_TEMERARIO_IMOLA_Q.sto <- 26S4_W13_MMT_TEMERARIO_IMOLA_Q.sto (18478 B)",
+        "R": "MMT_TEMERARIO_IMOLA_R.sto <- 26S4_W13_MMT_TEMERARIO_IMOLA_R.sto (18478 B)",
+        "END": "MMT_TEMERARIO_IMOLA_END.sto <- 26S4_W13_MMT_TEMERARIO_IMOLA_END.sto (18478 B)",
+        "W": "MMT_TEMERARIO_IMOLA_W.sto <- 26S4_W13_MMT_TEMERARIO_IMOLA_END_W.sto (18478 B)"
+      }
+    },
+    {
+      "week": 8,
+      "track": "Circuit de Spa-Francorchamps",
+      "aero": "low",
+      "files": {
+        "Q": "MMT_TEMERARIO_SPA_Q.sto <- 26S4_W13_MMT_TEMERARIO_SPA_Q.sto (18478 B)",
+        "R": "MMT_TEMERARIO_SPA_R.sto <- 26S4_W13_MMT_TEMERARIO_SPA_R.sto (18478 B)",
+        "END": "MMT_TEMERARIO_SPA_END.sto <- 26S4_W13_MMT_TEMERARIO_SPA_END.sto (18478 B)",
+        "W": "MMT_TEMERARIO_SPA_W.sto <- 26S4_W13_MMT_TEMERARIO_SPA_END_W.sto (18478 B)"
+      }
+    },
+    {
+      "week": 9,
+      "track": "Autodromo Internazionale del Mugello",
+      "aero": "medium",
+      "files": {
+        "Q": "MMT_TEMERARIO_MUGELLO_Q.sto <- 26S4_W13_MMT_TEMERARIO_MUGELLO_Q.sto (18478 B)",
+        "R": "MMT_TEMERARIO_MUGELLO_R.sto <- 26S4_W13_MMT_TEMERARIO_MUGELLO_R.sto (18478 B)",
+        "END": "MMT_TEMERARIO_MUGELLO_END.sto <- 26S4_W13_MMT_TEMERARIO_MUGELLO_END.sto (18478 B)",
+        "W": "MMT_TEMERARIO_MUGELLO_W.sto <- 26S4_W13_MMT_TEMERARIO_MUGELLO_END_W.sto (18478 B)"
+      }
+    },
+    {
+      "week": 9,
+      "track": "St. Petersburg Grand Prix",
+      "aero": "high",
+      "files": {
+        "Q": "MMT_TEMERARIO_STPETE_Q.sto <- R_HIGH_DF_TEMERARIO.sto (18478 B)",
+        "R": "MMT_TEMERARIO_STPETE_R.sto <- R_HIGH_DF_TEMERARIO.sto (18478 B)",
+        "END": "MMT_TEMERARIO_STPETE_END.sto <- END_TEMERARIO.sto (18478 B)",
+        "W": "MMT_TEMERARIO_STPETE_W.sto <- WET_BASE_TEMERARIO.sto (18478 B)"
+      }
+    },
+    {
+      "week": 10,
+      "track": "Autódromo José Carlos Pace",
+      "aero": "medium",
+      "files": {
+        "Q": "MMT_TEMERARIO_AUTODROMOJOS_Q.sto <- R_MED_DF_TEMERARIO.sto (18478 B)",
+        "R": "MMT_TEMERARIO_AUTODROMOJOS_R.sto <- R_MED_DF_TEMERARIO.sto (18478 B)",
+        "END": "MMT_TEMERARIO_AUTODROMOJOS_END.sto <- END_TEMERARIO.sto (18478 B)",
+        "W": "MMT_TEMERARIO_AUTODROMOJOS_W.sto <- WET_BASE_TEMERARIO.sto (18478 B)"
+      }
+    },
+    {
+      "week": 10,
+      "track": "Red Bull Ring",
+      "aero": "medium",
+      "files": {
+        "Q": "MMT_TEMERARIO_RBR_Q.sto <- MMT_LAMBORGH_RBR_Q.sto (18478 B)",
+        "R": "MMT_TEMERARIO_RBR_R.sto <- MMT_LAMBORGH_RBR_R.sto (18478 B)",
+        "END": "MMT_TEMERARIO_RBR_END.sto <- MMT_TEMERARIO_RBR_END.sto (18478 B)",
+        "W": "MMT_TEMERARIO_RBR_W.sto <- MMT_TEMERARIO_RBR_END_W.sto (18478 B)"
+      }
+    },
+    {
+      "week": 11,
+      "track": "Mount Panorama Circuit",
+      "aero": "medium",
+      "files": {
+        "Q": "MMT_TEMERARIO_BATHURST_Q.sto <- 26S4_W13_MMT_TEMERARIO_BATHURST_Q.sto (18478 B)",
+        "R": "MMT_TEMERARIO_BATHURST_R.sto <- 26S4_W13_MMT_TEMERARIO_BATHURST_R.sto (18478 B)",
+        "END": "MMT_TEMERARIO_BATHURST_END.sto <- 26S4_W13_MMT_TEMERARIO_BATHURST_END.sto (18478 B)",
+        "W": "MMT_TEMERARIO_BATHURST_W.sto <- 26S4_W13_MMT_TEMERARIO_BATHURST_END_W.sto (18478 B)"
+      }
+    },
+    {
+      "week": 11,
+      "track": "Road America",
+      "aero": "low",
+      "files": {
+        "Q": "MMT_TEMERARIO_ROADAMERICA_Q.sto <- R_LOW_DF_TEMERARIO.sto (18478 B)",
+        "R": "MMT_TEMERARIO_ROADAMERICA_R.sto <- R_LOW_DF_TEMERARIO.sto (18478 B)",
+        "END": "MMT_TEMERARIO_ROADAMERICA_END.sto <- END_TEMERARIO.sto (18478 B)",
+        "W": "MMT_TEMERARIO_ROADAMERICA_W.sto <- WET_BASE_TEMERARIO.sto (18478 B)"
+      }
+    },
+    {
+      "week": 12,
+      "track": "Circuit des 24 Heures du Mans",
+      "aero": "low",
+      "files": {
+        "Q": "MMT_TEMERARIO_LEMANS_Q.sto <- 26S4_W13_MMT_TEMERARIO_LEMANS_Q.sto (18478 B)",
+        "R": "MMT_TEMERARIO_LEMANS_R.sto <- 26S4_W13_MMT_TEMERARIO_LEMANS_R.sto (18478 B)",
+        "END": "MMT_TEMERARIO_LEMANS_END.sto <- 26S4_W13_MMT_TEMERARIO_LEMANS_END.sto (18478 B)",
+        "W": "MMT_TEMERARIO_LEMANS_W.sto <- 26S4_W13_MMT_TEMERARIO_LEMANS_END_W.sto (18478 B)"
+      }
+    },
+    {
+      "week": 12,
+      "track": "Circuit de Spa-Francorchamps",
+      "aero": "low",
+      "files": {
+        "Q": "MMT_TEMERARIO_SPA_Q.sto <- 26S4_W13_MMT_TEMERARIO_SPA_Q.sto (18478 B)",
+        "R": "MMT_TEMERARIO_SPA_R.sto <- 26S4_W13_MMT_TEMERARIO_SPA_R.sto (18478 B)",
+        "END": "MMT_TEMERARIO_SPA_END.sto <- 26S4_W13_MMT_TEMERARIO_SPA_END.sto (18478 B)",
+        "W": "MMT_TEMERARIO_SPA_W.sto <- 26S4_W13_MMT_TEMERARIO_SPA_END_W.sto (18478 B)"
+      }
+    }
+  ],
+  "carsWithoutRealTemplate": [
+    "Cadillac CTS-V Racecar (cadillacctsvr)",
+    "Ferrari 296 Challenge (ferrari296challenge)",
+    "Ford Mustang FR500S (fr500s)",
+    "Kia Optima (kiaoptima)",
+    "Lotus 49 (lotus49)",
+    "Porsche Mission R (porschemissionr)",
+    "Radical SR10 (radicalsr10)",
+    "Skip Barber Formula 2000 (rt2000)",
+    "Stock Car Brasil Chevrolet Cruze (stockcarbrasil cruze)",
+    "Stock Car Brasil Toyota Corolla (stockcarbrasil corolla)"
+  ]
+}
