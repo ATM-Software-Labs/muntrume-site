@@ -70,6 +70,16 @@ export const ASSISTANT_COMMANDS = [
     ] }),
     opt(5, "solo_para_mi", "private", "Responder solo para mí (efímero)", "Reply only to me (ephemeral)"),
   ] },
+  { type: 1, ...L("rol", "role"), ...D("Activar o quitar tus roles abiertos (Fan o iRacing)", "Toggle your open roles (Fan or iRacing)"), options: [
+    opt(3, "rol", "role", "Rol abierto a gestionar", "Open role to toggle", { required: true, choices: [
+      { name: "Fan (Zona pública)", value: "fan" },
+      { name: "iRacing (Series y práctica)", value: "iracing" },
+    ] }),
+    opt(3, "accion", "action", "Poner o quitar (por defecto alterna)", "Add or remove (defaults to toggle)", { choices: [
+      { name: "Poner", value: "poner" },
+      { name: "Quitar", value: "quitar" },
+    ] }),
+  ] },
   { type: 1, ...L("endurance", "endurance"), ...D("Próximos eventos de resistencia", "Upcoming endurance events") },
   { type: 1, ...L("novedades", "news"), ...D("Novedades de la comunidad del simracing", "Sim-racing community news"), options: [opt(3, "sim", "sim", "Filtrar por simulador", "Filter by sim", { autocomplete: true, max_length: 20 }), opt(3, "tipo", "type", "Tipo de novedad", "News type", { choices: [["Actualización", "Update", "update"], ["Rumor", "Rumour", "leak"], ["Vídeo", "Video", "video"], ["Evento", "Event", "event"]].map(([es, en, v]) => ({ name: es, name_localizations: { "en-US": en, "en-GB": en }, value: v })) })] },
   { type: 1, ...L("skins", "skins"), ...D("Enlaces a skins y al estudio", "Links to skins and the studio") },
@@ -181,6 +191,7 @@ const HELP = [
   ["setups-semana", "weekly-setups", "setups de la semana para tu coche", "this week's setups for your car"],
   ["novedades-setups", "setup-updates", "último lote de setups y sincronización Garage 61", "latest setups batch & Garage 61 sync"],
   ["radar", "radar", "novedades road/GT3/IMSA/NEC de iRacing, YouTube, X y Reddit", "road/GT3/IMSA/NEC updates from iRacing, YouTube, X & Reddit"],
+  ["rol", "role", "activar o quitar roles abiertos (Fan / iRacing)", "toggle open roles (Fan / iRacing)"],
   ["endurance", "endurance", "eventos de resistencia", "endurance events"],
   ["novedades", "news", "novedades de la comunidad", "community news"],
   ["recordatorio", "reminder", "avisos por DM antes de correr", "DM reminders before racing"],

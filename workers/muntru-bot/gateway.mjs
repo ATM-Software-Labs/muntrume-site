@@ -24,6 +24,7 @@ import { runRadarCycle, handleRadarInteraction } from "./radar.mjs";
 import raceForumFeed from "virtual:race-forum-feed";
 import { runServerHealthAudit } from "./server-health.mjs";
 import { auditGuildRoles, consolidateGuildRoles } from "./roles-manager.mjs";
+import { applyProgressiveAccess, handleSelfRoleInteraction } from "./progressive-access.mjs";
 
 const GATEWAY = "https://gateway.discord.gg/?v=10&encoding=json";
 // GUILDS + GUILD_MEMBERS (optional) + GUILD_MESSAGES + DIRECT_MESSAGES + MESSAGE_CONTENT.
@@ -35,7 +36,7 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "21";
+export const CODE_REV = "22";
 
 export class GatewayBot extends DurableObject {
   constructor(ctx, env) {
@@ -303,6 +304,15 @@ export class GatewayBot extends DurableObject {
       dryRun: opts.dryRun !== false,
     });
   }
+  async applyProgressiveAccess(opts = {}) {
+    const env = await this.mergedEnv();
+    return applyProgressiveAccess({
+      env,
+      api: (method, route, body) => this.api(method, route, body),
+      store: { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) },
+      dryRun: Boolean(opts.dryRun),
+    });
+  }
   async runBootVerifyOnce() {
     const prev = await this.ctx.storage.get("boot_verified_rev");
     if (prev && prev.rev === CODE_REV) return prev;
@@ -390,6 +400,9 @@ export class GatewayBot extends DurableObject {
       dryRun: false,
     });
 
+    // 3g) Apply progressive channel access & pinned role selector (backup overwrites first, 0 D1)
+    const progressiveAccess = await this.applyProgressiveAccess({ dryRun: false });
+
     // 4) Post one real verification & channel-utility summary message to #bot-log
     const nowIso = new Date().toISOString();
     const testContent = [
@@ -461,6 +474,16 @@ export class GatewayBot extends DurableObject {
         skippedHierarchy: (rolesConsolidation.skipped || []).map((s) => `${s.name} (${s.reason})`),
         remainingHumanCount: (rolesConsolidation.remainingHumanRoles || []).length,
         botLogStatus: rolesConsolidation.botLogStatus || 0,
+      },
+      progressiveAccess: {
+        createdSetupsRole: Boolean(progressiveAccess.createdSetupsRole),
+        setupsRoleId: progressiveAccess.roles?.setups || null,
+        updatedChannels: progressiveAccess.updatedCount || 0,
+        failedChannels: progressiveAccess.failedCount || 0,
+        tiers: progressiveAccess.tiers || null,
+        selectorAction: progressiveAccess.selector?.action || null,
+        selectorMessageId: progressiveAccess.selector?.messageId || null,
+        botLogStatus: progressiveAccess.botLogStatus || 0,
       },
       embedsPosted: sweep.embedsPosted,
       testMsgStatus: pingRes?.status || 0,
@@ -574,8 +597,9 @@ export class GatewayBot extends DurableObject {
           }
           try {
             const own = handleAutosortInteraction(interaction, { stub: this, env });
-            const briefingOut = own ? null : (handleSemanaBriefingInteraction(interaction, weeklyBriefingData, env) || handleNovedadesSetupsInteraction(interaction, setupsUpdatesSnapshot, env) || handleRadarInteraction(interaction, raceForumFeed, env));
-            const out = own || briefingOut || await handleDiscordInteraction(interaction, env, (method, route, body, reason) => this.api(method, route, body, reason), await this.getAssistant());
+            const selfRoleOut = own ? null : await handleSelfRoleInteraction(interaction, { env, api: (m, r, b) => this.api(m, r, b) });
+            const briefingOut = (own || selfRoleOut) ? null : (handleSemanaBriefingInteraction(interaction, weeklyBriefingData, env) || handleNovedadesSetupsInteraction(interaction, setupsUpdatesSnapshot, env) || handleRadarInteraction(interaction, raceForumFeed, env));
+            const out = own || selfRoleOut || briefingOut || await handleDiscordInteraction(interaction, env, (method, route, body, reason) => this.api(method, route, body, reason), await this.getAssistant());
             const resp = out && out.response ? out.response : { type: 4, data: { flags: 64, content: "…" } };
             if (resp && resp.data && typeof resp.data.content === "string") {
               resp.data.content = stripLeadingEmoji(resp.data.content);

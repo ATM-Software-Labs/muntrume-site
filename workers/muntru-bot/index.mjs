@@ -20,7 +20,23 @@ import { handleNovedadesSetupsInteraction } from "./setup-updates.mjs";
 import setupsUpdatesSnapshot from "virtual:setups-updates-snapshot";
 import { handleRadarInteraction } from "./radar.mjs";
 import raceForumFeed from "virtual:race-forum-feed";
+import { handleSelfRoleInteraction } from "./progressive-access.mjs";
 export { GatewayBot } from "./gateway.mjs";
+
+async function discordRestApi(env, method, route, body) {
+  const res = await fetch("https://discord.com/api/v10" + route, {
+    method,
+    headers: {
+      "Authorization": "Bot " + String(env.DISCORD_BOT_TOKEN || ""),
+      "User-Agent": "DiscordBot (https://muntru.me, 1.0)",
+      ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+    },
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+  let data = null;
+  try { data = res.status === 204 ? null : await res.json(); } catch {}
+  return { ok: res.ok, status: res.status, data };
+}
 
 let assistant = null; // per isolate (in-memory prefs; no D1/KV)
 function getAssistant(env) {
@@ -218,6 +234,16 @@ export default {
       const stub = await configureGateway(env);
       return json(await stub.consolidateRoles(opts));
     }
+    if (url.pathname === "/progressive-access") {
+      if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
+      if (!isAuthorizedAdmin(request, env)) return json({ ok: false, error: "unauthorized" }, 401);
+      if (!env.GATEWAY) return json({ ok: false, error: "gateway_disabled" }, 503);
+      let opts = {};
+      try { const txt = await request.text(); if (txt) opts = JSON.parse(txt); } catch {}
+      if (url.searchParams.get("dry") === "1") opts.dryRun = true;
+      const stub = await configureGateway(env);
+      return json(await stub.applyProgressiveAccess(opts));
+    }
     if (url.pathname === "/terms") return Response.redirect(origin + "/bot/terms/", 302);
     if (url.pathname === "/privacy") return Response.redirect(origin + "/bot/privacy/", 302);
     if (url.pathname === "/linked-roles") {
@@ -269,8 +295,9 @@ export default {
         })().catch(() => {}));
       }
       const own = stub ? handleAutosortInteraction(interaction, { stub, env }) : null;
-      const briefingOut = own ? null : (handleSemanaBriefingInteraction(interaction, weeklyBriefingData, env) || handleNovedadesSetupsInteraction(interaction, setupsUpdatesSnapshot, env) || handleRadarInteraction(interaction, raceForumFeed, env));
-      const out = own || briefingOut || await handleDiscordInteraction(interaction, env, undefined, getAssistant(env));
+      const selfRoleOut = own ? null : await handleSelfRoleInteraction(interaction, { env, api: (m, r, b) => discordRestApi(env, m, r, b) });
+      const briefingOut = (own || selfRoleOut) ? null : (handleSemanaBriefingInteraction(interaction, weeklyBriefingData, env) || handleNovedadesSetupsInteraction(interaction, setupsUpdatesSnapshot, env) || handleRadarInteraction(interaction, raceForumFeed, env));
+      const out = own || selfRoleOut || briefingOut || await handleDiscordInteraction(interaction, env, undefined, getAssistant(env));
       if (out && typeof out.after === "function") ctx.waitUntil(Promise.resolve().then(out.after).catch((e) => console.error(JSON.stringify({ msg: "followup_failed", error: String(e && e.message).slice(0, 120) }))));
       const resp = out && out.response ? out.response : { type: 4, data: { flags: 64, content: "…" } };
       if (resp && resp.data && typeof resp.data.content === "string") {
