@@ -12,6 +12,10 @@ import { createMemberEngagement } from "../../discord-bot/member-engagement.mjs"
 import { createDailyDigest } from "./daily-digest.mjs";
 import { runSeedChannels } from "./seed-channels.mjs";
 import { createAiFeedbackLoop } from "./ai-feedback-loop.mjs";
+import { handleDiscordInteraction } from "../../scripts/discord-onboarding-bot.mjs";
+import { handleAutosortInteraction } from "./commands.mjs";
+import { runArchiveOrganizer } from "./archive-organizer.mjs";
+import { stripLeadingEmoji } from "../../discord-bot/inactivity-watcher.mjs";
 
 const GATEWAY = "https://gateway.discord.gg/?v=10&encoding=json";
 // GUILDS + GUILD_MEMBERS (optional) + GUILD_MESSAGES + DIRECT_MESSAGES + MESSAGE_CONTENT.
@@ -23,7 +27,7 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "11";
+export const CODE_REV = "12";
 
 export class GatewayBot extends DurableObject {
   constructor(ctx, env) {
@@ -197,6 +201,17 @@ export class GatewayBot extends DurableObject {
     return { ok: true };
   }
   async postMessage(channelId, body) { return this.api("POST", "/channels/" + channelId + "/messages", body); }
+  async organizeArchive(opts = {}) {
+    const env = await this.mergedEnv();
+    return runArchiveOrganizer({
+      env,
+      api: (method, route, body) => this.api(method, route, body),
+      store: { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) },
+      scope: opts.scope || "all",
+      dryRun: opts.dryRun !== false,
+      limitPerChannel: opts.limitPerChannel || 25,
+    });
+  }
   async seedChannels(opts = {}) {
     const env = await this.mergedEnv();
     return runSeedChannels({
@@ -299,6 +314,33 @@ export class GatewayBot extends DurableObject {
           log({ msg: "gateway_ready", intents: this.intents });
         } else if (m.t === "RESUMED") {
           this.ready = true; log({ msg: "gateway_resumed" });
+        } else if (m.t === "INTERACTION_CREATE") {
+          const interaction = m.d;
+          if (!interaction || !interaction.id || !interaction.token) break;
+          const env = await this.mergedEnv();
+          const uid = interaction.member?.user?.id || interaction.user?.id || "";
+          if (interaction.type === 2 && interaction.data && interaction.data.name) {
+            const qOpt = (interaction.data.options || []).find((o) => o.name === "consulta" || o.name === "texto" || o.name === "tema");
+            this.trackCommand({ name: interaction.data.name, userId: uid, query: qOpt ? String(qOpt.value || "") : "", isAi: interaction.data.name === "preguntar" || interaction.data.name === "pregunta" }).catch(() => {});
+          }
+          try {
+            const own = handleAutosortInteraction(interaction, { stub: this, env });
+            const out = own || await handleDiscordInteraction(interaction, env, (method, route, body, reason) => this.api(method, route, body, reason), await this.getAssistant());
+            const resp = out && out.response ? out.response : { type: 4, data: { flags: 64, content: "…" } };
+            if (resp && resp.data && typeof resp.data.content === "string") {
+              resp.data.content = stripLeadingEmoji(resp.data.content);
+            }
+            await this.api("POST", `/interactions/${interaction.id}/${interaction.token}/callback`, resp);
+            if (out && typeof out.after === "function") {
+              Promise.resolve().then(out.after).catch((e) => log({ msg: "gw_interaction_followup_failed", error: String(e && e.message).slice(0, 120) }));
+            }
+          } catch (e) {
+            log({ msg: "gw_interaction_failed", command: interaction?.data?.name, error: String(e && e.message).slice(0, 120) });
+            await this.api("POST", `/interactions/${interaction.id}/${interaction.token}/callback`, {
+              type: 4,
+              data: { flags: 64, content: "Error interno, inténtalo de nuevo en un momento. · Internal error, please try again shortly." },
+            }).catch(() => {});
+          }
         } else if (m.t === "GUILD_MEMBER_ADD") {
           const eng = await this.getEngagement();
           if (eng) await eng.onGuildMemberAdd(m.d);

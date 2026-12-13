@@ -35,6 +35,32 @@ export const AUTOSORT_COMMANDS = [
       },
     ],
   },
+  {
+    name: "organizar",
+    name_localizations: { "en-US": "organize", "en-GB": "organize" },
+    description: "Staff: revisar y estructurar archivo antiguo (#archive-*) y canales sin borrar nada",
+    description_localizations: { "en-US": "Staff: review & structure archive channels and server layout non-destructively", "en-GB": "Staff: review & structure archive channels and server layout non-destructively" },
+    default_member_permissions: MANAGE_MESSAGES,
+    contexts: [0],
+    integration_types: [0],
+    options: [
+      {
+        type: 3, name: "modo", description: "Simulación (dry-run) o publicar embeds estructurados (live)", required: false,
+        choices: [
+          { name: "Simulación (dry-run)", value: "dry" },
+          { name: "Publicar y registrar en #bot-log (live)", value: "live" },
+        ],
+      },
+      {
+        type: 3, name: "objetivo", description: "Qué revisar", required: false,
+        choices: [
+          { name: "Todo (archivo + canales)", value: "all" },
+          { name: "Solo archivo (#archive-*)", value: "archive" },
+          { name: "Solo auditoría de canales", value: "channels" },
+        ],
+      },
+    ],
+  },
 ];
 
 const PERM_ADMIN = 1n << 3n, PERM_MANAGE_GUILD = 1n << 5n, PERM_MANAGE_MESSAGES = 1n << 13n;
@@ -142,6 +168,25 @@ export function handleAutosortInteraction(interaction, { stub, env }) {
         const msg = res && res.ok
           ? `Anuncio bilingüe publicado en <#${targetChannel}>.`
           : `No se pudo publicar en <#${targetChannel}> (HTTP ${res ? res.status : 0}).`;
+        await followup(interaction, env, { content: msg });
+      },
+    };
+  }
+  if (interaction.type === 2 && d.name === "organizar") {
+    if (!isStaffMember(interaction.member)) return { response: eph(NO) };
+    const opts = d.options || [];
+    const get = (n) => { const o = opts.find((x) => x.name === n); return o ? o.value : undefined; };
+    const mode = String(get("modo") || "dry");
+    const scope = String(get("objetivo") || "all");
+    return {
+      response: { type: 5, data: { flags: 64 } },
+      after: async () => {
+        const r = stub && typeof stub.organizeArchive === "function"
+          ? await stub.organizeArchive({ scope, dryRun: mode !== "live" })
+          : { ok: false };
+        const msg = r && r.ok
+          ? `Organización (${r.dryRun ? "dry-run" : "live"} · ${scope}): ${r.channelsAudited} canales auditados, ${r.embedsPosted}/${r.embedsPrepared} embeds de archivo procesados (duplicados omitidos: ${r.skippedAlreadyOrganized}).`
+          : "No se pudo ejecutar la organización de archivo/canales.";
         await followup(interaction, env, { content: msg });
       },
     };

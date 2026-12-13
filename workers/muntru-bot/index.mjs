@@ -139,6 +139,17 @@ export default {
       const stub = await configureGateway(env);
       return json(await stub.seedChannels(opts));
     }
+    if (url.pathname === "/organize-archive") {
+      if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
+      if (!isAuthorizedAdmin(request, env)) return json({ ok: false, error: "unauthorized" }, 401);
+      if (!env.GATEWAY) return json({ ok: false, error: "gateway_disabled" }, 503);
+      let opts = {};
+      try { const txt = await request.text(); if (txt) opts = JSON.parse(txt); } catch {}
+      if (opts.dryRun === undefined) opts.dryRun = url.searchParams.get("live") !== "1";
+      if (url.searchParams.get("dry") === "1") opts.dryRun = true;
+      const stub = await configureGateway(env);
+      return json(await stub.organizeArchive(opts));
+    }
     if (url.pathname === "/terms") return Response.redirect(origin + "/bot/terms/", 302);
     if (url.pathname === "/privacy") return Response.redirect(origin + "/bot/privacy/", 302);
     if (url.pathname === "/linked-roles") {
@@ -169,11 +180,25 @@ export default {
     try { interaction = JSON.parse(body); } catch { return json({ ok: false, error: "invalid_json" }, 400); }
     if (interaction.type === 1) return json({ type: 1 });
     try {
-      const stub = env.GATEWAY ? await configureGateway(env) : null;
-      if (stub && interaction.type === 2 && interaction.data && interaction.data.name) {
+      const cmdName = interaction?.data?.name || "";
+      const cid = String(interaction?.data?.custom_id || "");
+      const needsDoStub =
+        cmdName === "autosort" ||
+        cmdName === "anunciar" ||
+        cmdName === "organizar" ||
+        cmdName === "Reenviar a…" ||
+        cid.startsWith("fwd:") ||
+        cid === "ann_lang:es" ||
+        cid === "ann_lang:en";
+      // Never block fast slash commands (/rapido, /salud, /estado, /ayuda, /consejo, etc.) on DO RPC!
+      const stub = needsDoStub && env.GATEWAY ? await configureGateway(env) : null;
+      if (env.GATEWAY && interaction.type === 2 && cmdName) {
         const uid = interaction.member?.user?.id || interaction.user?.id || "";
         const qOpt = (interaction.data.options || []).find((o) => o.name === "consulta" || o.name === "texto" || o.name === "tema");
-        ctx.waitUntil(stub.trackCommand({ name: interaction.data.name, userId: uid, query: qOpt ? String(qOpt.value || "") : "", isAi: interaction.data.name === "preguntar" || interaction.data.name === "pregunta" }).catch(() => {}));
+        ctx.waitUntil((async () => {
+          const s = stub || await configureGateway(env);
+          if (s) await s.trackCommand({ name: cmdName, userId: uid, query: qOpt ? String(qOpt.value || "") : "", isAi: cmdName === "preguntar" || cmdName === "pregunta" });
+        })().catch(() => {}));
       }
       const own = stub ? handleAutosortInteraction(interaction, { stub, env }) : null;
       const out = own || await handleDiscordInteraction(interaction, env, undefined, getAssistant(env));
