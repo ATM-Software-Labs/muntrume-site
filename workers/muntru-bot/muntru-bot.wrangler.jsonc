@@ -51,6 +51,13 @@
     "DISCORD_ENGAGE_ACTIVE_MIN_MESSAGES": "3",
     "DISCORD_ENGAGE_LANG": "auto",
     "DISCORD_ENGAGE_DRY_RUN": "0",
+    // Recommended channel IDs for /canales (/channels) — public channel IDs only, 0 D1 reads
+    "DISCORD_CH_PADDOCK_GENERAL": "1188239583478022167",
+    "DISCORD_CH_FIXED_SETUPS": "1218987338600939590",
+    "DISCORD_CH_ENDURANCE_STINTS": "1374758830977712148",
+    "DISCORD_CH_TELEMETRY": "1302272941643272243",
+    "DISCORD_CH_LIVERIES_SKINS": "1310645684059504640",
+    "DISCORD_CH_BOT_SUPPORT": "1581462692743356499",
     // AutoSort config (channel IDs, not names). sources = where misplaced messages are detected; targets = destinations.
     "AUTOSORT": {
       "sources": ["1188239583478022167"],

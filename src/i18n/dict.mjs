@@ -2628,6 +2628,8 @@ export const dict = {
   "bot.terms.title": { es: "Condiciones del Servicio de Muntru Bot", en: "Muntru Bot Terms of Service" },
   "bot.privacy.kicker": { es: "Muntru Bot · Política de Privacidad (RGPD)", en: "Muntru Bot · Privacy Policy (GDPR)" },
   "bot.privacy.title": { es: "Política de Privacidad de Muntru Bot", en: "Muntru Bot Privacy Policy" },
+  "bot.page.channelsH2": { es: "4. Estructura recomendada de canales (ES / EN)", en: "4. Recommended server channel structure (ES / EN)" },
+  "bot.page.channelsP": { es: "Guía limpia de canales del servidor (disponible también en Discord con /canales o /channels, sin vistas previas gigantes):", en: "Clean server channel guide (also available in Discord via /channels or /canales, with no large link previews):" },
   // /endurance/ (Endurance Planner)
   "ep.kicker": { es: "MUNTRUME MOTORSPORT · ENDURANCE PLANNER", en: "MUNTRUME MOTORSPORT · ENDURANCE PLANNER" },
   "ep.sub": { es: "Selección de pilotos, hoja editable de stints, cálculo automático de combustible y exportación directa a Excel (.csv).", en: "Driver lineup selection, editable stint sheet, automatic fuel calculation, and direct Excel (.csv) export." },

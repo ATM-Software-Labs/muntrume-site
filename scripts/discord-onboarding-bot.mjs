@@ -30,6 +30,7 @@ import { buildServices, nodeHandler, startBackground } from "./assistant/node-ht
 import { createAssistant, createFileStore, createMemoryStore, ASSISTANT_COMMANDS } from "./discord-assistant.mjs";
 import { createInactivityWatcher, IDLE_ENV_KEYS, runOfflineDryRun as runIdleDryRun } from "../discord-bot/inactivity-watcher.mjs";
 import { createMemberEngagement, ENGAGE_ENV_KEYS, runOfflineDryRun as runEngageDryRun } from "../discord-bot/member-engagement.mjs";
+import { CHANNEL_ENV_KEYS } from "../discord-bot/channel-structure.mjs";
 
 const DISCORD_API = "https://discord.com/api/v10";
 const PERM_ADMINISTRATOR = 1n << 3n;
@@ -45,6 +46,7 @@ export const ENV_KEYS = {
     "ASSISTANT_AI_BASE_URL", "ASSISTANT_AI_API_KEY", "ASSISTANT_AI_MODEL", "ASSISTANT_AI_RATE_PER_HOUR", "ASSISTANT_AI_MAX_QUESTION", "ASSISTANT_AI_TIMEOUT_MS",
     ...IDLE_ENV_KEYS,
     ...ENGAGE_ENV_KEYS,
+    ...CHANNEL_ENV_KEYS,
   ],
 };
 const CATEGORY_ROLE_ENV = { GT3: "DISCORD_ROLE_GT3", GTP: "DISCORD_ROLE_GTP", Formula: "DISCORD_ROLE_FORMULA", Endurance: "DISCORD_ROLE_ENDURANCE", Comunidad: "DISCORD_ROLE_COMUNIDAD" };
@@ -462,7 +464,8 @@ async function dryRun() {
   console.log("  member engagement dry-run -> " + engageDemo.results.filter((r) => r.action === "dry_run").length + " greeting(s) queued, " + engageDemo.results.filter((r) => r.action === "skip").length + " skipped (cooldown), posted=" + engageDemo.postedCount);
   const quickOut = await run("rapido");
   const healthOut = await run("salud");
-  console.log("  quick/health dry-run -> rapido flags=" + quickOut.response.data.flags + ", salud flags=" + healthOut.response.data.flags + " (bot.muntru.me, <url> no-preview)");
+  const channelsOut = await run("canales");
+  console.log("  quick/health/channels dry-run -> rapido flags=" + quickOut.response.data.flags + ", salud flags=" + healthOut.response.data.flags + ", canales flags=" + channelsOut.response.data.flags + " (bot.muntru.me, <url> no-preview)");
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/i, "$1"));

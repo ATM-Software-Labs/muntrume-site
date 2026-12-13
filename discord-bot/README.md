@@ -18,6 +18,7 @@ Si el piloto tiene los DMs cerrados, el bot avisa en el canal de staff con el en
 | `discord-bot/register-commands.mjs` | Registro en bloque de `/alta` + comandos del asistente (`--print` imprime el JSON) |
 | `discord-bot/inactivity-watcher.mjs` | Vigía de inactividad por canal con anti-bucle, cooldown, respuestas ES/EN (`idle.*` en `dict.mjs`) y `--dry-run` |
 | `discord-bot/member-engagement.mjs` | Bienvenida a miembros recientes (`GUILD_MEMBER_ADD`, DM + respaldo en canal) y saludos a miembros activos con cooldown estricto y `--dry-run` |
+| `discord-bot/channel-structure.mjs` | Mapa recomendado de 9 canales (`ES / EN`) para `/canales` (`/channels`), configurable por IDs (`DISCORD_CH_*`) y con `--dry-run` |
 | `discord-bot/.env.example` | Nombres de variables (sin valores) |
 | `discord-bot/tests/` | Tests de HMAC, expiración, firma de Discord, flujo `/alta` y asistente (`npm run test:discord`) |
 | `src/lib/invite-token.ts` | Firma y verificación del token `mmt2` (HMAC-SHA256, comparación en tiempo constante, caducidad) |

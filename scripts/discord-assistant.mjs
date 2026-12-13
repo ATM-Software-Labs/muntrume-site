@@ -18,6 +18,7 @@ import { loadSiteLinks, createFileStore, loadKnowledge, createSiteData, fileDisk
 import { createXFeed } from "./assistant/x.mjs";
 import { dict } from "../src/i18n/dict.mjs";
 import { detectMessageLang, suppressLinkPreviews } from "../discord-bot/inactivity-watcher.mjs";
+import { formatChannelGuide } from "../discord-bot/channel-structure.mjs";
 export * from "./assistant/core.mjs";
 export { loadSiteLinks, createFileStore, loadKnowledge, createSiteData, fileDisk } from "./assistant/node-io.mjs";
 
@@ -121,6 +122,7 @@ export const ASSISTANT_COMMANDS = [
     }),
   ] },
   { type: 1, ...L("salud", "health"), ...D("Comprobación rápida de salud de bot.muntru.me", "Quick health check for bot.muntru.me") },
+  { type: 1, ...L("canales", "channels"), ...D("Guía limpia de canales del servidor (sin previews)", "Clean server channel guide (no link previews)") },
 ];
 for (const c of ASSISTANT_COMMANDS) {
   if (c.name !== "evento-servidor") {
@@ -153,6 +155,7 @@ const HELP = [
   ["estado", "status", "estado del bot, idioma y accesos rápidos", "bot status, language and quick links"],
   ["rapido", "quick", "enlaces rápidos sin preview (setups, calendario, skins, endurance)", "quick no-preview links (setups, schedule, skins, endurance)"],
   ["salud", "health", "salud rápida de bot.muntru.me (0 D1)", "quick health check for bot.muntru.me (0 D1)"],
+  ["canales", "channels", "guía limpia de canales del servidor", "clean server channel guide"],
   ["alta", "alta", "pedir el alta en el equipo", "request to join the team"],
 ];
 
@@ -470,6 +473,9 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
     const mode = dictText(aiOn() ? "bot.status.mode.ai" : "bot.status.mode.local", c.lang);
     return plainReply(dictText("bot.health.body", c.lang, { where, mode, site: origin, botUrl }));
   }
+  function cmdCanales(interaction, c) {
+    return plainReply(formatChannelGuide({ env, lang: c.lang, origin, botUrl }));
+  }
   function cmdAyuda(interaction, c) {
     const en = c.lang === "en";
     const rows = HELP.map(([es, enName, des, den]) => "• **/" + (en ? enName : es) + "** · " + (en ? den : des)).join("\n");
@@ -678,6 +684,9 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
     if (/^(rapido|rápido|quick|links|enlaces)\b/i.test(text)) {
       return { ...cmdRapido({ guild_id: message.guild_id, data: { options: [] } }, c).response.data, message_reference: { message_id: message.id } };
     }
+    if (/^(canales|channels)\b/i.test(text)) {
+      return { ...cmdCanales({ guild_id: message.guild_id, data: { options: [] } }, c).response.data, message_reference: { message_id: message.id } };
+    }
     if (/^(ayuda|help)\b/i.test(text)) {
       return { ...cmdAyuda({ guild_id: message.guild_id, data: { options: [] } }, c).response.data, message_reference: { message_id: message.id } };
     }
@@ -687,7 +696,7 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
     return { ...(await answer(c, text)), message_reference: { message_id: message.id } };
   }
 
-  const HANDLERS = { perfil: cmdPerfil, semana: cmdSemana, calendario: cmdCalendario, "proxima-carrera": cmdProxima, setup: cmdSetup, "setups-semana": cmdSetupsSemana, endurance: cmdEndurance, novedades: cmdNovedades, skins: (i, c) => linksEmbed(c, "skins"), recursos: (i, c) => linksEmbed(c, "recursos"), docs: (i, c) => linksEmbed(c, "docs"), api: (i, c) => linksEmbed(c, "api"), enlaces: cmdEnlaces, recordatorio: cmdRecordatorio, consejo: cmdConsejo, pregunta: cmdPregunta, ayuda: cmdAyuda, probar: cmdProbar, estado: cmdEstado, rapido: cmdRapido, salud: cmdSalud, combustible: cmdCombustible, hora: cmdHora, agenda: cmdAgenda, "evento-servidor": cmdEventoServidor };
+  const HANDLERS = { perfil: cmdPerfil, semana: cmdSemana, calendario: cmdCalendario, "proxima-carrera": cmdProxima, setup: cmdSetup, "setups-semana": cmdSetupsSemana, endurance: cmdEndurance, novedades: cmdNovedades, skins: (i, c) => linksEmbed(c, "skins"), recursos: (i, c) => linksEmbed(c, "recursos"), docs: (i, c) => linksEmbed(c, "docs"), api: (i, c) => linksEmbed(c, "api"), enlaces: cmdEnlaces, recordatorio: cmdRecordatorio, consejo: cmdConsejo, pregunta: cmdPregunta, ayuda: cmdAyuda, probar: cmdProbar, estado: cmdEstado, rapido: cmdRapido, salud: cmdSalud, canales: cmdCanales, combustible: cmdCombustible, hora: cmdHora, agenda: cmdAgenda, "evento-servidor": cmdEventoServidor };
 
   async function autocomplete(interaction) {
     const { focused, get } = options(interaction);
