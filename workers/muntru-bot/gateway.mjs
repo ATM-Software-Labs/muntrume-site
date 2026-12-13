@@ -20,7 +20,7 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "5";
+export const CODE_REV = "6";
 
 export class GatewayBot extends DurableObject {
   constructor(ctx, env) {
@@ -29,7 +29,7 @@ export class GatewayBot extends DurableObject {
     this.intents = env.DISCORD_ENGAGE_ENABLED === "1" ? INTENTS_WITH_MEMBERS : INTENTS_FULL;
     this.ws = null; this.seq = null; this.botId = env.DISCORD_APPLICATION_ID || null;
     this.acked = true; this.interval = 41250; this.ready = false; this.connecting = null;
-    this.lastIdleTick = 0;
+    this.lastIdleTick = 0; this.lastCloseCode = null; this.lastError = null;
   }
   async status() {
     const s = (await this.ctx.storage.get(["session", "lastReady", "lastAck"])) || new Map();
@@ -38,8 +38,11 @@ export class GatewayBot extends DurableObject {
     return {
       ok: true,
       connected: !!this.ws && this.ready,
+      hasWs: !!this.ws,
       lastReady: s.get("lastReady") || null,
       lastAck: s.get("lastAck") || null,
+      lastCloseCode: this.lastCloseCode,
+      lastError: this.lastError,
       intents: this.intents,
       autoSort: await (await this.getSorter()).status(),
       idle: idle ? { enabled: true, channels: idle.channels.length, idleAfterMin: Math.round(idle.idleAfterMs / 60000), cooldownMin: Math.round(idle.cooldownMs / 60000), dryRun: idle.defaultDryRun } : { enabled: false },
@@ -127,28 +130,46 @@ export class GatewayBot extends DurableObject {
   async manualForward(args) { return (await this.getSorter()).manualForward(args); }
   async ensure() {
     if (this.ws && this.ready) return { ok: true, connected: true };
-    await this.connect();
-    return { ok: true, connected: !!this.ws };
+    if (!this.ws) await this.connect();
+    // Give the Discord handshake up to 1.5s to emit READY/RESUMED before returning status.
+    for (let i = 0; i < 6 && this.ws && !this.ready; i++) {
+      await new Promise((r) => setTimeout(r, 250));
+    }
+    return { ok: true, connected: !!this.ws && this.ready };
   }
   async connect() {
     if (this.connecting) return this.connecting;
     this.connecting = (async () => {
-      if (!this.env.DISCORD_BOT_TOKEN) { log({ msg: "gateway_no_token" }); return; }
+      if (!this.env.DISCORD_BOT_TOKEN) { this.lastError = "no_token"; log({ msg: "gateway_no_token" }); return; }
       try { this.ws && this.ws.close(1000); } catch {}
-      this.ws = null; this.ready = false;
+      this.ws = null; this.ready = false; this.lastError = null;
       const resumeUrl = await this.ctx.storage.get("resumeUrl");
-      const target = (resumeUrl ? resumeUrl.replace(/^wss:/, "https:") + "/?v=10&encoding=json" : GATEWAY);
-      const res = await fetch(target, { headers: { Upgrade: "websocket" } });
-      const ws = res.webSocket;
+      let target = resumeUrl ? resumeUrl.replace(/^wss:/, "https:").replace(/\/+$/, "") + "/?v=10&encoding=json" : GATEWAY;
+      let res = null;
+      try {
+        res = await fetch(target, { headers: { Upgrade: "websocket" } });
+      } catch (e) {
+        this.lastError = "fetch_failed:" + String((e && e.message) || e).slice(0, 60);
+      }
+      if ((!res || !res.webSocket) && resumeUrl) {
+        await this.ctx.storage.delete(["session", "seq", "resumeUrl"]);
+        try {
+          res = await fetch(GATEWAY, { headers: { Upgrade: "websocket" } });
+        } catch (e) {
+          this.lastError = "gateway_fetch_failed:" + String((e && e.message) || e).slice(0, 60);
+        }
+      }
+      const ws = res && res.webSocket;
       if (!ws) {
-        log({ msg: "gateway_upgrade_failed", status: res.status });
+        this.lastError = this.lastError || ("upgrade_failed_" + (res ? res.status : 0));
+        log({ msg: "gateway_upgrade_failed", status: res ? res.status : 0 });
         await this.ctx.storage.delete(["session", "seq", "resumeUrl"]);
         await this.ctx.storage.setAlarm(Date.now() + 5000);
         return;
       }
       ws.accept();
       this.ws = ws; this.acked = true;
-      ws.addEventListener("message", (ev) => this.onMessage(ws, ev.data).catch((e) => log({ msg: "gateway_msg_error", error: String(e && e.message).slice(0, 120) })));
+      ws.addEventListener("message", (ev) => this.onMessage(ws, ev.data).catch((e) => { this.lastError = "msg:" + String(e && e.message).slice(0, 80); log({ msg: "gateway_msg_error", error: this.lastError }); }));
       ws.addEventListener("close", (ev) => this.onClose(ws, ev.code));
       ws.addEventListener("error", () => this.onClose(ws, 1006));
     })().finally(() => { this.connecting = null; });
@@ -215,7 +236,7 @@ export class GatewayBot extends DurableObject {
   }
   onClose(ws, code) {
     if (ws !== this.ws) return;
-    this.ws = null; this.ready = false;
+    this.ws = null; this.ready = false; this.lastCloseCode = code;
     log({ msg: "gateway_closed", code });
     if (code === 4014 && this.intents === INTENTS_WITH_MEMBERS) { // Server Members intent not enabled in portal: keep Message Content + DMs
       this.intents = INTENTS_FULL; log({ msg: "gateway_intents_downgraded", to: "full_no_members" }); this.ctx.storage.setAlarm(Date.now() + 2000); return;
@@ -224,7 +245,7 @@ export class GatewayBot extends DurableObject {
       this.intents = INTENTS_BASE; log({ msg: "gateway_intents_downgraded", to: "base" }); this.ctx.storage.setAlarm(Date.now() + 2000); return;
     }
     if ([4004, 4010, 4011, 4012, 4013, 4014].includes(code)) return; // fatal (auth/intents): wait for /gateway/status to retry
-    if ([4007, 4009].includes(code)) this.ctx.storage.delete(["session", "seq", "resumeUrl"]);
+    if (code === 1006 || code >= 4000) this.ctx.storage.delete(["session", "seq", "resumeUrl"]);
     this.ctx.storage.setAlarm(Date.now() + 2000);
   }
   async alarm() {

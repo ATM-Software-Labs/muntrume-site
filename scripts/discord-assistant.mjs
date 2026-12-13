@@ -345,11 +345,13 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
   };
   function linksEmbed(c, key) {
     const [title, list] = linkSets[key];
-    return reply(embed(c, c.t(title), c.hello + "\n\n" + list.filter(([, u]) => u).map(([n, u]) => "• [" + n + "](" + abs(u) + ")").join("\n")), false);
+    const body = "**" + c.t(title) + "** — " + c.hello + "\n" + list.filter(([, u]) => u).map(([n, u]) => "• " + n + ": <" + abs(u) + ">").join("\n");
+    return reply({ content: suppressLinkPreviews(body), allowed_mentions: { parse: [] } }, false);
   }
   function cmdEnlaces(interaction, c) {
-    const all = [["Calendario / Calendar", R.calendar], ["Setups", R.setups], ["Endurance", R.endurance], ["Skins", R.skins], ["Recursos / Resources", R.recursos], ["Docs", R.docs], ["API", R.api], ["Discord", R.discord], ["Únete / Join", R.join], ["App", R.app]];
-    return reply(embed(c, c.t("linksTitle"), c.hello + "\n\n" + all.filter(([, u]) => u).map(([n, u]) => "• [" + n + "](" + abs(u) + ")").join("\n")), false);
+    const all = [["Calendario / Calendar", R.calendar], ["Setups", R.setups], ["Endurance", R.endurance], ["Skins", R.skins], ["Recursos / Resources", R.recursos], ["Docs", R.docs], ["API", R.api], ["Bot", botUrl], ["Discord", R.discord], ["Únete / Join", R.join], ["App", R.app]];
+    const body = "**" + c.t("linksTitle") + "** — " + c.hello + "\n" + all.filter(([, u]) => u).map(([n, u]) => "• " + n + ": <" + abs(u) + ">").join("\n");
+    return reply({ content: suppressLinkPreviews(body), allowed_mentions: { parse: [] } }, false);
   }
 
   // ---- reminders
@@ -421,12 +423,12 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
   function cmdCombustible(interaction, c) {
     const { get } = options(interaction);
     const plan = fuelPlan({ minutes: get("minutos") || 0, laps: get("vueltas") || 0, lapSec: parseLapTime(get("tiempo_vuelta") || "") || 0, perLap: get("consumo"), tank: get("deposito") || 0, safetyLaps: get("seguridad") ?? 1 });
-    return reply(embed(c, c.lang === "en" ? "Fuel and stints" : "Combustible y stints", fuelText(plan, c.lang) + "\n" + abs(R.endurance || "/endurance/")));
+    return plainReply("**" + (c.lang === "en" ? "Fuel & stints" : "Combustible y stints") + "**\n" + fuelText(plan, c.lang) + "\n<" + abs(R.endurance || "/endurance/") + ">");
   }
   function cmdHora(interaction, c) {
     const { get } = options(interaction);
     const t = timeTable(parseWhen(get("cuando"), c.tz, now()), { tz: c.tz, lang: c.lang });
-    return reply(embed(c, c.lang === "en" ? "Time converter" : "Conversor horario", timeText(t, c.lang) + (t ? "\n\u0060" + t.snippets[0].code + "\u0060" : "")));
+    return plainReply("**" + (c.lang === "en" ? "Time converter" : "Conversor horario") + "**\n" + timeText(t, c.lang) + (t ? "\n`" + t.snippets[0].code + "`" : ""));
   }
   function dictText(key, lang, vars = {}) {
     const entry = dict[key];
@@ -482,9 +484,9 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
   }
   function cmdAyuda(interaction, c) {
     const en = c.lang === "en";
-    const rows = HELP.map(([es, enName, des, den]) => "• **/" + (en ? enName : es) + "** · " + (en ? den : des)).join("\n");
+    const rows = HELP.map(([es, enName, des, den]) => "• `/" + (en ? enName : es) + "` · " + (en ? den : des)).join("\n");
     const intro = c.t("helpIntro", { lang: en ? "English" : "español" }) + (c.prefs.cls ? " · " + c.t("fClass") + ": " + c.prefs.cls : "") + (c.prefs.tz ? " · " + c.prefs.tz : "");
-    return reply(embed(c, c.t("helpTitle"), c.hello + " " + intro + "\n\n" + rows + (Object.keys(c.prefs).length ? "" : "\n\n" + c.t("noProfile"))));
+    return plainReply("**" + c.t("helpTitle") + "** — " + c.hello + " " + intro + "\n" + rows + (Object.keys(c.prefs).length ? "" : "\n" + c.t("noProfile")));
   }
 
 

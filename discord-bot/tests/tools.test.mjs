@@ -84,8 +84,9 @@ test("Discord: /combustible and /hora commands", async () => {
   const a = createAssistant({ env: {}, store: createMemoryStore(), now: () => NOW, fetchImpl: mockFetch(), knowledge: KNOWLEDGE });
   const member = { user: { id: "1", username: "u", global_name: "Alberto" } };
   const out = await a.handle({ type: 2, token: "t", locale: "es-ES", member, data: { name: "combustible", options: [{ name: "minutos", value: 120 }, { name: "tiempo_vuelta", value: "2:00" }, { name: "consumo", value: 3 }, { name: "deposito", value: 100 }] } });
-  const desc = out.response.data.embeds[0].description;
+  const desc = out.response.data.content || out.response.data.embeds[0].description;
   assert.match(desc, /186\.0 L/); assert.match(desc, /Stint 2: 29 vueltas/);
   const h = await a.handle({ type: 2, token: "t", locale: "en-US", member, data: { name: "hora", options: [{ name: "cuando", value: "2027-01-08 20:00" }] } });
-  assert.match(h.response.data.embeds[0].description, /<t:1799434800:F>/);
+  const hDesc = h.response.data.content || h.response.data.embeds[0].description;
+  assert.match(hDesc, /<t:1799434800:F>/);
 });
