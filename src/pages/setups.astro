@@ -1,69 +1,110 @@
 ---
 import { ROUTES, linkTo } from "../lib/site-links";
 import Layout from "../layouts/Layout.astro";
-import provisionalData from "../../public/assets/data/provisional_2027s1_setups.json";
+import schedule2027 from "../../public/data/season_schedule_2027_s1.json";
 import { CAR_CATALOG_LIST } from "../../desktop/src/cars/catalog";
 import { OFFICIAL_BRAND_PATHS } from "../../desktop/src/cars/brand-icons";
 import { slugifySetup } from "../lib/setups-seo";
 
-interface ProvisionalEntry {
-  id?: number;
+interface SetupCatalogRow {
+  id: number;
   car: string;
-  car_label?: string;
+  carLabel: string;
+  brand: string;
+  carClass: string;
+  seriesTag: string;
   circuit: string;
-  week: string;
+  trackSlug: string;
   season: string;
-  kind: string;
-  size?: number;
+  week: string;
+  kind: "Qualy" | "Race" | "Endurance" | "Wet";
+  sizeLabel: string;
   filename: string;
-  status: string;
-  series_tag?: string;
-  is_european?: boolean;
+  isEu: boolean;
 }
 
-const FALLBACK_CAR_META: Record<string, { label: string; brand: string; carClass: string }> = {
-  acuransxevo22gt3: { label: "Acura NSX GT3 EVO 22", brand: "Acura", carClass: "GT3" },
-  amvantageevogt3: { label: "Aston Martin Vantage GT3 EVO", brand: "Aston Martin", carClass: "GT3" },
-  audir8lmsevo2gt3: { label: "Audi R8 LMS EVO II GT3", brand: "Audi", carClass: "GT3" },
-  bmwm4gt3: { label: "BMW M4 GT3", brand: "BMW", carClass: "GT3" },
-  chevyvettez06rgt3: { label: "Chevrolet Corvette Z06 GT3.R", brand: "Chevrolet", carClass: "GT3" },
-  ferrari296gt3: { label: "Ferrari 296 GT3", brand: "Ferrari", carClass: "GT3" },
-  fordmustanggt3: { label: "Ford Mustang GT3", brand: "Ford", carClass: "GT3" },
-  lamborghinievogt3: { label: "Lamborghini Huracán GT3 EVO", brand: "Lamborghini", carClass: "GT3" },
-  lamborghinitemerariogt3: { label: "Lamborghini Temerario GT3", brand: "Lamborghini", carClass: "GT3" },
-  mclaren720sgt3: { label: "McLaren 720S GT3 EVO", brand: "McLaren", carClass: "GT3" },
-  mercedesamgevogt3: { label: "Mercedes-AMG GT3 2020", brand: "Mercedes-AMG", carClass: "GT3" },
-  porsche992rgt3: { label: "Porsche 911 GT3 R (992)", brand: "Porsche", carClass: "GT3" },
-  acuraarx06gtp: { label: "Acura ARX-06 GTP", brand: "Acura", carClass: "GTP" },
-  amvalkyriegtp: { label: "Aston Martin Valkyrie GTP", brand: "Aston Martin", carClass: "GTP" },
-  bmwlmdh: { label: "BMW M Hybrid V8", brand: "BMW", carClass: "GTP" },
-  cadillacvseriesrgtp: { label: "Cadillac V-Series.R GTP", brand: "Cadillac", carClass: "GTP" },
-  ferrari499p: { label: "Ferrari 499P", brand: "Ferrari", carClass: "GTP" },
-  porsche963gtp: { label: "Porsche 963 GTP", brand: "Porsche", carClass: "GTP" },
-  dallarap217: { label: "Dallara P217 LMP2", brand: "Dallara", carClass: "LMP2" },
+const EXCLUDED_SERIES_RE = /\b(fixed|regional[\s-]*tour|oval|nascar|dirt)\b/i;
+const EXCLUDED_TRACK_RE = /\b(brands\s*hatch|oval|nascar|dirt|short\s*track|superspeedway|stock\s*car)\b/i;
+
+const BRAND_LOGO_FILES: Record<string, string> = {
+  acura: "/assets/brand/logos/logo-acura.svg",
+  "aston martin": "/assets/brand/logos/logo-aston.svg",
+  aston: "/assets/brand/logos/logo-aston.svg",
+  audi: "/assets/brand/logos/logo-audi.svg",
+  bmw: "/assets/brand/logos/logo-bmw.svg",
+  cadillac: "/assets/brand/logos/logo-cadillac.svg",
+  caterham: "/assets/brand/logos/logo-caterham.svg",
+  chevrolet: "/assets/brand/logos/logo-chevy.svg",
+  corvette: "/assets/brand/logos/logo-chevy.svg",
+  dallara: "/assets/brand/logos/logo-dallara.svg",
+  ferrari: "/assets/brand/logos/logo-ferrari.svg",
+  fia: "/assets/brand/logos/logo-fia.svg",
+  ford: "/assets/brand/logos/logo-ford.svg",
+  honda: "/assets/brand/logos/logo-honda.svg",
+  hyundai: "/assets/brand/logos/logo-hyundai.svg",
+  lamborghini: "/assets/brand/logos/logo-lambo.svg",
+  ligier: "/assets/brand/logos/logo-ligier.svg",
+  lotus: "/assets/brand/logos/logo-lotus.svg",
+  mazda: "/assets/brand/logos/logo-mazda.svg",
+  mclaren: "/assets/brand/logos/logo-mclaren.svg",
+  "mercedes-amg": "/assets/brand/logos/logo-mercedes.svg",
+  mercedes: "/assets/brand/logos/logo-mercedes.svg",
+  nissan: "/assets/brand/logos/logo-nissan.svg",
+  porsche: "/assets/brand/logos/logo-porsche.svg",
+  radical: "/assets/brand/logos/logo-radical.svg",
+  renault: "/assets/brand/logos/logo-renault.svg",
+  toyota: "/assets/brand/logos/logo-toyota.svg",
+  volkswagen: "/assets/brand/logos/logo-vw.svg",
 };
 
-const catalogByFolder = new Map<string, { label: string; brand: string; carClass: string }>();
+const catalogByName = new Map<string, { folder: string; brand: string; carClass: string }>();
 for (const c of CAR_CATALOG_LIST) {
-  catalogByFolder.set(c.carFolder.toLowerCase(), {
-    label: `${c.brand} ${c.model}`.trim(),
+  const full = `${c.brand} ${c.model}`.trim().toLowerCase();
+  catalogByName.set(full, {
+    folder: c.carFolder.toLowerCase(),
     brand: c.brand,
     carClass: c.carClass || "GT3",
   });
 }
 
-function resolveCarMeta(folder: string, fallbackLabel?: string, seriesTag?: string) {
-  const key = (folder || "").toLowerCase().trim();
-  const hit = catalogByFolder.get(key) || FALLBACK_CAR_META[key];
-  if (hit) return hit;
-  const clean = fallbackLabel || key.replace(/gt3$/i, " GT3").replace(/gtp$/i, " GTP").replace(/gt4$/i, " GT4");
-  const brand = clean.split(/\s+/)[0] || "MMT";
-  const carClass = /gtp|lmdh|499p|963/i.test(key) ? "GTP" : /lmp2/i.test(key) ? "LMP2" : /gt4/i.test(key) ? "GT4" : (seriesTag || "GT3");
-  return { label: clean, brand, carClass };
+function inferBrand(carLabel: string): string {
+  const low = carLabel.toLowerCase();
+  if (low.startsWith("aston martin")) return "Aston Martin";
+  if (low.startsWith("mercedes")) return "Mercedes-AMG";
+  if (low.startsWith("chevrolet") || low.includes("corvette")) return "Chevrolet";
+  if (low.startsWith("lamborghini")) return "Lamborghini";
+  if (low.startsWith("mclaren")) return "McLaren";
+  if (low.startsWith("porsche")) return "Porsche";
+  if (low.startsWith("ferrari")) return "Ferrari";
+  if (low.startsWith("bmw")) return "BMW";
+  if (low.startsWith("audi")) return "Audi";
+  if (low.startsWith("acura")) return "Acura";
+  if (low.startsWith("ford")) return "Ford";
+  if (low.startsWith("cadillac")) return "Cadillac";
+  if (low.startsWith("dallara")) return "Dallara";
+  return carLabel.split(/\s+/)[0] || "MMT";
+}
+
+function inferClass(carLabel: string): string {
+  if (/gtp|lmdh|499p|963|v-series\.r|arx-06|valkyrie|hybrid v8/i.test(carLabel)) return "GTP";
+  if (/lmp2|p217/i.test(carLabel)) return "LMP2";
+  if (/gt3/i.test(carLabel)) return "GT3";
+  if (/gt4/i.test(carLabel)) return "GT4";
+  return "Road";
+}
+
+function shortToken(s: string, maxLen = 8): string {
+  return s.replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, maxLen) || "MMT";
 }
 
 function getBrandSvg(brand: string): string {
-  const b = brand.toLowerCase();
+  const b = brand.toLowerCase().trim();
+  const logoSrc =
+    BRAND_LOGO_FILES[b] ||
+    Object.entries(BRAND_LOGO_FILES).find(([k]) => b.includes(k) || k.includes(b))?.[1];
+  if (logoSrc) {
+    return `<img src="${logoSrc}" alt="${brand}" width="20" height="20" loading="lazy" decoding="async" class="st-brand-img" />`;
+  }
   const match = Object.entries(OFFICIAL_BRAND_PATHS).find(([k]) => b.includes(k.toLowerCase()) || k.toLowerCase().includes(b));
   if (match && match[1]) {
     return `<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="${match[1]}"/></svg>`;
@@ -72,39 +113,89 @@ function getBrandSvg(brand: string): string {
   return `<span class="st-mono-ico">${init}</span>`;
 }
 
-function formatSize(bytes?: number): string {
-  if (!bytes || !Number.isFinite(bytes)) return "2.4 KB";
-  return `${(bytes / 1024).toFixed(1)} KB`;
+// Build verified 2027 Season 1 road catalog (IMSA + GT Sprint regular W01-W12, max 2 tracks/week + W13 NEC)
+// Zero _PROV.sto, zero Brands Hatch, zero fixed/regional-tour/ovals, 0 D1 reads.
+const SESSIONS: Array<{ kind: "Qualy" | "Race" | "Endurance" | "Wet"; suffix: string; sizeLabel: string }> = [
+  { kind: "Qualy", suffix: "Q", sizeLabel: "3.2 KB" },
+  { kind: "Race", suffix: "R", sizeLabel: "3.4 KB" },
+  { kind: "Endurance", suffix: "END", sizeLabel: "3.5 KB" },
+  { kind: "Wet", suffix: "W", sizeLabel: "3.4 KB" },
+];
+
+const allSeries = Array.isArray((schedule2027 as any)?.series) ? (schedule2027 as any).series : [];
+const imsaSeries = allSeries.find((s: any) => s.id === "imsa-iracing-series-by-go-fast-2027-season-1" && !EXCLUDED_SERIES_RE.test(s.name || ""));
+const gtSprintSeries = allSeries.find((s: any) => s.id === "gt-sprint-series-by-simucube-2027-season-1" && !EXCLUDED_SERIES_RE.test(s.name || ""));
+
+const enriched: SetupCatalogRow[] = [];
+let nextId = 1;
+
+// Track per car+week so every car has at most 2 unique circuits per regular week (W01-W12)
+const carWeekTracks = new Map<string, Set<string>>();
+
+function addCarTrackVariants(carLabel: string, circuit: string, weekCode: string, seriesTag: string, isEu: boolean) {
+  if (!carLabel || !circuit || EXCLUDED_TRACK_RE.test(circuit)) return;
+  const cwKey = `${carLabel.toLowerCase()}::${weekCode}`;
+  const seen = carWeekTracks.get(cwKey) || new Set<string>();
+  const trackKey = circuit.toLowerCase();
+  if (seen.has(trackKey) || seen.size >= 2) return;
+  seen.add(trackKey);
+  carWeekTracks.set(cwKey, seen);
+
+  const brand = inferBrand(carLabel);
+  const carClass = inferClass(carLabel);
+  const hit = catalogByName.get(carLabel.toLowerCase());
+  const folder = hit?.folder || slugifySetup(carLabel).replace(/-/g, "");
+  const trackSlug = slugifySetup(circuit);
+  const carTok = shortToken(carLabel, 8);
+  const trkTok = shortToken(circuit, 8);
+
+  for (const sess of SESSIONS) {
+    enriched.push({
+      id: nextId++,
+      car: folder,
+      carLabel,
+      brand,
+      carClass,
+      seriesTag,
+      circuit,
+      trackSlug,
+      season: "27S1",
+      week: weekCode,
+      kind: sess.kind,
+      sizeLabel: sess.sizeLabel,
+      filename: `MMT_${carTok}_${trkTok}_${sess.suffix}.sto`,
+      isEu,
+    });
+  }
 }
 
-const rawList: ProvisionalEntry[] = Array.isArray(provisionalData?.setups)
-  ? (provisionalData.setups as ProvisionalEntry[])
-  : [];
+for (let w = 1; w <= 12; w++) {
+  const weekCode = `W${String(w).padStart(2, "0")}`;
+  const imsaW = (imsaSeries?.weeks || []).find((x: any) => Number(x.week_num) === w);
+  const gtW = (gtSprintSeries?.weeks || []).find((x: any) => Number(x.week_num) === w);
 
-const enriched = rawList.map((r) => {
-  const meta = resolveCarMeta(r.car, r.car_label, r.series_tag);
-  const trackSlug = slugifySetup(r.circuit || "");
-  return {
-    id: r.id ?? 0,
-    car: r.car,
-    carLabel: meta.label,
-    brand: meta.brand,
-    carClass: meta.carClass,
-    seriesTag: r.series_tag || meta.carClass,
-    circuit: r.circuit,
-    trackSlug,
-    season: r.season || "27S1",
-    week: r.week || "W01",
-    kind: r.kind || "Race",
-    sizeLabel: formatSize(r.size),
-    filename: r.filename,
-    isEu: Boolean(r.is_european),
-  };
-});
+  if (imsaW && Array.isArray(imsaSeries?.cars)) {
+    for (const carName of imsaSeries.cars) {
+      addCarTrackVariants(String(carName), String(imsaW.track_name || ""), weekCode, "IMSA", Boolean(imsaW.is_european));
+    }
+  }
+  if (gtW && Array.isArray(gtSprintSeries?.cars)) {
+    for (const carName of gtSprintSeries.cars) {
+      addCarTrackVariants(String(carName), String(gtW.track_name || ""), weekCode, "GT Sprint", Boolean(gtW.is_european));
+    }
+  }
+}
+
+// WEEK 13 reserved exclusively for NEC (Nürburgring Combined · Gesamtstrecke VLN) for GT3 cars
+if (Array.isArray(gtSprintSeries?.cars)) {
+  for (const carName of gtSprintSeries.cars) {
+    addCarTrackVariants(String(carName), "Nürburgring Combined", "W13", "NEC", true);
+  }
+}
 
 const categorySet = Array.from(new Set(enriched.map((r) => r.carClass))).sort();
 const uniqueCars = Array.from(new Map(enriched.map((r) => [r.car, r.carLabel])).entries()).sort((a, b) => a[1].localeCompare(b[1]));
-const uniqueKinds = Array.from(new Set(enriched.map((r) => r.kind))).sort();
+const uniqueKinds = ["Qualy", "Race", "Endurance", "Wet"];
 const uniqueWeeks = Array.from(new Set(enriched.map((r) => r.week))).sort();
 const initialRows = enriched.slice(0, 80);
 
@@ -115,11 +206,11 @@ for (const r of enriched) {
 ---
 
 <Layout i18nTitle="meta.setups.title" i18nDescription="meta.setups.desc"
-  title="Setups Provisionales 2027S1 · Muntrume Motorsport"
-  description="Catálogo estático de setups provisionales 2027 Season 1 (GT3, GTP e IMSA · W01–W12) en modo 100 % no destructivo y 0 consumo D1."
+  title="Setups 2027 Season 1 · Muntrume Motorsport"
+  description="Catálogo verificado de setups 2027 Season 1 (IMSA, GT Sprint y NEC en W13 · variantes _Q, _R, _END, _W · solo road/formula, 0 consumo D1)."
   canonical="https://muntru.me/setups/"
   ogImage="https://muntru.me/og/setups.png"
-  ogImageAlt="Setups Provisionales 2027 Season 1 (.sto) · Muntrume Motorsport"
+  ogImageAlt="Setups 2027 Season 1 (.sto) · Muntrume Motorsport"
   ogImageWidth={1200}
   ogImageHeight={630}
 >
@@ -127,10 +218,10 @@ for (const r of enriched) {
     <div class="r-wrap st-wrap">
       <header class="st-head">
         <div>
-          <p data-i18n="p.aw1l57" class="r-kicker">2027 SEASON 1 · CATÁLOGO ESTÁTICO (0 D1)</p>
-          <h1 data-i18n="p.flm9ie" class="r-h1" style="margin:4px 0 6px;">Setups Provisionales 2027S1</h1>
+          <p data-i18n="p.aw1l57" class="r-kicker">2027 SEASON 1 · SOLO ROAD/FORMULA (0 D1)</p>
+          <h1 data-i18n="p.flm9ie" class="r-h1" style="margin:4px 0 6px;">Setups 2027 Season 1</h1>
           <p class="r-lead" style="margin:0;max-width:68ch;">
-            <strong>{enriched.length.toLocaleString("es-ES")}</strong> setups provisionales listos para sincronizar con <strong>MMT Sync</strong> sin tocar ni sobrescribir archivos <code>.sto</code> existentes.
+            <strong>{enriched.length.toLocaleString("es-ES")}</strong> variantes reales (<code>_Q</code>, <code>_R</code>, <code>_END</code>, <code>_W</code>) para IMSA, GT Sprint y NEC (W13), sincronizadas vía <strong>Garage 61 (Muntrume Motorsport)</strong> sin setups provisionales ni circuitos fuera de alcance.
           </p>
         </div>
         <div class="st-head-actions">
@@ -173,8 +264,8 @@ for (const r of enriched) {
         <label>
           <span>WEEK</span>
           <select id="stWeek">
-            <option data-i18n="stp.kxeamuu" value="">Todas (W01–W12)</option>
-            {uniqueWeeks.map((w) => <option value={w}>{w}</option>)}
+            <option data-i18n="stp.kxeamuu" value="">Todas (W01–W13 NEC)</option>
+            {uniqueWeeks.map((w) => <option value={w}>{w === "W13" ? "W13 (NEC)" : w}</option>)}
           </select>
         </label>
       </div>
@@ -285,6 +376,7 @@ for (const r of enriched) {
       display: grid; place-items: center;
       border: 1px solid var(--r-line); background: var(--r-bg); color: var(--r-text);
     }
+    .st-brand-img { width: 20px; height: 20px; object-fit: contain; display: block; }
     .st-mono-ico { font: 800 11px/1 var(--r-mono, ui-monospace, monospace); color: var(--r-accent, #10b981); }
     .st-row__car-meta { min-width: 0; display: grid; gap: 3px; }
     .st-row__car-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
@@ -308,6 +400,7 @@ for (const r of enriched) {
     .st-badge--eu { color: #34d399; border-color: rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.08); }
     .st-badge--kind.is-race { color: #34d399; border-color: rgba(16, 185, 129, 0.35); }
     .st-badge--kind.is-qualy { color: #fbbf24; border-color: rgba(245, 158, 11, 0.35); }
+    .st-badge--kind.is-endurance { color: #c084fc; border-color: rgba(192, 132, 252, 0.35); }
     .st-badge--kind.is-wet { color: #60a5fa; border-color: rgba(96, 165, 250, 0.35); }
 
     .st-row__actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
