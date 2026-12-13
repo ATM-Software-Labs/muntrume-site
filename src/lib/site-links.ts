@@ -28,6 +28,9 @@ export const ROUTES = {
   appVincular: "/app/vincular/",
   avisoLegal: "/aviso-legal/",
   bop: "/bop/",
+  bot: "/bot/",
+  botPrivacy: "/bot/privacy/",
+  botTerms: "/bot/terms/",
   calendar: "/calendar/",
   calendarContent: "/calendar/content/",
   calendarSpecialEvents: "/calendar/special-events/",
@@ -88,6 +91,7 @@ export type RouteKey = keyof typeof ROUTES;
 export const EXTERNAL = {
   ai: "https://ai.muntru.me/",
   api: "https://api.muntru.me/",
+  bot: "https://bot.muntru.me/",
   docs: "https://docs.muntru.me/",
   skinsStudio: "https://skins.muntru.me/",
   support: "https://support.muntru.me/",

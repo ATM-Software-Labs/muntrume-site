@@ -2,7 +2,7 @@
 import { ROUTES, withQuery } from "../lib/site-links";
 import Layout from "../layouts/Layout.astro";
 import "../styles/legal.css";
-const updated = "2026-12-10";
+const updated = "2026-12-13";
 ---
 
 <Layout i18nTitle="meta.privacy.title" i18nDescription="meta.privacy.desc"
@@ -14,7 +14,7 @@ const updated = "2026-12-10";
     <div class="r-wrap legal-wrap">
       <p data-i18n="p.1okdkgr" class="r-kicker">Privacidad · RGPD / UE</p>
       <h1 data-i18n="p.178gm6q" class="legal-h1">Política de Privacidad (RGPD)</h1>
-      <p class="legal-updated">Última actualización: {updated} · Aplicable a muntru.me, eu.muntru.me y MMT Sync</p>
+      <p class="legal-updated">Última actualización: {updated} · Aplicable a muntru.me, eu.muntru.me, bot.muntru.me y MMT Sync</p>
 
       <nav data-i18n-aria="p.ibifvj" class="legal-tabs" aria-label="Documentación legal">
         <a data-i18n="p.16no8bo" href={ROUTES.legal}>Aviso Legal</a>
@@ -33,6 +33,7 @@ const updated = "2026-12-10";
           <li><a data-i18n="p.1w31sce" href="#datos">Datos tratados y base jurídica (Art. 6 RGPD)</a></li>
           <li><a data-i18n="p.1b3p6hb" href="#terceros">Proveedores y enlaces a fuentes comunitarias</a></li>
           <li><a data-i18n="p.ow5rsn" href="#derechos">Tus derechos RGPD</a></li>
+          <li><a data-i18n="bot.legal.tocPrivacy" href="#muntru-bot">Muntru Bot (Discord · bot.muntru.me)</a></li>
         </ol>
       </nav>
 
@@ -62,6 +63,11 @@ const updated = "2026-12-10";
 
         <h2 id="derechos">6. Tus derechos RGPD</h2>
         <p>Puedes ejercer en cualquier momento tus derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a <a href="mailto:legal@muntru.me">legal@muntru.me</a> o a través de <a href={withQuery(ROUTES.contact, { "to": "legal" })}>/contact/?to=legal</a>. También puedes presentar una reclamación ante la Agencia Española de Protección de Datos (<a href="https://www.aepd.es" target="_blank" rel="noopener noreferrer">aepd.es</a>).</p>
+
+        <h2 id="muntru-bot" data-i18n="bot.legal.privacyH2">7. Muntru Bot (Discord · bot.muntru.me)</h2>
+        <p data-i18n="bot.legal.privacyP1">Muntru Bot opera con 0 lecturas y 0 escrituras en bases de datos D1: solo consulta JSON estáticos públicos de muntru.me. No almacena el contenido de tus mensajes ni vende datos a terceros.</p>
+        <p data-i18n="bot.legal.privacyP2">Si configuras voluntariamente tu perfil con /perfil, se guardan únicamente tu ID de usuario de Discord y tus preferencias elegidas (clase, coche, idioma, zona horaria). Puedes borrarlos al instante con /perfil borrar o escribiendo a legal@muntru.me.</p>
+        <p><a href={ROUTES.bot}>muntru.me/bot/</a> · <a href={ROUTES.botPrivacy}>muntru.me/bot/privacy/</a> · <a href={ROUTES.botTerms}>muntru.me/bot/terms/</a></p>
 
         <p data-i18n="p.i0jiog" style="margin-top:18px;font-size:12.5px;color:var(--r-muted);">Muntrume Motorsport (MMT) y MMT Sync son herramientas independientes de la comunidad de simracing, no afiliadas ni respaldadas oficialmente por iRacing.com Motorsport Simulations, Inc.</p>
       </div>

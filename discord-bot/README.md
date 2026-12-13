@@ -123,7 +123,15 @@ El worker de Cloudflare **no** participa: el asistente corre solo en el bot de N
 ### Subdominio `bot.muntru.me` y mensajes minimalistas sin *previews*
 
 - **Sin vistas previas gigantes:** las respuestas de inactividad, bienvenida, miembros activos, `/probar`, `/estado`, `/rapido` y `/salud` encierran todas las URLs entre `<https://...>` y envían `flags: 4` (`SUPPRESS_EMBEDS`).
-- **Subdominio `bot.muntru.me`:** el Worker `muntru-bot` (`workers/muntru-bot/muntru-bot.wrangler.jsonc`) usa `BOT_PUBLIC_URL=https://bot.muntru.me` y expone `/health`, `/status`, `/gateway/status` y `/interactions` (0 D1). Para enlazar el dominio en Cloudflare, descomenta `"routes": [{ "pattern": "bot.muntru.me", "custom_domain": true }]`, despliega `muntru-bot` y apunta **Interactions Endpoint URL** en el portal de Discord a `https://bot.muntru.me/interactions`.
+- **Ficha de Discord (App ID `1581452035994292278`) y rutas `bot.muntru.me` (0 D1):**
+  - **Terms of Service URL:** `https://muntru.me/bot/terms/` (y `https://muntru.me/terms/`, `https://bot.muntru.me/terms`)
+  - **Privacy Policy URL:** `https://muntru.me/bot/privacy/` (y `https://muntru.me/privacy/`, `https://bot.muntru.me/privacy`)
+  - **Interactions Endpoint URL:** `https://bot.muntru.me/interactions`
+  - **Linked Roles Verification URL:** `https://bot.muntru.me/linked-roles`
+  - **Estado y salud:** `https://bot.muntru.me/health`, `https://bot.muntru.me/status`, `https://bot.muntru.me/gateway/status`
+  - **Documentación web:** `https://muntru.me/bot/`
+  - **Registro de comandos:** `node workers/muntru-bot/register.mjs` (servidor) y `node workers/muntru-bot/register.mjs --global` (DMs + servidor).
+  - Para activar el dominio personalizado en Cloudflare, descomenta `"routes": [{ "pattern": "bot.muntru.me", "custom_domain": true }]` en `workers/muntru-bot/muntru-bot.wrangler.jsonc` y despliega `muntru-bot`.
 
 `npm run test:discord` (Node ≥ 22.18; usa `node:test`, sin dependencias, sin red).
 

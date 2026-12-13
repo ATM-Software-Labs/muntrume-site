@@ -1,0 +1,45 @@
+---
+import { ROUTES, withQuery } from "../../lib/site-links";
+import Layout from "../../layouts/Layout.astro";
+import "../../styles/legal.css";
+const updated = "2026-12-13";
+const appId = "1581452035994292278";
+---
+
+<Layout
+  title="Condiciones del Servicio · Muntru Bot (Muntrume Motorsport)"
+  description="Condiciones del Servicio de Muntru Bot (Discord App 1581452035994292278 · bot.muntru.me): modo 100 % no destructivo, comandos DM/servidor y cumplimiento de normas de Discord."
+  canonical="https://muntru.me/bot/terms/"
+>
+  <section class="legal-section">
+    <div class="r-wrap legal-wrap">
+      <p data-i18n="bot.terms.kicker" class="r-kicker">Muntru Bot · Condiciones del Servicio</p>
+      <h1 data-i18n="bot.terms.title" class="legal-h1">Condiciones del Servicio de Muntru Bot</h1>
+      <p class="legal-updated">Última actualización: {updated} · App ID: <code>{appId}</code> · <code>bot.muntru.me</code></p>
+
+      <nav data-i18n-aria="p.ibifvj" class="legal-tabs" aria-label="Documentación Muntru Bot">
+        <a href={ROUTES.bot}>Muntru Bot</a>
+        <a data-i18n="ft.l.botTerms" href={ROUTES.botTerms} aria-current="page">Términos Muntru Bot</a>
+        <a data-i18n="ft.l.botPrivacy" href={ROUTES.botPrivacy}>Privacidad Muntru Bot</a>
+        <a data-i18n="p.16j6iqc" href={ROUTES.terms}>Términos Generales</a>
+        <a data-i18n="p.1ruz7nt" href={withQuery(ROUTES.contact, { to: "legal" })}>Contacto Legal</a>
+      </nav>
+
+      <div class="legal-prose">
+        <h2 data-i18n="bot.legal.termsH2">1. Alcance y modo 100 % no destructivo</h2>
+        <p data-i18n="bot.legal.termsP1">Muntru Bot (App ID 1581452035994292278, endpoint bot.muntru.me) es el asistente oficial de Discord de Muntrume Motorsport. Funciona en modo 100 % no destructivo: nunca borra ni edita mensajes originales de los usuarios, ni modifica archivos .sto locales.</p>
+        <p data-i18n="bot.legal.termsP2">El uso de sus comandos slash (/alta, /probar, /estado, /rapido, /salud, /ayuda y comandos de carrera), mensajes privados (DM) y respuestas automáticas con cooldown anti-spam está sujeto a estas Condiciones del Servicio y a las Normas de la Comunidad de Discord.</p>
+
+        <h2>2. Uso responsable y disponibilidad</h2>
+        <ul>
+          <li>El servicio se presta de forma gratuita y «tal cual» (<em>as-is</em>) para los pilotos y la comunidad de Muntrume Motorsport.</li>
+          <li>Queda prohibido intentar abusar de los comandos, forzar bucles de respuesta o manipular firmas de invitación.</li>
+          <li>Muntrume Motorsport es independiente y no está afiliada ni respaldada por Discord Inc. ni por iRacing.com Motorsport Simulations, Inc.</li>
+        </ul>
+
+        <h2>3. Marco general y contacto</h2>
+        <p>Estas condiciones complementan los <a href={ROUTES.terms}>Términos de Uso generales de muntru.me</a> y la <a href={ROUTES.botPrivacy}>Política de Privacidad de Muntru Bot</a>. Para cualquier consulta legal escribe a <a href="mailto:legal@muntru.me">legal@muntru.me</a> o usa <a href={withQuery(ROUTES.contact, { to: "legal" })}>/contact/?to=legal</a>.</p>
+      </div>
+    </div>
+  </section>
+</Layout>

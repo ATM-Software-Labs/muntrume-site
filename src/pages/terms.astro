@@ -2,7 +2,7 @@
 import { ROUTES, withQuery } from "../lib/site-links";
 import Layout from "../layouts/Layout.astro";
 import "../styles/legal.css";
-const updated = "2026-12-10";
+const updated = "2026-12-13";
 ---
 
 <Layout i18nTitle="meta.terms.title" i18nDescription="meta.terms.desc"
@@ -14,7 +14,7 @@ const updated = "2026-12-10";
     <div class="r-wrap legal-wrap">
       <p data-i18n="p.crn1ql" class="r-kicker">Condiciones de Uso · Web &amp; MMT Sync</p>
       <h1 data-i18n="p.bzi5en" class="legal-h1">Términos y Condiciones de Uso</h1>
-      <p class="legal-updated">Última actualización: {updated} · Aplicable a muntru.me, eu.muntru.me y MMT Sync</p>
+      <p class="legal-updated">Última actualización: {updated} · Aplicable a muntru.me, eu.muntru.me, bot.muntru.me y MMT Sync</p>
 
       <nav data-i18n-aria="p.ibifvj" class="legal-tabs" aria-label="Documentación legal">
         <a data-i18n="p.16no8bo" href={ROUTES.legal}>Aviso Legal</a>
@@ -32,6 +32,7 @@ const updated = "2026-12-10";
           <li><a data-i18n="p.1f0no0p" href="#setups">Setups (.sto), modo no destructivo y exención «as-is»</a></li>
           <li><a data-i18n="p.16os1gy" href="#mmt-sync">Uso de la app de escritorio MMT Sync</a></li>
           <li><a data-i18n="p.1wn203m" href="#comunidad">Análisis BoP, comunidad y enlaces externos</a></li>
+          <li><a data-i18n="bot.legal.tocTerms" href="#muntru-bot">Muntru Bot (Discord · bot.muntru.me)</a></li>
         </ol>
       </nav>
 
@@ -54,6 +55,11 @@ const updated = "2026-12-10";
 
         <h2 id="comunidad">5. Análisis BoP, comunidad y enlaces externos</h2>
         <p>Los indicadores de BoP y análisis comunitarios agregados desde fuentes públicas (como <code>r/iRacing</code>) reflejan tendencias públicas de la comunidad y enlazan a sus hilos originales. Muntrume Motorsport no controla ni se responsabiliza del contenido publicado por terceros en sitios externos.</p>
+
+        <h2 id="muntru-bot" data-i18n="bot.legal.termsH2">6. Muntru Bot (Discord · bot.muntru.me)</h2>
+        <p data-i18n="bot.legal.termsP1">Muntru Bot (App ID 1581452035994292278, endpoint bot.muntru.me) es el asistente oficial de Discord de Muntrume Motorsport. Funciona en modo 100 % no destructivo: nunca borra ni edita mensajes originales de los usuarios, ni modifica archivos .sto locales.</p>
+        <p data-i18n="bot.legal.termsP2">El uso de sus comandos slash (/alta, /probar, /estado, /rapido, /salud, /ayuda y comandos de carrera), mensajes privados (DM) y respuestas automáticas con cooldown anti-spam está sujeto a estas Condiciones del Servicio y a las Normas de la Comunidad de Discord.</p>
+        <p><a href={ROUTES.bot}>muntru.me/bot/</a> · <a href={ROUTES.botTerms}>muntru.me/bot/terms/</a> · <a href={ROUTES.botPrivacy}>muntru.me/bot/privacy/</a></p>
       </div>
     </div>
   </section>

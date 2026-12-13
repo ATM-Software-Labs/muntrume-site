@@ -1,0 +1,59 @@
+---
+import { ROUTES, withQuery } from "../../lib/site-links";
+import Layout from "../../layouts/Layout.astro";
+import "../../styles/legal.css";
+const updated = "2026-12-13";
+const appId = "1581452035994292278";
+---
+
+<Layout
+  title="Muntru Bot (bot.muntru.me) · Muntrume Motorsport"
+  description="Documentación oficial, endpoints, comandos DM/servidor y páginas legales de Muntru Bot (Discord App 1581452035994292278) en bot.muntru.me. 0 lecturas a D1."
+  canonical="https://muntru.me/bot/"
+>
+  <section class="legal-section">
+    <div class="r-wrap legal-wrap">
+      <p data-i18n="bot.page.kicker" class="r-kicker">Muntru Bot · Discord App {appId}</p>
+      <h1 data-i18n="bot.page.title" class="legal-h1">Muntru Bot y bot.muntru.me</h1>
+      <p data-i18n="bot.page.sub" class="legal-updated">Asistente oficial de Discord de Muntrume Motorsport: comandos en servidor y DM, 0 lecturas a D1 y modo 100 % no destructivo.</p>
+      <p class="legal-updated">Última actualización: {updated} · App ID: <code>{appId}</code></p>
+
+      <nav data-i18n-aria="p.ibifvj" class="legal-tabs" aria-label="Documentación Muntru Bot">
+        <a href={ROUTES.bot} aria-current="page">Muntru Bot</a>
+        <a data-i18n="ft.l.botTerms" href={ROUTES.botTerms}>Términos Muntru Bot</a>
+        <a data-i18n="ft.l.botPrivacy" href={ROUTES.botPrivacy}>Privacidad Muntru Bot</a>
+        <a href={ROUTES.discord}>Discord</a>
+        <a data-i18n="p.1ruz7nt" href={withQuery(ROUTES.contact, { to: "legal" })}>Contacto Legal</a>
+      </nav>
+
+      <div class="legal-prose">
+        <h2 id="endpoints" data-i18n="bot.page.endpointsH2">1. Rutas y endpoints de bot.muntru.me</h2>
+        <ul>
+          <li><code>GET https://bot.muntru.me/health</code> — Salud del servicio y metadatos (<code>0</code> lecturas a D1).</li>
+          <li><code>GET https://bot.muntru.me/status</code> · <code>/gateway/status</code> — Estado en vivo del Gateway, AutoSort, vigía de inactividad y seguimiento de miembros.</li>
+          <li><code>POST https://bot.muntru.me/interactions</code> — Endpoint de interacciones de Discord con verificación Ed25519.</li>
+          <li><code>GET https://bot.muntru.me/linked-roles</code> — Ruta de verificación de roles vinculados (flujo sin D1, enlazado con <a href={ROUTES.join}>/join/</a>).</li>
+          <li><code>GET https://bot.muntru.me/terms</code> · <code>/privacy</code> — Redirecciones directas a las páginas legales oficiales.</li>
+        </ul>
+
+        <h2 id="comandos" data-i18n="bot.page.commandsH2">2. Comandos y pruebas en DM o servidor</h2>
+        <p data-i18n="bot.page.commandsP">Puedes probar Muntru Bot en cualquier canal del servidor o por mensaje privado (DM) usando /probar, /estado, /rapido, /salud y /ayuda, o escribiendo directamente hola, probar, rapido o salud al bot.</p>
+        <ul>
+          <li><code>/probar</code> (<code>/test</code>) — Prueba rápida en DM o servidor con texto opcional y respuesta minimalista sin vistas previas gigantes.</li>
+          <li><code>/estado</code> (<code>/status</code>) · <code>/salud</code> (<code>/health</code>) — Estado del bot, modo local/IA, idioma y enlaces a <code>bot.muntru.me</code>.</li>
+          <li><code>/rapido</code> (<code>/quick</code>) — Enlaces directos sin <em>preview</em> a <a href={ROUTES.setups}>Setups</a>, <a href={ROUTES.calendar}>Calendario</a>, <a href={ROUTES.endurance}>Endurance</a>, <a href={ROUTES.skins}>Skins</a> y <a href={ROUTES.recursos}>Recursos</a>.</li>
+          <li><code>/alta</code>, <code>/semana</code>, <code>/setup</code>, <code>/combustible</code>, <code>/hora</code>, <code>/agenda</code>, <code>/ayuda</code> — Asistente completo de carrera en ES / EN.</li>
+        </ul>
+
+        <h2 id="legal" data-i18n="bot.page.legalH2">3. Condiciones del Servicio y Privacidad</h2>
+        <p data-i18n="bot.page.legalP">URLs oficiales para la ficha de Discord de Muntru Bot (App ID {appId}):</p>
+        <ul>
+          <li><strong>Terms of Service URL:</strong> <a href={ROUTES.botTerms}>https://muntru.me/bot/terms/</a> (y <a href={ROUTES.terms}>https://muntru.me/terms/</a>)</li>
+          <li><strong>Privacy Policy URL:</strong> <a href={ROUTES.botPrivacy}>https://muntru.me/bot/privacy/</a> (y <a href={ROUTES.privacy}>https://muntru.me/privacy/</a>)</li>
+          <li><strong>Interactions Endpoint URL:</strong> <code>https://bot.muntru.me/interactions</code></li>
+          <li><strong>Linked Roles Verification URL:</strong> <code>https://bot.muntru.me/linked-roles</code></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</Layout>

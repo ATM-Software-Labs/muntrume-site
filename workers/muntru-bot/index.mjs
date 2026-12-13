@@ -52,9 +52,37 @@ async function configureGateway(env) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    const origin = String(env.PUBLIC_SITE_ORIGIN || "https://muntru.me").replace(/\/+$/, "");
     const botUrl = String(env.BOT_PUBLIC_URL || env.PUBLIC_BOT_ORIGIN || "https://bot.muntru.me").replace(/\/+$/, "");
     if (url.pathname === "/" || url.pathname === "/health") {
-      return json({ ok: true, name: "Muntru Bot", url: botUrl, interactions: botUrl + "/interactions", status: botUrl + "/status", gatewayStatus: botUrl + "/gateway/status", d1Reads: 0 });
+      return json({
+        ok: true,
+        name: "Muntru Bot",
+        appId: env.DISCORD_APPLICATION_ID || "1581452035994292278",
+        url: botUrl,
+        interactions: botUrl + "/interactions",
+        status: botUrl + "/status",
+        gatewayStatus: botUrl + "/gateway/status",
+        linkedRoles: botUrl + "/linked-roles",
+        terms: origin + "/bot/terms/",
+        privacy: origin + "/bot/privacy/",
+        docs: origin + "/bot/",
+        d1Reads: 0,
+      });
+    }
+    if (url.pathname === "/terms") return Response.redirect(origin + "/bot/terms/", 302);
+    if (url.pathname === "/privacy") return Response.redirect(origin + "/bot/privacy/", 302);
+    if (url.pathname === "/linked-roles") {
+      return json({
+        ok: true,
+        name: "Muntru Bot Linked Roles",
+        appId: env.DISCORD_APPLICATION_ID || "1581452035994292278",
+        mode: "signed-invite-0-d1",
+        joinUrl: origin + "/join/",
+        docsUrl: origin + "/bot/",
+        termsUrl: origin + "/bot/terms/",
+        privacyUrl: origin + "/bot/privacy/",
+      });
     }
     if (url.pathname === "/gateway/status" || url.pathname === "/status") {
       if (!env.GATEWAY) return json({ ok: false, error: "gateway_disabled" }, 503);
