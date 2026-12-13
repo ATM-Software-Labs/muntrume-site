@@ -30,12 +30,15 @@
     "PUBLIC_SITE_ORIGIN": "https://muntru.me",
     "BOT_PUBLIC_URL": "https://bot.muntru.me",
     "MUNTRUME_AI_ENDPOINT": "https://ai.muntru.me/api/ai",
+    "MUNTRUME_AI_CONTEXT_URL": "https://ai.muntru.me/api/ai/context",
+    "AI_FEEDBACK_ENABLED": "1",
+    "AI_SYNC_COOLDOWN_MS": "60000",
     "MUNTRUME_AI_TIER": "lite",
     "IRACING_FEED_TTL_SECONDS": "300",
     "GATEWAY_ENABLED": "1",
     "AUTO_SORT": "1",
     "DRY_RUN": "0",
-    "AUTOSORT_REV": "5", // bump to push AUTO_SORT / DRY_RUN / AUTOSORT / IDLE / ENGAGE / DIGEST to the running Gateway
+    "AUTOSORT_REV": "6", // bump to push AUTO_SORT / DRY_RUN / AUTOSORT / IDLE / ENGAGE / DIGEST / AI_LOOP to the running Gateway
     // Inactivity watcher (anti-loop, 0 D1 reads): nudges quiet channels when last message is human and older than 4 h
     "DISCORD_IDLE_ENABLED": "1",
     "DISCORD_IDLE_CHANNELS": "1188239583478022167:general,1218987338600939590:setups,1374758830977712148:races,1581462692743356499:help,1310645521664311328:clips",

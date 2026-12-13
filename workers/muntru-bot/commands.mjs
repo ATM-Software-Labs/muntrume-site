@@ -86,7 +86,7 @@ export function buildLangGuidePayload(lang = "es", { origin = "https://muntru.me
   const bot = String(botUrl || "https://bot.muntru.me").replace(/\/+$/, "");
   const content = lang === "en"
     ? [
-        "**Muntru Bot Quick Guide (EN)** — works in server & DM (`0` D1)",
+        "**Muntru Bot Quick Guide (EN)** — works in server & DM",
         "• `/tip` — Real race radio (Fernando Alonso, Endurance, Traffic, Simracing) with `Only for me` / `For everyone`",
         "• `/ask-ai` — Simracing strategy & setup Q&A via Muntrume AI (<https://ai.muntru.me>)",
         "• `/iracing` — Live iRacing server status, patches & X.com updates (<https://status.iracing.com>)",
@@ -96,7 +96,7 @@ export function buildLangGuidePayload(lang = "es", { origin = "https://muntru.me
         `Web & links: <${bot}> · <${site}/calendar/> · <${site}/endurance/> · <https://skins.muntru.me> · <${site}/recursos/>`,
       ].join("\n")
     : [
-        "**Guía rápida de Muntru Bot (ES)** — funciona en servidor y DM (`0` D1)",
+        "**Guía rápida de Muntru Bot (ES)** — funciona en servidor y DM",
         "• `/consejo` — Radios reales (Fernando Alonso, Resistencia, Tráfico, Simracing) en modo `Solo para mí` o `Para todos`",
         "• `/preguntar` — Consultas técnicas y estrategia con Muntrume AI (<https://ai.muntru.me>)",
         "• `/iracing` — Estado en vivo de servidores iRacing, parches y novedades X.com (<https://status.iracing.com>)",

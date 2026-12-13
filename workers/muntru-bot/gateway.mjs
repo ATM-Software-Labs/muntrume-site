@@ -11,6 +11,7 @@ import { createInactivityWatcher } from "../../discord-bot/inactivity-watcher.mj
 import { createMemberEngagement } from "../../discord-bot/member-engagement.mjs";
 import { createDailyDigest } from "./daily-digest.mjs";
 import { runSeedChannels } from "./seed-channels.mjs";
+import { createAiFeedbackLoop } from "./ai-feedback-loop.mjs";
 
 const GATEWAY = "https://gateway.discord.gg/?v=10&encoding=json";
 // GUILDS + GUILD_MEMBERS (optional) + GUILD_MESSAGES + DIRECT_MESSAGES + MESSAGE_CONTENT.
@@ -22,12 +23,12 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "8";
+export const CODE_REV = "9";
 
 export class GatewayBot extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
-    this.sorter = null; this.assistant = null; this.idleWatcher = null; this.engagement = null; this.digest = null;
+    this.sorter = null; this.assistant = null; this.idleWatcher = null; this.engagement = null; this.digest = null; this.aiLoop = null;
     this.intents = env.DISCORD_ENGAGE_ENABLED === "1" ? INTENTS_WITH_MEMBERS : INTENTS_FULL;
     this.ws = null; this.seq = null; this.botId = env.DISCORD_APPLICATION_ID || null;
     this.acked = true; this.interval = 41250; this.ready = false; this.connecting = null;
@@ -38,6 +39,7 @@ export class GatewayBot extends DurableObject {
     const idle = await this.getIdleWatcher();
     const eng = await this.getEngagement();
     const dailyDigest = await (await this.getDigest()).snapshot();
+    const aiLoop = (await this.getAiLoop()).status();
     return {
       ok: true,
       connected: !!this.ws && this.ready,
@@ -51,6 +53,7 @@ export class GatewayBot extends DurableObject {
       idle: idle ? { enabled: true, channels: idle.channels.length, idleAfterMin: Math.round(idle.idleAfterMs / 60000), cooldownMin: Math.round(idle.cooldownMs / 60000), dryRun: idle.defaultDryRun } : { enabled: false },
       engagement: eng ? { enabled: true, ...eng.getSnapshot(), dryRun: eng.defaultDryRun } : { enabled: false },
       dailyDigest,
+      aiLoop,
       codeRev: CODE_REV,
     };
   }
@@ -66,7 +69,7 @@ export class GatewayBot extends DurableObject {
     if (stored && stored.rev === String(conf?.rev || "")) { this.conf = stored; return { ok: true, changed: false }; }
     const next = { rev: String(conf?.rev || ""), vars: conf?.vars || {} };
     await this.ctx.storage.put("conf", next); await this.ctx.storage.delete("autosort"); // a new config revision resets the runtime /autosort override
-    this.conf = next; this.sorter = null; this.idleWatcher = null; this.engagement = null; this.digest = null;
+    this.conf = next; this.sorter = null; this.idleWatcher = null; this.engagement = null; this.digest = null; this.aiLoop = null;
     return { ok: true, changed: true };
   }
   async mergedEnv() {
@@ -129,6 +132,13 @@ export class GatewayBot extends DurableObject {
       return { ok: res.ok, status: res.status, data };
     }
   }
+  async getAiLoop() {
+    if (!this.aiLoop) {
+      const env = await this.mergedEnv();
+      this.aiLoop = createAiFeedbackLoop({ env, log });
+    }
+    return this.aiLoop;
+  }
   async getDigest() {
     if (!this.digest) {
       const env = await this.mergedEnv();
@@ -136,13 +146,20 @@ export class GatewayBot extends DurableObject {
         env,
         api: (method, route, body) => this.api(method, route, body),
         store: { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) },
+        aiSummaryProvider: async () => (await this.getAiLoop()).pullAiSummary(),
         log,
       });
     }
     return this.digest;
   }
   /** RPC helpers for the interactions Worker. */
-  async trackCommand(info) { await (await this.getDigest()).recordCommand(info); return { ok: true }; }
+  async trackCommand(info) {
+    await (await this.getDigest()).recordCommand(info);
+    if (info && info.query) {
+      (await this.getAiLoop()).enqueue({ kind: info.unresolved ? "unresolved" : "question", text: info.query, source: "discord_cmd", fromBot: false });
+    }
+    return { ok: true };
+  }
   async postMessage(channelId, body) { return this.api("POST", "/channels/" + channelId + "/messages", body); }
   async seedChannels(opts = {}) {
     const env = await this.mergedEnv();
@@ -251,6 +268,7 @@ export class GatewayBot extends DurableObject {
           if (eng) await eng.onGuildMemberAdd(m.d);
         } else if (m.t === "MESSAGE_CREATE") {
           await (await this.getDigest()).recordMessage(m.d);
+          (await this.getAiLoop()).recordDiscordMessage(m.d);
           const selfId = this.botId || this.env.DISCORD_APPLICATION_ID || null;
           const isDm = !m.d.guild_id;
           const isMention = Boolean(selfId && (m.d.mentions || []).some((u) => String(u.id) === String(selfId)));
@@ -298,6 +316,7 @@ export class GatewayBot extends DurableObject {
         await idle.tick();
       }
       await (await this.getDigest()).maybeSendDaily();
+      await (await this.getAiLoop()).flush();
     } catch (e) {
       log({ msg: "idle_tick_error", error: String(e && e.message).slice(0, 120) });
     }

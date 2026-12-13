@@ -44,6 +44,7 @@ function emptyStats(day) {
     commandsUsed: {},
     aiQueries: 0,
     topics: {},
+    unresolvedQuestions: [],
     activeUsers: [],
     lastSentDate: null,
   };
@@ -64,14 +65,16 @@ export function formatDailyDigest(stats, { botUrl = "https://bot.muntru.me", ori
   const topCh = topEntries(stats.messagesByChannel, 4).map(([id, n]) => `<#${id}> (${n})`).join(" · ") || "sin actividad";
   const topCmd = topEntries(stats.commandsUsed, 5).map(([k, n]) => `\`/${k}\` (${n})`).join(" · ") || "ninguno";
   const topTopics = topEntries(stats.topics, 5).map(([k, n]) => `${k} (${n})`).join(" · ") || "sin temas destacados";
+  const unresolvedList = (stats.unresolvedQuestions || []).slice(0, 4).map((q) => `«${q}»`).join(" · ") || "ninguna";
 
   const lines = [
-    `**Parte diario · Muntru Bot** (${stats.day} · 0 D1)`,
+    `**Parte diario · Muntru Bot** (${stats.day})`,
     `• **Actividad:** ${totalMsgs} mensajes · ${(stats.activeUsers || []).length} miembros activos`,
     `• **Canales activos:** ${topCh}`,
     `• **Comandos (${totalCmds}):** ${topCmd}`,
     `• **Consultas Muntrume AI:** ${stats.aiQueries || 0}`,
     `• **Temas más consultados (autoaprendizaje):** ${topTopics}`,
+    `• **Dudas sin respuesta clara:** ${unresolvedList}`,
     `Estado: <${bot}/status> · IA: <https://ai.muntru.me> · Web: <${site}/bot/>`,
   ];
   return suppressLinkPreviews(lines.join("\n"));
@@ -84,6 +87,7 @@ export function createDailyDigest({
   env = {},
   api,
   store,
+  aiSummaryProvider = null,
   now = () => Date.now(),
   log = (o) => console.log(JSON.stringify(o)),
 } = {}) {
@@ -122,14 +126,22 @@ export function createDailyDigest({
     await saveStats(st);
   }
 
-  async function recordCommand({ name, userId, query, isAi = false } = {}) {
+  async function recordCommand({ name, userId, query, isAi = false, unresolved = false } = {}) {
     const st = await loadStats();
+    if (!Array.isArray(st.unresolvedQuestions)) st.unresolvedQuestions = [];
     if (name) st.commandsUsed[name] = (st.commandsUsed[name] || 0) + 1;
     if (isAi) st.aiQueries = (st.aiQueries || 0) + 1;
     const uid = String(userId || "");
     if (uid && !st.activeUsers.includes(uid) && st.activeUsers.length < 500) st.activeUsers.push(uid);
     for (const t of extractTopics(query)) {
       st.topics[t] = (st.topics[t] || 0) + 1;
+    }
+    if (unresolved && query) {
+      const cleanQ = String(query).replace(/\s+/g, " ").trim().slice(0, 90);
+      if (cleanQ && !st.unresolvedQuestions.includes(cleanQ)) {
+        st.unresolvedQuestions.unshift(cleanQ);
+        if (st.unresolvedQuestions.length > 10) st.unresolvedQuestions.length = 10;
+      }
     }
     await saveStats(st);
   }
@@ -172,7 +184,22 @@ export function createDailyDigest({
     }
 
     const effectiveDry = dryRun !== undefined ? Boolean(dryRun) : dryRunDefault;
-    const content = formatDailyDigest({ ...st, day: today }, { botUrl, origin });
+    const mergedTopics = { ...(st.topics || {}) };
+    const mergedUnresolved = [...(st.unresolvedQuestions || [])];
+    if (typeof aiSummaryProvider === "function") {
+      try {
+        const aiSum = await aiSummaryProvider();
+        if (aiSum && aiSum.ok) {
+          for (const item of aiSum.topTopics || []) {
+            if (item && item.topic) mergedTopics[item.topic] = (mergedTopics[item.topic] || 0) + Number(item.count || 1);
+          }
+          for (const q of aiSum.unresolved || []) {
+            if (q && !mergedUnresolved.includes(q)) mergedUnresolved.push(q);
+          }
+        }
+      } catch {}
+    }
+    const content = formatDailyDigest({ ...st, topics: mergedTopics, unresolvedQuestions: mergedUnresolved.slice(0, 6), day: today }, { botUrl, origin });
 
     if (effectiveDry) {
       const next = emptyStats(today);

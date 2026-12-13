@@ -542,8 +542,8 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
   function cmdSetupsQuick(interaction, c) {
     const en = c.lang === "en";
     const text = en
-      ? `**Muntrume Setup Vault** — 0 D1 · non-destructive\n• All setups: <${origin}/setups/>\n• Setup Vault (.sto): <${origin}/garage/>\n• Fixed builder: <${origin}/setup-builder/>\n• Search by car/track: \`/setup\``
-      : `**Bóveda de Setups Muntrume** — 0 D1 · no destructivo\n• Catálogo completo: <${origin}/setups/>\n• Setup Vault (.sto): <${origin}/garage/>\n• Generador Fixed: <${origin}/setup-builder/>\n• Buscar coche/circuito: \`/setup\``;
+      ? `**Muntrume Setup Vault**\n• All setups: <${origin}/setups/>\n• Setup Vault (.sto): <${origin}/garage/>\n• Fixed builder: <${origin}/setup-builder/>\n• Search by car/track: \`/setup\``
+      : `**Bóveda de Setups Muntrume**\n• Catálogo completo: <${origin}/setups/>\n• Setup Vault (.sto): <${origin}/garage/>\n• Generador Fixed: <${origin}/setup-builder/>\n• Buscar coche/circuito: \`/setup\``;
     return plainReply(text);
   }
   function cmdAyuda(interaction, c) {

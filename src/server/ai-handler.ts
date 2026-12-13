@@ -5,6 +5,7 @@
  * Sin binding ni secreto, responde el motor local. Nunca devuelve un error crudo.
  */
 import { answerLocally, systemPrompt, type AiMode, type AiTier, type ChatTurn } from "../ai/local-engine";
+import { buildLiveContextPrompt, recordAiWebQuestion } from "./ai-context";
 
 export interface AiKv {
   get(key: string): Promise<string | null>;
@@ -390,7 +391,10 @@ export async function handleAiRequest(request: Request, env: AiEnv = {}, deps: A
     });
   }
   const localText = answerLocally(turns, mode, tier);
-  const chat = [{ role: "system", content: systemPrompt(mode, tier) }, ...turns];
+  const liveCtx = buildLiveContextPrompt();
+  const chat = [{ role: "system", content: systemPrompt(mode, tier) + liveCtx }, ...turns];
+  const lastUserTurn = [...turns].reverse().find((t) => t.role === "user");
+  if (lastUserTurn) recordAiWebQuestion(lastUserTurn.content, { unresolved: false });
   const fetchImpl = deps.fetchImpl || fetch;
   return sse(request, async (send) => {
     let thinkOpen = false;
