@@ -21,6 +21,8 @@ import setupsUpdatesSnapshot from "virtual:setups-updates-snapshot";
 import { handleRadarInteraction } from "./radar.mjs";
 import raceForumFeed from "virtual:race-forum-feed";
 import { handleSelfRoleInteraction } from "./progressive-access.mjs";
+import { handleCondicionesInteraction } from "./event-conditions.mjs";
+import eventConditionsData from "virtual:event-conditions-data";
 export { GatewayBot } from "./gateway.mjs";
 
 async function discordRestApi(env, method, route, body) {
@@ -296,7 +298,7 @@ export default {
       }
       const own = stub ? handleAutosortInteraction(interaction, { stub, env }) : null;
       const selfRoleOut = own ? null : await handleSelfRoleInteraction(interaction, { env, api: (m, r, b) => discordRestApi(env, m, r, b) });
-      const briefingOut = (own || selfRoleOut) ? null : (handleSemanaBriefingInteraction(interaction, weeklyBriefingData, env) || handleNovedadesSetupsInteraction(interaction, setupsUpdatesSnapshot, env) || handleRadarInteraction(interaction, raceForumFeed, env));
+      const briefingOut = (own || selfRoleOut) ? null : (handleSemanaBriefingInteraction(interaction, weeklyBriefingData, env) || handleNovedadesSetupsInteraction(interaction, setupsUpdatesSnapshot, env) || handleRadarInteraction(interaction, raceForumFeed, env) || handleCondicionesInteraction(interaction, eventConditionsData, env));
       const out = own || selfRoleOut || briefingOut || await handleDiscordInteraction(interaction, env, undefined, getAssistant(env));
       if (out && typeof out.after === "function") ctx.waitUntil(Promise.resolve().then(out.after).catch((e) => console.error(JSON.stringify({ msg: "followup_failed", error: String(e && e.message).slice(0, 120) }))));
       const resp = out && out.response ? out.response : { type: 4, data: { flags: 64, content: "…" } };

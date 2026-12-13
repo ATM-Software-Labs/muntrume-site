@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { loadSiteLinks } from "../../scripts/assistant/node-io.mjs";
 import { extractWeeklyBriefingData } from "./weekly-briefing.mjs";
 import { buildSetupsSnapshot } from "./setup-updates.mjs";
+import { extractEventConditions } from "./event-conditions.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..", "..");
@@ -32,6 +33,11 @@ function loadSetupsUpdatesSnapshot() {
 function loadRaceForumFeed() {
   return readJsonOptional(path.join("public", "data", "race-forum-feed.json")) || { items: [], sourcesChecked: {} };
 }
+
+function loadEventConditionsData() {
+  const scheduleJson = readJsonOptional(path.join("public", "data", "season_schedule_2027_s1.json"));
+  return extractEventConditions(scheduleJson);
+}
 const swap = {
   name: "muntru-bot-swaps",
   setup(b) {
@@ -42,11 +48,13 @@ const swap = {
     b.onResolve({ filter: /^virtual:weekly-briefing-data$/ }, () => ({ path: "weekly-briefing-data", namespace: "stub" }));
     b.onResolve({ filter: /^virtual:setups-updates-snapshot$/ }, () => ({ path: "setups-updates-snapshot", namespace: "stub" }));
     b.onResolve({ filter: /^virtual:race-forum-feed$/ }, () => ({ path: "race-forum-feed", namespace: "stub" }));
+    b.onResolve({ filter: /^virtual:event-conditions-data$/ }, () => ({ path: "event-conditions-data", namespace: "stub" }));
     b.onLoad({ filter: /.*/, namespace: "stub" }, (a) => {
       if (a.path === "site-links") return { contents: "export default " + JSON.stringify(loadSiteLinks()), loader: "js" };
       if (a.path === "weekly-briefing-data") return { contents: "export default " + JSON.stringify(loadWeeklyBriefingData()), loader: "js" };
       if (a.path === "setups-updates-snapshot") return { contents: "export default " + JSON.stringify(loadSetupsUpdatesSnapshot()), loader: "js" };
       if (a.path === "race-forum-feed") return { contents: "export default " + JSON.stringify(loadRaceForumFeed()), loader: "js" };
+      if (a.path === "event-conditions-data") return { contents: "export default " + JSON.stringify(loadEventConditionsData()), loader: "js" };
       if (a.path === "http-stub") return { contents: "export default {};", loader: "js" };
       return { contents: "const no = () => null; export const buildServices = no, nodeHandler = no, startBackground = no, defaultDataDir = no;", loader: "js" };
     });

@@ -25,6 +25,8 @@ import raceForumFeed from "virtual:race-forum-feed";
 import { runServerHealthAudit } from "./server-health.mjs";
 import { auditGuildRoles, consolidateGuildRoles } from "./roles-manager.mjs";
 import { applyProgressiveAccess, handleSelfRoleInteraction } from "./progressive-access.mjs";
+import { handleCondicionesInteraction } from "./event-conditions.mjs";
+import eventConditionsData from "virtual:event-conditions-data";
 
 const GATEWAY = "https://gateway.discord.gg/?v=10&encoding=json";
 // GUILDS + GUILD_MEMBERS (optional) + GUILD_MESSAGES + DIRECT_MESSAGES + MESSAGE_CONTENT.
@@ -36,7 +38,7 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "22";
+export const CODE_REV = "23";
 
 export class GatewayBot extends DurableObject {
   constructor(ctx, env) {
@@ -598,7 +600,7 @@ export class GatewayBot extends DurableObject {
           try {
             const own = handleAutosortInteraction(interaction, { stub: this, env });
             const selfRoleOut = own ? null : await handleSelfRoleInteraction(interaction, { env, api: (m, r, b) => this.api(m, r, b) });
-            const briefingOut = (own || selfRoleOut) ? null : (handleSemanaBriefingInteraction(interaction, weeklyBriefingData, env) || handleNovedadesSetupsInteraction(interaction, setupsUpdatesSnapshot, env) || handleRadarInteraction(interaction, raceForumFeed, env));
+            const briefingOut = (own || selfRoleOut) ? null : (handleSemanaBriefingInteraction(interaction, weeklyBriefingData, env) || handleNovedadesSetupsInteraction(interaction, setupsUpdatesSnapshot, env) || handleRadarInteraction(interaction, raceForumFeed, env) || handleCondicionesInteraction(interaction, eventConditionsData, env));
             const out = own || selfRoleOut || briefingOut || await handleDiscordInteraction(interaction, env, (method, route, body, reason) => this.api(method, route, body, reason), await this.getAssistant());
             const resp = out && out.response ? out.response : { type: 4, data: { flags: 64, content: "…" } };
             if (resp && resp.data && typeof resp.data.content === "string") {
