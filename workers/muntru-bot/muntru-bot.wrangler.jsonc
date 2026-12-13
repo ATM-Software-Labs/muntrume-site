@@ -35,7 +35,7 @@
     "GATEWAY_ENABLED": "1",
     "AUTO_SORT": "1",
     "DRY_RUN": "0",
-    "AUTOSORT_REV": "4", // bump to push AUTO_SORT / DRY_RUN / AUTOSORT / IDLE / ENGAGE to the running Gateway
+    "AUTOSORT_REV": "5", // bump to push AUTO_SORT / DRY_RUN / AUTOSORT / IDLE / ENGAGE / DIGEST to the running Gateway
     // Inactivity watcher (anti-loop, 0 D1 reads): nudges quiet channels when last message is human and older than 4 h
     "DISCORD_IDLE_ENABLED": "1",
     "DISCORD_IDLE_CHANNELS": "1188239583478022167:general,1218987338600939590:setups,1374758830977712148:races,1581462692743356499:help,1310645521664311328:clips",
@@ -65,6 +65,12 @@
     "VOICE_CHANNELS": ["Paddock Lounge", "Training Room", "Race Room", "Pit Wall 1", "Pit Wall 2", "Pit Lane AFK"],
     "DISCORD_INTRO_CHANNEL_IDS": "",
     "DISCORD_INTRO_DRY_RUN": "1",
+    // Daily owner DM summary & lightweight DO self-learning (0 D1 reads; dry-run by default)
+    "DAILY_DIGEST_ENABLED": "1",
+    "DAILY_DIGEST_DRY_RUN": "1",
+    "DAILY_DIGEST_HOUR_UTC": "20",
+    "DISCORD_OWNER_USER_ID": "",
+    "DISCORD_OWNER_QUERY": "Alberto Trujillo II",
     // AutoSort config (channel IDs, not names). sources = where misplaced messages are detected; targets = destinations.
     "AUTOSORT": {
       "sources": ["1188239583478022167"],

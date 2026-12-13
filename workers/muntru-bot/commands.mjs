@@ -3,6 +3,7 @@ import { TARGET_LABELS } from "./classify.mjs";
 
 export const MENU_FORWARD_NAME = "Reenviar a…";
 const MANAGE_MESSAGES = "8192";
+const ADMINISTRATOR = "8";
 export const AUTOSORT_COMMANDS = [
   {
     name: "autosort", description: "Staff: ordenar automáticamente los mensajes mal colocados", default_member_permissions: MANAGE_MESSAGES, contexts: [0], integration_types: [0],
@@ -15,14 +16,97 @@ export const AUTOSORT_COMMANDS = [
     ],
   },
   { name: MENU_FORWARD_NAME, type: 3, default_member_permissions: MANAGE_MESSAGES, contexts: [0], integration_types: [0] },
+  {
+    name: "anunciar",
+    name_localizations: { "en-US": "announce", "en-GB": "announce" },
+    description: "Admin: publicar anuncio bilingüe de Muntru Bot con selector ES/EN",
+    description_localizations: { "en-US": "Admin: post bilingual Muntru Bot launch announcement with ES/EN selector", "en-GB": "Admin: post bilingual Muntru Bot launch announcement with ES/EN selector" },
+    default_member_permissions: ADMINISTRATOR,
+    contexts: [0],
+    integration_types: [0],
+    options: [
+      { type: 7, name: "canal", description: "Canal destino (por defecto el canal actual)", required: false },
+      {
+        type: 3, name: "modo", description: "Vista previa (dry-run) o publicar en el canal", required: false,
+        choices: [
+          { name: "Vista previa (dry-run, solo para mí)", value: "dry" },
+          { name: "Publicar en el canal (live)", value: "live" },
+        ],
+      },
+    ],
+  },
 ];
 
 const PERM_ADMIN = 1n << 3n, PERM_MANAGE_GUILD = 1n << 5n, PERM_MANAGE_MESSAGES = 1n << 13n;
 export function isStaffMember(member) {
   try { const p = BigInt(member?.permissions || "0"); return (p & (PERM_ADMIN | PERM_MANAGE_GUILD | PERM_MANAGE_MESSAGES)) !== 0n; } catch { return false; }
 }
+export function isAdminMember(member) {
+  try { const p = BigInt(member?.permissions || "0"); return (p & PERM_ADMIN) !== 0n; } catch { return false; }
+}
 const eph = (content, extra = {}) => ({ type: 4, data: { flags: 64, content, allowed_mentions: { parse: [] }, ...extra } });
 const NO = "Solo el staff puede usar esto. · Staff only.";
+const NO_ADMIN = "Solo administradores pueden usar `/anunciar`. · Administrators only.";
+
+export function buildAnnouncementPayload({ origin = "https://muntru.me", botUrl = "https://bot.muntru.me" } = {}) {
+  const site = String(origin || "https://muntru.me").replace(/\/+$/, "");
+  const bot = String(botUrl || "https://bot.muntru.me").replace(/\/+$/, "");
+  const content = [
+    "**Muntru Bot** ya está activo en el servidor · **Muntru Bot** is now live on the server.",
+    "",
+    "Elige tu idioma abajo para ver los comandos y funciones disponibles / Choose your language below to view available commands and features:",
+    "",
+    "• `/consejo` — Radio de boxes y referencias reales (`Solo para mí` / `Para todos`)",
+    "• `/preguntar` — Consultas técnicas y estrategia con Muntrume AI (<https://ai.muntru.me>)",
+    "• `/iracing` — Estado del servicio y novedades recientes de iRacing y X",
+    `• \`/setups\` — Acceso rápido a reglajes (<${site}/setups/>)`,
+    "• `/canales` — Guía de canales de texto y salas de voz",
+    "• `/estado` — Salud del bot y latencia (`0` D1)",
+    "",
+    `Web & invitación / Web & invite: <${bot}>`,
+  ].join("\n");
+  return {
+    content,
+    flags: 4, // SUPPRESS_EMBEDS
+    allowed_mentions: { parse: [] },
+    components: [
+      {
+        type: 1,
+        components: [
+          { type: 2, style: 1, label: "Español", custom_id: "ann_lang:es" },
+          { type: 2, style: 2, label: "English", custom_id: "ann_lang:en" },
+        ],
+      },
+    ],
+  };
+}
+
+export function buildLangGuidePayload(lang = "es", { origin = "https://muntru.me", botUrl = "https://bot.muntru.me" } = {}) {
+  const site = String(origin || "https://muntru.me").replace(/\/+$/, "");
+  const bot = String(botUrl || "https://bot.muntru.me").replace(/\/+$/, "");
+  const content = lang === "en"
+    ? [
+        "**Muntru Bot Quick Guide (EN)** — works in server & DM (`0` D1)",
+        "• `/tip` — Real race radio (Fernando Alonso, Endurance, Traffic, Simracing) with `Only for me` / `For everyone`",
+        "• `/ask-ai` — Simracing strategy & setup Q&A via Muntrume AI (<https://ai.muntru.me>)",
+        "• `/iracing` — Live iRacing server status, patches & X.com updates (<https://status.iracing.com>)",
+        `• \`/setups\` & \`/setup\` — Setup Vault (<${site}/setups/> · <${site}/garage/>)`,
+        `• \`/channels\` — Clean text channels & voice rooms (Paddock Lounge, Training Room, Race Room, Pit Wall 1/2, Pit Lane AFK)`,
+        `• \`/quick\`, \`/status\`, \`/health\`, \`/test\`, \`/help\` — Minimalist no-preview links`,
+        `Web & links: <${bot}> · <${site}/calendar/> · <${site}/endurance/> · <https://skins.muntru.me> · <${site}/recursos/>`,
+      ].join("\n")
+    : [
+        "**Guía rápida de Muntru Bot (ES)** — funciona en servidor y DM (`0` D1)",
+        "• `/consejo` — Radios reales (Fernando Alonso, Resistencia, Tráfico, Simracing) en modo `Solo para mí` o `Para todos`",
+        "• `/preguntar` — Consultas técnicas y estrategia con Muntrume AI (<https://ai.muntru.me>)",
+        "• `/iracing` — Estado en vivo de servidores iRacing, parches y novedades X.com (<https://status.iracing.com>)",
+        `• \`/setups\` y \`/setup\` — Bóveda de reglajes (<${site}/setups/> · <${site}/garage/>)`,
+        "• `/canales` — Mapa de canales de texto y salas de voz (Paddock Lounge, Training Room, Race Room, Pit Wall 1/2, Pit Lane AFK)",
+        "• `/rapido`, `/estado`, `/salud`, `/probar`, `/ayuda` — Accesos minimalistas sin vistas previas",
+        `Web y enlaces: <${bot}> · <${site}/calendar/> · <${site}/endurance/> · <https://skins.muntru.me> · <${site}/recursos/>`,
+      ].join("\n");
+  return { content, flags: 68, allowed_mentions: { parse: [] } }; // 64 (ephemeral) | 4 (SUPPRESS_EMBEDS)
+}
 
 export function modeText(s) {
   const m = s.mode === "live" ? "🟢 **activo (reenvía)**" : s.mode === "dry" ? "🧪 **modo prueba** (solo anota en bot-log)" : "⚫ **desactivado**";
@@ -32,6 +116,36 @@ export function modeText(s) {
 /** Handles /autosort, the "Reenviar a…" message menu and its select. Returns { response, after? } or null when not ours. */
 export function handleAutosortInteraction(interaction, { stub, env }) {
   const d = interaction?.data || {};
+  const origin = env?.PUBLIC_SITE_ORIGIN || "https://muntru.me";
+  const botUrl = env?.BOT_PUBLIC_URL || env?.PUBLIC_BOT_ORIGIN || "https://bot.muntru.me";
+
+  if (interaction.type === 3 && (d.custom_id === "ann_lang:es" || d.custom_id === "ann_lang:en")) {
+    const lang = d.custom_id === "ann_lang:en" ? "en" : "es";
+    return { response: { type: 4, data: buildLangGuidePayload(lang, { origin, botUrl }) } };
+  }
+  if (interaction.type === 2 && d.name === "anunciar") {
+    if (!isAdminMember(interaction.member)) return { response: eph(NO_ADMIN) };
+    const opts = d.options || [];
+    const get = (n) => { const o = opts.find((x) => x.name === n); return o ? o.value : undefined; };
+    const mode = String(get("modo") || "dry");
+    const targetChannel = String(get("canal") || interaction.channel_id || "");
+    const payload = buildAnnouncementPayload({ origin, botUrl });
+    if (mode !== "live") {
+      return { response: { type: 4, data: { ...payload, flags: 68 } } };
+    }
+    return {
+      response: { type: 5, data: { flags: 64 } },
+      after: async () => {
+        const res = stub && typeof stub.postMessage === "function"
+          ? await stub.postMessage(targetChannel, payload)
+          : { ok: false, status: 0 };
+        const msg = res && res.ok
+          ? `✅ Anuncio bilingüe publicado en <#${targetChannel}>.`
+          : `⚠️ No se pudo publicar en <#${targetChannel}> (HTTP ${res ? res.status : 0}).`;
+        await followup(interaction, env, { content: msg });
+      },
+    };
+  }
   if (interaction.type === 2 && d.name === "autosort") {
     if (!isStaffMember(interaction.member)) return { response: eph(NO) };
     const sub = d.options?.[0]?.name || "status";

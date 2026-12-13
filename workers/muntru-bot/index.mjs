@@ -36,6 +36,8 @@ async function configureGateway(env) {
       BOT_PUBLIC_URL: env.BOT_PUBLIC_URL,
       MUNTRUME_AI_ENDPOINT: env.MUNTRUME_AI_ENDPOINT, MUNTRUME_AI_TIER: env.MUNTRUME_AI_TIER,
       IRACING_FEED_TTL_SECONDS: env.IRACING_FEED_TTL_SECONDS, IRACING_STATUS_URL: env.IRACING_STATUS_URL, DISCORD_X_ACCOUNTS: env.DISCORD_X_ACCOUNTS,
+      DAILY_DIGEST_ENABLED: env.DAILY_DIGEST_ENABLED, DAILY_DIGEST_DRY_RUN: env.DAILY_DIGEST_DRY_RUN,
+      DAILY_DIGEST_HOUR_UTC: env.DAILY_DIGEST_HOUR_UTC, DISCORD_OWNER_USER_ID: env.DISCORD_OWNER_USER_ID, DISCORD_OWNER_QUERY: env.DISCORD_OWNER_QUERY,
       DISCORD_IDLE_ENABLED: env.DISCORD_IDLE_ENABLED, DISCORD_IDLE_CHANNELS: env.DISCORD_IDLE_CHANNELS,
       DISCORD_IDLE_AFTER_MINUTES: env.DISCORD_IDLE_AFTER_MINUTES, DISCORD_IDLE_COOLDOWN_MINUTES: env.DISCORD_IDLE_COOLDOWN_MINUTES,
       DISCORD_IDLE_POLL_MINUTES: env.DISCORD_IDLE_POLL_MINUTES, DISCORD_IDLE_LANG: env.DISCORD_IDLE_LANG, DISCORD_IDLE_DRY_RUN: env.DISCORD_IDLE_DRY_RUN,
@@ -123,7 +125,13 @@ export default {
     try { interaction = JSON.parse(body); } catch { return json({ ok: false, error: "invalid_json" }, 400); }
     if (interaction.type === 1) return json({ type: 1 });
     try {
-      const own = env.GATEWAY ? handleAutosortInteraction(interaction, { stub: await configureGateway(env), env }) : null;
+      const stub = env.GATEWAY ? await configureGateway(env) : null;
+      if (stub && interaction.type === 2 && interaction.data && interaction.data.name) {
+        const uid = interaction.member?.user?.id || interaction.user?.id || "";
+        const qOpt = (interaction.data.options || []).find((o) => o.name === "consulta" || o.name === "texto" || o.name === "tema");
+        ctx.waitUntil(stub.trackCommand({ name: interaction.data.name, userId: uid, query: qOpt ? String(qOpt.value || "") : "", isAi: interaction.data.name === "preguntar" || interaction.data.name === "pregunta" }).catch(() => {}));
+      }
+      const own = stub ? handleAutosortInteraction(interaction, { stub, env }) : null;
       const out = own || await handleDiscordInteraction(interaction, env, undefined, getAssistant(env));
       if (out && typeof out.after === "function") ctx.waitUntil(Promise.resolve().then(out.after).catch((e) => console.error(JSON.stringify({ msg: "followup_failed", error: String(e && e.message).slice(0, 120) }))));
       return json(out && out.response ? out.response : { type: 4, data: { flags: 64, content: "…" } });
