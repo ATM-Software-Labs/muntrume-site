@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "season": "2027 Season 1",
+  "filterMode": "road_only_non_fixed_non_regional_real_templates",
+  "dryRun": false,
+  "d1Reads": 0,
+  "targetPattern": "Documents\\iRacing\\setups\\<car_folder>\\Garage 61 - Muntrume Motorsport\\MT SETUPS\\2027\\SEASON 1\\WEEK XX\\<Circuito>\\MMT_27S1_WEEKXX_<TRACK-SLUG>.sto",
+  "stats": {
+    "totalScheduleSeries": 69,
+    "excludedFixedSeriesCount": 13,
+    "excludedRegionalSeriesCount": 6,
+    "approvedSeriesEvaluated": 50,
+    "omittedNoCarSeriesCount": 1,
+    "omittedOvalWeeksCount": 11,
+    "totalSlotsEvaluated": 1438,
+    "createdNewRealSto": 317,
+    "skippedExistingSto": 992,
+    "skippedNoRealTemplateSlots": 129,
+    "touchedCarFoldersCount": 56,
+    "minRealTemplateBytes": 1068,
+    "maxRealTemplateBytes": 18526,
+    "bopCarsLoaded": 24,
+    "deletedSto": 0,
+    "overwrittenSto": 0
+  },
+  "excludedRegionalSeries": [
+    "gt3-regional-tour-by-sensithaptics-americas-2027-season-1",
+    "gt3-regional-tour-by-sensithaptics-europe-2027-season-1",
+    "gt3-regional-tour-by-sensithaptics-asia-pacific-2027-season-1",
+    "fia-f4-esports-regional-tour-america-2027-season-1",
+    "fia-f4-esports-regional-tour-asia-pacific-2027-season-1",
+    "fia-f4-esports-regional-tour-europe-2027-season-1"
+  ],
+  "omittedNoCarSeries": [
+    "ring-meister-by-lvry-2027-season-1"
+  ],
+  "omittedOvalWeeks": [
+    {
+      "series": "production-car-challenge-by-sim-lab-2027-season-1",
+      "week": 7,
+      "track": "New Hampshire Motor Speedway",
+      "config": "Road Course with South Oval",
+      "reason": "oval_or_dirt_config"
+    },
+    {
+      "series": "production-endurance-challenge-2027-season-1",
+      "week": 7,
+      "track": "New Hampshire Motor Speedway",
+      "config": "Road Course with South Oval",
+      "reason": "oval_or_dirt_config"
+    },
+    {
+      "series": "track-day-2027-season-1",
+      "week": 9,
+      "track": "New Hampshire Motor Speedway",
+      "config": "Road Course with South Oval",
+      "reason": "oval_or_dirt_config"
+    },
+    {
+      "series": "dallara-formula-ir-2027-season-1",
+      "week": 1,
+      "track": "EchoPark Speedway (Atlanta)",
+      "config": "Oval - 2008",
+      "reason": "oval_or_dirt_config"
+    },
+    {
+      "series": "dallara-formula-ir-2027-season-1",
+      "week": 8,
+      "track": "Kentucky Speedway",
+      "config": "Oval",
+      "reason": "oval_or_dirt_config"
+    },
+    {
+      "series": "dallara-formula-ir-2027-season-1",
+      "week": 12,
+      "track": "Iowa Speedway",
+      "config": "Oval - 2011 - Oval - 2011",
+      "reason": "oval_or_dirt_config"
+    },
+    {
+      "series": "lotus-49-grand-prix-legends-2027-season-1",
+      "week": 6,
+      "track": "Daytona International Speedway",
+      "config": "Oval",
+      "reason": "oval_or_dirt_config"
+    },
+    {
+      "series": "indycar-series-2027-season-1",
+      "week": 2,
+      "track": "World Wide Technology Raceway (Gateway)",
+      "config": "Oval",
+      "reason": "oval_or_dirt_config"
+    },
+    {
+      "series": "indycar-series-2027-season-1",
+      "week": 4,
+      "track": "Auto Club Speedway",
+      "config": "Oval",
+      "reason": "oval_or_dirt_config"
+    },
+    {
+      "series": "indycar-series-2027-season-1",
+      "week": 8,
+      "track": "Kentucky Speedway",
+      "config": "Oval",
+      "reason": "oval_or_dirt_config"
+    },
+    {
+      "series": "indycar-series-2027-season-1",
+      "week": 11,
+      "track": "Phoenix Raceway",
+      "config": "Oval",
+      "reason": "oval_or_dirt_config"
+    }
+  ],
+  "unmatchedCars": [],
+  "carsWithoutRealTemplate": [
+    "Cadillac CTS-V Racecar (cadillacctsvr)",
+    "Ferrari 296 Challenge (ferrari296challenge)",
+    "Ford Mustang FR500S (fr500s)",
+    "Kia Optima (kiaoptima)",
+    "Lotus 49 (lotus49)",
+    "Porsche Mission R (porschemissionr)",
+    "Radical SR10 (radicalsr10)",
+    "Skip Barber Formula 2000 (rt2000)",
+    "Stock Car Brasil Chevrolet Cruze (stockcarbrasil cruze)",
+    "Stock Car Brasil Toyota Corolla (stockcarbrasil corolla)"
+  ]
+}
