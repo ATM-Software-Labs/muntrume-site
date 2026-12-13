@@ -80,36 +80,60 @@ test("bop-laps: parses real #laps entries, omits driver names, filters old weeks
   assert.doesNotMatch(allRendered, /Alberto|Carlos|OldDriver|<@\d+>/i);
 });
 
-test("bop-laps: syncs editable message in #setups (0 D1, in-place PATCH) & /bop-laps works fast", async () => {
+test("bop-laps: enforces max 1/day automatic post ONLY on new weekly records & ephemeral /bop-laps in #general", async () => {
   const mem = new Map();
   const store = { get: async (k) => mem.get(k), put: async (k, v) => mem.set(k, v) };
+  let lapsFeed = [];
   const calls = [];
   const api = async (method, route, body) => {
     calls.push({ method, route, body });
-    if (method === "GET" && route.includes("/messages")) return { ok: true, status: 200, data: [] };
+    if (method === "GET" && route.includes("/messages")) return { ok: true, status: 200, data: lapsFeed };
     if (method === "GET" && route.includes("/emojis")) return { ok: true, status: 200, data: [] };
     if (method === "POST") return { ok: true, status: 200, data: { id: "bop_msg_1" } };
     if (method === "PATCH") return { ok: true, status: 200, data: { id: "bop_msg_1" } };
     return { ok: true, status: 200, data: {} };
   };
 
-  const r1 = await syncBopLapsTable({ env: {}, api, store, weeklyData, weekNum: 1 });
-  assert.equal(r1.action, "created");
-  assert.equal(r1.channelId, "1218987338600939590");
+  // 1) No records yet -> MUST NOT post anything
+  const rEmpty = await syncBopLapsTable({ env: {}, api, store, weeklyData, weekNum: 1, now: new Date("2026-12-16T10:00:00Z") });
+  assert.equal(rEmpty.skipped, true);
+  assert.equal(rEmpty.reason, "no_new_records");
+  assert.equal(calls.filter((c) => c.method === "POST" || c.method === "PATCH").length, 0);
 
-  const r2 = await syncBopLapsTable({ env: {}, api, store, weeklyData, weekNum: 1 });
-  assert.equal(r2.action, "unchanged");
+  // 2) First real weekly record arrives -> posts once to #setups
+  lapsFeed = [{ id: "l1", timestamp: "2026-12-16T10:30:00Z", content: "Watkins Glen · Lamborghini Temerario GT3 · 1:43.850 _Q" }];
+  const rNew = await syncBopLapsTable({ env: {}, api, store, weeklyData, weekNum: 1, now: new Date("2026-12-16T11:00:00Z") });
+  assert.equal(rNew.skipped, false);
+  assert.equal(rNew.action, "created");
+  assert.equal(rNew.channelId, "1218987338600939590");
 
-  const cmdRes = handleBopLapsInteraction({
+  // 3) Another faster record 2 hours later -> blocked by 24h daily cooldown
+  lapsFeed.push({ id: "l2", timestamp: "2026-12-16T12:30:00Z", content: "Watkins Glen · Porsche 911 GT3 R (992) · 1:43.700 _Q" });
+  const rCooldown = await syncBopLapsTable({ env: {}, api, store, weeklyData, weekNum: 1, now: new Date("2026-12-16T13:00:00Z") });
+  assert.equal(rCooldown.skipped, true);
+  assert.equal(rCooldown.reason, "daily_cooldown");
+
+  // 4) After 24h with that new faster record -> updates in-place via PATCH
+  const rNextDay = await syncBopLapsTable({ env: {}, api, store, weeklyData, weekNum: 1, now: new Date("2026-12-17T12:00:00Z") });
+  assert.equal(rNextDay.skipped, false);
+  assert.equal(rNextDay.action, "updated");
+
+  // 5) After another 24h with NO new records -> skipped
+  const rNoNew = await syncBopLapsTable({ env: {}, api, store, weeklyData, weekNum: 1, now: new Date("2026-12-18T13:00:00Z") });
+  assert.equal(rNoNew.skipped, true);
+  assert.equal(rNoNew.reason, "no_new_records");
+
+  // On-demand /bop-laps inside #general -> automatically ephemeral (flags: 68)
+  const cmdGeneral = handleBopLapsInteraction({
     type: 2,
+    channel_id: "1188239583478022167",
     locale: "es-ES",
     data: { name: "bop-laps", options: [{ name: "semana", value: 1 }] },
   }, { weeklyData });
-  assert.equal(cmdRes.response.type, 4);
-  assert.match(cmdRes.response.data.content, /^[A-Za-z0-9]/);
-  assert.match(JSON.stringify(cmdRes.response.data), /Watkins Glen International/);
-  assert.match(JSON.stringify(cmdRes.response.data), /Autodromo Nazionale Monza/);
-  assert.doesNotMatch(JSON.stringify(cmdRes.response.data), /\bhymo\b/i);
+  assert.equal(cmdGeneral.response.type, 4);
+  assert.equal(cmdGeneral.response.data.flags, 68);
+  assert.match(cmdGeneral.response.data.content, /^[A-Za-z0-9]/);
+  assert.doesNotMatch(JSON.stringify(cmdGeneral.response.data), /\bhymo\b/i);
 
   const built = buildBopLapsPayload({ weeklyData, weekNum: 13 });
   assert.deepEqual(built.tracks, ["Nürburgring Combined"]);

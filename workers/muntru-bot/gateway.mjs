@@ -41,7 +41,7 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "27";
+export const CODE_REV = "28";
 
 export class GatewayBot extends DurableObject {
   constructor(ctx, env) {
@@ -327,6 +327,7 @@ export class GatewayBot extends DurableObject {
       store: { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) },
       weeklyData: weeklyBriefingData,
       weekNum: opts.weekNum ? Number(opts.weekNum) : null,
+      force: Boolean(opts.force),
       dryRun: Boolean(opts.dryRun),
       now: new Date(),
     });
@@ -524,6 +525,8 @@ export class GatewayBot extends DurableObject {
       },
       bopLaps: {
         action: bopLaps.action || null,
+        skipped: Boolean(bopLaps.skipped),
+        reason: bopLaps.reason || null,
         channelId: bopLaps.channelId || null,
         messageId: bopLaps.messageId || null,
         messagesScanned: bopLaps.messagesScanned || 0,
@@ -745,6 +748,7 @@ export class GatewayBot extends DurableObject {
       }
       await (await this.getDigest()).maybeSendDaily();
       await this.sendWeeklyBriefing({ dryRun: false });
+      await this.syncBopLaps({ dryRun: false });
       await this.runRadar({ dryRun: false });
       await this.runServerHealth({ dryRun: false });
       await (await this.getAiLoop()).flush();

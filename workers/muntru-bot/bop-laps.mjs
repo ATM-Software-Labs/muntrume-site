@@ -9,10 +9,11 @@
  * - Publishes/updates one editable message in `#setups` (`1218987338600939590`, NEVER `#general`).
  * - Persists state strictly in Durable Object JSON storage (0 Cloudflare D1 reads).
  */
-import { isAutomatedPostBlocked, CHANNEL_ROUTES } from "./channel-policy.mjs";
+import { isAutomatedPostBlocked, isGeneralChannel, CHANNEL_ROUTES } from "./channel-policy.mjs";
 import { resolveActiveWeekNum } from "./weekly-briefing.mjs";
 
 export const LAPS_CHANNEL_ID = "1302272941643272243";
+export const BOP_DAILY_COOLDOWN_MS = 24 * 60 * 60 * 1000; // max 1 automatic post per 24h
 
 /** 11 canonical 2027 S1 GT3 brands, strictly sorted A -> Z. */
 export const GT3_BRANDS_AZ = Object.freeze([
@@ -288,11 +289,20 @@ export function buildBopLapsPayload({
     : `Comparativa BoP de tiempos por marca (A–Z) para 2027 Season 1 ${weekCode} — ${totalRecorded} marcas con registro real en #laps.`;
 
   const hash = fnv1a(JSON.stringify({ weekCode, tracks, lines: tables.map((t) => t.rows.map((r) => r.line)) }));
+  const recordsSnapshot = {};
+  for (const tb of tables) {
+    const brandMap = {};
+    for (const r of tb.rows) {
+      if (r.hasLap && Number.isFinite(r.lapMs)) brandMap[r.brand] = r.lapMs;
+    }
+    recordsSnapshot[tb.trackName] = brandMap;
+  }
 
   return {
     weekNum: activeWeek,
     tracks,
     totalRecorded,
+    recordsSnapshot,
     hash,
     payload: {
       content,
@@ -315,13 +325,35 @@ export function buildBopLapsPayload({
 }
 
 /**
- * Fetches `#laps` messages + guild emojis, builds the A -> Z BoP table, and publishes/updates
- * a single editable message in `#setups` (`1218987338600939590`, NEVER `#general`).
+ * Returns true ONLY if `currSnapshot` has at least one brand with a newly recorded lap
+ * or a strictly faster lap time than `prevSnapshot` for the active week.
  */
-export async function syncBopLapsTable({ env = {}, api, store, weeklyData, weekNum = null, dryRun = false, now = new Date() }) {
+export function hasNewWeeklyRecords(prevSnapshot = null, currSnapshot = {}) {
+  const prev = prevSnapshot && typeof prevSnapshot === "object" ? prevSnapshot : {};
+  let newCount = 0;
+  for (const [track, brands] of Object.entries(currSnapshot || {})) {
+    const prevTrack = prev[track] || {};
+    for (const [brand, lapMs] of Object.entries(brands || {})) {
+      if (!Number.isFinite(lapMs) || lapMs <= 0) continue;
+      const prevMs = Number(prevTrack[brand]);
+      if (!Number.isFinite(prevMs) || lapMs < prevMs) {
+        newCount++;
+      }
+    }
+  }
+  return newCount > 0;
+}
+
+/**
+ * Fetches `#laps` messages + guild emojis, refreshes the DO cache, and publishes/updates
+ * `#setups` (`1218987338600939590`, NEVER `#general`) AT MOST ONCE PER 24 HOURS and ONLY
+ * when new or improved weekly records are detected (unless `force === true`).
+ */
+export async function syncBopLapsTable({ env = {}, api, store, weeklyData, weekNum = null, force = false, dryRun = false, now = new Date() }) {
   const guildId = String(env.DISCORD_GUILD_ID || "1188239582865661992");
   const lapsChannelId = String(env.AUTOSORT?.targets?.laps || env.DISCORD_CH_TELEMETRY || LAPS_CHANNEL_ID);
   const setupsChannelId = String(env.SETUPS_UPDATES_CHANNEL_ID || env.DISCORD_CH_FIXED_SETUPS || CHANNEL_ROUTES.setups);
+  const nowMs = now instanceof Date ? now.getTime() : Number(now) || Date.now();
 
   if (isAutomatedPostBlocked(setupsChannelId, env)) {
     return { ok: true, skipped: true, reason: "blocked_in_general", channelId: setupsChannelId };
@@ -339,7 +371,7 @@ export async function syncBopLapsTable({ env = {}, api, store, weeklyData, weekN
 
   if (store) {
     await store.put("bop_laps_cache", {
-      updatedAt: (now instanceof Date ? now : new Date()).toISOString(),
+      updatedAt: new Date(nowMs).toISOString(),
       messagesScanned: rawMessages.length,
       parsedLapsCount: parsedLaps.length,
       parsedLaps: parsedLaps.slice(0, 120),
@@ -354,23 +386,43 @@ export async function syncBopLapsTable({ env = {}, api, store, weeklyData, weekN
     weekNum,
     lang: "es",
     origin: env.PUBLIC_SITE_ORIGIN || "https://muntru.me",
-    now,
+    now: new Date(nowMs),
   });
 
   const storageKey = "bop_laps_table_message";
   const prev = store ? await store.get(storageKey) : null;
+  const prevSnapshot = prev && prev.weekNum === built.weekNum ? (prev.recordsSnapshot || {}) : {};
+  const foundNewRecords = built.totalRecorded > 0 && hasNewWeeklyRecords(prevSnapshot, built.recordsSnapshot);
 
-  if (prev && prev.channelId === setupsChannelId && prev.messageId && prev.hash === built.hash) {
-    return {
-      ok: true,
-      action: "unchanged",
-      channelId: setupsChannelId,
-      messageId: prev.messageId,
-      messagesScanned: rawMessages.length,
-      parsedLapsCount: parsedLaps.length,
-      tracks: built.tracks,
-      totalRecorded: built.totalRecorded,
-    };
+  if (!force) {
+    if (!foundNewRecords) {
+      return {
+        ok: true,
+        skipped: true,
+        action: "skipped",
+        reason: "no_new_records",
+        channelId: setupsChannelId,
+        messageId: prev?.messageId || null,
+        messagesScanned: rawMessages.length,
+        parsedLapsCount: parsedLaps.length,
+        tracks: built.tracks,
+        totalRecorded: built.totalRecorded,
+      };
+    }
+    const lastPubMs = Number(prev?.lastPublishedMs || 0);
+    if (lastPubMs && (nowMs - lastPubMs) < BOP_DAILY_COOLDOWN_MS) {
+      return {
+        ok: true,
+        skipped: true,
+        action: "skipped",
+        reason: "daily_cooldown",
+        nextAllowedInMin: Math.ceil((BOP_DAILY_COOLDOWN_MS - (nowMs - lastPubMs)) / 60_000),
+        channelId: setupsChannelId,
+        messageId: prev?.messageId || null,
+        tracks: built.tracks,
+        totalRecorded: built.totalRecorded,
+      };
+    }
   }
 
   if (dryRun) {
@@ -378,6 +430,7 @@ export async function syncBopLapsTable({ env = {}, api, store, weeklyData, weekN
       ok: true,
       dryRun: true,
       action: prev?.messageId ? "would_update" : "would_create",
+      foundNewRecords,
       channelId: setupsChannelId,
       messagesScanned: rawMessages.length,
       parsedLapsCount: parsedLaps.length,
@@ -391,9 +444,17 @@ export async function syncBopLapsTable({ env = {}, api, store, weeklyData, weekN
   if (prev && prev.channelId === setupsChannelId && prev.messageId) {
     const patchRes = await api("PATCH", `/channels/${setupsChannelId}/messages/${prev.messageId}`, built.payload);
     if (patchRes?.ok) {
-      const rec = { channelId: setupsChannelId, messageId: prev.messageId, hash: built.hash, weekNum: built.weekNum, updatedAt: new Date().toISOString() };
+      const rec = {
+        channelId: setupsChannelId,
+        messageId: prev.messageId,
+        hash: built.hash,
+        weekNum: built.weekNum,
+        recordsSnapshot: built.recordsSnapshot,
+        lastPublishedMs: nowMs,
+        updatedAt: new Date(nowMs).toISOString(),
+      };
       if (store) await store.put(storageKey, rec);
-      return { ok: true, action: "updated", status: patchRes.status, ...rec, messagesScanned: rawMessages.length, parsedLapsCount: parsedLaps.length, tracks: built.tracks, totalRecorded: built.totalRecorded };
+      return { ok: true, skipped: false, action: "updated", status: patchRes.status, ...rec, messagesScanned: rawMessages.length, parsedLapsCount: parsedLaps.length, tracks: built.tracks, totalRecorded: built.totalRecorded };
     }
   }
 
@@ -402,10 +463,19 @@ export async function syncBopLapsTable({ env = {}, api, store, weeklyData, weekN
     return { ok: false, action: "post_failed", status: postRes?.status || 0, channelId: setupsChannelId };
   }
   const messageId = String(postRes.data.id);
-  const rec = { channelId: setupsChannelId, messageId, hash: built.hash, weekNum: built.weekNum, updatedAt: new Date().toISOString() };
+  const rec = {
+    channelId: setupsChannelId,
+    messageId,
+    hash: built.hash,
+    weekNum: built.weekNum,
+    recordsSnapshot: built.recordsSnapshot,
+    lastPublishedMs: nowMs,
+    updatedAt: new Date(nowMs).toISOString(),
+  };
   if (store) await store.put(storageKey, rec);
   return {
     ok: true,
+    skipped: false,
     action: "created",
     status: postRes.status,
     ...rec,
@@ -417,16 +487,20 @@ export async function syncBopLapsTable({ env = {}, api, store, weeklyData, weekN
 }
 
 /**
- * Fast-path handler for `/bop-laps` (mobile & desktop, server & DM, < 5 ms, 0 D1).
+ * On-demand fast-path handler for `/bop-laps` (mobile & desktop, server & DM, < 5 ms, 0 D1).
+ * Automatically responds ephemerally (`flags: 68`) when invoked in `#general` to keep `#general` clean.
  */
 export function handleBopLapsInteraction(interaction, { weeklyData, cachedLaps = null, env = {} } = {}) {
   if (!interaction || interaction.type !== 2 || interaction?.data?.name !== "bop-laps") return null;
   const opts = Array.isArray(interaction.data?.options) ? interaction.data.options : [];
   const weekOpt = opts.find((o) => o.name === "semana" || o.name === "week");
   const trackOpt = opts.find((o) => o.name === "circuito" || o.name === "track");
+  const privOpt = opts.find((o) => o.name === "solo_para_mi" || o.name === "private");
 
   const weekNum = weekOpt ? Number(weekOpt.value) : null;
   const trackFilter = trackOpt ? String(trackOpt.value || "") : "";
+  const inGeneral = isGeneralChannel(interaction.channel_id, env);
+  const isPrivate = inGeneral || Boolean(privOpt && privOpt.value === true);
   const locale = String(interaction.locale || interaction.guild_locale || "es").toLowerCase();
   const lang = locale.startsWith("en") ? "en" : "es";
 
@@ -440,5 +514,6 @@ export function handleBopLapsInteraction(interaction, { weeklyData, cachedLaps =
     origin: env.PUBLIC_SITE_ORIGIN || "https://muntru.me",
     now: new Date(),
   });
+  if (isPrivate) built.payload.flags = 68;
   return { response: { type: 4, data: built.payload } };
 }
