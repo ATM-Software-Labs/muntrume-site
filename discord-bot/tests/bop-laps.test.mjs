@@ -31,40 +31,53 @@ test("bop-laps: GT3 brands are strictly sorted A -> Z and lap parser handles val
   assert.equal(parseLapTimeMs("no lap time here"), null);
 });
 
-test("bop-laps: parses real #laps entries, computes exact deltas & marks unrecorded brands pending (no invented times)", () => {
+test("bop-laps: parses real #laps entries, omits driver names, filters old weeks & marks unrecorded brands pending", () => {
   const sampleMsgs = [
     {
       id: "m1",
-      timestamp: "2026-12-13T18:00:00Z",
+      timestamp: "2026-12-16T18:00:00Z", // inside W01 active window
       author: { global_name: "Alberto" },
       content: "Watkins Glen International · Lamborghini Temerario GT3 · 1:43.850 _Q",
     },
     {
       id: "m2",
-      timestamp: "2026-12-13T19:00:00Z",
+      timestamp: "2026-12-17T19:00:00Z", // inside W01 active window
       author: { global_name: "Carlos" },
       embeds: [{ title: "Garage 61 Lap", description: "Porsche 911 GT3 R (992) at Watkins Glen - 1:44.100 _R" }],
+    },
+    {
+      id: "m_old",
+      timestamp: "2026-10-01T12:00:00Z", // old season lap -> must be filtered out!
+      author: { global_name: "OldDriver" },
+      content: "Watkins Glen International · BMW M4 GT3 EVO · 1:42.000 _Q",
     },
   ];
 
   const parsed = parseLapsFromMessages(sampleMsgs);
-  assert.equal(parsed.length, 2);
+  assert.equal(parsed.length, 3);
+  // Strictly anonymous: no driver field stored
+  assert.equal("driver" in parsed[0], false);
 
   const icons = resolveBrandIcons([{ id: "777", name: "porsche" }]);
   assert.equal(icons["Porsche"], "<:porsche:777>");
   assert.equal(icons["BMW"], "`[BMW]`");
 
-  const table = buildTrackBopTable("Watkins Glen International", parsed, icons);
-  assert.equal(table.recordedBrandsCount, 2);
+  const weekWindow = { minMs: Date.parse("2026-12-11T00:00:00Z"), maxMs: Date.parse("2026-12-22T00:00:00Z") };
+  const table = buildTrackBopTable("Watkins Glen International", parsed, icons, weekWindow);
+  assert.equal(table.recordedBrandsCount, 2); // old BMW lap excluded!
   assert.equal(table.fastestFormatted, "1:43.850");
 
   const lamboRow = table.rows.find((r) => r.brand === "Lamborghini");
   const porscheRow = table.rows.find((r) => r.brand === "Porsche");
-  const acuraRow = table.rows.find((r) => r.brand === "Acura");
+  const bmwRow = table.rows.find((r) => r.brand === "BMW");
   assert.equal(lamboRow.deltaFormatted, "REF");
   assert.equal(porscheRow.deltaFormatted, "+0.250s");
-  assert.equal(acuraRow.hasLap, false);
-  assert.match(acuraRow.line, /Sin registro/);
+  assert.equal(bmwRow.hasLap, false);
+  assert.match(bmwRow.line, /Sin registro semanal/);
+
+  // Zero driver names or mentions anywhere in rendered lines or payload
+  const allRendered = table.rows.map((r) => r.line).join("\n");
+  assert.doesNotMatch(allRendered, /Alberto|Carlos|OldDriver|<@\d+>/i);
 });
 
 test("bop-laps: syncs editable message in #setups (0 D1, in-place PATCH) & /bop-laps works fast", async () => {

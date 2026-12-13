@@ -127,17 +127,16 @@ export function parseLapsFromMessages(messages = []) {
       else variant = "_R";
     }
 
-    const driver = String(msg?.author?.global_name || msg?.author?.username || "Piloto").slice(0, 24);
-    const date = msg?.timestamp ? String(msg.timestamp).slice(0, 10) : "";
+    const timestampMs = msg?.timestamp ? Date.parse(String(msg.timestamp)) : null;
 
+    // Strictly anonymous: never store or expose driver names, tags, or mentions.
     records.push({
       brand: brandObj.brand,
       model: brandObj.model,
       lapMs,
       lapFormatted: formatLapTimeMs(lapMs),
-      driver,
-      date,
       variant,
+      timestampMs: Number.isFinite(timestampMs) ? timestampMs : null,
       rawLower: raw.toLowerCase(),
       messageId: String(msg?.id || ""),
     });
@@ -163,11 +162,18 @@ export function resolveBrandIcons(guildEmojis = []) {
 }
 
 /**
- * Builds A -> Z BoP table rows for a specific circuit from parsed real laps.
+ * Builds A -> Z BoP table rows for a specific circuit from parsed real laps within the active week window.
+ * Strictly omits all driver names, tags, or mentions.
  */
-export function buildTrackBopTable(trackName, parsedLaps = [], brandIcons = {}) {
+export function buildTrackBopTable(trackName, parsedLaps = [], brandIcons = {}, weekWindow = null) {
   const aliases = trackAliases(trackName);
-  const matchingLaps = parsedLaps.filter((lap) => aliases.some((a) => lap.rawLower.includes(a)));
+  const matchingLaps = parsedLaps.filter((lap) => {
+    if (!aliases.some((a) => lap.rawLower.includes(a))) return false;
+    if (weekWindow && Number.isFinite(lap.timestampMs)) {
+      if (lap.timestampMs < weekWindow.minMs || lap.timestampMs >= weekWindow.maxMs) return false;
+    }
+    return true;
+  });
 
   const bestByBrand = new Map();
   for (const lap of matchingLaps) {
@@ -193,11 +199,11 @@ export function buildTrackBopTable(trackName, parsedLaps = [], brandIcons = {}) 
         hasLap: false,
         lapFormatted: null,
         deltaFormatted: null,
-        line: `${icon} **${b.brand}** · Sin registro en #laps (pendiente)`,
+        line: `${icon} **${b.brand}** · Sin registro semanal (pendiente)`,
       };
     }
     const deltaMs = best.lapMs - fastestMs;
-    const meta = [best.variant, best.driver, best.date].filter(Boolean).join(" · ");
+    const variantTag = best.variant ? ` · \`${best.variant}\`` : "";
     return {
       brand: b.brand,
       model: b.model,
@@ -206,10 +212,8 @@ export function buildTrackBopTable(trackName, parsedLaps = [], brandIcons = {}) 
       lapMs: best.lapMs,
       lapFormatted: best.lapFormatted,
       deltaFormatted: formatDeltaMs(deltaMs),
-      driver: best.driver,
       variant: best.variant,
-      date: best.date,
-      line: `${icon} **${b.brand}** · \`${best.lapFormatted}\` (${formatDeltaMs(deltaMs)})${meta ? ` — ${meta}` : ""}`,
+      line: `${icon} **${b.brand}** · \`${best.lapFormatted}\` (${formatDeltaMs(deltaMs)})${variantTag}`,
     };
   });
 
@@ -251,7 +255,13 @@ export function buildBopLapsPayload({
     tracks = (w?.tracks || []).slice(0, 2);
   }
 
-  const tables = tracks.map((t) => buildTrackBopTable(t, parsedLaps, brandIcons));
+  const weekStartMs = Date.parse(`${w?.startDate || weeklyData?.seasonStart || "2026-12-15"}T00:00:00Z`);
+  // Allow pre-week practice up to 4 days before W01 launch; strictly exclude older weeks/seasons
+  const weekWindow = Number.isFinite(weekStartMs)
+    ? { minMs: activeWeek === 1 ? weekStartMs - 4 * 86_400_000 : weekStartMs, maxMs: weekStartMs + 7 * 86_400_000 }
+    : null;
+
+  const tables = tracks.map((t) => buildTrackBopTable(t, parsedLaps, brandIcons, weekWindow));
   const totalRecorded = tables.reduce((acc, tb) => acc + tb.recordedBrandsCount, 0);
 
   const fields = tables.map((tb) => ({
@@ -290,8 +300,8 @@ export function buildBopLapsPayload({
         {
           title,
           description: isEn
-            ? "11 GT3 brands sorted alphabetically (A -> Z) using verified `#laps` / Garage 61 records. Zero fabricated times."
-            : "11 marcas GT3 ordenadas alfabéticamente (A -> Z) con tiempos reales de `#laps` / Garage 61. Cero tiempos inventados.",
+            ? "11 GT3 brands sorted alphabetically (A -> Z) showing best active-week time & delta only (anonymous, zero driver names, zero fabricated times)."
+            : "11 marcas GT3 ordenadas alfabéticamente (A -> Z) con mejor tiempo de la semana activa y delta frente a referencia (anónimo, sin nombres de piloto ni tiempos inventados).",
           color: 0x22C55E,
           fields,
           footer: { text: `Muntru Bot · BoP Laps 2027 S1 ${weekCode} · A–Z` },

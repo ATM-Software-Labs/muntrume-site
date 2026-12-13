@@ -41,7 +41,7 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "26";
+export const CODE_REV = "27";
 
 export class GatewayBot extends DurableObject {
   constructor(ctx, env) {
@@ -699,6 +699,11 @@ export class GatewayBot extends DurableObject {
           }
           const out = await (await this.getSorter()).handleMessage(m.d);
           if (out === "forwarded" || out === "failed" || out === "dry" || out === "rate_limited") log({ msg: "autosort", out });
+          // Incremental BoP table refresh when a new lap is posted in #laps (0 D1, in-place PATCH in #setups)
+          const lapsChId = String(env.AUTOSORT?.targets?.laps || env.DISCORD_CH_TELEMETRY || "1302272941643272243");
+          if (String(m.d.channel_id) === lapsChId) {
+            this.syncBopLaps({ dryRun: false }).catch((e) => log({ msg: "bop_laps_incremental_err", error: String(e && e.message).slice(0, 120) }));
+          }
           if (!inGeneral && env.DISCORD_ENGAGE_ENABLED !== "0") {
             const eng = await this.getEngagement();
             if (eng && m.d.guild_id) await eng.onMemberMessage(m.d, selfId);
