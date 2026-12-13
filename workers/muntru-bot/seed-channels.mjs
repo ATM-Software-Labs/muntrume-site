@@ -12,7 +12,7 @@ export const SEED_CHANNEL_DEFAULTS = [
     key: "general",
     channelId: "1188239583478022167",
     message: (site, bot) =>
-      `**Radio check, paddock.** Muntru Bot está operativo en servidor y DM: \`/consejo\` para cortes reales de boxes, \`/preguntar\` con Muntrume AI (<https://ai.muntru.me>) y \`/canales\` para ubicarte. Sin previews gigantes · <${bot}>`,
+      `Muntru Bot operativo para 2027 Season 1 (IMSA, GT Sprint y NEC en W13): \`/semana\` para briefing, \`/condiciones\` para clima/pista, \`/novedades-setups\` para variantes \`_Q/_R/_END/_W\` en Garage 61 y \`/radar\` para novedades · <${bot}>`,
   },
   {
     key: "setups",

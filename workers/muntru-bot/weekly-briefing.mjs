@@ -9,6 +9,8 @@
  * - Never starts messages with an emoji; wraps bare URLs in <...> to avoid giant Discord previews.
  */
 
+import { isAutomatedPostBlocked, CHANNEL_ROUTES } from "./channel-policy.mjs";
+
 const OVAL_RE = /\b(oval|nascar|dirt|short track|super speedway|superspeedway|speedway\s*-\s*oval|indy oval|legends|draft master|stock car|late model|modified|sprint car|midget|street stock|arca)\b/i;
 const EXCLUDED_SERIES_RE = /\b(fixed|regional[\s-]*tour|oval|nascar|dirt)\b/i;
 const EXTERNAL_BRAND_RE = /\b(hymo|vrs|cda|coach\s*dave|grid\s*and\s*go|p1doks|majors\s*garage|apex\s*racing\s*academy)\b/i;
@@ -249,10 +251,12 @@ export async function maybeSendWeeklyBriefing({
 
   const channelId = String(
     env.WEEKLY_BRIEFING_CHANNEL_ID ||
-    env.DISCORD_CH_FIXED_SETUPS ||
-    env.AUTOSORT?.targets?.setups ||
-    "1218987338600939590"
+    env.DISCORD_CH_ENDURANCE_STINTS ||
+    CHANNEL_ROUTES.series
   ).trim();
+  if (isAutomatedPostBlocked(channelId, env)) {
+    return { ok: true, skipped: true, reason: "blocked_in_general", weekNum: targetWeek, channelId };
+  }
 
   const built = buildWeeklyBriefingPayload({
     data,

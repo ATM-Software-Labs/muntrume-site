@@ -14,6 +14,8 @@
  * - Never starts messages or titles with an emoji; wraps bare URLs in <...>.
  */
 
+import { isAutomatedPostBlocked, CHANNEL_ROUTES } from "./channel-policy.mjs";
+
 export const RADAR_INTERVAL_MS = 6 * 60 * 60 * 1000; // 6 hours
 
 const RELEVANT_RE = /\b(gt3|gt\s*sprint|imsa|nec|n[uü]rburgring|endurance|bop|tire|tyre|neum[aá]tico|physics|f[ií]sica|patch|hotfix|release\s*notes|2027\s*season\s*1|2027\s*s1|27s1|gtp|lmp2|temerario|paul\s*ricard|watkins\s*glen|monza|daytona|sebring|le\s*mans|career\s*mode|touring\s*car)\b/i;
@@ -274,8 +276,11 @@ export async function runRadarCycle({
     env.RADAR_CHANNEL_ID ||
     env.AUTOSORT?.targets?.races ||
     env.DISCORD_CH_ENDURANCE_STINTS ||
-    "1374758830977712148"
+    CHANNEL_ROUTES.series
   ).trim();
+  if (isAutomatedPostBlocked(digestChannelId, env)) {
+    return { ok: true, skipped: true, reason: "blocked_in_general", digestChannelId };
+  }
 
   const batch = unseen.slice(0, 5);
   const topItem = batch[0];

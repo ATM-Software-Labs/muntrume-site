@@ -27,6 +27,7 @@ import { auditGuildRoles, consolidateGuildRoles } from "./roles-manager.mjs";
 import { applyProgressiveAccess, handleSelfRoleInteraction } from "./progressive-access.mjs";
 import { handleCondicionesInteraction } from "./event-conditions.mjs";
 import eventConditionsData from "virtual:event-conditions-data";
+import { isGeneralChannel, canReplyToGeneralMention, sanitizeBotText, CHANNEL_ROUTES } from "./channel-policy.mjs";
 
 const GATEWAY = "https://gateway.discord.gg/?v=10&encoding=json";
 // GUILDS + GUILD_MEMBERS (optional) + GUILD_MESSAGES + DIRECT_MESSAGES + MESSAGE_CONTENT.
@@ -38,12 +39,13 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "23";
+export const CODE_REV = "24";
 
 export class GatewayBot extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.sorter = null; this.assistant = null; this.idleWatcher = null; this.engagement = null; this.digest = null; this.aiLoop = null;
+    this.lastGeneralMentionReplyMs = 0;
     this.intents = env.DISCORD_ENGAGE_ENABLED === "1" ? INTENTS_WITH_MEMBERS : INTENTS_FULL;
     this.ws = null; this.seq = null; this.botId = env.DISCORD_APPLICATION_ID || null;
     this.acked = true; this.interval = 41250; this.ready = false; this.connecting = null;
@@ -405,14 +407,14 @@ export class GatewayBot extends DurableObject {
     // 3g) Apply progressive channel access & pinned role selector (backup overwrites first, 0 D1)
     const progressiveAccess = await this.applyProgressiveAccess({ dryRun: false });
 
-    // 4) Post one real verification & channel-utility summary message to #bot-log
+    // 4) Post one single verification message strictly to #bot-log (NEVER #general)
     const nowIso = new Date().toISOString();
     const testContent = [
-      `Auditoría Radar, setups 2027 S1 y canales (${nowIso})`,
-      `• Comandos sincronizados: ${guildReg?.ok ? allCmds.length : 0} servidor (HTTP ${guildReg?.status || 0}) · ${globalReg?.ok ? globalCmds.length : 0} globales DM/servidor (HTTP ${globalReg?.status || 0})`,
-      `• Radar 2027 S1: ${radar.skipped ? radar.reason : `${radar.newCount} novedades · #race-forum HTTP ${radar.raceForumStatus || 0} · digest HTTP ${radar.digestStatus || 0}`}`,
-      `• Briefing semanal: ${weeklyBriefing.skipped ? "ya publicado" : `HTTP ${weeklyBriefing.status || 0}`} · Setups (#${setupsUpdate.fingerprint}): ${setupsUpdate.skipped ? "sin cambios" : `HTTP ${setupsUpdate.status || 0}`}`,
-      `• Persistencia: JSON en Durable Object (0 D1) · <https://bot.muntru.me>`,
+      `Verificación de política de silencio en #general y enrutado por canal (${nowIso})`,
+      `• #general (<#${CHANNEL_ROUTES.general}>): avisos automáticos bloqueados (idle=OFF, engage=OFF); solo @mención explícita con cooldown de 120 s o comandos públicos`,
+      `• Enrutado activo (0 D1): logs/pruebas -> <#${CHANNEL_ROUTES.logs}> · setups/Garage 61 -> <#${CHANNEL_ROUTES.setups}> · briefing/condiciones -> <#${CHANNEL_ROUTES.series}> · radar noticias -> <#${CHANNEL_ROUTES.raceForum}> + <#${CHANNEL_ROUTES.series}>`,
+      `• Redacción con datos reales: sin relleno genérico, citando 2027 Season 1 (IMSA, GT Sprint, NEC W13), circuitos y variantes _Q/_R/_END/_W`,
+      `• Comandos sincronizados: ${guildReg?.ok ? allCmds.length : 0} servidor (HTTP ${guildReg?.status || 0}) · ${globalReg?.ok ? globalCmds.length : 0} globales (HTTP ${globalReg?.status || 0}) · <https://bot.muntru.me>`,
     ].join("\n");
     const pingRes = await this.api("POST", `/channels/${botLogId}/messages`, {
       content: stripLeadingEmoji(testContent),
@@ -623,23 +625,31 @@ export class GatewayBot extends DurableObject {
         } else if (m.t === "MESSAGE_CREATE") {
           await (await this.getDigest()).recordMessage(m.d);
           (await this.getAiLoop()).recordDiscordMessage(m.d);
+          const env = await this.mergedEnv();
           const selfId = this.botId || this.env.DISCORD_APPLICATION_ID || null;
           const isDm = !m.d.guild_id;
           const isMention = Boolean(selfId && (m.d.mentions || []).some((u) => String(u.id) === String(selfId)));
+          const inGeneral = isGeneralChannel(m.d.channel_id, env);
           if ((isDm || isMention) && selfId) {
+            if (inGeneral && !canReplyToGeneralMention(this.lastGeneralMentionReplyMs, Date.now(), Number(env.GENERAL_MENTION_COOLDOWN_MS || 120000))) {
+              break; // Respect strict anti-spam cooldown in #general
+            }
             const reply = await (await this.getAssistant()).handleMessage(m.d, selfId);
             if (reply) {
               if (typeof reply.content === "string") {
-                reply.content = reply.content.replace(/^(?:[\p{Extended_Pictographic}\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u2705\u26A0\u2713\u2714\u2717][\uFE0E\uFE0F\u200D]*\s*)+/gu, "").trimStart();
+                reply.content = sanitizeBotText(reply.content);
               }
+              if (inGeneral) this.lastGeneralMentionReplyMs = Date.now();
               await this.api("POST", "/channels/" + m.d.channel_id + "/messages", reply);
               break;
             }
           }
           const out = await (await this.getSorter()).handleMessage(m.d);
           if (out === "forwarded" || out === "failed" || out === "dry" || out === "rate_limited") log({ msg: "autosort", out });
-          const eng = await this.getEngagement();
-          if (eng && m.d.guild_id) await eng.onMemberMessage(m.d, selfId);
+          if (!inGeneral && env.DISCORD_ENGAGE_ENABLED !== "0") {
+            const eng = await this.getEngagement();
+            if (eng && m.d.guild_id) await eng.onMemberMessage(m.d, selfId);
+          }
         }
         break;
       }
@@ -667,10 +677,13 @@ export class GatewayBot extends DurableObject {
     this.send(1, this.seq);
     await this.ctx.storage.put({ seq: this.seq, lastAck: new Date().toISOString() });
     try {
-      const idle = await this.getIdleWatcher();
-      if (idle && Date.now() - this.lastIdleTick >= idle.pollMs) {
-        this.lastIdleTick = Date.now();
-        await idle.tick();
+      const env = await this.mergedEnv();
+      if (env.DISCORD_IDLE_ENABLED !== "0") {
+        const idle = await this.getIdleWatcher();
+        if (idle && Date.now() - this.lastIdleTick >= idle.pollMs) {
+          this.lastIdleTick = Date.now();
+          await idle.tick();
+        }
       }
       await (await this.getDigest()).maybeSendDaily();
       await this.sendWeeklyBriefing({ dryRun: false });

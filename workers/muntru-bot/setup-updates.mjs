@@ -9,6 +9,8 @@
  * Never starts messages with an emoji; wraps URLs in <...>; zero external/competitor brands.
  */
 
+import { isAutomatedPostBlocked, CHANNEL_ROUTES } from "./channel-policy.mjs";
+
 const VARIANTS = ["_Q", "_R", "_END", "_W"];
 
 function fnv1a(str) {
@@ -220,8 +222,11 @@ export async function maybeNotifySetupsUpdate({
     env.SETUPS_UPDATES_CHANNEL_ID ||
     env.DISCORD_CH_FIXED_SETUPS ||
     env.AUTOSORT?.targets?.setups ||
-    "1218987338600939590"
+    CHANNEL_ROUTES.setups
   ).trim();
+  if (isAutomatedPostBlocked(channelId, env)) {
+    return { ok: true, skipped: true, reason: "blocked_in_general", fingerprint: snapshot.fingerprint, channelId };
+  }
 
   const payload = buildSetupsUpdatePayload({
     snapshot,

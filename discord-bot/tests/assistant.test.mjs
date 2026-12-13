@@ -306,7 +306,7 @@ test("/pregunta without AI: local FAQ + site pages + llms.txt search", async () 
   const r2 = await run(a, cmd("pregunta", [{ name: "texto", value: "stint calculator" }], { locale: "en-US" }));
   assert.match(textOf(r2.payload), /endurance/i);
   const none = await run(a, cmd("pregunta", [{ name: "texto", value: "zzzz qqqq" }]));
-  assert.match(textOf(none.payload), /No encuentro/);
+  assert.match(textOf(none.payload), /No tengo dato confirmado/);
 });
 
 function aiEnv(extra = {}) { return { ASSISTANT_AI_BASE_URL: "https://ai.example.test/v1/", ASSISTANT_AI_API_KEY: "test-key", ASSISTANT_AI_MODEL: "test-model", ...extra }; }

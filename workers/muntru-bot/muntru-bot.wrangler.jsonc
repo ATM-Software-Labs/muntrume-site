@@ -38,25 +38,32 @@
     "GATEWAY_ENABLED": "1",
     "AUTO_SORT": "1",
     "DRY_RUN": "0",
-    "AUTOSORT_REV": "6", // bump to push AUTO_SORT / DRY_RUN / AUTOSORT / IDLE / ENGAGE / DIGEST / AI_LOOP to the running Gateway
-    // Inactivity watcher (anti-loop, 0 D1 reads): nudges quiet channels when last message is human and older than 4 h
-    "DISCORD_IDLE_ENABLED": "1",
-    "DISCORD_IDLE_CHANNELS": "1188239583478022167:general,1218987338600939590:setups,1374758830977712148:races,1581462692743356499:help,1310645521664311328:clips",
+    "AUTOSORT_REV": "7", // bump to push AUTO_SORT / DRY_RUN / AUTOSORT / IDLE / ENGAGE / DIGEST / AI_LOOP / POLICY to the running Gateway
+    // Strict #general silence policy & explicit channel routing (0 D1 reads)
+    "GENERAL_CHANNEL_ID": "1188239583478022167",
+    "GENERAL_SILENCE_POLICY": "strict",
+    "GENERAL_MENTION_COOLDOWN_MS": "120000",
+    "WEEKLY_BRIEFING_CHANNEL_ID": "1374758830977712148",
+    "SETUPS_UPDATES_CHANNEL_ID": "1218987338600939590",
+    "RADAR_CHANNEL_ID": "1374758830977712148",
+    // Inactivity watcher disabled to prevent automated filler noise in #general or pilot channels (0 D1 reads)
+    "DISCORD_IDLE_ENABLED": "0",
+    "DISCORD_IDLE_CHANNELS": "",
     "DISCORD_IDLE_AFTER_MINUTES": "240",
     "DISCORD_IDLE_COOLDOWN_MINUTES": "720",
     "DISCORD_IDLE_POLL_MINUTES": "15",
     "DISCORD_IDLE_LANG": "auto",
-    "DISCORD_IDLE_DRY_RUN": "0",
-    // Member engagement (0 D1 reads): greets new joins (DM + channel fallback) and active members with strict cooldowns
-    "DISCORD_ENGAGE_ENABLED": "1",
+    "DISCORD_IDLE_DRY_RUN": "1",
+    // Member engagement disabled in #general to prevent interrupting pilot conversations (0 D1 reads)
+    "DISCORD_ENGAGE_ENABLED": "0",
     "DISCORD_ENGAGE_WELCOME_DM": "1",
-    "DISCORD_ENGAGE_FALLBACK_CHANNEL_ID": "1188239583478022167",
-    "DISCORD_ENGAGE_ACTIVE_CHANNELS": "1188239583478022167,1218987338600939590,1374758830977712148",
+    "DISCORD_ENGAGE_FALLBACK_CHANNEL_ID": "",
+    "DISCORD_ENGAGE_ACTIVE_CHANNELS": "",
     "DISCORD_ENGAGE_USER_COOLDOWN_MINUTES": "1440",
     "DISCORD_ENGAGE_CHANNEL_COOLDOWN_MINUTES": "180",
     "DISCORD_ENGAGE_ACTIVE_MIN_MESSAGES": "3",
     "DISCORD_ENGAGE_LANG": "auto",
-    "DISCORD_ENGAGE_DRY_RUN": "0",
+    "DISCORD_ENGAGE_DRY_RUN": "1",
     // Recommended channel IDs for /canales (/channels) — public channel IDs only, 0 D1 reads
     "DISCORD_CH_PADDOCK_GENERAL": "1188239583478022167",
     "DISCORD_CH_FIXED_SETUPS": "1218987338600939590",
