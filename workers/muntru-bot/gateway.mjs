@@ -20,6 +20,8 @@ import { maybeSendWeeklyBriefing, handleSemanaBriefingInteraction } from "./week
 import weeklyBriefingData from "virtual:weekly-briefing-data";
 import { maybeNotifySetupsUpdate, handleNovedadesSetupsInteraction } from "./setup-updates.mjs";
 import setupsUpdatesSnapshot from "virtual:setups-updates-snapshot";
+import { runRadarCycle, handleRadarInteraction } from "./radar.mjs";
+import raceForumFeed from "virtual:race-forum-feed";
 
 const GATEWAY = "https://gateway.discord.gg/?v=10&encoding=json";
 // GUILDS + GUILD_MEMBERS (optional) + GUILD_MESSAGES + DIRECT_MESSAGES + MESSAGE_CONTENT.
@@ -31,7 +33,7 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "17";
+export const CODE_REV = "18";
 
 export class GatewayBot extends DurableObject {
   constructor(ctx, env) {
@@ -254,6 +256,18 @@ export class GatewayBot extends DurableObject {
       now: new Date(),
     });
   }
+  async runRadar(opts = {}) {
+    const env = await this.mergedEnv();
+    return runRadarCycle({
+      env,
+      api: (method, route, body) => this.api(method, route, body),
+      store: { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) },
+      fallbackFeed: raceForumFeed,
+      force: Boolean(opts.force),
+      dryRun: Boolean(opts.dryRun),
+      now: new Date(),
+    });
+  }
   async runBootVerifyOnce() {
     const prev = await this.ctx.storage.get("boot_verified_rev");
     if (prev && prev.rev === CODE_REV) return prev;
@@ -321,13 +335,16 @@ export class GatewayBot extends DurableObject {
     // 3c) Detect Garage 61 setup report changes and notify `#setups` if new variants/updates exist (0 D1)
     const setupsUpdate = await this.checkSetupsUpdates({ dryRun: false });
 
+    // 3d) Run initial Radar cycle (deduped by URL/ID in DO JSON storage, 0 D1)
+    const radar = await this.runRadar({ dryRun: false });
+
     // 4) Post one real verification & channel-utility summary message to #bot-log
     const nowIso = new Date().toISOString();
     const testContent = [
-      `Auditoría semanal 2027 S1 y estado de canales (${nowIso})`,
+      `Auditoría Radar, setups 2027 S1 y canales (${nowIso})`,
       `• Comandos sincronizados: ${guildReg?.ok ? allCmds.length : 0} servidor (HTTP ${guildReg?.status || 0}) · ${globalReg?.ok ? globalCmds.length : 0} globales DM/servidor (HTTP ${globalReg?.status || 0})`,
-      `• Briefing semanal 2027 S1 (Semana ${weeklyBriefing.weekNum}): ${weeklyBriefing.skipped ? "ya publicado" : `HTTP ${weeklyBriefing.status || 0}`} en <#${weeklyBriefing.channelId || "1218987338600939590"}>`,
-      `• Novedades de setups (#${setupsUpdate.fingerprint}): ${setupsUpdate.skipped ? "sin cambios" : `HTTP ${setupsUpdate.status || 0}`} en <#${setupsUpdate.channelId || "1218987338600939590"}>`,
+      `• Radar 2027 S1: ${radar.skipped ? radar.reason : `${radar.newCount} novedades · #race-forum HTTP ${radar.raceForumStatus || 0} · digest HTTP ${radar.digestStatus || 0}`}`,
+      `• Briefing semanal: ${weeklyBriefing.skipped ? "ya publicado" : `HTTP ${weeklyBriefing.status || 0}`} · Setups (#${setupsUpdate.fingerprint}): ${setupsUpdate.skipped ? "sin cambios" : `HTTP ${setupsUpdate.status || 0}`}`,
       `• Persistencia: JSON en Durable Object (0 D1) · <https://bot.muntru.me>`,
     ].join("\n");
     const pingRes = await this.api("POST", `/channels/${botLogId}/messages`, {
@@ -363,6 +380,16 @@ export class GatewayBot extends DurableObject {
         status: setupsUpdate.status || 0,
         channelId: setupsUpdate.channelId || null,
         messageId: setupsUpdate.messageId || null,
+      },
+      radar: {
+        skipped: Boolean(radar.skipped),
+        reason: radar.reason || null,
+        newCount: radar.newCount || 0,
+        raceForumStatus: radar.raceForumStatus || 0,
+        forumThreadId: radar.forumThreadId || null,
+        digestStatus: radar.digestStatus || 0,
+        digestChannelId: radar.digestChannelId || null,
+        digestMessageId: radar.digestMessageId || null,
       },
       embedsPosted: sweep.embedsPosted,
       testMsgStatus: pingRes?.status || 0,
@@ -476,7 +503,7 @@ export class GatewayBot extends DurableObject {
           }
           try {
             const own = handleAutosortInteraction(interaction, { stub: this, env });
-            const briefingOut = own ? null : (handleSemanaBriefingInteraction(interaction, weeklyBriefingData, env) || handleNovedadesSetupsInteraction(interaction, setupsUpdatesSnapshot, env));
+            const briefingOut = own ? null : (handleSemanaBriefingInteraction(interaction, weeklyBriefingData, env) || handleNovedadesSetupsInteraction(interaction, setupsUpdatesSnapshot, env) || handleRadarInteraction(interaction, raceForumFeed, env));
             const out = own || briefingOut || await handleDiscordInteraction(interaction, env, (method, route, body, reason) => this.api(method, route, body, reason), await this.getAssistant());
             const resp = out && out.response ? out.response : { type: 4, data: { flags: 64, content: "…" } };
             if (resp && resp.data && typeof resp.data.content === "string") {
@@ -550,6 +577,7 @@ export class GatewayBot extends DurableObject {
       }
       await (await this.getDigest()).maybeSendDaily();
       await this.sendWeeklyBriefing({ dryRun: false });
+      await this.runRadar({ dryRun: false });
       await (await this.getAiLoop()).flush();
     } catch (e) {
       log({ msg: "idle_tick_error", error: String(e && e.message).slice(0, 120) });

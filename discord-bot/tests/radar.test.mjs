@@ -1,0 +1,91 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  isRadarRelevant,
+  normalizeItemKey,
+  runRadarCycle,
+  handleRadarInteraction,
+} from "../../workers/muntru-bot/radar.mjs";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+const feedJson = JSON.parse(fs.readFileSync(path.join(ROOT, "public", "data", "race-forum-feed.json"), "utf8"));
+
+test("radar: filters strictly to GT3/IMSA/NEC/BoP/2027 S1 road and rejects ovals, fixed, regional-tour & external brands", () => {
+  assert.equal(isRadarRelevant({ title: "IMSA 2027 Season 1 GT3 BoP tire patch", summary: "Watkins Glen & Monza" }), true);
+  assert.equal(isRadarRelevant({ title: "NEC Nürburgring Endurance 2027 S1", summary: "GT3 & Porsche Cup" }), true);
+  assert.equal(isRadarRelevant({ title: "NASCAR Cup Series Oval Update", summary: "Talladega superspeedway" }), false);
+  assert.equal(isRadarRelevant({ title: "GT3 Challenge Fixed Series 2027 S1", summary: "Fixed setup" }), false);
+  assert.equal(isRadarRelevant({ title: "GT3 Regional Tour Europe", summary: "Regional standings" }), false);
+  assert.equal(isRadarRelevant({ title: "HYMO GT3 Setup Pack", summary: "External brand" }), false);
+});
+
+test("radar: deduplicates by URL/ID in JSON storage (0 D1), opens #race-forum thread & posts digest with link", async () => {
+  const mem = new Map();
+  const store = { get: async (k) => mem.get(k), put: async (k, v) => mem.set(k, v) };
+  const calls = [];
+  const api = async (method, route, body) => {
+    calls.push({ method, route, body });
+    if (method === "GET" && route.includes("/channels/1351882142078079017")) {
+      return { ok: true, status: 200, data: { id: "1351882142078079017", type: 15, available_tags: [{ id: "tag_1" }] } };
+    }
+    if (method === "POST" && route.includes("/threads")) {
+      return { ok: true, status: 201, data: { id: "thread_999" } };
+    }
+    return { ok: true, status: 200, data: { id: "digest_888" } };
+  };
+
+  const first = await runRadarCycle({
+    env: {},
+    api,
+    store,
+    fallbackFeed: feedJson,
+    fetchImpl: null,
+    now: new Date("2026-12-13T21:00:00Z"),
+  });
+  assert.equal(first.ok, true);
+  assert.equal(first.skipped, false);
+  assert.equal(first.raceForumStatus, 201);
+  assert.equal(first.forumThreadId, "thread_999");
+  assert.equal(first.digestStatus, 200);
+
+  const digestCall = calls.find((c) => c.method === "POST" && c.route.endsWith("/messages"));
+  assert.ok(digestCall);
+  assert.match(digestCall.body.content, /^[A-Za-z0-9]/);
+  assert.match(digestCall.body.embeds[0].title, /^[A-Za-z0-9]/);
+  assert.match(JSON.stringify(digestCall.body), /discord\.com\/channels\/1188239582865661992\/thread_999/);
+  assert.doesNotMatch(JSON.stringify(digestCall.body), /\bhymo\b/i);
+
+  // Cooldown prevents immediate re-run
+  const cooldown = await runRadarCycle({
+    env: {},
+    api,
+    store,
+    fallbackFeed: feedJson,
+    fetchImpl: null,
+    now: new Date("2026-12-13T22:00:00Z"),
+  });
+  assert.equal(cooldown.skipped, true);
+  assert.equal(cooldown.reason, "cooldown");
+
+  // Dedupe key normalization is case/trailing-slash invariant
+  assert.equal(normalizeItemKey({ url: "https://muntru.me/bop/" }), normalizeItemKey({ url: "HTTPS://MUNTRU.ME/bop" }));
+});
+
+test("radar: /radar slash command responds instantly (public & ephemeral) with source filter", () => {
+  const pub = handleRadarInteraction({ type: 2, locale: "es-ES", data: { name: "radar", options: [] } }, feedJson);
+  assert.equal(pub.response.type, 4);
+  assert.equal(pub.response.data.flags, 4);
+  assert.equal(pub.response.data.embeds.length, 1);
+
+  const priv = handleRadarInteraction({
+    type: 2,
+    locale: "en-US",
+    data: { name: "radar", options: [{ name: "fuente", value: "bop" }, { name: "solo_para_mi", value: true }] },
+  }, feedJson);
+  assert.equal(priv.response.type, 4);
+  assert.equal(priv.response.data.flags, 68);
+  assert.match(priv.response.data.embeds[0].title, /Simracing Radar/);
+});
