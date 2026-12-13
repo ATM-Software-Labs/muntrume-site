@@ -14,6 +14,7 @@
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
   "preview_urls": false,
+  "routes": [{ "pattern": "bot.muntru.me", "custom_domain": true }],
   "triggers": { "crons": [] }, // Free plan: cron slots are full; the Gateway DO keeps itself alive with alarms
   "durable_objects": { "bindings": [{ "name": "GATEWAY", "class_name": "GatewayBot" }] },
   "migrations": [
@@ -31,7 +32,7 @@
     "GATEWAY_ENABLED": "1",
     "AUTO_SORT": "1",
     "DRY_RUN": "0",
-    "AUTOSORT_REV": "3", // bump to push AUTO_SORT / DRY_RUN / AUTOSORT / IDLE / ENGAGE to the running Gateway
+    "AUTOSORT_REV": "4", // bump to push AUTO_SORT / DRY_RUN / AUTOSORT / IDLE / ENGAGE to the running Gateway
     // Inactivity watcher (anti-loop, 0 D1 reads): nudges quiet channels when last message is human and older than 4 h
     "DISCORD_IDLE_ENABLED": "1",
     "DISCORD_IDLE_CHANNELS": "1188239583478022167:general,1218987338600939590:setups,1374758830977712148:races,1581462692743356499:help,1310645521664311328:clips",

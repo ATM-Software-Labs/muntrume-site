@@ -20,7 +20,7 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "3";
+export const CODE_REV = "5";
 
 export class GatewayBot extends DurableObject {
   constructor(ctx, env) {
@@ -49,7 +49,12 @@ export class GatewayBot extends DurableObject {
   }
   /** Called by the Worker with its current vars: deploys reach this long-lived object this way (a plain deploy does not restart it). */
   async configure(conf) {
-    if (conf?.codeRev && conf.codeRev !== CODE_REV) { log({ msg: "gateway_code_outdated", have: CODE_REV, want: conf.codeRev }); this.ctx.abort("code update"); return { ok: false, restarting: true }; }
+    if (conf?.codeRev && conf.codeRev !== CODE_REV) {
+      log({ msg: "gateway_code_outdated", have: CODE_REV, want: conf.codeRev });
+      await this.ctx.storage.delete(["session", "seq", "resumeUrl"]);
+      this.ctx.abort("code update");
+      return { ok: false, restarting: true };
+    }
     const stored = await this.ctx.storage.get("conf");
     if (stored && stored.rev === String(conf?.rev || "")) { this.conf = stored; return { ok: true, changed: false }; }
     const next = { rev: String(conf?.rev || ""), vars: conf?.vars || {} };
@@ -135,7 +140,12 @@ export class GatewayBot extends DurableObject {
       const target = (resumeUrl ? resumeUrl.replace(/^wss:/, "https:") + "/?v=10&encoding=json" : GATEWAY);
       const res = await fetch(target, { headers: { Upgrade: "websocket" } });
       const ws = res.webSocket;
-      if (!ws) { log({ msg: "gateway_upgrade_failed", status: res.status }); await this.ctx.storage.setAlarm(Date.now() + 30000); return; }
+      if (!ws) {
+        log({ msg: "gateway_upgrade_failed", status: res.status });
+        await this.ctx.storage.delete(["session", "seq", "resumeUrl"]);
+        await this.ctx.storage.setAlarm(Date.now() + 5000);
+        return;
+      }
       ws.accept();
       this.ws = ws; this.acked = true;
       ws.addEventListener("message", (ev) => this.onMessage(ws, ev.data).catch((e) => log({ msg: "gateway_msg_error", error: String(e && e.message).slice(0, 120) })));
