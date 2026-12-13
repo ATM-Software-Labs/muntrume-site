@@ -23,10 +23,10 @@
     "actions": {
       "R->L Add": 1,
       "L->R Add": 20944,
-      "L->R Remove": 16443
+      "L->R Remove": 17605
     },
     "uploaded2027Count": 7254,
-    "lastActivityIso": "2026-12-13T16:53:09+01:00"
+    "lastActivityIso": "2026-12-13T16:56:50+01:00"
   },
   "diagnosis": [
     "Garage 61 Telemetry Agent syncs 'Garage 61 - Muntrume Motorsport' sequentially (~3-5 files/sec). Today's queue has 31,500+ L->R operations (20,944 Add + 10,605 Remove), so teammates will not see 2027 S1 files until the queue finishes draining.",

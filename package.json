@@ -28,7 +28,9 @@
     "discord:iracing-dry-run": "node discord-bot/iracing-feed.mjs --dry-run",
     "discord:intro-dry-run": "node workers/muntru-bot/voice-and-intro.mjs --dry-run",
     "discord:register": "node discord-bot/register-commands.mjs",
-    "discord:serve": "node scripts/discord-onboarding-bot.mjs --serve"
+    "discord:serve": "node scripts/discord-onboarding-bot.mjs --serve",
+    "setups:saturday": "npx tsx scripts/saturday-setups-maintenance.ts",
+    "setups:saturday:dry": "npx tsx scripts/saturday-setups-maintenance.ts --dry-run"
   },
   "repository": {
     "type": "git",
