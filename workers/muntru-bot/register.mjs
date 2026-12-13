@@ -22,22 +22,39 @@ function loadEnvFallback() {
 }
 
 const all = [...ALL_COMMANDS, ...AUTOSORT_COMMANDS];
+const globalCommands = ALL_COMMANDS
+  .filter((c) => c.dm_permission === true || (Array.isArray(c.contexts) && c.contexts.includes(1)))
+  .map(({ dm_permission: _drop, ...rest }) => ({
+    ...rest,
+    integration_types: [0, 1],
+    contexts: [0, 1, 2],
+  }));
+
 if (process.argv.includes("--print")) { console.log(JSON.stringify(all, null, 2)); process.exit(0); }
 const env = loadEnvFallback();
 const { DISCORD_BOT_TOKEN: token, DISCORD_APPLICATION_ID: app = "1581452035994292278", DISCORD_GUILD_ID: guild = "1188239582865661992" } = env;
-if (process.argv.includes("--global")) {
-  if (!token || !app) { console.log("[register] missing env: DISCORD_BOT_TOKEN, DISCORD_APPLICATION_ID"); process.exit(0); }
-  const dmCommands = ALL_COMMANDS.filter((c) => c.dm_permission === true);
-  const res = await fetch("https://discord.com/api/v10/applications/" + app + "/commands", {
-    method: "PUT", headers: { Authorization: "Bot " + token, "Content-Type": "application/json" }, body: JSON.stringify(dmCommands),
+
+async function putCommands(label, url, payload) {
+  const res = await fetch(url, {
+    method: "PUT",
+    headers: { Authorization: "Bot " + token, "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
   });
-  if (res.ok) console.log("[register] " + dmCommands.length + " global DM/server commands registered");
-  else { console.log("[register] global failed: HTTP " + res.status); process.exitCode = 1; }
-  process.exit();
+  if (res.ok) {
+    console.log("[register] " + label + ": " + payload.length + " commands registered (" + payload.map((c) => c.name).join(", ") + ")");
+    return true;
+  }
+  let detail = "";
+  try { detail = " " + JSON.stringify(await res.json()).slice(0, 300); } catch {}
+  console.log("[register] " + label + " failed: HTTP " + res.status + detail);
+  process.exitCode = 1;
+  return false;
+}
+
+if (process.argv.includes("--global") || process.argv.includes("--all")) {
+  if (!token || !app) { console.log("[register] missing env: DISCORD_BOT_TOKEN, DISCORD_APPLICATION_ID"); process.exit(0); }
+  await putCommands("global (DM+server)", "https://discord.com/api/v10/applications/" + app + "/commands", globalCommands);
+  if (!process.argv.includes("--all")) process.exit();
 }
 if (!token || !app || !guild) { console.log("[register] missing env: DISCORD_BOT_TOKEN, DISCORD_APPLICATION_ID, DISCORD_GUILD_ID"); process.exit(0); }
-const res = await fetch("https://discord.com/api/v10/applications/" + app + "/guilds/" + guild + "/commands", {
-  method: "PUT", headers: { Authorization: "Bot " + token, "Content-Type": "application/json" }, body: JSON.stringify(all),
-});
-if (res.ok) console.log("[register] " + all.length + " commands registered: " + all.map((c) => c.name).join(", "));
-else { console.log("[register] failed: HTTP " + res.status); process.exitCode = 1; }
+await putCommands("guild " + guild, "https://discord.com/api/v10/applications/" + app + "/guilds/" + guild + "/commands", all);

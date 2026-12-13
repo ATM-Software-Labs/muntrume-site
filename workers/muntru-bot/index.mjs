@@ -7,7 +7,7 @@
  * - 0 D1, no KV: site JSON and news use caches.default. Secret: DISCORD_BOT_TOKEN (wrangler secret put). Never logged.
  */
 import { handleDiscordInteraction } from "../../scripts/discord-onboarding-bot.mjs";
-import { createAssistant, createMemoryStore, createSiteData } from "../../scripts/discord-assistant.mjs";
+import { createAssistant, createMemoryStore, createSiteData, safeEqual } from "../../scripts/discord-assistant.mjs";
 import { cacheDisk } from "./node-io.worker.mjs";
 import { verifySignature } from "./verify.mjs";
 import { handleAutosortInteraction } from "./commands.mjs";
@@ -53,6 +53,16 @@ async function configureGateway(env) {
   return stub;
 }
 
+function isAuthorizedAdmin(request, env) {
+  const expected = String(env.SEED_SECRET || env.DISCORD_BOT_TOKEN || "").trim();
+  if (!expected) return false;
+  const auth = String(request.headers.get("Authorization") || "");
+  const bearer = auth.toLowerCase().startsWith("bearer ") ? auth.slice(7).trim() : "";
+  const header = String(request.headers.get("X-Bot-Secret") || "").trim();
+  const provided = bearer || header;
+  return Boolean(provided && safeEqual(provided, expected));
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -79,6 +89,9 @@ export default {
       }
     }
     if (url.pathname === "/" || url.pathname === "/health") {
+      if (env.GATEWAY && env.GATEWAY_ENABLED !== "0") {
+        ctx.waitUntil((async () => { const s = await configureGateway(env); if (s) await s.wake(); })().catch(() => {}));
+      }
       return json({
         ok: true,
         name: "Muntru Bot",
@@ -88,12 +101,29 @@ export default {
         interactions: botUrl + "/interactions",
         status: botUrl + "/status",
         gatewayStatus: botUrl + "/gateway/status",
+        wake: botUrl + "/wake",
+        seedChannels: botUrl + "/seed-channels",
         linkedRoles: botUrl + "/linked-roles",
         terms: origin + "/bot/terms/",
         privacy: origin + "/bot/privacy/",
         docs: origin + "/bot/",
         d1Reads: 0,
       });
+    }
+    if (url.pathname === "/wake") {
+      if (!env.GATEWAY) return json({ ok: false, error: "gateway_disabled" }, 503);
+      const stub = await configureGateway(env);
+      return json(await stub.wake());
+    }
+    if (url.pathname === "/seed-channels") {
+      if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
+      if (!isAuthorizedAdmin(request, env)) return json({ ok: false, error: "unauthorized" }, 401);
+      if (!env.GATEWAY) return json({ ok: false, error: "gateway_disabled" }, 503);
+      let opts = {};
+      try { const txt = await request.text(); if (txt) opts = JSON.parse(txt); } catch {}
+      if (url.searchParams.get("dry") === "1") opts.dryRun = true;
+      const stub = await configureGateway(env);
+      return json(await stub.seedChannels(opts));
     }
     if (url.pathname === "/terms") return Response.redirect(origin + "/bot/terms/", 302);
     if (url.pathname === "/privacy") return Response.redirect(origin + "/bot/privacy/", 302);

@@ -10,6 +10,7 @@ import { cacheDisk } from "./node-io.worker.mjs";
 import { createInactivityWatcher } from "../../discord-bot/inactivity-watcher.mjs";
 import { createMemberEngagement } from "../../discord-bot/member-engagement.mjs";
 import { createDailyDigest } from "./daily-digest.mjs";
+import { runSeedChannels } from "./seed-channels.mjs";
 
 const GATEWAY = "https://gateway.discord.gg/?v=10&encoding=json";
 // GUILDS + GUILD_MEMBERS (optional) + GUILD_MESSAGES + DIRECT_MESSAGES + MESSAGE_CONTENT.
@@ -21,7 +22,7 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "7";
+export const CODE_REV = "8";
 
 export class GatewayBot extends DurableObject {
   constructor(ctx, env) {
@@ -143,6 +144,23 @@ export class GatewayBot extends DurableObject {
   /** RPC helpers for the interactions Worker. */
   async trackCommand(info) { await (await this.getDigest()).recordCommand(info); return { ok: true }; }
   async postMessage(channelId, body) { return this.api("POST", "/channels/" + channelId + "/messages", body); }
+  async seedChannels(opts = {}) {
+    const env = await this.mergedEnv();
+    return runSeedChannels({
+      env,
+      api: (method, route, body) => this.api(method, route, body),
+      store: { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) },
+      dryRun: Boolean(opts.dryRun),
+      force: Boolean(opts.force),
+      onlyChannels: opts.channels || null,
+    });
+  }
+  async wake() {
+    if (this.env.GATEWAY_ENABLED !== "0") await this.ensure();
+    const curAlarm = await this.ctx.storage.getAlarm();
+    if (!curAlarm) await this.ctx.storage.setAlarm(Date.now() + this.interval);
+    return { ok: true, connected: !!this.ws && this.ready, codeRev: CODE_REV };
+  }
   async autosort(patch) { const s = await this.getSorter(); return patch ? s.setMode(patch) : s.status(); }
   async manualForward(args) { return (await this.getSorter()).manualForward(args); }
   async ensure() {
