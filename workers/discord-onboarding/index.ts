@@ -31,18 +31,34 @@ const DEFAULT_ALLOWED_ORIGINS = new Set([
 
 const ALLOWED_CATEGORIES = new Set(["GT3", "GTP", "Formula", "Endurance", "Comunidad"]);
 const ALLOWED_CHANNELS = new Set([
-  "-welcome",
+  // Current names (English, same as src/data/discord-channels.json)
+  "welcome",
   "rules",
   "roles",
+  "announcements",
+  "general",
+  "off-topic",
+  "help",
+  "clips-and-streams",
+  "designs-and-liveries",
+  "setups",
+  "races",
+  "laps",
+  "free-games",
+  "commands",
+  "archive-strategies",
+  "archive-general",
+  "General",
+  "Training",
+  "AFK",
+  // Legacy names kept so older site builds still resolve
+  "-welcome",
   "announcements-and-news",
   "general-chat",
   "streams-and-videos",
   "-designs-and-liveries",
-  "free-games",
   "race-strategies",
   "car-setup",
-  "races",
-  "laps",
   "General Voice",
   "Training Room",
   "Afk",
@@ -200,14 +216,14 @@ export default {
     const dorsal = sanitizeField(payload.dorsal || "#00", 10);
     const licenciaIrating = sanitizeField(payload.licencia_irating || "Pendiente", 40);
     const categoriaRaw = sanitizeField(payload.categoria || "Comunidad", 20);
-    const canalRaw = sanitizeField(payload.canal_objetivo || "-welcome", 32);
+    const canalRaw = sanitizeField(payload.canal_objetivo || "welcome", 32);
 
     if (piloto.length < 2) {
       return jsonRes({ ok: false, error: "invalid_pilot_name" }, 400, origin);
     }
 
     const categoria = ALLOWED_CATEGORIES.has(categoriaRaw) ? categoriaRaw : "Comunidad";
-    const canalObjetivo = ALLOWED_CHANNELS.has(canalRaw) ? canalRaw : "-welcome";
+    const canalObjetivo = ALLOWED_CHANNELS.has(canalRaw) ? canalRaw : "welcome";
 
     if (!isValidWebhookUrl(env.DISCORD_WEBHOOK_URL)) {
       return jsonRes(

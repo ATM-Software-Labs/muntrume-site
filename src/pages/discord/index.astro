@@ -5,7 +5,7 @@ import discordData from "../../data/discord-channels.json";
 
 const title = "Discord · Canales y Alta de Pilotos · Muntrume Motorsport";
 const description =
-  "Estructura oficial del servidor de Discord de Muntrume Motorsport: Team Information, Community, Planning and Strategy, Voice Channels y comando /alta para nuevos pilotos.";
+  "Estructura oficial del servidor de Discord de Muntrume Motorsport: Info, Community, Racing, Automated, Voice y Archive, y comando /alta para nuevos pilotos.";
 const canonical = "https://muntru.me/discord/";
 ---
 
@@ -59,7 +59,7 @@ const canonical = "https://muntru.me/discord/";
         <div class="dc-alta__head">
           <span data-i18n="p.16dcrnx" class="dc-kicker">BOT MMT · COMANDO /ALTA</span>
           <h2 id="dcAltaTitle">Alta rápida de piloto en Discord</h2>
-          <p>Rellena los datos mínimos para generar tu comando <code>/alta</code> y asignarte roles automáticamente en <code>#-welcome</code> o <code>#roles</code>.</p>
+          <p>Rellena los datos mínimos para generar tu comando <code>/alta</code> y asignarte roles automáticamente en <code>#welcome</code> o <code>#roles</code>.</p>
         </div>
         <div class="dc-alta__grid">
           <label>
@@ -94,7 +94,7 @@ const canonical = "https://muntru.me/discord/";
           </label>
         </div>
         <div class="dc-alta__out">
-          <code id="dcAltaPreview">/alta piloto:Piloto dorsal:#00 licencia_irating:B 2000 iR categoria:GT3 canal_objetivo:-welcome</code>
+          <code id="dcAltaPreview">/alta piloto:Piloto dorsal:#00 licencia_irating:B 2000 iR categoria:GT3 canal_objetivo:welcome</code>
           <div class="dc-alta__btns">
             <button type="button" id="dcCopyCmdBtn" class="r-btn r-btn--primary">Copiar comando /alta</button>
             <a data-i18n="p.1srrd7g" href={discordData.inviteUrl} target="_blank" rel="noopener noreferrer" class="r-btn r-btn--ghost">Abrir Discord ↗</a>
@@ -173,7 +173,7 @@ const canonical = "https://muntru.me/discord/";
       const n = (numEl?.value || "#00").trim();
       const ir = (irEl?.value || "B 2000 iR").trim();
       const r = roleEl?.value || "GT3";
-      const c = chanEl?.value || "-welcome";
+      const c = chanEl?.value || "welcome";
       if (previewEl) {
         previewEl.textContent = `/alta piloto:${p} dorsal:${n} licencia_irating:${ir} categoria:${r} canal_objetivo:${c}`;
       }
