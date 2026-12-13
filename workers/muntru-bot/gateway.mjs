@@ -41,7 +41,7 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "28";
+export const CODE_REV = "29";
 
 export class GatewayBot extends DurableObject {
   constructor(ctx, env) {
@@ -530,6 +530,9 @@ export class GatewayBot extends DurableObject {
         channelId: bopLaps.channelId || null,
         messageId: bopLaps.messageId || null,
         messagesScanned: bopLaps.messagesScanned || 0,
+        latestMessageAt: bopLaps.latestMessageAt || null,
+        latestHasEmbed: Boolean(bopLaps.latestHasEmbed),
+        latestIsWebhook: Boolean(bopLaps.latestIsWebhook),
         parsedLapsCount: bopLaps.parsedLapsCount || 0,
         tracks: bopLaps.tracks || [],
         totalRecorded: bopLaps.totalRecorded || 0,

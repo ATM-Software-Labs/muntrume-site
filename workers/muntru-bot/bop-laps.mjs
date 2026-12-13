@@ -15,20 +15,46 @@ import { resolveActiveWeekNum } from "./weekly-briefing.mjs";
 export const LAPS_CHANNEL_ID = "1302272941643272243";
 export const BOP_DAILY_COOLDOWN_MS = 24 * 60 * 60 * 1000; // max 1 automatic post per 24h
 
-/** 11 canonical 2027 S1 GT3 brands, strictly sorted A -> Z. */
-export const GT3_BRANDS_AZ = Object.freeze([
-  { brand: "Acura", code: "ACU", model: "Acura NSX GT3 EVO 22", emojiKeys: ["acura", "nsx"], matchRe: /\b(acura|nsx)\b/i },
-  { brand: "Aston Martin", code: "AST", model: "Aston Martin Vantage GT3 EVO", emojiKeys: ["aston", "astonmartin", "vantage"], matchRe: /\b(aston|vantage)\b/i },
-  { brand: "Audi", code: "AUD", model: "Audi R8 LMS EVO II GT3", emojiKeys: ["audi", "r8"], matchRe: /\b(audi|r8\s*lms)\b/i },
-  { brand: "BMW", code: "BMW", model: "BMW M4 GT3 EVO", emojiKeys: ["bmw", "m4"], matchRe: /\b(bmw|m4\s*gt3)\b/i },
-  { brand: "Chevrolet", code: "CHV", model: "Chevrolet Corvette Z06 GT3.R", emojiKeys: ["chevrolet", "chevy", "corvette", "z06"], matchRe: /\b(chevrolet|chevy|corvette|z06)\b/i },
-  { brand: "Ferrari", code: "FER", model: "Ferrari 296 GT3", emojiKeys: ["ferrari", "296"], matchRe: /\b(ferrari|296)\b/i },
-  { brand: "Ford", code: "FOR", model: "Ford Mustang GT3", emojiKeys: ["ford", "mustang"], matchRe: /\b(ford|mustang)\b/i },
-  { brand: "Lamborghini", code: "LAM", model: "Lamborghini Temerario GT3", emojiKeys: ["lamborghini", "lambo", "temerario", "huracan"], matchRe: /\b(lamborghini|lambo|temerario|hurac[aá]n)\b/i },
-  { brand: "McLaren", code: "MCL", model: "McLaren 720S GT3 EVO", emojiKeys: ["mclaren", "720s"], matchRe: /\b(mclaren|720s)\b/i },
-  { brand: "Mercedes-AMG", code: "MER", model: "Mercedes-AMG GT3 2020", emojiKeys: ["mercedes", "amg", "merc"], matchRe: /\b(mercedes|amg)\b/i },
-  { brand: "Porsche", code: "POR", model: "Porsche 911 GT3 R (992)", emojiKeys: ["porsche", "911", "992"], matchRe: /\b(porsche|911|992)\b/i },
-]);
+/** Canonical 2027 S1 road brands by category, strictly sorted A -> Z within each category. */
+export const CATEGORY_BRANDS_AZ = Object.freeze({
+  GT3: Object.freeze([
+    { brand: "Acura", code: "ACU", model: "Acura NSX GT3 EVO 22", emojiKeys: ["acura", "nsx"], matchRe: /\b(acura\s*nsx|nsx\s*gt3|acura)\b/i },
+    { brand: "Aston Martin", code: "AST", model: "Aston Martin Vantage GT3 EVO", emojiKeys: ["aston", "astonmartin", "vantage"], matchRe: /\b(aston.*gt3|vantage\s*gt3|aston\s*martin)\b/i },
+    { brand: "Audi", code: "AUD", model: "Audi R8 LMS EVO II GT3", emojiKeys: ["audi", "r8"], matchRe: /\b(audi|r8\s*lms)\b/i },
+    { brand: "BMW", code: "BMW", model: "BMW M4 GT3 EVO", emojiKeys: ["bmw", "m4"], matchRe: /\b(bmw\s*m4\s*gt3|m4\s*gt3)\b/i },
+    { brand: "Chevrolet", code: "CHV", model: "Chevrolet Corvette Z06 GT3.R", emojiKeys: ["chevrolet", "chevy", "corvette", "z06"], matchRe: /\b(chevrolet|chevy|corvette|z06)\b/i },
+    { brand: "Ferrari", code: "FER", model: "Ferrari 296 GT3", emojiKeys: ["ferrari", "296"], matchRe: /\b(ferrari\s*296|296\s*gt3)\b/i },
+    { brand: "Ford", code: "FOR", model: "Ford Mustang GT3", emojiKeys: ["ford", "mustang"], matchRe: /\b(ford\s*mustang|mustang\s*gt3)\b/i },
+    { brand: "Lamborghini", code: "LAM", model: "Lamborghini Temerario GT3", emojiKeys: ["lamborghini", "lambo", "temerario", "huracan"], matchRe: /\b(lamborghini|lambo|temerario|hurac[aá]n)\b/i },
+    { brand: "McLaren", code: "MCL", model: "McLaren 720S GT3 EVO", emojiKeys: ["mclaren", "720s"], matchRe: /\b(mclaren\s*720|720s\s*gt3)\b/i },
+    { brand: "Mercedes-AMG", code: "MER", model: "Mercedes-AMG GT3 2020", emojiKeys: ["mercedes", "amg", "merc"], matchRe: /\b(mercedes.*gt3|amg\s*gt3)\b/i },
+    { brand: "Porsche", code: "POR", model: "Porsche 911 GT3 R (992)", emojiKeys: ["porsche", "911", "992"], matchRe: /\b(porsche\s*911|911\s*gt3|992\s*gt3)\b/i },
+  ]),
+  GTP: Object.freeze([
+    { brand: "Acura", code: "ACU", model: "Acura ARX-06 GTP", emojiKeys: ["acura"], matchRe: /\b(arx-?06|acura.*gtp)\b/i },
+    { brand: "BMW", code: "BMW", model: "BMW M Hybrid V8", emojiKeys: ["bmw"], matchRe: /\b(m\s*hybrid\s*v8|bmw.*gtp)\b/i },
+    { brand: "Cadillac", code: "CAD", model: "Cadillac V-Series.R GTP", emojiKeys: ["cadillac"], matchRe: /\b(cadillac|v-?series\.?r)\b/i },
+    { brand: "Ferrari", code: "FER", model: "Ferrari 499P", emojiKeys: ["ferrari"], matchRe: /\b(499p|ferrari.*gtp)\b/i },
+    { brand: "Porsche", code: "POR", model: "Porsche 963", emojiKeys: ["porsche"], matchRe: /\b(porsche\s*963|963\s*gtp)\b/i },
+  ]),
+  LMP2: Object.freeze([
+    { brand: "Dallara", code: "DAL", model: "Dallara P217", emojiKeys: ["dallara", "lmp2"], matchRe: /\b(p217|lmp2)\b/i },
+  ]),
+  GT4: Object.freeze([
+    { brand: "Aston Martin", code: "AST", model: "Aston Martin Vantage GT4", emojiKeys: ["aston"], matchRe: /\b(vantage\s*gt4|aston.*gt4)\b/i },
+    { brand: "BMW", code: "BMW", model: "BMW M4 G82 GT4", emojiKeys: ["bmw"], matchRe: /\b(m4.*gt4|g82\s*gt4)\b/i },
+    { brand: "McLaren", code: "MCL", model: "McLaren 570S GT4", emojiKeys: ["mclaren"], matchRe: /\b(570s\s*gt4|mclaren.*gt4)\b/i },
+    { brand: "Mercedes-AMG", code: "MER", model: "Mercedes-AMG GT4", emojiKeys: ["mercedes", "amg"], matchRe: /\b(mercedes.*gt4|amg\s*gt4)\b/i },
+    { brand: "Porsche", code: "POR", model: "Porsche 718 Cayman GT4", emojiKeys: ["porsche"], matchRe: /\b(718\s*cayman|cayman\s*gt4)\b/i },
+  ]),
+  Formula: Object.freeze([
+    { brand: "Dallara", code: "DAL", model: "Super Formula / F3", emojiKeys: ["dallara"], matchRe: /\b(sf23|super\s*formula|dallara\s*f3|ir-?18)\b/i },
+    { brand: "FIA", code: "FIA", model: "FIA F4", emojiKeys: ["fia", "f4"], matchRe: /\b(fia\s*f4|formula\s*4|ir-?04)\b/i },
+  ]),
+});
+
+/** 11 canonical 2027 S1 GT3 brands, strictly sorted A -> Z (backwards-compatible export). */
+export const GT3_BRANDS_AZ = CATEGORY_BRANDS_AZ.GT3;
 
 function fnv1a(str) {
   let h = 0x811c9dc5;
@@ -39,9 +65,12 @@ function fnv1a(str) {
   return (h >>> 0).toString(16).padStart(8, "0");
 }
 
-/** Parses `M:SS.mmm` or `MM:SS.mmm` into milliseconds. Returns null if invalid/unrealistic. */
+/** Parses `M:SS.mmm`, `MM:SS,mmm`, or `Mm SS.mmms` into milliseconds. Returns null if invalid/unrealistic. */
 export function parseLapTimeMs(text) {
-  const m = String(text || "").match(/\b(\d{1,2}):([0-5]\d)\.(\d{2,3})\b/);
+  const s = String(text || "");
+  const m =
+    s.match(/\b(\d{1,2}):([0-5]\d)[.,](\d{2,3})\b/) ||
+    s.match(/\b(\d{1,2})\s*m\s*([0-5]?\d)[.,](\d{2,3})\s*s?\b/i);
   if (!m) return null;
   const mins = Number(m[1]);
   const secs = Number(m[2]);
@@ -94,6 +123,7 @@ function trackAliases(trackName) {
 function extractMessageText(msg) {
   const parts = [String(msg?.content || "")];
   for (const emb of Array.isArray(msg?.embeds) ? msg.embeds : []) {
+    if (emb.author?.name) parts.push(String(emb.author.name));
     if (emb.title) parts.push(String(emb.title));
     if (emb.description) parts.push(String(emb.description));
     for (const f of Array.isArray(emb.fields) ? emb.fields : []) {
@@ -105,18 +135,28 @@ function extractMessageText(msg) {
 }
 
 /**
- * Parses real lap records from Discord `#laps` messages (Garage 61 embeds or driver posts).
- * Never fabricates times.
+ * Parses real lap records from Discord `#laps` messages across all active 2027 S1 road categories.
+ * Strictly anonymous: never stores or exposes driver names, tags, or mentions.
  */
 export function parseLapsFromMessages(messages = []) {
   const records = [];
+  const catOrder = ["GTP", "LMP2", "GT4", "Formula", "GT3"]; // specific classes before generic GT3
   for (const msg of Array.isArray(messages) ? messages : []) {
     const raw = extractMessageText(msg);
     const lapMs = parseLapTimeMs(raw);
     if (!lapMs) continue;
 
-    const brandObj = GT3_BRANDS_AZ.find((b) => b.matchRe.test(raw));
-    if (!brandObj) continue;
+    let matchedCat = null;
+    let brandObj = null;
+    for (const cat of catOrder) {
+      const hit = (CATEGORY_BRANDS_AZ[cat] || []).find((b) => b.matchRe.test(raw));
+      if (hit) {
+        matchedCat = cat;
+        brandObj = hit;
+        break;
+      }
+    }
+    if (!brandObj || !matchedCat) continue;
 
     const variantMatch = raw.match(/\b(_?(?:Q|R|END|W)|Qualy|Qualifying|Race|Endurance|Wet)\b/i);
     let variant = "";
@@ -130,8 +170,8 @@ export function parseLapsFromMessages(messages = []) {
 
     const timestampMs = msg?.timestamp ? Date.parse(String(msg.timestamp)) : null;
 
-    // Strictly anonymous: never store or expose driver names, tags, or mentions.
     records.push({
+      category: matchedCat,
       brand: brandObj.brand,
       model: brandObj.model,
       lapMs,
@@ -152,7 +192,9 @@ export function parseLapsFromMessages(messages = []) {
 export function resolveBrandIcons(guildEmojis = []) {
   const map = {};
   const list = Array.isArray(guildEmojis) ? guildEmojis : [];
-  for (const b of GT3_BRANDS_AZ) {
+  const allBrands = Object.values(CATEGORY_BRANDS_AZ).flat();
+  for (const b of allBrands) {
+    if (map[b.brand]) continue;
     const found = list.find((e) => {
       const ename = String(e?.name || "").toLowerCase();
       return b.emojiKeys.some((k) => ename === k || ename.includes(k));
@@ -163,12 +205,15 @@ export function resolveBrandIcons(guildEmojis = []) {
 }
 
 /**
- * Builds A -> Z BoP table rows for a specific circuit from parsed real laps within the active week window.
+ * Builds A -> Z BoP table rows for a specific circuit & category from parsed real laps within the active week window.
  * Strictly omits all driver names, tags, or mentions.
  */
-export function buildTrackBopTable(trackName, parsedLaps = [], brandIcons = {}, weekWindow = null) {
+export function buildTrackBopTable(trackName, parsedLaps = [], brandIcons = {}, weekWindow = null, category = "GT3") {
+  const catKey = CATEGORY_BRANDS_AZ[category] ? category : "GT3";
+  const brandsList = CATEGORY_BRANDS_AZ[catKey];
   const aliases = trackAliases(trackName);
   const matchingLaps = parsedLaps.filter((lap) => {
+    if ((lap.category || "GT3") !== catKey) return false;
     if (!aliases.some((a) => lap.rawLower.includes(a))) return false;
     if (weekWindow && Number.isFinite(lap.timestampMs)) {
       if (lap.timestampMs < weekWindow.minMs || lap.timestampMs >= weekWindow.maxMs) return false;
@@ -189,11 +234,12 @@ export function buildTrackBopTable(trackName, parsedLaps = [], brandIcons = {}, 
     if (lap.lapMs < fastestMs) fastestMs = lap.lapMs;
   }
 
-  const rows = GT3_BRANDS_AZ.map((b) => {
+  const rows = brandsList.map((b) => {
     const best = bestByBrand.get(b.brand) || null;
     const icon = brandIcons[b.brand] || `\`[${b.code}]\``;
     if (!best) {
       return {
+        category: catKey,
         brand: b.brand,
         model: b.model,
         icon,
@@ -206,6 +252,7 @@ export function buildTrackBopTable(trackName, parsedLaps = [], brandIcons = {}, 
     const deltaMs = best.lapMs - fastestMs;
     const variantTag = best.variant ? ` · \`${best.variant}\`` : "";
     return {
+      category: catKey,
       brand: b.brand,
       model: b.model,
       icon,
@@ -219,6 +266,7 @@ export function buildTrackBopTable(trackName, parsedLaps = [], brandIcons = {}, 
   });
 
   return {
+    category: catKey,
     trackName,
     recordedBrandsCount: bestByBrand.size,
     fastestFormatted: Number.isFinite(fastestMs) ? formatLapTimeMs(fastestMs) : null,
@@ -235,6 +283,7 @@ export function buildBopLapsPayload({
   parsedLaps = [],
   brandIcons = {},
   weekNum = null,
+  category = "GT3",
   trackFilter = "",
   lang = "es",
   origin = "https://muntru.me",
@@ -242,6 +291,7 @@ export function buildBopLapsPayload({
 }) {
   const isEn = String(lang || "es").toLowerCase().startsWith("en");
   const baseOrigin = String(origin || "https://muntru.me").replace(/\/+$/, "");
+  const catKey = CATEGORY_BRANDS_AZ[category] ? category : "GT3";
   const activeWeek = Number.isInteger(weekNum) && weekNum >= 1 && weekNum <= 13
     ? weekNum
     : resolveActiveWeekNum(weeklyData, now);
@@ -262,11 +312,11 @@ export function buildBopLapsPayload({
     ? { minMs: activeWeek === 1 ? weekStartMs - 4 * 86_400_000 : weekStartMs, maxMs: weekStartMs + 7 * 86_400_000 }
     : null;
 
-  const tables = tracks.map((t) => buildTrackBopTable(t, parsedLaps, brandIcons, weekWindow));
+  const tables = tracks.map((t) => buildTrackBopTable(t, parsedLaps, brandIcons, weekWindow, catKey));
   const totalRecorded = tables.reduce((acc, tb) => acc + tb.recordedBrandsCount, 0);
 
   const fields = tables.map((tb) => ({
-    name: `${tb.trackName}${tb.fastestFormatted ? ` · Ref: ${tb.fastestFormatted}` : " · Sin vueltas registradas aún"}`,
+    name: `${tb.category} · ${tb.trackName}${tb.fastestFormatted ? ` · Ref: ${tb.fastestFormatted}` : " · Sin vueltas registradas aún"}`,
     value: tb.rows.map((r) => r.line).join("\n").slice(0, 1020),
     inline: false,
   }));
@@ -369,10 +419,18 @@ export async function syncBopLapsTable({ env = {}, api, store, weeklyData, weekN
   const parsedLaps = parseLapsFromMessages(rawMessages);
   const brandIcons = resolveBrandIcons(guildEmojis);
 
+  const latestMsg = rawMessages[0] || null;
+  const latestMessageAt = latestMsg?.timestamp ? String(latestMsg.timestamp) : null;
+  const latestHasEmbed = Boolean(latestMsg?.embeds?.length);
+  const latestIsWebhook = Boolean(latestMsg?.webhook_id);
+
   if (store) {
     await store.put("bop_laps_cache", {
       updatedAt: new Date(nowMs).toISOString(),
       messagesScanned: rawMessages.length,
+      latestMessageAt,
+      latestHasEmbed,
+      latestIsWebhook,
       parsedLapsCount: parsedLaps.length,
       parsedLaps: parsedLaps.slice(0, 120),
       brandIcons,
@@ -404,6 +462,9 @@ export async function syncBopLapsTable({ env = {}, api, store, weeklyData, weekN
         channelId: setupsChannelId,
         messageId: prev?.messageId || null,
         messagesScanned: rawMessages.length,
+        latestMessageAt,
+        latestHasEmbed,
+        latestIsWebhook,
         parsedLapsCount: parsedLaps.length,
         tracks: built.tracks,
         totalRecorded: built.totalRecorded,
@@ -494,10 +555,12 @@ export function handleBopLapsInteraction(interaction, { weeklyData, cachedLaps =
   if (!interaction || interaction.type !== 2 || interaction?.data?.name !== "bop-laps") return null;
   const opts = Array.isArray(interaction.data?.options) ? interaction.data.options : [];
   const weekOpt = opts.find((o) => o.name === "semana" || o.name === "week");
+  const catOpt = opts.find((o) => o.name === "categoria" || o.name === "category");
   const trackOpt = opts.find((o) => o.name === "circuito" || o.name === "track");
   const privOpt = opts.find((o) => o.name === "solo_para_mi" || o.name === "private");
 
   const weekNum = weekOpt ? Number(weekOpt.value) : null;
+  const category = catOpt ? String(catOpt.value || "GT3") : "GT3";
   const trackFilter = trackOpt ? String(trackOpt.value || "") : "";
   const inGeneral = isGeneralChannel(interaction.channel_id, env);
   const isPrivate = inGeneral || Boolean(privOpt && privOpt.value === true);
@@ -509,6 +572,7 @@ export function handleBopLapsInteraction(interaction, { weeklyData, cachedLaps =
     parsedLaps: Array.isArray(cachedLaps?.parsedLaps) ? cachedLaps.parsedLaps : [],
     brandIcons: cachedLaps?.brandIcons || resolveBrandIcons([]),
     weekNum: Number.isInteger(weekNum) && weekNum >= 1 && weekNum <= 13 ? weekNum : null,
+    category,
     trackFilter,
     lang,
     origin: env.PUBLIC_SITE_ORIGIN || "https://muntru.me",
