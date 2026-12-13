@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "season": "2027 Season 1",
+  "fingerprint": "0393bbe1",
+  "carsWithTeam2027": 76,
+  "totalRealVariantSto": 4228,
+  "uploaded2027Count": 7254,
+  "gapsFilled": 0,
+  "shortUpgradedWithBackup": 0,
+  "ranAt": "2026-12-13T16:04:21.674Z",
+  "lastActivityIso": "2026-12-13T16:56:50+01:00",
+  "variants": [
+    "_Q",
+    "_R",
+    "_END",
+    "_W"
+  ],
+  "gt3Cars": [
+    "BMW M4 GT3 EVO",
+    "Mercedes-AMG GT3 2020",
+    "Porsche 911 GT3 R (992)",
+    "Ferrari 296 GT3",
+    "Audi R8 LMS EVO II GT3",
+    "Chevrolet Corvette Z06 GT3.R",
+    "Ford Mustang GT3",
+    "McLaren 720S GT3 EVO",
+    "Acura NSX GT3 EVO 22",
+    "Aston Martin Vantage GT3 EVO",
+    "Lamborghini Temerario GT3"
+  ],
+  "activeTracks": [
+    "W1 Watkins Glen International",
+    "W1 Autodromo Nazionale Monza",
+    "W2 Circuit Paul Ricard",
+    "W2 Road America"
+  ],
+  "teamPackName": "Muntrume Motorsport",
+  "updatedAt": "2026-12-13T21:24:13.179Z"
+}

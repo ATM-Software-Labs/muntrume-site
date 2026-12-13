@@ -18,6 +18,8 @@ import { runArchiveOrganizer, auditChannelUtility } from "./archive-organizer.mj
 import { stripLeadingEmoji } from "../../discord-bot/inactivity-watcher.mjs";
 import { maybeSendWeeklyBriefing, handleSemanaBriefingInteraction } from "./weekly-briefing.mjs";
 import weeklyBriefingData from "virtual:weekly-briefing-data";
+import { maybeNotifySetupsUpdate, handleNovedadesSetupsInteraction } from "./setup-updates.mjs";
+import setupsUpdatesSnapshot from "virtual:setups-updates-snapshot";
 
 const GATEWAY = "https://gateway.discord.gg/?v=10&encoding=json";
 // GUILDS + GUILD_MEMBERS (optional) + GUILD_MESSAGES + DIRECT_MESSAGES + MESSAGE_CONTENT.
@@ -29,7 +31,7 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "16";
+export const CODE_REV = "17";
 
 export class GatewayBot extends DurableObject {
   constructor(ctx, env) {
@@ -240,6 +242,18 @@ export class GatewayBot extends DurableObject {
       dryRun: Boolean(opts.dryRun),
     });
   }
+  async checkSetupsUpdates(opts = {}) {
+    const env = await this.mergedEnv();
+    return maybeNotifySetupsUpdate({
+      env,
+      api: (method, route, body) => this.api(method, route, body),
+      store: { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) },
+      snapshot: setupsUpdatesSnapshot,
+      force: Boolean(opts.force),
+      dryRun: Boolean(opts.dryRun),
+      now: new Date(),
+    });
+  }
   async runBootVerifyOnce() {
     const prev = await this.ctx.storage.get("boot_verified_rev");
     if (prev && prev.rev === CODE_REV) return prev;
@@ -304,13 +318,16 @@ export class GatewayBot extends DurableObject {
     // 3b) Publish weekly 2027 S1 briefing (deduped by week_num in DO JSON storage, 0 D1)
     const weeklyBriefing = await this.sendWeeklyBriefing({ dryRun: false });
 
+    // 3c) Detect Garage 61 setup report changes and notify `#setups` if new variants/updates exist (0 D1)
+    const setupsUpdate = await this.checkSetupsUpdates({ dryRun: false });
+
     // 4) Post one real verification & channel-utility summary message to #bot-log
     const nowIso = new Date().toISOString();
     const testContent = [
       `Auditoría semanal 2027 S1 y estado de canales (${nowIso})`,
       `• Comandos sincronizados: ${guildReg?.ok ? allCmds.length : 0} servidor (HTTP ${guildReg?.status || 0}) · ${globalReg?.ok ? globalCmds.length : 0} globales DM/servidor (HTTP ${globalReg?.status || 0})`,
       `• Briefing semanal 2027 S1 (Semana ${weeklyBriefing.weekNum}): ${weeklyBriefing.skipped ? "ya publicado" : `HTTP ${weeklyBriefing.status || 0}`} en <#${weeklyBriefing.channelId || "1218987338600939590"}>`,
-      `• Utilidad de canales (${utility.totalTextAndForum} texto/foro): ${utility.active.length} activos · ${utility.quietEssential.length} estructurales · ${utility.reviewCandidates.length} candidatos a revisar/archivar`,
+      `• Novedades de setups (#${setupsUpdate.fingerprint}): ${setupsUpdate.skipped ? "sin cambios" : `HTTP ${setupsUpdate.status || 0}`} en <#${setupsUpdate.channelId || "1218987338600939590"}>`,
       `• Persistencia: JSON en Durable Object (0 D1) · <https://bot.muntru.me>`,
     ].join("\n");
     const pingRes = await this.api("POST", `/channels/${botLogId}/messages`, {
@@ -339,6 +356,13 @@ export class GatewayBot extends DurableObject {
         status: weeklyBriefing.status || 0,
         channelId: weeklyBriefing.channelId || null,
         messageId: weeklyBriefing.messageId || null,
+      },
+      setupsUpdate: {
+        fingerprint: setupsUpdate.fingerprint,
+        skipped: Boolean(setupsUpdate.skipped),
+        status: setupsUpdate.status || 0,
+        channelId: setupsUpdate.channelId || null,
+        messageId: setupsUpdate.messageId || null,
       },
       embedsPosted: sweep.embedsPosted,
       testMsgStatus: pingRes?.status || 0,
@@ -452,7 +476,7 @@ export class GatewayBot extends DurableObject {
           }
           try {
             const own = handleAutosortInteraction(interaction, { stub: this, env });
-            const briefingOut = own ? null : handleSemanaBriefingInteraction(interaction, weeklyBriefingData, env);
+            const briefingOut = own ? null : (handleSemanaBriefingInteraction(interaction, weeklyBriefingData, env) || handleNovedadesSetupsInteraction(interaction, setupsUpdatesSnapshot, env));
             const out = own || briefingOut || await handleDiscordInteraction(interaction, env, (method, route, body, reason) => this.api(method, route, body, reason), await this.getAssistant());
             const resp = out && out.response ? out.response : { type: 4, data: { flags: 64, content: "…" } };
             if (resp && resp.data && typeof resp.data.content === "string") {

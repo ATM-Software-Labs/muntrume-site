@@ -16,6 +16,8 @@ import { CODE_REV } from "./gateway.mjs";
 import { BOT_FAVICON_SVG, renderBotLandingHtml } from "./landing.mjs";
 import { handleSemanaBriefingInteraction } from "./weekly-briefing.mjs";
 import weeklyBriefingData from "virtual:weekly-briefing-data";
+import { handleNovedadesSetupsInteraction } from "./setup-updates.mjs";
+import setupsUpdatesSnapshot from "virtual:setups-updates-snapshot";
 export { GatewayBot } from "./gateway.mjs";
 
 let assistant = null; // per isolate (in-memory prefs; no D1/KV)
@@ -164,6 +166,17 @@ export default {
       const stub = await configureGateway(env);
       return json(await stub.sendWeeklyBriefing(opts));
     }
+    if (url.pathname === "/setups-updates") {
+      if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
+      if (!isAuthorizedAdmin(request, env)) return json({ ok: false, error: "unauthorized" }, 401);
+      if (!env.GATEWAY) return json({ ok: false, error: "gateway_disabled" }, 503);
+      let opts = {};
+      try { const txt = await request.text(); if (txt) opts = JSON.parse(txt); } catch {}
+      if (url.searchParams.get("dry") === "1") opts.dryRun = true;
+      if (url.searchParams.get("force") === "1") opts.force = true;
+      const stub = await configureGateway(env);
+      return json(await stub.checkSetupsUpdates(opts));
+    }
     if (url.pathname === "/terms") return Response.redirect(origin + "/bot/terms/", 302);
     if (url.pathname === "/privacy") return Response.redirect(origin + "/bot/privacy/", 302);
     if (url.pathname === "/linked-roles") {
@@ -215,7 +228,7 @@ export default {
         })().catch(() => {}));
       }
       const own = stub ? handleAutosortInteraction(interaction, { stub, env }) : null;
-      const briefingOut = own ? null : handleSemanaBriefingInteraction(interaction, weeklyBriefingData, env);
+      const briefingOut = own ? null : (handleSemanaBriefingInteraction(interaction, weeklyBriefingData, env) || handleNovedadesSetupsInteraction(interaction, setupsUpdatesSnapshot, env));
       const out = own || briefingOut || await handleDiscordInteraction(interaction, env, undefined, getAssistant(env));
       if (out && typeof out.after === "function") ctx.waitUntil(Promise.resolve().then(out.after).catch((e) => console.error(JSON.stringify({ msg: "followup_failed", error: String(e && e.message).slice(0, 120) }))));
       const resp = out && out.response ? out.response : { type: 4, data: { flags: 64, content: "…" } };
