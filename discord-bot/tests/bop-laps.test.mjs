@@ -27,6 +27,7 @@ test("bop-laps: GT3 brands are strictly sorted A -> Z and lap parser handles val
   assert.equal(names.length, 11);
 
   assert.equal(parseLapTimeMs("1:44.321"), 104_321);
+  assert.equal(parseLapTimeMs("Old: 1:45.100 | New: 1:43.850"), 103_850);
   assert.equal(formatLapTimeMs(104_321), "1:44.321");
   assert.equal(parseLapTimeMs("no lap time here"), null);
 });
@@ -123,7 +124,7 @@ test("bop-laps: enforces max 1/day automatic post ONLY on new weekly records & e
   assert.equal(rNoNew.skipped, true);
   assert.equal(rNoNew.reason, "no_new_records");
 
-  // On-demand /bop-laps inside #general -> automatically ephemeral (flags: 68)
+  // On-demand /bop-laps inside #general -> automatically ephemeral (flags: 64, NOT 68 so embeds render!)
   const cmdGeneral = handleBopLapsInteraction({
     type: 2,
     channel_id: "1188239583478022167",
@@ -131,9 +132,20 @@ test("bop-laps: enforces max 1/day automatic post ONLY on new weekly records & e
     data: { name: "bop-laps", options: [{ name: "semana", value: 1 }] },
   }, { weeklyData });
   assert.equal(cmdGeneral.response.type, 4);
-  assert.equal(cmdGeneral.response.data.flags, 68);
+  assert.equal(cmdGeneral.response.data.flags, 64);
+  assert.equal(cmdGeneral.response.data.embeds.length, 1);
+  assert.ok(cmdGeneral.response.data.embeds[0].fields.length >= 2);
   assert.match(cmdGeneral.response.data.content, /^[A-Za-z0-9]/);
   assert.doesNotMatch(JSON.stringify(cmdGeneral.response.data), /\bhymo\b/i);
+
+  // Public /bop-laps outside #general -> must NOT set flags: 4 (SUPPRESS_EMBEDS)
+  const cmdPublic = handleBopLapsInteraction({
+    type: 2,
+    channel_id: "1218987338600939590",
+    locale: "es-ES",
+    data: { name: "bop-laps", options: [{ name: "semana", value: 1 }] },
+  }, { weeklyData });
+  assert.equal(cmdPublic.response.data.flags, undefined);
 
   const built = buildBopLapsPayload({ weeklyData, weekNum: 13 });
   assert.deepEqual(built.tracks, ["Nürburgring Combined"]);

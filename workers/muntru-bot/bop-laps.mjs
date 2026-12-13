@@ -65,10 +65,11 @@ function fnv1a(str) {
   return (h >>> 0).toString(16).padStart(8, "0");
 }
 
-/** Parses `M:SS.mmm`, `MM:SS,mmm`, or `Mm SS.mmms` into milliseconds. Returns null if invalid/unrealistic. */
+/** Parses `New: MM:SS.mmm` (prioritized), `M:SS.mmm`, `MM:SS,mmm`, or `Mm SS.mmms` into milliseconds. Returns null if invalid/unrealistic. */
 export function parseLapTimeMs(text) {
   const s = String(text || "");
   const m =
+    s.match(/\b(?:new|actual|current|best)\s*[:\-]?\s*(\d{1,2}):([0-5]\d)[.,](\d{2,3})\b/i) ||
     s.match(/\b(\d{1,2}):([0-5]\d)[.,](\d{2,3})\b/) ||
     s.match(/\b(\d{1,2})\s*m\s*([0-5]?\d)[.,](\d{2,3})\s*s?\b/i);
   if (!m) return null;
@@ -332,6 +333,25 @@ export function buildBopLapsPayload({
   const tables = tracks.map((t) => buildTrackBopTable(t, parsedLaps, brandIcons, weekWindow, catKey));
   const totalRecorded = tables.reduce((acc, tb) => acc + tb.recordedBrandsCount, 0);
 
+  // If no laps match this week's exact tracks, note clearly if other circuits/dates have laps in #laps
+  let otherContextNote = "";
+  if (totalRecorded === 0 && parsedLaps.length > 0) {
+    const catLaps = parsedLaps.filter((l) => (l.category || "GT3") === catKey);
+    const sampleTracks = [];
+    for (const l of catLaps.length ? catLaps : parsedLaps) {
+      const m = l.rawLower.match(/\b(watkins glen|monza|paul ricard|road america|motegi|mosport|aragon|aragón|nürburgring|nurburgring|daytona|hockenheim|silverstone|imola|spa|mugello|interlagos|red bull ring|bathurst|le mans|sebring|suzuka|laguna seca|barcelona)\b/i);
+      if (m) {
+        const label = m[1].replace(/\b\w/g, (ch) => ch.toUpperCase());
+        if (!sampleTracks.includes(label)) sampleTracks.push(label);
+      }
+      if (sampleTracks.length >= 4) break;
+    }
+    const countRef = catLaps.length || parsedLaps.length;
+    otherContextNote = isEn
+      ? `\nNote: #laps currently has ${countRef} recorded laps on other circuits/dates (${sampleTracks.join(", ") || "various tracks"}), none matching ${tracks.join(" / ")} in this active week window.`
+      : `\nNota: #laps tiene ${countRef} vueltas registradas en otros circuitos o fechas (${sampleTracks.join(", ") || "varios circuitos"}), ninguna coincidente con ${tracks.join(" / ")} en la ventana activa.`;
+  }
+
   const fields = tables.map((tb) => ({
     name: `${tb.category} · ${tb.trackName}${tb.fastestFormatted ? ` · Ref: ${tb.fastestFormatted}` : " · Sin vueltas registradas aún"}`,
     value: tb.rows.map((r) => r.line).join("\n").slice(0, 1020),
@@ -376,16 +396,16 @@ export function buildBopLapsPayload({
       embeds: [
         {
           title,
-          description: isEn
+          description: (isEn
             ? "Road categories & brands sorted alphabetically (A -> Z) showing best active-week time & delta only (anonymous, zero driver names, zero fabricated times)."
-            : "Categorías road y marcas ordenadas alfabéticamente (A -> Z) con mejor tiempo de la semana activa y delta frente a referencia (anónimo, sin nombres de piloto ni tiempos inventados).",
+            : "Categorías road y marcas ordenadas alfabéticamente (A -> Z) con mejor tiempo de la semana activa y delta frente a referencia (anónimo, sin nombres de piloto ni tiempos inventados).") + otherContextNote,
           color: 0x22C55E,
           fields,
           footer: { text: `Muntru Bot · BoP Laps 2027 S1 ${weekCode} · A–Z` },
           timestamp: (now instanceof Date ? now : new Date()).toISOString(),
         },
       ],
-      flags: 4,
+      // IMPORTANT: Never set flag 4 (SUPPRESS_EMBEDS) on messages with embeds!
       allowed_mentions: { parse: [] },
     },
   };
@@ -696,6 +716,7 @@ export function handleBopLapsInteraction(interaction, { weeklyData, cachedLaps =
     origin: env.PUBLIC_SITE_ORIGIN || "https://muntru.me",
     now: new Date(),
   });
-  if (isPrivate) built.payload.flags = 68;
+  // Use 64 (EPHEMERAL) without 4 (SUPPRESS_EMBEDS) so the BoP table embed renders cleanly!
+  if (isPrivate) built.payload.flags = 64;
   return { response: { type: 4, data: built.payload } };
 }
