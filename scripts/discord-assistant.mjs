@@ -20,6 +20,7 @@ import { dict } from "../src/i18n/dict.mjs";
 import { detectMessageLang, suppressLinkPreviews } from "../discord-bot/inactivity-watcher.mjs";
 import { formatChannelGuide } from "../discord-bot/channel-structure.mjs";
 import { RADIO_CATEGORIES, RADIO_VISIBILITY, buildRadioTipPayload, handleRadioTipComponent, normalizeRadioCategory, getCategoryPool } from "../discord-bot/radio-tips.mjs";
+import { askMuntrumeAi, createIracingFeed } from "../discord-bot/iracing-feed.mjs";
 export * from "./assistant/core.mjs";
 export { loadSiteLinks, createFileStore, loadKnowledge, createSiteData, fileDisk } from "./assistant/node-io.mjs";
 
@@ -129,6 +130,22 @@ export const ASSISTANT_COMMANDS = [
   ] },
   { type: 1, ...L("salud", "health"), ...D("Comprobación rápida de salud de bot.muntru.me", "Quick health check for bot.muntru.me") },
   { type: 1, ...L("canales", "channels"), ...D("Guía limpia de canales del servidor (sin previews)", "Clean server channel guide (no link previews)") },
+  { type: 1, ...L("preguntar", "ask-ai"), ...D("Consulta a Muntrume AI (ai.muntru.me) en DM o servidor", "Ask Muntrume AI (ai.muntru.me) in DM or server"), options: [
+    opt(3, "consulta", "query", "Tu pregunta sobre simracing, setups o estrategia", "Your simracing, setup or strategy question", { required: true, max_length: 300 }),
+    opt(3, "visibilidad", "visibility", "Solo para mí o para todos", "Only for me or for everyone", {
+      choices: RADIO_VISIBILITY.map((v) => ({ name: v.es, name_localizations: { "en-US": v.en, "en-GB": v.en }, value: v.value })),
+    }),
+  ] },
+  { type: 1, ...L("iracing", "iracing"), ...D("Estado en vivo de iRacing, parches y novedades X.com", "Live iRacing server status, patches & X.com updates"), options: [
+    opt(3, "seccion", "section", "Todo, solo estado o solo novedades", "All, status only or news only", {
+      choices: [
+        { name: "Todo / All", value: "all" },
+        { name: "Estado servidores / Server status", value: "estado" },
+        { name: "Novedades X.com / News", value: "noticias" },
+      ],
+    }),
+  ] },
+  { type: 1, ...L("setups", "setups"), ...D("Acceso rápido a la bóveda de setups sin previews", "Quick access to the setup vault without link previews") },
 ];
 for (const c of ASSISTANT_COMMANDS) {
   if (c.name !== "evento-servidor") {
@@ -162,6 +179,9 @@ const HELP = [
   ["rapido", "quick", "enlaces rápidos sin preview (setups, calendario, skins, endurance)", "quick no-preview links (setups, schedule, skins, endurance)"],
   ["salud", "health", "salud rápida de bot.muntru.me (0 D1)", "quick health check for bot.muntru.me (0 D1)"],
   ["canales", "channels", "guía limpia de canales del servidor", "clean server channel guide"],
+  ["preguntar", "ask-ai", "consulta a Muntrume AI (ai.muntru.me)", "ask Muntrume AI (ai.muntru.me)"],
+  ["iracing", "iracing", "estado de servidores iRacing y novedades X.com", "iRacing server status & X.com updates"],
+  ["setups", "setups", "acceso directo a la bóveda de setups (<url>)", "direct access to the setup vault (<url>)"],
   ["alta", "alta", "pedir el alta en el equipo", "request to join the team"],
 ];
 
@@ -196,8 +216,23 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
     const hello = tr(lang, "hello", { name, __pick: hashStr(userId + ":" + Math.floor(now() / DAY)) });
     return { userId, prefs, lang, name, tz, hello, t: (k, v) => tr(lang, k, v) };
   }
-  const embed = (c, title, description, fields = [], extra = {}) => ({ embeds: [{ title, description: String(description || "").slice(0, 4000), color: COLOR, fields: fields.slice(0, 25), footer: { text: tr(c.lang, "footer") }, ...extra }], allowed_mentions: { parse: [] } });
-  const reply = (payload, ephemeral = true) => ({ response: { type: 4, data: { ...payload, ...(ephemeral ? { flags: 64 } : {}) } } });
+  const embed = (c, title, description, fields = [], extra = {}) => {
+    if (extra && extra.url) {
+      return { embeds: [{ title, description: suppressLinkPreviews(String(description || "")).slice(0, 4000), color: COLOR, fields: fields.slice(0, 25), footer: { text: tr(c.lang, "footer") }, ...extra }], allowed_mentions: { parse: [] } };
+    }
+    const parts = [];
+    if (title) parts.push("**" + title + "**");
+    if (description) parts.push(suppressLinkPreviews(String(description)));
+    if (fields && fields.length) {
+      parts.push(fields.slice(0, 25).map((f) => "• **" + f.name + ":** " + suppressLinkPreviews(String(f.value || ""))).join("\n"));
+    }
+    return { content: parts.join("\n").slice(0, 1950), flags: 4, allowed_mentions: { parse: [] } };
+  };
+  const reply = (payload, ephemeral = true) => {
+    const baseFlags = Number(payload && payload.flags) || 0;
+    const flags = ephemeral ? (baseFlags | 64) : (baseFlags || undefined);
+    return { response: { type: 4, data: { ...payload, ...(flags !== undefined ? { flags } : {}) } } };
+  };
   const deferred = (interaction, build, ephemeral = true) => ({
     response: { type: 5, data: ephemeral ? { flags: 64 } : {} },
     after: async (api) => {
@@ -479,8 +514,37 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
     const mode = dictText(aiOn() ? "bot.status.mode.ai" : "bot.status.mode.local", c.lang);
     return plainReply(dictText("bot.health.body", c.lang, { where, mode, site: origin, botUrl }));
   }
+  const iracingFeed = createIracingFeed({ env, fetchImpl, now, news });
   function cmdCanales(interaction, c) {
     return plainReply(formatChannelGuide({ env, lang: c.lang, origin, botUrl }));
+  }
+  function cmdPreguntar(interaction, c) {
+    const { get } = options(interaction);
+    const q = cleanText(get("consulta") || "", 300);
+    const ephemeral = get("visibilidad") !== "public";
+    return deferred(interaction, async () => {
+      const aiRes = await askMuntrumeAi({ question: q, lang: c.lang, env: { ...env, MUNTRUME_AI_ENDPOINT: env.MUNTRUME_AI_ENDPOINT || "https://ai.muntru.me/api/ai" }, fetchImpl });
+      if (aiRes && aiRes.text) {
+        const footer = "\n_Muntrume AI · <https://ai.muntru.me>_";
+        return { content: suppressLinkPreviews(aiRes.text + footer).slice(0, 1950), flags: 4, allowed_mentions: { parse: [] } };
+      }
+      return answer(c, q);
+    }, ephemeral);
+  }
+  function cmdIracing(interaction, c) {
+    const { get } = options(interaction);
+    const section = String(get("seccion") || "all").toLowerCase();
+    return deferred(interaction, async () => {
+      const content = await iracingFeed.formatSummary({ lang: c.lang, section, origin });
+      return { content: content.slice(0, 1950), flags: 4, allowed_mentions: { parse: [] } };
+    }, false);
+  }
+  function cmdSetupsQuick(interaction, c) {
+    const en = c.lang === "en";
+    const text = en
+      ? `**Muntrume Setup Vault** — 0 D1 · non-destructive\n• All setups: <${origin}/setups/>\n• Setup Vault (.sto): <${origin}/garage/>\n• Fixed builder: <${origin}/setup-builder/>\n• Search by car/track: \`/setup\``
+      : `**Bóveda de Setups Muntrume** — 0 D1 · no destructivo\n• Catálogo completo: <${origin}/setups/>\n• Setup Vault (.sto): <${origin}/garage/>\n• Generador Fixed: <${origin}/setup-builder/>\n• Buscar coche/circuito: \`/setup\``;
+    return plainReply(text);
   }
   function cmdAyuda(interaction, c) {
     const en = c.lang === "en";
@@ -506,6 +570,10 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
       const ctxText = await groundingContext(c, q);
       const text = await chat([{ role: "system", content: systemPrompt(c, ctxText) }, { role: "user", content: q }]);
       if (text) return embed(c, c.t("askTitle"), text.slice(0, 1800));
+    } else if (env.MUNTRUME_AI_ENDPOINT && env.MUNTRUME_AI_ENDPOINT !== "0") {
+      if (!rateOk(c.userId)) return embed(c, c.t("askTitle"), c.hello + " " + c.t("aiRate"));
+      const mAi = await askMuntrumeAi({ question: q, lang: c.lang, env, fetchImpl });
+      if (mAi && mAi.text) return { content: suppressLinkPreviews(mAi.text + "\n_Muntrume AI · <https://ai.muntru.me>_").slice(0, 1950), flags: 4, allowed_mentions: { parse: [] } };
     }
     let pages = [], llms = "";
     try { pages = (await site.get("/api/index.json")).data.pages || []; } catch {}
@@ -693,6 +761,10 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
     if (/^(canales|channels)\b/i.test(text)) {
       return { ...cmdCanales({ guild_id: message.guild_id, data: { options: [] } }, c).response.data, message_reference: { message_id: message.id } };
     }
+    if (/^(iracing)\b/i.test(text)) {
+      const summary = await iracingFeed.formatSummary({ lang: c.lang, section: "all", origin });
+      return { content: summary.slice(0, 1950), flags: 4, allowed_mentions: { parse: [] }, message_reference: { message_id: message.id } };
+    }
     if (/^(ayuda|help)\b/i.test(text)) {
       return { ...cmdAyuda({ guild_id: message.guild_id, data: { options: [] } }, c).response.data, message_reference: { message_id: message.id } };
     }
@@ -702,7 +774,7 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
     return { ...(await answer(c, text)), message_reference: { message_id: message.id } };
   }
 
-  const HANDLERS = { perfil: cmdPerfil, semana: cmdSemana, calendario: cmdCalendario, "proxima-carrera": cmdProxima, setup: cmdSetup, "setups-semana": cmdSetupsSemana, endurance: cmdEndurance, novedades: cmdNovedades, skins: (i, c) => linksEmbed(c, "skins"), recursos: (i, c) => linksEmbed(c, "recursos"), docs: (i, c) => linksEmbed(c, "docs"), api: (i, c) => linksEmbed(c, "api"), enlaces: cmdEnlaces, recordatorio: cmdRecordatorio, consejo: cmdConsejo, pregunta: cmdPregunta, ayuda: cmdAyuda, probar: cmdProbar, estado: cmdEstado, rapido: cmdRapido, salud: cmdSalud, canales: cmdCanales, combustible: cmdCombustible, hora: cmdHora, agenda: cmdAgenda, "evento-servidor": cmdEventoServidor };
+  const HANDLERS = { perfil: cmdPerfil, semana: cmdSemana, calendario: cmdCalendario, "proxima-carrera": cmdProxima, setup: cmdSetup, setups: cmdSetupsQuick, "setups-semana": cmdSetupsSemana, endurance: cmdEndurance, novedades: cmdNovedades, skins: (i, c) => linksEmbed(c, "skins"), recursos: (i, c) => linksEmbed(c, "recursos"), docs: (i, c) => linksEmbed(c, "docs"), api: (i, c) => linksEmbed(c, "api"), enlaces: cmdEnlaces, recordatorio: cmdRecordatorio, consejo: cmdConsejo, pregunta: cmdPregunta, preguntar: cmdPreguntar, iracing: cmdIracing, ayuda: cmdAyuda, probar: cmdProbar, estado: cmdEstado, rapido: cmdRapido, salud: cmdSalud, canales: cmdCanales, combustible: cmdCombustible, hora: cmdHora, agenda: cmdAgenda, "evento-servidor": cmdEventoServidor };
 
   async function autocomplete(interaction) {
     const { focused, get } = options(interaction);

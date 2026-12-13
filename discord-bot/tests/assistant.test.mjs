@@ -102,7 +102,7 @@ test("/perfil set, ver and borrar; invalid timezone refused", async () => {
   assert.match(textOf(bad.payload), /Mars\/Olympus/);
   assert.equal(store.getUser(USER), null);
   const ok = await run(a, cmd("perfil", sub("set", [{ name: "clase", value: "GT3" }, { name: "coche", value: "porsche-911-gt3-r-992" }, { name: "idioma", value: "en" }, { name: "zona_horaria", value: "America/Mexico_City" }, { name: "recordatorios", value: true }])));
-  assert.equal(ok.payload.flags, 64);
+  assert.equal(ok.payload.flags & 64, 64);
   assert.match(textOf(ok.payload), /Profile updated/);
   assert.deepEqual([store.getUser(USER).cls, store.getUser(USER).car, store.getUser(USER).carName, store.getUser(USER).tz], ["GT3", "porsche-911-gt3-r-992", "Porsche 911 GT3 R (992)", "America/Mexico_City"]);
   const view = await run(a, cmd("perfil", sub("ver")));

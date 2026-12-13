@@ -260,7 +260,7 @@ test("Discord /novedades: not connected note, then filtered list with sim autoco
   const out = await off.handle(i);
   const calls = [];
   await out.after(async (m, r, b) => { calls.push(b); return { ok: true }; });
-  assert.match(calls[0].embeds[0].description, /X_BEARER_TOKEN/);
+  assert.match(calls[0].content || calls[0].embeds[0].description, /X_BEARER_TOKEN/);
   const news = createXFeed({ env: { X_BEARER_TOKEN: X_TOKEN }, config: CFG, fetchImpl: mockFetch({ x: xApi([]) }), now: () => NOW });
   const on = createAssistant({ env: {}, fetchImpl: mockFetch(), now: () => NOW, news });
   const ac = await on.handle({ type: 4, member: i.member, data: { name: "novedades", options: [{ name: "sim", value: "two", focused: true }] } });
@@ -268,9 +268,10 @@ test("Discord /novedades: not connected note, then filtered list with sim autoco
   const o2 = await on.handle({ ...i, data: { name: "novedades", options: [{ name: "tipo", value: "leak" }] } });
   const c2 = [];
   await o2.after(async (m, r, b) => { c2.push(b); return { ok: true }; });
-  assert.match(c2[0].embeds[0].description, /Alberto/);
-  assert.match(c2[0].embeds[0].description, /x\.com\/CreatorTwo\/status\/3/);
-  assert.doesNotMatch(c2[0].embeds[0].description, /status\/2/);
+  const d2 = c2[0].content || c2[0].embeds[0].description;
+  assert.match(d2, /Alberto/);
+  assert.match(d2, /x\.com\/CreatorTwo\/status\/3/);
+  assert.doesNotMatch(d2, /status\/2/);
 });
 
 test("sources file: valid handles, categories, sims; no token stored", () => {
