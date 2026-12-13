@@ -13,6 +13,7 @@ import { cacheDisk } from "./node-io.worker.mjs";
 import { verifySignature } from "./verify.mjs";
 import { handleAutosortInteraction } from "./commands.mjs";
 import { CODE_REV } from "./gateway.mjs";
+import { BOT_FAVICON_SVG, renderBotLandingHtml } from "./landing.mjs";
 export { GatewayBot } from "./gateway.mjs";
 
 let assistant = null; // per isolate (in-memory prefs; no D1/KV)
@@ -65,10 +66,6 @@ function isAuthorizedAdmin(request, env) {
   return Boolean(provided && safeEqual(provided, expected));
 }
 
-function renderMinimalLandingFallback(botUrl, origin, appId, inviteUrl) {
-  return `<!doctype html><html lang="es"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Muntru Bot · Muntrume Motorsport</title><style>body{margin:0;background:#07090b;color:#f4f7f6;font-family:system-ui,-apple-system,sans-serif;display:grid;place-items:center;min-height:100vh;padding:24px}main{max-width:560px;width:100%;border:1px solid rgba(255,255,255,.1);border-radius:16px;background:#0d1216;padding:28px}h1{margin:0 0 10px;font-size:1.5rem}p{color:#b7c4c0;line-height:1.55;margin:0 0 18px}a.btn{display:inline-flex;align-items:center;gap:8px;background:#00e5a0;color:#05130f;font-weight:700;padding:11px 18px;border-radius:10px;text-decoration:none}nav{margin-top:18px;display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem}nav a{color:#6ee7b7;text-decoration:none}</style></head><body><main><h1>Muntru Bot</h1><p>Asistente de Discord para Muntrume Motorsport (App ${appId}). Radios reales, setups de la semana y ayuda en lenguaje natural en español e inglés.</p><a class="btn" href="${inviteUrl}" target="_blank" rel="noopener noreferrer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>Añadir a tu servidor</a><nav><a href="${origin}/bot/">Guía completa</a><a href="${botUrl}/health">Estado JSON</a><a href="${origin}/bot/terms/">Condiciones</a><a href="${origin}/bot/privacy/">Privacidad</a></nav></main></body></html>`;
-}
-
 export default {
   async fetch(request, env, ctx) {
     try {
@@ -77,31 +74,24 @@ export default {
     const botUrl = String(env.BOT_PUBLIC_URL || env.PUBLIC_BOT_ORIGIN || "https://bot.muntru.me").replace(/\/+$/, "");
     const appId = env.DISCORD_APPLICATION_ID || "1581452035994292278";
     const inviteUrl = "https://discord.com/oauth2/authorize?client_id=" + appId + "&permissions=274878286912&scope=bot%20applications.commands";
+    if (url.pathname === "/favicon.svg" || url.pathname === "/favicon.ico") {
+      return new Response(BOT_FAVICON_SVG, {
+        status: 200,
+        headers: {
+          "Content-Type": "image/svg+xml; charset=utf-8",
+          "Cache-Control": "public, max-age=86400",
+          "X-Content-Type-Options": "nosniff",
+        },
+      });
+    }
     if (url.pathname === "/") {
       const accept = String(request.headers.get("Accept") || "");
       if (accept.includes("text/html")) {
-        try {
-          const upstream = await fetch(origin + "/bot/", {
-            headers: { "User-Agent": "MuntruBot-LandingProxy/1.0" },
-            signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(4000) : undefined,
-          });
-          if (upstream.ok) {
-            const html = await upstream.text();
-            return new Response(html, {
-              status: 200,
-              headers: {
-                "Content-Type": "text/html; charset=utf-8",
-                "Cache-Control": "public, max-age=300",
-                "X-Content-Type-Options": "nosniff",
-              },
-            });
-          }
-        } catch {}
-        return new Response(renderMinimalLandingFallback(botUrl, origin, appId, inviteUrl), {
+        return new Response(renderBotLandingHtml({ appId, origin, botUrl, inviteUrl }), {
           status: 200,
           headers: {
             "Content-Type": "text/html; charset=utf-8",
-            "Cache-Control": "public, max-age=60",
+            "Cache-Control": "public, max-age=300",
             "X-Content-Type-Options": "nosniff",
           },
         });
