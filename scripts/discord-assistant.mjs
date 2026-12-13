@@ -90,6 +90,10 @@ export const ASSISTANT_COMMANDS = [
     ] }),
     opt(3, "circuito", "track", "Buscar por circuito (ej. Monza, Watkins, Paul Ricard)", "Search by track (e.g. Monza, Watkins, Paul Ricard)", { max_length: 80 }),
   ] },
+  { type: 1, ...L("bop-laps", "bop-laps"), ...D("Tabla BoP de tiempos por marca (A-Z) desde #laps y Garage 61", "BoP lap table by brand (A-Z) from #laps & Garage 61"), options: [
+    opt(4, "semana", "week", "Semana (1-12 regular, 13 NEC)", "Week (1-12 regular, 13 NEC)", { min_value: 1, max_value: 13 }),
+    opt(3, "circuito", "track", "Circuito concreto (ej. Monza, Watkins Glen)", "Specific track (e.g. Monza, Watkins Glen)", { max_length: 80 }),
+  ] },
   { type: 1, ...L("endurance", "endurance"), ...D("Próximos eventos de resistencia", "Upcoming endurance events") },
   { type: 1, ...L("novedades", "news"), ...D("Novedades de la comunidad del simracing", "Sim-racing community news"), options: [opt(3, "sim", "sim", "Filtrar por simulador", "Filter by sim", { autocomplete: true, max_length: 20 }), opt(3, "tipo", "type", "Tipo de novedad", "News type", { choices: [["Actualización", "Update", "update"], ["Rumor", "Rumour", "leak"], ["Vídeo", "Video", "video"], ["Evento", "Event", "event"]].map(([es, en, v]) => ({ name: es, name_localizations: { "en-US": en, "en-GB": en }, value: v })) })] },
   { type: 1, ...L("skins", "skins"), ...D("Enlaces a skins y al estudio", "Links to skins and the studio") },
@@ -203,6 +207,7 @@ const HELP = [
   ["radar", "radar", "novedades road/GT3/IMSA/NEC de iRacing, YouTube, X y Reddit", "road/GT3/IMSA/NEC updates from iRacing, YouTube, X & Reddit"],
   ["rol", "role", "activar o quitar roles abiertos (Fan / iRacing)", "toggle open roles (Fan / iRacing)"],
   ["condiciones", "conditions", "clima, temp. pista/aire, hora sim y formato por evento 2027 S1", "weather, track/air temp, sim time & format per 2027 S1 event"],
+  ["bop-laps", "bop-laps", "tabla BoP de mejores tiempos por marca (A-Z) desde #laps", "BoP best lap table by brand (A-Z) from #laps"],
   ["endurance", "endurance", "eventos de resistencia", "endurance events"],
   ["novedades", "news", "novedades de la comunidad", "community news"],
   ["recordatorio", "reminder", "avisos por DM antes de correr", "DM reminders before racing"],

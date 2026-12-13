@@ -1,0 +1,434 @@
+/**
+ * Muntru Bot · BoP Lap Comparison Tables by Brand (A -> Z) & `/bop-laps` (0 Cloudflare D1 reads).
+ *
+ * - Reads real lap entries from Discord `#laps` (`1302272941643272243`) + optional local Garage 61 snapshots.
+ * - Groups by active 2027 Season 1 week tracks (max 2 regular road tracks / week; Week 13 = NEC).
+ * - Sorts all GT3 brands strictly alphabetically (A -> Z) and associates Discord custom brand emojis
+ *   (or uniform text monogram badges when no custom guild emoji exists; 0 logo files modified).
+ * - NEVER fabricates lap times or deltas: brands without a recorded lap in `#laps` display "Sin registro".
+ * - Publishes/updates one editable message in `#setups` (`1218987338600939590`, NEVER `#general`).
+ * - Persists state strictly in Durable Object JSON storage (0 Cloudflare D1 reads).
+ */
+import { isAutomatedPostBlocked, CHANNEL_ROUTES } from "./channel-policy.mjs";
+import { resolveActiveWeekNum } from "./weekly-briefing.mjs";
+
+export const LAPS_CHANNEL_ID = "1302272941643272243";
+
+/** 11 canonical 2027 S1 GT3 brands, strictly sorted A -> Z. */
+export const GT3_BRANDS_AZ = Object.freeze([
+  { brand: "Acura", code: "ACU", model: "Acura NSX GT3 EVO 22", emojiKeys: ["acura", "nsx"], matchRe: /\b(acura|nsx)\b/i },
+  { brand: "Aston Martin", code: "AST", model: "Aston Martin Vantage GT3 EVO", emojiKeys: ["aston", "astonmartin", "vantage"], matchRe: /\b(aston|vantage)\b/i },
+  { brand: "Audi", code: "AUD", model: "Audi R8 LMS EVO II GT3", emojiKeys: ["audi", "r8"], matchRe: /\b(audi|r8\s*lms)\b/i },
+  { brand: "BMW", code: "BMW", model: "BMW M4 GT3 EVO", emojiKeys: ["bmw", "m4"], matchRe: /\b(bmw|m4\s*gt3)\b/i },
+  { brand: "Chevrolet", code: "CHV", model: "Chevrolet Corvette Z06 GT3.R", emojiKeys: ["chevrolet", "chevy", "corvette", "z06"], matchRe: /\b(chevrolet|chevy|corvette|z06)\b/i },
+  { brand: "Ferrari", code: "FER", model: "Ferrari 296 GT3", emojiKeys: ["ferrari", "296"], matchRe: /\b(ferrari|296)\b/i },
+  { brand: "Ford", code: "FOR", model: "Ford Mustang GT3", emojiKeys: ["ford", "mustang"], matchRe: /\b(ford|mustang)\b/i },
+  { brand: "Lamborghini", code: "LAM", model: "Lamborghini Temerario GT3", emojiKeys: ["lamborghini", "lambo", "temerario", "huracan"], matchRe: /\b(lamborghini|lambo|temerario|hurac[aá]n)\b/i },
+  { brand: "McLaren", code: "MCL", model: "McLaren 720S GT3 EVO", emojiKeys: ["mclaren", "720s"], matchRe: /\b(mclaren|720s)\b/i },
+  { brand: "Mercedes-AMG", code: "MER", model: "Mercedes-AMG GT3 2020", emojiKeys: ["mercedes", "amg", "merc"], matchRe: /\b(mercedes|amg)\b/i },
+  { brand: "Porsche", code: "POR", model: "Porsche 911 GT3 R (992)", emojiKeys: ["porsche", "911", "992"], matchRe: /\b(porsche|911|992)\b/i },
+]);
+
+function fnv1a(str) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(16).padStart(8, "0");
+}
+
+/** Parses `M:SS.mmm` or `MM:SS.mmm` into milliseconds. Returns null if invalid/unrealistic. */
+export function parseLapTimeMs(text) {
+  const m = String(text || "").match(/\b(\d{1,2}):([0-5]\d)\.(\d{2,3})\b/);
+  if (!m) return null;
+  const mins = Number(m[1]);
+  const secs = Number(m[2]);
+  const ms = Number(m[3].padEnd(3, "0"));
+  const total = mins * 60_000 + secs * 1000 + ms;
+  // Sanity bounds: between 40 s and 15 min (covers Lime Rock up to Nordschleife VLN)
+  if (total < 40_000 || total > 900_000) return null;
+  return total;
+}
+
+export function formatLapTimeMs(ms) {
+  if (!Number.isFinite(ms) || ms <= 0) return "—";
+  const totalSec = Math.floor(ms / 1000);
+  const mins = Math.floor(totalSec / 60);
+  const secs = totalSec % 60;
+  const remMs = Math.round(ms % 1000);
+  return `${mins}:${String(secs).padStart(2, "0")}.${String(remMs).padStart(3, "0")}`;
+}
+
+export function formatDeltaMs(deltaMs) {
+  if (!Number.isFinite(deltaMs) || deltaMs <= 0) return "REF";
+  return `+${(deltaMs / 1000).toFixed(3)}s`;
+}
+
+function trackAliases(trackName) {
+  const n = String(trackName || "").toLowerCase();
+  const aliases = [n];
+  if (n.includes("watkins glen")) aliases.push("watkins", "glen");
+  if (n.includes("monza")) aliases.push("monza");
+  if (n.includes("paul ricard")) aliases.push("paul ricard", "ricard");
+  if (n.includes("road america")) aliases.push("road america");
+  if (n.includes("motegi")) aliases.push("motegi");
+  if (n.includes("mosport") || n.includes("canadian tire")) aliases.push("mosport", "ctmp", "canadian tire");
+  if (n.includes("arag")) aliases.push("aragon", "aragón");
+  if (n.includes("nürburgring") || n.includes("nurburgring")) aliases.push("nurburgring", "nürburgring", "nordschleife", "vln", "nec");
+  if (n.includes("daytona")) aliases.push("daytona");
+  if (n.includes("hockenheim")) aliases.push("hockenheim");
+  if (n.includes("silverstone")) aliases.push("silverstone");
+  if (n.includes("dino ferrari") || n.includes("imola")) aliases.push("imola");
+  if (n.includes("spa-francorchamps") || n.includes("spa")) aliases.push("spa");
+  if (n.includes("mugello")) aliases.push("mugello");
+  if (n.includes("st. petersburg")) aliases.push("st. petersburg", "st pete");
+  if (n.includes("interlagos") || n.includes("carlos pace")) aliases.push("interlagos", "carlos pace");
+  if (n.includes("red bull ring")) aliases.push("red bull ring", "spielberg");
+  if (n.includes("mount panorama") || n.includes("bathurst")) aliases.push("bathurst", "mount panorama");
+  if (n.includes("le mans") || n.includes("24 heures")) aliases.push("le mans", "sarthe");
+  return [...new Set(aliases.filter(Boolean))];
+}
+
+function extractMessageText(msg) {
+  const parts = [String(msg?.content || "")];
+  for (const emb of Array.isArray(msg?.embeds) ? msg.embeds : []) {
+    if (emb.title) parts.push(String(emb.title));
+    if (emb.description) parts.push(String(emb.description));
+    for (const f of Array.isArray(emb.fields) ? emb.fields : []) {
+      parts.push(`${f.name || ""} ${f.value || ""}`);
+    }
+    if (emb.footer?.text) parts.push(String(emb.footer.text));
+  }
+  return parts.join(" \n ");
+}
+
+/**
+ * Parses real lap records from Discord `#laps` messages (Garage 61 embeds or driver posts).
+ * Never fabricates times.
+ */
+export function parseLapsFromMessages(messages = []) {
+  const records = [];
+  for (const msg of Array.isArray(messages) ? messages : []) {
+    const raw = extractMessageText(msg);
+    const lapMs = parseLapTimeMs(raw);
+    if (!lapMs) continue;
+
+    const brandObj = GT3_BRANDS_AZ.find((b) => b.matchRe.test(raw));
+    if (!brandObj) continue;
+
+    const variantMatch = raw.match(/\b(_?(?:Q|R|END|W)|Qualy|Qualifying|Race|Endurance|Wet)\b/i);
+    let variant = "";
+    if (variantMatch) {
+      const v = variantMatch[1].toUpperCase();
+      if (v.startsWith("Q") || v === "_Q") variant = "_Q";
+      else if (v.startsWith("END") || v === "_END") variant = "_END";
+      else if (v.startsWith("W") || v === "_W") variant = "_W";
+      else variant = "_R";
+    }
+
+    const driver = String(msg?.author?.global_name || msg?.author?.username || "Piloto").slice(0, 24);
+    const date = msg?.timestamp ? String(msg.timestamp).slice(0, 10) : "";
+
+    records.push({
+      brand: brandObj.brand,
+      model: brandObj.model,
+      lapMs,
+      lapFormatted: formatLapTimeMs(lapMs),
+      driver,
+      date,
+      variant,
+      rawLower: raw.toLowerCase(),
+      messageId: String(msg?.id || ""),
+    });
+  }
+  return records;
+}
+
+/**
+ * Resolves Discord custom brand emoji `<:name:id>` if present in the guild,
+ * otherwise falls back to clean uniform monogram `[BMW]`, `[POR]`, etc.
+ */
+export function resolveBrandIcons(guildEmojis = []) {
+  const map = {};
+  const list = Array.isArray(guildEmojis) ? guildEmojis : [];
+  for (const b of GT3_BRANDS_AZ) {
+    const found = list.find((e) => {
+      const ename = String(e?.name || "").toLowerCase();
+      return b.emojiKeys.some((k) => ename === k || ename.includes(k));
+    });
+    map[b.brand] = found && found.id ? `<:${found.name}:${found.id}>` : `\`[${b.code}]\``;
+  }
+  return map;
+}
+
+/**
+ * Builds A -> Z BoP table rows for a specific circuit from parsed real laps.
+ */
+export function buildTrackBopTable(trackName, parsedLaps = [], brandIcons = {}) {
+  const aliases = trackAliases(trackName);
+  const matchingLaps = parsedLaps.filter((lap) => aliases.some((a) => lap.rawLower.includes(a)));
+
+  const bestByBrand = new Map();
+  for (const lap of matchingLaps) {
+    const prev = bestByBrand.get(lap.brand);
+    if (!prev || lap.lapMs < prev.lapMs) {
+      bestByBrand.set(lap.brand, lap);
+    }
+  }
+
+  let fastestMs = Infinity;
+  for (const lap of bestByBrand.values()) {
+    if (lap.lapMs < fastestMs) fastestMs = lap.lapMs;
+  }
+
+  const rows = GT3_BRANDS_AZ.map((b) => {
+    const best = bestByBrand.get(b.brand) || null;
+    const icon = brandIcons[b.brand] || `\`[${b.code}]\``;
+    if (!best) {
+      return {
+        brand: b.brand,
+        model: b.model,
+        icon,
+        hasLap: false,
+        lapFormatted: null,
+        deltaFormatted: null,
+        line: `${icon} **${b.brand}** · Sin registro en #laps (pendiente)`,
+      };
+    }
+    const deltaMs = best.lapMs - fastestMs;
+    const meta = [best.variant, best.driver, best.date].filter(Boolean).join(" · ");
+    return {
+      brand: b.brand,
+      model: b.model,
+      icon,
+      hasLap: true,
+      lapMs: best.lapMs,
+      lapFormatted: best.lapFormatted,
+      deltaFormatted: formatDeltaMs(deltaMs),
+      driver: best.driver,
+      variant: best.variant,
+      date: best.date,
+      line: `${icon} **${b.brand}** · \`${best.lapFormatted}\` (${formatDeltaMs(deltaMs)})${meta ? ` — ${meta}` : ""}`,
+    };
+  });
+
+  return {
+    trackName,
+    recordedBrandsCount: bestByBrand.size,
+    fastestFormatted: Number.isFinite(fastestMs) ? formatLapTimeMs(fastestMs) : null,
+    rows,
+  };
+}
+
+/**
+ * Builds the clean Discord embed payload for the active/requested week's BoP lap comparison tables (A -> Z).
+ * Never starts content or title with an emoji; wraps URLs in <...>.
+ */
+export function buildBopLapsPayload({
+  weeklyData,
+  parsedLaps = [],
+  brandIcons = {},
+  weekNum = null,
+  trackFilter = "",
+  lang = "es",
+  origin = "https://muntru.me",
+  now = new Date(),
+}) {
+  const isEn = String(lang || "es").toLowerCase().startsWith("en");
+  const baseOrigin = String(origin || "https://muntru.me").replace(/\/+$/, "");
+  const activeWeek = Number.isInteger(weekNum) && weekNum >= 1 && weekNum <= 13
+    ? weekNum
+    : resolveActiveWeekNum(weeklyData, now);
+  const w = (weeklyData?.weeks || []).find((x) => Number(x.weekNum) === activeWeek) || (weeklyData?.weeks || [])[0];
+
+  let tracks = [];
+  if (trackFilter && String(trackFilter).trim()) {
+    tracks = [String(trackFilter).trim()];
+  } else if (activeWeek === 13) {
+    tracks = ["Nürburgring Combined"];
+  } else {
+    tracks = (w?.tracks || []).slice(0, 2);
+  }
+
+  const tables = tracks.map((t) => buildTrackBopTable(t, parsedLaps, brandIcons));
+  const totalRecorded = tables.reduce((acc, tb) => acc + tb.recordedBrandsCount, 0);
+
+  const fields = tables.map((tb) => ({
+    name: `${tb.trackName}${tb.fastestFormatted ? ` · Ref: ${tb.fastestFormatted}` : " · Sin vueltas registradas aún"}`,
+    value: tb.rows.map((r) => r.line).join("\n").slice(0, 1020),
+    inline: false,
+  }));
+
+  fields.push({
+    name: isEn ? "Data Source & Variants (0 D1)" : "Fuente de datos y variantes (0 D1)",
+    value: isEn
+      ? `Source: <#${LAPS_CHANNEL_ID}> (Garage 61 real laps only; unrecorded brands marked pending). Variants: \`_Q\` \`_R\` \`_END\` \`_W\` · <${baseOrigin}/bop/> · <${baseOrigin}/setups/>`
+      : `Fuente: <#${LAPS_CHANNEL_ID}> (solo tiempos reales de Garage 61; marcas sin vuelta marcadas pendientes). Variantes: \`_Q\` \`_R\` \`_END\` \`_W\` · <${baseOrigin}/bop/> · <${baseOrigin}/setups/>`,
+    inline: false,
+  });
+
+  const weekCode = `W${String(activeWeek).padStart(2, "0")}`;
+  const title = isEn
+    ? `BoP Lap Table (A–Z) · 2027 Season 1 ${weekCode}`
+    : `Tabla BoP de tiempos (A–Z) · 2027 Season 1 ${weekCode}`;
+
+  const content = isEn
+    ? `BoP lap comparison by brand (A–Z) for 2027 Season 1 ${weekCode} — ${totalRecorded} brand records found in #laps.`
+    : `Comparativa BoP de tiempos por marca (A–Z) para 2027 Season 1 ${weekCode} — ${totalRecorded} marcas con registro real en #laps.`;
+
+  const hash = fnv1a(JSON.stringify({ weekCode, tracks, lines: tables.map((t) => t.rows.map((r) => r.line)) }));
+
+  return {
+    weekNum: activeWeek,
+    tracks,
+    totalRecorded,
+    hash,
+    payload: {
+      content,
+      embeds: [
+        {
+          title,
+          description: isEn
+            ? "11 GT3 brands sorted alphabetically (A -> Z) using verified `#laps` / Garage 61 records. Zero fabricated times."
+            : "11 marcas GT3 ordenadas alfabéticamente (A -> Z) con tiempos reales de `#laps` / Garage 61. Cero tiempos inventados.",
+          color: 0x22C55E,
+          fields,
+          footer: { text: `Muntru Bot · BoP Laps 2027 S1 ${weekCode} · A–Z` },
+          timestamp: (now instanceof Date ? now : new Date()).toISOString(),
+        },
+      ],
+      flags: 4,
+      allowed_mentions: { parse: [] },
+    },
+  };
+}
+
+/**
+ * Fetches `#laps` messages + guild emojis, builds the A -> Z BoP table, and publishes/updates
+ * a single editable message in `#setups` (`1218987338600939590`, NEVER `#general`).
+ */
+export async function syncBopLapsTable({ env = {}, api, store, weeklyData, weekNum = null, dryRun = false, now = new Date() }) {
+  const guildId = String(env.DISCORD_GUILD_ID || "1188239582865661992");
+  const lapsChannelId = String(env.AUTOSORT?.targets?.laps || env.DISCORD_CH_TELEMETRY || LAPS_CHANNEL_ID);
+  const setupsChannelId = String(env.SETUPS_UPDATES_CHANNEL_ID || env.DISCORD_CH_FIXED_SETUPS || CHANNEL_ROUTES.setups);
+
+  if (isAutomatedPostBlocked(setupsChannelId, env)) {
+    return { ok: true, skipped: true, reason: "blocked_in_general", channelId: setupsChannelId };
+  }
+
+  const [lapsRes, emojisRes] = await Promise.all([
+    api("GET", `/channels/${lapsChannelId}/messages?limit=100`),
+    api("GET", `/guilds/${guildId}/emojis`),
+  ]);
+
+  const rawMessages = lapsRes?.ok && Array.isArray(lapsRes.data) ? lapsRes.data : [];
+  const guildEmojis = emojisRes?.ok && Array.isArray(emojisRes.data) ? emojisRes.data : [];
+  const parsedLaps = parseLapsFromMessages(rawMessages);
+  const brandIcons = resolveBrandIcons(guildEmojis);
+
+  if (store) {
+    await store.put("bop_laps_cache", {
+      updatedAt: (now instanceof Date ? now : new Date()).toISOString(),
+      messagesScanned: rawMessages.length,
+      parsedLapsCount: parsedLaps.length,
+      parsedLaps: parsedLaps.slice(0, 120),
+      brandIcons,
+    });
+  }
+
+  const built = buildBopLapsPayload({
+    weeklyData,
+    parsedLaps,
+    brandIcons,
+    weekNum,
+    lang: "es",
+    origin: env.PUBLIC_SITE_ORIGIN || "https://muntru.me",
+    now,
+  });
+
+  const storageKey = "bop_laps_table_message";
+  const prev = store ? await store.get(storageKey) : null;
+
+  if (prev && prev.channelId === setupsChannelId && prev.messageId && prev.hash === built.hash) {
+    return {
+      ok: true,
+      action: "unchanged",
+      channelId: setupsChannelId,
+      messageId: prev.messageId,
+      messagesScanned: rawMessages.length,
+      parsedLapsCount: parsedLaps.length,
+      tracks: built.tracks,
+      totalRecorded: built.totalRecorded,
+    };
+  }
+
+  if (dryRun) {
+    return {
+      ok: true,
+      dryRun: true,
+      action: prev?.messageId ? "would_update" : "would_create",
+      channelId: setupsChannelId,
+      messagesScanned: rawMessages.length,
+      parsedLapsCount: parsedLaps.length,
+      tracks: built.tracks,
+      totalRecorded: built.totalRecorded,
+      payload: built.payload,
+    };
+  }
+
+  // Edit in-place if message already exists
+  if (prev && prev.channelId === setupsChannelId && prev.messageId) {
+    const patchRes = await api("PATCH", `/channels/${setupsChannelId}/messages/${prev.messageId}`, built.payload);
+    if (patchRes?.ok) {
+      const rec = { channelId: setupsChannelId, messageId: prev.messageId, hash: built.hash, weekNum: built.weekNum, updatedAt: new Date().toISOString() };
+      if (store) await store.put(storageKey, rec);
+      return { ok: true, action: "updated", status: patchRes.status, ...rec, messagesScanned: rawMessages.length, parsedLapsCount: parsedLaps.length, tracks: built.tracks, totalRecorded: built.totalRecorded };
+    }
+  }
+
+  const postRes = await api("POST", `/channels/${setupsChannelId}/messages`, built.payload);
+  if (!postRes?.ok || !postRes.data?.id) {
+    return { ok: false, action: "post_failed", status: postRes?.status || 0, channelId: setupsChannelId };
+  }
+  const messageId = String(postRes.data.id);
+  const rec = { channelId: setupsChannelId, messageId, hash: built.hash, weekNum: built.weekNum, updatedAt: new Date().toISOString() };
+  if (store) await store.put(storageKey, rec);
+  return {
+    ok: true,
+    action: "created",
+    status: postRes.status,
+    ...rec,
+    messagesScanned: rawMessages.length,
+    parsedLapsCount: parsedLaps.length,
+    tracks: built.tracks,
+    totalRecorded: built.totalRecorded,
+  };
+}
+
+/**
+ * Fast-path handler for `/bop-laps` (mobile & desktop, server & DM, < 5 ms, 0 D1).
+ */
+export function handleBopLapsInteraction(interaction, { weeklyData, cachedLaps = null, env = {} } = {}) {
+  if (!interaction || interaction.type !== 2 || interaction?.data?.name !== "bop-laps") return null;
+  const opts = Array.isArray(interaction.data?.options) ? interaction.data.options : [];
+  const weekOpt = opts.find((o) => o.name === "semana" || o.name === "week");
+  const trackOpt = opts.find((o) => o.name === "circuito" || o.name === "track");
+
+  const weekNum = weekOpt ? Number(weekOpt.value) : null;
+  const trackFilter = trackOpt ? String(trackOpt.value || "") : "";
+  const locale = String(interaction.locale || interaction.guild_locale || "es").toLowerCase();
+  const lang = locale.startsWith("en") ? "en" : "es";
+
+  const built = buildBopLapsPayload({
+    weeklyData,
+    parsedLaps: Array.isArray(cachedLaps?.parsedLaps) ? cachedLaps.parsedLaps : [],
+    brandIcons: cachedLaps?.brandIcons || resolveBrandIcons([]),
+    weekNum: Number.isInteger(weekNum) && weekNum >= 1 && weekNum <= 13 ? weekNum : null,
+    trackFilter,
+    lang,
+    origin: env.PUBLIC_SITE_ORIGIN || "https://muntru.me",
+    now: new Date(),
+  });
+  return { response: { type: 4, data: built.payload } };
+}

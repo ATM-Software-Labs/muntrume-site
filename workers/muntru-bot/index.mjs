@@ -23,6 +23,7 @@ import raceForumFeed from "virtual:race-forum-feed";
 import { handleSelfRoleInteraction } from "./progressive-access.mjs";
 import { handleCondicionesInteraction } from "./event-conditions.mjs";
 import eventConditionsData from "virtual:event-conditions-data";
+import { handleBopLapsInteraction } from "./bop-laps.mjs";
 export { GatewayBot } from "./gateway.mjs";
 
 async function discordRestApi(env, method, route, body) {
@@ -246,6 +247,17 @@ export default {
       const stub = await configureGateway(env);
       return json(await stub.applyProgressiveAccess(opts));
     }
+    if (url.pathname === "/bop-laps") {
+      if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
+      if (!isAuthorizedAdmin(request, env)) return json({ ok: false, error: "unauthorized" }, 401);
+      if (!env.GATEWAY) return json({ ok: false, error: "gateway_disabled" }, 503);
+      let opts = {};
+      try { const txt = await request.text(); if (txt) opts = JSON.parse(txt); } catch {}
+      if (url.searchParams.get("dry") === "1") opts.dryRun = true;
+      if (url.searchParams.get("week")) opts.weekNum = Number(url.searchParams.get("week"));
+      const stub = await configureGateway(env);
+      return json(await stub.syncBopLaps(opts));
+    }
     if (url.pathname === "/general-maintenance") {
       if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
       if (!isAuthorizedAdmin(request, env)) return json({ ok: false, error: "unauthorized" }, 401);
@@ -308,7 +320,8 @@ export default {
       }
       const own = stub ? handleAutosortInteraction(interaction, { stub, env }) : null;
       const selfRoleOut = own ? null : await handleSelfRoleInteraction(interaction, { env, api: (m, r, b) => discordRestApi(env, m, r, b) });
-      const briefingOut = (own || selfRoleOut) ? null : (handleSemanaBriefingInteraction(interaction, weeklyBriefingData, env) || handleNovedadesSetupsInteraction(interaction, setupsUpdatesSnapshot, env) || handleRadarInteraction(interaction, raceForumFeed, env) || handleCondicionesInteraction(interaction, eventConditionsData, env));
+      const cachedLaps = cmdName === "bop-laps" && env.GATEWAY ? await (await configureGateway(env)).getBopLapsCache().catch(() => null) : null;
+      const briefingOut = (own || selfRoleOut) ? null : (handleSemanaBriefingInteraction(interaction, weeklyBriefingData, env) || handleNovedadesSetupsInteraction(interaction, setupsUpdatesSnapshot, env) || handleRadarInteraction(interaction, raceForumFeed, env) || handleCondicionesInteraction(interaction, eventConditionsData, env) || handleBopLapsInteraction(interaction, { weeklyData: weeklyBriefingData, cachedLaps, env }));
       const out = own || selfRoleOut || briefingOut || await handleDiscordInteraction(interaction, env, undefined, getAssistant(env));
       if (out && typeof out.after === "function") ctx.waitUntil(Promise.resolve().then(out.after).catch((e) => console.error(JSON.stringify({ msg: "followup_failed", error: String(e && e.message).slice(0, 120) }))));
       const resp = out && out.response ? out.response : { type: 4, data: { flags: 64, content: "…" } };
