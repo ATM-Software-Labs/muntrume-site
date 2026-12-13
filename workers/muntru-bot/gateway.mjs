@@ -28,6 +28,7 @@ import { applyProgressiveAccess, handleSelfRoleInteraction } from "./progressive
 import { handleCondicionesInteraction } from "./event-conditions.mjs";
 import eventConditionsData from "virtual:event-conditions-data";
 import { isGeneralChannel, canReplyToGeneralMention, sanitizeBotText, CHANNEL_ROUTES } from "./channel-policy.mjs";
+import { runFullGeneralMaintenance } from "./general-cleanup-and-archive.mjs";
 
 const GATEWAY = "https://gateway.discord.gg/?v=10&encoding=json";
 // GUILDS + GUILD_MEMBERS (optional) + GUILD_MESSAGES + DIRECT_MESSAGES + MESSAGE_CONTENT.
@@ -39,7 +40,7 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "24";
+export const CODE_REV = "25";
 
 export class GatewayBot extends DurableObject {
   constructor(ctx, env) {
@@ -317,6 +318,16 @@ export class GatewayBot extends DurableObject {
       dryRun: Boolean(opts.dryRun),
     });
   }
+  async runGeneralMaintenance(opts = {}) {
+    const env = await this.mergedEnv();
+    return runFullGeneralMaintenance({
+      env,
+      api: (method, route, body) => this.api(method, route, body),
+      store: { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) },
+      botUserId: this.botId || env.DISCORD_APPLICATION_ID || "1581452035994292278",
+      dryRun: Boolean(opts.dryRun),
+    });
+  }
   async runBootVerifyOnce() {
     const prev = await this.ctx.storage.get("boot_verified_rev");
     if (prev && prev.rev === CODE_REV) return prev;
@@ -407,6 +418,9 @@ export class GatewayBot extends DurableObject {
     // 3g) Apply progressive channel access & pinned role selector (backup overwrites first, 0 D1)
     const progressiveAccess = await this.applyProgressiveAccess({ dryRun: false });
 
+    // 3h) Clean ONLY Muntru Bot's unpinned messages in #general, index historical eras & audit abandoned channels (0 D1)
+    const generalMaintenance = await this.runGeneralMaintenance({ dryRun: false });
+
     // 4) Post one single verification message strictly to #bot-log (NEVER #general)
     const nowIso = new Date().toISOString();
     const testContent = [
@@ -488,6 +502,16 @@ export class GatewayBot extends DurableObject {
         selectorAction: progressiveAccess.selector?.action || null,
         selectorMessageId: progressiveAccess.selector?.messageId || null,
         botLogStatus: progressiveAccess.botLogStatus || 0,
+      },
+      generalMaintenance: {
+        botDeletedInGeneral: generalMaintenance.cleanup?.deletedCount || 0,
+        botFoundInGeneral: generalMaintenance.cleanup?.foundBotMessages || 0,
+        scannedInGeneral: generalMaintenance.cleanup?.scannedTotal || 0,
+        erasIndexed: generalMaintenance.erasIndexed || [],
+        archiveEmbedsPosted: generalMaintenance.embedsPosted || 0,
+        emptyChannels: generalMaintenance.emptyChannels || [],
+        abandonedCandidates: generalMaintenance.abandonedCandidates || [],
+        botLogStatus: generalMaintenance.botLogStatus || 0,
       },
       embedsPosted: sweep.embedsPosted,
       testMsgStatus: pingRes?.status || 0,

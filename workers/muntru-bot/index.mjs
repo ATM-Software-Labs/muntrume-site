@@ -246,6 +246,16 @@ export default {
       const stub = await configureGateway(env);
       return json(await stub.applyProgressiveAccess(opts));
     }
+    if (url.pathname === "/general-maintenance") {
+      if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
+      if (!isAuthorizedAdmin(request, env)) return json({ ok: false, error: "unauthorized" }, 401);
+      if (!env.GATEWAY) return json({ ok: false, error: "gateway_disabled" }, 503);
+      let opts = {};
+      try { const txt = await request.text(); if (txt) opts = JSON.parse(txt); } catch {}
+      if (url.searchParams.get("dry") === "1") opts.dryRun = true;
+      const stub = await configureGateway(env);
+      return json(await stub.runGeneralMaintenance(opts));
+    }
     if (url.pathname === "/terms") return Response.redirect(origin + "/bot/terms/", 302);
     if (url.pathname === "/privacy") return Response.redirect(origin + "/bot/privacy/", 302);
     if (url.pathname === "/linked-roles") {
