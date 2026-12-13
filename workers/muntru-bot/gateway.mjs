@@ -22,6 +22,7 @@ import { maybeNotifySetupsUpdate, handleNovedadesSetupsInteraction } from "./set
 import setupsUpdatesSnapshot from "virtual:setups-updates-snapshot";
 import { runRadarCycle, handleRadarInteraction } from "./radar.mjs";
 import raceForumFeed from "virtual:race-forum-feed";
+import { runServerHealthAudit } from "./server-health.mjs";
 
 const GATEWAY = "https://gateway.discord.gg/?v=10&encoding=json";
 // GUILDS + GUILD_MEMBERS (optional) + GUILD_MESSAGES + DIRECT_MESSAGES + MESSAGE_CONTENT.
@@ -33,7 +34,7 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "18";
+export const CODE_REV = "19";
 
 export class GatewayBot extends DurableObject {
   constructor(ctx, env) {
@@ -268,6 +269,17 @@ export class GatewayBot extends DurableObject {
       now: new Date(),
     });
   }
+  async runServerHealth(opts = {}) {
+    const env = await this.mergedEnv();
+    return runServerHealthAudit({
+      env,
+      api: (method, route, body) => this.api(method, route, body),
+      store: { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) },
+      force: Boolean(opts.force),
+      dryRun: Boolean(opts.dryRun),
+      now: new Date(),
+    });
+  }
   async runBootVerifyOnce() {
     const prev = await this.ctx.storage.get("boot_verified_rev");
     if (prev && prev.rev === CODE_REV) return prev;
@@ -338,6 +350,9 @@ export class GatewayBot extends DurableObject {
     // 3d) Run initial Radar cycle (deduped by URL/ID in DO JSON storage, 0 D1)
     const radar = await this.runRadar({ dryRun: false });
 
+    // 3e) Run periodic Server Health & Pinned Index sync (0 D1, 0 deletions)
+    const serverHealth = await this.runServerHealth({ dryRun: false });
+
     // 4) Post one real verification & channel-utility summary message to #bot-log
     const nowIso = new Date().toISOString();
     const testContent = [
@@ -390,6 +405,15 @@ export class GatewayBot extends DurableObject {
         digestStatus: radar.digestStatus || 0,
         digestChannelId: radar.digestChannelId || null,
         digestMessageId: radar.digestMessageId || null,
+      },
+      serverHealth: {
+        skipped: Boolean(serverHealth.skipped),
+        indexAction: serverHealth.index?.action || null,
+        indexMessageId: serverHealth.index?.messageId || null,
+        indexPinStatus: serverHealth.index?.pinStatus || 0,
+        inactiveCount: Array.isArray(serverHealth.inactiveChannels) ? serverHealth.inactiveChannels.length : 0,
+        duplicateThreadsCount: Array.isArray(serverHealth.duplicateThreads) ? serverHealth.duplicateThreads.length : 0,
+        botLogStatus: serverHealth.botLogStatus || 0,
       },
       embedsPosted: sweep.embedsPosted,
       testMsgStatus: pingRes?.status || 0,
@@ -578,6 +602,7 @@ export class GatewayBot extends DurableObject {
       await (await this.getDigest()).maybeSendDaily();
       await this.sendWeeklyBriefing({ dryRun: false });
       await this.runRadar({ dryRun: false });
+      await this.runServerHealth({ dryRun: false });
       await (await this.getAiLoop()).flush();
     } catch (e) {
       log({ msg: "idle_tick_error", error: String(e && e.message).slice(0, 120) });
