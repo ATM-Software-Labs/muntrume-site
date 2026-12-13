@@ -126,6 +126,7 @@ export default {
         terms: origin + "/bot/terms/",
         privacy: origin + "/bot/privacy/",
         docs: origin + "/bot/",
+        storage: "durable-object-json",
         d1Reads: 0,
       });
     }

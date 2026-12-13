@@ -23,7 +23,7 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "10";
+export const CODE_REV = "11";
 
 export class GatewayBot extends DurableObject {
   constructor(ctx, env) {
@@ -93,7 +93,43 @@ export class GatewayBot extends DurableObject {
       const env = await this.mergedEnv();
       const origin = String(env.PUBLIC_SITE_ORIGIN || "https://muntru.me").replace(/\/+$/, "");
       const site = createSiteData({ origin, disk: cacheDisk(), ttlMs: (Number(env.ASSISTANT_CACHE_TTL_SECONDS) || 900) * 1000 });
-      this.assistant = createAssistant({ env, store: createMemoryStore(), site });
+      const mem = createMemoryStore();
+      // Hydrate persistent JSON state from DO embedded storage (0 Cloudflare D1 reads).
+      try {
+        const saved = await this.ctx.storage.get("assistant_state_json");
+        if (saved && typeof saved === "object") {
+          if (saved.users && typeof saved.users === "object") {
+            for (const [uid, prefs] of Object.entries(saved.users)) mem.setUser(uid, prefs);
+          }
+          if (Array.isArray(saved.reminders)) {
+            for (const r of saved.reminders) mem.addReminder(r);
+          }
+          if (Array.isArray(saved.agenda)) {
+            for (const a of saved.agenda) mem.addAgenda(a);
+          }
+        }
+      } catch {}
+      const persist = () => {
+        try {
+          const users = {};
+          if (typeof mem.snapshot === "function") {
+            const snap = mem.snapshot();
+            this.ctx.storage.put("assistant_state_json", snap).catch(() => {});
+            return;
+          }
+          this.ctx.storage.put("assistant_state_json", { users, reminders: mem.allReminders ? mem.allReminders() : [] }).catch(() => {});
+        } catch {}
+      };
+      const store = {
+        ...mem,
+        setUser(uid, patch) { const r = mem.setUser(uid, patch); persist(); return r; },
+        deleteUser(uid) { const r = mem.deleteUser(uid); persist(); return r; },
+        addReminder(r) { const out = mem.addReminder(r); persist(); return out; },
+        removeReminder(uid, id) { const out = mem.removeReminder(uid, id); persist(); return out; },
+        addAgenda(a) { const out = mem.addAgenda(a); persist(); return out; },
+        removeAgenda(uid, id) { const out = mem.removeAgenda(uid, id); persist(); return out; },
+      };
+      this.assistant = createAssistant({ env, store, site });
     }
     return this.assistant;
   }
