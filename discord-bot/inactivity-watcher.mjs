@@ -82,9 +82,11 @@ export function pickChannelCategory(nameOrTopic) {
 const EN_HINTS = /\b(the|and|with|for|anyone|help|thanks|track|race|setup|stint|fuel|livery|week|today|tonight|looking|need|how|what|when|does|can|please|test|status|hello|hi|hey|quick|health|links|channels)\b/gi;
 const ES_HINTS = /\b(el|la|los|las|que|con|para|alguien|ayuda|gracias|circuito|carrera|combustible|semana|hoy|esta|busco|necesito|como|cómo|cuando|cuándo|puede|porfa|probar|estado|hola|rapido|rápido|salud|enlaces|canales)\b/gi;
 
-/** Wraps bare https:// URLs in <...> so Discord never expands giant link preview cards. */
+/** Wraps bare https:// URLs and markdown [label](https://...) links in <...> so Discord never expands link previews. */
 export function suppressLinkPreviews(text) {
-  return String(text || "").replace(/(^|[\s(])(https?:\/\/[^\s<>)]+?)(?=[.,;:!?)]*(?:\s|$))/g, "$1<$2>");
+  return String(text || "")
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s<>)]+)\)/g, "[$1](<$2>)")
+    .replace(/(^|[\s(])(https?:\/\/[^\s<>)]+?)(?=[.,;:!?)]*(?:\s|$))/g, "$1<$2>");
 }
 
 /** Lightweight ES/EN language detection for auto mode based on the last unanswered message. */

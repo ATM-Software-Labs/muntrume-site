@@ -751,10 +751,58 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
       fake.locale = detected === "en" ? "en-US" : "es-ES";
     }
     const c = ctx(fake);
-    if (!text || /^(probar|test|ping|hola|hello|hi|hey)\b/i.test(text)) {
+    // Natural-language language switching (no slash command required)
+    if (/\b(hablame en ingl[eé]s|h[aá]blame en ingl[eé]s|en ingl[eé]s|switch to english|speak english|in english|english please)\b/i.test(text)) {
+      store.setUser(c.userId, { lang: "en" });
+      return {
+        content: "Got it, I'll reply in English from now on. Ask me anything about setups, tracks, or the season calendar whenever you need.",
+        flags: 4,
+        allowed_mentions: { parse: [] },
+        message_reference: { message_id: message.id },
+      };
+    }
+    if (/\b(hablame en espa[ñn]ol|h[aá]blame en espa[ñn]ol|en espa[ñn]ol|ponlo en espa[ñn]ol|switch to spanish|speak spanish|in spanish|espa[ñn]ol por favor)\b/i.test(text)) {
+      store.setUser(c.userId, { lang: "es" });
+      return {
+        content: "Hecho, a partir de ahora te hablo en español. Pregúntame lo que necesites sobre setups, circuitos o el calendario cuando quieras.",
+        flags: 4,
+        allowed_mentions: { parse: [] },
+        message_reference: { message_id: message.id },
+      };
+    }
+    if (!text || /^(probar|test|ping|hola|hello|hi|hey|buenas)\b/i.test(text)) {
       const echo = /^(probar|test)\s+(.+)/i.exec(text);
       const fakeInt = { guild_id: message.guild_id, data: { options: echo ? [{ name: "mensaje", value: echo[2] }] : [] } };
       return { ...cmdProbar(fakeInt, c).response.data, message_reference: { message_id: message.id } };
+    }
+    if (/\b(salas? de voz|canales? de voz|voice rooms?|voice channels?)\b/i.test(text)) {
+      const voiceList = "Paddock Lounge · Training Room · Race Room · Pit Wall 1 · Pit Wall 2 · Pit Lane AFK";
+      const content = c.lang === "en"
+        ? "**Voice rooms:** " + voiceList + "\nHop into **Paddock Lounge** to chat or **Race Room** / **Pit Wall 1–2** during stints."
+        : "**Salas de voz:** " + voiceList + "\nPásate por **Paddock Lounge** para charlar o usa **Race Room** / **Pit Wall 1–2** en carrera.";
+      return { content, flags: 4, allowed_mentions: { parse: [] }, message_reference: { message_id: message.id } };
+    }
+    if (/\b(consejo|radio de boxes|give me a tip|race tip)\b/i.test(text)) {
+      return { ...cmdConsejo({ guild_id: message.guild_id, data: { options: [{ name: "visibilidad", value: "public" }] } }, c).response.data, message_reference: { message_id: message.id } };
+    }
+    if (/\b(semana 13|week 13|qu[eé] toca esta semana|que toca esta semana|setups? de esta semana|cu[aá]ndo empieza la temporada|what tracks this week|this week'?s setups?|when does the season start)\b/i.test(text)) {
+      try {
+        const [s, data] = await Promise.all([site.get("/api/setups/index.json"), site.schedule()]);
+        const carMatch = findCar(s.data.items, text) || (c.prefs.car ? findCar(s.data.items, c.prefs.car) : null) || { name: "GT3 / Road", slug: "" };
+        const res = buildWeeklySetupsReply({
+          schedule: data.schedule,
+          setupItems: s.data.items,
+          car: carMatch,
+          nowMs: now(),
+          lang: c.lang,
+          origin,
+          sameTrackFn: sameTrack,
+          stale: Boolean(s.stale || data.stale),
+        });
+        return { ...res, message_reference: { message_id: message.id } };
+      } catch {
+        return { content: suppressLinkPreviews(c.lang === "en" ? "You can check this week's setups at <" + abs(R.setups) + ">." : "Puedes consultar los setups de esta semana en <" + abs(R.setups) + ">."), flags: 4, allowed_mentions: { parse: [] }, message_reference: { message_id: message.id } };
+      }
     }
     if (/^(estado|status)\b/i.test(text)) {
       return { ...cmdEstado({ guild_id: message.guild_id, data: { options: [] } }, c).response.data, message_reference: { message_id: message.id } };

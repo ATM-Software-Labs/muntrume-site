@@ -1,16 +1,239 @@
 ---
-import { ROUTES } from "../lib/site-links";
+import fs from "node:fs";
+import path from "node:path";
+import Layout from "../layouts/Layout.astro";
+import { ROUTES, linkTo, withQuery } from "../lib/site-links";
+import { CAR_CATALOG_LIST } from "../../desktop/src/cars/catalog";
+import { OFFICIAL_BRAND_PATHS } from "../../desktop/src/cars/brand-icons";
+
+const EXCLUDE_RE = /\b(oval|dirt|nascar|stock|sprint\s*car|midget|late\s*model|modified|rallycross|off[- ]?road|pro\s*2|pro\s*4|truck|legends|street\s*stock)\b/i;
+
+function normClass(raw: string): string {
+  const s = String(raw || "").toUpperCase().trim();
+  if (s.includes("GT3")) return "GT3";
+  if (s.includes("GTP") || s.includes("HYPER") || s.includes("LMDH")) return "GTP";
+  if (s.includes("LMP2")) return "LMP2";
+  if (s.includes("LMP3")) return "LMP3";
+  if (s.includes("GT4")) return "GT4";
+  if (s.includes("GTE")) return "GTE";
+  if (s.includes("CUP")) return "CUP";
+  if (s.includes("TCR") || s.includes("TOURING")) return "TCR";
+  if (s.includes("FORMULA") || s.includes("OPEN")) return "FORMULA";
+  return "ROAD";
+}
+
+function getBrandSvg(brand: string): string {
+  const key = String(brand || "").toLowerCase().trim();
+  const hit =
+    OFFICIAL_BRAND_PATHS[key] ||
+    Object.entries(OFFICIAL_BRAND_PATHS).find(([k]) => key.includes(k) || k.includes(key))?.[1];
+  if (hit) {
+    return `<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="${hit}"/></svg>`;
+  }
+  return `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>`;
+}
+
+const publicDir = path.join(process.cwd(), "public");
+const CLASS_ORDER = ["GT3", "GTP", "LMP2", "LMP3", "GT4", "GTE", "CUP", "TCR", "FORMULA", "ROAD"];
+
+const roadCars = CAR_CATALOG_LIST
+  .filter((car) => {
+    const hay = `${car.carClass || ""} ${car.brand || ""} ${car.model || ""} ${car.specs || ""}`;
+    return !EXCLUDE_RE.test(hay) && !car.legacy;
+  })
+  .map((car) => {
+    const cls = normClass(car.carClass || "");
+    const fullName =
+      car.brand && car.brand !== "Sin fabricante único"
+        ? `${car.brand} ${car.model}`.trim()
+        : car.model.trim();
+    const rawImg = car.previewImg || "";
+    const hasImg = rawImg.startsWith("/assets/") && fs.existsSync(path.join(publicDir, rawImg.replace(/^\/+/, "")));
+    const isFeatured = car.carFolder === "lamborghinitemerariogt3";
+    return {
+      slug: car.carFolder,
+      brand: car.brand || "Motorsport",
+      model: car.model,
+      fullName,
+      cls,
+      specs: car.specs || `${cls} · iRacing Road`,
+      img: hasImg ? rawImg : "/assets/img/coche2.webp",
+      brandSvg: getBrandSvg(car.brand || ""),
+      isFeatured,
+      setupsHref: withQuery(ROUTES.setups, { car: car.carFolder }),
+      carHref: linkTo.car(car.carFolder),
+    };
+  })
+  .sort((a, b) => {
+    if (a.isFeatured !== b.isFeatured) return a.isFeatured ? -1 : 1;
+    const oa = CLASS_ORDER.indexOf(a.cls);
+    const ob = CLASS_ORDER.indexOf(b.cls);
+    if (oa !== ob) return oa - ob;
+    return a.fullName.localeCompare(b.fullName, "es");
+  });
+
+const classCounts: Record<string, number> = {};
+for (const c of roadCars) classCounts[c.cls] = (classCounts[c.cls] || 0) + 1;
+const classes = CLASS_ORDER.filter((cls) => (classCounts[cls] || 0) > 0);
+
+const pageTitle = "Catálogo de Coches Road · Muntrume Motorsport";
+const pageDescription = `Catálogo de ${roadCars.length} coches de competición road en iRacing (GT3, Lamborghini Temerario GT3, GTP, LMP2, GT4, Cup y Formula) con acceso directo a setups y fichas.`;
 ---
-<!doctype html>
-<html lang="es">
-<head>
-  <meta charset="utf-8" />
-  <meta http-equiv="refresh" content="0;url=/setups/" />
-  <link rel="canonical" href="https://muntru.me/setups/" />
-  <title>Coches Road · Muntrume Motorsport</title>
-  <script is:inline>window.location.replace("/setups/" + window.location.search);</script>
-</head>
-<body style="background:#090b0f;color:#fff;font-family:monospace;padding:24px;">
-  <p>Redirigiendo al catálogo de coches road en <a href={ROUTES.setups} style="color:#10b981;">/setups/</a>…</p>
-</body>
-</html>
+
+<Layout title={pageTitle} description={pageDescription} canonical="https://muntru.me/cars/">
+  <main class="r-wrap py-12 sm:py-16 space-y-8">
+    <nav aria-label="Breadcrumb" class="r-kicker flex items-center gap-2">
+      <a href={ROUTES.paddock} class="hover:text-[var(--r-accent)] transition">Paddock</a>
+      <span>/</span>
+      <span data-i18n="ft.l.cars" class="text-[var(--r-text)] font-bold">Coches Road</span>
+    </nav>
+
+    <header class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 border-b border-[var(--r-line)] pb-6">
+      <div class="space-y-2">
+        <div class="r-kicker flex items-center gap-2">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14v-5l-2-5H7l-2 5v5Z"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg>
+          <span data-i18n="cars.kicker">CATÁLOGO ROAD · IRACING GT3, GTP, FORMULA</span>
+        </div>
+        <h1 class="r-h2"><span data-i18n="cars.h1">Coches Road</span> ({roadCars.length})</h1>
+        <p data-i18n="cars.lead" class="r-lead max-w-2xl">
+          Todos los modelos de competición en circuito road — incluido el Lamborghini Temerario GT3 — con acceso rápido a setups y fichas técnicas.
+        </p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+        <div class="relative">
+          <svg class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--r-muted)]" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input
+            id="cars-search"
+            type="search"
+            data-i18n-placeholder="cars.search"
+            placeholder="Buscar coche o marca..."
+            class="w-full sm:w-56 pl-9 pr-3.5 py-2 rounded-xl bg-[var(--r-surface)] border border-[var(--r-line)] focus:border-[var(--r-accent)] outline-none text-xs font-mono text-[var(--r-text)]"
+          />
+        </div>
+        <a
+          href={ROUTES.circuits}
+          class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-accent)] text-xs font-mono font-bold text-[var(--r-text)] transition"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>
+          <span data-i18n="ft.l.circuits">Circuitos Road</span>
+        </a>
+      </div>
+    </header>
+
+    <div class="flex flex-wrap gap-1.5" role="group" aria-label="Filtrar por clase">
+      <button type="button" class="car-pill is-on" data-car-filter="all">
+        <span data-i18n="cars.all">Todos</span> ({roadCars.length})
+      </button>
+      {classes.map((cls) => (
+        <button type="button" class="car-pill" data-car-filter={cls}>
+          {cls} ({classCounts[cls]})
+        </button>
+      ))}
+    </div>
+
+    <section id="cars-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      {roadCars.map((car) => (
+        <article
+          class="car-card group rounded-2xl bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-accent)] overflow-hidden transition flex flex-col"
+          data-car-class={car.cls}
+          data-car-search={`${car.fullName} ${car.brand} ${car.cls} ${car.specs}`.toLowerCase()}
+        >
+          <div class="relative aspect-[16/9] bg-[#090d12] overflow-hidden">
+            <img
+              src={car.img}
+              alt={car.fullName}
+              loading="lazy"
+              decoding="async"
+              class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+            />
+            <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded bg-black/75 border border-white/15 text-[10px] font-mono font-bold uppercase text-white/95">
+                {car.cls}
+              </span>
+              {car.isFeatured && (
+                <span class="px-2 py-0.5 rounded bg-emerald-500/90 text-[10px] font-mono font-extrabold uppercase text-[#04130d]">
+                  2027 S1 · NEW
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2 text-[var(--r-accent)]">
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-[var(--r-bg-2)] border border-[var(--r-line)] shrink-0" set:html={car.brandSvg} />
+                <span class="font-mono text-[11px] uppercase tracking-wider text-[var(--r-muted)] font-semibold">{car.brand}</span>
+              </div>
+              <h2 class="text-base font-extrabold text-[var(--r-text)] tracking-tight leading-snug">{car.fullName}</h2>
+              <p class="text-xs font-mono text-[var(--r-muted)]">{car.specs}</p>
+            </div>
+
+            <div class="flex items-center gap-2 pt-2 border-t border-[var(--r-line)]/70 font-mono text-[11px]">
+              <a
+                href={car.setupsHref}
+                class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/12 hover:bg-emerald-500/22 border border-emerald-500/35 text-[var(--r-accent)] font-bold transition"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z"/></svg>
+                <span>Setups</span>
+              </a>
+              <a
+                href={car.carHref}
+                class="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[var(--r-text)] font-semibold transition"
+              >
+                <span data-i18n="cars.dossier">Ficha</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </a>
+            </div>
+          </div>
+        </article>
+      ))}
+    </section>
+  </main>
+
+  <style>
+    .car-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--r-line);
+      background: var(--r-surface);
+      color: var(--r-muted);
+      cursor: pointer;
+      transition: border-color .15s ease, color .15s ease, background-color .15s ease;
+    }
+    .car-pill:hover { border-color: var(--r-accent); color: var(--r-text); }
+    .car-pill.is-on { background: var(--r-accent); border-color: var(--r-accent); color: var(--r-accent-ink, #04130d); }
+  </style>
+
+  <script is:inline>
+    (function () {
+      var activeClass = "all";
+      var searchInput = document.getElementById("cars-search");
+      var pills = Array.prototype.slice.call(document.querySelectorAll("[data-car-filter]"));
+      var cards = Array.prototype.slice.call(document.querySelectorAll(".car-card"));
+
+      function applyFilters() {
+        var q = searchInput ? String(searchInput.value || "").toLowerCase().trim() : "";
+        cards.forEach(function (card) {
+          var cls = card.getAttribute("data-car-class") || "";
+          var hay = card.getAttribute("data-car-search") || "";
+          var okClass = activeClass === "all" || cls === activeClass;
+          var okQuery = !q || hay.indexOf(q) !== -1;
+          card.style.display = okClass && okQuery ? "" : "none";
+        });
+      }
+
+      pills.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeClass = btn.getAttribute("data-car-filter") || "all";
+          pills.forEach(function (p) { p.classList.toggle("is-on", p === btn); });
+          applyFilters();
+        });
+      });
+      if (searchInput) searchInput.addEventListener("input", applyFilters);
+    })();
+  </script>
+</Layout>

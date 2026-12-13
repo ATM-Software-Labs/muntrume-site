@@ -1,5 +1,15 @@
 [
   {
+    "slug": "circuit-paul-ricard",
+    "name": "Circuit Paul Ricard",
+    "url": "https://www.iracing.com/tracks/",
+    "img": "/assets/img/coche2.webp",
+    "thumb": "/assets/img/coche2.webp",
+    "categories": ["Road"],
+    "history": "Situated in Le Castellet in southern France, Circuit Paul Ricard is a benchmark FIA Grade 1 road venue famous for the 1.8 km Mistral Straight, Signes right-hander, and its high-grip asphalt run-off zones. A staple of modern GT3 endurance and prototype racing, its 5.842 km Grand Prix layout rewards aerodynamic efficiency, braking stability into the Mistral chicane, and front-tyre management through the technical final sector.",
+    "gallery": []
+  },
+  {
     "slug": "qualcomm-circuit-naval-base-coronado",
     "name": "Qualcomm Circuit at Naval Base Coronado",
     "url": "https://www.iracing.com/tracks/qualcomm-circuit-naval-base-coronado/",

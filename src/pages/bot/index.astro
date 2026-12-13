@@ -7,31 +7,35 @@ const inviteUrl = EXTERNAL.botInvite;
 const features = [
   {
     num: "01",
+    icon: "radio",
     titleKey: "bot.landing.f1Title",
     title: "/consejo con radios reales",
     descKey: "bot.landing.f1Desc",
-    desc: "Elige «Solo para mí» (efímero) o «Para todos» en el canal. Cortes reales de Fernando Alonso, Le Mans, Daytona y simracing con botones Siguiente corte, Contexto real y Copy that.",
+    desc: "Elige «Solo para mí» (privado) o «Para todos» en el canal. Cortes reales de Fernando Alonso, Le Mans, Daytona y simracing con botones Siguiente corte, Contexto real y Copy that.",
   },
   {
     num: "02",
+    icon: "link",
     titleKey: "bot.landing.f2Title",
     title: "Minimalista y sin previews gigantes",
     descKey: "bot.landing.f2Desc",
-    desc: "Todas las URLs van entre <...> con SUPPRESS_EMBEDS para mantener tus canales limpios, sobrios y sin tarjetas promocionales intrusivas.",
+    desc: "Todos los enlaces se envían limpios entre <...> para mantener tus canales ordenados, rápidos de leer y sin tarjetas gigantes.",
   },
   {
     num: "03",
+    icon: "chat",
     titleKey: "bot.landing.f3Title",
-    title: "Pruebas en DM y en el servidor",
+    title: "Habla con naturalidad en DM o canal",
     descKey: "bot.landing.f3Desc",
-    desc: "Usa /probar, /estado, /rapido, /salud, /canales o escribe directamente hola, probar o rapido por mensaje privado.",
+    desc: "Usa comandos como /setups-semana o escribe directamente «qué toca esta semana», «háblame en inglés» o cualquier duda sin memorizar comandos.",
   },
   {
     num: "04",
+    icon: "shield",
     titleKey: "bot.landing.f4Title",
     title: "100 % no destructivo · 0 D1",
     descKey: "bot.landing.f4Desc",
-    desc: "Nunca borra ni edita mensajes originales ni toca archivos .sto. Opera con JSON estáticos públicos y memoria temporal, con cooldowns estrictos anti-spam.",
+    desc: "Nunca borra ni edita mensajes originales ni toca archivos .sto. Opera con datos estáticos públicos y memoria ligera, con enfriamientos anti-spam.",
   },
 ];
 
@@ -89,7 +93,7 @@ const channels = [
         <aside class="mb-demo mb-rise" style="--d:90ms" aria-label="Vista previa interactiva de /consejo">
           <div class="mb-demo-head">
             <span data-i18n="bot.landing.previewKicker" class="mb-demo-kicker">VISTA PREVIA INTERACTIVA · /consejo</span>
-            <button type="button" class="mb-vis-toggle" id="mbVisToggle" data-vis="private">Solo para mí · flags: 68</button>
+            <button type="button" class="mb-vis-toggle" id="mbVisToggle" data-vis="private">Solo para mí</button>
           </div>
           <div class="mb-discord-msg">
             <div class="mb-msg-top">
@@ -97,12 +101,12 @@ const channels = [
               <span class="mb-bot-tag">APP</span>
               <span class="mb-msg-meta" id="mbVisNote">Solo visible para ti</span>
             </div>
-            <p class="mb-msg-cat" id="mbClipCat">📻 <strong>Alonso &amp; Estrategia</strong> · Fernando Alonso (24h Le Mans 2018)</p>
+            <p class="mb-msg-cat" id="mbClipCat"><svg class="mb-inline-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg> <strong>Alonso &amp; Estrategia</strong> · Fernando Alonso (24h Le Mans 2018)</p>
             <blockquote class="mb-msg-quote" id="mbClipQuote">
               «En la noche no ganas por una vuelta heroica: ganas encadenando treinta vueltas limpias sin perder ritmo en tráfico.»
             </blockquote>
             <p class="mb-msg-ctx" id="mbClipCtx" hidden></p>
-            <p class="mb-msg-copy" id="mbClipCopy" hidden>✓ <em>Copy that — box libre.</em></p>
+            <p class="mb-msg-copy" id="mbClipCopy" hidden><svg class="mb-inline-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> <em>Copy that — box libre.</em></p>
             <div class="mb-msg-btns">
               <button type="button" class="mb-dc-btn mb-dc-primary" id="mbBtnNext">Siguiente corte</button>
               <button type="button" class="mb-dc-btn mb-dc-sec" id="mbBtnCtx">Contexto real</button>
@@ -120,7 +124,15 @@ const channels = [
         <div class="mb-feat-grid">
           {features.map((f, i) => (
             <article class="mb-card mb-rise" style={`--d:${(i + 1) * 55}ms`}>
-              <span class="mb-card-num">{f.num}</span>
+              <div class="mb-card-top">
+                <span class="mb-card-ico" aria-hidden="true">
+                  {f.icon === "radio" && <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg>}
+                  {f.icon === "link" && <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>}
+                  {f.icon === "chat" && <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>}
+                  {f.icon === "shield" && <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>}
+                </span>
+                <span class="mb-card-num">{f.num}</span>
+              </div>
               <h2 class="mb-card-h2" data-i18n={f.titleKey}>{f.title}</h2>
               <p class="mb-card-p" data-i18n={f.descKey}>{f.desc}</p>
             </article>
@@ -252,7 +264,10 @@ const channels = [
     .mb-feat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
     .mb-card { border-radius: 14px; border: 1px solid rgba(255,255,255,.09); background: #0c1115; padding: 20px; transition: transform .2s ease; }
     .mb-card:hover { transform: translateY(-3px); }
-    .mb-card-num { display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #00e5a0; margin-bottom: 10px; }
+    .mb-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .mb-card-ico { width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: rgba(0,229,160,.09); border: 1px solid rgba(0,229,160,.22); color: #00e5a0; }
+    .mb-card-num { display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #8c9c97; }
+    .mb-inline-ico { display: inline-block; vertical-align: -2px; margin-right: 4px; color: #00e5a0; }
     .mb-card-h2 { font-size: 1.02rem; font-weight: 700; color: #fff; margin: 0 0 8px; }
     .mb-card-p { font-size: .88rem; line-height: 1.55; color: #a7b6b2; margin: 0; }
 
@@ -330,13 +345,13 @@ const channels = [
 
       function render() {
         var c = clips[idx];
-        if (elCat) elCat.innerHTML = "📻 <strong>" + c.cat + "</strong> · " + c.who;
+        if (elCat) elCat.innerHTML = '<svg class="mb-inline-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg> <strong>' + c.cat + "</strong> · " + c.who;
         if (elQuote) elQuote.textContent = c.quote;
         if (elCtx) { elCtx.textContent = c.ctx; elCtx.hidden = !showCtx; }
         if (elCopy) elCopy.hidden = !copied;
         if (btnCtx) btnCtx.textContent = showCtx ? "Ocultar contexto" : "Contexto real";
         if (btnCopy) btnCopy.disabled = copied;
-        if (elVisBtn) elVisBtn.textContent = isPrivate ? "Solo para mí · flags: 68" : "Para todos · flags: 4";
+        if (elVisBtn) elVisBtn.textContent = isPrivate ? "Solo para mí" : "Para todos";
         if (elVisNote) elVisNote.textContent = isPrivate ? "Solo visible para ti" : "Visible en el canal";
       }
       if (btnNext) btnNext.addEventListener("click", function () { idx = (idx + 1) % clips.length; showCtx = false; copied = false; render(); });

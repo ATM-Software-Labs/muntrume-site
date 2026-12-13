@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   var LANGS = ["es", "en", "ca", "fr"];
-  var V = "t370";
+  var V = "t379";
   var dict = null;
   var DICT_CACHE = {};
   var lang = "es";

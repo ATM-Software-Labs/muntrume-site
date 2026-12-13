@@ -64,16 +64,26 @@ function isAuthorizedAdmin(request, env) {
   return Boolean(provided && safeEqual(provided, expected));
 }
 
+function renderMinimalLandingFallback(botUrl, origin, appId, inviteUrl) {
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Muntru Bot · Muntrume Motorsport</title><style>body{margin:0;background:#07090b;color:#f4f7f6;font-family:system-ui,-apple-system,sans-serif;display:grid;place-items:center;min-height:100vh;padding:24px}main{max-width:560px;width:100%;border:1px solid rgba(255,255,255,.1);border-radius:16px;background:#0d1216;padding:28px}h1{margin:0 0 10px;font-size:1.5rem}p{color:#b7c4c0;line-height:1.55;margin:0 0 18px}a.btn{display:inline-flex;align-items:center;gap:8px;background:#00e5a0;color:#05130f;font-weight:700;padding:11px 18px;border-radius:10px;text-decoration:none}nav{margin-top:18px;display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem}nav a{color:#6ee7b7;text-decoration:none}</style></head><body><main><h1>Muntru Bot</h1><p>Asistente de Discord para Muntrume Motorsport (App ${appId}). Radios reales, setups de la semana y ayuda en lenguaje natural en español e inglés.</p><a class="btn" href="${inviteUrl}" target="_blank" rel="noopener noreferrer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>Añadir a tu servidor</a><nav><a href="${origin}/bot/">Guía completa</a><a href="${botUrl}/health">Estado JSON</a><a href="${origin}/bot/terms/">Condiciones</a><a href="${origin}/bot/privacy/">Privacidad</a></nav></main></body></html>`;
+}
+
 export default {
   async fetch(request, env, ctx) {
+    try {
     const url = new URL(request.url);
     const origin = String(env.PUBLIC_SITE_ORIGIN || "https://muntru.me").replace(/\/+$/, "");
     const botUrl = String(env.BOT_PUBLIC_URL || env.PUBLIC_BOT_ORIGIN || "https://bot.muntru.me").replace(/\/+$/, "");
+    const appId = env.DISCORD_APPLICATION_ID || "1581452035994292278";
+    const inviteUrl = "https://discord.com/oauth2/authorize?client_id=" + appId + "&permissions=274878286912&scope=bot%20applications.commands";
     if (url.pathname === "/") {
       const accept = String(request.headers.get("Accept") || "");
       if (accept.includes("text/html")) {
         try {
-          const upstream = await fetch(origin + "/bot/", { headers: { "User-Agent": "MuntruBot-LandingProxy/1.0" } });
+          const upstream = await fetch(origin + "/bot/", {
+            headers: { "User-Agent": "MuntruBot-LandingProxy/1.0" },
+            signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(4000) : undefined,
+          });
           if (upstream.ok) {
             const html = await upstream.text();
             return new Response(html, {
@@ -86,7 +96,14 @@ export default {
             });
           }
         } catch {}
-        return Response.redirect(origin + "/bot/", 302);
+        return new Response(renderMinimalLandingFallback(botUrl, origin, appId, inviteUrl), {
+          status: 200,
+          headers: {
+            "Content-Type": "text/html; charset=utf-8",
+            "Cache-Control": "public, max-age=60",
+            "X-Content-Type-Options": "nosniff",
+          },
+        });
       }
     }
     if (url.pathname === "/" || url.pathname === "/health") {
@@ -122,6 +139,10 @@ export default {
       if (!env.GATEWAY) return json({ ok: false, error: "gateway_disabled" }, 503);
       let opts = {};
       try { const txt = await request.text(); if (txt) opts = JSON.parse(txt); } catch {}
+      // Safe by default: dry-run unless explicitly requested with { dryRun: false } or ?live=1.
+      if (opts.dryRun === undefined) {
+        opts.dryRun = url.searchParams.get("live") !== "1";
+      }
       if (url.searchParams.get("dry") === "1") opts.dryRun = true;
       const stub = await configureGateway(env);
       return json(await stub.seedChannels(opts));
@@ -169,6 +190,10 @@ export default {
     } catch (e) {
       console.error(JSON.stringify({ msg: "interaction_failed", command: interaction?.data?.name, error: String(e && e.message).slice(0, 120) }));
       return json({ type: 4, data: { flags: 64, content: "Error interno, inténtalo de nuevo en un momento. · Internal error, please try again shortly." } });
+    }
+    } catch (e) {
+      console.error(JSON.stringify({ msg: "worker_unhandled_error", error: String(e && e.message).slice(0, 120) }));
+      return json({ ok: false, error: "internal_error" }, 500);
     }
   },
   /** If a cron is ever added (Paid plan): make sure the Gateway connection (presence) is alive. Cheap no-op when it is. */

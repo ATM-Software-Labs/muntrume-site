@@ -4,8 +4,9 @@ import Layout from "../layouts/Layout.astro";
 import { absoluteWallpaperUrl, getWallpaperCatalog } from "../lib/wallpaper-catalog";
 
 const catalog = await getWallpaperCatalog();
-const allWallpapers = catalog.items;
-const seriesGroups = catalog.series;
+const ROAD_EXCLUDE_RE = /\b(oval|dirt|nascar|sprint\s*car|midget|rallycross)\b/i;
+const allWallpapers = catalog.items.filter((item) => !ROAD_EXCLUDE_RE.test(`${item.carClass || ""} ${item.seriesName || ""} ${item.model || ""}`));
+const seriesGroups = catalog.series.filter((group) => !ROAD_EXCLUDE_RE.test(`${group.name || ""} ${group.slug || ""}`));
 const apiAlbums = catalog.albums;
 
 const carMap = new Map<string, typeof allWallpapers>();
@@ -56,8 +57,8 @@ const packs = [
 
 const brandsList = [...new Set(allWallpapers.map((item) => item.brand).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
 
-// Group the main gallery by unique car class (each wallpaper appears once, zero duplicates in DOM)
-const CLASS_ORDER = ["GT3", "GTP", "LMP2", "LMP3", "GT4", "GTE", "CUP", "TCR", "FORMULA", "OVAL", "DIRT", "ROAD"];
+// Group the main gallery by unique road car class (each wallpaper appears once, zero duplicates in DOM)
+const CLASS_ORDER = ["GT3", "GTP", "LMP2", "LMP3", "GT4", "GTE", "CUP", "TCR", "FORMULA", "ROAD"];
 const classMap = new Map<string, typeof allWallpapers>();
 for (const w of allWallpapers) {
   const cls = (w.carClass || "ROAD").toUpperCase();
@@ -118,9 +119,10 @@ const pageSchema = {
           <button
             type="button"
             id="wpOpenSubmitBtn"
-            class="px-3.5 py-2 rounded-lg border border-emerald-500/45 bg-emerald-500/10 hover:bg-emerald-500/20 text-[var(--r-accent)] font-mono text-xs font-extrabold tracking-wide transition cursor-pointer"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-emerald-500/45 bg-emerald-500/10 hover:bg-emerald-500/20 text-[var(--r-accent)] font-mono text-xs font-extrabold tracking-wide transition cursor-pointer"
           >
-            + Subir / Sugerir Wallpaper
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            Subir / Sugerir Wallpaper
           </button>
           <span data-i18n="p.10zz50j" class="font-mono text-[10px] uppercase tracking-wider text-[var(--r-muted)]">Formato de salida (.JPG nativo)</span>
           <div class="inline-flex flex-wrap p-1 rounded-lg bg-[var(--r-surface)] border border-[var(--r-line)] font-mono text-xs max-w-full" role="group">

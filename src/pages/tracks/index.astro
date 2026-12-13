@@ -3,7 +3,14 @@ import { ROUTES, linkTo } from "../../lib/site-links";
 import Layout from '../../layouts/Layout.astro';
 import { IRACING_TRACKS, getTrackGarageInfo, getTrackScheduleInfo, getHistoricTrackRank } from '../../lib/track-matcher';
 
-const items = IRACING_TRACKS.map((t) => {
+const OVAL_DIRT_RE = /\b(oval|dirt|speedway|superspeedway|bullring|short\s*track|motorsports\s*speedway|fairgrounds|raceway\s*at\s*i-55|eldora|knoxville|volusia|lernerville|williams\s*grove|lanier|usa\s*international|lucas\s*oil|crandon|bark\s*river|wild\s*west|millbridge|federated\s*auto|huset|cedar\s*lake|kokomo|port\s*royal|chili\s*bowl|lincoln\s*speedway|oswego|stafford|thompson\s*speedway|langley|hickory|five\s*flags|irwindale|south\s*boston|southern\s*national|oxford\s*plains|myrtle\s*beach|new\s*smyrna|north\s*wilkesboro|rockingham|darlington|martinsville|bristol|talladega|michigan\s*international|pocono|kansas\s*speedway|kentucky\s*speedway|chicagoland|texas\s*motor|las\s*vegas\s*motor|richmond\s*raceway|dover|new\s*hampshire\s*motor|phoenix\s*raceway|atlanta\s*motor|iowa\s*speedway|world\s*wide\s*technology|gateway\s*motorsports|nashville\s*superspeedway|nashville\s*fairgrounds|auto\s*club|milwaukee\s*mile|slinger|kern)\b/i;
+
+const items = IRACING_TRACKS.filter((t) => {
+  const cats = (t.categories || []).map((c) => c.toLowerCase());
+  if (cats.includes('road')) return true;
+  if (cats.some((c) => c.includes('oval') || c.includes('dirt'))) return false;
+  return !OVAL_DIRT_RE.test(t.name || '');
+}).map((t) => {
   const garage = getTrackGarageInfo(t);
   const sched = getTrackScheduleInfo(t);
   const isFree = t.categories.includes('Free');
@@ -33,8 +40,8 @@ const items = IRACING_TRACKS.map((t) => {
 
 const withSetupsCount = items.filter((i) => i.setupCount > 0).length;
 const freeCount = items.filter((i) => i.isFree).length;
-const pageTitle = 'Circuitos Oficiales iRacing | Muntrume Motorsport';
-const pageDescription = `Directorio de ${items.length} circuitos oficiales de iRacing con foto, historia, variantes de trazado y acceso directo a setups (.sto) en el Garage.`;
+const pageTitle = 'Circuitos Road Oficiales iRacing | Muntrume Motorsport';
+const pageDescription = `Directorio de ${items.length} circuitos road oficiales de iRacing (incluido Circuit Paul Ricard) con foto, historia, variantes de trazado y acceso directo a setups (.sto).`;
 ---
 
 <Layout title={pageTitle} description={pageDescription} canonical="https://muntru.me/tracks/">
