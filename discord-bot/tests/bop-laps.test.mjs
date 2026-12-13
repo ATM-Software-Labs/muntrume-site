@@ -157,10 +157,11 @@ test("bop-laps: enforces max 1/day automatic post ONLY on new weekly records & e
     locale: "es-ES",
     data: { name: "bop-laps", options: [{ name: "semana", value: 1 }, { name: "serie", value: "IMSA" }] },
   }, { weeklyData });
-  assert.equal(cmdImsa.response.data.embeds.length, 3);
-  assert.match(cmdImsa.response.data.embeds[0].title, /^IMSA · GTP/);
-  assert.match(cmdImsa.response.data.embeds[1].title, /^IMSA · LMP2/);
-  assert.match(cmdImsa.response.data.embeds[2].title, /^IMSA · GT3/);
+  assert.equal(cmdImsa.response.data.embeds.length, 1);
+  assert.match(cmdImsa.response.data.embeds[0].title, /^IMSA · GTP · Dallara P217 \(LMP2\) · GT3/);
+  assert.ok(cmdImsa.response.data.embeds[0].fields.some((f) => f.name.startsWith("GTP ·")));
+  assert.ok(cmdImsa.response.data.embeds[0].fields.some((f) => f.name.startsWith("LMP2 (Dallara P217) ·")));
+  assert.ok(cmdImsa.response.data.embeds[0].fields.some((f) => f.name.startsWith("GT3 ·")));
 
   const cmdGtp = handleBopLapsInteraction({
     type: 2,

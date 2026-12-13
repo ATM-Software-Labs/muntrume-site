@@ -251,24 +251,40 @@ export function resolveBrandIcons(guildEmojis = [], appEmojis = [], origin = "ht
  * (`POST /applications/{appId}/emojis`) without touching guild emoji slots or any logo file on disk.
  */
 export async function ensureApplicationBrandEmojis({ appId, guildEmojis = [], appEmojis = [], api }) {
-  if (!api || !appId) return appEmojis;
+  if (!api || !appId) return { appEmojis, created: 0, errors: [] };
   const existing = [...(Array.isArray(guildEmojis) ? guildEmojis : []), ...(Array.isArray(appEmojis) ? appEmojis : [])];
   const out = Array.isArray(appEmojis) ? [...appEmojis] : [];
+  let created = 0;
+  const errors = [];
   for (const asset of Object.values(brandEmojiAssets || {})) {
     const targetName = String(asset?.name || "").toLowerCase();
     if (!targetName || !asset?.dataUri) continue;
     const already = existing.some((e) => String(e?.name || "").toLowerCase() === targetName);
     if (already) continue;
-    const res = await api("POST", `/applications/${appId}/emojis`, {
-      name: targetName,
-      image: asset.dataUri,
-    }).catch(() => null);
+    let res = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      res = await api("POST", `/applications/${appId}/emojis`, {
+        name: targetName,
+        image: asset.dataUri,
+      }).catch((e) => ({ ok: false, status: 0, data: { message: String(e?.message || e) } }));
+      if (res?.ok && res.data?.id) break;
+      if (res?.status === 429) {
+        const waitMs = Math.min(5000, Math.max(400, Math.ceil(Number(res.data?.retry_after || 1) * 1000)));
+        await new Promise((r) => setTimeout(r, waitMs));
+        continue;
+      }
+      break;
+    }
     if (res?.ok && res.data?.id) {
       out.push(res.data);
       existing.push(res.data);
+      created++;
+      await new Promise((r) => setTimeout(r, 150));
+    } else {
+      errors.push({ name: targetName, status: res?.status || 0, msg: String(res?.data?.message || "").slice(0, 80) });
     }
   }
-  return out;
+  return { appEmojis: out, created, errors };
 }
 
 function formatBrandLabel(brand, iconEntry) {
@@ -315,7 +331,8 @@ export function buildTrackBopTable(trackName, parsedLaps = [], brandIcons = {}, 
   const rows = brandsList.map((b) => {
     const best = bestByBrand.get(b.brand) || null;
     const iconEntry = brandIcons[b.brand] || null;
-    const brandLabel = formatBrandLabel(b.brand, iconEntry);
+    const catLabel = catKey === "LMP2" ? "Dallara P217" : b.brand;
+    const brandLabel = formatBrandLabel(catLabel, iconEntry);
     if (!best) {
       return {
         category: catKey,
@@ -518,14 +535,30 @@ export function buildBopLapsPayload({
 
   const weekCode = `W${String(activeWeek).padStart(2, "0")}`;
   const embeds = [];
-  const sectionsToRender = sections.filter((s, idx) => idx === 0 || s.table.recordedBrandsCount > 0 || req.seriesKey !== "ALL" || s.sectionTitle === "GT Sprint" || s.table.category === "GTP");
+  // Group sections by (sectionTitle, trackName) so IMSA (GTP + LMP2 Dallara P217 + GT3) stays together in one embed per track
+  const groupedEmbeds = [];
+  const groupMap = new Map();
+  for (const sec of sections) {
+    const gKey = `${sec.sectionTitle}::${sec.table.trackName}`;
+    let grp = groupMap.get(gKey);
+    if (!grp) {
+      grp = { sectionTitle: sec.sectionTitle, trackName: sec.table.trackName, color: sec.color, tables: [] };
+      groupMap.set(gKey, grp);
+      groupedEmbeds.push(grp);
+    }
+    grp.tables.push(sec.table);
+  }
 
-  for (let i = 0; i < sectionsToRender.length && embeds.length < 10; i++) {
-    const { sectionTitle, color, table: tb } = sectionsToRender[i];
-    const fieldTitle = `${tb.category} · ${tb.trackName}${tb.fastestFormatted ? ` · Ref: ${tb.fastestFormatted}` : (isEn ? " · Pending laps" : " · Sin vueltas aún")}`;
-    const fields = chunkLinesForFields(fieldTitle, tb.rows.map((r) => r.line), 980);
+  for (let i = 0; i < groupedEmbeds.length && embeds.length < 10; i++) {
+    const grp = groupedEmbeds[i];
+    const fields = [];
+    for (const tb of grp.tables) {
+      const catHeader = tb.category === "LMP2" ? "LMP2 (Dallara P217)" : tb.category;
+      const fieldTitle = `${catHeader} · ${tb.trackName}${tb.fastestFormatted ? ` · Ref: ${tb.fastestFormatted}` : (isEn ? " · Pending laps" : " · Sin vueltas aún")}`;
+      fields.push(...chunkLinesForFields(fieldTitle, tb.rows.map((r) => r.line), 980));
+    }
     const isFirst = i === 0;
-    const isLast = i === sectionsToRender.length - 1 || embeds.length === 9;
+    const isLast = i === groupedEmbeds.length - 1 || embeds.length === 9;
     if (isLast) {
       fields.push({
         name: isEn ? "Data Source & Variants (0 D1)" : "Fuente de datos y variantes (0 D1)",
@@ -535,15 +568,16 @@ export function buildBopLapsPayload({
         inline: false,
       });
     }
+    const classNames = [...new Set(grp.tables.map((t) => (t.category === "LMP2" ? "Dallara P217 (LMP2)" : t.category)))].join(" · ");
     const emb = {
-      title: `${sectionTitle} · ${tb.category} · 2027 S1 ${weekCode}`,
-      color,
+      title: `${grp.sectionTitle} · ${classNames} · 2027 S1 ${weekCode}`,
+      color: grp.color,
       fields,
     };
     if (isFirst) {
       emb.description = (isEn
-        ? "Brands sorted alphabetically (A -> Z) showing best active-week time & delta only (anonymous, zero driver names)."
-        : "Marcas ordenadas alfabéticamente (A -> Z) con mejor tiempo semanal y delta frente a referencia (anónimo, sin nombres de piloto).") + otherContextNote;
+        ? "Brands sorted alphabetically (A -> Z) within each class showing best active-week time & delta only (anonymous, zero driver names)."
+        : "Marcas ordenadas alfabéticamente (A -> Z) dentro de cada clase con mejor tiempo semanal y delta frente a referencia (anónimo, sin nombres de piloto).") + otherContextNote;
     }
     if (isLast) {
       emb.footer = { text: `Muntru Bot · BoP Laps 2027 S1 ${weekCode} · ${req.seriesLabel}` };
@@ -634,7 +668,11 @@ export async function syncBopLapsTable({ env = {}, api, store, weeklyData, weekN
 
   const guildChannels = guildChRes?.ok && Array.isArray(guildChRes.data) ? guildChRes.data : [];
   const discoveredLapsChannels = guildChannels.filter(
-    (c) => (Number(c.type) === 0 || Number(c.type) === 5) && /\b(laps?|garage\s*61|g61|telemetr|tiempos?|records?)\b/i.test(String(c.name || ""))
+    (c) =>
+      (Number(c.type) === 0 || Number(c.type) === 5) &&
+      String(c.id) !== setupsChannelId &&
+      !/bop[-_\s]*laps/i.test(String(c.name || "")) &&
+      /\b(laps?|garage\s*61|g61|telemetr|tiempos?|records?)\b/i.test(String(c.name || ""))
   );
   const scanChannelMap = new Map();
   scanChannelMap.set(defaultLapsId, guildChannels.find((c) => String(c.id) === defaultLapsId)?.name || "laps");
@@ -694,9 +732,17 @@ export async function syncBopLapsTable({ env = {}, api, store, weeklyData, weekN
   let appEmojis = appEmojisRes?.ok && Array.isArray(appEmojisRes.data?.items)
     ? appEmojisRes.data.items
     : (appEmojisRes?.ok && Array.isArray(appEmojisRes.data) ? appEmojisRes.data : []);
-  appEmojis = await ensureApplicationBrandEmojis({ appId, guildEmojis, appEmojis, api });
+  const emojiEnsure = await ensureApplicationBrandEmojis({ appId, guildEmojis, appEmojis, api });
+  appEmojis = emojiEnsure.appEmojis;
   const parsedLaps = parseLapsFromMessages(rawMessages);
   const brandIcons = resolveBrandIcons(guildEmojis, appEmojis, env.PUBLIC_SITE_ORIGIN || "https://muntru.me");
+  const emojiDiag = {
+    guildEmojisCount: guildEmojis.length,
+    appEmojisCount: appEmojis.length,
+    createdThisRun: emojiEnsure.created,
+    missingBrands: Object.entries(brandIcons).filter(([, v]) => !v.isEmoji).map(([k]) => k),
+    errors: emojiEnsure.errors,
+  };
 
   const latestMsg = rawMessages[0] || null;
   const latestMessageAt = latestMsg?.timestamp ? String(latestMsg.timestamp) : null;
@@ -714,6 +760,7 @@ export async function syncBopLapsTable({ env = {}, api, store, weeklyData, weekN
       parsedLapsCount: parsedLaps.length,
       parsedLaps: parsedLaps.slice(0, 160),
       brandIcons,
+      emojiDiag,
     });
   }
 
@@ -830,7 +877,7 @@ export async function syncBopLapsTable({ env = {}, api, store, weeklyData, weekN
         updatedAt: new Date(nowMs).toISOString(),
       };
       if (store) await store.put(storageKey, rec);
-      return { ok: true, skipped: false, action: "updated", status: patchRes.status, ...rec, channelsScanned, activeCategories, messagesScanned: rawMessages.length, parsedLapsCount: parsedLaps.length, tracks: built.tracks, totalRecorded: built.totalRecorded };
+      return { ok: true, skipped: false, action: "updated", status: patchRes.status, ...rec, channelsScanned, activeCategories, messagesScanned: rawMessages.length, parsedLapsCount: parsedLaps.length, tracks: built.tracks, totalRecorded: built.totalRecorded, emojiDiag };
     }
   }
 
@@ -861,6 +908,7 @@ export async function syncBopLapsTable({ env = {}, api, store, weeklyData, weekN
     parsedLapsCount: parsedLaps.length,
     tracks: built.tracks,
     totalRecorded: built.totalRecorded,
+    emojiDiag,
   };
 }
 
