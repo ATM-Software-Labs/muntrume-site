@@ -66,6 +66,10 @@ function isFixedSeries(s: ScheduleSeries): boolean {
   return Boolean(s.fixed) || /\bfixed\b/i.test(s.name || "") || /\bfixed\b/i.test(s.id || "");
 }
 
+function isRegionalSeries(s: ScheduleSeries): boolean {
+  return /\bregional[- ]?tour\b/i.test(s.name || "") || /regional-tour/i.test(s.id || "");
+}
+
 function isNonRoadWeek(w: ScheduleWeek): { omit: boolean; reason: string } {
   const track = String(w.track_name || "").trim();
   const cfg = String(w.config || "").trim();
@@ -217,6 +221,7 @@ function main() {
   const bopCars = bop.cars || {};
 
   const excludedFixedSeries: string[] = [];
+  const excludedRegionalSeries: string[] = [];
   const omittedNoCarSeries: string[] = [];
   const omittedOvalWeeks: Array<{ series: string; week: number; track: string; config: string; reason: string }> = [];
 
@@ -236,6 +241,10 @@ function main() {
   for (const ser of schedule.series || []) {
     if (isFixedSeries(ser)) {
       excludedFixedSeries.push(ser.id);
+      continue;
+    }
+    if (isRegionalSeries(ser)) {
+      excludedRegionalSeries.push(ser.id);
       continue;
     }
     const cars = Array.isArray(ser.cars) ? ser.cars.map((c) => String(c || "").trim()).filter(Boolean) : [];
@@ -349,12 +358,13 @@ function main() {
     season: schedule.season || "2027 Season 1",
     seasonCode: schedule.season_code || "2027S1",
     seasonStart: schedule.season_start || "2026-12-15",
-    filterMode: "road_only_non_fixed",
+    filterMode: "road_only_non_fixed_non_regional",
     d1Reads: 0,
     stats: {
       totalScheduleSeries: (schedule.series || []).length,
       excludedFixedSeriesCount: excludedFixedSeries.length,
-      nonFixedSeriesEvaluated: (schedule.series || []).length - excludedFixedSeries.length,
+      excludedRegionalSeriesCount: excludedRegionalSeries.length,
+      approvedSeriesEvaluated: (schedule.series || []).length - excludedFixedSeries.length - excludedRegionalSeries.length,
       omittedNoCarSeriesCount: omittedNoCarSeries.length,
       omittedOvalWeeksCount: omittedOvalWeeks.length,
       totalRoadSetups: manifestItems.length,
@@ -362,6 +372,7 @@ function main() {
       skippedExisting: skippedExistingCount,
       verifiedWithStoParser: verifiedCount,
     },
+    excludedRegionalSeries,
     omittedNoCarSeries,
     omittedOvalWeeks,
     items: manifestItems,
@@ -369,6 +380,7 @@ function main() {
 
   fs.writeFileSync(MANIFEST_PATH, JSON.stringify(manifest, null, 2) + "\n", "utf8");
   console.log(JSON.stringify(manifest.stats, null, 2));
+  console.log("Excluded regional series:", excludedRegionalSeries);
   console.log("Omitted no-car series:", omittedNoCarSeries);
   console.log("Omitted oval/non-road weeks:", omittedOvalWeeks.length);
   console.log("Output directory:", OUT_DIR);
