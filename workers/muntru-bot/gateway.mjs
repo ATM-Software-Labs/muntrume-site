@@ -23,6 +23,7 @@ import setupsUpdatesSnapshot from "virtual:setups-updates-snapshot";
 import { runRadarCycle, handleRadarInteraction } from "./radar.mjs";
 import raceForumFeed from "virtual:race-forum-feed";
 import { runServerHealthAudit } from "./server-health.mjs";
+import { auditGuildRoles, consolidateGuildRoles } from "./roles-manager.mjs";
 
 const GATEWAY = "https://gateway.discord.gg/?v=10&encoding=json";
 // GUILDS + GUILD_MEMBERS (optional) + GUILD_MESSAGES + DIRECT_MESSAGES + MESSAGE_CONTENT.
@@ -34,7 +35,7 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "19";
+export const CODE_REV = "21";
 
 export class GatewayBot extends DurableObject {
   constructor(ctx, env) {
@@ -280,6 +281,28 @@ export class GatewayBot extends DurableObject {
       now: new Date(),
     });
   }
+  async auditRoles() {
+    const env = await this.mergedEnv();
+    const res = await auditGuildRoles({
+      env,
+      api: (method, route, body) => this.api(method, route, body),
+      store: { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) },
+    });
+    return { ...res, memberRoleMap: undefined };
+  }
+  async consolidateRoles(opts = {}) {
+    const env = await this.mergedEnv();
+    return consolidateGuildRoles({
+      env,
+      api: (method, route, body) => this.api(method, route, body),
+      store: { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) },
+      botUserId: this.botId || env.DISCORD_APPLICATION_ID || null,
+      removeRoleIds: opts.removeRoleIds || null,
+      fallbackRoleId: opts.fallbackRoleId || null,
+      renameMap: opts.renameMap || null,
+      dryRun: opts.dryRun !== false,
+    });
+  }
   async runBootVerifyOnce() {
     const prev = await this.ctx.storage.get("boot_verified_rev");
     if (prev && prev.rev === CODE_REV) return prev;
@@ -353,6 +376,20 @@ export class GatewayBot extends DurableObject {
     // 3e) Run periodic Server Health & Pinned Index sync (0 D1, 0 deletions)
     const serverHealth = await this.runServerHealth({ dryRun: false });
 
+    // 3f) Run Roles Audit + safe consolidation of non-iRacing/empty redundant roles (0 D1, backup first)
+    const rolesAudit = await this.auditRoles();
+    const emptyRedundantIds = (rolesAudit.roles || [])
+      .filter((r) => !r.managed && r.name !== "@everyone" && r.memberCount === 0 && /^(Staff|Piloto|Clase\s)/i.test(r.name))
+      .map((r) => r.id);
+    const otherSimIds = (rolesAudit.roles || [])
+      .filter((r) => !r.managed && r.category === "other_sim")
+      .map((r) => r.id);
+    const rolesConsolidation = await this.consolidateRoles({
+      removeRoleIds: [...new Set([...otherSimIds, ...emptyRedundantIds])],
+      fallbackRoleId: "1218981826954006692", // Iracing
+      dryRun: false,
+    });
+
     // 4) Post one real verification & channel-utility summary message to #bot-log
     const nowIso = new Date().toISOString();
     const testContent = [
@@ -414,6 +451,16 @@ export class GatewayBot extends DurableObject {
         inactiveCount: Array.isArray(serverHealth.inactiveChannels) ? serverHealth.inactiveChannels.length : 0,
         duplicateThreadsCount: Array.isArray(serverHealth.duplicateThreads) ? serverHealth.duplicateThreads.length : 0,
         botLogStatus: serverHealth.botLogStatus || 0,
+      },
+      rolesAudit: {
+        totalRoles: rolesAudit.totalRoles,
+        totalMembersFetched: rolesAudit.totalMembersFetched,
+        membersStatus: rolesAudit.membersStatus,
+        otherSimCount: otherSimIds.length,
+        deletedCount: (rolesConsolidation.deletions || []).filter((d) => d.status === 204 || d.status === 200).length,
+        skippedHierarchy: (rolesConsolidation.skipped || []).map((s) => `${s.name} (${s.reason})`),
+        remainingHumanCount: (rolesConsolidation.remainingHumanRoles || []).length,
+        botLogStatus: rolesConsolidation.botLogStatus || 0,
       },
       embedsPosted: sweep.embedsPosted,
       testMsgStatus: pingRes?.status || 0,

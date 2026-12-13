@@ -201,6 +201,23 @@ export default {
       const stub = await configureGateway(env);
       return json(await stub.runServerHealth(opts));
     }
+    if (url.pathname === "/roles-audit") {
+      if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
+      if (!isAuthorizedAdmin(request, env)) return json({ ok: false, error: "unauthorized" }, 401);
+      if (!env.GATEWAY) return json({ ok: false, error: "gateway_disabled" }, 503);
+      const stub = await configureGateway(env);
+      return json(await stub.auditRoles());
+    }
+    if (url.pathname === "/roles-consolidate") {
+      if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
+      if (!isAuthorizedAdmin(request, env)) return json({ ok: false, error: "unauthorized" }, 401);
+      if (!env.GATEWAY) return json({ ok: false, error: "gateway_disabled" }, 503);
+      let opts = {};
+      try { const txt = await request.text(); if (txt) opts = JSON.parse(txt); } catch {}
+      if (opts.dryRun === undefined) opts.dryRun = url.searchParams.get("live") !== "1";
+      const stub = await configureGateway(env);
+      return json(await stub.consolidateRoles(opts));
+    }
     if (url.pathname === "/terms") return Response.redirect(origin + "/bot/terms/", 302);
     if (url.pathname === "/privacy") return Response.redirect(origin + "/bot/privacy/", 302);
     if (url.pathname === "/linked-roles") {

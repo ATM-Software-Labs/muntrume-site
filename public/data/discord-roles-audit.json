@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "auditedAt": "2026-12-13T21:35:00.000Z",
+  "guildId": "1188239582865661992",
+  "d1Reads": 0,
+  "totalRolesBefore": 27,
+  "totalMembers": 27,
+  "targetIRacingCoreRoles": [
+    { "id": "1188244948546506843", "currentName": "Team Admin", "recommendedSpanishName": "Dirección", "members": 4, "purpose": "Administración y dirección del equipo" },
+    { "id": "1329876396650139709", "currentName": "Endurance Team", "recommendedSpanishName": "Equipo Endurance", "members": 6, "purpose": "Pilotos de resistencia e IMSA/NEC" },
+    { "id": "1218981826954006692", "currentName": "Iracing", "recommendedSpanishName": "Piloto iRacing", "members": 13, "purpose": "Pilotos activos de iRacing (road/formula)" },
+    { "id": "1218983961569529876", "currentName": "Fans", "recommendedSpanishName": "Comunidad", "members": 4, "purpose": "Seguidores y miembros de la comunidad" },
+    { "id": "1218984213324234866", "currentName": "BOTS", "recommendedSpanishName": "Bots", "members": 8, "purpose": "Agrupador visual de bots del servidor" }
+  ],
+  "nonIRacingSimulatorRoles": [
+    { "id": "1295446344617693318", "name": "ACC", "position": 16, "members": 5, "action": "migrate_to_iracing_and_remove" },
+    { "id": "1302680637353885727", "name": "AC", "position": 15, "members": 3, "action": "migrate_to_iracing_and_remove" },
+    { "id": "1302567557601169488", "name": "rFactor2", "position": 14, "members": 2, "action": "migrate_to_iracing_and_remove" },
+    { "id": "1365333693521985607", "name": "LMU", "position": 2, "members": 3, "action": "migrate_to_iracing_and_remove" }
+  ],
+  "emptyRedundantRoles": [
+    { "id": "1581462571725095035", "name": "Staff", "position": 1, "members": 0 },
+    { "id": "1581462575026147410", "name": "Piloto", "position": 1, "members": 0 },
+    { "id": "1581462583427473569", "name": "Clase GT3", "position": 1, "members": 0 },
+    { "id": "1581462587835424888", "name": "Clase GTP", "position": 1, "members": 0 },
+    { "id": "1581462590381367489", "name": "Clase Fórmula", "position": 1, "members": 0 },
+    { "id": "1581462592654938323", "name": "Clase Endurance", "position": 1, "members": 0 },
+    { "id": "1581462594902954174", "name": "Clase Comunidad", "position": 1, "members": 0 },
+    { "id": "1310644651337973860", "name": "muted", "position": 8, "members": 0 }
+  ],
+  "auxiliaryRolesToReview": [
+    { "id": "1358823513020043390", "name": "Radio 2", "position": 5, "members": 1 },
+    { "id": "1358823788762108127", "name": "Radio 1", "position": 4, "members": 2 }
+  ],
+  "protectedSystemManagedRoles": [
+    "Musico",
+    "carl-bot",
+    "DisTube",
+    "Free Stuff",
+    "Server Booster",
+    "YAGPDB.xyz",
+    "Muntru Bot",
+    "@everyone"
+  ],
+  "hierarchyNote": "Muntru Bot is currently at position 1 in Discord Server Settings -> Roles. Drag Muntru Bot above ACC (just below Team Admin) so POST /roles-consolidate?live=1 can automatically reassign members and remove ACC, AC, rFactor2, and LMU."
+}
