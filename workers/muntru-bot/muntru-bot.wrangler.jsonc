@@ -12,15 +12,34 @@
   "workers_dev": true,
   "preview_urls": false,
   "triggers": { "crons": [] }, // Free plan: cron slots are full; the Gateway DO keeps itself alive with alarms
-  "durable_objects": { "bindings": [{ "name": "GATEWAY", "class_name": "Gateway" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Gateway"] }],
+  "durable_objects": { "bindings": [{ "name": "GATEWAY", "class_name": "GatewayBot" }] },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["Gateway"] },
+    // v2: GatewayBot replaces Gateway (a running instance never picks up new code on its own); v3 removes the retired class (only old session ids are dropped).
+    { "tag": "v2", "new_sqlite_classes": ["GatewayBot"] },
+    { "tag": "v3", "deleted_classes": ["Gateway"] }
+  ],
   "vars": {
     "DISCORD_APPLICATION_ID": "1581452035994292278",
     "DISCORD_PUBLIC_KEY": "f1e43fc60692e1ab61cce04a5d1019615234c6d750cb28b53ce112a9f81f1aac",
     "DISCORD_GUILD_ID": "1188239582865661992",
     "PUBLIC_SITE_ORIGIN": "https://muntru.me",
     "GATEWAY_ENABLED": "1",
-    "AUTO_SORT": "0"
+    "AUTO_SORT": "1",
+    "DRY_RUN": "0",
+    "AUTOSORT_REV": "2", // bump to push AUTO_SORT / DRY_RUN / AUTOSORT to the running Gateway (resets the /autosort override)
+    // AutoSort config (channel IDs, not names). sources = where misplaced messages are detected; targets = destinations.
+    "AUTOSORT": {
+      "sources": ["1188239583478022167"],
+      "targets": {
+        "clips": "1310645521664311328", "setups": "1218987338600939590", "races": "1374758830977712148", "raceForum": "1351882142078079017",
+        "help": "1581462692743356499", "designs": "1310645684059504640", "offtopic": "1581462690357051534", "log": "1581462727489232987",
+        "laps": "1302272941643272243", "freeGames": "1310649303009853542", "commands": "1581462711034839050"
+      },
+      "forums": ["designs", "raceForum"],
+      "threshold": 0.7,
+      "maxPerHour": 20
+    }
   },
   "observability": { "enabled": true, "head_sampling_rate": 1, "traces": { "enabled": true } }
 }

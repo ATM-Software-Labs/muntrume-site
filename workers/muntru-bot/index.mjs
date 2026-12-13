@@ -10,7 +10,9 @@ import { handleDiscordInteraction } from "../../scripts/discord-onboarding-bot.m
 import { createAssistant, createMemoryStore, createSiteData } from "../../scripts/discord-assistant.mjs";
 import { cacheDisk } from "./node-io.worker.mjs";
 import { verifySignature } from "./verify.mjs";
-export { Gateway } from "./gateway.mjs";
+import { handleAutosortInteraction } from "./commands.mjs";
+import { CODE_REV } from "./gateway.mjs";
+export { GatewayBot } from "./gateway.mjs";
 
 let assistant = null; // per isolate (in-memory prefs; no D1/KV)
 function getAssistant(env) {
@@ -22,13 +24,24 @@ function getAssistant(env) {
 }
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
 
+let configuredKey = "";
+/** Pushes this deploy's vars to the long-lived Gateway object (once per isolate and revision). */
+async function configureGateway(env) {
+  if (!env.GATEWAY) return null;
+  const conf = { codeRev: CODE_REV, rev: String(env.AUTOSORT_REV || ""), vars: { AUTO_SORT: env.AUTO_SORT, DRY_RUN: env.DRY_RUN, AUTOSORT: env.AUTOSORT } };
+  const key = conf.codeRev + ":" + conf.rev;
+  const stub = env.GATEWAY.getByName("main");
+  if (configuredKey !== key) { const r = await stub.configure(conf); if (r && r.ok) configuredKey = key; }
+  return stub;
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === "/" || url.pathname === "/health") return json({ ok: true, name: "Muntru Bot", interactions: "/interactions" });
     if (url.pathname === "/gateway/status") {
       if (!env.GATEWAY) return json({ ok: false, error: "gateway_disabled" }, 503);
-      const stub = env.GATEWAY.getByName("main");
+      const stub = await configureGateway(env);
       if (env.GATEWAY_ENABLED !== "0") await stub.ensure(); // idempotent: (re)connects only when it is down
       return json(await stub.status());
     }
@@ -42,7 +55,8 @@ export default {
     try { interaction = JSON.parse(body); } catch { return json({ ok: false, error: "invalid_json" }, 400); }
     if (interaction.type === 1) return json({ type: 1 });
     try {
-      const out = await handleDiscordInteraction(interaction, env, undefined, getAssistant(env));
+      const own = env.GATEWAY ? handleAutosortInteraction(interaction, { stub: await configureGateway(env), env }) : null;
+      const out = own || await handleDiscordInteraction(interaction, env, undefined, getAssistant(env));
       if (out && typeof out.after === "function") ctx.waitUntil(Promise.resolve().then(out.after).catch((e) => console.error(JSON.stringify({ msg: "followup_failed", error: String(e && e.message).slice(0, 120) }))));
       return json(out && out.response ? out.response : { type: 4, data: { flags: 64, content: "…" } });
     } catch (e) {
@@ -52,6 +66,6 @@ export default {
   },
   /** If a cron is ever added (Paid plan): make sure the Gateway connection (presence) is alive. Cheap no-op when it is. */
   async scheduled(_event, env, ctx) {
-    if (env.GATEWAY && env.GATEWAY_ENABLED !== "0") ctx.waitUntil(env.GATEWAY.getByName("main").ensure());
+    if (env.GATEWAY && env.GATEWAY_ENABLED !== "0") ctx.waitUntil((async () => (await configureGateway(env)).ensure())());
   },
 };
