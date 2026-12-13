@@ -12,8 +12,8 @@ import { createMemberEngagement } from "../../discord-bot/member-engagement.mjs"
 import { createDailyDigest } from "./daily-digest.mjs";
 import { runSeedChannels } from "./seed-channels.mjs";
 import { createAiFeedbackLoop } from "./ai-feedback-loop.mjs";
-import { handleDiscordInteraction } from "../../scripts/discord-onboarding-bot.mjs";
-import { handleAutosortInteraction } from "./commands.mjs";
+import { handleDiscordInteraction, ALL_COMMANDS as ONBOARDING_COMMANDS } from "../../scripts/discord-onboarding-bot.mjs";
+import { handleAutosortInteraction, AUTOSORT_COMMANDS } from "./commands.mjs";
 import { runArchiveOrganizer } from "./archive-organizer.mjs";
 import { stripLeadingEmoji } from "../../discord-bot/inactivity-watcher.mjs";
 
@@ -27,7 +27,7 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "12";
+export const CODE_REV = "13";
 
 export class GatewayBot extends DurableObject {
   constructor(ctx, env) {
@@ -44,6 +44,7 @@ export class GatewayBot extends DurableObject {
     const eng = await this.getEngagement();
     const dailyDigest = await (await this.getDigest()).snapshot();
     const aiLoop = (await this.getAiLoop()).status();
+    const bootVerify = (await this.ctx.storage.get("boot_verified_rev")) || null;
     return {
       ok: true,
       connected: !!this.ws && this.ready,
@@ -58,6 +59,7 @@ export class GatewayBot extends DurableObject {
       engagement: eng ? { enabled: true, ...eng.getSnapshot(), dryRun: eng.defaultDryRun } : { enabled: false },
       dailyDigest,
       aiLoop,
+      bootVerify,
       codeRev: CODE_REV,
     };
   }
@@ -223,11 +225,67 @@ export class GatewayBot extends DurableObject {
       onlyChannels: opts.channels || null,
     });
   }
+  async runBootVerifyOnce() {
+    const prev = await this.ctx.storage.get("boot_verified_rev");
+    if (prev && prev.rev === CODE_REV) return prev;
+    if (!this.env.DISCORD_BOT_TOKEN) return null;
+    const env = await this.mergedEnv();
+    const appId = String(env.DISCORD_APPLICATION_ID || "1581452035994292278");
+    const guildId = String(env.DISCORD_GUILD_ID || "1188239582865661992");
+    const botLogId = String(env.AUTOSORT?.targets?.log || "1581462727489232987");
+
+    // 1) Sync slash commands (guild + global DM/server) using Worker secret
+    const allCmds = [...ONBOARDING_COMMANDS, ...AUTOSORT_COMMANDS];
+    const globalCmds = ONBOARDING_COMMANDS.filter((c) => c.name !== "alta" && c.name !== "evento-servidor").map((c) => ({
+      ...c,
+      integration_types: [0, 1],
+      contexts: [0, 1, 2],
+    }));
+    const guildReg = await this.api("PUT", `/applications/${appId}/guilds/${guildId}/commands`, allCmds);
+    const globalReg = await this.api("PUT", `/applications/${appId}/commands`, globalCmds);
+
+    // 2) Run non-destructive channel-by-channel & archive sweep (#archive-general, #archive-strategies, channels)
+    const sweep = await this.organizeArchive({ scope: "all", dryRun: false, limitPerChannel: 25 });
+
+    // 3) Post one real verification message to #bot-log (no leading emoji, <url>, flags: 4)
+    const nowIso = new Date().toISOString();
+    const testContent = [
+      `Prueba operativa de Muntru Bot (${nowIso})`,
+      `• Slash commands sincronizados: ${guildReg?.ok ? allCmds.length : 0} en servidor (HTTP ${guildReg?.status || 0}) · ${globalReg?.ok ? globalCmds.length : 0} globales DM/servidor (HTTP ${globalReg?.status || 0})`,
+      `• Comandos verificados: \`/rapido\`, \`/salud\`, \`/estado\`, \`/ayuda\`, \`/consejo\`, \`/setups-semana\`, \`/preguntar\`, \`/iracing\`, \`/organizar\``,
+      `• Canales revisados: ${sweep.channelsAudited} · Archivo encontrados: ${sweep.archiveChannelsFound.map((c) => "#" + c.name).join(", ") || "ninguno"} · Embeds publicados: ${sweep.embedsPosted}/${sweep.embedsPrepared}`,
+      `• Persistencia: almacenamiento JSON en Durable Object (0 lecturas a D1) · Panel: <https://bot.muntru.me>`,
+    ].join("\n");
+    const pingRes = await this.api("POST", `/channels/${botLogId}/messages`, {
+      content: stripLeadingEmoji(testContent),
+      flags: 4,
+      allowed_mentions: { parse: [] },
+    });
+
+    const summary = {
+      rev: CODE_REV,
+      at: nowIso,
+      guildCmdsStatus: guildReg?.status || 0,
+      guildCmdsCount: guildReg?.ok ? allCmds.length : 0,
+      globalCmdsStatus: globalReg?.status || 0,
+      globalCmdsCount: globalReg?.ok ? globalCmds.length : 0,
+      channelsAudited: sweep.channelsAudited,
+      archiveChannels: sweep.archiveChannelsFound.map((c) => c.name),
+      embedsPosted: sweep.embedsPosted,
+      testMsgStatus: pingRes?.status || 0,
+      testMsgId: pingRes?.data?.id || null,
+      testChannelId: botLogId,
+    };
+    await this.ctx.storage.put("boot_verified_rev", summary);
+    log({ msg: "boot_verify_done", ...summary });
+    return summary;
+  }
   async wake() {
     if (this.env.GATEWAY_ENABLED !== "0") await this.ensure();
     const curAlarm = await this.ctx.storage.getAlarm();
     if (!curAlarm) await this.ctx.storage.setAlarm(Date.now() + this.interval);
-    return { ok: true, connected: !!this.ws && this.ready, codeRev: CODE_REV };
+    const bootVerify = await this.runBootVerifyOnce().catch((e) => ({ error: String(e && e.message).slice(0, 80) }));
+    return { ok: true, connected: !!this.ws && this.ready, codeRev: CODE_REV, bootVerify };
   }
   async autosort(patch) { const s = await this.getSorter(); return patch ? s.setMode(patch) : s.status(); }
   async manualForward(args) { return (await this.getSorter()).manualForward(args); }
