@@ -34,9 +34,10 @@ function main() {
   const flags = DRY_RUN ? ["--dry-run"] : [];
   console.log(`[MMT Saturday Maintenance] mode=${DRY_RUN ? "DRY-RUN" : "LIVE"} · 0 D1 reads · 0 .sto deleted`);
 
-  runStep("1/3 Archive stray short (<900 B) & legacy MMT_27S1_* .sto", "scripts/archive-legacy-2027-s1-sto.ts", flags);
-  runStep("2/3 Enforce 2027 S1 road/IMSA/GT3 track priority & real Q/R/END/W variants", "scripts/fix-2027-s1-track-mapping.ts", flags);
-  runStep("3/3 Audit Garage 61 Team folder & sync queue", "scripts/audit-garage61-team-sync.ts");
+  runStep("1/4 Archive stray short (<900 B) & legacy MMT_27S1_* .sto", "scripts/archive-legacy-2027-s1-sto.ts", flags);
+  runStep("2/4 Enforce 2027 S1 road/IMSA/GT3 track priority & real Q/R/END/W variants", "scripts/fix-2027-s1-track-mapping.ts", flags);
+  runStep("3/4 Run Garage 61 + BoP self-improvement loop (0 D1)", "scripts/self-improve-setups.ts", flags);
+  runStep("4/4 Audit Garage 61 Team folder & sync queue", "scripts/audit-garage61-team-sync.ts");
 
   console.log("\n[MMT Saturday Maintenance] Done. Ensure Garage 61 Telemetry Agent is open to finish syncing.");
 }

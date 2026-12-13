@@ -30,7 +30,9 @@
     "discord:register": "node discord-bot/register-commands.mjs",
     "discord:serve": "node scripts/discord-onboarding-bot.mjs --serve",
     "setups:saturday": "npx tsx scripts/saturday-setups-maintenance.ts",
-    "setups:saturday:dry": "npx tsx scripts/saturday-setups-maintenance.ts --dry-run"
+    "setups:saturday:dry": "npx tsx scripts/saturday-setups-maintenance.ts --dry-run",
+    "setups:improve": "npx tsx scripts/self-improve-setups.ts",
+    "setups:improve:dry": "npx tsx scripts/self-improve-setups.ts --dry-run"
   },
   "repository": {
     "type": "git",
