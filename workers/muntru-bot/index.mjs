@@ -8,6 +8,7 @@
  */
 import { handleDiscordInteraction } from "../../scripts/discord-onboarding-bot.mjs";
 import { createAssistant, createMemoryStore, createSiteData, safeEqual } from "../../scripts/discord-assistant.mjs";
+import { stripLeadingEmoji } from "../../discord-bot/inactivity-watcher.mjs";
 import { cacheDisk } from "./node-io.worker.mjs";
 import { verifySignature } from "./verify.mjs";
 import { handleAutosortInteraction } from "./commands.mjs";
@@ -186,7 +187,11 @@ export default {
       const own = stub ? handleAutosortInteraction(interaction, { stub, env }) : null;
       const out = own || await handleDiscordInteraction(interaction, env, undefined, getAssistant(env));
       if (out && typeof out.after === "function") ctx.waitUntil(Promise.resolve().then(out.after).catch((e) => console.error(JSON.stringify({ msg: "followup_failed", error: String(e && e.message).slice(0, 120) }))));
-      return json(out && out.response ? out.response : { type: 4, data: { flags: 64, content: "…" } });
+      const resp = out && out.response ? out.response : { type: 4, data: { flags: 64, content: "…" } };
+      if (resp && resp.data && typeof resp.data.content === "string") {
+        resp.data.content = stripLeadingEmoji(resp.data.content);
+      }
+      return json(resp);
     } catch (e) {
       console.error(JSON.stringify({ msg: "interaction_failed", command: interaction?.data?.name, error: String(e && e.message).slice(0, 120) }));
       return json({ type: 4, data: { flags: 64, content: "Error interno, inténtalo de nuevo en un momento. · Internal error, please try again shortly." } });

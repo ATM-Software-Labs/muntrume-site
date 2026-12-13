@@ -311,7 +311,7 @@ export function buildRadioTipPayload({
   const catLabel = getCategoryLabel(clip.category, lang);
 
   const lines = [
-    `📻 **${catLabel}** · ${clip.speaker} (${en ? clip.event.en : clip.event.es})`,
+    `**${catLabel}** · ${clip.speaker} (${en ? clip.event.en : clip.event.es})`,
     `> ${en ? clip.radio.en : clip.radio.es}`,
   ];
   if (showContext) {
@@ -322,7 +322,7 @@ export function buildRadioTipPayload({
     lines.push((en ? "Ref: " : "Ref: ") + `<${site}${clip.link}>`);
   }
   if (copied) {
-    lines.push(en ? "✓ *Copy that — box clear.*" : "✓ *Copy that — box libre.*");
+    lines.push(en ? "*Copy that — box clear.*" : "*Copy that — box libre.*");
   }
 
   const vis = visibility === "public" ? "public" : "private";

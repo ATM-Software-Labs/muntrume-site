@@ -126,17 +126,17 @@ export function createSorter({ env, api, store, now = () => Date.now(), log = ()
       }
       memHits.push(t);
       if (s.dry) {
-        await botLog({ m, key: res.target, reason: res.reason, confidence: res.confidence, tag: "🧪 [DRY-RUN] Detectado, no se reenvía", color: 0xf59e0b });
+        await botLog({ m, key: res.target, reason: res.reason, confidence: res.confidence, tag: "[DRY-RUN] Detectado, no se reenvía", color: 0xf59e0b });
         return "dry";
       }
       await remember(m.id); // persist first: a crash/replay can never forward twice
       const out = await forward(m, res.target);
       if (out.ok) {
         await react(m);
-        await botLog({ m, key: res.target, reason: res.reason, confidence: res.confidence, tag: "↪️ Reenviado (" + out.how + ")", color: 0x10b981, dest: out.url });
+        await botLog({ m, key: res.target, reason: res.reason, confidence: res.confidence, tag: "Reenviado (" + out.how + ")", color: 0x10b981, dest: out.url });
         return "forwarded";
       }
-      await botLog({ m, key: res.target, reason: res.reason + " · fallo " + out.error, confidence: res.confidence, tag: "⚠️ No se pudo reenviar", color: 0xef4444 });
+      await botLog({ m, key: res.target, reason: res.reason + " · fallo " + out.error, confidence: res.confidence, tag: "No se pudo reenviar", color: 0xef4444 });
       return "failed";
     } finally { inflight.delete(m.id); }
   }
@@ -149,8 +149,8 @@ export function createSorter({ env, api, store, now = () => Date.now(), log = ()
     const m = { ...r.data, guild_id: cfg.guildId, channel_id: channelId };
     if (cfg.targets[target] === String(channelId)) return { ok: false, error: "same_channel" };
     const out = await forward(m, target);
-    if (out.ok) { await react(m); await botLog({ m, key: target, reason: "manual", tag: "↪️ Reenviado a mano (" + out.how + ")", color: 0x3b82f6, dest: out.url, by }); }
-    else await botLog({ m, key: target, reason: "manual · fallo " + out.error, tag: "⚠️ No se pudo reenviar", color: 0xef4444, by });
+    if (out.ok) { await react(m); await botLog({ m, key: target, reason: "manual", tag: "Reenviado a mano (" + out.how + ")", color: 0x3b82f6, dest: out.url, by }); }
+    else await botLog({ m, key: target, reason: "manual · fallo " + out.error, tag: "No se pudo reenviar", color: 0xef4444, by });
     return out;
   }
 

@@ -275,6 +275,9 @@ export class GatewayBot extends DurableObject {
           if ((isDm || isMention) && selfId) {
             const reply = await (await this.getAssistant()).handleMessage(m.d, selfId);
             if (reply) {
+              if (typeof reply.content === "string") {
+                reply.content = reply.content.replace(/^(?:[\p{Extended_Pictographic}\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u2705\u26A0\u2713\u2714\u2717][\uFE0E\uFE0F\u200D]*\s*)+/gu, "").trimStart();
+              }
               await this.api("POST", "/channels/" + m.d.channel_id + "/messages", reply);
               break;
             }

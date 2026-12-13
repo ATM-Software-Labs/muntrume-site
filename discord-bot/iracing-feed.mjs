@@ -157,9 +157,9 @@ export function createIracingFeed({ env = {}, fetchImpl = globalThis.fetch, now 
 
     if (section === "all" || section === "estado" || section === "status") {
       const st = await fetchStatus();
-      const dot = st.indicator === "none" ? "🟢" : st.indicator === "minor" ? "🟡" : st.indicator === "major" || st.indicator === "critical" ? "🔴" : "⚪";
+      const stateTag = st.indicator === "none" ? "[OK]" : st.indicator === "minor" ? (en ? "[Minor]" : "[Aviso]") : st.indicator === "major" || st.indicator === "critical" ? (en ? "[Alert]" : "[Incidencia]") : "[--]";
       const label = st.ok ? st.description : (en ? "Could not reach status portal" : "No se pudo consultar el portal de estado");
-      lines.push(`${dot} **${en ? "Servers" : "Servidores"}:** ${label}${st.stale ? (en ? " _(cached)_" : " _(caché)_") : ""}`);
+      lines.push(`**${en ? "Servers" : "Servidores"} ${stateTag}:** ${label}${st.stale ? (en ? " _(cached)_" : " _(caché)_") : ""}`);
       for (const inc of st.incidents) {
         if (inc.name) lines.push(`• ${inc.name} (${inc.status})`);
       }

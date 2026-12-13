@@ -109,7 +109,7 @@ export function buildLangGuidePayload(lang = "es", { origin = "https://muntru.me
 }
 
 export function modeText(s) {
-  const m = s.mode === "live" ? "🟢 **activo (reenvía)**" : s.mode === "dry" ? "🧪 **modo prueba** (solo anota en bot-log)" : "⚫ **desactivado**";
+  const m = s.mode === "live" ? "**Activo (reenvía)**" : s.mode === "dry" ? "**Modo prueba** (solo anota en bot-log)" : "**Desactivado**";
   return "AutoSort: " + m + "\nOrigen: " + s.sources.map((c) => "<#" + c + ">").join(", ") + " · confianza mínima " + Math.round(s.threshold * 100) + " % · máx. " + s.maxPerHour + "/hora · reenviados en la última hora: " + s.forwardedLastHour + "\nLos mensajes originales nunca se borran ni se editan.";
 }
 
@@ -140,8 +140,8 @@ export function handleAutosortInteraction(interaction, { stub, env }) {
           ? await stub.postMessage(targetChannel, payload)
           : { ok: false, status: 0 };
         const msg = res && res.ok
-          ? `✅ Anuncio bilingüe publicado en <#${targetChannel}>.`
-          : `⚠️ No se pudo publicar en <#${targetChannel}> (HTTP ${res ? res.status : 0}).`;
+          ? `Anuncio bilingüe publicado en <#${targetChannel}>.`
+          : `No se pudo publicar en <#${targetChannel}> (HTTP ${res ? res.status : 0}).`;
         await followup(interaction, env, { content: msg });
       },
     };
@@ -172,7 +172,8 @@ export function handleAutosortInteraction(interaction, { stub, env }) {
       after: async () => {
         const by = "<@" + (interaction.member?.user?.id || "") + ">";
         const r = await stub.manualForward({ channelId: m[1], messageId: m[2], target, by });
-        const content = r.ok ? "✅ Copia reenviada a " + (TARGET_LABELS[target] || target) + (r.url ? " · " + r.url : "") : "⚠️ No se pudo reenviar (" + r.error + ").";
+        const cleanTarget = String(TARGET_LABELS[target] || target).replace(/^\S+\s/, "");
+        const content = r.ok ? "Copia reenviada a " + cleanTarget + (r.url ? " · <" + r.url + ">" : "") : "No se pudo reenviar (" + r.error + ").";
         await followup(interaction, env, { content, components: [] }, "PATCH");
       },
     };

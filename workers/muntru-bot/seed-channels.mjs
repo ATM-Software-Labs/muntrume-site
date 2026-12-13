@@ -12,37 +12,37 @@ export const SEED_CHANNEL_DEFAULTS = [
     key: "general",
     channelId: "1188239583478022167",
     message: (site, bot) =>
-      `📻 **Radio check, paddock.** Muntru Bot está operativo en servidor y DM: \`/consejo\` para cortes reales de boxes, \`/preguntar\` con Muntrume AI (<https://ai.muntru.me>) y \`/canales\` para ubicarte. Sin previews gigantes · <${bot}>`,
+      `**Radio check, paddock.** Muntru Bot está operativo en servidor y DM: \`/consejo\` para cortes reales de boxes, \`/preguntar\` con Muntrume AI (<https://ai.muntru.me>) y \`/canales\` para ubicarte. Sin previews gigantes · <${bot}>`,
   },
   {
     key: "setups",
     channelId: "1218987338600939590",
     message: (site) =>
-      `🔧 **Muro de ingeniería abierto.** Antes de cambiar cinco clics a la vez, compara con la base del equipo en <${site}/setups/> o lanza \`/setup\` y \`/setups\` aquí mismo.`,
+      `**Muro de ingeniería abierto.** Antes de cambiar cinco clics a la vez, compara con la base del equipo en <${site}/setups/> o lanza \`/setup\` y \`/setups\` aquí mismo.`,
   },
   {
     key: "races",
     channelId: "1374758830977712148",
     message: (site) =>
-      `🏁 **Resistencia & estrategia.** No se ganan 24 horas en la primera curva: se ganan cuadrando relevos, lift & coast y salidas limpias. Usa \`/combustible\`, \`/hora\`, \`/iracing\` y el planificador en <${site}/endurance/>.`,
+      `**Resistencia & estrategia.** No se ganan 24 horas en la primera curva: se ganan cuadrando relevos, lift & coast y salidas limpias. Usa \`/combustible\`, \`/hora\`, \`/iracing\` y el planificador en <${site}/endurance/>.`,
   },
   {
     key: "telemetry",
     channelId: "1302272941643272243",
     message: (site) =>
-      `📈 **Telemetría & trazada.** La décima real está en soltar el freno suave hasta el vértice. Comparte referencias aquí, revisa <${site}/telemetry/> o lanza \`/preguntar\` para analizar cualquier curva.`,
+      `**Telemetría & trazada.** La décima real está en soltar el freno suave hasta el vértice. Comparte referencias aquí, revisa <${site}/telemetry/> o lanza \`/preguntar\` para analizar cualquier curva.`,
   },
   {
     key: "designs",
     channelId: "1310645684059504640",
     message: () =>
-      `🎨 **Box de diseño.** Plantillas, dorsales y estudio 2D/3D listos en <https://skins.muntru.me> — compartid aquí vuestras pinturas para la próxima carrera.`,
+      `**Box de diseño.** Plantillas, dorsales y estudio 2D/3D listos en <https://skins.muntru.me> — compartid aquí vuestras pinturas para la próxima carrera.`,
   },
   {
     key: "help",
     channelId: "1581462692743356499",
     message: (site) =>
-      `🛟 **Soporte conectado.** Usa \`/ayuda\`, \`/rapido\`, \`/iracing\` o \`/preguntar\` aquí o por DM directo a Muntru Bot. Guías completas en <${site}/recursos/>.`,
+      `**Soporte conectado.** Usa \`/ayuda\`, \`/rapido\`, \`/iracing\` o \`/preguntar\` aquí o por DM directo a Muntru Bot. Guías completas en <${site}/recursos/>.`,
   },
 ];
 

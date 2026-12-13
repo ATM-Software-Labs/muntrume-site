@@ -82,11 +82,20 @@ export function pickChannelCategory(nameOrTopic) {
 const EN_HINTS = /\b(the|and|with|for|anyone|help|thanks|track|race|setup|stint|fuel|livery|week|today|tonight|looking|need|how|what|when|does|can|please|test|status|hello|hi|hey|quick|health|links|channels)\b/gi;
 const ES_HINTS = /\b(el|la|los|las|que|con|para|alguien|ayuda|gracias|circuito|carrera|combustible|semana|hoy|esta|busco|necesito|como|cómo|cuando|cuándo|puede|porfa|probar|estado|hola|rapido|rápido|salud|enlaces|canales)\b/gi;
 
-/** Wraps bare https:// URLs and markdown [label](https://...) links in <...> so Discord never expands link previews. */
-export function suppressLinkPreviews(text) {
+/** Removes any leading emoji / pictographic symbol so no bot message ever starts with an emoji. */
+export function stripLeadingEmoji(text) {
   return String(text || "")
-    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s<>)]+)\)/g, "[$1](<$2>)")
-    .replace(/(^|[\s(])(https?:\/\/[^\s<>)]+?)(?=[.,;:!?)]*(?:\s|$))/g, "$1<$2>");
+    .replace(/^(?:[\p{Extended_Pictographic}\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u2705\u26A0\u2713\u2714\u2717][\uFE0E\uFE0F\u200D]*\s*)+/gu, "")
+    .trimStart();
+}
+
+/** Wraps bare https:// URLs and markdown [label](https://...) links in <...> and strips any leading emoji. */
+export function suppressLinkPreviews(text) {
+  return stripLeadingEmoji(
+    String(text || "")
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^\s<>)]+)\)/g, "[$1](<$2>)")
+      .replace(/(^|[\s(])(https?:\/\/[^\s<>)]+?)(?=[.,;:!?)]*(?:\s|$))/g, "$1<$2>")
+  );
 }
 
 /** Lightweight ES/EN language detection for auto mode based on the last unanswered message. */
