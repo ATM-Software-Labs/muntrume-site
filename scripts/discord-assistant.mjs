@@ -19,6 +19,7 @@ import { createXFeed } from "./assistant/x.mjs";
 import { dict } from "../src/i18n/dict.mjs";
 import { detectMessageLang, suppressLinkPreviews } from "../discord-bot/inactivity-watcher.mjs";
 import { formatChannelGuide } from "../discord-bot/channel-structure.mjs";
+import { RADIO_CATEGORIES, RADIO_VISIBILITY, buildRadioTipPayload, handleRadioTipComponent, normalizeRadioCategory, getCategoryPool } from "../discord-bot/radio-tips.mjs";
 export * from "./assistant/core.mjs";
 export { loadSiteLinks, createFileStore, loadKnowledge, createSiteData, fileDisk } from "./assistant/node-io.mjs";
 
@@ -70,8 +71,13 @@ export const ASSISTANT_COMMANDS = [
     opt(1, "lista", "list", "Ver tus recordatorios", "List your reminders"),
     opt(1, "borrar", "delete", "Borrar un recordatorio", "Delete a reminder", { options: [opt(4, "id", "id", "Número del recordatorio", "Reminder number", { required: true, min_value: 1 })] }),
   ] },
-  { type: 1, ...L("consejo", "tip"), ...D("Un consejo del ingeniero", "An engineer's tip"), options: [
-    opt(3, "tema", "topic", "Tema", "Topic", { required: true, choices: TOPICS.map((k) => ({ name: TOPIC_NAMES[k][0], name_localizations: { "en-US": TOPIC_NAMES[k][1], "en-GB": TOPIC_NAMES[k][1] }, value: k })) }),
+  { type: 1, ...L("consejo", "tip"), ...D("Radio real e historias de Alonso, resistencia y simracing", "Real race radio & stories: Alonso, endurance & simracing"), options: [
+    opt(3, "visibilidad", "visibility", "Solo para mí (privado) o para todos en el canal", "Only for me (private) or for everyone in the channel", {
+      choices: RADIO_VISIBILITY.map((v) => ({ name: v.es, name_localizations: { "en-US": v.en, "en-GB": v.en }, value: v.value })),
+    }),
+    opt(3, "tema", "topic", "Categoría de radio o historia (opcional)", "Radio or story category (optional)", {
+      choices: RADIO_CATEGORIES.map((c) => ({ name: c.es, name_localizations: { "en-US": c.en, "en-GB": c.en }, value: c.value })),
+    }),
   ] },
   { type: 1, ...L("pregunta", "ask"), ...D("Busca en la documentación y preguntas frecuentes", "Search the docs and FAQ"), options: [opt(3, "texto", "text", "Tu pregunta", "Your question", { required: true, max_length: 200 })] },
   { type: 1, ...L("agenda", "agenda"), ...D("Tu agenda de carreras con avisos y exportación .ics", "Your race agenda with reminders and .ics export"), options: [
@@ -144,7 +150,7 @@ const HELP = [
   ["endurance", "endurance", "eventos de resistencia", "endurance events"],
   ["novedades", "news", "novedades de la comunidad", "community news"],
   ["recordatorio", "reminder", "avisos por DM antes de correr", "DM reminders before racing"],
-  ["consejo", "tip", "combustible, neumáticos, setup, lluvia…", "fuel, tyres, setup, rain…"],
+  ["consejo", "tip", "radios reales (Alonso, resistencia, tráfico, simracing) · privado/público", "real race radio (Alonso, endurance, traffic, simracing) · private/public"],
   ["pregunta", "ask", "busca en docs y FAQ", "search docs and FAQ"],
   ["enlaces", "links", "skins · recursos · docs · api", "skins · resources · docs · api"],
   ["agenda", "agenda", "apunta carreras, avisos y .ics", "add races, reminders and .ics"],
@@ -402,17 +408,15 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
     return { sent, closed };
   }
 
-  // ---- tips, ask, help
+  // ---- tips (real radio clips & stories), ask, help
   function cmdConsejo(interaction, c) {
     const { get } = options(interaction);
-    const topic = TOPICS.includes(get("tema")) ? get("tema") : "setup";
-    const tips = (knowledge.topics && knowledge.topics[topic]) || [];
-    const pool = tips.filter((t) => !t.classes || !c.prefs.cls || t.classes.includes(c.prefs.cls));
-    const list = pool.length ? pool : tips;
-    const pick = list.length ? list[hashStr(c.userId + topic + Math.floor(now() / 3600000)) % list.length] : null;
-    const name = TOPIC_NAMES[topic][c.lang === "en" ? 1 : 0];
-    const text = pick ? pick[c.lang] || pick.es : "";
-    return reply(embed(c, c.t("tipTitle", { topic: name }), c.hello + "\n\n" + text + (pick && pick.url ? "\n" + abs(pick.url) : "")));
+    const cat = normalizeRadioCategory(get("tema"));
+    const vis = get("visibilidad") === "public" ? "public" : "private";
+    const pool = getCategoryPool(cat);
+    const idx = hashStr(c.userId + cat + Math.floor(now() / 60000)) % pool.length;
+    const data = buildRadioTipPayload({ cat, index: idx, lang: c.lang, visibility: vis, showContext: false, copied: false, origin });
+    return { response: { type: 4, data } };
   }
   function cmdCombustible(interaction, c) {
     const { get } = options(interaction);
@@ -730,7 +734,7 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
 
   return {
     handles: (name) => Object.prototype.hasOwnProperty.call(HANDLERS, name),
-    handlesComponent: (customId) => /^agd_(ok|no):/.test(String(customId || "")),
+    handlesComponent: (customId) => /^(agd_(ok|no)|tip_(next|ctx|copy)):/.test(String(customId || "")),
     handleMessage,
     answer: (interactionLike, q) => answer(ctx(interactionLike), q),
     aiEnabled: aiOn,
@@ -738,7 +742,11 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
     async handle(interaction) {
       if (interaction?.type === 4) return { response: await autocomplete(interaction) };
       const c = ctx(interaction);
-      if (interaction?.type === 3) return handleAgendaButton(interaction, c);
+      if (interaction?.type === 3) {
+        const cid = String(interaction?.data?.custom_id || "");
+        if (/^tip_(next|ctx|copy):/.test(cid)) return handleRadioTipComponent(cid, { lang: c.lang, origin });
+        return handleAgendaButton(interaction, c);
+      }
       return HANDLERS[interaction.data.name](interaction, c);
     },
     runDueReminders,

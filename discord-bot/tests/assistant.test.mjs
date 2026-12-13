@@ -289,13 +289,14 @@ test("reminder DM failure (DMs closed) is counted, not thrown", async () => {
   assert.deepEqual(res, { sent: 0, closed: 1 });
 });
 
-test("/consejo: localized tip per topic, filtered by class when tagged", async () => {
+test("/consejo: real radio clips per category in ES/EN with private/public visibility", async () => {
   const { a } = setup();
-  const es = await run(a, cmd("consejo", [{ name: "tema", value: "combustible" }]));
-  assert.match(textOf(es.payload), /Combustible/);
-  const en = await run(a, cmd("consejo", [{ name: "tema", value: "lluvia" }], { locale: "en-US" }));
-  assert.match(textOf(en.payload), /Wet races/);
-  assert.doesNotMatch(textOf(en.payload), /trazada/);
+  const es = await run(a, cmd("consejo", [{ name: "tema", value: "alonso" }, { name: "visibilidad", value: "private" }]));
+  assert.match(textOf(es.payload), /Alonso/);
+  assert.equal(es.payload.flags, 68);
+  const en = await run(a, cmd("consejo", [{ name: "tema", value: "endurance" }, { name: "visibilidad", value: "public" }], { locale: "en-US" }));
+  assert.match(textOf(en.payload), /Endurance & GT/);
+  assert.equal(en.payload.flags, 4);
 });
 
 test("/pregunta without AI: local FAQ + site pages + llms.txt search", async () => {
