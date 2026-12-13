@@ -16,6 +16,8 @@
 import { ASSISTANT_NAME, COLOR, CLASSES, DAY, TEXTS, tr, cleanText, displayName, userIdOf, norm, hashStr, resolveLang, isValidTimeZone, tzOffsetMs, parseLocalDateTime, formatInTz, discordTs, createMemoryStore, SiteDownError, seriesMatchesClass, weekIndexFor, weekView, eventMatchesClass, upcomingEvents, setupCars, findCar, scoreMatch, autocompleteChoices, sameTrack, icsDate, icsEsc, buildIcs, searchKnowledge, DEFAULT_AI_MODEL, createAi, buildGrounding, buildSystemPrompt, TIP_TOPICS, normalizeProfile, createEngine, calendarLinks, feedToken, verifyFeedToken, safeEqual, fuelPlan, fuelText, parseLapTime, parseWhen, timeTable, timeText } from "./assistant/core.mjs";
 import { loadSiteLinks, createFileStore, loadKnowledge, createSiteData, fileDisk, loadXSources } from "./assistant/node-io.mjs";
 import { createXFeed } from "./assistant/x.mjs";
+import { dict } from "../src/i18n/dict.mjs";
+import { detectMessageLang } from "../discord-bot/inactivity-watcher.mjs";
 export * from "./assistant/core.mjs";
 export { loadSiteLinks, createFileStore, loadKnowledge, createSiteData, fileDisk } from "./assistant/node-io.mjs";
 
@@ -102,8 +104,19 @@ export const ASSISTANT_COMMANDS = [
     opt(3, "cuando", "when", "AAAA-MM-DD HH:MM (tu zona) o HH:MM; añade utc al final si es UTC", "YYYY-MM-DD HH:MM (your zone) or HH:MM; add utc at the end for UTC", { required: true, max_length: 40 }),
   ] },
   { type: 1, ...L("ayuda", "help"), ...D("Todo lo que puede hacer el asistente", "Everything the assistant can do") },
+  { type: 1, ...L("probar", "test"), ...D("Prueba el bot al instante (DM o servidor)", "Test the bot right away (DM or server)"), options: [
+    opt(3, "mensaje", "message", "Texto de prueba opcional", "Optional test text", { max_length: 120 }),
+  ] },
+  { type: 1, ...L("estado", "status"), ...D("Estado del bot, idioma, modo DM/servidor y enlaces", "Bot status, language, DM/server mode and links") },
 ];
-for (const c of ASSISTANT_COMMANDS) for (const o of c.options || []) { if (!o.name_localizations) delete o.name_localizations; for (const p of o.options || []) if (!p.name_localizations) delete p.name_localizations; }
+for (const c of ASSISTANT_COMMANDS) {
+  if (c.name !== "evento-servidor") {
+    c.dm_permission = true;
+    c.contexts = [0, 1, 2];
+    c.integration_types = [0, 1];
+  }
+  for (const o of c.options || []) { if (!o.name_localizations) delete o.name_localizations; for (const p of o.options || []) if (!p.name_localizations) delete p.name_localizations; }
+}
 export const ASSISTANT_COMMAND_NAMES = ASSISTANT_COMMANDS.map((c) => c.name);
 
 const HELP = [
@@ -123,6 +136,8 @@ const HELP = [
   ["combustible", "fuel", "combustible, stints y paradas", "fuel, stints and stops"],
   ["hora", "time", "hora de carrera en UTC, Madrid y tu zona", "race time in UTC, Madrid and your zone"],
   ["evento-servidor", "server-event", "staff: evento del servidor", "staff: server event"],
+  ["probar", "test", "prueba rápida del bot (DM y servidor)", "quick bot self-test (DM & server)"],
+  ["estado", "status", "estado del bot, idioma y accesos rápidos", "bot status, language and quick links"],
   ["alta", "alta", "pedir el alta en el equipo", "request to join the team"],
 ];
 
@@ -390,6 +405,29 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
     const t = timeTable(parseWhen(get("cuando"), c.tz, now()), { tz: c.tz, lang: c.lang });
     return reply(embed(c, c.lang === "en" ? "Time converter" : "Conversor horario", timeText(t, c.lang) + (t ? "\n\u0060" + t.snippets[0].code + "\u0060" : "")));
   }
+  function dictText(key, lang, vars = {}) {
+    const entry = dict[key];
+    const raw = entry ? (lang === "en" ? entry.en : entry.es || entry.en) : key;
+    return String(raw).replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? String(vars[k]) : ""));
+  }
+  function cmdProbar(interaction, c) {
+    const { get } = options(interaction);
+    const isDm = !interaction || !interaction.guild_id;
+    const where = dictText(isDm ? "bot.test.where.dm" : "bot.test.where.guild", c.lang);
+    const langLabel = c.lang === "en" ? "English" : "español";
+    const echo = cleanText(get("mensaje") || "", 120);
+    let desc = dictText("bot.test.body", c.lang, { name: c.name, where, lang: langLabel });
+    if (echo) desc += "\n\n" + dictText("bot.test.echo", c.lang, { echo });
+    return reply(embed(c, dictText("bot.test.title", c.lang), desc));
+  }
+  function cmdEstado(interaction, c) {
+    const isDm = !interaction || !interaction.guild_id;
+    const where = dictText(isDm ? "bot.test.where.dm" : "bot.test.where.guild", c.lang);
+    const langLabel = c.lang === "en" ? "English" : "español";
+    const mode = dictText(aiOn() ? "bot.status.mode.ai" : "bot.status.mode.local", c.lang);
+    const desc = dictText("bot.status.body", c.lang, { where, lang: langLabel, mode, site: origin });
+    return reply(embed(c, dictText("bot.status.title", c.lang), desc));
+  }
   function cmdAyuda(interaction, c) {
     const en = c.lang === "en";
     const rows = HELP.map(([es, enName, des, den]) => "• **/" + (en ? enName : es) + "** · " + (en ? den : des)).join("\n");
@@ -576,16 +614,32 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
     const isDm = !message.guild_id;
     const mentioned = (message.mentions || []).some((u) => u.id === botUserId);
     if (!isDm && !mentioned) return null;
-    const fake = { member: message.member ? { ...message.member, user: message.author } : null, user: message.author, locale: undefined };
-    const c = ctx(fake);
+    const fake = { member: message.member ? { ...message.member, user: message.author } : null, user: message.author, guild_id: message.guild_id, locale: undefined };
     const text = String(message.content || "").replace(new RegExp("<@!?" + botUserId + ">", "g"), "").trim();
+    const prefs = store.getUser(userIdOf(fake)) || {};
+    if (!prefs.lang && text) {
+      const detected = detectMessageLang(text, resolveLang(fake, prefs, env));
+      fake.locale = detected === "en" ? "en-US" : "es-ES";
+    }
+    const c = ctx(fake);
+    if (!text || /^(probar|test|ping|hola|hello|hi|hey)\b/i.test(text)) {
+      const echo = /^(probar|test)\s+(.+)/i.exec(text);
+      const fakeInt = { guild_id: message.guild_id, data: { options: echo ? [{ name: "mensaje", value: echo[2] }] : [] } };
+      return { ...cmdProbar(fakeInt, c).response.data, message_reference: { message_id: message.id } };
+    }
+    if (/^(estado|status)\b/i.test(text)) {
+      return { ...cmdEstado({ guild_id: message.guild_id, data: { options: [] } }, c).response.data, message_reference: { message_id: message.id } };
+    }
+    if (/^(ayuda|help)\b/i.test(text)) {
+      return { ...cmdAyuda({ guild_id: message.guild_id, data: { options: [] } }, c).response.data, message_reference: { message_id: message.id } };
+    }
     if (/^(agenda|ap[uú]ntame|apuntame|schedule|add me|remind me)\b/i.test(text) || /\b(ap[uú]ntame|schedule me|add .* to my agenda)\b/i.test(text)) {
       return { ...(await proposeFromText(c, text, 30)), message_reference: { message_id: message.id } };
     }
     return { ...(await answer(c, text)), message_reference: { message_id: message.id } };
   }
 
-  const HANDLERS = { perfil: cmdPerfil, semana: cmdSemana, calendario: cmdCalendario, "proxima-carrera": cmdProxima, setup: cmdSetup, "setups-semana": cmdSetupsSemana, endurance: cmdEndurance, novedades: cmdNovedades, skins: (i, c) => linksEmbed(c, "skins"), recursos: (i, c) => linksEmbed(c, "recursos"), docs: (i, c) => linksEmbed(c, "docs"), api: (i, c) => linksEmbed(c, "api"), enlaces: cmdEnlaces, recordatorio: cmdRecordatorio, consejo: cmdConsejo, pregunta: cmdPregunta, ayuda: cmdAyuda, combustible: cmdCombustible, hora: cmdHora, agenda: cmdAgenda, "evento-servidor": cmdEventoServidor };
+  const HANDLERS = { perfil: cmdPerfil, semana: cmdSemana, calendario: cmdCalendario, "proxima-carrera": cmdProxima, setup: cmdSetup, "setups-semana": cmdSetupsSemana, endurance: cmdEndurance, novedades: cmdNovedades, skins: (i, c) => linksEmbed(c, "skins"), recursos: (i, c) => linksEmbed(c, "recursos"), docs: (i, c) => linksEmbed(c, "docs"), api: (i, c) => linksEmbed(c, "api"), enlaces: cmdEnlaces, recordatorio: cmdRecordatorio, consejo: cmdConsejo, pregunta: cmdPregunta, ayuda: cmdAyuda, probar: cmdProbar, estado: cmdEstado, combustible: cmdCombustible, hora: cmdHora, agenda: cmdAgenda, "evento-servidor": cmdEventoServidor };
 
   async function autocomplete(interaction) {
     const { focused, get } = options(interaction);

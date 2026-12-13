@@ -29,6 +29,7 @@ import { signInvite, inviteUrl, parseDorsal, isRole, INVITE_ROLES } from "../src
 import { buildServices, nodeHandler, startBackground } from "./assistant/node-http.mjs";
 import { createAssistant, createFileStore, createMemoryStore, ASSISTANT_COMMANDS } from "./discord-assistant.mjs";
 import { createInactivityWatcher, IDLE_ENV_KEYS, runOfflineDryRun as runIdleDryRun } from "../discord-bot/inactivity-watcher.mjs";
+import { createMemberEngagement, ENGAGE_ENV_KEYS, runOfflineDryRun as runEngageDryRun } from "../discord-bot/member-engagement.mjs";
 
 const DISCORD_API = "https://discord.com/api/v10";
 const PERM_ADMINISTRATOR = 1n << 3n;
@@ -43,6 +44,7 @@ export const ENV_KEYS = {
     "ASSISTANT_DATA_DIR", "ASSISTANT_CACHE_TTL_SECONDS", "ASSISTANT_MAX_REMINDERS", "ASSISTANT_MAX_AGENDA", "ASSISTANT_GATEWAY", "ASSISTANT_GUILD_EVENTS",
     "ASSISTANT_AI_BASE_URL", "ASSISTANT_AI_API_KEY", "ASSISTANT_AI_MODEL", "ASSISTANT_AI_RATE_PER_HOUR", "ASSISTANT_AI_MAX_QUESTION", "ASSISTANT_AI_TIMEOUT_MS",
     ...IDLE_ENV_KEYS,
+    ...ENGAGE_ENV_KEYS,
   ],
 };
 const CATEGORY_ROLE_ENV = { GT3: "DISCORD_ROLE_GT3", GTP: "DISCORD_ROLE_GTP", Formula: "DISCORD_ROLE_FORMULA", Endurance: "DISCORD_ROLE_ENDURANCE", Comunidad: "DISCORD_ROLE_COMUNIDAD" };
@@ -303,7 +305,8 @@ function serve(env) {
     idleWatcher.start();
     console.log("[idle-watcher] active (" + idleWatcher.channels.length + " channels, dryRun=" + idleWatcher.defaultDryRun + ")");
   }
-  if (env.ASSISTANT_GATEWAY === "1") runGateway(env, assistant, api);
+  const engagement = env.DISCORD_ENGAGE_ENABLED === "1" ? createMemberEngagement({ env, api }) : null;
+  if (env.ASSISTANT_GATEWAY === "1" || engagement) runGateway(env, assistant, api, globalThis.WebSocket, engagement);
   // Same process also serves the web/Telegram/API/MCP endpoints under /assistant/* (all off until their env vars are set)
   const svc = buildServices({ ...env, ASSISTANT_DATA_DIR: dataDir }, { store: assistant.store, site: assistant.site, news: assistant.news || undefined });
   const assistantHttp = nodeHandler(svc.app, env);
@@ -333,10 +336,12 @@ function serve(env) {
   server.listen(port, () => console.log("[onboarding-bot] listening on :" + port + " (POST, Ed25519-verified)"));
 }
 
-// ---------- Gateway (only for @mentions and DMs; needs the Message Content intent) ----------
+// ---------- Gateway (@mentions, DMs, and optional member engagement) ----------
 const GATEWAY_INTENTS = (1 << 9) | (1 << 12) | (1 << 15); // GUILD_MESSAGES | DIRECT_MESSAGES | MESSAGE_CONTENT
-export function runGateway(env, assistant, api, WS = globalThis.WebSocket) {
+const GATEWAY_INTENT_GUILD_MEMBERS = 1 << 1; // privileged Server Members intent, requested only when DISCORD_ENGAGE_ENABLED=1
+export function runGateway(env, assistant, api, WS = globalThis.WebSocket, engagement = null) {
   if (typeof WS !== "function") { console.error("[assistant] WebSocket not available: mentions/DMs disabled"); return null; }
+  const intents = engagement ? (GATEWAY_INTENTS | GATEWAY_INTENT_GUILD_MEMBERS) : GATEWAY_INTENTS;
   let seq = null, botId = null, hb = null, ws = null, stopped = false;
   const connect = () => {
     ws = new WS("wss://gateway.discord.gg/?v=10&encoding=json");
@@ -346,14 +351,19 @@ export function runGateway(env, assistant, api, WS = globalThis.WebSocket) {
       if (m.op === 10) {
         clearInterval(hb);
         hb = setInterval(() => ws.send(JSON.stringify({ op: 1, d: seq })), m.d.heartbeat_interval);
-        ws.send(JSON.stringify({ op: 2, d: { token: env.DISCORD_BOT_TOKEN, intents: GATEWAY_INTENTS, properties: { os: "linux", browser: "muntrume-assistant", device: "muntrume-assistant" } } }));
+        ws.send(JSON.stringify({ op: 2, d: { token: env.DISCORD_BOT_TOKEN, intents, properties: { os: "linux", browser: "muntrume-assistant", device: "muntrume-assistant" } } }));
       } else if (m.op === 0 && m.t === "READY") {
         botId = m.d.user.id;
-        console.log("[assistant] gateway ready (mentions + DMs)");
+        console.log("[assistant] gateway ready (mentions + DMs" + (engagement ? " + member engagement" : "") + ")");
+      } else if (m.op === 0 && m.t === "GUILD_MEMBER_ADD" && engagement) {
+        try {
+          await engagement.onGuildMemberAdd(m.d);
+        } catch (e) { console.error("[member-engage] join handler failed:", clean(e && e.message, 120)); }
       } else if (m.op === 0 && m.t === "MESSAGE_CREATE" && botId) {
         try {
           const out = await assistant.handleMessage(m.d, botId);
           if (out) await api("POST", "/channels/" + m.d.channel_id + "/messages", out);
+          else if (engagement) await engagement.onMemberMessage(m.d, botId);
         } catch (e) { console.error("[assistant] message failed:", clean(e && e.message, 120)); }
       } else if (m.op === 7 || m.op === 9) { try { ws.close(); } catch {} }
     };
@@ -383,6 +393,19 @@ export async function registerSlashCommand(env, api = makeApi(env)) {
     // Bulk overwrite of the guild's commands: /alta + every Muntrume Assistant command (idempotent).
     const r = await api("PUT", "/applications/" + env.DISCORD_APPLICATION_ID + "/guilds/" + env.DISCORD_GUILD_ID + "/commands", ALL_COMMANDS);
     return r.ok ? { ok: true } : { ok: false, status: r.status };
+  } catch {
+    return { ok: false, status: 0 };
+  }
+}
+
+/** Registers DM-capable commands globally so users can run /probar, /ayuda and /estado inside DMs. */
+export async function registerGlobalCommands(env, api = makeApi(env)) {
+  const missing = ["DISCORD_BOT_TOKEN", "DISCORD_APPLICATION_ID"].filter((k) => !env[k]);
+  if (missing.length) return { ok: false, missing };
+  const dmCommands = ASSISTANT_COMMANDS.filter((c) => c.dm_permission === true);
+  try {
+    const r = await api("PUT", "/applications/" + env.DISCORD_APPLICATION_ID + "/commands", dmCommands);
+    return r.ok ? { ok: true, count: dmCommands.length } : { ok: false, status: r.status };
   } catch {
     return { ok: false, status: 0 };
   }
@@ -435,6 +458,8 @@ async function dryRun() {
   console.log("  DM closed was simulated -> staff alert posted: " + calls.filter((c) => c.endsWith("/channels/100000000000000003/messages")).length + " staff message(s)");
   const idleDemo = await runIdleDryRun();
   console.log("  inactivity watcher dry-run -> " + idleDemo.results.filter((r) => r.action === "dry_run").length + " nudge(s) queued, " + idleDemo.results.filter((r) => r.action === "skip").length + " skipped (anti-loop/active), posted=" + idleDemo.postedCount);
+  const engageDemo = await runEngageDryRun();
+  console.log("  member engagement dry-run -> " + engageDemo.results.filter((r) => r.action === "dry_run").length + " greeting(s) queued, " + engageDemo.results.filter((r) => r.action === "skip").length + " skipped (cooldown), posted=" + engageDemo.postedCount);
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/i, "$1"));

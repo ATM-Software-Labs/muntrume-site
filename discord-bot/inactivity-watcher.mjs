@@ -79,8 +79,8 @@ export function pickChannelCategory(nameOrTopic) {
   return "general";
 }
 
-const EN_HINTS = /\b(the|and|with|for|anyone|help|thanks|track|race|setup|stint|fuel|livery|week|today|tonight|looking|need|how|what|when|does|can|please)\b/gi;
-const ES_HINTS = /\b(el|la|los|las|que|con|para|alguien|ayuda|gracias|circuito|carrera|combustible|semana|hoy|esta|busco|necesito|como|cómo|cuando|cuándo|puede|porfa)\b/gi;
+const EN_HINTS = /\b(the|and|with|for|anyone|help|thanks|track|race|setup|stint|fuel|livery|week|today|tonight|looking|need|how|what|when|does|can|please|test|status|hello|hi|hey)\b/gi;
+const ES_HINTS = /\b(el|la|los|las|que|con|para|alguien|ayuda|gracias|circuito|carrera|combustible|semana|hoy|esta|busco|necesito|como|cómo|cuando|cuándo|puede|porfa|probar|estado|hola)\b/gi;
 
 /** Lightweight ES/EN language detection for auto mode based on the last unanswered message. */
 export function detectMessageLang(text, fallback = "es") {

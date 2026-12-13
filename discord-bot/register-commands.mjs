@@ -7,10 +7,18 @@
  *
  * Si faltan variables no falla: lo indica y termina con código 0. Es idempotente (volver a ejecutarlo sustituye la lista de comandos del servidor).
  */
-import { ALL_COMMANDS, registerSlashCommand } from "../scripts/discord-onboarding-bot.mjs";
+import { ALL_COMMANDS, registerSlashCommand, registerGlobalCommands } from "../scripts/discord-onboarding-bot.mjs";
 
 if (process.argv.includes("--print")) {
   console.log(JSON.stringify(ALL_COMMANDS, null, 2));
+} else if (process.argv.includes("--global")) {
+  const r = await registerGlobalCommands(process.env);
+  if (r.ok) console.log("[register] " + r.count + " comandos registrados globalmente (DM + servidor)");
+  else if (r.missing) console.log("[register] nada registrado; faltan variables: " + r.missing.join(", "));
+  else {
+    console.log("[register] fallo al registrar comandos globales: HTTP " + r.status);
+    process.exitCode = 1;
+  }
 } else {
   const r = await registerSlashCommand(process.env);
   if (r.ok) console.log("[register] " + ALL_COMMANDS.length + " comandos registrados en el servidor");
