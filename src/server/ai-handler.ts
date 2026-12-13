@@ -85,7 +85,7 @@ function clientIp(request: Request): string {
 
 function allowOrigin(request: Request): string {
   const origin = request.headers.get("origin") || "";
-  if (/^https:\/\/(www\.)?muntru\.me$/i.test(origin) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) {
+  if (/^https:\/\/((www|ai|eu|bot)\.)?muntru\.me$/i.test(origin) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) {
     return origin;
   }
   return "";
