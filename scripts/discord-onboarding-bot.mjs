@@ -28,6 +28,7 @@ import { dict } from "../src/i18n/dict.mjs";
 import { signInvite, inviteUrl, parseDorsal, isRole, INVITE_ROLES } from "../src/lib/invite-token.ts";
 import { buildServices, nodeHandler, startBackground } from "./assistant/node-http.mjs";
 import { createAssistant, createFileStore, createMemoryStore, ASSISTANT_COMMANDS } from "./discord-assistant.mjs";
+import { createInactivityWatcher, IDLE_ENV_KEYS, runOfflineDryRun as runIdleDryRun } from "../discord-bot/inactivity-watcher.mjs";
 
 const DISCORD_API = "https://discord.com/api/v10";
 const PERM_ADMINISTRATOR = 1n << 3n;
@@ -41,6 +42,7 @@ export const ENV_KEYS = {
     "DISCORD_SET_NICKNAME", "PUBLIC_SITE_ORIGIN", "PUBLIC_ONBOARDING_ENDPOINT", "INVITE_TTL_SECONDS", "ONBOARDING_LANG", "PORT",
     "ASSISTANT_DATA_DIR", "ASSISTANT_CACHE_TTL_SECONDS", "ASSISTANT_MAX_REMINDERS", "ASSISTANT_MAX_AGENDA", "ASSISTANT_GATEWAY", "ASSISTANT_GUILD_EVENTS",
     "ASSISTANT_AI_BASE_URL", "ASSISTANT_AI_API_KEY", "ASSISTANT_AI_MODEL", "ASSISTANT_AI_RATE_PER_HOUR", "ASSISTANT_AI_MAX_QUESTION", "ASSISTANT_AI_TIMEOUT_MS",
+    ...IDLE_ENV_KEYS,
   ],
 };
 const CATEGORY_ROLE_ENV = { GT3: "DISCORD_ROLE_GT3", GTP: "DISCORD_ROLE_GTP", Formula: "DISCORD_ROLE_FORMULA", Endurance: "DISCORD_ROLE_ENDURANCE", Comunidad: "DISCORD_ROLE_COMUNIDAD" };
@@ -296,6 +298,11 @@ function serve(env) {
   const api = makeApi(env);
   const assistant = createAssistant({ env: { ...env, ASSISTANT_DATA_DIR: dataDir }, store: createFileStore(dataDir) });
   setInterval(() => { assistant.runDueReminders(api).catch(() => {}); }, 60000).unref?.();
+  if (env.DISCORD_IDLE_ENABLED === "1" && env.DISCORD_IDLE_CHANNELS) {
+    const idleWatcher = createInactivityWatcher({ env, api });
+    idleWatcher.start();
+    console.log("[idle-watcher] active (" + idleWatcher.channels.length + " channels, dryRun=" + idleWatcher.defaultDryRun + ")");
+  }
   if (env.ASSISTANT_GATEWAY === "1") runGateway(env, assistant, api);
   // Same process also serves the web/Telegram/API/MCP endpoints under /assistant/* (all off until their env vars are set)
   const svc = buildServices({ ...env, ASSISTANT_DATA_DIR: dataDir }, { store: assistant.store, site: assistant.site, news: assistant.news || undefined });
@@ -426,6 +433,8 @@ async function dryRun() {
   await run("agenda", [{ type: 1, name: "add", options: [{ name: "carrera", value: "ev:demo-12h:2099" }, { name: "minutos", value: 30 }] }]);
   console.log("  assistant: " + ALL_COMMANDS.length + " commands; profile, week, next race, endurance, help, setup and agenda answered offline; agenda entries: " + asst.store.listAgenda(user).length + ", reminders: " + asst.store.allReminders().length);
   console.log("  DM closed was simulated -> staff alert posted: " + calls.filter((c) => c.endsWith("/channels/100000000000000003/messages")).length + " staff message(s)");
+  const idleDemo = await runIdleDryRun();
+  console.log("  inactivity watcher dry-run -> " + idleDemo.results.filter((r) => r.action === "dry_run").length + " nudge(s) queued, " + idleDemo.results.filter((r) => r.action === "skip").length + " skipped (anti-loop/active), posted=" + idleDemo.postedCount);
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/i, "$1"));

@@ -12,7 +12,7 @@
     "build": "node src/i18n/emit.mjs && node scripts/bundle-ai-md.mjs && npm run css && astro build && node scripts/generate-sitemap.mjs && node scripts/minify-assets.mjs && node scripts/compress-html.mjs && node scripts/prepare-amplify-output.mjs",
     "check": "astro check",
     "preview": "astro preview",
-    "test:discord": "node --test discord-bot/tests/invite-token.test.mjs discord-bot/tests/bot.test.mjs discord-bot/tests/assistant.test.mjs discord-bot/tests/assistant-web.test.mjs discord-bot/tests/connectors.test.mjs discord-bot/tests/tools.test.mjs discord-bot/tests/muntru-bot-worker.test.mjs discord-bot/tests/muntru-bot-autosort.test.mjs",
+    "test:discord": "node --test discord-bot/tests/invite-token.test.mjs discord-bot/tests/bot.test.mjs discord-bot/tests/assistant.test.mjs discord-bot/tests/assistant-web.test.mjs discord-bot/tests/connectors.test.mjs discord-bot/tests/tools.test.mjs discord-bot/tests/muntru-bot-worker.test.mjs discord-bot/tests/muntru-bot-autosort.test.mjs discord-bot/tests/inactivity-watcher.test.mjs",
     "test:assistant": "node --test discord-bot/tests/assistant.test.mjs discord-bot/tests/assistant-web.test.mjs discord-bot/tests/connectors.test.mjs discord-bot/tests/tools.test.mjs discord-bot/tests/muntru-bot-worker.test.mjs discord-bot/tests/muntru-bot-autosort.test.mjs",
     "test:assistant-web": "node discord-bot/tests/web-smoke.mjs",
     "assistant:check": "node scripts/assistant-server.mjs --check",
@@ -21,6 +21,7 @@
     "assistant:digest": "node scripts/assistant-server.mjs --digest",
     "discord:check": "node scripts/discord-onboarding-bot.mjs --check-config",
     "discord:dry-run": "node scripts/discord-onboarding-bot.mjs --dry-run",
+    "discord:idle-dry-run": "node discord-bot/inactivity-watcher.mjs --dry-run",
     "discord:register": "node discord-bot/register-commands.mjs",
     "discord:serve": "node scripts/discord-onboarding-bot.mjs --serve"
   },
