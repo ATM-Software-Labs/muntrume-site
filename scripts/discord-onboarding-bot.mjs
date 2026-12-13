@@ -40,7 +40,7 @@ export const ENV_KEYS = {
   optional: [
     "DISCORD_WELCOME_CHANNEL_ID", "DISCORD_ROLE_STAFF", "DISCORD_ROLE_PILOT", "DISCORD_ROLE_COMMUNITY",
     "DISCORD_ROLE_GT3", "DISCORD_ROLE_GTP", "DISCORD_ROLE_FORMULA", "DISCORD_ROLE_ENDURANCE", "DISCORD_ROLE_COMUNIDAD",
-    "DISCORD_SET_NICKNAME", "PUBLIC_SITE_ORIGIN", "PUBLIC_ONBOARDING_ENDPOINT", "INVITE_TTL_SECONDS", "ONBOARDING_LANG", "PORT",
+    "DISCORD_SET_NICKNAME", "PUBLIC_SITE_ORIGIN", "PUBLIC_BOT_ORIGIN", "PUBLIC_ONBOARDING_ENDPOINT", "INVITE_TTL_SECONDS", "ONBOARDING_LANG", "PORT",
     "ASSISTANT_DATA_DIR", "ASSISTANT_CACHE_TTL_SECONDS", "ASSISTANT_MAX_REMINDERS", "ASSISTANT_MAX_AGENDA", "ASSISTANT_GATEWAY", "ASSISTANT_GUILD_EVENTS",
     "ASSISTANT_AI_BASE_URL", "ASSISTANT_AI_API_KEY", "ASSISTANT_AI_MODEL", "ASSISTANT_AI_RATE_PER_HOUR", "ASSISTANT_AI_MAX_QUESTION", "ASSISTANT_AI_TIMEOUT_MS",
     ...IDLE_ENV_KEYS,
@@ -460,6 +460,9 @@ async function dryRun() {
   console.log("  inactivity watcher dry-run -> " + idleDemo.results.filter((r) => r.action === "dry_run").length + " nudge(s) queued, " + idleDemo.results.filter((r) => r.action === "skip").length + " skipped (anti-loop/active), posted=" + idleDemo.postedCount);
   const engageDemo = await runEngageDryRun();
   console.log("  member engagement dry-run -> " + engageDemo.results.filter((r) => r.action === "dry_run").length + " greeting(s) queued, " + engageDemo.results.filter((r) => r.action === "skip").length + " skipped (cooldown), posted=" + engageDemo.postedCount);
+  const quickOut = await run("rapido");
+  const healthOut = await run("salud");
+  console.log("  quick/health dry-run -> rapido flags=" + quickOut.response.data.flags + ", salud flags=" + healthOut.response.data.flags + " (bot.muntru.me, <url> no-preview)");
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/i, "$1"));

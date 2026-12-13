@@ -79,8 +79,13 @@ export function pickChannelCategory(nameOrTopic) {
   return "general";
 }
 
-const EN_HINTS = /\b(the|and|with|for|anyone|help|thanks|track|race|setup|stint|fuel|livery|week|today|tonight|looking|need|how|what|when|does|can|please|test|status|hello|hi|hey)\b/gi;
-const ES_HINTS = /\b(el|la|los|las|que|con|para|alguien|ayuda|gracias|circuito|carrera|combustible|semana|hoy|esta|busco|necesito|como|cómo|cuando|cuándo|puede|porfa|probar|estado|hola)\b/gi;
+const EN_HINTS = /\b(the|and|with|for|anyone|help|thanks|track|race|setup|stint|fuel|livery|week|today|tonight|looking|need|how|what|when|does|can|please|test|status|hello|hi|hey|quick|health|links)\b/gi;
+const ES_HINTS = /\b(el|la|los|las|que|con|para|alguien|ayuda|gracias|circuito|carrera|combustible|semana|hoy|esta|busco|necesito|como|cómo|cuando|cuándo|puede|porfa|probar|estado|hola|rapido|rápido|salud|enlaces)\b/gi;
+
+/** Wraps bare https:// URLs in <...> so Discord never expands giant link preview cards. */
+export function suppressLinkPreviews(text) {
+  return String(text || "").replace(/(^|[\s(])(https?:\/\/[^\s<>)]+?)(?=[.,;:!?)]*(?:\s|$))/g, "$1<$2>");
+}
 
 /** Lightweight ES/EN language detection for auto mode based on the last unanswered message. */
 export function detectMessageLang(text, fallback = "es") {
@@ -102,7 +107,7 @@ export function formatIdleMessage(category, lang = "es", variantIndex = 0, origi
   const entry = dict[key] || dict["idle.general.1"];
   const raw = lang === "en" ? entry.en : entry.es || entry.en;
   const site = String(origin || "https://muntru.me").replace(/\/+$/, "");
-  return String(raw).replace(/\{site\}/g, site);
+  return suppressLinkPreviews(String(raw).replace(/\{site\}/g, site));
 }
 
 function makeDiscordApi(env, fetchImpl = fetch) {
@@ -222,6 +227,7 @@ export function createInactivityWatcher({
 
     const posted = await api("POST", "/channels/" + channelId + "/messages", {
       content,
+      flags: 4, // SUPPRESS_EMBEDS: prevents giant link previews
       allowed_mentions: { parse: [] },
     });
     if (!posted || !posted.ok) {

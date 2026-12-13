@@ -17,7 +17,7 @@ import { ASSISTANT_NAME, COLOR, CLASSES, DAY, TEXTS, tr, cleanText, displayName,
 import { loadSiteLinks, createFileStore, loadKnowledge, createSiteData, fileDisk, loadXSources } from "./assistant/node-io.mjs";
 import { createXFeed } from "./assistant/x.mjs";
 import { dict } from "../src/i18n/dict.mjs";
-import { detectMessageLang } from "../discord-bot/inactivity-watcher.mjs";
+import { detectMessageLang, suppressLinkPreviews } from "../discord-bot/inactivity-watcher.mjs";
 export * from "./assistant/core.mjs";
 export { loadSiteLinks, createFileStore, loadKnowledge, createSiteData, fileDisk } from "./assistant/node-io.mjs";
 
@@ -108,6 +108,19 @@ export const ASSISTANT_COMMANDS = [
     opt(3, "mensaje", "message", "Texto de prueba opcional", "Optional test text", { max_length: 120 }),
   ] },
   { type: 1, ...L("estado", "status"), ...D("Estado del bot, idioma, modo DM/servidor y enlaces", "Bot status, language, DM/server mode and links") },
+  { type: 1, ...L("rapido", "quick"), ...D("Enlaces rápidos sin vista previa gigante", "Quick links without giant link previews"), options: [
+    opt(3, "destino", "target", "Sección concreta (opcional)", "Specific section (optional)", {
+      choices: [
+        { name: "Setups", value: "setups" },
+        { name: "Calendario / Schedule", value: "calendario" },
+        { name: "Endurance", value: "endurance" },
+        { name: "Skins", value: "skins" },
+        { name: "Recursos / Resources", value: "recursos" },
+        { name: "Bot (bot.muntru.me)", value: "bot" },
+      ],
+    }),
+  ] },
+  { type: 1, ...L("salud", "health"), ...D("Comprobación rápida de salud de bot.muntru.me", "Quick health check for bot.muntru.me") },
 ];
 for (const c of ASSISTANT_COMMANDS) {
   if (c.name !== "evento-servidor") {
@@ -138,6 +151,8 @@ const HELP = [
   ["evento-servidor", "server-event", "staff: evento del servidor", "staff: server event"],
   ["probar", "test", "prueba rápida del bot (DM y servidor)", "quick bot self-test (DM & server)"],
   ["estado", "status", "estado del bot, idioma y accesos rápidos", "bot status, language and quick links"],
+  ["rapido", "quick", "enlaces rápidos sin preview (setups, calendario, skins, endurance)", "quick no-preview links (setups, schedule, skins, endurance)"],
+  ["salud", "health", "salud rápida de bot.muntru.me (0 D1)", "quick health check for bot.muntru.me (0 D1)"],
   ["alta", "alta", "pedir el alta en el equipo", "request to join the team"],
 ];
 
@@ -155,6 +170,7 @@ const TZ_SUGGEST = ["Europe/Madrid", "Europe/Lisbon", "Europe/London", "Europe/P
 export function createAssistant({ env = {}, store = createMemoryStore(), site, knowledge, links, now = () => Date.now(), fetchImpl = globalThis.fetch, news } = {}) {
   if (news === undefined) news = env.X_BEARER_TOKEN ? createXFeed({ env, config: loadXSources(), fetchImpl, now, disk: env.ASSISTANT_DATA_DIR ? fileDisk(env.ASSISTANT_DATA_DIR) : null }) : null;
   const origin = String(env.PUBLIC_SITE_ORIGIN || "https://muntru.me").replace(/\/+$/, "");
+  const botUrl = String(env.PUBLIC_BOT_ORIGIN || env.BOT_PUBLIC_URL || "https://bot.muntru.me").replace(/\/+$/, "");
   site = site || createSiteData({ origin, fetchImpl, ttlMs: (Number(env.ASSISTANT_CACHE_TTL_SECONDS) || 900) * 1000, cacheDir: env.ASSISTANT_DATA_DIR || null, now });
   knowledge = knowledge || loadKnowledge();
   links = links || loadSiteLinks();
@@ -408,25 +424,51 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
   function dictText(key, lang, vars = {}) {
     const entry = dict[key];
     const raw = entry ? (lang === "en" ? entry.en : entry.es || entry.en) : key;
-    return String(raw).replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? String(vars[k]) : ""));
+    return suppressLinkPreviews(String(raw).replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? String(vars[k]) : "")));
+  }
+  function plainReply(content) {
+    return { response: { type: 4, data: { content, flags: 4, allowed_mentions: { parse: [] } } } };
   }
   function cmdProbar(interaction, c) {
     const { get } = options(interaction);
     const isDm = !interaction || !interaction.guild_id;
     const where = dictText(isDm ? "bot.test.where.dm" : "bot.test.where.guild", c.lang);
-    const langLabel = c.lang === "en" ? "English" : "español";
+    const langLabel = c.lang === "en" ? "EN" : "ES";
     const echo = cleanText(get("mensaje") || "", 120);
-    let desc = dictText("bot.test.body", c.lang, { name: c.name, where, lang: langLabel });
-    if (echo) desc += "\n\n" + dictText("bot.test.echo", c.lang, { echo });
-    return reply(embed(c, dictText("bot.test.title", c.lang), desc));
+    let desc = dictText("bot.test.body", c.lang, { name: c.name, where, lang: langLabel, botUrl });
+    if (echo) desc += "\n" + dictText("bot.test.echo", c.lang, { echo });
+    return plainReply(desc);
   }
   function cmdEstado(interaction, c) {
     const isDm = !interaction || !interaction.guild_id;
     const where = dictText(isDm ? "bot.test.where.dm" : "bot.test.where.guild", c.lang);
-    const langLabel = c.lang === "en" ? "English" : "español";
+    const langLabel = c.lang === "en" ? "EN" : "ES";
     const mode = dictText(aiOn() ? "bot.status.mode.ai" : "bot.status.mode.local", c.lang);
-    const desc = dictText("bot.status.body", c.lang, { where, lang: langLabel, mode, site: origin });
-    return reply(embed(c, dictText("bot.status.title", c.lang), desc));
+    const desc = dictText("bot.status.body", c.lang, { where, lang: langLabel, mode, site: origin, botUrl });
+    return plainReply(desc);
+  }
+  function cmdRapido(interaction, c) {
+    const { get } = options(interaction);
+    const target = String(get("destino") || "").toLowerCase();
+    const map = {
+      setups: ["Setups", origin + "/setups/"],
+      calendario: [c.lang === "en" ? "Schedule" : "Calendario", origin + "/calendar/"],
+      endurance: ["Endurance", origin + "/endurance/"],
+      skins: ["Skins", "https://skins.muntru.me"],
+      recursos: [c.lang === "en" ? "Resources" : "Recursos", origin + "/recursos/"],
+      bot: ["Muntru Bot", botUrl],
+    };
+    if (target && map[target]) {
+      const [label, url] = map[target];
+      return plainReply(dictText("bot.quick.one", c.lang, { label, url }));
+    }
+    return plainReply(dictText("bot.quick.all", c.lang, { site: origin, botUrl }));
+  }
+  function cmdSalud(interaction, c) {
+    const isDm = !interaction || !interaction.guild_id;
+    const where = dictText(isDm ? "bot.test.where.dm" : "bot.test.where.guild", c.lang);
+    const mode = dictText(aiOn() ? "bot.status.mode.ai" : "bot.status.mode.local", c.lang);
+    return plainReply(dictText("bot.health.body", c.lang, { where, mode, site: origin, botUrl }));
   }
   function cmdAyuda(interaction, c) {
     const en = c.lang === "en";
@@ -630,6 +672,12 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
     if (/^(estado|status)\b/i.test(text)) {
       return { ...cmdEstado({ guild_id: message.guild_id, data: { options: [] } }, c).response.data, message_reference: { message_id: message.id } };
     }
+    if (/^(salud|health)\b/i.test(text)) {
+      return { ...cmdSalud({ guild_id: message.guild_id, data: { options: [] } }, c).response.data, message_reference: { message_id: message.id } };
+    }
+    if (/^(rapido|rápido|quick|links|enlaces)\b/i.test(text)) {
+      return { ...cmdRapido({ guild_id: message.guild_id, data: { options: [] } }, c).response.data, message_reference: { message_id: message.id } };
+    }
     if (/^(ayuda|help)\b/i.test(text)) {
       return { ...cmdAyuda({ guild_id: message.guild_id, data: { options: [] } }, c).response.data, message_reference: { message_id: message.id } };
     }
@@ -639,7 +687,7 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
     return { ...(await answer(c, text)), message_reference: { message_id: message.id } };
   }
 
-  const HANDLERS = { perfil: cmdPerfil, semana: cmdSemana, calendario: cmdCalendario, "proxima-carrera": cmdProxima, setup: cmdSetup, "setups-semana": cmdSetupsSemana, endurance: cmdEndurance, novedades: cmdNovedades, skins: (i, c) => linksEmbed(c, "skins"), recursos: (i, c) => linksEmbed(c, "recursos"), docs: (i, c) => linksEmbed(c, "docs"), api: (i, c) => linksEmbed(c, "api"), enlaces: cmdEnlaces, recordatorio: cmdRecordatorio, consejo: cmdConsejo, pregunta: cmdPregunta, ayuda: cmdAyuda, probar: cmdProbar, estado: cmdEstado, combustible: cmdCombustible, hora: cmdHora, agenda: cmdAgenda, "evento-servidor": cmdEventoServidor };
+  const HANDLERS = { perfil: cmdPerfil, semana: cmdSemana, calendario: cmdCalendario, "proxima-carrera": cmdProxima, setup: cmdSetup, "setups-semana": cmdSetupsSemana, endurance: cmdEndurance, novedades: cmdNovedades, skins: (i, c) => linksEmbed(c, "skins"), recursos: (i, c) => linksEmbed(c, "recursos"), docs: (i, c) => linksEmbed(c, "docs"), api: (i, c) => linksEmbed(c, "api"), enlaces: cmdEnlaces, recordatorio: cmdRecordatorio, consejo: cmdConsejo, pregunta: cmdPregunta, ayuda: cmdAyuda, probar: cmdProbar, estado: cmdEstado, rapido: cmdRapido, salud: cmdSalud, combustible: cmdCombustible, hora: cmdHora, agenda: cmdAgenda, "evento-servidor": cmdEventoServidor };
 
   async function autocomplete(interaction) {
     const { focused, get } = options(interaction);

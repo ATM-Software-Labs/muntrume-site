@@ -16,7 +16,7 @@
 
 import path from "node:path";
 import { dict } from "../src/i18n/dict.mjs";
-import { detectMessageLang } from "./inactivity-watcher.mjs";
+import { detectMessageLang, suppressLinkPreviews } from "./inactivity-watcher.mjs";
 
 const SNOWFLAKE_RE = /^\d{15,22}$/;
 const ACTIVITY_WINDOW_MS = 60 * 60_000; // 60 minutes sliding window
@@ -68,7 +68,7 @@ export function parseIdList(raw) {
 export function formatEngageText(key, lang = "es", vars = {}) {
   const entry = dict[key];
   const raw = entry ? (lang === "en" ? entry.en : entry.es || entry.en) : key;
-  return String(raw).replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? String(vars[k]) : ""));
+  return suppressLinkPreviews(String(raw).replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? String(vars[k]) : "")));
 }
 
 /**
@@ -152,7 +152,7 @@ export function createMemberEngagement({
       }
       const dmCh = await api("POST", "/users/@me/channels", { recipient_id: userId });
       const dmRes = dmCh && dmCh.ok && dmCh.data && dmCh.data.id
-        ? await api("POST", "/channels/" + dmCh.data.id + "/messages", { content: dmContent, allowed_mentions: { parse: [] } })
+        ? await api("POST", "/channels/" + dmCh.data.id + "/messages", { content: dmContent, flags: 4, allowed_mentions: { parse: [] } })
         : dmCh;
       if (dmRes && dmRes.ok) {
         userLastContact.set(userId, tNow);
@@ -169,6 +169,7 @@ export function createMemberEngagement({
       }
       const fb = await api("POST", "/channels/" + fallbackChannelId + "/messages", {
         content: chContent,
+        flags: 4,
         allowed_mentions: { users: [userId] },
       });
       if (!fb || !fb.ok) {
@@ -196,6 +197,7 @@ export function createMemberEngagement({
     }
     const posted = await api("POST", "/channels/" + fallbackChannelId + "/messages", {
       content: chContent,
+      flags: 4,
       allowed_mentions: { users: [userId] },
     });
     if (!posted || !posted.ok) {
@@ -265,6 +267,7 @@ export function createMemberEngagement({
 
     const payload = {
       content,
+      flags: 4,
       allowed_mentions: { parse: [] },
     };
     if (message.id) payload.message_reference = { message_id: message.id };

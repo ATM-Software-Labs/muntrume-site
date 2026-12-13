@@ -1,4 +1,7 @@
-// Muntru Bot: Discord interactions + Gateway presence. workers.dev only (no routes, no custom domains), 0 D1, no KV.
+// Muntru Bot: Discord interactions + Gateway presence. 0 D1, no KV.
+// Custom domain ready (uncomment `routes` below once DNS/domain binding is approved):
+//   "routes": [{ "pattern": "bot.muntru.me", "custom_domain": true }],
+//   Discord Portal -> General Information -> Interactions Endpoint URL: https://bot.muntru.me/interactions
 // Deploy (from the repo root): npx wrangler deploy -c workers/muntru-bot/muntru-bot.wrangler.jsonc
 // Secret: npx wrangler secret put DISCORD_BOT_TOKEN -c workers/muntru-bot/muntru-bot.wrangler.jsonc
 {
@@ -24,6 +27,7 @@
     "DISCORD_PUBLIC_KEY": "f1e43fc60692e1ab61cce04a5d1019615234c6d750cb28b53ce112a9f81f1aac",
     "DISCORD_GUILD_ID": "1188239582865661992",
     "PUBLIC_SITE_ORIGIN": "https://muntru.me",
+    "BOT_PUBLIC_URL": "https://bot.muntru.me",
     "GATEWAY_ENABLED": "1",
     "AUTO_SORT": "1",
     "DRY_RUN": "0",

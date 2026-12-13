@@ -118,31 +118,32 @@ test("member engagement: tracks active members in opted-in channels with strict 
   assert.equal(demo.results.filter((r) => r.action === "dry_run").length, 2);
 });
 
-test("slash commands /probar, /estado and /ayuda work in both DM and server in ES/EN", async () => {
+test("slash commands /probar, /estado, /rapido, /salud and /ayuda work minimalist without link previews in DM and server (ES/EN)", async () => {
   const names = ALL_COMMANDS.map((c) => c.name);
-  assert.ok(names.includes("probar") && names.includes("estado") && names.includes("ayuda"));
-  for (const name of ["probar", "estado", "ayuda"]) {
+  assert.ok(names.includes("probar") && names.includes("estado") && names.includes("rapido") && names.includes("salud") && names.includes("ayuda"));
+  for (const name of ["probar", "estado", "rapido", "salud", "ayuda"]) {
     const cmd = ASSISTANT_COMMANDS.find((c) => c.name === name);
     assert.equal(cmd.dm_permission, true);
     assert.deepEqual(cmd.contexts, [0, 1, 2]);
   }
 
   const asst = createAssistant({
-    env: { PUBLIC_SITE_ORIGIN: "https://muntru.me" },
+    env: { PUBLIC_SITE_ORIGIN: "https://muntru.me", PUBLIC_BOT_ORIGIN: "https://bot.muntru.me" },
     store: createMemoryStore(),
     fetchImpl: async () => ({ ok: false, status: 404 }),
   });
 
-  // /probar in DM (ES)
+  // /probar in DM (ES) — minimalist plain text, <url>, SUPPRESS_EMBEDS
   const dmTest = await asst.handle({
     type: 2,
     locale: "es-ES",
     user: { id: "200000000000000010", global_name: "Alberto" },
     data: { name: "probar", options: [{ name: "mensaje", value: "hola boxes" }] },
   });
-  const dmDesc = dmTest.response.data.embeds[0].description;
-  assert.match(dmDesc, /Mensaje privado \(DM\)/);
-  assert.match(dmDesc, /hola boxes/);
+  assert.equal(dmTest.response.data.flags, 4);
+  assert.match(dmTest.response.data.content, /DM/);
+  assert.match(dmTest.response.data.content, /hola boxes/);
+  assert.match(dmTest.response.data.content, /<https:\/\/bot\.muntru\.me>/);
 
   // /estado in server channel (EN)
   const guildStatus = await asst.handle({
@@ -152,16 +153,51 @@ test("slash commands /probar, /estado and /ayuda work in both DM and server in E
     member: { user: { id: "200000000000000011", global_name: "Alex" } },
     data: { name: "estado", options: [] },
   });
-  const stDesc = guildStatus.response.data.embeds[0].description;
-  assert.match(stDesc, /Server channel/);
-  assert.match(stDesc, /0 D1 reads/);
+  assert.equal(guildStatus.response.data.flags, 4);
+  assert.match(guildStatus.response.data.content, /server/);
+  assert.match(guildStatus.response.data.content, /0 D1/);
+  assert.match(guildStatus.response.data.content, /<https:\/\/bot\.muntru\.me>/);
 
-  // Direct DM message "test" and guild @mention "estado"
+  // /rapido (all + single target) — zero bare URLs
+  const quickAll = await asst.handle({
+    type: 2,
+    locale: "es-ES",
+    user: { id: "200000000000000010", global_name: "Alberto" },
+    data: { name: "rapido", options: [] },
+  });
+  assert.equal(quickAll.response.data.flags, 4);
+  assert.match(quickAll.response.data.content, /<https:\/\/muntru\.me\/setups\/>/);
+  assert.match(quickAll.response.data.content, /<https:\/\/skins\.muntru\.me>/);
+  assert.ok(!/(^|[\s(])https?:\/\//.test(quickAll.response.data.content));
+
+  const quickBot = await asst.handle({
+    type: 2,
+    locale: "en-US",
+    user: { id: "200000000000000011", global_name: "Alex" },
+    data: { name: "rapido", options: [{ name: "destino", value: "bot" }] },
+  });
+  assert.match(quickBot.response.data.content, /<https:\/\/bot\.muntru\.me>/);
+
+  // /salud in EN
+  const health = await asst.handle({
+    type: 2,
+    locale: "en-US",
+    user: { id: "200000000000000011", global_name: "Alex" },
+    data: { name: "salud", options: [] },
+  });
+  assert.equal(health.response.data.flags, 4);
+  assert.match(health.response.data.content, /<https:\/\/bot\.muntru\.me\/health>/);
+
+  // Direct DM "test", "quick", "health" and guild @mention "estado"
   const dmMsg = await asst.handleMessage({ id: "dm1", author: { id: "200000000000000011", global_name: "Alex", bot: false }, content: "test" }, BOT_ID);
-  assert.ok(dmMsg && dmMsg.embeds && dmMsg.embeds[0]);
-  assert.match(dmMsg.embeds[0].description, /Direct Message \(DM\)/);
+  assert.equal(dmMsg.flags, 4);
+  assert.match(dmMsg.content, /DM/);
+
+  const dmQuick = await asst.handleMessage({ id: "dm2", author: { id: "200000000000000011", global_name: "Alex", bot: false }, content: "quick" }, BOT_ID);
+  assert.equal(dmQuick.flags, 4);
+  assert.match(dmQuick.content, /<https:\/\/muntru\.me\/calendar\/>/);
 
   const mentionMsg = await asst.handleMessage({ id: "gmsg1", guild_id: "1188239582865661992", author: { id: "200000000000000010", global_name: "Alberto", bot: false }, mentions: [{ id: BOT_ID }], content: "<@" + BOT_ID + "> estado" }, BOT_ID);
-  assert.ok(mentionMsg && mentionMsg.embeds && mentionMsg.embeds[0]);
-  assert.match(mentionMsg.embeds[0].description, /Canal del servidor/);
+  assert.equal(mentionMsg.flags, 4);
+  assert.match(mentionMsg.content, /servidor/);
 });

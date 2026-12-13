@@ -48,7 +48,8 @@ test("formatIdleMessage: returns ES/EN variants for all categories pointing to M
       assert.notEqual(m1, m2);
       assert.notEqual(m2, m3);
       assert.ok(!/hymo/i.test(m1 + m2 + m3), "must never mention external brands");
-      assert.ok(/muntru\.me/.test(m1) && /muntru\.me/.test(m2) && /muntru\.me/.test(m3));
+      assert.ok(/<https:\/\/[^>\s]+>/.test(m1) && /<https:\/\/[^>\s]+>/.test(m2) && /<https:\/\/[^>\s]+>/.test(m3), "URLs must be wrapped in <...> to suppress Discord previews");
+      assert.ok(!/(^|[\s(])https?:\/\//.test(m1 + "\n" + m2 + "\n" + m3), "no bare URLs allowed");
     }
   }
 });

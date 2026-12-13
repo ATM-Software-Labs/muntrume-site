@@ -120,6 +120,11 @@ El worker de Cloudflare **no** participa: el asistente corre solo en el bot de N
 
 ## Tests
 
+### Subdominio `bot.muntru.me` y mensajes minimalistas sin *previews*
+
+- **Sin vistas previas gigantes:** las respuestas de inactividad, bienvenida, miembros activos, `/probar`, `/estado`, `/rapido` y `/salud` encierran todas las URLs entre `<https://...>` y envían `flags: 4` (`SUPPRESS_EMBEDS`).
+- **Subdominio `bot.muntru.me`:** el Worker `muntru-bot` (`workers/muntru-bot/muntru-bot.wrangler.jsonc`) usa `BOT_PUBLIC_URL=https://bot.muntru.me` y expone `/health`, `/status`, `/gateway/status` y `/interactions` (0 D1). Para enlazar el dominio en Cloudflare, descomenta `"routes": [{ "pattern": "bot.muntru.me", "custom_domain": true }]`, despliega `muntru-bot` y apunta **Interactions Endpoint URL** en el portal de Discord a `https://bot.muntru.me/interactions`.
+
 `npm run test:discord` (Node ≥ 22.18; usa `node:test`, sin dependencias, sin red).
 
 ## Comportamiento sin configurar

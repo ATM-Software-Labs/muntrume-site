@@ -33,6 +33,7 @@ async function configureGateway(env) {
     rev: String(env.AUTOSORT_REV || ""),
     vars: {
       AUTO_SORT: env.AUTO_SORT, DRY_RUN: env.DRY_RUN, AUTOSORT: env.AUTOSORT,
+      BOT_PUBLIC_URL: env.BOT_PUBLIC_URL,
       DISCORD_IDLE_ENABLED: env.DISCORD_IDLE_ENABLED, DISCORD_IDLE_CHANNELS: env.DISCORD_IDLE_CHANNELS,
       DISCORD_IDLE_AFTER_MINUTES: env.DISCORD_IDLE_AFTER_MINUTES, DISCORD_IDLE_COOLDOWN_MINUTES: env.DISCORD_IDLE_COOLDOWN_MINUTES,
       DISCORD_IDLE_POLL_MINUTES: env.DISCORD_IDLE_POLL_MINUTES, DISCORD_IDLE_LANG: env.DISCORD_IDLE_LANG, DISCORD_IDLE_DRY_RUN: env.DISCORD_IDLE_DRY_RUN,
@@ -51,8 +52,11 @@ async function configureGateway(env) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (url.pathname === "/" || url.pathname === "/health") return json({ ok: true, name: "Muntru Bot", interactions: "/interactions" });
-    if (url.pathname === "/gateway/status") {
+    const botUrl = String(env.BOT_PUBLIC_URL || env.PUBLIC_BOT_ORIGIN || "https://bot.muntru.me").replace(/\/+$/, "");
+    if (url.pathname === "/" || url.pathname === "/health") {
+      return json({ ok: true, name: "Muntru Bot", url: botUrl, interactions: botUrl + "/interactions", status: botUrl + "/status", gatewayStatus: botUrl + "/gateway/status", d1Reads: 0 });
+    }
+    if (url.pathname === "/gateway/status" || url.pathname === "/status") {
       if (!env.GATEWAY) return json({ ok: false, error: "gateway_disabled" }, 503);
       const stub = await configureGateway(env);
       if (env.GATEWAY_ENABLED !== "0") await stub.ensure(); // idempotent: (re)connects only when it is down
