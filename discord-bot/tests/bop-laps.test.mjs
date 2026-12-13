@@ -98,11 +98,11 @@ test("bop-laps: enforces max 1/day automatic post ONLY on new weekly records & e
     return { ok: true, status: 200, data: {} };
   };
 
-  // 1) No records yet -> MUST NOT post anything
+  // 1) No records yet -> MUST NOT post any channel message (may register missing app emojis once)
   const rEmpty = await syncBopLapsTable({ env: {}, api, store, weeklyData, weekNum: 1, now: new Date("2026-12-16T10:00:00Z") });
   assert.equal(rEmpty.skipped, true);
   assert.equal(rEmpty.reason, "no_new_records");
-  assert.equal(calls.filter((c) => c.method === "POST" || c.method === "PATCH").length, 0);
+  assert.equal(calls.filter((c) => c.route.includes("/messages") && (c.method === "POST" || c.method === "PATCH")).length, 0);
 
   // 2) First real weekly record arrives -> posts once to #setups
   lapsFeed = [{ id: "l1", timestamp: "2026-12-16T10:30:00Z", content: "Watkins Glen · Lamborghini Temerario GT3 · 1:43.850 _Q" }];
@@ -136,10 +136,40 @@ test("bop-laps: enforces max 1/day automatic post ONLY on new weekly records & e
   }, { weeklyData });
   assert.equal(cmdGeneral.response.type, 4);
   assert.equal(cmdGeneral.response.data.flags, 64);
-  assert.equal(cmdGeneral.response.data.embeds.length, 1);
-  assert.ok(cmdGeneral.response.data.embeds[0].fields.length >= 2);
+  assert.ok(cmdGeneral.response.data.embeds.length >= 1);
+  assert.ok(cmdGeneral.response.data.embeds[0].fields.length >= 1);
   assert.match(cmdGeneral.response.data.content, /^[A-Za-z0-9]/);
-  assert.doesNotMatch(JSON.stringify(cmdGeneral.response.data), /\bhymo\b/i);
+  assert.doesNotMatch(JSON.stringify(cmdGeneral.response.data), /\bhymo\b|◈|\[ACU\]/i);
+
+  // Series filtering: GT Sprint -> strictly GT3 only; IMSA -> GTP/LMP2/GT3; GTP -> strictly GTP
+  const cmdGtSprint = handleBopLapsInteraction({
+    type: 2,
+    channel_id: "1218987338600939590",
+    locale: "es-ES",
+    data: { name: "bop-laps", options: [{ name: "semana", value: 1 }, { name: "serie", value: "GT Sprint" }] },
+  }, { weeklyData });
+  assert.equal(cmdGtSprint.response.data.embeds.length, 1);
+  assert.match(cmdGtSprint.response.data.embeds[0].title, /^GT Sprint · GT3/);
+
+  const cmdImsa = handleBopLapsInteraction({
+    type: 2,
+    channel_id: "1218987338600939590",
+    locale: "es-ES",
+    data: { name: "bop-laps", options: [{ name: "semana", value: 1 }, { name: "serie", value: "IMSA" }] },
+  }, { weeklyData });
+  assert.equal(cmdImsa.response.data.embeds.length, 3);
+  assert.match(cmdImsa.response.data.embeds[0].title, /^IMSA · GTP/);
+  assert.match(cmdImsa.response.data.embeds[1].title, /^IMSA · LMP2/);
+  assert.match(cmdImsa.response.data.embeds[2].title, /^IMSA · GT3/);
+
+  const cmdGtp = handleBopLapsInteraction({
+    type: 2,
+    channel_id: "1218987338600939590",
+    locale: "es-ES",
+    data: { name: "bop-laps", options: [{ name: "semana", value: 1 }, { name: "serie", value: "GTP" }] },
+  }, { weeklyData });
+  assert.equal(cmdGtp.response.data.embeds.length, 1);
+  assert.match(cmdGtp.response.data.embeds[0].title, /^IMSA · GTP/);
 
   // Public /bop-laps outside #general -> must NOT set flags: 4 (SUPPRESS_EMBEDS)
   const cmdPublic = handleBopLapsInteraction({
@@ -187,7 +217,7 @@ test("bop-laps: enforces max 1/day automatic post ONLY on new weekly records & e
     type: 4,
     data: { name: "bop-laps", options: [{ name: "serie", value: "", focused: true }] },
   }, weeklyData);
-  assert.equal(autoSerie.response.data.choices[0].value, "GT3");
+  assert.equal(autoSerie.response.data.choices[0].value, "GT Sprint");
 
   const autoTrack = handleBopLapsAutocomplete({
     type: 4,

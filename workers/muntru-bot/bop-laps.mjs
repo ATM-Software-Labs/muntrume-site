@@ -11,6 +11,7 @@
  */
 import { isAutomatedPostBlocked, isGeneralChannel, CHANNEL_ROUTES } from "./channel-policy.mjs";
 import { resolveActiveWeekNum } from "./weekly-briefing.mjs";
+import brandEmojiAssets from "./brand-emojis.json" with { type: "json" };
 
 export const LAPS_CHANNEL_ID = "1302272941643272243";
 export const BOP_DAILY_COOLDOWN_MS = 24 * 60 * 60 * 1000; // max 1 automatic post per 24h
@@ -234,27 +235,51 @@ export function resolveBrandIcons(guildEmojis = [], appEmojis = [], origin = "ht
     if (map[b.brand]) continue;
     const found = list.find((e) => {
       const ename = String(e?.name || "").toLowerCase();
-      return b.emojiKeys.some((k) => ename === k || ename.includes(k));
+      return b.emojiKeys.some((k) => ename === k || ename === `brand_${k}` || ename.includes(k));
     });
     if (found && found.id) {
       map[b.brand] = { prefix: `<:${found.name}:${found.id}>`, isEmoji: true, logoUrl: `${base}${BRAND_LOGO_PATHS[b.brand] || ""}` };
     } else {
-      map[b.brand] = { prefix: "◈", isEmoji: false, logoUrl: BRAND_LOGO_PATHS[b.brand] ? `${base}${BRAND_LOGO_PATHS[b.brand]}` : null };
+      map[b.brand] = { prefix: "•", isEmoji: false, logoUrl: BRAND_LOGO_PATHS[b.brand] ? `${base}${BRAND_LOGO_PATHS[b.brand]}` : null };
     }
   }
   return map;
 }
 
+/**
+ * Ensures all 14 brand logos from `brand-emojis.json` exist as Discord Application Emojis
+ * (`POST /applications/{appId}/emojis`) without touching guild emoji slots or any logo file on disk.
+ */
+export async function ensureApplicationBrandEmojis({ appId, guildEmojis = [], appEmojis = [], api }) {
+  if (!api || !appId) return appEmojis;
+  const existing = [...(Array.isArray(guildEmojis) ? guildEmojis : []), ...(Array.isArray(appEmojis) ? appEmojis : [])];
+  const out = Array.isArray(appEmojis) ? [...appEmojis] : [];
+  for (const asset of Object.values(brandEmojiAssets || {})) {
+    const targetName = String(asset?.name || "").toLowerCase();
+    if (!targetName || !asset?.dataUri) continue;
+    const already = existing.some((e) => String(e?.name || "").toLowerCase() === targetName);
+    if (already) continue;
+    const res = await api("POST", `/applications/${appId}/emojis`, {
+      name: targetName,
+      image: asset.dataUri,
+    }).catch(() => null);
+    if (res?.ok && res.data?.id) {
+      out.push(res.data);
+      existing.push(res.data);
+    }
+  }
+  return out;
+}
+
 function formatBrandLabel(brand, iconEntry) {
   if (iconEntry && typeof iconEntry === "object") {
-    if (iconEntry.isEmoji) return `${iconEntry.prefix} **${brand}**`;
-    if (iconEntry.logoUrl) return `${iconEntry.prefix} [**${brand}**](${iconEntry.logoUrl})`;
-    return `${iconEntry.prefix} **${brand}**`;
+    if (iconEntry.isEmoji && iconEntry.prefix) return `${iconEntry.prefix} **${brand}**`;
+    return `• **${brand}**`;
   }
   if (typeof iconEntry === "string" && iconEntry.startsWith("<:")) {
     return `${iconEntry} **${brand}**`;
   }
-  return `◈ **${brand}**`;
+  return `• **${brand}**`;
 }
 
 /**
@@ -300,11 +325,11 @@ export function buildTrackBopTable(trackName, parsedLaps = [], brandIcons = {}, 
         hasLap: false,
         lapFormatted: null,
         deltaFormatted: null,
-        line: `${brandLabel} · Sin registro semanal (pendiente)`,
+        line: `${brandLabel} — Sin registro semanal (pendiente)`,
       };
     }
     const deltaMs = best.lapMs - fastestMs;
-    const variantTag = best.variant ? ` · \`${best.variant}\`` : "";
+    const variantTag = best.variant ? ` \`${best.variant}\`` : "";
     return {
       category: catKey,
       brand: b.brand,
@@ -315,7 +340,7 @@ export function buildTrackBopTable(trackName, parsedLaps = [], brandIcons = {}, 
       lapFormatted: best.lapFormatted,
       deltaFormatted: formatDeltaMs(deltaMs),
       variant: best.variant,
-      line: `${brandLabel} · \`${best.lapFormatted}\` (${formatDeltaMs(deltaMs)})${variantTag}`,
+      line: `${brandLabel} — \`${best.lapFormatted}\` (${formatDeltaMs(deltaMs)})${variantTag}`,
     };
   });
 
@@ -328,8 +353,80 @@ export function buildTrackBopTable(trackName, parsedLaps = [], brandIcons = {}, 
   };
 }
 
+/** Splits lines into Embed fields strictly at newline boundaries so Discord never truncates a line mid-text. */
+function chunkLinesForFields(fieldTitle, lines, maxLen = 980) {
+  const safeLines = Array.isArray(lines) ? lines : [];
+  if (!safeLines.length) return [{ name: fieldTitle.slice(0, 256), value: "—", inline: false }];
+  const fields = [];
+  let buf = [];
+  let len = 0;
+  for (const rawLine of safeLines) {
+    const line = String(rawLine || "");
+    const addLen = (buf.length ? 1 : 0) + line.length;
+    if (buf.length > 0 && len + addLen > maxLen) {
+      const partIdx = fields.length + 1;
+      fields.push({
+        name: (partIdx === 1 ? fieldTitle : `${fieldTitle} (${partIdx})`).slice(0, 256),
+        value: buf.join("\n"),
+        inline: false,
+      });
+      buf = [line];
+      len = line.length;
+    } else {
+      buf.push(line);
+      len += addLen;
+    }
+  }
+  if (buf.length > 0) {
+    const partIdx = fields.length + 1;
+    fields.push({
+      name: (partIdx === 1 ? fieldTitle : `${fieldTitle} (${partIdx})`).slice(0, 256),
+      value: buf.join("\n"),
+      inline: false,
+    });
+  }
+  return fields;
+}
+
+export function normalizeSeriesRequest(val, fallbackCategory = "GT3") {
+  const s = String(val || "").trim().toLowerCase();
+  if (!s) {
+    const cat = CATEGORY_BRANDS_AZ[fallbackCategory] ? fallbackCategory : "GT3";
+    return { seriesKey: cat, seriesLabel: cat === "GT3" ? "GT Sprint (GT3)" : cat, categories: [cat], trackSource: cat === "GTP" || cat === "LMP2" ? "imsa" : "both" };
+  }
+  if (s === "all" || s === "todas" || s === "todo") {
+    return { seriesKey: "ALL", seriesLabel: "GT Sprint & IMSA", categories: ["GT3", "GTP", "LMP2"], trackSource: "split" };
+  }
+  if (s.includes("gt sprint") || s === "gtsprint") {
+    return { seriesKey: "GT Sprint", seriesLabel: "GT Sprint (GT3)", categories: ["GT3"], trackSource: "gtSprint" };
+  }
+  if (s === "imsa") {
+    return { seriesKey: "IMSA", seriesLabel: "IMSA (GTP · LMP2 · GT3)", categories: ["GTP", "LMP2", "GT3"], trackSource: "imsa" };
+  }
+  if (s === "gtp" || s.includes("gtp")) {
+    return { seriesKey: "GTP", seriesLabel: "IMSA · GTP", categories: ["GTP"], trackSource: "imsa" };
+  }
+  if (s === "lmp2" || s.includes("lmp2")) {
+    return { seriesKey: "LMP2", seriesLabel: "IMSA · LMP2", categories: ["LMP2"], trackSource: "imsa" };
+  }
+  if (s === "gt3" || s.includes("gt3")) {
+    return { seriesKey: "GT3", seriesLabel: "GT3", categories: ["GT3"], trackSource: "both" };
+  }
+  if (s === "gt4" || s.includes("gt4")) {
+    return { seriesKey: "GT4", seriesLabel: "GT4", categories: ["GT4"], trackSource: "both" };
+  }
+  if (s === "formula" || s.includes("formula") || s.includes("f4")) {
+    return { seriesKey: "Formula", seriesLabel: "Formula", categories: ["Formula"], trackSource: "both" };
+  }
+  if (s.includes("nec") || s.includes("nürburgring") || s.includes("nurburgring")) {
+    return { seriesKey: "NEC", seriesLabel: "NEC (Nürburgring)", categories: ["GT3"], trackSource: "nec" };
+  }
+  return { seriesKey: "GT Sprint", seriesLabel: "GT Sprint (GT3)", categories: ["GT3"], trackSource: "gtSprint" };
+}
+
 /**
  * Builds the clean Discord embed payload for the active/requested week's BoP lap comparison tables (A -> Z).
+ * Separates series/categories cleanly across embeds and fields so no row is ever truncated mid-line.
  * Never starts content or title with an emoji; wraps URLs in <...>.
  */
 export function buildBopLapsPayload({
@@ -337,6 +434,7 @@ export function buildBopLapsPayload({
   parsedLaps = [],
   brandIcons = {},
   weekNum = null,
+  series = "",
   category = "GT3",
   trackFilter = "",
   lang = "es",
@@ -345,20 +443,11 @@ export function buildBopLapsPayload({
 }) {
   const isEn = String(lang || "es").toLowerCase().startsWith("en");
   const baseOrigin = String(origin || "https://muntru.me").replace(/\/+$/, "");
-  const catKey = CATEGORY_BRANDS_AZ[category] ? category : "GT3";
+  const req = normalizeSeriesRequest(series, category);
   const activeWeek = Number.isInteger(weekNum) && weekNum >= 1 && weekNum <= 13
     ? weekNum
     : resolveActiveWeekNum(weeklyData, now);
   const w = (weeklyData?.weeks || []).find((x) => Number(x.weekNum) === activeWeek) || (weeklyData?.weeks || [])[0];
-
-  let tracks = [];
-  if (trackFilter && String(trackFilter).trim()) {
-    tracks = [String(trackFilter).trim()];
-  } else if (activeWeek === 13) {
-    tracks = ["Nürburgring Combined"];
-  } else {
-    tracks = (w?.tracks || []).slice(0, 2);
-  }
 
   const weekStartMs = Date.parse(`${w?.startDate || weeklyData?.seasonStart || "2026-12-15"}T00:00:00Z`);
   // Allow pre-week practice up to 4 days before W01 launch; strictly exclude older weeks/seasons
@@ -366,13 +455,52 @@ export function buildBopLapsPayload({
     ? { minMs: activeWeek === 1 ? weekStartMs - 4 * 86_400_000 : weekStartMs, maxMs: weekStartMs + 7 * 86_400_000 }
     : null;
 
-  const tables = tracks.map((t) => buildTrackBopTable(t, parsedLaps, brandIcons, weekWindow, catKey));
+  const customTrack = trackFilter && String(trackFilter).trim() ? String(trackFilter).trim() : "";
+  const sections = [];
+  const pushSection = (sectionTitle, catKey, tracksList, color) => {
+    for (const trk of tracksList) {
+      if (!trk) continue;
+      sections.push({
+        sectionTitle,
+        color,
+        table: buildTrackBopTable(trk, parsedLaps, brandIcons, weekWindow, catKey),
+      });
+    }
+  };
+
+  if (activeWeek === 13 || req.trackSource === "nec") {
+    const trks = customTrack ? [customTrack] : ["Nürburgring Combined"];
+    pushSection("NEC", "GT3", trks, 0x22C55E);
+  } else if (req.seriesKey === "ALL") {
+    const gtTrks = customTrack ? [customTrack] : (w?.gtSprintTrack ? [w.gtSprintTrack] : (w?.tracks || []).slice(0, 1));
+    pushSection("GT Sprint", "GT3", gtTrks, 0x22C55E);
+    const imsaTrks = customTrack ? [customTrack] : (w?.imsaTrack ? [w.imsaTrack] : (w?.tracks || []).slice(0, 1));
+    for (const imsaCat of ["GTP", "LMP2", "GT3"]) {
+      pushSection("IMSA", imsaCat, imsaTrks, imsaCat === "GTP" ? 0x38BDF8 : (imsaCat === "LMP2" ? 0xA855F7 : 0xF59E0B));
+    }
+  } else if (req.trackSource === "gtSprint") {
+    const trks = customTrack ? [customTrack] : (w?.gtSprintTrack ? [w.gtSprintTrack] : (w?.tracks || []).slice(0, 1));
+    pushSection("GT Sprint", "GT3", trks, 0x22C55E);
+  } else if (req.trackSource === "imsa") {
+    const trks = customTrack ? [customTrack] : (w?.imsaTrack ? [w.imsaTrack] : (w?.tracks || []).slice(0, 1));
+    for (const catKey of req.categories) {
+      pushSection("IMSA", catKey, trks, catKey === "GTP" ? 0x38BDF8 : (catKey === "LMP2" ? 0xA855F7 : 0xF59E0B));
+    }
+  } else {
+    const trks = customTrack ? [customTrack] : (w?.tracks || []).slice(0, 2);
+    for (const catKey of req.categories) {
+      pushSection(req.seriesLabel, catKey, trks, catKey === "GT3" ? 0x22C55E : 0x38BDF8);
+    }
+  }
+
+  const tables = sections.map((s) => s.table);
+  const tracks = [...new Set(tables.map((t) => t.trackName))];
   const totalRecorded = tables.reduce((acc, tb) => acc + tb.recordedBrandsCount, 0);
 
   // If no laps match this week's exact tracks, note clearly if other circuits/dates have laps in #laps
   let otherContextNote = "";
   if (totalRecorded === 0 && parsedLaps.length > 0) {
-    const catLaps = parsedLaps.filter((l) => (l.category || "GT3") === catKey);
+    const catLaps = parsedLaps.filter((l) => req.categories.includes(l.category || "GT3"));
     const sampleTracks = [];
     for (const l of catLaps.length ? catLaps : parsedLaps) {
       const m = l.rawLower.match(/\b(watkins glen|monza|paul ricard|road america|motegi|mosport|aragon|aragón|nürburgring|nurburgring|daytona|hockenheim|silverstone|imola|spa|mugello|interlagos|red bull ring|bathurst|le mans|sebring|suzuka|laguna seca|barcelona)\b/i);
@@ -388,59 +516,66 @@ export function buildBopLapsPayload({
       : `\nNota: #laps tiene ${countRef} vueltas registradas en otros circuitos o fechas (${sampleTracks.join(", ") || "varios circuitos"}), ninguna coincidente con ${tracks.join(" / ")} en la ventana activa.`;
   }
 
-  const fields = tables.map((tb) => ({
-    name: `${tb.category} · ${tb.trackName}${tb.fastestFormatted ? ` · Ref: ${tb.fastestFormatted}` : " · Sin vueltas registradas aún"}`,
-    value: tb.rows.map((r) => r.line).join("\n").slice(0, 1020),
-    inline: false,
-  }));
-
-  fields.push({
-    name: isEn ? "Data Source & Variants (0 D1)" : "Fuente de datos y variantes (0 D1)",
-    value: isEn
-      ? `Source: <#${LAPS_CHANNEL_ID}> (Garage 61 real laps only; unrecorded brands marked pending). Variants: \`_Q\` \`_R\` \`_END\` \`_W\` · <${baseOrigin}/bop/> · <${baseOrigin}/setups/>`
-      : `Fuente: <#${LAPS_CHANNEL_ID}> (solo tiempos reales de Garage 61; marcas sin vuelta marcadas pendientes). Variantes: \`_Q\` \`_R\` \`_END\` \`_W\` · <${baseOrigin}/bop/> · <${baseOrigin}/setups/>`,
-    inline: false,
-  });
-
   const weekCode = `W${String(activeWeek).padStart(2, "0")}`;
-  const title = isEn
-    ? `BoP Lap Table (A–Z) · 2027 Season 1 ${weekCode}`
-    : `Tabla BoP de tiempos (A–Z) · 2027 Season 1 ${weekCode}`;
+  const embeds = [];
+  const sectionsToRender = sections.filter((s, idx) => idx === 0 || s.table.recordedBrandsCount > 0 || req.seriesKey !== "ALL" || s.sectionTitle === "GT Sprint" || s.table.category === "GTP");
+
+  for (let i = 0; i < sectionsToRender.length && embeds.length < 10; i++) {
+    const { sectionTitle, color, table: tb } = sectionsToRender[i];
+    const fieldTitle = `${tb.category} · ${tb.trackName}${tb.fastestFormatted ? ` · Ref: ${tb.fastestFormatted}` : (isEn ? " · Pending laps" : " · Sin vueltas aún")}`;
+    const fields = chunkLinesForFields(fieldTitle, tb.rows.map((r) => r.line), 980);
+    const isFirst = i === 0;
+    const isLast = i === sectionsToRender.length - 1 || embeds.length === 9;
+    if (isLast) {
+      fields.push({
+        name: isEn ? "Data Source & Variants (0 D1)" : "Fuente de datos y variantes (0 D1)",
+        value: isEn
+          ? `Source: <#${LAPS_CHANNEL_ID}> (Garage 61 real laps only; unrecorded brands marked pending). Variants: \`_Q\` \`_R\` \`_END\` \`_W\` · <${baseOrigin}/bop/> · <${baseOrigin}/setups/>`
+          : `Fuente: <#${LAPS_CHANNEL_ID}> (solo tiempos reales de Garage 61; marcas sin vuelta marcadas pendientes). Variantes: \`_Q\` \`_R\` \`_END\` \`_W\` · <${baseOrigin}/bop/> · <${baseOrigin}/setups/>`,
+        inline: false,
+      });
+    }
+    const emb = {
+      title: `${sectionTitle} · ${tb.category} · 2027 S1 ${weekCode}`,
+      color,
+      fields,
+    };
+    if (isFirst) {
+      emb.description = (isEn
+        ? "Brands sorted alphabetically (A -> Z) showing best active-week time & delta only (anonymous, zero driver names)."
+        : "Marcas ordenadas alfabéticamente (A -> Z) con mejor tiempo semanal y delta frente a referencia (anónimo, sin nombres de piloto).") + otherContextNote;
+    }
+    if (isLast) {
+      emb.footer = { text: `Muntru Bot · BoP Laps 2027 S1 ${weekCode} · ${req.seriesLabel}` };
+      emb.timestamp = (now instanceof Date ? now : new Date()).toISOString();
+    }
+    embeds.push(emb);
+  }
 
   const content = isEn
-    ? `BoP lap comparison by brand (A–Z) for 2027 Season 1 ${weekCode} — ${totalRecorded} brand records found in #laps.`
-    : `Comparativa BoP de tiempos por marca (A–Z) para 2027 Season 1 ${weekCode} — ${totalRecorded} marcas con registro real en #laps.`;
+    ? `BoP lap comparison (${req.seriesLabel}) for 2027 Season 1 ${weekCode} — ${totalRecorded} brand records found in #laps.`
+    : `Comparativa BoP (${req.seriesLabel}) para 2027 Season 1 ${weekCode} — ${totalRecorded} marcas con registro real en #laps.`;
 
-  const hash = fnv1a(JSON.stringify({ weekCode, tracks, lines: tables.map((t) => t.rows.map((r) => r.line)) }));
+  const hash = fnv1a(JSON.stringify({ weekCode, series: req.seriesKey, tracks, lines: tables.map((t) => t.rows.map((r) => r.line)) }));
   const recordsSnapshot = {};
   for (const tb of tables) {
     const brandMap = {};
     for (const r of tb.rows) {
       if (r.hasLap && Number.isFinite(r.lapMs)) brandMap[r.brand] = r.lapMs;
     }
-    recordsSnapshot[tb.trackName] = brandMap;
+    recordsSnapshot[`${tb.category}:${tb.trackName}`] = brandMap;
   }
 
   return {
     weekNum: activeWeek,
+    series: req.seriesKey,
     tracks,
     totalRecorded,
     recordsSnapshot,
     hash,
     payload: {
       content,
-      embeds: [
-        {
-          title,
-          description: (isEn
-            ? "Road categories & brands sorted alphabetically (A -> Z) showing best active-week time & delta only (anonymous, zero driver names, zero fabricated times)."
-            : "Categorías road y marcas ordenadas alfabéticamente (A -> Z) con mejor tiempo de la semana activa y delta frente a referencia (anónimo, sin nombres de piloto ni tiempos inventados).") + otherContextNote,
-          color: 0x22C55E,
-          fields,
-          footer: { text: `Muntru Bot · BoP Laps 2027 S1 ${weekCode} · A–Z` },
-          timestamp: (now instanceof Date ? now : new Date()).toISOString(),
-        },
-      ],
+      embeds,
       // IMPORTANT: Never set flag 4 (SUPPRESS_EMBEDS) on messages with embeds!
       allowed_mentions: { parse: [] },
     },
@@ -556,9 +691,10 @@ export async function syncBopLapsTable({ env = {}, api, store, weeklyData, weekN
   }
 
   const guildEmojis = emojisRes?.ok && Array.isArray(emojisRes.data) ? emojisRes.data : [];
-  const appEmojis = appEmojisRes?.ok && Array.isArray(appEmojisRes.data?.items)
+  let appEmojis = appEmojisRes?.ok && Array.isArray(appEmojisRes.data?.items)
     ? appEmojisRes.data.items
     : (appEmojisRes?.ok && Array.isArray(appEmojisRes.data) ? appEmojisRes.data : []);
+  appEmojis = await ensureApplicationBrandEmojis({ appId, guildEmojis, appEmojis, api });
   const parsedLaps = parseLapsFromMessages(rawMessages);
   const brandIcons = resolveBrandIcons(guildEmojis, appEmojis, env.PUBLIC_SITE_ORIGIN || "https://muntru.me");
 
@@ -592,36 +728,31 @@ export async function syncBopLapsTable({ env = {}, api, store, weeklyData, weekN
     parsedLaps,
     brandIcons,
     weekNum,
-    category: activeCategories[0],
+    series: "ALL",
     lang: "es",
     origin: env.PUBLIC_SITE_ORIGIN || "https://muntru.me",
     now: new Date(nowMs),
   });
 
-  // If additional categories (GTP/LMP2/GT4/Formula) also have weekly laps, append their fields cleanly
-  if (activeCategories.length > 1) {
-    for (const extraCat of activeCategories.slice(1)) {
-      const extraBuilt = buildBopLapsPayload({
-        weeklyData,
-        parsedLaps,
-        brandIcons,
-        weekNum,
-        category: extraCat,
-        lang: "es",
-        origin: env.PUBLIC_SITE_ORIGIN || "https://muntru.me",
-        now: new Date(nowMs),
-      });
-      if (extraBuilt.totalRecorded > 0 && built.payload.embeds?.[0]?.fields) {
-        const footerField = built.payload.embeds[0].fields.pop();
-        for (const f of (extraBuilt.payload.embeds?.[0]?.fields || []).slice(0, -1)) {
-          built.payload.embeds[0].fields.push(f);
-        }
-        if (footerField) built.payload.embeds[0].fields.push(footerField);
-        built.totalRecorded += extraBuilt.totalRecorded;
-        for (const [trk, bmap] of Object.entries(extraBuilt.recordsSnapshot || {})) {
-          built.recordsSnapshot[`${extraCat}:${trk}`] = bmap;
-        }
+  // If GT4 or Formula also have weekly laps, append their separated embed cleanly
+  for (const extraCat of ["GT4", "Formula"]) {
+    if (!activeCategories.includes(extraCat)) continue;
+    const extraBuilt = buildBopLapsPayload({
+      weeklyData,
+      parsedLaps,
+      brandIcons,
+      weekNum,
+      series: extraCat,
+      lang: "es",
+      origin: env.PUBLIC_SITE_ORIGIN || "https://muntru.me",
+      now: new Date(nowMs),
+    });
+    if (extraBuilt.totalRecorded > 0 && Array.isArray(built.payload.embeds) && built.payload.embeds.length < 10) {
+      for (const emb of extraBuilt.payload.embeds || []) {
+        if (built.payload.embeds.length < 10) built.payload.embeds.push(emb);
       }
+      built.totalRecorded += extraBuilt.totalRecorded;
+      Object.assign(built.recordsSnapshot, extraBuilt.recordsSnapshot || {});
     }
   }
 
@@ -785,8 +916,10 @@ export function handleBopLapsAutocomplete(interaction, weeklyData) {
 
   if (fname === "serie" || fname === "series" || fname === "categoria" || fname === "category") {
     const pool = [
-      { name: "GT3 · GT Sprint / IMSA / NEC (2027 S1)", value: "GT3" },
+      { name: "GT Sprint · Solo GT3 (2027 S1)", value: "GT Sprint" },
+      { name: "IMSA · GTP / LMP2 / GT3 (2027 S1)", value: "IMSA" },
       { name: "GTP · IMSA Prototype (2027 S1)", value: "GTP" },
+      { name: "GT3 · Todas las series GT3 (2027 S1)", value: "GT3" },
       { name: "LMP2 · IMSA Dallara P217 (2027 S1)", value: "LMP2" },
       { name: "GT4 · Sports Car Challenge (2027 S1)", value: "GT4" },
       { name: "Formula · Super Formula / F4 (2027 S1)", value: "Formula" },
@@ -806,11 +939,25 @@ export function handleBopLapsAutocomplete(interaction, weeklyData) {
       candidateTracks = ["Nürburgring Combined"];
     } else if (selWeek) {
       const w = weeks.find((x) => Number(x.weekNum) === selWeek);
-      if (w) candidateTracks = [...(w.tracks || [])];
+      if (w) {
+        if (selSeries.includes("gt sprint") && w.gtSprintTrack) {
+          candidateTracks = [w.gtSprintTrack];
+        } else if ((selSeries === "imsa" || selSeries.includes("gtp") || selSeries.includes("lmp2")) && w.imsaTrack) {
+          candidateTracks = [w.imsaTrack];
+        } else {
+          candidateTracks = [...(w.tracks || [])];
+        }
+      }
     } else {
       const set = new Set();
       for (const w of weeks) {
-        for (const t of w.tracks || []) set.add(t);
+        if (selSeries.includes("gt sprint") && w.gtSprintTrack) {
+          set.add(w.gtSprintTrack);
+        } else if ((selSeries === "imsa" || selSeries.includes("gtp") || selSeries.includes("lmp2")) && w.imsaTrack) {
+          set.add(w.imsaTrack);
+        } else {
+          for (const t of w.tracks || []) set.add(t);
+        }
       }
       candidateTracks = [...set];
     }
@@ -837,9 +984,8 @@ export function handleBopLapsInteraction(interaction, { weeklyData, cachedLaps =
   const privOpt = opts.find((o) => o.name === "solo_para_mi" || o.name === "private");
 
   let weekNum = parseWeekInput(weekOpt?.value);
-  const rawSeries = seriesOpt ? String(seriesOpt.value || "GT3") : "GT3";
+  const rawSeries = seriesOpt ? String(seriesOpt.value || "") : "ALL";
   if (!weekNum && /\bnec\b/i.test(rawSeries)) weekNum = 13;
-  const category = normalizeSeriesToCategory(rawSeries);
   const trackFilter = trackOpt ? String(trackOpt.value || "") : "";
   const inGeneral = isGeneralChannel(interaction.channel_id, env);
   const isPrivate = inGeneral || Boolean(privOpt && privOpt.value === true);
@@ -851,7 +997,7 @@ export function handleBopLapsInteraction(interaction, { weeklyData, cachedLaps =
     parsedLaps: Array.isArray(cachedLaps?.parsedLaps) ? cachedLaps.parsedLaps : [],
     brandIcons: cachedLaps?.brandIcons || resolveBrandIcons([], [], env.PUBLIC_SITE_ORIGIN || "https://muntru.me"),
     weekNum,
-    category,
+    series: rawSeries,
     trackFilter,
     lang,
     origin: env.PUBLIC_SITE_ORIGIN || "https://muntru.me",
