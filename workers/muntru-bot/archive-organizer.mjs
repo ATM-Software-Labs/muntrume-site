@@ -66,6 +66,31 @@ export function buildArchiveEmbeds({ channelName, messages = [], guildId = "" })
   return embeds;
 }
 
+const DISCORD_EPOCH = 1420070400000n;
+function snowflakeMs(id) {
+  try { return id ? Number((BigInt(id) >> 22n) + DISCORD_EPOCH) : 0; } catch { return 0; }
+}
+
+/** Classifies text/forum channels by real usage without ever deleting any channel. */
+export function auditChannelUtility(guildChannels = []) {
+  const now = Date.now();
+  const textChs = guildChannels.filter((c) => c && (c.type === 0 || c.type === 5 || c.type === 15));
+  const active = [];
+  const quietEssential = [];
+  const reviewCandidates = [];
+  const essentialRe = /welcome|rules|roles|announcements|general|setups|races|laps|race-forum|help|bot-log|commands|designs|clips|archive/i;
+
+  for (const c of textChs) {
+    const lastMs = snowflakeMs(c.last_message_id);
+    const daysSilent = lastMs ? Math.floor((now - lastMs) / 86400000) : 999;
+    const name = String(c.name || "");
+    if (daysSilent <= 14) active.push({ id: c.id, name, daysSilent });
+    else if (essentialRe.test(name)) quietEssential.push({ id: c.id, name, daysSilent });
+    else reviewCandidates.push({ id: c.id, name, daysSilent });
+  }
+  return { totalTextAndForum: textChs.length, active, quietEssential, reviewCandidates };
+}
+
 /**
  * Runs a non-destructive archive & channel organization pass (dry-run by default).
  * Never deletes or edits original messages; logs progress to #bot-log.

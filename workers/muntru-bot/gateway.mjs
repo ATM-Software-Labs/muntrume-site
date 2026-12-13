@@ -14,7 +14,7 @@ import { runSeedChannels } from "./seed-channels.mjs";
 import { createAiFeedbackLoop } from "./ai-feedback-loop.mjs";
 import { handleDiscordInteraction, ALL_COMMANDS as ONBOARDING_COMMANDS } from "../../scripts/discord-onboarding-bot.mjs";
 import { handleAutosortInteraction, AUTOSORT_COMMANDS } from "./commands.mjs";
-import { runArchiveOrganizer } from "./archive-organizer.mjs";
+import { runArchiveOrganizer, auditChannelUtility } from "./archive-organizer.mjs";
 import { stripLeadingEmoji } from "../../discord-bot/inactivity-watcher.mjs";
 
 const GATEWAY = "https://gateway.discord.gg/?v=10&encoding=json";
@@ -27,7 +27,7 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "13";
+export const CODE_REV = "15";
 
 export class GatewayBot extends DurableObject {
   constructor(ctx, env) {
@@ -244,17 +244,56 @@ export class GatewayBot extends DurableObject {
     const guildReg = await this.api("PUT", `/applications/${appId}/guilds/${guildId}/commands`, allCmds);
     const globalReg = await this.api("PUT", `/applications/${appId}/commands`, globalCmds);
 
-    // 2) Run non-destructive channel-by-channel & archive sweep (#archive-general, #archive-strategies, channels)
+    // 2) Run non-destructive channel-by-channel & archive sweep + real channel utility audit
     const sweep = await this.organizeArchive({ scope: "all", dryRun: false, limitPerChannel: 25 });
+    const chRes = await this.api("GET", `/guilds/${guildId}/channels`);
+    const utility = auditChannelUtility(chRes?.ok && Array.isArray(chRes.data) ? chRes.data : []);
 
-    // 3) Post one real verification message to #bot-log (no leading emoji, <url>, flags: 4)
+    // 3) Post one clean 2027 S1 Race Forum digest thread in #race-forum (deduped via DO storage, 0 D1)
+    const raceForumId = String(env.AUTOSORT?.targets?.raceForum || "1351882142078079017");
+    const postedForum = (await this.ctx.storage.get("race_forum_posted_ids")) || [];
+    const postedSet = new Set(Array.isArray(postedForum) ? postedForum : []);
+    let raceForumStatus = 0;
+    const digestKey = "2027s1-w1-digest";
+    if (raceForumId && !postedSet.has(digestKey)) {
+      const forumCh = chRes?.ok && Array.isArray(chRes.data) ? chRes.data.find((c) => String(c.id) === raceForumId) : null;
+      const digestText = stripLeadingEmoji([
+        "Resumen oficial de arranque 2027 Season 1 (solo road/formula, sin óvalos ni fixed):",
+        "• Semana 1 IMSA: Watkins Glen International · Semana 1 GT Sprint: Autodromo Nazionale Monza",
+        "• Semana 2 IMSA: Circuit Paul Ricard · Semana 2 GT Sprint: Road America",
+        "• Setups del equipo (`_Q`, `_R`, `_END`, `_W`): <https://muntru.me/setups/> · Calendario: <https://muntru.me/calendar/> · BoP: <https://muntru.me/bop/>",
+      ].join("\n"));
+      let threadRes;
+      if (forumCh && forumCh.type === 15) {
+        const firstTag = Array.isArray(forumCh.available_tags) && forumCh.available_tags.length > 0 ? [forumCh.available_tags[0].id] : [];
+        const payload = {
+          name: "2027 Season 1 · Guía Road W1 (IMSA Watkins Glen · GT Sprint Monza)",
+          message: { content: digestText, flags: 4, allowed_mentions: { parse: [] } },
+        };
+        if (firstTag.length > 0) payload.applied_tags = firstTag;
+        threadRes = await this.api("POST", `/channels/${raceForumId}/threads`, payload);
+      } else {
+        threadRes = await this.api("POST", `/channels/${raceForumId}/messages`, {
+          content: digestText,
+          flags: 4,
+          allowed_mentions: { parse: [] },
+        });
+      }
+      raceForumStatus = threadRes?.status || 0;
+      if (threadRes?.ok) {
+        postedSet.add(digestKey);
+        await this.ctx.storage.put("race_forum_posted_ids", [...postedSet]);
+      }
+    }
+
+    // 4) Post one real verification & channel-utility summary message to #bot-log
     const nowIso = new Date().toISOString();
     const testContent = [
-      `Prueba operativa de Muntru Bot (${nowIso})`,
-      `• Slash commands sincronizados: ${guildReg?.ok ? allCmds.length : 0} en servidor (HTTP ${guildReg?.status || 0}) · ${globalReg?.ok ? globalCmds.length : 0} globales DM/servidor (HTTP ${globalReg?.status || 0})`,
-      `• Comandos verificados: \`/rapido\`, \`/salud\`, \`/estado\`, \`/ayuda\`, \`/consejo\`, \`/setups-semana\`, \`/preguntar\`, \`/iracing\`, \`/organizar\``,
-      `• Canales revisados: ${sweep.channelsAudited} · Archivo encontrados: ${sweep.archiveChannelsFound.map((c) => "#" + c.name).join(", ") || "ninguno"} · Embeds publicados: ${sweep.embedsPosted}/${sweep.embedsPrepared}`,
-      `• Persistencia: almacenamiento JSON en Durable Object (0 lecturas a D1) · Panel: <https://bot.muntru.me>`,
+      `Auditoría de canales y Race Forum (${nowIso})`,
+      `• Comandos sincronizados: ${guildReg?.ok ? allCmds.length : 0} servidor (HTTP ${guildReg?.status || 0}) · ${globalReg?.ok ? globalCmds.length : 0} globales DM/servidor (HTTP ${globalReg?.status || 0})`,
+      `• Utilidad de canales (${utility.totalTextAndForum} texto/foro): ${utility.active.length} activos · ${utility.quietEssential.length} estructurales · ${utility.reviewCandidates.length} candidatos a revisar/archivar`,
+      `• Race Forum (#race-forum): hilo 2027 S1 W1 HTTP ${raceForumStatus || "ya publicado"} · Archivo embeds nuevos: ${sweep.embedsPosted}/${sweep.embedsPrepared}`,
+      `• Persistencia: JSON en Durable Object (0 D1) · <https://bot.muntru.me>`,
     ].join("\n");
     const pingRes = await this.api("POST", `/channels/${botLogId}/messages`, {
       content: stripLeadingEmoji(testContent),
@@ -270,7 +309,12 @@ export class GatewayBot extends DurableObject {
       globalCmdsStatus: globalReg?.status || 0,
       globalCmdsCount: globalReg?.ok ? globalCmds.length : 0,
       channelsAudited: sweep.channelsAudited,
-      archiveChannels: sweep.archiveChannelsFound.map((c) => c.name),
+      channelUtility: {
+        active: utility.active.length,
+        quietEssential: utility.quietEssential.length,
+        reviewCandidates: utility.reviewCandidates.map((c) => c.name),
+      },
+      raceForumStatus,
       embedsPosted: sweep.embedsPosted,
       testMsgStatus: pingRes?.status || 0,
       testMsgId: pingRes?.data?.id || null,

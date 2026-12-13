@@ -32,7 +32,9 @@
     "setups:saturday": "npx tsx scripts/saturday-setups-maintenance.ts",
     "setups:saturday:dry": "npx tsx scripts/saturday-setups-maintenance.ts --dry-run",
     "setups:improve": "npx tsx scripts/self-improve-setups.ts",
-    "setups:improve:dry": "npx tsx scripts/self-improve-setups.ts --dry-run"
+    "setups:improve:dry": "npx tsx scripts/self-improve-setups.ts --dry-run",
+    "forum:sync": "npx tsx scripts/sync-race-forum-feed.ts",
+    "forum:sync:dry": "npx tsx scripts/sync-race-forum-feed.ts --dry-run"
   },
   "repository": {
     "type": "git",

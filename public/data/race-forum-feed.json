@@ -1,0 +1,195 @@
+{
+  "schemaVersion": 1,
+  "season": "2027 Season 1",
+  "filterMode": "road_only_non_fixed_non_regional",
+  "d1Reads": 0,
+  "updatedAt": "2026-12-13T16:07:41.586Z",
+  "sourcesChecked": {
+    "iracingOfficial": {
+      "ok": true,
+      "count": 0
+    },
+    "youtubeOfficial": {
+      "ok": true,
+      "count": 10
+    },
+    "redditIRacing": {
+      "ok": false,
+      "count": 0
+    },
+    "xCuratedSources": {
+      "ok": true,
+      "count": 12
+    },
+    "localBopSnapshot": {
+      "ok": true,
+      "count": 1
+    }
+  },
+  "items": [
+    {
+      "id": "e8ff4f9c1a207b67",
+      "source": "bop",
+      "title": "Snapshot BoP 2027 Season 1 · GT3 & GTP S-Tier",
+      "summary": "Referencia BoP activa para 2027 S1 (solo road): BMW M4 GT3 EVO (92), Ferrari 296 GT3 (90), McLaren 720S GT3 EVO (91), Porsche 911 GT3 R (992) (91), FIA F4 (90). Semana 1 arranca en Watkins Glen (IMSA) y Monza (GT Sprint).",
+      "url": "https://muntru.me/bop/",
+      "tags": [
+        "2027S1",
+        "Road",
+        "GT3",
+        "IMSA",
+        "BoP"
+      ],
+      "season": "2027 Season 1",
+      "publishedAt": "2026-12-13T08:18:27.873Z",
+      "discordThreadReady": true
+    },
+    {
+      "id": "451cb25d89a36ab6",
+      "source": "youtube",
+      "title": "Creator Series | 4h of Daytona",
+      "summary": "The iRacing Creator Series features endurance and multiclass sim racing at Sebring International Raceway. Subscribe to this channel to catch the newest upcoming events, behind-the-scenes development info, and new features/content from iRaci",
+      "url": "https://www.youtube.com/watch?v=ihFzTFoJomQ",
+      "tags": [
+        "2027S1",
+        "Road",
+        "IMSA"
+      ],
+      "season": "2027 Season 1",
+      "publishedAt": "2026-12-12T11:41:35Z",
+      "discordThreadReady": true
+    },
+    {
+      "id": "4c9cb0e54ff7c38f",
+      "source": "youtube",
+      "title": "iRacing Career Mode // Touring Car Ladder",
+      "summary": "Career Mode is now available in the 2027 Season 1 Update, where all content within Career Mode is included in the subscription at no extra cost! Take a look at what the Touring Car ladder has to offer! Subscribe to this channel to catch the",
+      "url": "https://www.youtube.com/watch?v=Ktkhe4g3YiM",
+      "tags": [
+        "2027S1",
+        "Road",
+        "Patch"
+      ],
+      "season": "2027 Season 1",
+      "publishedAt": "2026-12-09T22:31:40Z",
+      "discordThreadReady": true
+    },
+    {
+      "id": "14db670700771952",
+      "source": "youtube",
+      "title": "NEW CONTENT // Circuit Paul Ricard",
+      "summary": "Opened in 1970, Circuit Paul Ricard has developed many of France’s most successful race drivers over its decades-long history. It has been one of the most frequent venues for the French Grand Prix during that time, first hosting it in 1971 ",
+      "url": "https://www.youtube.com/watch?v=nl7KSivmkVI",
+      "tags": [
+        "2027S1",
+        "Road"
+      ],
+      "season": "2027 Season 1",
+      "publishedAt": "2026-12-09T20:02:12Z",
+      "discordThreadReady": true
+    },
+    {
+      "id": "2c1b3b60a8b23d65",
+      "source": "youtube",
+      "title": "UPDATED CONTENT // Brands Hatch Circuit Refresh",
+      "summary": "Brands Hatch has received an extensive art overhaul and is now available with the 2027 Season 1 update! Challenging. Picturesque. Spectator-friendly. Those are the words most commonly associated with Brands Hatch, a former home of the Briti",
+      "url": "https://www.youtube.com/watch?v=317QiEp5fhQ",
+      "tags": [
+        "2027S1",
+        "Road",
+        "Patch"
+      ],
+      "season": "2027 Season 1",
+      "publishedAt": "2026-12-09T15:18:42Z",
+      "discordThreadReady": true
+    },
+    {
+      "id": "ce98c1cdb4354185",
+      "source": "youtube",
+      "title": "NEW FEATURE // Reverb",
+      "summary": "A new feature is now enabled at select tracks: reverb! Reverberation in real life is the sound reflected by the environment. It depends on environment geometry and materials. iRacing now allows for reverberating sounds in a number of areas ",
+      "url": "https://www.youtube.com/watch?v=uT4_6BHB5r8",
+      "tags": [
+        "2027S1",
+        "Road"
+      ],
+      "season": "2027 Season 1",
+      "publishedAt": "2026-12-08T15:05:53Z",
+      "discordThreadReady": true
+    },
+    {
+      "id": "d7aafc1fa7124892",
+      "source": "youtube",
+      "title": "NEW CONTENT // Winchester Speedway",
+      "summary": "Winchester Speedway will be arriving in the 2027 Season 1 Update! Known as the “World’s Fastest 1/2 Mile,” Indiana’s Winchester Speedway broke ground more than 100 years ago. It spent its first 35-plus years as a clay half-mile with banking",
+      "url": "https://www.youtube.com/watch?v=eS7Sv88Ls_M",
+      "tags": [
+        "2027S1",
+        "Road",
+        "Patch"
+      ],
+      "season": "2027 Season 1",
+      "publishedAt": "2026-12-07T22:20:18Z",
+      "discordThreadReady": true
+    },
+    {
+      "id": "c92fd3019ec45333",
+      "source": "youtube",
+      "title": "iRacing Career Mode // Short Track Ladder",
+      "summary": "Career Mode will be arriving in the 2027 Season 1 Update, where all content within Career Mode is included at no extra charge with membership! Take a look at what the Short Track ladder has to offer! Subscribe to this channel to catch the n",
+      "url": "https://www.youtube.com/watch?v=BhOOUCf9ufU",
+      "tags": [
+        "2027S1",
+        "Road",
+        "Patch"
+      ],
+      "season": "2027 Season 1",
+      "publishedAt": "2026-12-07T18:12:26Z",
+      "discordThreadReady": true
+    },
+    {
+      "id": "c4436c7995dff262",
+      "source": "youtube",
+      "title": "Lotus 79 Grand Prix Series | Fuji International Speedway",
+      "summary": "Featuring the 1978 Formula One World Championship-winning Lotus 79, iRacing's Classic Lotus Grand Prix Series runs on an international mix of iRacing's most popular and interesting road circuits. One of a handful of true landmark designs in",
+      "url": "https://www.youtube.com/watch?v=tLDLCBMTfRc",
+      "tags": [
+        "2027S1",
+        "Road",
+        "Formula"
+      ],
+      "season": "2027 Season 1",
+      "publishedAt": "2026-12-07T05:44:02Z",
+      "discordThreadReady": true
+    },
+    {
+      "id": "c84ba231e3bcf270",
+      "source": "youtube",
+      "title": "Creator Series | 4h of Sebring",
+      "summary": "The iRacing Creator Series features endurance and multiclass sim racing at Sebring International Raceway. Subscribe to this channel to catch the newest upcoming events, behind-the-scenes development info, and new features/content from iRaci",
+      "url": "https://www.youtube.com/watch?v=vX-nHLGUKSE",
+      "tags": [
+        "2027S1",
+        "Road"
+      ],
+      "season": "2027 Season 1",
+      "publishedAt": "2026-12-07T00:55:07Z",
+      "discordThreadReady": true
+    },
+    {
+      "id": "527202042db85099",
+      "source": "youtube",
+      "title": "Formula B - Super Formula Series | Round 12 | Suzuka International Racing Course",
+      "summary": "Super Formula is Japan's premier form of open-wheel racing, featuring the 540-horsepower Dallara SF23 equipped with an Overtake System to give drivers the chance to make moves all race long. Get behind the wheel of this uniquely agile open-",
+      "url": "https://www.youtube.com/watch?v=t90qbP6KJqs",
+      "tags": [
+        "2027S1",
+        "Road",
+        "Formula"
+      ],
+      "season": "2027 Season 1",
+      "publishedAt": "2026-12-06T11:22:08Z",
+      "discordThreadReady": true
+    }
+  ]
+}
