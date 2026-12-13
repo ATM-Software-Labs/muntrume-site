@@ -61,6 +61,10 @@
     "DISCORD_CH_TELEMETRY": "1302272941643272243",
     "DISCORD_CH_LIVERIES_SKINS": "1310645684059504640",
     "DISCORD_CH_BOT_SUPPORT": "1581462692743356499",
+    // Fixed VOICE channel names & controlled initial intro (dry-run by default, explicit channel IDs only, 0 D1)
+    "VOICE_CHANNELS": ["Paddock Lounge", "Training Room", "Race Room", "Pit Wall 1", "Pit Wall 2", "Pit Lane AFK"],
+    "DISCORD_INTRO_CHANNEL_IDS": "",
+    "DISCORD_INTRO_DRY_RUN": "1",
     // AutoSort config (channel IDs, not names). sources = where misplaced messages are detected; targets = destinations.
     "AUTOSORT": {
       "sources": ["1188239583478022167"],

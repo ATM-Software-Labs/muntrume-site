@@ -32,6 +32,7 @@ import { createInactivityWatcher, IDLE_ENV_KEYS, runOfflineDryRun as runIdleDryR
 import { createMemberEngagement, ENGAGE_ENV_KEYS, runOfflineDryRun as runEngageDryRun } from "../discord-bot/member-engagement.mjs";
 import { CHANNEL_ENV_KEYS } from "../discord-bot/channel-structure.mjs";
 import { AI_IRACING_ENV_KEYS } from "../discord-bot/iracing-feed.mjs";
+import { INTRO_ENV_KEYS } from "../workers/muntru-bot/voice-and-intro.mjs";
 
 const DISCORD_API = "https://discord.com/api/v10";
 const PERM_ADMINISTRATOR = 1n << 3n;
@@ -49,6 +50,7 @@ export const ENV_KEYS = {
     ...ENGAGE_ENV_KEYS,
     ...CHANNEL_ENV_KEYS,
     ...AI_IRACING_ENV_KEYS,
+    ...INTRO_ENV_KEYS,
   ],
 };
 const CATEGORY_ROLE_ENV = { GT3: "DISCORD_ROLE_GT3", GTP: "DISCORD_ROLE_GTP", Formula: "DISCORD_ROLE_FORMULA", Endurance: "DISCORD_ROLE_ENDURANCE", Comunidad: "DISCORD_ROLE_COMUNIDAD" };

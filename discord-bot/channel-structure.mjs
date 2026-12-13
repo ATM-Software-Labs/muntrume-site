@@ -12,6 +12,7 @@
 
 import path from "node:path";
 import { suppressLinkPreviews } from "./inactivity-watcher.mjs";
+import { VOICE_CHANNEL_NAMES } from "../workers/muntru-bot/voice-and-intro.mjs";
 
 const SNOWFLAKE_RE = /^\d{15,22}$/;
 
@@ -109,10 +110,11 @@ export function formatChannelGuide({ env = {}, lang = "es", origin = "https://mu
     const target = c.url ? c.url : site + c.path;
     return `• ${ref} **${en ? c.label.en : c.label.es}** — ${en ? c.purpose.en : c.purpose.es} (<${target}>)`;
   });
+  const voiceLine = (en ? "**Voice:** " : "**Voz:** ") + VOICE_CHANNEL_NAMES.join(" · ");
   const footer = en
     ? `Bot: <${bot}> · Commands: \`/quick\`, \`/health\`, \`/test\`, \`/help\``
     : `Bot: <${bot}> · Comandos: \`/rapido\`, \`/salud\`, \`/probar\`, \`/ayuda\``;
-  return suppressLinkPreviews([header, ...lines, footer].join("\n"));
+  return suppressLinkPreviews([header, ...lines, voiceLine, footer].join("\n"));
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/i, "$1"));
