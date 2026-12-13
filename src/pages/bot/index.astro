@@ -1,73 +1,345 @@
 ---
-import { ROUTES, withQuery } from "../../lib/site-links";
+import { ROUTES, EXTERNAL, withQuery } from "../../lib/site-links";
 import Layout from "../../layouts/Layout.astro";
-import "../../styles/legal.css";
-const updated = "2026-12-13";
 const appId = "1581452035994292278";
+const inviteUrl = EXTERNAL.botInvite;
+
+const features = [
+  {
+    num: "01",
+    titleKey: "bot.landing.f1Title",
+    title: "/consejo con radios reales",
+    descKey: "bot.landing.f1Desc",
+    desc: "Elige «Solo para mí» (efímero) o «Para todos» en el canal. Cortes reales de Fernando Alonso, Le Mans, Daytona y simracing con botones Siguiente corte, Contexto real y Copy that.",
+  },
+  {
+    num: "02",
+    titleKey: "bot.landing.f2Title",
+    title: "Minimalista y sin previews gigantes",
+    descKey: "bot.landing.f2Desc",
+    desc: "Todas las URLs van entre <...> con SUPPRESS_EMBEDS para mantener tus canales limpios, sobrios y sin tarjetas promocionales intrusivas.",
+  },
+  {
+    num: "03",
+    titleKey: "bot.landing.f3Title",
+    title: "Pruebas en DM y en el servidor",
+    descKey: "bot.landing.f3Desc",
+    desc: "Usa /probar, /estado, /rapido, /salud, /canales o escribe directamente hola, probar o rapido por mensaje privado.",
+  },
+  {
+    num: "04",
+    titleKey: "bot.landing.f4Title",
+    title: "100 % no destructivo · 0 D1",
+    descKey: "bot.landing.f4Desc",
+    desc: "Nunca borra ni edita mensajes originales ni toca archivos .sto. Opera con JSON estáticos públicos y memoria temporal, con cooldowns estrictos anti-spam.",
+  },
+];
+
+const channels = [
+  { en: "#pit-entry", es: "#entrada-boxes", desc: "Bienvenida, normas y roles", href: ROUTES.join },
+  { en: "#paddock-general", es: "#paddock-general", desc: "Charla general del equipo", href: ROUTES.discord },
+  { en: "#calendar-bop", es: "#calendario-bop", desc: "Calendario semanal, series y BoP", href: ROUTES.calendar },
+  { en: "#fixed-setups", es: "#setups-fixed", desc: "Setups base y notas de balance", href: ROUTES.setups },
+  { en: "#endurance-stints", es: "#resistencia-stints", desc: "Especiales, relevos y combustible", href: ROUTES.endurance },
+  { en: "#telemetry", es: "#telemetria", desc: "Análisis de vueltas y MMT Sync", href: ROUTES.telemetry },
+  { en: "#liveries-skins", es: "#disenos-skins", desc: "Pinturas, dorsales y Skins Studio", href: ROUTES.skins },
+  { en: "#resources-brand", es: "#recursos-marca", desc: "Guías, kit de marca y logos", href: ROUTES.recursos },
+  { en: "#bot-support", es: "#bot-soporte", desc: "Comandos de Muntru Bot y soporte", href: ROUTES.bot },
+];
 ---
 
 <Layout
-  title="Muntru Bot (bot.muntru.me) · Muntrume Motorsport"
-  description="Documentación oficial, endpoints, comandos DM/servidor y páginas legales de Muntru Bot (Discord App 1581452035994292278) en bot.muntru.me. 0 lecturas a D1."
+  title="Muntru Bot (bot.muntru.me) · Asistente de Discord para Simracing"
+  description="Añade Muntru Bot (App 1581452035994292278) a tu servidor de Discord: radios reales de Fernando Alonso y resistencia, mensajes minimalistas sin previews de enlace, DM + servidor y 0 lecturas a D1."
   canonical="https://muntru.me/bot/"
 >
-  <section class="legal-section">
-    <div class="r-wrap legal-wrap">
-      <p data-i18n="bot.page.kicker" class="r-kicker">Muntru Bot · Discord App {appId}</p>
-      <h1 data-i18n="bot.page.title" class="legal-h1">Muntru Bot y bot.muntru.me</h1>
-      <p data-i18n="bot.page.sub" class="legal-updated">Asistente oficial de Discord de Muntrume Motorsport: comandos en servidor y DM, 0 lecturas a D1 y modo 100 % no destructivo.</p>
-      <p class="legal-updated">Última actualización: {updated} · App ID: <code>{appId}</code></p>
+  <main class="mb-landing">
+    <!-- Hero -->
+    <section class="mb-hero">
+      <div class="mb-wrap mb-hero-grid">
+        <div class="mb-hero-copy mb-rise" style="--d:0ms">
+          <div class="mb-pill">
+            <span class="mb-dot" aria-hidden="true"></span>
+            <span data-i18n="bot.landing.badge">EN LÍNEA · 0 LECTURAS D1 · DM + SERVIDOR</span>
+          </div>
+          <h1 data-i18n="bot.landing.h1" class="mb-h1">El ingeniero de pista en tu servidor de Discord.</h1>
+          <p data-i18n="bot.landing.lead" class="mb-lead">
+            Muntru Bot (App {appId}) aporta radios reales de Fernando Alonso y resistencia, accesos rápidos sin vistas previas gigantes y asistencia en DM o canal — 100 % no destructivo y con 0 lecturas a D1.
+          </p>
+          <div class="mb-actions">
+            <a class="mb-btn mb-btn-primary" href={inviteUrl} target="_blank" rel="noopener noreferrer">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+              <span data-i18n="bot.landing.ctaInvite">Añadir a tu servidor</span>
+            </a>
+            <a class="mb-btn mb-btn-ghost" href="#comandos" data-i18n="bot.landing.ctaCommands">Ver comandos</a>
+          </div>
+          <p data-i18n="bot.landing.metaPerms" class="mb-meta">
+            Permisos mínimos · Sin permisos de administrador · Gratis para cualquier servidor
+          </p>
+          <div class="mb-legal-inline">
+            <a data-i18n="ft.l.botTerms" href={ROUTES.botTerms}>Términos Muntru Bot</a>
+            <span aria-hidden="true">·</span>
+            <a data-i18n="ft.l.botPrivacy" href={ROUTES.botPrivacy}>Privacidad Muntru Bot</a>
+            <span aria-hidden="true">·</span>
+            <a href="#endpoints"><code>bot.muntru.me</code></a>
+          </div>
+        </div>
 
-      <nav data-i18n-aria="p.ibifvj" class="legal-tabs" aria-label="Documentación Muntru Bot">
-        <a href={ROUTES.bot} aria-current="page">Muntru Bot</a>
-        <a data-i18n="ft.l.botTerms" href={ROUTES.botTerms}>Términos Muntru Bot</a>
-        <a data-i18n="ft.l.botPrivacy" href={ROUTES.botPrivacy}>Privacidad Muntru Bot</a>
-        <a href={ROUTES.discord}>Discord</a>
-        <a data-i18n="p.1ruz7nt" href={withQuery(ROUTES.contact, { to: "legal" })}>Contacto Legal</a>
-      </nav>
-
-      <div class="legal-prose">
-        <h2 id="endpoints" data-i18n="bot.page.endpointsH2">1. Rutas y endpoints de bot.muntru.me</h2>
-        <ul>
-          <li><code>GET https://bot.muntru.me/health</code> — Salud del servicio y metadatos (<code>0</code> lecturas a D1).</li>
-          <li><code>GET https://bot.muntru.me/status</code> · <code>/gateway/status</code> — Estado en vivo del Gateway, AutoSort, vigía de inactividad y seguimiento de miembros.</li>
-          <li><code>POST https://bot.muntru.me/interactions</code> — Endpoint de interacciones de Discord con verificación Ed25519.</li>
-          <li><code>GET https://bot.muntru.me/linked-roles</code> — Ruta de verificación de roles vinculados (flujo sin D1, enlazado con <a href={ROUTES.join}>/join/</a>).</li>
-          <li><code>GET https://bot.muntru.me/terms</code> · <code>/privacy</code> — Redirecciones directas a las páginas legales oficiales.</li>
-        </ul>
-
-        <h2 id="comandos" data-i18n="bot.page.commandsH2">2. Comandos y pruebas en DM o servidor</h2>
-        <p data-i18n="bot.page.commandsP">Puedes probar Muntru Bot en cualquier canal del servidor o por mensaje privado (DM) usando /probar, /estado, /rapido, /salud y /ayuda, o escribiendo directamente hola, probar, rapido o salud al bot.</p>
-        <ul>
-          <li><code>/probar</code> (<code>/test</code>) — Prueba rápida en DM o servidor con texto opcional y respuesta minimalista sin vistas previas gigantes.</li>
-          <li><code>/estado</code> (<code>/status</code>) · <code>/salud</code> (<code>/health</code>) — Estado del bot, modo local/IA, idioma y enlaces a <code>bot.muntru.me</code>.</li>
-          <li><code>/rapido</code> (<code>/quick</code>) — Enlaces directos sin <em>preview</em> a <a href={ROUTES.setups}>Setups</a>, <a href={ROUTES.calendar}>Calendario</a>, <a href={ROUTES.endurance}>Endurance</a>, <a href={ROUTES.skins}>Skins</a> y <a href={ROUTES.recursos}>Recursos</a>.</li>
-          <li><code>/alta</code>, <code>/semana</code>, <code>/setup</code>, <code>/combustible</code>, <code>/hora</code>, <code>/agenda</code>, <code>/ayuda</code> — Asistente completo de carrera en ES / EN.</li>
-        </ul>
-
-        <h2 id="legal" data-i18n="bot.page.legalH2">3. Condiciones del Servicio y Privacidad</h2>
-        <p data-i18n="bot.page.legalP">URLs oficiales para la ficha de Discord de Muntru Bot (App ID {appId}):</p>
-        <ul>
-          <li><strong>Terms of Service URL:</strong> <a href={ROUTES.botTerms}>https://muntru.me/bot/terms/</a> (y <a href={ROUTES.terms}>https://muntru.me/terms/</a>)</li>
-          <li><strong>Privacy Policy URL:</strong> <a href={ROUTES.botPrivacy}>https://muntru.me/bot/privacy/</a> (y <a href={ROUTES.privacy}>https://muntru.me/privacy/</a>)</li>
-          <li><strong>Interactions Endpoint URL:</strong> <code>https://bot.muntru.me/interactions</code></li>
-          <li><strong>Linked Roles Verification URL:</strong> <code>https://bot.muntru.me/linked-roles</code></li>
-        </ul>
-
-        <h2 id="canales" data-i18n="bot.page.channelsH2">4. Estructura recomendada de canales (ES / EN)</h2>
-        <p data-i18n="bot.page.channelsP">Guía limpia de canales del servidor (disponible también en Discord con /canales o /channels, sin vistas previas gigantes):</p>
-        <ul>
-          <li><code>#pit-entry</code> / <code>#entrada-boxes</code> — Bienvenida, normas y roles (<a href={ROUTES.join}>/join/</a>)</li>
-          <li><code>#paddock-general</code> — Charla general del equipo (<a href={ROUTES.discord}>/discord/</a>)</li>
-          <li><code>#calendar-bop</code> / <code>#calendario-bop</code> — Calendario semanal, series y BoP (<a href={ROUTES.calendar}>/calendar/</a> · <a href={ROUTES.bop}>/bop/</a>)</li>
-          <li><code>#fixed-setups</code> / <code>#setups-fixed</code> — Setups base y balance (<a href={ROUTES.setups}>/setups/</a>)</li>
-          <li><code>#endurance-stints</code> / <code>#resistencia-stints</code> — Especiales, relevos y combustible (<a href={ROUTES.endurance}>/endurance/</a>)</li>
-          <li><code>#telemetry</code> / <code>#telemetria</code> — Análisis de vueltas y MMT Sync (<a href={ROUTES.telemetry}>/telemetry/</a>)</li>
-          <li><code>#liveries-skins</code> / <code>#disenos-skins</code> — Pinturas, dorsales y Skins Studio (<a href={ROUTES.skins}>/skins/</a>)</li>
-          <li><code>#resources-brand</code> / <code>#recursos-marca</code> — Guías, kit de marca y logos (<a href={ROUTES.recursos}>/recursos/</a> · <a href={ROUTES.paddockMarca}>/paddock/marca/</a>)</li>
-          <li><code>#bot-support</code> / <code>#bot-soporte</code> — Comandos de Muntru Bot y soporte (<a href={ROUTES.bot}>/bot/</a>)</li>
-        </ul>
+        <!-- Interactive /consejo preview card -->
+        <aside class="mb-demo mb-rise" style="--d:90ms" aria-label="Vista previa interactiva de /consejo">
+          <div class="mb-demo-head">
+            <span data-i18n="bot.landing.previewKicker" class="mb-demo-kicker">VISTA PREVIA INTERACTIVA · /consejo</span>
+            <button type="button" class="mb-vis-toggle" id="mbVisToggle" data-vis="private">Solo para mí · flags: 68</button>
+          </div>
+          <div class="mb-discord-msg">
+            <div class="mb-msg-top">
+              <span class="mb-bot-name">Muntru Bot</span>
+              <span class="mb-bot-tag">APP</span>
+              <span class="mb-msg-meta" id="mbVisNote">Solo visible para ti</span>
+            </div>
+            <p class="mb-msg-cat" id="mbClipCat">📻 <strong>Alonso &amp; Estrategia</strong> · Fernando Alonso (24h Le Mans 2018)</p>
+            <blockquote class="mb-msg-quote" id="mbClipQuote">
+              «En la noche no ganas por una vuelta heroica: ganas encadenando treinta vueltas limpias sin perder ritmo en tráfico.»
+            </blockquote>
+            <p class="mb-msg-ctx" id="mbClipCtx" hidden></p>
+            <p class="mb-msg-copy" id="mbClipCopy" hidden>✓ <em>Copy that — box libre.</em></p>
+            <div class="mb-msg-btns">
+              <button type="button" class="mb-dc-btn mb-dc-primary" id="mbBtnNext">Siguiente corte</button>
+              <button type="button" class="mb-dc-btn mb-dc-sec" id="mbBtnCtx">Contexto real</button>
+              <button type="button" class="mb-dc-btn mb-dc-ok" id="mbBtnCopy">Copy that</button>
+            </div>
+          </div>
+          <p data-i18n="bot.landing.previewHint" class="mb-demo-foot">Prueba los botones igual que en Discord (100 % en local, 0 D1).</p>
+        </aside>
       </div>
-    </div>
-  </section>
+    </section>
+
+    <!-- Features -->
+    <section class="mb-section">
+      <div class="mb-wrap">
+        <div class="mb-feat-grid">
+          {features.map((f, i) => (
+            <article class="mb-card mb-rise" style={`--d:${(i + 1) * 55}ms`}>
+              <span class="mb-card-num">{f.num}</span>
+              <h2 class="mb-card-h2" data-i18n={f.titleKey}>{f.title}</h2>
+              <p class="mb-card-p" data-i18n={f.descKey}>{f.desc}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Commands & Channel Structure -->
+    <section class="mb-section mb-section-alt" id="comandos">
+      <div class="mb-wrap mb-two-col">
+        <div class="mb-panel mb-rise" style="--d:40ms">
+          <p class="mb-kicker">DM + SERVIDOR · ES / EN</p>
+          <h2 class="mb-h2" data-i18n="bot.page.commandsH2">2. Comandos y pruebas en DM o servidor</h2>
+          <p class="mb-p" data-i18n="bot.page.commandsP">
+            Puedes probar Muntru Bot en cualquier canal del servidor o por mensaje privado (DM) usando /probar, /estado, /rapido, /salud y /ayuda, o escribiendo directamente hola, probar, rapido o salud al bot.
+          </p>
+          <ul class="mb-list">
+            <li><code>/consejo</code> (<code>/tip</code>) — Radios reales (Alonso, Resistencia, Tráfico, Simracing) con selector privado/público y botones interactivos.</li>
+            <li><code>/probar</code> (<code>/test</code>) — Prueba instantánea en DM o servidor sin vistas previas gigantes.</li>
+            <li><code>/rapido</code> (<code>/quick</code>) — Enlaces limpios <code>&lt;url&gt;</code> a Setups, Calendario, Endurance, Skins, Recursos y Bot.</li>
+            <li><code>/estado</code> · <code>/salud</code> — Salud y estado de <code>bot.muntru.me</code> (0 D1).</li>
+            <li><code>/canales</code> (<code>/channels</code>) — Guía estructurada de los canales del servidor.</li>
+            <li><code>/semana</code>, <code>/setup</code>, <code>/combustible</code>, <code>/hora</code>, <code>/agenda</code>, <code>/alta</code>, <code>/ayuda</code>.</li>
+          </ul>
+        </div>
+
+        <div class="mb-panel mb-rise" style="--d:100ms" id="canales">
+          <p class="mb-kicker">ESTRUCTURA RECOMENDADA</p>
+          <h2 class="mb-h2" data-i18n="bot.page.channelsH2">4. Estructura recomendada de canales (ES / EN)</h2>
+          <p class="mb-p" data-i18n="bot.page.channelsP">
+            Guía limpia de canales del servidor (disponible también en Discord con /canales o /channels, sin vistas previas gigantes):
+          </p>
+          <ul class="mb-ch-list">
+            {channels.map((ch) => (
+              <li>
+                <a href={ch.href} class="mb-ch-row">
+                  <code>{ch.en}</code>
+                  <span class="mb-ch-desc">{ch.desc}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Endpoints & Legal -->
+    <section class="mb-section" id="endpoints">
+      <div class="mb-wrap mb-two-col">
+        <div class="mb-panel">
+          <p class="mb-kicker">CLOUDFLARE WORKER · 0 D1</p>
+          <h2 class="mb-h2" data-i18n="bot.page.endpointsH2">1. Rutas y endpoints de bot.muntru.me</h2>
+          <ul class="mb-list">
+            <li><code>GET https://bot.muntru.me/</code> — Esta landing pública (HTML) o estado JSON para clientes API.</li>
+            <li><code>GET https://bot.muntru.me/health</code> — Salud del servicio y metadatos (<code>d1Reads: 0</code>).</li>
+            <li><code>GET https://bot.muntru.me/status</code> · <code>/gateway/status</code> — Estado en vivo del Gateway, AutoSort e inactividad.</li>
+            <li><code>POST https://bot.muntru.me/interactions</code> — Interacciones de Discord con firma Ed25519.</li>
+            <li><code>GET https://bot.muntru.me/linked-roles</code> — Verificación de roles vinculados sin D1 (<a href={ROUTES.join}>/join/</a>).</li>
+          </ul>
+        </div>
+
+        <div class="mb-panel">
+          <p class="mb-kicker">APP ID {appId}</p>
+          <h2 class="mb-h2" data-i18n="bot.page.legalH2">3. Condiciones del Servicio y Privacidad</h2>
+          <p class="mb-p" data-i18n="bot.page.legalP">URLs oficiales para la ficha de Discord de Muntru Bot (App ID {appId}):</p>
+          <ul class="mb-list">
+            <li><strong>Terms of Service:</strong> <a href={ROUTES.botTerms}>muntru.me/bot/terms/</a> (<a href={ROUTES.terms}>/terms/</a>)</li>
+            <li><strong>Privacy Policy:</strong> <a href={ROUTES.botPrivacy}>muntru.me/bot/privacy/</a> (<a href={ROUTES.privacy}>/privacy/</a>)</li>
+            <li><strong>Contacto legal:</strong> <a href={withQuery(ROUTES.contact, { to: "legal" })}>/contact/?to=legal</a> · <a href="mailto:legal@muntru.me">legal@muntru.me</a></li>
+          </ul>
+          <div style="margin-top:18px;">
+            <a class="mb-btn mb-btn-primary" href={inviteUrl} target="_blank" rel="noopener noreferrer">
+              <span data-i18n="bot.landing.ctaInvite">Añadir a tu servidor</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <style>
+    .mb-landing { color: var(--r-ink, #f4f7f6); background: var(--r-bg, #07090b); }
+    .mb-wrap { max-width: 1140px; margin: 0 auto; padding: 0 20px; }
+    .mb-hero { padding: 72px 0 56px; border-bottom: 1px solid rgba(255,255,255,.08); }
+    .mb-hero-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .95fr); gap: 36px; align-items: center; }
+    .mb-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(0,229,160,.28); background: rgba(0,229,160,.08); color: #6ee7b7; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 18px; }
+    .mb-dot { width: 7px; height: 7px; border-radius: 50%; background: #00e5a0; animation: mbPulse 2.4s ease-in-out infinite; }
+    .mb-h1 { font-size: clamp(2rem, 4.1vw, 3.25rem); line-height: 1.06; letter-spacing: -.03em; font-weight: 800; margin: 0 0 18px; color: #fff; }
+    .mb-lead { font-size: 1.04rem; line-height: 1.6; color: #b7c4c0; margin: 0 0 26px; max-width: 56ch; }
+    .mb-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+    .mb-btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 10px; font-weight: 700; font-size: .95rem; text-decoration: none; transition: transform .18s ease, opacity .18s ease; will-change: transform; }
+    .mb-btn:hover { transform: translateY(-2px); }
+    .mb-btn-primary { background: #00e5a0; color: #05130f; }
+    .mb-btn-ghost { border: 1px solid rgba(255,255,255,.16); color: #eaf1ef; background: rgba(255,255,255,.03); }
+    .mb-meta { font-size: .82rem; color: #8c9c97; margin: 0 0 14px; }
+    .mb-legal-inline { display: flex; flex-wrap: wrap; gap: 8px; font-size: .82rem; color: #8c9c97; }
+    .mb-legal-inline a { color: #a7f3d0; text-decoration: none; }
+    .mb-legal-inline a:hover { text-decoration: underline; }
+
+    .mb-demo { border-radius: 16px; border: 1px solid rgba(255,255,255,.11); background: #0d1216; padding: 18px; }
+    .mb-demo-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .mb-demo-kicker { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #8c9c97; font-weight: 700; }
+    .mb-vis-toggle { border: 1px solid rgba(0,229,160,.3); background: rgba(0,229,160,.08); color: #6ee7b7; border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 700; cursor: pointer; transition: transform .16s ease, opacity .16s ease; }
+    .mb-vis-toggle:hover { transform: translateY(-1px); }
+    .mb-discord-msg { border-radius: 12px; background: #141a20; border: 1px solid rgba(255,255,255,.07); padding: 16px; }
+    .mb-msg-top { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: .85rem; }
+    .mb-bot-name { font-weight: 700; color: #fff; }
+    .mb-bot-tag { font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 4px; background: #5865f2; color: #fff; letter-spacing: .04em; }
+    .mb-msg-meta { margin-left: auto; font-size: 11px; color: #8c9c97; }
+    .mb-msg-cat { margin: 0 0 8px; font-size: .88rem; color: #dbe6e2; }
+    .mb-msg-quote { margin: 0 0 10px; padding: 8px 12px; border-left: 3px solid #00e5a0; background: rgba(0,229,160,.05); color: #eef5f2; font-size: .92rem; line-height: 1.5; border-radius: 0 8px 8px 0; }
+    .mb-msg-ctx { margin: 0 0 10px; font-size: .84rem; line-height: 1.5; color: #b7c4c0; }
+    .mb-msg-copy { margin: 0 0 10px; font-size: .82rem; color: #6ee7b7; }
+    .mb-msg-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .mb-dc-btn { border: 0; border-radius: 6px; padding: 7px 12px; font-size: .8rem; font-weight: 700; cursor: pointer; transition: transform .15s ease, opacity .15s ease; }
+    .mb-dc-btn:hover:not(:disabled) { transform: translateY(-1px); opacity: .94; }
+    .mb-dc-btn:disabled { opacity: .45; cursor: default; }
+    .mb-dc-primary { background: #5865f2; color: #fff; }
+    .mb-dc-sec { background: #2b323b; color: #eaf1ef; }
+    .mb-dc-ok { background: #1e7f5a; color: #fff; }
+    .mb-demo-foot { margin: 10px 0 0; font-size: .78rem; color: #8c9c97; }
+
+    .mb-section { padding: 52px 0; }
+    .mb-section-alt { background: rgba(255,255,255,.018); border-top: 1px solid rgba(255,255,255,.06); border-bottom: 1px solid rgba(255,255,255,.06); }
+    .mb-feat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .mb-card { border-radius: 14px; border: 1px solid rgba(255,255,255,.09); background: #0c1115; padding: 20px; transition: transform .2s ease; }
+    .mb-card:hover { transform: translateY(-3px); }
+    .mb-card-num { display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #00e5a0; margin-bottom: 10px; }
+    .mb-card-h2 { font-size: 1.02rem; font-weight: 700; color: #fff; margin: 0 0 8px; }
+    .mb-card-p { font-size: .88rem; line-height: 1.55; color: #a7b6b2; margin: 0; }
+
+    .mb-two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+    .mb-panel { border-radius: 14px; border: 1px solid rgba(255,255,255,.09); background: #0c1115; padding: 24px; }
+    .mb-kicker { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #00e5a0; margin: 0 0 8px; }
+    .mb-h2 { font-size: 1.25rem; font-weight: 800; color: #fff; margin: 0 0 10px; letter-spacing: -.015em; }
+    .mb-p { font-size: .9rem; line-height: 1.55; color: #a7b6b2; margin: 0 0 14px; }
+    .mb-list { margin: 0; padding-left: 18px; display: grid; gap: 8px; font-size: .88rem; line-height: 1.5; color: #c7d3cf; }
+    .mb-list a { color: #6ee7b7; text-decoration: none; }
+    .mb-list a:hover { text-decoration: underline; }
+    .mb-ch-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+    .mb-ch-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.06); background: rgba(255,255,255,.02); text-decoration: none; transition: transform .16s ease, opacity .16s ease; }
+    .mb-ch-row:hover { transform: translateX(3px); }
+    .mb-ch-row code { color: #6ee7b7; font-size: .82rem; white-space: nowrap; }
+    .mb-ch-desc { font-size: .82rem; color: #a7b6b2; text-align: right; }
+
+    .mb-rise { opacity: 0; transform: translateY(12px); animation: mbRise .52s cubic-bezier(.22,1,.36,1) forwards; animation-delay: var(--d, 0ms); }
+    @keyframes mbRise { to { opacity: 1; transform: translateY(0); } }
+    @keyframes mbPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.86); } }
+
+    @media (max-width: 960px) {
+      .mb-hero-grid, .mb-two-col { grid-template-columns: 1fr; }
+      .mb-feat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .mb-feat-grid { grid-template-columns: 1fr; }
+      .mb-hero { padding: 48px 0 36px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .mb-rise, .mb-dot { animation: none !important; opacity: 1 !important; transform: none !important; }
+      .mb-btn, .mb-card, .mb-ch-row, .mb-dc-btn, .mb-vis-toggle { transition: none !important; }
+      .mb-btn:hover, .mb-card:hover, .mb-ch-row:hover, .mb-dc-btn:hover, .mb-vis-toggle:hover { transform: none !important; }
+    }
+  </style>
+
+  <script is:inline>
+    (function () {
+      var clips = [
+        {
+          cat: "Alonso & Estrategia",
+          who: "Fernando Alonso (24h Le Mans 2018)",
+          quote: "«En la noche no ganas por una vuelta heroica: ganas encadenando treinta vueltas limpias sin perder ritmo en tráfico.»",
+          ctx: "Contexto real: en su cuádruple relevo nocturno de Le Mans 2018, Alonso recortó más de dos minutos al líder gestionando tráfico GT sin arriesgar un toque."
+        },
+        {
+          cat: "Alonso & Estrategia",
+          who: "Fernando Alonso (Imola 2005)",
+          quote: "«Cierra el interior solo donde realmente se puede adelantar; en el resto del circuito prioriza la salida limpia.»",
+          ctx: "Contexto real: en las últimas 12 vueltas de Imola 2005, defendió las frenadas clave sin sobrecalentar los neumáticos traseros."
+        },
+        {
+          cat: "Resistencia & GT",
+          who: "Ingeniero de Resistencia (24h Spa / Le Mans)",
+          quote: "«No se ganan 24 horas en la primera hora, pero se pierden en la primera curva. Lleva el coche entero al relevo nocturno.»",
+          ctx: "Contexto real: una reparación de 3 minutos en boxes borra más de 100 vueltas rodando 0,3 s más rápido."
+        },
+        {
+          cat: "Simracing",
+          who: "Ingeniero de Simracing (Ritmo vs. Hotlap)",
+          quote: "«Veinte vueltas en una ventana de 0,2 s ganan más carreras que una vuelta récord seguida de un off-track.»",
+          ctx: "Contexto real: rodar al 98 % con trazadas repetibles protege presiones, SR e iRating de forma constante."
+        }
+      ];
+      var idx = 0, showCtx = false, copied = false, isPrivate = true;
+      var elCat = document.getElementById("mbClipCat");
+      var elQuote = document.getElementById("mbClipQuote");
+      var elCtx = document.getElementById("mbClipCtx");
+      var elCopy = document.getElementById("mbClipCopy");
+      var elVisBtn = document.getElementById("mbVisToggle");
+      var elVisNote = document.getElementById("mbVisNote");
+      var btnNext = document.getElementById("mbBtnNext");
+      var btnCtx = document.getElementById("mbBtnCtx");
+      var btnCopy = document.getElementById("mbBtnCopy");
+
+      function render() {
+        var c = clips[idx];
+        if (elCat) elCat.innerHTML = "📻 <strong>" + c.cat + "</strong> · " + c.who;
+        if (elQuote) elQuote.textContent = c.quote;
+        if (elCtx) { elCtx.textContent = c.ctx; elCtx.hidden = !showCtx; }
+        if (elCopy) elCopy.hidden = !copied;
+        if (btnCtx) btnCtx.textContent = showCtx ? "Ocultar contexto" : "Contexto real";
+        if (btnCopy) btnCopy.disabled = copied;
+        if (elVisBtn) elVisBtn.textContent = isPrivate ? "Solo para mí · flags: 68" : "Para todos · flags: 4";
+        if (elVisNote) elVisNote.textContent = isPrivate ? "Solo visible para ti" : "Visible en el canal";
+      }
+      if (btnNext) btnNext.addEventListener("click", function () { idx = (idx + 1) % clips.length; showCtx = false; copied = false; render(); });
+      if (btnCtx) btnCtx.addEventListener("click", function () { showCtx = !showCtx; render(); });
+      if (btnCopy) btnCopy.addEventListener("click", function () { copied = true; render(); });
+      if (elVisBtn) elVisBtn.addEventListener("click", function () { isPrivate = !isPrivate; render(); });
+    })();
+  </script>
 </Layout>

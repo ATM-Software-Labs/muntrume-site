@@ -54,12 +54,33 @@ export default {
     const url = new URL(request.url);
     const origin = String(env.PUBLIC_SITE_ORIGIN || "https://muntru.me").replace(/\/+$/, "");
     const botUrl = String(env.BOT_PUBLIC_URL || env.PUBLIC_BOT_ORIGIN || "https://bot.muntru.me").replace(/\/+$/, "");
+    if (url.pathname === "/") {
+      const accept = String(request.headers.get("Accept") || "");
+      if (accept.includes("text/html")) {
+        try {
+          const upstream = await fetch(origin + "/bot/", { headers: { "User-Agent": "MuntruBot-LandingProxy/1.0" } });
+          if (upstream.ok) {
+            const html = await upstream.text();
+            return new Response(html, {
+              status: 200,
+              headers: {
+                "Content-Type": "text/html; charset=utf-8",
+                "Cache-Control": "public, max-age=300",
+                "X-Content-Type-Options": "nosniff",
+              },
+            });
+          }
+        } catch {}
+        return Response.redirect(origin + "/bot/", 302);
+      }
+    }
     if (url.pathname === "/" || url.pathname === "/health") {
       return json({
         ok: true,
         name: "Muntru Bot",
         appId: env.DISCORD_APPLICATION_ID || "1581452035994292278",
         url: botUrl,
+        inviteUrl: "https://discord.com/oauth2/authorize?client_id=" + (env.DISCORD_APPLICATION_ID || "1581452035994292278") + "&permissions=274878286912&scope=bot%20applications.commands",
         interactions: botUrl + "/interactions",
         status: botUrl + "/status",
         gatewayStatus: botUrl + "/gateway/status",

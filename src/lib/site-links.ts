@@ -92,6 +92,7 @@ export const EXTERNAL = {
   ai: "https://ai.muntru.me/",
   api: "https://api.muntru.me/",
   bot: "https://bot.muntru.me/",
+  botInvite: "https://discord.com/oauth2/authorize?client_id=1581452035994292278&permissions=274878286912&scope=bot%20applications.commands",
   docs: "https://docs.muntru.me/",
   skinsStudio: "https://skins.muntru.me/",
   support: "https://support.muntru.me/",
