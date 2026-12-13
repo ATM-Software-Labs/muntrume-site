@@ -86,24 +86,24 @@ export function buildLangGuidePayload(lang = "es", { origin = "https://muntru.me
   const bot = String(botUrl || "https://bot.muntru.me").replace(/\/+$/, "");
   const content = lang === "en"
     ? [
-        "**Muntru Bot Quick Guide (EN)** — works in server & DM",
-        "• `/tip` — Real race radio (Fernando Alonso, Endurance, Traffic, Simracing) with `Only for me` / `For everyone`",
-        "• `/ask-ai` — Simracing strategy & setup Q&A via Muntrume AI (<https://ai.muntru.me>)",
-        "• `/iracing` — Live iRacing server status, patches & X.com updates (<https://status.iracing.com>)",
-        `• \`/setups\` & \`/setup\` — Setup Vault (<${site}/setups/> · <${site}/garage/>)`,
-        `• \`/channels\` — Clean text channels & voice rooms (Paddock Lounge, Training Room, Race Room, Pit Wall 1/2, Pit Lane AFK)`,
-        `• \`/quick\`, \`/status\`, \`/health\`, \`/test\`, \`/help\` — Minimalist no-preview links`,
-        `Web & links: <${bot}> · <${site}/calendar/> · <${site}/endurance/> · <https://skins.muntru.me> · <${site}/recursos/>`,
+        "**Muntru Bot Quick Guide (EN)** — no tech skills needed, works in server & DM",
+        "Just type `/` in any channel or send me a private message like talking to a teammate:",
+        "• `/tip` — Real race radio (Fernando Alonso, Endurance, Traffic, Simracing), private or public",
+        "• `/ask-ai` — Ask anything about setups, fuel or strategy with Muntrume AI (<https://ai.muntru.me>)",
+        "• `/iracing` — Live iRacing server status, patches & news (<https://status.iracing.com>)",
+        `• \`/setups\` & \`/weekly-setups\` — Your car's exact road tracks this week (<${site}/setups/>)`,
+        "• **Voice rooms:** `Paddock Lounge` (chat) · `Training Room` (practice) · `Race Room` (races) · `Pit Wall 1` & `Pit Wall 2` (endurance squads) · `Pit Lane AFK`",
+        `Useful links: <${bot}> · <${site}/calendar/> · <${site}/endurance/> · <https://skins.muntru.me> · <${site}/recursos/>`,
       ].join("\n")
     : [
-        "**Guía rápida de Muntru Bot (ES)** — funciona en servidor y DM",
-        "• `/consejo` — Radios reales (Fernando Alonso, Resistencia, Tráfico, Simracing) en modo `Solo para mí` o `Para todos`",
-        "• `/preguntar` — Consultas técnicas y estrategia con Muntrume AI (<https://ai.muntru.me>)",
-        "• `/iracing` — Estado en vivo de servidores iRacing, parches y novedades X.com (<https://status.iracing.com>)",
-        `• \`/setups\` y \`/setup\` — Bóveda de reglajes (<${site}/setups/> · <${site}/garage/>)`,
-        "• `/canales` — Mapa de canales de texto y salas de voz (Paddock Lounge, Training Room, Race Room, Pit Wall 1/2, Pit Lane AFK)",
-        "• `/rapido`, `/estado`, `/salud`, `/probar`, `/ayuda` — Accesos minimalistas sin vistas previas",
-        `Web y enlaces: <${bot}> · <${site}/calendar/> · <${site}/endurance/> · <https://skins.muntru.me> · <${site}/recursos/>`,
+        "**Guía rápida de Muntru Bot (ES)** — pensado para todo el mundo, en servidor y por DM",
+        "No hace falta saber de comandos: escribe `/` en cualquier canal o mándame un mensaje privado como a un compañero más:",
+        "• `/consejo` — Radios reales (Fernando Alonso, Resistencia, Tráfico, Simracing) solo para ti o para el canal",
+        "• `/preguntar` — Pregunta cualquier duda de setups, combustible o estrategia a Muntrume AI (<https://ai.muntru.me>)",
+        "• `/iracing` — Estado en vivo de los servidores de iRacing y novedades (<https://status.iracing.com>)",
+        `• \`/setups\` y \`/setups-semana\` — Los circuitos road exactos de tu coche esta semana (<${site}/setups/>)`,
+        "• **Salas de voz:** `Paddock Lounge` (charla) · `Training Room` (entreno) · `Race Room` (carrera) · `Pit Wall 1` y `Pit Wall 2` (equipos de resistencia) · `Pit Lane AFK`",
+        `Enlaces útiles: <${bot}> · <${site}/calendar/> · <${site}/endurance/> · <https://skins.muntru.me> · <${site}/recursos/>`,
       ].join("\n");
   return { content, flags: 68, allowed_mentions: { parse: [] } }; // 64 (ephemeral) | 4 (SUPPRESS_EMBEDS)
 }

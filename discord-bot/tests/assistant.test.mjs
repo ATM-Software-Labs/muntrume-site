@@ -186,7 +186,7 @@ test("/setups-semana: setups of the driver's car on this week's tracks", async (
   const { payload } = await run(a, cmd("setups-semana"));
   const txt = textOf(payload);
   assert.match(txt, /spa-francorchamps/);
-  assert.match(txt, /monza/);
+  assert.doesNotMatch(txt, /monza/);
   const gtp = await run(a, cmd("setups-semana", [{ name: "coche", value: "porsche-963-gtp" }]));
   assert.match(textOf(gtp.payload), /porsche-963-gtp\/monza/);
 });

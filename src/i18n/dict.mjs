@@ -2608,6 +2608,8 @@ export const dict = {
   "ft.l.bot": { es: "Muntru Bot (bot.muntru.me)", en: "Muntru Bot (bot.muntru.me)" },
   "ft.l.botTerms": { es: "Términos Muntru Bot", en: "Muntru Bot Terms" },
   "ft.l.botPrivacy": { es: "Privacidad Muntru Bot", en: "Muntru Bot Privacy" },
+  "ft.l.cars": { es: "Coches Road", en: "Road Cars" },
+  "ft.l.circuits": { es: "Circuitos Road", en: "Road Circuits" },
   "bot.legal.tocTerms": { es: "Muntru Bot (Discord · bot.muntru.me)", en: "Muntru Bot (Discord · bot.muntru.me)" },
   "bot.legal.termsH2": { es: "6. Muntru Bot (Discord · bot.muntru.me)", en: "6. Muntru Bot (Discord · bot.muntru.me)" },
   "bot.legal.termsP1": { es: "Muntru Bot (App ID 1581452035994292278, endpoint bot.muntru.me) es el asistente oficial de Discord de Muntrume Motorsport. Funciona en modo 100 % no destructivo: nunca borra ni edita mensajes originales de los usuarios, ni modifica archivos .sto locales.", en: "Muntru Bot (App ID 1581452035994292278, endpoint bot.muntru.me) is the official Discord assistant of Muntrume Motorsport. It operates in 100% non-destructive mode: it never deletes or edits users' original messages, nor modifies local .sto files." },

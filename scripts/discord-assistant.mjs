@@ -21,6 +21,7 @@ import { detectMessageLang, suppressLinkPreviews } from "../discord-bot/inactivi
 import { formatChannelGuide } from "../discord-bot/channel-structure.mjs";
 import { RADIO_CATEGORIES, RADIO_VISIBILITY, buildRadioTipPayload, handleRadioTipComponent, normalizeRadioCategory, getCategoryPool } from "../discord-bot/radio-tips.mjs";
 import { askMuntrumeAi, createIracingFeed } from "../discord-bot/iracing-feed.mjs";
+import { buildWeeklySetupsReply } from "../discord-bot/weekly-setups.mjs";
 export * from "./assistant/core.mjs";
 export { loadSiteLinks, createFileStore, loadKnowledge, createSiteData, fileDisk } from "./assistant/node-io.mjs";
 
@@ -347,10 +348,16 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
       if (!carQ) return embed(c, ASSISTANT_NAME, c.hello + " " + c.t("setupNeedCar") + "\n" + abs(R.setups));
       const car = findCar(s.data.items, carQ);
       if (!car) return embed(c, ASSISTANT_NAME, c.hello + " " + c.t("setupNone") + "\n" + abs(R.setups));
-      const tracks = [...new Set(weekView(data.schedule, now(), null, null).rows.map((r) => r.trackName))];
-      const hits = s.data.items.filter((i) => i.carSlug === car.slug && tracks.some((t) => sameTrack(t, i.track)));
-      const body = hits.length ? hits.slice(0, 10).map((i) => "• [" + i.track + "](" + abs(i.url) + ")").join("\n") : c.t("weeklySetupsNone", { car: car.name }) + "\n" + abs(R.setups);
-      return embed(c, c.t("weeklySetupsTitle", { car: car.name }), c.hello + "\n\n" + body + staleNote(c, s.stale || data.stale));
+      return buildWeeklySetupsReply({
+        schedule: data.schedule,
+        setupItems: s.data.items,
+        car,
+        nowMs: now(),
+        lang: c.lang,
+        origin,
+        sameTrackFn: sameTrack,
+        stale: Boolean(s.stale || data.stale),
+      });
     });
   }
 
