@@ -1,0 +1,505 @@
+{
+  "schemaVersion": 1,
+  "d1Reads": 0,
+  "generatedAt": "2026-12-14T20:46:00.498Z",
+  "layers": {
+    "webBop": [
+      "src/pages/bop.astro",
+      "src/pages/bop/[category].astro",
+      "src/components/BopTableSection.astro",
+      "src/lib/bop-catalog.ts",
+      "src/lib/bop-hydrate.ts",
+      "src/lib/bop-scoring.ts",
+      "src/styles/bop-minimal.css"
+    ],
+    "muntruBotWorker": [
+      "workers/muntru-bot/ai-feedback-loop.mjs",
+      "workers/muntru-bot/archive-organizer.mjs",
+      "workers/muntru-bot/auth.mjs",
+      "workers/muntru-bot/autosort.mjs",
+      "workers/muntru-bot/bop-laps.mjs",
+      "workers/muntru-bot/build.mjs",
+      "workers/muntru-bot/channel-policy.mjs",
+      "workers/muntru-bot/classify.mjs",
+      "workers/muntru-bot/commands.mjs",
+      "workers/muntru-bot/daily-digest.mjs",
+      "workers/muntru-bot/event-conditions.mjs",
+      "workers/muntru-bot/gateway.mjs",
+      "workers/muntru-bot/general-cleanup-and-archive.mjs",
+      "workers/muntru-bot/index.mjs",
+      "workers/muntru-bot/landing.mjs",
+      "workers/muntru-bot/muntru-bot.wrangler.jsonc",
+      "workers/muntru-bot/node-io.worker.mjs",
+      "workers/muntru-bot/progressive-access.mjs",
+      "workers/muntru-bot/radar-sources.mjs",
+      "workers/muntru-bot/radar.mjs",
+      "workers/muntru-bot/register.mjs",
+      "workers/muntru-bot/roles-manager.mjs",
+      "workers/muntru-bot/schedule-window.mjs",
+      "workers/muntru-bot/seed-channels.mjs",
+      "workers/muntru-bot/server-health.mjs",
+      "workers/muntru-bot/setup-updates.mjs",
+      "workers/muntru-bot/teammate.mjs",
+      "workers/muntru-bot/verify.mjs",
+      "workers/muntru-bot/voice-and-intro.mjs",
+      "workers/muntru-bot/weekly-briefing.mjs"
+    ],
+    "dataSnapshots": [
+      "public/data/2027-s1-track-mapping-report.json",
+      "public/data/bop-laps-snapshot.json",
+      "public/data/discord-roles-audit.json",
+      "public/data/event-conditions-2027-s1.json",
+      "public/data/garage61-team-audit.json",
+      "public/data/mmt-garage61-sync-report.json",
+      "public/data/mmt-variants-2027-s1-report.json",
+      "public/data/mt-setups-2027-s1-sync.json",
+      "public/data/race-forum-feed.json",
+      "public/data/reddit-bop-2027s1.json",
+      "public/data/season_schedule_2026_s4.json",
+      "public/data/season_schedule_2027_s1.json",
+      "public/data/setups-2027-s1-manifest.json",
+      "public/data/setups-self-improve-log.json",
+      "public/data/setups-updates-snapshot.json"
+    ],
+    "automationScripts": [
+      "scripts/ai-endpoint.test.ts",
+      "scripts/archive-legacy-2027-s1-sto.ts",
+      "scripts/assistant-server.mjs",
+      "scripts/assistant/connectors.mjs",
+      "scripts/assistant/core.mjs",
+      "scripts/assistant/http.mjs",
+      "scripts/assistant/mcp.mjs",
+      "scripts/assistant/node-http.mjs",
+      "scripts/assistant/node-io.mjs",
+      "scripts/assistant/x.mjs",
+      "scripts/audit-garage61-team-sync.ts",
+      "scripts/audit-glbs.mjs",
+      "scripts/bundle-ai-md.mjs",
+      "scripts/compress-html.mjs",
+      "scripts/discord-assistant.mjs",
+      "scripts/discord-onboarding-bot.mjs",
+      "scripts/fetch-sketchfab-models.mjs",
+      "scripts/fix-2027-s1-track-mapping.ts",
+      "scripts/generate-2027-s1-setups.ts",
+      "scripts/generate-event-conditions.ts",
+      "scripts/generate-og-cards.mjs",
+      "scripts/generate-sitemap.mjs",
+      "scripts/minify-assets.mjs",
+      "scripts/muntrume-graph.mjs",
+      "scripts/muntrume-harness.mjs",
+      "scripts/notify-setups-update.ts",
+      "scripts/onboarding-monitor.mjs",
+      "scripts/prepare-amplify-output.mjs",
+      "scripts/rating-series.test.ts",
+      "scripts/refresh-ratings.mjs",
+      "scripts/refresh-ratings.test.mjs",
+      "scripts/saturday-setups-maintenance.ts",
+      "scripts/self-improve-setups.ts",
+      "scripts/sync-mmt-garage61.ts",
+      "scripts/sync-mmt-variants-2027-s1.ts",
+      "scripts/sync-mt-setups-2027-s1.ts",
+      "scripts/sync-race-forum-feed.ts",
+      "scripts/sync-reddit-bop.mjs",
+      "scripts/test-mobile.mjs",
+      "scripts/test-wallpaper-allowlist.mjs",
+      "scripts/update-porsche-gt3-2027-s1.ts"
+    ]
+  },
+  "coreFlows": [
+    {
+      "id": "bop-live-laps",
+      "description": "Discord #laps -> Muntru Bot DO cache -> /api/bop/public (0 D1) -> muntru.me/bop",
+      "steps": [
+        "Discord #⏱️┃laps",
+        "workers/muntru-bot/bop-laps.mjs",
+        "workers/muntru-bot/gateway.mjs (DO bop_laps_cache)",
+        "workers/muntru-bot/index.mjs (/api/bop/public)",
+        "src/lib/bop-hydrate.ts + src/lib/bop-scoring.ts",
+        "src/pages/bop.astro & src/pages/bop/[category].astro"
+      ]
+    },
+    {
+      "id": "setups-2027-s1",
+      "description": "Saturday maintenance & Porsche native templates -> Garage 61 team pack -> audit JSON",
+      "steps": [
+        "public/data/season_schedule_2027_s1.json",
+        "scripts/update-porsche-gt3-2027-s1.ts",
+        "scripts/saturday-setups-maintenance.ts",
+        "scripts/audit-garage61-team-sync.ts",
+        "public/data/garage61-team-audit.json"
+      ]
+    },
+    {
+      "id": "radar-and-forum",
+      "description": "Multi-source radar (YouTube/Reddit) -> grouped Discord digest (09:00-23:00 Madrid) -> Race Forum",
+      "steps": [
+        "workers/muntru-bot/radar-sources.mjs",
+        "workers/muntru-bot/radar.mjs",
+        "workers/muntru-bot/schedule-window.mjs",
+        "public/data/race-forum-feed.json"
+      ]
+    }
+  ],
+  "internalEdges": [
+    {
+      "from": "src/pages/bop.astro",
+      "to": "src/components/BopTableSection.astro"
+    },
+    {
+      "from": "src/pages/bop.astro",
+      "to": "src/layouts/Layout.astro"
+    },
+    {
+      "from": "src/pages/bop.astro",
+      "to": "src/lib/bop-catalog"
+    },
+    {
+      "from": "src/pages/bop.astro",
+      "to": "src/lib/bop-hydrate"
+    },
+    {
+      "from": "src/pages/bop.astro",
+      "to": "src/lib/site-links"
+    },
+    {
+      "from": "src/pages/bop.astro",
+      "to": "src/styles/bop-minimal.css"
+    },
+    {
+      "from": "src/pages/bop/[category].astro",
+      "to": "src/components/BopTableSection.astro"
+    },
+    {
+      "from": "src/pages/bop/[category].astro",
+      "to": "src/layouts/Layout.astro"
+    },
+    {
+      "from": "src/pages/bop/[category].astro",
+      "to": "src/lib/bop-catalog"
+    },
+    {
+      "from": "src/pages/bop/[category].astro",
+      "to": "src/lib/bop-hydrate"
+    },
+    {
+      "from": "src/pages/bop/[category].astro",
+      "to": "src/lib/site-links"
+    },
+    {
+      "from": "src/pages/bop/[category].astro",
+      "to": "src/styles/bop-minimal.css"
+    },
+    {
+      "from": "src/components/BopTableSection.astro",
+      "to": "src/lib/bop-catalog"
+    },
+    {
+      "from": "src/lib/bop-catalog.ts",
+      "to": "public/data/bop-laps-snapshot.json"
+    },
+    {
+      "from": "src/lib/bop-catalog.ts",
+      "to": "public/data/race-forum-feed.json"
+    },
+    {
+      "from": "src/lib/bop-catalog.ts",
+      "to": "public/data/reddit-bop-2027s1.json"
+    },
+    {
+      "from": "src/lib/bop-catalog.ts",
+      "to": "public/data/season_schedule_2027_s1.json"
+    },
+    {
+      "from": "src/lib/bop-catalog.ts",
+      "to": "src/lib/bop-scoring"
+    },
+    {
+      "from": "src/lib/bop-hydrate.ts",
+      "to": "src/lib/bop-scoring"
+    },
+    {
+      "from": "workers/muntru-bot/ai-feedback-loop.mjs",
+      "to": "discord-bot/inactivity-watcher.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/ai-feedback-loop.mjs",
+      "to": "workers/muntru-bot/daily-digest.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/archive-organizer.mjs",
+      "to": "discord-bot/inactivity-watcher.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/auth.mjs",
+      "to": "scripts/discord-assistant.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/autosort.mjs",
+      "to": "workers/muntru-bot/classify.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/bop-laps.mjs",
+      "to": "workers/muntru-bot/brand-emojis.json"
+    },
+    {
+      "from": "workers/muntru-bot/bop-laps.mjs",
+      "to": "workers/muntru-bot/channel-policy.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/bop-laps.mjs",
+      "to": "workers/muntru-bot/weekly-briefing.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/build.mjs",
+      "to": "scripts/assistant/node-io.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/build.mjs",
+      "to": "workers/muntru-bot/event-conditions.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/build.mjs",
+      "to": "workers/muntru-bot/setup-updates.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/build.mjs",
+      "to": "workers/muntru-bot/weekly-briefing.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/commands.mjs",
+      "to": "workers/muntru-bot/classify.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/commands.mjs",
+      "to": "workers/muntru-bot/teammate.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/daily-digest.mjs",
+      "to": "discord-bot/inactivity-watcher.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/gateway.mjs",
+      "to": "discord-bot/inactivity-watcher.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/gateway.mjs",
+      "to": "discord-bot/member-engagement.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/gateway.mjs",
+      "to": "scripts/discord-assistant.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/gateway.mjs",
+      "to": "scripts/discord-onboarding-bot.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/gateway.mjs",
+      "to": "workers/muntru-bot/ai-feedback-loop.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/gateway.mjs",
+      "to": "workers/muntru-bot/archive-organizer.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/gateway.mjs",
+      "to": "workers/muntru-bot/autosort.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/gateway.mjs",
+      "to": "workers/muntru-bot/bop-laps.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/gateway.mjs",
+      "to": "workers/muntru-bot/channel-policy.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/gateway.mjs",
+      "to": "workers/muntru-bot/commands.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/gateway.mjs",
+      "to": "workers/muntru-bot/daily-digest.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/gateway.mjs",
+      "to": "workers/muntru-bot/event-conditions.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/gateway.mjs",
+      "to": "workers/muntru-bot/general-cleanup-and-archive.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/gateway.mjs",
+      "to": "workers/muntru-bot/node-io.worker.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/gateway.mjs",
+      "to": "workers/muntru-bot/progressive-access.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/gateway.mjs",
+      "to": "workers/muntru-bot/radar-sources.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/gateway.mjs",
+      "to": "workers/muntru-bot/radar.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/gateway.mjs",
+      "to": "workers/muntru-bot/roles-manager.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/gateway.mjs",
+      "to": "workers/muntru-bot/schedule-window.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/gateway.mjs",
+      "to": "workers/muntru-bot/seed-channels.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/gateway.mjs",
+      "to": "workers/muntru-bot/server-health.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/gateway.mjs",
+      "to": "workers/muntru-bot/setup-updates.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/gateway.mjs",
+      "to": "workers/muntru-bot/teammate.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/gateway.mjs",
+      "to": "workers/muntru-bot/weekly-briefing.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/general-cleanup-and-archive.mjs",
+      "to": "workers/muntru-bot/archive-organizer.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/general-cleanup-and-archive.mjs",
+      "to": "workers/muntru-bot/channel-policy.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/index.mjs",
+      "to": "discord-bot/inactivity-watcher.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/index.mjs",
+      "to": "scripts/discord-assistant.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/index.mjs",
+      "to": "scripts/discord-onboarding-bot.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/index.mjs",
+      "to": "workers/muntru-bot/auth.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/index.mjs",
+      "to": "workers/muntru-bot/bop-laps.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/index.mjs",
+      "to": "workers/muntru-bot/commands.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/index.mjs",
+      "to": "workers/muntru-bot/event-conditions.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/index.mjs",
+      "to": "workers/muntru-bot/gateway.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/index.mjs",
+      "to": "workers/muntru-bot/landing.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/index.mjs",
+      "to": "workers/muntru-bot/node-io.worker.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/index.mjs",
+      "to": "workers/muntru-bot/progressive-access.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/index.mjs",
+      "to": "workers/muntru-bot/radar.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/index.mjs",
+      "to": "workers/muntru-bot/schedule-window.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/index.mjs",
+      "to": "workers/muntru-bot/setup-updates.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/index.mjs",
+      "to": "workers/muntru-bot/verify.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/index.mjs",
+      "to": "workers/muntru-bot/weekly-briefing.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/node-io.worker.mjs",
+      "to": "assistant/config/x-sources.json"
+    },
+    {
+      "from": "workers/muntru-bot/node-io.worker.mjs",
+      "to": "discord-bot/knowledge.json"
+    },
+    {
+      "from": "workers/muntru-bot/node-io.worker.mjs",
+      "to": "scripts/assistant/core.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/radar.mjs",
+      "to": "workers/muntru-bot/channel-policy.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/radar.mjs",
+      "to": "workers/muntru-bot/radar-sources.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/register.mjs",
+      "to": "scripts/discord-onboarding-bot.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/register.mjs",
+      "to": "workers/muntru-bot/commands.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/seed-channels.mjs",
+      "to": "discord-bot/inactivity-watcher.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/server-health.mjs",
+      "to": "workers/muntru-bot/archive-organizer.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/setup-updates.mjs",
+      "to": "workers/muntru-bot/channel-policy.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/teammate.mjs",
+      "to": "workers/muntru-bot/channel-policy.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/voice-and-intro.mjs",
+      "to": "discord-bot/inactivity-watcher.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/voice-and-intro.mjs",
+      "to": "discord-bot/manage-bot-messages.mjs"
+    },
+    {
+      "from": "workers/muntru-bot/weekly-briefing.mjs",
+      "to": "workers/muntru-bot/channel-policy.mjs"
+    }
+  ]
+}

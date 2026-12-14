@@ -37,7 +37,10 @@
     "setups:notify:dry": "npx tsx scripts/notify-setups-update.ts --dry-run",
     "forum:sync": "npx tsx scripts/sync-race-forum-feed.ts",
     "forum:sync:dry": "npx tsx scripts/sync-race-forum-feed.ts --dry-run",
-    "conditions:sync": "npx tsx scripts/generate-event-conditions.ts"
+    "conditions:sync": "npx tsx scripts/generate-event-conditions.ts",
+    "graph:build": "node scripts/muntrume-graph.mjs",
+    "harness:check": "node scripts/muntrume-harness.mjs",
+    "harness:loop": "node scripts/muntrume-harness.mjs --loop"
   },
   "repository": {
     "type": "git",
