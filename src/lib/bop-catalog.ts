@@ -7,6 +7,7 @@ import {
   formatDeltaSec,
   selectBestLapsByCategoryBrand,
   type BopLapRecord,
+  type BopTrackOption,
 } from "./bop-scoring";
 
 export type BopCategoryId = "GT3" | "GTP" | "GT4" | "TCR";
@@ -48,6 +49,7 @@ export interface BopCategoryData {
   accent: string;
   seriesBadge: string;
   activeTrack: string;
+  availableTracks: BopTrackOption[];
   refSummary: string;
   entries: BopEntry[];
 }
@@ -160,11 +162,15 @@ export function getAllBopCategories(): BopCategoryData[] {
   const snapshotLaps = Array.isArray((bopLapsSnapshot as { laps?: BopLapRecord[] })?.laps)
     ? (bopLapsSnapshot as { laps: BopLapRecord[] }).laps
     : [];
-  const { bestByCatBrand, fastestByCat } = selectBestLapsByCategoryBrand(snapshotLaps, activeTracksByCat);
+  const { bestByCatBrand, fastestByCat, selectedTrackByCat, tracksByCat } = selectBestLapsByCategoryBrand(
+    snapshotLaps,
+    activeTracksByCat,
+  );
 
   return MULTI_BRAND_CATALOG.map((cat) => {
     const ref = fastestByCat[cat.id] || null;
-    const activeTrack = ref?.track || activeTracksByCat[cat.id] || weekMeta.gtSprintTrack;
+    const availableTracks = tracksByCat[cat.id] || [];
+    const activeTrack = selectedTrackByCat[cat.id] || ref?.track || activeTracksByCat[cat.id] || "Sin circuito activo";
     const entries: BopEntry[] = [...cat.brands]
       .sort((a, b) => a.brand.localeCompare(b.brand, "es") || a.car.localeCompare(b.car, "es"))
       .map((item) => {
@@ -196,6 +202,7 @@ export function getAllBopCategories(): BopCategoryData[] {
     return {
       ...cat,
       activeTrack,
+      availableTracks,
       refSummary: ref ? `Ref. ${cat.id} (3.4k iR): ${ref.lapFormatted}` : "Ref. semana: sin registro",
       entries,
     };

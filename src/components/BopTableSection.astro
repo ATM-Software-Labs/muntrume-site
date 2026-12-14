@@ -12,10 +12,29 @@ const hasRef = cat.entries.some((e) => e.isRef);
 <section class="bop-section" data-cat={cat.id} data-track={cat.activeTrack} data-sort="az" style={`--cat-accent:${cat.accent};`}>
   <div class="bop-section__head">
     <div>
-      <h2 class="bop-section__title">{cat.title}</h2>
+      <div class="bop-section__title-row">
+        <h2 class="bop-section__title">{cat.title}</h2>
+        <span class="bop-track-pill" data-active-track>
+          <svg class="bop-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z" />
+            <circle cx="12" cy="11" r="2.2" />
+          </svg>
+          <span data-active-track-text>{cat.activeTrack}</span>
+        </span>
+      </div>
       <p class="bop-section__sub">{cat.subtitle}</p>
     </div>
     <div class="bop-section__badges">
+      <label class={`bop-track-picker${cat.availableTracks.length === 0 ? " is-hidden" : ""}`} data-track-picker>
+        <span class="sr-only">Circuito con BoP montado</span>
+        <select class="bop-track-select" data-track-select aria-label={`Circuito BoP ${cat.id}`}>
+          {cat.availableTracks.map((t) => (
+            <option value={t.key} selected={t.label.toLowerCase() === cat.activeTrack.toLowerCase()}>
+              {t.label} ({t.brandCount} {t.brandCount === 1 ? "marca" : "marcas"})
+            </option>
+          ))}
+        </select>
+      </label>
       <div class="bop-sort-group" role="group" aria-label="Ordenar tabla">
         <button type="button" class="bop-sort-btn is-active" data-sort-mode="az" aria-pressed="true">
           <svg class="bop-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -69,6 +88,8 @@ const hasRef = cat.entries.some((e) => e.isRef);
             data-brand={c.brand}
             data-car={c.car}
             data-lap-ms={c.lapMs ?? ""}
+            data-base-score={c.bopScore ?? ""}
+            data-base-tier={c.bopTier ?? ""}
             style={`--row-i:${Math.min(idx, 11)};`}
           >
             <td>

@@ -17,7 +17,14 @@ export interface BopBestLap {
   track?: string;
 }
 
+export interface BopTrackOption {
+  key: string;
+  label: string;
+  brandCount: number;
+}
+
 const PROTO_IN_GT3_RE = /\b(valkyrie|lmh|499p|963|v-series|hybrid|arx)\b/i;
+const MAX_REALISTIC_DELTA_SEC = 8.0;
 
 export function normalizeTrackKey(track: string | undefined | null): string {
   return String(track || "")
@@ -25,6 +32,23 @@ export function normalizeTrackKey(track: string | undefined | null): string {
     .replace(/\(.*?\)/g, "")
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
+}
+
+export function formatTrackDisplay(track: string | undefined | null): string {
+  const clean = String(track || "").trim();
+  if (!clean) return "";
+  return clean
+    .split(/\s+/)
+    .map((w) => {
+      if (/^\(.*\)$/.test(w)) {
+        const inner = w.slice(1, -1);
+        return `(${inner.charAt(0).toUpperCase()}${inner.slice(1).toLowerCase()})`;
+      }
+      if (/^(gp|gt|f1|vir|ctmp|nec|imsa)$/i.test(w)) return w.toUpperCase();
+      if (/^(de|del|des|du|la|le|les|di|of|and)$/i.test(w)) return w.toLowerCase();
+      return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+    })
+    .join(" ");
 }
 
 export function extractLapTrack(lap: BopLapRecord): string {
@@ -40,6 +64,58 @@ export function trackMatches(lapTrack: string, targetTrack: string): boolean {
   return lt === tt || lt.includes(tt) || tt.includes(lt);
 }
 
+function normalizeLapCategory(l: BopLapRecord): string | null {
+  let cat = String(l.category || "GT3");
+  const rawCheck = `${l.model || ""} ${l.rawLower || ""}`;
+  if (cat === "GT3" && PROTO_IN_GT3_RE.test(rawCheck)) {
+    if (/\b(valkyrie|amr[-\s]*lmh)\b/i.test(rawCheck)) {
+      cat = "GTP";
+    } else {
+      return null;
+    }
+  }
+  return cat;
+}
+
+export function getAvailableTracksByCategory(
+  laps: BopLapRecord[],
+  preferredTracksByCat: Record<string, string> = {},
+): Record<string, BopTrackOption[]> {
+  const map: Record<string, Map<string, { label: string; brands: Set<string> }>> = {};
+
+  for (const l of Array.isArray(laps) ? laps : []) {
+    const cat = normalizeLapCategory(l);
+    const ms = Number(l.lapMs);
+    if (!cat || !l.brand || !Number.isFinite(ms) || ms <= 0) continue;
+    const rawTrack = extractLapTrack(l);
+    const tKey = normalizeTrackKey(rawTrack);
+    if (!tKey) continue;
+    if (!map[cat]) map[cat] = new Map();
+    const cur = map[cat].get(tKey) || { label: formatTrackDisplay(rawTrack), brands: new Set<string>() };
+    cur.brands.add(String(l.brand));
+    map[cat].set(tKey, cur);
+  }
+
+  const out: Record<string, BopTrackOption[]> = {};
+  for (const [cat, trackMap] of Object.entries(map)) {
+    const pref = preferredTracksByCat[cat] || "";
+    const list: BopTrackOption[] = [...trackMap.entries()].map(([key, info]) => ({
+      key,
+      label: info.label,
+      brandCount: info.brands.size,
+    }));
+    list.sort((a, b) => {
+      const aPref = pref && trackMatches(a.key, pref) ? 1 : 0;
+      const bPref = pref && trackMatches(b.key, pref) ? 1 : 0;
+      if (aPref !== bPref) return bPref - aPref;
+      if (a.brandCount !== b.brandCount) return b.brandCount - a.brandCount;
+      return a.label.localeCompare(b.label, "es");
+    });
+    out[cat] = list;
+  }
+  return out;
+}
+
 export function selectBestLapsByCategoryBrand(
   laps: BopLapRecord[],
   activeTracksByCat: Record<string, string>,
@@ -47,44 +123,71 @@ export function selectBestLapsByCategoryBrand(
 ): {
   bestByCatBrand: Record<string, BopBestLap>;
   fastestByCat: Record<string, BopBestLap>;
+  selectedTrackByCat: Record<string, string>;
+  tracksByCat: Record<string, BopTrackOption[]>;
 } {
   const bestByCatBrand: Record<string, BopBestLap> = {};
   const byCat: Record<string, BopLapRecord[]> = {};
 
   for (const l of Array.isArray(laps) ? laps : []) {
-    let cat = String(l.category || "GT3");
+    const cat = normalizeLapCategory(l);
     const ms = Number(l.lapMs);
-    if (!l.brand || !Number.isFinite(ms) || ms <= 0) continue;
-    const rawCheck = `${l.model || ""} ${l.rawLower || ""}`;
-    if (cat === "GT3" && PROTO_IN_GT3_RE.test(rawCheck)) {
-      if (/\b(valkyrie|amr[-\s]*lmh)\b/i.test(rawCheck)) {
-        cat = "GTP";
-      } else {
-        continue;
-      }
-    }
+    if (!cat || !l.brand || !Number.isFinite(ms) || ms <= 0) continue;
     if (!byCat[cat]) byCat[cat] = [];
     byCat[cat].push({ ...l, category: cat });
   }
 
-  for (const [cat, catLaps] of Object.entries(byCat)) {
-    const targetTrack = activeTracksByCat[cat] || "";
-    const trackFiltered = targetTrack
-      ? catLaps.filter((l) => trackMatches(extractLapTrack(l), targetTrack))
-      : [];
-    const pool = trackFiltered.length > 0 ? trackFiltered : cat === "GT3" ? [] : catLaps;
+  const tracksByCat = getAvailableTracksByCategory(laps, activeTracksByCat);
+  const selectedTrackByCat: Record<string, string> = {};
 
+  for (const [cat, catLaps] of Object.entries(byCat)) {
+    const requestedTrack = activeTracksByCat[cat] || "";
+    let pool = requestedTrack
+      ? catLaps.filter((l) => trackMatches(extractLapTrack(l), requestedTrack))
+      : [];
+
+    let chosenLabel = requestedTrack ? formatTrackDisplay(requestedTrack) : "";
+
+    // Never merge laps across different tracks: if requested track has no laps, pick the single best track with data.
+    if (pool.length === 0) {
+      const firstTrack = (tracksByCat[cat] || [])[0];
+      if (firstTrack) {
+        pool = catLaps.filter((l) => trackMatches(extractLapTrack(l), firstTrack.key));
+        chosenLabel = firstTrack.label;
+      }
+    } else {
+      const matchedOpt = (tracksByCat[cat] || []).find((t) => trackMatches(t.key, requestedTrack));
+      if (matchedOpt) chosenLabel = matchedOpt.label;
+    }
+
+    if (chosenLabel) selectedTrackByCat[cat] = chosenLabel;
+
+    // Collect fastest lap per brand within this single track
+    const perBrand: Record<string, BopBestLap> = {};
     for (const l of pool) {
       const ms = Number(l.lapMs);
-      const key = `${cat}::${l.brand}`;
+      const brand = String(l.brand);
       const track = extractLapTrack(l);
-      if (!bestByCatBrand[key] || ms < bestByCatBrand[key].lapMs) {
-        bestByCatBrand[key] = {
+      if (!perBrand[brand] || ms < perBrand[brand].lapMs) {
+        perBrand[brand] = {
           lapMs: ms,
           lapFormatted: String(l.lapFormatted || ""),
           variant: l.variant ? String(l.variant) : "",
-          track,
+          track: formatTrackDisplay(track),
         };
+      }
+    }
+
+    // Anomaly guard: discard laps with unrealistic deltas (> 8s from the fastest valid lap on the same track)
+    const brandEntries = Object.entries(perBrand);
+    if (brandEntries.length > 0) {
+      const sortedMs = brandEntries.map(([, v]) => v.lapMs).sort((a, b) => a - b);
+      const refMs = sortedMs[0];
+      for (const [brand, hit] of brandEntries) {
+        const diffSec = (hit.lapMs - refMs) / 1000;
+        if (diffSec <= MAX_REALISTIC_DELTA_SEC) {
+          bestByCatBrand[`${cat}::${brand}`] = hit;
+        }
       }
     }
   }
@@ -93,14 +196,14 @@ export function selectBestLapsByCategoryBrand(
     for (const [key, hit] of Object.entries(fallbackBestMap)) {
       if (!hit || !Number.isFinite(Number(hit.lapMs))) continue;
       const cat = key.split("::")[0] || "GT3";
-      const targetTrack = activeTracksByCat[cat] || "";
-      if (targetTrack && hit.track && !trackMatches(hit.track, targetTrack)) continue;
+      const targetTrack = selectedTrackByCat[cat] || activeTracksByCat[cat] || "";
+      if (!hit.track || (targetTrack && !trackMatches(hit.track, targetTrack))) continue;
       if (!bestByCatBrand[key] || Number(hit.lapMs) < bestByCatBrand[key].lapMs) {
         bestByCatBrand[key] = {
           lapMs: Number(hit.lapMs),
           lapFormatted: String(hit.lapFormatted || ""),
           variant: hit.variant ? String(hit.variant) : "",
-          track: hit.track || "",
+          track: formatTrackDisplay(hit.track),
         };
       }
     }
@@ -114,7 +217,7 @@ export function selectBestLapsByCategoryBrand(
     }
   }
 
-  return { bestByCatBrand, fastestByCat };
+  return { bestByCatBrand, fastestByCat, selectedTrackByCat, tracksByCat };
 }
 
 export function computeBopScoreAndTier(diffSec: number): {

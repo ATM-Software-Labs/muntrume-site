@@ -1,12 +1,16 @@
 import {
   computeBopScoreAndTier,
   formatDeltaSec,
+  normalizeTrackKey,
   selectBestLapsByCategoryBrand,
   type BopBestLap,
   type BopLapRecord,
 } from "./bop-scoring";
 
 type SortMode = "az" | "time";
+
+let cachedLaps: BopLapRecord[] = [];
+let cachedFallbackBest: Record<string, BopBestLap> | undefined;
 
 function sortSectionRows(section: HTMLElement, mode: SortMode): void {
   section.setAttribute("data-sort", mode);
@@ -41,76 +45,75 @@ function sortSectionRows(section: HTMLElement, mode: SortMode): void {
   rows.forEach((r) => tbody.appendChild(r));
 }
 
-function bindSortControls(): void {
-  document.querySelectorAll<HTMLElement>(".bop-section").forEach((section) => {
-    section.querySelectorAll<HTMLButtonElement>(".bop-sort-btn").forEach((btn) => {
-      if (btn.dataset.bound === "1") return;
-      btn.dataset.bound = "1";
-      btn.addEventListener("click", () => {
-        const mode = btn.getAttribute("data-sort-mode") === "time" ? "time" : "az";
-        sortSectionRows(section, mode);
-      });
-    });
-  });
-}
+function renderSectionForTrack(section: HTMLElement, requestedTrack?: string): void {
+  const cat = section.getAttribute("data-cat") || "";
+  if (!cat) return;
 
-function applyBopPayload(data: {
-  guildCount?: number;
-  parsedLapsCount?: number;
-  laps?: BopLapRecord[];
-  bestByCategoryBrand?: Record<string, BopBestLap>;
-}): void {
-  const guildEl = document.getElementById("bopGuildCount");
-  if (guildEl && Number(data.guildCount) > 0) {
-    const n = Number(data.guildCount);
-    guildEl.textContent = `${n} ${n === 1 ? "servidor" : "servidores"}`;
-  }
-
-  const activeTracksByCat: Record<string, string> = {};
-  document.querySelectorAll<HTMLElement>(".bop-section[data-cat]").forEach((sec) => {
-    const cat = sec.getAttribute("data-cat") || "";
-    const trk = sec.getAttribute("data-track") || "";
-    if (cat) activeTracksByCat[cat] = trk;
-  });
-
-  const laps = Array.isArray(data.laps) ? data.laps : [];
-  const { bestByCatBrand, fastestByCat } = selectBestLapsByCategoryBrand(
-    laps,
-    activeTracksByCat,
-    data.bestByCategoryBrand,
+  const targetTrack = requestedTrack !== undefined ? requestedTrack : section.getAttribute("data-track") || "";
+  const { bestByCatBrand, fastestByCat, selectedTrackByCat, tracksByCat } = selectBestLapsByCategoryBrand(
+    cachedLaps,
+    { [cat]: targetTrack },
+    requestedTrack ? undefined : cachedFallbackBest,
   );
 
-  const stat = document.getElementById("bopDiscordStat");
-  if (stat && Number(data.parsedLapsCount) > 0) {
-    const gCount = Number(data.guildCount || 1);
-    stat.textContent = `Mejores vueltas agregadas de Muntru Bot (${data.parsedLapsCount} registros · ${gCount} ${gCount === 1 ? "servidor" : "servidores"}, 0 D1).`;
+  const trackList = tracksByCat[cat] || [];
+  const resolvedTrack = selectedTrackByCat[cat] || targetTrack || "Sin circuito activo";
+  const resolvedKey = normalizeTrackKey(resolvedTrack);
+  section.setAttribute("data-track", resolvedTrack);
+
+  const trackTextEl = section.querySelector<HTMLElement>("[data-active-track-text]");
+  if (trackTextEl) trackTextEl.textContent = resolvedTrack;
+
+  const picker = section.querySelector<HTMLElement>("[data-track-picker]");
+  const select = section.querySelector<HTMLSelectElement>("[data-track-select]");
+  if (picker && select) {
+    if (trackList.length > 0) {
+      picker.classList.remove("is-hidden");
+      const currentKey = select.value;
+      const sig = trackList.map((t) => `${t.key}:${t.brandCount}`).join("|");
+      if (select.dataset.sig !== sig) {
+        select.dataset.sig = sig;
+        select.innerHTML = trackList
+          .map(
+            (t) =>
+              `<option value="${t.key}">${t.label} (${t.brandCount} ${t.brandCount === 1 ? "marca" : "marcas"})</option>`,
+          )
+          .join("");
+      }
+      const matchOpt = trackList.find((t) => t.key === resolvedKey) || trackList.find((t) => t.key === currentKey) || trackList[0];
+      if (matchOpt) select.value = matchOpt.key;
+    } else {
+      picker.classList.add("is-hidden");
+    }
   }
 
-  document.querySelectorAll<HTMLElement>(".bop-ref-badge").forEach((badge) => {
-    const cat = badge.getAttribute("data-ref-cat") || "";
-    const ref = fastestByCat[cat];
+  const ref = fastestByCat[cat] || null;
+  const badge = section.querySelector<HTMLElement>(".bop-ref-badge");
+  if (badge) {
+    const target = badge.querySelector<HTMLElement>("[data-ref-text]") || badge;
     if (ref) {
-      const target = badge.querySelector<HTMLElement>("[data-ref-text]") || badge;
       target.textContent = `Ref. ${cat} (3.4k iR): ${ref.lapFormatted}`;
       badge.style.color = "#34d399";
       badge.style.borderColor = "rgba(16,185,129,0.45)";
+    } else {
+      target.textContent = "Ref. semana: sin registro";
+      badge.style.color = "";
+      badge.style.borderColor = "";
     }
-  });
+  }
 
-  document.querySelectorAll<HTMLElement>(".bop-section[data-cat]").forEach((section) => {
-    const accent = section.style.getPropertyValue("--cat-accent") || "#10B981";
-    section.querySelectorAll<HTMLElement>(".bop-row").forEach((row) => {
-      const cat = row.getAttribute("data-cat") || "";
-      const brand = row.getAttribute("data-brand") || "";
-      const hit = bestByCatBrand[`${cat}::${brand}`];
-      const ref = fastestByCat[cat];
-      const lapCell = row.querySelector<HTMLElement>(".bop-lap-cell");
-      const deltaCell = row.querySelector<HTMLElement>(".bop-delta-cell");
-      const scoreCell = row.querySelector<HTMLElement>("[data-score-cell]");
-      const tierCell = row.querySelector<HTMLElement>("[data-tier-cell]");
+  const accent = section.style.getPropertyValue("--cat-accent") || "#10B981";
+  section.querySelectorAll<HTMLElement>(".bop-row").forEach((row) => {
+    const brand = row.getAttribute("data-brand") || "";
+    const hit = bestByCatBrand[`${cat}::${brand}`];
+    const lapCell = row.querySelector<HTMLElement>(".bop-lap-cell");
+    const deltaCell = row.querySelector<HTMLElement>(".bop-delta-cell");
+    const scoreCell = row.querySelector<HTMLElement>("[data-score-cell]");
+    const tierCell = row.querySelector<HTMLElement>("[data-tier-cell]");
 
-      if (!hit || !lapCell) return;
+    row.classList.remove("is-ref-row");
 
+    if (hit && lapCell) {
       row.setAttribute("data-lap-ms", String(hit.lapMs));
       lapCell.textContent = `${hit.lapFormatted}${hit.variant ? ` (${hit.variant})` : ""}`;
       lapCell.classList.add("is-live");
@@ -122,7 +125,6 @@ function applyBopPayload(data: {
 
         if (deltaCell) {
           deltaCell.classList.remove("is-ref", "is-gap");
-          row.classList.remove("is-ref-row");
           deltaCell.innerHTML = `<span class="bop-delta-pill">${deltaText}</span>`;
           deltaCell.classList.add(isRef ? "is-ref" : "is-gap");
           if (isRef) row.classList.add("is-ref-row");
@@ -143,16 +145,96 @@ function applyBopPayload(data: {
           tierCell.innerHTML = `<span class="bop-tier-pill is-tier-${bopTier.toLowerCase()}">${bopTier}</span>`;
         }
       }
+      return;
+    }
+
+    // No lap for this brand on the selected track: reset cleanly without leaking previous track values
+    row.setAttribute("data-lap-ms", "");
+    if (lapCell) {
+      lapCell.textContent = "Sin registro";
+      lapCell.classList.remove("is-live");
+    }
+    if (deltaCell) {
+      deltaCell.classList.remove("is-ref", "is-gap");
+      deltaCell.textContent = "—";
+    }
+    const baseScore = Number(row.getAttribute("data-base-score"));
+    if (scoreCell) {
+      if (Number.isFinite(baseScore) && baseScore > 0) {
+        const width = Math.max(12, Math.min(100, baseScore));
+        scoreCell.innerHTML = `
+          <div class="bop-score-cell">
+            <span class="bop-score">${baseScore}</span>
+            <span class="bop-bar-wrap" aria-hidden="true">
+              <span class="bop-bar-fill" style="width:${width}%;background:${accent};"></span>
+            </span>
+          </div>`;
+      } else {
+        scoreCell.textContent = "—";
+      }
+    }
+    const baseTier = (row.getAttribute("data-base-tier") || "").trim();
+    if (tierCell) {
+      tierCell.innerHTML = baseTier
+        ? `<span class="bop-tier-pill is-tier-${baseTier.toLowerCase()}">${baseTier}</span>`
+        : "—";
+    }
+  });
+
+  if (section.getAttribute("data-sort") === "time") {
+    sortSectionRows(section, "time");
+  }
+}
+
+function bindControls(): void {
+  document.querySelectorAll<HTMLElement>(".bop-section").forEach((section) => {
+    section.querySelectorAll<HTMLButtonElement>(".bop-sort-btn").forEach((btn) => {
+      if (btn.dataset.bound === "1") return;
+      btn.dataset.bound = "1";
+      btn.addEventListener("click", () => {
+        const mode = btn.getAttribute("data-sort-mode") === "time" ? "time" : "az";
+        sortSectionRows(section, mode);
+      });
     });
 
-    if (section.getAttribute("data-sort") === "time") {
-      sortSectionRows(section, "time");
+    const select = section.querySelector<HTMLSelectElement>("[data-track-select]");
+    if (select && select.dataset.bound !== "1") {
+      select.dataset.bound = "1";
+      select.addEventListener("change", () => {
+        renderSectionForTrack(section, select.value);
+      });
     }
   });
 }
 
+function applyBopPayload(data: {
+  guildCount?: number;
+  parsedLapsCount?: number;
+  laps?: BopLapRecord[];
+  bestByCategoryBrand?: Record<string, BopBestLap>;
+}): void {
+  const guildEl = document.getElementById("bopGuildCount");
+  if (guildEl && Number(data.guildCount) > 0) {
+    const n = Number(data.guildCount);
+    guildEl.textContent = `${n} ${n === 1 ? "servidor" : "servidores"}`;
+  }
+
+  const stat = document.getElementById("bopDiscordStat");
+  if (stat && Number(data.parsedLapsCount) > 0) {
+    const gCount = Number(data.guildCount || 1);
+    stat.textContent = `Mejores vueltas agregadas de Muntru Bot (${data.parsedLapsCount} registros · ${gCount} ${gCount === 1 ? "servidor" : "servidores"}, 0 D1).`;
+  }
+
+  cachedLaps = Array.isArray(data.laps) ? data.laps : [];
+  cachedFallbackBest = data.bestByCategoryBrand;
+
+  document.querySelectorAll<HTMLElement>(".bop-section[data-cat]").forEach((section) => {
+    renderSectionForTrack(section);
+  });
+}
+
 export function initBopHydration(): void {
-  bindSortControls();
+  bindControls();
   fetch("https://bot.muntru.me/api/bop/public", { mode: "cors" })
     .then((r) => (r.ok ? r.json() : null))
     .catch(() => null)
