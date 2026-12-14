@@ -6,8 +6,8 @@
     "overwrittenSto": 0
   },
   "localTeam2027S1": {
-    "carsWithTeam2027": 8,
-    "totalRealVariantSto": 528,
+    "carsWithTeam2027": 1,
+    "totalRealVariantSto": 96,
     "totalLegacyLongSto": 0,
     "totalShortSyntheticSto": 0,
     "weeksOver2Tracks": 0,
@@ -22,13 +22,13 @@
       "01G6EZEQ2VGYP5S99835EDMZRD"
     ],
     "actions": {
-      "L->R Add": 44175,
+      "L->R Add": 44822,
       "R->L Add": 2,
       "L->R Remove": 8587,
       "R->L Remove": 1
     },
-    "uploaded2027Count": 15766,
-    "lastActivityIso": "2026-12-14T19:50:14+01:00"
+    "uploaded2027Count": 15985,
+    "lastActivityIso": "2026-12-14T20:00:18+01:00"
   },
   "diagnosis": [
     "Garage 61 Telemetry Agent syncs 'Garage 61 - Muntrume Motorsport' sequentially (~3-5 files/sec). Today's queue has 31,500+ L->R operations (20,944 Add + 10,605 Remove), so teammates will not see 2027 S1 files until the queue finishes draining.",
