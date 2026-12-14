@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import {
   isRadarRelevant,
   normalizeItemKey,
+  pickForumTagIds,
   runRadarCycle,
   handleRadarInteraction,
 } from "../../workers/muntru-bot/radar.mjs";
@@ -74,10 +75,10 @@ test("radar: deduplicates by URL/ID in JSON storage (0 D1), opens #race-forum th
   assert.equal(normalizeItemKey({ url: "https://muntru.me/bop/" }), normalizeItemKey({ url: "HTTPS://MUNTRU.ME/bop" }));
 });
 
-test("radar: /radar slash command responds instantly (public & ephemeral) with source filter", () => {
+test("radar: /radar slash command responds instantly (public & ephemeral) with source filter", async () => {
   const pub = handleRadarInteraction({ type: 2, locale: "es-ES", data: { name: "radar", options: [] } }, feedJson);
   assert.equal(pub.response.type, 4);
-  assert.equal(pub.response.data.flags, 4);
+  assert.equal(pub.response.data.flags, undefined);
   assert.equal(pub.response.data.embeds.length, 1);
 
   const priv = handleRadarInteraction({
@@ -86,6 +87,26 @@ test("radar: /radar slash command responds instantly (public & ephemeral) with s
     data: { name: "radar", options: [{ name: "fuente", value: "bop" }, { name: "solo_para_mi", value: true }] },
   }, feedJson);
   assert.equal(priv.response.type, 4);
-  assert.equal(priv.response.data.flags, 68);
+  assert.equal(priv.response.data.flags, 64);
   assert.match(priv.response.data.embeds[0].title, /Simracing Radar/);
+
+  // Tag matching: never pick Endurance by default when items are GT3/BoP
+  const tags = [{ id: "t_end", name: "Endurance" }, { id: "t_gt3", name: "GT3" }, { id: "t_news", name: "Noticias" }];
+  const pickedGt3 = pickForumTagIds(tags, [{ title: "GT3 Tire & BoP update 2027 S1", source: "iracing" }]);
+  assert.equal(pickedGt3.includes("t_end"), false);
+  assert.ok(pickedGt3.includes("t_gt3"));
+
+  // Batching minor items: 1 minor reddit clip waits instead of spamming
+  const mem2 = new Map();
+  const store2 = { get: async (k) => mem2.get(k), put: async (k, v) => mem2.set(k, v) };
+  const minorRes = await runRadarCycle({
+    env: {},
+    api: async () => ({ ok: true, status: 200, data: {} }),
+    store: store2,
+    fallbackFeed: { items: [{ id: "r1", source: "reddit", title: "GT3 Monza hotlap clip", url: "https://reddit.com/r/iRacing/1" }] },
+    fetchImpl: null,
+    now: new Date("2026-12-14T08:00:00Z"),
+  });
+  assert.equal(minorRes.skipped, true);
+  assert.equal(minorRes.reason, "batching_minor_items");
 });
