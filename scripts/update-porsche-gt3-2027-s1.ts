@@ -23,6 +23,15 @@ const IRACING_PORSCHE_DIR = path.join(
   "2027",
   "SEASON 1",
 );
+const IRACING_PORSCHE_MMT_DIR = path.join(
+  process.env.USERPROFILE || "",
+  "Documents",
+  "iRacing",
+  "setups",
+  "porsche992rgt3",
+  "MMT by Muntrume",
+  "27S1",
+);
 const BACKUP_DIR = path.join(
   process.env.USERPROFILE || "",
   "Documents",
@@ -189,6 +198,10 @@ function main() {
           if (parsed.meta.source !== "sto") throw new Error(`parseSto failed for ${e.name}`);
           fs.writeFileSync(full, buf);
           localUpdated++;
+
+          const mmtTarget = path.join(IRACING_PORSCHE_MMT_DIR, rel);
+          fs.mkdirSync(path.dirname(mmtTarget), { recursive: true });
+          fs.writeFileSync(mmtTarget, buf);
         }
       }
     };
