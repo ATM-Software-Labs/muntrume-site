@@ -77,7 +77,7 @@ test("bop-laps: parses real #laps entries, omits driver names, filters old weeks
   assert.equal(lamboRow.deltaFormatted, "REF");
   assert.equal(porscheRow.deltaFormatted, "+0.250s");
   assert.equal(bmwRow.hasLap, false);
-  assert.match(bmwRow.line, /Sin registro semanal/);
+  assert.match(bmwRow.line, /Pendiente|Sin registro/i);
 
   // Zero driver names or mentions anywhere in rendered lines or payload
   const allRendered = table.rows.map((r) => r.line).join("\n");
@@ -149,6 +149,7 @@ test("bop-laps: enforces max 1/day automatic post ONLY on new weekly records & e
     data: { name: "bop-laps", options: [{ name: "semana", value: 1 }, { name: "serie", value: "GT Sprint" }] },
   }, { weeklyData });
   assert.equal(cmdGtSprint.response.data.embeds.length, 1);
+  assert.equal(cmdGtSprint.response.data.embeds[0].color, 0xE1251B);
   assert.match(cmdGtSprint.response.data.embeds[0].title, /^GT Sprint · GT3/);
 
   const cmdImsa = handleBopLapsInteraction({
@@ -158,6 +159,7 @@ test("bop-laps: enforces max 1/day automatic post ONLY on new weekly records & e
     data: { name: "bop-laps", options: [{ name: "semana", value: 1 }, { name: "serie", value: "IMSA" }] },
   }, { weeklyData });
   assert.equal(cmdImsa.response.data.embeds.length, 1);
+  assert.equal(cmdImsa.response.data.embeds[0].color, 0x0057B8);
   assert.match(cmdImsa.response.data.embeds[0].title, /^IMSA · GTP · Dallara P217 \(LMP2\) · GT3/);
   assert.ok(cmdImsa.response.data.embeds[0].fields.some((f) => f.name.startsWith("GTP ·")));
   assert.ok(cmdImsa.response.data.embeds[0].fields.some((f) => f.name.startsWith("LMP2 (Dallara P217) ·")));

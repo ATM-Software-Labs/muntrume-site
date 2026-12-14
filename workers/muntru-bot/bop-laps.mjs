@@ -101,7 +101,7 @@ function trackAliases(trackName) {
   const n = String(trackName || "").toLowerCase();
   const aliases = [n];
   if (n.includes("watkins glen")) aliases.push("watkins", "glen");
-  if (n.includes("monza")) aliases.push("monza");
+  if (n.includes("monza")) aliases.push("autodromo nazionale monza", "monza");
   if (n.includes("paul ricard")) aliases.push("paul ricard", "ricard");
   if (n.includes("road america")) aliases.push("road america");
   if (n.includes("motegi")) aliases.push("motegi");
@@ -348,7 +348,7 @@ export function buildTrackBopTable(trackName, parsedLaps = [], brandIcons = {}, 
         hasLap: false,
         lapFormatted: null,
         deltaFormatted: null,
-        line: `${brandLabel} — Sin registro semanal (pendiente)`,
+        line: `${brandLabel} — ${catKey === "LMP2" ? "Pendiente" : "Pendiente"}`,
       };
     }
     const deltaMs = best.lapMs - fastestMs;
@@ -493,26 +493,26 @@ export function buildBopLapsPayload({
 
   if (activeWeek === 13 || req.trackSource === "nec") {
     const trks = customTrack ? [customTrack] : ["Nürburgring Combined"];
-    pushSection("NEC", "GT3", trks, 0x22C55E);
+    pushSection("NEC", "GT3", trks, 0xE1251B);
   } else if (req.seriesKey === "ALL") {
     const gtTrks = customTrack ? [customTrack] : (w?.gtSprintTrack ? [w.gtSprintTrack] : (w?.tracks || []).slice(0, 1));
-    pushSection("GT Sprint", "GT3", gtTrks, 0x22C55E);
+    pushSection("GT Sprint", "GT3", gtTrks, 0xE1251B);
     const imsaTrks = customTrack ? [customTrack] : (w?.imsaTrack ? [w.imsaTrack] : (w?.tracks || []).slice(0, 1));
     for (const imsaCat of ["GTP", "LMP2", "GT3"]) {
-      pushSection("IMSA", imsaCat, imsaTrks, imsaCat === "GTP" ? 0x38BDF8 : (imsaCat === "LMP2" ? 0xA855F7 : 0xF59E0B));
+      pushSection("IMSA", imsaCat, imsaTrks, 0x0057B8);
     }
   } else if (req.trackSource === "gtSprint") {
     const trks = customTrack ? [customTrack] : (w?.gtSprintTrack ? [w.gtSprintTrack] : (w?.tracks || []).slice(0, 1));
-    pushSection("GT Sprint", "GT3", trks, 0x22C55E);
+    pushSection("GT Sprint", "GT3", trks, 0xE1251B);
   } else if (req.trackSource === "imsa") {
     const trks = customTrack ? [customTrack] : (w?.imsaTrack ? [w.imsaTrack] : (w?.tracks || []).slice(0, 1));
     for (const catKey of req.categories) {
-      pushSection("IMSA", catKey, trks, catKey === "GTP" ? 0x38BDF8 : (catKey === "LMP2" ? 0xA855F7 : 0xF59E0B));
+      pushSection("IMSA", catKey, trks, 0x0057B8);
     }
   } else {
     const trks = customTrack ? [customTrack] : (w?.tracks || []).slice(0, 2);
     for (const catKey of req.categories) {
-      pushSection(req.seriesLabel, catKey, trks, catKey === "GT3" ? 0x22C55E : 0x38BDF8);
+      pushSection(req.seriesLabel, catKey, trks, catKey === "GT3" ? 0xE1251B : 0x0057B8);
     }
   }
 
@@ -560,41 +560,31 @@ export function buildBopLapsPayload({
     const fields = [];
     for (const tb of grp.tables) {
       const catHeader = tb.category === "LMP2" ? "LMP2 (Dallara P217)" : tb.category;
-      const fieldTitle = `${catHeader} · ${tb.trackName}${tb.fastestFormatted ? ` · Ref: ${tb.fastestFormatted}` : (isEn ? " · Pending laps" : " · Sin vueltas aún")}`;
+      const fieldTitle = grp.tables.length === 1
+        ? `${tb.trackName}${tb.fastestFormatted ? ` · Ref ${tb.fastestFormatted}` : (isEn ? " · Pending" : " · Pendiente")}`
+        : `${catHeader} · ${tb.trackName}${tb.fastestFormatted ? ` · Ref ${tb.fastestFormatted}` : (isEn ? " · Pending" : " · Pendiente")}`;
       fields.push(...chunkLinesForFields(fieldTitle, tb.rows.map((r) => r.line), 980));
     }
     const isFirst = i === 0;
     const isLast = i === groupedEmbeds.length - 1 || embeds.length === 9;
-    if (isLast) {
-      fields.push({
-        name: isEn ? "Data Source & Variants (0 D1)" : "Fuente de datos y variantes (0 D1)",
-        value: isEn
-          ? `Source: <#${LAPS_CHANNEL_ID}> (Garage 61 real laps only; unrecorded brands marked pending). Variants: \`_Q\` \`_R\` \`_END\` \`_W\` · <${baseOrigin}/bop/> · <${baseOrigin}/setups/>`
-          : `Fuente: <#${LAPS_CHANNEL_ID}> (solo tiempos reales de Garage 61; marcas sin vuelta marcadas pendientes). Variantes: \`_Q\` \`_R\` \`_END\` \`_W\` · <${baseOrigin}/bop/> · <${baseOrigin}/setups/>`,
-        inline: false,
-      });
-    }
     const classNames = [...new Set(grp.tables.map((t) => (t.category === "LMP2" ? "Dallara P217 (LMP2)" : t.category)))].join(" · ");
     const emb = {
-      title: `${grp.sectionTitle} · ${classNames} · 2027 S1 ${weekCode}`,
+      title: `${grp.sectionTitle} · ${classNames} · ${weekCode}`,
       color: grp.color,
       fields,
     };
-    if (isFirst) {
-      emb.description = (isEn
-        ? "Brands sorted alphabetically (A -> Z) within each class showing best active-week time & delta only (anonymous, zero driver names)."
-        : "Marcas ordenadas alfabéticamente (A -> Z) dentro de cada clase con mejor tiempo semanal y delta frente a referencia (anónimo, sin nombres de piloto).") + otherContextNote;
+    if (isFirst && otherContextNote) {
+      emb.description = otherContextNote.trim();
     }
     if (isLast) {
-      emb.footer = { text: `Muntru Bot · BoP Laps 2027 S1 ${weekCode} · ${req.seriesLabel}` };
-      emb.timestamp = (now instanceof Date ? now : new Date()).toISOString();
+      emb.footer = { text: `2027 S1 ${weekCode} · #laps (Garage 61) · ${baseOrigin.replace(/^https?:\/\//, "")}/bop` };
     }
     embeds.push(emb);
   }
 
   const content = isEn
-    ? `BoP lap comparison (${req.seriesLabel}) for 2027 Season 1 ${weekCode} — ${totalRecorded} brand records found in #laps.`
-    : `Comparativa BoP (${req.seriesLabel}) para 2027 Season 1 ${weekCode} — ${totalRecorded} marcas con registro real en #laps.`;
+    ? `BoP 2027 S1 ${weekCode} · ${req.seriesLabel} (${totalRecorded} records)`
+    : `BoP 2027 S1 ${weekCode} · ${req.seriesLabel} (${totalRecorded} registros)`;
 
   const hash = fnv1a(JSON.stringify({ weekCode, series: req.seriesKey, tracks, lines: tables.map((t) => t.rows.map((r) => r.line)) }));
   const recordsSnapshot = {};
