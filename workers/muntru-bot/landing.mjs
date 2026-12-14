@@ -53,7 +53,16 @@ const SHARED_CHROME_CSS = `
   .mmt-ft-col a:hover { color: #00e5a0; }
   .mmt-ft-bot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; font-size: 12px; border-top: 1px solid rgba(255,255,255,.07); padding-top: 16px; font-variant-numeric: tabular-nums; }
   @media (max-width: 900px) { .mmt-ft-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 560px) { .mmt-ft-cols { grid-template-columns: 1fr; } .mmt-hd-in { padding: 8px 14px; } }
+  @media (max-width: 640px) {
+    .mmt-hd-in { padding: 8px 14px; flex-wrap: wrap; row-gap: 8px; }
+    .mmt-nav { width: 100%; order: 3; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+    .mmt-nav::-webkit-scrollbar { display: none; }
+    .mmt-drop-panel { left: 0; right: auto; max-width: calc(100vw - 28px); }
+    .mmt-ft-cols { grid-template-columns: 1fr; }
+  }
+  @media (pointer: coarse) {
+    .mmt-nav > a, .mmt-drop > summary, .mmt-panel-cta, .btn, .cnav-btn { min-height: 42px; }
+  }
   @media (prefers-reduced-motion: reduce) {
     .mmt-nav > a, .mmt-drop > summary, .mmt-drop-panel a, .mmt-panel-cta, .mmt-ft-col a { transition: none !important; transform: none !important; }
   }

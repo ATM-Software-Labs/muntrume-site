@@ -57,7 +57,14 @@ a, button { -webkit-tap-highlight-color: rgba(16,185,129,.18); }
   .group:hover .group-hover\:scale-105 { transform: none !important; }
 }
 /* grid/flex children may shrink below their min-content (prevents overflow from long words in cards) */
-@media (max-width: 767px) { .grid > * { min-width: 0; } }
+@media (max-width: 767px) {
+  .grid > *,
+  .mmt-grid > *,
+  .rc-grid > * { min-width: 0; }
+  .r-card,
+  .mmt-card { max-width: 100%; }
+  .r-btn { min-height: 40px; }
+}
 
 /* t257: foco visible accesible, microinteracciones discretas y jerarquía tipográfica */
 :where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid #34d399;outline-offset:3px;border-radius:6px}

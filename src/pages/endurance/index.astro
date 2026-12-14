@@ -356,9 +356,14 @@ const canonical = "https://muntru.me/endurance/";
     .ep-row-btn:hover { border-color: var(--r-accent, #10b981); color: var(--r-text); }
     .ep-row-btn--del:hover { border-color: #f87171; color: #f87171; }
 
+    .ep-kpis, .ep-table { font-variant-numeric: tabular-nums; }
     @media (max-width: 960px) {
       .ep-params { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .ep-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .ep-params, .ep-kpis { grid-template-columns: 1fr; }
+      .ep-driver-grid { grid-template-columns: 1fr; }
     }
     @media (prefers-reduced-motion: reduce) {
       .ep-page * { transition: none !important; }

@@ -1164,3 +1164,29 @@ header .mmt-compact-btn, header button { white-space: nowrap; }
 .mmt-std-footer { white-space: nowrap; overflow: hidden; }
 .mmt-std-footer > span { flex-shrink: 0; }
 .mmt-std-footer > .mmt-foot-rel { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* Responsive narrow-window & touch polish for MMT Sync desktop app */
+:is(button, a, input, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid #34d399;
+  outline-offset: 2px;
+}
+@media (max-width: 900px) {
+  #appNav {
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  #appNav::-webkit-scrollbar { display: none; }
+  .grid { min-width: 0; }
+  .grid > * { min-width: 0; }
+}
+@media (max-width: 640px) {
+  .mmt-two-col,
+  .mmt-grid-2,
+  .mmt-grid-3 { grid-template-columns: 1fr !important; }
+  header .mmt-compact-btn { min-height: 36px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-spin,
+  .animate-pulse { animation: none !important; }
+}
