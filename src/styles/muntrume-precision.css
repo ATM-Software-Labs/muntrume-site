@@ -11,10 +11,10 @@
   --mmt-text-mid: #cbd5e1;
   --mmt-text-lo: #94a3b8;
   --mmt-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --mmt-r-card: 16px;
+  --mmt-r-card: 18px;
   --mmt-r-panel: 12px;
-  --mmt-r-tile: 10px;
-  --mmt-r-btn: 8px;
+  --mmt-r-tile: 8px;
+  --mmt-r-btn: 6px;
 }
 
 body {
@@ -29,6 +29,9 @@ table,
 .mmt-pill,
 .bop-lap-line,
 .bop-score,
+.endurance-table,
+[data-stint],
+[data-fuel],
 [data-telemetry],
 [data-delta],
 [data-lap],

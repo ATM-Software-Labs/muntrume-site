@@ -242,10 +242,10 @@ export function renderBotLandingHtml({
 
     /* Interactive preview card */
     .demo {
-      border-radius: 16px;
+      border-radius: 20px;
       border: 1px solid var(--line);
       background: var(--bg-2);
-      padding: 18px;
+      padding: 10px;
     }
     .demo-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
     .demo-kicker { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
@@ -259,7 +259,7 @@ export function renderBotLandingHtml({
       font-weight: 700;
       cursor: pointer;
     }
-    .msg { border-radius: 12px; background: var(--surface); border: 1px solid rgba(255,255,255,.07); padding: 15px; }
+    .msg { border-radius: 10px; background: var(--surface); border: 1px solid rgba(255,255,255,.07); padding: 12px; }
     .msg-top { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; font-size: .84rem; }
     .bot-tag { font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 4px; background: #5865f2; color: #fff; }
     .msg-meta { margin-left: auto; font-size: 11px; color: var(--muted); }
@@ -289,10 +289,10 @@ export function renderBotLandingHtml({
     .sec-h2 { font-size: clamp(1.35rem, 2.5vw, 1.9rem); letter-spacing: -.02em; margin: 0 0 22px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
     .card {
-      border-radius: 16px;
+      border-radius: 18px;
       border: 1px solid var(--line);
       background: var(--bg-2);
-      padding: 20px;
+      padding: 18px;
       transition: transform .18s cubic-bezier(.22,1,.36,1), border-color .18s cubic-bezier(.22,1,.36,1);
     }
     .card:hover { transform: translateY(-3px); border-color: rgba(0,229,160,.35); }
@@ -580,7 +580,7 @@ export function renderBotPanelHtml({
     .btn.blue { background:var(--blue); color:#fff; }
     .btn.red { background:var(--red); color:#fff; }
     .grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-bottom:18px; }
-    .card { border-radius:16px; border:1px solid var(--line); background:var(--bg2); padding:18px; display:flex; flex-direction:column; gap:10px; transition:border-color .18s cubic-bezier(.22,1,.36,1), transform .18s cubic-bezier(.22,1,.36,1); }
+    .card { border-radius:18px; border:1px solid var(--line); background:var(--bg2); padding:14px; display:flex; flex-direction:column; gap:10px; transition:border-color .18s cubic-bezier(.22,1,.36,1), transform .18s cubic-bezier(.22,1,.36,1); }
     .card:hover { border-color:rgba(0,229,160,.32); }
     .card h2 { display:flex; align-items:center; gap:8px; margin:0; font-size:.98rem; }
     .card p { margin:0; font-size:.83rem; color:var(--muted); }

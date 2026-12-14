@@ -257,23 +257,23 @@ export async function consolidateGuildRoles({
 }
 
 export const ROLE_COLOR_PALETTE = [
-  { name: "Team Admin", hex: "#2563EB" },
-  { name: "Muntru Bot", hex: "#E67E22" },
-  { name: "Endurance Team", hex: "#16A34A" },
-  { name: "Iracing", hex: "#DA291C" },
-  { name: "Setups / Ingeniería", hex: "#EAB308" },
+  { name: "Team Admin", preserve: true, note: "mantener azul oscuro actual" },
+  { name: "Muntru Bot", hex: "#F97316" },
+  { name: "Endurance Team", hex: "#22C55E" },
+  { name: "Iracing", hex: "#EF4444" },
+  { name: "Setups / Ingeniería", hex: "#FACC15" },
   { name: "Fans", hex: "#38BDF8" },
   { name: "Free Stuff", hex: "#10B981" },
   { name: "Server Booster", hex: "#F472B6" },
   { name: "Radio 1", hex: "#A855F7" },
   { name: "Radio 2", hex: "#EC4899" },
   { name: "Musico", hex: "#60A5FA" },
-  { name: "BOTS", hex: "#EF4444" },
+  { name: "BOTS", hex: "#FB7185" },
   { name: "carl-bot", hex: "#14B8A6" },
   { name: "DisTube", hex: "#818CF8" },
   { name: "YAGPDB.xyz", hex: "#2DD4BF" },
-  { name: "muted", hex: "#4B5563" },
-  { name: "@everyone", hex: "#94A3B8" },
+  { name: "muted", hex: "#52525B" },
+  { name: "@everyone", hex: "#A1A1AA" },
 ];
 
 function normRoleKey(value) {
@@ -344,12 +344,16 @@ export async function syncGuildRoleColors({
   const failed = [];
 
   for (const spec of palette) {
+    const role = (spec.id && byId.get(String(spec.id))) || byNormName.get(normRoleKey(spec.name)) || null;
+    if (spec.preserve) {
+      if (role) unchanged.push({ id: String(role.id), name: String(role.name || spec.name), preserved: true });
+      continue;
+    }
     const targetColor = parseHexColor(spec.hex);
     if (targetColor === null) {
       failed.push({ name: spec.name, hex: spec.hex, reason: "invalid_hex", status: 0 });
       continue;
     }
-    const role = (spec.id && byId.get(String(spec.id))) || byNormName.get(normRoleKey(spec.name)) || null;
     if (!role) {
       missing.push({ name: spec.name, hex: spec.hex });
       continue;

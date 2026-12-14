@@ -70,7 +70,7 @@ test("roles-manager: backs up roles before consolidation, reassigns members & ne
   assert.equal(calls.some((c) => c.method === "DELETE" && c.route.includes("r_admin")), false);
 });
 
-test("roles-manager: syncGuildRoleColors applies HEX palette on-demand with 0 D1 reads and reports hierarchy/everyone failures", async () => {
+test("roles-manager: syncGuildRoleColors applies HEX palette on-demand with 0 D1 reads and preserves Team Admin", async () => {
   assert.equal(ROLE_COLOR_PALETTE.length, 17);
   const mem = new Map();
   const store = { get: async (k) => mem.get(k), put: async (k, v) => mem.set(k, v) };
@@ -81,7 +81,7 @@ test("roles-manager: syncGuildRoleColors applies HEX palette on-demand with 0 D1
         ok: true,
         status: 200,
         data: [
-          { id: "r_admin", name: "Team Admin", position: 19, color: 0, managed: false },
+          { id: "r_admin", name: "Team Admin", position: 19, color: 0x1E3A8A, managed: false },
           { id: "r_bot", name: "Muntru Bot", position: 18, color: 0, managed: true },
           { id: "r_ir", name: "Iracing", position: 10, color: 0, managed: false },
           { id: "r_fans", name: "Fans", position: 5, color: 0x38BDF8, managed: false },
@@ -102,11 +102,11 @@ test("roles-manager: syncGuildRoleColors applies HEX palette on-demand with 0 D1
   const res = await syncGuildRoleColors({ env: {}, api, store, botUserId: "bot1", dryRun: false });
   assert.equal(res.ok, true);
   assert.equal(res.d1Reads, 0);
-  assert.equal(res.updated.some((r) => r.name === "Iracing" && r.hex === "#DA291C"), true);
+  assert.equal(res.updated.some((r) => r.name === "Iracing" && r.hex === "#EF4444"), true);
+  assert.equal(res.unchanged.some((r) => r.name === "Team Admin" && r.preserved === true), true);
   assert.equal(res.unchanged.some((r) => r.name === "Fans"), true);
-  assert.equal(res.failed.some((r) => r.name === "Team Admin" && r.reason === "role_hierarchy_above_or_equal_bot"), true);
   assert.equal(res.failed.some((r) => r.name === "@everyone"), true);
   assert.equal(patches.length, 1);
-  assert.equal(patches[0].body.color, 0xDA291C);
+  assert.equal(patches[0].body.color, 0xEF4444);
   assert.ok(mem.get("roles_colors_last_sync"));
 });
