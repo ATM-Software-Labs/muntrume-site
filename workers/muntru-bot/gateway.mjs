@@ -32,6 +32,13 @@ import { isGeneralChannel, canReplyToGeneralMention, sanitizeBotText, CHANNEL_RO
 import { syncBopLapsTable, handleBopLapsInteraction, handleBopLapsAutocomplete } from "./bop-laps.mjs";
 import { runFullGeneralMaintenance } from "./general-cleanup-and-archive.mjs";
 import { getActiveWindowStatus } from "./schedule-window.mjs";
+import {
+  pickTeammateReaction,
+  canReactInChannel,
+  buildTeammateOpinion,
+  isTeammateOpinionPrompt,
+  createQuestionRescueTracker,
+} from "./teammate.mjs";
 
 const GATEWAY = "https://gateway.discord.gg/?v=10&encoding=json";
 // GUILDS + GUILD_MEMBERS (optional) + GUILD_MESSAGES + DIRECT_MESSAGES + MESSAGE_CONTENT.
@@ -43,13 +50,15 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "48";
+export const CODE_REV = "49";
 
 export class GatewayBot extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.sorter = null; this.assistant = null; this.idleWatcher = null; this.engagement = null; this.digest = null; this.aiLoop = null;
     this.lastGeneralMentionReplyMs = 0;
+    this.lastReactByChannel = new Map();
+    this.questionRescue = createQuestionRescueTracker();
     this.intents = env.DISCORD_ENGAGE_ENABLED === "1" ? INTENTS_WITH_MEMBERS : INTENTS_FULL;
     this.ws = null; this.seq = null; this.botId = env.DISCORD_APPLICATION_ID || null;
     this.acked = true; this.interval = 41250; this.ready = false; this.connecting = null;
@@ -860,6 +869,16 @@ export class GatewayBot extends DurableObject {
             if (inGeneral && !canReplyToGeneralMention(this.lastGeneralMentionReplyMs, Date.now(), Number(env.GENERAL_MENTION_COOLDOWN_MS || 120000))) {
               break; // Respect strict anti-spam cooldown in #general
             }
+            if (isMention && isTeammateOpinionPrompt(m.d.content)) {
+              const opinion = sanitizeBotText(buildTeammateOpinion(m.d.content, { origin: env.PUBLIC_SITE_ORIGIN || "https://muntru.me" }));
+              if (inGeneral) this.lastGeneralMentionReplyMs = Date.now();
+              await this.api("POST", "/channels/" + m.d.channel_id + "/messages", {
+                content: opinion,
+                message_reference: m.d.id ? { message_id: m.d.id } : undefined,
+                allowed_mentions: { parse: [] },
+              });
+              break;
+            }
             const reply = await (await this.getAssistant()).handleMessage(m.d, selfId);
             if (reply) {
               if (typeof reply.content === "string") {
@@ -869,6 +888,26 @@ export class GatewayBot extends DurableObject {
               await this.api("POST", "/channels/" + m.d.channel_id + "/messages", reply);
               break;
             }
+          }
+          // Subtle teammate reaction with per-channel cooldown (never in #general) & unanswered question tracker
+          if (!isDm) {
+            const chId = String(m.d.channel_id || "");
+            const nowMs = Date.now();
+            const isBotAuthor = Boolean(m.d.author?.bot) || (selfId && String(m.d.author?.id || "") === String(selfId));
+            const emoji = pickTeammateReaction(m.d.content);
+            if (emoji && m.d.id && canReactInChannel({
+              channelId: chId,
+              isBot: isBotAuthor,
+              isDm,
+              lastReactMs: this.lastReactByChannel.get(chId) || 0,
+              nowMs,
+              cooldownMs: Number(env.TEAMMATE_REACT_COOLDOWN_MS || 300000),
+              env,
+            })) {
+              this.lastReactByChannel.set(chId, nowMs);
+              this.api("PUT", `/channels/${chId}/messages/${m.d.id}/reactions/${encodeURIComponent(emoji)}/@me`).catch(() => {});
+            }
+            this.questionRescue.onMessage(m.d, { env, nowMs, selfId });
           }
           const out = await (await this.getSorter()).handleMessage(m.d);
           if (out === "forwarded" || out === "failed" || out === "dry" || out === "rate_limited") log({ msg: "autosort", out });
@@ -929,6 +968,18 @@ export class GatewayBot extends DurableObject {
       await this.syncBopLaps({ dryRun: false });
       await this.runRadar({ dryRun: false });
       await this.runServerHealth({ dryRun: false });
+      const rescues = this.questionRescue.collectDueRescues({
+        nowMs: Date.now(),
+        isActiveWindow: win.isActive,
+        origin: env.PUBLIC_SITE_ORIGIN || "https://muntru.me",
+      });
+      for (const r of rescues) {
+        await this.api("POST", `/channels/${r.channelId}/messages`, {
+          content: r.content,
+          message_reference: r.replyToMessageId ? { message_id: r.replyToMessageId } : undefined,
+          allowed_mentions: { parse: [] },
+        }).catch(() => {});
+      }
       await (await this.getAiLoop()).flush();
     } catch (e) {
       log({ msg: "idle_tick_error", error: String(e && e.message).slice(0, 120) });

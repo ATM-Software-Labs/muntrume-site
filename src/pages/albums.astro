@@ -418,25 +418,6 @@ const serializedTrackAlbums = JSON.stringify(staticTrackAlbums);
       searchEl?.addEventListener("input", render);
       document.addEventListener("muntru:i18n", () => { renderPills(); render(); });
 
-      // Circuit albums: rendered lazily the first time the section is opened
-      const circuitsEl = document.getElementById("albumCircuits");
-      const circuitsGrid = document.getElementById("albumCircuitsGrid");
-      circuitsEl?.addEventListener("toggle", () => {
-        if (!circuitsEl.open || !circuitsGrid || circuitsGrid.childElementCount) return;
-        let tracks = [];
-        try {
-          const raw = document.getElementById("trackAlbumsData");
-          if (raw && raw.textContent) tracks = JSON.parse(raw.textContent);
-        } catch {}
-        const esc = (v) => String(v || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] || c));
-        circuitsGrid.innerHTML = tracks.map((t) => `
-          <a href="/gallery/?view=circuits&track=${encodeURIComponent(t.slug)}" class="alb-track group">
-            <span class="alb-track__img"><img src="${esc(t.cover)}" alt="${esc(t.car)}" width="320" height="180" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></span>
-            <span class="alb-track__name">${esc(t.car)}</span>
-            <span class="alb-track__count tabular-nums">${Number(t.count) || 0}</span>
-          </a>`).join("");
-      });
-
       // Render static catalog immediately (0 D1 reads, instant load)
       renderPills();
       render();

@@ -1,5 +1,6 @@
 /** Staff commands of the AutoSort feature. Registered by workers/muntru-bot/register.mjs together with the assistant commands. */
 import { TARGET_LABELS } from "./classify.mjs";
+import { buildTeammateOpinion } from "./teammate.mjs";
 
 export const MENU_FORWARD_NAME = "Reenviar a…";
 const MANAGE_MESSAGES = "8192";
@@ -116,6 +117,16 @@ export const AUTOSORT_COMMANDS = [
     contexts: [0, 1, 2],
     integration_types: [0, 1],
     options: [
+      { type: 5, name: "solo_para_mi", description: "Responder solo para mí (efímero)", required: false },
+    ],
+  },
+  {
+    name: "opina",
+    description: "Opinión rápida de compañero de equipo sobre setup, ritmo o estrategia",
+    contexts: [0, 1, 2],
+    integration_types: [0, 1],
+    options: [
+      { type: 3, name: "tema", description: "Qué quieres consultar (ej. lluvia, fuel, gomas, Monza GT3)", required: true },
       { type: 5, name: "solo_para_mi", description: "Responder solo para mí (efímero)", required: false },
     ],
   },
@@ -303,6 +314,22 @@ export function handleAutosortInteraction(interaction, { stub, env }) {
         type: 4,
         data: {
           content: lines.join("\n"),
+          ...(isPrivate ? { flags: 64 } : {}),
+          allowed_mentions: { parse: [] },
+        },
+      },
+    };
+  }
+  if (interaction.type === 2 && d.name === "opina") {
+    const opts = d.options || [];
+    const get = (n) => { const o = opts.find((x) => x.name === n); return o ? o.value : undefined; };
+    const topic = String(get("tema") || "").trim();
+    const isPrivate = get("solo_para_mi") === true || get("ephemeral") === true;
+    return {
+      response: {
+        type: 4,
+        data: {
+          content: buildTeammateOpinion(topic, { origin }),
           ...(isPrivate ? { flags: 64 } : {}),
           allowed_mentions: { parse: [] },
         },
