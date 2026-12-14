@@ -46,6 +46,70 @@ const BACKUP_DIR = path.join(
 const MIN_NATIVE_BYTES = 1500;
 const VARIANTS: VariantCode[] = ["Q", "R", "END", "W"];
 
+function shortTrackCode(trackName: string): string {
+  const t = trackName.toLowerCase();
+  if (/monza/.test(t)) return "MNZ";
+  if (/watkins/.test(t)) return "WGL";
+  if (/paul\s*ricard/.test(t)) return "RIC";
+  if (/road\s*america/.test(t)) return "RA";
+  if (/road\s*atlanta/.test(t)) return "RATL";
+  if (/motegi/.test(t)) return "MOT";
+  if (/canadian\s*tire|mosport/.test(t)) return "CTMP";
+  if (/sebring/.test(t)) return "SEB";
+  if (/barcelona|catalunya/.test(t)) return "BAR";
+  if (/daytona/.test(t)) return "DAY";
+  if (/fuji/.test(t)) return "FUJ";
+  if (/imola|enzo/.test(t)) return "IML";
+  if (/spa/.test(t)) return "SPA";
+  if (/suzuka/.test(t)) return "SUZ";
+  if (/silverstone/.test(t)) return "SILV";
+  if (/laguna\s*seca/.test(t)) return "LAG";
+  if (/mugello/.test(t)) return "MUG";
+  if (/red\s*bull\s*ring/.test(t)) return "RBR";
+  if (/zandvoort/.test(t)) return "ZAN";
+  if (/virginia|vir\b/.test(t)) return "VIR";
+  if (/mans|sarthe/.test(t)) return "LM";
+  if (/interlagos|pace/.test(t)) return "INT";
+  if (/bathurst|panorama/.test(t)) return "BAT";
+  if (/nurburgring|nürburgring/.test(t)) return "NUR";
+  if (/hockenheim/.test(t)) return "HOC";
+  if (/indianapolis/.test(t)) return "INDY";
+  if (/long\s*beach/.test(t)) return "LB";
+  if (/americas|cota/.test(t)) return "COTA";
+  if (/hungar/.test(t)) return "HUN";
+  if (/algarve|portim/.test(t)) return "ALG";
+  if (/oulton/.test(t)) return "OUL";
+  if (/brands/.test(t)) return "BH";
+  if (/donington/.test(t)) return "DON";
+  if (/mid.?ohio/.test(t)) return "MOH";
+  if (/misano/.test(t)) return "MIS";
+  if (/okayama/.test(t)) return "OKA";
+  if (/phillip/.test(t)) return "PI";
+  if (/zolder/.test(t)) return "ZOL";
+  return slugifySetup(trackName).replace(/-/g, "").toUpperCase().slice(0, 6);
+}
+
+function moveOld992RToArchive(rootDir: string, bucket: string): number {
+  let moved = 0;
+  if (!fs.existsSync(rootDir)) return moved;
+  const walk = (dir: string) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, e.name);
+      if (e.isDirectory()) {
+        walk(full);
+      } else if (e.isFile() && /^MMT_992R_/i.test(e.name)) {
+        const rel = path.relative(rootDir, full);
+        const dest = path.join(BACKUP_DIR, "renamed_992r", bucket, rel);
+        fs.mkdirSync(path.dirname(dest), { recursive: true });
+        try { fs.renameSync(full, dest); } catch { fs.copyFileSync(full, dest); fs.unlinkSync(full); }
+        moved++;
+      }
+    }
+  };
+  walk(rootDir);
+  return moved;
+}
+
 function isNativeIracingSto(filePath: string): boolean {
   try {
     const st = fs.statSync(filePath);
@@ -166,7 +230,7 @@ function main() {
       const cfg = String(w.config || "").trim();
       if (!tName || /\b(oval|dirt|rallycross)\b/i.test(`${tName} ${cfg}`)) continue;
       const trackSlug = slugifySetup(tName);
-      const trackShort = trackSlug.replace(/-/g, "").toUpperCase().slice(0, 12);
+      const trackShort = shortTrackCode(tName);
       if (!allTracks.has(trackSlug)) allTracks.set(trackSlug, { trackName: tName, trackSlug, trackShort });
       if (!Number.isFinite(w.week_num) || w.week_num < 1 || w.week_num > 12) continue;
       const dirName = tName.replace(/[<>:"/\\|?*]/g, "").trim();
@@ -179,6 +243,9 @@ function main() {
   let backedUp = 0;
   let localWritten = 0;
   let publicWritten = 0;
+  const archivedOld992R =
+    moveOld992RToArchive(G61_27S1_DIR, "G61_Team") +
+    moveOld992RToArchive(MMT_27S1_DIR, "MMT_by_Muntrume");
 
   for (const [wk, list] of [...byWeek.entries()].sort((a, b) => a[0] - b[0])) {
     list.sort((a, b) => a.prio - b.prio || a.dirName.localeCompare(b.dirName));
@@ -194,7 +261,7 @@ function main() {
     for (const item of picked) {
       for (const variant of VARIANTS) {
         const tpl = pickNativeTemplate(templates, item.trackName, item.trackShort, variant);
-        const fileName = `MMT_992R_${item.trackShort}_${variant}.sto`;
+        const fileName = `MMT_P911_${item.trackShort}_${variant}.sto`;
         const rel = path.join(weekLabel, item.dirName, fileName);
 
         for (const [bucket, root] of [["G61_Team", G61_27S1_DIR], ["MMT_by_Muntrume", MMT_27S1_DIR]] as const) {
@@ -221,7 +288,7 @@ function main() {
     }
   }
 
-  console.log(JSON.stringify({ nativeTemplatesFound: templates.length, backedUp, localWritten, publicWritten }, null, 2));
+  console.log(JSON.stringify({ nativeTemplatesFound: templates.length, archivedOld992R, backedUp, localWritten, publicWritten }, null, 2));
 }
 
 main();
