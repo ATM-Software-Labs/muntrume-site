@@ -24,7 +24,7 @@ import { runRadarCycle, handleRadarInteraction } from "./radar.mjs";
 import { buildRadarSourcesConfig } from "./radar-sources.mjs";
 import raceForumFeed from "virtual:race-forum-feed";
 import { runServerHealthAudit } from "./server-health.mjs";
-import { auditGuildRoles, consolidateGuildRoles, syncGuildRoleColors } from "./roles-manager.mjs";
+import { auditGuildRoles, consolidateGuildRoles, syncGuildRoleColors, PROTECTED_ROLES } from "./roles-manager.mjs";
 import { applyProgressiveAccess, handleSelfRoleInteraction } from "./progressive-access.mjs";
 import { handleCondicionesInteraction } from "./event-conditions.mjs";
 import eventConditionsData from "virtual:event-conditions-data";
@@ -43,7 +43,7 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "47";
+export const CODE_REV = "48";
 
 export class GatewayBot extends DurableObject {
   constructor(ctx, env) {
@@ -308,12 +308,26 @@ export class GatewayBot extends DurableObject {
     const lastBoot = await this.ctx.storage.get("last_boot_verify").catch(() => null);
     const activeWindow = await this.getActiveWindow();
     const guildId = String(env.DISCORD_GUILD_ID || "1188239582865661992");
+    const protectedRoles = PROTECTED_ROLES.map((r) => ({ id: r.id, name: r.name, preserve: true }));
+    // Resumen por servidor construido solo con lo ya leído arriba (0 lecturas extra, 0 D1).
+    const guildSummary = {
+      id: guildId,
+      name: "Muntrume Motorsport",
+      isDefault: true,
+      activeWindow: activeWindow || null,
+      bopLaps: bopCache ? Number(bopCache.parsedLapsCount || 0) : 0,
+      bopUpdatedAt: bopCache?.updatedAt || null,
+      dedicatedChannels: dedicated && typeof dedicated === "object" ? Object.keys(dedicated).length : 0,
+      lastBootAt: lastBoot?.at || null,
+      protectedRoles,
+    };
     return {
       ok: true,
       d1Reads: 0,
       codeRev: CODE_REV,
       guildId,
-      guilds: [{ id: guildId, name: "Muntrume Motorsport" }],
+      guilds: [guildSummary],
+      protectedRoles,
       activeWindow,
       radarConfig: {
         minBatch: Number(runtimeCfg?.minBatch || 2) || 2,

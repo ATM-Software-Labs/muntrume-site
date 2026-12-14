@@ -310,7 +310,7 @@ input[type="search"]:focus {
   transition: none !important;
 }
 
-/* Kapps-style 1-line tabular HUD rows (CSP-safe classes) */
+/* 1-line tabular HUD rows (CSP-safe classes) */
 :root {
   --mmt-hud-row: 18px;
   --mmt-hud-header: 16px;
@@ -1130,7 +1130,7 @@ html.mmt-light-perf .mmt-adv[open] > .mmt-adv-body { transition: none; animation
 }
 header .mmt-compact-btn, header button { white-space: nowrap; }
 
-/* EM-7 · Kapps-style standings: stable numeric columns, player row, states, lap highlights */
+/* EM-7 · Standings: stable numeric columns, player row, states, lap highlights */
 .mmt-std-row .mmt-cell-pos,
 .mmt-std-row .mmt-cell-num,
 .mmt-std-row .mmt-cell-lap,
@@ -1189,4 +1189,23 @@ header .mmt-compact-btn, header button { white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) {
   .animate-spin,
   .animate-pulse { animation: none !important; }
+}
+
+/* Pulido PC / ventana estrecha: cifras tabulares, objetivos táctiles, listas de setups y overlays */
+.font-mono, .mmt-display, time, output { font-variant-numeric: tabular-nums; }
+:where(#appNav, header) :is(button, a) { -webkit-tap-highlight-color: transparent; }
+@media (min-width: 1600px) {
+  main { max-width: 1520px; margin-left: auto; margin-right: auto; }
+}
+@media (max-width: 900px) {
+  .h-7 { min-height: 32px; }
+  .flex.flex-wrap.items-end.justify-between { align-items: stretch; }
+}
+@media (max-width: 640px) {
+  .text-4xl.mmt-display { font-size: 1.75rem; }
+  .h-11 { min-height: 44px; }
+  .truncate { max-width: 100%; }
+}
+@media (pointer: coarse) {
+  .mmt-shell-toggle, .mmt-chip, .strat-preset { min-height: 40px; }
 }

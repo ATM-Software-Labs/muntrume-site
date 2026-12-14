@@ -1,0 +1,77 @@
+/* Capa ligera de pulido UI (todas las páginas): foco visible, cifras tabulares,
+   radios concéntricos, objetivos táctiles y movimiento reducido. Sin shaders ni librerías. */
+:root {
+  --ui-radius-outer: 16px;
+  --ui-radius-pad: 6px;
+  --ui-radius-inner: calc(var(--ui-radius-outer) - var(--ui-radius-pad));
+  --ui-ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid var(--r-accent, #00e5a0);
+  outline-offset: 2px;
+}
+:where(a, button, summary):focus:not(:focus-visible) { outline: none; }
+
+:where(time, table, output, kbd, .font-mono, [data-num], .stat-value, .kpi-v) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Radios concéntricos: hijo = radio exterior − padding */
+.ui-concentric { border-radius: var(--ui-radius-outer); padding: var(--ui-radius-pad); }
+.ui-concentric > * { border-radius: var(--ui-radius-inner); }
+
+/* Pestañas de vista (galería: coches / circuitos) */
+.gl-view-tabs {
+  display: inline-flex; gap: 4px; padding: 4px; border-radius: 14px;
+  border: 1px solid var(--r-line); background: var(--r-surface);
+}
+.gl-view-tab {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px;
+  border-radius: 10px; font: 700 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: .04em; text-transform: uppercase; color: var(--r-muted); text-decoration: none;
+  transition: background-color .18s var(--ui-ease), color .18s var(--ui-ease);
+}
+.gl-view-tab:hover { color: var(--r-text); }
+.gl-view-tab[aria-current="page"] { background: var(--r-accent); color: var(--r-accent-ink, #04130d); }
+.gl-view-count { font-variant-numeric: tabular-nums; opacity: .75; font-weight: 600; }
+
+/* Álbumes: sección aparte de circuitos */
+.alb-circuits {
+  margin-top: 8px; border-radius: 16px; border: 1px solid var(--r-line);
+  background: var(--r-surface); overflow: hidden;
+}
+.alb-circuits__sum {
+  display: flex; align-items: center; gap: 12px; padding: 14px 16px; cursor: pointer; list-style: none;
+}
+.alb-circuits__sum::-webkit-details-marker { display: none; }
+.alb-circuits__title { font-weight: 800; font-size: 1rem; color: var(--r-text); }
+.alb-circuits__meta { font: 600 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--r-muted); }
+.alb-circuits__chev { margin-left: auto; color: var(--r-muted); transition: transform .2s var(--ui-ease); }
+.alb-circuits[open] .alb-circuits__chev { transform: rotate(180deg); }
+.alb-track {
+  display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; padding: 6px; border-radius: 12px;
+  border: 1px solid var(--r-line); background: var(--r-bg); text-decoration: none;
+  transition: border-color .18s var(--ui-ease);
+}
+.alb-track:hover { border-color: var(--r-accent); }
+.alb-track__img { grid-column: 1 / -1; display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 6px; background: var(--r-bg-2, #0d1216); }
+.alb-track__img img { width: 100%; height: 100%; object-fit: cover; }
+.alb-track__name { font-size: 12px; font-weight: 700; color: var(--r-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.alb-track__count { font: 600 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--r-muted); }
+.gl-cta-link { font: 700 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--r-accent); text-decoration: none; }
+.gl-cta-link:hover { text-decoration: underline; }
+
+/* Objetivos táctiles mínimos en pantallas táctiles */
+@media (pointer: coarse) {
+  .galeria-filter-btn, [data-album-cat], .gl-view-tab, #glSortSelect { min-height: 40px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

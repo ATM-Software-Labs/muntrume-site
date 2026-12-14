@@ -785,6 +785,25 @@ export function renderBotPanelHtml({
     }
     .out[data-state="err"] { color:#fecaca; }
     [hidden] { display:none !important; }
+    .guild-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr)); gap:10px; margin-bottom:16px; }
+    .guild-card {
+      display:grid; gap:8px; padding:6px; border-radius:16px; border:1px solid var(--line); background:var(--bg2);
+      color:inherit; text-align:left; cursor:pointer; font:inherit;
+      transition:border-color .18s cubic-bezier(.22,1,.36,1), transform .18s cubic-bezier(.22,1,.36,1);
+    }
+    .guild-card:hover { border-color:var(--line2); }
+    .guild-card:active { transform:scale(.99); }
+    .guild-card[aria-pressed="true"] { border-color:rgba(0,229,160,.5); box-shadow:0 0 0 1px rgba(0,229,160,.18) inset; }
+    .guild-card__head { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px 2px; }
+    .guild-card__name { font-weight:800; font-size:.92rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .guild-card__id { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.72rem; color:var(--muted); font-variant-numeric:tabular-nums; }
+    .guild-card__stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+    .guild-stat { padding:8px 10px; border-radius:10px; background:var(--surface); border:1px solid var(--line); }
+    .guild-stat b { display:block; font-size:.95rem; font-variant-numeric:tabular-nums; }
+    .guild-stat span { font-size:10px; text-transform:uppercase; letter-spacing:.04em; white-space:nowrap; color:var(--muted); font-weight:700; }
+    .guild-heading { display:flex; flex-wrap:wrap; align-items:baseline; gap:8px; margin:0 0 2px; font-size:.78rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); font-weight:700; }
+    .guild-heading strong { color:var(--ink); font-size:.95rem; text-transform:none; letter-spacing:0; }
+    .chip.lock { border-color:rgba(37,99,235,.5); color:#bfdbfe; background:rgba(37,99,235,.12); }
     @media (max-width:860px) {
       .console-shell { grid-template-columns:1fr; }
       .console-nav { position:static; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); }
@@ -796,7 +815,7 @@ export function renderBotPanelHtml({
       .kpi-row { grid-template-columns:1fr; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .btn, .panel-card, .cnav-btn { transition:none !important; transform:none !important; }
+      .btn, .panel-card, .cnav-btn, .guild-card { transition:none !important; transform:none !important; }
     }
     ${SHARED_CHROME_CSS}
   </style>
@@ -845,6 +864,10 @@ export function renderBotPanelHtml({
     </section>
 
     <div id="controlsWrap" hidden>
+      <section aria-label="Servidores">
+        <div class="guild-heading">Servidores</div>
+        <div class="guild-grid" id="guildCards" role="group" aria-label="Elegir servidor"></div>
+      </section>
       <div class="console-shell">
         <nav class="console-nav" aria-label="Secciones del panel">
           <button type="button" class="cnav-btn is-on" data-sec="overview">Resumen</button>
@@ -855,6 +878,7 @@ export function renderBotPanelHtml({
         </nav>
 
         <div class="console-main">
+          <p class="guild-heading">Servidor activo <strong id="guildActiveName">Muntrume Motorsport</strong> <span class="guild-card__id" id="guildActiveId">1188239582865661992</span></p>
           <section data-panel-sec="overview">
             <div class="kpi-row">
               <div class="kpi"><div class="kpi-k">Guild activo</div><div class="kpi-v" id="kpiGuild">1188239582865661992</div></div>
@@ -914,6 +938,8 @@ export function renderBotPanelHtml({
               <span>Roles HEX y Canales</span>
             </h2>
             <p>Mantiene públicos <code>AUTOMATED</code>, <code>RACES</code>, <code>SETUPS</code>, <code>RACE FORUM</code> y <code>COMMUNITY</code>. La paleta HEX preserva intacto el azul oscuro de <code>Team Admin</code>.</p>
+            <div class="chips" id="protectedChips"><span class="chip lock" title="preserve: true">Team Admin · protegido</span></div>
+            <p>Los roles protegidos (<code>preserve: true</code>) no se pueden borrar, renombrar ni recolorear desde el panel.</p>
             <div class="row">
               <button type="button" class="btn sec" data-api="/api/panel/channels-repair" data-body='{"dryRun":false}'>Reparar permisos</button>
               <button type="button" class="btn sec" data-api="/api/panel/roles-colors" data-body='{"dryRun":true}'>Simular colores</button>
@@ -942,6 +968,63 @@ export function renderBotPanelHtml({
       var loginCard = document.getElementById("loginCard");
       var userCard = document.getElementById("userCard");
       var controlsWrap = document.getElementById("controlsWrap");
+      var lastState = null;
+      function esc(v) {
+        return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      function guildList() {
+        return (lastState && Array.isArray(lastState.guilds) && lastState.guilds.length)
+          ? lastState.guilds
+          : [{ id: "1188239582865661992", name: "Muntrume Motorsport" }];
+      }
+      function findGuild(id) {
+        var list = guildList();
+        for (var i = 0; i < list.length; i++) if (String(list[i].id) === String(id)) return list[i];
+        return list[0];
+      }
+      // Pinta tarjetas y KPIs por servidor con el estado ya cargado (sin peticiones nuevas, 0 D1).
+      function renderGuilds() {
+        var wrap = document.getElementById("guildCards");
+        var sel = currentGuildId();
+        if (wrap) {
+          wrap.innerHTML = guildList().map(function (g) {
+            var on = String(g.id) === String(sel);
+            return '<button type="button" class="guild-card" data-guild="' + esc(g.id) + '" aria-pressed="' + (on ? "true" : "false") + '">'
+              + '<span class="guild-card__head"><span class="guild-card__name">' + esc(g.name || "Servidor") + '</span><span class="guild-card__id">' + esc(g.id) + '</span></span>'
+              + '<span class="guild-card__stats">'
+              + '<span class="guild-stat"><b>' + esc(g.bopLaps != null ? g.bopLaps : "—") + '</b><span>Vueltas BoP</span></span>'
+              + '<span class="guild-stat"><b>' + esc(g.dedicatedChannels != null ? g.dedicatedChannels : "—") + '</b><span>Canales</span></span>'
+              + '<span class="guild-stat"><b>' + esc((g.protectedRoles || []).length) + '</b><span>Protegidos</span></span>'
+              + '</span></button>';
+          }).join("");
+        }
+        var g = findGuild(sel);
+        var n = document.getElementById("guildActiveName");
+        var i = document.getElementById("guildActiveId");
+        if (n) n.textContent = g.name || "Servidor";
+        if (i) i.textContent = String(g.id);
+        var kg = document.getElementById("kpiGuild");
+        if (kg) kg.textContent = g.name || String(g.id);
+        var kl = document.getElementById("kpiLaps");
+        if (kl && g.bopLaps != null) kl.textContent = String(g.bopLaps);
+        var pc = document.getElementById("protectedChips");
+        if (pc && Array.isArray(g.protectedRoles) && g.protectedRoles.length) {
+          pc.innerHTML = g.protectedRoles.map(function (r) {
+            return '<span class="chip lock" title="preserve: true">' + esc(r.name) + ' · protegido</span>';
+          }).join("");
+        }
+      }
+      function selectGuild(id) {
+        if (guildSelect) guildSelect.value = String(id);
+        try { localStorage.setItem("muntru_panel_guild", currentGuildId()); } catch (e) {}
+        renderGuilds();
+      }
+      document.getElementById("guildCards").addEventListener("click", function (e) {
+        var b = e.target.closest("[data-guild]");
+        if (b) selectGuild(b.getAttribute("data-guild"));
+      });
       function currentGuildId() {
         return (guildSelect && guildSelect.value) || "1188239582865661992";
       }
@@ -982,11 +1065,7 @@ export function renderBotPanelHtml({
           var savedG = localStorage.getItem("muntru_panel_guild");
           if (savedG) guildSelect.value = savedG;
         } catch (e) {}
-        guildSelect.addEventListener("change", function () {
-          try { localStorage.setItem("muntru_panel_guild", currentGuildId()); } catch (e) {}
-          var kg = document.getElementById("kpiGuild");
-          if (kg) kg.textContent = currentGuildId();
-        });
+        guildSelect.addEventListener("change", function () { selectGuild(currentGuildId()); });
       }
       async function apiCall(method, path, bodyObj) {
         try {
@@ -1010,15 +1089,15 @@ export function renderBotPanelHtml({
           var r = await apiCall("GET", "/api/panel/state");
           show("GET /api/panel/state (" + r.status + ")", r.data, r.ok);
           if (r.ok && r.data) {
+            lastState = r.data;
             if (Array.isArray(r.data.guilds) && r.data.guilds.length && guildSelect) {
               var prev = currentGuildId();
               guildSelect.innerHTML = r.data.guilds.map(function (g) {
-                return '<option value="' + g.id + '">' + g.id + ' · ' + g.name + '</option>';
+                return '<option value="' + esc(g.id) + '">' + esc(g.name) + ' · ' + esc(g.id) + '</option>';
               }).join("");
               guildSelect.value = prev;
+              if (!guildSelect.value) guildSelect.value = String(r.data.guilds[0].id);
             }
-            var kg = document.getElementById("kpiGuild");
-            if (kg) kg.textContent = currentGuildId();
             var kw = document.getElementById("kpiWindow");
             var wc = document.getElementById("windowChip");
             if (r.data.activeWindow) {
@@ -1028,6 +1107,7 @@ export function renderBotPanelHtml({
             }
             var kl = document.getElementById("kpiLaps");
             if (kl && r.data.bopSummary) kl.textContent = String(r.data.bopSummary.parsedLapsCount || 0);
+            renderGuilds();
             if (r.data.radarConfig) {
               var rc = r.data.radarConfig;
               document.getElementById("ytOn").checked = Boolean(rc.youtube && rc.youtube.enabled);

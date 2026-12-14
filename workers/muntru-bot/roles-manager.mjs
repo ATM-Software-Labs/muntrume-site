@@ -7,6 +7,21 @@
  * - Keeps a clean Spanish structure of at most 4–5 core iRacing roles.
  */
 
+/**
+ * Roles protegidos: ninguna acción del panel o del bot puede borrarlos, renombrarlos ni recolorearlos.
+ * Se comparan por ID y, como respaldo, por nombre normalizado.
+ */
+export const PROTECTED_ROLES = Object.freeze([
+  Object.freeze({ id: "1188244948546506843", name: "Team Admin", preserve: true }),
+]);
+
+export function isProtectedRole(role) {
+  if (!role) return false;
+  const id = String(role.id || "");
+  const key = String(role.name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+  return PROTECTED_ROLES.some((p) => p.preserve && ((id && id === p.id) || (key && key === p.name.toLowerCase())));
+}
+
 const OTHER_SIM_RE = /^(?:ac|acc|lmu|rf2|rfactor2?)$/i;
 const OTHER_SIM_PARTIAL_RE = /\b(acc|assetto\s*corsa|competizione|lmu|le\s*mans\s*ultimate|rfactor2?|rf2|f1\s*2\d|formula\s*1\s*game|gt7|gran\s*turismo|forza|ams2|automobilista|raceroom|rrre|wrc|dirt\s*rally|ea\s*wrc|rennsport|project\s*cars|pcars|beamng|valorant|cs2|minecraft|rocket\s*league|fortnite|cod|warzone)\b/i;
 const CORE_ADMIN_RE = /\b(admin|administrador|direcci[oó]n|founder|fundador|owner|due[nñ]o|staff|mod|moderador|team\s*principal|jefe)\b/i;
@@ -165,6 +180,10 @@ export async function consolidateGuildRoles({
 
   for (const r of audit.roles) {
     if (!targetRemoveIds.has(r.id)) continue;
+    if (isProtectedRole(r)) {
+      skipped.push({ id: r.id, name: r.name, reason: "protected_preserve" });
+      continue;
+    }
     if (r.managed || r.name === "@everyone") {
       skipped.push({ id: r.id, name: r.name, reason: "protected_system_or_managed" });
       continue;
@@ -203,6 +222,10 @@ export async function consolidateGuildRoles({
     for (const [rid, newName] of Object.entries(renameMap)) {
       const role = audit.roles.find((r) => r.id === String(rid));
       if (!role || role.managed || role.name === "@everyone" || role.name === newName) continue;
+      if (isProtectedRole(role)) {
+        skipped.push({ id: role.id, name: role.name, reason: "protected_preserve" });
+        continue;
+      }
       if (botMaxPos >= 0 && role.position >= botMaxPos) {
         skipped.push({ id: role.id, name: role.name, reason: "rename_above_bot_hierarchy" });
         continue;
@@ -257,7 +280,7 @@ export async function consolidateGuildRoles({
 }
 
 export const ROLE_COLOR_PALETTE = [
-  { name: "Team Admin", preserve: true, note: "mantener azul oscuro actual" },
+  { id: "1188244948546506843", name: "Team Admin", preserve: true, note: "mantener azul oscuro actual" },
   { name: "Muntru Bot", hex: "#F97316" },
   { name: "Endurance Team", hex: "#22C55E" },
   { name: "Iracing", hex: "#EF4444" },
@@ -345,7 +368,7 @@ export async function syncGuildRoleColors({
 
   for (const spec of palette) {
     const role = (spec.id && byId.get(String(spec.id))) || byNormName.get(normRoleKey(spec.name)) || null;
-    if (spec.preserve) {
+    if (spec.preserve || isProtectedRole(role)) {
       if (role) unchanged.push({ id: String(role.id), name: String(role.name || spec.name), preserved: true });
       continue;
     }

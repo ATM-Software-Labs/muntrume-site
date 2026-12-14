@@ -42,6 +42,8 @@ function normStaticCat(raw: string): string {
 const publicDir = path.join(process.cwd(), "public");
 const seenImgs = new Set<string>();
 const staticGalleryItems: StaticGalleryItem[] = [];
+// Circuit captures live in their own view (/gallery/?view=circuits); the main grid shows cars only.
+const staticCircuitItems: StaticGalleryItem[] = [];
 for (const p of TRACK_GALLERY_PHOTOS) {
   if (seenImgs.has(p.img)) continue;
   seenImgs.add(p.img);
@@ -112,7 +114,7 @@ for (const t of rawTracks) {
   const hero = String(t.img || t.thumb || '').trim();
   if (hero && !seenImgs.has(hero)) {
     seenImgs.add(hero);
-    staticGalleryItems.push({
+    staticCircuitItems.push({
       id: `track-${tSlug}-hero`,
       category: 'circuits',
       badge: 'Circuito iRacing',
@@ -130,7 +132,7 @@ for (const t of rawTracks) {
     const shotUrl = String(shots[i] || '').trim();
     if (!shotUrl || seenImgs.has(shotUrl)) continue;
     seenImgs.add(shotUrl);
-    staticGalleryItems.push({
+    staticCircuitItems.push({
       id: `track-${tSlug}-${i + 1}`,
       category: 'circuits',
       badge: 'Circuito iRacing',
@@ -157,9 +159,10 @@ const staticFilterCats = [
   { key: 'cup', label: 'Cup / Turismos', i18n: '' },
   { key: 'formula', label: 'Formula', i18n: '' },
   { key: 'night', label: 'Noche / Resistencia', i18n: 'gal.filter.night' },
-  { key: 'circuits', label: 'Circuitos Road', i18n: 'gal.filter.circuits' },
 ].filter((c) => (staticCategoryCounts[c.key] || 0) > 0);
 const serializedStaticGallery = JSON.stringify(staticGalleryItems);
+const serializedCircuitGallery = JSON.stringify(staticCircuitItems);
+const circuitCount = new Set(staticCircuitItems.map((i) => i.trackSlug || i.circuit)).size;
 
 const gallerySchema = {
   '@context': 'https://schema.org',
@@ -179,7 +182,7 @@ const gallerySchema = {
   ogImageAlt="Galería de competición Muntrume Motorsport"
   schemaJson={gallerySchema}
 >
-  <section class="r-section" style="padding-top: clamp(96px, 11vw, 128px); padding-bottom: 80px; border-top: none;">
+  <section class="r-section" style="padding-top: clamp(84px, 9vw, 108px); padding-bottom: 80px; border-top: none;">
     <div class="r-wrap space-y-8">
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[var(--r-line)]">
       <div class="space-y-2">
@@ -237,6 +240,15 @@ const gallerySchema = {
       </div>
     </div>
 
+    <nav class="gl-view-tabs" aria-label="Vista de la galería">
+      <a href="/gallery/" id="glViewCars" class="gl-view-tab" aria-current="page">
+        <span>Coches</span><span class="gl-view-count">{staticGalleryItems.length}</span>
+      </a>
+      <a href="/gallery/?view=circuits" id="glViewCircuits" class="gl-view-tab">
+        <span>Circuitos</span><span class="gl-view-count">{circuitCount}</span>
+      </a>
+    </nav>
+
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="galeriaGrid">
       {staticGalleryItems.slice(0, 24).map((item) => (
         <article
@@ -281,6 +293,7 @@ const gallerySchema = {
       ))}
     </div>
     <script type="application/json" id="staticGalleryData" set:html={serializedStaticGallery} />
+    <script type="application/json" id="staticCircuitData" set:html={serializedCircuitGallery} />
     <div class="mt-6 flex justify-center">
       <button data-i18n="gal.loadMore" type="button" id="glLoadMoreBtn" hidden class="px-5 py-2.5 rounded-xl border border-[var(--r-line)] bg-[var(--r-surface)] hover:border-[var(--r-accent)] text-xs font-mono font-bold text-[var(--r-text)] transition cursor-pointer">
         Cargar más capturas ↓
@@ -406,6 +419,22 @@ const gallerySchema = {
 </Layout>
 
 <script>
+  // Vista: coches (por defecto) o circuitos (?view=circuits o ?track= sin ?car=)
+  const viewQs = new URLSearchParams(window.location.search);
+  const viewCircuits = viewQs.get('view') === 'circuits' || (Boolean(viewQs.get('track')) && !viewQs.get('car'));
+  if (viewCircuits) {
+    document.getElementById('glViewCars')?.removeAttribute('aria-current');
+    document.getElementById('glViewCircuits')?.setAttribute('aria-current', 'page');
+    const fb = document.getElementById('galleryFilterBar');
+    if (fb) fb.hidden = true;
+    const ss = document.getElementById('glSortSelect');
+    if (ss) ss.hidden = true;
+  }
+  const isCircuitOnlyPhoto = (p: any): boolean => {
+    const cat = String(p?.category || '').trim().toLowerCase();
+    if (/^(circuits?|circuitos?|tracks?)$/.test(cat)) return true;
+    return !p?.car && !p?.carSlug && Boolean(p?.track);
+  };
   const filterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.galeria-filter-btn'));
   const cards = Array.from(document.querySelectorAll<HTMLElement>('.galeria-card'));
   const lb = document.getElementById('galeriaLightbox');
@@ -661,6 +690,7 @@ const gallerySchema = {
     const primary = await fetch(`https://api.muntru.me/api/gallery?status=published&sort=${encodeURIComponent(sort)}&limit=200&offset=0${carParam}`)
       .then((r) => (r.ok ? r.json() : null));
     if (!primary || !Array.isArray(primary.photos)) return primary;
+    primary.photos = primary.photos.filter((p: any) => !isCircuitOnlyPhoto(p));
     if (!initCar) {
       // Exclude residual 1-photo promotional studio renders from the main gallery grid
       const countsBySlug = new Map<string, number>();
@@ -686,6 +716,7 @@ const gallerySchema = {
     for (const ex of extras) {
       if (!ex || !Array.isArray(ex.photos)) continue;
       for (const p of ex.photos) {
+        if (isCircuitOnlyPhoto(p)) continue;
         const k = p.imageUrl || p.id;
         if (!seen.has(k)) {
           seen.add(k);
@@ -697,6 +728,7 @@ const gallerySchema = {
   };
 
   sortSelect?.addEventListener('change', () => {
+    if (viewCircuits) return;
     currentSort = sortSelect.value || 'popular';
     nextOffset = 200;
     void fetchGalleryPage(currentSort).then((data) => {
@@ -713,7 +745,7 @@ const gallerySchema = {
     });
   });
 
-  fetchGalleryPage(currentSort)
+  (viewCircuits ? Promise.resolve(null) : fetchGalleryPage(currentSort))
     .then((data) => {
       if (!data || !Array.isArray(data.photos)) return;
       const grid = document.getElementById('galeriaGrid');
@@ -730,6 +762,7 @@ const gallerySchema = {
         try {
           const carParam = initCar ? `&car=${encodeURIComponent(initCar)}` : '';
           const more = await fetch(`https://api.muntru.me/api/gallery?status=published&sort=${encodeURIComponent(currentSort)}&limit=200&offset=${nextOffset}${carParam}`).then((r) => (r.ok ? r.json() : null));
+          if (more && Array.isArray(more.photos)) more.photos = more.photos.filter((p: any) => !isCircuitOnlyPhoto(p));
           if (more && Array.isArray(more.photos) && more.photos.length > 0) {
             const startIdx = cards.length;
             grid.insertAdjacentHTML('beforeend', more.photos.map((p: any, i: number) => renderCardHtml(p, startIdx + i)).join(''));
@@ -857,7 +890,7 @@ const gallerySchema = {
   // Static Historical iRacing Archive hydration & pagination (0 D1 reads)
   let staticCatalog: any[] = [];
   try {
-    const rawEl = document.getElementById('staticGalleryData');
+    const rawEl = document.getElementById(viewCircuits ? 'staticCircuitData' : 'staticGalleryData');
     if (rawEl && rawEl.textContent) staticCatalog = JSON.parse(rawEl.textContent);
   } catch {}
   let staticShown = 24;

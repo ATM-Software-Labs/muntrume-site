@@ -111,7 +111,11 @@ for (const t of rawTracks) {
 const staticAlbums: StaticAlbumItem[] = Array.from(albumMap.values()).sort((a, b) =>
   a.car.localeCompare(b.car, "es"),
 );
-const serializedStaticAlbums = JSON.stringify(staticAlbums);
+// Main view: cars only. Circuit albums are kept in their own collapsible section.
+const carAlbums: StaticAlbumItem[] = staticAlbums.filter((a) => a.kind !== "track");
+const trackAlbums: StaticAlbumItem[] = staticAlbums.filter((a) => a.kind === "track");
+const serializedStaticAlbums = JSON.stringify(carAlbums);
+const serializedTrackAlbums = JSON.stringify(trackAlbums);
 ---
 
 <Layout
@@ -123,7 +127,7 @@ const serializedStaticAlbums = JSON.stringify(staticAlbums);
   ogImage="https://muntru.me/assets/img/coche1.webp"
   ogImageAlt="Álbumes oficiales Muntrume Motorsport"
 >
-  <section class="r-section" style="padding-top: clamp(96px, 11vw, 128px); padding-bottom: 80px; border-top: none;">
+  <section class="r-section" style="padding-top: clamp(84px, 9vw, 108px); padding-bottom: 80px; border-top: none;">
     <div class="r-wrap space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[var(--r-line)]">
         <div class="space-y-2">
@@ -135,7 +139,7 @@ const serializedStaticAlbums = JSON.stringify(staticAlbums);
             Álbumes oficiales del Paddock
           </h1>
           <p id="albumsCountLabel" class="text-xs sm:text-sm text-[var(--r-muted)] font-mono">
-            Mostrando {staticAlbums.length} de {staticAlbums.length} colecciones oficiales e históricas
+            Mostrando {carAlbums.length} de {carAlbums.length} coches oficiales e históricos
           </p>
         </div>
 
@@ -161,7 +165,7 @@ const serializedStaticAlbums = JSON.stringify(staticAlbums);
       <div id="albumCategoryPills" class="flex flex-wrap items-center gap-2"></div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" id="albumesGrid">
-        {staticAlbums.slice(0, 24).map((album) => (
+        {carAlbums.slice(0, 24).map((album) => (
           <a
             href={album.kind === "track" ? `/gallery/?track=${encodeURIComponent(album.slug)}` : `/gallery/?car=${encodeURIComponent(album.slug)}`}
             data-brand={album.car}
@@ -194,8 +198,23 @@ const serializedStaticAlbums = JSON.stringify(staticAlbums);
           </a>
         ))}
       </div>
+
+      {trackAlbums.length > 0 && (
+        <details class="alb-circuits" id="albumCircuits">
+          <summary class="alb-circuits__sum">
+            <span class="alb-circuits__title">Circuitos</span>
+            <span class="alb-circuits__meta"><span class="tabular-nums">{trackAlbums.length}</span> álbumes · se cargan al abrir</span>
+            <span class="alb-circuits__chev" aria-hidden="true">▾</span>
+          </summary>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 p-3 sm:p-4" id="albumCircuitsGrid"></div>
+          <div class="px-4 pb-4">
+            <a href="/gallery/?view=circuits" class="gl-cta-link">Ver todas las capturas de circuitos &rarr;</a>
+          </div>
+        </details>
+      )}
     </div>
   </section>
+  <script type="application/json" id="trackAlbumsData" set:html={serializedTrackAlbums} />
 
   <script type="application/json" id="staticAlbumsData" set:html={serializedStaticAlbums} />
   <script is:inline>
@@ -238,8 +257,8 @@ const serializedStaticAlbums = JSON.stringify(staticAlbums);
 
         if (countEl) {
           countEl.textContent = isEn()
-            ? `Showing ${filtered.length} of ${allAlbums.length} official & historical collections`
-            : `Mostrando ${filtered.length} de ${allAlbums.length} colecciones oficiales e históricas`;
+            ? `Showing ${filtered.length} of ${allAlbums.length} official & historical cars`
+            : `Mostrando ${filtered.length} de ${allAlbums.length} coches oficiales e históricos`;
         }
 
         if (!filtered.length) {
@@ -319,6 +338,25 @@ const serializedStaticAlbums = JSON.stringify(staticAlbums);
 
       searchEl?.addEventListener("input", render);
       document.addEventListener("muntru:i18n", () => { renderPills(); render(); });
+
+      // Circuit albums: rendered lazily the first time the section is opened
+      const circuitsEl = document.getElementById("albumCircuits");
+      const circuitsGrid = document.getElementById("albumCircuitsGrid");
+      circuitsEl?.addEventListener("toggle", () => {
+        if (!circuitsEl.open || !circuitsGrid || circuitsGrid.childElementCount) return;
+        let tracks = [];
+        try {
+          const raw = document.getElementById("trackAlbumsData");
+          if (raw && raw.textContent) tracks = JSON.parse(raw.textContent);
+        } catch {}
+        const esc = (v) => String(v || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] || c));
+        circuitsGrid.innerHTML = tracks.map((t) => `
+          <a href="/gallery/?view=circuits&track=${encodeURIComponent(t.slug)}" class="alb-track group">
+            <span class="alb-track__img"><img src="${esc(t.cover)}" alt="${esc(t.car)}" width="320" height="180" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></span>
+            <span class="alb-track__name">${esc(t.car)}</span>
+            <span class="alb-track__count tabular-nums">${Number(t.count) || 0}</span>
+          </a>`).join("");
+      });
 
       // Render static catalog immediately (0 D1 reads, instant load)
       renderPills();
