@@ -199,6 +199,7 @@ export function parseLapsFromMessages(messages = []) {
     let matchedCat = null;
     let brandObj = null;
     for (const cat of catOrder) {
+      if (cat === "GT3" && /\b(valkyrie|lmh|499p|963|v-series|hybrid|arx)\b/i.test(raw)) continue;
       const hit = (CATEGORY_BRANDS_AZ[cat] || []).find((b) => b.matchRe.test(raw));
       if (hit) {
         matchedCat = cat;
@@ -207,6 +208,9 @@ export function parseLapsFromMessages(messages = []) {
       }
     }
     if (!brandObj || !matchedCat) continue;
+
+    const trackMatch = raw.match(/(?:\*\*track\*\*|track)\s*:\s*([^\n\r]+)/i);
+    const track = trackMatch ? trackMatch[1].trim() : "";
 
     const variantMatch = raw.match(/\b(_?(?:Q|R|END|W)|Qualy|Qualifying|Race|Endurance|Wet)\b/i);
     let variant = "";
@@ -224,6 +228,7 @@ export function parseLapsFromMessages(messages = []) {
       category: matchedCat,
       brand: brandObj.brand,
       model: brandObj.model,
+      track,
       lapMs,
       lapFormatted: formatLapTimeMs(lapMs),
       variant,

@@ -1,6 +1,13 @@
 import bopSnapshot from "../../public/data/reddit-bop-2027s1.json";
+import bopLapsSnapshot from "../../public/data/bop-laps-snapshot.json";
 import scheduleJson from "../../public/data/season_schedule_2027_s1.json";
 import raceForumFeed from "../../public/data/race-forum-feed.json";
+import {
+  computeBopScoreAndTier,
+  formatDeltaSec,
+  selectBestLapsByCategoryBrand,
+  type BopLapRecord,
+} from "./bop-scoring";
 
 export type BopCategoryId = "GT3" | "GTP" | "GT4" | "TCR";
 
@@ -27,6 +34,7 @@ export interface BopEntry {
   searchUrl: string | null;
   lapFormatted: string | null;
   lapMs: number | null;
+  variant: string | null;
   deltaText: string | null;
   isRef: boolean;
 }
@@ -39,26 +47,12 @@ export interface BopCategoryData {
   subtitle: string;
   accent: string;
   seriesBadge: string;
+  activeTrack: string;
   refSummary: string;
   entries: BopEntry[];
 }
 
 const EXCLUDED_EXTERNAL_RE = /\b(hymo|vrs|cda|coach\s*dave|grid\s*and\s*go|p1doks|majors\s*garage|apex\s*racing\s*academy)\b/i;
-
-const STATIC_GT3_MONZA_LAPS: Record<string, { lapFormatted: string; lapMs: number }> = {
-  Acura: { lapFormatted: "1:45.337", lapMs: 105337 },
-  "Aston Martin": { lapFormatted: "1:45.657", lapMs: 105657 },
-  Audi: { lapFormatted: "1:45.722", lapMs: 105722 },
-  BMW: { lapFormatted: "1:45.848", lapMs: 105848 },
-  Chevrolet: { lapFormatted: "1:45.369", lapMs: 105369 },
-  Ferrari: { lapFormatted: "1:45.323", lapMs: 105323 },
-  Ford: { lapFormatted: "1:45.792", lapMs: 105792 },
-  Lamborghini: { lapFormatted: "1:45.989", lapMs: 105989 },
-  McLaren: { lapFormatted: "1:45.385", lapMs: 105385 },
-  "Mercedes-AMG": { lapFormatted: "1:46.217", lapMs: 106217 },
-  Porsche: { lapFormatted: "1:46.389", lapMs: 106389 },
-};
-const GT3_REF_MS = Math.min(...Object.values(STATIC_GT3_MONZA_LAPS).map((x) => x.lapMs));
 
 const MULTI_BRAND_CATALOG: Array<{
   id: BopCategoryId;
@@ -155,7 +149,21 @@ function findRedditMatch(carName: string): BopCarSnapshot | null {
 }
 
 export function getAllBopCategories(): BopCategoryData[] {
+  const weekMeta = getActiveWeekScheduleMeta();
+  const activeTracksByCat: Record<string, string> = {
+    GT3: weekMeta.gtSprintTrack,
+    GTP: weekMeta.imsaTrack,
+    GT4: "",
+    TCR: "",
+  };
+  const snapshotLaps = Array.isArray((bopLapsSnapshot as { laps?: BopLapRecord[] })?.laps)
+    ? (bopLapsSnapshot as { laps: BopLapRecord[] }).laps
+    : [];
+  const { bestByCatBrand, fastestByCat } = selectBestLapsByCategoryBrand(snapshotLaps, activeTracksByCat);
+
   return MULTI_BRAND_CATALOG.map((cat) => {
+    const ref = fastestByCat[cat.id] || null;
+    const activeTrack = ref?.track || activeTracksByCat[cat.id] || weekMeta.gtSprintTrack;
     const entries: BopEntry[] = [...cat.brands]
       .sort((a, b) => a.brand.localeCompare(b.brand, "es") || a.car.localeCompare(b.car, "es"))
       .map((item) => {
@@ -163,28 +171,31 @@ export function getAllBopCategories(): BopCategoryData[] {
         const validThread = (r?.topThreads || []).find(
           (t) => t?.url && !EXCLUDED_EXTERNAL_RE.test(String(t.title || "")),
         );
-        const staticLap = cat.id === "GT3" ? STATIC_GT3_MONZA_LAPS[item.brand] || null : null;
-        const diffSec = staticLap ? (staticLap.lapMs - GT3_REF_MS) / 1000 : null;
-        const isRef = diffSec !== null && diffSec <= 0.0005;
+        const hit = bestByCatBrand[`${cat.id}::${item.brand}`] || null;
+        const diffSec = hit && ref ? (hit.lapMs - ref.lapMs) / 1000 : null;
+        const delta = diffSec !== null ? formatDeltaSec(diffSec) : null;
+        const scored = diffSec !== null ? computeBopScoreAndTier(diffSec) : null;
         return {
           category: cat.id,
           brand: item.brand,
           car: item.car,
           logo: item.logo,
-          bopScore: r ? r.bopScore : null,
-          bopTier: r ? r.bopTier : null,
+          bopScore: scored ? scored.bopScore : r ? r.bopScore : null,
+          bopTier: scored ? scored.bopTier : r ? r.bopTier : null,
           mentions: r && Number(r.mentions) > 0 ? Number(r.mentions) : 0,
           topThreadUrl: validThread?.url ? String(validThread.url) : null,
           searchUrl: r && Number(r.mentions) > 0 ? r.searchUrl : null,
-          lapFormatted: staticLap ? staticLap.lapFormatted : null,
-          lapMs: staticLap ? staticLap.lapMs : null,
-          deltaText: diffSec === null ? null : isRef ? "REF" : `+${diffSec.toFixed(3)}s`,
-          isRef,
+          lapFormatted: hit ? hit.lapFormatted : null,
+          lapMs: hit ? hit.lapMs : null,
+          variant: hit?.variant || null,
+          deltaText: delta ? delta.deltaText : null,
+          isRef: delta ? delta.isRef : false,
         };
       });
     return {
       ...cat,
-      refSummary: cat.id === "GT3" ? "Ref. GT3 (3.4k iR): 1:45.323" : "Ref. semana: sin registro",
+      activeTrack,
+      refSummary: ref ? `Ref. ${cat.id} (3.4k iR): ${ref.lapFormatted}` : "Ref. semana: sin registro",
       entries,
     };
   });

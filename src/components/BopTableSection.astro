@@ -6,19 +6,24 @@ interface Props {
 }
 
 const { cat } = Astro.props;
+const hasRef = cat.entries.some((e) => e.isRef);
 ---
 
-<section class="bop-section" data-cat={cat.id} style={`--cat-accent:${cat.accent};`}>
+<section class="bop-section" data-cat={cat.id} data-track={cat.activeTrack} data-sort="az" style={`--cat-accent:${cat.accent};`}>
   <div class="bop-section__head">
     <div>
       <h2 class="bop-section__title">{cat.title}</h2>
       <p class="bop-section__sub">{cat.subtitle}</p>
     </div>
     <div class="bop-section__badges">
+      <div class="bop-sort-group" role="group" aria-label="Ordenar tabla">
+        <button type="button" class="bop-sort-btn is-active" data-sort-mode="az" aria-pressed="true">A–Z</button>
+        <button type="button" class="bop-sort-btn" data-sort-mode="time" aria-pressed="false">Mejor tiempo</button>
+      </div>
       <span
         class="bop-ref-badge"
         data-ref-cat={cat.id}
-        style={cat.id === "GT3" ? "color:#34d399;border-color:rgba(16,185,129,0.45);" : undefined}
+        style={hasRef ? "color:#34d399;border-color:rgba(16,185,129,0.45);" : undefined}
       >
         {cat.refSummary}
       </span>
@@ -26,7 +31,7 @@ const { cat } = Astro.props;
         class="bop-series-badge"
         style={`background:${cat.accent}22;color:${cat.accent};border-color:${cat.accent}55;`}
       >
-        {cat.seriesBadge} · A–Z
+        {cat.seriesBadge}
       </span>
     </div>
   </div>
@@ -35,7 +40,7 @@ const { cat } = Astro.props;
     <table class="bop-table">
       <thead>
         <tr>
-          <th scope="col">Marca / Modelo (A–Z)</th>
+          <th scope="col">Marca / Modelo</th>
           <th scope="col" class="num">BoP</th>
           <th scope="col" class="num">Tier</th>
           <th scope="col" class="num">Mejor vuelta</th>
@@ -44,7 +49,13 @@ const { cat } = Astro.props;
       </thead>
       <tbody>
         {cat.entries.map((c) => (
-          <tr class={`bop-row${c.isRef ? " is-ref-row" : ""}`} data-cat={c.category} data-brand={c.brand}>
+          <tr
+            class={`bop-row${c.isRef ? " is-ref-row" : ""}`}
+            data-cat={c.category}
+            data-brand={c.brand}
+            data-car={c.car}
+            data-lap-ms={c.lapMs ?? ""}
+          >
             <td>
               <div class="bop-brand-cell">
                 <span class="bop-logo-box">
@@ -56,7 +67,7 @@ const { cat } = Astro.props;
                 </div>
               </div>
             </td>
-            <td class="num">
+            <td class="num bop-score-td" data-score-cell>
               {c.bopScore !== null ? (
                 <div class="bop-score-cell">
                   <span class="bop-score">{c.bopScore}</span>
@@ -69,13 +80,13 @@ const { cat } = Astro.props;
                 </div>
               ) : "—"}
             </td>
-            <td class="num">
+            <td class="num bop-tier-td" data-tier-cell>
               {c.bopTier ? (
                 <span class={`bop-tier-pill is-tier-${c.bopTier.toLowerCase()}`}>{c.bopTier}</span>
               ) : "—"}
             </td>
             <td class={`num bop-lap-cell${c.lapFormatted ? " is-live" : ""}`} data-lap>
-              {c.lapFormatted || "Sin registro"}
+              {c.lapFormatted ? `${c.lapFormatted}${c.variant ? ` (${c.variant})` : ""}` : "Sin registro"}
             </td>
             <td class={`num bop-delta-cell${c.deltaText ? (c.isRef ? " is-ref" : " is-gap") : ""}`} data-delta>
               {c.deltaText ? <span class="bop-delta-pill">{c.deltaText}</span> : "—"}

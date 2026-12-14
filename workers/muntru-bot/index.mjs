@@ -143,24 +143,47 @@ export default {
       const stub = env.GATEWAY ? await configureGateway(env) : null;
       const cache = stub ? await stub.getBopLapsCache({ refreshIfStale: false }).catch(() => null) : null;
       const state = stub ? await stub.getPanelState().catch(() => null) : null;
-      const laps = Array.isArray(cache?.parsedLaps) ? cache.parsedLaps.map((l) => ({
-        category: l.category,
-        brand: l.brand,
-        model: l.model,
-        lapMs: l.lapMs,
-        lapFormatted: l.lapFormatted,
-        variant: l.variant || "",
-        timestampMs: l.timestampMs || null,
-        rawLower: l.rawLower || "",
-      })) : [];
+      const extractTrack = (l) => {
+        if (l.track) return String(l.track).trim();
+        const m = String(l.rawLower || "").match(/(?:\*\*track\*\*|track)\s*:\s*([^\n\r]+)/i);
+        return m ? m[1].trim() : "";
+      };
+      const normTrackKey = (t) =>
+        String(t || "")
+          .toLowerCase()
+          .replace(/\(.*?\)/g, "")
+          .replace(/[^a-z0-9]+/g, " ")
+          .trim();
+      const rawLaps = Array.isArray(cache?.parsedLaps) ? cache.parsedLaps : [];
+      const laps = [];
+      for (const l of rawLaps) {
+        const cat = String(l.category || "GT3");
+        const raw = `${l.model || ""} ${l.rawLower || ""}`;
+        if (cat === "GT3" && /\b(valkyrie|lmh|499p|963|v-series|hybrid|arx)\b/i.test(raw)) continue;
+        laps.push({
+          category: cat,
+          brand: l.brand,
+          model: l.model,
+          track: extractTrack(l),
+          lapMs: l.lapMs,
+          lapFormatted: l.lapFormatted,
+          variant: l.variant || "",
+          timestampMs: l.timestampMs || null,
+        });
+      }
+      const bestByCategoryTrackBrand = {};
       const bestByCategoryBrand = {};
       for (const l of laps) {
         const cat = String(l.category || "GT3");
-        const raw = String(l.rawLower || "");
-        if (cat === "GT3" && /\b(valkyrie|lmh|499p|963|v-series|hybrid|arx)\b/i.test(raw)) continue;
+        const tKey = normTrackKey(l.track);
+        const tbKey = `${cat}::${tKey}::${l.brand || ""}`;
+        if (!bestByCategoryTrackBrand[tbKey] || l.lapMs < bestByCategoryTrackBrand[tbKey].lapMs) {
+          bestByCategoryTrackBrand[tbKey] = { lapMs: l.lapMs, lapFormatted: l.lapFormatted, variant: l.variant || "", track: l.track || "" };
+        }
+        if (cat === "GT3" && tKey && !tKey.includes("monza")) continue;
         const k = `${cat}::${l.brand || ""}`;
         if (!bestByCategoryBrand[k] || l.lapMs < bestByCategoryBrand[k].lapMs) {
-          bestByCategoryBrand[k] = { lapMs: l.lapMs, lapFormatted: l.lapFormatted, variant: l.variant || "" };
+          bestByCategoryBrand[k] = { lapMs: l.lapMs, lapFormatted: l.lapFormatted, variant: l.variant || "", track: l.track || "" };
         }
       }
       const guildCount = Math.max(1, Array.isArray(state?.guilds) ? state.guilds.length : 1);
@@ -172,6 +195,7 @@ export default {
         updatedAt: cache?.updatedAt || null,
         parsedLapsCount: laps.length,
         bestByCategoryBrand,
+        bestByCategoryTrackBrand,
         laps,
         dedicatedChannels: state?.dedicatedChannels || null,
       };
