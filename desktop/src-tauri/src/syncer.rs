@@ -77,6 +77,21 @@ pub fn library_of(index: &IndexFile) -> Vec<LibraryItem> {
         .collect()
 }
 
+/// Libera el bloqueo de sincronización siempre: al terminar, con error, por timeout o si la tarea se cancela.
+struct SyncGuard(AppHandle);
+
+impl Drop for SyncGuard {
+    fn drop(&mut self) {
+        self.0
+            .state::<AppState>()
+            .syncing
+            .store(false, std::sync::atomic::Ordering::SeqCst);
+    }
+}
+
+/// Tiempo máximo de una sincronización completa; evita estados «sincronizando» colgados.
+const SYNC_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(180);
+
 pub async fn synchronize(app: &AppHandle) -> Result<SyncReport, String> {
     let state = app.state::<AppState>();
     if state
@@ -84,11 +99,27 @@ pub async fn synchronize(app: &AppHandle) -> Result<SyncReport, String> {
         .compare_exchange(false, true, std::sync::atomic::Ordering::SeqCst, std::sync::atomic::Ordering::SeqCst)
         .is_err()
     {
-        return Err("Ya hay una sincronización en curso.".into());
+        // Ejecución única: si ya hay una en curso, no se lanza otra ni se muestra como error.
+        let index_path = crate::folders::app_data_dir().join("index.json");
+        let index = load_index(&index_path).ok();
+        return Ok(SyncReport {
+            downloaded: 0,
+            unchanged: 0,
+            deleted: 0,
+            kept_retired: 0,
+            rejected: 0,
+            not_modified: true,
+            cars: Vec::new(),
+            errors: Vec::new(),
+            message: "Ya hay una sincronización en curso.".into(),
+            at: index.and_then(|i| i.last_sync_rfc3339).unwrap_or_default(),
+        });
     }
-    let result = run(app).await;
-    state.syncing.store(false, std::sync::atomic::Ordering::SeqCst);
-    result
+    let _guard = SyncGuard(app.clone());
+    match tokio::time::timeout(SYNC_TIMEOUT, run(app)).await {
+        Ok(result) => result,
+        Err(_) => Err("La sincronización tardó demasiado y se detuvo. Vuelve a intentarlo.".into()),
+    }
 }
 
 async fn run(app: &AppHandle) -> Result<SyncReport, String> {
@@ -353,7 +384,10 @@ async fn fetch_one(
             if let Ok(b) = fs::read(&legacy_path) {
                 if b.len() as u64 == item.size && hash_bytes(&b) == item.sha256 {
                     write_with_backup(root, &dest, &b)?;
-                    let _ = fs::remove_file(&legacy_path);
+                    // Copia antes de retirar el .sto antiguo: si falla la copia, se conserva.
+                    if backup_sto(root, &legacy_path).is_ok() {
+                        let _ = fs::remove_file(&legacy_path);
+                    }
                     local_bytes = Some(b);
                 }
             }
@@ -362,7 +396,9 @@ async fn fetch_one(
                 if let Ok(b) = fs::read(&legacy_path2) {
                     if b.len() as u64 == item.size && hash_bytes(&b) == item.sha256 {
                         write_with_backup(root, &dest, &b)?;
-                        let _ = fs::remove_file(&legacy_path2);
+                        if backup_sto(root, &legacy_path2).is_ok() {
+                            let _ = fs::remove_file(&legacy_path2);
+                        }
                         local_bytes = Some(b);
                     }
                 }
@@ -1173,7 +1209,10 @@ pub async fn run_background_companion_cycle(app: &AppHandle) {
             eprintln!("[mmt-companion] push_companion omitido: {err:?}");
         }
     }
-    let _ = app.emit("mmt-refresh", ());
+    // Solo refresca la interfaz si el estado remoto pedía algo; evita repintados cada minuto.
+    if remote_missing_sessions || !consume_ids.is_empty() {
+        let _ = app.emit("mmt-refresh", ());
+    }
 }
 
 pub fn spawn_companion_push(app: &AppHandle) {

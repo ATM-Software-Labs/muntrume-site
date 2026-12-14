@@ -75,3 +75,14 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Garage: accesos rápidos con altura táctil real (en móvil quedaban en 17 px, sin relleno vertical). */
+.g2-head .r-btn--ghost {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--r-line);
+  border-radius: 10px;
+  letter-spacing: .06em;
+  font-variant-numeric: tabular-nums;
+}
+.g2-head .r-btn--ghost:hover { border-color: var(--r-accent); }

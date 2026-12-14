@@ -4,7 +4,8 @@
   /* hamburger + header controls */
   #navDrawerOpenBtn, button[onclick*="toggleNavDrawer"] { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
   /* Header links stay compact and aligned */
-  header a, header nav a { min-height: auto !important; }
+  /* Solo la barra de navegacion: antes afectaba tambien a los <header> de pagina y aplastaba sus botones .r-btn. */
+  .site-header a, .site-header nav a { min-height: auto !important; }
   /* footer links */
   footer a { display: inline-flex; align-items: center; min-height: 44px; padding-left: 2px; padding-right: 2px; }
   /* form controls: 16px avoids iOS auto-zoom on focus */

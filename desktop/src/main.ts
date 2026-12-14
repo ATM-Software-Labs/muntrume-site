@@ -1897,7 +1897,27 @@ async function loadConfigAnalysis(): Promise<void> {
   }
 }
 
-async function refresh(): Promise<void> {
+let refreshInFlight: Promise<void> | null = null;
+let refreshQueued = false;
+let lastPaintKey = "";
+
+/** Refresco único en vuelo: las peticiones que llegan mientras tanto se agrupan en una sola posterior. */
+function refresh(): Promise<void> {
+  if (refreshInFlight) {
+    refreshQueued = true;
+    return refreshInFlight;
+  }
+  refreshInFlight = doRefresh().finally(() => {
+    refreshInFlight = null;
+    if (refreshQueued) {
+      refreshQueued = false;
+      void refresh();
+    }
+  });
+  return refreshInFlight;
+}
+
+async function doRefresh(): Promise<void> {
   const SNAP_CACHE_KEY = "mmt_last_snapshot_v1";
   try {
     const snap = await backend.snapshot();
@@ -1906,6 +1926,10 @@ async function refresh(): Promise<void> {
     } catch {
       // ignore storage quota
     }
+    // Sin cambios: no se repinta (evita parpadeos y saltos de scroll).
+    const key = JSON.stringify(snap);
+    if (key === lastPaintKey && snapshot) return;
+    lastPaintKey = key;
     paint(snap);
   } catch (err) {
     console.warn("backend.snapshot() failed, falling back to local cache:", err);
@@ -2173,8 +2197,12 @@ function bind(): void {
     if (syncIcon) syncIcon.className = "animate-spin inline-block";
     showNotice("");
 
-    void syncCoordinator
-      .run(() => backend.syncNow())
+    const SYNC_UI_TIMEOUT_MS = 200_000;
+    let timeoutId = 0;
+    const timeout = new Promise<never>((_, reject) => {
+      timeoutId = window.setTimeout(() => reject(new Error("La sincronización tardó demasiado. Vuelve a intentarlo.")), SYNC_UI_TIMEOUT_MS);
+    });
+    void Promise.race([syncCoordinator.run(() => backend.syncNow()), timeout])
       .then(async (report) => {
         const isErr = report.message.toLowerCase().includes("incompleta") || report.message.toLowerCase().includes("error");
         showNotice(report.message, isErr);
@@ -2185,12 +2213,11 @@ function bind(): void {
         showNotice(msg, true);
       })
       .finally(() => {
-        if (!syncCoordinator.isSyncing) {
-          button.disabled = false;
+        window.clearTimeout(timeoutId);
+        button.disabled = false;
           button.removeAttribute("aria-busy");
           if (syncText) syncText.textContent = "Sincronizar ahora";
           if (syncIcon) syncIcon.className = "";
-        }
       });
   });
   $("search").addEventListener("input", () => {
