@@ -15,6 +15,13 @@
  */
 
 import { isAutomatedPostBlocked, CHANNEL_ROUTES } from "./channel-policy.mjs";
+import {
+  buildRadarSourcesConfig,
+  fetchIRacingRssConnector,
+  fetchYouTubeConnector,
+  fetchRedditConnector,
+  fetchXConnector,
+} from "./radar-sources.mjs";
 
 export const RADAR_INTERVAL_MS = 6 * 60 * 60 * 1000; // 6 hours
 export const RADAR_MIN_MINOR_BATCH = 2;
@@ -100,19 +107,6 @@ function fnv1a(str) {
   return (h >>> 0).toString(16).padStart(8, "0");
 }
 
-function decodeXmlEntities(s) {
-  return String(s || "")
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
 export function normalizeItemKey(item) {
   const rawUrl = String(item?.url || "").trim().toLowerCase().replace(/\/+$/, "");
   if (rawUrl) return `url:${fnv1a(rawUrl)}`;
@@ -128,86 +122,36 @@ export function isRadarRelevant(item) {
   return RELEVANT_RE.test(text);
 }
 
-function parseRssItems(xml, source) {
-  const out = [];
-  const entryMatches = xml.match(/<(?:item|entry)[\s\S]*?<\/(?:item|entry)>/gi) || [];
-  for (const block of entryMatches.slice(0, 15)) {
-    const title = decodeXmlEntities((block.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || "");
-    const linkTag = (block.match(/<link[^>]+href="([^"]+)"/i) || [])[1] || (block.match(/<link[^>]*>([\s\S]*?)<\/link>/i) || [])[1] || "";
-    const url = decodeXmlEntities(linkTag);
-    const summary = decodeXmlEntities(
-      (block.match(/<(?:media:description|description|summary)[^>]*>([\s\S]*?)<\/(?:media:description|description|summary)>/i) || [])[1] || ""
-    ).slice(0, 220);
-    const publishedAt = decodeXmlEntities(
-      (block.match(/<(?:pubDate|published|updated)[^>]*>([\s\S]*?)<\/(?:pubDate|published|updated)>/i) || [])[1] || ""
-    ) || new Date().toISOString();
-    if (!title || !url) continue;
-    out.push({
-      id: fnv1a(`${source}:${url}`),
-      source,
-      title: title.slice(0, 110),
-      summary,
-      url,
-      tags: ["2027S1", "Road"],
-      publishedAt,
-    });
-  }
-  return out;
-}
-
 /**
- * Fetches live items from Official iRacing RSS, YouTube iRacingTV RSS, and Reddit r/iRacing,
+ * Fetches live items from modular Radar connectors (Official iRacing RSS, YouTube, Reddit, and optional X.com),
  * merges with the local Race Forum feed fallback, filters strictly, and deduplicates by URL/ID.
  */
-export async function fetchLiveRadarItems({ fetchImpl = globalThis.fetch, fallbackItems = [] } = {}) {
+export async function fetchLiveRadarItems({ fetchImpl = globalThis.fetch, fallbackItems = [], env = {}, sourcesConfig = null } = {}) {
+  const cfg = buildRadarSourcesConfig(env, sourcesConfig);
   const gathered = [];
-  const sourcesStatus = { iracing: false, youtube: false, reddit: false, fallback: Array.isArray(fallbackItems) ? fallbackItems.length : 0 };
+  const sourcesStatus = {
+    iracing: false,
+    youtube: false,
+    reddit: false,
+    redditRateLimited: false,
+    x: false,
+    xEnabled: Boolean(cfg.x?.enabled),
+    fallback: Array.isArray(fallbackItems) ? fallbackItems.length : 0,
+  };
 
   if (typeof fetchImpl === "function") {
-    const fetchText = async (url, headers = {}) => {
-      try {
-        const res = await fetchImpl(url, { headers: { "User-Agent": "MuntruBot/1.0 (+https://bot.muntru.me)", ...headers } });
-        if (!res.ok) return null;
-        return await res.text();
-      } catch {
-        return null;
-      }
-    };
-
-    const [irXml, ytXml, rdTxt] = await Promise.all([
-      fetchText("https://www.iracing.com/news/feed/"),
-      fetchText("https://www.youtube.com/feeds/videos.xml?user=iRacingTV"),
-      fetchText("https://www.reddit.com/r/iRacing/hot.json?limit=12", { Accept: "application/json" }),
+    const [irRes, ytRes, rdRes, xRes] = await Promise.all([
+      fetchIRacingRssConnector({ config: cfg.iracing, fetchImpl }),
+      fetchYouTubeConnector({ config: cfg.youtube, fetchImpl }),
+      fetchRedditConnector({ config: cfg.reddit, fetchImpl }),
+      fetchXConnector({ config: cfg.x, fetchImpl }),
     ]);
 
-    if (irXml) {
-      sourcesStatus.iracing = true;
-      gathered.push(...parseRssItems(irXml, "iracing"));
-    }
-    if (ytXml) {
-      sourcesStatus.youtube = true;
-      gathered.push(...parseRssItems(ytXml, "youtube"));
-    }
-    if (rdTxt) {
-      try {
-        const parsed = JSON.parse(rdTxt);
-        const children = parsed?.data?.children || [];
-        sourcesStatus.reddit = true;
-        for (const ch of children) {
-          const d = ch?.data;
-          if (!d || d.stickied) continue;
-          gathered.push({
-            id: fnv1a(`reddit:${d.id || d.permalink}`),
-            source: "reddit",
-            title: String(d.title || "").slice(0, 110),
-            summary: String(d.selftext || "").replace(/\s+/g, " ").trim().slice(0, 220),
-            url: d.permalink ? `https://www.reddit.com${d.permalink}` : String(d.url || ""),
-            tags: ["2027S1", "Road"],
-            publishedAt: d.created_utc ? new Date(d.created_utc * 1000).toISOString() : new Date().toISOString(),
-          });
-        }
-      } catch {}
-    }
+    if (irRes?.ok) { sourcesStatus.iracing = true; gathered.push(...(irRes.items || [])); }
+    if (ytRes?.ok) { sourcesStatus.youtube = true; gathered.push(...(ytRes.items || [])); }
+    if (rdRes?.rateLimited) { sourcesStatus.redditRateLimited = true; }
+    if (rdRes?.ok) { sourcesStatus.reddit = true; gathered.push(...(rdRes.items || [])); }
+    if (xRes?.ok) { sourcesStatus.x = true; gathered.push(...(xRes.items || [])); }
   }
 
   for (const fb of Array.isArray(fallbackItems) ? fallbackItems : []) {
@@ -329,7 +273,7 @@ export async function runRadarCycle({
 
   const fallbackItems = Array.isArray(fallbackFeed?.items) ? fallbackFeed.items : [];
   const xSourcesCount = Number(fallbackFeed?.sourcesChecked?.xCuratedSources?.count || 12);
-  const { items, sourcesStatus } = await fetchLiveRadarItems({ fetchImpl, fallbackItems });
+  const { items, sourcesStatus } = await fetchLiveRadarItems({ fetchImpl, fallbackItems, env });
 
   const prevSeen = store ? (await store.get("radar_seen_ids")) : [];
   const seenSet = new Set(Array.isArray(prevSeen) ? prevSeen : []);

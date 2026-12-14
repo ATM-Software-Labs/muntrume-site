@@ -46,6 +46,16 @@
     "WEEKLY_BRIEFING_CHANNEL_ID": "1374758830977712148",
     "SETUPS_UPDATES_CHANNEL_ID": "1218987338600939590",
     "RADAR_CHANNEL_ID": "1374758830977712148",
+    // Modular Radar sources (0 secrets in Git; optional RADAR_YT_API_KEY / RADAR_X_BEARER_TOKEN via `wrangler secret put`)
+    "RADAR_IRACING_RSS_ENABLED": "1",
+    "RADAR_YT_ENABLED": "1",
+    "RADAR_YT_CHANNEL_IDS": "",
+    "RADAR_YT_PLAYLIST_IDS": "",
+    "RADAR_REDDIT_ENABLED": "1",
+    "RADAR_REDDIT_SUBREDDITS": "iRacing",
+    "RADAR_X_ENABLED": "0",
+    "RADAR_X_ENDPOINT": "",
+    "RADAR_X_HANDLES": "",
     // Inactivity watcher disabled to prevent automated filler noise in #general or pilot channels (0 D1 reads)
     "DISCORD_IDLE_ENABLED": "0",
     "DISCORD_IDLE_CHANNELS": "",

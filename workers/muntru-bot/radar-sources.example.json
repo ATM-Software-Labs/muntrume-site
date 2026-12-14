@@ -1,0 +1,26 @@
+{
+  "_comment": "Radar multi-source template (0 secrets in Git). Set API keys/tokens via Wrangler secrets or local .dev.vars.",
+  "iracing": {
+    "enabled": true,
+    "rssUrl": "https://www.iracing.com/news/feed/"
+  },
+  "youtube": {
+    "enabled": true,
+    "channelIds": [],
+    "playlistIds": [],
+    "rssUrls": [
+      "https://www.youtube.com/feeds/videos.xml?user=iRacingTV"
+    ]
+  },
+  "reddit": {
+    "enabled": true,
+    "subreddits": ["iRacing"],
+    "userAgent": "MuntruBot/1.0 (+https://bot.muntru.me)",
+    "limit": 12
+  },
+  "x": {
+    "enabled": false,
+    "endpoint": "",
+    "handles": []
+  }
+}

@@ -4,6 +4,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  buildRadarSourcesConfig,
+  fetchYouTubeConnector,
+  fetchRedditConnector,
+  fetchXConnector,
+} from "../../workers/muntru-bot/radar-sources.mjs";
+import {
   isRadarRelevant,
   normalizeItemKey,
   pickForumTagIds,
@@ -109,4 +115,31 @@ test("radar: /radar slash command responds instantly (public & ephemeral) with s
   });
   assert.equal(minorRes.skipped, true);
   assert.equal(minorRes.reason, "batching_minor_items");
+
+  // Modular connectors: X disabled by default, Reddit handles 429 cleanly, YouTube works via RSS with empty API key
+  const cfgDefault = buildRadarSourcesConfig({});
+  assert.equal(cfgDefault.x.enabled, false);
+  assert.equal(cfgDefault.youtube.apiKey, "");
+  const xSkipped = await fetchXConnector({ config: cfgDefault.x, fetchImpl: async () => { throw new Error("should not fetch"); } });
+  assert.equal(xSkipped.skipped, true);
+  assert.equal(xSkipped.reason, "disabled_by_default");
+
+  const rd429 = await fetchRedditConnector({
+    config: cfgDefault.reddit,
+    fetchImpl: async () => ({ ok: false, status: 429, headers: { get: () => "120" } }),
+  });
+  assert.equal(rd429.ok, false);
+  assert.equal(rd429.rateLimited, true);
+  assert.equal(rd429.retryAfterSec, 120);
+
+  const ytOk = await fetchYouTubeConnector({
+    config: cfgDefault.youtube,
+    fetchImpl: async () => ({
+      ok: true,
+      status: 200,
+      text: async () => "<feed><entry><title>iRacing 2027 Season 1 GT3 Patch</title><link href=\"https://youtube.com/watch?v=abc\" /></entry></feed>",
+    }),
+  });
+  assert.equal(ytOk.ok, true);
+  assert.equal(ytOk.items.length, 1);
 });
