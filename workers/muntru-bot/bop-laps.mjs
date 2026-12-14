@@ -105,7 +105,8 @@ export function formatDeltaMs(deltaMs) {
 
 function trackAliases(trackName) {
   const n = String(trackName || "").toLowerCase();
-  const aliases = [n];
+  const baseNoParens = n.replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim();
+  const aliases = [n, baseNoParens];
   if (n.includes("watkins glen")) aliases.push("watkins", "glen");
   if (n.includes("monza")) aliases.push("autodromo nazionale monza", "monza");
   if (n.includes("paul ricard")) aliases.push("paul ricard", "ricard");
@@ -479,9 +480,9 @@ export function buildBopLapsPayload({
   const w = (weeklyData?.weeks || []).find((x) => Number(x.weekNum) === activeWeek) || (weeklyData?.weeks || [])[0];
 
   const weekStartMs = Date.parse(`${w?.startDate || weeklyData?.seasonStart || "2026-12-15"}T00:00:00Z`);
-  // Allow pre-week practice up to 4 days before W01 launch; strictly exclude older weeks/seasons
+  // Allow pre-week practice up to 7 days before W01 launch; strictly exclude older weeks/seasons
   const weekWindow = Number.isFinite(weekStartMs)
-    ? { minMs: activeWeek === 1 ? weekStartMs - 4 * 86_400_000 : weekStartMs, maxMs: weekStartMs + 7 * 86_400_000 }
+    ? { minMs: activeWeek === 1 ? weekStartMs - 7 * 86_400_000 : weekStartMs, maxMs: weekStartMs + 7 * 86_400_000 }
     : null;
 
   const customTrack = trackFilter && String(trackFilter).trim() ? String(trackFilter).trim() : "";
@@ -1031,14 +1032,16 @@ export function handleBopLapsInteraction(interaction, { weeklyData, cachedLaps =
   const weekOpt = opts.find((o) => o.name === "semana" || o.name === "week");
   const seriesOpt = opts.find((o) => o.name === "serie" || o.name === "series" || o.name === "categoria" || o.name === "category");
   const trackOpt = opts.find((o) => o.name === "circuito" || o.name === "track");
-  const privOpt = opts.find((o) => o.name === "solo_para_mi" || o.name === "private");
+  const privOpt = opts.find((o) => o.name === "solo_para_mi" || o.name === "private" || o.name === "ephemeral" || o.name === "visibilidad");
 
   let weekNum = parseWeekInput(weekOpt?.value);
   const rawSeries = seriesOpt ? String(seriesOpt.value || "") : "ALL";
   if (!weekNum && /\bnec\b/i.test(rawSeries)) weekNum = 13;
   const trackFilter = trackOpt ? String(trackOpt.value || "") : "";
   const inGeneral = isGeneralChannel(interaction.channel_id, env);
-  const isPrivate = inGeneral || Boolean(privOpt && privOpt.value === true);
+  const explicitPublic = Boolean(privOpt && (privOpt.value === false || privOpt.value === "public" || privOpt.value === "false"));
+  const explicitPrivate = Boolean(privOpt && (privOpt.value === true || privOpt.value === "private" || privOpt.value === "true"));
+  const isPrivate = explicitPrivate || (!explicitPublic && inGeneral);
   const locale = String(interaction.locale || interaction.guild_locale || "es").toLowerCase();
   const lang = locale.startsWith("en") ? "en" : "es";
 

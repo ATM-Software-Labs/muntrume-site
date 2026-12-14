@@ -373,9 +373,14 @@ export class GatewayBot extends DurableObject {
     const appId = String(env.DISCORD_APPLICATION_ID || "1581452035994292278");
     const guildId = String(opts.guildId || env.DISCORD_GUILD_ID || "1188239582865661992");
     const guildPayload = [...ONBOARDING_COMMANDS, ...AUTOSORT_COMMANDS];
-    const globalPayload = ONBOARDING_COMMANDS
-      .filter((c) => c.dm_permission === true || (Array.isArray(c.contexts) && c.contexts.includes(1)))
-      .map(({ dm_permission: _drop, ...rest }) => ({ ...rest, integration_types: [0, 1], contexts: [0, 1, 2] }));
+    const globalPayload = [
+      ...ONBOARDING_COMMANDS
+        .filter((c) => c.dm_permission === true || (Array.isArray(c.contexts) && c.contexts.includes(1)))
+        .map(({ dm_permission: _drop, ...rest }) => ({ ...rest, integration_types: [0, 1], contexts: [0, 1, 2] })),
+      ...AUTOSORT_COMMANDS
+        .filter((c) => Array.isArray(c.contexts) && c.contexts.includes(1))
+        .map((c) => ({ ...c, integration_types: [0, 1], contexts: [0, 1, 2] })),
+    ];
     const [gRes, glRes] = await Promise.all([
       this.api("PUT", `/applications/${appId}/guilds/${guildId}/commands`, guildPayload),
       this.api("PUT", `/applications/${appId}/commands`, globalPayload),

@@ -400,7 +400,7 @@ export function handleRadarInteraction(interaction, fallbackFeed = null, env = {
   if (!interaction || interaction.type !== 2 || interaction?.data?.name !== "radar") return null;
   const opts = Array.isArray(interaction.data?.options) ? interaction.data.options : [];
   const srcOpt = opts.find((o) => o.name === "fuente" || o.name === "source");
-  const privOpt = opts.find((o) => o.name === "solo_para_mi" || o.name === "private");
+  const privOpt = opts.find((o) => o.name === "solo_para_mi" || o.name === "private" || o.name === "ephemeral");
   const sourceFilter = srcOpt ? String(srcOpt.value || "todas").toLowerCase() : "todas";
   const isPrivate = Boolean(privOpt && privOpt.value === true);
 

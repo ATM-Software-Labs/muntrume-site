@@ -78,6 +78,47 @@ export const AUTOSORT_COMMANDS = [
       },
     ],
   },
+  {
+    name: "bop",
+    description: "Consultar categorías BoP multimarca (>3 fabricantes) de 2027 Season 1 (0 D1)",
+    contexts: [0, 1, 2],
+    integration_types: [0, 1],
+    options: [
+      {
+        type: 3, name: "categoria", description: "Categoría road", required: false,
+        choices: [
+          { name: "Todas (GT3, GTP, GT4, TCR)", value: "ALL" },
+          { name: "GT3 (11 marcas · GT Sprint / IMSA)", value: "GT3" },
+          { name: "GTP (5 marcas · IMSA)", value: "GTP" },
+          { name: "GT4", value: "GT4" },
+          { name: "TCR", value: "TCR" },
+        ],
+      },
+      { type: 5, name: "solo_para_mi", description: "Responder solo para mí (efímero)", required: false },
+    ],
+  },
+  {
+    name: "combustible",
+    description: "Calculadora rápida de combustible para carrera o stint",
+    contexts: [0, 1, 2],
+    integration_types: [0, 1],
+    options: [
+      { type: 10, name: "minutos", description: "Duración de la carrera o stint en minutos", required: true },
+      { type: 10, name: "tiempo_vuelta_seg", description: "Tiempo medio por vuelta en segundos (ej. 106.5)", required: true },
+      { type: 10, name: "litros_vuelta", description: "Consumo medio por vuelta en litros (ej. 3.15)", required: true },
+      { type: 10, name: "deposito_max", description: "Capacidad máxima del depósito en litros (opcional)", required: false },
+      { type: 5, name: "solo_para_mi", description: "Responder solo para mí (efímero)", required: false },
+    ],
+  },
+  {
+    name: "estado-bot",
+    description: "Estado en vivo de Muntru Bot, ventana activa y módulos (0 D1)",
+    contexts: [0, 1, 2],
+    integration_types: [0, 1],
+    options: [
+      { type: 5, name: "solo_para_mi", description: "Responder solo para mí (efímero)", required: false },
+    ],
+  },
 ];
 
 const PERM_ADMIN = 1n << 3n, PERM_MANAGE_GUILD = 1n << 5n, PERM_MANAGE_MESSAGES = 1n << 13n;
@@ -205,6 +246,86 @@ export function handleAutosortInteraction(interaction, { stub, env }) {
           ? `Organización (${r.dryRun ? "dry-run" : "live"} · ${scope}): ${r.channelsAudited} canales auditados, ${r.embedsPosted}/${r.embedsPrepared} embeds de archivo procesados (duplicados omitidos: ${r.skippedAlreadyOrganized}).`
           : "No se pudo ejecutar la organización de archivo/canales.";
         await followup(interaction, env, { content: msg });
+      },
+    };
+  }
+  if (interaction.type === 2 && d.name === "bop") {
+    const opts = d.options || [];
+    const get = (n) => { const o = opts.find((x) => x.name === n); return o ? o.value : undefined; };
+    const cat = String(get("categoria") || "ALL").toUpperCase();
+    const isPrivate = get("solo_para_mi") === true || get("ephemeral") === true;
+    const rows = {
+      GT3: "GT3 (11 marcas · GT Sprint `#E1251B` & IMSA `#0057B8`): Acura, Aston Martin, Audi, BMW, Chevrolet, Ferrari, Ford, Lamborghini, McLaren, Mercedes-AMG, Porsche.",
+      GTP: "GTP (5 marcas · IMSA `#0057B8`): Acura, BMW, Cadillac, Ferrari, Porsche.",
+      GT4: "GT4 (>3 marcas · Road): Aston Martin, BMW, Ford, McLaren, Mercedes-AMG, Porsche.",
+      TCR: "TCR (>3 marcas · Road): Audi, Honda, Hyundai.",
+    };
+    const lines = cat !== "ALL" && rows[cat]
+      ? [rows[cat]]
+      : [rows.GT3, rows.GTP, rows.GT4, rows.TCR];
+    return {
+      response: {
+        type: 4,
+        data: {
+          content: `BoP 2027 Season 1 (solo road multimarca A–Z):\n${lines.map((l) => `• ${l}`).join("\n")}\nDetalle completo: <${origin}/bop/>`,
+          ...(isPrivate ? { flags: 64 } : {}),
+          allowed_mentions: { parse: [] },
+        },
+      },
+    };
+  }
+  if (interaction.type === 2 && d.name === "combustible") {
+    const opts = d.options || [];
+    const get = (n) => { const o = opts.find((x) => x.name === n); return o ? o.value : undefined; };
+    const mins = Number(get("minutos") || 0);
+    const lapSec = Number(get("tiempo_vuelta_seg") || 0);
+    const lPerLap = Number(get("litros_vuelta") || 0);
+    const tankMax = Number(get("deposito_max") || 0);
+    const isPrivate = get("solo_para_mi") === true || get("ephemeral") === true;
+    if (!(mins > 0 && lapSec > 0 && lPerLap > 0)) {
+      return { response: eph("Indica valores positivos para minutos, tiempo_vuelta_seg y litros_vuelta.") };
+    }
+    const baseLaps = Math.ceil((mins * 60) / lapSec);
+    const safeLaps = baseLaps + 1;
+    const baseLiters = +(baseLaps * lPerLap).toFixed(1);
+    const safeLiters = +(safeLaps * lPerLap).toFixed(1);
+    const lines = [
+      `Combustible (${mins} min · ${lapSec}s/vuelta · ${lPerLap} L/vuelta):`,
+      `• Vueltas estimadas: \`${baseLaps}\` (con +1 margen: \`${safeLaps}\`)`,
+      `• Litros carrera: \`${baseLiters} L\` · Con margen: \`${safeLiters} L\``,
+    ];
+    if (tankMax > 0) {
+      const stops = Math.max(0, Math.ceil(safeLiters / tankMax) - 1);
+      lines.push(`• Depósito \`${tankMax} L\`: \`${stops}\` ${stops === 1 ? "parada" : "paradas"}`);
+    }
+    return {
+      response: {
+        type: 4,
+        data: {
+          content: lines.join("\n"),
+          ...(isPrivate ? { flags: 64 } : {}),
+          allowed_mentions: { parse: [] },
+        },
+      },
+    };
+  }
+  if (interaction.type === 2 && d.name === "estado-bot") {
+    const opts = d.options || [];
+    const get = (n) => { const o = opts.find((x) => x.name === n); return o ? o.value : undefined; };
+    const isPrivate = get("solo_para_mi") === true || get("ephemeral") === true;
+    return {
+      response: {
+        type: 4,
+        data: {
+          content: [
+            `Muntru Bot operativo (0 lecturas nuevas a Cloudflare D1).`,
+            `• Ventana activa: \`09:00–23:00 Europe/Madrid\` · Comandos on-demand: \`24/7\``,
+            `• Módulos: BoP Laps A–Z, Radar agrupado, AutoSort y Roles HEX`,
+            `• Consola: <${botUrl}/panel> · BoP Web: <${origin}/bop/>`,
+          ].join("\n"),
+          ...(isPrivate ? { flags: 64 } : {}),
+          allowed_mentions: { parse: [] },
+        },
       },
     };
   }

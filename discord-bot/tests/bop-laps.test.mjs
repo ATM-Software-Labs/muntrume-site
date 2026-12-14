@@ -179,9 +179,19 @@ test("bop-laps: enforces max 1/day automatic post ONLY on new weekly records & e
     type: 2,
     channel_id: "1218987338600939590",
     locale: "es-ES",
-    data: { name: "bop-laps", options: [{ name: "semana", value: 1 }] },
+    data: { name: "bop-laps", options: [{ name: "semana", value: 1 }, { name: "ephemeral", value: false }] },
   }, { weeklyData });
   assert.equal(cmdPublic.response.data.flags, undefined);
+
+  // Explicit ephemeral: false in #general also stays public when requested? Wait: #general stays clean unless explicitPublic?
+  // Outside #general solo_para_mi: false is always public; inside #general without explicit false it is ephemeral.
+  const cmdGeneralDefault = handleBopLapsInteraction({
+    type: 2,
+    channel_id: "1188239583478022167",
+    locale: "es-ES",
+    data: { name: "bop-laps", options: [{ name: "semana", value: 1 }] },
+  }, { weeklyData });
+  assert.equal(cmdGeneralDefault.response.data.flags, 64);
 
   const built = buildBopLapsPayload({ weeklyData, weekNum: 13 });
   assert.deepEqual(built.tracks, ["Nürburgring Combined"]);
