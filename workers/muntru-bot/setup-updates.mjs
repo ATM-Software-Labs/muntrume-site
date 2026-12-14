@@ -106,8 +106,8 @@ export function diffSetupsSnapshots(prev, curr) {
     deltaVariants !== 0 ||
     deltaCars !== 0 ||
     deltaUploaded !== 0 ||
-    Number(curr.gapsFilled || 0) > 0 ||
-    Number(curr.shortUpgradedWithBackup || 0) > 0;
+    Number(curr.gapsFilled || 0) > Number(prev.gapsFilled || 0) ||
+    Number(curr.shortUpgradedWithBackup || 0) > Number(prev.shortUpgradedWithBackup || 0);
 
   return {
     changed,

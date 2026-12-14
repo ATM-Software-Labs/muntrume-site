@@ -1,8 +1,21 @@
 {
   "schemaVersion": 1,
-  "ranAt": "2026-12-13T16:04:21.674Z",
+  "ranAt": "2026-12-14T16:37:13.050Z",
   "dryRun": false,
   "d1Reads": 0,
+  "notesSignature": "muntru.me - Muntrume Motorsport | Setup by Alberto Trujillo",
+  "bopPriorityCars": [
+    "porsche992rgt3",
+    "porsche9922cup",
+    "porsche963gtp",
+    "porsche718gt4",
+    "mercedesamgevogt3",
+    "lamborghinitemerariogt3",
+    "lamborghinievogt3",
+    "audir8lmsevo2gt3",
+    "acuransxevo22gt3",
+    "chevyvettez06rgt3"
+  ],
   "nonDestructive": {
     "deletedWithoutBackup": 0,
     "overwrittenWithoutBackup": 0,
@@ -12,15 +25,15 @@
     "schedule": "public/data/season_schedule_2027_s1.json (50 approved road/formula series)",
     "bopCars": 24,
     "garage61AuditPresent": true,
-    "garage61TeamPackId": "01JBPJNC28BEMG1WX2D1KD2C0W",
+    "garage61TeamPackId": "01HZJA8F53AFSTSARTNGJPPKZC",
     "localCarFoldersScanned": 197
   },
   "stats": {
     "canonicalCarWeekTrackSlots": 1186,
-    "gapsFilled": 0,
+    "gapsFilled": 4180,
     "shortUpgradedWithBackup": 0,
-    "alreadyOptimalRealVariants": 4180,
-    "upgradeCandidatesDetected": 40,
+    "alreadyOptimalRealVariants": 0,
+    "upgradeCandidatesDetected": 0,
     "carsAwaitingFirstRealTemplate": 11
   },
   "temerarioAeroCheck": [
@@ -46,13 +59,13 @@
       "week": 2,
       "track": "Road America",
       "aero": "low",
-      "rTemplate": "R_LOW_DF_TEMERARIO.sto"
+      "rTemplate": "MMT_LAMBORGH_ROADAMERICA_R.sto"
     },
     {
       "week": 3,
       "track": "Mobility Resort Motegi",
       "aero": "medium",
-      "rTemplate": "R_MED_DF_TEMERARIO.sto"
+      "rTemplate": "MMT_LAMBORGH_MOTEGI_R.sto"
     },
     {
       "week": 3,
@@ -76,7 +89,7 @@
       "week": 5,
       "track": "MotorLand Aragón",
       "aero": "medium",
-      "rTemplate": "R_MED_DF_TEMERARIO.sto"
+      "rTemplate": "MMT_LAMBORGH_ARAGON_R.sto"
     },
     {
       "week": 5,
@@ -94,116 +107,10 @@
       "week": 6,
       "track": "Road America",
       "aero": "low",
-      "rTemplate": "R_LOW_DF_TEMERARIO.sto"
+      "rTemplate": "MMT_LAMBORGH_ROADAMERICA_R.sto"
     }
   ],
-  "upgradeCandidates": [
-    {
-      "car": "bmwm2g87",
-      "week": 1,
-      "track": "Circuit des 24 Heures du Mans",
-      "variant": "Q",
-      "suggestedTemplate": "MMT_M2_G87_MNZ_Q.sto"
-    },
-    {
-      "car": "bmwm2g87",
-      "week": 1,
-      "track": "Circuit des 24 Heures du Mans",
-      "variant": "R",
-      "suggestedTemplate": "MMT_M2_G87_MNZ_R.sto"
-    },
-    {
-      "car": "bmwm2g87",
-      "week": 1,
-      "track": "Circuit des 24 Heures du Mans",
-      "variant": "END",
-      "suggestedTemplate": "MMT_M2_G87_MNZ_END.sto"
-    },
-    {
-      "car": "bmwm2g87",
-      "week": 1,
-      "track": "Circuit des 24 Heures du Mans",
-      "variant": "W",
-      "suggestedTemplate": "MMT_M2_DAYTONA_END_W.sto"
-    },
-    {
-      "car": "bmwm2g87",
-      "week": 1,
-      "track": "Lime Rock Park",
-      "variant": "Q",
-      "suggestedTemplate": "MMT_M2_LIMEROCK_Q.sto"
-    },
-    {
-      "car": "bmwm2g87",
-      "week": 1,
-      "track": "Lime Rock Park",
-      "variant": "R",
-      "suggestedTemplate": "MMT_M2_LIMEROCK_R.sto"
-    },
-    {
-      "car": "bmwm2g87",
-      "week": 2,
-      "track": "Brands Hatch Circuit",
-      "variant": "W",
-      "suggestedTemplate": "MMT_M2_BRANDSHATCH_R_W.sto"
-    },
-    {
-      "car": "bmwm2g87",
-      "week": 3,
-      "track": "Mobility Resort Motegi",
-      "variant": "Q",
-      "suggestedTemplate": "MMT_M2_RICARD_Q.sto"
-    },
-    {
-      "car": "bmwm2g87",
-      "week": 3,
-      "track": "Mobility Resort Motegi",
-      "variant": "R",
-      "suggestedTemplate": "MMT_M2_RICARD_R.sto"
-    },
-    {
-      "car": "bmwm2g87",
-      "week": 3,
-      "track": "Mobility Resort Motegi",
-      "variant": "W",
-      "suggestedTemplate": "MMT_M2_WINTONMOTOR_R_W.sto"
-    },
-    {
-      "car": "bmwm2g87",
-      "week": 3,
-      "track": "Virginia International Raceway",
-      "variant": "Q",
-      "suggestedTemplate": "MMT_M2_VIRGINIA_Q.sto"
-    },
-    {
-      "car": "bmwm2g87",
-      "week": 3,
-      "track": "Virginia International Raceway",
-      "variant": "R",
-      "suggestedTemplate": "MMT_M2_VIRGINIA_R.sto"
-    },
-    {
-      "car": "bmwm2g87",
-      "week": 3,
-      "track": "Virginia International Raceway",
-      "variant": "END",
-      "suggestedTemplate": "MMT_M2_VIRGINIA_END.sto"
-    },
-    {
-      "car": "bmwm2g87",
-      "week": 4,
-      "track": "Autódromo Hermanos Rodríguez",
-      "variant": "Q",
-      "suggestedTemplate": "MMT_M2_RICARD_Q.sto"
-    },
-    {
-      "car": "bmwm2g87",
-      "week": 4,
-      "track": "Autódromo Hermanos Rodríguez",
-      "variant": "R",
-      "suggestedTemplate": "MMT_M2_RICARD_R.sto"
-    }
-  ],
+  "upgradeCandidates": [],
   "awaitingFirstRealTemplate": [
     "Cadillac CTS-V Racecar (cadillacctsvr)",
     "Ferrari 296 Challenge (ferrari296challenge)",

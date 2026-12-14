@@ -136,6 +136,41 @@ const CLASS_PRESETS: Record<string, ClassPreset> = {
   ROAD:    { coldKpaFront: 160.0, coldKpaRear: 160.0, camberFront: -3.0, camberRear: -2.2, caster: 7.0, toeFrontMm: -0.8, toeRearMm: 1.2, rhFrontMm: 76.0, rhRearMm: 86.0, springFront: 135, springRear: 128, brakeBias: 56.5, fuelL: 42, wingDeg: 3.5 },
 };
 
+function resolveCarSuspensionOverride(carName: string): Partial<ClassPreset> {
+  const c = carName.toLowerCase();
+  if (c.includes("porsche 911 gt3 r")) {
+    return { springFront: 15, springRear: -10, rhFrontMm: -1.5, rhRearMm: 0.5, camberFront: -0.1, toeRearMm: 0.3, brakeBias: -0.6, wingDeg: -0.3 };
+  }
+  if (c.includes("porsche 911 cup")) {
+    return { springFront: 10, springRear: -10, rhFrontMm: -1.0, toeRearMm: 0.2, brakeBias: -0.5 };
+  }
+  if (c.includes("porsche 963")) {
+    return { springFront: 15, springRear: -10, rhFrontMm: -1.0, wingDeg: -0.2 };
+  }
+  if (c.includes("porsche 718")) {
+    return { springFront: 10, springRear: -5, rhFrontMm: -1.0, toeRearMm: 0.2 };
+  }
+  if (c.includes("mercedes-amg gt3")) {
+    return { springFront: 10, springRear: -5, rhFrontMm: -1.0, camberFront: -0.2, wingDeg: -0.5 };
+  }
+  if (c.includes("lamborghini temerario")) {
+    return { springFront: 10, springRear: -5, rhFrontMm: -1.0, camberFront: -0.2, wingDeg: -0.3 };
+  }
+  if (c.includes("lamborghini hurac")) {
+    return { springFront: 5, springRear: -5, rhFrontMm: -1.0, camberFront: -0.2, wingDeg: -0.4 };
+  }
+  if (c.includes("audi r8")) {
+    return { springFront: 5, springRear: -5, rhFrontMm: -1.0, toeRearMm: 0.2, wingDeg: -0.4 };
+  }
+  if (c.includes("acura nsx")) {
+    return { springFront: 10, springRear: -5, rhFrontMm: -1.0, camberFront: -0.2, wingDeg: -0.5 };
+  }
+  if (c.includes("corvette z06 gt3")) {
+    return { springFront: 5, springRear: -5, rhFrontMm: -0.8, camberFront: -0.1, wingDeg: -0.3 };
+  }
+  return {};
+}
+
 function round1(n: number): string {
   return (Math.round(n * 10) / 10).toFixed(1);
 }
@@ -150,12 +185,18 @@ function buildStoBinary(opts: {
 }): { buffer: Buffer; downforce: string; fuelL: number; brakeBias: number } {
   const base = CLASS_PRESETS[opts.carClass] || CLASS_PRESETS.ROAD;
   const aero = trackAeroProfile(opts.track);
-  const bopTrim = opts.bopScore >= 90 ? 0.2 : opts.bopScore > 0 && opts.bopScore < 82 ? -0.2 : 0;
+  const carDelta = resolveCarSuspensionOverride(opts.car);
+  const bopTrim = opts.bopScore >= 90 ? 0.2 : opts.bopScore > 0 && opts.bopScore < 87 ? -0.3 : 0;
 
-  const wing = Math.max(1.0, base.wingDeg + aero.wingDelta + bopTrim);
-  const springF = Math.max(60, base.springFront + aero.springDelta);
-  const springR = Math.max(60, base.springRear + aero.springDelta);
-  const brakeBias = Math.round((base.brakeBias + aero.biasDelta) * 10) / 10;
+  const camberF = base.camberFront + (carDelta.camberFront ?? 0);
+  const camberR = base.camberRear + (carDelta.camberRear ?? 0);
+  const rhF = base.rhFrontMm + (carDelta.rhFrontMm ?? 0);
+  const rhR = base.rhRearMm + (carDelta.rhRearMm ?? 0);
+  const toeR = base.toeRearMm + (carDelta.toeRearMm ?? 0);
+  const wing = Math.max(1.0, base.wingDeg + aero.wingDelta + bopTrim + (carDelta.wingDeg ?? 0));
+  const springF = Math.max(60, base.springFront + aero.springDelta + (carDelta.springFront ?? 0));
+  const springR = Math.max(60, base.springRear + aero.springDelta + (carDelta.springRear ?? 0));
+  const brakeBias = Math.round((base.brakeBias + aero.biasDelta + (carDelta.brakeBias ?? 0)) * 10) / 10;
   const fuelL = base.fuelL;
   const trackFull = opts.config ? `${opts.track} - ${opts.config}` : opts.track;
 
@@ -167,29 +208,29 @@ function buildStoBinary(opts: {
     "<H2><U>TIRES:</U></H2>",
     "<U>LEFT FRONT:</U><br>",
     `Starting pressure: <B>${round1(base.coldKpaFront)} kPa</B><br>`,
-    `Camber: <B>${round1(base.camberFront)} deg</B><br>`,
+    `Camber: <B>${round1(camberF)} deg</B><br>`,
     `Caster: <B>${round1(base.caster)} deg</B><br>`,
     `Toe-in: <B>${round1(base.toeFrontMm)} mm</B><br>`,
-    `Ride height: <B>${round1(base.rhFrontMm)} mm</B><br>`,
+    `Ride height: <B>${round1(rhF)} mm</B><br>`,
     `Spring rate: <B>${springF} N/mm</B><br>`,
     "<U>RIGHT FRONT:</U><br>",
     `Starting pressure: <B>${round1(base.coldKpaFront)} kPa</B><br>`,
-    `Camber: <B>${round1(base.camberFront)} deg</B><br>`,
+    `Camber: <B>${round1(camberF)} deg</B><br>`,
     `Caster: <B>${round1(base.caster)} deg</B><br>`,
     `Toe-in: <B>${round1(base.toeFrontMm)} mm</B><br>`,
-    `Ride height: <B>${round1(base.rhFrontMm)} mm</B><br>`,
+    `Ride height: <B>${round1(rhF)} mm</B><br>`,
     `Spring rate: <B>${springF} N/mm</B><br>`,
     "<U>LEFT REAR:</U><br>",
     `Starting pressure: <B>${round1(base.coldKpaRear)} kPa</B><br>`,
-    `Camber: <B>${round1(base.camberRear)} deg</B><br>`,
-    `Toe-in: <B>+${round1(base.toeRearMm)} mm</B><br>`,
-    `Ride height: <B>${round1(base.rhRearMm)} mm</B><br>`,
+    `Camber: <B>${round1(camberR)} deg</B><br>`,
+    `Toe-in: <B>+${round1(toeR)} mm</B><br>`,
+    `Ride height: <B>${round1(rhR)} mm</B><br>`,
     `Spring rate: <B>${springR} N/mm</B><br>`,
     "<U>RIGHT REAR:</U><br>",
     `Starting pressure: <B>${round1(base.coldKpaRear)} kPa</B><br>`,
-    `Camber: <B>${round1(base.camberRear)} deg</B><br>`,
-    `Toe-in: <B>+${round1(base.toeRearMm)} mm</B><br>`,
-    `Ride height: <B>${round1(base.rhRearMm)} mm</B><br>`,
+    `Camber: <B>${round1(camberR)} deg</B><br>`,
+    `Toe-in: <B>+${round1(toeR)} mm</B><br>`,
+    `Ride height: <B>${round1(rhR)} mm</B><br>`,
     `Spring rate: <B>${springR} N/mm</B><br>`,
     "<H2><U>CHASSIS:</U></H2>",
     `Brake pressure bias: <B>${round1(brakeBias)}%</B><br>`,
