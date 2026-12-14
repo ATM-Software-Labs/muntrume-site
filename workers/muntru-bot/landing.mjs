@@ -5,6 +5,165 @@
 
 export const BOT_FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#07090b"/><rect x="3" y="3" width="58" height="58" rx="11" fill="none" stroke="#00e5a0" stroke-opacity=".35" stroke-width="2"/><path d="M16 44V20h6l10 14 10-14h6v24h-6V30l-10 13-10-13v14z" fill="#00e5a0"/></svg>`;
 
+const SHARED_CHROME_CSS = `
+  .mmt-hd { position: sticky; top: 0; z-index: 40; backdrop-filter: blur(12px); background: rgba(7,9,11,.88); border-bottom: 1px solid rgba(255,255,255,.09); }
+  .mmt-hd-in { max-width: 1120px; margin: 0 auto; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; min-height: 60px; gap: 16px; }
+  .mmt-logo { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; text-decoration: none; color: #f4f7f6; font-size: .95rem; }
+  .mmt-logo img { border-radius: 7px; display: block; }
+  .mmt-nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .mmt-nav > a, .mmt-drop > summary {
+    display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 11px; border-radius: 999px;
+    font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #9eb0aa;
+    text-decoration: none; list-style: none; cursor: pointer;
+    transition: color .16s cubic-bezier(.22,1,.36,1), background-color .16s cubic-bezier(.22,1,.36,1), transform .16s cubic-bezier(.22,1,.36,1);
+  }
+  .mmt-nav > a:hover, .mmt-drop > summary:hover { color: #f4f7f6; background: rgba(255,255,255,.06); }
+  .mmt-nav > a:active, .mmt-drop > summary:active { transform: scale(.97); }
+  .mmt-nav > a[aria-current="page"], .mmt-drop[open] > summary, .mmt-drop > summary.is-on { color: #00e5a0; background: rgba(0,229,160,.12); }
+  .mmt-drop { position: relative; }
+  .mmt-drop > summary::-webkit-details-marker { display: none; }
+  .mmt-drop-panel {
+    position: absolute; top: calc(100% + 8px); right: 0; min-width: 248px; padding: 8px; border-radius: 16px;
+    background: #0d1216; border: 1px solid rgba(255,255,255,.12); box-shadow: 0 18px 40px rgba(0,0,0,.42);
+    display: grid; gap: 4px; z-index: 90;
+  }
+  .mmt-drop-panel a {
+    display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 8px; text-decoration: none;
+    transition: background-color .16s cubic-bezier(.22,1,.36,1);
+  }
+  .mmt-drop-panel a:hover { background: rgba(0,229,160,.1); }
+  .mmt-drop-panel strong { font-size: 12px; color: #f4f7f6; letter-spacing: .04em; text-transform: uppercase; }
+  .mmt-drop-panel span { font-size: 11px; color: #9eb0aa; }
+  .mmt-panel-cta {
+    padding: 7px 13px; border-radius: 8px; background: #00e5a0; color: #04130d !important;
+    font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; text-decoration: none;
+    transition: transform .16s cubic-bezier(.22,1,.36,1), filter .16s cubic-bezier(.22,1,.36,1);
+  }
+  .mmt-panel-cta:hover { transform: translateY(-1px); filter: brightness(1.06); }
+  .mmt-panel-cta:active { transform: scale(.97); }
+  .mmt-ft { border-top: 1px solid rgba(255,255,255,.09); background: #07090b; padding: 40px 0 48px; font-size: 13px; color: #9eb0aa; }
+  .mmt-ft-in { max-width: 1120px; margin: 0 auto; padding: 0 20px; display: grid; gap: 26px; }
+  .mmt-ft-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 1px solid rgba(255,255,255,.08); padding-bottom: 18px; }
+  .mmt-ft-brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 800; color: #f4f7f6; text-decoration: none; letter-spacing: .04em; }
+  .mmt-ft-disc { margin: 0; font-size: 12px; max-width: 72ch; color: #9eb0aa; }
+  .mmt-ft-cols { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; }
+  .mmt-ft-col h4 { margin: 0 0 10px; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #f4f7f6; }
+  .mmt-ft-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+  .mmt-ft-col a { color: #9eb0aa; text-decoration: none; font-size: 12.5px; transition: color .15s cubic-bezier(.22,1,.36,1); }
+  .mmt-ft-col a:hover { color: #00e5a0; }
+  .mmt-ft-bot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; font-size: 12px; border-top: 1px solid rgba(255,255,255,.07); padding-top: 16px; font-variant-numeric: tabular-nums; }
+  @media (max-width: 900px) { .mmt-ft-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .mmt-ft-cols { grid-template-columns: 1fr; } .mmt-hd-in { padding: 8px 14px; } }
+  @media (prefers-reduced-motion: reduce) {
+    .mmt-nav > a, .mmt-drop > summary, .mmt-drop-panel a, .mmt-panel-cta, .mmt-ft-col a { transition: none !important; transform: none !important; }
+  }
+`;
+
+function renderSharedHeader({ site = "https://muntru.me", isPanel = false } = {}) {
+  return `
+  <header class="mmt-hd">
+    <div class="mmt-hd-in">
+      <a class="mmt-logo" href="${site}/" aria-label="Muntrume Motorsport">
+        <img src="${site}/assets/img/logo-64.webp" alt="" width="28" height="28" />
+        <span>Muntrume</span>
+      </a>
+      <nav class="mmt-nav" aria-label="Secciones">
+        <a href="${site}/">Home</a>
+        <a href="${site}/pilotos/">Pilotos</a>
+        <a href="${site}/paddock/">Paddock</a>
+        <details class="mmt-drop">
+          <summary class="is-on">Herramientas ▾</summary>
+          <div class="mmt-drop-panel" role="menu" aria-label="Herramientas MMT">
+            <a href="/" role="menuitem"><strong>Muntru Bot</strong><span>bot.muntru.me · Discord + OAuth2</span></a>
+            <a href="/panel" role="menuitem"><strong>Panel Muntru Bot</strong><span>Radar, BoP Laps y Roles HEX</span></a>
+            <a href="${site}/garage/" role="menuitem"><strong>Garage</strong><span>Setup Vault (.sto) 2027 S1</span></a>
+            <a href="${site}/bop/" role="menuitem"><strong>BoP &amp; Laps</strong><span>GT3, GTP, GT4 y TCR A–Z</span></a>
+            <a href="${site}/app/" role="menuitem"><strong>MMT Sync</strong><span>App desktop + Overlays 60 Hz</span></a>
+            <a href="${site}/endurance/" role="menuitem"><strong>Endurance Planner</strong><span>Stints, pilotos y estrategia</span></a>
+            <a href="https://ai.muntru.me/" role="menuitem"><strong>Muntrume AI</strong><span>Copiloto de telemetría</span></a>
+          </div>
+        </details>
+      </nav>
+      <a class="mmt-panel-cta" href="${isPanel ? "/" : "/panel"}">${isPanel ? "Portada Bot" : "Panel"}</a>
+    </div>
+  </header>`;
+}
+
+function renderSharedFooter({ site = "https://muntru.me", inviteUrl = "#" } = {}) {
+  const year = new Date().getFullYear();
+  return `
+  <footer class="mmt-ft">
+    <div class="mmt-ft-in">
+      <div class="mmt-ft-top">
+        <a class="mmt-ft-brand" href="${site}/">
+          <img src="${site}/assets/img/logo-64.webp" width="24" height="24" alt="" style="border-radius:6px" />
+          <span>MUNTRUME MOTORSPORT</span>
+        </a>
+        <p class="mmt-ft-disc">Muntrume Motorsport (MMT), Muntru Bot y MMT Sync son herramientas independientes de la comunidad de simracing. Sin afiliación oficial con iRacing.com ni fabricantes.</p>
+      </div>
+      <div class="mmt-ft-cols">
+        <div class="mmt-ft-col">
+          <h4>Empezar y Guías</h4>
+          <ul>
+            <li><a href="${site}/join/">Nuevos Pilotos (Únete)</a></li>
+            <li><a href="${site}/discord/">Canales de Discord</a></li>
+            <li><a href="/">Muntru Bot (bot.muntru.me)</a></li>
+            <li><a href="/panel">Panel de gestión</a></li>
+            <li><a href="${site}/docs/">Megaguía del Piloto</a></li>
+            <li><a href="${site}/recursos/">Directorio guiado →</a></li>
+          </ul>
+        </div>
+        <div class="mmt-ft-col">
+          <h4>Setups y Competición</h4>
+          <ul>
+            <li><a href="${site}/garage/">Setup Vault (.sto)</a></li>
+            <li><a href="${site}/setups/">Setups 2027 S1</a></li>
+            <li><a href="${site}/calendar/">Calendario 2027 S1</a></li>
+            <li><a href="${site}/endurance/">Endurance Planner</a></li>
+            <li><a href="${site}/bop/">BoP Multimarca A–Z</a></li>
+          </ul>
+        </div>
+        <div class="mmt-ft-col">
+          <h4>Apps y Overlays 60 Hz</h4>
+          <ul>
+            <li><a href="${site}/app/">MMT Sync (Desktop)</a></li>
+            <li><a href="${site}/overlay/">Overlays 60 Hz</a></li>
+            <li><a href="https://ai.muntru.me/">Muntrume AI</a></li>
+            <li><a href="/health">Estado JSON (/health)</a></li>
+            <li><a href="${inviteUrl}" target="_blank" rel="noopener noreferrer">Invitar Bot a Discord</a></li>
+          </ul>
+        </div>
+        <div class="mmt-ft-col">
+          <h4>Escudería y Paddock</h4>
+          <ul>
+            <li><a href="${site}/pilotos/">Plantilla de Pilotos</a></li>
+            <li><a href="${site}/paddock/">Paddock</a></li>
+            <li><a href="${site}/albums/">Álbumes en Pista</a></li>
+            <li><a href="${site}/wallpapers/">Wallpapers 4K</a></li>
+            <li><a href="https://support.muntru.me/">Centro de Ayuda</a></li>
+            <li><a href="${site}/contact/">Contacto</a></li>
+          </ul>
+        </div>
+        <div class="mmt-ft-col">
+          <h4>Cuenta y Legal</h4>
+          <ul>
+            <li><a href="${site}/login/">Acceso piloto</a></li>
+            <li><a href="${site}/legal/">Aviso Legal y Marcas</a></li>
+            <li><a href="${site}/terms/">Términos de Uso</a></li>
+            <li><a href="${site}/privacy/">Privacidad (RGPD)</a></li>
+            <li><a href="${site}/bot/terms/">Términos Muntru Bot</a></li>
+            <li><a href="${site}/bot/privacy/">Privacidad Muntru Bot</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="mmt-ft-bot">
+        <span>© ${year} Muntrume Motorsport · muntru.me · bot.muntru.me</span>
+        <span>0 lecturas nuevas a Cloudflare D1 · OAuth2 Discord</span>
+      </div>
+    </div>
+  </footer>`;
+}
+
 export function renderBotLandingHtml({
   appId = "1581452035994292278",
   origin = "https://muntru.me",
@@ -338,6 +497,7 @@ export function renderBotLandingHtml({
       .btn, .card, .dc-btn, .nav-cta, .vis-btn { transition: none !important; }
       .btn:hover, .card:hover, .dc-btn:hover, .nav-cta:hover, .vis-btn:active { transform: none !important; }
     }
+    ${SHARED_CHROME_CSS}
   </style>
 </head>
 <body>
@@ -349,23 +509,7 @@ export function renderBotLandingHtml({
   </div>
 
   <div class="shell">
-    <header class="topbar">
-      <div class="wrap topbar-in">
-        <a class="brand" href="/">
-          <span class="brand-mark" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4l8 10 8-10v16"/></svg>
-          </span>
-          <span>Muntru Bot</span>
-        </a>
-        <nav class="nav-links" aria-label="Navegación">
-          <a class="hide-sm" href="#capacidades">Capacidades</a>
-          <a class="hide-sm" href="#comandos">Comandos</a>
-          <a class="hide-sm" href="${site}/setups/">Setups</a>
-          <a class="hide-sm" href="/panel">Panel</a>
-          <a class="nav-cta" href="/panel">Comenzar</a>
-        </nav>
-      </div>
-    </header>
+    ${renderSharedHeader({ site, isPanel: false })}
 
     <main>
       <section class="hero">
@@ -489,18 +633,7 @@ export function renderBotLandingHtml({
       </section>
     </main>
 
-    <footer>
-      <div class="wrap foot-in">
-        <span>Muntrume Motorsport · Muntru Bot (App ${appId})</span>
-        <div class="foot-links">
-          <a href="${site}">muntru.me</a>
-          <a href="${site}/bot/terms/">Condiciones</a>
-          <a href="${site}/bot/privacy/">Privacidad</a>
-          <a href="/health">Estado JSON</a>
-          <a href="${inviteUrl}" target="_blank" rel="noopener noreferrer">Invitar a Discord</a>
-        </div>
-      </div>
-    </footer>
+    ${renderSharedFooter({ site, inviteUrl })}
   </div>
 
   <script>
@@ -598,25 +731,17 @@ export function renderBotPanelHtml({
     @media (prefers-reduced-motion: reduce) {
       .btn, .card { transition:none !important; transform:none !important; }
     }
+    .status-pill { display:inline-flex; align-items:center; gap:7px; padding:4px 10px; border-radius:999px; font-size:11.5px; font-weight:700; font-variant-numeric:tabular-nums; border:1px solid var(--line); background:var(--surface); color:var(--muted); margin-bottom:14px; }
+    .status-pill[data-ok="1"] { border-color:rgba(0,229,160,.38); color:#6ee7b7; background:rgba(0,229,160,.08); }
+    ${SHARED_CHROME_CSS}
   </style>
 </head>
 <body>
-  <header>
-    <div class="wrap top">
-      <a class="brand" href="/">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00e5a0" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V4l8 10 8-10v16"/></svg>
-        <span>Muntru Bot · Panel</span>
-      </a>
-      <nav class="row" aria-label="Navegación del panel">
-        <a class="back" href="/"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>Portada</a>
-        <a class="back" href="${site}/bop/">BoP Web</a>
-        <a class="back" href="${site}/setups/">Setups</a>
-      </nav>
-    </div>
-  </header>
+  ${renderSharedHeader({ site, isPanel: true })}
   <main class="wrap">
     <h1>Panel de administración</h1>
     <p class="sub">Sesión cerrada vinculada a Discord · 0 lecturas nuevas a Cloudflare D1 · App ${appId}</p>
+    <div class="status-pill" id="sessionPill" data-ok="0">Comprobando sesión OAuth2…</div>
 
     <section class="auth-card" id="loginCard">
       <div>
@@ -694,6 +819,7 @@ export function renderBotPanelHtml({
 
     <pre class="out" id="out" role="status" aria-live="polite" aria-busy="true">Comprobando sesión en ${bot}/api/panel/session ...</pre>
   </main>
+  ${renderSharedFooter({ site, inviteUrl: "https://discord.com/oauth2/authorize?client_id=" + appId + "&permissions=274878286912&scope=bot%20applications.commands" })}
   <script>
     (function () {
       var outEl = document.getElementById("out");
@@ -754,14 +880,18 @@ export function renderBotPanelHtml({
         try {
           var s = await apiCall("GET", "/api/panel/session");
           if (s.ok && s.data && s.data.authenticated) {
+            var pill = document.getElementById("sessionPill");
+            var u = s.data.user || {};
+            if (pill) { pill.dataset.ok = "1"; pill.textContent = "Sesión OAuth2 activa · " + (u.globalName || u.username || "Administrador"); }
             loginCard.hidden = true;
             userCard.hidden = false;
             controlsWrap.hidden = false;
-            var u = s.data.user || {};
             document.getElementById("uName").textContent = u.globalName || u.username || "Administrador";
             if (u.avatarUrl) document.getElementById("uAvatar").src = u.avatarUrl;
             await loadState();
           } else {
+            var pill2 = document.getElementById("sessionPill");
+            if (pill2) { pill2.dataset.ok = "0"; pill2.textContent = "Sesión requerida · Callback ${bot}/auth/discord/callback"; }
             loginCard.hidden = false;
             userCard.hidden = true;
             controlsWrap.hidden = true;
