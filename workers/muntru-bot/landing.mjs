@@ -683,6 +683,8 @@ export function renderBotPanelHtml({
           <p>Mantiene públicos <code>AUTOMATED</code>, <code>RACES</code>, <code>SETUPS</code>, <code>RACE FORUM</code> y <code>COMMUNITY</code> (privado solo staff/interno).</p>
           <div class="row" style="margin-top:auto">
             <button type="button" class="btn sec" data-api="/api/panel/channels-repair" data-body='{"dryRun":false}'>Reparar permisos</button>
+            <button type="button" class="btn sec" data-api="/api/panel/roles-colors" data-body='{"dryRun":true}'>Simular colores</button>
+            <button type="button" class="btn blue" data-api="/api/panel/roles-colors" data-body='{"dryRun":false}'>Colores HEX</button>
             <button type="button" class="btn sec" data-api="/api/panel/wake" data-body='{}'>Wake DO</button>
             <button type="button" class="btn sec" data-api="/api/panel/register-commands" data-body='{}'>Re-registrar slash</button>
           </div>

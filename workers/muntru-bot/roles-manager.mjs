@@ -255,3 +255,146 @@ export async function consolidateGuildRoles({
     botLogStatus,
   };
 }
+
+export const ROLE_COLOR_PALETTE = [
+  { name: "Team Admin", hex: "#2563EB" },
+  { name: "Muntru Bot", hex: "#E67E22" },
+  { name: "Endurance Team", hex: "#16A34A" },
+  { name: "Iracing", hex: "#DA291C" },
+  { name: "Setups / Ingeniería", hex: "#EAB308" },
+  { name: "Fans", hex: "#38BDF8" },
+  { name: "Free Stuff", hex: "#10B981" },
+  { name: "Server Booster", hex: "#F472B6" },
+  { name: "Radio 1", hex: "#A855F7" },
+  { name: "Radio 2", hex: "#EC4899" },
+  { name: "Musico", hex: "#60A5FA" },
+  { name: "BOTS", hex: "#EF4444" },
+  { name: "carl-bot", hex: "#14B8A6" },
+  { name: "DisTube", hex: "#818CF8" },
+  { name: "YAGPDB.xyz", hex: "#2DD4BF" },
+  { name: "muted", hex: "#4B5563" },
+  { name: "@everyone", hex: "#94A3B8" },
+];
+
+function normRoleKey(value) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toLowerCase();
+}
+
+function parseHexColor(hex) {
+  const clean = String(hex || "").trim().replace(/^#/, "");
+  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return null;
+  return Number.parseInt(clean, 16);
+}
+
+/**
+ * On-demand sync of Discord role HEX colors (0 Cloudflare D1 reads).
+ * Matches roles by ID or case/accent-insensitive name and reports updated,
+ * unchanged, missing, and hierarchy/permission-blocked roles.
+ */
+export async function syncGuildRoleColors({
+  env = {},
+  api,
+  store = null,
+  botUserId = null,
+  dryRun = false,
+  palette = ROLE_COLOR_PALETTE,
+} = {}) {
+  const guildId = String(env.DISCORD_GUILD_ID || "1188239582865661992");
+  const rolesRes = await api("GET", `/guilds/${guildId}/roles`);
+  const rawRoles = rolesRes?.ok && Array.isArray(rolesRes.data) ? rolesRes.data : [];
+  if (!rolesRes?.ok) {
+    return {
+      ok: false,
+      d1Reads: 0,
+      dryRun,
+      status: rolesRes?.status || 0,
+      error: "No se pudieron leer los roles del servidor.",
+      updated: [],
+      unchanged: [],
+      missing: [],
+      failed: [],
+    };
+  }
+
+  let botMaxPos = 0;
+  if (botUserId) {
+    const botMember = await api("GET", `/guilds/${guildId}/members/${botUserId}`);
+    const botRoleIds = new Set(Array.isArray(botMember?.data?.roles) ? botMember.data.roles.map(String) : []);
+    for (const r of rawRoles) {
+      if (botRoleIds.has(String(r.id)) || (r.managed && String(r?.tags?.bot_id || "") === String(botUserId))) {
+        botMaxPos = Math.max(botMaxPos, Number(r.position || 0));
+      }
+    }
+  }
+
+  const byId = new Map(rawRoles.map((r) => [String(r.id), r]));
+  const byNormName = new Map();
+  for (const r of rawRoles) {
+    const key = normRoleKey(r.name);
+    if (key && !byNormName.has(key)) byNormName.set(key, r);
+  }
+
+  const updated = [];
+  const unchanged = [];
+  const missing = [];
+  const failed = [];
+
+  for (const spec of palette) {
+    const targetColor = parseHexColor(spec.hex);
+    if (targetColor === null) {
+      failed.push({ name: spec.name, hex: spec.hex, reason: "invalid_hex", status: 0 });
+      continue;
+    }
+    const role = (spec.id && byId.get(String(spec.id))) || byNormName.get(normRoleKey(spec.name)) || null;
+    if (!role) {
+      missing.push({ name: spec.name, hex: spec.hex });
+      continue;
+    }
+    const roleName = String(role.name || spec.name);
+    const roleId = String(role.id);
+    if (roleName === "@everyone") {
+      failed.push({ id: roleId, name: roleName, hex: spec.hex, reason: "everyone_color_unsupported_by_discord", status: 400 });
+      continue;
+    }
+    if (Number(role.color || 0) === targetColor) {
+      unchanged.push({ id: roleId, name: roleName, hex: spec.hex });
+      continue;
+    }
+    if (botMaxPos > 0 && Number(role.position || 0) >= botMaxPos) {
+      failed.push({ id: roleId, name: roleName, hex: spec.hex, reason: "role_hierarchy_above_or_equal_bot", status: 403 });
+      continue;
+    }
+    if (dryRun) {
+      updated.push({ id: roleId, name: roleName, hex: spec.hex, status: "dry_run" });
+      continue;
+    }
+    const patchRes = await api("PATCH", `/guilds/${guildId}/roles/${roleId}`, { color: targetColor });
+    if (patchRes?.ok) {
+      updated.push({ id: roleId, name: roleName, hex: spec.hex, status: patchRes.status || 200 });
+    } else {
+      const apiMsg = patchRes?.data?.message ? String(patchRes.data.message) : "permission_or_hierarchy_error";
+      failed.push({ id: roleId, name: roleName, hex: spec.hex, reason: apiMsg, status: patchRes?.status || 0 });
+    }
+  }
+
+  const result = {
+    ok: true,
+    d1Reads: 0,
+    dryRun,
+    syncedAt: new Date().toISOString(),
+    updated,
+    unchanged,
+    missing,
+    failed,
+  };
+
+  if (store && typeof store.put === "function") {
+    await store.put("roles_colors_last_sync", result);
+  }
+
+  return result;
+}

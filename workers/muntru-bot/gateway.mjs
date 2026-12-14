@@ -24,7 +24,7 @@ import { runRadarCycle, handleRadarInteraction } from "./radar.mjs";
 import { buildRadarSourcesConfig } from "./radar-sources.mjs";
 import raceForumFeed from "virtual:race-forum-feed";
 import { runServerHealthAudit } from "./server-health.mjs";
-import { auditGuildRoles, consolidateGuildRoles } from "./roles-manager.mjs";
+import { auditGuildRoles, consolidateGuildRoles, syncGuildRoleColors } from "./roles-manager.mjs";
 import { applyProgressiveAccess, handleSelfRoleInteraction } from "./progressive-access.mjs";
 import { handleCondicionesInteraction } from "./event-conditions.mjs";
 import eventConditionsData from "virtual:event-conditions-data";
@@ -425,6 +425,16 @@ export class GatewayBot extends DurableObject {
       env,
       api: (method, route, body) => this.api(method, route, body),
       store: { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) },
+      dryRun: Boolean(opts.dryRun),
+    });
+  }
+  async syncRoleColors(opts = {}) {
+    const env = await this.mergedEnv();
+    return syncGuildRoleColors({
+      env,
+      api: (method, route, body) => this.api(method, route, body),
+      store: { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) },
+      botUserId: this.botId || env.DISCORD_APPLICATION_ID || null,
       dryRun: Boolean(opts.dryRun),
     });
   }

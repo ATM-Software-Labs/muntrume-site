@@ -3,6 +3,7 @@ import { TARGET_LABELS } from "./classify.mjs";
 
 export const MENU_FORWARD_NAME = "Reenviar a…";
 const MANAGE_MESSAGES = "8192";
+const MANAGE_ROLES = "268435456";
 const ADMINISTRATOR = "8";
 export const AUTOSORT_COMMANDS = [
   {
@@ -57,6 +58,22 @@ export const AUTOSORT_COMMANDS = [
           { name: "Todo (archivo + canales)", value: "all" },
           { name: "Solo archivo (#archive-*)", value: "archive" },
           { name: "Solo auditoría de canales", value: "channels" },
+        ],
+      },
+    ],
+  },
+  {
+    name: "colores-roles",
+    description: "Staff: aplicar paleta oficial de colores HEX a los roles del servidor",
+    default_member_permissions: MANAGE_ROLES,
+    contexts: [0],
+    integration_types: [0],
+    options: [
+      {
+        type: 3, name: "modo", description: "Aplicar en vivo o simular (dry-run)", required: false,
+        choices: [
+          { name: "Aplicar colores (live)", value: "live" },
+          { name: "Simular (dry-run)", value: "dry" },
         ],
       },
     ],
@@ -188,6 +205,35 @@ export function handleAutosortInteraction(interaction, { stub, env }) {
           ? `Organización (${r.dryRun ? "dry-run" : "live"} · ${scope}): ${r.channelsAudited} canales auditados, ${r.embedsPosted}/${r.embedsPrepared} embeds de archivo procesados (duplicados omitidos: ${r.skippedAlreadyOrganized}).`
           : "No se pudo ejecutar la organización de archivo/canales.";
         await followup(interaction, env, { content: msg });
+      },
+    };
+  }
+  if (interaction.type === 2 && d.name === "colores-roles") {
+    if (!isAdminMember(interaction.member)) return { response: eph(NO_ADMIN) };
+    const opts = d.options || [];
+    const get = (n) => { const o = opts.find((x) => x.name === n); return o ? o.value : undefined; };
+    const dryRun = String(get("modo") || "live") === "dry";
+    return {
+      response: { type: 5, data: { flags: 64 } },
+      after: async () => {
+        const r = stub && typeof stub.syncRoleColors === "function"
+          ? await stub.syncRoleColors({ dryRun })
+          : { ok: false, error: "Método syncRoleColors no disponible." };
+        if (!r?.ok) {
+          await followup(interaction, env, { content: `Error al sincronizar colores: ${r?.error || "HTTP " + (r?.status || 0)}` });
+          return;
+        }
+        const upd = (r.updated || []).map((x) => `${x.name} (${x.hex})`).join(", ") || "ninguno";
+        const fail = (r.failed || []).map((x) => `${x.name}: ${x.reason}`).join(" | ") || "ninguno";
+        const miss = (r.missing || []).map((x) => x.name).join(", ") || "ninguno";
+        const lines = [
+          `Colores de roles (${r.dryRun ? "dry-run" : "live"} · 0 D1):`,
+          `• Actualizados (${(r.updated || []).length}): ${upd}`,
+          `• Sin cambios (${(r.unchanged || []).length})`,
+          `• No encontrados (${(r.missing || []).length}): ${miss}`,
+          `• Fallidos/bloqueados por jerarquía (${(r.failed || []).length}): ${fail}`,
+        ];
+        await followup(interaction, env, { content: lines.join("\n").slice(0, 1900) });
       },
     };
   }

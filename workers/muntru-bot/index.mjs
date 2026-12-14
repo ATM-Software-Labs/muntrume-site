@@ -193,6 +193,7 @@ export default {
       if (url.pathname === "/api/panel/bop-sync") return json(await stub.syncBopLaps({ force: true, dryRun: Boolean(opts.dryRun) }));
       if (url.pathname === "/api/panel/radar-run") return json(await stub.runRadar({ force: true, dryRun: Boolean(opts.dryRun) }));
       if (url.pathname === "/api/panel/channels-repair") return json(await stub.applyProgressiveAccess({ dryRun: Boolean(opts.dryRun) }));
+      if (url.pathname === "/api/panel/roles-colors") return json(await stub.syncRoleColors({ dryRun: Boolean(opts.dryRun) }));
       if (url.pathname === "/api/panel/wake") return json(await stub.wake());
       if (url.pathname === "/api/panel/register-commands") return json(await stub.registerSlashCommands());
       return json({ ok: false, error: "not_found" }, 404);

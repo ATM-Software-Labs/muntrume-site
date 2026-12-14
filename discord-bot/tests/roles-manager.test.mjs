@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { classifyRole, auditGuildRoles, consolidateGuildRoles } from "../../workers/muntru-bot/roles-manager.mjs";
+import { classifyRole, auditGuildRoles, consolidateGuildRoles, ROLE_COLOR_PALETTE, syncGuildRoleColors } from "../../workers/muntru-bot/roles-manager.mjs";
 
 test("roles-manager: classifies non-iRacing sims (ACC, AC, rFactor2, LMU), managed bots & core iRacing roles", () => {
   assert.equal(classifyRole({ name: "ACC", managed: false }).category, "other_sim");
@@ -68,4 +68,45 @@ test("roles-manager: backs up roles before consolidation, reassigns members & ne
   assert.equal(res.deletions.length, 2); // ACC and LMU deleted
   assert.equal(calls.some((c) => c.method === "DELETE" && c.route.includes("r_carl")), false);
   assert.equal(calls.some((c) => c.method === "DELETE" && c.route.includes("r_admin")), false);
+});
+
+test("roles-manager: syncGuildRoleColors applies HEX palette on-demand with 0 D1 reads and reports hierarchy/everyone failures", async () => {
+  assert.equal(ROLE_COLOR_PALETTE.length, 17);
+  const mem = new Map();
+  const store = { get: async (k) => mem.get(k), put: async (k, v) => mem.set(k, v) };
+  const patches = [];
+  const api = async (method, route, body) => {
+    if (method === "GET" && route.endsWith("/roles")) {
+      return {
+        ok: true,
+        status: 200,
+        data: [
+          { id: "r_admin", name: "Team Admin", position: 19, color: 0, managed: false },
+          { id: "r_bot", name: "Muntru Bot", position: 18, color: 0, managed: true },
+          { id: "r_ir", name: "Iracing", position: 10, color: 0, managed: false },
+          { id: "r_fans", name: "Fans", position: 5, color: 0x38BDF8, managed: false },
+          { id: "1188239582865661992", name: "@everyone", position: 0, color: 0, managed: false },
+        ],
+      };
+    }
+    if (method === "GET" && route.includes("/members/bot1")) {
+      return { ok: true, status: 200, data: { roles: ["r_bot"] } };
+    }
+    if (method === "PATCH") {
+      patches.push({ route, body });
+      return { ok: true, status: 200, data: { id: "r_ir", color: body.color } };
+    }
+    return { ok: true, status: 200, data: {} };
+  };
+
+  const res = await syncGuildRoleColors({ env: {}, api, store, botUserId: "bot1", dryRun: false });
+  assert.equal(res.ok, true);
+  assert.equal(res.d1Reads, 0);
+  assert.equal(res.updated.some((r) => r.name === "Iracing" && r.hex === "#DA291C"), true);
+  assert.equal(res.unchanged.some((r) => r.name === "Fans"), true);
+  assert.equal(res.failed.some((r) => r.name === "Team Admin" && r.reason === "role_hierarchy_above_or_equal_bot"), true);
+  assert.equal(res.failed.some((r) => r.name === "@everyone"), true);
+  assert.equal(patches.length, 1);
+  assert.equal(patches[0].body.color, 0xDA291C);
+  assert.ok(mem.get("roles_colors_last_sync"));
 });

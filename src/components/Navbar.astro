@@ -33,9 +33,8 @@ const ICONS: Record<string, string> = {
 };
 
 const links = [
-  { href: ROUTES.home, label: "Inicio", key: "nav.home", icon: "home", on: active(currentPath) },
-  { href: ROUTES.pilotos, label: "Pilotos", key: "nav.drivers", icon: "drivers", on: active(currentPath, "/pilotos", "/drivers", "/d/", "/team", "/p/", "/about") },
-  { href: ROUTES.join, label: "Nuevos Pilotos", key: "nav.join", icon: "user", on: active(currentPath, "/join") },
+  { href: ROUTES.home, label: "Home", key: "nav.home", icon: "home", on: active(currentPath) },
+  { href: ROUTES.pilotos, label: "Pilotos", key: "nav.drivers", icon: "drivers", on: active(currentPath, "/pilotos", "/drivers", "/d/", "/team", "/p/", "/about", "/join") },
   { href: ROUTES.paddock, label: "Paddock", key: "nav.paddock", icon: "paddock", on: active(currentPath, "/paddock", "/calendar", "/wallpapers", "/gallery", "/albums", "/noticias", "/news", "/article", "/recursos") },
 ];
 
@@ -220,6 +219,18 @@ const roster = PILOTOS.map((p) => ({ slug: p.slug, name: p.fullName, helmet: p.h
 
 <style>
   .nav-eco-drop { position: relative; }
+  .site-nav > a,
+  .nav-eco-trigger {
+    transition: color 0.16s cubic-bezier(.22, 1, .36, 1), background-color 0.16s cubic-bezier(.22, 1, .36, 1), transform 0.16s cubic-bezier(.22, 1, .36, 1);
+  }
+  .site-nav > a:active,
+  .nav-eco-trigger:active { transform: scale(.97); }
+  .site-nav > a:focus-visible,
+  .nav-eco-trigger:focus-visible,
+  .nav-eco-item:focus-visible {
+    outline: 2px solid var(--r-accent, #00E699);
+    outline-offset: 2px;
+  }
   .nav-eco-trigger {
     list-style: none;
     display: inline-flex;
@@ -234,7 +245,6 @@ const roster = PILOTOS.map((p) => ({ slug: p.slug, name: p.fullName, helmet: p.h
     color: var(--r-muted, #A3B0AC);
     cursor: pointer;
     user-select: none;
-    transition: color 0.15s ease, background-color 0.15s ease;
   }
   .site-account__btn,
   .site-account__name {
@@ -276,7 +286,7 @@ const roster = PILOTOS.map((p) => ({ slug: p.slug, name: p.fullName, helmet: p.h
     text-transform: none !important;
     letter-spacing: 0 !important;
     font-family: var(--r-sans, Inter, system-ui, sans-serif) !important;
-    transition: background-color 0.15s ease;
+    transition: background-color 0.16s cubic-bezier(.22, 1, .36, 1), transform 0.16s cubic-bezier(.22, 1, .36, 1);
   }
   .nav-eco-ico {
     display: inline-flex;
@@ -346,5 +356,13 @@ const roster = PILOTOS.map((p) => ({ slug: p.slug, name: p.fullName, helmet: p.h
   .nav-panel__sublink {
     font-size: 13px !important;
     opacity: 0.9;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .site-nav > a,
+    .nav-eco-trigger,
+    .nav-eco-item {
+      transition: none !important;
+      transform: none !important;
+    }
   }
 </style>
