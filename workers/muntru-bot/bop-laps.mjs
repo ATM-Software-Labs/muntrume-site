@@ -153,15 +153,21 @@ function extractMessageText(msg) {
   return parts.join(" \n ");
 }
 
+const BOP_SUMMARY_MSG_RE = /\b(tabla bop|comparativa bop|bop lap table|bop lap comparison|fuente de datos y variantes|data source & variants|sin registro semanal)\b/i;
+
 /**
  * Parses real lap records from Discord `#laps` messages across all active 2027 S1 road categories.
+ * Ignores Muntru Bot's own BoP summary embeds/messages so multi-track tables never cross-contaminate tracks.
  * Strictly anonymous: never stores or exposes driver names, tags, or mentions.
  */
 export function parseLapsFromMessages(messages = []) {
   const records = [];
   const catOrder = ["GTP", "LMP2", "GT4", "Formula", "GT3"]; // specific classes before generic GT3
   for (const msg of Array.isArray(messages) ? messages : []) {
+    // Skip Muntru Bot's own BoP summary tables so multi-track embeds never cross-contaminate tracks,
+    // while keeping Garage 61's official Discord bot messages (which have author.bot=true and no webhook_id).
     const raw = extractMessageText(msg);
+    if (BOP_SUMMARY_MSG_RE.test(raw)) continue;
     const lapMs = parseLapTimeMs(raw);
     if (!lapMs) continue;
 

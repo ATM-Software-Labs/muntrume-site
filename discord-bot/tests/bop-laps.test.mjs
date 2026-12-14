@@ -232,4 +232,35 @@ test("bop-laps: enforces max 1/day automatic post ONLY on new weekly records & e
   }, weeklyData);
   assert.ok(autoTrack.response.data.choices.some((c) => /Watkins Glen/.test(c.value)));
   assert.ok(autoTrack.response.data.choices.some((c) => /Monza/.test(c.value)));
+
+  // Cross-track isolation: bot's own BoP table message in #laps must NEVER leak Monza 1:46.023 into Watkins Glen
+  const mixedParsed = parseLapsFromMessages([
+    {
+      id: "bot_bop_summary",
+      timestamp: "2026-12-16T15:00:00Z",
+      author: { bot: true, username: "Muntru Bot" },
+      embeds: [
+        {
+          title: "Tabla BoP de tiempos (A–Z) · 2027 Season 1 W01",
+          fields: [
+            { name: "GT3 · Watkins Glen International · Sin vueltas registradas aún", value: "Acura — Sin registro semanal (pendiente)" },
+            { name: "GT3 · Autodromo Nazionale Monza · Ref: 1:46.023", value: "Acura — 1:46.023 (REF)" },
+          ],
+        },
+      ],
+    },
+    {
+      id: "real_g61_monza",
+      timestamp: "2026-12-16T16:00:00Z",
+      webhook_id: "999888777",
+      author: { bot: true, username: "Garage 61" },
+      content: "Autodromo Nazionale Monza · Acura NSX GT3 EVO 22 · New: 1:46.023",
+    },
+  ]);
+  assert.equal(mixedParsed.length, 1);
+  const w01Split = buildBopLapsPayload({ weeklyData, parsedLaps: mixedParsed, weekNum: 1, series: "ALL" });
+  const gtSprintEmbed = w01Split.payload.embeds.find((e) => e.title.startsWith("GT Sprint"));
+  const imsaEmbed = w01Split.payload.embeds.find((e) => e.title.startsWith("IMSA"));
+  assert.match(gtSprintEmbed.fields[0].value, /Acura.*1:46\.023/);
+  assert.doesNotMatch(JSON.stringify(imsaEmbed.fields), /1:46\.023/);
 });
