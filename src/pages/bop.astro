@@ -172,6 +172,26 @@ const youtubeHotlaps = ((raceForumFeed as any)?.items || [])
         </div>
       </header>
 
+      <!-- KPI Summary Strip -->
+      <div class="bop-kpi-grid" aria-label="Resumen BoP semanal">
+        <div class="bop-kpi-card">
+          <span class="bop-kpi-label">Categorías multimarca</span>
+          <strong class="bop-kpi-val">4 <small>(GT3 · GTP · GT4 · TCR)</small></strong>
+        </div>
+        <div class="bop-kpi-card">
+          <span class="bop-kpi-label">Modelos ordenados A–Z</span>
+          <strong class="bop-kpi-val">{categoriesWithEntries.reduce((acc, c) => acc + c.entries.length, 0)}</strong>
+        </div>
+        <div class="bop-kpi-card">
+          <span class="bop-kpi-label">Semana activa 2027 S1</span>
+          <strong class="bop-kpi-val">W01 <small>Road</small></strong>
+        </div>
+        <div class="bop-kpi-card">
+          <span class="bop-kpi-label">Cuota Cloudflare D1</span>
+          <strong class="bop-kpi-val" style="color:#34d399;">0 lecturas</strong>
+        </div>
+      </div>
+
       <!-- 3 Data Sources Banner -->
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;">
         <div style="padding:12px 14px;border-radius:12px;border:1px solid var(--r-line);background:var(--r-surface);">
@@ -289,6 +309,11 @@ const youtubeHotlaps = ((raceForumFeed as any)?.items || [])
   </section>
 
   <style>
+    .bop-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    .bop-kpi-card { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--r-line); background: var(--r-surface); display: grid; gap: 3px; }
+    .bop-kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--r-muted); }
+    .bop-kpi-val { font-family: var(--r-mono, monospace); font-variant-numeric: tabular-nums; font-size: 1.05rem; font-weight: 800; color: var(--r-text); }
+    .bop-kpi-val small { font-size: 11.5px; font-weight: 600; color: var(--r-muted); }
     .bop-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
     .bop-tab { min-height: 44px; transition: transform .15s cubic-bezier(.22,1,.36,1), border-color .15s cubic-bezier(.22,1,.36,1), background-color .15s cubic-bezier(.22,1,.36,1); }
     .bop-tab:active { transform: scale(.97); }
@@ -301,7 +326,7 @@ const youtubeHotlaps = ((raceForumFeed as any)?.items || [])
     .bop-section__badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .bop-ref-badge { font-family: var(--r-mono, monospace); font-variant-numeric: tabular-nums; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--r-line); background: var(--r-bg); color: var(--r-muted); }
     .bop-series-badge { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; border: 1px solid; }
-    .bop-table-wrap { width: 100%; overflow-x: auto; border-radius: 12px; border: 1px solid var(--r-line); background: var(--r-bg); }
+    .bop-table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 12px; border: 1px solid var(--r-line); background: var(--r-bg); }
     .bop-table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
     .bop-table th { text-align: left; padding: 10px 12px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--r-muted); border-bottom: 1px solid var(--r-line); white-space: nowrap; }
     .bop-table th.num, .bop-table td.num { text-align: right; white-space: nowrap; }

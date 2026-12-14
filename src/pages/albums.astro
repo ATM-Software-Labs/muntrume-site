@@ -4,7 +4,7 @@ import path from "node:path";
 import { ROUTES, withHash } from "../lib/site-links";
 import Layout from "../layouts/Layout.astro";
 import { CAR_CATALOG_LIST } from "../../desktop/src/cars/catalog";
-import { PADDOCK_ALBUMS } from "../data/paddock-gallery";
+import { PADDOCK_ALBUMS, TRACK_GALLERY_PHOTOS } from "../data/paddock-gallery";
 import iracingTracksData from "../data/iracing-tracks.json";
 
 const pageTitle = "Álbumes oficiales del Paddock | Muntrume Motorsport";
@@ -138,6 +138,10 @@ const staticTrackAlbums: StaticAlbumItem[] = Array.from(trackMap.values()).sort(
 );
 const serializedCarAlbums = JSON.stringify(staticCarAlbums);
 const serializedTrackAlbums = JSON.stringify(staticTrackAlbums);
+const trackGalleryShots = TRACK_GALLERY_PHOTOS.filter((shot) => {
+  const rel = String(shot.img || "").replace(/^\/+/, "");
+  return rel && fs.existsSync(path.join(publicDir, rel));
+});
 ---
 
 <Layout
@@ -237,8 +241,63 @@ const serializedTrackAlbums = JSON.stringify(staticTrackAlbums);
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" id="circuitsGrid"></div>
       </section>
+
+      {trackGalleryShots.length > 0 && (
+        <section id="paddockTrackShots" class="space-y-4 pt-6 border-t border-[var(--r-line)]" aria-labelledby="trackShotsTitle">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+              <p class="text-[11px] font-mono uppercase tracking-wider text-[var(--r-accent)] font-bold">Galería en pista · Capturas reales</p>
+              <h2 id="trackShotsTitle" class="text-xl sm:text-2xl font-extrabold text-[var(--r-text)] font-display">Capturas en pista del Paddock</h2>
+            </div>
+            <a href={ROUTES.gallery} class="text-xs font-mono font-bold text-[var(--r-accent)] hover:underline focus-visible:outline-2 focus-visible:outline-emerald-400">
+              Abrir galería completa &rarr;
+            </a>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {trackGalleryShots.map((shot) => (
+              <button
+                type="button"
+                data-lightbox-img={shot.img}
+                data-lightbox-title={shot.title}
+                data-lightbox-caption={`${shot.circuit} · ${shot.caption}`}
+                data-lightbox-badge={shot.badge}
+                class="group text-left rounded-2xl overflow-hidden bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-accent)] transition focus-visible:outline-2 focus-visible:outline-emerald-400 cursor-pointer flex flex-col"
+              >
+                <div class="relative w-full aspect-video overflow-hidden bg-[var(--r-bg-2)]">
+                  <img src={shot.img} alt={shot.title} width="640" height="360" loading="lazy" decoding="async" class="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-105" />
+                  <span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-black/80 border border-white/15 text-[10px] font-mono font-bold uppercase" style="color:#34d399;">
+                    {shot.badge}
+                  </span>
+                </div>
+                <div class="p-3 space-y-1">
+                  <h3 class="text-xs font-bold text-[var(--r-text)] group-hover:text-[var(--r-accent)] line-clamp-1">{shot.title}</h3>
+                  <p class="text-[11px] font-mono text-[var(--r-muted)] truncate">{shot.circuit}</p>
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   </section>
+
+  <dialog id="albumLightbox" class="m-auto max-w-4xl w-[94vw] rounded-2xl border border-[var(--r-line)] bg-[var(--r-surface)] text-[var(--r-text)] p-0 backdrop:bg-black/80">
+    <div class="p-4 sm:p-5 space-y-3">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span id="lightboxBadge" class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[10px] font-mono font-bold uppercase text-[var(--r-accent)]"></span>
+          <h3 id="lightboxTitle" class="text-base sm:text-lg font-extrabold mt-1"></h3>
+          <p id="lightboxCaption" class="text-xs text-[var(--r-muted)] mt-0.5"></p>
+        </div>
+        <button type="button" id="lightboxClose" class="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--r-line)] bg-[var(--r-bg)] text-xs font-mono font-bold hover:border-[var(--r-accent)] focus-visible:outline-2 focus-visible:outline-emerald-400 cursor-pointer">
+          Cerrar ✕
+        </button>
+      </div>
+      <div class="rounded-xl overflow-hidden bg-black border border-[var(--r-line)]">
+        <img id="lightboxImg" src="" alt="" class="w-full max-h-[70vh] object-contain mx-auto" />
+      </div>
+    </div>
+  </dialog>
   <script type="application/json" id="trackAlbumsData" set:html={serializedTrackAlbums} />
 
   <script type="application/json" id="staticCarAlbumsData" set:html={serializedCarAlbums} />
@@ -421,6 +480,31 @@ const serializedTrackAlbums = JSON.stringify(staticTrackAlbums);
       // Render static catalog immediately (0 D1 reads, instant load)
       renderPills();
       render();
+
+      const lightbox = document.getElementById("albumLightbox");
+      const lbImg = document.getElementById("lightboxImg");
+      const lbTitle = document.getElementById("lightboxTitle");
+      const lbCap = document.getElementById("lightboxCaption");
+      const lbBadge = document.getElementById("lightboxBadge");
+      const lbClose = document.getElementById("lightboxClose");
+
+      document.getElementById("paddockTrackShots")?.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-lightbox-img]");
+        if (!btn || !lightbox) return;
+        if (lbImg) {
+          lbImg.setAttribute("src", btn.getAttribute("data-lightbox-img") || "");
+          lbImg.setAttribute("alt", btn.getAttribute("data-lightbox-title") || "");
+        }
+        if (lbTitle) lbTitle.textContent = btn.getAttribute("data-lightbox-title") || "";
+        if (lbCap) lbCap.textContent = btn.getAttribute("data-lightbox-caption") || "";
+        if (lbBadge) lbBadge.textContent = btn.getAttribute("data-lightbox-badge") || "";
+        if (typeof lightbox.showModal === "function") lightbox.showModal();
+      });
+
+      lbClose?.addEventListener("click", () => lightbox?.close?.());
+      lightbox?.addEventListener("click", (e) => {
+        if (e.target === lightbox) lightbox.close?.();
+      });
     })();
   </script>
 </Layout>
