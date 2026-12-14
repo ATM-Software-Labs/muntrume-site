@@ -75,8 +75,11 @@ for (const alb of PADDOCK_ALBUMS) {
   }
 }
 for (const car of CAR_CATALOG_LIST) {
-  const img = car.previewImg || '';
-  if (!img.startsWith('/assets/cars/') || seenImgs.has(img)) continue;
+  const slug = car.carFolder.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const onTrackImg = `/assets/gallery/cars/${slug}.webp`;
+  const hasOnTrack = fs.existsSync(path.join(publicDir, onTrackImg.replace(/^\/+/, '')));
+  const img = hasOnTrack ? onTrackImg : (car.previewImg || '');
+  if (!img.startsWith('/assets/') || seenImgs.has(img)) continue;
   if (!fs.existsSync(path.join(publicDir, img.replace(/^\/+/, '')))) continue;
   const cat = normStaticCat(car.carClass);
   if (cat === 'oval' || cat === 'dirt') continue;
@@ -85,14 +88,13 @@ for (const car of CAR_CATALOG_LIST) {
     car.brand && car.brand !== 'Sin fabricante único'
       ? `${car.brand} ${car.model}`.trim()
       : car.model.trim();
-  const slug = car.carFolder.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   staticGalleryItems.push({
     id: `hist-${slug}`,
     category: cat,
     badge: car.legacy ? `${car.carClass} · Legacy` : car.carClass,
     title: fullName,
     caption: car.specs || `${car.carClass} · iRacing`,
-    circuit: car.legacy ? 'Archivo histórico iRacing' : 'Catálogo oficial iRacing',
+    circuit: hasOnTrack ? 'En pista · Muntrume Motorsport' : (car.legacy ? 'Archivo histórico iRacing' : 'Catálogo oficial iRacing'),
     img,
     carSlug: slug,
   });

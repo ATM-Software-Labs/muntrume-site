@@ -81,10 +81,11 @@ for (const slug of TOP_30_CAR_SLUGS) {
   const paddock = paddockBySlug.get(slug);
   if (!car && !paddock) continue;
 
+  const onTrackImg = `/assets/gallery/cars/${slug}.webp`;
   const exactCarImg = `/assets/cars/${slug}.webp`;
   const catalogImg = car?.previewImg || "";
   const paddockImg = paddock?.cover || "";
-  const candidates = [exactCarImg, catalogImg, paddockImg].filter(Boolean);
+  const candidates = [onTrackImg, exactCarImg, catalogImg, paddockImg].filter(Boolean);
   const cover = candidates.find((c) => c.startsWith("/") && fs.existsSync(path.join(publicDir, c.replace(/^\/+/, "")))) || "";
   if (!cover) continue;
 
