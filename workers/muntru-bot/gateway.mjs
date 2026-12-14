@@ -307,10 +307,13 @@ export class GatewayBot extends DurableObject {
     const dedicated = await this.ctx.storage.get("dedicated_channels_map").catch(() => null);
     const lastBoot = await this.ctx.storage.get("last_boot_verify").catch(() => null);
     const activeWindow = await this.getActiveWindow();
+    const guildId = String(env.DISCORD_GUILD_ID || "1188239582865661992");
     return {
       ok: true,
       d1Reads: 0,
       codeRev: CODE_REV,
+      guildId,
+      guilds: [{ id: guildId, name: "Muntrume Motorsport" }],
       activeWindow,
       radarConfig: {
         minBatch: Number(runtimeCfg?.minBatch || 2) || 2,
@@ -365,10 +368,10 @@ export class GatewayBot extends DurableObject {
       },
     };
   }
-  async registerSlashCommands() {
+  async registerSlashCommands(opts = {}) {
     const env = await this.mergedEnv();
     const appId = String(env.DISCORD_APPLICATION_ID || "1581452035994292278");
-    const guildId = String(env.DISCORD_GUILD_ID || "1188239582865661992");
+    const guildId = String(opts.guildId || env.DISCORD_GUILD_ID || "1188239582865661992");
     const guildPayload = [...ONBOARDING_COMMANDS, ...AUTOSORT_COMMANDS];
     const globalPayload = ONBOARDING_COMMANDS
       .filter((c) => c.dm_permission === true || (Array.isArray(c.contexts) && c.contexts.includes(1)))
@@ -420,7 +423,8 @@ export class GatewayBot extends DurableObject {
     });
   }
   async applyProgressiveAccess(opts = {}) {
-    const env = await this.mergedEnv();
+    const baseEnv = await this.mergedEnv();
+    const env = opts.guildId ? { ...baseEnv, DISCORD_GUILD_ID: String(opts.guildId) } : baseEnv;
     return applyProgressiveAccess({
       env,
       api: (method, route, body) => this.api(method, route, body),
@@ -429,7 +433,8 @@ export class GatewayBot extends DurableObject {
     });
   }
   async syncRoleColors(opts = {}) {
-    const env = await this.mergedEnv();
+    const baseEnv = await this.mergedEnv();
+    const env = opts.guildId ? { ...baseEnv, DISCORD_GUILD_ID: String(opts.guildId) } : baseEnv;
     return syncGuildRoleColors({
       env,
       api: (method, route, body) => this.api(method, route, body),

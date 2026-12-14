@@ -190,12 +190,13 @@ export default {
       try { const txt = await request.text(); if (txt) opts = JSON.parse(txt); } catch {}
       if (url.pathname === "/api/panel/radar-config") return json(await stub.setRadarConfig(opts));
       if (url.pathname === "/api/panel/active-window") return json(await stub.setActiveWindow(opts));
-      if (url.pathname === "/api/panel/bop-sync") return json(await stub.syncBopLaps({ force: true, dryRun: Boolean(opts.dryRun) }));
-      if (url.pathname === "/api/panel/radar-run") return json(await stub.runRadar({ force: true, dryRun: Boolean(opts.dryRun) }));
-      if (url.pathname === "/api/panel/channels-repair") return json(await stub.applyProgressiveAccess({ dryRun: Boolean(opts.dryRun) }));
-      if (url.pathname === "/api/panel/roles-colors") return json(await stub.syncRoleColors({ dryRun: Boolean(opts.dryRun) }));
+      const guildId = opts.guildId ? String(opts.guildId).trim() : undefined;
+      if (url.pathname === "/api/panel/bop-sync") return json(await stub.syncBopLaps({ force: true, dryRun: Boolean(opts.dryRun), guildId }));
+      if (url.pathname === "/api/panel/radar-run") return json(await stub.runRadar({ force: true, dryRun: Boolean(opts.dryRun), guildId }));
+      if (url.pathname === "/api/panel/channels-repair") return json(await stub.applyProgressiveAccess({ dryRun: Boolean(opts.dryRun), guildId }));
+      if (url.pathname === "/api/panel/roles-colors") return json(await stub.syncRoleColors({ dryRun: Boolean(opts.dryRun), guildId }));
       if (url.pathname === "/api/panel/wake") return json(await stub.wake());
-      if (url.pathname === "/api/panel/register-commands") return json(await stub.registerSlashCommands());
+      if (url.pathname === "/api/panel/register-commands") return json(await stub.registerSlashCommands({ guildId }));
       return json({ ok: false, error: "not_found" }, 404);
     }
     if (url.pathname === "/panel" || url.pathname === "/panel/") {

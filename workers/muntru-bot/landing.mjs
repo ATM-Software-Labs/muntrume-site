@@ -688,65 +688,129 @@ export function renderBotPanelHtml({
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="alternate icon" type="image/svg+xml" href="${faviconDataUri}" />
   <style>
-    :root { --bg:#07090b; --bg2:#0d1216; --surface:#11181e; --line:rgba(255,255,255,.1); --ink:#f4f7f6; --muted:#9eb0aa; --accent:#00e5a0; --accent-ink:#04130d; --red:#E1251B; --blue:#0057B8; --dc:#5865F2; }
+    :root { --bg:#09090B; --bg2:#0F0F12; --surface:#141417; --elevated:#1C1C20; --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.14); --ink:#F4F4F5; --muted:#9095A2; --accent:#00e5a0; --accent-ink:#04130d; --red:#E1251B; --blue:#2563EB; --dc:#5865F2; }
     *,*::before,*::after { box-sizing:border-box; }
     body { margin:0; min-height:100vh; background:var(--bg); color:var(--ink); font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; line-height:1.5; }
-    .wrap { max-width:1080px; margin:0 auto; padding:0 20px; }
-    header { border-bottom:1px solid var(--line); background:rgba(7,9,11,.88); backdrop-filter:blur(10px); position:sticky; top:0; z-index:10; }
-    .top { display:flex; align-items:center; justify-content:space-between; height:60px; gap:12px; }
-    .brand { display:inline-flex; align-items:center; gap:9px; font-weight:800; text-decoration:none; color:var(--ink); }
-    .back { display:inline-flex; align-items:center; gap:6px; color:var(--muted); text-decoration:none; font-size:.86rem; }
-    .back:hover { color:var(--accent); }
-    main { padding:32px 0 56px; }
-    h1 { margin:0 0 6px; font-size:clamp(1.45rem,3vw,2rem); letter-spacing:-.02em; }
-    .sub { color:var(--muted); margin:0 0 22px; font-size:.92rem; font-variant-numeric:tabular-nums; }
-    :is(a, button, input, summary, [tabindex]):focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
-    .auth-card { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; padding:18px; border-radius:16px; border:1px solid var(--line); background:var(--bg2); margin-bottom:22px; }
+    .wrap { max-width:1160px; margin:0 auto; padding:0 20px; }
+    main { padding:24px 0 56px; }
+    :is(a, button, input, select, summary, [tabindex]):focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .console-bar {
+      display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;
+      padding:12px 16px; border-radius:16px; border:1px solid var(--line); background:var(--bg2); margin-bottom:16px;
+    }
+    .guild-pick { display:inline-flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .guild-label { font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); font-weight:700; }
+    .guild-select {
+      padding:7px 12px; border-radius:8px; border:1px solid var(--line2); background:var(--elevated); color:var(--ink);
+      font-size:.85rem; font-weight:700; font-variant-numeric:tabular-nums; cursor:pointer;
+    }
+    .chips { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .chip {
+      display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px;
+      font-size:11.5px; font-weight:700; font-variant-numeric:tabular-nums;
+      border:1px solid var(--line); background:var(--surface); color:var(--muted);
+    }
+    .chip[data-ok="1"] { border-color:rgba(0,229,160,.36); color:#6ee7b7; background:rgba(0,229,160,.08); }
+    .auth-card {
+      display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px;
+      padding:18px; border-radius:16px; border:1px solid var(--line); background:var(--surface); margin-bottom:18px;
+    }
     .user-chip { display:inline-flex; align-items:center; gap:10px; font-weight:700; font-size:.92rem; }
     .user-chip img { width:30px; height:30px; border-radius:50%; border:1px solid rgba(0,229,160,.4); }
-    .btn { display:inline-flex; align-items:center; gap:7px; border:0; border-radius:8px; padding:10px 15px; font-weight:700; font-size:.85rem; font-variant-numeric:tabular-nums; cursor:pointer; text-decoration:none; background:var(--accent); color:var(--accent-ink); transition:transform .16s cubic-bezier(.22,1,.36,1), filter .16s cubic-bezier(.22,1,.36,1); }
+    .console-shell { display:grid; grid-template-columns:220px minmax(0,1fr); gap:16px; align-items:start; }
+    .console-nav {
+      display:grid; gap:4px; padding:10px; border-radius:16px; border:1px solid var(--line); background:var(--bg2);
+      position:sticky; top:76px;
+    }
+    .cnav-btn {
+      display:flex; align-items:center; gap:9px; width:100%; padding:9px 11px; border:0; border-radius:8px;
+      background:transparent; color:var(--muted); font-size:.84rem; font-weight:600; text-align:left; cursor:pointer;
+      transition:background-color .15s cubic-bezier(.22,1,.36,1), color .15s cubic-bezier(.22,1,.36,1), transform .15s cubic-bezier(.22,1,.36,1);
+    }
+    .cnav-btn:hover { background:rgba(255,255,255,.05); color:var(--ink); }
+    .cnav-btn:active { transform:scale(.98); }
+    .cnav-btn.is-on { background:rgba(0,229,160,.12); color:#6ee7b7; font-weight:700; }
+    .console-main { display:grid; gap:14px; min-width:0; }
+    .kpi-row { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+    .kpi { padding:12px 14px; border-radius:10px; border:1px solid var(--line); background:var(--surface); }
+    .kpi-k { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:700; }
+    .kpi-v { font-size:1.05rem; font-weight:800; margin-top:3px; font-variant-numeric:tabular-nums; color:var(--ink); }
+    .panel-card {
+      border-radius:16px; border:1px solid var(--line); background:var(--surface); padding:18px;
+      display:grid; gap:12px; transition:border-color .18s cubic-bezier(.22,1,.36,1);
+    }
+    .panel-card:hover { border-color:var(--line2); }
+    .panel-card h2 { display:flex; align-items:center; gap:8px; margin:0; font-size:1rem; font-weight:700; }
+    .panel-card p { margin:0; font-size:.84rem; color:var(--muted); }
+    .fld-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .fld { display:flex; flex-direction:column; gap:5px; font-size:.79rem; color:var(--muted); }
+    .fld input[type="text"], .fld input[type="number"] {
+      padding:8px 10px; border-radius:6px; border:1px solid var(--line2); background:var(--elevated);
+      color:var(--ink); font-size:.84rem; font-variant-numeric:tabular-nums;
+    }
+    .chk { display:inline-flex; align-items:center; gap:7px; font-size:.84rem; color:var(--ink); cursor:pointer; }
+    .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .btn {
+      display:inline-flex; align-items:center; gap:7px; border:0; border-radius:6px; padding:9px 14px;
+      font-weight:700; font-size:.84rem; font-variant-numeric:tabular-nums; cursor:pointer; text-decoration:none;
+      background:var(--accent); color:var(--accent-ink);
+      transition:transform .16s cubic-bezier(.22,1,.36,1), filter .16s cubic-bezier(.22,1,.36,1);
+    }
     .btn:hover { transform:translateY(-1px); filter:brightness(1.06); }
     .btn:active { transform:scale(.97); }
     .btn:disabled, .btn[aria-busy="true"] { opacity:.58; cursor:wait; transform:none; filter:none; }
     .btn.dc { background:var(--dc); color:#fff; }
-    .btn.sec { background:var(--surface); color:var(--ink); border:1px solid var(--line); }
+    .btn.sec { background:var(--elevated); color:var(--ink); border:1px solid var(--line2); }
     .btn.blue { background:var(--blue); color:#fff; }
     .btn.red { background:var(--red); color:#fff; }
-    .grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-bottom:18px; }
-    .card { border-radius:18px; border:1px solid var(--line); background:var(--bg2); padding:14px; display:flex; flex-direction:column; gap:10px; transition:border-color .18s cubic-bezier(.22,1,.36,1), transform .18s cubic-bezier(.22,1,.36,1); }
-    .card:hover { border-color:rgba(0,229,160,.32); }
-    .card h2 { display:flex; align-items:center; gap:8px; margin:0; font-size:.98rem; }
-    .card p { margin:0; font-size:.83rem; color:var(--muted); }
-    .fld { display:flex; flex-direction:column; gap:4px; font-size:.79rem; color:var(--muted); }
-    .fld input[type="text"], .fld input[type="number"] { padding:8px 10px; border-radius:8px; border:1px solid var(--line); background:var(--surface); color:var(--ink); font-size:.84rem; font-variant-numeric:tabular-nums; }
-    .chk { display:inline-flex; align-items:center; gap:7px; font-size:.84rem; color:var(--ink); cursor:pointer; }
-    .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
-    .out { border-radius:16px; border:1px solid var(--line); background:#0a0e12; padding:16px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-variant-numeric:tabular-nums; font-size:.79rem; color:#bfe8d8; white-space:pre-wrap; word-break:break-word; max-height:360px; overflow:auto; transition:border-color .18s cubic-bezier(.22,1,.36,1); }
-    .out[data-state="ok"] { border-color:rgba(0,229,160,.38); }
-    .out[data-state="err"] { border-color:rgba(225,37,27,.48); color:#fecaca; }
-    .out[aria-busy="true"] { border-color:rgba(96,165,250,.45); }
-    [hidden] { display:none !important; }
-    @media (max-width:860px) { .grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-    @media (max-width:560px) { .grid { grid-template-columns:1fr; } }
-    @media (prefers-reduced-motion: reduce) {
-      .btn, .card { transition:none !important; transform:none !important; }
+    .console-raw { border-radius:16px; border:1px solid var(--line); background:var(--bg2); overflow:hidden; margin-top:14px; }
+    .console-raw summary {
+      padding:11px 16px; font-size:.82rem; font-weight:700; color:var(--muted); cursor:pointer;
+      user-select:none; display:flex; align-items:center; justify-content:space-between; list-style:none;
     }
-    .status-pill { display:inline-flex; align-items:center; gap:7px; padding:4px 10px; border-radius:999px; font-size:11.5px; font-weight:700; font-variant-numeric:tabular-nums; border:1px solid var(--line); background:var(--surface); color:var(--muted); margin-bottom:14px; }
-    .status-pill[data-ok="1"] { border-color:rgba(0,229,160,.38); color:#6ee7b7; background:rgba(0,229,160,.08); }
+    .console-raw summary::-webkit-details-marker { display:none; }
+    .out {
+      margin:0; border-top:1px solid var(--line); background:#08090B; padding:14px 16px;
+      font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-variant-numeric:tabular-nums; font-size:.78rem;
+      color:#bfe8d8; white-space:pre-wrap; word-break:break-word; max-height:340px; overflow:auto;
+    }
+    .out[data-state="err"] { color:#fecaca; }
+    [hidden] { display:none !important; }
+    @media (max-width:860px) {
+      .console-shell { grid-template-columns:1fr; }
+      .console-nav { position:static; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); }
+      .kpi-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .fld-grid { grid-template-columns:1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .btn, .panel-card, .cnav-btn { transition:none !important; transform:none !important; }
+    }
     ${SHARED_CHROME_CSS}
   </style>
 </head>
 <body>
   ${renderSharedHeader({ site, isPanel: true })}
   <main class="wrap">
-    <h1>Panel de administración</h1>
-    <p class="sub">Sesión cerrada vinculada a Discord · 0 lecturas nuevas a Cloudflare D1 · App ${appId}</p>
-    <div class="status-pill" id="sessionPill" data-ok="0">Comprobando sesión OAuth2…</div>
+    <h1 style="margin:0 0 12px;font-size:clamp(1.25rem,2.4vw,1.65rem);letter-spacing:-.02em;">Panel de administración</h1>
+    <div class="console-bar">
+      <div class="guild-pick">
+        <span class="guild-label">Servidor (Guild)</span>
+        <select id="guildSelect" class="guild-select" aria-label="Seleccionar servidor">
+          <option value="1188239582865661992">1188239582865661992 · Muntrume Motorsport</option>
+        </select>
+      </div>
+      <div class="chips">
+        <span class="chip" id="sessionPill" data-ok="0">Comprobando sesión…</span>
+        <span class="chip" data-ok="1">0 D1 Reads</span>
+        <span class="chip" id="windowChip">09:00–23:00 Madrid</span>
+        <span class="chip" id="revChip">App ${appId}</span>
+      </div>
+    </div>
 
     <section class="auth-card" id="loginCard">
       <div>
-        <strong id="authTitle">Inicia sesión con Discord para administrar el bot</strong>
-        <p style="margin:4px 0 0;font-size:.84rem;color:var(--muted)" id="authDesc">Solo cuentas autorizadas (Owner / Staff de Muntrume Motorsport) pueden leer estado interno o aplicar cambios.</p>
+        <strong id="authTitle">Inicia sesión con Discord para administrar la consola</strong>
+        <p style="margin:4px 0 0;font-size:.84rem;color:var(--muted)" id="authDesc">Solo cuentas autorizadas (Owner / Staff) pueden consultar estado interno o ejecutar acciones en el servidor.</p>
       </div>
       <div class="row">
         <a class="btn dc" href="/auth/discord" id="btnLogin">
@@ -768,66 +832,109 @@ export function renderBotPanelHtml({
     </section>
 
     <div id="controlsWrap" hidden>
-      <section class="grid" aria-label="Controles reales del bot">
-        <article class="card">
-          <h2>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 12 19 5"/><circle cx="12" cy="12" r="2"/></svg>
-            <span>Radar multi-fuente</span>
-          </h2>
-          <label class="chk"><input type="checkbox" id="ytOn" checked /> YouTube activo</label>
-          <label class="fld">Canales YouTube (UC..., coma)<input type="text" id="ytCh" placeholder="UC..." /></label>
-          <label class="chk"><input type="checkbox" id="rdOn" checked /> Reddit activo</label>
-          <label class="fld">Subreddits<input type="text" id="rdSubs" value="iRacing" /></label>
-          <label class="chk"><input type="checkbox" id="xOn" /> X.com activo (opt-in)</label>
-          <label class="fld">Handles X<input type="text" id="xHandles" placeholder="iRacing, ..." /></label>
-          <label class="fld">Mín. lote novedades menores<input type="number" id="minBatch" min="1" max="10" value="2" /></label>
-          <div class="row">
-            <button type="button" class="btn" id="btnSaveRadar">Guardar radar</button>
-            <button type="button" class="btn sec" data-api="/api/panel/radar-run" data-body='{"dryRun":true}'>Simular</button>
-            <button type="button" class="btn red" data-api="/api/panel/radar-run" data-body='{"dryRun":false}'>Publicar lote</button>
-          </div>
-        </article>
+      <div class="console-shell">
+        <nav class="console-nav" aria-label="Secciones del panel">
+          <button type="button" class="cnav-btn is-on" data-sec="overview">Resumen</button>
+          <button type="button" class="cnav-btn" data-sec="radar">Radar multi-fuente</button>
+          <button type="button" class="cnav-btn" data-sec="bop">BoP Laps (A–Z)</button>
+          <button type="button" class="cnav-btn" data-sec="roles">Roles y Canales</button>
+          <button type="button" class="cnav-btn" data-sec="raw">JSON Raw</button>
+        </nav>
 
-        <article class="card">
-          <h2>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E1251B" stroke-width="2" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-            <span>BoP Laps (2027 S1 A–Z)</span>
-          </h2>
-          <p>Lee <code>#⏱️┃laps</code> y actualiza <code>#📊┃bop-laps</code> con logos de marca, colores <code>0xE1251B</code> GT Sprint y <code>0x0057B8</code> IMSA (sin nombres de piloto).</p>
-          <div class="row" style="margin-top:auto">
-            <button type="button" class="btn sec" data-api="/api/panel/bop-sync" data-body='{"dryRun":true}'>Simular BoP</button>
-            <button type="button" class="btn blue" data-api="/api/panel/bop-sync" data-body='{"dryRun":false}'>Sincronizar BoP</button>
-          </div>
-        </article>
+        <div class="console-main">
+          <section data-panel-sec="overview">
+            <div class="kpi-row">
+              <div class="kpi"><div class="kpi-k">Guild activo</div><div class="kpi-v" id="kpiGuild">1188239582865661992</div></div>
+              <div class="kpi"><div class="kpi-k">Ventana DO</div><div class="kpi-v" id="kpiWindow">09:00–23:00</div></div>
+              <div class="kpi"><div class="kpi-k">Lecturas D1</div><div class="kpi-v">0</div></div>
+              <div class="kpi"><div class="kpi-k">Vueltas BoP</div><div class="kpi-v" id="kpiLaps">0</div></div>
+            </div>
+            <article class="panel-card" style="margin-top:12px">
+              <h2>Acciones rápidas del Gateway</h2>
+              <p>Despierta el Durable Object o re-registra los comandos slash en el servidor seleccionado.</p>
+              <div class="row">
+                <button type="button" class="btn sec" data-api="/api/panel/wake" data-body='{}'>Wake DO</button>
+                <button type="button" class="btn sec" data-api="/api/panel/register-commands" data-body='{}'>Re-registrar slash</button>
+              </div>
+            </article>
+          </section>
 
-        <article class="card">
-          <h2>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00e5a0" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            <span>Canales y Gateway</span>
-          </h2>
-          <p>Mantiene públicos <code>AUTOMATED</code>, <code>RACES</code>, <code>SETUPS</code>, <code>RACE FORUM</code> y <code>COMMUNITY</code> (privado solo staff/interno).</p>
-          <div class="row" style="margin-top:auto">
-            <button type="button" class="btn sec" data-api="/api/panel/channels-repair" data-body='{"dryRun":false}'>Reparar permisos</button>
-            <button type="button" class="btn sec" data-api="/api/panel/roles-colors" data-body='{"dryRun":true}'>Simular colores</button>
-            <button type="button" class="btn blue" data-api="/api/panel/roles-colors" data-body='{"dryRun":false}'>Colores HEX</button>
-            <button type="button" class="btn sec" data-api="/api/panel/wake" data-body='{}'>Wake DO</button>
-            <button type="button" class="btn sec" data-api="/api/panel/register-commands" data-body='{}'>Re-registrar slash</button>
-          </div>
-        </article>
-      </section>
+          <section class="panel-card" data-panel-sec="radar" hidden>
+            <h2>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 12 19 5"/><circle cx="12" cy="12" r="2"/></svg>
+              <span>Radar multi-fuente</span>
+            </h2>
+            <p>Agrupa novedades de iRacing oficial, YouTube y Reddit en lotes limpios con previews activos (X.com desactivado por defecto).</p>
+            <div class="row">
+              <label class="chk"><input type="checkbox" id="ytOn" checked /> YouTube activo</label>
+              <label class="chk"><input type="checkbox" id="rdOn" checked /> Reddit activo</label>
+              <label class="chk"><input type="checkbox" id="xOn" /> X.com activo (opt-in)</label>
+            </div>
+            <div class="fld-grid">
+              <label class="fld">Canales YouTube (UC..., coma)<input type="text" id="ytCh" placeholder="UC..." /></label>
+              <label class="fld">Subreddits<input type="text" id="rdSubs" value="iRacing" /></label>
+              <label class="fld">Handles X<input type="text" id="xHandles" placeholder="iRacing, ..." /></label>
+              <label class="fld">Mín. lote novedades menores<input type="number" id="minBatch" min="1" max="10" value="2" /></label>
+            </div>
+            <div class="row">
+              <button type="button" class="btn" id="btnSaveRadar">Guardar radar</button>
+              <button type="button" class="btn sec" data-api="/api/panel/radar-run" data-body='{"dryRun":true}'>Simular</button>
+              <button type="button" class="btn red" data-api="/api/panel/radar-run" data-body='{"dryRun":false}'>Publicar lote</button>
+            </div>
+          </section>
+
+          <section class="panel-card" data-panel-sec="bop" hidden>
+            <h2>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E1251B" stroke-width="2" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              <span>BoP Laps (2027 S1 A–Z)</span>
+            </h2>
+            <p>Lee <code>#⏱️┃laps</code> y actualiza <code>#📊┃bop-laps</code> únicamente en categorías multimarca (>3 fabricantes), ordenadas A–Z con logos, colores <code>0xE1251B</code> (GT Sprint) y <code>0x0057B8</code> (IMSA), sin nombres de piloto.</p>
+            <div class="row">
+              <button type="button" class="btn sec" data-api="/api/panel/bop-sync" data-body='{"dryRun":true}'>Simular BoP</button>
+              <button type="button" class="btn blue" data-api="/api/panel/bop-sync" data-body='{"dryRun":false}'>Sincronizar BoP</button>
+            </div>
+          </section>
+
+          <section class="panel-card" data-panel-sec="roles" hidden>
+            <h2>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00e5a0" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span>Roles HEX y Canales</span>
+            </h2>
+            <p>Mantiene públicos <code>AUTOMATED</code>, <code>RACES</code>, <code>SETUPS</code>, <code>RACE FORUM</code> y <code>COMMUNITY</code>. La paleta HEX preserva intacto el azul oscuro de <code>Team Admin</code>.</p>
+            <div class="row">
+              <button type="button" class="btn sec" data-api="/api/panel/channels-repair" data-body='{"dryRun":false}'>Reparar permisos</button>
+              <button type="button" class="btn sec" data-api="/api/panel/roles-colors" data-body='{"dryRun":true}'>Simular colores</button>
+              <button type="button" class="btn blue" data-api="/api/panel/roles-colors" data-body='{"dryRun":false}'>Aplicar colores HEX</button>
+            </div>
+          </section>
+        </div>
+      </div>
     </div>
 
-    <pre class="out" id="out" role="status" aria-live="polite" aria-busy="true">Comprobando sesión en ${bot}/api/panel/session ...</pre>
+    <details class="console-raw" id="rawDetails">
+      <summary>
+        <span>Registro JSON Raw (respuesta de API · 0 D1)</span>
+        <span id="rawBadge">Listo</span>
+      </summary>
+      <pre class="out" id="out" role="status" aria-live="polite" aria-busy="true">Comprobando sesión en ${bot}/api/panel/session ...</pre>
+    </details>
   </main>
   ${renderSharedFooter({ site, inviteUrl: "https://discord.com/oauth2/authorize?client_id=" + appId + "&permissions=274878286912&scope=bot%20applications.commands" })}
   <script>
     (function () {
       var outEl = document.getElementById("out");
+      var rawDetails = document.getElementById("rawDetails");
+      var rawBadge = document.getElementById("rawBadge");
+      var guildSelect = document.getElementById("guildSelect");
       var loginCard = document.getElementById("loginCard");
       var userCard = document.getElementById("userCard");
       var controlsWrap = document.getElementById("controlsWrap");
+      function currentGuildId() {
+        return (guildSelect && guildSelect.value) || "1188239582865661992";
+      }
       function setBusy(busy, btn) {
         outEl.setAttribute("aria-busy", busy ? "true" : "false");
+        if (rawBadge) rawBadge.textContent = busy ? "Ejecutando…" : "Listo";
         if (btn) {
           btn.disabled = Boolean(busy);
           btn.setAttribute("aria-busy", busy ? "true" : "false");
@@ -839,6 +946,34 @@ export function renderBotPanelHtml({
         if (ok === true) outEl.dataset.state = "ok";
         else if (ok === false) outEl.dataset.state = "err";
         else delete outEl.dataset.state;
+        if (rawBadge) rawBadge.textContent = ok === false ? "Error" : label;
+      }
+      function selectSection(sec) {
+        if (sec === "raw") {
+          if (rawDetails) rawDetails.open = true;
+          rawDetails && rawDetails.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          return;
+        }
+        document.querySelectorAll(".cnav-btn").forEach(function (b) {
+          b.classList.toggle("is-on", b.getAttribute("data-sec") === sec);
+        });
+        document.querySelectorAll("[data-panel-sec]").forEach(function (el) {
+          el.hidden = el.getAttribute("data-panel-sec") !== sec;
+        });
+      }
+      document.querySelectorAll(".cnav-btn").forEach(function (b) {
+        b.addEventListener("click", function () { selectSection(b.getAttribute("data-sec")); });
+      });
+      if (guildSelect) {
+        try {
+          var savedG = localStorage.getItem("muntru_panel_guild");
+          if (savedG) guildSelect.value = savedG;
+        } catch (e) {}
+        guildSelect.addEventListener("change", function () {
+          try { localStorage.setItem("muntru_panel_guild", currentGuildId()); } catch (e) {}
+          var kg = document.getElementById("kpiGuild");
+          if (kg) kg.textContent = currentGuildId();
+        });
       }
       async function apiCall(method, path, bodyObj) {
         try {
@@ -861,15 +996,35 @@ export function renderBotPanelHtml({
         try {
           var r = await apiCall("GET", "/api/panel/state");
           show("GET /api/panel/state (" + r.status + ")", r.data, r.ok);
-          if (r.ok && r.data && r.data.radarConfig) {
-            var rc = r.data.radarConfig;
-            document.getElementById("ytOn").checked = Boolean(rc.youtube && rc.youtube.enabled);
-            document.getElementById("ytCh").value = (rc.youtube && rc.youtube.channelIds || []).join(", ");
-            document.getElementById("rdOn").checked = Boolean(rc.reddit && rc.reddit.enabled);
-            document.getElementById("rdSubs").value = (rc.reddit && rc.reddit.subreddits || []).join(", ");
-            document.getElementById("xOn").checked = Boolean(rc.x && rc.x.enabled);
-            document.getElementById("xHandles").value = (rc.x && rc.x.handles || []).join(", ");
-            document.getElementById("minBatch").value = String(rc.minBatch || 2);
+          if (r.ok && r.data) {
+            if (Array.isArray(r.data.guilds) && r.data.guilds.length && guildSelect) {
+              var prev = currentGuildId();
+              guildSelect.innerHTML = r.data.guilds.map(function (g) {
+                return '<option value="' + g.id + '">' + g.id + ' · ' + g.name + '</option>';
+              }).join("");
+              guildSelect.value = prev;
+            }
+            var kg = document.getElementById("kpiGuild");
+            if (kg) kg.textContent = currentGuildId();
+            var kw = document.getElementById("kpiWindow");
+            var wc = document.getElementById("windowChip");
+            if (r.data.activeWindow) {
+              var wTxt = (r.data.activeWindow.localTime || "09:00–23:00") + " (" + (r.data.activeWindow.mode || "active") + ")";
+              if (kw) kw.textContent = wTxt;
+              if (wc) { wc.textContent = "Ventana " + wTxt; wc.dataset.ok = r.data.activeWindow.isActive ? "1" : "0"; }
+            }
+            var kl = document.getElementById("kpiLaps");
+            if (kl && r.data.bopSummary) kl.textContent = String(r.data.bopSummary.parsedLapsCount || 0);
+            if (r.data.radarConfig) {
+              var rc = r.data.radarConfig;
+              document.getElementById("ytOn").checked = Boolean(rc.youtube && rc.youtube.enabled);
+              document.getElementById("ytCh").value = (rc.youtube && rc.youtube.channelIds || []).join(", ");
+              document.getElementById("rdOn").checked = Boolean(rc.reddit && rc.reddit.enabled);
+              document.getElementById("rdSubs").value = (rc.reddit && rc.reddit.subreddits || []).join(", ");
+              document.getElementById("xOn").checked = Boolean(rc.x && rc.x.enabled);
+              document.getElementById("xHandles").value = (rc.x && rc.x.handles || []).join(", ");
+              document.getElementById("minBatch").value = String(rc.minBatch || 2);
+            }
           }
         } finally {
           setBusy(false, btn);
@@ -879,10 +1034,10 @@ export function renderBotPanelHtml({
         setBusy(true);
         try {
           var s = await apiCall("GET", "/api/panel/session");
+          var pill = document.getElementById("sessionPill");
           if (s.ok && s.data && s.data.authenticated) {
-            var pill = document.getElementById("sessionPill");
             var u = s.data.user || {};
-            if (pill) { pill.dataset.ok = "1"; pill.textContent = "Sesión OAuth2 activa · " + (u.globalName || u.username || "Administrador"); }
+            if (pill) { pill.dataset.ok = "1"; pill.textContent = "Sesión OAuth2 · " + (u.globalName || u.username || "Admin"); }
             loginCard.hidden = true;
             userCard.hidden = false;
             controlsWrap.hidden = false;
@@ -890,8 +1045,7 @@ export function renderBotPanelHtml({
             if (u.avatarUrl) document.getElementById("uAvatar").src = u.avatarUrl;
             await loadState();
           } else {
-            var pill2 = document.getElementById("sessionPill");
-            if (pill2) { pill2.dataset.ok = "0"; pill2.textContent = "Sesión requerida · Callback ${bot}/auth/discord/callback"; }
+            if (pill) { pill.dataset.ok = "0"; pill.textContent = "Sesión requerida · Callback ${bot}/auth/discord/callback"; }
             loginCard.hidden = false;
             userCard.hidden = true;
             controlsWrap.hidden = true;
@@ -909,6 +1063,7 @@ export function renderBotPanelHtml({
         setBusy(true, btn);
         try {
           var payload = {
+            guildId: currentGuildId(),
             minBatch: Number(document.getElementById("minBatch").value || 2),
             youtube: { enabled: document.getElementById("ytOn").checked, channelIds: document.getElementById("ytCh").value },
             reddit: { enabled: document.getElementById("rdOn").checked, subreddits: document.getElementById("rdSubs").value },
@@ -924,6 +1079,7 @@ export function renderBotPanelHtml({
         btn.addEventListener("click", async function () {
           var path = btn.getAttribute("data-api");
           var body = JSON.parse(btn.getAttribute("data-body") || "{}");
+          body.guildId = currentGuildId();
           setBusy(true, btn);
           show("POST " + path, "Ejecutando...");
           try {
