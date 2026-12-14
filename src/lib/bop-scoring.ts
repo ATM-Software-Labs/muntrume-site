@@ -23,6 +23,23 @@ export interface BopTrackOption {
   brandCount: number;
 }
 
+export type BopTimeScope = "season" | "history";
+
+/** Start of 2027 Season 1 testing/schedule window (UTC). */
+export const CURRENT_SEASON_START_MS = Date.parse("2026-12-13T00:00:00Z");
+
+export function filterLapsByScope(
+  laps: BopLapRecord[],
+  scope: BopTimeScope = "season",
+): BopLapRecord[] {
+  const list = Array.isArray(laps) ? laps : [];
+  if (scope === "history") return list;
+  return list.filter((l) => {
+    const ts = Number(l.timestampMs);
+    return Number.isFinite(ts) && ts >= CURRENT_SEASON_START_MS;
+  });
+}
+
 const PROTO_IN_GT3_RE = /\b(valkyrie|lmh|499p|963|v-series|hybrid|arx)\b/i;
 const NON_BOP_LAYOUT_RE =
   /\((?:[^)]*\b(?:bugatti|cup|short|oval|club|national|legends|infield|rallycross|school|classic\s*boot)\b[^)]*)\)/i;

@@ -1,10 +1,12 @@
 import {
   computeBopScoreAndTier,
+  filterLapsByScope,
   formatDeltaSec,
   normalizeTrackKey,
   selectBestLapsByCategoryBrand,
   type BopBestLap,
   type BopLapRecord,
+  type BopTimeScope,
 } from "./bop-scoring";
 
 type SortMode = "az" | "time";
@@ -49,15 +51,18 @@ function renderSectionForTrack(section: HTMLElement, requestedTrack?: string): v
   const cat = section.getAttribute("data-cat") || "";
   if (!cat) return;
 
+  const scope: BopTimeScope = section.getAttribute("data-scope") === "history" ? "history" : "season";
+  const scopedLaps = filterLapsByScope(cachedLaps, scope);
   const targetTrack = requestedTrack !== undefined ? requestedTrack : section.getAttribute("data-track") || "";
   const { bestByCatBrand, fastestByCat, selectedTrackByCat, tracksByCat } = selectBestLapsByCategoryBrand(
-    cachedLaps,
+    scopedLaps,
     { [cat]: targetTrack },
-    requestedTrack ? undefined : cachedFallbackBest,
+    scope === "history" && !requestedTrack ? cachedFallbackBest : undefined,
   );
 
   const trackList = tracksByCat[cat] || [];
-  const resolvedTrack = selectedTrackByCat[cat] || targetTrack || "Sin circuito activo";
+  const resolvedTrack =
+    selectedTrackByCat[cat] || (trackList.length > 0 ? trackList[0].label : scope === "season" ? "Sin registro 2027 S1" : "Sin circuito activo");
   const resolvedKey = normalizeTrackKey(resolvedTrack);
   section.setAttribute("data-track", resolvedTrack);
 
@@ -204,6 +209,21 @@ function bindControls(): void {
         renderSectionForTrack(section, select.value);
       });
     }
+
+    section.querySelectorAll<HTMLButtonElement>(".bop-scope-btn").forEach((btn) => {
+      if (btn.dataset.bound === "1") return;
+      btn.dataset.bound = "1";
+      btn.addEventListener("click", () => {
+        const nextScope: BopTimeScope = btn.getAttribute("data-scope-mode") === "history" ? "history" : "season";
+        section.setAttribute("data-scope", nextScope);
+        section.querySelectorAll<HTMLButtonElement>(".bop-scope-btn").forEach((b) => {
+          const active = b.getAttribute("data-scope-mode") === nextScope;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+        renderSectionForTrack(section, "");
+      });
+    });
   });
 }
 

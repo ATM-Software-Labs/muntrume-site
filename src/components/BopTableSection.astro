@@ -9,7 +9,7 @@ const { cat } = Astro.props;
 const hasRef = cat.entries.some((e) => e.isRef);
 ---
 
-<section class="bop-section" data-cat={cat.id} data-track={cat.activeTrack} data-sort="az" style={`--cat-accent:${cat.accent};`}>
+<section class="bop-section" data-cat={cat.id} data-track={cat.activeTrack} data-scope="season" data-sort="az" style={`--cat-accent:${cat.accent};`}>
   <div class="bop-section__head">
     <div>
       <div class="bop-section__title-row">
@@ -25,6 +25,22 @@ const hasRef = cat.entries.some((e) => e.isRef);
       <p class="bop-section__sub">{cat.subtitle}</p>
     </div>
     <div class="bop-section__badges">
+      <div class="bop-scope-group" role="group" aria-label="Tramo temporal">
+        <button type="button" class="bop-scope-btn is-active" data-scope-mode="season" aria-pressed="true">
+          <svg class="bop-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="17" rx="2" />
+            <path d="M8 2v4M16 2v4M3 10h18" />
+          </svg>
+          <span>Temporada actual</span>
+        </button>
+        <button type="button" class="bop-scope-btn" data-scope-mode="history" aria-pressed="false">
+          <svg class="bop-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5M12 7v5l3 2" />
+          </svg>
+          <span>Histórico</span>
+        </button>
+      </div>
       <label class={`bop-track-picker${cat.availableTracks.length === 0 ? " is-hidden" : ""}`} data-track-picker>
         <span class="sr-only">Circuito con BoP montado</span>
         <select class="bop-track-select" data-track-select aria-label={`Circuito BoP ${cat.id}`}>

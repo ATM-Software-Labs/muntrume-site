@@ -321,7 +321,8 @@
   border: 1px solid;
 }
 
-.bop-sort-group {
+.bop-sort-group,
+.bop-scope-group {
   display: inline-flex;
   align-items: center;
   padding: 2px;
@@ -331,7 +332,8 @@
   gap: 2px;
 }
 
-.bop-sort-btn {
+.bop-sort-btn,
+.bop-scope-btn {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -346,16 +348,19 @@
   transition: background-color .15s cubic-bezier(.22,1,.36,1), color .15s cubic-bezier(.22,1,.36,1);
 }
 
-.bop-sort-btn:hover {
+.bop-sort-btn:hover,
+.bop-scope-btn:hover {
   color: var(--r-text);
 }
 
-.bop-sort-btn.is-active {
+.bop-sort-btn.is-active,
+.bop-scope-btn.is-active {
   background: rgba(16, 185, 129, 0.16);
   color: #34d399;
 }
 
-.bop-sort-btn:focus-visible {
+.bop-sort-btn:focus-visible,
+.bop-scope-btn:focus-visible {
   outline: 2px solid #34d399;
   outline-offset: 2px;
 }
@@ -621,7 +626,8 @@
   .bop-pill-link,
   .bop-cat-card,
   .bop-kpi-card,
-  .bop-sort-btn {
+  .bop-sort-btn,
+  .bop-scope-btn {
     animation: none !important;
     transition: none !important;
     transform: none !important;

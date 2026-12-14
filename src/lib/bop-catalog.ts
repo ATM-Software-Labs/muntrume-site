@@ -4,6 +4,7 @@ import scheduleJson from "../../public/data/season_schedule_2027_s1.json";
 import raceForumFeed from "../../public/data/race-forum-feed.json";
 import {
   computeBopScoreAndTier,
+  filterLapsByScope,
   formatDeltaSec,
   selectBestLapsByCategoryBrand,
   type BopLapRecord,
@@ -159,9 +160,10 @@ export function getAllBopCategories(): BopCategoryData[] {
     GT4: "",
     TCR: "",
   };
-  const snapshotLaps = Array.isArray((bopLapsSnapshot as { laps?: BopLapRecord[] })?.laps)
+  const rawSnapshotLaps = Array.isArray((bopLapsSnapshot as { laps?: BopLapRecord[] })?.laps)
     ? (bopLapsSnapshot as { laps: BopLapRecord[] }).laps
     : [];
+  const snapshotLaps = filterLapsByScope(rawSnapshotLaps, "season");
   const { bestByCatBrand, fastestByCat, selectedTrackByCat, tracksByCat } = selectBestLapsByCategoryBrand(
     snapshotLaps,
     activeTracksByCat,
