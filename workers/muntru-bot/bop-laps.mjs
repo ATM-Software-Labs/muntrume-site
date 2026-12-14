@@ -212,15 +212,19 @@ export function parseLapsFromMessages(messages = []) {
 
     const trackMatch = raw.match(/(?:\*\*track\*\*|track)\s*:\s*([^\n\r]+)/i);
     const track = trackMatch ? trackMatch[1].trim() : "";
+    if (/\((?:[^)]*\b(?:bugatti|cup|short|oval|club|national|legends|infield|rallycross|school)\b[^)]*)\)/i.test(track)) {
+      continue;
+    }
 
-    const variantMatch = raw.match(/\b(_?(?:Q|R|END|W)|Qualy|Qualifying|Race|Endurance|Wet)\b/i);
+    // Match explicit setup variant suffixes (_Q/_R/_END/_W) or full session words, avoiding false hits on car names like "GT3 R" / "V-Series.R"
+    const variantMatch = raw.match(/(?:^|[\s\-\/\[])(_(?:Q|R|END|W)\b|\b(?:Qualy|Qualifying|Endurance|Wet)\b)/i);
     let variant = "";
     if (variantMatch) {
       const v = variantMatch[1].toUpperCase();
-      if (v.startsWith("Q") || v === "_Q") variant = "_Q";
-      else if (v.startsWith("END") || v === "_END") variant = "_END";
-      else if (v.startsWith("W") || v === "_W") variant = "_W";
-      else variant = "_R";
+      if (v === "_Q" || v.startsWith("QUAL")) variant = "_Q";
+      else if (v === "_END" || v.startsWith("END")) variant = "_END";
+      else if (v === "_W" || v === "WET") variant = "_W";
+      else if (v === "_R") variant = "_R";
     }
 
     const timestampMs = msg?.timestamp ? Date.parse(String(msg.timestamp)) : null;
@@ -716,9 +720,27 @@ export async function syncBopLapsTable({ env = {}, api, store, weeklyData, weekN
   let diagWithAttachment = 0;
   let sampleShapes = [];
   const allBrandsFlat = Object.values(CATEGORY_BRANDS_AZ).flat();
+  const prevCache = store ? await store.get("bop_laps_cache").catch(() => null) : null;
+  const prevLaps = Array.isArray(prevCache?.parsedLaps) ? prevCache.parsedLaps : [];
+  const prevMsgIds = new Set(prevLaps.map((l) => String(l?.messageId || "")).filter(Boolean));
+  const maxHistoryPages = Math.min(8, Math.max(1, Number(env.BOP_LAPS_HISTORY_PAGES || 4)));
+
   for (const [cid, cname] of scanChannelMap.entries()) {
-    const res = await api("GET", `/channels/${cid}/messages?limit=100`);
-    const list = res?.ok && Array.isArray(res.data) ? res.data : [];
+    const list = [];
+    let beforeId = "";
+    let lastStatus = 0;
+    for (let page = 0; page < maxHistoryPages; page++) {
+      const qs = beforeId ? `?limit=100&before=${encodeURIComponent(beforeId)}` : "?limit=100";
+      const res = await api("GET", `/channels/${cid}/messages${qs}`);
+      lastStatus = res?.status || lastStatus;
+      const chunk = res?.ok && Array.isArray(res.data) ? res.data : [];
+      if (chunk.length === 0) break;
+      list.push(...chunk);
+      const reachedKnown = prevMsgIds.size > 0 && chunk.some((m) => prevMsgIds.has(String(m?.id || "")));
+      if (chunk.length < 100 || reachedKnown) break;
+      beforeId = String(chunk[chunk.length - 1]?.id || "");
+      if (!beforeId) break;
+    }
     const parsedHere = parseLapsFromMessages(list);
     for (const m of list) {
       const txt = extractMessageText(m);
@@ -741,7 +763,7 @@ export async function syncBopLapsTable({ env = {}, api, store, weeklyData, weekN
     channelsScanned.push({
       id: cid,
       name: cname,
-      status: res?.status || 0,
+      status: lastStatus,
       msgCount: list.length,
       parsedCount: parsedHere.length,
       latestAt: list[0]?.timestamp ? String(list[0].timestamp) : null,
@@ -761,7 +783,17 @@ export async function syncBopLapsTable({ env = {}, api, store, weeklyData, weekN
     : (appEmojisRes?.ok && Array.isArray(appEmojisRes.data) ? appEmojisRes.data : []);
   const emojiEnsure = await ensureApplicationBrandEmojis({ appId, guildEmojis, appEmojis, api });
   appEmojis = emojiEnsure.appEmojis;
-  const parsedLaps = parseLapsFromMessages(rawMessages);
+  const freshParsed = parseLapsFromMessages(rawMessages);
+  // Merge fresh parsed laps with previously cached historical laps (deduped by messageId, 0 D1 reads)
+  const mergedMap = new Map();
+  for (const rec of [...freshParsed, ...prevLaps]) {
+    if (!rec || !Number.isFinite(Number(rec.lapMs))) continue;
+    const key = rec.messageId ? `m:${rec.messageId}` : `${rec.category}:${rec.brand}:${rec.lapMs}:${rec.timestampMs || 0}`;
+    if (!mergedMap.has(key)) mergedMap.set(key, rec);
+  }
+  const parsedLaps = [...mergedMap.values()]
+    .sort((a, b) => Number(b.timestampMs || 0) - Number(a.timestampMs || 0))
+    .slice(0, 500);
   const brandIcons = resolveBrandIcons(guildEmojis, appEmojis, env.PUBLIC_SITE_ORIGIN || "https://muntru.me");
   const emojiDiag = {
     guildEmojisCount: guildEmojis.length,
@@ -785,7 +817,7 @@ export async function syncBopLapsTable({ env = {}, api, store, weeklyData, weekN
       latestHasEmbed,
       latestIsWebhook,
       parsedLapsCount: parsedLaps.length,
-      parsedLaps: parsedLaps.slice(0, 160),
+      parsedLaps,
       brandIcons,
       emojiDiag,
     });

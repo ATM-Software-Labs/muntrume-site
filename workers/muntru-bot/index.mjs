@@ -172,24 +172,59 @@ export default {
           track,
           lapMs: l.lapMs,
           lapFormatted: l.lapFormatted,
-          variant: l.variant || "",
           timestampMs: l.timestampMs || null,
         });
       }
       const bestByCategoryTrackBrand = {};
       const bestByCategoryBrand = {};
+      const groupedCatTrack = {};
       for (const l of laps) {
         const cat = String(l.category || "GT3");
         const tKey = normTrackKey(l.track);
         const tbKey = `${cat}::${tKey}::${l.brand || ""}`;
         if (!bestByCategoryTrackBrand[tbKey] || l.lapMs < bestByCategoryTrackBrand[tbKey].lapMs) {
-          bestByCategoryTrackBrand[tbKey] = { lapMs: l.lapMs, lapFormatted: l.lapFormatted, variant: l.variant || "", track: l.track || "" };
+          bestByCategoryTrackBrand[tbKey] = { lapMs: l.lapMs, lapFormatted: l.lapFormatted, track: l.track || "" };
+        }
+        if (tKey) {
+          const ctKey = `${cat}::${tKey}`;
+          if (!groupedCatTrack[ctKey]) groupedCatTrack[ctKey] = { category: cat, track: l.track || tKey, brands: {} };
+          if (!groupedCatTrack[ctKey].brands[l.brand] || l.lapMs < groupedCatTrack[ctKey].brands[l.brand].lapMs) {
+            groupedCatTrack[ctKey].brands[l.brand] = { lapMs: l.lapMs, lapFormatted: l.lapFormatted };
+          }
         }
         if (cat === "GT3" && tKey && !tKey.includes("monza")) continue;
         const k = `${cat}::${l.brand || ""}`;
         if (!bestByCategoryBrand[k] || l.lapMs < bestByCategoryBrand[k].lapMs) {
-          bestByCategoryBrand[k] = { lapMs: l.lapMs, lapFormatted: l.lapFormatted, variant: l.variant || "", track: l.track || "" };
+          bestByCategoryBrand[k] = { lapMs: l.lapMs, lapFormatted: l.lapFormatted, track: l.track || "" };
         }
+      }
+      const bopByCategoryTrack = {};
+      for (const [ctKey, info] of Object.entries(groupedCatTrack)) {
+        const entries = Object.entries(info.brands);
+        if (!entries.length) continue;
+        const sortedMs = entries.map(([, v]) => v.lapMs).sort((a, b) => a - b);
+        const anchorMs = sortedMs.length >= 3 ? sortedMs[Math.floor(sortedMs.length / 2)] : sortedMs[0];
+        const valid = entries.filter(([, v]) => Math.abs(v.lapMs - anchorMs) <= 8000);
+        if (!valid.length) continue;
+        const refMs = Math.min(...valid.map(([, v]) => v.lapMs));
+        bopByCategoryTrack[ctKey] = {
+          category: info.category,
+          track: info.track,
+          refMs,
+          brands: valid
+            .sort(([a], [b]) => a.localeCompare(b, "es"))
+            .map(([brand, v]) => {
+              const diffSec = (v.lapMs - refMs) / 1000;
+              const bopScore =
+                diffSec <= 0.0005 ? 99
+                  : diffSec <= 0.25 ? Math.round(98 - diffSec * 20)
+                  : diffSec <= 0.65 ? Math.round(92 - (diffSec - 0.25) * 25)
+                  : diffSec <= 1.2 ? Math.round(81 - (diffSec - 0.65) * 22)
+                  : Math.max(45, Math.round(68 - (diffSec - 1.2) * 15));
+              const bopTier = diffSec <= 0.25 ? "S" : diffSec <= 0.65 ? "A" : diffSec <= 1.2 ? "B" : "C";
+              return { brand, lapMs: v.lapMs, lapFormatted: v.lapFormatted, deltaSec: Number(diffSec.toFixed(3)), bopScore, bopTier };
+            }),
+        };
       }
       const guildCount = Math.max(1, Array.isArray(state?.guilds) ? state.guilds.length : 1);
       const payload = {
@@ -201,6 +236,7 @@ export default {
         parsedLapsCount: laps.length,
         bestByCategoryBrand,
         bestByCategoryTrackBrand,
+        bopByCategoryTrack,
         laps,
         dedicatedChannels: state?.dedicatedChannels || null,
       };

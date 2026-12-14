@@ -138,7 +138,7 @@ const hasRef = cat.entries.some((e) => e.isRef);
               ) : "—"}
             </td>
             <td class={`num bop-lap-cell${c.lapFormatted ? " is-live" : ""}`} data-lap>
-              {c.lapFormatted ? `${c.lapFormatted}${c.variant ? ` (${c.variant})` : ""}` : "Sin registro"}
+              {c.lapFormatted || "Sin registro"}
             </td>
             <td class={`num bop-delta-cell${c.deltaText ? (c.isRef ? " is-ref" : " is-gap") : ""}`} data-delta>
               {c.deltaText ? <span class="bop-delta-pill">{c.deltaText}</span> : "—"}

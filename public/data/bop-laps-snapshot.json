@@ -13,7 +13,7 @@
                      "track":  "autodromo nazionale monza (grand prix)",
                      "lapMs":  105719,
                      "lapFormatted":  "1:45.719",
-                     "variant":  "_R",
+                     "variant":  "",
                      "timestampMs":  1797276847407
                  },
                  {
@@ -23,7 +23,7 @@
                      "track":  "autodromo nazionale monza (grand prix)",
                      "lapMs":  106389,
                      "lapFormatted":  "1:46.389",
-                     "variant":  "_R",
+                     "variant":  "",
                      "timestampMs":  1797265888847
                  },
                  {
@@ -93,7 +93,7 @@
                      "track":  "autodromo nazionale monza (grand prix)",
                      "lapMs":  105369,
                      "lapFormatted":  "1:45.369",
-                     "variant":  "_R",
+                     "variant":  "",
                      "timestampMs":  1797252981264
                  },
                  {
@@ -203,7 +203,7 @@
                      "track":  "road atlanta (full course)",
                      "lapMs":  78066,
                      "lapFormatted":  "1:18.066",
-                     "variant":  "_R",
+                     "variant":  "",
                      "timestampMs":  1797112817448
                  },
                  {
@@ -283,7 +283,7 @@
                      "track":  "circuit des 24 heures du mans (24 heures du mans)",
                      "lapMs":  236624,
                      "lapFormatted":  "3:56.624",
-                     "variant":  "_R",
+                     "variant":  "",
                      "timestampMs":  1797019271858
                  },
                  {
@@ -393,7 +393,7 @@
                      "track":  "circuit paul ricard (grand prix)",
                      "lapMs":  126889,
                      "lapFormatted":  "2:06.889",
-                     "variant":  "_R",
+                     "variant":  "",
                      "timestampMs":  1796845040574
                  },
                  {
@@ -503,7 +503,7 @@
                      "track":  "suzuka international racing course (grand prix)",
                      "lapMs":  116978,
                      "lapFormatted":  "1:56.978",
-                     "variant":  "_R",
+                     "variant":  "",
                      "timestampMs":  1796663981207
                  },
                  {
@@ -513,7 +513,7 @@
                      "track":  "suzuka international racing course (grand prix)",
                      "lapMs":  117115,
                      "lapFormatted":  "1:57.115",
-                     "variant":  "_R",
+                     "variant":  "",
                      "timestampMs":  1796641280998
                  },
                  {
@@ -523,7 +523,7 @@
                      "track":  "suzuka international racing course (grand prix)",
                      "lapMs":  117184,
                      "lapFormatted":  "1:57.184",
-                     "variant":  "_R",
+                     "variant":  "",
                      "timestampMs":  1796598157594
                  },
                  {
@@ -533,7 +533,7 @@
                      "track":  "suzuka international racing course (grand prix)",
                      "lapMs":  117217,
                      "lapFormatted":  "1:57.217",
-                     "variant":  "_R",
+                     "variant":  "",
                      "timestampMs":  1796590993597
                  },
                  {
@@ -543,7 +543,7 @@
                      "track":  "suzuka international racing course (grand prix)",
                      "lapMs":  117249,
                      "lapFormatted":  "1:57.249",
-                     "variant":  "_R",
+                     "variant":  "",
                      "timestampMs":  1796576429647
                  },
                  {
@@ -553,7 +553,7 @@
                      "track":  "suzuka international racing course (grand prix)",
                      "lapMs":  117742,
                      "lapFormatted":  "1:57.742",
-                     "variant":  "_R",
+                     "variant":  "",
                      "timestampMs":  1796569177225
                  },
                  {
@@ -563,7 +563,7 @@
                      "track":  "suzuka international racing course (grand prix)",
                      "lapMs":  119348,
                      "lapFormatted":  "1:59.348",
-                     "variant":  "_R",
+                     "variant":  "",
                      "timestampMs":  1796565666530
                  },
                  {
@@ -653,7 +653,7 @@
                      "track":  "autodromo nazionale monza (grand prix)",
                      "lapMs":  95438,
                      "lapFormatted":  "1:35.438",
-                     "variant":  "_R",
+                     "variant":  "",
                      "timestampMs":  1796221857633
                  },
                  {
@@ -663,7 +663,7 @@
                      "track":  "suzuka international racing course (grand prix)",
                      "lapMs":  121503,
                      "lapFormatted":  "2:01.503",
-                     "variant":  "_R",
+                     "variant":  "",
                      "timestampMs":  1796212205682
                  },
                  {

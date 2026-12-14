@@ -120,7 +120,7 @@ function renderSectionForTrack(section: HTMLElement, requestedTrack?: string): v
 
     if (hit && lapCell) {
       row.setAttribute("data-lap-ms", String(hit.lapMs));
-      lapCell.textContent = `${hit.lapFormatted}${hit.variant ? ` (${hit.variant})` : ""}`;
+      lapCell.textContent = hit.lapFormatted;
       lapCell.classList.add("is-live");
 
       if (ref) {
