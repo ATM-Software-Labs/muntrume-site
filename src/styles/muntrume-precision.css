@@ -120,6 +120,22 @@ details > summary {
   transform: scale(.98);
 }
 
+.r-btn:disabled,
+.r-btn[aria-busy="true"] {
+  opacity: 0.56;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.r-empty {
+  border: 1px dashed var(--mmt-border);
+  border-radius: var(--mmt-r-panel);
+  padding: 18px;
+  text-align: center;
+  color: var(--mmt-text-lo);
+  font-size: 0.88rem;
+}
+
 :is(a, button, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--mmt-green-bright);
   outline-offset: 2px;

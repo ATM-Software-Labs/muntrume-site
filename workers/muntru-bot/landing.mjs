@@ -574,6 +574,7 @@ export function renderBotPanelHtml({
     .btn { display:inline-flex; align-items:center; gap:7px; border:0; border-radius:8px; padding:10px 15px; font-weight:700; font-size:.85rem; font-variant-numeric:tabular-nums; cursor:pointer; text-decoration:none; background:var(--accent); color:var(--accent-ink); transition:transform .16s cubic-bezier(.22,1,.36,1), filter .16s cubic-bezier(.22,1,.36,1); }
     .btn:hover { transform:translateY(-1px); filter:brightness(1.06); }
     .btn:active { transform:scale(.97); }
+    .btn:disabled, .btn[aria-busy="true"] { opacity:.58; cursor:wait; transform:none; filter:none; }
     .btn.dc { background:var(--dc); color:#fff; }
     .btn.sec { background:var(--surface); color:var(--ink); border:1px solid var(--line); }
     .btn.blue { background:var(--blue); color:#fff; }
@@ -587,7 +588,10 @@ export function renderBotPanelHtml({
     .fld input[type="text"], .fld input[type="number"] { padding:8px 10px; border-radius:8px; border:1px solid var(--line); background:var(--surface); color:var(--ink); font-size:.84rem; font-variant-numeric:tabular-nums; }
     .chk { display:inline-flex; align-items:center; gap:7px; font-size:.84rem; color:var(--ink); cursor:pointer; }
     .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
-    .out { border-radius:16px; border:1px solid var(--line); background:#0a0e12; padding:16px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-variant-numeric:tabular-nums; font-size:.79rem; color:#bfe8d8; white-space:pre-wrap; word-break:break-word; max-height:360px; overflow:auto; }
+    .out { border-radius:16px; border:1px solid var(--line); background:#0a0e12; padding:16px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-variant-numeric:tabular-nums; font-size:.79rem; color:#bfe8d8; white-space:pre-wrap; word-break:break-word; max-height:360px; overflow:auto; transition:border-color .18s cubic-bezier(.22,1,.36,1); }
+    .out[data-state="ok"] { border-color:rgba(0,229,160,.38); }
+    .out[data-state="err"] { border-color:rgba(225,37,27,.48); color:#fecaca; }
+    .out[aria-busy="true"] { border-color:rgba(96,165,250,.45); }
     [hidden] { display:none !important; }
     @media (max-width:860px) { .grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     @media (max-width:560px) { .grid { grid-template-columns:1fr; } }
@@ -686,7 +690,7 @@ export function renderBotPanelHtml({
       </section>
     </div>
 
-    <pre class="out" id="out">Comprobando sesión en ${bot}/api/panel/session ...</pre>
+    <pre class="out" id="out" role="status" aria-live="polite" aria-busy="true">Comprobando sesión en ${bot}/api/panel/session ...</pre>
   </main>
   <script>
     (function () {
@@ -694,70 +698,108 @@ export function renderBotPanelHtml({
       var loginCard = document.getElementById("loginCard");
       var userCard = document.getElementById("userCard");
       var controlsWrap = document.getElementById("controlsWrap");
-      function show(label, data) {
-        outEl.textContent = "[" + label + "]\\n" + (typeof data === "string" ? data : JSON.stringify(data, null, 2));
+      function setBusy(busy, btn) {
+        outEl.setAttribute("aria-busy", busy ? "true" : "false");
+        if (btn) {
+          btn.disabled = Boolean(busy);
+          btn.setAttribute("aria-busy", busy ? "true" : "false");
+        }
+      }
+      function show(label, data, ok) {
+        var text = (data === undefined || data === null || data === "") ? "Sin datos disponibles." : (typeof data === "string" ? data : JSON.stringify(data, null, 2));
+        outEl.textContent = "[" + label + "]\\n" + text;
+        if (ok === true) outEl.dataset.state = "ok";
+        else if (ok === false) outEl.dataset.state = "err";
+        else delete outEl.dataset.state;
       }
       async function apiCall(method, path, bodyObj) {
-        var opts = { method: method, credentials: "same-origin", headers: { "Accept": "application/json" } };
-        if (bodyObj !== undefined) {
-          opts.headers["Content-Type"] = "application/json";
-          opts.body = JSON.stringify(bodyObj);
+        try {
+          var opts = { method: method, credentials: "same-origin", headers: { "Accept": "application/json" } };
+          if (bodyObj !== undefined) {
+            opts.headers["Content-Type"] = "application/json";
+            opts.body = JSON.stringify(bodyObj);
+          }
+          var res = await fetch(path, opts);
+          var txt = await res.text();
+          var data = txt;
+          try { data = JSON.parse(txt); } catch (e) {}
+          return { ok: res.ok, status: res.status, data: data };
+        } catch (err) {
+          return { ok: false, status: 0, data: { error: (err && err.message) || "Error de red" } };
         }
-        var res = await fetch(path, opts);
-        var txt = await res.text();
-        var data = txt;
-        try { data = JSON.parse(txt); } catch (e) {}
-        return { ok: res.ok, status: res.status, data: data };
       }
-      async function loadState() {
-        var r = await apiCall("GET", "/api/panel/state");
-        show("GET /api/panel/state (" + r.status + ")", r.data);
-        if (r.ok && r.data && r.data.radarConfig) {
-          var rc = r.data.radarConfig;
-          document.getElementById("ytOn").checked = Boolean(rc.youtube && rc.youtube.enabled);
-          document.getElementById("ytCh").value = (rc.youtube && rc.youtube.channelIds || []).join(", ");
-          document.getElementById("rdOn").checked = Boolean(rc.reddit && rc.reddit.enabled);
-          document.getElementById("rdSubs").value = (rc.reddit && rc.reddit.subreddits || []).join(", ");
-          document.getElementById("xOn").checked = Boolean(rc.x && rc.x.enabled);
-          document.getElementById("xHandles").value = (rc.x && rc.x.handles || []).join(", ");
-          document.getElementById("minBatch").value = String(rc.minBatch || 2);
+      async function loadState(btn) {
+        setBusy(true, btn);
+        try {
+          var r = await apiCall("GET", "/api/panel/state");
+          show("GET /api/panel/state (" + r.status + ")", r.data, r.ok);
+          if (r.ok && r.data && r.data.radarConfig) {
+            var rc = r.data.radarConfig;
+            document.getElementById("ytOn").checked = Boolean(rc.youtube && rc.youtube.enabled);
+            document.getElementById("ytCh").value = (rc.youtube && rc.youtube.channelIds || []).join(", ");
+            document.getElementById("rdOn").checked = Boolean(rc.reddit && rc.reddit.enabled);
+            document.getElementById("rdSubs").value = (rc.reddit && rc.reddit.subreddits || []).join(", ");
+            document.getElementById("xOn").checked = Boolean(rc.x && rc.x.enabled);
+            document.getElementById("xHandles").value = (rc.x && rc.x.handles || []).join(", ");
+            document.getElementById("minBatch").value = String(rc.minBatch || 2);
+          }
+        } finally {
+          setBusy(false, btn);
         }
       }
       async function init() {
-        var s = await apiCall("GET", "/api/panel/session");
-        if (s.ok && s.data && s.data.authenticated) {
-          loginCard.hidden = true;
-          userCard.hidden = false;
-          controlsWrap.hidden = false;
-          var u = s.data.user || {};
-          document.getElementById("uName").textContent = u.globalName || u.username || "Administrador";
-          if (u.avatarUrl) document.getElementById("uAvatar").src = u.avatarUrl;
-          await loadState();
-        } else {
-          loginCard.hidden = false;
-          userCard.hidden = true;
-          controlsWrap.hidden = true;
-          show("Sesión requerida (" + s.status + ")", s.data);
+        setBusy(true);
+        try {
+          var s = await apiCall("GET", "/api/panel/session");
+          if (s.ok && s.data && s.data.authenticated) {
+            loginCard.hidden = true;
+            userCard.hidden = false;
+            controlsWrap.hidden = false;
+            var u = s.data.user || {};
+            document.getElementById("uName").textContent = u.globalName || u.username || "Administrador";
+            if (u.avatarUrl) document.getElementById("uAvatar").src = u.avatarUrl;
+            await loadState();
+          } else {
+            loginCard.hidden = false;
+            userCard.hidden = true;
+            controlsWrap.hidden = true;
+            show("Sesión requerida (" + s.status + ")", s.data, false);
+          }
+        } finally {
+          setBusy(false);
         }
       }
-      document.getElementById("btnReload").addEventListener("click", loadState);
+      document.getElementById("btnReload").addEventListener("click", function () {
+        loadState(this);
+      });
       document.getElementById("btnSaveRadar").addEventListener("click", async function () {
-        var payload = {
-          minBatch: Number(document.getElementById("minBatch").value || 2),
-          youtube: { enabled: document.getElementById("ytOn").checked, channelIds: document.getElementById("ytCh").value },
-          reddit: { enabled: document.getElementById("rdOn").checked, subreddits: document.getElementById("rdSubs").value },
-          x: { enabled: document.getElementById("xOn").checked, handles: document.getElementById("xHandles").value }
-        };
-        var r = await apiCall("POST", "/api/panel/radar-config", payload);
-        show("POST /api/panel/radar-config (" + r.status + ")", r.data);
+        var btn = this;
+        setBusy(true, btn);
+        try {
+          var payload = {
+            minBatch: Number(document.getElementById("minBatch").value || 2),
+            youtube: { enabled: document.getElementById("ytOn").checked, channelIds: document.getElementById("ytCh").value },
+            reddit: { enabled: document.getElementById("rdOn").checked, subreddits: document.getElementById("rdSubs").value },
+            x: { enabled: document.getElementById("xOn").checked, handles: document.getElementById("xHandles").value }
+          };
+          var r = await apiCall("POST", "/api/panel/radar-config", payload);
+          show("POST /api/panel/radar-config (" + r.status + ")", r.data, r.ok);
+        } finally {
+          setBusy(false, btn);
+        }
       });
       document.querySelectorAll("[data-api]").forEach(function (btn) {
         btn.addEventListener("click", async function () {
           var path = btn.getAttribute("data-api");
           var body = JSON.parse(btn.getAttribute("data-body") || "{}");
+          setBusy(true, btn);
           show("POST " + path, "Ejecutando...");
-          var r = await apiCall("POST", path, body);
-          show("POST " + path + " (" + r.status + ")", r.data);
+          try {
+            var r = await apiCall("POST", path, body);
+            show("POST " + path + " (" + r.status + ")", r.data, r.ok);
+          } finally {
+            setBusy(false, btn);
+          }
         });
       });
       init();
