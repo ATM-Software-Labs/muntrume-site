@@ -11,7 +11,13 @@ Criterios ligeros de redacción clara, brevedad y entregabilidad para borradores
 - **Un único foco (0–1 enlace):** si incluyes URL en el primer contacto, usa una sola y en formato limpio (por ejemplo `https://muntru.me/bop/` o `https://muntru.me/calendar/`), sin acortadores.
 - **Cierre suave de baja fricción:** evita pedir una reunión o llamada en el primer mensaje; cierra con una pregunta sencilla y opción clara de descarte (*"¿Te sirve?"*, *"Si no te encaja ahora, sin problema."*).
 
-## 2. Qué se descarta explícitamente
+## 2. Plantillas transaccionales activas (`muntru.me`)
+
+Las plantillas del panel de Race Control (`public/assets/js/admin.js`, `EMAIL_TEMPLATES` y `openCredentialsResultModal`) siguen las mismas reglas de entregabilidad (`0` D1, sin píxeles de apertura):
+- `welcome` (`acceso muntru.me`), `reset` (`enlace acceso`), `code` (`codigo 482910`), `temp_password` (`clave temporal`) y `nec` (`briefing nec`).
+- Seguimiento limitado a **un único recordatorio opcional** en contacto/difusión; sin envíos masivos ni dependencias de pago.
+
+## 3. Qué se descarta explícitamente
 
 - Plataformas o secuenciadores de pago, servicios externos de *warm-up*, CRM externos o compra/enriquecimiento de bases de datos.
 - Píxeles de apertura, seguimiento de clics y envíos masivos automatizados.

@@ -35,23 +35,23 @@ const EMAIL_TEMPLATES = {
   welcome: {
     badge: "ACCESO APROBADO",
     previewKey: "approved",
-    subject: "Acceso aprobado · Crea tu contraseña del Setup Vault",
-    title: "¡Bienvenido al equipo!",
-    tldr: "Tu cuenta oficial de piloto está aprobada. Crea tu contraseña con el enlace personal de 72 h.",
-    ctaLabel: "Crear mi contraseña →",
+    subject: "acceso muntru.me",
+    title: "Acceso al Setup Vault",
+    tldr: "Tu cuenta de piloto está activa. Crea tu contraseña con el enlace personal de 72 h.",
+    ctaLabel: "Crear contraseña →",
     ctaUrl: "https://muntru.me/garage?setpw=TOKEN_UNICO_72H",
     rows: [
       ["Usuario", "{CORREO_PILOTO}"],
-      ["Catálogo", "42,654 setups .sto (BoP 26S4 · 100% Pass Tech)"],
+      ["Temporada", "2027 Season 1 (Road / Formula)"],
       ["App Desktop", "MMT Sync (winget install Muntrume.MMTSync)"]
     ],
-    body: "Hola {NOMBRE_PILOTO},\n\nControl de Carrera ha aprobado tu solicitud. Ya tienes acceso al Setup Vault de Muntrume Motorsport.\n\n• Usuario: {CORREO_PILOTO}\n• Enlace personal (72 h): https://muntru.me/garage?setpw={TOKEN_UNICO}\n\nNos vemos en pista,\nMuntrume Motorsport (muntru.me)"
+    body: "Hola {NOMBRE_PILOTO},\n\nYa tienes acceso al Setup Vault de Muntrume Motorsport.\n\nUsuario: {CORREO_PILOTO}\nEnlace personal (72 h): https://muntru.me/garage?setpw={TOKEN_UNICO}\n\nSi necesitas ayuda para entrar, responde a este correo.\n\nMuntrume Motorsport"
   },
   reset: {
     badge: "SEGURIDAD · RESET",
     previewKey: "reset",
-    subject: "Restablece tu contraseña · Muntrume Setup Vault",
-    title: "Restablecer credenciales de acceso",
+    subject: "enlace acceso",
+    title: "Restablecer contraseña",
     tldr: "Enlace personal de un solo uso para definir una nueva contraseña en el Setup Vault.",
     ctaLabel: "Crear nueva contraseña →",
     ctaUrl: "https://muntru.me/garage?setpw=TOKEN_RESET_UNICO",
@@ -60,13 +60,13 @@ const EMAIL_TEMPLATES = {
       ["Validez", "72 horas (un solo uso)"],
       ["Seguridad", "PBKDF2-SHA256"]
     ],
-    body: "Hola {NOMBRE_PILOTO},\n\nEnlace personal para restablecer tu contraseña (72 h):\nhttps://muntru.me/garage?setpw={TOKEN_UNICO}\n\nMuntrume Motorsport (muntru.me)"
+    body: "Hola {NOMBRE_PILOTO},\n\nAquí tienes tu enlace personal para cambiar la contraseña (válido 72 h):\nhttps://muntru.me/garage?setpw={TOKEN_UNICO}\n\nSi no lo solicitaste, ignora este mensaje.\n\nMuntrume Motorsport"
   },
   code: {
     badge: "CÓDIGO 6 DÍGITOS",
     previewKey: "code",
-    subject: "482910 es tu código de acceso · Muntrume Setup Vault",
-    title: "Tu código de acceso",
+    subject: "codigo 482910",
+    title: "Código de acceso",
     tldr: "Introduce el código de 6 dígitos en muntru.me/garage.",
     ctaLabel: "Entrar al Setup Vault →",
     ctaUrl: "https://muntru.me/garage#magic=TOKEN_MAGIC_10M",
@@ -75,27 +75,27 @@ const EMAIL_TEMPLATES = {
       ["Caducidad", "10 minutos (un solo uso)"],
       ["Protección", "No compartas este código por chat"]
     ],
-    body: "Hola {NOMBRE_PILOTO},\n\nTu código de acceso es: 482910\n\nMuntrume Motorsport · muntru.me"
+    body: "Hola {NOMBRE_PILOTO},\n\nTu código de acceso es: 482910\n\nCaduca en 10 minutos. Si no fuiste tú, ignora este correo.\n\nMuntrume Motorsport"
   },
   temp_password: {
     badge: "CLAVE TEMPORAL",
     previewKey: "temp_password",
-    subject: "Acceso aprobado · Tu contraseña temporal del Setup Vault",
-    title: "Credenciales temporales de acceso",
+    subject: "clave temporal",
+    title: "Clave temporal de acceso",
     tldr: "Inicia sesión con tu contraseña temporal y elige una clave personal al entrar.",
     ctaLabel: "Entrar al Setup Vault →",
     ctaUrl: "https://muntru.me/garage",
     rows: [
       ["Usuario", "{CORREO_PILOTO}"],
-      ["Contraseña temporal", "MTM-2026-X9K4-VAULT"],
+      ["Contraseña temporal", "MTM-2027-X9K4-VAULT"],
       ["Política", "Cambio obligatorio en el primer inicio"]
     ],
-    body: "Hola {NOMBRE_PILOTO},\n\n• Usuario: {CORREO_PILOTO}\n• Contraseña temporal: {CLAVE_TEMPORAL}\n• Acceso: https://muntru.me/garage\n\nMuntrume Motorsport · muntru.me"
+    body: "Hola {NOMBRE_PILOTO},\n\nUsuario: {CORREO_PILOTO}\nClave temporal: {CLAVE_TEMPORAL}\nAcceso: https://muntru.me/garage\n\nSi tienes cualquier duda al entrar, responde a este correo.\n\nMuntrume Motorsport"
   },
   nec: {
-    badge: "BRIEFING OFICIAL",
+    badge: "BRIEFING NEC",
     previewKey: "digest",
-    subject: "🏁 Briefing Oficial: NEC VLN · Muntrume Motorsport",
+    subject: "briefing nec",
     title: "Briefing: Nürburgring Endurance Championship",
     tldr: "Paquetes semanales NEC disponibles en el Setup Vault.",
     ctaLabel: "Abrir Setup Vault →",
@@ -105,7 +105,7 @@ const EMAIL_TEMPLATES = {
       ["Nomenclatura", "MMT_[MODELO]_VLN_[SESIÓN].sto"],
       ["BoP", "Altura estática ≥ 70.5 mm (PASS TECH)"]
     ],
-    body: "Equipo,\n\nYa tenéis disponibles en https://muntru.me/garage los setups NEC VLN.\n\nMuntrume Race Control · racecontrol@muntru.me"
+    body: "Equipo,\n\nYa están disponibles los setups NEC VLN en https://muntru.me/garage.\n\nSi falta algún ajuste para vuestro stint, comentadlo por aquí o en Discord.\n\nMuntrume Race Control"
   }
 };
 
@@ -2180,8 +2180,8 @@ function openCredentialsResultModal({ name, email, secret, isTempPass, emailSent
   if (label) label.textContent = isTempPass ? "CONTRASEÑA TEMPORAL (1 USO)" : "ENLACE PERSONAL DE ACCESO (72H)";
   code.textContent = secret;
   const msg = isTempPass
-    ? `Hola ${name},\n\n• Usuario: ${email}\n• Contraseña temporal: ${secret}\n• Acceso: https://muntru.me/garage`
-    : `Hola ${name},\n\n• Usuario: ${email}\n• Enlace personal (72 h): ${secret}\n\nMuntrume Motorsport · muntru.me`;
+    ? `Hola ${name},\n\nUsuario: ${email}\nClave temporal: ${secret}\nAcceso: https://muntru.me/garage\n\nSi necesitas ayuda al entrar, responde a este correo.`
+    : `Hola ${name},\n\nUsuario: ${email}\nEnlace personal (72 h): ${secret}\n\nSi necesitas ayuda para entrar, responde a este correo.`;
   textarea.value = msg;
   rcState.lastCredentials = { name, email, secret, msg, isTempPass: Boolean(isTempPass) };
   setCredEmailStatusBanner({ sent: emailSent, provider: emailProvider, from: emailFrom, error: emailError, pending: false });
