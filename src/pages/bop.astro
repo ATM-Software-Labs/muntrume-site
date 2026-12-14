@@ -1,220 +1,58 @@
 ---
 import { ROUTES } from "../lib/site-links";
 import Layout from "../layouts/Layout.astro";
-import bopSnapshot from "../../public/data/reddit-bop-2027s1.json";
-import scheduleJson from "../../public/data/season_schedule_2027_s1.json";
-import raceForumFeed from "../../public/data/race-forum-feed.json";
+import BopTableSection from "../components/BopTableSection.astro";
+import "../styles/bop-minimal.css";
+import {
+  getAllBopCategories,
+  getActiveWeekScheduleMeta,
+  getYoutubeHotlaps,
+} from "../lib/bop-catalog";
 
-interface BopCarSnapshot {
-  car: string;
-  bopScore: number;
-  bopTier: string;
-  mentions: number;
-  seriesCount27S1: number;
-  profile: string;
-  searchUrl: string;
-  topThreads?: Array<{ title?: string; url?: string }>;
-}
-
-interface BopEntry {
-  category: "GT3" | "GTP" | "GT4" | "TCR";
-  brand: string;
-  car: string;
-  logo: string;
-  bopScore: number | null;
-  bopTier: string | null;
-  mentions: number;
-  topThreadUrl: string | null;
-  searchUrl: string | null;
-  lapFormatted: string | null;
-  lapMs: number | null;
-  deltaText: string | null;
-  isRef: boolean;
-}
-
-const STATIC_GT3_MONZA_LAPS: Record<string, { lapFormatted: string; lapMs: number }> = {
-  Acura: { lapFormatted: "1:45.337", lapMs: 105337 },
-  "Aston Martin": { lapFormatted: "1:45.657", lapMs: 105657 },
-  Audi: { lapFormatted: "1:45.722", lapMs: 105722 },
-  BMW: { lapFormatted: "1:45.848", lapMs: 105848 },
-  Chevrolet: { lapFormatted: "1:45.369", lapMs: 105369 },
-  Ferrari: { lapFormatted: "1:45.323", lapMs: 105323 },
-  Ford: { lapFormatted: "1:45.792", lapMs: 105792 },
-  Lamborghini: { lapFormatted: "1:45.989", lapMs: 105989 },
-  McLaren: { lapFormatted: "1:45.385", lapMs: 105385 },
-  "Mercedes-AMG": { lapFormatted: "1:46.217", lapMs: 106217 },
-  Porsche: { lapFormatted: "1:46.389", lapMs: 106389 },
-};
-const GT3_REF_MS = Math.min(...Object.values(STATIC_GT3_MONZA_LAPS).map((x) => x.lapMs));
-
-const EXCLUDED_EXTERNAL_RE = /\b(hymo|vrs|cda|coach\s*dave|grid\s*and\s*go|p1doks|majors\s*garage|apex\s*racing\s*academy)\b/i;
-
-const MULTI_BRAND_CATALOG: Array<{
-  id: "GT3" | "GTP" | "GT4" | "TCR";
-  title: string;
-  subtitle: string;
-  accent: string;
-  seriesBadge: string;
-  brands: Array<{ brand: string; car: string; logo: string }>;
-}> = [
-  {
-    id: "GT3",
-    title: "GT3 · 11 marcas",
-    subtitle: "GT Sprint (#E1251B) · IMSA (#0057B8) · NEC",
-    accent: "#E1251B",
-    seriesBadge: "GT Sprint / IMSA",
-    brands: [
-      { brand: "Acura", car: "Acura NSX GT3 EVO 22", logo: "/assets/brand/logos/logo-acura.svg" },
-      { brand: "Aston Martin", car: "Aston Martin Vantage GT3 EVO", logo: "/assets/brand/logos/logo-aston.svg" },
-      { brand: "Audi", car: "Audi R8 LMS EVO II GT3", logo: "/assets/brand/logos/logo-audi.svg" },
-      { brand: "BMW", car: "BMW M4 GT3 EVO", logo: "/assets/brand/logos/logo-bmw.svg" },
-      { brand: "Chevrolet", car: "Chevrolet Corvette Z06 GT3.R", logo: "/assets/brand/logos/logo-chevy.svg" },
-      { brand: "Ferrari", car: "Ferrari 296 GT3", logo: "/assets/brand/logos/logo-ferrari.svg" },
-      { brand: "Ford", car: "Ford Mustang GT3", logo: "/assets/brand/logos/logo-ford.svg" },
-      { brand: "Lamborghini", car: "Lamborghini Temerario GT3", logo: "/assets/brand/logos/logo-lambo.svg" },
-      { brand: "McLaren", car: "McLaren 720S GT3 EVO", logo: "/assets/brand/logos/logo-mclaren.svg" },
-      { brand: "Mercedes-AMG", car: "Mercedes-AMG GT3 2020", logo: "/assets/brand/logos/logo-mercedes.svg" },
-      { brand: "Porsche", car: "Porsche 911 GT3 R (992)", logo: "/assets/brand/logos/logo-porsche.webp" },
-    ],
-  },
-  {
-    id: "GTP",
-    title: "GTP · 5 marcas",
-    subtitle: "IMSA Prototipos · Balance híbrido 2027 S1",
-    accent: "#0057B8",
-    seriesBadge: "IMSA",
-    brands: [
-      { brand: "Acura", car: "Acura ARX-06 GTP", logo: "/assets/brand/logos/logo-acura.svg" },
-      { brand: "BMW", car: "BMW M Hybrid V8", logo: "/assets/brand/logos/logo-bmw.svg" },
-      { brand: "Cadillac", car: "Cadillac V-Series.R GTP", logo: "/assets/brand/logos/logo-cadillac.svg" },
-      { brand: "Ferrari", car: "Ferrari 499P", logo: "/assets/brand/logos/logo-ferrari.svg" },
-      { brand: "Porsche", car: "Porsche 963", logo: "/assets/brand/logos/logo-porsche.webp" },
-    ],
-  },
-  {
-    id: "GT4",
-    title: "GT4 · 6 marcas",
-    subtitle: "Sports Car Challenge · Clases multimarca Road",
-    accent: "#10B981",
-    seriesBadge: "GT4 Road",
-    brands: [
-      { brand: "Aston Martin", car: "Aston Martin Vantage GT4", logo: "/assets/brand/logos/logo-aston.svg" },
-      { brand: "BMW", car: "BMW M4 G82 GT4", logo: "/assets/brand/logos/logo-bmw.svg" },
-      { brand: "Ford", car: "Ford Mustang GT4", logo: "/assets/brand/logos/logo-ford.svg" },
-      { brand: "McLaren", car: "McLaren 570S GT4", logo: "/assets/brand/logos/logo-mclaren.svg" },
-      { brand: "Mercedes-AMG", car: "Mercedes-AMG GT4", logo: "/assets/brand/logos/logo-mercedes.svg" },
-      { brand: "Porsche", car: "Porsche 718 Cayman GT4", logo: "/assets/brand/logos/logo-porsche.webp" },
-    ],
-  },
-  {
-    id: "TCR",
-    title: "TCR · 4 modelos (3+ marcas)",
-    subtitle: "TCR Virtual Challenge · Tracción delantera",
-    accent: "#F59E0B",
-    seriesBadge: "TCR Road",
-    brands: [
-      { brand: "Audi", car: "Audi RS 3 LMS", logo: "/assets/brand/logos/logo-audi.svg" },
-      { brand: "Honda", car: "Honda Civic Type R TCR", logo: "/assets/brand/logos/logo-honda.svg" },
-      { brand: "Hyundai", car: "Hyundai Elantra N TC", logo: "/assets/brand/logos/logo-hyundai.svg" },
-      { brand: "Hyundai", car: "Hyundai Veloster N TC", logo: "/assets/brand/logos/logo-hyundai.svg" },
-    ],
-  },
-];
-
-const snapshotCars = (bopSnapshot as { cars?: Record<string, BopCarSnapshot> }).cars || {};
-
-function findRedditMatch(carName: string): BopCarSnapshot | null {
-  if (snapshotCars[carName]) return snapshotCars[carName];
-  const norm = carName.toLowerCase().replace(/[^a-z0-9]/g, "");
-  for (const [k, val] of Object.entries(snapshotCars)) {
-    const kn = k.toLowerCase().replace(/[^a-z0-9]/g, "");
-    if (kn === norm || kn.includes(norm) || norm.includes(kn)) return val;
-  }
-  return null;
-}
-
-const categoriesWithEntries = MULTI_BRAND_CATALOG.map((cat) => {
-  const entries: BopEntry[] = [...cat.brands]
-    .sort((a, b) => a.brand.localeCompare(b.brand, "es") || a.car.localeCompare(b.car, "es"))
-    .map((item) => {
-      const r = findRedditMatch(item.car);
-      const validThread = (r?.topThreads || []).find((t) => t?.url && !EXCLUDED_EXTERNAL_RE.test(String(t.title || "")));
-      const staticLap = cat.id === "GT3" ? STATIC_GT3_MONZA_LAPS[item.brand] || null : null;
-      const diffSec = staticLap ? (staticLap.lapMs - GT3_REF_MS) / 1000 : null;
-      const isRef = diffSec !== null && diffSec <= 0.0005;
-      return {
-        category: cat.id,
-        brand: item.brand,
-        car: item.car,
-        logo: item.logo,
-        bopScore: r ? r.bopScore : null,
-        bopTier: r ? r.bopTier : null,
-        mentions: r && Number(r.mentions) > 0 ? Number(r.mentions) : 0,
-        topThreadUrl: validThread?.url ? String(validThread.url) : null,
-        searchUrl: r && Number(r.mentions) > 0 ? r.searchUrl : null,
-        lapFormatted: staticLap ? staticLap.lapFormatted : null,
-        lapMs: staticLap ? staticLap.lapMs : null,
-        deltaText: diffSec === null ? null : isRef ? "REF" : `+${diffSec.toFixed(3)}s`,
-        isRef,
-      };
-    });
-  return { ...cat, entries };
-});
-
-// Active 2027 S1 W01 Road tracks (GT Sprint & IMSA, max 2 tracks/week)
-const imsaSeries = (scheduleJson as any)?.series?.find((s: any) => s.id === "imsa-iracing-series-by-go-fast-2027-season-1");
-const gtSprintSeries = (scheduleJson as any)?.series?.find((s: any) => s.id === "gt-sprint-series-by-simucube-2027-season-1");
-const imsaW1 = imsaSeries?.weeks?.find((w: any) => Number(w.week_num) === 1);
-const gtW1 = gtSprintSeries?.weeks?.find((w: any) => Number(w.week_num) === 1);
-
-const youtubeHotlaps = ((raceForumFeed as any)?.items || [])
-  .filter((it: any) => String(it?.source || "").toLowerCase() === "youtube" && !EXCLUDED_EXTERNAL_RE.test(`${it?.title || ""} ${it?.summary || ""}`))
-  .slice(0, 4);
+const categories = getAllBopCategories();
+const gt3Cat = categories.find((c) => c.id === "GT3") || categories[0];
+const weekMeta = getActiveWeekScheduleMeta();
+const youtubeHotlaps = getYoutubeHotlaps();
 ---
 
 <Layout
   title="BoP 2027 Season 1 (GT3, GTP, GT4, TCR) · Muntrume Motorsport"
-  description="Balance of Performance (BoP) 2027 Season 1 por categoría multimarca (>3 fabricantes): GT3, GTP, GT4 y TCR ordenados A–Z con tiempos reales de Discord #laps, YouTube hotlaps y r/iRacing."
+  description="Balance of Performance (BoP) 2027 Season 1 por categoría multimarca (>3 fabricantes) con subpáginas dedicadas GT3, GTP, GT4 y TCR ordenadas A–Z y referencia de Alberto Trujillo (3.4k iR)."
   canonical="https://muntru.me/bop/"
   ogImage="https://muntru.me/og/calendar-2027s1.png"
   ogImageAlt="BoP 2027 Season 1 · Muntrume Motorsport"
   ogImageWidth={1200}
   ogImageHeight={630}
 >
-  <section class="r-section" style="padding-top:clamp(92px,11vw,130px)">
-    <div class="r-wrap" style="display:grid;gap:20px;">
-      <header style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;">
+  <section class="r-section bop-shell">
+    <div class="r-wrap bop-wrap">
+      <header class="bop-head">
         <div>
           <p class="r-kicker">2027 SEASON 1 · MULTIMARCA (&gt;3 FABRICANTES) · 0 D1</p>
           <h1 class="r-h1" style="margin:4px 0 6px;">Balance of Performance (BoP)</h1>
           <p class="r-lead" style="margin:0;max-width:72ch;">
-            Solo categorías road multimarca con más de 3 fabricantes (<strong>GT3</strong>, <strong>GTP</strong>, <strong>GT4</strong> y <strong>TCR</strong>), ordenadas alfabéticamente <strong>A–Z</strong>. Vueltas de referencia tomadas por <strong>Alberto Trujillo (3.4k iR)</strong> como referencia de rendimiento.
+            Categorías road multimarca separadas por subpágina (<strong>GT3</strong>, <strong>GTP</strong>, <strong>GT4</strong> y <strong>TCR</strong>), ordenadas <strong>A–Z</strong>. Vueltas de referencia tomadas por <strong>Alberto Trujillo (3.4k iR)</strong> como referencia de rendimiento.
           </p>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <div class="bop-actions">
           <a href={ROUTES.setups} class="r-btn r-btn--primary">Setups 2027 S1 →</a>
           <a href={ROUTES.calendar} class="r-btn r-btn--ghost">Calendario</a>
           <a href="https://bot.muntru.me/" target="_blank" rel="noopener noreferrer" class="r-btn r-btn--ghost">Muntru Bot</a>
         </div>
       </header>
 
-      <!-- KPI Summary Strip -->
       <div class="bop-kpi-grid" aria-label="Resumen BoP semanal">
         <div class="bop-kpi-card">
-          <span class="bop-kpi-label">Categorías multimarca</span>
+          <span class="bop-kpi-label">Subpáginas por categoría</span>
           <strong class="bop-kpi-val">4 <small>(GT3 · GTP · GT4 · TCR)</small></strong>
-        </div>
-        <div class="bop-kpi-card">
-          <span class="bop-kpi-label">Modelos ordenados A–Z</span>
-          <strong class="bop-kpi-val">{categoriesWithEntries.reduce((acc, c) => acc + c.entries.length, 0)}</strong>
-        </div>
-        <div class="bop-kpi-card">
-          <span class="bop-kpi-label">Semana activa 2027 S1</span>
-          <strong class="bop-kpi-val">W01 <small>Road</small></strong>
         </div>
         <div class="bop-kpi-card">
           <span class="bop-kpi-label">Referencia de rendimiento</span>
           <strong class="bop-kpi-val">Alberto Trujillo <small>3.4k iR</small></strong>
+        </div>
+        <div class="bop-kpi-card">
+          <span class="bop-kpi-label">Cobertura Muntru Bot</span>
+          <strong id="bopGuildCount" class="bop-kpi-val">1 servidor <small>(cross-guild)</small></strong>
         </div>
         <div class="bop-kpi-card">
           <span class="bop-kpi-label">Cuota Cloudflare D1</span>
@@ -222,109 +60,26 @@ const youtubeHotlaps = ((raceForumFeed as any)?.items || [])
         </div>
       </div>
 
-      <!-- 3 Data Sources Banner -->
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;">
-        <div style="padding:12px 14px;border-radius:12px;border:1px solid var(--r-line);background:var(--r-surface);">
-          <div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#34d399;">1 · Discord #⏱️┃laps</div>
-          <div id="bopDiscordStat" style="font-size:13px;color:var(--r-muted);margin-top:3px;">
-            GT Sprint: <strong>{gtW1?.track_name || "Autodromo Nazionale Monza"}</strong> · IMSA: <strong>{imsaW1?.track_name || "Watkins Glen International"}</strong>
-          </div>
-        </div>
-        <div style="padding:12px 14px;border-radius:12px;border:1px solid var(--r-line);background:var(--r-surface);">
-          <div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#60a5fa;">2 · YouTube Hotlaps</div>
-          <div style="font-size:13px;color:var(--r-muted);margin-top:3px;">
-            {youtubeHotlaps.length > 0
-              ? `${youtubeHotlaps.length} referencias públicas conectadas vía radar.`
-              : "Conectado a los feeds públicos de hotlaps del radar (2027 S1 Road)."}
-          </div>
-        </div>
-        <div style="padding:12px 14px;border-radius:12px;border:1px solid var(--r-line);background:var(--r-surface);">
-          <div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#f59e0b;">3 · Consenso r/iRacing</div>
-          <div style="font-size:13px;color:var(--r-muted);margin-top:3px;">
-            Clasificación técnica por categoría sin mostrar hilos vacíos ni enlaces genéricos.
-          </div>
-        </div>
-      </div>
-
-      <!-- Category Filter Pills -->
-      <div role="tablist" aria-label="Filtrar categoría BoP" class="bop-tabs">
-        <button type="button" class="bop-tab r-btn r-btn--primary" data-cat="ALL" aria-selected="true">Todas (4 categorías)</button>
-        {categoriesWithEntries.map((cat) => (
-          <button type="button" class="bop-tab r-btn r-btn--ghost" data-cat={cat.id} aria-selected="false" style={`border-color:${cat.accent}55;`}>
-            {cat.title}
-          </button>
+      <div class="bop-cat-grid" aria-label="Subpáginas por categoría">
+        {categories.map((cat) => (
+          <a href={`/bop/${cat.slug}/`} class="bop-cat-card" style={`--cat-accent:${cat.accent};`}>
+            <strong>{cat.title}</strong>
+            <span>{cat.subtitle}</span>
+            <em>Ver tabla {cat.id} →</em>
+          </a>
         ))}
       </div>
 
-      <!-- Category Sections (A -> Z) -->
-      <div class="bop-sections">
-        {categoriesWithEntries.map((cat) => (
-          <section class="bop-section" data-cat={cat.id} style={`--cat-accent:${cat.accent};`}>
-            <div class="bop-section__head">
-              <div>
-                <h2 class="bop-section__title">{cat.title}</h2>
-                <p class="bop-section__sub">{cat.subtitle}</p>
-              </div>
-              <div class="bop-section__badges">
-                <span class="bop-ref-badge" data-ref-cat={cat.id} style={cat.id === "GT3" ? "color:#34d399;border-color:rgba(16,185,129,0.45);" : undefined}>
-                  {cat.id === "GT3" ? "Ref. GT3 (3.4k iR): 1:45.323" : "Ref. semana: sin registro"}
-                </span>
-                <span class="bop-series-badge" style={`background:${cat.accent}22;color:${cat.accent};border-color:${cat.accent}55;`}>
-                  {cat.seriesBadge} · Orden A–Z
-                </span>
-              </div>
-            </div>
-
-            <div class="bop-table-wrap">
-              <table class="bop-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Marca / Modelo (A–Z)</th>
-                    <th scope="col" class="num">BoP</th>
-                    <th scope="col" class="num">Tier</th>
-                    <th scope="col" class="num">Mejor vuelta</th>
-                    <th scope="col" class="num">Delta</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {cat.entries.map((c) => (
-                    <tr class="bop-row" data-cat={c.category} data-brand={c.brand}>
-                      <td>
-                        <div class="bop-brand-cell">
-                          <span class="bop-logo-box">
-                            <img src={c.logo} alt={c.brand} width="22" height="22" loading="lazy" />
-                          </span>
-                          <div class="bop-brand-text">
-                            <strong>{c.brand}</strong>
-                            <span>{c.car}</span>
-                          </div>
-                        </div>
-                      </td>
-                      <td class="num">
-                        {c.bopScore !== null ? (
-                          <div class="bop-score-cell">
-                            <span class="bop-score">{c.bopScore}</span>
-                            <span class="bop-bar-wrap" aria-hidden="true">
-                              <span class="bop-bar-fill" style={`width:${Math.max(12, Math.min(100, c.bopScore))}%;background:${cat.accent};`} />
-                            </span>
-                          </div>
-                        ) : "—"}
-                      </td>
-                      <td class="num">
-                        {c.bopTier ? <span class="bop-tier-pill">{c.bopTier}</span> : "—"}
-                      </td>
-                      <td class={`num bop-lap-cell${c.lapFormatted ? " is-live" : ""}`} data-lap>{c.lapFormatted || "Sin registro"}</td>
-                      <td class={`num bop-delta-cell${c.deltaText ? (c.isRef ? " is-ref" : " is-gap") : ""}`} data-delta>{c.deltaText || "—"}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        ))}
+      <div style="padding:12px 14px;border-radius:12px;border:1px solid var(--r-line);background:var(--r-surface);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--r-muted);">
+        <span id="bopDiscordStat">
+          GT Sprint: <strong>{weekMeta.gtSprintTrack}</strong> · IMSA: <strong>{weekMeta.imsaTrack}</strong>
+        </span>
+        <span>Orden A–Z · Sin nombres de pilotos en filas</span>
       </div>
 
-      {youtubeHotlaps.length > 0 ? (
+      {gt3Cat && <BopTableSection cat={gt3Cat} />}
+
+      {youtubeHotlaps.length > 0 && (
         <section style="padding:16px;border-radius:14px;border:1px solid var(--r-line);background:var(--r-surface);display:grid;gap:10px;">
           <h2 style="margin:0;font-size:1rem;font-weight:700;">Vídeos públicos de hotlaps y radar YouTube</h2>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;">
@@ -336,139 +91,12 @@ const youtubeHotlaps = ((raceForumFeed as any)?.items || [])
             ))}
           </div>
         </section>
-      ) : null}
+      )}
     </div>
   </section>
 
-  <style>
-    .bop-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
-    .bop-kpi-card { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--r-line); background: var(--r-surface); display: grid; gap: 3px; }
-    .bop-kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--r-muted); }
-    .bop-kpi-val { font-family: var(--r-mono, monospace); font-variant-numeric: tabular-nums; font-size: 1.05rem; font-weight: 800; color: var(--r-text); }
-    .bop-kpi-val small { font-size: 11.5px; font-weight: 600; color: var(--r-muted); }
-    .bop-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
-    .bop-tab { min-height: 44px; transition: transform .15s cubic-bezier(.22,1,.36,1), border-color .15s cubic-bezier(.22,1,.36,1), background-color .15s cubic-bezier(.22,1,.36,1); }
-    .bop-tab:active { transform: scale(.97); }
-    .bop-tab:focus-visible, .bop-section a:focus-visible { outline: 2px solid #34d399; outline-offset: 2px; }
-    .bop-sections { display: grid; gap: 22px; }
-    .bop-section { padding: 18px; border-radius: 18px; border: 1px solid var(--r-line); border-top: 3px solid var(--cat-accent, #10b981); background: var(--r-surface); display: grid; gap: 14px; min-width: 0; }
-    .bop-section__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px; }
-    .bop-section__title { margin: 0; font-size: 1.15rem; font-weight: 800; }
-    .bop-section__sub { margin: 2px 0 0; font-size: 12.5px; color: var(--r-muted); }
-    .bop-section__badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .bop-ref-badge { font-family: var(--r-mono, monospace); font-variant-numeric: tabular-nums; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--r-line); background: var(--r-bg); color: var(--r-muted); }
-    .bop-series-badge { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; border: 1px solid; }
-    .bop-table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 12px; border: 1px solid var(--r-line); background: var(--r-bg); }
-    .bop-table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
-    .bop-table th { text-align: left; padding: 10px 12px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--r-muted); border-bottom: 1px solid var(--r-line); white-space: nowrap; }
-    .bop-table th.num, .bop-table td.num { text-align: right; white-space: nowrap; }
-    .bop-table td { padding: 10px 12px; border-bottom: 1px solid rgba(148,163,184,0.1); vertical-align: middle; }
-    .bop-table tbody tr:last-child td { border-bottom: none; }
-    .bop-row { transition: background-color .15s cubic-bezier(.22,1,.36,1); }
-    .bop-row:hover { background: rgba(255,255,255,0.025); }
-    .bop-brand-cell { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .bop-logo-box { width: 32px; height: 32px; border-radius: 6px; border: 1px solid var(--r-line); background: rgba(255,255,255,.03); display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
-    .bop-logo-box img { width: 20px; height: 20px; object-fit: contain; }
-    .bop-brand-text { display: grid; min-width: 0; }
-    .bop-brand-text strong { font-size: 13.5px; line-height: 1.2; }
-    .bop-brand-text span { font-size: 11.5px; color: var(--r-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
-    .bop-score-cell { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 4px; min-width: 58px; }
-    .bop-score { font-family: var(--r-mono, monospace); font-weight: 700; color: #34d399; font-size: 12px; }
-    .bop-bar-wrap { width: 58px; height: 4px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; display: block; }
-    .bop-bar-fill { height: 100%; border-radius: 999px; display: block; transition: width .42s cubic-bezier(.22,1,.36,1); }
-    .bop-tier-pill { display: inline-block; min-width: 24px; text-align: center; padding: 2px 7px; border-radius: 6px; border: 1px solid var(--r-line); background: var(--r-surface); font-family: var(--r-mono, monospace); font-size: 11px; font-weight: 700; }
-    .bop-lap-cell, .bop-delta-cell { font-family: var(--r-mono, monospace); font-size: 12px; color: var(--r-muted); }
-    .bop-lap-cell.is-live { color: #34d399; font-weight: 700; }
-    .bop-delta-cell.is-ref { color: #34d399; font-weight: 800; }
-    .bop-delta-cell.is-gap { color: #fbbf24; font-weight: 700; }
-    @media (max-width: 640px) {
-      .bop-section { padding: 14px; border-radius: 14px; }
-      .bop-table th:nth-child(3), .bop-table td:nth-child(3) { display: none; }
-      .bop-table th, .bop-table td { padding: 9px 8px; }
-      .bop-brand-text span { max-width: 125px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .bop-row, .bop-bar-fill, .bop-tab { transition: none !important; }
-      .bop-tab:active { transform: none !important; }
-    }
-  </style>
   <script>
-    (function () {
-      const tabs = document.querySelectorAll<HTMLElement>(".bop-tab");
-      const sections = document.querySelectorAll<HTMLElement>(".bop-section");
-      tabs.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const sel = btn.getAttribute("data-cat") || "ALL";
-          tabs.forEach((t) => {
-            t.classList.remove("r-btn--primary");
-            t.classList.add("r-btn--ghost");
-            t.setAttribute("aria-selected", "false");
-          });
-          btn.classList.remove("r-btn--ghost");
-          btn.classList.add("r-btn--primary");
-          btn.setAttribute("aria-selected", "true");
-          sections.forEach((sec) => {
-            const c = sec.getAttribute("data-cat");
-            sec.style.display = (sel === "ALL" || c === sel) ? "grid" : "none";
-          });
-        });
-      });
-
-      // Hydrate anonymous active-week lap times & deltas from Muntru Bot (#laps, 0 D1 reads)
-      fetch("https://bot.muntru.me/api/bop/public", { mode: "cors" })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((data: any) => {
-          if (!data || !Array.isArray(data.laps)) return;
-          const bestByCatBrand: Record<string, { lapMs: number; lapFormatted: string; variant?: string }> = {};
-          const fastestByCat: Record<string, { lapMs: number; lapFormatted: string }> = {};
-          data.laps.forEach((l: any) => {
-            const cat = String(l.category || "GT3");
-            const raw = String(l.rawLower || "");
-            if (cat === "GT3" && /\b(valkyrie|lmh|499p|963|v-series|hybrid|arx)\b/i.test(raw)) return;
-            if (cat === "GT3" && raw && !raw.includes("monza")) return;
-            const key = `${cat}::${l.brand || ""}`;
-            if (!bestByCatBrand[key] || l.lapMs < bestByCatBrand[key].lapMs) bestByCatBrand[key] = l;
-            if (!fastestByCat[cat] || l.lapMs < fastestByCat[cat].lapMs) {
-              fastestByCat[cat] = { lapMs: l.lapMs, lapFormatted: l.lapFormatted };
-            }
-          });
-          const stat = document.getElementById("bopDiscordStat");
-          if (stat && data.parsedLapsCount > 0) {
-            stat.textContent = `Sincronizado con #⏱️┃laps (${data.parsedLapsCount} vueltas activas, anónimo).`;
-          }
-          document.querySelectorAll<HTMLElement>(".bop-ref-badge").forEach((badge) => {
-            const cat = badge.getAttribute("data-ref-cat") || "";
-            const ref = fastestByCat[cat];
-            if (ref) {
-              badge.textContent = `Ref. ${cat}: ${ref.lapFormatted}`;
-              badge.style.color = "#34d399";
-              badge.style.borderColor = "rgba(16,185,129,0.45)";
-            }
-          });
-          document.querySelectorAll<HTMLElement>(".bop-row").forEach((row) => {
-            const cat = row.getAttribute("data-cat") || "";
-            const brand = row.getAttribute("data-brand") || "";
-            const hit = bestByCatBrand[`${cat}::${brand}`];
-            const ref = fastestByCat[cat];
-            const lapCell = row.querySelector<HTMLElement>(".bop-lap-cell");
-            const deltaCell = row.querySelector<HTMLElement>(".bop-delta-cell");
-            if (hit && lapCell) {
-              lapCell.textContent = `${hit.lapFormatted}${hit.variant ? ` (${hit.variant})` : ""}`;
-              lapCell.classList.add("is-live");
-              if (deltaCell && ref) {
-                const diffSec = (hit.lapMs - ref.lapMs) / 1000;
-                if (diffSec <= 0.0005) {
-                  deltaCell.textContent = "REF";
-                  deltaCell.classList.add("is-ref");
-                } else {
-                  deltaCell.textContent = `+${diffSec.toFixed(3)}s`;
-                  deltaCell.classList.add("is-gap");
-                }
-              }
-            }
-          });
-        })
-        .catch(() => {});
-    })();
+    import { initBopHydration } from "../lib/bop-hydrate";
+    initBopHydration();
   </script>
 </Layout>

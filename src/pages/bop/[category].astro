@@ -1,0 +1,85 @@
+---
+import { ROUTES } from "../../lib/site-links";
+import Layout from "../../layouts/Layout.astro";
+import BopTableSection from "../../components/BopTableSection.astro";
+import "../../styles/bop-minimal.css";
+import { getAllBopCategories, getBopCategoryBySlug } from "../../lib/bop-catalog";
+
+export function getStaticPaths() {
+  return getAllBopCategories().map((cat) => ({
+    params: { category: cat.slug },
+  }));
+}
+
+const { category } = Astro.params;
+const categories = getAllBopCategories();
+const activeCat = getBopCategoryBySlug(String(category || "")) || categories[0];
+---
+
+<Layout
+  title={`BoP ${activeCat.id} 2027 Season 1 · Muntrume Motorsport`}
+  description={`Tabla oficial minimalista de Balance of Performance (BoP) para ${activeCat.title} en 2027 Season 1, ordenada A–Z con referencia de Alberto Trujillo (3.4k iR).`}
+  canonical={`https://muntru.me/bop/${activeCat.slug}/`}
+  ogImage="https://muntru.me/og/calendar-2027s1.png"
+  ogImageAlt={`BoP ${activeCat.id} · Muntrume Motorsport`}
+  ogImageWidth={1200}
+  ogImageHeight={630}
+>
+  <section class="r-section bop-shell">
+    <div class="r-wrap bop-wrap">
+      <header class="bop-head">
+        <div>
+          <p class="r-kicker">2027 SEASON 1 · SUBPÁGINA {activeCat.id} · 0 D1</p>
+          <h1 class="r-h1" style="margin:4px 0 6px;">BoP {activeCat.id}</h1>
+          <p class="r-lead" style="margin:0;max-width:72ch;">
+            {activeCat.subtitle}. Vueltas de referencia tomadas por <strong>Alberto Trujillo (3.4k iR)</strong> como referencia de rendimiento, agregando mejores tiempos de Muntru Bot entre servidores.
+          </p>
+        </div>
+        <div class="bop-actions">
+          <a href={ROUTES.bop} class="r-btn r-btn--ghost">← Resumen BoP</a>
+          <a href={ROUTES.setups} class="r-btn r-btn--primary">Setups 2027 S1 →</a>
+        </div>
+      </header>
+
+      <nav class="bop-nav-pills" aria-label="Categorías BoP">
+        <a href={ROUTES.bop} class="bop-pill-link">Resumen</a>
+        {categories.map((cat) => (
+          <a
+            href={`/bop/${cat.slug}/`}
+            class={`bop-pill-link${cat.id === activeCat.id ? " is-active" : ""}`}
+            aria-current={cat.id === activeCat.id ? "page" : undefined}
+          >
+            <span class="bop-pill-dot" style={`background:${cat.accent};`} aria-hidden="true" />
+            <span>{cat.shortLabel}</span>
+          </a>
+        ))}
+      </nav>
+
+      <div class="bop-kpi-grid" aria-label={`Métricas BoP ${activeCat.id}`}>
+        <div class="bop-kpi-card">
+          <span class="bop-kpi-label">Categoría activa</span>
+          <strong class="bop-kpi-val">{activeCat.title}</strong>
+        </div>
+        <div class="bop-kpi-card">
+          <span class="bop-kpi-label">Referencia de rendimiento</span>
+          <strong class="bop-kpi-val">Alberto Trujillo <small>3.4k iR</small></strong>
+        </div>
+        <div class="bop-kpi-card">
+          <span class="bop-kpi-label">Cobertura Muntru Bot</span>
+          <strong id="bopGuildCount" class="bop-kpi-val">1 servidor <small>(cross-guild)</small></strong>
+        </div>
+        <div class="bop-kpi-card">
+          <span class="bop-kpi-label">Cuota Cloudflare D1</span>
+          <strong class="bop-kpi-val" style="color:#34d399;">0 lecturas</strong>
+        </div>
+      </div>
+
+      <BopTableSection cat={activeCat} />
+    </div>
+  </section>
+
+  <script>
+    import { initBopHydration } from "../../lib/bop-hydrate";
+    initBopHydration();
+  </script>
+</Layout>

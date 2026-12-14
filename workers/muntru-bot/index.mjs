@@ -153,11 +153,25 @@ export default {
         timestampMs: l.timestampMs || null,
         rawLower: l.rawLower || "",
       })) : [];
+      const bestByCategoryBrand = {};
+      for (const l of laps) {
+        const cat = String(l.category || "GT3");
+        const raw = String(l.rawLower || "");
+        if (cat === "GT3" && /\b(valkyrie|lmh|499p|963|v-series|hybrid|arx)\b/i.test(raw)) continue;
+        const k = `${cat}::${l.brand || ""}`;
+        if (!bestByCategoryBrand[k] || l.lapMs < bestByCategoryBrand[k].lapMs) {
+          bestByCategoryBrand[k] = { lapMs: l.lapMs, lapFormatted: l.lapFormatted, variant: l.variant || "" };
+        }
+      }
+      const guildCount = Math.max(1, Array.isArray(state?.guilds) ? state.guilds.length : 1);
       const payload = {
         ok: true,
         d1Reads: 0,
+        scope: "cross-guild",
+        guildCount,
         updatedAt: cache?.updatedAt || null,
         parsedLapsCount: laps.length,
+        bestByCategoryBrand,
         laps,
         dedicatedChannels: state?.dedicatedChannels || null,
       };

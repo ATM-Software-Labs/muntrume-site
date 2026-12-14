@@ -1,0 +1,86 @@
+---
+import type { BopCategoryData } from "../lib/bop-catalog";
+
+interface Props {
+  cat: BopCategoryData;
+}
+
+const { cat } = Astro.props;
+---
+
+<section class="bop-section" data-cat={cat.id} style={`--cat-accent:${cat.accent};`}>
+  <div class="bop-section__head">
+    <div>
+      <h2 class="bop-section__title">{cat.title}</h2>
+      <p class="bop-section__sub">{cat.subtitle}</p>
+    </div>
+    <div class="bop-section__badges">
+      <span
+        class="bop-ref-badge"
+        data-ref-cat={cat.id}
+        style={cat.id === "GT3" ? "color:#34d399;border-color:rgba(16,185,129,0.45);" : undefined}
+      >
+        {cat.refSummary}
+      </span>
+      <span
+        class="bop-series-badge"
+        style={`background:${cat.accent}22;color:${cat.accent};border-color:${cat.accent}55;`}
+      >
+        {cat.seriesBadge} · A–Z
+      </span>
+    </div>
+  </div>
+
+  <div class="bop-table-wrap">
+    <table class="bop-table">
+      <thead>
+        <tr>
+          <th scope="col">Marca / Modelo (A–Z)</th>
+          <th scope="col" class="num">BoP</th>
+          <th scope="col" class="num">Tier</th>
+          <th scope="col" class="num">Mejor vuelta</th>
+          <th scope="col" class="num">Delta</th>
+        </tr>
+      </thead>
+      <tbody>
+        {cat.entries.map((c) => (
+          <tr class="bop-row" data-cat={c.category} data-brand={c.brand}>
+            <td>
+              <div class="bop-brand-cell">
+                <span class="bop-logo-box">
+                  <img src={c.logo} alt={c.brand} width="20" height="20" loading="lazy" />
+                </span>
+                <div class="bop-brand-text">
+                  <strong>{c.brand}</strong>
+                  <span>{c.car}</span>
+                </div>
+              </div>
+            </td>
+            <td class="num">
+              {c.bopScore !== null ? (
+                <div class="bop-score-cell">
+                  <span class="bop-score">{c.bopScore}</span>
+                  <span class="bop-bar-wrap" aria-hidden="true">
+                    <span
+                      class="bop-bar-fill"
+                      style={`width:${Math.max(12, Math.min(100, c.bopScore))}%;background:${cat.accent};`}
+                    />
+                  </span>
+                </div>
+              ) : "—"}
+            </td>
+            <td class="num">
+              {c.bopTier ? <span class="bop-tier-pill">{c.bopTier}</span> : "—"}
+            </td>
+            <td class={`num bop-lap-cell${c.lapFormatted ? " is-live" : ""}`} data-lap>
+              {c.lapFormatted || "Sin registro"}
+            </td>
+            <td class={`num bop-delta-cell${c.deltaText ? (c.isRef ? " is-ref" : " is-gap") : ""}`} data-delta>
+              {c.deltaText || "—"}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</section>
