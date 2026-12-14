@@ -209,7 +209,7 @@ const youtubeHotlaps = ((raceForumFeed as any)?.items || [])
       <!-- Category Sections (A -> Z) -->
       <div style="display:grid;gap:22px;">
         {categoriesWithEntries.map((cat) => (
-          <section class="bop-section" data-cat={cat.id} style={`padding:18px;border-radius:14px;border:1px solid var(--r-line);border-top:3px solid ${cat.accent};background:var(--r-surface);display:grid;gap:14px;`}>
+          <section class="bop-section" data-cat={cat.id} style={`padding:16px;border-radius:18px;border:1px solid var(--r-line);border-top:3px solid ${cat.accent};background:var(--r-surface);display:grid;gap:14px;`}>
             <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:10px;">
               <div>
                 <h2 style="margin:0;font-size:1.15rem;font-weight:800;">{cat.title}</h2>
@@ -226,16 +226,16 @@ const youtubeHotlaps = ((raceForumFeed as any)?.items || [])
                   class="bop-card"
                   data-cat={c.category}
                   data-brand={c.brand}
-                  style="padding:12px 14px;border-radius:11px;border:1px solid var(--r-line);background:var(--r-bg);display:flex;gap:11px;align-items:center;"
+                  style="padding:12px 14px;border-radius:10px;border:1px solid var(--r-line);background:var(--r-bg);display:flex;gap:11px;align-items:center;"
                 >
-                  <span style="width:34px;height:34px;border-radius:9px;border:1px solid var(--r-line);background:rgba(255,255,255,.03);display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;">
+                  <span style="width:34px;height:34px;border-radius:6px;border:1px solid var(--r-line);background:rgba(255,255,255,.03);display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;">
                     <img src={c.logo} alt={c.brand} width="22" height="22" loading="lazy" style="width:22px;height:22px;object-fit:contain;" />
                   </span>
                   <div style="min-width:0;flex:1;display:grid;gap:2px;">
                     <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;">
                       <strong style="font-size:13.5px;line-height:1.25;">{c.brand}</strong>
                       {c.bopScore !== null ? (
-                        <span style="font-family:var(--r-mono,monospace);font-size:11px;font-weight:700;color:#34d399;flex-shrink:0;">
+                        <span class="bop-score" style="font-family:var(--r-mono,monospace);font-variant-numeric:tabular-nums;font-size:11px;font-weight:700;color:#34d399;flex-shrink:0;">
                           BoP {c.bopScore} ({c.bopTier})
                         </span>
                       ) : null}
@@ -279,8 +279,9 @@ const youtubeHotlaps = ((raceForumFeed as any)?.items || [])
   </section>
 
   <style>
-    .bop-card { transition: transform .18s cubic-bezier(.22,1,.36,1), border-color .18s ease; }
+    .bop-card { transition: transform .18s cubic-bezier(.22,1,.36,1), border-color .18s cubic-bezier(.22,1,.36,1); }
     .bop-card:hover { transform: translateY(-2px); border-color: rgba(255,255,255,.22); }
+    .bop-tab { transition: transform .15s cubic-bezier(.22,1,.36,1), border-color .15s cubic-bezier(.22,1,.36,1), background-color .15s cubic-bezier(.22,1,.36,1); }
     .bop-tab:active { transform: scale(.97); }
     @media (prefers-reduced-motion: reduce) {
       .bop-card, .bop-bar-fill, .bop-tab { transition: none !important; }

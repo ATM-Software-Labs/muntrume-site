@@ -11,6 +11,10 @@
   --mmt-text-mid: #cbd5e1;
   --mmt-text-lo: #94a3b8;
   --mmt-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --mmt-r-card: 16px;
+  --mmt-r-panel: 12px;
+  --mmt-r-tile: 10px;
+  --mmt-r-btn: 8px;
 }
 
 body {
@@ -23,8 +27,12 @@ table,
 .kpi,
 .ov-pill,
 .mmt-pill,
+.bop-lap-line,
+.bop-score,
 [data-telemetry],
 [data-delta],
+[data-lap],
+[data-count],
 #mmtNodeClock {
   font-variant-numeric: tabular-nums;
 }
@@ -37,7 +45,7 @@ table,
   background: var(--mmt-surface-1);
   border: 1px solid var(--mmt-border);
   box-shadow: none;
-  border-radius: 10px;
+  border-radius: var(--mmt-r-card);
 }
 
 .r-card,
@@ -51,16 +59,6 @@ table,
   transform: translateY(-2px);
 }
 
-.ov-pill,
-.mmt-pill {
-  transition: border-color 150ms cubic-bezier(.22, 1, .36, 1), background-color 150ms cubic-bezier(.22, 1, .36, 1), transform 150ms cubic-bezier(.22, 1, .36, 1);
-}
-
-.ov-pill:active,
-.mmt-pill:active {
-  transform: scale(.97);
-}
-
 /* Pill status indicators (node, sync, latency) */
 .ov-pill,
 .mmt-pill {
@@ -68,7 +66,12 @@ table,
   background: var(--mmt-surface-2);
   color: var(--mmt-text-mid);
   border-radius: 999px;
-  transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
+  transition: border-color 150ms cubic-bezier(.22, 1, .36, 1), background-color 150ms cubic-bezier(.22, 1, .36, 1), color 150ms cubic-bezier(.22, 1, .36, 1), transform 150ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.ov-pill:active,
+.mmt-pill:active {
+  transform: scale(.97);
 }
 
 .ov-pill.is-active,
@@ -83,6 +86,7 @@ table,
   background: var(--mmt-green);
   color: #03150e;
   border: 1px solid var(--mmt-green-bright);
+  border-radius: var(--mmt-r-btn);
   font-weight: 700;
   transition: filter 150ms cubic-bezier(.22, 1, .36, 1), transform 150ms cubic-bezier(.22, 1, .36, 1), box-shadow 150ms cubic-bezier(.22, 1, .36, 1);
 }
