@@ -103,7 +103,21 @@ table,
 }
 
 .r-btn--ghost {
+  border-radius: var(--mmt-r-btn);
   transition: border-color 150ms cubic-bezier(.22, 1, .36, 1), background-color 150ms cubic-bezier(.22, 1, .36, 1), transform 150ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.r-btn,
+[role="tab"],
+.g-views button,
+details > summary {
+  transition: border-color 150ms cubic-bezier(.22, 1, .36, 1), background-color 150ms cubic-bezier(.22, 1, .36, 1), color 150ms cubic-bezier(.22, 1, .36, 1), transform 150ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.r-btn:active,
+[role="tab"]:active,
+.g-views button:active {
+  transform: scale(.98);
 }
 
 :is(a, button, summary, [tabindex]):focus-visible {
@@ -116,8 +130,12 @@ table,
   .mmt-card,
   .ov-pill,
   .mmt-pill,
+  .r-btn,
   .r-btn--primary,
-  .r-btn--ghost {
+  .r-btn--ghost,
+  [role="tab"],
+  .g-views button,
+  details > summary {
     transition: none !important;
     transform: none !important;
   }

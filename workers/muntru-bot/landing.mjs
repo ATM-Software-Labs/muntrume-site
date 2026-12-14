@@ -176,7 +176,7 @@ export function renderBotLandingHtml({
       color: var(--accent);
     }
     .nav-links { display: flex; align-items: center; gap: 16px; font-size: .86rem; color: var(--muted); }
-    .nav-links a { text-decoration: none; transition: color .15s ease; }
+    .nav-links a { text-decoration: none; transition: color .15s cubic-bezier(.22,1,.36,1); }
     .nav-links a:hover { color: var(--ink); }
     .nav-cta {
       padding: 7px 13px;
@@ -184,7 +184,10 @@ export function renderBotLandingHtml({
       background: var(--accent);
       color: var(--accent-ink) !important;
       font-weight: 700;
+      transition: transform .16s cubic-bezier(.22,1,.36,1), filter .16s cubic-bezier(.22,1,.36,1);
     }
+    .nav-cta:hover { transform: translateY(-1px); filter: brightness(1.06); }
+    .nav-cta:active { transform: scale(.97); }
 
     /* Hero */
     .hero { padding: 68px 0 54px; border-bottom: 1px solid var(--line); }
@@ -203,6 +206,7 @@ export function renderBotLandingHtml({
       font-weight: 700;
       letter-spacing: .08em;
       text-transform: uppercase;
+      font-variant-numeric: tabular-nums;
       margin-bottom: 18px;
     }
     .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: pulseDot 2.2s ease-in-out infinite; }
@@ -214,21 +218,27 @@ export function renderBotLandingHtml({
       align-items: center;
       gap: 8px;
       padding: 12px 20px;
-      border-radius: 10px;
+      border-radius: 8px;
       font-weight: 700;
       font-size: .94rem;
       font-variant-numeric: tabular-nums;
       text-decoration: none;
-      transition: transform .18s cubic-bezier(.22,1,.36,1), opacity .16s ease;
+      transition: transform .18s cubic-bezier(.34,1.56,.64,1), opacity .16s cubic-bezier(.22,1,.36,1), border-color .16s cubic-bezier(.22,1,.36,1);
     }
     .btn:hover { transform: translateY(-2px); }
     .btn:active { transform: scale(.97); }
     .btn-primary { background: var(--accent); color: var(--accent-ink); }
     .btn-ghost { border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.03); color: var(--ink); }
-    .meta { font-size: .82rem; color: var(--muted); margin: 0 0 14px; }
+    .meta { font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums; margin: 0 0 14px; }
     .eco { display: flex; flex-wrap: wrap; gap: 10px 14px; font-size: .82rem; }
-    .eco a { color: #a7f3d0; text-decoration: none; }
+    .eco a { color: #a7f3d0; text-decoration: none; transition: color .15s cubic-bezier(.22,1,.36,1); }
     .eco a:hover { text-decoration: underline; }
+    .vis-btn {
+      transition: transform .16s cubic-bezier(.34,1.56,.64,1), background-color .16s cubic-bezier(.22,1,.36,1);
+    }
+    .vis-btn:active { transform: scale(.96); }
+    .msg-meta { font-variant-numeric: tabular-nums; }
+    :is(a, button, summary, [tabindex]):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
     /* Interactive preview card */
     .demo {
@@ -325,8 +335,8 @@ export function renderBotLandingHtml({
     }
     @media (prefers-reduced-motion: reduce) {
       .orb, .geo-ring, .rise, .dot { animation: none !important; opacity: 1 !important; transform: none !important; }
-      .btn, .card, .dc-btn { transition: none !important; }
-      .btn:hover, .card:hover, .dc-btn:hover { transform: none !important; }
+      .btn, .card, .dc-btn, .nav-cta, .vis-btn { transition: none !important; }
+      .btn:hover, .card:hover, .dc-btn:hover, .nav-cta:hover, .vis-btn:active { transform: none !important; }
     }
   </style>
 </head>
@@ -556,7 +566,8 @@ export function renderBotPanelHtml({
     .back:hover { color:var(--accent); }
     main { padding:32px 0 56px; }
     h1 { margin:0 0 6px; font-size:clamp(1.45rem,3vw,2rem); letter-spacing:-.02em; }
-    .sub { color:var(--muted); margin:0 0 22px; font-size:.92rem; }
+    .sub { color:var(--muted); margin:0 0 22px; font-size:.92rem; font-variant-numeric:tabular-nums; }
+    :is(a, button, input, summary, [tabindex]):focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
     .auth-card { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; padding:18px; border-radius:16px; border:1px solid var(--line); background:var(--bg2); margin-bottom:22px; }
     .user-chip { display:inline-flex; align-items:center; gap:10px; font-weight:700; font-size:.92rem; }
     .user-chip img { width:30px; height:30px; border-radius:50%; border:1px solid rgba(0,229,160,.4); }
