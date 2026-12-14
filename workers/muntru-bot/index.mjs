@@ -13,7 +13,7 @@ import { cacheDisk } from "./node-io.worker.mjs";
 import { verifySignature } from "./verify.mjs";
 import { handleAutosortInteraction } from "./commands.mjs";
 import { CODE_REV } from "./gateway.mjs";
-import { BOT_FAVICON_SVG, renderBotLandingHtml } from "./landing.mjs";
+import { BOT_FAVICON_SVG, renderBotLandingHtml, renderBotPanelHtml } from "./landing.mjs";
 import { handleSemanaBriefingInteraction } from "./weekly-briefing.mjs";
 import weeklyBriefingData from "virtual:weekly-briefing-data";
 import { handleNovedadesSetupsInteraction } from "./setup-updates.mjs";
@@ -121,6 +121,16 @@ export default {
           },
         });
       }
+    }
+    if (url.pathname === "/panel" || url.pathname === "/panel/") {
+      return new Response(renderBotPanelHtml({ appId, origin, botUrl }), {
+        status: 200,
+        headers: {
+          "Content-Type": "text/html; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff",
+        },
+      });
     }
     if (url.pathname === "/" || url.pathname === "/health") {
       if (env.GATEWAY && env.GATEWAY_ENABLED !== "0") {
