@@ -217,10 +217,12 @@ export function renderBotLandingHtml({
       border-radius: 10px;
       font-weight: 700;
       font-size: .94rem;
+      font-variant-numeric: tabular-nums;
       text-decoration: none;
-      transition: transform .16s ease, opacity .16s ease;
+      transition: transform .18s cubic-bezier(.22,1,.36,1), opacity .16s ease;
     }
     .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: scale(.97); }
     .btn-primary { background: var(--accent); color: var(--accent-ink); }
     .btn-ghost { border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.03); color: var(--ink); }
     .meta { font-size: .82rem; color: var(--muted); margin: 0 0 14px; }
