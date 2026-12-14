@@ -30,4 +30,6 @@ pub use session::{
     Lap, Sample, Session, MAX_REFERENCE_BYTES,
 };
 pub use store::{atomic_write, hash_bytes, load_index, save_index, IndexFile, StoreError};
-pub use upload::{normalize_kind, validate_upload, UploadError};
+pub use upload::{
+    normalize_kind, sanitize_setup_notes, validate_upload, UploadError, MUNTRUME_SETUP_SIGNATURE,
+};

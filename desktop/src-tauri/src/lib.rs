@@ -652,6 +652,7 @@ async fn upload_staged(
     let (filename, bytes) = staged;
     let kind = validate_upload(&filename, bytes.len() as u64, &car_folder, &track, &kind, &notes)
         .map_err(|err| err.to_string())?;
+    let notes = mmt_sync_core::sanitize_setup_notes(&notes);
     let token = state.token()?;
     state
         .api

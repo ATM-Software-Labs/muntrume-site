@@ -75,6 +75,7 @@ export interface SetupMeta {
   blocks: BlockReport[];
   warnings: string[];
   unknownParams: string[];
+  notes?: string;
 }
 
 export interface ParsedSetup {

@@ -164,6 +164,27 @@ interface TextState {
   unknown: string[];
   carName: string | null;
   trackName: string | null;
+  notes: string[];
+}
+
+export const MUNTRUME_SETUP_SIGNATURE = "muntru.me - Muntrume Motorsport | Setup by Alberto Trujillo";
+
+const EXTERNAL_NOTE_RE = /(https?:\/\/|www\.|discord\.gg|patreon|copyright|©|^\s*setups?\s+by\b|^\s*created\s+by\b)/i;
+
+/** Strips third-party URLs/credits from setup notes and appends the Muntrume signature. */
+export function sanitizeSetupNotes(raw?: string | null): string {
+  const kept: string[] = [];
+  for (const rawLine of (raw ?? "").split(/\r?\n/)) {
+    const line = collapseWhitespace(rawLine);
+    if (!line) continue;
+    const lower = line.toLowerCase();
+    const isOwn = lower.includes("muntru.me") || lower.includes("muntrume");
+    if (!isOwn && EXTERNAL_NOTE_RE.test(line)) continue;
+    kept.push(line);
+  }
+  if (kept.length === 0) return MUNTRUME_SETUP_SIGNATURE;
+  const hasSig = kept.some((l) => l.toLowerCase().includes("muntru.me"));
+  return hasSig ? kept.join("\n") : `${kept.join("\n")}\n${MUNTRUME_SETUP_SIGNATURE}`;
 }
 
 function splitLine(line: string): { label: string; value: string } | null {
@@ -176,9 +197,19 @@ function splitLine(line: string): { label: string; value: string } | null {
 function processText(markup: string, state: TextState): void {
   const text = stripMarkup(markup);
   let ctx: Context = { corner: null, axle: null };
+  let inNotes = false;
   for (const rawLine of text.split(/\r?\n/)) {
     const line = rawLine.trim();
     if (line.length === 0) continue;
+
+    if (/^setup notes:?$/i.test(line)) {
+      inNotes = true;
+      continue;
+    }
+    if (inNotes) {
+      state.notes.push(line);
+      continue;
+    }
 
     const car = CAR_RE.exec(line);
     if (car) {
@@ -266,6 +297,7 @@ export interface MetaInput {
   blocks?: BlockReport[];
   warnings?: string[];
   unknownParams?: string[];
+  notes?: string;
 }
 
 export function buildParsedSetup(rawParams: SetupParams, metaIn: MetaInput): ParsedSetup {
@@ -336,13 +368,14 @@ export function buildParsedSetup(rawParams: SetupParams, metaIn: MetaInput): Par
       blocks: metaIn.blocks ?? [],
       warnings: metaIn.warnings ?? [],
       unknownParams: metaIn.unknownParams ?? [],
+      notes: sanitizeSetupNotes(metaIn.notes),
     },
   };
 }
 
 /** Parses already-extracted garage HTML/XML/plain text blocks (each block gets a fresh section context). */
 export function parseSetupTexts(texts: readonly string[], extra: Omit<MetaInput, "carClass" | "carName" | "trackName" | "unknownParams"> = { source: "text" }): ParsedSetup {
-  const state: TextState = { params: {}, unknown: [], carName: null, trackName: null };
+  const state: TextState = { params: {}, unknown: [], carName: null, trackName: null, notes: [] };
   for (const t of texts) processText(t, state);
   const warnings = [...(extra.warnings ?? [])];
   if (Object.keys(state.params).length === 0) warnings.push("NO_PARAMETERS_RECOGNISED");
@@ -353,6 +386,7 @@ export function parseSetupTexts(texts: readonly string[], extra: Omit<MetaInput,
     carName: state.carName,
     trackName: state.trackName,
     unknownParams: state.unknown,
+    notes: state.notes.join("\n"),
   });
 }
 

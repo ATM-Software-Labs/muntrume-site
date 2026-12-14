@@ -196,6 +196,8 @@ function buildStoBinary(opts: {
     `Fuel level: <B>${round1(fuelL)} L</B><br>`,
     "<H2><U>AERO:</U></H2>",
     `Rear wing angle: <B>${round1(wing)} deg</B><br>`,
+    "<H2><U>SETUP NOTES:</U></H2>",
+    "muntru.me - Muntrume Motorsport | Setup by Alberto Trujillo<br>",
     "</BODY></HTML>\n",
   ].join("\n");
 
