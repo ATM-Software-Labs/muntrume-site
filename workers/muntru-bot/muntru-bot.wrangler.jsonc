@@ -9,7 +9,7 @@
   "name": "muntru-bot",
   "main": "dist/index.js",
   "no_bundle": true,
-  "build": { "command": "node workers/muntru-bot/build.mjs" },
+  "build": { "command": "node -e \"const fs=require('fs'),cp=require('child_process');cp.execFileSync(process.execPath,[fs.existsSync('build.mjs')?'build.mjs':'workers/muntru-bot/build.mjs'],{stdio:'inherit'})\"" },
   "compatibility_date": "2026-12-12",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
@@ -50,16 +50,11 @@
     // Modular Radar sources (0 secrets in Git; optional RADAR_YT_API_KEY / RADAR_X_BEARER_TOKEN via `wrangler secret put`)
     "RADAR_IRACING_RSS_ENABLED": "1",
     "RADAR_YT_ENABLED": "1",
-    "RADAR_YT_CHANNEL_IDS": "",
-    "RADAR_YT_PLAYLIST_IDS": "",
     "RADAR_REDDIT_ENABLED": "1",
     "RADAR_REDDIT_SUBREDDITS": "iRacing",
     "RADAR_X_ENABLED": "0",
-    "RADAR_X_ENDPOINT": "",
-    "RADAR_X_HANDLES": "",
     // Inactivity watcher disabled to prevent automated filler noise in #general or pilot channels (0 D1 reads)
     "DISCORD_IDLE_ENABLED": "0",
-    "DISCORD_IDLE_CHANNELS": "",
     "DISCORD_IDLE_AFTER_MINUTES": "240",
     "DISCORD_IDLE_COOLDOWN_MINUTES": "720",
     "DISCORD_IDLE_POLL_MINUTES": "15",
@@ -68,8 +63,6 @@
     // Member engagement disabled in #general to prevent interrupting pilot conversations (0 D1 reads)
     "DISCORD_ENGAGE_ENABLED": "0",
     "DISCORD_ENGAGE_WELCOME_DM": "1",
-    "DISCORD_ENGAGE_FALLBACK_CHANNEL_ID": "",
-    "DISCORD_ENGAGE_ACTIVE_CHANNELS": "",
     "DISCORD_ENGAGE_USER_COOLDOWN_MINUTES": "1440",
     "DISCORD_ENGAGE_CHANNEL_COOLDOWN_MINUTES": "180",
     "DISCORD_ENGAGE_ACTIVE_MIN_MESSAGES": "3",
@@ -84,7 +77,6 @@
     "DISCORD_CH_BOT_SUPPORT": "1581462692743356499",
     // Fixed VOICE channel names & controlled initial intro (dry-run by default, explicit channel IDs only, 0 D1)
     "VOICE_CHANNELS": ["Paddock Lounge", "Training Room", "Race Room", "Pit Wall 1", "Pit Wall 2", "Pit Lane AFK"],
-    "DISCORD_INTRO_CHANNEL_IDS": "",
     "DISCORD_INTRO_DRY_RUN": "1",
     // Daily owner DM summary & lightweight DO self-learning (0 D1 reads; dry-run by default)
     "DAILY_DIGEST_ENABLED": "1",

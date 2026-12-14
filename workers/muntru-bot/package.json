@@ -1,0 +1,10 @@
+{
+  "name": "muntru-bot",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "deploy": "wrangler deploy -c muntru-bot.wrangler.jsonc",
+    "secret:client": "wrangler secret put DISCORD_CLIENT_SECRET -c muntru-bot.wrangler.jsonc"
+  }
+}
