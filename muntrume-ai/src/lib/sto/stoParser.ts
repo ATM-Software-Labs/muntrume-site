@@ -169,7 +169,7 @@ interface TextState {
 
 export const MUNTRUME_SETUP_SIGNATURE = "muntru.me - Muntrume Motorsport | Setup by Alberto Trujillo";
 
-const EXTERNAL_NOTE_RE = /(https?:\/\/|www\.|discord\.gg|patreon|copyright|©|^\s*setups?\s+by\b|^\s*created\s+by\b)/i;
+const EXTERNAL_NOTE_RE = /(https?:\/\/|www\.|discord\.gg|discord\.com\/invite|t\.me\/|patreon|copyright|©|^\s*setups?\s+by\b|^\s*created\s+by\b)/i;
 
 /** Strips third-party URLs/credits from setup notes and appends the Muntrume signature. */
 export function sanitizeSetupNotes(raw?: string | null): string {
