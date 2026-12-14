@@ -197,66 +197,76 @@ const youtubeHotlaps = ((raceForumFeed as any)?.items || [])
       </div>
 
       <!-- Category Filter Pills -->
-      <div role="tablist" aria-label="Filtrar categoría BoP" style="display:flex;flex-wrap:wrap;gap:8px;">
-        <button type="button" class="bop-tab r-btn r-btn--primary" data-cat="ALL">Todas (4 categorías)</button>
+      <div role="tablist" aria-label="Filtrar categoría BoP" class="bop-tabs">
+        <button type="button" class="bop-tab r-btn r-btn--primary" data-cat="ALL" aria-selected="true">Todas (4 categorías)</button>
         {categoriesWithEntries.map((cat) => (
-          <button type="button" class="bop-tab r-btn r-btn--ghost" data-cat={cat.id} style={`border-color:${cat.accent}55;`}>
+          <button type="button" class="bop-tab r-btn r-btn--ghost" data-cat={cat.id} aria-selected="false" style={`border-color:${cat.accent}55;`}>
             {cat.title}
           </button>
         ))}
       </div>
 
       <!-- Category Sections (A -> Z) -->
-      <div style="display:grid;gap:22px;">
+      <div class="bop-sections">
         {categoriesWithEntries.map((cat) => (
-          <section class="bop-section" data-cat={cat.id} style={`padding:16px;border-radius:18px;border:1px solid var(--r-line);border-top:3px solid ${cat.accent};background:var(--r-surface);display:grid;gap:14px;`}>
-            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:10px;">
+          <section class="bop-section" data-cat={cat.id} style={`--cat-accent:${cat.accent};`}>
+            <div class="bop-section__head">
               <div>
-                <h2 style="margin:0;font-size:1.15rem;font-weight:800;">{cat.title}</h2>
-                <p style="margin:2px 0 0;font-size:12.5px;color:var(--r-muted);">{cat.subtitle}</p>
+                <h2 class="bop-section__title">{cat.title}</h2>
+                <p class="bop-section__sub">{cat.subtitle}</p>
               </div>
-              <span style={`font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:${cat.accent}22;color:${cat.accent};border:1px solid ${cat.accent}55;`}>
-                {cat.seriesBadge} · Orden A–Z
-              </span>
+              <div class="bop-section__badges">
+                <span class="bop-ref-badge" data-ref-cat={cat.id}>Ref. semana: pendiente</span>
+                <span class="bop-series-badge" style={`background:${cat.accent}22;color:${cat.accent};border-color:${cat.accent}55;`}>
+                  {cat.seriesBadge} · Orden A–Z
+                </span>
+              </div>
             </div>
 
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:10px;">
-              {cat.entries.map((c) => (
-                <article
-                  class="bop-card"
-                  data-cat={c.category}
-                  data-brand={c.brand}
-                  style="padding:12px 14px;border-radius:10px;border:1px solid var(--r-line);background:var(--r-bg);display:flex;gap:11px;align-items:center;"
-                >
-                  <span style="width:34px;height:34px;border-radius:6px;border:1px solid var(--r-line);background:rgba(255,255,255,.03);display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;">
-                    <img src={c.logo} alt={c.brand} width="22" height="22" loading="lazy" style="width:22px;height:22px;object-fit:contain;" />
-                  </span>
-                  <div style="min-width:0;flex:1;display:grid;gap:2px;">
-                    <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;">
-                      <strong style="font-size:13.5px;line-height:1.25;">{c.brand}</strong>
-                      {c.bopScore !== null ? (
-                        <span class="bop-score" style="font-family:var(--r-mono,monospace);font-variant-numeric:tabular-nums;font-size:11px;font-weight:700;color:#34d399;flex-shrink:0;">
-                          BoP {c.bopScore} ({c.bopTier})
-                        </span>
-                      ) : null}
-                    </div>
-                    <div style="font-size:12px;color:var(--r-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{c.car}</div>
-                    {c.bopScore !== null ? (
-                      <div class="bop-bar-wrap" aria-hidden="true" style="height:4px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden;margin:3px 0 2px;">
-                        <div class="bop-bar-fill" style={`height:100%;width:${Math.max(12, Math.min(100, c.bopScore))}%;background:${cat.accent};border-radius:999px;transition:width .42s cubic-bezier(.22,1,.36,1);`} />
-                      </div>
-                    ) : null}
-                    <div class="bop-lap-line" style="font-family:var(--r-mono,monospace);font-variant-numeric:tabular-nums;font-size:11.5px;color:#9eb0aa;">
-                      #⏱️┃laps: Pendiente
-                    </div>
-                    {c.mentions > 0 && c.searchUrl ? (
-                      <a href={c.topThreadUrl || c.searchUrl} target="_blank" rel="noopener noreferrer" style="font-size:11px;color:#34d399;font-weight:600;text-decoration:none;">
-                        {c.mentions} {c.mentions === 1 ? "hilo" : "hilos"} r/iRacing ↗
-                      </a>
-                    ) : null}
-                  </div>
-                </article>
-              ))}
+            <div class="bop-table-wrap">
+              <table class="bop-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Marca / Modelo (A–Z)</th>
+                    <th scope="col" class="num">BoP</th>
+                    <th scope="col" class="num">Tier</th>
+                    <th scope="col" class="num">Mejor vuelta</th>
+                    <th scope="col" class="num">Delta</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {cat.entries.map((c) => (
+                    <tr class="bop-row" data-cat={c.category} data-brand={c.brand}>
+                      <td>
+                        <div class="bop-brand-cell">
+                          <span class="bop-logo-box">
+                            <img src={c.logo} alt={c.brand} width="22" height="22" loading="lazy" />
+                          </span>
+                          <div class="bop-brand-text">
+                            <strong>{c.brand}</strong>
+                            <span>{c.car}</span>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="num">
+                        {c.bopScore !== null ? (
+                          <div class="bop-score-cell">
+                            <span class="bop-score">{c.bopScore}</span>
+                            <span class="bop-bar-wrap" aria-hidden="true">
+                              <span class="bop-bar-fill" style={`width:${Math.max(12, Math.min(100, c.bopScore))}%;background:${cat.accent};`} />
+                            </span>
+                          </div>
+                        ) : "—"}
+                      </td>
+                      <td class="num">
+                        {c.bopTier ? <span class="bop-tier-pill">{c.bopTier}</span> : "—"}
+                      </td>
+                      <td class="num bop-lap-cell" data-lap>Pendiente</td>
+                      <td class="num bop-delta-cell" data-delta>—</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </section>
         ))}
@@ -279,13 +289,50 @@ const youtubeHotlaps = ((raceForumFeed as any)?.items || [])
   </section>
 
   <style>
-    .bop-card { transition: transform .18s cubic-bezier(.22,1,.36,1), border-color .18s cubic-bezier(.22,1,.36,1); }
-    .bop-card:hover { transform: translateY(-2px); border-color: rgba(255,255,255,.22); }
-    .bop-tab { transition: transform .15s cubic-bezier(.22,1,.36,1), border-color .15s cubic-bezier(.22,1,.36,1), background-color .15s cubic-bezier(.22,1,.36,1); }
+    .bop-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .bop-tab { min-height: 44px; transition: transform .15s cubic-bezier(.22,1,.36,1), border-color .15s cubic-bezier(.22,1,.36,1), background-color .15s cubic-bezier(.22,1,.36,1); }
     .bop-tab:active { transform: scale(.97); }
+    .bop-tab:focus-visible, .bop-section a:focus-visible { outline: 2px solid #34d399; outline-offset: 2px; }
+    .bop-sections { display: grid; gap: 22px; }
+    .bop-section { padding: 18px; border-radius: 18px; border: 1px solid var(--r-line); border-top: 3px solid var(--cat-accent, #10b981); background: var(--r-surface); display: grid; gap: 14px; min-width: 0; }
+    .bop-section__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px; }
+    .bop-section__title { margin: 0; font-size: 1.15rem; font-weight: 800; }
+    .bop-section__sub { margin: 2px 0 0; font-size: 12.5px; color: var(--r-muted); }
+    .bop-section__badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .bop-ref-badge { font-family: var(--r-mono, monospace); font-variant-numeric: tabular-nums; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--r-line); background: var(--r-bg); color: var(--r-muted); }
+    .bop-series-badge { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; border: 1px solid; }
+    .bop-table-wrap { width: 100%; overflow-x: auto; border-radius: 12px; border: 1px solid var(--r-line); background: var(--r-bg); }
+    .bop-table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+    .bop-table th { text-align: left; padding: 10px 12px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--r-muted); border-bottom: 1px solid var(--r-line); white-space: nowrap; }
+    .bop-table th.num, .bop-table td.num { text-align: right; white-space: nowrap; }
+    .bop-table td { padding: 10px 12px; border-bottom: 1px solid rgba(148,163,184,0.1); vertical-align: middle; }
+    .bop-table tbody tr:last-child td { border-bottom: none; }
+    .bop-row { transition: background-color .15s cubic-bezier(.22,1,.36,1); }
+    .bop-row:hover { background: rgba(255,255,255,0.025); }
+    .bop-brand-cell { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .bop-logo-box { width: 32px; height: 32px; border-radius: 6px; border: 1px solid var(--r-line); background: rgba(255,255,255,.03); display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
+    .bop-logo-box img { width: 20px; height: 20px; object-fit: contain; }
+    .bop-brand-text { display: grid; min-width: 0; }
+    .bop-brand-text strong { font-size: 13.5px; line-height: 1.2; }
+    .bop-brand-text span { font-size: 11.5px; color: var(--r-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
+    .bop-score-cell { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 4px; min-width: 58px; }
+    .bop-score { font-family: var(--r-mono, monospace); font-weight: 700; color: #34d399; font-size: 12px; }
+    .bop-bar-wrap { width: 58px; height: 4px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; display: block; }
+    .bop-bar-fill { height: 100%; border-radius: 999px; display: block; transition: width .42s cubic-bezier(.22,1,.36,1); }
+    .bop-tier-pill { display: inline-block; min-width: 24px; text-align: center; padding: 2px 7px; border-radius: 6px; border: 1px solid var(--r-line); background: var(--r-surface); font-family: var(--r-mono, monospace); font-size: 11px; font-weight: 700; }
+    .bop-lap-cell, .bop-delta-cell { font-family: var(--r-mono, monospace); font-size: 12px; color: var(--r-muted); }
+    .bop-lap-cell.is-live { color: #34d399; font-weight: 700; }
+    .bop-delta-cell.is-ref { color: #34d399; font-weight: 800; }
+    .bop-delta-cell.is-gap { color: #fbbf24; font-weight: 700; }
+    @media (max-width: 640px) {
+      .bop-section { padding: 14px; border-radius: 14px; }
+      .bop-table th:nth-child(3), .bop-table td:nth-child(3) { display: none; }
+      .bop-table th, .bop-table td { padding: 9px 8px; }
+      .bop-brand-text span { max-width: 125px; }
+    }
     @media (prefers-reduced-motion: reduce) {
-      .bop-card, .bop-bar-fill, .bop-tab { transition: none !important; }
-      .bop-card:hover, .bop-tab:active { transform: none !important; }
+      .bop-row, .bop-bar-fill, .bop-tab { transition: none !important; }
+      .bop-tab:active { transform: none !important; }
     }
   </style>
   <script>
@@ -298,9 +345,11 @@ const youtubeHotlaps = ((raceForumFeed as any)?.items || [])
           tabs.forEach((t) => {
             t.classList.remove("r-btn--primary");
             t.classList.add("r-btn--ghost");
+            t.setAttribute("aria-selected", "false");
           });
           btn.classList.remove("r-btn--ghost");
           btn.classList.add("r-btn--primary");
+          btn.setAttribute("aria-selected", "true");
           sections.forEach((sec) => {
             const c = sec.getAttribute("data-cat");
             sec.style.display = (sel === "ALL" || c === sel) ? "grid" : "none";
@@ -308,28 +357,54 @@ const youtubeHotlaps = ((raceForumFeed as any)?.items || [])
         });
       });
 
-      // Hydrate anonymous active-week lap times from Muntru Bot (#laps, 0 D1 reads)
+      // Hydrate anonymous active-week lap times & deltas from Muntru Bot (#laps, 0 D1 reads)
       fetch("https://bot.muntru.me/api/bop/public", { mode: "cors" })
         .then((r) => (r.ok ? r.json() : null))
         .then((data: any) => {
           if (!data || !Array.isArray(data.laps)) return;
-          const best: Record<string, { lapMs: number; lapFormatted: string; variant?: string }> = {};
+          const bestByCatBrand: Record<string, { lapMs: number; lapFormatted: string; variant?: string }> = {};
+          const fastestByCat: Record<string, { lapMs: number; lapFormatted: string }> = {};
           data.laps.forEach((l: any) => {
-            const key = `${l.category || "GT3"}::${l.brand || ""}`;
-            if (!best[key] || l.lapMs < best[key].lapMs) best[key] = l;
+            const cat = String(l.category || "GT3");
+            const key = `${cat}::${l.brand || ""}`;
+            if (!bestByCatBrand[key] || l.lapMs < bestByCatBrand[key].lapMs) bestByCatBrand[key] = l;
+            if (!fastestByCat[cat] || l.lapMs < fastestByCat[cat].lapMs) {
+              fastestByCat[cat] = { lapMs: l.lapMs, lapFormatted: l.lapFormatted };
+            }
           });
           const stat = document.getElementById("bopDiscordStat");
           if (stat && data.parsedLapsCount > 0) {
             stat.textContent = `Sincronizado con #⏱️┃laps (${data.parsedLapsCount} vueltas activas, anónimo).`;
           }
-          document.querySelectorAll<HTMLElement>(".bop-card").forEach((card) => {
-            const cat = card.getAttribute("data-cat") || "";
-            const brand = card.getAttribute("data-brand") || "";
-            const hit = best[`${cat}::${brand}`];
-            const line = card.querySelector<HTMLElement>(".bop-lap-line");
-            if (hit && line) {
-              line.textContent = `#⏱️┃laps: ${hit.lapFormatted}${hit.variant ? ` (${hit.variant})` : ""}`;
-              line.style.color = "#34d399";
+          document.querySelectorAll<HTMLElement>(".bop-ref-badge").forEach((badge) => {
+            const cat = badge.getAttribute("data-ref-cat") || "";
+            const ref = fastestByCat[cat];
+            if (ref) {
+              badge.textContent = `Ref. ${cat}: ${ref.lapFormatted}`;
+              badge.style.color = "#34d399";
+              badge.style.borderColor = "rgba(16,185,129,0.45)";
+            }
+          });
+          document.querySelectorAll<HTMLElement>(".bop-row").forEach((row) => {
+            const cat = row.getAttribute("data-cat") || "";
+            const brand = row.getAttribute("data-brand") || "";
+            const hit = bestByCatBrand[`${cat}::${brand}`];
+            const ref = fastestByCat[cat];
+            const lapCell = row.querySelector<HTMLElement>(".bop-lap-cell");
+            const deltaCell = row.querySelector<HTMLElement>(".bop-delta-cell");
+            if (hit && lapCell) {
+              lapCell.textContent = `${hit.lapFormatted}${hit.variant ? ` (${hit.variant})` : ""}`;
+              lapCell.classList.add("is-live");
+              if (deltaCell && ref) {
+                const diffSec = (hit.lapMs - ref.lapMs) / 1000;
+                if (diffSec <= 0.0005) {
+                  deltaCell.textContent = "REF";
+                  deltaCell.classList.add("is-ref");
+                } else {
+                  deltaCell.textContent = `+${diffSec.toFixed(3)}s`;
+                  deltaCell.classList.add("is-gap");
+                }
+              }
             }
           });
         })
