@@ -49,10 +49,11 @@
 
 | Capa | Plataforma | Dominio | Función principal |
 |---|---|---|---|
-| **Web Estática Global** | GitHub Pages (Astro 7) | `muntru.me` | Portal principal, calendario **2027 Season 1** (69 series Road/Formula), Garage y documentación |
-| **Nodo Europeo Pro** | AWS Amplify (`eu-north-1`) | `eu.muntru.me` | Caché en borde (`customHttp.yml`), comparador profundo de setups, visor `/overlay` completo y JSONs estáticos (0 D1) |
+| **Web Estática Global** | GitHub Pages (Astro 7) | `muntru.me` | Portal principal, calendario **2027 Season 1**, `/bop/` multimarca (>3 marcas) y documentación |
+| **Nodo Europeo Pro** | AWS Amplify (`eu-north-1`) | `eu.muntru.me` | Caché en borde (`customHttp.yml`), respaldo estático (`.omega/.amplify/static/`), `/overlay` y JSONs estáticos (`0` D1) |
+| **Muntru Bot & Panel** | Cloudflare Workers + DO | `bot.muntru.me` | Slash commands, tablas BoP en Discord, radar agrupado, almacenamiento en DO JSON (`0` lecturas nuevas a D1) y `/panel` con Discord OAuth2 |
 | **App Nativa Windows** | Tauri v2 + Rust (`desktop/`) | `MMT Sync` | Overlays transparentes 60 Hz (`FILE_MAP_READ`), sincronización SHA-256 no destructiva de `.sto` y auto-captura IRSDK |
-| **Pipeline BoP Comunidad** | GitHub Actions (`0 */4 * * *`) | `/data/reddit-bop-2027s1.json` | Sincronización cada 4 h de análisis/consenso `r/iRacing` con caché local 4 h en navegador (0 consumo D1) |
+| **Pipeline BoP Comunidad** | GitHub Actions (`0 */4 * * *`) | `/data/reddit-bop-2027s1.json` | Sincronización cada 4 h de análisis/consenso `r/iRacing` con caché local 4 h en navegador (`0` consumo D1) |
 
 ## Instalación y Uso Rápido
 
@@ -78,6 +79,17 @@ npm run tauri dev  # Ventana nativa Windows
 | `P` / `R` | Alterna vista **Pista** / **Replay** en el simulador de escena |
 | `mmt-sync://overlay` | Puente nativo desde `eu.muntru.me/overlay/` hacia la ventana transparente de `MMT Sync` |
 | `Modo Rendimiento` | Desactiva blur y reduce refresco visual a 25 Hz manteniendo telemetría IRSDK a 60 Hz |
+
+## Ahorro de Cuotas, Ventana Activa y Canales Discord
+
+- **Cero lecturas nuevas a Cloudflare D1:** La web, `/bop/`, el calendario y `Muntru Bot` operan sobre JSON estático, respaldo en `.omega/.amplify/static/` y estado interno en Durable Objects.
+- **Ventana activa (`09:00–23:00 Europe/Madrid`):** El automatismo del bot (radar agrupado y vigilancia de `#⏱️┃laps`) trabaja de `09:00` a `23:00` y entra en modo dormido de `23:00` a `09:00` para ahorrar cuota de Durable Objects; los *slash commands* (`/bop-laps` con autocompletado) y `bot.muntru.me/panel` responden bajo demanda en cualquier horario.
+- **BoP multimarca (>3 fabricantes):** `muntru.me/bop/` y `/bop-laps` muestran únicamente categorías *road* multimarca (`GT3`, `GTP`, `GT4`, `TCR`), ordenadas alfabéticamente (`A–Z`) con logos, colores `#E1251B` (GT Sprint solo GT3) y `#0057B8` (IMSA), sin nombres de pilotos.
+- **Visibilidad y orden de canales:**
+  - `#⏱️┃laps`: público, recepción de Team Records de Garage 61.
+  - `#📊┃bop-laps`: tablas BoP ordenadas `A–Z` (actualización máx. 1 vez/día solo ante récords nuevos).
+  - `#📡┃live-timing`, `#🔧┃setups`, `#race-forum` (radar agrupado con *previews* activos) y `#🛠️┃bot-log` (interno).
+  - Los canales de `AUTOMATED`, `RACES`, `SETUPS`, `RACE FORUM` y `COMMUNITY` nunca se privatizan automáticamente y `#general` se mantiene libre de avisos del bot.
 
 ## Política de Protección de Setups (`.sto`)
 
@@ -106,7 +118,7 @@ Tomadas en [muntru.me](https://muntru.me).
 - **Garage & Setup Builder (`/garage/`, `/setup-builder/`):** Catálogo completo de archivos `.sto` por coche, circuito y temporada con diagnóstico interactivo de subviraje/sobreviraje.
 - **Simulador Web de Overlays (`/overlay/`):** Previsualización interactiva en el navegador de los 9 widgets del HUD (Standings, Relative, Mapa Catmull-Rom, Pedales, Radar 360°, Fuel Calculator, Neumáticos, Delta y Spotter).
 - **Muntrume AI (`/ai/` · [ai.muntru.me](https://ai.muntru.me/)):** Estudio de IA 100 % Open Source (MIT) con motores **Muntrume 1.0 Lite, Pro y Ultra Max**, comandos rápidos (`/setup`, `/strategy`, `/code`, `/slides`, `/doc`, `/mermaid`), visión por imagen, exportación de conversaciones `.md` y *Artifacts Studio* en pantalla dividida (HTML, SVG, Mermaid, Slides 16:9, CSV, Word `.doc` y PDF) con publicación permanente en `ai.muntru.me/a/<slug>`.
-- **Calendario 2026 S4 & Store Planner (`/calendar/`):** Planificador de las 12 semanas oficiales de iRacing con calculadora de Participation Credits y descuentos por volumen.
+- **Calendario 2027 Season 1 & Store Planner (`/calendar/`):** Planificador de las 12 semanas oficiales de iRacing (solo *road*/*formula*, sin *fixed*, sin regionales y sin óvalos) con calculadora de Participation Credits y descuentos por volumen.
 - **Pilotos, Noticias, Paddock y Wallpapers 4K (`/pilotos/`, `/noticias/`, `/paddock/`, `/wallpapers/`):** Plantilla oficial con telemetría de Garage 61, sala de prensa y packs de fondos 16:9 / 9:16 con sincronizador multi-monitor `0 ms`.
 
 ## Documentación Interna y Descubrimiento IA
@@ -133,16 +145,18 @@ Tomadas en [muntru.me](https://muntru.me).
 ## Estructura del Repositorio
 
 ```
-src/pages/            landing, app, overlay, garage, setup-builder, ai, calendar, pilotos, paddock, wallpapers, noticias
+src/pages/            landing, app, overlay, garage, setups, bop, ai, calendar, pilotos, paddock, wallpapers, noticias
 src/components/       navegación, fichas de piloto, chatbot IA, calculadora de combustible y modales
 src/layouts/          documento base, JSON-LD SEO, temas claro/oscuro y barra de progreso
 src/lib/              catálogo del garage, pilotos, telemetría y utilidades
 public/assets/        CSS (racing.css, mobile.css), motor de animaciones (motion.js), i18n y catálogo
+workers/muntru-bot/   worker de Muntru Bot, Durable Object, radar, OAuth2 Discord y panel bot.muntru.me
 desktop/              cliente nativo MMT Sync para Windows (Tauri v2 + Rust + TypeScript)
   ├── core/           crate Rust mmt-sync-core (hashing SHA-256, rutas seguras, parser .ibt, combustible)
   ├── src-tauri/      binario Rust Tauri v2 (iRSDK 60Hz, puente local 127.0.0.1:38421, bandeja, Credential Manager)
   └── src/            interfaz del Centro de Mando MMT, HUD Studio y analizador de sesiones
-scripts/              generación de sitemap, sincronización de calendarios y optimización del build
+scripts/              generación de sitemap, sincronización de calendarios/setups y optimización del build
+.omega/.amplify/      respaldo estático y configuración para despliegue en Amplify (0 lecturas nuevas a D1)
 docs/                 documentación técnica, contratos de API y capturas
 .github/workflows/    CI/CD de la web estática y compilación de instaladores Windows (.exe / .msi)
 ```

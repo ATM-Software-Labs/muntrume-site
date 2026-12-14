@@ -40,10 +40,25 @@ table,
   border-radius: 10px;
 }
 
+.r-card,
+.mmt-card {
+  transition: border-color 180ms cubic-bezier(.22, 1, .36, 1), transform 180ms cubic-bezier(.22, 1, .36, 1), box-shadow 180ms cubic-bezier(.22, 1, .36, 1);
+}
+
 .r-card:hover,
 .mmt-card:hover {
   border-color: var(--mmt-border-strong);
-  transition: border-color 120ms ease;
+  transform: translateY(-2px);
+}
+
+.ov-pill,
+.mmt-pill {
+  transition: border-color 150ms cubic-bezier(.22, 1, .36, 1), background-color 150ms cubic-bezier(.22, 1, .36, 1), transform 150ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.ov-pill:active,
+.mmt-pill:active {
+  transform: scale(.97);
 }
 
 /* Pill status indicators (node, sync, latency) */
@@ -69,10 +84,37 @@ table,
   color: #03150e;
   border: 1px solid var(--mmt-green-bright);
   font-weight: 700;
-  transition: filter 120ms ease, transform 120ms ease;
+  transition: filter 150ms cubic-bezier(.22, 1, .36, 1), transform 150ms cubic-bezier(.22, 1, .36, 1), box-shadow 150ms cubic-bezier(.22, 1, .36, 1);
 }
 
 .r-btn--primary:hover {
   filter: brightness(1.08);
   transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(0, 214, 143, 0.18);
+}
+
+.r-btn--primary:active,
+.r-btn--ghost:active {
+  transform: scale(.98);
+}
+
+.r-btn--ghost {
+  transition: border-color 150ms cubic-bezier(.22, 1, .36, 1), background-color 150ms cubic-bezier(.22, 1, .36, 1), transform 150ms cubic-bezier(.22, 1, .36, 1);
+}
+
+:is(a, button, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--mmt-green-bright);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .r-card,
+  .mmt-card,
+  .ov-pill,
+  .mmt-pill,
+  .r-btn--primary,
+  .r-btn--ghost {
+    transition: none !important;
+    transform: none !important;
+  }
 }
