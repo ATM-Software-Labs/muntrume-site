@@ -24,12 +24,89 @@ export interface BopTrackOption {
 }
 
 const PROTO_IN_GT3_RE = /\b(valkyrie|lmh|499p|963|v-series|hybrid|arx)\b/i;
+const NON_BOP_LAYOUT_RE =
+  /\((?:[^)]*\b(?:bugatti|cup|short|oval|club|national|legends|infield|rallycross|school|classic\s*boot)\b[^)]*)\)/i;
 const MAX_REALISTIC_DELTA_SEC = 8.0;
 
-export function normalizeTrackKey(track: string | undefined | null): string {
+/**
+ * Realistic lap-time bounds (in ms) for canonical road/endurance circuits in GT3.
+ * Used to reject impossible/mismatched layout times (e.g., 1:34.993 Bugatti inside Le Mans 24h
+ * or 1:05.541 Cup inside Watkins Glen Boot).
+ */
+const GT3_TRACK_BOUNDS_MS: Array<{ re: RegExp; minMs: number; maxMs: number }> = [
+  { re: /24 heures du mans|le mans/i, minMs: 215_000, maxMs: 270_000 },
+  { re: /nordschleife|24h/i, minMs: 360_000, maxMs: 540_000 },
+  { re: /monza/i, minMs: 100_000, maxMs: 120_000 },
+  { re: /watkins glen/i, minMs: 98_000, maxMs: 120_000 },
+  { re: /suzuka/i, minMs: 112_000, maxMs: 135_000 },
+  { re: /paul ricard/i, minMs: 115_000, maxMs: 142_000 },
+  { re: /road atlanta/i, minMs: 74_000, maxMs: 92_000 },
+  { re: /road america/i, minMs: 118_000, maxMs: 145_000 },
+  { re: /spa-?francorchamps/i, minMs: 128_000, maxMs: 155_000 },
+  { re: /sebring/i, minMs: 112_000, maxMs: 138_000 },
+  { re: /daytona/i, minMs: 98_000, maxMs: 122_000 },
+  { re: /imola|enzo e dino ferrari/i, minMs: 96_000, maxMs: 118_000 },
+  { re: /barcelona/i, minMs: 98_000, maxMs: 120_000 },
+  { re: /silverstone/i, minMs: 112_000, maxMs: 138_000 },
+  { re: /fuji/i, minMs: 94_000, maxMs: 116_000 },
+  { re: /mugello/i, minMs: 102_000, maxMs: 124_000 },
+  { re: /red bull ring/i, minMs: 84_000, maxMs: 105_000 },
+  { re: /virginia international/i, minMs: 102_000, maxMs: 195_000 },
+];
+
+const CATEGORY_PACE_SCALE: Record<string, { minFactor: number; maxFactor: number }> = {
+  GTP: { minFactor: 0.84, maxFactor: 0.98 },
+  GT3: { minFactor: 1.0, maxFactor: 1.0 },
+  GT4: { minFactor: 1.04, maxFactor: 1.25 },
+  TCR: { minFactor: 1.06, maxFactor: 1.3 },
+};
+
+export function isDisallowedBopLayout(track: string | undefined | null): boolean {
+  return NON_BOP_LAYOUT_RE.test(String(track || ""));
+}
+
+export function isRealisticLapForTrack(
+  category: string,
+  track: string | undefined | null,
+  lapMs: number,
+): boolean {
+  if (!Number.isFinite(lapMs) || lapMs < 45_000 || lapMs > 600_000) return false;
+  const rawTrack = String(track || "").trim();
+  if (!rawTrack || isDisallowedBopLayout(rawTrack)) return false;
+
+  const scale = CATEGORY_PACE_SCALE[category] || CATEGORY_PACE_SCALE.GT3;
+  for (const b of GT3_TRACK_BOUNDS_MS) {
+    if (b.re.test(rawTrack)) {
+      const minAllowed = Math.round(b.minMs * scale.minFactor);
+      const maxAllowed = Math.round(b.maxMs * scale.maxFactor);
+      return lapMs >= minAllowed && lapMs <= maxAllowed;
+    }
+  }
+  return true;
+}
+
+function extractLayoutTag(track: string): string {
+  const m = String(track || "").match(/\(([^)]+)\)/);
+  return m
+    ? m[1]
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim()
+    : "";
+}
+
+function stripLayoutTag(track: string): string {
   return String(track || "")
     .toLowerCase()
     .replace(/\(.*?\)/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+/** Preserves layout tokens so different layouts (e.g. Le Mans 24h vs Bugatti) never merge. */
+export function normalizeTrackKey(track: string | undefined | null): string {
+  return String(track || "")
+    .toLowerCase()
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
 }
@@ -40,13 +117,12 @@ export function formatTrackDisplay(track: string | undefined | null): string {
   return clean
     .split(/\s+/)
     .map((w) => {
-      if (/^\(.*\)$/.test(w)) {
-        const inner = w.slice(1, -1);
-        return `(${inner.charAt(0).toUpperCase()}${inner.slice(1).toLowerCase()})`;
-      }
-      if (/^(gp|gt|f1|vir|ctmp|nec|imsa)$/i.test(w)) return w.toUpperCase();
-      if (/^(de|del|des|du|la|le|les|di|of|and)$/i.test(w)) return w.toLowerCase();
-      return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+      const m = w.match(/^(\(?)(.+?)(\)?)$/);
+      if (!m) return w;
+      const [, pre, core, post] = m;
+      if (/^(gp|gt|f1|vir|ctmp|nec|imsa)$/i.test(core)) return `${pre}${core.toUpperCase()}${post}`;
+      if (!pre && /^(de|del|des|du|la|le|les|di|of|and)$/i.test(core)) return `${core.toLowerCase()}${post}`;
+      return `${pre}${core.charAt(0).toUpperCase()}${core.slice(1).toLowerCase()}${post}`;
     })
     .join(" ");
 }
@@ -58,10 +134,20 @@ export function extractLapTrack(lap: BopLapRecord): string {
 }
 
 export function trackMatches(lapTrack: string, targetTrack: string): boolean {
-  const lt = normalizeTrackKey(lapTrack);
-  const tt = normalizeTrackKey(targetTrack);
-  if (!lt || !tt) return false;
-  return lt === tt || lt.includes(tt) || tt.includes(lt);
+  if (isDisallowedBopLayout(lapTrack)) return false;
+  const fullLap = normalizeTrackKey(lapTrack);
+  const fullTarget = normalizeTrackKey(targetTrack);
+  if (!fullLap || !fullTarget) return false;
+  if (fullLap === fullTarget) return true;
+
+  const lapLayout = extractLayoutTag(lapTrack);
+  const targetLayout = extractLayoutTag(targetTrack);
+  if (lapLayout && targetLayout && lapLayout !== targetLayout) return false;
+
+  const baseLap = stripLayoutTag(lapTrack);
+  const baseTarget = stripLayoutTag(targetTrack);
+  if (!baseLap || !baseTarget) return false;
+  return baseLap === baseTarget || baseLap.includes(baseTarget) || baseTarget.includes(baseLap);
 }
 
 function normalizeLapCategory(l: BopLapRecord): string | null {
@@ -86,8 +172,8 @@ export function getAvailableTracksByCategory(
   for (const l of Array.isArray(laps) ? laps : []) {
     const cat = normalizeLapCategory(l);
     const ms = Number(l.lapMs);
-    if (!cat || !l.brand || !Number.isFinite(ms) || ms <= 0) continue;
     const rawTrack = extractLapTrack(l);
+    if (!cat || !l.brand || !isRealisticLapForTrack(cat, rawTrack, ms)) continue;
     const tKey = normalizeTrackKey(rawTrack);
     if (!tKey) continue;
     if (!map[cat]) map[cat] = new Map();
@@ -105,8 +191,8 @@ export function getAvailableTracksByCategory(
       brandCount: info.brands.size,
     }));
     list.sort((a, b) => {
-      const aPref = pref && trackMatches(a.key, pref) ? 1 : 0;
-      const bPref = pref && trackMatches(b.key, pref) ? 1 : 0;
+      const aPref = pref && trackMatches(a.label, pref) ? 1 : 0;
+      const bPref = pref && trackMatches(b.label, pref) ? 1 : 0;
       if (aPref !== bPref) return bPref - aPref;
       if (a.brandCount !== b.brandCount) return b.brandCount - a.brandCount;
       return a.label.localeCompare(b.label, "es");
@@ -132,9 +218,10 @@ export function selectBestLapsByCategoryBrand(
   for (const l of Array.isArray(laps) ? laps : []) {
     const cat = normalizeLapCategory(l);
     const ms = Number(l.lapMs);
-    if (!cat || !l.brand || !Number.isFinite(ms) || ms <= 0) continue;
+    const rawTrack = extractLapTrack(l);
+    if (!cat || !l.brand || !isRealisticLapForTrack(cat, rawTrack, ms)) continue;
     if (!byCat[cat]) byCat[cat] = [];
-    byCat[cat].push({ ...l, category: cat });
+    byCat[cat].push({ ...l, category: cat, track: rawTrack });
   }
 
   const tracksByCat = getAvailableTracksByCategory(laps, activeTracksByCat);
@@ -152,17 +239,17 @@ export function selectBestLapsByCategoryBrand(
     if (pool.length === 0) {
       const firstTrack = (tracksByCat[cat] || [])[0];
       if (firstTrack) {
-        pool = catLaps.filter((l) => trackMatches(extractLapTrack(l), firstTrack.key));
+        pool = catLaps.filter((l) => trackMatches(extractLapTrack(l), firstTrack.label));
         chosenLabel = firstTrack.label;
       }
     } else {
-      const matchedOpt = (tracksByCat[cat] || []).find((t) => trackMatches(t.key, requestedTrack));
+      const matchedOpt = (tracksByCat[cat] || []).find((t) => trackMatches(t.label, requestedTrack));
       if (matchedOpt) chosenLabel = matchedOpt.label;
     }
 
     if (chosenLabel) selectedTrackByCat[cat] = chosenLabel;
 
-    // Collect fastest lap per brand within this single track
+    // Collect fastest valid lap per brand within this single track & layout
     const perBrand: Record<string, BopBestLap> = {};
     for (const l of pool) {
       const ms = Number(l.lapMs);
@@ -178,15 +265,22 @@ export function selectBestLapsByCategoryBrand(
       }
     }
 
-    // Anomaly guard: discard laps with unrealistic deltas (> 8s from the fastest valid lap on the same track)
+    // Median-anchored outlier guard: prevents a single rogue/impossible lap from becoming REF and hiding real laps
     const brandEntries = Object.entries(perBrand);
     if (brandEntries.length > 0) {
       const sortedMs = brandEntries.map(([, v]) => v.lapMs).sort((a, b) => a - b);
-      const refMs = sortedMs[0];
-      for (const [brand, hit] of brandEntries) {
-        const diffSec = (hit.lapMs - refMs) / 1000;
-        if (diffSec <= MAX_REALISTIC_DELTA_SEC) {
-          bestByCatBrand[`${cat}::${brand}`] = hit;
+      const anchorMs =
+        sortedMs.length >= 3 ? sortedMs[Math.floor(sortedMs.length / 2)] : sortedMs[0];
+      const coherent = brandEntries.filter(([, hit]) => {
+        const diffFromAnchor = Math.abs(hit.lapMs - anchorMs) / 1000;
+        return diffFromAnchor <= MAX_REALISTIC_DELTA_SEC;
+      });
+      if (coherent.length > 0) {
+        const refMs = Math.min(...coherent.map(([, v]) => v.lapMs));
+        for (const [brand, hit] of coherent) {
+          if ((hit.lapMs - refMs) / 1000 <= MAX_REALISTIC_DELTA_SEC) {
+            bestByCatBrand[`${cat}::${brand}`] = hit;
+          }
         }
       }
     }
@@ -194,13 +288,14 @@ export function selectBestLapsByCategoryBrand(
 
   if (fallbackBestMap && typeof fallbackBestMap === "object") {
     for (const [key, hit] of Object.entries(fallbackBestMap)) {
-      if (!hit || !Number.isFinite(Number(hit.lapMs))) continue;
+      const ms = Number(hit?.lapMs);
       const cat = key.split("::")[0] || "GT3";
+      if (!hit || !hit.track || !isRealisticLapForTrack(cat, hit.track, ms)) continue;
       const targetTrack = selectedTrackByCat[cat] || activeTracksByCat[cat] || "";
-      if (!hit.track || (targetTrack && !trackMatches(hit.track, targetTrack))) continue;
-      if (!bestByCatBrand[key] || Number(hit.lapMs) < bestByCatBrand[key].lapMs) {
+      if (targetTrack && !trackMatches(hit.track, targetTrack)) continue;
+      if (!bestByCatBrand[key] || ms < bestByCatBrand[key].lapMs) {
         bestByCatBrand[key] = {
-          lapMs: Number(hit.lapMs),
+          lapMs: ms,
           lapFormatted: String(hit.lapFormatted || ""),
           variant: hit.variant ? String(hit.variant) : "",
           track: formatTrackDisplay(hit.track),

@@ -151,20 +151,25 @@ export default {
       const normTrackKey = (t) =>
         String(t || "")
           .toLowerCase()
-          .replace(/\(.*?\)/g, "")
           .replace(/[^a-z0-9]+/g, " ")
           .trim();
+      const nonBopLayoutRe = /\((?:[^)]*\b(?:bugatti|cup|short|oval|club|national|legends|infield|rallycross|school)\b[^)]*)\)/i;
       const rawLaps = Array.isArray(cache?.parsedLaps) ? cache.parsedLaps : [];
       const laps = [];
       for (const l of rawLaps) {
-        const cat = String(l.category || "GT3");
+        let cat = String(l.category || "GT3");
         const raw = `${l.model || ""} ${l.rawLower || ""}`;
-        if (cat === "GT3" && /\b(valkyrie|lmh|499p|963|v-series|hybrid|arx)\b/i.test(raw)) continue;
+        if (cat === "GT3" && /\b(valkyrie|lmh|499p|963|v-series|hybrid|arx)\b/i.test(raw)) {
+          if (/\b(valkyrie|amr[-\s]*lmh)\b/i.test(raw)) cat = "GTP";
+          else continue;
+        }
+        const track = extractTrack(l);
+        if (nonBopLayoutRe.test(track)) continue;
         laps.push({
           category: cat,
           brand: l.brand,
           model: l.model,
-          track: extractTrack(l),
+          track,
           lapMs: l.lapMs,
           lapFormatted: l.lapFormatted,
           variant: l.variant || "",

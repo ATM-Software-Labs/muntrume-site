@@ -4,7 +4,7 @@
     "source":  "https://bot.muntru.me/api/bop/public",
     "updatedAt":  "2026-12-14T20:36:28.663Z",
     "guildCount":  1,
-    "parsedLapsCount":  70,
+    "parsedLapsCount":  67,
     "laps":  [
                  {
                      "category":  "GT3",
@@ -437,26 +437,6 @@
                      "timestampMs":  1796821205604
                  },
                  {
-                     "category":  "GT3",
-                     "brand":  "Chevrolet",
-                     "model":  "Chevrolet Corvette Z06 GT3.R",
-                     "track":  "circuit des 24 heures du mans (bugatti circuit)",
-                     "lapMs":  94993,
-                     "lapFormatted":  "1:34.993",
-                     "variant":  "_R",
-                     "timestampMs":  1796771005783
-                 },
-                 {
-                     "category":  "GT3",
-                     "brand":  "Chevrolet",
-                     "model":  "Chevrolet Corvette Z06 GT3.R",
-                     "track":  "circuit des 24 heures du mans (bugatti circuit)",
-                     "lapMs":  96329,
-                     "lapFormatted":  "1:36.329",
-                     "variant":  "_R",
-                     "timestampMs":  1796766273206
-                 },
-                 {
                      "category":  "Formula",
                      "brand":  "Dallara",
                      "model":  "Super Formula / F3",
@@ -465,16 +445,6 @@
                      "lapFormatted":  "1:58.883",
                      "variant":  "",
                      "timestampMs":  1796727033330
-                 },
-                 {
-                     "category":  "GT3",
-                     "brand":  "Chevrolet",
-                     "model":  "Chevrolet Corvette Z06 GT3.R",
-                     "track":  "watkins glen international (cup)",
-                     "lapMs":  65541,
-                     "lapFormatted":  "1:05.541",
-                     "variant":  "",
-                     "timestampMs":  1796708159268
                  },
                  {
                      "category":  "GT3",
