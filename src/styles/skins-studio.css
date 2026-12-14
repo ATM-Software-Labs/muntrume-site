@@ -2163,3 +2163,52 @@ html.light .sk-root #skSessionUserPill {
   background: rgba(5, 150, 105, 0.12) !important;
   border-color: rgba(5, 150, 105, 0.35) !important;
 }
+
+/* d3motion-pro light polish & responsive touch ergonomics for skins.muntru.me */
+.sk-root .sk-status-pill,
+.sk-root .sk-spec-chip,
+.sk-root [data-telemetry] {
+  font-variant-numeric: tabular-nums;
+}
+
+.sk-root :is(button, a, input, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--sk-accent, #00e699);
+  outline-offset: 2px;
+}
+
+.sk-root .sk-pattern-card,
+.sk-root .sk-pal-chip,
+.sk-root .sk-decal-btn,
+.sk-root .sk-layer-item,
+.sk-root .sk-btn {
+  transition: border-color 160ms cubic-bezier(.22, 1, .36, 1), background-color 160ms cubic-bezier(.22, 1, .36, 1), transform 160ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.sk-root .sk-pattern-card:active,
+.sk-root .sk-decal-btn:active,
+.sk-root .sk-btn:active {
+  transform: scale(.98);
+}
+
+@media (max-width: 640px) {
+  .sk-root .sk-topbar { flex-wrap: wrap; }
+  .sk-root .sk-top-actions { width: 100%; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .sk-root .sk-top-actions::-webkit-scrollbar { display: none; }
+}
+
+@media (pointer: coarse) {
+  .sk-root .sk-btn,
+  .sk-root .sk-decal-btn,
+  .sk-root .sk-pal-chip { min-height: 40px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-root .sk-pattern-card,
+  .sk-root .sk-pal-chip,
+  .sk-root .sk-decal-btn,
+  .sk-root .sk-layer-item,
+  .sk-root .sk-btn {
+    transition: none !important;
+    transform: none !important;
+  }
+}

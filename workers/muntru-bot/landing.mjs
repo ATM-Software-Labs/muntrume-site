@@ -791,6 +791,10 @@ export function renderBotPanelHtml({
       .kpi-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
       .fld-grid { grid-template-columns:1fr; }
     }
+    @media (max-width:520px) {
+      .guild-pick, .guild-select { width:100%; max-width:100%; }
+      .kpi-row { grid-template-columns:1fr; }
+    }
     @media (prefers-reduced-motion: reduce) {
       .btn, .panel-card, .cnav-btn { transition:none !important; transform:none !important; }
     }
