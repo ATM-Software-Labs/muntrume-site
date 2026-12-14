@@ -38,31 +38,43 @@ function fnv1a(str) {
   return (h >>> 0).toString(16).padStart(8, "0");
 }
 
+const PROTECTED_PUBLIC_RE = /\b(automated|races?|setups?|race[\s-]*forum|community|comunidad|bop[-_]?laps?|live[-_]?timing|general|bienvenida|welcome|reglas|rules|anuncios|announcements|liver|skin|help|soporte|calendar|telemetr|clips|off[-_\s]*topic)\b/i;
+const CONFIDENTIAL_STAFF_RE = /\b(bot[-_\s]*log|staff|admin|mod(?:erator)?|confidencial|confidential|privad[oa]?|private|intern[oa]?|internal|developments|archive[-_])\b/i;
+
 /**
- * Classifies a guild channel/category into one of the 5 progressive access tiers.
+ * Classifies a guild channel/category into progressive access tiers.
+ * Strictly NEVER locks AUTOMATED, RACES, SETUPS, RACE FORUM, or COMMUNITY to private:
+ * only explicitly confidential/internal channels (`#bot-log`, staff/private) are restricted.
  */
-export function classifyChannelTier(ch) {
+export function classifyChannelTier(ch, parentCategoryName = "") {
   const id = String(ch?.id || "");
   const name = String(ch?.name || "").toLowerCase();
+  const parentName = String(parentCategoryName || "").toLowerCase();
+  const combined = `${name} ${parentName}`.trim();
 
-  // #laps (1302272941643272243) & #bop-laps are ALWAYS public (Garage 61 lap times & BoP tables are public)
-  if (id === "1302272941643272243" || /\bbop[-_]?laps?\b/i.test(name) || /(?:^|┃|\s)laps?$/i.test(name)) {
-    return "public";
-  }
-  if (id === "1581462727489232987" || /\b(bot-log|staff|admin|mod|developments|archive-)\b/i.test(name)) {
+  // 1) Strictly confidential/internal channels & categories only
+  if (id === "1581462727489232987" || CONFIDENTIAL_STAFF_RE.test(combined)) {
     return "staff";
   }
-  if (id === "1218987338600939590" || /\b(setup|setups|garage|ingenier|engineering)\b/i.test(name)) {
-    return "setups";
-  }
-  if (id === "1374758830977712148" || /\b(endurance|stint|estrateg|strateg|pit\s*wall)\b/i.test(name)) {
-    return "endurance";
-  }
+  // 2) AUTOMATED (#laps, #bop-laps, #live-timing), RACES, SETUPS, RACE FORUM & COMMUNITY stay public/community
   if (
+    id === "1302272941643272243" ||
+    id === "1218987338600939590" ||
+    id === "1374758830977712148" ||
+    id === "1351882142078079017" ||
     id === "1310645684059504640" ||
     id === "1581462692743356499" ||
-    /\b(live[-_]?timing|telemetr|liver|skin|iracing|series|training\s*room|race\s*room|calendar|bop|support|soporte|help)\b/i.test(name)
+    id === "1188239583478022167" ||
+    PROTECTED_PUBLIC_RE.test(combined) ||
+    /(?:^|┃|\s)laps?$/i.test(name)
   ) {
+    return "public";
+  }
+  // 3) Private voice/strategy rooms explicitly marked pit wall / endurance-private
+  if (/\b(pit\s*wall|endurance\s*team|stints?\s*priv)\b/i.test(combined)) {
+    return "endurance";
+  }
+  if (/\b(training\s*room|race\s*room)\b/i.test(combined)) {
     return "iracing";
   }
   return "public";
@@ -241,8 +253,8 @@ export async function applyProgressiveAccess({ env = {}, api, store, dryRun = fa
       const payload = {
         name: "📡┃live-timing",
         type: 0,
-        topic: "Canal dedicado a Live Timing de Garage 61 (visible para rol iRacing y Endurance Team).",
-        permission_overwrites: mergeProgressiveOverwrites({ existingOverwrites: [], tier: "iracing", guildId, roles }),
+        topic: "Canal dedicado a Live Timing de Garage 61.",
+        permission_overwrites: mergeProgressiveOverwrites({ existingOverwrites: [], tier: "public", guildId, roles }),
       };
       if (parentCatId) payload.parent_id = parentCatId;
       const cr = await api("POST", `/guilds/${guildId}/channels`, payload);
@@ -288,15 +300,22 @@ export async function applyProgressiveAccess({ env = {}, api, store, dryRun = fa
   const failed = [];
   let lapsPublicStatus = 0;
 
+  const categoryById = new Map(
+    channels.filter((c) => Number(c.type) === 4).map((c) => [String(c.id), String(c.name || "")])
+  );
+
   for (const ch of channels) {
     // Only apply to text (0), voice (2), category (4), announcement (5), forum (15)
     if (![0, 2, 4, 5, 15].includes(Number(ch.type))) continue;
-    const tier = classifyChannelTier(ch);
+    const parentName = ch.parent_id ? (categoryById.get(String(ch.parent_id)) || "") : "";
+    const tier = classifyChannelTier(ch, parentName);
     summary[tier].push(String(ch.name || ch.id));
 
-    const isLapsCh = String(ch.id) === "1302272941643272243" || /\b(bop[-_]?laps?|laps?)\b/i.test(String(ch.name || ""));
-    // Keep other generic public channels untouched, but explicitly ensure #laps & #bop-laps stay public
-    if (tier === "public" && !isLapsCh) continue;
+    const isLapsCh = String(ch.id) === "1302272941643272243" || /\b(bop[-_]?laps?|live[-_]?timing|laps?)\b/i.test(String(ch.name || ""));
+    const everyoneOw = (ch.permission_overwrites || []).find((ow) => String(ow?.id || "") === guildId);
+    const hasEveryoneDeny = Boolean(everyoneOw && (BigInt(everyoneOw.deny || 0) & VIEW_CHANNEL) !== 0n);
+    // Keep untouched public channels as-is, but ALWAYS unlock if @everyone was previously denied VIEW_CHANNEL (e.g. AUTOMATED, RACES, SETUPS, RACE FORUM, COMMUNITY)
+    if (tier === "public" && !isLapsCh && !hasEveryoneDeny) continue;
 
     const merged = mergeProgressiveOverwrites({
       existingOverwrites: ch.permission_overwrites || [],

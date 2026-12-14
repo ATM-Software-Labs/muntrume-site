@@ -8,15 +8,19 @@ import {
   CORE_ROLE_IDS,
 } from "../../workers/muntru-bot/progressive-access.mjs";
 
-test("progressive-access: classifies channels into 5 tiers and keeps #laps permanently public", () => {
-  assert.equal(classifyChannelTier({ id: "1188239583478022167", name: "general" }), "public");
-  assert.equal(classifyChannelTier({ id: "1302272941643272243", name: "⏱️┃laps" }), "public");
-  assert.equal(classifyChannelTier({ id: "999000111222333444", name: "📊┃bop-laps" }), "public");
-  assert.equal(classifyChannelTier({ id: "999000111222333445", name: "📡┃live-timing" }), "iracing");
-  assert.equal(classifyChannelTier({ id: "1310645684059504640", name: "liveries" }), "iracing");
-  assert.equal(classifyChannelTier({ id: "1374758830977712148", name: "endurance-races" }), "endurance");
-  assert.equal(classifyChannelTier({ id: "1218987338600939590", name: "setups" }), "setups");
+test("progressive-access: keeps AUTOMATED, RACES, SETUPS, RACE FORUM & COMMUNITY public and restricts only confidential/staff", () => {
+  assert.equal(classifyChannelTier({ id: "1188239583478022167", name: "general" }, "COMMUNITY"), "public");
+  assert.equal(classifyChannelTier({ id: "1302272941643272243", name: "⏱️┃laps" }, "AUTOMATED"), "public");
+  assert.equal(classifyChannelTier({ id: "999000111222333444", name: "📊┃bop-laps" }, "AUTOMATED"), "public");
+  assert.equal(classifyChannelTier({ id: "999000111222333445", name: "📡┃live-timing" }, "AUTOMATED"), "public");
+  assert.equal(classifyChannelTier({ id: "1310645684059504640", name: "liveries" }, "COMMUNITY"), "public");
+  assert.equal(classifyChannelTier({ id: "1374758830977712148", name: "race-strategies" }, "RACES"), "public");
+  assert.equal(classifyChannelTier({ id: "1218987338600939590", name: "setups" }, "SETUPS"), "public");
+  assert.equal(classifyChannelTier({ id: "1351882142078079017", name: "race-forum" }, "RACE FORUM"), "public");
+  assert.equal(classifyChannelTier({ id: "999000111222333446", name: "Training Room" }), "iracing");
+  assert.equal(classifyChannelTier({ id: "999000111222333447", name: "Pit Wall 1" }), "endurance");
   assert.equal(classifyChannelTier({ id: "1581462727489232987", name: "bot-log" }), "staff");
+  assert.equal(classifyChannelTier({ id: "999000111222333448", name: "interno-equipo" }, "CONFIDENCIAL"), "staff");
 
   const lapsMerged = mergeProgressiveOverwrites({
     existingOverwrites: [{ id: "1188239582865661992", type: 0, allow: "0", deny: "1024" }],
