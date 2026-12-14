@@ -2,6 +2,15 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { verifySignature } from "../../workers/muntru-bot/verify.mjs";
 import { renderBotLandingHtml, renderBotPanelHtml } from "../../workers/muntru-bot/landing.mjs";
+import {
+  signTokenPayload,
+  verifyTokenPayload,
+  getSessionSecret,
+  requirePanelAuth,
+  handleDiscordLogin,
+  handleLogout,
+  SESSION_COOKIE_NAME,
+} from "../../workers/muntru-bot/auth.mjs";
 
 const hex = (u8) => Array.from(new Uint8Array(u8), (b) => b.toString(16).padStart(2, "0")).join("");
 
@@ -18,18 +27,65 @@ test("muntru-bot worker: Ed25519 signature verification (valid, tampered, stale)
   assert.equal(await verifySignature(pub, null, ts, body), false);
 });
 
-test("muntru-bot landing & panel: renders Comenzar -> /panel with 0 secrets and 0 D1 reads", () => {
+test("muntru-bot landing & panel: renders Comenzar -> /panel, SEO tags, 0 secrets and 0 D1 reads", () => {
   const landing = renderBotLandingHtml({});
   assert.match(landing, /href="\/panel"/);
   assert.match(landing, /Comenzar/);
+  assert.match(landing, /property="og:title"/);
+  assert.match(landing, /name="twitter:card"/);
+  assert.match(landing, /rel="canonical"/);
   assert.match(landing, /0xE1251B/);
   assert.match(landing, /0x0057B8/);
   assert.doesNotMatch(landing, /\bhymo\b/i);
 
   const panel = renderBotPanelHtml({});
-  assert.match(panel, /Panel de gestión/);
-  assert.match(panel, /data-post="\/bop-laps"/);
-  assert.match(panel, /data-post="\/radar"/);
-  assert.match(panel, /sessionStorage/);
-  assert.doesNotMatch(panel, /DISCORD_BOT_TOKEN/);
+  assert.match(panel, /Panel de administración/);
+  assert.match(panel, /href="\/auth\/discord"/);
+  assert.match(panel, /href="\/auth\/logout"/);
+  assert.match(panel, /\/api\/panel\/radar-config/);
+  assert.match(panel, /\/api\/panel\/bop-sync/);
+  assert.doesNotMatch(panel, /DISCORD_BOT_TOKEN|DISCORD_CLIENT_SECRET/);
+});
+
+test("muntru-bot auth: enforces signed HttpOnly Discord OAuth2 session and rejects unauthenticated panel calls", async () => {
+  const env = {
+    DISCORD_CLIENT_ID: "1581452035994292278",
+    DISCORD_CLIENT_SECRET: "test_oauth_secret_only_in_test",
+    SESSION_SECRET: "test_session_secret_only_in_test",
+  };
+  // Unauthenticated request -> 401
+  const unauth = await requirePanelAuth(new Request("https://bot.muntru.me/api/panel/state"), env);
+  assert.equal(unauth.ok, false);
+  assert.equal(unauth.status, 401);
+
+  // Login redirect -> 302 to Discord OAuth2 with HttpOnly state cookie
+  const loginRes = await handleDiscordLogin(new Request("https://bot.muntru.me/auth/discord"), env);
+  assert.equal(loginRes.status, 302);
+  assert.match(loginRes.headers.get("Location") || "", /discord\.com\/oauth2\/authorize/);
+  assert.match(loginRes.headers.get("Set-Cookie") || "", /HttpOnly/i);
+  assert.match(loginRes.headers.get("Set-Cookie") || "", /SameSite=Lax/i);
+
+  // Signed admin session cookie -> authorized
+  const secret = getSessionSecret(env);
+  const tok = await signTokenPayload({ uid: "12345", username: "alberto", isAdmin: true, exp: Date.now() + 60_000 }, secret);
+  assert.equal((await verifyTokenPayload(tok, secret))?.uid, "12345");
+  const authed = await requirePanelAuth(
+    new Request("https://bot.muntru.me/api/panel/state", { headers: { Cookie: `${SESSION_COOKIE_NAME}=${encodeURIComponent(tok)}` } }),
+    env
+  );
+  assert.equal(authed.ok, true);
+  assert.equal(authed.mode, "session");
+
+  // Non-admin session cookie -> rejected
+  const nonAdminTok = await signTokenPayload({ uid: "99999", username: "guest", isAdmin: false, exp: Date.now() + 60_000 }, secret);
+  const denied = await requirePanelAuth(
+    new Request("https://bot.muntru.me/api/panel/state", { headers: { Cookie: `${SESSION_COOKIE_NAME}=${encodeURIComponent(nonAdminTok)}` } }),
+    env
+  );
+  assert.equal(denied.ok, false);
+
+  // Logout -> clears cookie
+  const logoutRes = handleLogout(new Request("https://bot.muntru.me/auth/logout"), env);
+  assert.equal(logoutRes.status, 302);
+  assert.match(logoutRes.headers.get("Set-Cookie") || "", /Max-Age=0/i);
 });

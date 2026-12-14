@@ -1,0 +1,313 @@
+/**
+ * Discord OAuth2 & signed HttpOnly session cookies for Muntru Bot panel (`0` D1 reads, `0` hardcoded secrets).
+ *
+ * Required env vars / Worker secrets for OAuth2 login:
+ * - DISCORD_CLIENT_ID (falls back to DISCORD_APPLICATION_ID)
+ * - DISCORD_CLIENT_SECRET (set via `wrangler secret put DISCORD_CLIENT_SECRET`)
+ * - DISCORD_REDIRECT_URI (defaults to `${BOT_PUBLIC_URL}/auth/discord/callback`)
+ * - SESSION_SECRET (set via `wrangler secret put SESSION_SECRET`)
+ * - DISCORD_OWNER_USER_ID / DISCORD_ADMIN_USER_IDS (optional comma-separated allowlist; otherwise checks guild owner / Staff role)
+ */
+
+import { safeEqual } from "../../scripts/discord-assistant.mjs";
+
+export const SESSION_COOKIE_NAME = "muntru_session";
+export const OAUTH_STATE_COOKIE = "muntru_oauth_state";
+const SESSION_TTL_SEC = 12 * 60 * 60; // 12 hours
+
+function b64UrlEncode(bytes) {
+  let bin = "";
+  const arr = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  for (let i = 0; i < arr.length; i++) bin += String.fromCharCode(arr[i]);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
+function b64UrlDecode(str) {
+  const pad = str.length % 4 ? "=".repeat(4 - (str.length % 4)) : "";
+  const b64 = String(str || "").replace(/-/g, "+").replace(/_/g, "/") + pad;
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+export function getSessionSecret(env = {}) {
+  const raw = String(env.SESSION_SECRET || env.DISCORD_CLIENT_SECRET || env.DISCORD_BOT_TOKEN || "").trim();
+  return raw ? `muntru-panel-v1:${raw}` : "";
+}
+
+async function importHmacKey(secret) {
+  return crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign", "verify"]
+  );
+}
+
+export async function signTokenPayload(payloadObj, secret) {
+  if (!secret) throw new Error("missing_session_secret");
+  const jsonBytes = new TextEncoder().encode(JSON.stringify(payloadObj));
+  const dataB64 = b64UrlEncode(jsonBytes);
+  const key = await importHmacKey(secret);
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(dataB64));
+  return `${dataB64}.${b64UrlEncode(sig)}`;
+}
+
+export async function verifyTokenPayload(token, secret) {
+  if (!token || !secret) return null;
+  const parts = String(token).split(".");
+  if (parts.length !== 2) return null;
+  const [dataB64, sigB64] = parts;
+  if (!dataB64 || !sigB64) return null;
+  try {
+    const key = await importHmacKey(secret);
+    const expectedSig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(dataB64));
+    const expectedB64 = b64UrlEncode(expectedSig);
+    if (!safeEqual(sigB64, expectedB64)) return null;
+    const obj = JSON.parse(new TextDecoder().decode(b64UrlDecode(dataB64)));
+    if (!obj || typeof obj !== "object") return null;
+    if (obj.exp && Date.now() > Number(obj.exp)) return null;
+    return obj;
+  } catch {
+    return null;
+  }
+}
+
+export function parseCookies(request) {
+  const out = {};
+  const raw = String(request?.headers?.get?.("Cookie") || "");
+  for (const part of raw.split(";")) {
+    const idx = part.indexOf("=");
+    if (idx <= 0) continue;
+    const k = part.slice(0, idx).trim();
+    const v = part.slice(idx + 1).trim();
+    if (k) out[k] = decodeURIComponent(v);
+  }
+  return out;
+}
+
+export function buildCookieHeader(name, value, { maxAge = SESSION_TTL_SEC, httpOnly = true } = {}) {
+  const parts = [
+    `${name}=${encodeURIComponent(value)}`,
+    "Path=/",
+    "Secure",
+    "SameSite=Lax",
+    `Max-Age=${Math.max(0, Math.floor(maxAge))}`,
+  ];
+  if (httpOnly) parts.push("HttpOnly");
+  return parts.join("; ");
+}
+
+export function getOAuthConfig(env = {}, requestUrl = "") {
+  const botOrigin = String(env.BOT_PUBLIC_URL || (requestUrl ? new URL(requestUrl).origin : "https://bot.muntru.me")).replace(/\/+$/, "");
+  const clientId = String(env.DISCORD_CLIENT_ID || env.DISCORD_APPLICATION_ID || "1581452035994292278").trim();
+  const clientSecret = String(env.DISCORD_CLIENT_SECRET || "").trim();
+  const redirectUri = String(env.DISCORD_REDIRECT_URI || `${botOrigin}/auth/discord/callback`).trim();
+  return { botOrigin, clientId, clientSecret, redirectUri, configured: Boolean(clientId && clientSecret) };
+}
+
+export async function isDiscordAdminUser(user, env = {}, fetchImpl = globalThis.fetch) {
+  const uid = String(user?.id || "").trim();
+  if (!uid) return false;
+
+  const allowRaw = `${env.DISCORD_OWNER_USER_ID || ""},${env.DISCORD_ADMIN_USER_IDS || ""}`;
+  const allowIds = allowRaw.split(/[\s,;]+/).map((s) => s.trim()).filter(Boolean);
+  if (allowIds.includes(uid)) return true;
+
+  // Check guild owner or Staff/Admin role in DISCORD_GUILD_ID using bot token
+  const guildId = String(env.DISCORD_GUILD_ID || "1188239582865661992").trim();
+  const botToken = String(env.DISCORD_BOT_TOKEN || "").trim();
+  if (!botToken || !guildId || typeof fetchImpl !== "function") return false;
+
+  try {
+    const [gRes, mRes, rRes] = await Promise.all([
+      fetchImpl(`https://discord.com/api/v10/guilds/${guildId}`, { headers: { Authorization: `Bot ${botToken}` } }),
+      fetchImpl(`https://discord.com/api/v10/guilds/${guildId}/members/${uid}`, { headers: { Authorization: `Bot ${botToken}` } }),
+      fetchImpl(`https://discord.com/api/v10/guilds/${guildId}/roles`, { headers: { Authorization: `Bot ${botToken}` } }),
+    ]);
+    if (gRes?.ok) {
+      const g = await gRes.json();
+      if (String(g?.owner_id || "") === uid) return true;
+    }
+    if (!mRes?.ok) return false;
+    const member = await mRes.json();
+    const memberRoles = new Set(Array.isArray(member?.roles) ? member.roles.map(String) : []);
+    if (!rRes?.ok) return false;
+    const roles = await rRes.json();
+    for (const role of Array.isArray(roles) ? roles : []) {
+      if (!memberRoles.has(String(role.id))) continue;
+      const perms = BigInt(role.permissions || 0);
+      const isAdminPerm = (perms & 8n) === 8n; // ADMINISTRATOR
+      const isStaffName = /\b(staff|admin|direcci[oó]n|owner)\b/i.test(String(role.name || ""));
+      if (isAdminPerm || isStaffName) return true;
+    }
+  } catch {
+    return false;
+  }
+  return false;
+}
+
+export async function getSessionFromRequest(request, env = {}) {
+  const secret = getSessionSecret(env);
+  if (!secret) return null;
+  const cookies = parseCookies(request);
+  const raw = cookies[SESSION_COOKIE_NAME];
+  if (!raw) return null;
+  const payload = await verifyTokenPayload(raw, secret);
+  if (!payload || !payload.uid || !payload.isAdmin) return null;
+  return payload;
+}
+
+/**
+ * Checks whether a request is authorized for panel reads/writes:
+ * either via signed Discord OAuth2 session cookie (`isAdmin: true`) or server Bearer/X-Bot-Secret.
+ */
+export async function requirePanelAuth(request, env = {}) {
+  const session = await getSessionFromRequest(request, env);
+  if (session) return { ok: true, mode: "session", session };
+
+  const expected = String(env.SEED_SECRET || env.DISCORD_BOT_TOKEN || "").trim();
+  if (expected) {
+    const auth = String(request.headers.get("Authorization") || "");
+    const bearer = auth.toLowerCase().startsWith("bearer ") ? auth.slice(7).trim() : "";
+    const header = String(request.headers.get("X-Bot-Secret") || "").trim();
+    const provided = bearer || header;
+    if (provided && safeEqual(provided, expected)) {
+      return { ok: true, mode: "secret", session: { uid: "admin-token", username: "Admin Token", isAdmin: true } };
+    }
+  }
+  return { ok: false, status: 401, error: "unauthorized" };
+}
+
+export async function handleDiscordLogin(request, env = {}) {
+  const cfg = getOAuthConfig(env, request.url);
+  if (!cfg.configured) {
+    return new Response(
+      JSON.stringify({
+        ok: false,
+        error: "discord_oauth_not_configured",
+        message: "Configura DISCORD_CLIENT_SECRET y SESSION_SECRET en Cloudflare Worker secrets para activar el login con Discord.",
+      }),
+      { status: 503, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } }
+    );
+  }
+  const secret = getSessionSecret(env);
+  const nonce = b64UrlEncode(crypto.getRandomValues(new Uint8Array(18)));
+  const stateToken = await signTokenPayload({ nonce, exp: Date.now() + 5 * 60_000 }, secret);
+  const authUrl = new URL("https://discord.com/oauth2/authorize");
+  authUrl.searchParams.set("client_id", cfg.clientId);
+  authUrl.searchParams.set("response_type", "code");
+  authUrl.searchParams.set("scope", "identify");
+  authUrl.searchParams.set("redirect_uri", cfg.redirectUri);
+  authUrl.searchParams.set("state", nonce);
+
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: authUrl.toString(),
+      "Set-Cookie": buildCookieHeader(OAUTH_STATE_COOKIE, stateToken, { maxAge: 300, httpOnly: true }),
+      "Cache-Control": "no-store",
+    },
+  });
+}
+
+export async function handleDiscordCallback(request, env = {}, fetchImpl = globalThis.fetch) {
+  const cfg = getOAuthConfig(env, request.url);
+  if (!cfg.configured) {
+    return new Response(JSON.stringify({ ok: false, error: "discord_oauth_not_configured" }), { status: 503, headers: { "Content-Type": "application/json" } });
+  }
+  const url = new URL(request.url);
+  const code = String(url.searchParams.get("code") || "").trim();
+  const state = String(url.searchParams.get("state") || "").trim();
+  const secret = getSessionSecret(env);
+  const cookies = parseCookies(request);
+  const statePayload = await verifyTokenPayload(cookies[OAUTH_STATE_COOKIE], secret);
+
+  if (!code || !state || !statePayload || !safeEqual(state, String(statePayload.nonce || ""))) {
+    return new Response("Invalid OAuth2 state", { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+
+  const tokenRes = await fetchImpl("https://discord.com/api/oauth2/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      client_id: cfg.clientId,
+      client_secret: cfg.clientSecret,
+      grant_type: "authorization_code",
+      code,
+      redirect_uri: cfg.redirectUri,
+    }).toString(),
+  });
+  if (!tokenRes?.ok) {
+    return new Response("Discord OAuth2 token exchange failed", { status: 401, headers: { "Cache-Control": "no-store" } });
+  }
+  const tokenData = await tokenRes.json();
+  const accessToken = String(tokenData?.access_token || "");
+  if (!accessToken) {
+    return new Response("Missing access_token", { status: 401, headers: { "Cache-Control": "no-store" } });
+  }
+
+  const meRes = await fetchImpl("https://discord.com/api/v10/users/@me", {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  if (!meRes?.ok) {
+    return new Response("Failed to fetch Discord user", { status: 401, headers: { "Cache-Control": "no-store" } });
+  }
+  const user = await meRes.json();
+  const isAdmin = await isDiscordAdminUser(user, env, fetchImpl);
+  if (!isAdmin) {
+    return new Response("403 Forbidden: tu cuenta de Discord no tiene permisos de administración en Muntrume Motorsport.", {
+      status: 403,
+      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+    });
+  }
+
+  const avatarUrl = user.avatar
+    ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=64`
+    : null;
+  const sessionToken = await signTokenPayload(
+    {
+      uid: String(user.id),
+      username: String(user.username || ""),
+      globalName: String(user.global_name || user.username || ""),
+      avatarUrl,
+      isAdmin: true,
+      exp: Date.now() + SESSION_TTL_SEC * 1000,
+    },
+    secret
+  );
+
+  const headers = new Headers({
+    Location: `${cfg.botOrigin}/panel`,
+    "Cache-Control": "no-store",
+  });
+  headers.append("Set-Cookie", buildCookieHeader(SESSION_COOKIE_NAME, sessionToken, { maxAge: SESSION_TTL_SEC, httpOnly: true }));
+  headers.append("Set-Cookie", buildCookieHeader(OAUTH_STATE_COOKIE, "", { maxAge: 0, httpOnly: true }));
+  return new Response(null, { status: 302, headers });
+}
+
+export function handleLogout(request, env = {}) {
+  const cfg = getOAuthConfig(env, request.url);
+  const accept = String(request.headers.get("Accept") || "");
+  const clearCookie = buildCookieHeader(SESSION_COOKIE_NAME, "", { maxAge: 0, httpOnly: true });
+  if (accept.includes("application/json")) {
+    return new Response(JSON.stringify({ ok: true, loggedOut: true }), {
+      status: 200,
+      headers: {
+        "Content-Type": "application/json; charset=utf-8",
+        "Set-Cookie": clearCookie,
+        "Cache-Control": "no-store",
+      },
+    });
+  }
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: `${cfg.botOrigin}/`,
+      "Set-Cookie": clearCookie,
+      "Cache-Control": "no-store",
+    },
+  });
+}

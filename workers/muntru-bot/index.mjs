@@ -14,6 +14,13 @@ import { verifySignature } from "./verify.mjs";
 import { handleAutosortInteraction } from "./commands.mjs";
 import { CODE_REV } from "./gateway.mjs";
 import { BOT_FAVICON_SVG, renderBotLandingHtml, renderBotPanelHtml } from "./landing.mjs";
+import {
+  handleDiscordLogin,
+  handleDiscordCallback,
+  handleLogout,
+  requirePanelAuth,
+  getOAuthConfig,
+} from "./auth.mjs";
 import { handleSemanaBriefingInteraction } from "./weekly-briefing.mjs";
 import weeklyBriefingData from "virtual:weekly-briefing-data";
 import { handleNovedadesSetupsInteraction } from "./setup-updates.mjs";
@@ -121,6 +128,40 @@ export default {
           },
         });
       }
+    }
+    if (url.pathname === "/auth/discord") {
+      return await handleDiscordLogin(request, env);
+    }
+    if (url.pathname === "/auth/discord/callback") {
+      return await handleDiscordCallback(request, env);
+    }
+    if (url.pathname === "/auth/logout") {
+      return handleLogout(request, env);
+    }
+    if (url.pathname === "/api/panel/session") {
+      const auth = await requirePanelAuth(request, env);
+      const oauthCfg = getOAuthConfig(env, request.url);
+      if (!auth.ok) return json({ ok: false, authenticated: false, oauthConfigured: oauthCfg.configured, error: auth.error }, auth.status);
+      return json({ ok: true, authenticated: true, oauthConfigured: oauthCfg.configured, mode: auth.mode, user: auth.session, d1Reads: 0 });
+    }
+    if (url.pathname.startsWith("/api/panel/")) {
+      const auth = await requirePanelAuth(request, env);
+      if (!auth.ok) return json({ ok: false, error: auth.error }, auth.status);
+      if (!env.GATEWAY) return json({ ok: false, error: "gateway_disabled" }, 503);
+      const stub = await configureGateway(env);
+      if (url.pathname === "/api/panel/state" && request.method === "GET") {
+        return json(await stub.getPanelState());
+      }
+      if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
+      let opts = {};
+      try { const txt = await request.text(); if (txt) opts = JSON.parse(txt); } catch {}
+      if (url.pathname === "/api/panel/radar-config") return json(await stub.setRadarConfig(opts));
+      if (url.pathname === "/api/panel/bop-sync") return json(await stub.syncBopLaps({ force: true, dryRun: Boolean(opts.dryRun) }));
+      if (url.pathname === "/api/panel/radar-run") return json(await stub.runRadar({ force: true, dryRun: Boolean(opts.dryRun) }));
+      if (url.pathname === "/api/panel/channels-repair") return json(await stub.applyProgressiveAccess({ dryRun: Boolean(opts.dryRun) }));
+      if (url.pathname === "/api/panel/wake") return json(await stub.wake());
+      if (url.pathname === "/api/panel/register-commands") return json(await stub.registerSlashCommands());
+      return json({ ok: false, error: "not_found" }, 404);
     }
     if (url.pathname === "/panel" || url.pathname === "/panel/") {
       return new Response(renderBotPanelHtml({ appId, origin, botUrl }), {

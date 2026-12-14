@@ -21,6 +21,7 @@ import weeklyBriefingData from "virtual:weekly-briefing-data";
 import { maybeNotifySetupsUpdate, handleNovedadesSetupsInteraction } from "./setup-updates.mjs";
 import setupsUpdatesSnapshot from "virtual:setups-updates-snapshot";
 import { runRadarCycle, handleRadarInteraction } from "./radar.mjs";
+import { buildRadarSourcesConfig } from "./radar-sources.mjs";
 import raceForumFeed from "virtual:race-forum-feed";
 import { runServerHealthAudit } from "./server-health.mjs";
 import { auditGuildRoles, consolidateGuildRoles } from "./roles-manager.mjs";
@@ -41,7 +42,7 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "45";
+export const CODE_REV = "46";
 
 export class GatewayBot extends DurableObject {
   constructor(ctx, env) {
@@ -267,15 +268,102 @@ export class GatewayBot extends DurableObject {
   }
   async runRadar(opts = {}) {
     const env = await this.mergedEnv();
+    const runtimeCfg = await this.ctx.storage.get("radar_runtime_config").catch(() => null);
     return runRadarCycle({
       env,
       api: (method, route, body) => this.api(method, route, body),
       store: { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) },
       fallbackFeed: raceForumFeed,
+      sourcesConfig: runtimeCfg || null,
       force: Boolean(opts.force),
       dryRun: Boolean(opts.dryRun),
       now: new Date(),
     });
+  }
+  async getPanelState() {
+    const env = await this.mergedEnv();
+    const runtimeCfg = await this.ctx.storage.get("radar_runtime_config").catch(() => null);
+    const effective = buildRadarSourcesConfig(env, runtimeCfg);
+    const bopCache = await this.ctx.storage.get("bop_laps_cache").catch(() => null);
+    const dedicated = await this.ctx.storage.get("dedicated_channels_map").catch(() => null);
+    const lastBoot = await this.ctx.storage.get("last_boot_verify").catch(() => null);
+    return {
+      ok: true,
+      d1Reads: 0,
+      codeRev: CODE_REV,
+      radarConfig: {
+        minBatch: Number(runtimeCfg?.minBatch || 2) || 2,
+        youtube: { enabled: effective.youtube.enabled, channelIds: effective.youtube.channelIds, playlistIds: effective.youtube.playlistIds },
+        reddit: { enabled: effective.reddit.enabled, subreddits: effective.reddit.subreddits },
+        x: { enabled: effective.x.enabled, handles: effective.x.handles, endpoint: effective.x.endpoint },
+      },
+      bopSummary: bopCache ? {
+        updatedAt: bopCache.updatedAt || null,
+        parsedLapsCount: bopCache.parsedLapsCount || 0,
+        emojiDiag: bopCache.emojiDiag || null,
+      } : null,
+      dedicatedChannels: dedicated || null,
+      lastBootVerify: lastBoot ? { at: lastBoot.at || null, progressiveAccess: lastBoot.progressiveAccess || null, bopLaps: lastBoot.bopLaps || null } : null,
+    };
+  }
+  async setRadarConfig(patch = {}) {
+    const env = await this.mergedEnv();
+    const prev = (await this.ctx.storage.get("radar_runtime_config").catch(() => null)) || {};
+    const split = (v) => Array.isArray(v)
+      ? v.map((x) => String(x || "").trim()).filter(Boolean)
+      : String(v || "").split(/[\s,;]+/).map((x) => x.trim()).filter(Boolean);
+    const next = {
+      minBatch: Math.max(1, Math.min(10, Number(patch.minBatch ?? prev.minBatch ?? 2) || 2)),
+      youtube: {
+        enabled: patch.youtube?.enabled !== undefined ? Boolean(patch.youtube.enabled) : (prev.youtube?.enabled ?? true),
+        channelIds: patch.youtube?.channelIds !== undefined ? split(patch.youtube.channelIds) : (prev.youtube?.channelIds || []),
+        playlistIds: patch.youtube?.playlistIds !== undefined ? split(patch.youtube.playlistIds) : (prev.youtube?.playlistIds || []),
+      },
+      reddit: {
+        enabled: patch.reddit?.enabled !== undefined ? Boolean(patch.reddit.enabled) : (prev.reddit?.enabled ?? true),
+        subreddits: patch.reddit?.subreddits !== undefined ? split(patch.reddit.subreddits) : (prev.reddit?.subreddits || ["iRacing"]),
+      },
+      x: {
+        enabled: patch.x?.enabled !== undefined ? Boolean(patch.x.enabled) : Boolean(prev.x?.enabled ?? false),
+        handles: patch.x?.handles !== undefined ? split(patch.x.handles) : (prev.x?.handles || []),
+        endpoint: patch.x?.endpoint !== undefined ? String(patch.x.endpoint || "").trim() : String(prev.x?.endpoint || ""),
+      },
+      updatedAt: new Date().toISOString(),
+    };
+    await this.ctx.storage.put("radar_runtime_config", next);
+    const effective = buildRadarSourcesConfig(env, next);
+    return {
+      ok: true,
+      d1Reads: 0,
+      saved: true,
+      radarConfig: {
+        minBatch: next.minBatch,
+        youtube: { enabled: effective.youtube.enabled, channelIds: effective.youtube.channelIds, playlistIds: effective.youtube.playlistIds },
+        reddit: { enabled: effective.reddit.enabled, subreddits: effective.reddit.subreddits },
+        x: { enabled: effective.x.enabled, handles: effective.x.handles, endpoint: effective.x.endpoint },
+      },
+    };
+  }
+  async registerSlashCommands() {
+    const env = await this.mergedEnv();
+    const appId = String(env.DISCORD_APPLICATION_ID || "1581452035994292278");
+    const guildId = String(env.DISCORD_GUILD_ID || "1188239582865661992");
+    const guildPayload = [...ONBOARDING_COMMANDS, ...AUTOSORT_COMMANDS];
+    const globalPayload = ONBOARDING_COMMANDS
+      .filter((c) => c.dm_permission === true || (Array.isArray(c.contexts) && c.contexts.includes(1)))
+      .map(({ dm_permission: _drop, ...rest }) => ({ ...rest, integration_types: [0, 1], contexts: [0, 1, 2] }));
+    const [gRes, glRes] = await Promise.all([
+      this.api("PUT", `/applications/${appId}/guilds/${guildId}/commands`, guildPayload),
+      this.api("PUT", `/applications/${appId}/commands`, globalPayload),
+    ]);
+    return {
+      ok: Boolean(gRes?.ok && glRes?.ok),
+      d1Reads: 0,
+      guildCount: guildPayload.length,
+      guildStatus: gRes?.status || 0,
+      globalCount: globalPayload.length,
+      globalStatus: glRes?.status || 0,
+    };
   }
   async runServerHealth(opts = {}) {
     const env = await this.mergedEnv();

@@ -21,11 +21,21 @@ export function renderBotLandingHtml({
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Muntru Bot · Asistente de Discord para Simracing | Muntrume Motorsport</title>
-  <meta name="description" content="Añade Muntru Bot (App ${appId}) a tu servidor de Discord: setups de la semana, radios reales, consultas en lenguaje natural, mensajes sin previews gigantes y 0 lecturas a D1." />
+  <meta name="description" content="Muntru Bot (App ${appId}): tablas BoP A–Z de 2027 Season 1 con logos de marca, #laps público, radar agrupado con previews y 0 lecturas nuevas a Cloudflare D1." />
+  <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#07090b" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="alternate icon" type="image/svg+xml" href="${faviconDataUri}" />
   <link rel="canonical" href="${bot}/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Muntrume Motorsport" />
+  <meta property="og:locale" content="es_ES" />
+  <meta property="og:title" content="Muntru Bot · Ingeniero de pista en Discord" />
+  <meta property="og:description" content="Tablas BoP A–Z con logos (GT Sprint e IMSA), #laps público, radar multi-fuente agrupado y panel protegido con Discord OAuth2." />
+  <meta property="og:url" content="${bot}/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Muntru Bot · Asistente de Discord para Simracing" />
+  <meta name="twitter:description" content="BoP A–Z 2027 S1, Garage 61 #laps público, radar agrupado sin spam y 0 lecturas a D1." />
   <style>
     :root {
       --bg: #07090b;
@@ -527,34 +537,41 @@ export function renderBotPanelHtml({
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Panel de gestión · Muntru Bot</title>
+  <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#07090b" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="alternate icon" type="image/svg+xml" href="${faviconDataUri}" />
   <style>
-    :root { --bg:#07090b; --bg2:#0d1216; --surface:#11181e; --line:rgba(255,255,255,.1); --ink:#f4f7f6; --muted:#9eb0aa; --accent:#00e5a0; --accent-ink:#04130d; --red:#E1251B; --blue:#0057B8; }
+    :root { --bg:#07090b; --bg2:#0d1216; --surface:#11181e; --line:rgba(255,255,255,.1); --ink:#f4f7f6; --muted:#9eb0aa; --accent:#00e5a0; --accent-ink:#04130d; --red:#E1251B; --blue:#0057B8; --dc:#5865F2; }
     *,*::before,*::after { box-sizing:border-box; }
     body { margin:0; min-height:100vh; background:var(--bg); color:var(--ink); font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; line-height:1.5; }
     .wrap { max-width:1080px; margin:0 auto; padding:0 20px; }
-    header { border-bottom:1px solid var(--line); background:rgba(7,9,11,.85); backdrop-filter:blur(10px); position:sticky; top:0; z-index:10; }
+    header { border-bottom:1px solid var(--line); background:rgba(7,9,11,.88); backdrop-filter:blur(10px); position:sticky; top:0; z-index:10; }
     .top { display:flex; align-items:center; justify-content:space-between; height:60px; gap:12px; }
     .brand { display:inline-flex; align-items:center; gap:9px; font-weight:800; text-decoration:none; color:var(--ink); }
-    .back { color:var(--muted); text-decoration:none; font-size:.88rem; }
+    .back { display:inline-flex; align-items:center; gap:6px; color:var(--muted); text-decoration:none; font-size:.86rem; }
     .back:hover { color:var(--accent); }
-    main { padding:34px 0 56px; }
-    h1 { margin:0 0 6px; font-size:clamp(1.5rem,3vw,2.1rem); letter-spacing:-.02em; }
-    .sub { color:var(--muted); margin:0 0 24px; font-size:.94rem; }
-    .auth-bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding:16px; border-radius:14px; border:1px solid var(--line); background:var(--bg2); margin-bottom:22px; }
-    .auth-bar input { flex:1; min-width:220px; padding:10px 12px; border-radius:9px; border:1px solid var(--line); background:var(--surface); color:var(--ink); font-size:.9rem; }
-    .btn { border:0; border-radius:9px; padding:10px 15px; font-weight:700; font-size:.86rem; cursor:pointer; background:var(--accent); color:var(--accent-ink); }
+    main { padding:32px 0 56px; }
+    h1 { margin:0 0 6px; font-size:clamp(1.45rem,3vw,2rem); letter-spacing:-.02em; }
+    .sub { color:var(--muted); margin:0 0 22px; font-size:.92rem; }
+    .auth-card { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; padding:18px; border-radius:14px; border:1px solid var(--line); background:var(--bg2); margin-bottom:22px; }
+    .user-chip { display:inline-flex; align-items:center; gap:10px; font-weight:700; font-size:.92rem; }
+    .user-chip img { width:30px; height:30px; border-radius:50%; border:1px solid rgba(0,229,160,.4); }
+    .btn { display:inline-flex; align-items:center; gap:7px; border:0; border-radius:9px; padding:10px 15px; font-weight:700; font-size:.85rem; cursor:pointer; text-decoration:none; background:var(--accent); color:var(--accent-ink); }
+    .btn.dc { background:var(--dc); color:#fff; }
     .btn.sec { background:var(--surface); color:var(--ink); border:1px solid var(--line); }
     .btn.blue { background:var(--blue); color:#fff; }
     .btn.red { background:var(--red); color:#fff; }
-    .grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-bottom:22px; }
+    .grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-bottom:18px; }
     .card { border-radius:14px; border:1px solid var(--line); background:var(--bg2); padding:18px; display:flex; flex-direction:column; gap:10px; }
-    .card h2 { margin:0; font-size:1rem; }
-    .card p { margin:0; font-size:.85rem; color:var(--muted); flex:1; }
-    .row { display:flex; flex-wrap:wrap; gap:8px; }
-    .out { border-radius:14px; border:1px solid var(--line); background:#0a0e12; padding:16px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.8rem; color:#bfe8d8; white-space:pre-wrap; word-break:break-word; max-height:360px; overflow:auto; }
+    .card h2 { display:flex; align-items:center; gap:8px; margin:0; font-size:.98rem; }
+    .card p { margin:0; font-size:.83rem; color:var(--muted); }
+    .fld { display:flex; flex-direction:column; gap:4px; font-size:.79rem; color:var(--muted); }
+    .fld input[type="text"], .fld input[type="number"] { padding:8px 10px; border-radius:8px; border:1px solid var(--line); background:var(--surface); color:var(--ink); font-size:.84rem; }
+    .chk { display:inline-flex; align-items:center; gap:7px; font-size:.84rem; color:var(--ink); cursor:pointer; }
+    .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .out { border-radius:14px; border:1px solid var(--line); background:#0a0e12; padding:16px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.79rem; color:#bfe8d8; white-space:pre-wrap; word-break:break-word; max-height:360px; overflow:auto; }
+    [hidden] { display:none !important; }
     @media (max-width:860px) { .grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     @media (max-width:560px) { .grid { grid-template-columns:1fr; } }
   </style>
@@ -562,88 +579,168 @@ export function renderBotPanelHtml({
 <body>
   <header>
     <div class="wrap top">
-      <a class="brand" href="/">Muntru Bot · Panel</a>
-      <nav class="row">
-        <a class="back" href="/">← Portada</a>
+      <a class="brand" href="/">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00e5a0" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V4l8 10 8-10v16"/></svg>
+        <span>Muntru Bot · Panel</span>
+      </a>
+      <nav class="row" aria-label="Navegación del panel">
+        <a class="back" href="/"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>Portada</a>
         <a class="back" href="${site}/bop/">BoP Web</a>
         <a class="back" href="${site}/setups/">Setups</a>
       </nav>
     </div>
   </header>
   <main class="wrap">
-    <h1>Panel de gestión · Muntru Bot</h1>
-    <p class="sub">Estado en vivo, sincronización de <code>#📊┃bop-laps</code>, radar multi-fuente y permisos progresivos (App ${appId} · 0 D1).</p>
+    <h1>Panel de administración</h1>
+    <p class="sub">Sesión cerrada vinculada a Discord · 0 lecturas nuevas a Cloudflare D1 · App ${appId}</p>
 
-    <section class="auth-bar" aria-label="Autenticación de acciones de escritura">
-      <input id="tok" type="password" autocomplete="off" placeholder="X-Bot-Secret o Bearer para acciones de escritura (solo en tu sesión)" />
-      <button type="button" class="btn sec" id="saveTok">Guardar en sesión</button>
-      <button type="button" class="btn" id="btnHealth">Comprobar /health</button>
-      <button type="button" class="btn sec" id="btnStatus">Estado Gateway</button>
+    <section class="auth-card" id="loginCard">
+      <div>
+        <strong id="authTitle">Inicia sesión con Discord para administrar el bot</strong>
+        <p style="margin:4px 0 0;font-size:.84rem;color:var(--muted)" id="authDesc">Solo cuentas autorizadas (Owner / Staff de Muntrume Motorsport) pueden leer estado interno o aplicar cambios.</p>
+      </div>
+      <div class="row">
+        <a class="btn dc" href="/auth/discord" id="btnLogin">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+          <span>Iniciar sesión con Discord</span>
+        </a>
+      </div>
     </section>
 
-    <section class="grid" aria-label="Controles del bot">
-      <article class="card">
-        <h2>BoP Laps (A–Z)</h2>
-        <p>Actualiza <code>#📊┃bop-laps</code> leyendo <code>#⏱️┃laps</code> (GT Sprint <code>0xE1251B</code> e IMSA <code>0x0057B8</code>, sin pilotos).</p>
-        <div class="row">
-          <button type="button" class="btn sec" data-post="/bop-laps" data-body='{"dryRun":true,"force":true}'>Simular</button>
-          <button type="button" class="btn blue" data-post="/bop-laps" data-body='{"dryRun":false,"force":true}'>Sincronizar ahora</button>
-        </div>
-      </article>
-      <article class="card">
-        <h2>Radar &amp; Race Forum</h2>
-        <p>Agrupa novedades de iRacing, YouTube, Reddit y X (opt-in) en un lote con previews visibles.</p>
-        <div class="row">
-          <button type="button" class="btn sec" data-post="/radar" data-body='{"dryRun":true,"force":true}'>Simular</button>
-          <button type="button" class="btn red" data-post="/radar" data-body='{"dryRun":false,"force":true}'>Publicar lote</button>
-        </div>
-      </article>
-      <article class="card">
-        <h2>Gateway &amp; Canales</h2>
-        <p>Despierta el Durable Object o reaplica los permisos progresivos (<code>#⏱️┃laps</code> público, <code>#📡┃live-timing</code> iRacing).</p>
-        <div class="row">
-          <button type="button" class="btn sec" id="btnWake">Wake DO</button>
-          <button type="button" class="btn sec" data-post="/progressive-access" data-body='{"dryRun":false}'>Permisos 5 roles</button>
-        </div>
-      </article>
+    <section class="auth-card" id="userCard" hidden>
+      <div class="user-chip">
+        <img id="uAvatar" src="/favicon.svg" alt="" />
+        <span id="uName">Administrador</span>
+      </div>
+      <div class="row">
+        <button type="button" class="btn sec" id="btnReload">Actualizar estado</button>
+        <a class="btn sec" href="/auth/logout" id="btnLogout">Cerrar sesión</a>
+      </div>
     </section>
 
-    <pre class="out" id="out">Cargando estado de ${bot}/health ...</pre>
+    <div id="controlsWrap" hidden>
+      <section class="grid" aria-label="Controles reales del bot">
+        <article class="card">
+          <h2>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 12 19 5"/><circle cx="12" cy="12" r="2"/></svg>
+            <span>Radar multi-fuente</span>
+          </h2>
+          <label class="chk"><input type="checkbox" id="ytOn" checked /> YouTube activo</label>
+          <label class="fld">Canales YouTube (UC..., coma)<input type="text" id="ytCh" placeholder="UC..." /></label>
+          <label class="chk"><input type="checkbox" id="rdOn" checked /> Reddit activo</label>
+          <label class="fld">Subreddits<input type="text" id="rdSubs" value="iRacing" /></label>
+          <label class="chk"><input type="checkbox" id="xOn" /> X.com activo (opt-in)</label>
+          <label class="fld">Handles X<input type="text" id="xHandles" placeholder="iRacing, ..." /></label>
+          <label class="fld">Mín. lote novedades menores<input type="number" id="minBatch" min="1" max="10" value="2" /></label>
+          <div class="row">
+            <button type="button" class="btn" id="btnSaveRadar">Guardar radar</button>
+            <button type="button" class="btn sec" data-api="/api/panel/radar-run" data-body='{"dryRun":true}'>Simular</button>
+            <button type="button" class="btn red" data-api="/api/panel/radar-run" data-body='{"dryRun":false}'>Publicar lote</button>
+          </div>
+        </article>
+
+        <article class="card">
+          <h2>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E1251B" stroke-width="2" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <span>BoP Laps (2027 S1 A–Z)</span>
+          </h2>
+          <p>Lee <code>#⏱️┃laps</code> y actualiza <code>#📊┃bop-laps</code> con logos de marca, colores <code>0xE1251B</code> GT Sprint y <code>0x0057B8</code> IMSA (sin nombres de piloto).</p>
+          <div class="row" style="margin-top:auto">
+            <button type="button" class="btn sec" data-api="/api/panel/bop-sync" data-body='{"dryRun":true}'>Simular BoP</button>
+            <button type="button" class="btn blue" data-api="/api/panel/bop-sync" data-body='{"dryRun":false}'>Sincronizar BoP</button>
+          </div>
+        </article>
+
+        <article class="card">
+          <h2>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00e5a0" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>Canales y Gateway</span>
+          </h2>
+          <p>Mantiene públicos <code>AUTOMATED</code>, <code>RACES</code>, <code>SETUPS</code>, <code>RACE FORUM</code> y <code>COMMUNITY</code> (privado solo staff/interno).</p>
+          <div class="row" style="margin-top:auto">
+            <button type="button" class="btn sec" data-api="/api/panel/channels-repair" data-body='{"dryRun":false}'>Reparar permisos</button>
+            <button type="button" class="btn sec" data-api="/api/panel/wake" data-body='{}'>Wake DO</button>
+            <button type="button" class="btn sec" data-api="/api/panel/register-commands" data-body='{}'>Re-registrar slash</button>
+          </div>
+        </article>
+      </section>
+    </div>
+
+    <pre class="out" id="out">Comprobando sesión en ${bot}/api/panel/session ...</pre>
   </main>
   <script>
     (function () {
-      var tokEl = document.getElementById("tok");
       var outEl = document.getElementById("out");
-      try { var saved = sessionStorage.getItem("muntru_bot_secret"); if (saved) tokEl.value = saved; } catch (e) {}
+      var loginCard = document.getElementById("loginCard");
+      var userCard = document.getElementById("userCard");
+      var controlsWrap = document.getElementById("controlsWrap");
       function show(label, data) {
         outEl.textContent = "[" + label + "]\\n" + (typeof data === "string" ? data : JSON.stringify(data, null, 2));
       }
-      async function call(method, path, body) {
-        var headers = { "Accept": "application/json" };
-        var t = (tokEl.value || "").trim();
-        if (t) headers["Authorization"] = "Bearer " + t;
-        if (body !== undefined) headers["Content-Type"] = "application/json";
-        show(method + " " + path, "Ejecutando...");
-        try {
-          var res = await fetch(path, { method: method, headers: headers, body: body });
-          var txt = await res.text();
-          try { show(method + " " + path + " (" + res.status + ")", JSON.parse(txt)); }
-          catch (e) { show(method + " " + path + " (" + res.status + ")", txt); }
-        } catch (err) {
-          show("ERROR " + path, String(err && err.message || err));
+      async function apiCall(method, path, bodyObj) {
+        var opts = { method: method, credentials: "same-origin", headers: { "Accept": "application/json" } };
+        if (bodyObj !== undefined) {
+          opts.headers["Content-Type"] = "application/json";
+          opts.body = JSON.stringify(bodyObj);
+        }
+        var res = await fetch(path, opts);
+        var txt = await res.text();
+        var data = txt;
+        try { data = JSON.parse(txt); } catch (e) {}
+        return { ok: res.ok, status: res.status, data: data };
+      }
+      async function loadState() {
+        var r = await apiCall("GET", "/api/panel/state");
+        show("GET /api/panel/state (" + r.status + ")", r.data);
+        if (r.ok && r.data && r.data.radarConfig) {
+          var rc = r.data.radarConfig;
+          document.getElementById("ytOn").checked = Boolean(rc.youtube && rc.youtube.enabled);
+          document.getElementById("ytCh").value = (rc.youtube && rc.youtube.channelIds || []).join(", ");
+          document.getElementById("rdOn").checked = Boolean(rc.reddit && rc.reddit.enabled);
+          document.getElementById("rdSubs").value = (rc.reddit && rc.reddit.subreddits || []).join(", ");
+          document.getElementById("xOn").checked = Boolean(rc.x && rc.x.enabled);
+          document.getElementById("xHandles").value = (rc.x && rc.x.handles || []).join(", ");
+          document.getElementById("minBatch").value = String(rc.minBatch || 2);
         }
       }
-      document.getElementById("saveTok").addEventListener("click", function () {
-        try { sessionStorage.setItem("muntru_bot_secret", (tokEl.value || "").trim()); } catch (e) {}
-        show("Sesión", "Token guardado temporalmente en sessionStorage.");
+      async function init() {
+        var s = await apiCall("GET", "/api/panel/session");
+        if (s.ok && s.data && s.data.authenticated) {
+          loginCard.hidden = true;
+          userCard.hidden = false;
+          controlsWrap.hidden = false;
+          var u = s.data.user || {};
+          document.getElementById("uName").textContent = u.globalName || u.username || "Administrador";
+          if (u.avatarUrl) document.getElementById("uAvatar").src = u.avatarUrl;
+          await loadState();
+        } else {
+          loginCard.hidden = false;
+          userCard.hidden = true;
+          controlsWrap.hidden = true;
+          show("Sesión requerida (" + s.status + ")", s.data);
+        }
+      }
+      document.getElementById("btnReload").addEventListener("click", loadState);
+      document.getElementById("btnSaveRadar").addEventListener("click", async function () {
+        var payload = {
+          minBatch: Number(document.getElementById("minBatch").value || 2),
+          youtube: { enabled: document.getElementById("ytOn").checked, channelIds: document.getElementById("ytCh").value },
+          reddit: { enabled: document.getElementById("rdOn").checked, subreddits: document.getElementById("rdSubs").value },
+          x: { enabled: document.getElementById("xOn").checked, handles: document.getElementById("xHandles").value }
+        };
+        var r = await apiCall("POST", "/api/panel/radar-config", payload);
+        show("POST /api/panel/radar-config (" + r.status + ")", r.data);
       });
-      document.getElementById("btnHealth").addEventListener("click", function () { call("GET", "/health"); });
-      document.getElementById("btnStatus").addEventListener("click", function () { call("GET", "/status"); });
-      document.getElementById("btnWake").addEventListener("click", function () { call("GET", "/wake"); });
-      document.querySelectorAll("[data-post]").forEach(function (btn) {
-        btn.addEventListener("click", function () { call("POST", btn.getAttribute("data-post"), btn.getAttribute("data-body")); });
+      document.querySelectorAll("[data-api]").forEach(function (btn) {
+        btn.addEventListener("click", async function () {
+          var path = btn.getAttribute("data-api");
+          var body = JSON.parse(btn.getAttribute("data-body") || "{}");
+          show("POST " + path, "Ejecutando...");
+          var r = await apiCall("POST", path, body);
+          show("POST " + path + " (" + r.status + ")", r.data);
+        });
       });
-      call("GET", "/health");
+      init();
     })();
   </script>
 </body>

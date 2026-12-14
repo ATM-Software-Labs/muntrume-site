@@ -261,6 +261,7 @@ export async function runRadarCycle({
   store,
   fallbackFeed = null,
   fetchImpl = globalThis.fetch,
+  sourcesConfig = null,
   force = false,
   dryRun = false,
   now = new Date(),
@@ -273,7 +274,7 @@ export async function runRadarCycle({
 
   const fallbackItems = Array.isArray(fallbackFeed?.items) ? fallbackFeed.items : [];
   const xSourcesCount = Number(fallbackFeed?.sourcesChecked?.xCuratedSources?.count || 12);
-  const { items, sourcesStatus } = await fetchLiveRadarItems({ fetchImpl, fallbackItems, env });
+  const { items, sourcesStatus } = await fetchLiveRadarItems({ fetchImpl, fallbackItems, env, sourcesConfig });
 
   const prevSeen = store ? (await store.get("radar_seen_ids")) : [];
   const seenSet = new Set(Array.isArray(prevSeen) ? prevSeen : []);
@@ -285,8 +286,9 @@ export async function runRadarCycle({
   }
 
   // Group minor updates into combined batches instead of posting one thread/message per small item
+  const minBatch = Math.max(1, Math.min(10, Number(sourcesConfig?.minBatch || RADAR_MIN_MINOR_BATCH) || RADAR_MIN_MINOR_BATCH));
   const hasMajor = unseen.some(isMajorRadarItem);
-  if (!force && unseen.length < RADAR_MIN_MINOR_BATCH && !hasMajor) {
+  if (!force && unseen.length < minBatch && !hasMajor) {
     if (store && !dryRun) await store.put("radar_last_run_ms", nowMs);
     return { ok: true, skipped: true, reason: "batching_minor_items", pendingCount: unseen.length, sourcesStatus };
   }
