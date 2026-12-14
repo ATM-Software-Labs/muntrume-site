@@ -982,6 +982,7 @@ export class WebGLPreviewEngine {
         clearcoatRoughness: 0.08,
         envMapIntensity: this.reflectionIntensity,
         bumpScale: 0.004,
+        side: THREE.DoubleSide,
       });
 
       this.setLightingPreset("noon");
