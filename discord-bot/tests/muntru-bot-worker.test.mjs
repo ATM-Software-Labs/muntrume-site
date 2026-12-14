@@ -11,6 +11,7 @@ import {
   handleLogout,
   SESSION_COOKIE_NAME,
 } from "../../workers/muntru-bot/auth.mjs";
+import { getActiveWindowStatus } from "../../workers/muntru-bot/schedule-window.mjs";
 
 const hex = (u8) => Array.from(new Uint8Array(u8), (b) => b.toString(16).padStart(2, "0")).join("");
 
@@ -88,4 +89,23 @@ test("muntru-bot auth: enforces signed HttpOnly Discord OAuth2 session and rejec
   const logoutRes = handleLogout(new Request("https://bot.muntru.me/auth/logout"), env);
   assert.equal(logoutRes.status, 302);
   assert.match(logoutRes.headers.get("Set-Cookie") || "", /Max-Age=0/i);
+});
+
+test("muntru-bot schedule-window: active 09:00-23:00 Europe/Madrid and sleep 23:00-09:00", () => {
+  // Winter CET (UTC+1): 08:30 UTC -> 09:30 Madrid (active)
+  const wActive = getActiveWindowStatus({ now: new Date("2026-12-14T08:30:00Z") });
+  assert.equal(wActive.isActive, true);
+  assert.equal(wActive.mode, "active");
+  assert.equal(wActive.timeZone, "Europe/Madrid");
+
+  // Winter CET (UTC+1): 22:15 UTC -> 23:15 Madrid (sleep until 09:00)
+  const wSleepNight = getActiveWindowStatus({ now: new Date("2026-12-14T22:15:00Z") });
+  assert.equal(wSleepNight.isActive, false);
+  assert.equal(wSleepNight.mode, "sleep");
+  assert.ok(wSleepNight.msUntilNextActive > 9 * 3600 * 1000);
+
+  // Winter CET (UTC+1): 07:30 UTC -> 08:30 Madrid (sleep ~30 min until 09:00)
+  const wSleepMorning = getActiveWindowStatus({ now: new Date("2026-12-14T07:30:00Z") });
+  assert.equal(wSleepMorning.isActive, false);
+  assert.equal(wSleepMorning.msUntilNextActive, 30 * 60_000);
 });

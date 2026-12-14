@@ -31,6 +31,7 @@ import eventConditionsData from "virtual:event-conditions-data";
 import { isGeneralChannel, canReplyToGeneralMention, sanitizeBotText, CHANNEL_ROUTES } from "./channel-policy.mjs";
 import { syncBopLapsTable, handleBopLapsInteraction, handleBopLapsAutocomplete } from "./bop-laps.mjs";
 import { runFullGeneralMaintenance } from "./general-cleanup-and-archive.mjs";
+import { getActiveWindowStatus } from "./schedule-window.mjs";
 
 const GATEWAY = "https://gateway.discord.gg/?v=10&encoding=json";
 // GUILDS + GUILD_MEMBERS (optional) + GUILD_MESSAGES + DIRECT_MESSAGES + MESSAGE_CONTENT.
@@ -42,7 +43,7 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "46";
+export const CODE_REV = "47";
 
 export class GatewayBot extends DurableObject {
   constructor(ctx, env) {
@@ -280,6 +281,24 @@ export class GatewayBot extends DurableObject {
       now: new Date(),
     });
   }
+  async getActiveWindow() {
+    const env = await this.mergedEnv();
+    const override = await this.ctx.storage.get("active_window_config").catch(() => null);
+    return getActiveWindowStatus({ now: new Date(), env, override });
+  }
+  async setActiveWindow(patch = {}) {
+    const env = await this.mergedEnv();
+    const prev = (await this.ctx.storage.get("active_window_config").catch(() => null)) || {};
+    const next = {
+      startHour: patch.startHour !== undefined ? Number(patch.startHour) : (prev.startHour ?? Number(env.BOT_ACTIVE_START_HOUR ?? 9)),
+      endHour: patch.endHour !== undefined ? Number(patch.endHour) : (prev.endHour ?? Number(env.BOT_ACTIVE_END_HOUR ?? 23)),
+      timeZone: String(patch.timeZone || prev.timeZone || env.BOT_ACTIVE_TZ || "Europe/Madrid").trim() || "Europe/Madrid",
+      updatedAt: new Date().toISOString(),
+    };
+    await this.ctx.storage.put("active_window_config", next);
+    const status = getActiveWindowStatus({ now: new Date(), env, override: next });
+    return { ok: true, d1Reads: 0, saved: true, activeWindow: status };
+  }
   async getPanelState() {
     const env = await this.mergedEnv();
     const runtimeCfg = await this.ctx.storage.get("radar_runtime_config").catch(() => null);
@@ -287,10 +306,12 @@ export class GatewayBot extends DurableObject {
     const bopCache = await this.ctx.storage.get("bop_laps_cache").catch(() => null);
     const dedicated = await this.ctx.storage.get("dedicated_channels_map").catch(() => null);
     const lastBoot = await this.ctx.storage.get("last_boot_verify").catch(() => null);
+    const activeWindow = await this.getActiveWindow();
     return {
       ok: true,
       d1Reads: 0,
       codeRev: CODE_REV,
+      activeWindow,
       radarConfig: {
         minBatch: Number(runtimeCfg?.minBatch || 2) || 2,
         youtube: { enabled: effective.youtube.enabled, channelIds: effective.youtube.channelIds, playlistIds: effective.youtube.playlistIds },
@@ -677,6 +698,14 @@ export class GatewayBot extends DurableObject {
     if (this.connecting) return this.connecting;
     this.connecting = (async () => {
       if (!this.env.DISCORD_BOT_TOKEN) { this.lastError = "no_token"; log({ msg: "gateway_no_token" }); return; }
+      const win = await this.getActiveWindow();
+      if (!win.isActive) {
+        try { this.ws && this.ws.close(1000); } catch {}
+        this.ws = null; this.ready = false;
+        await this.ctx.storage.setAlarm(Date.now() + win.msUntilNextActive);
+        log({ msg: "gateway_sleep_window", localTime: win.localTime, nextActiveInMin: Math.ceil(win.msUntilNextActive / 60000) });
+        return;
+      }
       try { this.ws && this.ws.close(1000); } catch {}
       this.ws = null; this.ready = false; this.lastError = null;
       const resumeUrl = await this.ctx.storage.get("resumeUrl");
@@ -839,6 +868,14 @@ export class GatewayBot extends DurableObject {
   }
   async alarm() {
     if (this.env.GATEWAY_ENABLED === "0") { try { this.ws && this.ws.close(1000); } catch {} return; }
+    const win = await this.getActiveWindow();
+    if (!win.isActive) {
+      try { this.ws && this.ws.close(1000); } catch {}
+      this.ws = null; this.ready = false;
+      await this.ctx.storage.setAlarm(Date.now() + win.msUntilNextActive);
+      log({ msg: "alarm_sleep_window", localTime: win.localTime, nextActiveInMin: Math.ceil(win.msUntilNextActive / 60000) });
+      return;
+    }
     if (!this.ws) { await this.connect(); return; }
     if (!this.acked) { try { this.ws.close(4000); } catch {} this.ws = null; await this.connect(); return; } // zombie
     this.acked = false;

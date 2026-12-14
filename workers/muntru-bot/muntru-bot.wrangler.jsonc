@@ -36,6 +36,7 @@
     "MUNTRUME_AI_TIER": "lite",
     "IRACING_FEED_TTL_SECONDS": "300",
     "GATEWAY_ENABLED": "1",
+    "BOT_ACTIVE_WINDOW": { "startHour": 9, "endHour": 23, "timeZone": "Europe/Madrid" },
     "AUTO_SORT": "1",
     "DRY_RUN": "0",
     "AUTOSORT_REV": "7", // bump to push AUTO_SORT / DRY_RUN / AUTOSORT / IDLE / ENGAGE / DIGEST / AI_LOOP / POLICY to the running Gateway

@@ -21,6 +21,7 @@ import {
   requirePanelAuth,
   getOAuthConfig,
 } from "./auth.mjs";
+import { getActiveWindowStatus } from "./schedule-window.mjs";
 import { handleSemanaBriefingInteraction } from "./weekly-briefing.mjs";
 import weeklyBriefingData from "virtual:weekly-briefing-data";
 import { handleNovedadesSetupsInteraction } from "./setup-updates.mjs";
@@ -188,6 +189,7 @@ export default {
       let opts = {};
       try { const txt = await request.text(); if (txt) opts = JSON.parse(txt); } catch {}
       if (url.pathname === "/api/panel/radar-config") return json(await stub.setRadarConfig(opts));
+      if (url.pathname === "/api/panel/active-window") return json(await stub.setActiveWindow(opts));
       if (url.pathname === "/api/panel/bop-sync") return json(await stub.syncBopLaps({ force: true, dryRun: Boolean(opts.dryRun) }));
       if (url.pathname === "/api/panel/radar-run") return json(await stub.runRadar({ force: true, dryRun: Boolean(opts.dryRun) }));
       if (url.pathname === "/api/panel/channels-repair") return json(await stub.applyProgressiveAccess({ dryRun: Boolean(opts.dryRun) }));
@@ -206,7 +208,8 @@ export default {
       });
     }
     if (url.pathname === "/" || url.pathname === "/health") {
-      if (env.GATEWAY && env.GATEWAY_ENABLED !== "0") {
+      const activeWindow = getActiveWindowStatus({ now: new Date(), env });
+      if (env.GATEWAY && env.GATEWAY_ENABLED !== "0" && activeWindow.isActive) {
         ctx.waitUntil((async () => { const s = await configureGateway(env); if (s) await s.wake(); })().catch(() => {}));
       }
       return json({
@@ -214,6 +217,7 @@ export default {
         name: "Muntru Bot",
         appId: env.DISCORD_APPLICATION_ID || "1581452035994292278",
         url: botUrl,
+        activeWindow,
         inviteUrl: "https://discord.com/oauth2/authorize?client_id=" + (env.DISCORD_APPLICATION_ID || "1581452035994292278") + "&permissions=274878286912&scope=bot%20applications.commands",
         interactions: botUrl + "/interactions",
         status: botUrl + "/status",
