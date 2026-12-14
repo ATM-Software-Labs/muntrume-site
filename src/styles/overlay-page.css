@@ -48,11 +48,18 @@
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
+      font-variant-numeric: tabular-nums;
       border: 1px solid var(--r-line-2, #2A3633);
       background: var(--r-surface, #141A19);
       color: var(--r-text, #F2F5F4);
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: border-color 0.16s cubic-bezier(.22, 1, .36, 1), background-color 0.16s cubic-bezier(.22, 1, .36, 1), color 0.16s cubic-bezier(.22, 1, .36, 1), transform 0.16s cubic-bezier(.22, 1, .36, 1);
+    }
+    .ov-pill:active { transform: scale(.97); }
+    .ov-pill:focus-visible,
+    .ov-nav-btn:focus-visible {
+      outline: 2px solid var(--r-accent, #00E699);
+      outline-offset: 2px;
     }
     .ov-pill:hover { border-color: var(--r-accent, #00E699); color: var(--r-accent, #00E699); }
     .ov-pill.is-active {
@@ -72,7 +79,7 @@
       display: grid;
       gap: 6px;
       padding: 10px;
-      border-radius: 14px;
+      border-radius: 18px;
       background: var(--r-surface, #141A19);
       border: 1px solid var(--r-line, #1F2926);
     }
@@ -83,7 +90,7 @@
       gap: 8px;
       width: 100%;
       padding: 11px 12px;
-      border-radius: 10px;
+      border-radius: 8px;
       border: 1px solid transparent;
       background: transparent;
       color: var(--r-text, #F2F5F4);
@@ -91,8 +98,9 @@
       font-weight: 700;
       text-align: left;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: border-color 0.16s cubic-bezier(.22, 1, .36, 1), background-color 0.16s cubic-bezier(.22, 1, .36, 1), color 0.16s cubic-bezier(.22, 1, .36, 1), transform 0.16s cubic-bezier(.22, 1, .36, 1);
     }
+    .ov-nav-btn:active { transform: scale(.98); }
     .ov-nav-btn:hover { background: color-mix(in srgb, var(--r-accent, #00E699) 8%, transparent); }
     .ov-nav-btn.is-active {
       background: color-mix(in srgb, var(--r-accent, #00E699) 14%, var(--r-bg, #0A0D0C));
@@ -125,6 +133,7 @@
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       background: rgba(9, 13, 20, 0.88);
       font: 700 11px/1 monospace;
+      font-variant-numeric: tabular-nums;
       color: #94a3b8;
     }
     .ov-stage__badge { color: #e2e8f0; letter-spacing: 0.04em; }
@@ -189,4 +198,11 @@
     }
     @media (max-width: 520px) {
       .ov-sidebar { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ov-pill,
+      .ov-nav-btn {
+        transition: none !important;
+        transform: none !important;
+      }
     }

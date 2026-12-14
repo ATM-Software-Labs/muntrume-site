@@ -2163,7 +2163,9 @@ function bind(): void {
     });
   }
   $("syncBtn").addEventListener("click", () => {
-    const button = $("syncBtn");
+    const button = $("syncBtn") as HTMLButtonElement;
+    if (syncCoordinator.isSyncing || button.disabled) return;
+    button.disabled = true;
     button.setAttribute("aria-busy", "true");
     const syncText = document.getElementById("syncText");
     const syncIcon = document.getElementById("syncIcon");
@@ -2184,6 +2186,7 @@ function bind(): void {
       })
       .finally(() => {
         if (!syncCoordinator.isSyncing) {
+          button.disabled = false;
           button.removeAttribute("aria-busy");
           if (syncText) syncText.textContent = "Sincronizar ahora";
           if (syncIcon) syncIcon.className = "";
