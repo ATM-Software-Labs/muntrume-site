@@ -178,7 +178,14 @@ export function initMmtWebOverlays(): void {
     if (descList) {
       descList.innerHTML = (it.details || []).map((d) => `<li>${d}</li>`).join("");
     }
-    if (latestState) renderActiveWidget(latestState);
+    if (latestState) {
+      try {
+        renderActiveWidget(latestState);
+      } catch (err) {
+        console.warn("[mmt-web-overlays] render skipped", err);
+      }
+    }
+    syncInputsRaf();
   }
 
   function applySessionMode(mode: WebSessionMode): void {
@@ -277,8 +284,20 @@ export function initMmtWebOverlays(): void {
     };
   }
 
+  function syncInputsRaf(): void {
+    const shouldRun = !stopped && !document.hidden && activeId === "inputs";
+    if (shouldRun && !rafId) {
+      rafId = window.requestAnimationFrame(tickInputs60fps);
+    } else if (!shouldRun && rafId) {
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+  }
+
   function tickInputs60fps(nowMs: number): void {
-    if (activeId === "inputs") {
+    rafId = 0;
+    if (stopped || document.hidden || activeId !== "inputs") return;
+    try {
       const s = sampleRealisticCorner(nowMs);
       if (elDelta) renderLiveDeltaCanvas(elDelta, s.deltaSec, true);
       if (elPedals) {
@@ -293,21 +312,28 @@ export function initMmtWebOverlays(): void {
           rpm: s.rpm,
         });
       }
+    } catch (err) {
+      console.warn("[mmt-web-overlays] 60fps tick skipped", err);
     }
-    if (!stopped) rafId = window.requestAnimationFrame(tickInputs60fps);
+    syncInputsRaf();
   }
 
-  // Initial render + 12 Hz telemetry tick + 60 FPS smooth pedals loop
+  // Initial render + 12 Hz telemetry tick + on-demand 60 FPS smooth pedals loop
   stepTelemetry();
   intervalId = window.setInterval(() => {
     if (!document.hidden) stepTelemetry();
   }, 85);
-  rafId = window.requestAnimationFrame(tickInputs60fps);
+  syncInputsRaf();
+
+  document.addEventListener("visibilitychange", syncInputsRaf, { signal: ac.signal });
 
   const teardown = (): void => {
     stopped = true;
     window.clearInterval(intervalId);
-    window.cancelAnimationFrame(rafId);
+    if (rafId) {
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
     ac.abort();
     if (w.__mmtWebOverlaysTeardown === teardown) delete w.__mmtWebOverlaysTeardown;
   };

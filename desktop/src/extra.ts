@@ -4522,6 +4522,9 @@ if (typeof document !== "undefined") {
       startDemoOverlayLoop();
     }
   });
+  window.addEventListener("pagehide", () => {
+    stopOverlayDemoLoop();
+  });
 }
 
 function startDemoOverlayLoop(): void {
@@ -4540,7 +4543,7 @@ function startDemoOverlayLoop(): void {
   if (demoAnimationTimer) clearInterval(demoAnimationTimer);
 
   const paintDemo = () => {
-    if (isLiveFromSDK) return;
+    if (isLiveFromSDK || document.hidden) return;
 
     demoTick += 0.1;
     const t = demoTick;
@@ -4550,15 +4553,19 @@ function startDemoOverlayLoop(): void {
     const brake = Math.sin(t * 0.8) < -0.2 ? Math.abs(Math.sin(t * 0.8)) : 0;
     const steering = Math.sin(t * 0.4) * 0.75;
 
-    updateHUDDisplay({
-      t: demoTick,
-      dist: (demoTick * 45) % 4657,
-      speed: speed / 3.6,
-      throttle,
-      brake,
-      gear,
-      steering,
-    });
+    try {
+      updateHUDDisplay({
+        t: demoTick,
+        dist: (demoTick * 45) % 4657,
+        speed: speed / 3.6,
+        throttle,
+        brake,
+        gear,
+        steering,
+      });
+    } catch (err) {
+      console.warn("[mmt-overlay] demo frame skipped", err);
+    }
   };
   paintDemo();
   demoAnimationTimer = window.setInterval(paintDemo, 100);

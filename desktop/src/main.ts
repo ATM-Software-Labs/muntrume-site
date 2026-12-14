@@ -18,6 +18,7 @@ import { createTauriBackend } from "./tauri-backend";
 import type { Backend, LibraryItem, LiveSample, Settings, Snapshot, StagedFile } from "./types";
 import { getCalendarContentStatus, initPrompts48To50 } from "./features-48-50";
 import { initLightPerf, maybeSuggestLightPerf } from "./light-perf";
+import { initFloatingOverlayController } from "./overlay-controller";
 import { markFloatMountReady, startOverlayDemand } from "./overlay-demand";
 import { initWelcomeGuide } from "./welcome-guide";
 
@@ -2046,126 +2047,13 @@ function bind(): void {
     applyTheme(theme() === "light" ? "dark" : "light");
     if (snapshot?.pilot) void persistSettings();
   });
+  const overlayController = initFloatingOverlayController(backend, showNotice);
   window.addEventListener("keydown", (event) => {
     if (event.ctrlKey && event.shiftKey && event.key.toLowerCase() === "h") {
       event.preventDefault();
-      void backend.toggleOverlay(!floatingOverlayActive);
+      void overlayController.toggle();
     }
   });
-  let floatingOverlayActive = false;
-  let floatingEditActive = false;
-  const btnToggleFloat = document.getElementById("btnToggleFloatingOverlay");
-  const btnKillFloat = document.getElementById("btnKillFloatingOverlay");
-  const chkHideOffTrack = document.getElementById("chkHideOffTrack") as HTMLInputElement | null;
-  if (chkHideOffTrack) {
-    const savedHideOffTrack = localStorage.getItem("mmt-hide-off-track") === "1";
-    chkHideOffTrack.checked = savedHideOffTrack;
-    void import("@tauri-apps/api/core")
-      .then(({ invoke }) => invoke("set_hide_off_track", { enabled: savedHideOffTrack }))
-      .catch(() => {});
-    chkHideOffTrack.addEventListener("change", () => {
-      const enabled = chkHideOffTrack.checked;
-      localStorage.setItem("mmt-hide-off-track", enabled ? "1" : "0");
-      void import("@tauri-apps/api/core")
-        .then(({ invoke }) => invoke("set_hide_off_track", { enabled }))
-        .catch(() => {});
-    });
-  }
-  if (btnKillFloat) {
-    btnKillFloat.addEventListener("click", () => {
-      floatingOverlayActive = false;
-      floatingEditActive = false;
-      void backend.toggleOverlay(false).then(() => {
-        showNotice("Overlays cerrados por completo (0% GPU · <12 MB RAM).");
-      }).catch(() => {});
-    });
-  }
-  const btnEditFloat = document.getElementById("btnEditFloatingHud");
-  const dotFloat = document.getElementById("floatingOverlayDot");
-  const textFloat = document.getElementById("floatingOverlayText");
-  if (btnEditFloat) {
-    btnEditFloat.addEventListener("click", () => {
-      floatingEditActive = !floatingEditActive;
-      void backend
-        .setOverlayEdit(floatingEditActive)
-        .then(() => {
-          btnEditFloat.textContent = floatingEditActive ? "Bloquear HUD (Conducir)" : "Editar HUD en iRacing";
-          showNotice(
-            floatingEditActive
-              ? "HUD desbloqueado sobre iRacing: ya puedes mover widgets o cambiar presets."
-              : "HUD bloqueado: los clics vuelven a pasar a iRacing.",
-          );
-        })
-        .catch((err: unknown) => {
-          floatingEditActive = !floatingEditActive;
-          showNotice(err instanceof Error ? err.message : "No se pudo cambiar el modo de edición del HUD");
-        });
-    });
-  }
-  if (btnToggleFloat) {
-    btnToggleFloat.addEventListener("click", () => {
-      floatingOverlayActive = !floatingOverlayActive;
-      void backend
-        .toggleOverlay(floatingOverlayActive)
-        .then((shown) => {
-          floatingOverlayActive = shown;
-          if (!shown) {
-            floatingEditActive = false;
-            if (btnEditFloat) btnEditFloat.textContent = "Editar HUD en iRacing";
-          }
-          if (btnEditFloat) btnEditFloat.hidden = !shown;
-          if (textFloat) {
-            textFloat.textContent = shown ? "Ocultar Overlay de iRacing" : "Poner Overlay Flotante en iRacing";
-          }
-          const textTop = document.getElementById("floatingOverlayTextTop");
-          if (textTop) textTop.textContent = shown ? "Cerrar HUD" : "Lanzar HUD";
-          if (dotFloat) {
-            dotFloat.className = shown
-              ? "w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse border border-emerald-300"
-              : "w-2.5 h-2.5 rounded-full bg-emerald-950 border border-emerald-400";
-          }
-          if (shown) {
-            showNotice("Overlay flotante activo sobre iRacing. Pulsa F9 para editar o F10 para ocultar/mostrar.");
-          }
-        })
-        .catch((err: unknown) => {
-          floatingOverlayActive = !floatingOverlayActive;
-          const msg = typeof err === "string" ? err : (err instanceof Error ? err.message : "Error al alternar overlay flotante");
-          showNotice(msg);
-        });
-    });
-  }
-  if (!isHudOverlayWindow()) {
-    void import("@tauri-apps/api/event")
-      .then(async ({ listen }) => {
-        await listen<boolean>("mmt-overlay-visibility", (ev) => {
-          const shown = Boolean(ev.payload);
-          floatingOverlayActive = shown;
-          if (!shown) {
-            floatingEditActive = false;
-            if (btnEditFloat) btnEditFloat.textContent = "Editar HUD en iRacing";
-          }
-          if (btnEditFloat) btnEditFloat.hidden = !shown;
-          if (textFloat) {
-            textFloat.textContent = shown ? "Ocultar Overlay de iRacing" : "Poner Overlay Flotante en iRacing";
-          }
-          const textTop = document.getElementById("floatingOverlayTextTop");
-          if (textTop) textTop.textContent = shown ? "Cerrar HUD" : "Lanzar HUD";
-          if (dotFloat) {
-            dotFloat.className = shown
-              ? "w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse border border-emerald-300"
-              : "w-2.5 h-2.5 rounded-full bg-emerald-950 border border-emerald-400";
-          }
-        });
-        await listen<boolean>("mmt-overlay-edit", (ev) => {
-          floatingEditActive = Boolean(ev.payload);
-          if (btnEditFloat) {
-            btnEditFloat.textContent = floatingEditActive ? "Bloquear HUD (Conducir)" : "Editar HUD en iRacing";
-          }
-        });
-      })
-      .catch(() => {});
-  }
   document.getElementById("btnTopLaunchHud")?.addEventListener("click", () => {
     document.getElementById("btnToggleFloatingOverlay")?.click();
   });
