@@ -149,7 +149,7 @@ const serializedTrackAlbums = JSON.stringify(staticTrackAlbums);
   ogImage="https://muntru.me/assets/img/coche1.webp"
   ogImageAlt="Álbumes oficiales Muntrume Motorsport"
 >
-  <section class="r-section" style="padding-top: clamp(96px, 11vw, 128px); padding-bottom: 80px; border-top: none;">
+  <section class="r-section" style="padding-top: clamp(84px, 9vw, 108px); padding-bottom: 80px; border-top: none;">
     <div class="r-wrap space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[var(--r-line)]">
         <div class="space-y-2">
@@ -239,6 +239,7 @@ const serializedTrackAlbums = JSON.stringify(staticTrackAlbums);
       </section>
     </div>
   </section>
+  <script type="application/json" id="trackAlbumsData" set:html={serializedTrackAlbums} />
 
   <script type="application/json" id="staticCarAlbumsData" set:html={serializedCarAlbums} />
   <script type="application/json" id="staticTrackAlbumsData" set:html={serializedTrackAlbums} />
@@ -416,6 +417,25 @@ const serializedTrackAlbums = JSON.stringify(staticTrackAlbums);
 
       searchEl?.addEventListener("input", render);
       document.addEventListener("muntru:i18n", () => { renderPills(); render(); });
+
+      // Circuit albums: rendered lazily the first time the section is opened
+      const circuitsEl = document.getElementById("albumCircuits");
+      const circuitsGrid = document.getElementById("albumCircuitsGrid");
+      circuitsEl?.addEventListener("toggle", () => {
+        if (!circuitsEl.open || !circuitsGrid || circuitsGrid.childElementCount) return;
+        let tracks = [];
+        try {
+          const raw = document.getElementById("trackAlbumsData");
+          if (raw && raw.textContent) tracks = JSON.parse(raw.textContent);
+        } catch {}
+        const esc = (v) => String(v || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] || c));
+        circuitsGrid.innerHTML = tracks.map((t) => `
+          <a href="/gallery/?view=circuits&track=${encodeURIComponent(t.slug)}" class="alb-track group">
+            <span class="alb-track__img"><img src="${esc(t.cover)}" alt="${esc(t.car)}" width="320" height="180" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></span>
+            <span class="alb-track__name">${esc(t.car)}</span>
+            <span class="alb-track__count tabular-nums">${Number(t.count) || 0}</span>
+          </a>`).join("");
+      });
 
       // Render static catalog immediately (0 D1 reads, instant load)
       renderPills();

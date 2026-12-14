@@ -263,6 +263,56 @@ async fn run(app: &AppHandle) -> Result<SyncReport, String> {
     Ok(report)
 }
 
+/// Carpeta de copias: <carpeta de iRacing>/MMT Sync backups/<AAAAMMDD-HHMMSS>/<ruta relativa>.
+/// Queda fuera de setups/, así iRacing no lista las copias en el garaje.
+fn backup_root(root: &Path) -> std::path::PathBuf {
+    static STAMP: OnceLock<String> = OnceLock::new();
+    let stamp = STAMP.get_or_init(|| chrono::Local::now().format("%Y%m%d-%H%M%S").to_string());
+    root.parent().unwrap_or(root).join("MMT Sync backups").join(stamp)
+}
+
+/// Copia un .sto existente antes de sobrescribirlo o retirarlo. Nunca borra nada.
+/// Devuelve Ok(None) si no hay nada que copiar (no existe, no es .sto o no es un archivo normal).
+fn backup_sto(root: &Path, path: &Path) -> Result<Option<std::path::PathBuf>, String> {
+    let is_sto = path
+        .extension()
+        .map(|ext| ext.eq_ignore_ascii_case("sto"))
+        .unwrap_or(false);
+    if !is_sto {
+        return Ok(None);
+    }
+    let meta = match fs::symlink_metadata(path) {
+        Ok(meta) => meta,
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(err) => return Err(err.to_string()),
+    };
+    if !meta.is_file() {
+        return Ok(None);
+    }
+    let relative = match path.strip_prefix(root) {
+        Ok(rel) => rel.to_path_buf(),
+        Err(_) => std::path::PathBuf::from(path.file_name().unwrap_or_default()),
+    };
+    let dest = backup_root(root).join(relative);
+    if let Some(parent) = dest.parent() {
+        fs::create_dir_all(parent).map_err(|err| format!("no pude crear la copia de seguridad: {err}"))?;
+    }
+    fs::copy(path, &dest).map_err(|err| format!("no pude crear la copia de seguridad: {err}"))?;
+    Ok(Some(dest))
+}
+
+/// Escribe un archivo de forma atómica; si ya existe un .sto con contenido distinto, lo copia antes.
+/// Si la copia falla, no sobrescribe.
+fn write_with_backup(root: &Path, dest: &Path, bytes: &[u8]) -> Result<(), String> {
+    if let Ok(current) = fs::read(dest) {
+        if current == bytes {
+            return Ok(());
+        }
+        backup_sto(root, dest)?;
+    }
+    mmt_sync_core::atomic_write(dest, bytes).map_err(|err| err.to_string())
+}
+
 fn mirror_to_garage61(root: &Path, relative: &str, bytes: &[u8]) {
     if !relative.to_ascii_lowercase().ends_with(".sto") {
         return;
@@ -279,7 +329,7 @@ fn mirror_to_garage61(root: &Path, relative: &str, bytes: &[u8]) {
     if let Some(parent) = g61_dest.parent() {
         let _ = fs::create_dir_all(parent);
     }
-    let _ = mmt_sync_core::atomic_write(&g61_dest, bytes);
+    let _ = write_with_backup(root, &g61_dest, bytes);
 }
 
 async fn fetch_one(
@@ -302,7 +352,7 @@ async fn fetch_one(
             let legacy_path = root.join(car).join("MMT").join("26S4").join(file);
             if let Ok(b) = fs::read(&legacy_path) {
                 if b.len() as u64 == item.size && hash_bytes(&b) == item.sha256 {
-                    mmt_sync_core::atomic_write(&dest, &b).map_err(|err| err.to_string())?;
+                    write_with_backup(root, &dest, &b)?;
                     let _ = fs::remove_file(&legacy_path);
                     local_bytes = Some(b);
                 }
@@ -311,7 +361,7 @@ async fn fetch_one(
                 let legacy_path2 = root.join(car).join("MMT").join(file);
                 if let Ok(b) = fs::read(&legacy_path2) {
                     if b.len() as u64 == item.size && hash_bytes(&b) == item.sha256 {
-                        mmt_sync_core::atomic_write(&dest, &b).map_err(|err| err.to_string())?;
+                        write_with_backup(root, &dest, &b)?;
                         let _ = fs::remove_file(&legacy_path2);
                         local_bytes = Some(b);
                     }
@@ -333,7 +383,7 @@ async fn fetch_one(
             if bytes.len() as u64 > MAX_STO_BYTES {
                 return Err("el archivo supera 1 MB".into());
             }
-            mmt_sync_core::atomic_write(&dest, &bytes).map_err(|err| err.to_string())?;
+            write_with_backup(root, &dest, &bytes)?;
             let rel_lower = item.relative.to_ascii_lowercase();
             if rel_lower.ends_with(".blap") || rel_lower.ends_with(".olap") {
                 if let Some(iracing_root) = root.parent() {
@@ -369,6 +419,10 @@ fn remove_one(root: &Path, relative: &str) -> Result<(), String> {
         Err(err) => return Err(err.to_string()),
     };
     if meta.file_type().is_symlink() || meta.is_file() {
+        if meta.is_file() {
+            // Copia antes de retirar: si no se puede copiar, no se borra.
+            backup_sto(root, &dest)?;
+        }
         fs::remove_file(&dest).map_err(|err| err.to_string())?;
         if let Some(parent) = dest.parent() {
             let _ = fs::remove_dir(parent);
