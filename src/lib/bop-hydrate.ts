@@ -90,7 +90,8 @@ function applyBopPayload(data: {
     const cat = badge.getAttribute("data-ref-cat") || "";
     const ref = fastestByCat[cat];
     if (ref) {
-      badge.textContent = `Ref. ${cat} (3.4k iR): ${ref.lapFormatted}`;
+      const target = badge.querySelector<HTMLElement>("[data-ref-text]") || badge;
+      target.textContent = `Ref. ${cat} (3.4k iR): ${ref.lapFormatted}`;
       badge.style.color = "#34d399";
       badge.style.borderColor = "rgba(16,185,129,0.45)";
     }

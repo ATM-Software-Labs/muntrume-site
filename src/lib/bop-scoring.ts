@@ -52,13 +52,19 @@ export function selectBestLapsByCategoryBrand(
   const byCat: Record<string, BopLapRecord[]> = {};
 
   for (const l of Array.isArray(laps) ? laps : []) {
-    const cat = String(l.category || "GT3");
+    let cat = String(l.category || "GT3");
     const ms = Number(l.lapMs);
     if (!l.brand || !Number.isFinite(ms) || ms <= 0) continue;
     const rawCheck = `${l.model || ""} ${l.rawLower || ""}`;
-    if (cat === "GT3" && PROTO_IN_GT3_RE.test(rawCheck)) continue;
+    if (cat === "GT3" && PROTO_IN_GT3_RE.test(rawCheck)) {
+      if (/\b(valkyrie|amr[-\s]*lmh)\b/i.test(rawCheck)) {
+        cat = "GTP";
+      } else {
+        continue;
+      }
+    }
     if (!byCat[cat]) byCat[cat] = [];
-    byCat[cat].push(l);
+    byCat[cat].push({ ...l, category: cat });
   }
 
   for (const [cat, catLaps] of Object.entries(byCat)) {

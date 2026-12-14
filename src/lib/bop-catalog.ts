@@ -89,13 +89,14 @@ const MULTI_BRAND_CATALOG: Array<{
   {
     id: "GTP",
     slug: "gtp",
-    title: "GTP · 5 marcas",
-    shortLabel: "GTP (5)",
+    title: "GTP · 6 marcas",
+    shortLabel: "GTP (6)",
     subtitle: "IMSA Prototipos (#0057B8) · Balance híbrido 2027 S1",
     accent: "#0057B8",
     seriesBadge: "IMSA",
     brands: [
       { brand: "Acura", car: "Acura ARX-06 GTP", logo: "/assets/brand/logos/logo-acura.svg" },
+      { brand: "Aston Martin", car: "Aston Martin Valkyrie", logo: "/assets/brand/logos/logo-aston.svg" },
       { brand: "BMW", car: "BMW M Hybrid V8", logo: "/assets/brand/logos/logo-bmw.svg" },
       { brand: "Cadillac", car: "Cadillac V-Series.R GTP", logo: "/assets/brand/logos/logo-cadillac.svg" },
       { brand: "Ferrari", car: "Ferrari 499P", logo: "/assets/brand/logos/logo-ferrari.svg" },

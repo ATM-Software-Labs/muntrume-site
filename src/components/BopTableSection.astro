@@ -17,15 +17,29 @@ const hasRef = cat.entries.some((e) => e.isRef);
     </div>
     <div class="bop-section__badges">
       <div class="bop-sort-group" role="group" aria-label="Ordenar tabla">
-        <button type="button" class="bop-sort-btn is-active" data-sort-mode="az" aria-pressed="true">A–Z</button>
-        <button type="button" class="bop-sort-btn" data-sort-mode="time" aria-pressed="false">Mejor tiempo</button>
+        <button type="button" class="bop-sort-btn is-active" data-sort-mode="az" aria-pressed="true">
+          <svg class="bop-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 6h7M4 12h5M4 18h3M15 6v12M15 18l-3-3M15 18l3-3" />
+          </svg>
+          <span>A–Z</span>
+        </button>
+        <button type="button" class="bop-sort-btn" data-sort-mode="time" aria-pressed="false">
+          <svg class="bop-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="13" r="8" />
+            <path d="M12 9v4l2.5 2.5M9 2h6" />
+          </svg>
+          <span>Mejor tiempo</span>
+        </button>
       </div>
       <span
         class="bop-ref-badge"
         data-ref-cat={cat.id}
         style={hasRef ? "color:#34d399;border-color:rgba(16,185,129,0.45);" : undefined}
       >
-        {cat.refSummary}
+        <svg class="bop-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
+        </svg>
+        <span data-ref-text>{cat.refSummary}</span>
       </span>
       <span
         class="bop-series-badge"
@@ -48,13 +62,14 @@ const hasRef = cat.entries.some((e) => e.isRef);
         </tr>
       </thead>
       <tbody>
-        {cat.entries.map((c) => (
+        {cat.entries.map((c, idx) => (
           <tr
             class={`bop-row${c.isRef ? " is-ref-row" : ""}`}
             data-cat={c.category}
             data-brand={c.brand}
             data-car={c.car}
             data-lap-ms={c.lapMs ?? ""}
+            style={`--row-i:${Math.min(idx, 11)};`}
           >
             <td>
               <div class="bop-brand-cell">

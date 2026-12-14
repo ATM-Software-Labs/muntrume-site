@@ -33,6 +33,7 @@ export const CATEGORY_BRANDS_AZ = Object.freeze({
   ]),
   GTP: Object.freeze([
     { brand: "Acura", code: "ACU", model: "Acura ARX-06 GTP", emojiKeys: ["acura"], matchRe: /\b(arx-?06|acura.*gtp)\b/i },
+    { brand: "Aston Martin", code: "AST", model: "Aston Martin Valkyrie", emojiKeys: ["aston", "astonmartin"], matchRe: /\b(valkyrie|amr[-\s]*lmh|aston.*(?:gtp|lmh))\b/i },
     { brand: "BMW", code: "BMW", model: "BMW M Hybrid V8", emojiKeys: ["bmw"], matchRe: /\b(m\s*hybrid\s*v8|bmw.*gtp)\b/i },
     { brand: "Cadillac", code: "CAD", model: "Cadillac V-Series.R GTP", emojiKeys: ["cadillac"], matchRe: /\b(cadillac|v-?series\.?r)\b/i },
     { brand: "Ferrari", code: "FER", model: "Ferrari 499P", emojiKeys: ["ferrari"], matchRe: /\b(499p|ferrari.*gtp)\b/i },
