@@ -464,7 +464,7 @@ export class GatewayBot extends DurableObject {
   async getBopLapsCache(opts = {}) {
     const cached = (await this.ctx.storage.get("bop_laps_cache")) || null;
     const ageMs = cached?.updatedAt ? (Date.now() - Date.parse(String(cached.updatedAt))) : Infinity;
-    if (opts.refreshIfStale && (!cached || !Number.isFinite(ageMs) || ageMs > 60_000)) {
+    if (opts.refreshIfStale && (!cached || !Number.isFinite(ageMs) || ageMs > 15_000)) {
       await this.syncBopLaps({ dryRun: false }).catch(() => {});
       return (await this.ctx.storage.get("bop_laps_cache")) || cached;
     }

@@ -212,11 +212,24 @@ test("bop-laps: enforces max 1/day automatic post ONLY on new weekly records & e
         },
       ],
     },
+    {
+      id: "v2_old_new_md",
+      timestamp: "2026-12-16T15:05:00Z",
+      content: "",
+      embeds: [
+        {
+          title: "New team record!",
+          description: "Autodromo Nazionale Monza · Aston Martin Vantage GT3 EVO\n**Old:** `1:46.437`\n**New:** `01:45.657`",
+        },
+      ],
+    },
   ]);
-  assert.equal(v2Parsed.length, 1);
+  assert.equal(v2Parsed.length, 2);
   assert.equal(v2Parsed[0].brand, "Ferrari");
   assert.equal(v2Parsed[0].category, "GT3");
   assert.equal(v2Parsed[0].lapFormatted, "1:43.420");
+  assert.equal(v2Parsed[1].brand, "Aston Martin");
+  assert.equal(v2Parsed[1].lapFormatted, "1:45.657");
 
   // Autocomplete for /bop-laps (semana, serie, circuito)
   const autoWeek = handleBopLapsAutocomplete({

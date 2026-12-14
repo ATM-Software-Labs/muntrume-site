@@ -72,21 +72,39 @@ function fnv1a(str) {
   return (h >>> 0).toString(16).padStart(8, "0");
 }
 
-/** Parses `New: MM:SS.mmm` (prioritized), `M:SS.mmm`, `MM:SS,mmm`, or `Mm SS.mmms` into milliseconds. Returns null if invalid/unrealistic. */
+/** Parses `New: MM:SS.mmm` (prioritized even with markdown/backticks/newlines), `M:SS.mmm`, `MM:SS,mmm`, or `Mm SS.mmms` into milliseconds. Returns null if invalid/unrealistic. */
 export function parseLapTimeMs(text) {
   const s = String(text || "");
-  const m =
-    s.match(/\b(?:new|actual|current|best)\s*[:\-]?\s*(\d{1,2}):([0-5]\d)[.,](\d{2,3})\b/i) ||
-    s.match(/\b(\d{1,2}):([0-5]\d)[.,](\d{2,3})\b/) ||
-    s.match(/\b(\d{1,2})\s*m\s*([0-5]?\d)[.,](\d{2,3})\s*s?\b/i);
-  if (!m) return null;
-  const mins = Number(m[1]);
-  const secs = Number(m[2]);
-  const ms = Number(m[3].padEnd(3, "0"));
-  const total = mins * 60_000 + secs * 1000 + ms;
-  // Sanity bounds: between 40 s and 15 min (covers Lime Rock up to Nordschleife VLN)
-  if (total < 40_000 || total > 900_000) return null;
-  return total;
+  const toMs = (m1, m2, m3) => {
+    const total = Number(m1) * 60_000 + Number(m2) * 1000 + Number(String(m3).padEnd(3, "0"));
+    return total >= 40_000 && total <= 900_000 ? total : null;
+  };
+
+  // 1) Explicitly labeled New / Current / Best / Lap Time (allows **bold**, `code`, newlines between label and time)
+  const newMatches = [...s.matchAll(/\b(?:new|actual|current|best|nuevo|lap\s*time)\b[*_`~\s:\-]*(\d{1,2}):([0-5]\d)[.,](\d{2,3})\b/gi)];
+  let bestLabeled = null;
+  for (const m of newMatches) {
+    const val = toMs(m[1], m[2], m[3]);
+    if (val !== null && (bestLabeled === null || val < bestLabeled)) bestLabeled = val;
+  }
+  if (bestLabeled !== null) return bestLabeled;
+
+  // 2) Fallback: collect all valid MM:SS.mmm / MmSS.mmms candidates, skipping those explicitly labeled Old/Prev, and take the fastest
+  const allMatches = [
+    ...s.matchAll(/\b(\d{1,2}):([0-5]\d)[.,](\d{2,3})\b/g),
+    ...s.matchAll(/\b(\d{1,2})\s*m\s*([0-5]?\d)[.,](\d{2,3})\s*s?\b/gi),
+  ];
+  let fastestNonOld = null;
+  let fastestAny = null;
+  for (const m of allMatches) {
+    const val = toMs(m[1], m[2], m[3]);
+    if (val === null) continue;
+    if (fastestAny === null || val < fastestAny) fastestAny = val;
+    const prefix = s.slice(Math.max(0, (m.index || 0) - 24), m.index || 0);
+    if (/\b(?:old|prev|previous|anterior|was)\b[*_`~\s:\-]*$/i.test(prefix)) continue;
+    if (fastestNonOld === null || val < fastestNonOld) fastestNonOld = val;
+  }
+  return fastestNonOld ?? fastestAny;
 }
 
 export function formatLapTimeMs(ms) {
