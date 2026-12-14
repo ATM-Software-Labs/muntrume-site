@@ -138,6 +138,38 @@ export default {
     if (url.pathname === "/auth/logout") {
       return handleLogout(request, env);
     }
+    if (url.pathname === "/api/bop/public") {
+      const stub = env.GATEWAY ? await configureGateway(env) : null;
+      const cache = stub ? await stub.getBopLapsCache({ refreshIfStale: false }).catch(() => null) : null;
+      const state = stub ? await stub.getPanelState().catch(() => null) : null;
+      const laps = Array.isArray(cache?.parsedLaps) ? cache.parsedLaps.map((l) => ({
+        category: l.category,
+        brand: l.brand,
+        model: l.model,
+        lapMs: l.lapMs,
+        lapFormatted: l.lapFormatted,
+        variant: l.variant || "",
+        timestampMs: l.timestampMs || null,
+        rawLower: l.rawLower || "",
+      })) : [];
+      const payload = {
+        ok: true,
+        d1Reads: 0,
+        updatedAt: cache?.updatedAt || null,
+        parsedLapsCount: laps.length,
+        laps,
+        dedicatedChannels: state?.dedicatedChannels || null,
+      };
+      return new Response(JSON.stringify(payload), {
+        status: 200,
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          "Access-Control-Allow-Origin": "*",
+          "Cache-Control": "public, max-age=120",
+          "X-Content-Type-Options": "nosniff",
+        },
+      });
+    }
     if (url.pathname === "/api/panel/session") {
       const auth = await requirePanelAuth(request, env);
       const oauthCfg = getOAuthConfig(env, request.url);

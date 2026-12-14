@@ -2,105 +2,323 @@
 import { ROUTES } from "../lib/site-links";
 import Layout from "../layouts/Layout.astro";
 import bopSnapshot from "../../public/data/reddit-bop-2027s1.json";
-import { OFFICIAL_BRAND_PATHS } from "../../desktop/src/cars/brand-icons";
+import scheduleJson from "../../public/data/season_schedule_2027_s1.json";
+import raceForumFeed from "../../public/data/race-forum-feed.json";
 
-interface BopCar {
+interface BopCarSnapshot {
   car: string;
-  category: string;
   bopScore: number;
   bopTier: string;
-  bopLabel: string;
   mentions: number;
-  sentiment: string;
   seriesCount27S1: number;
   profile: string;
   searchUrl: string;
+  topThreads?: Array<{ title?: string; url?: string }>;
 }
 
-const cars = Object.values((bopSnapshot as { cars?: Record<string, BopCar> }).cars || {}).sort(
-  (a, b) => b.bopScore - a.bopScore || b.seriesCount27S1 - a.seriesCount27S1,
-);
+interface BopEntry {
+  category: "GT3" | "GTP" | "GT4" | "TCR";
+  brand: string;
+  car: string;
+  logo: string;
+  bopScore: number | null;
+  bopTier: string | null;
+  mentions: number;
+  topThreadUrl: string | null;
+  searchUrl: string | null;
+}
 
-const BRAND_RULES: Array<[RegExp, string, string]> = [
-  [/bmw/i, "logo-bmw", "#0066B1"],
-  [/ferrari/i, "logo-ferrari", "#FF2800"],
-  [/porsche/i, "logo-porsche", "#C0C0C0"],
-  [/mclaren/i, "logo-mclaren", "#FF8000"],
-  [/mercedes/i, "logo-mercedes", "#A4A9AD"],
-  [/audi/i, "logo-audi", "#C0C0C0"],
-  [/aston/i, "logo-aston", "#00594F"],
-  [/acura/i, "logo-acura", "#C0C0C0"],
-  [/cadillac/i, "logo-cadillac", "#C0C0C0"],
-  [/corvette|chevrolet/i, "logo-chevy", "#C5A017"],
-  [/ford|mustang/i, "logo-ford", "#003478"],
-  [/lamborghini/i, "logo-lambo", "#C6A664"],
-  [/dallara|super\s*formula|\bfia\s*f4\b/i, "logo-dallara", "#C0C0C0"],
-  [/ligier/i, "logo-ligier", "#C0C0C0"],
+const EXCLUDED_EXTERNAL_RE = /\b(hymo|vrs|cda|coach\s*dave|grid\s*and\s*go|p1doks|majors\s*garage|apex\s*racing\s*academy)\b/i;
+
+const MULTI_BRAND_CATALOG: Array<{
+  id: "GT3" | "GTP" | "GT4" | "TCR";
+  title: string;
+  subtitle: string;
+  accent: string;
+  seriesBadge: string;
+  brands: Array<{ brand: string; car: string; logo: string }>;
+}> = [
+  {
+    id: "GT3",
+    title: "GT3 · 11 marcas",
+    subtitle: "GT Sprint (#E1251B) · IMSA (#0057B8) · NEC",
+    accent: "#E1251B",
+    seriesBadge: "GT Sprint / IMSA",
+    brands: [
+      { brand: "Acura", car: "Acura NSX GT3 EVO 22", logo: "/assets/brand/logos/logo-acura.svg" },
+      { brand: "Aston Martin", car: "Aston Martin Vantage GT3 EVO", logo: "/assets/brand/logos/logo-aston.svg" },
+      { brand: "Audi", car: "Audi R8 LMS EVO II GT3", logo: "/assets/brand/logos/logo-audi.svg" },
+      { brand: "BMW", car: "BMW M4 GT3 EVO", logo: "/assets/brand/logos/logo-bmw.svg" },
+      { brand: "Chevrolet", car: "Chevrolet Corvette Z06 GT3.R", logo: "/assets/brand/logos/logo-chevy.svg" },
+      { brand: "Ferrari", car: "Ferrari 296 GT3", logo: "/assets/brand/logos/logo-ferrari.svg" },
+      { brand: "Ford", car: "Ford Mustang GT3", logo: "/assets/brand/logos/logo-ford.svg" },
+      { brand: "Lamborghini", car: "Lamborghini Temerario GT3", logo: "/assets/brand/logos/logo-lambo.svg" },
+      { brand: "McLaren", car: "McLaren 720S GT3 EVO", logo: "/assets/brand/logos/logo-mclaren.svg" },
+      { brand: "Mercedes-AMG", car: "Mercedes-AMG GT3 2020", logo: "/assets/brand/logos/logo-mercedes.svg" },
+      { brand: "Porsche", car: "Porsche 911 GT3 R (992)", logo: "/assets/brand/logos/logo-porsche.webp" },
+    ],
+  },
+  {
+    id: "GTP",
+    title: "GTP · 5 marcas",
+    subtitle: "IMSA Prototipos · Balance híbrido 2027 S1",
+    accent: "#0057B8",
+    seriesBadge: "IMSA",
+    brands: [
+      { brand: "Acura", car: "Acura ARX-06 GTP", logo: "/assets/brand/logos/logo-acura.svg" },
+      { brand: "BMW", car: "BMW M Hybrid V8", logo: "/assets/brand/logos/logo-bmw.svg" },
+      { brand: "Cadillac", car: "Cadillac V-Series.R GTP", logo: "/assets/brand/logos/logo-cadillac.svg" },
+      { brand: "Ferrari", car: "Ferrari 499P", logo: "/assets/brand/logos/logo-ferrari.svg" },
+      { brand: "Porsche", car: "Porsche 963", logo: "/assets/brand/logos/logo-porsche.webp" },
+    ],
+  },
+  {
+    id: "GT4",
+    title: "GT4 · 6 marcas",
+    subtitle: "Sports Car Challenge · Clases multimarca Road",
+    accent: "#10B981",
+    seriesBadge: "GT4 Road",
+    brands: [
+      { brand: "Aston Martin", car: "Aston Martin Vantage GT4", logo: "/assets/brand/logos/logo-aston.svg" },
+      { brand: "BMW", car: "BMW M4 G82 GT4", logo: "/assets/brand/logos/logo-bmw.svg" },
+      { brand: "Ford", car: "Ford Mustang GT4", logo: "/assets/brand/logos/logo-ford.svg" },
+      { brand: "McLaren", car: "McLaren 570S GT4", logo: "/assets/brand/logos/logo-mclaren.svg" },
+      { brand: "Mercedes-AMG", car: "Mercedes-AMG GT4", logo: "/assets/brand/logos/logo-mercedes.svg" },
+      { brand: "Porsche", car: "Porsche 718 Cayman GT4", logo: "/assets/brand/logos/logo-porsche.webp" },
+    ],
+  },
+  {
+    id: "TCR",
+    title: "TCR · 4 modelos (3+ marcas)",
+    subtitle: "TCR Virtual Challenge · Tracción delantera",
+    accent: "#F59E0B",
+    seriesBadge: "TCR Road",
+    brands: [
+      { brand: "Audi", car: "Audi RS 3 LMS", logo: "/assets/brand/logos/logo-audi.svg" },
+      { brand: "Honda", car: "Honda Civic Type R TCR", logo: "/assets/brand/logos/logo-honda.svg" },
+      { brand: "Hyundai", car: "Hyundai Elantra N TC", logo: "/assets/brand/logos/logo-hyundai.svg" },
+      { brand: "Hyundai", car: "Hyundai Veloster N TC", logo: "/assets/brand/logos/logo-hyundai.svg" },
+    ],
+  },
 ];
 
-function brandFor(car: string) {
-  for (const [rx, id, color] of BRAND_RULES) {
-    if (rx.test(car) && OFFICIAL_BRAND_PATHS[id]) return { path: OFFICIAL_BRAND_PATHS[id], color };
+const snapshotCars = (bopSnapshot as { cars?: Record<string, BopCarSnapshot> }).cars || {};
+
+function findRedditMatch(carName: string): BopCarSnapshot | null {
+  if (snapshotCars[carName]) return snapshotCars[carName];
+  const norm = carName.toLowerCase().replace(/[^a-z0-9]/g, "");
+  for (const [k, val] of Object.entries(snapshotCars)) {
+    const kn = k.toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (kn === norm || kn.includes(norm) || norm.includes(kn)) return val;
   }
   return null;
 }
+
+const categoriesWithEntries = MULTI_BRAND_CATALOG.map((cat) => {
+  const entries: BopEntry[] = [...cat.brands]
+    .sort((a, b) => a.brand.localeCompare(b.brand, "es") || a.car.localeCompare(b.car, "es"))
+    .map((item) => {
+      const r = findRedditMatch(item.car);
+      const validThread = (r?.topThreads || []).find((t) => t?.url && !EXCLUDED_EXTERNAL_RE.test(String(t.title || "")));
+      return {
+        category: cat.id,
+        brand: item.brand,
+        car: item.car,
+        logo: item.logo,
+        bopScore: r ? r.bopScore : null,
+        bopTier: r ? r.bopTier : null,
+        mentions: r && Number(r.mentions) > 0 ? Number(r.mentions) : 0,
+        topThreadUrl: validThread?.url ? String(validThread.url) : null,
+        searchUrl: r && Number(r.mentions) > 0 ? r.searchUrl : null,
+      };
+    });
+  return { ...cat, entries };
+});
+
+// Active 2027 S1 W01 Road tracks (GT Sprint & IMSA, max 2 tracks/week)
+const imsaSeries = (scheduleJson as any)?.series?.find((s: any) => s.id === "imsa-iracing-series-by-go-fast-2027-season-1");
+const gtSprintSeries = (scheduleJson as any)?.series?.find((s: any) => s.id === "gt-sprint-series-by-simucube-2027-season-1");
+const imsaW1 = imsaSeries?.weeks?.find((w: any) => Number(w.week_num) === 1);
+const gtW1 = gtSprintSeries?.weeks?.find((w: any) => Number(w.week_num) === 1);
+
+const youtubeHotlaps = ((raceForumFeed as any)?.items || [])
+  .filter((it: any) => String(it?.source || "").toLowerCase() === "youtube" && !EXCLUDED_EXTERNAL_RE.test(`${it?.title || ""} ${it?.summary || ""}`))
+  .slice(0, 4);
 ---
 
 <Layout
-  title="BoP & Compras 2027S1 (r/iRacing) · Muntrume Motorsport"
-  description="Consenso de Balance of Performance (BoP) de r/iRacing y coches recomendados 2027 Season 1 servidos desde JSON estático con caché de 4 h."
+  title="BoP 2027 Season 1 (GT3, GTP, GT4, TCR) · Muntrume Motorsport"
+  description="Balance of Performance (BoP) 2027 Season 1 por categoría multimarca (>3 fabricantes): GT3, GTP, GT4 y TCR ordenados A–Z con tiempos reales de Discord #laps, YouTube hotlaps y r/iRacing."
   canonical="https://muntru.me/bop/"
   ogImage="https://muntru.me/og/calendar-2027s1.png"
-  ogImageAlt="BoP y Compras Recomendadas 2027 Season 1 · Muntrume Motorsport"
+  ogImageAlt="BoP 2027 Season 1 · Muntrume Motorsport"
   ogImageWidth={1200}
   ogImageHeight={630}
 >
   <section class="r-section" style="padding-top:clamp(92px,11vw,130px)">
-    <div class="r-wrap" style="display:grid;gap:18px;">
+    <div class="r-wrap" style="display:grid;gap:20px;">
       <header style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;">
         <div>
-          <p data-i18n="p.1kdzajw" class="r-kicker">2027 SEASON 1 · CONSENSO r/iRacing · CACHÉ 4H (0 D1)</p>
-          <h1 data-i18n="p.o1b3c1" class="r-h1" style="margin:4px 0 6px;">BoP &amp; Compras Recomendadas</h1>
-          <p class="r-lead" style="margin:0;max-width:68ch;">
-            Ranking comunitario ligero de coches de pago (<code>$11.95</code>) combinando rendimiento BoP en <strong>r/iRacing</strong> y cobertura real en las 69 series Road/Formula de <strong>2027 Season 1</strong>.
+          <p class="r-kicker">2027 SEASON 1 · MULTIMARCA (&gt;3 FABRICANTES) · 0 D1</p>
+          <h1 class="r-h1" style="margin:4px 0 6px;">Balance of Performance (BoP)</h1>
+          <p class="r-lead" style="margin:0;max-width:72ch;">
+            Solo categorías road multimarca con más de 3 fabricantes (<strong>GT3</strong>, <strong>GTP</strong>, <strong>GT4</strong> y <strong>TCR</strong>), ordenadas alfabéticamente <strong>A–Z</strong> sin nombres de piloto y cruzando tres fuentes reales.
           </p>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <a data-i18n="p.wom7ja" href="https://eu.muntru.me/calendar/" class="r-btn r-btn--primary">Planificador Completo en Nodo EU Pro →</a>
-          <a data-i18n="p.120vtsk" href={ROUTES.calendar} class="r-btn r-btn--ghost">Calendario 2027S1</a>
-          <a data-i18n="p.1q3omd0" href={ROUTES.docs} class="r-btn r-btn--ghost">Guías Rápidas</a>
+          <a href={ROUTES.setups} class="r-btn r-btn--primary">Setups 2027 S1 →</a>
+          <a href={ROUTES.calendar} class="r-btn r-btn--ghost">Calendario</a>
+          <a href="https://bot.muntru.me/" target="_blank" rel="noopener noreferrer" class="r-btn r-btn--ghost">Muntru Bot</a>
         </div>
       </header>
 
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;">
-        {cars.map((c, idx) => {
-          const b = brandFor(c.car);
-          return (
-            <article style="padding:14px;border-radius:12px;border:1px solid var(--r-line);background:var(--r-surface);display:flex;gap:12px;align-items:flex-start;">
-              <span style="width:32px;height:32px;border-radius:9px;border:1px solid var(--r-line);background:var(--r-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                {b ? (
-                  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style={`color:${b.color}`}>
-                    <path fill="currentColor" d={b.path} />
-                  </svg>
-                ) : (
-                  <span style="font-size:11px;font-weight:700;color:var(--r-muted);">{c.car.slice(0, 2).toUpperCase()}</span>
-                )}
-              </span>
-              <div style="min-width:0;flex:1;display:grid;gap:4px;">
-                <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;">
-                  <strong style="font-size:13.5px;line-height:1.3;">{idx + 1}º {c.car}</strong>
-                  <span style="font-family:var(--r-mono,monospace);font-size:11px;font-weight:700;color:#34d399;flex-shrink:0;">BoP {c.bopScore} ({c.bopTier})</span>
-                </div>
-                <div style="font-size:11.5px;color:var(--r-muted);font-family:var(--r-mono,monospace);">
-                  27S1: {c.seriesCount27S1} {c.seriesCount27S1 === 1 ? "serie" : "series"} · {c.mentions} hilos r/iRacing
-                </div>
-                <div style="font-size:11.5px;color:var(--r-muted);">{c.profile}</div>
-                <a data-i18n="p.nfer9a" href={c.searchUrl} target="_blank" rel="noopener noreferrer" style="font-size:11.5px;color:var(--r-accent,#10b981);font-weight:600;text-decoration:none;">Ver análisis en r/iRacing ↗</a>
-              </div>
-            </article>
-          );
-        })}
+      <!-- 3 Data Sources Banner -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;">
+        <div style="padding:12px 14px;border-radius:12px;border:1px solid var(--r-line);background:var(--r-surface);">
+          <div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#34d399;">1 · Discord #⏱️┃laps</div>
+          <div id="bopDiscordStat" style="font-size:13px;color:var(--r-muted);margin-top:3px;">
+            GT Sprint: <strong>{gtW1?.track_name || "Autodromo Nazionale Monza"}</strong> · IMSA: <strong>{imsaW1?.track_name || "Watkins Glen International"}</strong>
+          </div>
+        </div>
+        <div style="padding:12px 14px;border-radius:12px;border:1px solid var(--r-line);background:var(--r-surface);">
+          <div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#60a5fa;">2 · YouTube Hotlaps</div>
+          <div style="font-size:13px;color:var(--r-muted);margin-top:3px;">
+            {youtubeHotlaps.length > 0
+              ? `${youtubeHotlaps.length} referencias públicas conectadas vía radar.`
+              : "Conectado a los feeds públicos de hotlaps del radar (2027 S1 Road)."}
+          </div>
+        </div>
+        <div style="padding:12px 14px;border-radius:12px;border:1px solid var(--r-line);background:var(--r-surface);">
+          <div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#f59e0b;">3 · Consenso r/iRacing</div>
+          <div style="font-size:13px;color:var(--r-muted);margin-top:3px;">
+            Clasificación técnica por categoría sin mostrar hilos vacíos ni enlaces genéricos.
+          </div>
+        </div>
       </div>
+
+      <!-- Category Filter Pills -->
+      <div role="tablist" aria-label="Filtrar categoría BoP" style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button type="button" class="bop-tab r-btn r-btn--primary" data-cat="ALL">Todas (4 categorías)</button>
+        {categoriesWithEntries.map((cat) => (
+          <button type="button" class="bop-tab r-btn r-btn--ghost" data-cat={cat.id} style={`border-color:${cat.accent}55;`}>
+            {cat.title}
+          </button>
+        ))}
+      </div>
+
+      <!-- Category Sections (A -> Z) -->
+      <div style="display:grid;gap:22px;">
+        {categoriesWithEntries.map((cat) => (
+          <section class="bop-section" data-cat={cat.id} style={`padding:18px;border-radius:14px;border:1px solid var(--r-line);border-top:3px solid ${cat.accent};background:var(--r-surface);display:grid;gap:14px;`}>
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:10px;">
+              <div>
+                <h2 style="margin:0;font-size:1.15rem;font-weight:800;">{cat.title}</h2>
+                <p style="margin:2px 0 0;font-size:12.5px;color:var(--r-muted);">{cat.subtitle}</p>
+              </div>
+              <span style={`font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:${cat.accent}22;color:${cat.accent};border:1px solid ${cat.accent}55;`}>
+                {cat.seriesBadge} · Orden A–Z
+              </span>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:10px;">
+              {cat.entries.map((c) => (
+                <article
+                  class="bop-card"
+                  data-cat={c.category}
+                  data-brand={c.brand}
+                  style="padding:12px 14px;border-radius:11px;border:1px solid var(--r-line);background:var(--r-bg);display:flex;gap:11px;align-items:center;"
+                >
+                  <span style="width:34px;height:34px;border-radius:9px;border:1px solid var(--r-line);background:rgba(255,255,255,.03);display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;">
+                    <img src={c.logo} alt={c.brand} width="22" height="22" loading="lazy" style="width:22px;height:22px;object-fit:contain;" />
+                  </span>
+                  <div style="min-width:0;flex:1;display:grid;gap:2px;">
+                    <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;">
+                      <strong style="font-size:13.5px;line-height:1.25;">{c.brand}</strong>
+                      {c.bopScore !== null ? (
+                        <span style="font-family:var(--r-mono,monospace);font-size:11px;font-weight:700;color:#34d399;flex-shrink:0;">
+                          BoP {c.bopScore} ({c.bopTier})
+                        </span>
+                      ) : null}
+                    </div>
+                    <div style="font-size:12px;color:var(--r-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{c.car}</div>
+                    <div class="bop-lap-line" style="font-family:var(--r-mono,monospace);font-size:11.5px;color:#9eb0aa;">
+                      #⏱️┃laps: Pendiente
+                    </div>
+                    {c.mentions > 0 && c.searchUrl ? (
+                      <a href={c.topThreadUrl || c.searchUrl} target="_blank" rel="noopener noreferrer" style="font-size:11px;color:#34d399;font-weight:600;text-decoration:none;">
+                        {c.mentions} {c.mentions === 1 ? "hilo" : "hilos"} r/iRacing ↗
+                      </a>
+                    ) : null}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+
+      {youtubeHotlaps.length > 0 ? (
+        <section style="padding:16px;border-radius:14px;border:1px solid var(--r-line);background:var(--r-surface);display:grid;gap:10px;">
+          <h2 style="margin:0;font-size:1rem;font-weight:700;">Vídeos públicos de hotlaps y radar YouTube</h2>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;">
+            {youtubeHotlaps.map((yt: any) => (
+              <a href={yt.url} target="_blank" rel="noopener noreferrer" style="padding:10px 12px;border-radius:10px;border:1px solid var(--r-line);background:var(--r-bg);text-decoration:none;color:inherit;font-size:12.5px;">
+                <strong style="display:block;margin-bottom:2px;">{yt.title}</strong>
+                <span style="color:#60a5fa;font-size:11px;">Ver en YouTube ↗</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      ) : null}
     </div>
   </section>
+
+  <script>
+    (function () {
+      const tabs = document.querySelectorAll<HTMLElement>(".bop-tab");
+      const sections = document.querySelectorAll<HTMLElement>(".bop-section");
+      tabs.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const sel = btn.getAttribute("data-cat") || "ALL";
+          tabs.forEach((t) => {
+            t.classList.remove("r-btn--primary");
+            t.classList.add("r-btn--ghost");
+          });
+          btn.classList.remove("r-btn--ghost");
+          btn.classList.add("r-btn--primary");
+          sections.forEach((sec) => {
+            const c = sec.getAttribute("data-cat");
+            sec.style.display = (sel === "ALL" || c === sel) ? "grid" : "none";
+          });
+        });
+      });
+
+      // Hydrate anonymous active-week lap times from Muntru Bot (#laps, 0 D1 reads)
+      fetch("https://bot.muntru.me/api/bop/public", { mode: "cors" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data: any) => {
+          if (!data || !Array.isArray(data.laps)) return;
+          const best: Record<string, { lapMs: number; lapFormatted: string; variant?: string }> = {};
+          data.laps.forEach((l: any) => {
+            const key = `${l.category || "GT3"}::${l.brand || ""}`;
+            if (!best[key] || l.lapMs < best[key].lapMs) best[key] = l;
+          });
+          const stat = document.getElementById("bopDiscordStat");
+          if (stat && data.parsedLapsCount > 0) {
+            stat.textContent = `Sincronizado con #⏱️┃laps (${data.parsedLapsCount} vueltas activas, anónimo).`;
+          }
+          document.querySelectorAll<HTMLElement>(".bop-card").forEach((card) => {
+            const cat = card.getAttribute("data-cat") || "";
+            const brand = card.getAttribute("data-brand") || "";
+            const hit = best[`${cat}::${brand}`];
+            const line = card.querySelector<HTMLElement>(".bop-lap-line");
+            if (hit && line) {
+              line.textContent = `#⏱️┃laps: ${hit.lapFormatted}${hit.variant ? ` (${hit.variant})` : ""}`;
+              line.style.color = "#34d399";
+            }
+          });
+        })
+        .catch(() => {});
+    })();
+  </script>
 </Layout>

@@ -44,9 +44,15 @@ export const CATEGORY_BRANDS_AZ = Object.freeze({
   GT4: Object.freeze([
     { brand: "Aston Martin", code: "AST", model: "Aston Martin Vantage GT4", emojiKeys: ["aston"], matchRe: /\b(vantage\s*gt4|aston.*gt4)\b/i },
     { brand: "BMW", code: "BMW", model: "BMW M4 G82 GT4", emojiKeys: ["bmw"], matchRe: /\b(m4.*gt4|g82\s*gt4)\b/i },
+    { brand: "Ford", code: "FOR", model: "Ford Mustang GT4", emojiKeys: ["ford", "mustang"], matchRe: /\b(mustang\s*gt4|ford.*gt4)\b/i },
     { brand: "McLaren", code: "MCL", model: "McLaren 570S GT4", emojiKeys: ["mclaren"], matchRe: /\b(570s\s*gt4|mclaren.*gt4)\b/i },
     { brand: "Mercedes-AMG", code: "MER", model: "Mercedes-AMG GT4", emojiKeys: ["mercedes", "amg"], matchRe: /\b(mercedes.*gt4|amg\s*gt4)\b/i },
     { brand: "Porsche", code: "POR", model: "Porsche 718 Cayman GT4", emojiKeys: ["porsche"], matchRe: /\b(718\s*cayman|cayman\s*gt4)\b/i },
+  ]),
+  TCR: Object.freeze([
+    { brand: "Audi", code: "AUD", model: "Audi RS 3 LMS", emojiKeys: ["audi"], matchRe: /\b(rs\s*3\s*lms|audi.*tcr)\b/i },
+    { brand: "Honda", code: "HON", model: "Honda Civic Type R TCR", emojiKeys: ["honda"], matchRe: /\b(civic\s*type\s*r|honda.*tcr)\b/i },
+    { brand: "Hyundai", code: "HYU", model: "Hyundai Elantra N TC", emojiKeys: ["hyundai"], matchRe: /\b(elantra\s*n|veloster\s*n|hyundai.*tc)\b/i },
   ]),
   Formula: Object.freeze([
     { brand: "Dallara", code: "DAL", model: "Super Formula / F3", emojiKeys: ["dallara"], matchRe: /\b(sf23|super\s*formula|dallara\s*f3|ir-?18)\b/i },
