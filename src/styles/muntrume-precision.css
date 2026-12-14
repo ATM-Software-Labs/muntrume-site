@@ -30,6 +30,8 @@ table,
 .bop-lap-line,
 .bop-score,
 .endurance-table,
+.r-hero__meta strong,
+[data-g-count],
 [data-stint],
 [data-fuel],
 [data-telemetry],
@@ -130,6 +132,54 @@ details > summary {
   transform: none;
 }
 
+/* Landing CTA hierarchy & mobile touch ergonomics */
+.r-hero__cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.r-hero__cta .r-btn,
+.g-bento-actions .r-btn {
+  min-height: 44px;
+}
+
+.r-btn--subtle {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--mmt-text-mid);
+  border-radius: var(--mmt-r-btn);
+}
+
+.r-btn--subtle:hover {
+  color: var(--mmt-text-hi);
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--mmt-border);
+}
+
+.g-bento-card {
+  transition: border-color 180ms cubic-bezier(.22, 1, .36, 1), transform 180ms cubic-bezier(.22, 1, .36, 1);
+  min-width: 0;
+}
+
+.g-bento-card:hover {
+  border-color: var(--mmt-border-strong);
+  transform: translateY(-2px);
+}
+
+@media (max-width: 640px) {
+  .r-hero__cta {
+    display: grid;
+    grid-template-columns: 1fr;
+    width: 100%;
+  }
+  .r-hero__cta .r-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
 .r-empty {
   border: 1px dashed var(--mmt-border);
   border-radius: var(--mmt-r-panel);
@@ -147,6 +197,7 @@ details > summary {
 @media (prefers-reduced-motion: reduce) {
   .r-card,
   .mmt-card,
+  .g-bento-card,
   .ov-pill,
   .mmt-pill,
   .r-btn,

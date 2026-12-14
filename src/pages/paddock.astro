@@ -231,17 +231,27 @@ const cards = [
     align-items: center;
     gap: 1rem;
     padding: 1.1rem 1.2rem;
-    border-radius: 12px;
+    border-radius: 16px;
     border: 1px solid rgba(255, 255, 255, 0.1);
     background: rgba(255, 255, 255, 0.03);
     text-decoration: none;
     color: inherit;
-    transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+    min-height: 68px;
+    transition: border-color 180ms cubic-bezier(.22, 1, .36, 1), background-color 180ms cubic-bezier(.22, 1, .36, 1), transform 180ms cubic-bezier(.22, 1, .36, 1);
   }
   .pad-hub-card:hover {
-    border-color: rgba(255, 255, 255, 0.26);
-    background: rgba(255, 255, 255, 0.06);
-    transform: translateY(-1px);
+    border-color: rgba(16, 185, 129, 0.36);
+    background: rgba(255, 255, 255, 0.055);
+    transform: translateY(-2px);
+  }
+  .pad-hub-actions .r-btn {
+    min-height: 44px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pad-hub-card {
+      transition: none !important;
+      transform: none !important;
+    }
   }
   .pad-hub-icon {
     display: inline-flex;
