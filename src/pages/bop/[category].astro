@@ -29,10 +29,13 @@ const activeCat = getBopCategoryBySlug(String(category || "")) || categories[0];
     <div class="r-wrap bop-wrap">
       <header class="bop-head">
         <div>
-          <p class="r-kicker">2027 SEASON 1 · SUBPÁGINA {activeCat.id} · 0 D1</p>
+          <div class="bop-head-meta">
+            <span class="bop-benchmark-pill">Referencia: Alberto Trujillo · 3.4k iR</span>
+            <span class="bop-week-pill" style={`border-color:${activeCat.accent}66;color:${activeCat.accent};`}>{activeCat.seriesBadge}</span>
+          </div>
           <h1 class="r-h1" style="margin:4px 0 6px;">BoP {activeCat.id}</h1>
           <p class="r-lead" style="margin:0;max-width:72ch;">
-            {activeCat.subtitle}. Vueltas de referencia tomadas por <strong>Alberto Trujillo (3.4k iR)</strong> como referencia de rendimiento, agregando mejores tiempos de Muntru Bot entre servidores.
+            {activeCat.subtitle}. Ordenado alfabéticamente <strong>A–Z</strong> con mejores tiempos agregados de Muntru Bot entre servidores (0 D1).
           </p>
         </div>
         <div class="bop-actions">

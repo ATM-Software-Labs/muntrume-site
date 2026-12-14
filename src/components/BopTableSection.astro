@@ -44,7 +44,7 @@ const { cat } = Astro.props;
       </thead>
       <tbody>
         {cat.entries.map((c) => (
-          <tr class="bop-row" data-cat={c.category} data-brand={c.brand}>
+          <tr class={`bop-row${c.isRef ? " is-ref-row" : ""}`} data-cat={c.category} data-brand={c.brand}>
             <td>
               <div class="bop-brand-cell">
                 <span class="bop-logo-box">
@@ -70,13 +70,15 @@ const { cat } = Astro.props;
               ) : "—"}
             </td>
             <td class="num">
-              {c.bopTier ? <span class="bop-tier-pill">{c.bopTier}</span> : "—"}
+              {c.bopTier ? (
+                <span class={`bop-tier-pill is-tier-${c.bopTier.toLowerCase()}`}>{c.bopTier}</span>
+              ) : "—"}
             </td>
             <td class={`num bop-lap-cell${c.lapFormatted ? " is-live" : ""}`} data-lap>
               {c.lapFormatted || "Sin registro"}
             </td>
             <td class={`num bop-delta-cell${c.deltaText ? (c.isRef ? " is-ref" : " is-gap") : ""}`} data-delta>
-              {c.deltaText || "—"}
+              {c.deltaText ? <span class="bop-delta-pill">{c.deltaText}</span> : "—"}
             </td>
           </tr>
         ))}

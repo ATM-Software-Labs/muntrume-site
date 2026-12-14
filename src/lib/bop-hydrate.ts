@@ -63,11 +63,13 @@ export function initBopHydration(): void {
           if (deltaCell && ref) {
             const diffSec = (hit.lapMs - ref.lapMs) / 1000;
             deltaCell.classList.remove("is-ref", "is-gap");
+            row.classList.remove("is-ref-row");
             if (diffSec <= 0.0005) {
-              deltaCell.textContent = "REF";
+              deltaCell.innerHTML = `<span class="bop-delta-pill">REF</span>`;
               deltaCell.classList.add("is-ref");
+              row.classList.add("is-ref-row");
             } else {
-              deltaCell.textContent = `+${diffSec.toFixed(3)}s`;
+              deltaCell.innerHTML = `<span class="bop-delta-pill">+${diffSec.toFixed(3)}s</span>`;
               deltaCell.classList.add("is-gap");
             }
           }
