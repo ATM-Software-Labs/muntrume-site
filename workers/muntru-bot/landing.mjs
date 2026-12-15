@@ -946,6 +946,19 @@ export function renderBotPanelHtml({
               <button type="button" class="btn blue" data-api="/api/panel/roles-colors" data-body='{"dryRun":false}'>Aplicar colores HEX</button>
             </div>
           </section>
+
+          <section class="panel-card" data-panel-sec="overview">
+            <h2>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+              <span>Correo @muntru.me · Carreras &amp; iR · Liveries · Opt-out</span>
+            </h2>
+            <div class="kpi-grid" style="margin-top:8px;">
+              <div class="kpi"><span class="k">Correo bot</span><strong id="kpiBotEmail" class="v" style="font-variant-numeric:tabular-nums;">bot@muntru.me</strong></div>
+              <div class="kpi"><span class="k">Carreras / Δ iR</span><strong id="kpiRacesIr" class="v" style="font-variant-numeric:tabular-nums;">0 · +0 iR</strong></div>
+              <div class="kpi"><span class="k">Liveries (#designs)</span><strong id="kpiLiveries" class="v" style="font-variant-numeric:tabular-nums;">0</strong></div>
+              <div class="kpi"><span class="k">Opt-out anti-spam</span><strong id="kpiOptOut" class="v" style="font-variant-numeric:tabular-nums;">0</strong></div>
+            </div>
+          </section>
         </div>
       </div>
     </div>
@@ -1107,6 +1120,18 @@ export function renderBotPanelHtml({
             }
             var kl = document.getElementById("kpiLaps");
             if (kl && r.data.bopSummary) kl.textContent = String(r.data.bopSummary.parsedLapsCount || 0);
+            var ke = document.getElementById("kpiBotEmail");
+            if (ke && r.data.botEmail) ke.textContent = (r.data.botEmail.address || "bot@muntru.me") + (r.data.botEmail.providerConfigured ? " · activo" : " · sin clave");
+            var kr = document.getElementById("kpiRacesIr");
+            if (kr && r.data.raceSummaries) {
+              var tr = Number(r.data.raceSummaries.totalRaces || 0);
+              var nir = Number((r.data.raceSummaries.overall && r.data.raceSummaries.overall.netIrDelta) || 0);
+              kr.textContent = tr + " · " + (nir >= 0 ? "+" : "") + nir + " iR";
+            }
+            var kliv = document.getElementById("kpiLiveries");
+            if (kliv && r.data.liveriesCount != null) kliv.textContent = String(r.data.liveriesCount);
+            var ko = document.getElementById("kpiOptOut");
+            if (ko && r.data.optedOutCount != null) ko.textContent = String(r.data.optedOutCount);
             renderGuilds();
             if (r.data.radarConfig) {
               var rc = r.data.radarConfig;

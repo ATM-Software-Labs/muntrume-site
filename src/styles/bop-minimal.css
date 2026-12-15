@@ -580,6 +580,20 @@
     padding: 14px;
     border-radius: 14px;
   }
+  .bop-section__badges {
+    width: 100%;
+    gap: 6px;
+  }
+  .bop-track-picker,
+  .bop-track-select {
+    width: 100%;
+    max-width: 100%;
+    min-height: 36px;
+  }
+  .bop-sort-btn,
+  .bop-scope-btn {
+    min-height: 34px;
+  }
   .bop-table th:nth-child(3),
   .bop-table td:nth-child(3) {
     display: none;

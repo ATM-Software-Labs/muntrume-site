@@ -256,6 +256,22 @@ export default {
         },
       });
     }
+    if (url.pathname === "/api/races/summaries") {
+      const stub = env.GATEWAY ? await configureGateway(env) : null;
+      const summary = stub ? await stub.getRaceSummaries().catch(() => null) : null;
+      return new Response(
+        JSON.stringify({ ok: true, d1Reads: 0, ...(summary || { totalRaces: 0, byDay: {}, bySeason: {}, byCar: {} }) }),
+        {
+          status: 200,
+          headers: {
+            "Content-Type": "application/json; charset=utf-8",
+            "Access-Control-Allow-Origin": "*",
+            "Cache-Control": "public, max-age=120",
+            "X-Content-Type-Options": "nosniff",
+          },
+        },
+      );
+    }
     if (url.pathname === "/api/liveries/public") {
       const stub = env.GATEWAY ? await configureGateway(env) : null;
       const items = stub ? await stub.getPublishedLiveries().catch(() => []) : [];

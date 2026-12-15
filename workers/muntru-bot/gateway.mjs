@@ -51,6 +51,8 @@ import { buildSetupDiagnosis, buildSetupRequestReply, createG61Queue, detectSetu
 import { createTeamReposter } from "./team-reposter.mjs";
 import { createPhrasePicker } from "./team-voice.mjs";
 import { createInviteRegistry, guardOptOutWrite, handleOptOutMessage, sendInvite, detectPromoQuestion, buildPromoReply, canPromoInRole } from "./invite-flow.mjs";
+import { recordRaceReport, summarizeRaceReports } from "./race-summaries.mjs";
+import { isOptOutMessage, recordOptOut, detectOutreachLang } from "./outreach-optout.mjs";
 
 const GATEWAY = "https://gateway.discord.gg/?v=10&encoding=json";
 // GUILDS + GUILD_MEMBERS (optional) + GUILD_MESSAGES + DIRECT_MESSAGES + MESSAGE_CONTENT.
@@ -496,7 +498,11 @@ export class GatewayBot extends DurableObject {
     const bopCache = await this.ctx.storage.get("bop_laps_cache").catch(() => null);
     const dedicated = await this.ctx.storage.get("dedicated_channels_map").catch(() => null);
     const lastBoot = await this.ctx.storage.get("last_boot_verify").catch(() => null);
+    const raceHistory = (await this.ctx.storage.get("race_reports_history").catch(() => null)) || [];
+    const liveriesMap = (await this.ctx.storage.get("liveries_published_map").catch(() => null)) || {};
+    const optOutMap = (await this.ctx.storage.get("outreach_optout_map").catch(() => null)) || {};
     const activeWindow = await this.getActiveWindow();
+    const raceSummaries = summarizeRaceReports(Array.isArray(raceHistory) ? raceHistory : []);
     const guildId = String(env.DISCORD_GUILD_ID || "1188239582865661992");
     const protectedRoles = PROTECTED_ROLES.map((r) => ({ id: r.id, name: r.name, preserve: true }));
     // Resumen por servidor construido solo con lo ya leído arriba (0 lecturas extra, 0 D1).
@@ -531,6 +537,13 @@ export class GatewayBot extends DurableObject {
         emojiDiag: bopCache.emojiDiag || null,
       } : null,
       dedicatedChannels: dedicated || null,
+      botEmail: {
+        address: String(env.BOT_EMAIL_FROM || "bot@muntru.me"),
+        providerConfigured: Boolean(env.RESEND_API_KEY || env.BREVO_API_KEY),
+      },
+      raceSummaries,
+      liveriesCount: Object.keys(liveriesMap).length,
+      optedOutCount: Object.keys(optOutMap).length,
       lastBootVerify: lastBoot ? { at: lastBoot.at || null, progressiveAccess: lastBoot.progressiveAccess || null, bopLaps: lastBoot.bopLaps || null } : null,
     };
   }
@@ -707,6 +720,10 @@ export class GatewayBot extends DurableObject {
   async getPublishedLiveries() {
     const map = (await this.ctx.storage.get("liveries_published_map").catch(() => null)) || {};
     return Object.entries(map).map(([dedupeKey, v]) => ({ dedupeKey, ...v }));
+  }
+  async getRaceSummaries() {
+    const list = (await this.ctx.storage.get("race_reports_history").catch(() => null)) || [];
+    return summarizeRaceReports(Array.isArray(list) ? list : []);
   }
   async runBootVerifyOnce() {
     const prev = await this.ctx.storage.get("boot_verified_rev");
@@ -1095,6 +1112,24 @@ export class GatewayBot extends DurableObject {
             if (m.d.author?.id) reg.noteLang(m.d.author.id, m.d.content).catch(() => {});
           }
           if ((isDm || isMention) && selfId && !inGeneral) { // #general: the bot never posts (hard guard in api())
+            if (isDm && m.d.author?.id && !m.d.author?.bot && isOptOutMessage(m.d.content)) {
+              const lang = detectOutreachLang({ recentMessages: [m.d.content] });
+              await recordOptOut({
+                userId: m.d.author.id,
+                reason: "dm_opt_out",
+                store: { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) },
+              });
+              const ack = lang === "en"
+                ? "Got it—you've been opted out and I won't send you any further outreach messages."
+                : "Entendido, te he dado de baja de cualquier aviso. No volveré a escribirte.";
+              await this.api("POST", "/channels/" + m.d.channel_id + "/messages", {
+                content: ack,
+                flags: 4,
+                message_reference: m.d.id ? { message_id: m.d.id } : undefined,
+                allowed_mentions: { parse: [] },
+              });
+              break;
+            }
             if (inGeneral && !canReplyToGeneralMention(this.lastGeneralMentionReplyMs, Date.now(), Number(env.GENERAL_MENTION_COOLDOWN_MS || 120000))) {
               break; // Respect strict anti-spam cooldown in #general
             }
@@ -1177,6 +1212,13 @@ export class GatewayBot extends DurableObject {
           const lapsChId = String(env.AUTOSORT?.targets?.laps || env.DISCORD_CH_TELEMETRY || "1302272941643272243");
           if (String(m.d.channel_id) === lapsChId) {
             this.syncBopLaps({ dryRun: false }).catch((e) => log({ msg: "bop_laps_incremental_err", error: String(e && e.message).slice(0, 120) }));
+          }
+          const racesChId = String(env.DISCORD_CH_RACES || CHANNEL_ROUTES.series || "1374758830977712148");
+          if (String(m.d.channel_id) === racesChId) {
+            recordRaceReport({
+              msg: m.d,
+              store: { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) },
+            }).catch(() => {});
           }
           if (!inGeneral && env.DISCORD_ENGAGE_ENABLED !== "0") {
             const eng = await this.getEngagement();
