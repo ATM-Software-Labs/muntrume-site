@@ -16,8 +16,8 @@ const youtubeHotlaps = getYoutubeHotlaps();
 ---
 
 <Layout
-  title="BoP 2027 Season 1 (GT3, GTP, GT4, TCR) · Muntrume Motorsport"
-  description="Balance of Performance (BoP) 2027 Season 1 por categoría multimarca (>3 fabricantes) con subpáginas dedicadas GT3, GTP, GT4 y TCR ordenadas A–Z y referencia de Alberto Trujillo (3.4k iR)."
+  title="BoP 2027 Season 1 (GT3, GTP, GT4) · Muntrume Motorsport"
+  description="Balance of Performance (BoP) 2027 Season 1 por categoría multimarca (>3 fabricantes) con subpáginas dedicadas GT3, GTP y GT4 ordenadas A–Z y referencia de Alberto Trujillo (3.4k iR)."
   canonical="https://muntru.me/bop/"
   ogImage="https://muntru.me/og/calendar-2027s1.png"
   ogImageAlt="BoP 2027 Season 1 · Muntrume Motorsport"
@@ -34,7 +34,7 @@ const youtubeHotlaps = getYoutubeHotlaps();
           </div>
           <h1 class="r-h1" style="margin:4px 0 6px;">Balance of Performance (BoP)</h1>
           <p class="r-lead" style="margin:0;max-width:72ch;">
-            Categorías road multimarca separadas por subpágina (<strong>GT3</strong>, <strong>GTP</strong>, <strong>GT4</strong> y <strong>TCR</strong>), ordenadas <strong>A–Z</strong> y sin nombres de piloto en las filas.
+            Categorías road multimarca separadas por subpágina (<strong>GT3</strong>, <strong>GTP</strong> y <strong>GT4</strong>), ordenadas <strong>A–Z</strong> y sin nombres de piloto en las filas.
           </p>
         </div>
         <div class="bop-actions">
@@ -50,7 +50,7 @@ const youtubeHotlaps = getYoutubeHotlaps();
             <svg class="bop-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>
             Subpáginas por categoría
           </span>
-          <strong class="bop-kpi-val">4 <small>(GT3 · GTP · GT4 · TCR)</small></strong>
+          <strong class="bop-kpi-val">{categories.length} <small>({categories.map((c) => c.id).join(" · ")})</small></strong>
         </div>
         <div class="bop-kpi-card">
           <span class="bop-kpi-label">

@@ -17,7 +17,8 @@ export const LAPS_CHANNEL_ID = "1302272941643272243";
 export const BOP_DAILY_COOLDOWN_MS = 24 * 60 * 60 * 1000; // max 1 automatic post per 24h
 
 /** Canonical 2027 S1 road brands by category, strictly sorted A -> Z within each category. */
-export const CATEGORY_BRANDS_AZ = Object.freeze({
+/** Internal lap classifier: keeps single-brand classes so their laps never leak into GT3. Not published. */
+const LAP_CLASSIFIER_BRANDS = Object.freeze({
   GT3: Object.freeze([
     { brand: "Acura", code: "ACU", model: "Acura NSX GT3 EVO 22", emojiKeys: ["acura", "nsx"], matchRe: /\b(acura\s*nsx|nsx\s*gt3|acura)\b/i },
     { brand: "Aston Martin", code: "AST", model: "Aston Martin Vantage GT3 EVO", emojiKeys: ["aston", "astonmartin", "vantage"], matchRe: /\b(aston.*gt3|vantage\s*gt3|aston\s*martin)\b/i },
@@ -60,6 +61,14 @@ export const CATEGORY_BRANDS_AZ = Object.freeze({
     { brand: "FIA", code: "FIA", model: "FIA F4", emojiKeys: ["fia", "f4"], matchRe: /\b(fia\s*f4|formula\s*4|ir-?04)\b/i },
   ]),
 });
+
+/** BoP rule: only categories with MORE than 3 distinct brands are published (GT3, GTP, GT4), A–Z. */
+export const BOP_MIN_BRANDS_EXCLUSIVE = 3;
+export const CATEGORY_BRANDS_AZ = Object.freeze(
+  Object.fromEntries(
+    Object.entries(LAP_CLASSIFIER_BRANDS).filter(([, list]) => new Set(list.map((b) => b.brand)).size > BOP_MIN_BRANDS_EXCLUSIVE),
+  ),
+);
 
 /** 11 canonical 2027 S1 GT3 brands, strictly sorted A -> Z (backwards-compatible export). */
 export const GT3_BRANDS_AZ = CATEGORY_BRANDS_AZ.GT3;
@@ -201,7 +210,7 @@ export function parseLapsFromMessages(messages = []) {
     let brandObj = null;
     for (const cat of catOrder) {
       if (cat === "GT3" && /\b(valkyrie|lmh|499p|963|v-series|hybrid|arx)\b/i.test(raw)) continue;
-      const hit = (CATEGORY_BRANDS_AZ[cat] || []).find((b) => b.matchRe.test(raw));
+      const hit = (LAP_CLASSIFIER_BRANDS[cat] || []).find((b) => b.matchRe.test(raw));
       if (hit) {
         matchedCat = cat;
         brandObj = hit;
@@ -453,28 +462,22 @@ export function normalizeSeriesRequest(val, fallbackCategory = "GT3") {
     return { seriesKey: cat, seriesLabel: cat === "GT3" ? "GT Sprint (GT3)" : cat, categories: [cat], trackSource: cat === "GTP" || cat === "LMP2" ? "imsa" : "both" };
   }
   if (s === "all" || s === "todas" || s === "todo") {
-    return { seriesKey: "ALL", seriesLabel: "GT Sprint & IMSA", categories: ["GT3", "GTP", "LMP2"], trackSource: "split" };
+    return { seriesKey: "ALL", seriesLabel: "GT Sprint & IMSA", categories: ["GT3", "GTP"], trackSource: "split" };
   }
   if (s.includes("gt sprint") || s === "gtsprint") {
     return { seriesKey: "GT Sprint", seriesLabel: "GT Sprint (GT3)", categories: ["GT3"], trackSource: "gtSprint" };
   }
   if (s === "imsa") {
-    return { seriesKey: "IMSA", seriesLabel: "IMSA (GTP · LMP2 · GT3)", categories: ["GTP", "LMP2", "GT3"], trackSource: "imsa" };
+    return { seriesKey: "IMSA", seriesLabel: "IMSA (GTP · GT3)", categories: ["GTP", "GT3"], trackSource: "imsa" };
   }
   if (s === "gtp" || s.includes("gtp")) {
     return { seriesKey: "GTP", seriesLabel: "IMSA · GTP", categories: ["GTP"], trackSource: "imsa" };
-  }
-  if (s === "lmp2" || s.includes("lmp2")) {
-    return { seriesKey: "LMP2", seriesLabel: "IMSA · LMP2", categories: ["LMP2"], trackSource: "imsa" };
   }
   if (s === "gt3" || s.includes("gt3")) {
     return { seriesKey: "GT3", seriesLabel: "GT3", categories: ["GT3"], trackSource: "both" };
   }
   if (s === "gt4" || s.includes("gt4")) {
     return { seriesKey: "GT4", seriesLabel: "GT4", categories: ["GT4"], trackSource: "both" };
-  }
-  if (s === "formula" || s.includes("formula") || s.includes("f4")) {
-    return { seriesKey: "Formula", seriesLabel: "Formula", categories: ["Formula"], trackSource: "both" };
   }
   if (s.includes("nec") || s.includes("nürburgring") || s.includes("nurburgring")) {
     return { seriesKey: "NEC", seriesLabel: "NEC (Nürburgring)", categories: ["GT3"], trackSource: "nec" };
@@ -533,7 +536,7 @@ export function buildBopLapsPayload({
     const gtTrks = customTrack ? [customTrack] : (w?.gtSprintTrack ? [w.gtSprintTrack] : (w?.tracks || []).slice(0, 1));
     pushSection("GT Sprint", "GT3", gtTrks, 0xE1251B);
     const imsaTrks = customTrack ? [customTrack] : (w?.imsaTrack ? [w.imsaTrack] : (w?.tracks || []).slice(0, 1));
-    for (const imsaCat of ["GTP", "LMP2", "GT3"]) {
+    for (const imsaCat of ["GTP", "GT3"]) {
       pushSection("IMSA", imsaCat, imsaTrks, 0x0057B8);
     }
   } else if (req.trackSource === "gtSprint") {
@@ -825,7 +828,7 @@ export async function syncBopLapsTable({ env = {}, api, store, weeklyData, weekN
 
   // Group active categories that have laps (default GT3 always included)
   const activeCategories = ["GT3"];
-  for (const cat of ["GTP", "LMP2", "GT4", "Formula"]) {
+  for (const cat of ["GTP", "GT4"]) {
     if (parsedLaps.some((l) => l.category === cat)) activeCategories.push(cat);
   }
 
@@ -840,8 +843,8 @@ export async function syncBopLapsTable({ env = {}, api, store, weeklyData, weekN
     now: new Date(nowMs),
   });
 
-  // If GT4 or Formula also have weekly laps, append their separated embed cleanly
-  for (const extraCat of ["GT4", "Formula"]) {
+  // If GT4 also has weekly laps, append their separated embed cleanly
+  for (const extraCat of ["GT4"]) {
     if (!activeCategories.includes(extraCat)) continue;
     const extraBuilt = buildBopLapsPayload({
       weeklyData,
@@ -983,9 +986,7 @@ function normalizeSeriesToCategory(val) {
   const s = String(val || "").trim().toLowerCase();
   if (!s || s === "gt3" || s.includes("gt sprint") || s.includes("gt3")) return "GT3";
   if (s === "gtp" || s.includes("gtp") || s.includes("imsa")) return "GTP";
-  if (s === "lmp2" || s.includes("lmp2")) return "LMP2";
   if (s === "gt4" || s.includes("gt4")) return "GT4";
-  if (s === "formula" || s.includes("formula") || s.includes("f4")) return "Formula";
   if (s.includes("nec") || s.includes("nürburgring") || s.includes("nurburgring")) return "GT3";
   return "GT3";
 }
@@ -1024,12 +1025,10 @@ export function handleBopLapsAutocomplete(interaction, weeklyData) {
   if (fname === "serie" || fname === "series" || fname === "categoria" || fname === "category") {
     const pool = [
       { name: "GT Sprint · Solo GT3 (2027 S1)", value: "GT Sprint" },
-      { name: "IMSA · GTP / LMP2 / GT3 (2027 S1)", value: "IMSA" },
+      { name: "IMSA · GTP / GT3 (2027 S1)", value: "IMSA" },
       { name: "GTP · IMSA Prototype (2027 S1)", value: "GTP" },
       { name: "GT3 · Todas las series GT3 (2027 S1)", value: "GT3" },
-      { name: "LMP2 · IMSA Dallara P217 (2027 S1)", value: "LMP2" },
       { name: "GT4 · Sports Car Challenge (2027 S1)", value: "GT4" },
-      { name: "Formula · Super Formula / F4 (2027 S1)", value: "Formula" },
       { name: "NEC · Nürburgring Endurance (W13)", value: "NEC" },
     ];
     const choices = pool.filter((c) => !q || c.name.toLowerCase().includes(q) || c.value.toLowerCase().includes(q));

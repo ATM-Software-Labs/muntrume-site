@@ -11,7 +11,7 @@ import {
   type BopTrackOption,
 } from "./bop-scoring";
 
-export type BopCategoryId = "GT3" | "GTP" | "GT4" | "TCR";
+export type BopCategoryId = "GT3" | "GTP" | "GT4";
 
 interface BopCarSnapshot {
   car: string;
@@ -123,22 +123,13 @@ const MULTI_BRAND_CATALOG: Array<{
       { brand: "Porsche", car: "Porsche 718 Cayman GT4", logo: "/assets/brand/logos/logo-porsche.webp" },
     ],
   },
-  {
-    id: "TCR",
-    slug: "tcr",
-    title: "TCR · 4 modelos (3+ marcas)",
-    shortLabel: "TCR (4)",
-    subtitle: "TCR Virtual Challenge · Tracción delantera",
-    accent: "#F59E0B",
-    seriesBadge: "TCR Road",
-    brands: [
-      { brand: "Audi", car: "Audi RS 3 LMS", logo: "/assets/brand/logos/logo-audi.svg" },
-      { brand: "Honda", car: "Honda Civic Type R TCR", logo: "/assets/brand/logos/logo-honda.svg" },
-      { brand: "Hyundai", car: "Hyundai Elantra N TC", logo: "/assets/brand/logos/logo-hyundai.svg" },
-      { brand: "Hyundai", car: "Hyundai Veloster N TC", logo: "/assets/brand/logos/logo-hyundai.svg" },
-    ],
-  },
 ];
+
+/** BoP rule: only categories with MORE than 3 distinct brands are published. */
+export const MIN_BRANDS_EXCLUSIVE = 3;
+function isMultiBrand(cat: { brands: Array<{ brand: string }> }): boolean {
+  return new Set(cat.brands.map((b) => b.brand)).size > MIN_BRANDS_EXCLUSIVE;
+}
 
 const snapshotCars = (bopSnapshot as { cars?: Record<string, BopCarSnapshot> }).cars || {};
 
@@ -158,7 +149,6 @@ export function getAllBopCategories(): BopCategoryData[] {
     GT3: weekMeta.gtSprintTrack,
     GTP: weekMeta.imsaTrack,
     GT4: "",
-    TCR: "",
   };
   const rawSnapshotLaps = Array.isArray((bopLapsSnapshot as { laps?: BopLapRecord[] })?.laps)
     ? (bopLapsSnapshot as { laps: BopLapRecord[] }).laps
@@ -169,7 +159,7 @@ export function getAllBopCategories(): BopCategoryData[] {
     activeTracksByCat,
   );
 
-  return MULTI_BRAND_CATALOG.map((cat) => {
+  return MULTI_BRAND_CATALOG.filter(isMultiBrand).map((cat) => {
     const ref = fastestByCat[cat.id] || null;
     const availableTracks = tracksByCat[cat.id] || [];
     const activeTrack = selectedTrackByCat[cat.id] || ref?.track || activeTracksByCat[cat.id] || "Sin circuito activo";

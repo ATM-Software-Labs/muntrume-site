@@ -1,4 +1,5 @@
 import {
+  cleanLapDisplay,
   computeBopScoreAndTier,
   filterLapsByScope,
   formatDeltaSec,
@@ -97,7 +98,7 @@ function renderSectionForTrack(section: HTMLElement, requestedTrack?: string): v
   if (badge) {
     const target = badge.querySelector<HTMLElement>("[data-ref-text]") || badge;
     if (ref) {
-      target.textContent = `Ref. ${cat} (3.4k iR): ${ref.lapFormatted}`;
+      target.textContent = `Ref. ${cat} (3.4k iR): ${cleanLapDisplay(ref.lapFormatted, ref.lapMs)}`;
       badge.style.color = "#34d399";
       badge.style.borderColor = "rgba(16,185,129,0.45)";
     } else {
@@ -120,7 +121,7 @@ function renderSectionForTrack(section: HTMLElement, requestedTrack?: string): v
 
     if (hit && lapCell) {
       row.setAttribute("data-lap-ms", String(hit.lapMs));
-      lapCell.textContent = hit.lapFormatted;
+      lapCell.textContent = cleanLapDisplay(hit.lapFormatted, hit.lapMs);
       lapCell.classList.add("is-live");
 
       if (ref) {

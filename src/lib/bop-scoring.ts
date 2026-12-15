@@ -78,6 +78,26 @@ const CATEGORY_PACE_SCALE: Record<string, { minFactor: number; maxFactor: number
   TCR: { minFactor: 1.06, maxFactor: 1.3 },
 };
 
+/**
+ * Display-safe lap time: strips variant suffixes like "(_R)" / "_R" and always renders
+ * from the real lapMs when the raw text is malformed or disagrees with it. Never invents data.
+ */
+export function cleanLapDisplay(raw: string | undefined | null, lapMs: number): string {
+  const ms = Number(lapMs);
+  if (!Number.isFinite(ms) || ms <= 0) return "";
+  const mins = Math.floor(ms / 60000);
+  const secs = ((ms % 60000) / 1000).toFixed(3).padStart(6, "0");
+  const fromMs = mins + ":" + secs;
+  const txt = String(raw || "")
+    .replace(/\s*\([^)]*\)\s*/g, "")
+    .replace(/_[a-z0-9]+$/i, "")
+    .trim();
+  const m = txt.match(/^(\d{1,2}):(\d{2})\.(\d{3})$/);
+  if (!m) return fromMs;
+  const parsed = Number(m[1]) * 60000 + Number(m[2]) * 1000 + Number(m[3]);
+  return parsed === Math.round(ms) ? txt : fromMs;
+}
+
 export function isDisallowedBopLayout(track: string | undefined | null): boolean {
   return NON_BOP_LAYOUT_RE.test(String(track || ""));
 }
@@ -275,7 +295,7 @@ export function selectBestLapsByCategoryBrand(
       if (!perBrand[brand] || ms < perBrand[brand].lapMs) {
         perBrand[brand] = {
           lapMs: ms,
-          lapFormatted: String(l.lapFormatted || ""),
+          lapFormatted: cleanLapDisplay(l.lapFormatted, ms),
           variant: l.variant ? String(l.variant) : "",
           track: formatTrackDisplay(track),
         };
@@ -313,7 +333,7 @@ export function selectBestLapsByCategoryBrand(
       if (!bestByCatBrand[key] || ms < bestByCatBrand[key].lapMs) {
         bestByCatBrand[key] = {
           lapMs: ms,
-          lapFormatted: String(hit.lapFormatted || ""),
+          lapFormatted: cleanLapDisplay(hit.lapFormatted, ms),
           variant: hit.variant ? String(hit.variant) : "",
           track: formatTrackDisplay(hit.track),
         };

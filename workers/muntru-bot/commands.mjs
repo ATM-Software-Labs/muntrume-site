@@ -88,11 +88,10 @@ export const AUTOSORT_COMMANDS = [
       {
         type: 3, name: "categoria", description: "Categoría road", required: false,
         choices: [
-          { name: "Todas (GT3, GTP, GT4, TCR)", value: "ALL" },
+          { name: "Todas (GT3, GTP, GT4)", value: "ALL" },
           { name: "GT3 (11 marcas · GT Sprint / IMSA)", value: "GT3" },
-          { name: "GTP (5 marcas · IMSA)", value: "GTP" },
+          { name: "GTP (6 marcas · IMSA)", value: "GTP" },
           { name: "GT4", value: "GT4" },
-          { name: "TCR", value: "TCR" },
         ],
       },
       { type: 5, name: "solo_para_mi", description: "Responder solo para mí (efímero)", required: false },
@@ -267,13 +266,12 @@ export function handleAutosortInteraction(interaction, { stub, env }) {
     const isPrivate = get("solo_para_mi") === true || get("ephemeral") === true;
     const rows = {
       GT3: "GT3 (11 marcas · GT Sprint `#E1251B` & IMSA `#0057B8`): Acura, Aston Martin, Audi, BMW, Chevrolet, Ferrari, Ford, Lamborghini, McLaren, Mercedes-AMG, Porsche.",
-      GTP: "GTP (5 marcas · IMSA `#0057B8`): Acura, BMW, Cadillac, Ferrari, Porsche.",
+      GTP: "GTP (6 marcas · IMSA `#0057B8`): Acura, Aston Martin, BMW, Cadillac, Ferrari, Porsche.",
       GT4: "GT4 (>3 marcas · Road): Aston Martin, BMW, Ford, McLaren, Mercedes-AMG, Porsche.",
-      TCR: "TCR (>3 marcas · Road): Audi, Honda, Hyundai.",
     };
     const lines = cat !== "ALL" && rows[cat]
       ? [rows[cat]]
-      : [rows.GT3, rows.GTP, rows.GT4, rows.TCR];
+      : [rows.GT3, rows.GTP, rows.GT4];
     return {
       response: {
         type: 4,

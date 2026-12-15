@@ -141,7 +141,7 @@ test("bop-laps: enforces max 1/day automatic post ONLY on new weekly records & e
   assert.match(cmdGeneral.response.data.content, /^[A-Za-z0-9]/);
   assert.doesNotMatch(JSON.stringify(cmdGeneral.response.data), /\bhymo\b|◈|\[ACU\]/i);
 
-  // Series filtering: GT Sprint -> strictly GT3 only; IMSA -> GTP/LMP2/GT3; GTP -> strictly GTP
+  // Series filtering: GT Sprint -> strictly GT3 only; IMSA -> GTP/GT3 (LMP2 excluded: <=3 brands); GTP -> strictly GTP
   const cmdGtSprint = handleBopLapsInteraction({
     type: 2,
     channel_id: "1218987338600939590",
@@ -160,9 +160,9 @@ test("bop-laps: enforces max 1/day automatic post ONLY on new weekly records & e
   }, { weeklyData });
   assert.equal(cmdImsa.response.data.embeds.length, 1);
   assert.equal(cmdImsa.response.data.embeds[0].color, 0x0057B8);
-  assert.match(cmdImsa.response.data.embeds[0].title, /^IMSA · GTP · Dallara P217 \(LMP2\) · GT3/);
+  assert.match(cmdImsa.response.data.embeds[0].title, /^IMSA · GTP · GT3/);
   assert.ok(cmdImsa.response.data.embeds[0].fields.some((f) => f.name.startsWith("GTP ·")));
-  assert.ok(cmdImsa.response.data.embeds[0].fields.some((f) => f.name.startsWith("LMP2 (Dallara P217) ·")));
+  assert.ok(!cmdImsa.response.data.embeds[0].fields.some((f) => f.name.startsWith("LMP2")));
   assert.ok(cmdImsa.response.data.embeds[0].fields.some((f) => f.name.startsWith("GT3 ·")));
 
   const cmdGtp = handleBopLapsInteraction({
