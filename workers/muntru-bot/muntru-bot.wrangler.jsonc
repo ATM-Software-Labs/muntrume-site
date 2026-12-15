@@ -88,6 +88,9 @@
     // Daily owner digest by DM at 21:00 Europe/Madrid (Gateway alarm; cron slots are full). Sends ONLY to OWNER_USER_ID.
     "OWNER_USER_ID": "1056428300588818432", // Alberto Trujillo II (jostrume_16)
     "OWNER_DIGEST_ENABLED": "1",
+    // One-time DM campaign to current members: OFF by default; dry-run only counts the audience.
+    "PROMO_CAMPAIGN_ENABLED": "0",
+    "PROMO_CAMPAIGN_DRY_RUN": "1",
     "DISCORD_OWNER_QUERY": "Alberto Trujillo II",
     // AutoSort config (channel IDs, not names). sources = where misplaced messages are detected; targets = destinations.
     "AUTOSORT": {

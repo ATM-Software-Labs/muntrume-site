@@ -187,6 +187,15 @@ export function buildOwnerDigestEmbed(counters, extra = {}, nowMs = Date.now()) 
     add("Gateway", parts.join(" · "));
   }
 
+  if (extra.campaign && Array.isArray(extra.campaign.interested) && extra.campaign.interested.length) {
+    const ids = extra.campaign.interested.slice(0, 20).map((id) => "<@" + id + ">").join(" · ");
+    add("Campaña: interesados", extra.campaign.interested.length + " persona(s) respondieron «me interesa»: " + ids);
+  }
+  if (extra.campaign && extra.campaign.counts) {
+    const k = extra.campaign.counts;
+    const parts = [["sent", "pendientes"], ["interested", "interesados"], ["declined", "rechazados"], ["expired", "sin respuesta (30 días)"], ["failed", "DM cerrado"]].filter(([key]) => Number(k[key]) > 0).map(([key, label]) => k[key] + " " + label);
+    if (parts.length) add("Campaña por DM", parts.join(" · "));
+  }
   if (Array.isArray(extra.disabled) && extra.disabled.length) add("Funciones apagadas", extra.disabled.map((s) => "• " + s).join("\n"));
 
   const sinceMs = Date.parse(c.since);

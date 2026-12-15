@@ -52,6 +52,7 @@ import { createTeamReposter } from "./team-reposter.mjs";
 import { createPhrasePicker } from "./team-voice.mjs";
 import { createInviteRegistry, guardOptOutWrite, handleOptOutMessage, sendInvite, detectPromoQuestion, buildPromoReply, canPromoInRole } from "./invite-flow.mjs";
 import { recordRaceReport, summarizeRaceReports } from "./race-summaries.mjs";
+import { createPromoCampaign } from "./promo-campaign.mjs";
 import { createOwnerCounters, classifySelfRoleReply, listDisabledFeatures, runOwnerDigest } from "./owner-digest.mjs";
 import { isOptOutMessage, recordOptOut, detectOutreachLang } from "./outreach-optout.mjs";
 
@@ -70,7 +71,7 @@ export const CODE_REV = "49";
 export class GatewayBot extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
-    this.sorter = null; this.assistant = null; this.idleWatcher = null; this.engagement = null; this.digest = null; this.aiLoop = null;
+    this.sorter = null; this.assistant = null; this.idleWatcher = null; this.engagement = null; this.digest = null; this.aiLoop = null; this.promoCampaign = null;
     this.lastGeneralMentionReplyMs = 0;
     this.lastReactByChannel = new Map();
     this.lastMilestoneByChannel = new Map();
@@ -124,7 +125,7 @@ export class GatewayBot extends DurableObject {
     if (stored && stored.rev === String(conf?.rev || "")) { this.conf = stored; return { ok: true, changed: false }; }
     const next = { rev: String(conf?.rev || ""), vars: conf?.vars || {} };
     await this.ctx.storage.put("conf", next); await this.ctx.storage.delete("autosort"); // a new config revision resets the runtime /autosort override
-    this.conf = next; this.sorter = null; this.idleWatcher = null; this.engagement = null; this.digest = null; this.aiLoop = null;
+    this.conf = next; this.sorter = null; this.idleWatcher = null; this.engagement = null; this.digest = null; this.aiLoop = null; this.promoCampaign = null;
     return { ok: true, changed: true };
   }
   async mergedEnv() {
@@ -260,7 +261,10 @@ export class GatewayBot extends DurableObject {
     let g61 = null;
     try { const items = await this.getG61Queue().list(); g61 = { total: items.length, pending: items.filter((it) => it.status === "pending_access").length }; } catch {}
     const connected = !!this.ws && this.ready;
+    let campaign = null;
+    try { campaign = await this.getPromoCampaign().summary(); } catch {}
     return {
+      campaign,
       g61,
       gateway: { connected, lastReady: s.get("lastReady") || null, lastError: this.lastError },
       disabled: listDisabledFeatures(env, { intents: this.intents }),
@@ -274,6 +278,19 @@ export class GatewayBot extends DurableObject {
       counters: this.getOwnerCounters(), snapshots: () => this.ownerDigestSnapshots(), mode, log,
     });
   }
+  getPromoCampaign() {
+    if (!this.promoCampaign) {
+      const env = (this.conf && this.conf.vars) ? { ...this.env, ...this.conf.vars } : this.env;
+      this.promoCampaign = createPromoCampaign({
+        store: this.getTeamStore(), api: (m, r, b) => this.api(m, r, b), registry: this.getInviteRegistry(), env,
+        isActive: () => this.campaignWindowActive !== false, log,
+      });
+    }
+    return this.promoCampaign;
+  }
+  /** Admin: audience count only (never sends). */
+  async promoCampaignDryRun() { return this.getPromoCampaign().dryRun(); }
+  async promoCampaignSummary() { return this.getPromoCampaign().summary(); }
   getTeamStore() {
     return { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) };
   }
@@ -1156,6 +1173,10 @@ export class GatewayBot extends DurableObject {
           if (env.UNLOCKS_ENABLED === "1" && !isDm && !inGeneral) {
             await this.trackUnlock(m.d, env).catch((e) => log({ msg: "unlock_err", error: String(e && e.message).slice(0, 120) }));
           }
+          if (isDm && !m.d.author?.bot) {
+            const pc = await this.getPromoCampaign().onDirectMessage(m.d).catch(() => ({ handled: false }));
+            if (pc && pc.handled && pc.status !== "interested") break; // declined/closed: no further replies
+          }
           if (env.INVITES_ENABLED !== "0" && !m.d.author?.bot) {
             const reg = this.getInviteRegistry();
             const oo = await handleOptOutMessage(m.d, { registry: reg, api: (mm, r, b) => this.api(mm, r, b), selfId, isDm });
@@ -1303,6 +1324,7 @@ export class GatewayBot extends DurableObject {
   async alarm() {
     if (this.env.GATEWAY_ENABLED === "0") { try { this.ws && this.ws.close(1000); } catch {} return; }
     const win = await this.getActiveWindow();
+    this.campaignWindowActive = win.isActive;
     if (!win.isActive) {
       try { this.ws && this.ws.close(1000); } catch {}
       this.ws = null; this.ready = false;
@@ -1325,6 +1347,7 @@ export class GatewayBot extends DurableObject {
         }
       }
       await (await this.getDigest()).maybeSendDaily();
+      await this.getPromoCampaign().tick().catch((e) => log({ msg: "promo_campaign_err", error: String(e && e.message).slice(0, 120) }));
       await this.runOwnerDigestNow({ mode: "scheduled" }).catch((e) => log({ msg: "owner_digest_err", error: String(e && e.message).slice(0, 120) }));
       await this.sendWeeklyBriefing({ dryRun: false });
       await this.syncBopLaps({ dryRun: false });

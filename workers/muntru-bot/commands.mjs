@@ -155,7 +155,7 @@ export const AUTOSORT_COMMANDS = [
     contexts: [0],
     integration_types: [0],
     options: [
-      { type: 3, name: "accion", description: "Qué ver", required: false, choices: [{ name: "Plan de permisos (dry-run)", value: "plan" }, { name: "Nivel de una persona", value: "miembro" }, { name: "Enviar resumen diario al dueño ahora", value: "resumen" }] },
+      { type: 3, name: "accion", description: "Qué ver", required: false, choices: [{ name: "Plan de permisos (dry-run)", value: "plan" }, { name: "Nivel de una persona", value: "miembro" }, { name: "Enviar resumen diario al dueño ahora", value: "resumen" }, { name: "Campaña DM: contar público (dry-run)", value: "campana" }] },
       { type: 6, name: "usuario", description: "Persona (para ver su nivel)", required: false },
     ],
   },];
@@ -301,6 +301,18 @@ export function handleAutosortInteraction(interaction, { stub, env }) {
     const userId = String(get("usuario") || "");
     const action = userId ? "miembro" : String(get("accion") || "plan");
     if (action === "miembro" && !userId) return { response: eph("Elige una persona con la opción usuario. · Pick a member.") };
+    if (action === "campana") {
+      return {
+        response: { type: 5, data: { flags: 64 } },
+        after: async () => {
+          const res = stub && typeof stub.promoCampaignDryRun === "function" ? await stub.promoCampaignDryRun() : { ok: false, reason: "gateway_unavailable" };
+          const txt = res.ok
+            ? "Campaña DM (dry-run, no se envía nada): " + res.eligible + " personas elegibles de " + res.members + " miembros. Excluidos: " + Object.entries(res.excluded || {}).map(([k, v]) => k + " " + v).join(", ") + ". Interruptor: " + (res.enabled ? "activado" : "apagado") + "."
+            : "No se pudo contar el público: " + (res.reason || "error") + (res.status ? " (HTTP " + res.status + ")" : "") + ".";
+          await followup(interaction, env, { content: txt });
+        },
+      };
+    }
     if (action === "resumen") {
       return {
         response: { type: 5, data: { flags: 64 } },
