@@ -2085,7 +2085,9 @@ function bind(): void {
     void import("@tauri-apps/api/core")
       .then(({ invoke }) => invoke("open_overlay_editing"))
       .then(() => showNotice("Modo edición del HUD (F9). Vuelve a pulsarlo o F9 para devolver el clic a iRacing."))
-      .catch((err: unknown) => showNotice(err instanceof Error ? err.message : "No se pudo abrir el modo edición"));
+      .catch((err: unknown) =>
+        showNotice(typeof err === "string" ? err : err instanceof Error ? err.message : "No se pudo abrir el modo edición"),
+      );
   });
   document.getElementById("btnTopReset")?.addEventListener("click", () => {
     document.getElementById("btnResetLayout")?.click();

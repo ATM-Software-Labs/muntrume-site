@@ -745,6 +745,8 @@ pub(crate) fn trim_working_set() {}
 
 pub(crate) static OVERLAY_EDITING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 static OVERLAY_OPENING: AtomicBool = AtomicBool::new(false);
+/// Visibilidad pedida por el usuario (F10 / botón); evita re-mostrar un overlay ya ocultado.
+static OVERLAY_WANTED: AtomicBool = AtomicBool::new(false);
 /// `None` until the main window reports the driver's enabled widgets.
 static ENABLED_OVERLAY_WIDGETS: std::sync::Mutex<Option<Vec<String>>> = std::sync::Mutex::new(None);
 static OVERLAY_PLACING: AtomicBool = AtomicBool::new(false);
@@ -1347,14 +1349,21 @@ fn spawn_overlay_hotkeys(app: AppHandle) {
             if (f9_down && !prev_f9) || (alt_e && !prev_alt_e) {
                 let app_clone = app.clone();
                 tauri::async_runtime::spawn(async move {
-                    let _ = open_overlay_editing(app_clone).await;
+                    if let Err(msg) = open_overlay_editing(app_clone.clone()).await {
+                        let _ = app_clone.emit_to("main", "mmt-notice", msg);
+                    }
                 });
             }
             if (f10_down && !prev_f10) || (alt_h && !prev_alt_h) || (ctrl_shift_h && !prev_ctrl_shift_h) {
                 let app_clone = app.clone();
-                let show = app.get_webview_window("overlay").is_none();
+                let show = !app
+                    .get_webview_window("overlay")
+                    .map(|w| w.is_visible().unwrap_or(false))
+                    .unwrap_or(false);
                 tauri::async_runtime::spawn(async move {
-                    let _ = toggle_overlay(app_clone, show).await;
+                    if let Err(msg) = toggle_overlay(app_clone.clone(), show).await {
+                        let _ = app_clone.emit_to("main", "mmt-notice", msg);
+                    }
                 });
             }
             if alt_r && !prev_alt_r {
@@ -1409,8 +1418,12 @@ async fn toggle_overlay(app: AppHandle, show: bool) -> Result<bool, String> {
 #[tauri::command]
 async fn open_overlay_editing(app: AppHandle) -> Result<(), String> {
     OVERLAY_AUTO_HIDDEN_OFF_TRACK.store(false, Ordering::Relaxed);
-    let existed = app.get_webview_window("overlay").is_some();
-    if !existed {
+    // Un overlay oculto (reutilizado tras F10) cuenta como cerrado: F9 lo vuelve a mostrar en edición.
+    let visible = app
+        .get_webview_window("overlay")
+        .map(|w| w.is_visible().unwrap_or(false))
+        .unwrap_or(false);
+    if !visible {
         OVERLAY_EDITING.store(true, Ordering::Relaxed);
         set_overlay_visible(app.clone(), true).await?;
         apply_overlay_edit_state(&app, true);
@@ -1447,8 +1460,6 @@ fn reveal_overlay(window: &tauri::WebviewWindow) {
     let _ = window.set_always_on_top(true);
     let _ = window.emit("mmt-overlay-repaint", ());
 }
-
-static OVERLAY_RETRY_SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
 
 fn overlay_profile_root() -> std::path::PathBuf {
     #[cfg(windows)]
@@ -1568,10 +1579,21 @@ fn cleanup_stale_overlay_profiles(root: &std::path::Path) {
     }
 }
 
+/// Argumentos de navegador de la ventana principal (tauri.conf.json). WebView2 solo permite un
+/// entorno por carpeta de datos: toda ventana que comparta WEBVIEW2_USER_DATA_FOLDER debe pedirlo
+/// con exactamente los mismos argumentos u obtiene HRESULT 0x8007139F (ERROR_INVALID_STATE).
+fn main_browser_args(app: &AppHandle) -> Option<String> {
+    app.config()
+        .app
+        .windows
+        .iter()
+        .find(|w| w.label == "main")
+        .and_then(|w| w.additional_browser_args.clone())
+}
+
 fn build_overlay_window(
     app: &AppHandle,
     frame: &OverlayFrame,
-    data_dir: Option<std::path::PathBuf>,
     transparent: bool,
 ) -> tauri::Result<tauri::WebviewWindow> {
     let mut builder = tauri::WebviewWindowBuilder::new(
@@ -1591,8 +1613,10 @@ fn build_overlay_window(
     .focused(false)
     .focusable(OVERLAY_EDITING.load(Ordering::Relaxed))
     .initialization_script("window.__MMT_OVERLAY__=1;try{document.documentElement.classList.add('overlay-mode')}catch(e){}");
-    if let Some(dir) = data_dir {
-        builder = builder.data_directory(dir);
+    // Mismo entorno WebView2 que la ventana principal: misma carpeta de datos (sin data_directory
+    // propio) y mismos argumentos de navegador.
+    if let Some(args) = main_browser_args(app) {
+        builder = builder.additional_browser_args(&args);
     }
     if transparent {
         builder = builder
@@ -1602,8 +1626,62 @@ fn build_overlay_window(
     builder.build()
 }
 
+/// Libera OVERLAY_OPENING al salir de la apertura por cualquier camino (Ok, Err o pánico).
+struct OverlayOpeningGuard;
+
+impl Drop for OverlayOpeningGuard {
+    fn drop(&mut self) {
+        OVERLAY_OPENING.store(false, Ordering::Release);
+    }
+}
+
+/// Destruye la ventana "overlay" (si existe) y espera a que la etiqueta quede libre antes de
+/// devolver, para no recrear la misma etiqueta mientras la anterior aún se está cerrando.
+async fn destroy_overlay_and_wait(app: &AppHandle) -> bool {
+    if let Some(window) = app.get_webview_window("overlay") {
+        let _ = window.destroy();
+    }
+    for _ in 0..40 {
+        if app.get_webview_window("overlay").is_none() {
+            return true;
+        }
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+    app.get_webview_window("overlay").is_none()
+}
+
+fn overlay_error_message(raw: &str) -> String {
+    let lower = raw.to_ascii_lowercase();
+    if lower.contains("8007139f") || lower.contains("invalid state") || lower.contains("estado no v") {
+        return "No se pudo abrir el overlay (WebView2 0x8007139F). Reinicia MMT Sync; si se repite, actualiza WebView2 Runtime desde Windows Update y vuelve a intentarlo.".into();
+    }
+    if lower.contains("webview2") || lower.contains("0x8007") || lower.contains("0x8000") {
+        return format!("No se pudo abrir el overlay ({raw}). Reinicia MMT Sync y comprueba que WebView2 Runtime está actualizado.");
+    }
+    format!("No se pudo abrir el overlay: {raw}")
+}
+
+/// Si la página del overlay no llega a llamar a notify_overlay_ready (fallo de carga o de
+/// render), la ventana quedaría creada pero invisible. Tras un margen se muestra igualmente
+/// (si el usuario sigue queriéndola visible) para que el estado nunca quede colgado.
+fn schedule_overlay_reveal_fallback(app: &AppHandle) {
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        tokio::time::sleep(Duration::from_millis(3500)).await;
+        if !OVERLAY_WANTED.load(Ordering::Acquire) || OVERLAY_REVEALED.load(Ordering::Acquire) {
+            return;
+        }
+        if let Some(window) = app.get_webview_window("overlay") {
+            live::note_overlay_listening(true);
+            reveal_overlay(&window);
+            live::replay_overlay_cache(&app);
+        }
+    });
+}
+
 pub(crate) async fn set_overlay_visible(app: AppHandle, show: bool) -> Result<bool, String> {
     if show {
+        OVERLAY_WANTED.store(true, Ordering::Release);
         if let Some(window) = app.get_webview_window("overlay") {
             live::note_overlay_listening(true);
             reveal_overlay(&window);
@@ -1615,83 +1693,84 @@ pub(crate) async fn set_overlay_visible(app: AppHandle, show: bool) -> Result<bo
             .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
             .is_err()
         {
-            for _ in 0..40 {
+            // Apertura ya en curso (doble clic, F10 + botón...): esperar su resultado en lugar
+            // de lanzar una segunda creación con la misma etiqueta.
+            for _ in 0..120 {
                 tokio::time::sleep(Duration::from_millis(50)).await;
-                if let Some(window) = app.get_webview_window("overlay") {
-                    if window.is_visible().unwrap_or(false) {
-                        reveal_overlay(&window);
-                    }
-                    let _ = app.emit_to("main", "mmt-overlay-visibility", true);
-                    return Ok(true);
+                if !OVERLAY_OPENING.load(Ordering::Acquire) {
+                    break;
                 }
             }
-            return Err("El overlay ya se está abriendo.".into());
+            if app.get_webview_window("overlay").is_some() {
+                let _ = app.emit_to("main", "mmt-overlay-visibility", true);
+                return Ok(true);
+            }
+            if OVERLAY_OPENING.load(Ordering::Acquire) {
+                return Err("El overlay ya se está abriendo. Espera unos segundos.".into());
+            }
+            OVERLAY_WANTED.store(false, Ordering::Release);
+            let _ = app.emit_to("main", "mmt-overlay-visibility", false);
+            return Err("No se pudo abrir el overlay. Vuelve a intentarlo o reinicia MMT Sync.".into());
         }
+        let _opening = OverlayOpeningGuard;
+        // Una etiqueta "overlay" medio cerrada impediría crear la nueva: esperar a que se libere.
+        if !destroy_overlay_and_wait(&app).await {
+            OVERLAY_WANTED.store(false, Ordering::Release);
+            let _ = app.emit_to("main", "mmt-overlay-visibility", false);
+            return Err("El overlay anterior aún se está cerrando. Vuelve a intentarlo en unos segundos.".into());
+        }
+        OVERLAY_REVEALED.store(false, Ordering::Release);
         let frame = resolved_overlay_frame(&app);
-        let profile_root = overlay_profile_root();
-        cleanup_stale_overlay_profiles(&profile_root);
+        cleanup_stale_overlay_profiles(&overlay_profile_root());
 
-        // Intento 1: reutilizar el entorno WebView2 ya inicializado de la app principal (evita colisión 0x8007139F)
-        let first_attempt = build_overlay_window(&app, &frame, None, true);
-        let built = match first_attempt {
+        // Intento 1: overlay transparente sobre el mismo entorno WebView2 que la ventana principal.
+        // Intento 2 (solo si falla algo distinto del entorno): misma configuración sin transparencia.
+        let built = match build_overlay_window(&app, &frame, true) {
             Ok(win) => Ok(win),
-            Err(_) => {
-                if let Some(stale) = app.get_webview_window("overlay") {
-                    let _ = stale.destroy();
-                }
-                tokio::time::sleep(Duration::from_millis(180)).await;
-                cleanup_stale_overlay_profiles(&profile_root);
-
-                // Intento 2: perfil aislado nuevo con transparencia
-                let seq = OVERLAY_RETRY_SEQ.fetch_add(1, Ordering::Relaxed);
-                let isolated_dir = profile_root.join(format!("webview-overlay-fb-{}-{seq}", std::process::id()));
-                let _ = std::fs::create_dir_all(&isolated_dir);
-
-                match build_overlay_window(&app, &frame, Some(isolated_dir), true) {
-                    Ok(win) => Ok(win),
-                    Err(_) => {
-                        if let Some(stale) = app.get_webview_window("overlay") {
-                            let _ = stale.destroy();
-                        }
-                        tokio::time::sleep(Duration::from_millis(120)).await;
-                        // Intento 3: respaldo sin transparencia sobre el entorno principal
-                        build_overlay_window(&app, &frame, None, false)
-                    }
+            Err(first) => {
+                let first_msg = first.to_string();
+                if first_msg.to_ascii_lowercase().contains("8007139f") {
+                    Err(first_msg)
+                } else if destroy_overlay_and_wait(&app).await {
+                    build_overlay_window(&app, &frame, false).map_err(|e| e.to_string())
+                } else {
+                    Err(first_msg)
                 }
             }
         };
         let window = match built {
             Ok(window) => window,
-            Err(e) => {
-                OVERLAY_OPENING.store(false, Ordering::Release);
-                if let Some(stale) = app.get_webview_window("overlay") {
-                    let _ = stale.destroy();
-                }
-                let msg = e.to_string();
-                if msg.to_ascii_lowercase().contains("8007139f") {
-                    return Err("No se pudo abrir el overlay (WebView2 0x8007139F). Cierra otros overlays o reinicia MMT Sync.".into());
-                }
-                return Err(format!("No se pudo abrir el overlay: {msg}"));
+            Err(msg) => {
+                let _ = destroy_overlay_and_wait(&app).await;
+                OVERLAY_WANTED.store(false, Ordering::Release);
+                OVERLAY_EDITING.store(false, Ordering::Relaxed);
+                live::note_overlay_listening(false);
+                let _ = app.emit_to("main", "mmt-overlay-visibility", false);
+                let _ = app.emit_to("main", "mmt-overlay-edit", false);
+                return Err(overlay_error_message(&msg));
             }
         };
         prepare_overlay_surface(&window);
         watch_overlay_geometry(&window);
         save_overlay_frame(&frame);
-        OVERLAY_OPENING.store(false, Ordering::Release);
+        schedule_overlay_reveal_fallback(&app);
         let _ = app.emit_to("main", "mmt-overlay-visibility", true);
         Ok(true)
     } else {
+        OVERLAY_WANTED.store(false, Ordering::Release);
         OVERLAY_EDITING.store(false, Ordering::Relaxed);
         OVERLAY_REVEALED.store(false, Ordering::Release);
         live::note_overlay_listening(false);
         if let Some(window) = app.get_webview_window("overlay") {
-            // Reutilizar la ventana del overlay ocultándola en lugar de destruirla para evitar HRESULT(0x8007139F)
+            // Ocultar y reutilizar la ventana: recrearla en cada F10 multiplicaba las
+            // creaciones de WebView2 y las carreras de cierre/apertura con la misma etiqueta.
             let _ = window.set_ignore_cursor_events(true);
             let _ = window.set_focusable(false);
             let _ = window.hide();
         }
         trim_working_set();
         let _ = app.emit_to("main", "mmt-overlay-visibility", false);
+        let _ = app.emit_to("main", "mmt-overlay-edit", false);
         Ok(false)
     }
 }
@@ -1713,6 +1792,10 @@ fn set_main_telemetry(enabled: bool) {
 #[tauri::command]
 fn notify_overlay_ready(app: AppHandle) {
     live::replay_overlay_cache(&app);
+    // Si el usuario ocultó el overlay mientras cargaba, no volver a mostrarlo.
+    if !OVERLAY_WANTED.load(Ordering::Acquire) {
+        return;
+    }
     if let Some(window) = app.get_webview_window("overlay") {
         reveal_overlay(&window);
         if OVERLAY_EDITING.load(Ordering::Relaxed) {
@@ -1734,17 +1817,25 @@ fn reset_overlay_positions(app: AppHandle) {
 
 #[tauri::command]
 async fn reset_overlay_window(app: AppHandle, reopen: bool) -> Result<bool, String> {
-    OVERLAY_OPENING.store(false, Ordering::Release);
+    // No pisar una apertura en curso: esperar a que termine antes de destruir.
+    for _ in 0..60 {
+        if !OVERLAY_OPENING.load(Ordering::Acquire) {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+    OVERLAY_WANTED.store(false, Ordering::Release);
     OVERLAY_EDITING.store(false, Ordering::Relaxed);
     OVERLAY_REVEALED.store(false, Ordering::Release);
     live::note_overlay_listening(false);
-    if let Some(window) = app.get_webview_window("overlay") {
-        let _ = window.destroy();
-    }
+    let gone = destroy_overlay_and_wait(&app).await;
     let _ = app.emit_to("main", "mmt-overlay-visibility", false);
-    tokio::time::sleep(Duration::from_millis(180)).await;
+    let _ = app.emit_to("main", "mmt-overlay-edit", false);
     cleanup_stale_overlay_profiles(&overlay_profile_root());
     trim_working_set();
+    if !gone {
+        return Err("El overlay aún se está cerrando. Vuelve a intentarlo en unos segundos.".into());
+    }
     if reopen {
         set_overlay_visible(app, true).await
     } else {

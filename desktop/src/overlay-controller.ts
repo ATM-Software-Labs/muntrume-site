@@ -109,7 +109,7 @@ export function initFloatingOverlayController(
       syncUi(false, false);
       showNotice("Overlays cerrados por completo (0% GPU · <12 MB RAM).");
     } catch (err: unknown) {
-      showNotice(err instanceof Error ? err.message : "No se pudieron cerrar los overlays");
+      showNotice(typeof err === "string" ? err : err instanceof Error ? err.message : "No se pudieron cerrar los overlays");
     } finally {
       inFlight = false;
     }
@@ -134,7 +134,7 @@ export function initFloatingOverlayController(
         );
       } catch (err: unknown) {
         syncUi(active, editActive);
-        showNotice(err instanceof Error ? err.message : "No se pudo cambiar el modo de edición del HUD");
+        showNotice(typeof err === "string" ? err : err instanceof Error ? err.message : "No se pudo cambiar el modo de edición del HUD");
       } finally {
         inFlight = false;
       }

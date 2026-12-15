@@ -3327,8 +3327,14 @@ function ensureLayoutSchemaV2(force = false): void {
           try {
             const { invoke } = await import("@tauri-apps/api/core");
             await invoke("open_overlay_editing");
-          } catch {
-            // browser preview: no floating HUD to edit
+          } catch (err: unknown) {
+            // Browser preview: no floating HUD to edit. In the app, surface the backend
+            // message (e.g. WebView2 0x8007139F) instead of failing silently.
+            if (typeof err === "string" && err) {
+              void import("@tauri-apps/api/event")
+                .then(({ emitTo }) => emitTo("main", "mmt-notice", err))
+                .catch(() => {});
+            }
           }
         })();
       });
