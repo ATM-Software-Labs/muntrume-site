@@ -1,0 +1,118 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  SELF_ROLES, RETIRED_SELF_ROLES, PROTECTED_ROLE_IDS, SELF_ROLE_REASON, handleSelfRoleInteraction, evaluateSelfRole,
+  guardSelfRoleWrite, setRoleCache, clearRoleCache, buildRoleSelectorPayload, buildRolesCommand, resolveRolesChannel,
+} from "../../workers/muntru-bot/self-roles.mjs";
+import { AUTOSORT_COMMANDS } from "../../workers/muntru-bot/commands.mjs";
+
+const G = "1188239582865661992";
+const IRACING = SELF_ROLES[0].id;
+const FAN = RETIRED_SELF_ROLES[0].id;
+const ADMIN = PROTECTED_ROLE_IDS.teamAdmin;
+const FOUNDER = "3000000000000000001", LEVEL1 = "5000000001", BOTROLE = "3000000000000000002", DANGER = "3000000000000000003";
+const ENV = { DISCORD_GUILD_ID: G, FOUNDER_ROLE_IDS: FOUNDER, UNLOCK_ROLE_IDS: "1:" + LEVEL1 };
+const ROLES = [
+  { id: G, name: "@everyone", permissions: "0" },
+  { id: IRACING, name: "Iracing", permissions: "0" },
+  { id: FAN, name: "Fans", permissions: "0" },
+  { id: ADMIN, name: "Team Admin", permissions: String(1n << 3n) },
+  { id: FOUNDER, name: "Fundadores", permissions: "0" },
+  { id: LEVEL1, name: "Piloto", permissions: "0" },
+  { id: BOTROLE, name: "Some Bot", permissions: "0", managed: true, tags: { bot_id: "42" } },
+  { id: DANGER, name: "Helpers", permissions: String(1n << 13n) },
+];
+
+/** API double that enforces the central guard exactly like gateway.api() / discordRestApi(). */
+function makeApi(roles = ROLES) {
+  const calls = [];
+  const api = async (method, route, body, reason) => {
+    const blocked = guardSelfRoleWrite(method, route, reason, { env: ENV });
+    calls.push({ method, route, reason, blocked });
+    if (blocked) return { ok: false, status: 403, data: { blocked } };
+    if (method === "GET") return { ok: true, status: 200, data: roles };
+    return { ok: true, status: 204, data: null };
+  };
+  return { api, calls, writes: () => calls.filter((c) => c.method !== "GET" && !c.blocked) };
+}
+const btn = (key, roles = []) => ({ type: 3, guild_id: G, member: { user: { id: "111111111111111111" }, roles }, data: { custom_id: "selfrole:" + key } });
+const cmd = (rol, accion, roles = [], name = "roles") => ({ type: 2, guild_id: G, member: { user: { id: "111111111111111111" }, roles }, data: { name, options: [rol && { name: "rol", value: rol }, accion && { name: "accion", value: accion }].filter(Boolean) } });
+
+test("one shared allowlist feeds /roles and the roles channel", () => {
+  const ids = buildRoleSelectorPayload().payload.components.flatMap((r) => r.components.map((c) => c.custom_id.slice(9)));
+  const choices = buildRolesCommand().options[0].choices.map((c) => c.value);
+  assert.deepEqual(ids, SELF_ROLES.map((r) => r.key));
+  assert.deepEqual(choices, SELF_ROLES.map((r) => r.key));
+  const reg = AUTOSORT_COMMANDS.find((c) => c.name === "roles");
+  assert.ok(reg && !reg.default_member_permissions, "/roles is registered for everyone");
+  assert.equal(resolveRolesChannel({ ROLES_CHANNEL_ID: "1188239583478022167" }), null, "never #general");
+  assert.equal(resolveRolesChannel({}), null);
+  assert.equal(resolveRolesChannel({ ROLES_CHANNEL_ID: "777" }), "777");
+});
+
+test("free selection: add and remove via the roles-channel button and via /roles", async () => {
+  clearRoleCache();
+  const { api, writes } = makeApi();
+  let r = await handleSelfRoleInteraction(btn("iracing"), { env: ENV, api });
+  assert.match(r.response.data.content, /activado/);
+  r = await handleSelfRoleInteraction(btn("iracing", [IRACING]), { env: ENV, api });
+  assert.match(r.response.data.content, /retirado/);
+  r = await handleSelfRoleInteraction(cmd("iracing", "poner"), { env: ENV, api });
+  assert.match(r.response.data.content, /activado/);
+  r = await handleSelfRoleInteraction(cmd("iracing", "quitar", [IRACING]), { env: ENV, api });
+  assert.match(r.response.data.content, /retirado/);
+  r = await handleSelfRoleInteraction(cmd("iracing", "alternar", [], "rol"), { env: ENV, api });
+  assert.match(r.response.data.content, /activado/, "legacy /rol still works");
+  const w = writes();
+  assert.deepEqual(w.map((c) => c.method), ["PUT", "DELETE", "PUT", "DELETE", "PUT"]);
+  assert.ok(w.every((c) => c.reason === SELF_ROLE_REASON && c.route.endsWith("/members/111111111111111111/roles/" + IRACING)));
+  const list = await handleSelfRoleInteraction(cmd(null, null, [IRACING]), { env: ENV, api });
+  assert.match(list.response.data.content, /iRacing\*\* \(activo\)/);
+  assert.equal(list.response.data.flags, 64);
+});
+
+test("cleanup: retired Fan role is no longer selectable (only removable)", async () => {
+  clearRoleCache();
+  const { api, writes } = makeApi();
+  const r = await handleSelfRoleInteraction(btn("fan"), { env: ENV, api });
+  assert.match(r.response.data.content, /no se puede elegir/);
+  assert.equal(writes().length, 0);
+  const rm = await handleSelfRoleInteraction(cmd("fan", "quitar", [FAN]), { env: ENV, api });
+  assert.match(rm.response.data.content, /retirado/);
+  assert.equal(writes()[0].method, "DELETE");
+  assert.ok(!SELF_ROLES.some((s) => s.key === "fan" || s.key === "setups" || s.key === "endurance"));
+});
+
+test("admin, founders, level, bot and dangerous-permission roles are blocked on both paths", async () => {
+  clearRoleCache();
+  for (const id of [ADMIN, FOUNDER, LEVEL1, BOTROLE, DANGER, PROTECTED_ROLE_IDS.endurance, PROTECTED_ROLE_IDS.muntruBot]) {
+    const { api, writes } = makeApi();
+    const a = await handleSelfRoleInteraction(btn(id), { env: ENV, api });
+    const b = await handleSelfRoleInteraction(cmd(id, "poner"), { env: ENV, api });
+    const c = await handleSelfRoleInteraction(cmd(id, "quitar", [id]), { env: ENV, api });
+    for (const x of [a, b, c]) assert.match(x.response.data.content, /no se puede elegir/, id);
+    assert.equal(writes().length, 0, "no role write for " + id);
+  }
+  const bot = await handleSelfRoleInteraction({ ...btn("iracing"), member: { user: { id: "b", bot: true }, roles: [] } }, { env: ENV, api: makeApi().api });
+  assert.match(bot.response.data.content, /bots/i);
+});
+
+test("server-side guard at assignment time: crafted writes and dangerous allowlisted roles are refused", () => {
+  clearRoleCache();
+  const route = (rid) => "/guilds/" + G + "/members/111111111111111111/roles/" + rid;
+  assert.equal(guardSelfRoleWrite("PUT", route(IRACING), SELF_ROLE_REASON, { env: ENV }), "self_role_blocked:role_unverified", "fail-closed without metadata");
+  setRoleCache(G, ROLES);
+  assert.equal(guardSelfRoleWrite("PUT", route(IRACING), SELF_ROLE_REASON, { env: ENV }), null);
+  assert.equal(guardSelfRoleWrite("PUT", route(ADMIN), SELF_ROLE_REASON, { env: ENV }), "self_role_blocked:protected_role");
+  assert.equal(guardSelfRoleWrite("PUT", route(FOUNDER), SELF_ROLE_REASON, { env: ENV }), "self_role_blocked:protected_role");
+  assert.equal(guardSelfRoleWrite("PUT", route(LEVEL1), SELF_ROLE_REASON, { env: ENV }), "self_role_blocked:protected_role");
+  assert.equal(guardSelfRoleWrite("PUT", route(DANGER), SELF_ROLE_REASON, { env: ENV }), "self_role_blocked:not_self_assignable");
+  assert.equal(guardSelfRoleWrite("PATCH", "/guilds/" + G + "/members/111111111111111111", SELF_ROLE_REASON, { env: ENV }), "self_role_route_invalid");
+  assert.equal(guardSelfRoleWrite("PUT", route(LEVEL1), "Muntru unlocks: nivel 1", { env: ENV }), null, "non-self writes (level grants) are not affected");
+  for (const [perm, name] of [[1n << 3n, "x"], [1n << 5n, "x"], [1n << 28n, "x"], [1n << 4n, "x"], [1n << 2n, "x"], [1n << 1n, "x"], [1n << 13n, "x"], [1n << 17n, "x"], [0n, "Admin iRacing"], [0n, "Founder"]]) {
+    const ev = evaluateSelfRole(IRACING, { env: ENV, roleMeta: { id: IRACING, name, permissions: String(perm) } });
+    assert.equal(ev.ok, false, "blocked when the allowlisted role gains " + perm + " / " + name);
+  }
+  assert.equal(evaluateSelfRole(IRACING, { env: ENV, roleMeta: { id: IRACING, name: "Iracing", permissions: "0", managed: true } }).reason, "bot_role");
+  clearRoleCache();
+});

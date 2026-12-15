@@ -28,7 +28,7 @@ import { handleNovedadesSetupsInteraction } from "./setup-updates.mjs";
 import setupsUpdatesSnapshot from "virtual:setups-updates-snapshot";
 import { handleRadarInteraction } from "./radar.mjs";
 import raceForumFeed from "virtual:race-forum-feed";
-import { handleSelfRoleInteraction } from "./progressive-access.mjs";
+import { handleSelfRoleInteraction, guardSelfRoleWrite } from "./self-roles.mjs";
 import { handleCondicionesInteraction } from "./event-conditions.mjs";
 import eventConditionsData from "virtual:event-conditions-data";
 import { handleBopLapsInteraction, handleBopLapsAutocomplete } from "./bop-laps.mjs";
@@ -38,8 +38,8 @@ import { publishLiveryToDesigns } from "./liveries-sync.mjs";
 import { guardDiscordWrite, enforceEphemeralInGeneral } from "./channel-roles.mjs";
 export { GatewayBot } from "./gateway.mjs";
 
-async function discordRestApi(env, method, route, body) {
-  const blocked = guardDiscordWrite(method, route, body, { env });
+async function discordRestApi(env, method, route, body, reason) {
+  const blocked = guardDiscordWrite(method, route, body, { env }) || guardSelfRoleWrite(method, route, reason, { env });
   if (blocked) return { ok: false, status: 403, data: { blocked } };
   const res = await fetch("https://discord.com/api/v10" + route, {
     method,
@@ -577,7 +577,7 @@ export default {
       const bopAutoOut = interaction.type === 4 ? handleBopLapsAutocomplete(interaction, weeklyBriefingData) : null;
       if (bopAutoOut) return json(bopAutoOut.response);
       const own = stub ? handleAutosortInteraction(interaction, { stub, env }) : null;
-      const selfRoleOut = own ? null : await handleSelfRoleInteraction(interaction, { env, api: (m, r, b) => discordRestApi(env, m, r, b) });
+      const selfRoleOut = own ? null : await handleSelfRoleInteraction(interaction, { env, api: (m, r, b, why) => discordRestApi(env, m, r, b, why) });
       const cachedLaps = cmdName === "bop-laps" && env.GATEWAY ? await (await configureGateway(env)).getBopLapsCache({ refreshIfStale: true }).catch(() => null) : null;
       const briefingOut = (own || selfRoleOut) ? null : (handleSemanaBriefingInteraction(interaction, weeklyBriefingData, env) || handleNovedadesSetupsInteraction(interaction, setupsUpdatesSnapshot, env) || handleRadarInteraction(interaction, raceForumFeed, env) || handleCondicionesInteraction(interaction, eventConditionsData, env) || handleBopLapsInteraction(interaction, { weeklyData: weeklyBriefingData, cachedLaps, env }));
       const out = own || selfRoleOut || briefingOut || await handleDiscordInteraction(interaction, env, undefined, getAssistant(env));

@@ -25,7 +25,8 @@ import { buildRadarSourcesConfig } from "./radar-sources.mjs";
 import raceForumFeed from "virtual:race-forum-feed";
 import { runServerHealthAudit } from "./server-health.mjs";
 import { auditGuildRoles, consolidateGuildRoles, syncGuildRoleColors, PROTECTED_ROLES } from "./roles-manager.mjs";
-import { applyProgressiveAccess, handleSelfRoleInteraction } from "./progressive-access.mjs";
+import { applyProgressiveAccess } from "./progressive-access.mjs";
+import { handleSelfRoleInteraction, guardSelfRoleWrite, setRoleCache } from "./self-roles.mjs";
 import { handleCondicionesInteraction } from "./event-conditions.mjs";
 import eventConditionsData from "virtual:event-conditions-data";
 import { isGeneralChannel, canReplyToGeneralMention, sanitizeBotText, CHANNEL_ROUTES } from "./channel-policy.mjs";
@@ -213,6 +214,8 @@ export class GatewayBot extends DurableObject {
     // Hard guard: never write to #general, never hide AUTOMATED/RACES/SETUPS/RACE FORUM/COMMUNITY from @everyone.
     const blocked = guardDiscordWrite(method, route, body, { env: (this.conf && this.conf.vars) ? { ...this.env, ...this.conf.vars } : this.env, meta: this.channelMeta });
     if (blocked) { log({ msg: "discord_write_blocked", reason: blocked, method, route: String(route).slice(0, 80) }); return { ok: false, status: 403, data: { blocked } }; }
+    const selfRoleBlocked = guardSelfRoleWrite(method, route, reason, { env: (this.conf && this.conf.vars) ? { ...this.env, ...this.conf.vars } : this.env }); // admin/founder/level/bot/dangerous roles never self-assigned
+    if (selfRoleBlocked) { log({ msg: "discord_write_blocked", reason: selfRoleBlocked, method, route: String(route).slice(0, 80) }); return { ok: false, status: 403, data: { blocked: selfRoleBlocked } }; }
     const botDeny = guardBotDenyWrite(method, route, body, this.getBotIds()); // bots are never denied by a generated overwrite
     if (botDeny) { log({ msg: "discord_write_blocked", reason: botDeny, method, route: String(route).slice(0, 80) }); return { ok: false, status: 403, data: { blocked: botDeny } }; }
     if (String(method).toUpperCase() === "POST") { // central opt-out guard: nothing is ever sent again to someone who opted out
@@ -1037,7 +1040,7 @@ export class GatewayBot extends DurableObject {
               break;
             }
             const own = handleAutosortInteraction(interaction, { stub: this, env });
-            const selfRoleOut = own ? null : await handleSelfRoleInteraction(interaction, { env, api: (m, r, b) => this.api(m, r, b) });
+            const selfRoleOut = own ? null : await handleSelfRoleInteraction(interaction, { env, api: (m, r, b, why) => this.api(m, r, b, why) });
             const cachedLaps = interaction?.data?.name === "bop-laps" ? await this.getBopLapsCache({ refreshIfStale: true }) : null;
             const briefingOut = (own || selfRoleOut) ? null : (handleSemanaBriefingInteraction(interaction, weeklyBriefingData, env) || handleNovedadesSetupsInteraction(interaction, setupsUpdatesSnapshot, env) || handleRadarInteraction(interaction, raceForumFeed, env) || handleCondicionesInteraction(interaction, eventConditionsData, env) || handleBopLapsInteraction(interaction, { weeklyData: weeklyBriefingData, cachedLaps, env }));
             const out = own || selfRoleOut || briefingOut || await handleDiscordInteraction(interaction, env, (method, route, body, reason) => this.api(method, route, body, reason), await this.getAssistant());
@@ -1058,6 +1061,7 @@ export class GatewayBot extends DurableObject {
           }
         } else if (m.t === "GUILD_CREATE") {
           this.channelMeta.ingestGuild(m.d);
+          if (Array.isArray(m.d?.roles)) setRoleCache(m.d.id, m.d.roles);
           this.guildRoles = Array.isArray(m.d?.roles) ? m.d.roles.map((r) => ({ id: r.id, position: r.position, permissions: r.permissions, tags: r.tags || null })) : [];
           this.botIdSet = collectBotIds({ guild: m.d, env: await this.mergedEnv(), selfId: this.botId || null });
         } else if (m.t === "CHANNEL_CREATE" || m.t === "CHANNEL_UPDATE" || m.t === "THREAD_CREATE" || m.t === "THREAD_UPDATE") {

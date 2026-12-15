@@ -7,6 +7,7 @@ import {
   buildRoleSelectorPayload,
   CORE_ROLE_IDS,
 } from "../../workers/muntru-bot/progressive-access.mjs";
+import { SELF_ROLES, clearRoleCache } from "../../workers/muntru-bot/self-roles.mjs";
 
 test("progressive-access: keeps AUTOMATED, RACES, SETUPS, RACE FORUM & COMMUNITY public and restricts only confidential/staff", () => {
   assert.equal(classifyChannelTier({ id: "1188239583478022167", name: "general" }, "COMMUNITY"), "public");
@@ -53,47 +54,24 @@ test("progressive-access: preserves other bot overwrites while enforcing tier vi
   assert.equal(merged.find((ow) => ow.id === roles.staff)?.allow, "1024");
 });
 
-test("progressive-access: allows self-assign of Fan & iRacing and blocks private roles", async () => {
+test("progressive-access: role selector and handler come from the shared self-role allowlist", async () => {
   const selector = buildRoleSelectorPayload();
   assert.match(selector.payload.content, /^[A-Za-z0-9]/);
-  assert.equal(selector.payload.components[0].components.length, 2);
-
+  const ids = selector.payload.components.flatMap((r) => r.components.map((c) => c.custom_id));
+  assert.deepEqual(ids, SELF_ROLES.map((r) => "selfrole:" + r.key));
+  assert.ok(!ids.includes("selfrole:fan"), "retired Fan role is no longer offered");
+  clearRoleCache();
   const calls = [];
   const api = async (method, route) => {
     calls.push({ method, route });
+    if (method === "GET") return { ok: true, status: 200, data: [{ id: CORE_ROLE_IDS.iracing, name: "Iracing", permissions: "0" }, { id: CORE_ROLE_IDS.endurance, name: "Endurance Team", permissions: "0" }] };
     return { ok: true, status: 204, data: null };
   };
-
-  // Block private role attempt
-  const blocked = await handleSelfRoleInteraction({
-    type: 3,
-    guild_id: "1188239582865661992",
-    member: { user: { id: "u1" }, roles: [] },
-    data: { custom_id: "selfrole:endurance" },
-  }, { api });
+  const blocked = await handleSelfRoleInteraction({ type: 3, guild_id: "1188239582865661992", member: { user: { id: "u1" }, roles: [] }, data: { custom_id: "selfrole:endurance" } }, { api });
   assert.equal(blocked.response.data.flags, 64);
-  assert.match(blocked.response.data.content, /privado/i);
-  assert.equal(calls.length, 0);
-
-  // Allow open role button (iRacing)
-  const added = await handleSelfRoleInteraction({
-    type: 3,
-    guild_id: "1188239582865661992",
-    member: { user: { id: "u1" }, roles: [] },
-    data: { custom_id: "selfrole:iracing" },
-  }, { api });
-  assert.equal(calls.length, 1);
-  assert.equal(calls[0].method, "PUT");
-  assert.match(calls[0].route, new RegExp(CORE_ROLE_IDS.iracing));
+  assert.ok(!calls.some((c) => c.method !== "GET"));
+  const added = await handleSelfRoleInteraction({ type: 3, guild_id: "1188239582865661992", member: { user: { id: "u1" }, roles: [] }, data: { custom_id: "selfrole:iracing" } }, { api });
+  const put = calls.find((c) => c.method === "PUT");
+  assert.match(put.route, new RegExp(CORE_ROLE_IDS.iracing));
   assert.match(added.response.data.content, /activado/i);
-
-  // Allow /rol remove Fan
-  const removed = await handleSelfRoleInteraction({
-    type: 2,
-    guild_id: "1188239582865661992",
-    member: { user: { id: "u1" }, roles: [CORE_ROLE_IDS.fan] },
-    data: { name: "rol", options: [{ name: "rol", value: "fan" }, { name: "accion", value: "quitar" }] },
-  }, { api });
-  assert.equal(calls[1].method, "DELETE");
-  assert.match(removed.response.data.content, /retirado/i);
 });

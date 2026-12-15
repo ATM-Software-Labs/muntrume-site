@@ -1,5 +1,6 @@
 /** Staff commands of the AutoSort feature. Registered by workers/muntru-bot/register.mjs together with the assistant commands. */
 import { TARGET_LABELS } from "./classify.mjs";
+import { buildRolesCommand } from "./self-roles.mjs";
 import { buildTeammateOpinion } from "./teammate.mjs";
 
 export const MENU_FORWARD_NAME = "Reenviar a…";
@@ -159,6 +160,8 @@ export const AUTOSORT_COMMANDS = [
     ],
   },];
 
+// /roles: open self-selectable roles from the shared allowlist (self-roles.mjs), same as the roles channel.
+AUTOSORT_COMMANDS.push(buildRolesCommand());
 const PERM_ADMIN = 1n << 3n, PERM_MANAGE_GUILD = 1n << 5n, PERM_MANAGE_MESSAGES = 1n << 13n;
 export function isStaffMember(member) {
   try { const p = BigInt(member?.permissions || "0"); return (p & (PERM_ADMIN | PERM_MANAGE_GUILD | PERM_MANAGE_MESSAGES)) !== 0n; } catch { return false; }

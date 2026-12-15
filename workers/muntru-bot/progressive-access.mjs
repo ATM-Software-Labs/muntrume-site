@@ -18,8 +18,16 @@
 const VIEW_CHANNEL = 1024n; // 1 << 10
 const CONNECT_VOICE = 1048576n; // 1 << 20
 
-export const OPEN_SELF_ROLES = Object.freeze(["fan", "iracing"]);
-export const PRIVATE_ROLES = Object.freeze(["endurance", "setups", "staff"]);
+import { SELF_ROLES, buildRoleSelectorPayload as buildSharedSelector, resolveRolesChannel, handleSelfRoleInteraction } from "./self-roles.mjs";
+
+/** Self-selectable roles now come from the single shared allowlist in self-roles.mjs. */
+export const OPEN_SELF_ROLES = Object.freeze(SELF_ROLES.map((r) => r.key));
+export { handleSelfRoleInteraction };
+
+export function buildRoleSelectorPayload() {
+  const { payload } = buildSharedSelector();
+  return { hash: fnv1a(payload.content + JSON.stringify(payload.components)), payload };
+}
 
 export const CORE_ROLE_IDS = Object.freeze({
   staff: "1188244948546506843",     // Team Admin (Staff / Admin)
@@ -169,7 +177,7 @@ export function mergeProgressiveOverwrites({ existingOverwrites = [], tier, guil
 }
 
 /**
- * Ensures the `Setups / Ingeniería` role exists in the guild (0 D1; ID cached in DO storage).
+ * Resolves the core role ids (0 D1; cached in DO storage). Never creates or edits real Discord roles.
  */
 export async function ensureFiveCoreRoles({ env = {}, api, store, dryRun = false }) {
   const guildId = String(env.DISCORD_GUILD_ID || "1188239582865661992");
@@ -184,21 +192,9 @@ export async function ensureFiveCoreRoles({ env = {}, api, store, dryRun = false
   const enduranceRole = findByIdOrName(CORE_ROLE_IDS.endurance, /\bendurance/i);
   const iracingRole = findByIdOrName(CORE_ROLE_IDS.iracing, /\biracing\b/i);
   const fanRole = findByIdOrName(CORE_ROLE_IDS.fan, /\b(fans?|comunidad)\b/i);
-  let setupsRole = guildRoles.find((r) => !r.managed && /\b(setups?\s*\/\s*ingenier|ingenier[ií]a|setups)\b/i.test(String(r.name || "")));
+  const setupsRole = guildRoles.find((r) => !r.managed && /\b(setups?\s*\/\s*ingenier|ingenier[ií]a|setups)\b/i.test(String(r.name || "")));
 
-  let createdSetupsRole = false;
-  if (!setupsRole && !dryRun) {
-    const createRes = await api("POST", `/guilds/${guildId}/roles`, {
-      name: "Setups / Ingeniería",
-      color: 0x0EA5E9,
-      hoist: true,
-      mentionable: false,
-    });
-    if (createRes?.ok && createRes.data?.id) {
-      setupsRole = createRes.data;
-      createdSetupsRole = true;
-    }
-  }
+  const createdSetupsRole = false; // never creates roles: SETUPS posting is unlocked by levels (channel-unlocks.mjs)
 
   const resolved = {
     staff: staffRole ? String(staffRole.id) : CORE_ROLE_IDS.staff,
@@ -339,14 +335,14 @@ export async function applyProgressiveAccess({ env = {}, api, store, dryRun = fa
     }
   }
 
-  // Publish or update the pinned role selector message in #general
+  // Publish or update the pinned role selector message in the roles channel (never #general)
   const selectorResult = await syncRoleSelectorMessage({ env, api, store, dryRun });
 
   let botLogStatus = 0;
   if (!dryRun && botLogId) {
     const report = [
       `Acceso progresivo por roles iRacing aplicado (${new Date().toISOString()})`,
-      `• Roles principales (5): Fan · iRacing · Endurance Team · Setups / Ingeniería${createdSetupsRole ? " (creado)" : ""} · Staff / Admin`,
+      "• Roles: iRacing (abierto) · Endurance Team · Staff / Admin; SETUPS se desbloquea por niveles",
       `• Canales actualizados: ${updated.length} (fallos: ${failed.length}) · Zona pública intacta: ${summary.public.length}`,
       `• Niveles privados: iRacing (${summary.iracing.length}) · Endurance (${summary.endurance.length}) · Setups (${summary.setups.length}) · Staff (${summary.staff.length})`,
       `• Selector de roles fijado: ${selectorResult.action} (ID ${selectorResult.messageId || "n/a"}) · Respaldo previo guardado en DO (0 D1).`,
@@ -381,42 +377,9 @@ export async function applyProgressiveAccess({ env = {}, api, store, dryRun = fa
   };
 }
 
-/**
- * Builds the pinned role selector message with buttons for open roles (`Fan` & `iRacing`).
- * Private roles (`Endurance Team`, `Setups / Ingeniería`, `Staff / Admin`) cannot be self-assigned.
- */
-export function buildRoleSelectorPayload() {
-  const content = [
-    "Selector de roles · Muntrume Motorsport (iRacing)",
-    "",
-    "Pulsa un botón (o usa `/rol`) para activar o quitar tus roles abiertos:",
-    "• **Fan** — Acceso a zona pública (bienvenida, anuncios, resultados y general).",
-    "• **iRacing** — Desbloquea la zona iRacing (series, telemetría general, liveries y voz de práctica).",
-    "",
-    "Los roles privados (**Endurance Team**, **Setups / Ingeniería** y **Staff / Admin**) solo los asigna la dirección del equipo.",
-  ].join("\n");
-
-  return {
-    hash: fnv1a(content),
-    payload: {
-      content,
-      flags: 4,
-      allowed_mentions: { parse: [] },
-      components: [
-        {
-          type: 1,
-          components: [
-            { type: 2, style: 2, custom_id: "selfrole:fan", label: "Fan (Zona pública)" },
-            { type: 2, style: 1, custom_id: "selfrole:iracing", label: "iRacing (Series y práctica)" },
-          ],
-        },
-      ],
-    },
-  };
-}
-
 export async function syncRoleSelectorMessage({ env = {}, api, store, dryRun = false }) {
-  const channelId = String(env.SERVER_INDEX_CHANNEL_ID || env.DISCORD_CH_PADDOCK_GENERAL || "1188239583478022167").trim();
+  const channelId = resolveRolesChannel(env); // never #general
+  if (!channelId) return { ok: true, action: "skipped_no_roles_channel" };
   const { hash, payload } = buildRoleSelectorPayload();
   const storageKey = "role_selector_message";
   const prev = store ? await store.get(storageKey) : null;
@@ -444,109 +407,4 @@ export async function syncRoleSelectorMessage({ env = {}, api, store, dryRun = f
   const record = { channelId, messageId, hash, updatedAt: new Date().toISOString() };
   if (store) await store.put(storageKey, record);
   return { ok: true, action: "created_and_pinned", status: postRes.status, pinStatus: pinRes?.status || 0, ...record };
-}
-
-/**
- * Handles `/rol` slash command and `selfrole:*` button clicks safely.
- * Blocks any attempt to self-assign private roles (`endurance`, `setups`, `staff`).
- */
-export async function handleSelfRoleInteraction(interaction, { env = {}, api } = {}) {
-  const isCmd = interaction?.type === 2 && interaction?.data?.name === "rol";
-  const cid = String(interaction?.data?.custom_id || "");
-  const isBtn = interaction?.type === 3 && cid.startsWith("selfrole:");
-  if (!isCmd && !isBtn) return null;
-
-  const locale = String(interaction.locale || interaction.guild_locale || "es").toLowerCase();
-  const isEn = locale.startsWith("en");
-
-  if (!interaction.guild_id || !interaction.member?.user?.id) {
-    return {
-      response: {
-        type: 4,
-        data: {
-          flags: 64,
-          content: isEn
-            ? "Use `/rol` or the pinned buttons inside the Muntrume Motorsport server."
-            : "Usa `/rol` o los botones fijados dentro del servidor de Muntrume Motorsport.",
-        },
-      },
-    };
-  }
-
-  let requestedKey = "";
-  let action = "toggle";
-  if (isBtn) {
-    requestedKey = cid.slice("selfrole:".length).toLowerCase();
-  } else {
-    const opts = Array.isArray(interaction.data?.options) ? interaction.data.options : [];
-    requestedKey = String((opts.find((o) => o.name === "rol" || o.name === "role")?.value || "")).toLowerCase();
-    action = String((opts.find((o) => o.name === "accion" || o.name === "action")?.value || "toggle")).toLowerCase();
-  }
-
-  if (!OPEN_SELF_ROLES.includes(requestedKey)) {
-    return {
-      response: {
-        type: 4,
-        data: {
-          flags: 64,
-          content: isEn
-            ? "That role is private (`Endurance Team`, `Setups / Ingeniería`, `Staff / Admin`) and can only be assigned by team staff."
-            : "Ese rol es privado (`Endurance Team`, `Setups / Ingeniería`, `Staff / Admin`) y solo lo puede asignar la dirección del equipo.",
-        },
-      },
-    };
-  }
-
-  const roleId = requestedKey === "fan" ? CORE_ROLE_IDS.fan : CORE_ROLE_IDS.iracing;
-  const roleLabel = requestedKey === "fan" ? "Fan" : "iRacing";
-  const guildId = String(interaction.guild_id);
-  const userId = String(interaction.member.user.id);
-  const currentRoles = Array.isArray(interaction.member.roles) ? interaction.member.roles.map(String) : [];
-  const hasRole = currentRoles.includes(roleId);
-
-  const shouldAdd = action === "poner" || action === "add" ? true : action === "quitar" || action === "remove" ? false : !hasRole;
-
-  if (typeof api !== "function") {
-    return {
-      response: {
-        type: 4,
-        data: {
-          flags: 64,
-          content: isEn ? `Role request received for **${roleLabel}**.` : `Solicitud de rol recibida para **${roleLabel}**.`,
-        },
-      },
-    };
-  }
-
-  const res = await api(shouldAdd ? "PUT" : "DELETE", `/guilds/${guildId}/members/${userId}/roles/${roleId}`);
-  if (!res?.ok) {
-    const hierarchyHint = res?.status === 403
-      ? (isEn
-        ? " (Staff note: move the Muntru Bot role above Fan/iRacing in Server Settings -> Roles)."
-        : " (Aviso para Staff: sube el rol Muntru Bot por encima de Fan/iRacing en Ajustes del servidor -> Roles).")
-      : "";
-    return {
-      response: {
-        type: 4,
-        data: {
-          flags: 64,
-          content: (isEn
-            ? `Could not update role **${roleLabel}** right now (HTTP ${res?.status || 0}).`
-            : `No se pudo actualizar el rol **${roleLabel}** ahora mismo (HTTP ${res?.status || 0}).`) + hierarchyHint,
-        },
-      },
-    };
-  }
-
-  return {
-    response: {
-      type: 4,
-      data: {
-        flags: 64,
-        content: shouldAdd
-          ? (isEn ? `Role **${roleLabel}** assigned. Your channels are now unlocked.` : `Rol **${roleLabel}** activado. Ya tienes desbloqueados sus canales.`)
-          : (isEn ? `Role **${roleLabel}** removed.` : `Rol **${roleLabel}** retirado.`),
-      },
-    },
-  };
 }
