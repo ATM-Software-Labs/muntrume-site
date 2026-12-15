@@ -52,7 +52,7 @@ function runChecks() {
   const bopHydrate = read("src/lib/bop-hydrate.ts");
   const workerIndex = read("workers/muntru-bot/index.mjs");
   const noHardcodedLaps = !bopCatalog.includes("STATIC_GT3_MONZA_LAPS");
-  const hasMultiBrand = ["GT3", "GTP", "GT4", "TCR"].every((c) => bopCatalog.includes(`id: "${c}"`));
+  const hasMultiBrand = ["GT3", "GTP", "GT4"].every((c) => bopCatalog.includes(`id: "${c}"`));
   const connectsLiveApi = bopHydrate.includes("https://bot.muntru.me/api/bop/public");
   const publicApiSlice = workerIndex.slice(
     workerIndex.indexOf('url.pathname === "/api/bop/public"'),

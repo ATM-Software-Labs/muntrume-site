@@ -32,6 +32,7 @@ import { handleSelfRoleInteraction } from "./progressive-access.mjs";
 import { handleCondicionesInteraction } from "./event-conditions.mjs";
 import eventConditionsData from "virtual:event-conditions-data";
 import { handleBopLapsInteraction, handleBopLapsAutocomplete } from "./bop-laps.mjs";
+import { processIracingProtest, verifyProtestWebhookAuth } from "./iracing-protest.mjs";
 export { GatewayBot } from "./gateway.mjs";
 
 async function discordRestApi(env, method, route, body) {
@@ -249,6 +250,30 @@ export default {
           "X-Content-Type-Options": "nosniff",
         },
       });
+    }
+    if (url.pathname === "/api/webhooks/iracing-protest") {
+      if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
+      const auth = verifyProtestWebhookAuth(request, env);
+      if (!auth.ok) return json({ ok: false, error: auth.error, d1Reads: 0 }, auth.status);
+      let payload = {};
+      try {
+        const raw = await request.text();
+        if (raw) payload = JSON.parse(raw);
+      } catch {
+        return json({ ok: false, error: "invalid_json", d1Reads: 0 }, 400);
+      }
+      if (env.GATEWAY) {
+        const stub = await configureGateway(env);
+        const result = await stub.publishIracingProtest(payload);
+        return json(result, result.ok ? 200 : 400);
+      }
+      const result = await processIracingProtest({
+        payload,
+        env,
+        api: (m, r, b) => discordRestApi(env, m, r, b),
+        dryRun: Boolean(payload.dryRun),
+      });
+      return json(result, result.ok ? 200 : 400);
     }
     if (url.pathname === "/api/panel/session") {
       const auth = await requirePanelAuth(request, env);
@@ -511,5 +536,22 @@ export default {
   /** If a cron is ever added (Paid plan): make sure the Gateway connection (presence) is alive. Cheap no-op when it is. */
   async scheduled(_event, env, ctx) {
     if (env.GATEWAY && env.GATEWAY_ENABLED !== "0") ctx.waitUntil((async () => (await configureGateway(env)).ensure())());
+  },
+  /** Cloudflare Email Worker handler: receives forwarded `protest@iracing.com` emails directly (0 D1 reads). */
+  async email(message, env) {
+    const rawText = await new Response(message.raw).text();
+    const subject = message.headers?.get?.("subject") || "";
+    const from = String(message.from || message.headers?.get?.("from") || "");
+    const payload = { from, subject, text: rawText };
+    if (env.GATEWAY) {
+      const stub = await configureGateway(env);
+      await stub.publishIracingProtest(payload);
+      return;
+    }
+    await processIracingProtest({
+      payload,
+      env,
+      api: (m, r, b) => discordRestApi(env, m, r, b),
+    });
   },
 };

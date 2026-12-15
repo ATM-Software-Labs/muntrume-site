@@ -39,6 +39,7 @@ import {
   isTeammateOpinionPrompt,
   createQuestionRescueTracker,
 } from "./teammate.mjs";
+import { processIracingProtest } from "./iracing-protest.mjs";
 
 const GATEWAY = "https://gateway.discord.gg/?v=10&encoding=json";
 // GUILDS + GUILD_MEMBERS (optional) + GUILD_MESSAGES + DIRECT_MESSAGES + MESSAGE_CONTENT.
@@ -501,6 +502,16 @@ export class GatewayBot extends DurableObject {
       store: { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) },
       botUserId: this.botId || env.DISCORD_APPLICATION_ID || "1581452035994292278",
       dryRun: Boolean(opts.dryRun),
+    });
+  }
+  async publishIracingProtest(payload = {}) {
+    const env = await this.mergedEnv();
+    return processIracingProtest({
+      payload,
+      env,
+      api: (method, route, body) => this.api(method, route, body),
+      store: { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) },
+      dryRun: Boolean(payload.dryRun),
     });
   }
   async runBootVerifyOnce() {
