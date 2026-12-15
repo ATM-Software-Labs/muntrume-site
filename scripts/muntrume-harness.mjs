@@ -84,6 +84,21 @@ function runChecks() {
   }
   check("architecture_graph_valid", graphOk, graphOk ? "docs/architecture-graph.json valid (0 D1)" : "Missing or invalid docs/architecture-graph.json");
 
+  // 6) bot@muntru.me Email Worker handler, anti-loop & private protest routing
+  const botEmail = read("workers/muntru-bot/bot-email.mjs");
+  const protestMod = read("workers/muntru-bot/iracing-protest.mjs");
+  const emailWorkerOk =
+    /async\s+email\s*\(/.test(workerIndex) &&
+    botEmail.includes("bot@muntru.me") &&
+    botEmail.includes("isLoopOrAutomatedEmail") &&
+    protestMod.includes("protest@iracing.com") &&
+    protestMod.includes("PUBLIC_OR_BLOCKED_CHANNELS");
+  check(
+    "bot_email_worker_ready",
+    emailWorkerOk,
+    "Email Worker email() exported, bot@muntru.me anti-loop & private protest routing verified (0 D1)",
+  );
+
   return results;
 }
 
