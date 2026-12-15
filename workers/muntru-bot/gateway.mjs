@@ -43,6 +43,7 @@ import {
 } from "./teammate.mjs";
 import { processIracingProtest } from "./iracing-protest.mjs";
 import { createChatReposter } from "./chat-reposter.mjs";
+import { publishLiveryToDesigns } from "./liveries-sync.mjs";
 
 const GATEWAY = "https://gateway.discord.gg/?v=10&encoding=json";
 // GUILDS + GUILD_MEMBERS (optional) + GUILD_MESSAGES + DIRECT_MESSAGES + MESSAGE_CONTENT.
@@ -518,6 +519,20 @@ export class GatewayBot extends DurableObject {
       store: { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) },
       dryRun: Boolean(payload.dryRun),
     });
+  }
+  async publishLivery(payload = {}) {
+    const env = await this.mergedEnv();
+    return publishLiveryToDesigns({
+      payload,
+      env,
+      api: (method, route, body) => this.api(method, route, body),
+      store: { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) },
+      dryRun: Boolean(payload.dryRun),
+    });
+  }
+  async getPublishedLiveries() {
+    const map = (await this.ctx.storage.get("liveries_published_map").catch(() => null)) || {};
+    return Object.entries(map).map(([dedupeKey, v]) => ({ dedupeKey, ...v }));
   }
   async runBootVerifyOnce() {
     const prev = await this.ctx.storage.get("boot_verified_rev");

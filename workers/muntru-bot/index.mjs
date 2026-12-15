@@ -34,6 +34,7 @@ import eventConditionsData from "virtual:event-conditions-data";
 import { handleBopLapsInteraction, handleBopLapsAutocomplete } from "./bop-laps.mjs";
 import { processIracingProtest, verifyProtestWebhookAuth } from "./iracing-protest.mjs";
 import { handleIncomingBotEmail } from "./bot-email.mjs";
+import { publishLiveryToDesigns } from "./liveries-sync.mjs";
 export { GatewayBot } from "./gateway.mjs";
 
 async function discordRestApi(env, method, route, body) {
@@ -251,6 +252,62 @@ export default {
           "X-Content-Type-Options": "nosniff",
         },
       });
+    }
+    if (url.pathname === "/api/liveries/public") {
+      const stub = env.GATEWAY ? await configureGateway(env) : null;
+      const items = stub ? await stub.getPublishedLiveries().catch(() => []) : [];
+      return new Response(JSON.stringify({ ok: true, d1Reads: 0, count: items.length, items }), {
+        status: 200,
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          "Access-Control-Allow-Origin": "*",
+          "Cache-Control": "public, max-age=120",
+          "X-Content-Type-Options": "nosniff",
+        },
+      });
+    }
+    if (url.pathname === "/api/liveries/publish") {
+      const reqOrigin = request.headers.get("Origin") || "";
+      const allowedOrigins = new Set(["https://skins.muntru.me", "https://muntru.me", "http://localhost:4321"]);
+      const corsOrigin = allowedOrigins.has(reqOrigin) ? reqOrigin : "https://skins.muntru.me";
+      const corsHeaders = {
+        "Content-Type": "application/json; charset=utf-8",
+        "Access-Control-Allow-Origin": corsOrigin,
+        "Access-Control-Allow-Methods": "POST, OPTIONS",
+        "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Liveries-Secret",
+        "X-Content-Type-Options": "nosniff",
+      };
+      if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders });
+      if (request.method !== "POST") return new Response(JSON.stringify({ ok: false, error: "method_not_allowed", d1Reads: 0 }), { status: 405, headers: corsHeaders });
+
+      const secret = String(env.LIVERIES_WEBHOOK_SECRET || "").trim();
+      const hdrSecret = String(request.headers.get("X-Liveries-Secret") || "").trim();
+      const authHdr = String(request.headers.get("Authorization") || "");
+      const bearer = authHdr.toLowerCase().startsWith("bearer ") ? authHdr.slice(7).trim() : "";
+      const hasSecretMatch = Boolean(secret && (hdrSecret === secret || bearer === secret));
+      const panelAuth = hasSecretMatch ? { ok: true } : await requirePanelAuth(request, env).catch(() => ({ ok: false }));
+      const trustedOriginAllowed = allowedOrigins.has(reqOrigin) && env.LIVERIES_PUBLIC_SKINS_ORIGIN !== "0";
+      if (!hasSecretMatch && !panelAuth.ok && !trustedOriginAllowed) {
+        return new Response(JSON.stringify({ ok: false, error: "unauthorized", d1Reads: 0 }), { status: 401, headers: corsHeaders });
+      }
+
+      let payload = {};
+      try {
+        const raw = await request.text();
+        if (raw) payload = JSON.parse(raw);
+      } catch {
+        return new Response(JSON.stringify({ ok: false, error: "invalid_json", d1Reads: 0 }), { status: 400, headers: corsHeaders });
+      }
+
+      const result = env.GATEWAY
+        ? await (await configureGateway(env)).publishLivery(payload)
+        : await publishLiveryToDesigns({
+            payload,
+            env,
+            api: (m, r, b) => discordRestApi(env, m, r, b),
+            dryRun: Boolean(payload.dryRun),
+          });
+      return new Response(JSON.stringify(result), { status: result.ok ? 200 : 400, headers: corsHeaders });
     }
     if (url.pathname === "/api/webhooks/iracing-protest") {
       if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);

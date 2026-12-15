@@ -1263,6 +1263,7 @@ const skinsSeoSchema = {
   <script>
     import { initSkinsStudio } from "../../lib/skins/studio-app";
     import { initLegacySkinTopLayer } from "../../lib/skins/legacy-skin-top-layer";
+    import { initTradingPaintsSync } from "../../lib/skins/trading-paints-sync";
     const APP_BUILD_VERSION = "mmt-skins-2026-12-12-v44";
     try {
       const prevVer = localStorage.getItem("sk_app_build_version");
@@ -1297,6 +1298,11 @@ const skinsSeoSchema = {
         initLegacySkinTopLayer();
       } catch (err) {
         console.warn("[MMT Skins Studio] Legacy skin helper skipped:", err);
+      }
+      try {
+        initTradingPaintsSync();
+      } catch (err) {
+        console.warn("[MMT Skins Studio] Trading Paints sync helper skipped:", err);
       }
     };
     if (document.readyState === "loading") {
