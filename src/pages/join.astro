@@ -1,9 +1,10 @@
 ---
-import { ROUTES, withQuery } from "../lib/site-links";
+import { ROUTES, EXTERNAL, withQuery } from "../lib/site-links";
 import discordData from "../data/discord-channels.json";
 import Layout from "../layouts/Layout.astro";
 
 const discordInvite = discordData.inviteUrl;
+const discordCode = discordInvite.replace(/^https:\/\/discord\.gg\//, "");
 ---
 
 <Layout i18nTitle="meta.join.title" i18nDescription="meta.join.desc"
@@ -17,9 +18,60 @@ const discordInvite = discordData.inviteUrl;
 >
   <section class="jn-page">
     <div class="r-wrap jn-wrap">
-      <header class="jn-head">
+      <section class="jn-hero" aria-labelledby="jnHeroTitle">
+        <div class="jn-hero__glow" aria-hidden="true"></div>
+        <div class="jn-hero__brand">
+          <span class="jn-hero__logo">
+            <img src="/assets/img/logo-128.webp" alt="Logo de Muntrume Motorsport" width="72" height="72" decoding="async" />
+          </span>
+          <span class="jn-hero__kicker" data-i18n="join.hero.kicker">Discord oficial · iRacing · Barcelona</span>
+        </div>
+        <h1 id="jnHeroTitle" class="jn-hero__title">Muntrume Motorsport</h1>
+        <p class="jn-hero__pitch" data-i18n="join.hero.pitch">Escudería de iRacing desde Barcelona. En nuestro Discord compartimos setups .sto, telemetría, estrategia de resistencia y quedadas para entrenar. Entra, preséntate y corre con el equipo.</p>
+
+        <ul class="jn-stats" id="jnStats" data-invite={discordCode} hidden aria-label="Estado del servidor de Discord">
+          <li><span class="jn-dot jn-dot--online" aria-hidden="true"></span><strong id="jnStatOnline" class="jn-num"></strong> <span data-i18n="join.stats.online">en línea</span></li>
+          <li><span class="jn-dot" aria-hidden="true"></span><strong id="jnStatMembers" class="jn-num"></strong> <span data-i18n="join.stats.members">miembros</span></li>
+        </ul>
+
+        <div class="jn-hero__actions">
+          <a class="jn-cta" href={discordInvite} target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+            <span data-i18n="join.cta.primary">Unirse al Discord</span>
+            <span class="jn-cta__arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="jn-cta-sec" href={ROUTES.docs}><span data-i18n="join.cta.docs">Guías y documentación</span> <span aria-hidden="true">→</span></a>
+          <a class="jn-cta-sec" href={EXTERNAL.bot} target="_blank" rel="noopener noreferrer">bot.muntru.me <span aria-hidden="true">↗</span></a>
+        </div>
+        <noscript><p class="jn-hero__url">Sin JavaScript: usa el botón «Unirse al Discord» para abrir la invitación oficial.</p></noscript>
+        <p class="jn-hero__url jn-num">muntru.me/join · discord.gg/{discordCode}</p>
+
+        <div class="jn-hero__grid">
+          <div class="jn-panel">
+            <h2 class="jn-panel__title" data-i18n="join.find.title">Qué encontrarás</h2>
+            <ul class="jn-chans">
+              <li><span class="jn-chan jn-num"># RACES</span><span data-i18n="join.ch.races">Calendario, alineaciones y resultados</span></li>
+              <li><span class="jn-chan jn-num"># SETUPS</span><span data-i18n="join.ch.setups">Setups .sto y feedback de balance</span></li>
+              <li><span class="jn-chan jn-num"># RACE FORUM</span><span data-i18n="join.ch.forum">Debates y análisis de cada carrera</span></li>
+              <li><span class="jn-chan jn-num"># COMMUNITY</span><span data-i18n="join.ch.community">Charla del equipo, clips y ayuda</span></li>
+              <li><span class="jn-chan jn-num">Endurance</span><span data-i18n="join.ch.endurance">Resistencia, stints y estrategia</span></li>
+              <li><span class="jn-chan jn-num">/roles</span><span data-i18n="join.ch.roles">Elige tus roles: iRacing, Endurance Team, Setups y Fans</span></li>
+            </ul>
+          </div>
+          <div class="jn-panel">
+            <h2 class="jn-panel__title" data-i18n="join.steps.title">Cómo entrar en 3 pasos</h2>
+            <ol class="jn-steps">
+              <li><span class="jn-step jn-num" aria-hidden="true">1</span><span><strong data-i18n="join.step1.t">Acepta la invitación</strong><small data-i18n="join.step1.d">Pulsa «Unirse al Discord» y acepta en Discord.</small></span></li>
+              <li><span class="jn-step jn-num" aria-hidden="true">2</span><span><strong data-i18n="join.step2.t">Completa el onboarding</strong><small data-i18n="join.step2.d">Responde las preguntas de bienvenida del servidor.</small></span></li>
+              <li><span class="jn-step jn-num" aria-hidden="true">3</span><span><strong data-i18n="join.step3.t">Elige tus roles en #roles</strong><small data-i18n="join.step3.d">Usa los botones o el comando /roles.</small></span></li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <header class="jn-head jn-head--sub">
         <span class="jn-kicker">MUNTRUME MOTORSPORT · 2027 SEASON 1</span>
-        <h1 data-i18n="p.19xo5yb" class="jn-title">Nuevos Pilotos</h1>
+        <h2 data-i18n="p.19xo5yb" class="jn-title jn-title--sub">Nuevos Pilotos</h2>
         <p data-i18n="p.1vw8b61" class="jn-sub">Pincha en cada tarjeta para acceder directamente.</p>
       </header>
 
@@ -170,6 +222,280 @@ const discordInvite = discordData.inviteUrl;
   </section>
 
   <style>
+    /* Hero Discord (t379) */
+    .jn-hero {
+      --jn-red: #E1251B;
+      --jn-red-soft: #ff5a50;
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      display: grid;
+      gap: 14px;
+      padding: clamp(22px, 4vw, 36px);
+      border-radius: 22px;
+      border: 1px solid color-mix(in srgb, var(--jn-red) 32%, var(--r-line));
+      background:
+        linear-gradient(180deg, color-mix(in srgb, var(--jn-red) 7%, var(--r-surface)) 0%, var(--r-surface) 60%);
+      box-shadow: 0 24px 60px -36px rgba(225, 37, 27, 0.55);
+      animation: jn-rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+    .jn-hero__glow {
+      position: absolute;
+      inset: -40% -10% auto auto;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      background: radial-gradient(closest-side, rgba(225, 37, 27, 0.28), rgba(225, 37, 27, 0) 70%);
+      z-index: -1;
+      pointer-events: none;
+      animation: jn-glow 6s ease-in-out infinite alternate;
+    }
+    .jn-hero__brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .jn-hero__logo {
+      display: grid;
+      place-items: center;
+      width: 84px;
+      height: 84px;
+      border-radius: 18px;
+      border: 1px solid color-mix(in srgb, var(--jn-red) 40%, var(--r-line));
+      background: #0b0d0d;
+      box-shadow: 0 0 0 4px rgba(225, 37, 27, 0.08);
+      flex-shrink: 0;
+    }
+    .jn-hero__logo img {
+      width: 72px;
+      height: 72px;
+      object-fit: contain;
+      border-radius: 12px;
+    }
+    .jn-hero__kicker {
+      font: 700 11px/1.3 var(--r-mono, ui-monospace, monospace);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--jn-red-soft);
+    }
+    .jn-hero__title {
+      margin: 4px 0 0;
+      font-size: clamp(30px, 5vw, 46px);
+      font-weight: 850;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      color: var(--r-text);
+    }
+    .jn-hero__pitch {
+      margin: 0;
+      max-width: 62ch;
+      font-size: 15px;
+      line-height: 1.55;
+      color: color-mix(in srgb, var(--r-text) 78%, var(--r-muted));
+    }
+    .jn-stats {
+      list-style: none;
+      margin: 2px 0 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .jn-stats[hidden] { display: none; }
+    .jn-stats li {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--r-line);
+      background: color-mix(in srgb, var(--r-bg) 70%, transparent);
+      font-size: 12.5px;
+      color: var(--r-muted);
+      animation: jn-rise 0.35s ease both;
+    }
+    .jn-stats strong {
+      color: var(--r-text);
+      font-weight: 750;
+    }
+    .jn-num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+    .jn-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--r-muted);
+    }
+    .jn-dot--online {
+      background: #23a55a;
+      box-shadow: 0 0 0 3px rgba(35, 165, 90, 0.18);
+    }
+    .jn-hero__actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .jn-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 20px;
+      border-radius: 14px;
+      background: var(--jn-red);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.005em;
+      text-decoration: none;
+      box-shadow: 0 10px 28px -14px rgba(225, 37, 27, 0.9);
+      transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+    }
+    .jn-cta:hover {
+      background: #f02d22;
+      transform: translateY(-2px);
+      box-shadow: 0 16px 34px -14px rgba(225, 37, 27, 0.95);
+    }
+    .jn-cta:active { transform: translateY(0); }
+    .jn-cta__arrow { transition: transform 0.16s ease; }
+    .jn-cta:hover .jn-cta__arrow { transform: translate(2px, -2px); }
+    .jn-cta-sec {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 11px 15px;
+      border-radius: 14px;
+      border: 1px solid var(--r-line);
+      background: transparent;
+      color: var(--r-text);
+      font-size: 13.5px;
+      font-weight: 650;
+      text-decoration: none;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+    .jn-cta-sec:hover {
+      border-color: color-mix(in srgb, var(--jn-red) 55%, var(--r-line));
+      background: rgba(225, 37, 27, 0.07);
+    }
+    .jn-hero a:focus-visible,
+    .jn-page a:focus-visible,
+    .jn-page button:focus-visible,
+    .jn-page input:focus-visible,
+    .jn-page textarea:focus-visible {
+      outline: 2px solid var(--jn-red, #E1251B);
+      outline-offset: 3px;
+    }
+    .jn-hero__url {
+      margin: 0;
+      font: 600 11.5px/1.3 var(--r-mono, ui-monospace, monospace);
+      color: var(--r-muted);
+    }
+    .jn-hero__grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .jn-panel {
+      padding: 16px;
+      border-radius: 16px;
+      border: 1px solid var(--r-line);
+      background: color-mix(in srgb, var(--r-bg) 72%, transparent);
+    }
+    .jn-panel__title {
+      margin: 0 0 12px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--r-text);
+    }
+    .jn-chans {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+    }
+    .jn-chans li {
+      display: grid;
+      grid-template-columns: minmax(112px, auto) 1fr;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--r-muted);
+      line-height: 1.35;
+    }
+    .jn-chan {
+      justify-self: start;
+      padding: 3px 8px;
+      border-radius: 8px;
+      border: 1px solid color-mix(in srgb, var(--jn-red) 28%, var(--r-line));
+      background: rgba(225, 37, 27, 0.08);
+      color: var(--r-text);
+      font: 700 11.5px/1.3 var(--r-mono, ui-monospace, monospace);
+      white-space: nowrap;
+    }
+    .jn-steps {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 12px;
+      counter-reset: none;
+    }
+    .jn-steps li {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+    .jn-step {
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: var(--jn-red);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+    .jn-steps strong {
+      display: block;
+      font-size: 13.5px;
+      color: var(--r-text);
+      line-height: 1.3;
+    }
+    .jn-steps small {
+      display: block;
+      margin-top: 2px;
+      font-size: 12px;
+      color: var(--r-muted);
+      line-height: 1.4;
+    }
+    .jn-head--sub { margin-top: 6px; }
+    .jn-title--sub { font-size: clamp(20px, 2.6vw, 26px) !important; }
+    @keyframes jn-rise {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes jn-glow {
+      from { transform: translate3d(0, 0, 0) scale(1); opacity: 0.85; }
+      to { transform: translate3d(-24px, 16px, 0) scale(1.08); opacity: 1; }
+    }
+    @media (max-width: 680px) {
+      .jn-hero__grid { grid-template-columns: 1fr; }
+      .jn-cta { width: 100%; justify-content: center; }
+      .jn-chans li { grid-template-columns: 1fr; gap: 3px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .jn-hero, .jn-stats li, .jn-hero__glow { animation: none; }
+      .jn-cta, .jn-cta__arrow, .jn-cta-sec, .jn-card, .jn-arrow { transition: none; }
+      .jn-cta:hover, a.jn-card:hover { transform: none; }
+    }
+    html.light .jn-hero__logo, html[data-theme="light"] .jn-hero__logo { background: #0b0d0d; }
+
     .jn-page {
       padding: clamp(96px, 11vw, 136px) 0 72px;
       min-height: calc(100vh - 180px);
@@ -624,5 +950,28 @@ const discordInvite = discordData.inviteUrl;
         if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "Iniciar conversación"; }
       }
     });
+
+    // Live Discord counts (public invite endpoint). Hidden unless real numbers arrive; never estimated.
+    (() => {
+      const stats = document.getElementById("jnStats");
+      const code = stats?.dataset.invite;
+      if (!stats || !code) return;
+      fetch(`https://discord.com/api/v9/invites/${encodeURIComponent(code)}?with_counts=true`, { signal: AbortSignal.timeout(6000) })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          const members = d?.approximate_member_count;
+          const online = d?.approximate_presence_count;
+          if (!Number.isFinite(members) || !Number.isFinite(online)) return;
+          const lang = document.documentElement.lang || "es";
+          const fmt = new Intl.NumberFormat(lang);
+          const m = document.getElementById("jnStatMembers");
+          const o = document.getElementById("jnStatOnline");
+          if (!m || !o) return;
+          m.textContent = fmt.format(members);
+          o.textContent = fmt.format(online);
+          stats.hidden = false;
+        })
+        .catch(() => {});
+    })();
   </script>
 </Layout>
