@@ -62,6 +62,8 @@
     "DISCORD_IDLE_DRY_RUN": "1",
     // Member engagement disabled in #general to prevent interrupting pilot conversations (0 D1 reads)
     "DISCORD_ENGAGE_ENABLED": "0",
+    "ROLES_CHANNEL_ID": "1218986888275296447",
+    "BOT_ROLE_IDS": "1218984213324234866",
     "DISCORD_ENGAGE_WELCOME_DM": "1",
     "DISCORD_ENGAGE_USER_COOLDOWN_MINUTES": "1440",
     "DISCORD_ENGAGE_CHANNEL_COOLDOWN_MINUTES": "180",
