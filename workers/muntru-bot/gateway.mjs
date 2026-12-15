@@ -48,6 +48,7 @@ import { ROLES, ROLE_BEHAVIOR, createChannelMeta, resolveChannelRole, guardDisco
 import { buildSetupDiagnosis, buildSetupRequestReply, createG61Queue, detectSetupIssues, isSetupRequest } from "./setup-doctor.mjs";
 import { createTeamReposter } from "./team-reposter.mjs";
 import { createPhrasePicker } from "./team-voice.mjs";
+import { createInviteRegistry, guardOptOutWrite, handleOptOutMessage, sendInvite, detectPromoQuestion, buildPromoReply, canPromoInRole } from "./invite-flow.mjs";
 
 const GATEWAY = "https://gateway.discord.gg/?v=10&encoding=json";
 // GUILDS + GUILD_MEMBERS (optional) + GUILD_MESSAGES + DIRECT_MESSAGES + MESSAGE_CONTENT.
@@ -74,6 +75,7 @@ export class GatewayBot extends DurableObject {
     this.teamReposter = createTeamReposter();
     this.lastTeamReplyByChannel = new Map();
     this.phrasePicker = null; this.g61Queue = null;
+    this.inviteRegistry = null; // invitations, opt-outs and language hints (existing DO storage, 0 D1)
     this.intents = env.DISCORD_ENGAGE_ENABLED === "1" ? INTENTS_WITH_MEMBERS : INTENTS_FULL;
     this.ws = null; this.seq = null; this.botId = env.DISCORD_APPLICATION_ID || null;
     this.acked = true; this.interval = 41250; this.ready = false; this.connecting = null;
@@ -209,6 +211,11 @@ export class GatewayBot extends DurableObject {
     // Hard guard: never write to #general, never hide AUTOMATED/RACES/SETUPS/RACE FORUM/COMMUNITY from @everyone.
     const blocked = guardDiscordWrite(method, route, body, { env: (this.conf && this.conf.vars) ? { ...this.env, ...this.conf.vars } : this.env, meta: this.channelMeta });
     if (blocked) { log({ msg: "discord_write_blocked", reason: blocked, method, route: String(route).slice(0, 80) }); return { ok: false, status: 403, data: { blocked } }; }
+    if (String(method).toUpperCase() === "POST") { // central opt-out guard: nothing is ever sent again to someone who opted out
+      const reg = this.getInviteRegistry(); await reg.load();
+      const optBlocked = guardOptOutWrite(method, route, body, reg);
+      if (optBlocked) { log({ msg: "discord_write_blocked", reason: optBlocked, route: String(route).slice(0, 80) }); return { ok: false, status: 403, data: { blocked: optBlocked } }; }
+    }
     for (let i = 0; i < 2; i++) {
       const headers = { Authorization: "Bot " + this.env.DISCORD_BOT_TOKEN, "Content-Type": "application/json" };
       if (reason) headers["X-Audit-Log-Reason"] = encodeURIComponent(reason);
@@ -228,6 +235,41 @@ export class GatewayBot extends DurableObject {
   getG61Queue() {
     if (!this.g61Queue) this.g61Queue = createG61Queue({ store: this.getTeamStore() });
     return this.g61Queue;
+  }
+  getInviteRegistry() {
+    if (!this.inviteRegistry) this.inviteRegistry = createInviteRegistry({ store: this.getTeamStore() });
+    return this.inviteRegistry;
+  }
+  /**
+   * One-time welcome / come-back invitation by DM (trigger: member join, or the admin-only /invitar command).
+   * Refused for opted-out or already-invited users; comeback when the bot has seen the user talk before.
+   */
+  async sendMemberInvite({ userId, member = null, kind = null, lang = null, source = "member_join", dryRun = false } = {}) {
+    const env = await this.mergedEnv();
+    const user = member && (member.user || member);
+    if (!userId || (user && user.bot)) return { action: "skip", reason: "invalid" };
+    const reg = this.getInviteRegistry();
+    const prev = await reg.get(userId);
+    const k = kind === "join" || kind === "comeback" ? kind : (prev && prev.langHint ? "comeback" : "join");
+    const res = await sendInvite({ userId: String(userId), api: (mm, r, b) => this.api(mm, r, b), registry: reg, kind: k, lang, locale: user?.locale || member?.locale || null, name: member?.nick || user?.global_name || "", source, dryRun, env });
+    log({ msg: "invite", action: res.action, reason: res.reason || null, source, lang: res.lang || null });
+    return res;
+  }
+  /** Promo reply only when someone asks; respects roles, #general, opt-out and the 24h per-user cooldown. */
+  async maybePromoReply(msg, { env = {}, role = null, isDm = false, viaMention = false } = {}) {
+    const topic = detectPromoQuestion(msg.content);
+    if (!topic) return false;
+    const r = isDm ? "other" : (role || resolveChannelRole(msg.channel_id, { env, meta: this.channelMeta }));
+    if (!isDm && !canPromoInRole(r)) return false;
+    const uid = String(msg.author?.id || "");
+    const reg = this.getInviteRegistry();
+    const ok = await reg.canSend(uid, "promo");
+    if (!ok.ok) return false;
+    const reply = buildPromoReply(msg.content, { topic, picker: this.getPhrasePicker(), scope: String(msg.channel_id || "dm") });
+    await reg.markPromo(uid);
+    if (env.DRY_RUN === "1") return true;
+    await this.api("POST", "/channels/" + msg.channel_id + "/messages", { content: reply.content, message_reference: msg.id ? { message_id: msg.id } : undefined, allowed_mentions: { parse: [] }, flags: 4 });
+    return true;
   }
   /** Garage 61 upload queue (trace only; no G61 API calls until there is a token). */
   async getG61QueueSnapshot() {
@@ -268,7 +310,11 @@ export class GatewayBot extends DurableObject {
         if (diag) { await reply(diag.content); out.diagnosis = true; }
       }
     }
-    if (!out.diagnosis && behavior.setupRequests && canReply() && isSetupRequest(msg.content, msg.attachments)) {
+    if (!out.diagnosis && env.PROMO_ENABLED !== "0" && behavior.chat && !isMention && canReply() && (await this.maybePromoReply(msg, { env, role }))) {
+      this.lastTeamReplyByChannel.set(chId, nowMs);
+      out.promo = true;
+    }
+    if (!out.diagnosis && !out.promo && behavior.setupRequests && canReply() && isSetupRequest(msg.content, msg.attachments)) {
       await reply(buildSetupRequestReply(msg.content, { origin: env.PUBLIC_SITE_ORIGIN || "https://muntru.me", picker, scope: chId }).content);
       out.setupRequest = true;
     }
@@ -963,8 +1009,14 @@ export class GatewayBot extends DurableObject {
         } else if (m.t === "CHANNEL_DELETE" || m.t === "THREAD_DELETE") {
           this.channelMeta.remove(m.d && m.d.id);
         } else if (m.t === "GUILD_MEMBER_ADD") {
-          const eng = await this.getEngagement();
-          if (eng) await eng.onGuildMemberAdd(m.d);
+          const envJ = await this.mergedEnv();
+          if (envJ.INVITES_ENABLED !== "0" && envJ.INVITE_ON_JOIN !== "0") {
+            // Single invitation flow replaces the generic welcome DM (never both; never #general).
+            await this.sendMemberInvite({ userId: m.d?.user?.id, member: m.d, source: "member_join", dryRun: envJ.DRY_RUN === "1" }).catch((e) => log({ msg: "invite_err", error: String(e && e.message).slice(0, 120) }));
+          } else {
+            const eng = await this.getEngagement();
+            if (eng) await eng.onGuildMemberAdd(m.d);
+          }
         } else if (m.t === "MESSAGE_CREATE") {
           await (await this.getDigest()).recordMessage(m.d);
           (await this.getAiLoop()).recordDiscordMessage(m.d);
@@ -973,6 +1025,12 @@ export class GatewayBot extends DurableObject {
           const isDm = !m.d.guild_id;
           const isMention = Boolean(selfId && (m.d.mentions || []).some((u) => String(u.id) === String(selfId)));
           const inGeneral = isGeneralChannel(m.d.channel_id, env);
+          if (env.INVITES_ENABLED !== "0" && !m.d.author?.bot) {
+            const reg = this.getInviteRegistry();
+            const oo = await handleOptOutMessage(m.d, { registry: reg, api: (mm, r, b) => this.api(mm, r, b), selfId, isDm });
+            if (oo.optedOut) { log({ msg: "invite_opt_out", changed: oo.changed }); break; } // quiet reaction only, no further replies
+            if (m.d.author?.id) reg.noteLang(m.d.author.id, m.d.content).catch(() => {});
+          }
           if ((isDm || isMention) && selfId && !inGeneral) { // #general: the bot never posts (hard guard in api())
             if (inGeneral && !canReplyToGeneralMention(this.lastGeneralMentionReplyMs, Date.now(), Number(env.GENERAL_MENTION_COOLDOWN_MS || 120000))) {
               break; // Respect strict anti-spam cooldown in #general
@@ -987,6 +1045,7 @@ export class GatewayBot extends DurableObject {
               });
               break;
             }
+            if (env.PROMO_ENABLED !== "0" && (await this.maybePromoReply(m.d, { env, isDm, viaMention: true }))) break;
             const reply = await (await this.getAssistant()).handleMessage(m.d, selfId);
             if (reply) {
               if (typeof reply.content === "string") {

@@ -557,6 +557,7 @@ export default {
       const needsDoStub =
         cmdName === "autosort" ||
         cmdName === "anunciar" ||
+        cmdName === "invitar" ||
         cmdName === "organizar" ||
         cmdName === "Reenviar a…" ||
         cid.startsWith("fwd:") ||

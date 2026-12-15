@@ -7,6 +7,7 @@ const MANAGE_MESSAGES = "8192";
 const MANAGE_ROLES = "268435456";
 const ADMINISTRATOR = "8";
 export const AUTOSORT_COMMANDS = [
+
   {
     name: "autosort", description: "Staff: ordenar automáticamente los mensajes mal colocados", default_member_permissions: MANAGE_MESSAGES, contexts: [0], integration_types: [0],
     options: [
@@ -129,7 +130,21 @@ export const AUTOSORT_COMMANDS = [
       { type: 5, name: "solo_para_mi", description: "Responder solo para mí (efímero)", required: false },
     ],
   },
-];
+  {
+    name: "invitar",
+    name_localizations: { "en-US": "invite", "en-GB": "invite" },
+    description: "Admin: enviar UNA invitación (bienvenida o vuelta) por DM a una persona",
+    description_localizations: { "en-US": "Admin: send ONE welcome or come-back invitation by DM to one person", "en-GB": "Admin: send ONE welcome or come-back invitation by DM to one person" },
+    default_member_permissions: ADMINISTRATOR,
+    contexts: [0],
+    integration_types: [0],
+    options: [
+      { type: 6, name: "usuario", description: "Persona a invitar (una sola)", required: true },
+      { type: 3, name: "tipo", description: "Bienvenida o vuelta", required: false, choices: [{ name: "Bienvenida", value: "join" }, { name: "Vuelta al equipo", value: "comeback" }] },
+      { type: 3, name: "idioma", description: "Idioma (auto = según sus mensajes)", required: false, choices: [{ name: "Auto", value: "auto" }, { name: "Español", value: "es" }, { name: "English", value: "en" }] },
+      { type: 3, name: "modo", description: "Vista previa o enviar", required: false, choices: [{ name: "Vista previa (solo para mí)", value: "dry" }, { name: "Enviar DM (live)", value: "live" }] },
+    ],
+  },];
 
 const PERM_ADMIN = 1n << 3n, PERM_MANAGE_GUILD = 1n << 5n, PERM_MANAGE_MESSAGES = 1n << 13n;
 export function isStaffMember(member) {
@@ -237,6 +252,29 @@ export function handleAutosortInteraction(interaction, { stub, env }) {
           ? `Anuncio bilingüe publicado en <#${targetChannel}>.`
           : `No se pudo publicar en <#${targetChannel}> (HTTP ${res ? res.status : 0}).`;
         await followup(interaction, env, { content: msg });
+      },
+    };
+  }
+  if (interaction.type === 2 && d.name === "invitar") {
+    if (!isAdminMember(interaction.member)) return { response: eph("Solo administradores pueden usar /invitar. · Administrators only.") };
+    const opts = d.options || [];
+    const get = (n) => { const o = opts.find((x) => x.name === n); return o ? o.value : undefined; };
+    const userId = String(get("usuario") || "");
+    const target = d.resolved?.users?.[userId] || null;
+    if (!userId || (target && target.bot)) return { response: eph("Elige una persona (no un bot). · Pick a person (not a bot).") };
+    const mode = String(get("modo") || "dry");
+    const kind = String(get("tipo") || "") || null;
+    const idioma = String(get("idioma") || "auto");
+    return {
+      response: { type: 5, data: { flags: 64 } },
+      after: async () => {
+        const res = stub && typeof stub.sendMemberInvite === "function"
+          ? await stub.sendMemberInvite({ userId, member: { user: target || { id: userId } }, kind, lang: idioma === "es" || idioma === "en" ? idioma : null, source: "admin_command", dryRun: mode !== "live" })
+          : { action: "skip", reason: "gateway_unavailable" };
+        const head = res.action === "sent" ? "Invitación enviada por DM (única; no habrá recordatorios)."
+          : res.action === "dry_run" ? "Vista previa (no enviada):"
+          : "No enviada: " + ({ opted_out: "se dio de baja", already_invited: "ya recibió su única invitación", dm_unavailable: "tiene los DMs cerrados", dm_closed: "tiene los DMs cerrados", disabled: "invitaciones desactivadas" }[res.reason] || res.reason || "error") + ".";
+        await followup(interaction, env, { content: (head + (res.content && res.action === "dry_run" ? "\n\n" + res.content : "")).slice(0, 1900) });
       },
     };
   }
