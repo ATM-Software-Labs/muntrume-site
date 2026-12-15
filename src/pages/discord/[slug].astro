@@ -95,7 +95,7 @@ const apiHref = `/api/discord/${channel.slug}.json`;
           <h1>{prefix}{channel.name}</h1>
           <p class="dcf-lead" data-en={channel.summaryEn}>{channel.summaryEs}</p>
           <div class="dcf-head-actions">
-            <a data-i18n="p.gba5af" href={discordData.inviteUrl} target="_blank" rel="noopener noreferrer" class="r-btn r-btn--primary" data-en="Open in Discord ↗">Abrir en Discord ↗</a>
+            <a data-i18n="p.gba5af" href={ROUTES.join} class="r-btn r-btn--primary" data-en="Open in Discord ↗">Abrir en Discord ↗</a>
             <a href={channel.relatedUrl} class="r-btn r-btn--ghost" data-en={channel.relatedLabelEn}>{channel.relatedLabelEs}</a>
             <a data-i18n="p.1jpyl8i" href={channel.docsLink} class="r-btn r-btn--ghost" data-en="Related Mega-Guide Module →">Módulo en Megaguía →</a>
           </div>

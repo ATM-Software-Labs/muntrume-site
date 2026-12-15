@@ -6,6 +6,7 @@ import MuntrumeChatbot from '../components/MuntrumeChatbot.astro';
 import { PILOTOS } from '../lib/pilotos';
 import { formatoAprox, localeDeIdioma } from '../lib/formato-licencia.js';
 import desktopPkg from '../../desktop/package.json';
+import discordData from '../data/discord-channels.json';
 import '../styles/tokens.css';
 import '../styles/muntrume-precision.css';
 import '../styles/ui-polish.css';
@@ -253,7 +254,7 @@ const defaultSchema = {
         "Assetto Corsa Competizione"
       ],
       "sameAs": [
-        "https://discord.gg/AbVd6kFNzb",
+        discordData.inviteUrl,
         "https://garage61.net/app/teams/muntrume-motorsport",
         "https://github.com/ATM-Software-Labs/muntrume-site",
         "https://github.com/ATM-Software-Labs",

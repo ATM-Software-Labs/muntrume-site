@@ -64,9 +64,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath = "/" }) => {
       <div className="flex items-center gap-3 sm:gap-4 shrink-0">
         {/* Radio Discord */}
         <a
-          href="https://discord.gg/AbVd6kFNzb"
-          target="_blank"
-          rel="noopener noreferrer"
+          href="/join/"
           className="hidden lg:inline-flex items-center gap-2 text-xs font-mono text-[#9AA8A3] hover:text-white transition px-2.5 py-1 rounded-lg border border-transparent hover:border-[#242E2C]"
           title="Canal de Radio Discord Oficial"
         >
