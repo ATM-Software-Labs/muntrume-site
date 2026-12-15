@@ -76,6 +76,35 @@
     }
   });
 
+  /* t357: red de seguridad. Saltos grandes de scroll (anclas, Inicio/Fin, arrastrar la barra,
+     restaurar posicion) pueden saltarse elementos sin que el IntersectionObserver los vea y dejan
+     franjas vacias. Al terminar el scroll se muestra todo lo que ya entro o quedo por encima. */
+  var pending = [].slice.call(document.querySelectorAll('.r-reveal:not(.is-in), [data-g-reveal]:not(.is-in)'));
+  var sweepQueued = false;
+  function sweep() {
+    sweepQueued = false;
+    if (!pending.length) return;
+    var limit = (window.innerHeight || 800) * 0.94;
+    pending = pending.filter(function (e) {
+      if (e.classList.contains('is-in')) return false;
+      if (e.getBoundingClientRect().top < limit) {
+        e.classList.add('is-in');
+        io.unobserve(e);
+        return false;
+      }
+      return true;
+    });
+  }
+  function queueSweep() {
+    if (sweepQueued || !pending.length) return;
+    sweepQueued = true;
+    requestAnimationFrame(sweep);
+  }
+  window.addEventListener('scroll', queueSweep, { passive: true });
+  window.addEventListener('resize', queueSweep, { passive: true });
+  window.addEventListener('hashchange', function () { setTimeout(queueSweep, 60); });
+  window.addEventListener('load', queueSweep);
+
   /* 3. Interactive Mouse Spotlight for Bento & Showcase Cards (Desktop fine pointer only) */
   if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     document.addEventListener('pointermove', function (ev) {

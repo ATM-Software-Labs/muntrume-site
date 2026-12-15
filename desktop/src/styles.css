@@ -1231,3 +1231,73 @@ button, .btn, [role="tab"], .tab, .nav-item, .card, input, select {
   }
   :where(button, [role="tab"], .tab):active { transform: none; }
 }
+
+/* t357: guía de primer uso no bloqueante (tarjeta compacta abajo a la derecha) */
+.mmt-guide {
+  inset: auto;
+  top: auto;
+  left: auto;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  padding: 0;
+  background: transparent;
+  align-items: flex-end;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+.mmt-guide-card {
+  pointer-events: auto;
+  width: min(340px, calc(100vw - 32px));
+  padding: 14px 16px;
+  border-radius: 14px;
+  border-color: rgba(16, 185, 129, 0.28);
+  box-shadow: 0 12px 32px -16px rgba(0, 0, 0, 0.7);
+  animation: mmt-guide-in 220ms var(--mmt-ease, cubic-bezier(.22, 1, .36, 1)) both;
+}
+.mmt-guide-card h2 { font-size: 17px; }
+@keyframes mmt-guide-in {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+/* t357: menos ruido en la cabecera — acciones secundarias del HUD agrupadas */
+.mmt-hud-more > summary { list-style: none; user-select: none; }
+.mmt-hud-more > summary::-webkit-details-marker { display: none; }
+.mmt-hud-more[open] > summary { border-color: rgba(16, 185, 129, 0.5); }
+.mmt-hud-more-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 220;
+  display: grid;
+  gap: 4px;
+  min-width: 150px;
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #10141c;
+}
+.mmt-hud-more-menu > button { width: 100%; justify-content: flex-start; text-align: left; border-radius: 8px; }
+
+/* t357: Career Mode plegado por defecto bajo un desplegable claro */
+.mmt-career-fold { margin: 0 16px 16px; border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 14px; }
+.mmt-career-fold > summary {
+  cursor: pointer;
+  padding: 10px 14px;
+  font: 600 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: rgba(255, 255, 255, 0.7);
+  list-style: none;
+}
+.mmt-career-fold > summary::-webkit-details-marker { display: none; }
+.mmt-career-fold > summary::before { content: "▸ "; color: #10b981; }
+.mmt-career-fold[open] > summary::before { content: "▾ "; }
+.mmt-career-fold > summary:focus-visible { outline: 2px solid #10b981; outline-offset: 2px; border-radius: 12px; }
+.mmt-career-fold > #careerModePanel { padding-top: 4px; }
+
+@media (max-width: 640px) {
+  .mmt-guide { left: 12px; right: 12px; }
+  .mmt-guide-card { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mmt-guide-card { animation: none; }
+}

@@ -137,15 +137,20 @@
           <button type="button" id="btnTopEditPos" class="h-[28px] px-2.5 rounded-md border border-white/10 bg-[#121722] hover:border-[#10b981]/50 text-white/85 font-semibold transition cursor-pointer" title="Modo edición del HUD (F9)">
             Editar / F9
           </button>
-          <button type="button" id="btnTopReset" class="h-[28px] px-2.5 rounded-md border border-white/10 bg-[#121722] hover:border-white/30 text-white/65 hover:text-white font-semibold transition cursor-pointer" title="Reset Posiciones: restaurar posiciones del HUD">
-            Reset
-          </button>
-          <button type="button" id="btnTopAutoPlace" class="mmt-compact-btn h-[28px] px-2.5 rounded-md border border-white/10 bg-[#121722] hover:border-[#10b981]/50 text-white/85 font-semibold transition cursor-pointer" title="Auto-colocar los widgets activos en zonas libres (deja libre el centro del parabrisas)">
-            Auto-colocar
-          </button>
-          <button type="button" id="btnWelcomeGuide" class="h-[28px] px-2.5 rounded-md border border-white/10 bg-[#121722] hover:border-[#10b981]/50 text-white/85 font-semibold transition cursor-pointer" title="Ver la guía de primer uso">
-            Ver guía
-          </button>
+          <details id="hudMoreActions" class="mmt-hud-more relative">
+            <summary class="h-[28px] px-2.5 rounded-md border border-white/10 bg-[#121722] hover:border-[#10b981]/50 text-white/85 font-semibold transition cursor-pointer flex items-center" title="Más acciones del HUD" aria-label="Más acciones del HUD">HUD ▾</summary>
+            <div class="mmt-hud-more-menu">
+            <button type="button" id="btnTopReset" class="h-[28px] px-2.5 rounded-md border border-white/10 bg-[#121722] hover:border-white/30 text-white/65 hover:text-white font-semibold transition cursor-pointer" title="Reset Posiciones: restaurar posiciones del HUD">
+              Reset
+            </button>
+            <button type="button" id="btnTopAutoPlace" class="mmt-compact-btn h-[28px] px-2.5 rounded-md border border-white/10 bg-[#121722] hover:border-[#10b981]/50 text-white/85 font-semibold transition cursor-pointer" title="Auto-colocar los widgets activos en zonas libres (deja libre el centro del parabrisas)">
+              Auto-colocar
+            </button>
+            <button type="button" id="btnWelcomeGuide" class="h-[28px] px-2.5 rounded-md border border-white/10 bg-[#121722] hover:border-[#10b981]/50 text-white/85 font-semibold transition cursor-pointer" title="Ver la guía de primer uso">
+              Ver guía
+            </button>
+            </div>
+          </details>
           <button type="button" id="themeToggle" class="hidden" aria-pressed="false">Tema</button>
         </div>
       </header>
@@ -2261,7 +2266,10 @@
           </div>
           <div id="perfDashboardRoot" class="space-y-4"></div>
         </section>
+      <details id="careerModeFold" class="mmt-career-fold">
+        <summary>iRacing Career Mode · Progresión</summary>
       <section id="careerModePanel" class="px-4 pb-4"></section>
+      </details>
   </main>
     </div>
 

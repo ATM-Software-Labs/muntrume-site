@@ -44,13 +44,6 @@ function markSeen(): void {
   }
 }
 
-function focusable(): HTMLElement[] {
-  if (!dialog) return [];
-  return Array.from(dialog.querySelectorAll<HTMLElement>("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])")).filter(
-    (el) => !el.hasAttribute("disabled") && !el.hidden && el.getAttribute("aria-hidden") !== "true",
-  );
-}
-
 function paint(): void {
   if (!dialog) return;
   const current = STEPS[step] ?? STEPS[0];
@@ -95,19 +88,6 @@ function onKey(ev: KeyboardEvent): void {
     close(true);
     return;
   }
-  if (ev.key !== "Tab") return;
-  const items = focusable();
-  if (items.length === 0) return;
-  const first = items[0];
-  const last = items[items.length - 1];
-  const active = document.activeElement;
-  if (ev.shiftKey && (active === first || !dialog.contains(active))) {
-    ev.preventDefault();
-    last.focus();
-  } else if (!ev.shiftKey && (active === last || !dialog.contains(active))) {
-    ev.preventDefault();
-    first.focus();
-  }
 }
 
 function ensureDialog(): HTMLDivElement {
@@ -117,16 +97,17 @@ function ensureDialog(): HTMLDivElement {
   root.hidden = true;
   root.className = "mmt-guide";
   root.setAttribute("role", "dialog");
-  root.setAttribute("aria-modal", "true");
+  root.setAttribute("aria-modal", "false");
+  root.setAttribute("aria-describedby", "welcomeGuideBody");
   root.setAttribute("aria-labelledby", "welcomeGuideTitle");
   root.innerHTML = `
     <div class="mmt-guide-card" role="document">
       <div class="flex items-center justify-between gap-3">
         <p data-guide-kicker class="font-mono text-[10px] uppercase tracking-[0.16em] text-[#10b981]">Paso 1 de 4</p>
-        <button type="button" data-guide-skip class="h-7 px-2 rounded-md text-[11px] font-semibold text-white/70 hover:text-white">Saltar</button>
+        <button type="button" data-guide-skip aria-label="Cerrar la guía" class="h-7 px-2 rounded-md text-[11px] font-semibold text-white/70 hover:text-white">Saltar</button>
       </div>
       <h2 id="welcomeGuideTitle" data-guide-title class="mt-2 font-display text-[22px] leading-tight text-white">Conecta iRacing y elige overlays</h2>
-      <p data-guide-body class="mt-2 text-[13px] leading-relaxed text-white/75" aria-live="polite"></p>
+      <p data-guide-body id="welcomeGuideBody" class="mt-2 text-[13px] leading-relaxed text-white/75" aria-live="polite"></p>
       <div class="mt-4 flex items-center gap-1.5" aria-hidden="true">
         ${STEPS.map((_, i) => `<span data-guide-dot class="h-1.5 w-6 rounded-full ${i === 0 ? "bg-[#10b981]" : "bg-white/20"}"></span>`).join("")}
       </div>
