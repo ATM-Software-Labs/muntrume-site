@@ -42,6 +42,7 @@ import {
   runAutonomousPulse,
 } from "./teammate.mjs";
 import { processIracingProtest } from "./iracing-protest.mjs";
+import { createChatReposter } from "./chat-reposter.mjs";
 
 const GATEWAY = "https://gateway.discord.gg/?v=10&encoding=json";
 // GUILDS + GUILD_MEMBERS (optional) + GUILD_MESSAGES + DIRECT_MESSAGES + MESSAGE_CONTENT.
@@ -62,6 +63,7 @@ export class GatewayBot extends DurableObject {
     this.lastGeneralMentionReplyMs = 0;
     this.lastReactByChannel = new Map();
     this.lastMilestoneByChannel = new Map();
+    this.chatReposter = createChatReposter();
     this.questionRescue = createQuestionRescueTracker();
     this.intents = env.DISCORD_ENGAGE_ENABLED === "1" ? INTENTS_WITH_MEMBERS : INTENTS_FULL;
     this.ws = null; this.seq = null; this.botId = env.DISCORD_APPLICATION_ID || null;
@@ -942,6 +944,15 @@ export class GatewayBot extends DurableObject {
               }).catch(() => {});
             }
             this.questionRescue.onMessage(m.d, { env, nowMs, selfId });
+            if (env.CHAT_REPOSTER_ENABLED !== "0") {
+              this.chatReposter.processMessage(m.d, {
+                env,
+                api: (method, route, body) => this.api(method, route, body),
+                store: { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) },
+                origin: env.PUBLIC_SITE_ORIGIN || "https://muntru.me",
+                dryRun: env.DRY_RUN === "1",
+              }).catch((e) => log({ msg: "chat_reposter_err", error: String(e && e.message).slice(0, 120) }));
+            }
           }
           const out = await (await this.getSorter()).handleMessage(m.d);
           if (out === "forwarded" || out === "failed" || out === "dry" || out === "rate_limited") log({ msg: "autosort", out });
