@@ -35,6 +35,7 @@ import { getActiveWindowStatus } from "./schedule-window.mjs";
 import {
   pickTeammateReaction,
   canReactInChannel,
+  pickMilestoneComment,
   buildTeammateOpinion,
   isTeammateOpinionPrompt,
   createQuestionRescueTracker,
@@ -60,6 +61,7 @@ export class GatewayBot extends DurableObject {
     this.sorter = null; this.assistant = null; this.idleWatcher = null; this.engagement = null; this.digest = null; this.aiLoop = null;
     this.lastGeneralMentionReplyMs = 0;
     this.lastReactByChannel = new Map();
+    this.lastMilestoneByChannel = new Map();
     this.questionRescue = createQuestionRescueTracker();
     this.intents = env.DISCORD_ENGAGE_ENABLED === "1" ? INTENTS_WITH_MEMBERS : INTENTS_FULL;
     this.ws = null; this.seq = null; this.botId = env.DISCORD_APPLICATION_ID || null;
@@ -906,7 +908,7 @@ export class GatewayBot extends DurableObject {
             const chId = String(m.d.channel_id || "");
             const nowMs = Date.now();
             const isBotAuthor = Boolean(m.d.author?.bot) || (selfId && String(m.d.author?.id || "") === String(selfId));
-            const emoji = pickTeammateReaction(m.d.content);
+            const emoji = pickTeammateReaction(m.d.content, { attachments: m.d.attachments });
             if (emoji && m.d.id && canReactInChannel({
               channelId: chId,
               isBot: isBotAuthor,
@@ -918,6 +920,26 @@ export class GatewayBot extends DurableObject {
             })) {
               this.lastReactByChannel.set(chId, nowMs);
               this.api("PUT", `/channels/${chId}/messages/${m.d.id}/reactions/${encodeURIComponent(emoji)}/@me`).catch(() => {});
+            }
+            const milestone = !isMention ? pickMilestoneComment({
+              content: m.d.content,
+              attachments: m.d.attachments,
+              channelId: chId,
+              isBot: isBotAuthor,
+              isDm,
+              lastCommentMs: this.lastMilestoneByChannel.get(chId) || 0,
+              nowMs,
+              cooldownMs: Number(env.TEAMMATE_MILESTONE_COOLDOWN_MS || 1200000),
+              env,
+            }) : null;
+            if (milestone && m.d.id) {
+              this.lastMilestoneByChannel.set(chId, nowMs);
+              this.api("POST", `/channels/${chId}/messages`, {
+                content: milestone.content,
+                flags: 4,
+                message_reference: { message_id: m.d.id },
+                allowed_mentions: { parse: [] },
+              }).catch(() => {});
             }
             this.questionRescue.onMessage(m.d, { env, nowMs, selfId });
           }

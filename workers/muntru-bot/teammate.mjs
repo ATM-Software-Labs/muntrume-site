@@ -2,14 +2,18 @@ import { isGeneralChannel, isAutomatedPostBlocked, CHANNEL_ROUTES, sanitizeBotTe
 import { composeNaturalReply, detectSimracingTopic } from "./voice-lexicon.mjs";
 
 export const DEFAULT_REACT_COOLDOWN_MS = 5 * 60_000;
+export const DEFAULT_MILESTONE_COOLDOWN_MS = 20 * 60_000;
 export const DEFAULT_RESCUE_DELAY_MS = 15 * 60_000;
 export const DEFAULT_RESCUE_MAX_AGE_MS = 45 * 60_000;
 export const DEFAULT_RESCUE_COOLDOWN_MS = 30 * 60_000;
 export const DEFAULT_AUTONOMOUS_PULSE_COOLDOWN_MS = 8 * 60 * 60_000; // 8h spaced natural updates
 
 const REACTION_RULES = [
-  { emoji: "🏆", re: /\b(ganamos|guanyem|victoria|vict[oò]ria|p1|pole|podio|podi|podium|pb|r[eé]cord|fastest|win)\b/i },
+  { emoji: "🏆", re: /\b(ganamos|guanyem|victoria|vict[oò]ria|p1|pole|podio|podi|podium|win)\b/i },
+  { emoji: "⏱️", re: /\b(pb|r[eé]cord|vuelta\s+r[aá]pida|volta\s+r[aà]pida|fastest\s+lap|improved.*lap|baj[eé]\s+\d|he\s+bajado|personal\s+best)\b/i },
   { emoji: "🔧", re: /(\.sto\b|\b(?:setup|setups|telemetr[ií]a|telemetry|ibt|bop|combustible|fuel|delta|rake|diff|wing|aler[oó]n)\b)/i },
+  { emoji: "🎨", re: /\b(livery|liveries|skin|skins|dise[ñn]o|disseny|pintura|captura|screenshot|wallpaper|foto\s+en\s+pista)\b/i },
+  { emoji: "⚖️", re: /\b(protesta|protest|steward|comisario|sporting\s+code|resoluci[oó]n\s+de\s+protesta)\b/i },
   { emoji: "🏁", re: /\b(stint|carrera|cursa|race|endurance|resistencia|resist[eè]ncia|qualy|quali|parrilla|graella|pit\s?stop|box)\b/i },
 ];
 
@@ -59,15 +63,129 @@ export function detectChatLang(content, fallback = "es") {
 }
 
 /**
- * Returns a subtle reaction emoji for racing/telemetry/setup/victory keywords, or null.
+ * Returns a subtle contextual reaction emoji for victory, lap record, setup, livery/screenshot,
+ * protest, or race/stint messages (including `.sto` / image attachments), or null.
  */
-export function pickTeammateReaction(content) {
+export function pickTeammateReaction(content, { attachments = [] } = {}) {
   const text = String(content || "").trim();
-  if (text.length < 4) return null;
-  for (const rule of REACTION_RULES) {
-    if (rule.re.test(text)) return rule.emoji;
+  const atts = Array.isArray(attachments) ? attachments : [];
+  if (atts.some((a) => /\.sto$/i.test(String(a?.filename || a?.name || "")))) return "🔧";
+  if (text.length >= 4) {
+    for (const rule of REACTION_RULES) {
+      if (rule.re.test(text)) return rule.emoji;
+    }
+  }
+  if (atts.some((a) => /\.(png|jpe?g|webp|tga)$/i.test(String(a?.filename || a?.name || "")))) {
+    return "🎨";
   }
   return null;
+}
+
+const MILESTONE_REPLIES = {
+  pb: {
+    es: [
+      "Vaya bajada de crono. Buena vuelta, a ver si aguanta esa referencia toda la semana.",
+      "Buen mordisco al reloj. Ese sector limpio se nota en el delta.",
+    ],
+    en: [
+      "Solid lap drop—let's see if that benchmark holds for the rest of the week.",
+      "Nice chunk off the clock. Clean exit speed always pays off on the delta.",
+    ],
+    ca: [
+      "Bona baixada de crono! A veure si aguanta aquesta referència tota la setmana.",
+      "Bon mos al rellotge. Aquest sector net es nota al delta.",
+    ],
+  },
+  setupShared: {
+    es: [
+      "Anotado ese setup. Recuerda que todo lo de equipo también queda sincronizado en Garage 61 (`Muntrume Motorsport`).",
+      "Gracias por compartir setup con el box; así se afinan rápido las tandas de la semana.",
+    ],
+    en: [
+      "Nice one sharing that setup—remember team variants also sync through Garage 61 (`Muntrume Motorsport`).",
+      "Thanks for dropping the setup for the garage, makes weekly prep much faster.",
+    ],
+    ca: [
+      "Gràcies per compartir el setup amb el box; recorda que també sincronitza per Garage 61 (`Muntrume Motorsport`).",
+      "Anotat aquest setup, així afinarem ràpid el ritme de la setmana.",
+    ],
+  },
+  weatherShift: {
+    es: [
+      "Ojo con el cambio de pista: revisa presiones en caliente y guarda un clic de TC por si patina la salida.",
+      "Cuando cambia el clima o la temperatura de asfalto, las dos primeras vueltas mandan para leer el grip.",
+    ],
+    en: [
+      "Heads up on the track shift—check hot pressures and keep a click of TC handy if exit grip drops.",
+      "When weather or track temp moves, use the first two laps to read the new grip window.",
+    ],
+    ca: [
+      "Ull amb el canvi de pista: revisa pressions en calent i guarda un clic de TC per si llisca a la sortida.",
+      "Quan canvia el clima o la temperatura d'asfalt, les dues primeres voltes manen per llegir el grip.",
+    ],
+  },
+  teamShoutout: {
+    es: [
+      "Vamos Muntrume. A dejar el listón alto en pista esta semana.",
+      "Equipo enchufado en el muro. A por un stint limpio y buen ritmo.",
+    ],
+    en: [
+      "Let's go Muntrume—keep it clean and fast out there this week.",
+      "Pit wall is fired up. Let's put together a strong stint.",
+    ],
+    ca: [
+      "Som-hi Muntrume! A deixar el llistó ben alt a pista aquesta setmana.",
+      "Equip endollat al mur. A per un stint net i bon ritme.",
+    ],
+  },
+};
+
+const lastMilestonePick = new Map();
+
+/**
+ * Returns a short (1–2 line) natural teammate comment on clear team milestones
+ * (lap drop/PB, shared setup, weather/track-temp shift, team shoutout), strictly
+ * respecting per-channel cooldown, non-#general guard, and 0 D1 reads.
+ */
+export function pickMilestoneComment({
+  content = "",
+  attachments = [],
+  channelId = "",
+  isBot = false,
+  isDm = false,
+  lastCommentMs = 0,
+  nowMs = Date.now(),
+  cooldownMs = DEFAULT_MILESTONE_COOLDOWN_MS,
+  env = {},
+} = {}) {
+  if (isBot || isDm || !channelId) return null;
+  if (isGeneralChannel(channelId, env) || isAutomatedPostBlocked(channelId, env)) return null;
+  const cd = Math.max(60_000, Number(cooldownMs || DEFAULT_MILESTONE_COOLDOWN_MS));
+  if (lastCommentMs && nowMs - Number(lastCommentMs) < cd) return null;
+
+  const text = String(content || "").trim();
+  const atts = Array.isArray(attachments) ? attachments : [];
+  const hasSto = atts.some((a) => /\.sto$/i.test(String(a?.filename || a?.name || "")));
+
+  let kind = null;
+  if (/\b(baj[eé]\s+(?:un|una|\d)|he\s+bajado|nuevo\s+pb|new\s+pb|personal\s+best|nuevo\s+r[eé]cord|vaig\s+baixar)\b/i.test(text)) {
+    kind = "pb";
+  } else if (hasSto || /\b(subido\s+el\s+setup|os\s+dejo\s+el\s+setup|comparto\s+setup|uploaded\s+(?:a|the)\s+setup|he\s+pujat\s+el\s+setup)\b/i.test(text)) {
+    kind = "setupShared";
+  } else if (/\b(cambiado\s+el\s+clima|empieza\s+a\s+llover|pista\s+mojada|subi[oó]\s+la\s+temperatura|track\s+temp\s+jumped|rain\s+is\s+coming|plou\s+a\s+pista)\b/i.test(text)) {
+    kind = "weatherShift";
+  } else if (/\b(vamos\s+muntrume|muntrume\s+motorsport|som-hi\s+muntrume|go\s+muntrume|equipo\s+muntrume)\b/i.test(text)) {
+    kind = "teamShoutout";
+  }
+  if (!kind) return null;
+
+  const lang = detectChatLang(text, "es");
+  const pool = MILESTONE_REPLIES[kind]?.[lang] || MILESTONE_REPLIES[kind].es;
+  const key = `${channelId}:${kind}:${lang}`;
+  const prevIdx = lastMilestonePick.get(key);
+  const nextIdx = prevIdx === undefined ? 0 : (prevIdx + 1) % pool.length;
+  lastMilestonePick.set(key, nextIdx);
+  return { kind, lang, content: sanitizeBotText(pool[nextIdx]) };
 }
 
 export function canReactInChannel({

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   pickTeammateReaction,
   canReactInChannel,
+  pickMilestoneComment,
   buildTeammateOpinion,
   isTeammateOpinionPrompt,
   createQuestionRescueTracker,
@@ -146,4 +147,57 @@ test("teammate: combinatorial lexicon generates high variety across ES / EN / CA
   assert.match(qualyCa, /classificaci[oó]|volta|outlap|qualy/i);
   const protestEs = buildConversationalReply("me han tirado fuera, pongo protesta?", { lang: "es", channelKey: "top-4", allowCasualFallback: true });
   assert.match(protestEs, /protesta|replay|Sporting Code|clip/i);
+});
+
+test("teammate: contextual reactions (6 categories + attachments) & milestone comments with cooldowns", () => {
+  assert.equal(pickTeammateReaction("¡Pole y P1 en GT Sprint!"), "🏆");
+  assert.equal(pickTeammateReaction("Nuevo PB y vuelta rápida en Monza"), "⏱️");
+  assert.equal(pickTeammateReaction("Setup actualizado para Watkins Glen"), "🔧");
+  assert.equal(pickTeammateReaction("", { attachments: [{ filename: "MMT_P911_MNZ_R.sto" }] }), "🔧");
+  assert.equal(pickTeammateReaction("Os dejo la nueva livery del Ferrari"), "🎨");
+  assert.equal(pickTeammateReaction("", { attachments: [{ filename: "monza_shot.png" }] }), "🎨");
+  assert.equal(pickTeammateReaction("Resolución de protesta recibida de stewards"), "⚖️");
+  assert.equal(pickTeammateReaction("Arranca el stint de endurance en box"), "🏁");
+
+  // Milestone comments: blocked in #general, blocked for bots, respects cooldown
+  assert.equal(pickMilestoneComment({ content: "He bajado 4 décimas, nuevo PB!", channelId: GENERAL_CHANNEL_ID }), null);
+  assert.equal(pickMilestoneComment({ content: "He bajado 4 décimas, nuevo PB!", channelId: "1374758830977712148", isBot: true }), null);
+
+  const m1 = pickMilestoneComment({
+    content: "He bajado 4 décimas, nuevo PB en Monza!",
+    channelId: "1374758830977712148",
+    lastCommentMs: 0,
+    nowMs: 10_000_000,
+  });
+  assert.ok(m1 && m1.kind === "pb" && m1.content.length > 15);
+  assert.equal(/^[\p{Extended_Pictographic}]/u.test(m1.content), false);
+
+  // Cooldown blocks immediate second milestone comment
+  assert.equal(
+    pickMilestoneComment({
+      content: "Os dejo el setup de carrera",
+      channelId: "1374758830977712148",
+      lastCommentMs: 10_000_000,
+      nowMs: 10_000_000 + 60_000,
+    }),
+    null,
+  );
+
+  // After cooldown -> allowed for .sto share, weather shift, and team shoutout (CA/EN)
+  const m2 = pickMilestoneComment({
+    content: "Aquí va el de Monza",
+    attachments: [{ filename: "MMT_P911_MNZ_R.sto" }],
+    channelId: "1218987338600939590",
+    lastCommentMs: 0,
+    nowMs: 20_000_000,
+  });
+  assert.ok(m2 && m2.kind === "setupShared");
+
+  const m3 = pickMilestoneComment({
+    content: "Som-hi Muntrume! Bon dia a tots!",
+    channelId: "1374758830977712148",
+    lastCommentMs: 0,
+    nowMs: 30_000_000,
+  });
+  assert.ok(m3 && m3.kind === "teamShoutout" && m3.lang === "ca");
 });
