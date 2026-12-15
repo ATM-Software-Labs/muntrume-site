@@ -86,3 +86,48 @@
   font-variant-numeric: tabular-nums;
 }
 .g2-head .r-btn--ghost:hover { border-color: var(--r-accent); }
+
+/* t355: motion sobrio — tokens, entrada corta y escalonada, hover sutil. Solo transform/opacity. */
+:root {
+  --ui-dur-fast: 140ms;
+  --ui-dur: 200ms;
+  --ui-dur-enter: 420ms;
+  --ui-ease: cubic-bezier(.22, 1, .36, 1);
+  --ui-ease-soft: cubic-bezier(.4, 0, .2, 1);
+}
+html.r-motion .r-reveal,
+html.r-motion [data-g-reveal] {
+  transform: translate3d(0, 12px, 0);
+  transition: opacity var(--ui-dur-enter) var(--ui-ease), transform var(--ui-dur-enter) var(--ui-ease);
+  will-change: auto;
+}
+html.r-motion [data-g-reveal="scale"] { transform: translate3d(0, 10px, 0) scale(.98); }
+html.r-motion [data-g-reveal="left"] { transform: translate3d(-12px, 0, 0); }
+html.r-motion [data-g-reveal="right"] { transform: translate3d(12px, 0, 0); }
+html.r-motion .r-reveal.is-in,
+html.r-motion [data-g-reveal].is-in { transform: none; }
+
+.g-bento-card, .mmt-week-card, .d-card, .r-card, .app-card, .ov-card, .ov-arch-card, .ov-step, .track-card, .fleet-card {
+  transition: transform var(--ui-dur) var(--ui-ease), border-color var(--ui-dur) var(--ui-ease-soft), box-shadow var(--ui-dur) var(--ui-ease), background-color var(--ui-dur) var(--ui-ease-soft);
+}
+.r-btn, .mb-btn, .mb-card, .mb-ch-row, .app-btn, .app-cmd-tile, .bop-cat-card, .bop-pill-link, .bop-sort-btn, .bop-scope-btn {
+  transition: transform var(--ui-dur-fast) var(--ui-ease), border-color var(--ui-dur) var(--ui-ease-soft), background-color var(--ui-dur) var(--ui-ease-soft), color var(--ui-dur) var(--ui-ease-soft), opacity var(--ui-dur-fast) var(--ui-ease-soft);
+}
+.r-btn:active, .mb-btn:active, .app-btn:active, .bop-sort-btn:active, .bop-scope-btn:active { transform: scale(.98); }
+
+/* Landings: jerarquía y espaciado coherente */
+.mb-hero h1, .app-hero h1, .bop-head .r-h1, .r-hero .r-h1 { letter-spacing: -.025em; text-wrap: balance; }
+.mb-section h2, .bop-section h2, .app-card h2 { text-wrap: balance; }
+.mb-card, .bop-kpi-card, .bop-cat-card { border-radius: var(--ui-radius-outer); }
+@media (max-width: 640px) {
+  .mb-section { padding: 36px 0; }
+  .bop-kpi-grid, .bop-cat-grid { gap: 10px; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .g-bento-card:hover { transform: translateY(-2px); }
+  .mb-card:hover { border-color: rgba(0, 229, 160, .28); }
+  .bop-cat-card:hover { transform: translateY(-1px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .r-btn:active, .mb-btn:active, .app-btn:active { transform: none; }
+}

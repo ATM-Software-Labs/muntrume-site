@@ -1209,3 +1209,25 @@ header .mmt-compact-btn, header button { white-space: nowrap; }
 @media (pointer: coarse) {
   .mmt-shell-toggle, .mmt-chip, .strat-preset { min-height: 40px; }
 }
+
+/* t355: motion sobrio en MMT Sync — curvas suaves, hover sutil, cifras tabulares, movimiento reducido. */
+:root {
+  --mmt-dur-fast: 140ms;
+  --mmt-dur: 200ms;
+  --mmt-ease: cubic-bezier(.22, 1, .36, 1);
+}
+button, .btn, [role="tab"], .tab, .nav-item, .card, input, select {
+  transition-timing-function: var(--mmt-ease);
+}
+:where(button, [role="tab"], .tab):active { transform: scale(.98); }
+:where(time, output, table, .mono, [data-num], [data-lap], [data-delta], [data-fuel], .num) {
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+  :where(button, [role="tab"], .tab):active { transform: none; }
+}
