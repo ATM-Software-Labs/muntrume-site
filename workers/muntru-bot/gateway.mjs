@@ -870,7 +870,7 @@ export class GatewayBot extends DurableObject {
               break; // Respect strict anti-spam cooldown in #general
             }
             if (isMention && isTeammateOpinionPrompt(m.d.content)) {
-              const opinion = sanitizeBotText(buildTeammateOpinion(m.d.content, { origin: env.PUBLIC_SITE_ORIGIN || "https://muntru.me" }));
+              const opinion = sanitizeBotText(buildTeammateOpinion(m.d.content, { origin: env.PUBLIC_SITE_ORIGIN || "https://muntru.me", channelKey: String(m.d.channel_id || "") }));
               if (inGeneral) this.lastGeneralMentionReplyMs = Date.now();
               await this.api("POST", "/channels/" + m.d.channel_id + "/messages", {
                 content: opinion,

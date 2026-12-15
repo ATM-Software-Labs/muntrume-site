@@ -6,6 +6,8 @@ import {
   buildTeammateOpinion,
   isTeammateOpinionPrompt,
   createQuestionRescueTracker,
+  detectChatLang,
+  buildConversationalReply,
 } from "../../workers/muntru-bot/teammate.mjs";
 import { GENERAL_CHANNEL_ID } from "../../workers/muntru-bot/channel-policy.mjs";
 
@@ -48,4 +50,33 @@ test("teammate: unanswered question rescue respects active window, #general bloc
   tracker.onMessage({ id: "m2", guild_id: "g1", channel_id: "1374758830977712148", author: { id: "u1" }, content: "¿Hay setup para IMSA?" }, { nowMs: 20000 });
   tracker.onMessage({ id: "m3", guild_id: "g1", channel_id: "1374758830977712148", author: { id: "u2" }, content: "Sí, míralo en setups" }, { nowMs: 25000 });
   assert.equal(tracker.collectDueRescues({ nowMs: 40000, isActiveWindow: true }).length, 0);
+});
+
+test("teammate: ES / EN / CA language detection and varied non-repeating conversational replies", () => {
+  assert.equal(detectChatLang("Bon dia, com anem pel pàdoc?"), "ca");
+  assert.equal(detectChatLang("Hey mate, how are you doing today?"), "en");
+  assert.equal(detectChatLang("Buenas, qué tal por boxes?"), "es");
+
+  // Consecutive greetings in same channel must not repeat verbatim
+  const g1 = buildConversationalReply("hola", { channelKey: "ch-es-1" });
+  const g2 = buildConversationalReply("hola", { channelKey: "ch-es-1" });
+  assert.ok(g1 && g2);
+  assert.notEqual(g1, g2);
+
+  // Catalan greeting & banter
+  const caGreet = buildConversationalReply("Bon dia!", { channelKey: "ch-ca-1" });
+  assert.match(caGreet, /mur|pàdoc|boxes|Bones/i);
+  const caBanter = buildConversationalReply("som-hi a fons haha", { lang: "ca", channelKey: "ch-ca-1" });
+  assert.ok(caBanter && caBanter.length > 15);
+
+  // English banter & casual fallback without robotic 'No tengo dato confirmado'
+  const enBanter = buildConversationalReply("lol skill issue send it", { channelKey: "ch-en-1" });
+  assert.ok(enBanter && !/No tengo dato confirmado/i.test(enBanter));
+
+  const c1 = buildConversationalReply("qué día más raro hace hoy", { channelKey: "ch-cas-1", allowCasualFallback: true });
+  const c2 = buildConversationalReply("qué día más raro hace hoy", { channelKey: "ch-cas-1", allowCasualFallback: true });
+  assert.ok(c1 && c2);
+  assert.notEqual(c1, c2);
+  assert.doesNotMatch(c1, /No tengo dato confirmado/i);
+  assert.equal(/^[\p{Extended_Pictographic}]/u.test(c1), false);
 });

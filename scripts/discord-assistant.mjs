@@ -22,6 +22,7 @@ import { formatChannelGuide } from "../discord-bot/channel-structure.mjs";
 import { RADIO_CATEGORIES, RADIO_VISIBILITY, buildRadioTipPayload, handleRadioTipComponent, normalizeRadioCategory, getCategoryPool } from "../discord-bot/radio-tips.mjs";
 import { askMuntrumeAi, createIracingFeed } from "../discord-bot/iracing-feed.mjs";
 import { buildWeeklySetupsReply } from "../discord-bot/weekly-setups.mjs";
+import { buildConversationalReply, detectChatLang } from "../workers/muntru-bot/teammate.mjs";
 export * from "./assistant/core.mjs";
 export { loadSiteLinks, createFileStore, loadKnowledge, createSiteData, fileDisk } from "./assistant/node-io.mjs";
 
@@ -791,12 +792,14 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
     const fake = { member: message.member ? { ...message.member, user: message.author } : null, user: message.author, guild_id: message.guild_id, locale: undefined };
     const text = String(message.content || "").replace(new RegExp("<@!?" + botUserId + ">", "g"), "").trim();
     const prefs = store.getUser(userIdOf(fake)) || {};
+    const detectedChatLang = text ? detectChatLang(text, prefs.lang || resolveLang(fake, prefs, env)) : (prefs.lang || resolveLang(fake, prefs, env));
     if (!prefs.lang && text) {
-      const detected = detectMessageLang(text, resolveLang(fake, prefs, env));
+      const detected = detectedChatLang === "en" ? "en" : detectMessageLang(text, resolveLang(fake, prefs, env));
       fake.locale = detected === "en" ? "en-US" : "es-ES";
     }
     const c = ctx(fake);
-    // Natural-language language switching (no slash command required)
+    const channelKey = String(message.channel_id || c.userId || "dm");
+    // Natural-language language switching (no slash command required: ES / EN / CA)
     if (/\b(hablame en ingl[eé]s|h[aá]blame en ingl[eé]s|en ingl[eé]s|switch to english|speak english|in english|english please)\b/i.test(text)) {
       store.setUser(c.userId, { lang: "en" });
       return {
@@ -815,10 +818,34 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
         message_reference: { message_id: message.id },
       };
     }
-    if (!text || /^(probar|test|ping|hola|hello|hi|hey|buenas)\b/i.test(text)) {
+    if (/\b(parla'?m en catal[aà]|hablame en catal[aà]n|h[aá]blame en catal[aà]n|en catal[aà]n?|switch to catalan|speak catalan|catal[aà] si us plau)\b/i.test(text)) {
+      store.setUser(c.userId, { lang: "ca" });
+      return {
+        content: "Fet! A partir d'ara et responc en català. Pregunta'm el que necessitis sobre setups, circuits, BoP o el calendari quan vulguis.",
+        flags: 4,
+        allowed_mentions: { parse: [] },
+        message_reference: { message_id: message.id },
+      };
+    }
+    if (/^(probar|test|ping)\b/i.test(text)) {
       const echo = /^(probar|test)\s+(.+)/i.exec(text);
       const fakeInt = { guild_id: message.guild_id, data: { options: echo ? [{ name: "mensaje", value: echo[2] }] : [] } };
       return { ...cmdProbar(fakeInt, c).response.data, message_reference: { message_id: message.id } };
+    }
+    // Natural small-talk, greetings, banter, thanks, farewells in ES / EN / CA (varied, non-repeating)
+    const chatReply = buildConversationalReply(text, {
+      lang: detectedChatLang,
+      origin,
+      channelKey,
+      allowCasualFallback: false,
+    });
+    if (chatReply) {
+      return {
+        content: chatReply,
+        flags: 4,
+        allowed_mentions: { parse: [] },
+        message_reference: { message_id: message.id },
+      };
     }
     if (/\b(salas? de voz|canales? de voz|voice rooms?|voice channels?)\b/i.test(text)) {
       const voiceList = "Paddock Lounge · Training Room · Race Room · Pit Wall 1 · Pit Wall 2 · Pit Lane AFK";
@@ -871,7 +898,25 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
     if (/^(agenda|ap[uú]ntame|apuntame|schedule|add me|remind me)\b/i.test(text) || /\b(ap[uú]ntame|schedule me|add .* to my agenda)\b/i.test(text)) {
       return { ...(await proposeFromText(c, text, 30)), message_reference: { message_id: message.id } };
     }
-    return { ...(await answer(c, text)), message_reference: { message_id: message.id } };
+    const answered = await answer(c, text);
+    const ansText = String(answered?.content || answered?.embeds?.[0]?.description || "");
+    if (/No tengo dato confirmado|don'?t have confirmed data/i.test(ansText)) {
+      const naturalFallback = buildConversationalReply(text, {
+        lang: detectedChatLang,
+        origin,
+        channelKey,
+        allowCasualFallback: true,
+      });
+      if (naturalFallback) {
+        return {
+          content: naturalFallback,
+          flags: 4,
+          allowed_mentions: { parse: [] },
+          message_reference: { message_id: message.id },
+        };
+      }
+    }
+    return { ...answered, message_reference: { message_id: message.id } };
   }
 
   const HANDLERS = { perfil: cmdPerfil, semana: cmdSemana, calendario: cmdCalendario, "proxima-carrera": cmdProxima, setup: cmdSetup, setups: cmdSetupsQuick, "setups-semana": cmdSetupsSemana, endurance: cmdEndurance, novedades: cmdNovedades, skins: (i, c) => linksEmbed(c, "skins"), recursos: (i, c) => linksEmbed(c, "recursos"), docs: (i, c) => linksEmbed(c, "docs"), api: (i, c) => linksEmbed(c, "api"), enlaces: cmdEnlaces, recordatorio: cmdRecordatorio, consejo: cmdConsejo, pregunta: cmdPregunta, preguntar: cmdPreguntar, iracing: cmdIracing, ayuda: cmdAyuda, probar: cmdProbar, estado: cmdEstado, rapido: cmdRapido, salud: cmdSalud, canales: cmdCanales, combustible: cmdCombustible, hora: cmdHora, agenda: cmdAgenda, "evento-servidor": cmdEventoServidor };
