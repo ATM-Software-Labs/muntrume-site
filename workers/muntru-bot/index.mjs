@@ -33,6 +33,7 @@ import { handleCondicionesInteraction } from "./event-conditions.mjs";
 import eventConditionsData from "virtual:event-conditions-data";
 import { handleBopLapsInteraction, handleBopLapsAutocomplete } from "./bop-laps.mjs";
 import { processIracingProtest, verifyProtestWebhookAuth } from "./iracing-protest.mjs";
+import { handleIncomingBotEmail } from "./bot-email.mjs";
 export { GatewayBot } from "./gateway.mjs";
 
 async function discordRestApi(env, method, route, body) {
@@ -537,21 +538,30 @@ export default {
   async scheduled(_event, env, ctx) {
     if (env.GATEWAY && env.GATEWAY_ENABLED !== "0") ctx.waitUntil((async () => (await configureGateway(env)).ensure())());
   },
-  /** Cloudflare Email Worker handler: receives forwarded `protest@iracing.com` emails directly (0 D1 reads). */
+  /** Cloudflare Email Worker handler for `bot@muntru.me`: routes `protest@iracing.com` to private Discord channel and auto-replies in ES/EN/CA via Brevo/Resend (0 D1 reads). */
   async email(message, env) {
     const rawText = await new Response(message.raw).text();
     const subject = message.headers?.get?.("subject") || "";
     const from = String(message.from || message.headers?.get?.("from") || "");
-    const payload = { from, subject, text: rawText };
-    if (env.GATEWAY) {
-      const stub = await configureGateway(env);
-      await stub.publishIracingProtest(payload);
-      return;
-    }
-    await processIracingProtest({
-      payload,
+    const to = String(message.to || message.headers?.get?.("to") || "");
+    await handleIncomingBotEmail({
+      from,
+      to,
+      subject,
+      rawText,
+      headers: message.headers || null,
       env,
-      api: (m, r, b) => discordRestApi(env, m, r, b),
+      publishProtest: async (payload) => {
+        if (env.GATEWAY) {
+          const stub = await configureGateway(env);
+          return stub.publishIracingProtest(payload);
+        }
+        return processIracingProtest({
+          payload,
+          env,
+          api: (m, r, b) => discordRestApi(env, m, r, b),
+        });
+      },
     });
   },
 };
