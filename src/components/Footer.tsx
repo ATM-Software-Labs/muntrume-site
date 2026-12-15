@@ -21,7 +21,7 @@ export const Footer: React.FC = () => {
         <span className="text-[#242E2C]">&middot;</span>
         <a href="/garage" className="hover:text-white transition-colors">Garage Access</a>
         <span className="text-[#242E2C]">&middot;</span>
-        <a href="https://discord.gg/ehX6B8JUtE" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Discord</a>
+        <a href="https://discord.gg/AbVd6kFNzb" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Discord</a>
       </div>
 
       {/* Right: Punto verde parpadeante + Garage 61 Connected · 4 Drivers Active */}

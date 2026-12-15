@@ -196,7 +196,7 @@ Para volver atrás: `git revert <commit>` y push a `main`, que vuelve a desplega
 | Administración y Race Control | `admin@muntru.me` | [muntru.me/paddock/](https://muntru.me/paddock/) |
 
 ### Comunidad
-- **Discord oficial:** [discord.gg/ehX6B8JUtE](https://discord.gg/ehX6B8JUtE)
+- **Discord oficial:** [discord.gg/AbVd6kFNzb](https://discord.gg/AbVd6kFNzb)
 - **Garage 61:** [garage61.net/app/teams/muntrume-motorsport](https://garage61.net/app/teams/muntrume-motorsport)
 - **Documentación:** [docs.muntru.me](https://docs.muntru.me/)
 - **Centro de Ayuda y Tickets:** [support.muntru.me](https://support.muntru.me/)

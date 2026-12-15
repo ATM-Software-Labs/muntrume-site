@@ -106,7 +106,7 @@
       const cd = document.getElementById('hud-countdown');
       if (cd) {
         cd.className = 'bg-[#1c232d] border border-white/10 p-4 rounded-xl text-center text-sm text-neutral-300';
-        cd.innerHTML = 'No upcoming races scheduled yet. Follow our <a href="https://discord.gg/ehX6B8JUtE" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:text-emerald-300 font-semibold">Discord</a> for the next calendar.';
+        cd.innerHTML = 'No upcoming races scheduled yet. Follow our <a href="https://discord.gg/AbVd6kFNzb" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:text-emerald-300 font-semibold">Discord</a> for the next calendar.';
       }
     }
 
