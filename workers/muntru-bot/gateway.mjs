@@ -44,6 +44,10 @@ import {
 import { processIracingProtest } from "./iracing-protest.mjs";
 import { createChatReposter } from "./chat-reposter.mjs";
 import { publishLiveryToDesigns } from "./liveries-sync.mjs";
+import { ROLES, ROLE_BEHAVIOR, createChannelMeta, resolveChannelRole, guardDiscordWrite, enforceEphemeralInGeneral } from "./channel-roles.mjs";
+import { buildSetupDiagnosis, buildSetupRequestReply, createG61Queue, detectSetupIssues, isSetupRequest } from "./setup-doctor.mjs";
+import { createTeamReposter } from "./team-reposter.mjs";
+import { createPhrasePicker } from "./team-voice.mjs";
 
 const GATEWAY = "https://gateway.discord.gg/?v=10&encoding=json";
 // GUILDS + GUILD_MEMBERS (optional) + GUILD_MESSAGES + DIRECT_MESSAGES + MESSAGE_CONTENT.
@@ -66,6 +70,10 @@ export class GatewayBot extends DurableObject {
     this.lastMilestoneByChannel = new Map();
     this.chatReposter = createChatReposter();
     this.questionRescue = createQuestionRescueTracker();
+    this.channelMeta = createChannelMeta(); // in-memory guild channel tree for per-channel roles (no storage, no D1)
+    this.teamReposter = createTeamReposter();
+    this.lastTeamReplyByChannel = new Map();
+    this.phrasePicker = null; this.g61Queue = null;
     this.intents = env.DISCORD_ENGAGE_ENABLED === "1" ? INTENTS_WITH_MEMBERS : INTENTS_FULL;
     this.ws = null; this.seq = null; this.botId = env.DISCORD_APPLICATION_ID || null;
     this.acked = true; this.interval = 41250; this.ready = false; this.connecting = null;
@@ -198,6 +206,9 @@ export class GatewayBot extends DurableObject {
     return this.engagement;
   }
   async api(method, route, body, reason) {
+    // Hard guard: never write to #general, never hide AUTOMATED/RACES/SETUPS/RACE FORUM/COMMUNITY from @everyone.
+    const blocked = guardDiscordWrite(method, route, body, { env: (this.conf && this.conf.vars) ? { ...this.env, ...this.conf.vars } : this.env, meta: this.channelMeta });
+    if (blocked) { log({ msg: "discord_write_blocked", reason: blocked, method, route: String(route).slice(0, 80) }); return { ok: false, status: 403, data: { blocked } }; }
     for (let i = 0; i < 2; i++) {
       const headers = { Authorization: "Bot " + this.env.DISCORD_BOT_TOKEN, "Content-Type": "application/json" };
       if (reason) headers["X-Audit-Log-Reason"] = encodeURIComponent(reason);
@@ -206,6 +217,66 @@ export class GatewayBot extends DurableObject {
       if (res.status === 429 && i === 0) { await new Promise((r) => setTimeout(r, Math.min(5000, ((data && data.retry_after) || 1) * 1000))); continue; }
       return { ok: res.ok, status: res.status, data };
     }
+  }
+  getTeamStore() {
+    return { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) };
+  }
+  getPhrasePicker() {
+    if (!this.phrasePicker) this.phrasePicker = createPhrasePicker({ store: this.getTeamStore() });
+    return this.phrasePicker;
+  }
+  getG61Queue() {
+    if (!this.g61Queue) this.g61Queue = createG61Queue({ store: this.getTeamStore() });
+    return this.g61Queue;
+  }
+  /** Garage 61 upload queue (trace only; no G61 API calls until there is a token). */
+  async getG61QueueSnapshot() {
+    const items = await this.getG61Queue().list();
+    return { ok: true, total: items.length, pending: items.filter((it) => it.status === "pending_access").length, items: items.slice(0, 50), d1Reads: 0 };
+  }
+  /**
+   * Per-channel teammate role (SETUPS diagnosis + G61 trace, setup requests, curated reposts).
+   * Never runs for #general or bot authors; replies use a per-channel cooldown; 0 D1 reads.
+   */
+  async handleTeamRole(msg, { env = {}, isMention = false } = {}) {
+    const role = resolveChannelRole(msg.channel_id, { env, meta: this.channelMeta });
+    if (role === ROLES.GENERAL) return { skipped: "general" };
+    const behavior = ROLE_BEHAVIOR[role] || ROLE_BEHAVIOR.other;
+    const picker = this.getPhrasePicker();
+    await picker.load();
+    const dryRun = env.DRY_RUN === "1";
+    const chId = String(msg.channel_id || "");
+    const nowMs = Date.now();
+    const cooldownMs = Number(env.TEAM_REPLY_COOLDOWN_MS || 90000);
+    const canReply = () => !isMention && nowMs - (this.lastTeamReplyByChannel.get(chId) || 0) >= cooldownMs;
+    const reply = async (content) => {
+      this.lastTeamReplyByChannel.set(chId, nowMs);
+      if (dryRun) return;
+      await this.api("POST", "/channels/" + chId + "/messages", { content, message_reference: msg.id ? { message_id: msg.id } : undefined, allowed_mentions: { parse: [] } });
+    };
+    const out = { role };
+    if (behavior.g61Queue) {
+      const hasSto = (msg.attachments || []).some((a) => /\.sto$/i.test(String(a?.filename || a?.name || "")));
+      const det = detectSetupIssues(msg.content);
+      let queued = false;
+      if (hasSto || det.issues.includes("g61_missing")) {
+        const q = await this.getG61Queue().enqueueFromMessage(msg, hasSto && !det.issues.includes("g61_missing") ? "sto_shared" : "g61_missing_report");
+        queued = q.queued; out.g61 = q.queued ? "queued" : "duplicate";
+      }
+      if (behavior.diagnose && det.actionable && canReply()) {
+        const diag = buildSetupDiagnosis(msg.content, { picker, scope: chId, g61Queued: queued });
+        if (diag) { await reply(diag.content); out.diagnosis = true; }
+      }
+    }
+    if (!out.diagnosis && behavior.setupRequests && canReply() && isSetupRequest(msg.content, msg.attachments)) {
+      await reply(buildSetupRequestReply(msg.content, { origin: env.PUBLIC_SITE_ORIGIN || "https://muntru.me", picker, scope: chId }).content);
+      out.setupRequest = true;
+    }
+    if (env.TEAM_REPOSTER_ENABLED !== "0") {
+      out.repost = await this.teamReposter.processMessage(msg, { env, meta: this.channelMeta, api: (mm, r, b) => this.api(mm, r, b), store: this.getTeamStore(), origin: env.PUBLIC_SITE_ORIGIN || "https://muntru.me", picker, dryRun });
+    }
+    picker.persist();
+    return out;
   }
   async getAiLoop() {
     if (!this.aiLoop) {
@@ -870,7 +941,7 @@ export class GatewayBot extends DurableObject {
             const cachedLaps = interaction?.data?.name === "bop-laps" ? await this.getBopLapsCache({ refreshIfStale: true }) : null;
             const briefingOut = (own || selfRoleOut) ? null : (handleSemanaBriefingInteraction(interaction, weeklyBriefingData, env) || handleNovedadesSetupsInteraction(interaction, setupsUpdatesSnapshot, env) || handleRadarInteraction(interaction, raceForumFeed, env) || handleCondicionesInteraction(interaction, eventConditionsData, env) || handleBopLapsInteraction(interaction, { weeklyData: weeklyBriefingData, cachedLaps, env }));
             const out = own || selfRoleOut || briefingOut || await handleDiscordInteraction(interaction, env, (method, route, body, reason) => this.api(method, route, body, reason), await this.getAssistant());
-            const resp = out && out.response ? out.response : { type: 4, data: { flags: 64, content: "…" } };
+            const resp = enforceEphemeralInGeneral(interaction, out && out.response ? out.response : { type: 4, data: { flags: 64, content: "…" } }, env);
             if (resp && resp.data && typeof resp.data.content === "string") {
               resp.data.content = stripLeadingEmoji(resp.data.content);
             }
@@ -885,6 +956,12 @@ export class GatewayBot extends DurableObject {
               data: { flags: 64, content: "Error interno, inténtalo de nuevo en un momento. · Internal error, please try again shortly." },
             }).catch(() => {});
           }
+        } else if (m.t === "GUILD_CREATE") {
+          this.channelMeta.ingestGuild(m.d);
+        } else if (m.t === "CHANNEL_CREATE" || m.t === "CHANNEL_UPDATE" || m.t === "THREAD_CREATE" || m.t === "THREAD_UPDATE") {
+          this.channelMeta.upsert(m.d);
+        } else if (m.t === "CHANNEL_DELETE" || m.t === "THREAD_DELETE") {
+          this.channelMeta.remove(m.d && m.d.id);
         } else if (m.t === "GUILD_MEMBER_ADD") {
           const eng = await this.getEngagement();
           if (eng) await eng.onGuildMemberAdd(m.d);
@@ -896,7 +973,7 @@ export class GatewayBot extends DurableObject {
           const isDm = !m.d.guild_id;
           const isMention = Boolean(selfId && (m.d.mentions || []).some((u) => String(u.id) === String(selfId)));
           const inGeneral = isGeneralChannel(m.d.channel_id, env);
-          if ((isDm || isMention) && selfId) {
+          if ((isDm || isMention) && selfId && !inGeneral) { // #general: the bot never posts (hard guard in api())
             if (inGeneral && !canReplyToGeneralMention(this.lastGeneralMentionReplyMs, Date.now(), Number(env.GENERAL_MENTION_COOLDOWN_MS || 120000))) {
               break; // Respect strict anti-spam cooldown in #general
             }
@@ -959,6 +1036,9 @@ export class GatewayBot extends DurableObject {
               }).catch(() => {});
             }
             this.questionRescue.onMessage(m.d, { env, nowMs, selfId });
+            if (env.TEAM_ROLES_ENABLED !== "0" && !isBotAuthor && !inGeneral) {
+              this.handleTeamRole(m.d, { env, isMention }).catch((e) => log({ msg: "team_role_err", error: String(e && e.message).slice(0, 120) }));
+            }
             if (env.CHAT_REPOSTER_ENABLED !== "0") {
               this.chatReposter.processMessage(m.d, {
                 env,

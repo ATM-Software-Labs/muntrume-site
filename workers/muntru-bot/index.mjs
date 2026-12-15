@@ -35,9 +35,12 @@ import { handleBopLapsInteraction, handleBopLapsAutocomplete } from "./bop-laps.
 import { processIracingProtest, verifyProtestWebhookAuth } from "./iracing-protest.mjs";
 import { handleIncomingBotEmail } from "./bot-email.mjs";
 import { publishLiveryToDesigns } from "./liveries-sync.mjs";
+import { guardDiscordWrite, enforceEphemeralInGeneral } from "./channel-roles.mjs";
 export { GatewayBot } from "./gateway.mjs";
 
 async function discordRestApi(env, method, route, body) {
+  const blocked = guardDiscordWrite(method, route, body, { env });
+  if (blocked) return { ok: false, status: 403, data: { blocked } };
   const res = await fetch("https://discord.com/api/v10" + route, {
     method,
     headers: {
@@ -577,7 +580,7 @@ export default {
       const briefingOut = (own || selfRoleOut) ? null : (handleSemanaBriefingInteraction(interaction, weeklyBriefingData, env) || handleNovedadesSetupsInteraction(interaction, setupsUpdatesSnapshot, env) || handleRadarInteraction(interaction, raceForumFeed, env) || handleCondicionesInteraction(interaction, eventConditionsData, env) || handleBopLapsInteraction(interaction, { weeklyData: weeklyBriefingData, cachedLaps, env }));
       const out = own || selfRoleOut || briefingOut || await handleDiscordInteraction(interaction, env, undefined, getAssistant(env));
       if (out && typeof out.after === "function") ctx.waitUntil(Promise.resolve().then(out.after).catch((e) => console.error(JSON.stringify({ msg: "followup_failed", error: String(e && e.message).slice(0, 120) }))));
-      const resp = out && out.response ? out.response : { type: 4, data: { flags: 64, content: "…" } };
+      const resp = enforceEphemeralInGeneral(interaction, out && out.response ? out.response : { type: 4, data: { flags: 64, content: "…" } }, env);
       if (resp && resp.data && typeof resp.data.content === "string") {
         resp.data.content = stripLeadingEmoji(resp.data.content);
       }
