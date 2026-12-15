@@ -8,6 +8,7 @@ import {
   createQuestionRescueTracker,
   detectChatLang,
   buildConversationalReply,
+  runAutonomousPulse,
 } from "../../workers/muntru-bot/teammate.mjs";
 import { GENERAL_CHANNEL_ID } from "../../workers/muntru-bot/channel-policy.mjs";
 
@@ -79,4 +80,39 @@ test("teammate: ES / EN / CA language detection and varied non-repeating convers
   assert.notEqual(c1, c2);
   assert.doesNotMatch(c1, /No tengo dato confirmado/i);
   assert.equal(/^[\p{Extended_Pictographic}]/u.test(c1), false);
+});
+
+test("teammate: runAutonomousPulse posts spaced non-repeating updates in allowed channels only (0 D1)", async () => {
+  const kv = new Map();
+  const store = { get: async (k) => kv.get(k), put: async (k, v) => kv.set(k, v) };
+  const posted = [];
+  const api = async (method, route, body) => {
+    posted.push({ method, route, body });
+    return { ok: true, status: 200, data: { id: `m-${posted.length}` } };
+  };
+
+  // Outside active window -> skipped
+  const rSleep = await runAutonomousPulse({ isActiveWindow: false, api, store, nowMs: 1_000_000 });
+  assert.equal(rSleep.skipped, true);
+  assert.equal(rSleep.reason, "outside_active_window");
+
+  // First active run -> posts week_state in RACES (never #general)
+  const r1 = await runAutonomousPulse({ isActiveWindow: true, api, store, nowMs: 10_000_000 });
+  assert.equal(r1.ok, true);
+  assert.equal(r1.published, true);
+  assert.equal(r1.d1Reads, 0);
+  assert.notEqual(r1.channelId, GENERAL_CHANNEL_ID);
+
+  // Too soon -> skipped by cooldown
+  const rCool = await runAutonomousPulse({ isActiveWindow: true, api, store, nowMs: 10_000_000 + 60_000 });
+  assert.equal(rCool.skipped, true);
+  assert.equal(rCool.reason, "cooldown");
+
+  // After 9 hours -> rotates to next topic (never repeats r1.topicId)
+  const r2 = await runAutonomousPulse({ isActiveWindow: true, api, store, nowMs: 10_000_000 + 9 * 60 * 60_000 });
+  assert.equal(r2.ok, true);
+  assert.equal(r2.published, true);
+  assert.notEqual(r2.topicId, r1.topicId);
+  assert.notEqual(r2.channelId, GENERAL_CHANNEL_ID);
+  assert.equal(posted.length, 2);
 });

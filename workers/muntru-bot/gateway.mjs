@@ -38,6 +38,7 @@ import {
   buildTeammateOpinion,
   isTeammateOpinionPrompt,
   createQuestionRescueTracker,
+  runAutonomousPulse,
 } from "./teammate.mjs";
 import { processIracingProtest } from "./iracing-protest.mjs";
 
@@ -979,6 +980,19 @@ export class GatewayBot extends DurableObject {
       await this.syncBopLaps({ dryRun: false });
       await this.runRadar({ dryRun: false });
       await this.runServerHealth({ dryRun: false });
+      const bopCacheForPulse = await this.ctx.storage.get("bop_laps_cache").catch(() => null);
+      await runAutonomousPulse({
+        env,
+        api: (method, route, body) => this.api(method, route, body),
+        store: { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) },
+        weeklyData: weeklyBriefingData,
+        conditionsData: eventConditionsData,
+        setupsSnapshot: setupsUpdatesSnapshot,
+        bopCache: bopCacheForPulse,
+        isActiveWindow: win.isActive,
+        nowMs: Date.now(),
+        dryRun: false,
+      });
       const rescues = this.questionRescue.collectDueRescues({
         nowMs: Date.now(),
         isActiveWindow: win.isActive,

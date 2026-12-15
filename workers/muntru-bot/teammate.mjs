@@ -1,9 +1,10 @@
-import { isGeneralChannel, sanitizeBotText } from "./channel-policy.mjs";
+import { isGeneralChannel, isAutomatedPostBlocked, CHANNEL_ROUTES, sanitizeBotText } from "./channel-policy.mjs";
 
 export const DEFAULT_REACT_COOLDOWN_MS = 5 * 60_000;
 export const DEFAULT_RESCUE_DELAY_MS = 15 * 60_000;
 export const DEFAULT_RESCUE_MAX_AGE_MS = 45 * 60_000;
 export const DEFAULT_RESCUE_COOLDOWN_MS = 30 * 60_000;
+export const DEFAULT_AUTONOMOUS_PULSE_COOLDOWN_MS = 8 * 60 * 60_000; // 8h spaced natural updates
 
 const REACTION_RULES = [
   { emoji: "🏆", re: /\b(ganamos|guanyem|victoria|vict[oò]ria|p1|pole|podio|podi|podium|pb|r[eé]cord|fastest|win)\b/i },
@@ -474,4 +475,119 @@ export function createQuestionRescueTracker({
   }
 
   return { onMessage, collectDueRescues, pendingByChannel };
+}
+
+/**
+ * Lightweight autonomous spaced pulse for quiet Discord channels (0 Cloudflare D1 reads).
+ * Rotates concrete updates (active week, conditions, setups/Garage 61, BoP/laps) strictly inside
+ * permitted RACES / SETUPS / AUTOMATED (#bop-laps) channels, NEVER in #general, and never repeats
+ * the same topic back-to-back.
+ */
+export async function runAutonomousPulse({
+  env = {},
+  api = null,
+  store = null,
+  weeklyData = null,
+  conditionsData = null,
+  setupsSnapshot = null,
+  bopCache = null,
+  isActiveWindow = true,
+  nowMs = Date.now(),
+  dryRun = false,
+} = {}) {
+  if (env.AUTONOMOUS_PULSE_ENABLED === "0") {
+    return { ok: true, skipped: true, reason: "disabled", d1Reads: 0 };
+  }
+  if (!isActiveWindow) {
+    return { ok: true, skipped: true, reason: "outside_active_window", d1Reads: 0 };
+  }
+
+  const cooldownMs = Math.max(60 * 60_000, Number(env.AUTONOMOUS_PULSE_COOLDOWN_MS || DEFAULT_AUTONOMOUS_PULSE_COOLDOWN_MS));
+  const prevState = (store ? await store.get("autonomous_pulse_state").catch(() => null) : null) || {};
+  if (prevState.lastSentMs && nowMs - Number(prevState.lastSentMs) < cooldownMs) {
+    return { ok: true, skipped: true, reason: "cooldown", d1Reads: 0 };
+  }
+
+  const origin = String(env.PUBLIC_SITE_ORIGIN || "https://muntru.me").replace(/\/+$/, "");
+  const racesCh = String(env.DISCORD_CH_RACES || CHANNEL_ROUTES.series || "1374758830977712148").trim();
+  const setupsCh = String(env.DISCORD_CH_SETUPS || CHANNEL_ROUTES.setups || "1218987338600939590").trim();
+  const bopCh = String(env.DISCORD_CH_BOP_LAPS || "1581819115767599194").trim();
+
+  const w1 = Array.isArray(weeklyData?.weeks) ? weeklyData.weeks[0] : null;
+  const tracksLabel = w1 && Array.isArray(w1.tracks) && w1.tracks.length
+    ? w1.tracks.slice(0, 2).join(" · ")
+    : "Autodromo Nazionale Monza · Watkins Glen International";
+
+  const condCount = Array.isArray(conditionsData?.events) ? conditionsData.events.length : 0;
+  const setupTotal = Number(setupsSnapshot?.totalRealVariantSto || setupsSnapshot?.localTeam2027S1?.totalRealVariantSto || 0);
+  const lapCount = Number(bopCache?.parsedLapsCount || (Array.isArray(bopCache?.parsedLaps) ? bopCache.parsedLaps.length : 0));
+
+  const candidates = [
+    {
+      id: "week_state",
+      channelId: racesCh,
+      content: sanitizeBotText(
+        `**2027 Season 1 · Semana activa**\nCircuitos road en foco: ${tracksLabel}. Usa \`/semana\` o revisa el calendario completo en <${origin}/calendar/>.`,
+      ),
+    },
+    {
+      id: "event_conditions",
+      channelId: racesCh,
+      content: sanitizeBotText(
+        `**Condiciones de pista · 2027 S1**\n${condCount > 0 ? `${condCount} eventos indexados` : "Previsión y formato de pista disponibles"} para GT Sprint e IMSA. Consulta temperatura y clima con \`/condiciones\`.`,
+      ),
+    },
+    {
+      id: "setups_sync",
+      channelId: setupsCh,
+      content: sanitizeBotText(
+        `**Setups 2027 S1 · Garage 61**\n${setupTotal > 0 ? `${setupTotal} variantes reales (_Q, _R, _END, _W) listas` : "Variantes _Q, _R, _END y _W activas"} en el pack **Muntrume Motorsport** (\`Settings -> Setup Sync\`) y en <${origin}/setups/>.`,
+      ),
+    },
+    {
+      id: "bop_laps",
+      channelId: bopCh,
+      content: sanitizeBotText(
+        `**BoP y vueltas registradas · 2027 S1**\n${lapCount > 0 ? `${lapCount} registros agregados en #laps` : "Tabla BoP multimarca (GT3, GTP, GT4) actualizada"} sin nombres de piloto. Consulta el detalle con \`/bop-laps\` o en <${origin}/bop/>.`,
+      ),
+    },
+  ].filter((c) => c.channelId && !isGeneralChannel(c.channelId, env) && !isAutomatedPostBlocked(c.channelId, env));
+
+  if (candidates.length === 0) {
+    return { ok: true, skipped: true, reason: "no_allowed_channels", d1Reads: 0 };
+  }
+
+  const lastId = String(prevState.lastTopicId || "");
+  const lastIdx = candidates.findIndex((c) => c.id === lastId);
+  const nextIdx = lastIdx >= 0 ? (lastIdx + 1) % candidates.length : 0;
+  const chosen = candidates[nextIdx];
+
+  if (dryRun) {
+    return { ok: true, dryRun: true, topicId: chosen.id, channelId: chosen.channelId, content: chosen.content, d1Reads: 0 };
+  }
+
+  if (!api) {
+    return { ok: false, error: "discord_api_unavailable", d1Reads: 0 };
+  }
+
+  const res = await api("POST", `/channels/${chosen.channelId}/messages`, {
+    content: chosen.content,
+    flags: 4,
+    allowed_mentions: { parse: [] },
+  });
+
+  if (!res?.ok) {
+    return { ok: false, error: "discord_post_failed", status: res?.status || 0, channelId: chosen.channelId, d1Reads: 0 };
+  }
+
+  if (store) {
+    await store.put("autonomous_pulse_state", {
+      lastSentMs: nowMs,
+      lastTopicId: chosen.id,
+      lastChannelId: chosen.channelId,
+      updatedAt: new Date(nowMs).toISOString(),
+    }).catch(() => {});
+  }
+
+  return { ok: true, published: true, topicId: chosen.id, channelId: chosen.channelId, messageId: res.data?.id || null, d1Reads: 0 };
 }

@@ -66,7 +66,10 @@ export function extractPlainEmailBody(rawEmail) {
   const body = splitIdx >= 0 ? raw.slice(splitIdx).trim() : raw.trim();
   // If multipart, prefer text/plain part if present
   const plainPart = body.match(/Content-Type:\s*text\/plain[^\r\n]*[\s\S]*?\r?\n\r?\n([\s\S]*?)(?:\r?\n--|$)/i);
-  const picked = plainPart ? plainPart[1] : body;
+  const picked = (plainPart ? plainPart[1] : body)
+    .replace(/=\r?\n/g, "")
+    .replace(/=3D/gi, "=")
+    .replace(/=20/g, " ");
   return picked
     .replace(/<style[\s\S]*?<\/style>/gi, " ")
     .replace(/<script[\s\S]*?<\/script>/gi, " ")
@@ -215,15 +218,17 @@ export async function handleIncomingBotEmail({
 } = {}) {
   const body = extractPlainEmailBody(rawText);
 
-  // 1) iRacing protest emails -> private Discord channel only, NEVER auto-reply
-  const protestCheck = parseIracingProtestEmail({ from, subject, text: body });
+  // 1) iRacing protest emails (direct from protest@iracing.com OR manually forwarded from personal Gmail)
+  //    -> route ONLY to private Discord channel and NEVER send an email auto-reply
+  const protestCheck = parseIracingProtestEmail({ from, subject, text: body, rawText });
   if (protestCheck.valid) {
     const protestResult = publishProtest
-      ? await publishProtest({ from, subject, text: body, dryRun })
+      ? await publishProtest({ from, subject, text: body, rawText, dryRun })
       : { ok: false, skipped: true, reason: "no_protest_handler" };
     return {
       ok: Boolean(protestResult?.ok),
       routed: "iracing_protest",
+      forwarded: Boolean(protestCheck.forwarded),
       replied: false,
       protestResult,
       d1Reads: 0,

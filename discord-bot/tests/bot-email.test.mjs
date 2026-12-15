@@ -104,3 +104,69 @@ test("bot-email: sends ES/EN/CA reply via Resend or Brevo from bot@muntru.me wit
   assert.equal(sentBrevo[0].url, "https://api.brevo.com/v3/smtp/email");
   assert.equal(sentBrevo[0].body.sender.email, "bot@muntru.me");
 });
+
+test("bot-email: detects manually forwarded Gmail protest resolution and skips email auto-reply", async () => {
+  const protestCalls = [];
+  const outboundCalls = [];
+  const forwardedRaw = [
+    "From: Alberto <alberto.personal@gmail.com>",
+    "To: bot@muntru.me",
+    "Subject: Fwd: Protest Resolution",
+    "",
+    "---------- Forwarded message ---------",
+    "From: iRacing Support <protest@iracing.com>",
+    "Date: Tue, Dec 15, 2026 at 12:10 PM",
+    "",
+    "Ticket Number: 774411",
+    "Session ID: 88112233",
+    "Session Date: 2026-12-14 20:00 UTC",
+    "Driver Protested: Test Driver",
+    "Sporting Code Section: 6.10.3 - Intentional Wrecking",
+    "The member under protest has been notified of the outcome.",
+  ].join("\n");
+
+  const res = await handleIncomingBotEmail({
+    from: "Alberto <alberto.personal@gmail.com>",
+    to: "bot@muntru.me",
+    subject: "Fwd: Protest Resolution",
+    rawText: forwardedRaw,
+    env: { RESEND_API_KEY: "re_test", PROTEST_CHANNEL_ID: "1599999999999999999" },
+    publishProtest: async (p) => {
+      protestCalls.push(p);
+      return { ok: true, published: true, channelId: "1599999999999999999", d1Reads: 0 };
+    },
+    fetchImpl: async (...a) => {
+      outboundCalls.push(a);
+      return { ok: true, status: 200 };
+    },
+  });
+
+  assert.equal(res.ok, true);
+  assert.equal(res.routed, "iracing_protest");
+  assert.equal(res.forwarded, true);
+  assert.equal(res.replied, false);
+  assert.equal(res.d1Reads, 0);
+  assert.equal(protestCalls.length, 1);
+  assert.equal(outboundCalls.length, 0);
+
+  // Also detects forwarded body with Ticket Number + Session ID even without protest@iracing.com header
+  const resNoHeader = await handleIncomingBotEmail({
+    from: "Alberto <alberto.personal@gmail.com>",
+    to: "bot@muntru.me",
+    subject: "Fwd: resolucion",
+    rawText: "From: alberto.personal@gmail.com\n\nTicket Number: 885522\nSession ID: 99223344\nDriver Protested: Rival\nWe did not find sufficient evidence; racing incident.",
+    env: { RESEND_API_KEY: "re_test" },
+    publishProtest: async (p) => {
+      protestCalls.push(p);
+      return { ok: true, published: true, d1Reads: 0 };
+    },
+    fetchImpl: async (...a) => {
+      outboundCalls.push(a);
+      return { ok: true, status: 200 };
+    },
+  });
+  assert.equal(resNoHeader.ok, true);
+  assert.equal(resNoHeader.routed, "iracing_protest");
+  assert.equal(resNoHeader.replied, false);
+  assert.equal(outboundCalls.length, 0);
+});

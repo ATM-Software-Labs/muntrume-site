@@ -108,17 +108,23 @@ function detectResolution(body) {
   return explicit ? explicit.slice(0, 180) : "Resolución recibida de iRacing Stewards";
 }
 
-export function parseIracingProtestEmail({ from = "", subject = "", text = "", html = "" } = {}) {
+export function parseIracingProtestEmail({ from = "", subject = "", text = "", html = "", rawText = "" } = {}) {
   const rawBody = String(text || "").trim() || stripHtml(html);
-  const full = `${subject}\n${rawBody}`;
+  const full = `${subject}\n${rawBody}\n${String(rawText || "")}`;
+  const hasTicketAndSession =
+    /\b(?:ticket\s*(?:number|#|id)|protest\s*(?:number|#|id))\s*[:#]?\s*[A-Z0-9-]{4,32}/i.test(full) &&
+    /\b(?:subsession\s*id|session\s*id)\s*[:#]?\s*\d{5,15}/i.test(full);
   const isFromIracing =
     /protest@iracing\.com/i.test(String(from || "")) ||
     /protest@iracing\.com/i.test(full) ||
+    hasTicketAndSession ||
     (/\biracing\b/i.test(full) && /\b(protest|sporting\s+code|ticket\s*(?:number|#)|subsession|session\s*id)\b/i.test(full));
 
   if (!isFromIracing) {
     return { valid: false, reason: "not_iracing_protest_email" };
   }
+
+  const forwarded = !/protest@iracing\.com/i.test(String(from || ""));
 
   const ticketNumber =
     matchField(full, [
@@ -156,6 +162,7 @@ export function parseIracingProtestEmail({ from = "", subject = "", text = "", h
 
   return {
     valid: true,
+    forwarded,
     ticketNumber,
     sessionId,
     sessionDate,
