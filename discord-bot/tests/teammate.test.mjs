@@ -116,3 +116,34 @@ test("teammate: runAutonomousPulse posts spaced non-repeating updates in allowed
   assert.notEqual(r2.channelId, GENERAL_CHANNEL_ID);
   assert.equal(posted.length, 2);
 });
+
+test("teammate: combinatorial lexicon generates high variety across ES / EN / CA and racing topics", () => {
+  for (const [lang, msg] of [
+    ["es", "hola"],
+    ["en", "hey there"],
+    ["ca", "bon dia"],
+  ]) {
+    const replies = new Set();
+    let prev = "";
+    for (let i = 0; i < 6; i++) {
+      const r = buildConversationalReply(msg, { lang, channelKey: `var-${lang}` });
+      assert.ok(r && r.length > 15);
+      assert.notEqual(r, prev, `back-to-back duplicate in ${lang}`);
+      assert.doesNotMatch(r, /\bhymo\b/i);
+      assert.equal(/^[\p{Extended_Pictographic}]/u.test(r), false);
+      replies.add(r);
+      prev = r;
+    }
+    assert.ok(replies.size >= 5, `expected high variety in ${lang}, got ${replies.size}`);
+  }
+
+  // Domain-specific racing topics in ES / EN / CA
+  const pitEs = buildConversationalReply("cómo cuadramos el pit stop en GT Sprint?", { lang: "es", channelKey: "top-1", allowCasualFallback: true });
+  assert.match(pitEs, /pit stop|undercut|box/i);
+  const deltaEn = buildConversationalReply("losing time in sector 2 on the delta", { lang: "en", channelKey: "top-2", allowCasualFallback: true });
+  assert.match(deltaEn, /delta|sector|split|brake/i);
+  const qualyCa = buildConversationalReply("algun consell per la classificació?", { lang: "ca", channelKey: "top-3", allowCasualFallback: true });
+  assert.match(qualyCa, /classificaci[oó]|volta|outlap|qualy/i);
+  const protestEs = buildConversationalReply("me han tirado fuera, pongo protesta?", { lang: "es", channelKey: "top-4", allowCasualFallback: true });
+  assert.match(protestEs, /protesta|replay|Sporting Code|clip/i);
+});
