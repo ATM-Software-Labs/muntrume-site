@@ -313,17 +313,6 @@ const appVersion = desktopPkg.version;
     <!-- Animated ambient aurora & telemetry laser lines -->
     <div class="g-hero-aurora" aria-hidden="true"></div>
 
-    <!-- Racing line + speed trace (decorative, CSS/vanilla JS) -->
-    <div class="g-trace" aria-hidden="true">
-      <svg viewBox="0 0 800 520" preserveAspectRatio="xMaxYMid meet" focusable="false">
-        <path class="g-trace__glow" d="M130 380C90 330 110 250 190 230L330 200C400 185 430 130 500 110C580 90 660 130 680 200C700 270 640 300 600 330C560 360 590 410 520 430L260 450C190 462 150 430 130 380Z" />
-        <path id="gTraceLine" class="g-trace__line" pathLength="1" d="M130 380C90 330 110 250 190 230L330 200C400 185 430 130 500 110C580 90 660 130 680 200C700 270 640 300 600 330C560 360 590 410 520 430L260 450C190 462 150 430 130 380Z" />
-        <path class="g-trace__speed" pathLength="1" d="M40 500L110 496L150 470L210 474L260 440L330 446L380 488L450 482L500 456L570 460L620 492L700 488L760 470" />
-        <circle class="g-trace__apex" cx="190" cy="230" r="4" /><circle class="g-trace__apex" cx="500" cy="110" r="4" /><circle class="g-trace__apex" cx="600" cy="330" r="4" />
-        <g id="gTraceDot" transform="translate(130 380)"><circle class="g-trace__halo" r="9" /><circle class="g-trace__car" r="3.5" /></g>
-      </svg>
-    </div>
-
     <div class="r-wrap g-hero-grid">
       <div class="g-hero-copy">
         <div class="g-hero-pills">
@@ -1344,26 +1333,7 @@ const appVersion = desktopPkg.version;
         flex: 1 1 100%;
       }
     }
-    /* t385: hero entrance, racing line and CTA micro-interactions (transform/opacity only) */
-    .g-hero-stage { position: relative; overflow: hidden; }
-    .g-hero-stage > .r-wrap { position: relative; z-index: 2; }
-    .g-trace {
-      position: absolute; z-index: 1; top: 50%; right: max(0px, calc((100vw - 1240px) / 2));
-      width: min(62vw, 860px); aspect-ratio: 800 / 520; margin-top: calc(min(62vw, 860px) * -0.325);
-      pointer-events: none; will-change: transform, opacity;
-    }
-    .g-trace svg { display: block; width: 100%; height: 100%; overflow: visible; }
-    .g-trace path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-    .g-trace__glow { stroke: rgba(0, 230, 153, 0.35); stroke-width: 7; filter: blur(5px); opacity: 0.5; }
-    .g-trace__line { stroke: #00E699; stroke-width: 1.6; opacity: 0.8; }
-    .g-trace__speed { stroke: rgba(225, 37, 27, 0.75); stroke-width: 1.4; opacity: 0.7; }
-    .g-trace__apex { fill: #E1251B; opacity: 0.9; }
-    .g-trace__halo { fill: rgba(0, 230, 153, 0.28); }
-    .g-trace__car { fill: #ffffff; }
-    #gTraceDot { opacity: 0; }
-    @media (max-width: 1120px) {
-      .g-trace { width: min(120vw, 640px); right: -12vw; top: auto; bottom: 4%; margin-top: 0; opacity: 0.25; }
-    }
+    /* t385: staggered hero entrance + CTA hover (transform/opacity only) */
     @media (prefers-reduced-motion: no-preference) {
       .g-hero-copy > *,
       .g-hero-pills > *,
@@ -1383,15 +1353,6 @@ const appVersion = desktopPkg.version;
         from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.985); }
         to { opacity: 1; transform: none; }
       }
-      .g-trace__line, .g-trace__glow, .g-trace__speed { stroke-dasharray: 1; stroke-dashoffset: 1; animation: g-draw 2.2s cubic-bezier(0.65, 0, 0.35, 1) 0.35s forwards; }
-      .g-trace__speed { animation-delay: 1.1s; animation-duration: 1.6s; }
-      .g-trace__glow { animation-name: g-draw, g-breathe; animation-duration: 2.2s, 5s; animation-delay: 0.35s, 2.6s; animation-iteration-count: 1, infinite; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1), ease-in-out; animation-fill-mode: forwards, none; animation-direction: normal, alternate; }
-      .g-trace__apex { opacity: 0; animation: g-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 2s forwards; transform-box: fill-box; transform-origin: center; }
-      #gTraceDot { animation: g-fade 0.6s ease 2.6s forwards; }
-      @keyframes g-draw { to { stroke-dashoffset: 0; } }
-      @keyframes g-breathe { from { opacity: 0.35; } to { opacity: 0.7; } }
-      @keyframes g-pop { from { opacity: 0; transform: scale(0.2); } to { opacity: 0.9; transform: scale(1); } }
-      @keyframes g-fade { to { opacity: 1; } }
       .r-hero__cta .r-btn { will-change: auto; }
       @media (hover: hover) and (pointer: fine) {
         .r-hero__cta .r-btn--ghost:hover { transform: translateY(-2px); }
@@ -1447,5 +1408,4 @@ const appVersion = desktopPkg.version;
   </script>
 
   <script is:inline src="/assets/js/home-r.js?v=t330" defer></script>
-  <script is:inline src="/assets/js/home-motion.js?v=t385" defer></script>
 </Layout>
