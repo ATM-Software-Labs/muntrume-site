@@ -44,6 +44,7 @@ import {
 import { processIracingProtest } from "./iracing-protest.mjs";
 import { createChatReposter } from "./chat-reposter.mjs";
 import { publishLiveryToDesigns } from "./liveries-sync.mjs";
+import { createUnlockTracker, collectBotIds, guardBotDenyWrite, buildUnlockPlan, applyUnlockPlan, grantLevelRole, checkBotRequirements, formatPlanSummary, formatMemberLevel } from "./channel-unlocks.mjs";
 import { ROLES, ROLE_BEHAVIOR, createChannelMeta, resolveChannelRole, guardDiscordWrite, enforceEphemeralInGeneral } from "./channel-roles.mjs";
 import { buildSetupDiagnosis, buildSetupRequestReply, createG61Queue, detectSetupIssues, isSetupRequest } from "./setup-doctor.mjs";
 import { createTeamReposter } from "./team-reposter.mjs";
@@ -71,6 +72,7 @@ export class GatewayBot extends DurableObject {
     this.lastMilestoneByChannel = new Map();
     this.chatReposter = createChatReposter();
     this.questionRescue = createQuestionRescueTracker();
+    this.unlockTracker = null; this.guildRoles = []; this.botIdSet = null; // progressive unlocks (DO storage only)
     this.channelMeta = createChannelMeta(); // in-memory guild channel tree for per-channel roles (no storage, no D1)
     this.teamReposter = createTeamReposter();
     this.lastTeamReplyByChannel = new Map();
@@ -211,6 +213,8 @@ export class GatewayBot extends DurableObject {
     // Hard guard: never write to #general, never hide AUTOMATED/RACES/SETUPS/RACE FORUM/COMMUNITY from @everyone.
     const blocked = guardDiscordWrite(method, route, body, { env: (this.conf && this.conf.vars) ? { ...this.env, ...this.conf.vars } : this.env, meta: this.channelMeta });
     if (blocked) { log({ msg: "discord_write_blocked", reason: blocked, method, route: String(route).slice(0, 80) }); return { ok: false, status: 403, data: { blocked } }; }
+    const botDeny = guardBotDenyWrite(method, route, body, this.getBotIds()); // bots are never denied by a generated overwrite
+    if (botDeny) { log({ msg: "discord_write_blocked", reason: botDeny, method, route: String(route).slice(0, 80) }); return { ok: false, status: 403, data: { blocked: botDeny } }; }
     if (String(method).toUpperCase() === "POST") { // central opt-out guard: nothing is ever sent again to someone who opted out
       const reg = this.getInviteRegistry(); await reg.load();
       const optBlocked = guardOptOutWrite(method, route, body, reg);
@@ -235,6 +239,56 @@ export class GatewayBot extends DurableObject {
   getG61Queue() {
     if (!this.g61Queue) this.g61Queue = createG61Queue({ store: this.getTeamStore() });
     return this.g61Queue;
+  }
+  getBotIds() {
+    if (!this.botIdSet) this.botIdSet = collectBotIds({ env: (this.conf && this.conf.vars) ? { ...this.env, ...this.conf.vars } : this.env, selfId: this.botId || null });
+    return this.botIdSet;
+  }
+  getUnlockTracker() {
+    if (!this.unlockTracker) this.unlockTracker = createUnlockTracker({ store: this.getTeamStore() });
+    return this.unlockTracker;
+  }
+  /** Counts real milestones (COMMUNITY / RACE FORUM messages, .sto shared, feed mentions, linked role). 0 D1 reads. */
+  async trackUnlock(msg, env = {}) {
+    const role = resolveChannelRole(msg.channel_id, { env, meta: this.channelMeta });
+    if (role === ROLES.GENERAL) return null;
+    const tracker = this.getUnlockTracker();
+    const bots = this.getBotIds();
+    const ups = [];
+    if (msg.author?.bot || msg.webhook_id) {
+      ups.push(...(await tracker.observeFeed(msg, { role })));
+    } else {
+      if (bots.userIds.has(String(msg.author?.id || ""))) return null;
+      const linked = String(env.UNLOCK_LINKED_ROLE_IDS || "").split(/[\s,]+/).filter(Boolean);
+      const r = await tracker.observe(msg, { role, linkedRoleIds: linked });
+      if (r.changed) ups.push(r);
+    }
+    for (const u of ups) {
+      if (!u.levelUp) continue;
+      const g = await grantLevelRole({ api: (mm, rr, b, why) => this.api(mm, rr, b, why), env, guildId: String(msg.guild_id || env.DISCORD_GUILD_ID || ""), userId: u.uid, level: u.level, botIds: bots });
+      log({ msg: "unlock_level_up", level: u.level, action: g.action, reason: g.reason || null });
+    }
+    return ups;
+  }
+  /** Admin preview: plan summary, phases or one member's level (never applies anything). */
+  async getUnlockPreview({ action = "plan", userId = null, isBot = false } = {}) {
+    const env = await this.mergedEnv();
+    const bots = this.getBotIds();
+    if (action === "miembro" && userId) {
+      const bot = isBot || bots.userIds.has(String(userId));
+      const p = bot ? null : await this.getUnlockTracker().get(userId);
+      return { content: formatMemberLevel(p || {}, { isBot: bot }) };
+    }
+    const plan = buildUnlockPlan({ meta: this.channelMeta, env, guildId: env.DISCORD_GUILD_ID, botIds: bots });
+    const req = checkBotRequirements({ roles: this.guildRoles, selfId: this.botId || null, env });
+    return { content: formatPlanSummary(plan, req), plan, requirements: req, enabled: env.UNLOCKS_ENABLED === "1", apply: env.UNLOCKS_APPLY === "1" };
+  }
+  /** Applies the overwrite plan only with UNLOCKS_ENABLED=1 and UNLOCKS_APPLY=1 (dry-run otherwise). */
+  async applyUnlocks({ dryRun = true } = {}) {
+    const env = await this.mergedEnv();
+    const bots = this.getBotIds();
+    const plan = buildUnlockPlan({ meta: this.channelMeta, env, guildId: env.DISCORD_GUILD_ID, botIds: bots });
+    return applyUnlockPlan({ plan, api: (mm, r, b, why) => this.api(mm, r, b, why), env, meta: this.channelMeta, botIds: bots, dryRun });
   }
   getInviteRegistry() {
     if (!this.inviteRegistry) this.inviteRegistry = createInviteRegistry({ store: this.getTeamStore() });
@@ -1004,6 +1058,8 @@ export class GatewayBot extends DurableObject {
           }
         } else if (m.t === "GUILD_CREATE") {
           this.channelMeta.ingestGuild(m.d);
+          this.guildRoles = Array.isArray(m.d?.roles) ? m.d.roles.map((r) => ({ id: r.id, position: r.position, permissions: r.permissions, tags: r.tags || null })) : [];
+          this.botIdSet = collectBotIds({ guild: m.d, env: await this.mergedEnv(), selfId: this.botId || null });
         } else if (m.t === "CHANNEL_CREATE" || m.t === "CHANNEL_UPDATE" || m.t === "THREAD_CREATE" || m.t === "THREAD_UPDATE") {
           this.channelMeta.upsert(m.d);
         } else if (m.t === "CHANNEL_DELETE" || m.t === "THREAD_DELETE") {
@@ -1025,6 +1081,9 @@ export class GatewayBot extends DurableObject {
           const isDm = !m.d.guild_id;
           const isMention = Boolean(selfId && (m.d.mentions || []).some((u) => String(u.id) === String(selfId)));
           const inGeneral = isGeneralChannel(m.d.channel_id, env);
+          if (env.UNLOCKS_ENABLED === "1" && !isDm && !inGeneral) {
+            await this.trackUnlock(m.d, env).catch((e) => log({ msg: "unlock_err", error: String(e && e.message).slice(0, 120) }));
+          }
           if (env.INVITES_ENABLED !== "0" && !m.d.author?.bot) {
             const reg = this.getInviteRegistry();
             const oo = await handleOptOutMessage(m.d, { registry: reg, api: (mm, r, b) => this.api(mm, r, b), selfId, isDm });

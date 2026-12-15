@@ -144,6 +144,19 @@ export const AUTOSORT_COMMANDS = [
       { type: 3, name: "idioma", description: "Idioma (auto = según sus mensajes)", required: false, choices: [{ name: "Auto", value: "auto" }, { name: "Español", value: "es" }, { name: "English", value: "en" }] },
       { type: 3, name: "modo", description: "Vista previa o enviar", required: false, choices: [{ name: "Vista previa (solo para mí)", value: "dry" }, { name: "Enviar DM (live)", value: "live" }] },
     ],
+  },
+  {
+    name: "niveles",
+    name_localizations: { "en-US": "levels", "en-GB": "levels" },
+    description: "Admin: ver el plan de desbloqueo por niveles o el nivel de una persona (no aplica nada)",
+    description_localizations: { "en-US": "Admin: preview the level unlock plan or one member's level (applies nothing)", "en-GB": "Admin: preview the level unlock plan or one member's level (applies nothing)" },
+    default_member_permissions: ADMINISTRATOR,
+    contexts: [0],
+    integration_types: [0],
+    options: [
+      { type: 3, name: "accion", description: "Qué ver", required: false, choices: [{ name: "Plan de permisos (dry-run)", value: "plan" }, { name: "Nivel de una persona", value: "miembro" }] },
+      { type: 6, name: "usuario", description: "Persona (para ver su nivel)", required: false },
+    ],
   },];
 
 const PERM_ADMIN = 1n << 3n, PERM_MANAGE_GUILD = 1n << 5n, PERM_MANAGE_MESSAGES = 1n << 13n;
@@ -275,6 +288,24 @@ export function handleAutosortInteraction(interaction, { stub, env }) {
           : res.action === "dry_run" ? "Vista previa (no enviada):"
           : "No enviada: " + ({ opted_out: "se dio de baja", already_invited: "ya recibió su única invitación", dm_unavailable: "tiene los DMs cerrados", dm_closed: "tiene los DMs cerrados", disabled: "invitaciones desactivadas" }[res.reason] || res.reason || "error") + ".";
         await followup(interaction, env, { content: (head + (res.content && res.action === "dry_run" ? "\n\n" + res.content : "")).slice(0, 1900) });
+      },
+    };
+  }
+  if (interaction.type === 2 && d.name === "niveles") {
+    if (!isAdminMember(interaction.member)) return { response: eph("Solo administradores pueden usar /niveles. · Administrators only.") };
+    const opts = d.options || [];
+    const get = (n) => { const o = opts.find((x) => x.name === n); return o ? o.value : undefined; };
+    const userId = String(get("usuario") || "");
+    const action = userId ? "miembro" : String(get("accion") || "plan");
+    if (action === "miembro" && !userId) return { response: eph("Elige una persona con la opción usuario. · Pick a member.") };
+    const target = userId ? (d.resolved?.users?.[userId] || null) : null;
+    return {
+      response: { type: 5, data: { flags: 64 } },
+      after: async () => {
+        const res = stub && typeof stub.getUnlockPreview === "function"
+          ? await stub.getUnlockPreview({ action, userId: userId || null, isBot: Boolean(target && target.bot) })
+          : { content: "Gateway no disponible." };
+        await followup(interaction, env, { content: String(res.content || "").slice(0, 1900) });
       },
     };
   }

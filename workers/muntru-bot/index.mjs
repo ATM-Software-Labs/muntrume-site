@@ -558,6 +558,7 @@ export default {
         cmdName === "autosort" ||
         cmdName === "anunciar" ||
         cmdName === "invitar" ||
+        cmdName === "niveles" ||
         cmdName === "organizar" ||
         cmdName === "Reenviar a…" ||
         cid.startsWith("fwd:") ||
