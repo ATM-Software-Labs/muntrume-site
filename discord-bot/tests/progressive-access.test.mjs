@@ -59,7 +59,7 @@ test("progressive-access: role selector and handler come from the shared self-ro
   assert.match(selector.payload.content, /^[A-Za-z0-9]/);
   const ids = selector.payload.components.flatMap((r) => r.components.map((c) => c.custom_id));
   assert.deepEqual(ids, SELF_ROLES.map((r) => "selfrole:" + r.key));
-  assert.ok(!ids.includes("selfrole:fan"), "retired Fan role is no longer offered");
+  assert.deepEqual(ids, ["selfrole:iracing", "selfrole:endurance", "selfrole:setups", "selfrole:fan"]);
   clearRoleCache();
   const calls = [];
   const api = async (method, route) => {
@@ -67,7 +67,7 @@ test("progressive-access: role selector and handler come from the shared self-ro
     if (method === "GET") return { ok: true, status: 200, data: [{ id: CORE_ROLE_IDS.iracing, name: "Iracing", permissions: "0" }, { id: CORE_ROLE_IDS.endurance, name: "Endurance Team", permissions: "0" }] };
     return { ok: true, status: 204, data: null };
   };
-  const blocked = await handleSelfRoleInteraction({ type: 3, guild_id: "1188239582865661992", member: { user: { id: "u1" }, roles: [] }, data: { custom_id: "selfrole:endurance" } }, { api });
+  const blocked = await handleSelfRoleInteraction({ type: 3, guild_id: "1188239582865661992", member: { user: { id: "u1" }, roles: [] }, data: { custom_id: "selfrole:1188244948546506843" } }, { api });
   assert.equal(blocked.response.data.flags, 64);
   assert.ok(!calls.some((c) => c.method !== "GET"));
   const added = await handleSelfRoleInteraction({ type: 3, guild_id: "1188239582865661992", member: { user: { id: "u1" }, roles: [] }, data: { custom_id: "selfrole:iracing" } }, { api });

@@ -22,18 +22,37 @@ export const SELF_ROLES = Object.freeze([
     es: "Desbloquea la zona iRacing (salas de práctica y entrenamiento).",
     en: "Unlocks the iRacing zone (practice and training rooms).",
   }),
+  Object.freeze({
+    key: "endurance",
+    id: "1329876396650139709",
+    label: "Endurance Team",
+    es: "Te apuntas a las carreras de resistencia del equipo (stints y coordinación).",
+    en: "Join the team's endurance races (stints and coordination).",
+  }),
+  Object.freeze({
+    key: "setups",
+    id: "1581788273653715037",
+    label: "Setups / Ingeniería",
+    es: "Te interesan los setups, la telemetría y la ingeniería del coche.",
+    en: "You are into setups, telemetry and car engineering.",
+  }),
+  Object.freeze({
+    key: "fan",
+    id: "1218983961569529876",
+    label: "Fans",
+    es: "Sigues al equipo como fan: carreras, resultados y comunidad.",
+    en: "Follow the team as a fan: races, results and community.",
+  }),
 ]);
 
 /** Retired self-roles: no longer selectable; people who still have them may only remove them. */
-export const RETIRED_SELF_ROLES = Object.freeze([
-  Object.freeze({ key: "fan", id: "1218983961569529876", label: "Fan", why: "Mismo acceso que @everyone (zona pública): no aporta nada." }),
-]);
+export const RETIRED_SELF_ROLES = Object.freeze([]);
 
 /** Never self-assignable, whatever the button or command says. */
 export const PROTECTED_ROLE_IDS = Object.freeze({
   teamAdmin: "1188244948546506843",
-  endurance: "1329876396650139709",
   muntruBot: "1581453516483067918",
+  muted: "1310644651337973860",
 });
 
 export const DANGEROUS_PERMISSIONS = Object.freeze({

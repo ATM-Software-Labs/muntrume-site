@@ -8,7 +8,10 @@ import { AUTOSORT_COMMANDS } from "../../workers/muntru-bot/commands.mjs";
 
 const G = "1188239582865661992";
 const IRACING = SELF_ROLES[0].id;
-const FAN = RETIRED_SELF_ROLES[0].id;
+const FAN = SELF_ROLES.find((r) => r.key === "fan").id;
+const SETUPS = SELF_ROLES.find((r) => r.key === "setups").id;
+const ENDURANCE = SELF_ROLES.find((r) => r.key === "endurance").id;
+const MUTED = PROTECTED_ROLE_IDS.muted;
 const ADMIN = PROTECTED_ROLE_IDS.teamAdmin;
 const FOUNDER = "3000000000000000001", LEVEL1 = "5000000001", BOTROLE = "3000000000000000002", DANGER = "3000000000000000003";
 const ENV = { DISCORD_GUILD_ID: G, FOUNDER_ROLE_IDS: FOUNDER, UNLOCK_ROLE_IDS: "1:" + LEVEL1 };
@@ -16,6 +19,9 @@ const ROLES = [
   { id: G, name: "@everyone", permissions: "0" },
   { id: IRACING, name: "Iracing", permissions: "0" },
   { id: FAN, name: "Fans", permissions: "0" },
+  { id: SETUPS, name: "Setups / Ingeniería", permissions: "0" },
+  { id: ENDURANCE, name: "Endurance Team", permissions: String(1n << 44n) },
+  { id: MUTED, name: "muted", permissions: "0" },
   { id: ADMIN, name: "Team Admin", permissions: String(1n << 3n) },
   { id: FOUNDER, name: "Fundadores", permissions: "0" },
   { id: LEVEL1, name: "Piloto", permissions: "0" },
@@ -71,21 +77,31 @@ test("free selection: add and remove via the roles-channel button and via /roles
   assert.equal(list.response.data.flags, 64);
 });
 
-test("cleanup: retired Fan role is no longer selectable (only removable)", async () => {
+test("iRacing, Endurance Team, Setups / Ingeniería and Fans are freely selectable on both paths; no retired roles left", async () => {
   clearRoleCache();
+  assert.deepEqual(SELF_ROLES.map((r) => r.key), ["iracing", "endurance", "setups", "fan"]);
+  assert.equal(RETIRED_SELF_ROLES.length, 0);
   const { api, writes } = makeApi();
-  const r = await handleSelfRoleInteraction(btn("fan"), { env: ENV, api });
-  assert.match(r.response.data.content, /no se puede elegir/);
-  assert.equal(writes().length, 0);
-  const rm = await handleSelfRoleInteraction(cmd("fan", "quitar", [FAN]), { env: ENV, api });
-  assert.match(rm.response.data.content, /retirado/);
-  assert.equal(writes()[0].method, "DELETE");
-  assert.ok(!SELF_ROLES.some((s) => s.key === "fan" || s.key === "setups" || s.key === "endurance"));
+  for (const [key, id] of [["endurance", ENDURANCE], ["fan", FAN], ["setups", SETUPS]]) {
+    let r = await handleSelfRoleInteraction(btn(key), { env: ENV, api });
+    assert.match(r.response.data.content, /activado/, key + " button add");
+    r = await handleSelfRoleInteraction(btn(key, [id]), { env: ENV, api });
+    assert.match(r.response.data.content, /retirado/, key + " button remove");
+    r = await handleSelfRoleInteraction(cmd(key, "poner"), { env: ENV, api });
+    assert.match(r.response.data.content, /activado/, key + " /roles add");
+    r = await handleSelfRoleInteraction(cmd(key, "quitar", [id]), { env: ENV, api });
+    assert.match(r.response.data.content, /retirado/, key + " /roles remove");
+  }
+  assert.equal(writes().length, 12);
+  assert.ok(!SELF_ROLES.some((s) => s.id === PROTECTED_ROLE_IDS.teamAdmin || s.id === MUTED));
+  assert.equal(evaluateSelfRole(ENDURANCE, { env: ENV, roleMeta: { id: ENDURANCE, name: "Endurance Team", permissions: String(1n << 3n) } }).reason, "dangerous_permissions", "Endurance blocked again if it ever regains admin perms");
+  assert.equal(evaluateSelfRole(SETUPS, { env: ENV, roleMeta: { id: SETUPS, name: "Setups / Ingeniería", permissions: "0" } }).ok, true, "name guard does not block Setups / Ingeniería");
+  assert.equal(evaluateSelfRole(SETUPS, { env: { ...ENV, UNLOCK_ROLE_IDS: "2:" + SETUPS }, roleMeta: { id: SETUPS, name: "Setups / Ingeniería", permissions: "0" } }).ok, false, "if ever configured as a level role it is blocked");
 });
 
 test("admin, founders, level, bot and dangerous-permission roles are blocked on both paths", async () => {
   clearRoleCache();
-  for (const id of [ADMIN, FOUNDER, LEVEL1, BOTROLE, DANGER, PROTECTED_ROLE_IDS.endurance, PROTECTED_ROLE_IDS.muntruBot]) {
+  for (const id of [ADMIN, FOUNDER, LEVEL1, BOTROLE, DANGER, MUTED, PROTECTED_ROLE_IDS.muntruBot]) {
     const { api, writes } = makeApi();
     const a = await handleSelfRoleInteraction(btn(id), { env: ENV, api });
     const b = await handleSelfRoleInteraction(cmd(id, "poner"), { env: ENV, api });
