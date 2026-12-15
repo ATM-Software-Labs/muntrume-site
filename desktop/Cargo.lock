@@ -2415,7 +2415,6 @@ name = "mmt-sync"
 version = "0.8.3"
 dependencies = [
  "chrono",
- "encoding_rs",
  "flate2",
  "futures-util",
  "keyring",

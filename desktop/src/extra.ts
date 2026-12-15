@@ -1853,17 +1853,6 @@ let waveformCount = 0;
 let layoutUnlocked = false;
 let previewDemoActive = true;
 
-if (typeof document !== "undefined" && typeof window !== "undefined" && !isHudOverlayWindow()) {
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden && demoAnimationTimer) {
-      clearInterval(demoAnimationTimer);
-      demoAnimationTimer = null;
-      IrsdkClient.getInstance().stopSimulation();
-    } else if (!document.hidden && previewDemoActive && !isLiveFromSDK) {
-      startDemoOverlayLoop();
-    }
-  });
-}
 
 function forcedDevHudMock(): boolean {
   return import.meta.env.DEV && new URLSearchParams(location.search).get("hudmock") === "1";
@@ -4516,13 +4505,15 @@ export function stopOverlayDemoLoop(): void {
   IrsdkClient.getInstance().stopSimulation();
 }
 
-// Hidden window: no demo timer at all; it restarts when the window is visible again.
+// Hidden window: no demo timer or simulation at all; it restarts when the window is visible
+// again. Single listener (previously two overlapping ones restarted/stopped the same loop).
 if (typeof document !== "undefined") {
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
       if (demoAnimationTimer) {
         clearInterval(demoAnimationTimer);
         demoAnimationTimer = null;
+        if (!isHudOverlayWindow()) IrsdkClient.getInstance().stopSimulation();
       }
     } else if (previewDemoActive && !isLiveFromSDK && !demoAnimationTimer && !isHudOverlayWindow()) {
       startDemoOverlayLoop();

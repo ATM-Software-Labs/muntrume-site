@@ -35,7 +35,6 @@ function loadExtra(): Promise<ExtraModule> {
   }
   return extraPromise;
 }
-import rawSchedule from "./season_schedule_2026_s4.json";
 import { getSetupProfile } from "./setup-intelligence";
 import { SyncCoordinator } from "./sync/sync-coordinator";
 import { resolveCarMetadata } from "./cars/catalog";
@@ -52,7 +51,16 @@ interface ScheduleDoc {
   }>;
 }
 
-const sched = rawSchedule as unknown as ScheduleDoc;
+// The 2026 S4 schedule (~0.7 MB JSON) is loaded off the startup path: the shell paints first
+// and the library repaints once with week/series context as soon as the chunk is parsed.
+let sched: ScheduleDoc = {};
+void import("./season_schedule_2026_s4.json")
+  .then((mod) => {
+    sched = mod.default as unknown as ScheduleDoc;
+    trackWeekCache.clear();
+    if (snapshot) paintLibrary();
+  })
+  .catch(() => {});
 
 /**
  * Computes the current 2026 Season 4 week (1..12) from its official start date (2026-09-15 UTC).
@@ -158,7 +166,28 @@ function seriesMatchesCar(seriesCars: readonly string[] | undefined, cleanCar: s
   return false;
 }
 
+// getTrackWeekInfo scans every series/week; paints call it several times per library item
+// (filter, sort comparator, rows). Results depend only on the inputs, the current week and
+// the loaded schedule, so they are memoized and the cache is dropped when either changes.
+const trackWeekCache = new Map<string, TrackWeekInfo>();
+let trackWeekCacheWeek = -1;
+
 export function getTrackWeekInfo(track: string, filename?: string, carFolder?: string): TrackWeekInfo {
+  const week = getCurrentSeasonWeek();
+  if (week !== trackWeekCacheWeek) {
+    trackWeekCache.clear();
+    trackWeekCacheWeek = week;
+  }
+  const key = [track, filename ?? "", carFolder ?? ""].join("\u0000");
+  const hit = trackWeekCache.get(key);
+  if (hit) return { ...hit };
+  const info = computeTrackWeekInfo(track, filename, carFolder);
+  if (trackWeekCache.size > 4000) trackWeekCache.clear();
+  trackWeekCache.set(key, info);
+  return { ...info };
+}
+
+function computeTrackWeekInfo(track: string, filename?: string, carFolder?: string): TrackWeekInfo {
   const rawClean = normTrackToken(track);
   const clean = TRACK_NORM_ALIASES[rawClean] || rawClean;
   const cleanCar = normTrackToken(carFolder || "");
