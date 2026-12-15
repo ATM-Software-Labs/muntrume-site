@@ -52,6 +52,7 @@ import { createTeamReposter } from "./team-reposter.mjs";
 import { createPhrasePicker } from "./team-voice.mjs";
 import { createInviteRegistry, guardOptOutWrite, handleOptOutMessage, sendInvite, detectPromoQuestion, buildPromoReply, canPromoInRole } from "./invite-flow.mjs";
 import { recordRaceReport, summarizeRaceReports } from "./race-summaries.mjs";
+import { createOwnerCounters, classifySelfRoleReply, listDisabledFeatures, runOwnerDigest } from "./owner-digest.mjs";
 import { isOptOutMessage, recordOptOut, detectOutreachLang } from "./outreach-optout.mjs";
 
 const GATEWAY = "https://gateway.discord.gg/?v=10&encoding=json";
@@ -215,15 +216,15 @@ export class GatewayBot extends DurableObject {
   async api(method, route, body, reason) {
     // Hard guard: never write to #general, never hide AUTOMATED/RACES/SETUPS/RACE FORUM/COMMUNITY from @everyone.
     const blocked = guardDiscordWrite(method, route, body, { env: (this.conf && this.conf.vars) ? { ...this.env, ...this.conf.vars } : this.env, meta: this.channelMeta });
-    if (blocked) { log({ msg: "discord_write_blocked", reason: blocked, method, route: String(route).slice(0, 80) }); return { ok: false, status: 403, data: { blocked } }; }
+    if (blocked) { log({ msg: "discord_write_blocked", reason: blocked, method, route: String(route).slice(0, 80) }); this.countOwner((k) => k.guardBlock()); return { ok: false, status: 403, data: { blocked } }; }
     const selfRoleBlocked = guardSelfRoleWrite(method, route, reason, { env: (this.conf && this.conf.vars) ? { ...this.env, ...this.conf.vars } : this.env }); // admin/founder/level/bot/dangerous roles never self-assigned
-    if (selfRoleBlocked) { log({ msg: "discord_write_blocked", reason: selfRoleBlocked, method, route: String(route).slice(0, 80) }); return { ok: false, status: 403, data: { blocked: selfRoleBlocked } }; }
+    if (selfRoleBlocked) { log({ msg: "discord_write_blocked", reason: selfRoleBlocked, method, route: String(route).slice(0, 80) }); this.countOwner((k) => k.guardBlock()); return { ok: false, status: 403, data: { blocked: selfRoleBlocked } }; }
     const botDeny = guardBotDenyWrite(method, route, body, this.getBotIds()); // bots are never denied by a generated overwrite
-    if (botDeny) { log({ msg: "discord_write_blocked", reason: botDeny, method, route: String(route).slice(0, 80) }); return { ok: false, status: 403, data: { blocked: botDeny } }; }
+    if (botDeny) { log({ msg: "discord_write_blocked", reason: botDeny, method, route: String(route).slice(0, 80) }); this.countOwner((k) => k.guardBlock()); return { ok: false, status: 403, data: { blocked: botDeny } }; }
     if (String(method).toUpperCase() === "POST") { // central opt-out guard: nothing is ever sent again to someone who opted out
       const reg = this.getInviteRegistry(); await reg.load();
       const optBlocked = guardOptOutWrite(method, route, body, reg);
-      if (optBlocked) { log({ msg: "discord_write_blocked", reason: optBlocked, route: String(route).slice(0, 80) }); return { ok: false, status: 403, data: { blocked: optBlocked } }; }
+      if (optBlocked) { log({ msg: "discord_write_blocked", reason: optBlocked, route: String(route).slice(0, 80) }); this.countOwner((k) => k.guardBlock()); return { ok: false, status: 403, data: { blocked: optBlocked } }; }
     }
     for (let i = 0; i < 2; i++) {
       const headers = { Authorization: "Bot " + this.env.DISCORD_BOT_TOKEN, "Content-Type": "application/json" };
@@ -233,6 +234,45 @@ export class GatewayBot extends DurableObject {
       if (res.status === 429 && i === 0) { await new Promise((r) => setTimeout(r, Math.min(5000, ((data && data.retry_after) || 1) * 1000))); continue; }
       return { ok: res.ok, status: res.status, data };
     }
+  }
+  /** Owner digest counters: existing DO storage only (0 D1 reads). Never throws into the caller. */
+  getOwnerCounters() {
+    if (!this.ownerCounters) this.ownerCounters = createOwnerCounters({ store: this.getTeamStore() });
+    return this.ownerCounters;
+  }
+  countOwner(fn) {
+    try { Promise.resolve(fn(this.getOwnerCounters())).catch(() => {}); } catch {}
+  }
+  /** RPC from the interactions Worker (self-role buttons are handled there). */
+  async countSelfRoleRemote(r) {
+    if (!r || typeof r !== "object") return { ok: false };
+    if (r.blocked) await this.getOwnerCounters().role(null, false, false);
+    else if (r.label) await this.getOwnerCounters().role(String(r.label).slice(0, 80), Boolean(r.added));
+    return { ok: true };
+  }
+  countSelfRole(out) {
+    const r = classifySelfRoleReply(out);
+    if (r) this.countOwner((k) => (r.blocked ? k.role(null, false, false) : k.role(r.label, r.added)));
+  }
+  async ownerDigestSnapshots() {
+    const env = await this.mergedEnv();
+    const s = (await this.ctx.storage.get(["lastReady"])) || new Map();
+    let g61 = null;
+    try { const items = await this.getG61Queue().list(); g61 = { total: items.length, pending: items.filter((it) => it.status === "pending_access").length }; } catch {}
+    const connected = !!this.ws && this.ready;
+    return {
+      g61,
+      gateway: { connected, lastReady: s.get("lastReady") || null, lastError: this.lastError },
+      disabled: listDisabledFeatures(env, { intents: this.intents }),
+    };
+  }
+  /** Daily owner digest (21:00 Madrid) or admin manual trigger. DMs only OWNER_USER_ID. */
+  async runOwnerDigestNow({ mode = "scheduled" } = {}) {
+    const env = await this.mergedEnv();
+    return runOwnerDigest({
+      env, store: this.getTeamStore(), api: (m, r, b) => this.api(m, r, b),
+      counters: this.getOwnerCounters(), snapshots: () => this.ownerDigestSnapshots(), mode, log,
+    });
   }
   getTeamStore() {
     return { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) };
@@ -272,6 +312,7 @@ export class GatewayBot extends DurableObject {
       if (!u.levelUp) continue;
       const g = await grantLevelRole({ api: (mm, rr, b, why) => this.api(mm, rr, b, why), env, guildId: String(msg.guild_id || env.DISCORD_GUILD_ID || ""), userId: u.uid, level: u.level, botIds: bots });
       log({ msg: "unlock_level_up", level: u.level, action: g.action, reason: g.reason || null });
+      if (g.action === "granted") this.countOwner((k) => k.levelUp());
     }
     return ups;
   }
@@ -312,6 +353,7 @@ export class GatewayBot extends DurableObject {
     const k = kind === "join" || kind === "comeback" ? kind : (prev && prev.langHint ? "comeback" : "join");
     const res = await sendInvite({ userId: String(userId), api: (mm, r, b) => this.api(mm, r, b), registry: reg, kind: k, lang, locale: user?.locale || member?.locale || null, name: member?.nick || user?.global_name || "", source, dryRun, env });
     log({ msg: "invite", action: res.action, reason: res.reason || null, source, lang: res.lang || null });
+    if (res.action === "sent") this.countOwner((k) => k.invite());
     return res;
   }
   /** Promo reply only when someone asks; respects roles, #general, opt-out and the 24h per-user cooldown. */
@@ -327,6 +369,7 @@ export class GatewayBot extends DurableObject {
     const reply = buildPromoReply(msg.content, { topic, picker: this.getPhrasePicker(), scope: String(msg.channel_id || "dm") });
     await reg.markPromo(uid);
     if (env.DRY_RUN === "1") return true;
+    this.countOwner((k) => k.promo());
     await this.api("POST", "/channels/" + msg.channel_id + "/messages", { content: reply.content, message_reference: msg.id ? { message_id: msg.id } : undefined, allowed_mentions: { parse: [] }, flags: 4 });
     return true;
   }
@@ -363,10 +406,11 @@ export class GatewayBot extends DurableObject {
       if (hasSto || det.issues.includes("g61_missing")) {
         const q = await this.getG61Queue().enqueueFromMessage(msg, hasSto && !det.issues.includes("g61_missing") ? "sto_shared" : "g61_missing_report");
         queued = q.queued; out.g61 = q.queued ? "queued" : "duplicate";
+        if (q.queued) this.countOwner((k) => k.g61());
       }
       if (behavior.diagnose && det.actionable && canReply()) {
         const diag = buildSetupDiagnosis(msg.content, { picker, scope: chId, g61Queued: queued });
-        if (diag) { await reply(diag.content); out.diagnosis = true; }
+        if (diag) { await reply(diag.content); out.diagnosis = true; if (!dryRun) this.countOwner((k) => k.diagnosis()); }
       }
     }
     if (!out.diagnosis && env.PROMO_ENABLED !== "0" && behavior.chat && !isMention && canReply() && (await this.maybePromoReply(msg, { env, role }))) {
@@ -376,9 +420,12 @@ export class GatewayBot extends DurableObject {
     if (!out.diagnosis && !out.promo && behavior.setupRequests && canReply() && isSetupRequest(msg.content, msg.attachments)) {
       await reply(buildSetupRequestReply(msg.content, { origin: env.PUBLIC_SITE_ORIGIN || "https://muntru.me", picker, scope: chId }).content);
       out.setupRequest = true;
+      if (!dryRun) this.countOwner((k) => k.setupRequest());
     }
     if (env.TEAM_REPOSTER_ENABLED !== "0") {
       out.repost = await this.teamReposter.processMessage(msg, { env, meta: this.channelMeta, api: (mm, r, b) => this.api(mm, r, b), store: this.getTeamStore(), origin: env.PUBLIC_SITE_ORIGIN || "https://muntru.me", picker, dryRun });
+      if (out.repost && out.repost.reposted) this.countOwner((k) => k.repost(out.repost.targetChannelId));
+      if (out.repost && out.repost.ok === false) this.countOwner((k) => k.error("repost: " + (out.repost.error || "failed")));
     }
     picker.persist();
     return out;
@@ -962,7 +1009,7 @@ export class GatewayBot extends DurableObject {
   async connect() {
     if (this.connecting) return this.connecting;
     this.connecting = (async () => {
-      if (!this.env.DISCORD_BOT_TOKEN) { this.lastError = "no_token"; log({ msg: "gateway_no_token" }); return; }
+      if (!this.env.DISCORD_BOT_TOKEN) { this.lastError = "no_token"; this.countOwner((k) => k.error(this.lastError)); log({ msg: "gateway_no_token" }); return; }
       const win = await this.getActiveWindow();
       if (!win.isActive) {
         try { this.ws && this.ws.close(1000); } catch {}
@@ -979,19 +1026,19 @@ export class GatewayBot extends DurableObject {
       try {
         res = await fetch(target, { headers: { Upgrade: "websocket" } });
       } catch (e) {
-        this.lastError = "fetch_failed:" + String((e && e.message) || e).slice(0, 60);
+        this.lastError = "fetch_failed:" + String((e && e.message) || e).slice(0, 60); this.countOwner((k) => k.error(this.lastError));
       }
       if ((!res || !res.webSocket) && resumeUrl) {
         await this.ctx.storage.delete(["session", "seq", "resumeUrl"]);
         try {
           res = await fetch(GATEWAY, { headers: { Upgrade: "websocket" } });
         } catch (e) {
-          this.lastError = "gateway_fetch_failed:" + String((e && e.message) || e).slice(0, 60);
+          this.lastError = "gateway_fetch_failed:" + String((e && e.message) || e).slice(0, 60); this.countOwner((k) => k.error(this.lastError));
         }
       }
       const ws = res && res.webSocket;
       if (!ws) {
-        this.lastError = this.lastError || ("upgrade_failed_" + (res ? res.status : 0));
+        this.lastError = this.lastError || ("upgrade_failed_" + (res ? res.status : 0)); this.countOwner((k) => k.error(this.lastError));
         log({ msg: "gateway_upgrade_failed", status: res ? res.status : 0 });
         await this.ctx.storage.delete(["session", "seq", "resumeUrl"]);
         await this.ctx.storage.setAlarm(Date.now() + 5000);
@@ -1058,6 +1105,7 @@ export class GatewayBot extends DurableObject {
             }
             const own = handleAutosortInteraction(interaction, { stub: this, env });
             const selfRoleOut = own ? null : await handleSelfRoleInteraction(interaction, { env, api: (m, r, b, why) => this.api(m, r, b, why) });
+            if (selfRoleOut) this.countSelfRole(selfRoleOut);
             const cachedLaps = interaction?.data?.name === "bop-laps" ? await this.getBopLapsCache({ refreshIfStale: true }) : null;
             const briefingOut = (own || selfRoleOut) ? null : (handleSemanaBriefingInteraction(interaction, weeklyBriefingData, env) || handleNovedadesSetupsInteraction(interaction, setupsUpdatesSnapshot, env) || handleRadarInteraction(interaction, raceForumFeed, env) || handleCondicionesInteraction(interaction, eventConditionsData, env) || handleBopLapsInteraction(interaction, { weeklyData: weeklyBriefingData, cachedLaps, env }));
             const out = own || selfRoleOut || briefingOut || await handleDiscordInteraction(interaction, env, (method, route, body, reason) => this.api(method, route, body, reason), await this.getAssistant());
@@ -1085,7 +1133,10 @@ export class GatewayBot extends DurableObject {
           this.channelMeta.upsert(m.d);
         } else if (m.t === "CHANNEL_DELETE" || m.t === "THREAD_DELETE") {
           this.channelMeta.remove(m.d && m.d.id);
+        } else if (m.t === "GUILD_MEMBER_REMOVE") {
+          if (!m.d?.user?.bot) this.countOwner((k) => k.memberLeave());
         } else if (m.t === "GUILD_MEMBER_ADD") {
+          if (!m.d?.user?.bot) this.countOwner((k) => k.memberJoin());
           const envJ = await this.mergedEnv();
           if (envJ.INVITES_ENABLED !== "0" && envJ.INVITE_ON_JOIN !== "0") {
             // Single invitation flow replaces the generic welcome DM (never both; never #general).
@@ -1108,7 +1159,7 @@ export class GatewayBot extends DurableObject {
           if (env.INVITES_ENABLED !== "0" && !m.d.author?.bot) {
             const reg = this.getInviteRegistry();
             const oo = await handleOptOutMessage(m.d, { registry: reg, api: (mm, r, b) => this.api(mm, r, b), selfId, isDm });
-            if (oo.optedOut) { log({ msg: "invite_opt_out", changed: oo.changed }); break; } // quiet reaction only, no further replies
+            if (oo.optedOut) { log({ msg: "invite_opt_out", changed: oo.changed }); if (oo.changed) this.countOwner((k) => k.optOut()); break; } // quiet reaction only, no further replies
             if (m.d.author?.id) reg.noteLang(m.d.author.id, m.d.content).catch(() => {});
           }
           if ((isDm || isMention) && selfId && !inGeneral) { // #general: the bot never posts (hard guard in api())
@@ -1119,6 +1170,7 @@ export class GatewayBot extends DurableObject {
                 reason: "dm_opt_out",
                 store: { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) },
               });
+              this.countOwner((k) => k.optOut());
               const ack = lang === "en"
                 ? "Got it—you've been opted out and I won't send you any further outreach messages."
                 : "Entendido, te he dado de baja de cualquier aviso. No volveré a escribirte.";
@@ -1203,11 +1255,16 @@ export class GatewayBot extends DurableObject {
                 store: { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) },
                 origin: env.PUBLIC_SITE_ORIGIN || "https://muntru.me",
                 dryRun: env.DRY_RUN === "1",
-              }).catch((e) => log({ msg: "chat_reposter_err", error: String(e && e.message).slice(0, 120) }));
+              }).then((rr) => {
+                if (rr && rr.reposted) this.countOwner((k) => k.repost(rr.targetChannelId));
+                if (rr && rr.ok === false) this.countOwner((k) => k.error("chat_repost: " + (rr.error || "failed")));
+              }).catch((e) => { log({ msg: "chat_reposter_err", error: String(e && e.message).slice(0, 120) }); this.countOwner((k) => k.error("chat_repost: " + String(e && e.message))); });
             }
           }
           const out = await (await this.getSorter()).handleMessage(m.d);
           if (out === "forwarded" || out === "failed" || out === "dry" || out === "rate_limited") log({ msg: "autosort", out });
+          if (out === "forwarded") this.countOwner((k) => k.autosort());
+          if (out === "failed") this.countOwner((k) => k.error("autosort_failed"));
           // Incremental BoP table refresh when a new lap is posted in #laps (0 D1, in-place PATCH in #setups)
           const lapsChId = String(env.AUTOSORT?.targets?.laps || env.DISCORD_CH_TELEMETRY || "1302272941643272243");
           if (String(m.d.channel_id) === lapsChId) {
@@ -1268,6 +1325,7 @@ export class GatewayBot extends DurableObject {
         }
       }
       await (await this.getDigest()).maybeSendDaily();
+      await this.runOwnerDigestNow({ mode: "scheduled" }).catch((e) => log({ msg: "owner_digest_err", error: String(e && e.message).slice(0, 120) }));
       await this.sendWeeklyBriefing({ dryRun: false });
       await this.syncBopLaps({ dryRun: false });
       await this.runRadar({ dryRun: false });

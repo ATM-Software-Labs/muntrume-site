@@ -155,7 +155,7 @@ export const AUTOSORT_COMMANDS = [
     contexts: [0],
     integration_types: [0],
     options: [
-      { type: 3, name: "accion", description: "Qué ver", required: false, choices: [{ name: "Plan de permisos (dry-run)", value: "plan" }, { name: "Nivel de una persona", value: "miembro" }] },
+      { type: 3, name: "accion", description: "Qué ver", required: false, choices: [{ name: "Plan de permisos (dry-run)", value: "plan" }, { name: "Nivel de una persona", value: "miembro" }, { name: "Enviar resumen diario al dueño ahora", value: "resumen" }] },
       { type: 6, name: "usuario", description: "Persona (para ver su nivel)", required: false },
     ],
   },];
@@ -301,6 +301,20 @@ export function handleAutosortInteraction(interaction, { stub, env }) {
     const userId = String(get("usuario") || "");
     const action = userId ? "miembro" : String(get("accion") || "plan");
     if (action === "miembro" && !userId) return { response: eph("Elige una persona con la opción usuario. · Pick a member.") };
+    if (action === "resumen") {
+      return {
+        response: { type: 5, data: { flags: 64 } },
+        after: async () => {
+          const res = stub && typeof stub.runOwnerDigestNow === "function"
+            ? await stub.runOwnerDigestNow({ mode: "manual" })
+            : { ok: false, reason: "gateway_unavailable" };
+          const txt = res.action === "sent" ? "Resumen diario enviado por privado al dueño."
+            : res.reason === "disabled" ? "El resumen diario está desactivado (OWNER_DIGEST_ENABLED=0)."
+            : "No se pudo enviar el resumen: " + (res.reason || "error") + ".";
+          await followup(interaction, env, { content: txt });
+        },
+      };
+    }
     const target = userId ? (d.resolved?.users?.[userId] || null) : null;
     return {
       response: { type: 5, data: { flags: 64 } },

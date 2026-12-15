@@ -36,6 +36,7 @@ import { processIracingProtest, verifyProtestWebhookAuth } from "./iracing-prote
 import { handleIncomingBotEmail } from "./bot-email.mjs";
 import { publishLiveryToDesigns } from "./liveries-sync.mjs";
 import { guardDiscordWrite, enforceEphemeralInGeneral } from "./channel-roles.mjs";
+import { classifySelfRoleReply } from "./owner-digest.mjs";
 export { GatewayBot } from "./gateway.mjs";
 
 async function discordRestApi(env, method, route, body, reason) {
@@ -80,6 +81,7 @@ async function configureGateway(env) {
       IRACING_FEED_TTL_SECONDS: env.IRACING_FEED_TTL_SECONDS, IRACING_STATUS_URL: env.IRACING_STATUS_URL, DISCORD_X_ACCOUNTS: env.DISCORD_X_ACCOUNTS,
       DAILY_DIGEST_ENABLED: env.DAILY_DIGEST_ENABLED, DAILY_DIGEST_DRY_RUN: env.DAILY_DIGEST_DRY_RUN,
       DAILY_DIGEST_HOUR_UTC: env.DAILY_DIGEST_HOUR_UTC, DISCORD_OWNER_USER_ID: env.DISCORD_OWNER_USER_ID, DISCORD_OWNER_QUERY: env.DISCORD_OWNER_QUERY,
+      OWNER_USER_ID: env.OWNER_USER_ID, OWNER_DIGEST_ENABLED: env.OWNER_DIGEST_ENABLED,
       DISCORD_IDLE_ENABLED: env.DISCORD_IDLE_ENABLED, DISCORD_IDLE_CHANNELS: env.DISCORD_IDLE_CHANNELS,
       DISCORD_IDLE_AFTER_MINUTES: env.DISCORD_IDLE_AFTER_MINUTES, DISCORD_IDLE_COOLDOWN_MINUTES: env.DISCORD_IDLE_COOLDOWN_MINUTES,
       DISCORD_IDLE_POLL_MINUTES: env.DISCORD_IDLE_POLL_MINUTES, DISCORD_IDLE_LANG: env.DISCORD_IDLE_LANG, DISCORD_IDLE_DRY_RUN: env.DISCORD_IDLE_DRY_RUN,
@@ -594,6 +596,13 @@ export default {
       if (bopAutoOut) return json(bopAutoOut.response);
       const own = stub ? handleAutosortInteraction(interaction, { stub, env }) : null;
       const selfRoleOut = own ? null : await handleSelfRoleInteraction(interaction, { env, api: (m, r, b, why) => discordRestApi(env, m, r, b, why) });
+      if (selfRoleOut && env.GATEWAY) {
+        const roleChange = classifySelfRoleReply(selfRoleOut);
+        if (roleChange) ctx.waitUntil((async () => {
+          const s = stub || (await configureGateway(env));
+          if (s && typeof s.countSelfRoleRemote === "function") await s.countSelfRoleRemote(roleChange);
+        })().catch(() => {}));
+      }
       const cachedLaps = cmdName === "bop-laps" && env.GATEWAY ? await (await configureGateway(env)).getBopLapsCache({ refreshIfStale: true }).catch(() => null) : null;
       const briefingOut = (own || selfRoleOut) ? null : (handleSemanaBriefingInteraction(interaction, weeklyBriefingData, env) || handleNovedadesSetupsInteraction(interaction, setupsUpdatesSnapshot, env) || handleRadarInteraction(interaction, raceForumFeed, env) || handleCondicionesInteraction(interaction, eventConditionsData, env) || handleBopLapsInteraction(interaction, { weeklyData: weeklyBriefingData, cachedLaps, env }));
       const out = own || selfRoleOut || briefingOut || await handleDiscordInteraction(interaction, env, undefined, getAssistant(env));
@@ -615,6 +624,8 @@ export default {
   /** If a cron is ever added (Paid plan): make sure the Gateway connection (presence) is alive. Cheap no-op when it is. */
   async scheduled(_event, env, ctx) {
     if (env.GATEWAY && env.GATEWAY_ENABLED !== "0") ctx.waitUntil((async () => (await configureGateway(env)).ensure())());
+    // Owner digest cron (if a cron slot is ever free): the DO sends only at 21:00 Madrid and once per day.
+    if (env.GATEWAY && env.OWNER_DIGEST_ENABLED !== "0") ctx.waitUntil((async () => (await configureGateway(env)).runOwnerDigestNow({ mode: "scheduled" }))().catch(() => {}));
   },
   /** Cloudflare Email Worker handler for `bot@muntru.me`: routes `protest@iracing.com` to private Discord channel and auto-replies in ES/EN/CA via Brevo/Resend (0 D1 reads). */
   async email(message, env) {
