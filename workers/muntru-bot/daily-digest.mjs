@@ -100,6 +100,9 @@ export function createDailyDigest({
   const origin = String(env.PUBLIC_SITE_ORIGIN || "https://muntru.me").replace(/\/+$/, "");
 
   let mem = null;
+  let dirty = false;
+  let lastPersistMs = 0;
+  const persistIntervalMs = Math.max(0, Number(env.DAILY_DIGEST_PERSIST_MS ?? 300_000));
 
   async function loadStats() {
     if (!mem) {
@@ -108,9 +111,24 @@ export function createDailyDigest({
     return mem;
   }
 
-  async function saveStats(st) {
+  async function saveStats(st, { force = false } = {}) {
     mem = st;
-    if (store) await store.put("dailyStats", st);
+    dirty = true;
+    const tNow = now();
+    if (!store) return;
+    if (force || persistIntervalMs === 0 || lastPersistMs === 0 || tNow - lastPersistMs >= persistIntervalMs) {
+      await store.put("dailyStats", st);
+      dirty = false;
+      lastPersistMs = tNow;
+    }
+  }
+
+  async function flush() {
+    if (!dirty || !mem || !store) return false;
+    await store.put("dailyStats", mem);
+    dirty = false;
+    lastPersistMs = now();
+    return true;
   }
 
   async function recordMessage(msg) {
@@ -123,7 +141,7 @@ export function createDailyDigest({
     for (const t of extractTopics(msg.content)) {
       st.topics[t] = (st.topics[t] || 0) + 1;
     }
-    await saveStats(st);
+    await saveStats(st, { force: false });
   }
 
   async function recordCommand({ name, userId, query, isAi = false, unresolved = false } = {}) {
@@ -220,7 +238,7 @@ export function createDailyDigest({
 
     const next = emptyStats(today);
     next.lastSentDate = today;
-    await saveStats(next);
+    await saveStats(next, { force: true });
     log({ msg: "daily_digest_sent", ownerId, day: today });
     return { ok: true, action: "sent", ownerId, day: today, content };
   }
@@ -241,5 +259,5 @@ export function createDailyDigest({
     };
   }
 
-  return { recordMessage, recordCommand, resolveOwnerId, maybeSendDaily, snapshot };
+  return { recordMessage, recordCommand, resolveOwnerId, maybeSendDaily, snapshot, flush };
 }

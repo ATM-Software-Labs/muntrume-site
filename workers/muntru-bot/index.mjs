@@ -67,6 +67,8 @@ function getAssistant(env) {
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
 
 let configuredKey = "";
+let bopPublicMemCache = { ts: 0, body: "" };
+const BOP_PUBLIC_CACHE_TTL_MS = 120_000;
 /** Pushes this deploy's vars to the long-lived Gateway object (once per isolate and revision). */
 async function configureGateway(env) {
   if (!env.GATEWAY) return null;
@@ -149,6 +151,24 @@ export default {
       return handleLogout(request, env);
     }
     if (url.pathname === "/api/bop/public") {
+      // Edge & isolate cache so public muntru.me/bop/ visits do not wake the GatewayBot DO on every request (0 D1).
+      const cacheKey = new Request(url.origin + "/api/bop/public", { method: "GET" });
+      if (typeof caches !== "undefined" && caches.default) {
+        const edgeHit = await caches.default.match(cacheKey).catch(() => null);
+        if (edgeHit) return edgeHit;
+      }
+      if (bopPublicMemCache.body && Date.now() - bopPublicMemCache.ts < BOP_PUBLIC_CACHE_TTL_MS) {
+        return new Response(bopPublicMemCache.body, {
+          status: 200,
+          headers: {
+            "Content-Type": "application/json; charset=utf-8",
+            "Access-Control-Allow-Origin": "*",
+            "Cache-Control": "public, max-age=120",
+            "X-DO-Cache": "isolate-hit",
+            "X-Content-Type-Options": "nosniff",
+          },
+        });
+      }
       const stub = env.GATEWAY ? await configureGateway(env) : null;
       const cache = stub ? await stub.getBopLapsCache({ refreshIfStale: false }).catch(() => null) : null;
       const state = stub ? await stub.getPanelState().catch(() => null) : null;
@@ -249,7 +269,9 @@ export default {
         laps,
         dedicatedChannels: state?.dedicatedChannels || null,
       };
-      return new Response(JSON.stringify(payload), {
+      const serializedBop = JSON.stringify(payload);
+      bopPublicMemCache = { ts: Date.now(), body: serializedBop };
+      const resp = new Response(serializedBop, {
         status: 200,
         headers: {
           "Content-Type": "application/json; charset=utf-8",
@@ -258,6 +280,10 @@ export default {
           "X-Content-Type-Options": "nosniff",
         },
       });
+      if (typeof caches !== "undefined" && caches.default && ctx && typeof ctx.waitUntil === "function") {
+        ctx.waitUntil(caches.default.put(cacheKey, resp.clone()).catch(() => {}));
+      }
+      return resp;
     }
     if (url.pathname === "/api/races/summaries") {
       const stub = env.GATEWAY ? await configureGateway(env) : null;

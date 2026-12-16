@@ -56,6 +56,7 @@ import { maybeTriggerNewsletter, newsletterTriggerStatus } from "./newsletter-tr
 import { createPromoCampaign } from "./promo-campaign.mjs";
 import { createOwnerCounters, classifySelfRoleReply, listDisabledFeatures, runOwnerDigest } from "./owner-digest.mjs";
 import { isOptOutMessage, recordOptOut, detectOutreachLang } from "./outreach-optout.mjs";
+import { createCachedDoStore, createAlarmScheduler } from "./do-budget.mjs";
 
 const GATEWAY = "https://gateway.discord.gg/?v=10&encoding=json";
 // GUILDS + GUILD_MEMBERS (optional) + GUILD_MESSAGES + DIRECT_MESSAGES + MESSAGE_CONTENT.
@@ -67,11 +68,17 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "49";
+export const CODE_REV = "50";
 
 export class GatewayBot extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
+    this.store = createCachedDoStore(ctx.storage);
+    this.alarmBudget = createAlarmScheduler({
+      maintenanceIntervalMs: Number(env.DO_MAINTENANCE_INTERVAL_MS || 15 * 60_000),
+      fastIntervalMs: Number(env.DO_FAST_INTERVAL_MS || 2 * 60_000),
+      seqPersistIntervalMs: Number(env.DO_SEQ_PERSIST_INTERVAL_MS || 10 * 60_000),
+    });
     this.sorter = null; this.assistant = null; this.idleWatcher = null; this.engagement = null; this.digest = null; this.aiLoop = null; this.promoCampaign = null;
     this.lastGeneralMentionReplyMs = 0;
     this.lastReactByChannel = new Map();
@@ -86,22 +93,22 @@ export class GatewayBot extends DurableObject {
     this.inviteRegistry = null; // invitations, opt-outs and language hints (existing DO storage, 0 D1)
     this.intents = env.DISCORD_ENGAGE_ENABLED === "1" ? INTENTS_WITH_MEMBERS : INTENTS_FULL;
     this.ws = null; this.seq = null; this.botId = env.DISCORD_APPLICATION_ID || null;
-    this.acked = true; this.interval = 41250; this.ready = false; this.connecting = null;
+    this.acked = true; this.lastAck = null; this.interval = 41250; this.ready = false; this.connecting = null;
     this.lastIdleTick = 0; this.lastCloseCode = null; this.lastError = null;
   }
   async status() {
-    const s = (await this.ctx.storage.get(["session", "lastReady", "lastAck"])) || new Map();
+    const s = (await this.store.get(["session", "lastReady", "lastAck"])) || new Map();
     const idle = await this.getIdleWatcher();
     const eng = await this.getEngagement();
     const dailyDigest = await (await this.getDigest()).snapshot();
     const aiLoop = (await this.getAiLoop()).status();
-    const bootVerify = (await this.ctx.storage.get("boot_verified_rev")) || null;
+    const bootVerify = (await this.store.get("boot_verified_rev")) || null;
     return {
       ok: true,
       connected: !!this.ws && this.ready,
       hasWs: !!this.ws,
       lastReady: s.get("lastReady") || null,
-      lastAck: s.get("lastAck") || null,
+      lastAck: this.lastAck || s.get("lastAck") || null,
       lastCloseCode: this.lastCloseCode,
       lastError: this.lastError,
       intents: this.intents,
@@ -109,9 +116,10 @@ export class GatewayBot extends DurableObject {
       idle: idle ? { enabled: true, channels: idle.channels.length, idleAfterMin: Math.round(idle.idleAfterMs / 60000), cooldownMin: Math.round(idle.cooldownMs / 60000), dryRun: idle.defaultDryRun } : { enabled: false },
       engagement: eng ? { enabled: true, ...eng.getSnapshot(), dryRun: eng.defaultDryRun } : { enabled: false },
       dailyDigest,
-      ownerFeatures: { ownerDigest: true, newsletterTrigger: await newsletterTriggerStatus({ get: (k) => this.ctx.storage.get(k) }) },
+      ownerFeatures: { ownerDigest: true, newsletterTrigger: await newsletterTriggerStatus(this.getTeamStore()) },
       aiLoop,
       bootVerify,
+      doBudget: { store: this.store.stats(), alarm: this.alarmBudget.snapshot() },
       codeRev: CODE_REV,
     };
   }
@@ -297,7 +305,7 @@ export class GatewayBot extends DurableObject {
   async promoCampaignDryRun() { return this.getPromoCampaign().dryRun(); }
   async promoCampaignSummary() { return this.getPromoCampaign().summary(); }
   getTeamStore() {
-    return { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) };
+    return this.store;
   }
   getPhrasePicker() {
     if (!this.phrasePicker) this.phrasePicker = createPhrasePicker({ store: this.getTeamStore() });
@@ -544,32 +552,32 @@ export class GatewayBot extends DurableObject {
   }
   async getActiveWindow() {
     const env = await this.mergedEnv();
-    const override = await this.ctx.storage.get("active_window_config").catch(() => null);
+    const override = await this.store.get("active_window_config").catch(() => null);
     return getActiveWindowStatus({ now: new Date(), env, override });
   }
   async setActiveWindow(patch = {}) {
     const env = await this.mergedEnv();
-    const prev = (await this.ctx.storage.get("active_window_config").catch(() => null)) || {};
+    const prev = (await this.store.get("active_window_config").catch(() => null)) || {};
     const next = {
       startHour: patch.startHour !== undefined ? Number(patch.startHour) : (prev.startHour ?? Number(env.BOT_ACTIVE_START_HOUR ?? 9)),
       endHour: patch.endHour !== undefined ? Number(patch.endHour) : (prev.endHour ?? Number(env.BOT_ACTIVE_END_HOUR ?? 23)),
       timeZone: String(patch.timeZone || prev.timeZone || env.BOT_ACTIVE_TZ || "Europe/Madrid").trim() || "Europe/Madrid",
       updatedAt: new Date().toISOString(),
     };
-    await this.ctx.storage.put("active_window_config", next);
+    await this.store.put("active_window_config", next);
     const status = getActiveWindowStatus({ now: new Date(), env, override: next });
     return { ok: true, d1Reads: 0, saved: true, activeWindow: status };
   }
   async getPanelState() {
     const env = await this.mergedEnv();
-    const runtimeCfg = await this.ctx.storage.get("radar_runtime_config").catch(() => null);
+    const runtimeCfg = await this.store.get("radar_runtime_config").catch(() => null);
     const effective = buildRadarSourcesConfig(env, runtimeCfg);
-    const bopCache = await this.ctx.storage.get("bop_laps_cache").catch(() => null);
-    const dedicated = await this.ctx.storage.get("dedicated_channels_map").catch(() => null);
-    const lastBoot = await this.ctx.storage.get("last_boot_verify").catch(() => null);
-    const raceHistory = (await this.ctx.storage.get("race_reports_history").catch(() => null)) || [];
-    const liveriesMap = (await this.ctx.storage.get("liveries_published_map").catch(() => null)) || {};
-    const optOutMap = (await this.ctx.storage.get("outreach_optout_map").catch(() => null)) || {};
+    const bopCache = await this.store.get("bop_laps_cache").catch(() => null);
+    const dedicated = await this.store.get("dedicated_channels_map").catch(() => null);
+    const lastBoot = await this.store.get("last_boot_verify").catch(() => null);
+    const raceHistory = (await this.store.get("race_reports_history").catch(() => null)) || [];
+    const liveriesMap = (await this.store.get("liveries_published_map").catch(() => null)) || {};
+    const optOutMap = (await this.store.get("outreach_optout_map").catch(() => null)) || {};
     const activeWindow = await this.getActiveWindow();
     const raceSummaries = summarizeRaceReports(Array.isArray(raceHistory) ? raceHistory : []);
     const guildId = String(env.DISCORD_GUILD_ID || "1188239582865661992");
@@ -1168,7 +1176,10 @@ export class GatewayBot extends DurableObject {
             if (eng) await eng.onGuildMemberAdd(m.d);
           }
         } else if (m.t === "MESSAGE_CREATE") {
-          await (await this.getDigest()).recordMessage(m.d);
+          const isBotOrHook = Boolean(m.d?.author?.bot || m.d?.webhook_id);
+          if (!isBotOrHook) {
+            await (await this.getDigest()).recordMessage(m.d);
+          }
           (await this.getAiLoop()).recordDiscordMessage(m.d);
           const env = await this.mergedEnv();
           const selfId = this.botId || this.env.DISCORD_APPLICATION_ID || null;
@@ -1323,17 +1334,25 @@ export class GatewayBot extends DurableObject {
       this.intents = INTENTS_BASE; log({ msg: "gateway_intents_downgraded", to: "base" }); this.ctx.storage.setAlarm(Date.now() + 2000); return;
     }
     if ([4004, 4010, 4011, 4012, 4013, 4014].includes(code)) return; // fatal (auth/intents): wait for /gateway/status to retry
-    if (code === 1006 || code >= 4000) this.ctx.storage.delete(["session", "seq", "resumeUrl"]);
+    if (code === 1006 || code >= 4000) this.store.delete(["session", "seq", "resumeUrl"]);
+    else if (this.alarmBudget.shouldPersistSeq(this.seq, Date.now(), { force: true })) {
+      this.store.put({ seq: this.seq, lastAck: this.lastAck || new Date().toISOString() }).catch(() => {});
+    }
     this.ctx.storage.setAlarm(Date.now() + 2000);
   }
   async alarm() {
     if (this.env.GATEWAY_ENABLED === "0") { try { this.ws && this.ws.close(1000); } catch {} return; }
+    const nowMs = Date.now();
     const win = await this.getActiveWindow();
     this.campaignWindowActive = win.isActive;
     if (!win.isActive) {
+      if (this.alarmBudget.shouldPersistSeq(this.seq, nowMs, { force: true })) {
+        await this.store.put({ seq: this.seq, lastAck: this.lastAck || new Date(nowMs).toISOString() }).catch(() => {});
+      }
+      if (this.digest && typeof this.digest.flush === "function") await this.digest.flush().catch(() => {});
       try { this.ws && this.ws.close(1000); } catch {}
       this.ws = null; this.ready = false;
-      await this.ctx.storage.setAlarm(Date.now() + win.msUntilNextActive);
+      await this.ctx.storage.setAlarm(nowMs + win.msUntilNextActive);
       log({ msg: "alarm_sleep_window", localTime: win.localTime, nextActiveInMin: Math.ceil(win.msUntilNextActive / 60000) });
       return;
     }
@@ -1341,50 +1360,64 @@ export class GatewayBot extends DurableObject {
     if (!this.acked) { try { this.ws.close(4000); } catch {} this.ws = null; await this.connect(); return; } // zombie
     this.acked = false;
     this.send(1, this.seq);
-    await this.ctx.storage.put({ seq: this.seq, lastAck: new Date().toISOString() });
+    this.lastAck = new Date(nowMs).toISOString();
+    // Persist seq/lastAck only when seq changed AND >=10 min elapsed (saves ~99% of DO storage writes).
+    if (this.alarmBudget.shouldPersistSeq(this.seq, nowMs)) {
+      await this.store.put({ seq: this.seq, lastAck: this.lastAck });
+    }
     try {
       const env = await this.mergedEnv();
-      if (env.DISCORD_IDLE_ENABLED !== "0") {
-        const idle = await this.getIdleWatcher();
-        if (idle && Date.now() - this.lastIdleTick >= idle.pollMs) {
-          this.lastIdleTick = Date.now();
-          await idle.tick();
+      // Fast in-memory checks (every ~2 min; 0 storage reads)
+      if (this.alarmBudget.shouldRunFast(nowMs)) {
+        const rescues = this.questionRescue.collectDueRescues({
+          nowMs,
+          isActiveWindow: win.isActive,
+          origin: env.PUBLIC_SITE_ORIGIN || "https://muntru.me",
+        });
+        for (const r of rescues) {
+          await this.api("POST", `/channels/${r.channelId}/messages`, {
+            content: r.content,
+            message_reference: r.replyToMessageId ? { message_id: r.replyToMessageId } : undefined,
+            allowed_mentions: { parse: [] },
+          }).catch(() => {});
         }
+        await (await this.getAiLoop()).flush();
       }
-      await (await this.getDigest()).maybeSendDaily();
-      await maybeTriggerNewsletter({ env: await this.mergedEnv(), store: this.getTeamStore(), log }).catch((e) => log({ msg: "newsletter_trigger_err", error: String(e && e.message).slice(0, 120) }));
-      await this.getPromoCampaign().tick().catch((e) => log({ msg: "promo_campaign_err", error: String(e && e.message).slice(0, 120) }));
-      await this.runOwnerDigestNow({ mode: "scheduled" }).catch((e) => log({ msg: "owner_digest_err", error: String(e && e.message).slice(0, 120) }));
-      await this.sendWeeklyBriefing({ dryRun: false });
-      await this.syncBopLaps({ dryRun: false });
-      await this.runRadar({ dryRun: false });
-      await this.runServerHealth({ dryRun: false });
-      const bopCacheForPulse = await this.ctx.storage.get("bop_laps_cache").catch(() => null);
-      await runAutonomousPulse({
-        env,
-        api: (method, route, body) => this.api(method, route, body),
-        store: { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) },
-        weeklyData: weeklyBriefingData,
-        conditionsData: eventConditionsData,
-        setupsSnapshot: setupsUpdatesSnapshot,
-        bopCache: bopCacheForPulse,
-        isActiveWindow: win.isActive,
-        nowMs: Date.now(),
-        dryRun: false,
-      });
-      const rescues = this.questionRescue.collectDueRescues({
-        nowMs: Date.now(),
-        isActiveWindow: win.isActive,
-        origin: env.PUBLIC_SITE_ORIGIN || "https://muntru.me",
-      });
-      for (const r of rescues) {
-        await this.api("POST", `/channels/${r.channelId}/messages`, {
-          content: r.content,
-          message_reference: r.replyToMessageId ? { message_id: r.replyToMessageId } : undefined,
-          allowed_mentions: { parse: [] },
-        }).catch(() => {});
+      // Heavy periodic maintenance batch (every ~15 min instead of every 41s heartbeat -> >95% fewer DO reads/GB-s)
+      if (this.alarmBudget.shouldRunMaintenance(nowMs)) {
+        if (env.DISCORD_IDLE_ENABLED === "1") {
+          const idle = await this.getIdleWatcher();
+          if (idle && nowMs - this.lastIdleTick >= idle.pollMs) {
+            this.lastIdleTick = nowMs;
+            await idle.tick();
+          }
+        }
+        const digest = await this.getDigest();
+        if (typeof digest.flush === "function") await digest.flush().catch(() => {});
+        await digest.maybeSendDaily();
+        await maybeTriggerNewsletter({ env, store: this.getTeamStore(), log }).catch((e) => log({ msg: "newsletter_trigger_err", error: String(e && e.message).slice(0, 120) }));
+        if (env.PROMO_CAMPAIGN_ENABLED === "1") {
+          await this.getPromoCampaign().tick().catch((e) => log({ msg: "promo_campaign_err", error: String(e && e.message).slice(0, 120) }));
+        }
+        await this.runOwnerDigestNow({ mode: "scheduled" }).catch((e) => log({ msg: "owner_digest_err", error: String(e && e.message).slice(0, 120) }));
+        await this.sendWeeklyBriefing({ dryRun: false });
+        await this.syncBopLaps({ dryRun: false });
+        await this.runRadar({ dryRun: false });
+        await this.runServerHealth({ dryRun: false });
+        const bopCacheForPulse = await this.store.get("bop_laps_cache").catch(() => null);
+        await runAutonomousPulse({
+          env,
+          api: (method, route, body) => this.api(method, route, body),
+          store: this.getTeamStore(),
+          weeklyData: weeklyBriefingData,
+          conditionsData: eventConditionsData,
+          setupsSnapshot: setupsUpdatesSnapshot,
+          bopCache: bopCacheForPulse,
+          isActiveWindow: win.isActive,
+          nowMs,
+          dryRun: false,
+        });
       }
-      await (await this.getAiLoop()).flush();
     } catch (e) {
       log({ msg: "idle_tick_error", error: String(e && e.message).slice(0, 120) });
     }
