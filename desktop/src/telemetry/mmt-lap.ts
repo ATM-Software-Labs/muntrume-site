@@ -131,7 +131,7 @@ export class MmtLapEngine {
         season: "2026 S4",
         driver: {
           name: "Alberto (MMT)",
-          iRating: 3100,
+          iRating: 3141,
           license: "A 4.90",
         },
         car: {
