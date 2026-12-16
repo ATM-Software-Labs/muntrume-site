@@ -1,3 +1,4 @@
+import { formatNewsletterResult } from "./newsletter-trigger.mjs";
 /**
  * Muntrume Motorsport · Daily owner digest by DM (0 D1 reads).
  *
@@ -196,6 +197,7 @@ export function buildOwnerDigestEmbed(counters, extra = {}, nowMs = Date.now()) 
     const parts = [["sent", "pendientes"], ["interested", "interesados"], ["declined", "rechazados"], ["expired", "sin respuesta (30 días)"], ["failed", "DM cerrado"]].filter(([key]) => Number(k[key]) > 0).map(([key, label]) => k[key] + " " + label);
     if (parts.length) add("Campaña por DM", parts.join(" · "));
   }
+  if (extra.newsletter !== undefined) add("Newsletter diaria (10:00)", formatNewsletterResult(extra.newsletter));
   if (Array.isArray(extra.disabled) && extra.disabled.length) add("Funciones apagadas", extra.disabled.map((s) => "• " + s).join("\n"));
 
   const sinceMs = Date.parse(c.since);

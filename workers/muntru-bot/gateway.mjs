@@ -52,6 +52,7 @@ import { createTeamReposter } from "./team-reposter.mjs";
 import { createPhrasePicker } from "./team-voice.mjs";
 import { createInviteRegistry, guardOptOutWrite, handleOptOutMessage, sendInvite, detectPromoQuestion, buildPromoReply, canPromoInRole } from "./invite-flow.mjs";
 import { recordRaceReport, summarizeRaceReports } from "./race-summaries.mjs";
+import { maybeTriggerNewsletter, newsletterTriggerStatus } from "./newsletter-trigger.mjs";
 import { createPromoCampaign } from "./promo-campaign.mjs";
 import { createOwnerCounters, classifySelfRoleReply, listDisabledFeatures, runOwnerDigest } from "./owner-digest.mjs";
 import { isOptOutMessage, recordOptOut, detectOutreachLang } from "./outreach-optout.mjs";
@@ -108,6 +109,7 @@ export class GatewayBot extends DurableObject {
       idle: idle ? { enabled: true, channels: idle.channels.length, idleAfterMin: Math.round(idle.idleAfterMs / 60000), cooldownMin: Math.round(idle.cooldownMs / 60000), dryRun: idle.defaultDryRun } : { enabled: false },
       engagement: eng ? { enabled: true, ...eng.getSnapshot(), dryRun: eng.defaultDryRun } : { enabled: false },
       dailyDigest,
+      ownerFeatures: { ownerDigest: true, newsletterTrigger: await newsletterTriggerStatus({ get: (k) => this.ctx.storage.get(k) }) },
       aiLoop,
       bootVerify,
       codeRev: CODE_REV,
@@ -263,7 +265,10 @@ export class GatewayBot extends DurableObject {
     const connected = !!this.ws && this.ready;
     let campaign = null;
     try { campaign = await this.getPromoCampaign().summary(); } catch {}
+    let newsletter = null;
+    try { newsletter = await newsletterTriggerStatus(this.getTeamStore()); } catch {}
     return {
+      newsletter,
       campaign,
       g61,
       gateway: { connected, lastReady: s.get("lastReady") || null, lastError: this.lastError },
@@ -1347,6 +1352,7 @@ export class GatewayBot extends DurableObject {
         }
       }
       await (await this.getDigest()).maybeSendDaily();
+      await maybeTriggerNewsletter({ env: await this.mergedEnv(), store: this.getTeamStore(), log }).catch((e) => log({ msg: "newsletter_trigger_err", error: String(e && e.message).slice(0, 120) }));
       await this.getPromoCampaign().tick().catch((e) => log({ msg: "promo_campaign_err", error: String(e && e.message).slice(0, 120) }));
       await this.runOwnerDigestNow({ mode: "scheduled" }).catch((e) => log({ msg: "owner_digest_err", error: String(e && e.message).slice(0, 120) }));
       await this.sendWeeklyBriefing({ dryRun: false });

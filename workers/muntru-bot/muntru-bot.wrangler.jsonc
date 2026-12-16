@@ -91,6 +91,8 @@
     // One-time DM campaign to current members: OFF by default; dry-run only counts the audience.
     "PROMO_CAMPAIGN_ENABLED": "0",
     "PROMO_CAMPAIGN_DRY_RUN": "1",
+    // Daily 10:00 Madrid newsletter trigger (secret NEWSLETTER_CRON_SECRET via `wrangler secret put`).
+    "NEWSLETTER_TRIGGER_ENABLED": "1",
     "DISCORD_OWNER_QUERY": "Alberto Trujillo II",
     // AutoSort config (channel IDs, not names). sources = where misplaced messages are detected; targets = destinations.
     "AUTOSORT": {
