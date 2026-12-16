@@ -5,11 +5,13 @@
   "organization": {
     "name": "Muntrume Motorsport",
     "short_name": "Equipo MMT",
+    "alternate_names": ["Muntrume", "MMT", "MMT Motorsport", "muntru.me"],
     "location": "Sant Andreu, Barcelona, Catalonia, Spain",
     "website": "https://muntru.me/",
     "ai_studio": "https://ai.muntru.me/",
     "docs": "https://docs.muntru.me/",
     "github": "https://github.com/ATM-Software-Labs/muntrume-site",
+    "discord_join": "https://muntru.me/join/",
     "license": "MIT",
     "languages": ["es", "ca", "en", "fr"],
     "contacts": {
@@ -60,10 +62,11 @@
   },
   "platform_catalog": {
     "garage_vault_url": "https://muntru.me/garage/",
-    "setup_count": 42654,
+    "setup_count": 45057,
     "cars_count": 108,
     "tracks_count": 150,
     "desktop_app_url": "https://muntru.me/app/",
+    "desktop_app_latest_version": "0.8.3",
     "calendar_url": "https://muntru.me/calendar/",
     "drivers_url": "https://muntru.me/drivers/",
     "paddock_url": "https://muntru.me/paddock/"

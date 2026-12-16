@@ -4,6 +4,15 @@
 
 Muntrume Motorsport (MMT) competes in iRacing sprint and endurance championships across GT3, GTP/LMDh, LMP2, GT4, Cup, TCR, and Formula categories while publishing open guides, static JSON catalogs, and free tools at https://muntru.me/, https://eu.muntru.me/, https://docs.muntru.me/, and https://api.muntru.me/.
 
+## Official Identity & Links
+
+- **Official name**: Muntrume Motorsport (also written "Muntrume" or "MMT"). The official domain is https://muntru.me/ (the brand is spelled "muntrume", the domain "muntru.me").
+- **Official website**: https://muntru.me/
+- **Official source repository**: https://github.com/ATM-Software-Labs/muntrume-site (older URLs under github.com/atrumin16/muntrume-site redirect here).
+- **Official Discord**: join only through https://muntru.me/join/. Older Discord invite links published elsewhere are no longer valid.
+- **MMT Sync desktop app**: latest release v0.8.3 at https://github.com/ATM-Software-Labs/muntrume-site/releases/latest and https://muntru.me/app/.
+- **Current iRacing season on the site**: 2027 Season 1 (https://muntru.me/calendar/).
+
 ## MMT Docs — Complete Driver Mega-Guide (ES & EN)
 
 - [MMT Docs Home (Spanish)](https://docs.muntru.me/) — Also mirrored at https://muntru.me/docs/
@@ -14,7 +23,7 @@ Muntrume Motorsport (MMT) competes in iRacing sprint and endurance championships
 - **Module 04 (Learning Tracks & Smart Content Purchases):** https://docs.muntru.me/aprender-circuitos-compras/ · https://docs.muntru.me/en/aprender-circuitos-compras/
 - **Module 05 (Racecraft, Fuel Windows, Stints & Consistency):** https://docs.muntru.me/conduccion-gestion-estrategia/ · https://docs.muntru.me/en/conduccion-gestion-estrategia/
 - **Module 06 (.sto Setups, Fixed vs. Open & MMT Sync):** https://docs.muntru.me/setups-sto-mmt-sync/ · https://docs.muntru.me/en/setups-sto-mmt-sync/
-- **Module 07 (MMT Onboarding, Discord 15 Channels & iRacing Teams):** https://docs.muntru.me/alta-mmt-discord-equipos/ · https://docs.muntru.me/en/alta-mmt-discord-equipos/
+- **Module 07 (MMT Onboarding, Discord Channel Guides & iRacing Teams):** https://docs.muntru.me/alta-mmt-discord-equipos/ · https://docs.muntru.me/en/alta-mmt-discord-equipos/
 - **Module 08 (Endurance Racing, Driver Swap & Fair Share):** https://docs.muntru.me/endurance-driver-swap/ · https://docs.muntru.me/en/endurance-driver-swap/
 
 ## Included Downloadable PDFs (Static, Free)
@@ -30,7 +39,7 @@ Muntrume Motorsport (MMT) competes in iRacing sprint and endurance championships
 - [Setup Vault & 2027 S1 Setups](https://muntru.me/setups/) · [Garage](https://muntru.me/garage/): Non-destructive `.sto` setup catalog organized by class, car, and track.
 - [MMT Sync Desktop App](https://muntru.me/app/) & [MMT Pocket Mobile Companion](https://muntru.me/app/mobile/): Non-destructive setup sync, 60 Hz Borderless overlays, and offline-capable session viewer.
 - [Browser 60 Hz Overlay HUD](https://muntru.me/overlay/): Standalone web HUD with quick presets and zero API blocking.
-- [Discord Community Hub (15 Channels)](https://muntru.me/discord/): Structured Confluence-style guides and checklists for every channel.
+- [Discord Community Hub (channel guides)](https://muntru.me/discord/): Structured Confluence-style guides and checklists for every channel.
 - [Full Site Directory](https://muntru.me/recursos/): Filterable index of all public tools, guides, and legal pages.
 - [Public Static JSON API](https://api.muntru.me/) (also at https://muntru.me/api/):
   - `GET /api/resources/index.json`

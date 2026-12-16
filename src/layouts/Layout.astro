@@ -7,6 +7,7 @@ import { PILOTOS } from '../lib/pilotos';
 import { formatoAprox, localeDeIdioma } from '../lib/formato-licencia.js';
 import desktopPkg from '../../desktop/package.json';
 import discordData from '../data/discord-channels.json';
+import { SITE_METRICS, formatMetricEs } from '../lib/site-metrics';
 import '../styles/tokens.css';
 import '../styles/muntrume-precision.css';
 import '../styles/ui-polish.css';
@@ -190,10 +191,10 @@ const defaultSchema = {
       "@type": "SportsTeam",
       "@id": `${siteOrigin}/#org`,
       "name": "Muntrume Motorsport",
-      "alternateName": ["MMT", "Muntrume", "MMT Motorsport"],
+      "alternateName": ["MMT", "Muntrume", "MMT Motorsport", "muntru.me"],
       "url": `${siteOrigin}/`,
       "sport": "Sim Racing (iRacing, Le Mans Ultimate, Assetto Corsa EVO)",
-      "description": `Muntrume Motorsport (MMT), equipo de sim racing e ingeniería en Sant Andreu, Barcelona. ${PILOTOS.length} pilotos oficiales, más de 42.600 setups .sto en el Garage, directorio de 150 circuitos oficiales, calendario 2026 S4, telemetría Garage 61 y la app de escritorio MMT Sync para Windows.`,
+      "description": `Muntrume Motorsport (MMT), equipo de sim racing e ingeniería en Sant Andreu, Barcelona. ${PILOTOS.length} pilotos oficiales, ${formatMetricEs(SITE_METRICS.totalSetups)} setups .sto en el Garage, directorio de 150 circuitos oficiales, calendario 2027 S1, telemetría Garage 61 y la app de escritorio MMT Sync para Windows.`,
       "logo": {
         "@type": "ImageObject",
         "url": `${siteOrigin}/assets/img/icon-512.png`,
@@ -268,7 +269,7 @@ const defaultSchema = {
       "@type": "WebSite",
       "@id": `${siteOrigin}/#website`,
       "name": "Muntrume Motorsport",
-      "alternateName": ["MMT", "Muntrume", "MMT Motorsport", "Equipo MMT"],
+      "alternateName": ["MMT", "Muntrume", "MMT Motorsport", "Equipo MMT", "muntru.me"],
       "url": "https://muntru.me/",
       "inLanguage": ["en-US", "es-ES", "ca-ES", "fr-FR"],
       "potentialAction": {
@@ -289,7 +290,7 @@ const defaultSchema = {
       "softwareVersion": desktopPkg.version,
       "url": `${siteOrigin}/app/`,
       "downloadUrl": "https://github.com/ATM-Software-Labs/muntrume-site/releases/latest",
-      "description": "Aplicación de escritorio nativa (Tauri/Rust) para Windows que sincroniza automáticamente más de 42.600 setups .sto de Muntrume Motorsport con iRacing, con overlay de telemetría y actualizador automático.",
+      "description": `Aplicación de escritorio nativa (Tauri/Rust) para Windows que sincroniza automáticamente ${formatMetricEs(SITE_METRICS.totalSetups)} setups .sto de Muntrume Motorsport con iRacing, con overlay de telemetría y actualizador automático.`,
       "publisher": {
         "@id": `${siteOrigin}/#org`
       },
@@ -339,7 +340,7 @@ const defaultSchema = {
       "@id": `${siteOrigin}/garage/#dataset`,
       "name": "Muntrume Motorsport iRacing .STO Setup Vault",
       "url": `${siteOrigin}/garage/`,
-      "description": "Catálogo técnico de más de 42.654 setups .sto verificados para iRacing en 105+ coches y 150 circuitos oficiales, con variantes Race, Qualy, Wet, Endurance, Safe, LDF y HDF.",
+      "description": `Catálogo técnico de ${formatMetricEs(SITE_METRICS.totalSetups)} setups .sto verificados para iRacing en 105+ coches y 150 circuitos oficiales, con variantes Race, Qualy, Wet, Endurance, Safe, LDF y HDF.`,
       "creator": {
         "@id": `${siteOrigin}/#org`
       }
