@@ -3,6 +3,7 @@ import { ROUTES } from "../../lib/site-links";
 import Layout from "../../layouts/Layout.astro";
 import { PILOTOS } from "../../lib/pilotos";
 import { SITE_METRICS, formatMetricEs } from "../../lib/site-metrics";
+import { PADDOCK_ALBUMS, TRACK_GALLERY_PHOTOS } from "../../data/paddock-gallery";
 
 const ico = (body: string): string =>
   `<svg class="pad-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${body}</svg>`;
@@ -510,6 +511,24 @@ const icons = {
             <span data-i18n="p.b5gjkh" class="pad-xcard__txt">Índice completo de secciones de Muntrume.</span>
           </a>
         </div>
+      </section>
+
+      <!-- Gallery carousel: fotos from PADDOCK_ALBUMS + TRACK_GALLERY_PHOTOS -->
+      <section class="pad-gallery-carousel" aria-label="Galería de fotos del paddock">
+        <div class="pad-gallery__controls">
+          <button class="pad-gallery__ctrl prev" aria-label="Foto anterior" onclick="prevGalleryPhoto()">
+            <Fragment set:html={icons.prev} />
+          </button>
+          <button class="pad-gallery__ctrl next" aria-label="Siguiente foto" onclick="nextGalleryPhoto()">
+            <Fragment set:html={icons.next} />
+          </button>
+        </div>
+        <div class="pad-gallery__viewport" id="padGalleryViewport">
+          <!-- Photos will be injected by Astro/JS from PADDOCK_ALBUMS and TRACK_GALLERY_PHOTOS -->
+        </div>
+        <a href={ROUTES.gallery} class="pad-gallery__archive" data-i18n="p.addon.galleryViewFull">
+          Ver galería completa →
+        </a>
       </section>
 
       <div class="pad-features">

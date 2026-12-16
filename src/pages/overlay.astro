@@ -467,7 +467,7 @@ const OVERLAYS: OverlayItem[] = [
       try {
         euTime = new Intl.DateTimeFormat("es-ES", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" }).format(new Date()) + " CET/CEST";
       } catch {}
-      regText.textContent = `NODO EU PRO · AWS eu-north-1 (${euTime}) · Visor HUD completo + puente mmt-sync://overlay + Demo EU (Spa · Monza · Barcelona · Nürburgring · Le Mans · Portimão)`;
+      regText.textContent = `NODO EU PRO · AWS eu-north-1 (${euTime}) · Visor HUD completo + puente mmtsync://launch-overlay + Demo EU (Spa · Monza · Barcelona · Nürburgring · Le Mans · Portimão)`;
       regSwitch.textContent = "Ir al Portal Global (muntru.me) →";
       regSwitch.setAttribute("href", "https://muntru.me/overlay/");
       if (regBanner) {
