@@ -60,7 +60,8 @@ import { createPromoCampaign } from "./promo-campaign.mjs";
 import { createOwnerCounters, classifySelfRoleReply, listDisabledFeatures, runOwnerDigest } from "./owner-digest.mjs";
 import { isOptOutMessage, recordOptOut, detectOutreachLang } from "./outreach-optout.mjs";
 import { createCachedDoStore, createAlarmScheduler } from "./do-budget.mjs";
-import { createConversationEngine, normalizeBotPersona, parseAndComputeNaturalFuel, buildQuickDebrief } from "./conversation-engine.mjs";
+import { createConversationEngine, normalizeBotPersona, parseAndComputeNaturalFuel, buildQuickDebrief, buildPreStintBrief, buildQuickSetupHelp } from "./conversation-engine.mjs";
+import { createPromoSetupsManager } from "./promo-setups.mjs";
 
 const GATEWAY = "https://gateway.discord.gg/?v=10&encoding=json";
 // GUILDS + GUILD_MEMBERS (optional) + GUILD_MESSAGES + DIRECT_MESSAGES + MESSAGE_CONTENT.
@@ -72,7 +73,7 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "54";
+export const CODE_REV = "55";
 
 export class GatewayBot extends DurableObject {
   constructor(ctx, env) {
@@ -91,6 +92,7 @@ export class GatewayBot extends DurableObject {
     this.lastUnmentionedByChannel = new Map();
     this.lastUnmentionedByUser = new Map();
     this.conversation = createConversationEngine({ env, origin: env.PUBLIC_SITE_ORIGIN || "https://muntru.me" });
+    this.promoSetups = createPromoSetupsManager({ store: this.store, env });
     this.chatReposter = createChatReposter();
     this.questionRescue = createQuestionRescueTracker();
     this.unlockTracker = null; this.guildRoles = []; this.botIdSet = null; // progressive unlocks (DO storage only)
@@ -566,6 +568,48 @@ export class GatewayBot extends DurableObject {
       dryRun: Boolean(opts.dryRun),
       now: new Date(),
     });
+  }
+  async handlePromoSetupsAction({ userId, action = "estado", car = "" } = {}) {
+    if (action === "pedir") {
+      const r = await this.promoSetups.claimPack({ userId, car });
+      if (r.ok) {
+        return {
+          ...r,
+          message: `Pack promocional activado para **${r.grant.carLabel}** durante **${r.grant.daysLeft} días** (hasta \`${r.grant.expiresAt}\`). Suma **${r.grant.requiredMerit} aportaciones** al equipo (debriefs, telemetría/vueltas o ayuda en setups/foro) para desbloquearlo de forma permanente.`,
+        };
+      }
+      if (r.reason === "expired_needs_merit") {
+        return {
+          ...r,
+          message: `Tu pack promocional de **${r.grant.carLabel}** caducó el \`${r.grant.expiredAt}\` y está bloqueado (${r.grant.meritPoints}/${r.grant.requiredMerit} aportes). Comparte debriefs, vueltas o ayuda en setups/foro y usa \`/pack-promo accion:renovar\`.`,
+        };
+      }
+      return {
+        ...r,
+        message: `Ya tienes asignado tu pack promocional para **${r.grant?.carLabel || "tu coche"}** (estado: \`${r.grant?.status || "activo"}\`, aportes: ${r.grant?.meritPoints || 0}/${r.grant?.requiredMerit || 2}).`,
+      };
+    }
+    if (action === "renovar") {
+      const r = await this.promoSetups.renewOrUnlock({ userId });
+      if (r.ok) {
+        return { ...r, message: `Acceso desbloqueado por mérito para **${r.grant.carLabel}** (${r.grant.meritPoints}/${r.grant.requiredMerit} aportes). Gracias por sumar al equipo.` };
+      }
+      if (r.reason === "insufficient_merit") {
+        return { ...r, message: `Te faltan **${r.missing}** aportaciones válidas al equipo para renovar **${r.grant.carLabel}** (${r.grant.meritPoints}/${r.grant.requiredMerit}).` };
+      }
+      return { ...r, message: "Aún no has pedido ningún pack promocional. Usa `/pack-promo accion:pedir coche:...`." };
+    }
+    const st = await this.promoSetups.getStatus({ userId });
+    if (st.status === "none") {
+      return { ...st, message: "No tienes ningún pack promocional activo. Puedes elegir **1 coche** con `/pack-promo accion:pedir coche:...`." };
+    }
+    if (st.status === "unlocked") {
+      return { ...st, message: `Pack **${st.carLabel}**: desbloqueado por mérito (${st.meritPoints}/${st.requiredMerit} aportes).` };
+    }
+    if (st.status === "expired_locked") {
+      return { ...st, message: `Pack **${st.carLabel}**: caducado y bloqueado desde \`${st.expiredAt}\` (${st.meritPoints}/${st.requiredMerit} aportes). Aporta al equipo y usa \`/pack-promo accion:renovar\`.` };
+    }
+    return { ...st, message: `Pack **${st.carLabel}**: activo (${st.daysLeft} días restantes, caduca \`${st.expiresAt}\` · aportes: ${st.meritPoints}/${st.requiredMerit}).` };
   }
   async getBotPersona() {
     const saved = await this.store.get("bot_persona_config").catch(() => null);
@@ -1334,11 +1378,27 @@ export class GatewayBot extends DurableObject {
             }
             // Fast team utilities without @mention (natural fuel/stint calc & quick stint debrief, never #general)
             const authorUid = String(m.d.author?.id || "");
+            // Credit team merit ONLY for members who already hold a promo grant (0 DO writes for everyone else)
+            if (authorUid && !isBotAuthor && !inGeneral) {
+              const hasSto = Array.isArray(m.d.attachments) && m.d.attachments.some((a) => /\.sto$/i.test(String(a?.filename || a?.name || "")));
+              const meritKind = hasSto
+                ? "setup_help"
+                : buildQuickDebrief(m.d.content, "es")
+                  ? "debrief"
+                  : /\b\d{1,2}:[0-5]\d[.,]\d{2,3}\b/.test(String(m.d.content || ""))
+                    ? "lap_telemetry"
+                    : null;
+              if (meritKind) {
+                this.promoSetups.recordContribution({ userId: authorUid, kind: meritKind, note: String(m.d.content || "").slice(0, 60) }).catch(() => {});
+              }
+            }
             if (!isMention && !repliedInChannel && !isBotAuthor && !inGeneral && freq !== "mentions" && m.d.id) {
               const effLang = botPersona.language !== "auto" ? botPersona.language : undefined;
               const fuelHit = parseAndComputeNaturalFuel(m.d.content, effLang || "es");
-              const debriefHit = !fuelHit ? buildQuickDebrief(m.d.content, effLang || "es") : null;
-              const quickUtil = fuelHit?.content || debriefHit || null;
+              const preStintHit = !fuelHit ? buildPreStintBrief(m.d.content, effLang || "es") : null;
+              const setupHelpHit = !fuelHit && !preStintHit ? buildQuickSetupHelp(m.d.content, effLang || "es", env.PUBLIC_SITE_ORIGIN || "https://muntru.me") : null;
+              const debriefHit = !fuelHit && !preStintHit && !setupHelpHit ? buildQuickDebrief(m.d.content, effLang || "es") : null;
+              const quickUtil = fuelHit?.content || preStintHit || setupHelpHit || debriefHit || null;
               const chCool = Number(env.UNMENTIONED_CHANNEL_COOLDOWN_MS || (freq === "active" ? 45000 : 90000));
               if (quickUtil && nowMs - (this.lastUnmentionedByChannel.get(chId) || 0) >= chCool) {
                 this.lastUnmentionedByChannel.set(chId, nowMs);

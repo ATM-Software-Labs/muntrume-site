@@ -212,6 +212,115 @@ export async function ensureFiveCoreRoles({ env = {}, api, store, dryRun = false
 }
 
 /**
+ * Finds the `🤖 AUTOMATED` category and reconciles `bop-laps` & `live-timing` channels so they
+ * are NEVER left uncategorized above `INFO` and duplicate loose copies are cleanly consolidated.
+ * Never deletes the canonical channel and never privatizes public categories (0 D1 reads).
+ */
+export async function reconcileAutomatedChannels({
+  channels = [],
+  guildId,
+  roles,
+  api,
+  dryRun = false,
+} = {}) {
+  const list = Array.isArray(channels) ? channels : [];
+  const automatedCat =
+    list.find((c) => Number(c.type) === 4 && /\bautomated\b/i.test(String(c.name || ""))) || null;
+  const lapsCh = list.find((c) => String(c.id) === "1302272941643272243") || null;
+  const setupsCh = list.find((c) => String(c.id) === "1218987338600939590") || null;
+  const targetParentId = automatedCat?.id
+    ? String(automatedCat.id)
+    : (lapsCh?.parent_id ? String(lapsCh.parent_id) : (setupsCh?.parent_id ? String(setupsCh.parent_id) : null));
+
+  const specs = [
+    {
+      key: "bopLaps",
+      knownId: "1581819115767599194",
+      re: /\bbop[-_]?laps?\b/i,
+      name: "📊┃bop-laps",
+      topic: "Tablas BoP semanales por categoría y marca (A–Z, sin nombres de piloto) · 2027 Season 1 · /bop-laps",
+    },
+    {
+      key: "liveTiming",
+      knownId: "1581819526381834424",
+      re: /\blive[-_]?timing\b/i,
+      name: "📡┃live-timing",
+      topic: "Canal dedicado a Live Timing de Garage 61.",
+    },
+  ];
+
+  const resolved = { bopLaps: null, liveTiming: null };
+  const movedToAutomated = [];
+  const duplicatesRemoved = [];
+  const created = [];
+
+  for (const spec of specs) {
+    const matches = list.filter((c) => Number(c.type) === 0 && (String(c.id) === spec.knownId || spec.re.test(String(c.name || ""))));
+    if (matches.length === 0) {
+      if (!dryRun && api) {
+        const payload = {
+          name: spec.name,
+          type: 0,
+          topic: spec.topic,
+          permission_overwrites: mergeProgressiveOverwrites({ existingOverwrites: [], tier: "public", guildId, roles }),
+        };
+        if (targetParentId) payload.parent_id = targetParentId;
+        const cr = await api("POST", `/guilds/${guildId}/channels`, payload);
+        if (cr?.ok && cr.data?.id) {
+          resolved[spec.key] = cr.data;
+          list.push(cr.data);
+          created.push({ key: spec.key, id: String(cr.data.id), parentId: targetParentId });
+        }
+      }
+      continue;
+    }
+
+    // Prefer a match already inside AUTOMATED, else the known canonical ID, else the oldest ID.
+    matches.sort((a, b) => {
+      const aIn = targetParentId && String(a.parent_id || "") === targetParentId ? 1 : 0;
+      const bIn = targetParentId && String(b.parent_id || "") === targetParentId ? 1 : 0;
+      if (bIn !== aIn) return bIn - aIn;
+      const aKnown = String(a.id) === spec.knownId ? 1 : 0;
+      const bKnown = String(b.id) === spec.knownId ? 1 : 0;
+      if (bKnown !== aKnown) return bKnown - aKnown;
+      return String(a.id).localeCompare(String(b.id));
+    });
+
+    const primary = matches[0];
+    resolved[spec.key] = primary;
+
+    // Move uncategorized / misplaced primary channel into 🤖 AUTOMATED
+    if (targetParentId && String(primary.parent_id || "") !== targetParentId) {
+      movedToAutomated.push({ key: spec.key, id: String(primary.id), fromParent: primary.parent_id || null, toParent: targetParentId });
+      if (!dryRun && api) {
+        const mr = await api("PATCH", `/channels/${primary.id}`, { parent_id: targetParentId });
+        if (mr?.ok) primary.parent_id = targetParentId;
+      }
+    }
+
+    // Remove loose/uncategorized duplicate copies (only when canonical primary already exists!)
+    for (const dup of matches.slice(1)) {
+      const isLoose = !dup.parent_id || (targetParentId && String(dup.parent_id) !== targetParentId);
+      duplicatesRemoved.push({ key: spec.key, id: String(dup.id), name: dup.name, wasLoose: isLoose });
+      if (!dryRun && api) {
+        await api("DELETE", `/channels/${dup.id}`);
+        const idx = list.indexOf(dup);
+        if (idx >= 0) list.splice(idx, 1);
+      }
+    }
+  }
+
+  return {
+    targetParentId,
+    bopLapsCh: resolved.bopLaps,
+    liveTimingCh: resolved.liveTiming,
+    movedToAutomated,
+    duplicatesRemoved,
+    created,
+  };
+}
+
+/**
  * Applies progressive permissionOverwrites across guild categories & channels after backing up originals (0 D1).
  */
 export async function applyProgressiveAccess({ env = {}, api, store, dryRun = false }) {
@@ -222,44 +331,12 @@ export async function applyProgressiveAccess({ env = {}, api, store, dryRun = fa
   const chRes = await api("GET", `/guilds/${guildId}/channels`);
   const channels = chRes?.ok && Array.isArray(chRes.data) ? [...chRes.data] : [];
 
-  // Ensure dedicated Garage 61 / Bot channels exist with emoji names (non-destructive, 0 D1)
+  // Reconcile dedicated Garage 61 / Bot channels inside 🤖 AUTOMATED (no uncategorized duplicates above INFO)
   const lapsCh = channels.find((c) => String(c.id) === "1302272941643272243") || null;
   const setupsCh = channels.find((c) => String(c.id) === "1218987338600939590") || null;
-  const parentCatId = lapsCh?.parent_id || setupsCh?.parent_id || null;
-
-  let bopLapsCh = channels.find((c) => /\bbop[-_]?laps?\b/i.test(String(c.name || ""))) || null;
-  let liveTimingCh = channels.find((c) => /\blive[-_]?timing\b/i.test(String(c.name || ""))) || null;
-
-  if (!dryRun) {
-    if (!bopLapsCh) {
-      const payload = {
-        name: "📊┃bop-laps",
-        type: 0,
-        topic: "Tablas BoP semanales por categoría y marca (A–Z, sin nombres de piloto) · 2027 Season 1 · /bop-laps",
-        permission_overwrites: mergeProgressiveOverwrites({ existingOverwrites: [], tier: "public", guildId, roles }),
-      };
-      if (parentCatId) payload.parent_id = parentCatId;
-      const cr = await api("POST", `/guilds/${guildId}/channels`, payload);
-      if (cr?.ok && cr.data?.id) {
-        bopLapsCh = cr.data;
-        channels.push(cr.data);
-      }
-    }
-    if (!liveTimingCh) {
-      const payload = {
-        name: "📡┃live-timing",
-        type: 0,
-        topic: "Canal dedicado a Live Timing de Garage 61.",
-        permission_overwrites: mergeProgressiveOverwrites({ existingOverwrites: [], tier: "public", guildId, roles }),
-      };
-      if (parentCatId) payload.parent_id = parentCatId;
-      const cr = await api("POST", `/guilds/${guildId}/channels`, payload);
-      if (cr?.ok && cr.data?.id) {
-        liveTimingCh = cr.data;
-        channels.push(cr.data);
-      }
-    }
-  }
+  const reconciled = await reconcileAutomatedChannels({ channels, guildId, roles, api, dryRun });
+  const bopLapsCh = reconciled.bopLapsCh;
+  const liveTimingCh = reconciled.liveTimingCh;
 
   const dedicatedChannels = {
     laps: lapsCh ? String(lapsCh.id) : "1302272941643272243",

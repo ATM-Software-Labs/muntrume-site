@@ -607,6 +607,7 @@ export default {
         cmdName === "niveles" ||
         cmdName === "organizar" ||
         cmdName === "estado-bot" ||
+        cmdName === "pack-promo" ||
         cmdName === "Reenviar a…" ||
         cid.startsWith("fwd:") ||
         cid === "ann_lang:es" ||

@@ -218,6 +218,72 @@ export function buildQuickDebrief(text = "", lang = "es") {
   return sanitizeBotText(`Debrief rápido: ${tip}${ref}`);
 }
 
+/**
+ * Contextual pre-stint checklist (fuel, cold brakes/tyres, track/weather prep) in ES / EN / CA (0 D1).
+ */
+export function buildPreStintBrief(text = "", lang = "es") {
+  const clean = String(text || "").trim();
+  if (!/\b(pre[-\s]?stint|antes\s+de\s+salir|voy\s+a\s+salir\s+a\s+pista|salgo\s+a\s+carrera|ready\s+for\s+(?:my\s+)?stint|starting\s+my\s+stint|abans\s+de\s+sortir|surt\s+a\s+pista|checklist\s+de\s+carrera)\b/i.test(clean)) {
+    return null;
+  }
+  const wet = /\b(lluvia|mojado|wet|rain|pluja|mullat)\b/i.test(clean);
+  const monzaChevy = /\b(chevy|corvette|z06)\b/i.test(clean) && /\b(monza|mnz)\b/i.test(clean);
+  const packHint = monzaChevy
+    ? (wet ? " (`MMT_Z06_MNZ_R_WET`)" : " (`MMT_Z06_MNZ_R` / `R_SAFE`)")
+    : "";
+
+  if (lang === "en") {
+    const line = wet
+      ? `Pre-stint (wet)${packHint}: check wet pressures, nudge brake bias +0.5% forward for standing water, and add +1 formation lap of fuel.`
+      : `Pre-stint${packHint}: verify fuel (+1 safety lap), keep brake bias slightly forward for lap-1 cold tyres, and survive T1 cleanly before pushing.`;
+    return sanitizeBotText(line);
+  }
+  if (lang === "ca") {
+    const line = wet
+      ? `Pre-stint (pluja)${packHint}: revisa pressions de mullat, puja +0,5% el repartiment de fre endavant i afegeix +1 volta de marge de combustible.`
+      : `Pre-stint${packHint}: comprova benzina (+1 volta de seguretat), frena suau les dues primeres voltes amb gomes fredes i passa net la T1.`;
+    return sanitizeBotText(line);
+  }
+  const line = wet
+    ? `Pre-stint (lluvia)${packHint}: revisa presiones de mojado, sube +0,5 % el reparto de freno adelante y mete +1 vuelta de combustible de margen.`
+    : `Pre-stint${packHint}: verifica combustible (+1 vuelta de seguridad), frena progresivo las dos primeras vueltas en frío y pasa limpia la T1 antes de apretar.`;
+  return sanitizeBotText(line);
+}
+
+/**
+ * Concise setup/handling guidance when someone asks for a setup or describes a car balance issue (0 D1).
+ */
+export function buildQuickSetupHelp(text = "", lang = "es", origin = "https://muntru.me") {
+  const clean = String(text || "").trim();
+  if (!/\b(necesito\s+setup|busco\s+setup|alguien\s+tiene\s+setup|reglaje|need\s+a?\s*setup|looking\s+for\s+a?\s*setup|se\s+me\s+va\s+de\s+atr[aá]s|se\s+va\s+de\s+morro|necessito\s+setup)\b/i.test(clean)) {
+    return null;
+  }
+  const rearLoose = /\b(atr[aá]s|trasera|sobrevir|oversteer|tromp|loose)\b/i.test(clean);
+  const frontPush = /\b(morro|delant|subvir|understeer|push)\b/i.test(clean);
+  if (lang === "en") {
+    const fix = rearLoose
+      ? "Soften rear ARB 1 click or move brake bias +0.4% forward to settle rear rotation."
+      : frontPush
+        ? "Drop front ARB 1 click or add a touch of rear rake for sharper apex turn-in."
+        : `Team setups sync via Garage 61 (\`Muntrume Motorsport\`) and <${origin}/setups/>—you can also claim 1 car promo pack with \`/pack-promo\`.`;
+    return sanitizeBotText(fix);
+  }
+  if (lang === "ca") {
+    const fix = rearLoose
+      ? "Afluixa 1 clic la barra darrera o avança +0,4% el fre per assentar la part posterior."
+      : frontPush
+        ? "Baixa 1 clic la barra davantera o dona una mica més de rake per entrar millor al vèrtex."
+        : `Els setups de l'equip sincronitzen a Garage 61 (\`Muntrume Motorsport\`) i a <${origin}/setups/>—també pots demanar 1 pack promo per cotxe amb \`/pack-promo\`.`;
+    return sanitizeBotText(fix);
+  }
+  const fix = rearLoose
+    ? "Ablanda 1 clic la barra trasera o adelanta +0,4 % el reparto de freno para sujetar la trasera."
+    : frontPush
+      ? "Baja 1 clic la barra delantera o sube un punto de rake atrás para ganar giro en vértice."
+      : `Los setups del equipo sincronizan en Garage 61 (\`Muntrume Motorsport\`) y en <${origin}/setups/>—también puedes pedir 1 pack promo de un coche con \`/pack-promo\`.`;
+  return sanitizeBotText(fix);
+}
+
 export function buildCompactSystemPrompt({
   lang = "es",
   persona = DEFAULT_BOT_PERSONA,
@@ -297,9 +363,17 @@ export function buildNaturalFallbackReply({
   const fuel = parseAndComputeNaturalFuel(clean, effLang);
   if (fuel) return applyToneStyle(fuel.content, p.tone, effLang);
 
-  // 2) Quick stint/race debrief
+  // 2) Pre-stint checklist
+  const preStint = buildPreStintBrief(clean, effLang);
+  if (preStint && !isRepeatedReply(preStint, recentReplies)) return applyToneStyle(preStint, p.tone, effLang);
+
+  // 3) Quick setup/handling help
+  const setupHelp = buildQuickSetupHelp(clean, effLang, origin);
+  if (setupHelp && !isRepeatedReply(setupHelp, recentReplies)) return applyToneStyle(setupHelp, p.tone, effLang);
+
+  // 4) Quick stint/race debrief
   const debrief = buildQuickDebrief(clean, effLang);
-  if (debrief) return applyToneStyle(debrief, p.tone, effLang);
+  if (debrief && !isRepeatedReply(debrief, recentReplies)) return applyToneStyle(debrief, p.tone, effLang);
 
   // 3) Specific Chevy / Monza pack question
   if (/\b(chevy|corvette|z06)\b/i.test(low) && /\b(monza|mnz)\b/i.test(low)) {

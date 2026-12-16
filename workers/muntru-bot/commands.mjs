@@ -148,6 +148,23 @@ export const AUTOSORT_COMMANDS = [
     ],
   },
   {
+    name: "pack-promo",
+    description: "Pedir 1 pack promocional de setups de un coche (caduca si no aportas al equipo)",
+    contexts: [0, 1, 2],
+    integration_types: [0, 1],
+    options: [
+      {
+        type: 3, name: "accion", description: "Qué quieres hacer", required: true,
+        choices: [
+          { name: "Pedir 1 pack por coche", value: "pedir" },
+          { name: "Ver mi estado y aportes", value: "estado" },
+          { name: "Renovar / desbloquear por mérito", value: "renovar" },
+        ],
+      },
+      { type: 3, name: "coche", description: "Coche elegido (ej. Chevy Z06 GT3.R, Porsche 911 GT3 R)", required: false },
+    ],
+  },
+  {
     name: "opina",
     description: "Opinión rápida de compañero de equipo sobre setup, ritmo o estrategia",
     contexts: [0, 1, 2],
@@ -205,6 +222,7 @@ export const ESSENTIAL_COMMAND_NAMES = new Set([
   "bop-laps",
   "combustible",
   "estado-bot",
+  "pack-promo",
   "opina",
   "alta",
   "semana",
@@ -485,6 +503,35 @@ export function handleAutosortInteraction(interaction, { stub, env }) {
           ...(isPrivate ? { flags: 64 } : {}),
           allowed_mentions: { parse: [] },
         },
+      },
+    };
+  }
+  if (interaction.type === 2 && d.name === "pack-promo") {
+    const opts = d.options || [];
+    const get = (n) => { const o = opts.find((x) => x.name === n); return o ? o.value : undefined; };
+    const accion = String(get("accion") || "estado").toLowerCase();
+    const coche = String(get("coche") || "").trim();
+    const uid = String(interaction.member?.user?.id || interaction.user?.id || "");
+    if (!uid) return { response: eph("No se pudo identificar tu usuario.") };
+    if (accion === "pedir" && !coche) {
+      return { response: eph("Indica el coche elegido en `coche` (ej. `Chevy Z06 GT3.R` o `Porsche 911 GT3 R`).") };
+    }
+    if (!stub || typeof stub.handlePromoSetupsAction !== "function") {
+      return { response: eph("Servicio de packs promocionales no disponible ahora mismo.") };
+    }
+    return {
+      response: { type: 5, data: { flags: 64 } },
+      after: async () => {
+        const res = await stub.handlePromoSetupsAction({ userId: uid, action: accion, car: coche });
+        const content = res?.message || "Estado actualizado.";
+        const appId = interaction.application_id || env?.DISCORD_APPLICATION_ID;
+        if (appId && interaction.token) {
+          await fetch(`https://discord.com/api/v10/webhooks/${appId}/${interaction.token}/messages/@original`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ content, allowed_mentions: { parse: [] } }),
+          }).catch(() => {});
+        }
       },
     };
   }
