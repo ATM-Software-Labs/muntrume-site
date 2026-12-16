@@ -348,17 +348,54 @@ function formatBrandLabel(brand, iconEntry) {
   return `• **${brand}**`;
 }
 
+/** Brands excluded from IMSA BoP blocks/records (Audi R8 LMS GT3 does not race in IMSA). */
+export const IMSA_EXCLUDED_BRANDS = new Set(["Audi"]);
+
+export function isImsaSeries(series = "") {
+  return /\bimsa\b/i.test(String(series || ""));
+}
+
+const TRACK_LAP_RANGES_MS = [
+  { re: /watkins\s*glen/i, GT3: [98_000, 122_000], GTP: [85_000, 108_000], GT4: [106_000, 132_000] },
+  { re: /monza/i, GT3: [101_000, 124_000], GTP: [88_000, 112_000], GT4: [110_000, 136_000] },
+  { re: /paul\s*ricard/i, GT3: [108_000, 135_000], GTP: [94_000, 118_000], GT4: [116_000, 145_000] },
+  { re: /road\s*america/i, GT3: [118_000, 146_000], GTP: [104_000, 130_000], GT4: [128_000, 158_000] },
+  { re: /spa/i, GT3: [130_000, 162_000], GTP: [115_000, 145_000], GT4: [142_000, 175_000] },
+  { re: /le\s*mans|sarthe/i, GT3: [228_000, 268_000], GTP: [195_000, 235_000], GT4: [242_000, 290_000] },
+  { re: /sebring/i, GT3: [115_000, 144_000], GTP: [100_000, 128_000], GT4: [124_000, 154_000] },
+  { re: /daytona/i, GT3: [100_000, 124_000], GTP: [88_000, 112_000], GT4: [108_000, 134_000] },
+  { re: /imola|enzo/i, GT3: [97_000, 120_000], GTP: [85_000, 108_000], GT4: [106_000, 132_000] },
+  { re: /suzuka/i, GT3: [115_000, 144_000], GTP: [100_000, 126_000], GT4: [124_000, 155_000] },
+];
+
+/** Rejects impossible/out-of-range laps for known road circuits (e.g. 1:05.541 at Watkins Glen GT3). */
+export function isRealisticBopLapMs(trackName = "", category = "GT3", lapMs = 0) {
+  const ms = Number(lapMs || 0);
+  if (!Number.isFinite(ms) || ms < 55_000 || ms > 720_000) return false;
+  const cat = CATEGORY_BRANDS_AZ[category] ? category : "GT3";
+  const t = String(trackName || "");
+  for (const r of TRACK_LAP_RANGES_MS) {
+    if (r.re.test(t) && Array.isArray(r[cat])) {
+      return ms >= r[cat][0] && ms <= r[cat][1];
+    }
+  }
+  return true;
+}
+
 /**
  * Builds A -> Z BoP table rows for a specific circuit & category from parsed real laps within the active week window.
- * Strictly omits all driver names, tags, or mentions.
+ * Strictly omits all driver names, tags, or mentions, excludes Audi from IMSA, and rejects impossible lap times.
  */
-export function buildTrackBopTable(trackName, parsedLaps = [], brandIcons = {}, weekWindow = null, category = "GT3") {
+export function buildTrackBopTable(trackName, parsedLaps = [], brandIcons = {}, weekWindow = null, category = "GT3", { series = "" } = {}) {
   const catKey = CATEGORY_BRANDS_AZ[category] ? category : "GT3";
-  const brandsList = CATEGORY_BRANDS_AZ[catKey];
+  const excludeAudi = isImsaSeries(series);
+  const brandsList = CATEGORY_BRANDS_AZ[catKey].filter((b) => !(excludeAudi && IMSA_EXCLUDED_BRANDS.has(b.brand)));
   const aliases = trackAliases(trackName);
   const matchingLaps = parsedLaps.filter((lap) => {
     if ((lap.category || "GT3") !== catKey) return false;
+    if (excludeAudi && IMSA_EXCLUDED_BRANDS.has(lap.brand)) return false;
     if (!aliases.some((a) => lap.rawLower.includes(a))) return false;
+    if (!isRealisticBopLapMs(trackName, catKey, lap.lapMs)) return false;
     if (weekWindow && Number.isFinite(lap.timestampMs)) {
       if (lap.timestampMs < weekWindow.minMs || lap.timestampMs >= weekWindow.maxMs) return false;
     }
@@ -524,7 +561,7 @@ export function buildBopLapsPayload({
       sections.push({
         sectionTitle,
         color,
-        table: buildTrackBopTable(trk, parsedLaps, brandIcons, weekWindow, catKey),
+        table: buildTrackBopTable(trk, parsedLaps, brandIcons, weekWindow, catKey, { series: sectionTitle }),
       });
     }
   };

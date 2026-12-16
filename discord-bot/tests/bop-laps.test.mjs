@@ -6,6 +6,8 @@ import { fileURLToPath } from "node:url";
 import { extractWeeklyBriefingData } from "../../workers/muntru-bot/weekly-briefing.mjs";
 import {
   GT3_BRANDS_AZ,
+  IMSA_EXCLUDED_BRANDS,
+  isRealisticBopLapMs,
   parseLapTimeMs,
   formatLapTimeMs,
   parseLapsFromMessages,
@@ -288,4 +290,52 @@ test("bop-laps: enforces max 1/day automatic post ONLY on new weekly records & e
   const imsaEmbed = w01Split.payload.embeds.find((e) => e.title.startsWith("IMSA"));
   assert.match(gtSprintEmbed.fields[0].value, /Acura.*1:46\.023/);
   assert.doesNotMatch(JSON.stringify(imsaEmbed.fields), /1:46\.023/);
+});
+
+test("bop-laps: excludes Audi from IMSA blocks/records and rejects impossible lap times like 1:05.541 at Watkins Glen GT3", () => {
+  assert.equal(IMSA_EXCLUDED_BRANDS.has("Audi"), true);
+  assert.equal(isRealisticBopLapMs("Watkins Glen International", "GT3", 65_541), false);
+  assert.equal(isRealisticBopLapMs("Watkins Glen International", "GT3", 104_200), true);
+
+  const sample = parseLapsFromMessages([
+    {
+      id: "imsa_audi",
+      timestamp: "2026-12-16T18:00:00Z",
+      content: "Watkins Glen International · Audi R8 LMS EVO II GT3 · New: 1:43.900",
+    },
+    {
+      id: "imsa_impossible",
+      timestamp: "2026-12-16T18:05:00Z",
+      content: "Watkins Glen International · Ferrari 296 GT3 · New: 1:05.541",
+    },
+    {
+      id: "imsa_valid_porsche",
+      timestamp: "2026-12-16T18:10:00Z",
+      content: "Watkins Glen International · Porsche 911 GT3 R (992) · New: 1:44.210",
+    },
+  ]);
+
+  const imsaPayload = buildBopLapsPayload({
+    weeklyData,
+    parsedLaps: sample,
+    weekNum: 1,
+    series: "IMSA",
+    trackFilter: "Watkins Glen International",
+  });
+  const imsaJson = JSON.stringify(imsaPayload.payload.embeds);
+  assert.doesNotMatch(imsaJson, /\bAudi\b/i, "Audi must never appear in IMSA BoP blocks");
+  assert.doesNotMatch(imsaJson, /1:05\.541/, "Impossible 1:05.541 GT3 lap at Watkins Glen must be rejected");
+  assert.match(imsaJson, /Porsche.*1:44\.210/);
+  assert.equal(imsaPayload.payload.embeds[0].color, 0x0057B8);
+
+  // GT Sprint still keeps Audi in its 11-brand A-Z list
+  const gtPayload = buildBopLapsPayload({
+    weeklyData,
+    parsedLaps: sample,
+    weekNum: 1,
+    series: "GT Sprint",
+    trackFilter: "Watkins Glen International",
+  });
+  assert.match(JSON.stringify(gtPayload.payload.embeds), /\bAudi\b/i);
+  assert.equal(gtPayload.payload.embeds[0].color, 0xE1251B);
 });

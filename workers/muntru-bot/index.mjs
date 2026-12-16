@@ -31,7 +31,7 @@ import raceForumFeed from "virtual:race-forum-feed";
 import { handleSelfRoleInteraction, guardSelfRoleWrite } from "./self-roles.mjs";
 import { handleCondicionesInteraction } from "./event-conditions.mjs";
 import eventConditionsData from "virtual:event-conditions-data";
-import { handleBopLapsInteraction, handleBopLapsAutocomplete } from "./bop-laps.mjs";
+import { handleBopLapsInteraction, handleBopLapsAutocomplete, isRealisticBopLapMs, IMSA_EXCLUDED_BRANDS } from "./bop-laps.mjs";
 import { processIracingProtest, verifyProtestWebhookAuth } from "./iracing-protest.mjs";
 import { handleIncomingBotEmail } from "./bot-email.mjs";
 import { publishLiveryToDesigns } from "./liveries-sync.mjs";
@@ -194,6 +194,9 @@ export default {
         }
         const track = extractTrack(l);
         if (nonBopLayoutRe.test(track)) continue;
+        if (!isRealisticBopLapMs(track, cat, l.lapMs)) continue;
+        const isImsaLap = cat === "GTP" || /\bimsa\b/i.test(String(l.rawLower || ""));
+        if (isImsaLap && IMSA_EXCLUDED_BRANDS.has(l.brand)) continue;
         laps.push({
           category: cat,
           brand: l.brand,
