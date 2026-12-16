@@ -39,6 +39,7 @@ import {
   pickMilestoneComment,
   pickRaceOutcomeReply,
   pickUnmentionedReply,
+  sendHumanReply,
   buildTeammateOpinion,
   isTeammateOpinionPrompt,
   createQuestionRescueTracker,
@@ -70,7 +71,7 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "51";
+export const CODE_REV = "52";
 
 export class GatewayBot extends DurableObject {
   constructor(ctx, env) {
@@ -309,6 +310,15 @@ export class GatewayBot extends DurableObject {
   /** Admin: audience count only (never sends). */
   async promoCampaignDryRun() { return this.getPromoCampaign().dryRun(); }
   async promoCampaignSummary() { return this.getPromoCampaign().summary(); }
+  async replyWithTyping(channelId, payload, env = null) {
+    const effEnv = env || ((this.conf && this.conf.vars) ? { ...this.env, ...this.conf.vars } : this.env);
+    return sendHumanReply({
+      channelId,
+      payload,
+      env: effEnv,
+      api: (m, r, b) => this.api(m, r, b),
+    });
+  }
   getTeamStore() {
     return this.store;
   }
@@ -1217,12 +1227,12 @@ export class GatewayBot extends DurableObject {
               const ack = lang === "en"
                 ? "Got it—you've been opted out and I won't send you any further outreach messages."
                 : "Entendido, te he dado de baja de cualquier aviso. No volveré a escribirte.";
-              await this.api("POST", "/channels/" + m.d.channel_id + "/messages", {
+              await this.replyWithTyping(m.d.channel_id, {
                 content: ack,
                 flags: 4,
                 message_reference: m.d.id ? { message_id: m.d.id } : undefined,
                 allowed_mentions: { parse: [] },
-              });
+              }, env);
               break;
             }
             if (inGeneral && !canReplyToGeneralMention(this.lastGeneralMentionReplyMs, Date.now(), Number(env.GENERAL_MENTION_COOLDOWN_MS || 120000))) {
@@ -1231,11 +1241,11 @@ export class GatewayBot extends DurableObject {
             if (isMention && isTeammateOpinionPrompt(m.d.content)) {
               const opinion = sanitizeBotText(buildTeammateOpinion(m.d.content, { origin: env.PUBLIC_SITE_ORIGIN || "https://muntru.me", channelKey: String(m.d.channel_id || "") }));
               if (inGeneral) this.lastGeneralMentionReplyMs = Date.now();
-              await this.api("POST", "/channels/" + m.d.channel_id + "/messages", {
+              await this.replyWithTyping(m.d.channel_id, {
                 content: opinion,
                 message_reference: m.d.id ? { message_id: m.d.id } : undefined,
                 allowed_mentions: { parse: [] },
-              });
+              }, env);
               break;
             }
             if (env.PROMO_ENABLED !== "0" && (await this.maybePromoReply(m.d, { env, isDm, viaMention: true }))) break;
@@ -1245,7 +1255,7 @@ export class GatewayBot extends DurableObject {
                 reply.content = sanitizeBotText(reply.content);
               }
               if (inGeneral) this.lastGeneralMentionReplyMs = Date.now();
-              await this.api("POST", "/channels/" + m.d.channel_id + "/messages", reply);
+              await this.replyWithTyping(m.d.channel_id, reply, env);
               break;
             }
           }
@@ -1283,12 +1293,12 @@ export class GatewayBot extends DurableObject {
             if (raceOutcome && m.d.id) {
               this.lastRaceOutcomeByChannel.set(chId, nowMs);
               repliedInChannel = true;
-              this.api("POST", `/channels/${chId}/messages`, {
+              this.replyWithTyping(chId, {
                 content: raceOutcome.content,
                 flags: 4,
                 message_reference: { message_id: m.d.id },
                 allowed_mentions: { parse: [] },
-              }).catch(() => {});
+              }, env).catch(() => {});
             }
             const milestone = !isMention && !repliedInChannel ? pickMilestoneComment({
               content: m.d.content,
@@ -1304,12 +1314,12 @@ export class GatewayBot extends DurableObject {
             if (milestone && m.d.id) {
               this.lastMilestoneByChannel.set(chId, nowMs);
               repliedInChannel = true;
-              this.api("POST", `/channels/${chId}/messages`, {
+              this.replyWithTyping(chId, {
                 content: milestone.content,
                 flags: 4,
                 message_reference: { message_id: m.d.id },
                 allowed_mentions: { parse: [] },
-              }).catch(() => {});
+              }, env).catch(() => {});
             }
             // Natural reply without @mention in allowed channels (anti-loop, per-channel & per-user cooldown, never #general)
             const authorUid = String(m.d.author?.id || "");
@@ -1331,12 +1341,12 @@ export class GatewayBot extends DurableObject {
             if (unmentioned && m.d.id) {
               this.lastUnmentionedByChannel.set(chId, nowMs);
               if (authorUid) this.lastUnmentionedByUser.set(authorUid, nowMs);
-              this.api("POST", `/channels/${chId}/messages`, {
+              this.replyWithTyping(chId, {
                 content: unmentioned.content,
                 flags: 4,
                 message_reference: { message_id: m.d.id },
                 allowed_mentions: { parse: [] },
-              }).catch(() => {});
+              }, env).catch(() => {});
             }
             this.questionRescue.onMessage(m.d, { env, nowMs, selfId });
             if (env.TEAM_ROLES_ENABLED !== "0" && !isBotAuthor && !inGeneral) {
@@ -1385,12 +1395,12 @@ export class GatewayBot extends DurableObject {
               });
               if (outReply) {
                 this.lastRaceOutcomeByChannel.set(racesChId, Date.now());
-                this.api("POST", `/channels/${racesChId}/messages`, {
+                this.replyWithTyping(racesChId, {
                   content: outReply.content,
                   flags: 4,
                   message_reference: { message_id: m.d.id },
                   allowed_mentions: { parse: [] },
-                }).catch(() => {});
+                }, env).catch(() => {});
               }
             }).catch(() => {});
           }

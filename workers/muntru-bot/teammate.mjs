@@ -638,3 +638,55 @@ export function pickUnmentionedReply({
     content: sanitizeBotText(replyText),
   };
 }
+
+/**
+ * Computes a realistic human typing delay (700 ms – 2200 ms) scaled by reply length with slight natural jitter.
+ * Pure in-memory calculation: 0 D1 reads, 0 DO writes.
+ */
+export function computeHumanTypingDelayMs(text = "", { minMs = 700, maxMs = 2200, rng = Math.random } = {}) {
+  const lo = Math.max(0, Number(minMs) || 700);
+  const hi = Math.max(lo, Number(maxMs) || 2200);
+  const len = String(text || "").trim().length;
+  const base = lo + Math.min(hi - lo, Math.round(len * 10));
+  const jitter = Math.round(((typeof rng === "function" ? rng() : 0.5) * 2 - 1) * 180);
+  return Math.max(lo, Math.min(hi, base + jitter));
+}
+
+/**
+ * Sends Discord's native typing indicator (`POST /channels/{id}/typing`), waits a short human delay
+ * proportional to message length, and then publishes the message.
+ * - Never posts or triggers typing in `#general`.
+ * - Gracefully ignores typing 401/network errors so the reply is still attempted cleanly.
+ * - 0 D1 reads, 0 DO writes.
+ */
+export async function sendHumanReply({
+  channelId = "",
+  payload = {},
+  api,
+  env = {},
+  sleep = (ms) => new Promise((r) => setTimeout(r, ms)),
+  rng = Math.random,
+  minMs = 700,
+  maxMs = 2200,
+} = {}) {
+  const chId = String(channelId || "").trim();
+  if (!chId || isGeneralChannel(chId, env)) {
+    return { ok: false, skipped: true, reason: "blocked_channel", typingSent: false, delayMs: 0 };
+  }
+  if (typeof api !== "function") {
+    return { ok: false, skipped: true, reason: "missing_api", typingSent: false, delayMs: 0 };
+  }
+  let typingSent = false;
+  try {
+    const tRes = await api("POST", `/channels/${chId}/typing`);
+    typingSent = Boolean(tRes?.ok);
+  } catch {
+    typingSent = false;
+  }
+  const delayMs = computeHumanTypingDelayMs(payload?.content || "", { minMs, maxMs, rng });
+  if (delayMs > 0 && typeof sleep === "function") {
+    await sleep(delayMs);
+  }
+  const res = await api("POST", `/channels/${chId}/messages`, payload);
+  return { ok: Boolean(res?.ok), typingSent, delayMs, status: res?.status || 0, res };
+}

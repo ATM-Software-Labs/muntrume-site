@@ -7,6 +7,8 @@ import {
   pickRaceOutcomeReply,
   classifyRaceOutcome,
   pickUnmentionedReply,
+  computeHumanTypingDelayMs,
+  sendHumanReply,
   buildTeammateOpinion,
   isTeammateOpinionPrompt,
   createQuestionRescueTracker,
@@ -303,4 +305,63 @@ test("commands: buildDeduplicatedCommandSets removes duplicates, keeps essential
   assert.ok(names.includes("niveles"));
   assert.ok(!names.includes("comando-obsoleto-extra"));
   assert.deepEqual(globalPayload, [], "global payload stays empty to prevent 2x guild/global duplicates");
+});
+
+test("teammate: human typing indicator + natural length-scaled delay (0 D1, 0 DO writes, #general blocked)", async () => {
+  const shortMs = computeHumanTypingDelayMs("Buenas!", { rng: () => 0.5 });
+  const longMs = computeHumanTypingDelayMs("a".repeat(220), { rng: () => 0.5 });
+  assert.ok(shortMs >= 700 && shortMs <= 2200);
+  assert.ok(longMs >= shortMs && longMs <= 2200);
+
+  const calls = [];
+  const sleeps = [];
+  const fakeApi = async (method, route, body) => {
+    calls.push({ method, route, body });
+    return { ok: true, status: 200, data: { id: "m1" } };
+  };
+  const out = await sendHumanReply({
+    channelId: "1218987338600939590",
+    payload: { content: "Buen ritmo en Monza, guarda goma trasera." },
+    api: fakeApi,
+    env: { GENERAL_CHANNEL_ID: "1188239583478022167" },
+    sleep: async (ms) => { sleeps.push(ms); },
+    rng: () => 0.5,
+  });
+  assert.equal(out.ok, true);
+  assert.equal(out.typingSent, true);
+  assert.equal(calls.length, 2);
+  assert.equal(calls[0].route, "/channels/1218987338600939590/typing");
+  assert.equal(calls[1].route, "/channels/1218987338600939590/messages");
+  assert.equal(sleeps.length, 1);
+  assert.ok(sleeps[0] >= 700 && sleeps[0] <= 2200);
+
+  // Typing 401/error does not break message delivery
+  const errCalls = [];
+  const errOut = await sendHumanReply({
+    channelId: "1374758830977712148",
+    payload: { content: "A por el siguiente stint." },
+    api: async (m, r) => {
+      errCalls.push(r);
+      if (r.endsWith("/typing")) return { ok: false, status: 401 };
+      return { ok: true, status: 200 };
+    },
+    env: { GENERAL_CHANNEL_ID: "1188239583478022167" },
+    sleep: async () => {},
+  });
+  assert.equal(errOut.ok, true);
+  assert.equal(errOut.typingSent, false);
+  assert.deepEqual(errCalls, ["/channels/1374758830977712148/typing", "/channels/1374758830977712148/messages"]);
+
+  // #general is strictly blocked (0 typing, 0 messages)
+  const genCalls = [];
+  const genOut = await sendHumanReply({
+    channelId: "1188239583478022167",
+    payload: { content: "hola" },
+    api: async (_m, r) => { genCalls.push(r); return { ok: true }; },
+    env: { GENERAL_CHANNEL_ID: "1188239583478022167" },
+    sleep: async () => {},
+  });
+  assert.equal(genOut.ok, false);
+  assert.equal(genOut.skipped, true);
+  assert.equal(genCalls.length, 0);
 });
