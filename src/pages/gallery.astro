@@ -26,6 +26,15 @@ interface StaticGalleryItem {
   carName?: string;
   trackSlug?: string;
   sourceUrl?: string;
+  detailOnly?: boolean;
+}
+
+interface StaticCircuitAlbum {
+  slug: string;
+  name: string;
+  cover: string;
+  count: number;
+  sourceUrl?: string;
 }
 
 function normStaticCat(raw: string): string {
@@ -132,12 +141,15 @@ interface RawTrackItem {
   gallery?: string[];
 }
 const rawTracks = (Array.isArray(iracingTracksData) ? iracingTracksData : []) as RawTrackItem[];
+const staticCircuitAlbumsMap = new Map<string, StaticCircuitAlbum>();
 for (const t of rawTracks) {
   if (!t.slug || !t.name) continue;
   const tSlug = t.slug.toLowerCase();
+  const trackShots: string[] = [];
   const hero = String(t.img || t.thumb || '').trim();
   if (hero && !seenImgs.has(hero)) {
     seenImgs.add(hero);
+    trackShots.push(hero);
     staticCircuitItems.push({
       id: `track-${tSlug}-hero`,
       category: 'circuits',
@@ -156,6 +168,7 @@ for (const t of rawTracks) {
     const shotUrl = String(shots[i] || '').trim();
     if (!shotUrl || seenImgs.has(shotUrl)) continue;
     seenImgs.add(shotUrl);
+    trackShots.push(shotUrl);
     staticCircuitItems.push({
       id: `track-${tSlug}-${i + 1}`,
       category: 'circuits',
@@ -169,10 +182,25 @@ for (const t of rawTracks) {
       sourceUrl: t.url || '',
     });
   }
+  const coverImg = hero || trackShots[0] || String(t.thumb || '').trim();
+  if (coverImg && trackShots.length > 0 && !staticCircuitAlbumsMap.has(tSlug)) {
+    staticCircuitAlbumsMap.set(tSlug, {
+      slug: tSlug,
+      name: t.name,
+      cover: coverImg,
+      count: trackShots.length,
+      sourceUrl: t.url || '',
+    });
+  }
 }
 
+const staticCircuitAlbums: StaticCircuitAlbum[] = Array.from(staticCircuitAlbumsMap.values()).sort((a, b) =>
+  a.name.localeCompare(b.name, 'es'),
+);
+
+const staticMainCarItems = staticGalleryItems.filter((item) => !item.detailOnly);
 const staticCategoryCounts: Record<string, number> = {};
-for (const item of staticGalleryItems) {
+for (const item of staticMainCarItems) {
   staticCategoryCounts[item.category] = (staticCategoryCounts[item.category] || 0) + 1;
 }
 const staticFilterCats = [
@@ -187,7 +215,8 @@ const staticFilterCats = [
 const serializedStaticGallery = JSON.stringify(staticGalleryItems);
 const serializedCommunityGallery = JSON.stringify(communityManifest.photos);
 const serializedCircuitGallery = JSON.stringify(staticCircuitItems);
-const circuitCount = new Set(staticCircuitItems.map((i) => i.trackSlug || i.circuit)).size;
+const serializedCircuitAlbums = JSON.stringify(staticCircuitAlbums);
+const circuitCount = staticCircuitAlbums.length;
 
 const gallerySchema = {
   '@context': 'https://schema.org',
@@ -245,7 +274,7 @@ const gallerySchema = {
             data-filter="all"
             class="galeria-filter-btn px-3.5 py-1.5 rounded-full text-xs font-mono font-bold transition cursor-pointer bg-[var(--r-accent)] text-[var(--r-accent-ink)] border border-[var(--r-accent)]"
           >
-            <span data-i18n="gal.filter.all">Todas</span> ({staticGalleryItems.length})
+            <span data-i18n="gal.filter.all">Todas</span> ({staticMainCarItems.length})
           </button>
           {staticFilterCats.map((cat) => (
             <button
@@ -268,15 +297,21 @@ const gallerySchema = {
 
     <nav class="gl-view-tabs" aria-label="Vista de la galería">
       <a href="/gallery/" id="glViewCars" class="gl-view-tab" aria-current="page">
-        <span>Coches</span><span class="gl-view-count">{staticGalleryItems.length}</span>
+        <span>Coches</span><span class="gl-view-count tabular-nums">{staticMainCarItems.length}</span>
       </a>
       <a href="/gallery/?view=circuits" id="glViewCircuits" class="gl-view-tab">
-        <span>Circuitos</span><span class="gl-view-count">{circuitCount}</span>
+        <span>Circuitos</span><span class="gl-view-count tabular-nums">{circuitCount}</span>
       </a>
     </nav>
 
+    <div
+      id="glCircuitDetailBar"
+      hidden
+      class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--r-line)] bg-[var(--r-surface)] px-4 py-3"
+    ></div>
+
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="galeriaGrid">
-      {staticGalleryItems.slice(0, 24).map((item) => (
+      {staticMainCarItems.slice(0, 24).map((item) => (
         <article
           class="galeria-card group rounded-2xl border border-[var(--r-line)] bg-[var(--r-surface)] overflow-hidden flex flex-col hover:border-[var(--r-accent)] transition-colors"
           data-category={item.category}
@@ -326,6 +361,7 @@ const gallerySchema = {
     <script type="application/json" id="carGroupNameTable" set:html={JSON.stringify(carNameTable())} />
     <script type="application/json" id="communityGalleryData" set:html={serializedCommunityGallery} />
     <script type="application/json" id="staticCircuitData" set:html={serializedCircuitGallery} />
+    <script type="application/json" id="staticCircuitAlbumsData" set:html={serializedCircuitAlbums} />
     <div class="mt-6 flex justify-center">
       <button data-i18n="gal.loadMore" type="button" id="glLoadMoreBtn" hidden class="px-5 py-2.5 rounded-xl border border-[var(--r-line)] bg-[var(--r-surface)] hover:border-[var(--r-accent)] text-xs font-mono font-bold text-[var(--r-text)] transition cursor-pointer">
         Cargar más capturas ↓
@@ -487,9 +523,10 @@ const gallerySchema = {
 </Layout>
 
 <script>
-  // Vista: coches (por defecto) o circuitos (?view=circuits o ?track= sin ?car=)
+  // Vista: coches (por defecto) o circuitos (?view=circuits, ?circuit=<slug> o ?track=<slug> sin ?car=)
   const viewQs = new URLSearchParams(window.location.search);
-  const viewCircuits = viewQs.get('view') === 'circuits' || (Boolean(viewQs.get('track')) && !viewQs.get('car'));
+  const initCircuit = (viewQs.get('circuit') || viewQs.get('track') || '').trim();
+  const viewCircuits = viewQs.get('view') === 'circuits' || (Boolean(initCircuit) && !viewQs.get('car'));
   if (viewCircuits) {
     document.getElementById('glViewCars')?.removeAttribute('aria-current');
     document.getElementById('glViewCircuits')?.setAttribute('aria-current', 'page');
@@ -734,6 +771,7 @@ const gallerySchema = {
   });
 
   const SLUG_GROUPS: string[][] = [
+    ['lamborghini-temerario-gt3', 'lamborghinitemerariogt3'],
     ['chevrolet-corvette-z06-gt3-r', 'chevrolet-corvette-z06-gt3r', 'chevyvettez06rgt3'],
     ['super-formula-sf23', 'super-formula-sf23-toyota'],
     ['porsche-911-cup-992-1', 'porsche-911-gt3-cup', 'porsche-911-gt3-cup-992', 'porsche992cup'],
@@ -741,6 +779,29 @@ const gallerySchema = {
     ['dirt-micro-sprint', 'dirt-outlaw-micro-sprint-winged'],
     ['dirt-micro-sprint-non-winged', 'dirt-outlaw-micro-sprint-non-winged'],
   ];
+
+  const TEMERARIO_HERO_IMG = '/assets/gallery/cars/lamborghinitemerariogt3.webp';
+  const sanitizeTemerarioPhoto = (p: any) => {
+    if (!p) return p;
+    const slug = String(p.carSlug || '').toLowerCase();
+    const title = String(p.title || '').toLowerCase();
+    const car = String(p.car || '').toLowerCase();
+    const isTemerario =
+      slug === 'lamborghini-temerario-gt3' ||
+      slug === 'lamborghinitemerariogt3' ||
+      title.includes('temerario') ||
+      car.includes('temerario');
+    if (!isTemerario) return p;
+    const img = String(p.imageUrl || '').trim();
+    const isHuracanOrWrongHero =
+      !img ||
+      /hurac[aá]n|lamborghinievogt3|carid_132|carid_173/i.test(img) ||
+      (!/carid_220\/shot_ss_/i.test(img) && !/lamborghinitemerariogt3/i.test(img) && /the lamborghini temerario gt3/i.test(title));
+    if (isHuracanOrWrongHero) {
+      return { ...p, imageUrl: TEMERARIO_HERO_IMG };
+    }
+    return p;
+  };
 
   const fetchGalleryPage = async (sort = 'popular') => {
     const altsRaw = new URLSearchParams(window.location.search).get('alts') || '';
@@ -758,7 +819,7 @@ const gallerySchema = {
     const primary = await fetch(`https://api.muntru.me/api/gallery?status=published&sort=${encodeURIComponent(sort)}&limit=200&offset=0${carParam}`)
       .then((r) => (r.ok ? r.json() : null));
     if (!primary || !Array.isArray(primary.photos)) return primary;
-    primary.photos = primary.photos.filter((p: any) => !isCircuitOnlyPhoto(p));
+    primary.photos = primary.photos.filter((p: any) => !isCircuitOnlyPhoto(p)).map(sanitizeTemerarioPhoto);
     if (!initCar) {
       // Exclude residual 1-photo promotional studio renders from the main gallery grid
       const countsBySlug = new Map<string, number>();
@@ -785,10 +846,11 @@ const gallerySchema = {
       if (!ex || !Array.isArray(ex.photos)) continue;
       for (const p of ex.photos) {
         if (isCircuitOnlyPhoto(p)) continue;
-        const k = p.imageUrl || p.id;
+        const cleanP = sanitizeTemerarioPhoto(p);
+        const k = cleanP.imageUrl || cleanP.id;
         if (!seen.has(k)) {
           seen.add(k);
-          primary.photos.push(p);
+          primary.photos.push(cleanP);
         }
       }
     }
@@ -822,7 +884,7 @@ const gallerySchema = {
         try {
           const carParam = initCar ? `&car=${encodeURIComponent(initCar)}` : '';
           const more = await fetch(`https://api.muntru.me/api/gallery?status=published&sort=${encodeURIComponent(currentSort)}&limit=200&offset=${nextOffset}${carParam}`).then((r) => (r.ok ? r.json() : null));
-          if (more && Array.isArray(more.photos)) more.photos = more.photos.filter((p: any) => !isCircuitOnlyPhoto(p));
+          if (more && Array.isArray(more.photos)) more.photos = more.photos.filter((p: any) => !isCircuitOnlyPhoto(p)).map(sanitizeTemerarioPhoto);
           if (more && Array.isArray(more.photos) && more.photos.length > 0) {
             const startIdx = cards.length;
             appendRemotePhotos(more.photos);
@@ -952,14 +1014,34 @@ const gallerySchema = {
 
   // Static Historical iRacing Archive hydration & pagination (0 D1 reads)
   let staticCatalog: any[] = [];
+  let staticCircuitAlbumsList: any[] = [];
   try {
     const rawEl = document.getElementById(viewCircuits ? 'staticCircuitData' : 'staticGalleryData');
     if (rawEl && rawEl.textContent) staticCatalog = JSON.parse(rawEl.textContent);
+    if (viewCircuits) {
+      const albumsEl = document.getElementById('staticCircuitAlbumsData');
+      if (albumsEl && albumsEl.textContent) staticCircuitAlbumsList = JSON.parse(albumsEl.textContent);
+    }
   } catch {}
-  let staticShown = 24;
+  let staticShown = viewCircuits && !initCircuit ? 36 : 24;
 
   const escHtml = (s: string) =>
     String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] || c));
+
+  const renderCircuitAlbumCard = (album: any) => {
+    const countLabel = album.count === 1 ? '1 foto' : `${album.count} fotos`;
+    return `
+    <a href="/gallery/?circuit=${encodeURIComponent(album.slug)}" class="gl-car-card">
+      <span class="gl-car-cover">
+        <img src="${escHtml(album.cover)}" alt="${escHtml(album.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+          onerror="if(!this.dataset.proxied&&this.src&&this.src.startsWith('http')){this.dataset.proxied='1';this.src='https://api.muntru.me/api/media/proxy?url='+encodeURIComponent(this.getAttribute('src')||'');}" />
+      </span>
+      <span class="gl-car-meta">
+        <span class="gl-car-name">${escHtml(album.name)}</span>
+        <span class="gl-car-count tabular-nums">${escHtml(countLabel)}</span>
+      </span>
+    </a>`;
+  };
 
   const renderStaticCard = (item: any) => `
     <article data-car-name="${escHtml(item.carName || "")}" class="galeria-card group rounded-2xl border border-[var(--r-line)] bg-[var(--r-surface)] overflow-hidden flex flex-col hover:border-[var(--r-accent)] transition-colors" data-category="${escHtml(item.category)}">
@@ -1303,28 +1385,77 @@ const gallerySchema = {
   const renderStaticCatalog = (resetPage = false) => {
     const grid = document.getElementById('galeriaGrid');
     const lm = document.getElementById('glLoadMoreBtn') as HTMLButtonElement | null;
+    const circuitBar = document.getElementById('glCircuitDetailBar');
     if (!grid) return;
     if (!viewCircuits && staticCatalog.length && !staticCatalog.some((it) => it.__community)) {
       const extra = communityAsStatic().map((it: any) => ({ ...it, __community: true }));
       staticCatalog = staticCatalog.concat(extra);
     }
-    if (!staticCatalog.length) return;
-    if (resetPage) staticShown = 24;
     const qs = new URLSearchParams(window.location.search);
     const normSlug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const compactSlug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
     const qCar = normSlug(qs.get('car') || '');
-    const qTrack = normSlug(qs.get('track') || '');
+    const qCarCompact = compactSlug(qs.get('car') || '');
+    const qTrack = normSlug(qs.get('circuit') || qs.get('track') || '');
+    const qTrackCompact = compactSlug(qs.get('circuit') || qs.get('track') || '');
+
+    // Grouped Circuits index (/gallery/?view=circuits without ?circuit= / ?track=)
+    if (viewCircuits && !qTrack && staticCircuitAlbumsList.length > 0) {
+      if (resetPage) staticShown = 36;
+      if (circuitBar) circuitBar.hidden = true;
+      grid.className = 'gl-car-index-grid';
+      const slice = staticCircuitAlbumsList.slice(0, staticShown);
+      grid.innerHTML = slice.map(renderCircuitAlbumCard).join('');
+      cards.length = 0;
+      if (lm) {
+        lm.textContent = 'Cargar más circuitos ↓';
+        lm.hidden = staticCircuitAlbumsList.length <= staticShown;
+        lm.onclick = () => {
+          staticShown += 36;
+          renderStaticCatalog(false);
+        };
+      }
+      return;
+    }
+
+    grid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4';
+    if (!staticCatalog.length) return;
+    if (resetPage) staticShown = 24;
+
     const filtered = staticCatalog.filter((it) => {
       if (qCar && viewCircuits) {
         const s = normSlug(it.carSlug || '');
-        return Boolean(s) && (s === qCar || s.includes(qCar) || qCar.includes(s));
+        const sc = compactSlug(it.carSlug || '');
+        return Boolean(s) && (s === qCar || sc === qCarCompact || s.includes(qCar) || qCar.includes(s) || sc.includes(qCarCompact) || qCarCompact.includes(sc));
       }
       if (qTrack) {
         const s = normSlug(it.trackSlug || '');
-        return Boolean(s) && (s === qTrack || s.includes(qTrack) || qTrack.includes(s));
+        const sc = compactSlug(it.trackSlug || '');
+        return Boolean(s) && (s === qTrack || sc === qTrackCompact || s.includes(qTrack) || qTrack.includes(s));
       }
+      if (it.detailOnly) return false;
       return activeFilter === 'all' || it.category === activeFilter;
     });
+
+    if (circuitBar) {
+      if (viewCircuits && qTrack) {
+        const albumInfo = staticCircuitAlbumsList.find(
+          (a) => normSlug(a.slug) === qTrack || compactSlug(a.slug) === qTrackCompact,
+        );
+        const trackTitle = albumInfo?.name || filtered[0]?.circuit || qTrack;
+        const countText = filtered.length === 1 ? '1 foto' : `${filtered.length} fotos`;
+        circuitBar.className = 'gl-carbar';
+        circuitBar.innerHTML = `
+          <a class="gl-back" href="/gallery/?view=circuits">&larr; Todos los circuitos</a>
+          <h2 class="gl-carbar-title">${escHtml(trackTitle)}</h2>
+          <span class="gl-car-count tabular-nums">${escHtml(countText)}</span>
+        `;
+        circuitBar.hidden = false;
+      } else {
+        circuitBar.hidden = true;
+      }
+    }
+
     filterBtns.forEach((b) => {
       const on = (b.dataset.filter || 'all') === activeFilter;
       b.className = on
@@ -1332,7 +1463,9 @@ const gallerySchema = {
         : 'galeria-filter-btn px-3.5 py-1.5 rounded-full text-xs font-mono font-semibold transition cursor-pointer bg-[var(--r-surface)] text-[var(--r-muted)] border border-[var(--r-line)] hover:border-[var(--r-accent)]';
     });
     const slice = viewCircuits ? filtered.slice(0, staticShown) : filtered;
-    grid.innerHTML = slice.map(renderStaticCard).join('');
+    grid.innerHTML = slice.length
+      ? slice.map(renderStaticCard).join('')
+      : `<div class="col-span-full rounded-2xl border border-dashed border-[var(--r-line)] p-10 text-center text-sm font-mono text-[var(--r-muted)]">No hay capturas disponibles para esta selección.</div>`;
     if (!viewCircuits) groupGalleryByCar();
     cards.length = 0;
     cards.push(...Array.from(grid.querySelectorAll<HTMLElement>('.galeria-card')));
@@ -1345,6 +1478,7 @@ const gallerySchema = {
       });
     });
     if (lm) {
+      lm.textContent = 'Cargar más capturas ↓';
       lm.hidden = viewCircuits ? filtered.length <= staticShown : true;
       lm.onclick = () => {
         staticShown += 24;
