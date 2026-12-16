@@ -11,6 +11,7 @@ mod live_capture;
 mod privacy;
 mod settings;
 mod state;
+mod sync_types;
 mod syncer;
 
 use std::fs;
@@ -149,6 +150,8 @@ pub fn run() {
             logout,
             sync_now,
             save_settings,
+            set_sync_choice,
+            download_quota,
             pick_folder,
             detect_folder,
             detect_iracing_paths,
@@ -545,6 +548,18 @@ async fn sync_now(app: AppHandle) -> Result<syncer::SyncReport, String> {
     }
     let _ = app.emit("mmt-refresh", ());
     Ok(report)
+}
+
+#[tauri::command]
+fn set_sync_choice(scope: String, safe: bool, wet: bool, endurance: bool) -> Result<settings::Settings, String> {
+    settings::set_sync_choice(&scope, safe, wet, endurance)
+}
+
+#[tauri::command]
+async fn download_quota(app: AppHandle) -> Result<api::DailyQuota, String> {
+    let state = app.state::<AppState>();
+    let token = state.token()?;
+    state.api.quota(&token).await.map_err(|err| err.to_string())
 }
 
 #[tauri::command]
