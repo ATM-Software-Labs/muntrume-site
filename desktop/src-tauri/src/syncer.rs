@@ -16,6 +16,7 @@ use mmt_sync_core::{
 use crate::api::{ApiError, ManifestFetch};
 use crate::state::AppState;
 use crate::settings;
+use crate::sync_types;
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -30,6 +31,12 @@ pub struct SyncReport {
     pub errors: Vec<String>,
     pub message: String,
     pub at: String,
+    /// Setups que no se descargan por el filtro de tipos (siguen en el manifiesto; no se borran).
+    #[serde(default)]
+    pub skipped_by_type: u32,
+    /// Tipos elegidos enviados al API en las descargas.
+    #[serde(default)]
+    pub types: String,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -113,6 +120,8 @@ pub async fn synchronize(app: &AppHandle) -> Result<SyncReport, String> {
             errors: Vec::new(),
             message: "Ya hay una sincronización en curso.".into(),
             at: index.and_then(|i| i.last_sync_rfc3339).unwrap_or_default(),
+            skipped_by_type: 0,
+            types: String::new(),
         });
     }
     let _guard = SyncGuard(app.clone());
@@ -160,6 +169,12 @@ async fn run(app: &AppHandle) -> Result<SyncReport, String> {
     let mut deleted = 0u32;
     let mut kept_retired = 0u32;
     let mut pending_downloads = Vec::new();
+    // Filtro por tipos: solo decide qué se descarga. El manifiesto es siempre el completo,
+    // así que un setup excluido sigue en el manifiesto y nunca se trata como retirado ni se borra.
+    let manifest_by_id: HashMap<String, &mmt_sync_core::RemoteSetup> =
+        index.manifest.iter().map(|setup| (setup.id.clone(), setup)).collect();
+    let types = sync_types::types_query(&settings);
+    let mut skipped_by_type = 0u32;
 
     for action in &plan.actions {
         match action {
@@ -167,6 +182,12 @@ async fn run(app: &AppHandle) -> Result<SyncReport, String> {
             Action::KeepRetired { .. } => kept_retired += 1,
             Action::Skipped { .. } => kept_retired += 1,
             Action::Download(item) => {
+                if let Some(setup) = manifest_by_id.get(&item.id) {
+                    if !sync_types::wanted(setup, &settings) {
+                        skipped_by_type += 1;
+                        continue;
+                    }
+                }
                 let track = manifest_tracks.get(&item.id).map(String::as_str).unwrap_or("");
                 let filename = item.relative.rsplit('/').next().unwrap_or(item.relative.as_str());
                 if item.relative.to_ascii_lowercase().contains("fixed") {
@@ -205,8 +226,9 @@ async fn run(app: &AppHandle) -> Result<SyncReport, String> {
             let state = &state;
             let token = &token;
             let root = &root;
+            let types = &types;
             async move {
-                let res = fetch_one(state, token, root, &item).await;
+                let res = fetch_one(state, token, root, &item, &types).await;
                 (item, res)
             }
         })
@@ -284,6 +306,8 @@ async fn run(app: &AppHandle) -> Result<SyncReport, String> {
         errors,
         message,
         at,
+        skipped_by_type,
+        types: types.clone(),
     };
 
     // Push telemetry, race history, streaks, and setup sync snapshot to D1 Cloud for mobile PWA companion
@@ -368,6 +392,7 @@ async fn fetch_one(
     token: &str,
     root: &Path,
     item: &mmt_sync_core::Download,
+    types: &str,
 ) -> Result<LocalSetup, String> {
     let dest = prepare_mmt_destination(root, &item.relative).map_err(|err| err.to_string())?;
 
@@ -409,7 +434,7 @@ async fn fetch_one(
     let bytes = match local_bytes {
         Some(b) => b,
         None => {
-            let bytes = state.api.download(token, &item.id).await.map_err(explain)?;
+            let bytes = state.api.download_typed(token, &item.id, Some(types)).await.map_err(explain)?;
             if bytes.len() as u64 != item.size {
                 return Err("el tamaño no coincide con el manifiesto".into());
             }

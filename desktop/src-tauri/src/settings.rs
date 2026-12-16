@@ -26,6 +26,22 @@ pub struct Settings {
     pub checklist: Vec<CheckItem>,
     #[serde(default)]
     pub videos_dir: String,
+    /// "all" = todos los setups (≈8 por circuito); "qr" = solo Q y R (probar BoP).
+    #[serde(default = "default_sync_scope")]
+    pub sync_scope: String,
+    #[serde(default)]
+    pub sync_safe: bool,
+    #[serde(default)]
+    pub sync_wet: bool,
+    #[serde(default)]
+    pub sync_endurance: bool,
+    /// El usuario ya eligió en el selector (primera sincronización o ajustes).
+    #[serde(default)]
+    pub sync_choice_made: bool,
+}
+
+fn default_sync_scope() -> String {
+    "all".into()
 }
 
 fn default_modules() -> Modules {
@@ -97,6 +113,11 @@ impl Default for Settings {
             modules: Modules::default(),
             checklist: CheckItem::defaults(),
             videos_dir: String::new(),
+            sync_scope: default_sync_scope(),
+            sync_safe: false,
+            sync_wet: false,
+            sync_endurance: false,
+            sync_choice_made: false,
         }
     }
 }
@@ -170,6 +191,18 @@ pub fn set_setups_dir(dir: &Path, must_exist: bool) -> Result<Settings, String> 
     }
     let mut settings = load()?;
     settings.setups_dir = dir.to_string_lossy().into_owned();
+    save(&settings)?;
+    Ok(settings)
+}
+
+/// Guarda la elección del selector de sincronización. No toca ningún .sto.
+pub fn set_sync_choice(scope: &str, safe: bool, wet: bool, endurance: bool) -> Result<Settings, String> {
+    let mut settings = load()?;
+    settings.sync_scope = if scope == "qr" { "qr".into() } else { "all".into() };
+    settings.sync_safe = safe;
+    settings.sync_wet = wet;
+    settings.sync_endurance = endurance;
+    settings.sync_choice_made = true;
     save(&settings)?;
     Ok(settings)
 }

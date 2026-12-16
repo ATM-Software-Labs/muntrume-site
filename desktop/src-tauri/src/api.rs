@@ -194,11 +194,20 @@ impl Api {
     }
 
     pub async fn download(&self, token: &str, id: &str) -> Result<Vec<u8>, ApiError> {
+        self.download_typed(token, id, None).await
+    }
+
+    /// Descarga indicando los tipos elegidos (types=...), solo como dato del filtro de descargas.
+    pub async fn download_typed(&self, token: &str, id: &str, types: Option<&str>) -> Result<Vec<u8>, ApiError> {
         if self.mock {
             let bytes = demo_bytes(id);
             return Ok(bytes);
         }
-        let path = format!("/api/desktop/setups/{id}/file");
+        let mut path = format!("/api/desktop/setups/{id}/file");
+        if let Some(types) = types.filter(|t| !t.is_empty() && t.chars().all(|c| c.is_ascii_alphabetic() || c == ',')) {
+            path.push_str("?types=");
+            path.push_str(types);
+        }
         let url = api_url(&path).map_err(|err| ApiError::Message(err.to_string()))?;
         let response = self.authed(self.client.get(url), token)?.send().await.map_err(offline)?;
         if response.status().is_redirection() {
@@ -219,6 +228,30 @@ impl Api {
             }
         }
         read_capped(response).await
+    }
+
+    /// GET /api/desktop/quota: archivos descargados hoy (x/100).
+    pub async fn quota(&self, token: &str) -> Result<DailyQuota, ApiError> {
+        if self.mock {
+            return Ok(DailyQuota { used: 12, limit: 100, remaining: 88, reset_at: String::new() });
+        }
+        let url = api_url("/api/desktop/quota").map_err(|err| ApiError::Message(err.to_string()))?;
+        let response = self.authed(self.client.get(url), token)?.send().await.map_err(offline)?;
+        if response.status().as_u16() == 401 {
+            return Err(ApiError::Unauthorized);
+        }
+        if !response.status().is_success() {
+            return Err(ApiError::Message(message_from(response.status().as_u16(), response).await));
+        }
+        #[derive(serde::Deserialize)]
+        struct Body {
+            daily: DailyQuota,
+        }
+        response
+            .json::<Body>()
+            .await
+            .map(|b| b.daily)
+            .map_err(|_| ApiError::Message("El contador diario no es válido.".into()))
     }
 
     pub async fn upload(&self, token: &str, request: UploadRequest) -> Result<(), ApiError> {
@@ -455,4 +488,20 @@ fn is_html_response(response: &reqwest::Response) -> bool {
         .and_then(|v| v.to_str().ok())
         .map(|ct| ct.to_ascii_lowercase().contains("text/html"))
         .unwrap_or(false)
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct DailyQuota {
+    #[serde(default)]
+    pub used: u32,
+    #[serde(default = "hundred")]
+    pub limit: u32,
+    #[serde(default)]
+    pub remaining: u32,
+    #[serde(default)]
+    pub reset_at: String,
+}
+
+fn hundred() -> u32 {
+    100
 }

@@ -1,3 +1,4 @@
+import "./sync-picker";
 ﻿import { inTauri, isHudOverlayWindow } from "./env";
 import { I18nManager } from "./i18n/i18n-manager";
 import { initCareerModePanel } from "./career-mode";
