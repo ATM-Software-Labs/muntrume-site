@@ -100,6 +100,9 @@ const PICKER_CSS = `
 .mmt-quota[data-full="true"]{border-color:rgba(251,191,36,.5);color:#fbbf24}
 .mmt-pick-link{height:22px;padding:0 8px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:transparent;color:inherit;opacity:.8;font-size:10.5px;cursor:pointer;white-space:nowrap}
 .mmt-pick-link:hover{color:#fff;border-color:rgba(255,255,255,.25)}
+.mmt-sync-meta .mmt-pick-link{color:#e5e7eb;opacity:1;border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.04)}
+.mmt-sync-meta .mmt-pick-link:hover{color:#fff;border-color:rgba(255,255,255,.4)}
+.mmt-pick-link:focus-visible,.mmt-pick-opt:focus-visible,.mmt-pick-chip:focus-visible,.mmt-pick-actions button:focus-visible{outline:2px solid #34d399;outline-offset:2px}
 .mmt-pick-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
 `;
 
