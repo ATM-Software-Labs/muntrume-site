@@ -258,9 +258,10 @@ const gallerySchema = {
           ))}
         </div>
         <select id="glSortSelect" class="h-8 rounded-full border border-[var(--r-line)] bg-[var(--r-surface)] px-3 text-[11px] font-mono text-[var(--r-text)] outline-none cursor-pointer">
-          <option data-i18n="p.1xxtnqq" value="popular">Más Populares (iRacing + Likes)</option>
-          <option data-i18n="p.oq6d6g" value="likes">Más Votadas</option>
-          <option data-i18n="p.xekzs" value="recent">Más Recientes</option>
+          <option value="name">A–Z</option>
+          <option value="new">Nuevos</option>
+          <option value="popular">Populares</option>
+          <option value="series">Series</option>
         </select>
       </div>
     </div>
@@ -319,6 +320,8 @@ const gallerySchema = {
       ))}
     </div>
     <script type="application/json" id="staticGalleryData" set:html={serializedStaticGallery} />
+    <script type="application/json" id="gallerySeriesData" set:html={`[{"id": "bmw-m2-cup-by-vero-motion-2027-season-1", "name": "BMW M2 Cup by Vero Motion", "order": 0, "cars": ["BMW M2 Racing (G87)"]}, {"id": "global-mazda-mx-5-cup-by-fanatec-2027-season-1", "name": "Global Mazda MX-5 Cup by Fanatec", "order": 1, "cars": ["Global Mazda MX-5 Cup"]}, {"id": "bmw-m-power-challenge-2027-season-1", "name": "BMW M Power Challenge", "order": 2, "cars": ["BMW M2 Racing (G87)"]}, {"id": "caterham-academy-challenge-2027-season-1", "name": "Caterham Academy Challenge", "order": 3, "cars": ["Caterham Academy"]}, {"id": "clio-cup-2027-season-1", "name": "Clio Cup", "order": 4, "cars": ["Renault Clio"]}, {"id": "ford-mustang-challenge-by-skip-barber-2027-season-1", "name": "Ford Mustang Challenge by Skip Barber", "order": 5, "cars": ["Ford Mustang GT4"]}, {"id": "global-sports-car-challenge-by-fanatec-2027-season-1", "name": "Global Sports Car Challenge by Fanatec", "order": 6, "cars": ["Cadillac CTS-V Racecar", "Kia Optima"]}, {"id": "legends-road-cup-by-go-motorsports-shop-2027-season-1", "name": "Legends Road Cup by Go Motorsports Shop", "order": 7, "cars": ["Legends Ford '34 Coupe"]}, {"id": "mission-r-challenge-2027-season-1", "name": "Mission R Challenge", "order": 8, "cars": ["Porsche Mission R"]}, {"id": "production-car-challenge-by-sim-lab-2027-season-1", "name": "Production Car Challenge by Sim-Lab", "order": 9, "cars": ["BMW M2 Racing (G87)", "Global Mazda MX-5 Cup", "Renault Clio", "Toyota GR86"]}, {"id": "production-endurance-challenge-2027-season-1", "name": "Production Endurance Challenge", "order": 10, "cars": ["Renault Clio", "Toyota GR86", "BMW M2 Racing (G87)", "Global Mazda MX-5 Cup"]}, {"id": "rain-master-challenge-by-podium-1-2027-season-1", "name": "Rain Master Challenge by Podium 1", "order": 11, "cars": ["Global Mazda MX-5 Cup"]}, {"id": "spec-racer-ford-challenge-2027-season-1", "name": "Spec Racer Ford Challenge", "order": 12, "cars": ["SCCA Spec Racer Ford"]}, {"id": "tcr-virtual-challenge-2027-season-1", "name": "TCR Virtual Challenge", "order": 13, "cars": ["Hyundai Elantra N TCR", "Honda Civic Type R TCR", "Hyundai Veloster N TCR", "Audi RS3 LMS Gen2 TCR"]}, {"id": "tcr-virtual-challenge-fixed-2027-season-1", "name": "TCR Virtual Challenge - Fixed", "order": 14, "cars": ["Hyundai Elantra N TCR", "Honda Civic Type R TCR", "Hyundai Veloster N TCR", "Audi RS3 LMS Gen2 TCR"]}, {"id": "toyota-gr86-cup-by-simagic-2027-season-1", "name": "Toyota GR86 Cup by SIMAGIC", "order": 15, "cars": ["Toyota GR86"]}, {"id": "track-day-2027-season-1", "name": "Track Day", "order": 16, "cars": ["Formula Vee - Classic", "Formula Vee - Sabre", "Formula Vee - Conqueror", "Skip Barber Formula 2000", "BMW M2 Racing (G87)", "Toyota GR86", "Renault Clio", "Global Mazda MX-5 Cup", "Caterham 420R", "Hyundai Elantra N TCR", "Honda Civic Type R TCR", "Hyundai Veloster N TCR", "Audi RS3 LMS Gen2 TCR", "Ford Mustang FR500S"]}, {"id": "advanced-mazda-mx-5-cup-by-heusinkveld-2027-season-1", "name": "Advanced Mazda MX-5 Cup by Heusinkveld", "order": 17, "cars": ["Global Mazda MX-5 Cup"]}, {"id": "caterham-420r-cup-2027-season-1", "name": "Caterham 420R Cup", "order": 18, "cars": ["Caterham 420R"]}, {"id": "ferrari-296-challenge-2027-season-1", "name": "Ferrari 296 Challenge 2027 Season 1", "order": 19, "cars": ["Ferrari 296 Challenge"]}, {"id": "gt-endurance-series-by-simucube-2027-season-1", "name": "GT Endurance Series by Simucube", "order": 20, "cars": ["BMW M4 GT3 EVO", "Mercedes-AMG GT3 2020", "Porsche 911 GT3 R (992)", "Ferrari 296 GT3", "Audi R8 LMS EVO II GT3", "Chevrolet Corvette Z06 GT3.R", "Ford Mustang GT3", "McLaren 720S GT3 EVO", "Acura NSX GT3 EVO 22", "Aston Martin Vantage GT3 EVO", "Lamborghini Temerario GT3"]}, {"id": "gt4-falken-tyre-challenge-2027-season-1", "name": "GT4 Falken Tyre Challenge", "order": 21, "cars": ["Porsche 718 Cayman GT4 Clubsport MR", "McLaren 570S GT4", "Aston Martin Vantage GT4", "Mercedes-AMG GT4", "BMW M4 G82 GT4 Evo", "Ford Mustang GT4"]}, {"id": "imsa-michelin-pilot-challenge-2027-season-1", "name": "IMSA Michelin Pilot Challenge", "order": 22, "cars": ["Porsche 718 Cayman GT4 Clubsport MR", "McLaren 570S GT4", "Aston Martin Vantage GT4", "Mercedes-AMG GT4", "BMW M4 G82 GT4 Evo", "Ford Mustang GT4", "Hyundai Elantra N TCR", "Honda Civic Type R TCR", "Hyundai Veloster N TCR", "Audi RS3 LMS Gen2 TCR"]}, {"id": "imsa-sportscar-endurance-challenge-2027-season-1", "name": "IMSA Sportscar Endurance Challenge", "order": 23, "cars": ["Porsche 718 Cayman GT4 Clubsport MR", "McLaren 570S GT4", "Aston Martin Vantage GT4", "Mercedes-AMG GT4", "BMW M4 G82 GT4 Evo", "Ford Mustang GT4", "Ligier JS P320"]}, {"id": "imsa-vintage-series-2027-season-1", "name": "IMSA Vintage Series", "order": 24, "cars": ["Audi 90 GTO", "Nissan GTP ZX-T"]}, {"id": "iracing-porsche-cup-fixed-by-conspit-2027-season-1", "name": "iRacing Porsche Cup - Fixed by CONSPIT", "order": 25, "cars": ["Porsche 911 Cup (992.2)"]}, {"id": "iracing-porsche-cup-by-conspit-2027-season-1", "name": "iRacing Porsche Cup by CONSPIT", "order": 26, "cars": ["Porsche 911 Cup (992.2)"]}, {"id": "lmp3-trophy-2027-season-1", "name": "LMP3 Trophy", "order": 27, "cars": ["Ligier JS P320"]}, {"id": "proto-gt-challenge-2027-season-1", "name": "Proto-GT Challenge  2027 Season 1", "order": 28, "cars": ["Ford GT GT2", "HPD ARX-01c", "Chevrolet Corvette C6.R GT1", "Aston Martin DBR9 GT1"]}, {"id": "radical-esports-cup-2027-season-1", "name": "Radical Esports Cup", "order": 29, "cars": ["Radical SR10"]}, {"id": "ring-meister-by-lvry-2027-season-1", "name": "Ring Meister by LVRY", "order": 30, "cars": []}, {"id": "sports-car-challenge-by-falken-tyre-2027-season-1", "name": "Sports Car Challenge by Falken Tyre", "order": 31, "cars": ["Ligier JS P320", "Porsche 718 Cayman GT4 Clubsport MR", "McLaren 570S GT4", "Aston Martin Vantage GT4", "Mercedes-AMG GT4", "BMW M4 G82 GT4 Evo", "Ford Mustang GT4"]}, {"id": "stock-car-brasil-2027-season-1", "name": "Stock Car Brasil", "order": 32, "cars": ["Stock Car Brasil Chevrolet Cruze", "Stock Car Brasil Toyota Corolla"]}, {"id": "supercars-series-2027-season-1", "name": "Supercars Series", "order": 33, "cars": ["Supercars Ford Mustang Gen 3", "Supercars Chevrolet Camaro Gen 3"]}, {"id": "supercars-series-australian-servers-2027-season-1", "name": "Supercars Series - Australian Servers", "order": 34, "cars": ["Supercars Ford Mustang Gen 3", "Supercars Chevrolet Camaro Gen 3"]}, {"id": "global-endurance-tour-2027-season-1", "name": "Global Endurance Tour", "order": 35, "cars": ["BMW M Hybrid V8 (Evo)", "Cadillac V-Series.R GTP", "Acura ARX-06 GTP", "Porsche 963 GTP", "Ferrari 499P", "Aston Martin Valkyrie AMR-LMH", "BMW M4 GT3 EVO", "Mercedes-AMG GT3 2020", "Porsche 911 GT3 R (992)", "Ferrari 296 GT3", "Chevrolet Corvette Z06 GT3.R", "Ford Mustang GT3", "McLaren 720S GT3 EVO", "Acura NSX GT3 EVO 22", "Aston Martin Vantage GT3 EVO", "Lamborghini Temerario GT3", "Dallara P217"]}, {"id": "gt-sprint-series-by-simucube-2027-season-1", "name": "GT Sprint Series by Simucube", "order": 36, "cars": ["BMW M4 GT3 EVO", "Mercedes-AMG GT3 2020", "Porsche 911 GT3 R (992)", "Ferrari 296 GT3", "Audi R8 LMS EVO II GT3", "Chevrolet Corvette Z06 GT3.R", "Ford Mustang GT3", "McLaren 720S GT3 EVO", "Acura NSX GT3 EVO 22", "Aston Martin Vantage GT3 EVO", "Lamborghini Temerario GT3"]}, {"id": "gt3-challenge-fixed-by-fanatec-2027-season-1", "name": "GT3 Challenge Fixed by Fanatec", "order": 37, "cars": ["BMW M4 GT3 EVO", "Mercedes-AMG GT3 2020", "Porsche 911 GT3 R (992)", "Ferrari 296 GT3", "Audi R8 LMS EVO II GT3", "Chevrolet Corvette Z06 GT3.R", "Ford Mustang GT3", "McLaren 720S GT3 EVO", "Acura NSX GT3 EVO 22", "Aston Martin Vantage GT3 EVO", "Lamborghini Temerario GT3"]}, {"id": "gt3-regional-tour-by-sensithaptics-americas-2027-season-1", "name": "GT3 Regional Tour by SensitHaptics - Americas", "order": 38, "cars": ["BMW M4 GT3 EVO", "Mercedes-AMG GT3 2020", "Porsche 911 GT3 R (992)", "Ferrari 296 GT3", "Audi R8 LMS EVO II GT3", "Chevrolet Corvette Z06 GT3.R", "Ford Mustang GT3", "McLaren 720S GT3 EVO", "Acura NSX GT3 EVO 22", "Aston Martin Vantage GT3 EVO", "Lamborghini Temerario GT3"]}, {"id": "gt3-regional-tour-by-sensithaptics-europe-2027-season-1", "name": "GT3 Regional Tour by SensitHaptics - Europe", "order": 39, "cars": ["BMW M4 GT3 EVO", "Mercedes-AMG GT3 2020", "Porsche 911 GT3 R (992)", "Ferrari 296 GT3", "Audi R8 LMS EVO II GT3", "Chevrolet Corvette Z06 GT3.R", "Ford Mustang GT3", "McLaren 720S GT3 EVO", "Acura NSX GT3 EVO 22", "Aston Martin Vantage GT3 EVO", "Lamborghini Temerario GT3"]}, {"id": "gt3-regional-tour-by-sensithaptics-asia-pacific-2027-season-1", "name": "GT3 Regional Tour by SensitHaptics-Asia Pacific", "order": 40, "cars": ["BMW M4 GT3 EVO", "Mercedes-AMG GT3 2020", "Porsche 911 GT3 R (992)", "Ferrari 296 GT3", "Audi R8 LMS EVO II GT3", "Chevrolet Corvette Z06 GT3.R", "Ford Mustang GT3", "McLaren 720S GT3 EVO", "Acura NSX GT3 EVO 22", "Aston Martin Vantage GT3 EVO", "Lamborghini Temerario GT3"]}, {"id": "gte-sprint-series-2027-season-1", "name": "GTE Sprint Series", "order": 41, "cars": ["Ford GTE", "Ferrari 488 GTE", "Porsche 911 RSR", "BMW M8 GTE", "Corvette C8.R GTE"]}, {"id": "imsa-endurance-series-2027-season-1", "name": "IMSA Endurance Series", "order": 42, "cars": ["Dallara P217", "BMW M4 GT3 EVO", "Mercedes-AMG GT3 2020", "Porsche 911 GT3 R (992)", "Ferrari 296 GT3", "Chevrolet Corvette Z06 GT3.R", "Ford Mustang GT3", "McLaren 720S GT3 EVO", "Acura NSX GT3 EVO 22", "Aston Martin Vantage GT3 EVO", "Lamborghini Temerario GT3", "BMW M Hybrid V8 (Evo)", "Cadillac V-Series.R GTP", "Acura ARX-06 GTP", "Porsche 963 GTP", "Ferrari 499P", "Aston Martin Valkyrie AMR-LMH"]}, {"id": "lmp2-challenge-2027-season-1-fixed", "name": "LMP2 Challenge  - 2027 Season 1 - Fixed", "order": 43, "cars": ["Dallara P217"]}, {"id": "prototype-challenge-2027-season-1-fixed", "name": "Prototype Challenge  - 2027 Season 1 - Fixed", "order": 44, "cars": ["BMW M Hybrid V8 (Evo)", "Cadillac V-Series.R GTP", "Acura ARX-06 GTP", "Porsche 963 GTP", "Ferrari 499P", "Aston Martin Valkyrie AMR-LMH"]}, {"id": "imsa-iracing-series-fixed-by-go-fast-2027-season-1", "name": "IMSA iRacing Series - Fixed by GO Fast", "order": 45, "cars": ["BMW M Hybrid V8 (Evo)", "Cadillac V-Series.R GTP", "Acura ARX-06 GTP", "Porsche 963 GTP", "Ferrari 499P", "Aston Martin Valkyrie AMR-LMH", "Dallara P217", "BMW M4 GT3 EVO", "Mercedes-AMG GT3 2020", "Porsche 911 GT3 R (992)", "Ferrari 296 GT3", "Chevrolet Corvette Z06 GT3.R", "Ford Mustang GT3", "McLaren 720S GT3 EVO", "Acura NSX GT3 EVO 22", "Aston Martin Vantage GT3 EVO", "Lamborghini Temerario GT3"]}, {"id": "imsa-iracing-series-by-go-fast-2027-season-1", "name": "IMSA iRacing Series by GO Fast", "order": 46, "cars": ["BMW M4 GT3 EVO", "Mercedes-AMG GT3 2020", "Porsche 911 GT3 R (992)", "Ferrari 296 GT3", "Chevrolet Corvette Z06 GT3.R", "Ford Mustang GT3", "McLaren 720S GT3 EVO", "Acura NSX GT3 EVO 22", "Aston Martin Vantage GT3 EVO", "Lamborghini Temerario GT3", "BMW M Hybrid V8 (Evo)", "Cadillac V-Series.R GTP", "Acura ARX-06 GTP", "Porsche 963 GTP", "Ferrari 499P", "Aston Martin Valkyrie AMR-LMH", "Dallara P217"]}, {"id": "formula-1600-rookie-series-by-asetek-racing-2027-season-1", "name": "Formula 1600 Rookie Series by Asetek Racing", "order": 47, "cars": ["Ray FF1600"]}, {"id": "formula-vee-series-2027-season-1", "name": "Formula Vee Series", "order": 48, "cars": ["Formula Vee - Classic", "Formula Vee - Sabre", "Formula Vee - Conqueror"]}, {"id": "fia-f4-esports-regional-tour-america-2027-season-1", "name": "FIA F4 Esports Regional Tour - America", "order": 49, "cars": ["FIA F4"]}, {"id": "fia-f4-esports-regional-tour-asia-pacific-2027-season-1", "name": "FIA F4 Esports Regional Tour - Asia Pacific", "order": 50, "cars": ["FIA F4"]}, {"id": "fia-f4-esports-regional-tour-europe-2027-season-1", "name": "FIA F4 Esports Regional Tour - Europe", "order": 51, "cars": ["FIA F4"]}, {"id": "fia-formula-4-challenge-fixed-2027-season-1", "name": "FIA Formula 4 Challenge - Fixed", "order": 52, "cars": ["FIA F4"]}, {"id": "motorsport-uk-ff-1600-trophy-2027-season-1", "name": "Motorsport UK FF 1600 Trophy", "order": 53, "cars": ["Ray FF1600"]}, {"id": "skip-barber-race-series-2027-season-1", "name": "Skip Barber Race Series", "order": 54, "cars": ["Skip Barber Formula 2000"]}, {"id": "us-open-wheel-d-usf-2000-series-2027-season-1-fixed", "name": "US Open Wheel D - USF 2000 Series  - 2027 Season 1 - Fixed", "order": 55, "cars": ["USF 2000"]}, {"id": "dallara-formula-ir-2027-season-1", "name": "Dallara Formula iR", "order": 56, "cars": ["Dallara iR-01"]}, {"id": "formula-c-dallara-f3-series-by-thrustmaster-2027-season-1", "name": "Formula C -  Dallara F3 Series - by Thrustmaster 2027 Season 1", "order": 57, "cars": ["Dallara F3"]}, {"id": "formula-c-super-formula-lights-2027-season-1", "name": "Formula C - Super Formula Lights", "order": 58, "cars": ["Super Formula Lights"]}, {"id": "formula-c-super-formula-lights-fixed-2027-season-1", "name": "Formula C - Super Formula Lights - Fixed", "order": 59, "cars": ["Super Formula Lights"]}, {"id": "formula-c-dallara-f3-series-by-thrustmaster-2027-season-1-fixed", "name": "Formula C -Dallara F3 Series by Thrustmaster-2027 Season 1-Fixed", "order": 60, "cars": ["Dallara F3"]}, {"id": "indy-nxt-road-series-fixed-2027-season-1", "name": "Indy NXT Road Series - Fixed", "order": 61, "cars": ["Dallara IL-15"]}, {"id": "iracing-lotus-79-grand-prix-series-2027-season-1", "name": "iRacing Lotus 79 Grand Prix Series", "order": 62, "cars": ["Lotus 79"]}, {"id": "lotus-49-grand-prix-legends-2027-season-1", "name": "Lotus 49 Grand Prix Legends", "order": 63, "cars": ["Lotus 49"]}, {"id": "formula-b-super-formula-series-fixed-2027-season-1", "name": "Formula B - Super Formula Series - Fixed", "order": 64, "cars": ["Super Formula SF23 - Toyota", "Super Formula SF23 - Honda"]}, {"id": "formula-b-super-formula-series-2027-season-1", "name": "Formula B - Super Formula Series 2027 Season 1", "order": 65, "cars": ["Super Formula SF23 - Toyota", "Super Formula SF23 - Honda"]}, {"id": "indycar-series-2027-season-1", "name": "INDYCAR Series", "order": 66, "cars": ["Dallara IR18"]}, {"id": "indycar-series-fixed-2027-season-1", "name": "INDYCAR Series - Fixed", "order": 67, "cars": ["Dallara IR18"]}, {"id": "formula-a-cosworth-cup-grand-prix-2027-season-1", "name": "Formula A - Cosworth Cup Grand Prix", "order": 68, "cars": ["Mercedes-AMG W13 E Performance"]}]`} />
+    <script type="application/json" id="galleryPhotoMeta" set:html={`{"1e6bebce-b9d2-46e2-933c-29094cda4e2d": ["2026-11-17T00:42:08.254Z", 0, 50], "e8027602-f985-4cd6-917b-8a21ce5b2d57": ["2026-11-17T00:42:08.254Z", 0, 50], "ac63bf2e-6bc8-468e-912b-6a3291d05eea": ["2026-11-17T00:42:08.254Z", 0, 50], "7d7dd27f-7a8f-4980-acb5-57edf3fe777e": ["2026-11-17T00:42:08.254Z", 0, 50], "19ca3156-b295-4844-a9f5-40c62fecb775": ["2026-11-17T00:42:08.254Z", 0, 50], "ceb4e007-50ec-4eaf-a4cf-a65cd19bfbc7": ["2026-11-17T00:42:08.254Z", 0, 50], "0219aa3e-3346-4ed9-8839-05024592a73f": ["2026-11-17T00:42:08.254Z", 0, 50], "b92d9701-ae91-4721-bc39-773aa515711a": ["2026-11-17T00:42:08.254Z", 0, 50], "f8d172ed-fbac-42c0-aecd-61a948dcd4fa": ["2026-11-17T00:42:08.254Z", 0, 50], "a2318307-bec9-44de-8e3d-b41a90a83af7": ["2026-11-17T00:42:08.254Z", 0, 50], "c42a53cf-3948-40a3-8b37-1d1b11fcabf5": ["2026-11-17T00:42:08.254Z", 0, 50], "50823ad7-3a98-4ccb-84fd-70d2acb94cd0": ["2026-11-17T00:42:08.254Z", 0, 50], "b6c4b27c-1c10-4f36-b6ae-5cd7453801af": ["2026-11-17T00:42:08.254Z", 0, 50], "fd431bcf-2ff2-496d-8e20-d3e437fd7f32": ["2026-11-17T00:42:08.254Z", 0, 50], "89e3452f-abd6-4bf1-b8c7-83190b3dc894": ["2026-11-17T00:42:08.254Z", 0, 50], "4a257b77-1c49-4de9-b280-2cfb02115fa4": ["2026-11-17T00:42:08.254Z", 0, 50], "af2596d2-56bc-44d5-965f-a1be80da347d": ["2026-11-17T00:42:08.254Z", 0, 50], "d0d47594-84fb-489b-ae61-76dd85c9aaf2": ["2026-11-17T00:42:08.254Z", 0, 50], "9b845173-dd6e-40b8-a31d-bd2b73e0cb94": ["2026-11-17T01:00:40.841Z", 0, 50], "31ca7910-7df3-49ba-b7a1-60d498209bc0": ["2026-11-17T01:00:40.843Z", 0, 50], "75dc1ed8-41a6-4410-8b02-d042a9f1c4ad": ["2026-11-17T01:00:40.843Z", 1, 50], "cb3909f3-92de-4cfa-84f9-3e6243d1f25c": ["2026-11-17T01:00:40.843Z", 0, 50], "47c07f54-55ce-4d7e-92bb-e2380b53f689": ["2026-11-17T01:00:41.576Z", 1, 50], "17a41118-1585-4451-8988-509e2d8f5563": ["2026-11-17T01:00:41.576Z", 0, 50], "2d650b48-0bad-490a-9871-f1f79ec4d3ad": ["2026-11-17T01:00:41.576Z", 0, 50], "7b22a93c-83cd-474a-bb5c-be1e1267053c": ["2026-11-17T01:00:41.576Z", 0, 50], "7cad2460-83d0-40e7-aac6-8139e67e1e35": ["2026-11-17T01:00:42.479Z", 0, 50], "14d6c098-ccba-43f3-bdab-8d258c7aaf65": ["2026-11-17T01:00:42.479Z", 0, 50], "182e6e1b-7843-40fd-b09c-b00a0a835372": ["2026-11-17T01:00:42.479Z", 0, 50], "dd513917-6a4b-418e-a535-b381a310e7be": ["2026-11-17T01:00:42.479Z", 0, 50], "9667ee0e-09a6-4f51-a463-afd93bac8914": ["2026-11-17T01:00:54.471Z", 0, 50], "eca3d559-3a95-46b6-ad2d-062dedc3b627": ["2026-11-17T01:00:54.471Z", 0, 50], "432c4bde-c9a9-4db5-8628-33a465ee69fd": ["2026-11-17T01:04:35.882Z", 0, 50], "53784bb2-67b4-437e-89b8-042cca44892c": ["2026-11-17T01:04:35.882Z", 0, 50], "b7583d53-e388-4d1f-befc-185a1ee61c86": ["2026-11-17T01:04:35.882Z", 0, 50], "970ab4dc-50be-47c0-a5e2-975f7d196ff5": ["2026-11-17T01:04:35.882Z", 0, 50], "ea7fd13a-243d-464d-93c2-5b40e58fdd04": ["2026-11-17T01:04:35.882Z", 0, 50], "db02c152-df85-4755-9a85-cda4f95c5a21": ["2026-11-17T01:04:35.882Z", 0, 50], "67669aba-b8b9-499b-8f86-24a5d537aeaa": ["2026-11-17T01:14:55.772Z", 0, 90], "928bab08-016f-4602-819b-9dda126d949d": ["2026-11-17T01:14:55.773Z", 0, 90], "ir_dc1e6509113a1f35": ["2026-11-17T01:19:58.859Z", 0, 88], "ir_22543b0dfe3d5dbd": ["2026-11-17T01:19:58.859Z", 0, 88], "ir_3e439889be9c81c2": ["2026-11-17T01:19:58.859Z", 0, 88], "ir_1949ef3f041c5cb6": ["2026-11-17T01:19:58.859Z", 0, 88], "ir_c8000ed41b0c66ee": ["2026-11-17T01:19:58.859Z", 0, 88], "ir_b389af518b2ba55a": ["2026-11-17T01:19:58.859Z", 0, 90], "ir_1a3f6d157b25b8ef": ["2026-11-17T01:19:58.859Z", 0, 89], "ir_78698cece4a350f5": ["2026-11-17T01:19:58.859Z", 0, 89], "ir_4aea38a7fc8f6a48": ["2026-11-17T01:19:58.859Z", 0, 89], "ir_ae0e3b93c9db0ea9": ["2026-11-17T01:19:58.859Z", 0, 91], "ir_3179f8c0995df98a": ["2026-11-17T01:19:58.859Z", 0, 92], "ir_297f12137c91c8fe": ["2026-11-17T01:19:58.859Z", 0, 89], "ir_5f34b90fd0f1a12e": ["2026-11-17T01:22:38.726Z", 1, 98], "ir_802837d1698cd981": ["2026-11-17T01:22:38.726Z", 0, 98], "ir_85fa058be63b4cf4": ["2026-11-17T01:22:38.726Z", 0, 98], "ir_9bdd98136e81f382": ["2026-11-17T01:22:38.726Z", 0, 98], "ir_3bc73890bb9fd397": ["2026-11-17T01:22:38.726Z", 0, 98], "ir_81160df666b73a6a": ["2026-11-17T01:22:38.726Z", 0, 95], "ir_c5264c05af7fd1f6": ["2026-11-17T01:22:38.726Z", 0, 95], "ir_2746916fbe3996c5": ["2026-11-17T01:22:38.726Z", 0, 95], "ir_fe99adbb7df904fb": ["2026-11-17T01:22:38.726Z", 0, 95], "ir_874c5e992d84269c": ["2026-11-17T01:22:38.726Z", 0, 95], "ir_7c9a8293d09fd832": ["2026-11-17T01:22:38.726Z", 0, 90], "ir_35cf7ea8998840b0": ["2026-11-17T01:22:38.726Z", 0, 90], "ir_01f08ae28e9010e3": ["2026-11-17T01:22:38.726Z", 0, 90], "ir_834ffc862c262005": ["2026-11-17T01:22:38.726Z", 0, 90], "ir_f8208d9cb0ef40bc": ["2026-11-17T01:22:38.726Z", 1, 90], "ir_3ebef7b628b133cb": ["2026-11-17T01:22:38.726Z", 1, 88], "ir_b87bc882575d08d2": ["2026-11-17T01:22:38.726Z", 0, 88], "ir_3270776b60a74340": ["2026-11-17T01:22:38.726Z", 0, 88], "ir_16a3245c690715dd": ["2026-11-17T01:22:38.726Z", 0, 88], "ir_473cd98f8e0be1d6": ["2026-11-17T01:22:38.726Z", 0, 88], "ir_f5cdd1291fabf9c3": ["2026-11-17T01:22:38.726Z", 0, 96], "ir_e9c7d4ab57c8746a": ["2026-11-17T01:22:38.726Z", 0, 96], "ir_a807228e794e8e7b": ["2026-11-17T01:22:38.726Z", 0, 96], "ir_7a0f33531766f48e": ["2026-11-17T01:22:38.726Z", 0, 96], "ir_9f779ff19e200062": ["2026-11-17T01:22:38.726Z", 0, 86], "ir_f2110d7f9e2242f4": ["2026-11-17T01:22:38.726Z", 0, 86], "ir_add536429ec2e0cb": ["2026-11-17T01:22:38.726Z", 0, 86], "ir_9ecc3a8252c07d70": ["2026-11-17T01:22:38.726Z", 0, 86], "ir_f6d083a497951586": ["2026-11-17T01:22:38.726Z", 0, 86], "ir_2d35c8ef0b37dec2": ["2026-11-17T01:22:38.726Z", 0, 85], "ir_90ec9367b83eb128": ["2026-11-17T01:22:38.726Z", 0, 85], "ir_b9d87f4cd34191d3": ["2026-11-17T01:22:38.726Z", 0, 85], "ir_ea716fc3ca83acf8": ["2026-11-17T01:22:38.726Z", 0, 85], "ir_ba2872b0e184e812": ["2026-11-17T01:22:38.726Z", 0, 85], "ir_29cf884732c3a3b6": ["2026-11-17T01:22:38.726Z", 0, 84], "ir_6dbc31bc9aaf7f95": ["2026-11-17T01:22:38.726Z", 0, 84], "ir_2e74ad50ea836565": ["2026-11-17T01:22:38.726Z", 0, 84], "ir_17521943bd806ecf": ["2026-11-17T01:22:38.726Z", 0, 84], "ir_b06fde6afcb80724": ["2026-11-17T01:22:38.726Z", 0, 84], "ir_54ce294eba86f759": ["2026-11-17T01:22:38.726Z", 0, 92], "ir_9fb72f1d9dc991fb": ["2026-11-17T01:22:38.726Z", 0, 92], "ir_6f75200ca75201ba": ["2026-11-17T01:22:38.726Z", 0, 92], "ir_17382db1104389e1": ["2026-11-17T01:22:38.726Z", 0, 92], "ir_67d2c645c9d5f59b": ["2026-11-17T01:22:38.726Z", 0, 92], "ir_0c10fd07faef0989": ["2026-11-17T01:22:38.726Z", 0, 90], "ir_34f645ae991d744a": ["2026-11-17T01:22:38.726Z", 0, 90], "ir_11abaef30d29301f": ["2026-11-17T01:22:38.726Z", 0, 90], "ir_bfdce3d0f87181ec": ["2026-11-17T01:22:38.726Z", 0, 90], "ir_45a5c9f819e3f7cc": ["2026-11-17T01:22:38.726Z", 0, 84], "ir_71cbf2d271e9c211": ["2026-11-17T01:22:38.726Z", 0, 84], "ir_9171ff79fccca602": ["2026-11-17T01:22:38.726Z", 0, 84], "ir_64ac836a9ca2cdaf": ["2026-11-17T01:22:38.726Z", 0, 84], "ir_36e05c96617b9acd": ["2026-11-17T01:22:38.726Z", 0, 84], "ir_ce5779eb5dd16ed9": ["2026-11-17T01:22:38.726Z", 0, 84], "ir_3967ec9fa9864620": ["2026-11-17T01:22:38.726Z", 0, 84], "ir_56e15b6d7d21eaf8": ["2026-11-17T01:22:38.726Z", 0, 84], "ir_2c224280d952b120": ["2026-11-17T01:22:38.726Z", 0, 84], "ir_c96214656851205d": ["2026-11-17T01:22:38.726Z", 0, 84], "ir_60f9a247f326bd4e": ["2026-11-17T01:22:38.726Z", 0, 93], "ir_46ac7a72a3482bd5": ["2026-11-17T01:22:38.726Z", 0, 80], "ir_5d06f76d13fab4f8": ["2026-11-17T01:22:38.726Z", 0, 80], "ir_c2e85c0389d988e4": ["2026-11-17T01:22:38.726Z", 0, 80], "ir_19e1844f7acf2e8c": ["2026-11-17T01:22:38.726Z", 0, 80], "ir_8f29a5f0cc0f6bfd": ["2026-11-17T01:22:38.726Z", 0, 80], "ir_e4d4daa5dbae0bb9": ["2026-11-17T01:28:38.650Z", 0, 88], "ir_4e5293ab9e4ad800": ["2026-11-17T01:28:38.650Z", 0, 88], "ir_db17ff35239456bb": ["2026-11-17T01:28:38.650Z", 0, 88], "ir_0e45b56083e2d921": ["2026-11-17T01:28:38.650Z", 0, 88], "ir_6752f882a8b5769b": ["2026-11-17T01:28:38.650Z", 0, 88], "ir_281b49ae84f72d1a": ["2026-11-17T01:28:38.650Z", 0, 95], "ir_076d1beda0d361ab": ["2026-11-17T01:28:38.650Z", 0, 95], "ir_712b647bdf0f461e": ["2026-11-17T01:28:38.650Z", 0, 95], "ir_d06f049cd8c69c3a": ["2026-11-17T01:28:38.650Z", 0, 95], "ir_1f1966255892b338": ["2026-11-17T01:28:38.650Z", 0, 95], "ir_sm_cf42e9fa96bda0": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_12d1747c32e183": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_16375073a7603c": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_1e6ff8cd3bfc48": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_0f6c1805985718": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_7ca8b0c8200e25": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_de22e75bc54e06": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_903961f48ecb26": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_c3de249a9d78f7": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_643de2ea8c899e": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_da65486e61ac07": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_270e5defe29af0": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_b8e5c9e57d1da6": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_f924bbb3baf010": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_5cab14eb78b8eb": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_7e6519bd6b1372": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_e959715a3337e3": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_ddef42716dddd0": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_bf9a142712337c": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_b2f204d8864908": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_6adf1065e744c3": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_dc55cf636f3f82": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_045cf5248f2ff3": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_7a94b8ccea55fb": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_995eca7aac84f7": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_9928d156e5ae06": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_2c864d952bd898": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_18c6fcc9eba850": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_32461eb553ccf4": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_ca51f61df98f73": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_0bed92b884a3f7": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_470afaab34bd0e": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_4b65580f8aa920": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_12f92e7b9c5f33": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_5c9da2ad23bd28": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_3bc67b50822ddf": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_25f39514131e24": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_f96b8154b65ae4": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_9c0a5cc17ada81": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_c23a40075adb23": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_fb4f588e2e5009": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_6d10df90a734ed": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_6eda34e8ab5f20": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_b5165ba1388123": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_40ee0ee3994ddd": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_e8e6f299d4fa97": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_f6bec990ad4827": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_82100efbfdecac": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_0e725fa5ae4490": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_7d691c92bd0f6d": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_2f50c46985aa80": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_2724758560f011": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_18da11c55e1322": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_69ddd94a088ac1": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_bbe2742967cb50": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_1809df2bf0d3be": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_e055c65fb64c37": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_d4ca6c1635d127": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_8335cf4301fffd": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_d33b019d74b6b7": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_f8b0a3ee4734f7": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_0aef0bd83c177b": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_c1e56ad68779f8": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_022e2163c02a16": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_8f0de6970c78f4": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_a495bf9c7cbaa1": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_41e91e8f95ad8a": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_d1f7bb1522d482": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_7f187f91e4983b": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_415a82a5532d39": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_33011b3f8cd6e2": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_86ab0cc446d280": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_383e0dd12e987d": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_bd5bf0c359463c": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_8596ef2edccd1d": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_86a627682b43c3": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_174cdbadc52835": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_5eddcf3c22f9c3": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_634ab324f60238": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_30e162bfc61664": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_61c41e470e1763": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_e7de94b9788c5a": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_455c5b4a4425db": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_39c047a563e994": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_ec9cd12b54d477": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_38f00399ccc86a": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_a52a30a9364ca6": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_4a03dde35317a3": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_616bc627849d44": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_88d32724e045bc": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_2a8d015b146a23": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_c4bd059d465763": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_43b547fd92db28": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_54ce99e352c48f": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_697e3ad0a1d5c3": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_bf11d175a10366": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_64de453a22a557": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_2839e94cbf64e0": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_237fbbb7379776": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_2725e23a63e30d": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_aac9ed466f5347": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_122ed93946afe2": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_866c19cd692599": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_9a7dda31843f79": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_e28d2dadb610da": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_9eba4c01280339": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_9cf77c033fedf3": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_3a2133fda066aa": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_4a21aced66e389": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_629eb0a2d00c4d": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_358215cf534325": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_bb472fed5eddd5": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_7fcc2772fb9e64": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_2dc5f5787923ed": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_b3bd2c87f95196": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_fd3b1393f8b1b9": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_26087a5af13725": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_f2707f2c375be7": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_aa486cd5553932": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_cd1dd130869670": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_1d77081e9fee18": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_ae899212f65f56": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_31d8a78b31b522": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_b4a86061afb8c7": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_9adafe76b101a3": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_ef352ba09f4e85": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_dde81036ac321c": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_1fdf8f3b21730b": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_9fb11a576f9795": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_f0179539950d67": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_81443fc986daba": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_0ccf198812be78": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_c4035c23f6a2b8": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_13ca448d9f50d0": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_249dad39009f37": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_208d424f608378": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_05a0bd1ae94c66": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_40470c9738da2a": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_80e6ec343700a0": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_f91bcb6b8f2b38": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_3f6ebe2c93f425": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_439c3c961c0cdb": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_d937c730bce5aa": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_9df9c6f916b8fc": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_8563ec502a9911": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_5046c4c4390f92": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_c94263347a4181": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_71ec223807a541": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_421d7615e52c56": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_4cefad7c64d99f": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_2ff97d8b86e0bb": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_126fd0cc704d17": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_2fc612ad9ac091": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_dd290d9d5a3e78": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_28ef8460268451": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_96306a8e2239a6": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_703e9c08a2aefe": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_120f0bb4b18f2f": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_210e6da6400714": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_b6487161b13200": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_3976d5fc607dcd": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_74eeede828711b": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_2c7b1deecc65e7": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_b8cab71f02cb0d": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_b477b9e06cad35": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_80007440168510": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_824631f2eddb71": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_a1395af1b7574a": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_9b586b7dbac88c": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_dbf524ca1cbd5f": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_f9a3cffd711513": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_10c4389981ebf6": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_b322d2c4f67808": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_6bca1fa2612088": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_de29e1d09ed7fb": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_e365f72d4b1cdc": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_d2caadd1f2e936": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_e455df5f379d4b": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_2d5bfe58c7dbfc": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_d55764beb46175": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_063ba30263a4c3": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_cc882b6944b706": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_9c71f96735f035": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_fe1d2e1ddb8348": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_17613d006c49b0": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_f282ae58404987": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_a2d0e4ae8e930d": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_43071745c08ec6": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_fe3c8927f4a1b3": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_99dec83d7bd3c4": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_42495e70c1a183": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_8319ab491495d6": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_4ba535eae83aaf": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_fb1e17e35c7c42": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_866ce623d33002": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_afcb8ec1233f64": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_27f796bc628098": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_965663c40d0196": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_7e12d37770c747": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_c2fc8d8f07a9f4": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_41ba05870d6bec": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_5adc6610691ec5": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_2b357d17d153b7": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_7954c530ec7973": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_9863a66e4c32d9": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_14fbfc87af9e38": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_eadd1258277c1f": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_67eb42d2733fe3": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_83e8e6489b40d4": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_582bea5c26fd6d": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_432cc7ed9e8506": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_a13af4ca676050": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_6bad30413e42fd": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_4ea899fb4d59d2": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_fb6c1d69103b8c": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_3faed3206c4b25": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_f935d127bd6bd7": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_b540e06cc67677": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_1cc61c2d5b99d2": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_46614bf671af70": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_6ad377e75fb573": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_637d0aff866461": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_cb22baefdcc90f": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_8c6a8b8bad0b25": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_628bc84d3dc635": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_3c64712e59c39a": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_96c6516f5dafee": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_82576d504f3e1f": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_45fab93ff5a33b": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_94b60bf4ada8e7": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_d4e04aec94302d": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_42a1df5e563937": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_948a0796a6d388": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_0405ce4b05a485": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_35a00b720c30b5": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_c51861e4c53dec": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_db66e31928464e": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_28a2268e816a55": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_5c531c3da301ea": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_02e3583e6b9351": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_264a803a1e6aa0": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_43b8251fc125a4": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_7690f88e9526e1": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_391474ad600c30": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_7a53f75f982b63": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_4827b443b6dca3": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_32738afa439338": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_714f26291d8afe": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_5d2627a1e4965e": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_0299b06075ba42": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_8cd2b189748548": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_eadb5023f8f09f": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_7aaebd211f22f3": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_9cbe48cce6fbd6": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_16185d7e9c6d8f": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_c415d82caf641b": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_b69e99bceac721": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_050e793fcf15a7": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_f155ca96af0ac5": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_067204707473fe": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_87bc3ca31f1c33": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_1a74baadc9b02c": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_6a5009a6263150": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_d3c2cb35ac4229": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_69424b92c5b2c7": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_651d0b7d35a514": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_fa916a43fdde7e": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_ad2b05c8cfe08c": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_4284aecf4b6d45": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_b99743d7540956": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_1829f08a655dac": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_96724abf9100b0": ["2026-11-17T13:19:34.875Z", 0, 50], "ir_sm_d88cc6e1617630": ["2026-11-17T13:19:34.875Z", 0, 50], "ir-temerario-1": ["2026-12-07T13:59:14Z", 0, 50], "ir-temerario-2": ["2026-12-07T13:59:14Z", 0, 50], "ir-temerario-3": ["2026-12-07T13:59:14Z", 0, 50], "ir-temerario-4": ["2026-12-07T13:59:14Z", 0, 50], "ir-temerario-5": ["2026-12-07T13:59:14Z", 0, 50]}`} />
     <script type="application/json" id="carGroupSlugTable" set:html={JSON.stringify(carGroupTable())} />
     <script type="application/json" id="carGroupNameTable" set:html={JSON.stringify(carNameTable())} />
     <script type="application/json" id="communityGalleryData" set:html={serializedCommunityGallery} />
@@ -457,6 +460,29 @@ const gallerySchema = {
     @media (max-width:960px) { .gl-car-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     @media (max-width:600px) { .gl-car-grid { grid-template-columns:1fr; } }
     @media (prefers-reduced-motion: reduce) { #galeriaGrid.gl-by-car * { transition:none !important; animation:none !important; } }
+  </style>
+
+  <style is:global>
+    .gl-car-index-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+    .gl-car-index { display:flex; flex-direction:column; gap:14px; }
+    .gl-series-block { display:flex; flex-direction:column; gap:12px; margin-bottom:18px; }
+    .gl-car-card { display:flex; flex-direction:column; padding:6px; border:1px solid var(--r-line); border-radius:14px; background:var(--r-surface); color:var(--r-text); text-decoration:none; }
+    .gl-car-card:hover { border-color:#4b5563; }
+    .gl-car-cover { display:block; aspect-ratio:16/9; overflow:hidden; border-radius:8px; background:#05070a; }
+    .gl-car-cover img { width:100%; height:100%; object-fit:cover; display:block; }
+    .gl-car-meta { display:flex; align-items:baseline; justify-content:space-between; gap:8px; padding:10px 6px 4px; }
+    .gl-car-name { font-size:14px; font-weight:600; line-height:1.3; }
+    .gl-car-count { font-size:11px; font-family:ui-monospace,monospace; color:var(--r-muted); white-space:nowrap; }
+    .gl-carbar { display:flex; align-items:center; gap:14px; margin:0 0 16px; }
+    .gl-carbar[hidden], .gl-car-index[hidden], #galeriaGrid[hidden] { display:none !important; }
+    .gl-back { font-size:13px; color:var(--r-muted); text-decoration:none; border:1px solid var(--r-line); border-radius:999px; padding:6px 12px; white-space:nowrap; }
+    .gl-back:hover { color:var(--r-text); }
+    .gl-carbar-title { margin:0; font-size:22px; font-weight:650; letter-spacing:-.01em; }
+    .gl-carbar .gl-car-count { margin-left:auto; }
+    .gl-car-group > .gl-car-head { display:none; }
+    @media (max-width:1100px) { .gl-car-index-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+    @media (max-width:760px) { .gl-car-index-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media (max-width:460px) { .gl-car-index-grid { grid-template-columns:1fr; } }
   </style>
 </Layout>
 
@@ -771,20 +797,12 @@ const gallerySchema = {
 
   sortSelect?.addEventListener('change', () => {
     if (viewCircuits) return;
-    currentSort = sortSelect.value || 'popular';
-    nextOffset = 200;
-    void fetchGalleryPage(currentSort).then((data) => {
-      const grid = document.getElementById('galeriaGrid');
-      if (!grid || !data || !Array.isArray(data.photos)) return;
-      appendRemotePhotos(data.photos);
-      cards.length = 0;
-      cards.push(...Array.from(grid.querySelectorAll<HTMLElement>('.galeria-card')));
-      cards.forEach((card) => {
-        const b = card.querySelector<HTMLButtonElement>('.galeria-open-btn');
-        b?.addEventListener('click', () => { const list = visibleButtons(); openAt(Math.max(0, list.indexOf(b))); });
-      });
-      if (loadMoreBtn) loadMoreBtn.hidden = !data.hasMore;
-    });
+    {
+      const u = new URL(location.href);
+      if (sortSelect.value === 'name') u.searchParams.delete('sort'); else u.searchParams.set('sort', sortSelect.value);
+      history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+      renderGalleryCarIndex();
+    }
   });
 
   (viewCircuits ? Promise.resolve(null) : fetchGalleryPage(currentSort))
@@ -904,7 +922,7 @@ const gallerySchema = {
       const normSlug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
       const qCar = normSlug(qs.get('car') || '');
       const qTrack = normSlug(qs.get('track') || '');
-      if (qCar || qTrack) {
+      if ((qCar && viewCircuits) || qTrack) {
         cards.forEach((c) => {
           const btn = c.querySelector<HTMLButtonElement>('.galeria-open-btn');
           const cSlug = normSlug(btn?.dataset.carSlug || '');
@@ -999,6 +1017,8 @@ const gallerySchema = {
       const any = Array.from(sec.querySelectorAll<HTMLElement>('.galeria-card')).some((c) => !c.hidden && c.style.display !== 'none');
       sec.hidden = !any;
     });
+    // El índice de coches decide qué grupos se ven (rejilla de coches o vista de un coche).
+    if (!viewCircuits && glCarIndexEl) renderGalleryCarIndex();
   };
 
   const groupGalleryByCar = () => {
@@ -1076,6 +1096,7 @@ const gallerySchema = {
     });
     syncCarGroupVisibility();
     refreshGalleryCounts();
+    renderGalleryCarIndex();
   };
 
   const refreshGalleryCounts = () => {
@@ -1103,6 +1124,150 @@ const gallerySchema = {
     });
     const carsTab = document.querySelector('#glViewCars .gl-view-count');
     if (carsTab) carsTab.textContent = String(all.length);
+  };
+
+  // Índice minimalista: una tarjeta por coche; ?car=<slug> abre todas sus fotos.
+  const glPhotoMeta: Record<string, [string, number, number]> = (() => { try { return JSON.parse(document.getElementById('galleryPhotoMeta')?.textContent || '{}'); } catch { return {}; } })();
+  const glSeriesData: Array<{ id: string; name: string; order: number; cars: string[] }> = (() => { try { return JSON.parse(document.getElementById('gallerySeriesData')?.textContent || '[]'); } catch { return []; } })();
+  const glSeriesFor = (name: string) => {
+    const n = glCarKey(name);
+    for (const s of glSeriesData) {
+      if ((s.cars || []).some((c) => { const k = glCarKey(c); return k.length >= 4 && (k === n || (k.length >= 6 && n.includes(k)) || (n.length >= 6 && k.includes(n))); })) return s;
+    }
+    return null;
+  };
+  const glSlugify = (s: string) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const glMetaOf = (card: HTMLElement) => {
+    const id = card.querySelector<HTMLElement>('.galeria-open-btn')?.dataset.photoId || '';
+    return glPhotoMeta[id] || null;
+  };
+  let glCarIndexEl: HTMLElement | null = null;
+  let glCarBarEl: HTMLElement | null = null;
+
+  const glEnsureIndexDom = () => {
+    const grid = document.getElementById('galeriaGrid');
+    if (!grid || glCarIndexEl) return;
+    glCarBarEl = document.createElement('div');
+    glCarBarEl.className = 'gl-carbar';
+    glCarBarEl.hidden = true;
+    glCarBarEl.innerHTML = '<a class="gl-back" href="/gallery/">← Todos los coches</a><h2 class="gl-carbar-title"></h2><span class="gl-car-count"></span>';
+    glCarIndexEl = document.createElement('div');
+    glCarIndexEl.id = 'glCarIndex';
+    glCarIndexEl.className = 'gl-car-index';
+    grid.parentElement?.insertBefore(glCarBarEl, grid);
+    grid.parentElement?.insertBefore(glCarIndexEl, grid);
+  };
+
+  const glCurrentSort = () => {
+    const v = (document.getElementById('glSortSelect') as HTMLSelectElement | null)?.value || 'name';
+    return ['name', 'new', 'popular', 'series'].includes(v) ? v : 'name';
+  };
+
+  const renderGalleryCarIndex = () => {
+    if (viewCircuits) return;
+    const grid = document.getElementById('galeriaGrid');
+    if (!grid) return;
+    glEnsureIndexDom();
+    if (!glCarIndexEl || !glCarBarEl) return;
+    const groups = Array.from(grid.querySelectorAll<HTMLElement>(':scope > .gl-car-group'));
+    const car = (new URLSearchParams(location.search).get('car') || '').toLowerCase();
+    const mode = glCurrentSort();
+    type Entry = { sec: HTMLElement; name: string; slug: string; count: number; cover: string; newest: string; pop: number; likes: number; series: { name: string; order: number } | null; visible: boolean };
+    const entries: Entry[] = groups.map((sec) => {
+      const cards = Array.from(sec.querySelectorAll<HTMLElement>('.galeria-card'));
+      const visibleCards = cards.filter((c) => !c.hidden && c.style.display !== 'none');
+      const name = sec.querySelector('h2')?.textContent?.trim() || '';
+      const slugBtn = cards.map((c) => c.querySelector<HTMLElement>('.galeria-open-btn')?.dataset.carSlug || '').find(Boolean) || '';
+      const slug = glSlugify(name) || glSlugify(slugBtn);
+      const metas = cards.map(glMetaOf).filter(Boolean) as Array<[string, number, number]>;
+      const coverCard = cards.find((c) => (c.querySelector<HTMLElement>('.galeria-open-btn')?.dataset.src || '').startsWith('/assets/gallery/')) || cards.find((c) => (c.querySelector<HTMLElement>('.galeria-open-btn')?.dataset.src || '').startsWith('http')) || cards[0];
+      const cover = coverCard?.querySelector<HTMLElement>('.galeria-open-btn')?.dataset.src || '';
+      return {
+        sec, name, slug, count: visibleCards.length, cover,
+        newest: metas.map((m) => m[0]).sort().pop() || '',
+        pop: metas.length ? metas.reduce((s, m) => s + (m[2] || 0), 0) / metas.length : 0,
+        likes: metas.reduce((s, m) => s + (m[1] || 0), 0),
+        series: glSeriesFor(name),
+        visible: visibleCards.length > 0,
+      };
+    });
+    const active = car ? entries.find((e) => e.slug === car || glSlugify(e.name) === car) : undefined;
+    const byName = (a: Entry, b: Entry) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' });
+    if (active) {
+      for (const e of entries) e.sec.hidden = e !== active || !e.visible;
+      grid.hidden = false;
+      glCarIndexEl.hidden = true;
+      glCarBarEl.hidden = false;
+      {
+        const back = glCarBarEl.querySelector<HTMLAnchorElement>('.gl-back');
+        if (back) back.href = '/gallery/' + (mode !== 'name' ? '?sort=' + mode : '');
+      }
+      (glCarBarEl.querySelector('.gl-carbar-title') as HTMLElement).textContent = active.name;
+      (glCarBarEl.querySelector('.gl-car-count') as HTMLElement).textContent = active.count + (active.count === 1 ? ' foto' : ' fotos');
+      if (mode === 'new' || mode === 'popular') {
+        const inner = active.sec.querySelector<HTMLElement>('.gl-car-grid');
+        const cards = Array.from(active.sec.querySelectorAll<HTMLElement>('.galeria-card'));
+        cards.sort((a, b) => {
+          const ma = glMetaOf(a) || ['', 0, 0];
+          const mb = glMetaOf(b) || ['', 0, 0];
+          return mode === 'new' ? mb[0].localeCompare(ma[0]) : (mb[1] - ma[1]) || (mb[2] - ma[2]);
+        });
+        for (const c of cards) inner?.appendChild(c);
+      }
+      return;
+    }
+    for (const e of entries) e.sec.hidden = true;
+    grid.hidden = true;
+    glCarBarEl.hidden = true;
+    glCarIndexEl.hidden = false;
+    const list = entries.filter((e) => e.visible).sort((a, b) => {
+      if (mode === 'new') return b.newest.localeCompare(a.newest) || byName(a, b);
+      if (mode === 'popular') return (b.likes - a.likes) || (b.pop - a.pop) || byName(a, b);
+      if (mode === 'series') return (a.series?.order ?? 9999) - (b.series?.order ?? 9999) || byName(a, b);
+      return byName(a, b);
+    });
+    const cardHtml = (e: Entry) => {
+      const a = document.createElement('a');
+      a.className = 'gl-car-card';
+      a.href = '/gallery/?car=' + encodeURIComponent(e.slug) + (mode !== 'name' ? '&sort=' + mode : '');
+      const cover = document.createElement('span');
+      cover.className = 'gl-car-cover';
+      const img = document.createElement('img');
+      img.src = e.cover; img.alt = e.name; img.loading = 'lazy'; img.decoding = 'async'; img.referrerPolicy = 'no-referrer';
+      cover.appendChild(img);
+      const meta = document.createElement('span');
+      meta.className = 'gl-car-meta';
+      const nm = document.createElement('span'); nm.className = 'gl-car-name'; nm.textContent = e.name;
+      const ct = document.createElement('span'); ct.className = 'gl-car-count'; ct.textContent = e.count + (e.count === 1 ? ' foto' : ' fotos');
+      meta.append(nm, ct);
+      a.append(cover, meta);
+      return a;
+    };
+    glCarIndexEl.replaceChildren();
+    if (mode === 'series') {
+      const bySeries = new Map<string, Entry[]>();
+      for (const e of list) {
+        const k = e.series?.name || 'Otras';
+        bySeries.set(k, [...(bySeries.get(k) || []), e]);
+      }
+      for (const [name, es] of bySeries) {
+        const sec = document.createElement('section');
+        sec.className = 'gl-series-block';
+        const head = document.createElement('div');
+        head.className = 'gl-car-head';
+        const h = document.createElement('h2'); h.textContent = name;
+        const c = document.createElement('span'); c.className = 'gl-car-count'; c.textContent = es.length + (es.length === 1 ? ' coche' : ' coches');
+        head.append(h, c);
+        const g = document.createElement('div'); g.className = 'gl-car-index-grid';
+        for (const e of es) g.appendChild(cardHtml(e));
+        sec.append(head, g);
+        glCarIndexEl.appendChild(sec);
+      }
+    } else {
+      const g = document.createElement('div'); g.className = 'gl-car-index-grid';
+      for (const e of list) g.appendChild(cardHtml(e));
+      glCarIndexEl.appendChild(g);
+    }
   };
 
   const appendRemotePhotos = (photos: any[]) => {
@@ -1150,7 +1315,7 @@ const gallerySchema = {
     const qCar = normSlug(qs.get('car') || '');
     const qTrack = normSlug(qs.get('track') || '');
     const filtered = staticCatalog.filter((it) => {
-      if (qCar) {
+      if (qCar && viewCircuits) {
         const s = normSlug(it.carSlug || '');
         return Boolean(s) && (s === qCar || s.includes(qCar) || qCar.includes(s));
       }
@@ -1195,7 +1360,12 @@ const gallerySchema = {
     });
   });
 
+  {
+    const s0 = new URLSearchParams(location.search).get('sort') || 'name';
+    if (sortSelect) sortSelect.value = ['name', 'new', 'popular', 'series'].includes(s0) ? s0 : 'name';
+  }
   renderStaticCatalog(false);
+  window.addEventListener('popstate', () => renderGalleryCarIndex());
 
   document.getElementById('glLbLikeBtn')?.addEventListener('click', async () => {
     const lbLikeBtn = document.getElementById('glLbLikeBtn') as HTMLButtonElement | null;

@@ -9,26 +9,62 @@ import schedule from '../../desktop/src/season_schedule_2027_s1.json';
 import desktopPkg from '../../desktop/package.json';
 import { OFFICIAL_BRAND_PATHS } from '../../desktop/src/cars/brand-icons';
 import { getSeriesLogoEntry } from '../lib/car-series';
+import { CAR_CATALOG_LIST } from '../../desktop/src/cars/catalog';
+import { getCarSlug, getProgrammaticSetupCars } from '../lib/setups-seo';
+import { carGroup } from '../lib/car-group';
 
 // Slugs de garage ya usados en esta página. El calendario trae nombres de coche, no ids de carpeta.
 const GT3_CARS = 'acuransxevo22gt3,amvantageevogt3,audir8gt3,audir8lmsevo2gt3,bmwm4gt3,chevyvettez06rgt3,ferrari296gt3,fordmustanggt3,lamborghinievogt3,mclaren720sgt3,mercedesamgevogt3,mercedesamggt3,porsche992rgt3';
 const IMSA_CARS = `acuraarx06gtp,amvalkyriegtp,bmwlmdh,cadillacvseriesrgtp,dallarap217,ferrari499p,porsche963gtp,${GT3_CARS}`;
 const PCC_CARS = 'mx5 cup,toyotagr86,bmwm2csr,bmwm2g87,renaultcliocup';
 
-const SHOWCASE_BRANDS = [
-  { name: 'Porsche', code: 'P911 / P963', color: '#D5001C', path: OFFICIAL_BRAND_PATHS['logo-porsche'] },
-  { name: 'Ferrari', code: 'F296 / F499P', color: '#DC0000', path: OFFICIAL_BRAND_PATHS['logo-ferrari'] },
-  { name: 'BMW M', code: 'M4 / BMWH', color: '#1C69D4', path: OFFICIAL_BRAND_PATHS['logo-bmw'] },
-  { name: 'Ford', code: 'FORD GT3', color: '#38BDF8', path: OFFICIAL_BRAND_PATHS['logo-ford'] },
-  { name: 'McLaren', code: 'MACLA 720S', color: '#FF8700', path: OFFICIAL_BRAND_PATHS['logo-mclaren'] },
-  { name: 'Mercedes-AMG', code: 'AMG GT3', color: '#00D2BE', path: OFFICIAL_BRAND_PATHS['logo-mercedes'] },
-  { name: 'Aston Martin', code: 'AMR / VALK', color: '#2DD4BF', path: OFFICIAL_BRAND_PATHS['logo-aston'] },
-  { name: 'Cadillac', code: 'CADDY GTP', color: '#D4AF37', path: OFFICIAL_BRAND_PATHS['logo-cadillac'] },
-  { name: 'Corvette', code: 'VETTE Z06', color: '#EAB308', path: OFFICIAL_BRAND_PATHS['logo-chevy'] },
-  { name: 'Audi Sport', code: 'R8 EVO II', color: '#F43F5E', path: OFFICIAL_BRAND_PATHS['logo-audi'] },
-  { name: 'Lamborghini', code: 'HUR EVO2', color: '#DDB321', path: OFFICIAL_BRAND_PATHS['logo-lambo'] },
-  { name: 'Acura', code: 'ACURA GTP', color: '#E11D48', path: OFFICIAL_BRAND_PATHS['logo-acura'] },
-].filter((b) => Boolean(b.path));
+// Marquee de marcas: cada chip es un coche concreto del catálogo (nombres reales) y enlaza a su ficha.
+const SHOWCASE_CARS: Array<{ brand: string; folders: string[]; logo: string; color: string }> = [
+  { brand: 'Porsche', folders: ['porsche992rgt3', 'porsche963gtp'], logo: 'logo-porsche', color: '#D5001C' },
+  { brand: 'Ferrari', folders: ['ferrari296gt3', 'ferrari499p'], logo: 'logo-ferrari', color: '#DC0000' },
+  { brand: 'BMW M', folders: ['bmwm4gt3', 'bmwlmdh'], logo: 'logo-bmw', color: '#1C69D4' },
+  { brand: 'Ford', folders: ['fordmustanggt3'], logo: 'logo-ford', color: '#38BDF8' },
+  { brand: 'McLaren', folders: ['mclaren720sgt3'], logo: 'logo-mclaren', color: '#FF8700' },
+  { brand: 'Mercedes-AMG', folders: ['mercedesamggt3'], logo: 'logo-mercedes', color: '#00D2BE' },
+  { brand: 'Aston Martin', folders: ['amvantageevogt3', 'amvalkyriegtp'], logo: 'logo-aston', color: '#2DD4BF' },
+  { brand: 'Cadillac', folders: ['cadillacvseriesrgtp'], logo: 'logo-cadillac', color: '#D4AF37' },
+  { brand: 'Corvette', folders: ['chevyvettez06rgt3'], logo: 'logo-chevy', color: '#EAB308' },
+  { brand: 'Audi Sport', folders: ['audir8lmsevo2gt3'], logo: 'logo-audi', color: '#F43F5E' },
+  { brand: 'Lamborghini', folders: ['lamborghinievogt3'], logo: 'logo-lambo', color: '#DDB321' },
+  { brand: 'Acura', folders: ['acuraarx06gtp'], logo: 'logo-acura', color: '#E11D48' },
+];
+
+const catalogByFolder = new Map(CAR_CATALOG_LIST.map((c) => [c.carFolder.toLowerCase(), c]));
+const setupsSlugs = new Set(getProgrammaticSetupCars().map((c) => getCarSlug(c)));
+const carPageExists = (folder: string) => {
+  const c = catalogByFolder.get(folder);
+  return Boolean(c && (c as { previewImg?: string }).previewImg);
+};
+const chipHref = (folder: string): string => {
+  if (carPageExists(folder)) return `/car/${folder}/`;
+  const c = catalogByFolder.get(folder);
+  const setupSlug = c ? getCarSlug(c) : '';
+  if (setupSlug && setupsSlugs.has(setupSlug)) return `/setups/${setupSlug}/`;
+  const g = carGroup('', folder);
+  const groupSlug = (g.key.replace(/^[a-z]:/, '') || folder).toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  return `/wallpapers/?car=${encodeURIComponent(groupSlug)}`;
+};
+const SHOWCASE_BRANDS = SHOWCASE_CARS.flatMap((b) =>
+  b.folders.flatMap((folder) => {
+    const car = catalogByFolder.get(folder);
+    if (!car) return [];
+    const full = carGroup('', folder).name;
+    return [{
+      name: b.brand,
+      code: car.model,
+      full,
+      href: chipHref(folder),
+      isCarPage: carPageExists(folder),
+      color: b.color,
+      path: OFFICIAL_BRAND_PATHS[b.logo],
+    }];
+  }),
+).filter((b) => Boolean(b.path));
 
 function trackQuery(rawTrack: string): string {
   const t = rawTrack || '';
@@ -360,15 +396,14 @@ const appVersion = desktopPkg.version;
   <!-- ===================================================================== -->
   <!-- 1B. INFINITE MANUFACTURER & TELEMETRY TICKER                          -->
   <!-- ===================================================================== -->
-  <div data-i18n-aria="p.c9vjlo" class="g-brand-ribbon" aria-label="Fabricantes soportados en el Garage y HUD">
+  <div data-i18n-aria="p.c9vjlo" class="g-brand-ribbon" aria-label="Coches y fabricantes: enlaces a la ficha de cada coche">
     <div class="g-brand-ribbon__track">
       {[...SHOWCASE_BRANDS, ...SHOWCASE_BRANDS].map((b, idx) => (
-        <a href={ROUTES.garage} class="g-brand-chip" tabindex={idx >= SHOWCASE_BRANDS.length ? -1 : undefined} aria-hidden={idx >= SHOWCASE_BRANDS.length ? "true" : undefined}>
+        <a href={b.href} class="g-brand-chip" aria-label={`${b.full}: ${b.isCarPage ? 'ver ficha del coche' : 'ver setups'}`} tabindex={idx >= SHOWCASE_BRANDS.length ? -1 : undefined} aria-hidden={idx >= SHOWCASE_BRANDS.length ? "true" : undefined}>
           <svg viewBox="0 0 24 24" width="16" height="16" fill={b.color} aria-hidden="true">
             <path fill-rule="evenodd" clip-rule="evenodd" d={b.path} />
           </svg>
-          <strong>{b.name}</strong>
-          <span>{b.code}</span>
+          <strong>{b.full}</strong>
         </a>
       ))}
     </div>
@@ -875,6 +910,22 @@ const appVersion = desktopPkg.version;
     .g-brand-chip:hover {
       border-color: var(--r-accent);
       transform: translateY(-1px);
+    }
+    .g-brand-ribbon:focus-within .g-brand-ribbon__track {
+      animation-play-state: paused;
+    }
+    .g-brand-chip {
+      min-height: 44px;
+    }
+    .g-brand-chip:focus-visible {
+      outline: 2px solid var(--r-accent);
+      outline-offset: 2px;
+      border-color: var(--r-accent);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .g-brand-ribbon { overflow-x: auto; mask-image: none; -webkit-mask-image: none; }
+      .g-brand-chip { transition: none; }
+      .g-brand-chip:hover { transform: none; }
     }
     .g-brand-chip span {
       color: var(--r-muted);

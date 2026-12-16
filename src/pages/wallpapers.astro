@@ -2,6 +2,8 @@
 import { linkTo } from "../lib/site-links";
 import Layout from "../layouts/Layout.astro";
 import { absoluteWallpaperUrl, getWallpaperCatalog } from "../lib/wallpaper-catalog";
+import communityManifest from "../data/gallery-community-photos.json";
+import { carGroup } from "../lib/car-group";
 
 const catalog = await getWallpaperCatalog();
 const ROAD_EXCLUDE_RE = /\b(oval|dirt|nascar|sprint\s*car|midget|rallycross)\b/i;
@@ -77,6 +79,37 @@ const gallerySections = [...carSectionMap.entries()]
     return av - bv || a.name.localeCompare(b.name, "es", { sensitivity: "base" });
   });
 const carSectionCount = gallerySections.length;
+const photoMeta = new Map<string, { addedAt: string; likes: number; popularity: number }>();
+for (const p of communityManifest.photos as Array<{ id: string; addedAt?: string; likes?: number; popularity?: number }>) {
+  photoMeta.set(p.id, { addedAt: p.addedAt || "", likes: p.likes || 0, popularity: p.popularity || 0 });
+}
+const carSlugFor = (group: { name: string; items: typeof allWallpapers }) => {
+  const slug = (group.items[0]?.carSlug || group.name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return slug || "varios-coches";
+};
+const carIndex = gallerySections.map((group) => {
+  const metas = group.items.map((w) => photoMeta.get(w.id)).filter(Boolean) as Array<{ addedAt: string; likes: number; popularity: number }>;
+  const newest = metas.map((m) => m.addedAt).sort().pop() || "";
+  const popularity = metas.reduce((s, m) => s + (m.popularity || 0), 0) / Math.max(1, metas.length);
+  const likes = metas.reduce((s, m) => s + (m.likes || 0), 0);
+  const cover = group.items.find((w) => w.img.startsWith("/assets/gallery/")) || group.items.find((w) => w.img.startsWith("http")) || group.items[0];
+  return {
+    slug: carSlugFor(group),
+    sectionId: group.id,
+    name: group.name,
+    count: group.items.length,
+    cover: cover.img,
+    newest,
+    popularity: Math.round(popularity * 10) / 10,
+    likes,
+    seriesId: group.items[0]?.seriesId || "",
+    seriesName: group.items[0]?.seriesName || "Otras",
+    seriesOrder: Math.min(...group.items.map((w) => w.seriesOrder)),
+    brand: group.items[0]?.brand || "",
+    search: (group.name + " " + group.items.map((w) => w.title + " " + w.circuit).join(" ")).toLowerCase(),
+  };
+});
+
 const pageTitle = "iRacing Wallpapers by Series (16:9 & Mobile)";
 const pageDescription = `Download ${allWallpapers.length} high-resolution iRacing wallpapers grouped by official series, available in 16:9 desktop and 9:16 mobile formats. MMT Team.`;
 const pageUrl = "https://muntru.me/wallpapers/";
@@ -124,6 +157,13 @@ const pageSchema = {
           <option value="all">Todas las marcas</option>
           {brandsList.map((brand) => <option value={brand}>{brand}</option>)}
         </select>
+        <label class="wp-sr" for="wpSortSelect">Ordenar</label>
+        <select id="wpSortSelect">
+          <option value="name">A–Z</option>
+          <option value="new">Nuevos</option>
+          <option value="popular">Populares</option>
+          <option value="series">Series</option>
+        </select>
         <button type="button" id="wpDownloadSelBtn" disabled class="wp-btn wp-btn-primary wp-num">
           Descargar selección .ZIP (<span id="wpSelCount">0</span>)
         </button>
@@ -153,6 +193,20 @@ const pageSchema = {
           <button type="button" id="wpEmptyClear" class="wp-btn">Limpiar filtros</button>
         </div>
 
+        <div id="wpCarViewBar" class="wp-carbar" hidden>
+          <a class="wp-btn" id="wpCarBack" href="/wallpapers/">← Todos los coches</a>
+          <h2 id="wpCarViewTitle" class="wp-carbar-title"></h2>
+          <span class="wp-num wp-count" id="wpCarViewCount"></span>
+        </div>
+        <div id="wpCarIndex" class="wp-car-index" aria-label="Coches">
+          {carIndex.map((c) => (
+            <a class="wp-car-card" href={"/wallpapers/?car=" + encodeURIComponent(c.slug)} data-car-slug={c.slug} data-section={c.sectionId} data-name={c.name} data-brand={c.brand} data-search={c.search} data-newest={c.newest} data-pop={c.popularity} data-likes={c.likes} data-series-id={c.seriesId} data-series-name={c.seriesName} data-series-order={c.seriesOrder} data-photos={c.count}>
+              <span class="wp-car-cover"><img src={c.cover} alt={c.name} width="640" height="360" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></span>
+              <span class="wp-car-meta"><span class="wp-car-name">{c.name}</span><span class="wp-num wp-count">{c.count} {c.count === 1 ? "foto" : "fotos"}</span></span>
+            </a>
+          ))}
+        </div>
+        <div id="wpSeriesIndex" class="wp-series-index" hidden></div>
         <div id="wpGrid" class="wp-groups">
           {gallerySections.map((group) => (
             <section class="wp-series wp-group" data-series={group.id} aria-labelledby={"h-" + group.id}>
@@ -162,7 +216,7 @@ const pageSchema = {
               </div>
               <div class="wp-grid">
                 {group.items.map((w) => (
-                  <article class="wp-card" data-id={w.id} data-brand={w.brand} data-search={[w.brand, w.model, w.title, w.seriesName, w.carClass, w.circuit].join(" ").toLowerCase()}>
+                  <article class="wp-card" data-id={w.id} data-brand={w.brand} data-search={[w.brand, w.model, w.title, w.seriesName, w.carClass, w.circuit].join(" ").toLowerCase()} data-added={photoMeta.get(w.id)?.addedAt || ""} data-pop={photoMeta.get(w.id)?.popularity ?? ""} data-likes={photoMeta.get(w.id)?.likes ?? ""}>
                     <button type="button" class="wp-thumb-wrap wp-thumb" data-preview-id={w.id} aria-label={"Ver " + (w.alt || w.title)}>
                       <img src={w.img} alt={w.alt} width="640" height="360" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="if(!this.dataset.proxied&&this.src.startsWith('http')){this.dataset.proxied='1';this.src='https://api.muntru.me/api/media/proxy?url='+encodeURIComponent(this.getAttribute('src')||'');}" />
                     </button>
@@ -453,7 +507,8 @@ const pageSchema = {
       history.replaceState(history.state, "", u.pathname + u.search + u.hash);
     }
 
-    function applyFilters() {
+    let applyFilters = () => {};
+    applyFilters = () => {
       const brand = brandSelect?.value || "all";
       const q = (searchInput?.value || "").trim().toLowerCase();
       const packIds = activePackFilter ? new Set(packsMeta.find((p) => p.id === activePackFilter)?.itemIds || []) : null;
@@ -916,5 +971,162 @@ const pageSchema = {
         subStatus.textContent = resp?.ok && data.ok ? data.message : (data.error || "Error enviando.");
       }
     });
-  </script>
+      // Índice de coches: una tarjeta por coche; ?car=<slug> abre todas sus fotos.
+    {
+      const carIndexEl = document.getElementById("wpCarIndex");
+      const seriesIndexEl = document.getElementById("wpSeriesIndex");
+      const carBar = document.getElementById("wpCarViewBar");
+      const carBack = document.getElementById("wpCarBack") as HTMLAnchorElement | null;
+      const sortSelect = document.getElementById("wpSortSelect") as HTMLSelectElement | null;
+      const grid = document.getElementById("wpGrid");
+      const carCards = Array.from(document.querySelectorAll<HTMLAnchorElement>(".wp-car-card"));
+      const carParam = () => (new URLSearchParams(location.search).get("car") || "").toLowerCase();
+      const sortParam = () => {
+        const s = new URLSearchParams(location.search).get("sort") || sortSelect?.value || "name";
+        return ["name", "new", "popular", "series"].includes(s) ? s : "name";
+      };
+      if (sortSelect) sortSelect.value = sortParam();
+
+      const sortCarCards = (list: HTMLAnchorElement[], mode: string) => {
+        const byName = (a: HTMLAnchorElement, b: HTMLAnchorElement) => (a.dataset.name || "").localeCompare(b.dataset.name || "", "es", { sensitivity: "base" });
+        return [...list].sort((a, b) => {
+          if (mode === "new") return (b.dataset.newest || "").localeCompare(a.dataset.newest || "") || byName(a, b);
+          if (mode === "popular") return Number(b.dataset.likes || 0) - Number(a.dataset.likes || 0) || Number(b.dataset.pop || 0) - Number(a.dataset.pop || 0) || byName(a, b);
+          if (mode === "series") return Number(a.dataset.seriesOrder || 9999) - Number(b.dataset.seriesOrder || 9999) || byName(a, b);
+          return byName(a, b);
+        });
+      };
+
+      const renderIndex = () => {
+        if (!carIndexEl) return;
+        const mode = sortParam();
+        const visible = carCards.filter((c) => !c.hidden);
+        if (mode === "series" && seriesIndexEl) {
+          const groups = new Map<string, HTMLAnchorElement[]>();
+          for (const c of sortCarCards(visible, mode)) {
+            const k = c.dataset.seriesName || "Otras";
+            groups.set(k, [...(groups.get(k) || []), c]);
+          }
+          seriesIndexEl.replaceChildren();
+          for (const [name, list] of groups) {
+            const sec = document.createElement("section");
+            sec.className = "wp-series-block";
+            const head = document.createElement("div");
+            head.className = "wp-group-head";
+            const h = document.createElement("h3");
+            h.textContent = name;
+            const n = document.createElement("span");
+            n.className = "wp-num wp-count";
+            n.textContent = list.length + (list.length === 1 ? " coche" : " coches");
+            head.append(h, n);
+            const g = document.createElement("div");
+            g.className = "wp-car-grid";
+            for (const c of list) g.appendChild(c);
+            sec.append(head, g);
+            seriesIndexEl.appendChild(sec);
+          }
+          seriesIndexEl.hidden = false;
+          carIndexEl.hidden = true;
+        } else {
+          for (const c of sortCarCards(visible, mode)) carIndexEl.appendChild(c);
+          for (const c of carCards.filter((c) => c.hidden)) carIndexEl.appendChild(c);
+          carIndexEl.hidden = false;
+          if (seriesIndexEl) seriesIndexEl.hidden = true;
+        }
+      };
+
+      const applyCarView = () => {
+        const car = carParam();
+        const match = car ? carCards.find((c) => (c.dataset.carSlug || "") === car) : undefined;
+        const inCar = Boolean(match);
+        // tarjetas de coche visibles según pack/búsqueda/marca
+        const packIds = activePackFilter ? new Set(packsMeta.find((p) => p.id === activePackFilter)?.itemIds || []) : null;
+        const brand = brandSelect?.value || "all";
+        const q = (searchInput?.value || "").trim().toLowerCase();
+        for (const c of carCards) {
+          const section = document.querySelector<HTMLElement>(`.wp-group[data-series="${c.dataset.section}"]`);
+          const cards = section ? Array.from(section.querySelectorAll<HTMLElement>(".wp-card")) : [];
+          const anyVisible = cards.some((card) => card.style.display !== "none");
+          c.hidden = !anyVisible;
+          const cnt = c.querySelector(".wp-count");
+          if (cnt && (packIds || brand !== "all" || q)) {
+            const n = cards.filter((card) => card.style.display !== "none").length;
+            cnt.textContent = n + (n === 1 ? " foto" : " fotos");
+          }
+          const u = new URL("/wallpapers/", location.origin);
+          u.searchParams.set("car", c.dataset.carSlug || "");
+          if (activePackFilter) u.searchParams.set("pack", activePackFilter);
+          if (sortParam() !== "name") u.searchParams.set("sort", sortParam());
+          c.href = u.pathname + u.search;
+        }
+        document.querySelectorAll<HTMLElement>(".wp-group").forEach((section) => {
+          if (!inCar) { section.hidden = true; return; }
+          section.hidden = section.dataset.series !== match!.dataset.section || !Array.from(section.querySelectorAll<HTMLElement>(".wp-card")).some((card) => card.style.display !== "none");
+        });
+        if (grid) grid.hidden = !inCar;
+        if (carBar) {
+          carBar.hidden = !inCar;
+          if (inCar && match) {
+            const title = document.getElementById("wpCarViewTitle");
+            const count = document.getElementById("wpCarViewCount");
+            const section = document.querySelector<HTMLElement>(`.wp-group[data-series="${match.dataset.section}"]`);
+            const n = section ? Array.from(section.querySelectorAll<HTMLElement>(".wp-card")).filter((c) => c.style.display !== "none").length : 0;
+            if (title) title.textContent = match.dataset.name || "";
+            if (count) count.textContent = n + (n === 1 ? " foto" : " fotos");
+            if (carBack) {
+              const u = new URL("/wallpapers/", location.origin);
+              if (activePackFilter) u.searchParams.set("pack", activePackFilter);
+              if (sortParam() !== "name") u.searchParams.set("sort", sortParam());
+              carBack.href = u.pathname + u.search;
+            }
+          }
+        }
+        if (inCar) {
+          if (carIndexEl) carIndexEl.hidden = true;
+          if (seriesIndexEl) seriesIndexEl.hidden = true;
+          const section = document.querySelector<HTMLElement>(`.wp-group[data-series="${match!.dataset.section}"]`);
+          const mode = sortParam();
+          if (section && (mode === "new" || mode === "popular")) {
+            const inner = section.querySelector<HTMLElement>(".wp-grid");
+            const cards = Array.from(section.querySelectorAll<HTMLElement>(".wp-card"));
+            cards.sort((a, b) => mode === "new"
+              ? (b.dataset.added || "").localeCompare(a.dataset.added || "")
+              : Number(b.dataset.likes || 0) - Number(a.dataset.likes || 0) || Number(b.dataset.pop || 0) - Number(a.dataset.pop || 0));
+            for (const c of cards) inner?.appendChild(c);
+          }
+        } else {
+          renderIndex();
+        }
+      };
+
+      const baseApply = applyFilters;
+      applyFilters = () => { baseApply(); applyCarView(); };
+      sortSelect?.addEventListener("change", () => {
+        const u = new URL(location.href);
+        if (sortSelect.value === "name") u.searchParams.delete("sort"); else u.searchParams.set("sort", sortSelect.value);
+        history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+        applyCarView();
+      });
+      window.addEventListener("popstate", () => applyCarView());
+      applyCarView();
+    }
+</script>
+    <style is:global>
+      .wp-car-index, .wp-car-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+      .wp-series-index { display:flex; flex-direction:column; gap:32px; }
+      .wp-car-card { display:flex; flex-direction:column; gap:0; padding:6px; border:1px solid var(--wp-line); border-radius:14px; background:var(--wp-surface); color:var(--wp-text); text-decoration:none; transition:border-color .15s ease; }
+      .wp-car-card:hover { border-color:#4b5563; }
+      .wp-car-card[hidden] { display:none !important; }
+      .wp-car-cover { display:block; aspect-ratio:16/9; overflow:hidden; border-radius:8px; background:#05070a; }
+      .wp-car-cover img { width:100%; height:100%; object-fit:cover; display:block; }
+      .wp-car-meta { display:flex; align-items:baseline; justify-content:space-between; gap:8px; padding:10px 6px 4px; }
+      .wp-car-name { font-size:14px; font-weight:600; line-height:1.3; }
+      .wp-carbar { display:flex; align-items:center; gap:14px; margin-bottom:16px; }
+      .wp-carbar-title { margin:0; font-size:22px; font-weight:650; letter-spacing:-.01em; }
+      .wp-carbar .wp-count { margin-left:auto; }
+      .wp-group .wp-group-head { display:none; }
+      @media (max-width:1100px) { .wp-car-index, .wp-car-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+      @media (max-width:760px) { .wp-car-index, .wp-car-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+      @media (max-width:460px) { .wp-car-index, .wp-car-grid { grid-template-columns:1fr; } }
+    </style>
 </Layout>
