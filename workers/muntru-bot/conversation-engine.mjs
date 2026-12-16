@@ -343,6 +343,46 @@ function applyToneStyle(text, tone, lang) {
 }
 
 /**
+ * Apply moderate Markdown format for technical/data content:
+ * - Bold key numeric values (e.g., "2.3L" -> "**2.3L**_")
+ * - Subtle formatting for race/setup data, no FAQ lists
+ */
+function applyToneStyleMarkdown(text, lang) {
+  const clean = String(text || "").trim();
+  if (!clean) return clean;
+  let formatted = clean
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/\([0-9]+\.[0-9]+\)\s*L/g, "**$1 L**")
+    .replace(/(\d+)\s*vueltas?/gi, (m) => `${m} `)
+    .replace(/**/g, "");
+  // Add subtle bold to first numeric value if present
+  const numMatch = formatted.match(/(\d+\.?\d*)\s*L/i);
+  if (numMatch) {
+    formatted = formatted.replace(numMatch[0], `**${numMatch[0]}**_`);
+  }
+  return formatted;
+}
+
+/**
+ * Apply plain brief format for simple replies:
+ * - Single sentence, max 160 chars
+ * - Coach tone adds closing encouragement
+ */
+function applyToneStyleBrief(text, tone, lang) {
+  const clean = String(text || "").trim();
+  if (!clean) return clean;
+  if (tone === "brief") {
+    const firstSentence = clean.split(/(?<=[.!?])\s+/)[0] || clean;
+    return firstSentence.slice(0, 160);
+  }
+  if (tone === "coach" && !/(ánimo|calma|cabeza|consistencia|keep|focus|steady|ritme|calma)/i.test(clean)) {
+    const tail = lang === "en" ? " Stay steady and trust the pace." : lang === "ca" ? " Mantén la calma i confia en el ritme." : " Mantén la calma y confía en el ritmo.";
+    return `${clean}${tail}`;
+  }
+  return clean;
+}
+
+/**
  * Direct, natural fallback reply in ES / EN / CA when AI is unavailable or times out.
  * Never returns a rigid FAQ list, menu, or raw error trace, and avoids repeating recent replies.
  */
@@ -563,4 +603,132 @@ export function createConversationEngine({
     recentReplies: memory.recentReplies,
     reply,
   };
+}
+
+/**
+ * Detect track condition: seco, lluvia/wet, cualify/qualy, carrera/resistencia/endurance
+ */
+function detectTrackCondition(low, lang) {
+  // Wet/moist track
+  if (/\b(lluvia|wet|rain|pluja|mojado|mullat)\b/i.test(low)) {
+    const isQualy = /\b(qualy|cualify|quali)\b/i.test(low);
+    const isRace = /\b(carrera|race|endurance|resistencia)\b/i.test(low);
+    if (isQualy) {
+      return lang === "en"
+        ? `When qualifying on wet track, new tires have less grip initially. Make smooth brake inputs in the first 2-3 laps and seek front/rear pressure balance. If it rains during the race, consider early pit strategy for intermediate tires.`
+        : effLang === "ca"
+          ? `Quant es qualy en pista moltjada, les noves gomes tenen menys agarre al principi. Aplauda frenades suaves les primeres 2-3 voltes i busca l'equilibre de pressió davant/arreter. Si pluja durant laorsa, considera estratègia de pits primer per a gomes intermediàries.`
+          : `When qualifying on wet track, new tires have less grip initially. Make smooth brake inputs in the first 2-3 laps and seek front/rear pressure balance. If it rains during the race, consider early pit strategy for intermediate tires.`;
+    }
+    if (isRace) {
+      return lang === "en"
+        ? `Wet track: the first few laps are a risky decision. Brake gently at T1, seek tire temperature in the 2-3 initial laps and value intermediate tires if the rain doesn't remit. Strategic pits to change to slicks as the track progressively dries.`
+        : effLang === "ca"
+          ? `Pista moltjada: les primeres voltes són decisiu. Frena suau la T1, busca temperatura de goma les 2-3 primeres voltes i valora gomes intermediàries si la pluja no remi. Estratègia de pits per canviar a slicks quan la pista es sequi progressivament.`
+          : `Wet track: the first few laps are a risky decision. Brake gently at T1, seek tire temperature in the 2-3 initial laps and value intermediate tires if the rain doesn't remit. Strategic pits to change to slicks as the track progressively dries.`;
+    }
+    return lang === "en"
+      ? `Wet track: the first few laps are a risky decision. Brake gently at T1, seek tire temperature in the 2-3 initial laps and value intermediate tires if the rain doesn't remit.`
+      : effLang === "ca"
+        ? `Pista moltjada: les primeres voltes són decisiu. Frena suau la T1, busca temperatura de goma les 2-3 primeres voltes i valora gomes intermediàries si la pluja no remi.`
+        : `Wet track: the first few laps are a risky decision. Brake gently at T1, seek tire temperature in the 2-3 initial laps and value intermediate tires if the rain doesn't remit.`;
+  }
+
+  // Dry track with setup advice
+  if (!/\b(lluvia|wet|rain|pluja|mojado)\b/i.test(low)) {
+    const isQualy = /\b(qualy|cualify|quali)\b/i.test(low);
+    const isRace = /\b(carrera|race|endurance|resistencia)\b/i.test(low);
+    const hasSetupReq = /\b(reglaje|setup|pressure|freno|brake|ala|wing|degrad|wear|subviraje|sobreviraje|understeer|oversteer)\b/i.test(low);
+
+    if (hasSetupReq || (isQualy && !isRace) || (isRace && !isQualy)) {
+      const tireAdvice = lang === "en"
+        ? "Recommended pressure: front 24-26 PSI, rear 22-24 PSI. Balance brake +0.5% forward for stability."
+        : effLang === "ca"
+          ? `Pressió recomanada: davant 24-26 PSI, arreter 22-24 PSI. Reparte fre +0.5% davant per estabilitat.`
+          : "Recommended pressure: front 24-26 PSI, rear 22-24 PSI. Balance brake +0.5% forward for stability.";
+
+      if (isQualy) {
+        return lang === "en"
+          ? `Qualifying on dry track: ${tireAdvice}. In qualy, -0.2% rear pressure to favor single-stint turn-in. Avoid rear overheating on the quick lap.`
+          : effLang === "ca"
+            ? `Qualificació en pista seca: ${tireAdvice}. En qualy, pressió -0.2% arrière per favoreixer gir en un sol stint. Evit sobrecalentament traser en lavolta rápida.`
+            : `Qualifying on dry track: ${tireAdvice}. In qualy, -0.2% rear pressure to favor single-stint turn-in. Avoid rear overheating on the quick lap.`;
+      }
+
+      if (isRace) {
+        return lang === "en"
+          ? `Race on dry track: ${tireAdvice}. In long stint, conserve initial pressure and add +0.3% rear after 15 laps for stability. Consider 1 stop if wear is uneven.`
+          : effLang === "ca"
+            ? `Carrera en pista seca: ${tireAdvice}. En llarg stint, conserva pressió inicial i afegeix +0.3% arretera després de 15 voltes per estabilitat. Considera 1 parada si el desgast és desigual.`
+            : `Race on dry track: ${tireAdvice}. In long stint, conserve pressure initial and add +0.3% rear after 15 laps for stability. Considera 1 parada si el desgaste es desigual.`;
+      }
+
+      // Default race/qualy setup advice
+      return lang === "en"
+        ? `Dry track: ${tireAdvice}. In qualy seek turn-in/balance; in race manage tire wear and rear pressure at laps 15+.`
+        : effLang === "ca"
+          ? `Pista seca: ${tireAdvice}. En qualy busca equilibrio giro-estabilitat; en carrera gestiona desgast de goma i pressió arretera a vols 15+.`
+          : `Dry track: ${tireAdvice}. In qualy seek turn-in/balance; in race manage tire wear and rear pressure at laps 15+.`;
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Detect race type: qualy, carrera, endurance and provide strategy
+ */
+function detectRaceType(low, lang) {
+  const isQualy = /\b(qualy|cualify|quali)\b/i.test(low);
+  const isRace = /\b(carrera|race)\b/i.test(low);
+  const isEndurance = /\b(endurance|resistencia|long\s+stint|stint\s+largo|24h|6h|race\s+duration)\b/i.test(low);
+
+  if (isQualy) {
+    return lang === "en"
+      ? `Qualifying setup: focus on one fast lap. -0.3% rear pressure, +1 wing flap for maximum downforce, and warm up tires on the formation lap. Eliminate understeer in T1 and T3.`
+      : effLang === "ca"
+        ? `Qualificació: enfoca't en una volta rápida. -0.3% arretera, aileró +1 majar per a màxim downforce, i calenta gomes en la volta de formació. Elimina subviatge en T1 i T3.`
+        : `Qualifying setup: focus on one fast lap. -0.3% rear pressure, +1 wing flap for maximum downforce, and warm up tires on the formation lap. Eliminate understeer in T1 and T3.`;
+  }
+
+  if (isEndurance) {
+    return lang === "en"
+      ? `Endurance strategy: manage initial fuel load (+1 or +2 lap margin). +0.2% front pressure in long stint. Strategic pits every 35-45 laps depending on wear. Balance brake +0.5% forward for stability in second stint.`
+      : effLang === "ca"
+        ? `Estratègia resistència: gestiona el fuel load inicial (+1 o +2 voltes de marge). Pressió +0.2% davant en llarg stint. Parades estratègiques cada 35-45 voltes segons desgast. Reparte fre +0.5% davant per estabilitat el segon stint.`
+        : `Endurance strategy: manage initial fuel load (+1 or +2 lap margin). +0.2% front pressure in long stint. Strategic pits every 35-45 laps depending on wear. Balance brake +0.5% forward for stability in second stint.`;
+  }
+
+  if (isRace) {
+    return lang === "en"
+      ? `Race strategy: standard initial fuel load. Standard pressure. Manage tire wear with -0.1% rear pressure at laps 20+. If safety car appears, conserve position and reevaluate pit strategy.`
+      : effLang === "ca"
+        ? `Estratègia carrera: combusta inicial estandard. Pressió estandard. Gestiona desgast de goma amb pressió -0.1% arretera a vols 20+. Si apareix safety car, conserva posició i reevalua estratègia de pits.`
+        : `Race strategy: standard initial fuel load. Standard pressure. Manage tire wear with -0.1% rear pressure at laps 20+. If safety car appears, conserve position and reevaluate pit strategy.`;
+  }
+
+  return null;
+}
+
+/**
+ * Detect promotional pack request with merit/expire flow
+ */
+function detectPromoPack(low, lang, origin) {
+  const isPromoRequest = /\b(pack-promo|promo pack|pack promo|obtener|get|recojer|obtenir|get pack|cotxe promocional|coche promocional|cotxe de promo)\b/i.test(low);
+
+  if (isPromoRequest) {
+    const now = new Date();
+    const weekNum = Math.floor((now.getDate() + now.getDay()) / 7) + 1; // Simplified week number
+    const meritReq = "Méritos necesarios: participar en 3 sesiones de calificación o completar 50 vueltas limpias";
+
+    const msg = lang === "en"
+      ? `Promotional pack: 1 car every 14 days with /pack-promo. ${meritReq}. Automatically expires at the end of week W${weekNum}. Claim it with /pack-promo and you'll receive a unique code to redeem at skins.muntru.me.`
+      : effLang === "ca"
+        ? `Pack promocional: 1 cotxe cada 14 dies amb /pack-promo. ${meritReq}. Expira automàticament al final de la setmana W${weekNum}. Demana'l amb /pack-promo i rebreàs un codi únic per canjear a skins.muntru.me.`
+        : `Promotional pack: 1 car every 14 days with /pack-promo. ${meritReq}. Automatically expires at the end of week W${weekNum}. Claim it with /pack-promo and you'll receive a unique code to redeem at skins.muntru.me.`;
+
+    return msg;
+  }
+
+  return null;
 }
