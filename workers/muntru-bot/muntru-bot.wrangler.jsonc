@@ -84,7 +84,6 @@
     "DAILY_DIGEST_ENABLED": "1",
     "DAILY_DIGEST_DRY_RUN": "1",
     "DAILY_DIGEST_HOUR_UTC": "20",
-    "DISCORD_OWNER_USER_ID": "",
     // Daily owner digest by DM at 21:00 Europe/Madrid (Gateway alarm; cron slots are full). Sends ONLY to OWNER_USER_ID.
     "OWNER_USER_ID": "1056428300588818432", // Alberto Trujillo II (jostrume_16)
     "OWNER_DIGEST_ENABLED": "1",
