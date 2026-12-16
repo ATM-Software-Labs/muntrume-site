@@ -162,4 +162,22 @@ export function initMmtRedesign(): void {
   window.addEventListener("storage", (e) => {
     if (e.key === DISABLED_KEY || e.key === null) syncPedalsClass();
   });
+  // Wire clean WebView2 HUD recovery button
+  const recoverBtn = document.getElementById("mmtRecoverHudBtn") as HTMLButtonElement | null;
+  if (recoverBtn) {
+    recoverBtn.addEventListener("click", async () => {
+      const prev = recoverBtn.textContent;
+      recoverBtn.disabled = true;
+      recoverBtn.textContent = "Reiniciando HUD…";
+      try {
+        const { invoke } = await import("@tauri-apps/api/core");
+        await invoke("reset_overlay_window", { reopen: true });
+      } catch {
+        // outside Tauri or cancelled
+      } finally {
+        recoverBtn.disabled = false;
+        recoverBtn.textContent = prev || "Reiniciar ventana HUD";
+      }
+    });
+  }
 }

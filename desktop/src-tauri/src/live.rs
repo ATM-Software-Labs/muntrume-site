@@ -168,12 +168,26 @@ struct LiveSessionTracker {
     track_name: String,
     car_name: String,
     session_type: String,
+    real_irating: Option<i32>,
+    is_official: bool,
     last_lap: i32,
     start_pos: i32,
     finish_pos: i32,
     valid_laps: Vec<f64>,
     was_on_track: bool,
     saved_on_finish: bool,
+}
+
+#[cfg(windows)]
+#[derive(serde::Serialize, Clone, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+struct LiveSessionStatePayload {
+    mode: String,
+    session_type: String,
+    track_name: String,
+    car_name: String,
+    real_irating: Option<i32>,
+    is_official: bool,
 }
 
 #[cfg(windows)]
@@ -201,6 +215,14 @@ impl LiveSessionTracker {
         if !stype.is_empty() {
             self.session_type = stype;
         }
+        let ir_raw = crate::ibt_parser::extract_player_driver_field(yaml, "IRating:");
+        if let Ok(ir) = ir_raw.trim().parse::<i32>() {
+            if ir > 0 {
+                self.real_irating = Some(ir);
+            }
+        }
+        let official_raw = extract_yaml_scalar(yaml, "Official:");
+        self.is_official = official_raw == "1" || official_raw.eq_ignore_ascii_case("true");
     }
 
     fn flush_to_history(&self) {
@@ -257,6 +279,28 @@ fn emit_status_if_changed(app: &AppHandle, last_status: &mut Option<&'static str
 }
 
 #[cfg(windows)]
+fn emit_session_state_if_changed(
+    app: &AppHandle,
+    last_state: &mut Option<LiveSessionStatePayload>,
+    mode: &str,
+    tracker: &LiveSessionTracker,
+) {
+    use tauri::Emitter;
+    let next = LiveSessionStatePayload {
+        mode: mode.to_string(),
+        session_type: tracker.session_type.clone(),
+        track_name: tracker.track_name.clone(),
+        car_name: tracker.car_name.clone(),
+        real_irating: tracker.real_irating,
+        is_official: tracker.is_official,
+    };
+    if last_state.as_ref() != Some(&next) {
+        *last_state = Some(next.clone());
+        let _ = app.emit_to("main", "mmt-session-state", &next);
+    }
+}
+
+#[cfg(windows)]
 fn windows_loop(app: AppHandle) {
     use std::time::{Duration, Instant};
     use mmt_sync_core::{
@@ -277,11 +321,13 @@ fn windows_loop(app: AppHandle) {
     const MAIN_FRAME_MS: u64 = 100;
     const IRSDK_FRAME_MS: u64 = 100;
     let mut last_status: Option<&'static str> = None;
+    let mut last_session_state: Option<LiveSessionStatePayload> = None;
 
     loop {
         let mapping = unsafe { OpenFileMappingW(FILE_MAP_READ, 0, wide("Local\\IRSDKMemMapFileName").as_ptr()) };
         if mapping.is_null() {
             emit_status_if_changed(&app, &mut last_status, "closed");
+            emit_session_state_if_changed(&app, &mut last_session_state, "closed", &LiveSessionTracker::default());
             std::thread::sleep(Duration::from_millis(1000));
             continue;
         }
@@ -468,6 +514,17 @@ fn windows_loop(app: AppHandle) {
                         recorder.push_frame(&app, sample, &frame);
                     }
                     if last_frame_emit.elapsed() >= Duration::from_millis(IRSDK_FRAME_MS) {
+                        let live_mode: &'static str = if frame.is_replay_playing && !frame.is_on_track {
+                            "replay"
+                        } else if frame.is_on_track && frame.on_pit_road {
+                            "in_pits"
+                        } else if frame.is_on_track {
+                            "on_track"
+                        } else {
+                            "in_sim"
+                        };
+                        emit_status_if_changed(&app, &mut last_status, live_mode);
+                        emit_session_state_if_changed(&app, &mut last_session_state, live_mode, &tracker);
                         let p_idx = frame.player_car_idx.max(0) as usize;
                         let cur_lap = frame.car_idx_lap.get(p_idx).copied().unwrap_or(0);
                         let cur_pos = frame.car_idx_position.get(p_idx).copied().unwrap_or(0);

@@ -9,6 +9,7 @@ import {
   getDriverById,
 } from "./catalog";
 import { SKINS_KITS_MANIFEST_URL, edgeAssetUrl } from "./assets-config";
+import { applyOfficialKitFallbacks, isSameOriginKitFallbackUrl } from "./official-kit-fallbacks";
 import { decodeTgaToImageData } from "./tga-codec";
 import {
   renderPatternThumbnail,
@@ -4986,7 +4987,7 @@ export function initSkinsStudio(): void {
     const authHeaders: Record<string, string> = {};
     if (tk) authHeaders.Authorization = `Bearer ${tk}`;
 
-    const targetUrl = edgeAssetUrl(url);
+    const targetUrl = isSameOriginKitFallbackUrl(url) ? url : edgeAssetUrl(url);
     try {
       const isSameOrigin = targetUrl.startsWith("/");
       const res = await fetch(
@@ -5051,6 +5052,7 @@ export function initSkinsStudio(): void {
         if (indexed.mercedesamggt3 && !indexed.mercedesamgevogt3) {
           indexed.mercedesamgevogt3 = indexed.mercedesamggt3;
         }
+        applyOfficialKitFallbacks(indexed);
         officialKits = indexed;
         void loadKitWireframeForCar(state.carId);
         // Regla estricta: no inyectar logos automáticamente al arrancar; solo si el usuario los activa
@@ -5169,7 +5171,7 @@ export function initSkinsStudio(): void {
       // Priority 2: Real 1:1 UV kit layer from authenticated manifest
       // Strict rule: NEVER invent synthetic IMSA/GT3/brand decals when no real file exists.
       const localRealUrl = activeLocalKitLayers[layerKey];
-      const remoteUrl = kit?.layers?.[layerKey];
+      const remoteUrl = kit?.layers?.[layerKey] || `/assets/skins/kits/${slug}/${layerKey}.webp`;
       let verifiedRemoteUrl = "";
       if (!localRealUrl && remoteUrl) {
         verifiedRemoteUrl = await fetchOfficialAssetAsDataUrl(remoteUrl);
@@ -5409,7 +5411,7 @@ export function initSkinsStudio(): void {
           continue;
         }
         const localUrl = activeLocalKitLayers[item.key];
-        const remoteUrl = kit?.layers?.[item.key];
+        const remoteUrl = kit?.layers?.[item.key] || `/assets/skins/kits/${slug}/${item.key}.webp`;
         const resolvedUrl = localUrl || (remoteUrl ? await fetchOfficialAssetAsDataUrl(remoteUrl) : "");
         if (!resolvedUrl) continue;
         state.decals.push({
