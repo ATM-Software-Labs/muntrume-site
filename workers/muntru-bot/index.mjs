@@ -400,6 +400,7 @@ export default {
       try { const txt = await request.text(); if (txt) opts = JSON.parse(txt); } catch {}
       if (url.pathname === "/api/panel/radar-config") return json(await stub.setRadarConfig(opts));
       if (url.pathname === "/api/panel/active-window") return json(await stub.setActiveWindow(opts));
+      if (url.pathname === "/api/panel/bot-persona") return json(await stub.setBotPersona(opts));
       const guildId = opts.guildId ? String(opts.guildId).trim() : undefined;
       if (url.pathname === "/api/panel/bop-sync") return json(await stub.syncBopLaps({ force: true, dryRun: Boolean(opts.dryRun), guildId }));
       if (url.pathname === "/api/panel/radar-run") return json(await stub.runRadar({ force: true, dryRun: Boolean(opts.dryRun), guildId }));
@@ -605,6 +606,7 @@ export default {
         cmdName === "invitar" ||
         cmdName === "niveles" ||
         cmdName === "organizar" ||
+        cmdName === "estado-bot" ||
         cmdName === "Reenviar a…" ||
         cid.startsWith("fwd:") ||
         cid === "ann_lang:es" ||

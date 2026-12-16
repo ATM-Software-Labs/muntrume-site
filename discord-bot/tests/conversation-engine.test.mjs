@@ -5,7 +5,11 @@ import {
   createChannelMemory,
   buildCompactSystemPrompt,
   buildNaturalFallbackReply,
+  normalizeBotPersona,
+  parseAndComputeNaturalFuel,
+  buildQuickDebrief,
 } from "../../workers/muntru-bot/conversation-engine.mjs";
+import { handleAutosortInteraction } from "../../workers/muntru-bot/commands.mjs";
 
 const RIGID_FAQ_RE = /esto es lo que encuentro|¿c[oó]mo cargo un setup|¿d[oó]nde est[aá]n las skins|no tengo dato confirmado para esa consulta concreta/i;
 
@@ -118,4 +122,75 @@ test("conversation-engine: RAM channel memory bounds channels and messages per c
   const prompt = buildCompactSystemPrompt({ lang: "ca", recentMessages: mem.recent("c3") });
   assert.match(prompt, /Catalan/);
   assert.match(prompt, /adeu/);
+});
+
+test("conversation-engine: anti-repetition tracks last 12 recentReplies and avoids looping", async () => {
+  let lastPayload = null;
+  const repeatingAi = async (_url, opts) => {
+    lastPayload = JSON.parse(opts.body);
+    return {
+      ok: true,
+      async json() {
+        return { answer: "Buen ritmo en Monza, sigue apretando limpio en Ascari." };
+      },
+    };
+  };
+  const engine = createConversationEngine({
+    env: { MUNTRUME_AI_ENDPOINT: "https://ai.muntru.me/api/ai" },
+    fetchImpl: repeatingAi,
+  });
+
+  const r1 = await engine.reply({ text: "Hola, qué tal?", channelId: "ch-loop" });
+  const r2 = await engine.reply({ text: "Buenas de nuevo!", channelId: "ch-loop" });
+  assert.equal(r1.source, "ai");
+  // Second identical AI answer is rejected by anti-repetition guard -> fresh natural fallback
+  assert.equal(r2.source, "natural_fallback");
+  assert.notEqual(r1.content, r2.content);
+  assert.ok(lastPayload.temperature >= 0.8);
+  assert.match(lastPayload.system, /NO debes repetir/i);
+  assert.equal(engine.recentReplies("ch-loop").length, 2);
+});
+
+test("conversation-engine: persona normalization, /estado-bot persona update, natural fuel calc & quick debrief (0 D1)", async () => {
+  assert.deepEqual(normalizeBotPersona({ tone: "ingeniero", frequency: "active", language: "ca" }), {
+    tone: "ingeniero",
+    frequency: "active",
+    language: "ca",
+  });
+  assert.deepEqual(normalizeBotPersona({ tone: "invalid", frequency: "nope", language: "xx" }), {
+    tone: "box",
+    frequency: "normal",
+    language: "auto",
+  });
+
+  // Natural-language fuel/stint calculator
+  const fuel = parseAndComputeNaturalFuel("45 min a 1:47 gastando 2.3L", "es");
+  assert.ok(fuel && fuel.laps === 26 && fuel.raceFuel === 59.8 && fuel.safeFuel === 62.1);
+  assert.match(fuel.content, /59\.8 L/);
+  assert.match(fuel.content, /62\.1 L/);
+
+  // Quick stint debrief
+  const debrief = buildQuickDebrief("Hice 1:47.2 con el Chevy en Monza pero sobrecalenté traseras al final", "es");
+  assert.ok(debrief && /MMT_Z06_MNZ_R_SAFE/.test(debrief));
+
+  // Staff can update persona via /estado-bot without creating duplicate slash commands
+  let savedPatch = null;
+  const staffOut = handleAutosortInteraction(
+    {
+      type: 2,
+      member: { permissions: "8" },
+      data: {
+        name: "estado-bot",
+        options: [
+          { name: "tono", value: "brief" },
+          { name: "frecuencia", value: "mentions" },
+          { name: "idioma", value: "en" },
+        ],
+      },
+    },
+    { stub: { setBotPersona: async (p) => { savedPatch = p; } }, env: {} },
+  );
+  assert.ok(staffOut && staffOut.response.data.flags === 64);
+  await staffOut.after();
+  assert.deepEqual(savedPatch, { tone: "brief", frequency: "mentions", language: "en" });
 });

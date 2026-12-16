@@ -887,6 +887,38 @@ export function renderBotPanelHtml({
               <div class="kpi"><div class="kpi-k">Vueltas BoP</div><div class="kpi-v" id="kpiLaps">0</div></div>
             </div>
             <article class="panel-card" style="margin-top:12px">
+              <h2>Personalidad, frecuencia e idioma (0 D1)</h2>
+              <p>Ajusta cómo participa Muntru Bot en los canales permitidos (<code>#general</code> permanece bloqueado siempre).</p>
+              <div class="fld-grid">
+                <label class="fld">Tono / personalidad
+                  <select id="personaTone">
+                    <option value="box">Box (colega cercano)</option>
+                    <option value="ingeniero">Ingeniero (técnico/setups)</option>
+                    <option value="coach">Coach (motivación/mentalidad)</option>
+                    <option value="brief">Brief (ultra corto)</option>
+                  </select>
+                </label>
+                <label class="fld">Frecuencia en canales
+                  <select id="personaFreq">
+                    <option value="mentions">Solo menciones y DMs</option>
+                    <option value="normal" selected>Normal (dudas y conversación útil)</option>
+                    <option value="active">Activa (debates y resultados)</option>
+                  </select>
+                </label>
+                <label class="fld">Idioma
+                  <select id="personaLang">
+                    <option value="auto" selected>Auto (ES / EN / CA)</option>
+                    <option value="es">Español</option>
+                    <option value="en">English</option>
+                    <option value="ca">Català</option>
+                  </select>
+                </label>
+              </div>
+              <div class="row">
+                <button type="button" class="btn" id="btnSavePersona">Guardar personalidad</button>
+              </div>
+            </article>
+            <article class="panel-card" style="margin-top:12px">
               <h2>Acciones rápidas del Gateway</h2>
               <p>Despierta el Durable Object o re-registra los comandos slash en el servidor seleccionado.</p>
               <div class="row">
@@ -1133,6 +1165,12 @@ export function renderBotPanelHtml({
             var ko = document.getElementById("kpiOptOut");
             if (ko && r.data.optedOutCount != null) ko.textContent = String(r.data.optedOutCount);
             renderGuilds();
+            if (r.data.botPersona) {
+              var bp = r.data.botPersona;
+              var elT = document.getElementById("personaTone"); if (elT && bp.tone) elT.value = bp.tone;
+              var elF = document.getElementById("personaFreq"); if (elF && bp.frequency) elF.value = bp.frequency;
+              var elL = document.getElementById("personaLang"); if (elL && bp.language) elL.value = bp.language;
+            }
             if (r.data.radarConfig) {
               var rc = r.data.radarConfig;
               document.getElementById("ytOn").checked = Boolean(rc.youtube && rc.youtube.enabled);
@@ -1175,6 +1213,22 @@ export function renderBotPanelHtml({
       }
       document.getElementById("btnReload").addEventListener("click", function () {
         loadState(this);
+      });
+      document.getElementById("btnSavePersona").addEventListener("click", async function () {
+        var btn = this;
+        setBusy(true, btn);
+        try {
+          var payload = {
+            guildId: currentGuildId(),
+            tone: document.getElementById("personaTone").value,
+            frequency: document.getElementById("personaFreq").value,
+            language: document.getElementById("personaLang").value
+          };
+          var r = await apiCall("POST", "/api/panel/bot-persona", payload);
+          show("POST /api/panel/bot-persona (" + r.status + ")", r.data, r.ok);
+        } finally {
+          setBusy(false, btn);
+        }
       });
       document.getElementById("btnSaveRadar").addEventListener("click", async function () {
         var btn = this;

@@ -114,10 +114,36 @@ export const AUTOSORT_COMMANDS = [
   },
   {
     name: "estado-bot",
-    description: "Estado en vivo de Muntru Bot, ventana activa y módulos (0 D1)",
+    description: "Estado de Muntru Bot y ajuste rápido de tono, frecuencia e idioma (0 D1)",
     contexts: [0, 1, 2],
     integration_types: [0, 1],
     options: [
+      {
+        type: 3, name: "tono", description: "Staff: personalidad del bot", required: false,
+        choices: [
+          { name: "Box (colega cercano)", value: "box" },
+          { name: "Ingeniero (técnico/setups)", value: "ingeniero" },
+          { name: "Coach (motivación/mentalidad)", value: "coach" },
+          { name: "Brief (ultra corto)", value: "brief" },
+        ],
+      },
+      {
+        type: 3, name: "frecuencia", description: "Staff: frecuencia en canales permitidos", required: false,
+        choices: [
+          { name: "Solo menciones y DMs", value: "mentions" },
+          { name: "Normal (dudas y conversación útil)", value: "normal" },
+          { name: "Activa (debates y resultados)", value: "active" },
+        ],
+      },
+      {
+        type: 3, name: "idioma", description: "Staff: idioma de respuesta", required: false,
+        choices: [
+          { name: "Auto (ES / EN / CA)", value: "auto" },
+          { name: "Español", value: "es" },
+          { name: "English", value: "en" },
+          { name: "Català", value: "ca" },
+        ],
+      },
       { type: 5, name: "solo_para_mi", description: "Responder solo para mí (efímero)", required: false },
     ],
   },
@@ -482,6 +508,23 @@ export function handleAutosortInteraction(interaction, { stub, env }) {
     const opts = d.options || [];
     const get = (n) => { const o = opts.find((x) => x.name === n); return o ? o.value : undefined; };
     const isPrivate = get("solo_para_mi") === true || get("ephemeral") === true;
+    const tono = get("tono");
+    const frecuencia = get("frecuencia");
+    const idioma = get("idioma");
+    if (tono !== undefined || frecuencia !== undefined || idioma !== undefined) {
+      if (!isStaffMember(interaction.member)) return { response: eph(NO) };
+      const patch = {};
+      if (tono !== undefined) patch.tone = String(tono);
+      if (frecuencia !== undefined) patch.frequency = String(frecuencia);
+      if (idioma !== undefined) patch.language = String(idioma);
+      const after = stub && typeof stub.setBotPersona === "function" ? async () => { await stub.setBotPersona(patch); } : undefined;
+      return {
+        response: eph(
+          `Personalidad actualizada (0 D1): tono=\`${patch.tone || "sin cambios"}\` · frecuencia=\`${patch.frequency || "sin cambios"}\` · idioma=\`${patch.language || "sin cambios"}\`.`,
+        ),
+        after,
+      };
+    }
     return {
       response: {
         type: 4,

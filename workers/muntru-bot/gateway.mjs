@@ -60,7 +60,7 @@ import { createPromoCampaign } from "./promo-campaign.mjs";
 import { createOwnerCounters, classifySelfRoleReply, listDisabledFeatures, runOwnerDigest } from "./owner-digest.mjs";
 import { isOptOutMessage, recordOptOut, detectOutreachLang } from "./outreach-optout.mjs";
 import { createCachedDoStore, createAlarmScheduler } from "./do-budget.mjs";
-import { createConversationEngine } from "./conversation-engine.mjs";
+import { createConversationEngine, normalizeBotPersona, parseAndComputeNaturalFuel, buildQuickDebrief } from "./conversation-engine.mjs";
 
 const GATEWAY = "https://gateway.discord.gg/?v=10&encoding=json";
 // GUILDS + GUILD_MEMBERS (optional) + GUILD_MESSAGES + DIRECT_MESSAGES + MESSAGE_CONTENT.
@@ -72,7 +72,7 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "53";
+export const CODE_REV = "54";
 
 export class GatewayBot extends DurableObject {
   constructor(ctx, env) {
@@ -567,6 +567,16 @@ export class GatewayBot extends DurableObject {
       now: new Date(),
     });
   }
+  async getBotPersona() {
+    const saved = await this.store.get("bot_persona_config").catch(() => null);
+    return normalizeBotPersona(saved || {});
+  }
+  async setBotPersona(patch = {}) {
+    const prev = await this.getBotPersona();
+    const next = normalizeBotPersona({ ...prev, ...patch });
+    const changed = await this.store.put("bot_persona_config", next);
+    return { ok: true, d1Reads: 0, saved: Boolean(changed), botPersona: next };
+  }
   async getActiveWindow() {
     const env = await this.mergedEnv();
     const override = await this.store.get("active_window_config").catch(() => null);
@@ -596,6 +606,7 @@ export class GatewayBot extends DurableObject {
     const liveriesMap = (await this.store.get("liveries_published_map").catch(() => null)) || {};
     const optOutMap = (await this.store.get("outreach_optout_map").catch(() => null)) || {};
     const activeWindow = await this.getActiveWindow();
+    const botPersona = await this.getBotPersona();
     const raceSummaries = summarizeRaceReports(Array.isArray(raceHistory) ? raceHistory : []);
     const guildId = String(env.DISCORD_GUILD_ID || "1188239582865661992");
     const protectedRoles = PROTECTED_ROLES.map((r) => ({ id: r.id, name: r.name, preserve: true }));
@@ -619,6 +630,7 @@ export class GatewayBot extends DurableObject {
       guilds: [guildSummary],
       protectedRoles,
       activeWindow,
+      botPersona,
       radarConfig: {
         minBatch: Number(runtimeCfg?.minBatch || 2) || 2,
         youtube: { enabled: effective.youtube.enabled, channelIds: effective.youtube.channelIds, playlistIds: effective.youtube.playlistIds },
@@ -1258,10 +1270,12 @@ export class GatewayBot extends DurableObject {
               break;
             }
             if (env.PROMO_ENABLED !== "0" && (await this.maybePromoReply(m.d, { env, isDm, viaMention: true }))) break;
+            const botPersona = await this.getBotPersona();
             const convOut = await this.conversation.reply({
               text: m.d.content,
               channelId: m.d.channel_id,
               authorName: m.d.member?.nick || m.d.author?.global_name || m.d.author?.username || "Piloto",
+              persona: botPersona,
               env,
             });
             if (convOut && convOut.content) {
@@ -1294,16 +1308,18 @@ export class GatewayBot extends DurableObject {
               this.api("PUT", `/channels/${chId}/messages/${m.d.id}/reactions/${encodeURIComponent(emoji)}/@me`).catch(() => {});
             }
             const isSelfAuthor = Boolean(selfId && String(m.d.author?.id || "") === String(selfId));
+            const botPersona = await this.getBotPersona();
+            const freq = botPersona.frequency;
             let repliedInChannel = false;
-            // Human reaction to good vs bad race outcomes (RACES, RACE FORUM, AUTOMATED; never #general, never self)
-            const raceOutcome = !isSelfAuthor ? pickRaceOutcomeReply({
+            // Human reaction to good vs bad race outcomes (skipped if frequency === "mentions")
+            const raceOutcome = !isSelfAuthor && freq !== "mentions" ? pickRaceOutcomeReply({
               content: m.d.content,
               channelId: chId,
               isSelfBot: isSelfAuthor,
               isDm,
               lastReplyMs: this.lastRaceOutcomeByChannel.get(chId) || 0,
               nowMs,
-              cooldownMs: Number(env.RACE_OUTCOME_COOLDOWN_MS || 300000),
+              cooldownMs: Number(env.RACE_OUTCOME_COOLDOWN_MS || (freq === "active" ? 180000 : 300000)),
               env,
             }) : null;
             if (raceOutcome && m.d.id) {
@@ -1316,7 +1332,28 @@ export class GatewayBot extends DurableObject {
                 allowed_mentions: { parse: [] },
               }, env).catch(() => {});
             }
-            const milestone = !isMention && !repliedInChannel ? pickMilestoneComment({
+            // Fast team utilities without @mention (natural fuel/stint calc & quick stint debrief, never #general)
+            const authorUid = String(m.d.author?.id || "");
+            if (!isMention && !repliedInChannel && !isBotAuthor && !inGeneral && freq !== "mentions" && m.d.id) {
+              const effLang = botPersona.language !== "auto" ? botPersona.language : undefined;
+              const fuelHit = parseAndComputeNaturalFuel(m.d.content, effLang || "es");
+              const debriefHit = !fuelHit ? buildQuickDebrief(m.d.content, effLang || "es") : null;
+              const quickUtil = fuelHit?.content || debriefHit || null;
+              const chCool = Number(env.UNMENTIONED_CHANNEL_COOLDOWN_MS || (freq === "active" ? 45000 : 90000));
+              if (quickUtil && nowMs - (this.lastUnmentionedByChannel.get(chId) || 0) >= chCool) {
+                this.lastUnmentionedByChannel.set(chId, nowMs);
+                if (authorUid) this.lastUnmentionedByUser.set(authorUid, nowMs);
+                repliedInChannel = true;
+                this.conversation.remember(chId, { author: "Muntru Bot", text: quickUtil, isBot: true });
+                this.replyWithTyping(chId, {
+                  content: quickUtil,
+                  flags: 4,
+                  message_reference: { message_id: m.d.id },
+                  allowed_mentions: { parse: [] },
+                }, env).catch(() => {});
+              }
+            }
+            const milestone = !isMention && !repliedInChannel && freq !== "mentions" ? pickMilestoneComment({
               content: m.d.content,
               attachments: m.d.attachments,
               channelId: chId,
@@ -1337,9 +1374,8 @@ export class GatewayBot extends DurableObject {
                 allowed_mentions: { parse: [] },
               }, env).catch(() => {});
             }
-            // Natural reply without @mention in allowed channels (anti-loop, per-channel & per-user cooldown, never #general)
-            const authorUid = String(m.d.author?.id || "");
-            const unmentioned = !isMention && !repliedInChannel && !isBotAuthor ? pickUnmentionedReply({
+            // Natural reply without @mention in allowed channels (respects persona frequency, anti-loop, cooldown, never #general)
+            const unmentioned = !isMention && !repliedInChannel && !isBotAuthor && freq !== "mentions" ? pickUnmentionedReply({
               content: m.d.content,
               channelId: chId,
               userId: authorUid,
@@ -1349,14 +1385,15 @@ export class GatewayBot extends DurableObject {
               lastChannelReplyMs: this.lastUnmentionedByChannel.get(chId) || 0,
               lastUserReplyMs: authorUid ? (this.lastUnmentionedByUser.get(authorUid) || 0) : 0,
               nowMs,
-              channelCooldownMs: Number(env.UNMENTIONED_CHANNEL_COOLDOWN_MS || 90000),
-              userCooldownMs: Number(env.UNMENTIONED_USER_COOLDOWN_MS || 60000),
+              channelCooldownMs: Number(env.UNMENTIONED_CHANNEL_COOLDOWN_MS || (freq === "active" ? 45000 : 90000)),
+              userCooldownMs: Number(env.UNMENTIONED_USER_COOLDOWN_MS || (freq === "active" ? 35000 : 60000)),
               origin: env.PUBLIC_SITE_ORIGIN || "https://muntru.me",
               env,
             }) : null;
             if (unmentioned && m.d.id) {
               this.lastUnmentionedByChannel.set(chId, nowMs);
               if (authorUid) this.lastUnmentionedByUser.set(authorUid, nowMs);
+              this.conversation.remember(chId, { author: "Muntru Bot", text: unmentioned.content, isBot: true });
               this.replyWithTyping(chId, {
                 content: unmentioned.content,
                 flags: 4,
