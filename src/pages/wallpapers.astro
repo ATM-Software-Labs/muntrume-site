@@ -57,23 +57,26 @@ const packs = [
 
 const brandsList = [...new Set(allWallpapers.map((item) => item.brand).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
 
-// Group the main gallery by unique road car class (each wallpaper appears once, zero duplicates in DOM)
-const CLASS_ORDER = ["GT3", "GTP", "LMP2", "LMP3", "GT4", "GTE", "CUP", "TCR", "FORMULA", "ROAD"];
-const classMap = new Map<string, typeof allWallpapers>();
+// Agrupar por coche (A–Z); «Varios coches» al final.
+const carSectionMap = new Map<string, typeof allWallpapers>();
 for (const w of allWallpapers) {
-  const cls = (w.carClass || "ROAD").toUpperCase();
-  const arr = classMap.get(cls) || [];
+  const key = (w.model || "Varios coches").trim();
+  const arr = carSectionMap.get(key) || [];
   arr.push(w);
-  classMap.set(cls, arr);
+  carSectionMap.set(key, arr);
 }
-const gallerySections = [...classMap.entries()]
-  .map(([cls, items]) => ({
-    id: `cls-${cls.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
-    name: cls,
-    order: CLASS_ORDER.includes(cls) ? CLASS_ORDER.indexOf(cls) : 99,
-    items,
+const gallerySections = [...carSectionMap.entries()]
+  .map(([name, items]) => ({
+    id: "car-" + (items[0].carSlug || name).toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+    name,
+    items: [...items].sort((x, y) => x.shotIndex - y.shotIndex || x.title.localeCompare(y.title, "es")),
   }))
-  .sort((a, b) => a.order - b.order || b.items.length - a.items.length);
+  .sort((a, b) => {
+    const av = a.name === "Varios coches" ? 1 : 0;
+    const bv = b.name === "Varios coches" ? 1 : 0;
+    return av - bv || a.name.localeCompare(b.name, "es", { sensitivity: "base" });
+  });
+const carSectionCount = gallerySections.length;
 const pageTitle = "iRacing Wallpapers by Series (16:9 & Mobile)";
 const pageDescription = `Download ${allWallpapers.length} high-resolution iRacing wallpapers grouped by official series, available in 16:9 desktop and 9:16 mobile formats. MMT Team.`;
 const pageUrl = "https://muntru.me/wallpapers/";
@@ -99,235 +102,80 @@ const pageSchema = {
 ---
 
 <Layout title={pageTitle} description={pageDescription} canonical={pageUrl} ogImage={ogImage} ogImageAlt={allWallpapers[0]?.alt || pageTitle} schemaJson={pageSchema}>
-  <div class="min-h-screen bg-[var(--r-bg)] text-[var(--r-text)] py-10 px-4 sm:px-6">
+  <div class="wp-page min-h-screen py-10 px-4 sm:px-6">
     <div class="max-w-7xl mx-auto space-y-8">
-      <!-- HERO + FORMAT SWITCHER -->
-      <header class="border-b border-[var(--r-line)] pb-6 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-        <div class="space-y-2.5">
-          <div class="font-mono text-[11px] uppercase tracking-widest text-[var(--r-accent)] font-bold">
-            Muntrume Motorsport · {allWallpapers.length} wallpapers · {seriesGroups.length} grupos
-          </div>
-          <h1 data-i18n="p.1d0vpk3" class="text-3xl sm:text-4xl font-extrabold font-display tracking-tight text-[var(--r-text)]">
-            Wallpapers en pista, serie por serie
-          </h1>
-          <p class="text-xs sm:text-sm text-[var(--r-muted)] max-w-2xl font-mono leading-relaxed">
-            Solo media oficial de iRacing y las capturas en pista del manifiesto. JPG en el navegador para Windows (16:9) y móvil (<span class="text-[var(--r-text)] font-semibold">2160×3840</span>).
-          </p>
+      <header class="wp-head">
+        <div class="wp-head-text">
+          <p class="wp-kicker">Muntrume Motorsport · Wallpapers</p>
+          <h1 class="wp-title">Wallpapers por coche</h1>
+          <p class="wp-lead">Fotos de la galería, ordenadas por coche. Descarga cada una en 16:9 para escritorio o en 9:16 para móvil.</p>
         </div>
-
-        <div class="flex flex-col items-start lg:items-end gap-2.5">
-          <button
-            type="button"
-            id="wpOpenSubmitBtn"
-            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-emerald-500/45 bg-emerald-500/10 hover:bg-emerald-500/20 text-[var(--r-accent)] font-mono text-xs font-extrabold tracking-wide transition cursor-pointer"
-          >
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-            Subir / Sugerir Wallpaper
-          </button>
-          <span data-i18n="p.10zz50j" class="font-mono text-[10px] uppercase tracking-wider text-[var(--r-muted)]">Formato de salida (.JPG nativo)</span>
-          <div class="inline-flex flex-wrap p-1 rounded-lg bg-[var(--r-surface)] border border-[var(--r-line)] font-mono text-xs max-w-full" role="group">
-            <button type="button" id="fmtDesktopBtn" class="px-3.5 py-2 rounded-md font-bold bg-emerald-500 text-[#04130d] transition cursor-pointer" aria-pressed="true">
-              Escritorio · 16:9 (.JPG)
-            </button>
-            <button type="button" id="fmtMobileBtn" class="px-3.5 py-2 rounded-md font-bold text-[var(--r-muted)] hover:text-[var(--r-text)] transition cursor-pointer" aria-pressed="false">
-              Móvil · 9:16 (2160×3840 4K)
-            </button>
-          </div>
-        </div>
+        <dl class="wp-stats" aria-label="Resumen">
+          <div><dt>Fotos</dt><dd class="wp-num">{allWallpapers.length}</dd></div>
+          <div><dt>Coches</dt><dd class="wp-num">{carSectionCount}</dd></div>
+        </dl>
       </header>
 
-      <!-- PROGRESS BAR -->
-      <section id="zipProgressBarWrap" hidden class="rounded-lg border border-emerald-500/40 bg-[var(--r-surface)] p-4 space-y-2 font-mono">
-        <div class="flex items-center justify-between text-xs">
-          <span id="zipProgressLabel" class="text-[var(--r-accent)] font-bold">Convirtiendo a .JPG...</span>
-          <span id="zipProgressPct" class="tabular-nums text-[var(--r-text)] font-bold">0%</span>
-        </div>
-        <div class="w-full h-2 rounded-full bg-[var(--r-bg-2)] overflow-hidden border border-[var(--r-line)]">
-          <div id="zipProgressFill" class="h-full bg-emerald-500 transition-all duration-150" style="width:0%"></div>
-        </div>
-      </section>
+      <div class="wp-toolbar" role="search">
+        <label class="wp-sr" for="wpSearchInput">Buscar coche o circuito</label>
+        <input id="wpSearchInput" type="search" placeholder="Buscar coche o circuito… (/)" aria-keyshortcuts="/" autocomplete="off" />
+        <label class="wp-sr" for="wpBrandFilter">Marca</label>
+        <select id="wpBrandFilter">
+          <option value="all">Todas las marcas</option>
+          {brandsList.map((brand) => <option value={brand}>{brand}</option>)}
+        </select>
+        <button type="button" id="wpDownloadSelBtn" disabled class="wp-btn wp-btn-primary wp-num">
+          Descargar selección .ZIP (<span id="wpSelCount">0</span>)
+        </button>
+        <button type="button" id="wpClearSelBtn" class="wp-btn">Limpiar selección</button>
+      </div>
 
-      <!-- SECTION TABS + WINDOWS SLIDESHOW INTERVAL -->
-      <div class="flex flex-wrap items-center justify-between gap-3 font-mono text-xs border-b border-[var(--r-line)] pb-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" data-view-tab="categories" class="wp-tab px-3.5 py-2 rounded-md bg-emerald-500 text-[#04130d] font-extrabold cursor-pointer">
-            Por Serie ({seriesGroups.length})
-          </button>
-          <button type="button" data-view-tab="cars" class="wp-tab px-3.5 py-2 rounded-md bg-[var(--r-surface)] border border-[var(--r-line)] text-[var(--r-muted)] hover:text-[var(--r-text)] font-bold cursor-pointer">
-            Por Coche ({carPacks.length})
-          </button>
-          <button type="button" data-view-tab="albums" class="wp-tab px-3.5 py-2 rounded-md bg-[var(--r-surface)] border border-[var(--r-line)] text-[var(--r-muted)] hover:text-[var(--r-text)] font-bold cursor-pointer">
-            Álbumes y Eventos ({apiAlbums.length})
-          </button>
-        </div>
-
-        <div class="flex items-center gap-2 bg-[var(--r-surface)] border border-[var(--r-line)] rounded-lg px-2.5 py-1.5">
-          <span data-i18n="p.18dxkz8" class="text-[10px] uppercase tracking-wider text-[var(--r-muted)]">Slideshow Windows:</span>
-          <div data-i18n-aria="p.rnr98g" class="inline-flex items-center gap-1" id="wpIntervalGroup" role="group" aria-label="Intervalo de slideshow">
-            <button type="button" data-interval-sec="15" class="wp-int-btn px-2 py-0.5 rounded text-[11px] font-bold text-[var(--r-muted)] hover:text-[var(--r-text)] cursor-pointer" aria-pressed="false">15s</button>
-            <button type="button" data-interval-sec="20" class="wp-int-btn px-2 py-0.5 rounded text-[11px] font-extrabold bg-emerald-500 text-[#04130d] cursor-pointer" aria-pressed="true">20s</button>
-            <button type="button" data-interval-sec="30" class="wp-int-btn px-2 py-0.5 rounded text-[11px] font-bold text-[var(--r-muted)] hover:text-[var(--r-text)] cursor-pointer" aria-pressed="false">30s</button>
-            <button type="button" data-interval-sec="60" class="wp-int-btn px-2 py-0.5 rounded text-[11px] font-bold text-[var(--r-muted)] hover:text-[var(--r-text)] cursor-pointer" aria-pressed="false">60s</button>
-          </div>
+      <div id="wpPackBanner" class="wp-pack" hidden>
+        <p><span class="wp-pack-label">Pack</span> <strong id="wpPackTitle"></strong> <span class="wp-num wp-count" id="wpPackCount"></span></p>
+        <div class="wp-pack-actions">
+          <button type="button" class="wp-btn" id="wpPackZip">Descargar pack .ZIP</button>
+          <a class="wp-btn" href="/wallpapers/" id="wpPackClear">Ver todos los coches</a>
         </div>
       </div>
 
-      <!-- MULTI-MONITOR ZERO-DELAY SYNC GUIDE + QUICK DOWNLOAD -->
-      <div class="rounded-lg border border-emerald-500/30 bg-[var(--r-surface)] px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3 font-mono text-xs">
-        <div class="space-y-1">
-          <p class="text-[var(--r-accent)] font-bold"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg> Sincronización Exacta Multi-Monitor Windows (0 ms de desfase · Sin Admin HKCU)</p>
-          <p class="text-[11px] text-[var(--r-muted)] leading-relaxed">
-            El modo <em data-i18n="p.t68faw">Presentación</em> nativo de Windows cambia cada monitor por separado con desfase. Nuestro script <code class="text-[var(--r-accent)] font-semibold">Sincronizar_Monitores_<span class="wp-sec-lbl">20s</span>.bat</code> usa <code class="text-[var(--r-text)]">SystemParametersInfo</code> (<code class="text-[var(--r-text)]">user32.dll</code>) en segundo plano (&lt; 5 MB RAM) con <code class="text-[var(--r-text)]">JPEGImportQuality = 100</code> para aplicar la misma imagen 4K simultáneamente en todas las pantallas.
-          </p>
+      <section id="zipProgressBarWrap" hidden class="wp-progress" aria-live="polite">
+        <div class="wp-progress-row">
+          <span id="zipProgressLabel">Convirtiendo a .JPG…</span>
+          <span id="zipProgressPct" class="wp-num">0%</span>
         </div>
-        <div class="flex flex-wrap items-center gap-2 shrink-0">
-          <button type="button" id="wpDownloadSyncBatBtn" class="px-3 py-1.5 rounded bg-emerald-500 hover:bg-emerald-400 text-[#04130d] font-extrabold text-[11px] transition cursor-pointer">
-            <svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v14M6 11l6 6 6-6M5 21h14"/></svg> Sincronizar_Monitores_<span class="wp-sec-lbl">20s</span>.bat
-          </button>
-          <button type="button" id="wpDownloadStopBatBtn" class="px-3 py-1.5 rounded border border-[var(--r-line)] hover:border-rose-500/60 text-[var(--r-text)] hover:text-rose-500 font-bold text-[11px] transition cursor-pointer">
-            <svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/></svg> Detener_Sync_Wallpapers.bat
-          </button>
-        </div>
-      </div>
-
-      <nav id="tab-categories" class="wp-tab-panel grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5" aria-label="Series">
-        {seriesGroups.map((group) => (
-          <div class="rounded-lg border border-[var(--r-line)] bg-[var(--r-surface)] px-3.5 py-3 flex flex-col gap-2 hover:border-[var(--r-accent)]/50 transition">
-            <div class="flex items-start justify-between gap-2">
-              <a href={linkTo.wallpaperSeries(group.slug)} class="text-sm font-extrabold text-[var(--r-text)] hover:text-[var(--r-accent)]">{group.name}</a>
-              <span class="font-mono text-[10px] text-[var(--r-accent)] font-bold tabular-nums shrink-0">{group.items.length} fotos</span>
-            </div>
-            <p class="font-mono text-[10px] uppercase tracking-wider text-[var(--r-muted)]">{group.carCount} {group.carCount === 1 ? "coche" : "coches"} · Serie oficial iRacing</p>
-            <div class="flex flex-wrap gap-1.5 font-mono text-[11px]">
-              <button type="button" data-pack-download={group.id} class="px-2.5 py-1 rounded bg-emerald-500 text-[#04130d] font-extrabold cursor-pointer">.ZIP</button>
-              <button type="button" data-pack-slideshow={group.id} class="px-2.5 py-1 rounded border border-emerald-500/40 text-[var(--r-accent)] font-bold cursor-pointer"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg> Slideshow</button>
-              <button data-i18n="p.1f03bak" type="button" data-pack-filter={group.id} class="px-2.5 py-1 rounded border border-[var(--r-line)] text-[var(--r-text)] cursor-pointer">Ver aquí</button>
-            </div>
-          </div>
-        ))}
-      </nav>
-
-      <!-- TAB 2: CAR PACKS -->
-      <section id="tab-cars" hidden class="wp-tab-panel grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
-        {carPacks.map((pack) => {
-          const thumbs = pack.items.slice(0, 1);
-          const gridCols = thumbs.length === 1 ? "grid-cols-1" : thumbs.length === 3 ? "grid-cols-3" : "grid-cols-2";
-          return (
-            <article class="rounded-lg border border-[var(--r-line)] bg-[var(--r-surface)] overflow-hidden flex flex-col justify-between hover:border-[var(--r-accent)]/60 transition">
-              <div class={`grid ${gridCols} gap-0.5 bg-[var(--r-bg-2)] p-1`}>
-                {thumbs.map((t) => (
-                  <div class="aspect-video bg-[#090b0f] overflow-hidden rounded-[2px]">
-                    <img src={t.img} alt={t.model} loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="if(!this.dataset.proxied){this.dataset.proxied='1';this.src='https://api.muntru.me/api/media/proxy?url='+encodeURIComponent(this.getAttribute('src')||'');}" class="w-full h-full object-cover object-center cursor-zoom-in" data-preview-id={t.id} />
-                  </div>
-                ))}
-              </div>
-              <div class="p-3 space-y-2 flex-1 flex flex-col justify-between font-mono">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded border border-[var(--r-line)] bg-[var(--r-bg-2)]" style={`color:${pack.accent}`}>{pack.badge}</span>
-                  <span class="text-[10px] text-[var(--r-muted)] tabular-nums">{pack.items.length} fotos</span>
-                </div>
-                <h3 class="text-xs font-extrabold text-[var(--r-text)] truncate">{pack.title}</h3>
-                <div class="flex items-center gap-1.5 pt-1 text-[11px]">
-                  <button type="button" data-pack-download={pack.id} class="flex-1 px-2.5 py-1.5 rounded bg-emerald-500 hover:bg-emerald-400 text-[#04130d] font-extrabold cursor-pointer">
-                    .ZIP (.JPG)
-                  </button>
-                  <button data-i18n-title="p.1j0xw5e" type="button" data-pack-slideshow={pack.id} class="px-2 py-1.5 rounded border border-emerald-500/40 bg-emerald-500/10 text-[var(--r-accent)] font-bold cursor-pointer" title="Previsualizar Slideshow">
-                    <svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>
-                  </button>
-                  <button data-i18n="p.376jd0" type="button" data-pack-filter={pack.id} class="px-2.5 py-1.5 rounded border border-[var(--r-line)] text-[var(--r-text)] cursor-pointer">
-                    Ver
-                  </button>
-                </div>
-              </div>
-            </article>
-          );
-        })}
+        <div class="wp-progress-track"><div id="zipProgressFill" style="width:0%"></div></div>
       </section>
 
-      <!-- TAB 3: ALBUMS -->
-      <section id="tab-albums" hidden class="wp-tab-panel grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {apiAlbums.map((alb) => (
-          <article class="rounded-lg border border-[var(--r-line)] bg-[var(--r-surface)] overflow-hidden flex flex-col justify-between hover:border-[var(--r-accent)]/60 transition">
-            <div class="aspect-video bg-[#090b0f] overflow-hidden">
-              <img src={alb.cover} alt={alb.title} loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="if(!this.dataset.proxied){this.dataset.proxied='1';this.src='https://api.muntru.me/api/media/proxy?url='+encodeURIComponent(this.getAttribute('src')||'');}" class="w-full h-full object-cover" />
-            </div>
-            <div class="p-4 space-y-2.5 font-mono">
-              <div class="flex items-center justify-between text-[10px]">
-                <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-[var(--r-accent)] font-bold">{alb.carClass}</span>
-                <span class="text-[var(--r-muted)] tabular-nums">{alb.count} fotos reales</span>
-              </div>
-              <h3 class="text-sm font-extrabold text-[var(--r-text)] truncate">{alb.title}</h3>
-              <div class="flex items-center gap-2">
-                <button data-i18n="p.w3kdq3" type="button" data-pack-download={`album-${alb.slug}`} class="flex-1 py-2 rounded bg-emerald-500 hover:bg-emerald-400 text-[#04130d] font-extrabold text-xs cursor-pointer">
-                  Descargar Álbum .ZIP (.JPG)
-                </button>
-                <button data-i18n-title="p.1j0xw5e" type="button" data-pack-slideshow={`album-${alb.slug}`} class="px-3 py-2 rounded border border-emerald-500/40 bg-emerald-500/10 text-[var(--r-accent)] font-bold text-xs cursor-pointer" title="Previsualizar Slideshow">
-                  <svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>
-                </button>
-              </div>
-            </div>
-          </article>
-        ))}
-      </section>
-
-      <!-- GALLERY + INDIVIDUAL SELECTION -->
-      <section aria-labelledby="galleryHeading" class="space-y-4 pt-4 border-t border-[var(--r-line)]">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div>
-            <h2 id="galleryHeading" class="font-mono text-xs uppercase tracking-widest text-[var(--r-text)] font-bold">
-              Wallpapers por serie ({allWallpapers.length})
-            </h2>
-            <p data-i18n="p.ja8zcy" class="text-xs text-[var(--r-muted)] font-mono mt-0.5">
-              Haz clic en cualquier imagen para verla en grande, descargarla en .JPG o marcar varias para crear tu propio .ZIP.
-            </p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
-            <select id="wpBrandFilter" class="bg-[var(--r-surface)] border border-[var(--r-line)] rounded px-2.5 py-1.5 text-[var(--r-text)] outline-none">
-              <option value="all">Todas las marcas ({allWallpapers.length})</option>
-              {brandsList.map((brand) => <option value={brand}>{brand}</option>)}
-            </select>
-            <input data-i18n-placeholder="p.1lgkazk" id="wpSearchInput" type="search" placeholder="Buscar coche o circuito... (/)" aria-keyshortcuts="/" class="bg-[var(--r-surface)] border border-[var(--r-line)] rounded px-3 py-1.5 text-[var(--r-text)] placeholder:text-[var(--r-muted)] outline-none w-full sm:w-52 max-w-full" />
-            <button type="button" id="wpClearSelBtn" class="px-2.5 py-1.5 rounded border border-[var(--r-line)] text-[var(--r-muted)] hover:text-[var(--r-text)] cursor-pointer">Limpiar</button>
-            <button type="button" id="wpDownloadSelBtn" disabled class="px-3.5 py-1.5 rounded bg-emerald-500 disabled:bg-[var(--r-line)] disabled:text-[var(--r-muted)] text-[#04130d] font-extrabold cursor-pointer tabular-nums">
-              Descargar Selección (<span id="wpSelCount">0</span>)
-            </button>
-          </div>
+      <section aria-labelledby="galleryHeading" class="wp-gallery">
+        <h2 id="galleryHeading" class="wp-sr">Wallpapers por coche</h2>
+        <div id="wpEmpty" class="wp-empty" hidden role="status">
+          <strong>No hay wallpapers con esos filtros</strong>
+          <button type="button" id="wpEmptyClear" class="wp-btn">Limpiar filtros</button>
         </div>
 
-        <div id="wpEmpty" class="mmt-empty" hidden role="status">
-          <strong data-i18n="p.16b0nsm">No hay wallpapers con esos filtros</strong>
-          <span data-i18n="p.he6v01">Prueba con otra marca, coche o circuito.</span>
-          <button type="button" id="wpEmptyClear">Limpiar filtros</button>
-        </div>
-
-        <div id="wpGrid" class="space-y-8">
+        <div id="wpGrid" class="wp-groups">
           {gallerySections.map((group) => (
-            <section class="wp-series space-y-3" data-series={group.id}>
-              <div class="flex items-end justify-between gap-3 border-b border-[var(--r-line)] pb-2">
-                <h3 id={`clase-${group.id}`} class="text-lg font-extrabold text-[var(--r-text)]">
-                  {group.name}
-                </h3>
-                <span class="font-mono text-[11px] text-[var(--r-muted)] tabular-nums">{group.items.length} wallpapers</span>
+            <section class="wp-series wp-group" data-series={group.id} aria-labelledby={"h-" + group.id}>
+              <div class="wp-group-head">
+                <h3 id={"h-" + group.id}>{group.name}</h3>
+                <span class="wp-num wp-count">{group.items.length} {group.items.length === 1 ? "foto" : "fotos"}</span>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div class="wp-grid">
                 {group.items.map((w) => (
-                  <article class="wp-card group rounded-lg border border-[var(--r-line)] bg-[var(--r-surface)] overflow-hidden flex flex-col hover:border-emerald-500/60 transition shadow-sm" data-id={w.id} data-brand={w.brand} data-search={`${w.brand} ${w.model} ${w.title} ${w.seriesName} ${w.carClass} ${w.circuit}`.toLowerCase()}>
-                    <div class="wp-thumb-wrap relative aspect-video bg-[#090b0f] overflow-hidden">
-                      <img src={w.img} alt={w.alt} width="640" height="360" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="if(!this.dataset.proxied){this.dataset.proxied='1';this.src='https://api.muntru.me/api/media/proxy?url='+encodeURIComponent(this.getAttribute('src')||'');}else{var c=this.closest('.wp-card');if(c)c.style.display='none';}" data-preview-id={w.id} class="w-full h-full object-cover cursor-zoom-in transition-transform duration-300 group-hover:scale-105" />
-                      <label class="absolute top-2 left-2 z-10 inline-flex items-center gap-1.5 px-2 py-1 rounded bg-black/80 border border-white/20 text-[10px] font-mono cursor-pointer select-none" style="color:#ffffff;">
-                        <input type="checkbox" class="wp-chk accent-emerald-500" value={w.id} />
-                        <span data-i18n="p.12s2x1x">Elegir</span>
-                      </label>
-                      <button data-i18n="p.18ytoxx" type="button" data-preview-id={w.id} class="absolute bottom-2 left-2 px-2 py-1 rounded bg-black/85 border border-white/20 text-[10px] font-mono font-bold cursor-pointer hover:border-emerald-400" style="color:#f8fafc;">
-                        Vista Previa
-                      </button>
-                      <button type="button" data-direct-dl={w.id} class="absolute bottom-2 right-2 px-2.5 py-1 rounded bg-emerald-500 hover:bg-emerald-400 text-[#04130d] text-[10px] font-mono font-extrabold cursor-pointer shadow">
-                        .JPG
-                      </button>
-                    </div>
-                    <div class="p-3 font-mono">
-                      <div class="text-xs font-bold text-[var(--r-text)] truncate">{w.title || w.model}</div>
-                      <div class="text-[10px] text-[var(--r-muted)] truncate">{w.model}{w.circuit ? ` · ${w.circuit}` : ""}</div>
+                  <article class="wp-card" data-id={w.id} data-brand={w.brand} data-search={[w.brand, w.model, w.title, w.seriesName, w.carClass, w.circuit].join(" ").toLowerCase()}>
+                    <button type="button" class="wp-thumb-wrap wp-thumb" data-preview-id={w.id} aria-label={"Ver " + (w.alt || w.title)}>
+                      <img src={w.img} alt={w.alt} width="640" height="360" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="if(!this.dataset.proxied&&this.src.startsWith('http')){this.dataset.proxied='1';this.src='https://api.muntru.me/api/media/proxy?url='+encodeURIComponent(this.getAttribute('src')||'');}" />
+                    </button>
+                    <div class="wp-card-body">
+                      <p class="wp-card-title" title={w.title}>{w.title || w.model}</p>
+                      <div class="wp-card-actions">
+                        <label class="wp-pick">
+                          <input type="checkbox" class="wp-chk" value={w.id} />
+                          <span>Elegir</span>
+                        </label>
+                        <button type="button" class="wp-dl wp-num" data-dl-id={w.id} data-dl-fmt="desktop" aria-label={"Descargar " + w.title + " en 16:9"}>16:9</button>
+                        <button type="button" class="wp-dl wp-num" data-dl-id={w.id} data-dl-fmt="mobile" aria-label={"Descargar " + w.title + " en 9:16 para móvil"}>9:16</button>
+                      </div>
                     </div>
                   </article>
                 ))}
@@ -373,6 +221,59 @@ const pageSchema = {
         </div>
       </div>
     </div>
+
+
+    <style is:global>
+      .wp-page { --wp-bg:#07090c; --wp-surface:#0d1015; --wp-line:#232933; --wp-text:#f4f6f8; --wp-muted:#a7b0bc; --wp-accent:#34d399; --wp-r:14px; --wp-pad:6px; background:var(--wp-bg); color:var(--wp-text); }
+      .wp-page .wp-num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+      .wp-page .wp-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+      .wp-head { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:20px; padding-bottom:22px; border-bottom:1px solid var(--wp-line); }
+      .wp-kicker { margin:0 0 8px; font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--wp-muted); }
+      .wp-title { margin:0; font-size:clamp(28px,4vw,40px); line-height:1.05; font-weight:700; letter-spacing:-.02em; color:var(--wp-text); }
+      .wp-lead { margin:10px 0 0; max-width:56ch; font-size:14px; line-height:1.5; color:var(--wp-muted); }
+      .wp-stats { display:flex; gap:22px; margin:0; }
+      .wp-stats div { display:flex; flex-direction:column-reverse; gap:2px; }
+      .wp-stats dt { font-size:12px; color:var(--wp-muted); }
+      .wp-stats dd { margin:0; font-size:24px; font-weight:650; color:var(--wp-text); }
+      .wp-toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+      .wp-toolbar input, .wp-toolbar select { min-height:40px; padding:0 12px; border-radius:10px; border:1px solid var(--wp-line); background:var(--wp-surface); color:var(--wp-text); font-size:14px; }
+      .wp-toolbar input { flex:1 1 240px; }
+      .wp-toolbar input::placeholder { color:#8b95a3; }
+      .wp-btn { display:inline-flex; align-items:center; justify-content:center; min-height:40px; padding:0 14px; border-radius:10px; border:1px solid var(--wp-line); background:transparent; color:var(--wp-text); font-size:13px; font-weight:600; text-decoration:none; cursor:pointer; transition:border-color .15s ease, background-color .15s ease; }
+      .wp-btn:hover { border-color:#4b5563; }
+      .wp-btn-primary { background:var(--wp-text); color:#07090c; border-color:var(--wp-text); }
+      .wp-btn:disabled { opacity:.45; cursor:not-allowed; }
+      .wp-pack { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:14px 16px; border:1px solid var(--wp-line); border-radius:var(--wp-r); background:var(--wp-surface); }
+      .wp-pack p { margin:0; font-size:15px; }
+      .wp-pack-label { font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--wp-muted); margin-right:6px; }
+      .wp-pack strong { font-weight:650; }
+      .wp-pack-actions { display:flex; gap:8px; flex-wrap:wrap; }
+      .wp-progress { padding:12px 14px; border:1px solid var(--wp-line); border-radius:12px; }
+      .wp-progress-row { display:flex; justify-content:space-between; font-size:13px; margin-bottom:8px; }
+      .wp-progress-track { height:4px; border-radius:99px; background:#1a2029; overflow:hidden; }
+      .wp-progress-track div { height:100%; background:var(--wp-accent); }
+      .wp-groups { display:flex; flex-direction:column; gap:36px; }
+      .wp-group-head { display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding-bottom:10px; margin-bottom:14px; border-bottom:1px solid var(--wp-line); }
+      .wp-group-head h3 { margin:0; font-size:18px; font-weight:650; letter-spacing:-.01em; color:var(--wp-text); }
+      .wp-count { font-size:12px; color:var(--wp-muted); }
+      .wp-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+      .wp-card { display:flex; flex-direction:column; border:1px solid var(--wp-line); border-radius:var(--wp-r); background:var(--wp-surface); padding:var(--wp-pad); transition:border-color .15s ease; }
+      .wp-card:hover { border-color:#3a4350; }
+      .wp-thumb { display:block; width:100%; aspect-ratio:16/9; padding:0; border:0; border-radius:calc(var(--wp-r) - var(--wp-pad)); overflow:hidden; background:#05070a; cursor:zoom-in; }
+      .wp-thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+      .wp-card-body { display:flex; flex-direction:column; gap:8px; padding:10px 6px 4px; }
+      .wp-card-title { margin:0; font-size:13px; line-height:1.35; color:var(--wp-text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .wp-card-actions { display:flex; align-items:center; gap:6px; }
+      .wp-pick { display:inline-flex; align-items:center; gap:6px; margin-right:auto; font-size:12px; color:var(--wp-muted); cursor:pointer; min-height:32px; }
+      .wp-pick input { width:15px; height:15px; accent-color:var(--wp-accent); }
+      .wp-dl { min-width:52px; min-height:32px; padding:0 10px; border-radius:calc(var(--wp-r) - var(--wp-pad)); border:1px solid var(--wp-line); background:transparent; color:var(--wp-text); font:600 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; cursor:pointer; }
+      .wp-dl:hover { border-color:var(--wp-accent); color:var(--wp-accent); }
+      .wp-empty { display:flex; flex-direction:column; align-items:flex-start; gap:10px; padding:18px; border:1px dashed var(--wp-line); border-radius:12px; margin-bottom:18px; }
+      .wp-page :focus-visible { outline:2px solid var(--wp-accent); outline-offset:2px; }
+      @media (max-width: 960px) { .wp-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+      @media (max-width: 600px) { .wp-grid { grid-template-columns:1fr; } .wp-toolbar .wp-btn, .wp-toolbar select { flex:1 1 auto; } }
+      @media (prefers-reduced-motion: reduce) { .wp-page *, .wp-modal-dark * { transition:none !important; animation:none !important; } }
+    </style>
 
     <style>
       [hidden] {
@@ -567,6 +468,17 @@ const pageSchema = {
         section.hidden = !cards.some((card) => card.style.display !== "none");
       });
       if (emptyEl) emptyEl.hidden = visibleTotal > 0;
+      const banner = document.getElementById("wpPackBanner");
+      if (banner) {
+        const pack = activePackFilter ? packsMeta.find((p) => p.id === activePackFilter) : undefined;
+        banner.hidden = !pack;
+        if (pack) {
+          const titleEl = document.getElementById("wpPackTitle");
+          const countEl = document.getElementById("wpPackCount");
+          if (titleEl) titleEl.textContent = pack.title;
+          if (countEl) countEl.textContent = `· ${visibleTotal} ${visibleTotal === 1 ? "foto" : "fotos"}`;
+        }
+      }
       syncFilterUrl();
     }
     let filterRaf = 0;
@@ -930,6 +842,16 @@ const pageSchema = {
         notify("No se pudo descargar la imagen. Comprueba la conexión y vuelve a intentarlo.");
       }
     }
+    document.querySelectorAll<HTMLButtonElement>("[data-dl-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const item = itemById.get(btn.dataset.dlId || "");
+        if (item) downloadSingleItem(item, btn.dataset.dlFmt === "mobile" ? "mobile" : "desktop");
+      });
+    });
+    document.getElementById("wpPackZip")?.addEventListener("click", () => {
+      const pack = activePackFilter ? packsMeta.find((p) => p.id === activePackFilter) : undefined;
+      if (pack) downloadZipPack(pack.itemIds.map((id) => itemById.get(id)).filter(Boolean) as typeof allItems, pack.slug);
+    });
     document.querySelectorAll<HTMLButtonElement>("[data-direct-dl]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const item = itemById.get(btn.dataset.directDl || "");

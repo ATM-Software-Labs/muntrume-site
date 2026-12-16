@@ -3,6 +3,9 @@ import path from "node:path";
 import { CAR_CATALOG_LIST, type CarMetadata } from "../../desktop/src/cars/catalog";
 import schedule from "../../desktop/src/season_schedule_2027_s1.json";
 import manifestData from "../data/wallpaper-manifest.json";
+import communityManifest from "../data/gallery-community-photos.json";
+import { TRACK_GALLERY_PHOTOS } from "../data/paddock-gallery";
+import { carGroup } from "./car-group";
 import { getCarOfficialSeries } from "./car-series";
 import {
   hasBlockedPathSegment,
@@ -445,18 +448,22 @@ async function buildWallpaperCatalog(): Promise<WallpaperCatalog> {
     });
   }
 
-  // Local static catalog of verified car renders in public/assets/cars/*.webp (0 D1 reads)
+  // Fotos de la galería, sin lecturas D1: capturas locales en pista + manifiesto estático
+  // generado desde una exportación local de community_photos (solo publicadas).
   const publicDir = path.join(process.cwd(), "public");
-  for (const car of CAR_CATALOG_LIST) {
-    const imgPath = pathnameOf(car.previewImg || "");
-    if (!imgPath.startsWith("/assets/cars/") || hasBlockedPathSegment(imgPath)) continue;
-    if (!fs.existsSync(path.join(publicDir, imgPath))) continue;
-    const fullName = car.brand && car.brand !== "Sin fabricante único"
-      ? `${car.brand} ${car.model}`.trim()
-      : car.model.trim();
+  const catalogByFolder = new Map(CAR_CATALOG_LIST.map((car) => [car.carFolder.toLowerCase(), car]));
+  const nameOf = (car: CarMetadata) =>
+    car.brand && car.brand !== "Sin fabricante único" ? [car.brand, car.model].join(" ").trim() : car.model.trim();
+
+  for (const carEntry of CAR_CATALOG_LIST) {
+    const folder = carEntry.carFolder.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const file = folder + ".webp";
+    const car = carEntry;
+    const imgPath = "/assets/gallery/cars/" + file;
+    if (!fs.existsSync(path.join(publicDir, "assets/gallery/cars", file))) continue;
+    const fullName = nameOf(car);
     const placed = assignSeries(fullName, car.carClass);
-    const id = `car-${car.carFolder.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
-    const title = fullName;
+    const id = "gal-" + folder;
     pushItem({
       id,
       brand: placed.brand,
@@ -468,14 +475,81 @@ async function buildWallpaperCatalog(): Promise<WallpaperCatalog> {
       img: imgPath,
       cleanFileBase: cleanFileBase(placed.brand, fullName, id),
       accentColor: car.accentColor || placed.accent,
-      title,
-      alt: `${title} · ${placed.carClass}`,
+      title: fullName + " · En pista",
+      alt: fullName + " · En pista",
       seriesId: placed.seriesId,
       seriesSlug: placed.seriesSlug,
       seriesName: placed.seriesName,
       seriesKind: placed.seriesKind,
       seriesOrder: placed.seriesOrder,
-      shotIndex: 1,
+      shotIndex: 0,
+    });
+  }
+
+  // Capturas en pista de la galería del paddock (se omiten gráficos de serie y hero-bg).
+  const leakImgs = new Set(REMOVED_PUBLIC_LEAKS.map((entry) => entry.img));
+  for (const photo of TRACK_GALLERY_PHOTOS) {
+    const imgPath = pathnameOf(photo.img);
+    if (leakImgs.has(imgPath) || !imgPath.startsWith("/assets/img/")) continue;
+    if (!fs.existsSync(path.join(publicDir, imgPath))) continue;
+    const matched = findCatalogCar(photo.title);
+    const carName = matched ? nameOf(matched) : "";
+    const placed = assignSeries(carName || photo.title, photo.category);
+    const model = carName || "Varios coches";
+    pushItem({
+      id: photo.id,
+      brand: carName ? placed.brand : "",
+      model,
+      carSlug: carName ? placed.carSlug : "varios-coches",
+      carClass: placed.carClass,
+      categoryKey: photo.category,
+      circuit: photo.circuit,
+      img: imgPath,
+      cleanFileBase: cleanFileBase(placed.brand, model, photo.id),
+      accentColor: placed.accent,
+      title: photo.title,
+      alt: altText(photo.title, model, photo.circuit),
+      seriesId: placed.seriesId,
+      seriesSlug: placed.seriesSlug,
+      seriesName: placed.seriesName,
+      seriesKind: placed.seriesKind,
+      seriesOrder: placed.seriesOrder,
+      shotIndex: shotIndexOf(photo.title, imgPath),
+    });
+  }
+
+  for (const photo of communityManifest.photos) {
+    const img = String(photo.url || "");
+    const id = String(photo.id || img);
+    const meta = { isOfficialPress: true, sourceType: "official_press" };
+    if (!isAllowedRemoteWallpaper(img, meta) || isBrokenRemoteWallpaper(img)) {
+      rejected.push({ img, id, reason: "Fuera de la lista permitida o URL rota." });
+      continue;
+    }
+    const carName = String(photo.car || "").trim();
+    const category = String(photo.category || "");
+    const placed = assignSeries(carName, category);
+    const title = String(photo.title || carName).trim();
+    const circuit = String(photo.track || "").trim();
+    pushItem({
+      id,
+      brand: placed.brand,
+      model: carName || placed.model,
+      carSlug: String(photo.carSlug || placed.carSlug),
+      carClass: normalizeCarClass(category.toUpperCase(), carName, category),
+      categoryKey: category.toLowerCase() || placed.seriesSlug,
+      circuit,
+      img,
+      cleanFileBase: cleanFileBase(placed.brand, carName || placed.model, id),
+      accentColor: placed.accent,
+      title,
+      alt: altText(title, carName || placed.model, circuit),
+      seriesId: placed.seriesId,
+      seriesSlug: placed.seriesSlug,
+      seriesName: placed.seriesName,
+      seriesKind: placed.seriesKind,
+      seriesOrder: placed.seriesOrder,
+      shotIndex: shotIndexOf(title, img),
     });
   }
 
@@ -505,6 +579,11 @@ async function buildWallpaperCatalog(): Promise<WallpaperCatalog> {
         shotIndex: shotIndexOf(entry.title, entry.img),
       });
     }
+  }
+
+  for (const item of items) {
+    const group = carGroup(item.model, item.carSlug);
+    item.model = group.name;
   }
 
   items.sort(compareItems);
