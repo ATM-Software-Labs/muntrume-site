@@ -424,7 +424,7 @@ export function buildNaturalFallbackReply({
     return applyToneStyle(sanitizeBotText(buildTeammateOpinion(clean, { origin, channelKey: String(channelId || "") })), p.tone, effLang);
   }
 
-  // 8) Conversational / casual / open question (retry up to 4 times to guarantee zero repetition against recentReplies)
+  // 8) Conversacional / casual / pregunta abierta (reintentos hasta 4 veces para garantizar cero repetición contra recentReplies)
   for (let attempt = 0; attempt < 4; attempt++) {
     const conv = buildConversationalReply(clean, { channelKey: `${channelId}:v${attempt}`, origin, fallbackLang: effLang });
     if (conv && conv.content && !RIGID_FAQ_RE.test(conv.content)) {
