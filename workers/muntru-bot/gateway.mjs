@@ -13,7 +13,7 @@ import { createDailyDigest } from "./daily-digest.mjs";
 import { runSeedChannels } from "./seed-channels.mjs";
 import { createAiFeedbackLoop } from "./ai-feedback-loop.mjs";
 import { handleDiscordInteraction, ALL_COMMANDS as ONBOARDING_COMMANDS } from "../../scripts/discord-onboarding-bot.mjs";
-import { handleAutosortInteraction, AUTOSORT_COMMANDS } from "./commands.mjs";
+import { handleAutosortInteraction, AUTOSORT_COMMANDS, buildDeduplicatedCommandSets } from "./commands.mjs";
 import { runArchiveOrganizer, auditChannelUtility } from "./archive-organizer.mjs";
 import { stripLeadingEmoji } from "../../discord-bot/inactivity-watcher.mjs";
 import { maybeSendWeeklyBriefing, handleSemanaBriefingInteraction } from "./weekly-briefing.mjs";
@@ -37,6 +37,8 @@ import {
   pickTeammateReaction,
   canReactInChannel,
   pickMilestoneComment,
+  pickRaceOutcomeReply,
+  pickUnmentionedReply,
   buildTeammateOpinion,
   isTeammateOpinionPrompt,
   createQuestionRescueTracker,
@@ -68,7 +70,7 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "50";
+export const CODE_REV = "51";
 
 export class GatewayBot extends DurableObject {
   constructor(ctx, env) {
@@ -83,6 +85,9 @@ export class GatewayBot extends DurableObject {
     this.lastGeneralMentionReplyMs = 0;
     this.lastReactByChannel = new Map();
     this.lastMilestoneByChannel = new Map();
+    this.lastRaceOutcomeByChannel = new Map();
+    this.lastUnmentionedByChannel = new Map();
+    this.lastUnmentionedByUser = new Map();
     this.chatReposter = createChatReposter();
     this.questionRescue = createQuestionRescueTracker();
     this.unlockTracker = null; this.guildRoles = []; this.botIdSet = null; // progressive unlocks (DO storage only)
@@ -663,22 +668,29 @@ export class GatewayBot extends DurableObject {
     };
   }
   async registerSlashCommands(opts = {}) {
+    if (!this.env.DISCORD_BOT_TOKEN) {
+      return { ok: false, skipped: true, reason: "missing_token", d1Reads: 0, guildCount: 0, guildStatus: 0, globalCount: 0, globalStatus: 0 };
+    }
     const env = await this.mergedEnv();
     const appId = String(env.DISCORD_APPLICATION_ID || "1581452035994292278");
     const guildId = String(opts.guildId || env.DISCORD_GUILD_ID || "1188239582865661992");
-    const guildPayload = [...ONBOARDING_COMMANDS, ...AUTOSORT_COMMANDS];
-    const globalPayload = [
-      ...ONBOARDING_COMMANDS
-        .filter((c) => c.dm_permission === true || (Array.isArray(c.contexts) && c.contexts.includes(1)))
-        .map(({ dm_permission: _drop, ...rest }) => ({ ...rest, integration_types: [0, 1], contexts: [0, 1, 2] })),
-      ...AUTOSORT_COMMANDS
-        .filter((c) => Array.isArray(c.contexts) && c.contexts.includes(1))
-        .map((c) => ({ ...c, integration_types: [0, 1], contexts: [0, 1, 2] })),
-    ];
+    const { guildPayload, globalPayload } = buildDeduplicatedCommandSets(ONBOARDING_COMMANDS, AUTOSORT_COMMANDS);
     const [gRes, glRes] = await Promise.all([
       this.api("PUT", `/applications/${appId}/guilds/${guildId}/commands`, guildPayload),
       this.api("PUT", `/applications/${appId}/commands`, globalPayload),
     ]);
+    if (gRes?.status === 401 || glRes?.status === 401) {
+      return {
+        ok: false,
+        skipped: true,
+        reason: "unauthorized_token",
+        d1Reads: 0,
+        guildCount: guildPayload.length,
+        guildStatus: gRes?.status || 0,
+        globalCount: globalPayload.length,
+        globalStatus: glRes?.status || 0,
+      };
+    }
     return {
       ok: Boolean(gRes?.ok && glRes?.ok),
       d1Reads: 0,
@@ -811,15 +823,9 @@ export class GatewayBot extends DurableObject {
     const guildId = String(env.DISCORD_GUILD_ID || "1188239582865661992");
     const botLogId = String(env.AUTOSORT?.targets?.log || "1581462727489232987");
 
-    // 1) Sync slash commands (guild + global DM/server) using Worker secret
-    const allCmds = [...ONBOARDING_COMMANDS, ...AUTOSORT_COMMANDS];
-    const globalCmds = ONBOARDING_COMMANDS.filter((c) => c.name !== "alta" && c.name !== "evento-servidor").map((c) => ({
-      ...c,
-      integration_types: [0, 1],
-      contexts: [0, 1, 2],
-    }));
-    const guildReg = await this.api("PUT", `/applications/${appId}/guilds/${guildId}/commands`, allCmds);
-    const globalReg = await this.api("PUT", `/applications/${appId}/commands`, globalCmds);
+    // 1) Never auto-sync slash commands on boot (prevents 401 storms & duplicate global/guild commands; use explicit admin sync).
+    const guildReg = { ok: true, status: 0, skipped: true };
+    const globalReg = { ok: true, status: 0, skipped: true };
 
     // 2) Run non-destructive channel-by-channel & archive sweep + real channel utility audit
     const sweep = await this.organizeArchive({ scope: "all", dryRun: false, limitPerChannel: 25 });
@@ -1261,7 +1267,30 @@ export class GatewayBot extends DurableObject {
               this.lastReactByChannel.set(chId, nowMs);
               this.api("PUT", `/channels/${chId}/messages/${m.d.id}/reactions/${encodeURIComponent(emoji)}/@me`).catch(() => {});
             }
-            const milestone = !isMention ? pickMilestoneComment({
+            const isSelfAuthor = Boolean(selfId && String(m.d.author?.id || "") === String(selfId));
+            let repliedInChannel = false;
+            // Human reaction to good vs bad race outcomes (RACES, RACE FORUM, AUTOMATED; never #general, never self)
+            const raceOutcome = !isSelfAuthor ? pickRaceOutcomeReply({
+              content: m.d.content,
+              channelId: chId,
+              isSelfBot: isSelfAuthor,
+              isDm,
+              lastReplyMs: this.lastRaceOutcomeByChannel.get(chId) || 0,
+              nowMs,
+              cooldownMs: Number(env.RACE_OUTCOME_COOLDOWN_MS || 300000),
+              env,
+            }) : null;
+            if (raceOutcome && m.d.id) {
+              this.lastRaceOutcomeByChannel.set(chId, nowMs);
+              repliedInChannel = true;
+              this.api("POST", `/channels/${chId}/messages`, {
+                content: raceOutcome.content,
+                flags: 4,
+                message_reference: { message_id: m.d.id },
+                allowed_mentions: { parse: [] },
+              }).catch(() => {});
+            }
+            const milestone = !isMention && !repliedInChannel ? pickMilestoneComment({
               content: m.d.content,
               attachments: m.d.attachments,
               channelId: chId,
@@ -1274,8 +1303,36 @@ export class GatewayBot extends DurableObject {
             }) : null;
             if (milestone && m.d.id) {
               this.lastMilestoneByChannel.set(chId, nowMs);
+              repliedInChannel = true;
               this.api("POST", `/channels/${chId}/messages`, {
                 content: milestone.content,
+                flags: 4,
+                message_reference: { message_id: m.d.id },
+                allowed_mentions: { parse: [] },
+              }).catch(() => {});
+            }
+            // Natural reply without @mention in allowed channels (anti-loop, per-channel & per-user cooldown, never #general)
+            const authorUid = String(m.d.author?.id || "");
+            const unmentioned = !isMention && !repliedInChannel && !isBotAuthor ? pickUnmentionedReply({
+              content: m.d.content,
+              channelId: chId,
+              userId: authorUid,
+              isBot: isBotAuthor,
+              isDm,
+              isMention,
+              lastChannelReplyMs: this.lastUnmentionedByChannel.get(chId) || 0,
+              lastUserReplyMs: authorUid ? (this.lastUnmentionedByUser.get(authorUid) || 0) : 0,
+              nowMs,
+              channelCooldownMs: Number(env.UNMENTIONED_CHANNEL_COOLDOWN_MS || 90000),
+              userCooldownMs: Number(env.UNMENTIONED_USER_COOLDOWN_MS || 60000),
+              origin: env.PUBLIC_SITE_ORIGIN || "https://muntru.me",
+              env,
+            }) : null;
+            if (unmentioned && m.d.id) {
+              this.lastUnmentionedByChannel.set(chId, nowMs);
+              if (authorUid) this.lastUnmentionedByUser.set(authorUid, nowMs);
+              this.api("POST", `/channels/${chId}/messages`, {
+                content: unmentioned.content,
                 flags: 4,
                 message_reference: { message_id: m.d.id },
                 allowed_mentions: { parse: [] },
@@ -1311,7 +1368,30 @@ export class GatewayBot extends DurableObject {
           if (String(m.d.channel_id) === racesChId) {
             recordRaceReport({
               msg: m.d,
-              store: { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) },
+              store: this.getTeamStore(),
+            }).then((rec) => {
+              if (!rec || !rec.recorded || !rec.report || !m.d.id) return;
+              const isSelfAuthor = Boolean(selfId && String(m.d.author?.id || "") === String(selfId));
+              const outReply = pickRaceOutcomeReply({
+                content: m.d.content || "",
+                parsedReport: rec.report,
+                channelId: racesChId,
+                isSelfBot: isSelfAuthor,
+                isDm: false,
+                lastReplyMs: this.lastRaceOutcomeByChannel.get(racesChId) || 0,
+                nowMs: Date.now(),
+                cooldownMs: Number(env.RACE_OUTCOME_COOLDOWN_MS || 300000),
+                env,
+              });
+              if (outReply) {
+                this.lastRaceOutcomeByChannel.set(racesChId, Date.now());
+                this.api("POST", `/channels/${racesChId}/messages`, {
+                  content: outReply.content,
+                  flags: 4,
+                  message_reference: { message_id: m.d.id },
+                  allowed_mentions: { parse: [] },
+                }).catch(() => {});
+              }
             }).catch(() => {});
           }
           if (!inGeneral && env.DISCORD_ENGAGE_ENABLED !== "0") {

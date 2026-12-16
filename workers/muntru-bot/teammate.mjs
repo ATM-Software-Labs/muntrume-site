@@ -3,6 +3,9 @@ import { composeNaturalReply, detectSimracingTopic } from "./voice-lexicon.mjs";
 
 export const DEFAULT_REACT_COOLDOWN_MS = 5 * 60_000;
 export const DEFAULT_MILESTONE_COOLDOWN_MS = 20 * 60_000;
+export const DEFAULT_UNMENTIONED_CHANNEL_COOLDOWN_MS = 90_000;
+export const DEFAULT_UNMENTIONED_USER_COOLDOWN_MS = 60_000;
+export const DEFAULT_RACE_OUTCOME_COOLDOWN_MS = 5 * 60_000;
 export const DEFAULT_RESCUE_DELAY_MS = 15 * 60_000;
 export const DEFAULT_RESCUE_MAX_AGE_MS = 45 * 60_000;
 export const DEFAULT_RESCUE_COOLDOWN_MS = 30 * 60_000;
@@ -27,13 +30,13 @@ const CA_HINT_RE =
   /\b(bon\s+dia|bona\s+tarda|bona\s+nit|com\s+est[aà]s|com\s+vas|com\s+anem|qu[eè]\s+tal|qu[eè]\s+fas|qu[eè]\s+en\s+penses|gr[aà]cies|merc[eè]s|sisplau|si\s+us\s+plau|parla'?m\s+en\s+catal[aà]|en\s+catal[aà]|catal[aà]|cotxe|cursa|volta|voltes|pneum[aà]tics|pluja|molt\s+b[eé]|som-hi|ad[eé]u|fins\s+dem[aà]|acudit|aix[oò]|perqu[eè]|d'acord|doncs|apa|ep|t'agrada|vols|vull|fent)\b/i;
 
 const EN_HINT_RE =
-  /\b(hello|hey\s+there|what'?s\s+up|how\s+are\s+you|good\s+morning|good\s+evening|thanks|thank\s+you|cheers|please|mate|bro|lol|lmao|skill\s+issue|send\s+it|switch\s+to\s+english|in\s+english|speak\s+english|tyres?|tires?|lap\s+times?|weather|race\s+pace|stint|fuel|bye|see\s+ya|good\s+night|joke|funny|bored|alive)\b/i;
+  /\b(hello|hey\s+there|what'?s\s+up|how\s+are\s+you|good\s+morning|good\s+evening|thanks|thank\s+you|cheers|please|mate|bro|lol|lmao|skill\s+issue|send\s+it|switch\s+to\s+english|in\s+english|speak\s+english|tyres?|tires?|lap\s+times?|weather|race\s+pace|stint|fuel|bye|see\s+ya|good\s+night|joke|funny|bored|alive|wrecked|punted|terrible\s+race|bad\s+race|great\s+race|clean\s+race|lost\s+ir|gained\s+ir|won\s+the\s+race|on\s+lap\s+\d+)\b/i;
 
 const ES_HINT_RE =
   /\b(hola|buenas|qu[eé]\s+tal|qu[eé]\s+pasa|c[oó]mo\s+est[aá]s|gracias|por\s+favor|coche|carrera|vuelta|vueltas|neum[aá]ticos|lluvia|jaja|jajaja|paquete|manco|muro|trompo|broma|chiste|adi[oó]s|hasta\s+luego|buenas\s+noches|en\s+espa[ñn]ol|castellano)\b/i;
 
 const GREETING_RE =
-  /^(?:hola|holaa+|holi|buenas(?:\s+(?:tardes|noches|d[ií]as))?|buenos\s+d[ií]as|bones|ey+|ei+|hey+(?:\s+there)?|hi+(?:\s+there)?|hello+(?:\s+there)?|good\s+(?:morning|afternoon|evening)|yo+|wenas|qu[eé]\s+tal|que\s+tal|qu[eé]\s+pasa|que\s+pasa|bon\s+dia|bona\s+tarda|bona\s+nit|ep+|com\s+anem|what'?s\s+up|sup|morning)\b[!.,?\s]*$/i;
+  /^(?:hola|holaa+|holi|buenas(?:\s+(?:tardes|noches|d[ií]as))?|buenos\s+d[ií]as|bones|ey+|ei+|hey+(?:\s+there)?|hi+(?:\s+there)?|hello+(?:\s+there)?|good\s+(?:morning|afternoon|evening)|yo+|wenas|qu[eé]\s+tal|que\s+tal|qu[eé]\s+pasa|que\s+pasa|bon\s+dia|bona\s+tarda|bona\s+nit|ep+|com\s+anem|what'?s\s+up|sup|morning)(?:\s+(?:a\s+todos|a\s+tots|equipo|equip|gente|gent|chicos|pe[ñn]a|todos|tots|team|guys|all|everyone|mates?|folks))?\b[!.,?\s]*$/i;
 
 const HOW_ARE_YOU_RE =
   /\b(c[oó]mo\s+est[aá]s|como\s+estas|qu[eé]\s+haces|que\s+haces|sigues\s+vivo|est[aá]s\s+ah[ií]|estas\s+ahi|com\s+est[aà]s|qu[eè]\s+fas|vius|how\s+are\s+you|how'?s\s+it\s+going|you\s+there|still\s+alive|what\s+are\s+you\s+up\s+to)\b/i;
@@ -450,4 +453,188 @@ export async function runAutonomousPulse({
   }
 
   return { ok: true, published: true, topicId: chosen.id, channelId: chosen.channelId, messageId: res.data?.id || null, d1Reads: 0 };
+}
+
+const GOOD_RACE_TEXT_RE =
+  /\b(gan[eé]|ganamos|guanyat|guanyem|victoria|vict[oò]ria|podio|podi|podium|p[123]\b|pole|carrer[oó]n|buena\s+carrera|gran\s+carrera|bona\s+cursa|great\s+race|clean\s+race|won\s+the\s+race|cero\s+incidentes|0x\b|racha\s+brutal|sub[ií]\s+ir|gained\s+ir)\b/i;
+
+const BAD_RACE_TEXT_RE =
+  /\b(mala\s+carrera|mala\s+cursa|terrible\s+race|bad\s+race|desastre|me\s+han\s+(?:echado|tirado|sacado|reventado|tocado)|em\s+van\s+(?:tirar|treure|xocar)|got\s+(?:wrecked|punted|taken\s+out)|dnf\b|meatball|bandera\s+negra|pinch[eé]|muro\s+en\s+la\s+vuelta|perdi[oó]?\s+ir|lost\s+ir|baj[eé]\s+sr|dropped\s+sr|netcode|choque\s+en\s+t1|incidente\s+fuerte|1[2-7]x\b|descalificado|disqualified)\b/i;
+
+const RACE_OUTCOME_LINES = {
+  good: {
+    es: [
+      "Carrerón. Ritmo sólido y cabeza fría cuando tocaba — así se suman puntos de verdad.",
+      "Enhorabuena por esa carrera. Consistencia limpia y cero regalos en pista.",
+      "Tremenda actuación. Ese ritmo mantenido vale oro para el equipo.",
+      "Bien rematada esa tanda. Cuando todo cuadra en frenada y tracción, el resultado llega solo.",
+    ],
+    en: [
+      "Mega race! Clean pace and cool head when it mattered — proper points on the board.",
+      "Congrats on that result. Consistent laps and zero freebies given away.",
+      "Strong drive out there. Keeping it tidy and fast pays off every single time.",
+      "Well executed stint—when braking and exits click together, the result follows.",
+    ],
+    ca: [
+      "Carreró! Ritme sòlid i cap fred quan tocava — així es sumen punts de veritat.",
+      "Enhorabona per aquesta cursa. Consistència neta i zero regals a pista.",
+      "Gran actuació! Aquest ritme mantingut val or per a l'equip.",
+      "Ben rematada aquesta tanda. Quan tot quadra en frenada i tracció, el resultat arriba sol.",
+    ],
+  },
+  bad: {
+    es: [
+      "Ánimo con esa, carreras cruzadas las tenemos todos. Respira, revisa un segundo la telemetría si sirve y a por la siguiente con mente limpia.",
+      "Qué rabia cuando se tuerce una sesión así, pero el ritmo no desaparece por un incidente. A pasar página que la próxima sale redonda.",
+      "Duro trago, pero mejor soltarlo ya y quedarse con lo que sí funcionó en pista. En la siguiente recuperas ese iR/SR sin forzar.",
+      "A todos nos ha tocado una de esas en iRacing. Cabeza arriba, cero tilt y a por el próximo split con calma.",
+    ],
+    en: [
+      "Tough one—we've all been there. Take a breather, check the replay only if it helps, and reset for the next split.",
+      "Brutal luck when a race goes sideways like that, but your pace is still there. Shake it off—next one will bounce back.",
+      "Rough session, no sugarcoating it. Keep the positives from the stint and you'll win that iR/SR right back cleanly.",
+      "Classic iRacing pain—heads up, zero tilt, and come back sharper in the next race.",
+    ],
+    ca: [
+      "Ànims amb aquesta, curses creuades en tenim tots. Respira, passa pàgina i a per la següent amb el cap net.",
+      "Quina ràbia quan es torça una sessió així, però el ritme no desapareix per un incident. La pròxima sortirà rodona.",
+      "Sessió dura, però millor quedar-se amb el que sí que ha funcionat i recuperar aquest iR/SR amb calma a la següent.",
+      "A tots ens ha tocat una d'aquestes a iRacing. Cap amunt, zero tilt i a pel pròxim split.",
+    ],
+  },
+};
+
+const lastRaceOutcomePick = new Map();
+
+/**
+ * Classifies a race result/comment into "good", "bad", or null (0 D1 reads, pure in-memory).
+ */
+export function classifyRaceOutcome(text = "", parsedReport = null) {
+  if (parsedReport && typeof parsedReport === "object") {
+    const ir = Number(parsedReport.irDelta || 0);
+    const sr = parsedReport.srDelta != null ? Number(parsedReport.srDelta) : null;
+    const fin = parsedReport.finishPos != null ? Number(parsedReport.finishPos) : null;
+    const start = parsedReport.startPos != null ? Number(parsedReport.startPos) : null;
+    const inc = parsedReport.incidents != null ? Number(parsedReport.incidents) : null;
+    const gained = start != null && fin != null ? start - fin : 0;
+
+    if (ir <= -20 || (sr != null && sr <= -0.15) || (inc != null && inc >= 10) || (fin != null && fin >= 15 && ir < 0)) {
+      return "bad";
+    }
+    if ((fin != null && fin <= 3) || ir >= 25 || (gained >= 3 && ir >= 0) || (inc === 0 && ir > 0)) {
+      return "good";
+    }
+  }
+  const clean = String(text || "").trim();
+  if (clean.length < 4) return null;
+  const badHit = BAD_RACE_TEXT_RE.test(clean);
+  const goodHit = GOOD_RACE_TEXT_RE.test(clean);
+  if (badHit && !goodHit) return "bad";
+  if (goodHit && !badHit) return "good";
+  return null;
+}
+
+/**
+ * Generates a natural human congrats or encouragement reply for race outcomes in allowed channels
+ * (never in #general, never replying to self, respects per-channel cooldown, 0 D1 reads).
+ */
+export function pickRaceOutcomeReply({
+  content = "",
+  parsedReport = null,
+  channelId = "",
+  isSelfBot = false,
+  isDm = false,
+  lastReplyMs = 0,
+  nowMs = Date.now(),
+  cooldownMs = DEFAULT_RACE_OUTCOME_COOLDOWN_MS,
+  env = {},
+} = {}) {
+  if (isSelfBot || isDm) return null;
+  if (!channelId || isGeneralChannel(channelId, env) || isAutomatedPostBlocked(channelId, env)) return null;
+  if (nowMs - Number(lastReplyMs || 0) < cooldownMs) return null;
+
+  const outcome = classifyRaceOutcome(content, parsedReport);
+  if (!outcome) return null;
+
+  const lang = detectChatLang(content, "es");
+  const pool = RACE_OUTCOME_LINES[outcome]?.[lang] || RACE_OUTCOME_LINES[outcome]?.es || [];
+  if (!pool.length) return null;
+  const key = `${channelId}:${outcome}:${lang}`;
+  const prevIdx = lastRaceOutcomePick.get(key) ?? -1;
+  const idx = (prevIdx + 1) % pool.length;
+  lastRaceOutcomePick.set(key, idx);
+  return {
+    outcome,
+    lang,
+    content: sanitizeBotText(pool[idx]),
+  };
+}
+
+/**
+ * Generates a brief, human ES/EN/CA reply to conversational messages in allowed channels even
+ * WITHOUT @mention or slash command, protected by strict anti-loop, non-#general, and short
+ * per-channel + per-user cooldowns (0 D1 reads, 0 DO writes).
+ */
+export function pickUnmentionedReply({
+  content = "",
+  channelId = "",
+  userId = "",
+  isBot = false,
+  isDm = false,
+  isMention = false,
+  lastChannelReplyMs = 0,
+  lastUserReplyMs = 0,
+  nowMs = Date.now(),
+  channelCooldownMs = DEFAULT_UNMENTIONED_CHANNEL_COOLDOWN_MS,
+  userCooldownMs = DEFAULT_UNMENTIONED_USER_COOLDOWN_MS,
+  origin = "https://muntru.me",
+  env = {},
+} = {}) {
+  if (isBot || isDm || isMention) return null;
+  if (!channelId || isGeneralChannel(channelId, env) || isAutomatedPostBlocked(channelId, env)) return null;
+  if (nowMs - Number(lastChannelReplyMs || 0) < channelCooldownMs) return null;
+  if (userId && nowMs - Number(lastUserReplyMs || 0) < userCooldownMs) return null;
+
+  const clean = String(content || "").trim();
+  if (clean.length < 3 || clean.length > 420) return null;
+  if (/^([!/]|https?:\/\/)/i.test(clean)) return null;
+
+  const lang = detectChatLang(clean, "es");
+  const isGreeting = GREETING_RE.test(clean);
+  const isHowAreYou = HOW_ARE_YOU_RE.test(clean);
+  const isThanks = THANKS_RE.test(clean);
+  const isBanter = BANTER_RE.test(clean);
+  const isBye = BYE_RE.test(clean);
+  const isOpinion = OPINION_INTENT_RE.test(clean);
+  const isQuestion = QUESTION_RE.test(clean);
+  const topic = detectSimracingTopic(clean);
+
+  // Only chime in when there's a clear conversational cue or simracing question (never interrupt random chatter)
+  if (!isGreeting && !isHowAreYou && !isThanks && !isBanter && !isBye && !isOpinion && !(isQuestion && topic)) {
+    return null;
+  }
+
+  let replyText = "";
+  if (isOpinion || (isQuestion && topic)) {
+    replyText = buildTeammateOpinion(clean, { origin, channelKey: String(channelId) });
+  } else {
+    const intent = isGreeting
+      ? "greeting"
+      : isHowAreYou
+        ? "howAreYou"
+        : isThanks
+          ? "thanks"
+          : isBye
+            ? "bye"
+            : "banter";
+    replyText = composeNaturalReply(intent, lang, {
+      channelKey: String(channelId),
+      topic: topic || undefined,
+    });
+  }
+  if (!replyText) return null;
+  return {
+    lang,
+    content: sanitizeBotText(replyText),
+  };
 }

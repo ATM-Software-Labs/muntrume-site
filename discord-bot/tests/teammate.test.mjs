@@ -4,6 +4,9 @@ import {
   pickTeammateReaction,
   canReactInChannel,
   pickMilestoneComment,
+  pickRaceOutcomeReply,
+  classifyRaceOutcome,
+  pickUnmentionedReply,
   buildTeammateOpinion,
   isTeammateOpinionPrompt,
   createQuestionRescueTracker,
@@ -11,6 +14,8 @@ import {
   buildConversationalReply,
   runAutonomousPulse,
 } from "../../workers/muntru-bot/teammate.mjs";
+import { AUTOSORT_COMMANDS, buildDeduplicatedCommandSets } from "../../workers/muntru-bot/commands.mjs";
+import { ALL_COMMANDS as ONBOARDING_COMMANDS } from "../../scripts/discord-onboarding-bot.mjs";
 import { GENERAL_CHANNEL_ID } from "../../workers/muntru-bot/channel-policy.mjs";
 
 test("teammate: reaction keywords & strict #general + cooldown guard", () => {
@@ -200,4 +205,102 @@ test("teammate: contextual reactions (6 categories + attachments) & milestone co
     nowMs: 30_000_000,
   });
   assert.ok(m3 && m3.kind === "teamShoutout" && m3.lang === "ca");
+});
+
+test("teammate: unmentioned replies respond naturally in ES/EN/CA with anti-loop, cooldown and #general guard", () => {
+  const env = { GENERAL_CHANNEL_ID: "1188239583478022167" };
+  const setupsCh = "1218987338600939590";
+
+  // ES greeting without @mention in allowed channel -> natural reply
+  const es = pickUnmentionedReply({
+    content: "Buenas!",
+    channelId: setupsCh,
+    userId: "u1",
+    nowMs: 1_000_000,
+    env,
+  });
+  assert.ok(es && es.lang === "es" && es.content.length > 5 && !/\bhymo\b/i.test(es.content));
+
+  // EN question without @mention -> teammate opinion in EN
+  const en = pickUnmentionedReply({
+    content: "What do you think about tyre pressures at Monza?",
+    channelId: "1374758830977712148",
+    userId: "u2",
+    nowMs: 1_000_000,
+    env,
+  });
+  assert.ok(en && en.lang === "en" && en.content.length > 10);
+
+  // CA greeting without @mention -> natural CA reply
+  const ca = pickUnmentionedReply({
+    content: "Bon dia equip!",
+    channelId: "1351882142078079017",
+    userId: "u3",
+    nowMs: 1_000_000,
+    env,
+  });
+  assert.ok(ca && ca.lang === "ca" && ca.content.length > 5);
+
+  // Anti-loop: bot messages, #general, and cooldowns are blocked
+  assert.equal(pickUnmentionedReply({ content: "Buenas!", channelId: setupsCh, userId: "b1", isBot: true, nowMs: 1_000_000, env }), null);
+  assert.equal(pickUnmentionedReply({ content: "Buenas!", channelId: "1188239583478022167", userId: "u1", nowMs: 1_000_000, env }), null);
+  assert.equal(pickUnmentionedReply({ content: "Buenas!", channelId: setupsCh, userId: "u1", lastChannelReplyMs: 990_000, nowMs: 1_000_000, env }), null);
+  assert.equal(pickUnmentionedReply({ content: "Buenas!", channelId: setupsCh, userId: "u1", lastUserReplyMs: 990_000, nowMs: 1_000_000, env }), null);
+});
+
+test("teammate: race outcome reactions distinguish good vs bad races in ES/EN/CA and block #general", () => {
+  const env = { GENERAL_CHANNEL_ID: "1188239583478022167" };
+  const racesCh = "1374758830977712148";
+
+  // Structured good report (P2, +48 iR, 0x) -> good congrats
+  assert.equal(classifyRaceOutcome("", { finishPos: 2, startPos: 6, irDelta: 48, incidents: 0 }), "good");
+  const goodReply = pickRaceOutcomeReply({
+    content: "Gran carrera en Monza, P2 y +48 iR con 0x!",
+    parsedReport: { finishPos: 2, startPos: 6, irDelta: 48, incidents: 0 },
+    channelId: racesCh,
+    nowMs: 2_000_000,
+    env,
+  });
+  assert.ok(goodReply && goodReply.outcome === "good" && goodReply.lang === "es");
+
+  // Structured bad report (-62 iR, 12x) -> constructive encouragement in EN
+  assert.equal(classifyRaceOutcome("", { finishPos: 18, irDelta: -62, srDelta: -0.24, incidents: 12 }), "bad");
+  const badEn = pickRaceOutcomeReply({
+    content: "Terrible race, got wrecked on lap 1 and lost iR",
+    parsedReport: { finishPos: 18, irDelta: -62, srDelta: -0.24, incidents: 12 },
+    channelId: "1351882142078079017",
+    nowMs: 2_000_000,
+    env,
+  });
+  assert.ok(badEn && badEn.outcome === "bad" && badEn.lang === "en");
+
+  // Catalan bad race comment -> CA encouragement
+  const badCa = pickRaceOutcomeReply({
+    content: "Mala cursa avui, em van tirar a la primera volta",
+    channelId: "1302272941643272243",
+    nowMs: 2_000_000,
+    env,
+  });
+  assert.ok(badCa && badCa.outcome === "bad" && badCa.lang === "ca");
+
+  // Never in #general, never self-bot, respects cooldown
+  assert.equal(pickRaceOutcomeReply({ content: "Gané en Monza!", channelId: "1188239583478022167", nowMs: 2_000_000, env }), null);
+  assert.equal(pickRaceOutcomeReply({ content: "Gané en Monza!", channelId: racesCh, isSelfBot: true, nowMs: 2_000_000, env }), null);
+  assert.equal(pickRaceOutcomeReply({ content: "Gané en Monza!", channelId: racesCh, lastReplyMs: 1_990_000, nowMs: 2_000_000, env }), null);
+});
+
+test("commands: buildDeduplicatedCommandSets removes duplicates, keeps essentials and clears global overlap", () => {
+  const withDupes = [
+    ...AUTOSORT_COMMANDS,
+    { name: "roles", description: "duplicado" },
+    { name: "comando-obsoleto-extra", description: "no esencial" },
+  ];
+  const { guildPayload, globalPayload } = buildDeduplicatedCommandSets(ONBOARDING_COMMANDS, withDupes);
+  const names = guildPayload.map((c) => c.name.toLowerCase());
+  assert.equal(names.length, new Set(names).size, "no duplicate command names");
+  assert.ok(names.includes("roles"));
+  assert.ok(names.includes("invitar"));
+  assert.ok(names.includes("niveles"));
+  assert.ok(!names.includes("comando-obsoleto-extra"));
+  assert.deepEqual(globalPayload, [], "global payload stays empty to prevent 2x guild/global duplicates");
 });

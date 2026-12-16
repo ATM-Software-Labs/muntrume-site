@@ -162,6 +162,52 @@ export const AUTOSORT_COMMANDS = [
 
 // /roles: open self-selectable roles from the shared allowlist (self-roles.mjs), same as the roles channel.
 AUTOSORT_COMMANDS.push(buildRolesCommand());
+
+/**
+ * Essential slash commands allowed in guild registration: removes duplicates/redundant aliases
+ * and prevents registering the same command in both guild + global scopes (which causes 2x duplicates in Discord).
+ */
+export const ESSENTIAL_COMMAND_NAMES = new Set([
+  "roles",
+  "invitar",
+  "niveles",
+  "autosort",
+  "anunciar",
+  "organizar",
+  "colores-roles",
+  "bop",
+  "bop-laps",
+  "combustible",
+  "estado-bot",
+  "opina",
+  "alta",
+  "semana",
+  "condiciones",
+  "novedades-setups",
+  "radar",
+  "setup",
+  "calendario",
+  "proxima-carrera",
+  "preguntar",
+  "ayuda",
+  "canales",
+  "perfil",
+  MENU_FORWARD_NAME.toLowerCase(),
+]);
+
+export function buildDeduplicatedCommandSets(onboardingCommands = [], autosortCommands = []) {
+  const seen = new Set();
+  const guildPayload = [];
+  for (const cmd of [...autosortCommands, ...onboardingCommands]) {
+    if (!cmd || !cmd.name) continue;
+    const key = String(cmd.name).trim().toLowerCase();
+    if (!ESSENTIAL_COMMAND_NAMES.has(key) || seen.has(key)) continue;
+    seen.add(key);
+    guildPayload.push(cmd);
+  }
+  // Keep global list empty when syncing guild-scoped commands so Discord never shows duplicate commands.
+  return { guildPayload, globalPayload: [] };
+}
 const PERM_ADMIN = 1n << 3n, PERM_MANAGE_GUILD = 1n << 5n, PERM_MANAGE_MESSAGES = 1n << 13n;
 export function isStaffMember(member) {
   try { const p = BigInt(member?.permissions || "0"); return (p & (PERM_ADMIN | PERM_MANAGE_GUILD | PERM_MANAGE_MESSAGES)) !== 0n; } catch { return false; }

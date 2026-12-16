@@ -6,7 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { ALL_COMMANDS } from "../../scripts/discord-onboarding-bot.mjs";
-import { AUTOSORT_COMMANDS } from "./commands.mjs";
+import { AUTOSORT_COMMANDS, buildDeduplicatedCommandSets } from "./commands.mjs";
 
 function loadEnvFallback() {
   const out = { ...process.env };
@@ -21,14 +21,7 @@ function loadEnvFallback() {
   return out;
 }
 
-const all = [...ALL_COMMANDS, ...AUTOSORT_COMMANDS];
-const globalCommands = ALL_COMMANDS
-  .filter((c) => c.dm_permission === true || (Array.isArray(c.contexts) && c.contexts.includes(1)))
-  .map(({ dm_permission: _drop, ...rest }) => ({
-    ...rest,
-    integration_types: [0, 1],
-    contexts: [0, 1, 2],
-  }));
+const { guildPayload: all, globalPayload: globalCommands } = buildDeduplicatedCommandSets(ALL_COMMANDS, AUTOSORT_COMMANDS);
 
 if (process.argv.includes("--print")) { console.log(JSON.stringify(all, null, 2)); process.exit(0); }
 const env = loadEnvFallback();
@@ -43,6 +36,10 @@ async function putCommands(label, url, payload) {
   if (res.ok) {
     console.log("[register] " + label + ": " + payload.length + " commands registered (" + payload.map((c) => c.name).join(", ") + ")");
     return true;
+  }
+  if (res.status === 401) {
+    console.log("[register] " + label + " skipped: HTTP 401 (token missing or expired)");
+    return false;
   }
   let detail = "";
   try { detail = " " + JSON.stringify(await res.json()).slice(0, 300); } catch {}
