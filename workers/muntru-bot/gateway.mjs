@@ -60,6 +60,7 @@ import { createPromoCampaign } from "./promo-campaign.mjs";
 import { createOwnerCounters, classifySelfRoleReply, listDisabledFeatures, runOwnerDigest } from "./owner-digest.mjs";
 import { isOptOutMessage, recordOptOut, detectOutreachLang } from "./outreach-optout.mjs";
 import { createCachedDoStore, createAlarmScheduler } from "./do-budget.mjs";
+import { createConversationEngine } from "./conversation-engine.mjs";
 
 const GATEWAY = "https://gateway.discord.gg/?v=10&encoding=json";
 // GUILDS + GUILD_MEMBERS (optional) + GUILD_MESSAGES + DIRECT_MESSAGES + MESSAGE_CONTENT.
@@ -71,7 +72,7 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "52";
+export const CODE_REV = "53";
 
 export class GatewayBot extends DurableObject {
   constructor(ctx, env) {
@@ -89,6 +90,7 @@ export class GatewayBot extends DurableObject {
     this.lastRaceOutcomeByChannel = new Map();
     this.lastUnmentionedByChannel = new Map();
     this.lastUnmentionedByUser = new Map();
+    this.conversation = createConversationEngine({ env, origin: env.PUBLIC_SITE_ORIGIN || "https://muntru.me" });
     this.chatReposter = createChatReposter();
     this.questionRescue = createQuestionRescueTracker();
     this.unlockTracker = null; this.guildRoles = []; this.botIdSet = null; // progressive unlocks (DO storage only)
@@ -1195,6 +1197,13 @@ export class GatewayBot extends DurableObject {
           const isBotOrHook = Boolean(m.d?.author?.bot || m.d?.webhook_id);
           if (!isBotOrHook) {
             await (await this.getDigest()).recordMessage(m.d);
+            if (m.d?.channel_id && m.d?.content) {
+              this.conversation.remember(m.d.channel_id, {
+                author: m.d.member?.nick || m.d.author?.global_name || m.d.author?.username || "Piloto",
+                text: m.d.content,
+                isBot: false,
+              });
+            }
           }
           (await this.getAiLoop()).recordDiscordMessage(m.d);
           const env = await this.mergedEnv();
@@ -1249,13 +1258,20 @@ export class GatewayBot extends DurableObject {
               break;
             }
             if (env.PROMO_ENABLED !== "0" && (await this.maybePromoReply(m.d, { env, isDm, viaMention: true }))) break;
-            const reply = await (await this.getAssistant()).handleMessage(m.d, selfId);
-            if (reply) {
-              if (typeof reply.content === "string") {
-                reply.content = sanitizeBotText(reply.content);
-              }
+            const convOut = await this.conversation.reply({
+              text: m.d.content,
+              channelId: m.d.channel_id,
+              authorName: m.d.member?.nick || m.d.author?.global_name || m.d.author?.username || "Piloto",
+              env,
+            });
+            if (convOut && convOut.content) {
               if (inGeneral) this.lastGeneralMentionReplyMs = Date.now();
-              await this.replyWithTyping(m.d.channel_id, reply, env);
+              await this.replyWithTyping(m.d.channel_id, {
+                content: convOut.content,
+                flags: 4,
+                message_reference: m.d.id ? { message_id: m.d.id } : undefined,
+                allowed_mentions: { parse: [] },
+              }, env);
               break;
             }
           }

@@ -27,7 +27,7 @@ const QUESTION_RE =
   /(\?\s*$|\b(alguien\s+sabe|alg[uú]\s+sap|c[oó]mo\s+se|com\s+es|d[oó]nde\s+est[aá]|on\s+[eé]s|donde\s+puedo|hay\s+setup|qu[eé]\s+coche|quin\s+cotxe|qu[eé]\s+presi[oó]n)\b)/i;
 
 const CA_HINT_RE =
-  /\b(bon\s+dia|bona\s+tarda|bona\s+nit|com\s+est[aà]s|com\s+vas|com\s+anem|qu[eè]\s+tal|qu[eè]\s+fas|qu[eè]\s+en\s+penses|gr[aà]cies|merc[eè]s|sisplau|si\s+us\s+plau|parla'?m\s+en\s+catal[aà]|en\s+catal[aà]|catal[aà]|cotxe|cursa|volta|voltes|pneum[aà]tics|pluja|molt\s+b[eé]|som-hi|ad[eé]u|fins\s+dem[aà]|acudit|aix[oò]|perqu[eè]|d'acord|doncs|apa|ep|t'agrada|vols|vull|fent)\b/i;
+  /\b(bon\s+dia|bona\s+tarda|bona\s+nit|com\s+est[aà]s|com\s+vas|com\s+anem|qu[eè]\s+tal|qu[eè]\s+fas|qu[eè]\s+en\s+penses|gr[aà]cies|merc[eè]s|sisplau|si\s+us\s+plau|parla'?m\s+en\s+catal[aà]|en\s+catal[aà]|catal[aà]|cotxe|cursa|volta|voltes|pneum[aà]tics|pluja|molt\s+b[eé]|som-hi|ad[eé]u|fins\s+dem[aà]|acudit|aix[oò]|perqu[eè]|d'acord|doncs|apa|ep|t'agrada|vols|vull|fent|puc|baixar|l'equip|per\s+a|on\s+puc|com\s+puc)\b/i;
 
 const EN_HINT_RE =
   /\b(hello|hey\s+there|what'?s\s+up|how\s+are\s+you|good\s+morning|good\s+evening|thanks|thank\s+you|cheers|please|mate|bro|lol|lmao|skill\s+issue|send\s+it|switch\s+to\s+english|in\s+english|speak\s+english|tyres?|tires?|lap\s+times?|weather|race\s+pace|stint|fuel|bye|see\s+ya|good\s+night|joke|funny|bored|alive|wrecked|punted|terrible\s+race|bad\s+race|great\s+race|clean\s+race|lost\s+ir|gained\s+ir|won\s+the\s+race|on\s+lap\s+\d+)\b/i;
