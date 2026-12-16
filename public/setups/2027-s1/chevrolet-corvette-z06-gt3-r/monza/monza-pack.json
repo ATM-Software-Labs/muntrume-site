@@ -1,0 +1,112 @@
+{
+  "ok": true,
+  "d1Reads": 0,
+  "team": "Muntrume Motorsport",
+  "signature": "muntru.me - Muntrume Motorsport | Setup by Alberto Trujillo",
+  "season": "2027 Season 1",
+  "week": "WEEK 01",
+  "car": "Chevrolet Corvette Z06 GT3.R",
+  "carFolder": "chevyvettez06rgt3",
+  "track": "Autodromo Nazionale Monza",
+  "garage61TeamPack": "Garage 61 - Muntrume Motorsport/MT SETUPS/2027/SEASON 1/WEEK 01/Autodromo Nazionale Monza",
+  "updatedAt": "2026-12-16T13:43:42.830Z",
+  "count": 8,
+  "setups": [
+    {
+      "code": "R",
+      "fileName": "MMT_Z06_MNZ_R.sto",
+      "label": "Carrera Seco (Sprint)",
+      "bytes": 1906,
+      "v3BinLen": 1840,
+      "embeddedSignature": false,
+      "sha256": "96e11a13aa6d84cbed62dfaedfb912e456c560a188e373c3728ff855c4cc865c",
+      "localRepoPath": "public/setups/2027-s1/chevrolet-corvette-z06-gt3-r/monza/MMT_Z06_MNZ_R.sto",
+      "syncedToG61TeamFolder": true,
+      "repoParityOk": true
+    },
+    {
+      "code": "R_SAFE",
+      "fileName": "MMT_Z06_MNZ_R_SAFE.sto",
+      "label": "Carrera Seco Seguro",
+      "bytes": 1952,
+      "v3BinLen": 1776,
+      "embeddedSignature": false,
+      "sha256": "fed269e85d2ca905fe4e24c112e3231722a3edcdd0685d1d34a9cbe59107ad59",
+      "localRepoPath": "public/setups/2027-s1/chevrolet-corvette-z06-gt3-r/monza/MMT_Z06_MNZ_R_SAFE.sto",
+      "syncedToG61TeamFolder": true,
+      "repoParityOk": true
+    },
+    {
+      "code": "Q",
+      "fileName": "MMT_Z06_MNZ_Q.sto",
+      "label": "Clasificación Seco",
+      "bytes": 1906,
+      "v3BinLen": 1840,
+      "embeddedSignature": false,
+      "sha256": "287525148fc26628ee0a21fa1b0e187a3a504cfe648508d3fbbd81bf643d9d2b",
+      "localRepoPath": "public/setups/2027-s1/chevrolet-corvette-z06-gt3-r/monza/MMT_Z06_MNZ_Q.sto",
+      "syncedToG61TeamFolder": true,
+      "repoParityOk": true
+    },
+    {
+      "code": "END",
+      "fileName": "MMT_Z06_MNZ_END.sto",
+      "label": "Resistencia Seco",
+      "bytes": 1952,
+      "v3BinLen": 1776,
+      "embeddedSignature": false,
+      "sha256": "655e12065967f5d3a75b233eaa0dc3356c7122cf1de64f57ee79d1bf3a4a620a",
+      "localRepoPath": "public/setups/2027-s1/chevrolet-corvette-z06-gt3-r/monza/MMT_Z06_MNZ_END.sto",
+      "syncedToG61TeamFolder": true,
+      "repoParityOk": true
+    },
+    {
+      "code": "END_SAFE",
+      "fileName": "MMT_Z06_MNZ_END_SAFE.sto",
+      "label": "Resistencia Seco Seguro",
+      "bytes": 1952,
+      "v3BinLen": 1776,
+      "embeddedSignature": false,
+      "sha256": "b36f6932e9025a8e62c37fc88125b0bbf19845ae7c70771713982ec851ee78cd",
+      "localRepoPath": "public/setups/2027-s1/chevrolet-corvette-z06-gt3-r/monza/MMT_Z06_MNZ_END_SAFE.sto",
+      "syncedToG61TeamFolder": true,
+      "repoParityOk": true
+    },
+    {
+      "code": "R_WET",
+      "fileName": "MMT_Z06_MNZ_R_WET.sto",
+      "label": "Carrera Lluvia",
+      "bytes": 2032,
+      "v3BinLen": 1856,
+      "embeddedSignature": false,
+      "sha256": "1062a0234c2da27b01c73692340a5f7910af2a218d4664512599561db493874e",
+      "localRepoPath": "public/setups/2027-s1/chevrolet-corvette-z06-gt3-r/monza/MMT_Z06_MNZ_R_WET.sto",
+      "syncedToG61TeamFolder": true,
+      "repoParityOk": true
+    },
+    {
+      "code": "R_WET_SAFE",
+      "fileName": "MMT_Z06_MNZ_R_WET_SAFE.sto",
+      "label": "Carrera Lluvia Seguro",
+      "bytes": 2032,
+      "v3BinLen": 1856,
+      "embeddedSignature": false,
+      "sha256": "1062a0234c2da27b01c73692340a5f7910af2a218d4664512599561db493874e",
+      "localRepoPath": "public/setups/2027-s1/chevrolet-corvette-z06-gt3-r/monza/MMT_Z06_MNZ_R_WET_SAFE.sto",
+      "syncedToG61TeamFolder": true,
+      "repoParityOk": true
+    },
+    {
+      "code": "Q_WET",
+      "fileName": "MMT_Z06_MNZ_Q_WET.sto",
+      "label": "Clasificación Lluvia",
+      "bytes": 2528,
+      "v3BinLen": 2352,
+      "embeddedSignature": false,
+      "sha256": "ff95326be891e909c09972d9b98d58f2ac25792cb2fedc6c46437db80f9ae883",
+      "localRepoPath": "public/setups/2027-s1/chevrolet-corvette-z06-gt3-r/monza/MMT_Z06_MNZ_Q_WET.sto",
+      "syncedToG61TeamFolder": true,
+      "repoParityOk": true
+    }
+  ]
+}
