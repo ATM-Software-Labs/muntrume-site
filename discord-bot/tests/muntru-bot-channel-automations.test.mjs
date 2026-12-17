@@ -83,12 +83,12 @@ test("Guides & Hotlaps: base guide, official muntru.me pages, weekly hotlap; nev
   // dedicated channel by name wins, fallback is #laps
   const meta = { map: new Map([[CHANNELS.raceForum, { name: "race-forum", type: 15 }], ["999", { name: "📚┃guides-and-hotlaps", type: 0 }]]) };
   assert.equal(resolveAutomationChannel("guidesHotlaps", { meta }), "999");
-  assert.equal(resolveAutomationChannel("guidesHotlaps", {}), CHANNELS.hotlapsFallback);
+  assert.equal(resolveAutomationChannel("guidesHotlaps", {}), CHANNELS.guidesHotlaps);
   // even a misconfigured env or a forum named "guides" never routes to RACE FORUM / #general
   assert.equal(resolveAutomationChannel("guidesHotlaps", { env: { GUIDES_HOTLAPS_CHANNEL_ID: CHANNELS.raceForum } }), null);
   assert.equal(resolveAutomationChannel("guidesHotlaps", { env: { GUIDES_HOTLAPS_CHANNEL_ID: CHANNELS.general } }), null);
   const trap = { map: new Map([[CHANNELS.raceForum, { name: "guides", type: 15 }]]) };
-  assert.equal(resolveAutomationChannel("guidesHotlaps", { meta: trap }), CHANNELS.hotlapsFallback);
+  assert.equal(resolveAutomationChannel("guidesHotlaps", { meta: trap }), CHANNELS.guidesHotlaps);
   for (const n of Object.keys(AUTOMATION_SLOTS)) {
     const ch = resolveAutomationChannel(n, {});
     assert.ok(ch && ch !== CHANNELS.raceForum && ch !== CHANNELS.general, n);

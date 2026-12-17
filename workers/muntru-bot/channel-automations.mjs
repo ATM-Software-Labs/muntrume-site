@@ -17,6 +17,7 @@
  * - Storage is written only after a message is really sent (one put); skips write nothing.
  */
 
+import { runGuidesHotlaps } from "./guides-hotlaps.mjs";
 import { MOTIVATION_KEY, pickSessionPhrases, recordPhraseKeys } from "./races-motivation.mjs";
 
 export const STATE_KEY = "channel_automations_v1";
@@ -31,7 +32,8 @@ export const CHANNELS = Object.freeze({
   automated: "1581819115767599194", // #bop-laps (AUTOMATED)
   community: "1581462692743356499", // #help (COMMUNITY)
   clips: "1310645521664311328", // #clips-and-streams (COMMUNITY): weekly hotlap videos
-  hotlapsFallback: "1302272941643272243", // #laps (AUTOMATED) while no dedicated Guides & Hotlaps channel exists
+  guidesHotlaps: "1583135237268050011", // 📚┃guides-and-hotlaps (RACING, forum)
+  hotlapsFallback: "1302272941643272243", // #laps (AUTOMATED): only used if the forum id is overridden to empty
   raceForum: "1351882142078079017",
   general: "1188239583478022167",
 });
@@ -48,6 +50,12 @@ export const AUTOMATION_SLOTS = Object.freeze({
 export const SITE_PAGES = Object.freeze({ guides: "/guides/", tracks: "/tracks/", setups: "/setups/", calendar: "/calendar/", bop: "/bop/", resources: "/recursos/" });
 
 const BANNED_RE = /\bfaq\b/i;
+
+/** True when channelId is the Guides & Hotlaps forum (posts there are threads, never plain messages). */
+export function isGuidesForum(channelId, env = {}) {
+  const id = env.GUIDES_HOTLAPS_CHANNEL_ID === "" ? null : String(env.GUIDES_HOTLAPS_CHANNEL_ID || CHANNELS.guidesHotlaps);
+  return !!id && String(channelId) === id;
+}
 
 // ---- time helpers (Europe/Madrid) ----
 function madridParts(ms) {
@@ -89,7 +97,7 @@ export function planAutomations(nowMs, marks = {}, env = {}) {
 }
 
 // ---- content ----
-function seasonWeek(data, nowMs) {
+export function seasonWeek(data, nowMs) {
   const weeks = Array.isArray(data?.weeks) ? data.weeks : [];
   const startMs = Date.parse(String(data?.seasonStart || "2026-12-15") + "T00:00:00Z");
   let n = Number.isFinite(startMs) && nowMs >= startMs ? Math.floor((nowMs - startMs) / (7 * 86400_000)) + 1 : 1;
@@ -193,13 +201,13 @@ export function resolveAutomationChannel(name, { env = {}, meta = null } = {}) {
   else if (name === "automatedStatus") id = env.AUTOMATED_STATUS_CHANNEL_ID || CHANNELS.automated;
   else if (name === "communityDigest") id = env.COMMUNITY_DIGEST_CHANNEL_ID || CHANNELS.community;
   else if (name === "guidesHotlaps") {
-    id = env.GUIDES_HOTLAPS_CHANNEL_ID || null;
+    id = env.GUIDES_HOTLAPS_CHANNEL_ID === "" ? null : (env.GUIDES_HOTLAPS_CHANNEL_ID || null);
     if (!id && meta && meta.map instanceof Map) {
       for (const [cid, c] of meta.map) {
         if (c && (c.type === 0 || c.type === 15) && /guides?|gu[ií]as?|hotlaps?/i.test(String(c.name || "")) && !forbidden.has(String(cid))) { id = cid; break; }
       }
     }
-    if (!id) id = CHANNELS.hotlapsFallback;
+    if (!id) id = CHANNELS.guidesHotlaps || CHANNELS.hotlapsFallback;
   }
   id = id ? String(id).trim() : null;
   if (!id || forbidden.has(id)) return null;
@@ -233,6 +241,20 @@ export async function runChannelAutomation(name, { env = {}, api, store, data = 
   if (state[name] && state[name].week === wk) return { ok: true, skipped: true, reason: "already_posted", writes: 0 };
   const lastInChannel = Number((state.lastByChannel || {})[channelId] || 0);
   if (!explicit && lastInChannel && now - lastInChannel < CHANNEL_MIN_GAP_MS) return { ok: true, skipped: true, reason: "channel_gap", writes: 0 };
+  // Guides & Hotlaps forum: one thread per series (base guide + cover) and one weekly hotlap / video update inside it.
+  if (name === "guidesHotlaps" && isGuidesForum(channelId, env)) {
+    const w = seasonWeek(data, now);
+    const weekly = {};
+    if (w.imsaTrack) weekly.imsa = { weekNum: w.weekNum, track: w.imsaTrack };
+    if (w.gtSprintTrack) weekly.gtSprint = { weekNum: w.weekNum, track: w.gtSprintTrack };
+    const g = await runGuidesHotlaps({ env: { ...env, GUIDES_HOTLAPS_CHANNEL_ID: channelId }, api, store, weekly, now, dryRun, timeoutMs, log });
+    let extra = 0;
+    if (!dryRun && g.action === "sent") {
+      await store.put(STATE_KEY, { ...state, [name]: { week: wk, at: now, lang: env.GUIDES_LANG || "es" }, lastByChannel: { ...(state.lastByChannel || {}), [channelId]: now } });
+      extra = 1;
+    }
+    return { ...g, name, channelId, writes: (g.writes || 0) + extra };
+  }
   // RACES: one distinct motivational phrase per race session, never one of the last 8 used in #races.
   let picked = [];
   if (name === "raceSession") {

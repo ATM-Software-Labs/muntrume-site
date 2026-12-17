@@ -24,8 +24,38 @@ import {
   fetchXConnector,
 } from "./radar-sources.mjs";
 
-export const RADAR_INTERVAL_MS = 6 * 60 * 60 * 1000; // 6 hours
+export const RADAR_INTERVAL_MS = 12 * 60 * 60 * 1000; // source polling: every 12 h (was 6 h)
 export const RADAR_MIN_MINOR_BATCH = 2;
+/** RACES anti-spam: at most one Radar digest per 24 h and 3 per rolling 7 days (forced /radar runs bypass it). */
+export const RADAR_DIGEST_MIN_GAP_MS = 24 * 60 * 60 * 1000;
+export const RADAR_DIGEST_MAX_PER_WEEK = 3;
+export const RADAR_DIGEST_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+export const RADAR_DIGEST_LOG_KEY = "radar_digest_log";
+
+/** RACE FORUM is reserved for important races / special events (never generic news, patches or clips). */
+const IMPORTANT_EVENT_RE = /(special\s*events?|evento\s*especial|esdeveniment\s*especial|\b\d{1,2}\s*h(?:ours?|oras|ores)?\s+(?:of|de|del|at)\b|\b(?:24|12|10|8|6)\s*(?:h|hours?|horas|hores)\b|petit\s*le\s*mans|roar\s*before|daytona\s*24|rolex\s*24|sebring\s*12|bathurst\s*12|spa\s*24|n[uü]rburgring\s*24|24\s*heures|le\s*mans\s*24|world\s*championship|championship\s*finals?|season\s*finale)/i;
+const NOT_EVENT_TITLE_RE = /\b(hotfix|patch|release\s*notes|bop|career\s*mode|new\s*feature|new\s*content|updated\s*content)\b/i;
+
+export function isImportantRaceEvent(item) {
+  if (!item || typeof item !== "object") return false;
+  const text = (item.title || "") + " " + (item.summary || "") + " " + (Array.isArray(item.tags) ? item.tags.join(" ") : "");
+  if (!text.trim()) return false;
+  if (NOT_EVENT_TITLE_RE.test(String(item.title || "")) && !/special\s*event/i.test(text)) return false;
+  return IMPORTANT_EVENT_RE.test(text);
+}
+
+/** Pure limiter for Radar digests in RACES. log = array of past post timestamps (ms). */
+export function radarDigestAllowed(log = [], nowMs = Date.now()) {
+  const recent = (Array.isArray(log) ? log : []).map(Number).filter((t) => Number.isFinite(t) && t <= nowMs && nowMs - t < RADAR_DIGEST_WINDOW_MS).sort((a, b) => a - b);
+  const last = recent.length ? recent[recent.length - 1] : 0;
+  if (last && nowMs - last < RADAR_DIGEST_MIN_GAP_MS) {
+    return { ok: false, reason: "min_gap", nextInMin: Math.ceil((RADAR_DIGEST_MIN_GAP_MS - (nowMs - last)) / 60000), recent };
+  }
+  if (recent.length >= RADAR_DIGEST_MAX_PER_WEEK) {
+    return { ok: false, reason: "weekly_cap", nextInMin: Math.ceil((RADAR_DIGEST_WINDOW_MS - (nowMs - recent[0])) / 60000), recent };
+  }
+  return { ok: true, reason: null, nextInMin: 0, recent };
+}
 
 const RELEVANT_RE = /\b(gt3|gt\s*sprint|imsa|nec|n[uü]rburgring|endurance|bop|tire|tyre|neum[aá]tico|physics|f[ií]sica|patch|hotfix|release\s*notes|2027\s*season\s*1|2027\s*s1|27s1|gtp|lmp2|temerario|paul\s*ricard|watkins\s*glen|monza|daytona|sebring|le\s*mans|career\s*mode|touring\s*car)\b/i;
 const EXCLUDED_RE = /\b(fixed|regional[\s-]*tour|oval|nascar|dirt|short\s*track|superspeedway|stock\s*car|arca|midget|sprint\s*car|late\s*model|world\s*of\s*outlaws|hymo|vrs|coach\s*dave|cda|grid\s*and\s*go|p1doks|majors\s*garage)\b/i;
@@ -252,9 +282,9 @@ export function buildRadarDigestPayload({ items = [], forumThreadUrl = null, lan
 
 /**
  * Runs one periodic Radar cycle:
- * - Checks 6h cooldown unless forced.
+ * - Checks 12 h polling cooldown + RACES digest limit (1 per 24 h, max 3 per 7 days) unless forced.
  * - Deduplicates by URL/ID in DO JSON storage (`radar_seen_ids`, 0 D1).
- * - Creates 1 structured thread in `#race-forum` for the top new item (auto-applying forum tag if required).
+ * - Creates 1 thread in `#race-forum` ONLY for important races / special events in the batch (never generic news).
  * - Posts a clean digest in the Discord news/strategies channel linking both the source and the Race Forum thread.
  */
 export async function runRadarCycle({
@@ -308,14 +338,22 @@ export async function runRadarCycle({
   }
 
   const batch = unseen.slice(0, 6);
-  const topItem = batch[0];
+  const forumItems = batch.filter(isImportantRaceEvent);
+  const topItem = forumItems[0] || null;
+
+  const digestLog = store ? await store.get(RADAR_DIGEST_LOG_KEY) : [];
+  const gate = radarDigestAllowed(digestLog, nowMs);
+  if (!force && !gate.ok) {
+    if (store && !dryRun) await store.put("radar_last_run_ms", nowMs);
+    return { ok: true, skipped: true, reason: "races_digest_limit", limit: gate.reason, nextRunInMin: gate.nextInMin, pendingCount: unseen.length, sourcesStatus };
+  }
 
   if (dryRun) {
     const preview = buildRadarDigestPayload({ items: batch, lang: "es", origin: env.PUBLIC_SITE_ORIGIN || "https://muntru.me", xSourcesCount });
-    return { ok: true, dryRun: true, newCount: batch.length, topItem, digestChannelId, raceForumId, sourcesStatus, payload: preview };
+    return { ok: true, dryRun: true, newCount: batch.length, topItem, forumCount: forumItems.length, digestChannelId, raceForumId, sourcesStatus, payload: preview };
   }
 
-  // 1) Create ONE consolidated Race Forum thread for the whole batch (with link previews enabled and smart tags)
+  // 1) RACE FORUM thread only for important races / special events (smart tags); generic news never opens a thread
   let forumThreadId = null;
   let forumThreadUrl = null;
   let raceForumStatus = 0;
@@ -323,21 +361,21 @@ export async function runRadarCycle({
     const chRes = await api("GET", `/channels/${raceForumId}`);
     const forumCh = chRes?.ok ? chRes.data : null;
     const siteBase = String(env.PUBLIC_SITE_ORIGIN || "https://muntru.me").replace(/\/+$/, "");
-    const itemLines = batch.map((it) => {
+    const itemLines = forumItems.map((it) => {
       const sum = it.summary ? ` — ${truncateClean(it.summary, 180)}` : "";
       return `• **${sourceLabel(it.source)}**: ${truncateClean(it.title || "", 110)}${sum}\n  ${it.url}`;
     });
     const threadBody = [
-      batch.length > 1
-        ? `Radar 2027 Season 1 · Resumen conjunto (${batch.length} novedades)`
-        : `Radar 2027 Season 1 · ${sourceLabel(topItem.source)}`,
+      forumItems.length > 1
+        ? `Eventos especiales · ${forumItems.length} carreras destacadas`
+        : `Evento especial · ${sourceLabel(topItem.source)}`,
       ...itemLines,
       `Calendario y setups 2027 S1: <${siteBase}/setups/>`,
     ].join("\n\n").slice(0, 1950);
 
-    const threadTitle = batch.length > 1
-      ? truncateClean(`Radar 2027 S1 · ${batch.length} novedades (${truncateClean(topItem.title, 58)})`, 96)
-      : truncateClean(`Radar · ${topItem.title || "Novedad 2027 S1"}`, 96);
+    const threadTitle = forumItems.length > 1
+      ? truncateClean(`Eventos especiales · ${truncateClean(topItem.title, 70)} (+${forumItems.length - 1})`, 96)
+      : truncateClean(`Evento especial · ${topItem.title || "Carrera destacada"}`, 96);
 
     let threadRes;
     if (forumCh && forumCh.type === 15) {
@@ -345,7 +383,7 @@ export async function runRadarCycle({
         name: threadTitle,
         message: { content: threadBody, allowed_mentions: { parse: [] } },
       };
-      const matchedTags = pickForumTagIds(forumCh.available_tags || [], batch);
+      const matchedTags = pickForumTagIds(forumCh.available_tags || [], forumItems);
       if (matchedTags.length > 0) {
         payload.applied_tags = matchedTags;
       }
@@ -380,6 +418,7 @@ export async function runRadarCycle({
     await store.put("radar_seen_ids", trimmed);
     await store.put("radar_last_run_ms", nowMs);
     await store.put("radar_last_items", { updatedAt: new Date(nowMs).toISOString(), forumThreadUrl, items: batch });
+    if (digestRes?.ok) await store.put(RADAR_DIGEST_LOG_KEY, [...gate.recent, nowMs].slice(-RADAR_DIGEST_MAX_PER_WEEK));
   }
 
   return {

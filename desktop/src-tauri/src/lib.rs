@@ -168,6 +168,7 @@ pub fn run() {
             toggle_overlay,
             recenter_overlay,
             set_overlay_edit,
+            set_overlay_interactive,
             set_hide_off_track,
             set_main_telemetry,
             parse_ibt_telemetry,
@@ -1787,6 +1788,28 @@ pub(crate) async fn set_overlay_visible(app: AppHandle, show: bool) -> Result<bo
         let _ = app.emit_to("main", "mmt-overlay-visibility", false);
         let _ = app.emit_to("main", "mmt-overlay-edit", false);
         Ok(false)
+    }
+}
+
+/// A modal opened inside the HUD window: make it clickable even while the HUD is locked (click-through),
+/// then restore the locked / editing state as soon as it closes. Never steals focus while driving otherwise.
+#[tauri::command]
+fn set_overlay_interactive(app: AppHandle, interactive: bool) {
+    let editing = OVERLAY_EDITING.load(Ordering::Relaxed);
+    for window in overlay_windows(&app) {
+        if !window.is_visible().unwrap_or(false) {
+            continue;
+        }
+        if interactive || editing {
+            let _ = window.set_focusable(true);
+            let _ = window.set_ignore_cursor_events(false);
+            if interactive {
+                let _ = window.set_focus();
+            }
+        } else {
+            let _ = window.set_ignore_cursor_events(true);
+            let _ = window.set_focusable(false);
+        }
     }
 }
 

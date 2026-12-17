@@ -76,11 +76,15 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "65";
+export const CODE_REV = "66";
 const DISCORD_API_TIMEOUT_MS = 8000;
 import { runChannelAutomation, channelRecentlyPosted, AUTOMATION_SLOTS, weekKey as automationWeekKey } from "./channel-automations.mjs";
 import { maybeSendRacesMotivation } from "./races-motivation.mjs";
-import { catchUpRacePhrases, fetchTodayResults } from "./race-phrases.mjs";
+import { catchUpRacePhrases, fetchTodayResults, replyToLiveRaceResult } from "./race-phrases.mjs";
+import { createRaceDedupe, createMemberResolver } from "./races-feed.mjs";
+import { isGarage61Request, buildGarage61Reply } from "./garage61.mjs";
+import { detectChatLang } from "./teammate.mjs";
+import { mentionFallbackReply, withReplyTimeout } from "./lang.mjs";
 
 export class GatewayBot extends DurableObject {
   constructor(ctx, env) {
@@ -376,6 +380,19 @@ export class GatewayBot extends DurableObject {
   }
   getTeamStore() {
     return this.store;
+  }
+  /** RACES: in-memory dedupe shared by the live reply and the catch-up (0 D1, 0 extra DO writes). */
+  getRaceDedupe() {
+    if (!this.raceDedupe) this.raceDedupe = createRaceDedupe();
+    return this.raceDedupe;
+  }
+  /** Driver -> Discord mention resolver (alias map + in-memory member cache, bounded REST search, 0 D1). */
+  getMemberResolver(env = null) {
+    if (!this.memberResolver) {
+      const e = env || ((this.conf && this.conf.vars) ? { ...this.env, ...this.conf.vars } : this.env);
+      this.memberResolver = createMemberResolver({ api: (m, r, b) => this.api(m, r, b), guildId: String(e.DISCORD_GUILD_ID || "1188239582865661992"), env: e });
+    }
+    return this.memberResolver;
   }
   getPhrasePicker() {
     if (!this.phrasePicker) this.phrasePicker = createPhrasePicker({ store: this.getTeamStore() });
@@ -1237,7 +1254,7 @@ export class GatewayBot extends DurableObject {
     });
     await run("racePhrases", async () => {
       marks.racePhrasesLastMs = now; // marked first: one pass per interval whatever the outcome
-      return catchUpRacePhrases({ env: { ...this.env, ...env }, api: (m, rr, b) => this.api(m, rr, b), store: autoStore, now, log });
+      return catchUpRacePhrases({ env: { ...this.env, ...env }, api: (m, rr, b) => this.api(m, rr, b), store: autoStore, now, log, resolver: this.getMemberResolver(), dedupe: this.getRaceDedupe() });
     });
     await run("reminders", async () => { const a = await this.getAssistant(); return { sent: await a.runDueReminders((m, r, b) => this.api(m, r, b)) }; });
     await this.ctx.storage.put("sched_marks_v1", marks);
@@ -1278,7 +1295,7 @@ export class GatewayBot extends DurableObject {
     for (const name of want) {
       try {
         let r;
-        if (name === "racePhrases") { r = await catchUpRacePhrases({ env, api, store: autoStore, now, dryRun, log }); if (!dryRun) marks.racePhrasesLastMs = now; }
+        if (name === "racePhrases") { r = await catchUpRacePhrases({ env, api, store: autoStore, now, dryRun, log, resolver: this.getMemberResolver(), dedupe: this.getRaceDedupe() }); if (!dryRun) marks.racePhrasesLastMs = now; }
         else if (name === "racesMotivation") { r = await maybeSendRacesMotivation({ env, api, store: autoStore, log, dryRun, explicit: true }); if (!dryRun && r && r.sent) marks.racesMotivationDay = today; }
         else if (name === "newsletter") r = await this.runNewsletterOffD1({ env, now, force: true, dryRun });
         else {
@@ -1554,15 +1571,25 @@ export class GatewayBot extends DurableObject {
               }, env);
               break;
             }
+            if (isGarage61Request(m.d.content) || (m.d.embeds || []).some((e) => /garage61\.net/i.test(String(e?.url || "")))) {
+              await this.replyWithTyping(m.d.channel_id, {
+                content: sanitizeBotText(buildGarage61Reply(m.d, detectChatLang(m.d.content, "es"))),
+                flags: 4,
+                message_reference: m.d.id ? { message_id: m.d.id } : undefined,
+                allowed_mentions: { parse: [] },
+              }, env);
+              break;
+            }
             if (env.PROMO_ENABLED !== "0" && (await this.maybePromoReply(m.d, { env, isDm, viaMention: true }))) break;
             const botPersona = await this.getBotPersona();
-            const convOut = await this.conversation.reply({
+            // Bounded (8 s) with a deterministic fallback: a mention always gets one short answer, never silence or a hang.
+            const convOut = (await withReplyTimeout(() => this.conversation.reply({
               text: m.d.content,
               channelId: m.d.channel_id,
               authorName: m.d.member?.nick || m.d.author?.global_name || m.d.author?.username || "Piloto",
               persona: botPersona,
               env,
-            });
+            }))) || { content: mentionFallbackReply(detectChatLang(m.d.content, "es"), env.PUBLIC_SITE_ORIGIN) };
             if (convOut && convOut.content) {
               if (inGeneral) this.lastGeneralMentionReplyMs = Date.now();
               await this.replyWithTyping(m.d.channel_id, {
@@ -1730,10 +1757,18 @@ export class GatewayBot extends DurableObject {
           }
           const racesChId = String(env.DISCORD_CH_RACES || CHANNEL_ROUTES.series || "1374758830977712148");
           if (String(m.d.channel_id) === racesChId) {
+            const resultsBots = new Set(String(env.RACE_RESULTS_BOT_IDS || "1374759229096722495").split(",").map((x) => x.trim()));
+            const fromResultsBot = Boolean(m.d.author && resultsBots.has(String(m.d.author.id)));
+            if (fromResultsBot) { // one clean reply per real race (tests / duplicates / summaries ignored), real driver mention
+              replyToLiveRaceResult({ msg: m.d, env, api: (mm, rr, bb) => this.api(mm, rr, bb), store: this.getTeamStore(), resolver: this.getMemberResolver(env), dedupe: this.getRaceDedupe(), selfId, log })
+                .then((out) => { if (out && out.action) log({ msg: "race_live_reply", action: out.action, reason: out.reason || null }); })
+                .catch(() => {});
+            }
             recordRaceReport({
               msg: m.d,
               store: this.getTeamStore(),
             }).then((rec) => {
+              if (fromResultsBot) return; // the results bot already got its single reply above
               if (!rec || !rec.recorded || !rec.report || !m.d.id) return;
               const isSelfAuthor = Boolean(selfId && String(m.d.author?.id || "") === String(selfId));
               const outReply = pickRaceOutcomeReply({

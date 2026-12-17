@@ -1,6 +1,7 @@
 import type { ZoneKey, ZoneRect } from "./types";
 import { getLocalUvMap } from "./uv-maps-loader";
 import { mapWorkerUvToZones } from "./vault-client";
+import { refineCarZones } from "./zone-decal-templates";
 
 export type UvArchetype = "gt3_gt4" | "prototype_gtp" | "open_wheel" | "stock_nascar" | "tcr_touring";
 
@@ -109,7 +110,8 @@ export function getArchetypeZones(category?: string, carSlug = ""): Record<ZoneK
   for (const k of Object.keys(src) as ZoneKey[]) {
     out[k] = { ...src[k] };
   }
-  return out;
+  // Per-car visible-panel refinement (Ford Mustang GT3, BMW M4 GT3): no decals on vents, sills or arches by default
+  return refineCarZones(carSlug, out);
 }
 
 export function loadSavedCalibration(carSlug: string): Record<ZoneKey, ZoneRect> | null {
@@ -150,7 +152,7 @@ export async function lazyLoadCarUv(carSlug: string, category?: string): Promise
   const baseZones = getArchetypeZones(category, carSlug);
   const bundled = getLocalUvMap(carSlug);
   if (bundled) {
-    const zones = mapWorkerUvToZones(bundled, baseZones);
+    const zones = refineCarZones(carSlug, mapWorkerUvToZones(bundled, getArchetypeZones(category, "")));
     const result: LazyUvResult = {
       zones,
       archetype,

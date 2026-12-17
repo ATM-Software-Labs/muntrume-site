@@ -202,9 +202,12 @@ const {
         goTo(current - 1);
       }
 
+      // Autoplay only while the carousel is on screen, the tab is visible and the user allows motion
+      var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      var onScreen = true;
       function start() {
         stop();
-        if (slides.length > 1) {
+        if (slides.length > 1 && !reduceMotion && onScreen && !document.hidden) {
           timer = setInterval(next, intervalMs);
         }
       }
@@ -254,6 +257,18 @@ const {
         }
         start();
       }, { passive: true });
+
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) stop();
+        else start();
+      });
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (entries) {
+          onScreen = entries.some(function (en) { return en.isIntersecting; });
+          if (onScreen) start();
+          else stop();
+        }, { rootMargin: '120px' }).observe(root);
+      }
 
       start();
     }

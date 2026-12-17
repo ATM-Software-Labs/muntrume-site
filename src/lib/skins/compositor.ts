@@ -2,6 +2,7 @@ import { BUILTIN_DECALS } from "./catalog";
 import { compilePattern116ToVectorRecipe } from "./patterns-110-catalog";
 import { DEFAULT_STAMPS } from "./stamps-library";
 import { renderFreeformVectorRecipe } from "./vector-ai-engine";
+import { maxDecalSpanFactor, uprightTextRotation } from "./zone-decal-templates";
 import {
   DEFAULT_PBR_STUDIO_FX,
   getCachedCarAoImage,
@@ -1463,6 +1464,7 @@ function resolveZoneUsableSpanPx(
   rotDeg: number,
   size: number,
   zoneHint?: ZoneKey,
+  official = true,
 ): { maxSpanPx: number; zone: ZoneRect | null } {
   let targetZone: ZoneRect | null = zoneHint ? state.zones[zoneHint] ?? null : null;
   if (!targetZone) {
@@ -1482,7 +1484,8 @@ function resolveZoneUsableSpanPx(
   const absSin = Math.abs(Math.sin(rad));
   // Effective usable axis along the decal's reading direction (85% strict ceiling)
   const rawPanelSpan = absSin > absCos ? targetZone.h * size : targetZone.w * size;
-  const safetyFactor = targetZone.key === "frontBumper" || targetZone.key === "rearWing" ? 0.76 : 0.80;
+  // Official 1:1 kit decals keep the full panel; user / auto logos are capped per zone (no giant hood logos by default)
+  const safetyFactor = maxDecalSpanFactor(targetZone.key, official);
   return {
     maxSpanPx: Math.max(size * 0.06, rawPanelSpan * safetyFactor),
     zone: targetZone,
@@ -1559,7 +1562,7 @@ async function drawDecals(ctx: CanvasRenderingContext2D, state: SkinDesignState,
       const pos = positions[idx];
       const { maxSpanPx, zone: activeZone } = isFullUvSheet
         ? { maxSpanPx: size, zone: null }
-        : resolveZoneUsableSpanPx(state, pos.x, pos.y, pos.rot, size, idx === 0 ? decal.zoneHint : undefined);
+        : resolveZoneUsableSpanPx(state, pos.x, pos.y, pos.rot, size, idx === 0 ? decal.zoneHint : undefined, decal.id.startsWith("official-uv-"));
       const drawW = isFullUvSheet ? decal.scale * size : Math.min(decal.scale * size, maxSpanPx);
 
       // Keep center safely inside panel boundaries so first/last letters never clip at UV seams
@@ -1584,7 +1587,9 @@ async function drawDecals(ctx: CanvasRenderingContext2D, state: SkinDesignState,
       ctx.save();
       ctx.globalAlpha = Math.max(0.05, Math.min(1, decal.opacity));
       ctx.translate(cx, cy);
-      ctx.rotate((pos.rot * Math.PI) / 180);
+      // Texts always read forwards on the doors (never upside down); logos keep the user's rotation
+      const drawRot = decal.kind === "text" && activeZone ? uprightTextRotation(activeZone.key, pos.rot) : pos.rot;
+      ctx.rotate((drawRot * Math.PI) / 180);
       if (decal.flipX || decal.flipY) {
         ctx.scale(decal.flipX ? -1 : 1, decal.flipY ? -1 : 1);
       }

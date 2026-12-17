@@ -11,12 +11,14 @@
  *   stops at the first failure (no retry loop). Storage is written once, only after something was really sent.
  */
 import { classifyRaceOutcome } from "./teammate.mjs";
+import { raceNoiseReason, raceResultKey, extractDrivers, createMemberResolver, driverMention } from "./races-feed.mjs";
+import { parseGarage61, garage61Line } from "./garage61.mjs";
 
 export const RACE_PHRASES_KEY = "race_result_phrases_v1";
 export const RACES_CHANNEL_ID = "1374758830977712148";
 export const RESULT_BOT_IDS = Object.freeze(["1374759229096722495"]); // Race Admin (results notifications)
 export const RECENT_KEEP = 8;
-export const DONE_KEEP = 60;
+export const DONE_KEEP = 120; // message ids + result keys
 export const MAX_PER_RUN = 6;
 export const API_TIMEOUT_MS = 6000;
 export const LANGS = ["es", "en", "ca"];
@@ -99,37 +101,49 @@ export function madridDayKey(ms) {
 
 const num = (s) => { const n = Number(String(s ?? "").replace(/[^\d.+-]/g, "")); return Number.isFinite(n) ? n : null; };
 
-/** Parses a results embed ("🏁 Race Results: P1/27" + fields). Returns null when it is not a race result. */
+/** Parses a results embed ("🏁 Race Results: P1/27" or "DNF" + fields). Returns null when it is not a race result. */
 export function parseRaceResultMessage(msg) {
+  if (raceNoiseReason(msg) === "test") return null;
   const emb = (Array.isArray(msg && msg.embeds) ? msg.embeds : []).find((e) => /race\s*results?/i.test(String((e && e.title) || "")));
   if (!emb) return null;
   const pm = String(emb.title).match(/P(\d{1,3})\s*\/\s*(\d{1,3})/i);
-  if (!pm) return null;
+  const dnf = !pm && /\bDNF\b|\bDSQ\b|\bDNS\b/i.test(String(emb.title));
+  if (!pm && !dnf) return null;
   const f = {};
   let driverName = "", driverVal = "";
   for (const x of Array.isArray(emb.fields) ? emb.fields : []) {
     const k = String((x && x.name) || "").trim();
     const v = String((x && x.value) || "").trim();
-    if (/^driver\s*1/i.test(k)) { driverName = k.replace(/^driver\s*1\s*:\s*/i, "").trim(); driverVal = v; }
+    if (/^drivers?\s*1?\s*:/i.test(k) && !driverName) { driverName = k.replace(/^drivers?\s*1?\s*:\s*/i, "").trim(); driverVal = v; }
+    else if (/^drivers?\s*\d*$/i.test(k) && !driverVal) { driverVal = v; f[k.toLowerCase()] = v; }
     else f[k.toLowerCase()] = v;
   }
   const ir = driverVal.match(/iR:\s*(\d+)\s*\(([+-]?\d+)\)/i);
   const sr = driverVal.match(/SR:\s*([\d.]+)\s*\(([+-]?[\d.]+)\)/i);
   const inc = driverVal.match(/Incidents?:\s*(\d+)/i);
   const laps = driverVal.match(/Laps?:\s*(\d+)/i);
+  const best = driverVal.match(/Best\s*lap:\s*(\d{1,2}:[0-5]\d[.,]\d{3})/i);
+  const avg = driverVal.match(/Avg\s*lap:\s*(\d{1,2}:[0-5]\d[.,]\d{3})/i);
+  const drivers = extractDrivers(msg);
+  const g61 = parseGarage61(msg);
   return {
     id: String(msg.id || ""),
+    key: raceResultKey(msg),
     at: Date.parse(msg.timestamp || "") || null,
-    finishPos: Number(pm[1]), fieldSize: Number(pm[2]),
+    finishPos: pm ? Number(pm[1]) : null, fieldSize: pm ? Number(pm[2]) : null, dnf,
     startPos: num(f["start position"]),
     series: f.series || "", track: f.track || "", car: f.car || "", sof: num(f.sof),
-    driver: driverName,
+    driver: driverName || (drivers[0] && drivers[0].name) || "",
+    drivers,
     irDelta: ir ? Number(ir[2]) : null, srDelta: sr ? Number(sr[2]) : null,
     incidents: inc ? Number(inc[1]) : null, laps: laps ? Number(laps[1]) : null,
+    bestLap: best ? best[1] : null, avgLap: avg ? avg[1] : null,
+    garage61: g61 && (g61.url || g61.bestLap) ? g61 : null,
   };
 }
 
 export function raceOutcome(r) {
+  if (r && r.dnf) return "bad";
   const ir = Number(r && r.irDelta) || 0;
   const gained = r && r.startPos != null && r.finishPos != null ? r.startPos - r.finishPos : 0;
   if (ir > 0 && Number(r.incidents) >= 10) return "neutral"; // points gained but a messy race: no "clean race" praise
@@ -158,16 +172,18 @@ export function pickResultPhrase(outcome, state = {}, rand = Math.random) {
 const shortTrack = (t) => String(t || "").replace(/^autodromo nazionale\s+/i, "").replace(/\s*-\s*grand prix$/i, " GP").trim();
 const signed = (n, d = 0) => (n > 0 ? "+" : "") + (d ? Number(n).toFixed(d) : String(n));
 
-/** Reply text: compact result line + phrase. No mentions, no links. */
-export function buildResultReply(r, phrase) {
-  const bits = ["**P" + r.finishPos + "/" + r.fieldSize + "**"];
+/** Reply text: [driver] + compact result line + one phrase (one language). Optional Garage 61 line. */
+export function buildResultReply(r, phrase, { mention = "", lang = "es" } = {}) {
+  const bits = [r.dnf || r.finishPos == null ? "**DNF**" : "**P" + r.finishPos + "/" + r.fieldSize + "**"];
+  if (mention) bits.unshift(mention);
   if (r.track) bits.push(shortTrack(r.track));
   if (r.car) bits.push(r.car);
   const stats = [];
   if (r.irDelta != null) stats.push("iR " + signed(r.irDelta));
   if (r.srDelta != null) stats.push("SR " + signed(r.srDelta, 2));
   if (r.incidents != null) stats.push(r.incidents + "x");
-  return (bits.join(" · ") + (stats.length ? " · " + stats.join(" · ") : "") + "\n" + phrase).slice(0, 600);
+  const g = r.garage61 ? garage61Line(r.garage61, lang) : "";
+  return (bits.join(" · ") + (stats.length ? " · " + stats.join(" · ") : "") + (g ? "\n" + g : "") + "\n" + phrase).slice(0, 600);
 }
 
 async function bounded(fn, ms) {
@@ -190,8 +206,9 @@ export async function fetchTodayResults({ env = {}, api, now = Date.now(), timeo
     if (!m || !m.author || !bots.has(String(m.author.id))) continue;
     const ts = Date.parse(m.timestamp || "");
     if (!Number.isFinite(ts) || madridDayKey(ts) !== today) continue;
+    if (raceNoiseReason(m) === "test") continue;
     const r = parseRaceResultMessage(m);
-    if (r) results.push(r);
+    if (r && !results.some((x) => x.key === r.key)) results.push(r);
   }
   results.sort((a, b) => (a.at || 0) - (b.at || 0));
   return { ok: true, channelId, messages: res.data, results };
@@ -201,7 +218,7 @@ export async function fetchTodayResults({ env = {}, api, now = Date.now(), timeo
  * Replies once to every race result of today that has no reply from the bot yet.
  * selfId: the bot's user id (= application id).
  */
-export async function catchUpRacePhrases({ env = {}, api, store, now = Date.now(), dryRun = false, rand = Math.random, timeoutMs = API_TIMEOUT_MS, maxPerRun = MAX_PER_RUN, log = () => {}, fetched = null } = {}) {
+export async function catchUpRacePhrases({ env = {}, api, store, now = Date.now(), dryRun = false, rand = Math.random, timeoutMs = API_TIMEOUT_MS, maxPerRun = MAX_PER_RUN, log = () => {}, fetched = null, resolver = null, dedupe = null } = {}) {
   if (env.RACE_PHRASES_ENABLED === "0") return { ok: true, skipped: true, reason: "disabled", writes: 0 };
   const channelId = String(env.RACES_RESULTS_CHANNEL_ID || RACES_CHANNEL_ID);
   const forbidden = [String(env.GENERAL_CHANNEL_ID || "1188239583478022167"), "1351882142078079017"];
@@ -215,27 +232,68 @@ export async function catchUpRacePhrases({ env = {}, api, store, now = Date.now(
   }
   const state = (store && (await store.get(RACE_PHRASES_KEY))) || {};
   const done = new Set(Array.isArray(state.done) ? state.done : []);
-  const pending = got.results.filter((r) => r.id && !replied.has(r.id) && !done.has(r.id));
+  const pending = got.results.filter((r) => r.id && !replied.has(r.id) && !done.has(r.id) && !done.has(r.key) && !(dedupe && dedupe.has(r.key, now)));
+  const who = resolver || createMemberResolver({ api, guildId: String(env.DISCORD_GUILD_ID || "1188239582865661992"), env, timeoutMs: Math.min(timeoutMs, 6000) });
   if (!pending.length) return { ok: true, skipped: true, reason: "no_new_items", races: got.results.length, writes: 0 };
   let cur = { recent: Array.isArray(state.recent) ? state.recent.slice() : [], lastLang: state.lastLang || null };
   const sent = [];
   const previews = [];
   for (const r of pending.slice(0, maxPerRun)) {
     const pick = pickResultPhrase(raceOutcome(r), cur, rand);
-    const content = buildResultReply(r, pick.text);
+    const drv = (r.drivers && r.drivers[0]) || (r.driver ? { name: r.driver, userId: null } : null);
+    const men = driverMention(drv, drv ? await who.resolve(drv) : null);
+    const content = buildResultReply(r, pick.text, { mention: men.prefix, lang: pick.lang });
     cur = { recent: [...cur.recent, pick.key].slice(-RECENT_KEEP), lastLang: pick.lang };
-    if (dryRun) { previews.push({ replyTo: r.id, lang: pick.lang, content }); continue; }
+    if (dryRun) { previews.push({ replyTo: r.id, lang: pick.lang, content, allowed_mentions: men.allowed_mentions }); continue; }
+    if (dedupe && !dedupe.claim(r.key, now)) continue; // the live Gateway already answered this race
     const res = await bounded(() => api("POST", "/channels/" + channelId + "/messages", {
-      content, allowed_mentions: { parse: [], replied_user: false },
+      content, allowed_mentions: men.allowed_mentions,
       message_reference: { message_id: r.id, channel_id: channelId, fail_if_not_exists: false },
     }), timeoutMs);
     if (!res || !res.ok) { log({ msg: "race_phrase_failed", status: res && res.status }); break; }
     sent.push({ replyTo: r.id, messageId: (res.data && res.data.id) || null, lang: pick.lang });
     done.add(r.id);
+    if (r.key) done.add(r.key);
   }
   if (dryRun) return { ok: true, dryRun: true, pending: pending.length, previews, writes: 0 };
   if (!sent.length) return { ok: false, action: "failed", reason: "send_failed", writes: 0 };
   if (store) await store.put(RACE_PHRASES_KEY, { done: [...done].slice(-DONE_KEEP), recent: cur.recent, lastLang: cur.lastLang, lastAt: now });
   log({ msg: "race_phrases_sent", count: sent.length });
   return { ok: true, action: "sent", sent: sent.length, channelId, replies: sent, races: got.results.length, writes: 1 };
+}
+
+/**
+ * Live path (Gateway MESSAGE_CREATE in RACES): exactly one reply per real race result.
+ * Ignores tests, edits (isUpdate), weekly summaries, humans, other bots, duplicates (memory dedupe + stored ids).
+ * One bounded POST, no retry loop; storage written once, only after a real send.
+ */
+export async function replyToLiveRaceResult({ msg, env = {}, api, store = null, resolver = null, dedupe = null, now = Date.now(), rand = Math.random, selfId = null, isUpdate = false, timeoutMs = API_TIMEOUT_MS, log = () => {} } = {}) {
+  if (env.RACE_PHRASES_ENABLED === "0") return { ok: true, skipped: true, reason: "disabled" };
+  const channelId = String(env.RACES_RESULTS_CHANNEL_ID || RACES_CHANNEL_ID);
+  if (!msg || String(msg.channel_id || "") !== channelId) return { ok: true, skipped: true, reason: "other_channel" };
+  const noise = raceNoiseReason(msg, { selfId, isUpdate });
+  if (noise) return { ok: true, skipped: true, reason: noise };
+  const bots = new Set(String(env.RACE_RESULTS_BOT_IDS || RESULT_BOT_IDS.join(",")).split(",").map((x) => x.trim()).filter(Boolean));
+  if (!msg.author || !bots.has(String(msg.author.id))) return { ok: true, skipped: true, reason: "not_results_bot" };
+  const r = parseRaceResultMessage(msg);
+  if (!r) return { ok: true, skipped: true, reason: "not_a_race" };
+  if (dedupe && dedupe.has(r.key, now)) return { ok: true, skipped: true, reason: "duplicate" };
+  const state = (store && (await store.get(RACE_PHRASES_KEY))) || {};
+  const done = new Set(Array.isArray(state.done) ? state.done : []);
+  if (done.has(r.id) || done.has(r.key)) return { ok: true, skipped: true, reason: "duplicate" };
+  if (dedupe && !dedupe.claim(r.key, now)) return { ok: true, skipped: true, reason: "duplicate" };
+  const pick = pickResultPhrase(raceOutcome(r), { recent: state.recent, lastLang: state.lastLang }, rand);
+  const drv = (r.drivers && r.drivers[0]) || (r.driver ? { name: r.driver, userId: null } : null);
+  const who = resolver || createMemberResolver({ api, guildId: String(env.DISCORD_GUILD_ID || "1188239582865661992"), env });
+  const men = driverMention(drv, drv ? await who.resolve(drv) : null);
+  const content = buildResultReply(r, pick.text, { mention: men.prefix, lang: pick.lang });
+  const res = await bounded(() => api("POST", "/channels/" + channelId + "/messages", {
+    content, allowed_mentions: men.allowed_mentions,
+    message_reference: { message_id: r.id, channel_id: channelId, fail_if_not_exists: false },
+  }), timeoutMs);
+  if (!res || !res.ok) { log({ msg: "race_live_reply_failed", status: res && res.status }); return { ok: false, action: "failed", status: res && res.status }; }
+  done.add(r.id); if (r.key) done.add(r.key);
+  const recent = [...(Array.isArray(state.recent) ? state.recent : []), pick.key].slice(-RECENT_KEEP);
+  if (store) await store.put(RACE_PHRASES_KEY, { done: [...done].slice(-DONE_KEEP), recent, lastLang: pick.lang, lastAt: now });
+  return { ok: true, action: "sent", messageId: (res.data && res.data.id) || null, lang: pick.lang, mentioned: (men.allowed_mentions.users || [])[0] || null };
 }

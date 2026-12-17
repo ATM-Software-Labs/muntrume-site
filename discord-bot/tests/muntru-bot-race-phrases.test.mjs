@@ -70,7 +70,9 @@ test("catch-up: one reply per race of today without a bot reply, oldest first, o
   assert.deepEqual(posts.map((p) => p.b.message_reference.message_id), ["896", "897", "898"]);
   for (const p of posts) {
     assert.equal(p.r, "/channels/" + RACES_CHANNEL_ID + "/messages");
-    assert.deepEqual(p.b.allowed_mentions, { parse: [], replied_user: false });
+    assert.deepEqual(p.b.allowed_mentions.parse, [], "never @everyone / @here / roles");
+    assert.equal(p.b.allowed_mentions.replied_user, false);
+    assert.ok(!p.b.allowed_mentions.users || p.b.allowed_mentions.users.length === 1, "only the resolved driver can be pinged");
     assert.equal(p.b.message_reference.fail_if_not_exists, false);
   }
   assert.equal(new Set(posts.map((p) => p.b.content.split("\n")[1])).size, 3, "a different phrase for each race");

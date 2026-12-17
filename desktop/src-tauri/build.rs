@@ -21,6 +21,7 @@ fn main() {
                 "detect_hardware",
                 "toggle_overlay",
                 "set_overlay_edit",
+                "set_overlay_interactive",
                 "set_hide_off_track",
                 "set_main_telemetry",
                 "recenter_overlay",

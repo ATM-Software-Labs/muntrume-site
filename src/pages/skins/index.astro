@@ -970,6 +970,12 @@ const skinsSeoSchema = {
               <span id="skLocalKitsBadge" class="sk-help" style="margin:0;font-size:10px;text-align:center;">
                 Selecciona tu carpeta <code>iRacing-Skins-Plantillas</code> (o arrástrala aquí) · 100 % local en IndexedDB.
               </span>
+              <button type="button" id="skLoadFallbackKitsFolderBtn" class="sk-btn sk-btn-sm" style="width:100%;">
+                📂 Completar lo que falte desde otra carpeta
+              </button>
+              <span id="skFallbackKitsBadge" class="sk-help" style="margin:0;font-size:10px;text-align:center;">
+                Sugeridas: <code>Descargas\iRacing-Skins-Plantillas</code> (principal) · <code>Documents\Iracing</code> (solo completa lo que falte).
+              </span>
             </div>
             <p class="sk-help" id="skOfficialKitStatus" style="margin:0 0 6px;font-size:10.5px;">Colocación 1:1 sobre el mapa UV del coche activo.</p>
             <button type="button" id="skKitAddAll" class="sk-btn sk-btn-primary sk-btn-sm" style="width:100%;margin-bottom:6px;" title="Carga y añade en un solo clic todas las capas oficiales 1:1 disponibles para este coche (Logos Marca, IMSA, Placas iRacing y Decal Coche)">
@@ -1315,6 +1321,7 @@ const skinsSeoSchema = {
     import { initLegacySkinTopLayer } from "../../lib/skins/legacy-skin-top-layer";
     import { initTradingPaintsSync } from "../../lib/skins/trading-paints-sync";
     import { initGuidedAiAssistant } from "../../lib/skins/guided-ai-assistant";
+    import { initLocalTemplateFolders } from "../../lib/skins/local-template-folders";
     const APP_BUILD_VERSION = "mmt-skins-2026-12-12-v44";
     try {
       const prevVer = localStorage.getItem("sk_app_build_version");
@@ -1359,6 +1366,11 @@ const skinsSeoSchema = {
         initGuidedAiAssistant();
       } catch (err) {
         console.warn("[MMT Skins Studio] Guided AI helper skipped:", err);
+      }
+      try {
+        initLocalTemplateFolders();
+      } catch (err) {
+        console.warn("[MMT Skins Studio] Local template folders helper skipped:", err);
       }
     };
     if (document.readyState === "loading") {

@@ -32,3 +32,32 @@ export const UI = Object.freeze({
 export function ui(key, lang) {
   return pickLang(lang, UI[key] || {});
 }
+
+/** Language of a free-text message: explicit user/app preference -> text detection -> Discord locale -> "es". */
+export function resolveMessageLang({ prefs = null, detected = null, locale = null } = {}) {
+  return normalizeLocale(prefs && prefs.lang) || normalizeLocale(detected) || normalizeLocale(locale) || "es";
+}
+
+/** Deterministic one-line answer when the conversational engine fails or times out (no FAQ menu, no greeting). */
+export const MENTION_FALLBACK = Object.freeze({
+  es: "Ahora mismo no tengo una respuesta fiable. Datos de la semana: `/semana` · setups: <{origin}/setups/>.",
+  en: "I don't have a reliable answer right now. This week: `/semana` · setups: <{origin}/setups/>.",
+  ca: "Ara mateix no tinc una resposta fiable. Dades de la setmana: `/semana` · setups: <{origin}/setups/>.",
+});
+
+export function mentionFallbackReply(lang = "es", origin = "https://muntru.me") {
+  const site = String(origin || "https://muntru.me").replace(/\/+$/, "");
+  return pickLang(SUPPORTED_LANGS.includes(lang) ? lang : "es", MENTION_FALLBACK).replace("{origin}", site);
+}
+
+export const REPLY_TIMEOUT_MS = 8000;
+
+/** Runs fn with a hard timeout. Resolves to null on timeout or error (callers then use the deterministic fallback). */
+export async function withReplyTimeout(fn, ms = REPLY_TIMEOUT_MS) {
+  let timer;
+  try {
+    return await Promise.race([Promise.resolve().then(fn), new Promise((resolve) => { timer = setTimeout(() => resolve(null), ms); })]);
+  } catch {
+    return null;
+  } finally { clearTimeout(timer); }
+}

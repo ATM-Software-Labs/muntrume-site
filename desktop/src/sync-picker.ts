@@ -263,7 +263,15 @@ async function init(): Promise<void> {
   choice = await loadChoice();
   paintSummary();
   await refreshQuota();
-  window.setInterval(() => void refreshQuota(), 5 * 60 * 1000);
+  // No quota polling while the window is hidden / minimised; refresh once when it becomes visible again
+  let lastQuotaAt = Date.now();
+  const refreshIfVisible = (minGapMs: number): void => {
+    if (document.hidden || Date.now() - lastQuotaAt < minGapMs) return;
+    lastQuotaAt = Date.now();
+    void refreshQuota();
+  };
+  window.setInterval(() => refreshIfVisible(4 * 60 * 1000), 5 * 60 * 1000);
+  document.addEventListener("visibilitychange", () => refreshIfVisible(60 * 1000));
 }
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => void init());

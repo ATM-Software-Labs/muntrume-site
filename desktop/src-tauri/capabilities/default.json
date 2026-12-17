@@ -27,6 +27,7 @@
     "allow-detect-hardware",
     "allow-toggle-overlay",
     "allow-set-overlay-edit",
+    "allow-set-overlay-interactive",
     "allow-set-hide-off-track",
     "allow-set-main-telemetry",
     "allow-recenter-overlay",

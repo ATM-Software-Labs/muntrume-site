@@ -219,6 +219,52 @@ export async function loadLocalKitsDirHandle(): Promise<{ handle: FileSystemDire
   return null;
 }
 
+/** Secondary folder (e.g. Documents\\Iracing) used only to complete layers missing from the primary templates folder. */
+export async function saveLocalKitsFallbackDirHandle(handle: FileSystemDirectoryHandle): Promise<void> {
+  try {
+    const db = await openDb();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(HANDLE_STORE, "readwrite");
+      tx.objectStore(HANDLE_STORE).put({ id: "fallback_kits_folder", handle, name: handle.name, updatedAt: Date.now() });
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+  } catch {}
+}
+
+/** Keys (`carSlug::layerKey`) already indexed locally. */
+export async function listIndexedKitKeys(): Promise<Set<string>> {
+  try {
+    const db = await openDb();
+    const keys = await new Promise<IDBValidKey[]>((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, "readonly");
+      const req = tx.objectStore(STORE_NAME).getAllKeys();
+      req.onsuccess = () => resolve((req.result as IDBValidKey[]) || []);
+      req.onerror = () => reject(req.error);
+    });
+    db.close();
+    return new Set(keys.map((k) => String(k)));
+  } catch {
+    return new Set();
+  }
+}
+
+/** Files of the fallback folder whose car/layer is not indexed yet (never overwrites the primary templates). */
+export function filterMissingKitFiles(files: File[], indexed: Set<string>): File[] {
+  const seen = new Set<string>();
+  const out: File[] = [];
+  for (const f of files) {
+    const cls = classifyFile(f);
+    if (!cls) continue;
+    const key = `${cls.carSlug}::${cls.layerKey}`;
+    if (indexed.has(key) || seen.has(key)) continue;
+    seen.add(key);
+    out.push(f);
+  }
+  return out;
+}
+
 export async function collectFilesFromDirectoryHandle(
   dirHandle: FileSystemDirectoryHandle,
   prefix = "",

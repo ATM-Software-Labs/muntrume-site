@@ -80,6 +80,7 @@ import { markStageMountReady, mountOnlyEnabledWidgets, publishDisabledWidgets, r
 import { readUserSpeedUnit, resolveDisplayUnit, writeUserSpeedUnit } from "./irsdk/pit-speed";
 import { computeTrailBrakingScore } from "./telemetry/comparator";
 import { computeAutoPlacement } from "./overlay-auto-place";
+import { clampAllToViewport } from "./viewport-clamp";
 import { applySessionHideRules, loadSessionHideRules, sanitizeRules, saveSessionHideRules } from "./irsdk/session-hide-rules";
 
 const pitExitPredictor = new PitExitPredictor();
@@ -4029,6 +4030,8 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
             restored += 1;
           }
         });
+        // Default calc() positions assume ~140 px cards: clamp the real size inside the visible window / monitor
+        clampAllToViewport(overlayCards(floatHost));
       }
     } catch {
       // saved positions are skipped when the payload is unreadable

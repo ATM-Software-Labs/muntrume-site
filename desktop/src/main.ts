@@ -2942,10 +2942,12 @@ async function boot(): Promise<void> {
 
 import { initStudioControls } from "./studio-controls";
 import { initSetupFeedback } from "./setup-feedback";
+import { initModalGuard } from "./modal-guard";
 
 void boot().then(() => {
   initStudioControls();
   initSetupFeedback();
+  initModalGuard();
 }).catch((error: unknown) => {
   showNotice(error instanceof Error ? error.message : "MMT Sync no pudo arrancar.");
 });
