@@ -9,6 +9,7 @@
  * Never starts messages with an emoji; wraps URLs in <...>; zero external/competitor brands.
  */
 
+import { resolveInteractionLang } from "./lang.mjs";
 import { isAutomatedPostBlocked, CHANNEL_ROUTES } from "./channel-policy.mjs";
 
 const VARIANTS = ["_Q", "_R", "_END", "_W"];
@@ -126,6 +127,7 @@ export function diffSetupsSnapshots(prev, curr) {
  */
 export function buildSetupsUpdatePayload({ snapshot, diff = null, lang = "es", origin = "https://muntru.me", isCommand = false }) {
   const isEn = String(lang || "es").toLowerCase().startsWith("en");
+  const isCa = String(lang || "").toLowerCase() === "ca";
   const baseOrigin = String(origin || "https://muntru.me").replace(/\/+$/, "");
   const variantsStr = (snapshot?.variants || VARIANTS).map((v) => `\`${v}\``).join("  ");
   const tracksStr = (snapshot?.activeTracks || []).join(" · ") || "W1 Watkins Glen · Monza";
@@ -136,23 +138,23 @@ export function buildSetupsUpdatePayload({ snapshot, diff = null, lang = "es", o
   const deltaParts = [];
   if (diff && !diff.isInitial) {
     if (diff.deltaVariants > 0) deltaParts.push(`+${diff.deltaVariants} .sto`);
-    if (diff.deltaCars > 0) deltaParts.push(`+${diff.deltaCars} ${isEn ? "cars" : "coches"}`);
-    if (diff.gapsFilled > 0) deltaParts.push(`${diff.gapsFilled} ${isEn ? "gaps filled" : "huecos cubiertos"}`);
-    if (diff.shortUpgraded > 0) deltaParts.push(`${diff.shortUpgraded} ${isEn ? "upgraded" : "mejorados"}`);
+    if (diff.deltaCars > 0) deltaParts.push(`+${diff.deltaCars} ${isEn ? "cars" : (isCa ? "cotxes" : "coches")}`);
+    if (diff.gapsFilled > 0) deltaParts.push(`${diff.gapsFilled} ${isEn ? "gaps filled" : (isCa ? "buits coberts" : "huecos cubiertos")}`);
+    if (diff.shortUpgraded > 0) deltaParts.push(`${diff.shortUpgraded} ${isEn ? "upgraded" : (isCa ? "millorats" : "mejorados")}`);
   }
   const deltaLine = deltaParts.length
-    ? (isEn ? `New in this batch: **${deltaParts.join(" · ")}**` : `Novedades en este lote: **${deltaParts.join(" · ")}**`)
+    ? (isEn ? `New in this batch: **${deltaParts.join(" · ")}**` : (isCa ? `Novetats en aquest lot: **${deltaParts.join(" · ")}**` : `Novedades en este lote: **${deltaParts.join(" · ")}**`))
     : (isEn
       ? `Active batch verified: **${snapshot.totalRealVariantSto}** setups across **${snapshot.carsWithTeam2027}** cars.`
-      : `Lote activo verificado: **${snapshot.totalRealVariantSto}** setups en **${snapshot.carsWithTeam2027}** coches.`);
+      : (isCa ? `Lot actiu verificat: **${snapshot.totalRealVariantSto}** setups en **${snapshot.carsWithTeam2027}** cotxes.` : `Lote activo verificado: **${snapshot.totalRealVariantSto}** setups en **${snapshot.carsWithTeam2027}** coches.`));
 
   const title = isCommand
-    ? (isEn ? `Latest Setups Batch · ${snapshot.season}` : `Último lote de setups · ${snapshot.season}`)
-    : (isEn ? `Setups Update Ready in Garage 61 · ${snapshot.season}` : `Actualización de setups lista en Garage 61 · ${snapshot.season}`);
+    ? (isEn ? `Latest Setups Batch · ${snapshot.season}` : (isCa ? `Últim lot de setups · ${snapshot.season}` : `Último lote de setups · ${snapshot.season}`))
+    : (isEn ? `Setups Update Ready in Garage 61 · ${snapshot.season}` : (isCa ? `Actualització de setups a punt a Garage 61 · ${snapshot.season}` : `Actualización de setups lista en Garage 61 · ${snapshot.season}`));
 
   const syncSteps = isEn
     ? "Open **Garage 61 Telemetry Agent** -> `Settings -> Setup Sync -> Muntrume Motorsport` and keep the agent running in the background to download the new variants automatically."
-    : "Abre **Garage 61 Telemetry Agent** -> `Settings -> Setup Sync -> Muntrume Motorsport` y déjalo abierto en segundo plano para descargar las nuevas variantes automáticamente.";
+    : (isCa ? "Obre **Garage 61 Telemetry Agent** -> `Settings -> Setup Sync -> Muntrume Motorsport` i deixa'l obert en segon pla per descarregar les noves variants automàticament." : "Abre **Garage 61 Telemetry Agent** -> `Settings -> Setup Sync -> Muntrume Motorsport` y déjalo abierto en segundo plano para descargar las nuevas variantes automáticamente.");
 
   const embed = {
     title,
@@ -160,22 +162,22 @@ export function buildSetupsUpdatePayload({ snapshot, diff = null, lang = "es", o
     color: 0x0EA5E9,
     fields: [
       {
-        name: isEn ? "Updated Tracks & Variants" : "Circuitos y variantes disponibles",
-        value: `${tracksStr}\n${isEn ? "Variants:" : "Variantes:"} ${variantsStr} (${isEn ? "Qualy · Race · Endurance · Wet" : "Qualy · Carrera · Endurance · Mojado"})`,
+        name: isEn ? "Updated Tracks & Variants" : (isCa ? "Circuits i variants disponibles" : "Circuitos y variantes disponibles"),
+        value: `${tracksStr}\n${isEn ? "Variants:" : (isCa ? "Variants:" : "Variantes:")} ${variantsStr} (${isEn ? "Qualy · Race · Endurance · Wet" : (isCa ? "Qualy · Cursa · Endurance · Moll" : "Qualy · Carrera · Endurance · Mojado")})`,
         inline: false,
       },
       {
-        name: isEn ? `GT3 & Road Coverage (${snapshot.carsWithTeam2027} cars)` : `Cobertura GT3 y Road (${snapshot.carsWithTeam2027} coches)`,
+        name: isEn ? `GT3 & Road Coverage (${snapshot.carsWithTeam2027} cars)` : (isCa ? `Cobertura GT3 i Road (${snapshot.carsWithTeam2027} cotxes)` : `Cobertura GT3 y Road (${snapshot.carsWithTeam2027} coches)`),
         value: carsPreview,
         inline: false,
       },
       {
-        name: isEn ? "How to Receive Them in Garage 61" : "Cómo recibirlos en Garage 61",
+        name: isEn ? "How to Receive Them in Garage 61" : (isCa ? "Com rebre'ls a Garage 61" : "Cómo recibirlos en Garage 61"),
         value: syncSteps,
         inline: false,
       },
       {
-        name: isEn ? "Web & Calendar" : "Web y calendario",
+        name: isEn ? "Web & Calendar" : (isCa ? "Web i calendari" : "Web y calendario"),
         value: `<${baseOrigin}/setups/> · <${baseOrigin}/calendar/> · <${baseOrigin}/bop/>`,
         inline: false,
       },
@@ -183,15 +185,15 @@ export function buildSetupsUpdatePayload({ snapshot, diff = null, lang = "es", o
     footer: {
       text: isEn
         ? `Muntru Bot · Batch #${snapshot.fingerprint} · Garage 61 uploaded: ${snapshot.uploaded2027Count}`
-        : `Muntru Bot · Lote #${snapshot.fingerprint} · Subidos en Garage 61: ${snapshot.uploaded2027Count}`,
+        : (isCa ? `Muntru Bot · Lot #${snapshot.fingerprint} · Pujats a Garage 61: ${snapshot.uploaded2027Count}` : `Muntru Bot · Lote #${snapshot.fingerprint} · Subidos en Garage 61: ${snapshot.uploaded2027Count}`),
     },
     timestamp: new Date().toISOString(),
   };
 
   return {
     content: isCommand
-      ? (isEn ? `Latest ${snapshot.season} setups batch ready for Garage 61.` : `Último lote de setups ${snapshot.season} listo en Garage 61.`)
-      : (isEn ? `New ${snapshot.season} setup variants ready in Garage 61.` : `Nuevas variantes de setups ${snapshot.season} listas en Garage 61.`),
+      ? (isEn ? `Latest ${snapshot.season} setups batch ready for Garage 61.` : (isCa ? `Últim lot de setups ${snapshot.season} a punt a Garage 61.` : `Último lote de setups ${snapshot.season} listo en Garage 61.`))
+      : (isEn ? `New ${snapshot.season} setup variants ready in Garage 61.` : (isCa ? `Noves variants de setups ${snapshot.season} a punt a Garage 61.` : `Nuevas variantes de setups ${snapshot.season} listas en Garage 61.`)),
     embeds: [embed],
     flags: 4,
     allowed_mentions: { parse: [] },
@@ -260,8 +262,7 @@ export async function maybeNotifySetupsUpdate({
  */
 export function handleNovedadesSetupsInteraction(interaction, snapshot, env = {}) {
   if (!interaction || interaction.type !== 2 || interaction?.data?.name !== "novedades-setups") return null;
-  const locale = String(interaction.locale || interaction.guild_locale || "es").toLowerCase();
-  const lang = locale.startsWith("en") ? "en" : "es";
+  const lang = resolveInteractionLang(interaction);
   const payload = buildSetupsUpdatePayload({
     snapshot,
     diff: null,

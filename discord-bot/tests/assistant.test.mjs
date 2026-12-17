@@ -76,13 +76,13 @@ test("command set: unique names, ES base names with EN localizations, valid shap
   assert.ok(names.includes("alta") && names.includes("agenda") && names.includes("pregunta"));
 });
 
-test("personalization: greets by server nickname, then global name, sanitized", async () => {
+test("personalization: display name sanitized; replies carry no greeting filler", async () => {
   assert.equal(displayName({ member: { nick: "Alb #16", user: { global_name: "Alberto", username: "a" } } }), "Alb #16");
   assert.equal(displayName({ member: { user: { global_name: "Alberto", username: "a" } } }), "Alberto");
   assert.equal(displayName({ user: { username: "@everyone" } }), "redacted");
   const { a } = setup();
   const { payload } = await run(a, cmd("ayuda"));
-  assert.match(textOf(payload), /Alberto/);
+  assert.doesNotMatch(textOf(payload), /¡?Hola|Alberto/);
   assert.match(textOf(payload), /\/perfil/);
 });
 
@@ -92,9 +92,9 @@ test("i18n: profile language > Discord locale > ONBOARDING_LANG", async () => {
   assert.equal(resolveLang({}, {}, { ONBOARDING_LANG: "en" }), "en");
   const { a } = setup();
   const en = await run(a, cmd("ayuda", [], { locale: "en-GB" }));
-  assert.match(textOf(en.payload), /What I can do for you/);
+  assert.match(textOf(en.payload), /\*\*Commands\*\*/);
   assert.match(textOf(en.payload), /\/profile/);
-  assert.equal(tr("en", "remSaved", { id: 3, min: 30, when: "x" }), "Reminder #3 saved: I'll DM you 30 min before x.");
+  assert.equal(tr("en", "remSaved", { id: 3, min: 30, when: "x" }), "Reminder #3 saved: DM 30 min before x.");
 });
 
 test("/perfil set, ver and borrar; invalid timezone refused", async () => {
@@ -111,7 +111,7 @@ test("/perfil set, ver and borrar; invalid timezone refused", async () => {
   await run(a, cmd("perfil", sub("borrar")));
   assert.equal(store.getUser(USER), null);
   const empty = await run(a, cmd("perfil", sub("ver")));
-  assert.match(textOf(empty.payload), /Aún no tengo tu perfil/);
+  assert.match(textOf(empty.payload), /Sin perfil guardado/);
 });
 
 test("timezone helpers: local time -> UTC across DST, formatting, validation", () => {
@@ -175,7 +175,7 @@ test("/setup: exact link, closest matches, needs a car, profile car default", as
   const near = await run(a, cmd("setup", [{ name: "coche", value: "911" }, { name: "circuito", value: "spa" }]));
   assert.match(textOf(near.payload), /spa-francorchamps/);
   const none = await run(a, cmd("setup"));
-  assert.match(textOf(none.payload), /Dime el coche/);
+  assert.match(textOf(none.payload), /Indica el coche/);
   store.setUser(USER, { car: "bmw-m4-gt3" });
   const prof = await run(a, cmd("setup"));
   assert.match(textOf(prof.payload), /bmw-m4-gt3\/spa-francorchamps/);
@@ -210,7 +210,7 @@ test("autocomplete: cars (profile class first), tracks filtered by car, timezone
 test("site API down: friendly fallback with link; stale cache used when it was loaded before", async () => {
   const { a } = setup({ down: true });
   const { payload } = await run(a, cmd("semana"));
-  assert.match(textOf(payload), /no puedo leer los datos/);
+  assert.match(textOf(payload), /no responde ahora/);
   assert.match(textOf(payload), /https:\/\/muntru\.me\/calendar\//);
   let down = false;
   const base = fakeFetch();
@@ -273,7 +273,8 @@ test("/recordatorio: create in user tz, list, limit, past/bad dates, delete, aut
   const calls = [];
   const res = await later.runDueReminders(async (m, r, b) => { calls.push([m, r, b]); return r === "/users/@me/channels" ? { ok: true, data: { id: "55" } } : { ok: true }; });
   assert.deepEqual(res, { sent: 1, closed: 0 });
-  assert.match(calls[1][2].content, /Alberto/);
+  assert.match(calls[1][2].content, /^Aviso: /);
+  assert.doesNotMatch(calls[1][2].content, /Alberto|Hola/);
   assert.match(calls[1][2].content, /Spa/);
   assert.equal(store.allReminders().length, 1);
   const del = await run(a, cmd("recordatorio", sub("borrar", [{ name: "id", value: 2 }])));
@@ -307,7 +308,7 @@ test("/pregunta without AI: local FAQ + site pages + llms.txt search", async () 
   const r2 = await run(a, cmd("pregunta", [{ name: "texto", value: "stint calculator" }], { locale: "en-US" }));
   assert.match(textOf(r2.payload), /endurance/i);
   const none = await run(a, cmd("pregunta", [{ name: "texto", value: "zzzz qqqq" }]));
-  assert.match(textOf(none.payload), /No tengo dato confirmado/);
+  assert.match(textOf(none.payload), /Sin dato confirmado/);
 });
 
 function aiEnv(extra = {}) { return { ASSISTANT_AI_BASE_URL: "https://ai.example.test/v1/", ASSISTANT_AI_API_KEY: "test-key", ASSISTANT_AI_MODEL: "test-model", ...extra }; }
@@ -338,7 +339,7 @@ test("AI: per-user rate limit, length cap, and fallback to local search on provi
   await run(a, cmd("pregunta", [{ name: "texto", value: "a very long question about tyres and fuel" }]));
   assert.ok(log[0].body.messages[1].content.length <= 20);
   const limited = await run(a, cmd("pregunta", [{ name: "texto", value: "again" }]));
-  assert.match(textOf(limited.payload), /muy rápido/);
+  assert.match(textOf(limited.payload), /Límite de consultas/);
   const log2 = [];
   const b = setup({ env: aiEnv(), fetchImpl: aiFetch("fail", log2) }).a;
   const fb = await run(b, cmd("pregunta", [{ name: "texto", value: "¿Cómo cargo un setup?" }]));
@@ -414,7 +415,7 @@ test("/agenda natural language (AI): proposal with buttons, only the owner can c
   assert.equal(store.listAgenda(USER)[0].startMs, Date.parse("2027-01-07T20:00:00Z"));
   assert.equal(store.allReminders()[0].leadMin, 15);
   const again = await a.handle({ type: 3, member: member(), data: { custom_id: okId } });
-  assert.match(again.response.data.content, /caducado/);
+  assert.match(again.response.data.content, /caducad/);
   // without AI: explains how to do it manually
   const plain = setup().a;
   const no = await run(plain, cmd("agenda", sub("add", [{ name: "texto", value: "jueves a las 21" }])));

@@ -32,83 +32,126 @@ export const DEFAULT_CALENDAR_SCHEDULE = {
   ]
 };
 
-// ---------------------------------------------------------------- texts (ES / EN)
+// ---------------------------------------------------------------- texts (ES / EN / CA)
+// Sober race-team tone: no greetings, no filler, no sign-offs. One language per reply.
 export const TEXTS = {
   es: {
-    hello: ["¡Hola, {name}!", "¿Qué tal, {name}?", "Aquí tu ingeniero, {name}.", "Radio check, {name}: te recibo alto y claro."],
-    noProfile: "Aún no tengo tu perfil. Usa /perfil set para decirme tu clase, coche y zona horaria y te lo preparo todo a medida.",
-    profileTitle: "Tu perfil de piloto",
-    profileSaved: "Perfil actualizado. Lo tengo apuntado en la pizarra del box.",
-    profileDeleted: "Perfil y recordatorios borrados. Si vuelves, empezamos de cero.",
-    profileNothing: "No me has pasado ningún cambio. Prueba /perfil set clase:GT3 zona_horaria:Europe/Madrid.",
-    badTz: "No reconozco la zona horaria «{tz}». Usa un nombre como Europe/Madrid o America/Mexico_City.",
+    hello: "",
+    noProfile: "Sin perfil guardado. Usa /perfil set para fijar clase, coche y zona horaria.",
+    profileTitle: "Perfil de piloto",
+    profileSaved: "Perfil actualizado.",
+    profileDeleted: "Perfil y recordatorios borrados.",
+    profileNothing: "Sin cambios. Ejemplo: /perfil set clase:GT3 zona_horaria:Europe/Madrid.",
+    badTz: "Zona horaria no válida: «{tz}». Ejemplo: Europe/Madrid.",
     fClass: "Clase", fCar: "Coche favorito", fLang: "Idioma", fTz: "Zona horaria", fRem: "Recordatorios", yes: "Sí", no: "No", unset: "Sin definir",
-    weekTitle: "Semana {week} · {season}", weekUpcoming: "La temporada arranca {when}. Te adelanto la semana 1.",
-    weekFor: "Series de {cls} esta semana", weekAll: "Series destacadas esta semana", weekNone: "No veo series de {cls} esta semana. Prueba otra clase con la opción clase.",
+    weekTitle: "Semana {week} · {season}", weekUpcoming: "La temporada empieza {when}. Semana 1:",
+    weekFor: "Series de {cls} esta semana", weekAll: "Series destacadas esta semana", weekNone: "Sin series de {cls} esta semana. Prueba otra clase.",
     weekEnds: "La semana cierra {when}.", moreSeries: "…y {n} más en el calendario.",
-    nextTitle: "Próxima carrera", nextEvent: "Evento especial: **{title}** ({type}) · {when} · {rel}", nextLocal: "En tu hora ({tz}): {local}",
-    nextWeek: "Series oficiales de {cls}: esta semana corres en {tracks}.", nextNone: "No tengo eventos especiales próximos para tu clase. Revisa el calendario.",
-    setupTitle: "Setup · {car} · {track}", setupFound: "Aquí lo tienes, listo para cargar en el garaje.", setupNotFound: "No encuentro ese setup exacto. Te dejo los más parecidos:",
-    setupNone: "No hay setups publicados para esa combinación todavía.", setupNeedCar: "Dime el coche (opción coche) o guárdalo en tu perfil con /perfil set coche.",
-    weeklySetupsTitle: "Setups de la semana · {car}", weeklySetupsNone: "Esta semana no hay setups publicados para {car} en los circuitos del calendario. Catálogo completo:",
-    enduranceTitle: "Próximos eventos de resistencia", enduranceNone: "No hay eventos de resistencia próximos en el calendario ahora mismo.", endurancePlanner: "Planificador de combustible y stints",
+    nextTitle: "Próxima carrera", nextEvent: "Evento especial: **{title}** ({type}) · {when} · {rel}", nextLocal: "Tu hora ({tz}): {local}",
+    nextWeek: "Series oficiales de {cls} esta semana: {tracks}.", nextNone: "Sin eventos especiales próximos para tu clase. Consulta el calendario.",
+    setupTitle: "Setup · {car} · {track}", setupFound: "Setup disponible:", setupNotFound: "Sin coincidencia exacta. Más parecidos:",
+    setupNone: "Aún no hay setups publicados para esa combinación.", setupNeedCar: "Indica el coche (opción coche) o guárdalo con /perfil set coche.",
+    weeklySetupsTitle: "Setups de la semana · {car}", weeklySetupsNone: "Sin setups publicados para {car} en los circuitos de esta semana. Catálogo:",
+    enduranceTitle: "Próximos eventos de resistencia", enduranceNone: "Sin eventos de resistencia próximos en el calendario.", endurancePlanner: "Planificador de combustible y stints",
     linksTitle: "Enlaces de Muntrume", skinsTitle: "Skins", resourcesTitle: "Recursos", docsTitle: "Documentación", apiTitle: "API pública (0 lecturas a base de datos)",
-    remSaved: "Recordatorio #{id} guardado: te escribo por DM {min} min antes de {when}.", remPast: "Esa hora ya ha pasado. Dame una fecha futura (AAAA-MM-DD HH:MM, en tu zona {tz}).",
-    remBadDate: "No entiendo la fecha «{v}». Formato: AAAA-MM-DD HH:MM (tu zona {tz}).", remList: "Tus recordatorios", remNone: "No tienes recordatorios activos.",
-    remDeleted: "Recordatorio #{id} borrado.", remMissing: "No encuentro el recordatorio #{id}.", remLimit: "Ya tienes {n} recordatorios activos; borra alguno antes de crear otro.",
-    remAutoNone: "No hay un evento próximo para tu clase al que apuntarte.", remDm: "{hello} Aviso de tu ingeniero: {what} empieza {when} ({rel}). ¡Calienta neumáticos y revisa combustible!",
-    remWhatEvent: "**{title}**", remWhatCustom: "tu carrera", remNote: "Nota: {note}", remOff: "Tienes los recordatorios desactivados en el perfil; los he activado para este aviso.",
-    tipTitle: "Consejo del ingeniero · {topic}", askTitle: "Esto es lo que encuentro", askNone: "No tengo dato confirmado para esa consulta concreta. Indica serie (IMSA, GT Sprint, NEC), semana 2027 S1 o coche, o usa /semana, /condiciones y /novedades-setups:",
-    helpTitle: "Lo que puedo hacer por ti", helpIntro: "Te hablo en {lang} y uso tu perfil para filtrar todo.",
-    siteDown: "Ahora mismo no puedo leer los datos de muntru.me. Te dejo el enlace directo mientras vuelve:", stale: "Datos de la última copia guardada (la web no responde ahora).",
-    signoff: "Box, box: lo que necesites.", footer: ASSISTANT_NAME,
-    aiRate: "Vas muy rápido con las preguntas: espera un rato y seguimos.", agendaTitle: "Tu agenda", agendaEmpty: "Tu agenda está vacía. Usa /agenda add.",
-    agendaSaved: "Apuntado #{id}: **{title}** · {when}.", agendaRem: "Te aviso por DM {min} min antes.", agendaRemoved: "Entrada #{id} quitada (y su aviso).",
-    agendaLimit: "Tu agenda ya tiene {n} entradas; quita alguna antes.", agendaIcs: "Aquí tienes tu agenda ({n} entradas) en .ics para tu calendario.",
-    agendaNeedTime: "Para una serie semanal dime también la hora: opción cuando (AAAA-MM-DD HH:MM, zona {tz}).", agendaHow: "Elige una carrera (opción carrera) o una fecha (opción cuando, AAAA-MM-DD HH:MM, zona {tz}).",
-    agendaNoAi: "Para entender frases necesito la IA configurada. Mientras, usa carrera o cuando (AAAA-MM-DD HH:MM, zona {tz}).", agendaNlFail: "No he sacado una fecha clara. Prueba con «el jueves a las 21:00» o usa cuando (zona {tz}).",
-    agendaConfirm: "¿Te apunto a **{title}** el {when} ({local}) con aviso {min} min antes?", btnConfirm: "Apuntar", btnCancel: "Cancelar", agendaExpired: "Esa propuesta ha caducado o no es tuya.", agendaCancelled: "Cancelado, no apunto nada.",
-    guildEvTitle: "Evento del servidor", guildEvOff: "Los eventos del servidor están desactivados (ASSISTANT_GUILD_EVENTS).", guildEvStaff: "Solo el staff puede crear eventos del servidor.",
-    guildEvOk: "Evento creado: **{title}** · {when}.", guildEvFail: "Discord no ha aceptado el evento (HTTP {status}). Revisa el permiso Gestionar eventos.",
+    remSaved: "Recordatorio #{id} guardado: aviso por DM {min} min antes de {when}.", remPast: "Esa hora ya ha pasado. Usa una fecha futura (AAAA-MM-DD HH:MM, zona {tz}).",
+    remBadDate: "Fecha no válida: «{v}». Formato: AAAA-MM-DD HH:MM (zona {tz}).", remList: "Recordatorios", remNone: "Sin recordatorios activos.",
+    remDeleted: "Recordatorio #{id} borrado.", remMissing: "No existe el recordatorio #{id}.", remLimit: "Ya tienes {n} recordatorios activos; borra uno antes.",
+    remAutoNone: "Sin evento próximo para tu clase.", remDm: "Aviso: {what} empieza {when} ({rel}).",
+    remWhatEvent: "**{title}**", remWhatCustom: "tu carrera", remNote: "Nota: {note}", remOff: "Recordatorios activados en tu perfil para este aviso.",
+    tipTitle: "Consejo · {topic}", askTitle: "Resultado", askNone: "Sin dato confirmado. Indica serie (IMSA, GT Sprint, NEC), semana o coche, o usa /semana, /condiciones y /novedades-setups:",
+    helpTitle: "Comandos", helpIntro: "Idioma: {lang}.",
+    siteDown: "muntru.me no responde ahora. Enlace directo:", stale: "Datos de la última copia guardada (la web no responde).",
+    signoff: "", footer: ASSISTANT_NAME,
+    aiRate: "Límite de consultas alcanzado. Vuelve a intentarlo en unos minutos.", agendaTitle: "Agenda", agendaEmpty: "Agenda vacía. Usa /agenda add.",
+    agendaSaved: "Apuntado #{id}: **{title}** · {when}.", agendaRem: "Aviso por DM {min} min antes.", agendaRemoved: "Entrada #{id} quitada (y su aviso).",
+    agendaLimit: "La agenda ya tiene {n} entradas; quita una antes.", agendaIcs: "Agenda ({n} entradas) en .ics.",
+    agendaNeedTime: "Para una serie semanal indica la hora: opción cuando (AAAA-MM-DD HH:MM, zona {tz}).", agendaHow: "Elige una carrera (opción carrera) o una fecha (opción cuando, AAAA-MM-DD HH:MM, zona {tz}).",
+    agendaNoAi: "Sin IA configurada. Usa carrera o cuando (AAAA-MM-DD HH:MM, zona {tz}).", agendaNlFail: "Fecha no reconocida. Prueba «el jueves a las 21:00» o usa cuando (zona {tz}).",
+    agendaConfirm: "¿Apuntar **{title}** el {when} ({local}) con aviso {min} min antes?", btnConfirm: "Apuntar", btnCancel: "Cancelar", agendaExpired: "Propuesta caducada o de otro usuario.", agendaCancelled: "Cancelado.",
+    guildEvTitle: "Evento del servidor", guildEvOff: "Eventos del servidor desactivados (ASSISTANT_GUILD_EVENTS).", guildEvStaff: "Solo el staff puede crear eventos del servidor.",
+    guildEvOk: "Evento creado: **{title}** · {when}.", guildEvFail: "Discord no aceptó el evento (HTTP {status}). Revisa el permiso Gestionar eventos.",
+    cooldown: "Espera unos segundos antes de repetir el comando.", staffOnly: "Solo el staff puede usar esto.", error: "No se pudo completar la acción. Inténtalo de nuevo.",
   },
   en: {
-    hello: ["Hi, {name}!", "How's it going, {name}?", "Your engineer here, {name}.", "Radio check, {name}: loud and clear."],
-    noProfile: "I don't have your profile yet. Use /profile set to tell me your class, car and timezone and I'll tailor everything.",
-    profileTitle: "Your driver profile",
-    profileSaved: "Profile updated. It's on the pit wall board.",
-    profileDeleted: "Profile and reminders deleted. If you come back, we start fresh.",
-    profileNothing: "You didn't give me any changes. Try /profile set class:GT3 timezone:Europe/Madrid.",
-    badTz: "I don't recognise the timezone \"{tz}\". Use a name like Europe/Madrid or America/New_York.",
+    hello: "",
+    noProfile: "No profile saved. Use /profile set to store class, car and timezone.",
+    profileTitle: "Driver profile",
+    profileSaved: "Profile updated.",
+    profileDeleted: "Profile and reminders deleted.",
+    profileNothing: "No changes. Example: /profile set class:GT3 timezone:Europe/Madrid.",
+    badTz: "Invalid timezone: \"{tz}\". Example: Europe/Madrid.",
     fClass: "Class", fCar: "Favourite car", fLang: "Language", fTz: "Timezone", fRem: "Reminders", yes: "Yes", no: "No", unset: "Not set",
-    weekTitle: "Week {week} · {season}", weekUpcoming: "The season starts {when}. Here's week 1 in advance.",
-    weekFor: "{cls} series this week", weekAll: "Featured series this week", weekNone: "I don't see {cls} series this week. Try another class with the class option.",
+    weekTitle: "Week {week} · {season}", weekUpcoming: "The season starts {when}. Week 1:",
+    weekFor: "{cls} series this week", weekAll: "Featured series this week", weekNone: "No {cls} series this week. Try another class.",
     weekEnds: "The week closes {when}.", moreSeries: "…and {n} more on the calendar.",
     nextTitle: "Next race", nextEvent: "Special event: **{title}** ({type}) · {when} · {rel}", nextLocal: "Your time ({tz}): {local}",
-    nextWeek: "Official {cls} series: this week you race at {tracks}.", nextNone: "No upcoming special events for your class. Check the calendar.",
-    setupTitle: "Setup · {car} · {track}", setupFound: "Here it is, ready to load in the garage.", setupNotFound: "I can't find that exact setup. Closest matches:",
-    setupNone: "No setups published for that combination yet.", setupNeedCar: "Tell me the car (car option) or save it in your profile with /profile set car.",
-    weeklySetupsTitle: "This week's setups · {car}", weeklySetupsNone: "No setups published for {car} on this week's tracks. Full catalogue:",
-    enduranceTitle: "Upcoming endurance events", enduranceNone: "No upcoming endurance events on the calendar right now.", endurancePlanner: "Fuel and stint planner",
+    nextWeek: "Official {cls} series this week: {tracks}.", nextNone: "No upcoming special events for your class. Check the calendar.",
+    setupTitle: "Setup · {car} · {track}", setupFound: "Setup available:", setupNotFound: "No exact match. Closest:",
+    setupNone: "No setups published for that combination yet.", setupNeedCar: "Give the car (car option) or save it with /profile set car.",
+    weeklySetupsTitle: "This week's setups · {car}", weeklySetupsNone: "No setups published for {car} on this week's tracks. Catalogue:",
+    enduranceTitle: "Upcoming endurance events", enduranceNone: "No upcoming endurance events on the calendar.", endurancePlanner: "Fuel and stint planner",
     linksTitle: "Muntrume links", skinsTitle: "Skins", resourcesTitle: "Resources", docsTitle: "Documentation", apiTitle: "Public API (0 database reads)",
-    remSaved: "Reminder #{id} saved: I'll DM you {min} min before {when}.", remPast: "That time has already passed. Give me a future date (YYYY-MM-DD HH:MM, in your {tz} zone).",
-    remBadDate: "I can't read the date \"{v}\". Format: YYYY-MM-DD HH:MM (your {tz} zone).", remList: "Your reminders", remNone: "You have no active reminders.",
-    remDeleted: "Reminder #{id} deleted.", remMissing: "I can't find reminder #{id}.", remLimit: "You already have {n} active reminders; delete one first.",
-    remAutoNone: "There's no upcoming event for your class to remind you about.", remDm: "{hello} Engineer's call: {what} starts {when} ({rel}). Warm up the tyres and check your fuel!",
-    remWhatEvent: "**{title}**", remWhatCustom: "your race", remNote: "Note: {note}", remOff: "Reminders were off in your profile; I switched them on for this one.",
-    tipTitle: "Engineer's tip · {topic}", askTitle: "Here's what I found", askNone: "I can't find anything clear about that. Try other words or check the docs:",
-    helpTitle: "What I can do for you", helpIntro: "I talk to you in {lang} and use your profile to filter everything.",
-    siteDown: "I can't read muntru.me data right now. Here's the direct link while it comes back:", stale: "Data from the last saved copy (the site isn't answering right now).",
-    signoff: "Box, box: whatever you need.", footer: ASSISTANT_NAME,
-    aiRate: "You're asking fast: give it a little while and we'll carry on.", agendaTitle: "Your agenda", agendaEmpty: "Your agenda is empty. Use /agenda add.",
-    agendaSaved: "Added #{id}: **{title}** · {when}.", agendaRem: "I'll DM you {min} min before.", agendaRemoved: "Entry #{id} removed (and its reminder).",
-    agendaLimit: "Your agenda already has {n} entries; remove one first.", agendaIcs: "Here's your agenda ({n} entries) as .ics for your calendar.",
-    agendaNeedTime: "For a weekly series also give me the time: when option (YYYY-MM-DD HH:MM, {tz} zone).", agendaHow: "Pick a race (race option) or a date (when option, YYYY-MM-DD HH:MM, {tz} zone).",
-    agendaNoAi: "To understand sentences I need the AI configured. Meanwhile use race or when (YYYY-MM-DD HH:MM, {tz} zone).", agendaNlFail: "I couldn't get a clear date. Try \"Thursday at 21:00\" or use when ({tz} zone).",
-    agendaConfirm: "Add **{title}** on {when} ({local}) with a reminder {min} min before?", btnConfirm: "Add it", btnCancel: "Cancel", agendaExpired: "That proposal expired or isn't yours.", agendaCancelled: "Cancelled, nothing added.",
-    guildEvTitle: "Server event", guildEvOff: "Server events are turned off (ASSISTANT_GUILD_EVENTS).", guildEvStaff: "Only staff can create server events.",
-    guildEvOk: "Event created: **{title}** · {when}.", guildEvFail: "Discord didn't accept the event (HTTP {status}). Check the Manage Events permission.",
+    remSaved: "Reminder #{id} saved: DM {min} min before {when}.", remPast: "That time has passed. Use a future date (YYYY-MM-DD HH:MM, {tz} zone).",
+    remBadDate: "Invalid date: \"{v}\". Format: YYYY-MM-DD HH:MM ({tz} zone).", remList: "Reminders", remNone: "No active reminders.",
+    remDeleted: "Reminder #{id} deleted.", remMissing: "Reminder #{id} not found.", remLimit: "You already have {n} active reminders; delete one first.",
+    remAutoNone: "No upcoming event for your class.", remDm: "Reminder: {what} starts {when} ({rel}).",
+    remWhatEvent: "**{title}**", remWhatCustom: "your race", remNote: "Note: {note}", remOff: "Reminders switched on in your profile for this one.",
+    tipTitle: "Tip · {topic}", askTitle: "Result", askNone: "No confirmed data. Give a series (IMSA, GT Sprint, NEC), week or car, or use /week, /conditions and /setups-updates:",
+    helpTitle: "Commands", helpIntro: "Language: {lang}.",
+    siteDown: "muntru.me is not responding. Direct link:", stale: "Data from the last saved copy (the site is not responding).",
+    signoff: "", footer: ASSISTANT_NAME,
+    aiRate: "Query limit reached. Try again in a few minutes.", agendaTitle: "Agenda", agendaEmpty: "Agenda is empty. Use /agenda add.",
+    agendaSaved: "Added #{id}: **{title}** · {when}.", agendaRem: "DM reminder {min} min before.", agendaRemoved: "Entry #{id} removed (and its reminder).",
+    agendaLimit: "The agenda already has {n} entries; remove one first.", agendaIcs: "Agenda ({n} entries) as .ics.",
+    agendaNeedTime: "For a weekly series give the time: when option (YYYY-MM-DD HH:MM, {tz} zone).", agendaHow: "Pick a race (race option) or a date (when option, YYYY-MM-DD HH:MM, {tz} zone).",
+    agendaNoAi: "AI not configured. Use race or when (YYYY-MM-DD HH:MM, {tz} zone).", agendaNlFail: "Date not recognised. Try \"Thursday at 21:00\" or use when ({tz} zone).",
+    agendaConfirm: "Add **{title}** on {when} ({local}) with a reminder {min} min before?", btnConfirm: "Add", btnCancel: "Cancel", agendaExpired: "Proposal expired or belongs to another user.", agendaCancelled: "Cancelled.",
+    guildEvTitle: "Server event", guildEvOff: "Server events are off (ASSISTANT_GUILD_EVENTS).", guildEvStaff: "Only staff can create server events.",
+    guildEvOk: "Event created: **{title}** · {when}.", guildEvFail: "Discord did not accept the event (HTTP {status}). Check the Manage Events permission.",
+    cooldown: "Wait a few seconds before repeating the command.", staffOnly: "Staff only.", error: "The action could not be completed. Try again.",
+  },
+  ca: {
+    hello: "",
+    noProfile: "Sense perfil desat. Fes servir /perfil set per fixar classe, cotxe i zona horària.",
+    profileTitle: "Perfil de pilot",
+    profileSaved: "Perfil actualitzat.",
+    profileDeleted: "Perfil i recordatoris esborrats.",
+    profileNothing: "Sense canvis. Exemple: /perfil set clase:GT3 zona_horaria:Europe/Madrid.",
+    badTz: "Zona horària no vàlida: «{tz}». Exemple: Europe/Madrid.",
+    fClass: "Classe", fCar: "Cotxe preferit", fLang: "Idioma", fTz: "Zona horària", fRem: "Recordatoris", yes: "Sí", no: "No", unset: "Sense definir",
+    weekTitle: "Setmana {week} · {season}", weekUpcoming: "La temporada comença {when}. Setmana 1:",
+    weekFor: "Sèries de {cls} aquesta setmana", weekAll: "Sèries destacades aquesta setmana", weekNone: "Sense sèries de {cls} aquesta setmana. Prova una altra classe.",
+    weekEnds: "La setmana tanca {when}.", moreSeries: "…i {n} més al calendari.",
+    nextTitle: "Propera cursa", nextEvent: "Esdeveniment especial: **{title}** ({type}) · {when} · {rel}", nextLocal: "La teva hora ({tz}): {local}",
+    nextWeek: "Sèries oficials de {cls} aquesta setmana: {tracks}.", nextNone: "Sense esdeveniments especials propers per a la teva classe. Consulta el calendari.",
+    setupTitle: "Setup · {car} · {track}", setupFound: "Setup disponible:", setupNotFound: "Sense coincidència exacta. Més semblants:",
+    setupNone: "Encara no hi ha setups publicats per a aquesta combinació.", setupNeedCar: "Indica el cotxe (opció coche) o desa'l amb /perfil set coche.",
+    weeklySetupsTitle: "Setups de la setmana · {car}", weeklySetupsNone: "Sense setups publicats per a {car} als circuits d'aquesta setmana. Catàleg:",
+    enduranceTitle: "Propers esdeveniments de resistència", enduranceNone: "Sense esdeveniments de resistència propers al calendari.", endurancePlanner: "Planificador de combustible i stints",
+    linksTitle: "Enllaços de Muntrume", skinsTitle: "Skins", resourcesTitle: "Recursos", docsTitle: "Documentació", apiTitle: "API pública (0 lectures a base de dades)",
+    remSaved: "Recordatori #{id} desat: avís per DM {min} min abans de {when}.", remPast: "Aquesta hora ja ha passat. Fes servir una data futura (AAAA-MM-DD HH:MM, zona {tz}).",
+    remBadDate: "Data no vàlida: «{v}». Format: AAAA-MM-DD HH:MM (zona {tz}).", remList: "Recordatoris", remNone: "Sense recordatoris actius.",
+    remDeleted: "Recordatori #{id} esborrat.", remMissing: "No existeix el recordatori #{id}.", remLimit: "Ja tens {n} recordatoris actius; esborra'n un abans.",
+    remAutoNone: "Sense esdeveniment proper per a la teva classe.", remDm: "Avís: {what} comença {when} ({rel}).",
+    remWhatEvent: "**{title}**", remWhatCustom: "la teva cursa", remNote: "Nota: {note}", remOff: "Recordatoris activats al teu perfil per a aquest avís.",
+    tipTitle: "Consell · {topic}", askTitle: "Resultat", askNone: "Sense dada confirmada. Indica sèrie (IMSA, GT Sprint, NEC), setmana o cotxe, o fes servir /semana, /condiciones i /novedades-setups:",
+    helpTitle: "Ordres", helpIntro: "Idioma: {lang}.",
+    siteDown: "muntru.me no respon ara. Enllaç directe:", stale: "Dades de l'última còpia desada (el web no respon).",
+    signoff: "", footer: ASSISTANT_NAME,
+    aiRate: "Límit de consultes assolit. Torna-ho a provar d'aquí a uns minuts.", agendaTitle: "Agenda", agendaEmpty: "Agenda buida. Fes servir /agenda add.",
+    agendaSaved: "Apuntat #{id}: **{title}** · {when}.", agendaRem: "Avís per DM {min} min abans.", agendaRemoved: "Entrada #{id} treta (i el seu avís).",
+    agendaLimit: "L'agenda ja té {n} entrades; treu-ne una abans.", agendaIcs: "Agenda ({n} entrades) en .ics.",
+    agendaNeedTime: "Per a una sèrie setmanal indica l'hora: opció cuando (AAAA-MM-DD HH:MM, zona {tz}).", agendaHow: "Tria una cursa (opció carrera) o una data (opció cuando, AAAA-MM-DD HH:MM, zona {tz}).",
+    agendaNoAi: "Sense IA configurada. Fes servir carrera o cuando (AAAA-MM-DD HH:MM, zona {tz}).", agendaNlFail: "Data no reconeguda. Prova «dijous a les 21:00» o fes servir cuando (zona {tz}).",
+    agendaConfirm: "Apuntar **{title}** el {when} ({local}) amb avís {min} min abans?", btnConfirm: "Apuntar", btnCancel: "Cancel·lar", agendaExpired: "Proposta caducada o d'un altre usuari.", agendaCancelled: "Cancel·lat.",
+    guildEvTitle: "Esdeveniment del servidor", guildEvOff: "Esdeveniments del servidor desactivats (ASSISTANT_GUILD_EVENTS).", guildEvStaff: "Només l'staff pot crear esdeveniments del servidor.",
+    guildEvOk: "Esdeveniment creat: **{title}** · {when}.", guildEvFail: "Discord no ha acceptat l'esdeveniment (HTTP {status}). Revisa el permís Gestionar esdeveniments.",
+    cooldown: "Espera uns segons abans de repetir l'ordre.", staffOnly: "Només l'staff pot fer servir això.", error: "No s'ha pogut completar l'acció. Torna-ho a provar.",
   },
 };
+export const LANG_LABELS = Object.freeze({ es: "español", en: "English", ca: "català" });
+
 export function tr(lang, key, vars = {}) {
   const table = TEXTS[lang] || TEXTS.es;
   let raw = table[key] ?? TEXTS.es[key] ?? key;
@@ -136,10 +179,42 @@ export const userIdOf = (i) => String(i?.member?.user?.id || i?.user?.id || "");
 export const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 export const hashStr = (s) => { let h = 5381; for (const ch of String(s)) h = ((h << 5) + h + ch.charCodeAt(0)) | 0; return Math.abs(h); };
 
+/** Maps a Discord / BCP-47 locale ("en-US", "en-GB", "es-419", "ca-ES", ...) to es / en / ca, or null. */
+export function normalizeLocale(locale) {
+  const l = String(locale || "").trim().toLowerCase().replace("_", "-");
+  if (!l) return null;
+  if (l === "ca" || l.startsWith("ca-")) return "ca";
+  if (l === "en" || l.startsWith("en-")) return "en";
+  if (l === "es" || l.startsWith("es-")) return "es";
+  return null;
+}
+const LANG_OPTION_NAMES = ["idioma", "language", "lang"];
+/** Explicit language option of a command (top level or inside a subcommand), or null. */
+export function explicitLangOption(interaction) {
+  const walk = (opts) => {
+    for (const o of Array.isArray(opts) ? opts : []) {
+      if (o && LANG_OPTION_NAMES.includes(o.name) && typeof o.value === "string") return normalizeLocale(o.value);
+      if (o && Array.isArray(o.options)) { const v = walk(o.options); if (v) return v; }
+    }
+    return null;
+  };
+  return walk(interaction?.data?.options);
+}
+/**
+ * Reply language: explicit command option -> saved profile preference -> interaction.locale -> guild_locale
+ * -> ONBOARDING_LANG -> "es". Pure, no I/O (the profile comes from DO/memory storage, never D1).
+ */
 export function resolveLang(interaction, prefs, env = {}) {
-  if (prefs && (prefs.lang === "es" || prefs.lang === "en")) return prefs.lang;
-  const loc = String(interaction?.locale || env.ONBOARDING_LANG || "es").toLowerCase();
-  return loc.startsWith("en") ? "en" : "es";
+  return explicitLangOption(interaction)
+    || normalizeLocale(prefs && prefs.lang)
+    || normalizeLocale(interaction?.locale)
+    || normalizeLocale(interaction?.guild_locale)
+    || normalizeLocale(env && env.ONBOARDING_LANG)
+    || "es";
+}
+/** Picks the text for a language from { es, en, ca } (falls back to es). */
+export function pickLang(lang, variants = {}) {
+  return variants[lang] ?? variants.es ?? "";
 }
 export function isValidTimeZone(tz) {
   if (!tz || typeof tz !== "string" || tz.length > 64) return false;

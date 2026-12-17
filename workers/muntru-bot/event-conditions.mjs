@@ -10,6 +10,7 @@
  * Clearly separates official confirmed schedule fields from estimated track/air temperature & humidity
  * prior to weekly session open. Never starts messages/titles with an emoji; wraps URLs in <...>.
  */
+import { resolveInteractionLang } from "./lang.mjs";
 
 const EXCLUDED_RE = /\b(fixed|regional[\s-]*tour|oval|nascar|dirt|hymo)\b/i;
 
@@ -179,6 +180,7 @@ export function queryEventConditions(dataset, { weekNum = null, series = "todas"
  */
 export function buildConditionsPayload({ dataset, weekNum = null, series = "todas", track = "", lang = "es", origin = "https://muntru.me", now = new Date() }) {
   const isEn = String(lang || "es").toLowerCase().startsWith("en");
+  const isCa = String(lang || "").toLowerCase() === "ca";
   const baseOrigin = String(origin || "https://muntru.me").replace(/\/+$/, "");
   const matches = queryEventConditions(dataset, { weekNum, series, track, now });
 
@@ -186,7 +188,7 @@ export function buildConditionsPayload({ dataset, weekNum = null, series = "toda
     return {
       content: isEn
         ? "No matching 2027 Season 1 road events found for those filters. Try `/condiciones semana:1` or `/condiciones serie:NEC`."
-        : "No se encontraron eventos road de 2027 Season 1 con esos filtros. Prueba `/condiciones semana:1` o `/condiciones serie:NEC`.",
+        : (isCa ? "No s'han trobat esdeveniments road de 2027 Season 1 amb aquests filtres. Prova `/condiciones semana:1` o `/condiciones serie:NEC`." : "No se encontraron eventos road de 2027 Season 1 con esos filtros. Prueba `/condiciones semana:1` o `/condiciones serie:NEC`."),
       flags: 68,
       allowed_mentions: { parse: [] },
     };
@@ -194,26 +196,26 @@ export function buildConditionsPayload({ dataset, weekNum = null, series = "toda
 
   const fields = matches.map((ev) => {
     const statusLabel = ev.telemetryStatus === "confirmed"
-      ? (isEn ? "Confirmed (official server live)" : "Confirmado (servidor oficial activo)")
-      : (isEn ? "Calendar confirmed · Track/air temp estimated (pending official server open)" : "Calendario confirmado · Temp. pista/aire estimada (pendiente de publicación oficial)");
+      ? (isEn ? "Confirmed (official server live)" : (isCa ? "Confirmat (servidor oficial actiu)" : "Confirmado (servidor oficial activo)"))
+      : (isEn ? "Calendar confirmed · Track/air temp estimated (pending official server open)" : (isCa ? "Calendari confirmat · Temp. pista/aire estimada (pendent de publicació oficial)" : "Calendario confirmado · Temp. pista/aire estimada (pendiente de publicación oficial)"));
 
     const weatherLine = isEn
       ? `Track: **${ev.trackTempRangeC}** · Air: **${ev.airTempRangeC}** · Humidity: **${ev.humidityRange}**\nSky/Rain: ${ev.weatherOfficial}\nSim time: \`${ev.simTime}\` (${ev.lightingEn})`
-      : `Asfalto: **${ev.trackTempRangeC}** · Aire: **${ev.airTempRangeC}** · Humedad: **${ev.humidityRange}**\nClima/Lluvia: ${ev.weatherOfficial}\nHora sim: \`${ev.simTime}\` (${ev.lightingEs})`;
+      : (isCa ? `Asfalt: **${ev.trackTempRangeC}** · Aire: **${ev.airTempRangeC}** · Humitat: **${ev.humidityRange}**\nClima/Pluja: ${ev.weatherOfficial}\nHora sim: \`${ev.simTime}\` (${ev.lightingEs})` : `Asfalto: **${ev.trackTempRangeC}** · Aire: **${ev.airTempRangeC}** · Humedad: **${ev.humidityRange}**\nClima/Lluvia: ${ev.weatherOfficial}\nHora sim: \`${ev.simTime}\` (${ev.lightingEs})`);
 
     const formatLine = isEn
       ? `Duration: **${ev.duration}** · Opens: **${ev.startDate}**\n${ev.fuelTyreEn}`
-      : `Duración: **${ev.duration}** · Apertura: **${ev.startDate}**\n${ev.fuelTyreEs}`;
+      : (isCa ? `Durada: **${ev.duration}** · Obertura: **${ev.startDate}**\n${ev.fuelTyreEs}` : `Duración: **${ev.duration}** · Apertura: **${ev.startDate}**\n${ev.fuelTyreEs}`);
 
     return {
       name: `${ev.weekCode} · ${ev.seriesName} — ${ev.track} (${ev.config})`,
-      value: `**${isEn ? "Status" : "Estado"}:** ${statusLabel}\n${weatherLine}\n${formatLine}`,
+      value: `**${isEn ? "Status" : (isCa ? "Estat" : "Estado")}:** ${statusLabel}\n${weatherLine}\n${formatLine}`,
       inline: false,
     };
   });
 
   fields.push({
-    name: isEn ? "Setups & Full Schedule" : "Setups y calendario completo",
+    name: isEn ? "Setups & Full Schedule" : (isCa ? "Setups i calendari complet" : "Setups y calendario completo"),
     value: `<${baseOrigin}/setups/> · <${baseOrigin}/calendar/> · <${baseOrigin}/data/event-conditions-2027-s1.json>`,
     inline: false,
   });
@@ -223,13 +225,13 @@ export function buildConditionsPayload({ dataset, weekNum = null, series = "toda
   return {
     content: isEn
       ? `2027 Season 1 event conditions (${headerWeek}) — road/formula only.`
-      : `Condiciones de eventos 2027 Season 1 (${headerWeek}) — solo road/formula.`,
+      : (isCa ? `Condicions d'esdeveniments 2027 Season 1 (${headerWeek}) — només road/formula.` : `Condiciones de eventos 2027 Season 1 (${headerWeek}) — solo road/formula.`),
     embeds: [
       {
-        title: isEn ? `Event Conditions · ${dataset?.season || "2027 Season 1"} (${headerWeek})` : `Condiciones del evento · ${dataset?.season || "2027 Season 1"} (${headerWeek})`,
+        title: isEn ? `Event Conditions · ${dataset?.season || "2027 Season 1"} (${headerWeek})` : (isCa ? `Condicions de l'esdeveniment · ${dataset?.season || "2027 Season 1"} (${headerWeek})` : `Condiciones del evento · ${dataset?.season || "2027 Season 1"} (${headerWeek})`),
         description: isEn
           ? "Pre-race track, weather and format briefing before the weekly series opens (0 D1 reads)."
-          : "Previsión de pista, clima y formato antes de la apertura de la serie semanal.",
+          : (isCa ? "Previsió de pista, clima i format abans de l'obertura de la sèrie setmanal." : "Previsión de pista, clima y formato antes de la apertura de la serie semanal."),
         color: 0x38BDF8,
         fields,
         footer: { text: "Muntru Bot · 2027 Season 1 · Condiciones previas" },
@@ -254,8 +256,7 @@ export function handleCondicionesInteraction(interaction, dataset, env = {}) {
   const weekNum = weekOpt ? Number(weekOpt.value) : null;
   const series = seriesOpt ? String(seriesOpt.value || "todas") : "todas";
   const track = trackOpt ? String(trackOpt.value || "") : "";
-  const locale = String(interaction.locale || interaction.guild_locale || "es").toLowerCase();
-  const lang = locale.startsWith("en") ? "en" : "es";
+  const lang = resolveInteractionLang(interaction);
 
   const payload = buildConditionsPayload({
     dataset,

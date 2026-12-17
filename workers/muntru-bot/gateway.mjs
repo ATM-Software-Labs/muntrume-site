@@ -76,7 +76,7 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "64";
+export const CODE_REV = "65";
 const DISCORD_API_TIMEOUT_MS = 8000;
 import { runChannelAutomation, channelRecentlyPosted, AUTOMATION_SLOTS, weekKey as automationWeekKey } from "./channel-automations.mjs";
 import { maybeSendRacesMotivation } from "./races-motivation.mjs";

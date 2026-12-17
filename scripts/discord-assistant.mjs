@@ -13,7 +13,7 @@
  *   passes the Discord REST helper in.
  * - Optional answer hook for /pregunta (ASSISTANT_ANSWER_HOOK_URL) is disabled unless that variable is set.
  */
-import { ASSISTANT_NAME, COLOR, CLASSES, DAY, TEXTS, tr, cleanText, displayName, userIdOf, norm, hashStr, resolveLang, isValidTimeZone, tzOffsetMs, parseLocalDateTime, formatInTz, discordTs, createMemoryStore, SiteDownError, seriesMatchesClass, weekIndexFor, weekView, eventMatchesClass, upcomingEvents, setupCars, findCar, scoreMatch, autocompleteChoices, sameTrack, icsDate, icsEsc, buildIcs, searchKnowledge, DEFAULT_AI_MODEL, createAi, buildGrounding, buildSystemPrompt, TIP_TOPICS, normalizeProfile, createEngine, calendarLinks, feedToken, verifyFeedToken, safeEqual, fuelPlan, fuelText, parseLapTime, parseWhen, timeTable, timeText } from "./assistant/core.mjs";
+import { ASSISTANT_NAME, COLOR, CLASSES, DAY, TEXTS, tr, cleanText, displayName, userIdOf, norm, hashStr, resolveLang, pickLang, LANG_LABELS, isValidTimeZone, tzOffsetMs, parseLocalDateTime, formatInTz, discordTs, createMemoryStore, SiteDownError, seriesMatchesClass, weekIndexFor, weekView, eventMatchesClass, upcomingEvents, setupCars, findCar, scoreMatch, autocompleteChoices, sameTrack, icsDate, icsEsc, buildIcs, searchKnowledge, DEFAULT_AI_MODEL, createAi, buildGrounding, buildSystemPrompt, TIP_TOPICS, normalizeProfile, createEngine, calendarLinks, feedToken, verifyFeedToken, safeEqual, fuelPlan, fuelText, parseLapTime, parseWhen, timeTable, timeText } from "./assistant/core.mjs";
 import { loadSiteLinks, createFileStore, loadKnowledge, createSiteData, fileDisk, loadXSources } from "./assistant/node-io.mjs";
 import { createXFeed } from "./assistant/x.mjs";
 import { dict } from "../src/i18n/dict.mjs";
@@ -40,7 +40,7 @@ export const ASSISTANT_COMMANDS = [
     opt(1, "set", "set", "Guardar preferencias", "Save preferences", { options: [
       opt(3, "clase", "class", "Clase preferida", "Preferred class", { choices: CLASS_CHOICES }),
       opt(3, "coche", "car", "Coche favorito", "Favourite car", { autocomplete: true, max_length: 80 }),
-      opt(3, "idioma", "language", "Idioma de las respuestas", "Reply language", { choices: [{ name: "Español", value: "es" }, { name: "English", value: "en" }] }),
+      opt(3, "idioma", "language", "Idioma de las respuestas", "Reply language", { choices: [{ name: "Español", value: "es" }, { name: "English", value: "en" }, { name: "Català", value: "ca" }] }),
       opt(3, "zona_horaria", "timezone", "Zona horaria (ej. Europe/Madrid)", "Timezone (e.g. Europe/Madrid)", { autocomplete: true, max_length: 64 }),
       opt(5, "recordatorios", "reminders", "Recibir recordatorios por DM", "Get DM reminders"),
     ] }),
@@ -199,6 +199,18 @@ for (const c of ASSISTANT_COMMANDS) {
 }
 export const ASSISTANT_COMMAND_NAMES = ASSISTANT_COMMANDS.map((c) => c.name);
 
+const HELP_CA = {
+  perfil: "desar · veure · esborrar", semana: "sèries de la teva classe aquesta setmana", calendario: "qualsevol setmana de la temporada",
+  "proxima-carrera": "propera cursa a la teva hora", setup: "setup per cotxe i circuit", "setups-semana": "setups de la setmana per al teu cotxe",
+  "novedades-setups": "últim lot de setups i sincronització Garage 61", radar: "novetats road/GT3/IMSA/NEC", rol: "activar o treure rols oberts (Fan / iRacing)",
+  condiciones: "clima, temperatura de pista/aire, hora sim i format per esdeveniment", "bop-laps": "taula BoP de millors temps per marca (A-Z) des de #laps",
+  endurance: "esdeveniments de resistència", novedades: "novetats de la comunitat", recordatorio: "avisos per DM abans de córrer",
+  consejo: "ràdios de cursa (resistència, trànsit, simracing) · privat/públic", pregunta: "cerca a la documentació", enlaces: "skins · recursos · docs · api",
+  agenda: "apunta curses, avisos i .ics", combustible: "combustible, stints i parades", hora: "hora de cursa en UTC, Madrid i la teva zona",
+  "evento-servidor": "staff: esdeveniment del servidor", probar: "prova ràpida del bot (DM i servidor)", estado: "estat del bot, idioma i accessos ràpids",
+  rapido: "enllaços ràpids sense previsualització", salud: "salut ràpida de bot.muntru.me (0 D1)", canales: "guia de canals del servidor",
+  preguntar: "consulta a Muntrume AI (ai.muntru.me)", iracing: "estat dels servidors d'iRacing i novetats", setups: "accés directe als setups", alta: "demanar l'alta a l'equip",
+};
 const HELP = [
   ["perfil", "profile", "set · ver · borrar", "set · view · delete"],
   ["semana", "week", "series de tu clase esta semana", "your class's series this week"],
@@ -214,7 +226,7 @@ const HELP = [
   ["endurance", "endurance", "eventos de resistencia", "endurance events"],
   ["novedades", "news", "novedades de la comunidad", "community news"],
   ["recordatorio", "reminder", "avisos por DM antes de correr", "DM reminders before racing"],
-  ["consejo", "tip", "radios reales (Alonso, resistencia, tráfico, simracing) · privado/público", "real race radio (Alonso, endurance, traffic, simracing) · private/public"],
+  ["consejo", "tip", "radios de carrera (resistencia, tráfico, simracing) · privado/público", "race radio (endurance, traffic, simracing) · private/public"],
   ["pregunta", "ask", "busca en docs y FAQ", "search docs and FAQ"],
   ["enlaces", "links", "skins · recursos · docs · api", "skins · resources · docs · api"],
   ["agenda", "agenda", "apunta carreras, avisos y .ics", "add races, reminders and .ics"],
@@ -288,7 +300,7 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
     },
     build,
   });
-  const siteDown = (c, url) => embed(c, ASSISTANT_NAME, c.hello + " " + c.t("siteDown") + "\n" + abs(url));
+  const siteDown = (c, url) => embed(c, ASSISTANT_NAME, c.t("siteDown") + "\n" + abs(url));
   const staleNote = (c, stale) => (stale ? "\n\n_" + c.t("stale") + "_" : "");
 
   // ---- profile
@@ -296,7 +308,7 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
     const v = (x) => x || c.t("unset");
     return [
       { name: c.t("fClass"), value: v(p.cls), inline: true }, { name: c.t("fCar"), value: v(p.car && p.carName ? p.carName : p.car), inline: true },
-      { name: c.t("fLang"), value: p.lang ? (p.lang === "en" ? "English" : "Español") : c.t("unset"), inline: true },
+      { name: c.t("fLang"), value: p.lang ? ({ es: "Español", en: "English", ca: "Català" }[p.lang] || "Español") : c.t("unset"), inline: true },
       { name: c.t("fTz"), value: v(p.tz), inline: true }, { name: c.t("fRem"), value: p.reminders ? c.t("yes") : c.t("no"), inline: true },
     ];
   }
@@ -306,7 +318,7 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
     if (sub === "set") {
       const patch = {};
       const cls = get("clase"); if (cls && CLASSES.includes(cls)) patch.cls = cls;
-      const lang = get("idioma"); if (lang === "es" || lang === "en") patch.lang = lang;
+      const lang = get("idioma"); if (lang === "es" || lang === "en" || lang === "ca") patch.lang = lang;
       const tz = get("zona_horaria");
       if (tz !== undefined) { if (!isValidTimeZone(tz)) return reply(embed(c, c.t("profileTitle"), c.t("badTz", { tz: cleanText(tz, 64) }))); patch.tz = tz; }
       const rem = get("recordatorios"); if (typeof rem === "boolean") patch.reminders = rem;
@@ -320,10 +332,10 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
       if (!Object.keys(patch).length) return reply(embed(c, c.t("profileTitle"), c.t("profileNothing")));
       const saved = store.setUser(c.userId, patch);
       const c2 = ctx(interaction);
-      return reply(embed(c2, c2.t("profileTitle"), c2.hello + " " + c2.t("profileSaved"), profileFields(c2, saved)));
+      return reply(embed(c2, c2.t("profileTitle"), c2.t("profileSaved"), profileFields(c2, saved)));
     }
-    if (!c.prefs || !Object.keys(c.prefs).length) return reply(embed(c, c.t("profileTitle"), c.hello + " " + c.t("noProfile")));
-    return reply(embed(c, c.t("profileTitle"), c.hello + " " + c.t("signoff"), profileFields(c, c.prefs)));
+    if (!c.prefs || !Object.keys(c.prefs).length) return reply(embed(c, c.t("profileTitle"), c.t("noProfile")));
+    return reply(embed(c, c.t("profileTitle"), c.t("signoff"), profileFields(c, c.prefs)));
   }
 
   // ---- calendar
@@ -332,7 +344,7 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
     try { data = await site.schedule(); } catch { return siteDown(c, R.calendar); }
     const v = weekView(data.schedule, now(), cls, weekNum);
     const lines = v.rows.slice(0, 12).map((r) => "• **" + cleanText(r.series, 70) + "** · " + cleanText(r.track, 70) + (r.duration ? " · " + r.duration : ""));
-    let desc = c.hello + " ";
+    let desc = "";
     if (v.upcoming) desc += c.t("weekUpcoming", { when: discordTs(v.startMs, "D") }) + "\n";
     desc += "\n__" + (cls ? c.t("weekFor", { cls }) : c.t("weekAll")) + "__\n";
     desc += lines.length ? lines.join("\n") : c.t("weekNone", { cls });
@@ -356,7 +368,7 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
       const cls = c.prefs.cls || null;
       const ev = upcomingEvents(data.calendar, now(), { cls, limit: 1 })[0];
       const v = weekView(data.schedule, now(), cls, null);
-      let desc = c.hello + "\n\n";
+      let desc = "";
       if (ev) {
         desc += c.t("nextEvent", { title: cleanText(ev.title, 80), type: cleanText(ev.type, 30), when: discordTs(ev.startMs, "F"), rel: discordTs(ev.startMs, "R") }) + "\n";
         desc += c.t("nextLocal", { tz: c.tz, local: formatInTz(ev.startMs, c.tz, c.lang) }) + "\n" + abs(ev.url || R.calendarSpecialEvents) + "\n\n";
@@ -374,15 +386,15 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
     return deferred(interaction, async () => {
       let s;
       try { s = await site.get("/api/setups/index.json"); } catch { return siteDown(c, R.setups); }
-      if (!carQ) return embed(c, ASSISTANT_NAME, c.hello + " " + c.t("setupNeedCar") + "\n" + abs(R.setups));
+      if (!carQ) return embed(c, ASSISTANT_NAME, c.t("setupNeedCar") + "\n" + abs(R.setups));
       const car = findCar(s.data.items, carQ);
       const forCar = car ? s.data.items.filter((i) => i.carSlug === car.slug) : [];
-      if (!forCar.length) return embed(c, ASSISTANT_NAME, c.hello + " " + c.t("setupNone") + "\n" + abs(R.setups));
+      if (!forCar.length) return embed(c, ASSISTANT_NAME, c.t("setupNone") + "\n" + abs(R.setups));
       const exact = trackQ ? forCar.find((i) => i.trackSlug === trackQ) || forCar.find((i) => norm(i.track) === norm(trackQ)) : null;
-      if (exact) return embed(c, c.t("setupTitle", { car: exact.car, track: exact.track }), c.hello + " " + c.t("setupFound") + "\n" + abs(exact.url) + staleNote(c, s.stale), [], { url: abs(exact.url) });
+      if (exact) return embed(c, c.t("setupTitle", { car: exact.car, track: exact.track }), c.t("setupFound") + "\n" + abs(exact.url) + staleNote(c, s.stale), [], { url: abs(exact.url) });
       const near = trackQ ? forCar.map((i) => ({ i, sc: scoreMatch(i.track, trackQ) })).filter((x) => x.sc > 0).sort((a, b) => b.sc - a.sc).map((x) => x.i) : [];
       const list = (near.length ? near : forCar).slice(0, 8).map((i) => "• [" + i.track + "](" + abs(i.url) + ")").join("\n");
-      return embed(c, car.name, c.hello + " " + (trackQ ? c.t("setupNotFound") : "") + "\n" + list + staleNote(c, s.stale));
+      return embed(c, car.name, (trackQ ? c.t("setupNotFound") : "") + "\n" + list + staleNote(c, s.stale));
     });
   }
   async function cmdSetupsSemana(interaction, c) {
@@ -391,9 +403,9 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
     return deferred(interaction, async () => {
       let s, data;
       try { [s, data] = await Promise.all([site.get("/api/setups/index.json"), site.schedule()]); } catch { return siteDown(c, R.setups); }
-      if (!carQ) return embed(c, ASSISTANT_NAME, c.hello + " " + c.t("setupNeedCar") + "\n" + abs(R.setups));
+      if (!carQ) return embed(c, ASSISTANT_NAME, c.t("setupNeedCar") + "\n" + abs(R.setups));
       const car = findCar(s.data.items, carQ);
-      if (!car) return embed(c, ASSISTANT_NAME, c.hello + " " + c.t("setupNone") + "\n" + abs(R.setups));
+      if (!car) return embed(c, ASSISTANT_NAME, c.t("setupNone") + "\n" + abs(R.setups));
       return buildWeeklySetupsReply({
         schedule: data.schedule,
         setupItems: s.data.items,
@@ -411,9 +423,9 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
   async function cmdNovedades(interaction, c) {
     const { get } = options(interaction);
     return deferred(interaction, async () => {
-      if (!news || !news.enabled) return embed(c, c.lang === "en" ? "Community news" : "Novedades de la comunidad", c.hello + " " + (c.lang === "en" ? "Community news isn't connected yet (staff: set X_BEARER_TOKEN)." : "Las novedades aún no están conectadas (staff: define X_BEARER_TOKEN)."));
+      if (!news || !news.enabled) return embed(c, pickLang(c.lang, { es: "Novedades de la comunidad", en: "Community news", ca: "Novetats de la comunitat" }), pickLang(c.lang, { es: "Novedades no conectadas (staff: define X_BEARER_TOKEN).", en: "Community news not connected (staff: set X_BEARER_TOKEN).", ca: "Novetats no connectades (staff: defineix X_BEARER_TOKEN)." }));
       const list = await news.latest({ sim: String(get("sim") || ""), type: String(get("tipo") || ""), limit: 8 });
-      return embed(c, c.lang === "en" ? "Community news" : "Novedades de la comunidad", c.hello + "\n\n" + news.format(list, c.lang));
+      return embed(c, pickLang(c.lang, { es: "Novedades de la comunidad", en: "Community news", ca: "Novetats de la comunitat" }), news.format(list, c.lang));
     }, false);
   }
   async function cmdEndurance(interaction, c) {
@@ -422,7 +434,7 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
       try { cal = await site.get("/api/calendar/index.json"); } catch { return siteDown(c, R.endurance); }
       const evs = upcomingEvents(cal.data, now(), { enduranceOnly: true, limit: 5 });
       const body = evs.length ? evs.map((e) => "• **" + cleanText(e.title, 80) + "** · " + discordTs(e.startMs, "F") + " (" + discordTs(e.startMs, "R") + ") · " + formatInTz(e.startMs, c.tz, c.lang)).join("\n") : c.t("enduranceNone");
-      return embed(c, c.t("enduranceTitle"), c.hello + "\n\n" + body + "\n\n" + c.t("endurancePlanner") + ": " + abs(R.endurance) + staleNote(c, cal.stale));
+      return embed(c, c.t("enduranceTitle"), body + "\n\n" + c.t("endurancePlanner") + ": " + abs(R.endurance) + staleNote(c, cal.stale));
     });
   }
   const linkSets = {
@@ -433,12 +445,12 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
   };
   function linksEmbed(c, key) {
     const [title, list] = linkSets[key];
-    const body = "**" + c.t(title) + "** — " + c.hello + "\n" + list.filter(([, u]) => u).map(([n, u]) => "• " + n + ": <" + abs(u) + ">").join("\n");
+    const body = "**" + c.t(title) + "**\n" + list.filter(([, u]) => u).map(([n, u]) => "• " + n + ": <" + abs(u) + ">").join("\n");
     return reply({ content: suppressLinkPreviews(body), allowed_mentions: { parse: [] } }, false);
   }
   function cmdEnlaces(interaction, c) {
     const all = [["Calendario / Calendar", R.calendar], ["Setups", R.setups], ["Endurance", R.endurance], ["Skins", R.skins], ["Recursos / Resources", R.recursos], ["Docs", R.docs], ["API", R.api], ["Bot", botUrl], ["Discord", R.discord], ["Únete / Join", R.join], ["App", R.app]];
-    const body = "**" + c.t("linksTitle") + "** — " + c.hello + "\n" + all.filter(([, u]) => u).map(([n, u]) => "• " + n + ": <" + abs(u) + ">").join("\n");
+    const body = "**" + c.t("linksTitle") + "**\n" + all.filter(([, u]) => u).map(([n, u]) => "• " + n + ": <" + abs(u) + ">").join("\n");
     return reply({ content: suppressLinkPreviews(body), allowed_mentions: { parse: [] } }, false);
   }
 
@@ -448,7 +460,7 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
     const mine = store.listReminders(c.userId).filter((r) => !r.sent);
     if (sub === "lista") {
       const body = mine.length ? mine.map((r) => "#" + r.id + " · " + (r.title ? cleanText(r.title, 60) + " · " : "") + discordTs(r.atMs, "F") + " (−" + r.leadMin + " min)" + (r.note ? " · " + r.note : "")).join("\n") : c.t("remNone");
-      return reply(embed(c, c.t("remList"), c.hello + "\n\n" + body));
+      return reply(embed(c, c.t("remList"), body));
     }
     if (sub === "borrar") {
       const id = Number(get("id"));
@@ -460,7 +472,7 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
       const extra = c.prefs.reminders ? "" : "\n" + c.t("remOff");
       if (!c.prefs.reminders) store.setUser(c.userId, { reminders: true });
       const r = store.addReminder({ userId: c.userId, atMs, leadMin, title: title || "", note: note || "", lang: c.lang, name: c.name, createdAt: new Date(now()).toISOString() });
-      return reply(embed(c, c.t("remList"), c.hello + " " + c.t("remSaved", { id: r.id, min: leadMin, when: discordTs(atMs, "F") }) + extra));
+      return reply(embed(c, c.t("remList"), c.t("remSaved", { id: r.id, min: leadMin, when: discordTs(atMs, "F") }) + extra));
     };
     if (sub === "auto") {
       return deferred(interaction, async () => {
@@ -511,16 +523,16 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
   function cmdCombustible(interaction, c) {
     const { get } = options(interaction);
     const plan = fuelPlan({ minutes: get("minutos") || 0, laps: get("vueltas") || 0, lapSec: parseLapTime(get("tiempo_vuelta") || "") || 0, perLap: get("consumo"), tank: get("deposito") || 0, safetyLaps: get("seguridad") ?? 1 });
-    return plainReply("**" + (c.lang === "en" ? "Fuel & stints" : "Combustible y stints") + "**\n" + fuelText(plan, c.lang) + "\n<" + abs(R.endurance || "/endurance/") + ">");
+    return plainReply("**" + pickLang(c.lang, { es: "Combustible y stints", en: "Fuel & stints", ca: "Combustible i stints" }) + "**\n" + fuelText(plan, c.lang) + "\n<" + abs(R.endurance || "/endurance/") + ">");
   }
   function cmdHora(interaction, c) {
     const { get } = options(interaction);
     const t = timeTable(parseWhen(get("cuando"), c.tz, now()), { tz: c.tz, lang: c.lang });
-    return plainReply("**" + (c.lang === "en" ? "Time converter" : "Conversor horario") + "**\n" + timeText(t, c.lang) + (t ? "\n`" + t.snippets[0].code + "`" : ""));
+    return plainReply("**" + pickLang(c.lang, { es: "Conversor horario", en: "Time converter", ca: "Conversor horari" }) + "**\n" + timeText(t, c.lang) + (t ? "\n`" + t.snippets[0].code + "`" : ""));
   }
   function dictText(key, lang, vars = {}) {
     const entry = dict[key];
-    const raw = entry ? (lang === "en" ? entry.en : entry.es || entry.en) : key;
+    const raw = entry ? (lang === "en" ? entry.en : lang === "ca" ? (entry.ca || entry.es || entry.en) : entry.es || entry.en) : key;
     return suppressLinkPreviews(String(raw).replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? String(vars[k]) : "")));
   }
   function plainReply(content) {
@@ -530,7 +542,7 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
     const { get } = options(interaction);
     const isDm = !interaction || !interaction.guild_id;
     const where = dictText(isDm ? "bot.test.where.dm" : "bot.test.where.guild", c.lang);
-    const langLabel = c.lang === "en" ? "EN" : "ES";
+    const langLabel = String(c.lang || "es").toUpperCase();
     const echo = cleanText(get("mensaje") || "", 120);
     let desc = dictText("bot.test.body", c.lang, { name: c.name, where, lang: langLabel, botUrl });
     if (echo) desc += "\n" + dictText("bot.test.echo", c.lang, { echo });
@@ -539,7 +551,7 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
   function cmdEstado(interaction, c) {
     const isDm = !interaction || !interaction.guild_id;
     const where = dictText(isDm ? "bot.test.where.dm" : "bot.test.where.guild", c.lang);
-    const langLabel = c.lang === "en" ? "EN" : "ES";
+    const langLabel = String(c.lang || "es").toUpperCase();
     const mode = dictText(aiOn() ? "bot.status.mode.ai" : "bot.status.mode.local", c.lang);
     const desc = dictText("bot.status.body", c.lang, { where, lang: langLabel, mode, site: origin, botUrl });
     return plainReply(desc);
@@ -549,10 +561,10 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
     const target = String(get("destino") || "").toLowerCase();
     const map = {
       setups: ["Setups", origin + "/setups/"],
-      calendario: [c.lang === "en" ? "Schedule" : "Calendario", origin + "/calendar/"],
+      calendario: [pickLang(c.lang, { es: "Calendario", en: "Schedule", ca: "Calendari" }), origin + "/calendar/"],
       endurance: ["Endurance", origin + "/endurance/"],
       skins: ["Skins", "https://skins.muntru.me"],
-      recursos: [c.lang === "en" ? "Resources" : "Recursos", origin + "/recursos/"],
+      recursos: [pickLang(c.lang, { es: "Recursos", en: "Resources", ca: "Recursos" }), origin + "/recursos/"],
       bot: ["Muntru Bot", botUrl],
     };
     if (target && map[target]) {
@@ -593,17 +605,18 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
     }, false);
   }
   function cmdSetupsQuick(interaction, c) {
-    const en = c.lang === "en";
-    const text = en
+    const text = c.lang === "ca"
+      ? `**Setups de Muntrume**\n• Catàleg complet: <${origin}/setups/>\n• Setup Vault (.sto): <${origin}/garage/>\n• Generador Fixed: <${origin}/setup-builder/>\n• Cercar cotxe/circuit: \`/setup\``
+      : c.lang === "en"
       ? `**Muntrume Setup Vault**\n• All setups: <${origin}/setups/>\n• Setup Vault (.sto): <${origin}/garage/>\n• Fixed builder: <${origin}/setup-builder/>\n• Search by car/track: \`/setup\``
-      : `**Bóveda de Setups Muntrume**\n• Catálogo completo: <${origin}/setups/>\n• Setup Vault (.sto): <${origin}/garage/>\n• Generador Fixed: <${origin}/setup-builder/>\n• Buscar coche/circuito: \`/setup\``;
+      : `**Setups de Muntrume**\n• Catálogo completo: <${origin}/setups/>\n• Setup Vault (.sto): <${origin}/garage/>\n• Generador Fixed: <${origin}/setup-builder/>\n• Buscar coche/circuito: \`/setup\``;
     return plainReply(text);
   }
   function cmdAyuda(interaction, c) {
     const en = c.lang === "en";
-    const rows = HELP.map(([es, enName, des, den]) => "• `/" + (en ? enName : es) + "` · " + (en ? den : des)).join("\n");
-    const intro = c.t("helpIntro", { lang: en ? "English" : "español" }) + (c.prefs.cls ? " · " + c.t("fClass") + ": " + c.prefs.cls : "") + (c.prefs.tz ? " · " + c.prefs.tz : "");
-    return plainReply("**" + c.t("helpTitle") + "** — " + c.hello + " " + intro + "\n" + rows + (Object.keys(c.prefs).length ? "" : "\n" + c.t("noProfile")));
+    const rows = HELP.map(([es, enName, des, den, dca]) => "• `/" + (en ? enName : es) + "` · " + (en ? den : c.lang === "ca" ? (dca || HELP_CA[es] || des) : des)).join("\n");
+    const intro = c.t("helpIntro", { lang: LANG_LABELS[c.lang] || LANG_LABELS.es }) + (c.prefs.cls ? " · " + c.t("fClass") + ": " + c.prefs.cls : "") + (c.prefs.tz ? " · " + c.prefs.tz : "");
+    return plainReply("**" + c.t("helpTitle") + "** · " + intro + "\n" + rows + (Object.keys(c.prefs).length ? "" : "\n" + c.t("noProfile")));
   }
 
 
@@ -617,14 +630,14 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
   /** Free-form question: AI when configured (grounded + rate limited), else local knowledge search. Returns a message payload. */
   async function answer(c, rawQuestion) {
     const q = cleanText(rawQuestion, Number(env.ASSISTANT_AI_MAX_QUESTION) || 400);
-    if (!q) return embed(c, c.t("askTitle"), c.hello + " " + c.t("askNone") + "\n" + abs(R.docs));
+    if (!q) return embed(c, c.t("askTitle"), c.t("askNone") + "\n" + abs(R.docs));
     if (aiOn()) {
-      if (!rateOk(c.userId)) return embed(c, c.t("askTitle"), c.hello + " " + c.t("aiRate"));
+      if (!rateOk(c.userId)) return embed(c, c.t("askTitle"), c.t("aiRate"));
       const ctxText = await groundingContext(c, q);
       const text = await chat([{ role: "system", content: systemPrompt(c, ctxText) }, { role: "user", content: q }]);
       if (text) return embed(c, c.t("askTitle"), text.slice(0, 1800));
     } else if (env.MUNTRUME_AI_ENDPOINT && env.MUNTRUME_AI_ENDPOINT !== "0") {
-      if (!rateOk(c.userId)) return embed(c, c.t("askTitle"), c.hello + " " + c.t("aiRate"));
+      if (!rateOk(c.userId)) return embed(c, c.t("askTitle"), c.t("aiRate"));
       const mAi = await askMuntrumeAi({ question: q, lang: c.lang, env, fetchImpl });
       if (mAi && mAi.text) return { content: suppressLinkPreviews(mAi.text + "\n_Muntrume AI · <https://ai.muntru.me>_").slice(0, 1950), flags: 4, allowed_mentions: { parse: [] } };
     }
@@ -632,8 +645,8 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
     try { pages = (await site.get("/api/index.json")).data.pages || []; } catch {}
     try { llms = (await site.get("/llms.txt", { text: true })).data || ""; } catch {}
     const hits = searchKnowledge({ knowledge, question: q, lang: c.lang, pages, llms });
-    if (!hits.length) return embed(c, c.t("askTitle"), c.hello + " " + c.t("askNone") + "\n" + abs(R.docs));
-    return embed(c, c.t("askTitle"), c.hello + "\n\n" + hits.map((h) => "**" + cleanText(h.title, 90) + "**\n" + String(h.text || "").slice(0, 400) + (h.url ? "\n" + abs(h.url) : "")).join("\n\n"));
+    if (!hits.length) return embed(c, c.t("askTitle"), c.t("askNone") + "\n" + abs(R.docs));
+    return embed(c, c.t("askTitle"), hits.map((h) => "**" + cleanText(h.title, 90) + "**\n" + String(h.text || "").slice(0, 400) + (h.url ? "\n" + abs(h.url) : "")).join("\n\n"));
   }
   async function cmdPregunta(interaction, c) {
     const { get } = options(interaction);
@@ -674,14 +687,14 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
     return { a, rem };
   }
   function agendaSavedText(c, res) {
-    return c.hello + " " + c.t("agendaSaved", { id: res.a.id, title: res.a.title, when: discordTs(res.a.startMs, "F") }) + (res.rem ? " " + c.t("agendaRem", { min: res.rem.leadMin }) : "");
+    return c.t("agendaSaved", { id: res.a.id, title: res.a.title, when: discordTs(res.a.startMs, "F") }) + (res.rem ? " " + c.t("agendaRem", { min: res.rem.leadMin }) : "");
   }
   async function cmdAgenda(interaction, c) {
     const { sub, get } = options(interaction);
     if (sub === "ver") {
       const list = store.listAgenda(c.userId).filter((a) => a.endMs > now()).sort((a, b) => a.startMs - b.startMs);
       const body = list.length ? list.slice(0, 20).map((a) => "#" + a.id + " · **" + a.title + "** · " + discordTs(a.startMs, "F") + " (" + discordTs(a.startMs, "R") + ")").join("\n") : c.t("agendaEmpty");
-      return reply(embed(c, c.t("agendaTitle"), c.hello + "\n\n" + body));
+      return reply(embed(c, c.t("agendaTitle"), body));
     }
     if (sub === "quitar") {
       const id = Number(get("id"));
@@ -692,8 +705,8 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
       const list = store.listAgenda(c.userId);
       if (!list.length) return reply(embed(c, c.t("agendaTitle"), c.t("agendaEmpty")));
       const ics = buildIcs(list, now());
-      const feed = env.ASSISTANT_FEED_SECRET && env.ASSISTANT_PUBLIC_URL ? async () => "\n" + (c.lang === "en" ? "Live calendar feed: " : "Feed de calendario en vivo: ") + String(env.ASSISTANT_PUBLIC_URL).replace(/\/+$/, "") + "/assistant/ics/" + (await feedToken(env.ASSISTANT_FEED_SECRET, c.userId)) + ".ics" : async () => "";
-      return deferred(interaction, async () => ({ ...embed(c, c.t("agendaTitle"), c.hello + " " + c.t("agendaIcs", { n: list.length }) + (await feed())), files: [{ name: "muntrume-agenda.ics", type: "text/calendar", content: ics }] }));
+      const feed = env.ASSISTANT_FEED_SECRET && env.ASSISTANT_PUBLIC_URL ? async () => "\n" + pickLang(c.lang, { es: "Feed de calendario en vivo: ", en: "Live calendar feed: ", ca: "Feed de calendari en directe: " }) + String(env.ASSISTANT_PUBLIC_URL).replace(/\/+$/, "") + "/assistant/ics/" + (await feedToken(env.ASSISTANT_FEED_SECRET, c.userId)) + ".ics" : async () => "";
+      return deferred(interaction, async () => ({ ...embed(c, c.t("agendaTitle"), c.t("agendaIcs", { n: list.length }) + (await feed())), files: [{ name: "muntrume-agenda.ics", type: "text/calendar", content: ics }] }));
     }
     // add
     const leadMin = get("minutos") === undefined ? 30 : Math.max(0, Math.min(180, Number(get("minutos")) || 0));
@@ -736,7 +749,7 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
     const lead = Number.isFinite(Number(j.minutes)) && j.minutes !== null ? Math.max(0, Math.min(180, Number(j.minutes))) : leadMin;
     pending.set(key, { userId: c.userId, entry: { title: cleanText(j.title, 90) || c.t("remWhatCustom"), startMs: at }, leadMin: lead, exp: now() + 600000 });
     return {
-      ...embed(c, c.t("agendaTitle"), c.hello + " " + c.t("agendaConfirm", { title: cleanText(j.title, 90), when: discordTs(at, "F"), local: formatInTz(at, c.tz, c.lang), min: lead })),
+      ...embed(c, c.t("agendaTitle"), c.t("agendaConfirm", { title: cleanText(j.title, 90), when: discordTs(at, "F"), local: formatInTz(at, c.tz, c.lang), min: lead })),
       components: [{ type: 1, components: [
         { type: 2, style: 3, label: c.t("btnConfirm"), custom_id: "agd_ok:" + key },
         { type: 2, style: 2, label: c.t("btnCancel"), custom_id: "agd_no:" + key },
@@ -803,7 +816,7 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
     if (/\b(hablame en ingl[eé]s|h[aá]blame en ingl[eé]s|en ingl[eé]s|switch to english|speak english|in english|english please)\b/i.test(text)) {
       store.setUser(c.userId, { lang: "en" });
       return {
-        content: "Got it, I'll reply in English from now on. Ask me anything about setups, tracks, or the season calendar whenever you need.",
+        content: "Language set: English.",
         flags: 4,
         allowed_mentions: { parse: [] },
         message_reference: { message_id: message.id },
@@ -812,7 +825,7 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
     if (/\b(hablame en espa[ñn]ol|h[aá]blame en espa[ñn]ol|en espa[ñn]ol|ponlo en espa[ñn]ol|switch to spanish|speak spanish|in spanish|espa[ñn]ol por favor)\b/i.test(text)) {
       store.setUser(c.userId, { lang: "es" });
       return {
-        content: "Hecho, a partir de ahora te hablo en español. Pregúntame lo que necesites sobre setups, circuitos o el calendario cuando quieras.",
+        content: "Idioma fijado: español.",
         flags: 4,
         allowed_mentions: { parse: [] },
         message_reference: { message_id: message.id },
@@ -821,7 +834,7 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
     if (/\b(parla'?m en catal[aà]|hablame en catal[aà]n|h[aá]blame en catal[aà]n|en catal[aà]n?|switch to catalan|speak catalan|catal[aà] si us plau)\b/i.test(text)) {
       store.setUser(c.userId, { lang: "ca" });
       return {
-        content: "Fet! A partir d'ara et responc en català. Pregunta'm el que necessitis sobre setups, circuits, BoP o el calendari quan vulguis.",
+        content: "Idioma fixat: català.",
         flags: 4,
         allowed_mentions: { parse: [] },
         message_reference: { message_id: message.id },
@@ -849,9 +862,11 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
     }
     if (/\b(salas? de voz|canales? de voz|voice rooms?|voice channels?)\b/i.test(text)) {
       const voiceList = "Paddock Lounge · Training Room · Race Room · Pit Wall 1 · Pit Wall 2 · Pit Lane AFK";
-      const content = c.lang === "en"
-        ? "**Voice rooms:** " + voiceList + "\nHop into **Paddock Lounge** to chat or **Race Room** / **Pit Wall 1–2** during stints."
-        : "**Salas de voz:** " + voiceList + "\nPásate por **Paddock Lounge** para charlar o usa **Race Room** / **Pit Wall 1–2** en carrera.";
+      const content = pickLang(c.lang, {
+        es: "**Salas de voz:** " + voiceList + "\nCharla: **Paddock Lounge** · Carrera: **Race Room** / **Pit Wall 1–2**.",
+        en: "**Voice rooms:** " + voiceList + "\nChat: **Paddock Lounge** · Racing: **Race Room** / **Pit Wall 1–2**.",
+        ca: "**Sales de veu:** " + voiceList + "\nXerrada: **Paddock Lounge** · Cursa: **Race Room** / **Pit Wall 1–2**.",
+      });
       return { content, flags: 4, allowed_mentions: { parse: [] }, message_reference: { message_id: message.id } };
     }
     if (/\b(consejo|radio de boxes|give me a tip|race tip)\b/i.test(text)) {
@@ -873,7 +888,7 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
         });
         return { ...res, message_reference: { message_id: message.id } };
       } catch {
-        return { content: suppressLinkPreviews(c.lang === "en" ? "You can check this week's setups at <" + abs(R.setups) + ">." : "Puedes consultar los setups de esta semana en <" + abs(R.setups) + ">."), flags: 4, allowed_mentions: { parse: [] }, message_reference: { message_id: message.id } };
+        return { content: suppressLinkPreviews(pickLang(c.lang, { es: "Setups de esta semana: <" + abs(R.setups) + ">", en: "This week's setups: <" + abs(R.setups) + ">", ca: "Setups d'aquesta setmana: <" + abs(R.setups) + ">" })), flags: 4, allowed_mentions: { parse: [] }, message_reference: { message_id: message.id } };
       }
     }
     if (/^(estado|status)\b/i.test(text)) {
@@ -953,6 +968,8 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
 
   return {
     handles: (name) => Object.prototype.hasOwnProperty.call(HANDLERS, name),
+    /** Saved preferences of a user (memory / DO store, never D1); read-only. */
+    userPrefs: (userId) => (userId ? store.getUser(String(userId)) || {} : {}),
     handlesComponent: (customId) => /^(agd_(ok|no)|tip_(next|ctx|copy)):/.test(String(customId || "")),
     handleMessage,
     answer: (interactionLike, q) => answer(ctx(interactionLike), q),

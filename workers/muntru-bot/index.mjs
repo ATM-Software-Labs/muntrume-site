@@ -631,8 +631,7 @@ export default {
         cmdName === "pack-promo" ||
         cmdName === "Reenviar a…" ||
         cid.startsWith("fwd:") ||
-        cid === "ann_lang:es" ||
-        cid === "ann_lang:en";
+        /^ann_lang:(es|en|ca)$/.test(cid);
       // Never block fast slash commands (/rapido, /salud, /estado, /ayuda, /consejo, etc.) on DO RPC!
       const stub = needsDoStub && env.GATEWAY ? await configureGateway(env) : null;
       if (env.GATEWAY && interaction.type === 2 && cmdName) {
@@ -643,6 +642,8 @@ export default {
           if (s) await s.trackCommand({ name: cmdName, userId: uid, query: qOpt ? String(qOpt.value || "") : "", isAi: cmdName === "preguntar" || cmdName === "pregunta" });
         })().catch(() => {}));
       }
+      // Saved language preference (isolate memory store, 0 D1) for the fast-path handlers' language resolver.
+      try { const p = getAssistant(env).userPrefs(interaction.member?.user?.id || interaction.user?.id || ""); if (p && p.lang) interaction.muntruPrefs = { lang: p.lang }; } catch {}
       const bopAutoOut = interaction.type === 4 ? handleBopLapsAutocomplete(interaction, weeklyBriefingData) : null;
       if (bopAutoOut) return json(bopAutoOut.response);
       const own = stub ? handleAutosortInteraction(interaction, { stub, env }) : null;

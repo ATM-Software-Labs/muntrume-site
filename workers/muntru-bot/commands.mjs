@@ -2,6 +2,7 @@
 import { TARGET_LABELS } from "./classify.mjs";
 import { buildRolesCommand } from "./self-roles.mjs";
 import { buildTeammateOpinion } from "./teammate.mjs";
+import { resolveInteractionLang, pickLang, ui } from "./lang.mjs";
 
 export const MENU_FORWARD_NAME = "Reenviar a…";
 const MANAGE_MESSAGES = "8192";
@@ -262,26 +263,21 @@ export function isAdminMember(member) {
   try { const p = BigInt(member?.permissions || "0"); return (p & PERM_ADMIN) !== 0n; } catch { return false; }
 }
 const eph = (content, extra = {}) => ({ type: 4, data: { flags: 64, content, allowed_mentions: { parse: [] }, ...extra } });
-const NO = "Solo el staff puede usar esto. · Staff only.";
-const NO_ADMIN = "Solo administradores pueden usar `/anunciar`. · Administrators only.";
+// One language per reply (resolved from the interaction): never two languages glued in the same message.
+let replyLang = "es";
+const T3 = (es, en, ca) => (replyLang === "ca" ? ca : replyLang === "en" ? en : es);
+const NO_TEXT = () => ui("staffOnly", replyLang);
+const NO_ADMIN_TEXT = () => ui("adminOnly", replyLang);
 
-export function buildAnnouncementPayload({ origin = "https://muntru.me", botUrl = "https://bot.muntru.me" } = {}) {
+export function buildAnnouncementPayload({ origin = "https://muntru.me", botUrl = "https://bot.muntru.me", lang = "es" } = {}) {
   const site = String(origin || "https://muntru.me").replace(/\/+$/, "");
   const bot = String(botUrl || "https://bot.muntru.me").replace(/\/+$/, "");
-  const content = [
-    "**Muntru Bot** ya está activo en el servidor · **Muntru Bot** is now live on the server.",
-    "",
-    "Elige tu idioma abajo para ver los comandos y funciones disponibles / Choose your language below to view available commands and features:",
-    "",
-    "• `/consejo` — Radio de boxes y referencias reales (`Solo para mí` / `Para todos`)",
-    "• `/preguntar` — Consultas técnicas y estrategia con Muntrume AI (<https://ai.muntru.me>)",
-    "• `/iracing` — Estado del servicio y novedades recientes de iRacing y X",
-    `• \`/setups\` — Acceso rápido a reglajes (<${site}/setups/>)`,
-    "• `/canales` — Guía de canales de texto y salas de voz",
-    "• `/estado` — Salud del bot y latencia (`0` D1)",
-    "",
-    `Web & invitación / Web & invite: <${bot}>`,
-  ].join("\n");
+  // Shared channel notice: short and in ONE language; the buttons open the guide privately in es / en / ca.
+  const content = pickLang(lang, {
+    es: ["**Muntru Bot** está activo en el servidor.", "• `/semana` · `/setups` · `/condiciones` · `/proxima-carrera` · `/ayuda`", `Guía completa (elige idioma abajo) · <${site}/setups/> · <${bot}>`],
+    en: ["**Muntru Bot** is live on the server.", "• `/week` · `/setups` · `/conditions` · `/next-race` · `/help`", `Full guide (pick a language below) · <${site}/setups/> · <${bot}>`],
+    ca: ["**Muntru Bot** està actiu al servidor.", "• `/semana` · `/setups` · `/condiciones` · `/proxima-carrera` · `/ayuda`", `Guia completa (tria idioma a sota) · <${site}/setups/> · <${bot}>`],
+  }).join("\n");
   return {
     content,
     flags: 4, // SUPPRESS_EMBEDS
@@ -292,6 +288,7 @@ export function buildAnnouncementPayload({ origin = "https://muntru.me", botUrl 
         components: [
           { type: 2, style: 1, label: "Español", custom_id: "ann_lang:es" },
           { type: 2, style: 2, label: "English", custom_id: "ann_lang:en" },
+          { type: 2, style: 2, label: "Català", custom_id: "ann_lang:ca" },
         ],
       },
     ],
@@ -301,28 +298,36 @@ export function buildAnnouncementPayload({ origin = "https://muntru.me", botUrl 
 export function buildLangGuidePayload(lang = "es", { origin = "https://muntru.me", botUrl = "https://bot.muntru.me" } = {}) {
   const site = String(origin || "https://muntru.me").replace(/\/+$/, "");
   const bot = String(botUrl || "https://bot.muntru.me").replace(/\/+$/, "");
-  const content = lang === "en"
-    ? [
-        "**Muntru Bot Quick Guide (EN)** — no tech skills needed, works in server & DM",
-        "Just type `/` in any channel or send me a private message like talking to a teammate:",
-        "• `/tip` — Real race radio (Fernando Alonso, Endurance, Traffic, Simracing), private or public",
-        "• `/ask-ai` — Ask anything about setups, fuel or strategy with Muntrume AI (<https://ai.muntru.me>)",
-        "• `/iracing` — Live iRacing server status, patches & news (<https://status.iracing.com>)",
-        `• \`/setups\` & \`/weekly-setups\` — Your car's exact road tracks this week (<${site}/setups/>)`,
-        "• **Voice rooms:** `Paddock Lounge` (chat) · `Training Room` (practice) · `Race Room` (races) · `Pit Wall 1` & `Pit Wall 2` (endurance squads) · `Pit Lane AFK`",
-        `Useful links: <${bot}> · <${site}/calendar/> · <${site}/endurance/> · <https://skins.muntru.me> · <${site}/recursos/>`,
-      ].join("\n")
-    : [
-        "**Guía rápida de Muntru Bot (ES)** — pensado para todo el mundo, en servidor y por DM",
-        "No hace falta saber de comandos: escribe `/` en cualquier canal o mándame un mensaje privado como a un compañero más:",
-        "• `/consejo` — Radios reales (Fernando Alonso, Resistencia, Tráfico, Simracing) solo para ti o para el canal",
-        "• `/preguntar` — Pregunta cualquier duda de setups, combustible o estrategia a Muntrume AI (<https://ai.muntru.me>)",
-        "• `/iracing` — Estado en vivo de los servidores de iRacing y novedades (<https://status.iracing.com>)",
-        `• \`/setups\` y \`/setups-semana\` — Los circuitos road exactos de tu coche esta semana (<${site}/setups/>)`,
-        "• **Salas de voz:** `Paddock Lounge` (charla) · `Training Room` (entreno) · `Race Room` (carrera) · `Pit Wall 1` y `Pit Wall 2` (equipos de resistencia) · `Pit Lane AFK`",
-        `Enlaces útiles: <${bot}> · <${site}/calendar/> · <${site}/endurance/> · <https://skins.muntru.me> · <${site}/recursos/>`,
-      ].join("\n");
-  return { content, flags: 68, allowed_mentions: { parse: [] } }; // 64 (ephemeral) | 4 (SUPPRESS_EMBEDS)
+  const lines = {
+    es: [
+      "**Muntru Bot · guía rápida** (servidor y DM)",
+      "• `/semana` · `/calendario` · `/proxima-carrera` — calendario 2027 S1",
+      `• \`/setups\` · \`/setups-semana\` · \`/novedades-setups\` — setups del equipo (<${site}/setups/>)`,
+      "• `/condiciones` · `/bop-laps` — clima, formato y tiempos de referencia",
+      "• `/preguntar` — consultas técnicas a Muntrume AI · `/perfil` — clase, coche, idioma y zona horaria",
+      "• **Voz:** Paddock Lounge · Training Room · Race Room · Pit Wall 1–2 · Pit Lane AFK",
+      `<${bot}> · <${site}/calendar/> · <${site}/recursos/>`,
+    ],
+    en: [
+      "**Muntru Bot · quick guide** (server and DM)",
+      "• `/week` · `/calendar` · `/next-race` — 2027 S1 schedule",
+      `• \`/setups\` · \`/weekly-setups\` · \`/setup-updates\` — team setups (<${site}/setups/>)`,
+      "• `/conditions` · `/bop-laps` — weather, format and reference laps",
+      "• `/ask-ai` — technical questions to Muntrume AI · `/profile` — class, car, language and timezone",
+      "• **Voice:** Paddock Lounge · Training Room · Race Room · Pit Wall 1–2 · Pit Lane AFK",
+      `<${bot}> · <${site}/calendar/> · <${site}/recursos/>`,
+    ],
+    ca: [
+      "**Muntru Bot · guia ràpida** (servidor i DM)",
+      "• `/semana` · `/calendario` · `/proxima-carrera` — calendari 2027 S1",
+      `• \`/setups\` · \`/setups-semana\` · \`/novedades-setups\` — setups de l'equip (<${site}/setups/>)`,
+      "• `/condiciones` · `/bop-laps` — clima, format i temps de referència",
+      "• `/preguntar` — consultes tècniques a Muntrume AI · `/perfil` — classe, cotxe, idioma i zona horària",
+      "• **Veu:** Paddock Lounge · Training Room · Race Room · Pit Wall 1–2 · Pit Lane AFK",
+      `<${bot}> · <${site}/calendar/> · <${site}/recursos/>`,
+    ],
+  };
+  return { content: pickLang(lang, lines).join("\n"), flags: 68, allowed_mentions: { parse: [] } }; // 64 (ephemeral) | 4 (SUPPRESS_EMBEDS)
 }
 
 export function tasksText(ts) {
@@ -348,18 +353,19 @@ export function handleAutosortInteraction(interaction, { stub, env }) {
   const d = interaction?.data || {};
   const origin = env?.PUBLIC_SITE_ORIGIN || "https://muntru.me";
   const botUrl = env?.BOT_PUBLIC_URL || env?.PUBLIC_BOT_ORIGIN || "https://bot.muntru.me";
+  replyLang = resolveInteractionLang(interaction); // sync replies below use this language
 
-  if (interaction.type === 3 && (d.custom_id === "ann_lang:es" || d.custom_id === "ann_lang:en")) {
-    const lang = d.custom_id === "ann_lang:en" ? "en" : "es";
+  if (interaction.type === 3 && /^ann_lang:(es|en|ca)$/.test(String(d.custom_id || ""))) {
+    const lang = String(d.custom_id).slice("ann_lang:".length);
     return { response: { type: 4, data: buildLangGuidePayload(lang, { origin, botUrl }) } };
   }
   if (interaction.type === 2 && d.name === "anunciar") {
-    if (!isAdminMember(interaction.member)) return { response: eph(NO_ADMIN) };
+    if (!isAdminMember(interaction.member)) return { response: eph(NO_ADMIN_TEXT()) };
     const opts = d.options || [];
     const get = (n) => { const o = opts.find((x) => x.name === n); return o ? o.value : undefined; };
     const mode = String(get("modo") || "dry");
     const targetChannel = String(get("canal") || interaction.channel_id || "");
-    const payload = buildAnnouncementPayload({ origin, botUrl });
+    const payload = buildAnnouncementPayload({ origin, botUrl, lang: replyLang });
     if (mode !== "live") {
       return { response: { type: 4, data: { ...payload, flags: 68 } } };
     }
@@ -377,12 +383,12 @@ export function handleAutosortInteraction(interaction, { stub, env }) {
     };
   }
   if (interaction.type === 2 && d.name === "invitar") {
-    if (!isAdminMember(interaction.member)) return { response: eph("Solo administradores pueden usar /invitar. · Administrators only.") };
+    if (!isAdminMember(interaction.member)) return { response: eph(T3("Solo administradores pueden usar /invitar.", "Administrators only (/invitar).", "Només administradors poden fer servir /invitar.")) };
     const opts = d.options || [];
     const get = (n) => { const o = opts.find((x) => x.name === n); return o ? o.value : undefined; };
     const userId = String(get("usuario") || "");
     const target = d.resolved?.users?.[userId] || null;
-    if (!userId || (target && target.bot)) return { response: eph("Elige una persona (no un bot). · Pick a person (not a bot).") };
+    if (!userId || (target && target.bot)) return { response: eph(T3("Elige una persona (no un bot).", "Pick a person (not a bot).", "Tria una persona (no un bot).")) };
     const mode = String(get("modo") || "dry");
     const kind = String(get("tipo") || "") || null;
     const idioma = String(get("idioma") || "auto");
@@ -400,12 +406,12 @@ export function handleAutosortInteraction(interaction, { stub, env }) {
     };
   }
   if (interaction.type === 2 && d.name === "niveles") {
-    if (!isAdminMember(interaction.member)) return { response: eph("Solo administradores pueden usar /niveles. · Administrators only.") };
+    if (!isAdminMember(interaction.member)) return { response: eph(T3("Solo administradores pueden usar /niveles.", "Administrators only (/niveles).", "Només administradors poden fer servir /niveles.")) };
     const opts = d.options || [];
     const get = (n) => { const o = opts.find((x) => x.name === n); return o ? o.value : undefined; };
     const userId = String(get("usuario") || "");
     const action = userId ? "miembro" : String(get("accion") || "plan");
-    if (action === "miembro" && !userId) return { response: eph("Elige una persona con la opción usuario. · Pick a member.") };
+    if (action === "miembro" && !userId) return { response: eph(T3("Elige una persona con la opción usuario.", "Pick a member with the user option.", "Tria una persona amb l'opció usuari.")) };
     if (action === "campana") {
       return {
         response: { type: 5, data: { flags: 64 } },
@@ -444,7 +450,7 @@ export function handleAutosortInteraction(interaction, { stub, env }) {
     };
   }
   if (interaction.type === 2 && d.name === "organizar") {
-    if (!isStaffMember(interaction.member)) return { response: eph(NO) };
+    if (!isStaffMember(interaction.member)) return { response: eph(NO_TEXT()) };
     const opts = d.options || [];
     const get = (n) => { const o = opts.find((x) => x.name === n); return o ? o.value : undefined; };
     const mode = String(get("modo") || "dry");
@@ -527,12 +533,12 @@ export function handleAutosortInteraction(interaction, { stub, env }) {
     const accion = String(get("accion") || "estado").toLowerCase();
     const coche = String(get("coche") || "").trim();
     const uid = String(interaction.member?.user?.id || interaction.user?.id || "");
-    if (!uid) return { response: eph("No se pudo identificar tu usuario.") };
+    if (!uid) return { response: eph(T3("No se pudo identificar tu usuario.", "Your user could not be identified.", "No s'ha pogut identificar el teu usuari.")) };
     if (accion === "pedir" && !coche) {
       return { response: eph("Indica el coche elegido en `coche` (ej. `Chevy Z06 GT3.R` o `Porsche 911 GT3 R`).") };
     }
     if (!stub || typeof stub.handlePromoSetupsAction !== "function") {
-      return { response: eph("Servicio de packs promocionales no disponible ahora mismo.") };
+      return { response: eph(T3("Servicio de packs promocionales no disponible.", "Promo pack service unavailable.", "Servei de packs promocionals no disponible.")) };
     }
     return {
       response: { type: 5, data: { flags: 64 } },
@@ -574,7 +580,7 @@ export function handleAutosortInteraction(interaction, { stub, env }) {
     const frecuencia = get("frecuencia");
     const idioma = get("idioma");
     if (tono !== undefined || frecuencia !== undefined || idioma !== undefined) {
-      if (!isStaffMember(interaction.member)) return { response: eph(NO) };
+      if (!isStaffMember(interaction.member)) return { response: eph(NO_TEXT()) };
       const patch = {};
       if (tono !== undefined) patch.tone = String(tono);
       if (frecuencia !== undefined) patch.frequency = String(frecuencia);
@@ -604,7 +610,7 @@ export function handleAutosortInteraction(interaction, { stub, env }) {
     };
   }
   if (interaction.type === 2 && d.name === "colores-roles") {
-    if (!isAdminMember(interaction.member)) return { response: eph(NO_ADMIN) };
+    if (!isAdminMember(interaction.member)) return { response: eph(NO_ADMIN_TEXT()) };
     const opts = d.options || [];
     const get = (n) => { const o = opts.find((x) => x.name === n); return o ? o.value : undefined; };
     const dryRun = String(get("modo") || "live") === "dry";
@@ -633,7 +639,7 @@ export function handleAutosortInteraction(interaction, { stub, env }) {
     };
   }
   if (interaction.type === 2 && d.name === "autosort") {
-    if (!isStaffMember(interaction.member)) return { response: eph(NO) };
+    if (!isStaffMember(interaction.member)) return { response: eph(NO_TEXT()) };
     const sub = d.options?.[0]?.name || "status";
     const patch = { on: { enabled: true }, off: { enabled: false }, dry: { enabled: true, dry: true }, live: { enabled: true, dry: false }, status: null, wake: null, sleep: null }[sub];
     return {
@@ -649,13 +655,13 @@ export function handleAutosortInteraction(interaction, { stub, env }) {
     };
   }
   if (interaction.type === 2 && d.type === 3 && d.name === MENU_FORWARD_NAME) {
-    if (!isStaffMember(interaction.member)) return { response: eph(NO) };
+    if (!isStaffMember(interaction.member)) return { response: eph(NO_TEXT()) };
     const options = Object.entries(TARGET_LABELS).map(([value, label]) => ({ label: label.replace(/^\S+\s/, ""), value, emoji: { name: label.split(" ")[0] } }));
     return { response: eph("¿A qué canal reenvío una copia? El mensaje original no se toca.", { components: [{ type: 1, components: [{ type: 3, custom_id: "fwd:" + interaction.channel_id + ":" + d.target_id, placeholder: "Elegir canal…", options }] }] }) };
   }
   if (interaction.type === 3 && String(d.custom_id || "").startsWith("fwd:")) {
     const m = String(d.custom_id).match(/^fwd:(\d{15,22}):(\d{15,22})$/);
-    if (!isStaffMember(interaction.member) || !m) return { response: eph(NO) };
+    if (!isStaffMember(interaction.member) || !m) return { response: eph(NO_TEXT()) };
     const target = d.values?.[0];
     return {
       response: { type: 6 },

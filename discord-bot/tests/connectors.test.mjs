@@ -122,7 +122,7 @@ test("X news reaches chat, AI grounding, digest, MCP, inbound API and the public
   assert.equal((await api.json()).items[0].id, "3");
 });
 
-test("Telegram: private chat replies with greeting + answer, profile command, groups need a command", async () => {
+test("Telegram: private chat replies with the answer (no greeting), profile command, groups need a command", async () => {
   const sent = [];
   const store = createMemoryStore();
   const { engine } = svc();
@@ -131,7 +131,7 @@ test("Telegram: private chat replies with greeting + answer, profile command, gr
   await tg.handleUpdate({ message: { text: "/perfil clase GTP", chat: { id: 77, type: "private" }, from: { id: 5, first_name: "Leo" } } });
   assert.equal(store.getUser("tg:5").cls, "GTP");
   const out = await tg.handleUpdate({ message: { text: "/semana", chat: { id: 77, type: "private" }, from: { id: 5, first_name: "Leo", language_code: "es" } } });
-  assert.match(out, /Leo/);
+  assert.doesNotMatch(out, /Hola|Leo/);
   assert.match(out, /Prototype Challenge/);
   assert.equal(sent.at(-1).url, "https://api.telegram.org/bot123:abc/sendMessage");
   assert.equal(sent.at(-1).body.chat_id, 77);
@@ -269,7 +269,7 @@ test("Discord /novedades: not connected note, then filtered list with sim autoco
   const c2 = [];
   await o2.after(async (m, r, b) => { c2.push(b); return { ok: true }; });
   const d2 = c2[0].content || c2[0].embeds[0].description;
-  assert.match(d2, /Alberto/);
+  assert.doesNotMatch(d2, /Alberto|Hola/);
   assert.match(d2, /x\.com\/CreatorTwo\/status\/3/);
   assert.doesNotMatch(d2, /status\/2/);
 });

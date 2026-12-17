@@ -54,16 +54,19 @@ test("daily digest: tracks activity, auto-locates Alberto Trujillo II, enforces 
   assert.equal(dup.reason, "already_sent_today");
 });
 
-test("/anunciar: admin-only announcement with Español & English buttons returning ephemeral no-preview guides", async () => {
+test("/anunciar: admin-only single-language announcement with Español, English & Català buttons returning ephemeral no-preview guides", async () => {
   assert.ok(AUTOSORT_COMMANDS.some((c) => c.name === "anunciar"));
   const payload = buildAnnouncementPayload();
   assert.equal(payload.flags, 4);
-  assert.match(payload.content, /Muntru Bot.*ya está activo/);
+  assert.match(payload.content, /Muntru Bot.*está activo/);
+  assert.doesNotMatch(payload.content, /is live|Full guide/); // one language per shared notice
+  assert.ok(payload.content.split("\n").length <= 4);
   assert.match(payload.content, /<https:\/\/bot\.muntru\.me>/);
   assert.ok(!/(^|[\s(])https?:\/\//.test(payload.content));
   const btns = payload.components[0].components;
   assert.equal(btns[0].label, "Español");
   assert.equal(btns[1].label, "English");
+  assert.equal(btns[2].label, "Català");
 
   // Non-admin refused
   const denied = handleAutosortInteraction({
@@ -90,7 +93,7 @@ test("/anunciar: admin-only announcement with Español & English buttons returni
   }, { env: { PUBLIC_SITE_ORIGIN: "https://muntru.me", BOT_PUBLIC_URL: "https://bot.muntru.me" } });
   assert.equal(esClick.response.type, 4);
   assert.equal(esClick.response.data.flags, 68);
-  assert.match(esClick.response.data.content, /Guía rápida de Muntru Bot/);
+  assert.match(esClick.response.data.content, /Muntru Bot · guía rápida/);
   assert.ok(!/(^|[\s(])https?:\/\//.test(esClick.response.data.content));
 
   // Button click: English (ephemeral flags: 68, no bare URLs)
@@ -100,6 +103,6 @@ test("/anunciar: admin-only announcement with Español & English buttons returni
   }, { env: { PUBLIC_SITE_ORIGIN: "https://muntru.me", BOT_PUBLIC_URL: "https://bot.muntru.me" } });
   assert.equal(enClick.response.type, 4);
   assert.equal(enClick.response.data.flags, 68);
-  assert.match(enClick.response.data.content, /Muntru Bot Quick Guide/);
+  assert.match(enClick.response.data.content, /Muntru Bot · quick guide/);
   assert.ok(!/(^|[\s(])https?:\/\//.test(enClick.response.data.content));
 });

@@ -9,6 +9,7 @@
  * - Never starts messages with an emoji; wraps bare URLs in <...> to avoid giant Discord previews.
  */
 
+import { resolveInteractionLang } from "./lang.mjs";
 import { isAutomatedPostBlocked, CHANNEL_ROUTES } from "./channel-policy.mjs";
 
 const OVAL_RE = /\b(oval|nascar|dirt|short track|super speedway|superspeedway|speedway\s*-\s*oval|indy oval|legends|draft master|stock car|late model|modified|sprint car|midget|street stock|arca)\b/i;
@@ -144,13 +145,14 @@ export function buildWeeklyBriefingPayload({ data, weekNum = null, now = new Dat
     : resolveActiveWeekNum(data, now);
   const w = (data?.weeks || []).find((x) => Number(x.weekNum) === activeWeek) || (data?.weeks || [])[0];
   const isEn = String(lang || "es").toLowerCase().startsWith("en");
+  const isCa = String(lang || "").toLowerCase() === "ca";
   const isNec = activeWeek === 13;
   const baseOrigin = String(origin || "https://muntru.me").replace(/\/+$/, "");
 
   const tracksFieldValue = isNec
     ? (isEn
       ? `• **NEC (Week 13):** ${w?.necTrack || NEC_WEEK_13.track} (${w?.necConfig || NEC_WEEK_13.config})`
-      : `• **NEC (Semana 13):** ${w?.necTrack || NEC_WEEK_13.track} (${w?.necConfig || NEC_WEEK_13.config})`)
+      : (isCa ? `• **NEC (Setmana 13):** ${w?.necTrack || NEC_WEEK_13.track} (${w?.necConfig || NEC_WEEK_13.config})` : `• **NEC (Semana 13):** ${w?.necTrack || NEC_WEEK_13.track} (${w?.necConfig || NEC_WEEK_13.config})`))
     : [
       w?.imsaTrack ? `• **IMSA:** ${w.imsaTrack}${w.imsaConfig ? ` (${w.imsaConfig})` : ""}` : null,
       w?.gtSprintTrack ? `• **GT Sprint (GT3):** ${w.gtSprintTrack}${w.gtSprintConfig ? ` (${w.gtSprintConfig})` : ""}` : null,
@@ -164,20 +166,20 @@ export function buildWeeklyBriefingPayload({ data, weekNum = null, now = new Dat
   const g61Stats = g61.totalRealVariantSto
     ? (isEn
       ? `${g61.totalRealVariantSto} verified setups across ${g61.carsWithTeam2027 || gt3Cars.length} cars`
-      : `${g61.totalRealVariantSto} setups verificados en ${g61.carsWithTeam2027 || gt3Cars.length} coches`)
-    : (isEn ? "2027 S1 team pack ready" : "Pack de equipo 2027 S1 listo");
+      : (isCa ? `${g61.totalRealVariantSto} setups verificats en ${g61.carsWithTeam2027 || gt3Cars.length} cotxes` : `${g61.totalRealVariantSto} setups verificados en ${g61.carsWithTeam2027 || gt3Cars.length} coches`))
+    : (isEn ? "2027 S1 team pack ready" : (isCa ? "Pack d'equip 2027 S1 a punt" : "Pack de equipo 2027 S1 listo"));
 
   const g61Reminder = isEn
     ? `Open **Garage 61 Telemetry Agent**, enable the **Muntrume Motorsport** team pack and keep the agent running so \`${g61.teamPackName || "Garage 61 - Muntrume Motorsport"}\` stays synced (${g61Stats}).`
-    : `Abre **Garage 61 Telemetry Agent**, activa el pack del equipo **Muntrume Motorsport** y déjalo en segundo plano para recibir \`${g61.teamPackName || "Garage 61 - Muntrume Motorsport"}\` (${g61Stats}).`;
+    : (isCa ? `Obre **Garage 61 Telemetry Agent**, activa el pack de l'equip **Muntrume Motorsport** i deixa'l en segon pla per rebre \`${g61.teamPackName || "Garage 61 - Muntrume Motorsport"}\` (${g61Stats}).` : `Abre **Garage 61 Telemetry Agent**, activa el pack del equipo **Muntrume Motorsport** y déjalo en segundo plano para recibir \`${g61.teamPackName || "Garage 61 - Muntrume Motorsport"}\` (${g61Stats}).`);
 
   const title = isNec
-    ? (isEn ? `${data?.season || "2027 Season 1"} · Week 13 Briefing (NEC)` : `${data?.season || "2027 Season 1"} · Briefing Semana 13 (NEC)`)
-    : (isEn ? `${data?.season || "2027 Season 1"} · Week ${activeWeek} Briefing` : `${data?.season || "2027 Season 1"} · Briefing Semana ${activeWeek}`);
+    ? (isEn ? `${data?.season || "2027 Season 1"} · Week 13 Briefing (NEC)` : (isCa ? `${data?.season || "2027 Season 1"} · Briefing Setmana 13 (NEC)` : `${data?.season || "2027 Season 1"} · Briefing Semana 13 (NEC)`))
+    : (isEn ? `${data?.season || "2027 Season 1"} · Week ${activeWeek} Briefing` : (isCa ? `${data?.season || "2027 Season 1"} · Briefing Setmana ${activeWeek}` : `${data?.season || "2027 Season 1"} · Briefing Semana ${activeWeek}`));
 
   const description = isEn
     ? `Active road schedule from **${w?.startDate || data?.seasonStart}** (road/formula only, no fixed, no regional tours, no ovals).`
-    : `Calendario road activo desde **${w?.startDate || data?.seasonStart}** (solo road/formula, sin fixed, sin regionales y sin óvalos).`;
+    : (isCa ? `Calendari road actiu des de **${w?.startDate || data?.seasonStart}** (només road/formula, sense fixed, sense regionals i sense ovals).` : `Calendario road activo desde **${w?.startDate || data?.seasonStart}** (solo road/formula, sin fixed, sin regionales y sin óvalos).`);
 
   const embed = {
     title,
@@ -185,22 +187,22 @@ export function buildWeeklyBriefingPayload({ data, weekNum = null, now = new Dat
     color: 0x10B981,
     fields: [
       {
-        name: isEn ? "Active Tracks (max 2 / regular week)" : "Circuitos activos (máx. 2 / semana regular)",
-        value: tracksFieldValue || (isEn ? "Pending schedule update" : "Pendiente de calendario"),
+        name: isEn ? "Active Tracks (max 2 / regular week)" : (isCa ? "Circuits actius (màx. 2 / setmana regular)" : "Circuitos activos (máx. 2 / semana regular)"),
+        value: tracksFieldValue || (isEn ? "Pending schedule update" : (isCa ? "Pendent de calendari" : "Pendiente de calendario")),
         inline: false,
       },
       {
-        name: isEn ? `GT3 Cars Covered (${gt3Cars.length}) & Variants` : `Coches GT3 cubiertos (${gt3Cars.length}) y variantes`,
-        value: `${carsList}\n${isEn ? "Variants:" : "Variantes:"} ${variantsLabel} (${isEn ? "Qualy · Race · Endurance · Wet" : "Qualy · Carrera · Endurance · Mojado"})`,
+        name: isEn ? `GT3 Cars Covered (${gt3Cars.length}) & Variants` : (isCa ? `Cotxes GT3 coberts (${gt3Cars.length}) i variants` : `Coches GT3 cubiertos (${gt3Cars.length}) y variantes`),
+        value: `${carsList}\n${isEn ? "Variants:" : (isCa ? "Variants:" : "Variantes:")} ${variantsLabel} (${isEn ? "Qualy · Race · Endurance · Wet" : (isCa ? "Qualy · Cursa · Endurance · Moll" : "Qualy · Carrera · Endurance · Mojado")})`,
         inline: false,
       },
       {
-        name: isEn ? "Garage 61 Sync (Muntrume Motorsport)" : "Sincronización Garage 61 (Muntrume Motorsport)",
+        name: isEn ? "Garage 61 Sync (Muntrume Motorsport)" : (isCa ? "Sincronització Garage 61 (Muntrume Motorsport)" : "Sincronización Garage 61 (Muntrume Motorsport)"),
         value: g61Reminder,
         inline: false,
       },
       {
-        name: isEn ? "Quick Links" : "Enlaces rápidos",
+        name: isEn ? "Quick Links" : (isCa ? "Enllaços ràpids" : "Enlaces rápidos"),
         value: `<${baseOrigin}/setups/> · <${baseOrigin}/calendar/> · <${baseOrigin}/bop/>`,
         inline: false,
       },
@@ -208,7 +210,7 @@ export function buildWeeklyBriefingPayload({ data, weekNum = null, now = new Dat
     footer: {
       text: isEn
         ? `Muntru Bot · ${data?.season || "2027 Season 1"} · Week ${activeWeek}`
-        : `Muntru Bot · ${data?.season || "2027 Season 1"} · Semana ${activeWeek}`,
+        : (isCa ? `Muntru Bot · ${data?.season || "2027 Season 1"} · Setmana ${activeWeek}` : `Muntru Bot · ${data?.season || "2027 Season 1"} · Semana ${activeWeek}`),
     },
     timestamp: (now instanceof Date ? now : new Date()).toISOString(),
   };
@@ -218,7 +220,7 @@ export function buildWeeklyBriefingPayload({ data, weekNum = null, now = new Dat
     payload: {
       content: isEn
         ? `Weekly briefing for ${data?.season || "2027 Season 1"} — Week ${activeWeek}.`
-        : `Briefing semanal de ${data?.season || "2027 Season 1"} — Semana ${activeWeek}.`,
+        : (isCa ? `Briefing setmanal de ${data?.season || "2027 Season 1"} — Setmana ${activeWeek}.` : `Briefing semanal de ${data?.season || "2027 Season 1"} — Semana ${activeWeek}.`),
       embeds: [embed],
       flags: 4,
       allowed_mentions: { parse: [] },
@@ -298,8 +300,7 @@ export function handleSemanaBriefingInteraction(interaction, data, env = {}) {
 
   const weekOpt = opts.find((o) => o.name === "semana" || o.name === "week");
   const requestedWeek = weekOpt ? Number(weekOpt.value) : null;
-  const locale = String(interaction.locale || interaction.guild_locale || "es").toLowerCase();
-  const lang = locale.startsWith("en") ? "en" : "es";
+  const lang = resolveInteractionLang(interaction);
 
   const built = buildWeeklyBriefingPayload({
     data,

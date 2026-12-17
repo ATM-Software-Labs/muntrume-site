@@ -14,6 +14,7 @@
  * - Never starts messages or titles with an emoji; wraps bare URLs in <...>.
  */
 
+import { resolveInteractionLang } from "./lang.mjs";
 import { isAutomatedPostBlocked, CHANNEL_ROUTES } from "./channel-policy.mjs";
 import {
   buildRadarSourcesConfig,
@@ -187,6 +188,7 @@ function sourceLabel(src) {
  */
 export function buildRadarDigestPayload({ items = [], forumThreadUrl = null, lang = "es", sourceFilter = "todas", origin = "https://muntru.me", xSourcesCount = 12, isCommand = false }) {
   const isEn = String(lang || "es").toLowerCase().startsWith("en");
+  const isCa = String(lang || "").toLowerCase() === "ca";
   const baseOrigin = String(origin || "https://muntru.me").replace(/\/+$/, "");
   const slice = items.slice(0, 6);
 
@@ -198,45 +200,45 @@ export function buildRadarDigestPayload({ items = [], forumThreadUrl = null, lan
   });
 
   const title = isCommand
-    ? (isEn ? `Simracing Radar · 2027 Season 1 (${sourceFilter})` : `Radar Simracing · 2027 Season 1 (${sourceFilter})`)
-    : (isEn ? "Radar Digest · 2027 Season 1 (Road / GT3 / IMSA / NEC)" : "Resumen Radar · 2027 Season 1 (Road / GT3 / IMSA / NEC)");
+    ? (isEn ? `Simracing Radar · 2027 Season 1 (${sourceFilter})` : (isCa ? `Radar Simracing · 2027 Season 1 (${sourceFilter})` : `Radar Simracing · 2027 Season 1 (${sourceFilter})`))
+    : (isEn ? "Radar Digest · 2027 Season 1 (Road / GT3 / IMSA / NEC)" : (isCa ? "Resum Radar · 2027 Season 1 (Road / GT3 / IMSA / NEC)" : "Resumen Radar · 2027 Season 1 (Road / GT3 / IMSA / NEC)"));
 
   const fields = lines.length
-    ? chunkLinesForFields(isEn ? `Filtered Updates (${slice.length})` : `Novedades filtradas (${slice.length})`, lines, 980)
+    ? chunkLinesForFields(isEn ? `Filtered Updates (${slice.length})` : (isCa ? `Novetats filtrades (${slice.length})` : `Novedades filtradas (${slice.length})`), lines, 980)
     : [{
-      name: isEn ? "Filtered Updates (0)" : "Novedades filtradas (0)",
-      value: isEn ? "No new road/GT3/IMSA items right now." : "Sin novedades road/GT3/IMSA nuevas en este ciclo.",
+      name: isEn ? "Filtered Updates (0)" : (isCa ? "Novetats filtrades (0)" : "Novedades filtradas (0)"),
+      value: isEn ? "No new road/GT3/IMSA items right now." : (isCa ? "Sense novetats road/GT3/IMSA noves en aquest cicle." : "Sin novedades road/GT3/IMSA nuevas en este ciclo."),
       inline: false,
     }];
 
   if (forumThreadUrl) {
     fields.push({
-      name: isEn ? "Race Forum Thread" : "Hilo en Race Forum",
+      name: isEn ? "Race Forum Thread" : (isCa ? "Fil a Race Forum" : "Hilo en Race Forum"),
       value: isEn
         ? `Discussion opened in Race Forum: ${forumThreadUrl}`
-        : `Debate abierto en Race Forum: ${forumThreadUrl}`,
+        : (isCa ? `Debat obert a Race Forum: ${forumThreadUrl}` : `Debate abierto en Race Forum: ${forumThreadUrl}`),
       inline: false,
     });
   }
 
   fields.push({
-    name: isEn ? "Active Sources (0 D1)" : "Fuentes conectadas (0 D1)",
+    name: isEn ? "Active Sources (0 D1)" : (isCa ? "Fonts connectades (0 D1)" : "Fuentes conectadas (0 D1)"),
     value: isEn
       ? `Official iRacing · YouTube · Reddit · ${xSourcesCount} curated X sources · BoP 2027 S1 (<${baseOrigin}/bop/>)`
-      : `iRacing Oficial · YouTube · Reddit · ${xSourcesCount} fuentes curadas de X · BoP 2027 S1 (<${baseOrigin}/bop/>)`,
+      : (isCa ? `iRacing Oficial · YouTube · Reddit · ${xSourcesCount} fonts seleccionades de X · BoP 2027 S1 (<${baseOrigin}/bop/>)` : `iRacing Oficial · YouTube · Reddit · ${xSourcesCount} fuentes curadas de X · BoP 2027 S1 (<${baseOrigin}/bop/>)`),
     inline: false,
   });
 
   return {
     content: isCommand
-      ? (isEn ? "Latest filtered simracing radar updates (road/formula only)." : "Últimas novedades filtradas del radar simracing (solo road/formula).")
-      : (isEn ? "New 2027 Season 1 radar digest published." : "Nuevo resumen del radar 2027 Season 1 publicado."),
+      ? (isEn ? "Latest filtered simracing radar updates (road/formula only)." : (isCa ? "Últimes novetats filtrades del radar simracing (només road/formula)." : "Últimas novedades filtradas del radar simracing (solo road/formula)."))
+      : (isEn ? "New 2027 Season 1 radar digest published." : (isCa ? "Nou resum del radar 2027 Season 1 publicat." : "Nuevo resumen del radar 2027 Season 1 publicado.")),
     embeds: [
       {
         title,
         description: isEn
           ? "Filtered strictly to GT3, GT Sprint, IMSA, NEC, physics/BoP/tire patches and 2027 S1 (no fixed, no regional tours, no ovals)."
-          : "Filtrado estrictamente a GT3, GT Sprint, IMSA, NEC, parches de física/BoP/neumáticos y 2027 S1 (sin fixed, sin regionales ni óvalos).",
+          : (isCa ? "Filtrat estrictament a GT3, GT Sprint, IMSA, NEC, pegats de física/BoP/pneumàtics i 2027 S1 (sense fixed, sense regionals ni ovals)." : "Filtrado estrictamente a GT3, GT Sprint, IMSA, NEC, parches de física/BoP/neumáticos y 2027 S1 (sin fixed, sin regionales ni óvalos)."),
         color: 0xF59E0B,
         fields,
         footer: { text: "Muntru Bot · Radar 2027 Season 1" },
@@ -404,8 +406,7 @@ export function handleRadarInteraction(interaction, fallbackFeed = null, env = {
   const sourceFilter = srcOpt ? String(srcOpt.value || "todas").toLowerCase() : "todas";
   const isPrivate = Boolean(privOpt && privOpt.value === true);
 
-  const locale = String(interaction.locale || interaction.guild_locale || "es").toLowerCase();
-  const lang = locale.startsWith("en") ? "en" : "es";
+  const lang = resolveInteractionLang(interaction);
 
   const rawItems = Array.isArray(fallbackFeed?.items) ? fallbackFeed.items.filter(isRadarRelevant) : [];
   const filtered = sourceFilter === "todas"

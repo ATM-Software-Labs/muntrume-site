@@ -9,6 +9,7 @@
  * - Role metadata comes from Discord REST (GET /guilds/:id/roles, cached 5 min) or GUILD_CREATE; never D1.
  */
 
+import { resolveInteractionLang } from "./lang.mjs";
 import { GENERAL_CHANNEL_ID } from "./channel-policy.mjs";
 
 export const SELF_ROLE_REASON = "Muntru self-role";
@@ -21,6 +22,7 @@ export const SELF_ROLES = Object.freeze([
     label: "iRacing",
     es: "Desbloquea la zona iRacing (salas de práctica y entrenamiento).",
     en: "Unlocks the iRacing zone (practice and training rooms).",
+    ca: "Desbloqueja la zona iRacing (sales de pràctica i entrenament).",
   }),
   Object.freeze({
     key: "endurance",
@@ -28,6 +30,7 @@ export const SELF_ROLES = Object.freeze([
     label: "Endurance Team",
     es: "Te apuntas a las carreras de resistencia del equipo (stints y coordinación).",
     en: "Join the team's endurance races (stints and coordination).",
+    ca: "T'apuntes a les curses de resistència de l'equip (stints i coordinació).",
   }),
   Object.freeze({
     key: "setups",
@@ -35,6 +38,7 @@ export const SELF_ROLES = Object.freeze([
     label: "Setups / Ingeniería",
     es: "Te interesan los setups, la telemetría y la ingeniería del coche.",
     en: "You are into setups, telemetry and car engineering.",
+    ca: "T'interessen els setups, la telemetria i l'enginyeria del cotxe.",
   }),
   Object.freeze({
     key: "fan",
@@ -42,6 +46,7 @@ export const SELF_ROLES = Object.freeze([
     label: "Fans",
     es: "Sigues al equipo como fan: carreras, resultados y comunidad.",
     en: "Follow the team as a fan: races, results and community.",
+    ca: "Segueixes l'equip com a fan: curses, resultats i comunitat.",
   }),
 ]);
 
@@ -192,6 +197,7 @@ const eph = (content) => ({ response: { type: 4, data: { flags: 64, content, all
 const REASON_TEXT = {
   es: { protected_role: "es un rol protegido (admin, fundadores, staff, equipo o nivel)", not_self_assignable: "no es un rol que se pueda elegir", role_unverified: "no he podido verificar el rol ahora mismo", bot_role: "es un rol de bot o integración", dangerous_permissions: "tiene permisos de moderación o administración", invalid_role: "no existe" },
   en: { protected_role: "it is a protected role (admin, founders, staff, team or level)", not_self_assignable: "it is not a self-selectable role", role_unverified: "I could not verify the role right now", bot_role: "it is a bot or integration role", dangerous_permissions: "it has moderation or admin permissions", invalid_role: "it does not exist" },
+  ca: { protected_role: "és un rol protegit (admin, fundadors, staff, equip o nivell)", not_self_assignable: "no és un rol que es pugui triar", role_unverified: "no s'ha pogut verificar el rol ara mateix", bot_role: "és un rol de bot o integració", dangerous_permissions: "té permisos de moderació o administració", invalid_role: "no existeix" },
 };
 
 /**
@@ -203,11 +209,12 @@ export async function handleSelfRoleInteraction(interaction, { env = {}, api, no
   const cid = String(interaction?.data?.custom_id || "");
   const isBtn = interaction?.type === 3 && cid.startsWith("selfrole:");
   if (!isCmd && !isBtn) return null;
-  const en = String(interaction.locale || interaction.guild_locale || "es").toLowerCase().startsWith("en");
-  const L = en ? "en" : "es";
+  const L = resolveInteractionLang(interaction);
+  const en = L === "en";
+  const T3 = (es, enT, ca) => (L === "ca" ? ca : en ? enT : es);
   const userId = String(interaction.member?.user?.id || "");
-  if (!interaction.guild_id || !userId) return eph(en ? "Use /roles or the roles-channel buttons inside the server." : "Usa /roles o los botones del canal de roles dentro del servidor.");
-  if (interaction.member?.user?.bot) return eph(en ? "Bots keep their own roles." : "Los bots mantienen sus propios roles.");
+  if (!interaction.guild_id || !userId) return eph(T3("Usa /roles o los botones del canal de roles dentro del servidor.", "Use /roles or the roles-channel buttons inside the server.", "Fes servir /roles o els botons del canal de rols dins del servidor."));
+  if (interaction.member?.user?.bot) return eph(T3("Los bots mantienen sus propios roles.", "Bots keep their own roles.", "Els bots mantenen els seus propis rols."));
   const guildId = String(interaction.guild_id);
   const current = (interaction.member.roles || []).map(String);
   let key = "", action = "alternar";
@@ -218,23 +225,23 @@ export async function handleSelfRoleInteraction(interaction, { env = {}, api, no
     action = String(opts.find((o) => o.name === "accion" || o.name === "action")?.value || "alternar").toLowerCase();
   }
   if (!key) {
-    const lines = SELF_ROLES.map((r) => "• **" + r.label + "**" + (current.includes(r.id) ? (en ? " (active)" : " (activo)") : "") + ": " + (en ? r.en : r.es));
-    return eph((en ? "Open roles (use /roles rol:<role>):\n" : "Roles abiertos (usa /roles rol:<rol>):\n") + lines.join("\n"));
+    const lines = SELF_ROLES.map((r) => "• **" + r.label + "**" + (current.includes(r.id) ? T3(" (activo)", " (active)", " (actiu)") : "") + ": " + (en ? r.en : (L === "ca" && r.ca) || r.es));
+    return eph(T3("Roles abiertos (usa /roles rol:<rol>):\n", "Open roles (use /roles rol:<role>):\n", "Rols oberts (fes servir /roles rol:<rol>):\n") + lines.join("\n"));
   }
   const entry = findSelfRole(key) || RETIRED_SELF_ROLES.find((r) => r.key === key) || null;
   const roleId = entry ? entry.id : (/^\d{5,}$/.test(key) ? key : "");
   const hasRole = roleId && current.includes(roleId);
   const add = action === "poner" || action === "add" ? true : action === "quitar" || action === "remove" ? false : !hasRole;
-  if (typeof api !== "function") return eph(en ? "Role service unavailable." : "Servicio de roles no disponible.");
+  if (typeof api !== "function") return eph(T3("Servicio de roles no disponible.", "Role service unavailable.", "Servei de rols no disponible."));
   await loadRoles(api, guildId, nowMs).catch(() => false);
   const ev = evaluateSelfRole(roleId, { env, roleMeta: getCachedRole(guildId, roleId, nowMs), action: add ? "add" : "remove" });
-  if (!ev.ok) return eph((en ? "That role can't be self-assigned: " : "Ese rol no se puede elegir: ") + (REASON_TEXT[L][ev.reason] || ev.reason) + ".");
+  if (!ev.ok) return eph(T3("Ese rol no se puede elegir: ", "That role can't be self-assigned: ", "Aquest rol no es pot triar: ") + (REASON_TEXT[L][ev.reason] || ev.reason) + ".");
   const label = ev.entry.label;
-  if (add === Boolean(hasRole)) return eph(add ? (en ? "You already have **" + label + "**." : "Ya tienes **" + label + "**.") : (en ? "You don't have **" + label + "**." : "No tienes **" + label + "**."));
+  if (add === Boolean(hasRole)) return eph(add ? T3("Ya tienes **" + label + "**.", "You already have **" + label + "**.", "Ja tens **" + label + "**.") : T3("No tienes **" + label + "**.", "You don't have **" + label + "**.", "No tens **" + label + "**."));
   const res = await api(add ? "PUT" : "DELETE", "/guilds/" + guildId + "/members/" + userId + "/roles/" + roleId, undefined, SELF_ROLE_REASON);
   if (!res?.ok) {
-    const hint = res?.status === 403 && !res?.data?.blocked ? (en ? " (Staff: move the Muntru Bot role above " + label + ".)" : " (Staff: sube el rol Muntru Bot por encima de " + label + ".)") : "";
-    return eph((en ? "Could not update **" + label + "** (HTTP " : "No se pudo actualizar **" + label + "** (HTTP ") + (res?.status || 0) + ")." + hint);
+    const hint = res?.status === 403 && !res?.data?.blocked ? T3(" (Staff: sube el rol Muntru Bot por encima de " + label + ".)", " (Staff: move the Muntru Bot role above " + label + ".)", " (Staff: puja el rol Muntru Bot per sobre de " + label + ".)") : "";
+    return eph(T3("No se pudo actualizar **" + label + "** (HTTP ", "Could not update **" + label + "** (HTTP ", "No s'ha pogut actualitzar **" + label + "** (HTTP ") + (res?.status || 0) + ")." + hint);
   }
-  return eph(add ? (en ? "Role **" + label + "** added." : "Rol **" + label + "** activado.") : (en ? "Role **" + label + "** removed." : "Rol **" + label + "** retirado."));
+  return eph(add ? T3("Rol **" + label + "** activado.", "Role **" + label + "** added.", "Rol **" + label + "** activat.") : T3("Rol **" + label + "** retirado.", "Role **" + label + "** removed.", "Rol **" + label + "** retirat."));
 }

@@ -9,6 +9,7 @@
  * - Publishes/updates one editable message in `#setups` (`1218987338600939590`, NEVER `#general`).
  * - Persists state strictly in Durable Object JSON storage (0 Cloudflare D1 reads).
  */
+import { resolveInteractionLang } from "./lang.mjs";
 import { isAutomatedPostBlocked, isGeneralChannel, CHANNEL_ROUTES } from "./channel-policy.mjs";
 import { resolveActiveWeekNum } from "./weekly-briefing.mjs";
 import brandEmojiAssets from "./brand-emojis.json" with { type: "json" };
@@ -540,6 +541,7 @@ export function buildBopLapsPayload({
   now = new Date(),
 }) {
   const isEn = String(lang || "es").toLowerCase().startsWith("en");
+  const isCa = String(lang || "").toLowerCase() === "ca";
   const baseOrigin = String(origin || "https://muntru.me").replace(/\/+$/, "");
   const req = normalizeSeriesRequest(series, category);
   const activeWeek = Number.isInteger(weekNum) && weekNum >= 1 && weekNum <= 13
@@ -611,7 +613,7 @@ export function buildBopLapsPayload({
     const countRef = catLaps.length || parsedLaps.length;
     otherContextNote = isEn
       ? `\nNote: #laps currently has ${countRef} recorded laps on other circuits/dates (${sampleTracks.join(", ") || "various tracks"}), none matching ${tracks.join(" / ")} in this active week window.`
-      : `\nNota: #laps tiene ${countRef} vueltas registradas en otros circuitos o fechas (${sampleTracks.join(", ") || "varios circuitos"}), ninguna coincidente con ${tracks.join(" / ")} en la ventana activa.`;
+      : (isCa ? `\nNota: #laps té ${countRef} voltes registrades en altres circuits o dates (${sampleTracks.join(", ") || "diversos circuits"}), cap coincident amb ${tracks.join(" / ")} a la finestra activa.` : `\nNota: #laps tiene ${countRef} vueltas registradas en otros circuitos o fechas (${sampleTracks.join(", ") || "varios circuitos"}), ninguna coincidente con ${tracks.join(" / ")} en la ventana activa.`);
   }
 
   const weekCode = `W${String(activeWeek).padStart(2, "0")}`;
@@ -659,7 +661,7 @@ export function buildBopLapsPayload({
 
   const content = isEn
     ? `BoP 2027 S1 ${weekCode} · ${req.seriesLabel} (${totalRecorded} records)`
-    : `BoP 2027 S1 ${weekCode} · ${req.seriesLabel} (${totalRecorded} registros)`;
+    : (isCa ? `BoP 2027 S1 ${weekCode} · ${req.seriesLabel} (${totalRecorded} registres)` : `BoP 2027 S1 ${weekCode} · ${req.seriesLabel} (${totalRecorded} registros)`);
 
   const hash = fnv1a(JSON.stringify({ weekCode, series: req.seriesKey, tracks, lines: tables.map((t) => t.rows.map((r) => r.line)) }));
   const recordsSnapshot = {};
@@ -1134,8 +1136,7 @@ export function handleBopLapsInteraction(interaction, { weeklyData, cachedLaps =
   const explicitPublic = Boolean(privOpt && (privOpt.value === false || privOpt.value === "public" || privOpt.value === "false"));
   const explicitPrivate = Boolean(privOpt && (privOpt.value === true || privOpt.value === "private" || privOpt.value === "true"));
   const isPrivate = explicitPrivate || (!explicitPublic && inGeneral);
-  const locale = String(interaction.locale || interaction.guild_locale || "es").toLowerCase();
-  const lang = locale.startsWith("en") ? "en" : "es";
+  const lang = resolveInteractionLang(interaction);
 
   const built = buildBopLapsPayload({
     weeklyData,
