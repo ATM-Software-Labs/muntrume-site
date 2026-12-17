@@ -74,7 +74,7 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "56";
+export const CODE_REV = "57";
 
 export class GatewayBot extends DurableObject {
   constructor(ctx, env) {
@@ -144,6 +144,7 @@ export class GatewayBot extends DurableObject {
   }
   /** Called by the Worker with its current vars: deploys reach this long-lived object this way (a plain deploy does not restart it). */
   async configure(conf) {
+    if (!this.awake && (await this.ctx.storage.getAlarm())) { await this.ctx.storage.deleteAlarm(); log({ msg: "gateway_sleep_alarm_cleared" }); } // leftover alarm from the old nightly window
     if (conf?.codeRev && conf.codeRev !== CODE_REV) {
       log({ msg: "gateway_code_outdated", have: CODE_REV, want: conf.codeRev });
       await this.ctx.storage.delete(["session", "seq", "resumeUrl"]);
