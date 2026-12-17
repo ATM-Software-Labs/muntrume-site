@@ -445,6 +445,15 @@ export default {
         d1Reads: 0,
       });
     }
+    if (url.pathname === "/tasks/run") {
+      if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
+      if (!isAuthorizedAdmin(request, env)) return json({ ok: false, error: "unauthorized" }, 401);
+      if (!env.GATEWAY) return json({ ok: false, error: "gateway_disabled" }, 503);
+      const stub = await configureGateway(env);
+      const run = await stub.runScheduledTasks();
+      await stub.scheduleTasks();
+      return json({ ok: true, run, tasks: await stub.tasksStatus() });
+    }
     if (url.pathname === "/wake") {
       if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
       if (!isAuthorizedAdmin(request, env)) return json({ ok: false, error: "unauthorized" }, 401);

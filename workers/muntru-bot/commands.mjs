@@ -325,6 +325,12 @@ export function buildLangGuidePayload(lang = "es", { origin = "https://muntru.me
   return { content, flags: 68, allowed_mentions: { parse: [] } }; // 64 (ephemeral) | 4 (SUPPRESS_EMBEDS)
 }
 
+export function tasksText(ts) {
+  if (!ts) return "";
+  const nx = ts.nextTask ? ts.nextTask.label + " · " + ts.nextTask.at : "—";
+  return "Próxima alarma: " + (ts.nextAlarm || "sin programar") + " · próxima tarea: " + nx + (ts.due && ts.due.length ? " · pendientes ahora: " + ts.due.join(", ") : "");
+}
+
 export function powerText(p) {
   if (!p) return "";
   return p.power === "active"
@@ -637,7 +643,8 @@ export function handleAutosortInteraction(interaction, { stub, env }) {
         if (sub === "sleep" || sub === "off") await stub.goToSleep("autosort_" + sub);
         const s = await stub.autosort(patch || undefined);
         const p = typeof stub.powerStatus === "function" ? await stub.powerStatus() : null;
-        await followup(interaction, env, { content: modeText(s) + (p ? "\n" + powerText(p) : "") });
+        const ts = typeof stub.tasksStatus === "function" ? await stub.tasksStatus().catch(() => null) : null;
+        await followup(interaction, env, { content: modeText(s) + (p ? "\n" + powerText(p) : "") + (ts ? "\n" + tasksText(ts) : "") });
       },
     };
   }

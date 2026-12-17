@@ -1,0 +1,78 @@
+/**
+ * One-shot scheduling of the bot's periodic tasks (pure helpers, unit-tested).
+ * The Gateway DO alarm is set to the NEXT real task time; no polling loop.
+ */
+const TZ = "Europe/Madrid";
+const HOUR = 3600_000;
+
+export function madridParts(ms) {
+  const p = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(ms));
+  const g = (t) => Number(p.find((x) => x.type === t)?.value);
+  return { y: g("year"), m: g("month"), d: g("day"), h: g("hour") % 24, min: g("minute") };
+}
+export const madridDateKey = (ms) => { const p = madridParts(ms); return p.y + "-" + String(p.m).padStart(2, "0") + "-" + String(p.d).padStart(2, "0"); };
+
+/** UTC ms of today's (Madrid) HH:00. */
+export function madridHourToday(nowMs, hour) {
+  const p = madridParts(nowMs);
+  // find UTC ms for Madrid local hour: guess from offset
+  const guess = Date.UTC(p.y, p.m - 1, p.d, hour, 0) ;
+  const q = madridParts(guess);
+  const diffH = hour - q.h;
+  return guess + diffH * HOUR;
+}
+/** Next occurrence (strictly after now) of Madrid HH:00. */
+export function nextMadridHour(nowMs, hour) {
+  const today = madridHourToday(nowMs, hour);
+  return today > nowMs ? today : madridHourToday(nowMs + 24 * HOUR, hour) > nowMs + 23 * HOUR ? madridHourToday(nowMs + 24 * HOUR, hour) : today + 24 * HOUR;
+}
+
+export const TASK_DEFS = {
+  newsletter: { label: "Boletín diario (10:00)", hour: 10 },
+  ownerDigest: { label: "Resumen diario del dueño (21:00)", hour: 21 },
+  dailyDigest: { label: "Parte diario (21:00)", hour: 21 },
+  radar: { label: "Radar (cada 6 h)", intervalMs: 6 * HOUR },
+  serverHealth: { label: "Salud del servidor (cada 24 h)", intervalMs: 24 * HOUR },
+  bopLaps: { label: "Tabla BoP/vueltas (cada 24 h)", intervalMs: 24 * HOUR },
+  weeklyBriefing: { label: "Briefing semanal (revisión diaria 09:00)", hour: 9 },
+  setupsUpdates: { label: "Novedades de setups (revisión diaria 09:00)", hour: 9 },
+  reminders: { label: "Recordatorios" },
+};
+
+/**
+ * state: { newsletterDoneDay, ownerDoneDay, dailyDoneDay, radarLast, healthLast, bopLast, nextReminderMs }
+ * returns { due: [names], next: { name, at } | null, schedule: [{name, at}] }
+ */
+export function planTasks(nowMs, state = {}, env = {}) {
+  const today = madridDateKey(nowMs);
+  const due = [];
+  const sched = [];
+  const daily = (name, hour, doneDay, enabled = true) => {
+    if (!enabled) return;
+    const at = madridHourToday(nowMs, hour);
+    if (nowMs >= at && doneDay !== today) { due.push(name); sched.push({ name, at: nowMs }); }
+    else sched.push({ name, at: nextMadridHour(nowMs, hour) });
+  };
+  daily("newsletter", 10, state.newsletterDoneDay, env.NEWSLETTER_TRIGGER_ENABLED !== "0");
+  daily("ownerDigest", 21, state.ownerDoneDay, env.OWNER_DIGEST_ENABLED !== "0");
+  daily("dailyDigest", 21, state.dailyDoneDay, env.DAILY_DIGEST_ENABLED === "1");
+  const interval = (name, last, ms) => {
+    const at = last ? Number(last) + ms : 0;
+    if (!last || nowMs >= at) { due.push(name); sched.push({ name, at: nowMs }); }
+    else sched.push({ name, at });
+  };
+  interval("radar", state.radarLast, 6 * HOUR);
+  interval("serverHealth", state.healthLast, 24 * HOUR);
+  interval("bopLaps", state.bopLast, 24 * HOUR);
+  for (const name of ["weeklyBriefing", "setupsUpdates"]) {
+    const at = madridHourToday(nowMs, 9);
+    if (nowMs >= at && state[name + "Day"] !== today) { due.push(name); sched.push({ name, at: nowMs }); }
+    else sched.push({ name, at: nextMadridHour(nowMs, 9) });
+  }
+  if (state.nextReminderMs) {
+    if (nowMs >= state.nextReminderMs) due.push("reminders");
+    sched.push({ name: "reminders", at: Math.max(state.nextReminderMs, nowMs) });
+  }
+  const future = sched.filter((s) => s.at > nowMs).sort((a, b) => a.at - b.at);
+  return { due, next: future[0] || null, schedule: sched };
+}

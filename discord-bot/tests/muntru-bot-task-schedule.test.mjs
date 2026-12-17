@@ -1,0 +1,103 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { register } from "node:module";
+import { planTasks, madridHourToday, nextMadridHour, madridDateKey } from "../../workers/muntru-bot/task-schedule.mjs";
+
+register("data:text/javascript," + encodeURIComponent(`
+  export async function resolve(specifier, context, next) {
+    if (specifier === "cloudflare:workers") return { url: "data:text/javascript,export class DurableObject { constructor(ctx, env) { this.ctx = ctx; this.env = env; } }", shortCircuit: true };
+    if (specifier.startsWith("virtual:")) return { url: "data:text/javascript,export default {};", shortCircuit: true };
+    return next(specifier, context);
+  }`), import.meta.url);
+import { build } from "esbuild";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { pathToFileURL, fileURLToPath } from "node:url";
+const here = path.dirname(fileURLToPath(import.meta.url));
+const outFile = path.join(mkdtempSync(path.join(tmpdir(), "muntru-tasks-")), "gateway.mjs");
+await build({
+  entryPoints: [path.join(here, "../../workers/muntru-bot/gateway.mjs")], outfile: outFile, bundle: true, format: "esm", platform: "neutral", logLevel: "silent",
+  external: ["cloudflare:*", "node:*"],
+  plugins: [{ name: "stubs", setup(b) {
+    b.onResolve({ filter: /^virtual:/ }, (a) => ({ path: a.path, namespace: "virt" }));
+    b.onLoad({ filter: /.*/, namespace: "virt" }, () => ({ contents: "export default {};", loader: "js" }));
+    b.onResolve({ filter: /\/node-io\.mjs$/ }, () => ({ path: path.join(here, "../../workers/muntru-bot/node-io.worker.mjs") }));
+  } }],
+});
+const { GatewayBot } = await import(pathToFileURL(outFile).href);
+
+// 2026-12-17 10:17 Madrid = 09:17 UTC
+const NOW = Date.parse("2026-12-17T09:17:00Z");
+
+test("madrid hour helpers (winter, UTC+1)", () => {
+  assert.equal(new Date(madridHourToday(NOW, 10)).toISOString(), "2026-12-17T09:00:00.000Z");
+  assert.equal(new Date(nextMadridHour(NOW, 21)).toISOString(), "2026-12-17T20:00:00.000Z");
+  assert.equal(new Date(nextMadridHour(NOW, 9)).toISOString(), "2026-12-18T08:00:00.000Z");
+  assert.equal(madridDateKey(NOW), "2026-12-17");
+});
+
+test("plan: overdue tasks are due, next alarm is the next real task (21:00 Madrid)", () => {
+  const p = planTasks(NOW, { newsletterDoneDay: null, radarLast: 0, healthLast: 0, bopLast: 0 }, { DAILY_DIGEST_ENABLED: "1" });
+  assert.deepEqual(p.due.sort(), ["bopLaps", "newsletter", "radar", "serverHealth", "setupsUpdates", "weeklyBriefing"].sort());
+  assert.equal(p.next.name, "ownerDigest");
+  assert.equal(new Date(p.next.at).toISOString(), "2026-12-17T20:00:00.000Z");
+});
+
+test("plan: nothing due -> next is the earliest future task; done tasks are not due again (no duplicates)", () => {
+  const p = planTasks(NOW, { newsletterDoneDay: "2026-12-17", radarLast: NOW - 3600_000, healthLast: NOW - 3600_000, bopLast: NOW - 3600_000, weeklyBriefingDay: "2026-12-17", setupsUpdatesDay: "2026-12-17" }, {});
+  assert.deepEqual(p.due, []);
+  assert.equal(p.next.name, "radar");
+  assert.equal(p.next.at, NOW - 3600_000 + 6 * 3600_000);
+});
+
+function makeDO(seed = {}) {
+  const st = new Map(Object.entries(seed)); let alarm = null; const writes = [];
+  const storage = {
+    get: async (k) => (Array.isArray(k) ? new Map(k.filter((x) => st.has(x)).map((x) => [x, st.get(x)])) : st.get(k)),
+    put: async (k, v) => { if (typeof k === "object") { for (const [a, b] of Object.entries(k)) { st.set(a, b); writes.push(a); } } else { st.set(k, v); writes.push(k); } },
+    delete: async (k) => { for (const x of [].concat(k)) st.delete(x); },
+    getAlarm: async () => alarm, setAlarm: async (t) => { alarm = t; }, deleteAlarm: async () => { alarm = null; },
+  };
+  const bot = new GatewayBot({ storage, abort() {}, waitUntil() {}, blockConcurrencyWhile: (f) => f() }, { DISCORD_APPLICATION_ID: "1", GATEWAY_ENABLED: "1" });
+  return { bot, st, writes, alarm: () => alarm };
+}
+
+test("asleep DO: alarm runs due tasks over REST without opening the WebSocket, then sets ONE future alarm", async () => {
+  const d = makeDO();
+  const calls = [];
+  d.bot.runRadar = async () => { calls.push("radar"); d.st.set("radar_last_run_ms", Date.now()); return { ok: true }; };
+  d.bot.runServerHealth = async () => { calls.push("health"); d.st.set("server_health_last_run_ms", Date.now()); return { ok: true }; };
+  d.bot.syncBopLaps = async () => { calls.push("bop"); return { ok: true, skipped: true }; };
+  d.bot.sendWeeklyBriefing = async () => { calls.push("weekly"); return { ok: true, skipped: true }; };
+  d.bot.checkSetupsUpdates = async () => { calls.push("setups"); return { ok: true, skipped: true }; };
+  d.bot.connect = async () => { throw new Error("must not connect"); };
+  await d.bot.alarm();
+  assert.equal(d.bot.ws, null);
+  assert.equal(d.bot.awake, false);
+  assert.ok(calls.includes("radar") && calls.includes("weekly"));
+  assert.ok(d.alarm() > Date.now() + 60_000, "next alarm is in the future, not a short loop");
+  const n = calls.length;
+  // second alarm right away: nothing is due any more -> no repeats
+  await d.bot.alarm();
+  assert.equal(calls.length, n, "no duplicate runs");
+  assert.ok(d.alarm() > Date.now() + 60_000);
+});
+
+test("configure while asleep schedules the catch-up alarm instead of deleting it; status reports tasks", async () => {
+  const d = makeDO();
+  await d.bot.configure({ codeRev: "58", rev: "x", vars: {} });
+  assert.ok(d.alarm() !== null);
+  assert.ok(d.alarm() <= Date.now() + 10_000, "overdue tasks are caught up shortly after deploy");
+  const s = await d.bot.status();
+  assert.equal(s.power, "sleeping");
+  assert.ok(s.tasks && "nextAlarm" in s.tasks);
+});
+
+test("going to sleep keeps a one-shot task alarm", async () => {
+  const d = makeDO({ radar_last_run_ms: Date.now(), server_health_last_run_ms: Date.now(), newsletter_trigger_v1: { day: new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date()), ok: true }, sched_marks_v1: { weeklyBriefingDay: "x", setupsUpdatesDay: "x" } });
+  d.bot.awake = true;
+  await d.bot.goToSleep("idle");
+  assert.equal(d.bot.awake, false);
+  assert.ok(d.alarm() === null || d.alarm() > Date.now());
+});

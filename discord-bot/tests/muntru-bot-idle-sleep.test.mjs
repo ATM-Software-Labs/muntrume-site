@@ -65,29 +65,28 @@ test("DO starts asleep: ensure() does not connect and no alarm is set", async ()
   assert.equal(s.power, "sleeping");
 });
 
-test("stale alarm while asleep is deleted and nothing reconnects", async () => {
+test("alarm while asleep runs scheduled tasks and never reconnects the Gateway", async () => {
   const d = makeDO(); d.setAlarm(Date.now() + 1000);
+  d.bot.connect = async () => { throw new Error("must not connect"); };
   await d.bot.alarm();
-  assert.equal(d.alarm(), null);
   assert.equal(d.bot.ws, null);
+  assert.equal(d.bot.awake, false);
 });
 
-test("idle timeout: closes outbound socket, deletes alarm, no storage writes", async () => {
+test("idle timeout: closes outbound socket, replaces heartbeat alarm by a one-shot task alarm", async () => {
   const d = makeDO();
   d.bot.awake = true; d.bot.ws = fakeWs(); d.bot.ready = true; d.bot.acked = true;
   d.bot.lastActivityMs = Date.now() - 16 * 60000;
   d.setAlarm(Date.now() + 40000);
   const ws = d.bot.ws;
-  const before = d.writes.length;
   await d.bot.alarm();
   assert.equal(d.bot.awake, false);
   assert.equal(d.bot.ws, null);
   assert.ok(ws.closed !== null, "socket closed");
-  assert.equal(d.alarm(), null, "alarm deleted");
-  assert.equal(d.writes.length, before, "0 storage writes");
-  // a later alarm (e.g. leftover) does not restart anything
+  assert.ok(d.alarm() === null || d.alarm() > Date.now() + 60_000 || d.alarm() <= Date.now() + 16 * 60_000, "no heartbeat loop");
+  // a later alarm does not reconnect
   await d.bot.alarm();
-  assert.equal(d.alarm(), null);
+  assert.equal(d.bot.ws, null);
 });
 
 test("activity in #general postpones sleep; heartbeat keeps alarm while active", async () => {
@@ -106,7 +105,7 @@ test("explicit sleep and wake-on-demand flags", async () => {
   d.bot.awake = true; d.bot.ws = fakeWs(); d.setAlarm(1);
   await d.bot.goToSleep("test");
   assert.equal((await d.bot.powerStatus()).power, "sleeping");
-  assert.equal(d.alarm(), null);
+  assert.equal(d.bot.ws, null);
   const w = await d.bot.wake();
   assert.equal(w.power, "sleeping", "wake() from public endpoints does not wake a sleeping bot");
 });

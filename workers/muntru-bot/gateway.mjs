@@ -34,6 +34,8 @@ import { syncBopLapsTable, handleBopLapsInteraction, handleBopLapsAutocomplete }
 import { runFullGeneralMaintenance } from "./general-cleanup-and-archive.mjs";
 import { getActiveWindowStatus } from "./schedule-window.mjs";
 import { idleMs, isActivityMessage, shouldSleep, sleepsInMs } from "./idle-sleep.mjs";
+import { planTasks, madridHourToday, TASK_DEFS } from "./task-schedule.mjs";
+import { maybeTriggerNewsletter as triggerNewsletter } from "./newsletter-trigger.mjs";
 import {
   pickTeammateReaction,
   canReactInChannel,
@@ -74,7 +76,7 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "57";
+export const CODE_REV = "58";
 
 export class GatewayBot extends DurableObject {
   constructor(ctx, env) {
@@ -126,6 +128,7 @@ export class GatewayBot extends DurableObject {
       idleMinutes: idleMs(this.env) / 60000,
       sleepReason: this.awake ? null : this.sleepReason,
       alarmAt: await this.ctx.storage.getAlarm(),
+      tasks: await this.tasksStatus(),
       lastReady: s.get("lastReady") || null,
       lastAck: this.lastAck || s.get("lastAck") || null,
       lastCloseCode: this.lastCloseCode,
@@ -144,7 +147,7 @@ export class GatewayBot extends DurableObject {
   }
   /** Called by the Worker with its current vars: deploys reach this long-lived object this way (a plain deploy does not restart it). */
   async configure(conf) {
-    if (!this.awake && (await this.ctx.storage.getAlarm())) { await this.ctx.storage.deleteAlarm(); log({ msg: "gateway_sleep_alarm_cleared" }); } // leftover alarm from the old nightly window
+    if (!this.awake) await this.scheduleTasks({ catchUp: true }); // one-shot alarm for the next scheduled task (runs overdue ones first)
     if (conf?.codeRev && conf.codeRev !== CODE_REV) {
       log({ msg: "gateway_code_outdated", have: CODE_REV, want: conf.codeRev });
       await this.ctx.storage.delete(["session", "seq", "resumeUrl"]);
@@ -304,11 +307,12 @@ export class GatewayBot extends DurableObject {
     };
   }
   /** Daily owner digest (21:00 Madrid) or admin manual trigger. DMs only OWNER_USER_ID. */
-  async runOwnerDigestNow({ mode = "scheduled" } = {}) {
+  async runOwnerDigestNow({ mode = "scheduled", atMs = null } = {}) {
     const env = await this.mergedEnv();
     return runOwnerDigest({
       env, store: this.getTeamStore(), api: (m, r, b) => this.api(m, r, b),
       counters: this.getOwnerCounters(), snapshots: () => this.ownerDigestSnapshots(), mode, log,
+      ...(atMs ? { now: () => atMs } : {}),
     });
   }
   getPromoCampaign() {
@@ -1102,6 +1106,88 @@ export class GatewayBot extends DurableObject {
     log({ msg: "boot_verify_done", ...summary });
     return summary;
   }
+
+  // ---------- scheduled tasks (one-shot alarms, REST only, no WebSocket) ----------
+  async taskState() {
+    const st = async (k) => { try { return await this.ctx.storage.get(k); } catch { return null; } };
+    const nl = await st("newsletter_trigger_v1");
+    const od = await st("owner_digest_last_v1");
+    const bop = await st("bop_laps_table_message");
+    const marks = (await st("sched_marks_v1")) || {};
+    const asst = await st("assistant_state_json");
+    let nextReminderMs = null;
+    for (const r of (asst && Array.isArray(asst.reminders) ? asst.reminders : [])) {
+      if (r && !r.sent && Number.isFinite(Number(r.atMs))) { const due = Number(r.atMs) - (Number(r.leadMin) || 0) * 60000; if (nextReminderMs == null || due < nextReminderMs) nextReminderMs = due; }
+    }
+    return {
+      newsletterDoneDay: nl && (nl.ok || (nl.attempts || 0) >= 3) ? nl.day : null,
+      ownerDoneDay: od && od.scheduledDate ? od.scheduledDate : null,
+      dailyDoneDay: marks.dailyDigestDay || null,
+      radarLast: Number((await st("radar_last_run_ms")) || 0),
+      healthLast: Number((await st("server_health_last_run_ms")) || 0),
+      bopLast: Math.max(Number((bop && bop.lastPublishedMs) || 0), Number(marks.bopLastMs || 0)),
+      weeklyBriefingDay: marks.weeklyBriefingDay || null,
+      setupsUpdatesDay: marks.setupsUpdatesDay || null,
+      nextReminderMs,
+    };
+  }
+  async planNow() {
+    const env = await this.mergedEnv();
+    return planTasks(Date.now(), await this.taskState(), env);
+  }
+  /** Sets ONE alarm at the next task time (or a few seconds ahead if something is overdue). Never a short polling loop. */
+  async scheduleTasks({ catchUp = false } = {}) {
+    const plan = await this.planNow();
+    const now = Date.now();
+    let at;
+    if (plan.due.length && catchUp) at = now + 5000;
+    else if (plan.next) at = plan.next.at;
+    else at = now + 6 * 3600_000;
+    if (plan.due.length && !catchUp) at = Math.min(at, now + 15 * 60_000);
+    if (this.awake) return plan; // heartbeat alarm owns the timer while awake
+    const cur = await this.ctx.storage.getAlarm();
+    if (!cur || Math.abs(cur - at) > 30_000) await this.ctx.storage.setAlarm(at);
+    return plan;
+  }
+  async tasksStatus() {
+    const plan = await this.planNow();
+    const alarm = await this.ctx.storage.getAlarm();
+    const fmt = (ms) => ms ? new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(ms)) + " (Madrid)" : null;
+    const last = (await this.ctx.storage.get("sched_last_run_v1")) || null;
+    return {
+      nextAlarmAt: alarm, nextAlarm: fmt(alarm),
+      nextTask: plan.next ? { name: plan.next.name, label: TASK_DEFS[plan.next.name]?.label || plan.next.name, at: fmt(plan.next.at) } : null,
+      due: plan.due,
+      schedule: plan.schedule.map((s) => ({ name: s.name, at: fmt(s.at) })),
+      lastRun: last,
+    };
+  }
+  /** Runs the due tasks through the Discord REST API. Does not open the Gateway WebSocket. Each task keeps its own dedupe. */
+  async runScheduledTasks({ force = false } = {}) {
+    const env = await this.mergedEnv();
+    const plan = await this.planNow();
+    const due = force ? Object.keys(TASK_DEFS) : plan.due;
+    const now = Date.now();
+    const results = {};
+    const marks = (await this.ctx.storage.get("sched_marks_v1")) || {};
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date(now));
+    const run = async (name, fn) => { if (!due.includes(name)) return; try { const r = await fn(); results[name] = r && typeof r === "object" ? { action: r.action || (r.skipped ? "skipped" : "ok"), skipped: !!r.skipped, reason: r.reason, ok: r.ok } : r; } catch (e) { results[name] = { error: String(e && e.message).slice(0, 100) }; } };
+    await run("newsletter", () => triggerNewsletter({ env: { ...this.env, ...env }, store: this.getTeamStore(), now: () => (now >= madridHourToday(now, 10) ? madridHourToday(now, 10) + 60_000 : now), log }));
+    await run("ownerDigest", () => this.runOwnerDigestNow({ mode: "scheduled", atMs: now >= madridHourToday(now, 21) ? madridHourToday(now, 21) + 60_000 : now }));
+    await run("dailyDigest", async () => { const d = await this.getDigest(); const r = typeof d.maybeSendDaily === "function" ? await d.maybeSendDaily() : null; marks.dailyDigestDay = today; return r; });
+    await run("radar", () => this.runRadar({ dryRun: false }));
+    await run("serverHealth", () => this.runServerHealth({ dryRun: false }));
+    await run("bopLaps", async () => { const r = await this.syncBopLaps({ dryRun: false }); marks.bopLastMs = now; return r; });
+    await run("weeklyBriefing", async () => { const r = await this.sendWeeklyBriefing({ dryRun: false }); marks.weeklyBriefingDay = today; return r; });
+    await run("setupsUpdates", async () => { const r = await this.checkSetupsUpdates({ dryRun: false }); marks.setupsUpdatesDay = today; return r; });
+    await run("reminders", async () => { const a = await this.getAssistant(); return { sent: await a.runDueReminders((m, r, b) => this.api(m, r, b)) }; });
+    await this.ctx.storage.put("sched_marks_v1", marks);
+    const summary = { at: new Date(now).toISOString(), ran: Object.keys(results), results, wsOpened: false };
+    await this.ctx.storage.put("sched_last_run_v1", summary);
+    log({ msg: "scheduled_tasks", ran: summary.ran });
+    return summary;
+  }
+
   /** On-demand wake: opens a temporary Gateway session that sleeps again after IDLE minutes without activity in #general. */
   async wakeTemporary(reason = "manual") {
     this.awake = true; this.sleepReason = null; this.lastActivityMs = Date.now();
@@ -1117,6 +1203,7 @@ export class GatewayBot extends DurableObject {
     const ws = this.ws; this.ws = null; this.ready = false;
     try { ws && ws.close(1000); } catch {}
     try { await this.ctx.storage.deleteAlarm(); } catch {}
+    await this.scheduleTasks().catch(() => {});
     log({ msg: "gateway_sleep", reason });
     return { ok: true, power: "sleeping" };
   }
@@ -1584,10 +1671,11 @@ export class GatewayBot extends DurableObject {
   async alarm() {
     if (this.env.GATEWAY_ENABLED === "0") { try { this.ws && this.ws.close(1000); } catch {} return; }
     const nowMs = Date.now();
-    if (!this.awake) { // asleep: never keep a loop alive
+    if (!this.awake) { // asleep: this alarm is a scheduled-task alarm. Run due tasks over REST, schedule the next one, hibernate.
       try { this.ws && this.ws.close(1000); } catch {}
       this.ws = null; this.ready = false;
-      await this.ctx.storage.deleteAlarm();
+      await this.runScheduledTasks().catch((e) => log({ msg: "scheduled_tasks_err", error: String(e && e.message).slice(0, 120) }));
+      await this.scheduleTasks();
       return;
     }
     if (shouldSleep({ awake: this.awake, lastActivityMs: this.lastActivityMs, nowMs, idle: idleMs(this.env) })) { await this.goToSleep("idle"); return; }
