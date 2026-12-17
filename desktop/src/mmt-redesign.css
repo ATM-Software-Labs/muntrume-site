@@ -634,3 +634,14 @@ html.mmt-redesign:not(.overlay-mode) #viewOverlays > div.grid > aside:first-chil
   html.mmt-redesign:not(.overlay-mode) #appNav .mmt-chip { padding: 5px 8px !important; }
 }
 
+
+/* Solo preview: the selected overlay stays visible even while still empty (e.g. Relative / Fuel
+   before their first demo frame), otherwise it is display:none, never gets painted and the
+   preview stays blank. */
+html.mmt-redesign:not(.overlay-mode) #overlayStage.mmt-solo > .is-solo:empty,
+html.mmt-redesign:not(.overlay-mode) #overlayStage.mmt-solo > .is-solo:has(> div:empty:only-child) {
+  display: block !important;
+}
+html.mmt-redesign:not(.overlay-mode) #overlayStage.mmt-solo > #widgetCluster.is-solo:has(> div:empty:only-child) {
+  display: flex !important;
+}

@@ -72,11 +72,12 @@ import { LIGHT_VISUAL_MS, isLightPerf } from "./light-perf";
 import {
   bakeWidgetPosition,
   centerSolo,
+  setStudioSolo,
   resetWidgetInlinePosition,
   setWidgetRealPosition,
   stageScaleOf,
 } from "./mmt-redesign";
-import { markStageMountReady, mountOnlyEnabledWidgets, publishDisabledWidgets, readDisabledWidgets } from "./overlay-demand";
+import { markStageMountReady, mountOnlyEnabledWidgets, publishDisabledWidgets, readDisabledWidgets, setStagePreviewWidget } from "./overlay-demand";
 import { readUserSpeedUnit, resolveDisplayUnit, writeUserSpeedUnit } from "./irsdk/pit-speed";
 import { computeTrailBrakingScore } from "./telemetry/comparator";
 import { computeAutoPlacement } from "./overlay-auto-place";
@@ -2199,7 +2200,9 @@ function applyHudCustomAppearance(): void {
   document.querySelectorAll<HTMLElement>(".mmt-float-widget, .mmt-hud-widget").forEach((el) => {
     const key = el.dataset.widget || "";
     if (key) {
-      el.hidden = disabled.has(key);
+      // The studio preview of a disabled widget stays visible on the stage (preview only).
+      const previewOnly = el.dataset.mmtPreview === "1" && el.parentElement?.id === "overlayStage";
+      el.hidden = disabled.has(key) && !previewOnly;
     }
     el.style.opacity = String(vars.opacity);
     if (el.classList.contains("mmt-float-widget")) {
@@ -2350,6 +2353,155 @@ function wireLayersControlPanel(): void {
   }
 }
 
+/**
+ * Studio solo preview auto-fit: when a single overlay is shown centered on the 1920x1080 stage,
+ * zoom the stage so that overlay fills the preview canvas (instead of looking tiny inside the
+ * whole virtual screen). The solo widget is centered on the stage, and the stage scales around
+ * its centre, so it stays centered. Never below the full-stage fit, never above 3x (crispness),
+ * and never so large that the widget gets clipped (small margin kept).
+ */
+/**
+ * The initial solo centering can run before the preview is laid out / scaled, leaving a stale
+ * viewer offset that becomes obvious once the preview is zoomed in. Re-center the solo widget
+ * (viewer-only offset) after fitting, unless the user dragged it in the preview.
+ */
+let soloPreviewDragged = false;
+let soloPreviewLast: HTMLElement | null = null;
+let soloPreviewRecentering = false;
+function recenterSoloPreview(stageEl: HTMLElement): void {
+  if (soloPreviewRecentering) return;
+  if (document.documentElement.classList.contains("overlay-mode")) return;
+  const solo = stageEl.classList.contains("mmt-solo") ? stageEl.querySelector<HTMLElement>(":scope > .is-solo") : null;
+  if (solo !== soloPreviewLast) {
+    soloPreviewLast = solo;
+    soloPreviewDragged = false;
+  }
+  if (!solo || soloPreviewDragged) return;
+  soloPreviewRecentering = true;
+  try {
+    centerSolo(true);
+  } finally {
+    soloPreviewRecentering = false;
+  }
+}
+
+/**
+ * Studio preview for modules that are not shown as a solo widget by default:
+ * - widgets the driver turned off are parked (detached) -> mount them for the preview only;
+ * - "delta" has no stage widget (the Delta Bar lives in the floating HUD) -> mirror it on the stage.
+ * Preview-only: the enabled/disabled state of the HUD is never changed here.
+ */
+let studioPreviewDeltaTimer = 0;
+let currentStudioMod = "standings";
+
+function ensureDeltaStagePreview(): HTMLElement | null {
+  const stage = document.getElementById("overlayStage");
+  if (!stage) return null;
+  let el = document.getElementById("mmtStageDeltaPreview");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "mmtStageDeltaPreview";
+    el.dataset.widget = "delta";
+    el.className = "mmt-hud-widget absolute left-3 top-3";
+    const canvas = document.createElement("canvas");
+    canvas.id = "mmtStageDeltaCanvas";
+    canvas.width = 260;
+    canvas.height = 26;
+    canvas.style.cssText = "width:260px;height:26px;display:block;border-radius:3px;";
+    el.appendChild(canvas);
+    stage.appendChild(el);
+  }
+  const canvas = el.querySelector("canvas");
+  if (canvas) {
+    const frame = IrsdkClient.getInstance().getLatestState()?.frame as
+      | { lapDeltaToSessionBestLap?: number; lapDeltaToSessionBestLapOk?: boolean }
+      | undefined;
+    const live = isLiveFromSDK && typeof frame?.lapDeltaToSessionBestLap === "number";
+    const delta = live ? (frame?.lapDeltaToSessionBestLap as number) : Math.sin(demoTick * 0.5) * 0.42;
+    try {
+      renderLiveDeltaCanvas(canvas, delta, live ? Boolean(frame?.lapDeltaToSessionBestLapOk) : true);
+    } catch {
+      // preview only
+    }
+  }
+  return el;
+}
+
+function syncStudioPreviewModule(mod: string | null): void {
+  if (document.documentElement.classList.contains("overlay-mode")) return;
+  const stage = document.getElementById("overlayStage");
+  if (!stage || !mod) return;
+  window.clearInterval(studioPreviewDeltaTimer);
+  studioPreviewDeltaTimer = 0;
+  if (mod === "delta") {
+    setStagePreviewWidget(null);
+    ensureDeltaStagePreview();
+    studioPreviewDeltaTimer = window.setInterval(() => {
+      if (stage.querySelector(":scope > #mmtStageDeltaPreview.is-solo")) ensureDeltaStagePreview();
+    }, 500);
+  } else {
+    setStagePreviewWidget(mod === "inputs" ? "cluster" : mod);
+  }
+  const target =
+    mod === "delta"
+      ? document.getElementById("mmtStageDeltaPreview")
+      : stage.querySelector<HTMLElement>(':scope > [data-widget="' + CSS.escape(mod) + '"]') ||
+        (mod === "inputs" ? document.getElementById("widgetCluster") : null);
+  if (!target) return;
+  const key = target.dataset.widget || mod;
+  const stage2 = document.getElementById("overlayStage");
+  stage2?.querySelectorAll<HTMLElement>(":scope > [data-mmt-preview]").forEach((el) => {
+    if (el !== target) {
+      delete el.dataset.mmtPreview;
+      if (readDisabledWidgets().has(el.dataset.widget || "")) el.hidden = true;
+    }
+  });
+  if (readDisabledWidgets().has(key)) {
+    target.dataset.mmtPreview = "1";
+    target.hidden = false;
+  }
+  if (!target.classList.contains("is-solo")) setStudioSolo(key);
+  const inner = target.firstElementChild as HTMLElement | null;
+  if (mod !== "delta" && inner && inner.childElementCount === 0 && !(inner instanceof HTMLCanvasElement)) {
+    try {
+      renderStandbyWidgets();
+    } catch {
+      // preview only
+    }
+  }
+}
+
+function wireStudioPreviewModules(): void {
+  const list = document.getElementById("mmtCompactWidgetList");
+  if (!list || list.dataset.previewWired === "1") return;
+  list.dataset.previewWired = "1";
+  list.addEventListener("click", (ev) => {
+    const t = ev.target as HTMLElement | null;
+    if (t?.closest("[data-widget-toggle]")) {
+      window.setTimeout(() => syncStudioPreviewModule(currentStudioMod), 0);
+      return;
+    }
+    const row = t?.closest<HTMLElement>("[data-compact-mod]");
+    if (!row?.dataset.compactMod) return;
+    currentStudioMod = row.dataset.compactMod;
+    window.setTimeout(() => syncStudioPreviewModule(currentStudioMod), 0);
+  });
+}
+
+function studioSoloFitScale(stageEl: HTMLElement, w: number, h: number, fit: number): number {
+  if (document.documentElement.classList.contains("overlay-mode")) return fit;
+  if (!stageEl.classList.contains("mmt-solo")) return fit;
+  const solo = stageEl.querySelector<HTMLElement>(":scope > .is-solo");
+  if (!solo || getComputedStyle(solo).display === "none") return fit;
+  const ww = solo.offsetWidth;
+  const wh = solo.offsetHeight;
+  if (ww < 8 || wh < 8 || w < 40 || h < 40) return fit;
+  const margin = 22; // room for the dashed solo outline + breathing space
+  const want = Math.min((w - margin * 2) / ww, (h - margin * 2) / wh);
+  const cap = Math.min(3, Math.min((w - 8) / ww, (h - 8) / wh));
+  return Math.max(fit, Math.min(want, cap));
+}
+
 export function paintOverlays(): void {
   updateOverlayBrandBadge();
   applyHudCustomAppearance();
@@ -2364,13 +2516,34 @@ export function paintOverlays(): void {
       // the stage scales around its centre, so its layout box is centred on the viewport.
       const w = viewport.clientWidth || 1280;
       const h = viewport.clientHeight || Math.round(w * 0.5625);
-      const scale = Math.max(0.2, Math.min(1.5, w / 1920, h / 1080));
+      const fit = Math.max(0.2, Math.min(1.5, w / 1920, h / 1080));
+      const scale = studioSoloFitScale(stageEl, w, h, fit);
       stageEl.style.setProperty("transform-origin", "center center", "important");
       stageEl.style.left = `${Math.round((w - 1920) / 2)}px`;
       stageEl.style.top = `${Math.round((h - 1080) / 2)}px`;
       stageEl.style.transform = `scale(${scale.toFixed(4)})`;
+      stageEl.dataset.previewScale = scale.toFixed(4);
+      recenterSoloPreview(stageEl);
     };
+    stageEl.addEventListener("pointerdown", (ev) => {
+      const t = ev.target as HTMLElement | null;
+      if (t && t.closest("#overlayStage .is-solo")) soloPreviewDragged = true;
+    }, true);
     rescaleStage();
+    wireStudioPreviewModules();
+    // Solo preview: re-fit when the selected module changes (is-solo / mmt-solo classes)
+    // or when the solo widget itself changes size (rows, columns, module scale).
+    if (typeof MutationObserver !== "undefined") {
+      new MutationObserver(() => rescaleStage()).observe(stageEl, {
+        attributes: true,
+        attributeFilter: ["class"],
+        subtree: true,
+      });
+    }
+    if (typeof ResizeObserver !== "undefined") {
+      const soloSizeObserver = new ResizeObserver(() => rescaleStage());
+      stageEl.querySelectorAll<HTMLElement>(":scope > [data-widget], :scope > #widgetCluster").forEach((el) => soloSizeObserver.observe(el));
+    }
     if (typeof ResizeObserver !== "undefined") {
       new ResizeObserver(rescaleStage).observe(viewport);
     } else {
