@@ -73,10 +73,10 @@ export function buildNewsletter({ nowMs = Date.now(), data = {}, setups = null, 
   if (w.imsaTrack) sessions.push("Multiclase — " + trk(w.imsaTrack, w.imsaConfig));
   const raceLines = (Array.isArray(races) ? races : []).slice(-8).map((r) => {
     const st = [r.irDelta != null ? "iR " + (r.irDelta > 0 ? "+" : "") + r.irDelta : "", r.incidents != null ? r.incidents + "x" : ""].filter(Boolean).join(" · ");
-    return "P" + r.finishPos + "/" + r.fieldSize + " · " + oneLine(String(r.track || "").replace(/\s*-\s*grand prix$/i, " GP"), 50) + (r.car ? " · " + oneLine(r.car, 40) : "") + (st ? " · " + st : "");
+    return "P" + r.finishPos + "/" + r.fieldSize + " · " + oneLine(String(r.track || "").replace(/^autodromo nazionale\s+/i, "").replace(/\s*-\s*grand prix$/i, " GP"), 50) + (r.car ? " · " + oneLine(r.car, 40) : "") + (st ? " · " + st : "");
   });
   const setupLine = setups && Number(setups.totalRealVariantSto) > 0
-    ? Number(setups.totalRealVariantSto) + " archivos de setup en el pack" + (Number(setups.carsWithTeam2027) > 0 ? " · " + Number(setups.carsWithTeam2027) + " coches" : "") + (setups.season ? " · " + oneLine(setups.season, 30) : "")
+    ? Number(setups.totalRealVariantSto) + " archivos de setup en el pack" + (setups.season ? " · " + oneLine(setups.season, 30) : "")
     : "";
   const items = (Array.isArray(feed && feed.items) ? feed.items : []).filter((i) => i && i.title && /^https?:\/\//.test(String(i.url || "")))
     .sort((a, b) => String(b.publishedAt || "").localeCompare(String(a.publishedAt || ""))).slice(0, 3)

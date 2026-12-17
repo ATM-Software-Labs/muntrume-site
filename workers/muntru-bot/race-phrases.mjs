@@ -130,6 +130,10 @@ export function parseRaceResultMessage(msg) {
 }
 
 export function raceOutcome(r) {
+  const ir = Number(r && r.irDelta) || 0;
+  const gained = r && r.startPos != null && r.finishPos != null ? r.startPos - r.finishPos : 0;
+  if (ir > 0 && Number(r.incidents) >= 10) return "neutral"; // points gained but a messy race: no "clean race" praise
+  if (ir > 0 && (Number(r.finishPos) <= 3 || ir >= 25 || gained >= 3)) return "good";
   return classifyRaceOutcome("", r) || "neutral";
 }
 

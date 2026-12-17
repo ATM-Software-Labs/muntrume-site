@@ -44,6 +44,8 @@ test("parses the results embed and classifies the outcome", () => {
   assert.equal(raceOutcome(r), "good");
   assert.equal(raceOutcome(parseRaceResultMessage(MSGS[3])), "bad");
   assert.equal(parseRaceResultMessage(MSGS[1]), null, "test notification is not a race");
+  assert.equal(raceOutcome(parseRaceResultMessage(MSGS[4])), "neutral", "iR up but 13x: no clean-race praise");
+  assert.equal(raceOutcome({ finishPos: 9, fieldSize: 29, startPos: 17, irDelta: 49, incidents: 2 }), "good");
   assert.match(buildResultReply(r, "Frase."), /^\*\*P1\/27\*\* · Monza GP · Acura NSX GT3 EVO 22 · iR \+87 · SR \+0\.37 · 0x\nFrase\.$/);
 });
 
