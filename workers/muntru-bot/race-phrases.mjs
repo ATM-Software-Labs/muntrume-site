@@ -1,27 +1,178 @@
 /**
- * Muntru Bot · One motivational phrase per race result posted today in RACES (REST only, 0 Cloudflare D1 reads).
+ * Muntru Bot · One motivational phrase per race result posted in RACES (REST only, 0 Cloudflare D1 reads).
  *
- * The race results bot (iRacePlan "Race Admin") posts an embed per finished race in #races. The live Gateway
- * already answers while it is connected; this catch-up covers the hours the Gateway sleeps, so every race of the
- * day gets its own short phrase as a reply:
- * - Only messages from the allow-listed results bot(s), only today's (Europe/Madrid), only real result embeds.
- * - Never replies to itself or to humans, never edits or deletes anything, never posts in #general / RACE FORUM.
- * - Skips results that already have a reply from the bot (live Gateway or a previous catch-up) and ids kept in storage.
+ * The race results webhook (iRacePlan "Race Control" / "Race Admin") posts an embed per finished race in #races.
+ * The live Gateway answers while connected; this catch-up covers hours the Gateway sleeps (including late-night
+ * races from 22:00–02:00 Madrid), so every recent race gets its own short motivational reply:
+ * - Only messages from the allow-listed results bot(s), only today's / recent overnight races (Europe/Madrid).
+ * - Never replies to itself or to humans, never deletes anything, never posts in #general / RACE FORUM.
+ * - Replaces expiring Backblaze B2 / missing / SVG thumbnails on the webhook embed with a permanent raster
+ *   official series logo (JPG/PNG) and formats SR / iR / Incidents in Markdown inline code boxes.
  * - Phrases rotate ES -> EN -> CA and never repeat any of the last 8 used. Max 6 replies per run, short timeouts,
  *   stops at the first failure (no retry loop). Storage is written once, only after something was really sent.
  */
 import { classifyRaceOutcome } from "./teammate.mjs";
 import { raceNoiseReason, raceResultKey, extractDrivers, createMemberResolver, driverMention } from "./races-feed.mjs";
 import { parseGarage61, garage61Line } from "./garage61.mjs";
+import seriesLogosCatalog from "../../src/data/iracing-series-logos.json" with { type: "json" };
 
 export const RACE_PHRASES_KEY = "race_result_phrases_v1";
 export const RACES_CHANNEL_ID = "1374758830977712148";
-export const RESULT_BOT_IDS = Object.freeze(["1374759229096722495"]); // Race Admin (results notifications)
+export const RESULT_BOT_IDS = Object.freeze(["1374759229096722495"]); // Race Control / Race Admin (iRacePlan webhook)
 export const RECENT_KEEP = 8;
 export const DONE_KEEP = 120; // message ids + result keys
 export const MAX_PER_RUN = 6;
 export const API_TIMEOUT_MS = 6000;
+export const OVERNIGHT_LOOKBACK_MS = 14 * 3600_000;
 export const LANGS = ["es", "en", "ca"];
+export const FALLBACK_SERIES_LOGO = "https://muntru.me/og/default.png";
+
+const RASTER_URL_RE = /^https:\/\/.+\.(?:jpe?g|png|webp)(?:\?.*)?$/i;
+const EXPIRING_THUMB_RE = /X-Amz-Expires=|backblazeb2\.com|\.svg(?:\?|$)/i;
+const STOP_WORDS = new Set(["by", "the", "of", "in", "and", "iracing", "series", "fixed", "open", "class", "presented"]);
+
+function normSeriesTokens(s) {
+  return String(s || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .split(/\s+/)
+    .filter((t) => t && !STOP_WORDS.has(t));
+}
+
+const INDEXED_SERIES_LOGOS = (Array.isArray(seriesLogosCatalog) ? seriesLogosCatalog : [])
+  .filter((item) => item && typeof item.logo === "string" && RASTER_URL_RE.test(item.logo))
+  .map((item) => ({
+    name: String(item.name || ""),
+    slug: String(item.slug || ""),
+    logo: item.logo,
+    normName: String(item.name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(),
+    tokens: new Set([...normSeriesTokens(item.name), ...normSeriesTokens(item.slug)]),
+  }));
+
+/** Resolves an iRacing series name to a permanent raster (JPG/PNG/WebP) logo URL. Never returns SVG. */
+export function resolveSeriesLogoUrl(seriesName) {
+  const raw = String(seriesName || "").trim();
+  if (!raw) return FALLBACK_SERIES_LOGO;
+  const norm = raw.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  for (const entry of INDEXED_SERIES_LOGOS) {
+    if (entry.normName === norm || entry.slug === norm.replace(/\s+/g, "-")) return entry.logo;
+  }
+  const qTokens = normSeriesTokens(raw);
+  if (!qTokens.length) return FALLBACK_SERIES_LOGO;
+  let best = null;
+  let bestScore = 0;
+  for (const entry of INDEXED_SERIES_LOGOS) {
+    let hits = 0;
+    for (const t of qTokens) if (entry.tokens.has(t)) hits++;
+    if (!hits) continue;
+    const union = new Set([...qTokens, ...entry.tokens]).size;
+    const recall = hits / qTokens.length;
+    const jaccard = hits / union;
+    const score = recall * 0.65 + jaccard * 0.35;
+    if (score > bestScore && (hits >= 2 || recall >= 0.9)) {
+      bestScore = score;
+      best = entry;
+    }
+  }
+  return best && bestScore >= 0.45 ? best.logo : FALLBACK_SERIES_LOGO;
+}
+
+/** True when a thumbnail URL is missing, SVG, or an expiring presigned S3/Backblaze URL. */
+export function isExpiringOrInvalidThumbnail(url) {
+  const u = String(url || "").trim();
+  if (!u || !/^https:\/\//i.test(u)) return true;
+  if (EXPIRING_THUMB_RE.test(u)) return true;
+  return false;
+}
+
+/** Formats SR, iR and Incidents in a driver field value with Markdown inline code boxes (idempotent). */
+export function formatDriverStatsMarkdown(value) {
+  let out = String(value || "");
+  if (!out) return out;
+  out = out.replace(/(?<!`)\b(SR:\s*[\d.]+\s*\([+-]?[\d.]+\))(?!`)/gi, "`$1`");
+  out = out.replace(/(?<!`)\b(iR:\s*\d+\s*\([+-]?\d+\))(?!`)/gi, "`$1`");
+  out = out.replace(/(?<!`)\b(Incidents?:\s*\d+)(?!`)/gi, "`$1`");
+  out = out.replace(/(`SR:[^`]+`)\s*\|\s*(`iR:[^`]+`)/gi, "$1 · $2");
+  return out;
+}
+
+/**
+ * Pure helper: upgrades a Race Control / iRacePlan embed with a permanent raster series logo
+ * and Markdown inline code boxes for SR / iR / Incidents. Preserves all other fields intact.
+ */
+export function enhanceRaceResultEmbed(embed) {
+  if (!embed || typeof embed !== "object") return { changed: false, embed };
+  if (!/race\s*results?/i.test(String(embed.title || ""))) return { changed: false, embed };
+  const fields = Array.isArray(embed.fields) ? embed.fields : [];
+  const seriesField = fields.find((f) => f && /^series$/i.test(String(f.name || "").trim()));
+  const seriesName = seriesField ? String(seriesField.value || "").trim() : "";
+  let changed = false;
+
+  const next = {
+    ...(embed.title != null ? { title: embed.title } : {}),
+    ...(embed.description != null ? { description: embed.description } : {}),
+    ...(embed.url != null ? { url: embed.url } : {}),
+    ...(embed.timestamp != null ? { timestamp: embed.timestamp } : {}),
+    ...(embed.color != null ? { color: embed.color } : {}),
+    ...(embed.footer ? { footer: { text: embed.footer.text, ...(embed.footer.icon_url ? { icon_url: embed.footer.icon_url } : {}) } } : {}),
+    ...(embed.author ? { author: { name: embed.author.name, ...(embed.author.url ? { url: embed.author.url } : {}), ...(embed.author.icon_url ? { icon_url: embed.author.icon_url } : {}) } } : {}),
+  };
+
+  const curThumb = embed.thumbnail && embed.thumbnail.url ? String(embed.thumbnail.url) : "";
+  if (isExpiringOrInvalidThumbnail(curThumb)) {
+    const fixedLogo = resolveSeriesLogoUrl(seriesName);
+    next.thumbnail = { url: fixedLogo };
+    if (fixedLogo !== curThumb) changed = true;
+  } else {
+    next.thumbnail = { url: curThumb };
+  }
+
+  next.fields = fields.map((f) => {
+    if (!f) return f;
+    const name = String(f.name || "");
+    const val = String(f.value || "");
+    if (/^drivers?\b/i.test(name.trim())) {
+      const formatted = formatDriverStatsMarkdown(val);
+      if (formatted !== val) changed = true;
+      return { name, value: formatted, inline: Boolean(f.inline) };
+    }
+    return { name, value: val, inline: Boolean(f.inline) };
+  });
+
+  return { changed, embed: next };
+}
+
+/**
+ * Best-effort in-place PATCH of a Race Control webhook embed (permanent raster logo + inline code stats).
+ * Never throws, never duplicates messages, 0 D1 reads.
+ */
+export async function patchWebhookRaceEmbed({ msg, channelId, api, webhookCache = null, timeoutMs = API_TIMEOUT_MS, log = () => {} } = {}) {
+  if (!msg || !msg.webhook_id || !Array.isArray(msg.embeds) || !msg.embeds.length) return { ok: true, skipped: true, reason: "not_webhook" };
+  let anyChanged = false;
+  const embeds = msg.embeds.map((e) => {
+    const up = enhanceRaceResultEmbed(e);
+    if (up.changed) anyChanged = true;
+    return up.changed ? up.embed : e;
+  });
+  if (!anyChanged) return { ok: true, skipped: true, reason: "already_clean" };
+  const whId = String(msg.webhook_id);
+  let token = webhookCache && webhookCache.get(whId);
+  if (!token) {
+    const list = await bounded(() => api("GET", "/channels/" + channelId + "/webhooks"), timeoutMs);
+    if (!list || !list.ok || !Array.isArray(list.data)) return { ok: false, reason: "webhooks_unavailable" };
+    for (const w of list.data) {
+      if (w && w.id && w.token && webhookCache) webhookCache.set(String(w.id), String(w.token));
+      if (w && String(w.id) === whId && w.token) token = String(w.token);
+    }
+  }
+  if (!token) return { ok: false, reason: "webhook_token_missing" };
+  const res = await bounded(() => api("PATCH", "/webhooks/" + whId + "/" + token + "/messages/" + msg.id, { embeds }), timeoutMs);
+  if (!res || !res.ok) { log({ msg: "race_embed_patch_failed", status: res && res.status }); return { ok: false, status: res && res.status }; }
+  return { ok: true, patched: true, messageId: String(msg.id) };
+}
 
 export const RESULT_PHRASES = {
   good: {
@@ -72,25 +223,25 @@ export const RESULT_PHRASES = {
   },
   neutral: {
     es: [
-      "Carrera sumada. Cada vuelta en pista es kilometraje para la siguiente.",
-      "Resultado de trabajo: a afinar un par de curvas y a repetir.",
-      "Sin dramas y con datos nuevos. Buena base para la próxima.",
+      "Vuelta a vuelta: stint terminado, datos en el bolsillo y a pulir la siguiente.",
       "Ritmo en la zona. Un poco más de limpieza y el puesto sube.",
-      "Seguimos. La constancia de hoy es el resultado de mañana.",
+      "Buen rodaje. Cada carrera en este split afila la referencia de frenada.",
+      "Trabajo hecho. A revisar telemetría dos minutos y a por la próxima.",
+      "Constancia primero: el ritmo de carrera ya está, toca afinar detalles.",
     ],
     en: [
-      "Race banked. Every lap is mileage for the next one.",
-      "Working result: sharpen a couple of corners and go again.",
-      "No drama and fresh data. Good base for the next one.",
-      "Pace is in the window. A bit cleaner and the position climbs.",
-      "Onwards. Today's consistency is tomorrow's result.",
+      "Lap by lap: stint banked, data in hand, polish it for the next one.",
+      "Pace is right in the window. A touch cleaner and the finish climbs.",
+      "Solid seat time. Every race in this split sharpens the braking markers.",
+      "Job done. Two minutes on telemetry and onto the next session.",
+      "Consistency first: the race pace is there, now it's fine-tuning.",
     ],
     ca: [
-      "Cursa sumada. Cada volta a pista és quilometratge per a la següent.",
-      "Resultat de feina: afinar un parell de revolts i repetir.",
-      "Sense dramas i amb dades noves. Bona base per a la pròxima.",
-      "Ritme a la zona. Una mica més net i la posició puja.",
-      "Seguim. La constància d'avui és el resultat de demà.",
+      "Volta a volta: stint acabat, dades a la butxaca i a polir la següent.",
+      "Ritme a la zona. Una mica més de neteja i la posició puja.",
+      "Bon rodatge. Cada cursa en aquest split afina la referència de frenada.",
+      "Feina feta. Dos minuts de telemetria i cap a la pròxima.",
+      "Constància primer: el ritme de cursa hi és, toca afinar detalls.",
     ],
   },
 };
@@ -135,6 +286,8 @@ export function parseRaceResultMessage(msg) {
     series: f.series || "", track: f.track || "", car: f.car || "", sof: num(f.sof),
     driver: driverName || (drivers[0] && drivers[0].name) || "",
     drivers,
+    ir: ir ? Number(ir[1]) : null,
+    sr: sr ? Number(sr[1]) : null,
     irDelta: ir ? Number(ir[2]) : null, srDelta: sr ? Number(sr[2]) : null,
     incidents: inc ? Number(inc[1]) : null, laps: laps ? Number(laps[1]) : null,
     bestLap: best ? best[1] : null, avgLap: avg ? avg[1] : null,
@@ -172,18 +325,20 @@ export function pickResultPhrase(outcome, state = {}, rand = Math.random) {
 const shortTrack = (t) => String(t || "").replace(/^autodromo nazionale\s+/i, "").replace(/\s*-\s*grand prix$/i, " GP").trim();
 const signed = (n, d = 0) => (n > 0 ? "+" : "") + (d ? Number(n).toFixed(d) : String(n));
 
-/** Reply text: [driver] + compact result line + one phrase (one language). Optional Garage 61 line. */
+/** Reply text: [driver] + compact result line with Markdown inline code stats + one phrase (one language). */
 export function buildResultReply(r, phrase, { mention = "", lang = "es" } = {}) {
   const bits = [r.dnf || r.finishPos == null ? "**DNF**" : "**P" + r.finishPos + "/" + r.fieldSize + "**"];
   if (mention) bits.unshift(mention);
   if (r.track) bits.push(shortTrack(r.track));
   if (r.car) bits.push(r.car);
   const stats = [];
-  if (r.irDelta != null) stats.push("iR " + signed(r.irDelta));
-  if (r.srDelta != null) stats.push("SR " + signed(r.srDelta, 2));
-  if (r.incidents != null) stats.push(r.incidents + "x");
+  if (r.sr != null && r.srDelta != null) stats.push("`SR: " + Number(r.sr).toFixed(2) + " (" + signed(r.srDelta, 2) + ")`");
+  else if (r.srDelta != null) stats.push("`SR: " + signed(r.srDelta, 2) + "`");
+  if (r.ir != null && r.irDelta != null) stats.push("`iR: " + r.ir + " (" + signed(r.irDelta) + ")`");
+  else if (r.irDelta != null) stats.push("`iR: " + signed(r.irDelta) + "`");
+  if (r.incidents != null) stats.push("`Incidents: " + r.incidents + "`");
   const g = r.garage61 ? garage61Line(r.garage61, lang) : "";
-  return (bits.join(" · ") + (stats.length ? " · " + stats.join(" · ") : "") + (g ? "\n" + g : "") + "\n" + phrase).slice(0, 600);
+  return (bits.join(" · ") + (stats.length ? " · " + stats.join(" ") : "") + (g ? "\n" + g : "") + "\n" + phrase).slice(0, 600);
 }
 
 async function bounded(fn, ms) {
@@ -194,8 +349,8 @@ async function bounded(fn, ms) {
   finally { clearTimeout(timer); }
 }
 
-/** Today's race results in #races (REST read, newest 50 messages). Used by the catch-up and the daily newsletter. */
-export async function fetchTodayResults({ env = {}, api, now = Date.now(), timeoutMs = API_TIMEOUT_MS } = {}) {
+/** Today's (or recent overnight) race results in #races (REST read, newest 50 messages). */
+export async function fetchTodayResults({ env = {}, api, now = Date.now(), timeoutMs = API_TIMEOUT_MS, includeOvernight = false } = {}) {
   const channelId = String(env.RACES_RESULTS_CHANNEL_ID || RACES_CHANNEL_ID);
   const res = await bounded(() => api("GET", "/channels/" + channelId + "/messages?limit=50"), timeoutMs);
   if (!res || !res.ok || !Array.isArray(res.data)) return { ok: false, channelId, status: res && res.status, messages: [], results: [] };
@@ -205,7 +360,10 @@ export async function fetchTodayResults({ env = {}, api, now = Date.now(), timeo
   for (const m of res.data) {
     if (!m || !m.author || !bots.has(String(m.author.id))) continue;
     const ts = Date.parse(m.timestamp || "");
-    if (!Number.isFinite(ts) || madridDayKey(ts) !== today) continue;
+    if (!Number.isFinite(ts)) continue;
+    const isToday = madridDayKey(ts) === today;
+    const isRecentOvernight = includeOvernight && now >= ts && now - ts <= OVERNIGHT_LOOKBACK_MS;
+    if (!isToday && !isRecentOvernight) continue;
     if (raceNoiseReason(m) === "test") continue;
     const r = parseRaceResultMessage(m);
     if (r && !results.some((x) => x.key === r.key)) results.push(r);
@@ -215,19 +373,21 @@ export async function fetchTodayResults({ env = {}, api, now = Date.now(), timeo
 }
 
 /**
- * Replies once to every race result of today that has no reply from the bot yet.
- * selfId: the bot's user id (= application id).
+ * Replies once to every recent race result (today + overnight lookback) that has no reply from the bot yet,
+ * and upgrades expiring webhook thumbnails + inline-code stats in place.
  */
 export async function catchUpRacePhrases({ env = {}, api, store, now = Date.now(), dryRun = false, rand = Math.random, timeoutMs = API_TIMEOUT_MS, maxPerRun = MAX_PER_RUN, log = () => {}, fetched = null, resolver = null, dedupe = null } = {}) {
   if (env.RACE_PHRASES_ENABLED === "0") return { ok: true, skipped: true, reason: "disabled", writes: 0 };
   const channelId = String(env.RACES_RESULTS_CHANNEL_ID || RACES_CHANNEL_ID);
   const forbidden = [String(env.GENERAL_CHANNEL_ID || "1188239583478022167"), "1351882142078079017"];
   if (forbidden.includes(channelId)) return { ok: false, skipped: true, reason: "channel_blocked", writes: 0 };
-  const got = fetched || (await fetchTodayResults({ env, api, now, timeoutMs }));
+  const got = fetched || (await fetchTodayResults({ env, api, now, timeoutMs, includeOvernight: true }));
   if (!got.ok) return { ok: false, action: "failed", reason: "read_failed", status: got.status, writes: 0 };
   const selfId = String(env.DISCORD_APPLICATION_ID || "");
   const replied = new Set();
+  const msgById = new Map();
   for (const m of got.messages) {
+    if (m && m.id) msgById.set(String(m.id), m);
     if (m && m.author && String(m.author.id) === selfId && m.message_reference && m.message_reference.message_id) replied.add(String(m.message_reference.message_id));
   }
   const state = (store && (await store.get(RACE_PHRASES_KEY))) || {};
@@ -238,6 +398,7 @@ export async function catchUpRacePhrases({ env = {}, api, store, now = Date.now(
   let cur = { recent: Array.isArray(state.recent) ? state.recent.slice() : [], lastLang: state.lastLang || null };
   const sent = [];
   const previews = [];
+  const webhookCache = new Map();
   for (const r of pending.slice(0, maxPerRun)) {
     const pick = pickResultPhrase(raceOutcome(r), cur, rand);
     const drv = (r.drivers && r.drivers[0]) || (r.driver ? { name: r.driver, userId: null } : null);
@@ -246,6 +407,10 @@ export async function catchUpRacePhrases({ env = {}, api, store, now = Date.now(
     cur = { recent: [...cur.recent, pick.key].slice(-RECENT_KEEP), lastLang: pick.lang };
     if (dryRun) { previews.push({ replyTo: r.id, lang: pick.lang, content, allowed_mentions: men.allowed_mentions }); continue; }
     if (dedupe && !dedupe.claim(r.key, now)) continue; // the live Gateway already answered this race
+    const rawMsg = msgById.get(r.id);
+    if (rawMsg && rawMsg.webhook_id) {
+      await patchWebhookRaceEmbed({ msg: rawMsg, channelId, api, webhookCache, timeoutMs, log });
+    }
     const res = await bounded(() => api("POST", "/channels/" + channelId + "/messages", {
       content, allowed_mentions: men.allowed_mentions,
       message_reference: { message_id: r.id, channel_id: channelId, fail_if_not_exists: false },
@@ -265,7 +430,7 @@ export async function catchUpRacePhrases({ env = {}, api, store, now = Date.now(
 /**
  * Live path (Gateway MESSAGE_CREATE in RACES): exactly one reply per real race result.
  * Ignores tests, edits (isUpdate), weekly summaries, humans, other bots, duplicates (memory dedupe + stored ids).
- * One bounded POST, no retry loop; storage written once, only after a real send.
+ * Also upgrades expiring webhook thumbnails + inline-code stats in place.
  */
 export async function replyToLiveRaceResult({ msg, env = {}, api, store = null, resolver = null, dedupe = null, now = Date.now(), rand = Math.random, selfId = null, isUpdate = false, timeoutMs = API_TIMEOUT_MS, log = () => {} } = {}) {
   if (env.RACE_PHRASES_ENABLED === "0") return { ok: true, skipped: true, reason: "disabled" };
@@ -282,6 +447,9 @@ export async function replyToLiveRaceResult({ msg, env = {}, api, store = null, 
   const done = new Set(Array.isArray(state.done) ? state.done : []);
   if (done.has(r.id) || done.has(r.key)) return { ok: true, skipped: true, reason: "duplicate" };
   if (dedupe && !dedupe.claim(r.key, now)) return { ok: true, skipped: true, reason: "duplicate" };
+  if (msg.webhook_id) {
+    await patchWebhookRaceEmbed({ msg, channelId, api, webhookCache: new Map(), timeoutMs, log });
+  }
   const pick = pickResultPhrase(raceOutcome(r), { recent: state.recent, lastLang: state.lastLang }, rand);
   const drv = (r.drivers && r.drivers[0]) || (r.driver ? { name: r.driver, userId: null } : null);
   const who = resolver || createMemberResolver({ api, guildId: String(env.DISCORD_GUILD_ID || "1188239582865661992"), env });

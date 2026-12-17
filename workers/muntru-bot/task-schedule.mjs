@@ -42,7 +42,7 @@ export const TASK_DEFS = {
   iracingNews: { label: "Noticias oficiales de iRacing con foto en #race-forum (cada 6 h)", intervalMs: 6 * HOUR },
   reminders: { label: "Recordatorios" },
   racesMotivation: { label: "Mensaje motivador en #races (19:00)", hour: 19 },
-  racePhrases: { label: "Frase por carrera en #races (cada 90 min, 10:00–23:00)", intervalMs: 90 * 60_000 },
+  racePhrases: { label: "Frase por carrera en #races (cada 90 min, 09:00–02:00)", intervalMs: 90 * 60_000 },
   ...Object.fromEntries(Object.entries(AUTOMATION_SLOTS).map(([k, v]) => [k, { label: v.label }])),
   gatewayWindow: { label: "Conexión del Gateway (ventana 10:00–22:00)" },
 };
@@ -83,12 +83,12 @@ export function planTasks(nowMs, state = {}, env = {}) {
     if (nowMs >= at && state.racesMotivationDay !== madridDateKey(nowMs)) { due.push("racesMotivation"); sched.push({ name: "racesMotivation", at: nowMs }); }
     else sched.push({ name: "racesMotivation", at: nextMadridHour(nowMs, 19) });
   }
-  if (env.RACE_PHRASES_ENABLED !== "0") { // one phrase per race result of the day; only inside 10:00–23:00 Madrid (no 24/7 loop)
-    const inWin = (ms) => { const h = madridParts(ms).h; return h >= 10 && h < 23; };
+  if (env.RACE_PHRASES_ENABLED !== "0") { // one phrase per race result; inside 09:00–02:00 Madrid (sleeps 02:00–09:00, no 24/7 loop)
+    const inWin = (ms) => { const h = madridParts(ms).h; return h >= 9 || h < 2; };
     const last = Number(state.racePhrasesLast || 0);
     const at = last ? last + RACE_PHRASES_EVERY_MS : nowMs;
     if (inWin(nowMs) && nowMs >= at) { due.push("racePhrases"); sched.push({ name: "racePhrases", at: nowMs }); }
-    else sched.push({ name: "racePhrases", at: inWin(nowMs) && inWin(at) ? at : nextMadridHour(nowMs, 10) });
+    else sched.push({ name: "racePhrases", at: inWin(nowMs) && inWin(at) ? at : nextMadridHour(nowMs, 9) });
   }
   { const a = planAutomations(nowMs, state.automationMarks || {}, env); due.push(...a.due); sched.push(...a.sched); }
   if (state.windowEdgeMs) sched.push({ name: "gatewayWindow", at: state.windowEdgeMs });

@@ -114,16 +114,18 @@ test("going to sleep keeps a one-shot task alarm", async () => {
   assert.ok(d.alarm() === null || d.alarm() > Date.now());
 });
 
-test("plan: race phrases every 90 min only inside 10:00–23:00 Madrid (no 24/7 loop)", () => {
+test("plan: race phrases every 90 min only inside 09:00–02:00 Madrid (no 24/7 loop)", () => {
   const env = { CHANNEL_AUTOMATIONS_ENABLED: "0" };
   const noon = Date.parse("2026-12-17T11:00:00Z"); // 12:00 Madrid
   assert.ok(planTasks(noon, { racePhrasesLast: 0 }, env).due.includes("racePhrases"));
   const recent = planTasks(noon, { racePhrasesLast: noon - 30 * 60_000 }, env);
   assert.ok(!recent.due.includes("racePhrases"));
   assert.equal(recent.schedule.find((s) => s.name === "racePhrases").at, noon + 60 * 60_000);
-  const night = Date.parse("2026-12-17T23:30:00Z"); // 00:30 Madrid
-  const n = planTasks(night, { racePhrasesLast: 0 }, env);
+  const lateEvening = Date.parse("2026-12-17T23:30:00Z"); // 00:30 Madrid (active late-night simracing slot)
+  assert.ok(planTasks(lateEvening, { racePhrasesLast: 0 }, env).due.includes("racePhrases"));
+  const deepNight = Date.parse("2026-12-18T02:30:00Z"); // 03:30 Madrid (sleep window 02:00–09:00)
+  const n = planTasks(deepNight, { racePhrasesLast: 0 }, env);
   assert.ok(!n.due.includes("racePhrases"));
-  assert.equal(new Date(n.schedule.find((s) => s.name === "racePhrases").at).toISOString(), "2026-12-18T09:00:00.000Z");
+  assert.equal(new Date(n.schedule.find((s) => s.name === "racePhrases").at).toISOString(), "2026-12-18T08:00:00.000Z");
   assert.ok(!planTasks(noon, {}, { ...env, RACE_PHRASES_ENABLED: "0" }).schedule.some((s) => s.name === "racePhrases"));
 });
