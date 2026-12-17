@@ -556,6 +556,46 @@ const skinsSeoSchema = {
                 <label class="sk-row" style="font-size:10.5px;cursor:pointer;"><input id="skAiKeepColors" type="checkbox" /> Mantener colores</label>
                 <label class="sk-row sk-hidden"><input id="skAiIncludeLogos" type="checkbox" /></label>
               </div>
+              <!-- Guided AI Direction (100% free local vector / optional free AI layer, 0 D1) -->
+              <div style="display:flex;flex-direction:column;gap:5px;padding:7px;border:1px solid rgba(0,230,153,0.28);border-radius:8px;background:rgba(0,230,153,0.04);">
+                <span style="font-size:9.5px;font-weight:800;color:var(--sk-accent);text-transform:uppercase;letter-spacing:0.04em;">Dirección guiada (0 € · 0 D1)</span>
+                <div class="sk-grid-2" style="gap:5px;">
+                  <select id="skGuidedStyle" class="sk-select" style="font-size:10.5px;padding:4px 6px;" aria-label="Estilo de livery">
+                    <option value="endurance">Endurance Stealth</option>
+                    <option value="gtSprint">GT Sprint Pro</option>
+                    <option value="factory">Fábrica Minimalista</option>
+                    <option value="heritage">Clásico Heritage</option>
+                    <option value="aeroCarbon">Carbono Aero</option>
+                  </select>
+                  <select id="skGuidedPalette" class="sk-select" style="font-size:10.5px;padding:4px 6px;" aria-label="Paleta del equipo">
+                    <option value="muntrume">Muntrume Verde</option>
+                    <option value="gtSprint">GT Sprint Rojo (#E1251B)</option>
+                    <option value="imsaBlue">IMSA Azul (#0057B8)</option>
+                    <option value="carbonWhite">Carbono &amp; Blanco</option>
+                    <option value="goldObsidian">Oro &amp; Obsidiana</option>
+                  </select>
+                </div>
+                <select id="skGuidedZones" class="sk-select" style="font-size:10.5px;padding:4px 6px;" aria-label="Concepto de franjas y zonas">
+                  <option value="centerSplit">Franja central + laterales limpios</option>
+                  <option value="diagonals">Franjas diagonales rápidas</option>
+                  <option value="aeroCuts">Cortes aerodinámicos en aletas/alerón</option>
+                  <option value="minimal">Zonas amplias minimalistas</option>
+                </select>
+                <label class="sk-row" style="font-size:10.5px;cursor:pointer;">
+                  <input id="skGuidedTextOnly" type="checkbox" /> Solo letras del equipo (sin icono/logo)
+                </label>
+                <div class="sk-row" style="gap:4px;flex-wrap:wrap;">
+                  <button type="button" id="skGuidedApplyBtn" class="sk-btn sk-btn-primary sk-btn-sm" style="flex:1;">✦ Aplicar dirección (Local)</button>
+                  <button type="button" id="skGuidedApplyAiBtn" class="sk-btn sk-btn-sm" title="Enviar dirección guiada a la capa IA gratuita">IA</button>
+                  <button type="button" id="skQuickAddTeamTextBtn" class="sk-btn sk-btn-sm" title="Añadir letras MUNTRUME MOTORSPORT sin icono">+ Letras</button>
+                </div>
+                <div class="sk-finish-grid" style="margin-top:2px;">
+                  <button type="button" id="skQuickExportTgaBtn" class="sk-btn sk-btn-sm" title="Exportar textura .TGA para iRacing (gratis)">⬇ .TGA</button>
+                  <button type="button" id="skQuickExportSpecBtn" class="sk-btn sk-btn-sm" title="Exportar Spec Map RGB .TGA (gratis)">⬇ Spec</button>
+                  <button type="button" id="skQuickStudioPreviewBtn" class="sk-btn sk-btn-sm" title="Abrir vista previa 3D en el estudio">3D Studio</button>
+                </div>
+                <span id="skGuidedStatus" class="sk-help" style="margin:0;font-size:10px;">Elige estilo, paleta y zonas para generar en local sin coste.</span>
+              </div>
               <div class="sk-finish-grid">
                 <button type="button" class="sk-btn sk-btn-sm" data-ai-quick="Cyberpunk neón magenta y cian con curvas dinámicas y trama técnica sobre negro carbono">Cyberpunk</button>
                 <button type="button" class="sk-btn sk-btn-sm" data-ai-quick="Clásico Gulf azul celeste y naranja con franja central limpia y pinstripes blancos">Gulf</button>
@@ -865,6 +905,16 @@ const skinsSeoSchema = {
               </button>
               <button type="button" id="skQuickAddMmtLogoBtn" class="sk-btn sk-btn-sm">+ MMT</button>
               <button type="button" id="skQuickAddWebBtn" class="sk-btn sk-btn-sm">+ muntru.me</button>
+              <button type="button" id="skDecalTeamTextOnlyBtn" class="sk-btn sk-btn-sm" title="Añadir letras MUNTRUME MOTORSPORT sin icono">+ Letras</button>
+            </div>
+            <!-- Safe Rotation & Anti-Invert Mirror controls -->
+            <div class="sk-row" style="gap:4px;flex-wrap:wrap;padding-top:4px;border-top:1px solid rgba(255,255,255,0.08);">
+              <span style="font-size:9.5px;color:var(--sk-muted);font-weight:700;">Giro / Espejo seguro:</span>
+              <button type="button" class="sk-btn sk-btn-sm" data-safe-rot="0" style="padding:2px 6px;font-size:10px;">0°</button>
+              <button type="button" class="sk-btn sk-btn-sm" data-safe-rot="-90" style="padding:2px 6px;font-size:10px;">-90°</button>
+              <button type="button" class="sk-btn sk-btn-sm" data-safe-rot="90" style="padding:2px 6px;font-size:10px;">+90°</button>
+              <button type="button" class="sk-btn sk-btn-sm" data-safe-rot="180" style="padding:2px 6px;font-size:10px;">180°</button>
+              <button type="button" id="skSafeMirrorLogoBtn" class="sk-btn sk-btn-sm" style="padding:2px 7px;font-size:10px;border-color:rgba(0,230,153,0.4);color:#6ee7b7;" title="Refleja L ↔ R manteniendo el texto siempre legible sin invertir">↔ Espejo seguro</button>
             </div>
           </div>
 
@@ -1264,6 +1314,7 @@ const skinsSeoSchema = {
     import { initSkinsStudio } from "../../lib/skins/studio-app";
     import { initLegacySkinTopLayer } from "../../lib/skins/legacy-skin-top-layer";
     import { initTradingPaintsSync } from "../../lib/skins/trading-paints-sync";
+    import { initGuidedAiAssistant } from "../../lib/skins/guided-ai-assistant";
     const APP_BUILD_VERSION = "mmt-skins-2026-12-12-v44";
     try {
       const prevVer = localStorage.getItem("sk_app_build_version");
@@ -1303,6 +1354,11 @@ const skinsSeoSchema = {
         initTradingPaintsSync();
       } catch (err) {
         console.warn("[MMT Skins Studio] Trading Paints sync helper skipped:", err);
+      }
+      try {
+        initGuidedAiAssistant();
+      } catch (err) {
+        console.warn("[MMT Skins Studio] Guided AI helper skipped:", err);
       }
     };
     if (document.readyState === "loading") {
