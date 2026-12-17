@@ -16,6 +16,8 @@
 
 import { resolveInteractionLang } from "./lang.mjs";
 import { isAutomatedPostBlocked, CHANNEL_ROUTES } from "./channel-policy.mjs";
+import { youtubeId } from "./guides-hotlaps.mjs";
+import { buildSpecialEventThread } from "./special-events-forum.mjs";
 import {
   buildRadarSourcesConfig,
   fetchIRacingRssConnector,
@@ -361,33 +363,25 @@ export async function runRadarCycle({
     const chRes = await api("GET", `/channels/${raceForumId}`);
     const forumCh = chRes?.ok ? chRes.data : null;
     const siteBase = String(env.PUBLIC_SITE_ORIGIN || "https://muntru.me").replace(/\/+$/, "");
-    const itemLines = forumItems.map((it) => {
-      const sum = it.summary ? ` — ${truncateClean(it.summary, 180)}` : "";
-      return `• **${sourceLabel(it.source)}**: ${truncateClean(it.title || "", 110)}${sum}\n  ${it.url}`;
-    });
-    const threadBody = [
-      forumItems.length > 1
-        ? `Eventos especiales · ${forumItems.length} carreras destacadas`
-        : `Evento especial · ${sourceLabel(topItem.source)}`,
-      ...itemLines,
-      `Calendario y setups 2027 S1: <${siteBase}/setups/>`,
-    ].join("\n\n").slice(0, 1950);
-
+    const ytItem = forumItems.find((it) => youtubeId(it && it.url));
     const threadTitle = forumItems.length > 1
       ? truncateClean(`Eventos especiales · ${truncateClean(topItem.title, 70)} (+${forumItems.length - 1})`, 96)
       : truncateClean(`Evento especial · ${topItem.title || "Carrera destacada"}`, 96);
+    const matchedTags = forumCh && forumCh.type === 15 ? pickForumTagIds(forumCh.available_tags || [], forumItems) : [];
+    const specialPayload = buildSpecialEventThread(
+      {
+        title: threadTitle,
+        dateLabel: sourceLabel(topItem.source),
+        sourceUrl: topItem.url && !youtubeId(topItem.url) ? topItem.url : null,
+        trackGuideUrl: ytItem ? ytItem.url : null,
+      },
+      { tagIds: matchedTags, origin: siteBase },
+    );
+    const threadBody = specialPayload ? specialPayload.message.content : threadTitle;
 
     let threadRes;
-    if (forumCh && forumCh.type === 15) {
-      const payload = {
-        name: threadTitle,
-        message: { content: threadBody, allowed_mentions: { parse: [] } },
-      };
-      const matchedTags = pickForumTagIds(forumCh.available_tags || [], forumItems);
-      if (matchedTags.length > 0) {
-        payload.applied_tags = matchedTags;
-      }
-      threadRes = await api("POST", `/channels/${raceForumId}/threads`, payload);
+    if (forumCh && forumCh.type === 15 && specialPayload) {
+      threadRes = await api("POST", `/channels/${raceForumId}/threads`, specialPayload);
     } else {
       threadRes = await api("POST", `/channels/${raceForumId}/messages`, {
         content: threadBody,
