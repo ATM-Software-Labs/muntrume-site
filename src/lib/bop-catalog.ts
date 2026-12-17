@@ -2,6 +2,7 @@ import bopSnapshot from "../../public/data/reddit-bop-2027s1.json";
 import bopLapsSnapshot from "../../public/data/bop-laps-snapshot.json";
 import scheduleJson from "../../public/data/season_schedule_2027_s1.json";
 import raceForumFeed from "../../public/data/race-forum-feed.json";
+import { formatLapTimeMs } from "../../workers/muntru-bot/bop-laps.mjs";
 import {
   computeBopScoreAndTier,
   filterLapsByScope,
@@ -11,7 +12,7 @@ import {
   type BopTrackOption,
 } from "./bop-scoring";
 
-export type BopCategoryId = "GT3" | "GTP" | "GT4";
+export type BopCategoryId = "GT3" | "GTP" | "GT4" | "Formula";
 
 interface BopCarSnapshot {
   car: string;
@@ -123,6 +124,21 @@ const MULTI_BRAND_CATALOG: Array<{
       { brand: "Porsche", car: "Porsche 718 Cayman GT4", logo: "/assets/brand/logos/logo-porsche.webp" },
     ],
   },
+  {
+    id: "Formula",
+    slug: "f4",
+    title: "FIA Formula 4 · 4 categorías",
+    shortLabel: "F4 (4)",
+    subtitle: "F4 Sudamericana / FIA F4",
+    accent: "#a855f7",
+    seriesBadge: "Formula 4",
+    brands: [
+      { brand: "Tatuus", car: "Tatuus F4-T421", logo: "/assets/brand/logos/logo-dallara.svg" },
+      { brand: "Alpha", car: "Alpha T-318", logo: "/assets/brand/logos/logo-dallara.svg" },
+      { brand: "Mygale", car: "Mygale M14-F4", logo: "/assets/brand/logos/logo-dallara.svg" },
+      { brand: "Lotus", car: "Lotus F4", logo: "/assets/brand/logos/logo-dallara.svg" },
+    ],
+  },
 ];
 
 /** BoP rule: only categories with MORE than 3 distinct brands are published. */
@@ -149,6 +165,7 @@ export function getAllBopCategories(): BopCategoryData[] {
     GT3: weekMeta.gtSprintTrack,
     GTP: weekMeta.imsaTrack,
     GT4: "",
+    Formula: "",
   };
   const rawSnapshotLaps = Array.isArray((bopLapsSnapshot as { laps?: BopLapRecord[] })?.laps)
     ? (bopLapsSnapshot as { laps: BopLapRecord[] }).laps
@@ -220,11 +237,76 @@ export function getActiveWeekScheduleMeta() {
 }
 
 export function getYoutubeHotlaps() {
-  return ((raceForumFeed as any)?.items || [])
+  const allHotlaps = ((raceForumFeed as any)?.items || [])
     .filter(
       (it: any) =>
         String(it?.source || "").toLowerCase() === "youtube" &&
         !EXCLUDED_EXTERNAL_RE.test(`${it?.title || ""} ${it?.summary || ""}`),
-    )
-    .slice(0, 4);
+    );
+
+  // Group by category from the title/series
+  const categoryMap: Record<string, Array<{ it: any; lapMs?: number }>> = {};
+  for (const it of allHotlaps) {
+    const title = String(it?.title || "").toLowerCase();
+    let cat: string = "GT3"; // default
+    if (/formula.?4|f4|fia.?f4/i.test(title)) cat = "Formula";
+    else if (/gtp|imsa.*prototype|hypercar|lmdh/i.test(title)) cat = "GTP";
+    else if (/gt4|sports?.?car|challenge/i.test(title)) cat = "GT4";
+    else cat = "GT3";
+    if (!categoryMap[cat]) categoryMap[cat] = [];
+    const lapMatch = String(it?.summary || "").match(/(\d{1,2}[:][0-5]\d[.,]\d{2,3})/);
+    const lapMs = lapMatch ? Number(lapMatch[1].replace(".", "").replace(",", ".")) : undefined;
+    categoryMap[cat].push({ it, lapMs });
+  }
+
+  // Select at least 1 hotlap per category, prioritizing the "meta" car (most common/featured)
+  const result: Array<{ category: string; videoId: string; title: string; lapFormatted: string | null }> = [];
+  const priorityOrder = ["GT3", "GTP", "GT4", "Formula"]; // prioritize GT3 first
+
+  for (const cat of priorityOrder) {
+    const entries = categoryMap[cat] || [];
+    // Filter entries with valid lap times
+    const validEntries = entries.filter((e) => e.lapMs !== undefined && e.lapMs > 0);
+    if (validEntries.length === 0) {
+      // Fallback: use any entry even without lap time
+      if (entries.length > 0) {
+        const entry = entries[0];
+        result.push({
+          category: cat,
+          videoId: entry.it?.id || entry.it?.videoId || "",
+          title: entry.it?.title || "Sin título",
+          lapFormatted: null,
+        });
+      }
+    } else {
+      // Sort by fastest lap time (meta = fastest/most representative)
+      validEntries.sort((a, b) => (a.lapMs || Infinity) - (b.lapMs || Infinity));
+      const meta = validEntries[0];
+      result.push({
+        category: cat,
+        videoId: meta.it?.id || meta.it?.videoId || "",
+        title: meta.it?.title || "Sin título",
+        lapFormatted: formatLapTimeMs(meta.lapMs),
+      });
+    }
+  }
+
+  // Also include any extra categories that have hotlaps but weren't in the priority order
+  for (const [cat, entries] of Object.entries(categoryMap)) {
+    if (!priorityOrder.includes(cat)) {
+      const validEntries = entries.filter((e) => e.lapMs !== undefined && e.lapMs > 0);
+      if (validEntries.length > 0) {
+        validEntries.sort((a, b) => (a.lapMs || Infinity) - (b.lapMs || Infinity));
+        const meta = validEntries[0];
+        result.push({
+          category: cat,
+          videoId: meta.it?.id || meta.it?.videoId || "",
+          title: meta.it?.title || "Sin título",
+          lapFormatted: formatLapTimeMs(meta.lapMs),
+        });
+      }
+    }
+  }
+
+  return result;
 }

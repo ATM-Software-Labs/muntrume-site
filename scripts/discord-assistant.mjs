@@ -141,6 +141,8 @@ export const ASSISTANT_COMMANDS = [
     opt(10, "horas", "hours", "Duración en horas", "Duration in hours", { min_value: 0.5, max_value: 30 }),
     opt(3, "lugar", "location", "Lugar o servidor", "Location or server", { max_length: 100 }),
     opt(3, "descripcion", "description", "Descripción", "Description", { max_length: 900 }),
+    opt(3, "youtube_url", "youtube_url", "URL de YouTube (opcional)", "YouTube URL (optional)"),
+    opt(3, "image_url", "image_url", "URL de imagen o miniatura (opcional)", "Image URL or thumbnail (optional)"),
   ] },
   { type: 1, ...L("combustible", "fuel"), ...D("Calculadora de combustible y stints", "Fuel and stint calculator"), options: [
     opt(10, "consumo", "fuel_per_lap", "Consumo por vuelta (L)", "Fuel per lap (L)", { required: true, min_value: 0.1, max_value: 49 }),
@@ -779,17 +781,28 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
     const at = parseLocalDateTime(get("cuando"), c.tz);
     if (at === null || at <= now()) return reply(embed(c, c.t("guildEvTitle"), c.t("remBadDate", { v: cleanText(get("cuando"), 20), tz: c.tz })));
     const hours = Math.max(0.5, Math.min(30, Number(get("horas")) || 2));
+    const youtubeUrl = String(get("youtube_url") || "").trim();
+    const imageUrl = String(get("image_url") || "").trim();
+    // Derive image: if there's a youtubeUrl without its own image, use the maxresdefault thumbnail
+    const finalImage = imageUrl || (youtubeUrl && youtubeUrl.includes("v=") ? `https://img.youtube.com/vi/${youtubeUrl.split("v=")[1].split("&")[0]}/maxresdefault.jpg` : "");
     const body = {
       name: cleanText(get("titulo"), 100) || "Muntrume race", privacy_level: 2, entity_type: 3,
       scheduled_start_time: new Date(at).toISOString(), scheduled_end_time: new Date(at + hours * 3600000).toISOString(),
       entity_metadata: { location: cleanText(get("lugar"), 100) || abs(R.calendar) }, description: cleanText(get("descripcion"), 900),
     };
+    // Add media metadata for Discord scheduled event (YouTube URL + thumbnail image)
+    if (youtubeUrl || imageUrl) {
+      body.entity_metadata = body.entity_metadata || {};
+      if (youtubeUrl) body.entity_metadata.youtube_url = youtubeUrl;
+      if (imageUrl || finalImage) body.entity_metadata.image = imageUrl || finalImage;
+    }
+    const embedExtra = youtubeUrl ? { url: youtubeUrl } : undefined;
     return {
       response: { type: 5, data: {} },
       after: async (api) => {
         const r = await api("POST", "/guilds/" + env.DISCORD_GUILD_ID + "/scheduled-events", body, "Muntrume Assistant team race");
         const msg = r.ok ? c.t("guildEvOk", { title: body.name, when: discordTs(at, "F") }) : c.t("guildEvFail", { status: r.status });
-        await api("PATCH", "/webhooks/" + env.DISCORD_APPLICATION_ID + "/" + interaction.token + "/messages/@original", embed(c, c.t("guildEvTitle"), msg));
+        await api("PATCH", "/webhooks/" + env.DISCORD_APPLICATION_ID + "/" + interaction.token + "/messages/@original", embed(c, c.t("guildEvTitle"), msg, embedExtra));
       },
       body,
     };
