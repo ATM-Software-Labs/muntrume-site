@@ -174,6 +174,16 @@ const LEVEL_CLASS: Record<string, string> = {
         <p class="cf-lead">{activeModule.description}</p>
       </header>
 
+      {isEn ? (
+        <p class="cf-warning">
+          <strong>Discord account change:</strong> The previous Discord account Alberto Trujillo (@jostrume16) is no longer valid (compromised). The official active account is Alberto Trujillo II (@jostrume_16).
+        </p>
+      ) : (
+        <p class="cf-warning">
+          <strong>Cambio de cuenta Discord:</strong> La cuenta anterior de Discord Alberto Trujillo (@jostrume16) ya no es válida (comprometida). La cuenta activa y oficial actual es Alberto Trujillo II (@jostrume_16).
+        </p>
+      )}
+
       <!-- Resumen ejecutivo en 3 puntos -->
       <section class="cf-tldr" aria-label={isEn ? "Executive Summary" : "Resumen ejecutivo"}>
         <strong>{isEn ? "Executive Summary (3 Key Takeaways)" : "Resumen ejecutivo en 3 puntos"}</strong>
@@ -591,6 +601,18 @@ const LEVEL_CLASS: Record<string, string> = {
   .cf-callout--warn .cf-callout__ico, .cf-callout--warn strong { color: #fbbf24; }
   .cf-callout--rule { border-left-color: #ef4444; background: rgba(239, 68, 68, 0.08); }
   .cf-callout--rule .cf-callout__ico, .cf-callout--rule strong { color: #f87171; }
+
+  .cf-warning {
+    border-left: 4px solid #f59e0b;
+    background: #fef3c7;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 16px 0;
+    font-size: 14px;
+    color: #92400e;
+  }
+
+  .cf-warning strong { display: block; margin-bottom: 4px; }
 
   .cf-faq { display: grid; gap: 8px; }
   .cf-faq h3 { margin: 4px 0 0; font-size: 15px; font-weight: 700; color: var(--r-text); }
