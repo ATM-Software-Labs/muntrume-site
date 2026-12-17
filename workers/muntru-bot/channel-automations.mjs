@@ -18,7 +18,7 @@
  */
 
 import { runGuidesHotlaps, seriesWeek, GUIDE_SERIES_ORDER } from "./guides-hotlaps.mjs";
-import { MOTIVATION_KEY, pickSessionPhrases, recordPhraseKeys } from "./races-motivation.mjs";
+import { MOTIVATION_KEY, pickSessionPhrases, recordPhraseKeys, racesMotivationLang } from "./races-motivation.mjs";
 
 export const STATE_KEY = "channel_automations_v1";
 export const API_TIMEOUT_MS = 6000;
@@ -264,9 +264,9 @@ export async function runChannelAutomation(name, { env = {}, api, store, data = 
   let picked = [];
   if (name === "raceSession") {
     const mot = (await store.get(MOTIVATION_KEY)) || {};
-    picked = pickSessionPhrases(automationLang(name, data, now), sessionCount(data, now), Array.isArray(mot.recent) ? mot.recent : [], rand);
+    picked = pickSessionPhrases(racesMotivationLang(env), sessionCount(data, now), Array.isArray(mot.recent) ? mot.recent : [], rand);
   }
-  const post = buildAutomationPost(name, { data, nowMs: now, origin: env.PUBLIC_SITE_ORIGIN, phrases: picked.length ? picked.map((p) => p.text) : null });
+  const post = buildAutomationPost(name, { data, nowMs: now, origin: env.PUBLIC_SITE_ORIGIN, lang: name === "raceSession" ? racesMotivationLang(env) : null, phrases: picked.length ? picked.map((p) => p.text) : null });
   if (!post) return { ok: true, skipped: true, reason: "no_content", writes: 0 };
   if (dryRun) return { ok: true, dryRun: true, channelId, ...post, writes: 0 };
   const res = await withTimeout(() => api("POST", "/channels/" + channelId + "/messages", { content: post.content, allowed_mentions: { parse: [] }, flags: 4 }), timeoutMs);

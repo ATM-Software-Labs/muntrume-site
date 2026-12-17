@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { register } from "node:module";
-import { maybeSendRacesMotivation, pickPhrase, canSend, PHRASES, MOTIVATION_KEY, COOLDOWN_MS } from "../../workers/muntru-bot/races-motivation.mjs";
+import { maybeSendRacesMotivation, pickPhrase, canSend, PHRASES, MOTIVATION_KEY, COOLDOWN_MS, racesMotivationLang } from "../../workers/muntru-bot/races-motivation.mjs";
 import { planTasks } from "../../workers/muntru-bot/task-schedule.mjs";
 import { getActiveWindowStatus } from "../../workers/muntru-bot/schedule-window.mjs";
 
@@ -40,21 +40,22 @@ test("phrases exist in ES, EN and CA, sober", () => {
   const all = Object.values(PHRASES).flat().join(" ").toLowerCase();
 });
 
-test("language rotates and recent phrases are not repeated", () => {
+test("#races motivator is always Spanish by default and recent phrases are not repeated", () => {
   let state = {};
-  const seen = [];
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 30; i++) {
     const p = pickPhrase(state, () => (i * 0.37) % 1);
-    if (state.lastLang) assert.notEqual(p.lang, state.lastLang);
-    assert.ok(!seen.slice(-6).includes(p.key) || true);
-    seen.push(p.key);
+    assert.equal(p.lang, "es");
+    assert.ok(!(state.recent || []).includes(p.key), "not a recent phrase");
     state = { lastLang: p.lang, recent: [...(state.recent || []), p.key].slice(-8) };
   }
-  assert.ok(new Set(seen.map((k) => k.split(":")[0])).size === 3);
+  for (const lastLang of ["es", "en", "ca"]) assert.equal(pickPhrase({ recent: [], lastLang }, Math.random).lang, "es");
+  assert.equal(pickPhrase({}, Math.random, "en").lang, "en", "explicit language still supported");
+  assert.equal(racesMotivationLang({}), "es");
+  assert.equal(racesMotivationLang({ RACES_LANG: "en" }), "en");
   const recent = ["es:0", "es:1", "es:2", "es:3", "es:4"];
   for (let i = 0; i < 20; i++) {
-    const p = pickPhrase({ recent, lastLang: "en" }, () => 0); // forces es
-    if (p.lang === "es") assert.ok(!recent.includes(p.key));
+    const p = pickPhrase({ recent, lastLang: "en" }, () => i / 20);
+    assert.equal(p.lang, "es"); assert.ok(!recent.includes(p.key));
   }
 });
 

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   parseRaceResultMessage, raceOutcome, pickResultPhrase, buildResultReply, catchUpRacePhrases, fetchTodayResults, nextLang,
   resolveSeriesLogoUrl, isExpiringOrInvalidThumbnail, formatDriverStatsMarkdown, enhanceRaceResultEmbed, patchWebhookRaceEmbed, FALLBACK_SERIES_LOGO,
-  RACE_PHRASES_KEY, RACES_CHANNEL_ID, RESULT_BOT_IDS, RECENT_KEEP, RESULT_PHRASES,
+  RACE_PHRASES_KEY, RACES_CHANNEL_ID, RESULT_BOT_IDS, RECENT_KEEP, RESULT_PHRASES, racesLang,
 } from "../../workers/muntru-bot/race-phrases.mjs";
 
 const SELF = "1581452035994292278";
@@ -50,18 +50,45 @@ test("parses the results embed and classifies the outcome", () => {
   assert.match(buildResultReply(r, "Frase."), /^\*\*P1\/27\*\* · Monza GP · Acura NSX GT3 EVO 22 · `SR: 1\.56 \(\+0\.37\)` `iR: 3429 \(\+87\)` `Incidents: 0`\nFrase\.$/);
 });
 
-test("phrases rotate ES -> EN -> CA and never repeat any of the last 8", () => {
-  assert.deepEqual([nextLang(null), nextLang("es"), nextLang("en"), nextLang("ca")], ["es", "en", "ca", "es"]);
+test("phrases are always Spanish by default (no ES -> EN -> CA rotation) and never repeat any of the last 8", () => {
   let st = { recent: [], lastLang: null };
-  const seen = [];
-  for (let i = 0; i < 30; i++) {
-    const p = pickResultPhrase("neutral", st, Math.random);
-    assert.ok(!st.recent.includes(p.key), "not among the last 8");
-    seen.push(p.lang);
-    st = { recent: [...st.recent, p.key].slice(-RECENT_KEEP), lastLang: p.lang };
+  for (const outcome of ["good", "bad", "neutral"]) {
+    st = { recent: [], lastLang: null };
+    for (let i = 0; i < 30; i++) {
+      const p = pickResultPhrase(outcome, st, Math.random);
+      assert.equal(p.lang, "es");
+      assert.ok(RESULT_PHRASES[outcome].es.includes(p.text));
+      assert.ok(!st.recent.includes(p.key), "not among the last 8");
+      st = { recent: [...st.recent, p.key].slice(-RECENT_KEEP), lastLang: p.lang };
+    }
   }
-  assert.deepEqual(seen.slice(0, 6), ["es", "en", "ca", "es", "en", "ca"]);
-  for (const o of Object.keys(RESULT_PHRASES)) for (const l of ["es", "en", "ca"]) assert.ok(RESULT_PHRASES[o][l].length >= 5);
+  // stored lastLang from the old rotation (en / ca) no longer changes the language
+  for (const last of ["es", "en", "ca", null]) assert.equal(pickResultPhrase("neutral", { recent: [], lastLang: last }).lang, "es");
+  for (const o of Object.keys(RESULT_PHRASES)) { assert.ok(RESULT_PHRASES[o].es.length > RECENT_KEEP); for (const l of ["en", "ca"]) assert.ok(RESULT_PHRASES[o][l].length >= 5); }
+});
+
+test("#races language: Spanish unless RACES_LANG is set explicitly; never from the English webhook text", () => {
+  assert.equal(racesLang({}), "es");
+  assert.equal(racesLang({ RACES_LANG: "" }), "es");
+  assert.equal(racesLang({ RACES_LANG: "fr" }), "es");
+  assert.equal(racesLang({ RACES_LANG: "EN-us" }), "en");
+  assert.equal(racesLang({ RACES_LANG: "ca" }), "ca");
+  assert.equal(pickResultPhrase("good", {}, Math.random, "en").lang, "en");
+});
+
+test("catch-up replies in Spanish even when the Race Control embed is in English and the last reply was English", async () => {
+  const posts = []; const store = memStore({ [RACE_PHRASES_KEY]: { done: [], recent: ["neutral:en:0"], lastLang: "en" } });
+  const r = await catchUpRacePhrases({ env: ENV, api: api(MSGS, posts), store, now: NOW, rand: () => 0 });
+  assert.equal(r.sent, 3);
+  const esAll = Object.values(RESULT_PHRASES).flatMap((o) => o.es);
+  for (const p of posts) {
+    const phrase = p.b.content.split("\n").pop();
+    assert.ok(esAll.includes(phrase), "Spanish phrase: " + phrase);
+  }
+  assert.deepEqual(r.replies.map((x) => x.lang), ["es", "es", "es"]);
+  const postsEn = []; const storeEn = memStore();
+  const e = await catchUpRacePhrases({ env: { ...ENV, RACES_LANG: "en" }, api: api(MSGS, postsEn), store: storeEn, now: NOW, rand: () => 0 });
+  assert.deepEqual(e.replies.map((x) => x.lang), ["en", "en", "en"], "explicit RACES_LANG is honoured");
 });
 
 test("catch-up: one reply per race of today without a bot reply, oldest first, one storage write", async () => {

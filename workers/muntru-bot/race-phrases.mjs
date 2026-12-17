@@ -8,7 +8,9 @@
  * - Never replies to itself or to humans, never deletes anything, never posts in #general / RACE FORUM.
  * - Replaces expiring Backblaze B2 / missing / SVG thumbnails on the webhook embed with a permanent raster
  *   official series logo (JPG/PNG) and formats SR / iR / Incidents in Markdown inline code boxes.
- * - Phrases rotate ES -> EN -> CA and never repeat any of the last 8 used. Max 6 replies per run, short timeouts,
+ * - Phrases are always in the #races default language (Spanish, the server's Discord language) unless RACES_LANG
+ *   explicitly sets en / ca. The language is never taken from the English Race Control webhook text. Rotation
+ *   ES -> EN -> CA was removed. Never repeat any of the last 8 used. Max 6 replies per run, short timeouts,
  *   stops at the first failure (no retry loop). Storage is written once, only after something was really sent.
  */
 import { classifyRaceOutcome } from "./teammate.mjs";
@@ -25,6 +27,17 @@ export const MAX_PER_RUN = 6;
 export const API_TIMEOUT_MS = 6000;
 export const OVERNIGHT_LOOKBACK_MS = 14 * 3600_000;
 export const LANGS = ["es", "en", "ca"];
+export const DEFAULT_RACES_LANG = "es";
+
+/**
+ * Language of Muntru Bot posts in #races: explicit RACES_LANG (es / en / ca) only, otherwise Spanish.
+ * Never derived from the webhook embed text (Race Control writes in English).
+ */
+export function racesLang(env = {}) {
+  const raw = String((env && env.RACES_LANG) || "").trim().toLowerCase();
+  const base = raw.split(/[-_]/)[0];
+  return LANGS.includes(base) ? base : DEFAULT_RACES_LANG;
+}
 export const FALLBACK_SERIES_LOGO = "https://muntru.me/og/default.png";
 
 const RASTER_URL_RE = /^https:\/\/.+\.(?:jpe?g|png|webp)(?:\?.*)?$/i;
@@ -182,6 +195,10 @@ export const RESULT_PHRASES = {
       "Gran resultado. Ese ritmo mantenido vale oro para el equipo.",
       "Bien rematada. Frenada y tracción en su sitio y el resultado llega solo.",
       "Remontada de las buenas. A guardar esta referencia de setup.",
+      "Buen trabajo en pista. Ritmo y limpieza que suman para el equipo.",
+      "Carrera muy seria. Esa constancia es la que marca la diferencia.",
+      "Así da gusto. Buenas decisiones y el resultado acompaña.",
+      "Gran carrera. A revisar lo que funcionó y repetirlo la próxima.",
     ],
     en: [
       "Great race. Solid pace and a cool head when it mattered.",
@@ -205,6 +222,10 @@ export const RESULT_PHRASES = {
       "Quédate con lo que funcionó en pista; el iR/SR se recupera sin forzar.",
       "Cabeza arriba, cero tilt y a por el próximo split con calma.",
       "Carrera dura. Un vistazo rápido a la repetición si ayuda y reset total.",
+      "No salió como tocaba, pero de estas también se aprende. A por la siguiente.",
+      "Día complicado. Calma, datos y vuelta a empezar con buena base.",
+      "Toca pasar página. El ritmo volverá con la cabeza despejada.",
+      "Mala suerte en esta. Lo importante es salir limpio en la próxima.",
     ],
     en: [
       "Tough one. Breathe, turn the page and go again with a clear head.",
@@ -228,6 +249,10 @@ export const RESULT_PHRASES = {
       "Buen rodaje. Cada carrera en este split afila la referencia de frenada.",
       "Trabajo hecho. A revisar telemetría dos minutos y a por la próxima.",
       "Constancia primero: el ritmo de carrera ya está, toca afinar detalles.",
+      "Carrera correcta. Pequeños ajustes y el siguiente split sale mejor.",
+      "Buen trabajo. A quedarse con las vueltas limpias y pulir el resto.",
+      "Sesión aprovechada. Cada carrera deja una referencia más clara.",
+      "Sin sobresaltos. Mantener este nivel y seguir sumando poco a poco.",
     ],
     en: [
       "Lap by lap: stint banked, data in hand, polish it for the next one.",
@@ -310,9 +335,9 @@ export function nextLang(lastLang) {
   return LANGS[(i + 1) % LANGS.length];
 }
 
-/** Picks a phrase for one result: rotated language, outcome pool, never one of the recent keys. */
-export function pickResultPhrase(outcome, state = {}, rand = Math.random) {
-  const lang = nextLang(state.lastLang);
+/** Picks a phrase for one result in the given #races language (default Spanish), outcome pool, never one of the recent keys. */
+export function pickResultPhrase(outcome, state = {}, rand = Math.random, lang = DEFAULT_RACES_LANG) {
+  lang = LANGS.includes(lang) ? lang : DEFAULT_RACES_LANG;
   const pool = (RESULT_PHRASES[outcome] || RESULT_PHRASES.neutral)[lang];
   const recent = Array.isArray(state.recent) ? state.recent : [];
   const keys = pool.map((_, i) => outcome + ":" + lang + ":" + i);
@@ -400,7 +425,7 @@ export async function catchUpRacePhrases({ env = {}, api, store, now = Date.now(
   const previews = [];
   const webhookCache = new Map();
   for (const r of pending.slice(0, maxPerRun)) {
-    const pick = pickResultPhrase(raceOutcome(r), cur, rand);
+    const pick = pickResultPhrase(raceOutcome(r), cur, rand, racesLang(env));
     const drv = (r.drivers && r.drivers[0]) || (r.driver ? { name: r.driver, userId: null } : null);
     const men = driverMention(drv, drv ? await who.resolve(drv) : null);
     const content = buildResultReply(r, pick.text, { mention: men.prefix, lang: pick.lang });
@@ -450,7 +475,7 @@ export async function replyToLiveRaceResult({ msg, env = {}, api, store = null, 
   if (msg.webhook_id) {
     await patchWebhookRaceEmbed({ msg, channelId, api, webhookCache: new Map(), timeoutMs, log });
   }
-  const pick = pickResultPhrase(raceOutcome(r), { recent: state.recent, lastLang: state.lastLang }, rand);
+  const pick = pickResultPhrase(raceOutcome(r), { recent: state.recent, lastLang: state.lastLang }, rand, racesLang(env));
   const drv = (r.drivers && r.drivers[0]) || (r.driver ? { name: r.driver, userId: null } : null);
   const who = resolver || createMemberResolver({ api, guildId: String(env.DISCORD_GUILD_ID || "1188239582865661992"), env });
   const men = driverMention(drv, drv ? await who.resolve(drv) : null);

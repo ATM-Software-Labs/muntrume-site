@@ -1,6 +1,6 @@
 /**
  * Short motivational messages for #races (REST only, 0 D1 reads).
- * ES / EN / CA rotation, no repetition of recent phrases, strict cooldown and daily cap.
+ * Spanish by default (explicit RACES_LANG = en / ca only), no repetition of recent phrases, strict cooldown and daily cap.
  * Storage is written ONLY when a message is actually sent.
  */
 export const RACES_CHANNEL_ID = "1374758830977712148";
@@ -54,11 +54,15 @@ export function madridDayKey(ms) {
 }
 
 /** Picks language by rotation and a phrase not used recently. recent: array of "lang:index". */
-export function pickPhrase(state = {}, rand = Math.random) {
+export function racesMotivationLang(env = {}) {
+  const base = String((env && env.RACES_LANG) || "").trim().toLowerCase().split(/[-_]/)[0];
+  return LANGS.includes(base) ? base : "es";
+}
+
+/** Picks a phrase in one fixed language (#races default: Spanish) not used recently. */
+export function pickPhrase(state = {}, rand = Math.random, lang = "es") {
   const recent = Array.isArray(state.recent) ? state.recent : [];
-  const lastLang = state.lastLang;
-  const order = LANGS.filter((l) => l !== lastLang);
-  const lang = order[Math.floor(rand() * order.length)] || LANGS[0];
+  lang = LANGS.includes(lang) ? lang : "es";
   const usedIdx = new Set(recent.map((k) => String(k).split(":")[1])); // same phrase in another language counts as used
   const strict = PHRASES[lang].map((_, i) => lang + ":" + i).filter((k) => !recent.includes(k) && !usedIdx.has(k.split(":")[1]));
   const pool = strict.length ? strict : PHRASES[lang].map((_, i) => lang + ":" + i).filter((k) => !recent.includes(k));
@@ -116,7 +120,7 @@ export async function maybeSendRacesMotivation({ env = {}, api, store, now = () 
   const gate = canSend(state, t);
   if (!gate.ok) return { ok: true, skipped: true, reason: gate.reason, writes: 0 };
   if (!explicit && typeof channelBusy === "function" && (await channelBusy(channelId, t))) return { ok: true, skipped: true, reason: "channel_gap", writes: 0 }; // another automated post just went out in #races
-  const pick = pickPhrase(state, rand);
+  const pick = pickPhrase(state, rand, racesMotivationLang(env));
   if (dryRun) return { ok: true, dryRun: true, lang: pick.lang, text: pick.text, writes: 0 };
   let timer;
   const res = await Promise.race([
