@@ -17,6 +17,8 @@
  * - Storage is written only after a message is really sent (one put); skips write nothing.
  */
 
+import { MOTIVATION_KEY, pickSessionPhrases, recordPhraseKeys } from "./races-motivation.mjs";
+
 export const STATE_KEY = "channel_automations_v1";
 export const API_TIMEOUT_MS = 6000;
 export const CHANNEL_MIN_GAP_MS = 2 * 3600_000;
@@ -131,16 +133,26 @@ const T = {
   },
 };
 
-function sessionLines(w, t) {
+function sessionLines(w, t, phrases = null) {
   const out = [];
   if (w.necTrack) out.push(t.nec + " — " + trackLine(w.necTrack, w.necConfig));
   if (w.gtSprintTrack) out.push(t.gt + " — " + trackLine(w.gtSprintTrack, w.gtSprintConfig));
   if (w.imsaTrack) out.push(t.multi + " — " + trackLine(w.imsaTrack, w.imsaConfig));
-  return out.map((l, i) => (i + 1) + ". " + l);
+  return out.map((l, i) => (i + 1) + ". " + l + (phrases && phrases[i] ? "\n   _" + clean(phrases[i]) + "_" : ""));
+}
+/** Number of race sessions in this week's data (used to pick one phrase per session). */
+export function sessionCount(data = {}, nowMs = Date.now()) {
+  const w = seasonWeek(data, nowMs);
+  return [w.necTrack, w.gtSprintTrack, w.imsaTrack].filter(Boolean).length;
+}
+/** Post language for an automation in the current week (same rule as buildAutomationPost). */
+export function automationLang(name, data = {}, nowMs = Date.now()) {
+  const w = seasonWeek(data, nowMs);
+  return langForWeek(w.weekNum, Math.max(0, Object.keys(AUTOMATION_SLOTS).indexOf(name)));
 }
 
 /** Builds the post for one automation. Pure and deterministic (no I/O). Returns null when there is nothing to say. */
-export function buildAutomationPost(name, { data = {}, nowMs = Date.now(), origin = "https://muntru.me", lang = null } = {}) {
+export function buildAutomationPost(name, { data = {}, nowMs = Date.now(), origin = "https://muntru.me", lang = null, phrases = null } = {}) {
   const site = String(origin || "https://muntru.me").replace(/\/+$/, "");
   const link = (p) => "<" + site + SITE_PAGES[p] + ">";
   const w = seasonWeek(data, nowMs);
@@ -153,7 +165,7 @@ export function buildAutomationPost(name, { data = {}, nowMs = Date.now(), origi
   let lines;
   if (name === "raceSession") {
     if (!sessions.length) return null;
-    lines = ["**" + t.sessions + " · " + t.week + " " + w.weekNum + "**", ...sessions, t.sessionsFoot];
+    lines = ["**" + t.sessions + " · " + t.week + " " + w.weekNum + "**", ...sessionLines(w, t, phrases), t.sessionsFoot];
   } else if (name === "setupsStatus") {
     const g = data.garage61 || {};
     const variants = (Array.isArray(data.variants) && data.variants.length ? data.variants : ["_Q", "_R", "_END", "_W"]).join(" · ");
@@ -211,7 +223,7 @@ export async function withTimeout(promiseFactory, ms = API_TIMEOUT_MS) {
  * Posts one automation if it is due-safe: not posted this week, channel gap respected, content available.
  * Writes storage once, only after a successful send.
  */
-export async function runChannelAutomation(name, { env = {}, api, store, data = {}, meta = null, now = Date.now(), dryRun = false, timeoutMs = API_TIMEOUT_MS, log = () => {} } = {}) {
+export async function runChannelAutomation(name, { env = {}, api, store, data = {}, meta = null, now = Date.now(), dryRun = false, timeoutMs = API_TIMEOUT_MS, log = () => {}, explicit = false, rand = Math.random } = {}) {
   if (String(env.CHANNEL_AUTOMATIONS_ENABLED ?? "1") === "0") return { ok: true, skipped: true, reason: "disabled", writes: 0 };
   if (!AUTOMATION_SLOTS[name]) return { ok: false, skipped: true, reason: "unknown", writes: 0 };
   const channelId = resolveAutomationChannel(name, { env, meta });
@@ -220,8 +232,14 @@ export async function runChannelAutomation(name, { env = {}, api, store, data = 
   const wk = weekKey(now);
   if (state[name] && state[name].week === wk) return { ok: true, skipped: true, reason: "already_posted", writes: 0 };
   const lastInChannel = Number((state.lastByChannel || {})[channelId] || 0);
-  if (lastInChannel && now - lastInChannel < CHANNEL_MIN_GAP_MS) return { ok: true, skipped: true, reason: "channel_gap", writes: 0 };
-  const post = buildAutomationPost(name, { data, nowMs: now, origin: env.PUBLIC_SITE_ORIGIN });
+  if (!explicit && lastInChannel && now - lastInChannel < CHANNEL_MIN_GAP_MS) return { ok: true, skipped: true, reason: "channel_gap", writes: 0 };
+  // RACES: one distinct motivational phrase per race session, never one of the last 8 used in #races.
+  let picked = [];
+  if (name === "raceSession") {
+    const mot = (await store.get(MOTIVATION_KEY)) || {};
+    picked = pickSessionPhrases(automationLang(name, data, now), sessionCount(data, now), Array.isArray(mot.recent) ? mot.recent : [], rand);
+  }
+  const post = buildAutomationPost(name, { data, nowMs: now, origin: env.PUBLIC_SITE_ORIGIN, phrases: picked.length ? picked.map((p) => p.text) : null });
   if (!post) return { ok: true, skipped: true, reason: "no_content", writes: 0 };
   if (dryRun) return { ok: true, dryRun: true, channelId, ...post, writes: 0 };
   const res = await withTimeout(() => api("POST", "/channels/" + channelId + "/messages", { content: post.content, allowed_mentions: { parse: [] }, flags: 4 }), timeoutMs);
@@ -231,8 +249,9 @@ export async function runChannelAutomation(name, { env = {}, api, store, data = 
   }
   const next = { ...state, [name]: { week: wk, at: now, lang: post.lang }, lastByChannel: { ...(state.lastByChannel || {}), [channelId]: now } };
   await store.put(STATE_KEY, next);
+  const extra = picked.length ? await recordPhraseKeys(store, picked.map((p) => p.key)) : 0;
   log({ msg: "channel_automation_sent", name, channelId, lang: post.lang });
-  return { ok: true, action: "sent", channelId, lang: post.lang, writes: 1 };
+  return { ok: true, action: "sent", channelId, lang: post.lang, messageId: (res.data && res.data.id) || null, phrases: picked.length, writes: 1 + extra };
 }
 
 /** True when an automated post went to channelId less than CHANNEL_MIN_GAP_MS ago (used by the #races motivation). */

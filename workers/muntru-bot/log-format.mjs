@@ -75,7 +75,7 @@ export function toMarkdownLog(text, { at = Date.now(), status = null } = {}) {
 export const TASK_LABELS = Object.freeze({
   newsletter: "Boletín", ownerDigest: "Resumen al propietario", dailyDigest: "Resumen diario", radar: "Radar",
   serverHealth: "Salud del servidor", bopLaps: "BoP / vueltas", weeklyBriefing: "Briefing semanal", setupsUpdates: "Novedades de setups",
-  racesMotivation: "Mensaje motivador en RACES", raceSession: "Sesiones en RACES", setupsStatus: "Estado de setups",
+  racesMotivation: "Mensaje motivador en RACES", racePhrases: "Frases por carrera en RACES", raceSession: "Sesiones en RACES", setupsStatus: "Estado de setups",
   automatedStatus: "Estado de feeds", communityDigest: "Recursos en COMMUNITY", guidesHotlaps: "Guías y hotlap", reminders: "Recordatorios",
 });
 
@@ -120,7 +120,7 @@ function describeResult(r) {
 }
 
 /** Markdown summary of a scheduled run, or null when nothing real happened (no spam). */
-export function formatTasksSummary(results = {}, { at = Date.now() } = {}) {
+export function formatTasksSummary(results = {}, { at = Date.now(), title = "Tareas programadas" } = {}) {
   // serverHealth already posts its own report to the log channel; only its failures are repeated here.
   const entries = Object.entries(results || {}).filter(([name, r]) => isTaskActivity(r) && !(name === "serverHealth" && r && r.botLogMessageId));
   if (!entries.length) return null;
@@ -129,5 +129,5 @@ export function formatTasksSummary(results = {}, { at = Date.now() } = {}) {
   const skipped = Object.keys(results || {}).length - entries.length;
   if (skipped > 0) items.push(["Sin cambios", skipped + (skipped === 1 ? " tarea omitida" : " tareas omitidas")]);
   const status = failed ? (failed === entries.length ? "Error" : "Con avisos (" + failed + ")") : "OK";
-  return formatLogSummary({ title: "Tareas programadas", at, status, items });
+  return formatLogSummary({ title, at, status, items });
 }

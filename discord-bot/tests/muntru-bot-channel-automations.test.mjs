@@ -98,11 +98,11 @@ test("Guides & Hotlaps: base guide, official muntru.me pages, weekly hotlap; nev
 test("send: one write only after a real send; week dedupe and channel gap skip with 0 writes", async () => {
   const store = memStore(); const calls = [];
   const r = await runChannelAutomation("raceSession", { api: okApi(calls), store, data: DATA, now: THU });
-  assert.equal(r.action, "sent"); assert.equal(r.writes, 1); assert.deepEqual(store.writes, [STATE_KEY]);
+  assert.equal(r.action, "sent"); assert.equal(r.writes, 2); assert.deepEqual(store.writes, [STATE_KEY, "races_motivation_v1"]); // + the per-session phrase keys
   assert.equal(calls[0].r, "/channels/" + CHANNELS.races + "/messages");
   assert.deepEqual(calls[0].b.allowed_mentions, { parse: [] });
   const again = await runChannelAutomation("raceSession", { api: okApi(calls), store, data: DATA, now: THU + 60_000 });
-  assert.equal(again.reason, "already_posted"); assert.equal(store.writes.length, 1); assert.equal(calls.length, 1);
+  assert.equal(again.reason, "already_posted"); assert.equal(store.writes.length, 2); assert.equal(calls.length, 1);
   // next week, but another automated post in the same channel less than the gap ago
   const s2 = memStore({ [STATE_KEY]: { lastByChannel: { [CHANNELS.races]: MON_W2 + 3 * 86400_000 - 60_000 } } });
   const g = await runChannelAutomation("raceSession", { api: okApi(), store: s2, data: DATA, now: MON_W2 + 3 * 86400_000 });
@@ -151,4 +151,37 @@ test("#races motivation: skips (0 writes) right after a session notice, and is b
   assert.equal(ok.sent, true); assert.equal(store.writes.length, 1);
   const cd = await maybeSendRacesMotivation({ api: okApi(), store, now: () => THU + 3600_000 });
   assert.equal(cd.skipped, true); assert.equal(store.writes.length, 1);
+});
+
+test("RACES: each session of the day gets its own distinct phrase, never one of the last 8, in the post language", async () => {
+  const { PHRASES, MOTIVATION_KEY, RECENT_KEEP } = await import("../../workers/muntru-bot/races-motivation.mjs");
+  const lang = automations.automationLang("raceSession", DATA, THU);
+  const recent = PHRASES[lang].slice(0, RECENT_KEEP).map((_, i) => lang + ":" + i);
+  const store = memStore({ [MOTIVATION_KEY]: { recent, day: "2026-12-16", count: 1 } });
+  const calls = [];
+  const r = await runChannelAutomation("raceSession", { api: okApi(calls), store, data: DATA, now: THU, rand: () => 0 });
+  assert.equal(r.action, "sent"); assert.equal(r.phrases, 2);
+  const lines = calls[0].b.content.split("\n").filter((l) => /^\s+_.+_$/.test(l)).map((l) => l.trim().slice(1, -1));
+  assert.equal(lines.length, 2, "one phrase under each of the 2 sessions");
+  assert.notEqual(lines[0], lines[1]);
+  for (const l of lines) { assert.ok(PHRASES[lang].includes(l)); assert.ok(!recent.map((k) => PHRASES[lang][Number(k.split(":")[1])]).includes(l), "not a recent phrase"); }
+  const mot = store.st.get(MOTIVATION_KEY);
+  assert.equal(mot.recent.length, RECENT_KEEP); assert.equal(mot.count, 1, "daily motivator count untouched");
+});
+
+test("explicit immediate run skips only the channel gap; the motivator can follow the sessions post", async () => {
+  const s2 = memStore({ [STATE_KEY]: { lastByChannel: { [CHANNELS.races]: THU - 60_000 } } });
+  const g = await runChannelAutomation("raceSession", { api: okApi(), store: s2, data: DATA, now: THU });
+  assert.equal(g.reason, "channel_gap");
+  const e = await runChannelAutomation("raceSession", { api: okApi(), store: s2, data: DATA, now: THU, explicit: true });
+  assert.equal(e.action, "sent");
+  const again = await runChannelAutomation("raceSession", { api: okApi(), store: s2, data: DATA, now: THU + 1000, explicit: true });
+  assert.equal(again.reason, "already_posted", "weekly dedupe still applies");
+  const busy = async () => true;
+  const m1 = await maybeSendRacesMotivation({ api: okApi(), store: s2, now: () => THU, channelBusy: busy });
+  assert.equal(m1.reason, "channel_gap");
+  const m2 = await maybeSendRacesMotivation({ api: okApi(), store: s2, now: () => THU, channelBusy: busy, explicit: true, rand: () => 0.5 });
+  assert.equal(m2.sent, true);
+  const m3 = await maybeSendRacesMotivation({ api: okApi(), store: s2, now: () => THU + 1000, channelBusy: busy, explicit: true });
+  assert.equal(m3.reason, "cooldown", "cooldown / daily cap still apply to explicit runs");
 });

@@ -38,14 +38,14 @@ test("madrid hour helpers (winter, UTC+1)", () => {
 });
 
 test("plan: overdue tasks are due, next alarm is the next real task (19:00 Madrid)", () => {
-  const p = planTasks(NOW, { newsletterDoneDay: null, radarLast: 0, healthLast: 0, bopLast: 0 }, { DAILY_DIGEST_ENABLED: "1", CHANNEL_AUTOMATIONS_ENABLED: "0" });
+  const p = planTasks(NOW, { newsletterDoneDay: null, radarLast: 0, healthLast: 0, bopLast: 0 }, { DAILY_DIGEST_ENABLED: "1", CHANNEL_AUTOMATIONS_ENABLED: "0", RACE_PHRASES_ENABLED: "0" });
   assert.deepEqual(p.due.sort(), ["bopLaps", "newsletter", "radar", "serverHealth", "setupsUpdates", "weeklyBriefing"].sort());
   assert.equal(p.next.name, "racesMotivation"); // 19:00 Madrid, before the 21:00 owner digest
   assert.equal(new Date(p.next.at).toISOString(), "2026-12-17T18:00:00.000Z");
 });
 
 test("plan: nothing due -> next is the earliest future task; done tasks are not due again (no duplicates)", () => {
-  const p = planTasks(NOW, { newsletterDoneDay: "2026-12-17", radarLast: NOW - 3600_000, healthLast: NOW - 3600_000, bopLast: NOW - 3600_000, weeklyBriefingDay: "2026-12-17", setupsUpdatesDay: "2026-12-17" }, { CHANNEL_AUTOMATIONS_ENABLED: "0" });
+  const p = planTasks(NOW, { newsletterDoneDay: "2026-12-17", radarLast: NOW - 3600_000, healthLast: NOW - 3600_000, bopLast: NOW - 3600_000, weeklyBriefingDay: "2026-12-17", setupsUpdatesDay: "2026-12-17" }, { CHANNEL_AUTOMATIONS_ENABLED: "0", RACE_PHRASES_ENABLED: "0" });
   assert.deepEqual(p.due, []);
   assert.equal(p.next.name, "radar");
   assert.equal(p.next.at, NOW - 3600_000 + 6 * 3600_000);
@@ -105,9 +105,23 @@ test("configure while asleep schedules the catch-up alarm instead of deleting it
 });
 
 test("going to sleep keeps a one-shot task alarm", async () => {
-  const d = makeDO({ radar_last_run_ms: Date.now(), server_health_last_run_ms: Date.now(), newsletter_trigger_v1: { day: new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date()), ok: true }, sched_marks_v1: { weeklyBriefingDay: "x", setupsUpdatesDay: "x" } });
+  const d = makeDO({ radar_last_run_ms: Date.now(), server_health_last_run_ms: Date.now(), newsletter_offd1_v1: { day: new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date()), ok: true }, sched_marks_v1: { weeklyBriefingDay: "x", setupsUpdatesDay: "x" } });
   d.bot.awake = true;
   await d.bot.goToSleep("idle");
   assert.equal(d.bot.awake, false);
   assert.ok(d.alarm() === null || d.alarm() > Date.now());
+});
+
+test("plan: race phrases every 90 min only inside 10:00–23:00 Madrid (no 24/7 loop)", () => {
+  const env = { CHANNEL_AUTOMATIONS_ENABLED: "0" };
+  const noon = Date.parse("2026-12-17T11:00:00Z"); // 12:00 Madrid
+  assert.ok(planTasks(noon, { racePhrasesLast: 0 }, env).due.includes("racePhrases"));
+  const recent = planTasks(noon, { racePhrasesLast: noon - 30 * 60_000 }, env);
+  assert.ok(!recent.due.includes("racePhrases"));
+  assert.equal(recent.schedule.find((s) => s.name === "racePhrases").at, noon + 60 * 60_000);
+  const night = Date.parse("2026-12-17T23:30:00Z"); // 00:30 Madrid
+  const n = planTasks(night, { racePhrasesLast: 0 }, env);
+  assert.ok(!n.due.includes("racePhrases"));
+  assert.equal(new Date(n.schedule.find((s) => s.name === "racePhrases").at).toISOString(), "2026-12-18T09:00:00.000Z");
+  assert.ok(!planTasks(noon, {}, { ...env, RACE_PHRASES_ENABLED: "0" }).schedule.some((s) => s.name === "racePhrases"));
 });

@@ -1,0 +1,95 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  parseRaceResultMessage, raceOutcome, pickResultPhrase, buildResultReply, catchUpRacePhrases, fetchTodayResults, nextLang,
+  RACE_PHRASES_KEY, RACES_CHANNEL_ID, RESULT_BOT_IDS, RECENT_KEEP, RESULT_PHRASES,
+} from "../../workers/muntru-bot/race-phrases.mjs";
+
+const SELF = "1581452035994292278";
+const ENV = { DISCORD_APPLICATION_ID: SELF };
+const NOW = Date.parse("2026-12-17T12:30:00Z"); // 13:30 Madrid
+function result(id, ts, title, irDelta, inc, start = "P20") {
+  return {
+    id, timestamp: ts, author: { id: RESULT_BOT_IDS[0], username: "Race Admin", bot: true }, content: "",
+    embeds: [{ title: "🏁 Race Results: " + title, fields: [
+      { name: "Series", value: "GT Sprint Series" }, { name: "Track", value: "Autodromo Nazionale Monza - Grand Prix" },
+      { name: "Car", value: "Acura NSX GT3 EVO 22" }, { name: "Start Position", value: start }, { name: "SOF", value: "3043" },
+      { name: "Driver 1: Alberto Trujillo", value: "<@796514179707437089> | SR: 1.56 (" + (irDelta > 0 ? "+0.37" : "-0.20") + ") | iR: 3429 (" + (irDelta > 0 ? "+" : "") + irDelta + ") | Incidents: " + inc + " | Laps: 22" },
+    ] }],
+  };
+}
+const MSGS = [
+  { id: "900", timestamp: "2026-12-17T11:23:08Z", author: { id: SELF, bot: true }, content: "x", message_reference: { message_id: "old-test" } },
+  { id: "899", timestamp: "2026-12-17T11:19:56Z", author: { id: RESULT_BOT_IDS[0], bot: true }, content: "Test notification from iRacePlan.com", embeds: [] },
+  result("898", "2026-12-17T11:04:43Z", "🥇 P1/27", 87, 0, "P23"),
+  result("897", "2026-12-17T09:03:30Z", "P15/22", -34, 6),
+  result("896", "2026-12-16T23:10:58Z", "P9/29", 49, 13), // yesterday (Madrid 00:10 on the 17th!) -> counts as today
+  result("895", "2026-12-16T19:19:29Z", "P21/30", -31, 9), // yesterday, already answered
+  { id: "894", timestamp: "2026-12-16T19:19:30Z", author: { id: SELF, bot: true }, content: "Ánimo", message_reference: { message_id: "895" } },
+  { id: "893", timestamp: "2026-12-17T10:00:00Z", author: { id: "1056428300588818432", username: "human" }, content: "P1 hoy!", embeds: [] },
+];
+function api(msgs, posts, { failPost = false } = {}) {
+  return async (m, r, b) => {
+    if (m === "GET") return { ok: true, status: 200, data: msgs };
+    posts.push({ r, b });
+    return failPost ? { ok: false, status: 500 } : { ok: true, status: 200, data: { id: "r" + posts.length } };
+  };
+}
+function memStore(seed = {}) { const st = new Map(Object.entries(seed)); const writes = []; return { st, writes, get: async (k) => st.get(k), put: async (k, v) => { writes.push(k); st.set(k, v); } }; }
+
+test("parses the results embed and classifies the outcome", () => {
+  const r = parseRaceResultMessage(MSGS[2]);
+  assert.deepEqual([r.finishPos, r.fieldSize, r.startPos, r.irDelta, r.srDelta, r.incidents, r.laps], [1, 27, 23, 87, 0.37, 0, 22]);
+  assert.equal(r.driver, "Alberto Trujillo");
+  assert.equal(raceOutcome(r), "good");
+  assert.equal(raceOutcome(parseRaceResultMessage(MSGS[3])), "bad");
+  assert.equal(parseRaceResultMessage(MSGS[1]), null, "test notification is not a race");
+  assert.match(buildResultReply(r, "Frase."), /^\*\*P1\/27\*\* · Monza GP · Acura NSX GT3 EVO 22 · iR \+87 · SR \+0\.37 · 0x\nFrase\.$/);
+});
+
+test("phrases rotate ES -> EN -> CA and never repeat any of the last 8", () => {
+  assert.deepEqual([nextLang(null), nextLang("es"), nextLang("en"), nextLang("ca")], ["es", "en", "ca", "es"]);
+  let st = { recent: [], lastLang: null };
+  const seen = [];
+  for (let i = 0; i < 30; i++) {
+    const p = pickResultPhrase("neutral", st, Math.random);
+    assert.ok(!st.recent.includes(p.key), "not among the last 8");
+    seen.push(p.lang);
+    st = { recent: [...st.recent, p.key].slice(-RECENT_KEEP), lastLang: p.lang };
+  }
+  assert.deepEqual(seen.slice(0, 6), ["es", "en", "ca", "es", "en", "ca"]);
+  for (const o of Object.keys(RESULT_PHRASES)) for (const l of ["es", "en", "ca"]) assert.ok(RESULT_PHRASES[o][l].length >= 5);
+});
+
+test("catch-up: one reply per race of today without a bot reply, oldest first, one storage write", async () => {
+  const posts = []; const store = memStore();
+  const r = await catchUpRacePhrases({ env: ENV, api: api(MSGS, posts), store, now: NOW, rand: () => 0 });
+  assert.equal(r.action, "sent"); assert.equal(r.sent, 3); assert.equal(r.writes, 1);
+  assert.deepEqual(posts.map((p) => p.b.message_reference.message_id), ["896", "897", "898"]);
+  for (const p of posts) {
+    assert.equal(p.r, "/channels/" + RACES_CHANNEL_ID + "/messages");
+    assert.deepEqual(p.b.allowed_mentions, { parse: [], replied_user: false });
+    assert.equal(p.b.message_reference.fail_if_not_exists, false);
+  }
+  assert.equal(new Set(posts.map((p) => p.b.content.split("\n")[1])).size, 3, "a different phrase for each race");
+  assert.deepEqual(store.writes, [RACE_PHRASES_KEY]);
+  const again = await catchUpRacePhrases({ env: ENV, api: api(MSGS, posts), store, now: NOW + 60_000 });
+  assert.equal(again.reason, "no_new_items"); assert.equal(posts.length, 3); assert.equal(store.writes.length, 1);
+});
+
+test("never answers humans, itself, other days, #general or RACE FORUM; failures stop with no write; dry-run writes nothing", async () => {
+  const posts = [];
+  const dry = await catchUpRacePhrases({ env: ENV, api: api(MSGS, posts), store: memStore(), now: NOW, dryRun: true });
+  assert.equal(dry.dryRun, true); assert.equal(dry.previews.length, 3); assert.equal(posts.length, 0);
+  const store = memStore();
+  const f = await catchUpRacePhrases({ env: ENV, api: api(MSGS, posts, { failPost: true }), store, now: NOW });
+  assert.equal(f.ok, false); assert.equal(posts.length, 1, "stops at the first failure"); assert.equal(store.writes.length, 0);
+  assert.equal((await catchUpRacePhrases({ env: { ...ENV, RACES_RESULTS_CHANNEL_ID: "1188239583478022167" }, api: api(MSGS, []), store, now: NOW })).reason, "channel_blocked");
+  assert.equal((await catchUpRacePhrases({ env: { ...ENV, RACES_RESULTS_CHANNEL_ID: "1351882142078079017" }, api: api(MSGS, []), store, now: NOW })).reason, "channel_blocked");
+  assert.equal((await catchUpRacePhrases({ env: { ...ENV, RACE_PHRASES_ENABLED: "0" }, api: api(MSGS, []), store, now: NOW })).reason, "disabled");
+  const t0 = Date.now();
+  const hang = await catchUpRacePhrases({ env: ENV, api: () => new Promise(() => {}), store, now: NOW, timeoutMs: 30 });
+  assert.equal(hang.ok, false); assert.ok(Date.now() - t0 < 2000);
+  const today = await fetchTodayResults({ env: ENV, api: api(MSGS, []), now: NOW });
+  assert.deepEqual(today.results.map((x) => x.id), ["896", "897", "898"]);
+});
