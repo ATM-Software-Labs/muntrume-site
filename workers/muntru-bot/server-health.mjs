@@ -11,6 +11,7 @@
  *    Never starts messages or titles with an emoji; wraps bare URLs in <...>; zero external brands.
  */
 import { auditChannelUtility } from "./archive-organizer.mjs";
+import { toMarkdownLog } from "./log-format.mjs";
 
 export const SERVER_HEALTH_INTERVAL_MS = 24 * 60 * 60 * 1000; // 24 hours
 
@@ -204,7 +205,7 @@ export async function runServerHealthAudit({
   let botLogMessageId = null;
   if (!dryRun && botLogId) {
     const logRes = await api("POST", `/channels/${botLogId}/messages`, {
-      content: reportContent,
+      content: toMarkdownLog(reportContent, { at: nowMs }),
       flags: 4,
       allowed_mentions: { parse: [] },
     });

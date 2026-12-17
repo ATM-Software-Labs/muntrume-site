@@ -65,6 +65,7 @@ import { isOptOutMessage, recordOptOut, detectOutreachLang } from "./outreach-op
 import { createCachedDoStore, createAlarmScheduler } from "./do-budget.mjs";
 import { createConversationEngine, normalizeBotPersona, parseAndComputeNaturalFuel, buildQuickDebrief, buildPreStintBrief, buildQuickSetupHelp } from "./conversation-engine.mjs";
 import { createPromoSetupsManager } from "./promo-setups.mjs";
+import { toMarkdownLog, formatTasksSummary } from "./log-format.mjs";
 
 const GATEWAY = "https://gateway.discord.gg/?v=10&encoding=json";
 // GUILDS + GUILD_MEMBERS (optional) + GUILD_MESSAGES + DIRECT_MESSAGES + MESSAGE_CONTENT.
@@ -76,7 +77,7 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "62";
+export const CODE_REV = "63";
 const DISCORD_API_TIMEOUT_MS = 8000;
 import { runChannelAutomation, channelRecentlyPosted, AUTOMATION_SLOTS, weekKey as automationWeekKey } from "./channel-automations.mjs";
 import { maybeSendRacesMotivation } from "./races-motivation.mjs";
@@ -1032,7 +1033,7 @@ export class GatewayBot extends DurableObject {
       `• Comandos sincronizados: ${guildReg?.ok ? allCmds.length : 0} servidor (HTTP ${guildReg?.status || 0}) · ${globalReg?.ok ? globalCmds.length : 0} globales (HTTP ${globalReg?.status || 0}) · <https://bot.muntru.me>`,
     ].join("\n");
     const pingRes = await this.api("POST", `/channels/${botLogId}/messages`, {
-      content: stripLeadingEmoji(testContent),
+      content: toMarkdownLog(stripLeadingEmoji(testContent)),
       flags: 4,
       allowed_mentions: { parse: [] },
     });
@@ -1238,6 +1239,11 @@ export class GatewayBot extends DurableObject {
     const summary = { at: new Date(now).toISOString(), ran: Object.keys(results), results, wsOpened: false };
     await this.ctx.storage.put("sched_last_run_v1", summary);
     log({ msg: "scheduled_tasks", ran: summary.ran });
+    const logMd = formatTasksSummary(results, { at: now });
+    if (logMd) { // one short Markdown summary in the staff log, only when something was sent or failed; never throws
+      const logCh = String(env.AUTOSORT?.targets?.log || "1581462727489232987");
+      await this.api("POST", "/channels/" + logCh + "/messages", { content: logMd, flags: 4, allowed_mentions: { parse: [] } }).catch(() => null);
+    }
     return summary;
   }
 

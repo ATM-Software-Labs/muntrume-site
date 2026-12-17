@@ -8,6 +8,7 @@
  * - Audits server channels against the coherent Muntrume Motorsport structure (road-only 2027 S1).
  */
 import { stripLeadingEmoji, suppressLinkPreviews } from "../../discord-bot/inactivity-watcher.mjs";
+import { toMarkdownLog } from "./log-format.mjs";
 
 const MAX_EMBED_DESC = 3800;
 
@@ -176,7 +177,7 @@ export async function runArchiveOrganizer({
       ...report.channelAuditNotes.map((n) => `• ${n}`),
     ].join("\n");
     await api("POST", `/channels/${botLogId}/messages`, {
-      content: stripLeadingEmoji(logText),
+      content: toMarkdownLog(stripLeadingEmoji(logText)),
       flags: 4,
       allowed_mentions: { parse: [] },
     });

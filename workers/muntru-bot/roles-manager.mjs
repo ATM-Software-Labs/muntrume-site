@@ -1,3 +1,4 @@
+import { toMarkdownLog } from "./log-format.mjs";
 /**
  * Muntru Bot · Discord Roles Audit & iRacing Consolidation (0 Cloudflare D1 reads).
  *
@@ -256,7 +257,7 @@ export async function consolidateGuildRoles({
       "• Respaldo guardado en JSON del Durable Object (0 D1).",
     ].join("\n");
     const logRes = await api("POST", `/channels/${botLogId}/messages`, {
-      content,
+      content: toMarkdownLog(content),
       flags: 4,
       allowed_mentions: { parse: [] },
     });
