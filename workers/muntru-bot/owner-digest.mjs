@@ -236,7 +236,7 @@ export async function runOwnerDigest({ env = {}, store, api, counters, snapshots
   const t = now();
   const last = store ? await store.get(OWNER_DIGEST_LAST_KEY).catch(() => null) : null;
   if (mode === "scheduled") {
-    if (madridHour(t) !== OWNER_DIGEST_HOUR_MADRID) return { ok: true, action: "skip", reason: "not_time" };
+    if (madridHour(t) < OWNER_DIGEST_HOUR_MADRID) return { ok: true, action: "skip", reason: "not_time" }; // at/after 21:00 Madrid, allows same-day catch-up (dedupe by scheduledDate)
     if (last && last.scheduledDate === madridDate(t)) return { ok: true, action: "skip", reason: "already_sent_today" };
   }
   const c = await counters.load();

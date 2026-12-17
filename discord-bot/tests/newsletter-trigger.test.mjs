@@ -28,10 +28,11 @@ test("triggers once per Madrid day at 10:00 with the internal secret header", as
 
 test("does nothing outside 10:00 Madrid (summer included) or when disabled", async () => {
   const store = memStore(); const calls = [];
-  assert.equal((await maybeTriggerNewsletter({ env: ENV, store, fetchFn: fakeFetch(calls), now: () => Date.parse("2026-12-16T10:05:00Z") })).reason, "not_time");
+  assert.equal((await maybeTriggerNewsletter({ env: ENV, store, fetchFn: fakeFetch(calls), now: () => Date.parse("2026-12-16T08:05:00Z") })).reason, "not_time"); // 09:05 Madrid
+  assert.equal((await maybeTriggerNewsletter({ env: ENV, store, fetchFn: fakeFetch(calls), now: () => Date.parse("2026-12-16T10:05:00Z") })).action, "triggered"); // 11:05 Madrid: same-day catch-up
   assert.equal((await maybeTriggerNewsletter({ env: ENV, store, fetchFn: fakeFetch(calls), now: () => Date.parse("2027-07-01T08:05:00Z") })).action, "triggered");
   assert.equal((await maybeTriggerNewsletter({ env: { ...ENV, NEWSLETTER_TRIGGER_ENABLED: "0" }, store, fetchFn: fakeFetch(calls), now: () => Date.parse("2027-07-02T08:05:00Z") })).reason, "disabled");
-  assert.equal(calls.length, 1);
+  assert.equal(calls.length, 2);
 });
 
 test("failures are logged, retried at most 3 times, missing secret never calls", async () => {

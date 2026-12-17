@@ -76,7 +76,7 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "58";
+export const CODE_REV = "59";
 
 export class GatewayBot extends DurableObject {
   constructor(ctx, env) {
@@ -1172,8 +1172,8 @@ export class GatewayBot extends DurableObject {
     const marks = (await this.ctx.storage.get("sched_marks_v1")) || {};
     const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date(now));
     const run = async (name, fn) => { if (!due.includes(name)) return; try { const r = await fn(); results[name] = r && typeof r === "object" ? { action: r.action || (r.skipped ? "skipped" : "ok"), skipped: !!r.skipped, reason: r.reason, ok: r.ok } : r; } catch (e) { results[name] = { error: String(e && e.message).slice(0, 100) }; } };
-    await run("newsletter", () => triggerNewsletter({ env: { ...this.env, ...env }, store: this.getTeamStore(), now: () => (now >= madridHourToday(now, 10) ? madridHourToday(now, 10) + 60_000 : now), log }));
-    await run("ownerDigest", () => this.runOwnerDigestNow({ mode: "scheduled", atMs: now >= madridHourToday(now, 21) ? madridHourToday(now, 21) + 60_000 : now }));
+    await run("newsletter", () => triggerNewsletter({ env: { ...this.env, ...env }, store: this.getTeamStore(), now: () => now, log }));
+    await run("ownerDigest", () => this.runOwnerDigestNow({ mode: "scheduled" }));
     await run("dailyDigest", async () => { const d = await this.getDigest(); const r = typeof d.maybeSendDaily === "function" ? await d.maybeSendDaily() : null; marks.dailyDigestDay = today; return r; });
     await run("radar", () => this.runRadar({ dryRun: false }));
     await run("serverHealth", () => this.runServerHealth({ dryRun: false }));

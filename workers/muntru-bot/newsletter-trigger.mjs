@@ -17,7 +17,7 @@ const RETRY_GAP_MS = 5 * 60_000;
 export async function maybeTriggerNewsletter({ env = {}, store, fetchFn = (...a) => fetch(...a), now = () => Date.now(), log = () => {} } = {}) {
   if (env.NEWSLETTER_TRIGGER_ENABLED === "0") return { action: "skip", reason: "disabled" };
   const t = now();
-  if (madridHour(t) !== NEWSLETTER_HOUR_MADRID) return { action: "skip", reason: "not_time" };
+  if (madridHour(t) < NEWSLETTER_HOUR_MADRID) return { action: "skip", reason: "not_time" }; // at/after 10:00 Madrid, allows same-day catch-up (dedupe by day)
   const day = madridDate(t);
   const prev = (store && (await store.get(NEWSLETTER_TRIGGER_KEY).catch(() => null))) || null;
   const same = prev && prev.day === day ? prev : null;
