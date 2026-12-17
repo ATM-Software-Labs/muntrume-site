@@ -88,6 +88,22 @@ function onKey(ev: KeyboardEvent): void {
     close(true);
     return;
   }
+  // Allow Enter/Space to activate the next/start button (unlock acceptance)
+  if (ev.key === "Enter" || ev.key === " ") {
+    ev.preventDefault();
+    const next = dialog.querySelector<HTMLButtonElement>("[data-guide-next]");
+    if (!next || next.disabled) return;
+    if (step < STEPS.length - 1) {
+      // Move to next step
+      step += 1;
+      paint();
+      next.focus();
+    } else {
+      // Last step: close (equivalent to clicking "Empezar")
+      close(true);
+    }
+    return;
+  }
 }
 
 function ensureDialog(): HTMLDivElement {

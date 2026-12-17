@@ -3964,6 +3964,9 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
       const raw = localStorage.getItem("mmt_float_hud_positions");
       if (!raw) return;
       const pos = JSON.parse(raw) as Record<string, { left?: string; top?: string; scale?: number; v?: number }>;
+      const hostRect = floatHost.getBoundingClientRect();
+      const hostWidth = hostRect.width || floatHost.clientWidth;
+      const hostHeight = hostRect.height || floatHost.clientHeight;
       for (const [id, coord] of Object.entries(pos)) {
         const el = floatHost.querySelector<HTMLElement>(`[data-widget="${id}"]`);
         if (!el || el.closest("#floatHudChrome, #floatWidgetToggleBar, #floatLayersControlPanel")) continue;
@@ -3976,6 +3979,14 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
         const rawTop = Number.parseFloat(coord.top || "");
         if (coord.left && coord.top && Number.isFinite(rawLeft) && Number.isFinite(rawTop)) {
           // v2 stores visual px; older saves stored the raw CSS left/top (scaled by zoom).
+          // Validate that the position is within reasonable bounds of the float host.
+          // Stale positions (e.g. from a different resolution/DPI) are skipped so that
+          // validateFloatPositions / auto-place can reposition the widget safely.
+          const scaledLeft = rawLeft; // zoom factor applied downstream in placeOverlayCard
+          const scaledTop = rawTop;
+          const outsideHost = scaledLeft < -50 || scaledTop < -50 ||
+            scaledLeft > hostWidth * 2 || scaledTop > hostHeight * 2;
+          if (outsideHost) continue; // skip stale position; will be fixed by validateFloatPositions
           const z = coord.v === 2 ? 1 : cardZoom(el);
           placeOverlayCard(el, rawLeft * z, rawTop * z);
         }
