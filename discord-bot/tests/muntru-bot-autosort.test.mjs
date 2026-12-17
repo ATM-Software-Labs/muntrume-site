@@ -125,6 +125,6 @@ test("staff check and command definitions", () => {
   assert.equal(isStaffMember({ permissions: "8192" }), true);
   assert.equal(isStaffMember({ permissions: "1024" }), false);
   assert.equal(isStaffMember(undefined), false);
-  assert.deepEqual(AUTOSORT_COMMANDS[0].options.map((o) => o.name), ["on", "off", "status", "dry", "live"]);
+  assert.deepEqual(AUTOSORT_COMMANDS[0].options.map((o) => o.name), ["on", "off", "status", "dry", "live", "wake", "sleep"]);
   assert.equal(AUTOSORT_COMMANDS[1].type, 3);
 });

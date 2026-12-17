@@ -425,9 +425,6 @@ export default {
     }
     if (url.pathname === "/" || url.pathname === "/health") {
       const activeWindow = getActiveWindowStatus({ now: new Date(), env });
-      if (env.GATEWAY && env.GATEWAY_ENABLED !== "0" && activeWindow.isActive) {
-        ctx.waitUntil((async () => { const s = await configureGateway(env); if (s) await s.wake(); })().catch(() => {}));
-      }
       return json({
         ok: true,
         name: "Muntru Bot",
@@ -449,9 +446,11 @@ export default {
       });
     }
     if (url.pathname === "/wake") {
+      if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
+      if (!isAuthorizedAdmin(request, env)) return json({ ok: false, error: "unauthorized" }, 401);
       if (!env.GATEWAY) return json({ ok: false, error: "gateway_disabled" }, 503);
       const stub = await configureGateway(env);
-      return json(await stub.wake());
+      return json(await stub.wakeTemporary("http_wake"));
     }
     if (url.pathname === "/seed-channels") {
       if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
@@ -587,8 +586,8 @@ export default {
     }
     if (url.pathname === "/gateway/status" || url.pathname === "/status") {
       if (!env.GATEWAY) return json({ ok: false, error: "gateway_disabled" }, 503);
-      const stub = await configureGateway(env);
-      if (env.GATEWAY_ENABLED !== "0") await stub.ensure(); // idempotent: (re)connects only when it is down
+      // Read-only: never connects or wakes the Gateway (the DO stays asleep/hibernated).
+      const stub = await configureGateway(env); // pushes config / code rev only; does not connect
       return json(await stub.status());
     }
     if (url.pathname !== "/interactions") return json({ ok: false, error: "not_found" }, 404);
@@ -621,7 +620,7 @@ export default {
         const uid = interaction.member?.user?.id || interaction.user?.id || "";
         const qOpt = (interaction.data.options || []).find((o) => o.name === "consulta" || o.name === "texto" || o.name === "tema");
         ctx.waitUntil((async () => {
-          const s = stub || await configureGateway(env);
+          const s = stub || env.GATEWAY.getByName("main");
           if (s) await s.trackCommand({ name: cmdName, userId: uid, query: qOpt ? String(qOpt.value || "") : "", isAi: cmdName === "preguntar" || cmdName === "pregunta" });
         })().catch(() => {}));
       }
@@ -632,7 +631,7 @@ export default {
       if (selfRoleOut && env.GATEWAY) {
         const roleChange = classifySelfRoleReply(selfRoleOut);
         if (roleChange) ctx.waitUntil((async () => {
-          const s = stub || (await configureGateway(env));
+          const s = stub || env.GATEWAY.getByName("main");
           if (s && typeof s.countSelfRoleRemote === "function") await s.countSelfRoleRemote(roleChange);
         })().catch(() => {}));
       }

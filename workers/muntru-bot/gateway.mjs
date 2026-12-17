@@ -33,6 +33,7 @@ import { isGeneralChannel, canReplyToGeneralMention, sanitizeBotText, CHANNEL_RO
 import { syncBopLapsTable, handleBopLapsInteraction, handleBopLapsAutocomplete } from "./bop-laps.mjs";
 import { runFullGeneralMaintenance } from "./general-cleanup-and-archive.mjs";
 import { getActiveWindowStatus } from "./schedule-window.mjs";
+import { idleMs, isActivityMessage, shouldSleep, sleepsInMs } from "./idle-sleep.mjs";
 import {
   pickTeammateReaction,
   canReactInChannel,
@@ -73,7 +74,7 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "55";
+export const CODE_REV = "56";
 
 export class GatewayBot extends DurableObject {
   constructor(ctx, env) {
@@ -105,6 +106,8 @@ export class GatewayBot extends DurableObject {
     this.ws = null; this.seq = null; this.botId = env.DISCORD_APPLICATION_ID || null;
     this.acked = true; this.lastAck = null; this.interval = 41250; this.ready = false; this.connecting = null;
     this.lastIdleTick = 0; this.lastCloseCode = null; this.lastError = null;
+    // Idle sleep: a fresh instance (deploy, eviction, restart) starts ASLEEP: no socket, no alarm, until staff wakes it.
+    this.awake = false; this.lastActivityMs = 0; this.sleepReason = "boot"; this.sourcesCache = null;
   }
   async status() {
     const s = (await this.store.get(["session", "lastReady", "lastAck"])) || new Map();
@@ -117,6 +120,12 @@ export class GatewayBot extends DurableObject {
       ok: true,
       connected: !!this.ws && this.ready,
       hasWs: !!this.ws,
+      power: this.awake ? "active" : "sleeping",
+      sleepsInMs: sleepsInMs({ awake: this.awake, lastActivityMs: this.lastActivityMs, nowMs: Date.now(), idle: idleMs(this.env) }),
+      sleepsInMin: Math.ceil(sleepsInMs({ awake: this.awake, lastActivityMs: this.lastActivityMs, nowMs: Date.now(), idle: idleMs(this.env) }) / 60000),
+      idleMinutes: idleMs(this.env) / 60000,
+      sleepReason: this.awake ? null : this.sleepReason,
+      alarmAt: await this.ctx.storage.getAlarm(),
       lastReady: s.get("lastReady") || null,
       lastAck: this.lastAck || s.get("lastAck") || null,
       lastCloseCode: this.lastCloseCode,
@@ -1092,7 +1101,39 @@ export class GatewayBot extends DurableObject {
     log({ msg: "boot_verify_done", ...summary });
     return summary;
   }
+  /** On-demand wake: opens a temporary Gateway session that sleeps again after IDLE minutes without activity in #general. */
+  async wakeTemporary(reason = "manual") {
+    this.awake = true; this.sleepReason = null; this.lastActivityMs = Date.now();
+    log({ msg: "gateway_wake", reason });
+    if (this.env.GATEWAY_ENABLED !== "0") await this.ensure();
+    if (!this.awake) return { ok: true, power: "sleeping", connected: false };
+    if (!(await this.ctx.storage.getAlarm())) await this.ctx.storage.setAlarm(Date.now() + this.interval);
+    return { ok: true, power: "active", connected: !!this.ws && this.ready, sleepsInMin: Math.ceil(idleMs(this.env) / 60000) };
+  }
+  /** Close the outbound socket and delete the alarm: the DO can then hibernate. No storage writes. */
+  async goToSleep(reason = "idle") {
+    this.awake = false; this.sleepReason = reason;
+    const ws = this.ws; this.ws = null; this.ready = false;
+    try { ws && ws.close(1000); } catch {}
+    try { await this.ctx.storage.deleteAlarm(); } catch {}
+    log({ msg: "gateway_sleep", reason });
+    return { ok: true, power: "sleeping" };
+  }
+  async powerStatus() {
+    const idle = idleMs(this.env);
+    const left = sleepsInMs({ awake: this.awake, lastActivityMs: this.lastActivityMs, nowMs: Date.now(), idle });
+    return { power: this.awake ? "active" : "sleeping", connected: !!this.ws && this.ready, sleepsInMin: Math.ceil(left / 60000), idleMinutes: idle / 60000 };
+  }
+  async sources() {
+    if (!this.sourcesCache) {
+      const env = await this.mergedEnv();
+      const raw = env.AUTOSORT && typeof env.AUTOSORT === "object" ? env.AUTOSORT.sources : null;
+      this.sourcesCache = Array.isArray(raw) && raw.length ? raw.map(String) : [String(env.GENERAL_CHANNEL_ID || "1188239583478022167")];
+    }
+    return this.sourcesCache;
+  }
   async wake() {
+    if (!this.awake) return { ok: true, power: "sleeping", connected: false, note: "asleep: use /autosort wake" };
     if (this.env.GATEWAY_ENABLED !== "0") await this.ensure();
     const curAlarm = await this.ctx.storage.getAlarm();
     if (!curAlarm) await this.ctx.storage.setAlarm(Date.now() + this.interval);
@@ -1102,6 +1143,7 @@ export class GatewayBot extends DurableObject {
   async autosort(patch) { const s = await this.getSorter(); return patch ? s.setMode(patch) : s.status(); }
   async manualForward(args) { return (await this.getSorter()).manualForward(args); }
   async ensure() {
+    if (!this.awake) return { ok: true, connected: false, sleeping: true };
     if (this.ws && this.ready) return { ok: true, connected: true };
     if (!this.ws) await this.connect();
     // Give the Discord handshake up to 1.5s to emit READY/RESUMED before returning status.
@@ -1114,14 +1156,7 @@ export class GatewayBot extends DurableObject {
     if (this.connecting) return this.connecting;
     this.connecting = (async () => {
       if (!this.env.DISCORD_BOT_TOKEN) { this.lastError = "no_token"; this.countOwner((k) => k.error(this.lastError)); log({ msg: "gateway_no_token" }); return; }
-      const win = await this.getActiveWindow();
-      if (!win.isActive) {
-        try { this.ws && this.ws.close(1000); } catch {}
-        this.ws = null; this.ready = false;
-        await this.ctx.storage.setAlarm(Date.now() + win.msUntilNextActive);
-        log({ msg: "gateway_sleep_window", localTime: win.localTime, nextActiveInMin: Math.ceil(win.msUntilNextActive / 60000) });
-        return;
-      }
+      if (!this.awake) return;
       try { this.ws && this.ws.close(1000); } catch {}
       this.ws = null; this.ready = false; this.lastError = null;
       const resumeUrl = await this.ctx.storage.get("resumeUrl");
@@ -1250,6 +1285,7 @@ export class GatewayBot extends DurableObject {
             if (eng) await eng.onGuildMemberAdd(m.d);
           }
         } else if (m.t === "MESSAGE_CREATE") {
+          if (isActivityMessage(m.d, await this.sources())) this.lastActivityMs = Date.now();
           const isBotOrHook = Boolean(m.d?.author?.bot || m.d?.webhook_id);
           if (!isBotOrHook) {
             await (await this.getDigest()).recordMessage(m.d);
@@ -1528,6 +1564,7 @@ export class GatewayBot extends DurableObject {
   }
   onClose(ws, code) {
     if (ws !== this.ws) return;
+    if (!this.awake) { this.ws = null; this.ready = false; return; }
     this.ws = null; this.ready = false; this.lastCloseCode = code;
     log({ msg: "gateway_closed", code });
     if (code === 4014 && this.intents === INTENTS_WITH_MEMBERS) { // Server Members intent not enabled in portal: keep Message Content + DMs
@@ -1546,9 +1583,16 @@ export class GatewayBot extends DurableObject {
   async alarm() {
     if (this.env.GATEWAY_ENABLED === "0") { try { this.ws && this.ws.close(1000); } catch {} return; }
     const nowMs = Date.now();
+    if (!this.awake) { // asleep: never keep a loop alive
+      try { this.ws && this.ws.close(1000); } catch {}
+      this.ws = null; this.ready = false;
+      await this.ctx.storage.deleteAlarm();
+      return;
+    }
+    if (shouldSleep({ awake: this.awake, lastActivityMs: this.lastActivityMs, nowMs, idle: idleMs(this.env) })) { await this.goToSleep("idle"); return; }
     const win = await this.getActiveWindow();
-    this.campaignWindowActive = win.isActive;
-    if (!win.isActive) {
+    this.campaignWindowActive = true;
+    if (false) {
       if (this.alarmBudget.shouldPersistSeq(this.seq, nowMs, { force: true })) {
         await this.store.put({ seq: this.seq, lastAck: this.lastAck || new Date(nowMs).toISOString() }).catch(() => {});
       }

@@ -17,6 +17,8 @@ export const AUTOSORT_COMMANDS = [
       { type: 1, name: "status", description: "Ver estado, modo y límites" },
       { type: 1, name: "dry", description: "Modo prueba: solo anota en bot-log, no reenvía" },
       { type: 1, name: "live", description: "Modo real: reenvía una copia al canal correcto" },
+      { type: 1, name: "wake", description: "Despertar el bot temporalmente (se duerme solo tras inactividad)" },
+      { type: 1, name: "sleep", description: "Dormir el bot ahora (cierra la conexión y cancela alarmas)" },
     ],
   },
   { name: MENU_FORWARD_NAME, type: 3, default_member_permissions: MANAGE_MESSAGES, contexts: [0], integration_types: [0] },
@@ -323,6 +325,13 @@ export function buildLangGuidePayload(lang = "es", { origin = "https://muntru.me
   return { content, flags: 68, allowed_mentions: { parse: [] } }; // 64 (ephemeral) | 4 (SUPPRESS_EMBEDS)
 }
 
+export function powerText(p) {
+  if (!p) return "";
+  return p.power === "active"
+    ? "Conexión: **activa** · se duerme en ~" + p.sleepsInMin + " min sin mensajes en #general (inactividad " + p.idleMinutes + " min)."
+    : "Conexión: **dormida** (sin bucle ni alarmas; hiberna). Despiértala con /autosort wake.";
+}
+
 export function modeText(s) {
   const m = s.mode === "live" ? "**Activo (reenvía)**" : s.mode === "dry" ? "**Modo prueba** (solo anota en bot-log)" : "**Desactivado**";
   return "AutoSort: " + m + "\nOrigen: " + s.sources.map((c) => "<#" + c + ">").join(", ") + " · confianza mínima " + Math.round(s.threshold * 100) + " % · máx. " + s.maxPerHour + "/hora · reenviados en la última hora: " + s.forwardedLastHour + "\nLos mensajes originales nunca se borran ni se editan.";
@@ -620,12 +629,15 @@ export function handleAutosortInteraction(interaction, { stub, env }) {
   if (interaction.type === 2 && d.name === "autosort") {
     if (!isStaffMember(interaction.member)) return { response: eph(NO) };
     const sub = d.options?.[0]?.name || "status";
-    const patch = { on: { enabled: true }, off: { enabled: false }, dry: { enabled: true, dry: true }, live: { enabled: true, dry: false }, status: null }[sub];
+    const patch = { on: { enabled: true }, off: { enabled: false }, dry: { enabled: true, dry: true }, live: { enabled: true, dry: false }, status: null, wake: null, sleep: null }[sub];
     return {
       response: { type: 5, data: { flags: 64 } },
       after: async () => {
+        if (sub === "wake" || sub === "on") await stub.wakeTemporary("autosort_" + sub);
+        if (sub === "sleep" || sub === "off") await stub.goToSleep("autosort_" + sub);
         const s = await stub.autosort(patch || undefined);
-        await followup(interaction, env, { content: modeText(s) });
+        const p = typeof stub.powerStatus === "function" ? await stub.powerStatus() : null;
+        await followup(interaction, env, { content: modeText(s) + (p ? "\n" + powerText(p) : "") });
       },
     };
   }
