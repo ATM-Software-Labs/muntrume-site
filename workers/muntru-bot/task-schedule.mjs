@@ -2,6 +2,7 @@
  * One-shot scheduling of the bot's periodic tasks (pure helpers, unit-tested).
  * The Gateway DO alarm is set to the NEXT real task time; no polling loop.
  */
+import { planAutomations, AUTOMATION_SLOTS } from "./channel-automations.mjs";
 const TZ = "Europe/Madrid";
 const HOUR = 3600_000;
 
@@ -38,6 +39,7 @@ export const TASK_DEFS = {
   setupsUpdates: { label: "Novedades de setups (revisión diaria 09:00)", hour: 9 },
   reminders: { label: "Recordatorios" },
   racesMotivation: { label: "Mensaje motivador en #races (19:00)", hour: 19 },
+  ...Object.fromEntries(Object.entries(AUTOMATION_SLOTS).map(([k, v]) => [k, { label: v.label }])),
   gatewayWindow: { label: "Conexión del Gateway (ventana 10:00–22:00)" },
 };
 
@@ -76,6 +78,7 @@ export function planTasks(nowMs, state = {}, env = {}) {
     if (nowMs >= at && state.racesMotivationDay !== madridDateKey(nowMs)) { due.push("racesMotivation"); sched.push({ name: "racesMotivation", at: nowMs }); }
     else sched.push({ name: "racesMotivation", at: nextMadridHour(nowMs, 19) });
   }
+  { const a = planAutomations(nowMs, state.automationMarks || {}, env); due.push(...a.due); sched.push(...a.sched); }
   if (state.windowEdgeMs) sched.push({ name: "gatewayWindow", at: state.windowEdgeMs });
   if (state.nextReminderMs) {
     if (nowMs >= state.nextReminderMs) due.push("reminders");

@@ -76,7 +76,9 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "61";
+export const CODE_REV = "62";
+const DISCORD_API_TIMEOUT_MS = 8000;
+import { runChannelAutomation, channelRecentlyPosted, AUTOMATION_SLOTS, weekKey as automationWeekKey } from "./channel-automations.mjs";
 import { maybeSendRacesMotivation } from "./races-motivation.mjs";
 
 export class GatewayBot extends DurableObject {
@@ -291,7 +293,13 @@ export class GatewayBot extends DurableObject {
     for (let i = 0; i < 2; i++) {
       const headers = { Authorization: "Bot " + this.env.DISCORD_BOT_TOKEN, "Content-Type": "application/json" };
       if (reason) headers["X-Audit-Log-Reason"] = encodeURIComponent(reason);
-      const res = await fetch("https://discord.com/api/v10" + route, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+      let res;
+      try { // short bound on every Discord REST call: a stuck request never blocks the DO
+        res = await fetch("https://discord.com/api/v10" + route, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(DISCORD_API_TIMEOUT_MS) : undefined });
+      } catch (e) {
+        log({ msg: "discord_api_error", route: String(route).slice(0, 80), error: String(e && e.name || e).slice(0, 40) });
+        return { ok: false, status: 0, data: { error: e && e.name === "TimeoutError" ? "timeout" : "network" } };
+      }
       let data = null; try { data = res.status === 204 ? null : await res.json(); } catch {}
       if (res.status === 429 && i === 0) { await new Promise((r) => setTimeout(r, Math.min(5000, ((data && data.retry_after) || 1) * 1000))); continue; }
       return { ok: res.ok, status: res.status, data };
@@ -1158,6 +1166,7 @@ export class GatewayBot extends DurableObject {
       setupsUpdatesDay: marks.setupsUpdatesDay || null,
       nextReminderMs,
       racesMotivationDay: marks.racesMotivationDay || null,
+      automationMarks: marks.automations || {},
     };
   }
   async planNow() {
@@ -1212,8 +1221,15 @@ export class GatewayBot extends DurableObject {
     await run("bopLaps", async () => { const r = await this.syncBopLaps({ dryRun: false }); marks.bopLastMs = now; return r; });
     await run("weeklyBriefing", async () => { const r = await this.sendWeeklyBriefing({ dryRun: false }); marks.weeklyBriefingDay = today; return r; });
     await run("setupsUpdates", async () => { const r = await this.checkSetupsUpdates({ dryRun: false }); marks.setupsUpdatesDay = today; return r; });
+    const autoStore = { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) };
+    for (const name of Object.keys(AUTOMATION_SLOTS)) { // weekly channel posts; marked as handled for the week whatever the outcome (no retry loop)
+      await run(name, async () => {
+        marks.automations = { ...(marks.automations || {}), [name]: automationWeekKey(now) }; // marked first: even a throw is not retried this week
+        return runChannelAutomation(name, { env: { ...this.env, ...env }, api: (m, rr, b) => this.api(m, rr, b), store: autoStore, data: weeklyBriefingData, meta: this.channelMeta, now, log });
+      });
+    }
     await run("racesMotivation", async () => {
-      const r = await maybeSendRacesMotivation({ env: { ...this.env, ...env }, api: (m, rr, b) => this.api(m, rr, b), store: { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) }, log });
+      const r = await maybeSendRacesMotivation({ env: { ...this.env, ...env }, api: (m, rr, b) => this.api(m, rr, b), store: autoStore, log, channelBusy: (ch, t) => channelRecentlyPosted(autoStore, ch, t) });
       marks.racesMotivationDay = today;
       return r;
     });

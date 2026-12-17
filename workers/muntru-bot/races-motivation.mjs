@@ -65,7 +65,7 @@ export function canSend(state = {}, nowMs = Date.now()) {
  * Sends one motivational message to #races if cooldown and daily cap allow.
  * Never reacts to incoming messages (scheduler-only), so it cannot loop.
  */
-export async function maybeSendRacesMotivation({ env = {}, api, store, now = () => Date.now(), rand = Math.random, dryRun = false, log = () => {} }) {
+export async function maybeSendRacesMotivation({ env = {}, api, store, now = () => Date.now(), rand = Math.random, dryRun = false, log = () => {}, channelBusy = null, timeoutMs = 6000 }) {
   if (env.RACES_MOTIVATION_ENABLED === "0") return { ok: true, skipped: true, reason: "disabled", writes: 0 };
   const channelId = String(env.RACES_MOTIVATION_CHANNEL_ID || RACES_CHANNEL_ID);
   if (channelId === String(env.GENERAL_CHANNEL_ID || "1188239583478022167")) return { ok: false, skipped: true, reason: "general_blocked", writes: 0 };
@@ -73,9 +73,14 @@ export async function maybeSendRacesMotivation({ env = {}, api, store, now = () 
   const state = (store && (await store.get(MOTIVATION_KEY))) || {};
   const gate = canSend(state, t);
   if (!gate.ok) return { ok: true, skipped: true, reason: gate.reason, writes: 0 };
+  if (typeof channelBusy === "function" && (await channelBusy(channelId, t))) return { ok: true, skipped: true, reason: "channel_gap", writes: 0 }; // another automated post just went out in #races
   const pick = pickPhrase(state, rand);
   if (dryRun) return { ok: true, dryRun: true, lang: pick.lang, text: pick.text, writes: 0 };
-  const res = await api("POST", "/channels/" + channelId + "/messages", { content: pick.text, allowed_mentions: { parse: [] } });
+  let timer;
+  const res = await Promise.race([
+    Promise.resolve().then(() => api("POST", "/channels/" + channelId + "/messages", { content: pick.text, allowed_mentions: { parse: [] } })).catch(() => ({ ok: false, status: 0 })),
+    new Promise((r) => { timer = setTimeout(() => r({ ok: false, status: 0 }), timeoutMs); }),
+  ]).finally(() => clearTimeout(timer)); // short bound: never hangs, never retries
   if (!res || !res.ok) { log({ msg: "races_motivation_failed", status: res && res.status }); return { ok: false, reason: "discord_" + (res && res.status), writes: 0 }; }
   const day = madridDayKey(t);
   const next = {

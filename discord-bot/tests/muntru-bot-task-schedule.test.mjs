@@ -38,14 +38,14 @@ test("madrid hour helpers (winter, UTC+1)", () => {
 });
 
 test("plan: overdue tasks are due, next alarm is the next real task (19:00 Madrid)", () => {
-  const p = planTasks(NOW, { newsletterDoneDay: null, radarLast: 0, healthLast: 0, bopLast: 0 }, { DAILY_DIGEST_ENABLED: "1" });
+  const p = planTasks(NOW, { newsletterDoneDay: null, radarLast: 0, healthLast: 0, bopLast: 0 }, { DAILY_DIGEST_ENABLED: "1", CHANNEL_AUTOMATIONS_ENABLED: "0" });
   assert.deepEqual(p.due.sort(), ["bopLaps", "newsletter", "radar", "serverHealth", "setupsUpdates", "weeklyBriefing"].sort());
   assert.equal(p.next.name, "racesMotivation"); // 19:00 Madrid, before the 21:00 owner digest
   assert.equal(new Date(p.next.at).toISOString(), "2026-12-17T18:00:00.000Z");
 });
 
 test("plan: nothing due -> next is the earliest future task; done tasks are not due again (no duplicates)", () => {
-  const p = planTasks(NOW, { newsletterDoneDay: "2026-12-17", radarLast: NOW - 3600_000, healthLast: NOW - 3600_000, bopLast: NOW - 3600_000, weeklyBriefingDay: "2026-12-17", setupsUpdatesDay: "2026-12-17" }, {});
+  const p = planTasks(NOW, { newsletterDoneDay: "2026-12-17", radarLast: NOW - 3600_000, healthLast: NOW - 3600_000, bopLast: NOW - 3600_000, weeklyBriefingDay: "2026-12-17", setupsUpdatesDay: "2026-12-17" }, { CHANNEL_AUTOMATIONS_ENABLED: "0" });
   assert.deepEqual(p.due, []);
   assert.equal(p.next.name, "radar");
   assert.equal(p.next.at, NOW - 3600_000 + 6 * 3600_000);
