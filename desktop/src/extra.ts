@@ -3962,11 +3962,15 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
     if (!floatHost) return;
     try {
       const raw = localStorage.getItem("mmt_float_hud_positions");
-      if (!raw) return;
+      if (!raw) {
+        // No saved positions: let layoutDefaultFloatPositions set fresh defaults later.
+        return;
+      }
       const pos = JSON.parse(raw) as Record<string, { left?: string; top?: string; scale?: number; v?: number }>;
       const hostRect = floatHost.getBoundingClientRect();
       const hostWidth = hostRect.width || floatHost.clientWidth;
       const hostHeight = hostRect.height || floatHost.clientHeight;
+      let restored = 0;
       for (const [id, coord] of Object.entries(pos)) {
         const el = floatHost.querySelector<HTMLElement>(`[data-widget="${id}"]`);
         if (!el || el.closest("#floatHudChrome, #floatWidgetToggleBar, #floatLayersControlPanel")) continue;
@@ -3989,7 +3993,42 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
           if (outsideHost) continue; // skip stale position; will be fixed by validateFloatPositions
           const z = coord.v === 2 ? 1 : cardZoom(el);
           placeOverlayCard(el, rawLeft * z, rawTop * z);
+          restored += 1;
         }
+      }
+      // If no saved positions were restored, set default on-screen clamped positions.
+      if (restored === 0) {
+        const defaultPositions: Record<string, { left: string; top: string }> = {
+          leaderboard:   { left: "20px",  top: "20px"  },
+          fuel:          { left: "calc(100% - 140px)", top: "20px"  },
+          trackmap:      { left: "calc(100% - 140px)", top: "calc(100% - 140px)" },
+          tires:         { left: "20px",  top: "calc(100% - 140px)" },
+          weather:       { left: "20px",  top: "calc(100% - 140px)" },
+          lapTimer:      { left: "calc(50% - 70px)", top: "calc(100% - 140px)" },
+          cluster:       { left: "calc(50% - 70px)", top: "20px"  },
+          relative:      { left: "20px",  top: "calc(50% - 50px)" },
+          electronics:   { left: "20px",  top: "calc(50% - 50px)" },
+          pit:           { left: "20px",  top: "calc(50% - 50px)" },
+          delta:         { left: "calc(50% - 70px)", top: "20px"  },
+          spotter:       { left: "calc(50% - 70px)", top: "20px"  },
+          flagMatrix:    { left: "calc(50% - 70px)", top: "calc(50% - 50px)" },
+          conditions:    { left: "calc(50% - 70px)", top: "calc(50% - 50px)" },
+          lights:        { left: "calc(50% - 70px)", top: "20px"  },
+          inputs:        { left: "20px",  top: "calc(50% - 50px)" },
+          radar:         { left: "calc(50% - 70px)", top: "calc(50% - 50px)" },
+          tachometer:    { left: "calc(50% - 70px)", top: "calc(50% - 50px)" },
+          wheel:         { left: "calc(50% - 70px)", top: "calc(50% - 50px)" },
+          waveform:      { left: "calc(50% - 70px)", top: "calc(50% - 20px)" },
+        };
+        overlayCards(floatHost).forEach((el, i) => {
+          const wid = el.dataset.widget || `widget-${i}`;
+          const def = defaultPositions[wid];
+          if (def) {
+            el.style.left = def.left;
+            el.style.top = def.top;
+            restored += 1;
+          }
+        });
       }
     } catch {
       // saved positions are skipped when the payload is unreadable
