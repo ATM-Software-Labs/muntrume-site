@@ -79,7 +79,7 @@ export function auditChannelUtility(guildChannels = []) {
   const active = [];
   const quietEssential = [];
   const reviewCandidates = [];
-  const essentialRe = /welcome|rules|roles|announcements|general|setups|races|laps|race-forum|help|bot-log|commands|designs|clips|archive/i;
+  const essentialRe = /welcome|rules|roles|announcements|app-updates|guides|general|setups|races|laps|race-forum|help|bot-log|commands|designs|clips|archive/i;
 
   for (const c of textChs) {
     const lastMs = snowflakeMs(c.last_message_id);

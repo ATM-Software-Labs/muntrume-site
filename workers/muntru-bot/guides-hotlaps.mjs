@@ -1,7 +1,8 @@
 /**
  * Muntru Bot · Guides & Hotlaps forum (guides-and-hotlaps, type 15 forum in RACING). REST only, 0 Cloudflare D1 reads.
  *
- * - One thread per series (dedupe: stored thread id + active-thread name check), never duplicated.
+ * - One thread per series of the 2027 S1 road schedule (IMSA, GT Sprint, endurance, GT4/TCR, LMP3, cups, formula);
+ *   dedupe: stored thread id + active AND archived thread name check, never duplicated.
  * - Every post opens with a cover image: real YouTube thumbnail (i.ytimg.com) of the week's track video, or a real
  *   muntru.me car image of the series. A post without a valid cover is never sent (no plain-text gallery cards).
  * - Open format first (main), Fixed as a compact secondary reference.
@@ -19,31 +20,93 @@ export const API_TIMEOUT_MS = 6000;
 const FORBIDDEN = new Set(["1188239583478022167", "1351882142078079017"]); // #general, RACE FORUM
 
 const car = (folder, label) => ({ folder, label });
+const GTP = { name: "GTP", cars: [car("porsche963gtp", "Porsche 963 GTP"), car("ferrari499p", "Ferrari 499P"), car("bmwmhybridv8", "BMW M Hybrid V8"), car("acuraarx06gtp", "Acura ARX-06 GTP"), car("cadillacvseriesrgtp", "Cadillac V-Series.R GTP"), car("amvalkyriegtp", "Aston Martin Valkyrie AMR-LMH")] };
+const LMP2 = { name: "LMP2", cars: [car("dallarap217", "Dallara P217")] };
+const GT3_IMSA = [car("bmwm4gt3", "BMW M4 GT3 EVO"), car("fordmustanggt3", "Ford Mustang GT3"), car("porsche992rgt3", "Porsche 911 GT3 R (992)"), car("ferrari296gt3", "Ferrari 296 GT3"), car("chevyvettez06rgt3", "Corvette Z06 GT3.R"), car("mercedesamgevogt3", "Mercedes-AMG GT3 2020"), car("mclaren720sgt3", "McLaren 720S GT3 EVO"), car("acuransxevo22gt3", "Acura NSX GT3 EVO 22"), car("amvantageevogt3", "Aston Martin Vantage GT3 EVO"), car("lamborghinitemerariogt3", "Lamborghini Temerario GT3")];
+const GT3_ALL = [GT3_IMSA[0], GT3_IMSA[1], GT3_IMSA[2], GT3_IMSA[3], car("audir8lmsevo2gt3", "Audi R8 LMS EVO II GT3"), ...GT3_IMSA.slice(4)];
+const GT4 = [car("porsche718gt4", "Porsche 718 Cayman GT4 Clubsport MR"), car("mclaren570sgt4", "McLaren 570S GT4"), car("amvantagegt4", "Aston Martin Vantage GT4"), car("mercedesamggt4", "Mercedes-AMG GT4"), car("bmwm4evogt4", "BMW M4 G82 GT4 Evo"), car("fordmustanggt4", "Ford Mustang GT4")];
+const TCR = [car("hyundaielantracn7", "Hyundai Elantra N TCR"), car("hondacivictyper", "Honda Civic Type R TCR"), car("hyundaivelostern", "Hyundai Veloster N TCR"), car("audirs3lms", "Audi RS3 LMS Gen2 TCR")];
+
+/**
+ * Road series of the 2027 S1 schedule (public/data/season_schedule_2027_s1.json) with one guide thread each.
+ * Cars = the schedule's car list; every /car/<folder>/ page and /assets/cars/<cover>.webp image verified 200 on muntru.me.
+ * tags = forum tag names (besides Open + Hotlap); missing tags are added to the forum once.
+ */
 export const SERIES_GUIDES = Object.freeze({
   imsa: {
-    key: "imsa",
-    short: "IMSA",
-    open: "IMSA iRacing Series",
-    fixed: "IMSA iRacing Series · Fixed",
-    scheduleRe: /^imsa iracing series/i,
-    cover: "/assets/cars/porsche963gtp.webp",
-    classes: [
-      { name: "GTP", cars: [car("porsche963gtp", "Porsche 963 GTP"), car("ferrari499p", "Ferrari 499P"), car("bmwmhybridv8", "BMW M Hybrid V8"), car("acuraarx06gtp", "Acura ARX-06 GTP"), car("cadillacvseriesrgtp", "Cadillac V-Series.R GTP"), car("amvalkyriegtp", "Aston Martin Valkyrie AMR-LMH")] },
-      { name: "GTD (GT3)", cars: [car("bmwm4gt3", "BMW M4 GT3 EVO"), car("fordmustanggt3", "Ford Mustang GT3"), car("porsche992rgt3", "Porsche 911 GT3 R (992)"), car("ferrari296gt3", "Ferrari 296 GT3"), car("chevyvettez06rgt3", "Corvette Z06 GT3.R"), car("mercedesamgevogt3", "Mercedes-AMG GT3 2020"), car("mclaren720sgt3", "McLaren 720S GT3 EVO"), car("acuransxevo22gt3", "Acura NSX GT3 EVO 22"), car("amvantageevogt3", "Aston Martin Vantage GT3 EVO"), car("lamborghinitemerariogt3", "Lamborghini Temerario GT3")] },
-    ],
+    key: "imsa", short: "IMSA", open: "IMSA iRacing Series", fixed: "IMSA iRacing Series · Fixed",
+    scheduleId: "imsa-iracing-series-by-go-fast-2027-season-1", scheduleRe: /^imsa iracing series/i,
+    cover: "/assets/cars/porsche963gtp.webp", tags: ["IMSA"],
+    classes: [GTP, LMP2, { name: "GTD (GT3)", cars: GT3_IMSA }],
   },
   gtSprint: {
-    key: "gtSprint",
-    short: "GT Sprint",
-    open: "GT Sprint Series",
-    fixed: "GT3 Challenge Fixed",
-    scheduleRe: /^gt sprint series/i,
-    cover: "/assets/cars/bmwm4gt3.webp",
-    classes: [
-      { name: "GT3", cars: [car("bmwm4gt3", "BMW M4 GT3 EVO"), car("fordmustanggt3", "Ford Mustang GT3"), car("porsche992rgt3", "Porsche 911 GT3 R (992)"), car("ferrari296gt3", "Ferrari 296 GT3"), car("audir8lmsevo2gt3", "Audi R8 LMS EVO II GT3"), car("chevyvettez06rgt3", "Corvette Z06 GT3.R"), car("mercedesamgevogt3", "Mercedes-AMG GT3 2020"), car("mclaren720sgt3", "McLaren 720S GT3 EVO"), car("acuransxevo22gt3", "Acura NSX GT3 EVO 22"), car("amvantageevogt3", "Aston Martin Vantage GT3 EVO"), car("lamborghinitemerariogt3", "Lamborghini Temerario GT3")] },
-    ],
+    key: "gtSprint", short: "GT Sprint", open: "GT Sprint Series", fixed: "GT3 Challenge Fixed",
+    scheduleId: "gt-sprint-series-by-simucube-2027-season-1", scheduleRe: /^gt sprint series/i,
+    cover: "/assets/cars/bmwm4gt3.webp", tags: ["GT Sprint", "GT3"],
+    classes: [{ name: "GT3", cars: GT3_ALL }],
+  },
+  imsaEndurance: {
+    key: "imsaEndurance", short: "IMSA Endurance", open: "IMSA Endurance Series", fixed: null,
+    scheduleId: "imsa-endurance-series-2027-season-1", scheduleRe: /^imsa endurance series/i,
+    cover: "/assets/cars/dallarap217.webp", tags: ["IMSA", "Endurance"],
+    classes: [GTP, LMP2, { name: "GTD (GT3)", cars: GT3_IMSA }],
+  },
+  gtEndurance: {
+    key: "gtEndurance", short: "GT Endurance", open: "GT Endurance Series", fixed: null,
+    scheduleId: "gt-endurance-series-by-simucube-2027-season-1", scheduleRe: /^gt endurance series/i,
+    cover: "/assets/cars/mercedesamgevogt3.webp", tags: ["Endurance", "GT3"],
+    classes: [{ name: "GT3", cars: GT3_ALL }],
+  },
+  globalEndurance: {
+    key: "globalEndurance", short: "Global Endurance", open: "Global Endurance Tour", fixed: null,
+    scheduleId: "global-endurance-tour-2027-season-1", scheduleRe: /^global endurance tour/i,
+    cover: "/assets/cars/ferrari499p.webp", tags: ["Endurance", "Prototipos"],
+    classes: [GTP, LMP2, { name: "GT3", cars: GT3_IMSA }],
+  },
+  imsaPilot: {
+    key: "imsaPilot", short: "IMSA Pilot Challenge", open: "IMSA Michelin Pilot Challenge", fixed: null,
+    scheduleId: "imsa-michelin-pilot-challenge-2027-season-1", scheduleRe: /^imsa michelin pilot challenge/i,
+    cover: "/assets/cars/porsche718gt4.webp", tags: ["IMSA", "GT4"],
+    classes: [{ name: "GS (GT4)", cars: GT4 }, { name: "TCR", cars: TCR }],
+  },
+  gt4Falken: {
+    key: "gt4Falken", short: "GT4 Falken", open: "GT4 Falken Tyre Challenge", fixed: null,
+    scheduleId: "gt4-falken-tyre-challenge-2027-season-1", scheduleRe: /^gt4 falken tyre challenge/i,
+    cover: "/assets/cars/mclaren570sgt4.webp", tags: ["GT4"],
+    classes: [{ name: "GT4", cars: GT4 }],
+  },
+  lmp3: {
+    key: "lmp3", short: "LMP3 Trophy", open: "LMP3 Trophy", fixed: null,
+    scheduleId: "lmp3-trophy-2027-season-1", scheduleRe: /^lmp3 trophy/i,
+    cover: "/assets/cars/ligierjsp320.webp", tags: ["Prototipos"],
+    classes: [{ name: "LMP3", cars: [car("ligierjsp320", "Ligier JS P320")] }],
+  },
+  porscheCup: {
+    key: "porscheCup", short: "Porsche Cup", open: "iRacing Porsche Cup", fixed: "iRacing Porsche Cup · Fixed",
+    scheduleId: "iracing-porsche-cup-by-conspit-2027-season-1", scheduleRe: /^iracing porsche cup/i,
+    cover: "/assets/cars/porsche9922cup.webp", tags: ["Copa"],
+    classes: [{ name: "Cup", cars: [car("porsche9922cup", "Porsche 911 Cup (992.2)")] }],
+  },
+  ferrari296: {
+    key: "ferrari296", short: "Ferrari 296 Challenge", open: "Ferrari 296 Challenge", fixed: null,
+    scheduleId: "ferrari-296-challenge-2027-season-1", scheduleRe: /^ferrari 296 challenge/i,
+    cover: "/assets/cars/ferrari296challenge.webp", tags: ["Copa"],
+    classes: [{ name: "Challenge", cars: [car("ferrari296challenge", "Ferrari 296 Challenge")] }],
+  },
+  superFormula: {
+    key: "superFormula", short: "Super Formula", open: "Super Formula Series", fixed: "Super Formula Series · Fixed",
+    scheduleId: "formula-b-super-formula-series-2027-season-1", scheduleRe: /super formula series/i,
+    cover: "/assets/cars/superformulasf23toyota.webp", tags: ["Fórmula"],
+    classes: [{ name: "SF23", cars: [car("superformulasf23toyota", "Super Formula SF23 - Toyota"), car("superformulasf23honda", "Super Formula SF23 - Honda")] }],
+  },
+  dallaraF3: {
+    key: "dallaraF3", short: "Dallara F3", open: "Dallara F3 Series", fixed: "Dallara F3 Series · Fixed",
+    scheduleId: "formula-c-dallara-f3-series-by-thrustmaster-2027-season-1", scheduleRe: /dallara f3 series/i,
+    cover: "/assets/cars/dallaraf3.webp", tags: ["Fórmula"],
+    classes: [{ name: "F3", cars: [car("dallaraf3", "Dallara F3")] }],
   },
 });
+export const GUIDE_SERIES_ORDER = Object.freeze(Object.keys(SERIES_GUIDES));
 
 /** Verified YouTube videos per track (same ids as src/lib/video-links.ts). */
 export const TRACK_VIDEOS = Object.freeze({
@@ -136,23 +199,29 @@ export function buildGuideThread({ series = "imsa", lang = "es", origin = "https
   const img = cover || pickCover({ video, series, origin: site });
   if (!isValidCover(img)) return null;
   const carLines = cfg.classes.map((c) => "**" + c.name + "**: " + c.cars.map((x) => "[" + x.label + "](<" + carPageUrl(x.folder, site) + ">)").join(" · "));
-  const content = [
+  const compose = (cars) => [
     "## " + t.open + " · " + cfg.open,
     "### " + t.base,
     ...t.steps.map((s, i) => (i + 1) + ". " + s),
     "### " + t.cars,
-    ...carLines,
+    ...cars,
     "### " + t.weekly,
     t.weeklyLine,
-    "-# " + t.fixed + " · " + t.fixedLine.replace("{fixed}", cfg.fixed),
+    cfg.fixed ? "-# " + t.fixed + " · " + t.fixedLine.replace("{fixed}", cfg.fixed) : null,
     "-# " + t.setups + ": <" + site + "/setups/> · <" + site + "/guides/>",
-  ].join("\n").slice(0, 1990);
+  ].filter((x) => x != null).join("\n");
+  let content = compose(carLines);
+  const embed = { title: cfg.open + " · Open", url: site + "/guides/", color: 0xe11d48, image: { url: img } };
+  if (content.length > 1990) { // long multiclass grids: car links move to embed fields (1024 chars each), text stays whole
+    content = compose(["-# ↓ " + cfg.classes.map((c) => c.name).join(" · ")]);
+    embed.fields = cfg.classes.map((c) => ({ name: c.name, value: c.cars.map((x) => "[" + x.label + "](" + carPageUrl(x.folder, site) + ")").join(" · ").slice(0, 1024) }));
+  }
   return {
     name: t.thread.replace("{short}", cfg.short).slice(0, 100),
     auto_archive_duration: 10080,
     message: {
-      content,
-      embeds: [{ title: cfg.open + " · Open", url: site + "/guides/", color: 0xe11d48, image: { url: img } }],
+      content: content.slice(0, 1990),
+      embeds: [embed],
       allowed_mentions: { parse: [] },
     },
     dedupeKey: "thread:" + cfg.key,
@@ -171,7 +240,7 @@ export function buildWeeklyUpdate({ series = "imsa", lang = "es", weekNum = 1, t
     "### " + t.update.replace("{week}", String(weekNum)).replace("{track}", String(track).replace(/[*_\x60]/g, "")),
     "- **" + t.open + "** · " + t.hotlap + ": " + (hotlap ? String(hotlap).slice(0, 40) : t.pending),
     vid ? "- " + t.video + ": " + youtubeUrl(vid) : null,
-    "-# " + t.fixed + ": " + cfg.fixed,
+    cfg.fixed ? "-# " + t.fixed + ": " + cfg.fixed : null,
   ].filter(Boolean);
   return {
     content: lines.join("\n").slice(0, 1900),
@@ -184,11 +253,29 @@ export function buildWeeklyUpdate({ series = "imsa", lang = "es", weekNum = 1, t
 /** Track of the given week for a series in a season schedule ({ series: [{ name, weeks: [{ week_num, track_name, start_date }] }] }). */
 export function seriesWeek(schedule, series, nowMs = Date.now()) {
   const cfg = SERIES_GUIDES[series];
-  const list = (schedule && Array.isArray(schedule.series) ? schedule.series : []).filter((s) => cfg && cfg.scheduleRe.test(String(s.name || "")) && !/fixed/i.test(String(s.name || "")));
+  const list = (schedule && Array.isArray(schedule.series) ? schedule.series : []).filter((s) => cfg && (String(s.id || "") === cfg.scheduleId || (cfg.scheduleRe.test(String(s.name || "")) && !/fixed/i.test(String(s.name || "")))));
   const weeks = (list[0] && Array.isArray(list[0].weeks) ? list[0].weeks : []).slice().sort((a, b) => a.week_num - b.week_num);
   let cur = null;
   for (const w of weeks) { const st = Date.parse(String(w.start_date || "") + "T00:00:00Z"); if (Number.isFinite(st) && st <= nowMs) cur = w; }
   return cur ? { weekNum: cur.week_num, track: cur.track_name } : null;
+}
+
+/** Tag names (lowercase) the given series need in the forum. */
+export function neededForumTags(series = GUIDE_SERIES_ORDER) {
+  const names = new Map();
+  for (const k of series) for (const n of ["Open", ...((SERIES_GUIDES[k] && SERIES_GUIDES[k].tags) || []), "Hotlap"]) if (!names.has(n.toLowerCase())) names.set(n.toLowerCase(), n);
+  return names;
+}
+
+/** Adds the missing forum tags once (single PATCH keeping every existing tag; Discord max 20). Returns name -> id. */
+async function ensureForumTags({ api, forumId, avail, tagIds, series, timeoutMs, dryRun, enabled }) {
+  if (!enabled || dryRun) return tagIds;
+  const missing = [...neededForumTags(series)].filter(([k]) => !tagIds.has(k)).map(([, n]) => n);
+  if (!missing.length || avail.length + missing.length > 20) return tagIds;
+  const body = { available_tags: [...avail.map((x) => ({ id: x.id, name: x.name, moderated: !!x.moderated, emoji_id: x.emoji_id || null, emoji_name: x.emoji_name || null })), ...missing.map((name) => ({ name }))] };
+  const res = await bounded(() => api("PATCH", "/channels/" + forumId, body), timeoutMs);
+  const next = res && res.ok && res.data && Array.isArray(res.data.available_tags) ? res.data.available_tags : null;
+  return next ? new Map(next.map((x) => [String(x.name).toLowerCase(), String(x.id)])) : tagIds;
 }
 
 async function bounded(fn, ms) {
@@ -208,7 +295,7 @@ export async function runGuidesHotlaps({ env = {}, api, store, weekly = {}, now 
   if (!forumId || FORBIDDEN.has(forumId)) return { ok: true, skipped: true, reason: "no_forum", writes: 0 };
   const l = lang || env.GUIDES_LANG || "es";
   const origin = env.PUBLIC_SITE_ORIGIN || "https://muntru.me";
-  const order = String(env.GUIDES_SERIES || "imsa,gtSprint").split(",").map((s) => s.trim()).filter((s) => SERIES_GUIDES[s]);
+  const order = String(env.GUIDES_SERIES || GUIDE_SERIES_ORDER.join(",")).split(",").map((s) => s.trim()).filter((s) => SERIES_GUIDES[s]);
   const state = (store && (await store.get(GUIDES_KEY))) || {};
   const threads = { ...(state.threads || {}) };
   const weeks = { ...(state.weeks || {}) };
@@ -221,15 +308,20 @@ export async function runGuidesHotlaps({ env = {}, api, store, weekly = {}, now 
       if (active === null) {
         const res = await bounded(() => api("GET", "/guilds/" + String(env.DISCORD_GUILD_ID || "1188239582865661992") + "/threads/active"), timeoutMs);
         active = res && res.ok && res.data && Array.isArray(res.data.threads) ? res.data.threads.filter((x) => String(x.parent_id) === forumId) : [];
+        // archived threads too: a series thread that went quiet is adopted, never duplicated
+        const arch = await bounded(() => api("GET", "/channels/" + forumId + "/threads/archived/public?limit=100"), timeoutMs);
+        if (arch && arch.ok && arch.data && Array.isArray(arch.data.threads)) active = active.concat(arch.data.threads.filter((x) => String(x.parent_id) === forumId));
       }
       const payload = buildGuideThread({ series, lang: l, origin, video: wk && wk.video });
       if (!payload) { actions.push({ series, action: "skipped", reason: "no_cover" }); continue; }
       if (tagIds === null) {
         const ch = await bounded(() => api("GET", "/channels/" + forumId), timeoutMs);
         if (ch && ch.ok && ch.data && ch.data.type !== 15) return { ok: false, skipped: true, reason: "not_a_forum", writes: 0 };
-        tagIds = new Map(((ch && ch.ok && ch.data && ch.data.available_tags) || []).map((x) => [String(x.name).toLowerCase(), String(x.id)]));
+        const avail = (ch && ch.ok && ch.data && ch.data.available_tags) || [];
+        tagIds = new Map(avail.map((x) => [String(x.name).toLowerCase(), String(x.id)]));
+        tagIds = await ensureForumTags({ api, forumId, avail, tagIds, series: order, timeoutMs, dryRun, enabled: env.GUIDES_SYNC_TAGS !== "0" && ch && ch.ok });
       }
-      const tags = ["open", SERIES_GUIDES[series].short.toLowerCase(), "hotlap"].map((n) => tagIds.get(n)).filter(Boolean);
+      const tags = ["open", ...(SERIES_GUIDES[series].tags || [SERIES_GUIDES[series].short]).map((n) => String(n).toLowerCase()), "hotlap"].map((n) => tagIds.get(n)).filter(Boolean);
       if (tags.length) payload.applied_tags = tags.slice(0, 5);
       const existing = active.find((x) => String(x.name || "") === payload.name);
       if (existing) { threads[series] = String(existing.id); actions.push({ series, action: "adopted", id: String(existing.id) }); continue; }

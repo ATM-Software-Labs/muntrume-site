@@ -76,7 +76,7 @@ export const TASK_LABELS = Object.freeze({
   newsletter: "Boletín", ownerDigest: "Resumen al propietario", dailyDigest: "Resumen diario", radar: "Radar",
   serverHealth: "Salud del servidor", bopLaps: "BoP / vueltas", weeklyBriefing: "Briefing semanal", setupsUpdates: "Novedades de setups",
   racesMotivation: "Mensaje motivador en RACES", racePhrases: "Frases por carrera en RACES", raceSession: "Sesiones en RACES", setupsStatus: "Estado de setups",
-  automatedStatus: "Estado de feeds", communityDigest: "Recursos en COMMUNITY", guidesHotlaps: "Guías y hotlap", reminders: "Recordatorios",
+  automatedStatus: "Estado de feeds", communityDigest: "Recursos en COMMUNITY", guidesHotlaps: "Guías y hotlap", appUpdates: "Novedades MMT Sync", iracingNews: "Noticias iRacing", reminders: "Recordatorios",
 });
 
 const REASON_ES = {
