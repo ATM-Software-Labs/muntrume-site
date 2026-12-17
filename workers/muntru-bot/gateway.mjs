@@ -65,6 +65,7 @@ import { createCachedDoStore, createAlarmScheduler } from "./do-budget.mjs";
 import { createConversationEngine, normalizeBotPersona, parseAndComputeNaturalFuel, buildQuickDebrief, buildPreStintBrief, buildQuickSetupHelp } from "./conversation-engine.mjs";
 import { createPromoSetupsManager } from "./promo-setups.mjs";
 import { toMarkdownLog, formatTasksSummary } from "./log-format.mjs";
+import { inboundDropReason, createReplyGate, createDmCircuitBreaker, messagePostChannel } from "./dm-guard.mjs";
 
 const GATEWAY = "https://gateway.discord.gg/?v=10&encoding=json";
 // GUILDS + GUILD_MEMBERS (optional) + GUILD_MESSAGES + DIRECT_MESSAGES + MESSAGE_CONTENT.
@@ -76,7 +77,7 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "66";
+export const CODE_REV = "67";
 const DISCORD_API_TIMEOUT_MS = 8000;
 import { runChannelAutomation, channelRecentlyPosted, AUTOMATION_SLOTS, weekKey as automationWeekKey } from "./channel-automations.mjs";
 import { maybeSendRacesMotivation } from "./races-motivation.mjs";
@@ -295,6 +296,15 @@ export class GatewayBot extends DurableObject {
       const optBlocked = guardOptOutWrite(method, route, body, reg);
       if (optBlocked) { log({ msg: "discord_write_blocked", reason: optBlocked, route: String(route).slice(0, 80) }); this.countOwner((k) => k.guardBlock()); return { ok: false, status: 403, data: { blocked: optBlocked } }; }
     }
+    const dmBreaker = this.getDmBreaker();
+    const postCh = messagePostChannel(method, route);
+    if (postCh) { // DM circuit breaker: a burst into a DM channel is dropped, never retried
+      const verdict = dmBreaker.check(postCh);
+      if (!verdict.allowed) {
+        if (verdict.trace) log({ msg: "dm_circuit_breaker_tripped", channel: postCh, reason: verdict.reason });
+        return { ok: false, status: 429, data: { blocked: "dm_circuit_breaker" } };
+      }
+    }
     for (let i = 0; i < 2; i++) {
       const headers = { Authorization: "Bot " + this.env.DISCORD_BOT_TOKEN, "Content-Type": "application/json" };
       if (reason) headers["X-Audit-Log-Reason"] = encodeURIComponent(reason);
@@ -306,6 +316,8 @@ export class GatewayBot extends DurableObject {
         return { ok: false, status: 0, data: { error: e && e.name === "TimeoutError" ? "timeout" : "network" } };
       }
       let data = null; try { data = res.status === 204 ? null : await res.json(); } catch {}
+      if (res.ok && data && data.id && data.type === 1 && String(route) === "/users/@me/channels") dmBreaker.noteDmChannel(data.id);
+      if (res.status === 429 && postCh && dmBreaker.isDmChannel(postCh)) return { ok: false, status: 429, data }; // never retry DM sends
       if (res.status === 429 && i === 0) { await new Promise((r) => setTimeout(r, Math.min(5000, ((data && data.retry_after) || 1) * 1000))); continue; }
       return { ok: res.ok, status: res.status, data };
     }
@@ -369,7 +381,13 @@ export class GatewayBot extends DurableObject {
   /** Admin: audience count only (never sends). */
   async promoCampaignDryRun() { return this.getPromoCampaign().dryRun(); }
   async promoCampaignSummary() { return this.getPromoCampaign().summary(); }
+  getDmBreaker() { return this.dmBreaker || (this.dmBreaker = createDmCircuitBreaker()); }
+  getReplyGate() { return this.replyGate || (this.replyGate = createReplyGate()); }
   async replyWithTyping(channelId, payload, env = null) {
+    const eventId = payload && payload.message_reference && payload.message_reference.message_id ? String(payload.message_reference.message_id) : null;
+    const who = eventId && this.inboundAuthors ? this.inboundAuthors.get(eventId) : null;
+    const gateBlock = this.getReplyGate().allow({ channelId, eventId, userId: who ? who.userId : null, isDm: Boolean((who && who.isDm) || this.getDmBreaker().isDmChannel(channelId)), content: payload && payload.content });
+    if (gateBlock) { log({ msg: "reply_gate_blocked", reason: gateBlock, channel: String(channelId).slice(0, 24) }); return { ok: false, status: 429, data: { blocked: gateBlock } }; }
     const effEnv = env || ((this.conf && this.conf.vars) ? { ...this.env, ...this.conf.vars } : this.env);
     return sendHumanReply({
       channelId,
@@ -1507,6 +1525,11 @@ export class GatewayBot extends DurableObject {
             if (eng) await eng.onGuildMemberAdd(m.d);
           }
         } else if (m.t === "MESSAGE_CREATE") {
+          // Hard loop guard (first line): never react to own / bot / webhook / system messages in DMs,
+          // never react to own messages anywhere, and never process the same message id twice.
+          if (m.d && !m.d.guild_id && m.d.channel_id) this.getDmBreaker().noteDmChannel(m.d.channel_id);
+          if (inboundDropReason(m.d, { selfId: this.botId || this.env.DISCORD_APPLICATION_ID || null, env: (this.conf && this.conf.vars) ? { ...this.env, ...this.conf.vars } : this.env, seen: this.seenMessageIds || (this.seenMessageIds = new Map()) })) break;
+          if (m.d?.id && m.d?.author?.id) { (this.inboundAuthors || (this.inboundAuthors = new Map())).set(String(m.d.id), { userId: String(m.d.author.id), isDm: !m.d.guild_id }); if (this.inboundAuthors.size > 2000) this.inboundAuthors.delete(this.inboundAuthors.keys().next().value); }
           if (isActivityMessage(m.d, await this.sources())) this.lastActivityMs = Date.now();
           const isBotOrHook = Boolean(m.d?.author?.bot || m.d?.webhook_id);
           if (!isBotOrHook) {
@@ -1538,7 +1561,7 @@ export class GatewayBot extends DurableObject {
             if (oo.optedOut) { log({ msg: "invite_opt_out", changed: oo.changed }); if (oo.changed) this.countOwner((k) => k.optOut()); break; } // quiet reaction only, no further replies
             if (m.d.author?.id) reg.noteLang(m.d.author.id, m.d.content).catch(() => {});
           }
-          if ((isDm || isMention) && selfId && !inGeneral) { // #general: the bot never posts (hard guard in api())
+          if ((isDm || isMention) && selfId && !inGeneral && !isBotOrHook && String(m.d.author?.id || "") !== String(selfId)) { // #general: the bot never posts (hard guard in api())
             if (isDm && m.d.author?.id && !m.d.author?.bot && isOptOutMessage(m.d.content)) {
               const lang = detectOutreachLang({ recentMessages: [m.d.content] });
               await recordOptOut({
