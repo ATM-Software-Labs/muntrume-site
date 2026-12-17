@@ -2360,8 +2360,14 @@ export function paintOverlays(): void {
   if (viewport && stageEl && viewport.dataset.scaleWired !== "1") {
     viewport.dataset.scaleWired = "1";
     const rescaleStage = () => {
+      // Fit the 1920x1080 stage inside the visible viewport (width AND height) and keep it centred:
+      // the stage scales around its centre, so its layout box is centred on the viewport.
       const w = viewport.clientWidth || 1280;
-      const scale = Math.max(0.25, Math.min(1.5, w / 1920));
+      const h = viewport.clientHeight || Math.round(w * 0.5625);
+      const scale = Math.max(0.2, Math.min(1.5, w / 1920, h / 1080));
+      stageEl.style.setProperty("transform-origin", "center center", "important");
+      stageEl.style.left = `${Math.round((w - 1920) / 2)}px`;
+      stageEl.style.top = `${Math.round((h - 1080) / 2)}px`;
       stageEl.style.transform = `scale(${scale.toFixed(4)})`;
     };
     rescaleStage();

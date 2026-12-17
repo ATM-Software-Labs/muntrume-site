@@ -22,6 +22,7 @@ import { initLightPerf, maybeSuggestLightPerf } from "./light-perf";
 import { initFloatingOverlayController } from "./overlay-controller";
 import { markFloatMountReady, startOverlayDemand } from "./overlay-demand";
 import { initWelcomeGuide } from "./welcome-guide";
+import { initLegalTerms } from "./legal-terms";
 
 type ExtraModule = typeof import("./extra");
 let extraMod: ExtraModule | null = null;
@@ -1765,7 +1766,7 @@ function paint(data: Snapshot): void {
   const logged = Boolean(data.pilot);
   $("appNav").hidden = false;
   $("pilotLine").textContent = data.pilot ? `${data.pilot.name} · ${data.pilot.slug}` : "Muntrume Motorsport";
-  applyTheme(data.settings.theme === "light" ? "light" : themeFromSettings(data));
+  applyTheme(themeFromSettings(data));
   const status = $( "syncStatus");
   status.textContent = formatWhen(data.lastSyncRfc3339);
   if (data.lastDownloaded > 0 && data.lastCars.length > 0) {
@@ -1775,9 +1776,9 @@ function paint(data: Snapshot): void {
   if (view === "analysis" || view === "overlays" || view === "strategy" || view === "week" || view === "team" || view === "reference") {
     void loadExtra().then((m) => m.paintExtras(data));
   }
-  if (logged) {
-    setTimeout(() => initPrompts48To50(backend, data), 50);
-  }
+  // Wire the "Asistente 30s" button (and coach/profile helpers) with or without a linked account;
+  // the first-run auto-open inside stays limited to signed-in pilots.
+  setTimeout(() => initPrompts48To50(backend, data), 50);
   paintStaged(data.staged);
   paintSettings(data);
   if (data.updateVersion) {
@@ -1787,8 +1788,10 @@ function paint(data: Snapshot): void {
   showView(logged ? view : (LOCAL_UNLINKED_VIEWS.has(view) ? view : "library"));
 }
 
-function themeFromSettings(data: Snapshot): "dark" | "light" {
-  return data.settings.theme === "light" ? "light" : "dark";
+function themeFromSettings(_data: Snapshot): "dark" | "light" {
+  // Dark-only shell (the theme switch is hidden): a stored "light" setting must not mix light tokens
+  // into the hard-coded dark header and panels.
+  return theme();
 }
 
 function paintStaged(staged: StagedFile | null): void {
@@ -2854,8 +2857,11 @@ async function boot(): Promise<void> {
   startOverlayDemand();
   const isOverlayMode = isHudOverlayWindow();
   if (!isOverlayMode) {
-    const guideScheduled = initWelcomeGuide({ onDone: () => maybeSuggestLightPerf() });
-    if (!guideScheduled) maybeSuggestLightPerf();
+    initLegalTerms(() => {
+      const guideScheduled = initWelcomeGuide({ onDone: () => maybeSuggestLightPerf() });
+      if (!guideScheduled) maybeSuggestLightPerf();
+    });
+    for (const el of document.querySelectorAll<HTMLElement>("[data-app-version]")) el.textContent = "v" + __APP_VERSION__;
   }
   if (isOverlayMode) {
     document.documentElement.classList.add("overlay-mode");

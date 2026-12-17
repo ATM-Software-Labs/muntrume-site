@@ -142,7 +142,9 @@ html.mmt-redesign:not(.overlay-mode) header {
 
 html.mmt-redesign:not(.overlay-mode) #appNav {
   flex-wrap: nowrap !important;
-  overflow-x: auto !important;
+  /* visible (not auto): a scroll container here clipped the "Más" dropdown completely.
+     The compact icon nav fits from the 880 px minimum window width. */
+  overflow: visible !important;
   scrollbar-width: none !important;
   max-width: 100% !important;
 }

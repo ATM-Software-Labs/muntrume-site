@@ -49,7 +49,9 @@ export function initModalGuard(): void {
     const blocking = modals.filter((m) => m.tagName === "DIALOG" || m.getAttribute("aria-modal") === "true");
     if (open && blocking.length) {
       const target = blocking[blocking.length - 1];
-      const focusable = target.querySelector<HTMLElement>("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])");
+      const focusable =
+        target.querySelector<HTMLElement>("[data-autofocus]") ||
+        target.querySelector<HTMLElement>("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])");
       try { (focusable || target).focus({ preventScroll: true }); } catch {}
     }
   };

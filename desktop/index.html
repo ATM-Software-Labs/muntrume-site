@@ -78,7 +78,7 @@
           <img src="./favicon.svg" width="24" height="24" alt="Muntrume Motorsport" class="h-[24px] w-[24px] rounded-lg border border-white/15 bg-[#090b0f] shrink-0 shadow-sm" />
           <div class="flex items-baseline gap-1.5">
             <span class="font-display font-extrabold text-[15px] tracking-wider text-white whitespace-nowrap">MMT <span class="text-[#10b981]">SYNC</span></span>
-            <span class="text-[10px] font-mono text-white/35">v0.7.8</span>
+            <span class="text-[10px] font-mono text-white/35" data-app-version>v0.8.4</span>
           </div>
           <span id="irBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] font-medium border border-white/10 bg-[#090c12] text-r-muted whitespace-nowrap shrink-0">
             <span id="irDot" class="w-2 h-2 rounded-full bg-r-muted"></span>
@@ -110,7 +110,7 @@
           </button>
           <details id="appNavMore" class="relative z-[210]">
             <summary class="list-none px-2.5 py-1.5 rounded-lg text-[12px] font-semibold text-r-muted hover:text-white whitespace-nowrap transition cursor-pointer select-none">Más ▾</summary>
-            <div class="absolute right-0 top-full mt-2 w-52 rounded-xl border border-white/12 bg-[#0d1118]/98 backdrop-blur-md shadow-2xl p-1.5 flex flex-col gap-0.5 z-[220]">
+            <div class="absolute right-0 top-full mt-2 w-52 rounded-xl border border-white/12 bg-[#0d1118] shadow-2xl p-1.5 flex flex-col gap-0.5 z-[220]">
               <button type="button" data-nav="week" onclick="document.getElementById('appNavMore')?.removeAttribute('open')" class="mmt-chip w-full text-left px-2.5 py-1.5 rounded-md font-mono text-[11px] font-semibold text-r-muted hover:text-white hover:bg-white/[0.06] whitespace-nowrap transition cursor-pointer">Semana S4</button>
               <button type="button" data-nav="hardware" onclick="document.getElementById('appNavMore')?.removeAttribute('open')" class="mmt-chip w-full text-left px-2.5 py-1.5 rounded-md font-mono text-[11px] font-semibold text-r-muted hover:text-white hover:bg-white/[0.06] whitespace-nowrap transition cursor-pointer">Hardware</button>
               <div class="my-1 border-t border-white/10"></div>
@@ -189,7 +189,7 @@
                     <img src="./favicon.svg" width="44" height="44" alt="Muntrume Motorsport" class="h-11 w-11 rounded-xl shadow-md border border-r-line bg-r-surface" />
                     <div>
                       <div class="mmt-display text-2xl leading-tight text-white">Muntrume Motorsport</div>
-                      <div class="font-mono text-[10px] uppercase tracking-widest text-r-accent font-bold">MMT Sync v0.7.8 · Native Rust Engine</div>
+                      <div class="font-mono text-[10px] uppercase tracking-widest text-r-accent font-bold">MMT Sync <span data-app-version>v0.8.4</span> · Native Rust Engine</div>
                     </div>
                   </div>
                   <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-r-accent/15 border border-r-accent/40 font-mono text-[10px] font-bold uppercase tracking-wider text-r-accent">
@@ -696,7 +696,7 @@
                   <span id="irsdkCaptureText">Auto-captura IRSDK: En espera</span>
                 </span>
               </div>
-              <div class="flex items-center gap-2 min-w-0">
+              <div class="flex flex-wrap items-center gap-2 min-w-0">
                 <select id="capturedSessionsSelect" aria-label="Sesiones capturadas automáticamente" class="h-7 rounded-lg border border-white/10 bg-[#090b0f] px-2 text-[11px] font-mono text-white max-w-[300px] truncate cursor-pointer">
                   <option value="">Sesiones capturadas automáticamente (esperando tanda…)</option>
                 </select>
@@ -723,8 +723,8 @@
             </div>
 
             <!-- Barra compacta de KPIs + Cursor -->
-            <div id="lapSummaryBanner" class="shrink-0 rounded-xl border border-white/[0.08] bg-[#0d1118] px-3 py-1.5 flex items-center justify-between gap-3">
-              <div class="flex items-center gap-4 font-mono">
+            <div id="lapSummaryBanner" class="shrink-0 rounded-xl border border-white/[0.08] bg-[#0d1118] px-3 py-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono min-w-0">
                 <div class="flex items-baseline gap-1.5">
                   <span class="text-[10px] uppercase text-r-muted">Mejor:</span>
                   <strong id="lapAlienTime" class="text-sm text-[#10b981]">--:--.---</strong>
@@ -749,7 +749,7 @@
                   <span>σ: <strong id="stintStdDev" class="text-amber-400">--</strong></span>
                 </div>
               </div>
-              <div id="telemetryCursorReadout" class="font-mono text-[10px] text-r-muted flex items-center gap-3 bg-[#090b0f] px-2.5 py-1 rounded-lg border border-white/10">
+              <div id="telemetryCursorReadout" class="font-mono text-[10px] text-r-muted flex flex-wrap items-center gap-x-3 gap-y-1 max-w-full bg-[#090b0f] px-2.5 py-1 rounded-lg border border-white/10">
                 <span>Dist: <strong id="curDist" class="text-white">0 m</strong></span>
                 <span>Δ Vel: <strong id="curSpeed" class="text-[#10b981]">0 km/h</strong></span>
                 <span>Δ T: <strong id="curDelta" class="text-amber-400">+0.00s</strong></span>
@@ -2540,6 +2540,9 @@
       <!-- 6b. Optional Steering/Gear Badge (hidden by default to prevent duplicate center inputs) -->
       <div id="floatSteeringWheelCard" hidden data-default-hidden="true" class="fixed left-[calc(50%+150px)] bottom-[24px] pointer-events-none z-25 flex items-center justify-center" data-widget="wheel"><div id="ovGearSpeedBadge" class="px-2.5 py-1.5 rounded-[3px] flex flex-col items-center justify-center min-w-[48px] leading-none font-mono tabular-nums" style="background: rgba(9, 11, 15, 0.88); border: 1px solid rgba(255, 255, 255, 0.12);"><span id="ovGearText" class="text-[18px] font-black font-mono text-amber-400">N</span><span id="ovSpeedText" class="text-[9.5px] font-mono font-bold text-white/80 mt-0.5">0</span></div></div>
 
+    </div>
+    <!-- /floatingOverlayHost: everything below belongs to the main window -->
+
     <!-- Prompt 48: FirstRunWizard Modal (Onboarding en 30 Segundos) -->
     <div id="firstRunWizardModal" hidden class="fixed inset-0 z-[10000] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="w-full max-w-2xl rounded-2xl border border-r-line bg-r-surface shadow-2xl p-6 grid gap-5">
@@ -2711,49 +2714,28 @@
         requestAnimationFrame(tick);
       })();
     </script>
-    <!-- FIRST-RUN LEGAL & TERMS MODAL -->
-    <div id="modalLegalTerms" hidden class="fixed inset-0 z-[9998] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-      <div class="w-full max-w-lg rounded-2xl border border-r-line bg-r-surface p-5 shadow-2xl space-y-3.5 text-xs text-r-text">
-        <div class="flex items-center justify-between gap-2 border-b border-r-line pb-2.5">
-          <div>
-            <span class="font-mono text-[10px] uppercase tracking-wider text-r-accent font-bold">MMT Sync · Aviso Legal y Términos</span>
-            <h2 class="font-display text-base font-extrabold uppercase tracking-wide m-0 mt-0.5">Antes de empezar</h2>
-          </div>
+    <!-- FIRST-RUN LEGAL & TERMS MODAL (main window only, logic in src/legal-terms.ts) -->
+    <div id="modalLegalTerms" hidden class="mmt-legal-backdrop" role="dialog" aria-modal="true" aria-labelledby="legalTermsTitle" aria-describedby="legalTermsBody">
+      <div class="mmt-legal-card">
+        <div class="mmt-legal-head">
+          <span class="mmt-legal-kicker">MMT Sync · Aviso legal y términos</span>
+          <h2 id="legalTermsTitle" class="mmt-legal-title">Antes de empezar</h2>
         </div>
-        <ul class="space-y-1.5 text-[11.5px] text-r-muted leading-relaxed pl-4 list-disc m-0">
-          <li><strong class="text-r-text">Herramienta independiente:</strong> Muntrume Motorsport y MMT Sync no están afiliados, patrocinados ni respaldados oficialmente por <em>iRacing.com Motorsport Simulations, Inc.</em> ni fabricantes de automóviles.</li>
-          <li><strong class="text-r-text">Modo 100 % no destructivo:</strong> MMT Sync nunca borra ni sobrescribe tus archivos <code>.sto</code> existentes sin confirmación. Los setups se entregan «tal cual» (<em>as-is</em>) con fines orientativos.</li>
-          <li><strong class="text-r-text">Privacidad y telemetría local:</strong> La lectura IRSDK y la captura de vueltas se procesan íntegramente en tu PC. No vendemos datos personales.</li>
+        <ul id="legalTermsBody" class="mmt-legal-list">
+          <li><strong>Herramienta independiente:</strong> Muntrume Motorsport y MMT Sync no están afiliados, patrocinados ni respaldados oficialmente por <em>iRacing.com Motorsport Simulations, Inc.</em> ni por fabricantes de automóviles.</li>
+          <li><strong>Modo 100&nbsp;% no destructivo:</strong> MMT Sync nunca borra ni sobrescribe tus archivos <code>.sto</code> existentes sin confirmación. Los setups se entregan «tal cual» (<em>as-is</em>) con fines orientativos.</li>
+          <li><strong>Privacidad y telemetría local:</strong> la lectura IRSDK y la captura de vueltas se procesan íntegramente en tu PC. No vendemos datos personales.</li>
         </ul>
-        <div class="flex flex-wrap items-center gap-3 text-[11px] font-mono pt-1">
-          <a href="https://eu.muntru.me/terms/" target="_blank" rel="noopener noreferrer" class="text-r-accent hover:underline">Términos de Uso ↗</a>
-          <a href="https://eu.muntru.me/privacy/" target="_blank" rel="noopener noreferrer" class="text-r-accent hover:underline">Privacidad (RGPD) ↗</a>
-          <a href="https://eu.muntru.me/legal/" target="_blank" rel="noopener noreferrer" class="text-r-accent hover:underline">Aviso Legal ↗</a>
+        <div class="mmt-legal-links">
+          <a href="https://eu.muntru.me/terms/" target="_blank" rel="noopener noreferrer">Términos de uso ↗</a>
+          <a href="https://eu.muntru.me/privacy/" target="_blank" rel="noopener noreferrer">Privacidad (RGPD) ↗</a>
+          <a href="https://eu.muntru.me/legal/" target="_blank" rel="noopener noreferrer">Aviso legal ↗</a>
         </div>
-        <div class="flex justify-end gap-2 pt-2 border-t border-r-line">
-          <button type="button" id="btnAcceptLegalTerms" class="px-4 py-2 rounded-lg bg-r-accent text-r-ink font-mono font-bold uppercase text-[11px] cursor-pointer">Entendido y Aceptar</button>
+        <div class="mmt-legal-actions">
+          <button type="button" id="btnAcceptLegalTerms" class="mmt-legal-accept" data-autofocus>Entendido y aceptar</button>
         </div>
       </div>
     </div>
-    <script>
-      (function () {
-        const KEY = "mmt_sync_terms_accepted_v1";
-        const modal = document.getElementById("modalLegalTerms");
-        const acceptBtn = document.getElementById("btnAcceptLegalTerms");
-        const openBtn = document.getElementById("btnOpenLegalModal");
-        if (!modal) return;
-        let accepted = false;
-        try { accepted = localStorage.getItem(KEY) === "1"; } catch {}
-        if (!accepted) modal.hidden = false;
-        acceptBtn?.addEventListener("click", () => {
-          try { localStorage.setItem(KEY, "1"); } catch {}
-          modal.hidden = true;
-        });
-        openBtn?.addEventListener("click", () => {
-          modal.hidden = false;
-        });
-      })();
-    </script>
     <script type="module" src="./src/main.ts"></script>
   </body>
 </html>
