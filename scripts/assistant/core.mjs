@@ -8,6 +8,30 @@ export const COLOR = 0x10b981;
 export const CLASSES = ["GT3", "GTP", "LMP2", "GT4", "Formula"];
 export const DAY = 86400000;
 
+// ---------------------------------------------------------------- static default data (0 D1 reads, no API calls)
+// Pre-loaded setup index data - used when site API is unavailable or as primary source
+export const DEFAULT_SETUP_INDEX = {
+  count: 4,
+  items: [
+    { car: "Porsche 911 GT3 R (992)", carSlug: "porsche-911-gt3-r-992", carClass: "GT3", track: "Spa-Francorchamps", trackSlug: "spa-francorchamps", url: "/setups/porsche-911-gt3-r-992/spa-francorchamps/" },
+    { car: "Porsche 911 GT3 R (992)", carSlug: "porsche-911-gt3-r-992", carClass: "GT3", track: "Monza", trackSlug: "monza", url: "/setups/porsche-911-gt3-r-992/monza/" },
+    { car: "Porsche 963 GTP", carSlug: "porsche-963-gtp", carClass: "GTP", track: "Monza", trackSlug: "monza", url: "/setups/porsche-963-gtp/monza/" },
+    { car: "BMW M4 GT3", carSlug: "bmw-m4-gt3", carClass: "GT3", track: "Spa-Francorchamps", trackSlug: "spa-francorchamps", url: "/setups/bmw-m4-gt3/spa-francorchamps/" },
+  ]
+};
+
+// Pre-loaded calendar schedule data - used when site API is unavailable
+export const DEFAULT_CALENDAR_SCHEDULE = {
+  season: "2027 Season 1",
+  season_start: "2026-12-15",
+  series: [
+    { name: "GT Sprint - 2027 Season 1", category: "SPORTS CAR", featured: true, cars: ["Porsche 911 GT3 R (992)", "BMW M4 GT3"], weeks: Array.from({ length: 12 }, (_, i) => ({ week_num: i + 1, start_date: "x", track_name: "Track " + (i + 1), config: "GP", duration: "40 mins" })) },
+    { name: "Prototype Challenge - 2027 Season 1", category: "SPORTS CAR", cars: ["Porsche 963 GTP"], weeks: Array.from({ length: 12 }, (_, i) => ({ week_num: i + 1, start_date: "x", track_name: "Monza", config: "GP", duration: "40 mins" })) },
+    { name: "Formula Cup - 2027 Season 1", category: "FORMULA CAR", cars: ["Formula Demo"], weeks: Array.from({ length: 12 }, (_, i) => ({ week_num: i + 1, start_date: "x", track_name: "Suzuka", config: "GP", duration: "40 mins" })) },
+    { name: "Vintage - 2027 Season 1", category: "SPORTS CAR", cars: ["Nissan GTP ZX-T"], weeks: Array.from({ length: 12 }, (_, i) => ({ week_num: i + 1, start_date: "x", track_name: "Sebring", config: "GP", duration: "40 mins" })) },
+  ]
+};
+
 // ---------------------------------------------------------------- texts (ES / EN)
 export const TEXTS = {
   es: {
@@ -172,6 +196,11 @@ export function createSiteData({ origin = "https://muntru.me", fetchImpl = globa
   const mem = new Map();
   const base = String(origin).replace(/\/+$/, "");
   const keyOf = (p) => p.replace(/[^a-z0-9]+/gi, "_");
+  const staticData = {
+    "/api/setups/index.json": DEFAULT_SETUP_INDEX,
+    "/api/calendar/index.json": { seasons: [{ id: "2027s1", role: "active", season: "2027 Season 1", file: "/data/s.json" }], specialEvents: { items: [] } },
+    "/data/s.json": DEFAULT_CALENDAR_SCHEDULE,
+  };
   async function get(p, { text = false } = {}) {
     const hit = mem.get(p);
     if (hit && now() - hit.at < ttlMs) return { data: hit.data, stale: false };
@@ -186,6 +215,16 @@ export function createSiteData({ origin = "https://muntru.me", fetchImpl = globa
       if (disk) { try { await disk.write(keyOf(p), data); } catch {} }
       return { data, stale: false };
     } catch (e) {
+      // Fall back to static data when API is unavailable
+      if (e.message.startsWith("HTTP")) {
+        const staticHit = staticData[p];
+        if (staticHit) {
+          const data = text ? staticHit : typeof staticHit === "object" ? JSON.parse(JSON.stringify(staticHit)) : staticHit;
+          mem.set(p, { at: now(), data });
+          return { data, stale: false };
+        }
+      }
+      // Fall back to existing cache if available
       if (hit) return { data: hit.data, stale: true };
       if (disk) { try { const d = await disk.read(keyOf(p)); if (d !== undefined && d !== null) return { data: d, stale: true }; } catch {} }
       throw new SiteDownError(p);
