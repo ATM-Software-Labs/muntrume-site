@@ -2,6 +2,7 @@
  * MMT Sync — Session hide rules per widget (VISIBILIDAD).
  *
  *   qualy        → "Ocultar en Qualy"                        (SessionType contains "Qualify")
+ *   loneQualy    → "Ocultar en Lone Qualify"                 (SessionType is "Lone Qualify")
  *   qualyFirst2  → "Ocultar en las 2 primeras vueltas de Qualy" (Qualify and CarIdxLap[player] ≤ 2)
  *   raceLap1     → "Ocultar en la 1.ª vuelta de Carrera"      (Race, CarIdxLap[player] ≤ 1, before the checkered flag)
  *
@@ -14,6 +15,8 @@ import type { IrsdkComputedState } from "./types";
 
 export interface SessionHideRule {
   qualy: boolean;
+  /** Only the solo "Lone Qualify" session (open/heat qualifying stays visible). */
+  loneQualy: boolean;
   qualyFirst2: boolean;
   raceLap1: boolean;
 }
@@ -21,7 +24,7 @@ export interface SessionHideRule {
 export type SessionHideRules = Record<string, SessionHideRule>;
 
 export const SESSION_HIDE_RULES_KEY = "mmt_session_hide_rules_v1";
-export const SESSION_HIDE_RULE_KEYS: Array<keyof SessionHideRule> = ["qualy", "qualyFirst2", "raceLap1"];
+export const SESSION_HIDE_RULE_KEYS: Array<keyof SessionHideRule> = ["qualy", "loneQualy", "qualyFirst2", "raceLap1"];
 const HIDDEN_CLASS = "mmt-session-hidden";
 
 /** Toggle ids that drive more than one overlay card. */
@@ -32,14 +35,14 @@ const EXTRA_TARGETS: Record<string, string[]> = {
 };
 
 export function emptyRule(): SessionHideRule {
-  return { qualy: false, qualyFirst2: false, raceLap1: false };
+  return { qualy: false, loneQualy: false, qualyFirst2: false, raceLap1: false };
 }
 
 function sanitizeRule(raw: unknown): SessionHideRule | null {
   if (!raw || typeof raw !== "object") return null;
   const r = raw as Partial<Record<keyof SessionHideRule, unknown>>;
-  const rule = { qualy: r.qualy === true, qualyFirst2: r.qualyFirst2 === true, raceLap1: r.raceLap1 === true };
-  return rule.qualy || rule.qualyFirst2 || rule.raceLap1 ? rule : null;
+  const rule = { qualy: r.qualy === true, loneQualy: r.loneQualy === true, qualyFirst2: r.qualyFirst2 === true, raceLap1: r.raceLap1 === true };
+  return rule.qualy || rule.loneQualy || rule.qualyFirst2 || rule.raceLap1 ? rule : null;
 }
 
 /** Reads and migrates: unknown/old payloads fall back to every rule off. */
@@ -102,11 +105,11 @@ export function applyRuleToAll(ids: string[], rule: SessionHideRule): void {
   saveSessionHideRules(rules);
 }
 
-export type SessionPhase = { kind: "qualy" | "race" | "other"; lap: number | null; sessionState: number };
+export type SessionPhase = { kind: "qualy" | "race" | "other"; lap: number | null; sessionState: number; lone?: boolean };
 
 export function currentSessionPhase(state: IrsdkComputedState | null): SessionPhase {
   const frame = state?.frame;
-  if (!state || !frame) return { kind: "other", lap: null, sessionState: 0 };
+  if (!state || !frame) return { kind: "other", lap: null, sessionState: 0, lone: false };
   const num = Number.isFinite(frame.sessionNum) ? frame.sessionNum : state.session?.sessionNum;
   const type = (typeof num === "number" ? state.session?.sessionTypes?.[num] : undefined) ?? state.session?.sessionType ?? "";
   const lower = type.toLowerCase();
@@ -114,12 +117,13 @@ export function currentSessionPhase(state: IrsdkComputedState | null): SessionPh
   const player = frame.playerCarIdx;
   const rawLap = player >= 0 ? frame.carIdxLap?.[player] : undefined;
   const lap = typeof rawLap === "number" && Number.isFinite(rawLap) && rawLap >= 0 ? rawLap : null;
-  return { kind, lap, sessionState: Number(frame.sessionState) || 0 };
+  return { kind, lap, sessionState: Number(frame.sessionState) || 0, lone: kind === "qualy" && lower.includes("lone") };
 }
 
 export function shouldHideBySession(rule: SessionHideRule, phase: SessionPhase): boolean {
   if (phase.kind === "qualy") {
     if (rule.qualy) return true;
+    if (rule.loneQualy && phase.lone === true) return true;
     if (rule.qualyFirst2 && phase.lap !== null && phase.lap <= 2) return true;
   }
   if (phase.kind === "race" && rule.raceLap1 && phase.lap !== null && phase.lap <= 1 && phase.sessionState < 5) {

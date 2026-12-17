@@ -188,7 +188,7 @@ export function initStudioControls(): void {
   if (chkAbs) { chkAbs.checked = opts.abs; chkAbs.addEventListener("change", () => { opts.abs = chkAbs.checked; saveOpts(opts); }); }
   if (chkGhost) { chkGhost.checked = opts.ghost; chkGhost.addEventListener("change", () => { opts.ghost = chkGhost.checked; saveOpts(opts); }); }
 
-  // t342: per-widget session hide rules (Qualy / 2 primeras vueltas de Qualy / 1.ª vuelta de Carrera)
+  // t342: per-widget session hide rules (Qualy / Lone Qualify / 2 primeras vueltas de Qualy / 1.ª vuelta de Carrera)
   const ruleInputs = Array.from(document.querySelectorAll<HTMLInputElement>("input[data-session-rule]"));
   function paintSessionRules(): void {
     const rule = getWidgetRule(selectedMod);
@@ -200,7 +200,7 @@ export function initStudioControls(): void {
   for (const input of ruleInputs) {
     input.addEventListener("change", () => {
       const key = input.dataset.sessionRule as keyof SessionHideRule;
-      if (key !== "qualy" && key !== "qualyFirst2" && key !== "raceLap1") return;
+      if (key !== "qualy" && key !== "loneQualy" && key !== "qualyFirst2" && key !== "raceLap1") return;
       const patch: Partial<SessionHideRule> = {};
       patch[key] = input.checked;
       setWidgetRule(selectedMod, patch);

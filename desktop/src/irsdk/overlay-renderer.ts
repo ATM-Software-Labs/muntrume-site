@@ -1,5 +1,5 @@
 /**
- * MMT Sync — Kapps 2027 Style Overlay Renderers (Bloque 1 & 2)
+ * MMT Sync — Standings V2 / Relatives compacto overlay renderers (Bloque 1 & 2)
  * High performance 60 FPS GPU-accelerated renderers, tabular numeric typography,
  * SVG local brand mappers, Driver Tags badges, Streamer Mode,
  * Radar 360°, Pitbox Helper, and DigiFlag.
@@ -46,61 +46,299 @@ function setHtmlIfChanged(container: HTMLElement, html: string): void {
 }
 
 
-function renderLicenseIrBlock(licString: string | undefined, iRatingExact?: number, iRatingStr?: string, showIr = true): string {
-  const raw = (licString || "R 0.0").trim();
-  const letter = raw.charAt(0).toUpperCase();
-  const num = raw.slice(1).trim();
-  const licLabel = num ? `${letter}${num}` : letter;
-  const irVal = iRatingExact && iRatingExact > 0 ? String(Math.round(iRatingExact)) : (iRatingStr || "");
-  if (!licLabel && !irVal) return "";
-  const licClass = ["A", "B", "C", "D", "R", "P"].includes(letter) ? letter : "R";
-  const licPill = `<span class="mmt-lic-pill mmt-lic-${licClass}">${licLabel}</span>`;
-  const irPill = showIr && irVal ? `<span class="mmt-ir-exact">${irVal}</span>` : "";
-  return `<span class="mmt-lic-ir-block">${licPill}${irPill}</span>`;
-}
-
 const gpuPedalsEngine = new GpuPedalsEngine();
 const radar360Engine = new Radar360Engine();
 const pitboxEngine = new PitboxHelperEngine();
 
-function formatPitDuration(sec: number): string {
-  const s = Math.max(0, Math.round(sec));
-  if (s < 60) return `${s}s`;
-  const m = Math.floor(s / 60);
-  const rem = s % 60;
-  return `${m}:${String(rem).padStart(2, "0")}`;
-}
 const digiFlagEngine = new DigiFlagEngine();
 
-function renderCompoundBadge(compound: number | undefined): string {
-  if (compound === undefined || compound < 0) return "";
-  if (compound === 0) {
-    return `<span class="w-[16px] h-[16px] shrink-0 rounded-[2px] bg-[#e2e8f0] border border-rose-500 text-slate-950 font-black text-[9px] flex items-center justify-center" title="Slick / Dry">S</span>`;
+
+// ---------------------------------------------------------------------------
+// Standings V2 + Relatives compacto — shared helpers (memory-only, no storage)
+// ---------------------------------------------------------------------------
+const V2_STYLE_ID = "mmt-ov-v2-style";
+const V2_NUM_FONT = '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+const V2_TXT_FONT = 'Inter, "Segoe UI", Roboto, system-ui, -apple-system, sans-serif';
+const V2_CSS = `
+.mmt-v2{font-family:${V2_TXT_FONT};color:#f1f5f9;font-size:12px;line-height:1;-webkit-font-smoothing:antialiased;text-shadow:0 1px 1px rgba(0,0,0,.65);user-select:none}
+.mmt-v2 span{font-size:inherit;font-family:inherit;font-weight:inherit;font-style:normal;line-height:inherit;letter-spacing:inherit;text-transform:none;margin:0;padding:0;border:0;background:transparent;width:auto;min-width:0;max-width:none;box-shadow:none}
+.mmt-v2 b{font:inherit;font-weight:800}
+.mmt-v2 .n{font-family:${V2_NUM_FONT};font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.mmt-v2-std{display:flex;flex-direction:column;gap:10px;width:max-content;padding:2px}
+.mmt-v2-block{display:flex;flex-direction:column;gap:2px}
+.mmt-v2-head{display:inline-flex;align-self:flex-start;align-items:center;gap:9px;height:24px;padding:0 9px 0 6px;margin-bottom:4px;border-radius:4px;background:rgba(17,21,28,.9);border-left:3px solid var(--cls,#38bdf8);font-weight:700;font-size:12.5px;white-space:nowrap}
+.mmt-v2 .mmt-v2-sess{display:inline-flex;align-items:center;justify-content:center;min-width:14px;font-weight:800;color:#fde68a}
+.mmt-v2 .mmt-v2-sess.s-Q{color:#fbbf24}.mmt-v2 .mmt-v2-sess.s-P,.mmt-v2 .mmt-v2-sess.s-T{color:#7dd3fc}
+.mmt-v2 .mmt-v2-clsname{font-weight:800;letter-spacing:.02em}
+.mmt-v2 .mmt-v2-hi{display:inline-flex;align-items:center;gap:3px;color:#f8fafc}
+.mmt-v2-hi b{font-weight:800;letter-spacing:.02em}
+.mmt-v2-hi svg{opacity:.9}
+.mmt-v2-row{position:relative;display:flex;align-items:center;gap:5px;height:22px;padding:0 6px 0 7px;border-radius:3px;background:rgba(20,24,31,.86);white-space:nowrap;overflow:hidden}
+.mmt-v2-row::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--cls,#38bdf8)}
+.mmt-v2-row.is-self{background:linear-gradient(90deg,rgba(13,148,136,.34),rgba(13,148,136,.16) 60%,rgba(20,24,31,.86))}
+.mmt-v2-row.is-dnf{opacity:.5}
+.mmt-v2-row.is-dnf .c-name{text-decoration:line-through;text-decoration-color:rgba(248,113,113,.7)}
+.mmt-v2-sep{height:6px;margin:0 6px;border-top:1px dashed rgba(255,255,255,.14)}
+.mmt-v2 .c-pos{width:20px;text-align:center;font-weight:700}
+.mmt-v2 .c-flash{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:3px}
+.mmt-v2 .c-flash.up{color:#4ade80}.mmt-v2 .c-flash.down{color:#f87171}
+.mmt-v2 .c-pd{width:28px;display:inline-flex;align-items:center;gap:2px;font-weight:700;font-size:11.5px}
+.mmt-v2 .up{color:#4ade80}.mmt-v2 .down{color:#f87171}.mmt-v2 .flat{color:rgba(255,255,255,.28)}
+.mmt-v2 .c-num{width:26px;text-align:center;font-weight:700}
+.mmt-v2 .c-name{width:122px;overflow:hidden;text-overflow:ellipsis;font-weight:600;font-size:12.5px}
+.mmt-v2 .c-brand{width:18px;display:inline-flex;align-items:center;justify-content:center;opacity:.95}
+.mmt-v2 .c-tag{display:inline-flex;align-items:center;height:13px;padding:0 3px;border-radius:2px;font-size:8.5px;font-weight:800;letter-spacing:.03em}
+.mmt-v2 .t-pit{background:rgba(245,158,11,.25);color:#fcd34d}.mmt-v2 .t-out{background:rgba(14,165,233,.25);color:#7dd3fc}
+.mmt-v2 .t-bad{background:rgba(239,68,68,.3);color:#fca5a5}.mmt-v2 .t-dim{background:rgba(148,163,184,.22);color:#cbd5e1}
+.mmt-v2 .c-lic{display:inline-flex;align-items:center;justify-content:center;height:17px;padding:0 5px;border-radius:8px 0 0 8px;font-size:11px;font-weight:700;color:#fff;background:#1e6b78}
+.mmt-v2 .lic-A{background:#155e75}.mmt-v2 .lic-B{background:#166534}.mmt-v2 .lic-C{background:#a16207}
+.mmt-v2 .lic-D{background:#c2410c}.mmt-v2 .lic-R{background:#b91c1c}.mmt-v2 .lic-P{background:#1e293b}
+.mmt-v2 .c-lic.solo{border-radius:8px}
+.mmt-v2 .c-ir{display:inline-flex;align-items:center;gap:4px;height:17px;padding:0 6px 0 4px;margin-left:-5px;border-radius:0 8px 8px 0;background:rgba(71,85,105,.55);font-size:11px;font-weight:700;color:#f8fafc}
+.mmt-v2 .c-ir .d{display:inline-flex;align-items:center;gap:1px;color:#e2e8f0}
+.mmt-v2 .c-ir .d.up svg{color:#4ade80}.mmt-v2 .c-ir .d.down svg{color:#f87171}
+.mmt-v2 .c-lic + .c-ir{margin-left:-5px}
+.mmt-v2-std .c-ir{min-width:76px;justify-content:space-between}
+.mmt-v2-rrow .c-ir{min-width:62px;justify-content:space-between}
+.mmt-v2 .c-gap,.mmt-v2 .c-int{width:36px;text-align:right;font-weight:600}
+.mmt-v2 .c-gap.lbl,.mmt-v2 .c-int.lbl{font-family:${V2_TXT_FONT};font-weight:700;font-size:11px;color:#e2e8f0}
+.mmt-v2 .c-gap.lapdown{color:#7dd3fc}.mmt-v2 .c-gap.lapup{color:#fb923c}
+.mmt-v2 .c-lap{width:54px;text-align:right;font-weight:600;padding-bottom:1px;border-bottom:2px solid transparent}
+.mmt-v2 .c-lap.sb{color:#f5d0fe;border-bottom-color:#c026d3;background:linear-gradient(0deg,rgba(192,38,211,.32),transparent 75%)}
+.mmt-v2 .c-lap.pb{color:#dcfce7;border-bottom-color:#16a34a;background:linear-gradient(0deg,rgba(22,163,74,.28),transparent 75%)}
+.mmt-v2 .c-rl{width:24px;text-align:right;font-weight:600;font-size:11.5px}
+.mmt-v2 .c-rl.g{color:#4ade80}.mmt-v2 .c-rl.a{color:#fbbf24}.mmt-v2 .c-rl.r{color:#f87171}.mmt-v2 .c-rl.p{color:#e879f9}.mmt-v2 .c-rl.x{color:rgba(255,255,255,.28)}
+.mmt-v2-rel{width:340px;padding:7px 6px 6px;border-radius:7px;background:rgba(12,15,20,.9);box-sizing:border-box}
+.mmt-v2-rtop,.mmt-v2-rfoot{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 3px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.mmt-v2-rtop{height:20px;margin-bottom:4px}
+.mmt-v2-rfoot{height:18px;margin-top:5px;color:#f8fafc}
+.mmt-v2-rfoot .race{color:#fca5a5}
+.mmt-v2-rrow{display:flex;align-items:center;gap:5px;height:21px;padding:0 4px;border-radius:3px;white-space:nowrap;overflow:hidden}
+.mmt-v2-rrow.is-alt{background:rgba(255,255,255,.025)}
+.mmt-v2-rrow.is-self{background:rgba(245,158,11,.12)}
+.mmt-v2-rrow.is-pit{opacity:.55}
+.mmt-v2-rrow .r-pos{width:20px;text-align:right;font-weight:700}
+.mmt-v2-rrow .r-num{width:34px;text-align:right;font-weight:700}
+.mmt-v2-rrow .r-name{flex:1 1 0%;min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:700;font-size:12.5px}
+.mmt-v2-rrow .r-tags{display:inline-flex;gap:2px}
+.mmt-v2-rrow .c-lic{height:16px;font-size:10.5px;padding:0 4px;border-radius:3px}
+.mmt-v2-rrow .c-ir{height:16px;margin-left:0;border-radius:3px;background:#f8fafc;color:#0f172a;text-shadow:none;font-size:10.5px;padding:0 4px}
+.mmt-v2-rrow .c-lic + .c-ir{margin-left:3px}
+.mmt-v2-rrow .c-ir .d{color:#0f172a}
+.mmt-v2-rrow .c-ir .d.up svg{color:#16a34a}.mmt-v2-rrow .c-ir .d.down svg{color:#dc2626}
+.mmt-v2-rrow .r-delta{width:34px;text-align:right;font-weight:700}
+.mmt-v2-empty{padding:10px 12px;border-radius:6px;background:rgba(12,15,20,.88);font-size:11px;color:rgba(255,255,255,.55);text-align:center}
+`;
+
+function ensureV2Styles(): void {
+  if (typeof document === "undefined") return;
+  if (document.getElementById(V2_STYLE_ID)) return;
+  const el = document.createElement("style");
+  el.id = V2_STYLE_ID;
+  el.textContent = V2_CSS;
+  (document.head || document.documentElement).appendChild(el);
+}
+
+const V2_ESC: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+function v2Esc(value: unknown): string {
+  return String(value ?? "").replace(/[&<>"']/g, (c) => V2_ESC[c] || c);
+}
+
+const V2_CHEVRON_UP = '<svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 6.8L5 3.2l3.5 3.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const V2_CHEVRON_DOWN = '<svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.2L5 6.8l3.5-3.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const V2_ARROW_UP = '<svg width="13" height="13" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.2L10.8 6.4H7.6V10.8H4.4V6.4H1.2Z" fill="currentColor"/></svg>';
+const V2_ARROW_DOWN = '<svg width="13" height="13" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 10.8L10.8 5.6H7.6V1.2H4.4V5.6H1.2Z" fill="currentColor"/></svg>';
+const V2_ICON_TRACK = '<svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 12.5C5.5 9 4 6.5 6.5 4.5S11 3 11.5 1.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M1.5 12.5h11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
+const V2_ICON_AIR = '<svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 5h7.2a2 2 0 1 0-2-2M1.5 8.5h9.5a2 2 0 1 1-2 2M1.5 12h4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
+const V2_ICON_CAR = '<svg width="14" height="13" viewBox="0 0 16 14" aria-hidden="true"><path d="M3 9.5V7.2L4.6 3.6c.2-.5.7-.8 1.2-.8h4.4c.5 0 1 .3 1.2.8L13 7.2v2.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M2 9.5h12v2H2z" fill="currentColor"/><circle cx="4.6" cy="12.2" r="1.3" fill="currentColor"/><circle cx="11.4" cy="12.2" r="1.3" fill="currentColor"/></svg>';
+const V2_ICON_CLOCK = '<svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 3.8V7l2.2 1.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+
+function v2Clock(totalSec: number): string {
+  const s = Math.max(0, Math.round(totalSec));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const ss = String(s % 60).padStart(2, "0");
+  return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${ss}` : `${m}:${ss}`;
+}
+
+function v2DurationLabel(totalSec: number): string {
+  const s = Math.max(0, Math.round(totalSec));
+  if (s >= 3600) {
+    const h = Math.floor(s / 3600);
+    const m = Math.round((s % 3600) / 60);
+    if (m === 0 || m === 60) return `${m === 60 ? h + 1 : h}h`;
+    return `${h}h${String(m).padStart(2, "0")}`;
   }
-  if (compound === 1) {
-    return `<span class="w-[16px] h-[16px] shrink-0 rounded-[2px] bg-[#0284c7] text-white font-black text-[9px] flex items-center justify-center" title="Wet / Lluvia">W</span>`;
+  return `${Math.max(1, Math.round(s / 60))}m`;
+}
+
+/** Lap time as m:ss.t (tenths), e.g. 1:40.2 */
+export function formatLapTenths(sec: number): string {
+  if (!(sec > 0) || !Number.isFinite(sec)) return "--:--.-";
+  const tenths = Math.round(sec * 10);
+  const m = Math.floor(tenths / 600);
+  const rest = (tenths % 600) / 10;
+  return `${m}:${rest.toFixed(1).padStart(4, "0")}`;
+}
+
+export function formatIrCompact(ir: number): string {
+  if (!(ir > 0)) return "—";
+  return ir >= 1000 ? `${(ir / 1000).toFixed(1)}k` : String(Math.round(ir));
+}
+
+function v2IrValue(exact?: number, str?: string): number {
+  if (typeof exact === "number" && exact > 0) return Math.round(exact);
+  const raw = (str || "").trim().toLowerCase();
+  const n = parseFloat(raw.replace(/[^0-9.]/g, ""));
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return Math.round(raw.endsWith("k") ? n * 1000 : n);
+}
+
+/** License badge text: letter + safety rating with the given decimals (A3.45 / A3.4). */
+export function formatLicenseBadge(lic: string | undefined, decimals: 1 | 2): { letter: string; text: string } {
+  const raw = (lic || "").trim();
+  const first = (raw.charAt(0) || "R").toUpperCase();
+  const letter = ["A", "B", "C", "D", "R", "P"].includes(first) ? first : "R";
+  const sr = parseFloat(raw.slice(1).trim());
+  if (!Number.isFinite(sr)) return { letter, text: letter };
+  const factor = Math.pow(10, decimals);
+  return { letter, text: `${letter}${(Math.floor(sr * factor + 1e-6) / factor).toFixed(decimals)}` };
+}
+
+function v2LicIr(lic: string | undefined, decimals: 1 | 2, ir: number, irDelta: number | null, showLic: boolean, showIr: boolean, compactIr: boolean): string {
+  const parts: string[] = [];
+  if (showLic) {
+    const b = formatLicenseBadge(lic, decimals);
+    parts.push(`<span class="c-lic n lic-${b.letter}${showIr && ir > 0 ? "" : " solo"}">${b.text}</span>`);
   }
-  if (compound === 2) {
-    return `<span class="w-[16px] h-[16px] shrink-0 rounded-[2px] bg-[#facc15] text-slate-950 font-black text-[9px] flex items-center justify-center" title="Medium">M</span>`;
+  if (showIr && ir > 0) {
+    let d = "";
+    if (irDelta !== null) {
+      const v = Math.round(irDelta);
+      d = v > 0
+        ? `<span class="d up">${V2_CHEVRON_UP}${v}</span>`
+        : v < 0
+          ? `<span class="d down">${V2_CHEVRON_DOWN}${Math.abs(v)}</span>`
+          : `<span class="d">±0</span>`;
+    }
+    parts.push(`<span class="c-ir n"><span>${compactIr ? formatIrCompact(ir) : ir}</span>${d}</span>`);
   }
-  if (compound === 3) {
-    return `<span class="w-[16px] h-[16px] shrink-0 rounded-[2px] bg-white text-slate-950 font-black text-[9px] flex items-center justify-center" title="Hard">H</span>`;
+  return parts.length ? `<span style="display:inline-flex;align-items:center">${parts.join("")}</span>` : "";
+}
+
+export interface V2SessionSummary {
+  sessChar: "R" | "Q" | "P" | "T";
+  sessLabel: string;
+  isLoneQualify: boolean;
+  lap: number;
+  /** "6/≈35.80" (timed) or "6/35" (lap-limited) or "6" */
+  lapText2: string;
+  /** Same with one decimal: "6/≈35.8" */
+  lapText1: string;
+  /** "50:24/1h", "50:24" or "--:--" */
+  timeText: string;
+  trackTemp: string;
+  airTemp: string;
+}
+
+export function summarizeSessionV2(state: IrsdkComputedState): V2SessionSummary {
+  const sessLower = (state.session?.sessionType || "").toLowerCase();
+  const sessChar: V2SessionSummary["sessChar"] = sessLower.includes("qual")
+    ? "Q"
+    : sessLower.includes("race")
+      ? "R"
+      : sessLower.includes("test") || sessLower.includes("offline")
+        ? "T"
+        : "P";
+  const sessLabel = sessChar === "R" ? "Race" : sessChar === "Q" ? "Qualy" : sessChar === "T" ? "Test" : "Practice";
+  const rawLap = state.frame.carIdxLap?.[state.camCarIdx] ?? 0;
+  const leaderLap = state.leaderboard?.[0]?.lapsCompleted ?? 0;
+  const lap = Math.max(0, rawLap > 0 ? rawLap : leaderLap);
+
+  const remainLaps = state.frame.sessionLapsRemainEx;
+  const rawRem = state.frame.sessionTimeRemain;
+  const remSec = typeof rawRem === "number" && Number.isFinite(rawRem) && rawRem > 0 && rawRem < 86400 ? rawRem : 0;
+  let lapText2 = String(lap);
+  let lapText1 = String(lap);
+  if (typeof remainLaps === "number" && Number.isFinite(remainLaps) && remainLaps > 0 && remainLaps < 5000) {
+    const total = Math.round(lap + remainLaps);
+    lapText2 = `${lap}/${total}`;
+    lapText1 = lapText2;
+  } else {
+    const camEst = state.session?.driverInfo?.drivers?.[state.camCarIdx]?.carClassEstLapTime ?? 0;
+    const estLap = camEst > 15 ? camEst : (state.session?.driverInfo?.driverCarEstLapTime ?? 0);
+    if (remSec > 0 && estLap > 15) {
+      const est = lap + remSec / estLap;
+      if (est > lap && est < 2000) {
+        lapText2 = `${lap}/≈${est.toFixed(2)}`;
+        lapText1 = `${lap}/≈${est.toFixed(1)}`;
+      }
+    }
   }
-  return "";
+  const elapsed = typeof state.frame.sessionTime === "number" && Number.isFinite(state.frame.sessionTime) && state.frame.sessionTime > 0 ? state.frame.sessionTime : 0;
+  const timeText = remSec > 0
+    ? elapsed > 0 ? `${v2Clock(remSec)}/${v2DurationLabel(elapsed + remSec)}` : v2Clock(remSec)
+    : "--:--";
+  const t = state.frame.trackTempC;
+  const a = state.frame.airTempC;
+  return {
+    sessChar,
+    sessLabel,
+    isLoneQualify: sessLower.includes("lone"),
+    lap,
+    lapText2,
+    lapText1,
+    timeText,
+    trackTemp: typeof t === "number" && t > -20 ? `${t.toFixed(0)}°C` : "--°C",
+    airTemp: typeof a === "number" && a > -20 ? `${a.toFixed(0)}°C` : "--°C",
+  };
+}
+
+const v2ClassAccent = (cls: string, fallback: string): string => {
+  const u = (cls || "").toUpperCase();
+  if (u.includes("GTP") || u.includes("LMDH") || u.includes("LMH") || u.includes("LMP1")) return "#facc15";
+  if (u.includes("LMP2")) return "#38bdf8";
+  if (u.includes("GT3")) return "#a855f7";
+  if (u.includes("GT4")) return "#fb923c";
+  if (u.includes("TCR") || u.includes("CUP")) return "#10b981";
+  return fallback || "#22d3ee";
+};
+
+/** Short-lived memory of class positions to flash ▲/▼ when a car just moved (in-memory, max 64 cars). */
+const v2PosMemory = new Map<number, { pos: number; dir: 1 | -1 | 0; at: number }>();
+const V2_FLASH_MS = 6000;
+function v2PositionFlash(carIdx: number, pos: number, now: number): 1 | -1 | 0 {
+  const prev = v2PosMemory.get(carIdx);
+  if (!prev) {
+    v2PosMemory.set(carIdx, { pos, dir: 0, at: 0 });
+    return 0;
+  }
+  if (prev.pos !== pos) {
+    const dir: 1 | -1 = pos < prev.pos ? 1 : -1;
+    v2PosMemory.set(carIdx, { pos, dir, at: now });
+    return dir;
+  }
+  return prev.dir !== 0 && now - prev.at < V2_FLASH_MS ? prev.dir : 0;
+}
+
+/** Colour class for a recent lap compared to the driver's own best lap. */
+export function recentLapTone(lap: number, ownBest: number, sessionBest: number): "p" | "g" | "a" | "r" | "x" {
+  if (!(lap > 0)) return "x";
+  if (sessionBest > 0 && Math.abs(lap - sessionBest) < 0.002) return "p";
+  if (!(ownBest > 0)) return "a";
+  const d = lap - ownBest;
+  if (d < 0.5) return "g";
+  if (d < 1.2) return "a";
+  return "r";
 }
 
 /**
  * Renders the Relative Radar widget into target DOM container
  */
 export function renderRelativeWidget(container: HTMLElement, state: IrsdkComputedState | null): void {
-  if (!state || !state.frame || !state.relative || !Array.isArray(state.relative.entries) || state.relative.entries.length === 0) {
-    container.innerHTML = `
-      <div class="flex items-center justify-between pb-1.5 mb-2 border-b border-white/10 text-[10px] uppercase font-bold tracking-wider">
-        <span class="text-r-muted">Radar Relativo</span>
-        <span class="px-1.5 py-0.5 rounded text-[9px] bg-white/10 text-white/50 font-mono">EN ESPERA</span>
-      </div>
-      <div class="p-2 text-center text-[11px] text-white/50 font-mono">Esperando telemetría de iRacing...</div>
-    `;
+  ensureV2Styles();
+  if (!state || !state.frame || !state.session || !state.relative || !Array.isArray(state.relative.entries) || state.relative.entries.length === 0) {
+    setHtmlIfChanged(container, '<div class="mmt-v2 mmt-v2-empty" style="width:340px">Relative · esperando telemetría…</div>');
     return;
   }
 
@@ -108,157 +346,73 @@ export function renderRelativeWidget(container: HTMLElement, state: IrsdkCompute
   const isStreamer = SmartLayoutManager.getInstance().isStreamerMode();
   const cols = ThemeEngine.getInstance().getColumnsConfig().relative;
   const irDeltas = estimateAllDriversIRatingDeltas(state);
-  const isPractice =
-    (state.session?.sessionType || "").toLowerCase().includes("practice") ||
-    (state.session?.sessionType || "").toLowerCase().includes("warmup");
+  const sum = summarizeSessionV2(state);
+  const isPractice = sum.sessChar === "P" || (state.session.sessionType || "").toLowerCase().includes("warmup");
   const posByCarIdx = new Map<number, number>();
-  state.leaderboard.forEach((entry) => posByCarIdx.set(entry.carIdx, entry.position));
-
-  const anyWetCar = (state.frame.carIdxTireCompound || []).some((c) => c === 1);
-  const showCompounds = (state.frame.trackWetness ?? 1) >= 3 || (state.frame.precipitationPct ?? 0) > 0 || anyWetCar;
+  (state.leaderboard ?? []).forEach((entry) => posByCarIdx.set(entry.carIdx, entry.position));
 
   const selfIdx = entries.findIndex((e) => e.isActiveCam);
-  const displayEntries = selfIdx >= 0
-    ? entries.slice(Math.max(0, selfIdx - 3), selfIdx + 4)
-    : entries.slice(0, 7);
+  const displayEntries = selfIdx >= 0 ? entries.slice(Math.max(0, selfIdx - 3), selfIdx + 4) : entries.slice(0, 7);
 
   const rowsHtml = displayEntries
     .map((e: RelativeEntry, rowIdx: number) => {
       const isSelf = e.isActiveCam;
-      const rowCls = `mmt-rel-row tabular-nums${isSelf ? " is-self" : rowIdx % 2 === 1 ? " is-alt" : ""}`;
-
-      const gapStr = isSelf
-        ? "0.0s"
-        : (e.deltaStr || "0.0s").endsWith("s")
-          ? e.deltaStr
-          : `${e.deltaStr}s`;
+      const lapDiff = !isSelf ? (e.lapDelta ?? 0) : 0;
+      // Same lap: white · lapping us (lap ahead): red-orange · lapped (lap behind): blue · own car: amber/gold
+      const tone = isSelf ? "#fbbf24" : lapDiff > 0 ? "#fb7185" : lapDiff < 0 ? "#38bdf8" : "#f8fafc";
+      const classColor = v2ClassAccent(e.carClassShortName, e.carClassColor);
+      const relPos = e.position && e.position > 0 ? e.position : (posByCarIdx.get(e.carIdx) ?? 0);
+      const displayName = isStreamer ? (isSelf ? "Piloto (Tú)" : `Piloto #${e.carNumber}`) : (e.driverName || e.abbrevName);
 
       const flags = e.sessionFlags ?? 0;
-      const hasBlackFlag = (flags & 0x00010000) !== 0;
-      const hasSlowDown = (flags & 0x00080000) !== 0;
-      const badgeParts: string[] = [];
-      if (hasBlackFlag) badgeParts.push(`<span class="mmt-flag-f" title="Bandera Negra">F</span>`);
-      if (hasSlowDown) badgeParts.push(`<span class="mmt-flag-xd" title="Slow Down">XD</span>`);
-      if (cols.pitStatus && e.onPitRoad) {
-        badgeParts.push(`<span class="px-1 rounded-[2px] bg-amber-500/25 text-amber-300 text-[8.5px] font-black leading-[13px]">PIT</span>`);
-      }
+      const tags: string[] = [];
+      if ((flags & 0x00010000) !== 0) tags.push('<span class="c-tag t-bad" title="Bandera negra">BF</span>');
+      if ((flags & 0x00080000) !== 0) tags.push('<span class="c-tag t-pit" title="Slow down">SD</span>');
+      if (cols.pitStatus && e.onPitRoad) tags.push('<span class="c-tag t-pit">PIT</span>');
 
-      const displayName = isStreamer
-        ? isSelf ? "Piloto (Tú)" : `Piloto #${e.carNumber}`
-        : (e.driverName || e.abbrevName);
+      const ir = v2IrValue(e.iRatingExact, e.iRatingStr);
+      const irDelta = isPractice ? null : Math.round(irDeltas.get(e.carIdx) ?? 0);
+      const licIr = cols.license ? v2LicIr(e.licString, 1, ir, irDelta, true, true, true) : "";
+      const deltaVal = isSelf ? 0 : Math.abs(Number.isFinite(e.deltaSeconds) ? e.deltaSeconds : parseFloat(e.deltaStr) || 0);
+      const deltaCell = cols.delta ? `<span class="r-delta n" style="color:${tone}">${deltaVal.toFixed(1)}</span>` : "";
 
-      const relPos = e.position && e.position > 0 ? e.position : (posByCarIdx.get(e.carIdx) ?? 0);
-      const lapDiff = !isSelf ? (e.lapDelta ?? 0) : 0;
-      const isLappingUs = lapDiff > 0; // 1+ laps ahead -> coral red #f87171
-      const isLapped = lapDiff < 0;    // 1+ laps behind -> cyan #38bdf8
-
-      const textColor = isSelf
-        ? "#ffffff"
-        : isLappingUs
-          ? "#f87171"
-          : isLapped
-            ? "#38bdf8"
-            : "#f8fafc";
-
-      const gapColor = isSelf
-        ? "#10b981"
-        : e.onPitRoad
-          ? "#fbbf24"
-          : textColor;
-
-      const classPosCell = `<span class="w-[18px] shrink-0 text-right text-[11px] font-bold" style="color:${isSelf ? "#10b981" : (e.carClassColor || "#38bdf8")}">${relPos > 0 ? relPos : "-"}</span>`;
-      const brandRelCell = `<span class="w-[14px] shrink-0 flex items-center justify-center">${getCarBrandSvg(e.carPath, 13, e.carScreenName)}</span>`;
-      const numCell = cols.carNumber
-        ? `<span class="w-[34px] shrink-0 text-right pr-1 text-[11px] font-bold font-mono" style="color:${isSelf ? "#34d399" : textColor}">#${e.carNumber}</span>`
-        : ``;
-      const nameCell = cols.driverName
-        ? `<span class="mmt-cell-name text-[11.5px] ${isSelf ? "font-bold" : "font-semibold"}" style="color:${textColor}">${displayName}</span>`
-        : ``;
-      const tagCell = badgeParts.length > 0
-        ? `<span class="shrink-0 flex items-center justify-center gap-0.5">${badgeParts.join("")}</span>`
-        : ``;
-      const licIrCell = cols.license
-        ? `<span class="w-[82px] shrink-0 flex items-center justify-end gap-1">${renderLicenseIrBlock(e.licString, e.iRatingExact, e.iRatingStr, true)}</span>`
-        : ``;
-      const compoundCell = showCompounds ? renderCompoundBadge(state.frame.carIdxTireCompound?.[e.carIdx]) : "";
-      const irDeltaVal = isPractice ? 0 : Math.round(irDeltas.get(e.carIdx) ?? 0);
-      const irDeltaText = isPractice ? "" : irDeltaVal > 0 ? `+${irDeltaVal}` : irDeltaVal < 0 ? `${irDeltaVal}` : "—";
-      const irDeltaCls = irDeltaVal > 0 ? "mmt-ir-gain" : irDeltaVal < 0 ? "mmt-ir-loss" : "mmt-ir-flat";
-      const irDeltaCell = isPractice
-        ? ``
-        : `<span class="w-[38px] shrink-0 text-right text-[10.5px] font-mono tabular-nums ${irDeltaCls}">${irDeltaText}</span>`;
-      const deltaCell = cols.delta
-        ? `<span class="w-[44px] shrink-0 text-right text-[11px] font-bold font-mono tabular-nums" style="color:${gapColor}">${gapStr}</span>`
-        : ``;
-
-      const rowOpacity = e.onPitRoad && !isSelf ? "opacity:0.55;" : "";
-
-      return `
-        <div class="${rowCls}" data-car-idx="${e.carIdx}" style="border-left:3px solid ${isSelf ? "#10b981" : (e.carClassColor || "#00e699")};${isSelf ? "background:rgba(16,185,129,0.18);" : ""}${rowOpacity}">
-          ${classPosCell}
-          ${brandRelCell}
-          ${numCell}
-          ${nameCell}
-          ${tagCell}
-          ${licIrCell}
-          ${compoundCell}
-          ${irDeltaCell}
-          ${deltaCell}
-        </div>
-      `;
+      const rowCls = `mmt-v2-rrow${isSelf ? " is-self" : rowIdx % 2 === 1 ? " is-alt" : ""}${e.onPitRoad && !isSelf ? " is-pit" : ""}`;
+      return `<div class="${rowCls}" data-car-idx="${e.carIdx}">
+        <span class="r-pos n" style="color:${tone}">${relPos > 0 ? relPos : "–"}</span>
+        ${cols.carNumber ? `<span class="r-num n" style="color:${classColor}">#${v2Esc(e.carNumber)}</span>` : ""}
+        ${cols.driverName ? `<span class="r-name" style="color:${tone}">${v2Esc(displayName)}</span>` : `<span class="r-name"></span>`}
+        ${tags.length ? `<span class="r-tags">${tags.join("")}</span>` : ""}
+        ${licIr}
+        ${deltaCell}
+      </div>`;
     })
     .join("");
 
-  const airC = typeof state.frame.airTempC === "number" && state.frame.airTempC > -20 ? `${state.frame.airTempC.toFixed(0)}°C` : "--°C";
-  const trkC = typeof state.frame.trackTempC === "number" && state.frame.trackTempC > -20 ? `${state.frame.trackTempC.toFixed(0)}°C` : "--°C";
   const allDrv = Object.values(state.session.driverInfo?.drivers ?? {}).filter((d) => !d.isPaceCar && !d.isSpectator && d.iRating > 0);
-  const relSof = allDrv.length > 0 ? computeClassSof(allDrv.map((d) => d.iRating)) : 0;
-  const bb = typeof (state.frame as any).dcBrakeBias === "number" && (state.frame as any).dcBrakeBias > 0 ? `BB ${(state.frame as any).dcBrakeBias.toFixed(1)}%` : "";
-  const remS = Math.max(0, Math.round(state.frame.sessionTimeRemain || 0));
-  const clk = `${Math.floor(remS / 60)}:${String(remS % 60).padStart(2, "0")}`;
+  const sof = allDrv.length > 0 ? computeClassSof(allDrv.map((d) => d.iRating)) : 0;
+  const incCur = Math.max(0, Math.round(state.frame.playerCarTeamIncidentCount ?? state.frame.playerCarMyIncidentCount ?? 0));
+  const inc = resolveDynamicIncidentTier(incCur, Math.max(0, Math.round(state.session.weekendInfo?.incidentLimit ?? 0)));
+  const incColor = inc.limit - inc.current <= 2 ? "#f87171" : inc.current >= inc.limit * 0.5 ? "#fbbf24" : "#f8fafc";
+  const d = new Date();
+  const clock = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 
-  const relHeaderHtml = `
-    <div class="flex items-center justify-between gap-1.5 px-1.5 py-0.5 border-b border-white/10 text-[9.5px] font-mono tabular-nums text-white/80" style="background:rgba(12,16,24,0.94);">
-      <div class="flex items-center gap-2">
-        <span class="font-extrabold tracking-wider text-emerald-400 uppercase">REL</span>
-        <span>🌡 ${airC}</span>
-        <span class="text-white/90">🛣 ${trkC}</span>
-        ${relSof > 0 ? `<span class="text-white/60">SoF <strong class="text-white/95">${relSof}</strong></span>` : ""}
-      </div>
-      <div class="flex items-center gap-1.5">
-        ${bb ? `<span class="text-sky-300 font-bold">${bb}</span>` : ""}
-        ${renderIncidentPill(state, true)}
-        <span class="text-white/95 font-bold">${clk}</span>
-      </div>
+  const topHtml = `
+    <div class="mmt-v2-rtop">
+      <span class="mmt-v2-hi" title="Temperatura del aire">${V2_ICON_AIR}<span class="n">${sum.airTemp}</span></span>
+      <span class="mmt-v2-hi" title="Temperatura de pista">${V2_ICON_TRACK}<span class="n">${sum.trackTemp}</span></span>
+      ${sof > 0 ? `<span class="mmt-v2-hi" title="Strength of field"><b>SOF</b><span class="n">${formatIrCompact(sof)}</span></span>` : ""}
+      <span class="mmt-v2-hi" title="Incidentes ${inc.current}/${inc.limit}" style="color:${incColor}"><b>✕</b><span class="n">${inc.current}/${inc.limit}</span></span>
+      <span class="mmt-v2-hi" title="Hora local">${V2_ICON_CLOCK}<span class="n">${clock}</span></span>
     </div>
-    <div class="mmt-col-strip flex items-center gap-[5px] px-[7px] h-[15px] text-[8.5px] font-bold uppercase tracking-wider text-white/45 border-b border-white/8" style="background:rgba(8,11,17,0.92);">
-      <span class="w-[18px] shrink-0 text-right">P</span>
-      <span class="w-[14px] shrink-0"></span>
-      ${cols.carNumber ? `<span class="w-[34px] shrink-0 text-right pr-1">#</span>` : ""}
-      ${cols.driverName ? `<span class="flex-1 min-w-0">PILOTO</span>` : ""}
-      ${cols.license ? `<span class="w-[82px] shrink-0 text-right">LIC · iR</span>` : ""}
-      ${isPractice ? "" : `<span class="w-[38px] shrink-0 text-right">ΔiR</span>`}
-      ${cols.delta ? `<span class="w-[44px] shrink-0 text-right text-emerald-300/80">REL</span>` : ""}
+  `;
+  const footHtml = `
+    <div class="mmt-v2-rfoot">
+      <span>Lap: <span class="n">${sum.lapText1}</span></span>
+      <span>${sum.sessLabel}: <span class="n race">${sum.timeText}</span></span>
     </div>
   `;
 
-  const relLapBadge = formatLapCounterBadge(state);
-  const nowClock = new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
-  const relFooterHtml = `
-    <div class="flex items-center justify-between gap-1.5 px-1.5 py-0.5 border-t border-white/10 text-[9.5px] font-mono tabular-nums text-white/65" style="background:rgba(12,16,24,0.94);">
-      <span class="mmt-lap-pill" title="${relLapBadge.title}">${relLapBadge.text}</span>
-      <span>⏱ ${nowClock}</span>
-      <span>REM <strong class="text-white/95">${clk}</strong></span>
-    </div>
-  `;
-
-  setHtmlWithFlipAnimation(container, `
-    <div class="font-mono select-none overflow-hidden w-[354px]" style="background:rgba(10,14,20,0.88);border-radius:6px;">
-      ${relHeaderHtml}
-      ${rowsHtml}
-      ${relFooterHtml}
-    </div>
-  `);
+  setHtmlWithFlipAnimation(container, `<div class="mmt-v2 mmt-v2-rel">${topHtml}${rowsHtml}${footHtml}</div>`);
 }
 
 export type CompactStandingsRow =
@@ -317,7 +471,7 @@ const classSpeedOrder = (cls: string): number => {
   return 9;
 };
 
-const resolveRacelabClassColor = (cls: string, fallback: string): string => {
+const resolveClassAccentColor = (cls: string, fallback: string): string => {
   const u = cls.toUpperCase();
   if (u.includes("GTP") || u.includes("LMDH") || u.includes("LMH")) return "#facc15";
   if (u.includes("LMP2")) return "#38bdf8";
@@ -326,7 +480,7 @@ const resolveRacelabClassColor = (cls: string, fallback: string): string => {
 };
 
 /**
- * Racelab-style Multiclass Standings window:
+ * Multiclass Standings window:
  * - Other classes (e.g. GTP, LMP2): Top 3
  * - Player's class (e.g. GT3/IMSA): Top 10 + player ±1 if outside Top 10
  */
@@ -340,7 +494,7 @@ export function buildMulticlassStandingsGroups(leaderboard: LeaderboardEntry[]):
     const clsName = (e.carClassShortName || "ALL").toUpperCase();
     const g = grouped.get(clsName) ?? {
       name: clsName,
-      color: resolveRacelabClassColor(clsName, e.carClassColor),
+      color: resolveClassAccentColor(clsName, e.carClassColor),
       entries: [],
     };
     g.entries.push(e);
@@ -455,53 +609,11 @@ function renderIncidentPill(state: IrsdkComputedState, compact = false): string 
   return `<span class="mmt-inc-pill" style="${colorStyle}" title="${title}">${label}</span>`;
 }
 
-function formatLapCounterBadge(state: IrsdkComputedState): { text: string; title: string } {
-  const rawLap = state.frame.carIdxLap?.[state.camCarIdx] ?? 0;
-  const leaderLap = state.leaderboard[0]?.lapsCompleted ?? 0;
-  const activeLap = Math.max(0, rawLap > 0 ? rawLap : leaderLap);
-  const remainLaps = state.frame.sessionLapsRemainEx;
-  // Valid finite lap-limited session (exclude -1, negative values, and 32767 unlimited sentinels)
-  if (typeof remainLaps === "number" && Number.isFinite(remainLaps) && remainLaps > 0 && remainLaps < 5000) {
-    const total = Math.round(activeLap + remainLaps);
-    if (total >= activeLap && total < 5000) {
-      return {
-        text: `LAP ${activeLap}/${total}`,
-        title: `Vuelta ${activeLap} de ${total} (${Math.round(remainLaps)} restantes)`,
-      };
-    }
-  }
-  // Timed session: only estimate when remaining time is finite and < 24h (excludes iRacing 604800s unlimited Practice/Test Drive)
-  const rawRemSec = state.frame.sessionTimeRemain;
-  const remSec = typeof rawRemSec === "number" && Number.isFinite(rawRemSec) && rawRemSec > 0 && rawRemSec < 86400
-    ? Math.round(rawRemSec)
-    : 0;
-  const estLapSec = state.session.driverInfo?.driverCarEstLapTime || 0;
-  const estRemainFromTime = remSec > 0 && estLapSec > 15 ? Math.ceil(remSec / estLapSec) : 0;
-  if (estRemainFromTime > 0 && estRemainFromTime < 1500) {
-    const estTotal = activeLap + estRemainFromTime;
-    if (estTotal > activeLap && estTotal < 2000) {
-      return {
-        text: `LAP ${activeLap} / ~${estTotal}`,
-        title: `Sesión por tiempo · Vuelta ${activeLap} (estimadas ~${estTotal} vueltas)`,
-      };
-    }
-  }
-  return {
-    text: activeLap > 0 ? `LAP ${activeLap}` : "LAP --",
-    title: activeLap > 0 ? `Vuelta actual: ${activeLap}` : "Sesión libre",
-  };
-}
-
 export function renderStandingsWidget(container: HTMLElement, state: IrsdkComputedState | null): void {
+  ensureV2Styles();
   // Null guards: session transitions can briefly deliver a state without frame/session/leaderboard.
   if (!state || !state.frame || !state.session || !Array.isArray(state.leaderboard) || state.leaderboard.length === 0) {
-    container.innerHTML = `
-      <div class="flex items-center justify-between pb-1.5 mb-2 border-b border-white/10 text-[10px] uppercase font-bold tracking-wider">
-        <span class="text-r-muted">Clasificación</span>
-        <span class="text-[9px] text-r-muted font-mono">SIN DATOS</span>
-      </div>
-      <div class="p-3 text-center text-xs text-white/50 font-mono">Esperando clasificación...</div>
-    `;
+    setHtmlIfChanged(container, '<div class="mmt-v2 mmt-v2-empty">Clasificación · esperando datos de sesión…</div>');
     return;
   }
 
@@ -509,114 +621,18 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
   const isStreamer = SmartLayoutManager.getInstance().isStreamerMode();
   const cols = ThemeEngine.getInstance().getColumnsConfig().leaderboard;
   const custCols = loadOverlayCustomCols();
-
-  const isPractice =
-    (state.session?.sessionType || "").toLowerCase().includes("practice") ||
-    (state.session?.sessionType || "").toLowerCase().includes("warmup");
-
-  const rawLap = state.frame.carIdxLap?.[state.camCarIdx] ?? 0;
-  const activeLap = Math.max(0, rawLap);
-  const remainLaps = state.frame.sessionLapsRemainEx;
-  const validTotalLaps =
-    typeof remainLaps === "number" && Number.isFinite(remainLaps) && remainLaps > 0 && remainLaps < 5000
-      ? Math.round(activeLap + remainLaps)
-      : 0;
-  const rawRemSec = state.frame.sessionTimeRemain;
-  const remSec =
-    typeof rawRemSec === "number" && Number.isFinite(rawRemSec) && rawRemSec > 0 && rawRemSec < 86400
-      ? Math.round(rawRemSec)
-      : 0;
-  const remH = Math.floor(remSec / 3600);
-  const remM = Math.floor((remSec % 3600) / 60);
-  const remS = remSec % 60;
-  const remClock = remSec <= 0
-    ? ""
-    : remH > 0
-      ? `${remH}:${String(remM).padStart(2, "0")}:${String(remS).padStart(2, "0")}`
-      : `${remM}:${String(remS).padStart(2, "0")}`;
-  const tTrack = state.frame.trackTempC;
-  const leadClass = leaderboard[0]?.carClassShortName || (isPractice ? "PRAC" : "RACE");
-  const sessLower = (state.session.sessionType || "").toLowerCase();
-  const sessChar = sessLower.includes("qual") ? "Q" : sessLower.includes("race") ? "R" : sessLower.includes("test") || sessLower.includes("offline") ? "T" : "P";
-  const sessBadgeStyle = sessChar === "R"
-    ? "background:rgba(16,185,129,0.20);color:#34d399;"
-    : sessChar === "Q"
-      ? "background:rgba(245,158,11,0.22);color:#fbbf24;"
-      : sessChar === "T"
-        ? "background:rgba(148,163,184,0.20);color:#cbd5e1;"
-        : "background:rgba(56,189,248,0.20);color:#38bdf8;";
-  const totalSessionCars = Math.max(
-    leaderboard.length,
-    Object.values(state.session.driverInfo?.drivers ?? {}).filter((d) => !d.isPaceCar && !d.isSpectator).length
-  );
-  const anyWetCar = (state.frame.carIdxTireCompound || []).some((c) => c === 1);
-  const showCompounds = (state.frame.trackWetness ?? 1) >= 3 || (state.frame.precipitationPct ?? 0) > 0 || anyWetCar;
-
-  const airTempVal = typeof state.frame.airTempC === "number" && state.frame.airTempC > -20 ? `${state.frame.airTempC.toFixed(0)}°C` : "--°C";
-  const trkTempVal = typeof tTrack === "number" && tTrack > 0 ? `${tTrack.toFixed(0)}°C` : "--°C";
-  const wetVal = state.frame.trackWetness ?? 1;
-  const gripLabel = wetVal >= 3 ? "WET" : "MAX";
-  const allSofDrivers = Object.values(state.session.driverInfo?.drivers ?? {}).filter((d) => !d.isPaceCar && !d.isSpectator && d.iRating > 0);
-  const overallSof = allSofDrivers.length > 0 ? computeClassSof(allSofDrivers.map((d) => d.iRating)) : 0;
-
-  const stdLapBadge = formatLapCounterBadge(state);
-  const headerHtml = `
-    <div style="background:rgba(11,15,22,0.95);border-bottom:1px solid rgba(255,255,255,0.1);">
-      <div class="mmt-std-header" style="border-bottom:1px solid rgba(255,255,255,0.06);">
-        <div class="flex items-center gap-2">
-          <span class="font-extrabold tracking-wide text-white uppercase">${leadClass}</span>
-          <span class="px-1.5 py-0.2 rounded-[3px] text-[9px] font-black" style="${sessBadgeStyle}">${sessChar}</span>
-          <span class="text-white/70">${leaderboard.length}/${totalSessionCars}</span>
-          <span class="mmt-lap-pill" title="${stdLapBadge.title}">${stdLapBadge.text}</span>
-          ${validTotalLaps === 0 ? `<span class="text-white/80 font-semibold">${remClock}</span>` : ""}
-        </div>
-        <div class="flex items-center gap-2 text-white/85">
-          ${overallSof > 0 ? `<span class="text-white/55">SOF <strong class="text-white">${overallSof}</strong></span>` : ""}
-          ${renderIncidentPill(state)}
-        </div>
-      </div>
-      <div class="flex items-center justify-between px-2 py-0.5 text-[9.5px] font-mono tabular-nums text-white/70">
-        <div class="flex items-center gap-2.5">
-          <span>🌡 ${airTempVal}</span>
-          <span class="text-white/90">🛣 ${trkTempVal}</span>
-        </div>
-        <div class="flex items-center gap-2">
-          <span>GRIP <strong class="${wetVal >= 3 ? "text-sky-400" : "text-emerald-400"}">${gripLabel}</strong></span>
-        </div>
-      </div>
-      <div class="mmt-col-strip flex items-center gap-[5px] px-[7px] h-[15px] text-[8.5px] font-bold uppercase tracking-wider text-white/45 border-t border-white/8" style="background:rgba(8,11,17,0.92);">
-        ${cols.position ? `<span class="w-[16px] shrink-0 text-right">POS</span>` : ""}
-        ${!isPractice && custCols.posDelta ? `<span class="w-[26px] shrink-0 text-center text-emerald-300/80">▲/▼</span>` : ""}
-        <span class="w-[34px] shrink-0 text-right pr-1">#</span>
-        ${cols.driverName ? `<span class="w-[132px] shrink-0">PILOTO</span>` : ""}
-        ${cols.brandIcon ? `<span class="w-[15px] shrink-0 mr-1"></span>` : ""}
-        <span class="w-[82px] shrink-0 text-right">LIC · iR</span>
-        ${showCompounds ? `<span class="w-[16px] shrink-0"></span>` : ""}
-        ${!isPractice ? `<span class="w-[36px] shrink-0 text-right">ΔiR</span>` : ""}
-        ${custCols.pitBox ? `<span class="w-[52px] shrink-0 text-center text-cyan-300/80">BOX</span>` : ""}
-        ${custCols.gapInt ? `<span class="w-[46px] shrink-0 text-right">GAP</span>` : ""}
-        ${custCols.gapInt ? `<span class="w-[42px] shrink-0 text-right">INT</span>` : ""}
-        <span class="w-[58px] shrink-0 text-right">VUELTA</span>
-      </div>
-    </div>
-  `;
-
+  const sum = summarizeSessionV2(state);
+  const isPractice = sum.sessChar === "P" || (state.session.sessionType || "").toLowerCase().includes("warmup");
+  const isRaceSession = sum.sessChar === "R";
+  const now = Date.now();
 
   const classBlocks = buildMulticlassStandingsGroups(leaderboard);
-  // Player car (#16 / own car) is highlighted even when the camera is on another car.
   const playerCarIdx = typeof state.playerCarIdx === "number" && state.playerCarIdx >= 0 ? state.playerCarIdx : (state.session.driverInfo?.driverCarIdx ?? -1);
-  // Overall fastest lap across all classes (purple); class best stays violet.
   const overallBestLap = leaderboard.reduce((best, x) => (x.bestLapTime > 0 && (best === 0 || x.bestLapTime < best) ? x.bestLapTime : best), 0);
-  // Slow pit stop: clearly above the field median (>= +20% and >= +5 s).
-  const pitDurations = leaderboard.map((x) => x.lastPitDurationSec ?? 0).filter((d) => d > 0).sort((p, q) => p - q);
-  const pitMedian = pitDurations.length >= 2 ? pitDurations[Math.floor(pitDurations.length / 2)] : 0;
-  const isSlowPit = (d: number | undefined): boolean => !!d && d > 0 && pitMedian > 0 && d >= pitMedian * 1.2 && d - pitMedian >= 5;
   const trackSurface = state.frame.carIdxTrackSurface ?? [];
-  const isRaceForDnf = (state.session.sessionType || "").toLowerCase().includes("race");
   const irDeltas = estimateAllDriversIRatingDeltas(state);
-  const allDrivers = Object.values(state.session.driverInfo?.drivers ?? {});
   const classSofMap = new Map<string, { iRatings: number[]; registered: number }>();
-  for (const d of allDrivers) {
+  for (const d of Object.values(state.session.driverInfo?.drivers ?? {})) {
     if (d.isPaceCar || d.isSpectator) continue;
     const key = (d.carClassShortName || "ALL").toUpperCase();
     const cur = classSofMap.get(key) ?? { iRatings: [], registered: 0 };
@@ -625,240 +641,134 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
     classSofMap.set(key, cur);
   }
 
-  const rowsHtml = classBlocks
+  const blocksHtml = classBlocks
     .map((group) => {
+      const accent = v2ClassAccent(group.className, group.color);
       const sofData = classSofMap.get(group.classKey);
-      const clsSofExact = sofData && sofData.iRatings.length > 0 ? computeClassSof(sofData.iRatings) : 0;
-      const clsReg = sofData?.registered || group.totalActive;
-      const clsKeyUpper = (group.className || "").toUpperCase();
-      const distinctClassColor =
-        clsKeyUpper.includes("GTP") || clsKeyUpper.includes("LMDH") || clsKeyUpper.includes("LMH") ? "#facc15" :
-        clsKeyUpper.includes("LMP2") ? "#38bdf8" :
-        clsKeyUpper.includes("GT3") ? "#a855f7" :
-        clsKeyUpper.includes("GT4") ? "#fb923c" :
-        clsKeyUpper.includes("TCR") || clsKeyUpper.includes("CUP") ? "#10b981" :
-        (group.color || "#38bdf8");
-      const classHeaderHtml = `
-        <div class="mmt-std-class-header font-mono tabular-nums" style="height:18px;border-left:3px solid ${distinctClassColor};background:${distinctClassColor}2e;">
-          <span class="font-extrabold tracking-wider uppercase" style="color:${distinctClassColor};">${group.className}</span>
-          <span class="text-white/90 font-bold tabular-nums text-[9.5px]">${group.totalActive}/${clsReg}${clsSofExact > 0 ? ` · SOF ${clsSofExact}` : ""}</span>
+      const clsSof = sofData && sofData.iRatings.length > 0 ? computeClassSof(sofData.iRatings) : 0;
+      const clsCars = Math.max(group.totalActive, sofData?.registered ?? 0);
+      const headHtml = `
+        <div class="mmt-v2-head" style="--cls:${accent}">
+          <span class="mmt-v2-sess s-${sum.sessChar}" title="${sum.sessLabel}">${sum.sessChar}</span>
+          <span class="mmt-v2-clsname">${v2Esc(group.className)}</span>
+          <span class="mmt-v2-hi n" title="Vuelta actual / estimadas">${sum.lapText2}</span>
+          <span class="mmt-v2-hi n" title="Tiempo restante / total">${sum.timeText}</span>
+          <span class="mmt-v2-hi" title="Temperatura de pista">${V2_ICON_TRACK}<span class="n">${sum.trackTemp}</span></span>
+          ${clsSof > 0 ? `<span class="mmt-v2-hi" title="Strength of field de la clase"><b>SOF</b><span class="n">${clsSof}</span></span>` : ""}
+          <span class="mmt-v2-hi" title="Coches en la clase">${V2_ICON_CAR}<span class="n">${clsCars}</span></span>
         </div>
       `;
 
-      const clsRows = group.rows
+      const rowsHtml = group.rows
         .map((row, clsIdx) => {
-          if (row.kind === "separator") {
-            return `<div class="flex items-center justify-center h-[10px] text-[9px] text-white/35 tracking-[0.35em] border-y border-white/10">···</div>`;
-          }
+          if (row.kind === "separator") return '<div class="mmt-v2-sep"></div>';
           const e = row.entry;
-          const idx = row.rankIdx;
-          const clsPos = e.classPosition > 0 ? e.classPosition : idx + 1;
+          const clsPos = e.classPosition > 0 ? e.classPosition : row.rankIdx + 1;
           const isLeader = clsPos === 1;
-          const isSelf = e.isActiveCam;
-          const isPlayer = playerCarIdx >= 0 && e.carIdx === playerCarIdx;
-          // DNF: in a race, a car no longer in the world (surface -1) and not in the pits.
-          const isDnf = isRaceForDnf && !e.pitStatus && trackSurface[e.carIdx] === -1;
+          const isSelf = e.isActiveCam || (playerCarIdx >= 0 && e.carIdx === playerCarIdx);
+          const isDnf = isRaceSession && !e.pitStatus && trackSurface[e.carIdx] === -1;
           const lapDelta = !isSelf && !isPractice ? (e.lapDelta ?? 0) : 0;
-          const isLapDown = lapDelta < 0;
-          const isLapUp = lapDelta > 0;
-          const rowClassColor = e.carClassColor || distinctClassColor;
-          const posColor = isLeader ? "text-amber-400" : clsPos === 2 ? "text-slate-200" : clsPos === 3 ? "text-amber-600" : "text-white/90";
-          const rowCls = `mmt-std-row tabular-nums${isSelf ? " is-self" : clsIdx % 2 === 1 ? " is-alt" : ""}${isPlayer ? " is-player" : ""}${isDnf ? " is-dnf" : ""}`;
+          const rowColor = e.carClassColor && /^#[0-9a-f]{6}$/i.test(e.carClassColor) && group.className === "ALL" ? e.carClassColor : accent;
 
-          // 1. Posición en clase (16px) + Posiciones ganadas/perdidas desde la salida (26px)
-          const posGlobalCell = cols.position
-            ? `<span class="mmt-cell-pos w-[16px] shrink-0 text-right text-[10.5px] font-bold tabular-nums ${posColor}">${clsPos}</span>`
-            : ``;
-          const posDeltaVal = isPractice ? 0 : (e.posDelta ?? 0);
-          const posDeltaCell = isPractice
-            ? ``
-            : posDeltaVal > 0
-              ? `<span class="w-[26px] shrink-0 text-center font-mono tabular-nums text-[9.5px] font-black text-emerald-400" title="Posiciones ganadas desde la salida: +${posDeltaVal}">▲${posDeltaVal}</span>`
-              : posDeltaVal < 0
-                ? `<span class="w-[26px] shrink-0 text-center font-mono tabular-nums text-[9.5px] font-black text-rose-400" title="Posiciones perdidas desde la salida: ${posDeltaVal}">▼${Math.abs(posDeltaVal)}</span>`
-                : `<span class="w-[26px] shrink-0 text-center font-mono text-[9.5px] text-white/30" title="Sin cambio de posición desde la salida">—</span>`;
+          // Position (or a short ▲/▼ flash right after a position change)
+          const flash = v2PositionFlash(e.carIdx, clsPos, now);
+          const posCell = cols.position
+            ? flash > 0
+              ? `<span class="c-pos"><span class="c-flash up" title="Sube a P${clsPos}">${V2_ARROW_UP}</span></span>`
+              : flash < 0
+                ? `<span class="c-pos"><span class="c-flash down" title="Baja a P${clsPos}">${V2_ARROW_DOWN}</span></span>`
+                : `<span class="c-pos n">${clsPos}</span>`
+            : "";
 
-          // 2. Dorsal (34px, alineado derecha para evitar colisión con #001)
-          const numCell = `<span class="mmt-cell-num w-[34px] shrink-0 text-right pr-1 text-[11px] font-bold font-mono tabular-nums" style="color:${isSelf || isPlayer ? "#34d399" : rowClassColor}">#${e.carNumber}</span>`;
+          // Positions gained/lost since the start
+          const pd = isPractice ? 0 : (e.posDelta ?? 0);
+          const pdCell = isPractice || !custCols.posDelta
+            ? ""
+            : pd > 0
+              ? `<span class="c-pd n up" title="Posiciones ganadas: ${pd}">${V2_CHEVRON_UP}${pd}</span>`
+              : pd < 0
+                ? `<span class="c-pd n down" title="Posiciones perdidas: ${Math.abs(pd)}">${V2_CHEVRON_DOWN}${Math.abs(pd)}</span>`
+                : '<span class="c-pd n flat">–</span>';
 
-          // 3. Nombre piloto (118px, truncado limpio)
+          const numCell = `<span class="c-num n">${v2Esc(e.carNumber)}</span>`;
           const displayName = isStreamer
             ? isSelf ? "Piloto (Tú)" : `Piloto #${e.carNumber}`
-            : (cols.driverName ? (e.driverName || e.abbrevName) : "");
-          const nameColorClass = isSelf
-            ? "text-white font-bold"
-            : isLapDown
-              ? "text-[#fbbf24]"
-              : isLapUp
-                ? "text-[#38bdf8]"
-                : "text-[#f8fafc]";
+            : (e.driverName || e.abbrevName);
+          const nameColor = isSelf ? "#ffffff" : lapDelta < 0 ? "#7dd3fc" : lapDelta > 0 ? "#fb923c" : "#f8fafc";
           const nameCell = cols.driverName
-            ? `<span class="mmt-cell-name shrink-0 text-[11.5px] ${nameColorClass}">${displayName}</span>`
-            : ``;
-
-          // 4. Icono oficial de fabricante real (14px — usa carPath + carScreenName, cero logos erróneos)
-          const brandCell = cols.brandIcon
-            ? `<span class="w-[15px] shrink-0 flex items-center justify-center mr-1">${getCarBrandSvg(e.carPath, 14, e.carScreenName)}</span>`
-            : ``;
-
-          // 5. Pill Licencia + iRating unificada
-          const licIrCell = `<span class="w-[82px] shrink-0 flex items-center justify-end">${renderLicenseIrBlock(e.licString, e.iRatingExact, e.iRatingStr, cols.iRating)}</span>`;
-          const compoundCell = showCompounds ? renderCompoundBadge(state.frame.carIdxTireCompound?.[e.carIdx]) : "";
-
-          // 6. Delta iRating (+65 en #22c55e / -24 en #ef4444)
-          const irDeltaVal = isPractice ? 0 : Math.round(irDeltas.get(e.carIdx) ?? 0);
-          const irDeltaHtml = isPractice
-            ? ``
-            : irDeltaVal > 0
-            ? `<span class="w-[36px] shrink-0 text-right font-mono tabular-nums text-[10px] mmt-ir-gain" title="Estimación iRating">+${irDeltaVal}</span>`
-            : irDeltaVal < 0
-            ? `<span class="w-[36px] shrink-0 text-right font-mono tabular-nums text-[10px] mmt-ir-loss" title="Estimación iRating">${irDeltaVal}</span>`
-            : `<span class="w-[36px] shrink-0 text-right font-mono tabular-nums text-[10px] mmt-ir-flat">—</span>`;
-
-          // 7. Última parada en boxes y estados clave (PIT, OUT, TOW, DQ, REP, PEN/BF, OFF)
-          const pitDurStr = e.lastPitDurationSec && e.lastPitDurationSec > 0
-            ? formatPitDuration(e.lastPitDurationSec)
+            ? `<span class="c-name" style="color:${nameColor}${isSelf ? ";font-weight:800" : ""}">${v2Esc(displayName)}</span>`
             : "";
-          const pitTitle = e.pitStatus === "PIT"
-            ? `En boxes${pitDurStr ? ` (${pitDurStr})` : ""}`
-            : e.pitStatus === "TOW"
-              ? "Remolque a boxes (TOW)"
-              : e.pitStatus === "DQ"
-                ? "Descalificado (DQ)"
-                : e.pitStatus === "REP"
-                  ? "En reparación (REP)"
-                  : e.pitStatus === "PEN" || e.pitStatus === "BF"
-                    ? `Penalización / Bandera negra (${e.pitStatus})`
-                    : e.pitStatus === "OFF"
-                      ? "Fuera de pista (OFF)"
-                      : e.lastPitLap
-                        ? `Última parada: Vuelta ${e.lastPitLap}${pitDurStr ? ` · ${pitDurStr}` : ""}${e.pitCount ? ` (${e.pitCount} parada${e.pitCount > 1 ? "s" : ""})` : ""}`
-                        : "Sin parada en boxes";
-          const slowPit = isSlowPit(e.lastPitDurationSec);
-          const pitCell = isDnf
-            ? `<span class="mmt-state-dnf w-[52px] shrink-0 text-center px-0.5 rounded-[2px] text-[9px] font-black leading-[14px]" title="Retirado (DNF)">DNF</span>`
-            : e.pitStatus === "PIT"
-            ? `<span class="w-[52px] shrink-0 text-center px-0.5 rounded-[2px] bg-amber-500/25 text-amber-300 text-[9px] font-black leading-[14px]" title="${pitTitle}">${pitDurStr ? `PIT ${pitDurStr}` : "PIT"}</span>`
-            : e.pitStatus === "OUT"
-            ? `<span class="w-[52px] shrink-0 text-center px-0.5 rounded-[2px] bg-sky-500/25 text-sky-300 text-[9px] font-black leading-[14px]" title="${pitTitle}">OUT</span>`
-            : e.pitStatus === "TOW"
-            ? `<span class="w-[52px] shrink-0 text-center px-0.5 rounded-[2px] bg-orange-500/25 text-orange-300 text-[9px] font-black leading-[14px]" title="${pitTitle}">TOW</span>`
-            : e.pitStatus === "DQ"
-            ? `<span class="w-[52px] shrink-0 text-center px-0.5 rounded-[2px] bg-rose-500/30 text-rose-300 text-[9px] font-black leading-[14px]" title="${pitTitle}">DQ</span>`
-            : e.pitStatus === "REP"
-            ? `<span class="w-[52px] shrink-0 text-center px-0.5 rounded-[2px] bg-yellow-500/25 text-yellow-300 text-[9px] font-black leading-[14px]" title="${pitTitle}">REP</span>`
-            : e.pitStatus === "PEN" || e.pitStatus === "BF"
-            ? `<span class="w-[52px] shrink-0 text-center px-0.5 rounded-[2px] bg-red-500/30 text-red-300 text-[9px] font-black leading-[14px]" title="${pitTitle}">${e.pitStatus}</span>`
-            : e.pitStatus === "OFF"
-            ? `<span class="w-[52px] shrink-0 text-center px-0.5 rounded-[2px] bg-slate-500/25 text-slate-300 text-[9px] font-bold leading-[14px]" title="${pitTitle}">OFF</span>`
-            : e.lastPitLap && e.lastPitLap > 0
-            ? `<span class="w-[52px] shrink-0 text-center px-0.5 rounded-[2px] text-[9px] font-bold leading-[14px] tabular-nums ${slowPit ? "mmt-pit-slow" : "bg-white/8 text-cyan-300"}" title="${pitTitle}${slowPit ? " · Parada lenta" : ""}">L${e.lastPitLap}${pitDurStr ? ` ${pitDurStr}` : ""}</span>`
-            : `<span class="w-[52px] shrink-0 text-center text-[9px] text-white/25" title="${pitTitle}">—</span>`;
+          const brandCell = cols.brandIcon
+            ? `<span class="c-brand">${getCarBrandSvg(e.carPath, 15, e.carScreenName)}</span>`
+            : "";
 
-          // 8. GAP al líder e INT al coche de delante en tiempo real tick a tick
-          const isRaceSession = (state.session?.sessionType || "").toLowerCase().includes("race");
-          const classLeaderEntry = group.rows.find((r) => r.kind === "entry")?.entry;
-          const prevEntry = clsIdx > 0 && group.rows[clsIdx - 1]?.kind === "entry"
-            ? (group.rows[clsIdx - 1] as { kind: "entry"; entry: LeaderboardEntry }).entry
-            : undefined;
-
-          let gapText = isLeader ? "LDR" : (e.gapStr || "-");
-          let intText = isLeader ? "—" : (e.intervalStr || "-");
-
-          if (!isRaceSession) {
-            const leaderBest = classLeaderEntry?.bestLapTime ?? 0;
-            const prevBest = prevEntry?.bestLapTime ?? 0;
-            if (!isLeader) {
-              gapText = leaderBest > 0 && e.bestLapTime > 0 ? `+${(e.bestLapTime - leaderBest).toFixed(3)}` : "-";
-              intText = prevBest > 0 && e.bestLapTime > 0 ? `+${(e.bestLapTime - prevBest).toFixed(3)}` : "-";
-            }
+          // Pit / state tag (compact, only when relevant)
+          let tag = "";
+          if (custCols.pitBox) {
+            if (isDnf) tag = '<span class="c-tag t-bad" title="Retirado">DNF</span>';
+            else if (e.pitStatus === "PIT") tag = '<span class="c-tag t-pit" title="En boxes">PIT</span>';
+            else if (e.pitStatus === "OUT") tag = '<span class="c-tag t-out" title="Saliendo de boxes">OUT</span>';
+            else if (e.pitStatus === "TOW") tag = '<span class="c-tag t-pit" title="Remolque a boxes">TOW</span>';
+            else if (e.pitStatus === "DQ" || e.pitStatus === "PEN" || e.pitStatus === "BF") tag = `<span class="c-tag t-bad">${e.pitStatus}</span>`;
+            else if (e.pitStatus === "REP" || e.pitStatus === "OFF") tag = `<span class="c-tag t-dim">${e.pitStatus}</span>`;
           }
 
-          const gapCell = `<span class="w-[46px] shrink-0 text-right font-mono tabular-nums text-[11px] ${isLeader ? "text-white/45 font-bold" : isLapDown ? "text-[#fbbf24]" : isLapUp ? "text-[#38bdf8]" : "text-white/90 font-semibold"}">${gapText}</span>`;
-          const intCell = `<span class="w-[42px] shrink-0 text-right font-mono tabular-nums text-[11px] ${isLeader ? "text-white/35" : "text-white/65"}">${intText}</span>`;
+          const ir = v2IrValue(e.iRatingExact, e.iRatingStr);
+          const irDelta = isPractice ? null : Math.round(irDeltas.get(e.carIdx) ?? 0);
+          const licIrCell = v2LicIr(e.licString, 2, ir, irDelta, true, cols.iRating !== false, false);
 
-          // 9. Última / Mejor vuelta
-          const activeLapSec = isRaceSession
+          // GAP / INT (leader shows the column labels, like a header)
+          const lapsBehind = /l/i.test(e.gapStr || "");
+          let gapText = !lapsBehind && Number.isFinite(e.gapSeconds) && e.gapSeconds > 0 ? e.gapSeconds.toFixed(1) : (e.gapStr || "-");
+          let intText = !/l/i.test(e.intervalStr || "") && Number.isFinite(e.intervalSeconds) && e.intervalSeconds > 0 ? e.intervalSeconds.toFixed(1) : (e.intervalStr || "-");
+          if (!isRaceSession && !isLeader) {
+            const leaderBest = group.rows.find((r) => r.kind === "entry")?.kind === "entry"
+              ? (group.rows.find((r) => r.kind === "entry") as { kind: "entry"; entry: LeaderboardEntry }).entry.bestLapTime
+              : 0;
+            const prev = clsIdx > 0 && group.rows[clsIdx - 1]?.kind === "entry"
+              ? (group.rows[clsIdx - 1] as { kind: "entry"; entry: LeaderboardEntry }).entry.bestLapTime
+              : 0;
+            gapText = leaderBest > 0 && e.bestLapTime > 0 ? (e.bestLapTime - leaderBest).toFixed(1) : "-";
+            intText = prev > 0 && e.bestLapTime > 0 ? (e.bestLapTime - prev).toFixed(1) : "-";
+          }
+          gapText = gapText.replace(/^\+/, "").replace(/s$/, "");
+          intText = intText.replace(/^\+/, "").replace(/s$/, "");
+          const gapCls = lapDelta < 0 ? " lapdown" : lapDelta > 0 ? " lapup" : "";
+          const gapCells = custCols.gapInt
+            ? isLeader
+              ? '<span class="c-gap lbl">GAP</span><span class="c-int lbl">INT</span>'
+              : `<span class="c-gap n${gapCls}">${v2Esc(gapText)}</span><span class="c-int n">${v2Esc(intText)}</span>`
+            : "";
+
+          // Last (race) or best (qualy/practice) lap — purple = session record, green = personal best
+          const lapSec = isRaceSession
             ? (e.lastLapTime > 0 ? e.lastLapTime : e.bestLapTime)
             : (e.bestLapTime > 0 ? e.bestLapTime : e.lastLapTime);
-          const activeLapStr = isRaceSession
-            ? (e.lastLapTime > 0 ? (e.lastLapStr || "--:--.---") : (e.bestLapStr || "--:--.---"))
-            : (e.bestLapTime > 0 ? (e.bestLapStr || "--:--.---") : (e.lastLapStr || "--:--.---"));
+          const isSessionBest = overallBestLap > 0 && lapSec > 0 && Math.abs(lapSec - overallBestLap) < 0.002;
+          const isPersonalBest = !isSessionBest && e.bestLapTime > 0 && lapSec > 0 && Math.abs(lapSec - e.bestLapTime) < 0.002 && isRaceSession;
+          const lapCell = `<span class="c-lap n${isSessionBest ? " sb" : isPersonalBest ? " pb" : ""}"${isSessionBest ? ' title="Récord de la sesión"' : isPersonalBest ? ' title="Mejor vuelta personal"' : ""}>${formatLapTenths(lapSec)}</span>`;
 
-          const isClassBest = group.classBestLap > 0 && activeLapSec > 0 && Math.abs(activeLapSec - group.classBestLap) < 0.002;
-          const isPersonalBest = isSelf && e.bestLapTime > 0 && activeLapSec > 0 && Math.abs(activeLapSec - e.bestLapTime) < 0.002;
-          const isOverallBest = overallBestLap > 0 && activeLapSec > 0 && Math.abs(activeLapSec - overallBestLap) < 0.002;
-          const lapColor = isOverallBest
-            ? "mmt-lap-overall font-black"
-            : isClassBest
-            ? "mmt-lap-class font-black"
-            : isPersonalBest
-              ? "text-[#22c55e] font-bold"
-              : isSelf
-                ? "text-white font-bold"
-                : "text-[#f8fafc]";
-          const lapCell = `<span class="mmt-cell-lap w-[58px] shrink-0 text-right font-mono text-[11px] tabular-nums ${lapColor}"${isOverallBest ? ' title="Vuelta rápida absoluta"' : isClassBest ? ' title="Mejor vuelta de la clase"' : ""}>${activeLapStr}</span>`;
+          // Three most recent laps, coloured against the driver's own best
+          const recent = (e.recentLaps ?? []).filter((x) => x > 0).slice(-3);
+          while (recent.length < 3) recent.unshift(0);
+          const recentCells = recent
+            .map((lap) => {
+              const tone = recentLapTone(lap, e.bestLapTime, overallBestLap);
+              const txt = lap > 0 ? Math.max(0, lap - (e.bestLapTime > 0 ? e.bestLapTime : lap)).toFixed(1) : "–";
+              return `<span class="c-rl n ${tone}"${lap > 0 ? ` title="${formatLapTenths(lap)}"` : ""}>${txt}</span>`;
+            })
+            .join("");
 
-          return `
-            <div class="${rowCls}" data-car-idx="${e.carIdx}" style="border-left:3px solid ${isSelf || isPlayer ? "#10b981" : rowClassColor};${isSelf || isPlayer ? "background:rgba(16,185,129,0.18);" : ""}${isDnf ? "opacity:0.5;" : ""}">
-              ${posGlobalCell}
-              ${custCols.posDelta ? posDeltaCell : ""}
-              ${numCell}
-              ${nameCell}
-              ${brandCell}
-              ${licIrCell}
-              ${compoundCell}
-              ${irDeltaHtml}
-              ${custCols.pitBox ? pitCell : ""}
-              ${custCols.gapInt ? gapCell : ""}
-              ${custCols.gapInt ? intCell : ""}
-              ${lapCell}
-            </div>
-          `;
+          const rowCls = `mmt-v2-row${isSelf ? " is-self" : ""}${isDnf ? " is-dnf" : ""}`;
+          return `<div class="${rowCls}" data-car-idx="${e.carIdx}" style="--cls:${rowColor}">${posCell}${pdCell}${numCell}${nameCell}${brandCell}${tag}<span style="flex:1 1 auto"></span>${licIrCell}${gapCells}${lapCell}${recentCells}</div>`;
         })
         .join("");
 
-      return `${classHeaderHtml}${clsRows}`;
+      return `<div class="mmt-v2-block" data-class="${v2Esc(group.classKey)}">${headHtml}${rowsHtml}</div>`;
     })
     .join("");
 
-  const relEntries = state.relative?.entries || [];
-  const relSelfIdx = relEntries.findIndex((r) => r.isActiveCam);
-  const aheadRel = relSelfIdx > 0 ? relEntries[relSelfIdx - 1] : null;
-  const behindRel = relSelfIdx >= 0 && relSelfIdx < relEntries.length - 1 ? relEntries[relSelfIdx + 1] : null;
-  const selfStd = leaderboard.find((e) => e.isActiveCam);
-  const selfPosDelta = selfStd && !isPractice ? (selfStd.posDelta ?? 0) : 0;
-  const selfPosDeltaStr = selfPosDelta > 0
-    ? `<span class="text-emerald-400 font-bold">▲+${selfPosDelta}</span>`
-    : selfPosDelta < 0
-      ? `<span class="text-rose-400 font-bold">▼${selfPosDelta}</span>`
-      : `<span class="text-white/50">±0</span>`;
-  const selfPitDurStr = selfStd?.lastPitDurationSec && selfStd.lastPitDurationSec > 0
-    ? formatPitDuration(selfStd.lastPitDurationSec)
-    : "";
-  const selfPitStr = selfStd?.pitStatus === "PIT"
-    ? `<span class="text-amber-300 font-bold">EN BOX${selfPitDurStr ? ` (${selfPitDurStr})` : ""}</span>`
-    : selfStd?.lastPitLap
-      ? `<span class="text-cyan-300 font-bold">V${selfStd.lastPitLap}${selfPitDurStr ? ` · ${selfPitDurStr}` : ""}</span>`
-      : `<span class="text-white/45">Sin parada</span>`;
-  const aheadStr = aheadRel ? `#${aheadRel.carNumber} <strong class="text-white">${aheadRel.deltaStr}</strong>` : "—";
-  const behindStr = behindRel ? `#${behindRel.carNumber} <strong class="text-white">${behindRel.deltaStr}</strong>` : "—";
-
-  const standingsFooterHtml = `
-    <div class="mmt-std-footer flex items-center justify-between gap-3 px-2 py-1 border-t border-white/10 text-[9.5px] font-mono tabular-nums text-white/70" style="background:rgba(12,16,22,0.94);">
-      <span class="mmt-foot-rel min-w-0 truncate" title="Relative pista">REL ▲ ${aheadStr} · ▼ ${behindStr}</span>
-      <span class="shrink-0 whitespace-nowrap" title="Última parada en boxes">BOX ${selfPitStr}</span>
-      ${!isPractice ? `<span class="shrink-0 whitespace-nowrap" title="Posiciones ganadas desde la salida">POS ${selfPosDeltaStr}</span>` : ""}
-    </div>
-  `;
-
-  setHtmlWithFlipAnimation(container, `
-    ${headerHtml}
-    <div class="font-mono tabular-nums select-none overflow-y-auto max-h-[460px]">
-      ${rowsHtml}
-    </div>
-    ${standingsFooterHtml}
-  `);
+  setHtmlWithFlipAnimation(container, `<div class="mmt-v2 mmt-v2-std">${blocksHtml}</div>`);
 }
 
 /**

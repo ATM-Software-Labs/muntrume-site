@@ -1288,7 +1288,7 @@
                         <span id="ovNextTurnBadge"></span><strong id="ovCornerApexTarget"></strong><strong id="ovCornerDelta"></strong><span id="ovCornerTip"></span>
                       </div>
 
-                      <div id="widgetStandings" class="mmt-hud-widget absolute left-3 top-3 w-[574px] text-white text-[11px] font-mono tabular-nums overflow-hidden" data-widget="standings">
+                      <div id="widgetStandings" class="mmt-hud-widget absolute left-3 top-3 w-max text-white text-[11px] font-mono tabular-nums overflow-hidden" data-widget="standings">
                         <div id="ovStandings"></div>
                         <div id="ovPitbox" class="mt-1"></div>
                       </div>
@@ -1424,6 +1424,7 @@
                   <div class="pt-2 mt-1 border-t border-white/[0.06] space-y-1">
                     <span class="block text-[10px] font-medium uppercase tracking-wider text-white/40">Por sesión (este widget)</span>
                     <label class="flex items-center justify-between gap-2 py-0.5 cursor-pointer" title="Oculto durante toda la sesión de Qualify (SessionType de iRacing)"><span>Ocultar en Qualy</span><input id="mmtInspHideQualy" data-session-rule="qualy" type="checkbox" class="w-4 h-4 shrink-0 accent-[#10b981] rounded cursor-pointer" /></label>
+                    <label class="flex items-center justify-between gap-2 py-0.5 cursor-pointer" title="Oculto solo en Lone Qualify (qualy en solitario); Open Qualify sigue visible"><span>Ocultar en Lone Qualify</span><input id="mmtInspHideLoneQualy" data-session-rule="loneQualy" type="checkbox" class="w-4 h-4 shrink-0 accent-[#10b981] rounded cursor-pointer" /></label>
                     <label class="flex items-center justify-between gap-2 py-0.5 cursor-pointer" title="Oculto mientras el contador Lap de tu coche es 2 o menos en Qualify"><span>Ocultar en las 2 primeras vueltas de Qualy</span><input id="mmtInspHideQualy2" data-session-rule="qualyFirst2" type="checkbox" class="w-4 h-4 shrink-0 accent-[#10b981] rounded cursor-pointer" /></label>
                     <label class="flex items-center justify-between gap-2 py-0.5 cursor-pointer" title="Oculto en la salida y la 1.ª vuelta de Race (Lap ≤ 1, antes de bandera a cuadros)"><span>Ocultar en la 1.ª vuelta de Carrera</span><input id="mmtInspHideRaceLap1" data-session-rule="raceLap1" type="checkbox" class="w-4 h-4 shrink-0 accent-[#10b981] rounded cursor-pointer" /></label>
                     <button type="button" id="mmtInspRulesToAll" class="w-full mt-1 py-1 rounded-lg border border-white/10 bg-white/[0.02] hover:border-[#10b981]/50 hover:text-[#10b981] text-[11px] font-medium text-white/70 transition cursor-pointer">Aplicar a todos los widgets</button>
