@@ -23,6 +23,8 @@ import { initFloatingOverlayController } from "./overlay-controller";
 import { markFloatMountReady, startOverlayDemand } from "./overlay-demand";
 import { initWelcomeGuide } from "./welcome-guide";
 import { initLegalTerms } from "./legal-terms";
+// Capa visual "telemetría pro" (solo ventana principal; nunca en el HUD ?overlay=1).
+if (!isHudOverlayWindow()) void import("./telemetry-pro.css");
 
 type ExtraModule = typeof import("./extra");
 let extraMod: ExtraModule | null = null;

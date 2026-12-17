@@ -99,6 +99,7 @@ export function mountOnlyEnabledWidgets(disabled: Set<string>): void {
 
   const toPark = unique.filter((el) => {
     const key = el.dataset.widget || "";
+    if (key && key === stagePreviewKey && el.parentNode === document.getElementById("overlayStage")) return false;
     return Boolean(key) && disabled.has(key) && el.isConnected;
   });
   toPark.sort((a, b) => widgetDepth(b) - widgetDepth(a));
@@ -122,6 +123,30 @@ export function mountOnlyEnabledWidgets(disabled: Set<string>): void {
     else parent.appendChild(el);
     parked.delete(el);
   }
+}
+
+/**
+ * Studio preview of a widget the driver has turned off: it is parked (detached) by
+ * mountOnlyEnabledWidgets, so selecting it in the studio list showed the whole layout instead.
+ * Mount it temporarily on the stage for the preview only (never written to localStorage); the next
+ * mount pass parks it again if it is still disabled, unless it is the current preview.
+ */
+let stagePreviewKey: string | null = null;
+
+export function setStagePreviewWidget(key: string | null): void {
+  stagePreviewKey = key;
+  if (!stageMountReady) return;
+  const stage = document.getElementById("overlayStage");
+  if (stage && key) {
+    for (const [el, slot] of Array.from(parked.entries())) {
+      if (el.dataset.widget !== key || slot.parent !== stage) continue;
+      const { parent, next } = slot;
+      if (next && next.parentNode === parent) parent.insertBefore(el, next);
+      else parent.appendChild(el);
+      parked.delete(el);
+    }
+  }
+  mountOnlyEnabledWidgets(readDisabledWidgets());
 }
 
 export function enabledWidgetIds(disabled: Set<string>): string[] {
