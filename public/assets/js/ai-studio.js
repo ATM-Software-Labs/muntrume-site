@@ -798,6 +798,10 @@
       },
       markNetworkDone() {
         networkDone = true;
+        if (typeof document !== "undefined" && document.hidden) {
+          this.flush();
+          return;
+        }
         if (shownContent.length >= targetContent.length && shownReasoning.length >= targetReasoning.length) {
           resolveAll();
         } else {
@@ -1022,11 +1026,12 @@
   let userScrolledUp = false;
 
   function loadState() {
+    const hasAuth = Boolean(getVaultToken());
     const fallback = {
-      tier: "pro",
+      tier: hasAuth ? "pro" : "open",
       effort: "medium",
       pace: "calm",
-      webSearch: true,
+      webSearch: hasAuth,
       memoryOn: true,
       skill: "",
       projectId: "general",
@@ -1600,17 +1605,21 @@
   // SEND MESSAGE WITH CALM ANIMATED STREAMING
   // ============================================================================
   async function sendMessage(overrideText) {
-    const token = getVaultToken();
-    if (!token) {
-      syncTeamGate();
-      openModal("aiLoginModal");
-      $("aiLoginEmail")?.focus();
-      return;
-    }
     const input = $("aiInput");
     const rawText = typeof overrideText === "string" ? overrideText : (input?.value || "");
     let text = rawText.trim();
     if ((!text && !pendingAttachment) || streaming) return;
+
+    const token = getVaultToken();
+    let effectiveTier = MODELS[state.tier] ? state.tier : (token ? "pro" : "open");
+    if (!token && !MODELS[effectiveTier]?.isPublic) {
+      // Guest user: fall back cleanly to free Muntrume 1.0 Open instead of blocking send
+      effectiveTier = "open";
+      state.tier = "open";
+      state.webSearch = false;
+      saveState();
+      syncComposerControls();
+    }
 
     // Quick slash-command shortcuts: /setup, /strategy, /code, /slides, /doc, /mermaid
     const slashM = text.match(/^\/(setup|strategy|code|slides|doc|mermaid)\b\s*([\s\S]*)$/i);
@@ -1697,11 +1706,11 @@
 
       const payload = {
         prompt: text || "Analiza esta imagen con detalle.",
-        tier: MODELS[state.tier] ? state.tier : "pro",
+        tier: effectiveTier,
         effort: state.effort,
         mode: state.projectId === "dev" ? "general" : "team",
         skill: state.skill,
-        web_search: state.webSearch,
+        web_search: Boolean(token && state.webSearch),
         project_prompt: proj?.prompt || "",
         custom_instructions: state.customInstructions || "",
         memory: state.memoryOn ? state.memory : "",
@@ -1713,73 +1722,112 @@
         attachment_text: att?.kind === "text" ? att.text : undefined
       };
 
-      const res = await fetch(API_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`
-        },
-        signal: activeCtrl.signal,
-        body: JSON.stringify(payload)
-      });
-      if (res.status === 401) {
-        try { localStorage.removeItem("mrt_vault_token"); sessionStorage.removeItem("mrt_vault_token"); } catch {}
-        syncTeamGate();
-        openModal("aiLoginModal");
-        throw new Error("Sesión de equipo requerida o caducada. Inicia sesión para usar los modelos.");
-      }
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const reqHeaders = { "Content-Type": "application/json" };
+      if (token) reqHeaders.Authorization = `Bearer ${token}`;
 
-      const cType = (res.headers.get("content-type") || "").toLowerCase();
-      if (cType.includes("event-stream") && res.body) {
-        const reader = res.body.getReader();
-        const dec = new TextDecoder();
-        let buf = "";
-        while (true) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          buf += dec.decode(value, { stream: true });
-          const lines = buf.split("\n");
-          buf = lines.pop() || "";
-          for (const ln of lines) {
-            const l = ln.trim();
-            if (!l.startsWith("data:")) continue;
-            const d = l.slice(5).trim();
-            if (d === "[DONE]") break;
-            try {
-              const j = JSON.parse(d);
-              if (j.meta) {
-                if (j.meta.model_brand) botMsg.modelBrand = j.meta.model_brand;
-                if (j.meta.used_web) botMsg.usedWeb = true;
-                if (j.meta.used_github) botMsg.usedGithub = true;
-                if (j.meta.used_vision) botMsg.usedVision = true;
-              }
-              const tDelta = j.reasoning || j.thinking || "";
-              const cDelta = j.content || j.token || j.delta || j.choices?.[0]?.delta?.content || "";
-              if (tDelta) activeRevealer.pushReasoning(tDelta);
-              if (cDelta) activeRevealer.pushContent(cDelta);
-            } catch {}
-          }
+      let timedOut = false;
+      let stallTimer = setTimeout(() => { timedOut = true; activeCtrl?.abort(); }, 45000);
+      const resetStallTimer = () => {
+        clearTimeout(stallTimer);
+        stallTimer = setTimeout(() => { timedOut = true; activeCtrl?.abort(); }, 45000);
+      };
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: reqHeaders,
+          signal: activeCtrl.signal,
+          body: JSON.stringify(payload)
+        });
+        resetStallTimer();
+
+        if (res.status === 401) {
+          try { localStorage.removeItem("mrt_vault_token"); sessionStorage.removeItem("mrt_vault_token"); } catch {}
+          syncTeamGate();
+          pendingPostLoginAction = () => sendMessage(text);
+          openModal("aiLoginModal");
+          throw new Error("Sesión de equipo requerida o caducada. Inicia sesión o vuelve a enviar usando **Muntrume 1.0 Open**.");
         }
-        activeRevealer.markNetworkDone();
-        await activeRevealer.waitUntilIdle();
-      } else {
-        const j = await res.json().catch(() => ({}));
-        if (j.reasoning) activeRevealer.pushReasoning(j.reasoning);
-        activeRevealer.pushContent(j.markdown || j.answer || j.result || "Sin respuesta del motor.");
-        botMsg.usedWeb = Boolean(j.used_web);
-        botMsg.usedGithub = Boolean(j.used_github);
-        botMsg.usedVision = Boolean(j.used_vision);
-        activeRevealer.markNetworkDone();
-        await activeRevealer.waitUntilIdle();
+        if (res.status === 429) {
+          const errBody = await res.json().catch(() => ({}));
+          throw new Error(errBody.error || "Demasiadas consultas seguidas. Espera unos segundos y vuelve a intentarlo.");
+        }
+        if (!res.ok) {
+          const errBody = await res.json().catch(() => ({}));
+          throw new Error(errBody.error || `Error del motor (HTTP ${res.status}).`);
+        }
+
+        const cType = (res.headers.get("content-type") || "").toLowerCase();
+        let receivedAny = false;
+        const processSseLine = (ln) => {
+          const l = ln.trim();
+          if (!l.startsWith("data:")) return false;
+          const d = l.slice(5).trim();
+          if (d === "[DONE]") return true;
+          try {
+            const j = JSON.parse(d);
+            if (j.error && !receivedAny) {
+              activeRevealer.pushContent(String(j.error));
+              receivedAny = true;
+              return false;
+            }
+            if (j.meta) {
+              if (j.meta.model_brand) botMsg.modelBrand = j.meta.model_brand;
+              if (j.meta.used_web) botMsg.usedWeb = true;
+              if (j.meta.used_github) botMsg.usedGithub = true;
+              if (j.meta.used_vision) botMsg.usedVision = true;
+            }
+            const tDelta = j.reasoning || j.thinking || "";
+            const cDelta = j.content || j.token || j.delta || j.choices?.[0]?.delta?.content || "";
+            if (tDelta) activeRevealer.pushReasoning(tDelta);
+            if (cDelta) { activeRevealer.pushContent(cDelta); receivedAny = true; }
+          } catch {}
+          return false;
+        };
+
+        if (cType.includes("event-stream") && res.body) {
+          const reader = res.body.getReader();
+          const dec = new TextDecoder();
+          let buf = "";
+          let sawDone = false;
+          while (!sawDone) {
+            const { value, done } = await reader.read();
+            resetStallTimer();
+            if (done) break;
+            buf += dec.decode(value, { stream: true });
+            const lines = buf.split("\n");
+            buf = lines.pop() || "";
+            for (const ln of lines) {
+              if (processSseLine(ln)) { sawDone = true; break; }
+            }
+          }
+          if (buf.trim() && !sawDone) processSseLine(buf);
+          if (!receivedAny) activeRevealer.pushContent("El motor no devolvió texto para esta consulta. Inténtalo de nuevo.");
+          activeRevealer.markNetworkDone();
+          await activeRevealer.waitUntilIdle();
+        } else {
+          const j = await res.json().catch(() => ({}));
+          if (j.reasoning) activeRevealer.pushReasoning(j.reasoning);
+          activeRevealer.pushContent(j.markdown || j.answer || j.result || j.error || "Sin respuesta del motor.");
+          botMsg.usedWeb = Boolean(j.used_web);
+          botMsg.usedGithub = Boolean(j.used_github);
+          botMsg.usedVision = Boolean(j.used_vision);
+          activeRevealer.markNetworkDone();
+          await activeRevealer.waitUntilIdle();
+        }
+        if (att?.kind === "image") botMsg.usedVision = true;
+        if (att?.kind === "github") botMsg.usedGithub = true;
+        if (token && state.webSearch) botMsg.usedWeb = true;
+      } finally {
+        clearTimeout(stallTimer);
       }
-      if (att?.kind === "image") botMsg.usedVision = true;
-      if (att?.kind === "github") botMsg.usedGithub = true;
-      if (state.webSearch) botMsg.usedWeb = true;
+      if (timedOut) throw new Error("El motor tardó demasiado en responder (timeout). Vuelve a intentarlo.");
     } catch (err) {
       activeRevealer?.stop();
       if (err?.name !== "AbortError") {
-        botMsg.content = botMsg.content || "No se pudo conectar con el motor en este momento. Comprueba tu conexión o prueba con **Muntrume 1.0 Lite**.";
+        botMsg.content = botMsg.content || (err?.message ? String(err.message) : "No se pudo conectar con el motor en este momento. Comprueba tu conexión o prueba con **Muntrume 1.0 Open**.");
+      } else if (!botMsg.content) {
+        botMsg.content = "Consulta detenida o tiempo de espera agotado. Vuelve a intentarlo.";
       }
     } finally {
       streaming = false;

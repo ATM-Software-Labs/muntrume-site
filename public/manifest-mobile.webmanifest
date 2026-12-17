@@ -1,8 +1,8 @@
 {
-  "name": "MMT Pocket · Muntrume Motorsport",
-  "short_name": "MMT Pocket",
+  "name": "MMT Companion · Muntrume Motorsport",
+  "short_name": "MMT Companion",
   "description": "App móvil oficial de Muntrume Motorsport: sincronización bidireccional con MMT Sync PC, telemetría 60 Hz, historial real de carreras, setups con 1 toque y Muntrume Guard.",
-  "start_url": "/app/mobile/",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
