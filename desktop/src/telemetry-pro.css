@@ -1,0 +1,497 @@
+/* MMT Sync — capa "telemetría pro": consola de ingeniería de pista.
+   Solo estilo (Analizar, Estrategia, Rendimiento, Hardware, Ajustes y cabecera).
+   No toca el estudio/vista previa de overlays ni el modo ?overlay=1.
+   Todo va bajo html.mmt-redesign:not(.overlay-mode) y con selectores acotados por vista. */
+
+html.mmt-redesign:not(.overlay-mode) {
+  --tp-bg: #07090e;
+  --tp-panel: #0c1017;
+  --tp-panel-2: #10151e;
+  --tp-inset: #080b10;
+  --tp-line: rgba(148, 163, 184, 0.13);
+  --tp-line-hi: rgba(148, 163, 184, 0.26);
+  --tp-text: #e8edf4;
+  --tp-muted: #8592a6;
+  --tp-accent: #10b981;
+  --tp-cyan: #38bdf8;
+  --tp-amber: #fbbf24;
+  --tp-loss: #fb7185;
+  --tp-mono: "Cascadia Mono", Consolas, ui-monospace, "DejaVu Sans Mono", monospace;
+  --tp-radius: 8px;
+}
+
+/* ───────────── Cabecera ───────────── */
+html.mmt-redesign:not(.overlay-mode) #mainAppWrapper > header {
+  background: linear-gradient(180deg, #0d121a 0%, #0a0e15 100%) !important;
+  border-bottom: 1px solid var(--tp-line) !important;
+  box-shadow: inset 0 -1px 0 rgba(16, 185, 129, 0.06);
+}
+html.mmt-redesign:not(.overlay-mode) #appNav {
+  background: #070a0f !important;
+  border-color: var(--tp-line) !important;
+  border-radius: 8px !important;
+  padding: 3px !important;
+  gap: 2px !important;
+}
+html.mmt-redesign:not(.overlay-mode) #appNav > .mmt-chip,
+html.mmt-redesign:not(.overlay-mode) #appNav > details > summary {
+  border-radius: 6px !important;
+  font-size: 12px;
+  letter-spacing: 0.01em;
+  position: relative;
+}
+html.mmt-redesign:not(.overlay-mode) #appNav > .mmt-chip[aria-current="page"],
+html.mmt-redesign:not(.overlay-mode) #appNav > .mmt-chip.bg-r-surface,
+html.mmt-redesign:not(.overlay-mode) #appNav > .mmt-chip.active,
+html.mmt-redesign:not(.overlay-mode) #appNav > .mmt-chip[aria-selected="true"] {
+  background: rgba(16, 185, 129, 0.12) !important;
+  color: #ecfdf5 !important;
+  box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.35), inset 0 -2px 0 var(--tp-accent);
+}
+html.mmt-redesign:not(.overlay-mode) #irBadge {
+  border-radius: 6px !important;
+  font-family: var(--tp-mono);
+  font-size: 10px !important;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: var(--tp-inset) !important;
+}
+html.mmt-redesign:not(.overlay-mode) #unlinkedBanner {
+  border-radius: var(--tp-radius) !important;
+  background: var(--tp-panel) !important;
+  border-color: var(--tp-line) !important;
+  border-left: 2px solid rgba(16, 185, 129, 0.55) !important;
+}
+
+/* ───────────── Analizar (Telemetría) ───────────── */
+html.mmt-redesign:not(.overlay-mode) #viewAnalysis {
+  gap: 6px !important;
+  padding: 8px !important;
+}
+html.mmt-redesign:not(.overlay-mode) #viewAnalysis > div:first-of-type,
+html.mmt-redesign:not(.overlay-mode) #viewAnalysis #lapSummaryBanner,
+html.mmt-redesign:not(.overlay-mode) #viewAnalysis .rounded-xl.border {
+  background: var(--tp-panel) !important;
+  border-color: var(--tp-line) !important;
+  border-radius: var(--tp-radius) !important;
+}
+html.mmt-redesign:not(.overlay-mode) #viewAnalysis > div:first-of-type {
+  padding: 5px 10px !important;
+  border-left: 2px solid rgba(16, 185, 129, 0.55) !important;
+}
+html.mmt-redesign:not(.overlay-mode) #analysisTitle {
+  font-size: 12px !important;
+  letter-spacing: 0.14em !important;
+  color: var(--tp-text) !important;
+}
+html.mmt-redesign:not(.overlay-mode) #irsdkCaptureBadge,
+html.mmt-redesign:not(.overlay-mode) #coachLivePill {
+  border-radius: 5px !important;
+  background: var(--tp-inset) !important;
+  border-color: var(--tp-line) !important;
+  font-size: 9.5px !important;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+html.mmt-redesign:not(.overlay-mode) #viewAnalysis select {
+  height: 26px !important;
+  border-radius: 6px !important;
+  background-color: var(--tp-inset) !important;
+  border-color: var(--tp-line) !important;
+  font-size: 10.5px !important;
+}
+html.mmt-redesign:not(.overlay-mode) #viewAnalysis select:hover,
+html.mmt-redesign:not(.overlay-mode) #viewAnalysis select:focus-visible {
+  border-color: var(--tp-line-hi) !important;
+  outline: none;
+}
+html.mmt-redesign:not(.overlay-mode) #openHotlapStudioBtn {
+  height: 26px !important;
+  border-radius: 6px !important;
+  letter-spacing: 0.08em;
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+}
+
+/* KPIs de vuelta: celdas de ingeniero */
+html.mmt-redesign:not(.overlay-mode) #lapSummaryBanner {
+  padding: 6px 8px !important;
+}
+html.mmt-redesign:not(.overlay-mode) #lapSummaryBanner > div:first-child {
+  gap: 6px !important;
+  align-items: stretch !important;
+}
+html.mmt-redesign:not(.overlay-mode) #lapSummaryBanner > div:first-child > .h-4.w-px {
+  display: none !important;
+}
+html.mmt-redesign:not(.overlay-mode) #lapSummaryBanner > div:first-child > div {
+  position: relative;
+  background: var(--tp-inset);
+  border: 1px solid var(--tp-line);
+  border-radius: 6px;
+  padding: 3px 9px 3px 10px;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+html.mmt-redesign:not(.overlay-mode) #lapSummaryBanner > div:first-child > div::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--tp-line-hi);
+}
+html.mmt-redesign:not(.overlay-mode) #lapSummaryBanner > div:first-child > div:nth-child(1)::before { background: var(--tp-accent); }
+html.mmt-redesign:not(.overlay-mode) #lapSummaryBanner > div:first-child > div:nth-child(3)::before { background: var(--tp-cyan); }
+html.mmt-redesign:not(.overlay-mode) #lapSummaryBanner > div:first-child > div:nth-child(5)::before { background: var(--tp-amber); }
+html.mmt-redesign:not(.overlay-mode) #lapSummaryBanner > div:first-child > div:nth-child(7)::before { background: rgba(148, 163, 184, 0.45); }
+html.mmt-redesign:not(.overlay-mode) #lapSummaryBanner .text-\[10px\].uppercase {
+  font-size: 9px !important;
+  letter-spacing: 0.12em;
+  color: var(--tp-muted) !important;
+}
+html.mmt-redesign:not(.overlay-mode) #lapSummaryBanner strong,
+html.mmt-redesign:not(.overlay-mode) #telemetryCursorReadout strong {
+  font-family: var(--tp-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  letter-spacing: -0.01em;
+}
+html.mmt-redesign:not(.overlay-mode) #lapAlienTime,
+html.mmt-redesign:not(.overlay-mode) #lapUserTime,
+html.mmt-redesign:not(.overlay-mode) #lapDeltaSummary {
+  font-size: 16px !important;
+  font-weight: 700;
+  line-height: 1.15;
+}
+html.mmt-redesign:not(.overlay-mode) #lapSummaryBanner > div:first-child > div:nth-child(7) {
+  align-items: center;
+}
+html.mmt-redesign:not(.overlay-mode) #telemetryCursorReadout {
+  background: var(--tp-inset) !important;
+  border-color: var(--tp-line) !important;
+  border-radius: 6px !important;
+  font-size: 10px !important;
+  padding: 5px 9px !important;
+}
+html.mmt-redesign:not(.overlay-mode) #telemetryCursorReadout > span {
+  padding-right: 9px;
+  border-right: 1px solid var(--tp-line);
+}
+html.mmt-redesign:not(.overlay-mode) #telemetryCursorReadout > span:last-of-type,
+html.mmt-redesign:not(.overlay-mode) #telemetryCursorReadout > #curCorner {
+  border-right: 0;
+  padding-right: 0;
+}
+
+/* Paneles mapa + trazas */
+html.mmt-redesign:not(.overlay-mode) #viewAnalysis h3 {
+  font-size: 10.5px !important;
+  letter-spacing: 0.14em !important;
+  color: #c9d3e0 !important;
+}
+html.mmt-redesign:not(.overlay-mode) #viewAnalysis #mapCanvas,
+html.mmt-redesign:not(.overlay-mode) #viewAnalysis #traceCanvas {
+  background-color: #06080c !important;
+  border: 1px solid var(--tp-line);
+  border-radius: 6px !important;
+}
+html.mmt-redesign:not(.overlay-mode) #viewAnalysis #traceCanvas {
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.035) 1px, transparent 1px);
+  background-size: 100% 25%, 5% 100%;
+}
+html.mmt-redesign:not(.overlay-mode) #coachFilterAll,
+html.mmt-redesign:not(.overlay-mode) #coachFilterLoss {
+  border-radius: 5px !important;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 9.5px !important;
+}
+html.mmt-redesign:not(.overlay-mode) #telemetryCursorTooltip {
+  border-radius: 6px !important;
+  border-color: var(--tp-line-hi) !important;
+  background: rgba(6, 8, 12, 0.96) !important;
+}
+html.mmt-redesign:not(.overlay-mode) #stintBarsChart > * {
+  border-radius: 2px 2px 0 0;
+}
+
+/* ───────────── Cabeceras de página compartidas ───────────── */
+html.mmt-redesign:not(.overlay-mode) :is(#viewStrategy, #viewHardware, #viewConfig, #viewPerformance) .mmt-kicker {
+  font-family: var(--tp-mono);
+  font-size: 10px !important;
+  letter-spacing: 0.18em !important;
+  text-transform: uppercase;
+  color: var(--tp-accent) !important;
+}
+html.mmt-redesign:not(.overlay-mode) :is(#viewStrategy, #viewHardware, #viewConfig) h1,
+html.mmt-redesign:not(.overlay-mode) #viewPerformance h2.mmt-display {
+  font-size: 22px !important;
+  line-height: 1.15 !important;
+  letter-spacing: 0.02em;
+  margin-top: 2px !important;
+}
+html.mmt-redesign:not(.overlay-mode) :is(#viewStrategy, #viewHardware) h1 + p {
+  font-size: 11.5px !important;
+  margin-top: 4px !important;
+  color: var(--tp-muted) !important;
+}
+
+/* Tarjetas unificadas */
+html.mmt-redesign:not(.overlay-mode) :is(#viewStrategy, #viewHardware, #viewConfig, #viewPerformance, #viewSettings) :is(.rounded-2xl, .rounded-xl) {
+  border-radius: var(--tp-radius) !important;
+}
+html.mmt-redesign:not(.overlay-mode) :is(#viewStrategy, #viewHardware, #viewConfig, #viewPerformance) :is(.bg-r-surface) {
+  background-color: var(--tp-panel) !important;
+  border-color: var(--tp-line) !important;
+  transition: border-color 120ms ease;
+}
+html.mmt-redesign:not(.overlay-mode) :is(#viewStrategy, #viewHardware, #viewConfig, #viewPerformance) .bg-r-surface:hover {
+  border-color: var(--tp-line-hi) !important;
+}
+
+/* ───────────── Estrategia ───────────── */
+html.mmt-redesign:not(.overlay-mode) #stratPresetsBar {
+  margin-top: 12px !important;
+  gap: 5px !important;
+}
+html.mmt-redesign:not(.overlay-mode) #stratPresetsBar .strat-preset {
+  border-radius: 6px !important;
+  padding: 4px 10px !important;
+  font-size: 10.5px !important;
+  letter-spacing: 0.04em;
+  background: var(--tp-inset) !important;
+  border-color: var(--tp-line) !important;
+}
+html.mmt-redesign:not(.overlay-mode) #stratPresetsBar .strat-preset.border-r-accent {
+  background: rgba(16, 185, 129, 0.12) !important;
+  box-shadow: inset 0 -2px 0 var(--tp-accent);
+}
+html.mmt-redesign:not(.overlay-mode) #fuelForm {
+  margin-top: 10px !important;
+  padding: 12px !important;
+  gap: 10px !important;
+  background: var(--tp-panel) !important;
+}
+html.mmt-redesign:not(.overlay-mode) #fuelForm label {
+  font-size: 9.5px !important;
+  letter-spacing: 0.12em;
+  gap: 4px !important;
+}
+html.mmt-redesign:not(.overlay-mode) #fuelForm input[type="number"] {
+  height: 34px !important;
+  border-radius: 6px !important;
+  background: var(--tp-inset) !important;
+  border-color: var(--tp-line) !important;
+  font-variant-numeric: tabular-nums;
+  font-size: 14px !important;
+  font-weight: 600;
+}
+html.mmt-redesign:not(.overlay-mode) #fuelForm input[type="number"]:focus {
+  border-color: rgba(16, 185, 129, 0.6) !important;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.12);
+}
+html.mmt-redesign:not(.overlay-mode) #fuelForm button[type="submit"] {
+  height: 34px !important;
+  border-radius: 6px !important;
+  font-size: 11px !important;
+  letter-spacing: 0.1em;
+}
+html.mmt-redesign:not(.overlay-mode) #stratMetricsGrid {
+  margin-top: 10px !important;
+  gap: 8px !important;
+}
+html.mmt-redesign:not(.overlay-mode) #stratMetricsGrid > div {
+  position: relative;
+  overflow: hidden;
+  padding: 12px 12px 10px !important;
+  background: var(--tp-panel) !important;
+  border-color: var(--tp-line) !important;
+}
+html.mmt-redesign:not(.overlay-mode) #stratMetricsGrid > div::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: var(--tp-line-hi);
+}
+html.mmt-redesign:not(.overlay-mode) #stratMetricsGrid > div:nth-child(1)::before { background: var(--tp-accent); }
+html.mmt-redesign:not(.overlay-mode) #stratMetricsGrid > div:nth-child(2)::before { background: var(--tp-cyan); }
+html.mmt-redesign:not(.overlay-mode) #stratMetricsGrid > div:nth-child(3)::before { background: var(--tp-amber); }
+html.mmt-redesign:not(.overlay-mode) #stratMetricsGrid > div:nth-child(4)::before { background: var(--tp-loss); }
+html.mmt-redesign:not(.overlay-mode) #stratMetricsGrid span.uppercase {
+  font-size: 9.5px !important;
+  letter-spacing: 0.14em;
+  color: var(--tp-muted) !important;
+}
+html.mmt-redesign:not(.overlay-mode) #stratMetricsGrid strong {
+  font-family: var(--tp-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 28px !important;
+  letter-spacing: -0.02em;
+}
+html.mmt-redesign:not(.overlay-mode) #stratTimelineCard {
+  margin-top: 10px !important;
+  padding: 12px !important;
+}
+html.mmt-redesign:not(.overlay-mode) #stratTimelineCard h3,
+html.mmt-redesign:not(.overlay-mode) #viewStrategy h2.mmt-display {
+  font-size: 11px !important;
+  letter-spacing: 0.14em !important;
+  color: #c9d3e0 !important;
+}
+html.mmt-redesign:not(.overlay-mode) #viewStrategy h2.mmt-display {
+  margin-top: 18px !important;
+}
+html.mmt-redesign:not(.overlay-mode) #fuelOut {
+  border-radius: 6px !important;
+  background: var(--tp-inset) !important;
+  border-left: 2px solid rgba(56, 189, 248, 0.5) !important;
+  font-size: 10.5px !important;
+}
+html.mmt-redesign:not(.overlay-mode) #checklist > * {
+  border-radius: 6px !important;
+}
+
+/* ───────────── Hardware ───────────── */
+html.mmt-redesign:not(.overlay-mode) #viewHardware > div.grid {
+  margin-top: 12px !important;
+  gap: 8px !important;
+}
+html.mmt-redesign:not(.overlay-mode) #viewHardware > div.grid > div {
+  position: relative;
+  overflow: hidden;
+  padding: 12px 14px !important;
+}
+html.mmt-redesign:not(.overlay-mode) #viewHardware > div.grid > div::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: var(--tp-accent);
+  opacity: 0.8;
+}
+html.mmt-redesign:not(.overlay-mode) #viewHardware > div.grid > div:nth-child(2)::before { background: var(--tp-cyan); }
+html.mmt-redesign:not(.overlay-mode) #viewHardware > div.grid > div:nth-child(3)::before { background: #a78bfa; }
+html.mmt-redesign:not(.overlay-mode) #viewHardware :is(#hwBaseStatusBadge, #hwPedalsStatusBadge),
+html.mmt-redesign:not(.overlay-mode) #viewHardware > div.grid span.rounded {
+  border-radius: 4px !important;
+  font-size: 9.5px !important;
+  letter-spacing: 0.1em;
+}
+html.mmt-redesign:not(.overlay-mode) #btnRefreshHardware {
+  height: 32px !important;
+  border-radius: 6px !important;
+  font-size: 10.5px !important;
+  letter-spacing: 0.1em;
+  box-shadow: none !important;
+}
+html.mmt-redesign:not(.overlay-mode) #hwBrandTabs button,
+html.mmt-redesign:not(.overlay-mode) #hwBrandContent {
+  border-radius: 6px !important;
+}
+html.mmt-redesign:not(.overlay-mode) #hwBrandTabs button {
+  font-family: var(--tp-mono);
+  font-size: 10.5px !important;
+  letter-spacing: 0.08em;
+}
+
+/* ───────────── Rendimiento ───────────── */
+html.mmt-redesign:not(.overlay-mode) #viewPerformance {
+  gap: 10px;
+}
+html.mmt-redesign:not(.overlay-mode) #perfDashboardRoot strong,
+html.mmt-redesign:not(.overlay-mode) #perfDashboardRoot .font-mono {
+  font-variant-numeric: tabular-nums;
+}
+html.mmt-redesign:not(.overlay-mode) #perfRefreshBtn {
+  border-radius: 6px !important;
+  height: 30px !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ───────────── Ajustes ───────────── */
+html.mmt-redesign:not(.overlay-mode) #viewSettings {
+  gap: 8px !important;
+}
+html.mmt-redesign:not(.overlay-mode) #settingsTitle {
+  font-size: 15px !important;
+  letter-spacing: 0.12em !important;
+}
+html.mmt-redesign:not(.overlay-mode) #viewSettings .grid > div > div.bg-r-surface,
+html.mmt-redesign:not(.overlay-mode) #viewSettings div.bg-r-surface {
+  background-color: var(--tp-panel) !important;
+  border-color: var(--tp-line) !important;
+  position: relative;
+}
+html.mmt-redesign:not(.overlay-mode) #viewSettings p.uppercase {
+  font-size: 9.5px !important;
+  letter-spacing: 0.16em !important;
+  color: #9aa7b8 !important;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--tp-line);
+}
+html.mmt-redesign:not(.overlay-mode) #viewSettings :is(button, select, input[type="number"]) {
+  border-radius: 6px !important;
+}
+html.mmt-redesign:not(.overlay-mode) #viewSettings button.border-r-line:hover {
+  border-color: var(--tp-line-hi) !important;
+  color: #fff;
+}
+html.mmt-redesign:not(.overlay-mode) #viewSettings select {
+  background-color: var(--tp-inset) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* KPI de vuelta: etiqueta encima del valor (lectura de ingeniero) */
+html.mmt-redesign:not(.overlay-mode) #lapSummaryBanner > div:first-child > div.flex.items-baseline {
+  flex-direction: column;
+  align-items: flex-start !important;
+  justify-content: center;
+  gap: 1px !important;
+  min-width: 118px;
+  background: linear-gradient(180deg, #0d121a 0%, #080b10 100%);
+}
+html.mmt-redesign:not(.overlay-mode) #lapSummaryBanner > div:first-child > div::before {
+  left: 0; right: 0; top: 0; bottom: auto; width: auto; height: 2px;
+}
+html.mmt-redesign:not(.overlay-mode) #lapSummaryBanner > div:first-child > div:nth-child(7) {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px !important;
+  min-width: 0;
+}
+
+/* Rendimiento: KPI con acento superior */
+html.mmt-redesign:not(.overlay-mode) #perfDashboardRoot .grid > div {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--tp-radius) !important;
+  background-color: var(--tp-panel) !important;
+  border-color: var(--tp-line) !important;
+}
+html.mmt-redesign:not(.overlay-mode) #perfDashboardRoot .grid > div::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 2px;
+  background: var(--tp-line-hi);
+}
+html.mmt-redesign:not(.overlay-mode) #perfDashboardRoot .grid > div:nth-child(1)::before { background: #fb923c; }
+html.mmt-redesign:not(.overlay-mode) #perfDashboardRoot .grid > div:nth-child(2)::before { background: var(--tp-amber); }
+html.mmt-redesign:not(.overlay-mode) #perfDashboardRoot .grid > div:nth-child(3)::before { background: var(--tp-loss); }
+html.mmt-redesign:not(.overlay-mode) #perfDashboardRoot .grid > div:nth-child(4)::before { background: var(--tp-cyan); }
+
+/* Ajustes: acento lateral sutil en cada bloque */
+html.mmt-redesign:not(.overlay-mode) #viewSettings div.bg-r-surface {
+  border-left: 2px solid rgba(16, 185, 129, 0.35) !important;
+}
