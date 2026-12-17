@@ -80,7 +80,7 @@ import {
 import { markStageMountReady, mountOnlyEnabledWidgets, publishDisabledWidgets, readDisabledWidgets, setStagePreviewWidget } from "./overlay-demand";
 import { readUserSpeedUnit, resolveDisplayUnit, writeUserSpeedUnit } from "./irsdk/pit-speed";
 import { computeTrailBrakingScore } from "./telemetry/comparator";
-import { computeAutoPlacement } from "./overlay-auto-place";
+import { computeSmartOverlayLayout } from "./overlay-smart-layout";
 import { clampAllToViewport } from "./viewport-clamp";
 import { applySessionHideRules, loadSessionHideRules, sanitizeRules, saveSessionHideRules } from "./irsdk/session-hide-rules";
 
@@ -2471,6 +2471,16 @@ function syncStudioPreviewModule(mod: string | null): void {
   }
 }
 
+// EM-40: la vista de layout (Auto-colocar) necesita Relative / Fuel pintados aunque no estén seleccionados.
+window.addEventListener("mmt-studio-render-standby", () => {
+  if (document.documentElement.classList.contains("overlay-mode")) return;
+  try {
+    renderStandbyWidgets();
+  } catch {
+    // preview only
+  }
+});
+
 function wireStudioPreviewModules(): void {
   const list = document.getElementById("mmtCompactWidgetList");
   if (!list || list.dataset.previewWired === "1") return;
@@ -4372,14 +4382,43 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
     if (!floatHost) return;
     const area = await readOverlayWorkRect();
     const cards = overlayCards(floatHost).filter((el) => !el.hidden && el.isConnected && el.getBoundingClientRect().width > 0);
+    const zoomOf = (el: HTMLElement) => {
+      const z = Number.parseFloat((el.style as CSSStyleDeclaration & { zoom?: string }).zoom || "");
+      return Number.isFinite(z) && z > 0 ? z : 1;
+    };
     const items = cards.map((el) => {
       const b = cardBox(el);
-      return { id: el.dataset.widget || el.id, w: b.w, h: b.h };
+      // Tamaño base sin la escala propia: la auto-escala suave se recalcula desde el original.
+      const own = el.dataset.scale ? zoomOf(el) : 1;
+      return { id: el.dataset.widget || el.id, w: b.w / own, h: b.h / own, zoom: zoomOf(el) };
     });
-    const points = computeAutoPlacement(items, area);
+    // EM-40: colocación inteligente (pista, retrovisor virtual y zonas OBS en Modo Streamer).
+    let streamerMode = false;
+    try {
+      streamerMode = localStorage.getItem("mmt_overlay_obs_mode") === "1";
+    } catch {
+      streamerMode = false;
+    }
+    const smart = computeSmartOverlayLayout(
+      items.map((it) => ({ ...it, id: it.id === "cluster" ? "inputs" : it.id })),
+      { x: area.x, y: area.y, w: area.w, h: area.h },
+      { streamerMode },
+    );
+    const points = smart;
     cards.forEach((el, i) => {
       const p = points[i];
-      if (p) placeOverlayCard(el, p.x, p.y);
+      if (!p) return;
+      if (p.scale < 0.999) {
+        setCardScale(el, p.scale);
+      } else if (el.dataset.scale && Number.parseFloat(el.dataset.scale) < 0.999 && el.dataset.smartScale) {
+        setCardScale(el, null);
+      }
+      if (p.scale < 0.999) el.dataset.smartScale = String(p.scale);
+      else delete el.dataset.smartScale;
+      const z = zoomOf(el);
+      // p.x/p.y están en px del área; placeOverlayCard espera coordenadas visuales.
+      placeOverlayCard(el, p.x, p.y);
+      void z;
     });
     try { localStorage.removeItem("mmt_auto_place_pending"); } catch {}
     saveFloatPositions();

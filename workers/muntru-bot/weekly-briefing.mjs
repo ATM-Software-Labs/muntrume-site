@@ -10,6 +10,7 @@
  */
 
 import { resolveInteractionLang } from "./lang.mjs";
+import { SERIES_GUIDES } from "./guides-hotlaps.mjs";
 import { isAutomatedPostBlocked, CHANNEL_ROUTES } from "./channel-policy.mjs";
 
 const OVAL_RE = /\b(oval|nascar|dirt|short track|super speedway|superspeedway|speedway\s*-\s*oval|indy oval|legends|draft master|stock car|late model|modified|sprint car|midget|street stock|arca)\b/i;
@@ -109,6 +110,7 @@ export function extractWeeklyBriefingData(scheduleJson, auditJson = null) {
     seasonStart: String(scheduleJson?.season_start || "2026-12-15"),
     weeks,
     gt3Cars,
+    guideSchedule: extractGuideSchedule(scheduleJson),
     variants: [...BRIEFING_VARIANTS],
     garage61: {
       teamPackName: "Garage 61 - Muntrume Motorsport",
@@ -118,6 +120,18 @@ export function extractWeeklyBriefingData(scheduleJson, auditJson = null) {
       lastActivityIso: String(agent.lastActivityIso || ""),
     },
   };
+}
+
+/** Compact weeks (number, start date, track) of the series that have a thread in guides-and-hotlaps. */
+export function extractGuideSchedule(scheduleJson) {
+  const all = Array.isArray(scheduleJson?.series) ? scheduleJson.series : [];
+  const out = [];
+  for (const cfg of Object.values(SERIES_GUIDES)) {
+    const s = all.find((x) => String(x.id || "") === cfg.scheduleId) || all.find((x) => cfg.scheduleRe.test(String(x.name || "")) && !/fixed/i.test(String(x.name || "")));
+    if (!s) continue;
+    out.push({ id: cfg.scheduleId, name: String(s.name || ""), weeks: (Array.isArray(s.weeks) ? s.weeks : []).map((w) => ({ week_num: Number(w.week_num), start_date: String(w.start_date || ""), track_name: String(w.track_name || "") })) });
+  }
+  return { series: out };
 }
 
 /**

@@ -17,7 +17,7 @@
  * - Storage is written only after a message is really sent (one put); skips write nothing.
  */
 
-import { runGuidesHotlaps } from "./guides-hotlaps.mjs";
+import { runGuidesHotlaps, seriesWeek, GUIDE_SERIES_ORDER } from "./guides-hotlaps.mjs";
 import { MOTIVATION_KEY, pickSessionPhrases, recordPhraseKeys } from "./races-motivation.mjs";
 
 export const STATE_KEY = "channel_automations_v1";
@@ -247,6 +247,11 @@ export async function runChannelAutomation(name, { env = {}, api, store, data = 
     const weekly = {};
     if (w.imsaTrack) weekly.imsa = { weekNum: w.weekNum, track: w.imsaTrack };
     if (w.gtSprintTrack) weekly.gtSprint = { weekNum: w.weekNum, track: w.gtSprintTrack };
+    if (data && data.guideSchedule) for (const key of GUIDE_SERIES_ORDER) { // every guide series: its own week / track (bundled schedule, 0 D1)
+      if (weekly[key]) continue;
+      const sw = seriesWeek(data.guideSchedule, key, now);
+      if (sw && sw.track) weekly[key] = sw;
+    }
     const g = await runGuidesHotlaps({ env: { ...env, GUIDES_HOTLAPS_CHANNEL_ID: channelId }, api, store, weekly, now, dryRun, timeoutMs, log });
     let extra = 0;
     if (!dryRun && g.action === "sent") {

@@ -38,6 +38,8 @@ export const TASK_DEFS = {
   bopLaps: { label: "Tabla BoP/vueltas (cada 24 h)", intervalMs: 24 * HOUR },
   weeklyBriefing: { label: "Briefing semanal (revisión diaria 09:00)", hour: 9 },
   setupsUpdates: { label: "Novedades de setups (revisión diaria 09:00)", hour: 9 },
+  appUpdates: { label: "Novedades de MMT Sync en #app-updates (revisión diaria 09:00)", hour: 9 },
+  iracingNews: { label: "Noticias oficiales de iRacing con foto en #race-forum (cada 6 h)", intervalMs: 6 * HOUR },
   reminders: { label: "Recordatorios" },
   racesMotivation: { label: "Mensaje motivador en #races (19:00)", hour: 19 },
   racePhrases: { label: "Frase por carrera en #races (cada 90 min, 10:00–23:00)", intervalMs: 90 * 60_000 },
@@ -70,7 +72,8 @@ export function planTasks(nowMs, state = {}, env = {}) {
   interval("radar", state.radarLast, 6 * HOUR);
   interval("serverHealth", state.healthLast, 24 * HOUR);
   interval("bopLaps", state.bopLast, 24 * HOUR);
-  for (const name of ["weeklyBriefing", "setupsUpdates"]) {
+  if (env.IRACING_NEWS_ENABLED !== "0") interval("iracingNews", state.iracingNewsLast, 6 * HOUR);
+  for (const name of ["weeklyBriefing", "setupsUpdates", ...(env.APP_UPDATES_ENABLED !== "0" ? ["appUpdates"] : [])]) {
     const at = madridHourToday(nowMs, 9);
     if (nowMs >= at && state[name + "Day"] !== today) { due.push(name); sched.push({ name, at: nowMs }); }
     else sched.push({ name, at: nextMadridHour(nowMs, 9) });

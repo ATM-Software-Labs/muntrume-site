@@ -31,6 +31,10 @@ async function ensureBrandEmojisJson() {
     { brand: "McLaren", key: "brand_mclaren", file: "logo-mclaren.svg" },
     { brand: "Mercedes-AMG", key: "brand_mercedes", file: "logo-mercedes.svg" },
     { brand: "Porsche", key: "brand_porsche", file: "logo-porsche.webp" },
+    { brand: "Honda", key: "brand_honda", file: "logo-honda.svg" },
+    { brand: "Hyundai", key: "brand_hyundai", file: "logo-hyundai.svg" },
+    { brand: "Ligier", key: "brand_ligier", file: "logo-ligier.svg" },
+    { brand: "Toyota", key: "brand_toyota", file: "logo-toyota.svg" },
   ];
   const out = {};
   for (const item of MAP) {

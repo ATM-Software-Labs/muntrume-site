@@ -138,9 +138,11 @@ export function initMmtWebOverlays(): void {
     if (sessionMode === "qualy") {
       rawFrame.sessionLapsRemainEx = 2;
       rawFrame.sessionTimeRemain = 480;
+      rawFrame.sessionTime = 120; // 10 min Lone Qualify
     } else if (sessionMode === "race") {
-      rawFrame.sessionLapsRemainEx = 18;
-      rawFrame.sessionTimeRemain = 2460;
+      // 1 h timed race: remaining clock counts down live (Standings V2 shows "50:24/1h" and "6/≈35.80")
+      rawFrame.sessionLapsRemainEx = 32767;
+      rawFrame.sessionTimeRemain = Math.max(60, 3600 - rawFrame.sessionTime);
     }
     let state: IrsdkComputedState;
     try {

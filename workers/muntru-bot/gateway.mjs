@@ -80,6 +80,8 @@ const log = (o) => console.log(JSON.stringify(o));
 export const CODE_REV = "67";
 const DISCORD_API_TIMEOUT_MS = 8000;
 import { runChannelAutomation, channelRecentlyPosted, AUTOMATION_SLOTS, weekKey as automationWeekKey } from "./channel-automations.mjs";
+import { runAppUpdates } from "./app-updates.mjs";
+import { runIracingNews } from "./iracing-news.mjs";
 import { maybeSendRacesMotivation } from "./races-motivation.mjs";
 import { catchUpRacePhrases, fetchTodayResults, replyToLiveRaceResult } from "./race-phrases.mjs";
 import { createRaceDedupe, createMemberResolver } from "./races-feed.mjs";
@@ -628,6 +630,18 @@ export class GatewayBot extends DurableObject {
       force: Boolean(opts.force),
       dryRun: Boolean(opts.dryRun),
     });
+  }
+  /** MMT Sync release notes -> #app-updates, once per version (DO storage + channel scan, 0 D1). */
+  async runAppUpdates({ env = null, dryRun = false } = {}) {
+    const e = { ...this.env, ...(env || (await this.mergedEnv())) };
+    const store = { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) };
+    return runAppUpdates({ env: e, api: (m, rr, b) => this.api(m, rr, b), store, dryRun, log });
+  }
+  /** Official iRacing news -> #race-forum threads, always with the article photo (DO storage dedupe, 0 D1). */
+  async runIracingNews({ env = null, now = Date.now(), dryRun = false } = {}) {
+    const e = { ...this.env, ...(env || (await this.mergedEnv())) };
+    const store = { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) };
+    return runIracingNews({ env: e, api: (m, rr, b) => this.api(m, rr, b), store, now, dryRun, log });
   }
   async checkSetupsUpdates(opts = {}) {
     const env = await this.mergedEnv();
@@ -1200,6 +1214,8 @@ export class GatewayBot extends DurableObject {
       bopLast: Math.max(Number((bop && bop.lastPublishedMs) || 0), Number(marks.bopLastMs || 0)),
       weeklyBriefingDay: marks.weeklyBriefingDay || null,
       setupsUpdatesDay: marks.setupsUpdatesDay || null,
+      appUpdatesDay: marks.appUpdatesDay || null,
+      iracingNewsLast: Number(marks.iracingNewsLastMs || 0),
       nextReminderMs,
       racesMotivationDay: marks.racesMotivationDay || null,
       racePhrasesLast: Number(marks.racePhrasesLastMs || 0),
@@ -1258,6 +1274,8 @@ export class GatewayBot extends DurableObject {
     await run("bopLaps", async () => { const r = await this.syncBopLaps({ dryRun: false }); marks.bopLastMs = now; return r; });
     await run("weeklyBriefing", async () => { const r = await this.sendWeeklyBriefing({ dryRun: false }); marks.weeklyBriefingDay = today; return r; });
     await run("setupsUpdates", async () => { const r = await this.checkSetupsUpdates({ dryRun: false }); marks.setupsUpdatesDay = today; return r; });
+    await run("appUpdates", async () => { marks.appUpdatesDay = today; return this.runAppUpdates({ env }); }); // marked first: one check per day
+    await run("iracingNews", async () => { marks.iracingNewsLastMs = now; return this.runIracingNews({ env, now }); }); // marked first: one pass per 6 h
     const autoStore = { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) };
     for (const name of Object.keys(AUTOMATION_SLOTS)) { // weekly channel posts; marked as handled for the week whatever the outcome (no retry loop)
       await run(name, async () => {
