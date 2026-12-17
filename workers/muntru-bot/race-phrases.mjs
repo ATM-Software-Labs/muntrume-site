@@ -16,6 +16,7 @@
 import { classifyRaceOutcome } from "./teammate.mjs";
 import { raceNoiseReason, raceResultKey, extractDrivers, createMemberResolver, driverMention } from "./races-feed.mjs";
 import { parseGarage61, garage61Line } from "./garage61.mjs";
+import { withRacesTranslateButton } from "./races-translate.mjs";
 import seriesLogosCatalog from "../../src/data/iracing-series-logos.json" with { type: "json" };
 
 export const RACE_PHRASES_KEY = "race_result_phrases_v1";
@@ -206,6 +207,10 @@ export const RESULT_PHRASES = {
       "Strong result. That sustained pace is gold for the team.",
       "Well executed. Braking and exits clicked, the result followed.",
       "Proper climb through the field. Save that setup reference.",
+      "Good work on track. Pace and clean laps that score for the team.",
+      "Very solid race. That consistency is what makes the difference.",
+      "Good to see. Right decisions, and the result followed.",
+      "Great race. Review what worked and repeat it next time.",
     ],
     ca: [
       "Carreró. Ritme sòlid i cap fred quan tocava.",
@@ -213,6 +218,10 @@ export const RESULT_PHRASES = {
       "Gran resultat. Aquest ritme mantingut val or per a l'equip.",
       "Ben rematada. Frenada i tracció al seu lloc i el resultat arriba sol.",
       "Remuntada de les bones. Guardeu aquesta referència de setup.",
+      "Bona feina a pista. Ritme i neteja que sumen per a l'equip.",
+      "Cursa molt seriosa. Aquesta constància és la que marca la diferència.",
+      "Així fa goig. Bones decisions i el resultat acompanya.",
+      "Gran cursa. A revisar el que ha funcionat i repetir-ho la pròxima.",
     ],
   },
   bad: {
@@ -233,6 +242,10 @@ export const RESULT_PHRASES = {
       "Keep what worked on track; the iR/SR comes back without forcing it.",
       "Heads up, zero tilt, and into the next split calm.",
       "Hard race. Quick look at the replay if it helps, then a full reset.",
+      "It didn't go as planned, but these races teach too. On to the next one.",
+      "Tricky day. Calm, data, and a fresh start from a good base.",
+      "Time to turn the page. The pace will come back with a clear head.",
+      "Bad luck this time. What matters is a clean run next time.",
     ],
     ca: [
       "Ànims amb aquesta. Respira, passa pàgina i a per la següent amb el cap net.",
@@ -240,6 +253,10 @@ export const RESULT_PHRASES = {
       "Queda't amb el que ha funcionat a pista; l'iR/SR es recupera sense forçar.",
       "Cap amunt, zero tilt i a pel pròxim split amb calma.",
       "Cursa dura. Una ullada ràpida a la repetició si ajuda i reset total.",
+      "No ha sortit com tocava, però d'aquestes també se n'aprèn. A per la següent.",
+      "Dia complicat. Calma, dades i tornar a començar amb bona base.",
+      "Toca passar pàgina. El ritme tornarà amb el cap clar.",
+      "Mala sort en aquesta. L'important és sortir net a la pròxima.",
     ],
   },
   neutral: {
@@ -260,6 +277,10 @@ export const RESULT_PHRASES = {
       "Solid seat time. Every race in this split sharpens the braking markers.",
       "Job done. Two minutes on telemetry and onto the next session.",
       "Consistency first: the race pace is there, now it's fine-tuning.",
+      "Decent race. Small adjustments and the next split goes better.",
+      "Good work. Keep the clean laps and polish the rest.",
+      "Useful session. Every race leaves a clearer reference.",
+      "No surprises. Keep this level and keep scoring little by little.",
     ],
     ca: [
       "Volta a volta: stint acabat, dades a la butxaca i a polir la següent.",
@@ -267,6 +288,10 @@ export const RESULT_PHRASES = {
       "Bon rodatge. Cada cursa en aquest split afina la referència de frenada.",
       "Feina feta. Dos minuts de telemetria i cap a la pròxima.",
       "Constància primer: el ritme de cursa hi és, toca afinar detalls.",
+      "Cursa correcta. Petits ajustos i el següent split surt millor.",
+      "Bona feina. A quedar-se amb les voltes netes i polir la resta.",
+      "Sessió aprofitada. Cada cursa deixa una referència més clara.",
+      "Sense ensurts. Mantenir aquest nivell i seguir sumant a poc a poc.",
     ],
   },
 };
@@ -438,6 +463,7 @@ export async function catchUpRacePhrases({ env = {}, api, store, now = Date.now(
     }
     const res = await bounded(() => api("POST", "/channels/" + channelId + "/messages", {
       content, allowed_mentions: men.allowed_mentions,
+      components: withRacesTranslateButton([]), // discreet EN/CA button: ephemeral translation for the reader
       message_reference: { message_id: r.id, channel_id: channelId, fail_if_not_exists: false },
     }), timeoutMs);
     if (!res || !res.ok) { log({ msg: "race_phrase_failed", status: res && res.status }); break; }
@@ -482,6 +508,7 @@ export async function replyToLiveRaceResult({ msg, env = {}, api, store = null, 
   const content = buildResultReply(r, pick.text, { mention: men.prefix, lang: pick.lang });
   const res = await bounded(() => api("POST", "/channels/" + channelId + "/messages", {
     content, allowed_mentions: men.allowed_mentions,
+    components: withRacesTranslateButton([]),
     message_reference: { message_id: r.id, channel_id: channelId, fail_if_not_exists: false },
   }), timeoutMs);
   if (!res || !res.ok) { log({ msg: "race_live_reply_failed", status: res && res.status }); return { ok: false, action: "failed", status: res && res.status }; }

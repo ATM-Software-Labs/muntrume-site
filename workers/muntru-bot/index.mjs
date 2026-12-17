@@ -7,6 +7,7 @@
  * - 0 D1, no KV: site JSON and news use caches.default. Secret: DISCORD_BOT_TOKEN (wrangler secret put). Never logged.
  */
 import { handleDiscordInteraction } from "../../scripts/discord-onboarding-bot.mjs";
+import { handleRacesTranslateInteraction } from "./races-translate.mjs";
 import { createAssistant, createMemoryStore, createSiteData, safeEqual } from "../../scripts/discord-assistant.mjs";
 import { stripLeadingEmoji } from "../../discord-bot/inactivity-watcher.mjs";
 import { cacheDisk } from "./node-io.worker.mjs";
@@ -644,6 +645,8 @@ export default {
       }
       // Saved language preference (isolate memory store, 0 D1) for the fast-path handlers' language resolver.
       try { const p = getAssistant(env).userPrefs(interaction.member?.user?.id || interaction.user?.id || ""); if (p && p.lang) interaction.muntruPrefs = { lang: p.lang }; } catch {}
+      const racesTr = await handleRacesTranslateInteraction(interaction);
+      if (racesTr) return json(racesTr); // #races translate button: ephemeral, only for the person who pressed it
       const bopAutoOut = interaction.type === 4 ? handleBopLapsAutocomplete(interaction, weeklyBriefingData) : null;
       if (bopAutoOut) return json(bopAutoOut.response);
       const own = stub ? handleAutosortInteraction(interaction, { stub, env }) : null;

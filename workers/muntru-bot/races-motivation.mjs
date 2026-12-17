@@ -1,3 +1,4 @@
+import { withRacesTranslateButton } from "./races-translate.mjs";
 /**
  * Short motivational messages for #races (REST only, 0 D1 reads).
  * Spanish by default (explicit RACES_LANG = en / ca only), no repetition of recent phrases, strict cooldown and daily cap.
@@ -124,7 +125,7 @@ export async function maybeSendRacesMotivation({ env = {}, api, store, now = () 
   if (dryRun) return { ok: true, dryRun: true, lang: pick.lang, text: pick.text, writes: 0 };
   let timer;
   const res = await Promise.race([
-    Promise.resolve().then(() => api("POST", "/channels/" + channelId + "/messages", { content: pick.text, allowed_mentions: { parse: [] } })).catch(() => ({ ok: false, status: 0 })),
+    Promise.resolve().then(() => api("POST", "/channels/" + channelId + "/messages", { content: pick.text, allowed_mentions: { parse: [] }, components: withRacesTranslateButton([]) })).catch(() => ({ ok: false, status: 0 })),
     new Promise((r) => { timer = setTimeout(() => r({ ok: false, status: 0 }), timeoutMs); }),
   ]).finally(() => clearTimeout(timer)); // short bound: never hangs, never retries
   if (!res || !res.ok) { log({ msg: "races_motivation_failed", status: res && res.status }); return { ok: false, reason: "discord_" + (res && res.status), writes: 0 }; }

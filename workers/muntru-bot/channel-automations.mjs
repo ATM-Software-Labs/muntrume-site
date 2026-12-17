@@ -19,6 +19,7 @@
 
 import { runGuidesHotlaps, seriesWeek, GUIDE_SERIES_ORDER } from "./guides-hotlaps.mjs";
 import { MOTIVATION_KEY, pickSessionPhrases, recordPhraseKeys, racesMotivationLang } from "./races-motivation.mjs";
+import { withRacesTranslateButton } from "./races-translate.mjs";
 
 export const STATE_KEY = "channel_automations_v1";
 export const API_TIMEOUT_MS = 6000;
@@ -269,7 +270,7 @@ export async function runChannelAutomation(name, { env = {}, api, store, data = 
   const post = buildAutomationPost(name, { data, nowMs: now, origin: env.PUBLIC_SITE_ORIGIN, lang: name === "raceSession" ? racesMotivationLang(env) : null, phrases: picked.length ? picked.map((p) => p.text) : null });
   if (!post) return { ok: true, skipped: true, reason: "no_content", writes: 0 };
   if (dryRun) return { ok: true, dryRun: true, channelId, ...post, writes: 0 };
-  const res = await withTimeout(() => api("POST", "/channels/" + channelId + "/messages", { content: post.content, allowed_mentions: { parse: [] }, flags: 4 }), timeoutMs);
+  const res = await withTimeout(() => api("POST", "/channels/" + channelId + "/messages", { content: post.content, allowed_mentions: { parse: [] }, flags: 4, ...(name === "raceSession" ? { components: withRacesTranslateButton([]) } : {}) }), timeoutMs);
   if (!res || !res.ok) {
     log({ msg: "channel_automation_failed", name, status: res && res.status });
     return { ok: false, action: "failed", reason: (res && res.data && res.data.error) || "send_failed", status: res && res.status, writes: 0 };
