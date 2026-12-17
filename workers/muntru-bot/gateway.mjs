@@ -35,7 +35,6 @@ import { runFullGeneralMaintenance } from "./general-cleanup-and-archive.mjs";
 import { getActiveWindowStatus } from "./schedule-window.mjs";
 import { idleMs, isActivityMessage, shouldSleep, sleepsInMs } from "./idle-sleep.mjs";
 import { planTasks, madridHourToday, TASK_DEFS } from "./task-schedule.mjs";
-import { maybeTriggerNewsletter as triggerNewsletter } from "./newsletter-trigger.mjs";
 import {
   pickTeammateReaction,
   canReactInChannel,
@@ -65,6 +64,7 @@ import { isOptOutMessage, recordOptOut, detectOutreachLang } from "./outreach-op
 import { createCachedDoStore, createAlarmScheduler } from "./do-budget.mjs";
 import { createConversationEngine, normalizeBotPersona, parseAndComputeNaturalFuel, buildQuickDebrief, buildPreStintBrief, buildQuickSetupHelp } from "./conversation-engine.mjs";
 import { createPromoSetupsManager } from "./promo-setups.mjs";
+import { toMarkdownLog, formatTasksSummary } from "./log-format.mjs";
 
 const GATEWAY = "https://gateway.discord.gg/?v=10&encoding=json";
 // GUILDS + GUILD_MEMBERS (optional) + GUILD_MESSAGES + DIRECT_MESSAGES + MESSAGE_CONTENT.
@@ -76,8 +76,11 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "61";
+export const CODE_REV = "64";
+const DISCORD_API_TIMEOUT_MS = 8000;
+import { runChannelAutomation, channelRecentlyPosted, AUTOMATION_SLOTS, weekKey as automationWeekKey } from "./channel-automations.mjs";
 import { maybeSendRacesMotivation } from "./races-motivation.mjs";
+import { catchUpRacePhrases, fetchTodayResults } from "./race-phrases.mjs";
 
 export class GatewayBot extends DurableObject {
   constructor(ctx, env) {
@@ -291,7 +294,13 @@ export class GatewayBot extends DurableObject {
     for (let i = 0; i < 2; i++) {
       const headers = { Authorization: "Bot " + this.env.DISCORD_BOT_TOKEN, "Content-Type": "application/json" };
       if (reason) headers["X-Audit-Log-Reason"] = encodeURIComponent(reason);
-      const res = await fetch("https://discord.com/api/v10" + route, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+      let res;
+      try { // short bound on every Discord REST call: a stuck request never blocks the DO
+        res = await fetch("https://discord.com/api/v10" + route, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(DISCORD_API_TIMEOUT_MS) : undefined });
+      } catch (e) {
+        log({ msg: "discord_api_error", route: String(route).slice(0, 80), error: String(e && e.name || e).slice(0, 40) });
+        return { ok: false, status: 0, data: { error: e && e.name === "TimeoutError" ? "timeout" : "network" } };
+      }
       let data = null; try { data = res.status === 204 ? null : await res.json(); } catch {}
       if (res.status === 429 && i === 0) { await new Promise((r) => setTimeout(r, Math.min(5000, ((data && data.retry_after) || 1) * 1000))); continue; }
       return { ok: res.ok, status: res.status, data };
@@ -1024,7 +1033,7 @@ export class GatewayBot extends DurableObject {
       `• Comandos sincronizados: ${guildReg?.ok ? allCmds.length : 0} servidor (HTTP ${guildReg?.status || 0}) · ${globalReg?.ok ? globalCmds.length : 0} globales (HTTP ${globalReg?.status || 0}) · <https://bot.muntru.me>`,
     ].join("\n");
     const pingRes = await this.api("POST", `/channels/${botLogId}/messages`, {
-      content: stripLeadingEmoji(testContent),
+      content: toMarkdownLog(stripLeadingEmoji(testContent)),
       flags: 4,
       allowed_mentions: { parse: [] },
     });
@@ -1138,7 +1147,7 @@ export class GatewayBot extends DurableObject {
   // ---------- scheduled tasks (one-shot alarms, REST only, no WebSocket) ----------
   async taskState() {
     const st = async (k) => { try { return await this.ctx.storage.get(k); } catch { return null; } };
-    const nl = await st("newsletter_trigger_v1");
+    let nl = null; try { nl = await this.getTeamStore().get("newsletter_offd1_v1"); } catch {} // off-D1 bulletin (team store)
     const od = await st("owner_digest_last_v1");
     const bop = await st("bop_laps_table_message");
     const marks = (await st("sched_marks_v1")) || {};
@@ -1158,6 +1167,8 @@ export class GatewayBot extends DurableObject {
       setupsUpdatesDay: marks.setupsUpdatesDay || null,
       nextReminderMs,
       racesMotivationDay: marks.racesMotivationDay || null,
+      racePhrasesLast: Number(marks.racePhrasesLastMs || 0),
+      automationMarks: marks.automations || {},
     };
   }
   async planNow() {
@@ -1204,7 +1215,7 @@ export class GatewayBot extends DurableObject {
     const marks = (await this.ctx.storage.get("sched_marks_v1")) || {};
     const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date(now));
     const run = async (name, fn) => { if (!due.includes(name)) return; try { const r = await fn(); results[name] = r && typeof r === "object" ? { action: r.action || (r.skipped ? "skipped" : "ok"), skipped: !!r.skipped, reason: r.reason, ok: r.ok } : r; } catch (e) { results[name] = { error: String(e && e.message).slice(0, 100) }; } };
-    await run("newsletter", () => triggerNewsletter({ env: { ...this.env, ...env }, store: this.getTeamStore(), now: () => now, log }));
+    await run("newsletter", () => this.runNewsletterOffD1({ env, now }));
     await run("ownerDigest", () => this.runOwnerDigestNow({ mode: "scheduled" }));
     await run("dailyDigest", async () => { const d = await this.getDigest(); const r = typeof d.maybeSendDaily === "function" ? await d.maybeSendDaily() : null; marks.dailyDigestDay = today; return r; });
     await run("radar", () => this.runRadar({ dryRun: false }));
@@ -1212,17 +1223,83 @@ export class GatewayBot extends DurableObject {
     await run("bopLaps", async () => { const r = await this.syncBopLaps({ dryRun: false }); marks.bopLastMs = now; return r; });
     await run("weeklyBriefing", async () => { const r = await this.sendWeeklyBriefing({ dryRun: false }); marks.weeklyBriefingDay = today; return r; });
     await run("setupsUpdates", async () => { const r = await this.checkSetupsUpdates({ dryRun: false }); marks.setupsUpdatesDay = today; return r; });
+    const autoStore = { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) };
+    for (const name of Object.keys(AUTOMATION_SLOTS)) { // weekly channel posts; marked as handled for the week whatever the outcome (no retry loop)
+      await run(name, async () => {
+        marks.automations = { ...(marks.automations || {}), [name]: automationWeekKey(now) }; // marked first: even a throw is not retried this week
+        return runChannelAutomation(name, { env: { ...this.env, ...env }, api: (m, rr, b) => this.api(m, rr, b), store: autoStore, data: weeklyBriefingData, meta: this.channelMeta, now, log });
+      });
+    }
     await run("racesMotivation", async () => {
-      const r = await maybeSendRacesMotivation({ env: { ...this.env, ...env }, api: (m, rr, b) => this.api(m, rr, b), store: { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) }, log });
+      const r = await maybeSendRacesMotivation({ env: { ...this.env, ...env }, api: (m, rr, b) => this.api(m, rr, b), store: autoStore, log, channelBusy: (ch, t) => channelRecentlyPosted(autoStore, ch, t) });
       marks.racesMotivationDay = today;
       return r;
+    });
+    await run("racePhrases", async () => {
+      marks.racePhrasesLastMs = now; // marked first: one pass per interval whatever the outcome
+      return catchUpRacePhrases({ env: { ...this.env, ...env }, api: (m, rr, b) => this.api(m, rr, b), store: autoStore, now, log });
     });
     await run("reminders", async () => { const a = await this.getAssistant(); return { sent: await a.runDueReminders((m, r, b) => this.api(m, r, b)) }; });
     await this.ctx.storage.put("sched_marks_v1", marks);
     const summary = { at: new Date(now).toISOString(), ran: Object.keys(results), results, wsOpened: false };
     await this.ctx.storage.put("sched_last_run_v1", summary);
     log({ msg: "scheduled_tasks", ran: summary.ran });
+    const logMd = formatTasksSummary(results, { at: now });
+    if (logMd) { // one short Markdown summary in the staff log, only when something was sent or failed; never throws
+      const logCh = String(env.AUTOSORT?.targets?.log || "1581462727489232987");
+      await this.api("POST", "/channels/" + logCh + "/messages", { content: logMd, flags: 4, allowed_mentions: { parse: [] } }).catch(() => null);
+    }
     return summary;
+  }
+
+  /** Daily bulletin built and delivered by the bot itself (0 D1 reads, never api.muntru.me). */
+  async runNewsletterOffD1({ env = null, now = Date.now(), force = false, dryRun = false } = {}) {
+    const e = { ...this.env, ...(env || (await this.mergedEnv())) };
+    const api = (m, rr, b) => this.api(m, rr, b);
+    const races = async () => ((await fetchTodayResults({ env: e, api, now }).catch(() => null)) || {}).results || [];
+    return maybeTriggerNewsletter({ env: e, store: this.getTeamStore(), api, now: () => now, log, data: weeklyBriefingData, setups: setupsUpdatesSnapshot, feed: raceForumFeed, races, force, dryRun });
+  }
+
+  /**
+   * Explicit, admin-only immediate run of today's channel posts (POST /automations/now).
+   * Same dedupe as the scheduler (weekly per automation, daily cap for the #races motivator, one reply per race result,
+   * one bulletin per day); only the slot time and the 2 h per-channel gap are skipped so the posts do not block each other.
+   */
+  async runImmediateAutomations({ dryRun = false, tasks = null } = {}) {
+    const env = { ...this.env, ...(await this.mergedEnv()) };
+    const now = Date.now();
+    const order = ["racePhrases", "raceSession", "racesMotivation", "setupsStatus", "automatedStatus", "communityDigest", "guidesHotlaps", "newsletter"];
+    const want = Array.isArray(tasks) && tasks.length ? order.filter((n) => tasks.includes(n)) : order;
+    const api = (m, rr, b) => this.api(m, rr, b);
+    const autoStore = { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) };
+    const marks = (await this.ctx.storage.get("sched_marks_v1")) || {};
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date(now));
+    const results = {};
+    for (const name of want) {
+      try {
+        let r;
+        if (name === "racePhrases") { r = await catchUpRacePhrases({ env, api, store: autoStore, now, dryRun, log }); if (!dryRun) marks.racePhrasesLastMs = now; }
+        else if (name === "racesMotivation") { r = await maybeSendRacesMotivation({ env, api, store: autoStore, log, dryRun, explicit: true }); if (!dryRun && r && r.sent) marks.racesMotivationDay = today; }
+        else if (name === "newsletter") r = await this.runNewsletterOffD1({ env, now, force: true, dryRun });
+        else {
+          r = await runChannelAutomation(name, { env, api, store: autoStore, data: weeklyBriefingData, meta: this.channelMeta, now, dryRun, log, explicit: true });
+          if (!dryRun && r && (r.action === "sent" || r.reason === "already_posted")) marks.automations = { ...(marks.automations || {}), [name]: automationWeekKey(now) };
+        }
+        results[name] = r;
+      } catch (err) { results[name] = { error: String((err && err.message) || err).slice(0, 100) }; }
+    }
+    if (dryRun) return { ok: true, dryRun: true, results };
+    await this.ctx.storage.put("sched_marks_v1", marks);
+    const logMd = formatTasksSummary(results, { at: now, title: "Publicación inmediata" });
+    let logMessageId = null;
+    if (logMd) {
+      const logCh = String(env.AUTOSORT?.targets?.log || "1581462727489232987");
+      const lr = await this.api("POST", "/channels/" + logCh + "/messages", { content: logMd, flags: 4, allowed_mentions: { parse: [] } }).catch(() => null);
+      logMessageId = (lr && lr.ok && lr.data && lr.data.id) || null;
+    }
+    await this.scheduleTasks().catch(() => {});
+    const brief = Object.fromEntries(Object.entries(results).map(([k, r]) => [k, r && typeof r === "object" ? { action: r.action || (r.skipped ? "skipped" : r.ok ? "ok" : "failed"), reason: r.reason || r.error || undefined, channelId: r.channelId || (r.discord && r.discord.channelId) || undefined, messageId: r.messageId || undefined, sent: typeof r.sent === "number" ? r.sent : undefined, replies: r.replies || undefined, email: r.email || undefined } : r]));
+    return { ok: true, results: brief, logMessageId };
   }
 
   /** On-demand wake: opens a temporary Gateway session that sleeps again after IDLE minutes without activity in #general. */
@@ -1776,7 +1853,7 @@ export class GatewayBot extends DurableObject {
         const digest = await this.getDigest();
         if (typeof digest.flush === "function") await digest.flush().catch(() => {});
         await digest.maybeSendDaily();
-        await maybeTriggerNewsletter({ env, store: this.getTeamStore(), log }).catch((e) => log({ msg: "newsletter_trigger_err", error: String(e && e.message).slice(0, 120) }));
+        await this.runNewsletterOffD1({ env }).catch((e) => log({ msg: "newsletter_trigger_err", error: String(e && e.message).slice(0, 120) }));
         if (env.PROMO_CAMPAIGN_ENABLED === "1") {
           await this.getPromoCampaign().tick().catch((e) => log({ msg: "promo_campaign_err", error: String(e && e.message).slice(0, 120) }));
         }

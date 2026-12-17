@@ -4,6 +4,7 @@
  * Modes: off · dry (only logs to bot-log) · live (forward + reaction + log). State lives in the Gateway Durable Object storage.
  */
 import { classify, skipReason, parseConfig, TARGET_LABELS } from "./classify.mjs";
+import { formatLogSummary } from "./log-format.mjs";
 
 const HOUR = 3600000;
 const REACTION = encodeURIComponent("↪️");
@@ -94,7 +95,10 @@ export function createSorter({ env, api, store, now = () => Date.now(), log = ()
     ];
     if (confidence != null) fields.push({ name: "Confianza", value: Math.round(confidence * 100) + " %", inline: true });
     if (by) fields.push({ name: "Por", value: by, inline: true });
-    const body = { embeds: [{ title: tag, color, description: m.content ? "> " + excerpt(m.content, 200) : undefined, fields, timestamp: new Date(now()).toISOString() }], allowed_mentions: { parse: [] } };
+    const items = fields.filter((f) => f.name !== "Confianza" || confidence != null).map((f) => [f.name, f.value]);
+    const failed = /no se pudo/i.test(String(tag));
+    const content = formatLogSummary({ title: "AutoSort · " + String(tag).replace(/^\[DRY-RUN\]\s*/i, (s) => "Prueba · "), at: now(), status: failed ? "Error" : /dry-run/i.test(String(tag)) ? "Prueba (no reenviado)" : "OK", items, notes: m.content ? ["> " + excerpt(m.content, 200)] : [] });
+    const body = { content, flags: 4, allowed_mentions: { parse: [] } };
     try { await api("POST", "/channels/" + cfg.targets.log + "/messages", body); } catch (e) { log({ msg: "botlog_failed" }); }
   }
 

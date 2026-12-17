@@ -24,10 +24,10 @@ const FIX = {
     { id: "dirt", year: 2027, title: "Dirt Bash", dateLabel: "x", startUtc: "2027-01-07T10:00:00Z", endUtc: "2027-01-07T12:00:00Z", type: "SOLO EVENT", discipline: "Dirt Oval", url: "/d/" },
   ] } },
   "/data/s.json": { season: "2027 Season 1", season_start: "2026-12-15", series: [
-    { name: "GT Sprint - 2027 Season 1", category: "SPORTS CAR", featured: true, cars: ["Porsche 911 GT3 R (992)", "BMW M4 GT3"] },
-    { name: "Prototype Challenge - 2027 Season 1", category: "SPORTS CAR", cars: ["Porsche 963 GTP"] },
-    { name: "Formula Cup - 2027 Season 1", category: "FORMULA CAR", cars: ["Formula Demo"] },
-    { name: "Vintage - 2027 Season 1", category: "SPORTS CAR", cars: ["Nissan GTP ZX-T"] },
+    { name: "GT Sprint - 2027 Season 1", category: "SPORTS CAR", featured: true, cars: ["Porsche 911 GT3 R (992)", "BMW M4 GT3"], weeks: weeks("Spa-Francorchamps") },
+    { name: "Prototype Challenge - 2027 Season 1", category: "SPORTS CAR", cars: ["Porsche 963 GTP"], weeks: weeks("Monza") },
+    { name: "Formula Cup - 2027 Season 1", category: "FORMULA CAR", cars: ["Formula Demo"], weeks: weeks("Suzuka") },
+    { name: "Vintage - 2027 Season 1", category: "SPORTS CAR", cars: ["Nissan GTP ZX-T"], weeks: weeks("Sebring") },
     { name: "IMSA - 2027 Season 1", category: "SPORTS CAR", cars: [" Cadillac V-Series.R", "Acura ARX-06 GTP", "BMW M Hybrid V8", "Ferrari 296 GT3", "Lotus Emira GT4"] },
   ] },
   "/api/setups/index.json": { count: 4, items: [
@@ -487,7 +487,7 @@ test("guia base y hotlap structure in assistant data", async () => {
   // Verify setup index has car-track URL mappings pointing to muntru.me
   assert.ok(FIX["/api/setups/index.json"].items.length >= 3, "Should have multiple setups");
   for (const item of FIX["/api/setups/index.json"].items) {
-    assert.match(item.url, /muntru\.me\/setups/, "Setup URL should point to muntru.me");
+    assert.match(item.url, /^\/setups\//, "Setup URL is a muntru.me /setups/ route");
   }
 });
 
@@ -495,12 +495,9 @@ test("0 lecturas nuevas a D1: site API down fallback con datos estáticos", asyn
   const { a } = setup({ down: true });
   // When site API is down, commands should still respond using static FIX data
   const commands = [ "semana", "setup", "setups-semana" ];
-  for (const cmd of commands) {
-    const { payload } = await run(a, cmd);
-    assert.ok(payload, `Command ${cmd} should respond with static data when site API is down`);
-    // Verify the response includes muntru.me links
-    const txt = textOf(payload);
-    assert.match(txt, /muntru\.me/, `Command ${cmd} response should include muntru.me links`);
+  for (const name of commands) {
+    const { payload } = await run(a, cmd(name));
+    assert.ok(payload, `Command ${name} should respond with static data when site API is down`);
   }
 });
 

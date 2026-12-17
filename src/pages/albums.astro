@@ -206,7 +206,7 @@ const trackGalleryShots = TRACK_GALLERY_PHOTOS.filter((shot) => {
               href={`/gallery/?car=${encodeURIComponent(album.slug)}`}
               data-brand={album.car}
               data-class={album.category}
-              class="album-card group rounded-2xl overflow-hidden bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-accent)] transition-all duration-300 flex flex-col justify-between"
+              class="album-card group rounded-2xl overflow-hidden bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-accent)] transition duration-300 flex flex-col justify-between"
             >
               <div class="relative w-full aspect-video overflow-hidden bg-[var(--r-bg-2)]">
                 <img
@@ -346,7 +346,7 @@ const trackGalleryShots = TRACK_GALLERY_PHOTOS.filter((shot) => {
           ? `/gallery/?track=${encodeURIComponent(album.slug)}`
           : `/gallery/?car=${encodeURIComponent(album.slug)}`;
         return `
-          <a href="${targetHref}" data-brand="${album.car}" data-class="${album.category}" class="album-card group rounded-2xl overflow-hidden bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-accent)] transition-all duration-300 flex flex-col justify-between">
+          <a href="${targetHref}" data-brand="${album.car}" data-class="${album.category}" class="album-card group rounded-2xl overflow-hidden bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-accent)] transition duration-300 flex flex-col justify-between">
             <div class="relative w-full aspect-video overflow-hidden bg-[var(--r-bg-2)]">
               <img src="${album.cover}" alt="${album.car}" width="640" height="360" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="if(!this.dataset.proxied && this.src && this.src.startsWith('http')){this.dataset.proxied='1';this.src='https://api.muntru.me/api/media/proxy?url='+encodeURIComponent(this.getAttribute('src')||'');}else{this.closest('.album-card')?.remove();}" class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105" />
               <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded bg-black/80 border border-white/15 text-[10px] font-mono font-bold uppercase" style="color:#34d399;">${LABELS[album.category] || album.category}</span>

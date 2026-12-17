@@ -17,6 +17,10 @@ export const PHRASES = {
     "Un stint bien hecho vale más que diez vueltas al límite. Vamos, equipo.",
     "Revisad presiones y combustible antes de salir. Lo pequeño también decide.",
     "Buen trabajo esta semana. A por la siguiente sesión con calma y precisión.",
+    "Primera vuelta con cabeza: la carrera no se gana en la curva 1, pero se puede perder.",
+    "Ritmo de carrera, no de clasificación. Neumáticos cuidados hasta la bandera.",
+    "Respirad en las rectas, concentración en las frenadas. Paso a paso.",
+    "Cero incidentes también es un resultado. Sumar limpio es sumar para el equipo.",
   ],
   en: [
     "Good pace today. Every clean lap counts, keep it up.",
@@ -25,6 +29,10 @@ export const PHRASES = {
     "One tidy stint is worth more than ten laps on the edge. Let's go, team.",
     "Check pressures and fuel before heading out. The small things decide races.",
     "Solid work this week. Into the next session calm and precise.",
+    "Lap one with your head: you can't win the race in turn one, but you can lose it.",
+    "Race pace, not quali pace. Look after the tyres until the flag.",
+    "Breathe on the straights, focus on the braking zones. One step at a time.",
+    "Zero incidents is a result too. Clean points are team points.",
   ],
   ca: [
     "Bon ritme avui. Cada volta neta suma, continueu així.",
@@ -33,6 +41,10 @@ export const PHRASES = {
     "Un stint ben fet val més que deu voltes al límit. Som-hi, equip.",
     "Reviseu pressions i combustible abans de sortir. El petit també decideix.",
     "Bona feina aquesta setmana. Cap a la propera sessió amb calma i precisió.",
+    "Primera volta amb cap: la cursa no es guanya al primer revolt, però s'hi pot perdre.",
+    "Ritme de cursa, no de classificació. Pneumàtics cuidats fins a la bandera.",
+    "Respireu a les rectes, concentració a les frenades. Pas a pas.",
+    "Zero incidents també és un resultat. Sumar net és sumar per a l'equip.",
   ],
 };
 export const LANGS = ["es", "en", "ca"];
@@ -47,12 +59,42 @@ export function pickPhrase(state = {}, rand = Math.random) {
   const lastLang = state.lastLang;
   const order = LANGS.filter((l) => l !== lastLang);
   const lang = order[Math.floor(rand() * order.length)] || LANGS[0];
-  const pool = PHRASES[lang].map((_, i) => lang + ":" + i).filter((k) => !recent.includes(k));
+  const usedIdx = new Set(recent.map((k) => String(k).split(":")[1])); // same phrase in another language counts as used
+  const strict = PHRASES[lang].map((_, i) => lang + ":" + i).filter((k) => !recent.includes(k) && !usedIdx.has(k.split(":")[1]));
+  const pool = strict.length ? strict : PHRASES[lang].map((_, i) => lang + ":" + i).filter((k) => !recent.includes(k));
   const fallback = PHRASES[lang].map((_, i) => lang + ":" + i);
   const list = pool.length ? pool : fallback;
   const key = list[Math.floor(rand() * list.length)];
   const idx = Number(key.split(":")[1]);
   return { key, lang, text: PHRASES[lang][idx] };
+}
+
+/**
+ * n distinct phrases in one language for the race sessions of a post, avoiding the recent keys
+ * (deterministic order from rand). Returns [{ key, text }].
+ */
+export function pickSessionPhrases(lang, n, recent = [], rand = Math.random) {
+  const l = PHRASES[lang] ? lang : "es";
+  const all = PHRASES[l].map((_, i) => l + ":" + i);
+  const usedIdx = new Set(recent.map((k) => String(k).split(":")[1]));
+  const strict = all.filter((k) => !recent.includes(k) && !usedIdx.has(k.split(":")[1]));
+  const fresh = strict.length >= n ? strict : all.filter((k) => !recent.includes(k));
+  const pool = (fresh.length >= n ? fresh : [...fresh, ...all.filter((k) => !fresh.includes(k))]).slice();
+  const out = [];
+  while (out.length < n && pool.length) {
+    const k = pool.splice(Math.floor(rand() * pool.length), 1)[0];
+    out.push({ key: k, text: PHRASES[l][Number(k.split(":")[1])] });
+  }
+  return out;
+}
+
+/** Adds phrase keys to the recent list (no daily count change). One storage write. */
+export async function recordPhraseKeys(store, keys = []) {
+  if (!store || !keys.length) return 0;
+  const state = (await store.get(MOTIVATION_KEY)) || {};
+  const recent = [...(Array.isArray(state.recent) ? state.recent : []), ...keys].slice(-RECENT_KEEP);
+  await store.put(MOTIVATION_KEY, { ...state, recent });
+  return 1;
 }
 
 export function canSend(state = {}, nowMs = Date.now()) {
@@ -65,7 +107,7 @@ export function canSend(state = {}, nowMs = Date.now()) {
  * Sends one motivational message to #races if cooldown and daily cap allow.
  * Never reacts to incoming messages (scheduler-only), so it cannot loop.
  */
-export async function maybeSendRacesMotivation({ env = {}, api, store, now = () => Date.now(), rand = Math.random, dryRun = false, log = () => {} }) {
+export async function maybeSendRacesMotivation({ env = {}, api, store, now = () => Date.now(), rand = Math.random, dryRun = false, log = () => {}, channelBusy = null, timeoutMs = 6000, explicit = false }) {
   if (env.RACES_MOTIVATION_ENABLED === "0") return { ok: true, skipped: true, reason: "disabled", writes: 0 };
   const channelId = String(env.RACES_MOTIVATION_CHANNEL_ID || RACES_CHANNEL_ID);
   if (channelId === String(env.GENERAL_CHANNEL_ID || "1188239583478022167")) return { ok: false, skipped: true, reason: "general_blocked", writes: 0 };
@@ -73,9 +115,14 @@ export async function maybeSendRacesMotivation({ env = {}, api, store, now = () 
   const state = (store && (await store.get(MOTIVATION_KEY))) || {};
   const gate = canSend(state, t);
   if (!gate.ok) return { ok: true, skipped: true, reason: gate.reason, writes: 0 };
+  if (!explicit && typeof channelBusy === "function" && (await channelBusy(channelId, t))) return { ok: true, skipped: true, reason: "channel_gap", writes: 0 }; // another automated post just went out in #races
   const pick = pickPhrase(state, rand);
   if (dryRun) return { ok: true, dryRun: true, lang: pick.lang, text: pick.text, writes: 0 };
-  const res = await api("POST", "/channels/" + channelId + "/messages", { content: pick.text, allowed_mentions: { parse: [] } });
+  let timer;
+  const res = await Promise.race([
+    Promise.resolve().then(() => api("POST", "/channels/" + channelId + "/messages", { content: pick.text, allowed_mentions: { parse: [] } })).catch(() => ({ ok: false, status: 0 })),
+    new Promise((r) => { timer = setTimeout(() => r({ ok: false, status: 0 }), timeoutMs); }),
+  ]).finally(() => clearTimeout(timer)); // short bound: never hangs, never retries
   if (!res || !res.ok) { log({ msg: "races_motivation_failed", status: res && res.status }); return { ok: false, reason: "discord_" + (res && res.status), writes: 0 }; }
   const day = madridDayKey(t);
   const next = {
@@ -86,5 +133,5 @@ export async function maybeSendRacesMotivation({ env = {}, api, store, now = () 
     recent: [...(Array.isArray(state.recent) ? state.recent : []), pick.key].slice(-RECENT_KEEP),
   };
   await store.put(MOTIVATION_KEY, next);
-  return { ok: true, sent: true, lang: pick.lang, messageId: res.data && res.data.id, writes: 1 };
+  return { ok: true, sent: true, action: "sent", channelId, lang: pick.lang, messageId: res.data && res.data.id, writes: 1 };
 }

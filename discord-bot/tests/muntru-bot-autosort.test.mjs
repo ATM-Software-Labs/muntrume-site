@@ -78,7 +78,7 @@ test("autosort: dry-run only logs to bot-log (no forward, no reaction)", async (
   assert.equal(await h.sorter.handleMessage(msg("https://youtu.be/abc mi vuelta")), "dry");
   assert.equal(h.calls.length, 1);
   assert.equal(h.calls[0].method, "POST"); assert.ok(h.calls[0].route.includes("1581462727489232987"));
-  assert.match(h.calls[0].body.embeds[0].title, /DRY-RUN/);
+  assert.match(h.calls[0].body.content, /^### AutoSort · Prueba · /); assert.equal(h.calls[0].body.embeds, undefined);
 });
 test("autosort: live forwards a copy with message_reference type 1, reacts, logs; original never deleted/edited", async () => {
   const h = harness({ DRY_RUN: "0" });

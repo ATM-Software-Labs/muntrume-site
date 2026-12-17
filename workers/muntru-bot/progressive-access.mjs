@@ -19,6 +19,7 @@ const VIEW_CHANNEL = 1024n; // 1 << 10
 const CONNECT_VOICE = 1048576n; // 1 << 20
 
 import { SELF_ROLES, buildRoleSelectorPayload as buildSharedSelector, resolveRolesChannel, handleSelfRoleInteraction } from "./self-roles.mjs";
+import { toMarkdownLog } from "./log-format.mjs";
 
 /** Self-selectable roles now come from the single shared allowlist in self-roles.mjs. */
 export const OPEN_SELF_ROLES = Object.freeze(SELF_ROLES.map((r) => r.key));
@@ -425,7 +426,7 @@ export async function applyProgressiveAccess({ env = {}, api, store, dryRun = fa
       `• Selector de roles fijado: ${selectorResult.action} (ID ${selectorResult.messageId || "n/a"}) · Respaldo previo guardado en DO (0 D1).`,
     ].join("\n");
     const logRes = await api("POST", `/channels/${botLogId}/messages`, {
-      content: report,
+      content: toMarkdownLog(report),
       flags: 4,
       allowed_mentions: { parse: [] },
     });

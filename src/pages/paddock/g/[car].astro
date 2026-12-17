@@ -161,7 +161,7 @@ const carVideos = carMeta ? getCarVideos(carMeta.brand, carMeta.model, carMeta.c
     <section data-i18n-aria="p.5twv92" aria-label="Fotos del álbum" class="space-y-4">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         {album.photos.map((photo) => (
-          <article class="rounded-2xl overflow-hidden border border-[var(--r-line)] bg-[var(--r-surface)] hover:border-[var(--r-accent)] transition-all duration-300 flex flex-col justify-between shadow-sm hover:shadow-md group">
+          <article class="rounded-2xl overflow-hidden border border-[var(--r-line)] bg-[var(--r-surface)] hover:border-[var(--r-accent)] transition duration-300 flex flex-col justify-between shadow-sm hover:shadow-md group">
             <div>
               <button
                 type="button"
@@ -273,7 +273,7 @@ const carVideos = carMeta ? getCarVideos(carMeta.brand, carMeta.model, carMeta.c
               href={vid.url}
               target="_blank"
               rel="noopener noreferrer"
-              class="rounded-2xl overflow-hidden border border-[var(--r-line)] bg-[var(--r-surface)] hover:border-[var(--r-accent)] transition-all duration-300 flex flex-col justify-between shadow-sm hover:shadow-md group block"
+              class="rounded-2xl overflow-hidden border border-[var(--r-line)] bg-[var(--r-surface)] hover:border-[var(--r-accent)] transition duration-300 flex flex-col justify-between shadow-sm hover:shadow-md group block"
               title={`Ver vídeo en YouTube: ${vid.title}`}
             >
               <div>
@@ -350,7 +350,7 @@ const carVideos = carMeta ? getCarVideos(carMeta.brand, carMeta.model, carMeta.c
           {siblingAlbums.map((sibling) => (
             <a
               href={linkTo.gallery({ car: sibling.slug })}
-              class="p-4 rounded-2xl bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-accent)] transition-all duration-300 flex items-center gap-4 group shadow-sm hover:shadow-md"
+              class="p-4 rounded-2xl bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-accent)] transition duration-300 flex items-center gap-4 group shadow-sm hover:shadow-md"
             >
               <img
                 src={sibling.cover}

@@ -12,6 +12,7 @@
  */
 import { auditChannelUtility } from "./archive-organizer.mjs";
 import { CHANNEL_ROUTES } from "./channel-policy.mjs";
+import { toMarkdownLog } from "./log-format.mjs";
 
 const FOURTEEN_DAYS_MS = 14 * 24 * 60 * 60 * 1000 - 60_000; // safe margin under 14 days
 const ENDURANCE_RE = /\b(24h|12h|6h|endurance|nec|le\s*mans|daytona|spa\s*24|stint|estrateg|pit\s*stop|combustible|fuel)\b/i;
@@ -261,7 +262,7 @@ export async function runFullGeneralMaintenance({ env = {}, api, store, botUserI
       `• Enrutado activo: setups -> <#${CHANNEL_ROUTES.setups}> · series/briefing -> <#${CHANNEL_ROUTES.series}> · noticias -> <#${CHANNEL_ROUTES.raceForum}> · logs -> <#${CHANNEL_ROUTES.logs}>`,
     ].join("\n");
     const logRes = await api("POST", `/channels/${botLogId}/messages`, {
-      content: report,
+      content: toMarkdownLog(report),
       flags: 4,
       allowed_mentions: { parse: [] },
     });

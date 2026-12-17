@@ -170,3 +170,30 @@ html.light, html[data-theme="light"] { --ui-spot: rgba(0, 150, 100, .09); }
   .pad-feat::before, .mb-card::before, .bop-cat-card::before { display: none; }
   .dc-card:hover, .pad-xcard:hover, .mb-card:hover, .dc-card:active, .pad-xcard:active, .pad-mission:active { transform: none; }
 }
+
+/* Craft (guías de interfaz): toque sin retardo, inputs sin zoom en iOS, anclas que no quedan
+   bajo la cabecera fija, hover que no se queda pegado en táctil y pulsación sutil. */
+:where(a, button, summary, select, label, [role="button"], [role="tab"], input[type="checkbox"], input[type="radio"]) {
+  touch-action: manipulation;
+}
+:where(h1, h2, h3, h4, section, article)[id] { scroll-margin-top: 72px; }
+@media (max-width: 640px) {
+  :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea) {
+    font-size: max(16px, 1em);
+  }
+}
+:where(.r-hero__meta strong, [data-g-count], [data-count], .rec-pill, .g2-catpill, .filter-btn) { font-variant-numeric: tabular-nums; }
+.rec-pill, .g2-catpill, .filter-btn, .g-version-pill, .dc-card, .rec-card {
+  -webkit-tap-highlight-color: transparent;
+}
+.rec-pill:active, .g2-catpill:active, .filter-btn:active, .g-version-pill:active { transform: scale(.97); }
+.rec-card:active, .dc-card:active { transform: scale(.99); }
+@media (hover: none) {
+  .g-bento-card:hover, .d-card:hover, .d-track-card:hover, .rec-card:hover, .dc-card:hover,
+  .pad-xcard:hover, .mb-card:hover, .bop-cat-card:hover, .app-card:hover { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rec-pill:active, .g2-catpill:active, .filter-btn:active, .g-version-pill:active,
+  .rec-card:active, .dc-card:active { transform: none; }
+  .r-live::before, .g-live-dot { animation: none !important; }
+}

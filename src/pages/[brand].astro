@@ -145,7 +145,7 @@ const brandSchema = {
       {cars.map((car) => {
         const carImg = car.previewImg;
         return (
-          <article class="rounded-2xl bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-accent)] transition-all duration-200 overflow-hidden flex flex-col justify-between group">
+          <article class="rounded-2xl bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-accent)] transition duration-200 overflow-hidden flex flex-col justify-between group">
             <div>
               <a
                 href={linkTo.car(car.carFolder.toLowerCase())}
