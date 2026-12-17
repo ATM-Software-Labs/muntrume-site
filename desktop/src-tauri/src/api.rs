@@ -193,6 +193,7 @@ impl Api {
         Ok(ManifestFetch::Fresh { manifest, etag })
     }
 
+    #[allow(dead_code)] // API pública conservada; el flujo actual usa download_typed.
     pub async fn download(&self, token: &str, id: &str) -> Result<Vec<u8>, ApiError> {
         self.download_typed(token, id, None).await
     }

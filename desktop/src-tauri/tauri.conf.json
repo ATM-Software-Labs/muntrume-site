@@ -46,6 +46,15 @@
       "icons/icon.ico"
     ],
     "createUpdaterArtifacts": false,
+    "linux": {
+      "deb": {
+        "section": "games",
+        "depends": ["libwebkit2gtk-4.1-0", "libgtk-3-0", "libayatana-appindicator3-1"]
+      },
+      "appimage": {
+        "bundleMediaFramework": false
+      }
+    },
     "windows": {
       "webviewInstallMode": {
         "type": "downloadBootstrapper"

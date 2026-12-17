@@ -23,6 +23,7 @@ export const ROUTES = {
   app: "/app/",
   asistente: "/asistente/",
   appAvanzado: "/app/avanzado/",
+  appComparativa: "/app/comparativa/",
   appInstall: "/app/install/",
   appMobile: "/app/mobile/",
   appVincular: "/app/vincular/",

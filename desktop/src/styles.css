@@ -20,11 +20,11 @@
 }
 
 :root {
-  --r-bg: #090c12;
-  --r-bg-2: #0e131c;
-  --r-surface: #131a26;
-  --r-line: rgba(255, 255, 255, 0.08);
-  --r-line-2: rgba(255, 255, 255, 0.16);
+  --r-bg: #080b11;
+  --r-bg-2: #0c1119;
+  --r-surface: #111823;
+  --r-line: rgba(148, 163, 184, 0.13);
+  --r-line-2: rgba(148, 163, 184, 0.24);
   --r-text: #f3f6f9;
   --r-muted: #94a3b8;
   --r-accent: #10b981;
@@ -65,7 +65,7 @@ body {
   overflow: hidden;
   margin: 0;
   padding: 0;
-  background: #0b0e14;
+  background: #07090e;
   color: var(--r-text);
 }
 
@@ -77,9 +77,10 @@ body {
   width: 30px;
   height: 16px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  transition: background-color 150ms ease, border-color 150ms ease;
+  background: rgba(148, 163, 184, 0.14);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
   flex-shrink: 0;
   cursor: pointer;
 }
@@ -91,15 +92,17 @@ body {
   height: 10px;
   border-radius: 50%;
   background: #94a3b8;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
   transition: transform 150ms ease, background-color 150ms ease;
 }
 .mmt-shell-toggle.is-on {
-  background: rgba(16, 185, 129, 0.28);
-  border-color: rgba(16, 185, 129, 0.65);
+  background: rgba(16, 185, 129, 0.24);
+  border-color: rgba(52, 211, 153, 0.6);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25), 0 0 0 3px rgba(16, 185, 129, 0.08);
 }
 .mmt-shell-toggle.is-on::after {
   transform: translateX(14px);
-  background: #10b981;
+  background: #34d399;
 }
 
 body {

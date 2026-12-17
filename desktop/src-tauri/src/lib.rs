@@ -7,6 +7,8 @@ mod history;
 mod hotlaps;
 mod ibt_parser;
 mod live;
+// La captura IRSDK solo se alimenta desde live.rs en Windows; en Linux compila sin avisos.
+#[cfg_attr(not(windows), allow(dead_code))]
 mod live_capture;
 mod privacy;
 mod settings;
@@ -768,6 +770,7 @@ static ENABLED_OVERLAY_WIDGETS: std::sync::Mutex<Option<Vec<String>>> = std::syn
 static OVERLAY_PLACING: AtomicBool = AtomicBool::new(false);
 static OVERLAY_REVEALED: AtomicBool = AtomicBool::new(false);
 
+#[cfg_attr(not(windows), allow(dead_code))]
 pub(crate) fn overlay_demand_allows_open() -> bool {
     let guard = ENABLED_OVERLAY_WIDGETS.lock().unwrap_or_else(|err| err.into_inner());
     match guard.as_ref() {

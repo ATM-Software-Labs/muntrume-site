@@ -1,0 +1,363 @@
+---
+import { ROUTES } from "../../lib/site-links";
+import Layout from "../../layouts/Layout.astro";
+import desktopPkg from "../../../desktop/package.json";
+
+const appVersion = desktopPkg.version;
+const pageTitle = "MMT Sync vs RaceLab, Kapps e iOverlay";
+const pageDescription = "Overlays para iRacing comparados: arquitectura, peso medido, telemetría IRSDK, OBS, setups .sto y precio de MMT Sync, RaceLab, Kapps e iOverlay.";
+const pageUrl = "https://muntru.me/app/comparativa/";
+const ogImage = "https://muntru.me/assets/img/og-setups.jpg";
+const schema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": `${pageUrl}#webpage`,
+      url: pageUrl,
+      name: pageTitle,
+      description: pageDescription,
+      inLanguage: "es",
+      isPartOf: { "@id": "https://muntru.me/#website" },
+      about: { "@id": "https://muntru.me/app/#software" },
+      dateModified: "2026-12-17",
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://muntru.me/app/#software",
+      name: "MMT Sync",
+      applicationCategory: "UtilitiesApplication",
+      operatingSystem: "Windows 10, Windows 11",
+      softwareVersion: appVersion,
+      url: "https://muntru.me/app/",
+      downloadUrl: "https://github.com/ATM-Software-Labs/muntrume-site/releases/latest",
+      fileSize: "9.8MB",
+      license: "https://opensource.org/licenses/MIT",
+      offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
+      publisher: { "@id": "https://muntru.me/#org" },
+    },
+    {
+      "@type": "FAQPage",
+      "@id": `${pageUrl}#faq`,
+      mainEntity: [
+      { "@type": "Question", name: "¿Cuál es el overlay más ligero para iRacing?", acceptedAnswer: { "@type": "Answer", text: "Ningún fabricante publica cifras oficiales de RAM. Lo que sí se puede comparar es la arquitectura: MMT Sync es Rust con el WebView del sistema y su binario release pesa 9,8 MB medido, mientras que las apps Electron incluyen su propio Chromium." } },
+      { "@type": "Question", name: "¿Hay una alternativa gratuita a RaceLab y Kapps?", acceptedAnswer: { "@type": "Answer", text: "Sí. MMT Sync es gratis y no tiene plan de pago. RaceLab e iOverlay tienen versión gratuita con un Pro de pago, y Kapps se activa con una suscripción de Twitch." } },
+      { "@type": "Question", name: "¿Cuánta RAM consumen los overlays de iRacing?", acceptedAnswer: { "@type": "Answer", text: "Depende de cuántos overlays tengas activos, de la resolución y del motor web que use cada app. Ninguna de las cuatro publica una cifra oficial, así que no damos un número inventado: mídelo en el Administrador de tareas con tu propio layout." } },
+      { "@type": "Question", name: "¿MMT Sync funciona con OBS?", acceptedAnswer: { "@type": "Answer", text: "Sí. Copia la URL /stream desde el estudio de overlays y añádela en OBS como fuente de navegador." } },
+      { "@type": "Question", name: "¿MMT Sync modifica mis setups .sto?", acceptedAnswer: { "@type": "Answer", text: "No. Funciona en modo no destructivo: copia los setups del equipo a su carpeta MMT y nunca borra ni sobrescribe tus archivos." } },
+      { "@type": "Question", name: "¿MMT Sync funciona en Linux?", acceptedAnswer: { "@type": "Answer", text: "La compilación nativa para Linux ya arranca y genera paquetes .deb y .AppImage. La telemetría en vivo necesita iRacing, que corre en Windows." } }
+      ],
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${pageUrl}#breadcrumb`,
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Inicio", item: "https://muntru.me/" },
+        { "@type": "ListItem", position: 2, name: "MMT Sync", item: "https://muntru.me/app/" },
+        { "@type": "ListItem", position: 3, name: "Comparativa", item: pageUrl },
+      ],
+    },
+  ],
+};
+---
+
+<Layout
+  title={pageTitle}
+  description={pageDescription}
+  canonical={pageUrl}
+  ogImage={ogImage}
+  ogImageAlt="Comparativa de overlays para iRacing: MMT Sync, RaceLab, Kapps e iOverlay"
+  ogImageWidth={1200}
+  ogImageHeight={630}
+  schemaJson={schema}
+  translated
+  i18nTitle="cmp.meta.title"
+  i18nDescription="cmp.meta.desc"
+>
+  <div class="cmp-page">
+    <nav class="cmp-crumbs" aria-label="Breadcrumb">
+      <a href="/">Muntrume</a><span aria-hidden="true">/</span><a href={ROUTES.app}>MMT Sync</a><span aria-hidden="true">/</span><span data-i18n="cmp.crumb" aria-current="page">Comparativa</span>
+    </nav>
+
+    <header class="cmp-hero" data-g-reveal>
+      <div class="cmp-chips">
+        <span class="cmp-chip cmp-chip--accent">Rust · Tauri v2</span>
+        <span data-i18n="cmp.chip2" class="cmp-chip">Binario 9,8 MB medido</span>
+        <span data-i18n="cmp.chip3" class="cmp-chip">Gratis · MIT</span>
+      </div>
+      <p data-i18n="cmp.kicker" class="cmp-kicker">Comparativa técnica · diciembre 2026</p>
+      <h1 data-i18n="cmp.h1">MMT Sync frente a RaceLab, Kapps e iOverlay</h1>
+      <p data-i18n="cmp.lead" class="cmp-lead">Arquitectura, peso, telemetría, OBS, setups y precio de los overlays de iRacing más usados, con datos públicos de cada web oficial y cifras medidas de MMT Sync.</p>
+      <div class="cmp-cta">
+        <a class="r-btn r-btn--primary" href="https://api.muntru.me/api/download/latest" target="_blank" rel="noopener noreferrer" data-i18n="cmp.cta.dl">Descargar MMT Sync</a>
+        <a class="r-btn cmp-btn" href={ROUTES.app} data-i18n="cmp.cta.app">Ver la app</a>
+        <a class="r-btn cmp-btn" href={ROUTES.overlay} data-i18n="cmp.cta.hud">Probar el HUD en vivo</a>
+      </div>
+      <dl class="cmp-stats">
+        <div><dt data-i18n="cmp.stat.bin">Binario release</dt><dd>9,8 MB</dd></div>
+        <div><dt data-i18n="cmp.stat.deb">Paquete .deb</dt><dd>5,1 MB</dd></div>
+        <div><dt data-i18n="cmp.stat.ui">Interfaz gzip</dt><dd>427 KB</dd></div>
+        <div><dt>IRSDK</dt><dd>60 Hz</dd></div>
+      </dl>
+    </header>
+
+    <section class="cmp-section" aria-labelledby="cmpTableTitle" data-g-reveal>
+      <h2 data-i18n="cmp.table.h" id="cmpTableTitle">Tabla comparativa</h2>
+      <p data-i18n="cmp.table.sub" class="cmp-sub">«No publicado» significa que el dato no aparece en la web oficial a 17 de diciembre de 2026.</p>
+      <div class="cmp-table-wrap" tabindex="0" role="region" aria-labelledby="cmpTableTitle">
+        <table class="cmp-table">
+          <thead>
+            <tr>
+              <th data-i18n="cmp.table.crit" scope="col">Criterio</th>
+              <th scope="col" class="cmp-mmt">MMT Sync</th>
+              <th scope="col">RaceLab</th>
+              <th scope="col">Kapps</th>
+              <th scope="col">iOverlay</th>
+            </tr>
+          </thead>
+          <tbody>
+          <tr>
+            <th data-i18n="cmp.r.tech" scope="row">Tecnología</th>
+            <td data-col="MMT Sync" data-i18n="cmp.r.tech.m" class="cmp-mmt">Rust + Tauri v2 con el WebView del sistema (WebView2 en Windows, WebKitGTK en Linux). Sin Chromium embebido.</td>
+            <td data-col="RaceLab" data-i18n="cmp.r.tech.r">No publicada en su web oficial.</td>
+            <td data-col="Kapps" data-i18n="cmp.r.tech.k">Electron (Chromium embebido): su FAQ cita la ruta resources\app.asar.unpacked.</td>
+            <td data-col="iOverlay" data-i18n="cmp.r.tech.i">No publicada. La v2.0 trae tres modos de render: Efficient, Balanced y Compatible.</td>
+          </tr>
+          <tr>
+            <th data-i18n="cmp.r.ver" scope="row">Versión pública</th>
+            <td data-col="MMT Sync" data-i18n="cmp.r.ver.m" class="cmp-mmt">v0.8.4</td>
+            <td data-col="RaceLab" data-i18n="cmp.r.ver.r">No indicada en su web.</td>
+            <td data-col="Kapps" data-i18n="cmp.r.ver.k">Rama 1.x (carpeta app-1.X.X en su FAQ).</td>
+            <td data-col="iOverlay" data-i18n="cmp.r.ver.i">v2.0.1, del 23 de noviembre de 2026.</td>
+          </tr>
+          <tr>
+            <th data-i18n="cmp.r.size" scope="row">Peso</th>
+            <td data-col="MMT Sync" data-i18n="cmp.r.size.m" class="cmp-mmt">Binario Linux release: 9,8 MB · paquete .deb: 5,1 MB · interfaz: 427 KB con gzip (medido).</td>
+            <td data-col="RaceLab" data-i18n="cmp.r.size.r">No publicado.</td>
+            <td data-col="Kapps" data-i18n="cmp.r.size.k">No publicado.</td>
+            <td data-col="iOverlay" data-i18n="cmp.r.size.i">No publicado.</td>
+          </tr>
+          <tr>
+            <th data-i18n="cmp.r.ram" scope="row">RAM y CPU</th>
+            <td data-col="MMT Sync" data-i18n="cmp.r.ram.m" class="cmp-mmt">Sin cifra oficial todavía: depende del número de overlays activos y del WebView del sistema.</td>
+            <td data-col="RaceLab" data-i18n="cmp.r.ram.r">No publicada. Su web dice que el modo VR casi no afecta al rendimiento.</td>
+            <td data-col="Kapps" data-i18n="cmp.r.ram.k">No publicada.</td>
+            <td data-col="iOverlay" data-i18n="cmp.r.ram.i">No publicada. Desde la v2.0 la app muestra su propio uso de CPU.</td>
+          </tr>
+          <tr>
+            <th data-i18n="cmp.r.sims" scope="row">Simuladores</th>
+            <td data-col="MMT Sync" data-i18n="cmp.r.sims.m" class="cmp-mmt">iRacing</td>
+            <td data-col="RaceLab" data-i18n="cmp.r.sims.r">8 simuladores (iRacing, ACC, AC, F1, rFactor 2, Le Mans Ultimate, AMS2…).</td>
+            <td data-col="Kapps" data-i18n="cmp.r.sims.k">iRacing</td>
+            <td data-col="iOverlay" data-i18n="cmp.r.sims.i">iRacing</td>
+          </tr>
+          <tr>
+            <th data-i18n="cmp.r.tel" scope="row">Telemetría</th>
+            <td data-col="MMT Sync" data-i18n="cmp.r.tel.m" class="cmp-mmt">IRSDK en local a 60 Hz, solo lectura, y análisis de .ibt en tu PC.</td>
+            <td data-col="RaceLab" data-i18n="cmp.r.tel.r">App de escritorio junto al simulador, con panel de carreras de tu cuenta.</td>
+            <td data-col="Kapps" data-i18n="cmp.r.tel.k">Servidor local (server.exe) que alimenta los overlays.</td>
+            <td data-col="iOverlay" data-i18n="cmp.r.tel.i">Lee la sesión de iRacing y activa los overlays solo.</td>
+          </tr>
+          <tr>
+            <th data-i18n="cmp.r.obs" scope="row">OBS / streaming</th>
+            <td data-col="MMT Sync" data-i18n="cmp.r.obs.m" class="cmp-mmt">URL /stream lista para OBS, incluida.</td>
+            <td data-col="RaceLab" data-i18n="cmp.r.obs.r">Cada overlay como fuente de navegador.</td>
+            <td data-col="Kapps" data-i18n="cmp.r.obs.k">Overlays en páginas de navegador para OBS.</td>
+            <td data-col="iOverlay" data-i18n="cmp.r.obs.i">Una dirección localhost:8086 por overlay; layout único de stream en Pro.</td>
+          </tr>
+          <tr>
+            <th data-i18n="cmp.r.sto" scope="row">Setups .sto</th>
+            <td data-col="MMT Sync" data-i18n="cmp.r.sto.m" class="cmp-mmt">Sincroniza los setups del equipo sin borrar ni sobrescribir los tuyos.</td>
+            <td data-col="RaceLab" data-i18n="cmp.r.sto.r">No anunciado.</td>
+            <td data-col="Kapps" data-i18n="cmp.r.sto.k">No anunciado.</td>
+            <td data-col="iOverlay" data-i18n="cmp.r.sto.i">No anunciado.</td>
+          </tr>
+          <tr>
+            <th data-i18n="cmp.r.os" scope="row">Sistemas</th>
+            <td data-col="MMT Sync" data-i18n="cmp.r.os.m" class="cmp-mmt">Windows 10/11. Compilación nativa para Linux (.deb y .AppImage) en preparación.</td>
+            <td data-col="RaceLab" data-i18n="cmp.r.os.r">Windows.</td>
+            <td data-col="Kapps" data-i18n="cmp.r.os.k">Windows.</td>
+            <td data-col="iOverlay" data-i18n="cmp.r.os.i">Windows.</td>
+          </tr>
+          <tr>
+            <th data-i18n="cmp.r.price" scope="row">Precio</th>
+            <td data-col="MMT Sync" data-i18n="cmp.r.price.m" class="cmp-mmt">Gratis y sin plan de pago. Código con licencia MIT.</td>
+            <td data-col="RaceLab" data-i18n="cmp.r.price.r">Basic gratis; Pro de pago con garantía de devolución de 30 días.</td>
+            <td data-col="Kapps" data-i18n="cmp.r.price.k">Se activa suscribiéndote al canal de Twitch del autor (vale Prime Gaming); 30 días de prueba.</td>
+            <td data-col="iOverlay" data-i18n="cmp.r.price.i">Free; Pro a 4,95 €/mes, 9,95 € por 3 meses o 29,95 € al año.</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="cmp-section" aria-labelledby="cmpCardsTitle" data-g-reveal>
+      <h2 data-i18n="cmp.cards.h" id="cmpCardsTitle">Ventajas técnicas de MMT Sync</h2>
+      <div class="cmp-cards">
+        <article class="cmp-card">
+          <span class="cmp-card__n">01</span>
+          <h3 data-i18n="cmp.c1.t">Rust nativo, sin Chromium embebido</h3>
+          <p data-i18n="cmp.c1.d">Tauri v2 usa el WebView que ya trae el sistema. No se instala otro navegador completo junto a la app.</p>
+        </article>
+        <article class="cmp-card">
+          <span class="cmp-card__n">02</span>
+          <h3 data-i18n="cmp.c2.t">Peso medido, no estimado</h3>
+          <p data-i18n="cmp.c2.d">Binario release de 9,8 MB con la interfaz dentro, compilado con LTO, opt-level z y símbolos eliminados.</p>
+        </article>
+        <article class="cmp-card">
+          <span class="cmp-card__n">03</span>
+          <h3 data-i18n="cmp.c3.t">Setups .sto sin riesgo</h3>
+          <p data-i18n="cmp.c3.d">MMT Sync nunca borra ni sobrescribe tus archivos .sto: los del equipo van a su propia carpeta MMT.</p>
+        </article>
+        <article class="cmp-card">
+          <span class="cmp-card__n">04</span>
+          <h3 data-i18n="cmp.c4.t">Overlays HUD y OBS</h3>
+          <p data-i18n="cmp.c4.d">HUD transparente sobre iRacing en ventana sin bordes y una URL /stream para OBS.</p>
+        </article>
+        <article class="cmp-card">
+          <span class="cmp-card__n">05</span>
+          <h3 data-i18n="cmp.c5.t">Privacidad local</h3>
+          <p data-i18n="cmp.c5.d">La lectura IRSDK y la captura de vueltas se procesan en tu PC. No vendemos datos.</p>
+        </article>
+        <article class="cmp-card">
+          <span class="cmp-card__n">06</span>
+          <h3 data-i18n="cmp.c6.t">Gratis de verdad</h3>
+          <p data-i18n="cmp.c6.d">Sin suscripción, sin funciones Pro bloqueadas y con el código abierto bajo licencia MIT.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="cmp-section cmp-two" data-g-reveal>
+      <div>
+        <h2 data-i18n="cmp.fair.h">Dónde destacan los demás</h2>
+        <ul class="cmp-list">
+          <li data-i18n="cmp.fair.1">RaceLab cubre 8 simuladores, tiene VR nativa y una biblioteca de más de 1000 layouts en Pro.</li>
+          <li data-i18n="cmp.fair.2">iOverlay 2.0 añade un editor de layout de stream con una sola fuente para OBS.</li>
+          <li data-i18n="cmp.fair.3">Kapps es muy popular entre streamers y puede abrir capas como ventanas para VR con OVR Toolkit.</li>
+        </ul>
+      </div>
+      <div>
+        <h2 data-i18n="cmp.meth.h">Cómo medimos</h2>
+        <ul class="cmp-list">
+          <li data-i18n="cmp.meth.1">MMT Sync v0.8.4 compilado el 17/12/2026 en Linux x86_64 con perfil release (opt-level z, LTO, codegen-units 1, panic abort, strip).</li>
+          <li data-i18n="cmp.meth.2">Interfaz: 1,80 MB de JS, CSS y HTML (427 KB con gzip) más 1,13 MB de imágenes de fondo.</li>
+          <li data-i18n="cmp.meth.3">El instalador de Windows no se ha medido en esta comparativa. Los datos de terceros salen de sus webs oficiales; los nombres son marcas de sus propietarios.</li>
+        </ul>
+        <h3 data-i18n="cmp.src.h" class="cmp-src-h">Fuentes</h3>
+        <p class="cmp-src">
+          <a href="https://racelab.app/" target="_blank" rel="noopener noreferrer nofollow">racelab.app</a>
+          <a href="https://kapps.kutu.ru/faq" target="_blank" rel="noopener noreferrer nofollow">kapps.kutu.ru/faq</a>
+          <a href="https://ioverlay.app/" target="_blank" rel="noopener noreferrer nofollow">ioverlay.app</a>
+          <a href="https://ioverlay.app/release-notes" target="_blank" rel="noopener noreferrer nofollow">ioverlay.app/release-notes</a>
+        </p>
+      </div>
+    </section>
+
+    <section class="cmp-section" aria-labelledby="cmpFaqTitle" data-g-reveal>
+      <h2 data-i18n="cmp.faq.h" id="cmpFaqTitle">Preguntas frecuentes</h2>
+      <div class="cmp-faq">
+        <details class="cmp-faq__item">
+          <summary data-i18n="cmp.f1.q">¿Cuál es el overlay más ligero para iRacing?</summary>
+          <p data-i18n="cmp.f1.a">Ningún fabricante publica cifras oficiales de RAM. Lo que sí se puede comparar es la arquitectura: MMT Sync es Rust con el WebView del sistema y su binario release pesa 9,8 MB medido, mientras que las apps Electron incluyen su propio Chromium.</p>
+        </details>
+        <details class="cmp-faq__item">
+          <summary data-i18n="cmp.f2.q">¿Hay una alternativa gratuita a RaceLab y Kapps?</summary>
+          <p data-i18n="cmp.f2.a">Sí. MMT Sync es gratis y no tiene plan de pago. RaceLab e iOverlay tienen versión gratuita con un Pro de pago, y Kapps se activa con una suscripción de Twitch.</p>
+        </details>
+        <details class="cmp-faq__item">
+          <summary data-i18n="cmp.f3.q">¿Cuánta RAM consumen los overlays de iRacing?</summary>
+          <p data-i18n="cmp.f3.a">Depende de cuántos overlays tengas activos, de la resolución y del motor web que use cada app. Ninguna de las cuatro publica una cifra oficial, así que no damos un número inventado: mídelo en el Administrador de tareas con tu propio layout.</p>
+        </details>
+        <details class="cmp-faq__item">
+          <summary data-i18n="cmp.f4.q">¿MMT Sync funciona con OBS?</summary>
+          <p data-i18n="cmp.f4.a">Sí. Copia la URL /stream desde el estudio de overlays y añádela en OBS como fuente de navegador.</p>
+        </details>
+        <details class="cmp-faq__item">
+          <summary data-i18n="cmp.f5.q">¿MMT Sync modifica mis setups .sto?</summary>
+          <p data-i18n="cmp.f5.a">No. Funciona en modo no destructivo: copia los setups del equipo a su carpeta MMT y nunca borra ni sobrescribe tus archivos.</p>
+        </details>
+        <details class="cmp-faq__item">
+          <summary data-i18n="cmp.f6.q">¿MMT Sync funciona en Linux?</summary>
+          <p data-i18n="cmp.f6.a">La compilación nativa para Linux ya arranca y genera paquetes .deb y .AppImage. La telemetría en vivo necesita iRacing, que corre en Windows.</p>
+        </details>
+      </div>
+    </section>
+  </div>
+</Layout>
+
+<style>
+  .cmp-page { width: min(1120px, calc(100% - 2 * var(--r-gutter, 16px))); max-width: 100%; margin: 0 auto; padding: clamp(20px, 4vw, 48px) 0 80px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .cmp-page > * { min-width: 0; }
+  .cmp-crumbs { display: flex; flex-wrap: wrap; gap: 8px; font: 600 12px/1.4 var(--r-mono); color: var(--r-muted); }
+  .cmp-crumbs a { color: var(--r-muted); text-decoration: none; }
+  .cmp-crumbs a:hover { color: var(--r-accent); }
+  .cmp-crumbs [aria-current] { color: var(--r-text); }
+  .cmp-hero { display: grid; gap: 14px; padding: clamp(20px, 4vw, 40px); border-radius: 20px; border: 1px solid var(--r-line); background: radial-gradient(ellipse 60% 80% at 100% 0%, color-mix(in srgb, var(--r-accent) 10%, transparent), transparent 70%), var(--r-surface); }
+  .cmp-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cmp-chip { padding: 4px 10px; border-radius: 999px; font: 700 10.5px/1.2 var(--r-mono); letter-spacing: .05em; text-transform: uppercase; background: var(--r-bg); border: 1px solid var(--r-line); color: var(--r-muted); }
+  .cmp-chip--accent { background: color-mix(in srgb, var(--r-accent) 14%, transparent); border-color: color-mix(in srgb, var(--r-accent) 42%, transparent); color: var(--r-accent); }
+  .cmp-kicker { margin: 0; font: 800 11px/1.3 var(--r-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--r-accent); }
+  .cmp-hero h1 { margin: 0; font: 800 clamp(30px, 6vw, 60px)/1 var(--r-display); letter-spacing: .01em; text-transform: uppercase; overflow-wrap: anywhere; }
+  .cmp-lead { margin: 0; max-width: 70ch; color: var(--r-muted); font-size: clamp(15px, 1.6vw, 17px); line-height: 1.6; }
+  .cmp-cta { display: flex; flex-wrap: wrap; gap: 10px; }
+  .cmp-btn { border-color: var(--r-line); color: var(--r-text); background: var(--r-bg); }
+  .cmp-btn:hover { border-color: var(--r-accent); color: var(--r-accent); }
+  .cmp-stats { margin: 6px 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .cmp-stats div { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--r-line); background: var(--r-bg); }
+  .cmp-stats dt { font: 700 10px/1.3 var(--r-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--r-muted); }
+  .cmp-stats dd { margin: 4px 0 0; font: 800 24px/1 var(--r-mono); color: var(--r-accent); font-variant-numeric: tabular-nums; }
+  .cmp-section { display: grid; gap: 12px; padding: clamp(16px, 3vw, 26px); border-radius: 18px; border: 1px solid var(--r-line); background: var(--r-surface); }
+  .cmp-section h2 { margin: 0; font: 800 clamp(20px, 3vw, 28px)/1.15 var(--r-display); text-transform: uppercase; letter-spacing: .02em; }
+  .cmp-sub { margin: 0; color: var(--r-muted); font: 600 12px/1.5 var(--r-mono); }
+  .cmp-table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--r-line); background: var(--r-bg); -webkit-overflow-scrolling: touch; }
+  .cmp-table-wrap:focus-visible { outline: 2px solid var(--r-accent); outline-offset: 2px; }
+  .cmp-table { width: 100%; min-width: 780px; border-collapse: separate; border-spacing: 0; font-size: 13.5px; line-height: 1.5; }
+  .cmp-table th, .cmp-table td { padding: 12px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--r-line); }
+  .cmp-table tbody tr:last-child > * { border-bottom: 0; }
+  .cmp-table thead th { position: sticky; top: 0; background: var(--r-surface); font: 800 12px/1.2 var(--r-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--r-muted); }
+  .cmp-table thead th.cmp-mmt { color: var(--r-accent); }
+  .cmp-table tbody th { width: 140px; font: 700 12px/1.4 var(--r-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--r-text); position: sticky; left: 0; background: var(--r-bg); z-index: 1; }
+  .cmp-table td { color: var(--r-muted); }
+  .cmp-table td.cmp-mmt { color: var(--r-text); background: color-mix(in srgb, var(--r-accent) 7%, transparent); box-shadow: inset 1px 0 0 color-mix(in srgb, var(--r-accent) 35%, transparent), inset -1px 0 0 color-mix(in srgb, var(--r-accent) 35%, transparent); }
+  .cmp-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .cmp-card { padding: 16px; border-radius: 14px; border: 1px solid var(--r-line); background: var(--r-bg); display: grid; gap: 6px; align-content: start; transition: border-color .2s ease, transform .2s ease; }
+  .cmp-card:hover { border-color: var(--r-accent); transform: translateY(-2px); }
+  .cmp-card__n { font: 800 11px/1 var(--r-mono); color: var(--r-accent); letter-spacing: .1em; }
+  .cmp-card h3 { margin: 0; font: 800 16px/1.25 var(--r-display); text-transform: uppercase; letter-spacing: .02em; }
+  .cmp-card p { margin: 0; color: var(--r-muted); font-size: 14px; line-height: 1.55; }
+  .cmp-two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+  .cmp-two > div { display: grid; gap: 10px; align-content: start; min-width: 0; }
+  .cmp-list { margin: 0; padding-left: 18px; display: grid; gap: 8px; color: var(--r-muted); font-size: 14px; line-height: 1.55; }
+  .cmp-src-h { margin: 6px 0 0; font: 800 12px/1.2 var(--r-mono); letter-spacing: .08em; text-transform: uppercase; }
+  .cmp-src { margin: 0; display: flex; flex-wrap: wrap; gap: 8px 14px; font: 600 12.5px/1.4 var(--r-mono); }
+  .cmp-src a { color: var(--r-accent); overflow-wrap: anywhere; }
+  .cmp-faq { display: grid; gap: 8px; }
+  .cmp-faq__item { border: 1px solid var(--r-line); border-radius: 12px; background: var(--r-bg); padding: 0 16px; }
+  .cmp-faq__item[open] { border-color: color-mix(in srgb, var(--r-accent) 45%, var(--r-line)); }
+  .cmp-faq__item summary { cursor: pointer; padding: 14px 0; font-weight: 700; font-size: 15px; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+  .cmp-faq__item summary::-webkit-details-marker { display: none; }
+  .cmp-faq__item summary::after { content: "+"; color: var(--r-accent); font: 800 18px/1 var(--r-mono); }
+  .cmp-faq__item[open] summary::after { content: "−"; }
+  .cmp-faq__item p { margin: 0 0 14px; color: var(--r-muted); font-size: 14px; line-height: 1.6; }
+  @media (max-width: 860px) {
+    .cmp-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cmp-two { grid-template-columns: minmax(0, 1fr); }
+    .cmp-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .cmp-cards { grid-template-columns: minmax(0, 1fr); }
+    .cmp-stats dd { font-size: 20px; }
+    .cmp-table-wrap { overflow: visible; border: 0; background: transparent; }
+    .cmp-table { min-width: 0; display: block; }
+    .cmp-table thead { display: none; }
+    .cmp-table tbody { display: grid; gap: 10px; }
+    .cmp-table tbody tr { display: grid; border: 1px solid var(--r-line); border-radius: 12px; background: var(--r-bg); overflow: hidden; }
+    .cmp-table tbody th { position: static; width: auto; padding: 10px 12px; background: var(--r-surface); border-bottom: 1px solid var(--r-line); }
+    .cmp-table tbody td { display: grid; grid-template-columns: 82px minmax(0, 1fr); gap: 10px; padding: 9px 12px; }
+    .cmp-table tbody td::before { content: attr(data-col); font: 800 10.5px/1.5 var(--r-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--r-muted); }
+    .cmp-table tbody td.cmp-mmt { box-shadow: inset 3px 0 0 var(--r-accent); }
+    .cmp-table tbody td.cmp-mmt::before { color: var(--r-accent); }
+    .cmp-table tbody tr:last-child > * { border-bottom: 1px solid var(--r-line); }
+    .cmp-table tbody tr > td:last-child { border-bottom: 0 !important; }
+  }
+</style>
