@@ -17,7 +17,7 @@ export const OFFICIAL_STATS = [
 
 <div class={`grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 ${className}`}>
   {OFFICIAL_STATS.map((s) => (
-    <div class="relative group p-4 sm:p-5 rounded-2xl bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-accent)] transition-all duration-300 flex flex-col justify-between overflow-hidden">
+    <div class="relative group p-4 sm:p-5 rounded-2xl bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-accent)] transition duration-300 flex flex-col justify-between overflow-hidden">
       <div class="flex items-center justify-between gap-2 mb-3">
         <span class="text-[10px] font-mono uppercase tracking-widest text-[var(--r-muted)]">{s.tag}</span>
         <span class="w-1.5 h-1.5 rounded-full bg-[var(--r-accent)] opacity-80 group-hover:scale-125 transition-transform"></span>
