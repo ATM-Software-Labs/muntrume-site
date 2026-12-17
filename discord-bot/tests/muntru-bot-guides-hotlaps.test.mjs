@@ -1,45 +1,72 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  neededForumTags, GUIDE_SERIES_ORDER,
-  buildGuideThread, buildWeeklyUpdate, isValidCover, pickCover, carPageUrl, runGuidesHotlaps, seriesWeek, youtubeId,
+  BRAND_EMOJIS, neededForumTags, GUIDE_SERIES_ORDER,
+  buildGuideThread, buildWeeklyUpdate, emojiRow, fmtDuration, isValidCover, pickCover, seriesLogo, seriesPageUrl, carPageUrl, runGuidesHotlaps, seriesWeek, youtubeId,
   GUIDES_FORUM_ID, GUIDES_KEY, SERIES_GUIDES,
 } from "../../workers/muntru-bot/guides-hotlaps.mjs";
 
-test("guides-hotlaps: every thread opens with a real cover image, Open first and Fixed compact", () => {
-  const t = buildGuideThread({ series: "imsa", lang: "es", video: "https://youtu.be/6ftjzb8Ny6k" });
-  assert.equal(t.message.embeds[0].image.url, "https://i.ytimg.com/vi/6ftjzb8Ny6k/hqdefault.jpg");
-  assert.match(t.message.content, /^## Formato principal: Open · IMSA iRacing Series/);
-  assert.match(t.message.content, /\n-# Referencia: Fixed/);
-  assert.ok(t.message.content.indexOf("Open") < t.message.content.indexOf("Fixed"));
-  // IMSA (GTP + LMP2 + GTD) is too long for the text: car links move to embed fields, the guide text stays whole
-  const carsText = (t.message.embeds[0].fields || []).map((f) => f.value).join("\n");
-  assert.match(carsText, /\[Ford Mustang GT3\]\(https:\/\/muntru\.me\/car\/fordmustanggt3\/\)/);
-  assert.match(carsText, /\[Dallara P217\]\(https:\/\/muntru\.me\/car\/dallarap217\/\)/);
-  assert.match(t.message.content, /-# Setups: <https:\/\/muntru\.me\/setups\/>/);
-  assert.match(buildGuideThread({ series: "gtSprint" }).message.content, /\[BMW M4 GT3 EVO\]\(<https:\/\/muntru\.me\/car\/bmwm4gt3\/>\)/);
+test("guides-hotlaps: every thread uses official series logo, /series/ link, clickable emoji car table, zero /guides/", () => {
+  const t = buildGuideThread({ series: "imsa", lang: "es", week: { weekNum: 1, track: "Watkins Glen International", duration: "45 mins" } });
+  const emb = t.message.embeds[0];
+  assert.equal(emb.image.url, SERIES_GUIDES.imsa.logo);
+  assert.match(emb.image.url, /^https:\/\/www\.iracing\.com\/wp-content\/uploads\/.+\.jpg$/);
+  assert.equal(emb.title, "IMSA iRacing Series");
+  assert.equal(emb.url, "https://muntru.me/series/imsa-iracing-series-by-go-fast-2027-season-1/");
+  assert.equal(t.message.content, undefined);
+  assert.match(emb.description, /\*\*Open\*\* · Licencia B → Pro · Multiclase \(GTP · LMP2 · GTD\)/);
+  assert.match(emb.description, /45 min/);
+  assert.match(emb.description, /2027 S1 · W01 — Watkins Glen International/);
+  // Cars are clickable brand emojis grouped by class, never text walls of car names
+  const gtp = emb.fields.find((f) => f.name === "GTP");
+  const lmp2 = emb.fields.find((f) => f.name === "LMP2");
+  const gtd = emb.fields.find((f) => f.name === "GTD");
+  assert.ok(gtp && lmp2 && gtd);
+  assert.match(gtp.value, /\[<:brand_porsche:\d+>\]\(https:\/\/muntru\.me\/car\/porsche963gtp\/\)/);
+  assert.match(lmp2.value, /\[<:brand_dallara:\d+>\]\(https:\/\/muntru\.me\/car\/dallarap217\/\)/);
+  assert.match(gtd.value, /\[<:brand_ford:\d+>\]\(https:\/\/muntru\.me\/car\/fordmustanggt3\/\)/);
+  assert.doesNotMatch(gtp.value, /Porsche 963 GTP/);
+  assert.doesNotMatch(JSON.stringify(t), /\/guides\//);
   assert.deepEqual(t.message.allowed_mentions, { parse: [] });
-  assert.ok(t.message.content.length <= 2000 && t.name.length <= 100);
-  // no video -> muntru.me car image, never empty
-  assert.equal(pickCover({ series: "imsa" }), "https://muntru.me/assets/cars/porsche963gtp.webp");
+  assert.ok(t.name.length <= 100);
+  // TCR disambiguates repeated Hyundai brand with short code
+  const pilot = buildGuideThread({ series: "imsaPilot" });
+  const tcr = pilot.message.embeds[0].fields.find((f) => f.name === "TCR");
+  assert.match(tcr.value, /\[<:brand_hyundai:\d+> Elantra\]\(https:\/\/muntru\.me\/car\/hyundaielantracn7\/\)/);
+  assert.match(tcr.value, /\[<:brand_hyundai:\d+> Veloster\]\(https:\/\/muntru\.me\/car\/hyundaivelostern\/\)/);
+  assert.match(tcr.value, /\[<:brand_honda:\d+>\]\(https:\/\/muntru\.me\/car\/hondacivictyper\/\)/);
+  // Cover validation: raster only, never SVG or random host
+  assert.equal(pickCover({ series: "imsa" }), seriesLogo("imsa"));
   assert.equal(isValidCover("https://example.com/x.jpg"), false);
+  assert.equal(isValidCover("https://muntru.me/assets/brand/logo-bmw.svg"), false);
   assert.equal(buildGuideThread({ series: "imsa", cover: "https://example.com/x.jpg" }), null);
-  assert.equal(isValidCover("attachment://cover.jpg"), true);
-  assert.match(buildGuideThread({ series: "gtSprint", lang: "en" }).message.content, /^## Main format: Open/);
-  assert.match(buildGuideThread({ series: "imsa", lang: "ca" }).name, /Guia base/);
+  assert.equal(isValidCover("attachment://cover.png"), true);
+  // Languages & helpers
+  assert.match(buildGuideThread({ series: "gtSprint", lang: "en" }).name, /Guide & hotlap/);
+  assert.match(buildGuideThread({ series: "imsa", lang: "ca" }).name, /Guia i hotlap/);
   assert.equal(carPageUrl("BMWM4GT3"), "https://muntru.me/car/bmwm4gt3/");
+  assert.equal(seriesPageUrl("gtSprint"), "https://muntru.me/series/gt-sprint-series-by-simucube-2027-season-1/");
+  assert.equal(fmtDuration("45 mins"), "45 min");
+  assert.equal(fmtDuration("mins"), null);
   assert.equal(youtubeId("https://www.youtube.com/watch?v=6ftjzb8Ny6k"), "6ftjzb8Ny6k");
+  assert.ok(emojiRow(SERIES_GUIDES.lmp3.classes[0].cars).includes(BRAND_EMOJIS.ligier));
 });
 
-test("guides-hotlaps: weekly update carries hotlap + YouTube video with cover", () => {
+test("guides-hotlaps: weekly update carries hotlap + YouTube video with cover and zero /guides/ links", () => {
   const u = buildWeeklyUpdate({ series: "imsa", weekNum: 3, track: "Watkins Glen International - Boot", hotlap: "1:44.210" });
-  assert.match(u.content, /^### Semana 3 · Watkins Glen/);
-  assert.match(u.content, /Hotlap de referencia: 1:44\.210/);
-  assert.match(u.content, /youtube\.com\/watch\?v=6ftjzb8Ny6k/);
-  assert.equal(u.embeds[0].image.url, "https://i.ytimg.com/vi/6ftjzb8Ny6k/hqdefault.jpg");
+  const emb = u.embeds[0];
+  assert.match(emb.title, /2027 S1 · Semana W03 · Watkins Glen/);
+  assert.match(emb.description, /Hotlap Open\*\* · 1:44\.210/);
+  assert.equal(emb.url, "https://www.youtube.com/watch?v=6ftjzb8Ny6k");
+  assert.equal(emb.image.url, "https://i.ytimg.com/vi/6ftjzb8Ny6k/hqdefault.jpg");
+  assert.doesNotMatch(JSON.stringify(u), /\/guides\//);
+  // Track without YouTube video falls back to series logo & /series/ URL
+  const u2 = buildWeeklyUpdate({ series: "imsaPilot", weekNum: 1, track: "Okayama International Circuit" });
+  assert.equal(u2.embeds[0].image.url, SERIES_GUIDES.imsaPilot.logo);
+  assert.equal(u2.embeds[0].url, seriesPageUrl("imsaPilot"));
   assert.equal(buildWeeklyUpdate({ series: "imsa", weekNum: 1, track: "" }), null);
-  const sched = { series: [{ name: "IMSA iRacing Series - Fixed", weeks: [] }, { name: "IMSA iRacing Series", weeks: [{ week_num: 1, track_name: "Daytona", start_date: "2026-12-15" }, { week_num: 2, track_name: "Sebring", start_date: "2026-12-22" }] }] };
-  assert.deepEqual(seriesWeek(sched, "imsa", Date.parse("2026-12-17T10:00:00Z")), { weekNum: 1, track: "Daytona" });
+  const sched = { series: [{ name: "IMSA iRacing Series - Fixed", weeks: [] }, { name: "IMSA iRacing Series", weeks: [{ week_num: 1, track_name: "Daytona", start_date: "2026-12-15", duration: "45 mins" }, { week_num: 2, track_name: "Sebring", start_date: "2026-12-22" }] }] };
+  assert.deepEqual(seriesWeek(sched, "imsa", Date.parse("2026-12-17T10:00:00Z")), { weekNum: 1, track: "Daytona", duration: "45 mins" });
 });
 
 test("guides-hotlaps: creates each thread once, adopts existing, one storage write, never #general / RACE FORUM", async () => {
@@ -48,7 +75,7 @@ test("guides-hotlaps: creates each thread once, adopts existing, one storage wri
   const calls = [];
   const api = async (method, route, body) => {
     calls.push({ method, route, body });
-    if (route.endsWith("/threads/active")) return { ok: true, status: 200, data: { threads: [{ id: "t_gt", parent_id: GUIDES_FORUM_ID, name: "GT Sprint · Guía base y hotlap semanal" }] } };
+    if (route.endsWith("/threads/active")) return { ok: true, status: 200, data: { threads: [{ id: "t_gt", parent_id: GUIDES_FORUM_ID, name: "GT Sprint · Guía y hotlap" }] } };
     if (method === "GET") return { ok: true, status: 200, data: { type: 15, available_tags: [{ id: "a", name: "Open" }, { id: "b", name: "IMSA" }, { id: "c", name: "Hotlap" }, { id: "d", name: "Fixed" }] } };
     return { ok: true, status: 201, data: { id: "t_imsa" } };
   };
@@ -73,20 +100,22 @@ test("guides-hotlaps: creates each thread once, adopts existing, one storage wri
 });
 
 test("guides-hotlaps: every 2027 S1 road series has a complete thread; reruns never duplicate (state + active/archived names)", async () => {
-  assert.ok(GUIDE_SERIES_ORDER.length >= 12);
+  assert.equal(GUIDE_SERIES_ORDER.length, 12);
   for (const key of GUIDE_SERIES_ORDER) {
     const cfg = SERIES_GUIDES[key];
     const t = buildGuideThread({ series: key });
     assert.ok(t, key);
-    assert.ok(isValidCover(t.message.embeds[0].image.url), key);
-    assert.ok(t.message.content.length <= 2000 && t.name.length <= 100, key);
-    assert.match(t.message.content, /-# Setups: </, key + " keeps its footer");
-    assert.ok(cfg.classes.every((c) => c.cars.length && c.cars.every((x) => /^[a-z0-9]+$/.test(x.folder))), key);
-    if (!cfg.fixed) assert.doesNotMatch(t.message.content, /Referencia: Fixed/, key);
+    const emb = t.message.embeds[0];
+    assert.ok(isValidCover(emb.image.url), key);
+    assert.equal(emb.image.url, cfg.logo, key);
+    assert.equal(emb.url, seriesPageUrl(key), key);
+    assert.doesNotMatch(JSON.stringify(t), /\/guides\//, key + " has zero /guides/ links");
+    assert.ok(t.name.length <= 100, key);
+    assert.ok(cfg.classes.every((c) => c.cars.length && c.cars.every((x) => /^[a-z0-9]+$/.test(x.folder) && BRAND_EMOJIS[x.brand])), key);
   }
   assert.ok(neededForumTags().size <= 20);
-  const sched = { series: [{ id: "lmp3-trophy-2027-season-1", name: "LMP3 Trophy - 2027 Season 1", weeks: [{ week_num: 1, track_name: "Hockenheimring Baden-Württemberg", start_date: "2026-12-15" }] }] };
-  assert.deepEqual(seriesWeek(sched, "lmp3", Date.parse("2026-12-17T10:00:00Z")), { weekNum: 1, track: "Hockenheimring Baden-Württemberg" });
+  const sched = { series: [{ id: "lmp3-trophy-2027-season-1", name: "LMP3 Trophy - 2027 Season 1", weeks: [{ week_num: 1, track_name: "Hockenheimring Baden-Württemberg", start_date: "2026-12-15", duration: "20 mins" }] }] };
+  assert.deepEqual(seriesWeek(sched, "lmp3", Date.parse("2026-12-17T10:00:00Z")), { weekNum: 1, track: "Hockenheimring Baden-Württemberg", duration: "20 mins" });
 
   const mem = new Map([[GUIDES_KEY, { threads: { imsa: "t_imsa" }, weeks: {} }]]);
   const store = { get: async (k) => mem.get(k), put: async (k, v) => { mem.set(k, v); } };
@@ -95,7 +124,7 @@ test("guides-hotlaps: every 2027 S1 road series has a complete thread; reruns ne
   const api = async (method, route, body) => {
     calls.push({ method, route, body });
     if (route.endsWith("/threads/active")) return { ok: true, status: 200, data: { threads: [] } };
-    if (route.includes("/threads/archived/public")) return { ok: true, status: 200, data: { threads: [{ id: "t_old", parent_id: GUIDES_FORUM_ID, name: "GT Sprint · Guía base y hotlap semanal" }] } };
+    if (route.includes("/threads/archived/public")) return { ok: true, status: 200, data: { threads: [{ id: "t_old", parent_id: GUIDES_FORUM_ID, name: "GT Sprint · Guía y hotlap" }] } };
     if (method === "PATCH") return { ok: true, status: 200, data: { available_tags: body.available_tags.map((x, i) => ({ id: x.id || "new" + i, name: x.name })) } };
     if (method === "GET") return { ok: true, status: 200, data: { type: 15, available_tags: [{ id: "a", name: "Open" }, { id: "b", name: "IMSA" }, { id: "c", name: "Hotlap" }] } };
     return { ok: true, status: 201, data: { id: "t" + (++n) } };
