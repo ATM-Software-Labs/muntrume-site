@@ -105,10 +105,11 @@
   window.addEventListener('hashchange', function () { setTimeout(queueSweep, 60); });
   window.addEventListener('load', queueSweep);
 
-  /* 3. Interactive Mouse Spotlight for Bento & Showcase Cards (Desktop fine pointer only) */
+  /* 3. Interactive Mouse Spotlight for Bento & Showcase Cards (Desktop fine pointer only).
+     Lote scrolltide: extendido a tarjetas de /app, /discord, /paddock/actividad, /bot y BoP. */
   if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     document.addEventListener('pointermove', function (ev) {
-      var card = ev.target && ev.target.closest ? ev.target.closest('.g-bento-card, .mmt-week-card, .d-card') : null;
+      var card = ev.target && ev.target.closest ? ev.target.closest('.g-bento-card, .mmt-week-card, .d-card, .app-card, .dc-card, .pad-xcard, .pad-mission, .pad-feat, .mb-card, .bop-cat-card') : null;
       if (!card) return;
       var r = card.getBoundingClientRect();
       card.style.setProperty('--mx', (ev.clientX - r.left) + 'px');

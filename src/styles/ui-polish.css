@@ -131,3 +131,42 @@ html.r-motion [data-g-reveal].is-in { transform: none; }
 @media (prefers-reduced-motion: reduce) {
   .r-btn:active, .mb-btn:active, .app-btn:active { transform: none; }
 }
+
+/* Lote scrolltide: brillo suave que sigue al puntero en más tarjetas, curvas ease-out
+   coherentes y estados de pulsación limpios. Solo CSS, sin librerías. Respeta reduced-motion. */
+:root {
+  /* ease-out expresivo (similar a un spring amortiguado, sin rebote) */
+  --ui-ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ui-spot: rgba(0, 230, 153, .08);
+}
+html.light, html[data-theme="light"] { --ui-spot: rgba(0, 150, 100, .09); }
+
+.app-card, .dc-card, .pad-xcard, .pad-mission, .pad-feat, .mb-card, .bop-cat-card { position: relative; }
+
+@media (hover: hover) and (pointer: fine) {
+  .app-card::before, .dc-card::before, .pad-xcard::before, .pad-mission::before,
+  .pad-feat::before, .mb-card::before, .bop-cat-card::before {
+    content: "";
+    position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1;
+    background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), var(--ui-spot), transparent 55%);
+    opacity: 0;
+    transition: opacity 320ms var(--ui-ease-out);
+  }
+  .app-card:hover::before, .dc-card:hover::before, .pad-xcard:hover::before, .pad-mission:hover::before,
+  .pad-feat:hover::before, .mb-card:hover::before, .bop-cat-card:hover::before { opacity: 1; }
+
+  .dc-card, .pad-xcard, .mb-card, .bop-cat-card {
+    transition: transform var(--ui-dur) var(--ui-ease-out), border-color var(--ui-dur) var(--ui-ease-soft), background-color var(--ui-dur) var(--ui-ease-soft);
+  }
+  .dc-card:hover, .pad-xcard:hover, .mb-card:hover { transform: translateY(-2px); }
+}
+
+/* Pulsación: respuesta corta al bajar y vuelta suave al soltar */
+.r-btn, .mb-btn, .app-btn, .pad-gallery__ctrl { transition-timing-function: var(--ui-ease-out); }
+:where(a, button).dc-card:active, .pad-xcard:active, .pad-mission:active { transform: scale(.992); transition-duration: var(--ui-dur-fast); }
+
+@media (prefers-reduced-motion: reduce) {
+  .app-card::before, .dc-card::before, .pad-xcard::before, .pad-mission::before,
+  .pad-feat::before, .mb-card::before, .bop-cat-card::before { display: none; }
+  .dc-card:hover, .pad-xcard:hover, .mb-card:hover, .dc-card:active, .pad-xcard:active, .pad-mission:active { transform: none; }
+}

@@ -1301,3 +1301,19 @@ button, .btn, [role="tab"], .tab, .nav-item, .card, input, select {
 @media (prefers-reduced-motion: reduce) {
   .mmt-guide-card { animation: none; }
 }
+
+/* Lote scrolltide: micro-interacciones sobrias en MMT Sync. Curva ease-out expresiva,
+   realce suave del borde en tarjetas y respuesta corta al pulsar. Sin librerías. */
+:root { --mmt-ease-out: cubic-bezier(.16, 1, .3, 1); }
+.mmt-bento-tile, .mmt-hero-bento, .card {
+  transition-timing-function: var(--mmt-ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .mmt-bento-tile:hover, .card:hover {
+    border-color: rgba(16, 185, 129, 0.32);
+  }
+}
+:where(button, [role="tab"], .tab):active { transition-duration: var(--mmt-dur-fast, 140ms); }
+@media (prefers-reduced-motion: reduce) {
+  .mmt-bento-tile:hover, .card:hover { transform: none; }
+}
