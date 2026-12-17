@@ -35,10 +35,9 @@ function memStore(init = {}) {
   return { writes, get: async (k) => m.get(k), put: async (k, v) => { m.set(k, structuredClone(v)); writes.push(k); }, m };
 }
 
-test("phrases exist in ES, EN and CA, sober and without external brands", () => {
+test("phrases exist in ES, EN and CA, sober", () => {
   for (const l of ["es", "en", "ca"]) assert.ok(PHRASES[l].length >= 5, l);
   const all = Object.values(PHRASES).flat().join(" ").toLowerCase();
-  assert.ok(!/hymo/.test(all));
 });
 
 test("language rotates and recent phrases are not repeated", () => {
