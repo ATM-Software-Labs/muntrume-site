@@ -25,6 +25,10 @@ import { initWelcomeGuide } from "./welcome-guide";
 import { initLegalTerms } from "./legal-terms";
 // Capa visual "telemetría pro" (solo ventana principal; nunca en el HUD ?overlay=1).
 if (!isHudOverlayWindow()) void import("./telemetry-pro.css");
+// EM-40: Auto-colocar inteligente + Modo OBS + Zonas seguras (solo estudio; nunca en ?overlay=1).
+if (!isHudOverlayWindow()) {
+  void import("./overlay-smart-layout-ui").then((m) => m.initOverlaySmartLayoutStudio()).catch(() => {});
+}
 
 type ExtraModule = typeof import("./extra");
 let extraMod: ExtraModule | null = null;
