@@ -30,6 +30,14 @@ await build({
 const { GatewayBot } = await import(pathToFileURL(outFile).href);
 
 const GEN = "1188239583478022167";
+
+// The daytime window (10:00–22:00 Madrid) keeps the bot online; these legacy cases describe the night behaviour,
+// so pin the window to an hour that is never "now".
+function nightWindowEnv() {
+  const h = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", hour: "2-digit", hour12: false }).format(new Date())) % 24;
+  const s = (h + 2) % 24;
+  return { BOT_ACTIVE_WINDOW: { startHour: s, endHour: (s + 1) % 24 } };
+}
 function makeDO(env = {}) {
   const st = new Map(); const writes = []; let alarm = null;
   const storage = {
@@ -56,7 +64,7 @@ test("idle helpers", () => {
 });
 
 test("DO starts asleep: ensure() does not connect and no alarm is set", async () => {
-  const d = makeDO();
+  const d = makeDO(nightWindowEnv());
   const r = await d.bot.ensure();
   assert.equal(r.sleeping, true);
   assert.equal(d.bot.ws, null);
@@ -67,6 +75,7 @@ test("DO starts asleep: ensure() does not connect and no alarm is set", async ()
 
 test("alarm while asleep runs scheduled tasks and never reconnects the Gateway", async () => {
   const d = makeDO(); d.setAlarm(Date.now() + 1000);
+  d.bot.env = { ...d.bot.env, ...nightWindowEnv() };
   d.bot.connect = async () => { throw new Error("must not connect"); };
   await d.bot.alarm();
   assert.equal(d.bot.ws, null);
@@ -74,7 +83,8 @@ test("alarm while asleep runs scheduled tasks and never reconnects the Gateway",
 });
 
 test("idle timeout: closes outbound socket, replaces heartbeat alarm by a one-shot task alarm", async () => {
-  const d = makeDO();
+  const d = makeDO(nightWindowEnv());
+  d.bot.manualWake = true; // woken by hand at night: idle timeout still applies
   d.bot.awake = true; d.bot.ws = fakeWs(); d.bot.ready = true; d.bot.acked = true;
   d.bot.lastActivityMs = Date.now() - 16 * 60000;
   d.setAlarm(Date.now() + 40000);

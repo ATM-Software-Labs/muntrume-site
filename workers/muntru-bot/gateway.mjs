@@ -76,7 +76,8 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "60";
+export const CODE_REV = "61";
+import { maybeSendRacesMotivation } from "./races-motivation.mjs";
 
 export class GatewayBot extends DurableObject {
   constructor(ctx, env) {
@@ -110,8 +111,10 @@ export class GatewayBot extends DurableObject {
     this.lastIdleTick = 0; this.lastCloseCode = null; this.lastError = null;
     // Idle sleep: a fresh instance (deploy, eviction, restart) starts ASLEEP: no socket, no alarm, until staff wakes it.
     this.awake = false; this.lastActivityMs = 0; this.sleepReason = "boot"; this.sourcesCache = null;
+    this.manualSleep = false; this.manualWake = false;
   }
   async status() {
+    await this.syncPresence("status"); // daytime window: come online even if the Worker skipped configure() after an eviction
     const s = (await this.store.get(["session", "lastReady", "lastAck"])) || new Map();
     const idle = await this.getIdleWatcher();
     const eng = await this.getEngagement();
@@ -146,6 +149,30 @@ export class GatewayBot extends DurableObject {
     };
   }
   /** Called by the Worker with its current vars: deploys reach this long-lived object this way (a plain deploy does not restart it). */
+  /** Daytime window 10:00–22:00 Madrid (config BOT_ACTIVE_WINDOW). */
+  async windowNow() {
+    const env = await this.mergedEnv();
+    return getActiveWindowStatus({ now: new Date(), env });
+  }
+  windowEdgeMs(win, nowMs = Date.now()) {
+    if (!win.isActive) return nowMs + win.msUntilNextActive; // next 10:00
+    const minsLeft = (win.endHour - win.localHour) * 60 - win.localMinute;
+    return nowMs + Math.max(1, minsLeft) * 60_000; // next 22:00
+  }
+  /** Inside the daytime window the bot is online without manual wake, unless staff put it to sleep (/autosort sleep|off). */
+  async syncPresence(reason = "sync") {
+    if (this.env.GATEWAY_ENABLED === "0") return;
+    const win = await this.windowNow();
+    if (win.isActive && !this.awake && !this.manualSleep) {
+      this.awake = true; this.sleepReason = null; this.lastActivityMs = Date.now();
+      log({ msg: "gateway_window_online", reason, localTime: win.localTime });
+      await this.ensure();
+      if (!(await this.ctx.storage.getAlarm())) await this.ctx.storage.setAlarm(Date.now() + this.interval);
+    } else if (!win.isActive && this.awake && !this.manualWake) {
+      await this.goToSleep("outside_window");
+    }
+  }
+
   async configure(conf) {
     if (!this.awake) { const pend = await this.ctx.storage.getAlarm(); if (!pend || pend < Date.now() - 60_000) await this.scheduleTasks({ catchUp: true }); } // one-shot alarm for the next task; status checks never pull an existing alarm earlier
     if (conf?.codeRev && conf.codeRev !== CODE_REV) {
@@ -155,9 +182,10 @@ export class GatewayBot extends DurableObject {
       return { ok: false, restarting: true };
     }
     const stored = await this.ctx.storage.get("conf");
-    if (stored && stored.rev === String(conf?.rev || "")) { this.conf = stored; return { ok: true, changed: false }; }
+    if (stored && stored.rev === String(conf?.rev || "")) { this.conf = stored; await this.syncPresence("configure"); return { ok: true, changed: false }; }
     const next = { rev: String(conf?.rev || ""), vars: conf?.vars || {} };
     await this.ctx.storage.put("conf", next); await this.ctx.storage.delete("autosort"); // a new config revision resets the runtime /autosort override
+    await this.syncPresence("configure");
     this.conf = next; this.sorter = null; this.idleWatcher = null; this.engagement = null; this.digest = null; this.aiLoop = null; this.promoCampaign = null;
     return { ok: true, changed: true };
   }
@@ -1129,11 +1157,15 @@ export class GatewayBot extends DurableObject {
       weeklyBriefingDay: marks.weeklyBriefingDay || null,
       setupsUpdatesDay: marks.setupsUpdatesDay || null,
       nextReminderMs,
+      racesMotivationDay: marks.racesMotivationDay || null,
     };
   }
   async planNow() {
     const env = await this.mergedEnv();
-    return planTasks(Date.now(), await this.taskState(), env);
+    const state = await this.taskState();
+    const win = getActiveWindowStatus({ now: new Date(), env });
+    state.windowEdgeMs = this.windowEdgeMs(win);
+    return planTasks(Date.now(), state, env);
   }
   /** Sets ONE alarm at the next task time (or a few seconds ahead if something is overdue). Never a short polling loop. */
   async scheduleTasks({ catchUp = false } = {}) {
@@ -1180,6 +1212,11 @@ export class GatewayBot extends DurableObject {
     await run("bopLaps", async () => { const r = await this.syncBopLaps({ dryRun: false }); marks.bopLastMs = now; return r; });
     await run("weeklyBriefing", async () => { const r = await this.sendWeeklyBriefing({ dryRun: false }); marks.weeklyBriefingDay = today; return r; });
     await run("setupsUpdates", async () => { const r = await this.checkSetupsUpdates({ dryRun: false }); marks.setupsUpdatesDay = today; return r; });
+    await run("racesMotivation", async () => {
+      const r = await maybeSendRacesMotivation({ env: { ...this.env, ...env }, api: (m, rr, b) => this.api(m, rr, b), store: { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) }, log });
+      marks.racesMotivationDay = today;
+      return r;
+    });
     await run("reminders", async () => { const a = await this.getAssistant(); return { sent: await a.runDueReminders((m, r, b) => this.api(m, r, b)) }; });
     await this.ctx.storage.put("sched_marks_v1", marks);
     const summary = { at: new Date(now).toISOString(), ran: Object.keys(results), results, wsOpened: false };
@@ -1190,6 +1227,7 @@ export class GatewayBot extends DurableObject {
 
   /** On-demand wake: opens a temporary Gateway session that sleeps again after IDLE minutes without activity in #general. */
   async wakeTemporary(reason = "manual") {
+    this.manualSleep = false; this.manualWake = true;
     this.awake = true; this.sleepReason = null; this.lastActivityMs = Date.now();
     log({ msg: "gateway_wake", reason });
     if (this.env.GATEWAY_ENABLED !== "0") await this.ensure();
@@ -1199,6 +1237,8 @@ export class GatewayBot extends DurableObject {
   }
   /** Close the outbound socket and delete the alarm: the DO can then hibernate. No storage writes. */
   async goToSleep(reason = "idle") {
+    if (reason === "autosort_sleep" || reason === "autosort_off") this.manualSleep = true;
+    this.manualWake = false;
     this.awake = false; this.sleepReason = reason;
     const ws = this.ws; this.ws = null; this.ready = false;
     try { ws && ws.close(1000); } catch {}
@@ -1675,10 +1715,15 @@ export class GatewayBot extends DurableObject {
       try { this.ws && this.ws.close(1000); } catch {}
       this.ws = null; this.ready = false;
       await this.runScheduledTasks().catch((e) => log({ msg: "scheduled_tasks_err", error: String(e && e.message).slice(0, 120) }));
-      await this.scheduleTasks();
+      await this.syncPresence("alarm");
+      if (!this.awake) await this.scheduleTasks();
       return;
     }
-    if (shouldSleep({ awake: this.awake, lastActivityMs: this.lastActivityMs, nowMs, idle: idleMs(this.env) })) { await this.goToSleep("idle"); return; }
+    {
+      const winNow = await this.windowNow();
+      if (!winNow.isActive && !this.manualWake) { await this.goToSleep("outside_window"); return; }
+      if (!winNow.isActive && this.manualWake && shouldSleep({ awake: this.awake, lastActivityMs: this.lastActivityMs, nowMs, idle: idleMs(this.env) })) { this.manualWake = false; await this.goToSleep("idle"); return; }
+    }
     const win = await this.getActiveWindow();
     this.campaignWindowActive = true;
     if (false) {

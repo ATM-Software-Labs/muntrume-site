@@ -37,6 +37,8 @@ export const TASK_DEFS = {
   weeklyBriefing: { label: "Briefing semanal (revisión diaria 09:00)", hour: 9 },
   setupsUpdates: { label: "Novedades de setups (revisión diaria 09:00)", hour: 9 },
   reminders: { label: "Recordatorios" },
+  racesMotivation: { label: "Mensaje motivador en #races (19:00)", hour: 19 },
+  gatewayWindow: { label: "Conexión del Gateway (ventana 10:00–22:00)" },
 };
 
 /**
@@ -69,6 +71,12 @@ export function planTasks(nowMs, state = {}, env = {}) {
     if (nowMs >= at && state[name + "Day"] !== today) { due.push(name); sched.push({ name, at: nowMs }); }
     else sched.push({ name, at: nextMadridHour(nowMs, 9) });
   }
+  if (env.RACES_MOTIVATION_ENABLED !== "0") {
+    const at = madridHourToday(nowMs, 19);
+    if (nowMs >= at && state.racesMotivationDay !== madridDateKey(nowMs)) { due.push("racesMotivation"); sched.push({ name: "racesMotivation", at: nowMs }); }
+    else sched.push({ name: "racesMotivation", at: nextMadridHour(nowMs, 19) });
+  }
+  if (state.windowEdgeMs) sched.push({ name: "gatewayWindow", at: state.windowEdgeMs });
   if (state.nextReminderMs) {
     if (nowMs >= state.nextReminderMs) due.push("reminders");
     sched.push({ name: "reminders", at: Math.max(state.nextReminderMs, nowMs) });

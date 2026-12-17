@@ -37,11 +37,11 @@ test("madrid hour helpers (winter, UTC+1)", () => {
   assert.equal(madridDateKey(NOW), "2026-12-17");
 });
 
-test("plan: overdue tasks are due, next alarm is the next real task (21:00 Madrid)", () => {
+test("plan: overdue tasks are due, next alarm is the next real task (19:00 Madrid)", () => {
   const p = planTasks(NOW, { newsletterDoneDay: null, radarLast: 0, healthLast: 0, bopLast: 0 }, { DAILY_DIGEST_ENABLED: "1" });
   assert.deepEqual(p.due.sort(), ["bopLaps", "newsletter", "radar", "serverHealth", "setupsUpdates", "weeklyBriefing"].sort());
-  assert.equal(p.next.name, "ownerDigest");
-  assert.equal(new Date(p.next.at).toISOString(), "2026-12-17T20:00:00.000Z");
+  assert.equal(p.next.name, "racesMotivation"); // 19:00 Madrid, before the 21:00 owner digest
+  assert.equal(new Date(p.next.at).toISOString(), "2026-12-17T18:00:00.000Z");
 });
 
 test("plan: nothing due -> next is the earliest future task; done tasks are not due again (no duplicates)", () => {
@@ -51,6 +51,14 @@ test("plan: nothing due -> next is the earliest future task; done tasks are not 
   assert.equal(p.next.at, NOW - 3600_000 + 6 * 3600_000);
 });
 
+
+// The daytime window (10:00–22:00 Madrid) keeps the bot online; these legacy cases describe the night behaviour,
+// so pin the window to an hour that is never "now".
+function nightWindowEnv() {
+  const h = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", hour: "2-digit", hour12: false }).format(new Date())) % 24;
+  const s = (h + 2) % 24;
+  return { BOT_ACTIVE_WINDOW: { startHour: s, endHour: (s + 1) % 24 } };
+}
 function makeDO(seed = {}) {
   const st = new Map(Object.entries(seed)); let alarm = null; const writes = [];
   const storage = {
@@ -65,6 +73,7 @@ function makeDO(seed = {}) {
 
 test("asleep DO: alarm runs due tasks over REST without opening the WebSocket, then sets ONE future alarm", async () => {
   const d = makeDO();
+  d.bot.env = { ...d.bot.env, ...nightWindowEnv() };
   const calls = [];
   d.bot.runRadar = async () => { calls.push("radar"); d.st.set("radar_last_run_ms", Date.now()); return { ok: true }; };
   d.bot.runServerHealth = async () => { calls.push("health"); d.st.set("server_health_last_run_ms", Date.now()); return { ok: true }; };
@@ -86,6 +95,7 @@ test("asleep DO: alarm runs due tasks over REST without opening the WebSocket, t
 
 test("configure while asleep schedules the catch-up alarm instead of deleting it; status reports tasks", async () => {
   const d = makeDO();
+  d.bot.env = { ...d.bot.env, ...nightWindowEnv() };
   await d.bot.configure({ codeRev: "58", rev: "x", vars: {} });
   assert.ok(d.alarm() !== null);
   assert.ok(d.alarm() <= Date.now() + 10_000, "overdue tasks are caught up shortly after deploy");
