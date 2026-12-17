@@ -59,7 +59,9 @@ export function pickPhrase(state = {}, rand = Math.random) {
   const lastLang = state.lastLang;
   const order = LANGS.filter((l) => l !== lastLang);
   const lang = order[Math.floor(rand() * order.length)] || LANGS[0];
-  const pool = PHRASES[lang].map((_, i) => lang + ":" + i).filter((k) => !recent.includes(k));
+  const usedIdx = new Set(recent.map((k) => String(k).split(":")[1])); // same phrase in another language counts as used
+  const strict = PHRASES[lang].map((_, i) => lang + ":" + i).filter((k) => !recent.includes(k) && !usedIdx.has(k.split(":")[1]));
+  const pool = strict.length ? strict : PHRASES[lang].map((_, i) => lang + ":" + i).filter((k) => !recent.includes(k));
   const fallback = PHRASES[lang].map((_, i) => lang + ":" + i);
   const list = pool.length ? pool : fallback;
   const key = list[Math.floor(rand() * list.length)];
@@ -74,7 +76,9 @@ export function pickPhrase(state = {}, rand = Math.random) {
 export function pickSessionPhrases(lang, n, recent = [], rand = Math.random) {
   const l = PHRASES[lang] ? lang : "es";
   const all = PHRASES[l].map((_, i) => l + ":" + i);
-  const fresh = all.filter((k) => !recent.includes(k));
+  const usedIdx = new Set(recent.map((k) => String(k).split(":")[1]));
+  const strict = all.filter((k) => !recent.includes(k) && !usedIdx.has(k.split(":")[1]));
+  const fresh = strict.length >= n ? strict : all.filter((k) => !recent.includes(k));
   const pool = (fresh.length >= n ? fresh : [...fresh, ...all.filter((k) => !fresh.includes(k))]).slice();
   const out = [];
   while (out.length < n && pool.length) {

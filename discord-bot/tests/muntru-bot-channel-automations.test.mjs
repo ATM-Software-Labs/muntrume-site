@@ -185,3 +185,11 @@ test("explicit immediate run skips only the channel gap; the motivator can follo
   const m3 = await maybeSendRacesMotivation({ api: okApi(), store: s2, now: () => THU + 1000, channelBusy: busy, explicit: true });
   assert.equal(m3.reason, "cooldown", "cooldown / daily cap still apply to explicit runs");
 });
+
+test("the #races motivator never repeats a session phrase translated into another language", async () => {
+  const { pickPhrase } = await import("../../workers/muntru-bot/races-motivation.mjs");
+  for (let i = 0; i < 20; i++) {
+    const p = pickPhrase({ recent: ["es:6", "es:3"], lastLang: "es" }, Math.random);
+    assert.ok(!["6", "3"].includes(p.key.split(":")[1]));
+  }
+});
