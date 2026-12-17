@@ -1514,16 +1514,17 @@ export function resolveTeamLayoutForCar(
     hood_main: {
       u: clamp01(hood.x + hood.w * 0.5),
       v: clamp01(hood.y + hood.h * 0.5),
-      width: Number(Math.min(0.17, Math.max(0.08, Math.min(hood.w, hood.h) * 0.46)).toFixed(3)),
-      height: Number(Math.min(0.17, Math.max(0.08, Math.min(hood.w, hood.h) * 0.46)).toFixed(3)),
+      width: Number(Math.min(0.12, Math.max(0.05, Math.min(hood.w, hood.h) * 0.38)).toFixed(3)),
+      height: Number(Math.min(0.12, Math.max(0.05, Math.min(hood.w, hood.h) * 0.38)).toFixed(3)),
       rotation: topRot,
       zoneHint: "hood",
     },
     doors_side: {
       u: clamp01(left.x + left.w * 0.56),
       v: clamp01(left.y + left.h * 0.52),
-      width: Number(Math.min(0.22, Math.max(0.11, left.w * 0.38)).toFixed(3)),
-      height: Number(Math.min(0.09, Math.max(0.05, left.h * 0.52)).toFixed(3)),
+      // Ancho reducido para mantener proporción con el capó reducido; prioriza lateres visibles.
+      width: Number(Math.min(0.18, Math.max(0.10, left.w * 0.35)).toFixed(3)),
+      height: Number(Math.min(0.08, Math.max(0.05, left.h * 0.50)).toFixed(3)),
       rotation: 0,
       zoneHint: "leftSide",
       pair: {
@@ -1536,8 +1537,9 @@ export function resolveTeamLayoutForCar(
     rear_wing: {
       u: clamp01(wing.x + wing.w * 0.5),
       v: clamp01(wing.y + wing.h * 0.5),
-      width: Number(Math.min(0.21, Math.max(0.10, Math.max(wing.w, wing.h) * 0.60)).toFixed(3)),
-      height: Number(Math.min(0.08, Math.max(0.04, Math.min(wing.w, wing.h) * 0.52)).toFixed(3)),
+      // Escala proporcional; ya no 0.60 sobre el máximo para evitar que sobresalga del UV.
+      width: Number(Math.min(0.18, Math.max(0.10, Math.max(wing.w, wing.h) * 0.50)).toFixed(3)),
+      height: Number(Math.min(0.07, Math.max(0.04, Math.min(wing.w, wing.h) * 0.45)).toFixed(3)),
       rotation: wingRot,
       zoneHint: "rearWing",
     },
