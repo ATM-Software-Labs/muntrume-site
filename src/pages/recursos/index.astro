@@ -2,27 +2,30 @@
 import Layout from "../../layouts/Layout.astro";
 import { ROUTES, EXTERNAL } from "../../lib/site-links";
 
-const thumb = (body: string) =>
-  `<svg class="rec-thumb" viewBox="0 0 120 52" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">${body}</svg>`;
-
-const THUMBS = {
-  join: thumb(`<rect x="10" y="10" width="44" height="32" rx="6" stroke="currentColor" stroke-opacity=".35"/><circle cx="24" cy="23" r="5" stroke="#10b981" stroke-width="1.6"/><path d="M16 36c1.5-4 14.5-4 16 0" stroke="#10b981" stroke-width="1.6"/><path d="M66 26h42M98 18l10 8-10 8" stroke="#10b981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`),
-  discord: thumb(`<rect x="12" y="10" width="96" height="32" rx="7" stroke="currentColor" stroke-opacity=".3"/><circle cx="26" cy="26" r="5" stroke="#10b981" stroke-width="1.6"/><path d="M38 20h38M38 28h56M38 35h28" stroke="currentColor" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/><circle cx="96" cy="20" r="3" fill="#10b981"/>`),
-  docs: thumb(`<rect x="16" y="8" width="38" height="36" rx="4" stroke="#10b981" stroke-width="1.6"/><rect x="66" y="8" width="38" height="36" rx="4" stroke="currentColor" stroke-opacity=".35"/><path d="M24 18h22M24 25h18M24 32h14M74 18h22M74 25h16" stroke="currentColor" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/>`),
-  asistente: thumb(`<rect x="14" y="10" width="92" height="32" rx="8" stroke="currentColor" stroke-opacity=".3"/><path d="M26 26h18M52 20l4 6-4 6M66 26h28" stroke="#10b981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`),
-  cal: thumb(`<rect x="14" y="9" width="92" height="34" rx="5" stroke="currentColor" stroke-opacity=".35"/><path d="M14 19h92M34 9v34M56 9v34M78 9v34" stroke="currentColor" stroke-opacity=".22"/><rect x="37" y="23" width="16" height="8" rx="2" fill="#10b981" fill-opacity=".35" stroke="#10b981"/><rect x="59" y="33" width="16" height="6" rx="2" fill="#00e5ff" fill-opacity=".3"/>`),
-  vault: thumb(`<line x1="22" y1="14" x2="22" y2="38" stroke="currentColor" stroke-opacity=".35" stroke-width="1.6"/><circle cx="22" cy="22" r="4" fill="#10b981"/><line x1="48" y1="14" x2="48" y2="38" stroke="currentColor" stroke-opacity=".35" stroke-width="1.6"/><circle cx="48" cy="30" r="4" fill="#00e5ff"/><line x1="74" y1="14" x2="74" y2="38" stroke="currentColor" stroke-opacity=".35" stroke-width="1.6"/><circle cx="74" cy="19" r="4" fill="#10b981"/><rect x="90" y="16" width="18" height="20" rx="3" stroke="currentColor" stroke-opacity=".4"/><path d="M94 26h10" stroke="#10b981" stroke-width="1.6"/>`),
-  bop: thumb(`<path d="M18 38V14M18 38h86" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5"/><rect x="28" y="22" width="12" height="16" rx="2" fill="#10b981" fill-opacity=".7"/><rect x="48" y="16" width="12" height="22" rx="2" fill="#00e5ff" fill-opacity=".7"/><rect x="68" y="25" width="12" height="13" rx="2" fill="#10b981" fill-opacity=".45"/><rect x="88" y="19" width="12" height="19" rx="2" fill="#eab308" fill-opacity=".6"/>`),
-  tracks: thumb(`<path d="M22 36c0-14 14-24 34-24 18 0 22 10 34 10 8 0 12 4 12 10s-8 10-22 10H36c-9 0-14-2-14-6z" stroke="#10b981" stroke-width="1.8"/><circle cx="34" cy="18" r="3" fill="#00e5ff"/>`),
-  endurance: thumb(`<rect x="12" y="14" width="96" height="24" rx="5" stroke="currentColor" stroke-opacity=".3"/><rect x="16" y="19" width="26" height="14" rx="3" fill="#10b981" fill-opacity=".5"/><rect x="46" y="19" width="28" height="14" rx="3" fill="#00e5ff" fill-opacity=".45"/><rect x="78" y="19" width="26" height="14" rx="3" fill="#eab308" fill-opacity=".45"/>`),
-  telemetry: thumb(`<path d="M12 38 L30 38 L42 16 L54 32 L72 18 L92 18 L108 38" stroke="#10b981" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 38 L28 38 L36 22 L46 38 L108 38" stroke="#f43f5e" stroke-width="1.5" stroke-opacity=".8" stroke-linecap="round" stroke-linejoin="round"/>`),
-  overlay: thumb(`<rect x="12" y="9" width="96" height="34" rx="5" stroke="currentColor" stroke-opacity=".3"/><rect x="18" y="14" width="28" height="12" rx="2" stroke="#10b981" stroke-width="1.4"/><rect x="76" y="14" width="26" height="10" rx="2" stroke="#00e5ff" stroke-width="1.4"/><rect x="42" y="30" width="36" height="8" rx="2" fill="#10b981" fill-opacity=".28"/>`),
-  team: thumb(`<circle cx="36" cy="21" r="6" stroke="#10b981" stroke-width="1.6"/><path d="M24 38c1.5-6 22.5-6 24 0" stroke="#10b981" stroke-width="1.6"/><circle cx="62" cy="19" r="6" stroke="#00e5ff" stroke-width="1.6"/><path d="M50 38c1.5-6 22.5-6 24 0" stroke="#00e5ff" stroke-width="1.6"/><circle cx="86" cy="22" r="5" stroke="currentColor" stroke-opacity=".45" stroke-width="1.5"/>`),
-  skins: thumb(`<path d="M20 34l8-14h48l16 14H20z" stroke="#10b981" stroke-width="1.7" stroke-linejoin="round"/><circle cx="36" cy="36" r="5" fill="#090d12" stroke="currentColor" stroke-opacity=".6"/><circle cx="80" cy="36" r="5" fill="#090d12" stroke="currentColor" stroke-opacity=".6"/><path d="M36 20l18 14M54 20l18 14" stroke="#00e5ff" stroke-width="1.4"/>`),
-  brand: thumb(`<path d="M60 8l20 7v14c0 10-8 16-20 19-12-3-20-9-20-19V15l20-7z" stroke="#10b981" stroke-width="1.8"/><path d="M51 25h18M60 17v18" stroke="#eab308" stroke-width="1.6" stroke-linecap="round"/>`),
-  app: thumb(`<rect x="16" y="9" width="56" height="32" rx="4" stroke="#10b981" stroke-width="1.6"/><path d="M32 45h24" stroke="currentColor" stroke-opacity=".45" stroke-width="1.6" stroke-linecap="round"/><rect x="82" y="14" width="22" height="30" rx="4" stroke="#00e5ff" stroke-width="1.6"/><circle cx="93" cy="39" r="1.5" fill="#00e5ff"/>`),
-  api: thumb(`<path d="M38 15L24 26l14 11M82 15l14 11-14 11M66 13L54 39" stroke="#10b981" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>`),
-  legal: thumb(`<path d="M60 9l18 6v12c0 9-7 14-18 17-11-3-18-8-18-17V15l18-6z" stroke="currentColor" stroke-opacity=".45" stroke-width="1.6"/><path d="M52 26l5 5 11-11" stroke="#10b981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`),
+// Iconos minimalistas: SVG monocromo de trazo fino (1.5), sin ilustraciones multicolor.
+const ICONS = {
+  join: `<svg class="rec-thumb" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 3 18.5V20"/><circle cx="9" cy="7.5" r="3.5"/><path d="M19 8v6M16 11h6"/></svg>`,
+  discord: `<svg class="rec-thumb" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4L7 20M17 4l-2 16M4 9h16M3 15h16"/></svg>`,
+  docs: `<svg class="rec-thumb" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 6.5C10.5 5 8.5 4.5 4 4.5v14c4.5 0 6.5.5 8 2 1.5-1.5 3.5-2 8-2v-14c-4.5 0-6.5.5-8 2z"/><path d="M12 6.5v14"/></svg>`,
+  asistente: `<svg class="rec-thumb" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M7 9.5l3 2.5-3 2.5M12.5 14.5h4.5"/></svg>`,
+  cal: `<svg class="rec-thumb" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>`,
+  vault: `<svg class="rec-thumb" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7.5A1.5 1.5 0 0 1 5.5 6H9l2 2h7.5A1.5 1.5 0 0 1 20 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5v-10z"/><path d="M4 11h16"/></svg>`,
+  setups: `<svg class="rec-thumb" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 4.5h9l5 5V19a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19V6a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M14 4.5v5h5"/><path d="M8.5 14h7M8.5 17h4.5"/></svg>`,
+  builder: `<svg class="rec-thumb" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h7M15 17h5"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="13" cy="17" r="2"/></svg>`,
+  bop: `<svg class="rec-thumb" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16M8 20h8M5 7h14"/><path d="M5 7l-2.5 6a2.5 2.5 0 0 0 5 0L5 7zM19 7l-2.5 6a2.5 2.5 0 0 0 5 0L19 7z"/></svg>`,
+  tracks: `<svg class="rec-thumb" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 19c0-4 3-5 6-5h2c3 0 6-1 6-5s-3-5-6-5"/><circle cx="5" cy="19" r="1.6"/><circle cx="13" cy="4" r="1.6"/></svg>`,
+  endurance: `<svg class="rec-thumb" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 1.5M9.5 3h5"/></svg>`,
+  special: `<svg class="rec-thumb" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 21V4"/><path d="M6 4.5h11.5l-2 3.75 2 3.75H6"/></svg>`,
+  telemetry: `<svg class="rec-thumb" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12.5h4l2.5-6 4 11 2.5-5H21"/></svg>`,
+  overlay: `<svg class="rec-thumb" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 17v3.5"/><path d="M6.5 8h4M6.5 13.5h7"/></svg>`,
+  team: `<svg class="rec-thumb" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5v-1a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v1"/><path d="M16 5a3.2 3.2 0 0 1 0 6M18 14.6a4 4 0 0 1 3 3.9v1"/></svg>`,
+  paddock: `<svg class="rec-thumb" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 20V9l8-5 8 5v11"/><path d="M3 20h18M9.5 20v-6h5v6"/></svg>`,
+  skins: `<svg class="rec-thumb" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-.8.7-1.4 1.6-1.4H16a4.5 4.5 0 0 0 4.5-4.5c0-3.8-3.8-6.8-8.5-6.8z"/><circle cx="7.5" cy="11" r=".9"/><circle cx="10" cy="7.5" r=".9"/><circle cx="14.5" cy="7.5" r=".9"/></svg>`,
+  brand: `<svg class="rec-thumb" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5l7 2.6v5.2c0 4.3-2.9 7.3-7 8.7-4.1-1.4-7-4.4-7-8.7V6.1l7-2.6z"/></svg>`,
+  wall: `<svg class="rec-thumb" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M20.5 15.5l-4.5-4.5-8 8"/></svg>`,
+  app: `<svg class="rec-thumb" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="12.5" height="9.5" rx="1.5"/><path d="M6.5 18h5.5M9.25 14.5V18"/><rect x="17" y="8" width="4.5" height="10" rx="1.2"/></svg>`,
+  api: `<svg class="rec-thumb" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8.5 7L4 12l4.5 5M15.5 7L20 12l-4.5 5M13.5 5l-3 14"/></svg>`,
+  legal: `<svg class="rec-thumb" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5l7 2.6v5.2c0 4.3-2.9 7.3-7 8.7-4.1-1.4-7-4.4-7-8.7V6.1l7-2.6z"/><path d="M9 12l2 2 4-4"/></svg>`,
 };
 
 const journeys = [
@@ -36,12 +39,12 @@ const journeys = [
     descKey: "rec.v.start.d",
     desc: "Únete a Muntrume, entra en Discord y domina los fundamentos técnicos.",
     cards: [
-      { href: ROUTES.join, thumb: THUMBS.join, labelKey: "rec.l.join.t", label: "Únete al equipo", descKey: "rec.l.join.d", desc: "Alta de nuevos pilotos y consulta directa" },
-      { href: ROUTES.discord, thumb: THUMBS.discord, labelKey: "rec.l.discord.t", label: "Canales de Discord", descKey: "rec.l.discord.d", desc: "Guías, normativa y checklists de los 15 canales" },
-      { href: ROUTES.docs, thumb: THUMBS.docs, labelKey: "rec.l.docs.t", label: "Megaguía del Piloto (ES)", descKey: "rec.l.docs.d", desc: "Guía completa paso a paso desde cero hasta resistencia" },
-      { href: "/docs/en/", thumb: THUMBS.docs, labelKey: "rec.l.docsEn.t", label: "Driver Mega-Guide (EN)", descKey: "rec.l.docsEn.d", desc: "Complete English guide from rookie to endurance" },
-      { href: ROUTES.asistente, thumb: THUMBS.asistente, labelKey: "rec.l.asistente.t", label: "Asistente de carrera", descKey: "rec.l.asistente.d", desc: "Calculadora rápida de combustible, agenda y series" },
-      { href: ROUTES.aiDocs, thumb: THUMBS.docs, labelKey: "rec.l.aidocs.t", label: "Documentación Muntrume AI", descKey: "rec.l.aidocs.d", desc: "Modelos, artefactos y seguridad del asistente" },
+      { href: ROUTES.join, thumb: ICONS.join, labelKey: "rec.l.join.t", label: "Únete al equipo", descKey: "rec.l.join.d", desc: "Alta de nuevos pilotos y consulta directa" },
+      { href: ROUTES.discord, thumb: ICONS.discord, labelKey: "rec.l.discord.t", label: "Canales de Discord", descKey: "rec.l.discord.d", desc: "Guías, normativa y checklists de los 15 canales" },
+      { href: ROUTES.docs, thumb: ICONS.docs, labelKey: "rec.l.docs.t", label: "Megaguía del Piloto (ES)", descKey: "rec.l.docs.d", desc: "Guía completa paso a paso desde cero hasta resistencia" },
+      { href: "/docs/en/", thumb: ICONS.docs, labelKey: "rec.l.docsEn.t", label: "Driver Mega-Guide (EN)", descKey: "rec.l.docsEn.d", desc: "Complete English guide from rookie to endurance" },
+      { href: ROUTES.asistente, thumb: ICONS.asistente, labelKey: "rec.l.asistente.t", label: "Asistente de carrera", descKey: "rec.l.asistente.d", desc: "Calculadora rápida de combustible, agenda y series" },
+      { href: ROUTES.aiDocs, thumb: ICONS.docs, labelKey: "rec.l.aidocs.t", label: "Documentación Muntrume AI", descKey: "rec.l.aidocs.d", desc: "Modelos, artefactos y seguridad del asistente" },
     ],
   },
   {
@@ -54,12 +57,12 @@ const journeys = [
     descKey: "rec.v.prep.d",
     desc: "Planifica la semana de 2027 S1, revisa BoP y elige tu setup.",
     cards: [
-      { href: ROUTES.calendar, thumb: THUMBS.cal, labelKey: "rec.l.cal.t", label: "Calendario 2027 S1", descKey: "rec.l.cal.d", desc: "12 semanas activas, hemeroteca y créditos" },
-      { href: ROUTES.garage, thumb: THUMBS.vault, labelKey: "rec.l.garage.t", label: "Setup Vault (.sto)", descKey: "rec.l.garage.d", desc: "Repositorio por categoría, coche y circuito" },
-      { href: ROUTES.setups, thumb: THUMBS.vault, labelKey: "rec.l.setups.t", label: "Setups 2027 S1", descKey: "rec.l.setups.d", desc: "Catálogo filtrable de configuraciones .sto" },
-      { href: ROUTES.setupBuilder, thumb: THUMBS.vault, labelKey: "rec.l.builder.t", label: "Generador Fixed", descKey: "rec.l.builder.d", desc: "Montador restringido a series Fixed confirmadas" },
-      { href: ROUTES.bop, thumb: THUMBS.bop, labelKey: "rec.l.bop.t", label: "BoP & Compras", descKey: "rec.l.bop.d", desc: "Guía de contenido y equilibrio por categoría" },
-      { href: ROUTES.tracks, thumb: THUMBS.tracks, labelKey: "rec.l.tracks.t", label: "Circuitos y Series", descKey: "rec.l.tracks.d", desc: "Trazados oficiales, series y licencias" },
+      { href: ROUTES.calendar, thumb: ICONS.cal, labelKey: "rec.l.cal.t", label: "Calendario 2027 S1", descKey: "rec.l.cal.d", desc: "12 semanas activas, hemeroteca y créditos" },
+      { href: ROUTES.garage, thumb: ICONS.vault, labelKey: "rec.l.garage.t", label: "Setup Vault (.sto)", descKey: "rec.l.garage.d", desc: "Repositorio por categoría, coche y circuito" },
+      { href: ROUTES.setups, thumb: ICONS.setups, labelKey: "rec.l.setups.t", label: "Setups 2027 S1", descKey: "rec.l.setups.d", desc: "Catálogo filtrable de configuraciones .sto" },
+      { href: ROUTES.setupBuilder, thumb: ICONS.builder, labelKey: "rec.l.builder.t", label: "Generador Fixed", descKey: "rec.l.builder.d", desc: "Montador restringido a series Fixed confirmadas" },
+      { href: ROUTES.bop, thumb: ICONS.bop, labelKey: "rec.l.bop.t", label: "BoP & Compras", descKey: "rec.l.bop.d", desc: "Guía de contenido y equilibrio por categoría" },
+      { href: ROUTES.tracks, thumb: ICONS.tracks, labelKey: "rec.l.tracks.t", label: "Circuitos y Series", descKey: "rec.l.tracks.d", desc: "Trazados oficiales, series y licencias" },
     ],
   },
   {
@@ -72,12 +75,12 @@ const journeys = [
     descKey: "rec.v.end.d",
     desc: "Prepara relevos de 6h/12h/24h, analiza telemetría y corre en equipo.",
     cards: [
-      { href: ROUTES.endurance, thumb: THUMBS.endurance, labelKey: "rec.l.end.t", label: "Endurance Planner", descKey: "rec.l.end.d", desc: "Hoja de stints, pilotos y exportación CSV" },
-      { href: ROUTES.calendarSpecialEvents, thumb: THUMBS.cal, labelKey: "rec.l.special.t", label: "Special Events", descKey: "rec.l.special.d", desc: "Pruebas oficiales de resistencia 24h y 12h" },
-      { href: ROUTES.telemetry, thumb: THUMBS.telemetry, labelKey: "rec.l.tel.t", label: "Telemetría & Stints", descKey: "rec.l.tel.d", desc: "Ritmo, consumo y ventanas de parada" },
-      { href: ROUTES.overlay, thumb: THUMBS.overlay, labelKey: "rec.l.overlay.t", label: "Overlays 60 Hz", descKey: "rec.l.overlay.d", desc: "Visor HUD en navegador y presets de carrera" },
-      { href: ROUTES.pilotos, thumb: THUMBS.team, labelKey: "rec.l.pilots.t", label: "Plantilla de Pilotos", descKey: "rec.l.pilots.d", desc: "Perfiles oficiales, licencias e iRating" },
-      { href: ROUTES.paddock, thumb: THUMBS.team, labelKey: "rec.l.paddock.t", label: "Paddock y Prensa", descKey: "rec.l.paddock.d", desc: "Actividad, logros, crónicas y contacto" },
+      { href: ROUTES.endurance, thumb: ICONS.endurance, labelKey: "rec.l.end.t", label: "Endurance Planner", descKey: "rec.l.end.d", desc: "Hoja de stints, pilotos y exportación CSV" },
+      { href: ROUTES.calendarSpecialEvents, thumb: ICONS.special, labelKey: "rec.l.special.t", label: "Special Events", descKey: "rec.l.special.d", desc: "Pruebas oficiales de resistencia 24h y 12h" },
+      { href: ROUTES.telemetry, thumb: ICONS.telemetry, labelKey: "rec.l.tel.t", label: "Telemetría & Stints", descKey: "rec.l.tel.d", desc: "Ritmo, consumo y ventanas de parada" },
+      { href: ROUTES.overlay, thumb: ICONS.overlay, labelKey: "rec.l.overlay.t", label: "Overlays 60 Hz", descKey: "rec.l.overlay.d", desc: "Visor HUD en navegador y presets de carrera" },
+      { href: ROUTES.pilotos, thumb: ICONS.team, labelKey: "rec.l.pilots.t", label: "Plantilla de Pilotos", descKey: "rec.l.pilots.d", desc: "Perfiles oficiales, licencias e iRating" },
+      { href: ROUTES.paddock, thumb: ICONS.paddock, labelKey: "rec.l.paddock.t", label: "Paddock y Prensa", descKey: "rec.l.paddock.d", desc: "Actividad, logros, crónicas y contacto" },
     ],
   },
   {
@@ -90,12 +93,12 @@ const journeys = [
     descKey: "rec.v.custom.d",
     desc: "Diseña liveries 2D/3D, instala MMT Sync/Pocket y consulta la API.",
     cards: [
-      { href: EXTERNAL.skinsStudio, thumb: THUMBS.skins, labelKey: "rec.l.skins.t", label: "Skins Studio (2D/3D)", descKey: "rec.l.skins.d", desc: "Editor local-first para .TGA, .PSD y decals 1:1" },
-      { href: ROUTES.paddockMarca, thumb: THUMBS.brand, labelKey: "rec.l.marca.t", label: "Marca & Brand Kit", descKey: "rec.l.marca.d", desc: "Logos oficiales, banners, GIFs y kit redes ES/EN" },
-      { href: ROUTES.wallpapers, thumb: THUMBS.skins, labelKey: "rec.l.wall.t", label: "Wallpapers por coche", descKey: "rec.l.wall.d", desc: "Catálogo completo en 16:9 y 9:16" },
-      { href: ROUTES.app, thumb: THUMBS.app, labelKey: "rec.l.app.t", label: "MMT Sync & Pocket", descKey: "rec.l.app.d", desc: "App Windows 60 Hz y Companion móvil sin descargas" },
-      { href: ROUTES.api, thumb: THUMBS.api, labelKey: "rec.l.api.t", label: "API y Desarrolladores", descKey: "rec.l.api.d", desc: "Estado del servicio y endpoints JSON estáticos (0 D1)" },
-      { href: ROUTES.legal, thumb: THUMBS.legal, labelKey: "rec.l.legal.t", label: "Cuenta y Marco Legal", descKey: "rec.l.legal.d", desc: "RGPD, LSSI-CE, cookies, términos y soporte" },
+      { href: EXTERNAL.skinsStudio, thumb: ICONS.skins, labelKey: "rec.l.skins.t", label: "Skins Studio (2D/3D)", descKey: "rec.l.skins.d", desc: "Editor local-first para .TGA, .PSD y decals 1:1" },
+      { href: ROUTES.paddockMarca, thumb: ICONS.brand, labelKey: "rec.l.marca.t", label: "Marca & Brand Kit", descKey: "rec.l.marca.d", desc: "Logos oficiales, banners, GIFs y kit redes ES/EN" },
+      { href: ROUTES.wallpapers, thumb: ICONS.wall, labelKey: "rec.l.wall.t", label: "Wallpapers por coche", descKey: "rec.l.wall.d", desc: "Catálogo completo en 16:9 y 9:16" },
+      { href: ROUTES.app, thumb: ICONS.app, labelKey: "rec.l.app.t", label: "MMT Sync & Pocket", descKey: "rec.l.app.d", desc: "App Windows 60 Hz y Companion móvil sin descargas" },
+      { href: ROUTES.api, thumb: ICONS.api, labelKey: "rec.l.api.t", label: "API y Desarrolladores", descKey: "rec.l.api.d", desc: "Estado del servicio y endpoints JSON estáticos (0 D1)" },
+      { href: ROUTES.legal, thumb: ICONS.legal, labelKey: "rec.l.legal.t", label: "Cuenta y Marco Legal", descKey: "rec.l.legal.d", desc: "RGPD, LSSI-CE, cookies, términos y soporte" },
     ],
   },
 ];
@@ -156,7 +159,7 @@ const totalCards = journeys.reduce((sum, j) => sum + j.cards.length, 0);
                   class="rec-card"
                   data-rec-q={`${card.label} ${card.desc} ${card.href}`.toLowerCase()}
                 >
-                  <div class="rec-card__media">
+                  <div class="rec-card__media" aria-hidden="true">
                     <Fragment set:html={card.thumb} />
                   </div>
                   <div class="rec-card__body">
@@ -297,13 +300,15 @@ const totalCards = journeys.reduce((sum, j) => sum + j.cards.length, 0);
     .rec-card[hidden] { display: none !important; }
     .rec-card:hover { border-color: var(--r-accent, #10b981); transform: translateY(-2px); }
     .rec-card__media {
-      height: 62px; border-radius: 10px;
+      width: 34px; height: 34px; border-radius: 9px;
       border: 1px solid var(--r-line);
-      background: var(--r-bg-2, rgba(0, 0, 0, 0.22));
-      display: flex; align-items: center; justify-content: center;
+      background: color-mix(in srgb, var(--r-text) 3%, transparent);
+      display: grid; place-items: center;
       color: var(--r-muted); overflow: hidden;
+      transition: color .18s ease, border-color .18s ease;
     }
-    .rec-thumb { width: 120px; height: 52px; display: block; }
+    .rec-card:hover .rec-card__media { color: var(--r-accent, #10b981); border-color: color-mix(in srgb, var(--r-accent, #10b981) 35%, var(--r-line)); }
+    .rec-thumb { width: 18px; height: 18px; display: block; }
     .rec-card__body { display: grid; gap: 4px; }
     .rec-card__title { margin: 0; font-size: 14px; font-weight: 700; color: var(--r-text); }
     .rec-card:hover .rec-card__title { color: var(--r-accent, #10b981); }
