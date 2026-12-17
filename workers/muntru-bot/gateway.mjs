@@ -33,7 +33,7 @@ import { isGeneralChannel, canReplyToGeneralMention, sanitizeBotText, CHANNEL_RO
 import { syncBopLapsTable, handleBopLapsInteraction, handleBopLapsAutocomplete } from "./bop-laps.mjs";
 import { runFullGeneralMaintenance } from "./general-cleanup-and-archive.mjs";
 import { getActiveWindowStatus } from "./schedule-window.mjs";
-import { idleMs, isActivityMessage, shouldSleep, sleepsInMs } from "./idle-sleep.mjs";
+import { idleMs, isActivityMessage, hasRecentActivity, shouldSleep, sleepsInMs } from "./idle-sleep.mjs";
 import { planTasks, madridHourToday, TASK_DEFS } from "./task-schedule.mjs";
 import {
   pickTeammateReaction,
@@ -159,26 +159,28 @@ export class GatewayBot extends DurableObject {
     };
   }
   /** Called by the Worker with its current vars: deploys reach this long-lived object this way (a plain deploy does not restart it). */
-  /** Daytime window 10:00–22:00 Madrid (config BOT_ACTIVE_WINDOW). */
+  /** Active window 08:00–01:00 Madrid (sleep 01:00–08:00, config BOT_ACTIVE_WINDOW). */
   async windowNow() {
     const env = await this.mergedEnv();
     return getActiveWindowStatus({ now: new Date(), env });
   }
   windowEdgeMs(win, nowMs = Date.now()) {
-    if (!win.isActive) return nowMs + win.msUntilNextActive; // next 10:00
-    const minsLeft = (win.endHour - win.localHour) * 60 - win.localMinute;
-    return nowMs + Math.max(1, minsLeft) * 60_000; // next 22:00
+    if (!win.isActive) return nowMs + win.msUntilNextActive; // next 08:00
+    let minsLeft = (win.endHour - win.localHour) * 60 - win.localMinute;
+    if (minsLeft <= 0) minsLeft += 24 * 60;
+    return nowMs + Math.max(1, minsLeft) * 60_000; // next 01:00
   }
-  /** Inside the daytime window the bot is online without manual wake, unless staff put it to sleep (/autosort sleep|off). */
+  /** Inside 08:00–01:00 the bot is online without manual wake; outside 01:00–08:00 it stays awake while recent activity continues. */
   async syncPresence(reason = "sync") {
     if (this.env.GATEWAY_ENABLED === "0") return;
     const win = await this.windowNow();
+    const nowMs = Date.now();
     if (win.isActive && !this.awake && !this.manualSleep) {
-      this.awake = true; this.sleepReason = null; this.lastActivityMs = Date.now();
+      this.awake = true; this.sleepReason = null; this.lastActivityMs = nowMs;
       log({ msg: "gateway_window_online", reason, localTime: win.localTime });
       await this.ensure();
-      if (!(await this.ctx.storage.getAlarm())) await this.ctx.storage.setAlarm(Date.now() + this.interval);
-    } else if (!win.isActive && this.awake && !this.manualWake) {
+      if (!(await this.ctx.storage.getAlarm())) await this.ctx.storage.setAlarm(nowMs + this.interval);
+    } else if (!win.isActive && this.awake && !this.manualWake && !hasRecentActivity({ lastActivityMs: this.lastActivityMs, nowMs, idle: idleMs(this.env) })) {
       await this.goToSleep("outside_window");
     }
   }
@@ -730,8 +732,8 @@ export class GatewayBot extends DurableObject {
     const env = await this.mergedEnv();
     const prev = (await this.store.get("active_window_config").catch(() => null)) || {};
     const next = {
-      startHour: patch.startHour !== undefined ? Number(patch.startHour) : (prev.startHour ?? Number(env.BOT_ACTIVE_START_HOUR ?? 9)),
-      endHour: patch.endHour !== undefined ? Number(patch.endHour) : (prev.endHour ?? Number(env.BOT_ACTIVE_END_HOUR ?? 23)),
+      startHour: patch.startHour !== undefined ? Number(patch.startHour) : (prev.startHour ?? Number(env.BOT_ACTIVE_START_HOUR ?? 8)),
+      endHour: patch.endHour !== undefined ? Number(patch.endHour) : (prev.endHour ?? Number(env.BOT_ACTIVE_END_HOUR ?? 1)),
       timeZone: String(patch.timeZone || prev.timeZone || env.BOT_ACTIVE_TZ || "Europe/Madrid").trim() || "Europe/Madrid",
       updatedAt: new Date().toISOString(),
     };
@@ -1548,7 +1550,10 @@ export class GatewayBot extends DurableObject {
           if (m.d && !m.d.guild_id && m.d.channel_id) this.getDmBreaker().noteDmChannel(m.d.channel_id);
           if (inboundDropReason(m.d, { selfId: this.botId || this.env.DISCORD_APPLICATION_ID || null, env: (this.conf && this.conf.vars) ? { ...this.env, ...this.conf.vars } : this.env, seen: this.seenMessageIds || (this.seenMessageIds = new Map()) })) break;
           if (m.d?.id && m.d?.author?.id) { (this.inboundAuthors || (this.inboundAuthors = new Map())).set(String(m.d.id), { userId: String(m.d.author.id), isDm: !m.d.guild_id }); if (this.inboundAuthors.size > 2000) this.inboundAuthors.delete(this.inboundAuthors.keys().next().value); }
-          if (isActivityMessage(m.d, await this.sources())) this.lastActivityMs = Date.now();
+          const actEnv = (this.conf && this.conf.vars) ? { ...this.env, ...this.conf.vars } : this.env;
+          const actRacesCh = String(actEnv.DISCORD_CH_RACES || CHANNEL_ROUTES.series || "1374758830977712148");
+          const actResultsBots = String(actEnv.RACE_RESULTS_BOT_IDS || "1374759229096722495").split(",").map((x) => x.trim()).filter(Boolean);
+          if (isActivityMessage(m.d, await this.sources(), { racesChannelId: actRacesCh, resultsBotIds: actResultsBots })) this.lastActivityMs = Date.now();
           const isBotOrHook = Boolean(m.d?.author?.bot || m.d?.webhook_id);
           if (!isBotOrHook) {
             await (await this.getDigest()).recordMessage(m.d);
@@ -1874,8 +1879,15 @@ export class GatewayBot extends DurableObject {
     }
     {
       const winNow = await this.windowNow();
-      if (!winNow.isActive && !this.manualWake) { await this.goToSleep("outside_window"); return; }
-      if (!winNow.isActive && this.manualWake && shouldSleep({ awake: this.awake, lastActivityMs: this.lastActivityMs, nowMs, idle: idleMs(this.env) })) { this.manualWake = false; await this.goToSleep("idle"); return; }
+      if (!winNow.isActive) {
+        const activeRecently = hasRecentActivity({ lastActivityMs: this.lastActivityMs, nowMs, idle: idleMs(this.env) });
+        if (!activeRecently) {
+          const reason = this.manualWake ? "idle" : "outside_window";
+          this.manualWake = false;
+          await this.goToSleep(reason);
+          return;
+        }
+      }
     }
     const win = await this.getActiveWindow();
     this.campaignWindowActive = true;

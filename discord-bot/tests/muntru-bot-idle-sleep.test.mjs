@@ -28,6 +28,7 @@ await build({
   } }],
 });
 const { GatewayBot } = await import(pathToFileURL(outFile).href);
+globalThis.fetch = async () => new Response("{}", { status: 503 });
 
 const GEN = "1188239583478022167";
 
@@ -133,4 +134,30 @@ test("/autosort wake|sleep|status drive the DO; other commands don't need it", a
     assert.equal(out.response.type, 5);
   }
   assert.equal(handleAutosortInteraction({ type: 2, data: { name: "ayuda" } }, { stub, env: {} }), null);
+});
+
+test("overnight activity during 01:00–08:00 (human or Race Control result in #races) postpones sleep until idle", async () => {
+  const d = makeDO(nightWindowEnv());
+  d.bot.awake = true; d.bot.ws = fakeWs(); d.bot.ready = true; d.bot.acked = true;
+  d.bot.lastActivityMs = Date.now() - 20 * 60000;
+  // Race Control posts a real race result in #races -> counts as activity
+  const raceMsg = {
+    id: "race-night-1",
+    channel_id: "1374758830977712148",
+    guild_id: "g",
+    webhook_id: "1374759229096722495",
+    author: { id: "1374759229096722495", username: "Race Control", bot: true },
+    content: "",
+    embeds: [{ title: "🏁 Race Results: P8/20", fields: [] }],
+  };
+  assert.equal(isActivityMessage(raceMsg, [GEN], { racesChannelId: "1374758830977712148", resultsBotIds: ["1374759229096722495"] }), true);
+  await d.bot.onMessage(d.bot.ws, JSON.stringify({ op: 0, t: "MESSAGE_CREATE", s: 6, d: raceMsg })).catch(() => {});
+  assert.ok(Date.now() - d.bot.lastActivityMs < 5000);
+  await d.bot.alarm();
+  assert.equal(d.bot.awake, true, "stays awake while activity is recent even outside 08:00–01:00");
+  // Once idle window passes with no activity, sleeps cleanly
+  d.bot.lastActivityMs = Date.now() - 16 * 60000;
+  await d.bot.alarm();
+  assert.equal(d.bot.awake, false);
+  assert.equal(d.bot.ws, null);
 });

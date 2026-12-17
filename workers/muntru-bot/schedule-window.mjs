@@ -1,11 +1,11 @@
 /**
- * Active-window scheduler for Muntru Bot (`09:00–23:00 Europe/Madrid` active, `23:00–09:00` sleep).
+ * Active-window scheduler for Muntru Bot (`08:00–01:00 Europe/Madrid` active, `01:00–08:00` sleep).
  * Saves Durable Object WebSocket & alarm quota overnight while keeping HTTP `/interactions` and `/panel`
  * responsive on demand at all hours (0 D1 reads).
  */
 
-export const DEFAULT_ACTIVE_START_HOUR = 9;
-export const DEFAULT_ACTIVE_END_HOUR = 23;
+export const DEFAULT_ACTIVE_START_HOUR = 8;
+export const DEFAULT_ACTIVE_END_HOUR = 1;
 export const DEFAULT_ACTIVE_TZ = "Europe/Madrid";
 
 function parseHour(val, fallback) {
@@ -41,8 +41,8 @@ export function getLocalHourMinute(now = new Date(), timeZone = DEFAULT_ACTIVE_T
 }
 
 /**
- * Evaluates whether `now` is inside the active window (default `09:00–23:00 Europe/Madrid`),
- * and calculates `msUntilNextActive` for the DO alarm when sleeping (`23:00–09:00`).
+ * Evaluates whether `now` is inside the active window (default `08:00–01:00 Europe/Madrid`),
+ * and calculates `msUntilNextActive` for the DO alarm when sleeping (`01:00–08:00`).
  */
 export function getActiveWindowStatus({ now = new Date(), env = {}, override = null } = {}) {
   const cfg = resolveActiveWindowConfig(env, override);

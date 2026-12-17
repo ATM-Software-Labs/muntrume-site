@@ -39,7 +39,7 @@ export function inboundDropReason(msg, { selfId = null, env = {}, seen = null } 
   const self = selfId ? String(selfId) : "";
   if (self && authorId === self) return "self";
   const isDm = !msg.guild_id;
-  const raceAdmin = !isDm && authorId && resultsBotIds(env).has(authorId) && !msg.webhook_id;
+  const raceAdmin = !isDm && authorId && resultsBotIds(env).has(authorId);
   if (!raceAdmin) {
     if (msg.author?.bot || msg.author?.system) return "bot";
     if (msg.webhook_id) return "webhook";

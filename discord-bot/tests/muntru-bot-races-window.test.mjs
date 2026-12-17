@@ -177,3 +177,16 @@ test("inside the window idle timeout does NOT disconnect; manual sleep is respec
   assert.equal(d.bot.manualSleep, false);
   assert.equal(d.bot.awake, true);
 });
+
+test("default active window is 08:00–01:00 Madrid (sleep 01:00–08:00) and wrap-around windowEdgeMs is positive", () => {
+  assert.equal(getActiveWindowStatus({ now: new Date("2026-12-17T22:30:00Z") }).isActive, true);  // 23:30 Madrid
+  assert.equal(getActiveWindowStatus({ now: new Date("2026-12-17T23:30:00Z") }).isActive, true);  // 00:30 Madrid
+  assert.equal(getActiveWindowStatus({ now: new Date("2026-12-18T00:05:00Z") }).isActive, false); // 01:05 Madrid
+  assert.equal(getActiveWindowStatus({ now: new Date("2026-12-18T06:59:00Z") }).isActive, false); // 07:59 Madrid
+  assert.equal(getActiveWindowStatus({ now: new Date("2026-12-18T07:00:00Z") }).isActive, true);  // 08:00 Madrid
+  const d = makeDO();
+  const late = Date.parse("2026-12-17T22:30:00Z"); // 23:30 Madrid -> 90 min until 01:00
+  const w = getActiveWindowStatus({ now: new Date(late) });
+  const edge = d.bot.windowEdgeMs(w, late);
+  assert.equal(Math.round((edge - late) / 60_000), 90);
+});

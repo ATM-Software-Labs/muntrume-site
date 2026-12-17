@@ -91,21 +91,26 @@ test("muntru-bot auth: enforces signed HttpOnly Discord OAuth2 session and rejec
   assert.match(logoutRes.headers.get("Set-Cookie") || "", /Max-Age=0/i);
 });
 
-test("muntru-bot schedule-window: active 09:00-23:00 Europe/Madrid and sleep 23:00-09:00", () => {
-  // Winter CET (UTC+1): 08:30 UTC -> 09:30 Madrid (active)
-  const wActive = getActiveWindowStatus({ now: new Date("2026-12-14T08:30:00Z") });
+test("muntru-bot schedule-window: active 08:00-01:00 Europe/Madrid and sleep 01:00-08:00", () => {
+  // Winter CET (UTC+1): 07:30 UTC -> 08:30 Madrid (active)
+  const wActive = getActiveWindowStatus({ now: new Date("2026-12-14T07:30:00Z") });
   assert.equal(wActive.isActive, true);
   assert.equal(wActive.mode, "active");
   assert.equal(wActive.timeZone, "Europe/Madrid");
 
-  // Winter CET (UTC+1): 22:15 UTC -> 23:15 Madrid (sleep until 09:00)
-  const wSleepNight = getActiveWindowStatus({ now: new Date("2026-12-14T22:15:00Z") });
+  // Winter CET (UTC+1): 23:30 UTC -> 00:30 Madrid (still active before 01:00)
+  const wLateActive = getActiveWindowStatus({ now: new Date("2026-12-14T23:30:00Z") });
+  assert.equal(wLateActive.isActive, true);
+  assert.equal(wLateActive.mode, "active");
+
+  // Winter CET (UTC+1): 00:15 UTC -> 01:15 Madrid (sleep until 08:00)
+  const wSleepNight = getActiveWindowStatus({ now: new Date("2026-12-15T00:15:00Z") });
   assert.equal(wSleepNight.isActive, false);
   assert.equal(wSleepNight.mode, "sleep");
-  assert.ok(wSleepNight.msUntilNextActive > 9 * 3600 * 1000);
+  assert.ok(wSleepNight.msUntilNextActive > 6 * 3600 * 1000);
 
-  // Winter CET (UTC+1): 07:30 UTC -> 08:30 Madrid (sleep ~30 min until 09:00)
-  const wSleepMorning = getActiveWindowStatus({ now: new Date("2026-12-14T07:30:00Z") });
+  // Winter CET (UTC+1): 06:30 UTC -> 07:30 Madrid (sleep ~30 min until 08:00)
+  const wSleepMorning = getActiveWindowStatus({ now: new Date("2026-12-15T06:30:00Z") });
   assert.equal(wSleepMorning.isActive, false);
   assert.equal(wSleepMorning.msUntilNextActive, 30 * 60_000);
 });

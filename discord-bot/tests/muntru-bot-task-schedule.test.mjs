@@ -86,7 +86,7 @@ test("asleep DO: alarm runs due tasks over REST without opening the WebSocket, t
   await d.bot.alarm();
   assert.equal(d.bot.ws, null);
   assert.equal(d.bot.awake, false);
-  assert.ok(calls.includes("radar") && calls.includes("weekly"));
+  assert.ok(calls.includes("radar") && calls.includes("health"));
   assert.ok(d.alarm() > Date.now() + 60_000, "next alarm is in the future, not a short loop");
   const n = calls.length;
   // second alarm right away: nothing is due any more -> no repeats
@@ -114,7 +114,7 @@ test("going to sleep keeps a one-shot task alarm", async () => {
   assert.ok(d.alarm() === null || d.alarm() > Date.now());
 });
 
-test("plan: race phrases every 90 min only inside 09:00–02:00 Madrid (no 24/7 loop)", () => {
+test("plan: race phrases every 90 min only inside 08:00–01:00 Madrid (sleep 01:00–08:00, no 24/7 loop)", () => {
   const env = { CHANNEL_AUTOMATIONS_ENABLED: "0" };
   const noon = Date.parse("2026-12-17T11:00:00Z"); // 12:00 Madrid
   assert.ok(planTasks(noon, { racePhrasesLast: 0 }, env).due.includes("racePhrases"));
@@ -123,9 +123,9 @@ test("plan: race phrases every 90 min only inside 09:00–02:00 Madrid (no 24/7 
   assert.equal(recent.schedule.find((s) => s.name === "racePhrases").at, noon + 60 * 60_000);
   const lateEvening = Date.parse("2026-12-17T23:30:00Z"); // 00:30 Madrid (active late-night simracing slot)
   assert.ok(planTasks(lateEvening, { racePhrasesLast: 0 }, env).due.includes("racePhrases"));
-  const deepNight = Date.parse("2026-12-18T02:30:00Z"); // 03:30 Madrid (sleep window 02:00–09:00)
+  const deepNight = Date.parse("2026-12-18T00:30:00Z"); // 01:30 Madrid (sleep window 01:00–08:00)
   const n = planTasks(deepNight, { racePhrasesLast: 0 }, env);
   assert.ok(!n.due.includes("racePhrases"));
-  assert.equal(new Date(n.schedule.find((s) => s.name === "racePhrases").at).toISOString(), "2026-12-18T08:00:00.000Z");
+  assert.equal(new Date(n.schedule.find((s) => s.name === "racePhrases").at).toISOString(), "2026-12-18T07:00:00.000Z");
   assert.ok(!planTasks(noon, {}, { ...env, RACE_PHRASES_ENABLED: "0" }).schedule.some((s) => s.name === "racePhrases"));
 });
