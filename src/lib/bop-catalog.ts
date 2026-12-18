@@ -10,9 +10,10 @@ import {
   selectBestLapsByCategoryBrand,
   type BopLapRecord,
   type BopTrackOption,
+  type BopBestLap,
 } from "./bop-scoring";
 
-export type BopCategoryId = "GT3" | "GTP" | "GT4" | "Formula";
+export type BopCategoryId = "GT3" | "GTP" | "GT4";
 
 interface BopCarSnapshot {
   car: string;
@@ -54,6 +55,8 @@ export interface BopCategoryData {
   availableTracks: BopTrackOption[];
   refSummary: string;
   entries: BopEntry[];
+  /** True when the category had no lap this season and shows its latest bot lap from history. */
+  fromHistory?: boolean;
 }
 
 const EXCLUDED_EXTERNAL_RE = /\b(hymo|vrs|cda|coach\s*dave|grid\s*and\s*go|p1doks|majors\s*garage|apex\s*racing\s*academy)\b/i;
@@ -124,21 +127,6 @@ const MULTI_BRAND_CATALOG: Array<{
       { brand: "Porsche", car: "Porsche 718 Cayman GT4", logo: "/assets/brand/logos/logo-porsche.webp" },
     ],
   },
-  {
-    id: "Formula",
-    slug: "f4",
-    title: "FIA Formula 4 · 4 categorías",
-    shortLabel: "F4 (4)",
-    subtitle: "F4 Sudamericana / FIA F4",
-    accent: "#a855f7",
-    seriesBadge: "Formula 4",
-    brands: [
-      { brand: "Tatuus", car: "Tatuus F4-T421", logo: "/assets/brand/logos/logo-dallara.svg" },
-      { brand: "Alpha", car: "Alpha T-318", logo: "/assets/brand/logos/logo-dallara.svg" },
-      { brand: "Mygale", car: "Mygale M14-F4", logo: "/assets/brand/logos/logo-dallara.svg" },
-      { brand: "Lotus", car: "Lotus F4", logo: "/assets/brand/logos/logo-dallara.svg" },
-    ],
-  },
 ];
 
 /** BoP rule: only categories with MORE than 3 distinct brands are published. */
@@ -160,26 +148,38 @@ function findRedditMatch(carName: string): BopCarSnapshot | null {
 }
 
 export function getAllBopCategories(): BopCategoryData[] {
-  const weekMeta = getActiveWeekScheduleMeta();
-  const activeTracksByCat: Record<string, string> = {
-    GT3: weekMeta.gtSprintTrack,
-    GTP: weekMeta.imsaTrack,
-    GT4: "",
-    Formula: "",
-  };
+  // Circuit per category comes from the latest lap recorded by Muntru Bot (Discord #laps), not the calendar.
   const rawSnapshotLaps = Array.isArray((bopLapsSnapshot as { laps?: BopLapRecord[] })?.laps)
     ? (bopLapsSnapshot as { laps: BopLapRecord[] }).laps
     : [];
-  const snapshotLaps = filterLapsByScope(rawSnapshotLaps, "season");
-  const { bestByCatBrand, fastestByCat, selectedTrackByCat, tracksByCat } = selectBestLapsByCategoryBrand(
-    snapshotLaps,
-    activeTracksByCat,
-  );
+  const seasonLaps = filterLapsByScope(rawSnapshotLaps, "season");
+  const seasonSel = selectBestLapsByCategoryBrand(seasonLaps, {});
+  // If a category has no lap in the current season, fall back to its latest lap recorded by the bot (histórico).
+  const historySel = selectBestLapsByCategoryBrand(rawSnapshotLaps, {});
+  const usesHistory = (id: string) => (seasonSel.tracksByCat[id] || []).length === 0;
+  const selFor = (id: string) => (usesHistory(id) ? historySel : seasonSel);
+  // Never mix: a category's best laps only come from the selection that owns its chosen track.
+  const bestByCatBrand: Record<string, BopBestLap> = {};
+  for (const cat of MULTI_BRAND_CATALOG) {
+    const src = selFor(cat.id).bestByCatBrand;
+    for (const [k, v] of Object.entries(src)) if (k.startsWith(cat.id + "::")) bestByCatBrand[k] = v;
+  }
+  const fastestByCat: Record<string, BopBestLap> = {};
+  const selectedTrackByCat: Record<string, string> = {};
+  const tracksByCat: Record<string, BopTrackOption[]> = {};
+  const historyFallbackCats = new Set<string>();
+  for (const cat of MULTI_BRAND_CATALOG) {
+    const sel = selFor(cat.id);
+    if (sel.fastestByCat[cat.id]) fastestByCat[cat.id] = sel.fastestByCat[cat.id];
+    if (sel.selectedTrackByCat[cat.id]) selectedTrackByCat[cat.id] = sel.selectedTrackByCat[cat.id];
+    tracksByCat[cat.id] = sel.tracksByCat[cat.id] || [];
+    if (usesHistory(cat.id) && tracksByCat[cat.id].length > 0) historyFallbackCats.add(cat.id);
+  }
 
   return MULTI_BRAND_CATALOG.filter(isMultiBrand).map((cat) => {
     const ref = fastestByCat[cat.id] || null;
     const availableTracks = tracksByCat[cat.id] || [];
-    const activeTrack = selectedTrackByCat[cat.id] || ref?.track || activeTracksByCat[cat.id] || "Sin circuito activo";
+    const activeTrack = selectedTrackByCat[cat.id] || ref?.track || "Sin circuito activo";
     const entries: BopEntry[] = [...cat.brands]
       .sort((a, b) => a.brand.localeCompare(b.brand, "es") || a.car.localeCompare(b.car, "es"))
       .map((item) => {
@@ -214,6 +214,7 @@ export function getAllBopCategories(): BopCategoryData[] {
       availableTracks,
       refSummary: ref ? `Ref. ${cat.id} (3.4k iR): ${ref.lapFormatted}` : "Ref. semana: sin registro",
       entries,
+      fromHistory: historyFallbackCats.has(cat.id),
     };
   });
 }
@@ -261,7 +262,8 @@ export function getYoutubeHotlaps() {
 
   // Select at least 1 hotlap per category, prioritizing the "meta" car (most common/featured)
   const result: Array<{ category: string; videoId: string; title: string; lapFormatted: string | null }> = [];
-  const priorityOrder = ["GT3", "GTP", "GT4", "Formula"]; // prioritize GT3 first
+  // BoP only publishes GT3, GTP and GT4: never surface Formula/F4 hotlaps on /bop/.
+  const priorityOrder = ["GT3", "GTP", "GT4"];
 
   for (const cat of priorityOrder) {
     const entries = categoryMap[cat] || [];
@@ -293,6 +295,7 @@ export function getYoutubeHotlaps() {
 
   // Also include any extra categories that have hotlaps but weren't in the priority order
   for (const [cat, entries] of Object.entries(categoryMap)) {
+    if (cat === "Formula") continue;
     if (!priorityOrder.includes(cat)) {
       const validEntries = entries.filter((e) => e.lapMs !== undefined && e.lapMs > 0);
       if (validEntries.length > 0) {

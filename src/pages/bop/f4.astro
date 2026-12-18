@@ -1,0 +1,20 @@
+---
+// La F4 no es una categoría BoP (un único modelo en el juego): redirige al resumen BoP.
+import { ROUTES } from "../../lib/site-links";
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Redirigiendo al BoP | Muntrume Motorsport</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href="https://muntru.me/bop/" />
+    <meta http-equiv="refresh" content="0;url=/bop/" />
+    <script is:inline>
+      window.location.replace("/bop/");
+    </script>
+  </head>
+  <body>
+    <p>Redirigiendo a <a href={ROUTES.bop}>/bop/</a>…</p>
+  </body>
+</html>

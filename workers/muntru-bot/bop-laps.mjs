@@ -517,9 +517,6 @@ export function normalizeSeriesRequest(val, fallbackCategory = "GT3") {
   if (s === "gt4" || s.includes("gt4")) {
     return { seriesKey: "GT4", seriesLabel: "GT4", categories: ["GT4"], trackSource: "both" };
   }
-  if (s === "formula" || s.includes("f4") || s.includes("fia f4")) {
-    return { seriesKey: "Formula", seriesLabel: "FIA Formula 4", categories: ["Formula"], trackSource: "both" };
-  }
   if (s.includes("nec") || s.includes("nürburgring") || s.includes("nurburgring")) {
     return { seriesKey: "NEC", seriesLabel: "NEC (Nürburgring)", categories: ["GT3"], trackSource: "nec" };
   }
@@ -1071,7 +1068,6 @@ export function handleBopLapsAutocomplete(interaction, weeklyData) {
       { name: "GTP · IMSA Prototype (2027 S1)", value: "GTP" },
       { name: "GT3 · Todas las series GT3 (2027 S1)", value: "GT3" },
       { name: "GT4 · Sports Car Challenge (2027 S1)", value: "GT4" },
-      { name: "FIA Formula 4 (2027 S1)", value: "Formula" },
       { name: "NEC · Nürburgring Endurance (W13)", value: "NEC" },
     ];
     const choices = pool.filter((c) => !q || c.name.toLowerCase().includes(q) || c.value.toLowerCase().includes(q));
