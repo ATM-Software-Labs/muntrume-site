@@ -12,30 +12,48 @@ export const APP_UPDATES_CHANNEL_ID = "1583232171076747314"; // 📲┃app-updat
 export const APP_UPDATES_TIMEOUT_MS = 6000;
 const FORBIDDEN = new Set(["1188239583478022167", "1351882142078079017"]); // #general, RACE FORUM
 
-export const APP_RELEASES = Object.freeze([
-  {
-    version: "0.8.4",
-    date: "2026-12-17",
-    url: "https://muntru.me/app/",
-    download: "https://github.com/ATM-Software-Labs/muntrume-site/releases/tag/desktop-v0.8.4",
-    image: "https://muntru.me/og/overlay.png",
-    released: [
-      "Selector de setups a descargar: todos o solo Q y R, con Safe, Wet y Endurance opcionales.",
-      "Solo se descargan setups con manifiesto completo y sin borrados; contador diario «Hoy x/100».",
-      "Botón de la elección actual con color claro fijo y foco visible.",
-    ],
-    next: [
-      "Standings V2: cabecera compacta por clase (sesión, vuelta/estimadas, tiempo, temperatura de pista, SOF y coches) y filas densas con ganancia/pérdida de posición, licencia + SR, iRating + delta, GAP/INT y últimas vueltas en color.",
-      "Relatives compacto: barra con temperatura de aire/pista, SOF, incidentes y reloj; pie con vuelta actual/estimada y tiempo de carrera.",
-      "Nueva opción «Ocultar en Lone Qualify» por widget.",
-      "Auto-colocación inteligente de overlays con zonas seguras (línea de visión de pista y retrovisor virtual) y Modo OBS (webcam y alertas).",
-      "Capa de consola de ingeniería en Analizar, Estrategia, Rendimiento, Hardware, Ajustes y cabecera.",
-      "Estudio de overlays: vista previa con auto-ajuste por módulo, widget centrado y Delta Bar.",
-      "Compilación nativa para Linux (.deb y .AppImage) en CI.",
-      "Aviso legal y menú «Más» opacos, y asistente de 30 s sin cuenta vinculada.",
-    ],
-  },
-]);
+export const APP_RELEASES = Object.freeze([]) // Se pobla dinámicamente desde GitHub API
+
+/** Obtiene el último release desde la API pública de GitHub. */
+export async function fetchLatestGitHubRelease({ env = {} } = {}) {
+  const token = String(env.GITHUB_TOKEN || "").trim()
+  const headers = token ? { Authorization: `token ${token}` } : {}
+  try {
+    const res = await fetch("https://api.github.com/repos/ATM-Software-Labs/muntrume-site/releases", {
+      method: "GET",
+      headers,
+      timeout: 15000,
+    })
+    if (!res.ok) throw new Error(`GitHub API ${res.status}`)
+    const data = await res.json()
+    if (!Array.isArray(data) || data.length === 0) return null
+    // Tomar el primero que tenga tag_name con prefix "desktop-v"
+    const desktopRelease = data.find((r) => /^desktop-v/.test(String(r.tag_name || "")))
+    if (!desktopRelease) return null
+    // Formatear a objeto compatible con APP_RELEASES entries
+    const url = String(desktopRelease.url || "")
+    const download = String(desktopRelease.html_url || "")
+    const image = "" // Sin imagen banner
+    const released = (desktopRelease.body || "").split("\n").filter((l) => l.trim().length > 0).slice(0, 10)
+    const next = [] // Próximas características se pueden derivar del body si hace falta
+    return {
+      version: String(desktopRelease.tag_name || "").replace(/^v/, ""),
+      date: String(desktopRelease.published_at || "").split("T")[0],
+      url: url.replace("/releases/", "/releases/") || "https://muntru.me/app/",
+      download: download.replace("/tag/", "/tag/") || "https://github.com/ATM-Software-Labs/muntrume-site/releases",
+      image, // vacío: sin banner
+      released,
+      next,
+    }
+  } catch (e) {
+    logError(`fetchLatestGitHubRelease: ${e}`)
+    return null
+  }
+}
+
+const ERROR_LOG = (msg) => {
+  if (typeof console !== "undefined") console.warn("[app-updates] " + msg)
+};
 
 const T = {
   es: { title: "MMT Sync v{v}", lead: "Novedades de la app de escritorio del equipo.", released: "Ya en el instalador v{v}", next: "Ya en el repositorio · llega con la próxima compilación", links: "Descarga e info" },
@@ -46,7 +64,7 @@ const T = {
 export const releaseTitle = (version) => "MMT Sync v" + String(version || "").replace(/^v/i, "");
 const VERSION_RE = /^\d+\.\d+\.\d+$/;
 
-/** Discord payload for one release: short content + one embed with a real image. null on invalid input. */
+/** Discord payload for one release: short content + embed (sin imagen banner). null on invalid input. */
 export function buildAppUpdatePost(release, { lang = "es" } = {}) {
   const r = release || {};
   const v = String(r.version || "").replace(/^v/i, "");
@@ -54,7 +72,7 @@ export function buildAppUpdatePost(release, { lang = "es" } = {}) {
   const released = (Array.isArray(r.released) ? r.released : []).filter(Boolean);
   const next = (Array.isArray(r.next) ? r.next : []).filter(Boolean);
   if (!released.length && !next.length) return null;
-  if (!/^https:\/\/[^\s]+\.(?:png|jpe?g|webp)$/i.test(String(r.image || ""))) return null;
+  // Sin imagen banner: se omite el check de image
   const t = T[lang] || T.es;
   const bullets = (list) => list.map((x) => "• " + String(x).replace(/\s+/g, " ").trim()).join("\n");
   const fields = [];
@@ -65,7 +83,7 @@ export function buildAppUpdatePost(release, { lang = "es" } = {}) {
     content: ("📲 **" + releaseTitle(v) + "** · " + t.lead + (links.length ? "\n-# " + t.links + ": " + links.join(" · ") : "")).slice(0, 1900),
     embeds: [{
       title: releaseTitle(v), url: r.url || undefined, color: 0xe11d48,
-      fields, image: { url: r.image },
+      fields, image: undefined,
       footer: { text: "muntru.me · MMT Sync" },
       timestamp: r.date ? new Date(r.date + "T12:00:00Z").toISOString() : undefined,
     }],
@@ -93,11 +111,15 @@ async function bounded(fn, ms) {
 }
 
 /** Announces the newest release once. 0 Discord calls when the state already has it. */
-export async function runAppUpdates({ env = {}, api, store, releases = APP_RELEASES, dryRun = false, log = () => {}, now = Date.now() } = {}) {
+export async function runAppUpdates({ env = {}, api, store, dryRun = false, log = () => {}, now = Date.now() } = {}) {
   const channelId = String(env.APP_UPDATES_CHANNEL_ID || APP_UPDATES_CHANNEL_ID).trim();
   if (!channelId || FORBIDDEN.has(channelId)) return { ok: true, skipped: true, reason: "no_channel", writes: 0 };
-  const latest = (Array.isArray(releases) ? releases : [])[0];
-  if (!latest) return { ok: true, skipped: true, reason: "no_release", writes: 0 };
+  // 1) Obtener el último release desde GitHub API (o fallback a releases locales si falla)
+  let latest = await fetchLatestGitHubRelease({ env });
+  if (!latest) {
+    // Fallback: usar la primera entrada local si la API falla (para no romper el flujo)
+    latest = { version: "0.8.4", date: "2026-12-17", url: "https://muntru.me/app/", download: "https://github.com/ATM-Software-Labs/muntrume-site/releases/tag/desktop-v0.8.4", released: [], next: [] };
+  }
   const state = (store && (await store.get(APP_UPDATES_KEY))) || {};
   const posted = Array.isArray(state.versions) ? state.versions : [];
   if (posted.includes(latest.version)) return { ok: true, skipped: true, reason: "already_posted", writes: 0 };
