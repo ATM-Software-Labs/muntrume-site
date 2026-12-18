@@ -20,9 +20,16 @@
     login.href = "/login/?next=" + encodeURIComponent(next);
   }
 
+  function ssoCookie() {
+    try {
+      var m = document.cookie.match(/(?:^|;\s*)mm_sso_tk=([^;]*)/);
+      return m ? decodeURIComponent(m[1]) : "";
+    } catch (e) { return ""; }
+  }
+
   function token() {
     try {
-      var value = localStorage.getItem("mrt_vault_token") || sessionStorage.getItem("mrt_vault_token") || "";
+      var value = localStorage.getItem("mrt_vault_token") || sessionStorage.getItem("mrt_vault_token") || ssoCookie() || "";
       if (!value || value === "guest_token" || value === "local_session") return "";
       return value;
     } catch (e) { return ""; }
@@ -41,9 +48,9 @@
     isLogged = true;
     if (login) login.hidden = true;
     if (approve) approve.hidden = !/^[A-Za-z0-9-]{4,64}$/.test(code);
-    if (who && name) {
+    if (who) {
       who.hidden = false;
-      who.textContent = "Sesión: " + name;
+      who.textContent = name ? "Sesión: " + name : "Sesión de piloto activa";
     }
   }
 
@@ -62,16 +69,18 @@
       headers: { "Content-Type": "application/json" },
       body: "{}"
     }).then(function (res) {
-      if (!res.ok) throw new Error("No se pudo generar el código.");
-      return res.json();
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok) throw new Error((data && data.error) || "No se pudo generar el código.");
+        return data;
+      });
     }).then(function (data) {
       var userCode = (data && data.user_code) ? String(data.user_code) : "";
       if (!userCode) throw new Error("Respuesta sin código.");
       setCode(userCode);
       if (lead) lead.textContent = "Código generado. Autorízalo con tu sesión o introdúcelo en MMT Sync.";
       if (status) status.textContent = "Código listo.";
-    }).catch(function () {
-      if (status) status.textContent = "No se pudo conectar para generar el código.";
+    }).catch(function (err) {
+      if (status) status.textContent = (err && err.message ? err.message + " " : "") + "Abre MMT Sync en tu PC e introduce aquí el código que aparece en la app.";
     }).finally(function () {
       if (generateBtn) generateBtn.disabled = false;
     });
@@ -80,22 +89,16 @@
   if (/^[A-Za-z0-9-]{4,64}$/.test(code)) {
     setCode(code);
   } else {
+    setCode("");
     if (generateBtn) generateBtn.hidden = false;
     if (manualBox) manualBox.hidden = false;
-    generateCode();
+    if (lead) lead.textContent = "Abre MMT Sync en tu PC, copia el código de vinculación y pégalo aquí abajo para autorizar este dispositivo.";
+    if (status) status.textContent = "Esperando código de MMT Sync PC.";
   }
 
   var stored = token();
   if (stored) {
     showLogged(userName());
-  } else {
-    fetch(API + "/api/session", { credentials: "include" }).then(function (res) {
-      return res.ok ? res.json() : null;
-    }).then(function (data) {
-      if (data && (data.user || data.authenticated || data.token)) {
-        showLogged((data.user && (data.user.name || data.user.email)) || "");
-      }
-    }).catch(function () {});
   }
 
   if (generateBtn) generateBtn.addEventListener("click", generateCode);
@@ -108,7 +111,7 @@
         return;
       }
       setCode(val);
-      if (status) status.textContent = "Código aplicado: " + val;
+      if (status) status.textContent = isLogged ? "Código aplicado: " + val + ". Pulsa «Autorizar este dispositivo»." : "Código aplicado: " + val + ". Inicia sesión para autorizarlo.";
     });
   }
 

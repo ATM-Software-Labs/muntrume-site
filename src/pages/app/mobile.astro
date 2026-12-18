@@ -36,6 +36,7 @@ const SITE_LINKS = [
   { href: ROUTES.join, label: "Únete", key: "app.m.nav.join", hint: "Entra al equipo", hintKey: "app.m.nav.join.h" },
   { href: ROUTES.discord, label: "Discord", key: "app.m.nav.discord", hint: "Canales del equipo", hintKey: "app.m.nav.discord.h" },
   { href: ROUTES.docs, label: "Guía", key: "app.m.nav.docs", hint: "Megaguía del piloto", hintKey: "app.m.nav.docs.h" },
+  { href: "https://ai.muntru.me/", label: "Muntrume AI", key: "app.m.nav.ai", hint: "Ingeniero de pista IA", hintKey: "app.m.nav.ai.h" },
 ];
 ---
 <!doctype html>
@@ -223,7 +224,40 @@ const SITE_LINKS = [
       .h-right small { display: block; margin-top: 2px; font: 500 10.5px/1.2 var(--sans); color: var(--muted); }
 
       /* Accesos a muntru.me */
-      .nav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+      .nav-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      @media (min-width: 720px) { .nav-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+      /* Dropzone local */
+      .dropzone {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+        padding: 14px 16px; border-radius: 10px; border: 1.5px dashed var(--line);
+        background: var(--surface-2); cursor: pointer; transition: border-color 0.14s ease, background 0.14s ease;
+      }
+      .dropzone:hover, .dropzone:focus-visible, .dropzone.is-dragover {
+        border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--surface-2)); outline: none;
+      }
+      .dropzone strong { display: block; font-size: 13px; }
+      .dropzone small { display: block; margin-top: 2px; font-size: 11.5px; color: var(--muted); }
+
+      /* Calculadora de combustible Pit-Wall */
+      .fuel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+      .fuel-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+      .fuel-preset {
+        height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line);
+        background: var(--surface-2); color: var(--muted); font: 700 11.5px/1 var(--mono); cursor: pointer;
+      }
+      .fuel-preset.is-on, .fuel-preset:hover {
+        border-color: var(--line-hi); color: var(--text); background: color-mix(in srgb, var(--accent) 12%, var(--surface-2));
+      }
+      .fuel-inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      @media (min-width: 720px) { .fuel-inputs { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+      .fuel-field { display: grid; gap: 4px; font-size: 11px; font-weight: 600; color: var(--muted); }
+      .fuel-field input, .fuel-field select {
+        height: 36px; width: 100%; padding: 0 10px; border-radius: 8px;
+        border: 1px solid var(--line); background: var(--surface-2); color: var(--text);
+        font: 600 13px/1 var(--mono); font-variant-numeric: tabular-nums;
+      }
+      .fuel-field input:focus, .fuel-field select:focus { outline: none; border-color: var(--accent); }
       .nav-item {
         display: grid; gap: 2px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line);
         background: var(--surface-2); text-decoration: none; transition: border-color 0.12s ease;
@@ -277,8 +311,17 @@ const SITE_LINKS = [
           <p class="muted" data-i18n="app.m.l.sub">Vueltas, consumo y resultados leídos de MMT Sync PC o de tus archivos locales. Sin datos inventados.</p>
           <div class="actions">
             <a href={withQuery(ROUTES.login, { next: ROUTES.appMobile })} class="btn btn-primary" data-i18n="app.m.login">Iniciar sesión</a>
-            <a href={ROUTES.appInstall} class="btn" data-i18n="app.m.install">Instalar MMT Sync PC</a>
-            <button type="button" id="mLandingPickBtn" class="btn" data-i18n="app.m.try">Probar con archivo local</button>
+            <a href="https://api.muntru.me/api/download/latest" target="_blank" rel="noopener noreferrer" class="btn">Descargar MMT Sync v{appVersion} (.exe)</a>
+            <a href={ROUTES.appVincular} class="btn">Vincular PC</a>
+            <a href={ROUTES.appInstall} class="btn" data-i18n="app.m.install">Guía PC</a>
+            <button type="button" id="mPwaInstallBtn" class="btn" hidden>Instalar app</button>
+          </div>
+          <div id="mLandingDropzone" class="dropzone" role="button" tabindex="0" aria-label="Cargar archivos locales de iRacing">
+            <div>
+              <strong>Probar al instante con tus archivos locales de iRacing</strong>
+              <small>Arrastra aquí o pulsa para cargar <code>fueldata.ini</code>, <code>telemetry_status.json</code>, <code>.ibt</code>, <code>.blap</code> o <code>.rpy</code> · 100 % en tu navegador</small>
+            </div>
+            <button type="button" id="mLandingPickBtn" class="btn" data-i18n="app.m.try">Elegir archivo</button>
           </div>
         </div>
         <div class="feats">
@@ -337,6 +380,55 @@ const SITE_LINKS = [
           <div id="mHistoryList" class="history"></div>
         </section>
       </div>
+
+      <!-- CALCULADORA PIT-WALL DE COMBUSTIBLE & STINTS (100 % local, sin conexión, 0 D1) -->
+      <section class="card" id="mFuelCard" aria-labelledby="mFuelTitle">
+        <div class="fuel-head">
+          <div>
+            <span id="mFuelTitle" class="kicker">Pit-Wall · Combustible &amp; Stints</span>
+            <p class="muted" style="margin-top:4px;font-size:12.5px">Cálculo instantáneo offline para sprint y resistencia.</p>
+          </div>
+          <div class="fuel-presets" role="group" aria-label="Duración rápida">
+            <button type="button" class="fuel-preset" data-mfuel-min="25">25m</button>
+            <button type="button" class="fuel-preset is-on" data-mfuel-min="45">45m</button>
+            <button type="button" class="fuel-preset" data-mfuel-min="60">60m</button>
+            <button type="button" class="fuel-preset" data-mfuel-min="180">3h</button>
+          </div>
+        </div>
+        <div class="fuel-inputs">
+          <label class="fuel-field">
+            Duración (min)
+            <input type="number" id="mFuelMin" value="45" min="5" max="1440" step="5" />
+          </label>
+          <label class="fuel-field">
+            Vuelta (seg)
+            <input type="number" id="mFuelLap" value="105" min="20" max="600" step="0.5" />
+          </label>
+          <label class="fuel-field">
+            Consumo (L/v)
+            <input type="number" id="mFuelPerLap" value="2.85" min="0.2" max="20" step="0.05" />
+          </label>
+          <label class="fuel-field">
+            Depósito (L)
+            <input type="number" id="mFuelTank" value="106" min="10" max="200" step="1" />
+          </label>
+          <label class="fuel-field">
+            Margen
+            <select id="mFuelMargin">
+              <option value="0.5">+0.5 v</option>
+              <option value="1" selected>+1.0 v</option>
+              <option value="1.5">+1.5 v</option>
+              <option value="2">+2.0 v</option>
+            </select>
+          </label>
+        </div>
+        <div class="metrics" aria-live="polite">
+          <div class="metric"><span>Vueltas est.</span><strong id="mFuelOutLaps">26 v</strong></div>
+          <div class="metric"><span>Combustible rec.</span><strong id="mFuelOutTotal" class="is-accent">77.0 L</strong></div>
+          <div class="metric"><span>Paradas en boxes</span><strong id="mFuelOutStops">0 (sin parada)</strong></div>
+          <div class="metric"><span>Autonomía depósito</span><strong id="mFuelOutStint">37 v (106 L)</strong></div>
+        </div>
+      </section>
 
       <!-- ACCESOS A MUNTRU.ME (siempre visibles, rutas estáticas) -->
       <nav class="card" aria-labelledby="mNavTitle">
@@ -1024,7 +1116,66 @@ const SITE_LINKS = [
 
         $("mBtnRefresh")?.addEventListener("click", () => { pollDelay = POLL_BASE_MS; void load(true); });
         $("mPickFilesBtn")?.addEventListener("click", () => $("mLocalFilesInput")?.click());
-        $("mLandingPickBtn")?.addEventListener("click", () => $("mLocalFilesInput")?.click());
+        $("mLandingPickBtn")?.addEventListener("click", (e) => { e.stopPropagation(); $("mLocalFilesInput")?.click(); });
+        const landingDrop = $("mLandingDropzone");
+        if (landingDrop) {
+          landingDrop.addEventListener("click", () => $("mLocalFilesInput")?.click());
+          landingDrop.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("mLocalFilesInput")?.click(); }
+          });
+          landingDrop.addEventListener("dragover", (e) => { e.preventDefault(); landingDrop.classList.add("is-dragover"); });
+          landingDrop.addEventListener("dragleave", () => landingDrop.classList.remove("is-dragover"));
+          landingDrop.addEventListener("drop", (e) => {
+            e.preventDefault();
+            landingDrop.classList.remove("is-dragover");
+            if (e.dataTransfer?.files?.length) void handleLocalFiles(e.dataTransfer.files);
+          });
+        }
+
+        let deferredInstall = null;
+        const pwaBtn = $("mPwaInstallBtn");
+        window.addEventListener("beforeinstallprompt", (e) => {
+          e.preventDefault();
+          deferredInstall = e;
+          if (pwaBtn) pwaBtn.hidden = false;
+        });
+        pwaBtn?.addEventListener("click", async () => {
+          if (!deferredInstall) return;
+          deferredInstall.prompt();
+          await deferredInstall.userChoice.catch(() => {});
+          deferredInstall = null;
+          pwaBtn.hidden = true;
+        });
+
+        const recalcFuel = () => {
+          const min = Math.max(1, Number($("mFuelMin")?.value) || 45);
+          const lap = Math.max(10, Number($("mFuelLap")?.value) || 105);
+          const perLap = Math.max(0.1, Number($("mFuelPerLap")?.value) || 2.85);
+          const tank = Math.max(5, Number($("mFuelTank")?.value) || 106);
+          const margin = Math.max(0, Number($("mFuelMargin")?.value) || 1);
+          const laps = Math.ceil((min * 60) / lap);
+          const total = (laps + margin) * perLap;
+          const stintLaps = Math.max(1, Math.floor(tank / perLap));
+          const stops = Math.max(0, Math.ceil(total / tank) - 1);
+          if ($("mFuelOutLaps")) $("mFuelOutLaps").textContent = laps + " v";
+          if ($("mFuelOutTotal")) $("mFuelOutTotal").textContent = total.toFixed(1) + " L";
+          if ($("mFuelOutStops")) $("mFuelOutStops").textContent = stops === 0 ? "0 (sin parada)" : String(stops);
+          if ($("mFuelOutStint")) $("mFuelOutStint").textContent = stintLaps + " v (" + tank.toFixed(0) + " L)";
+        };
+        ["mFuelMin", "mFuelLap", "mFuelPerLap", "mFuelTank", "mFuelMargin"].forEach((id) => {
+          $(id)?.addEventListener("input", recalcFuel);
+          $(id)?.addEventListener("change", recalcFuel);
+        });
+        document.querySelectorAll("[data-mfuel-min]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const v = btn.getAttribute("data-mfuel-min");
+            const inp = $("mFuelMin");
+            if (inp && v) inp.value = v;
+            document.querySelectorAll("[data-mfuel-min]").forEach((b) => b.classList.toggle("is-on", b === btn));
+            recalcFuel();
+          });
+        });
+        recalcFuel();
         $("mLocalFilesInput")?.addEventListener("change", (e) => void handleLocalFiles(e.target?.files));
         $("mLocalFolderInput")?.addEventListener("change", (e) => void handleLocalFiles(e.target?.files));
         $("mPickFolderBtn")?.addEventListener("click", async () => {

@@ -75,12 +75,14 @@ const appSchema = {
       <p class="r-lead" data-i18n="app.lead">La aplicación de escritorio oficial de Muntrume Motorsport. Sincroniza los setups de carrera, clasificación y lluvia en tus carpetas de iRacing y muestra en pista barras en directo de acelerador, freno, dirección, marcha y velocidad.</p>
       <div class="app-cta">
         <a id="mmtAppDownloadBtn" class="r-btn r-btn--primary" href="https://api.muntru.me/api/download/latest" target="_blank" rel="noopener noreferrer" data-i18n="app.download">Descargar MMT Sync v{appVersion} (.exe)</a>
-        <a class="r-btn app-btn" href="https://app.muntru.me/"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg> Abrir Web App (app.muntru.me)</a>
-        <button type="button" id="btnLaunchOverlaysWeb" class="r-btn app-btn">Lanzar Overlays en iRacing</button>
-        <button type="button" id="btnInstallPwaWeb" data-mmt-install-pwa class="r-btn app-btn">Instalar como App</button>
-        <a data-i18n="p.6oyqqv" class="r-btn app-btn" href={ROUTES.overlay}>Simulador HUD en vivo</a>
-        <a data-i18n="p.xjhggx" class="r-btn app-btn" href={ROUTES.appInstall}>Guía de instalación</a>
-        <a class="r-btn app-btn" href={ROUTES.appComparativa}>Comparativa</a>
+        <a class="r-btn app-btn app-btn--featured" href="https://app.muntru.me/"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg> Abrir Web App (app.muntru.me)</a>
+      </div>
+      <div class="app-cta app-cta--secondary">
+        <button type="button" id="btnLaunchOverlaysWeb" class="r-btn app-btn r-btn--sm">Lanzar Overlays en iRacing</button>
+        <a data-i18n="p.6oyqqv" class="r-btn app-btn r-btn--sm" href={ROUTES.overlay}>Simulador HUD en vivo</a>
+        <a data-i18n="p.xjhggx" class="r-btn app-btn r-btn--sm" href={ROUTES.appInstall}>Guía de instalación</a>
+        <a class="r-btn app-btn r-btn--sm" href={ROUTES.appComparativa}>Comparativa</a>
+        <button type="button" id="btnInstallPwaWeb" data-mmt-install-pwa class="r-btn app-btn r-btn--sm">Instalar como App</button>
       </div>
       <p id="mmtPwaInstallHint" class="app-bridge-status" hidden>En Brave / Chrome / Edge: pulsa el icono «Instalar aplicación» (⊕) en la barra de direcciones para abrir Muntrume en ventana propia.</p>
       <p id="mmtLocalBridgeStatus" class="app-bridge-status" hidden></p>
@@ -100,6 +102,39 @@ const appSchema = {
         <span aria-hidden="true">·</span>
         <span data-i18n="app.meta.free">Gratis</span>
       </p>
+    </section>
+
+    <!-- RESUMEN DE CAPACIDADES DE MMT SYNC -->
+    <section class="app-card g-bento-card" aria-label="Capacidades de MMT Sync">
+      <div class="app-cmd-head">
+        <div>
+          <span class="g-chip-accent">Escritorio + Web App · v{appVersion}</span>
+          <h2 style="margin-top:8px">Qué hace MMT Sync en tu rig de iRacing</h2>
+          <p class="app-sub">Un binario nativo de menos de 10 MB en Rust/Tauri que une sincronización de setups, HUD en pista y companion móvil sin procesos pesados.</p>
+        </div>
+      </div>
+      <div class="app-features-grid">
+        <div class="app-cmd-tile">
+          <span class="app-cmd-kicker">01 · SETUP VAULT SHA-256</span>
+          <strong>Sincronización automática .sto</strong>
+          <small>Descarga y verifica los setups de carrera, clasificación y lluvia directamente en tus carpetas de iRacing.</small>
+        </div>
+        <div class="app-cmd-tile">
+          <span class="app-cmd-kicker">02 · OVERLAYS 60 HZ NATIVOS</span>
+          <strong>HUD transparente en pista</strong>
+          <small>Relatives, Standings, Pedales, Radar y Combustible en ventana click-through sin Chromium embebido.</small>
+        </div>
+        <div class="app-cmd-tile">
+          <span class="app-cmd-kicker">03 · TELEMETRÍA LOCAL</span>
+          <strong>Lectura directa iRSDK y .ibt</strong>
+          <small>Analiza vueltas, sectores y consumo desde la memoria de iRacing y caché local sin subir archivos.</small>
+        </div>
+        <div class="app-cmd-tile">
+          <span class="app-cmd-kicker">04 · COMPANION MÓVIL</span>
+          <strong>Tu pit-wall en app.muntru.me</strong>
+          <small>Consulta sesiones reales, calculadora de stints offline y accesos rápidos desde el teléfono o tablet.</small>
+        </div>
+      </div>
     </section>
 
     <!-- ======================================================================= -->
@@ -478,7 +513,7 @@ const appSchema = {
     </section>
 
     <!-- SUBPÁGINAS Y HERRAMIENTAS AVANZADAS DE MMT SYNC -->
-    <section data-i18n-aria="p.1eab8y8" class="app-card g-bento-card" data-g-reveal aria-label="Subpáginas de MMT Sync">
+    <section data-i18n-aria="p.1eab8y8" class="app-card g-bento-card" aria-label="Subpáginas de MMT Sync">
       <div class="app-cmd-head">
         <div>
           <span data-i18n="p.1hpx0ms" class="g-chip-accent">Herramientas y Guías</span>
@@ -855,6 +890,9 @@ const appSchema = {
   .app-pod__pills { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 10px; }
   .app-pod__pills span { padding: 3px 7px; border-radius: 6px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); color: #e2e8f0; }
   .app-pod__pills a { padding: 3px 8px; border-radius: 6px; background: rgba(0,230,153,0.15); border: 1px solid rgba(0,230,153,0.4); color: #00e699; font-weight: 800; text-decoration: none; }
+  .app-cta--secondary { margin-top: -4px; gap: 8px; }
+  .app-btn--featured { border-color: color-mix(in srgb, var(--r-accent) 45%, var(--r-line)); }
+  .app-features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
   @media (min-width: 860px) {
     .app-telemetry-card { grid-template-columns: minmax(0, 1fr) minmax(340px, 430px); }
   }
@@ -870,15 +908,7 @@ const appSchema = {
 
 <script is:inline>
   (() => {
-    const btn = document.getElementById("mmtAppDownloadBtn");
-    if (btn) {
-      fetch("https://api.muntru.me/api/download/latest?info=1")
-        .then((r) => (r.ok ? r.json() : null))
-        .then((d) => {
-          if (d && d.version) btn.textContent = `Descargar MMT Sync v${d.version} (.exe)`;
-        })
-        .catch(() => {});
-    }
+    // Version is injected at build time from desktop/package.json (avoids cross-origin preflight/CORS noise).
 
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const canvas = document.getElementById("appTelemetryCanvas");
