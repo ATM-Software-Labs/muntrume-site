@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-get-race-history"
+description = "Enables the get_race_history command without any pre-configured scope."
+commands.allow = ["get_race_history"]
+
+[[permission]]
+identifier = "deny-get-race-history"
+description = "Denies the get_race_history command without any pre-configured scope."
+commands.deny = ["get_race_history"]

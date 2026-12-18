@@ -53,13 +53,24 @@ function renderSectionForTrack(section: HTMLElement, requestedTrack?: string): v
   if (!cat) return;
 
   const scope: BopTimeScope = section.getAttribute("data-scope") === "history" ? "history" : "season";
-  const scopedLaps = filterLapsByScope(cachedLaps, scope);
+  let scopedLaps = filterLapsByScope(cachedLaps, scope);
   const targetTrack = requestedTrack !== undefined ? requestedTrack : section.getAttribute("data-track") || "";
-  const { bestByCatBrand, fastestByCat, selectedTrackByCat, tracksByCat } = selectBestLapsByCategoryBrand(
+  let sel = selectBestLapsByCategoryBrand(
     scopedLaps,
     { [cat]: targetTrack },
     scope === "history" && !requestedTrack ? cachedFallbackBest : undefined,
   );
+  // Season without any lap for this category: show the latest lap Muntru Bot recorded (histórico) instead of a calendar circuit.
+  let historyFallback = false;
+  if (scope === "season" && (sel.tracksByCat[cat] || []).length === 0) {
+    const histSel = selectBestLapsByCategoryBrand(cachedLaps, { [cat]: targetTrack }, undefined);
+    if ((histSel.tracksByCat[cat] || []).length > 0) {
+      sel = histSel;
+      historyFallback = true;
+    }
+  }
+  const { bestByCatBrand, fastestByCat, selectedTrackByCat, tracksByCat } = sel;
+  void historyFallback;
 
   const trackList = tracksByCat[cat] || [];
   const resolvedTrack =
@@ -69,6 +80,16 @@ function renderSectionForTrack(section: HTMLElement, requestedTrack?: string): v
 
   const trackTextEl = section.querySelector<HTMLElement>("[data-active-track-text]");
   if (trackTextEl) trackTextEl.textContent = resolvedTrack;
+  const note = section.querySelector<HTMLElement>("[data-history-note]");
+  if (note) note.classList.toggle("is-hidden", !historyFallback);
+  const cardTrack = document.querySelector<HTMLElement>('[data-cat-track="' + cat + '"]');
+  if (cardTrack) cardTrack.textContent = resolvedTrack;
+  const cardCount = document.querySelector<HTMLElement>('[data-cat-count="' + cat + '"]');
+  if (cardCount) {
+    const rows = section.querySelectorAll<HTMLElement>(".bop-row");
+    const timed = Array.from(rows).filter((r) => Boolean(bestByCatBrand[cat + "::" + (r.getAttribute("data-brand") || "")])).length;
+    cardCount.textContent = timed + "/" + rows.length + " marcas con vuelta";
+  }
 
   const picker = section.querySelector<HTMLElement>("[data-track-picker]");
   const select = section.querySelector<HTMLSelectElement>("[data-track-select]");
@@ -249,8 +270,9 @@ function applyBopPayload(data: {
   cachedLaps = Array.isArray(data.laps) ? data.laps : [];
   cachedFallbackBest = data.bestByCategoryBrand;
 
+  // Fresh payload: pick each category's most recent bot track instead of the pre-rendered one.
   document.querySelectorAll<HTMLElement>(".bop-section[data-cat]").forEach((section) => {
-    renderSectionForTrack(section);
+    renderSectionForTrack(section, "");
   });
 }
 

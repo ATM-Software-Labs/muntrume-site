@@ -10,7 +10,6 @@ import {
 } from "../lib/bop-catalog";
 
 const categories = getAllBopCategories();
-const gt3Cat = categories.find((c) => c.id === "GT3") || categories[0];
 const weekMeta = getActiveWeekScheduleMeta();
 const youtubeHotlaps = getYoutubeHotlaps();
 ---
@@ -76,13 +75,27 @@ const youtubeHotlaps = getYoutubeHotlaps();
       </div>
 
       <div class="bop-cat-grid" aria-label="Subpáginas por categoría">
-        {categories.map((cat) => (
-          <a href={`/bop/${cat.slug}/`} class="bop-cat-card" style={`--cat-accent:${cat.accent};`}>
-            <strong>{cat.title}</strong>
-            <span>{cat.subtitle}</span>
-            <em>Ver tabla {cat.id} →</em>
-          </a>
-        ))}
+        {categories.map((cat) => {
+          const timed = cat.entries.filter((e) => e.lapMs).length;
+          const ref = cat.entries.find((e) => e.isRef);
+          return (
+            <a href={"/bop/" + cat.slug + "/"} class="bop-cat-card bop-cat-card--rich" style={"--cat-accent:" + cat.accent + ";"}>
+              <span class="bop-cat-card__badge">{cat.seriesBadge}</span>
+              <strong>{cat.title}</strong>
+              <span>{cat.subtitle}</span>
+              <span class="bop-cat-card__meta">
+                <span class="bop-cat-card__track">
+                  <svg class="bop-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z" /><circle cx="12" cy="11" r="2.2" /></svg>
+                  <span data-cat-track={cat.id}>{cat.activeTrack}</span>
+                </span>
+                <span data-cat-count={cat.id}>{timed}/{cat.entries.length} marcas con vuelta</span>
+                {ref && <span>Ref. {ref.brand} · {ref.lapFormatted}</span>}
+                {cat.fromHistory && <span class="bop-cat-card__hist">Última actividad anterior a 2027 S1</span>}
+              </span>
+              <em>Ver tabla {cat.id} →</em>
+            </a>
+          );
+        })}
       </div>
 
       <div style="padding:12px 14px;border-radius:12px;border:1px solid var(--r-line);background:var(--r-surface);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--r-muted);">
@@ -92,7 +105,9 @@ const youtubeHotlaps = getYoutubeHotlaps();
         <span>Orden A–Z · Sin nombres de pilotos en filas</span>
       </div>
 
-      {gt3Cat && <BopTableSection cat={gt3Cat} />}
+      <div class="bop-stack">
+        {categories.map((cat) => <BopTableSection cat={cat} />)}
+      </div>
 
       {youtubeHotlaps.length > 0 && (
         <section style="padding:16px;border-radius:14px;border:1px solid var(--r-line);background:var(--r-surface);display:grid;gap:10px;">

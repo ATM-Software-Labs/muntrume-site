@@ -11,6 +11,8 @@ use crate::folders;
 #[serde(rename_all = "camelCase")]
 pub struct Settings {
     pub setups_dir: String,
+    #[serde(default)]
+    pub telemetry_dir: String,
     pub interval_minutes: u32,
     pub auto_sync: bool,
     pub delete_retired: bool,
@@ -103,6 +105,7 @@ impl Default for Settings {
             setups_dir: folders::detect_setups_dir()
                 .map(|path| path.to_string_lossy().to_string())
                 .unwrap_or_default(),
+            telemetry_dir: String::new(),
             interval_minutes: 30,
             auto_sync: true,
             delete_retired: false,
@@ -203,6 +206,19 @@ pub fn set_sync_choice(scope: &str, safe: bool, wet: bool, endurance: bool) -> R
     settings.sync_wet = wet;
     settings.sync_endurance = endurance;
     settings.sync_choice_made = true;
+    save(&settings)?;
+    Ok(settings)
+}
+
+pub fn set_telemetry_dir(dir: &Path, must_exist: bool) -> Result<Settings, String> {
+    if !dir.is_absolute() || dir.components().any(|c| matches!(c, Component::ParentDir)) {
+        return Err("La carpeta de telemetría no es válida.".into());
+    }
+    if must_exist && !dir.is_dir() {
+        return Err("Esa carpeta de telemetría no existe.".into());
+    }
+    let mut settings = load()?;
+    settings.telemetry_dir = dir.to_string_lossy().into_owned();
     save(&settings)?;
     Ok(settings)
 }

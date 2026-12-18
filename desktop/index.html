@@ -78,7 +78,7 @@
           <img src="./favicon.svg" width="24" height="24" alt="Muntrume Motorsport" class="h-[24px] w-[24px] rounded-lg border border-white/15 bg-[#090b0f] shrink-0 shadow-sm" />
           <div class="flex items-baseline gap-1.5">
             <span class="font-display font-extrabold text-[15px] tracking-wider text-white whitespace-nowrap">MMT <span class="text-[#10b981]">SYNC</span></span>
-            <span class="text-[10px] font-mono text-white/35" data-app-version>v0.8.4</span>
+            <span class="text-[10px] font-mono text-white/35" data-app-version>v0.8.6</span>
           </div>
           <span id="irBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] font-medium border border-white/10 bg-[#090c12] text-r-muted whitespace-nowrap shrink-0">
             <span id="irDot" class="w-2 h-2 rounded-full bg-r-muted"></span>
@@ -189,7 +189,7 @@
                     <img src="./favicon.svg" width="44" height="44" alt="Muntrume Motorsport" class="h-11 w-11 rounded-xl shadow-md border border-r-line bg-r-surface" />
                     <div>
                       <div class="mmt-display text-2xl leading-tight text-white">Muntrume Motorsport</div>
-                      <div class="font-mono text-[10px] uppercase tracking-widest text-r-accent font-bold">MMT Sync <span data-app-version>v0.8.4</span> · Native Rust Engine</div>
+                      <div class="font-mono text-[10px] uppercase tracking-widest text-r-accent font-bold">MMT Sync <span data-app-version>v0.8.6</span> · Native Rust Engine</div>
                     </div>
                   </div>
                   <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-r-accent/15 border border-r-accent/40 font-mono text-[10px] font-bold uppercase tracking-wider text-r-accent">
@@ -697,9 +697,10 @@
                 </span>
               </div>
               <div class="flex flex-wrap items-center gap-2 min-w-0">
-                <select id="capturedSessionsSelect" aria-label="Sesiones capturadas automáticamente" class="h-7 rounded-lg border border-white/10 bg-[#090b0f] px-2 text-[11px] font-mono text-white max-w-[300px] truncate cursor-pointer">
-                  <option value="">Sesiones capturadas automáticamente (esperando tanda…)</option>
+                <select id="capturedSessionsSelect" aria-label="Sesiones de telemetría iRacing" class="h-7 rounded-lg border border-white/10 bg-[#090b0f] px-2 text-[11px] font-mono text-white max-w-[300px] truncate cursor-pointer">
+                  <option value="">Buscando telemetrías .ibt…</option>
                 </select>
+                <button type="button" id="btnPickTelemetryFolder" title="Elegir carpeta de telemetría (.ibt) de iRacing" class="h-7 px-2.5 rounded-lg border border-white/10 bg-[#090b0f] hover:border-[#10b981]/60 hover:text-[#34d399] text-[11px] font-mono text-white/80 whitespace-nowrap cursor-pointer transition">Carpeta .ibt</button>
                 <select id="telemetryTrack" aria-label="Circuito de referencia" class="h-7 rounded-lg border border-white/10 bg-[#090b0f] px-2 text-[11px] font-mono text-r-muted max-w-[200px] truncate cursor-pointer">
                   <option value="fuji" selected>Ref: Fuji Speedway</option>
                   <option value="barcelona">Ref: Barcelona-Catalunya</option>
@@ -2354,7 +2355,7 @@
       <div id="floatLayersControlPanel" hidden class="fixed top-20 right-3 z-50 w-[270px] rounded-xl border border-white/15 bg-[#12141a]/95 text-white shadow-[0_12px_36px_rgba(0,0,0,0.75)] pointer-events-auto select-none font-sans">
         <div id="lcpDragHandle" class="flex items-center justify-between px-3 py-2 border-b border-white/10 cursor-move">
           <div class="flex items-center gap-2">
-            <span class="text-xs text-r-accent">â–</span>
+            <span class="text-xs text-r-accent">▪</span>
             <strong class="text-xs font-semibold tracking-wide">Layers Control Panel</strong>
           </div>
           <div class="flex items-center gap-1.5 text-xs text-white/75">
@@ -2434,12 +2435,12 @@
       </div>
 
       <!-- 1. Top-Left (top: 10px, left: 10px): Clean Standings (Pos, Δ Pos, #, Piloto, Marca, Lic/iR, Últ. Box, Gap, Int, Vuelta) -->
-      <div id="floatStandingsCard" class="mmt-float-widget fixed top-[10px] left-[10px] w-max rounded-[6px] text-white text-[11px] font-mono tabular-nums pointer-events-auto overflow-hidden" style="background: rgba(10, 14, 20, 0.86); border: 1px solid rgba(255, 255, 255, 0.09); box-shadow: none !important; text-shadow: 0 1px 2px rgba(0,0,0,0.85);" data-widget="standings">
+      <div id="floatStandingsCard" class="mmt-float-widget fixed top-[10px] left-[10px] w-max rounded-[6px] text-white text-[11px] font-mono tabular-nums pointer-events-auto overflow-hidden" style="background: transparent !important; border: none !important; box-shadow: none !important;" data-widget="standings">
         <div id="ovStandingsFloat"></div>
       </div>
 
       <!-- 2. Bottom-Left (bottom: 12px, left: 10px): Clean Relative Radar -->
-      <div id="floatRelativeCard" class="mmt-float-widget fixed bottom-[12px] left-[10px] w-[356px] max-w-[356px] rounded-[6px] text-white text-[11.5px] tabular-nums pointer-events-auto overflow-hidden" style="background: rgba(10, 14, 20, 0.86); border: 1px solid rgba(255, 255, 255, 0.09); box-shadow: none !important; text-shadow: 0 1px 2px rgba(0,0,0,0.85);" data-widget="relative">
+      <div id="floatRelativeCard" class="mmt-float-widget fixed bottom-[12px] left-[10px] w-[340px] max-w-[340px] rounded-[6px] text-white text-[11.5px] tabular-nums pointer-events-auto overflow-hidden" style="background: transparent !important; border: none !important; box-shadow: none !important;" data-widget="relative">
         <div id="ovRelativeFloat"></div>
       </div>
 

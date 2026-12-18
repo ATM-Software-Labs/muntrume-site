@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-read-career-mode-files"
+description = "Enables the read_career_mode_files command without any pre-configured scope."
+commands.allow = ["read_career_mode_files"]
+
+[[permission]]
+identifier = "deny-read-career-mode-files"
+description = "Denies the read_career_mode_files command without any pre-configured scope."
+commands.deny = ["read_career_mode_files"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-list-captured-sessions"
+description = "Enables the list_captured_sessions command without any pre-configured scope."
+commands.allow = ["list_captured_sessions"]
+
+[[permission]]
+identifier = "deny-list-captured-sessions"
+description = "Denies the list_captured_sessions command without any pre-configured scope."
+commands.deny = ["list_captured_sessions"]

@@ -9,7 +9,7 @@ const { cat } = Astro.props;
 const hasRef = cat.entries.some((e) => e.isRef);
 ---
 
-<section class="bop-section" data-cat={cat.id} data-track={cat.activeTrack} data-scope="season" data-sort="az" style={`--cat-accent:${cat.accent};`}>
+<section class="bop-section" data-cat={cat.id} data-track={cat.activeTrack} data-scope="season" data-history-fallback={cat.fromHistory ? "1" : undefined} data-sort="az" style={`--cat-accent:${cat.accent};`}>
   <div class="bop-section__head">
     <div>
       <div class="bop-section__title-row">
@@ -21,6 +21,8 @@ const hasRef = cat.entries.some((e) => e.isRef);
           </svg>
           <span data-active-track-text>{cat.activeTrack}</span>
         </span>
+        {cat.fromHistory && <span class="bop-history-note" data-history-note>Última actividad registrada por Muntru Bot (anterior a 2027 S1)</span>}
+        {!cat.fromHistory && <span class="bop-history-note is-hidden" data-history-note>Última actividad registrada por Muntru Bot (anterior a 2027 S1)</span>}
       </div>
       <p class="bop-section__sub">{cat.subtitle}</p>
     </div>

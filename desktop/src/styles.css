@@ -1473,3 +1473,138 @@ main > #viewPerformance:not([hidden]) {
   overscroll-behavior: contain;
   padding-bottom: 12px;
 }
+
+
+/* ===== MMT Standings V2 & Relatives (bundled for Tauri CSP) ===== */
+.mmt-v2{font-family:Inter, "Segoe UI", Roboto, system-ui, -apple-system, sans-serif;color:#f1f5f9;font-size:12px;line-height:1;-webkit-font-smoothing:antialiased;text-shadow:0 1px 1px rgba(0,0,0,.65);user-select:none}
+.mmt-v2 span{font-size:inherit;font-family:inherit;font-weight:inherit;font-style:normal;line-height:inherit;letter-spacing:inherit;text-transform:none;margin:0;padding:0;border:0;background:transparent;width:auto;min-width:0;max-width:none;box-shadow:none}
+.mmt-v2 b{font:inherit;font-weight:800}
+.mmt-v2 .n{font-family:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.mmt-v2-std{display:flex;flex-direction:column;gap:10px;width:max-content;padding:2px}
+.mmt-v2-block{display:flex;flex-direction:column;gap:2px}
+.mmt-v2-head{display:inline-flex;align-self:flex-start;align-items:center;gap:9px;height:24px;padding:0 9px 0 6px;margin-bottom:4px;border-radius:4px;background:rgba(17,21,28,.9);border-left:3px solid var(--cls,#38bdf8);font-weight:700;font-size:12.5px;white-space:nowrap}
+.mmt-v2 .mmt-v2-sess{display:inline-flex;align-items:center;justify-content:center;min-width:14px;font-weight:800;color:#fde68a}
+.mmt-v2 .mmt-v2-sess.s-Q{color:#fbbf24}.mmt-v2 .mmt-v2-sess.s-P,.mmt-v2 .mmt-v2-sess.s-T{color:#7dd3fc}
+.mmt-v2 .mmt-v2-clsname{font-weight:800;letter-spacing:.02em}
+.mmt-v2 .mmt-v2-hi{display:inline-flex;align-items:center;gap:3px;color:#f8fafc}
+.mmt-v2-hi b{font-weight:800;letter-spacing:.02em}
+.mmt-v2-hi svg{opacity:.9}
+.mmt-v2-row{position:relative;display:flex;align-items:center;gap:5px;height:22px;padding:0 6px 0 7px;border-radius:3px;background:rgba(20,24,31,.86);white-space:nowrap;overflow:hidden}
+.mmt-v2-row::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--cls,#38bdf8)}
+.mmt-v2-row.is-self{background:linear-gradient(90deg,rgba(13,148,136,.34),rgba(13,148,136,.16) 60%,rgba(20,24,31,.86))}
+.mmt-v2-row.is-dnf{opacity:.5}
+.mmt-v2-row.is-dnf .c-name{text-decoration:line-through;text-decoration-color:rgba(248,113,113,.7)}
+.mmt-v2-sep{height:6px;margin:0 6px;border-top:1px dashed rgba(255,255,255,.14)}
+.mmt-v2 .c-pos{width:20px;text-align:center;font-weight:700}
+.mmt-v2 .c-flash{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:3px}
+.mmt-v2 .c-flash.up{color:#4ade80}.mmt-v2 .c-flash.down{color:#f87171}
+.mmt-v2 .c-pd{width:28px;display:inline-flex;align-items:center;gap:2px;font-weight:700;font-size:11.5px}
+.mmt-v2 .up{color:#4ade80}.mmt-v2 .down{color:#f87171}.mmt-v2 .flat{color:rgba(255,255,255,.28)}
+.mmt-v2 .c-num{width:26px;text-align:center;font-weight:700}
+.mmt-v2 .c-name{width:122px;overflow:hidden;text-overflow:ellipsis;font-weight:600;font-size:12.5px}
+.mmt-v2 .c-brand{width:18px;display:inline-flex;align-items:center;justify-content:center;opacity:.95}
+.mmt-v2 .c-tag{display:inline-flex;align-items:center;height:13px;padding:0 3px;border-radius:2px;font-size:8.5px;font-weight:800;letter-spacing:.03em}
+.mmt-v2 .t-pit{background:rgba(245,158,11,.25);color:#fcd34d}.mmt-v2 .t-out{background:rgba(14,165,233,.25);color:#7dd3fc}
+.mmt-v2 .t-bad{background:rgba(239,68,68,.3);color:#fca5a5}.mmt-v2 .t-dim{background:rgba(148,163,184,.22);color:#cbd5e1}
+.mmt-v2 .c-lic{display:inline-flex;align-items:center;justify-content:center;height:17px;padding:0 5px;border-radius:8px 0 0 8px;font-size:11px;font-weight:700;color:#fff;background:#1e6b78}
+.mmt-v2 .lic-A{background:#155e75}.mmt-v2 .lic-B{background:#166534}.mmt-v2 .lic-C{background:#a16207}
+.mmt-v2 .lic-D{background:#c2410c}.mmt-v2 .lic-R{background:#b91c1c}.mmt-v2 .lic-P{background:#1e293b}
+.mmt-v2 .c-lic.solo{border-radius:8px}
+.mmt-v2 .c-ir{display:inline-flex;align-items:center;gap:4px;height:17px;padding:0 6px 0 4px;margin-left:-5px;border-radius:0 8px 8px 0;background:rgba(71,85,105,.55);font-size:11px;font-weight:700;color:#f8fafc}
+.mmt-v2 .c-ir .d{display:inline-flex;align-items:center;gap:1px;color:#e2e8f0}
+.mmt-v2 .c-ir .d.up svg{color:#4ade80}.mmt-v2 .c-ir .d.down svg{color:#f87171}
+.mmt-v2 .c-lic + .c-ir{margin-left:-5px}
+.mmt-v2-std .c-ir{min-width:76px;justify-content:space-between}
+.mmt-v2-rrow .c-ir{min-width:62px;justify-content:space-between}
+.mmt-v2 .c-gap,.mmt-v2 .c-int{width:36px;text-align:right;font-weight:600}
+.mmt-v2 .c-gap.lbl,.mmt-v2 .c-int.lbl{font-family:Inter, "Segoe UI", Roboto, system-ui, -apple-system, sans-serif;font-weight:700;font-size:11px;color:#e2e8f0}
+.mmt-v2 .c-gap.lapdown{color:#7dd3fc}.mmt-v2 .c-gap.lapup{color:#fb923c}
+.mmt-v2 .c-lap{width:54px;text-align:right;font-weight:600;padding-bottom:1px;border-bottom:2px solid transparent}
+.mmt-v2 .c-lap.sb{color:#f5d0fe;border-bottom-color:#c026d3;background:linear-gradient(0deg,rgba(192,38,211,.32),transparent 75%)}
+.mmt-v2 .c-lap.pb{color:#dcfce7;border-bottom-color:#16a34a;background:linear-gradient(0deg,rgba(22,163,74,.28),transparent 75%)}
+.mmt-v2 .c-rl{width:24px;text-align:right;font-weight:600;font-size:11.5px}
+.mmt-v2 .c-rl.g{color:#4ade80}.mmt-v2 .c-rl.a{color:#fbbf24}.mmt-v2 .c-rl.r{color:#f87171}.mmt-v2 .c-rl.p{color:#e879f9}.mmt-v2 .c-rl.x{color:rgba(255,255,255,.28)}
+.mmt-v2-rel{width:340px;padding:7px 6px 6px;border-radius:7px;background:rgba(12,15,20,.9);box-sizing:border-box}
+.mmt-v2-rtop,.mmt-v2-rfoot{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 3px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.mmt-v2-rtop{height:20px;margin-bottom:4px}
+.mmt-v2-rfoot{height:18px;margin-top:5px;color:#f8fafc}
+.mmt-v2-rfoot .race{color:#fca5a5}
+.mmt-v2-rrow{display:flex;align-items:center;gap:5px;height:21px;padding:0 4px;border-radius:3px;white-space:nowrap;overflow:hidden}
+.mmt-v2-rrow.is-alt{background:rgba(255,255,255,.025)}
+.mmt-v2-rrow.is-self{background:rgba(245,158,11,.12)}
+.mmt-v2-rrow.is-pit{opacity:.55}
+.mmt-v2-rrow .r-pos{width:20px;text-align:right;font-weight:700}
+.mmt-v2-rrow .r-num{width:34px;text-align:right;font-weight:700}
+.mmt-v2-rrow .r-name{flex:1 1 0%;min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:700;font-size:12.5px}
+.mmt-v2-rrow .r-tags{display:inline-flex;gap:2px}
+.mmt-v2-rrow .c-lic{height:16px;font-size:10.5px;padding:0 4px;border-radius:3px}
+.mmt-v2-rrow .c-ir{height:16px;margin-left:0;border-radius:3px;background:#f8fafc;color:#0f172a;text-shadow:none;font-size:10.5px;padding:0 4px}
+.mmt-v2-rrow .c-lic + .c-ir{margin-left:3px}
+.mmt-v2-rrow .c-ir .d{color:#0f172a}
+.mmt-v2-rrow .c-ir .d.up svg{color:#16a34a}.mmt-v2-rrow .c-ir .d.down svg{color:#dc2626}
+.mmt-v2-rrow .r-delta{width:34px;text-align:right;font-weight:700}
+.mmt-v2-empty{padding:10px 12px;border-radius:6px;background:rgba(12,15,20,.88);font-size:11px;color:rgba(255,255,255,.55);text-align:center}
+
+/* Ensure SVG icons inside .mmt-v2 stay inline inside flex rows (override Tailwind preflight display:block) */
+.mmt-v2 svg {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+/* Transparent outer wrapper for Standings V2 and Relatives compacto so they don't paint double frames */
+html.overlay-mode #floatStandingsCard,
+html.overlay-mode #floatRelativeCard {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* ===== MMT Sync Picker (bundled for Tauri CSP) ===== */
+.mmt-pick-overlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(3,5,8,.72);backdrop-filter:blur(4px)}
+.mmt-pick{width:min(420px,calc(100vw - 32px));background:#0b0e14;border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:18px;color:#e8ecf1;box-shadow:0 20px 60px rgba(0,0,0,.5);font:inherit}
+.mmt-pick h2{margin:0 0 4px;font-size:14px;font-weight:700}
+.mmt-pick p.sub{margin:0 0 14px;font-size:11.5px;color:rgba(255,255,255,.55)}
+.mmt-pick-opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:#090c12;color:inherit;cursor:pointer;margin-bottom:8px}
+.mmt-pick-opt[aria-checked="true"]{border-color:#10b981;background:rgba(16,185,129,.08)}
+.mmt-pick-dot{flex:none;width:14px;height:14px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);margin-top:2px}
+.mmt-pick-opt[aria-checked="true"] .mmt-pick-dot{border-color:#10b981;box-shadow:inset 0 0 0 3px #0b0e14;background:#10b981}
+.mmt-pick-opt b{display:block;font-size:12px}
+.mmt-pick-opt span.d{display:block;font-size:11px;color:rgba(255,255,255,.5);margin-top:2px}
+.mmt-pick-extras{margin:10px 0 4px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)}
+.mmt-pick-extras .lbl{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.45);font-family:ui-monospace,monospace;margin-bottom:6px}
+.mmt-pick-chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;margin:0 6px 6px 0;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:#090c12;color:rgba(255,255,255,.75);font-size:11px;cursor:pointer}
+.mmt-pick-chip[aria-pressed="true"]{border-color:#10b981;color:#34d399;background:rgba(16,185,129,.1)}
+.mmt-pick-note{font-size:10.5px;color:rgba(255,255,255,.4);margin:6px 0 0}
+.mmt-pick-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.mmt-pick-actions button{height:30px;padding:0 14px;border-radius:8px;font-size:11.5px;font-weight:700;cursor:pointer}
+.mmt-pick-cancel{border:1px solid rgba(255,255,255,.12);background:transparent;color:rgba(255,255,255,.75)}
+.mmt-pick-ok{border:0;background:#10b981;color:#04130d}
+.mmt-sync-meta{display:inline-flex;align-items:center;gap:6px;margin-left:6px}
+.mmt-quota{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:#090c12;color:rgba(255,255,255,.7);font:600 10.5px ui-monospace,monospace;white-space:nowrap}
+.mmt-quota[data-full="true"]{border-color:rgba(251,191,36,.5);color:#fbbf24}
+.mmt-pick-link{height:22px;padding:0 8px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:transparent;color:inherit;opacity:.8;font-size:10.5px;cursor:pointer;white-space:nowrap}
+.mmt-pick-link:hover{color:#fff;border-color:rgba(255,255,255,.25)}
+.mmt-sync-meta .mmt-pick-link{color:#e5e7eb;opacity:1;border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.04)}
+.mmt-sync-meta .mmt-pick-link:hover{color:#fff;border-color:rgba(255,255,255,.4)}
+.mmt-pick-link:focus-visible,.mmt-pick-opt:focus-visible,.mmt-pick-chip:focus-visible,.mmt-pick-actions button:focus-visible{outline:2px solid #34d399;outline-offset:2px}
+.mmt-pick-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+
+/* ===== MMT Smart Overlay Layout Studio (bundled for Tauri CSP) ===== */
+#mmtSmartLayoutControls .mmt-smart-btn{height:24px;padding:0 8px;border-radius:6px;border:1px solid rgba(255,255,255,.10);background:#121722;color:rgba(255,255,255,.85);font-size:10.5px;font-weight:600;cursor:pointer;white-space:nowrap;transition:border-color .14s,color .14s}
+#mmtSmartLayoutControls .mmt-smart-btn:hover{border-color:rgba(16,185,129,.5)}
+#mmtSmartLayoutControls .mmt-smart-btn.is-on{border-color:rgba(16,185,129,.45);background:rgba(16,185,129,.15);color:#6ee7b7}
+#mmtSmartLayoutControls .mmt-smart-status{font:500 10px/1.2 ui-monospace,Menlo,monospace;color:rgba(255,255,255,.55);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mmtSafeZonesLayer{position:absolute;inset:0;pointer-events:none;z-index:1}
+#mmtSafeZonesLayer[hidden]{display:none!important}
+.mmt-safe-zone{position:absolute;box-sizing:border-box;border:1.5px dashed rgba(255,255,255,.28);border-radius:6px;display:flex;align-items:flex-start;justify-content:center;padding-top:6px}
+.mmt-safe-zone>span{font:700 15px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;border-radius:4px;background:rgba(5,8,14,.72);color:rgba(255,255,255,.82);white-space:nowrap}
+.mmt-safe-zone--track_sightline{background:rgba(56,189,248,.07);border-color:rgba(56,189,248,.45)}
+.mmt-safe-zone--track_sightline>span{color:#7dd3fc}
+.mmt-safe-zone--virtual_mirror{background:rgba(251,191,36,.10);border-color:rgba(251,191,36,.55)}
+.mmt-safe-zone--virtual_mirror>span{color:#fcd34d}
+.mmt-safe-zone--obs_webcam,.mmt-safe-zone--obs_alerts{background:rgba(244,63,94,.10);border-color:rgba(244,63,94,.55)}
+.mmt-safe-zone--obs_webcam>span,.mmt-safe-zone--obs_alerts>span{color:#fda4af}
+html.overlay-mode #mmtSafeZonesLayer,html.overlay-mode #mmtSmartLayoutControls{display:none!important}
+#overlayStage.mmt-layout-view > .mmt-hud-widget{outline:1px solid rgba(255,255,255,.10);outline-offset:2px}

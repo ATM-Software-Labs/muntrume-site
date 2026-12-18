@@ -21,6 +21,8 @@ export interface BopTrackOption {
   key: string;
   label: string;
   brandCount: number;
+  /** Timestamp (ms) of the most recent bot lap recorded on this track. */
+  lastMs?: number;
 }
 
 export type BopTimeScope = "season" | "history";
@@ -159,7 +161,7 @@ export function formatTrackDisplay(track: string | undefined | null): string {
       const [, pre, core, post] = m;
       if (/^(gp|gt|f1|vir|ctmp|nec|imsa)$/i.test(core)) return `${pre}${core.toUpperCase()}${post}`;
       if (!pre && /^(de|del|des|du|la|le|les|di|of|and)$/i.test(core)) return `${core.toLowerCase()}${post}`;
-      return `${pre}${core.charAt(0).toUpperCase()}${core.slice(1).toLowerCase()}${post}`;
+      return `${pre}${core.charAt(0).toUpperCase()}${core.slice(1).toLowerCase()}${post}`.replace(/-(\p{L})/gu, (_, c) => "-" + c.toUpperCase());
     })
     .join(" ");
 }
@@ -204,7 +206,7 @@ export function getAvailableTracksByCategory(
   laps: BopLapRecord[],
   preferredTracksByCat: Record<string, string> = {},
 ): Record<string, BopTrackOption[]> {
-  const map: Record<string, Map<string, { label: string; brands: Set<string> }>> = {};
+  const map: Record<string, Map<string, { label: string; brands: Set<string>; lastMs: number }>> = {};
 
   for (const l of Array.isArray(laps) ? laps : []) {
     const cat = normalizeLapCategory(l);
@@ -214,8 +216,10 @@ export function getAvailableTracksByCategory(
     const tKey = normalizeTrackKey(rawTrack);
     if (!tKey) continue;
     if (!map[cat]) map[cat] = new Map();
-    const cur = map[cat].get(tKey) || { label: formatTrackDisplay(rawTrack), brands: new Set<string>() };
+    const cur = map[cat].get(tKey) || { label: formatTrackDisplay(rawTrack), brands: new Set<string>(), lastMs: 0 };
     cur.brands.add(String(l.brand));
+    const ts = Number(l.timestampMs);
+    if (Number.isFinite(ts) && ts > cur.lastMs) cur.lastMs = ts;
     map[cat].set(tKey, cur);
   }
 
@@ -226,14 +230,18 @@ export function getAvailableTracksByCategory(
       key,
       label: info.label,
       brandCount: info.brands.size,
+      lastMs: info.lastMs,
     }));
+    // Default circuit = the one with the most recent lap recorded by Muntru Bot in this category,
+    // so the page follows real Discord #laps activity instead of an alphabetical tie-break.
     list.sort((a, b) => {
-      const aPref = pref && trackMatches(a.label, pref) ? 1 : 0;
-      const bPref = pref && trackMatches(b.label, pref) ? 1 : 0;
-      if (aPref !== bPref) return bPref - aPref;
+      const aLast = a.lastMs || 0;
+      const bLast = b.lastMs || 0;
+      if (aLast !== bLast) return bLast - aLast;
       if (a.brandCount !== b.brandCount) return b.brandCount - a.brandCount;
       return a.label.localeCompare(b.label, "es");
     });
+    void pref;
     out[cat] = list;
   }
   return out;
@@ -270,7 +278,7 @@ export function selectBestLapsByCategoryBrand(
       ? catLaps.filter((l) => trackMatches(extractLapTrack(l), requestedTrack))
       : [];
 
-    let chosenLabel = requestedTrack ? formatTrackDisplay(requestedTrack) : "";
+    let chosenLabel = requestedTrack && pool.length > 0 ? formatTrackDisplay(requestedTrack) : "";
 
     // Never merge laps across different tracks: if requested track has no laps, pick the single best track with data.
     if (pool.length === 0) {

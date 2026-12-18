@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-find-latest-replay-clip"
+description = "Enables the find_latest_replay_clip command without any pre-configured scope."
+commands.allow = ["find_latest_replay_clip"]
+
+[[permission]]
+identifier = "deny-find-latest-replay-clip"
+description = "Denies the find_latest_replay_clip command without any pre-configured scope."
+commands.deny = ["find_latest_replay_clip"]
