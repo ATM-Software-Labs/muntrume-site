@@ -455,6 +455,77 @@ export function pickTrackClassVideos(series, track, config = "") {
   return { key, items, fallback: fb ? { id: fb, url: youtubeUrl(fb) } : null };
 }
 
+/**
+ * Richer weekly references per calendar track layout AND class: track guide, setup video and hotlap from a setup shop.
+ * Every id was checked with YouTube oEmbed (title names this track and this class/car). A missing role means no verified
+ * video of that track+class was found; nothing from another circuit is substituted.
+ */
+export const TRACK_CLASS_REFERENCES = Object.freeze({
+  watkinsclassic: Object.freeze({
+    GTP: Object.freeze({ car: "IMSA GTP", guide: "d0R0jVP7Vow", setup: "wWryqY0Ma_s", hotlap: "55IaGK808hg" }),
+    LMP2: Object.freeze({ car: "Dallara P217", hotlap: "wNvAQftgP-M" }),
+    GTD: Object.freeze({ car: "BMW M4 GT3", guide: "dYR-1LxA6Ts", hotlap: "9e_IEZAZ1lQ" }),
+    GT3: Object.freeze({ car: "BMW M4 GT3", guide: "dYR-1LxA6Ts", hotlap: "9e_IEZAZ1lQ" }),
+  }),
+  monza: Object.freeze({
+    GT3: Object.freeze({ car: "Porsche 911 GT3 R", guide: "NJyK_hrHnig", setup: "1ltp4bWvMXU", hotlap: "H5DpAE5bHzI" }),
+    GTD: Object.freeze({ car: "Porsche 911 GT3 R", guide: "NJyK_hrHnig", setup: "1ltp4bWvMXU", hotlap: "H5DpAE5bHzI" }),
+  }),
+  paulricard: Object.freeze({
+    GTP: Object.freeze({ car: "Acura ARX-06 GTP", hotlap: "CblG0cLkrGk" }),
+    GT3: Object.freeze({ car: "Ferrari 296 GT3", hotlap: "rDi6EHZG8KQ" }),
+    GTD: Object.freeze({ car: "Ferrari 296 GT3", hotlap: "rDi6EHZG8KQ" }),
+    LMP2: Object.freeze({ car: "Dallara P217", hotlap: "RuGuT8L22P8" }),
+    track: Object.freeze({ car: "", guide: "jFjaqsW4vLI" }),
+  }),
+  okayama: Object.freeze({
+    GS: Object.freeze({ car: "Porsche 718 Cayman GT4", guide: "4_awALzAXsk", hotlap: "IhL61zNSFbo" }),
+    GT4: Object.freeze({ car: "Porsche 718 Cayman GT4", guide: "4_awALzAXsk", hotlap: "IhL61zNSFbo" }),
+    TCR: Object.freeze({ car: "TCR", guide: "f9fFLGTDcZE", setup: "wAPB7uwKFVw", hotlap: "c9PzYvZQp6I" }),
+  }),
+  hockenheim: Object.freeze({
+    GT4: Object.freeze({ car: "Porsche 718 Cayman GT4", guide: "_A60cfWGyeg", setup: "3nElNXxPfT0", hotlap: "n3EWnp9yfTM" }),
+    GS: Object.freeze({ car: "Porsche 718 Cayman GT4", guide: "_A60cfWGyeg", setup: "3nElNXxPfT0", hotlap: "n3EWnp9yfTM" }),
+    LMP3: Object.freeze({ car: "Ligier JS P320", guide: "IeepLnuwG1I", setup: "uxNCbDRrOkw", hotlap: "AxYxvon8jzk" }),
+  }),
+  nurburgringcombined: Object.freeze({
+    Cup: Object.freeze({ car: "Porsche 911 Cup (992.2)", guide: "e1wo6YV0hgo", setup: "14eN7lESKe8", hotlap: "qFqyy8-XdMU" }),
+  }),
+  mugello: Object.freeze({
+    Challenge: Object.freeze({ car: "Ferrari 296 Challenge", guide: "xQRP7D9nkx4" }),
+  }),
+  silverstone: Object.freeze({
+    SF23: Object.freeze({ car: "Super Formula SF23", guide: "ERXGZPWqc60", setup: "3eY91scPVYM", hotlap: "pK5IU-PGY7E", extra: "dt_CgOZoq-M" }),
+    F3: Object.freeze({ car: "Dallara F3", guide: "Qmlyet8Lt4g", setup: "s2jJxQdi2SQ", hotlap: "qBlafsWQcV4" }),
+  }),
+});
+export const REFERENCE_ROLES = Object.freeze(["guide", "setup", "hotlap", "extra"]);
+
+/** References for a series on its calendar track, grouped per class. */
+export function pickTrackClassReferences(series, track, config = "") {
+  const cfg = SERIES_GUIDES[series];
+  const key = calendarTrackKey(track, config);
+  const table = (key && TRACK_CLASS_REFERENCES[key]) || null;
+  const classes = [];
+  const used = new Set();
+  if (cfg && table) {
+    for (const cls of cfg.classes) {
+      const v = table[cls.name];
+      if (!v) continue;
+      const refs = [];
+      for (const role of REFERENCE_ROLES) {
+        const id = v[role] && youtubeId(v[role]);
+        if (!id || used.has(id)) continue;
+        used.add(id);
+        refs.push({ role, id, url: youtubeUrl(id) });
+      }
+      if (refs.length) classes.push({ className: cls.name, car: v.car || cls.name, refs });
+    }
+  }
+  const tg = table && table.track && table.track.guide ? youtubeId(table.track.guide) : null;
+  return { key, classes, trackGuide: tg ? { id: tg, url: youtubeUrl(tg) } : null, ids: [...used, ...(tg ? [tg] : [])] };
+}
+
 export const SEASON_LABEL = "2027 S1";
 
 /** Only real raster images are accepted as covers (Discord never renders SVG): series logo, YouTube thumb, muntru.me raster, attachment. */
@@ -536,6 +607,7 @@ const T = {
     cars: "Pulsa un botón de abajo para abrir la ficha del coche",
     footer: "Guía de circuito y hotlaps cada semana en este hilo",
     hotlap: "Hotlap Open", trackGuide: "Guía de circuito", trackCard: "Ficha del circuito", hotlapCat: "Hotlap {cls} · {car}", metaTag: "meta",
+    refGuide: "Guía de circuito", refSetup: "Setup", refHotlap: "Hotlap",
   },
   en: {
     thread: "{short} · Guide & hotlap",
@@ -546,6 +618,7 @@ const T = {
     cars: "Tap a button below to open the car page",
     footer: "Weekly track guide and hotlaps in this thread",
     hotlap: "Open hotlap", trackGuide: "Track guide", trackCard: "Track page", hotlapCat: "Hotlap {cls} · {car}", metaTag: "meta",
+    refGuide: "Track guide", refSetup: "Setup", refHotlap: "Hotlap",
   },
   ca: {
     thread: "{short} · Guia i hotlap",
@@ -556,6 +629,7 @@ const T = {
     cars: "Prem un botó de sota per obrir la fitxa del cotxe",
     footer: "Guia de circuit i hotlaps cada setmana en aquest fil",
     hotlap: "Hotlap Open", trackGuide: "Guia de circuit", trackCard: "Fitxa del circuit", hotlapCat: "Hotlap {cls} · {car}", metaTag: "meta",
+    refGuide: "Guia de circuit", refSetup: "Setup", refHotlap: "Hotlap",
   },
 };
 const tr = (lang) => T[lang] || T.es;
@@ -626,6 +700,37 @@ export function buildWeeklyUpdate({ series = "imsa", lang = "es", weekNum = 1, t
   const trackName = clean(track, 90);
   const layout = clean(config, 40);
   const trackUrl = trackPageUrl(trackName, origin);
+  const rich = pickTrackClassReferences(series, trackName, layout);
+  const titleTrack = layout ? trackName + " (" + layout + ")" : trackName;
+  const lines = [
+    "**" + SEASON_LABEL + " · " + titleTrack + "** — " + cfg.open,
+  ];
+  if (trackUrl) lines.push(t.trackCard + ": <" + trackUrl + ">");
+  const cleanHotlap = clean(hotlap, 40);
+  if (cleanHotlap) lines.push("**" + t.hotlap + ":** " + cleanHotlap);
+
+  if (rich.classes.length) {
+    const roleLabel = { guide: t.refGuide, setup: t.refSetup, hotlap: t.refHotlap, extra: t.refHotlap };
+    const multi = cfg.classes.length > 1;
+    const shown = new Set();
+    for (const c of rich.classes) {
+      for (const ref of c.refs) {
+        const car = c.car && c.car !== c.className ? " · " + c.car : "";
+        const label = roleLabel[ref.role] + " · " + c.className + car;
+        lines.push("", "**" + label + "**", ref.url);
+        shown.add(ref.id);
+      }
+    }
+    if (rich.trackGuide && !shown.has(rich.trackGuide.id)) {
+      lines.push("", "**" + t.trackGuide + " · " + trackName + "**", rich.trackGuide.url);
+    }
+    return {
+      content: lines.join("\n").slice(0, 1980),
+      allowed_mentions: { parse: [] },
+      dedupeKey: "week:" + cfg.key + ":" + weekNum,
+    };
+  }
+
   const picked = pickTrackClassVideos(series, trackName, layout);
   // Explicit hotlaps are only accepted when they are videos catalogued for this very track.
   const allowed = new Set(Object.values((picked.key && TRACK_CLASS_VIDEOS[picked.key]) || {}).map((v) => youtubeId(v && v.id)).filter(Boolean));
@@ -637,14 +742,6 @@ export function buildWeeklyUpdate({ series = "imsa", lang = "es", weekNum = 1, t
     }).filter(Boolean)
     : picked.items;
   const trackVid = youtubeId(video) && allowed.has(youtubeId(video)) ? youtubeId(video) : null;
-
-  const titleTrack = layout ? trackName + " (" + layout + ")" : trackName;
-  const lines = [
-    "**" + SEASON_LABEL + " · " + titleTrack + "** — " + cfg.open,
-  ];
-  if (trackUrl) lines.push(t.trackCard + ": <" + trackUrl + ">");
-  const cleanHotlap = clean(hotlap, 40);
-  if (cleanHotlap) lines.push("**" + t.hotlap + ":** " + cleanHotlap);
 
   if (trackVid) {
     lines.push("", "**" + t.trackGuide + " · " + trackName + "**", youtubeUrl(trackVid));

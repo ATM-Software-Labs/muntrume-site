@@ -70,7 +70,7 @@ test("guides-hotlaps: weekly update posts plain-text YouTube URLs on bare lines 
   assert.doesNotMatch(u.content, /\/guides\//);
   // Every YouTube URL is on its own bare line (no markdown link, no <>, no code block)
   const ytLines = u.content.split("\n").filter((l) => /youtube\.com|youtu\.be/i.test(l));
-  assert.equal(ytLines.length, 3, "IMSA: 3 class hotlaps (GTP, LMP2, GTD), each of Watkins Glen Classic Boot");
+  assert.equal(ytLines.length, 6, "IMSA: guide/setup/hotlap references of Watkins Glen Classic Boot for GTP, LMP2, GTD");
   for (const line of ytLines) {
     assert.match(line, /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/);
   }
@@ -194,7 +194,10 @@ test("guides-hotlaps: weekly videos follow each series calendar track (never a f
     const u = buildWeeklyUpdate({ series: key, weekNum: sw.weekNum, track: sw.track, config: sw.config });
     const ids = [...u.content.matchAll(/watch\?v=([\w-]{11})/g)].map((m) => m[1]);
     assert.ok(ids.length >= 1, key + " has a video of its track");
-    const allowed = new Set(Object.values(TRACK_CLASS_VIDEOS[calendarTrackKey(sw.track, sw.config)] || {}).map((v) => v.id));
+    const tkey = calendarTrackKey(sw.track, sw.config);
+    const { TRACK_CLASS_REFERENCES, REFERENCE_ROLES } = await import("../../workers/muntru-bot/guides-hotlaps.mjs");
+    const allowed = new Set(Object.values(TRACK_CLASS_VIDEOS[tkey] || {}).map((v) => v.id));
+    for (const v of Object.values(TRACK_CLASS_REFERENCES[tkey] || {})) for (const r of REFERENCE_ROLES) if (v[r]) allowed.add(v[r]);
     for (const id of ids) {
       assert.ok(allowed.has(id), key + " video " + id + " must be catalogued for " + sw.track);
       assert.ok(!WRONG.includes(id), key + " must not reuse wrong-circuit video " + id);
@@ -204,7 +207,7 @@ test("guides-hotlaps: weekly videos follow each series calendar track (never a f
     assert.equal(u.flags, undefined);
   }
   // GT3 example: GT Sprint at Monza -> GT3 video of Monza
-  assert.match(buildWeeklyUpdate({ series: "gtSprint", track: "Autodromo Nazionale Monza", config: "Grand Prix" }).content, /Hotlap GT3[^\n]*\nhttps:\/\/www\.youtube\.com\/watch\?v=NJyK_hrHnig/);
+  assert.match(buildWeeklyUpdate({ series: "gtSprint", track: "Autodromo Nazionale Monza", config: "Grand Prix" }).content, /Guía de circuito · GT3[^\n]*\nhttps:\/\/www\.youtube\.com\/watch\?v=NJyK_hrHnig/);
   // Layout matters: Watkins Glen Boot is not Classic Boot
   assert.equal(calendarTrackKey("Watkins Glen International", "Boot"), "watkinsboot");
   assert.equal(pickTrackClassVideos("imsa", "Watkins Glen International", "Boot").items.length, 0);
@@ -214,4 +217,29 @@ test("guides-hotlaps: weekly videos follow each series calendar track (never a f
   // Explicit hotlaps of another track are dropped
   const ex = buildWeeklyUpdate({ series: "gtSprint", track: "Autodromo Nazionale Monza", config: "Grand Prix", hotlaps: [{ className: "GT3", car: "BMW", id: "C5I0ym_w0Uo" }] });
   assert.doesNotMatch(ex.content, /C5I0ym_w0Uo/);
+});
+
+test("guides-hotlaps: weekly update adds guide + setup + setup-shop hotlap per class for the calendar track, generic labels, plain URLs", async () => {
+  const { TRACK_CLASS_REFERENCES, REFERENCE_ROLES, pickTrackClassReferences } = await import("../../workers/muntru-bot/guides-hotlaps.mjs");
+  const schedule = JSON.parse(readFileSync(new URL("../../desktop/src/season_schedule_2027_s1.json", import.meta.url), "utf8"));
+  for (const key of GUIDE_SERIES_ORDER) {
+    const sw = seriesWeek(schedule, key, Date.parse("2026-12-18T06:00:00Z"));
+    const rich = pickTrackClassReferences(key, sw.track, sw.config);
+    assert.ok(rich.classes.length >= 1, key + " has richer references for its week-1 track");
+    const u = buildWeeklyUpdate({ series: key, weekNum: sw.weekNum, track: sw.track, config: sw.config });
+    const ids = [...u.content.matchAll(/watch\?v=([\w-]{11})/g)].map((m) => m[1]);
+    assert.equal(new Set(ids).size, ids.length, key + " no duplicate videos");
+    for (const c of rich.classes) for (const r of c.refs) assert.ok(ids.includes(r.id), key + " includes " + r.role + " " + r.id);
+    assert.doesNotMatch(u.content, new RegExp(["h" + "ymo", "go setups", "p1doks", "majors garage", "coach dave", "simgaze", "rdoks"].join("|"), "i"), key + " labels carry no shop names");
+    for (const line of u.content.split("\n").filter((l) => /youtube\.com/i.test(l))) assert.match(line, /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/);
+    assert.ok(u.content.length <= 1980);
+  }
+  // GT Sprint at Monza: guide + setup + hotlap from three different references
+  const gt = buildWeeklyUpdate({ series: "gtSprint", track: "Autodromo Nazionale Monza", config: "Grand Prix" }).content;
+  assert.match(gt, /\*\*Setup · GT3[^\n]*\nhttps:\/\/www\.youtube\.com\/watch\?v=1ltp4bWvMXU/);
+  assert.match(gt, /\*\*Hotlap · GT3[^\n]*\nhttps:\/\/www\.youtube\.com\/watch\?v=H5DpAE5bHzI/);
+  // Layout: Watkins Glen Boot never gets Classic Boot references
+  assert.equal(pickTrackClassReferences("imsa", "Watkins Glen International", "Boot").classes.length, 0);
+  // Every catalogued reference id is a valid YouTube id
+  for (const t of Object.values(TRACK_CLASS_REFERENCES)) for (const v of Object.values(t)) for (const r of REFERENCE_ROLES) if (v[r]) assert.match(v[r], /^[\w-]{11}$/);
 });
