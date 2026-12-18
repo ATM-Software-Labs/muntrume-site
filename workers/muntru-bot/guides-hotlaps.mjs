@@ -492,13 +492,15 @@ export const TRACK_CLASS_REFERENCES = Object.freeze({
     Cup: Object.freeze({ car: "Porsche 911 Cup (992.2)", guide: "e1wo6YV0hgo", setup: "14eN7lESKe8", hotlap: "qFqyy8-XdMU" }),
   }),
   mugello: Object.freeze({
-    Challenge: Object.freeze({ car: "Ferrari 296 Challenge", guide: "xQRP7D9nkx4" }),
+    Challenge: Object.freeze({ car: "Ferrari 296 Challenge", guide: "xQRP7D9nkx4", hotlap: "NpG7HQMi3U0" }),
   }),
   silverstone: Object.freeze({
     SF23: Object.freeze({ car: "Super Formula SF23", guide: "ERXGZPWqc60", setup: "3eY91scPVYM", hotlap: "pK5IU-PGY7E", extra: "dt_CgOZoq-M" }),
     F3: Object.freeze({ car: "Dallara F3", guide: "Qmlyet8Lt4g", setup: "s2jJxQdi2SQ", hotlap: "qBlafsWQcV4" }),
   }),
 });
+/** Discord shows at most 5 video players per message. */
+export const MAX_PLAYERS_PER_MESSAGE = 5;
 export const REFERENCE_ROLES = Object.freeze(["guide", "setup", "hotlap", "extra"]);
 
 /** References for a series on its calendar track, grouped per class. */
@@ -607,7 +609,7 @@ const T = {
     cars: "Pulsa un botón de abajo para abrir la ficha del coche",
     footer: "Guía de circuito y hotlaps cada semana en este hilo",
     hotlap: "Hotlap Open", trackGuide: "Guía de circuito", trackCard: "Ficha del circuito", hotlapCat: "Hotlap {cls} · {car}", metaTag: "meta",
-    refGuide: "Guía de circuito", refSetup: "Setup", refHotlap: "Hotlap",
+    refGuide: "Guía de circuito", refSetup: "Setup", refHotlap: "Hotlap", more: "más referencias",
   },
   en: {
     thread: "{short} · Guide & hotlap",
@@ -618,7 +620,7 @@ const T = {
     cars: "Tap a button below to open the car page",
     footer: "Weekly track guide and hotlaps in this thread",
     hotlap: "Open hotlap", trackGuide: "Track guide", trackCard: "Track page", hotlapCat: "Hotlap {cls} · {car}", metaTag: "meta",
-    refGuide: "Track guide", refSetup: "Setup", refHotlap: "Hotlap",
+    refGuide: "Track guide", refSetup: "Setup", refHotlap: "Hotlap", more: "more references",
   },
   ca: {
     thread: "{short} · Guia i hotlap",
@@ -629,7 +631,7 @@ const T = {
     cars: "Prem un botó de sota per obrir la fitxa del cotxe",
     footer: "Guia de circuit i hotlaps cada setmana en aquest fil",
     hotlap: "Hotlap Open", trackGuide: "Guia de circuit", trackCard: "Fitxa del circuit", hotlapCat: "Hotlap {cls} · {car}", metaTag: "meta",
-    refGuide: "Guia de circuit", refSetup: "Setup", refHotlap: "Hotlap",
+    refGuide: "Guia de circuit", refSetup: "Setup", refHotlap: "Hotlap", more: "més referències",
   },
 };
 const tr = (lang) => T[lang] || T.es;
@@ -711,22 +713,41 @@ export function buildWeeklyUpdate({ series = "imsa", lang = "es", weekNum = 1, t
 
   if (rich.classes.length) {
     const roleLabel = { guide: t.refGuide, setup: t.refSetup, hotlap: t.refHotlap, extra: t.refHotlap };
-    const multi = cfg.classes.length > 1;
+    // One group per class (kept together), so a message never splits a class across posts.
+    const groups = [];
     const shown = new Set();
     for (const c of rich.classes) {
+      const g = [];
       for (const ref of c.refs) {
         const car = c.car && c.car !== c.className ? " · " + c.car : "";
-        const label = roleLabel[ref.role] + " · " + c.className + car;
-        lines.push("", "**" + label + "**", ref.url);
+        g.push({ label: roleLabel[ref.role] + " · " + c.className + car, url: ref.url });
         shown.add(ref.id);
       }
+      if (g.length) groups.push(g);
     }
     if (rich.trackGuide && !shown.has(rich.trackGuide.id)) {
-      lines.push("", "**" + t.trackGuide + " · " + trackName + "**", rich.trackGuide.url);
+      groups.push([{ label: t.trackGuide + " · " + trackName, url: rich.trackGuide.url }]);
     }
-    return {
-      content: lines.join("\n").slice(0, 1980),
+    // Discord renders at most 5 video players per message: pack groups into messages of <= 5 YouTube URLs.
+    const chunks = [];
+    let cur = [];
+    let curN = 0;
+    for (const g of groups) {
+      if (curN && curN + g.length > MAX_PLAYERS_PER_MESSAGE) { chunks.push(cur); cur = []; curN = 0; }
+      cur.push(...g);
+      curN += g.length;
+    }
+    if (cur.length) chunks.push(cur);
+    const render = (items) => items.flatMap((it) => ["", "**" + it.label + "**", it.url]);
+    const content = [...lines, ...render(chunks[0] || [])].join("\n").slice(0, 1980);
+    const continuations = chunks.slice(1).map((items) => ({
+      content: ["**" + SEASON_LABEL + " · " + titleTrack + "** — " + cfg.open + " · " + t.more, ...render(items)].join("\n").slice(0, 1980),
       allowed_mentions: { parse: [] },
+    }));
+    return {
+      content,
+      allowed_mentions: { parse: [] },
+      ...(continuations.length ? { continuations } : {}),
       dedupeKey: "week:" + cfg.key + ":" + weekNum,
     };
   }
@@ -862,9 +883,15 @@ export async function runGuidesHotlaps({ env = {}, api, store, weekly = {}, now 
     const upd = buildWeeklyUpdate({ series, lang: l, weekNum: wk.weekNum, track: wk.track, config: wk.config, hotlap: wk.hotlap, video: wk.video, hotlaps: wk.hotlaps, origin });
     if (!upd) { actions.push({ series, action: "skipped", reason: "no_video" }); continue; }
     if (dryRun) { actions.push({ series, action: "would_update", payload: upd }); continue; }
-    const { dedupeKey, ...body } = upd;
+    const { dedupeKey, continuations = [], ...body } = upd;
     const res = await bounded(() => api("POST", "/channels/" + threads[series] + "/messages", body), timeoutMs);
     if (!res || !res.ok) { log({ msg: "guides_update_failed", series, status: res && res.status }); actions.push({ series, action: "failed", status: res && res.status }); break; }
+    // Extra references go in follow-up messages of the same thread, each with <= 5 players.
+    for (const cont of continuations) {
+      const rc = await bounded(() => api("POST", "/channels/" + threads[series] + "/messages", cont), timeoutMs);
+      if (!rc || !rc.ok) { log({ msg: "guides_continuation_failed", series, status: rc && rc.status }); actions.push({ series, action: "continuation_failed", status: rc && rc.status }); break; }
+      actions.push({ series, action: "continued", id: (rc.data && rc.data.id) || null });
+    }
     weeks[series] = wk.weekNum;
     actions.push({ series, action: "updated", id: (res.data && res.data.id) || null });
   }

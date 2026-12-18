@@ -70,7 +70,8 @@ test("guides-hotlaps: weekly update posts plain-text YouTube URLs on bare lines 
   assert.doesNotMatch(u.content, /\/guides\//);
   // Every YouTube URL is on its own bare line (no markdown link, no <>, no code block)
   const ytLines = u.content.split("\n").filter((l) => /youtube\.com|youtu\.be/i.test(l));
-  assert.equal(ytLines.length, 6, "IMSA: guide/setup/hotlap references of Watkins Glen Classic Boot for GTP, LMP2, GTD");
+  assert.equal(ytLines.length, 4, "IMSA first message: GTP guide/setup/hotlap + LMP2 hotlap (<= 5 players)");
+  assert.equal((u.continuations || []).length, 1, "IMSA GTD references continue in a second message of the same thread");
   for (const line of ytLines) {
     assert.match(line, /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/);
   }
@@ -105,7 +106,7 @@ test("guides-hotlaps: creates each thread once, posts weekly videos when week is
   const weekly = { imsa: { weekNum: 1, track: "Watkins Glen International", config: "Classic Boot" } };
   const r1 = await runGuidesHotlaps({ env: { GUIDES_SERIES: "imsa,gtSprint", GUIDES_SYNC_TAGS: "0" }, api, store, weekly });
   assert.equal(r1.ok, true);
-  assert.deepEqual(r1.actions.map((a) => a.action), ["created", "updated", "adopted"]);
+  assert.deepEqual(r1.actions.map((a) => a.action), ["created", "continued", "updated", "adopted"]);
   assert.equal(r1.writes, 1);
   const postThread = calls.find((c) => c.method === "POST" && c.route.endsWith("/threads"));
   assert.equal(postThread.route, "/channels/" + GUIDES_FORUM_ID + "/threads");
@@ -227,8 +228,9 @@ test("guides-hotlaps: weekly update adds guide + setup + setup-shop hotlap per c
     const rich = pickTrackClassReferences(key, sw.track, sw.config);
     assert.ok(rich.classes.length >= 1, key + " has richer references for its week-1 track");
     const u = buildWeeklyUpdate({ series: key, weekNum: sw.weekNum, track: sw.track, config: sw.config });
-    const ids = [...u.content.matchAll(/watch\?v=([\w-]{11})/g)].map((m) => m[1]);
+    const ids = [...[u.content, ...(u.continuations || []).map((c) => c.content)].join("\n").matchAll(/watch\?v=([\w-]{11})/g)].map((m) => m[1]);
     assert.equal(new Set(ids).size, ids.length, key + " no duplicate videos");
+    for (const part of [u.content, ...(u.continuations || []).map((c) => c.content)]) assert.ok((part.match(/youtube\.com\/watch/g) || []).length <= 5, key + " at most 5 players per message");
     for (const c of rich.classes) for (const r of c.refs) assert.ok(ids.includes(r.id), key + " includes " + r.role + " " + r.id);
     assert.doesNotMatch(u.content, new RegExp(["h" + "ymo", "go setups", "p1doks", "majors garage", "coach dave", "simgaze", "rdoks"].join("|"), "i"), key + " labels carry no shop names");
     for (const line of u.content.split("\n").filter((l) => /youtube\.com/i.test(l))) assert.match(line, /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/);
@@ -242,4 +244,21 @@ test("guides-hotlaps: weekly update adds guide + setup + setup-shop hotlap per c
   assert.equal(pickTrackClassReferences("imsa", "Watkins Glen International", "Boot").classes.length, 0);
   // Every catalogued reference id is a valid YouTube id
   for (const t of Object.values(TRACK_CLASS_REFERENCES)) for (const v of Object.values(t)) for (const r of REFERENCE_ROLES) if (v[r]) assert.match(v[r], /^[\w-]{11}$/);
+});
+
+test("guides-hotlaps: weekly references are split so each message has at most 5 YouTube players; continuation stays in the same thread", async () => {
+  const schedule = JSON.parse(readFileSync(new URL("../../desktop/src/season_schedule_2027_s1.json", import.meta.url), "utf8"));
+  for (const key of GUIDE_SERIES_ORDER) {
+    const sw = seriesWeek(schedule, key, Date.parse("2026-12-18T06:00:00Z"));
+    const u = buildWeeklyUpdate({ series: key, weekNum: sw.weekNum, track: sw.track, config: sw.config });
+    const parts = [u.content, ...(u.continuations || []).map((c) => c.content)];
+    for (const part of parts) {
+      assert.ok((part.match(/youtube\.com\/watch/g) || []).length <= 5, key);
+      for (const line of part.split("\n").filter((l) => /youtube\.com/i.test(l))) assert.match(line, /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/);
+    }
+    if (key === "imsa" || key === "imsaEndurance") assert.equal(parts.length, 2, key);
+    else assert.equal(parts.length, 1, key);
+  }
+  const f = buildWeeklyUpdate({ series: "ferrari296", track: "Autodromo Internazionale del Mugello", config: "Grand Prix" }).content;
+  assert.match(f, /\*\*Hotlap · Challenge[^\n]*\nhttps:\/\/www\.youtube\.com\/watch\?v=NpG7HQMi3U0/);
 });
