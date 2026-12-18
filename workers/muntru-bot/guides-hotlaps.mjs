@@ -9,7 +9,9 @@
  *   muntru.me/tracks/<slug>/ page with its layout config (never a generic W01); cars are native Discord Link Buttons
  *   (style 5) with each brand's custom emoji so clicking opens muntru.me/car/<slug>/ directly (never the emoji popover).
  *   Zero links to /guides/ and no bare URLs in the starter card.
- * - Weekly track guide + per-category meta hotlap update inside the thread: plain-text message (no custom embeds,
+ * - Weekly update inside the thread: one hotlap / track guide per class, always of THAT series' calendar track (never a
+ *   fixed per-class video of another circuit). Classes without a verified video of the track get no video (never a wrong one).
+ *   Plain-text message (no custom embeds,
  *   no SUPPRESS_EMBEDS flag) with each verified YouTube URL on its own bare line so Discord renders the playable
  *   video preview/player.
  * - Never posts in #general or RACE FORUM; every Discord call bounded by a short timeout, no retry loops;
@@ -218,6 +220,41 @@ export const TRACK_SLUGS = Object.freeze({
 });
 
 /**
+ * Track layouts of the 2027 S1 calendar that share a venue with another layout. Keyed separately so a video of one
+ * layout (e.g. Watkins Glen Boot, Nurburgring GP) is never shown for the other (Classic Boot, Combined 24h).
+ */
+export function trackLayoutKey(name, config = "") {
+  const base = trackKey(name);
+  if (!base) return null;
+  const n = String(name || "") + " " + String(config || "");
+  if (base === "watkins") return /classic/i.test(n) ? "watkinsclassic" : "watkinsboot";
+  if (base === "nurburgring") return /combined|gesamtstrecke|nordschleife/i.test(n) ? "nurburgringcombined" : "nurburgringgp";
+  return base;
+}
+
+const LAYOUT_TRACK_KEYS = [
+  [/motegi/i, "motegi"], [/canadian tire|mosport/i, "mosport"], [/motorland|arag[oó]n/i, "aragon"], [/miami/i, "miami"],
+  [/navarra/i, "navarra"], [/donington/i, "donington"], [/oulton/i, "oulton"], [/hungaroring/i, "hungaroring"],
+  [/st\.? petersburg/i, "stpetersburg"], [/zolder/i, "zolder"], [/magny-cours/i, "magnycours"], [/gilles villeneuve|montr[ée]al/i, "montreal"],
+  [/charlotte/i, "charlotte"], [/hermanos rodr|mexico/i, "mexico"], [/l[ée]denon/i, "ledenon"], [/rudskogen/i, "rudskogen"],
+  [/the bend/i, "thebend"], [/oran park/i, "oranpark"], [/virginia/i, "vir"],
+];
+
+/** Calendar track -> catalog key, layout-aware (null when the track is not catalogued). */
+export function calendarTrackKey(name, config = "") {
+  const k = trackLayoutKey(name, config);
+  if (k) return k;
+  const s = String(name || "");
+  for (const [re, key] of LAYOUT_TRACK_KEYS) if (re.test(s)) return key;
+  return null;
+}
+
+const LAYOUT_SLUGS = {
+  watkinsclassic: "watkins-glen-international", watkinsboot: "watkins-glen-international",
+  nurburgringcombined: "nurburgring-nordschleife", nurburgringgp: "nurburgring-grand-prix-strecke",
+};
+
+/**
  * Verified real YouTube hotlap per car/category, ordered with the BoP meta car first
  * (IDs from src/lib/video-links.ts and YouTube oEmbed-verified hotlaps).
  */
@@ -308,6 +345,116 @@ export function pickSeriesHotlaps(series, { excludeIds = [] } = {}) {
   return picked;
 }
 
+/**
+ * Hotlap / track guide per calendar track layout AND class. Every id below was checked with YouTube oEmbed: the title
+ * names this track (and this class/car). A class missing here means no verified video of that track was found, and the
+ * weekly update then posts no video for that class instead of a video of another circuit.
+ */
+export const TRACK_CLASS_VIDEOS = Object.freeze({
+  watkinsclassic: Object.freeze({
+    GTP: { car: "IMSA GTP", id: "d0R0jVP7Vow" },
+    LMP2: { car: "Dallara P217", id: "wNvAQftgP-M" },
+    GTD: { car: "BMW M4 GT3", id: "dYR-1LxA6Ts" },
+    GT3: { car: "BMW M4 GT3", id: "dYR-1LxA6Ts" },
+  }),
+  monza: Object.freeze({
+    GT3: { car: "Porsche 911 GT3 R", id: "NJyK_hrHnig" },
+    GTD: { car: "Porsche 911 GT3 R", id: "NJyK_hrHnig" },
+    GTP: { car: "Porsche 963 GTP", id: "3b-ObMV4WmA" },
+    LMP2: { car: "Dallara P217", id: "hE5imTjWX_Q" },
+    F3: { car: "Dallara F3", id: "QqgFcvWawNY" },
+  }),
+  paulricard: Object.freeze({
+    GTP: { car: "Acura ARX-06 GTP", id: "CblG0cLkrGk" },
+    GT3: { car: "Ferrari 296 GT3", id: "rDi6EHZG8KQ" },
+    GTD: { car: "Ferrari 296 GT3", id: "rDi6EHZG8KQ" },
+    SF23: { car: "Super Formula SF23", id: "btO45PFmqwI" },
+    track: { car: "", id: "jFjaqsW4vLI" },
+  }),
+  okayama: Object.freeze({
+    GS: { car: "Porsche 718 Cayman GT4", id: "4_awALzAXsk" },
+    GT4: { car: "Porsche 718 Cayman GT4", id: "4_awALzAXsk" },
+    TCR: { car: "Audi RS3 LMS TCR", id: "f9fFLGTDcZE" },
+    LMP3: { car: "Ligier JS P320", id: "oweTip4QW7k" },
+  }),
+  hockenheim: Object.freeze({
+    GT4: { car: "Porsche 718 Cayman GT4", id: "_A60cfWGyeg" },
+    GS: { car: "Porsche 718 Cayman GT4", id: "_A60cfWGyeg" },
+    LMP3: { car: "Ligier JS P320", id: "IeepLnuwG1I" },
+  }),
+  nurburgringcombined: Object.freeze({
+    Cup: { car: "Porsche 911 Cup (992.2)", id: "e1wo6YV0hgo" },
+  }),
+  mugello: Object.freeze({
+    Challenge: { car: "Ferrari 296 Challenge", id: "xQRP7D9nkx4" },
+  }),
+  silverstone: Object.freeze({
+    SF23: { car: "Super Formula SF23", id: "dt_CgOZoq-M" },
+    F3: { car: "Dallara F3", id: "Qmlyet8Lt4g" },
+  }),
+  roadamerica: Object.freeze({
+    GT3: { car: "BMW M4 GT3", id: "h2FiegryZm8" },
+    LMP2: { car: "Dallara P217", id: "mIsdBXkbjOg" },
+    GTP: { car: "Porsche 963 GTP", id: "WRwzkfXF6Z0" },
+  }),
+  motegi: Object.freeze({
+    GTP: { car: "Porsche 963 GTP", id: "bSnnKizDwCA" },
+    LMP2: { car: "Dallara P217", id: "wM7qzApQkdU" },
+    GT3: { car: "Ferrari 296 GT3", id: "woT5Nigt3L0" },
+    GTD: { car: "Ferrari 296 GT3", id: "woT5Nigt3L0" },
+  }),
+  mosport: Object.freeze({
+    GTP: { car: "Acura ARX-06 GTP", id: "6Ruq8hkGzI4" },
+    LMP2: { car: "Dallara P217", id: "5oQlzpDq6zA" },
+    GT3: { car: "Porsche 911 GT3 R (992)", id: "GU5kWTHxGss" },
+    GTD: { car: "Porsche 911 GT3 R (992)", id: "GU5kWTHxGss" },
+  }),
+  bathurst: Object.freeze({
+    GS: { car: "Porsche 718 Cayman GT4", id: "GaSXhXtTgq8" },
+    GT4: { car: "Porsche 718 Cayman GT4", id: "GaSXhXtTgq8" },
+    TCR: { car: "TCR", id: "5d2x9P-nscU" },
+  }),
+  interlagos: Object.freeze({
+    GS: { car: "Porsche 718 Cayman GT4", id: "gX1HQTYXFOM" },
+    GT4: { car: "Porsche 718 Cayman GT4", id: "OQ9qnJcMeuk" },
+    TCR: { car: "TCR", id: "s13WJUYKlQE" },
+    Cup: { car: "Porsche 911 Cup (992.2)", id: "uKB3h9WmMls" },
+  }),
+  miami: Object.freeze({
+    GT4: { car: "Porsche 718 Cayman GT4", id: "h0cWLh69XU8" },
+    LMP3: { car: "Ligier JS P320", id: "Tcozu612N0M" },
+  }),
+  nurburgringgp: Object.freeze({
+    GT3: { car: "Porsche 911 GT3 R", id: "Bg9KD_vw98E" },
+  }),
+  suzuka: Object.freeze({
+    Cup: { car: "Porsche 911 Cup (992.2)", id: "EcALMJo45RU" },
+  }),
+});
+
+/**
+ * Videos for a series on its calendar track: one per class when a verified video of that track+class exists.
+ * Returns { key, items: [{ className, car, id, url }], fallback } ; fallback = same-track guide when no class video exists.
+ */
+export function pickTrackClassVideos(series, track, config = "") {
+  const cfg = SERIES_GUIDES[series];
+  const key = calendarTrackKey(track, config);
+  const table = (key && TRACK_CLASS_VIDEOS[key]) || null;
+  const items = [];
+  if (cfg && table) {
+    const used = new Set();
+    for (const cls of cfg.classes) {
+      const v = table[cls.name];
+      const id = v && youtubeId(v.id);
+      if (!id || used.has(id)) continue;
+      used.add(id);
+      items.push({ className: cls.name, car: v.car || cls.name, id, url: youtubeUrl(id) });
+    }
+  }
+  const fb = table && table.track ? youtubeId(table.track.id) : null;
+  return { key, items, fallback: fb ? { id: fb, url: youtubeUrl(fb) } : null };
+}
+
 export const SEASON_LABEL = "2027 S1";
 
 /** Only real raster images are accepted as covers (Discord never renders SVG): series logo, YouTube thumb, muntru.me raster, attachment. */
@@ -340,8 +487,8 @@ export const seriesPageUrl = (series, origin = "https://muntru.me") => {
 };
 /** Verified muntru.me/tracks/<slug>/ URL for a track name, or null if not in the catalog. */
 export const trackPageUrl = (trackName, origin = "https://muntru.me") => {
-  const key = trackKey(trackName);
-  const slug = key && TRACK_SLUGS[key];
+  const key = trackLayoutKey(trackName);
+  const slug = key && (LAYOUT_SLUGS[key] || TRACK_SLUGS[key] || TRACK_SLUGS[trackKey(trackName)]);
   return slug ? site0(origin) + "/tracks/" + slug + "/" : null;
 };
 
@@ -479,15 +626,17 @@ export function buildWeeklyUpdate({ series = "imsa", lang = "es", weekNum = 1, t
   const trackName = clean(track, 90);
   const layout = clean(config, 40);
   const trackUrl = trackPageUrl(trackName, origin);
-  const trackVid = youtubeId(video) || TRACK_VIDEOS[trackKey(trackName)] || null;
+  const picked = pickTrackClassVideos(series, trackName, layout);
+  // Explicit hotlaps are only accepted when they are videos catalogued for this very track.
+  const allowed = new Set(Object.values((picked.key && TRACK_CLASS_VIDEOS[picked.key]) || {}).map((v) => youtubeId(v && v.id)).filter(Boolean));
   const rawHotlaps = Array.isArray(hotlaps)
     ? hotlaps.map((h) => {
       const id = youtubeId(h && (h.id || h.url));
-      if (!id) return null;
-      return { className: clean(h.className || "", 24), car: clean(h.car || "", 50), id, url: youtubeUrl(id), meta: Boolean(h.meta) };
+      if (!id || !allowed.has(id)) return null;
+      return { className: clean(h.className || "", 24), car: clean(h.car || "", 50), id, url: youtubeUrl(id) };
     }).filter(Boolean)
-    : pickSeriesHotlaps(series, { excludeIds: trackVid ? [trackVid] : [] });
-  if (!trackVid && !rawHotlaps.length) return null;
+    : picked.items;
+  const trackVid = youtubeId(video) && allowed.has(youtubeId(video)) ? youtubeId(video) : null;
 
   const titleTrack = layout ? trackName + " (" + layout + ")" : trackName;
   const lines = [
@@ -501,9 +650,13 @@ export function buildWeeklyUpdate({ series = "imsa", lang = "es", weekNum = 1, t
     lines.push("", "**" + t.trackGuide + " · " + trackName + "**", youtubeUrl(trackVid));
   }
   for (const h of rawHotlaps) {
+    if (trackVid && h.id === trackVid) continue;
     const label = t.hotlapCat.replace("{cls}", h.className || cfg.classes[0].name).replace("{car}", h.car || cfg.short);
-    const suffix = h.meta ? " (" + t.metaTag + ")" : "";
-    lines.push("", "**" + label + suffix + "**", youtubeUrl(h.id));
+    lines.push("", "**" + label + "**", youtubeUrl(h.id));
+  }
+  const missingClass = !Array.isArray(hotlaps) && picked.items.length < cfg.classes.length;
+  if (!trackVid && ((!rawHotlaps.length) || missingClass) && picked.fallback && !rawHotlaps.some((h) => h.id === picked.fallback.id)) {
+    lines.push("", "**" + t.trackGuide + " · " + trackName + "**", picked.fallback.url);
   }
 
   return {

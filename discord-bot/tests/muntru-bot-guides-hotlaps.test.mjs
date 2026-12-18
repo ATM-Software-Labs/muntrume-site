@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -69,11 +70,11 @@ test("guides-hotlaps: weekly update posts plain-text YouTube URLs on bare lines 
   assert.doesNotMatch(u.content, /\/guides\//);
   // Every YouTube URL is on its own bare line (no markdown link, no <>, no code block)
   const ytLines = u.content.split("\n").filter((l) => /youtube\.com|youtu\.be/i.test(l));
-  assert.equal(ytLines.length, 4, "IMSA: 1 track guide + 3 class hotlaps (GTP, LMP2, GTD)");
+  assert.equal(ytLines.length, 3, "IMSA: 3 class hotlaps (GTP, LMP2, GTD), each of Watkins Glen Classic Boot");
   for (const line of ytLines) {
     assert.match(line, /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/);
   }
-  assert.equal(ytLines[0], "https://www.youtube.com/watch?v=6ftjzb8Ny6k");
+  assert.equal(ytLines[0], "https://www.youtube.com/watch?v=d0R0jVP7Vow");
   // Every series in GUIDE_SERIES_ORDER has >=1 verified real hotlap per class
   for (const key of GUIDE_SERIES_ORDER) {
     const h = pickSeriesHotlaps(key);
@@ -112,7 +113,7 @@ test("guides-hotlaps: creates each thread once, posts weekly videos when week is
   assert.ok(Array.isArray(postThread.body.message.components) && postThread.body.message.components.length >= 1);
   const postMsg = calls.find((c) => c.method === "POST" && c.route === "/channels/t_imsa/messages");
   assert.ok(postMsg && typeof postMsg.body.content === "string" && !postMsg.body.embeds);
-  assert.match(postMsg.body.content, /^https:\/\/www\.youtube\.com\/watch\?v=6ftjzb8Ny6k$/m);
+  assert.match(postMsg.body.content, /^https:\/\/www\.youtube\.com\/watch\?v=d0R0jVP7Vow$/m);
   assert.deepEqual(mem.get(GUIDES_KEY).threads, { imsa: "t_imsa", gtSprint: "t_gt" });
   assert.deepEqual(mem.get(GUIDES_KEY).weeks, { imsa: 1 });
   const before = calls.length;
@@ -172,4 +173,45 @@ test("guides-hotlaps: every 2027 S1 road series has a complete thread with valid
   const r2 = await runGuidesHotlaps({ env: {}, api, store });
   assert.equal(r2.writes, 0);
   assert.equal(calls.length, before, "second run: 0 Discord calls, nothing duplicated");
+});
+
+test("guides-hotlaps: weekly videos follow each series calendar track (never a fixed per-class video of another circuit)", async () => {
+  const { TRACK_CLASS_VIDEOS, pickTrackClassVideos, calendarTrackKey } = await import("../../workers/muntru-bot/guides-hotlaps.mjs");
+  const schedule = JSON.parse(readFileSync(new URL("../../desktop/src/season_schedule_2027_s1.json", import.meta.url), "utf8"));
+  // Videos that were posted before the fix and belong to other circuits must never be chosen again.
+  const WRONG = ["Qk1ve94p3kU", "ywxvYIdzj34", "C5I0ym_w0Uo", "cOpxuf0Vh9M", "286OEfTiDV0", "y7iAel1JmuA", "kFgsC9nMyNU", "mtIVZUGoS6E", "kvYSqIUVbRM", "1yrE5vsI4ec"];
+  const week1 = {
+    imsa: ["Watkins Glen International", "Classic Boot"], gtSprint: ["Autodromo Nazionale Monza", "Grand Prix"],
+    imsaEndurance: ["Watkins Glen International", "Classic Boot"], gtEndurance: ["Autodromo Nazionale Monza", "Grand Prix"],
+    globalEndurance: ["Circuit Paul Ricard", "Grand Prix"], imsaPilot: ["Okayama International Circuit", "Full Course"],
+    gt4Falken: ["Hockenheimring Baden-W\u00fcrttemberg", "Grand Prix"], lmp3: ["Hockenheimring Baden-W\u00fcrttemberg", "Grand Prix"],
+    porscheCup: ["N\u00fcrburgring Combined", "Gesamtstrecke 24h"], ferrari296: ["Autodromo Internazionale del Mugello", "Grand Prix"],
+    superFormula: ["Silverstone Circuit", "Grand Prix"], dallaraF3: ["Silverstone Circuit", "Grand Prix"],
+  };
+  for (const key of GUIDE_SERIES_ORDER) {
+    const sw = seriesWeek(schedule, key, Date.parse("2026-12-18T06:00:00Z"));
+    assert.equal(sw.track, week1[key][0], key + " calendar track");
+    const u = buildWeeklyUpdate({ series: key, weekNum: sw.weekNum, track: sw.track, config: sw.config });
+    const ids = [...u.content.matchAll(/watch\?v=([\w-]{11})/g)].map((m) => m[1]);
+    assert.ok(ids.length >= 1, key + " has a video of its track");
+    const allowed = new Set(Object.values(TRACK_CLASS_VIDEOS[calendarTrackKey(sw.track, sw.config)] || {}).map((v) => v.id));
+    for (const id of ids) {
+      assert.ok(allowed.has(id), key + " video " + id + " must be catalogued for " + sw.track);
+      assert.ok(!WRONG.includes(id), key + " must not reuse wrong-circuit video " + id);
+    }
+    for (const line of u.content.split("\n").filter((l) => /youtube\.com/i.test(l))) assert.match(line, /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/);
+    assert.equal(u.embeds, undefined);
+    assert.equal(u.flags, undefined);
+  }
+  // GT3 example: GT Sprint at Monza -> GT3 video of Monza
+  assert.match(buildWeeklyUpdate({ series: "gtSprint", track: "Autodromo Nazionale Monza", config: "Grand Prix" }).content, /Hotlap GT3[^\n]*\nhttps:\/\/www\.youtube\.com\/watch\?v=NJyK_hrHnig/);
+  // Layout matters: Watkins Glen Boot is not Classic Boot
+  assert.equal(calendarTrackKey("Watkins Glen International", "Boot"), "watkinsboot");
+  assert.equal(pickTrackClassVideos("imsa", "Watkins Glen International", "Boot").items.length, 0);
+  // Unknown track: no video of another circuit is posted
+  const unk = buildWeeklyUpdate({ series: "gtSprint", track: "Daytona International Speedway", config: "Road Course" });
+  assert.doesNotMatch(unk.content, /youtube\.com/);
+  // Explicit hotlaps of another track are dropped
+  const ex = buildWeeklyUpdate({ series: "gtSprint", track: "Autodromo Nazionale Monza", config: "Grand Prix", hotlaps: [{ className: "GT3", car: "BMW", id: "C5I0ym_w0Uo" }] });
+  assert.doesNotMatch(ex.content, /C5I0ym_w0Uo/);
 });
