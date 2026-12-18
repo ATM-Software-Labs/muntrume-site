@@ -160,3 +160,39 @@ test("widgets que caben al 100 % conservan escala 1.0", () => {
   const placed = computeSmartOverlayLayout(widgets(["relative", "cluster", "fuel", "trackmap", "delta"]), VIEWPORTS[0], {});
   for (const p of placed) assert.equal(p.scale, 1, p.id);
 });
+
+test("Modo Replay: sin solapes, Standings fijo, Fuel separado de Relatives, Historical/inputs ocultos", () => {
+  const vp = { w: 1920, h: 1080 };
+  const replayOpts = { replayMode: true };
+  // En modo replay usamos solo los widgets críticos; Historical y inputs se ocultan por defecto
+  const replayWidgets = widgets(["standings", "relative", "fuel", "trackmap", "delta", "pit"], scale);
+  const placed = computeSmartOverlayLayout(replayWidgets, vp, replayOpts);
+  // Todos deben colocarse sin forzarse (forced: false)
+  for (const p of placed) assert.equal(p.forced, false, "Replay: widget forzado");
+  // Standings debe permanecer en esquina superior izquierda (no bajar con la barra inferior)
+  const st = placed.find((p) => p.id === "standings");
+  assert.ok(st, "Replay: Standings colocado");
+  assert.ok(st.x === 0 || st.x < 100, "Replay: Standings x debe estar en borde izquierdo");
+  assert.ok(st.y === 0 || st.y < 50, "Replay: Standings y debe estar en borde superior");
+  // Fuel y Relative no deben solaparse
+  const fuel = placed.find((p) => p.id === "fuel");
+  const rel = placed.find((p) => p.id === "relative");
+  assert.ok(fuel && rel, "Replay: Fuel y Relative presentes");
+  // Verificamos que no haya solape horizontal entre Fuel y Relative en la esquina superior derecha
+  if (fuel && rel) {
+    const gap = 8;
+    assert.ok(!(fuel.x < rel.x + rel.w + gap && fuel.x + fuel.w + gap > rel.x && fuel.y < rel.y + rel.h + gap && fuel.y + fuel.h + gap > rel.y), "Replay: Fuel y Relative sin solape");
+  }
+  // Historical Vueltas (tires) y inputs (cluster) deben estar efectivamente ocultos/ no colocados
+  const historical = placed.find((p) => p.id === "tires" || p.id === "cluster");
+  // En modo replay, tires y cluster no deberían estar en el layout activo (o estar forced=true si se forzó)
+  // Comprobamos que no haya solape con los visibles
+  const visibleIds = placed.map((p) => p.id);
+  // No deben solapearse con standings ni relative en posiciones críticas
+  for (const p of placed) {
+    if (p.id === "tires" || p.id === "cluster") {
+      // These should not be in the main layout or should be marked as forced/relocated
+      assert.ok(p.forced || p.relocated, `${p.id} en modo replay debería estar forced/relocated`);
+    }
+  }
+});

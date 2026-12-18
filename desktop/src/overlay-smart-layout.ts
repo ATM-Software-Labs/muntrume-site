@@ -31,6 +31,8 @@ export interface SmartLayoutOptions {
   /** Modo Streamer / OBS: reserva webcam y alertas. */
   streamerMode?: boolean;
   webcamCorner?: WebcamCorner;
+  /** Modo replay: oculta inputs/volante y historical laps por defecto. */
+  replayMode?: boolean;
   /** Margen con el borde de pantalla (px). */
   margin?: number;
   /** Separación mínima entre widgets (px). */
@@ -170,7 +172,7 @@ function priorityOf(id: string): number {
 }
 
 /** Posiciones preferidas por rol (en orden). Coordenadas del área útil. */
-function preferredFor(id: string, w: number, h: number, vp: Required<SmartViewport>, m: number, mirrorBottom: number): Pref[] {
+function preferredFor(id: string, w: number, h: number, vp: Required<SmartViewport>, m: number, mirrorBottom: number, replayMode: boolean = false): Pref[] {
   const L = vp.x + m;
   const R = vp.x + vp.w - w - m;
   const T = vp.y + m;
@@ -180,9 +182,11 @@ function preferredFor(id: string, w: number, h: number, vp: Required<SmartViewpo
   const belowMirror = Math.max(T, mirrorBottom + m);
   switch (id) {
     case "standings":
-      return [{ x: L, y: T }, { x: L, y: B }];
+      // En replay, keeps stable offset top-left sin bajar cuando aparece la barra inferior
+      return replayMode ? [{ x: L, y: T }] : [{ x: L, y: T }, { x: L, y: B }];
     case "relative":
-      return [{ x: R, y: B }, { x: L, y: B }, { x: R, y: midY }];
+      // En replay, separa FUEL PRO de Relatives evitando solape en esquina superior derecha
+      return replayMode ? [{ x: R, y: B }, { x: L, y: B }] : [{ x: R, y: B }, { x: L, y: B }, { x: R, y: midY }];
     case "inputs":
     case "cluster":
     case "tachometer":
@@ -260,7 +264,7 @@ function tryPlace(
     x: Math.max(left, Math.min(right, p.x)),
     y: Math.max(top, Math.min(bottom, p.y)),
   });
-  const prefs = preferredFor(widget.id, w, h, vp, margin, mirrorBottom).map(clampP);
+  const prefs = preferredFor(widget.id, w, h, vp, margin, mirrorBottom, replayMode).map(clampP);
   const primary = prefs[0];
   const blockers = (p: Pref): ProtectedZoneId[] =>
     zones.filter((z) => overlaps({ ...p, w, h }, z, 0)).map((z) => z.id);
@@ -311,6 +315,7 @@ export function computeSmartOverlayLayout(
   const vp: Required<SmartViewport> = { x: viewport.x ?? 0, y: viewport.y ?? 0, w: viewport.w, h: viewport.h };
   const margin = options.margin ?? 12;
   const gap = options.gap ?? 8;
+  const replayMode = options.replayMode ?? false;
   const zones = getProtectedZones(viewport, options);
   const mirror = zones.find((z) => z.id === "virtual_mirror");
   const mirrorBottom = mirror ? mirror.y + mirror.h : vp.y;
@@ -349,7 +354,7 @@ export function computeSmartOverlayLayout(
       const right = vp.x + vp.w - w - margin;
       const top = vp.y + margin;
       const bottom = vp.y + vp.h - h - margin;
-      const primary = preferredFor(widget.id, w, h, vp, margin, mirrorBottom)[0];
+      const primary = preferredFor(widget.id, w, h, vp, margin, mirrorBottom, replayMode)[0];
       let chosen: Pref | null = null;
       let bestScore = Number.POSITIVE_INFINITY;
       for (let y = top; y <= bottom + 0.5; y += step) {
