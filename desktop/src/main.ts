@@ -600,8 +600,8 @@ function formatBytes(size: number): string {
 function formatWhen(iso: string | null): string {
   if (!iso) return "Todavía no se ha sincronizado.";
   const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return `Ášltima sincronización: ${iso}`;
-  return `Ášltima sincronización: ${date.toLocaleString("es-ES", { dateStyle: "medium", timeStyle: "short" })}`;
+  if (Number.isNaN(date.getTime())) return `Última sincronización: ${iso}`;
+  return `Última sincronización: ${date.toLocaleString("es-ES", { dateStyle: "medium", timeStyle: "short" })}`;
 }
 
 function setNav(): void {

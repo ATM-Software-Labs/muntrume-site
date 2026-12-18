@@ -640,10 +640,35 @@ async function populateIbtSessionSelectors(autoLoadLatest = false): Promise<void
     const { inTauri } = await import("./env");
     if (!inTauri()) return;
     const { invoke } = await import("@tauri-apps/api/core");
-    const [capturedSessions, ibtSessions] = await Promise.all([
+    const [capturedSessions, ibtSessions, folderInfo] = await Promise.all([
       withTimeout(invoke<CapturedSessionMeta[]>("list_captured_sessions"), 1500, []),
       withTimeout(invoke<IbtDiskSessionMeta[]>("list_ibt_sessions"), 10_000, []),
+      withTimeout(invoke<{ activeDir: string; exists: boolean; ibtCount: number; isCustom: boolean }>("get_telemetry_folder_info"), 2000, null),
     ]);
+    const pickBtn = document.getElementById("btnPickTelemetryFolder") as HTMLButtonElement | null;
+    if (pickBtn) {
+      if (folderInfo?.activeDir) {
+        pickBtn.title = `Carpeta .ibt actual: ${folderInfo.activeDir} (${folderInfo.ibtCount} archivos)`;
+      }
+      if (!pickBtn.dataset.wired) {
+        pickBtn.dataset.wired = "1";
+        pickBtn.addEventListener("click", async () => {
+          try {
+            const res = await invoke<{ activeDir: string; exists: boolean; ibtCount: number } | null>("pick_telemetry_folder");
+            if (res) {
+              await populateIbtSessionSelectors(true);
+            }
+          } catch {
+            // ignore
+          }
+        });
+      }
+    }
+    const metaBadge = document.getElementById("ibtSessionMetaBadge");
+    if (metaBadge && folderInfo?.activeDir && (ibtSessions || []).length === 0 && (capturedSessions || []).length === 0) {
+      metaBadge.textContent = `Sin .ibt en: ${folderInfo.activeDir}`;
+      metaBadge.title = folderInfo.activeDir;
+    }
     const retentionDays = Number(localStorage.getItem(TELEMETRY_RETENTION_KEY) || "0");
     const nowMs = Date.now();
     const filteredCaptured = (capturedSessions || []).filter((s) => {

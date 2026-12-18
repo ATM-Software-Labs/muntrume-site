@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-parse-ibt-telemetry"
+description = "Enables the parse_ibt_telemetry command without any pre-configured scope."
+commands.allow = ["parse_ibt_telemetry"]
+
+[[permission]]
+identifier = "deny-parse-ibt-telemetry"
+description = "Denies the parse_ibt_telemetry command without any pre-configured scope."
+commands.deny = ["parse_ibt_telemetry"]

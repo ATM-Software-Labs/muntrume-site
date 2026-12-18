@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-read-ibt-file"
+description = "Enables the read_ibt_file command without any pre-configured scope."
+commands.allow = ["read_ibt_file"]
+
+[[permission]]
+identifier = "deny-read-ibt-file"
+description = "Denies the read_ibt_file command without any pre-configured scope."
+commands.deny = ["read_ibt_file"]

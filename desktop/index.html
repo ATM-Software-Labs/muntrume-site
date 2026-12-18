@@ -697,9 +697,10 @@
                 </span>
               </div>
               <div class="flex flex-wrap items-center gap-2 min-w-0">
-                <select id="capturedSessionsSelect" aria-label="Sesiones capturadas automáticamente" class="h-7 rounded-lg border border-white/10 bg-[#090b0f] px-2 text-[11px] font-mono text-white max-w-[300px] truncate cursor-pointer">
-                  <option value="">Sesiones capturadas automáticamente (esperando tanda…)</option>
+                <select id="capturedSessionsSelect" aria-label="Sesiones de telemetría iRacing" class="h-7 rounded-lg border border-white/10 bg-[#090b0f] px-2 text-[11px] font-mono text-white max-w-[300px] truncate cursor-pointer">
+                  <option value="">Buscando telemetrías .ibt…</option>
                 </select>
+                <button type="button" id="btnPickTelemetryFolder" title="Elegir carpeta de telemetría (.ibt) de iRacing" class="h-7 px-2.5 rounded-lg border border-white/10 bg-[#090b0f] hover:border-[#10b981]/60 hover:text-[#34d399] text-[11px] font-mono text-white/80 whitespace-nowrap cursor-pointer transition">Carpeta .ibt</button>
                 <select id="telemetryTrack" aria-label="Circuito de referencia" class="h-7 rounded-lg border border-white/10 bg-[#090b0f] px-2 text-[11px] font-mono text-r-muted max-w-[200px] truncate cursor-pointer">
                   <option value="fuji" selected>Ref: Fuji Speedway</option>
                   <option value="barcelona">Ref: Barcelona-Catalunya</option>
@@ -2354,7 +2355,7 @@
       <div id="floatLayersControlPanel" hidden class="fixed top-20 right-3 z-50 w-[270px] rounded-xl border border-white/15 bg-[#12141a]/95 text-white shadow-[0_12px_36px_rgba(0,0,0,0.75)] pointer-events-auto select-none font-sans">
         <div id="lcpDragHandle" class="flex items-center justify-between px-3 py-2 border-b border-white/10 cursor-move">
           <div class="flex items-center gap-2">
-            <span class="text-xs text-r-accent">â–</span>
+            <span class="text-xs text-r-accent">▪</span>
             <strong class="text-xs font-semibold tracking-wide">Layers Control Panel</strong>
           </div>
           <div class="flex items-center gap-1.5 text-xs text-white/75">
@@ -2434,12 +2435,12 @@
       </div>
 
       <!-- 1. Top-Left (top: 10px, left: 10px): Clean Standings (Pos, Δ Pos, #, Piloto, Marca, Lic/iR, Últ. Box, Gap, Int, Vuelta) -->
-      <div id="floatStandingsCard" class="mmt-float-widget fixed top-[10px] left-[10px] w-max rounded-[6px] text-white text-[11px] font-mono tabular-nums pointer-events-auto overflow-hidden" style="background: rgba(10, 14, 20, 0.86); border: 1px solid rgba(255, 255, 255, 0.09); box-shadow: none !important; text-shadow: 0 1px 2px rgba(0,0,0,0.85);" data-widget="standings">
+      <div id="floatStandingsCard" class="mmt-float-widget fixed top-[10px] left-[10px] w-max rounded-[6px] text-white text-[11px] font-mono tabular-nums pointer-events-auto overflow-hidden" style="background: transparent !important; border: none !important; box-shadow: none !important;" data-widget="standings">
         <div id="ovStandingsFloat"></div>
       </div>
 
       <!-- 2. Bottom-Left (bottom: 12px, left: 10px): Clean Relative Radar -->
-      <div id="floatRelativeCard" class="mmt-float-widget fixed bottom-[12px] left-[10px] w-[356px] max-w-[356px] rounded-[6px] text-white text-[11.5px] tabular-nums pointer-events-auto overflow-hidden" style="background: rgba(10, 14, 20, 0.86); border: 1px solid rgba(255, 255, 255, 0.09); box-shadow: none !important; text-shadow: 0 1px 2px rgba(0,0,0,0.85);" data-widget="relative">
+      <div id="floatRelativeCard" class="mmt-float-widget fixed bottom-[12px] left-[10px] w-[340px] max-w-[340px] rounded-[6px] text-white text-[11.5px] tabular-nums pointer-events-auto overflow-hidden" style="background: transparent !important; border: none !important; box-shadow: none !important;" data-widget="relative">
         <div id="ovRelativeFloat"></div>
       </div>
 

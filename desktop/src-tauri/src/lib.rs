@@ -1,4 +1,4 @@
-﻿mod advisor;
+mod advisor;
 mod api;
 mod credentials;
 mod folders;
@@ -175,6 +175,8 @@ pub fn run() {
             set_main_telemetry,
             parse_ibt_telemetry,
             read_latest_ibt,
+            get_telemetry_folder_info,
+            pick_telemetry_folder,
             list_ibt_sessions,
             read_ibt_file,
             list_captured_sessions,
@@ -1249,11 +1251,39 @@ fn overlay_windows(app: &AppHandle) -> Vec<tauri::WebviewWindow> {
 
 #[cfg(windows)]
 fn prepare_overlay_surface(window: &tauri::WebviewWindow) {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        GetWindowLongW, SetWindowLongW, SetWindowPos, GWL_EXSTYLE, GWL_STYLE, HWND_TOPMOST,
+        SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, WS_BORDER, WS_CAPTION,
+        WS_DLGFRAME, WS_EX_CLIENTEDGE, WS_EX_DLGMODALFRAME, WS_EX_STATICEDGE, WS_EX_TOOLWINDOW,
+        WS_EX_WINDOWEDGE, WS_MAXIMIZEBOX, WS_MINIMIZEBOX, WS_POPUP, WS_SYSMENU, WS_THICKFRAME,
+    };
     let Ok(hwnd) = window.hwnd() else {
         return;
     };
     let hwnd = hwnd.0 as windows_sys::Win32::Foundation::HWND;
     unsafe {
+        // Eliminar cualquier estilo de barra de título o marco Win32 para que nunca aparezca
+        // la barra blanca/gris clásica arriba en Windows 10/11 (y NO desactivar DWM NC rendering).
+        let style = GetWindowLongW(hwnd, GWL_STYLE) as u32;
+        let frame_bits = WS_CAPTION
+            | WS_THICKFRAME
+            | WS_BORDER
+            | WS_DLGFRAME
+            | WS_SYSMENU
+            | WS_MINIMIZEBOX
+            | WS_MAXIMIZEBOX;
+        let clean_style = (style & !frame_bits) | WS_POPUP;
+        if clean_style != style {
+            SetWindowLongW(hwnd, GWL_STYLE, clean_style as i32);
+        }
+
+        let ex_style = GetWindowLongW(hwnd, GWL_EXSTYLE) as u32;
+        let edge_bits = WS_EX_DLGMODALFRAME | WS_EX_WINDOWEDGE | WS_EX_CLIENTEDGE | WS_EX_STATICEDGE;
+        let clean_ex = (ex_style & !edge_bits) | WS_EX_TOOLWINDOW;
+        if clean_ex != ex_style {
+            SetWindowLongW(hwnd, GWL_EXSTYLE, clean_ex as i32);
+        }
+
         let transitions_off: i32 = 1;
         let _ = windows_sys::Win32::Graphics::Dwm::DwmSetWindowAttribute(
             hwnd,
@@ -1268,12 +1298,15 @@ fn prepare_overlay_surface(window: &tauri::WebviewWindow) {
             &do_not_round as *const u32 as *const _,
             4,
         );
-        let nc_disabled: i32 = 1;
-        let _ = windows_sys::Win32::Graphics::Dwm::DwmSetWindowAttribute(
+
+        let _ = SetWindowPos(
             hwnd,
-            2,
-            &nc_disabled as *const i32 as *const _,
-            4,
+            HWND_TOPMOST,
+            0,
+            0,
+            0,
+            0,
+            SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_FRAMECHANGED,
         );
     }
 }
@@ -1464,6 +1497,7 @@ fn set_hide_off_track(enabled: bool) {
 fn reveal_overlay(window: &tauri::WebviewWindow) {
     OVERLAY_REVEALED.store(true, Ordering::Release);
     let _ = window.unminimize();
+    prepare_overlay_surface(window);
     let _ = window.set_always_on_top(true);
     let editing = OVERLAY_EDITING.load(Ordering::Relaxed);
     if editing {
@@ -2041,33 +2075,92 @@ fn get_capture_status() -> live_capture::CaptureStatusPayload {
     live_capture::get_status()
 }
 
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct TelemetryFolderInfo {
+    active_dir: String,
+    exists: bool,
+    ibt_count: usize,
+    is_custom: bool,
+}
+
+#[tauri::command]
+async fn get_telemetry_folder_info() -> TelemetryFolderInfo {
+    tauri::async_runtime::spawn_blocking(|| {
+        let custom = settings::load()
+            .ok()
+            .map(|s| s.telemetry_dir.trim().to_string())
+            .unwrap_or_default();
+        let active = folders::detect_telemetry_dir();
+        let ibt_count = folders::collect_ibt_files().len();
+        TelemetryFolderInfo {
+            active_dir: active.as_ref().map(|p| p.display().to_string()).unwrap_or_default(),
+            exists: active.as_ref().is_some_and(|p| p.is_dir()),
+            ibt_count,
+            is_custom: !custom.is_empty(),
+        }
+    })
+    .await
+    .unwrap_or(TelemetryFolderInfo {
+        active_dir: String::new(),
+        exists: false,
+        ibt_count: 0,
+        is_custom: false,
+    })
+}
+
+#[tauri::command]
+async fn pick_telemetry_folder() -> Result<Option<TelemetryFolderInfo>, String> {
+    let picked = tauri::async_runtime::spawn_blocking(|| {
+        let mut dlg = rfd::FileDialog::new().set_title("Carpeta de telemetría (.ibt) de iRacing");
+        if let Some(cur) = folders::detect_telemetry_dir() {
+            if cur.is_dir() {
+                dlg = dlg.set_directory(cur);
+            }
+        }
+        dlg.pick_folder()
+    })
+    .await
+    .map_err(|err| err.to_string())?;
+    let Some(dir) = picked else {
+        return Ok(None);
+    };
+    settings::set_telemetry_dir(&dir, true)?;
+    Ok(Some(get_telemetry_folder_info().await))
+}
+
 #[tauri::command]
 async fn list_ibt_sessions() -> Result<Vec<ibt_parser::IbtSessionMeta>, String> {
     let task = tauri::async_runtime::spawn_blocking(|| {
-        let Some(dir) = folders::detect_telemetry_dir() else {
-            return Ok(Vec::new());
-        };
-        if !dir.is_dir() {
-            return Ok(Vec::new());
-        }
-        let Ok(entries) = fs::read_dir(&dir) else {
-            return Ok(Vec::new());
-        };
-        let mut files: Vec<(std::time::SystemTime, std::path::PathBuf)> = Vec::new();
-        for entry in entries.flatten() {
-            let p = entry.path();
-            if p.extension().and_then(|e| e.to_str()).is_some_and(|e| e.eq_ignore_ascii_case("ibt")) {
-                if let Ok(modified) = entry.metadata().and_then(|m| m.modified()) {
-                    files.push((modified, p));
-                }
-            }
-        }
-        files.sort_by_key(|entry| std::cmp::Reverse(entry.0));
+        let files = folders::collect_ibt_files();
         let mut out = Vec::new();
-        // Scan the 15 most recent .ibt files (header + YAML only)
-        for (_, p) in files.into_iter().take(15) {
-            if let Ok(meta) = ibt_parser::read_ibt_meta(&p) {
-                out.push(meta);
+        // Scan the 30 most recent .ibt files (header + YAML only)
+        for (modified, p) in files.into_iter().take(30) {
+            match ibt_parser::read_ibt_meta(&p) {
+                Ok(meta) => out.push(meta),
+                Err(_) => {
+                    let modified_epoch_ms = modified
+                        .duration_since(std::time::UNIX_EPOCH)
+                        .map(|d| d.as_millis() as u64)
+                        .unwrap_or(0);
+                    let file_name = p
+                        .file_name()
+                        .and_then(|n| n.to_str())
+                        .unwrap_or("session.ibt")
+                        .to_string();
+                    out.push(ibt_parser::IbtSessionMeta {
+                        file_path: p.display().to_string(),
+                        file_name: file_name.clone(),
+                        modified_epoch_ms,
+                        session_unique_id: String::new(),
+                        sub_session_id: String::new(),
+                        track_name: file_name.trim_end_matches(".ibt").to_string(),
+                        track_config: String::new(),
+                        car_path: String::new(),
+                        car_screen_name: String::new(),
+                        is_recent_48h: false,
+                    });
+                }
             }
         }
         Ok(out)
@@ -2096,32 +2189,13 @@ async fn read_ibt_file(path: String) -> Result<Option<ibt_parser::IbtSessionRepo
 #[tauri::command]
 async fn read_latest_ibt() -> Result<Option<ibt_parser::IbtSessionReport>, String> {
     let task = tauri::async_runtime::spawn_blocking(|| {
-        let Some(dir) = folders::detect_telemetry_dir() else {
-            return Ok(None);
-        };
-        if !dir.is_dir() {
-            return Ok(None);
-        }
-        let Ok(entries) = fs::read_dir(&dir) else {
-            return Ok(None);
-        };
-        let mut newest: Option<(std::time::SystemTime, std::path::PathBuf)> = None;
-        for entry in entries.flatten() {
-            let p = entry.path();
-            if p.extension().and_then(|e| e.to_str()).is_some_and(|e| e.eq_ignore_ascii_case("ibt")) {
-                if let Ok(meta) = entry.metadata() {
-                    if let Ok(modified) = meta.modified() {
-                        if newest.as_ref().is_none_or(|(t, _)| modified > *t) {
-                            newest = Some((modified, p));
-                        }
-                    }
-                }
+        let files = folders::collect_ibt_files();
+        for (_, path) in files.into_iter().take(3) {
+            if let Ok(report) = ibt_parser::parse_ibt_report(&path) {
+                return Ok(Some(report));
             }
         }
-        match newest {
-            Some((_, path)) => ibt_parser::parse_ibt_report(&path).map(Some),
-            None => Ok(None),
-        }
+        Ok(None)
     });
     match tokio::time::timeout(std::time::Duration::from_millis(15_000), task).await {
         Ok(Ok(res)) => res,

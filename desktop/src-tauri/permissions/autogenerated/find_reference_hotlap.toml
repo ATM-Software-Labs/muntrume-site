@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-find-reference-hotlap"
+description = "Enables the find_reference_hotlap command without any pre-configured scope."
+commands.allow = ["find_reference_hotlap"]
+
+[[permission]]
+identifier = "deny-find-reference-hotlap"
+description = "Denies the find_reference_hotlap command without any pre-configured scope."
+commands.deny = ["find_reference_hotlap"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-rebuild-from-iracing-files"
+description = "Enables the rebuild_from_iracing_files command without any pre-configured scope."
+commands.allow = ["rebuild_from_iracing_files"]
+
+[[permission]]
+identifier = "deny-rebuild-from-iracing-files"
+description = "Denies the rebuild_from_iracing_files command without any pre-configured scope."
+commands.deny = ["rebuild_from_iracing_files"]

@@ -26,38 +26,170 @@ pub fn detect_setups_dir() -> Option<PathBuf> {
     }
 }
 
-pub fn detect_telemetry_dir() -> Option<PathBuf> {
-    #[cfg(windows)]
-    {
-        let mut candidates: Vec<PathBuf> = Vec::new();
-        if let Ok(profile) = std::env::var("USERPROFILE") {
-            let p = PathBuf::from(&profile);
-            candidates.push(p.join("Documents").join("iRacing").join("telemetry"));
-            candidates.push(p.join("OneDrive").join("Documents").join("iRacing").join("telemetry"));
+fn push_unique_path(list: &mut Vec<PathBuf>, p: PathBuf) {
+    if !list.iter().any(|existing| existing == &p) {
+        list.push(p);
+    }
+}
+
+fn dir_has_ibt(dir: &std::path::Path) -> bool {
+    let Ok(rd) = std::fs::read_dir(dir) else {
+        return false;
+    };
+    for entry in rd.flatten() {
+        let p = entry.path();
+        if p.is_file()
+            && p.extension()
+                .and_then(|e| e.to_str())
+                .is_some_and(|e| e.eq_ignore_ascii_case("ibt"))
+        {
+            return true;
         }
-        if let Some(docs) = known_folders::get_known_folder_path(known_folders::KnownFolder::Documents) {
-            let c = docs.join("iRacing").join("telemetry");
-            if !candidates.contains(&c) {
-                candidates.push(c);
-            }
-        }
-        if let Some(setups) = detect_setups_dir() {
-            if let Some(root) = setups.parent() {
-                let c = root.join("telemetry");
-                if !candidates.contains(&c) {
-                    candidates.push(c);
+        if p.is_dir() {
+            if let Ok(sub) = std::fs::read_dir(&p) {
+                for se in sub.flatten() {
+                    let sp = se.path();
+                    if sp.is_file()
+                        && sp.extension()
+                            .and_then(|e| e.to_str())
+                            .is_some_and(|e| e.eq_ignore_ascii_case("ibt"))
+                    {
+                        return true;
+                    }
                 }
             }
         }
-        if let Some(found) = candidates.iter().find(|p| p.exists()) {
-            return Some(found.clone());
+    }
+    false
+}
+
+/// Devuelve todas las carpetas candidatas de telemetría (.ibt) ordenadas por prioridad:
+/// 1) carpeta manual en settings.telemetry_dir
+/// 2) hermana `telemetry` de settings.setups_dir (si el usuario movió iRacing a otro disco/OneDrive)
+/// 3) KnownFolder::Documents\iRacing\telemetry (respeta Documentos / OneDrive Known Folder Move)
+/// 4) %OneDrive%, %OneDriveConsumer%, %OneDriveCommercial% (Documents y Documentos)
+/// 5) %USERPROFILE%\Documents, Documentos, OneDrive\Documents, OneDrive\Documentos
+pub fn detect_telemetry_candidates() -> Vec<PathBuf> {
+    let mut candidates: Vec<PathBuf> = Vec::new();
+    if let Ok(st) = crate::settings::load() {
+        let custom = st.telemetry_dir.trim();
+        if !custom.is_empty() {
+            push_unique_path(&mut candidates, PathBuf::from(custom));
         }
-        candidates.into_iter().next()
+        let setups = st.setups_dir.trim();
+        if !setups.is_empty() {
+            let sp = PathBuf::from(setups);
+            if let Some(root) = sp.parent() {
+                push_unique_path(&mut candidates, root.join("telemetry"));
+            }
+        }
+    }
+    #[cfg(windows)]
+    {
+        if let Some(docs) = known_folders::get_known_folder_path(known_folders::KnownFolder::Documents) {
+            push_unique_path(&mut candidates, docs.join("iRacing").join("telemetry"));
+        }
+        for env_key in ["OneDrive", "OneDriveConsumer", "OneDriveCommercial"] {
+            if let Ok(od) = std::env::var(env_key) {
+                let base = PathBuf::from(od);
+                push_unique_path(&mut candidates, base.join("Documents").join("iRacing").join("telemetry"));
+                push_unique_path(&mut candidates, base.join("Documentos").join("iRacing").join("telemetry"));
+            }
+        }
+        if let Ok(profile) = std::env::var("USERPROFILE") {
+            let p = PathBuf::from(&profile);
+            push_unique_path(&mut candidates, p.join("Documents").join("iRacing").join("telemetry"));
+            push_unique_path(&mut candidates, p.join("Documentos").join("iRacing").join("telemetry"));
+            push_unique_path(&mut candidates, p.join("OneDrive").join("Documents").join("iRacing").join("telemetry"));
+            push_unique_path(&mut candidates, p.join("OneDrive").join("Documentos").join("iRacing").join("telemetry"));
+        }
+        if let Some(setups) = detect_setups_dir() {
+            if let Some(root) = setups.parent() {
+                push_unique_path(&mut candidates, root.join("telemetry"));
+            }
+        }
     }
     #[cfg(not(windows))]
     {
-        detect_setups_dir().and_then(|p| p.parent().map(|root| root.join("telemetry")))
+        if let Some(setups) = detect_setups_dir() {
+            if let Some(root) = setups.parent() {
+                push_unique_path(&mut candidates, root.join("telemetry"));
+            }
+        }
+        if let Ok(home) = std::env::var("HOME") {
+            let h = PathBuf::from(home);
+            push_unique_path(&mut candidates, h.join("Documents").join("iRacing").join("telemetry"));
+            push_unique_path(&mut candidates, h.join("Documentos").join("iRacing").join("telemetry"));
+        }
     }
+    candidates
+}
+
+pub fn detect_telemetry_dir() -> Option<PathBuf> {
+    let candidates = detect_telemetry_candidates();
+    // Priorizar cualquier carpeta existente que realmente contenga archivos .ibt
+    if let Some(with_ibt) = candidates.iter().find(|p| p.is_dir() && dir_has_ibt(p)) {
+        return Some(with_ibt.clone());
+    }
+    // Si ninguna tiene .ibt aún, devolver la primera que exista
+    if let Some(existing) = candidates.iter().find(|p| p.is_dir()) {
+        return Some(existing.clone());
+    }
+    candidates.into_iter().next()
+}
+
+/// Recoge archivos .ibt de todas las carpetas candidatas existentes (y 1 nivel de subcarpetas),
+/// deduplicados por ruta en minúsculas y ordenados por fecha de modificación descendente.
+pub fn collect_ibt_files() -> Vec<(std::time::SystemTime, PathBuf)> {
+    let mut seen = std::collections::HashSet::<String>::new();
+    let mut files: Vec<(std::time::SystemTime, PathBuf)> = Vec::new();
+    for dir in detect_telemetry_candidates() {
+        if !dir.is_dir() {
+            continue;
+        }
+        let Ok(entries) = std::fs::read_dir(&dir) else {
+            continue;
+        };
+        for entry in entries.flatten() {
+            let p = entry.path();
+            if p.is_file()
+                && p.extension()
+                    .and_then(|e| e.to_str())
+                    .is_some_and(|e| e.eq_ignore_ascii_case("ibt"))
+            {
+                let key = p.to_string_lossy().to_lowercase();
+                if seen.insert(key) {
+                    let modified = entry
+                        .metadata()
+                        .and_then(|m| m.modified())
+                        .unwrap_or(std::time::UNIX_EPOCH);
+                    files.push((modified, p));
+                }
+            } else if p.is_dir() {
+                if let Ok(sub) = std::fs::read_dir(&p) {
+                    for se in sub.flatten() {
+                        let sp = se.path();
+                        if sp.is_file()
+                            && sp.extension()
+                                .and_then(|e| e.to_str())
+                                .is_some_and(|e| e.eq_ignore_ascii_case("ibt"))
+                        {
+                            let key = sp.to_string_lossy().to_lowercase();
+                            if seen.insert(key) {
+                                let modified = se
+                                    .metadata()
+                                    .and_then(|m| m.modified())
+                                    .unwrap_or(std::time::UNIX_EPOCH);
+                                files.push((modified, sp));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    files.sort_by_key(|entry| std::cmp::Reverse(entry.0));
+    files
 }
 
 pub fn detect_iracing_docs_dir() -> Option<PathBuf> {
