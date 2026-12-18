@@ -1803,10 +1803,11 @@ export class GatewayBot extends DurableObject {
           }
           const racesChId = String(env.DISCORD_CH_RACES || CHANNEL_ROUTES.series || "1374758830977712148");
           if (String(m.d.channel_id) === racesChId) {
-            const resultsBots = new Set(String(env.RACE_RESULTS_BOT_IDS || "1374759229096722495").split(",").map((x) => x.trim()));
+            const resultsBots = new Set(String(env.RACE_RESULTS_BOT_IDS || "1374759229096722495").split(",").map((x) => x.trim()).filter(Boolean));
             const fromResultsBot = Boolean(m.d.author && resultsBots.has(String(m.d.author.id)));
             if (fromResultsBot) { // one clean reply per real race (tests / duplicates / summaries ignored), real driver mention
-              replyToLiveRaceResult({ msg: m.d, env, api: (mm, rr, bb) => this.api(mm, rr, bb), store: this.getTeamStore(), resolver: this.getMemberResolver(env), dedupe: this.getRaceDedupe(), selfId, log })
+              // Same channel the Gateway matched above, so DISCORD_CH_RACES can never disagree with RACES_RESULTS_CHANNEL_ID.
+              replyToLiveRaceResult({ msg: m.d, env: { RACES_RESULTS_CHANNEL_ID: racesChId, ...env }, api: (mm, rr, bb) => this.api(mm, rr, bb), store: this.getTeamStore(), resolver: this.getMemberResolver(env), dedupe: this.getRaceDedupe(), selfId, log })
                 .then((out) => { if (out && out.action) log({ msg: "race_live_reply", action: out.action, reason: out.reason || null }); })
                 .catch(() => {});
             }

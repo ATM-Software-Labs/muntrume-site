@@ -399,6 +399,20 @@ async function bounded(fn, ms) {
   finally { clearTimeout(timer); }
 }
 
+/** Mentions every driver listed in the result (max 4, one message per race); only those resolved users can be pinged. */
+async function mentionAllDrivers(r, who) {
+  const list = (r.drivers && r.drivers.length ? r.drivers : (r.driver ? [{ name: r.driver, userId: null }] : [])).slice(0, 4);
+  if (!list.length) return driverMention(null, null);
+  const parts = [];
+  const users = [];
+  for (const d of list) {
+    const m = driverMention(d, await who.resolve(d));
+    if (m.prefix) parts.push(m.prefix);
+    for (const u of m.allowed_mentions.users || []) if (!users.includes(u)) users.push(u);
+  }
+  return { prefix: parts.join(" + "), allowed_mentions: { parse: [], ...(users.length ? { users } : {}), replied_user: false } };
+}
+
 /** Today's (or recent overnight) race results in #races (REST read, newest 50 messages). */
 export async function fetchTodayResults({ env = {}, api, now = Date.now(), timeoutMs = API_TIMEOUT_MS, includeOvernight = false } = {}) {
   const channelId = String(env.RACES_RESULTS_CHANNEL_ID || RACES_CHANNEL_ID);
@@ -451,8 +465,7 @@ export async function catchUpRacePhrases({ env = {}, api, store, now = Date.now(
   const webhookCache = new Map();
   for (const r of pending.slice(0, maxPerRun)) {
     const pick = pickResultPhrase(raceOutcome(r), cur, rand, racesLang(env));
-    const drv = (r.drivers && r.drivers[0]) || (r.driver ? { name: r.driver, userId: null } : null);
-    const men = driverMention(drv, drv ? await who.resolve(drv) : null);
+    const men = await mentionAllDrivers(r, who);
     const content = buildResultReply(r, pick.text, { mention: men.prefix, lang: pick.lang });
     cur = { recent: [...cur.recent, pick.key].slice(-RECENT_KEEP), lastLang: pick.lang };
     if (dryRun) { previews.push({ replyTo: r.id, lang: pick.lang, content, allowed_mentions: men.allowed_mentions }); continue; }
@@ -466,7 +479,7 @@ export async function catchUpRacePhrases({ env = {}, api, store, now = Date.now(
       components: withRacesTranslateButton([]), // discreet EN/CA button: ephemeral translation for the reader
       message_reference: { message_id: r.id, channel_id: channelId, fail_if_not_exists: false },
     }), timeoutMs);
-    if (!res || !res.ok) { log({ msg: "race_phrase_failed", status: res && res.status }); break; }
+    if (!res || !res.ok) { if (dedupe) dedupe.release(r.key); log({ msg: "race_phrase_failed", status: res && res.status }); break; }
     sent.push({ replyTo: r.id, messageId: (res.data && res.data.id) || null, lang: pick.lang });
     done.add(r.id);
     if (r.key) done.add(r.key);
@@ -502,16 +515,15 @@ export async function replyToLiveRaceResult({ msg, env = {}, api, store = null, 
     await patchWebhookRaceEmbed({ msg, channelId, api, webhookCache: new Map(), timeoutMs, log });
   }
   const pick = pickResultPhrase(raceOutcome(r), { recent: state.recent, lastLang: state.lastLang }, rand, racesLang(env));
-  const drv = (r.drivers && r.drivers[0]) || (r.driver ? { name: r.driver, userId: null } : null);
   const who = resolver || createMemberResolver({ api, guildId: String(env.DISCORD_GUILD_ID || "1188239582865661992"), env });
-  const men = driverMention(drv, drv ? await who.resolve(drv) : null);
+  const men = await mentionAllDrivers(r, who);
   const content = buildResultReply(r, pick.text, { mention: men.prefix, lang: pick.lang });
   const res = await bounded(() => api("POST", "/channels/" + channelId + "/messages", {
     content, allowed_mentions: men.allowed_mentions,
     components: withRacesTranslateButton([]),
     message_reference: { message_id: r.id, channel_id: channelId, fail_if_not_exists: false },
   }), timeoutMs);
-  if (!res || !res.ok) { log({ msg: "race_live_reply_failed", status: res && res.status }); return { ok: false, action: "failed", status: res && res.status }; }
+  if (!res || !res.ok) { if (dedupe) dedupe.release(r.key); log({ msg: "race_live_reply_failed", status: res && res.status }); return { ok: false, action: "failed", status: res && res.status }; }
   done.add(r.id); if (r.key) done.add(r.key);
   const recent = [...(Array.isArray(state.recent) ? state.recent : []), pick.key].slice(-RECENT_KEEP);
   if (store) await store.put(RACE_PHRASES_KEY, { done: [...done].slice(-DONE_KEEP), recent, lastLang: pick.lang, lastAt: now });

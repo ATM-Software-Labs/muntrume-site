@@ -22,7 +22,9 @@ test("races-feed: ignores tests, edits, weekly summaries, own and empty messages
 test("races-feed: one message per race (dedupe by URL / fingerprint, in memory, TTL)", () => {
   const d = createRaceDedupe({ ttlMs: 1000 });
   const a = raceResultKey(result({ url: "https://members.iracing.com/r/1" }));
-  assert.equal(a, "u:https://members.iracing.com/r/1");
+  // key = results URL + the driver(s) listed, so teammates of one subsession are not collapsed into one race
+  assert.match(a, /^u:https:\/\/members\.iracing\.com\/r\/1(\|d:[a-z0-9 ,]+)?$/);
+  assert.equal(a, raceResultKey(result({ url: "https://members.iracing.com/r/1", id: "other-message-id" }))); // same race + driver reposted
   assert.equal(d.claim(a, 0), true);
   assert.equal(d.claim(a, 500), false);
   assert.equal(d.claim(a, 2000), true); // expired

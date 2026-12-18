@@ -54,10 +54,30 @@ export function raceNoiseReason(msg, { selfId = null, isUpdate = false } = {}) {
   return null;
 }
 
-/** Stable key of one race result (results URL > fingerprint of title + fields > message id). */
+/** iRacing subsession id from a results URL (…subsessionid=123 / …/subsession/123), or null. */
+export function subsessionIdFromUrl(url) {
+  const m = String(url || "").match(/subsession(?:[_-]?id)?[=\/:](\d{5,12})/i);
+  return m ? m[1] : null;
+}
+
+/** Stable, order-independent tag of the drivers listed in a results message ("" when none are listed). */
+function driverKeyTag(msg) {
+  return extractDrivers(msg)
+    .map((d) => normName(d.name) || (d.userId ? "id" + d.userId : ""))
+    .filter(Boolean)
+    .sort()
+    .join(",");
+}
+
+/**
+ * Stable key of one race result: results URL (subsession) + the driver(s) listed in that message.
+ * Several teammates share one subsessionId, so the key must include the driver or the 2nd/3rd teammate's
+ * result would be dropped as a "duplicate". The same driver in the same subsession still dedupes (edits, replays, catch-up).
+ */
 export function raceResultKey(msg) {
   const emb = (Array.isArray(msg && msg.embeds) ? msg.embeds : []).find((e) => e && /race\s*results?/i.test(String(e.title || "")));
-  if (emb && emb.url) return "u:" + String(emb.url);
+  const tag = driverKeyTag(msg);
+  if (emb && emb.url) return "u:" + String(emb.url) + (tag ? "|d:" + tag : "");
   if (emb) {
     const fp = [emb.title, ...(Array.isArray(emb.fields) ? emb.fields : []).filter((f) => !/race\s*date/i.test(String(f && f.name))).map((f) => (f && f.name) + "=" + (f && f.value))].join("|");
     let h = 2166136261;
@@ -80,6 +100,8 @@ export function createRaceDedupe({ ttlMs = DEDUPE_TTL_MS, max = 300 } = {}) {
     has, mark,
     /** true the first time a key is seen (and marks it). */
     claim(key, now = Date.now()) { if (has(key, now)) return false; mark(key, now); return true; },
+    /** Un-claims a key when the reply could not be sent, so the catch-up / next event can still answer it. */
+    release(key) { seen.delete(key); },
     size() { return seen.size; },
   };
 }
@@ -112,12 +134,14 @@ export function extractDrivers(msg) {
       }
     }
     for (const src of [e.title, e.description]) {
-      const m = String(src || "").match(/drivers?\s*\d*\s*:\s*([^\n|·]+)/i);
-      if (m) push(m[1], (String(src).match(MENTION_RE) || [])[1]);
+      const re = /drivers?\s*\d*\s*:\s*([^\n|·]+)/gi;
+      let m;
+      while ((m = re.exec(String(src || "")))) push(m[1], (m[1].match(MENTION_RE) || [])[1]);
     }
   }
-  const c = String((msg && msg.content) || "").match(/drivers?\s*\d*\s*:\s*([^\n|·]+)/i);
-  if (c) push(c[1], (c[1].match(MENTION_RE) || [])[1]);
+  const cre = /drivers?\s*\d*\s*:\s*([^\n|·]+)/gi;
+  let c;
+  while ((c = cre.exec(String((msg && msg.content) || "")))) push(c[1], (c[1].match(MENTION_RE) || [])[1]);
   return out;
 }
 
