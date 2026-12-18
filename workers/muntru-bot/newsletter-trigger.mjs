@@ -169,7 +169,8 @@ export async function maybeTriggerNewsletter({ env = {}, store, api = null, fetc
   if (!force && madridHour(t) < NEWSLETTER_HOUR_MADRID) return { action: "skip", skipped: true, reason: "not_time" };
   const day = madridDate(t);
   const prev = (store && (await store.get(NEWSLETTER_TRIGGER_KEY).catch(() => null))) || null;
-  const same = prev && prev.day === day ? prev : null;
+  // same es el registro del día anterior; si no hay prev o el día no coincide, lo tratamos como nuevo
+  const same = prev && prev.day === day && prev.ok ? prev : null;
   if (same && same.ok) return { action: "skip", skipped: true, reason: "already_done_today" };
   if (same && (same.attempts || 0) >= NEWSLETTER_MAX_ATTEMPTS) return { action: "skip", skipped: true, reason: "max_attempts" };
   if (!force && same && same.lastAttemptAt && t - same.lastAttemptAt < RETRY_GAP_MS) return { action: "skip", skipped: true, reason: "retry_gap" };

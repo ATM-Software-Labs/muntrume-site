@@ -72,6 +72,8 @@ export function detectChatLang(content, fallback = "es") {
 export function pickTeammateReaction(content, { attachments = [] } = {}) {
   const text = String(content || "").trim();
   const atts = Array.isArray(attachments) ? attachments : [];
+  // Audio attachments: explicit "no transcription" notice instead of faking box context
+  if (atts.some((a) => /\.(mp3|wav|ogg|m4a)$/i.test(String(a?.filename || a?.name || "")))) return "🔊";
   if (atts.some((a) => /\.sto$/i.test(String(a?.filename || a?.name || "")))) return "🔧";
   if (text.length >= 4) {
     for (const rule of REACTION_RULES) {
