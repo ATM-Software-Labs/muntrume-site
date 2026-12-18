@@ -19,7 +19,10 @@ export const SPECIAL_EVENTS_KEY = "special_events_forum_v1";
 export const TOP_SPECIAL_EVENTS = Object.freeze({
   daytona24_2027: Object.freeze({
     key: "daytona24_2027",
-    title: "Daytona 24 - 2027",
+    title: "iRacing Special Event: 24 Hours of Daytona (2027)",
+    legacyTitles: ["Daytona 24 - 2027"],
+    // Extra verified YouTube IDs/URLs (own line each). The 2nd URL was a placeholder: add it here when known.
+    extraYoutubeUrls: [],
     track: "Daytona International Speedway · Road Course",
     duration: "24 Horas · Evento de equipo",
     cars: "GTP · LMP2 · GT3",
@@ -44,7 +47,29 @@ export const TOP_SPECIAL_EVENTS = Object.freeze({
 });
 
 const clean = (s, n = 180) => String(s || "").replace(/[\r\n]+/g, " ").trim().slice(0, n);
+/** Notes go inside Discord spoilers: "• ||text||" (pipes stripped from the text so the spoiler never breaks). */
+const spoiler = (x) => "• ||" + clean(x, 180).replace(/\|/g, "") + "||";
+const CHAT_NOTICE = "💬 **Aviso de chat:** las notas están en spoiler (pulsa para verlas). Comenta estrategia y dudas en este hilo, sin spoilers fuera de etiqueta.";
 const normalizeTitle = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+/**
+ * Template for future top special events (same format as Daytona 24 - 2027): spoiler notes, chat notice,
+ * legacyTitles (adopted instead of duplicated) and extraYoutubeUrls (bare watch?v= lines at the end).
+ * Usage: TOP_SPECIAL_EVENTS.foo = defineSpecialEvent({ key, title, track, ... }) and pass it to upsertSpecialEventThread({ event }).
+ * Omitted notes fall back to generic endurance defaults; optional `chatNotice` overrides the default chat line.
+ */
+export function defineSpecialEvent(def = {}) {
+  const list = (v) => (Array.isArray(v) ? v.filter(Boolean) : []);
+  return Object.freeze({
+    ...def,
+    key: String(def.key || normalizeTitle(def.title).replace(/ /g, "_")),
+    legacyTitles: list(def.legacyTitles),
+    extraYoutubeUrls: list(def.extraYoutubeUrls),
+    considerations: list(def.considerations),
+    references: list(def.references),
+    preparation: list(def.preparation),
+  });
+}
 
 /** Resolves a verified YouTube video ID from an explicit URL/ID or from the event title/track name. */
 export function resolveEventYouTubeId({ trackGuideId = null, trackGuideUrl = null, track = "", title = "" } = {}) {
@@ -101,15 +126,19 @@ export function buildSpecialEventThread(event = {}, { tagIds = [], origin = "htt
   const bodySections = [
     "**" + title + "**" + (track ? " · " + track : ""),
     metaParts.length ? metaParts.join(" · ") : null,
-    "**Cosas a tener en cuenta**\n" + considerations.map((x) => "• " + clean(x, 180)).join("\n"),
-    "**Carreras antiguas / referencias**\n" + references.map((x) => "• " + clean(x, 180)).join("\n"),
-    "**Cómo prepararse**\n" + preparation.map((x) => "• " + clean(x, 180)).join("\n"),
+    "**Cosas a tener en cuenta**\n" + considerations.map(spoiler).join("\n"),
+    "**Carreras antiguas / referencias**\n" + references.map(spoiler).join("\n"),
+    "**Cómo prepararse**\n" + preparation.map(spoiler).join("\n"),
+    event.chatNotice ? clean(event.chatNotice, 240) : CHAT_NOTICE,
     trackUrl ? "Ficha del circuito: <" + trackUrl + ">" : null,
     event.sourceUrl && !youtubeId(event.sourceUrl) ? "Referencia oficial: <" + String(event.sourceUrl).trim() + ">" : null,
     "Calendario y setups 2027 S1: <" + siteBase + "/setups/>",
   ].filter(Boolean);
 
-  const ytTail = ytId ? "\n\n**Hotlap / Track Guide en YouTube**\n" + youtubeUrl(ytId) : "";
+  const ytUrls = [ytId ? youtubeUrl(ytId) : null, ...(Array.isArray(event.extraYoutubeUrls) ? event.extraYoutubeUrls : [])]
+    .map((u) => String(u || "").trim())
+    .filter((u, i, a) => /^https:\/\/(www\.)?youtube\.com\/watch\?v=[\w-]{11}$/.test(u) && a.indexOf(u) === i);
+  const ytTail = ytUrls.length ? "\n\n**Hotlap / Track Guide en YouTube**\n" + ytUrls.join("\n") : "";
   const maxBody = Math.max(200, 1980 - ytTail.length);
   const content = bodySections.join("\n\n").slice(0, maxBody) + ytTail;
 
@@ -124,6 +153,21 @@ export function buildSpecialEventThread(event = {}, { tagIds = [], origin = "htt
   const validTags = (Array.isArray(tagIds) ? tagIds : []).map((x) => String(x || "").trim()).filter(Boolean).slice(0, 5);
   if (validTags.length) payload.applied_tags = validTags;
   return payload;
+}
+
+/** Deletes old messages posted by the bot in a thread/channel (keeps `keepId`, e.g. the starter message). */
+export async function deleteOldBotMessages({ api, channelId, botUserId, keepId = null, dryRun = false } = {}) {
+  if (!channelId || !botUserId) return { ok: false, deleted: 0, reason: "missing_args" };
+  const res = await api("GET", "/channels/" + channelId + "/messages?limit=100");
+  if (!res || !res.ok || !Array.isArray(res.data)) return { ok: false, deleted: 0, status: res && res.status };
+  const mine = res.data.filter((m) => m.author && String(m.author.id) === String(botUserId) && String(m.id) !== String(keepId));
+  let deleted = 0;
+  for (const m of mine) {
+    if (dryRun) { deleted++; continue; }
+    const d = await api("DELETE", "/channels/" + channelId + "/messages/" + m.id);
+    if (d && d.ok) deleted++;
+  }
+  return { ok: true, deleted, found: mine.length, dryRun };
 }
 
 /**
@@ -153,8 +197,8 @@ export async function upsertSpecialEventThread({
     ...((archRes && archRes.ok && archRes.data && Array.isArray(archRes.data.threads)) ? archRes.data.threads : []),
   ].filter((t) => String(t.parent_id) === String(forumId));
 
-  const targetKey = normalizeTitle(payload.name);
-  const existing = allThreads.find((t) => normalizeTitle(t.name) === targetKey);
+  const targetKeys = [payload.name, ...(Array.isArray(event.legacyTitles) ? event.legacyTitles : [])].map(normalizeTitle);
+  const existing = allThreads.find((t) => targetKeys.includes(normalizeTitle(t.name)));
 
   if (existing) {
     if (botUserId && String(existing.owner_id) !== String(botUserId)) {

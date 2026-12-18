@@ -292,18 +292,33 @@ export const youtubeThumb = (id) => "https://i.ytimg.com/vi/" + id + "/hqdefault
 export const youtubeUrl = (id) => "https://www.youtube.com/watch?v=" + id;
 
 /** Picks at least 1 real verified hotlap per class/category in the series (prioritizing the meta car), avoiding duplicate IDs. */
-export function pickSeriesHotlaps(series, { excludeIds = [] } = {}) {
+export function pickSeriesHotlaps(series, { excludeIds = [], perClass = 1 } = {}) {
   const cfg = SERIES_GUIDES[series];
   if (!cfg) return [];
   const used = new Set((excludeIds || []).map((x) => youtubeId(x)).filter(Boolean));
   const picked = [];
   for (const cls of cfg.classes) {
-    const list = CLASS_HOTLAPS[cls.name] || [];
-    const chosen = list.find((item) => item && youtubeId(item.id) && !used.has(youtubeId(item.id))) || list.find((item) => item && youtubeId(item.id));
-    if (!chosen) continue;
-    const id = youtubeId(chosen.id);
-    used.add(id);
-    picked.push({ className: cls.name, car: chosen.car, id, url: youtubeUrl(id), meta: Boolean(chosen.meta) });
+    const list = (CLASS_HOTLAPS[cls.name] || []).filter((item) => item && youtubeId(item.id));
+    const chosen = [];
+    const cars = new Set();
+    // pass 1: one video per distinct car (meta car first, list order), pass 2: fill with other unused videos
+    for (const item of list) {
+      const id = youtubeId(item.id);
+      if (chosen.length >= perClass) break;
+      if (used.has(id) || cars.has(item.car)) continue;
+      cars.add(item.car); used.add(id); chosen.push(item);
+    }
+    for (const item of list) {
+      const id = youtubeId(item.id);
+      if (chosen.length >= perClass) break;
+      if (used.has(id)) continue;
+      used.add(id); chosen.push(item);
+    }
+    if (!chosen.length && list.length) chosen.push(list[0]); // class has a single video already used elsewhere: reuse it
+    for (const item of chosen) {
+      const id = youtubeId(item.id);
+      picked.push({ className: cls.name, car: item.car, id, url: youtubeUrl(id), meta: Boolean(item.meta) });
+    }
   }
   return picked;
 }
@@ -497,17 +512,23 @@ export function buildWeeklyUpdate({ series = "imsa", lang = "es", weekNum = 1, t
   const cleanHotlap = clean(hotlap, 40);
   if (cleanHotlap) lines.push("**" + t.hotlap + ":** " + cleanHotlap);
 
-  if (trackVid) {
-    lines.push("", "**" + t.trackGuide + " · " + trackName + "**", youtubeUrl(trackVid));
-  }
+  // Each video = title line + bare watch?v= URL on its own line (never in spoilers/embeds/links).
+  const blocks = [];
+  if (trackVid) blocks.push("\n**" + t.trackGuide + " · " + trackName + "**\n" + youtubeUrl(trackVid));
   for (const h of rawHotlaps) {
     const label = t.hotlapCat.replace("{cls}", h.className || cfg.classes[0].name).replace("{car}", h.car || cfg.short);
     const suffix = h.meta ? " (" + t.metaTag + ")" : "";
-    lines.push("", "**" + label + suffix + "**", youtubeUrl(h.id));
+    blocks.push("\n**" + label + suffix + "**\n" + youtubeUrl(h.id));
+  }
+  // Discord limit 2000: drop whole blocks instead of cutting a URL in half.
+  let content = lines.join("\n");
+  for (const b of blocks) {
+    if ((content + b).length > 1980) break;
+    content += b;
   }
 
   return {
-    content: lines.join("\n").slice(0, 1980),
+    content,
     allowed_mentions: { parse: [] },
     dedupeKey: "week:" + cfg.key + ":" + weekNum,
   };

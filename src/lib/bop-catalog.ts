@@ -66,6 +66,8 @@ const MULTI_BRAND_CATALOG: Array<{
   subtitle: string;
   accent: string;
   seriesBadge: string;
+  /** Single-make series (F4): listed for hotlaps/guides only, never in BoP tables/calculations ("Sin BoP (monomarca)"). */
+  noBop?: boolean;
   brands: Array<{ brand: string; car: string; logo: string }>;
 }> = [
   {
@@ -132,6 +134,7 @@ const MULTI_BRAND_CATALOG: Array<{
     subtitle: "F4 Sudamericana / FIA F4",
     accent: "#a855f7",
     seriesBadge: "Formula 4",
+    noBop: true,
     brands: [
       { brand: "Tatuus", car: "Tatuus F4-T421", logo: "/assets/brand/logos/logo-dallara.svg" },
       { brand: "Alpha", car: "Alpha T-318", logo: "/assets/brand/logos/logo-dallara.svg" },
@@ -143,7 +146,8 @@ const MULTI_BRAND_CATALOG: Array<{
 
 /** BoP rule: only categories with MORE than 3 distinct brands are published. */
 export const MIN_BRANDS_EXCLUSIVE = 3;
-function isMultiBrand(cat: { brands: Array<{ brand: string }> }): boolean {
+function isMultiBrand(cat: { noBop?: boolean; brands: Array<{ brand: string }> }): boolean {
+  if (cat.noBop) return false;
   return new Set(cat.brands.map((b) => b.brand)).size > MIN_BRANDS_EXCLUSIVE;
 }
 
@@ -234,6 +238,43 @@ export function getActiveWeekScheduleMeta() {
     imsaTrack: imsaSeries?.weeks?.find((w: any) => Number(w.week_num) === 1)?.track_name || "Watkins Glen International",
     gtSprintTrack: gtSprintSeries?.weeks?.find((w: any) => Number(w.week_num) === 1)?.track_name || "Autodromo Nazionale Monza",
   };
+}
+
+/**
+ * Several hotlaps per category (not tied to a single video/channel): the meta (fastest) one first, then
+ * videos matching other cars/brands of the category, preferring channels not used yet. Reads only the static feed (0 D1).
+ * Consumers render each `https://www.youtube.com/watch?v=<videoId>` on its own bare line (no embeds/spoilers).
+ */
+export function getYoutubeHotlapsByCar(perCategory = 3) {
+  const items: any[] = ((raceForumFeed as any)?.items || []).filter(
+    (it: any) =>
+      String(it?.source || "").toLowerCase() === "youtube" &&
+      !EXCLUDED_EXTERNAL_RE.test(`${it?.title || ""} ${it?.summary || ""}`),
+  );
+  const idOf = (it: any) => String(it?.id || it?.videoId || "");
+  const chanOf = (it: any) => String(it?.channel || it?.channelTitle || it?.author || "").toLowerCase();
+  const out: Array<{ category: string; videoId: string; title: string; car: string | null; meta: boolean; url: string }> = [];
+  const used = new Set<string>();
+  const meta = getYoutubeHotlaps();
+  for (const m of meta) {
+    if (!m.videoId || used.has(m.videoId)) continue;
+    used.add(m.videoId);
+    out.push({ category: m.category, videoId: m.videoId, title: m.title, car: null, meta: true, url: `https://www.youtube.com/watch?v=${m.videoId}` });
+  }
+  for (const cat of MULTI_BRAND_CATALOG.filter(isMultiBrand)) {
+    const chans = new Set(items.filter((it) => out.some((o) => o.videoId === idOf(it) && o.category === cat.id)).map(chanOf));
+    let count = out.filter((o) => o.category === cat.id).length;
+    for (const b of cat.brands) {
+      if (count >= perCategory) break;
+      const needle = b.brand.toLowerCase().split(/[\s-]/)[0];
+      const cands = items.filter((it) => idOf(it) && !used.has(idOf(it)) && String(it?.title || "").toLowerCase().includes(needle));
+      const pick = cands.find((it) => !chans.has(chanOf(it))) || cands[0];
+      if (!pick) continue;
+      used.add(idOf(pick)); chans.add(chanOf(pick)); count++;
+      out.push({ category: cat.id, videoId: idOf(pick), title: String(pick.title || ""), car: b.car, meta: false, url: `https://www.youtube.com/watch?v=${idOf(pick)}` });
+    }
+  }
+  return out;
 }
 
 export function getYoutubeHotlaps() {

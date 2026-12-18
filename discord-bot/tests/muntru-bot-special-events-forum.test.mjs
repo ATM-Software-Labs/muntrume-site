@@ -11,7 +11,7 @@ import {
 test("special-events-forum: Daytona 24 - 2027 includes all 4 fixed sections and bare YouTube URL at end", () => {
   const payload = buildSpecialEventThread(TOP_SPECIAL_EVENTS.daytona24_2027, { tagIds: ["1355929058105622699"] });
   assert.ok(payload);
-  assert.equal(payload.name, "Daytona 24 - 2027");
+  assert.equal(payload.name, "iRacing Special Event: 24 Hours of Daytona (2027)");
   assert.deepEqual(payload.applied_tags, ["1355929058105622699"]);
   assert.equal(payload.message.embeds, undefined, "no embeds so Discord renders YouTube preview");
   assert.equal(payload.message.flags, undefined);

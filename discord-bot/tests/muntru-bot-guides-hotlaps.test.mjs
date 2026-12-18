@@ -5,6 +5,89 @@ import {
   buildCarButtons, buildGuideThread, buildWeeklyUpdate, emojiRow, fmtDuration, formatWeekTrack, isValidCover, parseBrandEmoji, pickCover, pickSeriesHotlaps, seriesLogo, seriesPageUrl, carPageUrl, trackPageUrl, runGuidesHotlaps, seriesWeek, youtubeId,
   GUIDES_FORUM_ID, GUIDES_KEY, SERIES_GUIDES,
 } from "../../workers/muntru-bot/guides-hotlaps.mjs";
+import {
+  TOP_SPECIAL_EVENTS, buildSpecialEventThread, defineSpecialEvent, upsertSpecialEventThread, deleteOldBotMessages, RACE_FORUM_ID,
+} from "../../workers/muntru-bot/special-events-forum.mjs";
+
+const YT_BARE = /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/;
+
+test("guides-hotlaps: several distinct hotlaps per class, every YouTube URL bare on its own line (never in embeds/spoilers/links)", () => {
+  const h = pickSeriesHotlaps("imsa", { perClass: 2 });
+  const ids = h.map((x) => x.id);
+  assert.equal(new Set(ids).size, ids.length, "no duplicated video IDs");
+  assert.ok(h.filter((x) => x.className === "GTP").length === 2, "GTP: 2 videos (Porsche 963 + Cadillac, meta first)");
+  assert.equal(h.find((x) => x.className === "GTP").meta, true);
+  assert.ok(h.length > SERIES_GUIDES.imsa.classes.length);
+  const u = buildWeeklyUpdate({ series: "imsa", weekNum: 1, track: "Watkins Glen International" });
+  assert.ok(u.content.length <= 2000);
+  assert.doesNotMatch(u.content, /\|\|[^\n]*youtube|\[[^\]]*\]\(https:\/\/www\.youtube|`[^`\n]*youtube|<https:\/\/www\.youtube/i);
+  const yt = u.content.split("\n").filter((l) => /youtube\.com/.test(l));
+  assert.ok(yt.length >= 4, "IMSA: 1 track guide + 3 class hotlaps (GTP, LMP2, GTD, perClass:1)");
+  for (const l of yt) assert.match(l, YT_BARE);
+  assert.equal(u.embeds, undefined);
+});
+
+test("special-events: Daytona 24 uses new title, spoiler notes, chat notice, legacyTitles and bare YouTube lines at the end", async () => {
+  const ev = TOP_SPECIAL_EVENTS.daytona24_2027;
+  assert.equal(ev.title, "iRacing Special Event: 24 Hours of Daytona (2027)");
+  assert.deepEqual([...ev.legacyTitles], ["Daytona 24 - 2027"]);
+
+  const withExtra = defineSpecialEvent({ ...ev, extraYoutubeUrls: ["https://www.youtube.com/watch?v=AAAAAAAAAAA", "https://youtu.be/not-valid", "https://www.youtube.com/watch?v=bFbPDDgtYhs"] });
+  const p = buildSpecialEventThread(withExtra);
+  assert.equal(p.name, ev.title);
+  const c = p.message.content;
+  assert.ok(c.length <= 2000);
+  assert.equal(p.message.embeds, undefined);
+  assert.equal(p.message.flags, undefined);
+  // notes in spoilers, well-formed (considerations section comes first so it is never truncated)
+  const spoilerLines = c.split("\n").filter((l) => l.startsWith("• "));
+  assert.ok(spoilerLines.length >= 6);
+  for (const l of spoilerLines.slice(0, 6)) assert.match(l, /^• \|\|[^|]+\|\|$/);
+  // chat notice present
+  assert.match(c, /Aviso de chat/);
+  // YouTube: bare lines at the end, outside spoilers; guide first, extra after, duplicate/invalid dropped
+  const lines = c.split("\n");
+  const ytLines = lines.filter((l) => /youtube\.com|youtu\.be/.test(l));
+  assert.deepEqual(ytLines, ["https://www.youtube.com/watch?v=bFbPDDgtYhs", "https://www.youtube.com/watch?v=AAAAAAAAAAA"]);
+  for (const l of ytLines) assert.match(l, YT_BARE);
+  assert.deepEqual(lines.slice(-2), ytLines, "URLs are the last lines of the message");
+  assert.doesNotMatch(c, /\|\|[^\n]*youtube/i);
+
+  // legacy title is adopted (no duplicate thread); only bot-owned threads are touched
+  const mk = (owner) => async (method, route) => {
+    if (route === "/channels/" + RACE_FORUM_ID) return { ok: true, status: 200, data: { available_tags: [] } };
+    if (route.endsWith("/threads/active")) return { ok: true, status: 200, data: { threads: [{ id: "t1", parent_id: RACE_FORUM_ID, name: "Daytona 24 - 2027", owner_id: owner }] } };
+    return { ok: true, status: 200, data: { threads: [] } };
+  };
+  const adopted = await upsertSpecialEventThread({ api: mk("bot1"), botUserId: "bot1", dryRun: true });
+  assert.equal(adopted.action, "would_update");
+  assert.equal(adopted.threadId, "t1");
+  const skipped = await upsertSpecialEventThread({ api: mk("user9"), botUserId: "bot1", dryRun: true });
+  assert.equal(skipped.action, "skipped_user_thread");
+  const fresh = await upsertSpecialEventThread({ api: async (m, r) => (r.endsWith("/threads/active") ? { ok: true, status: 200, data: { threads: [] } } : { ok: true, status: 200, data: { threads: [], available_tags: [] } }), dryRun: true });
+  assert.equal(fresh.action, "would_create");
+
+  // defineSpecialEvent template for future events
+  const next = defineSpecialEvent({ title: "iRacing Special Event: Test (2027)", track: "Sebring International Raceway" });
+  assert.deepEqual([...next.legacyTitles], []);
+  assert.deepEqual([...next.extraYoutubeUrls], []);
+  assert.match(buildSpecialEventThread(next).message.content, /^\*\*iRacing Special Event: Test \(2027\)\*\*/);
+  assert.match(buildSpecialEventThread(defineSpecialEvent({ ...next, chatNotice: "Chat libre." })).message.content, /Chat libre\./);
+
+  // old bot messages helper: deletes only the bot's own messages, keeps keepId, dryRun deletes nothing
+  const deleted = [];
+  const api = async (method, route) => {
+    if (method === "GET") return { ok: true, status: 200, data: [{ id: "1", author: { id: "bot1" } }, { id: "2", author: { id: "u" } }, { id: "3", author: { id: "bot1" } }] };
+    deleted.push(route);
+    return { ok: true, status: 204, data: null };
+  };
+  const dry = await deleteOldBotMessages({ api, channelId: "c", botUserId: "bot1", keepId: "1", dryRun: true });
+  assert.deepEqual({ found: dry.found, deleted: dry.deleted }, { found: 1, deleted: 1 });
+  assert.equal(deleted.length, 0);
+  const real = await deleteOldBotMessages({ api, channelId: "c", botUserId: "bot1", keepId: "1" });
+  assert.equal(real.deleted, 1);
+  assert.deepEqual(deleted, ["/channels/c/messages/3"]);
+});
 
 test("guides-hotlaps: starter uses official series logo, real /tracks/ resource (no generic W01), and clickable brand-emoji Link Buttons", () => {
   const t = buildGuideThread({ series: "imsa", lang: "es", week: { weekNum: 1, track: "Watkins Glen International", config: "Classic Boot", duration: "45 mins" } });
@@ -172,4 +255,20 @@ test("guides-hotlaps: every 2027 S1 road series has a complete thread with valid
   const r2 = await runGuidesHotlaps({ env: {}, api, store });
   assert.equal(r2.writes, 0);
   assert.equal(calls.length, before, "second run: 0 Discord calls, nothing duplicated");
+});
+
+test("emoji regression: every brand emoji is a well-formed custom emoji with unique ID, and brand buttons carry valid emoji objects", () => {
+  const ids = new Set();
+  for (const [brand, raw] of Object.entries(BRAND_EMOJIS)) {
+    assert.match(raw, /^<:brand_[a-z0-9]+:\d{17,20}>$/, brand);
+    const parsed = parseBrandEmoji(brand);
+    assert.ok(parsed && /^\d{17,20}$/.test(parsed.id) && /^brand_[a-z0-9]+$/.test(parsed.name), brand);
+    assert.equal(ids.has(parsed.id), false, "duplicated emoji id for " + brand);
+    ids.add(parsed.id);
+  }
+  for (const key of GUIDE_SERIES_ORDER) {
+    for (const cls of SERIES_GUIDES[key].classes) for (const c of cls.cars) assert.ok(parseBrandEmoji(c.brand), key + ": missing emoji for " + c.brand);
+  }
+  // YouTube URLs never inside embeds or spoilers in the starter threads
+  for (const key of GUIDE_SERIES_ORDER) assert.doesNotMatch(JSON.stringify(buildGuideThread({ series: key })), /youtube\.com|youtu\.be|\|\|/i, key);
 });

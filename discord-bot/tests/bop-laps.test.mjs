@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { extractWeeklyBriefingData } from "../../workers/muntru-bot/weekly-briefing.mjs";
 import {
   GT3_BRANDS_AZ,
+  NO_BOP_CATEGORIES,
   IMSA_EXCLUDED_BRANDS,
   isRealisticBopLapMs,
   parseLapTimeMs,
@@ -290,6 +291,33 @@ test("bop-laps: enforces max 1/day automatic post ONLY on new weekly records & e
   const imsaEmbed = w01Split.payload.embeds.find((e) => e.title.startsWith("IMSA"));
   assert.match(gtSprintEmbed.fields[0].value, /Acura.*1:46\.023/);
   assert.doesNotMatch(JSON.stringify(imsaEmbed.fields), /1:46\.023/);
+});
+
+test("bop-laps: F4 / Formula 4 is single-make: no BoP table, shows 'Sin BoP (monomarca)'", () => {
+  const f4 = buildBopLapsPayload({ weeklyData, weekNum: 1, series: "F4" });
+  const json = JSON.stringify(f4.payload.embeds);
+  assert.match(json, /Sin BoP \(monomarca\)/);
+  assert.doesNotMatch(json, /Pendiente|Acura|Porsche/);
+  assert.equal(f4.totalRecorded, 0);
+
+  // Single-make: category flagged, table has no BoP rows/deltas, localized label, no GT3 fallback
+  assert.equal(NO_BOP_CATEGORIES.has("Formula"), true);
+  const f4Table = buildTrackBopTable("Watkins Glen International", [], {}, null, "Formula");
+  assert.equal(f4Table.noBop, true);
+  assert.equal(f4Table.rows.length, 1);
+  assert.equal(f4Table.rows[0].line, "Sin BoP (monomarca)");
+  assert.equal(f4Table.fastestFormatted, null);
+  const f4En = JSON.stringify(buildBopLapsPayload({ weeklyData, weekNum: 1, series: "formula 4", lang: "en" }).payload.embeds);
+  assert.match(f4En, /No BoP \(single-make\)/);
+  const f4Ca = JSON.stringify(buildBopLapsPayload({ weeklyData, weekNum: 1, series: "F4", lang: "ca" }).payload.embeds);
+  assert.match(f4Ca, /Sense BoP \(monomarca\)/);
+  // F4 laps in #laps must never produce BoP records or the "other circuits" note
+  const f4Laps = parseLapsFromMessages([{ id: "f4_1", timestamp: "2026-12-16T18:00:00Z", content: "Watkins Glen International · FIA F4 · New: 1:50.100" }]);
+  const f4WithLaps = buildBopLapsPayload({ weeklyData, parsedLaps: f4Laps, weekNum: 1, series: "F4" });
+  assert.equal(f4WithLaps.totalRecorded, 0);
+  assert.doesNotMatch(JSON.stringify(f4WithLaps.payload), /1:50\.100|#laps tiene/);
+  // GT3/GTP/GT4 stay multi-brand BoP (F4 never leaks into them)
+  assert.equal(NO_BOP_CATEGORIES.has("GT3"), false);
 });
 
 test("bop-laps: excludes Audi from IMSA blocks/records and rejects impossible lap times like 1:05.541 at Watkins Glen GT3", () => {

@@ -387,7 +387,21 @@ export function isRealisticBopLapMs(trackName = "", category = "GT3", lapMs = 0)
  * Builds A -> Z BoP table rows for a specific circuit & category from parsed real laps within the active week window.
  * Strictly omits all driver names, tags, or mentions, excludes Audi from IMSA, and rejects impossible lap times.
  */
+/** Single-make series (F4 / Formula 4): hotlap and track guide stay, but they never enter BoP tables or calculations. */
+export const NO_BOP_CATEGORIES = Object.freeze(new Set(["Formula"]));
+const NO_BOP_LINE = Object.freeze({ es: "Sin BoP (monomarca)", en: "No BoP (single-make)", ca: "Sense BoP (monomarca)" });
+
 export function buildTrackBopTable(trackName, parsedLaps = [], brandIcons = {}, weekWindow = null, category = "GT3", { series = "" } = {}) {
+  if (NO_BOP_CATEGORIES.has(category)) {
+    return {
+      category,
+      trackName,
+      noBop: true,
+      recordedBrandsCount: 0,
+      fastestFormatted: null,
+      rows: [{ category, brand: "—", model: "", icon: "", hasLap: false, lapFormatted: null, deltaFormatted: null, line: NO_BOP_LINE.es }],
+    };
+  }
   const catKey = CATEGORY_BRANDS_AZ[category] ? category : "GT3";
   const excludeAudi = isImsaSeries(series);
   const brandsList = CATEGORY_BRANDS_AZ[catKey].filter((b) => !(excludeAudi && IMSA_EXCLUDED_BRANDS.has(b.brand)));
@@ -517,7 +531,7 @@ export function normalizeSeriesRequest(val, fallbackCategory = "GT3") {
   if (s === "gt4" || s.includes("gt4")) {
     return { seriesKey: "GT4", seriesLabel: "GT4", categories: ["GT4"], trackSource: "both" };
   }
-  if (s === "formula" || s.includes("f4") || s.includes("fia f4")) {
+  if (s === "formula" || s.includes("f4") || s.includes("fia f4") || s === "formula 4") {
     return { seriesKey: "Formula", seriesLabel: "FIA Formula 4", categories: ["Formula"], trackSource: "both" };
   }
   if (s.includes("nec") || s.includes("nürburgring") || s.includes("nurburgring")) {
@@ -602,7 +616,7 @@ export function buildBopLapsPayload({
 
   // If no laps match this week's exact tracks, note clearly if other circuits/dates have laps in #laps
   let otherContextNote = "";
-  if (totalRecorded === 0 && parsedLaps.length > 0) {
+  if (totalRecorded === 0 && parsedLaps.length > 0 && tables.some((t) => !t.noBop)) {
     const catLaps = parsedLaps.filter((l) => req.categories.includes(l.category || "GT3"));
     const sampleTracks = [];
     for (const l of catLaps.length ? catLaps : parsedLaps) {
@@ -640,6 +654,11 @@ export function buildBopLapsPayload({
     const fields = [];
     for (const tb of grp.tables) {
       const catHeader = tb.category === "LMP2" ? "LMP2 (Dallara P217)" : tb.category;
+      const noBopText = isEn ? NO_BOP_LINE.en : (isCa ? NO_BOP_LINE.ca : NO_BOP_LINE.es);
+      if (tb.noBop) {
+        fields.push({ name: (grp.tables.length === 1 ? tb.trackName : `${catHeader} · ${tb.trackName}`).slice(0, 256) + ` · ${noBopText}`, value: noBopText, inline: false });
+        continue;
+      }
       const fieldTitle = grp.tables.length === 1
         ? `${tb.trackName}${tb.fastestFormatted ? ` · Ref ${tb.fastestFormatted}` : (isEn ? " · Pending" : " · Pendiente")}`
         : `${catHeader} · ${tb.trackName}${tb.fastestFormatted ? ` · Ref ${tb.fastestFormatted}` : (isEn ? " · Pending" : " · Pendiente")}`;
