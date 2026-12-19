@@ -13,6 +13,7 @@ import { createDailyDigest } from "./daily-digest.mjs";
 import { runSeedChannels } from "./seed-channels.mjs";
 import { createAiFeedbackLoop } from "./ai-feedback-loop.mjs";
 import { handleDiscordInteraction, ALL_COMMANDS as ONBOARDING_COMMANDS } from "../../scripts/discord-onboarding-bot.mjs";
+import { handleRacesTranslateInteraction } from "./races-translate.mjs";
 import { handleAutosortInteraction, AUTOSORT_COMMANDS, buildDeduplicatedCommandSets } from "./commands.mjs";
 import { runArchiveOrganizer, auditChannelUtility } from "./archive-organizer.mjs";
 import { stripLeadingEmoji } from "../../discord-bot/inactivity-watcher.mjs";
@@ -77,7 +78,7 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "67";
+export const CODE_REV = "68";
 const DISCORD_API_TIMEOUT_MS = 8000;
 import { runChannelAutomation, channelRecentlyPosted, AUTOMATION_SLOTS, weekKey as automationWeekKey } from "./channel-automations.mjs";
 import { runAppUpdates } from "./app-updates.mjs";
@@ -1497,6 +1498,11 @@ export class GatewayBot extends DurableObject {
             this.trackCommand({ name: interaction.data.name, userId: uid, query: qOpt ? String(qOpt.value || "") : "", isAi: interaction.data.name === "preguntar" || interaction.data.name === "pregunta" }).catch(() => {});
           }
           try {
+            const racesTr = await handleRacesTranslateInteraction(interaction);
+            if (racesTr) {
+              await this.api("POST", `/interactions/${interaction.id}/${interaction.token}/callback`, racesTr);
+              break;
+            }
             const bopAutoOut = interaction.type === 4 ? handleBopLapsAutocomplete(interaction, weeklyBriefingData) : null;
             if (bopAutoOut) {
               await this.api("POST", `/interactions/${interaction.id}/${interaction.token}/callback`, bopAutoOut.response);

@@ -32,16 +32,63 @@ test("PING is answered with PONG", async () => {
   assert.deepEqual(r.response, { type: 1 });
 });
 
-test("/alta posts the request with approve/reject buttons in the staff channel", async () => {
+test("/alta posts the request with approve/reject buttons in the staff channel before confirming", async () => {
   const { api, calls } = recorder();
   const r = await handleDiscordInteraction(altaInteraction(), env, api);
   assert.equal(r.response.type, 4);
   assert.equal(r.response.data.flags, 64);
-  await r.after();
+  assert.match(r.response.data.content, /Solicitud enviada al staff/);
+  assert.equal(r.after, undefined);
   assert.equal(calls.length, 1);
   assert.equal(calls[0].route, "/channels/" + env.DISCORD_STAFF_CHANNEL_ID + "/messages");
   assert.equal(calls[0].body.components[0].components.length, 3);
   assert.deepEqual(calls[0].body.allowed_mentions, { parse: [] });
+});
+
+test("/alta reports an explicit error and logs when the staff channel is missing or the post fails", async () => {
+  const errors = [];
+  const orig = console.error;
+  console.error = (...args) => { errors.push(args.map(String).join(" ")); };
+  try {
+    const { api, calls } = recorder();
+    const missing = await handleDiscordInteraction(altaInteraction(), { ...env, DISCORD_STAFF_CHANNEL_ID: "" }, api);
+    assert.equal(missing.response.data.flags, 64);
+    assert.doesNotMatch(missing.response.data.content, /Solicitud enviada al staff/);
+    assert.match(missing.response.data.content, /No se pudo enviar tu solicitud al staff/);
+    assert.equal(missing.after, undefined);
+    assert.equal(calls.length, 0);
+    const failCalls = [];
+    const failingApi = async (method, route) => {
+      failCalls.push({ method, route });
+      return { ok: false, status: 403, code: 50013, data: { message: "Missing Access" } };
+    };
+    const failed = await handleDiscordInteraction(altaInteraction(), env, failingApi);
+    assert.doesNotMatch(failed.response.data.content, /Solicitud enviada al staff/);
+    assert.match(failed.response.data.content, /No se pudo enviar tu solicitud al staff/);
+    assert.equal(failed.after, undefined);
+    assert.equal(failCalls.length, 1);
+    assert.equal(failCalls[0].route, "/channels/" + env.DISCORD_STAFF_CHANNEL_ID + "/messages");
+    const thrown = await handleDiscordInteraction(altaInteraction(), env, async () => { throw new Error("network down"); });
+    assert.doesNotMatch(thrown.response.data.content, /Solicitud enviada al staff/);
+    assert.match(thrown.response.data.content, /No se pudo enviar tu solicitud al staff/);
+    assert.ok(errors.some((line) => /onb_staff_channel_missing/.test(line)));
+    assert.ok(errors.some((line) => /onb_staff_post_failed/.test(line) && /403/.test(line)));
+    assert.ok(errors.some((line) => /onb_staff_post_failed/.test(line) && /network down/.test(line)));
+  } finally {
+    console.error = orig;
+  }
+});
+
+test("non-onboarding interactions never tell users to run /alta", async () => {
+  const { api, calls } = recorder();
+  const oldButton = await handleDiscordInteraction({ type: 3, locale: "es-ES", data: { custom_id: "races_tr" }, message: { content: "x" } }, env, api);
+  assert.equal(oldButton.response.data.flags, 64);
+  assert.doesNotMatch(oldButton.response.data.content, /\/alta/);
+  const unknownCommand = await handleDiscordInteraction({ type: 2, locale: "en-US", data: { name: "desconocido" } }, env, api);
+  assert.doesNotMatch(unknownCommand.response.data.content, /\/alta/);
+  const malformedOnb = await handleDiscordInteraction({ type: 3, locale: "es-ES", data: { custom_id: "onb_ok_pilot:bad" } }, env, api);
+  assert.match(malformedOnb.response.data.content, /\/alta/);
+  assert.equal(calls.length, 0);
 });
 
 test("/alta rejects a bad dorsal or category without calling the API", async () => {
@@ -55,8 +102,7 @@ test("/alta rejects a bad dorsal or category without calling the API", async () 
 
 async function staffMessage() {
   const { api, calls } = recorder();
-  const r = await handleDiscordInteraction(altaInteraction(), env, api);
-  await r.after();
+  await handleDiscordInteraction(altaInteraction(), env, api);
   return { embeds: [calls[0].body.embeds[0]] };
 }
 const click = (message, memberOver, id = "onb_ok_pilot:" + USER) => ({ type: 3, token: "tok", message, data: { custom_id: id },

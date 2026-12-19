@@ -238,24 +238,36 @@ export async function handleDiscordInteraction(interaction, env = process.env, a
     if (dorsal === null) return { response: { type: 4, data: { flags: 64, content: t("onb.bot.invalidDorsal", lang) } } };
     if (!isRole(categoria) || !/^\d{17,20}$/.test(userId)) return { response: { type: 4, data: { flags: 64, content: t("onb.bot.invalidRequest", lang) } } };
     const entry = { userId, dorsal, categoria, lang, piloto: clean(getOption(interaction, "piloto"), 48) || "Piloto", licencia: clean(getOption(interaction, "licencia_irating"), 40) };
-    return {
-      response: { type: 4, data: { flags: 64, content: t("onb.bot.request.ack", lang) } },
-      after: async () => {
-        await api("POST", "/channels/" + env.DISCORD_STAFF_CHANNEL_ID + "/messages", {
-          embeds: [requestEmbed(entry, lang)],
-          allowed_mentions: { parse: [] },
-          components: [{ type: 1, components: [
-            { type: 2, style: 3, label: t("onb.bot.approve.pilot", "es"), custom_id: "onb_ok_pilot:" + userId },
-            { type: 2, style: 1, label: t("onb.bot.approve.community", "es"), custom_id: "onb_ok_community:" + userId },
-            { type: 2, style: 4, label: t("onb.bot.reject", "es"), custom_id: "onb_no:" + userId },
-          ] }],
-        });
-      },
-    };
+    const staffChannelId = String(env.DISCORD_STAFF_CHANNEL_ID || "").trim();
+    if (!/^\d{15,22}$/.test(staffChannelId)) {
+      console.error(JSON.stringify({ msg: "onb_staff_channel_missing", configured: Boolean(staffChannelId) }));
+      return { response: { type: 4, data: { flags: 64, content: t("onb.bot.staffUnavailable", lang) } } };
+    }
+    let staffRes;
+    try {
+      staffRes = await api("POST", "/channels/" + staffChannelId + "/messages", {
+        embeds: [requestEmbed(entry, lang)],
+        allowed_mentions: { parse: [] },
+        components: [{ type: 1, components: [
+          { type: 2, style: 3, label: t("onb.bot.approve.pilot", "es"), custom_id: "onb_ok_pilot:" + userId },
+          { type: 2, style: 1, label: t("onb.bot.approve.community", "es"), custom_id: "onb_ok_community:" + userId },
+          { type: 2, style: 4, label: t("onb.bot.reject", "es"), custom_id: "onb_no:" + userId },
+        ] }],
+      });
+    } catch (e) {
+      console.error(JSON.stringify({ msg: "onb_staff_post_failed", reason: "exception", error: clean(e && e.message, 120) }));
+      return { response: { type: 4, data: { flags: 64, content: t("onb.bot.staffUnavailable", lang) } } };
+    }
+    if (!staffRes || !staffRes.ok) {
+      console.error(JSON.stringify({ msg: "onb_staff_post_failed", reason: "discord_api", status: Number(staffRes && staffRes.status) || 0, code: staffRes && staffRes.code !== undefined ? staffRes.code : null }));
+      return { response: { type: 4, data: { flags: 64, content: t("onb.bot.staffUnavailable", lang) } } };
+    }
+    return { response: { type: 4, data: { flags: 64, content: t("onb.bot.request.ack", lang) } } };
   }
 
   if (interaction?.type === 3) {
     const cid = String(interaction?.data?.custom_id || "");
+    if (!cid.startsWith("onb_")) return { response: { type: 4, data: { flags: 64, content: t("onb.bot.actionUnavailable", lang) } } };
     const m = cid.match(/^onb_(ok_pilot|ok_community|no):(\d{17,20})$/);
     if (!m) return { response: { type: 4, data: { flags: 64, content: t("onb.bot.invalidRequest", lang) } } };
     if (!isStaff(interaction.member, env)) return { response: { type: 4, data: { flags: 64, content: t("onb.bot.notStaff", lang) } } };
@@ -280,7 +292,7 @@ export async function handleDiscordInteraction(interaction, env = process.env, a
       },
     };
   }
-  return { response: { type: 4, data: { flags: 64, content: t("onb.bot.invalidRequest", lang) } } };
+  return { response: { type: 4, data: { flags: 64, content: t("onb.bot.actionUnavailable", lang) } } };
 }
 
 // ---------- HTTP interactions endpoint (Ed25519-verified) ----------
@@ -434,7 +446,7 @@ async function dryRun() {
   const user = "123456789012345678";
   const req = await handleDiscordInteraction({ type: 2, locale: "es-ES", member: { user: { id: user } }, data: { name: "alta", options: [
     { name: "piloto", value: "Piloto Demo" }, { name: "dorsal", value: 16 }, { name: "licencia_irating", value: "A 3.8 · 2400 iR" }, { name: "categoria", value: "GT3" } ] } }, env, fakeApi);
-  await req.after();
+  if (req.after) await req.after();
   const staffMsg = { embeds: [requestEmbed({ userId: user, dorsal: 16, categoria: "GT3", lang: "es", piloto: "Piloto Demo", licencia: "A" }, "es")] };
   const denied = await handleDiscordInteraction({ type: 3, token: "tok", member: { user: { id: "222222222222222222" }, roles: [], permissions: "0" }, message: staffMsg, data: { custom_id: "onb_ok_pilot:" + user } }, env, fakeApi);
   const ok = await handleDiscordInteraction({ type: 3, token: "tok", member: { user: { id: "333333333333333333" }, roles: [env.DISCORD_ROLE_STAFF], permissions: "0" }, message: staffMsg, data: { custom_id: "onb_ok_pilot:" + user } }, env, fakeApi);

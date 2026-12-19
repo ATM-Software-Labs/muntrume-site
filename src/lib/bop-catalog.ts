@@ -54,6 +54,8 @@ export interface BopCategoryData {
   availableTracks: BopTrackOption[];
   refSummary: string;
   entries: BopEntry[];
+  /** True when the category had no lap this season and shows its latest bot lap from history. */
+  fromHistory?: boolean;
 }
 
 const EXCLUDED_EXTERNAL_RE = /\b(hymo|vrs|cda|coach\s*dave|grid\s*and\s*go|p1doks|majors\s*garage|apex\s*racing\s*academy)\b/i;

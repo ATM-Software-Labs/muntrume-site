@@ -2565,6 +2565,8 @@ export const dict = {
   "onb.bot.dmClosed": { es: "No se pudo enviar el DM a {mention} (DMs cerrados o bloqueados). Entrégale este enlace de alta en privado: {url}", en: "Couldn't DM {mention} (DMs closed or blocked). Hand them this join link privately: {url}" },
   "onb.bot.approved": { es: "Alta aprobada por {approver} ({perm}). Roles: {roles} · Bienvenida: {welcome} · DM: {dm} · Caduca: {exp}", en: "Approved by {approver} ({perm}). Roles: {roles} · Welcome: {welcome} · DM: {dm} · Expires: {exp}" },
   "onb.bot.rejected": { es: "Solicitud rechazada por {approver}.", en: "Request rejected by {approver}." },
+  "onb.bot.staffUnavailable": { es: "No se pudo enviar tu solicitud al staff. Inténtalo de nuevo en unos minutos o avisa a un administrador.", en: "Couldn't send your request to the staff. Please try again in a few minutes or let an admin know." },
+  "onb.bot.actionUnavailable": { es: "Esta acción no está disponible.", en: "This action isn't available." },
   "onb.bot.failed": { es: "No se pudo completar el alta: {error}", en: "Couldn't complete the onboarding: {error}" },
   // idle.* = Discord inactivity watcher (minimalist ES/EN nudges, <url> no-preview, 0 D1 reads)
   "idle.general.1": { es: "Boxes tranquilos hoy. ¿Alguien entrenando esta semana? Calendario: <{site}/calendar/> · Recursos: <{site}/recursos/>", en: "Quiet paddock today. Anyone practicing this week? Schedule: <{site}/calendar/> · Resources: <{site}/recursos/>" },

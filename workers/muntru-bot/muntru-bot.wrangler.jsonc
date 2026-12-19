@@ -39,7 +39,7 @@
     "BOT_ACTIVE_WINDOW": { "startHour": 8, "endHour": 1, "timeZone": "Europe/Madrid" },
     "AUTO_SORT": "1",
     "DRY_RUN": "0",
-    "AUTOSORT_REV": "7", // bump to push AUTO_SORT / DRY_RUN / AUTOSORT / IDLE / ENGAGE / DIGEST / AI_LOOP / POLICY to the running Gateway
+    "AUTOSORT_REV": "8", // bump to push AUTO_SORT / DRY_RUN / AUTOSORT / IDLE / ENGAGE / DIGEST / AI_LOOP / POLICY to the running Gateway
     // Strict #general silence policy & explicit channel routing (0 D1 reads)
     "GENERAL_CHANNEL_ID": "1188239583478022167",
     "GENERAL_SILENCE_POLICY": "strict",

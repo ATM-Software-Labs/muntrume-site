@@ -56,6 +56,15 @@ test("weekly #races sessions post: all session phrases translated in order", asy
   assert.equal(r.data.content, PHRASES.en[0] + "\n" + PHRASES.en[1]);
 });
 
+test("EN button on an already-published message works without interaction token or stored state", async () => {
+  const content = "**Sesiones**\n1. NEC\n   _" + PHRASES.es[2] + "_";
+  const r = await handleRacesTranslateInteraction({ type: 3, data: { custom_id: RACES_TRANSLATE_ID }, message: { id: "123456789012345678", timestamp: "2026-12-01T10:00:00Z", content } });
+  assert.equal(r.type, 4);
+  assert.equal(r.data.flags, 64);
+  assert.equal(r.data.content, PHRASES.en[2]);
+  assert.doesNotMatch(r.data.content, /\/alta/);
+});
+
 test("new #races result replies and motivation posts carry the button and stay in Spanish", async () => {
   const SELF = "1581452035994292278";
   const msg = { id: "898", timestamp: "2026-12-17T11:04:43Z", author: { id: RESULT_BOT_IDS[0], bot: true }, content: "", embeds: [{ title: "🏁 Race Results: P1/27", fields: [

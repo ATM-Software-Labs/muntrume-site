@@ -27,7 +27,7 @@ await build({
     b.onResolve({ filter: /\/node-io\.mjs$/ }, () => ({ path: path.join(here, "../../workers/muntru-bot/node-io.worker.mjs") }));
   } }],
 });
-const { GatewayBot } = await import(pathToFileURL(outFile).href);
+const { GatewayBot, CODE_REV } = await import(pathToFileURL(outFile).href);
 globalThis.fetch = async () => new Response("{}", { status: 503 });
 
 function memStore(init = {}) {
@@ -135,7 +135,7 @@ test("inside the window the bot goes online on configure without manual wake", a
   let connected = 0;
   d.bot.connect = async () => { connected++; d.bot.ws = fakeWs(); d.bot.ready = true; };
   d.bot.windowNow = async () => ({ isActive: true, localTime: "12:06", localHour: 12, localMinute: 6, endHour: 22, startHour: 10, msUntilNextActive: 0 });
-  await d.bot.configure({ codeRev: "67", rev: "1", vars: {} });
+  await d.bot.configure({ codeRev: CODE_REV, rev: "1", vars: {} });
   assert.equal(d.bot.awake, true);
   assert.equal(connected, 1);
   assert.ok(d.alarm() !== null);
@@ -145,7 +145,7 @@ test("outside the window it stays asleep, no socket, one future alarm", async ()
   const d = makeDO();
   d.bot.connect = async () => { throw new Error("must not connect"); };
   d.bot.windowNow = async () => ({ isActive: false, localTime: "23:10", localHour: 23, localMinute: 10, endHour: 22, startHour: 10, msUntilNextActive: 10 * 3600_000 });
-  await d.bot.configure({ codeRev: "67", rev: "1", vars: {} });
+  await d.bot.configure({ codeRev: CODE_REV, rev: "1", vars: {} });
   assert.equal(d.bot.awake, false);
   assert.equal(d.bot.ws, null);
 });
