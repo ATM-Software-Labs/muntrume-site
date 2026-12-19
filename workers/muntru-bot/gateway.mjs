@@ -78,7 +78,7 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "68";
+export const CODE_REV = "69";
 const DISCORD_API_TIMEOUT_MS = 8000;
 import { runChannelAutomation, channelRecentlyPosted, AUTOMATION_SLOTS, weekKey as automationWeekKey } from "./channel-automations.mjs";
 import { runAppUpdates } from "./app-updates.mjs";
@@ -194,12 +194,14 @@ export class GatewayBot extends DurableObject {
       this.ctx.abort("code update");
       return { ok: false, restarting: true };
     }
+    const rev = String(conf?.rev || "");
     const stored = await this.ctx.storage.get("conf");
-    if (stored && stored.rev === String(conf?.rev || "")) { this.conf = stored; await this.syncPresence("configure"); return { ok: true, changed: false }; }
-    const next = { rev: String(conf?.rev || ""), vars: conf?.vars || {} };
+    if (stored && stored.codeRev === CODE_REV && stored.rev === rev) { this.conf = stored; await this.syncPresence("configure"); return { ok: true, changed: false }; }
+    const next = { codeRev: CODE_REV, rev, vars: conf?.vars || {} };
     await this.ctx.storage.put("conf", next); await this.ctx.storage.delete("autosort"); // a new config revision resets the runtime /autosort override
+    this.conf = next; this.sorter = null; this.assistant = null; this.idleWatcher = null; this.engagement = null; this.digest = null; this.aiLoop = null; this.promoCampaign = null;
+    this.memberResolver = null; this.botIdSet = null;
     await this.syncPresence("configure");
-    this.conf = next; this.sorter = null; this.idleWatcher = null; this.engagement = null; this.digest = null; this.aiLoop = null; this.promoCampaign = null;
     return { ok: true, changed: true };
   }
   async mergedEnv() {
