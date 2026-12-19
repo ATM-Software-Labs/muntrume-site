@@ -14,15 +14,21 @@ const FORBIDDEN = new Set(["1188239583478022167", "1351882142078079017"]); // #g
 
 export const APP_RELEASES = Object.freeze([]) // Se pobla dinámicamente desde GitHub API
 
-/** Obtiene el último release desde la API pública de GitHub. */
+const ERROR_LOG = (msg) => {
+  if (typeof console !== "undefined") console.warn("[app-updates] " + msg)
+};
+
+/** Obtiene el último release desde la API pública de GitHub. Usa AbortController (no `timeout` en fetch). */
 export async function fetchLatestGitHubRelease({ env = {} } = {}) {
   const token = String(env.GITHUB_TOKEN || "").trim()
   const headers = token ? { Authorization: `token ${token}` } : {}
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null
+  const timer = controller ? setTimeout(() => controller.abort(), APP_UPDATES_TIMEOUT_MS) : null
   try {
     const res = await fetch("https://api.github.com/repos/ATM-Software-Labs/muntrume-site/releases", {
       method: "GET",
       headers,
-      timeout: 15000,
+      ...(controller ? { signal: controller.signal } : {}),
     })
     if (!res.ok) throw new Error(`GitHub API ${res.status}`)
     const data = await res.json()
@@ -30,6 +36,8 @@ export async function fetchLatestGitHubRelease({ env = {} } = {}) {
     // Tomar el primero que tenga tag_name con prefix "desktop-v"
     const desktopRelease = data.find((r) => /^desktop-v/.test(String(r.tag_name || "")))
     if (!desktopRelease) return null
+    // Normalizar versión: "desktop-v0.8.4" -> "0.8.4" (y "v0.8.4" -> "0.8.4")
+    const version = String(desktopRelease.tag_name || "").replace(/^(desktop-)?v/i, "")
     // Formatear a objeto compatible con APP_RELEASES entries
     const url = String(desktopRelease.url || "")
     const download = String(desktopRelease.html_url || "")
@@ -37,7 +45,7 @@ export async function fetchLatestGitHubRelease({ env = {} } = {}) {
     const released = (desktopRelease.body || "").split("\n").filter((l) => l.trim().length > 0).slice(0, 10)
     const next = [] // Próximas características se pueden derivar del body si hace falta
     return {
-      version: String(desktopRelease.tag_name || "").replace(/^v/, ""),
+      version,
       date: String(desktopRelease.published_at || "").split("T")[0],
       url: url.replace("/releases/", "/releases/") || "https://muntru.me/app/",
       download: download.replace("/tag/", "/tag/") || "https://github.com/ATM-Software-Labs/muntrume-site/releases",
@@ -46,14 +54,13 @@ export async function fetchLatestGitHubRelease({ env = {} } = {}) {
       next,
     }
   } catch (e) {
-    logError(`fetchLatestGitHubRelease: ${e}`)
+    ERROR_LOG(`fetchLatestGitHubRelease: ${e}`)
     return null
   }
+  finally {
+    if (timer) clearTimeout(timer)
+  }
 }
-
-const ERROR_LOG = (msg) => {
-  if (typeof console !== "undefined") console.warn("[app-updates] " + msg)
-};
 
 const T = {
   es: { title: "MMT Sync v{v}", lead: "Novedades de la app de escritorio del equipo.", released: "Ya en el instalador v{v}", next: "Ya en el repositorio · llega con la próxima compilación", links: "Descarga e info" },
@@ -114,12 +121,9 @@ async function bounded(fn, ms) {
 export async function runAppUpdates({ env = {}, api, store, dryRun = false, log = () => {}, now = Date.now() } = {}) {
   const channelId = String(env.APP_UPDATES_CHANNEL_ID || APP_UPDATES_CHANNEL_ID).trim();
   if (!channelId || FORBIDDEN.has(channelId)) return { ok: true, skipped: true, reason: "no_channel", writes: 0 };
-  // 1) Obtener el último release desde GitHub API (o fallback a releases locales si falla)
+  // 1) Obtener el último release desde GitHub API. Si falla, no se anuncia nada (sin fallback inventado).
   let latest = await fetchLatestGitHubRelease({ env });
-  if (!latest) {
-    // Fallback: usar la primera entrada local si la API falla (para no romper el flujo)
-    latest = { version: "0.8.4", date: "2026-12-17", url: "https://muntru.me/app/", download: "https://github.com/ATM-Software-Labs/muntrume-site/releases/tag/desktop-v0.8.4", released: [], next: [] };
-  }
+  if (!latest) return { ok: false, skipped: true, reason: "github_unavailable", writes: 0 };
   const state = (store && (await store.get(APP_UPDATES_KEY))) || {};
   const posted = Array.isArray(state.versions) ? state.versions : [];
   if (posted.includes(latest.version)) return { ok: true, skipped: true, reason: "already_posted", writes: 0 };

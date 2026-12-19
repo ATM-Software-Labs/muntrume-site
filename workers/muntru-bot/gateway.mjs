@@ -1627,6 +1627,23 @@ export class GatewayBot extends DurableObject {
               break;
             }
             if (env.PROMO_ENABLED !== "0" && (await this.maybePromoReply(m.d, { env, isDm, viaMention: true }))) break;
+            // Audio adjunto sin STT en el Worker: aviso explícito, nunca silencio ni fallback genérico.
+            const hasAudio = Array.isArray(m.d.attachments) && m.d.attachments.some((a) => /\.(mp3|wav|ogg|m4a)$/i.test(String(a?.filename || a?.name || "")));
+            if (hasAudio) {
+              const aLang = detectChatLang(m.d.content, "es");
+              const audioNotice = aLang === "en"
+                ? "I can't transcribe audio yet: voice messages (.mp3) are not converted to text in this Worker. Write me in text and I'll reply right away."
+                : aLang === "ca"
+                  ? "No em puc transcriure àudio encara: els missatges de veu (.mp3) no es converten a text en aquest Worker. Escriviu-me en text i us respon al moment."
+                  : "No puedo transcribir audio todavía: los mensajes de voz (.mp3) no se convierten a texto en este Worker. Escríbeme en texto y te respondo al momento.";
+              await this.replyWithTyping(m.d.channel_id, {
+                content: audioNotice,
+                flags: 4,
+                message_reference: m.d.id ? { message_id: m.d.id } : undefined,
+                allowed_mentions: { parse: [] },
+              }, env);
+              break;
+            }
             const botPersona = await this.getBotPersona();
             // Bounded (8 s) with a deterministic fallback: a mention always gets one short answer, never silence or a hang.
             const convOut = (await withReplyTimeout(() => this.conversation.reply({
@@ -1636,16 +1653,15 @@ export class GatewayBot extends DurableObject {
               persona: botPersona,
               env,
             }))) || { content: mentionFallbackReply(detectChatLang(m.d.content, "es"), env.PUBLIC_SITE_ORIGIN) };
-            if (convOut && convOut.content) {
-              if (inGeneral) this.lastGeneralMentionReplyMs = Date.now();
-              await this.replyWithTyping(m.d.channel_id, {
-                content: convOut.content,
-                flags: 4,
-                message_reference: m.d.id ? { message_id: m.d.id } : undefined,
-                allowed_mentions: { parse: [] },
-              }, env);
-              break;
-            }
+            const finalContent = convOut && convOut.content ? convOut.content : mentionFallbackReply(detectChatLang(m.d.content, "es"), env.PUBLIC_SITE_ORIGIN);
+            if (inGeneral) this.lastGeneralMentionReplyMs = Date.now();
+            await this.replyWithTyping(m.d.channel_id, {
+              content: finalContent,
+              flags: 4,
+              message_reference: m.d.id ? { message_id: m.d.id } : undefined,
+              allowed_mentions: { parse: [] },
+            }, env);
+            break;
           }
           // Subtle teammate reaction with per-channel cooldown (never in #general) & unanswered question tracker
           if (!isDm) {

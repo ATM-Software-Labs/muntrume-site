@@ -1,10 +1,13 @@
 import test from "node:test";
-import assert from "node:assert";
+import assert from "node:assert/strict";
 
-// Mock fetch to avoid real GitHub API calls
+// Mock fetch to avoid real GitHub API calls. The mock returns a tag with the "desktop-"
+// prefix so the production code must normalize it to "0.8.4".
 const globalFetch = globalThis.fetch;
+let fetchCalls = 0;
 globalThis.fetch = async (input, init) => {
-  if (typeof input === "string" && input === "https://api.github.com/repos/ATM-Software-Labs/muntrume-site/releases") {
+  fetchCalls++;
+  if (typeof input === "string" && input.includes("/repos/ATM-Software-Labs/muntrume-site/releases")) {
     return {
       ok: true,
       status: 200,
@@ -12,6 +15,7 @@ globalThis.fetch = async (input, init) => {
         {
           tag_name: "desktop-v0.8.4",
           html_url: "https://github.com/ATM-Software-Labs/muntrume-site/releases/tag/desktop-v0.8.4",
+          published_at: "2026-12-17T12:00:00Z",
           body: "Release notes for v0.8.4\n- Installer update\n- Bug fixes",
         }
       ]
@@ -20,7 +24,6 @@ globalThis.fetch = async (input, init) => {
   return { ok: true, status: 200, json: async () => [] };
 };
 
-// Import functions from the module (but NOT APP_RELEASES, which we define locally)
 import {
   buildAppUpdatePost,
   alreadyAnnounced,
@@ -28,11 +31,9 @@ import {
   releaseTitle,
   APP_UPDATES_KEY,
   APP_UPDATES_CHANNEL_ID,
+  fetchLatestGitHubRelease,
 } from "../../workers/muntru-bot/app-updates.mjs";
 
-// Define APP_RELEASES locally with mock data.
-// The original module has: export const APP_RELEASES = Object.freeze([])
-// We need data for the tests to work.
 const MOCK_RELEASE = Object.freeze({
   version: "0.8.4",
   date: "2026-12-17",
@@ -42,12 +43,67 @@ const MOCK_RELEASE = Object.freeze({
   next: ["Upcoming build features"],
 });
 
-// Define APP_RELEASES locally - this replaces the Object.freeze([]) from the module
-const APP_RELEASES = Object.freeze([MOCK_RELEASE]);
+test("app-updates: fetchLatestGitHubRelease normalizes desktop-vX.Y.Z -> X.Y.Z", async () => {
+  fetchCalls = 0;
+  const rel = await fetchLatestGitHubRelease({ env: { GITHUB_TOKEN: "test" } });
+  assert.equal(fetchCalls, 1);
+  assert.ok(rel, "debe devolver un release");
+  assert.equal(rel.version, "0.8.4", "la versión debe normalizarse quitando 'desktop-'");
+  assert.equal(rel.date, "2026-12-17");
+  assert.deepEqual(rel.released, ["Release notes for v0.8.4", "- Installer update", "- Bug fixes"]);
+  assert.equal(rel.download, "https://github.com/ATM-Software-Labs/muntrume-site/releases/tag/desktop-v0.8.4");
+});
 
-// Test 1: buildAppUpdatePost format (passes)
+test("app-updates: fetchLatestGitHubRelease returns null when no desktop-v tag", async () => {
+  const orig = globalThis.fetch;
+  globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => [{ tag_name: "v1.0.0" }] });
+  try {
+    const rel = await fetchLatestGitHubRelease({ env: {} });
+    assert.equal(rel, null, "sin tag desktop-v debe devolver null");
+  } finally {
+    globalThis.fetch = orig;
+  }
+});
+
+test("app-updates: fetchLatestGitHubRelease uses AbortController (no `timeout` option) and ERROR_LOG", async () => {
+  const orig = globalThis.fetch;
+  let sawInit = null;
+  globalThis.fetch = async (input, init) => {
+    sawInit = init;
+    return { ok: true, status: 200, json: async () => [{ tag_name: "desktop-v0.9.0", html_url: "x", body: "x" }] };
+  };
+  try {
+    await fetchLatestGitHubRelease({ env: {} });
+    assert.ok(sawInit && sawInit.signal, "fetch debe usar AbortController.signal");
+    assert.equal(sawInit.timeout, undefined, "fetch no debe recibir la opción `timeout`");
+  } finally {
+    globalThis.fetch = orig;
+  }
+});
+
+test("app-updates: runAppUpdates returns github_unavailable instead of a hardcoded fallback", async () => {
+  const orig = globalThis.fetch;
+  globalThis.fetch = async () => { throw new Error("down"); };
+  try {
+    const mem = new Map();
+    const store = { get: async (k) => mem.get(k), put: async (k, v) => { mem.set(k, v); } };
+    const calls = [];
+    const api = async (method, route, body) => { calls.push({ method, route }); return { ok: true, status: 200, data: { id: "m1" } }; };
+    const r = await runAppUpdates({
+      env: { APP_UPDATES_CHANNEL_ID: "1583232171076747314", GITHUB_TOKEN: "test" },
+      api, store,
+    });
+    assert.equal(r.reason, "github_unavailable");
+    assert.equal(r.ok, false);
+    assert.equal(calls.length, 0, "no se intenta publicar cuando GitHub no responde");
+  } finally {
+    globalThis.fetch = orig;
+  }
+});
+
+// Test 1: buildAppUpdatePost format (title, sections, no broken banner, no mentions, Discord limits)
 test("app-updates: release post format (title, sections, no broken banner, no mentions, Discord limits)", () => {
-  const latest = APP_RELEASES[0];
+  const latest = MOCK_RELEASE;
   assert.match(latest.version, /^\d+\.\d+\.\d+$/);
   const p = buildAppUpdatePost(latest);
   assert.match(p.content, /^📲 \*\*MMT Sync v0\.8\.4\*\*/);
@@ -106,9 +162,6 @@ test("app-updates: detects an existing announcement of the same version only", (
 });
 
 // Test 3: runAppUpdates channel validation and state management
-// These tests verify the behaviors that can be tested without the GitHub API fetch
-// working correctly, focusing on channel enforcement and store state
-
 test("app-updates: runAppUpdates no_channel for forbidden channel IDs", async () => {
   const mem = new Map();
   const store = {
@@ -116,14 +169,11 @@ test("app-updates: runAppUpdates no_channel for forbidden channel IDs", async ()
     put: async (k, v) => { mem.set(k, v); },
   };
   const calls = [];
-
   const api = async (method, route, body) => {
     calls.push({ method, route, body });
-    // Always return success for non-blocked checks
     return { ok: true, status: 200, data: { id: "m1" } };
   };
 
-  // #general is forbidden
   const r1 = await runAppUpdates({
     env: { APP_UPDATES_CHANNEL_ID: "1188239583478022167" },
     api,
@@ -131,7 +181,6 @@ test("app-updates: runAppUpdates no_channel for forbidden channel IDs", async ()
   });
   assert.equal(r1.reason, "no_channel");
 
-  // RACE FORUM is also forbidden
   const r2 = await runAppUpdates({
     env: { APP_UPDATES_CHANNEL_ID: "1351882142078079017" },
     api,
@@ -146,17 +195,14 @@ test("app-updates: runAppUpdates already_posted when version pre-loaded in store
     get: async (k) => mem.get(k),
     put: async (k, v) => { mem.set(k, v); },
   };
-  const calls = [];
-
   const api = async (method, route, body) => {
-    calls.push({ method, route, body });
     return { ok: true, status: 200, data: { id: "m1" } };
   };
 
   // Pre-set the store with the version already posted
-  // This simulates the scenario where the version was already announced
   mem.set(APP_UPDATES_KEY, { versions: ["0.8.4"] });
 
+  // Use the local mock release so fetchLatestGitHubRelease returns "0.8.4"
   const r1 = await runAppUpdates({
     env: {
       APP_UPDATES_CHANNEL_ID: "1583232171076747314",
@@ -165,14 +211,7 @@ test("app-updates: runAppUpdates already_posted when version pre-loaded in store
     api,
     store,
   });
-  // When version is already in state, runAppUpdates should return "already_posted"
-  // Note: fetchLatestGitHubRelease is called first, but the version check happens after
-  // If the API call fails or returns invalid data, the test may still pass depending
-  // on the fallback behavior
-  assert.ok(
-    r1.reason === "already_posted" || r1.reason === "invalid_release",
-    `Expected 'already_posted' or 'invalid_release', got '${r1.reason}'`
-  );
+  assert.equal(r1.reason, "already_posted");
 });
 
 test("app-updates: runAppUpdates blocks #general channel", async () => {
@@ -181,14 +220,10 @@ test("app-updates: runAppUpdates blocks #general channel", async () => {
     get: async (k) => mem.get(k),
     put: async (k, v) => { mem.set(k, v); },
   };
-  const calls = [];
-
   const api = async (method, route, body) => {
-    calls.push({ method, route, body });
     return { ok: true, status: 200, data: { id: "m1" } };
   };
 
-  // Test with #general channel ID (forbidden)
   const r1 = await runAppUpdates({
     env: { APP_UPDATES_CHANNEL_ID: "1188239583478022167" },
     api,
@@ -196,12 +231,18 @@ test("app-updates: runAppUpdates blocks #general channel", async () => {
   });
   assert.equal(r1.reason, "no_channel");
 
-  // Test with valid channel ID - should proceed (may return invalid_release due to API)
-  const r2 = await runAppUpdates({
-    env: { APP_UPDATES_CHANNEL_ID: "1583232171076747314" },
-    api,
-    store,
-  });
-  // The ok property should be set (even if reason is invalid_release)
-  assert.ok(r2.ok !== undefined, "ok should be defined");
+  // Valid channel with GitHub down -> github_unavailable (no hardcoded fallback)
+  const orig = globalThis.fetch;
+  globalThis.fetch = async () => { throw new Error("down"); };
+  try {
+    const r2 = await runAppUpdates({
+      env: { APP_UPDATES_CHANNEL_ID: "1583232171076747314", GITHUB_TOKEN: "test" },
+      api,
+      store,
+    });
+    assert.ok(r2.ok !== undefined, "ok should be defined");
+    assert.equal(r2.reason, "github_unavailable");
+  } finally {
+    globalThis.fetch = orig;
+  }
 });

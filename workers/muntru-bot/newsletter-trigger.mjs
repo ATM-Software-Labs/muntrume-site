@@ -161,7 +161,15 @@ export async function sendNewsletterEmail({ env = {}, mail, fetchFn = (...a) => 
 
 /**
  * Runs the daily bulletin when due. deps: api (Discord REST), races (today's results or a lazy async getter), data / setups / feed (embedded).
- * opts.force skips the 10:00 gate (explicit immediate run) but keeps the once-per-day dedupe.
+ *
+ * Pruebas en entorno seguro (no afectan app-updates ni DAILY_DIGEST_DRY_RUN):
+ *   - dryRun: true  -> devuelve { action: "dry_run", ... } con el markdown/subject y 0 escrituras.
+ *                     No publica en Discord, no envía correo, no escribe store.
+ *   - force: true   -> salta la puerta de las 10:00 Madrid pero respeta el dedupe una vez al día.
+ *   - dryRun + force -> previsualiza el boletín de hoy sin publicar nada.
+ *
+ * Estos flags son independientes de DAILY_DIGEST_DRY_RUN (dueño, 21:00) y de app-updates (09:00, #app-updates).
+ * Cada uno tiene su propia clave de store y su propio horario.
  */
 export async function maybeTriggerNewsletter({ env = {}, store, api = null, fetchFn = (...a) => fetch(...a), now = () => Date.now(), log = () => {}, data = {}, setups = null, feed = null, races = [], force = false, dryRun = false, timeoutMs = FETCH_TIMEOUT_MS } = {}) {
   if (env.NEWSLETTER_TRIGGER_ENABLED === "0") return { action: "skip", skipped: true, reason: "disabled" };
@@ -169,8 +177,8 @@ export async function maybeTriggerNewsletter({ env = {}, store, api = null, fetc
   if (!force && madridHour(t) < NEWSLETTER_HOUR_MADRID) return { action: "skip", skipped: true, reason: "not_time" };
   const day = madridDate(t);
   const prev = (store && (await store.get(NEWSLETTER_TRIGGER_KEY).catch(() => null))) || null;
-  // same es el registro del día anterior; si no hay prev o el día no coincide, lo tratamos como nuevo
-  const same = prev && prev.day === day && prev.ok ? prev : null;
+  // same es el registro del día (sea exitoso o fallido); si no hay prev o el día no coincide, lo tratamos como nuevo
+  const same = prev && prev.day === day ? prev : null;
   if (same && same.ok) return { action: "skip", skipped: true, reason: "already_done_today" };
   if (same && (same.attempts || 0) >= NEWSLETTER_MAX_ATTEMPTS) return { action: "skip", skipped: true, reason: "max_attempts" };
   if (!force && same && same.lastAttemptAt && t - same.lastAttemptAt < RETRY_GAP_MS) return { action: "skip", skipped: true, reason: "retry_gap" };
