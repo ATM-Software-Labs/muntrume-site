@@ -27,7 +27,6 @@
     "DISCORD_APPLICATION_ID": "1581452035994292278",
     "DISCORD_PUBLIC_KEY": "f1e43fc60692e1ab61cce04a5d1019615234c6d750cb28b53ce112a9f81f1aac",
     "DISCORD_GUILD_ID": "1188239582865661992",
-    "DISCORD_STAFF_CHANNEL_ID": "", // set to the staff channel ID before deploying /alta
     "PUBLIC_SITE_ORIGIN": "https://muntru.me",
     "BOT_PUBLIC_URL": "https://bot.muntru.me",
     "MUNTRUME_AI_ENDPOINT": "https://ai.muntru.me/api/ai",
