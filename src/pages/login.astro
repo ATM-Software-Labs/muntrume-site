@@ -359,7 +359,8 @@ import Layout from '../layouts/Layout.astro';
         statusEl.className = "ml-alert ml-alert--" + (type || "info");
         statusEl.hidden = false;
       }
-      function enterLocalStaticSession() {
+      function enterLocalStaticSession(ev) {
+        if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
         var enteredEmail = "";
         emailInputs.forEach(function (inp) {
           if (!enteredEmail && inp.value && inp.value.trim()) enteredEmail = inp.value.trim();
@@ -374,12 +375,14 @@ import Layout from '../layouts/Layout.astro';
           has_setup_access: 0
         };
         try {
+          localStorage.setItem("mmt_local_session", JSON.stringify({ mode: "static-local", createdAt: Date.now(), expiresAt: Date.now() + 86400000 }));
           localStorage.setItem("mrt_vault_token", "guest_token");
           localStorage.setItem("mm_token", "guest_token");
           localStorage.setItem("mrt_vault_user", JSON.stringify(localUser));
         } catch (e) {}
         setStatus("Modo local activado (0 lecturas D1). Redirigiendo…", "ok");
-        setTimeout(function () { location.href = nextUrl || "/garage/"; }, 250);
+        var target = (nextUrl && !/^\/login(\/|$|\?)/i.test(nextUrl)) ? nextUrl : "/garage/";
+        setTimeout(function () { location.href = target; }, 150);
       }
       document.getElementById("btnLocalModeFallback")?.addEventListener("click", enterLocalStaticSession);
       document.getElementById("btnDirectLocalMode")?.addEventListener("click", enterLocalStaticSession);

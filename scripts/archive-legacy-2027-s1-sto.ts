@@ -21,6 +21,8 @@ import fs from "node:fs";
 import path from "node:path";
 
 const DRY_RUN = process.argv.includes("--dry-run");
+const ALLOW_LIVE_TEAM_SYNC = process.argv.includes("--allow-live-team-sync");
+const EFFECTIVE_DRY_RUN = DRY_RUN || !ALLOW_LIVE_TEAM_SYNC;
 const IRACING_SETUPS_DIR = path.join(process.env.USERPROFILE || "", "Documents", "iRacing", "setups");
 const ARCHIVE_ROOT = path.join(IRACING_SETUPS_DIR, "_MuntrumeArchive", "2027-s1-cleanup");
 const MIN_REAL_BYTES = 900;
@@ -32,7 +34,7 @@ function moveWithBackup(srcPath: string, relFromSetups: string): string {
     const stem = destPath.slice(0, -ext.length);
     destPath = `${stem}_${Date.now()}${ext}`;
   }
-  if (!DRY_RUN) {
+  if (!EFFECTIVE_DRY_RUN) {
     fs.mkdirSync(path.dirname(destPath), { recursive: true });
     try {
       fs.renameSync(srcPath, destPath);

@@ -1,0 +1,42 @@
+{
+  "updated": "2026-11-07",
+  "source": "fallback",
+  "drivers": [
+    {
+      "slug": "albertot",
+      "number": "#16",
+      "shortName": "Alberto T",
+      "role": "Team Principal & Telemetry",
+      "badge": "FOUNDER",
+      "countryCode": "ES",
+      "flag": "🇪🇸"
+    },
+    {
+      "slug": "mateob",
+      "number": "#1",
+      "shortName": "Mateo B",
+      "role": "GT3 Endurance & Sprint",
+      "badge": "DRIVER",
+      "countryCode": "ES",
+      "flag": "🇪🇸"
+    },
+    {
+      "slug": "eduardoc",
+      "number": "#22",
+      "shortName": "Eduardo",
+      "role": "GT3 & GT4 Endurance",
+      "badge": "DRIVER",
+      "countryCode": "CR",
+      "flag": "🇨🇷"
+    },
+    {
+      "slug": "juanluc",
+      "number": "#04",
+      "shortName": "Juanlu C",
+      "role": "Co-Fundador & Staff Multi-Sim",
+      "badge": "STAFF",
+      "countryCode": "ES",
+      "flag": "🇪🇸"
+    }
+  ]
+}

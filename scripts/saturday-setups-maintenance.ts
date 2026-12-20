@@ -17,6 +17,7 @@ import { execFileSync } from "node:child_process";
 import path from "node:path";
 
 const DRY_RUN = process.argv.includes("--dry-run");
+const ALLOW_LIVE_TEAM_SYNC = process.argv.includes("--allow-live-team-sync");
 const ROOT = process.cwd();
 const NPX = process.platform === "win32" ? "npx.cmd" : "npx";
 
@@ -31,8 +32,15 @@ function runStep(label: string, scriptRel: string, extraArgs: string[] = []) {
 }
 
 function main() {
-  const flags = DRY_RUN ? ["--dry-run"] : [];
-  console.log(`[MMT Saturday Maintenance] mode=${DRY_RUN ? "DRY-RUN" : "LIVE"} · 0 D1 reads · 0 .sto deleted`);
+  const effectiveDryRun = DRY_RUN || !ALLOW_LIVE_TEAM_SYNC;
+  const flags = effectiveDryRun ? ["--dry-run"] : [];
+  if (!DRY_RUN && !ALLOW_LIVE_TEAM_SYNC) {
+    console.warn(
+      "[MMT Guard] Live writes to 'Garage 61 - Muntrume Motorsport' are locked to prevent L->R Remove/Add ULID churn.\n" +
+      "[MMT Guard] Running in DRY-RUN mode. Re-run with --allow-live-team-sync only when the Garage 61 agent queue is idle."
+    );
+  }
+  console.log(`[MMT Saturday Maintenance] mode=${effectiveDryRun ? "DRY-RUN" : "LIVE"} · 0 D1 reads · 0 .sto deleted`);
 
   runStep("1/5 Archive stray short (<900 B) & legacy MMT_27S1_* .sto", "scripts/archive-legacy-2027-s1-sto.ts", flags);
   runStep("2/5 Enforce 2027 S1 road/IMSA/GT3 track priority & real Q/R/END/W variants", "scripts/fix-2027-s1-track-mapping.ts", flags);
