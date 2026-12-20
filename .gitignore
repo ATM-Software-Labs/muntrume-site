@@ -48,3 +48,4 @@ AUDIT.md
 # Muntrume Assistant local store (driver prefs, agenda, reminders)
 discord-bot/data/
 workers/muntru-bot/brand-emojis.json
+scripts/load-dev-secrets.ps1
