@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "onboardingMode": "lazy",
+  "autoCreateChannels": false,
+  "autoCreateEmojis": false,
+  "autoSendWelcome": false,
+  "digestFrequency": "delta",
+  "dispatchMode": "latest-fresh",
+  "emailEnabled": false,
+  "automodEnabled": true,
+  "cacheTtlMs": 1800000,
+  "channels": {},
+  "roles": {},
+  "drivers": []
+}
