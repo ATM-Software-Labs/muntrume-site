@@ -23,10 +23,16 @@ customHeaders:
         value: 'public, max-age=86400, stale-while-revalidate=604800'
       - key: X-Muntrume-Node
         value: 'eu-north-1'
+  - pattern: '/pilotos/**/*'
+    headers:
+      - key: Cache-Control
+        value: 'public, max-age=60, s-maxage=60, stale-while-revalidate=300'
+      - key: X-Muntrume-Node
+        value: 'eu-north-1'
   - pattern: '/data/**/*'
     headers:
       - key: Cache-Control
-        value: 'public, max-age=1800, stale-while-revalidate=14400'
+        value: 'public, max-age=60, s-maxage=60, stale-while-revalidate=300'
       - key: X-Muntrume-Node
         value: 'eu-north-1'
   - pattern: '/assets/data/**/*'

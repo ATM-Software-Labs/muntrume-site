@@ -4,7 +4,7 @@
  * Strictly zero secrets, zero D1 reads, and isolated from muntru-bot's 64 bindings limit.
  */
 
-export const CACHE_CONTROL_HEADER = "public, s-maxage=120, stale-while-revalidate=300";
+export const CACHE_CONTROL_HEADER = "public, s-maxage=60, stale-while-revalidate=300";
 export const DEFAULT_IRACEPLAN_URL = "https://iraceplan.com/api/v1/team/drivers";
 export const DEFAULT_TIMEOUT_MS = 4500;
 
@@ -112,6 +112,7 @@ export function normalizePilotPayload(upstreamPayload, fallbackDrivers = []) {
       dorsal: normalizeDorsal(match.dorsal ?? match.number ?? match.carNumber ?? match.car_number) || base.dorsal,
       irating: toFiniteNumber(match.irating ?? match.iRating, base.irating),
       safetyRating: toFiniteNumber(match.safetyRating ?? match.safety_rating ?? match.sr, base.safetyRating),
+      license: match.license ?? match.licenseClass ?? match.license_class ?? null,
       lastRaceDelta: toFiniteNumber(match.lastRaceDelta ?? match.last_race_delta ?? match.iratingDelta ?? match.delta, base.lastRaceDelta),
     };
   });

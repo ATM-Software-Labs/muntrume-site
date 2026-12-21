@@ -66,8 +66,16 @@ export function aggregateLapsHistory(messages = []) {
     totalRecords: records.length,
     unknownDrivers,
     attributedDrivers: records.length - unknownDrivers,
+    lastMessageId: records[0]?.id || null,
     records,
   };
+}
+
+/**
+ * Exports deduplicated lap records as JSONL (one JSON object per line, zero secrets).
+ */
+export function formatLapsJsonl(records = []) {
+  return records.map((r) => JSON.stringify(r)).join("\n") + (records.length ? "\n" : "");
 }
 
 /**
@@ -79,22 +87,42 @@ export async function fetchAllChannelMessages({
   maxPages = 10,
   pageSize = 100,
   fetchImpl = globalThis.fetch,
+  sleepImpl = (ms) => new Promise((r) => setTimeout(r, ms)),
+  telemetry = null,
 } = {}) {
   const all = [];
   let before = "";
+  let pagesRead = 0;
+  let rateLimitHits = 0;
+
   for (let page = 0; page < maxPages; page++) {
     const qs = new URLSearchParams({ limit: String(pageSize) });
     if (before) qs.set("before", before);
-    const res = await fetchImpl(
+    let res = await fetchImpl(
       `https://discord.com/api/v10/channels/${channelId}/messages?${qs.toString()}`,
       { headers: { Authorization: `Bot ${token}` } },
     );
+    if (res.status === 429) {
+      rateLimitHits++;
+      const retryAfterSec = Number(res.headers?.get?.("retry-after")) || 1;
+      await sleepImpl(Math.min(10_000, Math.max(50, retryAfterSec * 1000)));
+      res = await fetchImpl(
+        `https://discord.com/api/v10/channels/${channelId}/messages?${qs.toString()}`,
+        { headers: { Authorization: `Bot ${token}` } },
+      );
+    }
     if (!res.ok) throw new Error(`Failed to fetch #laps page ${page + 1}: HTTP ${res.status}`);
+    pagesRead++;
     const batch = await res.json();
     if (!Array.isArray(batch) || batch.length === 0) break;
     all.push(...batch);
     before = batch[batch.length - 1].id;
     if (batch.length < pageSize) break;
+  }
+
+  if (telemetry && typeof telemetry === "object") {
+    telemetry.pagesRead = pagesRead;
+    telemetry.rateLimitHits = rateLimitHits;
   }
   return all;
 }

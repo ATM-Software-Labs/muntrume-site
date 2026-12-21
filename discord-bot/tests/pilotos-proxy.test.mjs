@@ -60,7 +60,7 @@ test("buildPilotosResponse returns fallback when IRACEPLAN_API_KEY is missing", 
   assert.equal(res.reason, "missing_api_key");
   assert.equal(res.updatedAt, "2026-12-20T10:45:00.000Z");
   assert.equal(res.drivers[0].dorsal, "#16");
-  assert.match(CACHE_CONTROL_HEADER, /s-maxage=120/);
+  assert.match(CACHE_CONTROL_HEADER, /s-maxage=60/);
 });
 
 test("buildPilotosResponse returns iraceplan source on HTTP 200", async () => {

@@ -52,7 +52,10 @@ export default {
             return jsonResponse(
               { ...data, source: data.source === "fallback" ? "fallback" : "cache" },
               200,
-              { "X-Pilotos-Cache": "HIT" },
+              {
+                "X-Pilotos-Cache": "HIT",
+                "X-Data-Source": data.source === "fallback" ? "fallback" : "cache",
+              },
             );
           }
         } catch {
@@ -67,7 +70,10 @@ export default {
       snapshotUpdated: pilotosSnapshot?.updated || null,
     });
 
-    const response = jsonResponse(body, 200, { "X-Pilotos-Cache": "MISS" });
+    const response = jsonResponse(body, 200, {
+      "X-Pilotos-Cache": "MISS",
+      "X-Data-Source": body.source,
+    });
     if (cache && ctx && typeof ctx.waitUntil === "function" && body.source === "iraceplan") {
       ctx.waitUntil(cache.put(cacheKey, response.clone()));
     }

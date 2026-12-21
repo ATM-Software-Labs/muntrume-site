@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   extractDriverFromMessage,
   aggregateLapsHistory,
+  formatLapsJsonl,
   fetchAllChannelMessages,
 } from "../../scripts/backfill-laps.mjs";
 
@@ -39,4 +40,14 @@ test("fetchAllChannelMessages paginates backwards with before cursor", async () 
   const msgs = await fetchAllChannelMessages({ token: "t", pageSize: 2, maxPages: 5, fetchImpl: fakeFetch });
   assert.equal(msgs.length, 3);
   assert.ok(seenUrls[1].includes("before=101"));
+});
+
+test("formatLapsJsonl writes one valid JSON object per line", () => {
+  const jsonl = formatLapsJsonl([
+    { id: "1", driver: "Alberto Trujillo" },
+    { id: "2", driver: "Mateo Berbis" },
+  ]);
+  const lines = jsonl.trim().split("\n");
+  assert.equal(lines.length, 2);
+  assert.equal(JSON.parse(lines[1]).driver, "Mateo Berbis");
 });
