@@ -50,11 +50,11 @@
   "author": "Muntrume Motorsport (ATM Software Labs)",
   "license": "UNLICENSED",
   "dependencies": {
-    "ag-psd": "^34.2.5",
-    "astro": "7.5.0",
+    "ag-psd": "^34.2.8",
+    "astro": "7.5.2",
     "dompurify": "^3.5.1",
     "jszip": "^3.10.2",
-    "marked": "^18.4.1",
+    "marked": "^18.4.2",
     "postal-mime": "4.2.1",
     "three": "^0.187.0"
   },
