@@ -18,6 +18,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 export const MMT_SIGNATURE = "MMT | Muntrume Motorsport";
+export const VAULT_ARCHIVE_NAME = "MMT_Vault_Archive";
 
 export const THIRD_PARTY_TOKENS = new Set([
   "HYMO",
@@ -279,6 +280,71 @@ export function formatCsv(entries) {
       .join(",")
   );
   return [header, ...rows].join("\n") + "\n";
+}
+
+/**
+ * Builds a sanitized Garage 61 publication package for team members (#16, #1, #22).
+ * Excludes exact sha256 duplicates, corrupt/invalid entries, and local Windows paths.
+ */
+export function buildGarage61PublishPackage(
+  entries = [],
+  { season = "27S1", teamMembers = ["#16", "#1", "#22"] } = {},
+) {
+  const seenHashes = new Set();
+  const batchesMap = new Map();
+  let published = 0;
+  let duplicatesSkipped = 0;
+  let corruptSkipped = 0;
+
+  for (const e of Array.isArray(entries) ? entries : []) {
+    if (!e || !e.valid || !e.sha256 || e.size === 0) {
+      corruptSkipped += 1;
+      continue;
+    }
+    const hash = String(e.sha256).trim();
+    if (seenHashes.has(hash)) {
+      duplicatesSkipped += 1;
+      continue;
+    }
+    seenHashes.add(hash);
+
+    const car = String(e.car || "CAR").toUpperCase();
+    const week = String(e.week || "W01").toUpperCase();
+    const key = `${car}/${season}/${week}`;
+    if (!batchesMap.has(key)) {
+      batchesMap.set(key, { car, season, week, count: 0, items: [] });
+    }
+    const batch = batchesMap.get(key);
+    batch.count += 1;
+    batch.items.push({
+      car,
+      track: e.track,
+      season,
+      week,
+      session: e.session,
+      variant: e.variant,
+      sha256: hash,
+      signature: MMT_SIGNATURE,
+      sourcePack: "internal-adapted",
+      normalizedName: e.normalizedName,
+      vaultPath: `${VAULT_ARCHIVE_NAME}/${season}/${car}/${week}/${e.normalizedName}`,
+    });
+    published += 1;
+  }
+
+  return {
+    season,
+    signature: MMT_SIGNATURE,
+    vaultArchive: VAULT_ARCHIVE_NAME,
+    teamMembers,
+    stats: {
+      total: Array.isArray(entries) ? entries.length : 0,
+      published,
+      duplicatesSkipped,
+      corruptSkipped,
+    },
+    batches: [...batchesMap.values()].sort((a, b) => `${a.car}/${a.week}`.localeCompare(`${b.car}/${b.week}`)),
+  };
 }
 
 export function scanAndMapSetups(srcDir, destDir) {

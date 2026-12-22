@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Astro check
+        run: npm run check
+
+      - name: TypeScript check
+        run: npx tsc --noEmit
+
+      - name: Discord bot tests
+        run: npm run test:discord
+
+      - name: Smoke tests
+        run: npm run test:smoke
+
+      - name: Build site
+        run: npm run build
+
+      - name: Guard against local Windows paths, secrets, and .sto leaks
+        run: |
+          if grep -rnE '[A-Za-z]:\\Users\\' _site public/data 2>/dev/null; then
+            echo "ERROR: Local Windows path found in public artifacts."
+            exit 1
+          fi
+          if grep -rnE 'Bearer [A-Za-z0-9._-]{16,}' _site public/data 2>/dev/null; then
+            echo "ERROR: Potential Bearer token found in public artifacts."
+            exit 1
+          fi
+          if find _site -type f -name '*.sto' | grep -q .; then
+            echo "ERROR: .sto binary found in build output."
+            exit 1
+          fi
+          echo "Artifact hygiene check passed."
+
+      - name: Generate SHA-256 checksums for tagged releases
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          find _site -maxdepth 2 -type f -print0 | sort -z | xargs -0 sha256sum > release-sha256.txt
+          cat release-sha256.txt

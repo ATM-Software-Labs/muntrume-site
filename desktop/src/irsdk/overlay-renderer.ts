@@ -223,7 +223,7 @@ function v2LicIr(lic: string | undefined, decimals: 1 | 2, ir: number, irDelta: 
     }
     parts.push(`<span class="c-ir n"><span>${compactIr ? formatIrCompact(ir) : ir}</span>${d}</span>`);
   }
-  return parts.length ? `<span style="display:inline-flex;align-items:center">${parts.join("")}</span>` : "";
+  return parts.length ? `<span style="display:inline-flex;align-items:center;gap:5px">${parts.join("")}</span>` : "";
 }
 
 export interface V2SessionSummary {
@@ -760,7 +760,7 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
             .join("");
 
           const rowCls = `mmt-v2-row${isSelf ? " is-self" : ""}${isDnf ? " is-dnf" : ""}`;
-          return `<div class="${rowCls}" data-car-idx="${e.carIdx}" style="--cls:${rowColor}">${posCell}${pdCell}${numCell}${nameCell}${brandCell}${tag}<span style="flex:1 1 auto"></span>${licIrCell}${gapCells}${lapCell}${recentCells}</div>`;
+          return `<div class="${rowCls}" data-car-idx="${e.carIdx}" style="--cls:${rowColor}">${posCell}${pdCell}${numCell}${nameCell}<span style="flex:1 1 auto"></span>${brandCell}${licIrCell}${gapCells}${lapCell}${recentCells}${tag}</div>`;
         })
         .join("");
 

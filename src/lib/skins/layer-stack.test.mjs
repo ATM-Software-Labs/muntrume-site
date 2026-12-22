@@ -1,12 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  COMPOSITION_Z_BANDS,
+  addLayer,
   addMaskLayer,
   addPackageLayer,
   deserializeLayerStack,
   migrateLegacySkin,
   removeLayer,
   reorderLayer,
+  resolveCompositionOrder,
   serializeLayerStack,
 } from "./layer-stack.mjs";
 
@@ -39,4 +42,23 @@ test("mask and official package layers stack, reorder, and delete individually",
   const roundtrip = deserializeLayerStack(serializeLayerStack(stack));
   assert.equal(roundtrip.length, 3);
   assert.equal(roundtrip[0].kind, "legacy-base");
+});
+
+test("resolveCompositionOrder always renders logo/package/mask above legacy-base", () => {
+  let stack = [];
+  stack = addLayer(stack, { id: "sponsor", label: "Sponsor", kind: "logo" });
+  stack = addPackageLayer(stack, { id: "pkg_imsa", label: "IMSA Kit", packageKey: "imsa" });
+  stack = addMaskLayer(stack, { id: "mask1", label: "Mask" });
+  stack = addLayer(stack, { id: "old_tga", label: "Legacy TGA", kind: "legacy-base" });
+
+  const ordered = resolveCompositionOrder(stack);
+  assert.deepEqual(
+    ordered.map((l) => l.kind),
+    ["legacy-base", "mask", "package", "logo"]
+  );
+  assert.ok(ordered[0].zIndex < ordered[1].zIndex);
+  assert.ok(ordered[1].zIndex < ordered[2].zIndex);
+  assert.ok(ordered[2].zIndex < ordered[3].zIndex);
+  assert.equal(COMPOSITION_Z_BANDS["legacy-base"], 0);
+  assert.equal(COMPOSITION_Z_BANDS.logo, 300);
 });

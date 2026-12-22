@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   MMT_SIGNATURE,
+  VAULT_ARCHIVE_NAME,
+  buildGarage61PublishPackage,
   buildShortName,
   formatCsv,
   normalizeSession,
@@ -103,4 +105,21 @@ test("parseSetupFilename and sanitizeRelativePath strip HYMO third-party markers
   assert.equal(parsed.normalizedName, "MMT_FE296_IMOLA_R_SAFE.sto");
   assert.equal(parsed.signature, MMT_SIGNATURE);
   assert.doesNotMatch(parsed.normalizedName, /HYMO/i);
+});
+
+test("buildGarage61PublishPackage deduplicates sha256, skips corrupt entries, and uses MMT_Vault_Archive", () => {
+  const pkg = buildGarage61PublishPackage([
+    { car: "FE296", track: "IMOLA", week: "W01", session: "R", variant: "BASE", sha256: "h1", valid: true, normalizedName: "MMT_FE296_IMOLA_R.sto" },
+    { car: "FE296", track: "IMOLA", week: "W01", session: "R", variant: "BASE", sha256: "h1", valid: true, normalizedName: "MMT_FE296_IMOLA_R.sto" },
+    { car: "FE296", track: "SPA", week: "W02", session: "Q", variant: "BASE", sha256: "", valid: false, normalizedName: "bad.sto" },
+    { car: "P992", track: "MONZA", week: "W01", session: "R", variant: "SAFE", sha256: "h2", valid: true, normalizedName: "MMT_P992_MONZA_R_SAFE.sto" },
+  ]);
+  assert.equal(pkg.vaultArchive, VAULT_ARCHIVE_NAME);
+  assert.equal(pkg.signature, MMT_SIGNATURE);
+  assert.deepEqual(pkg.teamMembers, ["#16", "#1", "#22"]);
+  assert.equal(pkg.stats.published, 2);
+  assert.equal(pkg.stats.duplicatesSkipped, 1);
+  assert.equal(pkg.stats.corruptSkipped, 1);
+  assert.equal(pkg.batches.length, 2);
+  assert.doesNotMatch(JSON.stringify(pkg), /[A-Za-z]:\\Users\\/);
 });

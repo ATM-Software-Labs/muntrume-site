@@ -135,3 +135,29 @@ export function encodeSetupApiPath(baseUrl, relativePath) {
     recoverable: false,
   };
 }
+
+export const SYNC_PACKAGES = Object.freeze(["27S1-Active", "MMT_Vault_Archive", "Full-Team"]);
+
+/**
+ * Resolves which setup package can be synced in 1 click, gated by active team membership.
+ */
+export function selectSyncPackage(packageId, claim, { nowMs = Date.now(), revokedIds = [] } = {}) {
+  const membership = verifyTeamMembership(claim, { nowMs, revokedIds });
+  if (!membership.allowed) {
+    return { allowed: false, reason: membership.reason, packageId: null, roots: [] };
+  }
+  const safePkg = SYNC_PACKAGES.includes(packageId) ? packageId : "27S1-Active";
+  const roots =
+    safePkg === "Full-Team"
+      ? ["27S1", "MMT_Vault_Archive"]
+      : safePkg === "MMT_Vault_Archive"
+        ? ["MMT_Vault_Archive"]
+        : ["27S1"];
+  return {
+    allowed: true,
+    reason: "ok",
+    memberId: membership.memberId,
+    packageId: safePkg,
+    roots,
+  };
+}

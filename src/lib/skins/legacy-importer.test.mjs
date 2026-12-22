@@ -1,11 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  SKIN_PROJECT_SCHEMA_VERSION,
   detectSkinFormat,
+  exportSkinProjectEnvelope,
   exportSkinProjectJson,
   importLegacySkinAsset,
+  importSkinProjectEnvelope,
   importSkinProjectJson,
   normalizeUvDimensions,
+  pruneProjectsForQuota,
 } from "./legacy-importer.mjs";
 
 test("detectSkinFormat and normalizeUvDimensions handle TGA/PNG/PSD safely", () => {
@@ -40,4 +44,28 @@ test("importLegacySkinAsset creates legacy-base + editable mask and roundtrips J
   assert.equal(roundtrip.length, 2);
   assert.equal(roundtrip[0].kind, "legacy-base");
   assert.throws(() => importLegacySkinAsset({ filename: "bad.exe" }));
+});
+
+test("project envelope export/import validates schemaVersion and pruneProjectsForQuota keeps active skin", () => {
+  const proj = importLegacySkinAsset({ id: "skin_a", filename: "skin_a.png" });
+  const raw = exportSkinProjectEnvelope({ id: "skin_a", layers: proj.layers, maskRef: "idb://mask/skin_a" });
+  const restored = importSkinProjectEnvelope(raw);
+  assert.equal(restored.schemaVersion, SKIN_PROJECT_SCHEMA_VERSION);
+  assert.equal(restored.maskRef, "idb://mask/skin_a");
+  assert.equal(restored.layers.length, 2);
+
+  assert.throws(() => importSkinProjectEnvelope({ schemaVersion: 99, layers: [] }));
+
+  const pruned = pruneProjectsForQuota(
+    [
+      { id: "old_1", updatedAt: "2026-01-01T00:00:00.000Z" },
+      { id: "active", updatedAt: "2025-01-01T00:00:00.000Z" },
+      { id: "new_1", updatedAt: "2026-12-01T00:00:00.000Z" },
+    ],
+    { maxEntries: 2, activeId: "active" }
+  );
+  assert.equal(pruned.kept.some((p) => p.id === "active"), true);
+  assert.equal(pruned.removed.length, 1);
+  assert.equal(pruned.removed[0].id, "old_1");
+  assert.match(pruned.warning, /Cuota IndexedDB/);
 });

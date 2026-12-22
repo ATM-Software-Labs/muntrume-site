@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  SYNC_PACKAGES,
   createSyncStatusTracker,
   encodeSetupApiPath,
   planBatchSync,
+  selectSyncPackage,
   shouldRetryStatus,
   validateApiBaseUrl,
   verifyTeamMembership,
@@ -96,4 +98,21 @@ test("encodeSetupApiPath safely encodes spaces/subfolders and rejects traversal"
   const bad = encodeSetupApiPath("https://api.muntru.me", "../secret");
   assert.equal(bad.ok, false);
   assert.equal(bad.recoverable, true);
+});
+
+test("selectSyncPackage gates 27S1-Active, MMT_Vault_Archive, and Full-Team by active membership", () => {
+  assert.deepEqual(SYNC_PACKAGES, ["27S1-Active", "MMT_Vault_Archive", "Full-Team"]);
+  const activeClaim = { memberId: "16", status: "active", expiresAt: "2027-01-01T00:00:00.000Z" };
+  const nowMs = Date.parse("2026-12-22T12:00:00.000Z");
+
+  const full = selectSyncPackage("Full-Team", activeClaim, { nowMs });
+  assert.equal(full.allowed, true);
+  assert.deepEqual(full.roots, ["27S1", "MMT_Vault_Archive"]);
+
+  const archive = selectSyncPackage("MMT_Vault_Archive", activeClaim, { nowMs });
+  assert.deepEqual(archive.roots, ["MMT_Vault_Archive"]);
+
+  const denied = selectSyncPackage("27S1-Active", activeClaim, { nowMs, revokedIds: ["16"] });
+  assert.equal(denied.allowed, false);
+  assert.equal(denied.reason, "revoked");
 });

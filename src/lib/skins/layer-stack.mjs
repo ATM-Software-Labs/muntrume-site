@@ -11,6 +11,31 @@
 
 export const LAYER_KINDS = Object.freeze(["legacy-base", "logo", "package", "mask"]);
 
+export const COMPOSITION_Z_BANDS = Object.freeze({
+  "legacy-base": 0,
+  mask: 100,
+  package: 200,
+  logo: 300,
+});
+
+/**
+ * Guarantees fixed export/render composition order:
+ *   legacy-base (0) -> mask (100) -> package (200) -> logo/decal/dorsal/sponsor (300)
+ * Never lets an imported legacy TGA/PNG/PSD or package overwrite overlay layers.
+ */
+export function resolveCompositionOrder(layers = []) {
+  return [...(Array.isArray(layers) ? layers : [])]
+    .map((l, idx) => {
+      const band = COMPOSITION_Z_BANDS[l?.kind] ?? COMPOSITION_Z_BANDS.logo;
+      const localOrder = Number.isFinite(Number(l?.order)) ? Number(l.order) : idx;
+      return {
+        ...l,
+        zIndex: band + localOrder,
+      };
+    })
+    .sort((a, b) => a.zIndex - b.zIndex);
+}
+
 export function createLayer({
   id,
   label = "Layer",

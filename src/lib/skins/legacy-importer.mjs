@@ -65,3 +65,71 @@ export function exportSkinProjectJson(project) {
 export function importSkinProjectJson(json) {
   return deserializeLayerStack(json);
 }
+
+export const SKIN_PROJECT_SCHEMA_VERSION = 1;
+
+/**
+ * Exports a versioned project envelope including legacy-base, maskCanvas ref, and layers[].
+ */
+export function exportSkinProjectEnvelope({ id = "active", layers = [], maskRef = null, updatedAt = new Date().toISOString() } = {}) {
+  const safeLayers = Array.isArray(layers) ? layers : [];
+  const legacyBase = safeLayers.find((l) => l.kind === "legacy-base") || null;
+  return JSON.stringify({
+    schemaVersion: SKIN_PROJECT_SCHEMA_VERSION,
+    id: String(id || "active"),
+    updatedAt,
+    legacyBase,
+    maskRef: maskRef ? String(maskRef) : null,
+    layers: safeLayers,
+  });
+}
+
+/**
+ * Validates and imports a versioned skin project envelope.
+ */
+export function importSkinProjectEnvelope(json) {
+  const parsed = typeof json === "string" ? JSON.parse(json) : json;
+  if (!parsed || typeof parsed !== "object") {
+    throw new Error("Invalid skin project JSON.");
+  }
+  const version = Number(parsed.schemaVersion ?? 1);
+  if (!Number.isFinite(version) || version > SKIN_PROJECT_SCHEMA_VERSION) {
+    throw new Error(`Unsupported skin project schemaVersion: ${parsed.schemaVersion}`);
+  }
+  const layers = deserializeLayerStack({ layers: parsed.layers || (parsed.legacyBase ? [parsed.legacyBase] : []) });
+  return {
+    schemaVersion: version,
+    id: String(parsed.id || "imported"),
+    maskRef: parsed.maskRef ? String(parsed.maskRef) : null,
+    layers,
+  };
+}
+
+/**
+ * Safe IndexedDB quota recovery: removes oldest inactive projects while preserving the active skin.
+ */
+export function pruneProjectsForQuota(projects = [], { maxEntries = 5, activeId = "" } = {}) {
+  const list = Array.isArray(projects) ? [...projects] : [];
+  const activeKey = String(activeId || "");
+  list.sort((a, b) => Date.parse(String(b?.updatedAt || 0)) - Date.parse(String(a?.updatedAt || 0)));
+
+  const kept = [];
+  const removed = [];
+  const activeItem = list.find((p) => String(p?.id || "") === activeKey);
+  if (activeItem) kept.push(activeItem);
+
+  for (const item of list) {
+    if (activeItem && item === activeItem) continue;
+    if (kept.length < Math.max(1, Number(maxEntries) || 5)) {
+      kept.push(item);
+    } else {
+      removed.push(item);
+    }
+  }
+
+  return {
+    kept,
+    removed,
+    warning: removed.length > 0 ? `Cuota IndexedDB optimizada: se liberaron ${removed.length} proyectos inactivos.` : null,
+  };
+}
