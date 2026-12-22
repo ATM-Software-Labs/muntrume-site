@@ -61,7 +61,15 @@ export function normalizePilotPayload(upstreamPayload, fallbackDrivers = []) {
       ? upstreamPayload.drivers
       : Array.isArray(upstreamPayload?.data)
         ? upstreamPayload.data
-        : null;
+        : Array.isArray(upstreamPayload?.data?.drivers)
+          ? upstreamPayload.data.drivers
+          : Array.isArray(upstreamPayload?.items)
+            ? upstreamPayload.items
+            : Array.isArray(upstreamPayload?.members)
+              ? upstreamPayload.members
+              : Array.isArray(upstreamPayload?.roster)
+                ? upstreamPayload.roster
+                : null;
 
   if (!list) return null;
 
@@ -105,17 +113,73 @@ export function normalizePilotPayload(upstreamPayload, fallbackDrivers = []) {
       (base.dorsal ? byDorsal.get(base.dorsal) : undefined) ||
       (base.slug ? bySlug.get(base.slug.toLowerCase()) : undefined);
 
-    if (!match) return base;
+    if (!match) {
+      return {
+        ...base,
+        dataSource: "fallback",
+        status: base.irating !== null ? "ok" : "no_data",
+      };
+    }
 
+    const irating = extractDriverIrating(match) ?? base.irating;
+    const safetyRating = extractDriverSafetyRating(match) ?? base.safetyRating;
+    const lastRaceDelta = extractDriverDelta(match) ?? base.lastRaceDelta;
     return {
       ...base,
       dorsal: normalizeDorsal(match.dorsal ?? match.number ?? match.carNumber ?? match.car_number) || base.dorsal,
-      irating: toFiniteNumber(match.irating ?? match.iRating, base.irating),
-      safetyRating: toFiniteNumber(match.safetyRating ?? match.safety_rating ?? match.sr, base.safetyRating),
+      irating,
+      safetyRating,
       license: match.license ?? match.licenseClass ?? match.license_class ?? null,
-      lastRaceDelta: toFiniteNumber(match.lastRaceDelta ?? match.last_race_delta ?? match.iratingDelta ?? match.delta, base.lastRaceDelta),
+      lastRaceDelta,
+      dataSource: "live",
+      status: irating !== null ? "ok" : "no_data",
     };
   });
+}
+
+function extractDriverIrating(d) {
+  return toFiniteNumber(
+    d?.irating ??
+      d?.iRating ??
+      d?.i_rating ??
+      d?.ir ??
+      d?.sportsCarIrating ??
+      d?.sports_car_irating ??
+      d?.roadIrating ??
+      d?.road_irating ??
+      d?.stats?.irating ??
+      d?.stats?.iRating ??
+      d?.licenses?.sports_car?.irating ??
+      d?.licenses?.sportsCar?.irating ??
+      d?.licenses?.road?.irating,
+    null,
+  );
+}
+
+function extractDriverSafetyRating(d) {
+  return toFiniteNumber(
+    d?.safetyRating ??
+      d?.safety_rating ??
+      d?.sr ??
+      d?.stats?.safetyRating ??
+      d?.stats?.safety_rating ??
+      d?.licenses?.sports_car?.safety_rating ??
+      d?.licenses?.sportsCar?.safetyRating ??
+      d?.licenses?.road?.safety_rating,
+    null,
+  );
+}
+
+function extractDriverDelta(d) {
+  return toFiniteNumber(
+    d?.lastRaceDelta ??
+      d?.last_race_delta ??
+      d?.iratingDelta ??
+      d?.irating_delta ??
+      d?.delta ??
+      d?.stats?.lastRaceDelta,
+    null,
+  );
 }
 
 function makeFallback(fallbackDrivers, reason, nowIso, updatedLabel = null) {
@@ -125,7 +189,14 @@ function makeFallback(fallbackDrivers, reason, nowIso, updatedLabel = null) {
     reason,
     updatedAt: nowIso,
     snapshotUpdated: updatedLabel,
-    drivers: fallbackDrivers.map(normalizeFallbackDriver),
+    drivers: fallbackDrivers.map((d) => {
+      const norm = normalizeFallbackDriver(d);
+      return {
+        ...norm,
+        dataSource: "fallback",
+        status: norm.irating !== null ? "ok" : "no_data",
+      };
+    }),
   };
 }
 
@@ -204,4 +275,44 @@ export async function buildPilotosResponse({
   } finally {
     clearTimeout(timer);
   }
+}
+
+/**
+ * Lightweight circuit breaker for upstream iRacePlan calls.
+ */
+export function createCircuitBreaker({ failureThreshold = 3, cooldownMs = 60_000 } = {}) {
+  let failures = 0;
+  let openUntilMs = 0;
+
+  return {
+    canRequest(nowMs = Date.now()) {
+      return nowMs >= openUntilMs;
+    },
+    recordSuccess() {
+      failures = 0;
+      openUntilMs = 0;
+    },
+    recordFailure(nowMs = Date.now()) {
+      failures += 1;
+      if (failures >= failureThreshold) {
+        openUntilMs = nowMs + cooldownMs;
+      }
+    },
+    state(nowMs = Date.now()) {
+      return {
+        open: nowMs < openUntilMs,
+        failures,
+        openUntilMs,
+      };
+    },
+  };
+}
+
+/**
+ * Bounded exponential backoff with jitter for retrying transient 429/5xx errors.
+ */
+export function retryBackoffWithJitterMs(attempt, { baseMs = 250, maxMs = 4000, rand = Math.random } = {}) {
+  const exp = Math.min(maxMs, baseMs * Math.pow(2, Math.max(0, Number(attempt) || 0)));
+  const jitter = Math.floor(rand() * Math.max(1, exp * 0.25));
+  return Math.min(maxMs, exp + jitter);
 }

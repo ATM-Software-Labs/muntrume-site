@@ -1176,3 +1176,66 @@ export function handleBopLapsInteraction(interaction, { weeklyData, cachedLaps =
   if (isPrivate) built.payload.flags = 64;
   return { response: { type: 4, data: built.payload } };
 }
+
+/**
+ * Derive a sortable season key (e.g. "2027S1") from a lap record.
+ */
+function inferSeasonKey(rec) {
+  if (rec?.season && String(rec.season).trim()) {
+    return String(rec.season).trim().toUpperCase();
+  }
+  const ts = Number(rec?.timestampMs);
+  if (Number.isFinite(ts) && ts > 0) {
+    const d = new Date(ts);
+    const quarter = Math.floor(d.getUTCMonth() / 3) + 1;
+    return `${d.getUTCFullYear()}S${quarter}`;
+  }
+  return "UNKNOWN";
+}
+
+/**
+ * Historical BoP lookup by circuit (`track`), grouped and sortable by season.
+ * Provides a clear fallback message when the active week / track has 0 records.
+ */
+export function buildHistoricalBopByTrack(
+  parsedLaps = [],
+  { trackFilter = "", seasonOrder = "desc" } = {},
+) {
+  const list = Array.isArray(parsedLaps) ? parsedLaps : [];
+  const aliases = trackFilter ? trackAliases(trackFilter) : [];
+
+  const matched = aliases.length === 0
+    ? list
+    : list.filter((rec) => {
+        const t = String(rec?.track || "").toLowerCase();
+        return t && aliases.some((a) => t.includes(a));
+      });
+
+  const bySeason = new Map();
+  for (const rec of matched) {
+    const season = inferSeasonKey(rec);
+    if (!bySeason.has(season)) bySeason.set(season, []);
+    bySeason.get(season).push(rec);
+  }
+
+  const orderDir = seasonOrder === "asc" ? 1 : -1;
+  const seasons = [...bySeason.entries()]
+    .sort(([a], [b]) => a.localeCompare(b) * orderDir)
+    .map(([season, records]) => ({
+      season,
+      count: records.length,
+      records: [...records].sort((x, y) => Number(x.lapMs || Infinity) - Number(y.lapMs || Infinity)),
+    }));
+
+  const totalRecords = matched.length;
+  return {
+    track: trackFilter || "ALL",
+    seasonOrder: seasonOrder === "asc" ? "asc" : "desc",
+    totalRecords,
+    seasons,
+    fallbackMessage:
+      totalRecords === 0
+        ? `Sin registros BoP para "${trackFilter || "esta semana"}". Prueba con otro circuito o revisa el histórico por temporada.`
+        : null,
+  };
+}

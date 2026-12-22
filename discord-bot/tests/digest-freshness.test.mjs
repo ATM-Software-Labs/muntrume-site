@@ -4,6 +4,7 @@ import {
   filterFreshDispatch,
   buildWeeklyDispatch,
   shouldSendDailyDigest,
+  selectDailyForumDispatch,
 } from "../../workers/muntru-bot/digest-freshness.mjs";
 
 const NOW = new Date("2026-12-21T10:00:00.000Z"); // Monday
@@ -47,4 +48,34 @@ test("shouldSendDailyDigest suppresses unchanged or empty runs and respects week
   assert.equal(shouldSendDailyDigest({ previousFingerprint: "a", nextFingerprint: "b", racesCount: 0, frequency: "weekly", now: NOW }), true);
   const tuesday = new Date("2026-12-22T10:00:00.000Z");
   assert.equal(shouldSendDailyDigest({ previousFingerprint: "a", nextFingerprint: "b", racesCount: 2, frequency: "weekly", now: tuesday }), false);
+});
+
+test("selectDailyForumDispatch picks latest unemitted race-forum item with 24h id/url dedupe", () => {
+  const items = [
+    { id: "f1", url: "https://muntru.me/forum/1", title: "Old", publishedAt: "2026-12-19T10:00:00.000Z" },
+    { id: "f2", url: "https://muntru.me/forum/2", title: "Latest", publishedAt: "2026-12-21T08:00:00.000Z" },
+    { id: "f3", url: "https://muntru.me/forum/3", title: "Second", publishedAt: "2026-12-20T18:00:00.000Z" },
+  ];
+
+  const picked1 = selectDailyForumDispatch(items, { now: NOW });
+  assert.equal(picked1.id, "f2");
+
+  const picked2 = selectDailyForumDispatch(items, {
+    emittedHistory: [{ id: "f2", url: "https://muntru.me/forum/2", emittedAt: "2026-12-21T09:00:00.000Z" }],
+    now: NOW,
+  });
+  assert.equal(picked2.id, "f3");
+
+  const pickedByUrl = selectDailyForumDispatch(items, {
+    emittedIds: ["f2"],
+    emittedUrls: ["https://muntru.me/forum/3"],
+    now: NOW,
+  });
+  assert.equal(pickedByUrl.id, "f1");
+
+  const none = selectDailyForumDispatch(items, {
+    emittedIds: ["f1", "f2", "f3"],
+    now: NOW,
+  });
+  assert.equal(none, null);
 });

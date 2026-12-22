@@ -19,6 +19,17 @@ import { pathToFileURL } from "node:url";
 
 export const MMT_SIGNATURE = "MMT | Muntrume Motorsport";
 
+export const THIRD_PARTY_TOKENS = new Set([
+  "HYMO",
+  "HYMOSETUPS",
+  "VRS",
+  "PDS",
+  "CRAIG",
+  "MAJORS",
+  "GOS",
+  "APEX",
+]);
+
 export const SHORT_NAME_REGEX =
   /^MMT_([A-Z0-9]{2,12})_([A-Z0-9]{2,16})_(Q|R|P|W|RACE|QUALI|PRAC|WARM)(_SAFE)?(_W)?\.sto$/;
 
@@ -155,6 +166,7 @@ export function parseSetupFilename(filename, relativeDir = "") {
     const u = t.toUpperCase();
     return (
       u !== "MMT" &&
+      !THIRD_PARTY_TOKENS.has(u) &&
       u !== "SAFE" &&
       u !== "W" &&
       u !== "WET" &&
@@ -164,7 +176,7 @@ export function parseSetupFilename(filename, relativeDir = "") {
     );
   });
 
-  const dirParts = relativeDir.split(/[\\/]+/).filter(Boolean);
+  const dirParts = sanitizeRelativePath(relativeDir).split(/[\\/]+/).filter(Boolean);
   const carRaw = filtered[0] || dirParts[0] || "CAR";
   const trackRaw = filtered[1] || dirParts[1] || "TRACK";
 
@@ -189,6 +201,20 @@ export function parseSetupFilename(filename, relativeDir = "") {
     normalizedName,
     alreadyNormalized: false,
   };
+}
+
+export function sanitizeRelativePath(relDir) {
+  return String(relDir ?? "")
+    .split(/[\\/]+/)
+    .filter(Boolean)
+    .map((seg) =>
+      seg
+        .split(/[_\-\s]+/)
+        .filter((part) => part && !THIRD_PARTY_TOKENS.has(part.toUpperCase()))
+        .join("_")
+    )
+    .filter(Boolean)
+    .join("/");
 }
 
 function extractWeek(text) {
@@ -259,18 +285,20 @@ export function scanAndMapSetups(srcDir, destDir) {
   const files = walkStoFiles(srcDir);
   return files.map(({ full, rel }) => {
     const relDir = path.dirname(rel) === "." ? "" : path.dirname(rel);
+    const cleanRelDir = sanitizeRelativePath(relDir);
     const meta = parseSetupFilename(rel, relDir);
     const check = validateShortName(meta.normalizedName);
-    const targetPath = path.join(destDir, relDir, meta.normalizedName);
+    const targetPath = path.join(destDir, cleanRelDir, meta.normalizedName);
     return {
       car: meta.car,
       track: meta.track,
       week: meta.week,
       session: meta.session,
       variant: meta.variant,
+      sourcePack: "internal-adapted",
       sha256: sha256File(full),
       signature: meta.signature,
-      originalPath: rel.replace(/\\/g, "/"),
+      originalPath: sanitizeRelativePath(rel.replace(/\.sto$/i, "")) + ".sto",
       normalizedName: meta.normalizedName,
       targetPath: path.relative(process.cwd(), targetPath).replace(/\\/g, "/"),
       valid: check.valid,

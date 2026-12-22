@@ -101,3 +101,47 @@ export function shouldSendDailyDigest({
   }
   return Number(racesCount) > 0;
 }
+
+/**
+ * Selects the latest `race-forum` item not emitted within the last `windowMs` (default 24h),
+ * deduplicating strictly by `id` or `url`. Returns `null` when nothing fresh is available.
+ */
+export function selectDailyForumDispatch(
+  items = [],
+  { emittedIds = [], emittedUrls = [], emittedHistory = [], windowMs = DAY_MS, now = new Date() } = {},
+) {
+  const list = Array.isArray(items) ? items.filter((item) => item && typeof item === "object") : [];
+  if (list.length === 0) return null;
+
+  const nowMs = now instanceof Date ? now.getTime() : Number(now) || Date.now();
+  const blockedIds = new Set((emittedIds || []).map((v) => String(v).trim()).filter(Boolean));
+  const blockedUrls = new Set((emittedUrls || []).map((v) => String(v).trim().toLowerCase()).filter(Boolean));
+
+  for (const h of Array.isArray(emittedHistory) ? emittedHistory : []) {
+    if (!h || typeof h !== "object") continue;
+    const emittedAt = Date.parse(String(h.emittedAt || h.date || ""));
+    if (!Number.isFinite(emittedAt) || nowMs - emittedAt <= windowMs) {
+      if (h.id) blockedIds.add(String(h.id).trim());
+      if (h.url) blockedUrls.add(String(h.url).trim().toLowerCase());
+    }
+  }
+
+  const candidates = list.filter((item) => {
+    const id = item.id ? String(item.id).trim() : "";
+    const url = item.url ? String(item.url).trim().toLowerCase() : "";
+    if (!id && !url) return false;
+    if (id && blockedIds.has(id)) return false;
+    if (url && blockedUrls.has(url)) return false;
+    return true;
+  });
+
+  if (candidates.length === 0) return null;
+
+  candidates.sort((a, b) => {
+    const ta = Date.parse(String(a.publishedAt || a.date || a.updatedAt || a.createdAt || "")) || 0;
+    const tb = Date.parse(String(b.publishedAt || b.date || b.updatedAt || b.createdAt || "")) || 0;
+    return tb - ta;
+  });
+
+  return candidates[0];
+}

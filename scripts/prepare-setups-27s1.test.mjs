@@ -7,6 +7,7 @@ import {
   normalizeSession,
   normalizeToken,
   parseSetupFilename,
+  sanitizeRelativePath,
   validateShortName,
 } from "./prepare-setups-27s1.mjs";
 
@@ -91,4 +92,15 @@ test("formatCsv outputs expected header and row", () => {
     "car,track,week,session,variant,sha256,signature,original_path,normalized_name,target_path,valid"
   );
   assert.match(lines[1], /^P992,MONZA,W01,R,BASE,abc123,MMT \| Muntrume Motorsport,/);
+});
+
+test("parseSetupFilename and sanitizeRelativePath strip HYMO third-party markers", () => {
+  const cleaned = sanitizeRelativePath("HYMO/27S1/W02_HYMO_Setups");
+  assert.doesNotMatch(cleaned, /HYMO/i);
+  assert.equal(cleaned, "27S1/W02_Setups");
+
+  const parsed = parseSetupFilename("HYMO_fe296_imola_race_safe.sto", "HYMO/27S1/W02");
+  assert.equal(parsed.normalizedName, "MMT_FE296_IMOLA_R_SAFE.sto");
+  assert.equal(parsed.signature, MMT_SIGNATURE);
+  assert.doesNotMatch(parsed.normalizedName, /HYMO/i);
 });

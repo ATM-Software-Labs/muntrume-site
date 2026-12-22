@@ -15,6 +15,7 @@ import {
   resolveBrandIcons,
   buildTrackBopTable,
   buildBopLapsPayload,
+  buildHistoricalBopByTrack,
   syncBopLapsTable,
   handleBopLapsInteraction,
   handleBopLapsAutocomplete,
@@ -366,4 +367,24 @@ test("bop-laps: excludes Audi from IMSA blocks/records and rejects impossible la
   });
   assert.match(JSON.stringify(gtPayload.payload.embeds), /\bAudi\b/i);
   assert.equal(gtPayload.payload.embeds[0].color, 0xE1251B);
+});
+
+test("bop-laps: buildHistoricalBopByTrack groups by season desc and provides fallback when empty", () => {
+  const laps = [
+    { brand: "Porsche", track: "Monza", lapMs: 106500, season: "2026S4" },
+    { brand: "Ferrari", track: "Autodromo Nazionale Monza", lapMs: 106200, season: "2027S1" },
+    { brand: "BMW", track: "Monza", lapMs: 106400, season: "2027S1" },
+    { brand: "Audi", track: "Spa-Francorchamps", lapMs: 136000, season: "2027S1" },
+  ];
+
+  const hist = buildHistoricalBopByTrack(laps, { trackFilter: "monza", seasonOrder: "desc" });
+  assert.equal(hist.totalRecords, 3);
+  assert.equal(hist.fallbackMessage, null);
+  assert.deepEqual(hist.seasons.map((s) => s.season), ["2027S1", "2026S4"]);
+  assert.equal(hist.seasons[0].records[0].brand, "Ferrari");
+
+  const empty = buildHistoricalBopByTrack(laps, { trackFilter: "Suzuka" });
+  assert.equal(empty.totalRecords, 0);
+  assert.equal(empty.seasons.length, 0);
+  assert.match(empty.fallbackMessage, /Sin registros BoP/);
 });
