@@ -1,0 +1,128 @@
+---
+/**
+ * Minimalist newsletter signup block connected to POST /api/newsletter/subscribe.
+ * Usage: <NewsletterSignup /> (e.g. inside /noticias/ or shared footer).
+ */
+interface Props {
+  endpoint?: string;
+}
+const { endpoint = "/api/newsletter/subscribe" } = Astro.props;
+---
+
+<section
+  class="mmt-newsletter rounded-2xl border border-white/10 bg-slate-950/70 p-6 text-slate-100"
+  aria-label="Suscripción a la newsletter"
+>
+  <h3 class="text-lg font-semibold tracking-tight">Boletín Muntrume Motorsport</h3>
+  <p class="mt-1 text-sm text-slate-400">
+    Resumen diario/semanal con resultados, novedades y setups. Baja en 1 clic en cada correo.
+  </p>
+
+  <form
+    data-newsletter-form
+    data-endpoint={endpoint}
+    class="mt-4 flex flex-col gap-3"
+    novalidate
+  >
+    <div class="flex flex-col gap-2 sm:flex-row">
+      <label for="mmt-newsletter-email" class="sr-only">Correo electrónico</label>
+      <input
+        id="mmt-newsletter-email"
+        name="email"
+        type="email"
+        required
+        autocomplete="email"
+        placeholder="tu@correo.com"
+        class="flex-1 rounded-lg border border-white/15 bg-slate-900 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+      />
+      <button
+        type="submit"
+        class="rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-sky-500 disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        Suscribirse
+      </button>
+    </div>
+
+    <label class="flex items-start gap-2 text-xs text-slate-400">
+      <input
+        type="checkbox"
+        name="consent"
+        required
+        class="mt-0.5 rounded border-white/20 bg-slate-900 text-sky-500"
+      />
+      <span>Acepto recibir el boletín de Muntrume Motorsport. Puedo darme de baja en 1 clic.</span>
+    </label>
+
+    <p
+      data-newsletter-status
+      role="status"
+      aria-live="polite"
+      class="min-h-[1.25rem] text-xs text-slate-300"
+    ></p>
+  </form>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>("[data-newsletter-form]").forEach((form) => {
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const statusEl = form.querySelector<HTMLElement>("[data-newsletter-status]");
+      const buttonEl = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+      const emailInput = form.querySelector<HTMLInputElement>('input[name="email"]');
+      const consentInput = form.querySelector<HTMLInputElement>('input[name="consent"]');
+
+      const setStatus = (msg: string, tone: "info" | "ok" | "err" = "info") => {
+        if (!statusEl) return;
+        statusEl.textContent = msg;
+        statusEl.className =
+          tone === "ok"
+            ? "min-h-[1.25rem] text-xs text-emerald-400"
+            : tone === "err"
+              ? "min-h-[1.25rem] text-xs text-rose-400"
+              : "min-h-[1.25rem] text-xs text-slate-300";
+      };
+
+      const email = (emailInput?.value || "").trim();
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+        setStatus("Introduce un correo electrónico válido.", "err");
+        return;
+      }
+      if (!consentInput?.checked) {
+        setStatus("Marca la casilla de consentimiento para suscribirte.", "err");
+        return;
+      }
+
+      if (buttonEl) buttonEl.disabled = true;
+      setStatus("Enviando...", "info");
+
+      try {
+        const endpoint = form.dataset.endpoint || "/api/newsletter/subscribe";
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ email, consent: true, source: "web" }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          setStatus(
+            data?.error === "rate_limited"
+              ? "Demasiados intentos. Espera un momento."
+              : "No se pudo completar la suscripción. Revisa el correo e inténtalo de nuevo.",
+            "err"
+          );
+          return;
+        }
+        if (data?.status === "already_subscribed") {
+          setStatus("Ya estás suscrito al boletín.", "ok");
+        } else {
+          setStatus("¡Suscripción confirmada! Recibirás el próximo boletín.", "ok");
+          form.reset();
+        }
+      } catch {
+        setStatus("Error de red. Inténtalo de nuevo en unos segundos.", "err");
+      } finally {
+        if (buttonEl) buttonEl.disabled = false;
+      }
+    });
+  });
+</script>

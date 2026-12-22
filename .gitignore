@@ -45,6 +45,10 @@ migrations/
 AUDIT.md
 *.map
 .aider*
+# Generated local 27S1 setup manifests and cloned folder
+27S1/
+manifest-27s1.json
+manifest-27s1.csv
 # Muntrume Assistant local store (driver prefs, agenda, reminders)
 discord-bot/data/
 workers/muntru-bot/brand-emojis.json

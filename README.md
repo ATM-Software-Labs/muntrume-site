@@ -177,7 +177,14 @@ npm run dev
 | `npm ci` | Instala las dependencias del lockfile |
 | `npm run dev` | Servidor de desarrollo de Astro |
 | `npm run check` | `astro check`: tipos y componentes |
+| `npm run test:smoke` | Validación rápida de emojis, roster y límite `59/64` bindings |
 | `npm run build` | CSS, sitio estático, sitemap, minificado y compresión. Salida en `_site/` |
+
+En **Windows / PowerShell 5.1** (sin `&&`):
+
+```powershell
+npm ci; npm run check; npm run test:smoke
+```
 
 ## Despliegue
 

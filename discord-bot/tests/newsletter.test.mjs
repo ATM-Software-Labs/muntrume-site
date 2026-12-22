@@ -3,10 +3,13 @@ import test from "node:test";
 import {
   NEWSLETTER_COMMAND,
   buildNewsletterMessage,
+  computeEtag,
   handleNewsletterInteraction,
   handleNewsletterSubscribe,
   handleNewsletterUnsubscribe,
   isValidEmail,
+  jsonWithEtag,
+  sendNewsletterBatch,
 } from "../../workers/muntru-bot/newsletter.mjs";
 
 function createFakeD1() {
@@ -164,4 +167,47 @@ test("Discord /newsletter commands always reply ephemerally (flags: 64)", async 
   );
   assert.equal(unsubRes.response.data.flags, 64);
   assert.match(unsubRes.response.data.content, /baja/);
+});
+
+test("jsonWithEtag returns 304 Not Modified on matching ETag", async () => {
+  const payload = { ok: true, count: 4 };
+  const etag = computeEtag(payload);
+  const res200 = jsonWithEtag(new Request("https://bot.muntru.me/api/test"), payload);
+  assert.equal(res200.status, 200);
+  assert.equal(res200.headers.get("ETag"), etag);
+
+  const res304 = jsonWithEtag(
+    new Request("https://bot.muntru.me/api/test", { headers: { "if-none-match": etag } }),
+    payload
+  );
+  assert.equal(res304.status, 304);
+});
+
+test("sendNewsletterBatch respects batchSize, dryRun, and retries 429/5xx without leaking emails", async () => {
+  const subs = [
+    { email: "a@muntru.me", status: "active" },
+    { email: "b@muntru.me", status: "unsubscribed" },
+    { email: "c@muntru.me", status: "active" },
+  ];
+
+  const dry = await sendNewsletterBatch(subs, { subject: "Test" }, { dryRun: true, batchSize: 10 });
+  assert.equal(dry.targeted, 2);
+  assert.equal(dry.sent, 0);
+
+  let calls = 0;
+  const res = await sendNewsletterBatch(
+    subs,
+    { subject: "Test" },
+    {
+      batchSize: 10,
+      maxRetries: 1,
+      sendFn: async () => {
+        calls += 1;
+        return calls === 1 ? { ok: false, status: 429 } : { ok: true, status: 200 };
+      },
+    }
+  );
+  assert.equal(res.sent, 2);
+  assert.equal(res.failed, 0);
+  assert.doesNotMatch(JSON.stringify(res), /muntru\.me/);
 });

@@ -313,3 +313,86 @@ export async function handleNewsletterInteraction(interaction, { db, now = () =>
 
   return ephemeral("Usa `/newsletter subscribe`, `/newsletter unsubscribe` o `/newsletter status`.");
 }
+
+/**
+ * Deterministic lightweight ETag (FNV-1a) for aggregate JSON reads.
+ */
+export function computeEtag(body) {
+  const str = typeof body === "string" ? body : JSON.stringify(body ?? {});
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i += 1) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return `"${(h >>> 0).toString(16).padStart(8, "0")}-${str.length}"`;
+}
+
+/**
+ * Returns 304 Not Modified when If-None-Match matches the payload ETag.
+ */
+export function jsonWithEtag(request, payload, { maxAge = 60, swr = 300 } = {}) {
+  const body = JSON.stringify(payload);
+  const etag = computeEtag(body);
+  const cacheControl = `public, s-maxage=${Math.max(0, Number(maxAge) || 0)}, stale-while-revalidate=${Math.max(0, Number(swr) || 0)}`;
+  const ifNoneMatch = request?.headers?.get?.("if-none-match") || "";
+  if (ifNoneMatch === etag) {
+    return new Response(null, {
+      status: 304,
+      headers: { ETag: etag, "Cache-Control": cacheControl },
+    });
+  }
+  return new Response(body, {
+    status: 200,
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      ETag: etag,
+      "Cache-Control": cacheControl,
+    },
+  });
+}
+
+/**
+ * Sends a newsletter message in bounded batches with 429/5xx retry.
+ * Never returns or logs raw email addresses.
+ */
+export async function sendNewsletterBatch(
+  subscribers = [],
+  message = {},
+  { sendFn, batchSize = 25, maxRetries = 2, dryRun = false } = {},
+) {
+  const active = (Array.isArray(subscribers) ? subscribers : [])
+    .filter((s) => s && s.status === "active" && isValidEmail(s.email))
+    .slice(0, Math.max(1, Number(batchSize) || 25));
+
+  if (dryRun) {
+    return { dryRun: true, targeted: active.length, sent: 0, failed: 0, lastError: null };
+  }
+  if (typeof sendFn !== "function") {
+    throw new Error("sendFn is required when dryRun is false");
+  }
+
+  let sent = 0;
+  let failed = 0;
+  let lastError = null;
+
+  for (const sub of active) {
+    let ok = false;
+    for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
+      const res = await sendFn(sub, message);
+      const status = Number(res?.status ?? (res?.ok ? 200 : 500));
+      if (res?.ok || (status >= 200 && status < 300)) {
+        ok = true;
+        break;
+      }
+      if (status !== 429 && status < 500) {
+        lastError = `http_${status}`;
+        break;
+      }
+      lastError = `http_${status}`;
+    }
+    if (ok) sent += 1;
+    else failed += 1;
+  }
+
+  return { dryRun: false, targeted: active.length, sent, failed, lastError };
+}
