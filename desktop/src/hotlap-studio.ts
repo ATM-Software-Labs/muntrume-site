@@ -52,17 +52,25 @@ export async function mountHotlapStudio(params: {
   mount.hidden = false;
   mount.innerHTML = `<div class="p-4 text-center font-mono text-xs text-r-muted">Buscando hotlap de referencia…</div>`;
 
+  const car = String(params.car || "").trim();
+  const track = String(params.track || "").trim();
+  const season = String(params.season || "27S1").trim();
+  const cacheKey = `${car}|${track}|${season}`.toLowerCase();
+  const ytSearchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(`${car} ${track} iRacing hotlap ${season}`.trim())}`;
+
   let ref: HotlapRefResult | null = null;
   let clip: ReplayClipInfo | null = null;
 
   if (inTauri()) {
     const { invoke } = await import("@tauri-apps/api/core");
     const [refRes, clipRes] = await Promise.allSettled([
-      invoke<HotlapRefResult>("find_reference_hotlap", {
-        car: params.car || "Ferrari 296 GT3",
-        track: params.track || "Fuji Speedway",
-        season: params.season || "2026",
-      }),
+      car && track
+        ? invoke<HotlapRefResult>("find_reference_hotlap", {
+            car,
+            track,
+            season,
+          })
+        : Promise.resolve(null),
       params.videosDir
         ? invoke<ReplayClipInfo | null>("find_latest_replay_clip", { dir: params.videosDir })
         : Promise.resolve(null),
@@ -70,6 +78,8 @@ export async function mountHotlapStudio(params: {
     if (refRes.status === "fulfilled") ref = refRes.value;
     if (clipRes.status === "fulfilled") clip = clipRes.value;
   }
+
+  mount.dataset.refKey = cacheKey;
 
   const refSec = parseLapSeconds(ref?.lapTime || null);
   const mySec = params.myBestLapSec || 0;
@@ -94,7 +104,10 @@ export async function mountHotlapStudio(params: {
   const ytHtml = ref
     ? `<iframe id="hotlapYtFrame" class="w-full h-56 rounded-xl border border-r-line bg-black" src="${escapeHtml(ref.embedUrl)}" title="${escapeHtml(ref.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
        <div class="mt-1 font-mono text-[10px] text-r-muted truncate">${escapeHtml(ref.channel)} · ${escapeHtml(ref.title)}</div>`
-    : `<div class="h-56 rounded-xl border border-r-line bg-black/50 flex items-center justify-center font-mono text-xs text-r-muted">No se encontró referencia en YouTube para ${escapeHtml(params.car)} en ${escapeHtml(params.track)}.</div>`;
+    : `<div class="h-56 rounded-xl border border-r-line bg-black/50 flex flex-col items-center justify-center gap-2 p-4 text-center font-mono text-xs text-r-muted">
+         <span>${track ? `Sin referencia para ${escapeHtml(track)}${car ? ` (${escapeHtml(car)})` : ""}.` : "Selecciona coche y circuito para buscar referencia."}</span>
+         ${car || track ? `<a href="${escapeHtml(ytSearchUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-lg border border-r-accent/40 text-r-accent hover:bg-r-accent/15">Buscar en YouTube</a>` : ""}
+       </div>`;
 
   mount.innerHTML = `
     <div class="space-y-3">

@@ -16,8 +16,11 @@ const FORD_MUSTANG_GT3_FALLBACK_LAYERS: Partial<Record<LocalKitLayerKey, string>
   shell_guide: `${SAME_ORIGIN_KIT_PREFIX}shell_guide.webp`,
 };
 
+const FORD_MUSTANG_ALIASES = ["ford_mustang_gt3", "mustanggt3", "mustang_gt3", "fordmustang"];
+
 export function isSameOriginKitFallbackUrl(url: string): boolean {
-  return Boolean(url) && url.startsWith(SAME_ORIGIN_KIT_PREFIX);
+  const clean = String(url || "").trim().split("?")[0];
+  return Boolean(clean) && clean.startsWith(SAME_ORIGIN_KIT_PREFIX);
 }
 
 /**
@@ -27,13 +30,26 @@ export function isSameOriginKitFallbackUrl(url: string): boolean {
 export function applyOfficialKitFallbacks(manifest: KitManifestMap): void {
   for (const entry of Object.values(manifest)) {
     if (!entry?.layers) continue;
+    for (const [k, v] of Object.entries(entry.layers) as Array<[LocalKitLayerKey, string | undefined]>) {
+      if (v === null || v === undefined || String(v).trim() === "") {
+        delete entry.layers[k];
+      }
+    }
     if (!entry.layers.brand_decals && entry.layers.car_mandatory) {
       entry.layers.brand_decals = entry.layers.car_mandatory;
     }
   }
 
+  let aliasLayers: Partial<Record<LocalKitLayerKey, string>> = {};
+  for (const alias of FORD_MUSTANG_ALIASES) {
+    if (manifest[alias]?.layers) {
+      aliasLayers = { ...aliasLayers, ...manifest[alias].layers };
+    }
+  }
+
   const mustang = manifest.fordmustanggt3 ?? { sourceSlug: "ford_mustang_gt3", layers: {} };
   mustang.layers = {
+    ...aliasLayers,
     ...(mustang.layers || {}),
   };
   for (const [key, fallbackUrl] of Object.entries(FORD_MUSTANG_GT3_FALLBACK_LAYERS) as Array<
