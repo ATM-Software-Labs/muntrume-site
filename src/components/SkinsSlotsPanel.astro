@@ -6,94 +6,134 @@
 ---
 
 <aside
-  class="mmt-slots-panel w-72 rounded-2xl border border-white/10 bg-slate-950/90 p-4 text-slate-100 shadow-xl"
+  class="mmt-slots-panel w-72 rounded-2xl border border-white/10 bg-slate-950/90 p-3.5 text-slate-100 shadow-xl"
   aria-label="Slots de plantilla UV"
   data-slots-panel
 >
-  <div class="flex items-center justify-between gap-2">
-    <h3 class="text-sm font-semibold tracking-tight">Slots de plantilla</h3>
-    <button
-      type="button"
-      data-toggle-all-locks
-      class="rounded-md border border-white/15 px-2 py-1 text-[11px] font-medium text-slate-300 hover:bg-white/10"
-    >
-      Desbloquear todo
-    </button>
+  <!-- Minimal top bar -->
+  <div class="flex items-center justify-between gap-1.5">
+    <h3 class="text-xs font-semibold tracking-tight text-white">Slots UV</h3>
+    <div class="flex items-center gap-1">
+      <button
+        type="button"
+        data-toggle-all-locks
+        title="Bloquear / Desbloquear todo"
+        class="rounded-md border border-white/15 px-2 py-1 text-[10px] font-medium text-slate-300 hover:bg-white/10"
+      >
+        Unlock
+      </button>
+      <button
+        type="button"
+        data-slot-mirror
+        title="Espejo L/R"
+        class="rounded-md border border-white/15 px-2 py-1 text-[10px] font-medium text-slate-300 hover:bg-white/10"
+      >
+        L/R
+      </button>
+      <button
+        type="button"
+        data-slot-export
+        title="Exportar TGA"
+        class="rounded-md bg-emerald-600 px-2 py-1 text-[10px] font-medium text-white hover:bg-emerald-500"
+      >
+        TGA
+      </button>
+    </div>
   </div>
 
-  <div class="mt-3 flex flex-col gap-2.5 text-xs">
-    <label class="flex flex-col gap-1">
-      <span class="text-slate-400">Coche</span>
-      <select data-slot-car class="rounded-lg border border-white/15 bg-slate-900 px-2.5 py-1.5 text-xs text-white">
-        <option value="ferrari296gt3">Ferrari 296 GT3</option>
-        <option value="fordmustanggt3">Ford Mustang GT3</option>
-        <option value="porsche992gt3r">Porsche 911 GT3 R</option>
-        <option value="mclaren720sgt3">McLaren 720S GT3</option>
-        <option value="default">Default (editable)</option>
-      </select>
-    </label>
+  <!-- Essential selectors -->
+  <div class="mt-2.5 grid grid-cols-2 gap-1.5 text-[11px]">
+    <select data-slot-car aria-label="Coche" class="rounded-lg border border-white/15 bg-slate-900 px-2 py-1.5 text-white">
+      <option value="ferrari296gt3">Ferrari 296</option>
+      <option value="fordmustanggt3">Mustang GT3</option>
+      <option value="porsche992gt3r">Porsche 992</option>
+      <option value="mclaren720sgt3">McLaren 720S</option>
+      <option value="default">Default</option>
+    </select>
+    <select data-slot-id aria-label="Zona UV" class="rounded-lg border border-white/15 bg-slate-900 px-2 py-1.5 text-white">
+      <option value="hood_main">Capó</option>
+      <option value="door_left">Puerta I</option>
+      <option value="door_right">Puerta D</option>
+      <option value="rear_wing_top">Alerón</option>
+      <option value="rear_wing_endplate_l">Endplate I</option>
+      <option value="rear_wing_endplate_r">Endplate D</option>
+      <option value="roof_name">Techo nom.</option>
+      <option value="roof_number">Techo #</option>
+      <option value="quarter_left">Aleta I</option>
+      <option value="quarter_right">Aleta D</option>
+    </select>
+  </div>
 
-    <label class="flex flex-col gap-1">
-      <span class="text-slate-400">Zona UV</span>
-      <select data-slot-id class="rounded-lg border border-white/15 bg-slate-900 px-2.5 py-1.5 text-xs text-white">
-        <option value="hood_main">Capó principal</option>
-        <option value="door_left">Puerta izquierda</option>
-        <option value="door_right">Puerta derecha</option>
-        <option value="rear_wing_top">Alerón superior</option>
-        <option value="rear_wing_endplate_l">Endplate izq.</option>
-        <option value="rear_wing_endplate_r">Endplate der.</option>
-        <option value="roof_name">Nombre techo</option>
-        <option value="roof_number">Dorsal techo</option>
-        <option value="quarter_left">Aleta trasera izq.</option>
-        <option value="quarter_right">Aleta trasera der.</option>
-      </select>
-    </label>
-
-    <div class="flex flex-col gap-1">
-      <span class="text-slate-400">Logo (PNG / SVG / WEBP)</span>
-      <input
-        type="file"
-        accept="image/png,image/svg+xml,image/webp"
-        data-slot-file
-        class="text-[11px] text-slate-300 file:mr-2 file:rounded-md file:border-0 file:bg-sky-600 file:px-2.5 file:py-1 file:text-[11px] file:font-medium file:text-white hover:file:bg-sky-500"
-      />
-    </div>
-
-    <div class="flex gap-2">
+  <!-- Quick logo / text -->
+  <div class="mt-2 flex flex-col gap-1.5 text-[11px]">
+    <input
+      type="file"
+      accept="image/png,image/svg+xml,image/webp"
+      data-slot-file
+      aria-label="Subir logo"
+      class="text-[10px] text-slate-300 file:mr-2 file:rounded file:border-0 file:bg-sky-600 file:px-2 file:py-1 file:text-[10px] file:font-medium file:text-white hover:file:bg-sky-500"
+    />
+    <div class="flex gap-1.5">
       <input
         type="text"
-        placeholder="Texto opcional..."
+        placeholder="Texto..."
         data-slot-text
-        class="flex-1 rounded-lg border border-white/15 bg-slate-900 px-2.5 py-1.5 text-xs text-white placeholder-slate-500"
+        class="flex-1 rounded-lg border border-white/15 bg-slate-900 px-2 py-1 text-white placeholder-slate-500"
       />
       <input
         type="color"
         value="#ffffff"
         data-slot-color
-        aria-label="Color del texto"
-        class="h-8 w-9 cursor-pointer rounded-md border border-white/15 bg-slate-900 p-0.5"
+        aria-label="Color"
+        class="h-7 w-7 cursor-pointer rounded border border-white/15 bg-slate-900 p-0.5"
       />
-    </div>
-
-    <div class="mt-1 flex gap-2">
       <button
         type="button"
         data-slot-apply
-        class="flex-1 rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-sky-500"
+        class="rounded-lg bg-sky-600 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-sky-500"
       >
         Aplicar
       </button>
+    </div>
+  </div>
+
+  <!-- Collapsible: Transform (closed by default) -->
+  <details class="mt-2.5 rounded-lg border border-white/10 bg-slate-900/50 px-2.5 py-1.5 text-[11px]">
+    <summary class="cursor-pointer font-medium text-slate-300">Transform</summary>
+    <div class="mt-2 grid grid-cols-2 gap-1.5">
+      <input type="number" data-tx placeholder="X" class="rounded border border-white/10 bg-slate-950 px-2 py-1 text-white" />
+      <input type="number" data-ty placeholder="Y" class="rounded border border-white/10 bg-slate-950 px-2 py-1 text-white" />
+      <input type="number" data-tscale value="100" placeholder="Escala %" class="rounded border border-white/10 bg-slate-950 px-2 py-1 text-white" />
+      <input type="number" data-trot value="0" placeholder="Rot °" class="rounded border border-white/10 bg-slate-950 px-2 py-1 text-white" />
+    </div>
+  </details>
+
+  <!-- Collapsible: Base y limpieza (closed by default) -->
+  <details class="mt-1.5 rounded-lg border border-white/10 bg-slate-900/50 px-2.5 py-1.5 text-[11px]">
+    <summary class="cursor-pointer font-medium text-slate-300">Base y limpieza</summary>
+    <div class="mt-2 flex flex-col gap-1.5">
+      <select data-livery-preset aria-label="Preset de livery" class="rounded border border-white/10 bg-slate-950 px-2 py-1 text-white">
+        <option value="clean">Clean (sin chevrones)</option>
+        <option value="endurance-band">Endurance Band</option>
+        <option value="offset-accent">Offset Accent</option>
+      </select>
+      <label class="flex items-center gap-2 text-slate-300">
+        <input type="checkbox" data-toggle-guides class="rounded border-white/20 bg-slate-950 text-sky-500" />
+        <span>Ver guías UV</span>
+      </label>
       <button
         type="button"
-        data-slot-mirror
-        class="rounded-lg border border-white/15 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-white/10"
+        data-slot-autofit
+        class="rounded border border-amber-500/40 bg-amber-500/10 px-2 py-1 text-[10px] font-medium text-amber-200 hover:bg-amber-500/20"
       >
-        Espejo L/R
+        Auto-ajustar (evitar IMSA/marca)
       </button>
     </div>
+  </details>
 
-    <p data-slot-status class="min-h-[1rem] text-[11px] text-slate-400"></p>
-  </div>
+  <!-- Compact 1-row-per-layer list -->
+  <div data-layer-list class="mt-2.5 flex flex-col gap-1 text-[11px]" aria-label="Pila de capas"></div>
+  <p data-slot-status class="mt-1.5 min-h-[1rem] text-[10px] text-slate-400"></p>
 </aside>
 
 <script>
@@ -114,67 +154,83 @@
     const lockBtn = panel.querySelector<HTMLButtonElement>("[data-toggle-all-locks]");
     const applyBtn = panel.querySelector<HTMLButtonElement>("[data-slot-apply]");
     const mirrorBtn = panel.querySelector<HTMLButtonElement>("[data-slot-mirror]");
+    const exportBtn = panel.querySelector<HTMLButtonElement>("[data-slot-export]");
+    const autofitBtn = panel.querySelector<HTMLButtonElement>("[data-slot-autofit]");
+    const presetEl = panel.querySelector<HTMLSelectElement>("[data-livery-preset]");
+    const guidesEl = panel.querySelector<HTMLInputElement>("[data-toggle-guides]");
+    const txEl = panel.querySelector<HTMLInputElement>("[data-tx]");
+    const tyEl = panel.querySelector<HTMLInputElement>("[data-ty]");
+    const tscaleEl = panel.querySelector<HTMLInputElement>("[data-tscale]");
+    const trotEl = panel.querySelector<HTMLInputElement>("[data-trot]");
 
     const emit = (detail: Record<string, unknown>) => {
       panel.dispatchEvent(new CustomEvent("mmt-slot-change", { bubbles: true, detail }));
     };
-
     const setStatus = (msg: string) => {
       if (statusEl) statusEl.textContent = msg;
     };
 
     lockBtn?.addEventListener("click", () => {
       allLocked = !allLocked;
-      lockBtn.textContent = allLocked ? "Desbloquear todo" : "Bloquear todo";
+      lockBtn.textContent = allLocked ? "Unlock" : "Lock";
       emit({ action: "set-locks", locked: allLocked });
       setStatus(allLocked ? "Capas bloqueadas." : "Capas desbloqueadas.");
+    });
+
+    exportBtn?.addEventListener("click", () => {
+      emit({ action: "export-tga" });
+      setStatus("Exportación TGA solicitada.");
+    });
+
+    presetEl?.addEventListener("change", () => {
+      emit({ action: "livery-preset", preset: presetEl.value, carSlug: carEl?.value || "default" });
+    });
+
+    guidesEl?.addEventListener("change", () => {
+      emit({ action: "guides", visible: guidesEl.checked });
+    });
+
+    autofitBtn?.addEventListener("click", () => {
+      emit({ action: "autofit-keepout", carSlug: carEl?.value || "default", slotId: slotEl?.value || "hood_main" });
+      setStatus("Auto-ajuste solicitado.");
     });
 
     const buildAsset = () => {
       const txt = (textEl?.value || "").trim();
       const file = fileEl?.files?.[0];
-      if (file) {
-        return { type: "image", src: URL.createObjectURL(file), width: 1024, height: 512 };
-      }
-      if (txt) {
-        return { type: "text", text: txt, width: 600, height: 140 };
-      }
+      if (file) return { type: "image", src: URL.createObjectURL(file), width: 1024, height: 512 };
+      if (txt) return { type: "text", text: txt, width: 600, height: 140 };
       return null;
     };
+
+    const readOpts = () => ({
+      color: colorEl?.value || "#ffffff",
+      offsetX: Number(txEl?.value || 0),
+      offsetY: Number(tyEl?.value || 0),
+      scalePct: Number(tscaleEl?.value || 100),
+      fineRotationDeg: Number(trotEl?.value || 0),
+    });
 
     applyBtn?.addEventListener("click", () => {
       const carSlug = carEl?.value || "default";
       const slotId = slotEl?.value || "hood_main";
       const asset = buildAsset();
-      if (!asset) {
-        setStatus("Sube un logo o escribe un texto.");
-        return;
-      }
+      if (!asset) return setStatus("Sube un logo o escribe un texto.");
       const profile = getCarSlotProfile(carSlug) as Record<string, any>;
-      const layer = placeAssetInSlot(profile[slotId], asset, {
-        color: colorEl?.value || "#ffffff",
-      });
+      const layer = placeAssetInSlot(profile[slotId], asset, readOpts());
       emit({ action: "apply", layer });
-      setStatus(`Aplicado en ${slotId} (zIndex ${layer.zIndex}).`);
+      setStatus(`Aplicado en ${slotId} (z${layer.zIndex}).`);
     });
 
     mirrorBtn?.addEventListener("click", () => {
       const carSlug = carEl?.value || "default";
       const slotId = slotEl?.value || "door_left";
       const asset = buildAsset();
-      if (!asset) {
-        setStatus("Sube un logo o escribe un texto primero.");
-        return;
-      }
-      const mirrored = mirrorSlotToOpposite(slotId, asset, carSlug, {
-        color: colorEl?.value || "#ffffff",
-      });
-      if (!mirrored) {
-        setStatus("Esta zona no tiene lado opuesto.");
-        return;
-      }
+      if (!asset) return setStatus("Sube un logo o texto primero.");
+      const mirrored = mirrorSlotToOpposite(slotId, asset, carSlug, readOpts());
+      if (!mirrored) return setStatus("Sin lado opuesto.");
       emit({ action: "mirror", layer: mirrored });
-      setStatus(`Espejo aplicado en ${mirrored.meta.slotId}.`);
+      setStatus(`Espejo en ${mirrored.meta.slotId}.`);
     });
   });
 </script>

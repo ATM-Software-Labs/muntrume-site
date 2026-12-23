@@ -2,11 +2,15 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   COMPOSITION_Z_BANDS,
+  MONOCHROME_PRESETS,
   addErasePatchMask,
   addLayer,
   addMaskLayer,
   addPackageLayer,
   addQuickOverlayLayer,
+  cloneToCleanVariant,
+  computeBeforeAfterState,
+  createRecentLogoTray,
   deserializeLayerStack,
   migrateLegacySkin,
   removeLayer,
@@ -85,4 +89,22 @@ test("quick overlays sit above legacy TGA and erase/patch mask restores cleanly"
   const restored = restoreBaseMasks(stack, "roof_name");
   assert.equal(restored.some((l) => l.id === "m_roof"), false);
   assert.equal(restored.some((l) => l.id === "old_tga"), true);
+});
+
+test("monochrome presets, recent logo tray, before/after toggle, and clean variant clone", () => {
+  assert.equal(MONOCHROME_PRESETS.white, "#FFFFFF");
+  const tray = createRecentLogoTray(2);
+  tray.add({ id: "a" });
+  tray.add({ id: "b" });
+  tray.add({ id: "c" });
+  assert.deepEqual(tray.list().map((i) => i.id), ["c", "b"]);
+
+  let stack = migrateLegacySkin({ id: "base" });
+  stack = addQuickOverlayLayer(stack, { id: "ov1", preset: "mmt" }).layers;
+  assert.equal(computeBeforeAfterState(stack, { showBefore: true }).layers.length, 1);
+  assert.equal(computeBeforeAfterState(stack, { showBefore: false }).layers.length, 2);
+
+  const cloned = cloneToCleanVariant(stack, "clean_v2");
+  assert.equal(cloned.id, "clean_v2");
+  assert.equal(cloned.layers.length, 2);
 });

@@ -195,3 +195,170 @@ export function validatePreExport(layers = [], { canvasWidth = 2048, canvasHeigh
     layers: sanitized,
   };
 }
+
+export const LIVERY_PRESETS = Object.freeze({
+  clean: Object.freeze({ id: "clean", label: "Clean (sin chevrones)", hoodChevrons: false, sideBand: false, offsetAccent: false }),
+  "endurance-band": Object.freeze({ id: "endurance-band", label: "Endurance Band", hoodChevrons: false, sideBand: true, offsetAccent: false }),
+  "offset-accent": Object.freeze({ id: "offset-accent", label: "Offset Accent", hoodChevrons: false, sideBand: false, offsetAccent: true }),
+});
+
+export function getLiveryPreset(carSlug, presetId = "clean") {
+  const preset = LIVERY_PRESETS[presetId] || LIVERY_PRESETS.clean;
+  return {
+    ...preset,
+    carSlug: String(carSlug || "default").toLowerCase().replace(/[^a-z0-9]/g, "") || "default",
+  };
+}
+
+/**
+ * Returns a fast review summary: guides hidden by default + occupied vs empty slot IDs.
+ */
+export function buildReviewSheet(layers = [], slots = DEFAULT_SLOTS, { guidesVisible = false } = {}) {
+  const allSlotIds = Object.keys(slots || DEFAULT_SLOTS);
+  const occupied = new Set(
+    (Array.isArray(layers) ? layers : [])
+      .filter((l) => l && l.visible !== false && l.meta?.slotId)
+      .map((l) => String(l.meta.slotId))
+  );
+  return {
+    guidesVisible: Boolean(guidesVisible),
+    occupiedSlots: allSlotIds.filter((id) => occupied.has(id)),
+    emptySlots: allSlotIds.filter((id) => !occupied.has(id)),
+    totalSlots: allSlotIds.length,
+  };
+}
+
+export const LIVERY_BASES = Object.freeze({
+  "factory-works": Object.freeze({ id: "factory-works", label: "Factory Works", hoodChevrons: false, contrast: "high" }),
+  "asymmetric-aero": Object.freeze({ id: "asymmetric-aero", label: "Asymmetric Aero", hoodChevrons: false, contrast: "high" }),
+  "endurance-split": Object.freeze({ id: "endurance-split", label: "Endurance Split", hoodChevrons: false, contrast: "medium" }),
+  "stealth-carbon": Object.freeze({ id: "stealth-carbon", label: "Stealth Carbon", hoodChevrons: false, contrast: "high" }),
+});
+
+export function getLiveryBase(carSlug, baseId = "factory-works") {
+  const key = String(carSlug || "default").toLowerCase().replace(/[^a-z0-9]/g, "") || "default";
+  const base = LIVERY_BASES[baseId] || LIVERY_BASES["factory-works"];
+  return { ...base, carSlug: key };
+}
+
+/**
+ * Non-blocking pre-export quality audit for .tga / .png skins.
+ */
+export function buildExportAudit(
+  layers = [],
+  slots = DEFAULT_SLOTS,
+  { guidesVisible = false, criticalSlots = ["hood_main", "door_left", "door_right"] } = {},
+) {
+  const list = Array.isArray(layers) ? layers : [];
+  const warnings = [];
+  if (guidesVisible) warnings.push("guides_visible");
+  for (const l of list) {
+    if (!l) continue;
+    if (l.opacity === 0 && l.locked) warnings.push(`invisible_locked:${l.id}`);
+    if (l.meta?.mirrorX === true && (l.meta?.slotId === "door_left" || l.meta?.slotId === "door_right")) {
+      warnings.push(`mirrored_side:${l.meta.slotId}`);
+    }
+  }
+  const review = buildReviewSheet(list, slots, { guidesVisible });
+  for (const crit of criticalSlots) {
+    if (!review.occupiedSlots.includes(crit)) {
+      warnings.push(`empty_critical:${crit}`);
+    }
+  }
+  return {
+    ok: warnings.length === 0,
+    canForceExport: true,
+    warnings,
+    review,
+  };
+}
+
+export const DEFAULT_KEEP_OUT_ZONES = Object.freeze([
+  Object.freeze({ id: "imsa_number_left", label: "IMSA Number L", x: 0.14, y: 0.42, w: 0.08, h: 0.08, active: true }),
+  Object.freeze({ id: "imsa_number_right", label: "IMSA Number R", x: 0.78, y: 0.42, w: 0.08, h: 0.08, active: true }),
+  Object.freeze({ id: "oem_hood_badge", label: "OEM Hood Badge", x: 0.46, y: 0.14, w: 0.08, h: 0.06, active: true }),
+]);
+
+export function getKeepOutZones(carSlug) {
+  const key = String(carSlug || "default").toLowerCase().replace(/[^a-z0-9]/g, "") || "default";
+  return DEFAULT_KEEP_OUT_ZONES.map((z) => ({ ...z, carSlug: key }));
+}
+
+function rectsOverlap(a, b, margin = 0) {
+  return (
+    a.x - margin < b.x + b.w &&
+    a.x + a.w + margin > b.x &&
+    a.y - margin < b.y + b.h &&
+    a.y + a.h + margin > b.y
+  );
+}
+
+/**
+ * Detects AABB collision against active keepOutZones and adjusts scale/position safely
+ * without ever throwing. Coordinates for zones are normalized 0..1.
+ */
+export function autoFitOutsideKeepOut(
+  layer,
+  slot,
+  keepOutZones = DEFAULT_KEEP_OUT_ZONES,
+  { canvasWidth = 2048, canvasHeight = 2048, margin = 0.015, minScale = 0.25 } = {},
+) {
+  try {
+    if (!layer || !slot) {
+      return { layer, adjusted: false, reason: "missing_input" };
+    }
+    const zones = (Array.isArray(keepOutZones) ? keepOutZones : []).filter((z) => z && z.active !== false);
+    if (zones.length === 0) {
+      return { layer, adjusted: false, reason: "no_active_zones" };
+    }
+
+    const t = layer.transform || { x: (slot.x + slot.w / 2) * canvasWidth, y: (slot.y + slot.h / 2) * canvasHeight, w: slot.w * canvasWidth, h: slot.h * canvasHeight, scale: 1 };
+    const toNormRect = (scale, cx, cy) => {
+      const rw = ((Number(t.w) || slot.w * canvasWidth) * scale) / canvasWidth;
+      const rh = ((Number(t.h) || slot.h * canvasHeight) * scale) / canvasHeight;
+      return { x: cx / canvasWidth - rw / 2, y: cy / canvasHeight - rh / 2, w: rw, h: rh };
+    };
+
+    let scale = Math.max(minScale, Number(t.scale) || 1);
+    let cx = Number(t.x) || (slot.x + slot.w / 2) * canvasWidth;
+    let cy = Number(t.y) || (slot.y + slot.h / 2) * canvasHeight;
+
+    const hitsAny = (rect) => zones.some((z) => rectsOverlap(rect, z, margin));
+    if (!hitsAny(toNormRect(scale, cx, cy))) {
+      return { layer, adjusted: false, reason: "no_collision" };
+    }
+
+    // 1) Try shrinking slightly down to minScale
+    while (scale > minScale) {
+      scale = Math.max(minScale, Number((scale * 0.9).toFixed(4)));
+      if (!hitsAny(toNormRect(scale, cx, cy))) {
+        return {
+          layer: { ...layer, transform: { ...t, scale, x: Math.round(cx), y: Math.round(cy) } },
+          adjusted: true,
+          reason: "scaled_to_fit",
+        };
+      }
+    }
+
+    // 2) Try nudging downward inside the slot away from the keep-out zone
+    const maxShift = slot.h * canvasHeight * 0.35;
+    for (const dy of [maxShift * 0.5, maxShift, -maxShift * 0.5, -maxShift]) {
+      const tryCy = cy + dy;
+      if (!hitsAny(toNormRect(scale, cx, tryCy))) {
+        return {
+          layer: { ...layer, transform: { ...t, scale, x: Math.round(cx), y: Math.round(tryCy) } },
+          adjusted: true,
+          reason: "shifted_to_fit",
+        };
+      }
+    }
+
+    return {
+      layer: { ...layer, transform: { ...t, scale, x: Math.round(cx), y: Math.round(cy) } },
+      adjusted: true,
+      reason: "clamped_min_scale",
+    };
+  } catch {
+    return { layer, adjusted: false, reason: "error_fallback" };
+  }
+}

@@ -2,8 +2,17 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { COMPOSITION_Z_BANDS } from "./layer-stack.mjs";
 import {
+  DEFAULT_KEEP_OUT_ZONES,
+  LIVERY_BASES,
+  LIVERY_PRESETS,
   SLOT_IDS,
+  autoFitOutsideKeepOut,
+  buildExportAudit,
+  buildReviewSheet,
   getCarSlotProfile,
+  getKeepOutZones,
+  getLiveryBase,
+  getLiveryPreset,
   mirrorSlotToOpposite,
   placeAssetInSlot,
   sanitizeLayer,
@@ -65,4 +74,53 @@ test("sanitizeLayer, lock toggles, snapAngle, and validatePreExport harden skin 
   assert.equal(report.ok, true);
   assert.equal(report.layers[0].kind, "legacy-base");
   assert.equal(report.layers[0].zIndex, 0);
+});
+
+test("liveryPresets avoid forced hood chevrons and buildReviewSheet defaults guidesVisible=false", () => {
+  assert.deepEqual(Object.keys(LIVERY_PRESETS), ["clean", "endurance-band", "offset-accent"]);
+  const preset = getLiveryPreset("ferrari296gt3", "clean");
+  assert.equal(preset.hoodChevrons, false);
+  assert.equal(preset.carSlug, "ferrari296gt3");
+
+  const review = buildReviewSheet([{ visible: true, meta: { slotId: "hood_main" } }]);
+  assert.equal(review.guidesVisible, false);
+  assert.deepEqual(review.occupiedSlots, ["hood_main"]);
+  assert.equal(review.emptySlots.length, SLOT_IDS.length - 1);
+});
+
+test("LIVERY_BASES and buildExportAudit validate bases and non-blocking export warnings", () => {
+  assert.equal(Object.keys(LIVERY_BASES).length, 4);
+  assert.equal(getLiveryBase("porsche992gt3r", "stealth-carbon").hoodChevrons, false);
+
+  const audit = buildExportAudit(
+    [{ id: "l1", opacity: 0, locked: true, visible: true, meta: { slotId: "door_left", mirrorX: true } }],
+    undefined,
+    { guidesVisible: true }
+  );
+  assert.equal(audit.ok, false);
+  assert.equal(audit.canForceExport, true);
+  assert.ok(audit.warnings.includes("guides_visible"));
+  assert.ok(audit.warnings.includes("invisible_locked:l1"));
+  assert.ok(audit.warnings.includes("mirrored_side:door_left"));
+  assert.ok(audit.warnings.includes("empty_critical:hood_main"));
+});
+
+test("autoFitOutsideKeepOut handles no-collision and adjusts overlapping layers", () => {
+  const zones = getKeepOutZones("ferrari296gt3");
+  assert.equal(zones.length, DEFAULT_KEEP_OUT_ZONES.length);
+
+  const slot = getCarSlotProfile("ferrari296gt3").hood_main;
+  const clearLayer = {
+    id: "clear",
+    transform: { x: 1024, y: 1200, w: 120, h: 80, scale: 1 },
+  };
+  assert.equal(autoFitOutsideKeepOut(clearLayer, slot, zones).adjusted, false);
+
+  const overlapping = {
+    id: "overlap",
+    transform: { x: 1024, y: 350, w: 400, h: 200, scale: 1 },
+  };
+  const fitted = autoFitOutsideKeepOut(overlapping, slot, zones);
+  assert.equal(fitted.adjusted, true);
+  assert.ok(["scaled_to_fit", "shifted_to_fit", "clamped_min_scale"].includes(fitted.reason));
 });

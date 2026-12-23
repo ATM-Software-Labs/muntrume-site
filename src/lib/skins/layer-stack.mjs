@@ -181,6 +181,55 @@ export function restoreBaseMasks(layers = [], slotId = null) {
   );
 }
 
+export const MONOCHROME_PRESETS = Object.freeze({
+  white: "#FFFFFF",
+  "matte-black": "#14161A",
+  "team-accent": "#E1251B",
+});
+
+/**
+ * Bounded recent-logo tray for reusing sponsors across hood/doors/wing.
+ */
+export function createRecentLogoTray(maxItems = 12) {
+  const cap = Math.max(1, Number(maxItems) || 12);
+  let items = [];
+  return {
+    add(entry) {
+      if (!entry || !entry.id) return items;
+      items = [entry, ...items.filter((i) => i.id !== entry.id)].slice(0, cap);
+      return items;
+    },
+    list() {
+      return [...items];
+    },
+    clear() {
+      items = [];
+    },
+  };
+}
+
+/**
+ * Before/After view filter comparing untouched legacy-base vs masks + overlays.
+ */
+export function computeBeforeAfterState(layers = [], { showBefore = false } = {}) {
+  const list = Array.isArray(layers) ? layers : [];
+  return {
+    mode: showBefore ? "before" : "after",
+    layers: showBefore ? list.filter((l) => l.kind === "legacy-base") : resolveCompositionOrder(list),
+  };
+}
+
+/**
+ * Clones a layer stack into a fresh variant id before destructive cleanup.
+ */
+export function cloneToCleanVariant(layers = [], newVariantId = `variant_${Date.now()}`) {
+  const copy = JSON.parse(JSON.stringify(Array.isArray(layers) ? layers : []));
+  return {
+    id: String(newVariantId),
+    layers: normalizeOrders(copy),
+  };
+}
+
 export function reorderLayer(layers = [], layerId, newOrder) {
   const list = normalizeOrders(layers);
   const idx = list.findIndex((l) => l.id === String(layerId));
