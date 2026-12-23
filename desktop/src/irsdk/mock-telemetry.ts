@@ -38,7 +38,7 @@ DriverInfo:
     CarClassColor: 0xe11d48
     CarClassEstLapTime: 108.2
     IRating: 6240
-    LicString: "P 4.99"
+    LicString: "A 4.99"
     CarIsPaceCar: 0
     IsSpectator: 0
   - CarIdx: 2
@@ -130,7 +130,7 @@ DriverInfo:
     CarClassColor: 0x38bdf8
     CarClassEstLapTime: 119.3
     IRating: 6100
-    LicString: "P 4.95"
+    LicString: "A 4.95"
     CarIsPaceCar: 0
     IsSpectator: 0
   - CarIdx: 9
@@ -202,7 +202,7 @@ DriverInfo:
     CarClassColor: 0xe11d48
     CarClassEstLapTime: 108.6
     IRating: 5480
-    LicString: "P 4.91"
+    LicString: "A 4.91"
     CarIsPaceCar: 0
     IsSpectator: 0
   - CarIdx: 15
@@ -306,7 +306,7 @@ DriverInfo:
     CarClassColor: 0xe11d48
     CarClassEstLapTime: 108.0
     IRating: 9450
-    LicString: "P 4.99"
+    LicString: "A 4.99"
     CarIsPaceCar: 0
     IsSpectator: 0
   - CarIdx: 23
@@ -319,7 +319,7 @@ DriverInfo:
     CarClassColor: 0xe11d48
     CarClassEstLapTime: 108.1
     IRating: 10120
-    LicString: "P 4.99"
+    LicString: "A 4.99"
     CarIsPaceCar: 0
     IsSpectator: 0
   - CarIdx: 24
@@ -332,7 +332,7 @@ DriverInfo:
     CarClassColor: 0xe11d48
     CarClassEstLapTime: 108.3
     IRating: 9880
-    LicString: "P 4.99"
+    LicString: "A 4.99"
     CarIsPaceCar: 0
     IsSpectator: 0
   - CarIdx: 25
@@ -397,7 +397,7 @@ DriverInfo:
     CarClassColor: 0x38bdf8
     CarClassEstLapTime: 119.6
     IRating: 8250
-    LicString: "P 4.89"
+    LicString: "A 4.89"
     CarIsPaceCar: 0
     IsSpectator: 0
   - CarIdx: 30
@@ -423,7 +423,7 @@ DriverInfo:
     CarClassColor: 0x38bdf8
     CarClassEstLapTime: 119.8
     IRating: 8910
-    LicString: "P 4.94"
+    LicString: "A 4.94"
     CarIsPaceCar: 0
     IsSpectator: 0
   - CarIdx: 32
