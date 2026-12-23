@@ -1,0 +1,11 @@
+{
+  "version": "3.0-strict-hd",
+  "updated_at": "2026-12-23T10:04:13.180386+00:00",
+  "criteria": {
+    "min_hd_verts": 25000,
+    "min_hd_meshes": 10,
+    "requires_texcoord_0": true,
+    "forbids_primitive_replacement": true
+  },
+  "models": {}
+}

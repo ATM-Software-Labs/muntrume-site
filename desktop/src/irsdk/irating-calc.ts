@@ -92,6 +92,121 @@ export function computeClassSof(iRatings: number[]): number {
   return Math.round(BR1 * Math.log(valid.length / expSum));
 }
 
+export interface DynamicIRatingInputEntry {
+  carIdx: number;
+  classKey: string;
+  position: number;
+  iRating: number;
+  isDnf?: boolean;
+  onPitRoad?: boolean;
+}
+
+export interface DynamicIRatingResultEntry {
+  carIdx: number;
+  classKey: string;
+  sof: number;
+  currentIr: number;
+  delta: number | null;
+  projectedIr: number;
+  projectedPos: number;
+  isDnf: boolean;
+  onPitRoad: boolean;
+}
+
+export interface DynamicIRatingOptions {
+  /** Session type label (e.g. "Race", "Practice", "Qualify", "Offline Test"). */
+  sessionType?: string;
+}
+
+const NON_RATED_SESSION_RE = /practice|test|offline|warmup|warm-up/i;
+
+export function isRatedSessionType(sessionType?: string): boolean {
+  if (!sessionType) return true;
+  return !NON_RATED_SESSION_RE.test(sessionType);
+}
+
+/**
+ * Pure, testable dynamic iRating calculator grouped by class/SOF.
+ * - Handles missing/invalid iRating safely (delta: null).
+ * - Returns delta: null for Practice / Test / Offline / Warmup sessions.
+ * - Handles ties in finishing position by assigning actualWin = 0.5.
+ * - Preserves DNF/PIT flags without breaking SOF or Elo math.
+ */
+export function computeDynamicIRatingTable(
+  entries: DynamicIRatingInputEntry[],
+  options: DynamicIRatingOptions = {},
+): Map<number, DynamicIRatingResultEntry> {
+  const result = new Map<number, DynamicIRatingResultEntry>();
+  if (!Array.isArray(entries) || entries.length === 0) return result;
+
+  const isRated = isRatedSessionType(options.sessionType);
+  const byClass = new Map<string, DynamicIRatingInputEntry[]>();
+
+  for (const e of entries) {
+    const classKey = (e.classKey || "ALL").trim().toUpperCase() || "ALL";
+    const list = byClass.get(classKey);
+    if (list) list.push(e);
+    else byClass.set(classKey, [e]);
+  }
+
+  for (const [classKey, classEntries] of byClass.entries()) {
+    const sorted = [...classEntries].sort((a, b) => {
+      const pa = Number.isFinite(a.position) && a.position > 0 ? a.position : Number.MAX_SAFE_INTEGER;
+      const pb = Number.isFinite(b.position) && b.position > 0 ? b.position : Number.MAX_SAFE_INTEGER;
+      if (pa !== pb) return pa - pb;
+      if (Boolean(a.isDnf) !== Boolean(b.isDnf)) return a.isDnf ? 1 : -1;
+      return a.carIdx - b.carIdx;
+    });
+
+    const ratedPeers = sorted.filter((p) => Number.isFinite(p.iRating) && p.iRating > 0);
+    const sof = ratedPeers.length >= 2 ? computeClassSof(ratedPeers.map((p) => p.iRating)) : 0;
+    const n = ratedPeers.length;
+    const kFactor = n >= 2 ? 200 / n : 0;
+
+    const deltaByCarIdx = new Map<number, number>();
+    if (isRated && n >= 2 && sof > 0) {
+      for (let i = 0; i < n; i++) {
+        const me = ratedPeers[i];
+        const myIr = me.iRating;
+        let deltaSum = 0;
+        for (let j = 0; j < n; j++) {
+          if (i === j) continue;
+          const opp = ratedPeers[j];
+          const expectedWin = 1 / (1 + Math.exp((opp.iRating - myIr) / BR1));
+          const samePos =
+            Number.isFinite(me.position) &&
+            me.position > 0 &&
+            me.position === opp.position &&
+            Boolean(me.isDnf) === Boolean(opp.isDnf);
+          const actualWin = samePos ? 0.5 : i < j ? 1 : 0;
+          deltaSum += (actualWin - expectedWin) * kFactor;
+        }
+        deltaByCarIdx.set(me.carIdx, Math.round(deltaSum));
+      }
+    }
+
+    for (let idx = 0; idx < sorted.length; idx++) {
+      const e = sorted[idx];
+      const currentIr = Number.isFinite(e.iRating) && e.iRating > 0 ? Math.round(e.iRating) : 0;
+      const delta = deltaByCarIdx.has(e.carIdx) ? (deltaByCarIdx.get(e.carIdx) as number) : null;
+      const projectedPos = Number.isFinite(e.position) && e.position > 0 ? e.position : idx + 1;
+      result.set(e.carIdx, {
+        carIdx: e.carIdx,
+        classKey,
+        sof,
+        currentIr,
+        delta,
+        projectedIr: delta !== null ? Math.max(0, currentIr + delta) : currentIr,
+        projectedPos,
+        isDnf: Boolean(e.isDnf),
+        onPitRoad: Boolean(e.onPitRoad),
+      });
+    }
+  }
+
+  return result;
+}
+
 /**
  * Estimates live projected iRating gain/loss for every driver in the leaderboard,
  * grouped by CarClassID (or carClassShortName) using iRacing's pairwise Elo model.
@@ -99,6 +214,7 @@ export function computeClassSof(iRatings: number[]): number {
 export function estimateAllDriversIRatingDeltas(state: IrsdkComputedState | null): Map<number, number> {
   const result = new Map<number, number>();
   if (!state || !state.leaderboard || state.leaderboard.length < 2) return result;
+  if (!isRatedSessionType(state.session?.sessionType)) return result;
 
   const driverByIdx = new Map<number, number>();
   for (const d of Object.values(state.session.driverInfo?.drivers ?? {})) {
@@ -107,36 +223,18 @@ export function estimateAllDriversIRatingDeltas(state: IrsdkComputedState | null
     }
   }
 
-  const byClass = new Map<string, Array<{ carIdx: number; ir: number; clsPos: number }>>();
-  for (const entry of state.leaderboard) {
-    const ir = driverByIdx.get(entry.carIdx) ?? 0;
-    if (ir <= 0) continue;
-    const cls = (entry.carClassShortName || "default").toUpperCase();
-    let list = byClass.get(cls);
-    if (!list) {
-      list = [];
-      byClass.set(cls, list);
-    }
-    list.push({ carIdx: entry.carIdx, ir, clsPos: entry.classPosition || entry.position });
-  }
+  const inputs: DynamicIRatingInputEntry[] = state.leaderboard.map((entry) => ({
+    carIdx: entry.carIdx,
+    classKey: (entry.carClassShortName || "default").toUpperCase(),
+    position: entry.classPosition || entry.position,
+    iRating: driverByIdx.get(entry.carIdx) ?? 0,
+    isDnf: state.frame?.carIdxTrackSurface?.[entry.carIdx] === -1,
+    onPitRoad: entry.pitStatus === "PIT" || entry.pitStatus === "TOW",
+  }));
 
-  for (const peers of byClass.values()) {
-    peers.sort((a, b) => a.clsPos - b.clsPos);
-    const n = peers.length;
-    if (n < 2) continue;
-    const kFactor = 200 / n;
-    for (let i = 0; i < n; i++) {
-      const myIr = peers[i].ir;
-      let deltaSum = 0;
-      for (let j = 0; j < n; j++) {
-        if (i === j) continue;
-        const expectedWin = 1 / (1 + Math.exp((peers[j].ir - myIr) / BR1));
-        const actualWin = i < j ? 1 : 0;
-        deltaSum += (actualWin - expectedWin) * kFactor;
-      }
-      result.set(peers[i].carIdx, Math.round(deltaSum));
-    }
+  const table = computeDynamicIRatingTable(inputs, { sessionType: state.session?.sessionType });
+  for (const [carIdx, row] of table.entries()) {
+    if (row.delta !== null) result.set(carIdx, row.delta);
   }
-
   return result;
 }

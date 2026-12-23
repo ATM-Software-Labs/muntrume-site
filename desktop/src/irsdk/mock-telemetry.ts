@@ -38,7 +38,7 @@ DriverInfo:
     CarClassColor: 0xe11d48
     CarClassEstLapTime: 108.2
     IRating: 6240
-    LicString: "A 4.99"
+    LicString: "P 4.99"
     CarIsPaceCar: 0
     IsSpectator: 0
   - CarIdx: 2
@@ -78,7 +78,7 @@ DriverInfo:
     CarClassColor: 0xe11d48
     CarClassEstLapTime: 108.8
     IRating: 5120
-    LicString: "A 4.50"
+    LicString: "B 3.45"
     CarIsPaceCar: 0
     IsSpectator: 0
   - CarIdx: 5
@@ -91,12 +91,12 @@ DriverInfo:
     CarClassColor: 0x10b981
     CarClassEstLapTime: 113.2
     IRating: 4100
-    LicString: "A 4.10"
+    LicString: "B 3.60"
     CarIsPaceCar: 0
     IsSpectator: 0
   - CarIdx: 6
-    UserName: "Paul Di Resta"
-    AbbrevName: "P. Di Resta"
+    UserName: "Eduardo"
+    AbbrevName: "Eduardo"
     CarNumber: "22"
     CarPath: "dallarap217"
     CarScreenName: "Dallara P217 LMP2"
@@ -117,20 +117,20 @@ DriverInfo:
     CarClassColor: 0x38bdf8
     CarClassEstLapTime: 119.8
     IRating: 4950
-    LicString: "A 4.75"
+    LicString: "B 3.85"
     CarIsPaceCar: 0
     IsSpectator: 0
   - CarIdx: 8
-    UserName: "Raffaele Marciello"
-    AbbrevName: "R. Marciello"
-    CarNumber: "46"
+    UserName: "Mateo Berbis"
+    AbbrevName: "M. Berbis"
+    CarNumber: "1"
     CarPath: "bmwm4gt3"
     CarScreenName: "BMW M4 GT3"
     CarClassShortName: "GT3"
     CarClassColor: 0x38bdf8
     CarClassEstLapTime: 119.3
     IRating: 6100
-    LicString: "A 4.95"
+    LicString: "P 4.95"
     CarIsPaceCar: 0
     IsSpectator: 0
   - CarIdx: 9
@@ -179,6 +179,123 @@ DriverInfo:
     CarClassShortName: "SPEC"
     CarIsPaceCar: 0
     IsSpectator: 1
+  - CarIdx: 13
+    UserName: "Dave Cam"
+    AbbrevName: "D. Cam"
+    CarNumber: "71"
+    CarPath: "bmwmhybridv8"
+    CarScreenName: "BMW M Hybrid V8"
+    CarClassShortName: "GTP"
+    CarClassColor: 0xe11d48
+    CarClassEstLapTime: 108.9
+    IRating: 4320
+    LicString: "A 4.42"
+    CarIsPaceCar: 0
+    IsSpectator: 0
+  - CarIdx: 14
+    UserName: "Suellio Almeida"
+    AbbrevName: "S. Almeida"
+    CarNumber: "10"
+    CarPath: "cadillacvseriesrgtp"
+    CarScreenName: "Cadillac V-Series.R"
+    CarClassShortName: "GTP"
+    CarClassColor: 0xe11d48
+    CarClassEstLapTime: 108.6
+    IRating: 5480
+    LicString: "P 4.91"
+    CarIsPaceCar: 0
+    IsSpectator: 0
+  - CarIdx: 15
+    UserName: "Basic Ollie"
+    AbbrevName: "B. Ollie"
+    CarNumber: "88"
+    CarPath: "dallarap217"
+    CarScreenName: "Dallara P217 LMP2"
+    CarClassShortName: "LMP2"
+    CarClassColor: 0x10b981
+    CarClassEstLapTime: 113.6
+    IRating: 3920
+    LicString: "A 4.18"
+    CarIsPaceCar: 0
+    IsSpectator: 0
+  - CarIdx: 16
+    UserName: "Dan Suzuki"
+    AbbrevName: "D. Suzuki"
+    CarNumber: "33"
+    CarPath: "dallarap217"
+    CarScreenName: "Dallara P217 LMP2"
+    CarClassShortName: "LMP2"
+    CarClassColor: 0x10b981
+    CarClassEstLapTime: 113.7
+    IRating: 4260
+    LicString: "A 4.55"
+    CarIsPaceCar: 0
+    IsSpectator: 0
+  - CarIdx: 17
+    UserName: "Heikki360"
+    AbbrevName: "Heikki360"
+    CarNumber: "64"
+    CarPath: "dallarap217"
+    CarScreenName: "Dallara P217 LMP2"
+    CarClassShortName: "LMP2"
+    CarClassColor: 0x10b981
+    CarClassEstLapTime: 114.0
+    IRating: 3680
+    LicString: "B 3.74"
+    CarIsPaceCar: 0
+    IsSpectator: 0
+  - CarIdx: 18
+    UserName: "Matt Malone"
+    AbbrevName: "M. Malone"
+    CarNumber: "44"
+    CarPath: "ferrari296gt3"
+    CarScreenName: "Ferrari 296 GT3"
+    CarClassShortName: "GT3"
+    CarClassColor: 0x38bdf8
+    CarClassEstLapTime: 120.2
+    IRating: 3590
+    LicString: "A 4.12"
+    CarIsPaceCar: 0
+    IsSpectator: 0
+  - CarIdx: 19
+    UserName: "Quirkitized"
+    AbbrevName: "Quirkitized"
+    CarNumber: "19"
+    CarPath: "porsche992rgt3"
+    CarScreenName: "Porsche 992 GT3 R"
+    CarClassShortName: "GT3"
+    CarClassColor: 0x38bdf8
+    CarClassEstLapTime: 120.5
+    IRating: 3210
+    LicString: "B 3.58"
+    CarIsPaceCar: 0
+    IsSpectator: 0
+  - CarIdx: 20
+    UserName: "Misha Charoudin"
+    AbbrevName: "M. Charoudin"
+    CarNumber: "77"
+    CarPath: "bmwm4gt3"
+    CarScreenName: "BMW M4 GT3"
+    CarClassShortName: "GT3"
+    CarClassColor: 0x38bdf8
+    CarClassEstLapTime: 120.0
+    IRating: 3840
+    LicString: "A 3.96"
+    CarIsPaceCar: 0
+    IsSpectator: 0
+  - CarIdx: 21
+    UserName: "Digoracing"
+    AbbrevName: "Digoracing"
+    CarNumber: "55"
+    CarPath: "mercedesamggt3"
+    CarScreenName: "Mercedes-AMG GT3"
+    CarClassShortName: "GT3"
+    CarClassColor: 0x38bdf8
+    CarClassEstLapTime: 120.3
+    IRating: 3390
+    LicString: "B 3.91"
+    CarIsPaceCar: 0
+    IsSpectator: 0
 
 SessionInfo:
   SessionType: "Race"
@@ -307,6 +424,72 @@ export class MockTelemetryProvider {
     carIdxLastLapTime[10] = 135.200;
     carIdxF2Time[10] = 55.40;
     carIdxOnPitRoad[10] = true;
+
+    // Streamers — GTP (14: Suellio, 13: Dave Cam)
+    carIdxLapDistPct[14] = ((t * 0.010 + 0.28) % 1.0);
+    carIdxPosition[14] = 12;
+    carIdxClassPosition[14] = 4;
+    carIdxBestLapTime[14] = 108.640;
+    carIdxLastLapTime[14] = 108.880;
+    carIdxF2Time[14] = 7.90;
+
+    carIdxLapDistPct[13] = ((t * 0.010 + 0.25) % 1.0);
+    carIdxPosition[13] = 13;
+    carIdxClassPosition[13] = 5;
+    carIdxBestLapTime[13] = 108.920;
+    carIdxLastLapTime[13] = 109.180;
+    carIdxF2Time[13] = 11.40;
+
+    // Streamers — LMP2 (15: Basic Ollie, 16: Dan Suzuki, 17: Heikki360)
+    carIdxLapDistPct[15] = ((t * 0.009 + 0.09) % 1.0);
+    carIdxPosition[15] = 14;
+    carIdxClassPosition[15] = 3;
+    carIdxBestLapTime[15] = 113.610;
+    carIdxLastLapTime[15] = 113.840;
+    carIdxF2Time[15] = 21.10;
+
+    carIdxLapDistPct[16] = ((t * 0.009 + 0.06) % 1.0);
+    carIdxPosition[16] = 15;
+    carIdxClassPosition[16] = 4;
+    carIdxBestLapTime[16] = 113.740;
+    carIdxLastLapTime[16] = 113.990;
+    carIdxF2Time[16] = 24.30;
+
+    carIdxLapDistPct[17] = ((t * 0.009 + 0.03) % 1.0);
+    carIdxPosition[17] = 16;
+    carIdxClassPosition[17] = 5;
+    carIdxBestLapTime[17] = 114.050;
+    carIdxLastLapTime[17] = 114.280;
+    carIdxF2Time[17] = 28.60;
+
+    // Streamers — GT3 (20: Misha, 18: Matt Malone, 21: Digoracing, 19: Quirkitized)
+    carIdxLapDistPct[20] = ((playerDistPct - 0.110 + 1.0) % 1.0);
+    carIdxPosition[20] = 17;
+    carIdxClassPosition[20] = 7;
+    carIdxBestLapTime[20] = 119.980;
+    carIdxLastLapTime[20] = 120.210;
+    carIdxF2Time[20] = 58.10;
+
+    carIdxLapDistPct[18] = ((playerDistPct - 0.135 + 1.0) % 1.0);
+    carIdxPosition[18] = 18;
+    carIdxClassPosition[18] = 8;
+    carIdxBestLapTime[18] = 120.240;
+    carIdxLastLapTime[18] = 120.490;
+    carIdxF2Time[18] = 61.50;
+
+    carIdxLapDistPct[21] = ((playerDistPct - 0.160 + 1.0) % 1.0);
+    carIdxPosition[21] = 19;
+    carIdxClassPosition[21] = 9;
+    carIdxBestLapTime[21] = 120.360;
+    carIdxLastLapTime[21] = 120.610;
+    carIdxF2Time[21] = 64.90;
+
+    carIdxLapDistPct[19] = ((playerDistPct - 0.185 + 1.0) % 1.0);
+    carIdxPosition[19] = 20;
+    carIdxClassPosition[19] = 10;
+    carIdxBestLapTime[19] = 120.520;
+    carIdxLastLapTime[19] = 120.780;
+    carIdxF2Time[19] = 68.40;
 
     // Fuel simulation (slow drain of ~3.15 L/lap)
     this.fuelRemaining = Math.max(5.0, this.fuelRemaining - 0.003);

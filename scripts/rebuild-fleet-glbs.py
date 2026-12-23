@@ -181,6 +181,7 @@ def main():
         tag = "[HD VERIFICADO]" if info["status"] == "HD_VERIFICADO" else "[PENDIENTE]    "
         print(f"  {tag} {p.name:28s} {info['size_kb']:7.1f}KB  verts={info['verts']:6d}  meshes={info['meshes']:3d}  UV={info['uv_primitives']}")
 
+    MANIFEST_PATH.parent.mkdir(parents=True, exist_ok=True)
     tmp = MANIFEST_PATH.with_suffix(".json.tmp")
     tmp.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
     os.replace(tmp, MANIFEST_PATH)

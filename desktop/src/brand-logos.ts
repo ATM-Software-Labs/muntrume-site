@@ -146,7 +146,9 @@ function computeCarBrandInfo(carNameOrFolder: string): CarBrandInfo {
 export function createBrandLogoBadge(carNameOrFolder: string, size: "sm" | "md" = "md"): HTMLSpanElement {
   const brand = getCarBrandInfo(carNameOrFolder);
   const el = document.createElement("span");
-  const dims = size === "sm" ? "w-6 h-6 p-1 rounded-lg" : "w-8 h-8 p-1.5 rounded-xl";
+  const isCircular = brand.id === "bmw";
+  const radius = isCircular ? "rounded-full overflow-hidden" : (size === "sm" ? "rounded-lg" : "rounded-xl");
+  const dims = size === "sm" ? `w-6 h-6 p-1 ${radius}` : `w-8 h-8 p-1.5 ${radius}`;
   el.className = `mmt-brand-badge inline-flex items-center justify-center shrink-0 border ${dims}`;
   el.style.background = brand.bg;
   el.style.borderColor = `${brand.color}44`;

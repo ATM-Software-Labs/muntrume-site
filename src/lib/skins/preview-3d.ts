@@ -1680,7 +1680,7 @@ export class WebGLPreviewEngine {
       reflectivity: 0.92,
       clearcoat: 1.0,
       clearcoatRoughness: 0.03,
-      envMapIntensity: 1.85,
+      envMapIntensity: 1.15,
       depthWrite: false,
       side: THREE.DoubleSide,
     });

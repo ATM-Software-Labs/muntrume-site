@@ -85,21 +85,26 @@ const V2_CSS = `
 .mmt-v2 .c-pd{width:28px;display:inline-flex;align-items:center;gap:2px;font-weight:700;font-size:11.5px}
 .mmt-v2 .up{color:#4ade80}.mmt-v2 .down{color:#f87171}.mmt-v2 .flat{color:rgba(255,255,255,.28)}
 .mmt-v2 .c-num{width:26px;text-align:center;font-weight:700}
-.mmt-v2 .c-name{width:122px;overflow:hidden;text-overflow:ellipsis;font-weight:600;font-size:12.5px}
-.mmt-v2 .c-brand{width:18px;display:inline-flex;align-items:center;justify-content:center;opacity:.95}
-.mmt-v2 .c-tag{display:inline-flex;align-items:center;height:13px;padding:0 3px;border-radius:2px;font-size:8.5px;font-weight:800;letter-spacing:.03em}
+.mmt-v2 .c-name{width:122px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:12.5px}
+.mmt-v2 .c-brand{width:18px;height:16px;padding:1px;box-sizing:border-box;flex-shrink:0;overflow:hidden;border-radius:3px;margin-right:4px;display:inline-flex;align-items:center;justify-content:center;opacity:.92;filter:brightness(0) invert(1)}
+.mmt-v2 .c-brand.is-round{width:16px;height:16px;border-radius:999px}
+.mmt-v2.logo-color .c-brand{filter:drop-shadow(0 0 1px rgba(0,0,0,.6));opacity:1}
+.mmt-v2 .c-brand svg,.mmt-v2 .c-brand img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
+.mmt-v2-logotgl{appearance:none;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#e2e8f0;border-radius:3px;padding:1px 5px;margin-left:2px;font:700 9.5px/1.2 ${V2_TXT_FONT};letter-spacing:.03em;cursor:pointer;text-transform:uppercase}
+.mmt-v2-logotgl:hover{background:rgba(255,255,255,.14)}
+.mmt-v2 .c-tag{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;min-width:48px;height:14px;padding:0 4px;border-radius:3px;font-size:8.5px;font-weight:800;letter-spacing:.03em;font-variant-numeric:tabular-nums}
 .mmt-v2 .t-pit{background:rgba(245,158,11,.25);color:#fcd34d}.mmt-v2 .t-out{background:rgba(14,165,233,.25);color:#7dd3fc}
 .mmt-v2 .t-bad{background:rgba(239,68,68,.3);color:#fca5a5}.mmt-v2 .t-dim{background:rgba(148,163,184,.22);color:#cbd5e1}
 .mmt-v2 .c-lic{display:inline-flex;align-items:center;justify-content:center;height:17px;padding:0 5px;border-radius:8px 0 0 8px;font-size:11px;font-weight:700;color:#fff;background:#1e6b78}
 .mmt-v2 .lic-A{background:#155e75}.mmt-v2 .lic-B{background:#166534}.mmt-v2 .lic-C{background:#a16207}
-.mmt-v2 .lic-D{background:#c2410c}.mmt-v2 .lic-R{background:#b91c1c}.mmt-v2 .lic-P{background:#1e293b}
+.mmt-v2 .lic-D{background:#c2410c}.mmt-v2 .lic-R{background:#b91c1c}.mmt-v2 .lic-P{background:#0f172a;color:#fde68a;border:1px solid rgba(250,204,21,.65);box-sizing:border-box}
 .mmt-v2 .c-lic.solo{border-radius:8px}
 .mmt-v2 .c-ir{display:inline-flex;align-items:center;gap:4px;height:17px;padding:0 6px 0 4px;margin-left:-5px;border-radius:0 8px 8px 0;background:rgba(71,85,105,.55);font-size:11px;font-weight:700;color:#f8fafc}
 .mmt-v2 .c-ir .d{display:inline-flex;align-items:center;gap:1px;color:#e2e8f0}
 .mmt-v2 .c-ir .d.up svg{color:#4ade80}.mmt-v2 .c-ir .d.down svg{color:#f87171}
 .mmt-v2 .c-lic + .c-ir{margin-left:-5px}
-.mmt-v2-std .c-ir{min-width:76px;justify-content:space-between}
-.mmt-v2-rrow .c-ir{min-width:62px;justify-content:space-between}
+.mmt-v2-std .c-ir{min-width:82px;flex-shrink:0;justify-content:space-between;font-variant-numeric:tabular-nums}
+.mmt-v2-rrow .c-ir{min-width:66px;flex-shrink:0;justify-content:space-between;font-variant-numeric:tabular-nums}
 .mmt-v2 .c-gap,.mmt-v2 .c-int{width:36px;text-align:right;font-weight:600}
 .mmt-v2 .c-gap.lbl,.mmt-v2 .c-int.lbl{font-family:${V2_TXT_FONT};font-weight:700;font-size:11px;color:#e2e8f0}
 .mmt-v2 .c-gap.lapdown{color:#7dd3fc}.mmt-v2 .c-gap.lapup{color:#fb923c}
@@ -209,7 +214,8 @@ function v2LicIr(lic: string | undefined, decimals: 1 | 2, ir: number, irDelta: 
   const parts: string[] = [];
   if (showLic) {
     const b = formatLicenseBadge(lic, decimals);
-    parts.push(`<span class="c-lic n lic-${b.letter}${showIr && ir > 0 ? "" : " solo"}">${b.text}</span>`);
+    const licTitle = b.letter === "P" ? ' title="Licencia P · Demo/Esports"' : "";
+    parts.push(`<span class="c-lic n lic-${b.letter}${showIr && ir > 0 ? "" : " solo"}"${licTitle}>${b.text}</span>`);
   }
   if (showIr && ir > 0) {
     let d = "";
@@ -609,6 +615,27 @@ function renderIncidentPill(state: IrsdkComputedState, compact = false): string 
   return `<span class="mmt-inc-pill" style="${colorStyle}" title="${title}">${label}</span>`;
 }
 
+export type OverlayLogoMode = "white" | "color";
+const LOGO_MODE_KEY = "mmt.overlay.logoMode";
+
+export function getOverlayLogoMode(): OverlayLogoMode {
+  try {
+    return localStorage.getItem(LOGO_MODE_KEY) === "color" ? "color" : "white";
+  } catch {
+    return "white";
+  }
+}
+
+export function setOverlayLogoMode(mode: OverlayLogoMode): void {
+  try {
+    localStorage.setItem(LOGO_MODE_KEY, mode === "color" ? "color" : "white");
+  } catch {
+    // ignore storage errors
+  }
+}
+
+const v2PitEnteredAt = new Map<number, number>();
+
 export function renderStandingsWidget(container: HTMLElement, state: IrsdkComputedState | null): void {
   ensureV2Styles();
   // Null guards: session transitions can briefly deliver a state without frame/session/leaderboard.
@@ -641,12 +668,17 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
     classSofMap.set(key, cur);
   }
 
+  const isReplay = Boolean(state.isReplayPlaying);
+  const logoMode = getOverlayLogoMode();
   const blocksHtml = classBlocks
-    .map((group) => {
+    .map((group, blockIdx) => {
       const accent = v2ClassAccent(group.className, group.color);
       const sofData = classSofMap.get(group.classKey);
       const clsSof = sofData && sofData.iRatings.length > 0 ? computeClassSof(sofData.iRatings) : 0;
       const clsCars = Math.max(group.totalActive, sofData?.registered ?? 0);
+      const logoBtn = blockIdx === 0
+        ? `<button type="button" class="mmt-v2-logotgl" data-mmt-logo-toggle="1" title="Cambiar modo de logos (blanco / color)">${logoMode === "color" ? "CLR" : "WHT"}</button>`
+        : "";
       const headHtml = `
         <div class="mmt-v2-head" style="--cls:${accent}">
           <span class="mmt-v2-sess s-${sum.sessChar}" title="${sum.sessLabel}">${sum.sessChar}</span>
@@ -656,6 +688,7 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
           <span class="mmt-v2-hi" title="Temperatura de pista">${V2_ICON_TRACK}<span class="n">${sum.trackTemp}</span></span>
           ${clsSof > 0 ? `<span class="mmt-v2-hi" title="Strength of field de la clase"><b>SOF</b><span class="n">${clsSof}</span></span>` : ""}
           <span class="mmt-v2-hi" title="Coches en la clase">${V2_ICON_CAR}<span class="n">${clsCars}</span></span>
+          ${logoBtn}
         </div>
       `;
 
@@ -665,7 +698,8 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
           const e = row.entry;
           const clsPos = e.classPosition > 0 ? e.classPosition : row.rankIdx + 1;
           const isLeader = clsPos === 1;
-          const isSelf = e.isActiveCam || (playerCarIdx >= 0 && e.carIdx === playerCarIdx);
+          const isLocalName = !isStreamer && /alberto\s+trujillo/i.test(e.driverName || "");
+          const isSelf = e.isActiveCam || (playerCarIdx >= 0 && e.carIdx === playerCarIdx) || isLocalName;
           const isDnf = isRaceSession && !e.pitStatus && trackSurface[e.carIdx] === -1;
           const lapDelta = !isSelf && !isPractice ? (e.lapDelta ?? 0) : 0;
           const rowColor = e.carClassColor && /^#[0-9a-f]{6}$/i.test(e.carClassColor) && group.className === "ALL" ? e.carClassColor : accent;
@@ -698,19 +732,33 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
           const nameCell = cols.driverName
             ? `<span class="c-name" style="color:${nameColor}${isSelf ? ";font-weight:800" : ""}">${v2Esc(displayName)}</span>`
             : "";
+          const isRoundBrand = /bmw/i.test(`${e.carPath || ""} ${e.carScreenName || ""}`);
           const brandCell = cols.brandIcon
-            ? `<span class="c-brand">${getCarBrandSvg(e.carPath, 15, e.carScreenName)}</span>`
+            ? `<span class="c-brand${isRoundBrand ? " is-round" : ""}">${getCarBrandSvg(e.carPath, 15, e.carScreenName)}</span>`
             : "";
 
-          // Pit / state tag (compact, only when relevant)
+          // Pit / state tag (compact, last column, with elapsed timer like Kapps: PIT 15 / PIT 1:21)
           let tag = "";
+          const pitState = e.pitStatus || "";
+          if (pitState === "PIT" || pitState === "TOW") {
+            if (!v2PitEnteredAt.has(e.carIdx)) v2PitEnteredAt.set(e.carIdx, now);
+          } else {
+            v2PitEnteredAt.delete(e.carIdx);
+          }
+          const pitElapsedSec = v2PitEnteredAt.has(e.carIdx)
+            ? Math.max(0, Math.floor((now - (v2PitEnteredAt.get(e.carIdx) as number)) / 1000))
+            : 0;
+          const pitTimeText = pitElapsedSec >= 60
+            ? `${Math.floor(pitElapsedSec / 60)}:${String(pitElapsedSec % 60).padStart(2, "0")}`
+            : String(pitElapsedSec);
+
           if (custCols.pitBox) {
             if (isDnf) tag = '<span class="c-tag t-bad" title="Retirado">DNF</span>';
-            else if (e.pitStatus === "PIT") tag = '<span class="c-tag t-pit" title="En boxes">PIT</span>';
-            else if (e.pitStatus === "OUT") tag = '<span class="c-tag t-out" title="Saliendo de boxes">OUT</span>';
-            else if (e.pitStatus === "TOW") tag = '<span class="c-tag t-pit" title="Remolque a boxes">TOW</span>';
-            else if (e.pitStatus === "DQ" || e.pitStatus === "PEN" || e.pitStatus === "BF") tag = `<span class="c-tag t-bad">${e.pitStatus}</span>`;
-            else if (e.pitStatus === "REP" || e.pitStatus === "OFF") tag = `<span class="c-tag t-dim">${e.pitStatus}</span>`;
+            else if (pitState === "PIT") tag = `<span class="c-tag t-pit" title="En boxes (${pitTimeText})">PIT ${pitTimeText}</span>`;
+            else if (pitState === "OUT") tag = '<span class="c-tag t-out" title="Saliendo de boxes">OUT</span>';
+            else if (pitState === "TOW") tag = `<span class="c-tag t-pit" title="Remolque a boxes (${pitTimeText})">TOW ${pitTimeText}</span>`;
+            else if (pitState === "DQ" || pitState === "PEN" || pitState === "BF") tag = `<span class="c-tag t-bad">${pitState}</span>`;
+            else if (pitState === "REP" || pitState === "OFF") tag = `<span class="c-tag t-dim">${pitState}</span>`;
           }
 
           const ir = v2IrValue(e.iRatingExact, e.iRatingStr);
@@ -768,7 +816,23 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
     })
     .join("");
 
-  setHtmlWithFlipAnimation(container, `<div class="mmt-v2 mmt-v2-std">${blocksHtml}</div>`);
+  const replayCls = isReplay ? " is-replay" : "";
+  setHtmlWithFlipAnimation(container, `<div class="mmt-v2 mmt-v2-std logo-${logoMode}${replayCls}">${blocksHtml}</div>`);
+  const tgl = container.querySelector<HTMLButtonElement>("[data-mmt-logo-toggle]");
+  if (tgl && !tgl.dataset.bound) {
+    tgl.dataset.bound = "1";
+    tgl.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const next: OverlayLogoMode = getOverlayLogoMode() === "color" ? "white" : "color";
+      setOverlayLogoMode(next);
+      const root = container.querySelector<HTMLElement>(".mmt-v2-std");
+      if (root) {
+        root.classList.toggle("logo-color", next === "color");
+        root.classList.toggle("logo-white", next === "white");
+      }
+      tgl.textContent = next === "color" ? "CLR" : "WHT";
+    });
+  }
 }
 
 /**
@@ -1254,6 +1318,11 @@ export function renderRejoinHelperWidget(
   speedKmh: number,
   forcePreview = false
 ): void {
+  if (state.isReplayPlaying && !forcePreview) {
+    container.style.display = "none";
+    setHtmlIfChanged(container, "");
+    return;
+  }
   const surface = state.frame.carIdxTrackSurface?.[state.camCarIdx] ?? 3;
   const isOffTrackSlow = surface === 0 && speedKmh < 45;
   if (!isOffTrackSlow && !forcePreview) {
@@ -1290,6 +1359,11 @@ export function renderFasterCarAlertWidget(
   state: IrsdkComputedState,
   forcePreview = false
 ): void {
+  if (state.isReplayPlaying && !forcePreview) {
+    container.style.display = "none";
+    setHtmlIfChanged(container, "");
+    return;
+  }
   const myEst = state.activeDriver?.carClassEstLapTime || 100;
   const fasterBehind = state.relative.entries
     .filter((r) => !r.isActiveCam && r.deltaSeconds < 0 && r.deltaSeconds >= -1.5 && r.trackSurface > 0 && !r.onPitRoad)
