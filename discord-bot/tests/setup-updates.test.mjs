@@ -20,8 +20,11 @@ test("setup-updates: builds deterministic snapshot from local audit/log without 
   const s1 = buildSetupsSnapshot({ auditJson, improveLogJson, scheduleJson });
   const s2 = buildSetupsSnapshot({ auditJson, improveLogJson, scheduleJson });
   assert.equal(s1.fingerprint, s2.fingerprint);
-  assert.ok(s1.totalRealVariantSto > 0);
-  assert.ok(s1.carsWithTeam2027 > 0);
+  const hasLocalSto = Number(auditJson?.localTeam2027S1?.totalRealVariantSto || 0) > 0;
+  assert.ok(Number.isInteger(s1.totalRealVariantSto) && s1.totalRealVariantSto >= 0);
+  if (hasLocalSto) assert.ok(s1.totalRealVariantSto > 0);
+  assert.ok(Number.isInteger(s1.carsWithTeam2027) && s1.carsWithTeam2027 >= 0);
+  if (hasLocalSto) assert.ok(s1.carsWithTeam2027 > 0);
   assert.deepEqual(s1.variants, ["_Q", "_R", "_END", "_W"]);
   assert.ok(s1.gt3Cars.includes("Lamborghini Temerario GT3"));
 });

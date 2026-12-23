@@ -53,3 +53,6 @@ manifest-27s1.csv
 discord-bot/data/
 workers/muntru-bot/brand-emojis.json
 scripts/load-dev-secrets.ps1
+
+**/__pycache__/
+*.pyc
