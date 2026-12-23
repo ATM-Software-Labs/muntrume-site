@@ -73,7 +73,7 @@ const V2_CSS = `
 .mmt-v2 .mmt-v2-hi{display:inline-flex;align-items:center;gap:3px;color:#f8fafc}
 .mmt-v2-hi b{font-weight:800;letter-spacing:.02em}
 .mmt-v2-hi svg{opacity:.9}
-.mmt-v2-row{position:relative;display:flex;align-items:center;gap:5px;height:22px;padding:0 6px 0 7px;border-radius:3px;background:rgba(20,24,31,.86);white-space:nowrap;overflow:hidden}
+.mmt-v2-row{position:relative;display:flex;align-items:center;gap:4px;height:22px;padding:0 5px 0 6px;border-radius:3px;background:rgba(20,24,31,.86);white-space:nowrap;overflow:hidden}
 .mmt-v2-row::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--cls,#38bdf8)}
 .mmt-v2-row.is-self{background:linear-gradient(90deg,rgba(13,148,136,.34),rgba(13,148,136,.16) 60%,rgba(20,24,31,.86))}
 .mmt-v2-row.is-dnf{opacity:.5}
@@ -86,29 +86,30 @@ const V2_CSS = `
 .mmt-v2 .up{color:#4ade80}.mmt-v2 .down{color:#f87171}.mmt-v2 .flat{color:rgba(255,255,255,.28)}
 .mmt-v2 .c-num{width:26px;text-align:center;font-weight:700}
 .mmt-v2 .c-name{width:122px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:12.5px}
-.mmt-v2 .c-brand{width:18px;height:16px;padding:1px;box-sizing:border-box;flex-shrink:0;overflow:hidden;border-radius:3px;margin-right:4px;display:inline-flex;align-items:center;justify-content:center;opacity:.92;filter:brightness(0) invert(1)}
+.mmt-v2 .c-brand{width:18px;height:16px;padding:1px;box-sizing:border-box;flex-shrink:0;overflow:hidden;border-radius:3px;margin-right:3px;display:inline-flex;align-items:center;justify-content:center;opacity:1;filter:none}
 .mmt-v2 .c-brand.is-round{width:16px;height:16px;border-radius:999px}
-.mmt-v2.logo-color .c-brand{filter:drop-shadow(0 0 1px rgba(0,0,0,.6));opacity:1}
-.mmt-v2 .c-brand svg,.mmt-v2 .c-brand img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
+.mmt-v2.logo-white .c-brand{filter:brightness(0) invert(1);opacity:.95}
+.mmt-v2.logo-color .c-brand{filter:none;opacity:1}
+.mmt-v2 .c-brand svg,.mmt-v2 .c-brand img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;image-rendering:-webkit-optimize-contrast}
 .mmt-v2-logotgl{appearance:none;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#e2e8f0;border-radius:3px;padding:1px 5px;margin-left:2px;font:700 9.5px/1.2 ${V2_TXT_FONT};letter-spacing:.03em;cursor:pointer;text-transform:uppercase}
 .mmt-v2-logotgl:hover{background:rgba(255,255,255,.14)}
 .mmt-v2 .c-tag{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;min-width:48px;height:14px;padding:0 4px;border-radius:3px;font-size:8.5px;font-weight:800;letter-spacing:.03em;font-variant-numeric:tabular-nums}
 .mmt-v2 .t-pit{background:rgba(245,158,11,.25);color:#fcd34d}.mmt-v2 .t-out{background:rgba(14,165,233,.25);color:#7dd3fc}
 .mmt-v2 .t-bad{background:rgba(239,68,68,.3);color:#fca5a5}.mmt-v2 .t-dim{background:rgba(148,163,184,.22);color:#cbd5e1}
-.mmt-v2 .c-lic{display:inline-flex;align-items:center;justify-content:center;height:17px;padding:0 5px;border-radius:3px 0 0 3px;font-size:10.5px;font-weight:800;color:#fff;background:#0e7490;text-shadow:none}
-.mmt-v2 .lic-A{background:#0369a1;color:#f8fafc}.mmt-v2 .lic-B{background:#15803d;color:#f8fafc}.mmt-v2 .lic-C{background:#a16207;color:#fef9c3}
-.mmt-v2 .lic-D{background:#c2410c;color:#fff7ed}.mmt-v2 .lic-R{background:#b91c1c;color:#fef2f2}.mmt-v2 .lic-P{background:#f59e0b;color:#0f172a;border:0}
+.mmt-v2 .c-lic{display:inline-flex;align-items:center;justify-content:center;height:17px;padding:0 5px;border-radius:3px 0 0 3px;font-size:10.5px;font-weight:800;font-variant-numeric:tabular-nums;color:#fff;background:#0153db;text-shadow:none;border:0}
+.mmt-v2 .lic-A{background:#0153db;color:#fff}.mmt-v2 .lic-B{background:#00c702;color:#052e16}.mmt-v2 .lic-C{background:#feec04;color:#0f172a}
+.mmt-v2 .lic-D{background:#fc8a27;color:#0f172a}.mmt-v2 .lic-R{background:#fc0706;color:#fff}.mmt-v2 .lic-P{background:#0f172a;color:#facc15;border:0}
 .mmt-v2 .c-lic.solo{border-radius:3px}
-.mmt-v2 .c-ir{display:inline-flex;align-items:center;gap:4px;height:17px;padding:0 6px 0 5px;margin-left:-5px;border-radius:0 3px 3px 0;background:#1e293b;font-size:10.5px;font-weight:800;color:#f8fafc;border:1px solid rgba(148,163,184,.25);border-left:0;box-sizing:border-box}
+.mmt-v2 .c-ir{display:inline-flex;align-items:center;gap:3px;height:17px;padding:0 5px 0 4px;margin-left:-4px;border-radius:0 3px 3px 0;background:#1e293b;font-size:10.5px;font-weight:800;font-variant-numeric:tabular-nums;color:#f8fafc;border:0;box-sizing:border-box}
 .mmt-v2 .c-ir .d{display:inline-flex;align-items:center;gap:1px;color:#e2e8f0}
 .mmt-v2 .c-ir .d.up svg{color:#4ade80}.mmt-v2 .c-ir .d.down svg{color:#f87171}
 .mmt-v2 .c-lic + .c-ir{margin-left:-5px}
 .mmt-v2-std .c-ir{min-width:82px;flex-shrink:0;justify-content:space-between;font-variant-numeric:tabular-nums}
 .mmt-v2-rrow .c-ir{min-width:66px;flex-shrink:0;justify-content:space-between;font-variant-numeric:tabular-nums}
-.mmt-v2 .c-gap,.mmt-v2 .c-int{width:36px;text-align:right;font-weight:600}
-.mmt-v2 .c-gap.lbl,.mmt-v2 .c-int.lbl{font-family:${V2_TXT_FONT};font-weight:700;font-size:11px;color:#e2e8f0}
+.mmt-v2 .c-gap,.mmt-v2 .c-int{width:32px;text-align:right;font-weight:600}
+.mmt-v2 .c-gap.lbl,.mmt-v2 .c-int.lbl{font-family:${V2_TXT_FONT};font-weight:700;font-size:10.5px;color:#e2e8f0}
 .mmt-v2 .c-gap.lapdown{color:#7dd3fc}.mmt-v2 .c-gap.lapup{color:#fb923c}
-.mmt-v2 .c-lap{width:54px;text-align:right;font-weight:600;padding-bottom:1px;border-bottom:2px solid transparent}
+.mmt-v2 .c-lap{width:50px;text-align:right;font-weight:600;padding-bottom:1px;border-bottom:2px solid transparent}
 .mmt-v2 .c-lap.sb{color:#f5d0fe;border-bottom-color:#c026d3;background:linear-gradient(0deg,rgba(192,38,211,.32),transparent 75%)}
 .mmt-v2 .c-lap.pb{color:#dcfce7;border-bottom-color:#16a34a;background:linear-gradient(0deg,rgba(22,163,74,.28),transparent 75%)}
 .mmt-v2 .c-rl{width:24px;text-align:right;font-weight:600;font-size:11.5px}
@@ -418,7 +419,9 @@ export function renderRelativeWidget(container: HTMLElement, state: IrsdkCompute
     </div>
   `;
 
-  setHtmlWithFlipAnimation(container, `<div class="mmt-v2 mmt-v2-rel">${topHtml}${rowsHtml}${footHtml}</div>`);
+  const logoMode = getOverlayLogoMode();
+  const replayCls = state.isReplayPlaying ? " is-replay" : "";
+  setHtmlWithFlipAnimation(container, `<div class="mmt-v2 mmt-v2-rel logo-${logoMode}${replayCls}">${topHtml}${rowsHtml}${footHtml}</div>`);
 }
 
 export type CompactStandingsRow =
@@ -714,15 +717,13 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
                 : `<span class="c-pos n">${clsPos}</span>`
             : "";
 
-          // Positions gained/lost since the start
+          // Positions gained/lost since the start (collapse stray dash when unchanged)
           const pd = isPractice ? 0 : (e.posDelta ?? 0);
-          const pdCell = isPractice || !custCols.posDelta
+          const pdCell = isPractice || !custCols.posDelta || pd === 0
             ? ""
             : pd > 0
               ? `<span class="c-pd n up" title="Posiciones ganadas: ${pd}">${V2_CHEVRON_UP}${pd}</span>`
-              : pd < 0
-                ? `<span class="c-pd n down" title="Posiciones perdidas: ${Math.abs(pd)}">${V2_CHEVRON_DOWN}${Math.abs(pd)}</span>`
-                : '<span class="c-pd n flat">–</span>';
+              : `<span class="c-pd n down" title="Posiciones perdidas: ${Math.abs(pd)}">${V2_CHEVRON_DOWN}${Math.abs(pd)}</span>`;
 
           const numCell = `<span class="c-num n">${v2Esc(e.carNumber)}</span>`;
           const displayName = isStreamer
