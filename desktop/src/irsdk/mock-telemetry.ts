@@ -296,6 +296,162 @@ DriverInfo:
     LicString: "B 3.91"
     CarIsPaceCar: 0
     IsSpectator: 0
+  - CarIdx: 22
+    UserName: "Max Verstappen"
+    AbbrevName: "M. Verstappen"
+    CarNumber: "33"
+    CarPath: "acuraarx06gtp"
+    CarScreenName: "Acura ARX-06 GTP"
+    CarClassShortName: "GTP"
+    CarClassColor: 0xe11d48
+    CarClassEstLapTime: 108.0
+    IRating: 9450
+    LicString: "P 4.99"
+    CarIsPaceCar: 0
+    IsSpectator: 0
+  - CarIdx: 23
+    UserName: "Josh Rogers"
+    AbbrevName: "J. Rogers"
+    CarNumber: "92"
+    CarPath: "ferrari499p"
+    CarScreenName: "Ferrari 499P"
+    CarClassShortName: "GTP"
+    CarClassColor: 0xe11d48
+    CarClassEstLapTime: 108.1
+    IRating: 10120
+    LicString: "P 4.99"
+    CarIsPaceCar: 0
+    IsSpectator: 0
+  - CarIdx: 24
+    UserName: "Sebastian Job"
+    AbbrevName: "S. Job"
+    CarNumber: "20"
+    CarPath: "porsche963gtp"
+    CarScreenName: "Porsche 963 GTP"
+    CarClassShortName: "GTP"
+    CarClassColor: 0xe11d48
+    CarClassEstLapTime: 108.3
+    IRating: 9880
+    LicString: "P 4.99"
+    CarIsPaceCar: 0
+    IsSpectator: 0
+  - CarIdx: 25
+    UserName: "Chris Lulham"
+    AbbrevName: "C. Lulham"
+    CarNumber: "42"
+    CarPath: "cadillacvseriesrgtp"
+    CarScreenName: "Cadillac V-Series.R"
+    CarClassShortName: "GTP"
+    CarClassColor: 0xe11d48
+    CarClassEstLapTime: 108.4
+    IRating: 8760
+    LicString: "A 4.92"
+    CarIsPaceCar: 0
+    IsSpectator: 0
+  - CarIdx: 26
+    UserName: "Gustavo Ariel"
+    AbbrevName: "G. Ariel"
+    CarNumber: "14"
+    CarPath: "dallarap217"
+    CarScreenName: "Dallara P217 LMP2"
+    CarClassShortName: "LMP2"
+    CarClassColor: 0x10b981
+    CarClassEstLapTime: 113.1
+    IRating: 8420
+    LicString: "A 4.84"
+    CarIsPaceCar: 0
+    IsSpectator: 0
+  - CarIdx: 27
+    UserName: "Yohann Harth"
+    AbbrevName: "Y. Harth"
+    CarNumber: "66"
+    CarPath: "dallarap217"
+    CarScreenName: "Dallara P217 LMP2"
+    CarClassShortName: "LMP2"
+    CarClassColor: 0x10b981
+    CarClassEstLapTime: 113.3
+    IRating: 7910
+    LicString: "A 4.71"
+    CarIsPaceCar: 0
+    IsSpectator: 0
+  - CarIdx: 28
+    UserName: "Beckham Jacir"
+    AbbrevName: "B. Jacir"
+    CarNumber: "18"
+    CarPath: "mclaren720sgt3evo"
+    CarScreenName: "McLaren 720S GT3"
+    CarClassShortName: "GT3"
+    CarClassColor: 0x38bdf8
+    CarClassEstLapTime: 119.5
+    IRating: 6840
+    LicString: "A 4.66"
+    CarIsPaceCar: 0
+    IsSpectator: 0
+  - CarIdx: 29
+    UserName: "Mitchell deJong"
+    AbbrevName: "M. deJong"
+    CarNumber: "27"
+    CarPath: "lamborghinievogt3"
+    CarScreenName: "Lamborghini Huracán EVO2"
+    CarClassShortName: "GT3"
+    CarClassColor: 0x38bdf8
+    CarClassEstLapTime: 119.6
+    IRating: 8250
+    LicString: "P 4.89"
+    CarIsPaceCar: 0
+    IsSpectator: 0
+  - CarIdx: 30
+    UserName: "Casey Kirwan"
+    AbbrevName: "C. Kirwan"
+    CarNumber: "95"
+    CarPath: "chevroletcorvettez06gt3r"
+    CarScreenName: "Corvette Z06 GT3.R"
+    CarClassShortName: "GT3"
+    CarClassColor: 0x38bdf8
+    CarClassEstLapTime: 119.7
+    IRating: 7620
+    LicString: "A 4.77"
+    CarIsPaceCar: 0
+    IsSpectator: 0
+  - CarIdx: 31
+    UserName: "Kevin Ellis Jr"
+    AbbrevName: "K. Ellis Jr"
+    CarNumber: "81"
+    CarPath: "audir8lmsevo2gt3"
+    CarScreenName: "Audi R8 LMS EVO II GT3"
+    CarClassShortName: "GT3"
+    CarClassColor: 0x38bdf8
+    CarClassEstLapTime: 119.8
+    IRating: 8910
+    LicString: "P 4.94"
+    CarIsPaceCar: 0
+    IsSpectator: 0
+  - CarIdx: 32
+    UserName: "Jimmy Broadbent"
+    AbbrevName: "J. Broadbent"
+    CarNumber: "87"
+    CarPath: "mercedesamggt3"
+    CarScreenName: "Mercedes-AMG GT3 Evo"
+    CarClassShortName: "GT3"
+    CarClassColor: 0x38bdf8
+    CarClassEstLapTime: 120.4
+    IRating: 4480
+    LicString: "B 3.88"
+    CarIsPaceCar: 0
+    IsSpectator: 0
+  - CarIdx: 33
+    UserName: "Daniel Morad"
+    AbbrevName: "D. Morad"
+    CarNumber: "57"
+    CarPath: "mercedesamggt3"
+    CarScreenName: "Mercedes-AMG GT3 Evo"
+    CarClassShortName: "GT3"
+    CarClassColor: 0x38bdf8
+    CarClassEstLapTime: 119.4
+    IRating: 7340
+    LicString: "A 4.82"
+    CarIsPaceCar: 0
+    IsSpectator: 0
 
 SessionInfo:
   SessionType: "Race"
@@ -490,6 +646,93 @@ export class MockTelemetryProvider {
     carIdxBestLapTime[19] = 120.520;
     carIdxLastLapTime[19] = 120.780;
     carIdxF2Time[19] = 68.40;
+
+    // Extra GTP (22..25)
+    carIdxLapDistPct[22] = ((t * 0.010 + 0.42) % 1.0);
+    carIdxPosition[22] = 21;
+    carIdxClassPosition[22] = 6;
+    carIdxBestLapTime[22] = 108.010;
+    carIdxLastLapTime[22] = 108.250;
+    carIdxF2Time[22] = 12.10;
+
+    carIdxLapDistPct[23] = ((t * 0.010 + 0.40) % 1.0);
+    carIdxPosition[23] = 22;
+    carIdxClassPosition[23] = 7;
+    carIdxBestLapTime[23] = 108.090;
+    carIdxLastLapTime[23] = 108.310;
+    carIdxF2Time[23] = 12.80;
+
+    carIdxLapDistPct[24] = ((t * 0.010 + 0.38) % 1.0);
+    carIdxPosition[24] = 23;
+    carIdxClassPosition[24] = 8;
+    carIdxBestLapTime[24] = 108.260;
+    carIdxLastLapTime[24] = 108.490;
+    carIdxF2Time[24] = 13.40;
+
+    carIdxLapDistPct[25] = ((t * 0.010 + 0.36) % 1.0);
+    carIdxPosition[25] = 24;
+    carIdxClassPosition[25] = 9;
+    carIdxBestLapTime[25] = 108.410;
+    carIdxLastLapTime[25] = 108.660;
+    carIdxF2Time[25] = 14.00;
+
+    // Extra LMP2 (26..27)
+    carIdxLapDistPct[26] = ((t * 0.009 + 0.19) % 1.0);
+    carIdxPosition[26] = 25;
+    carIdxClassPosition[26] = 6;
+    carIdxBestLapTime[26] = 113.090;
+    carIdxLastLapTime[26] = 113.340;
+    carIdxF2Time[26] = 29.80;
+
+    carIdxLapDistPct[27] = ((t * 0.009 + 0.17) % 1.0);
+    carIdxPosition[27] = 26;
+    carIdxClassPosition[27] = 7;
+    carIdxBestLapTime[27] = 113.280;
+    carIdxLastLapTime[27] = 113.520;
+    carIdxF2Time[27] = 30.90;
+
+    // Extra GT3 (28..33)
+    carIdxLapDistPct[28] = ((playerDistPct - 0.210 + 1.0) % 1.0);
+    carIdxPosition[28] = 27;
+    carIdxClassPosition[28] = 11;
+    carIdxBestLapTime[28] = 119.530;
+    carIdxLastLapTime[28] = 119.790;
+    carIdxF2Time[28] = 70.20;
+
+    carIdxLapDistPct[29] = ((playerDistPct - 0.235 + 1.0) % 1.0);
+    carIdxPosition[29] = 28;
+    carIdxClassPosition[29] = 12;
+    carIdxBestLapTime[29] = 119.610;
+    carIdxLastLapTime[29] = 119.860;
+    carIdxF2Time[29] = 72.10;
+
+    carIdxLapDistPct[30] = ((playerDistPct - 0.260 + 1.0) % 1.0);
+    carIdxPosition[30] = 29;
+    carIdxClassPosition[30] = 13;
+    carIdxBestLapTime[30] = 119.720;
+    carIdxLastLapTime[30] = 119.990;
+    carIdxF2Time[30] = 74.00;
+
+    carIdxLapDistPct[31] = ((playerDistPct - 0.285 + 1.0) % 1.0);
+    carIdxPosition[31] = 30;
+    carIdxClassPosition[31] = 14;
+    carIdxBestLapTime[31] = 119.840;
+    carIdxLastLapTime[31] = 120.110;
+    carIdxF2Time[31] = 76.30;
+
+    carIdxLapDistPct[32] = ((playerDistPct - 0.310 + 1.0) % 1.0);
+    carIdxPosition[32] = 31;
+    carIdxClassPosition[32] = 15;
+    carIdxBestLapTime[32] = 120.410;
+    carIdxLastLapTime[32] = 120.690;
+    carIdxF2Time[32] = 79.10;
+
+    carIdxLapDistPct[33] = ((playerDistPct - 0.335 + 1.0) % 1.0);
+    carIdxPosition[33] = 32;
+    carIdxClassPosition[33] = 16;
+    carIdxBestLapTime[33] = 119.440;
+    carIdxLastLapTime[33] = 119.710;
+    carIdxF2Time[33] = 81.40;
 
     // Fuel simulation (slow drain of ~3.15 L/lap)
     this.fuelRemaining = Math.max(5.0, this.fuelRemaining - 0.003);
