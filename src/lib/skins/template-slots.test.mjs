@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { COMPOSITION_Z_BANDS } from "./layer-stack.mjs";
 import {
+  DEAD_ZONES_BY_CAR,
   DEFAULT_KEEP_OUT_ZONES,
   LIVERY_BASES,
   LIVERY_PRESETS,
@@ -9,7 +10,9 @@ import {
   autoFitOutsideKeepOut,
   buildExportAudit,
   buildReviewSheet,
+  findSafePlacement,
   getCarSlotProfile,
+  getDeadZones,
   getKeepOutZones,
   getLiveryBase,
   getLiveryPreset,
@@ -123,4 +126,27 @@ test("autoFitOutsideKeepOut handles no-collision and adjusts overlapping layers"
   const fitted = autoFitOutsideKeepOut(overlapping, slot, zones);
   assert.equal(fitted.adjusted, true);
   assert.ok(["scaled_to_fit", "shifted_to_fit", "clamped_min_scale"].includes(fitted.reason));
+});
+
+test("ferrari296gt3 deadZones and findSafePlacement detect hood vents and keep-out overlaps", () => {
+  const dead = getDeadZones("ferrari296gt3");
+  assert.equal(dead.length, DEAD_ZONES_BY_CAR.ferrari296gt3.length);
+  const slot = getCarSlotProfile("ferrari296gt3").hood_main;
+
+  const hit = findSafePlacement(
+    slot,
+    { transform: { x: 860, y: 490, w: 300, h: 150, scale: 1 } },
+    { deadZones: dead, keepOutZones: getKeepOutZones("ferrari296gt3") }
+  );
+  assert.equal(hit.overlapsDeadZone, true);
+  assert.ok(hit.warnings.some((w) => w.startsWith("dead_zone:")));
+
+  const safe = findSafePlacement(
+    slot,
+    { transform: { x: 200, y: 1500, w: 80, h: 80, scale: 1 } },
+    { deadZones: dead, keepOutZones: getKeepOutZones("ferrari296gt3") }
+  );
+  assert.equal(safe.overlapsDeadZone, false);
+  assert.equal(safe.overlapsKeepOut, false);
+  assert.equal(safe.warnings.length, 0);
 });

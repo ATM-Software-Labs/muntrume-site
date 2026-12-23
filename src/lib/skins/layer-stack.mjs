@@ -230,6 +230,19 @@ export function cloneToCleanVariant(layers = [], newVariantId = `variant_${Date.
   };
 }
 
+/**
+ * Heuristic element classifier (zero external deps, browser & Node safe).
+ */
+export function classifyElementKind(input = {}) {
+  const name = `${input.label || ""} ${input.src || ""} ${input.text || ""} ${input.kind || ""}`.toLowerCase();
+  if (input.kind === "mask" || /mask|patch|erase/.test(name)) return "mask";
+  if (/watermark|sample|draft/.test(name)) return "watermark";
+  if (/flag|bandera|spain|esp|eu\b/.test(name)) return "flag";
+  if (/badge|imsa|number|dorsal|plate/.test(name)) return "badge";
+  if (input.text || /text|name|nombre|muntru\.me/.test(name)) return "text";
+  return "logo";
+}
+
 export function reorderLayer(layers = [], layerId, newOrder) {
   const list = normalizeOrders(layers);
   const idx = list.findIndex((l) => l.id === String(layerId));

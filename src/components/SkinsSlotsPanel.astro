@@ -121,6 +121,10 @@
         <input type="checkbox" data-toggle-guides class="rounded border-white/20 bg-slate-950 text-sky-500" />
         <span>Ver guías UV</span>
       </label>
+      <label class="flex items-center gap-2 text-slate-300">
+        <input type="checkbox" data-toggle-deadzones class="rounded border-white/20 bg-slate-950 text-amber-500" />
+        <span>Motor / Zonas muertas</span>
+      </label>
       <button
         type="button"
         data-slot-autofit
@@ -158,6 +162,10 @@
     const autofitBtn = panel.querySelector<HTMLButtonElement>("[data-slot-autofit]");
     const presetEl = panel.querySelector<HTMLSelectElement>("[data-livery-preset]");
     const guidesEl = panel.querySelector<HTMLInputElement>("[data-toggle-guides]");
+    const deadZonesEl = panel.querySelector<HTMLInputElement>("[data-toggle-deadzones]");
+    deadZonesEl?.addEventListener("change", () => {
+      emit({ action: "dead-zones", visible: deadZonesEl.checked, carSlug: carEl?.value || "default" });
+    });
     const txEl = panel.querySelector<HTMLInputElement>("[data-tx]");
     const tyEl = panel.querySelector<HTMLInputElement>("[data-ty]");
     const tscaleEl = panel.querySelector<HTMLInputElement>("[data-tscale]");

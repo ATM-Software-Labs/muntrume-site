@@ -8,6 +8,7 @@ import {
   addMaskLayer,
   addPackageLayer,
   addQuickOverlayLayer,
+  classifyElementKind,
   cloneToCleanVariant,
   computeBeforeAfterState,
   createRecentLogoTray,
@@ -107,4 +108,13 @@ test("monochrome presets, recent logo tray, before/after toggle, and clean varia
   const cloned = cloneToCleanVariant(stack, "clean_v2");
   assert.equal(cloned.id, "clean_v2");
   assert.equal(cloned.layers.length, 2);
+});
+
+test("classifyElementKind detects logo, flag, text, badge, watermark, and mask", () => {
+  assert.equal(classifyElementKind({ label: "Spain flag" }), "flag");
+  assert.equal(classifyElementKind({ label: "IMSA plate" }), "badge");
+  assert.equal(classifyElementKind({ label: "Draft watermark" }), "watermark");
+  assert.equal(classifyElementKind({ text: "MUNTRUME" }), "text");
+  assert.equal(classifyElementKind({ kind: "mask" }), "mask");
+  assert.equal(classifyElementKind({ label: "Sponsor PNG" }), "logo");
 });

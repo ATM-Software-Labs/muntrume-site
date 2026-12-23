@@ -362,3 +362,66 @@ export function autoFitOutsideKeepOut(
     return { layer, adjusted: false, reason: "error_fallback" };
   }
 }
+
+export const DEAD_ZONES_BY_CAR = Object.freeze({
+  default: Object.freeze([
+    Object.freeze({ id: "hood_vent", label: "Toma capó", x: 0.44, y: 0.22, w: 0.12, h: 0.05 }),
+    Object.freeze({ id: "tow_hook_f", label: "Gancho delantero", x: 0.48, y: 0.08, w: 0.04, h: 0.03 }),
+  ]),
+  ferrari296gt3: Object.freeze([
+    Object.freeze({ id: "hood_vent_l", label: "Rejilla capó I", x: 0.39, y: 0.21, w: 0.07, h: 0.06 }),
+    Object.freeze({ id: "hood_vent_r", label: "Rejilla capó D", x: 0.54, y: 0.21, w: 0.07, h: 0.06 }),
+    Object.freeze({ id: "engine_louvers", label: "Motor / Louvers", x: 0.43, y: 0.62, w: 0.14, h: 0.12 }),
+    Object.freeze({ id: "tow_hook_f", label: "Gancho delantero", x: 0.48, y: 0.08, w: 0.04, h: 0.03 }),
+  ]),
+  fordmustanggt3: Object.freeze([
+    Object.freeze({ id: "hood_extractors", label: "Extractores capó", x: 0.42, y: 0.19, w: 0.16, h: 0.07 }),
+    Object.freeze({ id: "hood_latches", label: "Cierres capó", x: 0.35, y: 0.14, w: 0.30, h: 0.02 }),
+  ]),
+  porsche992gt3r: Object.freeze([
+    Object.freeze({ id: "hood_duct", label: "Conducto frontal", x: 0.44, y: 0.19, w: 0.12, h: 0.06 }),
+    Object.freeze({ id: "engine_grille", label: "Rejilla motor", x: 0.42, y: 0.66, w: 0.16, h: 0.10 }),
+  ]),
+  mclaren720sgt3: Object.freeze([
+    Object.freeze({ id: "hood_aero_l", label: "Toma aero I", x: 0.38, y: 0.20, w: 0.08, h: 0.05 }),
+    Object.freeze({ id: "hood_aero_r", label: "Toma aero D", x: 0.54, y: 0.20, w: 0.08, h: 0.05 }),
+  ]),
+});
+
+export function getDeadZones(carSlug) {
+  const key = String(carSlug || "default").toLowerCase().replace(/[^a-z0-9]/g, "") || "default";
+  return (DEAD_ZONES_BY_CAR[key] || DEAD_ZONES_BY_CAR.default).map((z) => ({ ...z, carSlug: key }));
+}
+
+/**
+ * Evaluates a layer placement against both keepOutZones and mechanical deadZones,
+ * returning { rect, overlapsDeadZone, overlapsKeepOut, warnings } without throwing.
+ */
+export function findSafePlacement(
+  slot,
+  layer,
+  { keepOutZones = DEFAULT_KEEP_OUT_ZONES, deadZones = DEAD_ZONES_BY_CAR.default, margin = 0.01, canvasWidth = 2048, canvasHeight = 2048 } = {},
+) {
+  const t = layer?.transform || {};
+  const cx = Number(t.x ?? (slot.x + slot.w / 2) * canvasWidth);
+  const cy = Number(t.y ?? (slot.y + slot.h / 2) * canvasHeight);
+  const scale = Number(t.scale ?? 1) || 1;
+  const rw = ((Number(t.w) || slot.w * canvasWidth) * scale) / canvasWidth;
+  const rh = ((Number(t.h) || slot.h * canvasHeight) * scale) / canvasHeight;
+  const rect = { x: cx / canvasWidth - rw / 2, y: cy / canvasHeight - rh / 2, w: rw, h: rh };
+
+  const deadHits = (Array.isArray(deadZones) ? deadZones : []).filter((z) => rectsOverlap(rect, z, margin));
+  const keepHits = (Array.isArray(keepOutZones) ? keepOutZones : []).filter((z) => z.active !== false && rectsOverlap(rect, z, margin));
+
+  const warnings = [
+    ...deadHits.map((z) => `dead_zone:${z.id}`),
+    ...keepHits.map((z) => `keep_out:${z.id}`),
+  ];
+
+  return {
+    rect,
+    overlapsDeadZone: deadHits.length > 0,
+    overlapsKeepOut: keepHits.length > 0,
+    warnings,
+  };
+}
