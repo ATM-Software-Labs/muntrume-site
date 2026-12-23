@@ -95,11 +95,11 @@ const V2_CSS = `
 .mmt-v2 .c-tag{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;min-width:48px;height:14px;padding:0 4px;border-radius:3px;font-size:8.5px;font-weight:800;letter-spacing:.03em;font-variant-numeric:tabular-nums}
 .mmt-v2 .t-pit{background:rgba(245,158,11,.25);color:#fcd34d}.mmt-v2 .t-out{background:rgba(14,165,233,.25);color:#7dd3fc}
 .mmt-v2 .t-bad{background:rgba(239,68,68,.3);color:#fca5a5}.mmt-v2 .t-dim{background:rgba(148,163,184,.22);color:#cbd5e1}
-.mmt-v2 .c-lic{display:inline-flex;align-items:center;justify-content:center;height:17px;padding:0 5px;border-radius:8px 0 0 8px;font-size:11px;font-weight:700;color:#fff;background:#1e6b78}
-.mmt-v2 .lic-A{background:#155e75}.mmt-v2 .lic-B{background:#166534}.mmt-v2 .lic-C{background:#a16207}
-.mmt-v2 .lic-D{background:#c2410c}.mmt-v2 .lic-R{background:#b91c1c}.mmt-v2 .lic-P{background:#0f172a;color:#fde68a;border:1px solid rgba(250,204,21,.65);box-sizing:border-box}
-.mmt-v2 .c-lic.solo{border-radius:8px}
-.mmt-v2 .c-ir{display:inline-flex;align-items:center;gap:4px;height:17px;padding:0 6px 0 4px;margin-left:-5px;border-radius:0 8px 8px 0;background:rgba(71,85,105,.55);font-size:11px;font-weight:700;color:#f8fafc}
+.mmt-v2 .c-lic{display:inline-flex;align-items:center;justify-content:center;height:17px;padding:0 5px;border-radius:3px 0 0 3px;font-size:10.5px;font-weight:800;color:#fff;background:#0e7490;text-shadow:none}
+.mmt-v2 .lic-A{background:#0369a1;color:#f8fafc}.mmt-v2 .lic-B{background:#15803d;color:#f8fafc}.mmt-v2 .lic-C{background:#a16207;color:#fef9c3}
+.mmt-v2 .lic-D{background:#c2410c;color:#fff7ed}.mmt-v2 .lic-R{background:#b91c1c;color:#fef2f2}.mmt-v2 .lic-P{background:#f59e0b;color:#0f172a;border:0}
+.mmt-v2 .c-lic.solo{border-radius:3px}
+.mmt-v2 .c-ir{display:inline-flex;align-items:center;gap:4px;height:17px;padding:0 6px 0 5px;margin-left:-5px;border-radius:0 3px 3px 0;background:#1e293b;font-size:10.5px;font-weight:800;color:#f8fafc;border:1px solid rgba(148,163,184,.25);border-left:0;box-sizing:border-box}
 .mmt-v2 .c-ir .d{display:inline-flex;align-items:center;gap:1px;color:#e2e8f0}
 .mmt-v2 .c-ir .d.up svg{color:#4ade80}.mmt-v2 .c-ir .d.down svg{color:#f87171}
 .mmt-v2 .c-lic + .c-ir{margin-left:-5px}
@@ -677,7 +677,7 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
       const clsSof = sofData && sofData.iRatings.length > 0 ? computeClassSof(sofData.iRatings) : 0;
       const clsCars = Math.max(group.totalActive, sofData?.registered ?? 0);
       const logoBtn = blockIdx === 0
-        ? `<button type="button" class="mmt-v2-logotgl" data-mmt-logo-toggle="1" title="Cambiar modo de logos (blanco / color)">${logoMode === "color" ? "CLR" : "WHT"}</button>`
+        ? `<button type="button" class="mmt-v2-logotgl" data-mmt-logo-toggle="1" title="Cambiar modo de logos (blanco / color)" aria-label="Cambiar modo de logos">${logoMode === "color" ? "●" : "○"}</button>`
         : "";
       const headHtml = `
         <div class="mmt-v2-head" style="--cls:${accent}">
@@ -796,16 +796,17 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
           const isPersonalBest = !isSessionBest && e.bestLapTime > 0 && lapSec > 0 && Math.abs(lapSec - e.bestLapTime) < 0.002 && isRaceSession;
           const lapCell = `<span class="c-lap n${isSessionBest ? " sb" : isPersonalBest ? " pb" : ""}"${isSessionBest ? ' title="Récord de la sesión"' : isPersonalBest ? ' title="Mejor vuelta personal"' : ""}>${formatLapTenths(lapSec)}</span>`;
 
-          // Three most recent laps, coloured against the driver's own best
-          const recent = (e.recentLaps ?? []).filter((x) => x > 0).slice(-3);
-          while (recent.length < 3) recent.unshift(0);
-          const recentCells = recent
-            .map((lap) => {
-              const tone = recentLapTone(lap, e.bestLapTime, overallBestLap);
-              const txt = lap > 0 ? Math.max(0, lap - (e.bestLapTime > 0 ? e.bestLapTime : lap)).toFixed(1) : "–";
-              return `<span class="c-rl n ${tone}"${lap > 0 ? ` title="${formatLapTenths(lap)}"` : ""}>${txt}</span>`;
-            })
-            .join("");
+          // Three most recent laps, coloured against the driver's own best (skip stray dashes when empty)
+          const validRecent = (e.recentLaps ?? []).filter((x) => x > 0).slice(-3);
+          const recentCells = validRecent.length > 0
+            ? validRecent
+                .map((lap) => {
+                  const tone = recentLapTone(lap, e.bestLapTime, overallBestLap);
+                  const txt = Math.max(0, lap - (e.bestLapTime > 0 ? e.bestLapTime : lap)).toFixed(1);
+                  return `<span class="c-rl n ${tone}" title="${formatLapTenths(lap)}">${txt}</span>`;
+                })
+                .join("")
+            : "";
 
           const rowCls = `mmt-v2-row${isSelf ? " is-self" : ""}${isDnf ? " is-dnf" : ""}`;
           return `<div class="${rowCls}" data-car-idx="${e.carIdx}" style="--cls:${rowColor}">${posCell}${pdCell}${numCell}${nameCell}<span style="flex:1 1 auto"></span>${brandCell}${licIrCell}${gapCells}${lapCell}${recentCells}${tag}</div>`;
@@ -830,7 +831,7 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
         root.classList.toggle("logo-color", next === "color");
         root.classList.toggle("logo-white", next === "white");
       }
-      tgl.textContent = next === "color" ? "CLR" : "WHT";
+      tgl.textContent = next === "color" ? "●" : "○";
     });
   }
 }
