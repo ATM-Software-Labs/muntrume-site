@@ -238,7 +238,8 @@
       const mirrored = mirrorSlotToOpposite(slotId, asset, carSlug, readOpts());
       if (!mirrored) return setStatus("Sin lado opuesto.");
       emit({ action: "mirror", layer: mirrored });
-      setStatus(`Espejo en ${mirrored.meta.slotId}.`);
+      const mirroredSlotId = (mirrored.meta as { slotId?: string } | undefined)?.slotId || "slot opuesto";
+      setStatus(`Espejo en ${mirroredSlotId}.`);
     });
   });
 </script>
