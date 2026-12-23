@@ -1,0 +1,180 @@
+---
+/**
+ * Compact, minimalist UV Template Slots panel for skins.muntru.me.
+ * Consumes src/lib/skins/template-slots.mjs without modifying studio-app.ts.
+ */
+---
+
+<aside
+  class="mmt-slots-panel w-72 rounded-2xl border border-white/10 bg-slate-950/90 p-4 text-slate-100 shadow-xl"
+  aria-label="Slots de plantilla UV"
+  data-slots-panel
+>
+  <div class="flex items-center justify-between gap-2">
+    <h3 class="text-sm font-semibold tracking-tight">Slots de plantilla</h3>
+    <button
+      type="button"
+      data-toggle-all-locks
+      class="rounded-md border border-white/15 px-2 py-1 text-[11px] font-medium text-slate-300 hover:bg-white/10"
+    >
+      Desbloquear todo
+    </button>
+  </div>
+
+  <div class="mt-3 flex flex-col gap-2.5 text-xs">
+    <label class="flex flex-col gap-1">
+      <span class="text-slate-400">Coche</span>
+      <select data-slot-car class="rounded-lg border border-white/15 bg-slate-900 px-2.5 py-1.5 text-xs text-white">
+        <option value="ferrari296gt3">Ferrari 296 GT3</option>
+        <option value="fordmustanggt3">Ford Mustang GT3</option>
+        <option value="porsche992gt3r">Porsche 911 GT3 R</option>
+        <option value="mclaren720sgt3">McLaren 720S GT3</option>
+        <option value="default">Default (editable)</option>
+      </select>
+    </label>
+
+    <label class="flex flex-col gap-1">
+      <span class="text-slate-400">Zona UV</span>
+      <select data-slot-id class="rounded-lg border border-white/15 bg-slate-900 px-2.5 py-1.5 text-xs text-white">
+        <option value="hood_main">Capó principal</option>
+        <option value="door_left">Puerta izquierda</option>
+        <option value="door_right">Puerta derecha</option>
+        <option value="rear_wing_top">Alerón superior</option>
+        <option value="rear_wing_endplate_l">Endplate izq.</option>
+        <option value="rear_wing_endplate_r">Endplate der.</option>
+        <option value="roof_name">Nombre techo</option>
+        <option value="roof_number">Dorsal techo</option>
+        <option value="quarter_left">Aleta trasera izq.</option>
+        <option value="quarter_right">Aleta trasera der.</option>
+      </select>
+    </label>
+
+    <div class="flex flex-col gap-1">
+      <span class="text-slate-400">Logo (PNG / SVG / WEBP)</span>
+      <input
+        type="file"
+        accept="image/png,image/svg+xml,image/webp"
+        data-slot-file
+        class="text-[11px] text-slate-300 file:mr-2 file:rounded-md file:border-0 file:bg-sky-600 file:px-2.5 file:py-1 file:text-[11px] file:font-medium file:text-white hover:file:bg-sky-500"
+      />
+    </div>
+
+    <div class="flex gap-2">
+      <input
+        type="text"
+        placeholder="Texto opcional..."
+        data-slot-text
+        class="flex-1 rounded-lg border border-white/15 bg-slate-900 px-2.5 py-1.5 text-xs text-white placeholder-slate-500"
+      />
+      <input
+        type="color"
+        value="#ffffff"
+        data-slot-color
+        aria-label="Color del texto"
+        class="h-8 w-9 cursor-pointer rounded-md border border-white/15 bg-slate-900 p-0.5"
+      />
+    </div>
+
+    <div class="mt-1 flex gap-2">
+      <button
+        type="button"
+        data-slot-apply
+        class="flex-1 rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-sky-500"
+      >
+        Aplicar
+      </button>
+      <button
+        type="button"
+        data-slot-mirror
+        class="rounded-lg border border-white/15 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-white/10"
+      >
+        Espejo L/R
+      </button>
+    </div>
+
+    <p data-slot-status class="min-h-[1rem] text-[11px] text-slate-400"></p>
+  </div>
+</aside>
+
+<script>
+  import {
+    getCarSlotProfile,
+    mirrorSlotToOpposite,
+    placeAssetInSlot,
+  } from "../lib/skins/template-slots.mjs";
+
+  document.querySelectorAll<HTMLElement>("[data-slots-panel]").forEach((panel) => {
+    let allLocked = true;
+    const carEl = panel.querySelector<HTMLSelectElement>("[data-slot-car]");
+    const slotEl = panel.querySelector<HTMLSelectElement>("[data-slot-id]");
+    const fileEl = panel.querySelector<HTMLInputElement>("[data-slot-file]");
+    const textEl = panel.querySelector<HTMLInputElement>("[data-slot-text]");
+    const colorEl = panel.querySelector<HTMLInputElement>("[data-slot-color]");
+    const statusEl = panel.querySelector<HTMLElement>("[data-slot-status]");
+    const lockBtn = panel.querySelector<HTMLButtonElement>("[data-toggle-all-locks]");
+    const applyBtn = panel.querySelector<HTMLButtonElement>("[data-slot-apply]");
+    const mirrorBtn = panel.querySelector<HTMLButtonElement>("[data-slot-mirror]");
+
+    const emit = (detail: Record<string, unknown>) => {
+      panel.dispatchEvent(new CustomEvent("mmt-slot-change", { bubbles: true, detail }));
+    };
+
+    const setStatus = (msg: string) => {
+      if (statusEl) statusEl.textContent = msg;
+    };
+
+    lockBtn?.addEventListener("click", () => {
+      allLocked = !allLocked;
+      lockBtn.textContent = allLocked ? "Desbloquear todo" : "Bloquear todo";
+      emit({ action: "set-locks", locked: allLocked });
+      setStatus(allLocked ? "Capas bloqueadas." : "Capas desbloqueadas.");
+    });
+
+    const buildAsset = () => {
+      const txt = (textEl?.value || "").trim();
+      const file = fileEl?.files?.[0];
+      if (file) {
+        return { type: "image", src: URL.createObjectURL(file), width: 1024, height: 512 };
+      }
+      if (txt) {
+        return { type: "text", text: txt, width: 600, height: 140 };
+      }
+      return null;
+    };
+
+    applyBtn?.addEventListener("click", () => {
+      const carSlug = carEl?.value || "default";
+      const slotId = slotEl?.value || "hood_main";
+      const asset = buildAsset();
+      if (!asset) {
+        setStatus("Sube un logo o escribe un texto.");
+        return;
+      }
+      const profile = getCarSlotProfile(carSlug) as Record<string, any>;
+      const layer = placeAssetInSlot(profile[slotId], asset, {
+        color: colorEl?.value || "#ffffff",
+      });
+      emit({ action: "apply", layer });
+      setStatus(`Aplicado en ${slotId} (zIndex ${layer.zIndex}).`);
+    });
+
+    mirrorBtn?.addEventListener("click", () => {
+      const carSlug = carEl?.value || "default";
+      const slotId = slotEl?.value || "door_left";
+      const asset = buildAsset();
+      if (!asset) {
+        setStatus("Sube un logo o escribe un texto primero.");
+        return;
+      }
+      const mirrored = mirrorSlotToOpposite(slotId, asset, carSlug, {
+        color: colorEl?.value || "#ffffff",
+      });
+      if (!mirrored) {
+        setStatus("Esta zona no tiene lado opuesto.");
+        return;
+      }
+      emit({ action: "mirror", layer: mirrored });
+      setStatus(`Espejo aplicado en ${mirrored.meta.slotId}.`);
+    });
+  });
+</script>

@@ -116,6 +116,71 @@ export function removeLayer(layers = [], layerId) {
   return normalizeOrders((layers || []).filter((l) => l.id !== String(layerId)));
 }
 
+/**
+ * Adds a quick overlay item ("upload" | "mmt" | "muntru" | "text") strictly above legacy-base
+ * and returns the auto-selected layer id.
+ */
+export function addQuickOverlayLayer(
+  layers = [],
+  { id, preset = "upload", label, src = null, text = null } = {},
+) {
+  const defaultLabels = {
+    upload: "Uploaded Logo",
+    mmt: "MMT Logo",
+    muntru: "muntru.me",
+    text: "Text Layer",
+  };
+  const layerId = String(id || `overlay_${preset}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`);
+  const nextLayers = addLayer(layers, {
+    id: layerId,
+    label: label || defaultLabels[preset] || "Overlay Layer",
+    kind: "logo",
+    meta: { preset, src, text },
+  });
+  return {
+    layers: resolveCompositionOrder(nextLayers),
+    selectedId: layerId,
+  };
+}
+
+/**
+ * Adds a non-destructive erase/patch mask layer over legacy-base (e.g. roof_name flags).
+ */
+export function addErasePatchMask(
+  layers = [],
+  { id, slotId = "roof_name", brushSize = 48, hardness = 0.85, fillColor = null } = {},
+) {
+  const maskId = String(id || `mask_${slotId}_${Date.now()}`);
+  const nextLayers = addMaskLayer(layers, {
+    id: maskId,
+    label: `Patch / Erase (${slotId})`,
+    meta: {
+      slotId,
+      mode: fillColor ? "patch" : "erase",
+      brushSize: Math.max(4, Math.min(512, Number(brushSize) || 48)),
+      hardness: Math.max(0, Math.min(1, Number(hardness) || 0.85)),
+      fillColor,
+    },
+  });
+  return {
+    layers: resolveCompositionOrder(nextLayers),
+    selectedId: maskId,
+  };
+}
+
+/**
+ * Removes mask/patch layers (for a specific slotId or all) to restore legacy-base untouched.
+ */
+export function restoreBaseMasks(layers = [], slotId = null) {
+  return normalizeOrders(
+    (layers || []).filter((l) => {
+      if (l.kind !== "mask") return true;
+      if (!slotId) return false;
+      return l.meta?.slotId !== slotId;
+    })
+  );
+}
+
 export function reorderLayer(layers = [], layerId, newOrder) {
   const list = normalizeOrders(layers);
   const idx = list.findIndex((l) => l.id === String(layerId));

@@ -2,14 +2,17 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   COMPOSITION_Z_BANDS,
+  addErasePatchMask,
   addLayer,
   addMaskLayer,
   addPackageLayer,
+  addQuickOverlayLayer,
   deserializeLayerStack,
   migrateLegacySkin,
   removeLayer,
   reorderLayer,
   resolveCompositionOrder,
+  restoreBaseMasks,
   serializeLayerStack,
 } from "./layer-stack.mjs";
 
@@ -61,4 +64,25 @@ test("resolveCompositionOrder always renders logo/package/mask above legacy-base
   assert.ok(ordered[2].zIndex < ordered[3].zIndex);
   assert.equal(COMPOSITION_Z_BANDS["legacy-base"], 0);
   assert.equal(COMPOSITION_Z_BANDS.logo, 300);
+});
+
+test("quick overlays sit above legacy TGA and erase/patch mask restores cleanly", () => {
+  let stack = migrateLegacySkin({ id: "old_tga", label: "Old Car.tga" });
+  const maskRes = addErasePatchMask(stack, { id: "m_roof", slotId: "roof_name", brushSize: 64, hardness: 0.9, fillColor: "#111111" });
+  stack = maskRes.layers;
+  assert.equal(maskRes.selectedId, "m_roof");
+
+  const quick = addQuickOverlayLayer(stack, { id: "ov_mmt", preset: "mmt" });
+  stack = quick.layers;
+  assert.equal(quick.selectedId, "ov_mmt");
+
+  const baseLayer = stack.find((l) => l.kind === "legacy-base");
+  const maskLayer = stack.find((l) => l.id === "m_roof");
+  const ovLayer = stack.find((l) => l.id === "ov_mmt");
+  assert.ok(baseLayer.zIndex < maskLayer.zIndex);
+  assert.ok(maskLayer.zIndex < ovLayer.zIndex);
+
+  const restored = restoreBaseMasks(stack, "roof_name");
+  assert.equal(restored.some((l) => l.id === "m_roof"), false);
+  assert.equal(restored.some((l) => l.id === "old_tga"), true);
 });

@@ -15,6 +15,11 @@ on:
         description: "Optional tag name (e.g. desktop-v0.3.8)"
         required: false
         type: string
+      prerelease:
+        description: "Publish as prerelease (beta/rc) without marking as --latest"
+        required: false
+        type: boolean
+        default: false
 
 concurrency:
   group: desktop-release
@@ -100,7 +105,12 @@ jobs:
               fs.writeFileSync('desktop/Cargo.toml', cargo);
             " "$SYNC_VER"
           fi
+          IS_PRERELEASE="false"
+          if [[ "$TAG_NAME" == *"-beta"* ]] || [[ "$TAG_NAME" == *"-rc"* ]] || [ "${{ github.event.inputs.prerelease }}" = "true" ]; then
+            IS_PRERELEASE="true"
+          fi
           echo "name=${TAG_NAME}" >> "$GITHUB_OUTPUT"
+          echo "prerelease=${IS_PRERELEASE}" >> "$GITHUB_OUTPUT"
 
       - name: Generate Release Notes
         id: notes
@@ -172,7 +182,7 @@ jobs:
           releaseName: MMT Sync ${{ steps.tag.outputs.name }}
           releaseBody: ${{ steps.notes.outputs.body }}
           releaseDraft: false
-          prerelease: false
+          prerelease: ${{ steps.tag.outputs.prerelease == 'true' }}
           args: --bundles nsis,msi --config src-tauri/tauri.release.json
 
       - name: Check SignPath configuration
@@ -230,6 +240,7 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
           TAG: ${{ steps.tag.outputs.name }}
+          IS_PRERELEASE: ${{ steps.tag.outputs.prerelease }}
         run: |
           $ErrorActionPreference = "Stop"
           $files = @(Get-ChildItem -Path ../signpath-signed -Include *.exe,*.msi -Recurse)
@@ -246,7 +257,11 @@ jobs:
           node -e "const fs=require('fs');const path=require('path');const dir='../signpath-signed';const all=[];(function walk(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,e.name);e.isDirectory()?walk(p):all.push(p);}})(dir);const j=JSON.parse(fs.readFileSync('../latest.json','utf8'));const norm=s=>s.replace(/ /g,'.');for(const k of Object.keys(j.platforms||{})){const url=j.platforms[k].url||'';const name=decodeURIComponent(url.split('/').pop());const hit=all.find(p=>p.endsWith('.sig')&&norm(path.basename(p,'.sig'))===name);if(hit){j.platforms[k].signature=fs.readFileSync(hit,'utf8').trim();console.log('updated',k);}else{console.log('no match',k,name);}}j.notes='Instalador de MMT Sync para Windows 10 y 11. Firmado digitalmente mediante SignPath Foundation.';fs.writeFileSync('../latest.json',JSON.stringify(j,null,2));"
           $upload = @($files | ForEach-Object { $_.FullName; "$($_.FullName).sig" }) + (Resolve-Path ../latest.json).Path
           gh release upload $env:TAG @upload --clobber
-          gh release edit $env:TAG --latest --notes "Instalador de MMT Sync para Windows 10 y 11.`nFirmado digitalmente: Free code signing provided by SignPath.io, certificate by SignPath Foundation."
+          if ($env:IS_PRERELEASE -eq "true") {
+            gh release edit $env:TAG --prerelease --notes "Instalador prerelease (beta/rc) de MMT Sync para Windows 10 y 11.`nFirmado digitalmente: Free code signing provided by SignPath.io, certificate by SignPath Foundation."
+          } else {
+            gh release edit $env:TAG --latest --notes "Instalador de MMT Sync para Windows 10 y 11.`nFirmado digitalmente: Free code signing provided by SignPath.io, certificate by SignPath Foundation."
+          }
 
       - name: Prune old desktop releases (keep latest 3)
         if: always()
