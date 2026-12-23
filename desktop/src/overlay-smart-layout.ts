@@ -251,6 +251,7 @@ function tryPlace(
   gap: number,
   mirrorBottom: number,
   scale: number,
+  replayMode = false,
 ): Attempt | null {
   const step = 8;
   const w = Math.max(1, Math.min(widget.w * scale, vp.w - margin * 2));
