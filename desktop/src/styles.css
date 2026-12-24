@@ -772,47 +772,42 @@ html.overlay-mode.overlay-editing #floatLayersControlPanel {
 
 .mmt-brand-svg,
 .mmt-brand-svg > svg {
-  width: 16px !important;
-  height: 16px !important;
-  min-width: 16px !important;
-  min-height: 16px !important;
-  max-width: 16px !important;
-  max-height: 16px !important;
+  width: 22px !important;
+  height: 14px !important;
+  min-width: 22px !important;
+  min-height: 14px !important;
+  max-width: 22px !important;
+  max-height: 14px !important;
   display: block !important;
-  flex: 0 0 16px !important;
+  flex: 0 0 22px !important;
   shape-rendering: geometricPrecision;
-  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.85));
+  filter: none;
+  color: var(--mmt-logo-color, currentColor);
 }
 
-/* Brand logo color mode: Original (default), Blanco (white body + black interior), Negro (black body + white interior) */
+/* Brand logo color mode: Original (default), Blanco, Negro — currentColor, no CSS filters */
+html[data-brand-logo-mode="white"] .mmt-brand-svg,
+html[data-brand-logo-mode="white"] .mmt-brand-badge {
+  --mmt-logo-color: #f8fafc;
+  color: #f8fafc;
+}
+
 html[data-brand-logo-mode="white"] .mmt-brand-svg > svg,
 html[data-brand-logo-mode="white"] .mmt-brand-badge > svg {
-  filter: brightness(0) invert(1) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.85)) !important;
+  filter: none !important;
+  color: inherit;
 }
 
-html[data-brand-logo-mode="white"] .mmt-brand-svg > svg[data-logo-kind="badge-dark"],
-html[data-brand-logo-mode="white"] .mmt-brand-badge > svg[data-logo-kind="badge-dark"] {
-  filter: grayscale(1) invert(1) contrast(2.6) brightness(1.08) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.85)) !important;
-}
-
-html[data-brand-logo-mode="white"] .mmt-brand-svg > svg[data-logo-kind="badge-light"],
-html[data-brand-logo-mode="white"] .mmt-brand-badge > svg[data-logo-kind="badge-light"] {
-  filter: grayscale(1) contrast(2.4) brightness(1.15) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.85)) !important;
+html[data-brand-logo-mode="black"] .mmt-brand-svg,
+html[data-brand-logo-mode="black"] .mmt-brand-badge {
+  --mmt-logo-color: #0f172a;
+  color: #0f172a;
 }
 
 html[data-brand-logo-mode="black"] .mmt-brand-svg > svg,
 html[data-brand-logo-mode="black"] .mmt-brand-badge > svg {
-  filter: brightness(0) !important;
-}
-
-html[data-brand-logo-mode="black"] .mmt-brand-svg > svg[data-logo-kind="badge-dark"],
-html[data-brand-logo-mode="black"] .mmt-brand-badge > svg[data-logo-kind="badge-dark"] {
-  filter: grayscale(1) contrast(2.6) brightness(0.92) !important;
-}
-
-html[data-brand-logo-mode="black"] .mmt-brand-svg > svg[data-logo-kind="badge-light"],
-html[data-brand-logo-mode="black"] .mmt-brand-badge > svg[data-logo-kind="badge-light"] {
-  filter: grayscale(1) invert(1) contrast(2.4) brightness(0.95) !important;
+  filter: none !important;
+  color: inherit;
 }
 
 html[data-brand-logo-mode="black"] .mmt-brand-svg {

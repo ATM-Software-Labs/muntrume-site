@@ -311,7 +311,7 @@ const SITE_LINKS = [
           <p class="muted" data-i18n="app.m.l.sub">Vueltas, consumo y resultados leídos de MMT Sync PC o de tus archivos locales. Sin datos inventados.</p>
           <div class="actions">
             <a href={withQuery(ROUTES.login, { next: ROUTES.appMobile })} class="btn btn-primary" data-i18n="app.m.login">Iniciar sesión</a>
-            <a href="https://api.muntru.me/api/download/latest" target="_blank" rel="noopener noreferrer" class="btn">Descargar MMT Sync v{appVersion} (.exe)</a>
+            <a href="/app/" class="btn">Descargar MMT Sync v{appVersion}</a>
             <a href={ROUTES.appVincular} class="btn">Vincular PC</a>
             <a href={ROUTES.appInstall} class="btn" data-i18n="app.m.install">Guía PC</a>
             <button type="button" id="mPwaInstallBtn" class="btn" hidden>Instalar app</button>

@@ -22,7 +22,16 @@ pub fn detect_setups_dir() -> Option<PathBuf> {
     }
     #[cfg(not(windows))]
     {
-        None
+        let mut candidates: Vec<PathBuf> = Vec::new();
+        if let Ok(home) = std::env::var("HOME") {
+            let h = PathBuf::from(home);
+            candidates.push(h.join("Documents").join("iRacing").join("setups"));
+            candidates.push(h.join("Documentos").join("iRacing").join("setups"));
+        }
+        if let Some(found) = candidates.iter().find(|p| p.exists()) {
+            return Some(found.clone());
+        }
+        candidates.into_iter().next()
     }
 }
 

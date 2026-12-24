@@ -2,10 +2,11 @@
  * MMT Sync — Fuel Computer Engine (Bloque 1)
  * High-resilience fuel calculation. Strictly shields against division by zero (NaN/Infinity),
  * disables calculations on pit road or in replays (showing -- L), and computes 5-lap average,
- * max burn, lift & coast, and exact fuel to add with +0.2 L safety margin.
+ * max burn, lift & coast, and exact fuel to add with +0.2 L / +0.4 L safety margin.
  */
 
 import type { FuelCalculation, IrsdkTelemetryFrame } from "./types";
+import { evaluateFuelStrategy } from "../strategy-engine.mjs";
 
 export class FuelCalculator {
   private lastLapNumber: number = -1;
@@ -13,7 +14,7 @@ export class FuelCalculator {
   private completedLapsBurn: number[] = []; // Last valid completed lap consumptions
   private wasOnPitRoad: boolean = false;
   private wasCautionLap: boolean = false;
-  private safetyMarginL: number = 0.2;
+  private safetyMarginL: number = 0.4;
 
   /**
    * Resets telemetry session history
@@ -130,21 +131,38 @@ export class FuelCalculator {
     // 4. Stint laps remaining with current fuel onboard
     const stintLapsRemaining = avgBurn > 0 ? currentFuel / avgBurn : 0;
 
-    // 5. Fuel needed to finish with +0.5 laps default safety margin (configurable via localStorage)
-    let extraLapsMargin = 0.5;
+    // 5. Canonical litre margins (+0.4 L default / +0.2 L tight) plus draft-loss reserve.
+    let tightMode = false;
+    let safetyOverride: number | null = null;
     try {
       if (typeof localStorage !== "undefined") {
-        const stored = localStorage.getItem("mmt-fuel-margin-laps");
-        if (stored !== null && stored !== "") {
-          const raw = Number(stored);
-          if (isFinite(raw) && raw >= 0 && raw <= 2.0) extraLapsMargin = raw;
+        const storedMargin = localStorage.getItem("mmt-auto-fuel-margin-l");
+        if (storedMargin !== null && storedMargin !== "") {
+          const raw = Number(storedMargin);
+          if (isFinite(raw) && raw >= 0.2 && raw <= 3.0) {
+            safetyOverride = raw;
+            tightMode = raw <= 0.2;
+          }
         }
+        if (localStorage.getItem("mmt-fuel-tight-mode") === "1") tightMode = true;
       }
     } catch { /* ignore */ }
-    const fuelNeeded = lapsRemaining * avgBurn + extraLapsMargin * avgBurn;
-    const fuelDeficit = fuelNeeded - currentFuel;
+    const planLaps = lapsRemaining > 0 ? lapsRemaining : stintLapsRemaining;
+    const plan = evaluateFuelStrategy({
+      currentFuelLiters: currentFuel,
+      burnPerLap: avgBurn,
+      lapsRemaining: planLaps,
+      tankCapacityLiters: 60,
+      tightMode,
+      safetyMarginL: safetyOverride ?? (tightMode ? 0.2 : 0.4),
+      baseNoDraftBurnPerLap: maxBurn > avgBurn + 0.01 ? maxBurn : null,
+      draftLossReserveLaps: 1,
+    });
+    this.safetyMarginL = plan.safetyMarginL;
+    const fuelNeeded = plan.fuelNeededLiters;
+    const fuelDeficit = plan.fuelDeltaLiters;
     const fuelToAdd = fuelDeficit > 0 ? fuelDeficit : 0;
-    const fuelSurplusL = fuelDeficit <= 0 ? Math.max(0, -fuelDeficit) : 0;
+    const fuelSurplusL = fuelDeficit < 0 ? -fuelDeficit : 0;
 
     // Guarantee finite, non-negative numbers
     const safeNum = (v: number, decimals: number = 2) => (isFinite(v) && v >= 0 ? Number(v.toFixed(decimals)) : 0);

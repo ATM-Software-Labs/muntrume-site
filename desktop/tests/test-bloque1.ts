@@ -166,9 +166,9 @@ simFrame = { ...simFrame, fuelLevel: 43.7, carIdxLap: [0, 3, 0, 0, 0, 3] };
 const validFuel = fuelCalc.update(simFrame, 120);
 assert.equal(validFuel.isValid, true, "Con vueltas limpias completadas debe ser válido");
 assert.ok(validFuel.avgBurnPerLap > 3.0 && validFuel.avgBurnPerLap < 3.3, `Consumo medio esperado ~3.15, obtenido: ${validFuel.avgBurnPerLap}`);
-assert.equal(validFuel.safetyMarginL, 0.2, "Margen de seguridad debe ser exactamente 0.2 L");
+assert.equal(validFuel.safetyMarginL, 0.4, "Margen de seguridad debe ser exactamente 0.4 L");
 assert.ok(validFuel.liftAndCoastTarget < validFuel.avgBurnPerLap, "Lift & Coast debe ser inferior al consumo medio");
-console.log("   ✅ Fuel Calculator: Blindaje en boxes/replay verificado, media de 5 vueltas y margen de 0.2 L exactos.");
+console.log("   ✅ Fuel Calculator: Blindaje en boxes/replay verificado, media de 5 vueltas y margen de 0.4 L exactos.");
 
 // --- TEST 5: Mock Telemetry Provider Full Cycle ---
 console.log("➡️  Prueba 5: Mock Telemetry Provider...");

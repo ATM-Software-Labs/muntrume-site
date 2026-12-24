@@ -10,6 +10,7 @@ mod place;
 mod plan;
 mod session;
 mod store;
+mod strategy;
 mod upload;
 
 pub use allow::{allowed_verify_url, api_url, canonical_link_url, ApiUrlError};
@@ -31,6 +32,10 @@ pub use session::{
     Lap, Sample, Session, MAX_REFERENCE_BYTES,
 };
 pub use store::{atomic_write, hash_bytes, load_index, save_index, IndexFile, StoreError};
+pub use strategy::{
+    evaluate_fuel_strategy, evaluate_tire_strategy, Compound, FuelStrategyInput, FuelStrategyResult,
+    TireStrategyInput, TireStrategyResult,
+};
 pub use upload::{
     normalize_kind, sanitize_setup_notes, validate_upload, UploadError, MUNTRUME_SETUP_SIGNATURE,
 };
