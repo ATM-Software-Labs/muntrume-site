@@ -36,5 +36,19 @@ describe("auto-reference-resolver", () => {
     });
     assert.equal(chosen.source, "manual_override");
     assert.equal(chosen.reference.id, "ref_spa_m4");
+
+    // Stale override falls back cleanly to exact match; clearing removes the override
+    const stale = resolveReference({
+      trackId: "spa",
+      carId: "porsche992rgt3",
+      carClass: "GT3",
+      references: REFS,
+      overrides: setManualOverride({}, "spa", "porsche992rgt3", "deleted_ref"),
+    });
+    assert.equal(stale.source, "exact");
+    assert.equal(stale.reference.id, "ref_spa_992");
+
+    const cleared = setManualOverride(overrides, "spa", "porsche992rgt3", "");
+    assert.equal(Object.keys(cleared).length, 0);
   });
 });

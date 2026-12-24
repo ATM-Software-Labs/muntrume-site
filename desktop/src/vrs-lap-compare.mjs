@@ -9,8 +9,12 @@ function lerp(a, b, t) {
   return a + (b - a) * t;
 }
 
-export function resampleByLapDist(samples = [], numPoints = 100) {
-  const valid = (Array.isArray(samples) ? samples : [])
+/**
+ * Handles S/F line wrap-around (e.g. 0.99 -> 0.01 at lap start) by keeping
+ * the longest monotonic lap segment and dropping pre-start lead-in samples.
+ */
+export function unwrapLapSamples(samples = []) {
+  const cleaned = (Array.isArray(samples) ? samples : [])
     .filter((s) => s && Number.isFinite(Number(s.lapDistPct)))
     .map((s) => ({
       lapDistPct: Math.max(0, Math.min(1, Number(s.lapDistPct))),
@@ -19,8 +23,31 @@ export function resampleByLapDist(samples = [], numPoints = 100) {
       brake: Number(s.brake ?? 0) || 0,
       gear: Math.round(Number(s.gear ?? 0) || 0),
       timeSec: Number(s.timeSec ?? 0) || 0,
-    }))
-    .sort((a, b) => a.lapDistPct - b.lapDistPct);
+    }));
+
+  if (cleaned.length < 2) return cleaned;
+
+  const segments = [[]];
+  for (const sample of cleaned) {
+    const curSeg = segments[segments.length - 1];
+    if (curSeg.length > 0) {
+      const prev = curSeg[curSeg.length - 1];
+      if (prev.lapDistPct > 0.85 && sample.lapDistPct < 0.15) {
+        segments.push([]);
+      }
+    }
+    segments[segments.length - 1].push(sample);
+  }
+
+  let best = segments[0];
+  for (const seg of segments) {
+    if (seg.length > best.length) best = seg;
+  }
+  return best.sort((a, b) => a.lapDistPct - b.lapDistPct);
+}
+
+export function resampleByLapDist(samples = [], numPoints = 100) {
+  const valid = unwrapLapSamples(samples);
 
   if (valid.length === 0) return [];
   const n = Math.max(2, Number(numPoints) || 100);

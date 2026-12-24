@@ -50,8 +50,8 @@ jobs:
             echo "ERROR: Potential Bearer token found in public artifacts."
             exit 1
           fi
-          if find _site -type f -name '*.sto' | grep -q .; then
-            echo "ERROR: .sto binary found in build output."
+          if find _site -path '_site/setups' -prune -o -type f -name '*.sto' -print | grep -q .; then
+            echo "ERROR: Unexpected .sto binary found outside _site/setups/."
             exit 1
           fi
           echo "Artifact hygiene check passed."

@@ -482,19 +482,32 @@ export function buildGuideThread({ series = "imsa", lang = "es", origin = "https
   };
 }
 
+const slugPart = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "default";
+
+/** Composite dedupe key requiring exact (season, week, series, trackSlug, layout). */
+export function buildWeeklyDedupeKey({ season = SEASON_LABEL, weekNum = 1, series = "", track = "", config = "" } = {}) {
+  const key = trackKey(track);
+  const trackSlug = (key && TRACK_SLUGS[key]) || slugPart(track);
+  return [slugPart(season), "w" + pad2(weekNum), slugPart(series), trackSlug, slugPart(config)].join(":");
+}
+
 /**
  * Weekly update inside the series thread: track resource + track guide + at least 1 real hotlap per class/category (meta car first).
  * Sent as plain text ONLY (no custom embeds, no SUPPRESS_EMBEDS flag) with each YouTube URL on its own bare line
  * so Discord renders the playable YouTube preview/player. Zero /guides/ links, zero empty fields or broken placeholders.
  */
-export function buildWeeklyUpdate({ series = "imsa", lang = "es", weekNum = 1, track = "", config = "", hotlap = null, video = null, hotlaps = null, origin = "https://muntru.me" } = {}) {
+export function buildWeeklyUpdate({ series = "imsa", season = SEASON_LABEL, lang = "es", weekNum = 1, track = "", config = "", hotlap = null, video = null, hotlaps = null, origin = "https://muntru.me" } = {}) {
   const cfg = SERIES_GUIDES[series];
   if (!cfg || !String(track || "").trim()) return null;
   const t = tr(lang);
   const trackName = clean(track, 90);
   const layout = clean(config, 40);
+  const matchedTrackKey = trackKey(trackName);
   const trackUrl = trackPageUrl(trackName, origin);
-  const trackVid = youtubeId(video) || TRACK_VIDEOS[trackKey(trackName)] || null;
+  const explicitVid = youtubeId(video);
+  const trackVid = explicitVid || (matchedTrackKey ? TRACK_VIDEOS[matchedTrackKey] : null) || null;
+  // Require exact track match (or explicit track video/hotlaps) so unknown tracks never cross-post unrelated videos.
+  if (!matchedTrackKey && !explicitVid && !Array.isArray(hotlaps)) return null;
   const rawHotlaps = Array.isArray(hotlaps)
     ? hotlaps.map((h) => {
       const id = youtubeId(h && (h.id || h.url));
@@ -506,7 +519,7 @@ export function buildWeeklyUpdate({ series = "imsa", lang = "es", weekNum = 1, t
 
   const titleTrack = layout ? trackName + " (" + layout + ")" : trackName;
   const lines = [
-    "**" + SEASON_LABEL + " · " + titleTrack + "** — " + cfg.open,
+    "**" + clean(season || SEASON_LABEL, 24) + " · " + titleTrack + "** — " + cfg.open,
   ];
   if (trackUrl) lines.push(t.trackCard + ": <" + trackUrl + ">");
   const cleanHotlap = clean(hotlap, 40);
@@ -530,7 +543,7 @@ export function buildWeeklyUpdate({ series = "imsa", lang = "es", weekNum = 1, t
   return {
     content,
     allowed_mentions: { parse: [] },
-    dedupeKey: "week:" + cfg.key + ":" + weekNum,
+    dedupeKey: buildWeeklyDedupeKey({ season, weekNum, series: cfg.key, track: trackName, config: layout }),
   };
 }
 
@@ -591,11 +604,14 @@ export async function runGuidesHotlaps({ env = {}, api, store, weekly = {}, now 
   const state = (store && (await store.get(GUIDES_KEY))) || {};
   const threads = { ...(state.threads || {}) };
   const weeks = { ...(state.weeks || {}) };
+  const weekKeys = { ...(state.weekKeys || {}) };
   let active = null;
   let tagIds = null; // forum tag name -> id (fetched once, only when a thread must be created)
   const actions = [];
   for (const series of order) {
     const wk = weekly[series] || null;
+    const wkKey = wk ? buildWeeklyDedupeKey({ season: wk.season || SEASON_LABEL, weekNum: wk.weekNum, series, track: wk.track, config: wk.config }) : null;
+    const isAlreadyPosted = Boolean(wk && ((weekKeys[series] && weekKeys[series] === wkKey) || (!weekKeys[series] && weeks[series] === wk.weekNum)));
     if (!threads[series]) {
       if (active === null) {
         const res = await bounded(() => api("GET", "/guilds/" + String(env.DISCORD_GUILD_ID || "1188239582865661992") + "/threads/active"), timeoutMs);
@@ -627,19 +643,20 @@ export async function runGuidesHotlaps({ env = {}, api, store, weekly = {}, now 
         threads[series] = String(res.data.id);
         actions.push({ series, action: "created", id: threads[series] });
       }
-      if (!wk || weeks[series] === wk.weekNum) continue;
+      if (!wk || isAlreadyPosted) continue;
     }
-    if (!wk || weeks[series] === wk.weekNum) { actions.push({ series, action: "skipped", reason: wk ? "already_posted" : "no_week" }); continue; }
-    const upd = buildWeeklyUpdate({ series, lang: l, weekNum: wk.weekNum, track: wk.track, config: wk.config, hotlap: wk.hotlap, video: wk.video, hotlaps: wk.hotlaps, origin });
-    if (!upd) { actions.push({ series, action: "skipped", reason: "no_video" }); continue; }
+    if (!wk || isAlreadyPosted) { actions.push({ series, action: "skipped", reason: wk ? "already_posted" : "no_week" }); continue; }
+    const upd = buildWeeklyUpdate({ series, season: wk.season || SEASON_LABEL, lang: l, weekNum: wk.weekNum, track: wk.track, config: wk.config, hotlap: wk.hotlap, video: wk.video, hotlaps: wk.hotlaps, origin });
+    if (!upd) { actions.push({ series, action: "skipped", reason: "no_exact_match" }); continue; }
     if (dryRun) { actions.push({ series, action: "would_update", payload: upd }); continue; }
     const { dedupeKey, ...body } = upd;
     const res = await bounded(() => api("POST", "/channels/" + threads[series] + "/messages", body), timeoutMs);
     if (!res || !res.ok) { log({ msg: "guides_update_failed", series, status: res && res.status }); actions.push({ series, action: "failed", status: res && res.status }); break; }
     weeks[series] = wk.weekNum;
+    weekKeys[series] = upd.dedupeKey;
     actions.push({ series, action: "updated", id: (res.data && res.data.id) || null });
   }
   const changed = actions.some((a) => a.action === "created" || a.action === "updated" || a.action === "adopted");
-  if (!dryRun && changed && store) await store.put(GUIDES_KEY, { threads, weeks, at: now });
+  if (!dryRun && changed && store) await store.put(GUIDES_KEY, { threads, weeks, weekKeys, at: now });
   return { ok: !actions.some((a) => a.action === "failed"), action: changed ? "sent" : (dryRun ? "dry" : "skipped"), actions, writes: !dryRun && changed ? 1 : 0 };
 }

@@ -5,6 +5,21 @@
  * concise technical chat prompt + optional voice cue (disabled by default).
  */
 
+function extractValidLapSec(lap) {
+  if (typeof lap === "number" || typeof lap === "string") {
+    const n = Number(lap);
+    return Number.isFinite(n) && n > 0 ? n : null;
+  }
+  if (lap && typeof lap === "object") {
+    if (lap.isValid === false || lap.isIncomplete === true || lap.yellowFlag === true || lap.offTrack === true) {
+      return null;
+    }
+    const n = Number(lap.timeSec ?? lap.lapTimeSec ?? lap.sec);
+    return Number.isFinite(n) && n > 0 ? n : null;
+  }
+  return null;
+}
+
 export function buildSessionReport({
   car = "",
   track = "",
@@ -13,7 +28,9 @@ export function buildSessionReport({
   corners = [],
   voiceEnabled = false,
 } = {}) {
-  const validLaps = (Array.isArray(laps) ? laps : []).filter((l) => Number.isFinite(Number(l)) && Number(l) > 0).map(Number);
+  const rawLaps = Array.isArray(laps) ? laps : [];
+  const validLaps = rawLaps.map(extractValidLapSec).filter((n) => n !== null);
+  const ignoredLapCount = rawLaps.length - validLaps.length;
   if (validLaps.length === 0) {
     return {
       status: "empty",
@@ -21,6 +38,7 @@ export function buildSessionReport({
       track: String(track || ""),
       season: String(season || "27S1"),
       lapCount: 0,
+      ignoredLapCount,
       bestLapSec: null,
       avgLapSec: null,
       consistencyPct: null,
@@ -67,6 +85,7 @@ export function buildSessionReport({
     track: String(track || ""),
     season: String(season || "27S1"),
     lapCount: validLaps.length,
+    ignoredLapCount,
     bestLapSec: Number(bestLapSec.toFixed(3)),
     avgLapSec: Number(avgLapSec.toFixed(3)),
     consistencyPct,

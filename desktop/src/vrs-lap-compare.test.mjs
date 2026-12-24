@@ -36,3 +36,20 @@ test("compareLapTraces handles empty state and calculates delta + topLosses", ()
   assert.ok(cmp.topLosses.length > 0);
   assert.ok(cmp.points[2].speedDiffKph < 0);
 });
+
+test("compareLapTraces handles lapDistPct wrap-around (0.99 -> 0.01) without delta spikes", () => {
+  const userWithLeadIn = [
+    { lapDistPct: 0.99, speedKph: 205, throttle: 1, brake: 0, gear: 5, timeSec: -0.5 },
+    { lapDistPct: 0.01, speedKph: 210, throttle: 1, brake: 0, gear: 5, timeSec: 0.2 },
+    { lapDistPct: 0.5, speedKph: 140, throttle: 0.5, brake: 0.3, gear: 3, timeSec: 5.1 },
+    { lapDistPct: 0.98, speedKph: 208, throttle: 1, brake: 0, gear: 5, timeSec: 10.1 },
+  ];
+  const ref = [
+    { lapDistPct: 0.01, speedKph: 210, throttle: 1, brake: 0, gear: 5, timeSec: 0.2 },
+    { lapDistPct: 0.5, speedKph: 145, throttle: 0.6, brake: 0.2, gear: 3, timeSec: 5.0 },
+    { lapDistPct: 0.98, speedKph: 210, throttle: 1, brake: 0, gear: 5, timeSec: 10.0 },
+  ];
+  const cmp = compareLapTraces(userWithLeadIn, ref, { numPoints: 10 });
+  assert.equal(cmp.status, "ready");
+  assert.ok(cmp.totalDeltaSec >= 0 && cmp.totalDeltaSec <= 0.2, `Expected clean delta ~0.1s, got ${cmp.totalDeltaSec}`);
+});

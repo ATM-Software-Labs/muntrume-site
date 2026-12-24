@@ -98,11 +98,11 @@ DriverInfo:
     UserName: "Eduardo"
     AbbrevName: "Eduardo"
     CarNumber: "22"
-    CarPath: "dallarap217"
-    CarScreenName: "Dallara P217 LMP2"
-    CarClassShortName: "LMP2"
-    CarClassColor: 0x10b981
-    CarClassEstLapTime: 113.5
+    CarPath: "mclaren720sgt3evo"
+    CarScreenName: "McLaren 720S GT3"
+    CarClassShortName: "GT3"
+    CarClassColor: 0x38bdf8
+    CarClassEstLapTime: 119.5
     IRating: 4650
     LicString: "A 4.60"
     CarIsPaceCar: 0
@@ -124,8 +124,8 @@ DriverInfo:
     UserName: "Mateo Berbis"
     AbbrevName: "M. Berbis"
     CarNumber: "1"
-    CarPath: "bmwm4gt3"
-    CarScreenName: "BMW M4 GT3"
+    CarPath: "porsche992rgt3"
+    CarScreenName: "Porsche 911 GT3 R"
     CarClassShortName: "GT3"
     CarClassColor: 0x38bdf8
     CarClassEstLapTime: 119.3
@@ -221,7 +221,7 @@ DriverInfo:
   - CarIdx: 16
     UserName: "Dan Suzuki"
     AbbrevName: "D. Suzuki"
-    CarNumber: "33"
+    CarNumber: "32"
     CarPath: "dallarap217"
     CarScreenName: "Dallara P217 LMP2"
     CarClassShortName: "LMP2"
@@ -495,244 +495,74 @@ export class MockTelemetryProvider {
     const carIdxOnPitRoad = new Array(64).fill(false);
     const carIdxTrackSurface = new Array(64).fill(3);
 
-    // GTPs (Cars 1, 2, 4)
-    carIdxLapDistPct[1] = ((t * 0.010 + 0.35) % 1.0);
-    carIdxPosition[1] = 1;
-    carIdxClassPosition[1] = 1;
-    carIdxBestLapTime[1] = 108.192;
-    carIdxLastLapTime[1] = 108.450;
-    carIdxF2Time[1] = 0;
+    // GTP (9 cars — realistic mixed Elo deltas: P1 Jaminet +, P2 Nasr +, P3 Rogers -)
+    const gtpOrder: Array<[number, number, number, number, number]> = [
+      [1, 0.35, 108.192, 108.450, 0.00],    // P1 Mathieu Jaminet (6240) -> +iR
+      [2, 0.335, 108.310, 108.540, 1.45],   // P2 Felipe Nasr (5890) -> +iR
+      [23, 0.320, 108.090, 108.310, 2.90],  // P3 Josh Rogers (10120) -> -iR
+      [22, 0.305, 108.010, 108.250, 4.10],  // P4 Max Verstappen (9450)
+      [24, 0.290, 108.260, 108.490, 5.80],  // P5 Sebastian Job (9880)
+      [25, 0.275, 108.410, 108.660, 7.25],  // P6 Chris Lulham (8760)
+      [14, 0.260, 108.640, 108.880, 9.10],  // P7 Suellio Almeida (5480)
+      [4, 0.245, 108.750, 109.010, 11.40],  // P8 Renger van der Zande (5120)
+      [13, 0.230, 108.920, 109.180, 14.20], // P9 Dave Cam (4320)
+    ];
+    gtpOrder.forEach(([idx, off, best, last, gap], i) => {
+      carIdxLapDistPct[idx] = ((t * 0.010 + off) % 1.0);
+      carIdxPosition[idx] = i + 1;
+      carIdxClassPosition[idx] = i + 1;
+      carIdxBestLapTime[idx] = best;
+      carIdxLastLapTime[idx] = last;
+      carIdxF2Time[idx] = gap;
+    });
 
-    carIdxLapDistPct[2] = ((t * 0.010 + 0.33) % 1.0);
-    carIdxPosition[2] = 2;
-    carIdxClassPosition[2] = 2;
-    carIdxBestLapTime[2] = 108.410;
-    carIdxLastLapTime[2] = 108.620;
-    carIdxF2Time[2] = 2.15;
+    // LMP2 (6 cars — realistic mixed Elo deltas: P1 Dan Suzuki +, P2 Gustavo Ariel -, P3 Yohann Harth -)
+    const lmp2Order: Array<[number, number, number, number, number]> = [
+      [16, 0.16, 113.210, 113.480, 18.20],  // P1 Dan Suzuki (4260) -> +iR
+      [26, 0.14, 113.090, 113.340, 19.65],  // P2 Gustavo Ariel (8420) -> -iR
+      [27, 0.12, 113.280, 113.520, 21.40],  // P3 Yohann Harth (7910) -> -iR
+      [5, 0.10, 113.420, 113.680, 23.10],   // P4 Ben Keating (4100)
+      [15, 0.08, 113.610, 113.840, 25.50],  // P5 Basic Ollie (3920)
+      [17, 0.06, 114.050, 114.280, 28.60],  // P6 Heikki360 (3680)
+    ];
+    lmp2Order.forEach(([idx, off, best, last, gap], i) => {
+      carIdxLapDistPct[idx] = ((t * 0.009 + off) % 1.0);
+      carIdxPosition[idx] = 10 + i;
+      carIdxClassPosition[idx] = i + 1;
+      carIdxBestLapTime[idx] = best;
+      carIdxLastLapTime[idx] = last;
+      carIdxF2Time[idx] = gap;
+    });
 
-    carIdxLapDistPct[4] = ((t * 0.010 + 0.30) % 1.0);
-    carIdxPosition[4] = 3;
-    carIdxClassPosition[4] = 3;
-    carIdxBestLapTime[4] = 108.750;
-    carIdxLastLapTime[4] = 109.010;
-    carIdxF2Time[4] = 5.40;
-
-    // LMP2s (Cars 5, 6)
-    carIdxLapDistPct[5] = ((t * 0.009 + 0.15) % 1.0);
-    carIdxPosition[5] = 4;
-    carIdxClassPosition[5] = 1;
-    carIdxBestLapTime[5] = 113.120;
-    carIdxF2Time[5] = 14.20;
-
-    carIdxLapDistPct[6] = ((t * 0.009 + 0.12) % 1.0);
-    carIdxPosition[6] = 5;
-    carIdxClassPosition[6] = 2;
-    carIdxBestLapTime[6] = 113.480;
-    carIdxF2Time[6] = 17.80;
-
-    // GT3s (Cars 8, 9, 3-Alberto, 7, 11, 10)
-    // Car 8 (P1 GT3)
-    carIdxLapDistPct[8] = ((playerDistPct + 0.035) % 1.0);
-    carIdxPosition[8] = 6;
-    carIdxClassPosition[8] = 1;
-    carIdxBestLapTime[8] = 119.240;
-    carIdxLastLapTime[8] = 119.410;
-    carIdxF2Time[8] = 32.10;
-
-    // Car 9 (P2 GT3, immediately ahead of Alberto)
-    carIdxLapDistPct[9] = ((playerDistPct + 0.012) % 1.0);
-    carIdxPosition[9] = 7;
-    carIdxClassPosition[9] = 2;
-    carIdxBestLapTime[9] = 119.390;
-    carIdxLastLapTime[9] = 119.550;
-    carIdxF2Time[9] = 34.60;
-
-    // Car 3 (Alberto - P3 GT3)
-    carIdxLapDistPct[3] = playerDistPct;
-    carIdxPosition[3] = 8;
-    carIdxClassPosition[3] = 3;
-    carIdxBestLapTime[3] = 119.510;
-    carIdxLastLapTime[3] = 119.680;
-    carIdxF2Time[3] = 35.85;
-    carIdxOnPitRoad[3] = onPit;
-
-    // Car 7 (P4 GT3, immediately behind Alberto)
-    carIdxLapDistPct[7] = ((playerDistPct - 0.015 + 1.0) % 1.0);
-    carIdxPosition[7] = 9;
-    carIdxClassPosition[7] = 4;
-    carIdxBestLapTime[7] = 119.780;
-    carIdxLastLapTime[7] = 119.920;
-    carIdxF2Time[7] = 37.10;
-
-    // Car 11 (P5 GT3)
-    carIdxLapDistPct[11] = ((playerDistPct - 0.038 + 1.0) % 1.0);
-    carIdxPosition[11] = 10;
-    carIdxClassPosition[11] = 5;
-    carIdxBestLapTime[11] = 119.620;
-    carIdxLastLapTime[11] = 119.850;
-    carIdxF2Time[11] = 39.95;
-
-    // Car 10 (P6 GT3, in pit)
-    carIdxLapDistPct[10] = ((playerDistPct - 0.080 + 1.0) % 1.0);
-    carIdxPosition[10] = 11;
-    carIdxClassPosition[10] = 6;
-    carIdxBestLapTime[10] = 120.110;
-    carIdxLastLapTime[10] = 135.200;
-    carIdxF2Time[10] = 55.40;
-    carIdxOnPitRoad[10] = true;
-
-    // Streamers — GTP (14: Suellio, 13: Dave Cam)
-    carIdxLapDistPct[14] = ((t * 0.010 + 0.28) % 1.0);
-    carIdxPosition[14] = 12;
-    carIdxClassPosition[14] = 4;
-    carIdxBestLapTime[14] = 108.640;
-    carIdxLastLapTime[14] = 108.880;
-    carIdxF2Time[14] = 7.90;
-
-    carIdxLapDistPct[13] = ((t * 0.010 + 0.25) % 1.0);
-    carIdxPosition[13] = 13;
-    carIdxClassPosition[13] = 5;
-    carIdxBestLapTime[13] = 108.920;
-    carIdxLastLapTime[13] = 109.180;
-    carIdxF2Time[13] = 11.40;
-
-    // Streamers — LMP2 (15: Basic Ollie, 16: Dan Suzuki, 17: Heikki360)
-    carIdxLapDistPct[15] = ((t * 0.009 + 0.09) % 1.0);
-    carIdxPosition[15] = 14;
-    carIdxClassPosition[15] = 3;
-    carIdxBestLapTime[15] = 113.610;
-    carIdxLastLapTime[15] = 113.840;
-    carIdxF2Time[15] = 21.10;
-
-    carIdxLapDistPct[16] = ((t * 0.009 + 0.06) % 1.0);
-    carIdxPosition[16] = 15;
-    carIdxClassPosition[16] = 4;
-    carIdxBestLapTime[16] = 113.740;
-    carIdxLastLapTime[16] = 113.990;
-    carIdxF2Time[16] = 24.30;
-
-    carIdxLapDistPct[17] = ((t * 0.009 + 0.03) % 1.0);
-    carIdxPosition[17] = 16;
-    carIdxClassPosition[17] = 5;
-    carIdxBestLapTime[17] = 114.050;
-    carIdxLastLapTime[17] = 114.280;
-    carIdxF2Time[17] = 28.60;
-
-    // Streamers — GT3 (20: Misha, 18: Matt Malone, 21: Digoracing, 19: Quirkitized)
-    carIdxLapDistPct[20] = ((playerDistPct - 0.110 + 1.0) % 1.0);
-    carIdxPosition[20] = 17;
-    carIdxClassPosition[20] = 7;
-    carIdxBestLapTime[20] = 119.980;
-    carIdxLastLapTime[20] = 120.210;
-    carIdxF2Time[20] = 58.10;
-
-    carIdxLapDistPct[18] = ((playerDistPct - 0.135 + 1.0) % 1.0);
-    carIdxPosition[18] = 18;
-    carIdxClassPosition[18] = 8;
-    carIdxBestLapTime[18] = 120.240;
-    carIdxLastLapTime[18] = 120.490;
-    carIdxF2Time[18] = 61.50;
-
-    carIdxLapDistPct[21] = ((playerDistPct - 0.160 + 1.0) % 1.0);
-    carIdxPosition[21] = 19;
-    carIdxClassPosition[21] = 9;
-    carIdxBestLapTime[21] = 120.360;
-    carIdxLastLapTime[21] = 120.610;
-    carIdxF2Time[21] = 64.90;
-
-    carIdxLapDistPct[19] = ((playerDistPct - 0.185 + 1.0) % 1.0);
-    carIdxPosition[19] = 20;
-    carIdxClassPosition[19] = 10;
-    carIdxBestLapTime[19] = 120.520;
-    carIdxLastLapTime[19] = 120.780;
-    carIdxF2Time[19] = 68.40;
-
-    // Extra GTP (22..25)
-    carIdxLapDistPct[22] = ((t * 0.010 + 0.42) % 1.0);
-    carIdxPosition[22] = 21;
-    carIdxClassPosition[22] = 6;
-    carIdxBestLapTime[22] = 108.010;
-    carIdxLastLapTime[22] = 108.250;
-    carIdxF2Time[22] = 12.10;
-
-    carIdxLapDistPct[23] = ((t * 0.010 + 0.40) % 1.0);
-    carIdxPosition[23] = 22;
-    carIdxClassPosition[23] = 7;
-    carIdxBestLapTime[23] = 108.090;
-    carIdxLastLapTime[23] = 108.310;
-    carIdxF2Time[23] = 12.80;
-
-    carIdxLapDistPct[24] = ((t * 0.010 + 0.38) % 1.0);
-    carIdxPosition[24] = 23;
-    carIdxClassPosition[24] = 8;
-    carIdxBestLapTime[24] = 108.260;
-    carIdxLastLapTime[24] = 108.490;
-    carIdxF2Time[24] = 13.40;
-
-    carIdxLapDistPct[25] = ((t * 0.010 + 0.36) % 1.0);
-    carIdxPosition[25] = 24;
-    carIdxClassPosition[25] = 9;
-    carIdxBestLapTime[25] = 108.410;
-    carIdxLastLapTime[25] = 108.660;
-    carIdxF2Time[25] = 14.00;
-
-    // Extra LMP2 (26..27)
-    carIdxLapDistPct[26] = ((t * 0.009 + 0.19) % 1.0);
-    carIdxPosition[26] = 25;
-    carIdxClassPosition[26] = 6;
-    carIdxBestLapTime[26] = 113.090;
-    carIdxLastLapTime[26] = 113.340;
-    carIdxF2Time[26] = 29.80;
-
-    carIdxLapDistPct[27] = ((t * 0.009 + 0.17) % 1.0);
-    carIdxPosition[27] = 26;
-    carIdxClassPosition[27] = 7;
-    carIdxBestLapTime[27] = 113.280;
-    carIdxLastLapTime[27] = 113.520;
-    carIdxF2Time[27] = 30.90;
-
-    // Extra GT3 (28..33)
-    carIdxLapDistPct[28] = ((playerDistPct - 0.210 + 1.0) % 1.0);
-    carIdxPosition[28] = 27;
-    carIdxClassPosition[28] = 11;
-    carIdxBestLapTime[28] = 119.530;
-    carIdxLastLapTime[28] = 119.790;
-    carIdxF2Time[28] = 70.20;
-
-    carIdxLapDistPct[29] = ((playerDistPct - 0.235 + 1.0) % 1.0);
-    carIdxPosition[29] = 28;
-    carIdxClassPosition[29] = 12;
-    carIdxBestLapTime[29] = 119.610;
-    carIdxLastLapTime[29] = 119.860;
-    carIdxF2Time[29] = 72.10;
-
-    carIdxLapDistPct[30] = ((playerDistPct - 0.260 + 1.0) % 1.0);
-    carIdxPosition[30] = 29;
-    carIdxClassPosition[30] = 13;
-    carIdxBestLapTime[30] = 119.720;
-    carIdxLastLapTime[30] = 119.990;
-    carIdxF2Time[30] = 74.00;
-
-    carIdxLapDistPct[31] = ((playerDistPct - 0.285 + 1.0) % 1.0);
-    carIdxPosition[31] = 30;
-    carIdxClassPosition[31] = 14;
-    carIdxBestLapTime[31] = 119.840;
-    carIdxLastLapTime[31] = 120.110;
-    carIdxF2Time[31] = 76.30;
-
-    carIdxLapDistPct[32] = ((playerDistPct - 0.310 + 1.0) % 1.0);
-    carIdxPosition[32] = 31;
-    carIdxClassPosition[32] = 15;
-    carIdxBestLapTime[32] = 120.410;
-    carIdxLastLapTime[32] = 120.690;
-    carIdxF2Time[32] = 79.10;
-
-    carIdxLapDistPct[33] = ((playerDistPct - 0.335 + 1.0) % 1.0);
-    carIdxPosition[33] = 32;
-    carIdxClassPosition[33] = 16;
-    carIdxBestLapTime[33] = 119.440;
-    carIdxLastLapTime[33] = 119.710;
-    carIdxF2Time[33] = 81.40;
+    // GT3 (17 cars — MMT trio #1 Mateo P1, #16 Alberto P3, #22 Eduardo P4; mixed Elo deltas +/-)
+    const gt3Order: Array<[number, number, number, number, number, boolean?]> = [
+      [8, 0.035, 119.240, 119.410, 34.10],       // P1 Mateo Berbis #1 (Porsche 911 GT3 R, 6100) -> +iR
+      [29, 0.014, 119.390, 119.550, 35.40],      // P2 Mitchell deJong #27 (Huracán EVO2, 8250) -> +iR
+      [3, 0.000, 119.510, 119.680, 36.25, onPit],// P3 Alberto Trujillo #16 (Mustang GT3, 2840) -> +iR
+      [6, -0.012, 119.560, 119.740, 37.10],      // P4 Eduardo #22 (McLaren 720S GT3, 4650) -> +iR
+      [31, -0.024, 119.640, 119.860, 38.45],     // P5 Kevin Ellis Jr #81 (Audi R8 LMS EVO II, 8910) -> -iR
+      [30, -0.042, 119.720, 119.990, 40.20],     // P6 Casey Kirwan #95 (Corvette Z06 GT3.R, 7620) -> -iR
+      [33, -0.060, 119.440, 119.710, 42.10],     // P7 Daniel Morad #57 (AMG GT3 Evo, 7340)
+      [28, -0.078, 119.530, 119.790, 44.00],     // P8 Beckham Jacir #18 (McLaren 720S GT3, 6840)
+      [9, -0.096, 119.690, 119.920, 46.15],      // P9 Kevin Estre #912 (Porsche 992 GT3 R, 5800)
+      [7, -0.114, 119.780, 119.980, 48.30],      // P10 Daniel Juncadella #97 (AMG GT3, 4950)
+      [11, -0.132, 119.620, 119.850, 50.60],     // P11 Albert Costa #34 (Ferrari 296 GT3, 4890)
+      [32, -0.150, 120.410, 120.690, 53.20],     // P12 Jimmy Broadbent #87 (AMG GT3 Evo, 4480)
+      [20, -0.172, 119.980, 120.210, 56.10],     // P13 Misha Charoudin #77 (BMW M4 GT3, 3840)
+      [18, -0.194, 120.240, 120.490, 59.50],     // P14 Matt Malone #44 (Ferrari 296 GT3, 3590)
+      [10, -0.216, 120.110, 135.200, 64.40, true], // P15 Alex Riberas #23 (Aston Martin, 3450, PIT)
+      [21, -0.240, 120.360, 120.610, 67.90],     // P16 Digoracing #55 (AMG GT3, 3390)
+      [19, -0.265, 120.520, 120.780, 71.40],     // P17 Quirkitized #19 (Porsche 992 GT3 R, 3210)
+    ];
+    gt3Order.forEach(([idx, relOff, best, last, gap, pit], i) => {
+      carIdxLapDistPct[idx] = ((playerDistPct + relOff + 1.0) % 1.0);
+      carIdxPosition[idx] = 16 + i;
+      carIdxClassPosition[idx] = i + 1;
+      carIdxBestLapTime[idx] = best;
+      carIdxLastLapTime[idx] = last;
+      carIdxF2Time[idx] = gap;
+      if (pit) carIdxOnPitRoad[idx] = true;
+    });
 
     // Fuel simulation (slow drain of ~3.15 L/lap)
     this.fuelRemaining = Math.max(5.0, this.fuelRemaining - 0.003);

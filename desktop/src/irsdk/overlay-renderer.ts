@@ -88,8 +88,12 @@ const V2_CSS = `
 .mmt-v2 .c-name{width:122px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:12.5px}
 .mmt-v2 .c-brand{width:18px;height:16px;padding:1px;box-sizing:border-box;flex-shrink:0;overflow:hidden;border-radius:3px;margin-right:3px;display:inline-flex;align-items:center;justify-content:center;opacity:1;filter:none}
 .mmt-v2 .c-brand.is-round{width:16px;height:16px;border-radius:999px}
-.mmt-v2.logo-white .c-brand{filter:brightness(0) invert(1);opacity:.95}
-.mmt-v2.logo-color .c-brand{filter:none;opacity:1}
+.mmt-v2.logo-white .c-brand svg[data-logo-kind="silhouette"]{filter:brightness(0) invert(1);opacity:.95}
+.mmt-v2.logo-white .c-brand svg[data-logo-kind="badge-dark"]{filter:grayscale(1) contrast(1.45) brightness(1.18);opacity:.96}
+.mmt-v2.logo-white .c-brand svg[data-logo-kind="badge-light"]{filter:grayscale(1) contrast(1.35) brightness(1.1);opacity:.96}
+.mmt-v2.logo-color .c-brand svg{filter:none;opacity:1}
+.mmt-v2.is-replay .mmt-v2-head{opacity:.88}
+.mmt-v2 .mmt-v2-rbadge{display:inline-flex;align-items:center;padding:1px 4px;border-radius:3px;background:rgba(148,163,184,.22);color:#cbd5e1;font-size:9px;font-weight:800;letter-spacing:.04em}
 .mmt-v2 .c-brand svg,.mmt-v2 .c-brand img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;image-rendering:-webkit-optimize-contrast}
 .mmt-v2-logotgl{appearance:none;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#e2e8f0;border-radius:3px;padding:1px 5px;margin-left:2px;font:700 9.5px/1.2 ${V2_TXT_FONT};letter-spacing:.03em;cursor:pointer;text-transform:uppercase}
 .mmt-v2-logotgl:hover{background:rgba(255,255,255,.14)}
@@ -682,6 +686,9 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
       const logoBtn = blockIdx === 0
         ? `<button type="button" class="mmt-v2-logotgl" data-mmt-logo-toggle="1" title="Cambiar modo de logos (blanco / color)" aria-label="Cambiar modo de logos">${logoMode === "color" ? "●" : "○"}</button>`
         : "";
+      const replayBadge = blockIdx === 0 && isReplay
+        ? '<span class="mmt-v2-rbadge" title="Modo Replay activo">REPLAY</span>'
+        : "";
       const headHtml = `
         <div class="mmt-v2-head" style="--cls:${accent}">
           <span class="mmt-v2-sess s-${sum.sessChar}" title="${sum.sessLabel}">${sum.sessChar}</span>
@@ -691,7 +698,7 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
           <span class="mmt-v2-hi" title="Temperatura de pista">${V2_ICON_TRACK}<span class="n">${sum.trackTemp}</span></span>
           ${clsSof > 0 ? `<span class="mmt-v2-hi" title="Strength of field de la clase"><b>SOF</b><span class="n">${clsSof}</span></span>` : ""}
           <span class="mmt-v2-hi" title="Coches en la clase">${V2_ICON_CAR}<span class="n">${clsCars}</span></span>
-          ${logoBtn}
+          ${replayBadge}${logoBtn}
         </div>
       `;
 
@@ -827,11 +834,11 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
       ev.stopPropagation();
       const next: OverlayLogoMode = getOverlayLogoMode() === "color" ? "white" : "color";
       setOverlayLogoMode(next);
-      const root = container.querySelector<HTMLElement>(".mmt-v2-std");
-      if (root) {
+      const scope = container.ownerDocument || document;
+      scope.querySelectorAll<HTMLElement>(".mmt-v2-std, .mmt-v2-rel").forEach((root) => {
         root.classList.toggle("logo-color", next === "color");
         root.classList.toggle("logo-white", next === "white");
-      }
+      });
       tgl.textContent = next === "color" ? "●" : "○";
     });
   }
@@ -1254,6 +1261,11 @@ export function renderCarTelemetryDock(container: HTMLElement, state: IrsdkCompu
 }
 
 export function renderDigiFlagPanelWidget(container: HTMLElement, state: IrsdkComputedState, forcePreview = false): void {
+  if (state.isReplayPlaying && !forcePreview) {
+    container.style.display = "none";
+    setHtmlIfChanged(container, "");
+    return;
+  }
   const flags = (state.frame.sessionFlags || 0) | (state.frame.carIdxSessionFlags?.[state.camCarIdx] ?? 0);
   let bg = "";
   let label = "";

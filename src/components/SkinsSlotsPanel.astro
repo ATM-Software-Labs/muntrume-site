@@ -99,12 +99,25 @@
 
   <!-- Collapsible: Transform (closed by default) -->
   <details class="mt-2.5 rounded-lg border border-white/10 bg-slate-900/50 px-2.5 py-1.5 text-[11px]">
-    <summary class="cursor-pointer font-medium text-slate-300">Transform</summary>
+    <summary class="cursor-pointer font-medium text-slate-300">Transform &amp; Acabado</summary>
     <div class="mt-2 grid grid-cols-2 gap-1.5">
       <input type="number" data-tx placeholder="X" class="rounded border border-white/10 bg-slate-950 px-2 py-1 text-white" />
       <input type="number" data-ty placeholder="Y" class="rounded border border-white/10 bg-slate-950 px-2 py-1 text-white" />
       <input type="number" data-tscale value="100" placeholder="Escala %" class="rounded border border-white/10 bg-slate-950 px-2 py-1 text-white" />
       <input type="number" data-trot value="0" placeholder="Rot °" class="rounded border border-white/10 bg-slate-950 px-2 py-1 text-white" />
+    </div>
+    <div class="mt-1.5 flex items-center gap-1.5">
+      <select data-decal-finish aria-label="Acabado PBR" class="flex-1 rounded border border-white/10 bg-slate-950 px-2 py-1 text-white">
+        <option value="default">Acabado: Default</option>
+        <option value="gloss">Gloss</option>
+        <option value="satin">Satin</option>
+        <option value="matte">Matte</option>
+      </select>
+      <button type="button" data-slot-reset title="Restaurar capas al estado por defecto" class="rounded border border-rose-500/40 bg-rose-500/10 px-2 py-1 text-[10px] font-medium text-rose-200 hover:bg-rose-500/20">Reset</button>
+    </div>
+    <div class="mt-1.5 grid grid-cols-2 gap-1.5">
+      <button type="button" data-slot-export-json class="rounded border border-white/15 px-2 py-1 text-[10px] text-slate-200 hover:bg-white/10">Export JSON</button>
+      <button type="button" data-slot-import-json class="rounded border border-white/15 px-2 py-1 text-[10px] text-slate-200 hover:bg-white/10">Import JSON</button>
     </div>
   </details>
 
@@ -146,11 +159,23 @@
     mirrorSlotToOpposite,
     placeAssetInSlot,
   } from "../lib/skins/template-slots.mjs";
+  import {
+    createDecalLayer,
+    exportDecalProjectJson,
+    importDecalProjectJson,
+    mirrorDecalLayer,
+    resetAllToDefault,
+  } from "../lib/skins/decal-layers.mjs";
 
   document.querySelectorAll<HTMLElement>("[data-slots-panel]").forEach((panel) => {
     let allLocked = true;
+    let decalLayers: ReturnType<typeof createDecalLayer>[] = [];
     const carEl = panel.querySelector<HTMLSelectElement>("[data-slot-car]");
     const slotEl = panel.querySelector<HTMLSelectElement>("[data-slot-id]");
+    const finishEl = panel.querySelector<HTMLSelectElement>("[data-decal-finish]");
+    const resetBtn = panel.querySelector<HTMLButtonElement>("[data-slot-reset]");
+    const exportJsonBtn = panel.querySelector<HTMLButtonElement>("[data-slot-export-json]");
+    const importJsonBtn = panel.querySelector<HTMLButtonElement>("[data-slot-import-json]");
     const fileEl = panel.querySelector<HTMLInputElement>("[data-slot-file]");
     const textEl = panel.querySelector<HTMLInputElement>("[data-slot-text]");
     const colorEl = panel.querySelector<HTMLInputElement>("[data-slot-color]");
@@ -219,6 +244,42 @@
       fineRotationDeg: Number(trotEl?.value || 0),
     });
 
+    const slotToDecalZone = (slotId: string) => {
+      if (slotId.startsWith("hood")) return "hood";
+      if (slotId.startsWith("roof")) return "roof";
+      if (slotId === "door_left") return "door_left";
+      if (slotId === "door_right") return "door_right";
+      if (slotId.includes("wing")) return "wing";
+      return "hood";
+    };
+
+    resetBtn?.addEventListener("click", () => {
+      decalLayers = resetAllToDefault([]);
+      emit({ action: "reset-all", layers: decalLayers, carSlug: carEl?.value || "default" });
+      setStatus("Capas restauradas al estado por defecto.");
+    });
+
+    exportJsonBtn?.addEventListener("click", async () => {
+      const json = exportDecalProjectJson({ carSlug: carEl?.value || "default", layers: decalLayers });
+      try {
+        await navigator.clipboard?.writeText(json);
+        setStatus(`Proyecto JSON copiado (${decalLayers.length} capas).`);
+      } catch {
+        setStatus(`JSON listo (${decalLayers.length} capas).`);
+      }
+      emit({ action: "export-json", json });
+    });
+
+    importJsonBtn?.addEventListener("click", () => {
+      const raw = window.prompt("Pega el JSON del proyecto de decals:");
+      if (!raw) return;
+      const res = importDecalProjectJson(raw);
+      if (!res.ok || !res.project) return setStatus("JSON de decals no válido.");
+      decalLayers = res.project.layers;
+      emit({ action: "import-json", project: res.project });
+      setStatus(`Importadas ${decalLayers.length} capas.`);
+    });
+
     applyBtn?.addEventListener("click", () => {
       const carSlug = carEl?.value || "default";
       const slotId = slotEl?.value || "hood_main";
@@ -226,8 +287,21 @@
       if (!asset) return setStatus("Sube un logo o escribe un texto.");
       const profile = getCarSlotProfile(carSlug) as Record<string, any>;
       const layer = placeAssetInSlot(profile[slotId], asset, readOpts());
-      emit({ action: "apply", layer });
-      setStatus(`Aplicado en ${slotId} (z${layer.zIndex}).`);
+      const decal = createDecalLayer({
+        zone: slotToDecalZone(slotId),
+        finish: finishEl?.value || "default",
+        isText: asset.type === "text",
+        sourceRef: asset.type === "image" ? asset.src : asset.text,
+        zIndex: decalLayers.length + 1,
+        transform: {
+          scaleX: (Number(tscaleEl?.value || 100) || 100) / 100,
+          scaleY: (Number(tscaleEl?.value || 100) || 100) / 100,
+          rotation: Number(trotEl?.value || 0) || 0,
+        },
+      });
+      decalLayers = [...decalLayers, decal];
+      emit({ action: "apply", layer, decal });
+      setStatus(`Aplicado en ${slotId} (${decal.finish}, z${layer.zIndex}).`);
     });
 
     mirrorBtn?.addEventListener("click", () => {
@@ -237,7 +311,10 @@
       if (!asset) return setStatus("Sube un logo o texto primero.");
       const mirrored = mirrorSlotToOpposite(slotId, asset, carSlug, readOpts());
       if (!mirrored) return setStatus("Sin lado opuesto.");
-      emit({ action: "mirror", layer: mirrored });
+      const lastDecal = decalLayers[decalLayers.length - 1];
+      const mirroredDecal = lastDecal ? mirrorDecalLayer(lastDecal) : null;
+      if (mirroredDecal) decalLayers = [...decalLayers, mirroredDecal];
+      emit({ action: "mirror", layer: mirrored, decal: mirroredDecal });
       const mirroredSlotId = (mirrored.meta as { slotId?: string } | undefined)?.slotId || "slot opuesto";
       setStatus(`Espejo en ${mirroredSlotId}.`);
     });

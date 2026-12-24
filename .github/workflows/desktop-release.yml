@@ -90,7 +90,7 @@ jobs:
             SYNC_VER=$(node -p "require('./desktop/src-tauri/tauri.conf.json').version")
             TAG_NAME="desktop-v${SYNC_VER}"
           fi
-          if [ -n "$SYNC_VER" ] && [[ "$SYNC_VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+          if [ -n "$SYNC_VER" ] && [[ "$SYNC_VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
             node -e "
               const fs = require('fs');
               const v = process.argv[1];

@@ -28,3 +28,29 @@ test("buildSessionReport summarizes consistency, top loss corner, prompt, and op
   assert.match(report.prompt, /T1 Rettifilo/);
   assert.match(report.voiceCue, /0\.32 segundos/);
 });
+
+test("buildSessionReport ignores incomplete, off-track, and yellow-flag laps safely", () => {
+  const report = buildSessionReport({
+    car: "Ford Mustang GT3",
+    track: "Sebring",
+    laps: [
+      { timeSec: 118.2, isIncomplete: true },
+      { timeSec: 125.9, yellowFlag: true },
+      { timeSec: 119.4, offTrack: true },
+      { timeSec: 119.8, isValid: true },
+      { timeSec: 120.2 },
+    ],
+  });
+  assert.equal(report.status, "ready");
+  assert.equal(report.lapCount, 2);
+  assert.equal(report.ignoredLapCount, 3);
+  assert.equal(report.bestLapSec, 119.8);
+
+  const allBad = buildSessionReport({
+    car: "Ford Mustang GT3",
+    track: "Sebring",
+    laps: [{ timeSec: 118.0, yellowFlag: true }, { timeSec: 0 }],
+  });
+  assert.equal(allBad.status, "empty");
+  assert.equal(allBad.ignoredLapCount, 2);
+});

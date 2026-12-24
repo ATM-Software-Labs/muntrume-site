@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   BRAND_EMOJIS, CLASS_HOTLAPS, TRACK_SLUGS, neededForumTags, GUIDE_SERIES_ORDER,
-  buildCarButtons, buildGuideThread, buildWeeklyUpdate, emojiRow, fmtDuration, formatWeekTrack, isValidCover, parseBrandEmoji, pickCover, pickSeriesHotlaps, seriesLogo, seriesPageUrl, carPageUrl, trackPageUrl, runGuidesHotlaps, seriesWeek, youtubeId,
+  buildCarButtons, buildGuideThread, buildWeeklyDedupeKey, buildWeeklyUpdate, emojiRow, fmtDuration, formatWeekTrack, isValidCover, parseBrandEmoji, pickCover, pickSeriesHotlaps, seriesLogo, seriesPageUrl, carPageUrl, trackPageUrl, runGuidesHotlaps, seriesWeek, youtubeId,
   GUIDES_FORUM_ID, GUIDES_KEY, SERIES_GUIDES,
 } from "../../workers/muntru-bot/guides-hotlaps.mjs";
 import {
@@ -271,4 +271,13 @@ test("emoji regression: every brand emoji is a well-formed custom emoji with uni
   }
   // YouTube URLs never inside embeds or spoilers in the starter threads
   for (const key of GUIDE_SERIES_ORDER) assert.doesNotMatch(JSON.stringify(buildGuideThread({ series: key })), /youtube\.com|youtu\.be|\|\|/i, key);
+});
+
+test("guides-hotlaps: exact (season, week, series, trackSlug, layout) matching rejects unknown tracks without cross-track fallback", () => {
+  const kBoot = buildWeeklyDedupeKey({ season: "2027 S1", weekNum: 1, series: "imsa", track: "Watkins Glen International", config: "Classic Boot" });
+  const kCup = buildWeeklyDedupeKey({ season: "2027 S1", weekNum: 1, series: "imsa", track: "Watkins Glen International", config: "Cup" });
+  assert.equal(kBoot, "2027-s1:w01:imsa:watkins-glen-international:classic-boot");
+  assert.notEqual(kBoot, kCup, "different layouts produce distinct composite dedupe keys");
+  // Unknown track without explicit video/hotlaps must return null (no cross-track fallback)
+  assert.equal(buildWeeklyUpdate({ series: "imsa", weekNum: 4, track: "Unmapped Fantasy Oval", config: "Short" }), null);
 });
