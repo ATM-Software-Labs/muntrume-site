@@ -93,9 +93,9 @@ const V2_CSS = `
 .mmt-v2.logo-white{--mmt-logo-color:#f8fafc}
 .mmt-v2.logo-black{--mmt-logo-color:#0f172a}
 .mmt-v2.logo-black .c-brand{background:rgba(248,250,252,.88);border-radius:3px;padding:1px}
-.mmt-v2.logo-white .c-brand{color:#f8fafc}
-.mmt-v2.logo-black .c-brand{color:#0f172a}
-.mmt-v2.logo-original .c-brand svg,.mmt-v2.logo-color .c-brand svg,.mmt-v2 .c-brand svg{filter:none;opacity:1}
+.mmt-v2.logo-white .c-brand{color:#f8fafc;--mmt-logo-color:#f8fafc}
+.mmt-v2.logo-black .c-brand{color:#0f172a;--mmt-logo-color:#0f172a}
+.mmt-v2.logo-white .c-brand svg,.mmt-v2.logo-black .c-brand svg,.mmt-v2.logo-original .c-brand svg,.mmt-v2.logo-color .c-brand svg,.mmt-v2 .c-brand svg{filter:none;opacity:1}
 .mmt-v2.is-replay .mmt-v2-head{opacity:.86}
 .mmt-v2.is-replay .mmt-v2-card{opacity:.94}
 .mmt-v2 .mmt-v2-rbadge{display:inline-flex;align-items:center;padding:1px 5px;border-radius:999px;background:rgba(148,163,184,.22);color:#cbd5e1;font-size:8.5px;font-weight:800;letter-spacing:.04em}

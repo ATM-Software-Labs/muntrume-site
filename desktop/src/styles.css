@@ -795,7 +795,7 @@ html[data-brand-logo-mode="white"] .mmt-brand-badge {
 html[data-brand-logo-mode="white"] .mmt-brand-svg > svg,
 html[data-brand-logo-mode="white"] .mmt-brand-badge > svg {
   filter: none !important;
-  color: inherit;
+  color: #f8fafc !important;
 }
 
 html[data-brand-logo-mode="black"] .mmt-brand-svg,
@@ -807,7 +807,7 @@ html[data-brand-logo-mode="black"] .mmt-brand-badge {
 html[data-brand-logo-mode="black"] .mmt-brand-svg > svg,
 html[data-brand-logo-mode="black"] .mmt-brand-badge > svg {
   filter: none !important;
-  color: inherit;
+  color: #0f172a !important;
 }
 
 html[data-brand-logo-mode="black"] .mmt-brand-svg {

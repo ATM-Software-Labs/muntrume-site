@@ -372,21 +372,15 @@ const brandsSchema = {
     .brand-kit-dialog:not([open]) { display: none; }
     .logo-tone-btn { color: var(--r-muted); }
     .logo-tone-btn[aria-pressed="true"] { background: var(--r-accent); color: #04140d; }
+    main.brand-hud[data-logo-tone="white"] { --mmt-logo-color: #f8fafc; }
     main.brand-hud[data-logo-tone="white"] .brand-mark > svg,
-    main.brand-hud[data-logo-tone="white"] .brand-standings-row svg { filter: brightness(0) invert(1); }
-    main.brand-hud[data-logo-tone="white"] .brand-mark > svg[data-logo-kind="badge-dark"],
-    main.brand-hud[data-logo-tone="white"] .brand-standings-row svg[data-logo-kind="badge-dark"] { filter: grayscale(1) invert(1) contrast(2.6) brightness(1.08); }
-    main.brand-hud[data-logo-tone="white"] .brand-mark > svg[data-logo-kind="badge-light"],
-    main.brand-hud[data-logo-tone="white"] .brand-standings-row svg[data-logo-kind="badge-light"] { filter: grayscale(1) contrast(2.4) brightness(1.15); }
+    main.brand-hud[data-logo-tone="white"] .brand-standings-row svg { color: #f8fafc !important; filter: none; }
+    main.brand-hud[data-logo-tone="black"] { --mmt-logo-color: #0f172a; }
     main.brand-hud[data-logo-tone="black"] .brand-mark { background-color: #f1f5f9 !important; border-color: rgba(15, 23, 42, 0.16) !important; }
-    main.brand-hud[data-logo-tone="black"] .brand-mark > svg { filter: brightness(0); }
-    main.brand-hud[data-logo-tone="black"] .brand-mark > svg[data-logo-kind="badge-dark"] { filter: grayscale(1) contrast(2.6) brightness(0.92); }
-    main.brand-hud[data-logo-tone="black"] .brand-mark > svg[data-logo-kind="badge-light"] { filter: grayscale(1) invert(1) contrast(2.4) brightness(0.95); }
+    main.brand-hud[data-logo-tone="black"] .brand-mark > svg { color: #0f172a !important; filter: none; }
     main.brand-hud[data-logo-tone="black"] .brand-standings-row { background-color: #f1f5f9 !important; color: #0f172a !important; border-color: rgba(15, 23, 42, 0.16) !important; }
     main.brand-hud[data-logo-tone="black"] .brand-standings-row span { color: #0f172a !important; }
-    main.brand-hud[data-logo-tone="black"] .brand-standings-row svg { filter: brightness(0); }
-    main.brand-hud[data-logo-tone="black"] .brand-standings-row svg[data-logo-kind="badge-dark"] { filter: grayscale(1) contrast(2.6) brightness(0.92); }
-    main.brand-hud[data-logo-tone="black"] .brand-standings-row svg[data-logo-kind="badge-light"] { filter: grayscale(1) invert(1) contrast(2.4) brightness(0.95); }
+    main.brand-hud[data-logo-tone="black"] .brand-standings-row svg { color: #0f172a !important; filter: none; }
   </style>
   <script is:inline>
     (() => {
@@ -427,21 +421,11 @@ const brandsSchema = {
 
       const themedSvg = (rawSvg, tone) => {
         if (!rawSvg || tone === "original") return rawSvg;
-        const m = rawSvg.match(/^(<svg[^>]*>)([\s\S]*)(<\/svg>)$/i);
-        if (!m) return rawSvg;
-        const isDarkBadge = /data-logo-kind="badge-dark"/i.test(m[1]);
-        const isLightBadge = /data-logo-kind="badge-light"/i.test(m[1]);
-        const fid = tone === "white" ? "mmt-mono-w" : "mmt-mono-b";
-        if (isDarkBadge || isLightBadge) {
-          const invert = (isDarkBadge && tone === "white") || (isLightBadge && tone === "black");
-          const slope = invert ? "-2.4" : "2.4";
-          const intercept = invert ? "1.75" : "-0.65";
-          return `${m[1]}<defs><filter id="${fid}"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="linear" slope="${slope}" intercept="${intercept}"/><feFuncG type="linear" slope="${slope}" intercept="${intercept}"/><feFuncB type="linear" slope="${slope}" intercept="${intercept}"/></feComponentTransfer></filter></defs><g filter="url(#${fid})">${m[2]}</g>${m[3]}`;
-        }
-        const matrix = tone === "white"
-          ? "0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0"
-          : "0 0 0 0 0.06 0 0 0 0 0.09 0 0 0 0 0.16 0 0 0 1 0";
-        return `${m[1]}<defs><filter id="${fid}"><feColorMatrix type="matrix" values="${matrix}"/></filter></defs><g filter="url(#${fid})">${m[2]}</g>${m[3]}`;
+        const color = tone === "white" ? "#f8fafc" : "#0f172a";
+        return rawSvg.replace(/style="([^"]*)"/i, (_m, style) => {
+          const cleaned = String(style).replace(/color:[^;"]*;?/gi, "");
+          return `style="${cleaned};color:${color}"`;
+        }).replace(/<svg\b(?![^>]*style=)/i, `<svg style="color:${color}"`);
       };
 
       const dlg = document.getElementById("brandKitDialog");
