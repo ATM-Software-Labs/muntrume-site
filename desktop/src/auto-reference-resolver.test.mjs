@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { resolveReference, setManualOverride } from "./auto-reference-resolver.mjs";
+import { formatReferenceOriginBadge, resolveReference, setManualOverride } from "./auto-reference-resolver.mjs";
 
 const REFS = [
   { id: "ref_spa_992", trackId: "spa", carId: "porsche992rgt3", carClass: "GT3" },
@@ -50,5 +50,10 @@ describe("auto-reference-resolver", () => {
 
     const cleared = setManualOverride(overrides, "spa", "porsche992rgt3", "");
     assert.equal(Object.keys(cleared).length, 0);
+
+    assert.equal(formatReferenceOriginBadge(chosen).label, "Manual");
+    assert.equal(formatReferenceOriginBadge(stale).label, "Exacta");
+    assert.equal(formatReferenceOriginBadge({ source: "same_class" }).label, "Clase");
+    assert.equal(formatReferenceOriginBadge({ source: "none" }).label, "Sin referencia");
   });
 });

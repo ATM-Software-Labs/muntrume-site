@@ -68,3 +68,11 @@ export function setManualOverride(overrides = {}, trackId = "", carId = "", refe
   else next[key] = String(referenceId);
   return next;
 }
+
+export function formatReferenceOriginBadge(resolved) {
+  const src = resolved && typeof resolved === "object" ? resolved.source : "none";
+  if (src === "manual_override") return { label: "Manual", tone: "amber" };
+  if (src === "exact") return { label: "Exacta", tone: "emerald" };
+  if (src === "same_class") return { label: "Clase", tone: "sky" };
+  return { label: "Sin referencia", tone: "muted" };
+}
