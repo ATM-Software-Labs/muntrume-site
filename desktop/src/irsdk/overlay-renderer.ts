@@ -67,7 +67,8 @@ const V2_CSS = `
 .mmt-v2 .n{font-family:${V2_NUM_FONT};font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .mmt-v2-std{display:flex;flex-direction:column;gap:5px;width:max-content;padding:2px}
 .mmt-v2-block{display:flex;flex-direction:column;gap:3px}
-.mmt-v2-head{display:inline-flex;align-self:flex-start;align-items:center;gap:6px;height:20px;padding:0 8px 0 6px;border-radius:5px;background:rgba(15,19,26,.93);border-left:3px solid var(--cls,#38bdf8);font-weight:700;font-size:11px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.28)}
+.mmt-v2-head{display:inline-flex;align-self:flex-start;align-items:center;gap:6px;height:20px;margin-top:6px;padding:0 8px 0 6px;border-radius:5px;background:rgba(15,19,26,.93);border-left:3px solid var(--cls,#38bdf8);font-weight:700;font-size:11px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.28)}
+.mmt-v2-head:first-child{margin-top:0}
 .mmt-v2 .mmt-v2-sess{display:inline-flex;align-items:center;justify-content:center;min-width:12px;font-weight:800;color:#fde68a}
 .mmt-v2 .mmt-v2-sess.s-Q{color:#fbbf24}.mmt-v2 .mmt-v2-sess.s-P,.mmt-v2 .mmt-v2-sess.s-T{color:#7dd3fc}
 .mmt-v2 .mmt-v2-clsname{font-weight:800;letter-spacing:.02em}
@@ -75,7 +76,7 @@ const V2_CSS = `
 .mmt-v2-hi b{font-weight:800;letter-spacing:.02em}
 .mmt-v2-hi svg{opacity:.88}
 .mmt-v2-card{display:flex;flex-direction:column;border-radius:6px;overflow:hidden;background:rgba(17,21,29,.90);border-left:3px solid var(--cls,#38bdf8);box-shadow:0 2px 8px rgba(0,0,0,.32)}
-.mmt-v2-row{position:relative;display:flex;align-items:center;gap:4px;height:20px;padding:0 6px 0 5px;background:transparent;white-space:nowrap;overflow:hidden}
+.mmt-v2-row{position:relative;display:flex;align-items:center;gap:6px;height:20px;padding:0 6px 0 5px;background:transparent;white-space:nowrap;overflow:hidden}
 .mmt-v2-row:nth-child(even){background:rgba(255,255,255,.025)}
 .mmt-v2-row.has-own-cls::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--cls,#38bdf8)}
 .mmt-v2-row.is-self{background:linear-gradient(90deg,rgba(16,185,129,.34),rgba(16,185,129,.20) 68%,rgba(16,185,129,.12));box-shadow:inset 0 0 0 1px rgba(52,211,153,.30);border-radius:4px}
@@ -88,7 +89,7 @@ const V2_CSS = `
 .mmt-v2 .up{color:#4ade80}.mmt-v2 .down{color:#f87171}.mmt-v2 .flat{color:rgba(255,255,255,.24)}
 .mmt-v2 .c-num{width:22px;text-align:right;font-weight:800;flex-shrink:0}
 .mmt-v2 .c-name{width:124px;min-width:0;overflow:hidden;white-space:nowrap;font-weight:600;font-size:11.5px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent 100%);mask-image:linear-gradient(90deg,#000 88%,transparent 100%)}
-.mmt-v2 .c-brand{width:22px;height:14px;padding:0;box-sizing:border-box;flex-shrink:0;overflow:hidden;border-radius:2px;margin:0 2px;display:inline-flex;align-items:center;justify-content:center;opacity:1;filter:none}
+.mmt-v2 .c-brand{width:24px;height:14px;padding:0;box-sizing:border-box;flex-shrink:0;overflow:hidden;border-radius:2px;margin:0 6px 0 2px;display:inline-flex;align-items:center;justify-content:center;opacity:1;filter:none}
 .mmt-v2 .c-brand.is-round{width:22px;height:14px}
 .mmt-v2.logo-white{--mmt-logo-color:#f8fafc}
 .mmt-v2.logo-black{--mmt-logo-color:#0f172a}

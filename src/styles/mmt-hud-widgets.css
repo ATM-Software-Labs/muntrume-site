@@ -194,6 +194,8 @@
 }
 
 .mmt-std-row .mmt-brand-svg,
+.mmt-rel-row .mmt-brand-svg { margin-right: 6px; }
+.mmt-std-row .mmt-brand-svg,
 .mmt-std-row .mmt-brand-svg > svg,
 .mmt-rel-row .mmt-brand-svg,
 .mmt-rel-row .mmt-brand-svg > svg {

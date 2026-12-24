@@ -1,0 +1,37 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+
+const REQUIRED_LOGOS = [
+  "logo-ford",
+  "logo-dallara",
+  "logo-porsche",
+  "logo-cadillac",
+  "logo-aston",
+  "logo-bmw",
+  "logo-mercedes",
+  "logo-ferrari",
+  "logo-mclaren",
+  "logo-lambo",
+  "logo-audi",
+  "logo-chevy",
+];
+
+describe("brand-logo-assets integrity", () => {
+  const src = fs.readFileSync(
+    path.resolve(process.cwd(), "desktop/src/cars/brand-logo-assets.ts"),
+    "utf8"
+  );
+
+  it("defines every core manufacturer logo with a valid viewBox and no base64 raster blobs", () => {
+    for (const id of REQUIRED_LOGOS) {
+      const idx = src.indexOf(`"${id}"`);
+      assert.ok(idx !== -1, `Missing logo asset: ${id}`);
+      const slice = src.slice(idx, idx + 800);
+      assert.match(slice, /viewBox"?\s*:\s*"[\d.\-]+\s+[\d.\-]+\s+[\d.]+\s+[\d.]+"/, `Invalid viewBox for ${id}`);
+      assert.doesNotMatch(slice, /data:image\//i, `Raster base64 forbidden for ${id}`);
+      assert.match(slice, /currentColor/, `Expected currentColor for ${id}`);
+    }
+  });
+});

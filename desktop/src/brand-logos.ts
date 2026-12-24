@@ -56,7 +56,7 @@ const FALLBACK_BRAND_RULES: Array<[RegExp, BrandRule]> = [
   [/dirtsprintwinged|dirtsprint305|\bsprint\b|worldofoutlaws/i, { logo: "logo-woo", name: "World of Outlaws" }],
   [/protruckpro|lucasoil/i, { logo: "logo-lucasoil", name: "Lucas Oil" }],
   [/latemodel2023|superlatemodel|carstour/i, { logo: "logo-carstour", name: "CARS Tour" }],
-  [/dallara|superformula|sfl|sf23|p217|ir18|ir01|dw12|f312|f317|il15/i, { logo: "logo-dallara", name: "Dallara" }],
+  [/dallara|lmp2|superformula|sfl|sf23|p217|ir18|ir01|dw12|f312|f317|f3|il15|indycar|indynxt/i, { logo: "logo-dallara", name: "Dallara" }],
   [/tatuus|usf2000|indypro|pm18/i, { logo: "logo-tatuus", name: "Tatuus" }],
   [/ligier|jsp320/i, { logo: "logo-ligier", name: "Ligier" }],
   [/nissan|gtpzxt/i, { logo: "logo-nissan", name: "Nissan" }],
