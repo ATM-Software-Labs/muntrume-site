@@ -16,6 +16,9 @@ export interface ReplayClipInfo {
   modifiedEpoch: number;
 }
 
+let mountGeneration = 0;
+let escapeBound = false;
+
 function escapeHtml(s: string): string {
   return String(s || "")
     .replace(/&/g, "&amp;")
@@ -31,12 +34,63 @@ function parseLapSeconds(lapStr: string | null): number {
   return Number(parts[0]) * 60 + Number(parts[1]);
 }
 
-export function unmountHotlapStudio(): void {
-  const mount = document.getElementById("hotlapStudioMount");
-  if (mount) {
-    mount.innerHTML = "";
-    mount.hidden = true;
+function stopHotlapMedia(root: ParentNode | Document = document): void {
+  root.querySelectorAll("iframe").forEach((frame) => {
+    frame.src = "about:blank";
+    frame.removeAttribute("src");
+  });
+  root.querySelectorAll("video").forEach((video) => {
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+  });
+}
+
+function bindEscapeOnce(): void {
+  if (escapeBound) return;
+  escapeBound = true;
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    const mount = document.getElementById("hotlapStudioMount");
+    if (!mount || mount.hidden) return;
+    event.preventDefault();
+    unmountHotlapStudio();
+  });
+}
+
+function watchUrl(videoId: string): string {
+  return `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
+}
+
+function safeEmbedUrl(videoId: string): string {
+  const origin = typeof location !== "undefined" ? location.origin : "";
+  const params = new URLSearchParams({
+    enablejsapi: "1",
+    rel: "0",
+    modestbranding: "1",
+    playsinline: "1",
+  });
+  if (origin && origin !== "null") params.set("origin", origin);
+  return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?${params.toString()}`;
+}
+
+async function openExternalUrl(url: string): Promise<void> {
+  if (!inTauri()) {
+    window.open(url, "_blank", "noopener,noreferrer");
+    return;
   }
+  const { invoke } = await import("@tauri-apps/api/core");
+  await invoke("open_external", { url });
+}
+
+export function unmountHotlapStudio(): void {
+  mountGeneration += 1;
+  const mount = document.getElementById("hotlapStudioMount");
+  if (!mount) return;
+  stopHotlapMedia(mount);
+  mount.innerHTML = "";
+  mount.hidden = true;
+  delete mount.dataset.refKey;
 }
 
 export async function mountHotlapStudio(params: {
@@ -51,12 +105,21 @@ export async function mountHotlapStudio(params: {
 }): Promise<void> {
   const mount = document.getElementById("hotlapStudioMount");
   if (!mount) return;
+  bindEscapeOnce();
+  const generation = ++mountGeneration;
   mount.hidden = false;
-  mount.innerHTML = `<div class="p-4 text-center font-mono text-xs text-r-muted">Buscando hotlap de referencia…</div>`;
+  mount.innerHTML = `
+    <div class="flex items-center justify-between gap-2 p-3">
+      <p class="font-mono text-xs text-r-muted">Buscando hotlap de referencia…</p>
+      <button type="button" id="hotlapCloseBtn" class="px-2.5 py-1 rounded-lg border border-rose-500/40 text-rose-300 font-mono text-[11px]">Cerrar Studio</button>
+    </div>`;
+  document.getElementById("hotlapCloseBtn")?.addEventListener("click", () => {
+    unmountHotlapStudio();
+  });
 
   const car = String(params.car || "").trim();
   const track = String(params.track || "").trim();
-  const season = String(params.season || "27S1").trim();
+  const season = String(params.season || "").trim();
   const cacheKey = `${car}|${track}|${season}`.toLowerCase();
   const ytSearchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(`${car} ${track} iRacing hotlap ${season}`.trim())}`;
 
@@ -70,7 +133,7 @@ export async function mountHotlapStudio(params: {
         ? invoke<HotlapRefResult>("find_reference_hotlap", {
             car,
             track,
-            season,
+            season: season || "actual",
           })
         : Promise.resolve(null),
       params.videosDir
@@ -80,6 +143,8 @@ export async function mountHotlapStudio(params: {
     if (refRes.status === "fulfilled") ref = refRes.value;
     if (clipRes.status === "fulfilled") clip = clipRes.value;
   }
+
+  if (generation !== mountGeneration || mount.hidden) return;
 
   mount.dataset.refKey = cacheKey;
 
@@ -98,6 +163,8 @@ export async function mountHotlapStudio(params: {
   const coachLine = params.coachSummary
     ? `<span class="text-emerald-300">${escapeHtml(params.coachSummary)}</span>`
     : `<span class="text-r-muted">Sin .ibt cargado · carga una vuelta para ver pérdidas por curva.</span>`;
+  const sessionLabel = [car, track].filter(Boolean).join(" · ") || "Sin sesión ni vuelta cargada";
+  const embedded = inTauri();
 
   let localMediaHtml = `
     <div class="h-56 rounded-xl border border-r-line bg-black/50 flex flex-col items-center justify-center p-4 text-center gap-3">
@@ -108,6 +175,7 @@ export async function mountHotlapStudio(params: {
 
   if (clip && inTauri()) {
     const { convertFileSrc } = await import("@tauri-apps/api/core");
+    if (generation !== mountGeneration || mount.hidden) return;
     const src = convertFileSrc(clip.path);
     localMediaHtml = `
       <video id="hotlapLocalVideo" controls class="w-full h-56 rounded-xl bg-black border border-r-line object-contain" src="${escapeHtml(src)}"></video>
@@ -116,20 +184,30 @@ export async function mountHotlapStudio(params: {
   }
 
   const ytHtml = ref
-    ? `<iframe id="hotlapYtFrame" class="w-full h-56 rounded-xl border border-r-line bg-black" src="${escapeHtml(ref.embedUrl)}" title="${escapeHtml(ref.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    ? `<div id="hotlapYtHost" class="h-56 rounded-xl border border-r-line bg-black overflow-hidden relative">
+         <img src="${escapeHtml(ref.thumbnailUrl)}" alt="" class="w-full h-full object-cover opacity-80" />
+         <div class="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/45 p-3 text-center">
+           <p class="font-mono text-[11px] text-white">${escapeHtml(ref.title)}</p>
+           <div class="flex flex-wrap items-center justify-center gap-2">
+             ${embedded ? "" : `<button type="button" id="hotlapLoadEmbedBtn" class="px-3 py-1 rounded-lg bg-r-accent text-r-ink font-mono text-[11px] font-bold">Cargar reproductor</button>`}
+             <button type="button" id="hotlapOpenExternalBtn" class="px-3 py-1 rounded-lg border border-r-accent/40 text-r-accent font-mono text-[11px]">Abrir vídeo externo</button>
+           </div>
+         </div>
+       </div>
        <div class="mt-1 font-mono text-[10px] text-r-muted truncate">${escapeHtml(ref.channel)} · ${escapeHtml(ref.title)}</div>`
     : `<div class="h-56 rounded-xl border border-r-line bg-black/50 flex flex-col items-center justify-center gap-2 p-4 text-center font-mono text-xs text-r-muted">
-         <span>${track ? `Sin referencia para ${escapeHtml(track)}${car ? ` (${escapeHtml(car)})` : ""}.` : "Selecciona coche y circuito para buscar referencia."}</span>
+         <span>${track ? `Sin referencia para ${escapeHtml(track)}${car ? ` (${escapeHtml(car)})` : ""}.` : "Carga una sesión o elige circuito para buscar referencia."}</span>
          ${car || track ? `<a href="${escapeHtml(ytSearchUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-lg border border-r-accent/40 text-r-accent hover:bg-r-accent/15">Buscar en YouTube</a>` : ""}
        </div>`;
 
   mount.innerHTML = `
     <div class="space-y-2.5">
+      <div class="px-2.5 py-1 font-mono text-[10.5px] text-r-muted">${escapeHtml(sessionLabel)}</div>
       <div class="grid sm:grid-cols-4 gap-2 p-2.5 rounded-xl bg-r-bg/70 border border-r-line font-mono text-xs tabular-nums">
         <div><span class="text-r-muted block text-[10px]">TU MEJOR VUELTA</span><strong class="text-white">${escapeHtml(params.myBestLapStr || "--:--.---")}</strong></div>
         <div>
           <span class="text-r-muted flex items-center gap-1.5 text-[10px]">
-            <span>REFERENCIA (${escapeHtml(ref?.channel || "YT")})</span>
+            <span>REFERENCIA · ${escapeHtml(originBadge.label)}</span>
             <span class="px-1.5 py-0.5 rounded border text-[9px] font-bold ${originBadge.cls}">${originBadge.label}</span>
           </span>
           <strong class="text-emerald-400">${escapeHtml(ref?.lapTime || "--:--.---")}</strong>
@@ -192,5 +270,17 @@ export async function mountHotlapStudio(params: {
 
   document.getElementById("hotlapCloseBtn")?.addEventListener("click", () => {
     unmountHotlapStudio();
+  });
+
+  document.getElementById("hotlapOpenExternalBtn")?.addEventListener("click", () => {
+    if (!ref) return;
+    void openExternalUrl(watchUrl(ref.videoId)).catch(() => {});
+  });
+
+  document.getElementById("hotlapLoadEmbedBtn")?.addEventListener("click", () => {
+    if (!ref || generation !== mountGeneration) return;
+    const host = document.getElementById("hotlapYtHost");
+    if (!host) return;
+    host.innerHTML = `<iframe id="hotlapYtFrame" class="w-full h-56 rounded-xl border-0 bg-black" src="${escapeHtml(safeEmbedUrl(ref.videoId))}" title="${escapeHtml(ref.title)}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
   });
 }

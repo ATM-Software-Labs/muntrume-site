@@ -1540,11 +1540,42 @@ struct CareerFilesSnapshot {
     real_irating: Option<i32>,
 }
 
+fn career_iracing_docs_dir() -> std::path::PathBuf {
+    if let Some(dir) = folders::detect_iracing_docs_dir() {
+        return dir;
+    }
+    if let Some(setups) = folders::detect_setups_dir() {
+        if let Some(parent) = setups.parent() {
+            return parent.to_path_buf();
+        }
+    }
+    #[cfg(windows)]
+    {
+        if let Ok(profile) = std::env::var("USERPROFILE") {
+            return std::path::PathBuf::from(profile).join("Documents").join("iRacing");
+        }
+    }
+    #[cfg(not(windows))]
+    {
+        if let Ok(home) = std::env::var("HOME") {
+            let home = std::path::PathBuf::from(home);
+            let documents = home.join("Documents").join("iRacing");
+            let documentos = home.join("Documentos").join("iRacing");
+            if documents.exists() {
+                return documents;
+            }
+            if documentos.exists() {
+                return documentos;
+            }
+            return documents;
+        }
+    }
+    std::path::PathBuf::from("Documents").join("iRacing")
+}
+
 #[tauri::command]
 fn read_career_mode_files() -> CareerFilesSnapshot {
-    let base = std::env::var_os("USERPROFILE")
-        .map(|u| std::path::PathBuf::from(u).join("Documents").join("iRacing"))
-        .unwrap_or_else(|| std::path::PathBuf::from("Documents").join("iRacing"));
+    let base = career_iracing_docs_dir();
     let mut found_files = Vec::new();
     let mut seasons = Vec::new();
     let mut drivers = Vec::new();
@@ -1557,7 +1588,7 @@ fn read_career_mode_files() -> CareerFilesSnapshot {
                 let p = entry.path();
                 if p.is_file() {
                     let fname = entry.file_name().to_string_lossy().to_string();
-                    found_files.push(format!("{sub}\\{fname}"));
+                    found_files.push(format!("{sub}{}{fname}", std::path::MAIN_SEPARATOR));
                     if (sub == "career" || sub == "aiseasons") && fname.to_ascii_lowercase().ends_with(".json") {
                         seasons.push(fname.trim_end_matches(".json").to_string());
                     }
@@ -1571,7 +1602,7 @@ fn read_career_mode_files() -> CareerFilesSnapshot {
                                                 let ir = d.get("iRating").or_else(|| d.get("irating")).and_then(|v| v.as_i64()).map(|n| n as i32);
                                                 drivers.push(CareerLocalDriver {
                                                     name: name.to_string(),
-                                                    source: format!("{sub}\\{fname}"),
+                                                    source: format!("{sub}{}{fname}", std::path::MAIN_SEPARATOR),
                                                     irating: ir,
                                                 });
                                             }

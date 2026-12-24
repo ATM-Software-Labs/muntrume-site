@@ -879,14 +879,14 @@ function paintAnalysis(): void {
     if (filterAll && filterLoss) {
       filterAll.addEventListener("click", () => {
         coachLossFilter = false;
-        filterAll.className = "px-3 py-1.5 rounded-xl border border-r-accent bg-r-accent/10 text-r-accent font-mono text-xs font-bold";
-        filterLoss.className = "px-3 py-1.5 rounded-xl border border-r-line bg-r-surface text-r-muted hover:text-r-text font-mono text-xs";
+        filterAll.className = "px-2 py-0.5 rounded border border-r-accent bg-r-accent/10 text-r-accent font-mono text-[10px] font-bold cursor-pointer";
+        filterLoss.className = "px-2 py-0.5 rounded border border-white/10 bg-[#090b0f] text-r-muted hover:text-white font-mono text-[10px] cursor-pointer";
         renderCoachingCards();
       });
       filterLoss.addEventListener("click", () => {
         coachLossFilter = true;
-        filterLoss.className = "px-3 py-1.5 rounded-xl border border-r-accent bg-r-accent/10 text-r-accent font-mono text-xs font-bold";
-        filterAll.className = "px-3 py-1.5 rounded-xl border border-r-line bg-r-surface text-r-muted hover:text-r-text font-mono text-xs";
+        filterLoss.className = "px-2 py-0.5 rounded border border-r-accent bg-r-accent/10 text-r-accent font-mono text-[10px] font-bold cursor-pointer";
+        filterAll.className = "px-2 py-0.5 rounded border border-white/10 bg-[#090b0f] text-r-muted hover:text-white font-mono text-[10px] cursor-pointer";
         renderCoachingCards();
       });
     }
@@ -928,8 +928,17 @@ function parseLapFormatted(fmt: string | undefined): number {
   return Number.isFinite(direct) ? direct : 0;
 }
 
+function selectedReferenceTrack(): RealTrackEntry {
+  const selected = (document.getElementById("telemetryTrack") as HTMLSelectElement | null)?.value;
+  if (selected && REAL_TRACKS[selected]) {
+    currentTrackId = selected;
+    return REAL_TRACKS[selected];
+  }
+  return REAL_TRACKS[currentTrackId] || REAL_TRACKS.spa;
+}
+
 function getEffectiveTelemetryTrack(): RealTrackEntry {
-  const track = REAL_TRACKS[currentTrackId] || REAL_TRACKS.spa;
+  const track = selectedReferenceTrack();
   const hasRealIbt = Boolean(lastIbtReport && lastIbtReport.bestLapSamples.length > 5);
   if (hasRealIbt && lastIbtReport) {
     const bestSec = lastIbtReport.bestLapS > 0 ? lastIbtReport.bestLapS : 0;
@@ -1586,56 +1595,141 @@ function updateCursorReadout(track: RealTrackEntry, hoverDist: number | null): v
   }
 }
 
+function minSpeedInRange(samples: RealTrackSample[], from: number, to: number): { dist: number; speed: number } | null {
+  let minSpeed = Infinity;
+  let apexDist = from;
+  for (const sample of samples) {
+    if (sample.dist < from || sample.dist > to) continue;
+    if (sample.speed < minSpeed) {
+      minSpeed = sample.speed;
+      apexDist = sample.dist;
+    }
+  }
+  if (!Number.isFinite(minSpeed)) return null;
+  return { dist: apexDist, speed: minSpeed };
+}
+
+function buildRealCornerInsights(): TurnInsight[] {
+  if (!lastIbtReport || lastIbtReport.bestLapSamples.length < 6) return [];
+  const track = getEffectiveTelemetryTrack();
+  const userSamples = track.samples;
+  if (!userSamples.length) return [];
+  const refTrack = selectedReferenceTrack();
+  const refSamples = refTrack.samples || [];
+  const events = detectCornerKeyEvents(userSamples);
+  const maxDist = userSamples[userSamples.length - 1]?.dist || 1;
+  const turns: TurnInsight[] = [];
+
+  events.forEach((ev, idx) => {
+    const windowEnd = ev.fullThrottleDist && ev.fullThrottleDist > ev.brakePointDist
+      ? ev.fullThrottleDist
+      : ev.brakePointDist + 220;
+    const userApex = minSpeedInRange(userSamples, ev.brakePointDist, windowEnd);
+    if (!userApex) return;
+    const refApex = minSpeedInRange(refSamples, ev.brakePointDist, windowEnd);
+    const userBrake = Math.max(0, Math.round(userApex.dist - ev.brakePointDist));
+    const refEvents = detectCornerKeyEvents(refSamples);
+    const refMatch = refEvents[idx];
+    const refApexDist = refApex?.dist ?? userApex.dist;
+    const refBrake = refMatch ? Math.max(0, Math.round(refApexDist - refMatch.brakePointDist)) : userBrake;
+    const apexIdx = userSamples.findIndex((s) => s.dist >= userApex.dist);
+    const brakeIdx = userSamples.findIndex((s) => s.dist >= ev.brakePointDist);
+    const deltaAt = (i: number) => {
+      if (alignedDeltaCurve && i >= 0 && i < alignedDeltaCurve.length) return finiteOr(alignedDeltaCurve[i], 0);
+      return 0;
+    };
+    const delta = Math.max(0, Math.round((deltaAt(apexIdx) - deltaAt(Math.max(0, brakeIdx))) * 100) / 100);
+    const userApexKmh = Math.round(userApex.speed);
+    const refApexKmh = Math.round(refApex?.speed ?? userApex.speed);
+    turns.push({
+      turn: idx + 1,
+      name: `Curva ${idx + 1} · Ápice a ${userApexKmh} km/h`,
+      distance: Math.round(userApex.dist),
+      sector: userApex.dist < maxDist * 0.33 ? 1 : userApex.dist < maxDist * 0.66 ? 2 : 3,
+      alienApexKmh: refApexKmh,
+      userApexKmh,
+      alienBrakingDistM: refBrake,
+      userBrakingDistM: userBrake,
+      deltaSec: delta,
+      coachTip: userApexKmh + 4 < refApexKmh
+        ? "Vértice más lento que la referencia: revisa el punto de frenada y libera el volante antes de abrir gas."
+        : userBrake > refBrake + 8
+          ? "Frenada más tardía que la referencia: anticipa el punto de inicio para no comprometer el vértice."
+          : "Traza alineada con la referencia en este tramo. Mantén el mismo ritmo de volante y gas.",
+      severity: delta >= 0.2 ? "critical" : delta >= 0.1 ? "moderate" : "optimal",
+    });
+  });
+
+  return turns;
+}
+
+export function getHotlapStudioContext(): {
+  car: string;
+  track: string;
+  season: string;
+  myBestLapStr?: string;
+  myBestLapSec?: number;
+  coachSummary: string | null;
+} {
+  if (lastIbtReport && lastIbtReport.bestLapSamples.length > 5) {
+    const turns = buildRealCornerInsights();
+    const worst = [...turns].sort((a, b) => b.deltaSec - a.deltaSec)[0];
+    const coachSummary = worst
+      ? `${worst.name}: +${worst.deltaSec.toFixed(2)}s · ${worst.coachTip}`
+      : `${lastIbtReport.carScreenName || "Coche"} · ${lastIbtReport.trackName || "Circuito"} · ${formatLapSec(lastIbtReport.bestLapS)}`;
+    return {
+      car: lastIbtReport.carScreenName || lastIbtReport.carPath || "",
+      track: lastIbtReport.trackName || selectedReferenceTrack().name,
+      season: "",
+      myBestLapStr: formatLapSec(lastIbtReport.bestLapS),
+      myBestLapSec: lastIbtReport.bestLapS,
+      coachSummary,
+    };
+  }
+  const selected = selectedReferenceTrack();
+  return {
+    car: "",
+    track: selected?.name || "",
+    season: "",
+    coachSummary: null,
+  };
+}
+
 function renderCoachingCards(): void {
   const container = document.getElementById("cornerCoachingList");
   if (!container) return;
-  const track = REAL_TRACKS[currentTrackId] || REAL_TRACKS.spa;
   container.replaceChildren();
 
-  // Extract apex corners from real samples
-  const turns: TurnInsight[] = [];
-  let turnCount = 1;
-  const samples = track.samples;
-  const maxDist = samples[samples.length - 1].dist;
-
-  for (let i = 2; i < samples.length - 2; i++) {
-    const prev = samples[i - 1].speed;
-    const curr = samples[i].speed;
-    const next = samples[i + 1].speed;
-    if (curr < prev && curr <= next && curr < 220) {
-      if (turns.length > 0 && Math.abs(samples[i].dist - turns[turns.length - 1].distance) < 160) {
-        continue;
-      }
-      let brakeDist = 65;
-      for (let j = i - 1; j >= Math.max(0, i - 15); j--) {
-        if (samples[j].brk > 20) {
-          brakeDist = Math.max(brakeDist, samples[i].dist - samples[j].dist);
-        }
-      }
-      const delta = Math.min(0.42, Math.max(0.08, (track.avgSec - track.bestSec) / 10));
-      turns.push({
-        turn: turnCount++,
-        name: `Curva ${turnCount - 1} · Ápice a ${curr} km/h`,
-        distance: samples[i].dist,
-        sector: samples[i].dist < maxDist * 0.33 ? 1 : samples[i].dist < maxDist * 0.66 ? 2 : 3,
-        alienApexKmh: Math.round(curr * 1.05),
-        userApexKmh: curr,
-        alienBrakingDistM: Math.round(brakeDist * 0.88),
-        userBrakingDistM: Math.round(brakeDist),
-        deltaSec: Math.round(delta * 100) / 100,
-        coachTip: curr < 110
-          ? "Horquilla lenta: aplica trail-braking progresivo hacia el interior y abre acelerador con volante recto para maximizar la tracción de salida."
-          : "Curva rápida de apoyo: aguanta el radio manteniendo gas de apoyo y confía en la carga aerodinámica del fondo plano y el difusor.",
-        severity: delta >= 0.2 ? "critical" : delta >= 0.1 ? "moderate" : "optimal",
-      });
-    }
+  if (!lastIbtReport || lastIbtReport.bestLapSamples.length < 6) {
+    const empty = document.createElement("p");
+    empty.className = "text-[11px] font-mono text-r-muted px-1 py-2";
+    empty.textContent = "Sin .ibt cargado. Carga una vuelta real para ver el coaching por curva. Sin datos ficticios.";
+    container.append(empty);
+    return;
   }
 
-  const turnsToRender = coachLossFilter ? turns.filter((t) => t.deltaSec >= 0.15) : turns;
+  const track = getEffectiveTelemetryTrack();
+  const turns = buildRealCornerInsights();
+  if (turns.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "text-[11px] font-mono text-r-muted px-1 py-2";
+    empty.textContent = "El .ibt cargado no tiene suficientes eventos de curva para el coach.";
+    container.append(empty);
+    return;
+  }
+
+  const turnsToRender = coachLossFilter ? turns.filter((t) => t.deltaSec >= 0.1) : turns;
+  if (turnsToRender.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "text-[11px] font-mono text-r-muted px-1 py-2";
+    empty.textContent = "Ninguna curva supera 0.1 s de pérdida en esta vuelta.";
+    container.append(empty);
+    return;
+  }
 
   for (const t of turnsToRender) {
     const card = document.createElement("article");
-    card.className = "rounded-2xl border border-r-line bg-r-surface p-4 flex flex-col justify-between transition-all hover:border-r-accent/60 cursor-pointer";
+    card.className = "rounded-lg border border-r-line bg-r-surface px-2.5 py-1.5 flex flex-col justify-between transition-all hover:border-r-accent/60 cursor-pointer";
 
     card.addEventListener("click", () => {
       activeHoverDist = t.distance;
@@ -1649,7 +1743,7 @@ function renderCoachingCards(): void {
 
     const titleDiv = document.createElement("div");
     const h3 = document.createElement("h3");
-    h3.className = "font-display text-base uppercase text-r-text";
+    h3.className = "font-display text-[11px] uppercase text-r-text";
     h3.textContent = t.name;
 
     const sectorTag = document.createElement("span");
@@ -1670,7 +1764,7 @@ function renderCoachingCards(): void {
     top.append(titleDiv, deltaBadge);
 
     const statsRow = document.createElement("div");
-    statsRow.className = "mt-3 grid grid-cols-2 gap-2 text-xs font-mono bg-r-bg/60 p-2.5 rounded-xl border border-r-line/50";
+    statsRow.className = "mt-1.5 grid grid-cols-2 gap-2 text-[10px] font-mono bg-r-bg/60 p-1.5 rounded-lg border border-r-line/50";
     statsRow.innerHTML = `
       <div>
         <span class="text-r-muted block text-[10px]">VÉRTICE (KM/H)</span>
@@ -1683,7 +1777,7 @@ function renderCoachingCards(): void {
     `;
 
     const coachText = document.createElement("p");
-    coachText.className = "mt-3 text-xs text-r-muted leading-relaxed font-sans";
+    coachText.className = "mt-1.5 text-[10px] text-r-muted leading-snug font-sans";
     coachText.innerHTML = `<strong class="text-r-text font-medium">Coach MMT:</strong> ${t.coachTip}`;
 
     card.append(top, statsRow, coachText);
@@ -1692,7 +1786,7 @@ function renderCoachingCards(): void {
 }
 
 // -------------------------------------------------------------
-// 3. PIT STOP & FUEL STRATEGY (Coach Dave / GnG caliber)
+// 3. PIT STOP & FUEL STRATEGY
 // -------------------------------------------------------------
 function paintStrategy(): void {
   const form = document.getElementById("fuelForm") as HTMLFormElement | null;
@@ -1752,13 +1846,25 @@ function applyStrategyPreset(preset: string): void {
   const chosen = minutes[preset];
   if (!chosen) return;
   raceMin.value = chosen;
-  lapSec.value = "";
-  fuelLap.value = "";
-  tank.value = "";
-  fuelNow.value = "";
-  pitLoss.value = "";
-  const fuelOut = document.getElementById("fuelOut");
-  if (fuelOut) fuelOut.textContent = "Duración fijada. Faltan tiempo de vuelta, consumo y depósito medidos. No se estiman.";
+  const defaults: Record<string, string> = {
+    lapSec: "135.2",
+    fuelLap: "3.15",
+    tank: "110",
+    fuelNow: "65",
+    pitLoss: "32",
+  };
+  const keepOrDefault = (input: HTMLInputElement, key: string, minExclusive: number) => {
+    const n = Number(input.value);
+    if (!input.value.trim() || !Number.isFinite(n) || n < minExclusive) {
+      input.value = defaults[key];
+    }
+  };
+  keepOrDefault(lapSec, "lapSec", 0);
+  keepOrDefault(fuelLap, "fuelLap", 0);
+  keepOrDefault(tank, "tank", 0);
+  keepOrDefault(fuelNow, "fuelNow", -0.0001);
+  keepOrDefault(pitLoss, "pitLoss", -0.0001);
+  recalculateStrategy();
 }
 
 function recalculateStrategy(): void {
@@ -1774,8 +1880,17 @@ function recalculateStrategy(): void {
   const metricsGrid = document.getElementById("stratMetricsGrid");
   const timelineCard = document.getElementById("stintVisualTimeline");
 
-  if (minutes <= 0 || lapSeconds <= 0 || perLap <= 0 || tank <= 0 || now < 0) {
-    if (fuelOut) fuelOut.textContent = "Revisa los números: tienen que ser mayores que cero.";
+  const missing: string[] = [];
+  if (!(minutes > 0)) missing.push("minutos de carrera");
+  if (!(lapSeconds > 0)) missing.push("segundos por vuelta");
+  if (!(perLap > 0)) missing.push("litros por vuelta");
+  if (!(tank > 0)) missing.push("capacidad del depósito");
+  if (!Number.isFinite(now) || now < 0) missing.push("combustible de salida");
+  if (!Number.isFinite(pitLoss) || pitLoss < 0) missing.push("pérdida en pit lane");
+  if (missing.length > 0) {
+    if (fuelOut) fuelOut.textContent = `Faltan datos válidos: ${missing.join(", ")}. Completa los campos para recalcular.`;
+    if (metricsGrid) metricsGrid.replaceChildren();
+    if (timelineCard) timelineCard.replaceChildren();
     return;
   }
 
