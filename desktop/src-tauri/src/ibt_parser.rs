@@ -230,6 +230,14 @@ pub fn extract_player_driver_field(yaml: &str, key: &str) -> String {
     extract_yaml_field(yaml, key)
 }
 
+#[inline]
+fn le_i32(buf: &[u8], off: usize) -> i32 {
+    buf.get(off..off + 4)
+        .and_then(|s| s.try_into().ok())
+        .map(i32::from_le_bytes)
+        .unwrap_or(0)
+}
+
 /// Reads only header + YAML metadata from an `.ibt` file to list sessions quickly.
 pub fn read_ibt_meta(path: &Path) -> Result<IbtSessionMeta, String> {
     let file = File::open(path).map_err(|e| format!("No se pudo abrir .ibt: {e}"))?;
@@ -238,8 +246,8 @@ pub fn read_ibt_meta(path: &Path) -> Result<IbtSessionMeta, String> {
     reader
         .read_exact(&mut hdr)
         .map_err(|e| format!("Cabecera .ibt inválida: {e}"))?;
-    let session_info_len = i32::from_le_bytes(hdr[16..20].try_into().unwrap()).max(0) as usize;
-    let session_info_offset = i32::from_le_bytes(hdr[20..24].try_into().unwrap()).max(0) as u64;
+    let session_info_len = le_i32(&hdr, 16).max(0) as usize;
+    let session_info_offset = le_i32(&hdr, 20).max(0) as u64;
     let mut yaml = String::new();
     if session_info_len > 0
         && session_info_len <= 2 * 1024 * 1024
@@ -287,19 +295,19 @@ pub fn parse_ibt_report(path: &Path) -> Result<IbtSessionReport, String> {
         .read_exact(&mut hdr)
         .map_err(|e| format!("Cabecera .ibt inválida: {e}"))?;
 
-    let tick_rate = i32::from_le_bytes(hdr[8..12].try_into().unwrap());
+    let tick_rate = le_i32(&hdr, 8);
     let dt_s = if tick_rate > 0 && tick_rate <= 1000 {
         1.0f64 / (tick_rate as f64)
     } else {
         1.0f64 / 60.0f64
     };
-    let session_info_len = i32::from_le_bytes(hdr[16..20].try_into().unwrap()).max(0) as usize;
-    let session_info_offset = i32::from_le_bytes(hdr[20..24].try_into().unwrap()).max(0) as u64;
-    let num_vars = i32::from_le_bytes(hdr[24..28].try_into().unwrap()).max(0) as usize;
-    let var_header_offset = i32::from_le_bytes(hdr[28..32].try_into().unwrap()).max(0) as u64;
-    let num_buf = i32::from_le_bytes(hdr[32..36].try_into().unwrap()).max(1) as usize;
-    let buf_len = i32::from_le_bytes(hdr[36..40].try_into().unwrap()).max(0) as usize;
-    let data_offset = i32::from_le_bytes(hdr[52..56].try_into().unwrap()).max(0) as u64;
+    let session_info_len = le_i32(&hdr, 16).max(0) as usize;
+    let session_info_offset = le_i32(&hdr, 20).max(0) as u64;
+    let num_vars = le_i32(&hdr, 24).max(0) as usize;
+    let var_header_offset = le_i32(&hdr, 28).max(0) as u64;
+    let num_buf = le_i32(&hdr, 32).max(1) as usize;
+    let buf_len = le_i32(&hdr, 36).max(0) as usize;
+    let data_offset = le_i32(&hdr, 52).max(0) as u64;
 
     if buf_len == 0 || num_buf == 0 {
         return Err("El archivo .ibt no contiene buffers válidos".into());
@@ -349,8 +357,8 @@ pub fn parse_ibt_report(path: &Path) -> Result<IbtSessionReport, String> {
         reader
             .read_exact(&mut var_buf)
             .map_err(|e| format!("Error leyendo variable .ibt: {e}"))?;
-        let var_type = i32::from_le_bytes(var_buf[0..4].try_into().unwrap());
-        let offset = i32::from_le_bytes(var_buf[4..8].try_into().unwrap()) as usize;
+        let var_type = le_i32(&var_buf, 0);
+        let offset = le_i32(&var_buf, 4).max(0) as usize;
         let name_bytes = &var_buf[16..48];
         let name_end = name_bytes
             .iter()

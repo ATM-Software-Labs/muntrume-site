@@ -2,6 +2,7 @@
 //! No escribe en la memoria del simulador.
 
 use crate::session::{Lap, Sample, Session};
+use std::collections::HashMap;
 use thiserror::Error;
 
 const VAR_HEADER_SIZE: usize = 144;
@@ -58,15 +59,15 @@ pub fn parse_ibt(bytes: &[u8]) -> Result<Session, IbtError> {
             name: c_string(&bytes[start + 16..start + 48]),
         });
     }
-    let find = |name: &str| vars.iter().find(|var| var.name == name);
-    if find("Lap").is_none() || find("SessionTime").is_none() {
+    let sample_idx = SampleVarIndices::resolve(&vars);
+    if sample_idx.lap.is_none() || sample_idx.session_time.is_none() {
         return Err(IbtError::Variables);
     }
     let sample_len = buf_len as usize;
     let mut laps: Vec<Lap> = Vec::new();
     let mut cursor = buf_off as usize;
     while cursor + sample_len <= bytes.len() {
-        let sample = read_sample(bytes, cursor, &vars);
+        let sample = read_sample_indexed(bytes, cursor, &vars, &sample_idx);
         cursor += sample_len;
         if sample.number <= 0 {
             continue;
@@ -77,7 +78,9 @@ pub fn parse_ibt(bytes: &[u8]) -> Result<Session, IbtError> {
                 samples: Vec::new(),
             });
         }
-        laps.last_mut().unwrap().samples.push(sample.sample);
+        if let Some(last) = laps.last_mut() {
+            last.samples.push(sample.sample);
+        }
     }
     laps.retain(|lap| lap.samples.len() >= 2);
     if laps.is_empty() {
@@ -89,16 +92,78 @@ pub fn parse_ibt(bytes: &[u8]) -> Result<Session, IbtError> {
     })
 }
 
+#[derive(Clone, Default)]
+struct SampleVarIndices {
+    lap: Option<usize>,
+    session_time: Option<usize>,
+    lap_dist: Option<usize>,
+    lap_dist_pct: Option<usize>,
+    speed: Option<usize>,
+    throttle: Option<usize>,
+    brake: Option<usize>,
+    gear: Option<usize>,
+    steering: Option<usize>,
+    clutch: Option<usize>,
+    lap_delta: Option<usize>,
+    lap_delta_ok: Option<usize>,
+    brake_abs_active: Option<usize>,
+    car_left_right: Option<usize>,
+    lat: Option<usize>,
+    lon: Option<usize>,
+    vx: Option<usize>,
+    vy: Option<usize>,
+}
+
+impl SampleVarIndices {
+    fn resolve(vars: &[Var]) -> Self {
+        let find_typed = |name: &str, kinds: &[i32]| -> Option<usize> {
+            vars.iter().position(|v| v.name == name && kinds.contains(&v.kind))
+        };
+        let find_any = |name: &str| -> Option<usize> {
+            vars.iter().position(|v| v.name == name)
+        };
+        let float_kinds = [4, 5];
+        let int_kinds = [2];
+        Self {
+            lap: find_typed("Lap", &int_kinds),
+            session_time: find_typed("SessionTime", &float_kinds),
+            lap_dist: find_typed("LapDist", &float_kinds),
+            lap_dist_pct: find_typed("LapDistPct", &float_kinds),
+            speed: find_typed("Speed", &float_kinds),
+            throttle: find_typed("Throttle", &float_kinds),
+            brake: find_typed("Brake", &float_kinds),
+            gear: find_typed("Gear", &int_kinds),
+            steering: find_typed("SteeringWheelAngle", &float_kinds),
+            clutch: find_any("Clutch"),
+            lap_delta: find_any("LapDeltaToSessionBestLap"),
+            lap_delta_ok: find_any("LapDeltaToSessionBestLap_OK"),
+            brake_abs_active: find_any("BrakeABSactive"),
+            car_left_right: find_any("CarLeftRight"),
+            lat: find_any("Lat"),
+            lon: find_any("Lon"),
+            vx: find_any("VelocityX"),
+            vy: find_any("VelocityY"),
+        }
+    }
+}
+
 /// Tabla de variables resuelta una vez por `sessionInfoUpdate`.
 #[derive(Clone)]
 pub struct VarTable {
     update: i32,
     vars: Vec<Var>,
+    by_name: HashMap<String, usize>,
+    sample_idx: SampleVarIndices,
 }
 
 impl VarTable {
     pub fn session_info_update(&self) -> i32 {
         self.update
+    }
+
+    #[inline]
+    fn get(&self, name: &str) -> Option<&Var> {
+        self.by_name.get(name).and_then(|&idx| self.vars.get(idx))
     }
 }
 
@@ -116,7 +181,12 @@ pub fn resolve_var_table(bytes: &[u8]) -> Result<VarTable, IbtError> {
     if i32_at(bytes, 12) != update {
         return Err(IbtError::Torn);
     }
-    Ok(VarTable { update, vars })
+    let mut by_name = HashMap::with_capacity(vars.len());
+    for (idx, var) in vars.iter().enumerate() {
+        by_name.entry(var.name.clone()).or_insert(idx);
+    }
+    let sample_idx = SampleVarIndices::resolve(&vars);
+    Ok(VarTable { update, vars, by_name, sample_idx })
 }
 
 /// Lee la muestra más nueva: versión 2, bit conectado, copia del buffer y relectura del tick.
@@ -130,11 +200,28 @@ pub fn read_live_sample_with(bytes: &[u8], table: &VarTable) -> Result<Sample, I
     if i32_at(bytes, 12) != table.update {
         return Err(IbtError::StaleVars);
     }
-    let copy = copy_latest(bytes)?;
-    Ok(read_sample(&copy, 0, &table.vars).sample)
+    let mut copy = Vec::new();
+    copy_latest_into(bytes, &mut copy)?;
+    Ok(read_sample_indexed(&copy, 0, &table.vars, &table.sample_idx).sample)
 }
 
-#[derive(Debug, Clone, serde::Serialize)]
+/// Lee `(Sample, IrsdkFrame)` en una sola copia del tick reutilizando `scratch` (cero allocaciones de buffer en estado estable).
+pub fn read_live_tick_with(
+    bytes: &[u8],
+    table: &VarTable,
+    scratch: &mut Vec<u8>,
+) -> Result<(Sample, IrsdkFrame), IbtError> {
+    validate_live_header(bytes)?;
+    if i32_at(bytes, 12) != table.update {
+        return Err(IbtError::StaleVars);
+    }
+    copy_latest_into(bytes, scratch)?;
+    let sample = read_sample_indexed(scratch, 0, &table.vars, &table.sample_idx).sample;
+    let frame = build_irsdk_frame(scratch, table);
+    Ok((sample, frame))
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct IrsdkFrame {
     pub session_time: f64,
@@ -224,65 +311,69 @@ pub fn read_live_irsdk_frame_with(bytes: &[u8], table: &VarTable) -> Result<Irsd
     if i32_at(bytes, 12) != table.update {
         return Err(IbtError::StaleVars);
     }
-    let copy = copy_latest(bytes)?;
-    let vars = &table.vars;
+    let mut copy = Vec::new();
+    copy_latest_into(bytes, &mut copy)?;
+    Ok(build_irsdk_frame(&copy, table))
+}
+
+fn build_irsdk_frame(copy: &[u8], table: &VarTable) -> IrsdkFrame {
     let val_f = |name: &str| -> f64 {
-        vars.iter()
-            .find(|v| v.name == name)
-            .and_then(|v| read_number_at(&copy, 0, v, 0))
+        table
+            .get(name)
+            .and_then(|v| read_number_at(copy, 0, v, 0))
             .unwrap_or(0.0)
     };
     let val_i = |name: &str| -> i32 { val_f(name).round() as i32 };
     let val_b = |name: &str| -> bool {
-        vars.iter()
-            .find(|v| v.name == name)
-            .and_then(|v| read_bool_at(&copy, 0, v, 0))
+        table
+            .get(name)
+            .and_then(|v| read_bool_at(copy, 0, v, 0))
             .unwrap_or(false)
     };
     let val_i_opt = |name: &str| -> Option<i32> {
-        vars.iter()
-            .find(|v| v.name == name)
-            .and_then(|v| read_number_at(&copy, 0, v, 0))
+        table
+            .get(name)
+            .and_then(|v| read_number_at(copy, 0, v, 0))
             .map(|n| n.round() as i32)
     };
     let arr_f = |name: &str| -> Vec<f64> {
-        let Some(v) = vars.iter().find(|v| v.name == name) else {
+        let Some(v) = table.get(name) else {
             return vec![0.0; 64];
         };
         let n = v.count.min(64);
         let mut out = Vec::with_capacity(64);
         for i in 0..n {
-            out.push(read_number_at(&copy, 0, v, i).unwrap_or(0.0));
+            out.push(read_number_at(copy, 0, v, i).unwrap_or(0.0));
         }
         out.resize(64, 0.0);
         out
     };
     let arr_i = |name: &str| -> Vec<i32> {
-        let Some(v) = vars.iter().find(|v| v.name == name) else {
+        let Some(v) = table.get(name) else {
             return vec![0; 64];
         };
         let n = v.count.min(64);
         let mut out = Vec::with_capacity(64);
         for i in 0..n {
-            out.push(read_number_at(&copy, 0, v, i).unwrap_or(0.0).round() as i32);
+            out.push(read_number_at(copy, 0, v, i).unwrap_or(0.0).round() as i32);
         }
         out.resize(64, 0);
         out
     };
     let arr_b = |name: &str| -> Vec<bool> {
-        let Some(v) = vars.iter().find(|v| v.name == name) else {
+        let Some(v) = table.get(name) else {
             return vec![false; 64];
         };
         let n = v.count.min(64);
         let mut out = Vec::with_capacity(64);
         for i in 0..n {
-            out.push(read_bool_at(&copy, 0, v, i).unwrap_or(false));
+            out.push(read_bool_at(copy, 0, v, i).unwrap_or(false));
         }
         out.resize(64, false);
         out
     };
 
-    Ok(IrsdkFrame {
+    IrsdkFrame {
         session_time: val_f("SessionTime"),
         session_time_remain: val_f("SessionTimeRemain"),
         session_laps_remain_ex: val_i("SessionLapsRemainEx"),
@@ -322,11 +413,11 @@ pub fn read_live_irsdk_frame_with(bytes: &[u8], table: &VarTable) -> Result<Irsd
         car_idx_lap: arr_i("CarIdxLap"),
         car_idx_on_pit_road: arr_b("CarIdxOnPitRoad"),
         car_idx_session_flags: arr_i("CarIdxSessionFlags"),
-        car_idx_tire_compound: if let Some(v) = vars.iter().find(|v| v.name == "CarIdxTireCompound") {
+        car_idx_tire_compound: if let Some(v) = table.get("CarIdxTireCompound") {
             let n = v.count.min(64);
             let mut out = Vec::with_capacity(64);
             for i in 0..n {
-                out.push(read_number_at(&copy, 0, v, i).map(|x| x.round() as i32).unwrap_or(-1));
+                out.push(read_number_at(copy, 0, v, i).map(|x| x.round() as i32).unwrap_or(-1));
             }
             out.resize(64, -1);
             out
@@ -359,7 +450,7 @@ pub fn read_live_irsdk_frame_with(bytes: &[u8], table: &VarTable) -> Result<Irsd
         velocity_x: val_f("VelocityX"),
         velocity_y: val_f("VelocityY"),
         display_units: val_i_opt("DisplayUnits"),
-    })
+    }
 }
 
 fn validate_live_header(bytes: &[u8]) -> Result<(), IbtError> {
@@ -434,22 +525,24 @@ fn newest_buffer(bytes: &[u8]) -> Result<BufPick, IbtError> {
     best.ok_or(IbtError::Header)
 }
 
-/// Copia el buffer y descarta la copia si el tick de ese slot cambió.
-fn copy_if_stable(bytes: &[u8], pick: &BufPick) -> Result<Vec<u8>, IbtError> {
+/// Copia el buffer en `out` (reutilizando capacidad) y descarta si el tick cambió durante la copia.
+fn copy_if_stable_into(bytes: &[u8], pick: &BufPick, out: &mut Vec<u8>) -> Result<(), IbtError> {
     let end = pick.offset + pick.len;
-    let copy = bytes.get(pick.offset..end).ok_or(IbtError::Header)?.to_vec();
+    let src = bytes.get(pick.offset..end).ok_or(IbtError::Header)?;
+    out.clear();
+    out.extend_from_slice(src);
     let tick_now = i32_at(bytes, VARBUF_OFFSET + pick.index * VARBUF_STRIDE);
     if tick_now != pick.tick {
         return Err(IbtError::Torn);
     }
-    Ok(copy)
+    Ok(())
 }
 
-fn copy_latest(bytes: &[u8]) -> Result<Vec<u8>, IbtError> {
+fn copy_latest_into(bytes: &[u8], out: &mut Vec<u8>) -> Result<(), IbtError> {
     for _ in 0..4 {
         let pick = newest_buffer(bytes)?;
-        if let Ok(copy) = copy_if_stable(bytes, &pick) {
-            return Ok(copy);
+        if copy_if_stable_into(bytes, &pick, out).is_ok() {
+            return Ok(());
         }
     }
     Err(IbtError::Torn)
@@ -468,52 +561,48 @@ struct ReadSample {
     sample: Sample,
 }
 
-fn find_var<'a>(vars: &'a [Var], name: &str, kinds: &[i32]) -> Option<&'a Var> {
-    vars.iter().find(|var| var.name == name && kinds.contains(&var.kind))
-}
-
-fn read_sample(bytes: &[u8], base: usize, vars: &[Var]) -> ReadSample {
-    let value = |name: &str, kinds: &[i32]| -> f64 {
-        let Some(var) = find_var(vars, name, kinds) else {
-            return 0.0;
-        };
-        read_number(bytes, base, var).unwrap_or(0.0)
+fn read_sample_indexed(
+    bytes: &[u8],
+    base: usize,
+    vars: &[Var],
+    idx: &SampleVarIndices,
+) -> ReadSample {
+    let req = |slot: Option<usize>| -> f64 {
+        slot.and_then(|i| vars.get(i))
+            .and_then(|var| read_number(bytes, base, var))
+            .unwrap_or(0.0)
     };
-    let float_kinds = [4, 5];
-    let int_kinds = [2];
-    let number = value("Lap", &int_kinds).round() as i32;
-    let lat = optional(vars, bytes, base, "Lat");
-    let lon = optional(vars, bytes, base, "Lon");
+    let opt = |slot: Option<usize>| -> Option<f64> {
+        let var = vars.get(slot?)?;
+        read_number(bytes, base, var)
+    };
+    let number = req(idx.lap).round() as i32;
+    let dist = if idx.lap_dist.is_some() {
+        req(idx.lap_dist)
+    } else {
+        req(idx.lap_dist_pct)
+    };
     ReadSample {
         number,
         sample: Sample {
-            t: value("SessionTime", &float_kinds),
-            dist: if find_var(vars, "LapDist", &float_kinds).is_some() {
-                value("LapDist", &float_kinds)
-            } else {
-                value("LapDistPct", &float_kinds)
-            },
-            speed: value("Speed", &float_kinds),
-            throttle: value("Throttle", &float_kinds),
-            brake: value("Brake", &float_kinds),
-            gear: value("Gear", &int_kinds).round() as i32,
-            steering: value("SteeringWheelAngle", &float_kinds),
-            clutch: optional(vars, bytes, base, "Clutch"),
-            lap_delta: optional(vars, bytes, base, "LapDeltaToSessionBestLap"),
-            lap_delta_ok: optional(vars, bytes, base, "LapDeltaToSessionBestLap_OK").map(|v| v != 0.0),
-            brake_abs_active: optional(vars, bytes, base, "BrakeABSactive").map(|v| v != 0.0),
-            car_left_right: optional(vars, bytes, base, "CarLeftRight").map(|v| v.round() as i32),
-            lat,
-            lon,
-            vx: optional(vars, bytes, base, "VelocityX"),
-            vy: optional(vars, bytes, base, "VelocityY"),
+            t: req(idx.session_time),
+            dist,
+            speed: req(idx.speed),
+            throttle: req(idx.throttle),
+            brake: req(idx.brake),
+            gear: req(idx.gear).round() as i32,
+            steering: req(idx.steering),
+            clutch: opt(idx.clutch),
+            lap_delta: opt(idx.lap_delta),
+            lap_delta_ok: opt(idx.lap_delta_ok).map(|v| v != 0.0),
+            brake_abs_active: opt(idx.brake_abs_active).map(|v| v != 0.0),
+            car_left_right: opt(idx.car_left_right).map(|v| v.round() as i32),
+            lat: opt(idx.lat),
+            lon: opt(idx.lon),
+            vx: opt(idx.vx),
+            vy: opt(idx.vy),
         },
     }
-}
-
-fn optional(vars: &[Var], bytes: &[u8], base: usize, name: &str) -> Option<f64> {
-    let var = vars.iter().find(|var| var.name == name)?;
-    read_number(bytes, base, var)
 }
 
 fn read_number(bytes: &[u8], base: usize, var: &Var) -> Option<f64> {
@@ -704,10 +793,26 @@ mod tests {
         assert_eq!(pick.tick, 9);
         assert_eq!(pick.index, 1);
         put_i32(&mut bytes, 64, 10);
-        assert_eq!(copy_if_stable(&bytes, &pick), Err(IbtError::Torn));
+        let mut scratch = Vec::new();
+        assert_eq!(copy_if_stable_into(&bytes, &pick, &mut scratch), Err(IbtError::Torn));
         let again = newest_buffer(&bytes).unwrap();
-        let copy = copy_if_stable(&bytes, &again).unwrap();
-        assert_eq!(copy.len(), 32);
+        copy_if_stable_into(&bytes, &again, &mut scratch).unwrap();
+        assert_eq!(scratch.len(), 32);
+    }
+
+    #[test]
+    fn live_tick_reuses_scratch_buffer_and_reads_frame() {
+        let bytes = live_image(10.0, 1, 50.0, 9);
+        let table = resolve_var_table(&bytes).unwrap();
+        let mut scratch = Vec::with_capacity(64);
+        let ptr_before = scratch.as_ptr();
+        let (sample, frame) = read_live_tick_with(&bytes, &table, &mut scratch).unwrap();
+        assert!((sample.speed - 50.0).abs() < 1e-4);
+        assert!((frame.speed_kmh - 180.0).abs() < 1e-3);
+        assert_eq!(frame.gear, 4);
+        let (_sample2, frame2) = read_live_tick_with(&bytes, &table, &mut scratch).unwrap();
+        assert_eq!(frame, frame2);
+        assert_eq!(scratch.as_ptr(), ptr_before);
     }
 
     #[test]

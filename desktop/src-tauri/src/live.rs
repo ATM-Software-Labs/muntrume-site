@@ -11,15 +11,15 @@ pub static OVERLAY_LISTENING: AtomicBool = AtomicBool::new(false);
 struct TelemetryCache {
     yaml_update: i32,
     yaml: String,
-    frame_json: String,
-    sample_json: String,
+    frame: Option<mmt_sync_core::IrsdkFrame>,
+    sample: Option<mmt_sync_core::Sample>,
 }
 
 static TELEMETRY_CACHE: Mutex<TelemetryCache> = Mutex::new(TelemetryCache {
     yaml_update: -1,
     yaml: String::new(),
-    frame_json: String::new(),
-    sample_json: String::new(),
+    frame: None,
+    sample: None,
 });
 
 pub fn note_overlay_listening(listening: bool) {
@@ -30,37 +30,51 @@ pub fn note_overlay_listening(listening: bool) {
 pub fn remember_yaml(update: i32, yaml: &str) {
     if let Ok(mut cache) = TELEMETRY_CACHE.lock() {
         cache.yaml_update = update;
-        cache.yaml = yaml.to_string();
+        cache.yaml.clear();
+        cache.yaml.push_str(yaml);
     }
 }
 
 #[cfg_attr(not(windows), allow(dead_code))]
-pub fn remember_frame(json: &str) {
+pub fn remember_frame(frame: mmt_sync_core::IrsdkFrame) -> bool {
     if let Ok(mut cache) = TELEMETRY_CACHE.lock() {
-        cache.frame_json = json.to_string();
+        if cache.frame.as_ref() == Some(&frame) {
+            return false;
+        }
+        cache.frame = Some(frame);
+        return true;
     }
+    true
 }
 
 #[cfg_attr(not(windows), allow(dead_code))]
-pub fn remember_sample(json: &str) {
+pub fn remember_sample(sample: mmt_sync_core::Sample) {
     if let Ok(mut cache) = TELEMETRY_CACHE.lock() {
-        cache.sample_json = json.to_string();
+        cache.sample = Some(sample);
     }
 }
 
 pub fn replay_overlay_cache(app: &AppHandle) {
     note_overlay_listening(true);
-    let Ok(cache) = TELEMETRY_CACHE.lock() else {
-        return;
+    let (yaml_update, yaml, frame, sample) = {
+        let Ok(cache) = TELEMETRY_CACHE.lock() else {
+            return;
+        };
+        (
+            cache.yaml_update,
+            if cache.yaml.is_empty() { None } else { Some(cache.yaml.clone()) },
+            cache.frame.clone(),
+            cache.sample.clone(),
+        )
     };
-    if !cache.yaml.is_empty() {
-        let payload = serde_json::json!({ "update": cache.yaml_update, "yaml": cache.yaml });
+    if let Some(yaml) = yaml {
+        let payload = serde_json::json!({ "update": yaml_update, "yaml": yaml });
         let _ = app.emit_to("overlay", "mmt-session-info", &payload);
     }
-    if let Ok(frame) = serde_json::from_str::<serde_json::Value>(&cache.frame_json) {
+    if let Some(frame) = frame {
         let _ = app.emit_to("overlay", "mmt-irsdk-frame", &frame);
     }
-    if let Ok(sample) = serde_json::from_str::<serde_json::Value>(&cache.sample_json) {
+    if let Some(sample) = sample {
         let _ = app.emit_to("overlay", "mmt-live", &sample);
     }
 }
@@ -80,10 +94,22 @@ pub fn spawn(app: AppHandle) {
 }
 
 #[cfg(windows)]
+fn irsdk_memmap_wide() -> &'static [u16] {
+    static NAME: std::sync::OnceLock<Vec<u16>> = std::sync::OnceLock::new();
+    NAME.get_or_init(|| wide("Local\\IRSDKMemMapFileName"))
+}
+
+#[cfg(windows)]
+fn irsdk_event_wide() -> &'static [u16] {
+    static NAME: std::sync::OnceLock<Vec<u16>> = std::sync::OnceLock::new();
+    NAME.get_or_init(|| wide("Local\\IRSDKDataValidEvent"))
+}
+
+#[cfg(windows)]
 fn is_irsdk_mapped() -> bool {
     use windows_sys::Win32::Foundation::CloseHandle;
     use windows_sys::Win32::System::Memory::{OpenFileMappingW, FILE_MAP_READ};
-    let mapping = unsafe { OpenFileMappingW(FILE_MAP_READ, 0, wide("Local\\IRSDKMemMapFileName").as_ptr()) };
+    let mapping = unsafe { OpenFileMappingW(FILE_MAP_READ, 0, irsdk_memmap_wide().as_ptr()) };
     if !mapping.is_null() {
         unsafe { CloseHandle(mapping); }
         true
@@ -286,6 +312,17 @@ fn emit_session_state_if_changed(
     tracker: &LiveSessionTracker,
 ) {
     use tauri::Emitter;
+    let unchanged = last_state.as_ref().is_some_and(|prev| {
+        prev.mode == mode
+            && prev.session_type == tracker.session_type
+            && prev.track_name == tracker.track_name
+            && prev.car_name == tracker.car_name
+            && prev.real_irating == tracker.real_irating
+            && prev.is_official == tracker.is_official
+    });
+    if unchanged {
+        return;
+    }
     let next = LiveSessionStatePayload {
         mode: mode.to_string(),
         session_type: tracker.session_type.clone(),
@@ -294,18 +331,16 @@ fn emit_session_state_if_changed(
         real_irating: tracker.real_irating,
         is_official: tracker.is_official,
     };
-    if last_state.as_ref() != Some(&next) {
-        *last_state = Some(next.clone());
-        let _ = app.emit_to("main", "mmt-session-state", &next);
-    }
+    let _ = app.emit_to("main", "mmt-session-state", &next);
+    *last_state = Some(next);
 }
 
 #[cfg(windows)]
 fn windows_loop(app: AppHandle) {
     use std::time::{Duration, Instant};
     use mmt_sync_core::{
-        read_live_irsdk_frame_with, read_live_sample_with, read_session_info_yaml,
-        resolve_var_table, session_info_update, IbtError, VarTable,
+        read_live_tick_with, read_session_info_yaml, resolve_var_table, session_info_update,
+        IbtError, VarTable,
     };
     use tauri::Emitter;
     use windows_sys::Win32::Foundation::CloseHandle;
@@ -324,7 +359,7 @@ fn windows_loop(app: AppHandle) {
     let mut last_session_state: Option<LiveSessionStatePayload> = None;
 
     loop {
-        let mapping = unsafe { OpenFileMappingW(FILE_MAP_READ, 0, wide("Local\\IRSDKMemMapFileName").as_ptr()) };
+        let mapping = unsafe { OpenFileMappingW(FILE_MAP_READ, 0, irsdk_memmap_wide().as_ptr()) };
         if mapping.is_null() {
             emit_status_if_changed(&app, &mut last_status, "closed");
             emit_session_state_if_changed(&app, &mut last_session_state, "closed", &LiveSessionTracker::default());
@@ -338,7 +373,7 @@ fn windows_loop(app: AppHandle) {
             std::thread::sleep(Duration::from_millis(1000));
             continue;
         }
-        let event = unsafe { OpenEventW(SYNCHRONIZE, 0, wide("Local\\IRSDKDataValidEvent").as_ptr()) };
+        let event = unsafe { OpenEventW(SYNCHRONIZE, 0, irsdk_event_wide().as_ptr()) };
         let mapped = SdkMap { mapping, view, event };
         emit_status_if_changed(&app, &mut last_status, "on_track");
 
@@ -361,7 +396,7 @@ fn windows_loop(app: AppHandle) {
         let mut last_frame_emit = Instant::now() - Duration::from_secs(1);
         let mut last_yaml_emit = Instant::now() - Duration::from_secs(2);
         let mut last_proc = Instant::now();
-        let mut last_frame_json = String::new();
+        let mut tick_scratch: Vec<u8> = Vec::new();
         let mut race_finished_emitted = false;
         let mut tracker = LiveSessionTracker::default();
         let mut recorder = crate::live_capture::LiveTelemetryRecorder::default();
@@ -472,124 +507,120 @@ fn windows_loop(app: AppHandle) {
                 }
             }
             let mut clear_vars = false;
-            let mut latest_sample = None;
-            if let Some(table) = vars.as_ref() {
+            let tick_result = if let Some(table) = vars.as_ref() {
                 match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                    read_live_sample_with(bytes, table)
+                    read_live_tick_with(bytes, table, &mut tick_scratch)
                 })) {
-                    Ok(Ok(sample)) => {
-                        if last_emit.elapsed() >= Duration::from_millis(FRAME_MS) {
-                            if let Ok(sample_json) = serde_json::to_string(&sample) {
-                                remember_sample(&sample_json);
-                            }
-                            if overlay_active {
-                                let _ = app.emit_to("overlay", "mmt-live", &sample);
-                            }
-                            if main_active && last_main_emit.elapsed() >= Duration::from_millis(MAIN_FRAME_MS) {
-                                let _ = app.emit_to("main", "mmt-live", &sample);
-                                last_main_emit = Instant::now();
-                            }
-                            emit_status_if_changed(&app, &mut last_status, "on_track");
-                            last_emit = Instant::now();
-                        }
-                        latest_sample = Some(sample);
-                    }
+                    Ok(Ok(pair)) => Some(pair),
                     Ok(Err(IbtError::NotConnected)) => {
                         emit_status_if_changed(&app, &mut last_status, "in_sim");
                         clear_vars = true;
                         last_yaml_update = None;
+                        None
                     }
-                    Ok(Err(IbtError::StaleVars)) => clear_vars = true,
-                    Ok(Err(_)) | Err(_) => {}
+                    Ok(Err(IbtError::StaleVars)) => {
+                        clear_vars = true;
+                        None
+                    }
+                    Ok(Err(_)) | Err(_) => None,
                 }
-            }
+            } else {
+                None
+            };
             if clear_vars {
                 vars = None;
             }
-            if let Some(table) = vars.as_ref() {
-                if let Ok(Ok(frame)) = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                    read_live_irsdk_frame_with(bytes, table)
-                })) {
-                    if let Some(sample) = latest_sample.as_ref() {
-                        recorder.push_frame(&app, sample, &frame);
+            if let Some((sample, frame)) = tick_result {
+                recorder.push_frame(&app, &sample, &frame);
+                if last_emit.elapsed() >= Duration::from_millis(FRAME_MS) {
+                    if overlay_active {
+                        let _ = app.emit_to("overlay", "mmt-live", &sample);
                     }
-                    if last_frame_emit.elapsed() >= Duration::from_millis(IRSDK_FRAME_MS) {
-                        let live_mode: &'static str = if frame.is_replay_playing && !frame.is_on_track {
-                            "replay"
-                        } else if frame.is_on_track && frame.on_pit_road {
-                            "in_pits"
-                        } else if frame.is_on_track {
-                            "on_track"
-                        } else {
-                            "in_sim"
-                        };
-                        emit_status_if_changed(&app, &mut last_status, live_mode);
-                        emit_session_state_if_changed(&app, &mut last_session_state, live_mode, &tracker);
-                        let p_idx = frame.player_car_idx.max(0) as usize;
-                        let cur_lap = frame.car_idx_lap.get(p_idx).copied().unwrap_or(0);
-                        let cur_pos = frame.car_idx_position.get(p_idx).copied().unwrap_or(0);
-                        if tracker.start_pos <= 0 && cur_pos > 0 {
-                            tracker.start_pos = cur_pos;
-                        }
-                        if cur_pos > 0 {
-                            tracker.finish_pos = cur_pos;
-                        }
-                        if cur_lap > tracker.last_lap && tracker.last_lap >= 0 {
-                            let last_t = frame.car_idx_last_lap_time.get(p_idx).copied().unwrap_or(0.0);
-                            if last_t > 5.0 && last_t < 600.0 {
-                                tracker.valid_laps.push((last_t * 1000.0).round() / 1000.0);
-                                tracker.flush_to_history();
-                            }
-                        }
-                        tracker.last_lap = cur_lap;
-                        let left_track = tracker.was_on_track && !frame.is_on_track;
-                        tracker.was_on_track = frame.is_on_track;
-                        if (frame.session_state == 5 || left_track) && !tracker.saved_on_finish && !tracker.valid_laps.is_empty() {
+                    if main_active && last_main_emit.elapsed() >= Duration::from_millis(MAIN_FRAME_MS) {
+                        let _ = app.emit_to("main", "mmt-live", &sample);
+                        last_main_emit = Instant::now();
+                    }
+                    remember_sample(sample);
+                    emit_status_if_changed(&app, &mut last_status, "on_track");
+                    last_emit = Instant::now();
+                }
+                if last_frame_emit.elapsed() >= Duration::from_millis(IRSDK_FRAME_MS) {
+                    let live_mode: &'static str = if frame.is_replay_playing && !frame.is_on_track {
+                        "replay"
+                    } else if frame.is_on_track && frame.on_pit_road {
+                        "in_pits"
+                    } else if frame.is_on_track {
+                        "on_track"
+                    } else {
+                        "in_sim"
+                    };
+                    emit_status_if_changed(&app, &mut last_status, live_mode);
+                    emit_session_state_if_changed(&app, &mut last_session_state, live_mode, &tracker);
+                    let p_idx = frame.player_car_idx.max(0) as usize;
+                    let cur_lap = frame.car_idx_lap.get(p_idx).copied().unwrap_or(0);
+                    let cur_pos = frame.car_idx_position.get(p_idx).copied().unwrap_or(0);
+                    if tracker.start_pos <= 0 && cur_pos > 0 {
+                        tracker.start_pos = cur_pos;
+                    }
+                    if cur_pos > 0 {
+                        tracker.finish_pos = cur_pos;
+                    }
+                    if cur_lap > tracker.last_lap && tracker.last_lap >= 0 {
+                        let last_t = frame.car_idx_last_lap_time.get(p_idx).copied().unwrap_or(0.0);
+                        if last_t > 5.0 && last_t < 600.0 {
+                            tracker.valid_laps.push((last_t * 1000.0).round() / 1000.0);
                             tracker.flush_to_history();
-                            tracker.saved_on_finish = true;
-                            crate::syncer::spawn_companion_push(&app);
                         }
-
-                        if crate::HIDE_OFF_TRACK.load(Ordering::Relaxed) {
-                            let editing = crate::OVERLAY_EDITING.load(Ordering::Relaxed);
-                            let in_action = frame.is_on_track || frame.is_replay_playing;
-                            if overlay_active && !in_action && !editing {
-                                crate::OVERLAY_AUTO_HIDDEN_OFF_TRACK.store(true, Ordering::Relaxed);
-                                let app_close = app.clone();
-                                tauri::async_runtime::spawn(async move {
-                                    let _ = crate::set_overlay_visible(app_close, false).await;
-                                });
-                            } else if !overlay_active
-                                && in_action
-                                && crate::OVERLAY_AUTO_HIDDEN_OFF_TRACK.load(Ordering::Relaxed)
-                            {
-                                crate::OVERLAY_AUTO_HIDDEN_OFF_TRACK.store(false, Ordering::Relaxed);
-                                let app_open = app.clone();
-                                tauri::async_runtime::spawn(async move {
-                                    let _ = crate::set_overlay_visible(app_open, true).await;
-                                });
-                            }
-                        }
-                        let checkered = (frame.session_flags & 0x0000_0001) != 0;
-                        let cooldown = frame.session_state == 5;
-                        if !race_finished_emitted && (cooldown || (checkered && frame.on_pit_road)) {
-                            race_finished_emitted = true;
-                            let _ = app.emit_to("main", "mmt-race-finished", &frame);
-                        }
-                        if let Ok(json_str) = serde_json::to_string(&frame) {
-                            remember_frame(&json_str);
-                            if json_str != last_frame_json {
-                                last_frame_json = json_str;
-                                if overlay_active {
-                                    let _ = app.emit_to("overlay", "mmt-irsdk-frame", &frame);
-                                }
-                                if main_active {
-                                    let _ = app.emit_to("main", "mmt-irsdk-frame", &frame);
-                                }
-                            }
-                        }
-                        last_frame_emit = Instant::now();
                     }
+                    tracker.last_lap = cur_lap;
+                    let left_track = tracker.was_on_track && !frame.is_on_track;
+                    tracker.was_on_track = frame.is_on_track;
+                    if (frame.session_state == 5 || left_track) && !tracker.saved_on_finish && !tracker.valid_laps.is_empty() {
+                        tracker.flush_to_history();
+                        tracker.saved_on_finish = true;
+                        crate::syncer::spawn_companion_push(&app);
+                    }
+
+                    if crate::HIDE_OFF_TRACK.load(Ordering::Relaxed) {
+                        let editing = crate::OVERLAY_EDITING.load(Ordering::Relaxed);
+                        let in_action = frame.is_on_track || frame.is_replay_playing;
+                        if overlay_active && !in_action && !editing {
+                            crate::OVERLAY_AUTO_HIDDEN_OFF_TRACK.store(true, Ordering::Relaxed);
+                            let app_close = app.clone();
+                            tauri::async_runtime::spawn(async move {
+                                let _ = crate::set_overlay_visible(app_close, false).await;
+                            });
+                        } else if !overlay_active
+                            && in_action
+                            && crate::OVERLAY_AUTO_HIDDEN_OFF_TRACK.load(Ordering::Relaxed)
+                        {
+                            crate::OVERLAY_AUTO_HIDDEN_OFF_TRACK.store(false, Ordering::Relaxed);
+                            let app_open = app.clone();
+                            tauri::async_runtime::spawn(async move {
+                                let _ = crate::set_overlay_visible(app_open, true).await;
+                            });
+                        }
+                    }
+                    let checkered = (frame.session_flags & 0x0000_0001) != 0;
+                    let cooldown = frame.session_state == 5;
+                    if !race_finished_emitted && (cooldown || (checkered && frame.on_pit_road)) {
+                        race_finished_emitted = true;
+                        let _ = app.emit_to("main", "mmt-race-finished", &frame);
+                    }
+                    if overlay_active || main_active {
+                        let changed = remember_frame(frame.clone());
+                        if changed {
+                            if overlay_active {
+                                let _ = app.emit_to("overlay", "mmt-irsdk-frame", &frame);
+                            }
+                            if main_active {
+                                let _ = app.emit_to("main", "mmt-irsdk-frame", &frame);
+                            }
+                        }
+                    } else {
+                        let _ = remember_frame(frame);
+                    }
+                    last_frame_emit = Instant::now();
                 }
             }
         }

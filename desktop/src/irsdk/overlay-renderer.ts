@@ -86,8 +86,8 @@ const V2_CSS = `
 .mmt-v2 .up{color:#4ade80}.mmt-v2 .down{color:#f87171}.mmt-v2 .flat{color:rgba(255,255,255,.28)}
 .mmt-v2 .c-num{width:26px;text-align:center;font-weight:700}
 .mmt-v2 .c-name{width:122px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:12.5px}
-.mmt-v2 .c-brand{width:18px;height:16px;padding:1px;box-sizing:border-box;flex-shrink:0;overflow:hidden;border-radius:3px;margin-right:3px;display:inline-flex;align-items:center;justify-content:center;opacity:1;filter:none}
-.mmt-v2 .c-brand.is-round{width:16px;height:16px;border-radius:999px}
+.mmt-v2 .c-brand{width:18px;height:14px;padding:0;box-sizing:border-box;flex-shrink:0;overflow:hidden;border-radius:2px;margin-right:3px;display:inline-flex;align-items:center;justify-content:center;opacity:1;filter:none}
+.mmt-v2 .c-brand.is-round{width:14px;height:14px;border-radius:999px}
 .mmt-v2.logo-white .c-brand svg[data-logo-kind="silhouette"]{filter:brightness(0) invert(1);opacity:.95}
 .mmt-v2.logo-white .c-brand svg[data-logo-kind="badge-dark"]{filter:grayscale(1) contrast(1.45) brightness(1.18);opacity:.96}
 .mmt-v2.logo-white .c-brand svg[data-logo-kind="badge-light"]{filter:grayscale(1) contrast(1.35) brightness(1.1);opacity:.96}
@@ -319,6 +319,7 @@ const v2ClassAccent = (cls: string, fallback: string): string => {
 const v2PosMemory = new Map<number, { pos: number; dir: 1 | -1 | 0; at: number }>();
 const V2_FLASH_MS = 6000;
 function v2PositionFlash(carIdx: number, pos: number, now: number): 1 | -1 | 0 {
+  if (v2PosMemory.size > 64) v2PosMemory.clear();
   const prev = v2PosMemory.get(carIdx);
   if (!prev) {
     v2PosMemory.set(carIdx, { pos, dir: 0, at: 0 });
@@ -749,6 +750,7 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
           let tag = "";
           const pitState = e.pitStatus || "";
           if (pitState === "PIT" || pitState === "TOW") {
+            if (v2PitEnteredAt.size > 64) v2PitEnteredAt.clear();
             if (!v2PitEnteredAt.has(e.carIdx)) v2PitEnteredAt.set(e.carIdx, now);
           } else {
             v2PitEnteredAt.delete(e.carIdx);

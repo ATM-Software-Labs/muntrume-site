@@ -154,12 +154,10 @@ pub fn compare_laps(reference: &Lap, other: &Lap) -> Result<Compared, &'static s
     if reference.samples.len() < 2 || other.samples.len() < 2 {
         return Err("hacen falta al menos dos muestras en cada vuelta");
     }
-    let end = reference
-        .samples
-        .last()
-        .unwrap()
-        .dist
-        .min(other.samples.last().unwrap().dist);
+    let (Some(ref_last), Some(other_last)) = (reference.samples.last(), other.samples.last()) else {
+        return Err("hacen falta al menos dos muestras en cada vuelta");
+    };
+    let end = ref_last.dist.min(other_last.dist);
     if end <= 0.0 {
         return Err("la distancia de la vuelta no es válida");
     }
@@ -215,7 +213,7 @@ fn at_dist(samples: &[Sample], dist: f64) -> Sample {
         }
         prev = sample;
     }
-    samples.last().unwrap().clone()
+    samples.last().unwrap_or(prev).clone()
 }
 
 fn blend(a: &Sample, b: &Sample, mix: f64) -> Sample {
