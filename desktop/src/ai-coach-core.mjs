@@ -27,10 +27,15 @@ export function buildSessionReport({
   laps = [],
   corners = [],
   voiceEnabled = false,
+  strategy = null,
 } = {}) {
   const rawLaps = Array.isArray(laps) ? laps : [];
   const validLaps = rawLaps.map(extractValidLapSec).filter((n) => n !== null);
   const ignoredLapCount = rawLaps.length - validLaps.length;
+  const strategySummary =
+    strategy && typeof strategy === "object"
+      ? `${strategy.badge || "KEEP"}: ${strategy.summary || ""}`.trim()
+      : null;
   if (validLaps.length === 0) {
     return {
       status: "empty",
@@ -44,6 +49,7 @@ export function buildSessionReport({
       consistencyPct: null,
       topLossCorner: null,
       corners: [],
+      strategySummary,
       prompt: "",
       voiceCue: null,
     };
@@ -91,6 +97,7 @@ export function buildSessionReport({
     consistencyPct,
     topLossCorner,
     corners: sortedCorners,
+    strategySummary,
     prompt,
     voiceCue,
   };

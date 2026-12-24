@@ -75,7 +75,7 @@ const FALLBACK_BRAND_RULES: Array<[RegExp, BrandRule]> = [
 ];
 
 function neutralSvg(color: string): string {
-  return `<svg viewBox="0 0 24 24" fill="none" style="color:${color}" class="w-full h-full" aria-hidden="true"><circle cx="12" cy="12" r="8.8" stroke="${color}" stroke-width="2"/><circle cx="12" cy="12" r="2.8" stroke="${color}" stroke-width="1.8"/><path d="M3.5 10.8h5.8m5.4 0h5.8M12 14.8v5.7" stroke="${color}" stroke-width="2" stroke-linecap="round"/></svg>`;
+  return `<svg viewBox="0 0 24 24" data-logo-kind="mono" fill="none" style="color:var(--mmt-logo-color,${color})" class="w-full h-full" aria-hidden="true"><circle cx="12" cy="12" r="8.8" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.8" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10.8h5.8m5.4 0h5.8M12 14.8v5.7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
 }
 
 const DEFAULT_BRAND: CarBrandInfo = {
@@ -106,7 +106,7 @@ function buildOfficialSvg(logoId: string, color: string): string | null {
   if (colored) return colored;
   const d = OFFICIAL_BRAND_PATHS[logoId];
   if (!d || d === NEUTRAL_BRAND_MARK) return null;
-  return `<svg viewBox="0 0 24 24" fill="${color}" fill-rule="evenodd" clip-rule="evenodd" style="color:${color}" class="w-full h-full"><path fill-rule="evenodd" d="${d}"/></svg>`;
+  return `<svg viewBox="0 0 24 24" data-logo-kind="mono" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" style="color:var(--mmt-logo-color,${color})" class="w-full h-full"><path fill-rule="evenodd" d="${d}"/></svg>`;
 }
 
 function computeCarBrandInfo(carNameOrFolder: string): CarBrandInfo {
@@ -152,6 +152,7 @@ export function createBrandLogoBadge(carNameOrFolder: string, size: "sm" | "md" 
   el.className = `mmt-brand-badge inline-flex items-center justify-center shrink-0 border ${dims}`;
   el.style.background = brand.bg;
   el.style.borderColor = `${brand.color}44`;
+  el.style.color = brand.color;
   el.title = brand.name;
   el.innerHTML = brand.svg;
   return el;

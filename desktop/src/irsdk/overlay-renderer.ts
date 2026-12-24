@@ -14,6 +14,7 @@ import { PitboxHelperEngine, type PitboxInputState } from "./pitbox-helper";
 import { DigiFlagEngine } from "./digi-flag";
 import { ThemeEngine } from "../theme/theme-engine";
 import { computeClassSof, estimateAllDriversIRatingDeltas } from "./irating-calc";
+import { evaluateRaceStrategy } from "../strategy-engine.mjs";
 
 export interface OverlayCustomCols {
   posDelta: boolean;
@@ -60,84 +61,86 @@ const V2_STYLE_ID = "mmt-ov-v2-style";
 const V2_NUM_FONT = '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 const V2_TXT_FONT = 'Inter, "Segoe UI", Roboto, system-ui, -apple-system, sans-serif';
 const V2_CSS = `
-.mmt-v2{font-family:${V2_TXT_FONT};color:#f1f5f9;font-size:12px;line-height:1;-webkit-font-smoothing:antialiased;text-shadow:0 1px 1px rgba(0,0,0,.65);user-select:none}
+.mmt-v2{font-family:${V2_TXT_FONT};color:#f1f5f9;font-size:11.5px;line-height:1;-webkit-font-smoothing:antialiased;text-shadow:0 1px 1px rgba(0,0,0,.55);user-select:none}
 .mmt-v2 span{font-size:inherit;font-family:inherit;font-weight:inherit;font-style:normal;line-height:inherit;letter-spacing:inherit;text-transform:none;margin:0;padding:0;border:0;background:transparent;width:auto;min-width:0;max-width:none;box-shadow:none}
 .mmt-v2 b{font:inherit;font-weight:800}
 .mmt-v2 .n{font-family:${V2_NUM_FONT};font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.mmt-v2-std{display:flex;flex-direction:column;gap:7px;width:max-content;padding:2px}
-.mmt-v2-block{display:flex;flex-direction:column;gap:2px}
-.mmt-v2-head{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;height:22px;padding:0 8px 0 6px;margin-bottom:3px;border-radius:4px;background:rgba(17,21,28,.9);border-left:3px solid var(--cls,#38bdf8);font-weight:700;font-size:12px;white-space:nowrap}
-.mmt-v2 .mmt-v2-sess{display:inline-flex;align-items:center;justify-content:center;min-width:14px;font-weight:800;color:#fde68a}
+.mmt-v2-std{display:flex;flex-direction:column;gap:5px;width:max-content;padding:2px}
+.mmt-v2-block{display:flex;flex-direction:column;gap:3px}
+.mmt-v2-head{display:inline-flex;align-self:flex-start;align-items:center;gap:6px;height:20px;padding:0 8px 0 6px;border-radius:5px;background:rgba(15,19,26,.93);border-left:3px solid var(--cls,#38bdf8);font-weight:700;font-size:11px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.28)}
+.mmt-v2 .mmt-v2-sess{display:inline-flex;align-items:center;justify-content:center;min-width:12px;font-weight:800;color:#fde68a}
 .mmt-v2 .mmt-v2-sess.s-Q{color:#fbbf24}.mmt-v2 .mmt-v2-sess.s-P,.mmt-v2 .mmt-v2-sess.s-T{color:#7dd3fc}
 .mmt-v2 .mmt-v2-clsname{font-weight:800;letter-spacing:.02em}
 .mmt-v2 .mmt-v2-hi{display:inline-flex;align-items:center;gap:3px;color:#f8fafc}
 .mmt-v2-hi b{font-weight:800;letter-spacing:.02em}
-.mmt-v2-hi svg{opacity:.9}
-.mmt-v2-row{position:relative;display:flex;align-items:center;gap:4px;height:22px;padding:0 5px 0 6px;border-radius:3px;background:rgba(20,24,31,.86);white-space:nowrap;overflow:hidden}
-.mmt-v2-row::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--cls,#38bdf8)}
-.mmt-v2-row.is-self{background:linear-gradient(90deg,rgba(13,148,136,.34),rgba(13,148,136,.16) 60%,rgba(20,24,31,.86))}
-.mmt-v2-row.is-dnf{opacity:.5}
+.mmt-v2-hi svg{opacity:.88}
+.mmt-v2-card{display:flex;flex-direction:column;border-radius:6px;overflow:hidden;background:rgba(17,21,29,.90);border-left:3px solid var(--cls,#38bdf8);box-shadow:0 2px 8px rgba(0,0,0,.32)}
+.mmt-v2-row{position:relative;display:flex;align-items:center;gap:4px;height:20px;padding:0 6px 0 5px;background:transparent;white-space:nowrap;overflow:hidden}
+.mmt-v2-row:nth-child(even){background:rgba(255,255,255,.025)}
+.mmt-v2-row.has-own-cls::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--cls,#38bdf8)}
+.mmt-v2-row.is-self{background:linear-gradient(90deg,rgba(16,185,129,.34),rgba(16,185,129,.20) 68%,rgba(16,185,129,.12));box-shadow:inset 0 0 0 1px rgba(52,211,153,.30);border-radius:4px}
+.mmt-v2-row.is-dnf{opacity:.48}
 .mmt-v2-row.is-dnf .c-name{text-decoration:line-through;text-decoration-color:rgba(248,113,113,.7)}
-.mmt-v2-sep{height:6px;margin:0 6px;border-top:1px dashed rgba(255,255,255,.14)}
-.mmt-v2 .c-pos{width:20px;text-align:center;font-weight:700}
-.mmt-v2 .c-flash{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:3px}
+.mmt-v2 .c-pos{width:16px;text-align:center;font-weight:700;flex-shrink:0}
+.mmt-v2 .c-flash{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:3px}
 .mmt-v2 .c-flash.up{color:#4ade80}.mmt-v2 .c-flash.down{color:#f87171}
-.mmt-v2 .c-pd{width:28px;display:inline-flex;align-items:center;gap:2px;font-weight:700;font-size:11.5px}
-.mmt-v2 .up{color:#4ade80}.mmt-v2 .down{color:#f87171}.mmt-v2 .flat{color:rgba(255,255,255,.28)}
-.mmt-v2 .c-num{width:26px;text-align:center;font-weight:700}
-.mmt-v2 .c-name{width:122px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:12.5px}
-.mmt-v2 .c-brand{width:18px;height:14px;padding:0;box-sizing:border-box;flex-shrink:0;overflow:hidden;border-radius:2px;margin-right:3px;display:inline-flex;align-items:center;justify-content:center;opacity:1;filter:none}
-.mmt-v2 .c-brand.is-round{width:14px;height:14px;border-radius:999px}
-.mmt-v2.logo-white .c-brand svg[data-logo-kind="silhouette"]{filter:brightness(0) invert(1);opacity:.95}
+.mmt-v2 .c-pd{width:24px;display:inline-flex;align-items:center;justify-content:center;gap:1px;font-weight:700;font-size:10.5px;flex-shrink:0}
+.mmt-v2 .up{color:#4ade80}.mmt-v2 .down{color:#f87171}.mmt-v2 .flat{color:rgba(255,255,255,.24)}
+.mmt-v2 .c-num{width:22px;text-align:right;font-weight:800;flex-shrink:0}
+.mmt-v2 .c-name{width:124px;min-width:0;overflow:hidden;white-space:nowrap;font-weight:600;font-size:11.5px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent 100%);mask-image:linear-gradient(90deg,#000 88%,transparent 100%)}
+.mmt-v2 .c-brand{width:22px;height:14px;padding:0;box-sizing:border-box;flex-shrink:0;overflow:hidden;border-radius:2px;margin:0 2px;display:inline-flex;align-items:center;justify-content:center;opacity:1;filter:none}
+.mmt-v2 .c-brand.is-round{width:22px;height:14px}
+.mmt-v2.logo-white{--mmt-logo-color:#f8fafc}
+.mmt-v2.logo-black{--mmt-logo-color:#0f172a}
+.mmt-v2.logo-black .c-brand{background:rgba(248,250,252,.88);border-radius:3px;padding:1px}
 .mmt-v2.logo-white .c-brand svg[data-logo-kind="badge-dark"]{filter:grayscale(1) contrast(1.45) brightness(1.18);opacity:.96}
 .mmt-v2.logo-white .c-brand svg[data-logo-kind="badge-light"]{filter:grayscale(1) contrast(1.35) brightness(1.1);opacity:.96}
-.mmt-v2.logo-color .c-brand svg{filter:none;opacity:1}
-.mmt-v2.is-replay .mmt-v2-head{opacity:.88}
-.mmt-v2 .mmt-v2-rbadge{display:inline-flex;align-items:center;padding:1px 4px;border-radius:3px;background:rgba(148,163,184,.22);color:#cbd5e1;font-size:9px;font-weight:800;letter-spacing:.04em}
-.mmt-v2 .c-brand svg,.mmt-v2 .c-brand img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;image-rendering:-webkit-optimize-contrast}
-.mmt-v2-logotgl{appearance:none;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#e2e8f0;border-radius:3px;padding:1px 5px;margin-left:2px;font:700 9.5px/1.2 ${V2_TXT_FONT};letter-spacing:.03em;cursor:pointer;text-transform:uppercase}
-.mmt-v2-logotgl:hover{background:rgba(255,255,255,.14)}
-.mmt-v2 .c-tag{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;min-width:48px;height:14px;padding:0 4px;border-radius:3px;font-size:8.5px;font-weight:800;letter-spacing:.03em;font-variant-numeric:tabular-nums}
-.mmt-v2 .t-pit{background:rgba(245,158,11,.25);color:#fcd34d}.mmt-v2 .t-out{background:rgba(14,165,233,.25);color:#7dd3fc}
-.mmt-v2 .t-bad{background:rgba(239,68,68,.3);color:#fca5a5}.mmt-v2 .t-dim{background:rgba(148,163,184,.22);color:#cbd5e1}
-.mmt-v2 .c-lic{display:inline-flex;align-items:center;justify-content:center;height:17px;padding:0 5px;border-radius:3px 0 0 3px;font-size:10.5px;font-weight:800;font-variant-numeric:tabular-nums;color:#fff;background:#0153db;text-shadow:none;border:0}
+.mmt-v2.logo-white .c-brand svg[data-logo-kind="silhouette"]{filter:grayscale(1) contrast(1.6) brightness(2.2);opacity:.96}
+.mmt-v2.logo-original .c-brand svg,.mmt-v2.logo-color .c-brand svg,.mmt-v2 .c-brand svg[data-logo-kind="mono"]{filter:none;opacity:1}
+.mmt-v2.is-replay .mmt-v2-head{opacity:.86}
+.mmt-v2.is-replay .mmt-v2-card{opacity:.94}
+.mmt-v2 .mmt-v2-rbadge{display:inline-flex;align-items:center;padding:1px 5px;border-radius:999px;background:rgba(148,163,184,.22);color:#cbd5e1;font-size:8.5px;font-weight:800;letter-spacing:.04em}
+.mmt-v2 .c-brand .mmt-brand-svg{display:inline-flex;align-items:center;justify-content:center;width:22px;height:14px;max-width:22px;max-height:14px}
+.mmt-v2 .c-brand svg,.mmt-v2 .c-brand img{display:block;width:100%;height:100%;max-width:22px;max-height:14px;object-fit:contain}
+.mmt-v2-logotgl{appearance:none;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#e2e8f0;border-radius:999px;padding:1px 5px;margin-left:1px;font:700 9px/1.15 ${V2_TXT_FONT};letter-spacing:.02em;cursor:pointer}
+.mmt-v2-logotgl:hover{background:rgba(255,255,255,.16)}
+.mmt-v2 .c-tag{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;min-width:42px;height:15px;padding:0 4px;border-radius:4px;font-size:8.5px;font-weight:800;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.mmt-v2 .t-pit{background:rgba(245,158,11,.24);color:#fcd34d}.mmt-v2 .t-out{background:rgba(14,165,233,.24);color:#7dd3fc}
+.mmt-v2 .t-bad{background:rgba(239,68,68,.28);color:#fca5a5}.mmt-v2 .t-dim{background:rgba(148,163,184,.20);color:#cbd5e1}
+.mmt-v2 .c-licir{display:inline-flex;align-items:center;gap:4px;flex-shrink:0}
+.mmt-v2 .c-lic{display:inline-flex;align-items:center;justify-content:center;height:16px;min-width:38px;padding:0 6px;border-radius:999px;font-size:10px;font-weight:800;font-variant-numeric:tabular-nums;color:#fff;background:#0153db;text-shadow:none;border:0;box-sizing:border-box}
 .mmt-v2 .lic-A{background:#0153db;color:#fff}.mmt-v2 .lic-B{background:#00c702;color:#052e16}.mmt-v2 .lic-C{background:#feec04;color:#0f172a}
-.mmt-v2 .lic-D{background:#fc8a27;color:#0f172a}.mmt-v2 .lic-R{background:#fc0706;color:#fff}.mmt-v2 .lic-P{background:#0f172a;color:#facc15;border:0}
-.mmt-v2 .c-lic.solo{border-radius:3px}
-.mmt-v2 .c-ir{display:inline-flex;align-items:center;gap:3px;height:17px;padding:0 5px 0 4px;margin-left:-4px;border-radius:0 3px 3px 0;background:#1e293b;font-size:10.5px;font-weight:800;font-variant-numeric:tabular-nums;color:#f8fafc;border:0;box-sizing:border-box}
+.mmt-v2 .lic-D{background:#fc8a27;color:#0f172a}.mmt-v2 .lic-R{background:#fc0706;color:#fff}.mmt-v2 .lic-P{background:#7c3aed;color:#fff}
+.mmt-v2 .c-ir{display:inline-flex;align-items:center;gap:3px;height:16px;padding:0 5px;border-radius:4px;background:rgba(255,255,255,.08);font-size:10px;font-weight:800;font-variant-numeric:tabular-nums;color:#f8fafc;border:0;box-sizing:border-box}
 .mmt-v2 .c-ir .d{display:inline-flex;align-items:center;gap:1px;color:#e2e8f0}
 .mmt-v2 .c-ir .d.up svg{color:#4ade80}.mmt-v2 .c-ir .d.down svg{color:#f87171}
-.mmt-v2 .c-lic + .c-ir{margin-left:-5px}
-.mmt-v2-std .c-ir{min-width:82px;flex-shrink:0;justify-content:space-between;font-variant-numeric:tabular-nums}
-.mmt-v2-rrow .c-ir{min-width:66px;flex-shrink:0;justify-content:space-between;font-variant-numeric:tabular-nums}
-.mmt-v2 .c-gap,.mmt-v2 .c-int{width:32px;text-align:right;font-weight:600}
-.mmt-v2 .c-gap.lbl,.mmt-v2 .c-int.lbl{font-family:${V2_TXT_FONT};font-weight:700;font-size:10.5px;color:#e2e8f0}
+.mmt-v2-std .c-ir{min-width:72px;flex-shrink:0;justify-content:space-between;font-variant-numeric:tabular-nums}
+.mmt-v2-rrow .c-ir{min-width:58px;flex-shrink:0;justify-content:space-between;font-variant-numeric:tabular-nums}
+.mmt-v2 .c-gap,.mmt-v2 .c-int{width:34px;text-align:right;font-weight:600;flex-shrink:0}
+.mmt-v2 .c-gap.lbl,.mmt-v2 .c-int.lbl{font-family:${V2_TXT_FONT};font-weight:700;font-size:10px;color:#cbd5e1}
 .mmt-v2 .c-gap.lapdown{color:#7dd3fc}.mmt-v2 .c-gap.lapup{color:#fb923c}
-.mmt-v2 .c-lap{width:50px;text-align:right;font-weight:600;padding-bottom:1px;border-bottom:2px solid transparent}
-.mmt-v2 .c-lap.sb{color:#f5d0fe;border-bottom-color:#c026d3;background:linear-gradient(0deg,rgba(192,38,211,.32),transparent 75%)}
-.mmt-v2 .c-lap.pb{color:#dcfce7;border-bottom-color:#16a34a;background:linear-gradient(0deg,rgba(22,163,74,.28),transparent 75%)}
-.mmt-v2 .c-rl{width:24px;text-align:right;font-weight:600;font-size:11.5px}
-.mmt-v2 .c-rl.g{color:#4ade80}.mmt-v2 .c-rl.a{color:#fbbf24}.mmt-v2 .c-rl.r{color:#f87171}.mmt-v2 .c-rl.p{color:#e879f9}.mmt-v2 .c-rl.x{color:rgba(255,255,255,.28)}
-.mmt-v2-rel{width:336px;padding:5px 5px 4px;border-radius:6px;background:rgba(12,15,20,.9);box-sizing:border-box}
-.mmt-v2-rtop,.mmt-v2-rfoot{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:0 3px;font-size:11px;font-weight:700;white-space:nowrap}
-.mmt-v2-rtop{height:19px;margin-bottom:3px}
-.mmt-v2-rfoot{height:17px;margin-top:4px;color:#f8fafc}
+.mmt-v2 .c-lap{width:48px;text-align:right;font-weight:600;padding-bottom:1px;border-bottom:2px solid transparent;flex-shrink:0}
+.mmt-v2 .c-lap.sb{color:#f5d0fe;border-bottom-color:#c026d3;background:linear-gradient(0deg,rgba(192,38,211,.30),transparent 75%)}
+.mmt-v2 .c-lap.pb{color:#dcfce7;border-bottom-color:#16a34a;background:linear-gradient(0deg,rgba(22,163,74,.26),transparent 75%)}
+.mmt-v2 .c-rl{width:22px;text-align:right;font-weight:600;font-size:10.5px;flex-shrink:0}
+.mmt-v2 .c-rl.g{color:#4ade80}.mmt-v2 .c-rl.a{color:#fbbf24}.mmt-v2 .c-rl.r{color:#f87171}.mmt-v2 .c-rl.p{color:#e879f9}.mmt-v2 .c-rl.x{color:rgba(255,255,255,.26)}
+.mmt-v2-rel{width:316px;padding:4px 5px;border-radius:7px;background:rgba(15,19,26,.92);border:1px solid rgba(255,255,255,.07);box-shadow:0 2px 8px rgba(0,0,0,.32);box-sizing:border-box}
+.mmt-v2-rtop,.mmt-v2-rfoot{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 3px;font-size:10.5px;font-weight:700;white-space:nowrap}
+.mmt-v2-rtop{height:18px;margin-bottom:2px}
+.mmt-v2-rfoot{height:16px;margin-top:3px;color:#f8fafc}
 .mmt-v2-rfoot .race{color:#fca5a5}
-.mmt-v2-rrow{display:flex;align-items:center;gap:4px;height:21px;padding:0 4px;border-radius:3px;white-space:nowrap;overflow:hidden}
+.mmt-v2-rrow{display:flex;align-items:center;gap:4px;height:20px;padding:0 4px;border-radius:4px;white-space:nowrap;overflow:hidden}
 .mmt-v2-rrow.is-alt{background:rgba(255,255,255,.025)}
-.mmt-v2-rrow.is-self{background:rgba(245,158,11,.12)}
-.mmt-v2-rrow.is-pit{opacity:.55}
-.mmt-v2-rrow .r-pos{width:20px;text-align:right;font-weight:700}
-.mmt-v2-rrow .r-num{width:32px;text-align:right;font-weight:700}
-.mmt-v2-rrow .r-name{flex:1 1 0%;min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:700;font-size:12px}
-.mmt-v2-rrow .r-tags{display:inline-flex;gap:2px}
-.mmt-v2-rrow .c-lic{height:16px;font-size:10px;padding:0 4px;border-radius:3px 0 0 3px}
-.mmt-v2-rrow .c-ir{height:16px;margin-left:-4px;border-radius:0 3px 3px 0;background:#1e293b;color:#f8fafc;text-shadow:none;font-size:10px;padding:0 4px}
-.mmt-v2-rrow .c-lic + .c-ir{margin-left:-4px}
-.mmt-v2-rrow .c-ir .d{color:#e2e8f0}
-.mmt-v2-rrow .c-ir .d.up svg{color:#4ade80}.mmt-v2-rrow .c-ir .d.down svg{color:#f87171}
-.mmt-v2-rrow .r-delta{width:34px;text-align:right;font-weight:700}
-.mmt-v2-empty{padding:10px 12px;border-radius:6px;background:rgba(12,15,20,.88);font-size:11px;color:rgba(255,255,255,.55);text-align:center}
+.mmt-v2-rrow.is-self{background:rgba(245,158,11,.15);box-shadow:inset 0 0 0 1px rgba(251,191,36,.28)}
+.mmt-v2-rrow.is-pit{opacity:.52}
+.mmt-v2-rrow .r-pos{width:18px;text-align:right;font-weight:700;flex-shrink:0}
+.mmt-v2-rrow .r-num{width:28px;text-align:right;font-weight:800;flex-shrink:0}
+.mmt-v2-rrow .r-name{flex:1 1 0%;min-width:0;overflow:hidden;white-space:nowrap;font-weight:700;font-size:11.5px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent 100%);mask-image:linear-gradient(90deg,#000 88%,transparent 100%)}
+.mmt-v2-rrow .r-tags{display:inline-flex;gap:2px;flex-shrink:0}
+.mmt-v2-rrow .c-lic{height:15px;min-width:34px;font-size:9.5px;padding:0 5px;border-radius:999px}
+.mmt-v2-rrow .c-ir{height:15px;border-radius:4px;background:rgba(255,255,255,.08);color:#f8fafc;text-shadow:none;font-size:9.5px;padding:0 4px}
+.mmt-v2-rrow .r-delta{width:32px;text-align:right;font-weight:700;flex-shrink:0}
+.mmt-v2-empty{padding:9px 11px;border-radius:6px;background:rgba(15,19,26,.90);font-size:11px;color:rgba(255,255,255,.55);text-align:center}
 `;
 
 function ensureV2Styles(): void {
@@ -234,7 +237,7 @@ function v2LicIr(lic: string | undefined, decimals: 1 | 2, ir: number, irDelta: 
     }
     parts.push(`<span class="c-ir n"><span>${compactIr ? formatIrCompact(ir) : ir}</span>${d}</span>`);
   }
-  return parts.length ? `<span style="display:inline-flex;align-items:center;gap:5px">${parts.join("")}</span>` : "";
+  return parts.length ? `<span class="c-licir">${parts.join("")}</span>` : "";
 }
 
 export interface V2SessionSummary {
@@ -623,22 +626,36 @@ function renderIncidentPill(state: IrsdkComputedState, compact = false): string 
   return `<span class="mmt-inc-pill" style="${colorStyle}" title="${title}">${label}</span>`;
 }
 
-export type OverlayLogoMode = "white" | "color";
+export type OverlayLogoMode = "original" | "white" | "black";
 const LOGO_MODE_KEY = "mmt.overlay.logoMode";
+
+function normalizeLogoMode(raw: string | null | undefined): OverlayLogoMode {
+  if (raw === "color" || raw === "original") return "original";
+  if (raw === "black") return "black";
+  return "white";
+}
 
 export function getOverlayLogoMode(): OverlayLogoMode {
   try {
-    return localStorage.getItem(LOGO_MODE_KEY) === "color" ? "color" : "white";
-  } catch {
-    return "white";
-  }
-}
-
-export function setOverlayLogoMode(mode: OverlayLogoMode): void {
-  try {
-    localStorage.setItem(LOGO_MODE_KEY, mode === "color" ? "color" : "white");
+    const stored = localStorage.getItem(LOGO_MODE_KEY);
+    if (stored) return normalizeLogoMode(stored);
   } catch {
     // ignore storage errors
+  }
+  return "white";
+}
+
+export function setOverlayLogoMode(mode: OverlayLogoMode | "color"): void {
+  const next = normalizeLogoMode(mode);
+  try {
+    localStorage.setItem(LOGO_MODE_KEY, next);
+  } catch {
+    // ignore storage errors
+  }
+  try {
+    ThemeEngine.getInstance().setBrandLogoMode(next);
+  } catch {
+    // ignore theme sync errors outside DOM
   }
 }
 
@@ -684,8 +701,9 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
       const sofData = classSofMap.get(group.classKey);
       const clsSof = sofData && sofData.iRatings.length > 0 ? computeClassSof(sofData.iRatings) : 0;
       const clsCars = Math.max(group.totalActive, sofData?.registered ?? 0);
+      const logoGlyph = logoMode === "original" ? "●" : logoMode === "black" ? "◐" : "○";
       const logoBtn = blockIdx === 0
-        ? `<button type="button" class="mmt-v2-logotgl" data-mmt-logo-toggle="1" title="Cambiar modo de logos (blanco / color)" aria-label="Cambiar modo de logos">${logoMode === "color" ? "●" : "○"}</button>`
+        ? `<button type="button" class="mmt-v2-logotgl" data-mmt-logo-toggle="1" title="Logos: Blanco / Original / Negro" aria-label="Cambiar modo de logos">${logoGlyph}</button>`
         : "";
       const replayBadge = blockIdx === 0 && isReplay
         ? '<span class="mmt-v2-rbadge" title="Modo Replay activo">REPLAY</span>'
@@ -703,127 +721,152 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
         </div>
       `;
 
-      const rowsHtml = group.rows
-        .map((row, clsIdx) => {
-          if (row.kind === "separator") return '<div class="mmt-v2-sep"></div>';
-          const e = row.entry;
-          const clsPos = e.classPosition > 0 ? e.classPosition : row.rankIdx + 1;
-          const isLeader = clsPos === 1;
-          const isLocalName = !isStreamer && /alberto\s+trujillo/i.test(e.driverName || "");
-          const isSelf = e.isActiveCam || (playerCarIdx >= 0 && e.carIdx === playerCarIdx) || isLocalName;
-          const isDnf = isRaceSession && !e.pitStatus && trackSurface[e.carIdx] === -1;
-          const lapDelta = !isSelf && !isPractice ? (e.lapDelta ?? 0) : 0;
-          const rowColor = e.carClassColor && /^#[0-9a-f]{6}$/i.test(e.carClassColor) && group.className === "ALL" ? e.carClassColor : accent;
+      const hasAnyPosDelta = !isPractice && custCols.posDelta && group.rows.some((r) => r.kind === "entry" && (r.entry.posDelta ?? 0) !== 0);
+      const hasAnyRecent = group.rows.some((r) => r.kind === "entry" && (r.entry.recentLaps ?? []).some((x) => x > 0));
+      const hasAnyTag = custCols.pitBox && group.rows.some((r) => {
+        if (r.kind !== "entry") return false;
+        const p = r.entry.pitStatus || "";
+        const dnf = isRaceSession && !p && trackSurface[r.entry.carIdx] === -1;
+        return dnf || Boolean(p);
+      });
 
-          // Position (or a short ▲/▼ flash right after a position change)
-          const flash = v2PositionFlash(e.carIdx, clsPos, now);
-          const posCell = cols.position
-            ? flash > 0
-              ? `<span class="c-pos"><span class="c-flash up" title="Sube a P${clsPos}">${V2_ARROW_UP}</span></span>`
-              : flash < 0
-                ? `<span class="c-pos"><span class="c-flash down" title="Baja a P${clsPos}">${V2_ARROW_DOWN}</span></span>`
-                : `<span class="c-pos n">${clsPos}</span>`
-            : "";
+      const renderEntryRow = (entry: LeaderboardEntry, rankIdx: number, clsIdx: number): string => {
+        const e = entry;
+        const clsPos = e.classPosition > 0 ? e.classPosition : rankIdx + 1;
+        const isLeader = clsPos === 1;
+        const isLocalName = !isStreamer && /alberto\s+trujillo/i.test(e.driverName || "");
+        const isSelf = e.isActiveCam || (playerCarIdx >= 0 && e.carIdx === playerCarIdx) || isLocalName;
+        const isDnf = isRaceSession && !e.pitStatus && trackSurface[e.carIdx] === -1;
+        const lapDelta = !isSelf && !isPractice ? (e.lapDelta ?? 0) : 0;
+        const useOwnCls = group.className === "ALL" && Boolean(e.carClassColor && /^#[0-9a-f]{6}$/i.test(e.carClassColor));
+        const rowColor = useOwnCls ? e.carClassColor : accent;
 
-          // Positions gained/lost since the start (collapse stray dash when unchanged)
-          const pd = isPractice ? 0 : (e.posDelta ?? 0);
-          const pdCell = isPractice || !custCols.posDelta || pd === 0
-            ? ""
-            : pd > 0
-              ? `<span class="c-pd n up" title="Posiciones ganadas: ${pd}">${V2_CHEVRON_UP}${pd}</span>`
-              : `<span class="c-pd n down" title="Posiciones perdidas: ${Math.abs(pd)}">${V2_CHEVRON_DOWN}${Math.abs(pd)}</span>`;
+        // Position (or a short ▲/▼ flash right after a position change)
+        const flash = v2PositionFlash(e.carIdx, clsPos, now);
+        const posCell = cols.position
+          ? flash > 0
+            ? `<span class="c-pos"><span class="c-flash up" title="Sube a P${clsPos}">${V2_ARROW_UP}</span></span>`
+            : flash < 0
+              ? `<span class="c-pos"><span class="c-flash down" title="Baja a P${clsPos}">${V2_ARROW_DOWN}</span></span>`
+              : `<span class="c-pos n">${clsPos}</span>`
+          : "";
 
-          const numCell = `<span class="c-num n">${v2Esc(e.carNumber)}</span>`;
-          const displayName = isStreamer
-            ? isSelf ? "Piloto (Tú)" : `Piloto #${e.carNumber}`
-            : (e.driverName || e.abbrevName);
-          const nameColor = isSelf ? "#ffffff" : lapDelta < 0 ? "#7dd3fc" : lapDelta > 0 ? "#fb923c" : "#f8fafc";
-          const nameCell = cols.driverName
-            ? `<span class="c-name" style="color:${nameColor}${isSelf ? ";font-weight:800" : ""}">${v2Esc(displayName)}</span>`
-            : "";
-          const isRoundBrand = /bmw/i.test(`${e.carPath || ""} ${e.carScreenName || ""}`);
-          const brandCell = cols.brandIcon
-            ? `<span class="c-brand${isRoundBrand ? " is-round" : ""}">${getCarBrandSvg(e.carPath, 15, e.carScreenName)}</span>`
-            : "";
+        // Positions gained/lost since the start (aligned across class; collapsed when entire class is unchanged)
+        const pd = isPractice ? 0 : (e.posDelta ?? 0);
+        const pdCell = !hasAnyPosDelta
+          ? ""
+          : pd > 0
+            ? `<span class="c-pd n up" title="Posiciones ganadas: ${pd}">${V2_CHEVRON_UP}${pd}</span>`
+            : pd < 0
+              ? `<span class="c-pd n down" title="Posiciones perdidas: ${Math.abs(pd)}">${V2_CHEVRON_DOWN}${Math.abs(pd)}</span>`
+              : '<span class="c-pd n"></span>';
 
-          // Pit / state tag (compact, last column, with elapsed timer like Kapps: PIT 15 / PIT 1:21)
-          let tag = "";
-          const pitState = e.pitStatus || "";
-          if (pitState === "PIT" || pitState === "TOW") {
-            if (v2PitEnteredAt.size > 64) v2PitEnteredAt.clear();
-            if (!v2PitEnteredAt.has(e.carIdx)) v2PitEnteredAt.set(e.carIdx, now);
-          } else {
-            v2PitEnteredAt.delete(e.carIdx);
-          }
-          const pitElapsedSec = v2PitEnteredAt.has(e.carIdx)
-            ? Math.max(0, Math.floor((now - (v2PitEnteredAt.get(e.carIdx) as number)) / 1000))
+        const numCell = `<span class="c-num n">${v2Esc(e.carNumber)}</span>`;
+        const displayName = isStreamer
+          ? isSelf ? "Piloto (Tú)" : `Piloto #${e.carNumber}`
+          : (e.driverName || e.abbrevName);
+        const nameColor = isSelf ? "#ffffff" : lapDelta < 0 ? "#7dd3fc" : lapDelta > 0 ? "#fb923c" : "#f8fafc";
+        const nameCell = cols.driverName
+          ? `<span class="c-name" style="color:${nameColor}${isSelf ? ";font-weight:800" : ""}">${v2Esc(displayName)}</span>`
+          : "";
+        const brandCell = cols.brandIcon
+          ? `<span class="c-brand">${getCarBrandSvg(e.carPath, 14, e.carScreenName)}</span>`
+          : "";
+
+        // Pit / state tag (compact, last column, with elapsed timer like Kapps: PIT 15 / PIT 1:21)
+        let tag = "";
+        const pitState = e.pitStatus || "";
+        if (pitState === "PIT" || pitState === "TOW") {
+          if (v2PitEnteredAt.size > 64) v2PitEnteredAt.clear();
+          if (!v2PitEnteredAt.has(e.carIdx)) v2PitEnteredAt.set(e.carIdx, now);
+        } else {
+          v2PitEnteredAt.delete(e.carIdx);
+        }
+        const pitElapsedSec = v2PitEnteredAt.has(e.carIdx)
+          ? Math.max(0, Math.floor((now - (v2PitEnteredAt.get(e.carIdx) as number)) / 1000))
+          : 0;
+        const pitTimeText = pitElapsedSec >= 60
+          ? `${Math.floor(pitElapsedSec / 60)}:${String(pitElapsedSec % 60).padStart(2, "0")}`
+          : String(pitElapsedSec);
+
+        if (hasAnyTag) {
+          if (isDnf) tag = '<span class="c-tag t-bad" title="Retirado">DNF</span>';
+          else if (pitState === "PIT") tag = `<span class="c-tag t-pit" title="En boxes (${pitTimeText})">PIT ${pitTimeText}</span>`;
+          else if (pitState === "OUT") tag = '<span class="c-tag t-out" title="Saliendo de boxes">OUT</span>';
+          else if (pitState === "TOW") tag = `<span class="c-tag t-pit" title="Remolque a boxes (${pitTimeText})">TOW ${pitTimeText}</span>`;
+          else if (pitState === "DQ" || pitState === "PEN" || pitState === "BF") tag = `<span class="c-tag t-bad">${pitState}</span>`;
+          else if (pitState === "REP" || pitState === "OFF") tag = `<span class="c-tag t-dim">${pitState}</span>`;
+          else tag = '<span class="c-tag"></span>';
+        }
+
+        const ir = v2IrValue(e.iRatingExact, e.iRatingStr);
+        const irDelta = isPractice ? null : Math.round(irDeltas.get(e.carIdx) ?? 0);
+        const licIrCell = v2LicIr(e.licString, 2, ir, irDelta, true, cols.iRating !== false, false);
+
+        // GAP / INT (leader shows the column labels, like a header)
+        const lapsBehind = /l/i.test(e.gapStr || "");
+        let gapText = !lapsBehind && Number.isFinite(e.gapSeconds) && e.gapSeconds > 0 ? e.gapSeconds.toFixed(1) : (e.gapStr || "");
+        let intText = !/l/i.test(e.intervalStr || "") && Number.isFinite(e.intervalSeconds) && e.intervalSeconds > 0 ? e.intervalSeconds.toFixed(1) : (e.intervalStr || "");
+        if (!isRaceSession && !isLeader) {
+          const leaderBest = group.rows.find((r) => r.kind === "entry")?.kind === "entry"
+            ? (group.rows.find((r) => r.kind === "entry") as { kind: "entry"; entry: LeaderboardEntry }).entry.bestLapTime
             : 0;
-          const pitTimeText = pitElapsedSec >= 60
-            ? `${Math.floor(pitElapsedSec / 60)}:${String(pitElapsedSec % 60).padStart(2, "0")}`
-            : String(pitElapsedSec);
+          const prev = clsIdx > 0 && group.rows[clsIdx - 1]?.kind === "entry"
+            ? (group.rows[clsIdx - 1] as { kind: "entry"; entry: LeaderboardEntry }).entry.bestLapTime
+            : 0;
+          gapText = leaderBest > 0 && e.bestLapTime > 0 ? (e.bestLapTime - leaderBest).toFixed(1) : "";
+          intText = prev > 0 && e.bestLapTime > 0 ? (e.bestLapTime - prev).toFixed(1) : "";
+        }
+        gapText = gapText.replace(/^\+/, "").replace(/s$/, "");
+        intText = intText.replace(/^\+/, "").replace(/s$/, "");
+        const gapCls = lapDelta < 0 ? " lapdown" : lapDelta > 0 ? " lapup" : "";
+        const gapCells = custCols.gapInt
+          ? isLeader
+            ? '<span class="c-gap lbl">GAP</span><span class="c-int lbl">INT</span>'
+            : `<span class="c-gap n${gapCls}">${v2Esc(gapText)}</span><span class="c-int n">${v2Esc(intText)}</span>`
+          : "";
 
-          if (custCols.pitBox) {
-            if (isDnf) tag = '<span class="c-tag t-bad" title="Retirado">DNF</span>';
-            else if (pitState === "PIT") tag = `<span class="c-tag t-pit" title="En boxes (${pitTimeText})">PIT ${pitTimeText}</span>`;
-            else if (pitState === "OUT") tag = '<span class="c-tag t-out" title="Saliendo de boxes">OUT</span>';
-            else if (pitState === "TOW") tag = `<span class="c-tag t-pit" title="Remolque a boxes (${pitTimeText})">TOW ${pitTimeText}</span>`;
-            else if (pitState === "DQ" || pitState === "PEN" || pitState === "BF") tag = `<span class="c-tag t-bad">${pitState}</span>`;
-            else if (pitState === "REP" || pitState === "OFF") tag = `<span class="c-tag t-dim">${pitState}</span>`;
-          }
+        // Last (race) or best (qualy/practice) lap — purple = session record, green = personal best
+        const lapSec = isRaceSession
+          ? (e.lastLapTime > 0 ? e.lastLapTime : e.bestLapTime)
+          : (e.bestLapTime > 0 ? e.bestLapTime : e.lastLapTime);
+        const isSessionBest = overallBestLap > 0 && lapSec > 0 && Math.abs(lapSec - overallBestLap) < 0.002;
+        const isPersonalBest = !isSessionBest && e.bestLapTime > 0 && lapSec > 0 && Math.abs(lapSec - e.bestLapTime) < 0.002 && isRaceSession;
+        const lapCell = `<span class="c-lap n${isSessionBest ? " sb" : isPersonalBest ? " pb" : ""}"${isSessionBest ? ' title="Récord de la sesión"' : isPersonalBest ? ' title="Mejor vuelta personal"' : ""}>${formatLapTenths(lapSec)}</span>`;
 
-          const ir = v2IrValue(e.iRatingExact, e.iRatingStr);
-          const irDelta = isPractice ? null : Math.round(irDeltas.get(e.carIdx) ?? 0);
-          const licIrCell = v2LicIr(e.licString, 2, ir, irDelta, true, cols.iRating !== false, false);
+        // Three most recent laps, coloured against the driver's own best (aligned across class)
+        const validRecent = (e.recentLaps ?? []).filter((x) => x > 0).slice(-3);
+        const recentCells = hasAnyRecent
+          ? [0, 1, 2]
+              .map((idx) => {
+                const lap = validRecent[idx];
+                if (!lap) return '<span class="c-rl n"></span>';
+                const tone = recentLapTone(lap, e.bestLapTime, overallBestLap);
+                const txt = Math.max(0, lap - (e.bestLapTime > 0 ? e.bestLapTime : lap)).toFixed(1);
+                return `<span class="c-rl n ${tone}" title="${formatLapTenths(lap)}">${txt}</span>`;
+              })
+              .join("")
+          : "";
 
-          // GAP / INT (leader shows the column labels, like a header)
-          const lapsBehind = /l/i.test(e.gapStr || "");
-          let gapText = !lapsBehind && Number.isFinite(e.gapSeconds) && e.gapSeconds > 0 ? e.gapSeconds.toFixed(1) : (e.gapStr || "-");
-          let intText = !/l/i.test(e.intervalStr || "") && Number.isFinite(e.intervalSeconds) && e.intervalSeconds > 0 ? e.intervalSeconds.toFixed(1) : (e.intervalStr || "-");
-          if (!isRaceSession && !isLeader) {
-            const leaderBest = group.rows.find((r) => r.kind === "entry")?.kind === "entry"
-              ? (group.rows.find((r) => r.kind === "entry") as { kind: "entry"; entry: LeaderboardEntry }).entry.bestLapTime
-              : 0;
-            const prev = clsIdx > 0 && group.rows[clsIdx - 1]?.kind === "entry"
-              ? (group.rows[clsIdx - 1] as { kind: "entry"; entry: LeaderboardEntry }).entry.bestLapTime
-              : 0;
-            gapText = leaderBest > 0 && e.bestLapTime > 0 ? (e.bestLapTime - leaderBest).toFixed(1) : "-";
-            intText = prev > 0 && e.bestLapTime > 0 ? (e.bestLapTime - prev).toFixed(1) : "-";
-          }
-          gapText = gapText.replace(/^\+/, "").replace(/s$/, "");
-          intText = intText.replace(/^\+/, "").replace(/s$/, "");
-          const gapCls = lapDelta < 0 ? " lapdown" : lapDelta > 0 ? " lapup" : "";
-          const gapCells = custCols.gapInt
-            ? isLeader
-              ? '<span class="c-gap lbl">GAP</span><span class="c-int lbl">INT</span>'
-              : `<span class="c-gap n${gapCls}">${v2Esc(gapText)}</span><span class="c-int n">${v2Esc(intText)}</span>`
-            : "";
+        const rowCls = `mmt-v2-row${isSelf ? " is-self" : ""}${isDnf ? " is-dnf" : ""}${useOwnCls ? " has-own-cls" : ""}`;
+        return `<div class="${rowCls}" data-car-idx="${e.carIdx}" style="--cls:${rowColor}">${posCell}${pdCell}${numCell}${nameCell}${brandCell}${licIrCell}${gapCells}${lapCell}${recentCells}${tag}</div>`;
+      };
 
-          // Last (race) or best (qualy/practice) lap — purple = session record, green = personal best
-          const lapSec = isRaceSession
-            ? (e.lastLapTime > 0 ? e.lastLapTime : e.bestLapTime)
-            : (e.bestLapTime > 0 ? e.bestLapTime : e.lastLapTime);
-          const isSessionBest = overallBestLap > 0 && lapSec > 0 && Math.abs(lapSec - overallBestLap) < 0.002;
-          const isPersonalBest = !isSessionBest && e.bestLapTime > 0 && lapSec > 0 && Math.abs(lapSec - e.bestLapTime) < 0.002 && isRaceSession;
-          const lapCell = `<span class="c-lap n${isSessionBest ? " sb" : isPersonalBest ? " pb" : ""}"${isSessionBest ? ' title="Récord de la sesión"' : isPersonalBest ? ' title="Mejor vuelta personal"' : ""}>${formatLapTenths(lapSec)}</span>`;
-
-          // Three most recent laps, coloured against the driver's own best (skip stray dashes when empty)
-          const validRecent = (e.recentLaps ?? []).filter((x) => x > 0).slice(-3);
-          const recentCells = validRecent.length > 0
-            ? validRecent
-                .map((lap) => {
-                  const tone = recentLapTone(lap, e.bestLapTime, overallBestLap);
-                  const txt = Math.max(0, lap - (e.bestLapTime > 0 ? e.bestLapTime : lap)).toFixed(1);
-                  return `<span class="c-rl n ${tone}" title="${formatLapTenths(lap)}">${txt}</span>`;
-                })
-                .join("")
-            : "";
-
-          const rowCls = `mmt-v2-row${isSelf ? " is-self" : ""}${isDnf ? " is-dnf" : ""}`;
-          return `<div class="${rowCls}" data-car-idx="${e.carIdx}" style="--cls:${rowColor}">${posCell}${pdCell}${numCell}${nameCell}<span style="flex:1 1 auto"></span>${brandCell}${licIrCell}${gapCells}${lapCell}${recentCells}${tag}</div>`;
-        })
+      // Split rows on separator so Top-3 and mid-pack window render as crisp rounded cards (Kapps style)
+      const segments: string[][] = [[]];
+      group.rows.forEach((row, clsIdx) => {
+        if (row.kind === "separator") {
+          if (segments[segments.length - 1].length > 0) segments.push([]);
+          return;
+        }
+        segments[segments.length - 1].push(renderEntryRow(row.entry, row.rankIdx, clsIdx));
+      });
+      const cardsHtml = segments
+        .filter((seg) => seg.length > 0)
+        .map((seg) => `<div class="mmt-v2-card" style="--cls:${accent}">${seg.join("")}</div>`)
         .join("");
 
-      return `<div class="mmt-v2-block" data-class="${v2Esc(group.classKey)}">${headHtml}${rowsHtml}</div>`;
+      return `<div class="mmt-v2-block" data-class="${v2Esc(group.classKey)}">${headHtml}${cardsHtml}</div>`;
     })
     .join("");
 
@@ -834,14 +877,15 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
     tgl.dataset.bound = "1";
     tgl.addEventListener("click", (ev) => {
       ev.stopPropagation();
-      const next: OverlayLogoMode = getOverlayLogoMode() === "color" ? "white" : "color";
+      const cur = getOverlayLogoMode();
+      const next: OverlayLogoMode = cur === "white" ? "original" : cur === "original" ? "black" : "white";
       setOverlayLogoMode(next);
       const scope = container.ownerDocument || document;
       scope.querySelectorAll<HTMLElement>(".mmt-v2-std, .mmt-v2-rel").forEach((root) => {
-        root.classList.toggle("logo-color", next === "color");
-        root.classList.toggle("logo-white", next === "white");
+        root.classList.remove("logo-color", "logo-original", "logo-white", "logo-black");
+        root.classList.add(`logo-${next}`);
       });
-      tgl.textContent = next === "color" ? "●" : "○";
+      tgl.textContent = next === "original" ? "●" : next === "black" ? "◐" : "○";
     });
   }
 }
@@ -894,6 +938,29 @@ export function renderFuelWidget(container: HTMLElement, state: IrsdkComputedSta
 
   const spareColor = spareL >= 0 ? "#10b981" : "#ef4444";
   const barColor = stintLaps <= 2 ? "#ef4444" : stintLaps <= 5 ? "#f59e0b" : "#10b981";
+  const wearArr = Array.isArray(state.frame.tireWearPct) ? state.frame.tireWearPct.filter((n) => typeof n === "number" && n > 0) : [];
+  const minWear = wearArr.length > 0 ? Math.min(...wearArr) : null;
+  const strat = evaluateRaceStrategy({
+    currentCompound: "dry",
+    trackWetness: typeof state.frame.trackWetness === "number" ? state.frame.trackWetness : null,
+    precipTrend: 0,
+    lapsRemaining: raceLapsRem,
+    currentFuelLiters: remL,
+    burnPerLap: avgBurn,
+    lapsInStint: curLap,
+    tireWearPct: minWear,
+    caution: ((state.frame.sessionFlags ?? 0) & 0x00004000) !== 0,
+    rivals: (state.relative?.entries ?? [])
+      .filter((e) => !e.isActiveCam)
+      .map((e) => ({ gapSec: e.deltaSeconds, pitted: Boolean(e.onPitRoad) })),
+  });
+  const stratColor = strat.action.startsWith("BOX") ? "#f59e0b" : strat.action === "SAVE_FUEL" ? "#38bdf8" : "#10b981";
+  const stratRow = state.isReplayPlaying
+    ? ""
+    : `<div class="flex items-center justify-between gap-1 px-1.5 py-0.5 border-t border-white/10 text-[9px] tabular-nums" style="background:rgba(12,16,24,0.92);">
+        <span class="px-1 py-[1px] rounded font-extrabold tracking-wide shrink-0" style="background:${stratColor}26;color:${stratColor}">${v2Esc(strat.badge)}</span>
+        <span class="text-white/75 truncate">${v2Esc(strat.summary)}</span>
+      </div>`;
 
   setHtmlIfChanged(container, `
     <div class="font-mono tabular-nums select-none text-white" style="background:rgba(9,11,15,0.92);border:1px solid rgba(255,255,255,0.12);border-radius:4px;overflow:hidden;">
@@ -925,6 +992,7 @@ export function renderFuelWidget(container: HTMLElement, state: IrsdkComputedSta
         <span class="text-white/55">MARGEN</span>
         <strong style="color:${spareColor}">${spareL >= 0 ? "+" : ""}${spareL.toFixed(2)} L ${spareL >= 0 ? "spare" : "short"}</strong>
       </div>
+      ${stratRow}
     </div>
   `);
 }

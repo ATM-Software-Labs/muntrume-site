@@ -193,18 +193,22 @@
   color: rgba(255, 255, 255, 0.38) !important;
 }
 
-.mmt-brand-svg,
-.mmt-brand-svg > svg {
-  width: 16px !important;
-  height: 16px !important;
-  min-width: 16px !important;
-  min-height: 16px !important;
-  max-width: 16px !important;
-  max-height: 16px !important;
-  display: block !important;
-  flex: 0 0 16px !important;
+.mmt-std-row .mmt-brand-svg,
+.mmt-std-row .mmt-brand-svg > svg,
+.mmt-rel-row .mmt-brand-svg,
+.mmt-rel-row .mmt-brand-svg > svg {
+  width: 22px !important;
+  height: 14px !important;
+  min-width: 22px !important;
+  min-height: 14px !important;
+  max-width: 22px !important;
+  max-height: 14px !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 22px !important;
+  object-fit: contain;
   shape-rendering: geometricPrecision;
-  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.85));
 }
 
 /* EM-7 · Kapps-style standings: stable numeric columns, player row, states, lap highlights */
