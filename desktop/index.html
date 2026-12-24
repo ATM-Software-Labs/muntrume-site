@@ -111,8 +111,9 @@
           <details id="appNavMore" class="relative z-[210]">
             <summary class="list-none px-2.5 py-1.5 rounded-lg text-[12px] font-semibold text-r-muted hover:text-white whitespace-nowrap transition cursor-pointer select-none">Más ▾</summary>
             <div class="absolute right-0 top-full mt-2 w-52 rounded-xl border border-white/12 bg-[#0d1118] shadow-2xl p-1.5 flex flex-col gap-0.5 z-[220]">
-              <button type="button" data-nav="week" onclick="document.getElementById('appNavMore')?.removeAttribute('open')" class="mmt-chip w-full text-left px-2.5 py-1.5 rounded-md font-mono text-[11px] font-semibold text-r-muted hover:text-white hover:bg-white/[0.06] whitespace-nowrap transition cursor-pointer">Semana S4</button>
-              <button type="button" data-nav="hardware" onclick="document.getElementById('appNavMore')?.removeAttribute('open')" class="mmt-chip w-full text-left px-2.5 py-1.5 rounded-md font-mono text-[11px] font-semibold text-r-muted hover:text-white hover:bg-white/[0.06] whitespace-nowrap transition cursor-pointer">Hardware</button>
+              <button type="button" data-nav="week" class="mmt-chip w-full text-left px-2.5 py-1.5 rounded-md font-mono text-[11px] font-semibold text-r-muted hover:text-white hover:bg-white/[0.06] whitespace-nowrap transition cursor-pointer">Semana S4</button>
+              <button type="button" data-nav="hardware" class="mmt-chip w-full text-left px-2.5 py-1.5 rounded-md font-mono text-[11px] font-semibold text-r-muted hover:text-white hover:bg-white/[0.06] whitespace-nowrap transition cursor-pointer">Hardware</button>
+              <button type="button" data-nav="performance" class="mmt-chip w-full text-left px-2.5 py-1.5 rounded-md font-mono text-[11px] font-semibold text-r-muted hover:text-white hover:bg-white/[0.06] whitespace-nowrap transition cursor-pointer">Rendimiento</button>
               <div class="my-1 border-t border-white/10"></div>
               <button type="button" data-external-url="https://muntru.me/" class="w-full text-left px-2.5 py-1.5 rounded-md font-mono text-[11px] font-semibold text-emerald-300 hover:bg-white/[0.06] whitespace-nowrap transition cursor-pointer">muntru.me ↗</button>
               <button type="button" data-external-url="https://muntru.me/garage/" class="w-full text-left px-2.5 py-1.5 rounded-md font-mono text-[11px] font-semibold text-white/80 hover:bg-white/[0.06] whitespace-nowrap transition cursor-pointer">Garage ↗</button>
@@ -305,6 +306,13 @@
           </div>
 
           <section id="viewLibrary" aria-labelledby="libraryTitle" class="w-full h-full min-h-0 flex flex-col overflow-y-auto text-xs gap-2.5 pr-1">
+            <div id="libraryUnlinkedGate" hidden class="rounded-xl border border-r-accent/30 bg-r-surface px-5 py-8 text-center space-y-3">
+              <p class="mmt-kicker">Setups</p>
+              <h2 class="font-display font-extrabold text-xl text-white">Esta sección requiere vincular la cuenta</h2>
+              <p class="text-sm text-r-muted max-w-lg mx-auto">La biblioteca de setups MMT se sincroniza con tu piloto. Vincula este ordenador para ver, filtrar y descargar tus archivos.</p>
+              <button type="button" id="libraryUnlinkedLinkBtn" class="mmt-btn h-10 px-5 rounded-xl bg-r-accent text-r-ink font-display font-extrabold uppercase tracking-wider text-xs">Vincular cuenta</button>
+            </div>
+            <div id="libraryLinkedBody" class="flex flex-col gap-2.5 min-h-0 flex-1">
             <!-- Minimalist Setups Header Bar -->
             <div class="shrink-0 flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl border border-white/[0.07] bg-[#0e131c]">
               <div class="flex items-center gap-3 min-w-0">
@@ -407,6 +415,7 @@
 
             <div id="library" class="mt-4 grid gap-4"></div>
             <p id="libraryEmpty" hidden class="mt-6 rounded-2xl border border-dashed border-r-line px-4 py-8 text-center text-r-muted">Ningún setup coincide con los filtros o tu selección de categorías.</p>
+            </div>
           </section>
 
           <section id="viewUpload" hidden aria-labelledby="uploadTitle">
@@ -445,6 +454,13 @@
           <!-- Módulos experimentales (Referencia, Estrategia, Volante, Diagnóstico, Equipo) ocultos de la navegación. -->
 
           <section id="viewWeek" hidden aria-labelledby="weekTitle">
+            <div id="weekUnlinkedGate" hidden class="rounded-xl border border-r-accent/30 bg-r-surface px-5 py-8 text-center space-y-3">
+              <p class="mmt-kicker">Semana S4</p>
+              <h2 class="font-display font-extrabold text-xl text-white">Esta sección requiere vincular la cuenta</h2>
+              <p class="text-sm text-r-muted max-w-lg mx-auto">El calendario semanal cruza las series oficiales con tu biblioteca de setups. Vincula este ordenador para ver el cruce con tu contenido.</p>
+              <button type="button" id="weekUnlinkedLinkBtn" class="mmt-btn h-10 px-5 rounded-xl bg-r-accent text-r-ink font-display font-extrabold uppercase tracking-wider text-xs">Vincular cuenta</button>
+            </div>
+            <div id="weekLinkedBody">
             <div class="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <p class="mmt-kicker">Temporada Oficial iRacing · 2026 Season 4</p>
@@ -494,6 +510,7 @@
             </div>
 
             <div id="weekList" class="mt-6 grid gap-4"></div>
+            </div>
           </section>
 
           <section id="viewLastSession" hidden aria-labelledby="lastSessionTitle" class="w-full space-y-6">
@@ -717,7 +734,7 @@
                   <input type="checkbox" id="coachEnabledToggle" class="w-3.5 h-3.5 rounded text-r-accent bg-r-bg border-r-line" checked />
                   <span>Coach</span>
                 </label>
-                <span id="coachLivePill" class="px-2 py-0.5 rounded-full border border-white/10 bg-[#090b0f] font-mono text-[10px] text-r-muted whitespace-nowrap">Listo</span>
+                <span id="coachLivePill" class="px-2 py-0.5 rounded-full border border-white/10 bg-[#090b0f] font-mono text-[10px] text-r-muted whitespace-nowrap">Activo</span>
                 <input id="coachVolumeSlider" type="range" min="0" max="100" value="35" title="Volumen Coach" class="w-12 accent-[#10b981] cursor-pointer" />
               </div>
               <div id="hotlapStudioMount" hidden class="w-full pt-2 border-t border-white/[0.08]"></div>
@@ -800,11 +817,18 @@
               </div>
             </div>
 
+            <div id="cornerCoachingPanel" class="shrink-0 rounded-xl border border-white/[0.08] bg-[#0d1118] px-3 py-2 max-h-[132px] overflow-y-auto">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <h3 class="font-display uppercase tracking-wider text-[11px] text-white">Coach por curva</h3>
+                <span class="font-mono text-[10px] text-r-muted">Sin datos ficticios</span>
+              </div>
+              <div id="cornerCoachingList" class="grid gap-1.5"></div>
+            </div>
+
             <!-- Compatibility hooks (hidden) -->
             <div hidden>
               <select id="lapA"></select>
               <select id="lapB"></select>
-              <div id="cornerCoachingList"></div>
               <div id="aeroAnalysisPanel"></div>
             </div>
           </section>
@@ -946,7 +970,7 @@
             </div>
           </section>
 
-          <section id="viewStrategy" hidden aria-labelledby="strategyTitle" class="w-full">
+          <section id="viewStrategy" hidden aria-labelledby="strategyTitle" class="w-full pt-1">
             <div class="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <p class="mmt-kicker">Planificación de Carrera</p>
@@ -2073,6 +2097,7 @@
                   <p class="text-[10px] text-r-muted leading-snug m-0">
                     <strong>MMT Sync</strong> es una herramienta independiente de Muntrume Motorsport, <strong>sin afiliación oficial con iRacing.com Motorsport Simulations, Inc.</strong> Opera en <strong>modo 100 % no destructivo</strong> sobre tus setups <code>.sto</code> y procesa telemetría IRSDK localmente en tu PC.
                   </p>
+                  <p class="text-[10px] font-mono text-r-muted m-0">Versión <strong id="settingsAppVersion" class="text-r-text" data-app-version>v0.9.0</strong></p>
                   <div class="flex flex-wrap gap-2 text-[10px] font-mono">
                     <a href="https://eu.muntru.me/terms/" target="_blank" rel="noopener noreferrer" class="text-r-accent hover:underline">Términos ↗</a>
                     <a href="https://eu.muntru.me/privacy/" target="_blank" rel="noopener noreferrer" class="text-r-accent hover:underline">Privacidad RGPD ↗</a>
@@ -2267,11 +2292,11 @@
             <button type="button" id="lightPerfTogglePerf" data-light-perf-toggle class="mmt-switch shrink-0" role="switch" aria-pressed="false" aria-label="Modo Rendimiento (PC ligero)"><span></span></button>
           </div>
           <div id="perfDashboardRoot" class="space-y-4"></div>
+          <details id="careerModeFold" class="mmt-career-fold">
+            <summary>iRacing Career Mode · Progresión</summary>
+            <section id="careerModePanel" class="px-4 pb-4"></section>
+          </details>
         </section>
-      <details id="careerModeFold" class="mmt-career-fold">
-        <summary>iRacing Career Mode · Progresión</summary>
-      <section id="careerModePanel" class="px-4 pb-4"></section>
-      </details>
   </main>
     </div>
 

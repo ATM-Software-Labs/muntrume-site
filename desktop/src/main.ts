@@ -604,9 +604,13 @@ function formatWhen(iso: string | null): string {
   return `Última sincronización: ${date.toLocaleString("es-ES", { dateStyle: "medium", timeStyle: "short" })}`;
 }
 
+function closeAppNavMore(): void {
+  document.getElementById("appNavMore")?.removeAttribute("open");
+}
+
 function setNav(): void {
   // Sub-views are highlighted under their parent tab.
-  const parent: Record<string, string> = { analysis: "last_session", upload: "library" };
+  const parent: Record<string, string> = { upload: "library" };
   const active = parent[view] ?? view;
   document.querySelectorAll<HTMLButtonElement>("#appNav [data-nav], #appNavMobile [data-nav]").forEach((button) => {
     const on = button.dataset.nav === active;
@@ -1791,7 +1795,12 @@ function paint(data: Snapshot): void {
     $("updateBar").hidden = false;
     $("updateText").textContent = `Hay una actualización: ${data.updateVersion}`;
   }
-  showView(logged ? view : (LOCAL_UNLINKED_VIEWS.has(view) ? view : "library"));
+  if (!logged && !unlinkedNavChosen && !LOCAL_UNLINKED_VIEWS.has(view)) {
+    viewLogin.hidden = false;
+    viewApp.hidden = true;
+    return;
+  }
+  showView(logged ? view : (LOCAL_UNLINKED_VIEWS.has(view) || (unlinkedNavChosen && LINK_GATED_VIEWS.has(view)) ? view : "library"));
 }
 
 function themeFromSettings(_data: Snapshot): "dark" | "light" {
@@ -1839,14 +1848,33 @@ const LOCAL_UNLINKED_VIEWS = new Set<string>([
   "config",
 ]);
 
+const LINK_GATED_VIEWS = new Set<string>(["library", "week"]);
+let unlinkedNavChosen = false;
+
+function paintLinkRequiredGates(logged: boolean, next: string): void {
+  const libraryGate = document.getElementById("libraryUnlinkedGate");
+  const libraryBody = document.getElementById("libraryLinkedBody");
+  const weekGate = document.getElementById("weekUnlinkedGate");
+  const weekBody = document.getElementById("weekLinkedBody");
+  const libraryNeedsLink = !logged && next === "library";
+  const weekNeedsLink = !logged && next === "week";
+  if (libraryGate) libraryGate.hidden = !libraryNeedsLink;
+  if (libraryBody) libraryBody.hidden = libraryNeedsLink;
+  if (weekGate) weekGate.hidden = !weekNeedsLink;
+  if (weekBody) weekBody.hidden = weekNeedsLink;
+}
+
 function showView(next: typeof view): void {
   view = next;
+  closeAppNavMore();
   const logged = Boolean(snapshot?.pilot);
-  const showLoginGate = !logged && !LOCAL_UNLINKED_VIEWS.has(next);
+  const gated = !logged && LINK_GATED_VIEWS.has(next) && unlinkedNavChosen;
+  const showLoginGate = !logged && !LOCAL_UNLINKED_VIEWS.has(next) && !gated;
   viewLogin.hidden = !showLoginGate;
   viewApp.hidden = showLoginGate;
   const banner = document.getElementById("unlinkedBanner");
   if (banner) banner.hidden = logged || showLoginGate;
+  paintLinkRequiredGates(logged, next);
   for (const id of ["viewLibrary", "viewUpload", "viewSettings", "viewWeek", "viewLastSession", "viewAnalysis", "viewReference", "viewStrategy", "viewOverlays", "viewHardware", "viewTeam"] as const) {
     const node = document.getElementById(id);
     if (node) node.hidden = id !== `view${next[0].toUpperCase()}${next.slice(1)}`;
@@ -2183,11 +2211,31 @@ function bind(): void {
   document.querySelectorAll<HTMLButtonElement>("[data-nav]").forEach((button) => {
     button.addEventListener("click", () => {
       const next = button.dataset.nav;
+      closeAppNavMore();
+      if (!snapshot?.pilot && (next === "library" || next === "week")) unlinkedNavChosen = true;
       if (next === "library" || next === "upload" || next === "settings" || next === "week" || next === "last_session" || next === "analysis" || next === "reference" || next === "strategy" || next === "overlays" || next === "performance" || next === "hardware" || next === "team" || next === "config") showView(next);
     });
   });
+  document.getElementById("appNavMore")?.addEventListener("click", (ev) => {
+    const target = ev.target as HTMLElement | null;
+    if (target?.closest("button, a")) closeAppNavMore();
+  });
+  const startUnlinkedLink = () => {
+    unlinkedNavChosen = false;
+    viewLogin.hidden = false;
+    viewApp.hidden = true;
+    void beginLink().catch((error: unknown) => {
+      showNotice(error instanceof Error ? error.message : "No se pudo empezar la vinculación.");
+    });
+  };
   document.getElementById("unlinkedBannerBtn")?.addEventListener("click", () => {
-    showView("library");
+    startUnlinkedLink();
+  });
+  document.getElementById("libraryUnlinkedLinkBtn")?.addEventListener("click", () => {
+    startUnlinkedLink();
+  });
+  document.getElementById("weekUnlinkedLinkBtn")?.addEventListener("click", () => {
+    startUnlinkedLink();
   });
   const autoFuelEl = document.getElementById("toggleAutoFuelPit") as HTMLInputElement | null;
   if (autoFuelEl) {
@@ -2826,14 +2874,18 @@ function bind(): void {
   });
   document.getElementById("openHotlapStudioBtn")?.addEventListener("click", () => {
     const videosDir = ((snapshot?.settings as unknown as { videosDir?: string })?.videosDir) || "";
-    void loadHotlap().then((m) =>
-      m.mountHotlapStudio({
-        car: "Ferrari 296 GT3",
-        track: "Fuji Speedway",
-        season: "2026",
+    void Promise.all([loadHotlap(), loadExtra()]).then(([hotlap, extra]) => {
+      const ctx = extra.getHotlapStudioContext();
+      return hotlap.mountHotlapStudio({
+        car: ctx.car,
+        track: ctx.track,
+        season: ctx.season,
+        myBestLapStr: ctx.myBestLapStr,
+        myBestLapSec: ctx.myBestLapSec,
+        coachSummary: ctx.coachSummary,
         videosDir,
-      }),
-    );
+      });
+    });
   });
   document.getElementById("pickVideosDirBtn")?.addEventListener("click", () => {
     if (!inTauri()) return;
@@ -2867,7 +2919,17 @@ async function boot(): Promise<void> {
       const guideScheduled = initWelcomeGuide({ onDone: () => maybeSuggestLightPerf() });
       if (!guideScheduled) maybeSuggestLightPerf();
     });
-    for (const el of document.querySelectorAll<HTMLElement>("[data-app-version]")) el.textContent = "v" + __APP_VERSION__;
+    const applyAppVersion = (version: string) => {
+      const label = version.startsWith("v") ? version : `v${version}`;
+      for (const el of document.querySelectorAll<HTMLElement>("[data-app-version]")) el.textContent = label;
+    };
+    applyAppVersion(__APP_VERSION__);
+    if (inTauri()) {
+      void import("@tauri-apps/api/app")
+        .then(({ getVersion }) => getVersion())
+        .then((version) => applyAppVersion(version))
+        .catch(() => applyAppVersion(__APP_VERSION__));
+    }
   }
   if (isOverlayMode) {
     document.documentElement.classList.add("overlay-mode");

@@ -213,6 +213,7 @@ export function initCareerModePanel(hostId = "careerModePanel"): void {
   let state = loadCareerState();
   let localSnap: CareerFilesSnapshot | null = null;
   let liveSession: LiveSessionState | null = null;
+  let filesFeedback = "";
 
   const formatLiveMode = (): string => {
     if (!liveSession || liveSession.mode === "closed") {
@@ -301,6 +302,7 @@ export function initCareerModePanel(hostId = "careerModePanel"): void {
             <button type="button" id="cmRefreshFilesBtn" class="h-7 rounded border border-white/15 bg-white/5 hover:bg-white/10 px-2.5 text-[11px] text-slate-200 cursor-pointer">Releer archivos</button>
           </div>
         </div>
+        <p id="cmFilesFeedback" class="mb-2 text-[10.5px] font-mono ${filesFeedback ? "text-emerald-300" : "text-slate-500"}">${(filesFeedback || "Pulsa «Releer archivos» para comprobar la carpeta de iRacing.").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p>
         <div class="flex flex-wrap items-center gap-2 mb-2 p-2 rounded-lg bg-[#090b0f] border border-white/5">
           <input id="cmTrack" type="text" value="${liveSession?.trackName || ""}" placeholder="Circuito real" class="h-7 w-40 rounded border border-white/10 bg-[#0b0f17] px-2 text-[11px]" />
           <input id="cmPos" type="number" min="1" placeholder="Pos" class="h-7 w-16 rounded border border-white/10 bg-[#0b0f17] px-2 text-[11px]" />
@@ -331,7 +333,10 @@ export function initCareerModePanel(hostId = "careerModePanel"): void {
       saveCareerState(state);
     });
     host.querySelector<HTMLButtonElement>("#cmRefreshFilesBtn")?.addEventListener("click", () => {
-      void syncLocalCareerFiles();
+      filesFeedback = "Leyendo archivos de iRacing…";
+      const feedback = host.querySelector("#cmFilesFeedback");
+      if (feedback) feedback.textContent = filesFeedback;
+      void syncLocalCareerFiles(true);
     });
     host.querySelector<HTMLButtonElement>("#cmAddRaceBtn")?.addEventListener("click", () => {
       const track = host.querySelector<HTMLInputElement>("#cmTrack")?.value || "";
@@ -354,8 +359,9 @@ export function initCareerModePanel(hostId = "careerModePanel"): void {
     });
   };
 
-  const syncLocalCareerFiles = async () => {
+  const syncLocalCareerFiles = async (fromButton = false) => {
     if (!inTauri()) {
+      filesFeedback = fromButton ? "La lectura de archivos está disponible en la app de escritorio." : filesFeedback;
       render();
       return;
     }
@@ -384,8 +390,13 @@ export function initCareerModePanel(hostId = "careerModePanel"): void {
         }
         saveCareerState(state);
       }
+      const count = localSnap.found_files.length;
+      filesFeedback = count > 0
+        ? `${count} archivo(s) encontrados en ${localSnap.iracing_dir}`
+        : `Sin archivos de iRacing en esta ruta: ${localSnap.iracing_dir || "Documents/iRacing"}`;
     } catch {
       localSnap = null;
+      filesFeedback = "No se pudieron leer los archivos de iRacing en esta ruta.";
     }
     render();
   };

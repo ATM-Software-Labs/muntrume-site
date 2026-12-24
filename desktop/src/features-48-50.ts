@@ -98,13 +98,24 @@ async function updateProfileSizeBadge(secret: string): Promise<void> {
   }
 }
 
+let coachAlertRestoreTimer = 0;
+
+function paintCoachIdlePill(): void {
+  const pill = document.getElementById("coachLivePill");
+  if (!pill) return;
+  const enabled = activeTrackCoach.getSettings().enabled;
+  const count = activeTrackCoach.getCorners().length;
+  pill.className = "px-2 py-0.5 rounded-full border border-white/10 bg-[#090b0f] font-mono text-[10px] text-r-muted whitespace-nowrap";
+  if (!enabled) {
+    pill.textContent = "Desactivado";
+    return;
+  }
+  pill.textContent = count > 0 ? "Activo" : "Sin curvas ref";
+}
+
 export function setActiveCoachReference(samples: SignalSample[]): void {
   activeTrackCoach.setReferenceSamples(samples);
-  const pill = document.getElementById("coachLivePill");
-  if (pill) {
-    const count = activeTrackCoach.getCorners().length;
-    pill.textContent = count > 0 ? `Activo · ${count} curvas ref` : "Sin curvas ref";
-  }
+  paintCoachIdlePill();
 }
 
 export function initPrompts48To50(backend: Backend, data: Snapshot): void {
@@ -228,14 +239,14 @@ export function initPrompts48To50(backend: Backend, data: Snapshot): void {
     // --- Prompt 50: ActiveTrackCoach ---
     const coachToggle = document.getElementById("coachEnabledToggle") as HTMLInputElement | null;
     const coachVol = document.getElementById("coachVolumeSlider") as HTMLInputElement | null;
-    const coachPill = document.getElementById("coachLivePill");
     const coachSettings = activeTrackCoach.getSettings();
 
     if (coachToggle) {
       coachToggle.checked = coachSettings.enabled;
+      paintCoachIdlePill();
       coachToggle.addEventListener("change", () => {
         activeTrackCoach.updateSettings({ enabled: coachToggle.checked });
-        if (coachPill) coachPill.textContent = coachToggle.checked ? "Activo (Practice)" : "Desactivado";
+        paintCoachIdlePill();
       });
     }
     if (coachVol) {
@@ -249,10 +260,10 @@ export function initPrompts48To50(backend: Backend, data: Snapshot): void {
     const irsdk = IrsdkClient.getInstance();
     irsdk.subscribe((state) => {
       const sessionType = state.session?.sessionType || "Practice";
-      const trackLen = state.session?.weekendInfo?.trackLengthM || 4563;
+      const trackLen = state.session?.weekendInfo?.trackLengthM || activeTrackCoach.getTrackLengthM();
       const frame = state.frame;
       const pct = frame.carIdxLapDistPct[frame.playerCarIdx] ?? 0;
-      if (pct < 0) return;
+      if (pct < 0 || !(trackLen > 0)) return;
 
       const alert = activeTrackCoach.evaluateLiveTick({
         sessionType,
@@ -261,12 +272,19 @@ export function initPrompts48To50(backend: Backend, data: Snapshot): void {
         brakePct: frame.brake * 100,
       });
 
-      if (alert && coachPill) {
-        coachPill.textContent = alert.message;
-        coachPill.className =
-          alert.type === "late_brake"
-            ? "px-2.5 py-0.5 rounded-full border border-amber-400/50 bg-amber-500/15 font-mono text-[11px] text-amber-300"
-            : "px-2.5 py-0.5 rounded-full border border-sky-400/50 bg-sky-500/15 font-mono text-[11px] text-sky-300";
+      if (alert) {
+        const coachPill = document.getElementById("coachLivePill");
+        if (coachPill) {
+          coachPill.textContent = alert.message;
+          coachPill.className =
+            alert.type === "late_brake"
+              ? "px-2.5 py-0.5 rounded-full border border-amber-400/50 bg-amber-500/15 font-mono text-[11px] text-amber-300"
+              : "px-2.5 py-0.5 rounded-full border border-sky-400/50 bg-sky-500/15 font-mono text-[11px] text-sky-300";
+        }
+        window.clearTimeout(coachAlertRestoreTimer);
+        coachAlertRestoreTimer = window.setTimeout(() => {
+          paintCoachIdlePill();
+        }, 4000);
       }
     });
   }

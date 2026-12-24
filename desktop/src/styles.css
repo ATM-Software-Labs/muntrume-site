@@ -1276,7 +1276,7 @@ button, .btn, [role="tab"], .tab, .nav-item, .card, input, select {
 .mmt-hud-more-menu > button { width: 100%; justify-content: flex-start; text-align: left; border-radius: 8px; }
 
 /* t357: Career Mode plegado por defecto bajo un desplegable claro */
-.mmt-career-fold { margin: 0 16px 16px; border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 14px; }
+.mmt-career-fold { margin: 0; border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 14px; }
 .mmt-career-fold > summary {
   cursor: pointer;
   padding: 10px 14px;
@@ -1456,6 +1456,13 @@ html.overlay-mode .mmt-legal-backdrop {
   overflow-y: auto;
   overscroll-behavior: contain;
   padding-bottom: 12px;
+}
+#viewApp > #viewStrategy:not([hidden]) {
+  padding-top: 10px;
+  scroll-padding-top: 16px;
+}
+#strategyTitle {
+  scroll-margin-top: 16px;
 }
 /* Rendimiento lives next to #viewApp: the app column only keeps its banner height (no empty gap). */
 main:has(> #viewPerformance:not([hidden])) > #viewApp {

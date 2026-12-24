@@ -88,13 +88,24 @@ export function buildReferenceCorners(samples: SignalSample[]): ReferenceCornerT
   return targets;
 }
 
-export function playCoachTone(type: "late_brake" | "slow_apex", volume = 0.35): void {
-  if (typeof window === "undefined") return;
+let sharedCoachAudioCtx: AudioContext | null = null;
+
+function getCoachAudioContext(): AudioContext | null {
+  if (typeof window === "undefined") return null;
   const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  if (!AudioCtx) return;
+  if (!AudioCtx) return null;
+  if (!sharedCoachAudioCtx || sharedCoachAudioCtx.state === "closed") {
+    sharedCoachAudioCtx = new AudioCtx();
+  }
+  return sharedCoachAudioCtx;
+}
+
+export function playCoachTone(type: "late_brake" | "slow_apex", volume = 0.35): void {
+  const ctx = getCoachAudioContext();
+  if (!ctx) return;
 
   try {
-    const ctx = new AudioCtx();
+    if (ctx.state === "suspended") void ctx.resume().catch(() => {});
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
 
@@ -120,9 +131,6 @@ export function playCoachTone(type: "late_brake" | "slow_apex", volume = 0.35): 
     gain.connect(ctx.destination);
     osc.start(now);
     osc.stop(now + 0.25);
-    setTimeout(() => {
-      void ctx.close().catch(() => {});
-    }, 350);
   } catch {
     // ignore audio policy restrictions
   }
@@ -133,11 +141,18 @@ export class ActiveTrackCoach {
   private lastAlertByCorner = new Map<string, number>();
   private wasBrakingBeforeTarget = new Set<number>();
   private settings: CoachSettings = loadCoachSettings();
+  private trackLengthM = 0;
 
   setReferenceSamples(samples: SignalSample[]): void {
     this.corners = buildReferenceCorners(samples);
     this.lastAlertByCorner.clear();
     this.wasBrakingBeforeTarget.clear();
+    const last = samples[samples.length - 1];
+    this.trackLengthM = last && Number.isFinite(last.dist) ? Math.max(0, last.dist) : 0;
+  }
+
+  getTrackLengthM(): number {
+    return this.trackLengthM;
   }
 
   getCorners(): ReferenceCornerTarget[] {
