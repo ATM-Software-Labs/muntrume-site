@@ -228,7 +228,7 @@ async fn run(app: &AppHandle) -> Result<SyncReport, String> {
             let root = &root;
             let types = &types;
             async move {
-                let res = fetch_one(state, token, root, &item, &types).await;
+                let res = fetch_one(state, token, root, &item, types).await;
                 (item, res)
             }
         })
@@ -670,6 +670,7 @@ fn epoch_ms_to_rfc3339(ms: u64) -> String {
 /// - Telemetría real `.ibt` (`Documents\iRacing\telemetry\`)
 /// - Caché de vueltas `.blap` (`Documents\iRacing\lapfiles\`)
 /// - Replays `.rpy` (`Documents\iRacing\replay\`)
+///
 /// Cero datos inventados: cualquier métrica no presente en el archivo se guarda como 0.
 pub fn auto_discover_cached_sessions() {
     crate::history::prune_synthetic_entries();
@@ -739,7 +740,7 @@ pub fn auto_discover_cached_sessions() {
                     }
                 })
                 .collect();
-            ibts.sort_by(|a, b| b.0.cmp(&a.0));
+            ibts.sort_by_key(|a| std::cmp::Reverse(a.0));
             for (mtime, path) in ibts.into_iter().take(12) {
                 let path_str = path.to_string_lossy().to_string();
                 let key = format!("ibt::{}", path_str.to_lowercase());
@@ -756,7 +757,7 @@ pub fn auto_discover_cached_sessions() {
                         .parse::<i64>()
                         .ok()
                         .filter(|&v| v > 0)
-                        .unwrap_or_else(|| (rep.modified_epoch_ms / 1000) as i64);
+                        .unwrap_or((rep.modified_epoch_ms / 1000) as i64);
                     let laps_s: Vec<f64> = rep.laps.iter().map(|l| l.lap_time_s as f64).collect();
                     let entry = crate::history::RaceSessionEntry {
                         sub_session_id: sub_id,
@@ -817,7 +818,7 @@ pub fn auto_discover_cached_sessions() {
                     }
                 }
             }
-            blaps.sort_by(|a, b| b.0.cmp(&a.0));
+            blaps.sort_by_key(|a| std::cmp::Reverse(a.0));
             for (mtime, track_label, car_guess) in blaps.into_iter().take(10) {
                 let epoch_s = mtime
                     .duration_since(std::time::UNIX_EPOCH)
@@ -866,7 +867,7 @@ pub fn auto_discover_cached_sessions() {
                     }
                 })
                 .collect();
-            replays.sort_by(|a, b| b.0.cmp(&a.0));
+            replays.sort_by_key(|a| std::cmp::Reverse(a.0));
             for (mtime, stem) in replays.into_iter().take(8) {
                 let epoch_s = mtime
                     .duration_since(std::time::UNIX_EPOCH)
@@ -966,7 +967,7 @@ fn list_recent_telemetry_files(docs_dir: &std::path::Path, limit: usize) -> Vec<
             }
         })
         .collect();
-    files.sort_by(|a, b| b.0.cmp(&a.0));
+    files.sort_by_key(|a| std::cmp::Reverse(a.0));
     files.into_iter().take(limit).map(|(_, name)| name).collect()
 }
 

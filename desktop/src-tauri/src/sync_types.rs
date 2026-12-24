@@ -112,12 +112,13 @@ mod tests {
     use super::*;
 
     fn s(scope: &str, safe: bool, wet: bool, end: bool) -> Settings {
-        let mut st = Settings::default();
-        st.sync_scope = scope.into();
-        st.sync_safe = safe;
-        st.sync_wet = wet;
-        st.sync_endurance = end;
-        st
+        Settings {
+            sync_scope: scope.into(),
+            sync_safe: safe,
+            sync_wet: wet,
+            sync_endurance: end,
+            ..Settings::default()
+        }
     }
 
     #[test]
