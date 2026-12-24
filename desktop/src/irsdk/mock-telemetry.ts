@@ -64,7 +64,7 @@ DriverInfo:
     CarClassShortName: "GT3"
     CarClassColor: 0x38bdf8
     CarClassEstLapTime: 119.5
-    IRating: 2840
+    IRating: 3532
     LicString: "A 3.90"
     CarIsPaceCar: 0
     IsSpectator: 0

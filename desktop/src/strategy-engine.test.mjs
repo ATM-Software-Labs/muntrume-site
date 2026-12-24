@@ -146,4 +146,35 @@ describe("strategy-engine", () => {
     assert.equal(res.badge, "BOX WET");
     assert.ok(res.warnings.length >= 1);
   });
+
+  it("handles safety car / caution and dense pit-window traffic explicitly", () => {
+    const res = evaluateRaceStrategy({
+      currentCompound: "dry",
+      trackWetness: 1,
+      lapsRemaining: 10,
+      pitLossSec: 26,
+      currentFuelLiters: 26,
+      burnPerLap: 3.0,
+      lapsInStint: 8,
+      tireWearPct: 45,
+      caution: true,
+      rivals: [
+        { gapSec: -6, pitted: false },
+        { gapSec: 4, pitted: false },
+        { gapSec: 12, pitted: false },
+      ],
+    });
+    assert.equal(res.rivals.caution, true);
+    assert.equal(res.rivals.denseTraffic, true);
+    assert.equal(res.fuel.pitStopsRequired, 1);
+    assert.ok(res.fuel.fuelDeltaLiters > 0);
+  });
+
+  it("falls back cleanly when iRSDK telemetry is disconnected", () => {
+    const res = evaluateRaceStrategy({});
+    assert.equal(res.tires.status, "missing_rain");
+    assert.equal(res.stint.status, "incomplete");
+    assert.equal(res.action, "WAIT_DATA");
+    assert.ok(typeof res.badge === "string" && res.badge.length > 0);
+  });
 });

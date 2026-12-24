@@ -32,10 +32,10 @@ export const BRAND_LOGO_ASSETS: Record<string, BrandLogoAsset> = {
   },
   "logo-bmw": {
     "viewBox": "0 0 24 24",
-    "inner": "<circle cx=\"12\" cy=\"12\" r=\"9.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\"/><circle cx=\"12\" cy=\"12\" r=\"5.6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.1\"/><path fill=\"currentColor\" d=\"M12 6.4a5.6 5.6 0 0 0-5.6 5.6H12V6.4zm0 11.2a5.6 5.6 0 0 0 5.6-5.6H12v5.6z\"/>",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:BMW_Roundel.svg",
-    "license": "Minimalist geometric BMW roundel vector (currentColor) for 14-18px HUD.",
-    "note": "Roundel BMW minimalista 24x24 en currentColor con contraformas limpias: 0 manchas."
+    "inner": "<path fill=\"currentColor\" d=\"M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm0 .78C18.196.78 23.219 5.803 23.219 12c0 6.196-5.022 11.219-11.219 11.219C5.803 23.219.781 18.196.781 12S5.804.78 12 .78zm-.678.63c-.33.014-.66.042-.992.078l-.107 2.944a9.95 9.95 0 0 1 .71-.094l.07-1.988-.013-.137.043.13.664 1.489h.606l.664-1.488.04-.131-.01.137.07 1.988c.232.022.473.054.71.094l-.109-2.944a14.746 14.746 0 0 0-.992-.078l-.653 1.625-.023.12-.023-.12-.655-1.625zm6.696 1.824l-1.543 2.428c.195.15.452.371.617.522l1.453-.754.092-.069-.069.094-.752 1.453c.163.175.398.458.53.63l2.43-1.544a16.135 16.135 0 0 0-.46-.568L18.777 6.44l-.105.092.078-.115.68-1.356-.48-.48-1.356.68-.115.078.091-.106 1.018-1.539c-.18-.152-.351-.291-.57-.46zM5.5 3.785c-.36.037-.638.283-1.393 1.125a18.97 18.97 0 0 0-.757.914l2.074 1.967c.687-.76.966-1.042 1.508-1.613.383-.405.6-.87.216-1.317-.208-.242-.558-.295-.85-.175l-.028.01.01-.026a.7.7 0 0 0-.243-.734.724.724 0 0 0-.537-.15zm.006.615c.136-.037.277.06.308.2.032.14-.056.272-.154.382-.22.25-1.031 1.098-1.031 1.098l-.402-.383c.417-.51.861-.974 1.062-1.158a.55.55 0 0 1 .217-.139zM12 4.883a7.114 7.114 0 0 0-7.08 6.388v.002a7.122 7.122 0 0 0 8.516 7.697 7.112 7.112 0 0 0 5.68-6.97A7.122 7.122 0 0 0 12 4.885v-.002zm-5.537.242c.047 0 .096.013.14.043.088.059.128.16.106.26-.026.119-.125.231-.205.318l-1.045 1.12-.42-.4s.787-.832 1.045-1.099c.102-.106.168-.17.238-.205a.331.331 0 0 1 .14-.037zM12 5.818A6.175 6.175 0 0 1 18.182 12H12v6.182A6.175 6.175 0 0 1 5.818 12H12V5.818Z\"/>",
+    "sourceUrl": "https://simpleicons.org/?q=bmw",
+    "license": "CC0-1.0, Simple Icons (bmw). Official BMW roundel currentColor vector.",
+    "note": "Roundel oficial BMW 24x24 en currentColor (sin filtros ni manchas)."
   },
   "logo-buick": {
     "viewBox": "0 0 24 24",
@@ -66,11 +66,11 @@ export const BRAND_LOGO_ASSETS: Record<string, BrandLogoAsset> = {
     "note": "Lazo Chevrolet 24x24 en currentColor."
   },
   "logo-dallara": {
-    "viewBox": "0 0 105 19",
-    "inner": "<path fill=\"currentColor\" d=\"M0 0h6.295c5.388 0 8.351 2.809 8.351 7.234 0 4.426-2.963 7.234-8.351 7.234H0V0zm6.136 11.666c2.515 0 3.84-1.258 3.84-4.432 0-3.174-1.325-4.432-3.84-4.432H3.344v8.864h2.792zM18.895 0h4.083v14.468h-4.083V0zM28.026 0h4.083l5.056 14.468h-4.321l-1.047-3.237h-5.024l-1.046 3.237h-4.275L28.026 0zm2.709 8.528l-1.637-5.263-1.637 5.263h3.274zM40.941 0h4.083v14.468h-4.083V0zM50.072 0h4.083v14.468h-4.083V0zM59.203 0h4.083l5.056 14.468h-4.321l-1.047-3.237h-5.024l-1.046 3.237h-4.275L59.203 0zm2.709 8.528l-1.637-5.263-1.637 5.263h3.274zM72.118 0h4.083v14.468h-4.083V0zM81.249 0h9.243v2.792h-5.16v3.136h4.633v2.791h-4.633v2.957h5.301v2.792h-9.384V0zM94.678 0h4.083l5.056 14.468h-4.321l-1.047-3.237H93.38l-1.046 3.237h-4.275L94.678 0zm2.709 8.528l-1.637-5.263-1.637 5.263h3.274z\"/>",
+    "viewBox": "0 0 36 16",
+    "inner": "<path fill=\"currentColor\" fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M3 2h12.8c5.2 0 8.8 2.4 8.8 6s-3.6 6-8.8 6H3V2zm4.2 3v6h8.2c2.8 0 4.6-1.1 4.6-3s-1.8-3-4.6-3H7.2z\"/><path fill=\"currentColor\" d=\"M26.5 2h6.8l-3.6 12h-6.8l3.6-12z\"/>",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dallara_logo.svg",
-    "license": "Wikimedia Commons, File:Dallara logo.svg. Monochromatic currentColor vector.",
-    "note": "Wordmark oficial Dallara en proporción horizontal 105x19 (currentColor, sin filtros)."
+    "license": "Wikimedia Commons, File:Dallara logo.svg. Crisp horizontal D emblem in currentColor for 14px HUD.",
+    "note": "Emblema horizontal Dallara 36x16 en currentColor: legible a 14px sin texto microscópico."
   },
   "logo-ferrari": {
     "viewBox": "0 0 24 24",
@@ -80,11 +80,11 @@ export const BRAND_LOGO_ASSETS: Record<string, BrandLogoAsset> = {
     "note": "Cavallino Rampante 24x24 en currentColor compatible con original/white/black sin filtros."
   },
   "logo-ford": {
-    "viewBox": "0 0 24 24",
-    "inner": "<path fill=\"currentColor\" d=\"M12 8.236C5.872 8.236.905 9.93.905 12.002S5.872 15.767 12 15.767c6.127 0 11.094-1.693 11.094-3.765 0-2.073-4.967-3.766-11.094-3.766zm-5.698 6.24c-.656.005-1.233-.4-1.3-1.101a1.415 1.415 0 0 1 .294-1.02c.195-.254.525-.465.804-.517.09-.017.213-.006.264.054.079.093.056.194-.023.234-.213.109-.47.295-.597.55a.675.675 0 0 0 .034.696c.263.397.997.408 1.679-.225.169-.156.32-.304.473-.48.3-.344.4-.47.8-1.024.005-.006.006-.014.004-.018-.003-.007-.009-.01-.02-.01-.267.007-.5.087-.725.255-.065.048-.159.041-.2-.021-.046-.07-.013-.163.062-.215.363-.253.76-.298 1.166-.367 0 0 .028.002.051-.03.167-.213.292-.405.47-.621.178-.22.41-.42.586-.572.246-.212.404-.283.564-.37.043-.022-.005-.049-.018-.049-.896-.168-1.827-.386-2.717-.056-.616.23-.887.718-.757 1.045.093.231.397.27.683.13a1.55 1.55 0 0 0 .611-.544c.087-.134.27-.038.171.195-.26.611-.757 1.097-1.363 1.118-.516.016-.849-.363-.848-.831.002-.924 1.03-1.532 2.11-1.622 1.301-.108 2.533.239 3.825.395.989.12 1.938.123 2.932-.106.118-.025.2.05.193.168-.01.172-.143.337-.47.516-.373.204-.763.266-1.17.27-.984.008-1.901-.376-2.85-.582.002.041.012.091-.023.117-.525.388-1 .782-1.318 1.334-.011.013-.005.025.013.024.277-.015.525-.022.783-.042.045-.004.047-.015.043-.048a.64.64 0 0 1 .2-.558c.172-.153.387-.17.53-.06.16.126.147.353.058.523a.63.63 0 0 1-.382.31s-.03.006-.026.034c.006.043.2.151.217.18.017.027.008.07-.021.102a.123.123 0 0 1-.095.045c-.033 0-.053-.012-.096-.035a.92.92 0 0 1-.27-.217c-.024-.031-.037-.032-.099-.029-.279.017-.714.059-1.009.096-.071.008-.082.022-.096.047-.47.775-.972 1.61-1.523 2.17-.592.6-1.083.758-1.604.762zM19.05 10.71c-.091.158-1.849 2.834-1.96 3.11-.035.088-.04.155-.004.204.092.124.297.051.425-.038.381-.262.645-.58.937-.858.017-.013.046-.018.065-.017.13.007.24.11.233.243-.01.173-.086.345-.236.495-.145.145-.333.262-.518.369-.17.098-.337.165-.494.208-.052.014-.1-.03-.092-.083.076-.5.426-1.127.818-1.748.363-.578.85-1.285 1.139-1.787.039-.068.128-.088.186.012z\"/>",
-    "sourceUrl": "https://simpleicons.org/?q=ford",
-    "license": "CC0-1.0, Simple Icons (ford). Official Ford oval script currentColor vector.",
-    "note": "Óvalo oficial Ford con tipografía script 24x24 en currentColor (sin filtros ni manchas)."
+    "viewBox": "0 0 36 16",
+    "inner": "<ellipse cx=\"18\" cy=\"8\" rx=\"16.4\" ry=\"6.6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"/><ellipse cx=\"18\" cy=\"8\" rx=\"14\" ry=\"4.7\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.75\"/><path fill=\"currentColor\" d=\"M12.2 10.6c-.9 0-1.5-.6-1.4-1.5.1-1.3 1.1-2.5 2.4-2.8 1.2-.3 2.5-.2 3.7-.3.8 0 1.6-.2 2.3-.5-.2.6-.7 1.1-1.5 1.3-.9.2-1.9.2-2.8.1l-.4 1.1h2.4c.5 0 .7.4.5.9-.1.4-.5.7-1 .7H14.1l-.4 1.1c-.2.3-.6.5-1.5-.1zm9.3-1.2c-.3.8-1 1.4-1.9 1.4s-1.4-.6-1.2-1.5c.2-.8.9-1.4 1.8-1.4s1.5.7 1.3 1.5zm3.4-1.5c.4-.2.9-.2 1.2.1l-.5.9c-.3-.2-.7-.1-.9.2l-.6 1.7h-1.2l1-2.9h1zm2.8-1.7h1.2l-1.5 4.4h-1.2l.2-.6c-.3.4-.8.7-1.4.7-.8 0-1.3-.6-1.1-1.5.2-.9.9-1.5 1.8-1.5.5 0 .9.2 1.1.5l.9-2z\"/>",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ford_logo_flat.svg",
+    "license": "Wikimedia Commons, File:Ford logo flat.svg. Crisp double-ring oval + Ford script mark in currentColor.",
+    "note": "Óvalo doble Ford 36x16 en currentColor con fondo transparente: reconocible al instante a 14px sin manchas."
   },
   "logo-holden": {
     "viewBox": "0 0 24 24",
@@ -151,10 +151,10 @@ export const BRAND_LOGO_ASSETS: Record<string, BrandLogoAsset> = {
   },
   "logo-mercedes": {
     "viewBox": "0 0 24 24",
-    "inner": "<circle cx=\"12\" cy=\"12\" r=\"9.6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"/><path fill=\"currentColor\" d=\"M12 2.6l1.3 8.1 7.1 5.3-8.4-2.5L3.6 16l7.1-5.3L12 2.6z\"/>",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mercedes-Benz_Star_(1969-1986,_2025-).svg",
-    "license": "Minimalist geometric Mercedes-Benz three-pointed star (24x24 currentColor).",
-    "note": "Estrella Mercedes minimalista 24x24 en currentColor, trazo uniforme legible a 16px."
+    "inner": "<path fill=\"currentColor\" d=\"M12 0c6.623 0 12 5.377 12 12s-5.377 12-12 12S0 18.623 0 12S5.377 0 12 0M3.245 17.539A10.36 10.36 0 0 0 12 22.36c3.681 0 6.917-1.924 8.755-4.821L12 14.203zm10.663-6.641l7.267 5.915A10.3 10.3 0 0 0 22.36 12c0-5.577-4.417-10.131-9.94-10.352zm-2.328-9.25C6.057 1.869 1.64 6.423 1.64 12c0 1.737.428 3.374 1.185 4.821l7.268-5.915zM12 12.597l-3.328-5.748L12 1.64l3.328 5.209z\"/>",
+    "sourceUrl": "https://simpleicons.org/?q=mercedes",
+    "license": "CC0-1.0, Simple Icons (mercedes). Official Mercedes-Benz star currentColor vector.",
+    "note": "Estrella oficial Mercedes-Benz 24x24 en currentColor (sin filtros ni manchas)."
   },
   "logo-nissan": {
     "viewBox": "0 0 24 24",

@@ -5,7 +5,10 @@ Muntrume Motorsport (MMT) is a competitive sim racing team and sim racing engine
 ## 1. MMT Sync Desktop Application (Windows)
 - **URL**: https://muntru.me/app/
 - **Releases & Source**: https://github.com/ATM-Software-Labs/muntrume-site/releases/latest
-- **Current Version**: v0.8.3 (Windows 10/11 NSIS & MSI installers, Tauri 2 + Rust + TypeScript)
+- **Current Version**: v0.9.0 (stable — Windows 10/11 NSIS & MSI installers, Tauri 2 + Rust + TypeScript)
+- **Local Strategy Engine**: deterministic fuel & tire advisor (`+0.4L` default / `+0.2L` tight safety margin, `draftLossReserveL`, signed negative surplus deltas like `-0.6L OK` / `PUSH`, dry/wet hysteresis to avoid flapping, caution and undercut signals).
+- **27S1 `.sto` Naming Convention**: `<SEASON>/WEEK <NN>/<Track>/MMT_<CAR>_<TRACK>_<SESSION>[_<W>][_SAFE][_<EXTRA>].sto` (example: `27S1/WEEK 01/Monza/MMT_AM_GT3_MNZ_Q_W_SAFE.sto`), supporting 10 base variants plus Track Titan extras (`R_FUEL`, `R_LOWDRAG`, `END_HOT`, `MIX`).
+- **Official SVG Brand Logos**: https://muntru.me/overlay/brands/ — monochromatic `currentColor` emblems (`original`, `white`, `black`) shared across `muntru.me/overlay/` and `eu.muntru.me/overlay/`.
 - **Capabilities**:
   - One-click synchronization of 45,057 `.sto` setups into the local iRacing setups directory (`Documents\iRacing\setups\MMT`).
   - Automatic matching of 2027 Season 1 schedules, cars, and track variants (including Nordschleife/VLN/24h/GP/Roval/Boot/Short).
