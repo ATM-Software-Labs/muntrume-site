@@ -108,7 +108,7 @@ const OVERLAYS: OverlayItem[] = [
           <button data-i18n-title="p.yhr0ou" type="button" id="ovLaunchNativeHud" class="r-btn r-btn--ghost" title="Abre el overlay transparente nativo sobre iRacing (Borderless)">
             Abrir HUD Nativo (iRacing)
           </button>
-          <a href="https://api.muntru.me/api/download/latest" target="_blank" rel="noopener noreferrer" class="r-btn r-btn--ghost">
+          <a href="/app/" class="r-btn r-btn--ghost">
             Descargar v{appVersion}
           </a>
           <a data-i18n="p.cb2w91" href={ROUTES.app} class="r-btn r-btn--ghost">Ver app</a>
@@ -419,7 +419,7 @@ const OVERLAYS: OverlayItem[] = [
         const h = (window.location.hostname || "").toLowerCase();
         const euActive = h === "eu.muntru.me" || h.endsWith(".amplifyapp.com") || h.endsWith(".amplify.app") || new URLSearchParams(window.location.search).get("node") === "eu";
         const nodeParam = euActive ? "?node=eu&region=eu-north-1" : "";
-        showToast(`Abriendo MMT Sync nativo (mmt-sync://overlay${nodeParam})... Si no abre, instala la app v0.8.1.`);
+        showToast(`Abriendo MMT Sync nativo (mmt-sync://overlay${nodeParam})... Si no abre, instala la app v0.9.0.`);
         window.location.href = `mmt-sync://overlay${nodeParam}`;
       });
     }

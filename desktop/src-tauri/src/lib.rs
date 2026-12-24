@@ -2339,7 +2339,7 @@ fn send_iracing_pit_fuel(liters: i32) -> Result<(), String> {
     #[cfg(not(windows))]
     {
         let _ = liters;
-        Ok(())
+        Err("Los comandos de pit de iRacing solo están disponibles en Windows.".into())
     }
 }
 
@@ -2371,7 +2371,7 @@ fn send_iracing_pit_clear_tires() -> Result<(), String> {
     }
     #[cfg(not(windows))]
     {
-        Ok(())
+        Err("Los comandos de pit de iRacing solo están disponibles en Windows.".into())
     }
 }
 

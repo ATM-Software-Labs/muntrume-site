@@ -1,5 +1,6 @@
-//! El token vive solo en el Administrador de credenciales de Windows.
-//! En modo demostración se queda en memoria y no se escribe a disco.
+//! Windows: token in Credential Manager.
+//! Linux: token file in the app config dir with mode 0600.
+//! Demo mode keeps the token in memory only.
 
 #[cfg(windows)]
 const SERVICE: &str = "MMT Sync";
@@ -47,16 +48,43 @@ pub fn clear_token() -> Result<(), String> {
 }
 
 #[cfg(not(windows))]
-pub fn store_token(_token: &str) -> Result<(), String> {
-    Err("MMT Sync solo guarda el token en el Administrador de credenciales de Windows.".into())
+fn token_path() -> std::path::PathBuf {
+    crate::folders::app_data_dir().join("desktop-token")
+}
+
+#[cfg(not(windows))]
+pub fn store_token(token: &str) -> Result<(), String> {
+    if !token_ok(token) {
+        return Err("El token recibido no es válido.".into());
+    }
+    let path = token_path();
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent).map_err(|err| err.to_string())?;
+    }
+    std::fs::write(&path, token).map_err(|err| err.to_string())?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600));
+    }
+    Ok(())
 }
 
 #[cfg(not(windows))]
 pub fn load_token() -> Result<String, String> {
-    Err("Inicia sesión en Windows para sincronizar.".into())
+    let token = std::fs::read_to_string(token_path()).map_err(|_| "Inicia sesión para sincronizar.".to_string())?;
+    let token = token.trim().to_string();
+    if !token_ok(&token) {
+        return Err("La credencial guardada no es válida.".into());
+    }
+    Ok(token)
 }
 
 #[cfg(not(windows))]
 pub fn clear_token() -> Result<(), String> {
-    Ok(())
+    match std::fs::remove_file(token_path()) {
+        Ok(()) => Ok(()),
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(err) => Err(err.to_string()),
+    }
 }

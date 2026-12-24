@@ -538,7 +538,7 @@ export class MockTelemetryProvider {
     const gt3Order: Array<[number, number, number, number, number, boolean?]> = [
       [8, 0.035, 119.240, 119.410, 34.10],       // P1 Mateo Berbis #1 (Porsche 911 GT3 R, 6100) -> +iR
       [29, 0.014, 119.390, 119.550, 35.40],      // P2 Mitchell deJong #27 (Huracán EVO2, 8250) -> +iR
-      [3, 0.000, 119.510, 119.680, 36.25, onPit],// P3 Alberto Trujillo #16 (Mustang GT3, 2840) -> +iR
+      [3, 0.000, 119.510, 119.680, 36.25, onPit],// P3 Alberto Trujillo #16 (Mustang GT3, 3532) -> +iR
       [6, -0.012, 119.560, 119.740, 37.10],      // P4 Eduardo #22 (McLaren 720S GT3, 4650) -> +iR
       [31, -0.024, 119.640, 119.860, 38.45],     // P5 Kevin Ellis Jr #81 (Audi R8 LMS EVO II, 8910) -> -iR
       [30, -0.042, 119.720, 119.990, 40.20],     // P6 Casey Kirwan #95 (Corvette Z06 GT3.R, 7620) -> -iR

@@ -93,10 +93,9 @@ const V2_CSS = `
 .mmt-v2.logo-white{--mmt-logo-color:#f8fafc}
 .mmt-v2.logo-black{--mmt-logo-color:#0f172a}
 .mmt-v2.logo-black .c-brand{background:rgba(248,250,252,.88);border-radius:3px;padding:1px}
-.mmt-v2.logo-white .c-brand svg[data-logo-kind="badge-dark"]{filter:grayscale(1) contrast(1.45) brightness(1.18);opacity:.96}
-.mmt-v2.logo-white .c-brand svg[data-logo-kind="badge-light"]{filter:grayscale(1) contrast(1.35) brightness(1.1);opacity:.96}
-.mmt-v2.logo-white .c-brand svg[data-logo-kind="silhouette"]{filter:grayscale(1) contrast(1.6) brightness(2.2);opacity:.96}
-.mmt-v2.logo-original .c-brand svg,.mmt-v2.logo-color .c-brand svg,.mmt-v2 .c-brand svg[data-logo-kind="mono"]{filter:none;opacity:1}
+.mmt-v2.logo-white .c-brand{color:#f8fafc}
+.mmt-v2.logo-black .c-brand{color:#0f172a}
+.mmt-v2.logo-original .c-brand svg,.mmt-v2.logo-color .c-brand svg,.mmt-v2 .c-brand svg{filter:none;opacity:1}
 .mmt-v2.is-replay .mmt-v2-head{opacity:.86}
 .mmt-v2.is-replay .mmt-v2-card{opacity:.94}
 .mmt-v2 .mmt-v2-rbadge{display:inline-flex;align-items:center;padding:1px 5px;border-radius:999px;background:rgba(148,163,184,.22);color:#cbd5e1;font-size:8.5px;font-weight:800;letter-spacing:.04em}
@@ -918,7 +917,6 @@ export function renderFuelWidget(container: HTMLElement, state: IrsdkComputedSta
 
   const tankPct = Math.max(0, Math.min(100, Math.round((remL / Math.max(remL, 60)) * 100)));
   const toFinishL = avgBurn > 0 && raceLapsRem > 0 ? avgBurn * raceLapsRem : 0;
-  const spareL = toFinishL > 0 ? remL - toFinishL : 0;
 
   const calcRow = (label: string, burn: number) => {
     const rLaps = burn > 0 ? remL / burn : 0;
@@ -936,24 +934,40 @@ export function renderFuelWidget(container: HTMLElement, state: IrsdkComputedSta
     `;
   };
 
-  const spareColor = spareL >= 0 ? "#10b981" : "#ef4444";
   const barColor = stintLaps <= 2 ? "#ef4444" : stintLaps <= 5 ? "#f59e0b" : "#10b981";
   const wearArr = Array.isArray(state.frame.tireWearPct) ? state.frame.tireWearPct.filter((n) => typeof n === "number" && n > 0) : [];
   const minWear = wearArr.length > 0 ? Math.min(...wearArr) : null;
+  const wetness = typeof state.frame.trackWetness === "number" ? state.frame.trackWetness : null;
+  if (wetness !== null && lastFuelWetness !== null && Math.abs(wetness - lastFuelWetness) >= 1) {
+    pendingTireConfirmLaps = 0;
+  } else if (wetness !== null && lastFuelLap !== curLap && curLap > lastFuelLap) {
+    pendingTireConfirmLaps += 1;
+  }
+  lastFuelWetness = wetness;
+  lastFuelLap = curLap;
+  const tightMode = typeof localStorage !== "undefined" && localStorage.getItem("mmt-fuel-tight-mode") === "1";
   const strat = evaluateRaceStrategy({
     currentCompound: "dry",
-    trackWetness: typeof state.frame.trackWetness === "number" ? state.frame.trackWetness : null,
+    trackWetness: wetness,
     precipTrend: 0,
     lapsRemaining: raceLapsRem,
     currentFuelLiters: remL,
     burnPerLap: avgBurn,
     lapsInStint: curLap,
     tireWearPct: minWear,
+    pendingConfirmLaps: pendingTireConfirmLaps,
+    confirmLapsRequired: 2,
+    tightMode,
+    safetyMarginL: fuel.safetyMarginL,
+    baseNoDraftBurnPerLap: maxBurn > avgBurn + 0.01 ? maxBurn : null,
+    draftLossReserveLaps: 1,
     caution: ((state.frame.sessionFlags ?? 0) & 0x00004000) !== 0,
     rivals: (state.relative?.entries ?? [])
       .filter((e) => !e.isActiveCam)
       .map((e) => ({ gapSec: e.deltaSeconds, pitted: Boolean(e.onPitRoad) })),
   });
+  const marginL = strat.fuel.fuelDeltaLiters;
+  const spareColor = marginL <= 0 ? "#10b981" : "#ef4444";
   const stratColor = strat.action.startsWith("BOX") ? "#f59e0b" : strat.action === "SAVE_FUEL" ? "#38bdf8" : "#10b981";
   const stratRow = state.isReplayPlaying
     ? ""
@@ -990,12 +1004,16 @@ export function renderFuelWidget(container: HTMLElement, state: IrsdkComputedSta
       </div>
       <div class="flex items-center justify-between px-1.5 py-0.5 border-t border-white/10 text-[10px] tabular-nums" style="background:rgba(15,20,28,0.85);">
         <span class="text-white/55">MARGEN</span>
-        <strong style="color:${spareColor}">${spareL >= 0 ? "+" : ""}${spareL.toFixed(2)} L ${spareL >= 0 ? "spare" : "short"}</strong>
+        <strong style="color:${spareColor}">${strat.fuel.fuelBadge}${strat.fuel.draftLossReserveL > 0 ? ` · rebufo +${strat.fuel.draftLossReserveL.toFixed(2)} L` : ""}</strong>
       </div>
       ${stratRow}
     </div>
   `);
 }
+
+let pendingTireConfirmLaps = 0;
+let lastFuelLap = -1;
+let lastFuelWetness: number | null = null;
 
 const trackTempHistory: Array<{ t: number; temp: number }> = [];
 

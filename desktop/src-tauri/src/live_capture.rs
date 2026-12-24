@@ -75,10 +75,17 @@ fn publish_status(app: &AppHandle, next: CaptureStatusPayload) {
 }
 
 pub fn sessions_dir() -> PathBuf {
+    #[cfg(windows)]
     let base = std::env::var_os("LOCALAPPDATA")
         .map(PathBuf::from)
         .unwrap_or_else(std::env::temp_dir);
-    let dir = base.join("MMT Sync").join("sessions");
+    #[cfg(not(windows))]
+    let base = crate::folders::app_data_dir();
+    let dir = if cfg!(windows) {
+        base.join("MMT Sync").join("sessions")
+    } else {
+        base.join("sessions")
+    };
     let _ = fs::create_dir_all(&dir);
     dir
 }

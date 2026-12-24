@@ -27,7 +27,7 @@ const schema = {
       "@id": "https://muntru.me/app/#software",
       name: "MMT Sync",
       applicationCategory: "UtilitiesApplication",
-      operatingSystem: "Windows 10, Windows 11",
+      operatingSystem: "Windows 10, Windows 11, Linux",
       softwareVersion: appVersion,
       url: "https://muntru.me/app/",
       downloadUrl: "https://github.com/ATM-Software-Labs/muntrume-site/releases/latest",
@@ -89,7 +89,7 @@ const schema = {
       <h1 data-i18n="cmp.h1">MMT Sync frente a RaceLab, Kapps e iOverlay</h1>
       <p data-i18n="cmp.lead" class="cmp-lead">Arquitectura, peso, telemetría, OBS, setups y precio de los overlays de iRacing más usados, con datos públicos de cada web oficial y cifras medidas de MMT Sync.</p>
       <div class="cmp-cta">
-        <a class="r-btn r-btn--primary" href="https://api.muntru.me/api/download/latest" target="_blank" rel="noopener noreferrer" data-i18n="cmp.cta.dl">Descargar MMT Sync</a>
+        <a class="r-btn r-btn--primary" href={ROUTES.app} data-i18n="cmp.cta.dl">Descargar MMT Sync</a>
         <a class="r-btn cmp-btn" href={ROUTES.app} data-i18n="cmp.cta.app">Ver la app</a>
         <a class="r-btn cmp-btn" href={ROUTES.overlay} data-i18n="cmp.cta.hud">Probar el HUD en vivo</a>
       </div>
@@ -125,7 +125,7 @@ const schema = {
           </tr>
           <tr>
             <th data-i18n="cmp.r.ver" scope="row">Versión pública</th>
-            <td data-col="MMT Sync" data-i18n="cmp.r.ver.m" class="cmp-mmt">v0.8.4</td>
+            <td data-col="MMT Sync" data-i18n="cmp.r.ver.m" class="cmp-mmt">v{appVersion}</td>
             <td data-col="RaceLab" data-i18n="cmp.r.ver.r">No indicada en su web.</td>
             <td data-col="Kapps" data-i18n="cmp.r.ver.k">Rama 1.x (carpeta app-1.X.X en su FAQ).</td>
             <td data-col="iOverlay" data-i18n="cmp.r.ver.i">v2.0.1, del 23 de noviembre de 2026.</td>
@@ -174,7 +174,7 @@ const schema = {
           </tr>
           <tr>
             <th data-i18n="cmp.r.os" scope="row">Sistemas</th>
-            <td data-col="MMT Sync" data-i18n="cmp.r.os.m" class="cmp-mmt">Windows 10/11. Compilación nativa para Linux (.deb y .AppImage) en preparación.</td>
+            <td data-col="MMT Sync" data-i18n="cmp.r.os.m" class="cmp-mmt">Windows 10/11 y Linux (.deb y .AppImage).</td>
             <td data-col="RaceLab" data-i18n="cmp.r.os.r">Windows.</td>
             <td data-col="Kapps" data-i18n="cmp.r.os.k">Windows.</td>
             <td data-col="iOverlay" data-i18n="cmp.r.os.i">Windows.</td>
@@ -239,7 +239,7 @@ const schema = {
       <div>
         <h2 data-i18n="cmp.meth.h">Cómo medimos</h2>
         <ul class="cmp-list">
-          <li data-i18n="cmp.meth.1">MMT Sync v0.8.4 compilado el 17/12/2026 en Linux x86_64 con perfil release (opt-level z, LTO, codegen-units 1, panic abort, strip).</li>
+          <li data-i18n="cmp.meth.1">MMT Sync v{appVersion} con perfil release (opt-level z, LTO, codegen-units 1, panic abort, strip) para Windows y Linux.</li>
           <li data-i18n="cmp.meth.2">Interfaz: 1,80 MB de JS, CSS y HTML (427 KB con gzip) más 1,13 MB de imágenes de fondo.</li>
           <li data-i18n="cmp.meth.3">El instalador de Windows no se ha medido en esta comparativa. Los datos de terceros salen de sus webs oficiales; los nombres son marcas de sus propietarios.</li>
         </ul>

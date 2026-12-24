@@ -1885,8 +1885,14 @@ function forcedDevHudMock(): boolean {
   return import.meta.env.DEV && new URLSearchParams(location.search).get("hudmock") === "1";
 }
 
+function isLinuxDesktop(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const ua = navigator.userAgent || "";
+  return /linux/i.test(ua) && !/android/i.test(ua);
+}
+
 function hudMockAllowed(): boolean {
-  return previewDemoActive || forcedDevHudMock();
+  return previewDemoActive || forcedDevHudMock() || isLinuxDesktop();
 }
 
 function renderStandbyWidgets(): void {
@@ -4080,18 +4086,18 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
   window.addEventListener("keydown", (e: KeyboardEvent) => {
     if ((e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "s") || e.key === "F8") {
       const active = SmartLayoutManager.getInstance().toggleStreamerMode();
-      console.log(`[Streamer Mode] ${active ? "ACTIVADO" : "DESACTIVADO"}`);
+      void active;
     } else if (e.ctrlKey && e.altKey && e.key.toLowerCase() === "h") {
       e.preventDefault();
       const mode = VisibilityRulesEngine.getInstance().cycleReplayHudMode();
       updateReplayHudModeBtn();
-      console.log(`[Replay HUD Mode] ${mode}`);
+      void mode;
     } else if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "h") {
       e.preventDefault();
       onClose?.();
     } else if (e.ctrlKey && e.key.toLowerCase() === "h") {
       const active = VisibilityRulesEngine.getInstance().toggleBossKey();
-      console.log(`[Clean Screen Boss Key] ${active ? "ACTIVADO" : "DESACTIVADO"}`);
+      void active;
     }
   });
 

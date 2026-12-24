@@ -72,16 +72,14 @@ fn save_cache(map: &HashMap<String, HotlapRefResult>) {
 fn channel_priority(channel: &str, title: &str) -> u8 {
     let c = channel.to_lowercase();
     let t = title.to_lowercase();
-    if c.contains(concat!("hy", "mo")) || t.contains(concat!("hy", "mo")) {
+    if c.contains("vrs") || c.contains("virtual racing school") || t.contains("vrs") {
         1
-    } else if c.contains("vrs") || c.contains("virtual racing school") || t.contains("vrs") {
-        2
     } else if c.contains("gng") || c.contains("grid and go") || t.contains("gng") || t.contains("grid & go") {
-        3
+        2
     } else if c.contains("major") || c.contains("craig") || t.contains("craig") {
-        4
+        3
     } else {
-        5
+        4
     }
 }
 

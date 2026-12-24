@@ -1,6 +1,6 @@
 <p align="center">
-  <strong>MMT Sync v0.8.1 · Muntrume Motorsport</strong><br/>
-  Centro de mando nativo en Rust + Tauri v2 para Windows: sincronización SHA-256 no destructiva de setups <code>.sto</code>, Overlays 60 Hz y captura automática de telemetría IRSDK para iRacing.
+  <strong>MMT Sync v0.9.0 · Muntrume Motorsport</strong><br/>
+  Centro de mando nativo en Rust + Tauri v2 para Windows y Linux: sincronización SHA-256 no destructiva de setups <code>.sto</code>, estrategia local, Overlays 60 Hz y captura IRSDK en Windows.
 </p>
 
 <p align="center">
@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img alt="Versión" src="https://img.shields.io/badge/versi%C3%B3n-0.8.1-10B981" />
+  <img alt="Versión" src="https://img.shields.io/badge/versi%C3%B3n-0.9.0-10B981" />
   <img alt="Tauri" src="https://img.shields.io/badge/Tauri-2.0-24C8DB?logo=tauri&logoColor=white" />
   <img alt="Rust" src="https://img.shields.io/badge/Rust-1.77+-000000?logo=rust&logoColor=white" />
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white" />
@@ -23,7 +23,7 @@
 ## Tabla de Contenidos
 
 1. [Módulos Principales](#módulos-principales)
-2. [Instalación Rápida (Windows 10 / 11)](#instalación-rápida-windows-10--11)
+2. [Instalación Rápida (Windows 10 / 11 y Linux)](#instalación-rápida-windows-10--11-y-linux)
 3. [Atajos y Modos del HUD](#atajos-y-modos-del-hud)
 4. [Política de Protección de Setups (.sto)](#política-de-protección-de-setups-sto)
 5. [Desarrollo](#desarrollo)
@@ -38,13 +38,15 @@
 - **Overlays Flotantes 60 Hz (`FILE_MAP_READ`):** Ventana única transparente `Always-On-Top` y `Click-Through` 100 % gratuita (MIT) con widgets modulares: Standings multiclase con 37 emblemas minimalistas de fabricantes (incluyendo FIA F4 y NASCAR), Relative, TrackMap con 22+ circuitos GPS reales, Pedales + FFB, Radar 360°, Calculadora de Combustible, Neumáticos, Delta y Spotter.
 - **Sincronización en Vivo con MMT Companion (`/app/`):** Envía cada 60 s tu tiempo efectivo en pista, vueltas y sesión en vivo a tu perfil de iRacing en móvil/tablet PWA.
 
-## Instalación rápida (Windows 10 / 11)
+## Instalación rápida (Windows 10 / 11 y Linux)
 
 ```powershell
 irm https://muntru.me/install.ps1 | iex
 ```
 
-También puedes descargar directamente el `.exe` o `.msi` desde [muntru.me/app/install/](https://muntru.me/app/install/) o [GitHub Releases](https://github.com/ATM-Software-Labs/muntrume-site/releases/latest).
+Linux (`.deb` / AppImage) y checksums: [docs/MMT_SYNC_LINUX.md](../docs/MMT_SYNC_LINUX.md).
+
+También puedes descargar `.exe`, `.msi`, `.deb` o `.AppImage` desde [muntru.me/app/install/](https://muntru.me/app/install/) o [GitHub Releases](https://github.com/ATM-Software-Labs/muntrume-site/releases/latest).
 
 ## Soporte y Seguridad
 
