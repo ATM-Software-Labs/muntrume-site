@@ -295,6 +295,8 @@ jobs:
         working-directory: desktop
         env:
           APPIMAGE_EXTRACT_AND_RUN: "1"
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: npm run tauri build -- --bundles deb,appimage --config src-tauri/tauri.release.json
 
       - name: Normalize Linux artifact names
@@ -302,8 +304,8 @@ jobs:
         run: |
           VER="${{ needs.meta.outputs.version }}"
           mkdir -p dist-linux
-          DEB=$(ls desktop/src-tauri/target/release/bundle/deb/*.deb | head -n1)
-          APP=$(ls desktop/src-tauri/target/release/bundle/appimage/*.AppImage | head -n1)
+          DEB=$(ls desktop/target/release/bundle/deb/*.deb | head -n1)
+          APP=$(ls desktop/target/release/bundle/appimage/*.AppImage | head -n1)
           cp "$DEB" "dist-linux/MMT.Sync_${VER}_amd64.deb"
           cp "$APP" "dist-linux/MMT.Sync_${VER}_amd64.AppImage"
           ls -l dist-linux
