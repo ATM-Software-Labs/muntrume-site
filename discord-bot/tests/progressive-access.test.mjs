@@ -59,7 +59,7 @@ test("progressive-access: role selector and handler come from the shared self-ro
   assert.match(selector.payload.content, /^[A-Za-z0-9]/);
   const ids = selector.payload.components.flatMap((r) => r.components.map((c) => c.custom_id));
   assert.deepEqual(ids, SELF_ROLES.map((r) => "selfrole:" + r.key));
-  assert.deepEqual(ids, ["selfrole:iracing", "selfrole:endurance", "selfrole:setups", "selfrole:fan"]);
+  assert.deepEqual(ids, ["selfrole:iracing", "selfrole:endurance", "selfrole:setups", "selfrole:partners", "selfrole:fan"]);
   clearRoleCache();
   const calls = [];
   const api = async (method, route) => {

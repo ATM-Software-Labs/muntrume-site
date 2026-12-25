@@ -1,8 +1,8 @@
 /**
  * Muntru Bot · Shared self-selectable roles (/roles command + roles-channel buttons). 0 Cloudflare D1 reads.
  *
- * - ONE allowlist (SELF_ROLES) feeds both /roles and the pinned roles-channel message.
- * - Anyone can add or remove an allowlisted role in either place.
+ * - ONE allowlist (SELF_ROLES) feeds /roles, the pinned roles-channel message, and welcome-guide selfrole buttons.
+ * - Anyone can add or remove an allowlisted role from /roles, the roles channel, or the welcome guide.
  * - Server-side guard at assignment time (guardSelfRoleWrite, wired into the REST layer): admin / founder /
  *   staff roles, level-unlock roles, bot / integration roles and any role with dangerous permissions are
  *   refused even if a crafted button or command reaches the bot.
@@ -35,10 +35,20 @@ export const SELF_ROLES = Object.freeze([
   Object.freeze({
     key: "setups",
     id: "1581788273653715037",
-    label: "Setups / Ingeniería",
+    label: "Ingeniería",
     es: "Te interesan los setups, la telemetría y la ingeniería del coche.",
     en: "You are into setups, telemetry and car engineering.",
     ca: "T'interessen els setups, la telemetria i l'enginyeria del cotxe.",
+  }),
+  Object.freeze({
+    key: "partners",
+    id: "1586088157340766289",
+    label: "Partners",
+    emoji: "🤝",
+    style: 3,
+    es: "Sigues o colaboras con los partners del equipo.",
+    en: "Follow or collaborate with the team's partners.",
+    ca: "Segueixes o col·labores amb els partners de l'equip.",
   }),
   Object.freeze({
     key: "fan",
@@ -163,9 +173,13 @@ export function buildRoleSelectorPayload() {
     ...SELF_ROLES.map((r) => "• **" + r.label + "**: " + r.es),
     "",
     "Press a button to add or remove a role (or use /roles). You already see everything public without a role.",
-    "Los roles del equipo, de staff y de nivel no se eligen aquí · Team, staff and level roles are not self-assigned.",
+    "Los roles de staff y nivel no se eligen aquí · Staff and level roles are not self-assigned.",
   ].join("\n");
-  const buttons = SELF_ROLES.slice(0, 25).map((r, i) => ({ type: 2, style: i === 0 ? 1 : 2, custom_id: "selfrole:" + r.key, label: r.label }));
+  const buttons = SELF_ROLES.slice(0, 25).map((r, i) => {
+    const btn = { type: 2, style: r.style || (i === 0 ? 1 : 2), custom_id: "selfrole:" + r.key, label: r.label };
+    if (r.emoji) btn.emoji = { name: r.emoji };
+    return btn;
+  });
   const rows = [];
   for (let i = 0; i < buttons.length; i += 5) rows.push({ type: 1, components: buttons.slice(i, i + 5) });
   return { payload: { content, flags: 4, allowed_mentions: { parse: [] }, components: rows } };
@@ -201,7 +215,8 @@ const REASON_TEXT = {
 };
 
 /**
- * Handles /roles (and legacy /rol) plus selfrole:* buttons. Returns null when the interaction is not ours.
+ * Handles /roles (and legacy /rol) plus selfrole:* buttons from the roles channel or the welcome guide.
+ * Returns null when the interaction is not ours.
  */
 export async function handleSelfRoleInteraction(interaction, { env = {}, api, nowMs = Date.now() } = {}) {
   const name = interaction?.data?.name;
