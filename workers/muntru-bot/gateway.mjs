@@ -28,6 +28,7 @@ import { runServerHealthAudit } from "./server-health.mjs";
 import { auditGuildRoles, consolidateGuildRoles, syncGuildRoleColors, PROTECTED_ROLES } from "./roles-manager.mjs";
 import { applyProgressiveAccess } from "./progressive-access.mjs";
 import { handleSelfRoleInteraction, guardSelfRoleWrite, setRoleCache } from "./self-roles.mjs";
+import { handleLanguageOnboardingInteraction, syncWelcomeGuideMessage } from "./welcome-guide.mjs";
 import { handleCondicionesInteraction } from "./event-conditions.mjs";
 import eventConditionsData from "virtual:event-conditions-data";
 import { isGeneralChannel, canReplyToGeneralMention, sanitizeBotText, CHANNEL_ROUTES } from "./channel-policy.mjs";
@@ -78,7 +79,7 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "69";
+export const CODE_REV = "70";
 const DISCORD_API_TIMEOUT_MS = 8000;
 import { runChannelAutomation, channelRecentlyPosted, AUTOMATION_SLOTS, weekKey as automationWeekKey } from "./channel-automations.mjs";
 import { runAppUpdates } from "./app-updates.mjs";
@@ -1070,6 +1071,11 @@ export class GatewayBot extends DurableObject {
 
     // 3g) Apply progressive channel access & pinned role selector (backup overwrites first, 0 D1)
     const progressiveAccess = await this.applyProgressiveAccess({ dryRun: false });
+    const welcomeGuide = await syncWelcomeGuideMessage({
+      api: (method, route, body) => this.api(method, route, body),
+      store: { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) },
+      dryRun: false,
+    });
 
     // 3h) Force-push clean #setups BoP Lap Table once on CODE_REV 36 (removes old SUPPRESS_EMBEDS & refreshes #laps)
     const bopLaps = await this.syncBopLaps({ dryRun: false, force: true });
@@ -1160,6 +1166,11 @@ export class GatewayBot extends DurableObject {
         selectorAction: progressiveAccess.selector?.action || null,
         selectorMessageId: progressiveAccess.selector?.messageId || null,
         botLogStatus: progressiveAccess.botLogStatus || 0,
+      },
+      welcomeGuide: {
+        action: welcomeGuide.action || null,
+        messageId: welcomeGuide.messageId || null,
+        status: welcomeGuide.status || 0,
       },
       bopLaps: {
         action: bopLaps.action || null,
@@ -1513,9 +1524,10 @@ export class GatewayBot extends DurableObject {
             const own = handleAutosortInteraction(interaction, { stub: this, env });
             const selfRoleOut = own ? null : await handleSelfRoleInteraction(interaction, { env, api: (m, r, b, why) => this.api(m, r, b, why) });
             if (selfRoleOut) this.countSelfRole(selfRoleOut);
+            const langOut = (own || selfRoleOut) ? null : await handleLanguageOnboardingInteraction(interaction, { api: (m, r, b, why) => this.api(m, r, b, why) });
             const cachedLaps = interaction?.data?.name === "bop-laps" ? await this.getBopLapsCache({ refreshIfStale: true }) : null;
-            const briefingOut = (own || selfRoleOut) ? null : (handleSemanaBriefingInteraction(interaction, weeklyBriefingData, env) || handleNovedadesSetupsInteraction(interaction, setupsUpdatesSnapshot, env) || handleRadarInteraction(interaction, raceForumFeed, env) || handleCondicionesInteraction(interaction, eventConditionsData, env) || handleBopLapsInteraction(interaction, { weeklyData: weeklyBriefingData, cachedLaps, env }));
-            const out = own || selfRoleOut || briefingOut || await handleDiscordInteraction(interaction, env, (method, route, body, reason) => this.api(method, route, body, reason), await this.getAssistant());
+            const briefingOut = (own || selfRoleOut || langOut) ? null : (handleSemanaBriefingInteraction(interaction, weeklyBriefingData, env) || handleNovedadesSetupsInteraction(interaction, setupsUpdatesSnapshot, env) || handleRadarInteraction(interaction, raceForumFeed, env) || handleCondicionesInteraction(interaction, eventConditionsData, env) || handleBopLapsInteraction(interaction, { weeklyData: weeklyBriefingData, cachedLaps, env }));
+            const out = own || selfRoleOut || langOut || briefingOut || await handleDiscordInteraction(interaction, env, (method, route, body, reason) => this.api(method, route, body, reason), await this.getAssistant());
             const resp = enforceEphemeralInGeneral(interaction, out && out.response ? out.response : { type: 4, data: { flags: 64, content: "…" } }, env);
             if (resp && resp.data && typeof resp.data.content === "string") {
               resp.data.content = stripLeadingEmoji(resp.data.content);

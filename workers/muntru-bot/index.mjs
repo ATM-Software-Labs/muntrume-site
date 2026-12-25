@@ -30,6 +30,7 @@ import setupsUpdatesSnapshot from "virtual:setups-updates-snapshot";
 import { handleRadarInteraction } from "./radar.mjs";
 import raceForumFeed from "virtual:race-forum-feed";
 import { handleSelfRoleInteraction, guardSelfRoleWrite } from "./self-roles.mjs";
+import { handleLanguageOnboardingInteraction } from "./welcome-guide.mjs";
 import { handleCondicionesInteraction } from "./event-conditions.mjs";
 import eventConditionsData from "virtual:event-conditions-data";
 import { handleBopLapsInteraction, handleBopLapsAutocomplete, isRealisticBopLapMs, IMSA_EXCLUDED_BRANDS } from "./bop-laps.mjs";
@@ -659,9 +660,10 @@ export default {
           if (s && typeof s.countSelfRoleRemote === "function") await s.countSelfRoleRemote(roleChange);
         })().catch(() => {}));
       }
+      const langOut = (own || selfRoleOut) ? null : await handleLanguageOnboardingInteraction(interaction, { api: (m, r, b, why) => discordRestApi(env, m, r, b, why) });
       const cachedLaps = cmdName === "bop-laps" && env.GATEWAY ? await (await configureGateway(env)).getBopLapsCache({ refreshIfStale: true }).catch(() => null) : null;
-      const briefingOut = (own || selfRoleOut) ? null : (handleSemanaBriefingInteraction(interaction, weeklyBriefingData, env) || handleNovedadesSetupsInteraction(interaction, setupsUpdatesSnapshot, env) || handleRadarInteraction(interaction, raceForumFeed, env) || handleCondicionesInteraction(interaction, eventConditionsData, env) || handleBopLapsInteraction(interaction, { weeklyData: weeklyBriefingData, cachedLaps, env }));
-      const out = own || selfRoleOut || briefingOut || await handleDiscordInteraction(interaction, env, undefined, getAssistant(env));
+      const briefingOut = (own || selfRoleOut || langOut) ? null : (handleSemanaBriefingInteraction(interaction, weeklyBriefingData, env) || handleNovedadesSetupsInteraction(interaction, setupsUpdatesSnapshot, env) || handleRadarInteraction(interaction, raceForumFeed, env) || handleCondicionesInteraction(interaction, eventConditionsData, env) || handleBopLapsInteraction(interaction, { weeklyData: weeklyBriefingData, cachedLaps, env }));
+      const out = own || selfRoleOut || langOut || briefingOut || await handleDiscordInteraction(interaction, env, undefined, getAssistant(env));
       if (out && typeof out.after === "function") ctx.waitUntil(Promise.resolve().then(out.after).catch((e) => console.error(JSON.stringify({ msg: "followup_failed", error: String(e && e.message).slice(0, 120) }))));
       const resp = enforceEphemeralInGeneral(interaction, out && out.response ? out.response : { type: 4, data: { flags: 64, content: "…" } }, env);
       if (resp && resp.data && typeof resp.data.content === "string") {
