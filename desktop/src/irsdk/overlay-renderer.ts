@@ -89,7 +89,7 @@ const V2_CSS = `
 .mmt-v2 .up{color:#4ade80}.mmt-v2 .down{color:#f87171}.mmt-v2 .flat{color:rgba(255,255,255,.24)}
 .mmt-v2 .c-num{width:22px;text-align:right;font-weight:800;flex-shrink:0}
 .mmt-v2 .c-name{width:124px;min-width:0;overflow:hidden;white-space:nowrap;font-weight:600;font-size:11.5px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent 100%);mask-image:linear-gradient(90deg,#000 88%,transparent 100%)}
-.mmt-v2 .c-brand{width:24px;height:14px;padding:0;box-sizing:border-box;flex-shrink:0;overflow:hidden;border-radius:2px;margin:0 6px 0 2px;display:inline-flex;align-items:center;justify-content:center;opacity:1;filter:none}
+.mmt-v2 .c-brand{width:22px;height:14px;padding:0;box-sizing:border-box;flex-shrink:0;overflow:visible;border-radius:2px;margin:0 6px 0 3px;display:inline-flex;align-items:center;justify-content:center;opacity:1;filter:none}
 .mmt-v2 .c-brand.is-round{width:22px;height:14px}
 .mmt-v2.logo-white{--mmt-logo-color:#f8fafc}
 .mmt-v2.logo-black{--mmt-logo-color:#0f172a}
