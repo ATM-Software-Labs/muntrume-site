@@ -152,7 +152,7 @@ export function renderSessionBarWidget(container: HTMLElement, state: IrsdkCompu
     : "";
 
   const html = `
-    <div class="flex items-center gap-2 px-2.5 py-1.5 font-mono text-[10.5px] tabular-nums whitespace-nowrap">
+    <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-[6px] border border-white/10 font-mono text-[10.5px] tabular-nums whitespace-nowrap" style="background:rgba(8,11,16,.95);box-shadow:0 6px 16px rgba(0,0,0,.28)">
       <span class="px-1.5 py-0.5 rounded-[3px] bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[9px] font-black tracking-wider">${sessionType}</span>
       <span class="text-white font-bold max-w-[160px] truncate">${trackName}</span>
       <span class="text-white/25">|</span>
@@ -178,7 +178,7 @@ export function renderElectronicsWidget(container: HTMLElement, state: IrsdkComp
   const map = typeof f?.dcFuelMixture === "number" ? String(Math.round(f.dcFuelMixture)) : "1";
 
   const html = `
-    <div class="grid grid-cols-4 gap-1 px-1.5 py-1 font-mono text-[10px] tabular-nums">
+    <div class="grid grid-cols-4 gap-1 px-1.5 py-1 rounded-[6px] border border-white/10 font-mono text-[10px] tabular-nums" style="background:rgba(8,11,16,.95);box-shadow:0 6px 16px rgba(0,0,0,.28)">
       <div class="px-1.5 py-1 rounded-[3px] bg-white/[0.04] border border-white/[0.07] text-center">
         <span class="block text-[8px] text-white/50">BB</span>
         <strong class="text-rose-300">${bb}</strong>
@@ -289,16 +289,16 @@ export function renderTachometerWidget(container: HTMLElement, state: IrsdkCompu
       const thresh = (i + 1) / 14;
       const lit = ratio >= thresh - 0.04;
       const col = i >= 10 ? "#ef4444" : i >= 6 ? "#f59e0b" : "#10b981";
-      return `<span class="h-2 flex-1 rounded-[2px] transition-all" style="background:${lit ? col : "rgba(255,255,255,0.08)"};${lit ? `box-shadow:0 0 6px ${col}aa;` : ""}"></span>`;
+      return `<span class="h-2.5 flex-1 rounded-[1px]" style="background:${lit ? col : "rgba(255,255,255,0.07)"};${lit ? `box-shadow:0 0 5px ${col}99;` : ""}"></span>`;
     })
     .join("");
 
   const html = `
-    <div class="w-[244px] px-2.5 py-1.5 font-mono tabular-nums space-y-1.5">
-      <div class="flex items-center gap-0.5">${leds}</div>
+    <div class="w-[244px] px-2.5 py-1.5 rounded-[6px] border border-white/10 font-mono tabular-nums space-y-1.5" style="background:rgba(8,11,16,.95);box-shadow:0 6px 16px rgba(0,0,0,.28)">
+      <div class="flex items-center gap-[2px]">${leds}</div>
       <div class="flex items-center justify-between gap-2 text-[10.5px]">
         <div class="flex items-baseline gap-1.5">
-          <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-black text-xs leading-none">${gearStr}</span>
+          <span class="inline-flex items-center justify-center min-w-[18px] px-1.5 py-0.5 rounded-[3px] bg-emerald-500/20 border border-emerald-400/45 text-emerald-200 font-black text-[13px] leading-none">${gearStr}</span>
           <strong class="text-white text-sm leading-none">${speed}</strong>
           <span class="text-[9px] text-white/45">KM/H</span>
         </div>

@@ -191,8 +191,16 @@ export function renderLiveTrackMapCanvas(canvas: HTMLCanvasElement, state: Irsdk
   if (!ctx) return;
 
   const dpr = Math.min(typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1, 2);
-  const w = Math.max(64, Math.round(canvas.clientWidth || Number(canvas.getAttribute("width")) || 184));
-  const h = Math.max(48, Math.round(canvas.clientHeight || Number(canvas.getAttribute("height")) || 136));
+  const host = canvas.parentElement;
+  const cssW = host && host.clientWidth > 8 ? host.clientWidth : canvas.clientWidth;
+  const cssH = host && host.clientHeight > 8 ? host.clientHeight : canvas.clientHeight;
+  const w = Math.max(64, Math.round(cssW || Number(canvas.getAttribute("width")) || 184));
+  const h = Math.max(48, Math.round(cssH || Number(canvas.getAttribute("height")) || 136));
+  if (canvas.style.width !== "100%" || canvas.style.height !== "100%") {
+    canvas.style.width = "100%";
+    canvas.style.height = "100%";
+    canvas.style.display = "block";
+  }
   const targetW = Math.round(w * dpr);
   const targetH = Math.round(h * dpr);
   if (canvas.width !== targetW || canvas.height !== targetH) {
@@ -226,10 +234,10 @@ export function renderLiveTrackMapCanvas(canvas: HTMLCanvasElement, state: Irsdk
 
   // 1. Contorno exterior oscuro limpio (sin caja negra alrededor, fondo 100% transparente)
   ctx.save();
-  ctx.lineWidth = 5.6;
+  ctx.lineWidth = 6.2;
   ctx.lineJoin = "round";
   ctx.lineCap = "round";
-  ctx.strokeStyle = "rgba(6, 8, 13, 0.92)";
+  ctx.strokeStyle = "rgba(4, 6, 10, 0.94)";
   ctx.beginPath();
   ctx.moveTo(smoothPts[0].x, smoothPts[0].y);
   for (let i = 1; i < totalSmooth; i++) {
@@ -239,8 +247,8 @@ export function renderLiveTrackMapCanvas(canvas: HTMLCanvasElement, state: Irsdk
   ctx.stroke();
 
   // 2. Cinta interior neutra nítida
-  ctx.lineWidth = 2.6;
-  ctx.strokeStyle = "rgba(226, 232, 240, 0.72)";
+  ctx.lineWidth = 2.2;
+  ctx.strokeStyle = "rgba(241, 245, 249, 0.88)";
   ctx.stroke();
   ctx.restore();
 

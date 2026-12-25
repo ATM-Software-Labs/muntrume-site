@@ -65,24 +65,28 @@ const V2_CSS = `
 .mmt-v2 span{font-size:inherit;font-family:inherit;font-weight:inherit;font-style:normal;line-height:inherit;letter-spacing:inherit;text-transform:none;margin:0;padding:0;border:0;background:transparent;width:auto;min-width:0;max-width:none;box-shadow:none}
 .mmt-v2 b{font:inherit;font-weight:800}
 .mmt-v2 .n{font-family:${V2_NUM_FONT};font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.mmt-v2-std{display:flex;flex-direction:column;gap:5px;width:max-content;padding:2px}
+.mmt-v2-std{display:flex;flex-direction:column;gap:7px;width:max-content;padding:1px}
 .mmt-v2-block{display:flex;flex-direction:column;gap:3px}
-.mmt-v2-head{display:inline-flex;align-self:flex-start;align-items:center;gap:6px;height:20px;margin-top:6px;padding:0 8px 0 6px;border-radius:5px;background:rgba(15,19,26,.93);border-left:3px solid var(--cls,#38bdf8);font-weight:700;font-size:11px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.28)}
+.mmt-v2-head{display:flex;align-self:stretch;align-items:center;gap:6px;height:22px;margin-top:2px;padding:0 7px 0 8px;border-radius:5px;background:linear-gradient(90deg,color-mix(in srgb,var(--cls,#38bdf8) 22%,rgba(8,11,16,.96)),rgba(8,11,16,.94) 46%);border:1px solid rgba(255,255,255,.08);border-left:3px solid var(--cls,#38bdf8);font-weight:700;font-size:11px;white-space:nowrap;box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 6px 16px rgba(0,0,0,.28)}
 .mmt-v2-head:first-child{margin-top:0}
-.mmt-v2 .mmt-v2-sess{display:inline-flex;align-items:center;justify-content:center;min-width:12px;font-weight:800;color:#fde68a}
-.mmt-v2 .mmt-v2-sess.s-Q{color:#fbbf24}.mmt-v2 .mmt-v2-sess.s-P,.mmt-v2 .mmt-v2-sess.s-T{color:#7dd3fc}
-.mmt-v2 .mmt-v2-clsname{font-weight:800;letter-spacing:.02em}
-.mmt-v2 .mmt-v2-hi{display:inline-flex;align-items:center;gap:3px;color:#f8fafc}
-.mmt-v2-hi b{font-weight:800;letter-spacing:.02em}
-.mmt-v2-hi svg{opacity:.88}
-.mmt-v2-card{display:flex;flex-direction:column;border-radius:6px;overflow:hidden;background:rgba(17,21,29,.90);border-left:3px solid var(--cls,#38bdf8);box-shadow:0 2px 8px rgba(0,0,0,.32)}
-.mmt-v2-row{position:relative;display:flex;align-items:center;gap:6px;height:20px;padding:0 6px 0 5px;background:transparent;white-space:nowrap;overflow:hidden}
-.mmt-v2-row:nth-child(even){background:rgba(255,255,255,.025)}
+.mmt-v2 .mmt-v2-sess{display:inline-flex;align-items:center;justify-content:center;min-width:14px;height:14px;border-radius:3px;background:rgba(253,230,138,.12);font-weight:800;color:#fde68a}
+.mmt-v2 .mmt-v2-sess.s-Q{color:#fbbf24;background:rgba(251,191,36,.12)}.mmt-v2 .mmt-v2-sess.s-P,.mmt-v2 .mmt-v2-sess.s-T{color:#7dd3fc;background:rgba(125,211,252,.12)}
+.mmt-v2 .mmt-v2-clsname{font-weight:800;letter-spacing:.04em;color:var(--cls,#f8fafc)}
+.mmt-v2 .mmt-v2-hi{display:inline-flex;align-items:center;gap:3px;height:15px;padding:0 5px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06);color:#f8fafc}
+.mmt-v2-hi b{font-weight:800;letter-spacing:.04em;font-size:9px;color:#cbd5e1}
+.mmt-v2-hi svg{opacity:.9}
+.mmt-v2-card{display:flex;flex-direction:column;border-radius:6px;overflow:hidden;background:rgba(9,12,18,.94);border:1px solid rgba(255,255,255,.08);border-left:3px solid var(--cls,#38bdf8);box-shadow:0 8px 18px rgba(0,0,0,.28)}
+.mmt-v2-row{position:relative;display:flex;align-items:center;gap:6px;height:22px;padding:0 6px 0 6px;background:transparent;white-space:nowrap;overflow:hidden}
+.mmt-v2-row:nth-child(even){background:rgba(255,255,255,.035)}
 .mmt-v2-row.has-own-cls::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--cls,#38bdf8)}
-.mmt-v2-row.is-self{background:linear-gradient(90deg,rgba(16,185,129,.34),rgba(16,185,129,.20) 68%,rgba(16,185,129,.12));box-shadow:inset 0 0 0 1px rgba(52,211,153,.30);border-radius:4px}
+.mmt-v2-row.is-self{background:linear-gradient(90deg,rgba(16,185,129,.42),rgba(16,185,129,.18) 62%,rgba(6,24,18,.92));box-shadow:inset 3px 0 0 #34d399,inset 0 0 0 1px rgba(52,211,153,.38)}
+.mmt-v2-row.is-self .c-name,.mmt-v2-row.is-self .c-num,.mmt-v2-row.is-self .c-pos{color:#f0fdf4}
 .mmt-v2-row.is-dnf{opacity:.48}
 .mmt-v2-row.is-dnf .c-name{text-decoration:line-through;text-decoration-color:rgba(248,113,113,.7)}
-.mmt-v2 .c-pos{width:16px;text-align:center;font-weight:700;flex-shrink:0}
+.mmt-v2 .c-pos{width:18px;height:16px;display:inline-flex;align-items:center;justify-content:center;text-align:center;font-weight:800;flex-shrink:0;border-radius:3px}
+.mmt-v2-row.is-p1 .c-pos{background:#f5c542;color:#1c1403}
+.mmt-v2-row.is-p2 .c-pos{background:#d6dde6;color:#111827}
+.mmt-v2-row.is-p3 .c-pos{background:#c9844a;color:#1c1008}
 .mmt-v2 .c-flash{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:3px}
 .mmt-v2 .c-flash.up{color:#4ade80}.mmt-v2 .c-flash.down{color:#f87171}
 .mmt-v2 .c-pd{width:24px;display:inline-flex;align-items:center;justify-content:center;gap:1px;font-weight:700;font-size:10.5px;flex-shrink:0}
@@ -116,22 +120,26 @@ const V2_CSS = `
 .mmt-v2 .c-ir .d.up svg{color:#4ade80}.mmt-v2 .c-ir .d.down svg{color:#f87171}
 .mmt-v2-std .c-ir{min-width:72px;flex-shrink:0;justify-content:space-between;font-variant-numeric:tabular-nums}
 .mmt-v2-rrow .c-ir{min-width:58px;flex-shrink:0;justify-content:space-between;font-variant-numeric:tabular-nums}
-.mmt-v2 .c-gap,.mmt-v2 .c-int{width:34px;text-align:right;font-weight:600;flex-shrink:0}
-.mmt-v2 .c-gap.lbl,.mmt-v2 .c-int.lbl{font-family:${V2_TXT_FONT};font-weight:700;font-size:10px;color:#cbd5e1}
+.mmt-v2 .c-gap,.mmt-v2 .c-int{width:36px;text-align:right;font-weight:700;flex-shrink:0;font-variant-numeric:tabular-nums}
+.mmt-v2 .c-gap.lbl,.mmt-v2 .c-int.lbl{font-family:${V2_TXT_FONT};font-weight:800;font-size:9px;letter-spacing:.06em;color:#94a3b8}
 .mmt-v2 .c-gap.lapdown{color:#7dd3fc}.mmt-v2 .c-gap.lapup{color:#fb923c}
 .mmt-v2 .c-lap{width:48px;text-align:right;font-weight:600;padding-bottom:1px;border-bottom:2px solid transparent;flex-shrink:0}
 .mmt-v2 .c-lap.sb{color:#f5d0fe;border-bottom-color:#c026d3;background:linear-gradient(0deg,rgba(192,38,211,.30),transparent 75%)}
 .mmt-v2 .c-lap.pb{color:#dcfce7;border-bottom-color:#16a34a;background:linear-gradient(0deg,rgba(22,163,74,.26),transparent 75%)}
 .mmt-v2 .c-rl{width:22px;text-align:right;font-weight:600;font-size:10.5px;flex-shrink:0}
 .mmt-v2 .c-rl.g{color:#4ade80}.mmt-v2 .c-rl.a{color:#fbbf24}.mmt-v2 .c-rl.r{color:#f87171}.mmt-v2 .c-rl.p{color:#e879f9}.mmt-v2 .c-rl.x{color:rgba(255,255,255,.26)}
-.mmt-v2-rel{width:316px;padding:4px 5px;border-radius:7px;background:rgba(15,19,26,.92);border:1px solid rgba(255,255,255,.07);box-shadow:0 2px 8px rgba(0,0,0,.32);box-sizing:border-box}
-.mmt-v2-rtop,.mmt-v2-rfoot{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 3px;font-size:10.5px;font-weight:700;white-space:nowrap}
-.mmt-v2-rtop{height:18px;margin-bottom:2px}
-.mmt-v2-rfoot{height:16px;margin-top:3px;color:#f8fafc}
+.mmt-v2-rel{width:328px;padding:6px 6px 5px;border-radius:7px;background:rgba(8,11,16,.95);border:1px solid rgba(255,255,255,.09);box-shadow:0 8px 18px rgba(0,0,0,.3);box-sizing:border-box}
+.mmt-v2-rtop,.mmt-v2-rfoot{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 2px;font-size:10.5px;font-weight:700;white-space:nowrap}
+.mmt-v2-rtop{height:20px;margin-bottom:4px;padding-bottom:3px;border-bottom:1px solid rgba(255,255,255,.07)}
+.mmt-v2-rfoot{height:18px;margin-top:4px;padding-top:3px;border-top:1px solid rgba(255,255,255,.07);color:#f8fafc}
 .mmt-v2-rfoot .race{color:#fca5a5}
-.mmt-v2-rrow{display:flex;align-items:center;gap:4px;height:20px;padding:0 4px;border-radius:4px;white-space:nowrap;overflow:hidden}
-.mmt-v2-rrow.is-alt{background:rgba(255,255,255,.025)}
-.mmt-v2-rrow.is-self{background:rgba(245,158,11,.15);box-shadow:inset 0 0 0 1px rgba(251,191,36,.28)}
+.mmt-v2-rrow{display:flex;align-items:center;gap:4px;height:22px;padding:0 5px;border-radius:4px;white-space:nowrap;overflow:hidden;border-left:2px solid transparent}
+.mmt-v2-rrow.is-alt{background:rgba(255,255,255,.03)}
+.mmt-v2-rrow.is-ahead{border-left-color:#38bdf8;background:rgba(56,189,248,.07)}
+.mmt-v2-rrow.is-behind{border-left-color:#fb7185;background:rgba(251,113,133,.06)}
+.mmt-v2-rrow.is-lapping{border-left-color:#fb923c;background:rgba(251,146,60,.10)}
+.mmt-v2-rrow.is-lapped{border-left-color:#7dd3fc;background:rgba(125,211,252,.08)}
+.mmt-v2-rrow.is-self{background:linear-gradient(90deg,rgba(16,185,129,.36),rgba(16,185,129,.12));box-shadow:inset 3px 0 0 #34d399,inset 0 0 0 1px rgba(52,211,153,.32);border-left-color:#34d399}
 .mmt-v2-rrow.is-pit{opacity:.52}
 .mmt-v2-rrow .r-pos{width:18px;text-align:right;font-weight:700;flex-shrink:0}
 .mmt-v2-rrow .r-num{width:28px;text-align:right;font-weight:800;flex-shrink:0}
@@ -139,7 +147,7 @@ const V2_CSS = `
 .mmt-v2-rrow .r-tags{display:inline-flex;gap:2px;flex-shrink:0}
 .mmt-v2-rrow .c-lic{height:15px;min-width:34px;font-size:9.5px;padding:0 5px;border-radius:999px}
 .mmt-v2-rrow .c-ir{height:15px;border-radius:4px;background:rgba(255,255,255,.08);color:#f8fafc;text-shadow:none;font-size:9.5px;padding:0 4px}
-.mmt-v2-rrow .r-delta{width:32px;text-align:right;font-weight:700;flex-shrink:0}
+.mmt-v2-rrow .r-delta{width:40px;text-align:right;font-weight:800;flex-shrink:0;font-variant-numeric:tabular-nums}
 .mmt-v2-empty{padding:9px 11px;border-radius:6px;background:rgba(15,19,26,.90);font-size:11px;color:rgba(255,255,255,.55);text-align:center}
 `;
 
@@ -388,10 +396,22 @@ export function renderRelativeWidget(container: HTMLElement, state: IrsdkCompute
       const ir = v2IrValue(e.iRatingExact, e.iRatingStr);
       const irDelta = isPractice ? null : Math.round(irDeltas.get(e.carIdx) ?? 0);
       const licIr = cols.license ? v2LicIr(e.licString, 1, ir, irDelta, true, true, true) : "";
-      const deltaVal = isSelf ? 0 : Math.abs(Number.isFinite(e.deltaSeconds) ? e.deltaSeconds : parseFloat(e.deltaStr) || 0);
-      const deltaCell = cols.delta ? `<span class="r-delta n" style="color:${tone}">${deltaVal.toFixed(1)}</span>` : "";
+      const signedDelta = Number.isFinite(e.deltaSeconds) ? e.deltaSeconds : parseFloat(e.deltaStr) || 0;
+      const deltaText = isSelf
+        ? "0.0"
+        : `${signedDelta > 0 ? "+" : signedDelta < 0 ? "−" : ""}${Math.abs(signedDelta).toFixed(1)}`;
+      const deltaCell = cols.delta ? `<span class="r-delta n" style="color:${tone}">${deltaText}</span>` : "";
+      const relState = isSelf
+        ? " is-self"
+        : lapDiff > 0
+          ? " is-lapping"
+          : lapDiff < 0
+            ? " is-lapped"
+            : e.isAhead || signedDelta < 0
+              ? " is-ahead"
+              : " is-behind";
 
-      const rowCls = `mmt-v2-rrow${isSelf ? " is-self" : rowIdx % 2 === 1 ? " is-alt" : ""}${e.onPitRoad && !isSelf ? " is-pit" : ""}`;
+      const rowCls = `mmt-v2-rrow${relState}${!isSelf && rowIdx % 2 === 1 ? " is-alt" : ""}${e.onPitRoad && !isSelf ? " is-pit" : ""}`;
       return `<div class="${rowCls}" data-car-idx="${e.carIdx}">
         <span class="r-pos n" style="color:${tone}">${relPos > 0 ? relPos : "–"}</span>
         ${cols.carNumber ? `<span class="r-num n" style="color:${classColor}">#${v2Esc(e.carNumber)}</span>` : ""}
@@ -714,6 +734,7 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
           <span class="mmt-v2-clsname">${v2Esc(group.className)}</span>
           <span class="mmt-v2-hi n" title="Vuelta actual / estimadas">${sum.lapText2}</span>
           <span class="mmt-v2-hi n" title="Tiempo restante / total">${sum.timeText}</span>
+          <span class="mmt-v2-hi" title="Temperatura del aire">${V2_ICON_AIR}<span class="n">${sum.airTemp}</span></span>
           <span class="mmt-v2-hi" title="Temperatura de pista">${V2_ICON_TRACK}<span class="n">${sum.trackTemp}</span></span>
           ${clsSof > 0 ? `<span class="mmt-v2-hi" title="Strength of field de la clase"><b>SOF</b><span class="n">${clsSof}</span></span>` : ""}
           <span class="mmt-v2-hi" title="Coches en la clase">${V2_ICON_CAR}<span class="n">${clsCars}</span></span>
@@ -848,7 +869,8 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
               .join("")
           : "";
 
-        const rowCls = `mmt-v2-row${isSelf ? " is-self" : ""}${isDnf ? " is-dnf" : ""}${useOwnCls ? " has-own-cls" : ""}`;
+        const podium = clsPos === 1 ? " is-p1" : clsPos === 2 ? " is-p2" : clsPos === 3 ? " is-p3" : "";
+        const rowCls = `mmt-v2-row${isSelf ? " is-self" : ""}${isDnf ? " is-dnf" : ""}${useOwnCls ? " has-own-cls" : ""}${podium}`;
         return `<div class="${rowCls}" data-car-idx="${e.carIdx}" style="--cls:${rowColor}">${posCell}${pdCell}${numCell}${nameCell}${brandCell}${licIrCell}${gapCells}${lapCell}${recentCells}${tag}</div>`;
       };
 
@@ -974,24 +996,28 @@ export function renderFuelWidget(container: HTMLElement, state: IrsdkComputedSta
     ? ""
     : `<div class="flex items-center justify-between gap-1 px-1.5 py-0.5 border-t border-white/10 text-[9px] tabular-nums" style="background:rgba(12,16,24,0.92);">
         <span class="px-1 py-[1px] rounded font-extrabold tracking-wide shrink-0" style="background:${stratColor}26;color:${stratColor}">${v2Esc(strat.badge)}</span>
-        <span class="text-white/75 truncate">${v2Esc(strat.summary)}</span>
+        <span class="text-white/75 leading-tight">${v2Esc(strat.summary)}</span>
       </div>`;
 
   setHtmlIfChanged(container, `
-    <div class="font-mono tabular-nums select-none text-white" style="background:rgba(9,11,15,0.92);border:1px solid rgba(255,255,255,0.12);border-radius:4px;overflow:hidden;">
-      <div class="flex items-center justify-between px-1.5 py-0.5 border-b border-white/10 text-[10px] tabular-nums" style="background:rgba(15,20,28,0.9);">
-        <span class="font-bold text-white/90">${totalLaps > 0 ? `${curLap} / ${totalLaps}` : "FUEL PRO"}</span>
+    <div class="mmt-fuel font-mono tabular-nums select-none text-white" style="background:rgba(8,11,16,0.96);border:1px solid rgba(255,255,255,0.10);border-radius:6px;overflow:hidden;box-shadow:0 8px 18px rgba(0,0,0,.28);">
+      <div class="flex items-center justify-between px-2 py-1 border-b border-white/10 text-[10px] tabular-nums" style="background:linear-gradient(90deg,rgba(16,185,129,.16),rgba(8,11,16,.2));">
+        <span class="font-bold tracking-wide text-white/80">${totalLaps > 0 ? `L${curLap} / ${totalLaps}` : "FUEL"}</span>
         <span class="font-extrabold text-white">${remL > 0 ? `${remL.toFixed(2)} L` : "-- L"}</span>
-        <span class="font-bold" style="color:${barColor}">${stintLaps > 0 ? `${stintLaps.toFixed(2)} laps` : "--"}</span>
+        <span class="font-bold" style="color:${barColor}">${stintLaps > 0 ? `${stintLaps.toFixed(1)} laps` : "--"}</span>
       </div>
-      <div class="h-[3px] w-full bg-white/10"><div style="width:${tankPct}%;height:100%;background:${barColor};transition:width .25s;"></div></div>
-      <div class="px-1.5 py-1 flex items-center justify-between border-b border-white/10 tabular-nums">
+      <div class="h-[4px] w-full bg-white/10"><div style="width:${tankPct}%;height:100%;background:${barColor};transition:width .25s;"></div></div>
+      <div class="px-2 py-1.5 flex items-end justify-between border-b border-white/10 tabular-nums">
         <div>
-          <span class="block text-[8px] uppercase tracking-wider text-white/45">Predicted Fuel / Lap</span>
-          <strong class="text-[13px] font-black leading-none" style="color:${barColor}">${avgBurn > 0 ? `${avgBurn.toFixed(2)} L` : "--"}</strong>
+          <span class="block text-[8px] uppercase tracking-wider text-white/45">Laps left</span>
+          <strong class="text-[16px] font-black leading-none" style="color:${barColor}">${stintLaps > 0 ? stintLaps.toFixed(1) : "--"}</strong>
+        </div>
+        <div class="text-center">
+          <span class="block text-[8px] uppercase tracking-wider text-white/45">Per lap</span>
+          <strong class="text-[12px] font-extrabold text-white">${avgBurn > 0 ? `${avgBurn.toFixed(2)} L` : "--"}</strong>
         </div>
         <div class="text-right">
-          <span class="block text-[8px] uppercase tracking-wider text-white/45">TO FINISH</span>
+          <span class="block text-[8px] uppercase tracking-wider text-white/45">To finish</span>
           <strong class="text-[12px] font-extrabold text-white">${toFinishL > 0 ? `${toFinishL.toFixed(2)} L` : "--"}</strong>
         </div>
       </div>
