@@ -606,6 +606,7 @@ function formatWhen(iso: string | null): string {
 
 function closeAppNavMore(): void {
   document.getElementById("appNavMore")?.removeAttribute("open");
+  document.getElementById("hudMoreActions")?.removeAttribute("open");
 }
 
 function setNav(): void {

@@ -23,7 +23,7 @@ export function renderLiveDeltaCanvas(
   ctx.clearRect(0, 0, cssW, cssH);
 
   // Clean dark telemetry pill backdrop
-  ctx.fillStyle = "rgba(9, 12, 18, 0.94)";
+  ctx.fillStyle = "rgba(8, 11, 16, 0.96)";
   ctx.beginPath();
   ctx.roundRect(0.5, 0.5, cssW - 1, cssH - 1, 6);
   ctx.fill();
@@ -38,9 +38,9 @@ export function renderLiveDeltaCanvas(
   const midX = barX + barW / 2;
 
   // Rounded bar track
-  ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+  ctx.fillStyle = "rgba(255, 255, 255, 0.07)";
   ctx.beginPath();
-  ctx.roundRect(barX, barY, barW, barH, 5);
+  ctx.roundRect(barX, barY, barW, barH, 4);
   ctx.fill();
 
   const valid = isOk && Number.isFinite(deltaSeconds);
@@ -60,8 +60,8 @@ export function renderLiveDeltaCanvas(
   }
 
   // Crisp center zero marker
-  ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
-  ctx.fillRect(midX - 0.75, barY - 2, 1.5, barH + 4);
+  ctx.fillStyle = "rgba(248, 250, 252, 0.92)";
+  ctx.fillRect(midX - 0.6, barY - 3, 1.2, barH + 6);
 
   // Delta numeric readout
   const label = valid

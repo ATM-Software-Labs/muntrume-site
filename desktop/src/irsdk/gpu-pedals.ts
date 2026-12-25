@@ -120,7 +120,7 @@ export class GpuPedalsEngine {
 
   private initContainer(container: HTMLElement) {
     const dpr = Math.min(2, typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1);
-    container.innerHTML = `<canvas data-mmt-pedals-canvas width="${332 * dpr}" height="${82 * dpr}" style="width:332px;height:82px;max-width:100%;background:rgba(9,12,18,0.94);border:1px solid rgba(255,255,255,0.12);border-radius:8px;display:block;"></canvas>`;
+    container.innerHTML = `<canvas data-mmt-pedals-canvas width="${332 * dpr}" height="${82 * dpr}" style="width:332px;height:82px;max-width:100%;background:rgba(8,11,16,0.96);border:1px solid rgba(255,255,255,0.12);border-radius:6px;display:block;box-shadow:0 8px 18px rgba(0,0,0,.28);"></canvas>`;
 
     const canvas = container.querySelector("[data-mmt-pedals-canvas]") as HTMLCanvasElement;
     const ctx = canvas.getContext("2d");
@@ -347,15 +347,18 @@ export class GpuPedalsEngine {
       ctx.fillText("ABS", 225, 10);
     }
     for (const b of bars) {
-      ctx.fillStyle = "rgba(255, 255, 255, 0.10)";
+      ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
       ctx.beginPath();
-      ctx.roundRect(b.x, barY, 9, barH, 3);
+      ctx.roundRect(b.x, barY, 9, barH, 2);
       ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.10)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
       const fillH = Math.max(0, b.val * barH);
       if (fillH > 0.5) {
         ctx.fillStyle = b.color;
         ctx.beginPath();
-        ctx.roundRect(b.x, barY + barH - fillH, 9, fillH, 3);
+        ctx.roundRect(b.x + 1, barY + barH - fillH, 7, Math.max(1, fillH - 1), 1.5);
         ctx.fill();
       }
       ctx.fillStyle = "rgba(255, 255, 255, 0.85)";

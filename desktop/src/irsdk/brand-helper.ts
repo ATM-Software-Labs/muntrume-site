@@ -14,9 +14,7 @@ export function getCarBrandSvg(carPath: string, size: number = 14, carScreenName
 
   const brand = getCarBrandInfo(carPath || "", carScreenName);
   const h = 14;
-  const vbMatch = brand.svg.match(/viewBox="[\d.\-]+\s+[\d.\-]+\s+([\d.]+)\s+([\d.]+)"/i);
-  const ratio = vbMatch ? Number(vbMatch[1]) / Math.max(0.1, Number(vbMatch[2])) : 1.5;
-  const w = Math.max(14, Math.min(28, Math.round(h * (ratio > 1.8 ? ratio : Math.min(ratio, 1.57)))));
+  const w = 22;
   const sizedSvg = brand.svg.replace(
     /<svg\b([^>]*)>/i,
     (_m, attrs: string) => {

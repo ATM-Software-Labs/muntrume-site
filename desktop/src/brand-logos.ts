@@ -148,7 +148,7 @@ export function createBrandLogoBadge(carNameOrFolder: string, size: "sm" | "md" 
   const el = document.createElement("span");
   const isCircular = brand.id === "bmw";
   const radius = isCircular ? "rounded-full overflow-hidden" : (size === "sm" ? "rounded-lg" : "rounded-xl");
-  const dims = size === "sm" ? `w-6 h-6 p-1 ${radius}` : `w-8 h-8 p-1.5 ${radius}`;
+  const dims = size === "sm" ? `w-6 h-6 p-[3px] ${radius}` : `w-8 h-8 p-1 ${radius}`;
   el.className = `mmt-brand-badge inline-flex items-center justify-center shrink-0 border ${dims}`;
   el.style.background = brand.bg;
   el.style.borderColor = `${brand.color}44`;
