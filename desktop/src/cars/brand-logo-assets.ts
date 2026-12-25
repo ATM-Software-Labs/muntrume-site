@@ -66,18 +66,18 @@ export const BRAND_LOGO_ASSETS: Record<string, BrandLogoAsset> = {
     "note": "Lazo Chevrolet en currentColor."
   },
   "logo-dallara": {
-    "viewBox": "0 0 24 24",
-    "inner": "<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M4.2 3.2h8.1c4.6 0 7.5 2.7 7.5 6.8s-2.9 6.8-7.5 6.8H8.6V20.8H4.2V3.2zm4.4 3.3v7.1h3.5c2.3 0 3.7-1.3 3.7-3.55S14.4 6.5 12.1 6.5H8.6z\"/>",
+    "viewBox": "0 0 28 18",
+    "inner": "<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M8.15 1.45h6.15c4.85 0 7.95 2.75 7.95 7.05 0 4.35-3.1 7.1-7.95 7.1h-3.15L9.55 16.55H5.35L8.15 1.45zm3.35 3.2-.68 6.7h3.45c2.3 0 3.65-1.25 3.65-3.35s-1.35-3.35-3.65-3.35h-2.77z\"/>",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dallara_logo.svg",
-    "license": "Dallara D monogram for 22×14 HUD, currentColor.",
-    "note": "D Dallara de trazo grueso, legible a 14px."
+    "license": "Dallara italic D monogram for 22×14 HUD, currentColor.",
+    "note": "D Dallara inclinada, legible a 14px."
   },
   "logo-ferrari": {
     "viewBox": "0 0 24 24",
-    "inner": "<path fill=\"currentColor\" d=\"M8.6 2.6c1.2-.4 2.5.2 2.9 1.3l.3 1 1.5.1.6 1.2 1.7.6c1.5.6 2.4 2 2.3 3.6l1.8.8c.8.4 1.2 1.3.9 2.1l-.6 1.6 1.5 1.2c.5.4.6 1.1.3 1.7l-.9 1.4-1.6-.7.3 5.1h-2.3l-.4-5.3-2.1.7.5 4.6h-2.3l-.6-5.1-1.9-.5-1.8 2.4-1.9-.4 2.2-3.4-1.2-1.4-1.8.7-.9-1.7 2.2-1.4-.2-1.8-1.5-.9.7-1.6 1.8.6.6-1.7c.3-.8 1-1.4 1.9-1.6z\"/><path fill=\"currentColor\" d=\"M6.1 8.8 4.2 7.1l1.2-1.3 2.2 1.8-.7 1.2zm-1.4 3.3L2.8 11l.8-1.5 2.3 1.2-.6 1.4z\"/>",
+    "inner": "<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M4.2 2.1h15.6l-.65 8.2c-.38 4.5-3 8-7.15 10.05C7.85 18.3 5.23 14.8 4.85 10.3L4.2 2.1zm1.85 1.75.55 6.35c.32 3.55 2.25 6.4 5.4 8.05 3.15-1.65 5.08-4.5 5.4-8.05l.55-6.35H6.05z\"/><path fill=\"currentColor\" d=\"M7.85 8.15h3.35v1.2H9.15v.62h1.55c.95 0 1.5.58 1.5 1.42v.78c0 .92-.62 1.48-1.62 1.48H7.85v-1.22h2.55v-.62H8.85c-.95 0-1.5-.55-1.5-1.4v-.78c0-.9.62-1.48 1.55-1.48H7.85z\"/><path fill=\"currentColor\" d=\"M12.7 8.15H16.15v1.25h-2.05v.78h1.7v1.2h-1.7v2.27H12.7V8.15z\"/>",
     "sourceUrl": "https://simpleicons.org/?q=ferrari",
-    "license": "Ferrari Cavallino simplified for 22\u00d714 HUD, currentColor.",
-    "note": "Cavallino Rampante simplificado, silueta clara a 14px."
+    "license": "Ferrari shield with SF monogram for 22\u00d714 HUD, currentColor.",
+    "note": "Escudo Ferrari con SF, legible a 14px."
   },
   "logo-ford": {
     "viewBox": "0 6.8 24 10.4",
@@ -172,10 +172,10 @@ export const BRAND_LOGO_ASSETS: Record<string, BrandLogoAsset> = {
   },
   "logo-porsche": {
     "viewBox": "0 0 24 24",
-    "inner": "<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M12 1.6c2.6 0 5.4.5 7.6 1.4.3.1.5.4.5.8v8.1c0 4.3-2.8 8.1-7.6 10.3a1.1 1.1 0 0 1-1 0C6.7 20 3.9 16.2 3.9 11.9V3.8c0-.4.2-.7.5-.8C6.6 2.1 9.4 1.6 12 1.6zm0 1.8c-2.2 0-4.6.4-6.4 1.2v7.3c0 3.4 2.2 6.5 6.4 8.5 4.2-2 6.4-5.1 6.4-8.5V4.6C16.6 3.8 14.2 3.4 12 3.4z\"/><path fill=\"currentColor\" d=\"M8.2 7.4 9.6 5.6l1.1.4.3 1.3 1.4-.3.8 1.1 1.8.3 1.1 1.3 1.8-.1 1.2 1-.9.9.3 1.5 1 .8-.3 1.2-1.3-.2.4 3.2h-1.6l-.5-3.3-1.7.2.6 3.1h-1.6l-.7-3.3-1.6-.2-.2 3.5H8.4l.3-3.6-1.3-.9-1.3 1.3-1.1-.8 1.5-1.9-.4-1.2-1.3.3-.5-1.2 1.6-.8.4-1.3z\"/>",
+    "inner": "<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M12 1.45c2.75 0 5.55.52 7.75 1.42.32.12.52.42.52.78v8.15c0 4.35-2.85 8.15-7.75 10.4a1.05 1.05 0 0 1-.99 0C6.63 19.95 3.78 16.15 3.78 11.8V3.65c0-.36.2-.66.52-.78C6.45 1.97 9.25 1.45 12 1.45zm0 1.7c-2.25 0-4.65.42-6.5 1.15v7.5c0 3.45 2.2 6.55 6.5 8.55 4.3-2 6.5-5.1 6.5-8.55V4.3c-1.85-.73-4.25-1.15-6.5-1.15z\"/><path fill=\"currentColor\" d=\"M11.2 4.35h1.6v15.15h-1.6z\"/><path fill=\"currentColor\" d=\"M6.15 6.15h4.45v1.05H6.15zm0 2.05h4.45v1.05H6.15zm0 2.05h4.45v1.05H6.15z\"/><path fill=\"currentColor\" d=\"M13.4 12.85h4.45v1.05H13.4zm0 2.05h4.45v1.05H13.4zm0 2.05h3.55v1.05H13.4z\"/>",
     "sourceUrl": "https://simpleicons.org/?q=porsche",
-    "license": "Porsche crest simplified for 22\u00d714 HUD, currentColor.",
-    "note": "Escudo Porsche con caballo simplificado, currentColor."
+    "license": "Porsche crest as geometric quadrants for 22\u00d714 HUD, currentColor.",
+    "note": "Escudo Porsche en cuadrantes, legible a 14px."
   },
   "logo-radical": {
     "viewBox": "0 0 24 24",
@@ -186,10 +186,10 @@ export const BRAND_LOGO_ASSETS: Record<string, BrandLogoAsset> = {
   },
   "logo-ram": {
     "viewBox": "0 0 24 24",
-    "inner": "<path fill=\"currentColor\" d=\"M8.4 8.6C5.2 8.4 3.1 6.1 3.8 3.7 4.4 1.8 6.8 1.4 8.3 2.8 7.3 2.6 6.4 3.3 6.5 4.4c.1 1.3 1.4 2.2 2.8 2.3L8.4 8.6z\"/><path fill=\"currentColor\" d=\"M15.6 8.6c3.2-.2 5.3-2.5 4.6-4.9C19.6 1.8 17.2 1.4 15.7 2.8c1-.2 1.9.5 1.8 1.6-.1 1.3-1.4 2.2-2.8 2.3l.9 1.9z\"/><path fill=\"currentColor\" d=\"M12 7.1c2.6 0 4.6 1.8 4.6 4.3v2.3c0 2.8-2 4.8-4.6 4.8s-4.6-2-4.6-4.8v-2.3C7.4 8.9 9.4 7.1 12 7.1zm-1.7 5.1a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8zm3.4 0a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8zM12 15.1c1.1 0 1.9.5 1.9 1.1 0 .4-.4.7-1 .7h-1.8c-.6 0-1-.3-1-.7 0-.6.8-1.1 1.9-1.1z\"/>",
+    "inner": "<path fill=\"currentColor\" d=\"M8.2 8.7C4.55 8.25 1.95 5.55 2.8 2.8 3.45.7 6.25.2 8.05 1.85 6.7 1.55 5.7 2.45 5.85 3.8c.2 1.55 1.75 2.55 3.4 2.7L8.2 8.7z\"/><path fill=\"currentColor\" d=\"M15.8 8.7c3.65-.45 6.25-3.15 5.4-5.9C20.55.7 17.75.2 15.95 1.85c1.35-.3 2.35.6 2.2 1.95-.2 1.55-1.75 2.55-3.4 2.7L15.8 8.7z\"/><path fill=\"currentColor\" d=\"M7.7 7.7h8.6l1.35 2.35c.7 1.2.55 2.7-.35 3.75l-1.15 1.35-.55 3.55c-.15.95-.95 1.6-1.9 1.6h-3.4c-.95 0-1.75-.65-1.9-1.6l-.55-3.55-1.15-1.35c-.9-1.05-1.05-2.55-.35-3.75L7.7 7.7zm2.15 8.15.35 2.15h3.6l.35-2.15h-4.3z\"/>",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ram_Trucks_2025_wordmark.svg",
-    "license": "Ram head mark simplified for 22\u00d714 HUD, currentColor.",
-    "note": "Cabeza de carnero Ram, legible a 14px."
+    "license": "Ram head and horns silhouette for 22\u00d714 HUD, currentColor.",
+    "note": "Cabeza de carnero Ram con cuernos, sin ojos, legible a 14px."
   },
   "logo-renault": {
     "viewBox": "2.6 0 18.8 24",
@@ -290,11 +290,11 @@ export const BRAND_LOGO_ASSETS: Record<string, BrandLogoAsset> = {
     "note": "WO de World of Outlaws en currentColor."
   },
   "logo-lucasoil": {
-    "viewBox": "-0.8 -0.6 29.6 15.2",
-    "inner": "<path fill=\"currentColor\" d=\"M1.1 1.2h3.3v8.3h5V12.8H1.1V1.2z\"/>\n<path fill=\"currentColor\" d=\"M11.2 1.2h3.3v7.1c0 1 .5 1.6 1.5 1.6s1.5-.6 1.5-1.6V1.2h3.3v7.3c0 2.6-1.8 4.3-4.8 4.3s-4.8-1.7-4.8-4.3V1.2z\"/>\n<path fill=\"currentColor\" d=\"M22.2 7c0-3.3 2.2-5.8 5.4-5.8v3.1c-1.3 0-2.1 1.1-2.1 2.7s.8 2.7 2.1 2.7v3.1c-3.2 0-5.4-2.5-5.4-5.8z\"/>",
+    "viewBox": "0 0 28 14",
+    "inner": "<path fill=\"currentColor\" d=\"M1.6 1.4h3.1v8.2h4.8v2.8H1.6V1.4z\"/><path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M18.8 1.2c4.1 0 7.1 2.5 7.1 5.8s-3 5.8-7.1 5.8-7.1-2.5-7.1-5.8 3-5.8 7.1-5.8zm0 2.6c-2.2 0-3.8 1.3-3.8 3.2s1.6 3.2 3.8 3.2 3.8-1.3 3.8-3.2-1.6-3.2-3.8-3.2z\"/>",
     "sourceUrl": "https://www.lucasoil.com/",
-    "license": "Lucas Oil LUC compact mark for 22×14 HUD, currentColor.",
-    "note": "LUC de Lucas Oil, legible a 14px."
+    "license": "Lucas Oil LO monogram for 22×14 HUD, currentColor.",
+    "note": "Monograma LO de Lucas Oil, completo dentro del viewBox."
   },
   "logo-carstour": {
     "viewBox": "0.6 6.4 38.6 12.2",
