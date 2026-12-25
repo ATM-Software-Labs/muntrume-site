@@ -76,6 +76,39 @@ const altaInteraction = () => ({
   ] },
 });
 
+test("gateway: lang:es and lang:en welcome buttons assign the language role and reply ephemerally", async () => {
+  const { bot, replies } = makeGateway({ DISCORD_GUILD_ID: "1188239582865661992" });
+  await dispatch(bot, {
+    id: "100000000000000021", token: "lang-es-token", type: 3, locale: "es-ES",
+    guild_id: "1188239582865661992", channel_id: "1310642995489538168",
+    member: { user: { id: "123456789012345678" }, roles: [] },
+    data: { custom_id: "lang:es" },
+  });
+  const esPut = replies.find((r) => r.method === "PUT" && String(r.route).endsWith("/roles/1586100222948413440"));
+  const esCb = replies.find((r) => r.route === "/interactions/100000000000000021/lang-es-token/callback");
+  assert.ok(esPut, "lang:es assigns the Español role");
+  assert.ok(esCb, "lang:es answered via interaction callback");
+  assert.equal(esCb.body.data.flags, 64);
+  assert.match(JSON.stringify(esCb.body.data), /Bienvenido a Muntrume Motorsport/);
+  assert.match(JSON.stringify(esCb.body.data), /1586100230473121983/);
+
+  await dispatch(bot, {
+    id: "100000000000000022", token: "lang-en-token", type: 3, locale: "en-US",
+    guild_id: "1188239582865661992", channel_id: "1310642995489538168",
+    member: { user: { id: "123456789012345678" }, roles: ["1586100222948413440"] },
+    data: { custom_id: "lang:en" },
+  });
+  const enPut = replies.find((r) => r.method === "PUT" && String(r.route).endsWith("/roles/1586100226240938227"));
+  const enDel = replies.find((r) => r.method === "DELETE" && String(r.route).includes("/roles/1586100222948413440"));
+  const enCb = replies.find((r) => r.route === "/interactions/100000000000000022/lang-en-token/callback");
+  assert.ok(enPut, "lang:en assigns the English role");
+  assert.equal(enDel, undefined, "lang:en does not remove Español");
+  assert.ok(enCb, "lang:en answered via interaction callback");
+  assert.equal(enCb.body.data.flags, 64);
+  assert.match(JSON.stringify(enCb.body.data), /Welcome to Muntrume Motorsport/);
+  assert.match(JSON.stringify(enCb.body.data), /1586100231966171176/);
+});
+
 test("gateway: EN button on old #races result and summary translates ephemerally; never asks for /alta", async () => {
   const { bot, replies } = makeGateway();
   const resultContent = "<@1> · **P16/30** · Monza GP\nRemontada de las buenas. A guardar esta referencia de setup.";
