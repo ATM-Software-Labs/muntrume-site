@@ -11,6 +11,9 @@ const IRACING = SELF_ROLES[0].id;
 const FAN = SELF_ROLES.find((r) => r.key === "fan").id;
 const SETUPS = SELF_ROLES.find((r) => r.key === "setups").id;
 const ENDURANCE = SELF_ROLES.find((r) => r.key === "endurance").id;
+const PARTNERS = SELF_ROLES.find((r) => r.key === "partners").id;
+const ROLES_CHANNEL = "1218986888275296447";
+const WELCOME_CHANNEL = "1310642995489538168";
 const MUTED = PROTECTED_ROLE_IDS.muted;
 const ADMIN = PROTECTED_ROLE_IDS.teamAdmin;
 const FOUNDER = "3000000000000000001", LEVEL1 = "5000000001", BOTROLE = "3000000000000000002", DANGER = "3000000000000000003";
@@ -20,6 +23,7 @@ const ROLES = [
   { id: IRACING, name: "Iracing", permissions: "0" },
   { id: FAN, name: "Fans", permissions: "0" },
   { id: SETUPS, name: "Setups / Ingeniería", permissions: "0" },
+  { id: PARTNERS, name: "Partners", permissions: "0" },
   { id: ENDURANCE, name: "Endurance Team", permissions: String(1n << 44n) },
   { id: MUTED, name: "muted", permissions: "0" },
   { id: ADMIN, name: "Team Admin", permissions: String(1n << 3n) },
@@ -41,14 +45,26 @@ function makeApi(roles = ROLES) {
   };
   return { api, calls, writes: () => calls.filter((c) => c.method !== "GET" && !c.blocked) };
 }
-const btn = (key, roles = []) => ({ type: 3, guild_id: G, member: { user: { id: "111111111111111111" }, roles }, data: { custom_id: "selfrole:" + key } });
+const btn = (key, roles = [], channel_id) => ({ type: 3, guild_id: G, channel_id, member: { user: { id: "111111111111111111" }, roles }, data: { custom_id: "selfrole:" + key } });
 const cmd = (rol, accion, roles = [], name = "roles") => ({ type: 2, guild_id: G, member: { user: { id: "111111111111111111" }, roles }, data: { name, options: [rol && { name: "rol", value: rol }, accion && { name: "accion", value: accion }].filter(Boolean) } });
 
 test("one shared allowlist feeds /roles and the roles channel", () => {
-  const ids = buildRoleSelectorPayload().payload.components.flatMap((r) => r.components.map((c) => c.custom_id.slice(9)));
-  const choices = buildRolesCommand().options[0].choices.map((c) => c.value);
+  const payload = buildRoleSelectorPayload().payload;
+  const buttons = payload.components.flatMap((r) => r.components);
+  const ids = buttons.map((c) => c.custom_id.slice(9));
+  const choices = buildRolesCommand().options[0].choices;
   assert.deepEqual(ids, SELF_ROLES.map((r) => r.key));
-  assert.deepEqual(choices, SELF_ROLES.map((r) => r.key));
+  assert.deepEqual(choices.map((c) => c.value), SELF_ROLES.map((r) => r.key));
+  assert.deepEqual(SELF_ROLES.map((r) => r.label), ["iRacing", "Endurance Team", "Ingeniería", "Partners", "Fans"]);
+  assert.deepEqual(choices.map((c) => c.name), ["iRacing", "Endurance Team", "Ingeniería", "Partners", "Fans"]);
+  const partnersBtn = buttons.find((c) => c.custom_id === "selfrole:partners");
+  assert.equal(partnersBtn.label, "Partners");
+  assert.equal(partnersBtn.style, 3);
+  assert.equal(partnersBtn.emoji?.name, "🤝");
+  assert.equal(SELF_ROLES.find((r) => r.key === "partners").id, "1586088157340766289");
+  assert.match(payload.content, /Los roles de staff y nivel no se eligen aquí · Staff and level roles are not self-assigned\./);
+  assert.doesNotMatch(payload.content, /radio/i);
+  assert.doesNotMatch(payload.content, /Setups \/ Ingeniería/);
   const reg = AUTOSORT_COMMANDS.find((c) => c.name === "roles");
   assert.ok(reg && !reg.default_member_permissions, "/roles is registered for everyone");
   assert.equal(resolveRolesChannel({ ROLES_CHANNEL_ID: "1188239583478022167" }), null, "never #general");
@@ -77,12 +93,12 @@ test("free selection: add and remove via the roles-channel button and via /roles
   assert.equal(list.response.data.flags, 64);
 });
 
-test("iRacing, Endurance Team, Setups / Ingeniería and Fans are freely selectable on both paths; no retired roles left", async () => {
+test("iRacing, Endurance Team, Ingeniería, Partners and Fans are freely selectable on both paths; no retired roles left", async () => {
   clearRoleCache();
-  assert.deepEqual(SELF_ROLES.map((r) => r.key), ["iracing", "endurance", "setups", "fan"]);
+  assert.deepEqual(SELF_ROLES.map((r) => r.key), ["iracing", "endurance", "setups", "partners", "fan"]);
   assert.equal(RETIRED_SELF_ROLES.length, 0);
   const { api, writes } = makeApi();
-  for (const [key, id] of [["endurance", ENDURANCE], ["fan", FAN], ["setups", SETUPS]]) {
+  for (const [key, id] of [["endurance", ENDURANCE], ["fan", FAN], ["setups", SETUPS], ["partners", PARTNERS]]) {
     let r = await handleSelfRoleInteraction(btn(key), { env: ENV, api });
     assert.match(r.response.data.content, /activado/, key + " button add");
     r = await handleSelfRoleInteraction(btn(key, [id]), { env: ENV, api });
@@ -92,11 +108,28 @@ test("iRacing, Endurance Team, Setups / Ingeniería and Fans are freely selectab
     r = await handleSelfRoleInteraction(cmd(key, "quitar", [id]), { env: ENV, api });
     assert.match(r.response.data.content, /retirado/, key + " /roles remove");
   }
-  assert.equal(writes().length, 12);
+  assert.equal(writes().length, 16);
   assert.ok(!SELF_ROLES.some((s) => s.id === PROTECTED_ROLE_IDS.teamAdmin || s.id === MUTED));
   assert.equal(evaluateSelfRole(ENDURANCE, { env: ENV, roleMeta: { id: ENDURANCE, name: "Endurance Team", permissions: String(1n << 3n) } }).reason, "dangerous_permissions", "Endurance blocked again if it ever regains admin perms");
-  assert.equal(evaluateSelfRole(SETUPS, { env: ENV, roleMeta: { id: SETUPS, name: "Setups / Ingeniería", permissions: "0" } }).ok, true, "name guard does not block Setups / Ingeniería");
+  assert.equal(evaluateSelfRole(SETUPS, { env: ENV, roleMeta: { id: SETUPS, name: "Setups / Ingeniería", permissions: "0" } }).ok, true, "name guard does not block Ingeniería");
   assert.equal(evaluateSelfRole(SETUPS, { env: { ...ENV, UNLOCK_ROLE_IDS: "2:" + SETUPS }, roleMeta: { id: SETUPS, name: "Setups / Ingeniería", permissions: "0" } }).ok, false, "if ever configured as a level role it is blocked");
+  assert.equal(evaluateSelfRole(PARTNERS, { env: ENV, roleMeta: { id: PARTNERS, name: "Partners", permissions: "0" } }).ok, true, "Partners is self-assignable");
+});
+
+test("Partners can be toggled from the roles channel, the welcome guide, and /roles", async () => {
+  clearRoleCache();
+  const { api, writes } = makeApi();
+  let r = await handleSelfRoleInteraction(btn("partners", [], ROLES_CHANNEL), { env: ENV, api });
+  assert.match(r.response.data.content, /Partners\*\* activado/);
+  r = await handleSelfRoleInteraction(btn("partners", [PARTNERS], WELCOME_CHANNEL), { env: ENV, api });
+  assert.match(r.response.data.content, /Partners\*\* retirado/);
+  r = await handleSelfRoleInteraction(cmd("partners", "poner"), { env: ENV, api });
+  assert.match(r.response.data.content, /Partners\*\* activado/);
+  r = await handleSelfRoleInteraction(cmd("partners", "quitar", [PARTNERS]), { env: ENV, api });
+  assert.match(r.response.data.content, /Partners\*\* retirado/);
+  const w = writes();
+  assert.deepEqual(w.map((c) => c.method), ["PUT", "DELETE", "PUT", "DELETE"]);
+  assert.ok(w.every((c) => c.reason === SELF_ROLE_REASON && c.route.endsWith("/members/111111111111111111/roles/" + PARTNERS)));
 });
 
 test("admin, founders, level, bot and dangerous-permission roles are blocked on both paths", async () => {
