@@ -161,8 +161,8 @@ export async function mountHotlapStudio(params: {
   const originBadge = badgeMap[resolvedSource];
   const hasMedia = Boolean(clip || ref);
   const coachLine = params.coachSummary
-    ? `<span class="text-emerald-300">${escapeHtml(params.coachSummary)}</span>`
-    : `<span class="text-r-muted">Sin .ibt cargado · carga una vuelta para ver pérdidas por curva.</span>`;
+    ? `<span class="text-emerald-300">${escapeHtml(params.coachSummary)}</span> <span class="ml-1.5 inline-flex items-center rounded border border-emerald-500/40 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">IBT 0..1 listo</span>`
+    : `<span class="text-r-muted">Sin .ibt cargado · Exportador JSON/NDJSON 0..1 listo (fallback: Ver en iRacing Replay).</span>`;
   const sessionLabel = [car, track].filter(Boolean).join(" · ") || "Sin sesión ni vuelta cargada";
   const embedded = inTauri();
 
