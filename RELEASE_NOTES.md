@@ -20,8 +20,10 @@
 - **Optional Auto-Expiring Christmas Mode (`desktop/src/xmas-mode.ts`)**
   - Active Dec 1 – Jan 10 inclusive (auto-off starting Jan 11), with URL/storage override (`?xmas=1|0`).
   - Lazy-loaded, lobby/web only (never active over `html.overlay-mode`), respects `prefers-reduced-motion: reduce`, pauses on blur/hidden, single kill-switch (`disableXmasMode()`).
-- **Repo Hygiene (`.gitattributes`)**
+- **Repo Hygiene (`.gitattributes` & Dependabot isolation)**
   - Enforced LF line endings for source files to eliminate CRLF warnings.
+  - Isolated `desktop/src/irsdk/reference-guard.*` outside production commits.
+  - Dependabot triage plan (20 alerts: 2 critical, 5 high, 13 moderate) scheduled in a dedicated `chore/security-deps` branch separate from feature commits.
 
 ## Verification
 - `node --test desktop/src/cars/brand-logo-assets.test.mjs src/lib/skins/kits-normalizer.test.mjs desktop/src/xmas-mode.test.mjs` → **6/6 pass**

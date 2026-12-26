@@ -16,6 +16,9 @@ Disallow: /app/vincular
 Disallow: /app/vincular/
 Disallow: /assets/skins/
 Disallow: /assets/brand/logos/
+Disallow: /*?xmas=
+Disallow: /*?navidad=
+Disallow: /*?tone=
 
 # Explicit welcome for Brave Search, Bing, DuckDuckGo, Apple & AI crawlers
 User-agent: Bravebot

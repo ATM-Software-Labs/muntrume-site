@@ -1,6 +1,7 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import { ROUTES } from "../../lib/site-links";
+import SkinsZeroFriction from "../../components/SkinsZeroFriction.astro";
 import "../../styles/skins-studio.css";
 
 const title = "Skins Studio · Editor 2D/3D PBR para iRacing (skins.muntru.me)";
@@ -168,6 +169,11 @@ const skinsSeoSchema = {
               </div>
             </div>
           </div>
+        </div>
+
+        <!-- Modo Rápido Zero-Friction + Copiloto IA (sin login requerido) -->
+        <div class="mt-6">
+          <SkinsZeroFriction />
         </div>
 
         <!-- 3-Step Studio Workflow Bento Grid -->

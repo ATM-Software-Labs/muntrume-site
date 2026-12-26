@@ -1,0 +1,603 @@
+---
+import { DEFAULT_PRESETS, exportPathsForCar, MAX_LOGO_UPLOAD_BYTES } from "../lib/skins/template-manifest.mjs";
+import { BRAND_LOGO_ASSETS } from "../../desktop/src/cars/brand-logo-assets";
+
+const CARS = [
+  { id: "fordmustanggt3", label: "Ford Mustang GT3", logoId: "logo-ford" },
+  { id: "porsche992rgt3", label: "Porsche 911 GT3 R", logoId: "logo-porsche" },
+  { id: "mclaren720sgt3", label: "McLaren 720S GT3", logoId: "logo-mclaren" },
+  { id: "ferrari296gt3", label: "Ferrari 296 GT3", logoId: "logo-ferrari" },
+  { id: "bmwm4gt3", label: "BMW M4 GT3", logoId: "logo-bmw" },
+  { id: "mercedesamggt3", label: "Mercedes-AMG GT3", logoId: "logo-mercedes" },
+];
+
+const CHIPS = [
+  "Ponlo rojo y negro con dorsal #16",
+  "Cambia el sponsor del capó por el logo blanco",
+  "Hazlo estilo endurance nocturno",
+];
+
+const BUILTIN_LOGOS = ["logo-ford", "logo-porsche", "logo-mclaren", "logo-ferrari", "logo-bmw", "logo-aston"]
+  .filter((id) => Boolean(BRAND_LOGO_ASSETS[id]))
+  .map((id) => ({
+    id,
+    label: id.replace(/^logo-/, "").toUpperCase(),
+    viewBox: BRAND_LOGO_ASSETS[id].viewBox,
+    inner: BRAND_LOGO_ASSETS[id].inner,
+  }));
+
+const initialExport = exportPathsForCar(CARS[0].id, false);
+---
+
+<section
+  id="szfRoot"
+  class="w-full rounded-2xl border border-[var(--r-line)] bg-[var(--r-bg)] text-[var(--r-text)] p-3 font-mono text-xs space-y-3"
+  aria-label="Skins Studio Zero-Friction"
+  data-max-upload={MAX_LOGO_UPLOAD_BYTES}
+>
+  <!-- Barra superior guiada en 4 pasos (Tab/Enter) -->
+  <header class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--r-line)] bg-[var(--r-surface)] px-3 py-2">
+    <nav class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Pasos guiados del editor">
+      <button type="button" role="tab" aria-selected="true" data-szf-step="1" class="px-2.5 py-1 rounded-lg bg-[var(--r-accent)] text-[#04140d] font-bold cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--r-accent)]">1. Coche</button>
+      <button type="button" role="tab" aria-selected="false" data-szf-step="2" class="px-2.5 py-1 rounded-lg border border-[var(--r-line)] text-[var(--r-muted)] font-bold cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--r-accent)]">2. Diseño</button>
+      <button type="button" role="tab" aria-selected="false" data-szf-step="3" class="px-2.5 py-1 rounded-lg border border-[var(--r-line)] text-[var(--r-muted)] font-bold cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--r-accent)]">3. Colores y dorsal</button>
+      <button type="button" role="tab" aria-selected="false" data-szf-step="4" class="px-2.5 py-1 rounded-lg border border-[var(--r-line)] text-[var(--r-muted)] font-bold cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--r-accent)]">4. Logos y exportar</button>
+    </nav>
+    <div class="flex flex-wrap items-center gap-2">
+      <label class="inline-flex items-center gap-1.5 text-[11px] text-[var(--r-muted)] cursor-pointer select-none">
+        <input type="checkbox" id="szfAdvToggle" />
+        <span>Avanzado</span>
+      </label>
+      <button type="button" id="szfToggleAiBtn" aria-expanded="true" aria-controls="szfAiDrawer" class="px-2.5 py-1 rounded-lg border border-[var(--r-line)] text-[11px] font-bold cursor-pointer hover:border-[var(--r-accent)]">Copiloto IA</button>
+      <button type="button" id="szfExportBtn" class="px-3 py-1 rounded-lg bg-[var(--r-accent)] text-[#04140d] font-bold cursor-pointer hover:opacity-90">Exportar ZIP</button>
+    </div>
+  </header>
+
+  <!-- Layout dividido: Visor >= 70% + Inspector lateral + Drawer Copiloto IA -->
+  <div id="szfLayoutGrid" class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_270px_270px] gap-3 items-stretch">
+    <!-- Visor principal >= 70% -->
+    <div class="relative rounded-xl border border-[var(--r-line)] bg-[#090b0f] min-h-[440px] flex flex-col items-center justify-center p-4 overflow-hidden">
+      <div class="absolute top-2.5 right-2.5 flex items-center gap-1 z-10" aria-label="Controles de visor">
+        <button type="button" id="szfZoomOut" class="px-2 py-0.5 rounded border border-white/15 bg-black/60 text-slate-200 hover:border-[var(--r-accent)] cursor-pointer" aria-label="Alejar">−</button>
+        <button type="button" id="szfZoomReset" class="px-2 py-0.5 rounded border border-white/15 bg-black/60 text-slate-200 hover:border-[var(--r-accent)] cursor-pointer text-[10px]">100%</button>
+        <button type="button" id="szfZoomIn" class="px-2 py-0.5 rounded border border-white/15 bg-black/60 text-slate-200 hover:border-[var(--r-accent)] cursor-pointer" aria-label="Acercar">+</button>
+        <button type="button" id="szfOrbitBtn" class="px-2 py-0.5 rounded border border-white/15 bg-black/60 text-slate-200 hover:border-[var(--r-accent)] cursor-pointer text-[10px]">Rotar 15°</button>
+      </div>
+
+      <div
+        id="szfPreviewCard"
+        class="relative w-full max-w-xl aspect-[16/9] rounded-xl border-2 flex flex-col items-center justify-center gap-2 transition-transform duration-150 overflow-hidden"
+        style="background:#111827;color:#f8fafc;border-color:#ef4444"
+      >
+        <div id="szfStripeOverlay" class="pointer-events-none absolute inset-0 opacity-30" style="background:linear-gradient(125deg,transparent 35%,#ef4444 35%,#ef4444 47%,transparent 47%)"></div>
+        <div id="szfHoodLogoSlot" class="relative z-10 w-10 h-10 flex items-center justify-center" aria-label="Logo capó"></div>
+        <span id="szfPreviewCar" class="relative z-10 text-[11px] uppercase tracking-widest opacity-85">Ford Mustang GT3</span>
+        <strong id="szfPreviewNum" class="relative z-10 text-5xl font-extrabold tabular-nums">#16</strong>
+        <span id="szfPreviewPreset" class="relative z-10 px-2 py-0.5 rounded bg-black/45 text-[10px] uppercase tracking-wider">endurance</span>
+      </div>
+
+      <p id="szfContrastBadge" class="mt-2 text-[10px] text-emerald-300" aria-live="polite">Contraste WCAG OK</p>
+      <p id="szfSafeZoneWarn" hidden class="mt-1.5 rounded border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 text-[10px] text-amber-300" role="status">
+        Aviso: el slot seleccionado invade la zona oficial de dorsal de iRacing (safeZone = false).
+      </p>
+      <p id="szfExportPaths" class="mt-2 text-[10px] text-slate-400 text-center break-all">
+        {initialExport.files.join(" · ")}
+      </p>
+    </div>
+
+    <!-- Inspector lateral -->
+    <aside class="rounded-xl border border-[var(--r-line)] bg-[var(--r-surface)] p-3 space-y-3">
+      <div class="space-y-1" data-szf-section="1">
+        <label for="szfCarSelect" class="text-[10px] uppercase text-[var(--r-muted)] font-bold">1. Coche / Plantilla</label>
+        <select id="szfCarSelect" class="w-full rounded-lg border border-[var(--r-line)] bg-[var(--r-bg-2)] px-2 py-1.5 text-xs">
+          {CARS.map((c) => <option value={c.id}>{c.label}</option>)}
+        </select>
+      </div>
+
+      <div class="space-y-1" data-szf-section="2">
+        <span class="text-[10px] uppercase text-[var(--r-muted)] font-bold block">2. Diseño base</span>
+        <div class="flex flex-wrap gap-1">
+          {DEFAULT_PRESETS.map((p) => (
+            <button type="button" data-szf-preset={p} class="px-2 py-1 rounded border border-[var(--r-line)] text-[10px] uppercase cursor-pointer hover:border-[var(--r-accent)]">{p}</button>
+          ))}
+        </div>
+      </div>
+
+      <div class="space-y-2" data-szf-section="3">
+        <span class="text-[10px] uppercase text-[var(--r-muted)] font-bold block">3. Colores y dorsal</span>
+        <div class="grid grid-cols-3 gap-2">
+          <label class="flex flex-col gap-1 text-[10px] text-[var(--r-muted)]">Base <input id="szfBase" type="color" value="#111827" class="w-full h-7 rounded cursor-pointer" /></label>
+          <label class="flex flex-col gap-1 text-[10px] text-[var(--r-muted)]">Acento <input id="szfAccent" type="color" value="#ef4444" class="w-full h-7 rounded cursor-pointer" /></label>
+          <label class="flex flex-col gap-1 text-[10px] text-[var(--r-muted)]">Dorsal <input id="szfDetail" type="color" value="#f8fafc" class="w-full h-7 rounded cursor-pointer" /></label>
+        </div>
+        <div class="flex gap-1.5">
+          <button type="button" id="szfContrastBtn" class="flex-1 rounded-lg border border-[var(--r-line)] py-1 text-[10px] font-bold cursor-pointer hover:border-[var(--r-accent)]">Armonizar contraste</button>
+          <button type="button" id="szfInvertBtn" class="rounded-lg border border-[var(--r-line)] px-2.5 py-1 text-[10px] font-bold cursor-pointer hover:border-[var(--r-accent)]">Invertir</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-1">
+          {[16, 1, 22, 7].map((n) => (
+            <button type="button" data-szf-num={n} class="px-2 py-1 rounded border border-[var(--r-line)] text-[10px] font-bold cursor-pointer hover:border-[var(--r-accent)] tabular-nums">#{n}</button>
+          ))}
+          <input id="szfNumInput" type="number" min="1" max="999" value="16" aria-label="Dorsal libre" class="w-14 rounded border border-[var(--r-line)] bg-[var(--r-bg-2)] px-1.5 py-1 text-[10px] tabular-nums" />
+        </div>
+      </div>
+
+      <div class="space-y-1.5 border-t border-[var(--r-line)] pt-2" data-szf-section="4">
+        <span class="text-[10px] uppercase text-[var(--r-muted)] font-bold block">4. Logos (capó / dorsal)</span>
+        <div class="flex flex-wrap gap-1">
+          {BUILTIN_LOGOS.map((l) => (
+            <button
+              type="button"
+              data-szf-logo={l.id}
+              class="inline-flex items-center gap-1 px-1.5 py-1 rounded border border-[var(--r-line)] text-[10px] cursor-pointer hover:border-[var(--r-accent)]"
+              title={`Usar emblema ${l.label}`}
+            >
+              <svg viewBox={l.viewBox} width="14" height="14" class="shrink-0" style="color:currentColor" aria-hidden="true"><Fragment set:html={l.inner} /></svg>
+              <span>{l.label}</span>
+            </button>
+          ))}
+        </div>
+        <div class="flex items-center gap-1.5">
+          <select id="szfLogoTone" aria-label="Variante de logo" class="flex-1 rounded border border-[var(--r-line)] bg-[var(--r-bg-2)] px-1.5 py-1 text-[10px]">
+            <option value="mono-light">mono-light</option>
+            <option value="mono-dark">mono-dark</option>
+            <option value="accent">accent</option>
+          </select>
+          <select id="szfSlotSelect" aria-label="Zona de slot" class="flex-1 rounded border border-[var(--r-line)] bg-[var(--r-bg-2)] px-1.5 py-1 text-[10px]">
+            <option value="hood_main">Capó (safe)</option>
+            <option value="door_num">Puerta (dorsal)</option>
+          </select>
+        </div>
+        <label class="block text-[10px] text-[var(--r-muted)]">
+          <span>Subir logo local (&le; 5 MB, PNG/WebP/SVG)</span>
+          <input id="szfLogoUpload" type="file" accept=".png,.webp,.svg,image/png,image/webp,image/svg+xml" class="mt-1 block w-full text-[10px]" />
+        </label>
+        <p id="szfUploadStatus" class="text-[10px] text-[var(--r-muted)]" aria-live="polite"></p>
+      </div>
+
+      <!-- Panel Modo Avanzado (oculto por defecto) -->
+      <div id="szfAdvPanel" hidden class="border-t border-[var(--r-line)] pt-2 space-y-1.5 text-[10px] text-[var(--r-muted)]">
+        <p class="font-bold text-[var(--r-text)]">Modo Pro (Capas / UV / Spec / Shaders)</p>
+        <label class="inline-flex items-center gap-1.5 cursor-pointer">
+          <input type="checkbox" id="szfSpecToggle" />
+          <span>Incluir car_spec_&lt;carId&gt;.tga</span>
+        </label>
+        <label class="inline-flex items-center gap-1.5 cursor-pointer">
+          <input type="checkbox" id="szfStripeLayerToggle" checked />
+          <span>Capa de franjas UV activa</span>
+        </label>
+      </div>
+    </aside>
+
+    <!-- Drawer Copiloto IA (abierto por defecto, colapsable, Esc para cerrar) -->
+    <aside id="szfAiDrawer" class="rounded-xl border border-[var(--r-line)] bg-[var(--r-surface)] p-3 flex flex-col gap-2.5" aria-label="Copiloto IA de Skins">
+      <div class="flex items-center justify-between gap-2">
+        <strong class="text-[11px] uppercase tracking-wider text-[var(--r-accent)]">Copiloto IA</strong>
+        <div class="flex items-center gap-1">
+          <button type="button" id="szfAiUndo" class="px-2 py-0.5 rounded border border-[var(--r-line)] text-[10px] font-bold cursor-pointer hover:border-[var(--r-accent)]">Deshacer IA</button>
+          <button type="button" id="szfAiClose" class="px-1.5 py-0.5 rounded border border-[var(--r-line)] text-[10px] cursor-pointer hover:border-[var(--r-accent)]" aria-label="Colapsar Copiloto IA">✕</button>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        {CHIPS.map((c) => (
+          <button type="button" data-szf-chip={c} class="text-left rounded-lg border border-[var(--r-line)] bg-[var(--r-bg-2)] px-2 py-1.5 text-[10px] hover:border-[var(--r-accent)] cursor-pointer">{c}</button>
+        ))}
+      </div>
+
+      <div id="szfAiPreviewBox" hidden class="rounded-lg border border-[var(--r-accent)]/40 bg-[var(--r-bg-2)] p-2 space-y-1.5 text-[10px]">
+        <p id="szfAiPreviewText" class="text-[var(--r-text)]"></p>
+        <div class="flex gap-1.5">
+          <button type="button" id="szfAiApply" class="flex-1 rounded bg-[var(--r-accent)] text-[#04140d] py-1 font-bold cursor-pointer">Aplicar</button>
+          <button type="button" id="szfAiCancel" class="rounded border border-[var(--r-line)] px-2 py-1 cursor-pointer">Cancelar</button>
+        </div>
+      </div>
+
+      <p id="szfAiStatus" class="text-[10px] text-[var(--r-muted)] mt-auto" aria-live="polite">
+        Listo · elige un chip para previsualizar o edita manualmente.
+      </p>
+    </aside>
+  </div>
+</section>
+
+<script>
+  import JSZip from "jszip";
+  import { validateManifest, exportPathsForCar, MAX_LOGO_UPLOAD_BYTES } from "../lib/skins/template-manifest.mjs";
+  import { createAiEditorState, validateAiCommand } from "../lib/skins/ai-copilot.mjs";
+  import { BRAND_LOGO_ASSETS } from "../../desktop/src/cars/brand-logo-assets";
+
+  const root = document.getElementById("szfRoot");
+  if (root) {
+    const editor = createAiEditorState({
+      palette: { base: "#111827", accent: "#ef4444", detail: "#f8fafc" },
+      preset: "endurance",
+      number: 16,
+      slots: { hood_main: { logoHash: "logo-ford", tone: "mono-light" } },
+      layers: { stripes: true },
+    });
+
+    const card = document.getElementById("szfPreviewCard") as HTMLElement | null;
+    const stripeOverlay = document.getElementById("szfStripeOverlay") as HTMLElement | null;
+    const hoodLogoSlot = document.getElementById("szfHoodLogoSlot") as HTMLElement | null;
+    const elCar = document.getElementById("szfPreviewCar");
+    const elNum = document.getElementById("szfPreviewNum");
+    const elPreset = document.getElementById("szfPreviewPreset");
+    const elPaths = document.getElementById("szfExportPaths");
+    const elSafeWarn = document.getElementById("szfSafeZoneWarn");
+    const elContrastBadge = document.getElementById("szfContrastBadge");
+    const elBase = document.getElementById("szfBase") as HTMLInputElement | null;
+    const elAccent = document.getElementById("szfAccent") as HTMLInputElement | null;
+    const elDetail = document.getElementById("szfDetail") as HTMLInputElement | null;
+    const elNumInput = document.getElementById("szfNumInput") as HTMLInputElement | null;
+    const elCarSel = document.getElementById("szfCarSelect") as HTMLSelectElement | null;
+    const elLogoTone = document.getElementById("szfLogoTone") as HTMLSelectElement | null;
+    const elSlotSel = document.getElementById("szfSlotSelect") as HTMLSelectElement | null;
+    const elLogoUpload = document.getElementById("szfLogoUpload") as HTMLInputElement | null;
+    const elUploadStatus = document.getElementById("szfUploadStatus");
+    const elAdv = document.getElementById("szfAdvToggle") as HTMLInputElement | null;
+    const elAdvPanel = document.getElementById("szfAdvPanel");
+    const elSpec = document.getElementById("szfSpecToggle") as HTMLInputElement | null;
+    const elStripeToggle = document.getElementById("szfStripeLayerToggle") as HTMLInputElement | null;
+    const elAiDrawer = document.getElementById("szfAiDrawer");
+    const elToggleAiBtn = document.getElementById("szfToggleAiBtn");
+    const elLayoutGrid = document.getElementById("szfLayoutGrid");
+    const elAiPreviewBox = document.getElementById("szfAiPreviewBox");
+    const elAiPreviewText = document.getElementById("szfAiPreviewText");
+    const elStatus = document.getElementById("szfAiStatus");
+
+    const localLogos = new Map<string, { name: string; dataUrl?: string; svgInner?: string; viewBox?: string }>();
+    let pendingCommands: Array<Record<string, unknown>> = [];
+    let zoom = 1;
+    let rot = 0;
+
+    function hexToRgb(hex: string): [number, number, number] {
+      const clean = hex.replace("#", "");
+      const n = parseInt(clean.length === 3 ? clean.split("").map((c) => c + c).join("") : clean, 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+
+    function luminance(hex: string): number {
+      const [r, g, b] = hexToRgb(hex).map((v) => {
+        const s = v / 255;
+        return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    }
+
+    function contrastRatio(a: string, b: string): number {
+      const l1 = luminance(a);
+      const l2 = luminance(b);
+      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    }
+
+    function buildCurrentManifest() {
+      const carId = elCarSel?.value || "fordmustanggt3";
+      const slotId = elSlotSel?.value || "hood_main";
+      const isDoor = slotId === "door_num";
+      return {
+        carId,
+        templateVersion: "1.0.0",
+        slots: [
+          {
+            id: slotId,
+            zone: isDoor ? "doors" : "hood",
+            x: isDoor ? 0.4 : 0.35,
+            y: isDoor ? 0.42 : 0.2,
+            width: 0.25,
+            height: 0.18,
+            rotation: 0,
+            safeZone: !isDoor,
+            blendMode: "normal",
+          },
+        ],
+      };
+    }
+
+    function render() {
+      const st = editor.getState();
+      if (elBase) elBase.value = st.palette.base;
+      if (elAccent) elAccent.value = st.palette.accent;
+      if (elDetail) elDetail.value = st.palette.detail;
+      if (elNumInput) elNumInput.value = String(st.number);
+
+      if (card) {
+        card.style.background = st.palette.base;
+        card.style.color = st.palette.detail;
+        card.style.borderColor = st.palette.accent;
+        card.style.transform = `scale(${zoom.toFixed(2)}) rotate(${rot}deg)`;
+      }
+      if (stripeOverlay) {
+        stripeOverlay.style.display = st.layers.stripes === false ? "none" : "";
+        stripeOverlay.style.background = `linear-gradient(125deg,transparent 35%,${st.palette.accent} 35%,${st.palette.accent} 47%,transparent 47%)`;
+      }
+      if (elNum) elNum.textContent = `#${st.number}`;
+      if (elPreset) elPreset.textContent = st.preset;
+      if (elCar && elCarSel) elCar.textContent = elCarSel.options[elCarSel.selectedIndex]?.text || elCarSel.value;
+
+      const ratio = contrastRatio(st.palette.base, st.palette.detail);
+      if (elContrastBadge) {
+        elContrastBadge.textContent = `Contraste WCAG ${ratio.toFixed(1)}:1 ${ratio >= 4.5 ? "✓" : "(pulsa Armonizar)"}`;
+        elContrastBadge.className = ratio >= 4.5 ? "mt-2 text-[10px] text-emerald-300" : "mt-2 text-[10px] text-amber-300";
+      }
+
+      const activeSlotId = elSlotSel?.value || "hood_main";
+      const assigned = st.slots[activeSlotId] || st.slots.hood_main;
+      if (hoodLogoSlot && assigned) {
+        const tone = assigned.tone || elLogoTone?.value || "mono-light";
+        const color = tone === "mono-dark" ? "#0f172a" : tone === "accent" ? st.palette.accent : "#f8fafc";
+        const builtin = BRAND_LOGO_ASSETS[assigned.logoHash];
+        const custom = localLogos.get(assigned.logoHash);
+        if (builtin) {
+          hoodLogoSlot.innerHTML = `<svg viewBox="${builtin.viewBox}" width="40" height="40" style="color:${color};width:100%;height:100%;object-fit:contain" aria-hidden="true">${builtin.inner}</svg>`;
+        } else if (custom?.svgInner) {
+          hoodLogoSlot.innerHTML = `<svg viewBox="${custom.viewBox || "0 0 24 24"}" width="40" height="40" style="color:${color};width:100%;height:100%;object-fit:contain" aria-hidden="true">${custom.svgInner}</svg>`;
+        } else if (custom?.dataUrl) {
+          hoodLogoSlot.innerHTML = `<img src="${custom.dataUrl}" alt="${custom.name}" width="40" height="40" class="w-full h-full object-contain" />`;
+        }
+      }
+
+      const manifestCheck = validateManifest(buildCurrentManifest());
+      elSafeWarn?.toggleAttribute("hidden", manifestCheck.warnings.length === 0);
+
+      const exportInfo = exportPathsForCar(elCarSel?.value || "fordmustanggt3", Boolean(elSpec?.checked));
+      if (elPaths) elPaths.textContent = exportInfo.files.join(" · ");
+    }
+
+    function setDrawerOpen(open: boolean) {
+      elAiDrawer?.toggleAttribute("hidden", !open);
+      elToggleAiBtn?.setAttribute("aria-expanded", open ? "true" : "false");
+      if (elLayoutGrid) {
+        elLayoutGrid.className = open
+          ? "grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_270px_270px] gap-3 items-stretch"
+          : "grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_270px] gap-3 items-stretch";
+      }
+    }
+
+    // 4-step navigation (Tab/Enter)
+    document.querySelectorAll<HTMLButtonElement>("[data-szf-step]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const step = btn.getAttribute("data-szf-step");
+        document.querySelectorAll<HTMLButtonElement>("[data-szf-step]").forEach((b) => {
+          const active = b.getAttribute("data-szf-step") === step;
+          b.setAttribute("aria-selected", active ? "true" : "false");
+          b.className = active
+            ? "px-2.5 py-1 rounded-lg bg-[var(--r-accent)] text-[#04140d] font-bold cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--r-accent)]"
+            : "px-2.5 py-1 rounded-lg border border-[var(--r-line)] text-[var(--r-muted)] font-bold cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--r-accent)]";
+        });
+        const section = root.querySelector<HTMLElement>(`[data-szf-section="${step}"]`);
+        section?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        section?.querySelector<HTMLElement>("select,input,button")?.focus();
+      });
+    });
+
+    // Viewer controls
+    document.getElementById("szfZoomIn")?.addEventListener("click", () => { zoom = Math.min(1.35, zoom + 0.1); render(); });
+    document.getElementById("szfZoomOut")?.addEventListener("click", () => { zoom = Math.max(0.75, zoom - 0.1); render(); });
+    document.getElementById("szfZoomReset")?.addEventListener("click", () => { zoom = 1; rot = 0; render(); });
+    document.getElementById("szfOrbitBtn")?.addEventListener("click", () => { rot = (rot + 15) % 360; render(); });
+
+    // Palette, presets, number & layers
+    elBase?.addEventListener("input", () => { editor.dispatch({ type: "setPalette", base: elBase.value }); render(); });
+    elAccent?.addEventListener("input", () => { editor.dispatch({ type: "setPalette", accent: elAccent.value }); render(); });
+    elDetail?.addEventListener("input", () => { editor.dispatch({ type: "setPalette", detail: elDetail.value }); render(); });
+    elNumInput?.addEventListener("input", () => {
+      const n = Number(elNumInput.value);
+      if (Number.isInteger(n) && n >= 1 && n <= 999) {
+        editor.dispatch({ type: "setNumber", number: n });
+        render();
+      }
+    });
+    elCarSel?.addEventListener("change", render);
+    elSlotSel?.addEventListener("change", render);
+    elSpec?.addEventListener("change", render);
+    elStripeToggle?.addEventListener("change", () => {
+      editor.dispatch({ type: "toggleLayer", layerId: "stripes", visible: Boolean(elStripeToggle.checked) });
+      render();
+    });
+    elAdv?.addEventListener("change", () => elAdvPanel?.toggleAttribute("hidden", !elAdv.checked));
+
+    document.querySelectorAll<HTMLButtonElement>("[data-szf-preset]").forEach((b) =>
+      b.addEventListener("click", () => {
+        editor.dispatch({ type: "applyPreset", presetId: b.getAttribute("data-szf-preset") || "endurance" });
+        render();
+      })
+    );
+    document.querySelectorAll<HTMLButtonElement>("[data-szf-num]").forEach((b) =>
+      b.addEventListener("click", () => {
+        editor.dispatch({ type: "setNumber", number: Number(b.getAttribute("data-szf-num")) });
+        render();
+      })
+    );
+    document.querySelectorAll<HTMLButtonElement>("[data-szf-logo]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const logoHash = b.getAttribute("data-szf-logo") || "logo-ford";
+        editor.dispatch({
+          type: "assignLogoSlot",
+          slotId: elSlotSel?.value || "hood_main",
+          logoHash,
+          tone: elLogoTone?.value || "mono-light",
+        });
+        render();
+      })
+    );
+    elLogoTone?.addEventListener("change", () => {
+      const st = editor.getState();
+      const slotId = elSlotSel?.value || "hood_main";
+      const prev = st.slots[slotId] || st.slots.hood_main || { logoHash: "logo-ford" };
+      editor.dispatch({ type: "assignLogoSlot", slotId, logoHash: prev.logoHash, tone: elLogoTone.value });
+      render();
+    });
+
+    document.getElementById("szfInvertBtn")?.addEventListener("click", () => {
+      const st = editor.getState();
+      editor.dispatch({ type: "setPalette", base: st.palette.detail, detail: st.palette.base });
+      render();
+    });
+    document.getElementById("szfContrastBtn")?.addEventListener("click", () => {
+      const st = editor.getState();
+      const whiteR = contrastRatio(st.palette.base, "#f8fafc");
+      const darkR = contrastRatio(st.palette.base, "#0f172a");
+      editor.dispatch({ type: "setPalette", detail: whiteR >= darkR ? "#f8fafc" : "#0f172a" });
+      render();
+    });
+
+    // Local logo ingestion (<= 5 MB, SHA-256 deduplication, SVG sanitization)
+    elLogoUpload?.addEventListener("change", async () => {
+      const file = elLogoUpload.files?.[0];
+      if (!file) return;
+      if (file.size > MAX_LOGO_UPLOAD_BYTES) {
+        if (elUploadStatus) elUploadStatus.textContent = "Error: supera el límite de 5 MB.";
+        return;
+      }
+      const allowed = new Set(["image/png", "image/webp", "image/svg+xml"]);
+      if (!allowed.has(file.type)) {
+        if (elUploadStatus) elUploadStatus.textContent = "Formato no soportado (usa PNG, WebP o SVG).";
+        return;
+      }
+      const buf = await file.arrayBuffer();
+      const digest = await crypto.subtle.digest("SHA-256", buf);
+      const hash = Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 16);
+      if (localLogos.has(hash)) {
+        if (elUploadStatus) elUploadStatus.textContent = `Logo deduplicado (SHA-256 ${hash}).`;
+      } else if (file.type === "image/svg+xml") {
+        const raw = new TextDecoder().decode(buf);
+        const sanitized = raw
+          .replace(/<script[\s\S]*?<\/script>/gi, "")
+          .replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi, "")
+          .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+          .replace(/\s(xlink:)?href\s*=\s*["']\s*(https?:|javascript:)[^"']*["']/gi, "");
+        const vbMatch = sanitized.match(/viewBox="([^"]+)"/i);
+        const inner = sanitized.replace(/^[\s\S]*?<svg[^>]*>/i, "").replace(/<\/svg>[\s\S]*$/i, "");
+        localLogos.set(hash, { name: file.name, svgInner: inner, viewBox: vbMatch?.[1] || "0 0 24 24" });
+        if (elUploadStatus) elUploadStatus.textContent = `SVG sanitizado · SHA-256 ${hash}`;
+      } else {
+        const dataUrl = await new Promise<string>((resolve) => {
+          const r = new FileReader();
+          r.onload = () => resolve(String(r.result || ""));
+          r.readAsDataURL(file);
+        });
+        localLogos.set(hash, { name: file.name, dataUrl });
+        if (elUploadStatus) elUploadStatus.textContent = `Logo cargado · SHA-256 ${hash}`;
+      }
+      editor.dispatch({
+        type: "assignLogoSlot",
+        slotId: elSlotSel?.value || "hood_main",
+        logoHash: hash,
+        tone: elLogoTone?.value || "mono-light",
+      });
+      render();
+    });
+
+    // AI Copilot Drawer: chips -> preview -> Aplicar / Cancelar / Deshacer IA
+    function chipToCommands(txt: string): Array<Record<string, unknown>> {
+      if (txt.includes("#16")) {
+        return [
+          { type: "setPalette", base: "#0f172a", accent: "#ef4444", detail: "#f8fafc" },
+          { type: "setNumber", number: 16 },
+        ];
+      }
+      if (txt.includes("blanco")) {
+        const st = editor.getState();
+        const cur = st.slots.hood_main?.logoHash || "logo-ford";
+        return [{ type: "assignLogoSlot", slotId: "hood_main", logoHash: cur, tone: "mono-light" }];
+      }
+      if (txt.includes("endurance")) {
+        return [
+          { type: "applyPreset", presetId: "endurance" },
+          { type: "setPalette", base: "#090b0f", accent: "#10b981", detail: "#f8fafc" },
+        ];
+      }
+      return [];
+    }
+
+    document.querySelectorAll<HTMLButtonElement>("[data-szf-chip]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const txt = b.getAttribute("data-szf-chip") || "";
+        const cmds = chipToCommands(txt);
+        const valid = cmds.every((c) => validateAiCommand(c).ok);
+        if (!valid || cmds.length === 0) {
+          if (elStatus) elStatus.textContent = "Comando bloqueado o sin modelo · usa edición manual.";
+          return;
+        }
+        pendingCommands = cmds;
+        if (elAiPreviewText) elAiPreviewText.textContent = `Vista previa: ${txt} (${cmds.length} acción/es validadas)`;
+        elAiPreviewBox?.removeAttribute("hidden");
+      })
+    );
+
+    document.getElementById("szfAiApply")?.addEventListener("click", () => {
+      for (const cmd of pendingCommands) editor.dispatch(cmd);
+      pendingCommands = [];
+      elAiPreviewBox?.setAttribute("hidden", "");
+      if (elStatus) elStatus.textContent = "Cambios IA aplicados. Puedes pulsar Deshacer IA.";
+      render();
+    });
+
+    document.getElementById("szfAiCancel")?.addEventListener("click", () => {
+      pendingCommands = [];
+      elAiPreviewBox?.setAttribute("hidden", "");
+      if (elStatus) elStatus.textContent = "Previsualización cancelada.";
+    });
+
+    document.getElementById("szfAiUndo")?.addEventListener("click", () => {
+      editor.dispatch({ type: "undoLastAiAction" });
+      if (elStatus) elStatus.textContent = "Última acción IA deshecha.";
+      render();
+    });
+
+    elToggleAiBtn?.addEventListener("click", () => setDrawerOpen(Boolean(elAiDrawer?.hasAttribute("hidden"))));
+    document.getElementById("szfAiClose")?.addEventListener("click", () => setDrawerOpen(false));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && elAiDrawer && !elAiDrawer.hasAttribute("hidden")) setDrawerOpen(false);
+    });
+
+    // 1-click Export ZIP using exportPathsForCar(carId, proMode)
+    document.getElementById("szfExportBtn")?.addEventListener("click", async () => {
+      const carId = elCarSel?.value || "fordmustanggt3";
+      const proMode = Boolean(elSpec?.checked);
+      const manifest = { ...buildCurrentManifest(), state: editor.getState(), proMode };
+      const check = validateManifest(manifest);
+      const paths = exportPathsForCar(carId, proMode);
+      const zip = new JSZip();
+      zip.file(`${paths.baseDir}/manifest.json`, JSON.stringify(manifest, null, 2));
+
+      const canvas = document.createElement("canvas");
+      canvas.width = 512;
+      canvas.height = 288;
+      const ctx = canvas.getContext("2d");
+      if (ctx) {
+        const st = editor.getState();
+        ctx.fillStyle = st.palette.base;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = st.palette.accent;
+        ctx.fillRect(0, 220, canvas.width, 28);
+        ctx.fillStyle = st.palette.detail;
+        ctx.font = "bold 96px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(`#${st.number}`, canvas.width / 2, 165);
+      }
+      const pngBlob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+      if (pngBlob) {
+        zip.file(`${paths.baseDir}/car_${carId}.png`, pngBlob);
+        zip.file(`${paths.baseDir}/car_${carId}.tga`, pngBlob);
+        if (proMode) zip.file(`${paths.baseDir}/car_spec_${carId}.tga`, pngBlob);
+      }
+      const out = await zip.generateAsync({ type: "blob" });
+      const url = URL.createObjectURL(out);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `mmt-livery-${carId}-${editor.getState().number}.zip`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      if (elStatus) {
+        elStatus.textContent = check.warnings.length
+          ? `ZIP exportado con aviso: ${check.warnings[0]}`
+          : `ZIP exportado (${paths.files.length} archivos en ${paths.baseDir}).`;
+      }
+    });
+
+    render();
+  }
+</script>

@@ -1,0 +1,79 @@
+---
+import { ROUTES } from "../lib/site-links";
+import Layout from "../layouts/Layout.astro";
+
+const pageTitle = "Partners & Media Kit · Muntrume Motorsport";
+const pageDescription = "Colaboraciones, patrocinio y media kit oficial de Muntrume Motorsport (iRacing GT3 / Endurance, liveries 2K/4K y overlays en vivo).";
+const pageUrl = "https://muntru.me/partners/";
+const schemaJson = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "@id": "https://muntru.me/partners/#faq",
+  mainEntity: [
+    {
+      "@type": "Question",
+      name: "¿Cómo colaborar con Muntrume Motorsport?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Escríbenos a admin@muntru.me o desde /contact/ indicando marca, objetivo y presencia deseada en liveries 2K/4K, overlays o retransmisiones.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "¿Qué coches compiten esta temporada?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "#16 Ford Mustang GT3, #1 Porsche 911 GT3 R, #22 McLaren 720S GT3 y #7 Pedro Puga.",
+      },
+    },
+  ],
+};
+---
+
+<Layout title={pageTitle} description={pageDescription} canonical={pageUrl} schemaJson={schemaJson}>
+  <main class="min-h-screen bg-[var(--r-bg)] text-[var(--r-text)] py-12 px-4 sm:px-6">
+    <div class="r-wrap max-w-3xl space-y-6 font-mono">
+      <header class="border-b border-[var(--r-line)] pb-4 space-y-2">
+        <p class="text-[11px] uppercase tracking-widest text-[var(--r-accent)] font-bold">Partners &amp; Media Kit</p>
+        <h1 class="text-2xl sm:text-3xl font-extrabold font-display tracking-tight">Colabora con Muntrume Motorsport</h1>
+        <p class="text-xs text-[var(--r-muted)]">Visibilidad real en liveries 2K/4K, overlays 60 Hz y eventos de resistencia en iRacing.</p>
+      </header>
+
+      <section class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <article class="rounded-xl border border-[var(--r-line)] bg-[var(--r-surface)] p-3.5 space-y-1">
+          <strong class="text-[var(--r-accent)]">Liveries 2K/4K</strong>
+          <p class="text-[var(--r-muted)]">Capó, puertas y alerón en GT3 oficiales y Trading Paints / Skins Studio.</p>
+        </article>
+        <article class="rounded-xl border border-[var(--r-line)] bg-[var(--r-surface)] p-3.5 space-y-1">
+          <strong class="text-[var(--r-accent)]">Overlays 60 Hz</strong>
+          <p class="text-[var(--r-muted)]">Integración limpia en directos y torres de tiempos sin saturación.</p>
+        </article>
+        <article class="rounded-xl border border-[var(--r-line)] bg-[var(--r-surface)] p-3.5 space-y-1">
+          <strong class="text-[var(--r-accent)]">Endurance</strong>
+          <p class="text-[var(--r-muted)]">Presencia en carreras de 6h, 12h y 24h con contenido técnico y telemetría.</p>
+        </article>
+      </section>
+
+      <section class="rounded-xl border border-[var(--r-line)] bg-[var(--r-surface)] p-4 space-y-2 text-xs">
+        <h2 class="font-bold text-[var(--r-text)]">Dorsales activos y activos descargables</h2>
+        <ul class="space-y-1 text-[var(--r-muted)]">
+          <li><strong class="text-[var(--r-text)]">#16</strong> Alberto Trujillo · Ford Mustang GT3</li>
+          <li><strong class="text-[var(--r-text)]">#1</strong> Mateo Berbis · Porsche 911 GT3 R</li>
+          <li><strong class="text-[var(--r-text)]">#22</strong> Eduardo Chongkan · McLaren 720S GT3</li>
+          <li><strong class="text-[var(--r-text)]">#7</strong> Pedro Puga Garrido · Coche por confirmar</li>
+        </ul>
+        <div class="pt-2 border-t border-[var(--r-line)] flex flex-wrap gap-3 text-[11px]">
+          <a href={ROUTES.overlayBrands} class="text-[var(--r-accent)] underline underline-offset-2">Kit de logos SVG minimalistas (Original / Blanco / Negro) →</a>
+          <a href="/assets/img/logo-128.webp" download class="text-[var(--r-accent)] underline underline-offset-2">Descargar emblema MMT (.webp)</a>
+        </div>
+      </section>
+
+      <div class="flex flex-wrap gap-2">
+        <a href="mailto:admin@muntru.me?subject=Partners%20%2F%20Media%20Kit%20Muntrume%20Motorsport" class="r-btn r-btn--primary">Contactar (admin@muntru.me)</a>
+        <a href={ROUTES.contact} class="r-btn r-btn--ghost">Formulario de contacto</a>
+        <a href={ROUTES.discord} class="r-btn r-btn--ghost">Unirse a Discord</a>
+        <a href={ROUTES.drivers} class="r-btn r-btn--ghost">Ver pilotos</a>
+      </div>
+    </div>
+  </main>
+</Layout>

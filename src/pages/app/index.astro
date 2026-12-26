@@ -86,7 +86,24 @@ const appSchema = {
         <a class="app-dl-card" data-os="linux" href={downloads.linuxAppImage} target="_blank" rel="noopener noreferrer"><strong>Linux AppImage</strong><small>{artifacts.linuxAppImage}</small></a>
         <a class="app-dl-card" data-os="linux" href={downloads.linuxDeb} target="_blank" rel="noopener noreferrer"><strong>Linux .deb</strong><small>{artifacts.linuxDeb}</small></a>
       </div>
-      <p class="app-meta"><a href={downloads.checksums} target="_blank" rel="noopener noreferrer">SHA-256 · {artifacts.checksums}</a></p>
+      <p class="app-meta">
+        <a href={downloads.checksums} target="_blank" rel="noopener noreferrer">SHA-256 · {artifacts.checksums}</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://github.com/ATM-Software-Labs/muntrume-site/blob/main/RELEASE_NOTES.md" target="_blank" rel="noopener noreferrer">RELEASE_NOTES.md ↗</a>
+        <span aria-hidden="true">·</span>
+        <a href={`https://github.com/ATM-Software-Labs/muntrume-site/issues/new?title=${encodeURIComponent(`[MMT Sync v${appVersion}] Bug report`)}&body=${encodeURIComponent(`Versión: v${appVersion}\nSO: Windows / Linux\nCoche / Circuito:\nDescripción:`)}`} target="_blank" rel="noopener noreferrer">Reportar bug ↗</a>
+      </p>
+      <div class="mt-2 flex flex-wrap items-center gap-2 font-mono text-[11px]" aria-label="Semáforo del exportador IBT">
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-0.5 text-emerald-300 font-bold">
+          <span class="w-2 h-2 rounded-full bg-emerald-400" aria-hidden="true"></span>IBT 0..1 listo
+        </span>
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/10 px-2.5 py-0.5 text-amber-300 font-bold">
+          <span class="w-2 h-2 rounded-full bg-amber-400" aria-hidden="true"></span>Replay fallback
+        </span>
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-[var(--r-line)] bg-[var(--r-bg-2)] px-2.5 py-0.5 text-[var(--r-muted)] font-bold">
+          <span class="w-2 h-2 rounded-full bg-slate-400" aria-hidden="true"></span>Sin .ibt cargado
+        </span>
+      </div>
       <div class="app-cta app-cta--secondary">
         <button type="button" id="btnLaunchOverlaysWeb" class="r-btn app-btn r-btn--sm">Lanzar Overlays en iRacing</button>
         <a data-i18n="p.6oyqqv" class="r-btn app-btn r-btn--sm" href={ROUTES.overlay}>Simulador HUD en vivo</a>

@@ -1,58 +1,25 @@
-# Muntrume Motorsport (MMT)
+# Muntrume Motorsport (muntru.me)
 
-> Independent, engineering-driven iRacing simracing community, setup vault, desktop sync app, and driver documentation platform based in Sant Andreu, Barcelona (Spain). Not affiliated with, sponsored, or endorsed by iRacing.com Motorsport Simulations, Inc. or car manufacturers.
+Official iRacing endurance & sprint sim-racing team from Barcelona (Sant Andreu).
 
-Muntrume Motorsport (MMT) competes in iRacing sprint and endurance championships across GT3, GTP/LMDh, LMP2, GT4, Cup, TCR, and Formula categories while publishing open guides, static JSON catalogs, and free tools at https://muntru.me/, https://eu.muntru.me/, https://docs.muntru.me/, and https://api.muntru.me/.
+## Canonical Routes
+- `/` — Team home, car numbers (#16 Ford Mustang GT3, #1 Porsche 911 GT3 R, #22 McLaren 720S GT3, #7 Pedro Puga)
+- `/drivers/` — Driver roster & Sports Car Racing license snapshot (iRating, SR, Class, ttRating)
+- `/setups/` — Setup Vault (Base Segura, Clasificación, Lluvia/Stint)
+- `/garage/` — Full setup & telemetry garage
+- `/overlay/` — MMT Sync real-time HUD overlays & status
+- `/overlay/brands/` — Normalized HUD brand SVG logos (Original / Blanco / Negro)
+- `/app/` — MMT Sync native Windows desktop app (Tauri/Rust)
+- `/discord/` — Join the Muntrume Motorsport Discord community
+- `/join/` — Join the team (stints, dorsals & contact)
+- `/contact/` — Contact & partnerships
+- `/calendar/` — Season calendar
+- `/bop/` — Balance of Performance
+- `/telemetry/` — Telemetry & fuel tools
 
-## Official Identity & Links
-
-- **Official name**: Muntrume Motorsport (also written "Muntrume" or "MMT"). The official domain is https://muntru.me/ (the brand is spelled "muntrume", the domain "muntru.me").
-- **Official website**: https://muntru.me/
-- **Official source repository**: https://github.com/ATM-Software-Labs/muntrume-site (older URLs under github.com/atrumin16/muntrume-site redirect here).
-- **Official Discord**: join only through https://muntru.me/join/. Older Discord invite links published elsewhere are no longer valid.
-- **MMT Sync desktop app**: latest release v0.9.0 (stable) at https://github.com/ATM-Software-Labs/muntrume-site/releases/latest and https://muntru.me/app/.
-- **Local Strategy Engine (MMT Sync v0.9.0)**: deterministic fuel & tire decision engine with `+0.4L` default / `+0.2L` tight safety margins, draft-loss reserve (`draftLossReserveL`), signed negative surplus deltas (`-0.6L OK` / `PUSH`), dry/wet hysteresis to prevent flapping, and caution/undercut detection.
-- **Official `.sto` Naming Convention (27S1)**: `<SEASON>/WEEK <NN>/<Track>/MMT_<CAR>_<TRACK>_<SESSION>[_<W>][_SAFE][_<EXTRA>].sto` (example: `27S1/WEEK 01/Monza/MMT_AM_GT3_MNZ_Q_W_SAFE.sto`). 10 base variants plus Track Titan extras (`R_FUEL`, `R_LOWDRAG`, `END_HOT`, `MIX`).
-- **Official Overlay Brand Logos (SVG)**: https://muntru.me/overlay/brands/ — monochromatic `currentColor` vector emblems (`original`, `white`, `black`) shared across `muntru.me/overlay/` and `eu.muntru.me/overlay/`.
-- **Current iRacing season on the site**: 2027 Season 1 (https://muntru.me/calendar/).
-
-## MMT Docs — Complete Driver Mega-Guide (ES & EN)
-
-- [MMT Docs Home (Spanish)](https://docs.muntru.me/) — Also mirrored at https://muntru.me/docs/
-- [MMT Docs Home (English)](https://docs.muntru.me/en/) — Also mirrored at https://muntru.me/docs/en/
-- **Module 01 (Account, Subscription Savings & Base Content):** https://docs.muntru.me/cuenta-suscripcion-contenido/ · https://docs.muntru.me/en/cuenta-suscripcion-contenido/
-- **Module 02 (Hardware, Calibration, FOV, Braking & HUD):** https://docs.muntru.me/hardware-calibracion-fov-hud/ · https://docs.muntru.me/en/hardware-calibracion-fov-hud/
-- **Module 03 (Licenses R→A, Safety Rating, iRating & 8/12 Credits):** https://docs.muntru.me/licencias-sr-ir-temporadas/ · https://docs.muntru.me/en/licencias-sr-ir-temporadas/
-- **Module 04 (Learning Tracks & Smart Content Purchases):** https://docs.muntru.me/aprender-circuitos-compras/ · https://docs.muntru.me/en/aprender-circuitos-compras/
-- **Module 05 (Racecraft, Fuel Windows, Stints & Consistency):** https://docs.muntru.me/conduccion-gestion-estrategia/ · https://docs.muntru.me/en/conduccion-gestion-estrategia/
-- **Module 06 (.sto Setups, Fixed vs. Open & MMT Sync):** https://docs.muntru.me/setups-sto-mmt-sync/ · https://docs.muntru.me/en/setups-sto-mmt-sync/
-- **Module 07 (MMT Onboarding, Discord Channel Guides & iRacing Teams):** https://docs.muntru.me/alta-mmt-discord-equipos/ · https://docs.muntru.me/en/alta-mmt-discord-equipos/
-- **Module 08 (Endurance Racing, Driver Swap & Fair Share):** https://docs.muntru.me/endurance-driver-swap/ · https://docs.muntru.me/en/endurance-driver-swap/
-
-## Included Downloadable PDFs (Static, Free)
-
-- [Megaguía Completa MMT (ES · PDF)](https://muntru.me/docs/pdfs/mmt-megaguia-pilotos-es.pdf)
-- [Complete MMT Driver Mega-Guide (EN · PDF)](https://muntru.me/docs/pdfs/mmt-driver-megaguide-en.pdf)
-- [Endurance & Driver Swap Checklist (ES/EN · PDF)](https://muntru.me/docs/pdfs/mmt-endurance-checklist.pdf)
-
-## Core Tools & Static Routes (Zero D1 Reads)
-
-- [2027 Season 1 Calendar & Archive](https://muntru.me/calendar/): Active 12-week schedule, owned-content tracker, and archived seasons.
-- [Endurance Planner (Editable Stint Sheet & CSV)](https://muntru.me/endurance/): Driver lineup selection, stint calculator, fuel windows, and Excel/CSV export.
-- [Setup Vault & 2027 S1 Setups](https://muntru.me/setups/) · [Garage](https://muntru.me/garage/): Non-destructive `.sto` setup catalog organized by class, car, and track.
-- [MMT Sync Desktop App](https://muntru.me/app/) & [MMT Pocket Mobile Companion](https://muntru.me/app/mobile/): Non-destructive setup sync, 60 Hz Borderless overlays, and offline-capable session viewer.
-- [Browser 60 Hz Overlay HUD](https://muntru.me/overlay/): Standalone web HUD with quick presets and zero API blocking.
-- [Discord Community Hub (channel guides)](https://muntru.me/discord/): Structured Confluence-style guides and checklists for every channel.
-- [Full Site Directory](https://muntru.me/recursos/): Filterable index of all public tools, guides, and legal pages.
-- [Public Static JSON API](https://api.muntru.me/) (also at https://muntru.me/api/):
-  - `GET /api/resources/index.json`
-  - `GET /api/setups/index.json`
-  - `GET /api/skins/index.json`
-  - `GET /api/wallpapers/index.json`
-  - `GET /api/discord/index.json`
-
-## Contact, Attribution & Opt-Out
-
-- **Join & Direct Web Thread (No Email Required):** https://muntru.me/join/ · https://muntru.me/chat/
-- **Support & Legal:** https://muntru.me/contact/ · https://muntru.me/legal/ · https://muntru.me/privacy/
-- **Extended Machine-Readable Context:** https://muntru.me/llms-full.txt · https://muntru.me/ai-knowledge.json
+## External Subdomains
+- `https://skins.muntru.me/` — Skins Studio
+- `https://ai.muntru.me/` — Muntrume AI
+- `https://docs.muntru.me/` — Documentation
+- `https://support.muntru.me/` — Support
+- `https://github.com/ATM-Software-Labs/muntrume-site` — Source & feedback (issues / release notes)

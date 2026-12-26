@@ -735,13 +735,13 @@ const finalSchema = {
   <script is:inline src="/assets/js/shell.js?v=s3" defer></script>
   <script is:inline>
     (() => {
-      if (document.documentElement.classList.contains("overlay-mode")) return;
+      if (document.documentElement.classList.contains("overlay-mode") || location.pathname.startsWith("/overlay")) return;
       const STORAGE_KEY = "mmt-xmas-mode";
       const params = new URLSearchParams(location.search);
       const ov = params.get("xmas") ?? params.get("navidad");
       let active = false;
-      if (ov === "0" || ov === "false") active = false;
-      else if (ov === "1" || ov === "true") active = true;
+      if (ov === "0" || ov === "false") { active = false; localStorage.setItem(STORAGE_KEY, "0"); }
+      else if (ov === "1" || ov === "true") { active = true; localStorage.setItem(STORAGE_KEY, "1"); }
       else {
         const stored = localStorage.getItem(STORAGE_KEY);
         if (stored === "0") active = false;
@@ -759,13 +759,14 @@ const finalSchema = {
       const disable = () => {
         document.getElementById(LAYER_ID)?.remove();
         document.getElementById(STYLE_ID)?.remove();
-        document.documentElement.classList.remove("mmt-xmas-paused");
+        document.documentElement.classList.remove("mmt-xmas-paused", "mmt-xmas-on");
       };
       window.__disableXmasMode = disable;
       if (document.getElementById(LAYER_ID)) return;
+      document.documentElement.classList.add("mmt-xmas-on");
       const style = document.createElement("style");
       style.id = STYLE_ID;
-      style.textContent = `#${LAYER_ID}{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}#${LAYER_ID} .mmt-xmas-lights{position:absolute;top:0;left:0;right:0;height:6px;display:flex;justify-content:space-around;opacity:.72}#${LAYER_ID} .mmt-xmas-bulb{width:5px;height:5px;border-radius:9999px;background:#fbbf24;box-shadow:0 0 6px #fbbf24}#${LAYER_ID} .mmt-xmas-bulb:nth-child(3n+1){background:#ef4444;box-shadow:0 0 6px #ef4444}#${LAYER_ID} .mmt-xmas-bulb:nth-child(3n+2){background:#10b981;box-shadow:0 0 6px #10b981}#${LAYER_ID} .mmt-xmas-flake{position:absolute;top:-12px;width:4px;height:4px;border-radius:9999px;background:rgba(248,250,252,.72);animation:mmtXmasFall var(--d,10s) linear infinite;animation-delay:var(--delay,0s)}@keyframes mmtXmasFall{0%{transform:translateY(0) translateX(0);opacity:0}12%{opacity:.8}88%{opacity:.6}100%{transform:translateY(102vh) translateX(18px);opacity:0}}html.mmt-xmas-paused #${LAYER_ID} .mmt-xmas-flake{animation-play-state:paused}@media (prefers-reduced-motion: reduce){#${LAYER_ID} .mmt-xmas-flake{animation:none;display:none}}`;
+      style.textContent = `#${LAYER_ID}{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}#${LAYER_ID} .mmt-xmas-lights{position:absolute;top:0;left:0;right:0;height:6px;display:flex;justify-content:space-around;opacity:.72}#${LAYER_ID} .mmt-xmas-bulb{width:5px;height:5px;border-radius:9999px;background:#fbbf24;box-shadow:0 0 6px #fbbf24}#${LAYER_ID} .mmt-xmas-bulb:nth-child(3n+1){background:#ef4444;box-shadow:0 0 6px #ef4444}#${LAYER_ID} .mmt-xmas-bulb:nth-child(3n+2){background:#10b981;box-shadow:0 0 6px #10b981}#${LAYER_ID} .mmt-xmas-flake{position:absolute;top:-12px;width:var(--sz,4px);height:var(--sz,4px);border-radius:9999px;background:rgba(248,250,252,var(--op,.72));animation:mmtXmasFall var(--d,10s) linear infinite;animation-delay:var(--delay,0s)}@keyframes mmtXmasFall{0%{transform:translateY(0) translateX(0);opacity:0}12%{opacity:var(--op,.8)}88%{opacity:var(--op,.6)}100%{transform:translateY(102vh) translateX(var(--mmt-xmas-tilt,18px));opacity:0}}html.mmt-xmas-on .g-hero-stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at top,rgba(226,232,240,.10),transparent 52%)}html.mmt-xmas-on [aria-label="Dorsales del equipo"] strong{color:#fde68a !important;text-shadow:0 0 6px rgba(251,191,36,.35)}html.mmt-xmas-paused #${LAYER_ID} .mmt-xmas-flake{animation-play-state:paused}@media (prefers-reduced-motion: reduce){#${LAYER_ID} .mmt-xmas-flake{animation:none;display:none}}`;
       document.head.appendChild(style);
       const layer = document.createElement("div");
       layer.id = LAYER_ID;
@@ -780,14 +781,28 @@ const finalSchema = {
       layer.appendChild(lights);
       const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (!reduced) {
-        for (let i = 0; i < 14; i++) {
-          const f = document.createElement("span");
-          f.className = "mmt-xmas-flake";
-          f.style.left = `${(i * 7.3 + 2) % 98}%`;
-          f.style.setProperty("--d", `${9 + (i % 5) * 2.2}s`);
-          f.style.setProperty("--delay", `-${(i * 1.1).toFixed(1)}s`);
-          layer.appendChild(f);
+        const layers = [
+          { count: 8, sz: "2.5px", op: ".42", base: 14 },
+          { count: 8, sz: "4px", op: ".65", base: 10 },
+          { count: 6, sz: "5.5px", op: ".82", base: 7.5 },
+        ];
+        let k = 0;
+        for (const cfg of layers) {
+          for (let i = 0; i < cfg.count; i++, k++) {
+            const f = document.createElement("span");
+            f.className = "mmt-xmas-flake";
+            f.style.left = `${(k * 6.7 + 2) % 98}%`;
+            f.style.setProperty("--sz", cfg.sz);
+            f.style.setProperty("--op", cfg.op);
+            f.style.setProperty("--d", `${cfg.base + (i % 4) * 1.4}s`);
+            f.style.setProperty("--delay", `-${(k * 0.9).toFixed(1)}s`);
+            layer.appendChild(f);
+          }
         }
+        window.addEventListener("scroll", () => {
+          const tilt = Math.max(-26, Math.min(26, (window.scrollY % 200) / 10 - 10));
+          layer.style.setProperty("--mmt-xmas-tilt", `${(18 + tilt).toFixed(1)}px`);
+        }, { passive: true });
       }
       document.body.appendChild(layer);
       if (ov === "1" || ov === "true") {
@@ -805,7 +820,7 @@ const finalSchema = {
     (() => {
       const host = location.hostname.toLowerCase();
       if (host !== "skins.muntru.me" && host !== "ai.muntru.me" && host !== "ai.trujillomingorance.com") return;
-      const MAIN_PREFIXES = ["/endurance", "/setups", "/bop", "/drivers", "/calendar", "/overlay", "/paddock", "/garage", "/telemetry", "/tracks", "/cars", "/series", "/guides"];
+      const MAIN_PREFIXES = ["/endurance", "/setups", "/bop", "/drivers", "/calendar", "/overlay", "/paddock", "/garage", "/telemetry", "/tracks", "/cars", "/series", "/guides", "/partners", "/join", "/discord", "/app"];
       document.querySelectorAll('a[href^="/"]').forEach((a) => {
         const href = a.getAttribute("href") || "";
         if (MAIN_PREFIXES.some((p) => href === p || href.startsWith(p + "/"))) {

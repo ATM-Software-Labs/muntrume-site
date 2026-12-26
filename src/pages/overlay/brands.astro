@@ -19,14 +19,18 @@ const validAlbumSlugs = new Set(
     .filter((s) => s && s !== "sin-fabricante-unico")
 );
 
+const LOCKUP_IDS = new Set(["logo-dallara", "logo-ram", "logo-tatuus", "logo-carstour", "logo-ruf", "logo-dirtcar", "logo-aston", "logo-riley", "logo-ligier"]);
+
 const brands = getSupportedBrandsCatalog().map((b) => {
   const slug = slugifyBrand(b.name);
   const albumHref = validAlbumSlugs.has(slug) ? `/${slug}/` : "/albums/";
   const asset = BRAND_LOGO_ASSETS[b.logoId];
+  const logoVariant: "lockup" | "mark" = LOCKUP_IDS.has(b.logoId) ? "lockup" : "mark";
   return {
     ...b,
     slug,
     albumHref,
+    logoVariant,
     hasDedicatedAlbum: validAlbumSlugs.has(slug),
     sourceUrl: asset?.sourceUrl || "",
     license: asset?.license || "MIT · ATM Software Labs / Muntrume Motorsport",
@@ -108,12 +112,17 @@ const brandsSchema = {
           </p>
         </div>
 
-        <!-- Instant Filter + Logo Color Mode (Original / Blanco / Negro) -->
+        <!-- Instant Filter + Logo Color Mode (Original / Blanco / Negro) + Surface Preview -->
         <div class="w-full lg:w-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-2 lg:shrink-0">
           <div data-i18n-aria="p.1nn583c" class="inline-flex items-center rounded-xl border border-[var(--r-line)] bg-[var(--r-surface)] p-1 font-mono text-[11px]" role="group" aria-label="Estilo de color de los logos">
             <button type="button" class="logo-tone-btn px-2.5 py-1 rounded-lg font-bold cursor-pointer transition" data-tone="original" aria-pressed="true">Original</button>
             <button type="button" class="logo-tone-btn px-2.5 py-1 rounded-lg font-bold cursor-pointer transition" data-tone="white" aria-pressed="false">Blanco</button>
             <button type="button" class="logo-tone-btn px-2.5 py-1 rounded-lg font-bold cursor-pointer transition" data-tone="black" aria-pressed="false">Negro</button>
+          </div>
+          <div class="inline-flex items-center rounded-xl border border-[var(--r-line)] bg-[var(--r-surface)] p-1 font-mono text-[11px]" role="group" aria-label="Fondo de previsualización">
+            <button type="button" class="logo-surface-btn px-2 py-1 rounded-lg font-bold cursor-pointer transition" data-surface="dark" aria-pressed="true">Oscuro</button>
+            <button type="button" class="logo-surface-btn px-2 py-1 rounded-lg font-bold cursor-pointer transition" data-surface="light" aria-pressed="false">Claro</button>
+            <button type="button" class="logo-surface-btn px-2 py-1 rounded-lg font-bold cursor-pointer transition" data-surface="stream" aria-pressed="false">Stream</button>
           </div>
           <div class="relative sm:w-64">
             <label data-i18n="p.1kpvyvf" for="brandSearchInput" class="sr-only">Buscar marca, CarPath o color hex</label>
@@ -141,7 +150,11 @@ const brandsSchema = {
             <div class="flex items-start justify-between gap-2">
               <button
                 type="button"
-                class="brand-mark brand-open-kit w-12 h-12 rounded-xl border border-white/15 bg-[#090b0f] shadow-inner flex items-center justify-center shrink-0 p-1.5 cursor-pointer hover:border-[var(--r-accent)] hover:scale-105 transition"
+                class:list={[
+                  "brand-mark brand-open-kit h-12 rounded-xl border border-white/15 bg-[#090b0f] shadow-inner flex items-center justify-center shrink-0 p-1.5 cursor-pointer hover:border-[var(--r-accent)] hover:scale-105 transition",
+                  b.logoVariant === "lockup" ? "w-20" : "w-12",
+                ]}
+                data-logo-variant={b.logoVariant}
                 style="background-color:#090b0f;border-color:rgba(255,255,255,0.15)"
                 title={`Abrir kit Open Source SVG y álbum de ${b.name}`}
                 aria-label={`Exportar logo SVG open-source o abrir álbum de ${b.name}`}
@@ -225,7 +238,7 @@ const brandsSchema = {
             >
               <div class="flex items-center gap-1.5 min-w-0">
                 <span class="font-bold w-3.5 text-right" style="color:#94a3b8">{idx + 1}</span>
-                <span class="w-4 h-4 shrink-0 inline-flex items-center justify-center [&>svg]:w-full [&>svg]:h-full">
+                <span class:list={["h-4 shrink-0 inline-flex items-center justify-center [&>svg]:w-full [&>svg]:h-full [&>svg]:object-contain", b.logoVariant === "lockup" ? "w-7" : "w-4"]}>
                   <Fragment set:html={b.svg} />
                 </span>
                 <span class="font-semibold truncate" style="color:#f8fafc">{b.name}</span>
@@ -381,10 +394,14 @@ const brandsSchema = {
   </dialog>
 
   <style is:global>
-    .brand-mark > svg { width: 100%; height: 100%; transition: filter .18s ease; }
+    .brand-mark > svg { width: 100%; height: 100%; object-fit: contain; transition: filter .18s ease; }
     .brand-kit-dialog:not([open]) { display: none; }
-    .logo-tone-btn { color: var(--r-muted); }
-    .logo-tone-btn[aria-pressed="true"] { background: var(--r-accent); color: #04140d; }
+    .logo-tone-btn, .logo-surface-btn { color: var(--r-muted); }
+    .logo-tone-btn[aria-pressed="true"], .logo-surface-btn[aria-pressed="true"] { background: var(--r-accent); color: #04140d; }
+    main.brand-hud[data-surface="light"] .brand-mark,
+    main.brand-hud[data-surface="light"] .brand-standings-row { background-color: #f1f5f9 !important; color: #0f172a !important; border-color: rgba(15, 23, 42, 0.18) !important; }
+    main.brand-hud[data-surface="stream"] .brand-mark,
+    main.brand-hud[data-surface="stream"] .brand-standings-row { background: linear-gradient(135deg, rgba(15, 23, 42, 0.72), rgba(30, 41, 59, 0.55)) !important; backdrop-filter: blur(8px); border-color: rgba(248, 250, 252, 0.22) !important; }
     main.brand-hud[data-logo-tone="white"] { --mmt-logo-color: #f8fafc; }
     main.brand-hud[data-logo-tone="white"] .brand-mark > svg,
     main.brand-hud[data-logo-tone="white"] .brand-standings-row svg { color: #f8fafc !important; filter: none; }
@@ -430,6 +447,14 @@ const brandsSchema = {
       };
       toneBtns.forEach((b) => {
         b.addEventListener("click", () => applyTone(b.getAttribute("data-tone") || "original"));
+      });
+      const surfaceBtns = Array.from(document.querySelectorAll(".logo-surface-btn"));
+      surfaceBtns.forEach((b) => {
+        b.addEventListener("click", () => {
+          const s = b.getAttribute("data-surface") || "dark";
+          if (mainHud) mainHud.setAttribute("data-surface", s);
+          surfaceBtns.forEach((x) => x.setAttribute("aria-pressed", x.getAttribute("data-surface") === s ? "true" : "false"));
+        });
       });
 
       const themedSvg = (rawSvg, tone) => {

@@ -1,0 +1,48 @@
+{
+  "updatedAt": "2026-12-26T14:08:00+01:00",
+  "source": "manual-shot",
+  "category": "Sports Car Racing",
+  "drivers": [
+    {
+      "name": "Alberto Trujillo",
+      "number": 16,
+      "car": "Ford Mustang GT3",
+      "license": "A",
+      "sr": 3.51,
+      "irating": 3624,
+      "ttRating": 1419,
+      "updatedAt": "2026-12-26T14:08:00+01:00"
+    },
+    {
+      "name": "Mateo Berbis",
+      "number": 1,
+      "car": "Porsche 911 GT3 R",
+      "license": "B",
+      "sr": 2.09,
+      "irating": 3191,
+      "ttRating": 1093,
+      "updatedAt": "2026-12-26T14:08:00+01:00"
+    },
+    {
+      "name": "Eduardo Chongkan",
+      "number": 22,
+      "car": "McLaren 720S GT3",
+      "license": "A",
+      "sr": 3.47,
+      "irating": 1843,
+      "ttRating": 1256,
+      "updatedAt": "2026-12-26T14:08:00+01:00"
+    },
+    {
+      "name": "Pedro Puga Garrido",
+      "number": 7,
+      "car": null,
+      "carUsage": [],
+      "license": "C",
+      "sr": 1.61,
+      "irating": 1004,
+      "ttRating": 1350,
+      "updatedAt": "2026-12-26T14:08:00+01:00"
+    }
+  ]
+}

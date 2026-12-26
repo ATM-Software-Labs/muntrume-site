@@ -350,7 +350,7 @@ const appVersion = desktopPkg.version;
     <div class="g-hero-aurora" aria-hidden="true"></div>
 
     <div class="r-wrap g-hero-grid">
-      <div class="g-hero-copy">
+      <div class="g-hero-copy relative rounded-2xl p-4 sm:p-6 bg-gradient-to-r from-black/85 via-black/60 to-transparent">
         <div class="g-hero-pills">
           <button data-i18n-title="p.64bjer" type="button" id="heroLocalBridgeBadge" hidden class="g-bridge-live-pill" title="Lanzar Overlays directamente en tu iRacing local">
             <span class="g-live-dot" aria-hidden="true"></span>
@@ -367,12 +367,24 @@ const appVersion = desktopPkg.version;
           </a>
         </div>
 
-        <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] uppercase tracking-wider text-slate-300/80" aria-label="Dorsales del equipo">
+        <div class="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] text-slate-300/90" aria-label="Accesos rápidos">
+          <a href={ROUTES.discord} class="hover:text-white underline underline-offset-2">Unirse a Discord</a>
+          <span aria-hidden="true" class="text-white/25">·</span>
+          <a href={ROUTES.join} class="hover:text-white underline underline-offset-2">Unirse al equipo</a>
+          <span aria-hidden="true" class="text-white/25">·</span>
+          <a href={ROUTES.contact} class="hover:text-white underline underline-offset-2">Partners</a>
+          <span aria-hidden="true" class="text-white/25">·</span>
+          <a href="https://github.com/ATM-Software-Labs/muntrume-site/issues" target="_blank" rel="noopener noreferrer" class="hover:text-white underline underline-offset-2">Mejorar MMT Sync ↗</a>
+        </div>
+
+        <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] uppercase tracking-wider text-slate-200/90" aria-label="Dorsales del equipo">
           <span><strong class="text-white">#16</strong> Mustang GT3</span>
           <span aria-hidden="true" class="text-white/25">·</span>
           <span><strong class="text-white">#1</strong> Porsche 911 GT3 R</span>
           <span aria-hidden="true" class="text-white/25">·</span>
           <span><strong class="text-white">#22</strong> McLaren 720S GT3</span>
+          <span aria-hidden="true" class="text-white/25">·</span>
+          <span><strong class="text-white">#7</strong> Pedro Puga</span>
         </div>
       </div>
     </div>

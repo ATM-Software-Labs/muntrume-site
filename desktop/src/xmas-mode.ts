@@ -96,13 +96,24 @@ export function mountXmasMode(container?: HTMLElement | null): boolean {
   layer.appendChild(lights);
 
   if (!prefersReducedMotion()) {
-    for (let i = 0; i < 14; i++) {
-      const flake = document.createElement("span");
-      flake.className = "mmt-xmas-flake";
-      flake.style.left = `${(i * 7.3 + 2) % 98}%`;
-      flake.style.setProperty("--d", `${9 + (i % 5) * 2.2}s`);
-      flake.style.setProperty("--delay", `-${(i * 1.1).toFixed(1)}s`);
-      layer.appendChild(flake);
+    const layers = [
+      { count: 8, sz: "2.5px", op: ".42", base: 14 },
+      { count: 8, sz: "4px", op: ".65", base: 10 },
+      { count: 6, sz: "5.5px", op: ".82", base: 7.5 },
+    ];
+    let k = 0;
+    for (const cfg of layers) {
+      for (let i = 0; i < cfg.count; i++, k++) {
+        const flake = document.createElement("span");
+        flake.className = "mmt-xmas-flake";
+        flake.style.left = `${(k * 6.7 + 2) % 98}%`;
+        flake.style.width = cfg.sz;
+        flake.style.height = cfg.sz;
+        flake.style.opacity = cfg.op;
+        flake.style.setProperty("--d", `${cfg.base + (i % 4) * 1.4}s`);
+        flake.style.setProperty("--delay", `-${(k * 0.9).toFixed(1)}s`);
+        layer.appendChild(flake);
+      }
     }
   }
 

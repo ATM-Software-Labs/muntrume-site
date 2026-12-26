@@ -174,6 +174,74 @@ const discordCode = discordInvite.replace(/^https:\/\/discord\.gg\//, "");
         </a>
       </div>
 
+      <section class="jn-contact" aria-labelledby="jnRosterTitle">
+        <div class="jn-contact__head">
+          <h2 id="jnRosterTitle">Fichajes Sports Car / GT3 · Checklist y dorsal</h2>
+          <p>Dorsales ocupados actualmente: <strong>#16</strong>, <strong>#1</strong>, <strong>#22</strong> y <strong>#7</strong>. Comprueba requisitos, valida tu perfil de Garage 61 y solicita plaza.</p>
+        </div>
+        <div class="jn-form">
+          <ul class="space-y-1 text-xs font-mono text-[var(--r-muted)]">
+            <li><label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" /> <span>Disponibilidad para stints en Sports Car / GT3 (sprint o resistencia)</span></label></li>
+            <li><label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" /> <span>Licencia orientativa Class C+ / conducción limpia sin incidentes evitables</span></label></li>
+          </ul>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
+            <label>
+              <span>Perfil de Garage 61 (<code>https://garage61.net/...</code>)</span>
+              <input id="jnG61Url" type="url" placeholder="https://garage61.net/app/drivers/..." />
+              <small id="jnG61Msg" class="text-[11px] font-mono text-[var(--r-muted)]" aria-live="polite"></small>
+            </label>
+            <label>
+              <span>Dorsal solicitado (1–999 · ocupados: #16, #1, #22, #7)</span>
+              <input id="jnReqNumber" type="number" min="1" max="999" placeholder="Ej. 42" />
+              <small id="jnNumMsg" class="text-[11px] font-mono text-[var(--r-muted)]" aria-live="polite"></small>
+            </label>
+          </div>
+          <div class="jn-form__actions mt-2">
+            <a id="jnMailtoApply" href="mailto:alberto@muntru.me?subject=Solicitud%20piloto%20Muntrume%20Motorsport%20(GT3)" class="r-btn r-btn--primary">Solicitar plaza por email (alberto@muntru.me)</a>
+            <a href={ROUTES.drivers} class="r-btn r-btn--ghost">Ver roster actual →</a>
+          </div>
+        </div>
+        <script is:inline>
+          (() => {
+            const TAKEN = new Set([16, 1, 22, 7]);
+            const g61 = document.getElementById("jnG61Url");
+            const g61Msg = document.getElementById("jnG61Msg");
+            const num = document.getElementById("jnReqNumber");
+            const numMsg = document.getElementById("jnNumMsg");
+            const mail = document.getElementById("jnMailtoApply");
+            const updateMail = () => {
+              if (!mail) return;
+              const n = num?.value ? `#${num.value}` : "por asignar";
+              const g = g61?.value || "no indicado";
+              const body = encodeURIComponent(`Hola equipo,\n\nSolicito plaza en Sports Car / GT3.\nDorsal solicitado: ${n}\nGarage 61: ${g}\n`);
+              mail.setAttribute("href", `mailto:alberto@muntru.me?subject=${encodeURIComponent("Solicitud piloto Muntrume Motorsport (GT3)")}&body=${body}`);
+            };
+            g61?.addEventListener("input", () => {
+              const v = g61.value.trim();
+              if (!v) { if (g61Msg) g61Msg.textContent = ""; }
+              else if (/^https:\/\/(www\.)?garage61\.net\//i.test(v)) {
+                if (g61Msg) { g61Msg.textContent = "✓ Enlace de Garage 61 válido"; g61Msg.style.color = "#34d399"; }
+              } else {
+                if (g61Msg) { g61Msg.textContent = "Debe empezar por https://garage61.net/"; g61Msg.style.color = "#fbbf24"; }
+              }
+              updateMail();
+            });
+            num?.addEventListener("input", () => {
+              const n = Number(num.value);
+              if (!num.value) { if (numMsg) numMsg.textContent = ""; }
+              else if (TAKEN.has(n)) {
+                if (numMsg) { numMsg.textContent = `Dorsal #${n} ya ocupado (#16, #1, #22, #7). Elige otro.`; numMsg.style.color = "#f87171"; }
+              } else if (Number.isInteger(n) && n >= 1 && n <= 999) {
+                if (numMsg) { numMsg.textContent = `✓ Dorsal #${n} disponible`; numMsg.style.color = "#34d399"; }
+              } else {
+                if (numMsg) { numMsg.textContent = "Usa un entero entre 1 y 999."; numMsg.style.color = "#fbbf24"; }
+              }
+              updateMail();
+            });
+          })();
+        </script>
+      </section>
+
       <section class="jn-contact" aria-labelledby="jnContactTitle">
         <div class="jn-contact__head">
           <h2 id="jnContactTitle">Conversación rápida con el equipo</h2>

@@ -19,10 +19,25 @@ const canonical = "https://muntru.me/discord/";
           <p class="dc-sub">Consulta cada categoría y canal del servidor o genera tu comando <code>/alta</code> para incorporarte al equipo.</p>
         </div>
         <div class="dc-head-actions">
-          <a data-i18n="p.1pyfwqt" href={ROUTES.join} class="r-btn r-btn--primary">Entrar al Discord →</a>
+          <a data-i18n="p.1pyfwqt" href={discordData.inviteUrl} target="_blank" rel="noopener noreferrer" class="r-btn r-btn--primary">Entrar al Discord ↗</a>
+          <button type="button" id="dcCopyInviteBtn" data-invite-url={discordData.inviteUrl} class="r-btn r-btn--ghost">Copiar invitación</button>
           <a data-i18n="p.x3r8tg" href="/api/discord/index.json" target="_blank" rel="noopener noreferrer" class="r-btn r-btn--ghost">Ver JSON API</a>
         </div>
       </header>
+
+      <div class="rounded-xl border border-[var(--r-line)] bg-[var(--r-surface)] px-3.5 py-2.5 font-mono text-xs flex flex-wrap items-center justify-between gap-2" aria-label="Canales clave de Discord">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-[var(--r-accent)] font-bold">Canales clave:</span>
+          <a href={linkTo.discordChannel("welcome")} class="underline underline-offset-2">#welcome</a>
+          <span class="opacity-40">·</span>
+          <a href={linkTo.discordChannel("races")} class="underline underline-offset-2">#races</a>
+          <span class="opacity-40">·</span>
+          <a href={linkTo.discordChannel("car-setup")} class="underline underline-offset-2">#car-setup</a>
+        </div>
+        <span id="dcInviteFallback" class="text-[11px] text-[var(--r-muted)]">
+          Invitación directa: <a href={discordData.inviteUrl} target="_blank" rel="noopener noreferrer" class="underline">{discordData.inviteUrl}</a>
+        </span>
+      </div>
 
       <div class="dc-cats">
         {discordData.categories.map((cat) => {
@@ -191,6 +206,19 @@ const canonical = "https://muntru.me/discord/";
         copyBtn.textContent = "Comando copiado";
         setTimeout(() => { copyBtn.textContent = prev || "Copiar comando /alta"; }, 1800);
       } catch {}
+    });
+
+    const copyInviteBtn = document.getElementById("dcCopyInviteBtn") as HTMLButtonElement | null;
+    copyInviteBtn?.addEventListener("click", async () => {
+      const url = copyInviteBtn.dataset.inviteUrl || "";
+      if (!url) return;
+      try {
+        await navigator.clipboard.writeText(url);
+        copyInviteBtn.textContent = "Copiado ✓";
+        setTimeout(() => { copyInviteBtn.textContent = "Copiar invitación"; }, 2000);
+      } catch {
+        window.open(url, "_blank", "noopener,noreferrer");
+      }
     });
 
     const syncDiscordLang = () => {
