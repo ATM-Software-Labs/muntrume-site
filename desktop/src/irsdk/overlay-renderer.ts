@@ -235,13 +235,11 @@ function v2LicIr(lic: string | undefined, decimals: 1 | 2, ir: number, irDelta: 
   }
   if (showIr && ir > 0) {
     let d = "";
-    if (irDelta !== null) {
+    if (irDelta === null || !Number.isFinite(irDelta)) {
+      d = `<span class="d" data-ir-mode="sim" data-shadow-ir-delta="0" title="Sesión no oficial / simulada">±0</span>`;
+    } else {
       const v = Math.round(irDelta);
-      d = v > 0
-        ? `<span class="d up">${V2_CHEVRON_UP}${v}</span>`
-        : v < 0
-          ? `<span class="d down">${V2_CHEVRON_DOWN}${Math.abs(v)}</span>`
-          : `<span class="d">±0</span>`;
+      d = `<span class="d" data-ir-mode="locked" data-shadow-ir-delta="${v}" title="iRating congelado en carrera">±0</span>`;
     }
     parts.push(`<span class="c-ir n"><span>${compactIr ? formatIrCompact(ir) : ir}</span>${d}</span>`);
   }

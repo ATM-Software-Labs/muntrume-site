@@ -161,8 +161,8 @@ export async function mountHotlapStudio(params: {
   const originBadge = badgeMap[resolvedSource];
   const hasMedia = Boolean(clip || ref);
   const coachLine = params.coachSummary
-    ? `<span class="text-emerald-300">${escapeHtml(params.coachSummary)}</span>`
-    : `<span class="text-r-muted">Sin .ibt cargado · carga una vuelta para ver pérdidas por curva.</span>`;
+    ? `<span class="text-emerald-300">${escapeHtml(params.coachSummary)}</span> <span class="ml-1.5 inline-flex items-center rounded border border-emerald-500/40 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">IBT 0..1 listo</span>`
+    : `<span class="text-r-muted">Sin .ibt cargado · Exportador JSON/NDJSON 0..1 listo (fallback: Ver en iRacing Replay).</span>`;
   const sessionLabel = [car, track].filter(Boolean).join(" · ") || "Sin sesión ni vuelta cargada";
   const embedded = inTauri();
 
@@ -283,4 +283,85 @@ export async function mountHotlapStudio(params: {
     if (!host) return;
     host.innerHTML = `<iframe id="hotlapYtFrame" class="w-full h-56 rounded-xl border-0 bg-black" src="${escapeHtml(safeEmbedUrl(ref.videoId))}" title="${escapeHtml(ref.title)}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
   });
+}
+
+export interface TelemetryLapSample {
+  lapDistPct: number;
+  speed?: number;
+  throttle?: number;
+  brake?: number;
+  steer?: number;
+  gear?: number;
+  rpm?: number;
+  lapNumber?: number;
+  isOutLap?: boolean;
+  isInLap?: boolean;
+}
+
+export function isValidComparisonLap(lap: {
+  lapNumber: number;
+  isOutLap?: boolean;
+  isInLap?: boolean;
+}): boolean {
+  return Number.isFinite(lap.lapNumber) && lap.lapNumber > 0 && !lap.isOutLap && !lap.isInLap;
+}
+
+export function evaluateTrackCarMatch(
+  session: { trackId?: string | number | null; carId?: string | number | null },
+  ref: { trackId?: string | number | null; carId?: string | number | null }
+): { allowed: boolean; badge: "Exacta" | "Circuito distinto" | "Sin comparar" } {
+  const sTrack = String(session.trackId ?? "").trim().toLowerCase();
+  const rTrack = String(ref.trackId ?? "").trim().toLowerCase();
+  const sCar = String(session.carId ?? "").trim().toLowerCase();
+  const rCar = String(ref.carId ?? "").trim().toLowerCase();
+  if (!sTrack || !rTrack || !sCar || !rCar) {
+    return { allowed: false, badge: "Sin comparar" };
+  }
+  if (sTrack !== rTrack || sCar !== rCar) {
+    return { allowed: false, badge: "Circuito distinto" };
+  }
+  return { allowed: true, badge: "Exacta" };
+}
+
+export function normalizeTelemetryByDistance(
+  samples: TelemetryLapSample[],
+  options: { format?: "json" | "ndjson"; steps?: number } = {}
+): { ok: true; format: "json" | "ndjson"; data: string; count: number } | { ok: false; fallback: "Ver en iRacing Replay" } {
+  const valid = samples.filter((s) =>
+    Number.isFinite(s.lapDistPct) &&
+    s.lapDistPct >= 0 &&
+    s.lapDistPct <= 1 &&
+    (s.lapNumber === undefined || isValidComparisonLap({ lapNumber: s.lapNumber, isOutLap: s.isOutLap, isInLap: s.isInLap }))
+  );
+  if (valid.length === 0) {
+    return { ok: false, fallback: "Ver en iRacing Replay" };
+  }
+  const sorted = [...valid].sort((a, b) => a.lapDistPct - b.lapDistPct);
+  const steps = Math.max(2, options.steps ?? sorted.length);
+  const normalized = Array.from({ length: steps }, (_, i) => {
+    const target = steps === 1 ? 0 : i / (steps - 1);
+    let nearest = sorted[0];
+    let bestDiff = Math.abs(nearest.lapDistPct - target);
+    for (let j = 1; j < sorted.length; j++) {
+      const d = Math.abs(sorted[j].lapDistPct - target);
+      if (d < bestDiff) {
+        bestDiff = d;
+        nearest = sorted[j];
+      }
+    }
+    return {
+      distPct: Number(target.toFixed(4)),
+      speed: nearest.speed ?? 0,
+      throttle: nearest.throttle ?? 0,
+      brake: nearest.brake ?? 0,
+      steer: nearest.steer ?? 0,
+      gear: nearest.gear ?? 0,
+      rpm: nearest.rpm ?? 0,
+    };
+  });
+  const format = options.format ?? "json";
+  const data = format === "ndjson"
+    ? normalized.map((row) => JSON.stringify(row)).join("\n")
+    : JSON.stringify(normalized);
+  return { ok: true, format, data, count: normalized.length };
 }

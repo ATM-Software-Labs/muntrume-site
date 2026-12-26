@@ -4157,7 +4157,19 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
   if (wheelCardInit && typeof localStorage !== "undefined") {
     const wy = localStorage.getItem("mmt-wheel-pos-y") || "34";
     wheelCardInit.style.bottom = `${wy}px`;
+    if (localStorage.getItem("mmt-hud-show-wheel") !== "1") {
+      wheelCardInit.style.display = "none";
+    }
   }
+  const applySafeAnchor = (id: string, pos: Record<string, string>) => {
+    const el = document.getElementById(id);
+    if (!el || el.style.top || el.style.bottom || el.style.left || el.style.right) return;
+    Object.assign(el.style, pos);
+  };
+  applySafeAnchor("floatStandingsCard", { top: "16px", left: "16px" });
+  applySafeAnchor("floatFuelCard", { top: "16px", right: "16px" });
+  applySafeAnchor("floatDeltaBarCard", { top: "16px", right: "16px" });
+  applySafeAnchor("floatRadarCard", { bottom: "16px", right: "16px" });
   const centerDock = document.getElementById("floatCenterStatusDock");
   if (centerDock && typeof localStorage !== "undefined") {
     const anchor = localStorage.getItem("mmt-status-dock-anchor") || "mirror";
@@ -5718,11 +5730,13 @@ function safeRenderWidget(el: HTMLElement | null, fn: () => void): void {
       vis.applyElementVisibility(document.getElementById("floatCenterStatusDock"), floatEditMode || (replayAllowed && !disabledWidgets.has("conditions") && irsdkState.onPitRoad && vis.getReplayHudMode() !== "hidden"));
       vis.applyElementVisibility(document.getElementById("floatTrackMapCard"), floatEditMode || mapShow);
       const pedalsOn = !syncPedalsGate(disabledWidgets);
+      const showWheelByOpt = localStorage.getItem("mmt-hud-show-wheel") === "1";
+      const showCenterBarsByOpt = localStorage.getItem("mmt-hud-show-center-bars") === "1";
       vis.applyElementVisibility(document.getElementById("floatInputsCard"), pedalsOn && (floatEditMode || inpShow));
-      vis.applyElementVisibility(document.getElementById("floatSteeringWheelCard"), pedalsOn && (floatEditMode || inpShow));
+      vis.applyElementVisibility(document.getElementById("floatSteeringWheelCard"), pedalsOn && (floatEditMode || (inpShow && showWheelByOpt && !disabledWidgets.has("wheel"))));
       vis.applyElementVisibility(document.getElementById("floatWaveformCard"), floatEditMode || waveShow);
-      vis.applyElementVisibility(document.getElementById("floatClusterCard"), floatEditMode || (cockpitVisible && !disabledWidgets.has("cluster")));
-      vis.applyElementVisibility(document.getElementById("floatShiftLightsRow"), floatEditMode || (cockpitVisible && !disabledWidgets.has("lights")));
+      vis.applyElementVisibility(document.getElementById("floatClusterCard"), floatEditMode || (cockpitVisible && showCenterBarsByOpt && !disabledWidgets.has("cluster")));
+      vis.applyElementVisibility(document.getElementById("floatShiftLightsRow"), floatEditMode || (cockpitVisible && showCenterBarsByOpt && !disabledWidgets.has("lights")));
       // t342: per-widget session rules (Qualy / first 2 Qualy laps / race lap 1). Never while F9 or Forzar visible.
       applySessionHideRules(irsdkState, floatEditMode || forceVisible || document.documentElement.classList.contains("overlay-editing"));
 
