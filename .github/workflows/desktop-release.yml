@@ -324,6 +324,7 @@ jobs:
       - name: Publish SHA-256 checksums
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.meta.outputs.name }}
         run: |
           mkdir -p sums && cd sums
@@ -336,6 +337,7 @@ jobs:
         if: always()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
         run: |
           gh release list --limit 50 --json tagName,createdAt --jq 'sort_by(.createdAt) | reverse | .[3:] | .[].tagName' | while read -r tag; do
             [ -n "$tag" ] || continue

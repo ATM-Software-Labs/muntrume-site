@@ -1,0 +1,90 @@
+[
+  {
+    "id": "new-year",
+    "date": "01-01",
+    "recurring": true,
+    "kind": "holiday",
+    "titleEs": "¡Feliz Año Nuevo, Muntrume!",
+    "titleEn": "Happy New Year, Muntrume!",
+    "bodyEs": "Arrancamos un nuevo año en pista. Gracias a todo el equipo y la comunidad por cada stint, setup y carrera limpia.",
+    "bodyEn": "We kick off a new year on track. Thanks to the entire team and community for every stint, setup, and clean race.",
+    "imageUrl": "https://muntru.me/assets/img/og-setups.jpg"
+  },
+  {
+    "id": "daytona-24h-2027",
+    "date": "2027-01-23",
+    "recurring": false,
+    "kind": "event",
+    "titleEs": "Special Event · 24 Horas de Daytona",
+    "titleEn": "Special Event · 24 Hours of Daytona",
+    "bodyEs": "Llega la primera gran cita de resistencia del año. Revisa setups y estrategia en muntru.me/endurance/ y muntru.me/overlay/.",
+    "bodyEn": "The first major endurance race of the year is here. Check setups and strategy at muntru.me/endurance/ and muntru.me/overlay/.",
+    "imageUrl": "https://muntru.me/assets/img/og-setups.jpg"
+  },
+  {
+    "id": "sebring-12h-2027",
+    "date": "2027-03-20",
+    "recurring": false,
+    "kind": "event",
+    "titleEs": "Special Event · 12 Horas de Sebring",
+    "titleEn": "Special Event · 12 Hours of Sebring",
+    "bodyEs": "Baches, calor y tráfico multiclase. Prepara tus stints y combustible en muntru.me/endurance/.",
+    "bodyEn": "Bumps, heat, and multiclass traffic. Plan your stints and fuel windows at muntru.me/endurance/.",
+    "imageUrl": "https://muntru.me/assets/img/og-setups.jpg"
+  },
+  {
+    "id": "nurburgring-24h-2027",
+    "date": "2027-05-15",
+    "recurring": false,
+    "kind": "event",
+    "titleEs": "Special Event · 24 Horas de Nürburgring",
+    "titleEn": "Special Event · 24 Hours of Nürburgring",
+    "bodyEs": "El Infierno Verde espera al equipo MMT. Consulta setups seguros y guías en muntru.me/setups/.",
+    "bodyEn": "The Green Hell awaits Team MMT. Check safe setups and guides at muntru.me/setups/.",
+    "imageUrl": "https://muntru.me/assets/img/og-setups.jpg"
+  },
+  {
+    "id": "watkins-glen-6h-2027",
+    "date": "2027-06-26",
+    "recurring": false,
+    "kind": "event",
+    "titleEs": "Special Event · 6 Horas de Watkins Glen",
+    "titleEn": "Special Event · 6 Hours of Watkins Glen",
+    "bodyEs": "Alta velocidad y gestión de tráfico en The Glen. Lleva tus stints listos en muntru.me/endurance/.",
+    "bodyEn": "High speed and traffic management at The Glen. Have your stints ready at muntru.me/endurance/.",
+    "imageUrl": "https://muntru.me/assets/img/og-setups.jpg"
+  },
+  {
+    "id": "spa-24h-2027",
+    "date": "2027-07-17",
+    "recurring": false,
+    "kind": "event",
+    "titleEs": "Special Event · 24 Horas de Spa",
+    "titleEn": "Special Event · 24 Hours of Spa",
+    "bodyEs": "Eau Rouge, noche y clima variable en las Ardenas. Setups y overlay listos en muntru.me/overlay/.",
+    "bodyEn": "Eau Rouge, night racing, and changeable weather in the Ardennes. Setups and overlay ready at muntru.me/overlay/.",
+    "imageUrl": "https://muntru.me/assets/img/og-setups.jpg"
+  },
+  {
+    "id": "petit-le-mans-2027",
+    "date": "2027-10-09",
+    "recurring": false,
+    "kind": "event",
+    "titleEs": "Special Event · Petit Le Mans",
+    "titleEn": "Special Event · Petit Le Mans",
+    "bodyEs": "10 horas en Road Atlanta para cerrar el ciclo de resistencia. Consulta los planes en muntru.me/endurance/.",
+    "bodyEn": "10 hours at Road Atlanta to close out the endurance cycle. Check your race plans at muntru.me/endurance/.",
+    "imageUrl": "https://muntru.me/assets/img/og-setups.jpg"
+  },
+  {
+    "id": "christmas",
+    "date": "12-25",
+    "recurring": true,
+    "kind": "holiday",
+    "titleEs": "¡Feliz Navidad, Muntrume!",
+    "titleEn": "Merry Christmas, Muntrume!",
+    "bodyEs": "Felices fiestas a toda la familia MMT. ¡Nos vemos en pista para la próxima temporada!",
+    "bodyEn": "Happy holidays to the entire MMT family. See you on track next season!",
+    "imageUrl": "https://muntru.me/assets/img/og-setups.jpg"
+  }
+]

@@ -733,5 +733,86 @@ const finalSchema = {
   <script is:inline src="/assets/js/ux-kit.js?v=u1" defer></script>
   <script src="/assets/js/motion.js?v=t341" defer></script>
   <script is:inline src="/assets/js/shell.js?v=s3" defer></script>
+  <script is:inline>
+    (() => {
+      if (document.documentElement.classList.contains("overlay-mode")) return;
+      const STORAGE_KEY = "mmt-xmas-mode";
+      const params = new URLSearchParams(location.search);
+      const ov = params.get("xmas") ?? params.get("navidad");
+      let active = false;
+      if (ov === "0" || ov === "false") active = false;
+      else if (ov === "1" || ov === "true") active = true;
+      else {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored === "0") active = false;
+        else if (stored === "1") active = true;
+        else {
+          const now = new Date();
+          const m = now.getMonth() + 1;
+          const d = now.getDate();
+          active = m === 12 || (m === 1 && d <= 10);
+        }
+      }
+      if (!active) return;
+      const STYLE_ID = "mmt-xmas-style";
+      const LAYER_ID = "mmt-xmas-layer";
+      const disable = () => {
+        document.getElementById(LAYER_ID)?.remove();
+        document.getElementById(STYLE_ID)?.remove();
+        document.documentElement.classList.remove("mmt-xmas-paused");
+      };
+      window.__disableXmasMode = disable;
+      if (document.getElementById(LAYER_ID)) return;
+      const style = document.createElement("style");
+      style.id = STYLE_ID;
+      style.textContent = `#${LAYER_ID}{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}#${LAYER_ID} .mmt-xmas-lights{position:absolute;top:0;left:0;right:0;height:6px;display:flex;justify-content:space-around;opacity:.72}#${LAYER_ID} .mmt-xmas-bulb{width:5px;height:5px;border-radius:9999px;background:#fbbf24;box-shadow:0 0 6px #fbbf24}#${LAYER_ID} .mmt-xmas-bulb:nth-child(3n+1){background:#ef4444;box-shadow:0 0 6px #ef4444}#${LAYER_ID} .mmt-xmas-bulb:nth-child(3n+2){background:#10b981;box-shadow:0 0 6px #10b981}#${LAYER_ID} .mmt-xmas-flake{position:absolute;top:-12px;width:4px;height:4px;border-radius:9999px;background:rgba(248,250,252,.72);animation:mmtXmasFall var(--d,10s) linear infinite;animation-delay:var(--delay,0s)}@keyframes mmtXmasFall{0%{transform:translateY(0) translateX(0);opacity:0}12%{opacity:.8}88%{opacity:.6}100%{transform:translateY(102vh) translateX(18px);opacity:0}}html.mmt-xmas-paused #${LAYER_ID} .mmt-xmas-flake{animation-play-state:paused}@media (prefers-reduced-motion: reduce){#${LAYER_ID} .mmt-xmas-flake{animation:none;display:none}}`;
+      document.head.appendChild(style);
+      const layer = document.createElement("div");
+      layer.id = LAYER_ID;
+      layer.setAttribute("aria-hidden", "true");
+      const lights = document.createElement("div");
+      lights.className = "mmt-xmas-lights";
+      for (let i = 0; i < 12; i++) {
+        const b = document.createElement("span");
+        b.className = "mmt-xmas-bulb";
+        lights.appendChild(b);
+      }
+      layer.appendChild(lights);
+      const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!reduced) {
+        for (let i = 0; i < 14; i++) {
+          const f = document.createElement("span");
+          f.className = "mmt-xmas-flake";
+          f.style.left = `${(i * 7.3 + 2) % 98}%`;
+          f.style.setProperty("--d", `${9 + (i % 5) * 2.2}s`);
+          f.style.setProperty("--delay", `-${(i * 1.1).toFixed(1)}s`);
+          layer.appendChild(f);
+        }
+      }
+      document.body.appendChild(layer);
+      if (ov === "1" || ov === "true") {
+        const badge = document.createElement("span");
+        badge.className = "fixed bottom-2 left-2 z-30 rounded border border-emerald-500/40 bg-black/70 px-2 py-0.5 font-mono text-[10px] text-emerald-300";
+        badge.textContent = "Navidad activo · caduca 10 ene · ?xmas=0";
+        layer.appendChild(badge);
+      }
+      const syncPause = () => document.documentElement.classList.toggle("mmt-xmas-paused", document.hidden || !document.hasFocus());
+      document.addEventListener("visibilitychange", syncPause);
+      window.addEventListener("blur", syncPause);
+      window.addEventListener("focus", syncPause);
+      syncPause();
+    })();
+    (() => {
+      const host = location.hostname.toLowerCase();
+      if (host !== "skins.muntru.me" && host !== "ai.muntru.me" && host !== "ai.trujillomingorance.com") return;
+      const MAIN_PREFIXES = ["/endurance", "/setups", "/bop", "/drivers", "/calendar", "/overlay", "/paddock", "/garage", "/telemetry", "/tracks", "/cars", "/series", "/guides"];
+      document.querySelectorAll('a[href^="/"]').forEach((a) => {
+        const href = a.getAttribute("href") || "";
+        if (MAIN_PREFIXES.some((p) => href === p || href.startsWith(p + "/"))) {
+          a.setAttribute("href", "https://muntru.me" + href);
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
