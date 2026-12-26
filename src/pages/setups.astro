@@ -234,11 +234,54 @@ for (const r of enriched) {
           </p>
         </div>
         <div class="st-head-actions">
-          <a data-i18n="p.13kx32h" href={ROUTES.garage} class="r-btn r-btn--primary">Abrir Garage Completo →</a>
+          <a data-i18n="p.13kx32h" href={ROUTES.garage} class="r-btn r-btn--primary">Abrir Vault</a>
           <a data-i18n="p.120vtsk" href={ROUTES.calendar} class="r-btn r-btn--ghost">Calendario 2027S1</a>
-          <a data-i18n="p.1aui1ib" href={ROUTES.telemetry} class="r-btn r-btn--ghost">Telemetría &amp; Fuel</a>
+          <a data-i18n="p.1aui1ib" href={ROUTES.telemetry} class="r-btn r-btn--ghost">Ver Guía</a>
         </div>
       </header>
+
+      <!-- Selector compacto de 3 pestañas -->
+      <section class="rounded-xl border border-[var(--r-line)] bg-[var(--r-surface)] p-3 font-mono text-xs" aria-label="Criterios de setup">
+        <div class="flex flex-wrap gap-1.5 mb-2.5" role="tablist">
+          <button type="button" class="st-mode-tab px-2.5 py-1 rounded-lg border border-[var(--r-accent)] bg-[var(--r-accent)] text-[#04140d] font-bold cursor-pointer" data-st-tab="safe" role="tab" aria-selected="true">Base Segura</button>
+          <button type="button" class="st-mode-tab px-2.5 py-1 rounded-lg border border-[var(--r-line)] text-[var(--r-muted)] font-bold cursor-pointer" data-st-tab="qual" role="tab" aria-selected="false">Clasificación</button>
+          <button type="button" class="st-mode-tab px-2.5 py-1 rounded-lg border border-[var(--r-line)] text-[var(--r-muted)] font-bold cursor-pointer" data-st-tab="wet" role="tab" aria-selected="false">Lluvia/Stint</button>
+        </div>
+        <div data-st-panel="safe" class="text-[var(--r-muted)] space-y-0.5">
+          <p>• Balance estable en frenada y salida de curva lenta.</p>
+          <p>• TC/ABS conservadores para tandas largas sin sobrecalentar.</p>
+          <p>• Ideal para primeras vueltas y carrera limpia.</p>
+        </div>
+        <div data-st-panel="qual" class="text-[var(--r-muted)] space-y-0.5" hidden>
+          <p>• Combustible mínimo y menor ala para pico de ritmo.</p>
+          <p>• Frenada más adelantada y mayor rotación en entrada.</p>
+          <p>• Pensado para 2 vueltas rápidas consecutivas.</p>
+        </div>
+        <div data-st-panel="wet" class="text-[var(--r-muted)] space-y-0.5" hidden>
+          <p>• Más altura y suspensión suave para bordillos y agua.</p>
+          <p>• Mayor TC/ABS y reparto de freno hacia atrás.</p>
+          <p>• Prioriza consistencia y tracción en todo el stint.</p>
+        </div>
+      </section>
+      <script is:inline>
+        document.querySelectorAll(".st-mode-tab").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const target = btn.getAttribute("data-st-tab");
+            document.querySelectorAll(".st-mode-tab").forEach((b) => {
+              const active = b.getAttribute("data-st-tab") === target;
+              b.setAttribute("aria-selected", active ? "true" : "false");
+              b.classList.toggle("bg-[var(--r-accent)]", active);
+              b.classList.toggle("border-[var(--r-accent)]", active);
+              b.classList.toggle("text-[#04140d]", active);
+              b.classList.toggle("text-[var(--r-muted)]", !active);
+              b.classList.toggle("border-[var(--r-line)]", !active);
+            });
+            document.querySelectorAll("[data-st-panel]").forEach((p) => {
+              p.toggleAttribute("hidden", p.getAttribute("data-st-panel") !== target);
+            });
+          });
+        });
+      </script>
 
       <!-- Píldoras de categoría superiores (mismo estilo que /garage/) -->
       <div data-i18n-aria="p.tgkwm3" class="st-catbar" role="group" aria-label="Filtrar por categoría">

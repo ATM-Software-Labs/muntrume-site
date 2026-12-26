@@ -352,16 +352,6 @@ const appVersion = desktopPkg.version;
     <div class="r-wrap g-hero-grid">
       <div class="g-hero-copy">
         <div class="g-hero-pills">
-          <span class="g-live-pill">
-            <span class="g-live-dot" aria-hidden="true"></span>
-            <span>MMT · Sant Andreu, Barcelona</span>
-          </span>
-          <a href={ROUTES.app} class="g-version-pill">
-            <span>MMT Sync v{appVersion}</span>
-            <span class="g-pill-sep">·</span>
-            <span>60 Hz Native Rust</span>
-            <span aria-hidden="true">→</span>
-          </a>
           <button data-i18n-title="p.64bjer" type="button" id="heroLocalBridgeBadge" hidden class="g-bridge-live-pill" title="Lanzar Overlays directamente en tu iRacing local">
             <span class="g-live-dot" aria-hidden="true"></span>
             <span id="heroLocalBridgeText">MMT Sync Detectado · Lanzar HUD</span>
@@ -369,25 +359,20 @@ const appVersion = desktopPkg.version;
         </div>
 
         <h1 id="heroTitle" class="r-h1 g-hero-title">Muntrume Motorsport</h1>
-        <p class="r-lead" data-i18n="home.lead">Sim racing con criterio de ingeniería. Equipo oficial de iRacing en resistencia y sprint: telemetría, setups .sto y trabajo de equipo en Sports Car, GT3 y GT4.</p>
 
         <div class="r-hero__cta">
           <a href={ROUTES.app} class="r-btn r-btn--primary g-btn-glow">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-            <span data-i18n="p.tfkxc0">Descargar MMT Sync</span>
+            <span data-i18n="p.tfkxc0">Setup Vault / MMT Sync</span>
           </a>
-          <a href={ROUTES.garage} class="r-btn r-btn--ghost" data-i18n="home.cta.vault">Entrar al Garage</a>
-          <a data-i18n="p.nqk3zy" href={ROUTES.overlay} class="r-btn r-btn--ghost">Simulador HUD 60Hz</a>
-          <a data-i18n="p.1203rvg" href={ROUTES.login} class="r-btn r-btn--subtle">Acceso piloto →</a>
         </div>
 
-        <div class="r-hero__meta">
-          {figs.map(f => (
-            <div>
-              <strong data-i18n-num={f.n} data-g-count={f.n}>{es(f.n)}</strong>
-              <span data-i18n={f.k}>{f.l}</span>
-            </div>
-          ))}
+        <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] uppercase tracking-wider text-slate-300/80" aria-label="Dorsales del equipo">
+          <span><strong class="text-white">#16</strong> Mustang GT3</span>
+          <span aria-hidden="true" class="text-white/25">·</span>
+          <span><strong class="text-white">#1</strong> Porsche 911 GT3 R</span>
+          <span aria-hidden="true" class="text-white/25">·</span>
+          <span><strong class="text-white">#22</strong> McLaren 720S GT3</span>
         </div>
       </div>
     </div>
