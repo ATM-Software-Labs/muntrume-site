@@ -770,16 +770,29 @@ html.overlay-mode.overlay-editing #floatLayersControlPanel {
   pointer-events: auto;
 }
 
-.mmt-brand-svg,
+.mmt-brand-svg {
+  width: 24px !important;
+  height: 18px !important;
+  min-width: 18px !important;
+  min-height: 18px !important;
+  max-width: 28px !important;
+  max-height: 18px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 auto !important;
+  overflow: hidden !important;
+  filter: none;
+  color: var(--mmt-logo-color, currentColor);
+}
+
 .mmt-brand-svg > svg {
-  width: 22px !important;
-  height: 14px !important;
-  min-width: 22px !important;
-  min-height: 14px !important;
-  max-width: 22px !important;
-  max-height: 14px !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 28px !important;
+  max-height: 18px !important;
   display: block !important;
-  flex: 0 0 22px !important;
+  object-fit: contain !important;
   shape-rendering: geometricPrecision;
   filter: none;
   color: var(--mmt-logo-color, currentColor);

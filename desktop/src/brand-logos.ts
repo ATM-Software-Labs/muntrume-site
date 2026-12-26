@@ -32,7 +32,7 @@ const FALLBACK_BRAND_RULES: Array<[RegExp, BrandRule]> = [
   [/raygr|gr22|ff1600/i, { logo: "logo-ford", name: "Ford" }],
   [/formulavee|fvee|volkswagen|vwjetta|jettatdi|beetle/i, { logo: "logo-vw", name: "Volkswagen" }],
   [/mercedes|amg|\bmerc\b|w12|w13/i, { logo: "logo-mercedes", name: "Mercedes-AMG" }],
-  [/porsche|911|992|991|963|718|cayman|missionr|919|rsr/i, { logo: "logo-porsche", name: "Porsche" }],
+  [/porsche|911|992|991|963|718|cayman|missionr|919|rsr|pcup/i, { logo: "logo-porsche", name: "Porsche" }],
   [/ferrari|296|488|499p/i, { logo: "logo-ferrari", name: "Ferrari" }],
   [/bmw|m4gt|m4g82|m8gte|m2cs|m2g87|z4gt3|bmwm2|bmwm4|bmwlmdh|hybridv8/i, { logo: "logo-bmw", name: "BMW" }],
   [/audi|r8lms|rs3lms|90gto/i, { logo: "logo-audi", name: "Audi" }],
@@ -41,8 +41,8 @@ const FALLBACK_BRAND_RULES: Array<[RegExp, BrandRule]> = [
   [/aston|amvantage|amvalkyrie|vantagegt|valkyriegtp|dbr9/i, { logo: "logo-aston", name: "Aston Martin" }],
   [/cadillac|vseries|ctsvr/i, { logo: "logo-cadillac", name: "Cadillac" }],
   [/acura|arx06|arx01|hpd|nsx/i, { logo: "logo-acura", name: "Acura" }],
-  [/corvette|chevy|chevrolet|camaro|silverado|impala|montecarlo|vette|c8r|c7dp|c6r|z06|streetstock(?!eagle)/i, { logo: "logo-chevy", name: "Chevrolet" }],
-  [/ford|mustang|fr500|gt40|specracer|fiesta|thunderbird|fusion|f150|ministock|streetstockeagle/i, { logo: "logo-ford", name: "Ford" }],
+  [/stockcarsford|mustang|fr500|gt40|specracer|fiesta|thunderbird|fusion|f150|ministock|streetstockeagle|\bford\b/i, { logo: "logo-ford", name: "Ford" }],
+  [/stockcarschevy|corvette|chevy|chevrolet|camaro|silverado|impala|montecarlo|vette|c8r|c7dp|c6r|z06|streetstock(?!eagle)/i, { logo: "logo-chevy", name: "Chevrolet" }],
   [/toyota|gr86|supra|tundra|camry/i, { logo: "logo-toyota", name: "Toyota" }],
   [/mazda|mx5|miata|solstice/i, { logo: "logo-mazda", name: "Mazda" }],
   [/honda|civic/i, { logo: "logo-honda", name: "Honda" }],
@@ -50,7 +50,7 @@ const FALLBACK_BRAND_RULES: Array<[RegExp, BrandRule]> = [
   [/renault|clio|formularenault/i, { logo: "logo-renault", name: "Renault" }],
   [/trucksram|ram1500/i, { logo: "logo-ram", name: "Ram" }],
   [/formulair04|ir04|fiacrosscar|fiaf4|\bf4\b|\bfia\b/i, { logo: "logo-fia", name: "FIA" }],
-  [/euronascar|nascar|nextgen|xfinity|arca|gen4grandnational|skmodified|tourmodified|legends/i, { logo: "logo-nascar", name: "NASCAR" }],
+  [/euronascar|nextgen|xfinity|arca|gen4grandnational|skmodified|tourmodified|legends|\bnascar\b/i, { logo: "logo-nascar", name: "NASCAR" }],
   [/dirtlatemodel|dirtmodified|dirtumpmod|dirtstreetstock|dirtcar/i, { logo: "logo-dirtcar", name: "DIRTcar" }],
   [/silvercrown|dirtmidget|dirtsprintnonwinged|dirtmicrosprint|usac/i, { logo: "logo-usac", name: "USAC" }],
   [/dirtsprintwinged|dirtsprint305|\bsprint\b|worldofoutlaws/i, { logo: "logo-woo", name: "World of Outlaws" }],
@@ -181,11 +181,21 @@ export interface SupportedBrandEntry {
   license: string;
 }
 
+const DUPLICATE_CAR_FOLDERS = new Set([
+  "mx5mx52016",
+  "mxmx52016",
+  "formulaveeformulavee2",
+  "formulaveeformulavee3",
+  "caterhamcaterham420r",
+  "caterhamcaterhamacademy",
+]);
+
 export function getSupportedBrandsCatalog(): SupportedBrandEntry[] {
   const groups = new Map<string, SupportedBrandEntry>();
 
   const sortedCars = [...CAR_CATALOG_LIST].sort((a, b) => a.carFolder.localeCompare(b.carFolder));
   for (const car of sortedCars) {
+    if (DUPLICATE_CAR_FOLDERS.has(normKey(car.carFolder))) continue;
     const info = getCarBrandInfo(car.carFolder);
     const logoId = `logo-${info.id}`;
     const key = info.name;

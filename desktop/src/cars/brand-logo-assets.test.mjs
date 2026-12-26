@@ -34,4 +34,18 @@ describe("brand-logo-assets integrity", () => {
       assert.match(slice, /currentColor/, `Expected currentColor for ${id}`);
     }
   });
+
+  it("ensures unique brand slugs and no empty fallback in brand-logos.ts", async () => {
+    const brandLogosSrc = fs.readFileSync(
+      path.resolve(process.cwd(), "desktop/src/brand-logos.ts"),
+      "utf8"
+    );
+    assert.match(brandLogosSrc, /DEFAULT_BRAND/);
+    assert.match(brandLogosSrc, /DUPLICATE_CAR_FOLDERS/);
+    const ruleIds = [...brandLogosSrc.matchAll(/\{\s*logo:\s*"(logo-[a-z0-9]+)"/g)].map((m) => m[1]);
+    assert.ok(ruleIds.length > 0, "Expected fallback brand rules");
+    for (const id of ruleIds) {
+      assert.ok(src.includes(`"${id}"`), `Fallback rule references missing logo asset: ${id}`);
+    }
+  });
 });

@@ -192,15 +192,27 @@ const brandsSchema = {
               </div>
               <p class="text-[10px] text-[var(--r-muted)]" data-i18n={b.logoVerified ? "brands.logo" : "brands.nologo"}>{b.logoVerified ? "Emblema oficial HUD · Clic en el logo para SVG" : "Marca neutra HUD · Clic en el logo para SVG"}</p>
               <ul data-no-translate class="mt-1.5 space-y-0.5 max-h-40 overflow-y-auto pr-1">
-                {b.cars.map((car) => (
+                {b.cars.filter((car) => !car.legacy).map((car) => (
                   <li class="text-[10px] text-[var(--r-muted)] break-all flex items-baseline gap-1.5">
                     <span>{car.carFolder}</span>
-                    {car.legacy && (
-                      <span data-i18n="brands.legacy" class="shrink-0 rounded border border-amber-500/40 bg-amber-500/10 px-1 text-[9px] font-bold uppercase tracking-wide text-amber-600 dark:text-amber-400">Legacy</span>
-                    )}
                   </li>
                 ))}
               </ul>
+              {b.cars.some((car) => car.legacy) && (
+                <details class="mt-1.5">
+                  <summary class="text-[9px] font-bold uppercase tracking-wide text-amber-600 dark:text-amber-400 cursor-pointer select-none">
+                    Legacy ({b.cars.filter((car) => car.legacy).length})
+                  </summary>
+                  <ul data-no-translate class="mt-1 space-y-0.5 max-h-28 overflow-y-auto pr-1">
+                    {b.cars.filter((car) => car.legacy).map((car) => (
+                      <li class="text-[10px] text-[var(--r-muted)] break-all flex items-baseline gap-1.5">
+                        <span>{car.carFolder}</span>
+                        <span data-i18n="brands.legacy" class="shrink-0 rounded border border-amber-500/40 bg-amber-500/10 px-1 text-[9px] font-bold uppercase tracking-wide text-amber-600 dark:text-amber-400">Legacy</span>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
             </div>
 
             <!-- Bottom: Real Standings 24px Row Preview -->
