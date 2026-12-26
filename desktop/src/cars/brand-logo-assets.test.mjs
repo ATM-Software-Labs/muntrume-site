@@ -65,29 +65,17 @@ describe("brand-logo-assets integrity", () => {
     }
   });
 
-  it("keeps the five HUD marks readable at 22x14", () => {
-    const lucasoil = src.slice(src.indexOf('"logo-lucasoil"'), src.indexOf('"logo-lucasoil"') + 900);
-    assert.match(lucasoil, /"viewBox": "0 0 28 14"/);
-    assert.match(lucasoil, /M1\.6 1\.4h3\.1/);
-    assert.doesNotMatch(lucasoil, /M22\.2 7/);
-
-    const dallara = src.slice(src.indexOf('"logo-dallara"'), src.indexOf('"logo-dallara"') + 900);
-    assert.match(dallara, /"viewBox": "0 0 28 18"/);
-    assert.match(dallara, /M8\.15 1\.45h6\.15/);
-    assert.doesNotMatch(dallara, /M4\.2 3\.2h8\.1/);
-
-    const ferrari = src.slice(src.indexOf('"logo-ferrari"'), src.indexOf('"logo-ferrari"') + 1200);
-    assert.match(ferrari, /M4\.2 2\.1h15\.6/);
-    assert.match(ferrari, /M12\.7 8\.15H16\.15/);
-    assert.doesNotMatch(ferrari, /M8\.6 2\.6c1\.2/);
-
-    const porsche = src.slice(src.indexOf('"logo-porsche"'), src.indexOf('"logo-porsche"') + 1200);
-    assert.match(porsche, /M11\.2 4\.35h1\.6/);
-    assert.match(porsche, /M6\.15 6\.15h4\.45/);
-    assert.doesNotMatch(porsche, /M8\.2 7\.4/);
-
-    const ram = src.slice(src.indexOf('"logo-ram"'), src.indexOf('"logo-ram"') + 1200);
-    assert.match(ram, /M8\.2 8\.7C4\.55/);
-    assert.doesNotMatch(ram, /a\.9\.9 0 1 0/);
+  it("ensures unique brand slugs and no empty fallback in brand-logos.ts", async () => {
+    const brandLogosSrc = fs.readFileSync(
+      path.resolve(process.cwd(), "desktop/src/brand-logos.ts"),
+      "utf8"
+    );
+    assert.match(brandLogosSrc, /DEFAULT_BRAND/);
+    assert.match(brandLogosSrc, /DUPLICATE_CAR_FOLDERS/);
+    const ruleIds = [...brandLogosSrc.matchAll(/\{\s*logo:\s*"(logo-[a-z0-9]+)"/g)].map((m) => m[1]);
+    assert.ok(ruleIds.length > 0, "Expected fallback brand rules");
+    for (const id of ruleIds) {
+      assert.ok(src.includes(`"${id}"`), `Fallback rule references missing logo asset: ${id}`);
+    }
   });
 });

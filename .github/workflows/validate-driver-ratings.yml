@@ -1,0 +1,57 @@
+name: Validate Driver Ratings Snapshot
+
+on:
+  pull_request:
+    paths:
+      - "src/data/driver-ratings.json"
+      - "public/data/driver-ratings.json"
+      - "scripts/update-driver-ratings.mjs"
+      - "workers/muntru-bot/race-helpers.mjs"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+
+      - name: Validate schema, ranges & sync
+        run: |
+          node scripts/update-driver-ratings.mjs
+          node -e '
+            const fs = require("node:fs");
+            const a = JSON.stringify(JSON.parse(fs.readFileSync("src/data/driver-ratings.json", "utf8")));
+            const b = JSON.stringify(JSON.parse(fs.readFileSync("public/data/driver-ratings.json", "utf8")));
+            if (a !== b) {
+              console.error("src/data/driver-ratings.json and public/data/driver-ratings.json are out of sync");
+              process.exit(1);
+            }
+          '
+
+      - name: Check snapshot freshness (> 7 days warning)
+        run: |
+          node --input-type=module -e '
+            import fs from "node:fs";
+            import { checkDriversSnapshotAge } from "./workers/muntru-bot/race-helpers.mjs";
+            const snap = JSON.parse(fs.readFileSync("src/data/driver-ratings.json", "utf8"));
+            const age = checkDriversSnapshotAge(snap.updatedAt);
+            console.log(`Snapshot status: ${age.status} (${age.ageDays} days old, updatedAt=${snap.updatedAt})`);
+            if (age.status === "stale") {
+              console.log(`::warning file=src/data/driver-ratings.json::Driver ratings snapshot is stale (${age.ageDays} days old). Consider refreshing manual-shot data.`);
+            }
+          '
+
+      - name: Run race-helpers & skins unit tests
+        run: node --test workers/muntru-bot/race-helpers.test.mjs src/lib/skins/zero-friction.test.mjs

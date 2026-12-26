@@ -32,4 +32,34 @@ describe("skins template-manifest & ai-copilot", () => {
     assert.equal(editor.dispatch({ type: "undoLastAiAction" }).ok, true);
     assert.equal(editor.getState().number, 16);
   });
+
+  it("resists fuzzing payloads (NaN, Infinity, XSS, external URLs) without corrupting undo stack", () => {
+    const editor = createAiEditorState({ number: 16 });
+    assert.equal(editor.dispatch({ type: "setNumber", number: 22 }).ok, true);
+
+    const malicious = [
+      null,
+      undefined,
+      "setNumber",
+      { type: "setNumber", number: Number.NaN },
+      { type: "setNumber", number: Number.POSITIVE_INFINITY },
+      { type: "setNumber", number: 0 },
+      { type: "setNumber", number: 1000 },
+      { type: "setNumber", number: 16.5 },
+      { type: "setPalette", base: "javascript:alert(1)" },
+      { type: "setPalette", accent: "#fff" },
+      { type: "applyPreset", presetId: "<script>alert(1)</script>" },
+      { type: "assignLogoSlot", slotId: "hood_main", logoHash: "http://evil.example/logo.svg" },
+      { type: "toggleLayer", layerId: "https://evil.example", visible: true },
+    ];
+
+    for (const payload of malicious) {
+      const res = editor.dispatch(payload);
+      assert.equal(res.ok, false, `Expected rejection for ${JSON.stringify(payload)}`);
+    }
+
+    assert.equal(editor.getState().number, 22);
+    assert.equal(editor.dispatch({ type: "undoLastAiAction" }).ok, true);
+    assert.equal(editor.getState().number, 16);
+  });
 });
