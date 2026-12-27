@@ -1,4 +1,4 @@
-/** Canonical MMT Sync v0.9.0 release artifact names and URLs. */
+/** Canonical MMT Sync v0.9.1 release artifact names and URLs. */
 
 export const MMT_RELEASE_TAG_PREFIX = "desktop-v";
 

@@ -37,7 +37,7 @@ export function evaluateReleaseManifest(manifest, currentVersion, opts = {}) {
   if (cmp <= 0) {
     return { updateAvailable: false, canInstallNow: false, reason: "up_to_date", currentVersion, latestVersion: latest };
   }
-  const url = String(manifest.download_url || "").trim();
+  const url = String(manifest.url || manifest.download_url || "").trim();
   if (!url.startsWith("https://")) {
     return { updateAvailable: false, canInstallNow: false, reason: "insecure_download_url" };
   }
@@ -46,6 +46,7 @@ export function evaluateReleaseManifest(manifest, currentVersion, opts = {}) {
     return { updateAvailable: false, canInstallNow: false, reason: "invalid_sha256" };
   }
   const simRunning = Boolean(opts.simRunning);
+  const mandatory = Boolean(manifest.mandatory);
   return {
     updateAvailable: true,
     canInstallNow: !simRunning,
@@ -55,9 +56,16 @@ export function evaluateReleaseManifest(manifest, currentVersion, opts = {}) {
     downloadUrl: url,
     sha256,
     notes: String(manifest.notes || "").trim(),
+    mandatory,
+    buttonLabel: updateButtonLabel(latest),
     preserveLocalSetups: true,
     compatibleWithGuestAndDiscord: true,
   };
+}
+
+export function updateButtonLabel(version) {
+  const clean = String(version || "").trim().replace(/^v/i, "");
+  return clean ? `Actualizar a v${clean}` : "Actualizar";
 }
 
 export async function verifySha256Hex(buffer, expectedHex) {

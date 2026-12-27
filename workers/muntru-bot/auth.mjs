@@ -100,6 +100,97 @@ export function buildCookieHeader(name, value, { maxAge = SESSION_TTL_SEC, httpO
   return parts.join("; ");
 }
 
+export const SSO_COOKIE_NAME = "mm_sso_tk";
+export const AUTH_DB_BINDING = "muntrume_auth";
+export const VAULT_DB_BINDING = "muntrume_vault";
+
+export function createTraceId() {
+  const bytes = crypto.getRandomValues(new Uint8Array(8));
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export function readTraceId(request) {
+  const header = String(request?.headers?.get?.("X-Trace-Id") || "").trim();
+  if (/^[A-Za-z0-9._-]{8,64}$/.test(header)) return header;
+  return createTraceId();
+}
+
+export function mapUpstreamAuthStatus(status) {
+  const code = Number(status) || 0;
+  if (code === 401 || code === 400) return 401;
+  if (code === 403) return 403;
+  if (code === 503 || code === 404 || code === 502 || code >= 500) return 503;
+  if (code === 429) return 503;
+  return 503;
+}
+
+function wantsJson(request) {
+  return String(request?.headers?.get?.("Accept") || "").includes("application/json");
+}
+
+function escapeHtml(value) {
+  return String(value || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+export function oauthErrorResponse(request, { status, error, message, traceId }) {
+  const headers = {
+    "Cache-Control": "no-store",
+    "X-Trace-Id": traceId,
+    "X-Content-Type-Options": "nosniff",
+  };
+  if (wantsJson(request)) {
+    return new Response(JSON.stringify({ ok: false, error, message, trace_id: traceId }), {
+      status,
+      headers: { ...headers, "Content-Type": "application/json; charset=utf-8" },
+    });
+  }
+  const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Error de acceso Discord</title></head><body style="font-family:sans-serif;background:#0b0e14;color:#e2e8f0;padding:2rem"><h1>No se pudo completar el acceso con Discord</h1><p>${escapeHtml(message)}</p><p>trace_id: <code>${escapeHtml(traceId)}</code></p><p><a href="https://muntru.me/login/?discord_error=${encodeURIComponent(message)}&amp;trace_id=${encodeURIComponent(traceId)}" style="color:#10b981">Volver al inicio de sesión</a></p></body></html>`;
+  return new Response(html, {
+    status,
+    headers: { ...headers, "Content-Type": "text/html; charset=utf-8" },
+  });
+}
+
+function collectSetCookies(response) {
+  const headers = response?.headers;
+  if (!headers) return [];
+  if (typeof headers.getSetCookie === "function") return headers.getSetCookie();
+  const single = headers.get("Set-Cookie") || headers.get("set-cookie");
+  return single ? [single] : [];
+}
+
+export function rewriteSsoCookie(rawCookie) {
+  const raw = String(rawCookie || "").trim();
+  if (!raw) return "";
+  const name = raw.split("=")[0].trim();
+  if (name !== SSO_COOKIE_NAME && name !== "mm_sso_u") return "";
+  let out = raw;
+  if (!/;\s*Domain=/i.test(out)) out += "; Domain=.muntru.me";
+  else out = out.replace(/Domain=[^;]*/i, "Domain=.muntru.me");
+  if (!/;\s*Path=/i.test(out)) out += "; Path=/";
+  if (!/;\s*Secure/i.test(out)) out += "; Secure";
+  if (!/;\s*SameSite=/i.test(out)) out += "; SameSite=Lax";
+  return out;
+}
+
+export function buildSsoCookieFromToken(token, { maxAge = 604800 } = {}) {
+  const clean = String(token || "").trim();
+  if (!clean) return "";
+  return `${SSO_COOKIE_NAME}=${encodeURIComponent(clean)}; Domain=.muntru.me; Path=/; Max-Age=${Math.max(0, Math.floor(maxAge))}; SameSite=Lax; Secure`;
+}
+
+export function vaultBindingName() {
+  return VAULT_DB_BINDING;
+}
+
+export function authBindingName() {
+  return AUTH_DB_BINDING;
+}
+
 export function getOAuthConfig(env = {}, requestUrl = "") {
   const botOrigin = String(env.BOT_PUBLIC_URL || (requestUrl ? new URL(requestUrl).origin : "https://bot.muntru.me")).replace(/\/+$/, "");
   const clientId = String(env.DISCORD_CLIENT_ID || env.DISCORD_APPLICATION_ID || "1581452035994292278").trim();
@@ -182,16 +273,15 @@ export async function requirePanelAuth(request, env = {}) {
 }
 
 export async function handleDiscordLogin(request, env = {}) {
+  const traceId = readTraceId(request);
   const cfg = getOAuthConfig(env, request.url);
   if (!cfg.configured) {
-    return new Response(
-      JSON.stringify({
-        ok: false,
-        error: "discord_oauth_not_configured",
-        message: "Configura DISCORD_CLIENT_SECRET y SESSION_SECRET en Cloudflare Worker secrets para activar el login con Discord.",
-      }),
-      { status: 503, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } }
-    );
+    return oauthErrorResponse(request, {
+      status: 503,
+      error: "discord_oauth_not_configured",
+      message: "Configura DISCORD_CLIENT_SECRET y SESSION_SECRET en Cloudflare Worker secrets para activar el login con Discord.",
+      traceId,
+    });
   }
   const secret = getSessionSecret(env);
   const url = new URL(request.url);
@@ -217,14 +307,21 @@ export async function handleDiscordLogin(request, env = {}) {
       Location: authUrl.toString(),
       "Set-Cookie": buildCookieHeader(OAUTH_STATE_COOKIE, stateToken, { maxAge: 300, httpOnly: true }),
       "Cache-Control": "no-store",
+      "X-Trace-Id": traceId,
     },
   });
 }
 
 export async function handleDiscordCallback(request, env = {}, fetchImpl = globalThis.fetch) {
+  const traceId = readTraceId(request);
   const cfg = getOAuthConfig(env, request.url);
   if (!cfg.configured) {
-    return new Response(JSON.stringify({ ok: false, error: "discord_oauth_not_configured" }), { status: 503, headers: { "Content-Type": "application/json" } });
+    return oauthErrorResponse(request, {
+      status: 503,
+      error: "discord_oauth_not_configured",
+      message: "Discord OAuth2 no está configurado en el Worker.",
+      traceId,
+    });
   }
   const url = new URL(request.url);
   const code = String(url.searchParams.get("code") || "").trim();
@@ -234,12 +331,17 @@ export async function handleDiscordCallback(request, env = {}, fetchImpl = globa
   const statePayload = await verifyTokenPayload(cookies[OAUTH_STATE_COOKIE], secret);
 
   if (!code || !state || !statePayload || !safeEqual(state, String(statePayload.nonce || ""))) {
-    return new Response("Invalid OAuth2 state", { status: 400, headers: { "Cache-Control": "no-store" } });
+    return oauthErrorResponse(request, {
+      status: 401,
+      error: "invalid_oauth_state",
+      message: "El estado OAuth2 de Discord no es válido o ha caducado.",
+      traceId,
+    });
   }
 
   const tokenRes = await fetchImpl("https://discord.com/api/oauth2/token", {
     method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    headers: { "Content-Type": "application/x-www-form-urlencoded", "X-Trace-Id": traceId },
     body: new URLSearchParams({
       client_id: cfg.clientId,
       client_secret: cfg.clientSecret,
@@ -249,48 +351,89 @@ export async function handleDiscordCallback(request, env = {}, fetchImpl = globa
     }).toString(),
   });
   if (!tokenRes?.ok) {
-    return new Response("Discord OAuth2 token exchange failed", { status: 401, headers: { "Cache-Control": "no-store" } });
+    return oauthErrorResponse(request, {
+      status: 401,
+      error: "discord_token_exchange_failed",
+      message: "Discord rechazó el intercambio del código OAuth2.",
+      traceId,
+    });
   }
   const tokenData = await tokenRes.json();
   const accessToken = String(tokenData?.access_token || "");
   if (!accessToken) {
-    return new Response("Missing access_token", { status: 401, headers: { "Cache-Control": "no-store" } });
+    return oauthErrorResponse(request, {
+      status: 401,
+      error: "missing_access_token",
+      message: "Discord no devolvió access_token.",
+      traceId,
+    });
   }
 
   const meRes = await fetchImpl("https://discord.com/api/v10/users/@me", {
-    headers: { Authorization: `Bearer ${accessToken}` },
+    headers: { Authorization: `Bearer ${accessToken}`, "X-Trace-Id": traceId },
   });
   if (!meRes?.ok) {
-    return new Response("Failed to fetch Discord user", { status: 401, headers: { "Cache-Control": "no-store" } });
+    return oauthErrorResponse(request, {
+      status: 401,
+      error: "discord_user_fetch_failed",
+      message: "No se pudo leer el usuario de Discord.",
+      traceId,
+    });
   }
   const user = await meRes.json();
   if (statePayload.mode === "web") {
     const apiOrigin = String(env.MUNTRU_API_ORIGIN || "https://api.muntru.me").replace(/\/+$/, "");
     const botSecret = String(env.BOT_GUEST_SECRET || env.SEED_SECRET || env.DISCORD_BOT_TOKEN || "").trim();
     if (!botSecret) {
-      return new Response("Missing BOT_GUEST_SECRET", { status: 503, headers: { "Cache-Control": "no-store" } });
+      return oauthErrorResponse(request, {
+        status: 503,
+        error: "missing_bot_guest_secret",
+        message: "Falta BOT_GUEST_SECRET para crear la sesión web.",
+        traceId,
+      });
     }
     const avatarUrl = user.avatar
       ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=128`
       : null;
-    const bridgeRes = await fetchImpl(`${apiOrigin}/api/bot/discord-session`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Bot-Secret": botSecret,
-      },
-      body: JSON.stringify({
-        discord_user_id: String(user.id),
-        username: String(user.username || ""),
-        global_name: String(user.global_name || user.username || ""),
-        email: user.verified ? String(user.email || "") : "",
-        avatar_url: avatarUrl,
-        guest_key: String(statePayload.guest_key || ""),
-      }),
-    });
+    let bridgeRes;
+    try {
+      bridgeRes = await fetchImpl(`${apiOrigin}/api/bot/discord-session`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+          "X-Bot-Secret": botSecret,
+          "X-Trace-Id": traceId,
+        },
+        body: JSON.stringify({
+          discord_user_id: String(user.id),
+          username: String(user.username || ""),
+          global_name: String(user.global_name || user.username || ""),
+          email: user.verified ? String(user.email || "") : "",
+          avatar_url: avatarUrl,
+          guest_key: String(statePayload.guest_key || ""),
+          trace_id: traceId,
+        }),
+      });
+    } catch {
+      return oauthErrorResponse(request, {
+        status: 503,
+        error: "vault_session_unavailable",
+        message: "El API de sesión Muntrume no está disponible.",
+        traceId,
+      });
+    }
     const bridgeData = await bridgeRes?.json?.().catch(() => null);
+    const upstreamTrace = String(bridgeData?.trace_id || bridgeRes?.headers?.get?.("X-Trace-Id") || traceId).trim() || traceId;
     if (!bridgeRes?.ok || !bridgeData?.token) {
-      return new Response("Failed to create Muntrume session", { status: 502, headers: { "Cache-Control": "no-store" } });
+      const status = mapUpstreamAuthStatus(bridgeRes?.status);
+      const message = String(bridgeData?.error || bridgeData?.message || `El API de sesión respondió ${bridgeRes?.status || 503}.`);
+      return oauthErrorResponse(request, {
+        status,
+        error: String(bridgeData?.code || bridgeData?.error || "discord_session_failed"),
+        message,
+        traceId: upstreamTrace,
+      });
     }
     const safeNext = String(statePayload.next || "https://muntru.me/login/");
     let uEnc = "";
@@ -302,15 +445,24 @@ export async function handleDiscordCallback(request, env = {}, fetchImpl = globa
     const headers = new Headers({
       Location: target,
       "Cache-Control": "no-store",
+      "X-Trace-Id": upstreamTrace,
     });
     headers.append("Set-Cookie", buildCookieHeader(OAUTH_STATE_COOKIE, "", { maxAge: 0, httpOnly: true }));
+    const forwarded = collectSetCookies(bridgeRes).map(rewriteSsoCookie).filter(Boolean);
+    if (forwarded.length) {
+      for (const cookie of forwarded) headers.append("Set-Cookie", cookie);
+    } else {
+      headers.append("Set-Cookie", buildSsoCookieFromToken(bridgeData.token));
+    }
     return new Response(null, { status: 302, headers });
   }
   const isAdmin = await isDiscordAdminUser(user, env, fetchImpl);
   if (!isAdmin) {
-    return new Response("403 Forbidden: tu cuenta de Discord no tiene permisos de administración en Muntrume Motorsport.", {
+    return oauthErrorResponse(request, {
       status: 403,
-      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+      error: "discord_admin_required",
+      message: "Tu cuenta de Discord no tiene permisos de administración en Muntrume Motorsport.",
+      traceId,
     });
   }
 
@@ -335,6 +487,7 @@ export async function handleDiscordCallback(request, env = {}, fetchImpl = globa
   });
   headers.append("Set-Cookie", buildCookieHeader(SESSION_COOKIE_NAME, sessionToken, { maxAge: SESSION_TTL_SEC, httpOnly: true }));
   headers.append("Set-Cookie", buildCookieHeader(OAUTH_STATE_COOKIE, "", { maxAge: 0, httpOnly: true }));
+  headers.set("X-Trace-Id", traceId);
   return new Response(null, { status: 302, headers });
 }
 

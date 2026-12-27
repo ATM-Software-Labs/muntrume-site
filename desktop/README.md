@@ -1,5 +1,5 @@
 <p align="center">
-  <strong>MMT Sync v0.9.0 · Muntrume Motorsport</strong><br/>
+  <strong>MMT Sync v0.9.1 · Muntrume Motorsport</strong><br/>
   Centro de mando nativo en Rust + Tauri v2 para Windows y Linux: sincronización SHA-256 no destructiva de setups <code>.sto</code>, estrategia local, Overlays 60 Hz y captura IRSDK en Windows.
 </p>
 
@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img alt="Versión" src="https://img.shields.io/badge/versi%C3%B3n-0.9.0-10B981" />
+  <img alt="Versión" src="https://img.shields.io/badge/versi%C3%B3n-0.9.1-10B981" />
   <img alt="Tauri" src="https://img.shields.io/badge/Tauri-2.0-24C8DB?logo=tauri&logoColor=white" />
   <img alt="Rust" src="https://img.shields.io/badge/Rust-1.77+-000000?logo=rust&logoColor=white" />
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white" />

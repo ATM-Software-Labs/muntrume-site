@@ -1,6 +1,6 @@
 # MMT Sync on Linux
 
-MMT Sync v0.9.0 ships native Linux packages next to the Windows installers.
+MMT Sync v0.9.1 ships native Linux packages next to the Windows installers.
 
 ## Requirements
 
@@ -17,14 +17,14 @@ Debian / Ubuntu (`.deb`):
 
 ```bash
 sudo apt-get update
-sudo apt-get install -y ./MMT.Sync_0.9.0_amd64.deb
+sudo apt-get install -y ./MMT.Sync_0.9.1_amd64.deb
 ```
 
 AppImage:
 
 ```bash
-chmod +x MMT.Sync_0.9.0_amd64.AppImage
-./MMT.Sync_0.9.0_amd64.AppImage
+chmod +x MMT.Sync_0.9.1_amd64.AppImage
+./MMT.Sync_0.9.1_amd64.AppImage
 ```
 
 Verify the download against `SHA256SUMS.txt` from the same GitHub release:

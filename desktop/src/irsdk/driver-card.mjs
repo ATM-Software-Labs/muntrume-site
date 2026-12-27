@@ -62,6 +62,6 @@ export function renderKappsCardSvg(input = {}) {
   <text x="812" y="358" font-family="ui-monospace,Consolas,monospace" font-size="22" fill="#94a3b8">CLASS PACE · CONF.</text>
   <text x="812" y="430" font-family="ui-monospace,Consolas,monospace" font-size="48" font-weight="800" fill="#fbbf24">${esc(paceStr)}</text>
   <text x="812" y="464" font-family="ui-monospace,Consolas,monospace" font-size="22" fill="#94a3b8">Confianza: ${p.confidencePct}%</text>
-  <text x="64" y="612" font-family="ui-monospace,Consolas,monospace" font-size="24" fill="#64748b">muntru.me · MMT Sync v0.9.0 · Open Overlay HUD</text>
+  <text x="64" y="612" font-family="ui-monospace,Consolas,monospace" font-size="24" fill="#64748b">muntru.me · MMT Sync v0.9.1 · Open Overlay HUD</text>
 </svg>`;
 }

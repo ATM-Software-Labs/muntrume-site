@@ -26,7 +26,7 @@ const ALL_ZONES: Zone[] = ["tl", "tr", "bl", "br", "top", "bottom"];
 const PREFERRED: Record<string, Zone[]> = {
   standings: ["tl", "bl"],
   relative: ["bl", "tr", "br"],
-  fuel: ["tr", "br"],
+  fuel: ["br", "tr"],
   trackmap: ["tr", "br"],
   tires: ["tr", "br"],
   weather: ["br", "tr"],

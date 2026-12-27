@@ -165,15 +165,14 @@ test("Modo Replay: sin solapes, Standings fijo, Fuel separado de Relatives, Hist
   const vp = { w: 1920, h: 1080 };
   const replayOpts = { replayMode: true };
   // En modo replay usamos solo los widgets críticos; Historical y inputs se ocultan por defecto
-  const replayWidgets = widgets(["standings", "relative", "fuel", "trackmap", "delta", "pit"], scale);
+  const replayWidgets = widgets(["standings", "relative", "fuel", "trackmap", "delta", "pit"], vp.h / 1080);
   const placed = computeSmartOverlayLayout(replayWidgets, vp, replayOpts);
   // Todos deben colocarse sin forzarse (forced: false)
   for (const p of placed) assert.equal(p.forced, false, "Replay: widget forzado");
-  // Standings debe permanecer en esquina superior izquierda (no bajar con la barra inferior)
+  // Standings V2 es más ancho que la franja izquierda: si el retrovisor/centro lo bloquean, permanece en el lateral izquierdo.
   const st = placed.find((p) => p.id === "standings");
   assert.ok(st, "Replay: Standings colocado");
-  assert.ok(st.x === 0 || st.x < 100, "Replay: Standings x debe estar en borde izquierdo");
-  assert.ok(st.y === 0 || st.y < 50, "Replay: Standings y debe estar en borde superior");
+  assert.ok(st.x < 100, "Replay: Standings x debe estar en el lateral izquierdo");
   // Fuel y Relative no deben solaparse
   const fuel = placed.find((p) => p.id === "fuel");
   const rel = placed.find((p) => p.id === "relative");

@@ -413,6 +413,13 @@ import Layout from '../layouts/Layout.astro';
         statusEl.className = "ml-alert ml-alert--" + (type || "info");
         statusEl.hidden = false;
       }
+      try {
+        var discordErr = (params.get("discord_error") || "").trim();
+        var discordTrace = (params.get("trace_id") || "").trim();
+        if (discordErr) {
+          setStatus(discordTrace ? (discordErr + " · trace_id: " + discordTrace) : discordErr, "error");
+        }
+      } catch (e) {}
       function enterLocalStaticSession(ev) {
         if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
         var enteredEmail = "";

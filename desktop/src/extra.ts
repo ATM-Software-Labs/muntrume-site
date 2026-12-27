@@ -81,6 +81,7 @@ import { markStageMountReady, mountOnlyEnabledWidgets, publishDisabledWidgets, r
 import { readUserSpeedUnit, resolveDisplayUnit, writeUserSpeedUnit } from "./irsdk/pit-speed";
 import { computeTrailBrakingScore } from "./telemetry/comparator";
 import { computeSmartOverlayLayout } from "./overlay-smart-layout";
+import { defaultOverlayPointFromLayout } from "./overlay-default-layout";
 import { clampAllToViewport } from "./viewport-clamp";
 import { applySessionHideRules, loadSessionHideRules, sanitizeRules, saveSessionHideRules } from "./irsdk/session-hide-rules";
 
@@ -3971,21 +3972,15 @@ function defaultOverlayPoint(id: string, area: OverlayWorkRect, index: number): 
   const right = (width: number) => area.x + Math.max(m, area.w - width - m);
   const bottom = (height: number) => area.y + Math.max(m, area.h - height - m);
   const center = (width: number) => area.x + Math.max(m, (area.w - width) / 2);
+  if (id === "standings" || id === "relative" || id === "inputs" || id === "trackmap" || id === "fuel" || id === "cluster" || id === "pedals") {
+    const mapped = id === "cluster" || id === "pedals" ? "inputs" : id;
+    return defaultOverlayPointFromLayout(mapped, area, index);
+  }
   switch (id) {
-    case "standings":
-      return { x: area.x + m, y: area.y + m };
-    case "relative":
-      return { x: area.x + m, y: bottom(280) };
-    case "fuel":
-      return { x: right(260), y: area.y + m };
-    case "trackmap":
-      return { x: right(188), y: area.y + 196 };
     case "flatmap":
       return { x: center(420), y: area.y + 8 };
     case "radar":
       return { x: center(220), y: bottom(240) };
-    case "inputs":
-      return { x: center(280), y: bottom(118) };
     case "delta":
       return { x: center(240), y: area.y + 56 };
     case "conditions":
@@ -4347,22 +4342,23 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
       // If no saved positions were restored, set default on-screen clamped positions.
       if (restored === 0) {
         const defaultPositions: Record<string, { left: string; top: string }> = {
-          leaderboard:   { left: "20px",  top: "20px"  },
-          fuel:          { left: "calc(100% - 140px)", top: "20px"  },
-          trackmap:      { left: "calc(100% - 140px)", top: "calc(100% - 140px)" },
-          tires:         { left: "20px",  top: "calc(100% - 140px)" },
-          weather:       { left: "20px",  top: "calc(100% - 140px)" },
+          leaderboard:   { left: "1.2%",  top: "1.2%"  },
+          standings:     { left: "1.2%",  top: "1.2%"  },
+          fuel:          { left: "calc(100% - 16.2%)", top: "calc(100% - 17.2%)"  },
+          trackmap:      { left: "calc(100% - 13.2%)", top: "1.2%" },
+          tires:         { left: "1.2%",  top: "calc(100% - 17.2%)" },
+          weather:       { left: "1.2%",  top: "calc(100% - 17.2%)" },
           lapTimer:      { left: "calc(50% - 70px)", top: "calc(100% - 140px)" },
-          cluster:       { left: "calc(50% - 70px)", top: "20px"  },
-          relative:      { left: "20px",  top: "calc(50% - 50px)" },
-          electronics:   { left: "20px",  top: "calc(50% - 50px)" },
-          pit:           { left: "20px",  top: "calc(50% - 50px)" },
+          cluster:       { left: "24%", top: "calc(100% - 13.2%)"  },
+          relative:      { left: "1.2%",  top: "calc(100% - 21.2%)" },
+          electronics:   { left: "1.2%",  top: "calc(50% - 50px)" },
+          pit:           { left: "1.2%",  top: "calc(50% - 50px)" },
           delta:         { left: "calc(50% - 70px)", top: "20px"  },
           spotter:       { left: "calc(50% - 70px)", top: "20px"  },
           flagMatrix:    { left: "calc(50% - 70px)", top: "calc(50% - 50px)" },
           conditions:    { left: "calc(50% - 70px)", top: "calc(50% - 50px)" },
-          lights:        { left: "calc(50% - 70px)", top: "20px"  },
-          inputs:        { left: "20px",  top: "calc(50% - 50px)" },
+          lights:        { left: "24%", top: "calc(100% - 13.2%)"  },
+          inputs:        { left: "24%",  top: "calc(100% - 13.2%)" },
           radar:         { left: "calc(50% - 70px)", top: "calc(50% - 50px)" },
           tachometer:    { left: "calc(50% - 70px)", top: "calc(50% - 50px)" },
           wheel:         { left: "calc(50% - 70px)", top: "calc(50% - 50px)" },
