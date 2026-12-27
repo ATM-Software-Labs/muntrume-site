@@ -92,9 +92,8 @@ function fitTitle(raw: string): string {
     .trim();
   if (!page || /^muntrume motorsport$/i.test(page)) page = "Inicio";
   const suffix = ` · ${BRAND}`;
-  const max = 60 - suffix.length;
-  if (page.length > max) page = page.slice(0, Math.max(1, max - 1)).trimEnd() + "…";
-  return page + suffix;
+  if (page.length + suffix.length <= 64) return page + suffix;
+  return page.length <= 60 ? page : page.slice(0, 59).trimEnd() + "…";
 }
 
 function fitDesc(raw: string): string {

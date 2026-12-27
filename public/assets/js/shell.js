@@ -555,9 +555,13 @@ __mmtIdle(function () { try {
 try {
     (function () {
       if ("serviceWorker" in navigator) {
-        window.addEventListener("load", function () {
-          navigator.serviceWorker.register("/sw.js").catch(function () {});
-        });
+        var swHost = (location.hostname || "").toLowerCase();
+        var allowSw = swHost === "muntru.me" || swHost === "eu.muntru.me" || swHost === "localhost" || swHost === "127.0.0.1";
+        if (allowSw) {
+          window.addEventListener("load", function () {
+            navigator.serviceWorker.register("/sw.js").catch(function () {});
+          });
+        }
       }
       var deferredPrompt = null;
       var isStandalone = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches;
