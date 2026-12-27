@@ -8,8 +8,8 @@
       "number": 16,
       "car": "Ford Mustang GT3",
       "license": "A",
-      "sr": 3.51,
-      "irating": 3624,
+      "sr": 3.57,
+      "irating": 3567,
       "ttRating": 1419,
       "updatedAt": "2026-12-26T14:08:00+01:00"
     },
@@ -39,8 +39,8 @@
       "car": null,
       "carUsage": [],
       "license": "C",
-      "sr": 1.61,
-      "irating": 1004,
+      "sr": 2.75,
+      "irating": 1372,
       "ttRating": 1350,
       "updatedAt": "2026-12-26T14:08:00+01:00"
     }
