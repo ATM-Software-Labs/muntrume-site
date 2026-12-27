@@ -101,6 +101,12 @@ import Layout from '../layouts/Layout.astro';
           <span data-i18n="p.e1doi6" class="ml-pk-tag">1 toque</span>
         </button>
 
+        <button type="button" id="btnDiscordLogin" class="ml-btn-discord">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/></svg>
+          <span>Continuar con Discord</span>
+          <span class="ml-pk-tag" style="color:#c4b5fd;background:rgba(139,92,246,.16);">bot.muntru.me</span>
+        </button>
+
         <div class="ml-divider"><span data-i18n="p.1dl1dce">o selecciona otro método</span></div>
 
         <!-- SEGMENTED METHOD TABS -->
@@ -253,7 +259,55 @@ import Layout from '../layouts/Layout.astro';
   <script is:inline>
     (function () {
       var API = "https://api.muntru.me";
+      var BOT_ORIGIN = "https://bot.muntru.me";
       var params = new URLSearchParams(location.search);
+
+      // Retorno de Discord OAuth2 (#mm_auth=...&mm_user=...&mm_guest_merged=1)
+      try {
+        if (location.hash && location.hash.indexOf("mm_auth=") !== -1) {
+          var hp = new URLSearchParams(location.hash.slice(1));
+          var hToken = hp.get("mm_auth") || "";
+          var hUserRaw = hp.get("mm_user") || "";
+          var hMerged = hp.get("mm_guest_merged") === "1";
+          var hUser = null;
+          if (hUserRaw) {
+            try {
+              var b64u = hUserRaw.replace(/-/g, "+").replace(/_/g, "/");
+              var padu = b64u.length % 4 ? "=".repeat(4 - (b64u.length % 4)) : "";
+              hUser = JSON.parse(decodeURIComponent(escape(atob(b64u + padu))));
+            } catch (e) {}
+          }
+          if (hToken) {
+            localStorage.setItem("mrt_vault_token", hToken);
+            localStorage.setItem("mm_token", hToken);
+            if (hUser) localStorage.setItem("mrt_vault_user", JSON.stringify(hUser));
+            if (hMerged) sessionStorage.removeItem("mm_guest_key");
+            if (window.__mmtSyncSsoCookie) window.__mmtSyncSsoCookie(hToken, hUser);
+            history.replaceState(null, "", location.pathname + location.search);
+          }
+        }
+      } catch (e) {}
+
+      // Canje automático de ?guest_key=mmg_... (acceso invitado persistente vía Muntru Bot)
+      var guestKeyParam = (params.get("guest_key") || "").trim();
+      if (/^mmg_[A-Za-z0-9_-]{16,}$/.test(guestKeyParam)) {
+        try { sessionStorage.setItem("mm_guest_key", guestKeyParam); } catch (e) {}
+        fetch(API + "/api/auth/guest", {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify({ guest_key: guestKeyParam })
+        }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+          .then(function (res) {
+            if (res.ok && res.d && res.d.token) {
+              localStorage.setItem("mrt_vault_token", res.d.token);
+              localStorage.setItem("mm_token", res.d.token);
+              if (res.d.user) localStorage.setItem("mrt_vault_user", JSON.stringify(res.d.user));
+              if (window.__mmtSyncSsoCookie) window.__mmtSyncSsoCookie(res.d.token, res.d.user);
+              location.replace(params.get("next") || "/garage/");
+            }
+          }).catch(function () {});
+      }
       var nextRaw = params.get("next") || params.get("redirect") || "/garage/";
       var ALLOWED_NEXT_RX = /^https:\/\/(([a-z0-9-]+\.)?muntru\.me|([a-z0-9-]+\.)?trujillomingorance\.com|([a-z0-9-]+\.)+amplifyapp\.com)(\/|$)/i;
       var SSO_BOUNCE_RX = /^https:\/\/(ai|support|skins|eu|mail|forum)\.muntru\.me(\/|$)/i;
@@ -290,7 +344,7 @@ import Layout from '../layouts/Layout.astro';
             var pad = b64.length % 4 ? "=".repeat(4 - (b64.length % 4)) : "";
             var pl = JSON.parse(atob(b64 + pad));
             var exp = Number(pl && pl.exp);
-            if (!Number.isFinite(exp) || exp <= 0) return true;
+            if (!Number.isFinite(exp) || exp <= 0) return false;
             var expMs = exp > 1e12 ? exp : exp * 1000;
             return expMs > Date.now() + 15000;
           } catch (e) { return false; }
@@ -602,6 +656,14 @@ import Layout from '../layouts/Layout.astro';
         for (var i = 0; i < arr.length; i++) s += String.fromCharCode(arr[i]);
         return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
       }
+      document.getElementById("btnDiscordLogin")?.addEventListener("click", function () {
+        var gk = "";
+        try { gk = (params.get("guest_key") || sessionStorage.getItem("mm_guest_key") || "").trim(); } catch (e) {}
+        var targetNext = nextUrl.startsWith("https://") ? nextUrl : (location.origin + nextUrl);
+        var url = BOT_ORIGIN + "/auth/discord?mode=web&next=" + encodeURIComponent(targetNext);
+        if (/^mmg_[A-Za-z0-9_-]{16,}$/.test(gk)) url += "&guest_key=" + encodeURIComponent(gk);
+        location.href = url;
+      });
       var btnPk = document.getElementById("btnPasskeyLogin");
       btnPk?.addEventListener("click", async function () {
         if (!window.PublicKeyCredential) { setStatus("Este navegador no soporta Passkeys WebAuthn.", "error"); return; }
@@ -898,6 +960,24 @@ import Layout from '../layouts/Layout.astro';
     box-shadow: 0 10px 26px -16px color-mix(in srgb, var(--r-accent, #10b981) 70%, transparent);
   }
   .ml-btn-passkey:disabled { opacity: 0.6; cursor: wait; }
+  .ml-btn-discord {
+    width: 100%;
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(88, 101, 242, 0.45);
+    background: linear-gradient(180deg, rgba(88, 101, 242, 0.2), rgba(88, 101, 242, 0.1));
+    color: var(--r-text);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .15s ease, border-color .15s ease;
+  }
+  .ml-btn-discord:hover { transform: translateY(-1px); border-color: #5865f2; }
   .ml-pk-tag {
     margin-left: auto;
     padding: 3px 8px;
