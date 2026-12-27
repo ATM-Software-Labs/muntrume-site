@@ -1,0 +1,114 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout
+  title="Activar cuenta · Muntrume Motorsport"
+  description="Activa tu cuenta pre-aprobada de Muntrume Motorsport indicando tu nombre y contraseña."
+  canonical="https://muntru.me/onboarding/"
+  noindex={true}
+>
+  <main style="min-height:calc(100vh - 64px);display:grid;place-items:center;padding:88px 16px 64px;background:var(--r-bg);color:var(--r-text);">
+    <section style="width:100%;max-width:420px;background:var(--r-surface);border:1px solid var(--r-line);border-radius:18px;padding:28px;box-shadow:0 24px 60px -30px rgba(0,0,0,.55);">
+      <h1 style="margin:0 0 6px;font-size:22px;font-weight:700;">Activar tu cuenta</h1>
+      <p id="onbSubtitle" style="margin:0 0 18px;font-size:13.5px;color:var(--r-muted);">Validando tu invitación de Discord…</p>
+
+      <div id="onbAlert" hidden role="status" style="padding:10px 12px;border-radius:10px;font-size:13px;margin-bottom:14px;border:1px solid var(--r-line);background:var(--r-bg);"></div>
+
+      <form id="onbForm" hidden style="display:grid;gap:14px;">
+        <label style="display:grid;gap:6px;font-size:12.5px;font-weight:600;">
+          <span>Nombre visible</span>
+          <input id="onbName" type="text" required minlength="2" maxlength="80" placeholder="Tu nombre o nick de piloto" autocomplete="name"
+            style="width:100%;padding:11px 13px;border-radius:10px;border:1px solid var(--r-line);background:var(--r-bg);color:var(--r-text);font-size:14px;" />
+        </label>
+        <label style="display:grid;gap:6px;font-size:12.5px;font-weight:600;">
+          <span>Contraseña (mín. 10 caracteres)</span>
+          <input id="onbPassword" type="password" required minlength="10" placeholder="••••••••••" autocomplete="new-password"
+            style="width:100%;padding:11px 13px;border-radius:10px;border:1px solid var(--r-line);background:var(--r-bg);color:var(--r-text);font-size:14px;" />
+        </label>
+        <button id="onbSubmit" type="submit"
+          style="width:100%;padding:12px 16px;border-radius:10px;border:0;background:var(--r-accent,#10b981);color:#04130d;font-size:14.5px;font-weight:700;cursor:pointer;">
+          Crear cuenta y entrar
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <script is:inline>
+    (function () {
+      var API = "https://api.muntru.me";
+      var params = new URLSearchParams(location.search);
+      var token = (params.get("token") || "").trim();
+      var subtitle = document.getElementById("onbSubtitle");
+      var alertEl = document.getElementById("onbAlert");
+      var form = document.getElementById("onbForm");
+      var btn = document.getElementById("onbSubmit");
+
+      function showMsg(msg, isError) {
+        alertEl.textContent = msg;
+        alertEl.style.borderColor = isError ? "rgba(239,68,68,.5)" : "rgba(16,185,129,.5)";
+        alertEl.style.background = isError ? "rgba(239,68,68,.12)" : "rgba(16,185,129,.12)";
+        alertEl.hidden = false;
+      }
+
+      if (!token || !token.startsWith("mmi_")) {
+        subtitle.textContent = "No se encontró un enlace de invitación válido.";
+        showMsg("Pide una nueva invitación al equipo desde Discord (/alta-usuario).", true);
+        return;
+      }
+
+      fetch(API + "/api/auth/onboarding/validate?token=" + encodeURIComponent(token), {
+        credentials: "include",
+        headers: { "Accept": "application/json" }
+      })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+        .then(function (res) {
+          if (!res.ok || !res.d || !res.d.valid) {
+            subtitle.textContent = "Invitación no disponible.";
+            showMsg((res.d && res.d.error) || "Este enlace ya fue usado, revocado o ha caducado.", true);
+            return;
+          }
+          subtitle.textContent = "Invitación verificada para " + (res.d.discord_handle || "tu cuenta Discord") + " (" + (res.d.role || "driver") + ").";
+          form.hidden = false;
+        })
+        .catch(function () {
+          showMsg("No se pudo conectar con el servidor. Reintenta en unos segundos.", true);
+        });
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var displayName = (document.getElementById("onbName").value || "").trim();
+        var password = document.getElementById("onbPassword").value || "";
+        if (displayName.length < 2) { showMsg("Introduce un nombre visible válido.", true); return; }
+        if (password.length < 10) { showMsg("La contraseña debe tener al menos 10 caracteres.", true); return; }
+        btn.disabled = true;
+        fetch(API + "/api/auth/onboarding/complete", {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify({ token: token, display_name: displayName, password: password })
+        })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+          .then(function (res) {
+            if (!res.ok || !res.d || !res.d.token) {
+              showMsg((res.d && res.d.error) || "No se pudo completar la activación.", true);
+              btn.disabled = false;
+              return;
+            }
+            try {
+              localStorage.setItem("mrt_vault_token", res.d.token);
+              localStorage.setItem("mm_token", res.d.token);
+              if (res.d.user) localStorage.setItem("mrt_vault_user", JSON.stringify(res.d.user));
+              if (window.__mmtSyncSsoCookie) window.__mmtSyncSsoCookie(res.d.token, res.d.user);
+            } catch (err) {}
+            showMsg("Cuenta activada. Redirigiendo…", false);
+            setTimeout(function () { location.href = "/garage/"; }, 450);
+          })
+          .catch(function () {
+            showMsg("Error de red al activar la cuenta.", true);
+            btn.disabled = false;
+          });
+      });
+    })();
+  </script>
+</Layout>
