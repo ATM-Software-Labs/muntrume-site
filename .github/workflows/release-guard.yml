@@ -1,0 +1,45 @@
+name: Release & Shielded Files Guard
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Verify shielded files are untouched
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            CHANGED=$(git diff --name-only "${{ github.event.pull_request.base.sha }}" "${{ github.sha }}")
+          else
+            CHANGED=$(git diff --name-only HEAD~1 HEAD 2>/dev/null || true)
+          fi
+          echo "$CHANGED"
+          for PATTERN in "live.rs" "mmt-redesign.ts" "studio-app.ts" ".omega/" ".amplify/static/" "0032_optimize_d1_reads.sql" "muntru-bot.wrangler.jsonc" "_MuntrumeArchive"; do
+            if echo "$CHANGED" | grep -q "$PATTERN"; then
+              echo "ERROR: shielded file touched: $PATTERN"
+              exit 1
+            fi
+          done
+
+      - name: Syntax checks
+        run: |
+          node --check workers/muntru-bot/auth.mjs
+          node --check scripts/release-mmt-sync.mjs
+
+      - name: Desktop updater & overlay guard tests
+        run: node --test desktop/src/auto-updater.test.mjs desktop/src/overlay-perf-guard.test.mjs
+
+      - name: Release manifest dry-run
+        run: node scripts/release-mmt-sync.mjs --dry-run
