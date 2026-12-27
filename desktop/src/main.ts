@@ -1795,6 +1795,12 @@ function paint(data: Snapshot): void {
   if (data.updateVersion) {
     $("updateBar").hidden = false;
     $("updateText").textContent = `Hay una actualización: ${data.updateVersion}`;
+    const updateBtn = document.getElementById("updateBtn") as HTMLButtonElement | null;
+    const cleanVer = String(data.updateVersion || "").replace(/^v/i, "");
+    if (updateBtn && cleanVer) {
+      updateBtn.dataset.targetVersion = cleanVer;
+      updateBtn.textContent = `Actualizar a v${cleanVer}`;
+    }
   }
   if (!logged && !unlinkedNavChosen && !LOCAL_UNLINKED_VIEWS.has(view)) {
     viewLogin.hidden = false;
@@ -2109,7 +2115,11 @@ async function pollOnce(): Promise<void> {
       return;
     }
     stopPoll();
-    showNotice(error instanceof Error ? error.message : "No se pudo completar la vinculación.");
+    const detail = error instanceof Error ? error.message : "No se pudo completar la vinculación.";
+    $("pollStatus").textContent = detail;
+    showNotice(`${detail} Puedes seguir en modo local: Overlays, Rendimiento, Hardware y Ajustes.`, true);
+    $("loginPending").hidden = true;
+    $("loginStart").hidden = false;
   }
 }
 
@@ -2192,7 +2202,8 @@ function bind(): void {
   });
   $("linkBtn").addEventListener("click", () => {
     void beginLink().catch((error: unknown) => {
-      showNotice(error instanceof Error ? error.message : "No se pudo empezar la vinculación.");
+      const detail = error instanceof Error ? error.message : "No se pudo empezar la vinculación.";
+      showNotice(`${detail} Puedes seguir en modo local: Overlays, Rendimiento, Hardware y Ajustes.`, true);
     });
   });
   $("openBrowser").addEventListener("click", () => {
@@ -2494,7 +2505,12 @@ function bind(): void {
     const txt = document.getElementById("updateText");
     const notesDet = document.getElementById("updateNotesDetails");
     const notesBody = document.getElementById("updateNotesBody");
-    if (txt) txt.textContent = `Nueva actualización v${cleanVer} disponible — Ver novedades · Actualizar ahora`;
+    if (txt) txt.textContent = `Nueva actualización v${cleanVer} disponible — Ver novedades · Actualizar a v${cleanVer}`;
+    const updateBtn = document.getElementById("updateBtn");
+    if (updateBtn) {
+      (updateBtn as HTMLButtonElement).dataset.targetVersion = cleanVer;
+      updateBtn.textContent = `Actualizar a v${cleanVer}`;
+    }
     if (notes && notesDet && notesBody) {
       notesBody.textContent = notes;
       notesDet.hidden = false;
@@ -2543,7 +2559,7 @@ function bind(): void {
     if (progWrap) progWrap.hidden = false;
     void backend.installUpdate().catch((error: unknown) => {
       btn.disabled = false;
-      btn.textContent = "Actualizar y Reiniciar";
+      btn.textContent = btn.dataset.targetVersion ? `Actualizar a v${btn.dataset.targetVersion}` : "Actualizar y Reiniciar";
       if (progWrap) progWrap.hidden = true;
       showNotice(error instanceof Error ? error.message : "No se pudo instalar la actualización.");
     });
@@ -2822,7 +2838,13 @@ function bind(): void {
   backend.onNotice((message) => showNotice(message));
   backend.onUpdate((version) => {
     $("updateBar").hidden = false;
-    $("updateText").textContent = `Nueva versión disponible: v${version}`;
+    const cleanVer = String(version || "").replace(/^v/i, "");
+    $("updateText").textContent = `Nueva versión disponible: v${cleanVer}`;
+    const updateBtn = document.getElementById("updateBtn") as HTMLButtonElement | null;
+    if (updateBtn && cleanVer) {
+      updateBtn.dataset.targetVersion = cleanVer;
+      updateBtn.textContent = `Actualizar a v${cleanVer}`;
+    }
   });
   if (inTauri() && !isHudOverlayWindow()) {
     void import("@tauri-apps/api/event")

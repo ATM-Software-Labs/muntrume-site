@@ -74,11 +74,11 @@ const SETTINGS_KEY = "mmt_smart_layouts_settings_v1";
 
 export const DEFAULT_WIDGET_CONFIGS: Record<OverlayWidgetId, WidgetLayoutConfig> = {
   // Top-left: Leaderboard
-  standings: { visible: true, x: 24, y: 24, scale: 1.0, opacity: 0.95 },
+  standings: { visible: true, x: 23, y: 13, scale: 1.0, opacity: 0.95 },
   // Bottom-left: Relative Radar
-  relative: { visible: true, x: 16, y: 560, scale: 1.0, opacity: 0.95 },
-  // Bottom-center: Hardware-accelerated Pedals
-  pedals: { visible: true, x: 580, y: 820, scale: 1.0, opacity: 0.95 },
+  relative: { visible: true, x: 23, y: 851, scale: 1.0, opacity: 0.95 },
+  // Bottom centre-left: Hardware-accelerated Pedals
+  pedals: { visible: true, x: 461, y: 937, scale: 1.0, opacity: 0.95 },
   // Center-low / Steering area: 360° Radar
   radar: { visible: true, x: 860, y: 780, scale: 1.0, opacity: 0.95 },
   // Center-high / Windshield: DigiFlag
@@ -86,9 +86,9 @@ export const DEFAULT_WIDGET_CONFIGS: Record<OverlayWidgetId, WidgetLayoutConfig>
   // Right-mid / Pit Lane: Pitbox Helper
   pitbox: { visible: true, x: 1450, y: 280, scale: 1.0, opacity: 0.95 },
   // Bottom-right: Fuel Computer
-  fuel: { visible: true, x: 1450, y: 640, scale: 1.0, opacity: 0.95 },
+  fuel: { visible: true, x: 1609, y: 894, scale: 1.0, opacity: 0.95 },
   // Top-right: Track Map
-  trackmap: { visible: true, x: 1450, y: 24, scale: 1.0, opacity: 0.9 },
+  trackmap: { visible: true, x: 1667, y: 13, scale: 1.0, opacity: 0.9 },
   // Top-center: Flat Linear Track Map (iOverlay Pro-Free)
   flatmap: { visible: true, x: 560, y: 14, scale: 1.0, opacity: 0.92 },
   // Center-upper: Multiclass Traffic Indicator (iOverlay Pro-Free)

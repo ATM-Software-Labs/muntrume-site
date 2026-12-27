@@ -37,9 +37,10 @@ jobs:
         run: |
           node --check workers/muntru-bot/auth.mjs
           node --check scripts/release-mmt-sync.mjs
+          node --check scripts/enrich-latest-json.mjs
 
       - name: Desktop updater & overlay guard tests
-        run: node --test desktop/src/auto-updater.test.mjs desktop/src/overlay-perf-guard.test.mjs
+        run: node --experimental-strip-types --test desktop/src/auto-updater.test.mjs desktop/src/overlay-perf-guard.test.mjs desktop/src/overlay-default-layout.test.mjs discord-bot/tests/muntru-bot-auth-discord.test.mjs
 
       - name: Release manifest dry-run
         run: node scripts/release-mmt-sync.mjs --dry-run

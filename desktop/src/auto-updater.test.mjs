@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { compareSemver, evaluateReleaseManifest, verifySha256Hex } from "./auto-updater.mjs";
+import { compareSemver, evaluateReleaseManifest, updateButtonLabel, verifySha256Hex } from "./auto-updater.mjs";
 
 const VALID_SHA = "a".repeat(64);
 
@@ -39,6 +39,23 @@ test("evaluateReleaseManifest rejects insecure URLs and bad checksums", () => {
     evaluateReleaseManifest({ version: "1.0.0", download_url: "https://muntru.me/a.exe", sha256: "short" }, "0.9.0").reason,
     "invalid_sha256"
   );
+});
+
+test("v0.9.0 detects latest.json v0.9.1 and labels the update button", () => {
+  const manifest = {
+    version: "0.9.1",
+    notes: "Layout HUD pro, login Discord con trace_id y updater.",
+    sha256: VALID_SHA,
+    url: "https://github.com/ATM-Software-Labs/muntrume-site/releases/download/desktop-v0.9.1/MMT.Sync_0.9.1_x64-setup.exe",
+    mandatory: false,
+  };
+  const result = evaluateReleaseManifest(manifest, "0.9.0", { simRunning: false });
+  assert.equal(result.updateAvailable, true);
+  assert.equal(result.latestVersion, "0.9.1");
+  assert.equal(result.buttonLabel, "Actualizar a v0.9.1");
+  assert.equal(result.mandatory, false);
+  assert.equal(updateButtonLabel("0.9.1"), "Actualizar a v0.9.1");
+  assert.equal(evaluateReleaseManifest(manifest, "0.9.1").updateAvailable, false);
 });
 
 test("verifySha256Hex validates exact digest", async () => {

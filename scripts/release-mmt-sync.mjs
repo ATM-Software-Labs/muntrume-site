@@ -6,7 +6,7 @@
  *
  * Usage:
  *   node scripts/release-mmt-sync.mjs --dry-run
- *   node scripts/release-mmt-sync.mjs --file path/to/mmt-sync-setup.exe --url https://muntru.me/downloads/mmt-sync-0.9.0.exe --notes "Release notes"
+ *   node scripts/release-mmt-sync.mjs --file path/to/mmt-sync-setup.exe --url https://muntru.me/downloads/mmt-sync-0.9.1.exe --notes "Release notes"
  */
 
 import fs from "node:fs";
@@ -21,11 +21,12 @@ const getArg = (flag, fallback = "") => {
 
 const pkgPath = path.resolve(process.cwd(), "desktop/package.json");
 const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
-const version = getArg("--version", pkg.version || "0.9.0");
+const version = getArg("--version", pkg.version || "0.9.1");
 const dryRun = args.includes("--dry-run");
 const filePath = getArg("--file", "");
-const downloadUrl = getArg("--url", `https://muntru.me/downloads/mmt-sync-${version}.exe`);
+const downloadUrl = getArg("--url", `https://github.com/ATM-Software-Labs/muntrume-site/releases/download/desktop-v${version}/MMT.Sync_${version}_x64-setup.exe`);
 const notes = getArg("--notes", `MMT Sync ${version}`);
+const mandatory = args.includes("--mandatory");
 
 let sha256 = "";
 let sizeBytes = 0;
@@ -44,11 +45,13 @@ if (filePath && fs.existsSync(filePath)) {
 
 const manifest = {
   version,
+  notes,
+  sha256,
+  url: downloadUrl,
+  mandatory,
   published_at: new Date().toISOString(),
   download_url: downloadUrl,
-  sha256,
   size_bytes: sizeBytes,
-  notes,
   preserve_local_setups: true,
   defer_when_sim_running: "iRacingSim64DX11.exe",
 };

@@ -185,14 +185,16 @@ function preferredFor(id: string, w: number, h: number, vp: Required<SmartViewpo
       // En replay, keeps stable offset top-left sin bajar cuando aparece la barra inferior
       return replayMode ? [{ x: L, y: T }] : [{ x: L, y: T }, { x: L, y: B }];
     case "relative":
-      // En replay, separa FUEL PRO de Relatives evitando solape en esquina superior derecha
-      return replayMode ? [{ x: R, y: B }, { x: L, y: B }] : [{ x: R, y: B }, { x: L, y: B }, { x: R, y: midY }];
+      // Esquina inferior izquierda, encima o al lado de Inputs, sin tapar el centro.
+      return replayMode ? [{ x: L, y: B }, { x: R, y: B }] : [{ x: L, y: B }, { x: R, y: B }, { x: L, y: midY }];
     case "inputs":
     case "cluster":
     case "tachometer":
     case "wheel":
-    case "radar":
-      return [{ x: C, y: B }, { x: R, y: B }, { x: L, y: B }];
+    case "radar": {
+      const leftish = vp.x + Math.max(m, vp.w * 0.24);
+      return [{ x: leftish, y: B }, { x: C, y: B }, { x: R, y: B }, { x: L, y: B }];
+    }
     case "delta":
       return [{ x: C, y: belowMirror }, { x: L, y: T }, { x: R, y: T }];
     case "sessionBar":
@@ -204,7 +206,7 @@ function preferredFor(id: string, w: number, h: number, vp: Required<SmartViewpo
     case "conditions":
       return [{ x: C, y: belowMirror }, { x: C, y: B }, { x: L, y: midY }];
     case "fuel":
-      return [{ x: R, y: T }, { x: R, y: B }, { x: L, y: T }];
+      return [{ x: R, y: B }, { x: R, y: T }, { x: L, y: B }];
     case "trackmap":
       return [{ x: R, y: T }, { x: R, y: midY }, { x: R, y: B }];
     case "pit":

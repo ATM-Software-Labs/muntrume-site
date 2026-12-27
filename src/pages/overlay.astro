@@ -428,7 +428,7 @@ const OVERLAYS: OverlayItem[] = [
         const h = (window.location.hostname || "").toLowerCase();
         const euActive = h === "eu.muntru.me" || h.endsWith(".amplifyapp.com") || h.endsWith(".amplify.app") || new URLSearchParams(window.location.search).get("node") === "eu";
         const nodeParam = euActive ? "?node=eu&region=eu-north-1" : "";
-        showToast(`Abriendo MMT Sync nativo (mmt-sync://overlay${nodeParam})... Si no abre, instala la app v0.9.0.`);
+        showToast(`Abriendo MMT Sync nativo (mmt-sync://overlay${nodeParam})... Si no abre, instala la app v0.9.1.`);
         window.location.href = `mmt-sync://overlay${nodeParam}`;
       });
     }

@@ -1,5 +1,12 @@
 # Changelog
 
+## [desktop-v0.9.1] - 2026-12-27
+
+- Discord web login forwards `Set-Cookie: mm_sso_tk`, keeps panel `muntru_session` separate from vault SSO, and returns 401/403/503 with `trace_id` instead of a generic 502.
+- MMT Sync shows the real linking error with `trace_id` and keeps unlinked local mode available (Overlays, Performance, Hardware, Settings).
+- Default pro iRacing HUD: Standings top-left, Relative bottom-left, Inputs bottom centre-left, Track map top-right, Fuel bottom-right, centre vision clear, percentage layout for 1080p/1440p/4K and Windows DPI.
+- Release 0.9.1 publishes `latest.json` with `version`, `notes`, `sha256`, `url`, `mandatory`; v0.9.0 shows **Actualizar a v0.9.1**.
+
 ## [1.0.0] - 2026-12-22
 
 Release aligned with commit `b45f044` (keeping `muntru-bot` at **59/64 bindings** and **0 protected files touched**).

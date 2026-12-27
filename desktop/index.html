@@ -78,7 +78,7 @@
           <img src="./favicon.svg" width="24" height="24" alt="Muntrume Motorsport" class="h-[24px] w-[24px] rounded-lg border border-white/15 bg-[#090b0f] shrink-0 shadow-sm" />
           <div class="flex items-baseline gap-1.5">
             <span class="font-display font-extrabold text-[15px] tracking-wider text-white whitespace-nowrap">MMT <span class="text-[#10b981]">SYNC</span></span>
-            <span class="text-[10px] font-mono text-white/35" data-app-version>v0.9.0</span>
+            <span class="text-[10px] font-mono text-white/35" data-app-version>v0.9.1</span>
           </div>
           <span id="irBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] font-medium border border-white/10 bg-[#090c12] text-r-muted whitespace-nowrap shrink-0">
             <span id="irDot" class="w-2 h-2 rounded-full bg-r-muted"></span>
@@ -171,7 +171,7 @@
               <span id="updateProgressPct">0%</span>
             </div>
           </div>
-          <button type="button" id="updateBtn" class="mmt-btn h-9 px-4 rounded-xl bg-r-accent text-r-ink font-display font-extrabold tracking-wider uppercase text-xs">Actualizar y Reiniciar</button>
+          <button type="button" id="updateBtn" class="mmt-btn h-9 px-4 rounded-xl bg-r-accent text-r-ink font-display font-extrabold tracking-wider uppercase text-xs">Actualizar a v0.9.1</button>
         </div>
         <details id="updateNotesDetails" hidden class="text-xs font-mono text-r-muted">
           <summary class="cursor-pointer text-r-accent hover:underline select-none">Ver novedades de la versión</summary>
@@ -190,7 +190,7 @@
                     <img src="./favicon.svg" width="44" height="44" alt="Muntrume Motorsport" class="h-11 w-11 rounded-xl shadow-md border border-r-line bg-r-surface" />
                     <div>
                       <div class="mmt-display text-2xl leading-tight text-white">Muntrume Motorsport</div>
-                      <div class="font-mono text-[10px] uppercase tracking-widest text-r-accent font-bold">MMT Sync <span data-app-version>v0.9.0</span> · Native Rust Engine</div>
+                      <div class="font-mono text-[10px] uppercase tracking-widest text-r-accent font-bold">MMT Sync <span data-app-version>v0.9.1</span> · Native Rust Engine</div>
                     </div>
                   </div>
                   <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-r-accent/15 border border-r-accent/40 font-mono text-[10px] font-bold uppercase tracking-wider text-r-accent">
@@ -227,6 +227,7 @@
                   <div class="mt-4 flex flex-wrap gap-2.5">
                     <button type="button" id="openBrowser" class="mmt-btn h-10 px-4 rounded-xl bg-r-accent text-r-ink font-display font-extrabold tracking-wider uppercase text-xs cursor-pointer">Abrir muntru.me</button>
                     <button type="button" id="cancelLink" class="mmt-btn-ghost h-10 px-4 rounded-xl border border-r-line font-display font-extrabold tracking-wider uppercase text-xs cursor-pointer">Cancelar</button>
+                    <button type="button" data-nav="overlays" class="mmt-btn-ghost h-10 px-4 rounded-xl border border-r-line bg-r-bg/70 hover:border-r-accent text-white font-display font-extrabold tracking-wider uppercase text-xs cursor-pointer">Seguir sin vincular</button>
                   </div>
                   <button type="button" id="mockApprove" hidden class="mt-3 font-mono text-[11px] uppercase tracking-wider text-r-muted underline cursor-pointer">Simular autorización (solo demostración)</button>
                 </div>
@@ -2126,7 +2127,7 @@
                   <p class="text-[10px] text-r-muted leading-snug m-0">
                     <strong>MMT Sync</strong> es una herramienta independiente de Muntrume Motorsport, <strong>sin afiliación oficial con iRacing.com Motorsport Simulations, Inc.</strong> Opera en <strong>modo 100 % no destructivo</strong> sobre tus setups <code>.sto</code> y procesa telemetría IRSDK localmente en tu PC.
                   </p>
-                  <p class="text-[10px] font-mono text-r-muted m-0">Versión <strong id="settingsAppVersion" class="text-r-text" data-app-version>v0.9.0</strong></p>
+                  <p class="text-[10px] font-mono text-r-muted m-0">Versión <strong id="settingsAppVersion" class="text-r-text" data-app-version>v0.9.1</strong></p>
                   <div class="flex flex-wrap gap-2 text-[10px] font-mono">
                     <a href="https://eu.muntru.me/terms/" target="_blank" rel="noopener noreferrer" class="text-r-accent hover:underline">Términos ↗</a>
                     <a href="https://eu.muntru.me/privacy/" target="_blank" rel="noopener noreferrer" class="text-r-accent hover:underline">Privacidad RGPD ↗</a>
@@ -2488,13 +2489,13 @@
         </div>
       </div>
 
-      <!-- 1. Top-Left (top: 10px, left: 10px): Clean Standings (Pos, Δ Pos, #, Piloto, Marca, Lic/iR, Últ. Box, Gap, Int, Vuelta) -->
-      <div id="floatStandingsCard" class="mmt-float-widget fixed top-[10px] left-[10px] w-max rounded-[6px] text-white text-[11px] font-mono tabular-nums pointer-events-auto overflow-hidden" style="background: transparent !important; border: none !important; box-shadow: none !important;" data-widget="standings">
+      <!-- 1. Top-Left: Clean Standings (Pos, Δ Pos, #, Piloto, Marca, Lic/iR, Últ. Box, Gap, Int, Vuelta) -->
+      <div id="floatStandingsCard" class="mmt-float-widget fixed top-[1.2%] left-[1.2%] w-max rounded-[6px] text-white text-[11px] font-mono tabular-nums pointer-events-auto overflow-hidden" style="background: transparent !important; border: none !important; box-shadow: none !important;" data-widget="standings">
         <div id="ovStandingsFloat"></div>
       </div>
 
-      <!-- 2. Bottom-Left (bottom: 12px, left: 10px): Clean Relative Radar -->
-      <div id="floatRelativeCard" class="mmt-float-widget fixed bottom-[12px] left-[10px] w-[340px] max-w-[340px] rounded-[6px] text-white text-[11.5px] tabular-nums pointer-events-auto overflow-hidden" style="background: transparent !important; border: none !important; box-shadow: none !important;" data-widget="relative">
+      <!-- 2. Bottom-Left: Clean Relative Radar -->
+      <div id="floatRelativeCard" class="mmt-float-widget fixed bottom-[1.2%] left-[1.2%] w-[18%] max-w-[340px] rounded-[6px] text-white text-[11.5px] tabular-nums pointer-events-auto overflow-hidden" style="background: transparent !important; border: none !important; box-shadow: none !important;" data-widget="relative">
         <div id="ovRelativeFloat"></div>
       </div>
 
@@ -2521,12 +2522,12 @@
         </div>
       </div>
 
-      <!-- 5. Top-Right: Esports Pro Fuel Calculator (clear of iRacing bottom-right Black Box) -->
+      <!-- 5. Bottom-Right: Esports Pro Fuel Calculator -->
       <div id="floatCarTelemetryDock" hidden data-default-hidden="true" class="mmt-float-widget fixed bottom-[165px] left-[18px] w-[340px] min-h-[118px] rounded-[4px] border border-white/10 text-white p-2 font-mono tabular-nums pointer-events-auto overflow-hidden" style="background: rgba(8, 10, 14, 0.88);" data-widget="fuel">
         <div id="ovCarTelemetryDockFloat"></div>
       </div>
 
-      <div id="floatFuelCard" class="mmt-float-widget fixed top-[12px] right-[12px] w-[256px] rounded-[4px] text-white font-mono tabular-nums pointer-events-auto overflow-hidden" style="background: transparent !important; border: none !important; box-shadow: none !important;" data-widget="fuel">
+      <div id="floatFuelCard" class="mmt-float-widget fixed bottom-[1.2%] right-[1.2%] w-[15%] max-w-[280px] rounded-[4px] text-white font-mono tabular-nums pointer-events-auto overflow-hidden" style="background: transparent !important; border: none !important; box-shadow: none !important;" data-widget="fuel">
         <div id="ovFuelFloat"></div>
       </div>
 
@@ -2538,8 +2539,8 @@
         <div id="ovTireMonitorFloat"></div>
       </div>
 
-      <!-- Transparent Track Map floating cleanly under Fuel (top-right, 100% clear of iRacing bottom-right Black Box) -->
-      <div id="floatTrackMapCard" class="mmt-trackmap-clean fixed top-[196px] right-[14px] w-[184px] h-[136px] pointer-events-auto overflow-hidden" data-widget="trackmap">
+      <!-- Track Map top-right, centre of the windshield stays clear -->
+      <div id="floatTrackMapCard" class="mmt-trackmap-clean fixed top-[1.2%] right-[1.2%] w-[12%] max-w-[220px] h-[16%] max-h-[180px] pointer-events-auto overflow-hidden" data-widget="trackmap">
         <canvas id="ovTrackMapFloat" width="184" height="136" class="block w-full h-full"></canvas>
       </div>
 
@@ -2579,8 +2580,8 @@
         <div id="ovLapTimerFloat"></div>
       </div>
 
-      <!-- 6. Bottom-Center Pedals (single compact 280x82px module, transparent wrapper) -->
-      <div id="floatInputsCard" class="mmt-float-widget fixed left-1/2 -translate-x-1/2 bottom-[20px] w-[280px] flex flex-col items-center gap-1 pointer-events-auto" style="background: transparent !important; border: none !important; box-shadow: none !important;" data-widget="inputs">
+      <!-- 6. Bottom centre-left Pedals (single compact module, transparent wrapper) -->
+      <div id="floatInputsCard" class="mmt-float-widget fixed left-[24%] bottom-[1.2%] w-[16%] max-w-[300px] flex flex-col items-center gap-1 pointer-events-auto" style="background: transparent !important; border: none !important; box-shadow: none !important;" data-widget="inputs">
         <div id="floatShiftLightsRow" class="flex flex-col items-center gap-1 w-full" data-widget="lights">
           <div id="ovDigiFlagFloat" class="w-full max-w-[260px]" style="display: none;"></div>
           <div class="flex items-center gap-0.5 px-2 py-0.5 rounded bg-[#0a0c10]/70" id="ovShiftLightsFloat"></div>

@@ -459,13 +459,39 @@ async fn message_from(status: u16, response: reqwest::Response) -> String {
     if is_html_response(&response) {
         return "Cloudflare está verificando la conexión (WAF). Reintenta en unos segundos.".into();
     }
+    let header_trace = response
+        .headers()
+        .get("x-trace-id")
+        .and_then(|value| value.to_str().ok())
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .map(str::to_string);
     let text = response.text().await.unwrap_or_default();
     if let Ok(value) = serde_json::from_str::<serde_json::Value>(&text) {
-        if let Some(message) = value.get("error").and_then(|item| item.as_str()) {
-            if !message.is_empty() && message.chars().count() <= 180 {
-                return message.to_string();
-            }
+        let message = value
+            .get("error")
+            .and_then(|item| item.as_str())
+            .or_else(|| value.get("message").and_then(|item| item.as_str()))
+            .unwrap_or("")
+            .trim();
+        let trace = value
+            .get("trace_id")
+            .and_then(|item| item.as_str())
+            .map(str::trim)
+            .filter(|item| !item.is_empty())
+            .map(str::to_string)
+            .or(header_trace);
+        if !message.is_empty() && message.chars().count() <= 180 {
+            return match trace {
+                Some(trace_id) => format!("{message} · trace_id: {trace_id}"),
+                None => message.to_string(),
+            };
         }
+        if let Some(trace_id) = trace {
+            return format!("El API respondió {status}. · trace_id: {trace_id}");
+        }
+    } else if let Some(trace_id) = header_trace {
+        return format!("El API respondió {status}. · trace_id: {trace_id}");
     }
     let lower = text.trim_start().to_ascii_lowercase();
     if lower.starts_with("<!doctype html") || lower.starts_with("<html") || lower.contains("cf-browser-verification") {
