@@ -366,3 +366,21 @@ const roster = PILOTOS.map((p) => ({ slug: p.slug, name: p.fullName, helmet: p.h
     }
   }
 </style>
+
+<script is:inline>
+  (() => {
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key !== "Escape") return;
+      const expanded = document.querySelectorAll('.nav-eco-trigger[aria-expanded="true"], [data-nav-toggle][aria-expanded="true"], .site-header [aria-expanded="true"]');
+      if (expanded.length === 0) return;
+      const first = expanded[0];
+      expanded.forEach((btn) => {
+        btn.setAttribute("aria-expanded", "false");
+        const targetId = btn.getAttribute("aria-controls");
+        const target = targetId ? document.getElementById(targetId) : null;
+        if (target) target.setAttribute("hidden", "");
+      });
+      if (first instanceof HTMLElement) first.focus();
+    });
+  })();
+</script>
