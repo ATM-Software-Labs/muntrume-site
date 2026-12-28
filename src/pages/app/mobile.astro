@@ -435,7 +435,7 @@ const SITE_LINKS = [
         <span id="mNavTitle" class="kicker" data-i18n="app.m.nav.title">Ir a muntru.me</span>
         <div class="nav-grid">
           {SITE_LINKS.map((l) => (
-            <a href={l.href} class="nav-item">
+            <a href={l.href.startsWith("/") ? `https://muntru.me${l.href}` : l.href} class="nav-item">
               <strong data-i18n={l.key}>{l.label}</strong>
               <small data-i18n={l.hintKey}>{l.hint}</small>
             </a>
