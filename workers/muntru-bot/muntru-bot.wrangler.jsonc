@@ -78,13 +78,13 @@
     // Fixed VOICE channel names & controlled initial intro (dry-run by default, explicit channel IDs only, 0 D1)
     "VOICE_CHANNELS": ["Paddock Lounge", "Training Room", "Race Room", "Pit Wall 1", "Pit Wall 2", "Pit Lane AFK"],
     "DISCORD_INTRO_DRY_RUN": "1",
-    // Daily owner DM summary & lightweight DO self-learning (0 D1 reads; dry-run by default)
-    "DAILY_DIGEST_ENABLED": "1",
+    // Daily owner DM summary & lightweight DO self-learning (0 D1 reads; disabled to avoid noisy bulletins)
+    "DAILY_DIGEST_ENABLED": "0",
     "DAILY_DIGEST_DRY_RUN": "1",
     "DAILY_DIGEST_HOUR_UTC": "20",
-    // Daily owner digest by DM at 21:00 Europe/Madrid (Gateway alarm; cron slots are full). Sends ONLY to OWNER_USER_ID.
+    // Daily owner digest by DM at 21:00 Europe/Madrid (disabled to avoid repetitive spam).
     "OWNER_USER_ID": "1056428300588818432", // Alberto Trujillo II (jostrume_16)
-    "OWNER_DIGEST_ENABLED": "1",
+    "OWNER_DIGEST_ENABLED": "0",
     // One-time DM campaign to current members: OFF by default; dry-run only counts the audience.
     "PROMO_CAMPAIGN_ENABLED": "0",
     "PROMO_CAMPAIGN_DRY_RUN": "1",
