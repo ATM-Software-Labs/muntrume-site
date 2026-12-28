@@ -1,0 +1,81 @@
+name: Muntrume AI Bot PR
+
+on:
+  repository_dispatch:
+    types: [muntru_bot_fix]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  open-bot-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Guardrail user_state y rutas críticas
+        id: guard
+        env:
+          USER_STATE: ${{ github.event.client_payload.user_state }}
+          SUMMARY: ${{ github.event.client_payload.summary }}
+        run: |
+          if [ "$USER_STATE" = "unregistered" ] || [ "$USER_STATE" = "pending_role" ]; then
+            echo "blocked=true" >> "$GITHUB_OUTPUT"
+            echo "reason=user_state_onboarding" >> "$GITHUB_OUTPUT"
+          elif echo "$SUMMARY" | grep -Eiq "auth|secret|token|oauth|wrangler|d1|r2|migration"; then
+            echo "blocked=true" >> "$GITHUB_OUTPUT"
+            echo "reason=critical_path" >> "$GITHUB_OUTPUT"
+          else
+            echo "blocked=false" >> "$GITHUB_OUTPUT"
+            echo "reason=ok" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Crear issue para revisión humana si está bloqueada
+        if: steps.guard.outputs.blocked == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ID: ${{ github.event.client_payload.id }}
+          SVC: ${{ github.event.client_payload.service }}
+          TRACE: ${{ github.event.client_payload.trace_id }}
+          SUMMARY: ${{ github.event.client_payload.summary }}
+          REASON: ${{ steps.guard.outputs.reason }}
+        run: |
+          gh issue create \
+            --title "[bot-triage][${REASON}] ${SVC}: ${SUMMARY}" \
+            --label "muntrume-ai,needs-human" \
+            --body "ID: \`${ID}\`\nTrace: \`${TRACE}\`\nMotivo de bloqueo de PR automática: \`${REASON}\`"
+
+      - name: Crear rama fix/bot-<id> y ejecutar validación
+        if: steps.guard.outputs.blocked == 'false'
+        env:
+          ID: ${{ github.event.client_payload.id }}
+        run: |
+          BRANCH="fix/bot-${ID}"
+          git checkout -b "$BRANCH"
+          npm ci --if-present || true
+          npm test --if-present || true
+
+      - name: Push y abrir PR (sin auto-merge)
+        if: steps.guard.outputs.blocked == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ID: ${{ github.event.client_payload.id }}
+          SVC: ${{ github.event.client_payload.service }}
+          TRACE: ${{ github.event.client_payload.trace_id }}
+        run: |
+          BRANCH="fix/bot-${ID}"
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "muntrume-ai[bot]"
+            git config user.email "bot@muntru.me"
+            git add -A
+            git commit -m "fix(bot): ${SVC} (${ID})"
+            git push origin "$BRANCH"
+            gh pr create \
+              --title "fix(bot): ${SVC} [${ID}]" \
+              --label "muntrume-ai,needs-human-review" \
+              --body "PR automática de Muntrume AI.\n- **Trace ID:** \`${TRACE}\`\n- **Regla:** Sin auto-merge."
+          else
+            echo "Sin cambios de código para ${BRANCH}; no se abre PR."
+          fi

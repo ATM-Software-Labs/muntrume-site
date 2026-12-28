@@ -397,7 +397,7 @@ input[type="search"]:focus {
 }
 .mmt-rel-footer {
   border-top: 1px solid rgba(255, 255, 255, 0.08);
-  color: rgba(255, 255, 255, 0.65);
+  color: rgba(255, 255, 255, 0.68);
 }
 .mmt-std-row {
   display: flex;
@@ -472,7 +472,7 @@ input[type="search"]:focus {
   align-items: center;
   gap: 2px;
   height: 14px;
-  line-height: 14px;
+  line-height: 16px;
   font-variant-numeric: tabular-nums;
 }
 .mmt-lic-pill {
@@ -1668,4 +1668,37 @@ html.overlay-mode #mmtSafeZonesLayer,html.overlay-mode #mmtSmartLayoutControls{d
 #overlayStageViewport {
   background: #07090e;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+
+/* Parity with muntru.me/overlay */
+/* Source of truth for shared widgets: src/styles/mmt-hud-widgets.css (checked by desktop/scripts/hud-css-parity.mjs). */
+.mmt-std-header,
+.mmt-rel-header,
+.mmt-std-row,
+.mmt-rel-row {
+  color: #f8fafc;
+}
+.mmt-std-row { min-width: 100%; }
+.mmt-rel-row { border-left-color: #00e699; }
+
+/* Manufacturer marks inside Standings / Relative rows: one fixed 22x14 slot so every brand
+   (including the compact Dallara "d") keeps the same height and never stretches the row. */
+.mmt-std-row .mmt-brand-svg,
+.mmt-rel-row .mmt-brand-svg { margin-right: 6px; }
+.mmt-std-row .mmt-brand-svg,
+.mmt-std-row .mmt-brand-svg > svg,
+.mmt-rel-row .mmt-brand-svg,
+.mmt-rel-row .mmt-brand-svg > svg {
+  width: 22px !important;
+  height: 14px !important;
+  min-width: 22px !important;
+  min-height: 14px !important;
+  max-width: 22px !important;
+  max-height: 14px !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 22px !important;
+  object-fit: contain;
+  shape-rendering: geometricPrecision;
 }

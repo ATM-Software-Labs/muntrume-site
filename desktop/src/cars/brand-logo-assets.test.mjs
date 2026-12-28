@@ -65,6 +65,17 @@ describe("brand-logo-assets integrity", () => {
     }
   });
 
+  it("keeps Dallara as the compact first-letter mark (same height as other brands, not the wide wordmark)", () => {
+    const idx = src.indexOf('"logo-dallara"');
+    const end = src.indexOf('"sourceUrl"', idx);
+    const entry = src.slice(idx, end);
+    assert.match(entry, /"viewBox":\s*"0 0 24 24"/);
+    assert.equal((entry.match(/<path /g) || []).length, 1, "single compact path");
+    const scale = Number(entry.match(/scale\(([\d.]+)\)/)?.[1]);
+    assert.ok(scale >= 1, `mark must fill the 24x24 box (scale ${scale}); the wordmark used 0.228`);
+    assert.ok(entry.length < 4500, `Dallara asset looks like the full wordmark (${entry.length} chars)`);
+  });
+
   it("ensures unique brand slugs and no empty fallback in brand-logos.ts", async () => {
     const brandLogosSrc = fs.readFileSync(
       path.resolve(process.cwd(), "desktop/src/brand-logos.ts"),

@@ -46,13 +46,26 @@ interface PreviewHost {
 
 let sessionCache: Promise<Session | null> | null = null;
 
+export function isLocalStaticMode(): boolean {
+  try {
+    const raw = localStorage.getItem("mmt_local_session");
+    if (!raw) return false;
+    const parsed = JSON.parse(raw) as { mode?: string; expiresAt?: number };
+    if (!parsed || parsed.mode !== "static-local") return false;
+    if (typeof parsed.expiresAt === "number" && Date.now() > parsed.expiresAt) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function readStored(): Session | null {
   try {
     const token = localStorage.getItem("mrt_vault_token") || sessionStorage.getItem("mrt_vault_token") || "";
     const raw = localStorage.getItem("mrt_vault_user") || sessionStorage.getItem("mrt_vault_user") || "";
     if (!token || token === "guest_token" || token === "local_session" || !raw) return null;
     const user = JSON.parse(raw) as VaultUser;
-    if (!user || !user.email || user.role === "guest") return null;
+    if (!user || !user.email || user.role === "guest" || user.role === "local") return null;
     return { token, user };
   } catch {
     return null;
