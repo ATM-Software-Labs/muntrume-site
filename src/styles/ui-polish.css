@@ -27,7 +27,7 @@
   border: 1px solid var(--r-line); background: var(--r-surface);
 }
 .gl-view-tab {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px;
   border-radius: 10px; font: 700 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
   letter-spacing: .04em; text-transform: uppercase; color: var(--r-muted); text-decoration: none;
   transition: background-color .18s var(--ui-ease), color .18s var(--ui-ease);
