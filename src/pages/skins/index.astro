@@ -63,7 +63,7 @@ const skinsSeoSchema = {
 <Layout title={title} description={description} i18nTitle="meta.skins.title" i18nDescription="meta.skins.desc" canonical={canonical} ogImage={ogImage} ogImageAlt="MMT Skins Studio: editor 2D/3D PBR de skins para iRacing" ogImageWidth={1200} ogImageHeight={630} schemaJson={skinsSeoSchema} hideChatbot={true}>
   <main id="mmtSkinsStudio" class="sk-root">
     <!-- Private Auth Gate Landing Page (shown when unauthenticated; unlocks Studio only with valid muntru.me session) -->
-    <section id="skAuthGate" class="sk-landing">
+    <section id="skAuthGate" class="sk-landing" hidden data-guest-first="true">
       <div class="sk-landing-wrap">
         <div class="sk-landing-hero">
           <div class="sk-landing-copy">
