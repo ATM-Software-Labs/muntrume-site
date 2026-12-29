@@ -1,7 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { dict } from "./dict.mjs";
 
-const langs = ["en", "ca", "fr", "pt"];
+const langs = ["en", "ca", "fr", "pt", "it", "de"];
 for (const lang of langs) {
   const out = {};
   for (const [key, value] of Object.entries(dict)) {
