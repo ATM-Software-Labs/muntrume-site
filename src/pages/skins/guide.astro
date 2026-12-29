@@ -1,0 +1,172 @@
+---
+import Layout from "../../layouts/Layout.astro";
+---
+
+<Layout
+  title="Guía de creación de liveries · skins.muntru.me"
+  description="Flujo práctico para crear liveries de iRacing sin errores y solucionar líneas amarillas fantasma en el Mercedes-AMG GT3 (2020)."
+  canonical="https://muntru.me/skins/guide/"
+>
+  <main class="sg-page">
+    <div class="sg-shell">
+      <header class="sg-head">
+        <span class="sg-kicker">SKINS.MUNTRU.ME · GUÍA TÉCNICA</span>
+        <h1>Creación y exportación de liveries</h1>
+        <p class="sg-lead">
+          Flujo corto para preparar pinturas de iRacing limpias, validarlas en el visor 3D y corregir artefactos frecuentes antes de subir a pista.
+        </p>
+        <div class="sg-actions">
+          <a href="https://skins.muntru.me/" class="sg-btn sg-btn--primary">Volver al catálogo de skins</a>
+        </div>
+      </header>
+
+      <section class="sg-card">
+        <h2>1. Flujo base</h2>
+        <ol class="sg-list">
+          <li><strong>Template oficial:</strong> parte siempre del PSD/UV oficial del coche exacto y mantén la resolución nativa (2048x2048 o 4096x4096).</li>
+          <li><strong>Capas separadas:</strong> organiza el archivo en cuatro grupos independientes antes de pintar:</li>
+        </ol>
+        <pre class="sg-code"><code>01_BASE       -> pintura principal, franjas y fondo opaco
+02_SPONSORS   -> logotipos vectoriales sin bordes semitransparentes
+03_NUMEROS    -> dorsal y portanúmeros (si el evento lo exige)
+04_SPEC_MAP   -> canales R (metallic), G (roughness), B (clearcoat)</code></pre>
+        <ul class="sg-list">
+          <li><strong>Exportación limpia:</strong> oculta la capa <em>Wireframe</em>, <em>UV Grid</em> y <em>Mask</em> antes de exportar a <code>.tga</code> sin compresión (24 bits o 32 bits según requiera el coche).</li>
+          <li><strong>Nomenclatura estándar:</strong></li>
+        </ul>
+        <pre class="sg-code"><code>car_{cust_id}.tga
+car_spec_{cust_id}.tga</code></pre>
+      </section>
+
+      <section class="sg-card sg-card--warn">
+        <h2>2. Fix: líneas amarillas fantasma en Mercedes-AMG GT3 (2020)</h2>
+        <p class="sg-muted">
+          En el Mercedes-AMG GT3 (2020) pueden aparecer líneas o franjas amarillas incluso sin decals aplicados. Suelen deberse a capas o estilos ocultos del template oficial, bordes contaminados en el canal Alpha / mipmaps, o la interacción del patrón base de iRacing con el <code>spec map</code>.
+        </p>
+        <h3>Diagnóstico rápido</h3>
+        <ol class="sg-list">
+          <li><strong>Oculta todas las guías:</strong> apaga <em>Turn Off Before Exporting</em>, <em>Car Patterns</em>, <em>Wireframe</em> y cualquier carpeta de ayudas del PSD.</li>
+          <li><strong>Revisa estilos de capa (Layer Styles):</strong> busca trazos (<em>Stroke</em>), resplandores (<em>Outer Glow</em>) o sombras heredadas en grupos vacíos o duplicados.</li>
+          <li><strong>Aísla canales RGB y Alpha:</strong> verifica que no haya píxeles amarillos residuales fuera de las islas UV ni en el canal Alpha.</li>
+          <li><strong>Comprueba el spec map:</strong> desactiva temporalmente <code>car_spec_{cust_id}.tga</code> en el visor 3D. Si desaparecen las líneas, el artefacto está en el mapa especular o en un color de patrón base.</li>
+          <li><strong>Sangrado de bordes (padding):</strong> añade 4–8 px de relleno del mismo color base alrededor de cada isla UV para evitar que el filtrado de mipmaps arrastre tonos vecinos.</li>
+        </ol>
+        <pre class="sg-code"><code>Check rapido Mercedes-AMG GT3 (2020):
+1. [ ] Capas "Car Patterns" y "Wireframe" ocultas
+2. [ ] Sin Layer Styles residuales en grupos base
+3. [ ] Canal RGB y Alpha limpios fuera de islas UV
+4. [ ] car_spec_*.tga exportado sin guias ni transparencia</code></pre>
+      </section>
+
+      <section class="sg-card">
+        <h2>3. Checklist previo a publicar</h2>
+        <ul class="sg-list">
+          <li>Archivo exportado en formato <code>.tga</code> y tamaño correcto (2048/4096 px).</li>
+          <li>Costuras, espejos y alerones revisados en el visor 3D de <code>skins.muntru.me</code>.</li>
+          <li>Sin logotipos de terceros ni textos no autorizados para la liga o evento.</li>
+          <li>Verificado que el coche en iRacing no conserva un patrón base de color activo que mezcle con el spec map.</li>
+        </ul>
+        <div class="sg-actions">
+          <a href="https://skins.muntru.me/" class="sg-btn sg-btn--primary">Ir al visor y catálogo en skins.muntru.me</a>
+        </div>
+      </section>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  .sg-page {
+    min-height: 100vh;
+    background: #0d1117;
+    color: #f8fafc;
+    padding: 40px 16px 64px;
+  }
+  .sg-shell {
+    max-width: 820px;
+    margin: 0 auto;
+    display: grid;
+    gap: 20px;
+  }
+  .sg-head {
+    display: grid;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #30363d;
+  }
+  .sg-kicker {
+    font: 700 11px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+    letter-spacing: 0.08em;
+    color: var(--r-accent, #00e5a0);
+  }
+  .sg-head h1 {
+    margin: 0;
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    line-height: 1.15;
+  }
+  .sg-lead, .sg-muted {
+    margin: 0;
+    color: #9ca3af;
+    line-height: 1.55;
+    font-size: 0.95rem;
+  }
+  .sg-card {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 12px;
+    padding: 20px;
+    display: grid;
+    gap: 12px;
+  }
+  .sg-card--warn {
+    border-color: rgba(245, 158, 11, 0.45);
+  }
+  .sg-card h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    color: #f8fafc;
+  }
+  .sg-card h3 {
+    margin: 4px 0 0;
+    font-size: 0.95rem;
+    color: #e5e7eb;
+  }
+  .sg-list {
+    margin: 0;
+    padding-left: 20px;
+    display: grid;
+    gap: 6px;
+    color: #d1d5db;
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+  .sg-code {
+    margin: 0;
+    padding: 12px 14px;
+    background: #09090b;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    overflow-x: auto;
+    font: 500 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: #e5e7eb;
+  }
+  .sg-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .sg-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .sg-btn--primary {
+    background: var(--r-accent, #00e5a0);
+    color: #04130d;
+  }
+</style>
