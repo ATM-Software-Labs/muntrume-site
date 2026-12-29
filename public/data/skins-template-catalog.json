@@ -1,0 +1,183 @@
+﻿{
+    "version":  1,
+    "localOnly":  true,
+    "carsCount":  44,
+    "cars":  [
+                 {
+                     "slug":  "acuraarx06gtp",
+                     "files":  2
+                 },
+                 {
+                     "slug":  "acuransxevo22gt3",
+                     "files":  10
+                 },
+                 {
+                     "slug":  "amvalkyriegtp",
+                     "files":  3
+                 },
+                 {
+                     "slug":  "amvantageevogt3",
+                     "files":  4
+                 },
+                 {
+                     "slug":  "amvantagegt4",
+                     "files":  1
+                 },
+                 {
+                     "slug":  "audir8lmsevo2gt3",
+                     "files":  5
+                 },
+                 {
+                     "slug":  "bmwlmdh",
+                     "files":  2
+                 },
+                 {
+                     "slug":  "bmwm2csr",
+                     "files":  1
+                 },
+                 {
+                     "slug":  "bmwm4evogt4",
+                     "files":  1
+                 },
+                 {
+                     "slug":  "bmwm4gt3",
+                     "files":  199
+                 },
+                 {
+                     "slug":  "bmwm4gt4",
+                     "files":  1
+                 },
+                 {
+                     "slug":  "bmwm8gte",
+                     "files":  1
+                 },
+                 {
+                     "slug":  "cadillacctsvr",
+                     "files":  1
+                 },
+                 {
+                     "slug":  "cadillacvseriesrgtp",
+                     "files":  1
+                 },
+                 {
+                     "slug":  "car_3d_kits",
+                     "files":  1
+                 },
+                 {
+                     "slug":  "chevyvettez06rgt3",
+                     "files":  117
+                 },
+                 {
+                     "slug":  "dallaradw12",
+                     "files":  1
+                 },
+                 {
+                     "slug":  "dallaraf3",
+                     "files":  1
+                 },
+                 {
+                     "slug":  "dallarair18",
+                     "files":  1
+                 },
+                 {
+                     "slug":  "dallarap217",
+                     "files":  2
+                 },
+                 {
+                     "slug":  "dirtministock",
+                     "files":  1
+                 },
+                 {
+                     "slug":  "ferrari296challenge",
+                     "files":  1
+                 },
+                 {
+                     "slug":  "ferrari296gt3",
+                     "files":  134
+                 },
+                 {
+                     "slug":  "ferrari499p",
+                     "files":  3
+                 },
+                 {
+                     "slug":  "fordgt2017",
+                     "files":  1
+                 },
+                 {
+                     "slug":  "fordmustanggt3",
+                     "files":  14
+                 },
+                 {
+                     "slug":  "fordmustanggt4",
+                     "files":  1
+                 },
+                 {
+                     "slug":  "formulair04",
+                     "files":  1
+                 },
+                 {
+                     "slug":  "formulavee",
+                     "files":  1
+                 },
+                 {
+                     "slug":  "general",
+                     "files":  512
+                 },
+                 {
+                     "slug":  "helmets",
+                     "files":  2
+                 },
+                 {
+                     "slug":  "hpdarx01c",
+                     "files":  1
+                 },
+                 {
+                     "slug":  "iRacing-AI-Skins-Dataset",
+                     "files":  1
+                 },
+                 {
+                     "slug":  "kiaoptima",
+                     "files":  1
+                 },
+                 {
+                     "slug":  "lamborghinievogt3",
+                     "files":  1
+                 },
+                 {
+                     "slug":  "lamborghinitemerariogt3",
+                     "files":  25
+                 },
+                 {
+                     "slug":  "legends_ford34c",
+                     "files":  1
+                 },
+                 {
+                     "slug":  "mclaren720sgt3",
+                     "files":  134
+                 },
+                 {
+                     "slug":  "mercedesamgevogt3",
+                     "files":  36
+                 },
+                 {
+                     "slug":  "mis_skins_994512",
+                     "files":  4
+                 },
+                 {
+                     "slug":  "mis_skins_reales_993381",
+                     "files":  181
+                 },
+                 {
+                     "slug":  "plantillas_cascaron",
+                     "files":  174
+                 },
+                 {
+                     "slug":  "plantillas_png",
+                     "files":  269
+                 },
+                 {
+                     "slug":  "plantillas_psd",
+                     "files":  174
+                 }
+             ]
+}
