@@ -28,7 +28,10 @@ const { carSlug = "mercedes-amg-gt3-2020" } = Astro.props;
 
     <div class="ss-group">
       <a href="https://skins.muntru.me/guide/" class="ss-btn">Guía</a>
-      <button type="button" class="ss-btn" data-action="load">Load</button>
+      <label class="ss-btn" title="Cargar skin base local (.tga, .png, .webp, .jpg)">
+        <span>Load</span>
+        <input type="file" accept=".tga,.png,.webp,.jpg,.jpeg,.psd,.dds" data-action="load-file" hidden />
+      </label>
       <button type="button" class="ss-btn" data-action="send">Send</button>
       <button type="button" class="ss-btn" data-action="live-sync">Live sync</button>
       <button type="button" class="ss-btn ss-btn--primary" data-action="export-tga">Download TGA</button>
@@ -140,10 +143,30 @@ const { carSlug = "mercedes-amg-gt3-2020" } = Astro.props;
         <div class="ss-badge" data-export-badge>
           2048x2048 / 4096x4096 · Validación lista antes de exportar TGA (revisa capas guía y bleed en Mercedes-AMG GT3 2020).
         </div>
+        <div class="ss-note" data-import-notice hidden></div>
       </div>
     </aside>
   </div>
 </section>
+
+<script is:inline>
+  (() => {
+    const input = document.querySelector("[data-action='load-file']");
+    const notice = document.querySelector("[data-import-notice]");
+    if (!input || !notice) return;
+    input.addEventListener("change", () => {
+      const f = input.files && input.files[0];
+      if (!f) return;
+      const ext = (f.name.split(".").pop() || "").toLowerCase();
+      notice.hidden = false;
+      if (ext === "psd" || ext === "dds") {
+        notice.textContent = "Formato ." + ext + " detectado: exporta o aplana a .tga o .png antes de cargarlo.";
+        return;
+      }
+      notice.textContent = "Skin base local cargada: " + f.name + " (100% en navegador).";
+    });
+  })();
+</script>
 
 <style>
   .ss-shell { display: flex; flex-direction: column; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; background: #0b0f14; color: #f3f4f6; overflow: hidden; font-variant-numeric: tabular-nums; }
@@ -175,6 +198,7 @@ const { carSlug = "mercedes-amg-gt3-2020" } = Astro.props;
   .ss-btn:disabled { opacity: 0.45; cursor: not-allowed; }
   .ss-btn:focus-visible, .ss-input:focus-visible, .ss-item:focus-visible { outline: 2px solid #10b981; outline-offset: 2px; }
   .ss-badge { padding: 10px; border: 1px solid rgba(16,185,129,0.35); border-radius: 6px; background: rgba(4,120,87,0.12); font-size: 12px; line-height: 1.45; color: #d1fae5; }
+  .ss-note { padding: 8px 10px; border: 1px solid rgba(255,255,255,0.12); border-radius: 6px; background: rgba(255,255,255,0.03); font-size: 12px; line-height: 1.4; color: #e5e7eb; }
   @media (max-width: 1024px) {
     .ss-grid { grid-template-columns: 1fr; }
     .ss-left, .ss-right { border: 0; border-top: 1px solid rgba(255,255,255,0.1); }
