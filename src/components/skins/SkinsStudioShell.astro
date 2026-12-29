@@ -145,6 +145,22 @@ const { carSlug = "mercedes-amg-gt3-2020" } = Astro.props;
         </div>
         <div class="ss-note" data-import-notice hidden></div>
       </div>
+
+      <div class="ss-block">
+        <h2 class="ss-label">Asistente local</h2>
+        <div class="ss-row">
+          <input type="text" class="ss-input" style="flex:1;min-width:0;" data-cmd-input placeholder="/fix yellow-lines" aria-label="Comando del asistente de skins" />
+          <button type="button" class="ss-btn ss-btn--xs" data-cmd-run>Aplicar</button>
+        </div>
+        <div class="ss-row">
+          <button type="button" class="ss-btn ss-btn--xs" data-cmd-quick="/fix yellow-lines">/fix</button>
+          <button type="button" class="ss-btn ss-btn--xs" data-cmd-quick="/guides off">/guides off</button>
+          <button type="button" class="ss-btn ss-btn--xs" data-cmd-quick="/bleed 6">/bleed 6</button>
+          <button type="button" class="ss-btn ss-btn--xs" data-cmd-quick="/spec bypass">/spec bypass</button>
+          <button type="button" class="ss-btn ss-btn--xs" data-cmd-undo hidden>Deshacer</button>
+        </div>
+        <div class="ss-note" data-cmd-out hidden></div>
+      </div>
     </aside>
   </div>
 </section>
@@ -153,18 +169,89 @@ const { carSlug = "mercedes-amg-gt3-2020" } = Astro.props;
   (() => {
     const input = document.querySelector("[data-action='load-file']");
     const notice = document.querySelector("[data-import-notice]");
-    if (!input || !notice) return;
-    input.addEventListener("change", () => {
-      const f = input.files && input.files[0];
-      if (!f) return;
-      const ext = (f.name.split(".").pop() || "").toLowerCase();
-      notice.hidden = false;
-      if (ext === "psd" || ext === "dds") {
-        notice.textContent = "Formato ." + ext + " detectado: exporta o aplana a .tga o .png antes de cargarlo.";
-        return;
+    if (input && notice) {
+      input.addEventListener("change", () => {
+        const f = input.files && input.files[0];
+        if (!f) return;
+        const ext = (f.name.split(".").pop() || "").toLowerCase();
+        notice.hidden = false;
+        if (ext === "psd" || ext === "dds") {
+          notice.textContent = "Formato ." + ext + " detectado: exporta o aplana a .tga o .png antes de cargarlo.";
+          return;
+        }
+        notice.textContent = "Skin base local cargada: " + f.name + " (100% en navegador).";
+      });
+    }
+
+    const cmdInput = document.querySelector("[data-cmd-input]");
+    const cmdRun = document.querySelector("[data-cmd-run]");
+    const cmdUndo = document.querySelector("[data-cmd-undo]");
+    const cmdOut = document.querySelector("[data-cmd-out]");
+    if (!cmdInput || !cmdRun || !cmdOut) return;
+
+    const STATE_KEY = "mmt_skins_assistant_state";
+    let prevState = null;
+    const readState = () => { try { return JSON.parse(localStorage.getItem(STATE_KEY) || "{}"); } catch { return {}; } };
+    const writeState = (s) => { try { localStorage.setItem(STATE_KEY, JSON.stringify(s)); } catch {} };
+
+    const applyCmd = (raw) => {
+      const cmd = String(raw || "").trim().toLowerCase();
+      if (!cmd) return;
+      const cur = readState();
+      prevState = { ...cur };
+      let msg = "Comandos: /fix yellow-lines, /guides off, /bleed <0-32>, /spec bypass.";
+      let undoable = false;
+
+      if (cmd === "/fix" || cmd === "/fix yellow-lines") {
+        cur.guidesHidden = true; cur.bleedPx = 6; cur.alphaChecked = true;
+        msg = "Aplicado: guias ocultas, bleed 6 px y verificacion alpha activa.";
+        undoable = true;
+      } else if (cmd === "/guides off") {
+        cur.guidesHidden = true;
+        msg = "Aplicado: capas guia ocultas para exportacion.";
+        undoable = true;
+      } else if (cmd === "/spec bypass") {
+        cur.specBypass = !cur.specBypass;
+        msg = cur.specBypass ? "Spec map en bypass temporal." : "Spec map reactivado.";
+        undoable = true;
+      } else if (cmd.indexOf("/bleed ") === 0) {
+        const px = parseInt(cmd.slice(7).trim(), 10);
+        if (!isNaN(px) && px >= 0 && px <= 32) {
+          cur.bleedPx = px;
+          msg = "Bleed local actualizado a " + px + " px.";
+          undoable = true;
+        } else {
+          msg = "Uso: /bleed <0-32>.";
+        }
       }
-      notice.textContent = "Skin base local cargada: " + f.name + " (100% en navegador).";
+
+      if (undoable) {
+        writeState(cur);
+        if (cmdUndo) cmdUndo.hidden = false;
+      }
+      cmdOut.hidden = false;
+      cmdOut.textContent = msg;
+    };
+
+    cmdRun.addEventListener("click", () => applyCmd(cmdInput.value));
+    cmdInput.addEventListener("keydown", (e) => { if (e.key === "Enter") applyCmd(cmdInput.value); });
+    document.querySelectorAll("[data-cmd-quick]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const c = btn.getAttribute("data-cmd-quick") || "";
+        cmdInput.value = c;
+        applyCmd(c);
+      });
     });
+    if (cmdUndo) {
+      cmdUndo.addEventListener("click", () => {
+        if (!prevState) return;
+        writeState(prevState);
+        prevState = null;
+        cmdUndo.hidden = true;
+        cmdOut.hidden = false;
+        cmdOut.textContent = "Ultimo cambio deshecho.";
+      });
+    }
   })();
 </script>
 
