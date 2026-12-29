@@ -1,0 +1,181 @@
+---
+import { LAYOUT_ARCHETYPES, DEFAULT_SEMANTIC_ZONES } from "../../lib/skins/layout-presets";
+
+interface Props {
+  carSlug?: string;
+}
+const { carSlug = "mercedes-amg-gt3-2020" } = Astro.props;
+---
+
+<section class="ss-shell" data-car-slug={carSlug} aria-label="Skins Studio 3-column workspace">
+  <!-- Compact 1-line top toolbar -->
+  <header class="ss-topbar">
+    <div class="ss-group" role="tablist" aria-label="Modo de diseño">
+      <button type="button" class="ss-btn ss-btn--active" aria-pressed="true">Car</button>
+      <button type="button" class="ss-btn" disabled title="Próximamente">Helmet</button>
+      <button type="button" class="ss-btn" disabled title="Próximamente">Suit</button>
+    </div>
+
+    <div class="ss-group">
+      <select class="ss-input" aria-label="Coche">
+        <option value="mercedes-amg-gt3-2020" selected={carSlug === "mercedes-amg-gt3-2020"}>Mercedes-AMG GT3 2020</option>
+        <option value="ford-mustang-gt3" selected={carSlug === "ford-mustang-gt3"}>Ford Mustang GT3</option>
+        <option value="porsche-911-gt3-r" selected={carSlug === "porsche-911-gt3-r"}>Porsche 911 GT3 R</option>
+      </select>
+      <input type="text" class="ss-input ss-input--sm" placeholder="iRacing ID" aria-label="iRacing ID" inputmode="numeric" />
+      <input type="text" class="ss-input ss-input--xs" placeholder="#16" aria-label="Dorsal" inputmode="numeric" />
+    </div>
+
+    <div class="ss-group">
+      <a href="https://skins.muntru.me/guide/" class="ss-btn">Guía</a>
+      <button type="button" class="ss-btn" data-action="load">Load</button>
+      <button type="button" class="ss-btn" data-action="send">Send</button>
+      <button type="button" class="ss-btn" data-action="live-sync">Live sync</button>
+      <button type="button" class="ss-btn ss-btn--primary" data-action="export-tga">Download TGA</button>
+    </div>
+  </header>
+
+  <!-- 3-column studio grid -->
+  <div class="ss-grid">
+    <!-- Left column: Layers & Panels (~276px) -->
+    <aside class="ss-panel ss-left" aria-label="Capas y zonas">
+      <div class="ss-block">
+        <h2 class="ss-label">Add</h2>
+        <div class="ss-add-grid">
+          <button type="button" class="ss-btn">Text</button>
+          <button type="button" class="ss-btn">Image</button>
+          <button type="button" class="ss-btn">Shape</button>
+          <button type="button" class="ss-btn">Pen</button>
+        </div>
+      </div>
+
+      <div class="ss-block">
+        <h2 class="ss-label">Presets</h2>
+        <div class="ss-list">
+          {LAYOUT_ARCHETYPES.map((a) => (
+            <button type="button" class="ss-item" data-archetype={a.id}>{a.name}</button>
+          ))}
+        </div>
+      </div>
+
+      <div class="ss-block">
+        <h2 class="ss-label">Panels</h2>
+        <div class="ss-list">
+          {DEFAULT_SEMANTIC_ZONES.map((z) => (
+            <button type="button" class="ss-item" data-zone={z.id}>
+              <span>{z.labelEs}</span>
+              <span class="ss-meta">{z.defaultSlot}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center canvas toolbar + split preview -->
+    <div class="ss-center">
+      <div class="ss-canvas-bar">
+        <div class="ss-group" role="group" aria-label="Vista">
+          <button type="button" class="ss-btn" data-view="flat">Flat</button>
+          <button type="button" class="ss-btn ss-btn--active" data-view="both" aria-pressed="true">Both</button>
+          <button type="button" class="ss-btn" data-view="3d">3D</button>
+        </div>
+        <div class="ss-group" role="group" aria-label="Cámara">
+          <button type="button" class="ss-btn ss-btn--xs" data-cam="angle">Angle</button>
+          <button type="button" class="ss-btn ss-btn--xs" data-cam="front">Front</button>
+          <button type="button" class="ss-btn ss-btn--xs" data-cam="left">Left</button>
+          <button type="button" class="ss-btn ss-btn--xs" data-cam="right">Right</button>
+          <button type="button" class="ss-btn ss-btn--xs" data-cam="back">Back</button>
+          <button type="button" class="ss-btn ss-btn--xs" data-cam="top">Top</button>
+        </div>
+      </div>
+
+      <div class="ss-viewport">
+        <slot />
+      </div>
+    </div>
+
+    <!-- Right column: Options (~276px) -->
+    <aside class="ss-panel ss-right" aria-label="Opciones de capa">
+      <div class="ss-block">
+        <h2 class="ss-label">Layer</h2>
+        <div class="ss-row">
+          <button type="button" class="ss-btn ss-btn--xs">Flip</button>
+          <button type="button" class="ss-btn ss-btn--xs">Duplicate</button>
+          <button type="button" class="ss-btn ss-btn--xs">Delete</button>
+        </div>
+        <div class="ss-row">
+          <button type="button" class="ss-btn ss-btn--xs">Bring forward</button>
+          <button type="button" class="ss-btn ss-btn--xs">Send back</button>
+        </div>
+      </div>
+
+      <div class="ss-block">
+        <h2 class="ss-label">Fit &amp; Zone</h2>
+        <select class="ss-input" data-opt="zone" aria-label="Zona semántica">
+          {DEFAULT_SEMANTIC_ZONES.map((z) => (
+            <option value={z.id}>{z.labelEs}</option>
+          ))}
+        </select>
+        <div class="ss-row" role="group" aria-label="Modo de ajuste">
+          <button type="button" class="ss-btn ss-btn--xs ss-btn--active" data-fit="contain" aria-pressed="true">Contain</button>
+          <button type="button" class="ss-btn ss-btn--xs" data-fit="stretch">Stretch</button>
+          <button type="button" class="ss-btn ss-btn--xs" data-fit="cover">Cover</button>
+        </div>
+        <label class="ss-field">
+          <span>Escala (0.1x–3.0x)</span>
+          <input type="range" min="0.1" max="3.0" step="0.05" value="1" data-opt="scale" />
+        </label>
+        <label class="ss-field">
+          <span>Ángulo (°)</span>
+          <input type="number" class="ss-input" value="0" min="-180" max="180" step="1" data-opt="angle" />
+        </label>
+        <label class="ss-check">
+          <input type="checkbox" checked data-opt="snap" />
+          <span>Snap a zona</span>
+        </label>
+      </div>
+
+      <div class="ss-block">
+        <div class="ss-badge" data-export-badge>
+          Validación lista antes de exportar TGA (revisa capas guía y bleed en Mercedes-AMG GT3 2020).
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<style>
+  .ss-shell { display: flex; flex-direction: column; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; background: #0b0f14; color: #f3f4f6; overflow: hidden; font-variant-numeric: tabular-nums; }
+  .ss-topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border-bottom: 1px solid rgba(255,255,255,0.1); background: #11161d; }
+  .ss-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .ss-grid { display: grid; grid-template-columns: 276px 1fr 276px; min-height: 540px; }
+  .ss-panel { display: flex; flex-direction: column; gap: 14px; padding: 12px; background: #0e1319; }
+  .ss-left { border-right: 1px solid rgba(255,255,255,0.1); }
+  .ss-right { border-left: 1px solid rgba(255,255,255,0.1); }
+  .ss-center { display: flex; flex-direction: column; min-width: 0; }
+  .ss-canvas-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 12px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .ss-viewport { flex: 1; display: grid; place-items: center; padding: 16px; min-height: 400px; }
+  .ss-block { display: flex; flex-direction: column; gap: 8px; }
+  .ss-label { margin: 0; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #9ca3af; }
+  .ss-add-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .ss-list { display: flex; flex-direction: column; gap: 4px; }
+  .ss-item { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 10px; border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; background: rgba(255,255,255,0.02); color: inherit; font-size: 13px; cursor: pointer; text-align: left; }
+  .ss-meta { font-size: 11px; color: #9ca3af; text-transform: uppercase; }
+  .ss-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ss-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #d1d5db; }
+  .ss-check { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 13px; cursor: pointer; }
+  .ss-input { min-height: 44px; padding: 0 10px; border: 1px solid rgba(255,255,255,0.14); border-radius: 6px; background: #0a0d12; color: #f3f4f6; font-size: 13px; }
+  .ss-input--sm { width: 112px; }
+  .ss-input--xs { width: 68px; }
+  .ss-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 12px; border: 1px solid rgba(255,255,255,0.14); border-radius: 6px; background: rgba(255,255,255,0.03); color: #f3f4f6; font-size: 13px; text-decoration: none; cursor: pointer; }
+  .ss-btn--xs { min-height: 36px; padding: 0 10px; font-size: 12px; }
+  .ss-btn--active { border-color: #10b981; color: #10b981; }
+  .ss-btn--primary { border-color: #10b981; background: #047857; color: #ffffff; }
+  .ss-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .ss-badge { padding: 10px; border: 1px solid rgba(16,185,129,0.35); border-radius: 6px; background: rgba(4,120,87,0.12); font-size: 12px; line-height: 1.45; color: #d1fae5; }
+  @media (max-width: 1024px) {
+    .ss-grid { grid-template-columns: 1fr; }
+    .ss-left, .ss-right { border: 0; border-top: 1px solid rgba(255,255,255,0.1); }
+    .ss-btn--xs { min-height: 44px; }
+  }
+</style>
