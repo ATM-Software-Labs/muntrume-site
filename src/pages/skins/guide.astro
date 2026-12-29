@@ -34,8 +34,8 @@ import Layout from "../../layouts/Layout.astro";
           <li><strong>Exportación limpia:</strong> oculta la capa <em>Wireframe</em>, <em>UV Grid</em> y <em>Mask</em> antes de exportar a <code>.tga</code> sin compresión (24 bits o 32 bits según requiera el coche).</li>
           <li><strong>Nomenclatura estándar:</strong></li>
         </ul>
-        <pre class="sg-code"><code>car_{cust_id}.tga
-car_spec_{cust_id}.tga</code></pre>
+        <pre class="sg-code"><code>car_{"{cust_id}"}.tga
+car_spec_{"{cust_id}"}.tga</code></pre>
       </section>
 
       <section class="sg-card sg-card--warn">
@@ -48,7 +48,7 @@ car_spec_{cust_id}.tga</code></pre>
           <li><strong>Oculta todas las guías:</strong> apaga <em>Turn Off Before Exporting</em>, <em>Car Patterns</em>, <em>Wireframe</em> y cualquier carpeta de ayudas del PSD.</li>
           <li><strong>Revisa estilos de capa (Layer Styles):</strong> busca trazos (<em>Stroke</em>), resplandores (<em>Outer Glow</em>) o sombras heredadas en grupos vacíos o duplicados.</li>
           <li><strong>Aísla canales RGB y Alpha:</strong> verifica que no haya píxeles amarillos residuales fuera de las islas UV ni en el canal Alpha.</li>
-          <li><strong>Comprueba el spec map:</strong> desactiva temporalmente <code>car_spec_{cust_id}.tga</code> en el visor 3D. Si desaparecen las líneas, el artefacto está en el mapa especular o en un color de patrón base.</li>
+          <li><strong>Comprueba el spec map:</strong> desactiva temporalmente <code>car_spec_{"{cust_id}"}.tga</code> en el visor 3D. Si desaparecen las líneas, el artefacto está en el mapa especular o en un color de patrón base.</li>
           <li><strong>Sangrado de bordes (padding):</strong> añade 4–8 px de relleno del mismo color base alrededor de cada isla UV para evitar que el filtrado de mipmaps arrastre tonos vecinos.</li>
         </ol>
         <pre class="sg-code"><code>Check rapido Mercedes-AMG GT3 (2020):
