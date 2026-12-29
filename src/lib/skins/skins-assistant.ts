@@ -91,8 +91,14 @@ export function parseSkinsCommand(raw: string): CommandResult {
   const input = String(raw || "").trim();
   const lower = input.toLowerCase();
 
-  if (lower === "/fix") {
-    return { ok: true, command: input, action: "fix", message: "Auto-diagnóstico listo: ocultar guías, aplicar bleed 6 px y revisar canal alpha.", undoable: true };
+  if (lower === "/fix" || lower === "/fix yellow-lines") {
+    return {
+      ok: true,
+      command: input,
+      action: "fix",
+      message: "Auto-diagnóstico Mercedes-AMG GT3 listo: ocultar 'Car Patterns' / 'Wireframe' / 'Turn Off Before Exporting', limpiar Layer Styles heredados, aplicar bleed 6 px y revisar Alpha/spec map.",
+      undoable: true,
+    };
   }
   if (lower === "/guides off") {
     return { ok: true, command: input, action: "guides_off", message: "Capas guía marcadas como ocultas antes de exportar.", undoable: true };
