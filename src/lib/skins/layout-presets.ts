@@ -84,6 +84,33 @@ export interface ExportValidationIssue {
   messageEn: string;
 }
 
+export type LogoFitMode = "contain" | "stretch" | "cover";
+
+export interface LogoPlacementInput {
+  zoneId: SemanticZoneId;
+  canvasWidth: number;
+  canvasHeight: number;
+  assetWidth: number;
+  assetHeight: number;
+  fit: LogoFitMode;
+  manualScale?: number;
+  rotationDeg?: number;
+  snapToZone?: boolean;
+  profile?: CarCalibrationProfile;
+}
+
+export interface ResolvedLogoTransform {
+  zoneId: SemanticZoneId;
+  fit: LogoFitMode;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  cx: number;
+  cy: number;
+  rotationDeg: number;
+}
+
 export const MUNTRUME_DEFAULT_PALETTE: LayoutPalette = {
   base: "#0b0f14",
   primary: "#047857",
@@ -246,4 +273,63 @@ export function validateSkinExport(opts: {
   }
 
   return issues;
+}
+
+/**
+ * Resolve a logo layer's exact pixel transform from a semantic zone and car calibration profile.
+ * Shared identically by interactive preview, PNG/TGA export, and draft persistence.
+ */
+export function resolveLogoTransform(input: LogoPlacementInput): ResolvedLogoTransform {
+  const baseZone = DEFAULT_SEMANTIC_ZONES.filter((item) => item.id === input.zoneId)[0] || DEFAULT_SEMANTIC_ZONES[0];
+  const override = input.profile?.zones?.[input.zoneId];
+  const z = override || baseZone;
+
+  const profileScale = input.profile ? Math.max(0.1, Math.min(3.0, input.profile.scale || 1)) : 1;
+  const offsetX = input.profile?.offsetX || 0;
+  const offsetY = input.profile?.offsetY || 0;
+
+  const zoneX = z.x * input.canvasWidth + offsetX;
+  const zoneY = z.y * input.canvasHeight + offsetY;
+  const zoneW = Math.max(1, z.w * input.canvasWidth * profileScale);
+  const zoneH = Math.max(1, z.h * input.canvasHeight * profileScale);
+
+  const safeAssetW = Math.max(1, input.assetWidth);
+  const safeAssetH = Math.max(1, input.assetHeight);
+  const manualScale = Math.max(0.1, Math.min(3.0, input.manualScale ?? 1));
+
+  let w = zoneW;
+  let h = zoneH;
+
+  if (input.fit === "contain") {
+    const ratio = Math.min(zoneW / safeAssetW, zoneH / safeAssetH);
+    w = safeAssetW * ratio;
+    h = safeAssetH * ratio;
+  } else if (input.fit === "cover") {
+    const ratio = Math.max(zoneW / safeAssetW, zoneH / safeAssetH);
+    w = safeAssetW * ratio;
+    h = safeAssetH * ratio;
+  }
+
+  w = w * manualScale;
+  h = h * manualScale;
+
+  if (input.snapToZone) {
+    w = Math.min(w, zoneW);
+    h = Math.min(h, zoneH);
+  }
+
+  const cx = zoneX + zoneW / 2;
+  const cy = zoneY + zoneH / 2;
+
+  return {
+    zoneId: input.zoneId,
+    fit: input.fit,
+    x: Math.round(cx - w / 2),
+    y: Math.round(cy - h / 2),
+    w: Math.round(w),
+    h: Math.round(h),
+    cx: Math.round(cx),
+    cy: Math.round(cy),
+    rotationDeg: input.rotationDeg ?? 0,
+  };
 }
