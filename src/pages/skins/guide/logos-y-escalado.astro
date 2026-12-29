@@ -1,0 +1,71 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+---
+
+<Layout
+  title="Logos y escalado · Guía de skins · Muntrume"
+  description="Modos de ajuste contain, stretch y cover con snap opcional por zona en skins.muntru.me."
+  canonical="https://muntru.me/skins/guide/logos-y-escalado/"
+>
+  <main class="sg-page">
+    <div class="sg-shell">
+      <header class="sg-head">
+        <span class="sg-kicker">SKINS.MUNTRU.ME · PASO 2 DE 4</span>
+        <h1>Logos y escalado por zona</h1>
+        <p class="sg-lead">Objetivo: encajar cada logo en su zona semántica usando los modos contain, stretch o cover sin deformar el diseño.</p>
+      </header>
+
+      <section class="sg-card">
+        <h2>Modos de ajuste (resolveLogoTransform)</h2>
+        <pre class="sg-code"><code>contain -> Minimiza/encaja respetando proporcion dentro de la zona
+stretch -> Estira al ancho y alto exacto del bounding box de la zona
+cover   -> Maximiza cubriendo toda la zona sin huecos
+scale   -> Ajuste manual de 0.1x a 3.0x
+snap    -> Clampa ancho y alto dentro de los limites de la zona</code></pre>
+      </section>
+
+      <div class="sg-nav">
+        <a href="https://skins.muntru.me/guide/plantillas-y-zonas/" class="sg-btn">Anterior: Plantillas</a>
+        <button type="button" class="sg-btn sg-btn--done" data-step="logos-y-escalado">Marcar paso completado</button>
+        <a href="https://skins.muntru.me/guide/capas-y-export/" class="sg-btn sg-btn--primary">Siguiente: Capas y export</a>
+      </div>
+    </div>
+  </main>
+  <script is:inline>
+    (() => {
+      const btn = document.querySelector("[data-step]");
+      if (!btn) return;
+      const key = "mmt_skins_guide_done";
+      const id = btn.getAttribute("data-step");
+      const load = () => { try { return JSON.parse(localStorage.getItem(key) || "{}"); } catch { return {}; } };
+      const sync = () => {
+        const done = Boolean(load()[id]);
+        btn.textContent = done ? "Paso completado" : "Marcar paso completado";
+        btn.setAttribute("aria-pressed", done ? "true" : "false");
+      };
+      btn.addEventListener("click", () => {
+        const state = load();
+        state[id] = !state[id];
+        try { localStorage.setItem(key, JSON.stringify(state)); } catch {}
+        sync();
+      });
+      sync();
+    })();
+  </script>
+</Layout>
+
+<style>
+  .sg-page { min-height: 70vh; padding: 32px 16px 64px; }
+  .sg-shell { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  .sg-head { border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 24px; background: rgba(255,255,255,0.02); }
+  .sg-kicker { display: inline-block; font-size: 11px; letter-spacing: 0.08em; color: #10b981; margin-bottom: 8px; }
+  .sg-head h1 { margin: 0 0 8px; font-size: clamp(24px, 4vw, 32px); }
+  .sg-lead { margin: 0; opacity: 0.82; line-height: 1.5; }
+  .sg-card { border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 20px; background: rgba(255,255,255,0.02); }
+  .sg-card h2 { margin: 0 0 12px; font-size: 16px; }
+  .sg-code { margin: 0; padding: 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: #0a0d12; overflow-x: auto; font-size: 13px; line-height: 1.55; }
+  .sg-nav { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; }
+  .sg-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.03); color: inherit; text-decoration: none; font-size: 14px; cursor: pointer; }
+  .sg-btn--primary { border-color: #10b981; background: #047857; color: #ffffff; }
+  .sg-btn--done[aria-pressed="true"] { border-color: #10b981; color: #10b981; }
+</style>
