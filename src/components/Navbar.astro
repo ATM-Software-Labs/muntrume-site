@@ -34,8 +34,9 @@ const ICONS: Record<string, string> = {
 
 const links = [
   { href: ROUTES.home, label: "Home", key: "nav.home", icon: "home", on: active(currentPath) },
-  { href: ROUTES.pilotos, label: "Pilotos", key: "nav.drivers", icon: "drivers", on: active(currentPath, "/pilotos", "/drivers", "/d/", "/team", "/p/", "/about", "/join") },
-  { href: ROUTES.paddock, label: "Paddock", key: "nav.paddock", icon: "paddock", on: active(currentPath, "/paddock", "/calendar", "/wallpapers", "/gallery", "/albums", "/noticias", "/news", "/article", "/recursos") },
+  { href: ROUTES.pilotos, label: "Motorsport", key: "nav.drivers", icon: "drivers", on: active(currentPath, "/pilotos", "/drivers", "/d/", "/team", "/p/", "/calendar", "/endurance") },
+  { href: ROUTES.paddock, label: "Community", key: "nav.paddock", icon: "paddock", on: active(currentPath, "/paddock", "/comunidad", "/colaboradores", "/join", "/wallpapers", "/gallery", "/albums", "/noticias", "/news", "/article", "/recursos") },
+  { href: "/official/", label: "About", key: "nav.about", icon: "user", on: active(currentPath, "/official", "/about", "/contact") },
 ];
 
 const ecosystemDropdown = [
@@ -84,7 +85,7 @@ const roster = PILOTOS.map((p) => ({ slug: p.slug, name: p.fullName, helmet: p.h
       <details class="nav-eco-drop">
         <summary class={`nav-eco-trigger${ecosystemActive ? " is-active" : ""}`}>
           <svg class="nav-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS.overlay} />
-          <span class="nav-label">Herramientas</span>
+          <span class="nav-label">Products</span>
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-width="2.5" d="M6 9l6 6 6-6"/></svg>
         </summary>
         <div class="nav-eco-panel" role="menu" aria-label="Herramientas MMT">
