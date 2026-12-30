@@ -1,6 +1,16 @@
-# Muntrume Motorsport (muntru.me)
+# Muntrume Motorsport (MMT · muntru.me)
 
-Official iRacing endurance & sprint sim-racing team from Barcelona (Sant Andreu).
+> Equipo y comunidad abierta de simracing en Cataluña y España (Barcelona, Sant Andreu), centrado en iRacing (GT3, GT4, Porsche Cup y Endurance). Aceptamos a pilotos de todos los niveles en un ambiente respetuoso, cercano y colaborativo, sin barreras de entrada.
+
+Official iRacing endurance & sprint sim-racing team from Catalonia / Spain (Barcelona, Sant Andreu). Open to drivers of all skill levels.
+
+## Languages
+- ES, CA, EN, FR, PT, IT, DE
+
+## Qué ofrecemos / What we offer
+- Comunidad abierta: desde rookies hasta pilotos de top split.
+- Herramientas propias gratuitas: Skins Studio (`https://skins.muntru.me/`), guías técnicas (`https://skins.muntru.me/guide/`), overlay de telemetría y packs de setups.
+- Telemetría compartida en Garage 61: `https://garage61.net/app/teams/muntrume-motorsport`
 
 ## Canonical Routes
 - `/` — Team home, car numbers (#16 Ford Mustang GT3, #1 Porsche 911 GT3 R, #22 McLaren 720S GT3, #7 Pedro Puga)
