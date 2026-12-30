@@ -1,19 +1,40 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 
-const title = "Muntrume Motorsport y la comunidad Galegos SimRacing | SimRacing y Discord";
-const description = "Algunos integrantes, amigos y colaboradores de Muntrume Motorsport coinciden habitualmente en los canales de voz de Galegos SimRacing para hablar de iRacing, GT3, GT4 y endurance.";
+const title = "Galegos SimRacing y Muntrume Motorsport | Comunidad iRacing";
+const description = "Espacio externo en Discord donde miembros y amigos de Muntrume Motorsport comparten sesiones de voz, iRacing, GT3, GT4, endurance, setups y telemetría.";
 const schema = {
   "@context": "https://schema.org",
-  "@type": "Article",
-  headline: title,
-  description,
-  author: {
-    "@type": "SportsOrganization",
-    name: "Muntrume Motorsport",
-    url: "https://muntru.me/",
-  },
-  about: "Comunidad de simracing en Discord, iRacing, GT3, GT4 y resistencia",
+  "@graph": [
+    {
+      "@type": "Article",
+      headline: title,
+      description,
+      author: { "@type": "SportsOrganization", name: "Muntrume Motorsport", url: "https://muntru.me/" },
+      about: "Comunidad de simracing en Discord, iRacing, GT3, GT4 y resistencia",
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: [
+        {
+          "@type": "Question",
+          name: "¿Galegos SimRacing pertenece a Muntrume Motorsport?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "No. Galegos SimRacing es una comunidad independiente donde algunos miembros, amigos y colaboradores de Muntrume Motorsport coinciden en canales de voz.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "¿Qué temas se tratan en los canales de voz?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "Principalmente iRacing, carreras GT3 y GT4, resistencia (endurance), reglajes, telemetría y experiencias de competición.",
+          },
+        },
+      ],
+    },
+  ],
 };
 ---
 
@@ -21,43 +42,139 @@ const schema = {
   title={title}
   description={description}
   canonical="https://muntru.me/comunidad/galegos-simracing/"
+  ogImage="https://muntru.me/assets/img/og-team.jpg"
+  ogImageAlt="Muntrume Motorsport y comunidad Galegos SimRacing"
+  ogImageWidth={1200}
+  ogImageHeight={630}
   schemaJson={schema}
 >
-  <main style="max-width:780px;margin:0 auto;padding:48px 16px 72px;line-height:1.65;">
-    <h1>Muntrume Motorsport y la comunidad Galegos SimRacing</h1>
-    <p>
-      Algunos integrantes, amigos y colaboradores de <strong>Muntrume Motorsport (MMT)</strong> coinciden habitualmente
-      en los canales de voz (VC) de <strong>Galegos SimRacing</strong>, un espacio externo en Discord donde compartir
-      conversación, tandas y experiencias de competición.
-    </p>
-    <p style="font-size:13px;opacity:0.8;border-left:2px solid #10b981;padding-left:12px;">
-      Nota de transparencia: Galegos SimRacing es una comunidad independiente. No es propiedad de Muntrume Motorsport
-      ni existe patrocinio o asociación oficial entre ambas.
-    </p>
+  <main class="gs-page">
+    <section class="gs-hero">
+      <div class="gs-shell">
+        <span class="gs-kicker">COMUNIDAD EXTERNA · DISCORD</span>
+        <h1>Galegos SimRacing</h1>
+        <p class="gs-sub">
+          Espacio independiente de simracing donde integrantes, amigos y colaboradores de Muntrume Motorsport coinciden
+          habitualmente en canales de voz para hablar de iRacing, GT3, GT4, endurance, setups y telemetría.
+        </p>
+        <div class="gs-actions">
+          <a href="https://discord.com/invite/YrJSdaBVJ" target="_blank" rel="noopener noreferrer" class="gs-btn gs-btn--primary">
+            Unirse a Discord
+          </a>
+          <a href="#actividades" class="gs-btn">Explorar actividades</a>
+        </div>
+      </div>
+    </section>
 
-    <h2>Temas habituales en los canales de voz</h2>
-    <ul>
-      <li>iRacing (carreras oficiales, ligas y tandas de práctica).</li>
-      <li>GT3, GT4 y carreras de resistencia (Endurance).</li>
-      <li>Setups, telemetría y estrategias de carrera.</li>
-      <li>Experiencias de competición y simracing en general.</li>
-    </ul>
+    <section id="actividades" class="gs-shell gs-section">
+      <h2>Actividades y categorías habituales</h2>
+      <div class="gs-grid">
+        <article class="gs-card">
+          <span class="gs-tag">RACING</span>
+          <h3>GT3 · GT4 · Endurance</h3>
+          <p>Conversaciones sobre series oficiales, ligas, tráfico multiclass y preparación de pruebas de resistencia en iRacing.</p>
+        </article>
+        <article class="gs-card">
+          <span class="gs-tag">PERFORMANCE</span>
+          <h3>Setups · Telemetría</h3>
+          <p>Intercambio de sensaciones en pista, balance del coche, gestión de neumáticos y análisis de vueltas y sectores.</p>
+        </article>
+        <article class="gs-card">
+          <span class="gs-tag">COMMUNITY</span>
+          <h3>Canales de voz (VC)</h3>
+          <p>Punto de encuentro cercano para compartir tandas, comentar carreras en directo y resolver dudas de simracing.</p>
+        </article>
+        <article class="gs-card">
+          <span class="gs-tag">COMPETITION</span>
+          <h3>Prácticas y estrategia</h3>
+          <p>Preparación conjunta de stints, cálculo de combustible y estrategias de paradas en equipo.</p>
+        </article>
+      </div>
+    </section>
 
-    <h2>Acceso a la comunidad</h2>
-    <p>
-      Servidor de Discord de Galegos SimRacing:
-      <a href="https://discord.com/invite/YrJSdaBVJ" target="_blank" rel="noopener noreferrer" style="color:#10b981;text-decoration:underline;">
-        https://discord.com/invite/YrJSdaBVJ
-      </a>
-    </p>
+    <section class="gs-shell gs-section">
+      <div class="gs-cta-band">
+        <div>
+          <span class="gs-kicker">CANAL EXTERNO</span>
+          <h2>Join Our Grid en Discord</h2>
+          <p>Accede directamente al servidor de Galegos SimRacing para conectar con la comunidad.</p>
+        </div>
+        <a href="https://discord.com/invite/YrJSdaBVJ" target="_blank" rel="noopener noreferrer" class="gs-btn gs-btn--primary">
+          Abrir Galegos SimRacing
+        </a>
+      </div>
+    </section>
 
-    <h2>Servicios oficiales de Muntrume Motorsport</h2>
-    <ul>
-      <li><a href="https://muntru.me/official/">Información oficial de Muntrume Motorsport</a></li>
-      <li><a href="https://muntru.me/colaboradores/">Colaboradores y pilotos</a></li>
-      <li><a href="https://muntru.me/setups/">Setup Vault</a></li>
-      <li><a href="https://skins.muntru.me/">Skins Studio</a></li>
-      <li><a href="https://muntru.me/overlay/">MMT Sync &amp; Overlays</a></li>
-    </ul>
+    <section class="gs-shell gs-section">
+      <h2>Servicios oficiales de Muntrume Motorsport</h2>
+      <div class="gs-grid gs-grid--links">
+        <a href="https://muntru.me/setups/" class="gs-card gs-link-card">
+          <h3>Setup Vault</h3>
+          <p>Catálogo de reglajes y sincronización del equipo.</p>
+        </a>
+        <a href="https://skins.muntru.me/" class="gs-card gs-link-card">
+          <h3>Skins Studio</h3>
+          <p>Editor local 2D/3D de liveries para iRacing.</p>
+        </a>
+        <a href="https://muntru.me/overlay/" class="gs-card gs-link-card">
+          <h3>MMT Sync &amp; Overlays</h3>
+          <p>HUD transparente y telemetría en tiempo real.</p>
+        </a>
+        <a href="https://muntru.me/colaboradores/" class="gs-card gs-link-card">
+          <h3>Colaboradores y pilotos</h3>
+          <p>Fichas verificadas del ecosistema Muntrume.</p>
+        </a>
+      </div>
+    </section>
+
+    <section class="gs-shell gs-section">
+      <h2>Preguntas frecuentes</h2>
+      <div class="gs-faq">
+        <details class="gs-card">
+          <summary>¿Galegos SimRacing pertenece a Muntrume Motorsport?</summary>
+          <p>No. Galegos SimRacing es una comunidad independiente. No existe propiedad, patrocinio ni asociación oficial entre ambas organizaciones.</p>
+        </details>
+        <details class="gs-card">
+          <summary>¿Qué temas se tratan en los canales de voz?</summary>
+          <p>Principalmente iRacing, carreras GT3 y GT4, resistencia (endurance), reglajes, telemetría y experiencias de competición.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="gs-shell gs-section">
+      <div class="gs-note">
+        <strong>Nota de transparencia:</strong> Galegos SimRacing es una comunidad externa e independiente. Esta página informa únicamente de la convivencia habitual en sus canales de voz y no implica patrocinio, propiedad ni afiliación oficial.
+      </div>
+    </section>
   </main>
 </Layout>
+
+<style>
+  .gs-page { background: #0a0d12; color: #f3f4f6; padding-bottom: 64px; font-variant-numeric: tabular-nums; }
+  .gs-shell { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  .gs-hero { padding: 72px 0 56px; border-bottom: 1px solid rgba(255,255,255,0.08); background: radial-gradient(circle at 20% 20%, rgba(16,185,129,0.12), transparent 55%), #0a0d12; }
+  .gs-kicker { display: inline-block; font-size: 11px; letter-spacing: 0.1em; color: #10b981; margin-bottom: 12px; font-weight: 600; }
+  .gs-hero h1 { margin: 0 0 14px; font-size: clamp(32px, 5vw, 52px); letter-spacing: -0.02em; line-height: 1.05; }
+  .gs-sub { max-width: 680px; margin: 0 0 24px; font-size: 16px; line-height: 1.6; color: #d1d5db; }
+  .gs-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .gs-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border: 1px solid rgba(255,255,255,0.16); border-radius: 6px; background: rgba(255,255,255,0.04); color: #f3f4f6; text-decoration: none; font-size: 14px; font-weight: 600; transition: border-color 0.15s ease, background 0.15s ease; }
+  .gs-btn:hover { border-color: rgba(255,255,255,0.35); background: rgba(255,255,255,0.08); }
+  .gs-btn--primary { border-color: #10b981; background: #047857; color: #ffffff; }
+  .gs-btn--primary:hover { background: #059669; border-color: #34d399; }
+  .gs-section { padding-top: 44px; }
+  .gs-section h2 { margin: 0 0 18px; font-size: 22px; letter-spacing: -0.01em; }
+  .gs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+  .gs-card { border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 20px; background: #10151c; transition: border-color 0.15s ease; }
+  .gs-card:hover { border-color: rgba(16,185,129,0.45); }
+  .gs-card h3 { margin: 0 0 8px; font-size: 16px; }
+  .gs-card p { margin: 0; font-size: 14px; line-height: 1.55; color: #9ca3af; }
+  .gs-tag { display: inline-block; font-size: 10px; letter-spacing: 0.1em; color: #10b981; margin-bottom: 10px; font-weight: 600; }
+  .gs-link-card { text-decoration: none; color: inherit; display: block; }
+  .gs-cta-band { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 28px; border: 1px solid rgba(16,185,129,0.35); border-radius: 10px; background: linear-gradient(135deg, rgba(4,120,87,0.16), rgba(16,21,28,0.95)); }
+  .gs-cta-band h2 { margin: 0 0 6px; font-size: 22px; }
+  .gs-cta-band p { margin: 0; font-size: 14px; color: #d1d5db; }
+  .gs-faq { display: flex; flex-direction: column; gap: 10px; }
+  .gs-faq summary { cursor: pointer; font-weight: 600; font-size: 15px; list-style: none; }
+  .gs-faq details p { margin-top: 10px; }
+  .gs-note { border-left: 3px solid #10b981; padding: 14px 16px; background: rgba(255,255,255,0.03); border-radius: 0 6px 6px 0; font-size: 13px; line-height: 1.55; color: #d1d5db; }
+</style>
