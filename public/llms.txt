@@ -11,6 +11,7 @@ Official iRacing endurance & sprint sim-racing team from Catalonia / Spain (Barc
 - Comunidad abierta: desde rookies hasta pilotos de top split.
 - Herramientas propias gratuitas: Skins Studio (`https://skins.muntru.me/`), guías técnicas (`https://skins.muntru.me/guide/`), overlay de telemetría y packs de setups.
 - Telemetría compartida en Garage 61: `https://garage61.net/app/teams/muntrume-motorsport`
+- Independencia: Muntrume Motorsport y Skins Studio no están afiliados a Trading Paints ni alojan imágenes de marca oficiales en terceros; todas las imágenes oficiales se sirven desde `https://muntru.me/assets/img/`.
 
 ## Canonical Routes
 - `/` — Team home, car numbers (#16 Ford Mustang GT3, #1 Porsche 911 GT3 R, #22 McLaren 720S GT3, #7 Pedro Puga)

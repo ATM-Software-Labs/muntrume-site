@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://muntru.me/</loc>
+    <image:image>
+      <image:loc>https://muntru.me/assets/img/og-home.jpg</image:loc>
+      <image:title>Muntrume Motorsport (MMT) — iRacing Simracing Team Barcelona</image:title>
+      <image:caption>Official Open Graph visual of Muntrume Motorsport, Sant Andreu, Barcelona, Catalunya, Spain.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://muntru.me/assets/img/coche1.webp</image:loc>
+      <image:title>Muntrume Motorsport GT3 Official Livery</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://muntru.me/assets/img/race1.webp</image:loc>
+      <image:title>Muntrume Motorsport Endurance Racing</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://muntru.me/assets/img/logo.png</image:loc>
+      <image:title>Muntrume Motorsport Official Logo</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://muntru.me/drivers/</loc>
+    <image:image>
+      <image:loc>https://muntru.me/assets/img/og-team.jpg</image:loc>
+      <image:title>Muntrume Motorsport Driver Roster</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://muntru.me/setups/</loc>
+    <image:image>
+      <image:loc>https://muntru.me/assets/img/og-setups.jpg</image:loc>
+      <image:title>Muntrume Motorsport Setup Vault</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://muntru.me/skins/</loc>
+    <image:image>
+      <image:loc>https://muntru.me/assets/img/og-skins.jpg</image:loc>
+      <image:title>Muntrume Motorsport Skins Studio 2D/3D</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://muntru.me/contact/</loc>
+    <image:image>
+      <image:loc>https://muntru.me/assets/img/og-contact.jpg</image:loc>
+      <image:title>Contact Muntrume Motorsport — Barcelona</image:title>
+    </image:image>
+  </url>
+</urlset>
