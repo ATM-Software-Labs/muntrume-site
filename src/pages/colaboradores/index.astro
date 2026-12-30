@@ -1,0 +1,56 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import data from "../../data/colaboradores.json";
+
+const schema = {
+  "@context": "https://schema.org",
+  "@graph": data.collaborators.map((c) => ({
+    "@type": "Person",
+    name: c.name,
+    jobTitle: c.role,
+    url: c.profileUrl,
+    affiliation: {
+      "@type": "SportsOrganization",
+      name: c.affiliation,
+      url: "https://muntru.me/",
+    },
+  })),
+};
+---
+
+<Layout
+  title="Colaboradores y Pilotos | Muntrume Motorsport"
+  description="Directorio de pilotos y colaboradores del ecosistema Muntrume Motorsport (MMT) en Barcelona y España."
+  canonical="https://muntru.me/colaboradores/"
+  schemaJson={schema}
+>
+  <main style="max-width:960px;margin:0 auto;padding:48px 16px 72px;">
+    <h1>Colaboradores · Muntrume Motorsport</h1>
+    <p style="opacity:0.85;line-height:1.6;">
+      Personas que forman parte del ecosistema de simracing e ingeniería de
+      <a href="https://muntru.me/official/">Muntrume Motorsport (MMT)</a> en Sant Andreu, Barcelona.
+      Datos verificados sin logros ni estadísticas inventadas.
+    </p>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:24px;">
+      {data.collaborators.map((c) => (
+        <article style="border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:18px;background:rgba(255,255,255,0.02);">
+          <h2 style="margin:0 0 6px;font-size:18px;">{c.name}</h2>
+          <p style="margin:0 0 4px;font-size:13px;opacity:0.8;">{c.role}</p>
+          <p style="margin:0 0 12px;font-size:13px;opacity:0.7;">{c.specialty}</p>
+          <a href={c.profileUrl} style="color:#10b981;font-size:13px;text-decoration:underline;">Ver perfil en Muntrume</a>
+        </article>
+      ))}
+    </div>
+
+    <section style="margin-top:36px;border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:18px;background:rgba(255,255,255,0.02);">
+      <h2 style="margin:0 0 8px;font-size:16px;">Comunidad externa: {data.externalCommunity.name}</h2>
+      <p style="margin:0 0 10px;font-size:14px;line-height:1.5;opacity:0.85;">
+        {data.externalCommunity.relationship}
+      </p>
+      <a href={data.externalCommunity.discordInvite} target="_blank" rel="noopener noreferrer" style="color:#10b981;font-size:13px;text-decoration:underline;">
+        Discord de {data.externalCommunity.name}
+      </a>
+    </section>
+  </main>
+</Layout>

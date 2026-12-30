@@ -1,0 +1,55 @@
+{
+  "updatedAt": "2026-12-30",
+  "externalCommunity": {
+    "name": "Galegos SimRacing",
+    "discordInvite": "https://discord.com/invite/YrJSdaBVJ",
+    "relationship": "Comunidad externa donde algunos miembros y amigos coinciden habitualmente en canales de voz (VC). No es patrocinador, socio ni colaborador oficial de Muntrume Motorsport."
+  },
+  "collaborators": [
+    {
+      "slug": "alberto-trujillo",
+      "name": "Alberto Trujillo",
+      "iracingName": "Alberto Trujillo",
+      "role": "Team Principal & Telemetry",
+      "specialty": "GT3 & Multiclass Endurance",
+      "profileUrl": "https://muntru.me/pilotos/albertot/",
+      "affiliation": "Muntrume Motorsport"
+    },
+    {
+      "slug": "mateo-berbis",
+      "name": "Mateo Berbis",
+      "iracingName": "Mateo Berbis",
+      "role": "GT3 Endurance & Sprint Driver",
+      "specialty": "GT3 Endurance & Sprint",
+      "profileUrl": "https://muntru.me/pilotos/mateob/",
+      "affiliation": "Muntrume Motorsport"
+    },
+    {
+      "slug": "eduardo-chongkan",
+      "name": "Eduardo Chongkan",
+      "iracingName": "Eduardo Chongkan",
+      "role": "GT3 & GT4 Endurance Driver",
+      "specialty": "GT3 & GT4 Endurance",
+      "profileUrl": "https://muntru.me/pilotos/eduardoc/",
+      "affiliation": "Muntrume Motorsport"
+    },
+    {
+      "slug": "juanlu-carrillo",
+      "name": "Juanlu Carrillo",
+      "iracingName": "Juanlu Carrillo",
+      "role": "Co-Fundador & Staff Multi-Sim",
+      "specialty": "Assetto Corsa · ACC & Gestión",
+      "profileUrl": "https://muntru.me/pilotos/juanluc/",
+      "affiliation": "Muntrume Motorsport"
+    },
+    {
+      "slug": "pedro-puga-garrido",
+      "name": "Pedro Puga Garrido",
+      "iracingName": "Pedro Puga Garrido",
+      "role": "Sports Car Driver",
+      "specialty": "Sports Car Racing",
+      "profileUrl": "https://muntru.me/drivers/",
+      "affiliation": "Muntrume Motorsport"
+    }
+  ]
+}
