@@ -22,35 +22,80 @@ const schema = {
   title="Colaboradores y Pilotos | Muntrume Motorsport"
   description="Directorio de pilotos y colaboradores del ecosistema Muntrume Motorsport (MMT) en Barcelona y España."
   canonical="https://muntru.me/colaboradores/"
+  ogImage="https://muntru.me/assets/img/og-team.jpg"
+  ogImageAlt="Colaboradores y Pilotos de Muntrume Motorsport"
+  ogImageWidth={1200}
+  ogImageHeight={630}
   schemaJson={schema}
 >
-  <main style="max-width:960px;margin:0 auto;padding:48px 16px 72px;">
-    <h1>Colaboradores · Muntrume Motorsport</h1>
-    <p style="opacity:0.85;line-height:1.6;">
-      Personas que forman parte del ecosistema de simracing e ingeniería de
-      <a href="https://muntru.me/official/">Muntrume Motorsport (MMT)</a> en Sant Andreu, Barcelona.
-      Datos verificados sin logros ni estadísticas inventadas.
-    </p>
+  <main class="co-page">
+    <section class="co-hero">
+      <div class="co-shell">
+        <span class="co-kicker">MUNTRUME MOTORSPORT · TEAM &amp; ECOSYSTEM</span>
+        <h1>Colaboradores y pilotos</h1>
+        <p class="co-sub">
+          Personas que forman parte del ecosistema de simracing e ingeniería de
+          <a href="https://muntru.me/official/" class="co-link">Muntrume Motorsport (MMT)</a>
+          en Sant Andreu, Barcelona. Perfiles verificados sin logros ni estadísticas inventadas.
+        </p>
+        <div class="co-actions">
+          <a href="https://muntru.me/drivers/" class="co-btn co-btn--primary">Ver roster Sports Car</a>
+          <a href="https://muntru.me/join/" class="co-btn">Únete al equipo</a>
+        </div>
+      </div>
+    </section>
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:24px;">
-      {data.collaborators.map((c) => (
-        <article style="border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:18px;background:rgba(255,255,255,0.02);">
-          <h2 style="margin:0 0 6px;font-size:18px;">{c.name}</h2>
-          <p style="margin:0 0 4px;font-size:13px;opacity:0.8;">{c.role}</p>
-          <p style="margin:0 0 12px;font-size:13px;opacity:0.7;">{c.specialty}</p>
-          <a href={c.profileUrl} style="color:#10b981;font-size:13px;text-decoration:underline;">Ver perfil en Muntrume</a>
-        </article>
-      ))}
-    </div>
+    <section class="co-shell co-section">
+      <h2>Equipo y colaboradores</h2>
+      <div class="co-grid">
+        {data.collaborators.map((c) => (
+          <article class="co-card">
+            <span class="co-tag">{c.affiliation.toUpperCase()}</span>
+            <h3>{c.name}</h3>
+            <p class="co-role">{c.role}</p>
+            <p class="co-spec">{c.specialty}</p>
+            <a href={c.profileUrl} class="co-link">Ver perfil en Muntrume</a>
+          </article>
+        ))}
+      </div>
+    </section>
 
-    <section style="margin-top:36px;border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:18px;background:rgba(255,255,255,0.02);">
-      <h2 style="margin:0 0 8px;font-size:16px;">Comunidad externa: {data.externalCommunity.name}</h2>
-      <p style="margin:0 0 10px;font-size:14px;line-height:1.5;opacity:0.85;">
-        {data.externalCommunity.relationship}
-      </p>
-      <a href={data.externalCommunity.discordInvite} target="_blank" rel="noopener noreferrer" style="color:#10b981;font-size:13px;text-decoration:underline;">
-        Discord de {data.externalCommunity.name}
-      </a>
+    <section class="co-shell co-section">
+      <div class="co-note">
+        <span class="co-tag">COMUNIDAD EXTERNA</span>
+        <h2>{data.externalCommunity.name}</h2>
+        <p>{data.externalCommunity.relationship}</p>
+        <a href={data.externalCommunity.discordInvite} target="_blank" rel="noopener noreferrer" class="co-btn">
+          Discord de {data.externalCommunity.name}
+        </a>
+      </div>
     </section>
   </main>
 </Layout>
+
+<style>
+  .co-page { background: #0a0d12; color: #f3f4f6; padding-bottom: 64px; font-variant-numeric: tabular-nums; }
+  .co-shell { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  .co-hero { padding: 64px 0 48px; border-bottom: 1px solid rgba(255,255,255,0.08); background: radial-gradient(circle at 18% 20%, rgba(16,185,129,0.12), transparent 55%), #0a0d12; }
+  .co-kicker { display: inline-block; font-size: 11px; letter-spacing: 0.1em; color: #10b981; margin-bottom: 12px; font-weight: 600; }
+  .co-hero h1 { margin: 0 0 12px; font-size: clamp(32px, 5vw, 48px); letter-spacing: -0.02em; line-height: 1.06; }
+  .co-sub { max-width: 680px; margin: 0 0 24px; font-size: 16px; line-height: 1.6; color: #d1d5db; }
+  .co-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .co-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border: 1px solid rgba(255,255,255,0.16); border-radius: 6px; background: rgba(255,255,255,0.04); color: #f3f4f6; text-decoration: none; font-size: 14px; font-weight: 600; transition: border-color 0.15s ease, background 0.15s ease; }
+  .co-btn:hover { border-color: rgba(255,255,255,0.35); background: rgba(255,255,255,0.08); }
+  .co-btn--primary { border-color: #10b981; background: #047857; color: #ffffff; }
+  .co-btn--primary:hover { background: #059669; border-color: #34d399; }
+  .co-section { padding-top: 40px; }
+  .co-section h2 { margin: 0 0 16px; font-size: 20px; letter-spacing: -0.01em; }
+  .co-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .co-card { border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 20px; background: #10151c; transition: border-color 0.15s ease; }
+  .co-card:hover { border-color: rgba(16,185,129,0.5); }
+  .co-card h3 { margin: 0 0 6px; font-size: 17px; }
+  .co-role { margin: 0 0 4px; font-size: 13px; color: #d1d5db; }
+  .co-spec { margin: 0 0 12px; font-size: 13px; color: #9ca3af; }
+  .co-tag { display: inline-block; font-size: 10px; letter-spacing: 0.1em; color: #10b981; margin-bottom: 8px; font-weight: 600; }
+  .co-link { color: #10b981; font-size: 13px; text-decoration: underline; }
+  .co-note { border: 1px solid rgba(255,255,255,0.1); border-left: 3px solid #10b981; padding: 20px; background: #10151c; border-radius: 8px; }
+  .co-note h2 { margin: 0 0 8px; font-size: 18px; }
+  .co-note p { margin: 0 0 14px; font-size: 14px; line-height: 1.55; color: #d1d5db; }
+</style>
