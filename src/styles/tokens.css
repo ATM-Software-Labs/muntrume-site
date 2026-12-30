@@ -9,6 +9,13 @@
   --acc2: var(--r-accent);
   --warn: #b45309;
   --err: #dc2626;
+  /* Muntrume Redesign 2027 tokens (Option A: corporate green preserved) */
+  --mmt-carbon: #090b0e;
+  --mmt-surface: #15191f;
+  --mmt-panel: #242a32;
+  --mmt-accent: #10b981;
+  --mmt-accent-strong: #047857;
+  --mmt-radius: 12px;
 }
 
 .glow-card {
