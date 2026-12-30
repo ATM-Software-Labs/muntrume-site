@@ -8,6 +8,7 @@ import { formatoAprox, localeDeIdioma } from '../lib/formato-licencia.js';
 import desktopPkg from '../../desktop/package.json';
 import discordData from '../data/discord-channels.json';
 import { SITE_METRICS, formatMetricEs } from '../lib/site-metrics';
+import { VERIFIED_SAME_AS } from '../lib/social-links';
 import '../styles/tokens.css';
 import '../styles/muntrume-precision.css';
 import '../styles/ui-polish.css';
@@ -253,17 +254,7 @@ const defaultSchema = {
         "Assetto Corsa EVO",
         "Assetto Corsa Competizione"
       ],
-      "sameAs": [
-        discordData.inviteUrl,
-        "https://www.instagram.com/muntrume.motorsport/",
-        "https://garage61.net/app/teams/muntrume-motorsport",
-        "https://github.com/ATM-Software-Labs/muntrume-site",
-        "https://github.com/ATM-Software-Labs",
-        "https://forum.muntru.me/",
-        "https://docs.muntru.me/",
-        "https://ai.muntru.me/",
-        "https://support.muntru.me/"
-      ]
+      "sameAs": VERIFIED_SAME_AS
     },
     {
       "@type": "WebSite",
