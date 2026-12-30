@@ -120,10 +120,10 @@ function hreflangSet(href: string) {
     if (lang !== "es") u.searchParams.set("lang", lang);
     return u.toString();
   };
-  return { es: alt("es"), en: alt("en"), ca: alt("ca"), fr: alt("fr") };
+  return { es: alt("es"), en: alt("en"), ca: alt("ca"), fr: alt("fr"), pt: alt("pt"), it: alt("it"), de: alt("de") };
 }
-const langs: { es: string; en: string; ca: string | null; fr: string | null } = alternates
-  ? { es: absoluteCanonical(alternates.es), en: absoluteCanonical(alternates.en), ca: null, fr: null }
+const langs: { es: string; en: string; ca: string | null; fr: string | null; pt: string | null; it: string | null; de: string | null } = alternates
+  ? { es: absoluteCanonical(alternates.es), en: absoluteCanonical(alternates.en), ca: null, fr: null, pt: null, it: null, de: null }
   : hreflangSet(canon);
 
 const CRUMB_LABEL: Record<string, string> = {
@@ -590,6 +590,9 @@ const finalSchema = {
   <link rel="alternate" hreflang="es" href={langs.es} />
   {langs.ca && <link rel="alternate" hreflang="ca" href={langs.ca} />}
   {langs.fr && <link rel="alternate" hreflang="fr" href={langs.fr} />}
+  {langs.pt && <link rel="alternate" hreflang="pt" href={langs.pt} />}
+  {langs.it && <link rel="alternate" hreflang="it" href={langs.it} />}
+  {langs.de && <link rel="alternate" hreflang="de" href={langs.de} />}
   <link rel="alternate" hreflang="x-default" href={langs.es} />
 
   <!-- Open Graph / Social Media -->
