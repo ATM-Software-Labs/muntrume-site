@@ -1,0 +1,63 @@
+---
+import Layout from "../../layouts/Layout.astro";
+
+const title = "Muntrume Motorsport y la comunidad Galegos SimRacing | SimRacing y Discord";
+const description = "Algunos integrantes, amigos y colaboradores de Muntrume Motorsport coinciden habitualmente en los canales de voz de Galegos SimRacing para hablar de iRacing, GT3, GT4 y endurance.";
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: title,
+  description,
+  author: {
+    "@type": "SportsOrganization",
+    name: "Muntrume Motorsport",
+    url: "https://muntru.me/",
+  },
+  about: "Comunidad de simracing en Discord, iRacing, GT3, GT4 y resistencia",
+};
+---
+
+<Layout
+  title={title}
+  description={description}
+  canonical="https://muntru.me/comunidad/galegos-simracing/"
+  schemaJson={schema}
+>
+  <main style="max-width:780px;margin:0 auto;padding:48px 16px 72px;line-height:1.65;">
+    <h1>Muntrume Motorsport y la comunidad Galegos SimRacing</h1>
+    <p>
+      Algunos integrantes, amigos y colaboradores de <strong>Muntrume Motorsport (MMT)</strong> coinciden habitualmente
+      en los canales de voz (VC) de <strong>Galegos SimRacing</strong>, un espacio externo en Discord donde compartir
+      conversación, tandas y experiencias de competición.
+    </p>
+    <p style="font-size:13px;opacity:0.8;border-left:2px solid #10b981;padding-left:12px;">
+      Nota de transparencia: Galegos SimRacing es una comunidad independiente. No es propiedad de Muntrume Motorsport
+      ni existe patrocinio o asociación oficial entre ambas.
+    </p>
+
+    <h2>Temas habituales en los canales de voz</h2>
+    <ul>
+      <li>iRacing (carreras oficiales, ligas y tandas de práctica).</li>
+      <li>GT3, GT4 y carreras de resistencia (Endurance).</li>
+      <li>Setups, telemetría y estrategias de carrera.</li>
+      <li>Experiencias de competición y simracing en general.</li>
+    </ul>
+
+    <h2>Acceso a la comunidad</h2>
+    <p>
+      Servidor de Discord de Galegos SimRacing:
+      <a href="https://discord.com/invite/YrJSdaBVJ" target="_blank" rel="noopener noreferrer" style="color:#10b981;text-decoration:underline;">
+        https://discord.com/invite/YrJSdaBVJ
+      </a>
+    </p>
+
+    <h2>Servicios oficiales de Muntrume Motorsport</h2>
+    <ul>
+      <li><a href="https://muntru.me/official/">Información oficial de Muntrume Motorsport</a></li>
+      <li><a href="https://muntru.me/colaboradores/">Colaboradores y pilotos</a></li>
+      <li><a href="https://muntru.me/setups/">Setup Vault</a></li>
+      <li><a href="https://skins.muntru.me/">Skins Studio</a></li>
+      <li><a href="https://muntru.me/overlay/">MMT Sync &amp; Overlays</a></li>
+    </ul>
+  </main>
+</Layout>
