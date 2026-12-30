@@ -1,0 +1,580 @@
+﻿{
+    "updatedAt":  "2026-12-30",
+    "totalPages":  143,
+    "passCount":  17,
+    "pendingCount":  126,
+    "pages":  [
+                  {
+                      "file":  "[brand].astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "404.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "about.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "admin.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "admin/galeria.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "admin/gallery.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "ai.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "ai-docs/api.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "ai-docs/artefactos.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "ai-docs/index.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "ai-docs/mmt-sync.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "ai-docs/modelos.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "ai-docs/seguridad.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "ai-docs/seo-llms.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "ajustes.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "albumes.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "albums.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "api/index.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "app/avanzado.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "app/comparativa.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "app/index.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "app/install.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "app/mobile.astro",
+                      "status":  "PASS"
+                  },
+                  {
+                      "file":  "app/vincular.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "article.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "asistente/index.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "aviso-legal.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "bop.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "bop/[category].astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "bop/f4.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "bot/index.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "bot/privacy.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "bot/terms.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "calendar.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "calendar/content.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "calendar/special-events.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "calendar/special-events/[slug].astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "calendario.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "car/[car].astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "cars.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "chat/index.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "circuits.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "colaboradores/index.astro",
+                      "status":  "PASS"
+                  },
+                  {
+                      "file":  "communications.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "comunicacion.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "comunidad/galegos-simracing.astro",
+                      "status":  "PASS"
+                  },
+                  {
+                      "file":  "contact.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "cookies.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "d/[slug].astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "d/index.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "developers.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "directorio.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "discord/[slug].astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "discord/index.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "docs/[slug].astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "docs/api.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "docs/artefactos.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "docs/en/[slug].astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "docs/en/index.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "docs/index.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "docs/mmt-sync.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "docs/modelos.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "docs/seguridad.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "docs/seo-llms.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "driver/[slug].astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "drivers.astro",
+                      "status":  "PASS"
+                  },
+                  {
+                      "file":  "drivers/[slug].astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "email-preferences.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "endurance/index.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "forum/index.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "galeria.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "gallery.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "garage.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "guides.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "hq.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "index.astro",
+                      "status":  "PASS"
+                  },
+                  {
+                      "file":  "join.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "legal.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "legal/fuentes.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "legal/retirada.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "login.astro",
+                      "status":  "PASS"
+                  },
+                  {
+                      "file":  "logros/[slug].astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "logros/index.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "mail.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "marca.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "montador.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "news.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "news/[slug].astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "noticias.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "noticias/[slug].astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "official.astro",
+                      "status":  "PASS"
+                  },
+                  {
+                      "file":  "onboarding.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "overlay.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "overlay/brands.astro",
+                      "status":  "PASS"
+                  },
+                  {
+                      "file":  "p/[slug].astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "p/juanlu-carrillo.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "paddock.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "paddock/actividad.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "paddock/cars.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "paddock/g/[car].astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "paddock/marca.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "paddock/pass.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "partners.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "pilot.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "pilotos.astro",
+                      "status":  "PASS"
+                  },
+                  {
+                      "file":  "pilotos/[slug].astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "pocket/index.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "privacidad.astro",
+                      "status":  "PASS"
+                  },
+                  {
+                      "file":  "privacity.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "privacy.astro",
+                      "status":  "PASS"
+                  },
+                  {
+                      "file":  "recursos/index.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "remove-image.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "retirada.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "retirar-imagen.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "rewards.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "series.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "series/[slug].astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "settings.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "setup-builder.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "setups.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "setups/[car]/[track].astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "setups/[car]/index.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "setups/explorer.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "skins/[slug].astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "skins/guide.astro",
+                      "status":  "PASS"
+                  },
+                  {
+                      "file":  "skins/guide/capas-y-export.astro",
+                      "status":  "PASS"
+                  },
+                  {
+                      "file":  "skins/guide/logos-y-escalado.astro",
+                      "status":  "PASS"
+                  },
+                  {
+                      "file":  "skins/guide/mercedes-amg-gt3-2020.astro",
+                      "status":  "PASS"
+                  },
+                  {
+                      "file":  "skins/guide/plantillas-y-zonas.astro",
+                      "status":  "PASS"
+                  },
+                  {
+                      "file":  "skins/index.astro",
+                      "status":  "PASS"
+                  },
+                  {
+                      "file":  "support/index.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "support/new.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "support/requests.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "support/ticket.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "team.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "telemetry.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "terminos.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "terms.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "tracks/[track].astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "tracks/index.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "wallpapers.astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "wallpapers/[slug].astro",
+                      "status":  "PENDING"
+                  },
+                  {
+                      "file":  "wallpapers/item/[id].astro",
+                      "status":  "PENDING"
+                  }
+              ]
+}
