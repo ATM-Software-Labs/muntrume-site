@@ -1,6 +1,6 @@
 {
   "updatedAt": "2026-12-30",
-  "siteCommit": "57e5300b",
+  "siteCommit": "63910fb6",
   "workerVersion": "1d030ea5-0cc0-4f7e-8f95-2edbde537399",
   "checks": {
     "desktopTests": "10/10 pass (brand-logo-assets, overlay-session-profiles, overlay-web-parity)",
@@ -19,7 +19,7 @@
     ]
   },
   "pendingBlockers": [
-    "Telemetry video playback audit requires real MP4/H.264 sample URLs and backend Range (HTTP 206) verification.",
+    "Telemetry video audit: 0 <video> tags or local .mp4/.webm files exist in muntrume-site/src (video links are YouTube in bop-catalog.ts).",
     "muntrume-worker-private git push blocked by pre-existing rebase conflict in commit 08c5fa16 (production deploy is already live).",
     "Complete literal pt/it/de translations in src/i18n/dict.mjs (3838 keys currently fall back cleanly to ES HTML)."
   ]

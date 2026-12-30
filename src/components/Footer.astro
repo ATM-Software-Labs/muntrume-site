@@ -1,5 +1,6 @@
 ---
 import { ROUTES, EXTERNAL } from "../lib/site-links";
+import { OFFICIAL_SOCIAL } from "../lib/social-links";
 const year = new Date().getFullYear();
 // Rutas relativas a la raíz: cada nodo (muntru.me / eu.muntru.me) navega dentro de sí mismo.
 const BASE = "";
@@ -54,7 +55,7 @@ const columns: FooterColumn[] = [
     links: [
       { href: ROUTES.join, label: "Nuevos Pilotos (Únete)", key: "ft.l.join", icon: IC.join },
       { href: ROUTES.discord, label: "Canales de Discord", key: "ft.l.discord", icon: IC.chat },
-      { href: "https://www.instagram.com/muntrume.motorsport/", label: "Instagram (@muntrume.motorsport)", key: "ft.l.instagram", icon: IC.flag },
+      { href: OFFICIAL_SOCIAL.instagram.url, label: "Instagram (@muntrume.motorsport)", key: "ft.l.instagram", icon: IC.flag },
       { href: ROUTES.bot, label: "Muntru Bot (bot.muntru.me)", key: "ft.l.bot", icon: IC.code },
       { href: ROUTES.docs, label: "Megaguía del Piloto (ES)", key: "ft.l.docs", icon: IC.book },
       { href: "/docs/en/", label: "Driver Mega-Guide (EN)", key: "ft.l.docsEn", icon: IC.book },
