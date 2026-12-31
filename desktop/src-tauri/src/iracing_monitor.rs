@@ -178,12 +178,8 @@ fn detect_iracing_monitor_windows(monitors: &[MonitorRect]) -> Option<(MonitorRe
         };
         let process_name = process_name_for_pid(pid).unwrap_or_default();
         if is_iracing_process_name(&process_name) || is_iracing_window_title(&title) {
-            if process_name.to_ascii_lowercase().contains("iracingsim")
-                || title.to_ascii_lowercase().contains("iracing")
-            {
-                search.hwnd = hwnd;
-                return 0;
-            }
+            search.hwnd = hwnd;
+            return 0;
         }
         TRUE
     }
