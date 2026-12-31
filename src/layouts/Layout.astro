@@ -196,6 +196,7 @@ const defaultSchema = {
       "name": "Muntrume Motorsport",
       "alternateName": ["MMT", "Muntrume", "MMT Motorsport", "muntru.me"],
       "url": `${siteOrigin}/`,
+      "email": "mailto:info@muntru.me",
       "sport": "Sim Racing (iRacing, Le Mans Ultimate, Assetto Corsa EVO)",
       "description": `Muntrume Motorsport (MMT), equipo de sim racing e ingeniería en Sant Andreu, Barcelona. ${PILOTOS.length} pilotos oficiales, ${formatMetricEs(SITE_METRICS.totalSetups)} setups .sto en el Garage, directorio de 150 circuitos oficiales, calendario 2027 S1, telemetría Garage 61 y la app de escritorio MMT Sync para Windows.`,
       "logo": {
@@ -224,8 +225,15 @@ const defaultSchema = {
         {
           "@type": "ContactPoint",
           "contactType": "customer support",
+          "email": "info@muntru.me",
           "url": "https://support.muntru.me/requests/new",
           "availableLanguage": ["Spanish", "Catalan", "English", "French"]
+        },
+        {
+          "@type": "ContactPoint",
+          "contactType": "membership",
+          "url": `${siteOrigin}/join/`,
+          "availableLanguage": ["Spanish", "English"]
         },
         {
           "@type": "ContactPoint",

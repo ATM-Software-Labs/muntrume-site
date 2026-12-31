@@ -6,10 +6,11 @@ Esta guía documenta cómo `muntru.me` y `ai.muntru.me` exponen su estructura y 
 
 | Ruta pública | Propósito |
 |---|---|
-| `/robots.txt` | Permite el rastreo global e incluye directivas explícitas `Allow: /` para `GPTBot`, `OAI-SearchBot`, `ClaudeBot`, `PerplexityBot`, `Google-Extended`, `Applebot-Extended` y `CCBot`. |
-| `/sitemap.xml` | Generado por `src/pages/sitemap.xml.ts` y `scripts/generate-sitemap.mjs`; incluye `/ai/`, `/ai-docs/`, `/garage/`, `/tracks/`, `/calendar/`, `/app/` y rutas programáticas de setups. |
-| `/llms.txt` | Resumen conciso siguiendo el estándar `llms.txt` con enlaces directos al ecosistema y a Muntrume AI. |
-| `/llms-full.txt` | Referencia extendida en texto plano/Markdown con arquitectura, tiers, skills, Artifacts Studio y API. |
+| `/robots.txt` | Permite el rastreo global e incluye directivas explícitas para `GPTBot`, `OAI-SearchBot`, `ChatGPT-User`, `ClaudeBot`, `PerplexityBot`, `Google-Extended`, `Applebot-Extended`, `Bingbot` y `CCBot`, sin abrir `/admin`, `/login` ni otras rutas privadas. |
+| `/sitemap.xml` | Generado por `scripts/generate-sitemap.mjs`; incluye `/about/`, `/official/`, `/join/`, `/ai/`, `/ai-docs/`, `/garage/`, `/tracks/`, `/calendar/`, `/app/` y rutas programáticas de setups. |
+| `/llms.txt` | Resumen conciso siguiendo el estándar `llms.txt`, con hechos citables (sede, contacto, series) y el alta canónica `https://muntru.me/join/`. |
+| `/llms-full.txt` | Referencia extendida en texto plano/Markdown con identidad, arquitectura, tiers, skills, Artifacts Studio y API. |
+| `/about/` | Página About + FAQ (ES/EN) para las preguntas que suelen responder los asistentes de IA. |
 | `/ai-knowledge.json` | Base de conocimiento estructurada en JSON orientada a pipelines RAG y crawlers semánticos. |
 | `/ai-openapi.json` | Especificación OpenAPI 3.1 de los endpoints públicos de Muntrume AI (`POST /api/ai`, `GET /api/ai/artifacts/get/{slug}`). |
 | `/.well-known/ai-plugin.json` | Manifiesto estándar de descubrimiento de agente/plugin enlazado al OpenAPI. |
@@ -26,4 +27,5 @@ Al añadir nuevas capacidades en Muntrume AI o nuevas secciones principales en l
 1. `src/pages/ai-docs.astro`
 2. `public/llms.txt` y `public/llms-full.txt`
 3. `public/ai-knowledge.json` (y `public/ai-openapi.json` si cambia la API)
-4. `src/pages/sitemap.xml.ts` si se agrega una ruta estática nueva.
+4. `scripts/generate-sitemap.mjs` si cambia la prioridad de una ruta estática nueva.
+5. `npm run test:invites` para impedir que reaparezca una invitación Discord no permitida. El alta pública debe citar `https://muntru.me/join/`.

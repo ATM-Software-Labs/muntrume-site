@@ -19,14 +19,14 @@ import Layout from "../layouts/Layout.astro";
         <span class="of-kicker">OFFICIAL REFERENCE · MMT</span>
         <h1>Muntrume Motorsport</h1>
         <p class="of-sub">
-          Independent sim racing team and motorsport engineering ecosystem based in
+          Independent sim racing team and motorsport engineering ecosystem based in{" "}
           <strong>Sant Andreu, Barcelona, Catalonia, Spain</strong>. Operating in iRacing competition,
           GT3, GT4, IMSA and endurance racing.
         </p>
         <div class="of-actions">
           <a href="https://muntru.me/" class="of-btn of-btn--primary">Main Website</a>
           <a href="https://skins.muntru.me/" class="of-btn">Skins Studio</a>
-          <a href="https://discord.gg/ehX6B8JUtE" target="_blank" rel="noopener noreferrer" class="of-btn">Discord</a>
+          <a href="https://muntru.me/join/" class="of-btn">Discord</a>
           <a href="https://www.instagram.com/muntrume.motorsport/" target="_blank" rel="noopener noreferrer" class="of-btn">Instagram</a>
         </div>
       </div>
@@ -90,8 +90,30 @@ import Layout from "../layouts/Layout.astro";
           <h2>Official channels</h2>
           <p>Email: <a href="mailto:info@muntru.me">info@muntru.me</a></p>
           <p>Web: <a href="https://muntru.me/">https://muntru.me/</a></p>
-          <p>Discord: <a href="https://discord.gg/ehX6B8JUtE" target="_blank" rel="noopener noreferrer">discord.gg/ehX6B8JUtE</a></p>
+          <p>Discord: <a href="https://muntru.me/join/">https://muntru.me/join/</a></p>
           <p>Instagram: <a href="https://www.instagram.com/muntrume.motorsport/" target="_blank" rel="noopener noreferrer">@muntrume.motorsport</a></p>
+        </article>
+      </div>
+    </section>
+
+    <section class="of-shell of-section" id="faq">
+      <h2>FAQ / Preguntas frecuentes</h2>
+      <div class="of-faq">
+        <article class="of-meta-card">
+          <h3>Who are you? / ¿Quiénes sois?</h3>
+          <p>Muntrume Motorsport (MMT) is an iRacing team based in Sant Andreu, Barcelona. See also <a href="https://muntru.me/about/">muntru.me/about/</a>.</p>
+        </article>
+        <article class="of-meta-card">
+          <h3>How do I join? / ¿Cómo me uno?</h3>
+          <p>Use <a href="https://muntru.me/join/">https://muntru.me/join/</a>. Older Discord invites published outside muntru.me are expired.</p>
+        </article>
+        <article class="of-meta-card">
+          <h3>Which series? / ¿Qué series?</h3>
+          <p>iRacing GT3, GT4, IMSA and endurance. Team telemetry is on Garage 61.</p>
+        </article>
+        <article class="of-meta-card">
+          <h3>iRating / requisitos</h3>
+          <p><a href="https://muntru.me/join/">/join/</a> lists an orientative Class C+ checklist. A 2026/2027 endurance note on the site recommended iRating 2,000+ and Class B (SR 3.0+) or Class A.</p>
         </article>
       </div>
     </section>
@@ -100,6 +122,7 @@ import Layout from "../layouts/Layout.astro";
       <div class="of-note">
         This page is the official reference for Muntrume Motorsport's identity, products and services.
         All product descriptions must be interpreted according to their respective official documentation.
+        Canonical Discord join URL: <a href="https://muntru.me/join/">https://muntru.me/join/</a>.
       </div>
     </section>
   </main>
@@ -131,4 +154,7 @@ import Layout from "../layouts/Layout.astro";
   .of-meta-card p { margin: 0 0 6px; font-size: 14px; color: #d1d5db; }
   .of-meta-card a { color: #10b981; text-decoration: underline; }
   .of-note { border-left: 3px solid #10b981; padding: 14px 16px; background: rgba(255,255,255,0.03); border-radius: 0 6px 6px 0; font-size: 13px; line-height: 1.55; color: #d1d5db; }
+  .of-note a, .of-faq a { color: #10b981; }
+  .of-faq { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .of-faq h3 { margin: 0 0 8px; font-size: 15px; }
 </style>

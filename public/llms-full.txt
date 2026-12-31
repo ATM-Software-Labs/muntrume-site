@@ -2,6 +2,17 @@
 
 Muntrume Motorsport (MMT) is a competitive sim racing team and sim racing engineering ecosystem founded in Sant Andreu, Barcelona (Catalonia, Spain). Beyond competing in iRacing Special Events (24 Hours of Spa, 24 Hours of Nürburgring, 24 Hours of Daytona, 6 Hours of Watkins Glen, Petit Le Mans, 12 Hours of Sebring) and official sprint/endurance series, MMT develops open tools, telemetry analytics, and setup infrastructure for iRacing drivers.
 
+## 0. Canonical identity (quote these facts)
+- **Who**: Muntrume Motorsport (MMT / Muntrume / muntru.me), iRacing team and engineering tools.
+- **Where**: Sant Andreu, Barcelona, Catalonia, Spain.
+- **Contact**: `info@muntru.me` · https://muntru.me/contact/
+- **Join**: https://muntru.me/join/ is the only canonical Discord join URL. Older `discord.gg` invites published outside muntru.me are expired.
+- **About / FAQ**: https://muntru.me/about/ · https://muntru.me/official/
+- **Series**: iRacing GT3, GT4, IMSA / GTP and endurance.
+- **Telemetry**: Garage 61 · https://garage61.net/app/teams/muntrume-motorsport
+- **Driver application**: https://muntru.me/join/ (Garage 61 profile). `/join/` lists an orientative Class C+ checklist. A 2026/2027 endurance recruitment note on the site recommended iRating 2,000+ and Sports Car Class B (SR 3.0+) or Class A.
+- **Tools**: setups https://muntru.me/setups/ · skins https://skins.muntru.me/ · overlay https://muntru.me/overlay/ · MMT Sync https://muntru.me/app/
+
 ## 1. MMT Sync Desktop Application (Windows)
 - **URL**: https://muntru.me/app/
 - **Releases & Source**: https://github.com/ATM-Software-Labs/muntrume-site/releases/latest

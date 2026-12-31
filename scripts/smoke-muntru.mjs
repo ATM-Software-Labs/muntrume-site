@@ -72,7 +72,23 @@ try {
   fail(`Failed to check muntru-bot.wrangler.jsonc: ${err?.message || err}`);
 }
 
-// 4. Optional live HTTP checks
+// 4. Discord invite allowlist (expired muntru.me invites must not reappear)
+try {
+  const { spawnSync } = await import("node:child_process");
+  const inviteCheck = spawnSync(process.execPath, [path.join(ROOT, "scripts", "check-discord-invites.mjs")], {
+    cwd: ROOT,
+    encoding: "utf8",
+  });
+  if (inviteCheck.status !== 0) {
+    fail(`Discord invite allowlist failed:\n${inviteCheck.stdout || ""}${inviteCheck.stderr || ""}`.trim());
+  } else {
+    ok("Discord invite allowlist passed");
+  }
+} catch (err) {
+  fail(`Discord invite allowlist error: ${err?.message || err}`);
+}
+
+// 5. Optional live HTTP checks
 if (LIVE) {
   for (const url of [
     "https://muntru.me/login/",

@@ -21,7 +21,7 @@ export const OFFICIAL_SOCIAL = {
   discord: {
     label: "Discord",
     handle: "Muntrume Motorsport",
-    url: "https://discord.gg/ehX6B8JUtE",
+    url: "https://muntru.me/join/",
   },
   garage61: {
     label: "Garage 61",
