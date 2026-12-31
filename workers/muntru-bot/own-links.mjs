@@ -29,7 +29,7 @@ export const OWN_PAGES = Object.freeze({
   brands: SITE_ORIGIN + "/overlay/brands/",
   endurance: SITE_ORIGIN + "/endurance/",
   skins: "https://skins.muntru.me/",
-  join: SITE_ORIGIN + "/join/",
+  join: SITE_ORIGIN + "/join",
   docs: SITE_ORIGIN + "/docs/",
   guides: SITE_ORIGIN + "/guides/",
   resources: SITE_ORIGIN + "/recursos/",

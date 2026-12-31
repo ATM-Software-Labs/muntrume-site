@@ -106,3 +106,33 @@ test("/anunciar: admin-only single-language announcement with Español, English 
   assert.match(enClick.response.data.content, /Muntru Bot · quick guide/);
   assert.ok(!/(^|[\s(])https?:\/\//.test(enClick.response.data.content));
 });
+
+test("/combustible answers the registered option names and the assistant aliases", () => {
+  const registered = handleAutosortInteraction({
+    type: 2,
+    data: { name: "combustible", options: [
+      { name: "minutos", value: 60 },
+      { name: "tiempo_vuelta_seg", value: 100 },
+      { name: "litros_vuelta", value: 2.5 },
+      { name: "deposito_max", value: 100 },
+    ] },
+  }, { env: {} });
+  assert.match(registered.response.data.content, /Vueltas estimadas/);
+  assert.match(registered.response.data.content, /100 L/);
+
+  const alias = handleAutosortInteraction({
+    type: 2,
+    data: { name: "combustible", options: [
+      { name: "minutos", value: 60 },
+      { name: "tiempo_vuelta", value: "1:40" },
+      { name: "consumo", value: 2.5 },
+      { name: "deposito", value: 100 },
+    ] },
+  }, { env: {} });
+  assert.match(alias.response.data.content, /Vueltas estimadas/);
+
+  const bop = handleAutosortInteraction({ type: 2, data: { name: "bop", options: [] } }, { env: { PUBLIC_SITE_ORIGIN: "https://muntru.me" } });
+  assert.match(bop.response.data.content, /muntru\.me\/bop/);
+  const opina = handleAutosortInteraction({ type: 2, data: { name: "opina", options: [{ name: "tema", value: "Monza GT3" }] } }, { env: {} });
+  assert.ok(opina && opina.response && opina.response.data.content);
+});

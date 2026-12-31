@@ -1513,6 +1513,15 @@ export class GatewayBot extends DurableObject {
             this.trackCommand({ name: interaction.data.name, userId: uid, query: qOpt ? String(qOpt.value || "") : "", isAi: interaction.data.name === "preguntar" || interaction.data.name === "pregunta" }).catch(() => {});
           }
           try {
+            if (interaction.type === 2 && interaction.data?.name === "alta") {
+              await this.api("POST", `/interactions/${interaction.id}/${interaction.token}/callback`, { type: 5, data: { flags: 64 } });
+              const altaOut = await handleDiscordInteraction(interaction, env, (method, route, body, reason) => this.api(method, route, body, reason), await this.getAssistant());
+              const altaData = altaOut && altaOut.response && altaOut.response.data ? altaOut.response.data : { flags: 64, content: "No se pudo enviar tu solicitud al staff." };
+              const appId = String(env.DISCORD_APPLICATION_ID || this.env.DISCORD_APPLICATION_ID || "");
+              await this.api("PATCH", `/webhooks/${appId}/${interaction.token}/messages/@original`, { allowed_mentions: { parse: [] }, ...altaData });
+              if (altaOut && typeof altaOut.after === "function") Promise.resolve().then(altaOut.after).catch((e) => log({ msg: "gw_interaction_followup_failed", error: String(e && e.message).slice(0, 120) }));
+              break;
+            }
             const racesTr = await handleRacesTranslateInteraction(interaction);
             if (racesTr) {
               await this.api("POST", `/interactions/${interaction.id}/${interaction.token}/callback`, racesTr);
@@ -1527,7 +1536,8 @@ export class GatewayBot extends DurableObject {
             const selfRoleOut = own ? null : await handleSelfRoleInteraction(interaction, { env, api: (m, r, b, why) => this.api(m, r, b, why) });
             if (selfRoleOut) this.countSelfRole(selfRoleOut);
             const langOut = (own || selfRoleOut) ? null : await handleLanguageOnboardingInteraction(interaction, { api: (m, r, b, why) => this.api(m, r, b, why) });
-            const cachedLaps = interaction?.data?.name === "bop-laps" ? await this.getBopLapsCache({ refreshIfStale: true }) : null;
+            const cachedLaps = interaction?.data?.name === "bop-laps" ? await this.getBopLapsCache({ refreshIfStale: false }) : null;
+            if (interaction?.data?.name === "bop-laps") this.getBopLapsCache({ refreshIfStale: true }).catch(() => {});
             const briefingOut = (own || selfRoleOut || langOut) ? null : (handleSemanaBriefingInteraction(interaction, weeklyBriefingData, env) || handleNovedadesSetupsInteraction(interaction, setupsUpdatesSnapshot, env) || handleRadarInteraction(interaction, raceForumFeed, { ...env, weeklyData: weeklyBriefingData }) || handleCondicionesInteraction(interaction, eventConditionsData, env) || handleBopLapsInteraction(interaction, { weeklyData: weeklyBriefingData, cachedLaps, env }));
             const out = own || selfRoleOut || langOut || briefingOut || await handleDiscordInteraction(interaction, env, (method, route, body, reason) => this.api(method, route, body, reason), await this.getAssistant());
             const resp = enforceEphemeralInGeneral(interaction, out && out.response ? out.response : { type: 4, data: { flags: 64, content: "…" } }, env);
