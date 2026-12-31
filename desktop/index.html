@@ -153,16 +153,16 @@
         <div class="flex items-center gap-1.5 shrink-0 font-mono text-[11px]">
           <button type="button" id="btnTopLaunchHud" class="h-[28px] px-3 rounded-md bg-[#10b981] hover:bg-[#34d399] text-[#04130d] font-extrabold tracking-wide flex items-center gap-1.5 transition cursor-pointer">
             <span id="floatingOverlayDot" class="w-2 h-2 rounded-full bg-[#04130d]"></span>
-            <span id="floatingOverlayTextTop">Lanzar HUD</span>
+            <span id="floatingOverlayTextTop" data-i18n="hud.launch">Lanzar HUD</span>
           </button>
           <button type="button" id="btnTopEditPos" class="h-[28px] px-2.5 rounded-md border border-white/10 bg-[#121722] hover:border-[#10b981]/50 text-white/85 font-semibold transition cursor-pointer" title="Modo edición del HUD (F9)">
-            Editar / F9
+            <span data-i18n="hud.edit_f9">Editar / F9</span>
           </button>
           <details id="hudMoreActions" class="mmt-hud-more relative">
             <summary class="h-[28px] px-2.5 rounded-md border border-white/10 bg-[#121722] hover:border-[#10b981]/50 text-white/85 font-semibold transition cursor-pointer flex items-center" title="Más acciones del HUD" aria-label="Más acciones del HUD">HUD ▾</summary>
             <div class="mmt-hud-more-menu">
-            <button type="button" id="btnTopReset" class="h-[28px] px-2.5 rounded-md border border-white/10 bg-[#121722] hover:border-white/30 text-white/65 hover:text-white font-semibold transition cursor-pointer" title="Reset Posiciones: restaurar posiciones del HUD">
-              Reset
+            <button type="button" id="btnTopReset" class="h-[28px] px-2.5 rounded-md border border-white/10 bg-[#121722] hover:border-white/30 text-white/65 hover:text-white font-semibold transition cursor-pointer" title="Restablecer posiciones: restaurar posiciones del HUD">
+              Restablecer
             </button>
             <button type="button" id="btnTopAutoPlace" class="mmt-compact-btn h-[28px] px-2.5 rounded-md border border-white/10 bg-[#121722] hover:border-[#10b981]/50 text-white/85 font-semibold transition cursor-pointer" title="Auto-colocar los widgets activos en zonas libres (deja libre el centro del parabrisas)">
               Auto-colocar
@@ -210,7 +210,7 @@
                     <img src="./favicon.svg" width="44" height="44" alt="Muntrume Motorsport" class="h-11 w-11 rounded-xl shadow-md border border-r-line bg-r-surface" />
                     <div>
                       <div class="mmt-display text-2xl leading-tight text-white">Muntrume Motorsport</div>
-                      <div class="font-mono text-[10px] uppercase tracking-widest text-r-accent font-bold">MMT Sync <span data-app-version>v0.9.1</span> · Native Rust Engine</div>
+                      <div class="font-mono text-[10px] uppercase tracking-widest text-r-accent font-bold">MMT Sync <span data-app-version>v0.9.1</span> · Motor Rust nativo</div>
                     </div>
                   </div>
                   <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-r-accent/15 border border-r-accent/40 font-mono text-[10px] font-bold uppercase tracking-wider text-r-accent">
@@ -239,7 +239,7 @@
                 <div id="loginPending" hidden class="mt-6 rounded-2xl border border-r-accent/40 bg-r-surface p-5">
                   <div class="flex items-center justify-between gap-2">
                     <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-r-muted">Código de vinculación OAuth</p>
-                    <span class="px-2 py-0.5 rounded bg-r-accent/15 text-r-accent font-mono text-[10px] font-bold">SHA-256 VERIFIED</span>
+                    <span class="px-2 py-0.5 rounded bg-r-accent/15 text-r-accent font-mono text-[10px] font-bold">SHA-256 VERIFICADO</span>
                   </div>
                   <p id="userCode" class="mmt-display text-5xl sm:text-6xl mt-2 text-r-accent">MMT-0000</p>
                   <p class="mt-3 text-xs sm:text-sm text-r-muted leading-relaxed">Abre muntru.me, entra con tu cuenta de piloto y pulsa «Autorizar este dispositivo».</p>
@@ -261,7 +261,7 @@
                       <span class="mmt-pulse-dot"></span>
                       IRSDK SHARED MEMORY · 60 FPS
                     </span>
-                    <span class="text-r-muted">0.0% GPU · CLICK-THROUGH</span>
+                    <span class="text-r-muted">0.0% GPU · CLIC A TRAVÉS</span>
                   </div>
                   <canvas id="loginTelemetryCanvas" data-mmt-live-trace width="340" height="56" class="w-full h-[56px] rounded-lg bg-black/70 border border-white/[0.07] block"></canvas>
                   <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-white/[0.07] font-mono text-[10px]">
@@ -272,11 +272,11 @@
 
                 <button type="button" data-nav="overlays" class="mmt-bento-tile min-w-0 p-3 text-left cursor-pointer group">
                   <div class="flex items-center justify-between gap-2 font-mono text-[10px] text-r-accent font-bold">
-                    <span class="truncate">01 · HUD STUDIO</span>
+                    <span class="truncate">01 · ESTUDIO HUD</span>
                     <span class="shrink-0 group-hover:translate-x-0.5 transition-transform">→</span>
                   </div>
                   <div class="font-display font-extrabold text-sm sm:text-base text-white uppercase mt-1 leading-tight">Overlays 60 Hz</div>
-                  <p class="font-mono text-[10px] text-r-muted mt-1 leading-snug">Standings, Relative, Radar 360°, Mapa Catmull-Rom y Pedales</p>
+                  <p class="font-mono text-[10px] text-r-muted mt-1 leading-snug">Clasificación, relativo, radar 360°, mapa Catmull-Rom y pedales</p>
                 </button>
 
                 <button type="button" data-nav="analysis" class="mmt-bento-tile min-w-0 p-3 text-left cursor-pointer group">
@@ -290,10 +290,10 @@
 
                 <button type="button" data-nav="strategy" class="mmt-bento-tile min-w-0 p-3 text-left cursor-pointer group">
                   <div class="flex items-center justify-between gap-2 font-mono text-[10px] text-amber-400 font-bold">
-                    <span class="truncate">03 · RACE ENGINEER</span>
+                    <span class="truncate">03 · INGENIERO DE CARRERA</span>
                     <span class="shrink-0 group-hover:translate-x-0.5 transition-transform">→</span>
                   </div>
-                  <div class="font-display font-extrabold text-sm sm:text-base text-white uppercase mt-1 leading-tight">Estrategia &amp; Fuel</div>
+                  <div class="font-display font-extrabold text-sm sm:text-base text-white uppercase mt-1 leading-tight">Estrategia y combustible</div>
                   <p class="font-mono text-[10px] text-r-muted mt-1 leading-snug">Cálculo de stints, ventanas de parada y auto-repostaje iRSDK</p>
                 </button>
 
@@ -538,7 +538,7 @@
             <div class="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <p class="mmt-kicker">Telemetría Real iRacing (.ibt) &amp; Resultados Oficiales</p>
-                <h1 id="lastSessionTitle" class="mmt-display text-4xl mt-1">Última Sesión (Last Session)</h1>
+                <h1 id="lastSessionTitle" class="mmt-display text-4xl mt-1">Última sesión</h1>
                 <p class="mt-2 text-sm text-r-muted max-w-2xl">
                   Resumen de tu última tanda en pista con trazado láser del circuito, coche, tiempo promedio de tanda, posición final y desglose de ganancia de iRating y Safety Rating.
                 </p>
@@ -755,10 +755,10 @@
                   <option value="lemans">Ref: Le Mans</option>
                   <option value="nurburgring">Ref: Nürburgring VLN</option>
                 </select>
-                <button type="button" id="openHotlapStudioBtn" hidden class="h-7 px-2.5 rounded-lg bg-r-accent text-r-ink font-mono text-[10px] font-bold uppercase whitespace-nowrap cursor-pointer">Hotlap Studio</button>
+                <button type="button" id="openHotlapStudioBtn" hidden class="h-7 px-2.5 rounded-lg bg-r-accent text-r-ink font-mono text-[10px] font-bold uppercase whitespace-nowrap cursor-pointer">Estudio de vuelta rápida</button>
                 <label hidden class="inline-flex items-center gap-1.5 cursor-pointer text-[10px] font-mono text-r-muted whitespace-nowrap">
                   <input type="checkbox" id="coachEnabledToggle" class="w-3.5 h-3.5 rounded text-r-accent bg-r-bg border-r-line" checked />
-                  <span>Coach</span>
+                  <span>Entrenador</span>
                 </label>
                 <span id="coachLivePill" hidden class="px-2 py-0.5 rounded-full border border-white/10 bg-[#090b0f] font-mono text-[10px] text-r-muted whitespace-nowrap">Activo</span>
                 <input id="coachVolumeSlider" hidden type="range" min="0" max="100" value="35" title="Volumen Coach" class="w-12 accent-[#10b981] cursor-pointer" />
@@ -847,7 +847,7 @@
 
             <div id="cornerCoachingPanel" hidden class="shrink-0 rounded-xl border border-white/[0.08] bg-[#0d1118] px-3 py-2 max-h-[132px] overflow-y-auto">
               <div class="flex items-center justify-between gap-2 mb-1.5">
-                <h3 class="font-display uppercase tracking-wider text-[11px] text-white">Coach por curva</h3>
+                <h3 class="font-display uppercase tracking-wider text-[11px] text-white">Entrenador por curva</h3>
                 <span class="font-mono text-[10px] text-r-muted">Sin datos ficticios</span>
               </div>
               <div id="cornerCoachingList" class="grid gap-1.5"></div>
@@ -867,7 +867,7 @@
                 <p class="mmt-kicker">Telemetría y Rendimiento de Referencia</p>
                 <h1 id="refTitle" class="mmt-display text-4xl mt-1">Vueltas de Referencia y Comparación</h1>
                 <p class="mt-2 text-sm text-r-muted max-w-2xl">
-                  Compara tu conducción con tu mejor vuelta personal (.ibt real), el promedio de tu tanda o el objetivo del Coach. Sin datos ficticios: 100% basado en tus tandas reales en iRacing.
+                  Compara tu conducción con tu mejor vuelta personal (.ibt real), el promedio de tu tanda o el objetivo del entrenador. Sin datos ficticios: 100% basado en tus tandas reales en iRacing.
                 </p>
               </div>
               <div class="flex items-center gap-2">
@@ -897,7 +897,7 @@
                 <div class="flex items-center gap-1.5 p-1 rounded-xl bg-r-bg border border-r-line">
                   <button type="button" id="targetBtnBest" class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold uppercase transition bg-r-accent text-r-ink shadow-sm" data-target="best">Mi Mejor Vuelta (.ibt)</button>
                   <button type="button" id="targetBtnStint" class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold uppercase transition text-r-muted hover:text-r-text" data-target="stint">Promedio de Tanda</button>
-                  <button type="button" id="targetBtnAlien" class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold uppercase transition text-r-muted hover:text-r-text" data-target="alien">Coach Alien (Pro)</button>
+                  <button type="button" id="targetBtnAlien" class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold uppercase transition text-r-muted hover:text-r-text" data-target="alien">Entrenador Alien (Pro)</button>
                   <button type="button" id="targetBtnStandard" class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold uppercase transition text-r-muted hover:text-r-text" data-target="standard">Estándar MMT</button>
                 </div>
               </div>
@@ -914,7 +914,7 @@
                 <span id="refMetricTargetNote" class="text-[10px] text-r-muted font-mono mt-0.5 block">Vuelta 7 · BMW M4 GT3</span>
               </div>
               <div class="p-4 rounded-2xl border border-r-line bg-r-surface">
-                <span class="text-[11px] font-mono uppercase text-r-muted block">Delta vs Coach Alien</span>
+                <span class="text-[11px] font-mono uppercase text-r-muted block">Delta vs entrenador Alien</span>
                 <strong id="refMetricDeltaAlien" class="text-2xl font-mono font-extrabold text-emerald-400 block mt-1">-0.820s</strong>
                 <span class="text-[10px] text-r-muted font-mono mt-0.5 block">Ritmo competitivo Pro</span>
               </div>
@@ -1011,7 +1011,7 @@
 
             <!-- Presets Bar -->
             <div class="mt-6 flex flex-wrap items-center gap-2" id="stratPresetsBar">
-              <span class="text-xs font-mono uppercase text-r-muted mr-1">Presets Rápidos:</span>
+              <span class="text-xs font-mono uppercase text-r-muted mr-1">Preajustes rápidos:</span>
               <button type="button" class="strat-preset px-3 py-1.5 rounded-xl border border-r-line bg-r-surface text-r-muted hover:text-r-text font-mono text-xs" data-preset="sprint20">Sprint 20m</button>
               <button type="button" class="strat-preset px-3 py-1.5 rounded-xl border border-r-accent bg-r-accent/15 text-r-accent font-mono text-xs font-bold" data-preset="feature40">Feature 40m</button>
               <button type="button" class="strat-preset px-3 py-1.5 rounded-xl border border-r-line bg-r-surface text-r-muted hover:text-r-text font-mono text-xs" data-preset="imsa45">IMSA 45m</button>
@@ -1030,7 +1030,7 @@
                 <input id="lapSec" type="number" min="1" step="0.1" value="135.2" class="h-11 rounded-xl border border-r-line bg-r-bg px-3 font-mono text-sm text-r-text" />
               </label>
               <label class="text-xs font-mono text-r-muted uppercase grid gap-1.5">
-                Litros por Vuelta (Burn Rate)
+                Litros por vuelta
                 <input id="fuelLap" type="number" min="0.1" step="0.05" value="3.15" class="h-11 rounded-xl border border-r-line bg-r-bg px-3 font-mono text-sm text-r-text" />
               </label>
               <label class="text-xs font-mono text-r-muted uppercase grid gap-1.5">
@@ -1080,8 +1080,8 @@
               <button type="button" id="btnRecenterOverlay">Recentrar</button>
               <button type="button" id="overlayModeToggle">Demo</button>
               <div id="overlayCustomStudio">
-                <select id="hudPresetSelect"><option value="dark-carbon">Dark Carbon</option><option value="minimal-transparent">Minimal</option></select>
-                <select id="hudStatusAnchorSelect"><option value="mirror">Mirror</option><option value="standings">Standings</option></select>
+                <select id="hudPresetSelect"><option value="dark-carbon">Carbono oscuro</option><option value="minimal-transparent">Minimal</option></select>
+                <select id="hudStatusAnchorSelect"><option value="mirror">Espejo</option><option value="standings">Clasificación</option></select>
                 <input id="hudShowInReplays" type="checkbox" checked />
                 <input id="hudShowAllSessions" type="checkbox" checked />
                 <input id="hudStreamerMode" type="checkbox" />
@@ -1147,82 +1147,82 @@
                 <div id="mmtCompactWidgetList" class="flex-1 min-h-0 overflow-y-auto p-2 space-y-1 text-[12px]">
                   <p class="px-2 pt-1 pb-0.5 text-[9.5px] font-mono font-bold uppercase tracking-widest text-white/40">Carrera &amp; Clasificación</p>
                   <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border border-[#10b981]/40 bg-[#10b981]/10 cursor-pointer transition" data-compact-mod="standings">
-                    <div class="min-w-0"><span class="block font-semibold text-white truncate leading-tight">Standings</span><span class="block text-[10px] text-white/45 truncate">Multiclase + SOF + iR</span></div>
-                    <button type="button" data-widget-toggle="standings" class="mmt-shell-toggle is-on" aria-pressed="true" aria-label="Toggle Standings"></button>
+                    <div class="min-w-0"><span class="block font-semibold text-white truncate leading-tight">Clasificación</span><span class="block text-[10px] text-white/45 truncate">Multiclase + SOF + iR</span></div>
+                    <button type="button" data-widget-toggle="standings" class="mmt-shell-toggle is-on" aria-pressed="true" aria-label="Activar clasificación"></button>
                   </div>
                   <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border border-transparent hover:bg-white/[0.05] cursor-pointer transition" data-compact-mod="relative">
-                    <div class="min-w-0"><span class="block font-semibold text-white/90 truncate leading-tight">Relative</span><span class="block text-[10px] text-white/45 truncate">Gaps en vivo + doblados</span></div>
-                    <button type="button" data-widget-toggle="relative" class="mmt-shell-toggle is-on" aria-pressed="true" aria-label="Toggle Relative"></button>
+                    <div class="min-w-0"><span class="block font-semibold text-white/90 truncate leading-tight">Relativo</span><span class="block text-[10px] text-white/45 truncate">Huecos en vivo + doblados</span></div>
+                    <button type="button" data-widget-toggle="relative" class="mmt-shell-toggle is-on" aria-pressed="true" aria-label="Activar relativo"></button>
                   </div>
                   <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border border-transparent hover:bg-white/[0.05] cursor-pointer transition" data-compact-mod="sessionBar">
-                    <div class="min-w-0"><span class="block font-semibold text-white/90 truncate leading-tight">Session &amp; Incidents</span><span class="block text-[10px] text-white/45 truncate">Tiempo, SOF y límite x</span></div>
-                    <button type="button" data-widget-toggle="sessionBar" class="mmt-shell-toggle is-on" aria-pressed="true" aria-label="Toggle Session Bar"></button>
+                    <div class="min-w-0"><span class="block font-semibold text-white/90 truncate leading-tight">Sesión e incidentes</span><span class="block text-[10px] text-white/45 truncate">Tiempo, SOF y límite x</span></div>
+                    <button type="button" data-widget-toggle="sessionBar" class="mmt-shell-toggle is-on" aria-pressed="true" aria-label="Activar sesión e incidentes"></button>
                   </div>
                   <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border border-transparent hover:bg-white/[0.05] cursor-pointer transition" data-compact-mod="trackmap">
-                    <div class="min-w-0"><span class="block font-semibold text-white/90 truncate leading-tight">Track Map</span><span class="block text-[10px] text-white/45 truncate">Mapa 2D con coches</span></div>
-                    <button type="button" data-widget-toggle="trackmap" class="mmt-shell-toggle is-on" aria-pressed="true" aria-label="Toggle Track Map"></button>
+                    <div class="min-w-0"><span class="block font-semibold text-white/90 truncate leading-tight">Mapa de pista</span><span class="block text-[10px] text-white/45 truncate">Mapa 2D con coches</span></div>
+                    <button type="button" data-widget-toggle="trackmap" class="mmt-shell-toggle is-on" aria-pressed="true" aria-label="Activar mapa de pista"></button>
                   </div>
                   <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border border-transparent hover:bg-white/[0.05] cursor-pointer transition" data-compact-mod="flatmap">
-                    <div class="min-w-0"><span class="block font-semibold text-white/90 truncate leading-tight">Flat Track Map</span><span class="block text-[10px] text-white/45 truncate">Barra lineal de pista</span></div>
-                    <button type="button" data-widget-toggle="flatmap" class="mmt-shell-toggle" aria-pressed="false" aria-label="Toggle Flat Track Map"></button>
+                    <div class="min-w-0"><span class="block font-semibold text-white/90 truncate leading-tight">Mapa lineal</span><span class="block text-[10px] text-white/45 truncate">Barra lineal de pista</span></div>
+                    <button type="button" data-widget-toggle="flatmap" class="mmt-shell-toggle" aria-pressed="false" aria-label="Activar mapa lineal"></button>
                   </div>
 
                   <p class="px-2 pt-2.5 pb-0.5 text-[9.5px] font-mono font-bold uppercase tracking-widest text-white/40">Conducción &amp; Ritmo</p>
                   <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border border-transparent hover:bg-white/[0.05] cursor-pointer transition" data-compact-mod="inputs">
                     <div class="min-w-0"><span class="block font-semibold text-white/90 truncate leading-tight">Pedales &amp; Marcha</span><span class="block text-[10px] text-white/45 truncate">Telemetría gas/freno</span></div>
-                    <button type="button" data-widget-toggle="inputs" class="mmt-shell-toggle is-on" aria-pressed="true" aria-label="Toggle Pedales & Marcha"></button>
+                    <button type="button" data-widget-toggle="inputs" class="mmt-shell-toggle is-on" aria-pressed="true" aria-label="Activar pedales y marcha"></button>
                   </div>
                   <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border border-transparent hover:bg-white/[0.05] cursor-pointer transition" data-compact-mod="delta">
-                    <div class="min-w-0"><span class="block font-semibold text-white/90 truncate leading-tight">Delta Bar</span><span class="block text-[10px] text-white/45 truncate">Comparativa vs mejor</span></div>
-                    <button type="button" data-widget-toggle="delta" class="mmt-shell-toggle is-on" aria-pressed="true" aria-label="Toggle Delta Bar"></button>
+                    <div class="min-w-0"><span class="block font-semibold text-white/90 truncate leading-tight">Barra delta</span><span class="block text-[10px] text-white/45 truncate">Comparativa vs mejor</span></div>
+                    <button type="button" data-widget-toggle="delta" class="mmt-shell-toggle is-on" aria-pressed="true" aria-label="Activar barra delta"></button>
                   </div>
                   <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border border-transparent hover:bg-white/[0.05] cursor-pointer transition" data-compact-mod="tachometer">
-                    <div class="min-w-0"><span class="block font-semibold text-white/90 truncate leading-tight">Tachometer + FFB</span><span class="block text-[10px] text-white/45 truncate">Shift LEDs + Clip FFB</span></div>
-                    <button type="button" data-widget-toggle="tachometer" class="mmt-shell-toggle" aria-pressed="false" aria-label="Toggle Tachometer"></button>
+                    <div class="min-w-0"><span class="block font-semibold text-white/90 truncate leading-tight">Tacómetro + FFB</span><span class="block text-[10px] text-white/45 truncate">LED de cambio + recorte FFB</span></div>
+                    <button type="button" data-widget-toggle="tachometer" class="mmt-shell-toggle" aria-pressed="false" aria-label="Activar tacómetro"></button>
                   </div>
                   <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border border-transparent hover:bg-white/[0.05] cursor-pointer transition" data-compact-mod="lapTimer">
-                    <div class="min-w-0"><span class="block font-semibold text-white/90 truncate leading-tight">Lap Timer &amp; Delta</span><span class="block text-[10px] text-white/45 truncate">Cur / Best / Last</span></div>
-                    <button type="button" data-widget-toggle="lapTimer" class="mmt-shell-toggle" aria-pressed="false" aria-label="Toggle Lap Timer"></button>
+                    <div class="min-w-0"><span class="block font-semibold text-white/90 truncate leading-tight">Cronómetro y delta</span><span class="block text-[10px] text-white/45 truncate">Actual / Mejor / Última</span></div>
+                    <button type="button" data-widget-toggle="lapTimer" class="mmt-shell-toggle" aria-pressed="false" aria-label="Activar cronómetro"></button>
                   </div>
                   <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border border-transparent hover:bg-white/[0.05] cursor-pointer transition" data-compact-mod="electronics">
-                    <div class="min-w-0"><span class="block font-semibold text-white/90 truncate leading-tight">In-Car Electronics</span><span class="block text-[10px] text-white/45 truncate">BB · TC · ABS · MAP</span></div>
-                    <button type="button" data-widget-toggle="electronics" class="mmt-shell-toggle" aria-pressed="false" aria-label="Toggle In-Car Electronics"></button>
+                    <div class="min-w-0"><span class="block font-semibold text-white/90 truncate leading-tight">Electrónica del coche</span><span class="block text-[10px] text-white/45 truncate">BB · TC · ABS · MAP</span></div>
+                    <button type="button" data-widget-toggle="electronics" class="mmt-shell-toggle" aria-pressed="false" aria-label="Activar electrónica del coche"></button>
                   </div>
 
                   <p class="px-2 pt-2.5 pb-0.5 text-[9.5px] font-mono font-bold uppercase tracking-widest text-white/40">Seguridad &amp; Clima</p>
                   <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border border-transparent hover:bg-white/[0.05] cursor-pointer transition" data-compact-mod="flagMatrix">
-                    <div class="min-w-0"><span class="block font-semibold text-white/90 truncate leading-tight">Flag Matrix LED</span><span class="block text-[10px] text-white/45 truncate">Banderas oficiales LED</span></div>
-                    <button type="button" data-widget-toggle="flagMatrix" class="mmt-shell-toggle" aria-pressed="false" aria-label="Toggle Flag Matrix LED"></button>
+                    <div class="min-w-0"><span class="block font-semibold text-white/90 truncate leading-tight">Matriz de banderas</span><span class="block text-[10px] text-white/45 truncate">Banderas oficiales LED</span></div>
+                    <button type="button" data-widget-toggle="flagMatrix" class="mmt-shell-toggle" aria-pressed="false" aria-label="Activar matriz de banderas"></button>
                   </div>
                   <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border border-transparent hover:bg-white/[0.05] cursor-pointer transition" data-compact-mod="spotter">
-                    <div class="min-w-0"><span class="block font-semibold text-white/90 truncate leading-tight">Blind Spot / Spotter</span><span class="block text-[10px] text-white/45 truncate">Barras izquierda/derecha</span></div>
-                    <button type="button" data-widget-toggle="spotter" class="mmt-shell-toggle" aria-pressed="false" aria-label="Toggle Spotter"></button>
+                    <div class="min-w-0"><span class="block font-semibold text-white/90 truncate leading-tight">Ángulo muerto</span><span class="block text-[10px] text-white/45 truncate">Barras izquierda/derecha</span></div>
+                    <button type="button" data-widget-toggle="spotter" class="mmt-shell-toggle" aria-pressed="false" aria-label="Activar ángulo muerto"></button>
                   </div>
                   <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border border-transparent hover:bg-white/[0.05] cursor-pointer transition" data-compact-mod="radar">
                     <div class="min-w-0"><span class="block font-semibold text-white/90 truncate leading-tight">Radar Proximidad</span><span class="block text-[10px] text-white/45 truncate">Radar 360° de coches</span></div>
-                    <button type="button" data-widget-toggle="radar" class="mmt-shell-toggle" aria-pressed="false" aria-label="Toggle Radar Proximidad"></button>
+                    <button type="button" data-widget-toggle="radar" class="mmt-shell-toggle" aria-pressed="false" aria-label="Activar radar de proximidad"></button>
                   </div>
                   <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border border-transparent hover:bg-white/[0.05] cursor-pointer transition" data-compact-mod="traffic">
-                    <div class="min-w-0"><span class="block font-semibold text-white/90 truncate leading-tight">Traffic Indicator</span><span class="block text-[10px] text-white/45 truncate">Aviso coche más rápido</span></div>
-                    <button type="button" data-widget-toggle="traffic" class="mmt-shell-toggle" aria-pressed="false" aria-label="Toggle Traffic Indicator"></button>
+                    <div class="min-w-0"><span class="block font-semibold text-white/90 truncate leading-tight">Indicador de tráfico</span><span class="block text-[10px] text-white/45 truncate">Aviso coche más rápido</span></div>
+                    <button type="button" data-widget-toggle="traffic" class="mmt-shell-toggle" aria-pressed="false" aria-label="Activar indicador de tráfico"></button>
                   </div>
                   <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border border-transparent hover:bg-white/[0.05] cursor-pointer transition" data-compact-mod="weather">
-                    <div class="min-w-0"><span class="block font-semibold text-white/90 truncate leading-tight">Tempest Weather</span><span class="block text-[10px] text-white/45 truncate">Lluvia, pista y viento</span></div>
-                    <button type="button" data-widget-toggle="weather" class="mmt-shell-toggle" aria-pressed="false" aria-label="Toggle Tempest Weather"></button>
+                    <div class="min-w-0"><span class="block font-semibold text-white/90 truncate leading-tight">Clima</span><span class="block text-[10px] text-white/45 truncate">Lluvia, pista y viento</span></div>
+                    <button type="button" data-widget-toggle="weather" class="mmt-shell-toggle" aria-pressed="false" aria-label="Activar clima"></button>
                   </div>
 
                   <p class="px-2 pt-2.5 pb-0.5 text-[9.5px] font-mono font-bold uppercase tracking-widest text-white/40">Estrategia &amp; Boxes</p>
                   <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border border-transparent hover:bg-white/[0.05] cursor-pointer transition" data-compact-mod="fuel">
-                    <div class="min-w-0"><span class="block font-semibold text-white/90 truncate leading-tight">Fuel Calculator</span><span class="block text-[10px] text-white/45 truncate">Auto-Fuel Pro + margen</span></div>
-                    <button type="button" data-widget-toggle="fuel" class="mmt-shell-toggle is-on" aria-pressed="true" aria-label="Toggle Fuel Calculator"></button>
+                    <div class="min-w-0"><span class="block font-semibold text-white/90 truncate leading-tight">Calculadora de combustible</span><span class="block text-[10px] text-white/45 truncate">Auto-repostaje + margen</span></div>
+                    <button type="button" data-widget-toggle="fuel" class="mmt-shell-toggle is-on" aria-pressed="true" aria-label="Activar calculadora de combustible"></button>
                   </div>
                   <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border border-transparent hover:bg-white/[0.05] cursor-pointer transition" data-compact-mod="pit">
-                    <div class="min-w-0"><span class="block font-semibold text-white/90 truncate leading-tight">Pit &amp; Strategy</span><span class="block text-[10px] text-white/45 truncate">Salida de boxes en vivo</span></div>
-                    <button type="button" data-widget-toggle="pit" class="mmt-shell-toggle" aria-pressed="false" aria-label="Toggle Pit & Strategy"></button>
+                    <div class="min-w-0"><span class="block font-semibold text-white/90 truncate leading-tight">Boxes y estrategia</span><span class="block text-[10px] text-white/45 truncate">Salida de boxes en vivo</span></div>
+                    <button type="button" data-widget-toggle="pit" class="mmt-shell-toggle" aria-pressed="false" aria-label="Activar boxes y estrategia"></button>
                   </div>
                   <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border border-transparent hover:bg-white/[0.05] cursor-pointer transition" data-compact-mod="tires">
-                    <div class="min-w-0"><span class="block font-semibold text-white/90 truncate leading-tight">Tire &amp; Track Temp</span><span class="block text-[10px] text-white/45 truncate">Presiones y °C goma</span></div>
-                    <button type="button" data-widget-toggle="tires" class="mmt-shell-toggle" aria-pressed="false" aria-label="Toggle Tire & Track Temp"></button>
+                    <div class="min-w-0"><span class="block font-semibold text-white/90 truncate leading-tight">Neumáticos y pista</span><span class="block text-[10px] text-white/45 truncate">Presiones y °C goma</span></div>
+                    <button type="button" data-widget-toggle="tires" class="mmt-shell-toggle" aria-pressed="false" aria-label="Activar neumáticos y pista"></button>
                   </div>
                 </div>
                 <div class="shrink-0 p-1.5 border-t border-white/[0.08] space-y-1 font-mono text-[9.5px]">
@@ -1239,10 +1239,10 @@
                 <!-- Fila 1: Presets 1-clic + Visibilidad por modo (En pista / En boxes / En replay) + Forzar visible -->
                 <div class="shrink-0 px-3 py-1.5 border-b border-white/[0.06] bg-[#0e131d] flex flex-wrap items-center justify-between gap-2 text-[11px]">
                   <div class="flex flex-wrap items-center gap-1.5 min-w-0">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-white/45 mr-0.5">Presets</span>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-white/45 mr-0.5" data-i18n="overlay.presets">Preajustes</span>
                     <button type="button" data-quick-preset="race_endurance" class="px-2 py-0.5 rounded-md border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 font-semibold cursor-pointer transition">Carrera / Endurance</button>
                     <button type="button" data-quick-preset="qualy" class="px-2 py-0.5 rounded-md border border-white/10 bg-[#090c12] hover:border-white/25 text-white/75 font-medium cursor-pointer transition">Qualy</button>
-                    <button type="button" data-quick-preset="replay" class="px-2 py-0.5 rounded-md border border-white/10 bg-[#090c12] hover:border-white/25 text-white/75 font-medium cursor-pointer transition">Replay</button>
+                    <button type="button" data-quick-preset="replay" class="px-2 py-0.5 rounded-md border border-white/10 bg-[#090c12] hover:border-white/25 text-white/75 font-medium cursor-pointer transition">Repetición</button>
                     <button type="button" data-quick-preset="practice_hotlap" class="px-2 py-0.5 rounded-md border border-white/10 bg-[#090c12] hover:border-white/25 text-white/75 font-medium cursor-pointer transition">Práctica / 1 vuelta</button>
                   </div>
                   <div class="flex flex-wrap items-center gap-1.5 shrink-0">
@@ -1258,9 +1258,9 @@
                   <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
                     <div class="flex flex-wrap items-center gap-1.5 min-w-0">
                       <span class="text-[10px] font-bold uppercase tracking-wider text-white/45 mr-0.5">Módulos</span>
-                    <button type="button" id="mmtCustStandings" data-cust-toggle="standings" aria-pressed="true" class="px-2 py-0.5 rounded-md border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 font-semibold cursor-pointer transition">Standings</button>
-                    <button type="button" id="mmtCustRelative" data-cust-toggle="relative" aria-pressed="true" class="px-2 py-0.5 rounded-md border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 font-semibold cursor-pointer transition">Relative</button>
-                    <button type="button" id="mmtCustFuel" data-cust-toggle="fuel" aria-pressed="true" class="px-2 py-0.5 rounded-md border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 font-semibold cursor-pointer transition">Fuel</button>
+                    <button type="button" id="mmtCustStandings" data-cust-toggle="standings" aria-pressed="true" class="px-2 py-0.5 rounded-md border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 font-semibold cursor-pointer transition">Clasificación</button>
+                    <button type="button" id="mmtCustRelative" data-cust-toggle="relative" aria-pressed="true" class="px-2 py-0.5 rounded-md border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 font-semibold cursor-pointer transition">Relativo</button>
+                    <button type="button" id="mmtCustFuel" data-cust-toggle="fuel" aria-pressed="true" class="px-2 py-0.5 rounded-md border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 font-semibold cursor-pointer transition">Combustible</button>
                     <button type="button" id="mmtCustInputs" data-cust-toggle="inputs" aria-pressed="true" class="px-2 py-0.5 rounded-md border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 font-semibold cursor-pointer transition">Pedales</button>
                     <button type="button" id="mmtCustTrackmap" data-cust-toggle="trackmap" aria-pressed="true" class="px-2 py-0.5 rounded-md border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 font-semibold cursor-pointer transition">Mapa</button>
                     </div>
@@ -1277,9 +1277,9 @@
                       <input id="hudScaleRange" type="range" min="70" max="135" value="100" class="w-16 accent-emerald-400 cursor-pointer" />
                       <span id="hudScaleVal" class="font-mono text-[10px] text-white/90 w-8">100%</span>
                     </label>
-                    <button type="button" id="btnShellClickThrough" aria-pressed="true" class="hidden">Click-Through: ON</button>
+                    <button type="button" id="btnShellClickThrough" aria-pressed="true" class="hidden">Clic a través: sí</button>
                       <button type="button" id="btnShellLockHud" onclick="document.getElementById('mmtStudioLockBtn')?.click();const lk=this.dataset.locked!=='1';this.dataset.locked=lk?'1':'0';this.textContent=lk?'🔒 Fijo':'🔓 Mover';" data-locked="1" class="mmt-compact-btn px-2.5 py-1 rounded-md border border-white/10 bg-[#121722] hover:border-[#10b981]/50 text-white/90 font-medium cursor-pointer transition" title="Bloqueado: fija o libera la posición del HUD (Alt+H)">🔒 Fijo</button>
-                      <button type="button" onclick="document.getElementById('btnRestoreHudV2')?.click()" class="mmt-compact-btn px-2.5 py-1 rounded-md border border-white/10 bg-[#090c12] hover:border-white/25 text-white/70 hover:text-white font-medium cursor-pointer transition" title="Restablecer valores por defecto">↺ Reset</button>
+                      <button type="button" onclick="document.getElementById('btnRestoreHudV2')?.click()" class="mmt-compact-btn px-2.5 py-1 rounded-md border border-white/10 bg-[#090c12] hover:border-white/25 text-white/70 hover:text-white font-medium cursor-pointer transition" title="Restablecer valores por defecto">↺ Restablecer</button>
                     </div>
                   </div>
                   <details class="mmt-adv">
@@ -1289,7 +1289,7 @@
                         <span class="text-[10px] text-white/45">Columnas</span>
                       <button type="button" id="mmtCustPosDelta" data-cust-col="posDelta" aria-pressed="true" class="px-2 py-0.5 rounded-md border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 font-semibold cursor-pointer transition">POS ▲/▼</button>
                     <button type="button" id="mmtCustPitBox" data-cust-col="pitBox" aria-pressed="true" class="px-2 py-0.5 rounded-md border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 font-semibold cursor-pointer transition">BOX</button>
-                    <button type="button" id="mmtCustGapInt" data-cust-col="gapInt" aria-pressed="true" class="px-2 py-0.5 rounded-md border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 font-semibold cursor-pointer transition">GAP/INT</button>
+                    <button type="button" id="mmtCustGapInt" data-cust-col="gapInt" aria-pressed="true" class="px-2 py-0.5 rounded-md border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 font-semibold cursor-pointer transition" data-i18n="overlay.gap_int">Hueco/Int</button>
                       </div>
                     <div id="mmtStudioSceneBar" class="inline-flex items-center gap-1 ml-1 shrink-0">
                       <select id="mmtCockpitSelect" aria-label="Elegir fondo de vista previa" class="h-6 px-2 rounded-md border border-white/10 bg-[#090c12] text-white/85 text-[10.5px] font-medium cursor-pointer outline-none focus:border-[#10b981]/60">
@@ -1425,7 +1425,7 @@
                 <div class="flex items-center justify-between pb-2.5 border-b border-white/[0.07]">
                   <div>
                     <span class="block text-[10px] font-medium uppercase tracking-wider text-white/40">Módulo</span>
-                    <strong id="mmtInspTitle" class="text-[14px] font-bold text-white tracking-tight">Standings</strong>
+                    <strong id="mmtInspTitle" class="text-[14px] font-bold text-white tracking-tight">Clasificación</strong>
                   </div>
                   <span id="mmtInspBadge" class="px-2 py-0.5 rounded-full bg-[#10b981]/15 text-[#10b981] text-[10px] font-semibold">Activo</span>
                 </div>
@@ -1497,9 +1497,9 @@
                     </div>
                   </div>
                   <label class="flex items-center justify-between py-0.5 cursor-pointer"><span>Aviso ABS / Lock</span><input type="checkbox" checked class="w-4 h-4 accent-[#10b981] rounded cursor-pointer" data-insp-opt="abs" /></label>
-                  <label class="flex items-center justify-between py-0.5 cursor-pointer"><span>Ghost Trace</span><input type="checkbox" class="w-4 h-4 accent-[#10b981] rounded cursor-pointer" data-insp-opt="ghost" /></label>
+                  <label class="flex items-center justify-between py-0.5 cursor-pointer"><span>Traza fantasma</span><input type="checkbox" class="w-4 h-4 accent-[#10b981] rounded cursor-pointer" data-insp-opt="ghost" /></label>
                   <button type="button" id="btnSimHaloRadar" class="hidden w-full py-1.5 rounded-lg border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-[11px] font-semibold text-amber-300 transition cursor-pointer">
-                    Simular Radar: Off
+                    Simular radar: apagado
                   </button>
                   </div>
                 </details>
@@ -1512,24 +1512,24 @@
               const list = document.getElementById("mmtCompactWidgetList");
               if (!list) return;
               const LABELS = {
-                standings: "Standings",
-                relative: "Relative",
-                trackmap: "Track Map",
-                fuel: "Fuel Calculator",
+                standings: "Clasificación",
+                relative: "Relativo",
+                trackmap: "Mapa de pista",
+                fuel: "Calculadora de combustible",
                 inputs: "Pedales & Marcha",
-                delta: "Delta Bar",
+                delta: "Barra delta",
                 radar: "Radar Proximidad",
-                pit: "Pit & Strategy",
-                tires: "Tire & Track Temp",
-                flatmap: "Flat Track Map",
-                traffic: "Traffic Indicator",
-                weather: "Tempest Weather",
-                spotter: "Blind Spot / Spotter",
-                sessionBar: "Session & Incidents",
-                electronics: "In-Car Electronics",
-                flagMatrix: "Flag Matrix LED",
-                tachometer: "Tachometer + FFB",
-                lapTimer: "Lap Timer & Delta"
+                pit: "Boxes y estrategia",
+                tires: "Neumáticos y pista",
+                flatmap: "Mapa lineal",
+                traffic: "Indicador de tráfico",
+                weather: "Clima",
+                spotter: "Ángulo muerto",
+                sessionBar: "Sesión e incidentes",
+                electronics: "Electrónica del coche",
+                flagMatrix: "Matriz de banderas",
+                tachometer: "Tacómetro + FFB",
+                lapTimer: "Cronómetro y delta"
               };
               list.addEventListener("click", (e) => {
                 const toggleBtn = e.target.closest("[data-widget-toggle]");
@@ -1840,11 +1840,11 @@
                 </div>
                 <div class="p-3.5 rounded-xl bg-r-bg/60 border border-r-line/60 font-mono text-xs space-y-2">
                   <div class="flex items-center justify-between">
-                    <span class="text-r-muted">iRacing Brake Force Factor:</span>
+                    <span class="text-r-muted">Factor de fuerza de freno de iRacing:</span>
                     <strong class="text-r-accent text-sm">0.00 (Lineal)</strong>
                   </div>
                   <p class="text-[11px] text-r-muted font-sans leading-relaxed">
-                    Si tienes pedales con célula de carga (Load Cell), pon siempre <strong class="text-r-text font-mono">Brake Force Factor en 0.00</strong> dentro del menú de pedales de iRacing. Si lo dejas en 1.60 - 2.00 (diseñado para potenciómetros de plástico), el coche bloqueará las ruedas delanteras prematuramente en la última fase del trail braking.
+                    Si tienes pedales con célula de carga (Load Cell), pon siempre <strong class="text-r-text font-mono">el factor de fuerza de freno en 0.00</strong> dentro del menú de pedales de iRacing. Si lo dejas en 1.60 - 2.00 (diseñado para potenciómetros de plástico), el coche bloqueará las ruedas delanteras prematuramente en la última fase del trail braking.
                   </p>
                 </div>
                 <div class="space-y-2 text-xs font-mono text-r-muted">
@@ -1871,7 +1871,7 @@
                     <strong class="text-emerald-400 text-sm">Detección de Deriva</strong>
                   </div>
                   <p class="text-[11px] text-r-muted font-sans leading-relaxed">
-                    El sonido de los neumáticos (<strong class="text-r-text">Tire Scrub</strong>) es tu principal sensor de telemetría auditiva. Debe sonar más alto que el motor para anticipar el subviraje antes de que el volante pierda resistencia:
+                    El sonido de los neumáticos (<strong class="text-r-text">chirrido de neumáticos</strong>) es tu principal sensor de telemetría auditiva. Debe sonar más alto que el motor para anticipar el subviraje antes de que el volante pierda resistencia:
                   </p>
                 </div>
                 <div class="grid grid-cols-2 gap-2 text-xs font-mono">
@@ -1888,7 +1888,7 @@
                     <strong class="text-white">-6 dB</strong>
                   </div>
                   <div class="p-2 rounded-lg bg-r-bg/40">
-                    <span class="text-[10px] text-r-muted uppercase block">Spotter / Ingeniero:</span>
+                    <span class="text-[10px] text-r-muted uppercase block">Avisador / Ingeniero:</span>
                     <strong class="text-sky-300">+2 dB (Auriculares)</strong>
                   </div>
                 </div>
@@ -1984,7 +1984,7 @@
               <div class="flex items-center gap-5">
                 <div class="w-18 h-18 rounded-2xl bg-r-bg flex flex-col items-center justify-center border border-r-line shrink-0">
                   <span id="configScoreNum" class="mmt-display text-3xl text-r-accent">--</span>
-                  <span class="text-[10px] font-mono text-r-muted uppercase tracking-wider">SCORE</span>
+                  <span class="text-[10px] font-mono text-r-muted uppercase tracking-wider">PUNTUACIÓN</span>
                 </div>
                 <div>
                   <h3 id="configScoreTitle" class="text-xl font-display uppercase tracking-wide">Analizando configuración...</h3>
@@ -2137,7 +2137,7 @@
                     <button type="button" id="btnSyncProfileNow" class="mmt-btn h-7 px-2.5 rounded-lg bg-r-accent text-r-ink font-mono font-bold uppercase text-[10px] cursor-pointer">Sincronizar</button>
                   </div>
                   <div class="pt-1.5 border-t border-r-line/60 grid gap-1.5">
-                    <label class="text-[10px] font-mono text-r-muted uppercase">Nota Track Walk</label>
+                    <label class="text-[10px] font-mono text-r-muted uppercase">Nota de reconocimiento</label>
                     <div class="flex gap-1.5">
                       <input id="trackWalkNoteTrack" type="text" placeholder="fuji_gp" class="h-7 w-20 rounded-lg border border-r-line bg-r-bg px-2 text-[10px] font-mono text-r-text" />
                       <input id="trackWalkNoteText" type="text" placeholder="T1 frenada 100m..." class="h-7 flex-1 min-w-0 rounded-lg border border-r-line bg-r-bg px-2 text-[10px] text-r-text" />
@@ -2350,7 +2350,7 @@
           </div>
           <div id="perfDashboardRoot" class="space-y-4"></div>
           <details id="careerModeFold" class="mmt-career-fold">
-            <summary>iRacing Career Mode · Progresión</summary>
+            <summary>Modo carrera de iRacing · Progresión</summary>
             <section id="careerModePanel" class="px-4 pb-4"></section>
           </details>
         </section>
@@ -2400,7 +2400,7 @@
 
       <!-- Discreet bottom-right reopen pill (never covers Relative at top-right) -->
       <button type="button" id="hudReopenBtn" hidden class="fixed bottom-2 right-2 z-40 px-2 py-0.5 rounded bg-black/65 border border-white/15 text-white/75 hover:text-r-accent font-mono text-[10px] font-bold pointer-events-auto transition" title="F9 Editar · F10 Ocultar">
-        F9 Editar · F10 Ocultar
+        <span data-i18n="hud.f9_f10">F9 Editar · F10 Ocultar</span>
       </button>
 
       <!-- Top control pill (auto-hidden when IsOnTrack === true unless editing via F9 / Ctrl+E) -->
@@ -2416,21 +2416,21 @@
         </div>
         <button type="button" id="btnFloatEditLayout" class="px-2.5 py-1.5 rounded-xl bg-black/85 border border-white/15 text-r-muted hover:text-r-accent font-mono text-[10px] font-bold uppercase transition shadow-md">✥ Mover HUD</button>
         <button type="button" id="btnFloatAutoPlace" title="Auto-colocar widgets visibles sin solapes" class="px-2.5 py-1.5 rounded-xl bg-black/85 border border-white/15 text-r-muted hover:text-r-accent font-mono text-[10px] font-bold uppercase transition">⊞ Auto-colocar</button>
-        <button type="button" id="btnFloatResetLayout" title="Restaurar posiciones y layout por defecto" class="px-2.5 py-1.5 rounded-xl bg-black/85 border border-white/15 text-r-muted hover:text-white font-mono text-[10px] font-bold uppercase transition shadow-md">↺ Reset Posiciones</button>
+        <button type="button" id="btnFloatResetLayout" title="Restaurar posiciones y layout por defecto" class="px-2.5 py-1.5 rounded-xl bg-black/85 border border-white/15 text-r-muted hover:text-white font-mono text-[10px] font-bold uppercase transition shadow-md">↺ Restablecer Posiciones</button>
         <button type="button" id="btnCloseFloatOverlay" title="Quitar Overlays (Ctrl+Shift+H)" class="px-2.5 py-1.5 rounded-xl bg-red-950/90 border border-red-500/50 text-red-200 font-mono text-[10px] font-bold hover:bg-red-900 transition shadow-lg">✕ Quitar Overlays</button>
       </div>
 
       <!-- Widget visibility bar (shown when Mover HUD is active) -->
       <div id="floatWidgetToggleBar" hidden class="fixed top-14 right-3 z-40 flex flex-wrap items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/92 border border-white/15 pointer-events-auto shadow-xl">
         <span class="text-[9px] font-mono uppercase text-r-muted mr-1">Overlays:</span>
-        <button type="button" data-toggle-widget="standings" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-r-accent text-r-ink transition">Standings</button>
-        <button type="button" data-toggle-widget="relative" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-r-accent text-r-ink transition">Relative</button>
-        <button type="button" data-toggle-widget="fuel" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-r-accent text-r-ink transition">Fuel</button>
+        <button type="button" data-toggle-widget="standings" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-r-accent text-r-ink transition">Clasificación</button>
+        <button type="button" data-toggle-widget="relative" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-r-accent text-r-ink transition">Relativo</button>
+        <button type="button" data-toggle-widget="fuel" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-r-accent text-r-ink transition">Combustible</button>
         <button type="button" data-toggle-widget="radar" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-r-accent text-r-ink transition">Radar</button>
         <button type="button" data-toggle-widget="inputs" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-r-accent text-r-ink transition">Pedales/Vol</button>
         <button type="button" data-toggle-widget="lights" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-r-accent text-r-ink transition">Luces/Bandera</button>
-        <button type="button" data-toggle-widget="pit" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-r-accent text-r-ink transition">Pit Strategy</button>
-        <button type="button" data-toggle-widget="tires" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-r-accent text-r-ink transition">Tire Temp</button>
+        <button type="button" data-toggle-widget="pit" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-r-accent text-r-ink transition">Estrategia de boxes</button>
+        <button type="button" data-toggle-widget="tires" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-r-accent text-r-ink transition">Temp. neumáticos</button>
       </div>
 
       <!-- Floating Layers Control Panel (auto-hidden when IsOnTrack === true unless F9 / Ctrl+E) -->
@@ -2438,7 +2438,7 @@
         <div id="lcpDragHandle" class="flex items-center justify-between px-3 py-2 border-b border-white/10 cursor-move">
           <div class="flex items-center gap-2">
             <span class="text-xs text-r-accent">▪</span>
-            <strong class="text-xs font-semibold tracking-wide">Layers Control Panel</strong>
+            <strong class="text-xs font-semibold tracking-wide">Panel de capas</strong>
           </div>
           <div class="flex items-center gap-1.5 text-xs text-white/75">
             <button type="button" id="lcpEyeAll" title="Mostrar/Ocultar todos" class="w-6 h-6 rounded hover:bg-white/10 flex items-center justify-center">👁</button>
@@ -2448,28 +2448,28 @@
         </div>
         <div id="lcpBody" class="p-2.5 grid gap-1.5">
           <div class="flex items-center gap-1" data-lcp-row="standings">
-            <span class="flex-1 px-2 py-1 rounded border border-white/15 bg-white/[0.03] text-xs font-medium text-center">Standings</span>
+            <span class="flex-1 px-2 py-1 rounded border border-white/15 bg-white/[0.03] text-xs font-medium text-center">Clasificación</span>
             <button type="button" data-lcp-track="standings" class="px-1.5 h-6 rounded border border-white/20 text-[10px] font-mono font-bold" title="Mostrar en Pista">P</button>
             <button type="button" data-lcp-replay="standings" class="px-1.5 h-6 rounded border border-white/20 text-[10px] font-mono font-bold" title="Mostrar en Replay">R</button>
             <button type="button" data-lcp-eye="standings" class="w-6 h-6 rounded-full border border-white/20 hover:border-r-accent text-[11px] flex items-center justify-center" title="Mostrar/Ocultar">👁</button>
             <button type="button" data-lcp-close="standings" class="w-6 h-6 rounded-full border border-white/20 hover:border-rose-400 text-[11px] flex items-center justify-center" title="Desactivar">✕</button>
           </div>
           <div class="flex items-center gap-1" data-lcp-row="relative">
-            <span class="flex-1 px-2 py-1 rounded border border-white/15 bg-white/[0.03] text-xs font-medium text-center">Relatives</span>
+            <span class="flex-1 px-2 py-1 rounded border border-white/15 bg-white/[0.03] text-xs font-medium text-center">Relativos</span>
             <button type="button" data-lcp-track="relative" class="px-1.5 h-6 rounded border border-white/20 text-[10px] font-mono font-bold" title="Mostrar en Pista">P</button>
             <button type="button" data-lcp-replay="relative" class="px-1.5 h-6 rounded border border-white/20 text-[10px] font-mono font-bold" title="Mostrar en Replay">R</button>
             <button type="button" data-lcp-eye="relative" class="w-6 h-6 rounded-full border border-white/20 hover:border-r-accent text-[11px] flex items-center justify-center" title="Mostrar/Ocultar">👁</button>
             <button type="button" data-lcp-close="relative" class="w-6 h-6 rounded-full border border-white/20 hover:border-rose-400 text-[11px] flex items-center justify-center" title="Desactivar">✕</button>
           </div>
           <div class="flex items-center gap-1" data-lcp-row="fuel">
-            <span class="flex-1 px-2 py-1 rounded border border-white/15 bg-white/[0.03] text-xs font-medium text-center">Fuel &amp; Pit</span>
+            <span class="flex-1 px-2 py-1 rounded border border-white/15 bg-white/[0.03] text-xs font-medium text-center">Combustible y boxes</span>
             <button type="button" data-lcp-track="fuel" class="px-1.5 h-6 rounded border border-white/20 text-[10px] font-mono font-bold" title="Mostrar en Pista">P</button>
             <button type="button" data-lcp-replay="fuel" class="px-1.5 h-6 rounded border border-white/20 text-[10px] font-mono font-bold" title="Mostrar en Replay">R</button>
             <button type="button" data-lcp-eye="fuel" class="w-6 h-6 rounded-full border border-white/20 hover:border-r-accent text-[11px] flex items-center justify-center" title="Mostrar/Ocultar">👁</button>
             <button type="button" data-lcp-close="fuel" class="w-6 h-6 rounded-full border border-white/20 hover:border-rose-400 text-[11px] flex items-center justify-center" title="Desactivar">✕</button>
           </div>
           <div class="flex items-center gap-1" data-lcp-row="trackmap">
-            <span class="flex-1 px-2 py-1 rounded border border-white/15 bg-white/[0.03] text-xs font-medium text-center">Track Map</span>
+            <span class="flex-1 px-2 py-1 rounded border border-white/15 bg-white/[0.03] text-xs font-medium text-center">Mapa de pista</span>
             <button type="button" data-lcp-track="trackmap" class="px-1.5 h-6 rounded border border-white/20 text-[10px] font-mono font-bold" title="Mostrar en Pista">P</button>
             <button type="button" data-lcp-replay="trackmap" class="px-1.5 h-6 rounded border border-white/20 text-[10px] font-mono font-bold" title="Mostrar en Replay">R</button>
             <button type="button" data-lcp-eye="trackmap" class="w-6 h-6 rounded-full border border-white/20 hover:border-r-accent text-[11px] flex items-center justify-center" title="Mostrar/Ocultar">👁</button>
@@ -2483,14 +2483,14 @@
             <button type="button" data-lcp-close="radar" class="w-6 h-6 rounded-full border border-white/20 hover:border-rose-400 text-[11px] flex items-center justify-center" title="Desactivar">✕</button>
           </div>
           <div class="flex items-center gap-1" data-lcp-row="inputs">
-            <span class="flex-1 px-2 py-1 rounded border border-white/15 bg-white/[0.03] text-xs font-medium text-center">Inputs</span>
+            <span class="flex-1 px-2 py-1 rounded border border-white/15 bg-white/[0.03] text-xs font-medium text-center">Entradas</span>
             <button type="button" data-lcp-track="pedals" class="px-1.5 h-6 rounded border border-white/20 text-[10px] font-mono font-bold" title="Mostrar en Pista">P</button>
             <button type="button" data-lcp-replay="pedals" class="px-1.5 h-6 rounded border border-white/20 text-[10px] font-mono font-bold" title="Mostrar en Replay">R</button>
             <button type="button" data-lcp-eye="inputs" class="w-6 h-6 rounded-full border border-white/20 hover:border-r-accent text-[11px] flex items-center justify-center" title="Mostrar/Ocultar">👁</button>
             <button type="button" data-lcp-close="inputs" class="w-6 h-6 rounded-full border border-white/20 hover:border-rose-400 text-[11px] flex items-center justify-center" title="Desactivar">✕</button>
           </div>
           <div class="flex items-center gap-1" data-lcp-row="lights">
-            <span class="flex-1 px-2 py-1 rounded border border-white/15 bg-white/[0.03] text-xs font-medium text-center">Shift Lights</span>
+            <span class="flex-1 px-2 py-1 rounded border border-white/15 bg-white/[0.03] text-xs font-medium text-center">Luces de cambio</span>
             <button type="button" data-lcp-track="digiflag" class="px-1.5 h-6 rounded border border-white/20 text-[10px] font-mono font-bold" title="Mostrar en Pista">P</button>
             <button type="button" data-lcp-replay="digiflag" class="px-1.5 h-6 rounded border border-white/20 text-[10px] font-mono font-bold" title="Mostrar en Replay">R</button>
             <button type="button" data-lcp-eye="lights" class="w-6 h-6 rounded-full border border-white/20 hover:border-r-accent text-[11px] flex items-center justify-center" title="Mostrar/Ocultar">👁</button>
@@ -2511,7 +2511,7 @@
           <div class="flex flex-wrap gap-1.5">
             <button type="button" id="lcpFineReset" title="Restablecer posición y escala de este widget">↺ Este widget</button>
             <button type="button" id="lcpAutoPlace" title="Colocar los widgets visibles en zonas libres sin solapes (centro del parabrisas libre)">⊞ Auto-colocar</button>
-            <button type="button" id="lcpResetAll" title="Reset Posiciones de todos los widgets">↺ Todo</button>
+            <button type="button" id="lcpResetAll" title="Restablecer posiciones de todos los widgets">↺ Todo</button>
           </div>
         </div>
       </div>
@@ -2668,7 +2668,7 @@
 
         <!-- Step 2: Monitor, HUD Theme, Spotter -->
         <div class="rounded-xl border border-r-line bg-r-bg/70 p-4 grid gap-3">
-          <span class="font-mono text-[11px] uppercase tracking-wider text-r-accent font-bold">2. Pantalla, Estilo HUD y Spotter</span>
+          <span class="font-mono text-[11px] uppercase tracking-wider text-r-accent font-bold">2. Pantalla, estilo HUD y avisador</span>
           <div class="grid sm:grid-cols-2 gap-3">
             <label class="grid gap-1 text-xs font-mono text-r-muted">
               Tipo de monitor
@@ -2681,14 +2681,14 @@
             <label class="grid gap-1 text-xs font-mono text-r-muted">
               Tema visual del HUD
               <select id="wizHudTheme" class="h-10 rounded-lg border border-r-line bg-r-surface px-3 text-sm text-r-text">
-                <option value="dark-carbon">Dark Carbon</option>
-                <option value="minimal-transparent">Minimal Transparent</option>
-                <option value="high-contrast">High Contrast</option>
+                <option value="dark-carbon">Carbono oscuro</option>
+                <option value="minimal-transparent">Mínimo transparente</option>
+                <option value="high-contrast">Alto contraste</option>
               </select>
             </label>
           </div>
           <label class="flex items-center justify-between gap-3 pt-1 cursor-pointer">
-            <span class="text-xs text-r-text font-semibold">Activar Spotter por voz y avisos de pista</span>
+            <span class="text-xs text-r-text font-semibold">Activar avisador por voz y avisos de pista</span>
             <input id="wizSpotterToggle" type="checkbox" class="w-4 h-4 rounded text-r-accent bg-r-surface border-r-line" checked />
           </label>
         </div>

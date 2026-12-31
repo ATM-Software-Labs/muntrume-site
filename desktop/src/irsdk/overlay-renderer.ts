@@ -15,6 +15,39 @@ import { DigiFlagEngine } from "./digi-flag";
 import { ThemeEngine } from "../theme/theme-engine";
 import { computeClassSof, estimateAllDriversIRatingDeltas } from "./irating-calc";
 import { evaluateRaceStrategy } from "../strategy-engine.mjs";
+import { I18nManager } from "../i18n/i18n-manager";
+
+function ot(key: string, fallback: string): string {
+  try {
+    return I18nManager.getInstance().t(key, fallback);
+  } catch {
+    return fallback;
+  }
+}
+
+function localizeStrategyBadge(badge: string): string {
+  const raw = String(badge || "");
+  if (raw === "KEEP") return ot("fuel.keep", "MANTENER");
+  if (raw === "PUSH") return ot("fuel.push", "APRETAR");
+  if (raw.startsWith("SAVE ")) return `${ot("fuel.save", "AHORRAR")} ${raw.slice(5)}`;
+  if (raw === "BOX SC") return ot("fuel.box_sc", "BOX SC");
+  if (raw === "BOX TIRES") return ot("fuel.box_tires", "BOX NEUM.");
+  if (raw === "SHORT-FILL") return ot("fuel.short_fill", "REPO. CORTO");
+  if (raw === "UNDERCUT") return ot("fuel.undercut", "UNDERCUT");
+  if (raw === "SIN DATOS") return ot("fuel.no_data", "SIN DATOS");
+  return raw;
+}
+
+function localizeStrategySummary(summary: string): string {
+  return String(summary || "")
+    .replace(/mantener dry/gi, ot("fuel.keep_dry", "mantener seco"))
+    .replace(/mantener wet/gi, ot("fuel.keep_wet", "mantener lluvia"))
+    .replace(/superávit PUSH/gi, ot("fuel.surplus_push", "superávit para apretar"))
+    .replace(/superávit/gi, ot("fuel.surplus", "superávit"))
+    .replace(/res\. rebufo/gi, ot("fuel.draft_reserve", "res. rebufo"))
+    .replace(/\bPUSH\b/g, ot("fuel.push", "APRETAR"))
+    .replace(/\bKEEP\b/g, ot("fuel.keep", "MANTENER"));
+}
 
 export interface OverlayCustomCols {
   posDelta: boolean;
@@ -440,7 +473,7 @@ export function renderRelativeWidget(container: HTMLElement, state: IrsdkCompute
   `;
   const footHtml = `
     <div class="mmt-v2-rfoot">
-      <span>Lap: <span class="n">${sum.lapText1}</span></span>
+      <span>${ot("rel.lap", "Vuelta")}: <span class="n">${sum.lapText1}</span></span>
       <span>${sum.sessLabel}: <span class="n race">${sum.timeText}</span></span>
     </div>
   `;
@@ -994,43 +1027,43 @@ export function renderFuelWidget(container: HTMLElement, state: IrsdkComputedSta
   const stratRow = state.isReplayPlaying
     ? ""
     : `<div class="flex items-center justify-between gap-1 px-1.5 py-0.5 border-t border-white/10 text-[9px] tabular-nums" style="background:rgba(12,16,24,0.92);">
-        <span class="px-1 py-[1px] rounded font-extrabold tracking-wide shrink-0" style="background:${stratColor}26;color:${stratColor}">${v2Esc(strat.badge)}</span>
-        <span class="text-white/75 leading-tight">${v2Esc(strat.summary)}</span>
+        <span class="px-1 py-[1px] rounded font-extrabold tracking-wide shrink-0" style="background:${stratColor}26;color:${stratColor}">${v2Esc(localizeStrategyBadge(strat.badge))}</span>
+        <span class="text-white/75 leading-tight">${v2Esc(localizeStrategySummary(strat.summary))}</span>
       </div>`;
 
   setHtmlIfChanged(container, `
     <div class="mmt-fuel font-mono tabular-nums select-none text-white" style="background:rgba(8,11,16,0.96);border:1px solid rgba(255,255,255,0.10);border-radius:6px;overflow:hidden;box-shadow:0 8px 18px rgba(0,0,0,.28);">
       <div class="flex items-center justify-between px-2 py-1 border-b border-white/10 text-[10px] tabular-nums" style="background:linear-gradient(90deg,rgba(16,185,129,.16),rgba(8,11,16,.2));">
-        <span class="font-bold tracking-wide text-white/80">${totalLaps > 0 ? `L${curLap} / ${totalLaps}` : "FUEL"}</span>
+        <span class="font-bold tracking-wide text-white/80">${totalLaps > 0 ? `L${curLap} / ${totalLaps}` : ot("fuel.title", "COMBUSTIBLE")}</span>
         <span class="font-extrabold text-white">${remL > 0 ? `${remL.toFixed(2)} L` : "-- L"}</span>
-        <span class="font-bold" style="color:${barColor}">${stintLaps > 0 ? `${stintLaps.toFixed(1)} laps` : "--"}</span>
+        <span class="font-bold" style="color:${barColor}">${stintLaps > 0 ? `${stintLaps.toFixed(1)} ${ot("fuel.laps_word", "vueltas")}` : "--"}</span>
       </div>
       <div class="h-[4px] w-full bg-white/10"><div style="width:${tankPct}%;height:100%;background:${barColor};transition:width .25s;"></div></div>
       <div class="px-2 py-1.5 flex items-end justify-between border-b border-white/10 tabular-nums">
         <div>
-          <span class="block text-[8px] uppercase tracking-wider text-white/45">Laps left</span>
+          <span class="block text-[8px] uppercase tracking-wider text-white/45">${ot("fuel.laps_left", "Vueltas restantes")}</span>
           <strong class="text-[16px] font-black leading-none" style="color:${barColor}">${stintLaps > 0 ? stintLaps.toFixed(1) : "--"}</strong>
         </div>
         <div class="text-center">
-          <span class="block text-[8px] uppercase tracking-wider text-white/45">Per lap</span>
+          <span class="block text-[8px] uppercase tracking-wider text-white/45">${ot("fuel.per_lap", "Por vuelta")}</span>
           <strong class="text-[12px] font-extrabold text-white">${avgBurn > 0 ? `${avgBurn.toFixed(2)} L` : "--"}</strong>
         </div>
         <div class="text-right">
-          <span class="block text-[8px] uppercase tracking-wider text-white/45">To finish</span>
+          <span class="block text-[8px] uppercase tracking-wider text-white/45">${ot("fuel.to_finish", "Para terminar")}</span>
           <strong class="text-[12px] font-extrabold text-white">${toFinishL > 0 ? `${toFinishL.toFixed(2)} L` : "--"}</strong>
         </div>
       </div>
       <div class="px-1.5 py-0.5">
         <div class="grid grid-cols-5 text-[8.5px] uppercase tracking-wider text-white/40 pb-0.5 border-b border-white/5">
-          <span>USAGE</span><span class="text-right">/LAP</span><span class="text-right">REM</span><span class="text-right">REFUEL</span><span class="text-right">@END</span>
+          <span>${ot("fuel.usage", "Uso")}</span><span class="text-right">${ot("fuel.per_lap_short", "/vuelta")}</span><span class="text-right">${ot("fuel.rem", "Rest.")}</span><span class="text-right">${ot("fuel.refuel", "Repostar")}</span><span class="text-right">${ot("fuel.at_end", "Al final")}</span>
         </div>
-        ${calcRow("LAST", lastBurn)}
-        ${calcRow("5 LAP", avgBurn)}
-        ${calcRow("MAX", maxBurn)}
+        ${calcRow(ot("fuel.last", "Última"), lastBurn)}
+        ${calcRow(ot("fuel.five_lap", "5 vueltas"), avgBurn)}
+        ${calcRow(ot("fuel.max", "Máx"), maxBurn)}
       </div>
       <div class="flex items-center justify-between px-1.5 py-0.5 border-t border-white/10 text-[10px] tabular-nums" style="background:rgba(15,20,28,0.85);">
-        <span class="text-white/55">MARGEN</span>
-        <strong style="color:${spareColor}">${strat.fuel.fuelBadge}${strat.fuel.draftLossReserveL > 0 ? ` · rebufo +${strat.fuel.draftLossReserveL.toFixed(2)} L` : ""}</strong>
+        <span class="text-white/55">${ot("fuel.margin", "MARGEN")}</span>
+        <strong style="color:${spareColor}">${localizeStrategyBadge(strat.fuel.fuelBadge)}${strat.fuel.draftLossReserveL > 0 ? ` · ${ot("fuel.draft", "rebufo")} +${strat.fuel.draftLossReserveL.toFixed(2)} L` : ""}</strong>
       </div>
       ${stratRow}
     </div>
@@ -1074,23 +1107,23 @@ export function renderTrackConditionsWidget(container: HTMLElement, state: Irsdk
     : "";
 
   const wetMap: Record<number, { label: string; cls: string }> = {
-    0: { label: "Dry", cls: "text-white/70" },
-    1: { label: "Dry", cls: "text-white/70" },
-    2: { label: "Mostly Dry", cls: "text-sky-200" },
-    3: { label: "Damp", cls: "text-sky-300 font-bold" },
-    4: { label: "Wet", cls: "text-sky-400 font-black" },
-    5: { label: "Very Wet", cls: "text-blue-400 font-black" },
+    0: { label: ot("wet.dry", "Seco"), cls: "text-white/70" },
+    1: { label: ot("wet.dry", "Seco"), cls: "text-white/70" },
+    2: { label: ot("wet.mostly_dry", "Casi seco"), cls: "text-sky-200" },
+    3: { label: ot("wet.damp", "Húmedo"), cls: "text-sky-300 font-bold" },
+    4: { label: ot("wet.wet", "Mojado"), cls: "text-sky-400 font-black" },
+    5: { label: ot("wet.very_wet", "Muy mojado"), cls: "text-blue-400 font-black" },
   };
   const wet = wetMap[frame.trackWetness ?? 1] ?? { label: "Dry", cls: "text-white/70" };
 
-  let flagHtml = `<span class="text-emerald-400 font-bold">GREEN</span>`;
-  if (flags & 0x00020000) flagHtml = `<span class="px-1.5 rounded-[2px] bg-rose-600 text-white font-black">DQ</span>`;
-  else if (flags & 0x00200000) flagHtml = `<span class="px-1.5 rounded-[2px] bg-orange-600 text-white font-black">MEATBALL</span>`;
-  else if (flags & 0x00010000) flagHtml = `<span class="px-1.5 rounded-[2px] bg-black border border-rose-500 text-rose-400 font-black">BLACK FLAG</span>`;
-  else if (flags & 0x00080000) flagHtml = `<span class="px-1.5 rounded-[2px] bg-amber-500 text-black font-black">SLOW DOWN</span>`;
-  else if ((flags & 0x00004100) !== 0) flagHtml = `<span class="px-1.5 rounded-[2px] bg-yellow-500 text-black font-black">CAUTION / FCY</span>`;
-  else if (flags & 0x00000008) flagHtml = `<span class="px-1.5 rounded-[2px] bg-yellow-400 text-black font-black">YELLOW</span>`;
-  else if (flags & 0x00000020) flagHtml = `<span class="px-1.5 rounded-[2px] bg-blue-600 text-white font-black">BLUE FLAG</span>`;
+  let flagHtml = `<span class="text-emerald-400 font-bold">${ot("flag.green", "VERDE")}</span>`;
+  if (flags & 0x00020000) flagHtml = `<span class="px-1.5 rounded-[2px] bg-rose-600 text-white font-black">${ot("flag.dq", "DESC.")}</span>`;
+  else if (flags & 0x00200000) flagHtml = `<span class="px-1.5 rounded-[2px] bg-orange-600 text-white font-black">${ot("flag.meat", "CARNE")}</span>`;
+  else if (flags & 0x00010000) flagHtml = `<span class="px-1.5 rounded-[2px] bg-black border border-rose-500 text-rose-400 font-black">${ot("flag.black", "NEGRA")}</span>`;
+  else if (flags & 0x00080000) flagHtml = `<span class="px-1.5 rounded-[2px] bg-amber-500 text-black font-black">${ot("flag.slow", "LENTO")}</span>`;
+  else if ((flags & 0x00004100) !== 0) flagHtml = `<span class="px-1.5 rounded-[2px] bg-yellow-500 text-black font-black">${ot("flag.caution", "PRECAUCIÓN")}</span>`;
+  else if (flags & 0x00000008) flagHtml = `<span class="px-1.5 rounded-[2px] bg-yellow-400 text-black font-black">${ot("flag.yellow", "AMARILLA")}</span>`;
+  else if (flags & 0x00000020) flagHtml = `<span class="px-1.5 rounded-[2px] bg-blue-600 text-white font-black">${ot("flag.blue", "AZUL")}</span>`;
   else if (flags & 0x00000002) flagHtml = `<span class="px-1.5 rounded-[2px] bg-white text-black font-black">ÚLTIMA VUELTA</span>`;
   else if (flags & 0x00000001) flagHtml = `<span class="px-1.5 rounded-[2px] bg-white text-black font-black">CUADROS</span>`;
 
@@ -1388,42 +1421,42 @@ export function renderDigiFlagPanelWidget(container: HTMLElement, state: IrsdkCo
 
   if (flags & 0x00200000) {
     bg = "background:#ea580c;border-color:#fdba74;color:#fff;";
-    label = "MEAT";
-    sub = "BOX";
+    label = ot("flag.meat", "CARNE");
+    sub = ot("flag.box", "BOX");
   } else if (flags & 0x00010000) {
     bg = "background:#090b0f;border-color:#ef4444;color:#f87171;";
-    label = "BLACK";
-    sub = "PEN";
+    label = ot("flag.black", "NEGRA");
+    sub = ot("flag.pen", "SANCIÓN");
   } else if (flags & 0x00080000) {
     bg = "background:#f59e0b;border-color:#fef08a;color:#090b0f;";
-    label = "SLOW";
-    sub = "DOWN";
+    label = ot("flag.slow", "LENTO");
+    sub = ot("flag.down", "REDUCE");
   } else if ((flags & 0x00004100) !== 0) {
     bg = "background:#eab308;border-color:#fef08a;color:#090b0f;";
     label = "FCY";
     sub = "SC";
   } else if (flags & 0x00000008) {
     bg = "background:#facc15;border-color:#fef9c3;color:#090b0f;";
-    label = "YEL";
-    sub = "WARN";
+    label = ot("flag.yellow", "AMARILLA");
+    sub = ot("flag.warn", "AVISO");
   } else if (flags & 0x00000020) {
     bg = "background:#2563eb;border-color:#93c5fd;color:#fff;";
     extraStyle = "background-image:linear-gradient(135deg,transparent 42%,rgba(250,204,21,0.92) 42%,rgba(250,204,21,0.92) 58%,transparent 58%);";
-    label = "BLUE";
-    sub = "PASS";
+    label = ot("flag.blue", "AZUL");
+    sub = ot("flag.pass", "CEDE");
   } else if (flags & 0x00000002) {
     bg = "background:#f8fafc;border-color:#cbd5e1;color:#090b0f;";
-    label = "LAST";
-    sub = "LAP";
+    label = ot("flag.last", "ÚLTIMA");
+    sub = ot("flag.lap", "VUELTA");
   } else if (flags & 0x00000001) {
     bg = "background:#111827;border-color:#fff;color:#fff;";
     extraStyle = "background-image:repeating-conic-gradient(#fff 0% 25%,#111827 0% 50%);background-size:16px 16px;";
-    label = "FIN";
-    sub = "CHECK";
+    label = ot("flag.finish", "META");
+    sub = ot("flag.check", "CUADROS");
   } else if ((flags & 0x00000004) || forcePreview) {
     bg = "background:#10b981;border-color:#6ee7b7;color:#052e16;";
-    label = "GREEN";
-    sub = "TRACK";
+    label = ot("flag.green", "VERDE");
+    sub = ot("flag.track", "PISTA");
   }
 
   if (!label) {
@@ -1544,18 +1577,18 @@ export function renderInCarControlsWidget(
     prevInCar = { bb, tc, abs, map, init: true };
   } else {
     if (bb > 0 && Math.abs(bb - prevInCar.bb) >= 0.05) {
-      inCarToast = { title: "BRAKE BIAS", value: `${bb.toFixed(1)}%`, untilMs: nowMs + 3000 };
+      inCarToast = { title: ot("incar.bb", "REPARTO DE FRENO"), value: `${bb.toFixed(1)}%`, untilMs: nowMs + 3000 };
     } else if (tc !== prevInCar.tc && tc > 0) {
-      inCarToast = { title: "TRACTION CTRL", value: `TC ${tc}`, untilMs: nowMs + 3000 };
+      inCarToast = { title: ot("incar.tc", "CONTROL DE TRACCIÓN"), value: `TC ${tc}`, untilMs: nowMs + 3000 };
     } else if (abs !== prevInCar.abs && abs > 0) {
-      inCarToast = { title: "ABS SETTING", value: `ABS ${abs}`, untilMs: nowMs + 3000 };
+      inCarToast = { title: ot("incar.abs", "AJUSTE ABS"), value: `ABS ${abs}`, untilMs: nowMs + 3000 };
     } else if (map !== prevInCar.map && map > 0) {
-      inCarToast = { title: "ENGINE MAP", value: `MAP ${map}`, untilMs: nowMs + 3000 };
+      inCarToast = { title: ot("incar.map", "MAPA DE MOTOR"), value: `MAP ${map}`, untilMs: nowMs + 3000 };
     }
     prevInCar = { bb, tc, abs, map, init: true };
   }
 
-  const active = inCarToast && nowMs <= inCarToast.untilMs ? inCarToast : forcePreview ? { title: "BRAKE BIAS", value: "54.2%", untilMs: nowMs + 1 } : null;
+  const active = inCarToast && nowMs <= inCarToast.untilMs ? inCarToast : forcePreview ? { title: ot("incar.bb", "REPARTO DE FRENO"), value: "54.2%", untilMs: nowMs + 1 } : null;
   if (!active) {
     container.style.display = "none";
     setHtmlIfChanged(container, "");
@@ -1609,13 +1642,13 @@ export function renderLapTimesWidget(
             `;
           })
           .join("")
-      : `<div class="text-[10.5px] text-white/45 py-2 text-center">Completa una vuelta para ver ritmo</div>`;
+      : `<div class="text-[10.5px] text-white/45 py-2 text-center">${ot("laps.empty", "Completa una vuelta para ver ritmo")}</div>`;
 
   setHtmlIfChanged(container, `
     <div class="w-[240px] rounded-[4px] border border-white/10 bg-[#080a0e]/88 p-2 font-mono text-white select-none tabular-nums">
       <div class="flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-emerald-400 pb-1 mb-1 border-b border-white/10">
-        <span>Historial Vueltas</span>
-        <span class="text-white/60">Últ. 5</span>
+        <span>${ot("laps.history", "Historial de vueltas")}</span>
+        <span class="text-white/60">${ot("laps.last5", "Últ. 5")}</span>
       </div>
       <div class="space-y-0.5">${rows}</div>
       <div class="mt-1.5 pt-1 border-t border-white/10 flex items-center justify-between text-[10px]">

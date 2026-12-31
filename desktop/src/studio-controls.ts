@@ -113,7 +113,7 @@ export function initStudioControls(): void {
   const paintClickThroughBtn = (): void => {
     if (!clickBtn) return;
     clickBtn.setAttribute("aria-pressed", String(opts.clickThrough));
-    clickBtn.textContent = opts.clickThrough ? "Click-Through: ON" : "Click-Through: OFF";
+    clickBtn.textContent = opts.clickThrough ? "Clic a través: sí" : "Clic a través: no";
     clickBtn.className = opts.clickThrough
       ? "px-1.5 py-0.5 rounded-[3px] border border-emerald-500/50 bg-emerald-500/15 text-emerald-300 font-bold cursor-pointer whitespace-nowrap"
       : "px-1.5 py-0.5 rounded-[3px] border border-amber-500/45 bg-amber-500/15 text-amber-300 font-bold cursor-pointer whitespace-nowrap";

@@ -3020,6 +3020,7 @@ async function boot(): Promise<void> {
       const next = localeSelect.value;
       if (next === "es" || next === "ca" || next === "en" || next === "fr" || next === "pt" || next === "it" || next === "de") {
         I18nManager.getInstance().setLocale(next);
+        I18nManager.getInstance().updateDomTranslations();
       }
     });
     I18nManager.getInstance().updateDomTranslations();

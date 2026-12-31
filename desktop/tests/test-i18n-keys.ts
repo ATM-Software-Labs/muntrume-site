@@ -47,4 +47,46 @@ for (const lang of ["es", "ca", "fr", "pt", "it", "de"] as const) {
   }
 }
 
-console.log("   ✅ i18n: ES/CA/EN/FR/PT/IT/DE sin claves ausentes.");
+assert.equal(dicts.es["fuel.laps_left"], "Vueltas restantes");
+assert.equal(dicts.de["fuel.laps_left"], "Runden übrig");
+assert.equal(dicts.fr["widget.standings"], "Classement");
+assert.equal(dicts.es["overlay.gap_int"], "Hueco/Int");
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const overlaySources = [
+  "src/irsdk/overlay-renderer.ts",
+  "src/studio-controls.ts",
+  "index.html",
+];
+const forbidden = [
+  "LAPS LEFT",
+  "Laps left",
+  "PER LAP",
+  "Per lap",
+  "TO FINISH",
+  "To finish",
+  "Click-Through",
+  "GAP/INT",
+  ">USAGE<",
+  ">REFUEL<",
+  ">Presets<",
+  "BRAKE BIAS",
+  ">GREEN<",
+  "BLACK FLAG",
+  "MEATBALL",
+];
+for (const rel of overlaySources) {
+  const src = readFileSync(join(root, rel), "utf8")
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/^\s*\/\/.*$/gm, "")
+    .replace(/<!--[\s\S]*?-->/g, "");
+  for (const literal of forbidden) {
+    assert.equal(src.includes(literal), false, `${rel} deja el literal visible '${literal}'`);
+  }
+}
+
+const fuelSrc = readFileSync(join(root, "src/irsdk/overlay-renderer.ts"), "utf8");
+assert.equal(fuelSrc.includes('ot("fuel.laps_left"'), true, "El widget de combustible debe usar claves i18n");
+assert.equal(/\blaps\b/.test(fuelSrc) && fuelSrc.includes("} laps`"), false, "El combustible no debe dejar 'laps' sin traducir");
+
+console.log("   ✅ i18n: ES/CA/EN/FR/PT/IT/DE sin claves ausentes ni literales de overlay.");
