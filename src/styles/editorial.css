@@ -346,3 +346,67 @@ body {
     grid-template-columns: 1fr !important;
   }
 }
+
+/* Remaining high-traffic pages: same 1px / 4px editorial system */
+.jn-hero,
+.jn-panel,
+.of-card,
+.of-meta-card,
+.pad-hub-card,
+.bop-head,
+.bop-kpi-card,
+.dr-card,
+.lg-card,
+.ct-layout,
+article.rounded-2xl,
+header.rounded-2xl,
+section.rounded-2xl {
+  border-radius: var(--ed-radius) !important;
+  box-shadow: none !important;
+}
+.jn-hero {
+  border: 1px solid var(--r-line) !important;
+  background: var(--r-surface) !important;
+  animation: none !important;
+}
+.jn-hero__glow { display: none !important; }
+.jn-cta,
+.jn-cta-sec,
+.of-btn,
+.pad-quick-pill,
+.cal-chip,
+.cal-pill,
+.dr-filter-btn,
+.lg-tabs a,
+.r-btn {
+  min-height: 40px;
+}
+.jn-cta { border-radius: var(--ed-radius) !important; box-shadow: none !important; }
+.of-page { background: var(--r-bg) !important; color: var(--r-text) !important; }
+.of-hero { background: var(--r-bg) !important; }
+.bop-head {
+  background: var(--r-surface) !important;
+  border: 1px solid var(--r-line) !important;
+}
+.bop-shell { padding-top: clamp(28px, 5vw, 48px) !important; }
+.pad-carousel-overlay {
+  position: static !important;
+  inset: auto !important;
+  padding: 10px 12px !important;
+  background: var(--r-surface) !important;
+  border-top: 1px solid var(--r-line);
+}
+.pad-carousel-nav {
+  width: 40px !important;
+  height: 40px !important;
+}
+.cal-chip, .cal-pill {
+  min-height: 40px;
+  padding: 8px 12px !important;
+}
+.cal .r-h1 { font-size: clamp(32px, 8vw, 56px); }
+@media (max-width: 720px) {
+  .cal-head-meta { display: grid; gap: 8px; }
+  .cal-head-meta .r-link { min-height: 40px; display: inline-flex; align-items: center; }
+}
+.contact-page, .lg { padding-top: clamp(28px, 5vw, 48px) !important; }

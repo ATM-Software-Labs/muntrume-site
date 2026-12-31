@@ -118,6 +118,7 @@ async function checkPage(pathname) {
   console.log(`Horizontal scroll overflow: ${overflow.hasOverflow ? 'YES (BUG!)' : 'NO (GOOD)'} (doc=${overflow.docWidth}px, win=${overflow.winWidth}px)`);
   if (overflow.hasOverflow) {
     console.log('Overflowing sample elements:', overflow.overflowingElements);
+    process.exitCode = 1;
   }
 
   // 2. Test Mobile Menu drawer
@@ -129,10 +130,13 @@ async function checkPage(pathname) {
       await drawerBtn.click({ force: true });
       await page.waitForTimeout(400);
       const isDrawerOpen = await page.evaluate(() => {
-        const drawer = document.getElementById('mobileDrawer');
-        return drawer && drawer.classList.contains('open');
+        const drawer = document.getElementById('navPanel') || document.getElementById('mobileDrawer');
+        if (!drawer) return false;
+        if (drawer.id === 'navPanel') return drawer.hidden === false;
+        return drawer.classList.contains('open');
       });
       console.log(`Drawer opens on click: ${isDrawerOpen ? 'PASS' : 'FAIL'}`);
+      if (!isDrawerOpen) process.exitCode = 1;
 
       // Close drawer
       const closeBtn = await page.$('#navDrawerCloseBtn');

@@ -22,7 +22,7 @@ const title = `Setups ${car.brand} ${car.model} · iRacing`;
 const description = `Descarga setups .sto (${car.carClass}) para ${car.brand} ${car.model} en iRacing: variantes Qualy, Race, Safe y Wet con sincronización automática vía MMT Sync.`;
 ---
 
-<Layout title={title} description={description} canonical={`https://muntru.me/setups/${carSlug}/`}>
+<Layout title={title} description={description} canonical={`https://muntru.me/setups/${carSlug}/`} hideChatbot={true} liteMotion={true}>
   <main class="r-wrap py-10 sm:py-14">
     <nav class="text-xs font-mono text-[var(--r-muted)] mb-4 flex flex-wrap gap-2">
       <a data-i18n="p.1fnin7k" href={ROUTES.home} class="hover:text-[var(--r-accent)]">Inicio</a>
@@ -69,7 +69,7 @@ const description = `Descarga setups .sto (${car.carClass}) para ${car.brand} ${
                 alt={`${car.brand} ${car.model}`}
                 width="640"
                 height="360"
-                loading="eager"
+                loading="lazy"
                 decoding="async"
                 onerror="this.parentElement.parentElement.remove()"
                 class="w-full h-full object-cover object-center"

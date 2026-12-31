@@ -333,7 +333,7 @@ const figs = [
       <picture>
         <source type="image/avif" srcset="/assets/img/hero-bg-640.avif 640w, /assets/img/hero-bg-960.avif 960w, /assets/img/hero-bg-1280.avif 1280w" sizes="100vw" />
         <source type="image/webp" srcset="/assets/img/hero-bg-640.webp 640w, /assets/img/hero-bg-960.webp 960w, /assets/img/hero-bg-1280.webp 1280w, /assets/img/hero-bg.webp 1920w" sizes="100vw" />
-        <img data-i18n-alt="p.su6gt9" src="/assets/img/hero-bg-1280.webp" width="1920" height="1080" alt="Muntrume Motorsport en pista" fetchpriority="high" decoding="async" class="g-hero-bg" />
+        <img data-i18n-alt="p.su6gt9" src="/assets/img/hero-bg-1280.webp" width="1920" height="1080" alt="Muntrume Motorsport en pista" fetchpriority="high" decoding="async" loading="eager" class="g-hero-bg" />
       </picture>
     </div>
     <div class="r-wrap">
@@ -421,7 +421,7 @@ const figs = [
           return (
             <a href={w?.[3] ?? '/garage/'} class="mmt-week-card" {...(s ? {} : { hidden: true })}>
               <div class="mmt-week-card__media">
-                <img data-img src={s?.img || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'} alt={s?.img ? s.name : ''} loading="lazy" decoding="async" {...(s?.img ? {} : { hidden: true })} />
+                <img data-img src={s?.img || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'} alt={s?.img ? s.name : ''} width="640" height="360" loading="lazy" decoding="async" {...(s?.img ? {} : { hidden: true })} />
                 <span data-mark class="mmt-week-card__mark" aria-hidden="true" {...(s?.img ? { hidden: true } : {})}>{s?.mark ?? ''}</span>
                 <span class="mmt-week-card__pill" data-pill>{s ? `${s.badge}` : ''}</span>
               </div>

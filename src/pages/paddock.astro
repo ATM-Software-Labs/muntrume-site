@@ -31,6 +31,8 @@ const cards = [
   title="Paddock · Muntrume Motorsport"
   description="Acceso principal al Paddock de Muntrume Motorsport: Actividad, Paddock Pass y Marca y Garage."
   canonical="https://muntru.me/paddock/"
+  hideChatbot={true}
+  liteMotion={true}
 >
   <section class="pad-hub">
     <div class="pad-hub-inner">
@@ -69,12 +71,12 @@ const cards = [
 
         <div class="pad-carousel" id="padCarousel">
           <a id="padCarouselLink" href={ROUTES.albums} class="pad-carousel-slide">
-            <img data-i18n-alt="p.14zh1yp" id="padCarouselImg" src="/assets/img/coche1.webp" alt="Álbum destacado de Muntrume Motorsport" loading="lazy" />
-            <div class="pad-carousel-overlay">
-              <span id="padCarouselBadge" class="pad-carousel-badge">Galería oficial</span>
-              <h3 id="padCarouselTitle" class="pad-carousel-title">Muntrume Motorsport</h3>
-            </div>
+            <img data-i18n-alt="p.14zh1yp" id="padCarouselImg" src="/assets/img/coche1.webp" alt="Álbum destacado de Muntrume Motorsport" width="1280" height="560" loading="lazy" decoding="async" />
           </a>
+          <div class="pad-carousel-overlay">
+            <span id="padCarouselBadge" class="pad-carousel-badge">Galería oficial</span>
+            <h3 id="padCarouselTitle" class="pad-carousel-title">Muntrume Motorsport</h3>
+          </div>
           <button type="button" id="padCarouselPrev" class="pad-carousel-nav pad-carousel-prev" aria-label="Anterior">‹</button>
           <button type="button" id="padCarouselNext" class="pad-carousel-nav pad-carousel-next" aria-label="Siguiente">›</button>
           <div data-i18n-aria="p.8le8ky" id="padCarouselDots" class="pad-carousel-dots" aria-label="Indicadores de galería"></div>
@@ -315,20 +317,19 @@ const cards = [
   }
   .pad-carousel {
     position: relative;
-    border-radius: 14px;
+    border-radius: 4px;
     overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    background: rgba(255, 255, 255, 0.03);
-    aspect-ratio: 16 / 7;
-    min-height: 240px;
+    border: 1px solid var(--r-line);
+    background: var(--r-surface);
   }
   .pad-carousel-slide {
     display: block;
     width: 100%;
-    height: 100%;
+    aspect-ratio: 16 / 7;
+    min-height: 180px;
     position: relative;
     text-decoration: none;
-    color: #fff;
+    color: var(--r-text);
   }
   .pad-carousel-slide img {
     width: 100%;
@@ -360,10 +361,10 @@ const cards = [
   }
   .pad-carousel-nav {
     position: absolute;
-    top: 50%;
+    top: 38%;
     transform: translateY(-50%);
-    width: 34px;
-    height: 34px;
+    width: 40px;
+    height: 40px;
     border-radius: 999px;
     border: 1px solid rgba(255, 255, 255, 0.2);
     background: rgba(10, 14, 20, 0.65);
@@ -380,7 +381,7 @@ const cards = [
   .pad-carousel-dots {
     position: absolute;
     right: 1rem;
-    bottom: 1.1rem;
+    bottom: 4.4rem;
     display: flex;
     gap: 0.4rem;
   }
