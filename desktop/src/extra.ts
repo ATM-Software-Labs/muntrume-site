@@ -82,7 +82,7 @@ import { markStageMountReady, mountOnlyEnabledWidgets, publishDisabledWidgets, r
 import { readUserSpeedUnit, resolveDisplayUnit, writeUserSpeedUnit } from "./irsdk/pit-speed";
 import { computeTrailBrakingScore } from "./telemetry/comparator";
 import { computeSmartOverlayLayout } from "./overlay-smart-layout";
-import { defaultOverlayPointFromLayout } from "./overlay-default-layout";
+import { computeSeparatedOverlayLayout, defaultOverlayPointFromLayout } from "./overlay-default-layout";
 import { clampAllToViewport } from "./viewport-clamp";
 import { applySessionHideRules, loadSessionHideRules, sanitizeRules, saveSessionHideRules } from "./irsdk/session-hide-rules";
 
@@ -3951,7 +3951,7 @@ type OverlayWorkRect = { x: number; y: number; w: number; h: number };
 type OverlayBox = { x: number; y: number; w: number; h: number };
 
 function overlayCards(host: HTMLElement): HTMLElement[] {
-  return Array.from(host.querySelectorAll<HTMLElement>(".mmt-float-widget, .mmt-trackmap-clean, #floatSteeringWheelCard")).filter(
+  return Array.from(host.querySelectorAll<HTMLElement>(".mmt-float-widget, .mmt-trackmap-clean, #floatSteeringWheelCard, #floatLapTimesPanel")).filter(
     (el) => !el.closest("#floatHudChrome, #floatWidgetToggleBar, #floatLayersControlPanel"),
   );
 }
@@ -4011,7 +4011,7 @@ function defaultOverlayPoint(id: string, area: OverlayWorkRect, index: number): 
   const right = (width: number) => area.x + Math.max(m, area.w - width - m);
   const bottom = (height: number) => area.y + Math.max(m, area.h - height - m);
   const center = (width: number) => area.x + Math.max(m, (area.w - width) / 2);
-  if (id === "standings" || id === "relative" || id === "inputs" || id === "trackmap" || id === "fuel" || id === "cluster" || id === "pedals") {
+  if (id === "standings" || id === "relative" || id === "inputs" || id === "trackmap" || id === "fuel" || id === "laptimes" || id === "cluster" || id === "pedals") {
     const mapped = id === "cluster" || id === "pedals" ? "inputs" : id;
     return defaultOverlayPointFromLayout(mapped, area, index);
   }
@@ -4609,11 +4609,18 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
     } catch {
       streamerMode = false;
     }
-    const smart = computeSmartOverlayLayout(
-      items.map((it) => ({ ...it, id: it.id === "cluster" ? "inputs" : it.id })),
+    const separated = computeSeparatedOverlayLayout(
+      items.map((it) => ({ id: it.id === "cluster" ? "inputs" : it.id, w: it.w, h: it.h })),
       { x: area.x, y: area.y, w: area.w, h: area.h },
-      { streamerMode },
     );
+    const separatedClear = separated.every((box, i) => separated.every((other, j) => i === j || !(box.x < other.x + other.w && box.x + box.w > other.x && box.y < other.y + other.h && box.y + box.h > other.y)));
+    const smart = separatedClear
+      ? separated.map((box) => ({ ...box, scale: 1 }))
+      : computeSmartOverlayLayout(
+          items.map((it) => ({ ...it, id: it.id === "cluster" ? "inputs" : it.id })),
+          { x: area.x, y: area.y, w: area.w, h: area.h },
+          { streamerMode },
+        );
     const points = smart;
     cards.forEach((el, i) => {
       const p = points[i];

@@ -979,8 +979,8 @@ export function renderFuelWidget(container: HTMLElement, state: IrsdkComputedSta
     const endL = burn > 0 && raceLapsRem > 0 ? remL - burn * raceLapsRem : 0;
     const endColor = endL >= 0 ? "#10b981" : "#ef4444";
     return `
-      <div class="grid grid-cols-5 text-[10px] py-0.5 tabular-nums">
-        <span class="text-white/50 font-bold">${label}</span>
+      <div class="grid grid-cols-[minmax(4.8rem,1.35fr)_repeat(4,minmax(0,1fr))] text-[10px] py-0.5 tabular-nums">
+        <span class="text-white/50 font-bold whitespace-nowrap">${label}</span>
         <span class="text-right text-white/90">${burn > 0 ? burn.toFixed(2) : "--"}</span>
         <span class="text-right text-white/80">${rLaps > 0 ? rLaps.toFixed(2) : "--"}</span>
         <span class="text-right text-amber-300 font-bold">${need > 0 ? need.toFixed(2) : "0.00"}</span>

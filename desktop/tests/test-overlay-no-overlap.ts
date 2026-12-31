@@ -1,34 +1,52 @@
 import assert from "node:assert/strict";
-import { computeSmartOverlayLayout } from "../src/overlay-smart-layout.ts";
-import { boxesOverlap } from "../src/overlay-default-layout.ts";
+import {
+  boxesOverlap,
+  computeSeparatedOverlayLayout,
+  separatedLayoutOverlaps,
+} from "../src/overlay-default-layout.ts";
 
-console.log("➡️  Overlay sin solapes: standings multiclass + track map...");
+console.log("➡️  Layout por defecto sin rectángulos cruzados...");
 
-const viewport = { w: 1600, h: 900 };
-const widgets = [
-  { id: "standings", w: 690, h: 403 },
-  { id: "relative", w: 259, h: 245 },
-  { id: "fuel", w: 216, h: 233 },
-  { id: "trackmap", w: 173, h: 130 },
-  { id: "inputs", w: 230, h: 126 },
-  { id: "delta", w: 276, h: 25 },
-];
+const VIEWPORTS = [
+  { w: 1920, h: 1080 },
+  { w: 2560, h: 1440 },
+  { w: 1280, h: 720 },
+] as const;
 
-const placed = computeSmartOverlayLayout(widgets, viewport, { gap: 8, margin: 12 });
-assert.equal(placed.length, widgets.length);
+function widgetsFor(vp: { w: number; h: number }) {
+  const standings = vp.w >= 2400 ? { w: 690, h: 403 } : vp.w >= 1800 ? { w: 516, h: 302 } : { w: 510, h: 299 };
+  const relativeW = Math.min(340, Math.max(230, Math.round(vp.w * 0.18)));
+  return [
+    { id: "conditions", w: Math.min(538, vp.w - 40), h: 70 },
+    { id: "standings", ...standings },
+    { id: "relative", w: relativeW, h: 245 },
+    { id: "fuel", w: 240, h: 218 },
+    { id: "trackmap", w: Math.min(220, Math.round(vp.w * 0.12)), h: Math.min(180, Math.round(vp.h * 0.16)) },
+    { id: "inputs", w: Math.min(307, Math.round(vp.w * 0.16)), h: 126 },
+    { id: "laptimes", w: 240, h: 120 },
+    { id: "delta", w: 276, h: 25 },
+  ];
+}
 
-const overlaps: string[] = [];
-for (let i = 0; i < placed.length; i += 1) {
-  for (let j = i + 1; j < placed.length; j += 1) {
-    if (boxesOverlap(placed[i], placed[j], 4)) overlaps.push(`${placed[i].id}/${placed[j].id}`);
+for (const vp of VIEWPORTS) {
+  const widgets = widgetsFor(vp);
+  const placed = computeSeparatedOverlayLayout(widgets, vp);
+  assert.equal(placed.length, widgets.length, `${vp.w}×${vp.h}: faltan widgets`);
+  assert.deepEqual(placed.map((box) => box.id), widgets.map((widget) => widget.id));
+  const overlaps = separatedLayoutOverlaps(widgets, vp);
+  assert.deepEqual(overlaps, [], `${vp.w}×${vp.h}: ${overlaps.join(", ")}`);
+
+  const relative = placed.find((box) => box.id === "relative");
+  const laps = placed.find((box) => box.id === "laptimes");
+  const standings = placed.find((box) => box.id === "standings");
+  const inputs = placed.find((box) => box.id === "inputs");
+  assert.ok(relative && laps && standings && inputs);
+  assert.equal(boxesOverlap(relative, laps, 0), false);
+  assert.equal(boxesOverlap(standings, inputs, 0), false);
+  for (const box of placed) {
+    assert.ok(box.x >= 0 && box.y >= 0, `${box.id} fuera del viewport`);
+    assert.ok(box.x + box.w <= vp.w + 1 && box.y + box.h <= vp.h + 1, `${box.id} se sale de ${vp.w}×${vp.h}`);
   }
 }
-assert.deepEqual(overlaps, [], `Solapes: ${overlaps.join(", ")}`);
 
-const standings = placed.find((p) => p.id === "standings");
-const trackmap = placed.find((p) => p.id === "trackmap");
-assert.ok(standings && trackmap);
-assert.equal(boxesOverlap(standings, trackmap, 4), false, "El mapa no puede tapar la clasificación");
-assert.ok(trackmap.x > standings.x + standings.w - 4 || trackmap.y > standings.y + standings.h - 4, "El mapa debe quedar fuera del bloque de standings");
-
-console.log("   ✅ Layout inteligente: standings y track map sin solape en 1600×900.");
+console.log("   ✅ 1920×1080, 2560×1440 y 1280×720 sin solapes por defecto.");

@@ -21,7 +21,7 @@ export interface OverlayLayoutBox {
   h: number;
 }
 
-export const PRO_HUD_IDS = ["standings", "relative", "inputs", "trackmap", "fuel"] as const;
+export const PRO_HUD_IDS = ["standings", "relative", "inputs", "trackmap", "fuel", "laptimes"] as const;
 export type ProHudId = (typeof PRO_HUD_IDS)[number];
 
 /** Baseline sizes at 1920×1080, expressed as fractions of the viewport. */
@@ -31,6 +31,7 @@ export const PRO_HUD_SIZE_PCT: Record<ProHudId, { w: number; h: number }> = {
   inputs: { w: 0.16, h: 0.12 },
   trackmap: { w: 0.12, h: 0.16 },
   fuel: { w: 0.15, h: 0.16 },
+  laptimes: { w: 0.13, h: 0.09 },
 };
 
 export const CENTER_VISION = { x: 0.32, y: 0.18, w: 0.36, h: 0.50 };
@@ -86,13 +87,19 @@ export function computeProHudLayout(viewport: OverlayViewport): OverlayLayoutBox
     1 - PRO_HUD_SIZE_PCT.trackmap.w - MARGIN_PCT,
     MARGIN_PCT,
   );
+  const laptimes = boxFromPct(
+    "laptimes",
+    vp,
+    1 - PRO_HUD_SIZE_PCT.laptimes.w - MARGIN_PCT,
+    1 - PRO_HUD_SIZE_PCT.laptimes.h - MARGIN_PCT,
+  );
   const fuel = boxFromPct(
     "fuel",
     vp,
     1 - PRO_HUD_SIZE_PCT.fuel.w - MARGIN_PCT,
-    1 - PRO_HUD_SIZE_PCT.fuel.h - MARGIN_PCT,
+    1 - PRO_HUD_SIZE_PCT.laptimes.h - PRO_HUD_SIZE_PCT.fuel.h - MARGIN_PCT - 0.012,
   );
-  return [standings, relative, inputs, trackmap, fuel];
+  return [standings, relative, inputs, trackmap, fuel, laptimes];
 }
 
 export function defaultOverlayPointFromLayout(
@@ -120,6 +127,98 @@ export function centerVisionBox(viewport: OverlayViewport): OverlayLayoutBox {
     w: vp.w * CENTER_VISION.w,
     h: vp.h * CENTER_VISION.h,
   };
+}
+
+export interface SizedOverlayWidget {
+  id: string;
+  w: number;
+  h: number;
+}
+
+/**
+ * Colocación por defecto con tamaños reales: Relative arriba-izquierda, clasificación
+ * abajo-izquierda, combustible e historial en la columna derecha, pedales en el hueco inferior.
+ */
+export function computeSeparatedOverlayLayout(
+  widgets: SizedOverlayWidget[],
+  viewport: OverlayViewport,
+): OverlayLayoutBox[] {
+  const vp = logicalViewport(viewport);
+  const margin = 12;
+  const gap = 8;
+  const sizes = new Map(widgets.map((widget) => [widget.id === "cluster" || widget.id === "pedals" ? "inputs" : widget.id, widget]));
+  const placed: OverlayLayoutBox[] = [];
+  const put = (id: string, x: number, y: number) => {
+    const size = sizes.get(id);
+    if (!size) return;
+    const maxX = vp.x + Math.max(margin, vp.w - size.w - margin);
+    const maxY = vp.y + Math.max(margin, vp.h - size.h - margin);
+    placed.push({
+      id,
+      x: Math.round(Math.max(vp.x + margin, Math.min(x, maxX))),
+      y: Math.round(Math.max(vp.y + margin, Math.min(y, maxY))),
+      w: size.w,
+      h: size.h,
+    });
+  };
+
+  const conditions = sizes.get("conditions");
+  const relative = sizes.get("relative");
+  const standings = sizes.get("standings");
+  const inputs = sizes.get("inputs");
+  const fuel = sizes.get("fuel");
+  const trackmap = sizes.get("trackmap");
+  const laptimes = sizes.get("laptimes");
+  const delta = sizes.get("delta");
+
+  const leftTop = vp.y + margin + (conditions ? conditions.h + gap : 36);
+  if (conditions) put("conditions", vp.x + margin, vp.y + margin);
+  if (relative) put("relative", vp.x + margin, leftTop);
+  if (standings) put("standings", vp.x + margin, vp.y + vp.h - standings.h - margin);
+  if (laptimes) put("laptimes", vp.x + vp.w - laptimes.w - margin, vp.y + vp.h - laptimes.h - margin);
+  if (fuel) put("fuel", vp.x + vp.w - fuel.w - margin, vp.y + margin);
+  if (trackmap) {
+    const fuelBottom = fuel ? vp.y + margin + fuel.h + gap : vp.y + margin;
+    const lapsTop = laptimes ? vp.y + vp.h - laptimes.h - margin - gap : vp.y + vp.h - margin;
+    let y = fuelBottom;
+    if (y + trackmap.h > lapsTop) y = Math.max(vp.y + margin, lapsTop - trackmap.h);
+    put("trackmap", vp.x + vp.w - trackmap.w - margin, y);
+  }
+  if (inputs) {
+    const standingsRight = standings ? vp.x + margin + standings.w + gap : vp.x + margin;
+    const rightLimit = laptimes ? vp.x + vp.w - laptimes.w - margin - gap : vp.x + vp.w - margin;
+    let x = standingsRight;
+    if (x + inputs.w > rightLimit) x = Math.max(vp.x + margin, rightLimit - inputs.w);
+    put("inputs", x, vp.y + vp.h - inputs.h - margin);
+  }
+  if (delta) {
+    const belowStrip = vp.y + margin + (conditions ? conditions.h + gap : 44);
+    put("delta", vp.x + (vp.w - delta.w) / 2, belowStrip);
+  }
+
+  for (const widget of widgets) {
+    const id = widget.id === "cluster" || widget.id === "pedals" ? "inputs" : widget.id;
+    if (placed.some((box) => box.id === id || box.id === widget.id)) continue;
+    put(widget.id, vp.x + margin, vp.y + margin + placed.length * 8);
+  }
+  const byId = new Map(placed.map((box) => [box.id, box]));
+  return widgets.map((widget, index) => {
+    const id = widget.id === "cluster" || widget.id === "pedals" ? "inputs" : widget.id;
+    const hit = byId.get(id) ?? byId.get(widget.id);
+    if (hit) return { ...hit, id: widget.id };
+    return { id: widget.id, x: vp.x + margin, y: vp.y + margin + index * 8, w: widget.w, h: widget.h };
+  });
+}
+
+export function separatedLayoutOverlaps(widgets: SizedOverlayWidget[], viewport: OverlayViewport): string[] {
+  const placed = computeSeparatedOverlayLayout(widgets, viewport);
+  const overlaps: string[] = [];
+  for (let i = 0; i < placed.length; i += 1) {
+    for (let j = i + 1; j < placed.length; j += 1) {
+      if (boxesOverlap(placed[i], placed[j], 0)) overlaps.push(`${placed[i].id}/${placed[j].id}`);
+    }
+  }
+  return overlaps;
 }
 
 export function layoutIsClear(viewport: OverlayViewport): { ok: boolean; overlaps: string[]; centerHits: string[] } {
