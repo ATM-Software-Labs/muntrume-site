@@ -218,10 +218,10 @@
       const refreshBtn = document.getElementById('refreshNewsBtn');
       if (refreshBtn) refreshBtn.disabled = true;
       try {
-        const [workerRes, ...extraResults] = await Promise.allSettled([
-          fetchLiveNews(),
-          ...EXTRA_RSS_FEEDS.map(fetchExtraRssFeed)
+        const [workerRes] = await Promise.allSettled([
+          fetchLiveNews()
         ]);
+        const extraResults = [];
 
         let liveItems = [];
         let okSources = [];

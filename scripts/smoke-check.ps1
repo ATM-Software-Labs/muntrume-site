@@ -4,7 +4,10 @@
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $ErrorActionPreference = "Continue"
 
-$repoRoot = "C:\Users\Alberto\muntrume-site"
+$repoRoot = Split-Path -Parent $PSScriptRoot
+if (-not $repoRoot) {
+  $repoRoot = (Get-Location).Path
+}
 $failed = 0
 $rows = @()
 
@@ -35,8 +38,17 @@ $urls = @(
   "https://skins.muntru.me/guide/mercedes-amg-gt3-2020/"
 )
 
+$curlBin = "curl.exe"
+$curlOut = "NUL"
+if (-not (Get-Command curl.exe -ErrorAction SilentlyContinue)) {
+  if (Test-Path -LiteralPath "/usr/bin/curl") {
+    $curlBin = "/usr/bin/curl"
+    $curlOut = "/dev/null"
+  }
+}
+
 foreach ($u in $urls) {
-  $code = curl.exe -s -o NUL -w "%{http_code}" -H "Cache-Control: no-cache" $u
+  $code = & $curlBin -s -o $curlOut -w "%{http_code}" -H "Cache-Control: no-cache" $u
   $isOk = ($code -eq "200")
   Add-Check $u $isOk "HTTP $code"
 }
