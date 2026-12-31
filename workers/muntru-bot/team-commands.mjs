@@ -70,6 +70,8 @@ export const REGISTERED_HELP = Object.freeze([
   ["alta", "alta", "pedir el alta en el equipo", "request to join the team"],
   ["opina", "opina", "opinión rápida de compañero", "quick teammate opinion"],
   ["estado-bot", "estado-bot", "estado del bot", "bot status"],
+  ["alerts", "alerts", "silenciar o ver avisos del owner", "mute or inspect owner alerts"],
+  ["digest", "digest", "resumen del owner por DM", "owner DM digest"],
 ]);
 
 const langOf = (lang) => (String(lang || "").toLowerCase().startsWith("en") ? "en" : "es");
