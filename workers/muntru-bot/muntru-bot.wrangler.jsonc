@@ -17,6 +17,8 @@
   "routes": [{ "pattern": "bot.muntru.me", "custom_domain": true }],
   "triggers": { "crons": [] }, // Free plan: cron slots are full; the Gateway DO keeps itself alive with alarms
   "durable_objects": { "bindings": [{ "name": "GATEWAY", "class_name": "GatewayBot" }] },
+  "ai": { "binding": "AI" },
+  "send_email": [{ "name": "SEND_EMAIL" }],
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["Gateway"] },
     // v2: GatewayBot replaces Gateway (a running instance never picks up new code on its own); v3 removes the retired class (only old session ids are dropped).
