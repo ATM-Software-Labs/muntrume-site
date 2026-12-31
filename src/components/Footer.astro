@@ -160,7 +160,7 @@ const columns: FooterColumn[] = [
         </a>
         <a data-i18n-title="p.2pcy7c" class="mmt-footer__status is-online" id="mmtFooterApiStatus" href={ROUTES.api} title="Estado de conexión con api.muntru.me">
           <span class="mmt-footer__dot" aria-hidden="true"></span>
-          <span id="mmtFooterApiText">API Online</span>
+          <span id="mmtFooterApiText" data-i18n="ft.api.online">API Online</span>
         </a>
       </div>
       <p class="mmt-footer__disclaimer" data-i18n="ft.disclaimer">
@@ -201,13 +201,13 @@ const columns: FooterColumn[] = [
     <div class="mmt-footer__bottom">
       <span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;">
         © {year} Muntrume Motorsport · Sant Andreu, Barcelona
-        <span id="mmtNodeBadge" style="display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:700;letter-spacing:.04em;background:rgba(56,189,248,.12);color:#38bdf8;border:1px solid rgba(56,189,248,.25);">GLOBAL HUB</span>
+        <span id="mmtNodeBadge" data-i18n="ft.hub" style="display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:700;letter-spacing:.04em;background:rgba(56,189,248,.12);color:#38bdf8;border:1px solid rgba(56,189,248,.25);">HUB GLOBAL</span>
         <span id="mmtNodeClock" style="font-size:11px;font-variant-numeric:tabular-nums;color:#94a3b8;"></span>
       </span>
       <span class="mmt-footer__quick">
-        <a id="mmtNodeSwitch" href="https://eu.muntru.me/recursos/"><Fragment set:html={IC.globe} /><span>Nodo Europeo</span></a>
-        <a href={EXTERNAL.docs}><Fragment set:html={IC.book} /><span>Docs</span></a>
-        <a href={EXTERNAL.forum}><Fragment set:html={IC.chat} /><span>Foro</span></a>
+        <a id="mmtNodeSwitch" href="https://eu.muntru.me/recursos/"><Fragment set:html={IC.globe} /><span data-i18n="ft.node.eu">Nodo Europeo</span></a>
+        <a href={EXTERNAL.docs}><Fragment set:html={IC.book} /><span data-i18n="ft.docs">Docs</span></a>
+        <a href={EXTERNAL.forum}><Fragment set:html={IC.chat} /><span data-i18n="ft.forum">Foro</span></a>
         <a href="https://garage61.net/app/teams/muntrume-motorsport" target="_blank" rel="noopener noreferrer"><Fragment set:html={IC.pulse} /><span>Garage 61</span></a>
         <a href="https://github.com/ATM-Software-Labs" target="_blank" rel="noopener noreferrer"><Fragment set:html={IC.code} /><span>GitHub</span></a>
       </span>

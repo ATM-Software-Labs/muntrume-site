@@ -15,6 +15,7 @@ import { createAiFeedbackLoop } from "./ai-feedback-loop.mjs";
 import { handleDiscordInteraction, ALL_COMMANDS as ONBOARDING_COMMANDS } from "../../scripts/discord-onboarding-bot.mjs";
 import { handleRacesTranslateInteraction } from "./races-translate.mjs";
 import { handleAutosortInteraction, AUTOSORT_COMMANDS, buildDeduplicatedCommandSets } from "./commands.mjs";
+import { syncRegisteredCommands } from "./command-sync.mjs";
 import { runArchiveOrganizer, auditChannelUtility } from "./archive-organizer.mjs";
 import { stripLeadingEmoji } from "../../discord-bot/inactivity-watcher.mjs";
 import { maybeSendWeeklyBriefing, handleSemanaBriefingInteraction } from "./weekly-briefing.mjs";
@@ -932,29 +933,30 @@ export class GatewayBot extends DurableObject {
     const appId = String(env.DISCORD_APPLICATION_ID || "1581452035994292278");
     const guildId = String(opts.guildId || env.DISCORD_GUILD_ID || "1188239582865661992");
     const { guildPayload, globalPayload } = buildDeduplicatedCommandSets(ONBOARDING_COMMANDS, AUTOSORT_COMMANDS);
-    const [gRes, glRes] = await Promise.all([
-      this.api("PUT", `/applications/${appId}/guilds/${guildId}/commands`, guildPayload),
-      this.api("PUT", `/applications/${appId}/commands`, globalPayload),
-    ]);
-    if (gRes?.status === 401 || glRes?.status === 401) {
-      return {
-        ok: false,
-        skipped: true,
-        reason: "unauthorized_token",
-        d1Reads: 0,
-        guildCount: guildPayload.length,
-        guildStatus: gRes?.status || 0,
-        globalCount: globalPayload.length,
-        globalStatus: glRes?.status || 0,
-      };
-    }
+    const prune = opts.prune === true;
+    const synced = await syncRegisteredCommands({
+      guildUrl: `/applications/${appId}/guilds/${guildId}/commands`,
+      globalUrl: `/applications/${appId}/commands`,
+      guildPayload,
+      globalPayload,
+      prune,
+      request: (method, route, body) => this.api(method, route, body),
+      log: () => {},
+    });
+    const unauthorized = synced.guild?.status === 401;
     return {
-      ok: Boolean(gRes?.ok && glRes?.ok),
+      ok: Boolean(synced.ok),
+      skipped: unauthorized,
+      reason: unauthorized ? "unauthorized_token" : undefined,
       d1Reads: 0,
+      prune,
       guildCount: guildPayload.length,
-      guildStatus: gRes?.status || 0,
+      guildCreated: synced.guild?.created || 0,
+      guildUpdated: synced.guild?.updated || 0,
+      guildDeleted: synced.guild?.deleted || 0,
       globalCount: globalPayload.length,
-      globalStatus: glRes?.status || 0,
+      globalSkipped: Boolean(synced.global?.skippedScope),
+      globalDeleted: synced.global?.deleted || 0,
     };
   }
   async runServerHealth(opts = {}) {
@@ -1715,8 +1717,9 @@ export class GatewayBot extends DurableObject {
             if (selfRoleOut) this.countSelfRole(selfRoleOut);
             const langOut = (own || selfRoleOut) ? null : await handleLanguageOnboardingInteraction(interaction, { api: (m, r, b, why) => this.api(m, r, b, why) });
             if (langOut) this.noteOnboardingInteraction(interaction, langOut).catch(() => {});
-            const cachedLaps = interaction?.data?.name === "bop-laps" ? await this.getBopLapsCache({ refreshIfStale: false }) : null;
-            if (interaction?.data?.name === "bop-laps") this.getBopLapsCache({ refreshIfStale: true }).catch(() => {});
+            const lapsCmd = interaction?.data?.name === "bop-laps" || interaction?.data?.name === "laps";
+            const cachedLaps = lapsCmd ? await this.getBopLapsCache({ refreshIfStale: false }) : null;
+            if (lapsCmd) this.getBopLapsCache({ refreshIfStale: true }).catch(() => {});
             const briefingOut = (own || selfRoleOut || langOut) ? null : (handleSemanaBriefingInteraction(interaction, weeklyBriefingData, env) || handleNovedadesSetupsInteraction(interaction, setupsUpdatesSnapshot, env) || handleRadarInteraction(interaction, raceForumFeed, { ...env, weeklyData: weeklyBriefingData }) || handleCondicionesInteraction(interaction, eventConditionsData, env) || handleBopLapsInteraction(interaction, { weeklyData: weeklyBriefingData, cachedLaps, env }) || handleTeamCommandInteraction(interaction, { weeklyData: weeklyBriefingData, conditions: eventConditionsData, env }));
             const out = own || selfRoleOut || langOut || briefingOut || await handleDiscordInteraction(interaction, env, (method, route, body, reason) => this.api(method, route, body, reason), await this.getAssistant());
             if (interaction?.data?.name === "recordatorio" || interaction?.data?.name === "reminder") this.scheduleTasks().catch(() => {});

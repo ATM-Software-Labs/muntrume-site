@@ -1146,7 +1146,7 @@ export function handleBopLapsAutocomplete(interaction, weeklyData) {
  * Automatically responds ephemerally (`flags: 64`) when invoked in `#general` to keep `#general` clean.
  */
 export function handleBopLapsInteraction(interaction, { weeklyData, cachedLaps = null, env = {} } = {}) {
-  if (!interaction || interaction.type !== 2 || interaction?.data?.name !== "bop-laps") return null;
+  if (!interaction || interaction.type !== 2 || (interaction?.data?.name !== "bop-laps" && interaction?.data?.name !== "laps")) return null;
   const opts = Array.isArray(interaction.data?.options) ? interaction.data.options : [];
   const weekOpt = opts.find((o) => o.name === "semana" || o.name === "week");
   const seriesOpt = opts.find((o) => o.name === "serie" || o.name === "series" || o.name === "categoria" || o.name === "category");

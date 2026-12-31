@@ -47,21 +47,20 @@ function guideText(out) {
   return [out?.response?.data?.content || "", embed.title || "", embed.description || ""].join("\n");
 }
 
-test("welcome guide builder is bilingual ES/EN with lang and Partners buttons, no Catalan", () => {
+test("welcome guide builder is bilingual ES/EN with 3 buttons, no Catalan", () => {
   const { payload } = buildWelcomeGuidePayload();
   const buttons = payload.components[0].components;
-  assert.deepEqual(buttons.map((b) => b.custom_id), ["lang:es", "lang:en", "selfrole:partners"]);
+  assert.deepEqual(buttons.map((b) => b.custom_id), ["lang:es", "lang:en", "onboard:profile"]);
   assert.equal(buttons[0].label, "Español");
   assert.equal(buttons[0].emoji?.name, "🇪🇸");
   assert.equal(buttons[1].label, "English");
   assert.equal(buttons[1].emoji?.name, "🇬🇧");
-  assert.equal(buttons[2].label, "Partners");
-  assert.equal(buttons[2].emoji?.name, "🤝");
+  assert.equal(buttons[2].label, "Ficha");
   const select = payload.components[1].components[0];
   assert.equal(select.custom_id, "onboard:interests");
   assert.deepEqual(select.options.map((o) => o.label), ["iRacing", "Endurance", "Ingenieria", "Partners", "Fans"]);
-  assert.match(payload.embeds[0].description, /Antes de escribir en general/);
-  assert.match(payload.embeds[0].description, /Before writing in general/);
+  assert.match(payload.embeds[0].description, /Tres botones/);
+  assert.match(payload.embeds[0].description, /Three buttons/);
   assert.equal(LANGUAGE_ROLES.es.id, "1586100222948413440");
   assert.equal(LANGUAGE_ROLES.en.id, "1586100226240938227");
   assert.equal(WELCOME_GUIDE_IDS.welcomeChannelId, "1310642995489538168");
@@ -73,6 +72,8 @@ test("welcome guide builder is bilingual ES/EN with lang and Partners buttons, n
   assert.match(blob, /1218986888275296447/);
   assert.match(blob, /1581462692743356499/);
   assert.match(blob, /https:\/\/muntru\.me/);
+  assert.match(blob, /https:\/\/skins\.muntru\.me/);
+  assert.doesNotMatch(blob, /Rookie \/ 1/);
   assert.match(blob, /iRacing/);
   assert.match(blob, /Endurance/);
   assert.match(blob, /Ingenieria/);
@@ -228,4 +229,48 @@ test("onboard:interests assigns allowlisted roles from the welcome select", asyn
   assert.match(out.response.data.content, /Fans/);
   assert.match(out.response.data.content, /iRacing/);
   assert.ok(calls.some((c) => c.method === "PUT" && c.route.endsWith("/roles/" + SELF_ROLES.find((r) => r.key === "fan").id)));
+});
+
+test("optional profile modal never invents Rookie or car number 1", async () => {
+  const { buildProfileModal, readProfileModal, PROFILE_BUTTON_ID, PROFILE_MODAL_ID } = await import("../../workers/muntru-bot/welcome-guide.mjs");
+  const modal = buildProfileModal("es");
+  assert.equal(modal.type, 9);
+  const blob = JSON.stringify(modal);
+  assert.doesNotMatch(blob, /Rookie/);
+  assert.doesNotMatch(blob, /"value":/);
+  const opened = await handleLanguageOnboardingInteraction(btn(PROFILE_BUTTON_ID), { api: async () => ({ ok: true }) });
+  assert.equal(opened.response.type, 9);
+  const empty = readProfileModal({ data: { custom_id: PROFILE_MODAL_ID, components: [] } });
+  assert.deepEqual(empty, { iracing_name: "", license: "", dorsal: "", car: "" });
+  const submitted = await handleLanguageOnboardingInteraction({
+    type: 5,
+    member: { user: { id: USER }, roles: [] },
+    data: { custom_id: PROFILE_MODAL_ID, components: [] },
+  }, { api: async () => ({ ok: true }) });
+  assert.match(submitted.response.data.content, /vacía|empty/i);
+  assert.doesNotMatch(submitted.response.data.content, /Rookie \/ 1/);
+});
+
+test("/onboarding test reports status without assigning roles", async () => {
+  const { handleOnboardingTestInteraction } = await import("../../workers/muntru-bot/welcome-guide.mjs");
+  const { api, writes } = makeApi();
+  const out = handleOnboardingTestInteraction({
+    type: 2,
+    member: { user: { id: USER }, roles: [] },
+    data: { name: "onboarding", options: [{ type: 1, name: "test" }] },
+  });
+  assert.equal(out.response.data.flags, 64);
+  assert.match(out.response.data.content, /onboarding/i);
+  assert.match(out.response.data.content, /\/laps/);
+  assert.match(out.response.data.content, /\/tracks/);
+  assert.match(out.response.data.content, /\/cars/);
+  assert.match(out.response.data.content, /https:\/\/muntru\.me/);
+  assert.match(out.response.data.content, /https:\/\/skins\.muntru\.me/);
+  const viaHandler = await handleLanguageOnboardingInteraction({
+    type: 2,
+    member: { user: { id: USER }, roles: [] },
+    data: { name: "onboarding", options: [{ type: 1, name: "test" }] },
+  }, { api });
+  assert.equal(viaHandler.response.data.flags, 64);
+  assert.equal(writes().length, 0);
 });

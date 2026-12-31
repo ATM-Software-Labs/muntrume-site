@@ -8,10 +8,7 @@ for (const lang of langs) {
     const direct = value && typeof value[lang] === "string" ? value[lang] : "";
     const fallback = value && typeof value.en === "string" ? value.en : "";
     if (!direct) {
-      if (lang === "en") throw new Error(`Missing ${lang} for ${key}`);
-      if (!fallback) continue;
-      out[key] = fallback;
-      continue;
+      throw new Error(`Missing ${lang} for ${key}`);
     }
     out[key] = direct;
   }
