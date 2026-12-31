@@ -344,14 +344,16 @@ const figs = [
         <div class="ed-cta">
           <a href={ROUTES.garage} class="r-btn r-btn--primary" data-i18n="home.cta.vault">Entrar al Garage</a>
           <a href={ROUTES.setups} class="r-btn r-btn--ghost" data-i18n="home.cta.setups">Catálogo de setups</a>
-          <a href={ROUTES.cars} class="r-btn r-btn--ghost" data-i18n="home.cta.cars">Coches</a>
+          <a href={ROUTES.telemetry} class="r-btn r-btn--ghost" data-i18n="home.cta.telemetry">Telemetría</a>
         </div>
         <div class="ed-links">
           <a href={ROUTES.pilotos} data-i18n="home.cta.drivers">Conocer a los pilotos</a>
           <a href={ROUTES.calendar} data-i18n="home.cta.calendar">Calendario</a>
+          <a href={ROUTES.endurance} data-i18n="home.cta.endurance">Endurance</a>
           <a href={ROUTES.bop} data-i18n="home.cta.bop">BoP</a>
           <a href="https://skins.muntru.me/" data-i18n="home.cta.skins">Skins Studio</a>
-          <a href={ROUTES.overlay} data-i18n="home.cta.overlay">Overlay HUD</a>
+          <a href="/overlay/brands/" data-i18n="home.cta.overlay">Overlay HUD</a>
+          <a href={ROUTES.join} data-i18n="home.cta.join">Comunidad abierta</a>
         </div>
       </div>
     </div>
@@ -378,7 +380,7 @@ const figs = [
           <h2 id="indexTitle" class="r-h2" data-i18n="home.index.title">Entrar sin registro</h2>
         </div>
       </div>
-      <div class="ed-index">
+      <div class="ed-index ed-index--wide">
         <a href={ROUTES.garage}>
           <strong data-i18n="home.index.garage">Garage .sto</strong>
           <span data-i18n="home.index.garage.d">Setups por coche, circuito y temporada.</span>
@@ -387,13 +389,37 @@ const figs = [
           <strong data-i18n="home.index.setups">Setups 2027 S1</strong>
           <span data-i18n="home.index.setups.d">Filtros por categoría, coche, circuito y semana.</span>
         </a>
-        <a href={ROUTES.cars}>
-          <strong data-i18n="home.index.cars">Coches road</strong>
-          <span data-i18n="home.index.cars.d">Fichas con vista previa limpia y metadatos compactos.</span>
+        <a href={ROUTES.telemetry}>
+          <strong data-i18n="home.index.tel">Telemetría</strong>
+          <span data-i18n="home.index.tel.d">Combustible, stints y puente MMT Sync, sin cuenta.</span>
+        </a>
+        <a href="https://skins.muntru.me/">
+          <strong data-i18n="home.index.skins">Skins Studio</strong>
+          <span data-i18n="home.index.skins.d">Pinturas y plantillas en skins.muntru.me, modo invitado.</span>
         </a>
         <a href="/overlay/brands/">
           <strong data-i18n="home.index.brands">Logos HUD</strong>
           <span data-i18n="home.index.brands.d">Variantes Original, Blanco y Negro sobre Oscuro, Claro o Stream.</span>
+        </a>
+        <a href={ROUTES.overlay}>
+          <strong data-i18n="home.index.overlay">Overlay</strong>
+          <span data-i18n="home.index.overlay.d">Simulador del HUD y visor web de MMT Sync.</span>
+        </a>
+        <a href={ROUTES.calendar}>
+          <strong data-i18n="home.index.cal">Calendario</strong>
+          <span data-i18n="home.index.cal.d">Series 2027 S1, semana activa y BoP.</span>
+        </a>
+        <a href={ROUTES.endurance}>
+          <strong data-i18n="home.index.end">Endurance</strong>
+          <span data-i18n="home.index.end.d">Hoja de stints, combustible y relevos de resistencia.</span>
+        </a>
+        <a href={ROUTES.join}>
+          <strong data-i18n="home.index.join">Comunidad</strong>
+          <span data-i18n="home.index.join.d">Discord abierto: entra en muntru.me/join y completa el onboarding.</span>
+        </a>
+        <a href={ROUTES.cars}>
+          <strong data-i18n="home.index.cars">Coches road</strong>
+          <span data-i18n="home.index.cars.d">Fichas con vista previa limpia y metadatos compactos.</span>
         </a>
       </div>
     </div>
@@ -403,13 +429,13 @@ const figs = [
     <div class="r-wrap">
       <div class="r-head">
         <div>
-          <p class="r-kicker"><span class="r-kicker__text">2027 Season 1 · <span id="weekNum">Semana {buildWeek}</span></span></p>
-          <h2 id="weekTitle" class="r-h2">Esta semana en iRacing · <span id="weekNumBadge">Semana {buildWeek}</span></h2>
+          <p class="r-kicker"><span class="r-kicker__text">2027 Season 1 · <span id="weekNum" data-i18n="home.week.label">Semana {buildWeek}</span></span></p>
+          <h2 id="weekTitle" class="r-h2"><span data-i18n="home.week.title">Esta semana en iRacing</span> · <span id="weekNumBadge">Semana {buildWeek}</span></h2>
         </div>
         <a data-i18n="p.108s9o1" href={ROUTES.garage} class="r-link">Ver todos los setups →</a>
       </div>
       <div id="racePref" class="mmt-pref" role="group" aria-labelledby="racePrefLabel">
-        <span class="mmt-pref__label" id="racePrefLabel">¿Qué corres?</span>
+        <span class="mmt-pref__label" id="racePrefLabel" data-i18n="home.week.pref">¿Qué corres?</span>
         <button data-i18n="p.9rhc2r" type="button" class="mmt-pref__btn" data-pref="variado" aria-pressed="true">Variado</button>
         <button type="button" class="mmt-pref__btn" data-pref="sport" aria-pressed="false">Sports Car</button>
         <button data-i18n="p.1bodhwk" type="button" class="mmt-pref__btn" data-pref="formula" aria-pressed="false">Fórmulas</button>
@@ -431,7 +457,7 @@ const figs = [
                 <span class="mmt-week-card__config" data-config>{w?.[2] ?? ''}</span>
                 <div class="mmt-week-card__foot">
                   <span class="mmt-week-card__time" data-time>{w?.[4] ?? ''}</span>
-                  <span class="mmt-week-card__go">Setups →</span>
+                  <span class="mmt-week-card__go" data-i18n="home.week.go">Setups →</span>
                 </div>
               </div>
             </a>
@@ -439,10 +465,46 @@ const figs = [
         })}
       </div>
       <div class="mmt-week-foot">
-        <p class="r-meta">Orden estimado de participación de esta semana. Semana con cambio el martes 00:00 UTC.</p>
+        <p class="r-meta" data-i18n="home.week.meta">Orden estimado de participación de esta semana. Semana con cambio el martes 00:00 UTC.</p>
         <div class="mmt-week-links">
-          <a href={ROUTES.calendar} class="r-link">Calendario completo ({schedule.series.length} series) →</a>
+          <a href={ROUTES.calendar} class="r-link" data-i18n="home.week.calendar">Calendario completo →</a>
+          <a href={ROUTES.endurance} class="r-link" data-i18n="home.cta.endurance">Endurance</a>
+          <a href={ROUTES.bop} class="r-link" data-i18n="home.cta.bop">BoP</a>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="r-section r-section--alt" aria-labelledby="guideTitle">
+    <div class="r-wrap">
+      <div class="r-head">
+        <div>
+          <p class="r-kicker" data-i18n="home.guide.kicker">Discord</p>
+          <h2 id="guideTitle" class="r-h2" data-i18n="home.guide.title">Guía corta del servidor</h2>
+        </div>
+        <a href={ROUTES.join} class="r-link" data-i18n="home.guide.join">Entrar por muntru.me/join →</a>
+      </div>
+      <div class="ed-guide">
+        <article>
+          <strong data-i18n="home.guide.flow.t">Onboarding en 3 botones</strong>
+          <p data-i18n="home.guide.flow.d">Elige Español o English, marca al menos un rol y, si quieres, abre la ficha opcional. Los campos vacíos se quedan vacíos: el bot no inventa licencia ni dorsal.</p>
+        </article>
+        <article>
+          <strong data-i18n="home.guide.ch.t">Canales</strong>
+          <p data-i18n="home.guide.ch.d">welcome para el alta, rules para las normas, roles para iRacing, Endurance, Ingenieria, Partners y Fans, y general cuando idioma y un rol ya están activos.</p>
+        </article>
+        <article>
+          <strong data-i18n="home.guide.rules.t">Normas</strong>
+          <p data-i18n="home.guide.rules.d">Respeto en pista y en el chat, nada de datos personales en público, y setups compartidos sin pisar los archivos .sto de otra persona.</p>
+        </article>
+        <article>
+          <strong data-i18n="home.guide.setups.t">Setups y BoP</strong>
+          <p data-i18n="home.guide.setups.d">Catálogo en muntru.me/setups, Garage .sto, BoP de la semana y pinturas en skins.muntru.me.</p>
+        </article>
+        <article>
+          <strong data-i18n="home.guide.cmd.t">Comandos</strong>
+          <p data-i18n="home.guide.cmd.d">/laps, /tracks, /cars y /onboarding test. La guía también sale con /guia en Discord.</p>
+        </article>
       </div>
     </div>
   </section>
@@ -498,10 +560,11 @@ const figs = [
 
       function paint(pref, animate) {
         const week = activeWeek(Date.now(), boot.anchor, boot.maxWeek);
+        const weekWord = (window.muntruI18n && window.muntruI18n.t && window.muntruI18n.t('home.week.word')) || 'Semana';
         const label = document.getElementById('weekNum');
-        if (label) label.textContent = 'Semana ' + week;
+        if (label) label.textContent = weekWord + ' ' + week;
         const badge = document.getElementById('weekNumBadge');
-        if (badge) badge.textContent = 'Semana ' + week;
+        if (badge) badge.textContent = weekWord + ' ' + week;
         if (bar) {
           bar.querySelectorAll('[data-pref]').forEach((btn) => {
             btn.setAttribute('aria-pressed', btn.getAttribute('data-pref') === pref ? 'true' : 'false');
