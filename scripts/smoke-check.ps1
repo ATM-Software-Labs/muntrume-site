@@ -10,6 +10,17 @@ if (-not $repoRoot) {
 }
 $failed = 0
 $rows = @()
+$nullDevice = "NUL"
+if ($env:OS -ne "Windows_NT") {
+  $nullDevice = "/dev/null"
+}
+$curlBin = "curl.exe"
+if (-not (Get-Command "curl.exe" -ErrorAction SilentlyContinue)) {
+  $curlBin = "curl"
+  if (Test-Path -LiteralPath "/usr/bin/curl") {
+    $curlBin = "/usr/bin/curl"
+  }
+}
 
 function Add-Check([string]$name, [bool]$ok, [string]$detail) {
   $status = "PASS"
@@ -38,17 +49,8 @@ $urls = @(
   "https://skins.muntru.me/guide/mercedes-amg-gt3-2020/"
 )
 
-$curlBin = "curl.exe"
-$curlOut = "NUL"
-if (-not (Get-Command curl.exe -ErrorAction SilentlyContinue)) {
-  if (Test-Path -LiteralPath "/usr/bin/curl") {
-    $curlBin = "/usr/bin/curl"
-    $curlOut = "/dev/null"
-  }
-}
-
 foreach ($u in $urls) {
-  $code = & $curlBin -s -o $curlOut -w "%{http_code}" -H "Cache-Control: no-cache" $u
+  $code = & $curlBin -s -o $nullDevice -w "%{http_code}" -H "Cache-Control: no-cache" $u
   $isOk = ($code -eq "200")
   Add-Check $u $isOk "HTTP $code"
 }

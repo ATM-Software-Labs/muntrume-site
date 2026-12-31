@@ -186,6 +186,20 @@ En **Windows / PowerShell 5.1** (sin `&&`):
 npm ci; npm run check; npm run test:smoke
 ```
 
+## Chequeo QA continuo (PowerShell 5.1 y 7+)
+
+`scripts/qa-check.ps1` es de **solo lectura**: no modifica, no borra y no sobrescribe archivos (tampoco `.sto`). Comprueba que `studio-app.ts`, `live.rs` y `mmt-redesign.ts` no tengan diffs, que `muntru-bot.wrangler.jsonc` no pase de 64 bindings, la integridad de los packs de setups (`.zip` si existen; si no, `public/setups/`) y ejecuta `scripts/smoke-check.ps1`. La salida es solo `PASS` o `FAIL` y 3 pasos. El resumen de ala/combustible sale de `scripts/setup-fuel-aero-validate.mjs` (solo lectura, sin escribir informes). Si ese módulo no está, el resumen queda en `sin datos`.
+
+Desde la raíz del repo, en Windows:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\qa-check.ps1
+pwsh -NoProfile -File .\scripts\qa-check.ps1
+npm run qa:check
+```
+
+Compatible con Windows PowerShell 5.1 y PowerShell 7+, con UTF-8 explícito y sin `??`, `&&`, `||` ni ternarios. El workflow `.github/workflows/qa-powershell.yml` repite el mismo chequeo en `windows-latest` (solo lectura, sin secretos).
+
 ## Despliegue
 
 Cada push a `main` lanza [Deploy Static Site to GitHub Pages](.github/workflows/deploy.yml): `npm ci`, `npm run check`, `npm run build` y publicación de `_site/` en GitHub Pages. También se puede lanzar a mano (`workflow_dispatch`) y hay una republicación programada. El dominio `muntru.me` sale de `public/CNAME`.
