@@ -17,6 +17,7 @@
   "routes": [{ "pattern": "bot.muntru.me", "custom_domain": true }],
   "triggers": { "crons": [] }, // Free plan: cron slots are full; the Gateway DO keeps itself alive with alarms
   "durable_objects": { "bindings": [{ "name": "GATEWAY", "class_name": "GatewayBot" }] },
+  "ai": { "binding": "AI" },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["Gateway"] },
     // v2: GatewayBot replaces Gateway (a running instance never picks up new code on its own); v3 removes the retired class (only old session ids are dropped).
@@ -39,7 +40,10 @@
     "BOT_ACTIVE_WINDOW": { "startHour": 8, "endHour": 1, "timeZone": "Europe/Madrid" },
     "AUTO_SORT": "1",
     "DRY_RUN": "0",
-    "AUTOSORT_REV": "9", // bump to push AUTO_SORT / DRY_RUN / AUTOSORT / IDLE / ENGAGE / DIGEST / AI_LOOP / POLICY to the running Gateway
+    "AUTOSORT_REV": "10", // bump to push AUTO_SORT / DRY_RUN / AUTOSORT / IDLE / ENGAGE / DIGEST / AI_LOOP / POLICY to the running Gateway
+    // Voice notes / audio attachments: off until Workers AI is confirmed. Optional WHISPER_API_KEY secret is read if present.
+    "AUDIO_ENABLED": "0",
+    "AUDIO_TTS_ENABLED": "0",
     // Strict #general silence policy & explicit channel routing (0 D1 reads)
     "GENERAL_CHANNEL_ID": "1188239583478022167",
     "GENERAL_SILENCE_POLICY": "strict",
