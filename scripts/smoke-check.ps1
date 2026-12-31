@@ -4,9 +4,17 @@
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $ErrorActionPreference = "Continue"
 
-$repoRoot = "C:\Users\Alberto\muntrume-site"
+$repoRoot = Split-Path -Parent $PSScriptRoot
 $failed = 0
 $rows = @()
+$nullDevice = "NUL"
+if ($env:OS -ne "Windows_NT") {
+  $nullDevice = "/dev/null"
+}
+$curlBin = "curl.exe"
+if (-not (Get-Command "curl.exe" -ErrorAction SilentlyContinue)) {
+  $curlBin = "curl"
+}
 
 function Add-Check([string]$name, [bool]$ok, [string]$detail) {
   $status = "PASS"
@@ -36,7 +44,7 @@ $urls = @(
 )
 
 foreach ($u in $urls) {
-  $code = curl.exe -s -o NUL -w "%{http_code}" -H "Cache-Control: no-cache" $u
+  $code = & $curlBin -s -o $nullDevice -w "%{http_code}" -H "Cache-Control: no-cache" $u
   $isOk = ($code -eq "200")
   Add-Check $u $isOk "HTTP $code"
 }
