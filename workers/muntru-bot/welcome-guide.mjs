@@ -46,8 +46,12 @@ export const WELCOME_GUIDE_IDS = Object.freeze({
 
 export const WELCOME_GUIDE_STORAGE_KEY = "welcome_guide_message";
 export const LANGUAGE_BUTTON_IDS = Object.freeze(["lang:es", "lang:en"]);
+export const PROFILE_BUTTON_ID = "onboard:profile";
+export const PROFILE_MODAL_ID = "onboard:profile-modal";
+export const SKINS_ORIGIN = "https://skins.muntru.me";
 
 const SITE = "<" + WELCOME_GUIDE_IDS.siteOrigin + ">";
+const SKINS = "<" + SKINS_ORIGIN + ">";
 const RULES = "<#" + WELCOME_GUIDE_IDS.rulesChannelId + ">";
 const ROLES = "<#" + WELCOME_GUIDE_IDS.rolesChannelId + ">";
 const HELP = "<#" + WELCOME_GUIDE_IDS.helpChannelId + ">";
@@ -74,14 +78,89 @@ function fnv1a(str) {
 
 function mention(id) { return "<#" + id + ">"; }
 
-/** Public bilingual welcome-guide embed + ES / EN / Partners action row. */
+/** Short bilingual server guide used by /guia, /onboarding test and the welcome embed. */
+export function buildServerGuideText(lang = "es") {
+  const en = lang === "en";
+  if (en) {
+    return [
+      "**Muntrume Motorsport · Server guide**",
+      "1. Pick **Español** or **English**, then at least one role: " + ROLE_LIST + ".",
+      "2. Optional profile card: leave every field empty unless you fill it. The bot never invents a licence or car number.",
+      "3. Channels: welcome, " + RULES + ", " + ROLES + ", " + HELP + ", " + GENERAL + " after language + one role.",
+      "4. Rules: respect on track and in chat, no personal data in public, do not overwrite someone else's .sto files.",
+      "5. Setups and BoP: " + SITE + "/setups/ · " + SITE + "/garage/ · " + SITE + "/bop/",
+      "6. Commands: `/laps`, `/tracks`, `/cars`, `/onboarding test`, `/guia`.",
+      "Site: " + SITE + " · Skins: " + SKINS,
+    ].join("\n");
+  }
+  return [
+    "**Muntrume Motorsport · Guía del servidor**",
+    "1. Elige **Español** o **English** y al menos un rol: " + ROLE_LIST + ".",
+    "2. Ficha opcional: deja cada campo vacío si no lo rellenas. El bot no inventa licencia ni dorsal.",
+    "3. Canales: welcome, " + RULES + ", " + ROLES + ", " + HELP + ", " + GENERAL + " cuando idioma + un rol están activos.",
+    "4. Normas: respeto en pista y en el chat, nada de datos personales en público, no pises los .sto de otra persona.",
+    "5. Setups y BoP: " + SITE + "/setups/ · " + SITE + "/garage/ · " + SITE + "/bop/",
+    "6. Comandos: `/laps`, `/tracks`, `/cars`, `/onboarding test`, `/guia`.",
+    "Web: " + SITE + " · Skins: " + SKINS,
+  ].join("\n");
+}
+
+export function buildServerGuidePayload(lang = "es") {
+  return {
+    embeds: [{ title: lang === "en" ? "Server guide" : "Guía del servidor", description: buildServerGuideText(lang), color: 0xe1251b }],
+    allowed_mentions: { parse: [] },
+  };
+}
+
+/** Empty optional profile modal. Never pre-fills licence or car number. */
+export function buildProfileModal(lang = "es") {
+  const en = lang === "en";
+  const field = (id, label, max) => ({
+    type: 1,
+    components: [{
+      type: 4,
+      custom_id: id,
+      label,
+      style: 1,
+      required: false,
+      max_length: max,
+    }],
+  });
+  return {
+    type: 9,
+    data: {
+      custom_id: PROFILE_MODAL_ID,
+      title: en ? "Optional profile" : "Ficha opcional",
+      components: [
+        field("iracing_name", en ? "iRacing name" : "Nombre iRacing", 48),
+        field("license", en ? "Licence" : "Licencia", 24),
+        field("dorsal", en ? "Car number" : "Dorsal", 4),
+        field("car", en ? "Usual car" : "Coche habitual", 48),
+      ],
+    },
+  };
+}
+
+export function readProfileModal(interaction) {
+  const rows = interaction?.data?.components || [];
+  const out = { iracing_name: "", license: "", dorsal: "", car: "" };
+  for (const row of rows) {
+    for (const comp of row.components || []) {
+      const id = String(comp.custom_id || "");
+      if (Object.prototype.hasOwnProperty.call(out, id)) out[id] = String(comp.value || "").trim();
+    }
+  }
+  return out;
+}
+
+/** Public bilingual welcome-guide embed + 3 buttons and optional profile. */
 export function buildWelcomeGuidePayload() {
   const embed = {
     title: "Bienvenida · Welcome | Muntrume Motorsport",
     color: 0xe1251b,
     description: [
-      "Antes de escribir en general: elige idioma y al menos un rol de interés.",
-      "Before writing in general: pick a language and at least one interest role.",
+      "Tres botones: Español, English o Ficha opcional. Luego elige al menos un rol.",
+      "Three buttons: Español, English or optional profile. Then pick at least one role.",
       "",
       "**Español** → " + ES_CH,
       "**English** → " + EN_CH,
@@ -93,6 +172,8 @@ export function buildWelcomeGuidePayload() {
       "• Lobby compartido · Shared lobby: " + GENERAL + " (`💬┃general`) — se abre al terminar este paso · opens after this step",
       "",
       "Web: " + SITE,
+      "Skins: " + SKINS,
+      "Guía · Guide: `/guia` · `/onboarding test`",
     ].join("\n"),
     footer: { text: "Muntrume Motorsport · ES / EN" },
   };
@@ -102,7 +183,7 @@ export function buildWelcomeGuidePayload() {
       components: [
         { type: 2, style: 1, custom_id: LANGUAGE_ROLES.es.customId, label: LANGUAGE_ROLES.es.label, emoji: { name: LANGUAGE_ROLES.es.emoji } },
         { type: 2, style: 2, custom_id: LANGUAGE_ROLES.en.customId, label: LANGUAGE_ROLES.en.label, emoji: { name: LANGUAGE_ROLES.en.emoji } },
-        { type: 2, style: 3, custom_id: "selfrole:partners", label: "Partners", emoji: { name: "🤝" } },
+        { type: 2, style: 2, custom_id: PROFILE_BUTTON_ID, label: "Ficha" },
       ],
     },
     {
@@ -144,6 +225,8 @@ export function buildLanguageWelcomeGuide(lang) {
         "• Shared lobby: " + GENERAL + " (`💬┃general`)",
         "",
         "Team site: " + SITE,
+        "Skins: " + SKINS,
+        "Guide: `/guia` · `/onboarding test`",
       ].join("\n"),
     };
   }
@@ -160,6 +243,8 @@ export function buildLanguageWelcomeGuide(lang) {
       "• Lobby compartido: " + GENERAL + " (`💬┃general`)",
       "",
       "Web del equipo: " + SITE,
+      "Skins: " + SKINS,
+      "Guía: `/guia` · `/onboarding test`",
     ].join("\n"),
   };
 }
@@ -309,11 +394,58 @@ export async function handleInterestOnboardingInteraction(interaction, { api, en
   return eph({ content: done });
 }
 
+export function handleOnboardingTestInteraction(interaction) {
+  if (interaction?.type !== 2 || interaction?.data?.name !== "onboarding") return null;
+  const sub = interaction?.data?.options?.[0]?.name || "";
+  if (sub && sub !== "test") return null;
+  const lang = memberRoleIds(interaction.member).includes(LANGUAGE_ROLES.en.id) ? "en" : "es";
+  const done = hasCompletedOnboarding(interaction.member || { roles: [], user: interaction.user });
+  const status = lang === "en"
+    ? (done ? "Onboarding is complete for this member." : "Onboarding is still open: pick a language and at least one role.")
+    : (done ? "El onboarding de este miembro está completo." : "El onboarding sigue abierto: elige idioma y al menos un rol.");
+  return {
+    response: {
+      type: 4,
+      data: {
+        flags: 64,
+        content: status + "\n\n" + buildServerGuideText(lang),
+        allowed_mentions: { parse: [] },
+      },
+    },
+  };
+}
+
+export function handleGuideCommandInteraction(interaction) {
+  if (interaction?.type !== 2) return null;
+  const name = String(interaction?.data?.name || "");
+  if (name !== "guia" && name !== "guide") return null;
+  const lang = memberRoleIds(interaction.member).includes(LANGUAGE_ROLES.en.id) ? "en" : "es";
+  return { response: { type: 4, data: { flags: 64, ...buildServerGuidePayload(lang) } } };
+}
+
 export async function handleLanguageOnboardingInteraction(interaction, { api, env = {} } = {}) {
+  const testOut = handleOnboardingTestInteraction(interaction);
+  if (testOut) return testOut;
+  const guideOut = handleGuideCommandInteraction(interaction);
+  if (guideOut) return guideOut;
+  if (interaction?.type === 5 && String(interaction?.data?.custom_id || "") === PROFILE_MODAL_ID) {
+    const lang = memberRoleIds(interaction.member).includes(LANGUAGE_ROLES.en.id) ? "en" : "es";
+    const profile = readProfileModal(interaction);
+    const filled = Object.entries(profile).filter(([, v]) => v);
+    if (!filled.length) {
+      return eph({ content: lang === "en" ? "Profile left empty. Nothing was invented." : "Ficha vacía. No se ha inventado ningún dato." });
+    }
+    const lines = filled.map(([k, v]) => k + ": " + v);
+    return eph({ content: (lang === "en" ? "Profile saved as typed:\n" : "Ficha guardada tal cual:\n") + lines.join("\n") });
+  }
   const interest = await handleInterestOnboardingInteraction(interaction, { api, env });
   if (interest) return interest;
   if (interaction?.type !== 3) return null;
   const cid = String(interaction?.data?.custom_id || "");
+  if (cid === PROFILE_BUTTON_ID) {
+    const lang = memberRoleIds(interaction.member).includes(LANGUAGE_ROLES.en.id) ? "en" : "es";
+    return { response: buildProfileModal(lang) };
+  }
   if (cid !== "lang:es" && cid !== "lang:en") return null;
   const lang = cid === "lang:en" ? "en" : "es";
   const role = LANGUAGE_ROLES[lang];

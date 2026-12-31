@@ -23,6 +23,7 @@ import { RADIO_CATEGORIES, RADIO_VISIBILITY, buildRadioTipPayload, handleRadioTi
 import { askMuntrumeAi, createIracingFeed } from "../discord-bot/iracing-feed.mjs";
 import { buildWeeklySetupsReply } from "../discord-bot/weekly-setups.mjs";
 import { buildConversationalReply, detectChatLang } from "../workers/muntru-bot/teammate.mjs";
+import { buildServerGuidePayload, handleOnboardingTestInteraction } from "../workers/muntru-bot/welcome-guide.mjs";
 export * from "./assistant/core.mjs";
 export { loadSiteLinks, createFileStore, loadKnowledge, createSiteData, fileDisk } from "./assistant/node-io.mjs";
 
@@ -190,6 +191,17 @@ export const ASSISTANT_COMMANDS = [
     }),
   ] },
   { type: 1, ...L("setups", "setups"), ...D("Acceso rápido a la bóveda de setups sin previews", "Quick access to the setup vault without link previews") },
+  { type: 1, ...L("laps", "laps"), ...D("Tabla BoP y vueltas de la semana, sin nombres de piloto", "Weekly BoP lap table, no driver names"), options: [
+    opt(3, "serie", "series", "Serie o categoría road 2027 S1 (GT3 primero)", "2027 S1 road series/category (GT3 first)", { autocomplete: true, max_length: 40 }),
+    opt(3, "semana", "week", "Semana (W01..W12 regular, W13 NEC)", "Week (W01..W12 regular, W13 NEC)", { autocomplete: true, max_length: 20 }),
+    opt(3, "circuito", "track", "Circuito (filtrado por semana/serie)", "Track (filtered by week/series)", { autocomplete: true, max_length: 80 }),
+  ] },
+  { type: 1, ...L("tracks", "tracks"), ...D("Circuitos de esta semana y del catálogo", "This week's tracks and the catalogue") },
+  { type: 1, ...L("cars", "cars"), ...D("Coches del catálogo de setups", "Cars in the setups catalogue") },
+  { type: 1, ...L("guia", "guide"), ...D("Guía corta del servidor: canales, normas, setups y comandos", "Short server guide: channels, rules, setups and commands") },
+  { type: 1, ...L("onboarding", "onboarding"), ...D("Onboarding del servidor", "Server onboarding"), options: [
+    opt(1, "test", "test", "Prueba el flujo sin asignar roles", "Dry-run the flow without assigning roles"),
+  ] },
 ];
 for (const c of ASSISTANT_COMMANDS) {
   if (c.name !== "evento-servidor") {
@@ -212,6 +224,7 @@ const HELP_CA = {
   "evento-servidor": "staff: esdeveniment del servidor", probar: "prova ràpida del bot (DM i servidor)", estado: "estat del bot, idioma i accessos ràpids",
   rapido: "enllaços ràpids sense previsualització", salud: "salut ràpida de bot.muntru.me (0 D1)", canales: "guia de canals del servidor",
   preguntar: "consulta a Muntrume AI (ai.muntru.me)", iracing: "estat dels servidors d'iRacing i novetats", setups: "accés directe als setups", alta: "demanar l'alta a l'equip",
+  laps: "taula BoP i voltes de la setmana", tracks: "circuits d'aquesta setmana", cars: "cotxes del catàleg", guia: "guia curta del servidor", onboarding: "prova del flux d'entrada",
 };
 const HELP = [
   ["perfil", "profile", "set · ver · borrar", "set · view · delete"],
@@ -243,6 +256,11 @@ const HELP = [
   ["preguntar", "ask-ai", "consulta a Muntrume AI (ai.muntru.me)", "ask Muntrume AI (ai.muntru.me)"],
   ["iracing", "iracing", "estado de servidores iRacing y novedades X.com", "iRacing server status & X.com updates"],
   ["setups", "setups", "acceso directo a la bóveda de setups (<url>)", "direct access to the setup vault (<url>)"],
+  ["laps", "laps", "tabla BoP y vueltas de la semana", "weekly BoP lap table"],
+  ["tracks", "tracks", "circuitos de esta semana", "this week's tracks"],
+  ["cars", "cars", "coches del catálogo de setups", "cars in the setups catalogue"],
+  ["guia", "guide", "guía corta del servidor", "short server guide"],
+  ["onboarding", "onboarding", "prueba del flujo de entrada", "dry-run the join flow"],
   ["alta", "alta", "pedir el alta en el equipo", "request to join the team"],
 ];
 
@@ -620,6 +638,56 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
       return { content: content.slice(0, 1950), flags: 4, allowed_mentions: { parse: [] } };
     }, false);
   }
+  function cmdGuia(interaction, c) {
+    const lang = c.lang === "en" ? "en" : "es";
+    return { response: { type: 4, data: { flags: 64, ...buildServerGuidePayload(lang) } } };
+  }
+  function cmdOnboarding(interaction) {
+    return handleOnboardingTestInteraction({ ...interaction, data: { ...(interaction.data || {}), name: "onboarding", options: interaction.data?.options?.length ? interaction.data.options : [{ type: 1, name: "test" }] } });
+  }
+  function cmdLaps(interaction, c) {
+    return deferred(interaction, async () => {
+      const en = c.lang === "en";
+      return {
+        content: (en
+          ? "**Laps / BoP**\nThis week's anonymous lap table lives in Discord `/laps` (same data as `/bop-laps`).\nBoP: <" + origin + "/bop/>\nSetups: <" + origin + "/setups/>"
+          : "**Vueltas / BoP**\nLa tabla anónima de la semana está en `/laps` (mismos datos que `/bop-laps`).\nBoP: <" + origin + "/bop/>\nSetups: <" + origin + "/setups/>"),
+        flags: 4,
+        allowed_mentions: { parse: [] },
+      };
+    });
+  }
+  async function cmdTracks(interaction, c) {
+    return deferred(interaction, async () => {
+      try {
+        const data = await site.schedule();
+        const v = weekView(data.schedule, now(), null, null);
+        const tracks = [...new Set(v.rows.map((r) => r.track).filter(Boolean))].slice(0, 16);
+        const en = c.lang === "en";
+        const body = tracks.length
+          ? tracks.map((t) => "• " + t).join("\n")
+          : (en ? "No tracks listed for this week." : "No hay circuitos listados para esta semana.");
+        return { content: (en ? "**Tracks this week**\n" : "**Circuitos de esta semana**\n") + body + "\n<" + origin + "/calendar/>", flags: 4, allowed_mentions: { parse: [] } };
+      } catch {
+        return siteDown(c, origin + "/calendar/");
+      }
+    });
+  }
+  async function cmdCars(interaction, c) {
+    return deferred(interaction, async () => {
+      try {
+        const items = (await site.get("/api/setups/index.json")).data.items || [];
+        const cars = setupCars(items).slice(0, 20);
+        const en = c.lang === "en";
+        const body = cars.length
+          ? cars.map((x) => "• " + x.name + (x.cls ? " · " + x.cls : "")).join("\n")
+          : (en ? "No cars in the catalogue right now." : "Ahora mismo no hay coches en el catálogo.");
+        return { content: (en ? "**Cars**\n" : "**Coches**\n") + body + "\n<" + origin + "/setups/>", flags: 4, allowed_mentions: { parse: [] } };
+      } catch {
+        return siteDown(c, origin + "/setups/");
+      }
+    });
+  }
   function cmdSetupsQuick(interaction, c) {
     const text = c.lang === "ca"
       ? `**Setups de Muntrume**\n• Catàleg complet: <${origin}/setups/>\n• Setup Vault (.sto): <${origin}/garage/>\n• Generador Fixed: <${origin}/setup-builder/>\n• Cercar cotxe/circuit: \`/setup\``
@@ -961,7 +1029,7 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
     return { ...answered, message_reference: { message_id: message.id } };
   }
 
-  const HANDLERS = { perfil: cmdPerfil, semana: cmdSemana, calendario: cmdCalendario, "proxima-carrera": cmdProxima, setup: cmdSetup, setups: cmdSetupsQuick, "setups-semana": cmdSetupsSemana, endurance: cmdEndurance, novedades: cmdNovedades, skins: (i, c) => linksEmbed(c, "skins"), recursos: (i, c) => linksEmbed(c, "recursos"), docs: (i, c) => linksEmbed(c, "docs"), api: (i, c) => linksEmbed(c, "api"), enlaces: cmdEnlaces, recordatorio: cmdRecordatorio, consejo: cmdConsejo, pregunta: cmdPregunta, preguntar: cmdPreguntar, iracing: cmdIracing, ayuda: cmdAyuda, probar: cmdProbar, estado: cmdEstado, rapido: cmdRapido, salud: cmdSalud, canales: cmdCanales, combustible: cmdCombustible, hora: cmdHora, agenda: cmdAgenda, "evento-servidor": cmdEventoServidor };
+  const HANDLERS = { perfil: cmdPerfil, semana: cmdSemana, calendario: cmdCalendario, "proxima-carrera": cmdProxima, setup: cmdSetup, setups: cmdSetupsQuick, "setups-semana": cmdSetupsSemana, endurance: cmdEndurance, novedades: cmdNovedades, skins: (i, c) => linksEmbed(c, "skins"), recursos: (i, c) => linksEmbed(c, "recursos"), docs: (i, c) => linksEmbed(c, "docs"), api: (i, c) => linksEmbed(c, "api"), enlaces: cmdEnlaces, recordatorio: cmdRecordatorio, consejo: cmdConsejo, pregunta: cmdPregunta, preguntar: cmdPreguntar, iracing: cmdIracing, ayuda: cmdAyuda, probar: cmdProbar, estado: cmdEstado, rapido: cmdRapido, salud: cmdSalud, canales: cmdCanales, combustible: cmdCombustible, hora: cmdHora, agenda: cmdAgenda, "evento-servidor": cmdEventoServidor, laps: cmdLaps, tracks: cmdTracks, cars: cmdCars, guia: cmdGuia, guide: cmdGuia, onboarding: cmdOnboarding };
 
   async function autocomplete(interaction) {
     const { focused, get } = options(interaction);

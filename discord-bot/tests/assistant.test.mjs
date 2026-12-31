@@ -74,6 +74,7 @@ test("command set: unique names, ES base names with EN localizations, valid shap
     for (const o of c.options || []) { assert.match(o.name, /^[a-z0-9_-]{1,32}$/); for (const p of o.options || []) assert.ok(p.description.length <= 100); }
   }
   assert.ok(names.includes("alta") && names.includes("agenda") && names.includes("pregunta"));
+  assert.ok(names.includes("laps") && names.includes("tracks") && names.includes("cars") && names.includes("guia") && names.includes("onboarding"));
 });
 
 test("personalization: display name sanitized; replies carry no greeting filler", async () => {
@@ -507,6 +508,20 @@ function escapeRegex(str) {
 }
 
 function DAY(n) { return n * 86400000; }
+
+test("/onboarding test, /guia, /tracks and /cars respond without inventing profile defaults", async () => {
+  const { a } = setup();
+  const onb = await run(a, cmd("onboarding", sub("test")));
+  assert.match(textOf(onb.payload), /\/laps/);
+  assert.match(textOf(onb.payload), /muntru\.me/);
+  assert.doesNotMatch(textOf(onb.payload), /Rookie \/ 1/);
+  const guide = await run(a, cmd("guia"));
+  assert.match(textOf(guide.payload), /skins\.muntru\.me/);
+  const tracks = await run(a, cmd("tracks"));
+  assert.match(textOf(tracks.payload), /Spa-Francorchamps|Circuitos|Tracks/);
+  const cars = await run(a, cmd("cars"));
+  assert.match(textOf(cars.payload), /Porsche|Coches|Cars/);
+});
 
 test("bot entry point delegates assistant commands and keeps /alta + onboarding buttons", async () => {
   const { a } = setup();

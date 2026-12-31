@@ -460,46 +460,47 @@ function build() {
     <header>
       <div class="mm-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
       <div class="mm-ttl">
-        <b>Muntrume AI</b>
-        <select id="mmTierSel" class="mm-tier" aria-label="Modelo Muntrume">
+        <b data-i18n="ai.widget.title">Muntrume AI</b>
+        <select id="mmTierSel" class="mm-tier" aria-label="Modelo Muntrume" data-i18n-aria="ai.widget.model">
           ${TIERS.map((t) => `<option value="${t.id}" ${t.id === tier ? "selected" : ""}>Muntrume ${t.label}</option>`).join("")}
         </select>
       </div>
       <div class="mm-ic">
-        <button type="button" id="mmWideBtn" class="mm-ib" title="Ampliar vista previa"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></button>
-        <button type="button" id="mmFullBtn" class="mm-ib" title="Abrir en ai.muntru.me"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></button>
-        <button type="button" id="mmResetBtn" class="mm-ib" title="Nueva conversación"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button>
-        <button type="button" id="mmCloseBtn" class="mm-ib" title="Cerrar"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+        <button type="button" id="mmWideBtn" class="mm-ib" title="Ampliar vista previa" data-i18n-title="ai.widget.wide"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></button>
+        <button type="button" id="mmFullBtn" class="mm-ib" title="Abrir en ai.muntru.me" data-i18n-title="ai.widget.full"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></button>
+        <button type="button" id="mmResetBtn" class="mm-ib" title="Nueva conversación" data-i18n-title="ai.widget.reset"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button>
+        <button type="button" id="mmCloseBtn" class="mm-ib" title="Cerrar" data-i18n-title="ai.widget.close"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       </div>
     </header>
-    <nav class="mm-qnav" aria-label="Accesos rápidos Muntrume">
-      <a href="https://support.muntru.me/" target="_blank" rel="noopener noreferrer">Soporte</a>
-      <a href="https://support.muntru.me/requests/new" target="_blank" rel="noopener noreferrer">Abrir ticket</a>
-      <a href="https://docs.muntru.me/" target="_blank" rel="noopener noreferrer">Docs</a>
+    <nav class="mm-qnav" aria-label="Accesos rápidos Muntrume" data-i18n-aria="ai.widget.quick">
+      <a href="https://support.muntru.me/" target="_blank" rel="noopener noreferrer" data-i18n="ai.widget.support">Soporte</a>
+      <a href="https://support.muntru.me/requests/new" target="_blank" rel="noopener noreferrer" data-i18n="ai.widget.ticket">Abrir ticket</a>
+      <a href="https://docs.muntru.me/" target="_blank" rel="noopener noreferrer" data-i18n="ft.docs">Docs</a>
       <a href="https://muntru.me/garage/">Garage</a>
       <a href="https://muntru.me/app/">MMT Sync</a>
-      <a href="https://muntru.me/contact/">Contacto</a>
+      <a href="https://muntru.me/contact/" data-i18n="ft.l.contact">Contacto</a>
     </nav>
     <div id="mmLog" class="mm-log" role="log" aria-live="polite"></div>
     <div id="mmChips" class="mm-chips">
-      <button type="button" data-chip="Dame ajustes rápidos en tabla para reducir subviraje en GT3.">Setup GT3</button>
-      <button type="button" data-chip="Calcula combustible para 45 min GT3 (2.9 L/vuelta, 2:17).">Estrategia</button>
-      <button type="button" data-chip="¿Cómo funciona Smart Auto-Fuel Pro en MMT Sync?">Auto-Fuel Pro</button>
-      <button type="button" data-chip="¿Cómo abro un ticket de soporte o recupero mi cuenta con Muntrume Guard?">Soporte</button>
-      <button type="button" data-chip="¿Qué guías hay en docs.muntru.me y qué incluye el calendario 2026?">Docs y Calendario</button>
+      <button type="button" data-chip="Dame ajustes rápidos en tabla para reducir subviraje en GT3." data-i18n="ai.widget.chip.setup">Setup GT3</button>
+      <button type="button" data-chip="Calcula combustible para 45 min GT3 (2.9 L/vuelta, 2:17)." data-i18n="ai.widget.chip.strategy">Estrategia</button>
+      <button type="button" data-chip="¿Cómo funciona Smart Auto-Fuel Pro en MMT Sync?" data-i18n="ai.widget.chip.fuel">Auto-Fuel Pro</button>
+      <button type="button" data-chip="¿Cómo abro un ticket de soporte o recupero mi cuenta con Muntrume Guard?" data-i18n="ai.widget.support">Soporte</button>
+      <button type="button" data-chip="¿Qué guías hay en docs.muntru.me y qué incluye el calendario 2026?" data-i18n="ai.widget.chip.docs">Docs y Calendario</button>
     </div>
     <div id="mmAttBar" class="mm-attbar" hidden><span id="mmAttLbl"></span><button type="button" id="mmAttClear">×</button></div>
     <form id="mmForm" autocomplete="off">
       <input type="file" id="mmFile" hidden accept="image/png,image/jpeg,image/webp,.txt,.md,.csv,.json,.js,.ts,.py,.sto" />
       <div class="mm-inrow">
-        <button type="button" id="mmPlusBtn" class="mm-tool" title="Adjuntar archivo o imagen (o Ctrl+V)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
-        <button type="button" id="mmWebBtn" class="mm-tool is-on" title="Búsqueda web en vivo"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></button>
-        <input type="text" id="mmInput" placeholder="Pregunta o pega una captura (Ctrl+V)…" maxlength="2000" />
-        <button type="submit" id="mmSend" class="mm-send" aria-label="Enviar"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg></button>
+        <button type="button" id="mmPlusBtn" class="mm-tool" title="Adjuntar archivo o imagen (o Ctrl+V)" data-i18n-title="ai.widget.attach"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+        <button type="button" id="mmWebBtn" class="mm-tool is-on" title="Búsqueda web en vivo" data-i18n-title="ai.widget.web"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></button>
+        <input type="text" id="mmInput" placeholder="Pregunta o pega una captura (Ctrl+V)…" maxlength="2000" data-i18n-placeholder="ai.widget.placeholder" />
+        <button type="submit" id="mmSend" class="mm-send" aria-label="Enviar" data-i18n-aria="ai.send"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg></button>
       </div>
     </form>
   `;
   document.body.appendChild(root);
+  try { if (window.muntruI18n && typeof window.muntruI18n.refresh === "function") window.muntruI18n.refresh(root); } catch (e) {}
 
   log = root.querySelector("#mmLog");
   input = root.querySelector("#mmInput");

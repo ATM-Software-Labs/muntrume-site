@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   var LANGS = ["es", "en", "ca", "fr", "pt", "it", "de"];
-  var V = "t380";
+  var V = "t382";
   var dict = null;
   var DICT_CACHE = {};
   var lang = "es";
@@ -27,10 +27,46 @@
       rec[attr] = el.getAttribute(attr);
     }
   }
+  function rememberMeta() {
+    if (!document.documentElement.dataset.origTitle) {
+      document.documentElement.dataset.origTitle = document.title || "";
+    }
+    var metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc && !metaDesc.getAttribute("data-orig-content")) {
+      metaDesc.setAttribute("data-orig-content", metaDesc.getAttribute("content") || "");
+    }
+    var ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle && !ogTitle.getAttribute("data-orig-content")) {
+      ogTitle.setAttribute("data-orig-content", ogTitle.getAttribute("content") || "");
+    }
+    var ogDesc = document.querySelector('meta[property="og:description"]');
+    if (ogDesc && !ogDesc.getAttribute("data-orig-content")) {
+      ogDesc.setAttribute("data-orig-content", ogDesc.getAttribute("content") || "");
+    }
+    var twTitle = document.querySelector('meta[name="twitter:title"]');
+    if (twTitle && !twTitle.getAttribute("data-orig-content")) {
+      twTitle.setAttribute("data-orig-content", twTitle.getAttribute("content") || "");
+    }
+    var twDesc = document.querySelector('meta[name="twitter:description"]');
+    if (twDesc && !twDesc.getAttribute("data-orig-content")) {
+      twDesc.setAttribute("data-orig-content", twDesc.getAttribute("content") || "");
+    }
+  }
+  function restoreMeta(selector) {
+    var el = document.querySelector(selector);
+    if (el && el.getAttribute("data-orig-content")) {
+      el.setAttribute("content", el.getAttribute("data-orig-content"));
+    }
+  }
   function restoreSpanish() {
     if (document.documentElement.dataset.origTitle) {
       document.title = document.documentElement.dataset.origTitle;
     }
+    restoreMeta('meta[name="description"]');
+    restoreMeta('meta[property="og:title"]');
+    restoreMeta('meta[property="og:description"]');
+    restoreMeta('meta[name="twitter:title"]');
+    restoreMeta('meta[name="twitter:description"]');
     var metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc && metaDesc.getAttribute("data-orig-content")) {
       metaDesc.setAttribute("content", metaDesc.getAttribute("data-orig-content"));
@@ -465,9 +501,10 @@
 
   lang = pick();
   document.documentElement.lang = lang;
+  rememberMeta();
   window.muntruI18n = {
     get lang() { return lang; },
-    langs: { es: "Español", en: "English", ca: "Català", fr: "Français" },
+    langs: { es: "Español", en: "English", ca: "Català", fr: "Français", pt: "Português", it: "Italiano", de: "Deutsch" },
     t: function (key) { return lookup(key); },
     translateText: function (str) {
       if (lang === "en") return translatePhraseEn(str) || str;
