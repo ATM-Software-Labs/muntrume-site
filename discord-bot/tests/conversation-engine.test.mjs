@@ -43,7 +43,8 @@ test("conversation-engine: answers via AI with compact Muntrume persona and roll
   assert.match(out.content, /MMT_Z06_MNZ_R/);
   assert.doesNotMatch(out.content, RIGID_FAQ_RE);
   assert.doesNotMatch(out.content, /\bhymo\b/i);
-  assert.ok(seenBody && seenBody.system.includes("MMT_Z06_MNZ_R") && seenBody.system.includes("Estoy probando el Chevy en Monza"));
+  assert.ok(seenBody && seenBody.system.includes("muntru.me/setups/") && seenBody.system.includes("Estoy probando el Chevy en Monza"));
+  assert.doesNotMatch(seenBody.system, /Pack reciente destacado: Chevy Corvette Z06 GT3.R Monza/);
 });
 
 test("conversation-engine: safe natural fallback on AI timeout/error in ES/EN/CA without rigid FAQ menus", async () => {

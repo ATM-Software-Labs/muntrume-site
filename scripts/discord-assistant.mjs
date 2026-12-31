@@ -386,17 +386,31 @@ export function createAssistant({ env = {}, store = createMemoryStore(), site, k
     const carQ = get("coche") || c.prefs.car || "";
     const trackQ = get("circuito") || "";
     return deferred(interaction, async () => {
-      let s;
-      try { s = await site.get("/api/setups/index.json"); } catch { return siteDown(c, R.setups); }
+      let s, data;
+      try { [s, data] = await Promise.all([site.get("/api/setups/index.json"), site.schedule()]); } catch { return siteDown(c, R.setups); }
       if (!carQ) return embed(c, ASSISTANT_NAME, c.t("setupNeedCar") + "\n" + abs(R.setups));
       const car = findCar(s.data.items, carQ);
       const forCar = car ? s.data.items.filter((i) => i.carSlug === car.slug) : [];
       if (!forCar.length) return embed(c, ASSISTANT_NAME, c.t("setupNone") + "\n" + abs(R.setups));
       const exact = trackQ ? forCar.find((i) => i.trackSlug === trackQ) || forCar.find((i) => norm(i.track) === norm(trackQ)) : null;
       if (exact) return embed(c, c.t("setupTitle", { car: exact.car, track: exact.track }), c.t("setupFound") + "\n" + abs(exact.url) + staleNote(c, s.stale), [], { url: abs(exact.url) });
-      const near = trackQ ? forCar.map((i) => ({ i, sc: scoreMatch(i.track, trackQ) })).filter((x) => x.sc > 0).sort((a, b) => b.sc - a.sc).map((x) => x.i) : [];
-      const list = (near.length ? near : forCar).slice(0, 8).map((i) => "• [" + i.track + "](" + abs(i.url) + ")").join("\n");
-      return embed(c, car.name, (trackQ ? c.t("setupNotFound") : "") + "\n" + list + staleNote(c, s.stale));
+      if (trackQ) {
+        const near = forCar.map((i) => ({ i, sc: scoreMatch(i.track, trackQ) })).filter((x) => x.sc > 0).sort((a, b) => b.sc - a.sc).map((x) => x.i);
+        const list = near.slice(0, 8).map((i) => "• [" + i.track + "](" + abs(i.url) + ")").join("\n");
+        return embed(c, car.name, c.t("setupNotFound") + "\n" + (list || abs(R.setups)) + staleNote(c, s.stale));
+      }
+      const weekTracks = [];
+      try {
+        const { getSeasonWeekState, getWeeklyTracksForCar } = await import("../discord-bot/weekly-setups.mjs");
+        const st = getSeasonWeekState(data.schedule, now());
+        for (const row of getWeeklyTracksForCar(data.schedule, car.name, st.weekNum)) weekTracks.push(row.trackName);
+      } catch {}
+      if (!weekTracks.length) {
+        return embed(c, car.name, (c.lang === "en" ? "This week's schedule is unknown; I will not invent tracks." : "No tengo el calendario de esta semana; no voy a inventar circuitos.") + "\n" + abs(R.calendar));
+      }
+      const weekItems = forCar.filter((i) => weekTracks.some((t) => norm(i.track) === norm(t) || norm(i.track).includes(norm(t)) || norm(t).includes(norm(i.track))));
+      const list = (weekItems.length ? weekItems : []).slice(0, 8).map((i) => "• [" + i.track + "](" + abs(i.url) + ")").join("\n");
+      return embed(c, car.name, (c.lang === "en" ? "This week's tracks only:" : "Solo circuitos de esta semana:") + "\n" + (list || abs(R.setups)) + staleNote(c, s.stale));
     });
   }
   async function cmdSetupsSemana(interaction, c) {

@@ -14,6 +14,7 @@ export const IRACING_NEWS_KEY = "iracing_news_v1";
 export const IRACING_NEWS_API = "https://www.iracing.com/wp-json/wp/v2/posts?per_page=12&_embed=wp:featuredmedia&_fields=id,date_gmt,link,title,excerpt,featured_media,jetpack_featured_media_url,yoast_head_json,_links,_embedded";
 export const RACE_FORUM_ID = "1351882142078079017";
 export const FALLBACK_COVER = "https://muntru.me/og/default.png";
+export const OWN_NEWS_URL = "https://muntru.me/noticias/";
 export const NEWS_MAX_PER_RUN = 3;
 export const NEWS_MAX_AGE_MS = 4 * 24 * 3600_000;
 export const NEWS_TIMEOUT_MS = 8000;
@@ -112,18 +113,19 @@ export function buildNewsThread(item, { lang = "es", tagId = null, fallbackCover
   if (!item || !item.url || !item.title) return null;
   const image = isUsableImage(item.image) ? item.image : (isUsableImage(fallbackCover) ? fallbackCover : null);
   if (!image) return null;
-  const L = { es: ["Novedad oficial de iRacing", "Leer en iracing.com"], en: ["Official iRacing news", "Read on iracing.com"], ca: ["Novetat oficial d'iRacing", "Llegeix a iracing.com"] }[lang] || ["Novedad oficial de iRacing", "Leer en iracing.com"];
+  const L = { es: ["Novedad oficial de iRacing", "Leer en muntru.me", "Fuente"], en: ["Official iRacing news", "Read on muntru.me", "Source"], ca: ["Novetat oficial d'iRacing", "Llegeix a muntru.me", "Font"] }[lang] || ["Novedad oficial de iRacing", "Leer en muntru.me", "Fuente"];
   const day = item.dateMs ? new Date(item.dateMs).toISOString().slice(0, 10) : null;
+  const ownUrl = OWN_NEWS_URL;
   const payload = {
     name: item.title.replace(/\s+/g, " ").slice(0, 100),
     auto_archive_duration: 10080,
     message: {
-      content: "📰 **" + L[0] + "**" + (day ? " · " + day : "") + "\n-# " + L[1] + ": <" + item.url + ">",
+      content: "📰 **" + L[0] + "**" + (day ? " · " + day : "") + "\n-# " + L[1] + ": <" + ownUrl + "> · " + L[2] + ": <" + item.url + ">",
       embeds: [{
-        title: item.title.slice(0, 256), url: item.url, color: 0x1d4ed8,
+        title: item.title.slice(0, 256), url: ownUrl, color: 0x1d4ed8,
         description: item.summary ? item.summary.slice(0, 600) : undefined,
         image: { url: image },
-        footer: { text: "iracing.com" },
+        footer: { text: "muntru.me/noticias" },
         timestamp: item.dateMs ? new Date(item.dateMs).toISOString() : undefined,
       }],
       allowed_mentions: { parse: [] },

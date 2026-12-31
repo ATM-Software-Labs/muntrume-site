@@ -24,6 +24,8 @@ const SKIP_DIRS = new Set([
   "target",
 ]);
 const SKIP_FILES = new Set(["CHANGELOG.md"]);
+// Regression fixture: the bot test feeds the expired invite in and asserts it is rewritten to /join.
+const SKIP_PATHS = new Set(["discord-bot/tests/channel-policy.test.mjs"]);
 const INVITE_RE = /(?:https?:\/\/)?(?:www\.)?(?:discord\.gg|discord\.com\/invite)\/([A-Za-z0-9-]+)/gi;
 const TEXT_EXT = new Set([
   ".astro", ".css", ".html", ".js", ".json", ".jsonc", ".md", ".mjs", ".svg",
@@ -45,7 +47,7 @@ function walk(dir) {
     }
     if (!entry.isFile()) continue;
     const rel = path.relative(ROOT, full).replace(/\\/g, "/");
-    if (SKIP_FILES.has(path.basename(rel))) continue;
+    if (SKIP_FILES.has(path.basename(rel)) || SKIP_PATHS.has(rel)) continue;
     const ext = path.extname(entry.name).toLowerCase();
     if (ext && !TEXT_EXT.has(ext) && ext !== ".pdf") continue;
     let text;

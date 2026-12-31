@@ -12,6 +12,7 @@ import { VERIFIED_SAME_AS } from '../lib/social-links';
 import '../styles/tokens.css';
 import '../styles/muntrume-precision.css';
 import '../styles/ui-polish.css';
+import '../styles/editorial.css';
 
 interface Props {
   title?: string;
@@ -28,6 +29,7 @@ interface Props {
   hideNav?: boolean;
   hideFooter?: boolean;
   hideChatbot?: boolean;
+  liteMotion?: boolean;
   noindex?: boolean;
   translated?: boolean;
   i18nTitle?: string;
@@ -54,6 +56,7 @@ const {
   hideNav = false,
   hideFooter = false,
   hideChatbot = false,
+  liteMotion = false,
   noindex = false,
   translated = false,
   i18nTitle,
@@ -391,7 +394,7 @@ const finalSchema = {
   <script is:inline>
     (function() {
       try {
-        var t = localStorage.getItem('muntrume_theme') || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        var t = localStorage.getItem('muntrume_theme') || 'dark';
         if (t === 'light') {
           document.documentElement.classList.add('light');
           document.documentElement.classList.remove('dark');
@@ -403,7 +406,7 @@ const finalSchema = {
         }
       } catch (e) {}
       try {
-        var allowed = { es: 1, en: 1, ca: 1, fr: 1 };
+        var allowed = { es: 1, en: 1, ca: 1, fr: 1, pt: 1, it: 1, de: 1 };
         var q = new URLSearchParams(location.search).get('lang');
         var stored = localStorage.getItem('muntrume_lang') || localStorage.getItem('mm_lang') || '';
         var lang = (q && allowed[q]) ? q : (allowed[stored.toLowerCase()] ? stored.toLowerCase() : 'es');
@@ -640,6 +643,28 @@ const finalSchema = {
   <link rel="stylesheet" href="/assets/css/tailwind.min.css?v=t340" />
   <link rel="stylesheet" href="/assets/css/mobile.css?v=t374" />
   <link rel="stylesheet" href="/assets/css/racing.css?v=t375" />
+  <style is:global>
+    .r-hero.ed-hero { min-height: 0 !important; display: block !important; background: var(--r-bg) !important; color: var(--r-text) !important; }
+    .r-hero.ed-hero::after { display: none !important; }
+    .r-hero.ed-hero .ed-hero-media,
+    .r-hero.ed-hero .ed-hero-media picture,
+    .r-hero.ed-hero .ed-hero-media img {
+      position: relative !important;
+      inset: auto !important;
+      display: block;
+      width: 100% !important;
+      height: clamp(160px, 28vw, 280px) !important;
+      max-height: 280px;
+      object-fit: cover;
+      transform: none !important;
+      z-index: 0;
+    }
+    .r-hero.ed-hero .r-wrap { padding-top: 0 !important; padding-bottom: 0 !important; }
+    .r-hero.ed-hero .r-h1 { color: var(--r-text) !important; max-width: none !important; }
+    body > .fixed.inset-0.pointer-events-none { display: none !important; }
+    .r-kicker { flex-wrap: wrap; align-items: baseline; line-height: 1.35; max-width: 100%; }
+    .r-kicker__text { display: inline; }
+  </style>
 
   <!-- Core Dark Racing System CSS -->
   <style is:global>
@@ -706,7 +731,7 @@ const finalSchema = {
   <!-- Core Scripts -->
   <script is:inline src="/assets/js/vpfix.js?v=m9" defer></script>
   <script is:inline set:html={`window.muntruFormato=${formatoAprox.toString()};window.muntruLocale=${localeDeIdioma.toString()};`}></script>
-  <script is:inline src="/assets/js/i18n.js?v=t379" defer></script>
+  <script is:inline src="/assets/js/i18n.js?v=t380" defer></script>
 </head>
 <body class="bg-[var(--r-bg)] text-[var(--r-text)] antialiased selection:bg-[var(--r-accent)] selection:text-[var(--r-accent-ink)] font-sans min-h-screen flex flex-col justify-between relative max-w-full overflow-x-hidden" data-i18n-coverage={translated ? "full" : "chrome"}>
   
@@ -733,7 +758,7 @@ const finalSchema = {
 
   <script is:inline src="/assets/js/notices.js?v=t272" defer></script>
   <script is:inline src="/assets/js/ux-kit.js?v=u1" defer></script>
-  <script src="/assets/js/motion.js?v=t341" defer></script>
+  {!liteMotion && <script src="/assets/js/motion.js?v=t341" defer></script>}
   <script is:inline src="/assets/js/shell.js?v=s3" defer></script>
   <script is:inline>
     (() => {

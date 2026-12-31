@@ -14,7 +14,11 @@
  *   video preview/player.
  * - Never posts in #general or RACE FORUM; every Discord call bounded by a short timeout, no retry loops;
  *   storage written once per run, only after something was really sent.
+ * - YouTube posts only for the series' current-week track. Unknown schedule or unmatched track: post no video.
+ *   Videos whose title or channel names an external setup shop are never posted.
  */
+
+import { isExternalBrandText } from "./brand-filter.mjs";
 
 export const GUIDES_KEY = "guides_hotlaps_v2";
 export const GUIDES_FORUM_NAME = "📚┃guides-and-hotlaps";
@@ -186,6 +190,37 @@ export const TRACK_VIDEOS = Object.freeze({
   paulricard: "jFjaqsW4vLI", okayama: "4bgKKMh_MIU",
 });
 
+/** Title + channel for each TRACK_VIDEOS id, used to drop shop videos and confirm the track. */
+export const TRACK_VIDEO_META = Object.freeze({
+  watkins: { id: "6ftjzb8Ny6k", title: "Watkins Glen International", channel: "iRacing Oficial", track: "watkins" },
+  monza: { id: "Bzzisr7jCVU", title: "Autodromo Nazionale Monza", channel: "iRacing Oficial", track: "monza" },
+  roadamerica: { id: "yMnlK_uyZE4", title: "Road America", channel: "iRacing Oficial", track: "roadamerica" },
+  daytona: { id: "bFbPDDgtYhs", title: "Daytona Road Course", channel: "JaSoiL Race", track: "daytona" },
+  sebring: { id: "S_Sb4pp3mqs", title: "Sebring International Raceway", channel: "iRacing Oficial", track: "sebring" },
+  spa: { id: "xQk9NoLs8_E", title: "Circuit de Spa-Francorchamps", channel: "iRacing Oficial", track: "spa" },
+  suzuka: { id: "0qvDdH-YyRw", title: "Suzuka Grand Prix", channel: "Track Titan", track: "suzuka" },
+  fuji: { id: "G0qoyqjHv1c", title: "Fuji Speedway", channel: "Sambo iRacing", track: "fuji" },
+  silverstone: { id: "ijcodp01DHE", title: "Silverstone Circuit", channel: "iRacing Oficial", track: "silverstone" },
+  imola: { id: "27429G-0N9Y", title: "Autodromo Enzo e Dino Ferrari", channel: "iRacing Oficial", track: "imola" },
+  barcelona: { id: "H-RWfyPQA-Y", title: "Circuit de Barcelona-Catalunya", channel: "iRacing Oficial", track: "barcelona" },
+  redbullring: { id: "PT9sjFCyqCc", title: "Red Bull Ring", channel: "iRacing Oficial", track: "redbullring" },
+  zandvoort: { id: "ZS3t2y7Wb-M", title: "Circuit Zandvoort", channel: "iRacing Oficial", track: "zandvoort" },
+  hockenheim: { id: "B4K4j6l-khY", title: "Hockenheimring GP", channel: "Track Titan", track: "hockenheim" },
+  brandshatch: { id: "QopmH7l5VDI", title: "Brands Hatch GP", channel: "Track Titan", track: "brandshatch" },
+  cota: { id: "IoJPNqFGayc", title: "Circuit of the Americas", channel: "setup shop", track: "cota" },
+  lagunaseca: { id: "gpf_H8TIdLQ", title: "WeatherTech Raceway Laguna Seca", channel: "Sambo iRacing", track: "lagunaseca" },
+  roadatlanta: { id: "4JLjBpPndv4", title: "Road Atlanta", channel: "Sambo iRacing", track: "roadatlanta" },
+  longbeach: { id: "kFgsC9nMyNU", title: "Long Beach", channel: "Sambo iRacing", track: "longbeach" },
+  lemans: { id: "z7Oh9hcoDKM", title: "24 Hours of Le Mans", channel: "iRacing Oficial", track: "lemans" },
+  nurburgring: { id: "QtX0uiLDt1c", title: "Nurburgring", channel: "iRacing Oficial", track: "nurburgring" },
+  interlagos: { id: "xK1ud15MmdA", title: "Interlagos", channel: "Sambo iRacing", track: "interlagos" },
+  bathurst: { id: "J3xlhNfeyvA", title: "Mount Panorama Bathurst", channel: "Sambo iRacing", track: "bathurst" },
+  mugello: { id: "Y1r8i14t9Kc", title: "Autodromo del Mugello", channel: "GITGUD Racing", track: "mugello" },
+  algarve: { id: "oUOG1ilzVZg", title: "Algarve Portimao", channel: "Hotlaps de referencia", track: "algarve" },
+  paulricard: { id: "jFjaqsW4vLI", title: "Circuit Paul Ricard", channel: "iRacing Oficial", track: "paulricard" },
+  okayama: { id: "4bgKKMh_MIU", title: "Okayama International Circuit", channel: "iRacing Oficial", track: "okayama" },
+});
+
 /** Verified muntru.me/tracks/<slug>/ pages (from src/data/iracing-tracks.json, all HTTP 200). */
 export const TRACK_SLUGS = Object.freeze({
   watkins: "watkins-glen-international",
@@ -215,6 +250,12 @@ export const TRACK_SLUGS = Object.freeze({
   algarve: "algarve-international-circuit",
   paulricard: "circuit-paul-ricard",
   okayama: "okayama-international-circuit",
+  motegi: "mobility-resort-motegi",
+  mosport: "canadian-tire-motorsport-park",
+  limerock: "lime-rock-park",
+  navarra: "circuito-de-navarra",
+  vir: "virginia-international-raceway",
+  aragon: "motorland-aragon",
 });
 
 /**
@@ -223,46 +264,46 @@ export const TRACK_SLUGS = Object.freeze({
  */
 export const CLASS_HOTLAPS = Object.freeze({
   GTP: Object.freeze([
-    { car: "Porsche 963 GTP", id: "Qk1ve94p3kU", meta: true },
-    { car: "Cadillac V-Series.R GTP", id: "3kW5HojC1RE", meta: true },
+    { car: "Porsche 963 GTP", id: "Qk1ve94p3kU", meta: true, track: null, title: "Porsche 963 GTP Hotlap IMSA", channel: "Hotlaps de referencia" },
+    { car: "Cadillac V-Series.R GTP", id: "3kW5HojC1RE", meta: true, track: null, title: "Cadillac V-Series.R GTP Onboard", channel: "iRacing Oficial" },
   ]),
   LMP2: Object.freeze([
-    { car: "Dallara P217", id: "ywxvYIdzj34", meta: true },
+    { car: "Dallara P217", id: "ywxvYIdzj34", meta: true, track: "montreal", title: "Dallara P217 LMP2 Hotlap Montreal", channel: "Hotlaps de referencia" },
   ]),
   GTD: Object.freeze([
-    { car: "BMW M4 GT3 EVO", id: "C5I0ym_w0Uo", meta: true },
-    { car: "Porsche 911 GT3 R (992)", id: "J281j1yjDqY", meta: true },
+    { car: "BMW M4 GT3 EVO", id: "C5I0ym_w0Uo", meta: true, track: "nurburgring", title: "BMW M4 GT3 EVO Hotlap Nurburgring VLN", channel: "external shop", blocked: true },
+    { car: "Porsche 911 GT3 R (992)", id: "J281j1yjDqY", meta: true, track: "lemans", title: "Porsche 911 GT3 R Hotlap Le Mans", channel: "Hotlaps de referencia" },
   ]),
   GT3: Object.freeze([
-    { car: "BMW M4 GT3 EVO", id: "C5I0ym_w0Uo", meta: true },
-    { car: "Porsche 911 GT3 R (992)", id: "J281j1yjDqY", meta: true },
+    { car: "BMW M4 GT3 EVO", id: "C5I0ym_w0Uo", meta: true, track: "nurburgring", title: "BMW M4 GT3 EVO Hotlap Nurburgring VLN", channel: "external shop", blocked: true },
+    { car: "Porsche 911 GT3 R (992)", id: "J281j1yjDqY", meta: true, track: "lemans", title: "Porsche 911 GT3 R Hotlap Le Mans", channel: "Hotlaps de referencia" },
   ]),
   GT4: Object.freeze([
-    { car: "Porsche 718 Cayman GT4", id: "cOpxuf0Vh9M", meta: true },
-    { car: "BMW M4 GT4", id: "stGkw6p7Cio", meta: false },
+    { car: "Porsche 718 Cayman GT4", id: "cOpxuf0Vh9M", meta: true, track: "navarra", title: "Porsche 718 Cayman GT4 Hotlap Navarra", channel: "Hotlaps de referencia" },
+    { car: "BMW M4 GT4", id: "stGkw6p7Cio", meta: false, track: "lemans", title: "BMW M4 GT4 Guide Le Mans", channel: "Sambo iRacing" },
   ]),
   GS: Object.freeze([
-    { car: "Porsche 718 Cayman GT4", id: "cOpxuf0Vh9M", meta: true },
-    { car: "BMW M4 GT4", id: "stGkw6p7Cio", meta: false },
+    { car: "Porsche 718 Cayman GT4", id: "cOpxuf0Vh9M", meta: true, track: "navarra", title: "Porsche 718 Cayman GT4 Hotlap Navarra", channel: "Hotlaps de referencia" },
+    { car: "BMW M4 GT4", id: "stGkw6p7Cio", meta: false, track: "lemans", title: "BMW M4 GT4 Guide Le Mans", channel: "Sambo iRacing" },
   ]),
   TCR: Object.freeze([
-    { car: "Hyundai Elantra N TCR", id: "286OEfTiDV0", meta: true },
+    { car: "Hyundai Elantra N TCR", id: "286OEfTiDV0", meta: true, track: null, title: "Hyundai Elantra N TCR", channel: "Hotlaps de referencia" },
   ]),
   LMP3: Object.freeze([
-    { car: "Ligier JS P320", id: "y7iAel1JmuA", meta: true },
+    { car: "Ligier JS P320", id: "y7iAel1JmuA", meta: true, track: null, title: "Ligier JS P320", channel: "Hotlaps de referencia" },
   ]),
   Cup: Object.freeze([
-    { car: "Porsche 911 Cup (992.2)", id: "kFgsC9nMyNU", meta: true },
-    { car: "Porsche 911 Cup (992.2)", id: "STaTEEr0BoU", meta: true },
+    { car: "Porsche 911 Cup (992.2)", id: "kFgsC9nMyNU", meta: true, track: "longbeach", title: "Long Beach Porsche Cup", channel: "Sambo iRacing" },
+    { car: "Porsche 911 Cup (992.2)", id: "STaTEEr0BoU", meta: true, track: "imola", title: "Imola Porsche Cup", channel: "Sambo iRacing" },
   ]),
   Challenge: Object.freeze([
-    { car: "Ferrari 296 Challenge", id: "mtIVZUGoS6E", meta: true },
+    { car: "Ferrari 296 Challenge", id: "mtIVZUGoS6E", meta: true, track: null, title: "Ferrari 296 Challenge", channel: "Heikki360ES" },
   ]),
   SF23: Object.freeze([
-    { car: "Super Formula SF23", id: "kvYSqIUVbRM", meta: true },
+    { car: "Super Formula SF23", id: "kvYSqIUVbRM", meta: true, track: "bathurst", title: "Super Formula SF23 Hotlap Bathurst", channel: "iRacing Oficial" },
   ]),
   F3: Object.freeze([
-    { car: "Dallara F3", id: "1yrE5vsI4ec", meta: true },
+    { car: "Dallara F3", id: "1yrE5vsI4ec", meta: true, track: "barber", title: "Dallara F3 Hotlap Barber", channel: "Hotlaps de referencia" },
   ]),
 });
 
@@ -274,6 +315,9 @@ const TRACK_KEYS = [
   [/long beach/i, "longbeach"], [/le mans|24 heures/i, "lemans"], [/n[uü]rburgring/i, "nurburgring"], [/interlagos|jos[eé] carlos pace/i, "interlagos"],
   [/bathurst|mount panorama/i, "bathurst"], [/mugello/i, "mugello"], [/algarve|portim[aã]o/i, "algarve"],
   [/paul ricard/i, "paulricard"], [/okayama/i, "okayama"],
+  [/motegi/i, "motegi"], [/mosport|canadian tire/i, "mosport"], [/lime rock/i, "limerock"],
+  [/navarra/i, "navarra"], [/virginia|vir\b/i, "vir"], [/arag[oó]n|motorland/i, "aragon"],
+  [/montreal|gilles villeneuve/i, "montreal"], [/barber/i, "barber"],
 ];
 
 export function trackKey(name) {
@@ -291,14 +335,53 @@ export function youtubeId(input) {
 export const youtubeThumb = (id) => "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg";
 export const youtubeUrl = (id) => "https://www.youtube.com/watch?v=" + id;
 
+/** True when a video title or channel names a blocked shop, or the video is not of `track`. */
+export function isGuideVideoAllowed(video, { track = null, allowedTrackKeys = null } = {}) {
+  if (!video) return false;
+  const id = youtubeId(video.id || video);
+  if (!id) return false;
+  const title = String(video.title || "");
+  const channel = String(video.channel || "");
+  if (video.blocked || isExternalBrandText(title) || isExternalBrandText(channel) || /setups?\s*shop/i.test(title + " " + channel)) return false;
+  const videoTrack = video.track ? (trackKey(video.track) || String(video.track)) : trackKey(title);
+  if (Array.isArray(allowedTrackKeys)) {
+    if (!allowedTrackKeys.length) return false;
+    if (!videoTrack || !allowedTrackKeys.includes(videoTrack)) return false;
+  }
+  if (track) {
+    const want = trackKey(track) || String(track);
+    if (!videoTrack || videoTrack !== want) return false;
+  }
+  return true;
+}
+
+/** Track keys raced this week across the guide schedule. Empty when the schedule is unknown. */
+export function currentWeekTrackKeys(schedule, nowMs = Date.now()) {
+  const keys = [];
+  const series = schedule && Array.isArray(schedule.series) ? schedule.series : [];
+  if (!series.length) return keys;
+  for (const s of series) {
+    const weeks = Array.isArray(s.weeks) ? s.weeks.slice().sort((a, b) => a.week_num - b.week_num) : [];
+    let cur = null;
+    for (const w of weeks) {
+      const st = Date.parse(String(w.start_date || "") + "T00:00:00Z");
+      if (Number.isFinite(st) && st <= nowMs) cur = w;
+    }
+    if (!cur && weeks.length) cur = weeks[0];
+    const key = cur ? trackKey(cur.track_name) : null;
+    if (key && !keys.includes(key)) keys.push(key);
+  }
+  return keys;
+}
+
 /** Picks at least 1 real verified hotlap per class/category in the series (prioritizing the meta car), avoiding duplicate IDs. */
-export function pickSeriesHotlaps(series, { excludeIds = [], perClass = 1 } = {}) {
+export function pickSeriesHotlaps(series, { excludeIds = [], perClass = 1, track = null, allowedTrackKeys = null } = {}) {
   const cfg = SERIES_GUIDES[series];
   if (!cfg) return [];
   const used = new Set((excludeIds || []).map((x) => youtubeId(x)).filter(Boolean));
   const picked = [];
   for (const cls of cfg.classes) {
-    const list = (CLASS_HOTLAPS[cls.name] || []).filter((item) => item && youtubeId(item.id));
+    const list = (CLASS_HOTLAPS[cls.name] || []).filter((item) => item && youtubeId(item.id) && isGuideVideoAllowed(item, { track, allowedTrackKeys }));
     const chosen = [];
     const cars = new Set();
     // pass 1: one video per distinct car (meta car first, list order), pass 2: fill with other unused videos
@@ -496,7 +579,7 @@ export function buildWeeklyDedupeKey({ season = SEASON_LABEL, weekNum = 1, serie
  * Sent as plain text ONLY (no custom embeds, no SUPPRESS_EMBEDS flag) with each YouTube URL on its own bare line
  * so Discord renders the playable YouTube preview/player. Zero /guides/ links, zero empty fields or broken placeholders.
  */
-export function buildWeeklyUpdate({ series = "imsa", season = SEASON_LABEL, lang = "es", weekNum = 1, track = "", config = "", hotlap = null, video = null, hotlaps = null, origin = "https://muntru.me" } = {}) {
+export function buildWeeklyUpdate({ series = "imsa", season = SEASON_LABEL, lang = "es", weekNum = 1, track = "", config = "", hotlap = null, video = null, hotlaps = null, origin = "https://muntru.me", allowedTrackKeys = null } = {}) {
   const cfg = SERIES_GUIDES[series];
   if (!cfg || !String(track || "").trim()) return null;
   const t = tr(lang);
@@ -504,18 +587,28 @@ export function buildWeeklyUpdate({ series = "imsa", season = SEASON_LABEL, lang
   const layout = clean(config, 40);
   const matchedTrackKey = trackKey(trackName);
   const trackUrl = trackPageUrl(trackName, origin);
+  // Unknown schedule: post nothing rather than a random-track video.
+  if (Array.isArray(allowedTrackKeys) && !allowedTrackKeys.length) return null;
+  if (Array.isArray(allowedTrackKeys) && matchedTrackKey && !allowedTrackKeys.includes(matchedTrackKey)) return null;
   const explicitVid = youtubeId(video);
-  const trackVid = explicitVid || (matchedTrackKey ? TRACK_VIDEOS[matchedTrackKey] : null) || null;
-  // Require exact track match (or explicit track video/hotlaps) so unknown tracks never cross-post unrelated videos.
+  const catalogVid = matchedTrackKey ? TRACK_VIDEOS[matchedTrackKey] : null;
+  const catalogMeta = matchedTrackKey ? TRACK_VIDEO_META[matchedTrackKey] : null;
+  const trackVidCandidate = explicitVid || catalogVid || null;
+  const trackVid = trackVidCandidate && isGuideVideoAllowed(
+    explicitVid ? { id: explicitVid, title: trackName, channel: "", track: matchedTrackKey } : (catalogMeta || { id: catalogVid, title: trackName, track: matchedTrackKey }),
+    { track: trackName, allowedTrackKeys: Array.isArray(allowedTrackKeys) ? allowedTrackKeys : (matchedTrackKey ? [matchedTrackKey] : []) },
+  ) ? trackVidCandidate : null;
+  // Require exact track match so unknown tracks never cross-post unrelated videos.
   if (!matchedTrackKey && !explicitVid && !Array.isArray(hotlaps)) return null;
   const rawHotlaps = Array.isArray(hotlaps)
     ? hotlaps.map((h) => {
       const id = youtubeId(h && (h.id || h.url));
-      if (!id) return null;
+      if (!id || !isGuideVideoAllowed(h, { track: trackName, allowedTrackKeys: Array.isArray(allowedTrackKeys) ? allowedTrackKeys : (matchedTrackKey ? [matchedTrackKey] : []) })) return null;
       return { className: clean(h.className || "", 24), car: clean(h.car || "", 50), id, url: youtubeUrl(id), meta: Boolean(h.meta) };
     }).filter(Boolean)
-    : pickSeriesHotlaps(series, { excludeIds: trackVid ? [trackVid] : [] });
-  if (!trackVid && !rawHotlaps.length) return null;
+    : pickSeriesHotlaps(series, { excludeIds: trackVid ? [trackVid] : [], track: trackName, allowedTrackKeys: Array.isArray(allowedTrackKeys) ? allowedTrackKeys : (matchedTrackKey ? [matchedTrackKey] : []) });
+  // Known track with no verified video still gets the muntru.me track card; never a video of another circuit.
+  if (!trackVid && !rawHotlaps.length && !trackUrl) return null;
 
   const titleTrack = layout ? trackName + " (" + layout + ")" : trackName;
   const lines = [
@@ -646,7 +739,11 @@ export async function runGuidesHotlaps({ env = {}, api, store, weekly = {}, now 
       if (!wk || isAlreadyPosted) continue;
     }
     if (!wk || isAlreadyPosted) { actions.push({ series, action: "skipped", reason: wk ? "already_posted" : "no_week" }); continue; }
-    const upd = buildWeeklyUpdate({ series, season: wk.season || SEASON_LABEL, lang: l, weekNum: wk.weekNum, track: wk.track, config: wk.config, hotlap: wk.hotlap, video: wk.video, hotlaps: wk.hotlaps, origin });
+    const allowedTrackKeys = Array.isArray(wk.allowedTrackKeys)
+      ? wk.allowedTrackKeys
+      : [...new Set(Object.values(weekly).map((w) => trackKey(w && w.track)).filter(Boolean))];
+    if (!wk.track || !allowedTrackKeys.length) { actions.push({ series, action: "skipped", reason: "unknown_tracks" }); continue; }
+    const upd = buildWeeklyUpdate({ series, season: wk.season || SEASON_LABEL, lang: l, weekNum: wk.weekNum, track: wk.track, config: wk.config, hotlap: wk.hotlap, video: wk.video, hotlaps: wk.hotlaps, origin, allowedTrackKeys });
     if (!upd) { actions.push({ series, action: "skipped", reason: "no_exact_match" }); continue; }
     if (dryRun) { actions.push({ series, action: "would_update", payload: upd }); continue; }
     const { dedupeKey, ...body } = upd;

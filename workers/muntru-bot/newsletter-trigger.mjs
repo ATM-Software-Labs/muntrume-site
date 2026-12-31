@@ -20,6 +20,7 @@
  *   Kill switch: NEWSLETTER_TRIGGER_ENABLED = "0".
  */
 import { madridHour, madridDate } from "./owner-digest.mjs";
+import { emailOwnerSafe } from "./owner-mail.mjs";
 
 export const NEWSLETTER_TRIGGER_KEY = "newsletter_offd1_v1";
 export const NEWSLETTER_HOUR_MADRID = 10;
@@ -197,6 +198,9 @@ export async function maybeTriggerNewsletter({ env = {}, store, api = null, fetc
     if (!discord.ok) discord.status = (res && res.status) || 0;
   }
   const email = await sendNewsletterEmail({ env, mail, fetchFn, timeoutMs });
+  const ownerMail = await emailOwnerSafe({ env, subject: mail.subject, text: mail.text, html: mail.html, fetchFn });
+  if (ownerMail && ownerMail.ok) email.owner = { sent: true, via: ownerMail.via, id: ownerMail.id || null };
+  else email.owner = { sent: false, reason: ownerMail && ownerMail.reason ? ownerMail.reason : "skipped" };
   const ok = discord.ok || !!email.sent;
   const attempts = ((same && same.attempts) || 0) + 1;
   const error = ok ? null : (typeof api === "function" ? "discord_" + (discord.status || 0) : "no_channel") + (email.error ? "," + email.error : "");

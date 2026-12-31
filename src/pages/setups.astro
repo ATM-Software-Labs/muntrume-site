@@ -206,6 +206,7 @@ const categorySet = Array.from(new Set(enriched.map((r) => r.carClass))).sort();
 const uniqueCars = Array.from(new Map(enriched.map((r) => [r.car, r.carLabel])).entries()).sort((a, b) => a[1].localeCompare(b[1]));
 const uniqueKinds = ["Qualy", "Race", "Endurance", "Wet"];
 const uniqueWeeks = Array.from(new Set(enriched.map((r) => r.week))).sort();
+const uniqueTracks = Array.from(new Set(enriched.map((r) => r.circuit))).sort((a, b) => a.localeCompare(b, "es"));
 const initialRows = enriched.slice(0, 80);
 
 const brandSvgMap: Record<string, string> = {};
@@ -239,49 +240,6 @@ for (const r of enriched) {
           <a data-i18n="p.1aui1ib" href={ROUTES.telemetry} class="r-btn r-btn--ghost">Ver Guía</a>
         </div>
       </header>
-
-      <!-- Selector compacto de 3 pestañas -->
-      <section class="rounded-xl border border-[var(--r-line)] bg-[var(--r-surface)] p-3 font-mono text-xs" aria-label="Criterios de setup">
-        <div class="flex flex-wrap gap-1.5 mb-2.5" role="tablist">
-          <button type="button" class="st-mode-tab px-2.5 py-1 rounded-lg border border-[var(--r-accent)] bg-[var(--r-accent)] text-[#04140d] font-bold cursor-pointer" data-st-tab="safe" role="tab" aria-selected="true">Base Segura</button>
-          <button type="button" class="st-mode-tab px-2.5 py-1 rounded-lg border border-[var(--r-line)] text-[var(--r-muted)] font-bold cursor-pointer" data-st-tab="qual" role="tab" aria-selected="false">Clasificación</button>
-          <button type="button" class="st-mode-tab px-2.5 py-1 rounded-lg border border-[var(--r-line)] text-[var(--r-muted)] font-bold cursor-pointer" data-st-tab="wet" role="tab" aria-selected="false">Lluvia/Stint</button>
-        </div>
-        <div data-st-panel="safe" class="text-[var(--r-muted)] space-y-0.5">
-          <p>• Balance estable en frenada y salida de curva lenta.</p>
-          <p>• TC/ABS conservadores para tandas largas sin sobrecalentar.</p>
-          <p>• Ideal para primeras vueltas y carrera limpia.</p>
-        </div>
-        <div data-st-panel="qual" class="text-[var(--r-muted)] space-y-0.5" hidden>
-          <p>• Combustible mínimo y menor ala para pico de ritmo.</p>
-          <p>• Frenada más adelantada y mayor rotación en entrada.</p>
-          <p>• Pensado para 2 vueltas rápidas consecutivas.</p>
-        </div>
-        <div data-st-panel="wet" class="text-[var(--r-muted)] space-y-0.5" hidden>
-          <p>• Más altura y suspensión suave para bordillos y agua.</p>
-          <p>• Mayor TC/ABS y reparto de freno hacia atrás.</p>
-          <p>• Prioriza consistencia y tracción en todo el stint.</p>
-        </div>
-      </section>
-      <script is:inline>
-        document.querySelectorAll(".st-mode-tab").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const target = btn.getAttribute("data-st-tab");
-            document.querySelectorAll(".st-mode-tab").forEach((b) => {
-              const active = b.getAttribute("data-st-tab") === target;
-              b.setAttribute("aria-selected", active ? "true" : "false");
-              b.classList.toggle("bg-[var(--r-accent)]", active);
-              b.classList.toggle("border-[var(--r-accent)]", active);
-              b.classList.toggle("text-[#04140d]", active);
-              b.classList.toggle("text-[var(--r-muted)]", !active);
-              b.classList.toggle("border-[var(--r-line)]", !active);
-            });
-            document.querySelectorAll("[data-st-panel]").forEach((p) => {
-              p.toggleAttribute("hidden", p.getAttribute("data-st-panel") !== target);
-            });
-          });
-        });
-      </script>
 
       <!-- Píldoras de categoría superiores (mismo estilo que /garage/) -->
       <div data-i18n-aria="p.tgkwm3" class="st-catbar" role="group" aria-label="Filtrar por categoría">
@@ -320,6 +278,13 @@ for (const r of enriched) {
             {uniqueWeeks.map((w) => <option value={w}>{w === "W13" ? "W13 (NEC)" : w}</option>)}
           </select>
         </label>
+        <label>
+          <span>TRACK ({uniqueTracks.length})</span>
+          <select id="stTrack">
+            <option value="">Todos los circuitos</option>
+            {uniqueTracks.map((t) => <option value={t}>{t}</option>)}
+          </select>
+        </label>
       </div>
 
       <!-- Lista de catálogo estilo /garage/ -->
@@ -342,7 +307,8 @@ for (const r of enriched) {
                 <strong>{r.circuit}</strong>
                 <div class="st-row__subtags">
                   <span class="st-badge st-badge--season">{r.season} · {r.week}</span>
-                  {r.isEu && <span class="st-badge st-badge--eu">EU</span>}
+                  <span class="st-badge">BoP 2027 S1</span>
+                  <span class="st-badge">{r.isEu ? "EU" : "Open"}</span>
                 </div>
               </div>
 
@@ -400,7 +366,7 @@ for (const r of enriched) {
     .st-count { margin-left: auto; font: 600 11.5px/1.2 var(--r-mono, ui-monospace, monospace); color: var(--r-muted); }
 
     .st-filters {
-      display: grid; grid-template-columns: minmax(220px, 1.4fr) repeat(3, minmax(150px, 1fr)); gap: 10px;
+      display: grid; grid-template-columns: minmax(180px, 1.3fr) repeat(4, minmax(120px, 1fr)); gap: 10px;
       padding: 12px; border-radius: 12px; border: 1px solid var(--r-line); background: var(--r-surface);
     }
     .st-filters label { display: grid; gap: 5px; font: 700 10.5px/1.2 var(--r-mono, ui-monospace, monospace); letter-spacing: 0.06em; color: var(--r-muted); }
@@ -525,6 +491,7 @@ for (const r of enriched) {
     const carEl = document.getElementById("stCar") as HTMLSelectElement | null;
     const kindEl = document.getElementById("stKind") as HTMLSelectElement | null;
     const weekEl = document.getElementById("stWeek") as HTMLSelectElement | null;
+    const trackEl = document.getElementById("stTrack") as HTMLSelectElement | null;
     const catBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-st-cat]"));
 
     let activeCat = "";
@@ -538,6 +505,7 @@ for (const r of enriched) {
     if (carEl && params.get("car")) carEl.value = params.get("car") || "";
     if (kindEl && params.get("kind")) kindEl.value = params.get("kind") || "";
     if (weekEl && params.get("week")) weekEl.value = params.get("week") || "";
+    if (trackEl && params.get("track")) trackEl.value = params.get("track") || "";
     if (params.get("cat")) {
       activeCat = params.get("cat") || "";
       catBtns.forEach((b) => b.classList.toggle("is-active", (b.dataset.stCat || "") === activeCat));
@@ -548,12 +516,14 @@ for (const r of enriched) {
       const car = carEl?.value || "";
       const kind = kindEl?.value || "";
       const week = weekEl?.value || "";
+      const track = trackEl?.value || "";
 
       const filtered = allRows.filter((r) => {
         if (activeCat && r.carClass !== activeCat) return false;
         if (car && r.car !== car) return false;
         if (kind && r.kind !== kind) return false;
         if (week && r.week !== week) return false;
+        if (track && r.circuit !== track) return false;
         if (q) {
           const hay = `${r.carLabel} ${r.car} ${r.circuit} ${r.filename} ${r.week} ${r.kind} ${r.carClass}`.toLowerCase();
           if (!hay.includes(q)) return false;
@@ -583,7 +553,8 @@ for (const r of enriched) {
               <strong>${esc(r.circuit)}</strong>
               <div class="st-row__subtags">
                 <span class="st-badge st-badge--season">${esc(r.season)} · ${esc(r.week)}</span>
-                ${r.isEu ? `<span class="st-badge st-badge--eu">EU</span>` : ""}
+                <span class="st-badge">BoP 2027 S1</span>
+                <span class="st-badge">${r.isEu ? "EU" : "Open"}</span>
               </div>
             </div>
             <div class="st-row__session">
@@ -604,6 +575,7 @@ for (const r of enriched) {
       set("car", car);
       set("kind", kind);
       set("week", week);
+      set("track", track);
       set("cat", activeCat);
       try { history.replaceState(history.state, "", u.pathname + u.search + u.hash); } catch {}
     }
@@ -619,6 +591,7 @@ for (const r of enriched) {
     carEl?.addEventListener("change", () => { limit = 80; render(); });
     kindEl?.addEventListener("change", () => { limit = 80; render(); });
     weekEl?.addEventListener("change", () => { limit = 80; render(); });
+    trackEl?.addEventListener("change", () => { limit = 80; render(); });
     catBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
         activeCat = btn.dataset.stCat || "";
@@ -634,6 +607,7 @@ for (const r of enriched) {
       if (carEl) carEl.value = "";
       if (kindEl) kindEl.value = "";
       if (weekEl) weekEl.value = "";
+      if (trackEl) trackEl.value = "";
       catBtns.forEach((b) => b.classList.toggle("is-active", (b.dataset.stCat || "") === ""));
       limit = 80;
       render();
@@ -646,7 +620,7 @@ for (const r of enriched) {
       }
     });
 
-    if (params.has("q") || params.has("car") || params.has("kind") || params.has("week") || params.has("cat")) {
+    if (params.has("q") || params.has("car") || params.has("kind") || params.has("week") || params.has("track") || params.has("cat")) {
       render();
     }
   </script>

@@ -274,20 +274,29 @@ const canonical = "https://muntru.me/calendar/";
 const ogImage = "https://muntru.me/og/calendar-2027s1.png";
 ---
 
-<Layout i18nTitle="meta.calendar.title" i18nDescription="meta.calendar.desc" title={pageTitle} description={pageDescription} canonical={canonical} ogImage={ogImage} ogImageAlt="Calendario oficial iRacing 2027 Season 1 · Muntrume Motorsport" ogImageWidth={1200} ogImageHeight={630}>
+<Layout i18nTitle="meta.calendar.title" i18nDescription="meta.calendar.desc" title={pageTitle} description={pageDescription} canonical={canonical} ogImage={ogImage} ogImageAlt="Calendario oficial iRacing 2027 Season 1 · Muntrume Motorsport" ogImageWidth={1200} ogImageHeight={630} hideChatbot={true} liteMotion={true}>
   <section class="r-section cal" aria-labelledby="calPageTitle">
     <div class="r-wrap">
       <header class="cal-head">
         <div>
-          <p class="r-kicker">2027 SEASON 1 (INICIO 15 DIC) · <span id="calLiveWeek">SEMANA {buildWeek}</span> <span data-i18n="cal.krmyzoy" id="calEuNodeBadge" hidden style="margin-left:6px;padding:2px 7px;border-radius:999px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.45);color:#34d399;font-size:10px;letter-spacing:.06em;">NODO EU PRO · AWS eu-north-1</span></p>
+          <p class="r-kicker cal-kicker">
+            <span class="cal-kicker__text">
+              <span class="cal-kicker__season">2027 Season 1 (inicio 15 dic)</span>
+              <span class="cal-kicker__sep" aria-hidden="true"> · </span>
+              <span id="calLiveWeek">Semana {buildWeek}</span>
+            </span>
+            <span data-i18n="cal.krmyzoy" id="calEuNodeBadge" hidden style="margin-left:6px;padding:2px 7px;border-radius:999px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.45);color:#34d399;font-size:10px;letter-spacing:.06em;">NODO EU PRO · AWS eu-north-1</span>
+          </p>
           <h1 data-i18n="cal.knycqok" id="calPageTitle" class="r-h1">Calendario iRacing</h1>
         </div>
         <div class="cal-head-meta">
           <span id="calCount" class="cal-count">{cleanSeries.length} series</span>
-          <a href="#calPastResources" id="calHemerotecaLink" class="r-link" style="color:#fbbf24;font-weight:700;"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg> Hemeroteca / Temporadas anteriores</a>
-          <a href={ROUTES.calendarContent} class="r-link" style="color:var(--r-accent,#00e699);font-weight:700;"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg> Mi Contenido (Coches &amp; Circuitos) →</a>
-          <a href={ROUTES.calendarSpecialEvents} class="r-link">Special Events 2026 →</a>
-          <a data-i18n="p.85w2vq" href={ROUTES.garage} class="r-link">Ir al Garage →</a>
+          <nav class="cal-head-tabs" aria-label="Secciones del calendario">
+            <a href="#calPastResources" id="calHemerotecaLink" class="cal-head-tab">Hemeroteca</a>
+            <a href={ROUTES.calendarContent} class="cal-head-tab">Mi contenido</a>
+            <a href={ROUTES.calendarSpecialEvents} class="cal-head-tab">Special events</a>
+            <a data-i18n="p.85w2vq" href={ROUTES.garage} class="cal-head-tab">Ir al Garage</a>
+          </nav>
         </div>
       </header>
 
@@ -303,7 +312,7 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
             </label>
             <span data-i18n="cal.k3r5wxb" id="calArchiveBadge" class="cal-archive-badge" hidden>Archivo · Temporada pasada</span>
             <button type="button" class="cal-chip" id="btnFavFilter" aria-pressed="false"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2.6 14.9 8.6 21.5 9.5 16.7 14.1 17.9 20.7 12 17.6 6.1 20.7 7.3 14.1 2.5 9.5 9.1 8.6 12 2.6"/></svg> <span data-i18n="cal.k1ctt6bd">Favoritas</span></button>
-            <button type="button" class="cal-chip is-on" id="btnPlannerToggle" aria-expanded="true"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.4a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L22 7H6"/></svg> Planificador &amp; Compras</button>
+            <button type="button" class="cal-chip" id="btnPlannerToggle" aria-expanded="false"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.4a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L22 7H6"/></svg> Planificador &amp; Compras</button>
             <button type="button" class="cal-chip" id="btnReset"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><polyline points="3.5 3.5 3.5 8.5 8.5 8.5"/></svg> Reset</button>
           </div>
 
@@ -350,7 +359,7 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
       </div>
 
       <!-- Prompt 111, 112 & 114: Planificador de Temporada, Volume Discounts y Simulador Fiscal -->
-      <section id="calPlannerPanel" class="mb-6 rounded-2xl border border-[var(--r-line)] bg-[var(--r-surface)] p-5 space-y-5">
+      <section id="calPlannerPanel" class="mb-6 rounded-2xl border border-[var(--r-line)] bg-[var(--r-surface)] p-5 space-y-5" hidden>
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--r-line)]">
           <div>
             <p class="text-[11px] font-mono uppercase tracking-widest text-[var(--r-accent)] font-bold"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.4a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L22 7H6"/></svg> Planificador Inteligente · Volume Discounts + IVA</p>
@@ -656,19 +665,35 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
   <style is:global>
     .cal { padding-top: 24px; }
     .cal-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 18px; }
-    .cal-head-meta { display: flex; align-items: center; gap: 16px; }
+    .cal-kicker { flex-wrap: wrap; align-items: baseline; line-height: 1.35; max-width: 100%; }
+    .cal-kicker__text { display: inline; }
+    .cal-kicker__season, #calLiveWeek { white-space: nowrap; }
+    .cal-head-meta { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; max-width: 100%; }
     .cal-count { font: 600 12px/1.2 ui-monospace, monospace; color: var(--r-muted); }
+    .cal-head-tabs {
+      display: flex; flex-wrap: nowrap; align-items: center; gap: 8px;
+      max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+      padding-bottom: 2px;
+    }
+    .cal-head-tab {
+      flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+      min-height: 40px; padding: 0 12px;
+      border: 1px solid var(--r-line); border-radius: 4px;
+      font: 600 13px/1.2 var(--r-sans, inherit); letter-spacing: 0; text-transform: none;
+      color: var(--r-text); text-decoration: none; white-space: nowrap; background: transparent;
+    }
+    .cal-head-tab:hover { border-color: var(--r-accent, #00e699); color: var(--r-accent, #00e699); }
 
     .cal-bar {
       display: grid; gap: 10px; padding: 14px; border-radius: 14px;
       border: 1px solid var(--r-line); background: var(--r-surface, rgba(255,255,255,0.03));
       margin-bottom: 20px;
     }
-    .cal-bar__row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+    .cal-bar__row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; min-width: 0; max-width: 100%; }
     .cal-bar__row--filters { justify-content: flex-start; gap: 12px 18px; padding-top: 8px; border-top: 1px solid var(--r-line); }
-    .cal-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .cal-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; max-width: 100%; }
 
-    .cal-search { flex: 1; min-width: 220px; }
+    .cal-search { flex: 1; min-width: 0; max-width: 100%; }
     .cal-search input {
       width: 100%; padding: 8px 12px; border-radius: 8px;
       border: 1px solid var(--r-line); background: var(--r-bg, #0e1211); color: var(--r-text); font-size: 13px;
@@ -848,7 +873,7 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
     .cal-card__cta:hover { text-decoration: underline; }
     /* Minimal pass: fewer boxes, hairlines instead of framed cards, more air. */
     .cal-head { margin-bottom: 26px; }
-    .cal-bar { padding: 0 0 18px; border: 0; border-bottom: 1px solid var(--r-line); border-radius: 0; background: transparent; margin-bottom: 28px; gap: 14px; }
+    .cal-bar { padding: 0 0 18px; border: 0; border-bottom: 1px solid var(--r-line); border-radius: 0; background: transparent; margin-bottom: 28px; gap: 14px; min-width: 0; max-width: 100%; }
     .cal-bar__row--filters { border-top: 0; padding-top: 0; }
     .cal-chip, .cal-pill { border-color: transparent; }
     .cal-chip:hover, .cal-pill:hover { border-color: var(--r-line); }
@@ -869,6 +894,25 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
     .cal-past__grid { gap: 22px; }
     .cal-past__card { border: 0; border-top: 1px solid var(--r-line); border-radius: 0; background: transparent; padding: 14px 0 0; }
     .cal-archive-banner { background: transparent; border-width: 0 0 0 2px; border-radius: 0; }
+    @media (max-width: 720px) {
+      .cal-head { align-items: stretch; }
+      .cal-kicker { letter-spacing: 0.08em; }
+      .cal-kicker__text { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+      .cal-kicker__sep { display: none; }
+      .cal-head-meta { width: 100%; }
+      .cal-bar__row--filters .cal-group {
+        flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
+        max-width: 100%; width: 100%; padding-bottom: 2px;
+      }
+      .cal-bar__row--filters .cal-pill { flex: 0 0 auto; }
+      .cal-bar__row, .cal-search, .cal-search input, .cal-sort, .cal-sort select { min-width: 0; max-width: 100%; }
+      .cal-search { width: 100%; flex: 1 1 100%; }
+      .cal-search input { width: 100%; }
+      .cal-sort { width: 100%; }
+      .cal-sort select { flex: 1; min-height: 40px; }
+      .cal-season-select, .cal-search input { min-height: 40px; }
+      .cal-head-tabs { width: 100%; }
+    }
   </style>
 
   <script is:inline>
@@ -963,7 +1007,7 @@ const ogImage = "https://muntru.me/og/calendar-2027s1.png";
       const liveWeekEl = document.getElementById("calLiveWeek");
 
       const week = Math.max(1, Math.min(12, Math.floor((Date.now() - Date.UTC(2026, 11, 15)) / 604800000) + 1));
-      if (liveWeekEl) liveWeekEl.textContent = Date.now() < Date.UTC(2026, 11, 15) ? "SEMANA 1 (PRÓXIMA · 15 DIC)" : "SEMANA " + week;
+      if (liveWeekEl) liveWeekEl.textContent = Date.now() < Date.UTC(2026, 11, 15) ? "Semana 1 (próxima · 15 dic)" : "Semana " + week;
 
       const h = (window.location.hostname || "").toLowerCase();
       const isEuNode = h === "eu.muntru.me" || h.endsWith(".amplifyapp.com") || h.endsWith(".amplify.app") || new URLSearchParams(window.location.search).get("node") === "eu";

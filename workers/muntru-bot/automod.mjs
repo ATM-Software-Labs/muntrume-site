@@ -12,6 +12,7 @@ export const ALLOWED_DOMAINS = Object.freeze([
   "iraceplan.com",
   "youtube.com",
   "youtu.be",
+  "trujillomingorance.com",
 ]);
 
 const URL_RE = /https?:\/\/[^\s<>()]+/gi;

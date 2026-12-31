@@ -146,8 +146,11 @@ test("gateway /alta: missing or failing staff channel returns a visible error, n
     await dispatch(missing.bot, altaInteraction());
     const missingCb = missing.replies.find((r) => r.route.includes("/callback"));
     assert.ok(missingCb, "interaction callback sent");
-    assert.doesNotMatch(missingCb.body.data.content, /Solicitud enviada al staff/);
-    assert.match(missingCb.body.data.content, /No se pudo enviar tu solicitud al staff/);
+    assert.equal(missingCb.body.type, 5, "/alta acks within 3s with a deferred reply");
+    const missingEdit = missing.replies.find((r) => r.method === "PATCH" && String(r.route).includes("/messages/@original"));
+    assert.ok(missingEdit, "/alta edits the deferred reply");
+    assert.doesNotMatch(missingEdit.body.content, /Solicitud enviada al staff/);
+    assert.match(missingEdit.body.content, /No se pudo enviar tu solicitud al staff/);
     assert.equal(missing.replies.some((r) => /\/channels\/undefined\/messages/.test(r.route)), false);
     assert.ok(errors.some((line) => /onb_staff_channel_missing/.test(line)));
 
@@ -160,8 +163,11 @@ test("gateway /alta: missing or failing staff channel returns a visible error, n
     await dispatch(failing.bot, altaInteraction());
     const failedCb = failing.replies.find((r) => r.route.includes("/callback"));
     assert.ok(failedCb, "interaction callback sent after staff post failure");
-    assert.doesNotMatch(failedCb.body.data.content, /Solicitud enviada al staff/);
-    assert.match(failedCb.body.data.content, /No se pudo enviar tu solicitud al staff/);
+    assert.equal(failedCb.body.type, 5);
+    const failedEdit = failing.replies.find((r) => r.method === "PATCH" && String(r.route).includes("/messages/@original"));
+    assert.ok(failedEdit);
+    assert.doesNotMatch(failedEdit.body.content, /Solicitud enviada al staff/);
+    assert.match(failedEdit.body.content, /No se pudo enviar tu solicitud al staff/);
     assert.equal(failing.replies.some((r) => r.route === "/channels/100000000000000003/messages" && r.method === "POST"), true);
     assert.ok(errors.some((line) => /onb_staff_post_failed/.test(line) && /403/.test(line)));
   } finally {
@@ -179,5 +185,8 @@ test("gateway /alta: configured staff channel posts the request before confirmin
   assert.equal(staff.body.embeds.length, 1);
   const cb = replies.find((r) => r.route.includes("/callback"));
   assert.ok(cb);
-  assert.match(cb.body.data.content, /Solicitud enviada al staff/);
+  assert.equal(cb.body.type, 5);
+  const edit = replies.find((r) => r.method === "PATCH" && String(r.route).includes("/messages/@original"));
+  assert.ok(edit);
+  assert.match(edit.body.content, /Solicitud enviada al staff/);
 });

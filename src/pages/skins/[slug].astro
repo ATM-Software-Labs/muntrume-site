@@ -27,7 +27,7 @@ const studioHref = `/skins/?car=${encodeURIComponent(car.carFolder)}`;
 const apiHref = `/api/skins/${slug}.json`;
 ---
 
-<Layout title={title} description={description} canonical={canonical}>
+<Layout title={title} description={description} canonical={canonical} hideChatbot={true} liteMotion={true}>
   <main class="r-wrap py-10 sm:py-14">
     <nav class="text-xs font-mono text-[var(--r-muted)] mb-4 flex flex-wrap gap-2">
       <a data-i18n="p.1fnin7k" href={ROUTES.home} class="hover:text-[var(--r-accent)]">Inicio</a>
@@ -65,7 +65,7 @@ const apiHref = `/api/skins/${slug}.json`;
       {car.previewImg && (
         <div class="lg:col-span-5">
           <div class="aspect-[16/9] rounded-xl overflow-hidden border border-[var(--r-line)] bg-[var(--r-bg-2)]">
-            <img src={car.previewImg} alt={`${car.brand} ${car.model}`} width="640" height="360" loading="eager" decoding="async" class="w-full h-full object-cover object-center" />
+            <img src={car.previewImg} alt={`${car.brand} ${car.model}`} width="640" height="360" loading="lazy" decoding="async" class="w-full h-full object-cover object-center" />
           </div>
         </div>
       )}

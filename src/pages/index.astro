@@ -1,12 +1,9 @@
 ---
 import { ROUTES } from "../lib/site-links";
 import Layout from '../layouts/Layout.astro';
-import DriverCard from '../components/DriverCard.astro';
-import TeamBand from '../components/TeamBand.astro';
-import { PILOTOS, LICENCE_UPDATED_LABEL } from '../lib/pilotos';
+import { PILOTOS } from '../lib/pilotos';
 import catalog from '../../public/assets/data/catalog_index.json';
 import schedule from '../../desktop/src/season_schedule_2027_s1.json';
-import desktopPkg from '../../desktop/package.json';
 import { OFFICIAL_BRAND_PATHS } from '../../desktop/src/cars/brand-icons';
 import { getSeriesLogoEntry } from '../lib/car-series';
 import { CAR_CATALOG_LIST } from '../../desktop/src/cars/catalog';
@@ -231,25 +228,21 @@ const WEEK_PICKS: {
   car?: string;
   cars?: string;
 }[] = [
-  { id: 'gt-sprint-series-by-simucube-2026-season-4', family: 'gt3', pool: 'sport', order: 1, alt: 0, badge: 'GT3 OPEN', mark: 'GT3', cars: GT3_CARS },
-  { id: 'imsa-iracing-series-by-go-fast-2026-season-4', family: 'imsa', pool: 'sport', order: 2, alt: 0, badge: 'IMSA OPEN', mark: 'IMSA', cars: IMSA_CARS },
-  { id: 'iracing-porsche-cup-by-conspit-2026-season-4', family: 'porsche', pool: 'sport', order: 3, alt: 0, badge: 'PORSCHE CUP', mark: 'CUP', car: 'porsche992cup' },
-  { id: 'gt4-falken-tyre-challenge-2026-season-4', family: 'gt4', pool: 'sport', order: 4, alt: 0, badge: 'GT4', mark: 'GT4' },
-  { id: 'production-car-challenge-by-sim-lab-2026-season-4', family: 'touring', pool: 'sport', order: 5, alt: 0, badge: 'TOURING', mark: 'PCC', cars: PCC_CARS },
-  { id: 'formula-c-super-formula-lights-by-rss-2026-season-4', family: 'sfl', pool: 'formula', order: 1, alt: 0, badge: 'SFL OPEN', mark: 'SFL', car: 'superformulalights324' },
-  { id: 'fia-formula-4-challenge-fixed-2026-season-4', family: 'f4', pool: 'formula', order: 2, alt: 0, badge: 'FIA F4', mark: 'F4' },
-  { id: 'formula-b-super-formula-series-2026-season-4', family: 'sf23', pool: 'formula', order: 3, alt: 0, badge: 'SF23', mark: 'SF23' },
-  { id: 'formula-vee-series-by-trophi-ai-2026-season-4', family: 'vee', pool: 'formula', order: 4, alt: 0, badge: 'FORMULA VEE', mark: 'VEE' },
-  { id: 'motorsport-uk-ff-1600-trophy-by-thrustmaster-2026-season-4', family: 'vee', pool: 'formula', order: 4, alt: 1, badge: 'FF1600', mark: 'FF' },
-  { id: 'formula-1600-rookie-series-by-asetek-racing-2026-season-4', family: 'vee', pool: 'formula', order: 4, alt: 2, badge: 'FF1600', mark: 'FF' },
-  { id: 'nascar-class-a-series-2026-season-4', family: 'nascar', pool: 'oval', order: 1, alt: 0, badge: 'NASCAR', mark: 'NAS' },
-  { id: 'arca-menards-series-2026-season-4-fixed', family: 'arca', pool: 'oval', order: 2, alt: 0, badge: 'ARCA', mark: 'ARCA' },
-  { id: 'draft-master-challenge-by-simagic-2026-season-4', family: 'draft', pool: 'oval', order: 3, alt: 0, badge: 'DRAFT MASTER', mark: 'DFT' },
-  { id: 'cars-tour-late-model-stocks-2026-season-4', family: 'late', pool: 'oval', order: 4, alt: 0, badge: 'LATE MODEL', mark: 'LM' },
+  { id: 'gt-sprint-series-by-simucube-2027-season-1', family: 'gt3', pool: 'sport', order: 1, alt: 0, badge: 'GT3 OPEN', mark: 'GT3', cars: GT3_CARS },
+  { id: 'imsa-iracing-series-by-go-fast-2027-season-1', family: 'imsa', pool: 'sport', order: 2, alt: 0, badge: 'IMSA OPEN', mark: 'IMSA', cars: IMSA_CARS },
+  { id: 'iracing-porsche-cup-by-conspit-2027-season-1', family: 'porsche', pool: 'sport', order: 3, alt: 0, badge: 'PORSCHE CUP', mark: 'CUP', car: 'porsche992cup' },
+  { id: 'gt4-falken-tyre-challenge-2027-season-1', family: 'gt4', pool: 'sport', order: 4, alt: 0, badge: 'GT4', mark: 'GT4' },
+  { id: 'production-car-challenge-by-sim-lab-2027-season-1', family: 'touring', pool: 'sport', order: 5, alt: 0, badge: 'TOURING', mark: 'PCC', cars: PCC_CARS },
+  { id: 'formula-c-super-formula-lights-2027-season-1', family: 'sfl', pool: 'formula', order: 1, alt: 0, badge: 'SFL OPEN', mark: 'SFL', car: 'superformulalights324' },
+  { id: 'fia-formula-4-challenge-fixed-2027-season-1', family: 'f4', pool: 'formula', order: 2, alt: 0, badge: 'FIA F4', mark: 'F4' },
+  { id: 'formula-b-super-formula-series-2027-season-1', family: 'sf23', pool: 'formula', order: 3, alt: 0, badge: 'SF23', mark: 'SF23' },
+  { id: 'formula-vee-series-2027-season-1', family: 'vee', pool: 'formula', order: 4, alt: 0, badge: 'FORMULA VEE', mark: 'VEE' },
+  { id: 'motorsport-uk-ff-1600-trophy-2027-season-1', family: 'vee', pool: 'formula', order: 4, alt: 1, badge: 'FF1600', mark: 'FF' },
+  { id: 'formula-1600-rookie-series-by-asetek-racing-2027-season-1', family: 'vee', pool: 'formula', order: 4, alt: 2, badge: 'FF1600', mark: 'FF' },
 ];
 
 function shortSeriesName(name: string): string {
-  return name.replace(/\s*-?\s*2026 Season.*$/i, '').trim();
+  return name.replace(/\s*-?\s*202[67] Season.*$/i, '').trim();
 }
 
 function buildWeekEntries(seriesList: { id: string; name: string; category?: string; weeks: { week_num: number; track_name: string; config?: string; duration?: string }[] }[]): WeekEntry[] {
@@ -329,222 +322,88 @@ const figs = [
   { n: catalog.cars.length, k: "home.fig.cars", l: "Coches" },
   { n: catalog.circuits.length, k: "home.fig.tracks", l: "Circuitos" },
 ];
-const appVersion = desktopPkg.version;
 ---
 
 <Layout title={pageTitle} description={pageDescription} keywords={pageKeywords} canonical="https://muntru.me/" ogImage="https://muntru.me/assets/img/og-home.jpg" ogImageAlt="Muntrume Motorsport (MMT)" translated i18nTitle="home.meta.title" i18nDescription="home.meta.desc">
   <link slot="head" rel="preload" as="image" type="image/avif" fetchpriority="high" imagesrcset="/assets/img/hero-bg-640.avif 640w, /assets/img/hero-bg-960.avif 960w, /assets/img/hero-bg-1280.avif 1280w" imagesizes="100vw" />
   <script slot="head" is:inline>if(location.hostname==="docs.muntru.me"&&(location.pathname==="/"||location.pathname==="/index.html")){location.replace("/docs/"+location.search+location.hash);}</script>
 
-  <!-- ===================================================================== -->
-  <!-- 1. GOOGLE-STYLE CINEMATIC HERO + LIVE TELEMETRY COCKPIT STAGE          -->
-  <!-- ===================================================================== -->
-  <section class="r-hero g-hero-stage" aria-labelledby="heroTitle">
-    <picture>
-      <source type="image/avif" srcset="/assets/img/hero-bg-640.avif 640w, /assets/img/hero-bg-960.avif 960w, /assets/img/hero-bg-1280.avif 1280w" sizes="100vw" />
-      <source type="image/webp" srcset="/assets/img/hero-bg-640.webp 640w, /assets/img/hero-bg-960.webp 960w, /assets/img/hero-bg-1280.webp 1280w, /assets/img/hero-bg.webp 1920w" sizes="100vw" />
-      <img data-i18n-alt="p.su6gt9" src="/assets/img/hero-bg-1280.webp" width="1920" height="1080" alt="Muntrume Motorsport en pista" fetchpriority="high" decoding="async" class="g-hero-bg" />
-    </picture>
-
-    <!-- Animated ambient aurora & telemetry laser lines -->
-    <div class="g-hero-aurora" aria-hidden="true"></div>
-
-    <div class="r-wrap g-hero-grid">
-      <div class="g-hero-copy relative rounded-2xl p-4 sm:p-6 bg-gradient-to-r from-black/85 via-black/60 to-transparent">
-        <div class="g-hero-pills">
-          <button data-i18n-title="p.64bjer" type="button" id="heroLocalBridgeBadge" hidden class="g-bridge-live-pill" title="Lanzar Overlays directamente en tu iRacing local">
-            <span class="g-live-dot" aria-hidden="true"></span>
-            <span id="heroLocalBridgeText">MMT Sync Detectado · Lanzar HUD</span>
-          </button>
+  <section class="r-hero ed-hero" aria-labelledby="heroTitle">
+    <div class="ed-hero-media">
+      <picture>
+        <source type="image/avif" srcset="/assets/img/hero-bg-640.avif 640w, /assets/img/hero-bg-960.avif 960w, /assets/img/hero-bg-1280.avif 1280w" sizes="100vw" />
+        <source type="image/webp" srcset="/assets/img/hero-bg-640.webp 640w, /assets/img/hero-bg-960.webp 960w, /assets/img/hero-bg-1280.webp 1280w, /assets/img/hero-bg.webp 1920w" sizes="100vw" />
+        <img data-i18n-alt="p.su6gt9" src="/assets/img/hero-bg-1280.webp" width="1920" height="1080" alt="Muntrume Motorsport en pista" fetchpriority="high" decoding="async" loading="eager" class="g-hero-bg" />
+      </picture>
+    </div>
+    <div class="r-wrap">
+      <div class="ed-hero-copy">
+        <p class="ed-kicker" data-i18n="home.kicker">Equipo iRacing · Sant Andreu, Barcelona</p>
+        <h1 id="heroTitle" class="r-h1">Muntrume Motorsport</h1>
+        <p class="r-lead" data-i18n="home.lead">Sim racing con criterio de ingeniería. Setups .sto, telemetría y catálogo abierto, sin cuenta.</p>
+        <div class="ed-cta">
+          <a href={ROUTES.garage} class="r-btn r-btn--primary" data-i18n="home.cta.vault">Entrar al Garage</a>
+          <a href={ROUTES.setups} class="r-btn r-btn--ghost" data-i18n="home.cta.setups">Catálogo de setups</a>
+          <a href={ROUTES.cars} class="r-btn r-btn--ghost" data-i18n="home.cta.cars">Coches</a>
         </div>
-
-        <h1 id="heroTitle" class="r-h1 g-hero-title">Muntrume Motorsport</h1>
-
-        <div class="r-hero__cta">
-          <a href={ROUTES.app} class="r-btn r-btn--primary g-btn-glow">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-            <span data-i18n="p.tfkxc0">Setup Vault / MMT Sync</span>
-          </a>
-        </div>
-
-        <div class="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] text-slate-300/90" aria-label="Accesos rápidos">
-          <a href={ROUTES.discord} class="hover:text-white underline underline-offset-2">Unirse a Discord</a>
-          <span aria-hidden="true" class="text-white/25">·</span>
-          <a href={ROUTES.join} class="hover:text-white underline underline-offset-2">Unirse al equipo</a>
-          <span aria-hidden="true" class="text-white/25">·</span>
-          <a href={ROUTES.contact} class="hover:text-white underline underline-offset-2">Partners</a>
-          <span aria-hidden="true" class="text-white/25">·</span>
-          <a href="https://github.com/ATM-Software-Labs/muntrume-site/issues" target="_blank" rel="noopener noreferrer" class="hover:text-white underline underline-offset-2">Mejorar MMT Sync ↗</a>
+        <div class="ed-links">
+          <a href={ROUTES.pilotos} data-i18n="home.cta.drivers">Conocer a los pilotos</a>
+          <a href={ROUTES.calendar} data-i18n="home.cta.calendar">Calendario</a>
+          <a href={ROUTES.bop} data-i18n="home.cta.bop">BoP</a>
+          <a href="https://skins.muntru.me/" data-i18n="home.cta.skins">Skins Studio</a>
+          <a href={ROUTES.overlay} data-i18n="home.cta.overlay">Overlay HUD</a>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ===================================================================== -->
-  <!-- 1B. INFINITE MANUFACTURER & TELEMETRY TICKER                          -->
-  <!-- ===================================================================== -->
-  <div data-i18n-aria="p.c9vjlo" class="g-brand-ribbon" aria-label="Coches y fabricantes: enlaces a la ficha de cada coche">
-    <div class="g-brand-ribbon__track">
-      {[...SHOWCASE_BRANDS, ...SHOWCASE_BRANDS].map((b, idx) => (
-        <a href={b.href} class="g-brand-chip" aria-label={`${b.full}: ${b.isCarPage ? 'ver ficha del coche' : 'ver setups'}`} tabindex={idx >= SHOWCASE_BRANDS.length ? -1 : undefined} aria-hidden={idx >= SHOWCASE_BRANDS.length ? "true" : undefined}>
-          <svg viewBox="0 0 24 24" width="16" height="16" fill={b.color} aria-hidden="true">
-            <path fill-rule="evenodd" clip-rule="evenodd" d={b.path} />
-          </svg>
-          <strong>{b.full}</strong>
-        </a>
-      ))}
+  <section class="r-section" aria-label="Cifras del catálogo">
+    <div class="r-wrap">
+      <div class="ed-figs">
+        {figs.map((f) => (
+          <div>
+            <strong data-i18n-num={f.n}>{es(f.n)}</strong>
+            <span data-i18n={f.k}>{f.l}</span>
+          </div>
+        ))}
+      </div>
     </div>
-  </div>
+  </section>
 
-  <!-- ===================================================================== -->
-  <!-- 2. GOOGLE HARDWARE BENTO SHOWCASE (ECOSISTEMA MUNTRUME)               -->
-  <!-- ===================================================================== -->
-  <section class="r-section r-section--alt" aria-labelledby="ecosystemTitle">
+  <section class="r-section r-section--alt" aria-labelledby="indexTitle">
     <div class="r-wrap">
       <div class="r-head">
         <div>
-          <p data-i18n="p.3zu1mz" class="r-kicker">Ingeniería Open Source · Ecosistema MMT</p>
-          <h2 id="ecosystemTitle" class="r-h2">Tecnología de competición diseñada al milímetro</h2>
-          <p data-i18n="p.1kxv7jy" class="r-lead">Herramientas nativas creadas en Sant Andreu (Barcelona) para reducir la carga cognitiva en pista: cero suscripciones, cero telemetría espía y máximo rendimiento.</p>
+          <p class="r-kicker" data-i18n="home.index.kicker">Catálogo</p>
+          <h2 id="indexTitle" class="r-h2" data-i18n="home.index.title">Entrar sin registro</h2>
         </div>
-        <a data-i18n="p.17iw8z9" href={ROUTES.app} class="r-link">Explorar suite MMT Sync →</a>
       </div>
-
-      <div class="g-bento-grid">
-        <!-- BENTO 1: MMT SYNC & OVERLAYS 60 FPS (Wide Span 7) -->
-        <article class="g-bento-card g-bento-card--wide" data-g-reveal>
-          <div class="g-bento-card__top">
-            <div class="g-bento-badges">
-              <span class="g-chip-accent">Tauri v2 + Rust</span>
-              <span data-i18n="p.1siuqff" class="g-chip-muted">Ligero · 60 FPS</span>
-              <span class="g-chip-muted">MIT Open Source</span>
-            </div>
-            <a data-i18n-aria="p.dlli9d" href={ROUTES.overlay} class="g-bento-arrow" aria-label="Abrir simulador de Overlays">↗</a>
-          </div>
-
-          <div class="g-bento-split">
-            <div class="g-bento-copy">
-              <h3 class="r-h3">MMT Sync &amp; Overlays</h3>
-              <p data-i18n="p.1au6o8c">Overlays transparentes conectados a la memoria compartida del SDK de iRacing: Standings, Relative, Track Map, Flat Map, combustible, contador de vueltas e incidentes.</p>
-              <div class="g-bento-actions">
-                <a data-i18n="p.lpwcz5" href={ROUTES.overlay} class="r-btn r-btn--primary r-btn--sm">Simulador interactivo</a>
-                <a href={ROUTES.app} class="r-btn r-btn--ghost r-btn--sm">Descargar v{appVersion}</a>
-              </div>
-            </div>
-
-            <!-- Clean Structural HUD Preview (no invented telemetry figures) -->
-            <div class="g-bento-visual" aria-hidden="true">
-              <div class="g-mini-hud">
-                <div class="g-mini-hud__bar">
-                  <span data-i18n="p.rh4z4s">STANDINGS · MULTICLASE</span>
-                  <span class="g-mini-hud__fps">iRSDK LIVE</span>
-                </div>
-                <div class="g-mini-hud__rows">
-                  {PILOTOS.slice(0, 3).map((p, idx) => (
-                    <div class={`g-mini-row${idx === 0 ? " is-leader" : ""}`}>
-                      <span class="pos">P{idx + 1}</span>
-                      <span class={`cls ${idx === 0 ? "gtp" : "gt3"}`}>{idx === 0 ? "GTP" : "GT3"}</span>
-                      <span class="drv">#{p.dorsal} {p.name}</span>
-                      <span class="ir">MMT</span>
-                      <span class="gap">{idx === 0 ? "LÍDER" : "LIVE"}</span>
-                    </div>
-                  ))}
-                </div>
-                <div class="g-mini-hud__foot">
-                  <span>MODOS: <b>RACE · QUALY · REPLAY</b></span>
-                  <span data-i18n="p.13z8ksy" class="ok">SIN FRANJAS</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <!-- BENTO 2: SETUP VAULT .STO + NOMENCLATURA OFICIAL (Span 5) -->
-        <article class="g-bento-card g-bento-card--tall" data-g-reveal>
-          <div class="g-bento-card__top">
-            <div class="g-bento-badges">
-              <span class="g-chip-accent">{es(catalog.total_setups)} archivos .sto</span>
-              <span class="g-chip-muted">{catalog.cars.length} coches</span>
-            </div>
-            <a data-i18n-aria="p.1pgsn02" href={ROUTES.garage} class="g-bento-arrow" aria-label="Abrir Setup Vault">↗</a>
-          </div>
-
-          <h3 data-i18n="p.kdb41c" class="r-h3">Setup Vault &amp; Estándar MMT</h3>
-          <p>Catálogo sincronizado en un clic en <code>Documents\iRacing\setups\MMT</code> con nomenclatura oficial de ingeniería para identificar cada reglaje al instante en el box:</p>
-
-          <!-- Interactive Setup Filename Decoder (from Google Drive MMT_Nomenclatura_Setups) -->
-          <div data-i18n-aria="p.sbxszi" class="g-sto-decoder" aria-label="Estructura oficial de archivos de setup MMT">
-            <div class="g-sto-code">
-              <span data-i18n-title="p.16x5piu" class="t-team" title="Escudería Muntrume Motorsport">MMT</span>_<span data-i18n-title="p.lad6qs" class="t-car" title="Modelo (4-5 letras: F296, P911, M4, P963)">F296</span>_<span data-i18n-title="p.1fw0yri" class="t-trk" title="Circuito oficial">SPA</span>_<span data-i18n-title="p.1rybn0r" class="t-ses" title="Sesión: Q, Q2, R, END, W, SAFE">END</span>_<span data-i18n-title="p.38s7q1" class="t-ver" title="Iteración verificada">V2</span><small>.sto</small>
-            </div>
-            <div class="g-sto-pills">
-              <span><b>Q / Q2</b> Qualy 1–2 vueltas</span>
-              <span><b>R</b> Race Sprint</span>
-              <span><b>END</b> Resistencia</span>
-              <span><b>W</b> Wet / Lluvia</span>
-              <span><b>SAFE</b> Alta estabilidad</span>
-            </div>
-          </div>
-
-          <div class="g-bento-actions" style="margin-top:auto">
-            <a data-i18n="p.tymbjl" href={ROUTES.garage} class="r-btn r-btn--primary r-btn--sm">Abrir el Garage</a>
-            <a href={ROUTES.setupBuilder} class="r-btn r-btn--ghost r-btn--sm">Setup Builder</a>
-          </div>
-        </article>
-
-        <!-- BENTO 3: MUNTRUME AI COPILOT (Span 4) -->
-        <article class="g-bento-card" data-g-reveal>
-          <div class="g-bento-card__top">
-            <div class="g-bento-badges">
-              <span class="g-chip-accent">Muntrume 1.0 Pro</span>
-              <span class="g-chip-muted">1.0 Apex &amp; PitWall</span>
-            </div>
-            <a data-i18n-aria="p.jd0t0q" href={ROUTES.ai} class="g-bento-arrow" aria-label="Abrir Muntrume AI">↗</a>
-          </div>
-          <h3 data-i18n="p.19nr4o4" class="r-h3">Muntrume AI · Copiloto de pista</h3>
-          <p data-i18n="p.l2vfjd">Modelos propios de ingeniería con Artifacts exportables a Word (.doc), PDF y Presentación 16:9, cálculo de combustible, ventanas de parada y diagnóstico de setups .sto.</p>
-          <div class="g-ai-prompt-preview">
-            <code>"Calcula combustible y estrategia GT3 para 8h Indy"</code>
-            <a data-i18n="p.1w5rqrv" href={ROUTES.ai}>Preguntar →</a>
-          </div>
-        </article>
-
-        <!-- BENTO 4: SKINS STUDIO LOCAL-FIRST (Span 4) -->
-        <article class="g-bento-card" data-g-reveal>
-          <div class="g-bento-card__top">
-            <div class="g-bento-badges">
-              <span class="g-chip-accent">100 % Local-First</span>
-              <span class="g-chip-muted">UV 2D · 3D PBR</span>
-            </div>
-            <a data-i18n-aria="p.cgqjtf" href="https://skins.muntru.me/" class="g-bento-arrow" aria-label="Abrir Skins Studio">↗</a>
-          </div>
-          <h3 data-i18n="p.1x4k3ie" class="r-h3">Skins Studio · Editor 2K/4K</h3>
-          <p>Diseña liveries y edita tus propias plantillas <code>.PSD / .PNG / .TGA</code> directamente en el navegador con <code>IndexedDB</code>, sin subir archivos a ningún servidor.</p>
-          <div class="g-bento-actions" style="margin-top:auto">
-            <a data-i18n="p.7emsbl" href="https://skins.muntru.me/" class="r-link">Abrir Skins Studio →</a>
-          </div>
-        </article>
-      </div>
-
-      <!-- Accesos rápidos a subpáginas sin alargar la portada -->
-      <div class="mmt-week-links" style="margin-top:18px;display:flex;flex-wrap:wrap;gap:14px;align-items:center">
-        <a href={ROUTES.calendar} class="r-link">Calendario S4 ({schedule.series.length} series) →</a>
-        <a href={ROUTES.wallpapers} class="r-link">Wallpapers 4K →</a>
-        <a data-i18n="p.1bky3ja" href={ROUTES.about} class="r-link">Quiénes somos →</a>
-        <a data-i18n="p.1vvl4uq" href={ROUTES.noticias} class="r-link">Sala de prensa →</a>
-        <a data-i18n="p.ify6qq" href={ROUTES.recursos} class="r-link">Directorio completo →</a>
+      <div class="ed-index">
+        <a href={ROUTES.garage}>
+          <strong data-i18n="home.index.garage">Garage .sto</strong>
+          <span data-i18n="home.index.garage.d">Setups por coche, circuito y temporada.</span>
+        </a>
+        <a href={ROUTES.setups}>
+          <strong data-i18n="home.index.setups">Setups 2027 S1</strong>
+          <span data-i18n="home.index.setups.d">Filtros por categoría, coche, circuito y semana.</span>
+        </a>
+        <a href={ROUTES.cars}>
+          <strong data-i18n="home.index.cars">Coches road</strong>
+          <span data-i18n="home.index.cars.d">Fichas con vista previa limpia y metadatos compactos.</span>
+        </a>
+        <a href="/overlay/brands/">
+          <strong data-i18n="home.index.brands">Logos HUD</strong>
+          <span data-i18n="home.index.brands.d">Variantes Original, Blanco y Negro sobre Oscuro, Claro o Stream.</span>
+        </a>
       </div>
     </div>
   </section>
 
-  <!-- ===================================================================== -->
-  <!-- 3. ESTA SEMANA EN IRACING                                            -->
-  <!-- ===================================================================== -->
   <section class="r-section" aria-labelledby="weekTitle">
     <div class="r-wrap">
       <div class="r-head">
         <div>
-          <p class="r-kicker">2026 Season 4 · <span id="weekNum">Semana {buildWeek}</span></p>
+          <p class="r-kicker"><span class="r-kicker__text">2027 Season 1 · <span id="weekNum">Semana {buildWeek}</span></span></p>
           <h2 id="weekTitle" class="r-h2">Esta semana en iRacing · <span id="weekNumBadge">Semana {buildWeek}</span></h2>
         </div>
         <a data-i18n="p.108s9o1" href={ROUTES.garage} class="r-link">Ver todos los setups →</a>
@@ -554,18 +413,17 @@ const appVersion = desktopPkg.version;
         <button data-i18n="p.9rhc2r" type="button" class="mmt-pref__btn" data-pref="variado" aria-pressed="true">Variado</button>
         <button type="button" class="mmt-pref__btn" data-pref="sport" aria-pressed="false">Sports Car</button>
         <button data-i18n="p.1bodhwk" type="button" class="mmt-pref__btn" data-pref="formula" aria-pressed="false">Fórmulas</button>
-        <button type="button" class="mmt-pref__btn" data-pref="oval" aria-pressed="false">Oval</button>
       </div>
       <div id="weekGrid" class="mmt-week-grid" data-catalog={JSON.stringify(weekBoot)} aria-live="polite">
         {Array.from({ length: 4 }, (_, idx) => {
           const s = weekly[idx];
           const w = s?.weeks.find((x) => x[0] === buildWeek);
           return (
-            <a href={w?.[3] ?? '/garage/'} class="mmt-week-card" data-g-reveal {...(s ? {} : { hidden: true })}>
+            <a href={w?.[3] ?? '/garage/'} class="mmt-week-card" {...(s ? {} : { hidden: true })}>
               <div class="mmt-week-card__media">
-                <img data-img src={s?.img || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'} alt={s?.img ? s.name : ''} loading="lazy" decoding="async" {...(s?.img ? {} : { hidden: true })} />
+                <img data-img src={s?.img || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'} alt={s?.img ? s.name : ''} width="640" height="360" loading="lazy" decoding="async" {...(s?.img ? {} : { hidden: true })} />
                 <span data-mark class="mmt-week-card__mark" aria-hidden="true" {...(s?.img ? { hidden: true } : {})}>{s?.mark ?? ''}</span>
-                <span class="mmt-week-card__pill" data-pill>{s ? `#${idx + 1} · ${s.badge}` : ''}</span>
+                <span class="mmt-week-card__pill" data-pill>{s ? `${s.badge}` : ''}</span>
               </div>
               <div class="mmt-week-card__body">
                 <span class="mmt-week-card__series" data-series>{s?.name ?? ''}</span>
@@ -581,10 +439,9 @@ const appVersion = desktopPkg.version;
         })}
       </div>
       <div class="mmt-week-foot">
-        <p class="r-meta">Orden estimado de participación de esta semana: adopción de coche y circuito + historial por categoría + contenido nuevo. Es una estimación, no un recuento de iRacing. Semana S4 con cambio el martes 00:00 UTC (ancla {clock.anchorDate}).</p>
+        <p class="r-meta">Orden estimado de participación de esta semana. Semana con cambio el martes 00:00 UTC.</p>
         <div class="mmt-week-links">
           <a href={ROUTES.calendar} class="r-link">Calendario completo ({schedule.series.length} series) →</a>
-          <a data-i18n="p.fn5id" href="https://www.iracing.com/series/" target="_blank" rel="noopener noreferrer" class="r-link">Series oficiales en iRacing.com ↗</a>
         </div>
       </div>
     </div>
@@ -673,7 +530,7 @@ const appVersion = desktopPkg.version;
             mark.textContent = s.mark || '';
           }
           const pill = card.querySelector('[data-pill]');
-          if (pill) pill.textContent = '#' + (i + 1) + ' · ' + s.badge;
+          if (pill) pill.textContent = s.badge;
           const ser = card.querySelector('[data-series]');
           if (ser) ser.textContent = s.name;
           const trk = card.querySelector('[data-track]');
@@ -683,11 +540,6 @@ const appVersion = desktopPkg.version;
           const tm = card.querySelector('[data-time]');
           if (tm) tm.textContent = hit[4] || '';
           if (hit[3]) card.setAttribute('href', hit[3]);
-          if (animate) {
-            card.classList.remove('is-in');
-            void card.offsetWidth;
-            card.classList.add('is-in');
-          }
         });
       }
 
@@ -699,746 +551,9 @@ const appVersion = desktopPkg.version;
           const pref = btn.getAttribute('data-pref');
           if (!PREFS.includes(pref)) return;
           try { localStorage.setItem(PREF_KEY, pref); } catch {}
-          paint(pref, true);
+          paint(pref, false);
         });
       }
     })();
   </script>
-
-  <!-- ===================================================================== -->
-  <!-- 4. PLANTILLA OFICIAL DE PILOTOS 2026                                  -->
-  <!-- ===================================================================== -->
-  <section class="r-section r-section--alt" aria-labelledby="driversTitle">
-    <div class="r-wrap max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-      <div class="r-head">
-        <div>
-          <p class="r-kicker" data-i18n="home.roster.kicker">Plantilla oficial 2026</p>
-          <h2 id="driversTitle" class="r-h2" data-i18n="home.roster.title">Pilotos</h2>
-        </div>
-        <a href={ROUTES.pilotos} class="r-link" data-i18n="home.roster.link">Ver la plantilla →</a>
-      </div>
-      <p class="r-meta" id="licenceUpdated" style="margin-bottom:14px"><span data-i18n="home.roster.updated">Actualizado:</span> <time datetime="2026-11-07">{LICENCE_UPDATED_LABEL}</time></p>
-      <TeamBand />
-      <div class="d-grid grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch w-full">
-        {PILOTOS.map(p => (
-          <DriverCard driver={p} heading="h3" />
-        ))}
-      </div>
-
-      <!-- Bloque de bienvenida para Nuevos Pilotos -->
-      <div class="mmt-cal-banner g-bento-card" style="margin-top:24px;border-color:rgba(16,185,129,0.38);">
-        <div>
-          <strong data-i18n="p.n622t8">¿Nuevo piloto? Únete a Muntrume Motorsport (2027 Season 1)</strong>
-          <p class="r-meta">Checklist de bienvenida, configuración de iRacing y MMT Sync en 5 minutos, política no destructiva de setups <code>.sto</code> e invitación copiable.</p>
-        </div>
-        <div class="mmt-cal-banner__actions">
-          <a data-i18n="p.m5pynj" href={ROUTES.join} class="r-btn r-btn--primary">Guía Nuevos Pilotos →</a>
-          <a href={ROUTES.setups} class="r-btn r-btn--ghost">Setups 2027S1</a>
-        </div>
-      </div>
-
-      <!-- Próximo evento de resistencia integrado en el bloque Roster -->
-      <div id="calEmpty" class="mmt-cal-banner g-bento-card" style="margin-top:14px">
-        <div>
-          <strong>Temporada 2027 Season 1 · Road &amp; Formula ({schedule.series.length} series)</strong>
-          <p data-i18n="p.1jxzos8" class="r-meta">Consulta el calendario 2027S1 (inicio 15 Dic), consenso BoP r/iRacing y setups preparados en el Garage.</p>
-        </div>
-        <div class="mmt-cal-banner__actions">
-          <a data-i18n="p.1wr85d2" href={ROUTES.calendar} class="r-btn r-btn--primary">Calendario 2027S1 →</a>
-          <a data-i18n="p.1480j2n" href={ROUTES.bop} class="r-btn r-btn--ghost">BoP &amp; Compras</a>
-        </div>
-      </div>
-      <ul class="r-list" id="calList" hidden></ul>
-    </div>
-  </section>
-
-  <style>
-    /* ===================================================================== */
-    /* GOOGLE PRODUCT SHOWCASE LANDING STYLES                                */
-    /* ===================================================================== */
-    .g-hero-stage {
-      min-height: min(100svh, 920px);
-      align-items: center;
-    }
-    .g-hero-bg {
-      transform: scale(1.02);
-    }
-    .g-hero-aurora {
-      position: absolute; inset: 0; z-index: -1; pointer-events: none;
-      display: none;
-    }
-    .g-hero-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 760px);
-      gap: clamp(20px, 3vw, 32px);
-      align-items: end;
-    }
-    .g-hero-copy {
-      display: grid;
-      gap: var(--r-s3);
-      min-width: 0;
-    }
-    .g-hero-pills {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-    .g-live-pill,
-    .g-version-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font: 700 11px/1 var(--r-mono);
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-    }
-    .g-live-pill {
-      background: rgba(9, 13, 12, 0.72);
-      border: 1px solid rgba(0, 230, 153, 0.42);
-      color: #00E699;
-    }
-    .g-version-pill {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: #F2F5F4;
-      text-decoration: none;
-      transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
-    }
-    @media (hover: hover) and (pointer: fine) {
-      .g-version-pill:hover {
-        border-color: #00E699;
-        background: rgba(0, 230, 153, 0.14);
-      }
-    }
-    .g-bridge-live-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font: 800 11px/1 var(--r-mono);
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      background: rgba(0, 230, 153, 0.18);
-      border: 1px solid #00E699;
-      color: #00E699;
-      cursor: pointer;
-      transition: background 0.2s ease, transform 0.2s ease;
-    }
-    @media (hover: hover) and (pointer: fine) {
-      .g-bridge-live-pill:hover { background: rgba(0, 230, 153, 0.28); }
-    }
-    .g-bridge-live-pill[hidden] {
-      display: none !important;
-    }
-    .g-pill-sep { opacity: 0.45; }
-    .g-live-dot {
-      width: 6px; height: 6px; border-radius: 50%;
-      background: #00E699;
-    }
-    /* Solo el aviso de MMT Sync detectado está realmente «en vivo»: la ubicación no parpadea. */
-    .g-bridge-live-pill .g-live-dot { animation: r-pulse 2s infinite; }
-    .g-hero-title {
-      color: #FFFFFF;
-    }
-    .g-btn-glow {
-      box-shadow: none;
-    }
-
-    /* INFINITE MANUFACTURER RIBBON */
-    .g-brand-ribbon {
-      position: relative;
-      overflow: hidden;
-      background: var(--r-bg-2);
-      border-top: 1px solid var(--r-line);
-      border-bottom: 1px solid var(--r-line);
-      padding: 12px 0;
-      mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
-      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
-    }
-    .g-brand-ribbon__track {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      width: max-content;
-      animation: g-ribbon-scroll 38s linear infinite;
-    }
-    .g-brand-ribbon:hover .g-brand-ribbon__track {
-      animation-play-state: paused;
-    }
-    @keyframes g-ribbon-scroll {
-      0% { transform: translate3d(0, 0, 0); }
-      100% { transform: translate3d(-50%, 0, 0); }
-    }
-    .g-brand-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 14px;
-      border-radius: 999px;
-      background: var(--r-surface);
-      border: 1px solid var(--r-line);
-      color: var(--r-text);
-      text-decoration: none;
-      font: 600 11.5px/1 var(--r-mono);
-      white-space: nowrap;
-      transition: border-color 0.2s ease, transform 0.2s ease;
-    }
-    .g-brand-chip:hover {
-      border-color: var(--r-accent);
-      transform: translateY(-1px);
-    }
-    .g-brand-ribbon:focus-within .g-brand-ribbon__track {
-      animation-play-state: paused;
-    }
-    .g-brand-chip {
-      min-height: 44px;
-    }
-    .g-brand-chip:focus-visible {
-      outline: 2px solid var(--r-accent);
-      outline-offset: 2px;
-      border-color: var(--r-accent);
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .g-brand-ribbon { overflow-x: auto; mask-image: none; -webkit-mask-image: none; }
-      .g-brand-chip { transition: none; }
-      .g-brand-chip:hover { transform: none; }
-    }
-    .g-brand-chip span {
-      color: var(--r-muted);
-      font-size: 10.5px;
-    }
-
-    /* GOOGLE HARDWARE BENTO GRID */
-    .g-bento-grid {
-      display: grid;
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      gap: 18px;
-    }
-    .g-bento-card {
-      grid-column: span 4 / span 4;
-      background: var(--r-surface);
-      border: 1px solid var(--r-line);
-      border-radius: 20px;
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      overflow: hidden;
-      box-sizing: border-box;
-    }
-    .g-bento-card--wide {
-      grid-column: span 7 / span 7;
-    }
-    .g-bento-card--tall {
-      grid-column: span 5 / span 5;
-    }
-    .g-bento-card__top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .g-bento-badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .g-chip-accent,
-    .g-chip-muted {
-      padding: 4px 10px;
-      border-radius: 999px;
-      font: 700 10.5px/1.1 var(--r-mono);
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-    }
-    .g-chip-accent {
-      background: color-mix(in srgb, var(--r-accent) 14%, transparent);
-      border: 1px solid color-mix(in srgb, var(--r-accent) 42%, transparent);
-      color: var(--r-accent);
-    }
-    .g-chip-muted {
-      background: var(--r-bg);
-      border: 1px solid var(--r-line);
-      color: var(--r-muted);
-    }
-    .g-bento-arrow {
-      width: 34px; height: 34px;
-      border-radius: 10px;
-      border: 1px solid var(--r-line);
-      background: var(--r-bg);
-      color: var(--r-text);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      text-decoration: none;
-      font-weight: 800;
-      flex-shrink: 0;
-      transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
-    }
-    .g-bento-card:hover .g-bento-arrow {
-      border-color: var(--r-accent);
-      color: var(--r-accent);
-      transform: translate(2px, -2px);
-    }
-    .g-bento-card p {
-      margin: 0;
-      color: var(--r-muted);
-      font-size: 14.5px;
-      line-height: 1.6;
-    }
-    .g-bento-card code {
-      font-family: var(--r-mono);
-      font-size: 12px;
-      color: var(--r-accent);
-      background: var(--r-bg);
-      padding: 2px 6px;
-      border-radius: 5px;
-      border: 1px solid var(--r-line);
-    }
-    .g-bento-split {
-      display: grid;
-      grid-template-columns: 1.1fr 1fr;
-      gap: 18px;
-      align-items: center;
-      flex: 1;
-    }
-    .g-bento-copy {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      height: 100%;
-    }
-    .g-bento-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: auto;
-      padding-top: 4px;
-    }
-
-    /* MINI HUD PREVIEW IN BENTO 1 */
-    .g-mini-hud {
-      background: #080B0E;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 14px;
-      padding: 12px;
-      font-family: var(--r-mono);
-      font-size: 11px;
-      color: #F1F5F9;
-      display: grid;
-      gap: 8px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-    }
-    .g-mini-hud__bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 10px;
-      font-weight: 800;
-      color: #94A3B8;
-      padding-bottom: 6px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .g-mini-hud__fps {
-      color: #00E699;
-      background: rgba(0, 230, 153, 0.12);
-      padding: 2px 7px;
-      border-radius: 999px;
-    }
-    .g-mini-hud__rows {
-      display: grid;
-      gap: 5px;
-    }
-    .g-mini-row {
-      display: grid;
-      grid-template-columns: 24px 34px 1fr auto auto;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 8px;
-      border-radius: 7px;
-      background: rgba(255, 255, 255, 0.03);
-      font-size: 10.5px;
-    }
-    .g-mini-row.is-leader {
-      background: rgba(0, 230, 153, 0.14);
-      border-left: 2px solid #00E699;
-      font-weight: 700;
-    }
-    .g-mini-row .pos { color: #94A3B8; font-weight: 800; }
-    .g-mini-row .cls {
-      text-align: center;
-      font-size: 9px;
-      font-weight: 800;
-      padding: 2px 4px;
-      border-radius: 4px;
-    }
-    .g-mini-row .cls.gtp { background: rgba(250, 204, 21, 0.2); color: #FACC15; }
-    .g-mini-row .cls.gt3 { background: rgba(168, 85, 247, 0.22); color: #C084FC; }
-    .g-mini-row .drv { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .g-mini-row .ir {
-      font-size: 9.5px;
-      padding: 1px 5px;
-      border-radius: 4px;
-      background: rgba(59, 130, 246, 0.25);
-      color: #93C5FD;
-      font-weight: 700;
-    }
-    .g-mini-row .gap { color: #00E699; font-weight: 800; }
-    .g-mini-hud__foot {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      padding-top: 6px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      font-size: 10px;
-      color: #94A3B8;
-    }
-    .g-mini-hud__foot b { color: #F8FAFC; }
-    .g-mini-hud__foot .ok { color: #00E699; font-weight: 800; }
-
-    /* SETUP FILENAME DECODER IN BENTO 2 */
-    .g-sto-decoder {
-      background: var(--r-bg);
-      border: 1px solid var(--r-line);
-      border-radius: 14px;
-      padding: 12px 14px;
-      display: grid;
-      gap: 10px;
-      font-family: var(--r-mono);
-    }
-    .g-sto-code {
-      font-size: clamp(13px, 1.5vw, 15px);
-      font-weight: 800;
-      letter-spacing: 0.02em;
-      color: var(--r-text);
-      overflow-x: auto;
-      white-space: nowrap;
-    }
-    .g-sto-code .t-team { color: #00E699; }
-    .g-sto-code .t-car { color: #38BDF8; }
-    .g-sto-code .t-trk { color: #FACC15; }
-    .g-sto-code .t-ses { color: #F472B6; }
-    .g-sto-code .t-ver { color: #A78BFA; }
-    .g-sto-code small { color: var(--r-muted); font-weight: 600; }
-    .g-sto-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      font-size: 10.5px;
-      color: var(--r-muted);
-    }
-    .g-sto-pills span {
-      padding: 3px 7px;
-      border-radius: 6px;
-      background: var(--r-surface);
-      border: 1px solid var(--r-line);
-    }
-    .g-sto-pills b { color: var(--r-text); }
-
-    /* AI PROMPT PREVIEW IN BENTO 3 */
-    .g-ai-prompt-preview {
-      margin-top: auto;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: var(--r-bg);
-      border: 1px solid var(--r-line);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-family: var(--r-mono);
-      font-size: 11.5px;
-    }
-    .g-ai-prompt-preview code {
-      background: transparent;
-      border: 0;
-      padding: 0;
-      color: var(--r-text);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .g-ai-prompt-preview a {
-      color: var(--r-accent);
-      font-weight: 800;
-      text-decoration: none;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    /* WEEKLY CARDS UPGRADE */
-    .mmt-pref {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      margin: 0 0 16px;
-    }
-    .mmt-pref__label {
-      font: 700 11px/1 var(--r-mono);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--r-muted);
-      margin-right: 2px;
-    }
-    .mmt-pref__btn {
-      appearance: none;
-      border: 1px solid var(--r-line);
-      background: var(--r-bg);
-      color: var(--r-text);
-      border-radius: 999px;
-      padding: 7px 12px;
-      font: 700 12px/1 var(--r-mono);
-      letter-spacing: 0.03em;
-      cursor: pointer;
-      transition: background .2s ease, border-color .2s ease, color .2s ease, transform .2s ease;
-    }
-    .mmt-pref__btn:hover {
-      transform: translateY(-1px);
-      border-color: var(--r-accent);
-    }
-    .mmt-pref__btn[aria-pressed="true"] {
-      background: color-mix(in srgb, var(--r-accent) 16%, transparent);
-      border-color: var(--r-accent);
-      color: var(--r-accent);
-    }
-    .mmt-pref__btn:focus-visible {
-      outline: 2px solid var(--r-accent);
-      outline-offset: 2px;
-    }
-    .mmt-week-card[hidden] { display: none !important; }
-    .mmt-week-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(228px, 1fr)); }
-    .mmt-week-card {
-      display: flex; flex-direction: column; overflow: hidden; border-radius: 16px;
-      border: 1px solid var(--r-line); border-top: 2px solid var(--r-accent, #00e699);
-      background: var(--r-surface); color: var(--r-text); text-decoration: none;
-      transition: transform .28s ease, box-shadow .28s ease, border-color .28s ease;
-    }
-    .mmt-week-card.is-in { animation: mmt-card-in .34s ease; }
-    @keyframes mmt-card-in {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .mmt-week-card:hover {
-      border-color: var(--r-accent);
-    }
-    .mmt-week-card__media { position: relative; aspect-ratio: 16 / 9; width: 100%; overflow: hidden; background: rgba(0, 0, 0, 0.25); }
-    .mmt-week-card__media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .45s var(--g-ease, ease); }
-    .mmt-week-card__mark {
-      display: grid;
-      place-items: center;
-      width: 100%;
-      height: 100%;
-      font: 800 clamp(22px, 3vw, 28px)/1 var(--r-mono);
-      letter-spacing: 0.12em;
-      color: var(--r-accent);
-      background: var(--r-bg);
-    }
-    .mmt-week-card:hover .mmt-week-card__media img { transform: scale(1.06); }
-    .mmt-week-card__pill {
-      position: absolute; top: 10px; left: 10px;
-      padding: 3px 8px; border-radius: 6px;
-      background: rgba(9, 13, 12, 0.82); border: 1px solid rgba(255, 255, 255, 0.16);
-      color: #00E699; font: 700 9.5px/1.2 var(--r-mono); letter-spacing: 0.06em;
-      backdrop-filter: blur(8px);
-    }
-    .mmt-week-card__body { display: flex; flex-direction: column; gap: 6px; padding: 16px; flex: 1; }
-    .mmt-week-card__series { font: 600 11px/1.3 var(--r-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--r-muted); }
-    .mmt-week-card__track { font-size: 17px; line-height: 1.25; }
-    .mmt-week-card__config { font-size: 13px; color: var(--r-muted); }
-    .mmt-week-card__foot {
-      margin-top: auto; padding-top: 10px; border-top: 1px solid var(--r-line);
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    }
-    .mmt-week-card__time { font: 600 11px/1.3 var(--r-mono); color: var(--r-accent); }
-    .mmt-week-card__go { font: 700 11px/1 var(--r-mono); color: var(--r-text); }
-    .mmt-week-card:hover .mmt-week-card__go { color: var(--r-accent); }
-    .mmt-week-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
-    .mmt-week-links { display: flex; flex-wrap: wrap; gap: 16px; }
-
-    /* CALENDAR BANNER & METHOD CARDS */
-    .mmt-cal-banner {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px;
-      padding: 24px; border-radius: 18px; border: 1px solid var(--r-line);
-      background: var(--r-surface);
-      grid-column: auto;
-      flex-direction: row;
-    }
-    .mmt-cal-banner strong { display: block; font-size: 17px; margin-bottom: 6px; color: var(--r-text); }
-    .mmt-cal-banner p { margin: 0; max-width: 62ch; }
-    .mmt-cal-banner__actions { display: flex; flex-wrap: wrap; gap: 10px; }
-
-    .g-method-card {
-      background: var(--r-surface);
-      border: 1px solid var(--r-line);
-      border-top: 3px solid var(--r-accent);
-      border-radius: 16px;
-      padding: 22px;
-      transition: transform 0.3s ease, border-color 0.3s ease;
-    }
-    .g-method-card:hover {
-      transform: translateY(-3px);
-      border-color: var(--r-accent);
-    }
-    .g-method-num {
-      font: 700 11px/1 var(--r-mono);
-      letter-spacing: 0.12em;
-      color: var(--r-accent);
-    }
-    .g-method-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .g-method-spec {
-      margin-top: auto;
-      padding-top: 12px;
-      border-top: 1px solid var(--r-line);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-family: var(--r-mono);
-      font-size: 11px;
-    }
-    .g-method-spec code {
-      color: var(--r-muted);
-    }
-    .g-method-spec a {
-      color: var(--r-accent);
-      font-weight: 800;
-      text-decoration: none;
-    }
-    .g-media-cta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    /* RESPONSIVE BREAKPOINTS */
-    @media (max-width: 1120px) {
-      .g-hero-grid {
-        grid-template-columns: 1fr;
-      }
-      .g-bento-card,
-      .g-bento-card--wide,
-      .g-bento-card--tall {
-        grid-column: span 6 / span 6;
-      }
-      .g-bento-card--wide {
-        grid-column: span 12 / span 12;
-      }
-    }
-    @media (max-width: 767px) {
-      .g-bento-grid {
-        grid-template-columns: 1fr;
-      }
-      .g-bento-card,
-      .g-bento-card--wide,
-      .g-bento-card--tall {
-        grid-column: 1 / -1;
-        padding: 18px;
-      }
-      .g-bento-split {
-        grid-template-columns: 1fr;
-      }
-      .g-pod-cockpit {
-        grid-template-columns: 1fr auto;
-      }
-      .g-pod-pedals {
-        display: none;
-      }
-      .mmt-cal-banner {
-        flex-direction: column;
-        align-items: stretch;
-      }
-      .mmt-cal-banner__actions .r-btn,
-      .g-media-cta .r-btn {
-        flex: 1 1 100%;
-      }
-    }
-    /* t385: staggered hero entrance + CTA hover (transform/opacity only) */
-    @media (prefers-reduced-motion: no-preference) {
-      .g-hero-copy > *,
-      .g-hero-pills > *,
-      .r-hero__cta > * { animation: g-spring-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
-      .g-hero-pills > :nth-child(1) { animation-delay: 0.05s; }
-      .g-hero-pills > :nth-child(2) { animation-delay: 0.12s; }
-      .g-hero-title { animation-delay: 0.1s; }
-      .g-hero-copy > .r-lead { animation-delay: 0.2s; }
-      .r-hero__cta > :nth-child(1) { animation-delay: 0.3s; }
-      .r-hero__cta > :nth-child(2) { animation-delay: 0.36s; }
-      .r-hero__cta > :nth-child(3) { animation-delay: 0.42s; }
-      .r-hero__cta > :nth-child(4) { animation-delay: 0.48s; }
-      .g-hero-copy > .r-hero__meta { animation-delay: 0.55s; }
-      .g-hero-copy > .g-hero-pills,
-      .g-hero-copy > .r-hero__cta { animation: none; }
-      @keyframes g-spring-in {
-        from { opacity: 0; transform: translate3d(0, 10px, 0); }
-        to { opacity: 1; transform: none; }
-      }
-      .r-hero__cta .r-btn { will-change: auto; }
-      @media (hover: hover) and (pointer: fine) {
-        .r-hero__cta .r-btn--ghost:hover { transform: translateY(-2px); }
-        .r-hero__cta .r-btn--primary:hover { transform: translateY(-2px); }
-        .g-version-pill:hover { transform: translateX(2px); }
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .g-hero-bg,
-      .g-brand-ribbon__track,
-      .mmt-week-card.is-in {
-        animation: none !important;
-      }
-      .mmt-pref__btn,
-      .mmt-week-card {
-        transition: none !important;
-      }
-    }
-  </style>
-
-  <!-- Local Rust Bridge Live Detection on Home Hero (127.0.0.1:38421) -->
-  <script is:inline>
-    (() => {
-      const bridgeBadge = document.getElementById('heroLocalBridgeBadge');
-      const bridgeTxt = document.getElementById('heroLocalBridgeText');
-      if (bridgeBadge && bridgeTxt) {
-        const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 450);
-        fetch('http://127.0.0.1:38421/ping', { method: 'GET', signal: ctrl.signal })
-          .then((r) => (r.ok ? r.json() : null))
-          .then((info) => {
-            clearTimeout(timer);
-            if (info && info.status === 'ready') {
-              bridgeBadge.hidden = false;
-              bridgeTxt.textContent = info.inTrack
-                ? `MMT Sync v${info.version} · iRacing en Pista`
-                : `MMT Sync v${info.version} Activo · Lanzar HUD`;
-              bridgeBadge.addEventListener('click', () => {
-                fetch('http://127.0.0.1:38421/command', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ action: 'launch-overlay' }),
-                })
-                  .then(() => { bridgeTxt.textContent = 'HUD 60Hz Lanzado en iRacing'; })
-                  .catch(() => {});
-              });
-            }
-          })
-          .catch(() => { clearTimeout(timer); });
-      }
-    })();
-  </script>
-
-  <script is:inline src="/assets/js/home-r.js?v=t330" defer></script>
 </Layout>

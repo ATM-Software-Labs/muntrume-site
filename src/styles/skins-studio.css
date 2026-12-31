@@ -1,15 +1,16 @@
 /* skins.muntru.me — Muntrume Motorsport iRacing Livery Studio */
 .sk-root {
-  --sk-bg: #070a0f;
-  --sk-surface: #0c1119;
-  --sk-panel: #111822;
-  --sk-border: rgba(255, 255, 255, 0.08);
-  --sk-border-strong: rgba(255, 255, 255, 0.15);
+  --sk-bg: #0a0d0c;
+  --sk-surface: #141a19;
+  --sk-panel: #101514;
+  --sk-border: #1f2926;
+  --sk-border-strong: #2a3633;
   --sk-accent: #00e699;
   --sk-accent-dim: rgba(0, 230, 153, 0.14);
-  --sk-text: #f1f5f9;
-  --sk-muted: #94a3b8;
+  --sk-text: #f2f5f4;
+  --sk-muted: #a3b0ac;
   --sk-danger: #ef4444;
+  font-variant-numeric: tabular-nums;
   min-height: calc(100dvh - 56px);
   background: var(--sk-bg);
   color: var(--sk-text);
