@@ -33,36 +33,36 @@ const ICONS: Record<string, string> = {
 };
 
 const links = [
-  { href: ROUTES.home, label: "Home", key: "nav.home", icon: "home", on: active(currentPath) },
-  { href: ROUTES.pilotos, label: "Motorsport", key: "nav.drivers", icon: "drivers", on: active(currentPath, "/pilotos", "/drivers", "/d/", "/team", "/p/", "/calendar", "/endurance") },
-  { href: ROUTES.paddock, label: "Community", key: "nav.paddock", icon: "paddock", on: active(currentPath, "/paddock", "/comunidad", "/colaboradores", "/join", "/wallpapers", "/gallery", "/albums", "/noticias", "/news", "/article", "/recursos") },
-  { href: "/official/", label: "About", key: "nav.about", icon: "user", on: active(currentPath, "/official", "/about", "/contact") },
+  { href: ROUTES.home, label: "Inicio", key: "nav.home", icon: "home", on: active(currentPath) },
+  { href: ROUTES.pilotos, label: "Competición", key: "nav.motorsport", icon: "drivers", on: active(currentPath, "/pilotos", "/drivers", "/d/", "/team", "/p/", "/calendar", "/endurance") },
+  { href: ROUTES.paddock, label: "Comunidad", key: "nav.community", icon: "paddock", on: active(currentPath, "/paddock", "/comunidad", "/colaboradores", "/join", "/wallpapers", "/gallery", "/albums", "/noticias", "/news", "/article", "/recursos") },
+  { href: "/official/", label: "Acerca de", key: "nav.about", icon: "user", on: active(currentPath, "/official", "/about", "/contact") },
 ];
 
 const ecosystemDropdown = [
-  { href: ROUTES.garage, label: "Garage", desc: "Setup Vault (.sto) por marca y circuito", icon: "garage", on: active(currentPath, "/garage", "/setups", "/setup-builder") },
-  { href: ROUTES.asistente, label: "Asistente de carrera", desc: "Semana, setups, agenda y novedades", icon: "sync", on: active(currentPath, "/asistente") },
-  { href: ROUTES.app, label: "MMT Sync", desc: "App desktop + Overlays 60 Hz", icon: "sync", on: active(currentPath, "/app", "/overlay") },
-  { href: ROUTES.overlay, label: "Simulador Overlays", desc: "Vista previa en vivo del HUD", icon: "overlay", on: active(currentPath, "/overlay") },
-  { href: EXTERNAL.ai, label: "Muntrume AI", desc: "Copiloto de estrategia y telemetría", icon: "ai", on: active(currentPath, "/ai") },
-  { href: EXTERNAL.skinsStudio, label: "Skins Studio", desc: "Editor UV 2D / 3D PBR 100 % local", icon: "wallpapers", on: active(currentPath, "/skins") },
-  { href: "/endurance/", label: "Endurance Planner", desc: "Hoja editable de stints, pilotos e IA", icon: "calendar", on: active(currentPath, "/endurance") },
-  { href: ROUTES.recursos, label: "Directorio completo", desc: "Calendario, logros, prensa y soporte", icon: "calendar", on: active(currentPath, "/recursos") },
+  { href: ROUTES.garage, label: "Garage", desc: "Setup Vault (.sto) por marca y circuito", key: "nav.eco.garage", descKey: "nav.eco.garage.d", icon: "garage", on: active(currentPath, "/garage", "/setups", "/setup-builder") },
+  { href: ROUTES.asistente, label: "Asistente de carrera", desc: "Semana, setups, agenda y novedades", key: "nav.eco.asistente", descKey: "nav.eco.asistente.d", icon: "sync", on: active(currentPath, "/asistente") },
+  { href: ROUTES.app, label: "MMT Sync", desc: "App desktop + Overlays 60 Hz", key: "nav.eco.sync", descKey: "nav.eco.sync.d", icon: "sync", on: active(currentPath, "/app", "/overlay") },
+  { href: ROUTES.overlay, label: "Simulador Overlays", desc: "Vista previa en vivo del HUD", key: "nav.eco.overlay", descKey: "nav.eco.overlay.d", icon: "overlay", on: active(currentPath, "/overlay") },
+  { href: EXTERNAL.ai, label: "Muntrume AI", desc: "Copiloto de estrategia y telemetría", key: "nav.eco.ai", descKey: "nav.eco.ai.d", icon: "ai", on: active(currentPath, "/ai") },
+  { href: EXTERNAL.skinsStudio, label: "Skins Studio", desc: "Editor UV 2D / 3D PBR 100 % local", key: "nav.eco.skins", descKey: "nav.eco.skins.d", icon: "wallpapers", on: active(currentPath, "/skins") },
+  { href: "/endurance/", label: "Endurance Planner", desc: "Hoja editable de stints, pilotos e IA", key: "nav.eco.endurance", descKey: "nav.eco.endurance.d", icon: "calendar", on: active(currentPath, "/endurance") },
+  { href: ROUTES.recursos, label: "Directorio completo", desc: "Calendario, logros, prensa y soporte", key: "nav.eco.dir", descKey: "nav.eco.dir.d", icon: "calendar", on: active(currentPath, "/recursos") },
 ];
 const ecosystemActive = ecosystemDropdown.some((item) => item.on);
 
 const secondaryLinks = [
-  { href: ROUTES.garage, label: "Garage (Setup Vault)", icon: "garage", on: active(currentPath, "/garage", "/setups", "/setup-builder") },
-  { href: ROUTES.app, label: "MMT Sync (App)", icon: "overlay", on: active(currentPath, "/app") },
-  { href: ROUTES.overlay, label: "Overlays 60 Hz", icon: "overlay", on: active(currentPath, "/overlay") },
-  { href: EXTERNAL.ai, label: "Muntrume AI", icon: "ai", on: active(currentPath, "/ai") },
-  { href: EXTERNAL.skinsStudio, label: "Skins Studio", icon: "wallpapers", on: active(currentPath, "/skins") },
-  { href: ROUTES.join, label: "Nuevos Pilotos (Únete)", icon: "user", on: active(currentPath, "/join") },
-  { href: "/endurance/", label: "Endurance Planner (Excel/IA)", icon: "calendar", on: active(currentPath, "/endurance") },
-  { href: ROUTES.calendar, label: "Calendario 2027 S1", icon: "calendar", on: active(currentPath, "/calendar") },
-  { href: ROUTES.wallpapers, label: "Wallpapers 4K", icon: "wallpapers", on: active(currentPath, "/wallpapers") },
-  { href: ROUTES.noticias, label: "Sala de prensa", icon: "news", on: active(currentPath, "/noticias", "/news", "/article") },
-  { href: ROUTES.recursos, label: "Directorio y Recursos", icon: "paddock", on: active(currentPath, "/recursos") },
+  { href: ROUTES.garage, label: "Garage (Setup Vault)", key: "nav.sub.garage", icon: "garage", on: active(currentPath, "/garage", "/setups", "/setup-builder") },
+  { href: ROUTES.app, label: "MMT Sync (App)", key: "nav.sub.sync", icon: "overlay", on: active(currentPath, "/app") },
+  { href: ROUTES.overlay, label: "Overlays 60 Hz", key: "nav.sub.overlay", icon: "overlay", on: active(currentPath, "/overlay") },
+  { href: EXTERNAL.ai, label: "Muntrume AI", key: "nav.sub.ai", icon: "ai", on: active(currentPath, "/ai") },
+  { href: EXTERNAL.skinsStudio, label: "Skins Studio", key: "nav.sub.skins", icon: "wallpapers", on: active(currentPath, "/skins") },
+  { href: ROUTES.join, label: "Nuevos Pilotos (Únete)", key: "nav.sub.join", icon: "user", on: active(currentPath, "/join") },
+  { href: "/endurance/", label: "Endurance Planner (Excel/IA)", key: "nav.sub.endurance", icon: "calendar", on: active(currentPath, "/endurance") },
+  { href: ROUTES.calendar, label: "Calendario 2027 S1", key: "nav.sub.calendar", icon: "calendar", on: active(currentPath, "/calendar") },
+  { href: ROUTES.wallpapers, label: "Wallpapers 4K", key: "nav.sub.wallpapers", icon: "wallpapers", on: active(currentPath, "/wallpapers") },
+  { href: ROUTES.noticias, label: "Sala de prensa", key: "nav.sub.news", icon: "news", on: active(currentPath, "/noticias", "/news", "/article") },
+  { href: ROUTES.recursos, label: "Directorio y Recursos", key: "nav.sub.recursos", icon: "paddock", on: active(currentPath, "/recursos") },
 ];
 
 const roster = PILOTOS.map((p) => ({ slug: p.slug, name: p.fullName, helmet: p.helmet_url || `/img/helmets/${p.slug}.webp` }));
@@ -85,18 +85,18 @@ const roster = PILOTOS.map((p) => ({ slug: p.slug, name: p.fullName, helmet: p.h
       <details class="nav-eco-drop">
         <summary class={`nav-eco-trigger${ecosystemActive ? " is-active" : ""}`}>
           <svg class="nav-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS.overlay} />
-          <span class="nav-label">Products</span>
+          <span class="nav-label" data-i18n="nav.products">Productos</span>
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-width="2.5" d="M6 9l6 6 6-6"/></svg>
         </summary>
-        <div class="nav-eco-panel" role="menu" aria-label="Herramientas MMT">
+        <div class="nav-eco-panel" role="menu" aria-label="Herramientas MMT" data-i18n-aria="nav.eco.aria">
           {ecosystemDropdown.map((item) => (
             <a href={item.href} role="menuitem" class="nav-eco-item">
               <span class="nav-eco-ico" aria-hidden="true">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={ICONS[item.icon] || ICONS.overlay} />
               </span>
               <span class="nav-eco-copy">
-                <strong>{item.label}</strong>
-                <span>{item.desc}</span>
+                <strong data-i18n={item.key}>{item.label}</strong>
+                <span data-i18n={item.descKey}>{item.desc}</span>
               </span>
             </a>
           ))}
@@ -154,11 +154,11 @@ const roster = PILOTOS.map((p) => ({ slug: p.slug, name: p.fullName, helmet: p.h
           </div>
           <a id="accountLogin" role="menuitem" href={ROUTES.login}><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS.user} /><span data-i18n="nav.enter">Entrar</span></a>
           <a id="accountProfile" role="menuitem" href={ROUTES.garage} hidden><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS.user} /><span data-i18n="nav.profile">Mi perfil</span></a>
-          <a id="accountSettings" role="menuitem" href={ROUTES.settings} hidden><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS.admin} /><span>Configuración</span></a>
+          <a id="accountSettings" role="menuitem" href={ROUTES.settings} hidden><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS.admin} /><span data-i18n="nav.settings">Configuración</span></a>
           <a id="accountSala" role="menuitem" hidden><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS.sala} /><span data-i18n="nav.sala">Sala de ingenieros</span></a>
           <a id="accountAdmin" role="menuitem" hidden><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS.admin} /><span>Race Control</span></a>
           <a id="accountSupport" role="menuitem" href={EXTERNAL.support}><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span data-i18n="p.2943id">Centro de Soporte</span></a>
-          <button type="button" role="menuitem" data-mmt-install-pwa><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS.sync} /><span>Instalar como App</span></button>
+          <button type="button" role="menuitem" data-mmt-install-pwa><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS.sync} /><span data-i18n="nav.install">Instalar como App</span></button>
           <button type="button" id="accountLogout" role="menuitem" hidden><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS.logout} /><span data-i18n="nav.logout">Cerrar sesión</span></button>
         </div>
       </div>
@@ -185,25 +185,25 @@ const roster = PILOTOS.map((p) => ({ slug: p.slug, name: p.fullName, helmet: p.h
         <span data-i18n={link.key}>{link.label}</span>
       </a>
     ))}
-    <div class="nav-panel__subhead">Herramientas &amp; Recursos</div>
+    <div class="nav-panel__subhead" data-i18n="nav.tools">Herramientas y recursos</div>
     {secondaryLinks.map((sub) => (
       <a href={sub.href} aria-current={sub.on ? "page" : undefined} class="nav-panel__sublink">
         <svg class="nav-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS[sub.icon]} />
-        <span>{sub.label}</span>
+        <span data-i18n={sub.key}>{sub.label}</span>
       </a>
     ))}
   </nav>
   <div class="nav-panel__account" id="navPanelAccount">
     <a id="panelLogin" href={ROUTES.login}><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS.user} /><span data-i18n="nav.enter">Entrar</span></a>
     <a id="panelProfile" href={ROUTES.garage} hidden><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS.user} /><span data-i18n="nav.profile">Mi perfil</span></a>
-    <a id="panelSettings" href={ROUTES.settings} hidden><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS.admin} /><span>Configuración</span></a>
+    <a id="panelSettings" href={ROUTES.settings} hidden><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS.admin} /><span data-i18n="nav.settings">Configuración</span></a>
     <a id="panelSetups" href={ROUTES.garage} hidden><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS.setups} /><span data-i18n="nav.setups">Mis setups</span></a>
     <a id="panelSala" hidden><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS.sala} /><span data-i18n="nav.sala">Sala de ingenieros</span></a>
     <a id="panelAdmin" hidden><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS.admin} /><span>Race Control</span></a>
     <a id="panelSupport" href={EXTERNAL.support}><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span data-i18n="p.2943id">Centro de Soporte</span></a>
     <a href={ROUTES.app}><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS.sync} /><span data-i18n="nav.sync">Descargar MMT Sync (PC)</span></a>
     <a href={ROUTES.pocket}><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span data-i18n="p.pc4r4m">MMT Pocket (App Móvil)</span></a>
-    <button type="button" data-mmt-install-pwa><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS.sync} /><span>Instalar como App</span></button>
+    <button type="button" data-mmt-install-pwa><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS.sync} /><span data-i18n="nav.install">Instalar como App</span></button>
     <button type="button" id="panelTheme"><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS.theme} /><span data-i18n="nav.theme">Tema</span></button>
     <button type="button" id="panelLogout" hidden><svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS.logout} /><span data-i18n="nav.logout">Cerrar sesión</span></button>
   </div>

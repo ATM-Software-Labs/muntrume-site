@@ -12,30 +12,29 @@ import { ROUTES } from "../lib/site-links";
 <div data-i18n-aria="p.1xjflmu" id="mmtCmpBanner" class="mmt-cmp" role="dialog" aria-modal="false" aria-label="Configuración de cookies" hidden>
   <div class="mmt-cmp__card">
     <div class="mmt-cmp__text">
-      <strong data-i18n="p.140za09">Cookies y privacidad (AEPD / RGPD)</strong>
+      <strong data-i18n="cookie.title">Cookies y privacidad (AEPD / RGPD)</strong>
       <p>
-        Usamos cookies técnicas estrictamente necesarias para tu sesión SSO en <code>.muntru.me</code> y preferencias.
-        Las cookies opcionales de analítica y rendimiento permanecen bloqueadas salvo que las aceptes.
-        <a href={ROUTES.privacidad}>Privacidad</a> · <a data-i18n="p.2i7v90" href={ROUTES.cookies}>Política de cookies</a>.
+        <span data-i18n="cookie.body">Usamos cookies técnicas estrictamente necesarias para tu sesión SSO en .muntru.me y preferencias. Las cookies opcionales de analítica y rendimiento permanecen bloqueadas salvo que las aceptes.</span>
+        <a href={ROUTES.privacidad} data-i18n="cookie.privacy">Privacidad</a> · <a data-i18n="cookie.policy" href={ROUTES.cookies}>Política de cookies</a>.
       </p>
     </div>
 
     <div id="mmtCmpPrefs" class="mmt-cmp__prefs" hidden>
       <label class="mmt-cmp__opt">
         <input type="checkbox" checked disabled />
-        <span><strong data-i18n="p.60w5xt">Técnicas necesarias</strong> (sesión SSO, idioma, tema) — Siempre activas</span>
+        <span><strong data-i18n="cookie.needed">Técnicas necesarias</strong> <span data-i18n="cookie.needed.d">(sesión SSO, idioma, tema) — Siempre activas</span></span>
       </label>
       <label class="mmt-cmp__opt">
         <input id="mmtCmpAnalytics" type="checkbox" />
-        <span><strong data-i18n="p.11i1s5i">Analítica y rendimiento</strong> (métricas agregadas sin seguimiento publicitario)</span>
+        <span><strong data-i18n="cookie.analytics">Analítica y rendimiento</strong> <span data-i18n="cookie.analytics.d">(métricas agregadas sin seguimiento publicitario)</span></span>
       </label>
     </div>
 
     <div class="mmt-cmp__actions">
-      <button type="button" id="mmtCmpReject" class="mmt-cmp__btn">Rechazar opcionales</button>
-      <button type="button" id="mmtCmpConfig" class="mmt-cmp__btn">Configurar</button>
-      <button type="button" id="mmtCmpSave" class="mmt-cmp__btn mmt-cmp__btn--primary" hidden>Guardar selección</button>
-      <button type="button" id="mmtCmpAccept" class="mmt-cmp__btn mmt-cmp__btn--primary">Aceptar todas</button>
+      <button type="button" id="mmtCmpReject" class="mmt-cmp__btn" data-i18n="cookie.reject">Rechazar opcionales</button>
+      <button type="button" id="mmtCmpConfig" class="mmt-cmp__btn" data-i18n="cookie.config">Configurar</button>
+      <button type="button" id="mmtCmpSave" class="mmt-cmp__btn mmt-cmp__btn--primary" hidden data-i18n="cookie.save">Guardar selección</button>
+      <button type="button" id="mmtCmpAccept" class="mmt-cmp__btn mmt-cmp__btn--primary" data-i18n="cookie.accept">Aceptar todas</button>
     </div>
   </div>
 </div>
