@@ -43,6 +43,9 @@
     "setups:manifest:verify": "node scripts/setups-manifest.mjs --verify",
     "setups:sync:dry": "node scripts/sync-setups-safe.mjs --dry-run",
     "setups:sync:test": "node --test scripts/setups-manifest-sync.test.mjs",
+    "setups:validate": "node scripts/pack-setups.mjs --dry-run",
+    "setups:pack": "node scripts/pack-setups.mjs --apply",
+    "setups:validate:test": "node --test scripts/setup-fuel-aero-validate.test.mjs",
     "graph:build": "node scripts/muntrume-graph.mjs",
     "harness:check": "node scripts/muntrume-harness.mjs",
     "harness:loop": "node scripts/muntrume-harness.mjs --loop"
