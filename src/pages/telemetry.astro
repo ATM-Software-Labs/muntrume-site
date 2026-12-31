@@ -4,11 +4,11 @@ import Layout from "../layouts/Layout.astro";
 ---
 
 <Layout
-  title="Telemetría & Combustible · Muntrume Motorsport"
-  description="Calculadora de combustible, estrategia de stints GT3/IMSA y puente nativo MMT Sync (IRSDK 60 Hz) 100% en cliente sin consumo D1."
+  title="Telemetría · Muntrume Motorsport"
+  description="Tiempos, sectores, delta, combustible, degradación y balance por sesión de práctica, clasificación y carrera."
   canonical="https://eu.muntru.me/telemetry/"
   ogImage="https://eu.muntru.me/og/overlay.png"
-  ogImageAlt="Telemetría y Estrategia de Combustible · Muntrume Motorsport"
+  ogImageAlt="Telemetría Muntrume Motorsport"
   ogImageWidth={1200}
   ogImageHeight={630}
 >
@@ -16,58 +16,57 @@ import Layout from "../layouts/Layout.astro";
     <div class="r-wrap" style="display:grid;gap:20px;">
       <header style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;">
         <div>
-          <p data-i18n="p.44ol1y" class="r-kicker">INGENIERÍA DE PISTA · 0 CONSUMO D1</p>
-          <h1 data-i18n="p.wdqpwk" class="r-h1" style="margin:4px 0 6px;">Telemetría &amp; Estrategia de Combustible</h1>
+          <p class="r-kicker">TELEMETRÍA DE PISTA</p>
+          <h1 class="r-h1" style="margin:4px 0 6px;">Tiempos, sectores y estrategia</h1>
           <p class="r-lead" style="margin:0;max-width:68ch;">
-            Calcula combustible exacto, vueltas y paradas en boxes para carreras Sprint o Endurance 2027S1 y conecta directamente con el HUD nativo de <strong>MMT Sync</strong>.
+            Solo métricas accionables: tiempos de vuelta, sectores, delta contra la mejor vuelta y el BoP, combustible, degradación y balance. Sin datos inventados.
           </p>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <button type="button" id="telLaunchNative" class="r-btn r-btn--primary">Abrir MMT Sync HUD (mmt-sync://overlay)</button>
-          <a data-i18n="p.czw5ch" href={ROUTES.overlay} class="r-btn r-btn--ghost">Visor Web /overlay</a>
-          <a href={ROUTES.bop} class="r-btn r-btn--ghost">BoP r/iRacing</a>
+          <button type="button" id="telLaunchNative" class="r-btn r-btn--primary">Abrir MMT Sync</button>
+          <a href={ROUTES.overlay} class="r-btn r-btn--ghost">Visor overlay</a>
+          <a href={ROUTES.bop} class="r-btn r-btn--ghost">BoP</a>
         </div>
       </header>
 
       <div id="telStatus" style="display:none;padding:10px 14px;border-radius:10px;border:1px solid rgba(56,189,248,.35);background:rgba(15,23,42,.75);font-size:12.5px;color:#e2e8f0;"></div>
 
+      <div id="telSessionTabs" style="display:flex;gap:8px;flex-wrap:wrap;" role="tablist">
+        <button type="button" data-web-session="practice" class="r-btn r-btn--primary">Práctica</button>
+        <button type="button" data-web-session="qualy" class="r-btn r-btn--ghost">Qualy</button>
+        <button type="button" data-web-session="race" class="r-btn r-btn--ghost">Carrera</button>
+        <button type="button" id="telFillDemo" class="r-btn r-btn--ghost">Cargar tanda de ejemplo</button>
+      </div>
+
+      <div id="telSessionHost" style="padding:18px;border-radius:14px;border:1px solid var(--r-line);background:var(--r-surface);"></div>
+
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;">
-        <!-- Calculadora de Combustible & Stints -->
         <article style="padding:18px;border-radius:14px;border:1px solid var(--r-line);background:var(--r-surface);display:grid;gap:12px;">
-          <h2 class="r-h3" style="margin:0;"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18M3 22h12M3 10h12M15 8l3 3v7a2 2 0 0 0 4 0V8l-3-3"/></svg> Calculadora de Combustible &amp; Stints</h2>
+          <h2 class="r-h3" style="margin:0;">Combustible y stints</h2>
           <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
             <label style="display:grid;gap:4px;font-size:12px;color:var(--r-muted);">
-              <span data-i18n="p.17mkpbj">Duración carrera (min)</span>
+              <span>Duración carrera (min)</span>
               <input id="fcMin" type="number" value="45" min="5" max="1440" style="padding:8px 10px;border-radius:8px;border:1px solid var(--r-line);background:var(--r-bg);color:var(--r-text);font-family:var(--r-mono,monospace);" />
             </label>
             <label style="display:grid;gap:4px;font-size:12px;color:var(--r-muted);">
-              <span data-i18n="p.so5grk">Tiempo vuelta (seg)</span>
+              <span>Tiempo vuelta (seg)</span>
               <input id="fcLapSec" type="number" value="137" min="20" max="600" step="0.1" style="padding:8px 10px;border-radius:8px;border:1px solid var(--r-line);background:var(--r-bg);color:var(--r-text);font-family:var(--r-mono,monospace);" />
             </label>
             <label style="display:grid;gap:4px;font-size:12px;color:var(--r-muted);">
-              <span data-i18n="p.1ol2jem">Consumo / vuelta (L)</span>
+              <span>Consumo / vuelta (L)</span>
               <input id="fcFuelLap" type="number" value="2.9" min="0.5" max="15" step="0.05" style="padding:8px 10px;border-radius:8px;border:1px solid var(--r-line);background:var(--r-bg);color:var(--r-text);font-family:var(--r-mono,monospace);" />
             </label>
             <label style="display:grid;gap:4px;font-size:12px;color:var(--r-muted);">
-              <span data-i18n="p.4veo1d">Depósito máx. (L)</span>
+              <span>Depósito máx. (L)</span>
               <input id="fcTank" type="number" value="106" min="20" max="140" step="1" style="padding:8px 10px;border-radius:8px;border:1px solid var(--r-line);background:var(--r-bg);color:var(--r-text);font-family:var(--r-mono,monospace);" />
             </label>
           </div>
-          <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--r-muted);">
-            <span data-i18n="p.1hmo1le">Margen de seguridad:</span>
-            <select id="fcMargin" style="padding:6px 8px;border-radius:8px;border:1px solid var(--r-line);background:var(--r-bg);color:var(--r-text);font-family:var(--r-mono,monospace);">
-              <option value="0.5">+0.5 vueltas (Sprint)</option>
-              <option data-i18n="p.1c14mcz" value="1" selected>+1.0 vuelta (Estándar)</option>
-              <option value="1.5">+1.5 vueltas (Endurance / Lluvia)</option>
-            </select>
-          </label>
           <div id="fcResult" style="padding:12px;border-radius:10px;background:var(--r-bg);border:1px solid var(--r-line);display:grid;gap:6px;font-family:var(--r-mono,monospace);font-size:12.5px;"></div>
         </article>
 
-        <!-- Comparador BoP & Cobertura 2027S1 desde JSON estático -->
         <article style="padding:18px;border-radius:14px;border:1px solid var(--r-line);background:var(--r-surface);display:grid;gap:12px;align-content:start;">
-          <h2 class="r-h3" style="margin:0;"><svg class="mmt-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M8 17V11M13 17V7M18 17v-4"/></svg> Comparador Rápido de Coches (2027S1 + BoP)</h2>
-          <p style="margin:0;font-size:12.5px;color:var(--r-muted);">Datos cargados desde <code>/data/reddit-bop-2027s1.json</code> (caché borde, 0 D1).</p>
+          <h2 class="r-h3" style="margin:0;">Delta BoP 2027S1</h2>
+          <p style="margin:0;font-size:12.5px;color:var(--r-muted);">Comparación de ritmo de referencia entre dos coches. Sin hilos duplicados ni menciones vacías.</p>
           <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
             <select id="telCarA" style="padding:8px 10px;border-radius:8px;border:1px solid var(--r-line);background:var(--r-bg);color:var(--r-text);font-size:12.5px;"></select>
             <select id="telCarB" style="padding:8px 10px;border-radius:8px;border:1px solid var(--r-line);background:var(--r-bg);color:var(--r-text);font-size:12.5px;"></select>
@@ -79,11 +78,69 @@ import Layout from "../layouts/Layout.astro";
   </section>
 
   <script>
+    import { buildWebSessionView } from "../lib/telemetry/session-view.mjs";
+
+    const emptyCopy = {
+      practice: "Sin vueltas de práctica. Entra a pista o carga una tanda para ver tiempos, sectores y combustible.",
+      qualy: "Sin tiempos de clasificación. Completa una vuelta lanzada para ver el delta.",
+      race: "Sin datos de carrera. Cuando ruedes verás combustible, degradación y balance.",
+    };
+
+    const demo = {
+      practice: { sessionType: "Practice", lapTimes: [121.4, 120.8, 120.2], bestLap: 120.2, lastLap: 120.8, sectors: [32.1, 44.0, 44.7], bestSectors: [31.9, 43.8, 44.5], fuelL: 42.5, fuelPerLap: 3.12, tireWearPct: [94, 93, 91, 90], balance: 0.12, bopDelta: 0.18 },
+      qualy: { sessionType: "Qualify", lapTimes: [119.4, 119.1], bestLap: 119.1, lastLap: 119.1, sectors: [31.6, 43.5, 44.0], bestSectors: [31.6, 43.5, 44.0], fuelL: 18, fuelPerLap: 3.05, tireWearPct: [98, 97, 97, 96], balance: -0.04, bopDelta: -0.05 },
+      race: { sessionType: "Race", lapTimes: [120.6, 120.4, 120.9], bestLap: 120.4, lastLap: 120.9, sectors: [32.0, 44.1, 44.8], bestSectors: [31.8, 43.9, 44.6], fuelL: 28.4, fuelPerLap: 3.18, tireWearPct: [82, 80, 78, 77], balance: 0.21, bopDelta: 0.32 },
+    };
+
+    let kind = "practice";
+    let filled = false;
+    const host = document.getElementById("telSessionHost");
+
+    function paintSession() {
+      if (!host) return;
+      const demoMap = demo as Record<string, (typeof demo)["practice"]>;
+      const input = filled ? demoMap[kind] : { sessionType: kind === "qualy" ? "Qualify" : kind === "race" ? "Race" : "Practice" };
+      const view = buildWebSessionView(input, emptyCopy);
+      if (view.empty) {
+        host.innerHTML = `<p style="margin:0;color:var(--r-muted);font-size:13px;">${view.emptyReason}</p>`;
+        return;
+      }
+      host.innerHTML = `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;font-family:var(--r-mono,monospace);font-size:12.5px;">
+          <div><span style="color:var(--r-muted)">Mejor</span><strong style="display:block">${view.bestLapText}</strong></div>
+          <div><span style="color:var(--r-muted)">Última</span><strong style="display:block">${view.lastLapText}</strong></div>
+          <div><span style="color:var(--r-muted)">Delta</span><strong style="display:block">${view.deltaBestText}</strong></div>
+          <div><span style="color:var(--r-muted)">BoP</span><strong style="display:block">${view.deltaBopText}</strong></div>
+          <div><span style="color:var(--r-muted)">Sectores</span><strong style="display:block">${view.sectorsText.join(" · ")}</strong></div>
+          <div><span style="color:var(--r-muted)">Combustible</span><strong style="display:block">${view.fuelText}</strong></div>
+          <div><span style="color:var(--r-muted)">Degradación</span><strong style="display:block">${view.degradationText}</strong></div>
+          <div><span style="color:var(--r-muted)">Balance</span><strong style="display:block">${view.balanceText}</strong></div>
+        </div>`;
+    }
+
+    document.querySelectorAll("[data-web-session]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const next = btn.getAttribute("data-web-session");
+        if (next === "practice" || next === "qualy" || next === "race") {
+          kind = next;
+          paintSession();
+        }
+      });
+    });
+    document.getElementById("telFillDemo")?.addEventListener("click", () => {
+      filled = true;
+      paintSession();
+    });
+    const params = new URLSearchParams(location.search);
+    const qTel = params.get("tel");
+    if (qTel === "practice" || qTel === "qualy" || qTel === "race") kind = qTel;
+    if (params.get("filled") === "1") filled = true;
+    paintSession();
+
     const minEl = document.getElementById("fcMin") as HTMLInputElement | null;
     const lapEl = document.getElementById("fcLapSec") as HTMLInputElement | null;
     const fuelEl = document.getElementById("fcFuelLap") as HTMLInputElement | null;
     const tankEl = document.getElementById("fcTank") as HTMLInputElement | null;
-    const marginEl = document.getElementById("fcMargin") as HTMLSelectElement | null;
     const resEl = document.getElementById("fcResult");
 
     function calcFuel() {
@@ -92,31 +149,31 @@ import Layout from "../layouts/Layout.astro";
       const lapSec = Math.max(15, Number(lapEl?.value || 137));
       const fuelLap = Math.max(0.2, Number(fuelEl?.value || 2.9));
       const tank = Math.max(10, Number(tankEl?.value || 106));
-      const marginLaps = Number(marginEl?.value || 1);
-
+      if (![mins, lapSec, fuelLap, tank].every((n) => Number.isFinite(n))) {
+        resEl.textContent = "Introduce valores numéricos válidos.";
+        return;
+      }
       const totalLaps = Math.ceil((mins * 60) / lapSec);
       const rawFuel = totalLaps * fuelLap;
-      const recFuel = rawFuel + marginLaps * fuelLap;
+      const recFuel = rawFuel + fuelLap;
       const lapsPerTank = Math.floor(tank / fuelLap);
       const stops = Math.max(0, Math.ceil(recFuel / tank) - 1);
-      const stintFuel = stops > 0 ? (recFuel / (stops + 1)) : recFuel;
-
       resEl.innerHTML = `
-        <div style="display:flex;justify-content:space-between;"><span>Vueltas estimadas</span><strong>${totalLaps} vueltas</strong></div>
+        <div style="display:flex;justify-content:space-between;"><span>Vueltas estimadas</span><strong>${totalLaps}</strong></div>
         <div style="display:flex;justify-content:space-between;"><span>Combustible neto</span><strong>${rawFuel.toFixed(1)} L</strong></div>
-        <div style="display:flex;justify-content:space-between;color:#34d399;"><span>Total recomendado (+${marginLaps} v.)</span><strong>${recFuel.toFixed(1)} L</strong></div>
-        <div style="display:flex;justify-content:space-between;"><span>Autonomía por depósito</span><strong>${lapsPerTank} vueltas (${tank} L)</strong></div>
-        <div style="display:flex;justify-content:space-between;"><span>Paradas en boxes</span><strong>${stops === 0 ? "0 paradas (Non-Stop)" : stops + (stops === 1 ? " parada" : " paradas") + " · ~" + stintFuel.toFixed(1) + " L/stint"}</strong></div>
+        <div style="display:flex;justify-content:space-between;"><span>Total recomendado</span><strong>${recFuel.toFixed(1)} L</strong></div>
+        <div style="display:flex;justify-content:space-between;"><span>Autonomía</span><strong>${lapsPerTank} vueltas</strong></div>
+        <div style="display:flex;justify-content:space-between;"><span>Paradas</span><strong>${stops}</strong></div>
       `;
     }
-    [minEl, lapEl, fuelEl, tankEl, marginEl].forEach((el) => el?.addEventListener("input", calcFuel));
+    [minEl, lapEl, fuelEl, tankEl].forEach((el) => el?.addEventListener("input", calcFuel));
     calcFuel();
 
     document.getElementById("telLaunchNative")?.addEventListener("click", () => {
       const box = document.getElementById("telStatus");
       if (box) {
         box.style.display = "block";
-        box.innerHTML = 'Intentando abrir <strong>MMT Sync</strong> (<code>mmt-sync://overlay</code>). Si no se abre automáticamente, <a href="/app/" style="color:#34d399;text-decoration:underline;">descarga o inicia MMT Sync</a> o usa el <a href="/overlay/" style="color:#34d399;text-decoration:underline;">Visor Web /overlay</a>.';
+        box.textContent = "Intentando abrir MMT Sync. Si no se abre, descarga la app o usa el visor overlay.";
       }
       window.location.href = "mmt-sync://overlay?source=telemetry";
     });
@@ -130,7 +187,7 @@ import Layout from "../layouts/Layout.astro";
         const res = await fetch("/data/reddit-bop-2027s1.json");
         if (!res.ok) return;
         const json = await res.json();
-        const cars = Object.values(json.cars || {}) as Array<{ car: string; bopScore: number; bopTier: string; seriesCount27S1: number; profile: string; mentions: number }>;
+        const cars = Object.values(json.cars || {}) as Array<{ car: string; bopScore: number; bopTier: string }>;
         const opts = cars.map((c, idx) => `<option value="${idx}">${c.car}</option>`).join("");
         selA.innerHTML = opts;
         selB.innerHTML = opts;
@@ -138,15 +195,17 @@ import Layout from "../layouts/Layout.astro";
         const render = () => {
           const a = cars[Number(selA.value)] || cars[0];
           const b = cars[Number(selB.value)] || cars[1] || cars[0];
+          if (!a || !b) {
+            box.innerHTML = "<p>Sin datos BoP.</p>";
+            return;
+          }
+          const delta = Number.isFinite(a.bopScore) && Number.isFinite(b.bopScore) ? (a.bopScore - b.bopScore).toFixed(1) : "—";
           const card = (c: typeof a) => `
             <div style="padding:10px;border-radius:10px;background:var(--r-bg);border:1px solid var(--r-line);display:grid;gap:5px;">
               <strong style="color:var(--r-text);">${c.car}</strong>
-              <span style="color:#34d399;">BoP ${c.bopScore}/100 (Tier ${c.bopTier})</span>
-              <span style="color:var(--r-muted);">Series 27S1: ${c.seriesCount27S1}</span>
-              <span style="color:var(--r-muted);">Hilos r/iRacing: ${c.mentions}</span>
-              <span style="color:var(--r-muted);font-size:11px;">${c.profile}</span>
+              <span>BoP ${Number.isFinite(c.bopScore) ? c.bopScore : "—"}/100 · ${c.bopTier || "—"}</span>
             </div>`;
-          box.innerHTML = card(a) + card(b);
+          box.innerHTML = card(a) + card(b) + `<p style="grid-column:1/-1;margin:0;color:var(--r-muted);">Delta BoP: ${delta}</p>`;
         };
         selA.addEventListener("change", render);
         selB.addEventListener("change", render);

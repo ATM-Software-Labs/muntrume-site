@@ -69,6 +69,14 @@
     #btnResetHudLayout:hover, #btnRecenterHud:hover, #btnTestHudDemo:hover {
       opacity: 1;
     }
+    .mmt-tel-clean #mapCanvas,
+    .mmt-tel-clean #traceCanvas,
+    .mmt-tel-clean #stintBarsChart,
+    .mmt-tel-clean #telemetryCursorReadout,
+    .mmt-tel-clean #coachFilterAll,
+    .mmt-tel-clean #coachFilterLoss {
+      display: none !important;
+    }
   </style>
   </head>
   <body class="w-screen h-screen overflow-hidden bg-[#0b0e14] text-r-text antialiased">
@@ -82,31 +90,43 @@
           </div>
           <span id="irBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] font-medium border border-white/10 bg-[#090c12] text-r-muted whitespace-nowrap shrink-0">
             <span id="irDot" class="w-2 h-2 rounded-full bg-r-muted"></span>
-            <span id="irText">Esperando iRacing</span>
+            <span id="irText" data-i18n="status.waiting">Esperando iRacing</span>
           </span>
           <span id="pilotLine" class="hidden font-mono text-[10px] text-r-muted">Muntrume Motorsport</span>
+          <label class="inline-flex items-center gap-1 text-[10px] font-mono text-r-muted">
+            <span data-i18n="settings.language">Idioma de la interfaz</span>
+            <select id="appLocaleSelect" class="h-7 rounded-md border border-white/10 bg-[#090c12] px-1.5 text-[11px] text-white cursor-pointer" aria-label="Idioma">
+              <option value="es">ES</option>
+              <option value="ca">CA</option>
+              <option value="en">EN</option>
+              <option value="fr">FR</option>
+              <option value="pt">PT</option>
+              <option value="it">IT</option>
+              <option value="de">DE</option>
+            </select>
+          </label>
         </div>
 
         <nav id="appNav" class="flex items-center gap-1 bg-[#090c12] p-1 rounded-xl border border-white/[0.08]" aria-label="Secciones">
           <button type="button" data-nav="overlays" class="mmt-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-semibold text-r-muted hover:text-white whitespace-nowrap transition cursor-pointer">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-            <span>Overlays</span>
+            <span data-i18n="nav.overlays">Overlays</span>
           </button>
           <button type="button" data-nav="library" class="mmt-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-semibold text-r-muted hover:text-white whitespace-nowrap transition cursor-pointer">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-            <span>Setups</span>
+            <span data-i18n="nav.garage">Setups</span>
           </button>
           <button type="button" data-nav="analysis" class="mmt-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-semibold text-r-muted hover:text-white whitespace-nowrap transition cursor-pointer">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-            <span>Telemetría</span>
+            <span data-i18n="nav.telemetry">Telemetría</span>
           </button>
           <button type="button" data-nav="strategy" class="mmt-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-semibold text-r-muted hover:text-white whitespace-nowrap transition cursor-pointer">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
-            <span>Estrategia</span>
+            <span data-i18n="nav.strategy">Estrategia</span>
           </button>
           <button type="button" data-nav="settings" class="mmt-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-semibold text-r-muted hover:text-white whitespace-nowrap transition cursor-pointer">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-            <span>Ajustes</span>
+            <span data-i18n="nav.settings">Ajustes</span>
           </button>
           <details id="appNavMore" class="relative z-[210]">
             <summary class="list-none px-2.5 py-1.5 rounded-lg text-[12px] font-semibold text-r-muted hover:text-white whitespace-nowrap transition cursor-pointer select-none">Más ▾</summary>
@@ -704,11 +724,16 @@
             </div>
           </section>
 
-          <section id="viewAnalysis" hidden aria-labelledby="analysisTitle" class="w-full h-full min-h-0 flex flex-col overflow-hidden text-xs gap-2 p-2.5">
+          <section id="viewAnalysis" hidden aria-labelledby="analysisTitle" class="mmt-tel-clean w-full h-full min-h-0 flex flex-col overflow-hidden text-xs gap-2 p-2.5">
             <!-- Cabecera compacta de Telemetría + Auto-captura IRSDK -->
             <div class="shrink-0 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.08] bg-[#0d1118] px-3 py-2">
               <div class="flex items-center gap-2.5 min-w-0">
-                <h1 id="analysisTitle" class="font-display font-extrabold text-sm uppercase tracking-wider text-white whitespace-nowrap">Telemetría IRSDK</h1>
+                <h1 id="analysisTitle" class="font-display font-extrabold text-sm uppercase tracking-wider text-white whitespace-nowrap" data-i18n="tel.title">Telemetría IRSDK</h1>
+                <div id="telSessionTabs" class="inline-flex rounded-lg border border-white/10 bg-[#090b0f] p-0.5" role="tablist">
+                  <button type="button" data-tel-session="practice" class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold text-white bg-white/10" data-i18n="tel.practice">Práctica</button>
+                  <button type="button" data-tel-session="qualy" class="px-2 py-0.5 rounded-md text-[10px] font-mono text-r-muted" data-i18n="tel.qualy">Qualy</button>
+                  <button type="button" data-tel-session="race" class="px-2 py-0.5 rounded-md text-[10px] font-mono text-r-muted" data-i18n="tel.race">Carrera</button>
+                </div>
                 <span id="irsdkCaptureBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono tracking-wide border border-white/10 bg-[#090b0f] text-r-muted whitespace-nowrap">
                   <span id="irsdkCaptureDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
                   <span id="irsdkCaptureText">Auto-captura IRSDK: En espera</span>
@@ -730,19 +755,21 @@
                   <option value="lemans">Ref: Le Mans</option>
                   <option value="nurburgring">Ref: Nürburgring VLN</option>
                 </select>
-                <button type="button" id="openHotlapStudioBtn" class="h-7 px-2.5 rounded-lg bg-r-accent text-r-ink font-mono text-[10px] font-bold uppercase whitespace-nowrap cursor-pointer">Hotlap Studio</button>
-                <label class="inline-flex items-center gap-1.5 cursor-pointer text-[10px] font-mono text-r-muted whitespace-nowrap">
+                <button type="button" id="openHotlapStudioBtn" hidden class="h-7 px-2.5 rounded-lg bg-r-accent text-r-ink font-mono text-[10px] font-bold uppercase whitespace-nowrap cursor-pointer">Hotlap Studio</button>
+                <label hidden class="inline-flex items-center gap-1.5 cursor-pointer text-[10px] font-mono text-r-muted whitespace-nowrap">
                   <input type="checkbox" id="coachEnabledToggle" class="w-3.5 h-3.5 rounded text-r-accent bg-r-bg border-r-line" checked />
                   <span>Coach</span>
                 </label>
-                <span id="coachLivePill" class="px-2 py-0.5 rounded-full border border-white/10 bg-[#090b0f] font-mono text-[10px] text-r-muted whitespace-nowrap">Activo</span>
-                <input id="coachVolumeSlider" type="range" min="0" max="100" value="35" title="Volumen Coach" class="w-12 accent-[#10b981] cursor-pointer" />
+                <span id="coachLivePill" hidden class="px-2 py-0.5 rounded-full border border-white/10 bg-[#090b0f] font-mono text-[10px] text-r-muted whitespace-nowrap">Activo</span>
+                <input id="coachVolumeSlider" hidden type="range" min="0" max="100" value="35" title="Volumen Coach" class="w-12 accent-[#10b981] cursor-pointer" />
               </div>
               <div id="hotlapStudioMount" hidden class="w-full pt-2 border-t border-white/[0.08]"></div>
             </div>
 
+            <div id="telSessionMetrics" class="shrink-0 rounded-xl border border-white/[0.08] bg-[#0d1118] px-3 py-2"></div>
+
             <!-- Barra compacta de KPIs + Cursor -->
-            <div id="lapSummaryBanner" class="shrink-0 rounded-xl border border-white/[0.08] bg-[#0d1118] px-3 py-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+            <div id="lapSummaryBanner" hidden class="shrink-0 rounded-xl border border-white/[0.08] bg-[#0d1118] px-3 py-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
               <div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono min-w-0">
                 <div class="flex items-baseline gap-1.5">
                   <span class="text-[10px] uppercase text-r-muted">Mejor:</span>
@@ -777,7 +804,7 @@
             </div>
 
             <!-- Grid Principal: Mapa (izq) + Gráficas sincronizadas (der), 100% sin scroll -->
-            <div class="flex-1 min-h-0 grid grid-cols-[260px_minmax(0,1fr)] gap-2.5 overflow-hidden">
+            <div hidden class="flex-1 min-h-0 grid grid-cols-[260px_minmax(0,1fr)] gap-2.5 overflow-hidden">
               <!-- Mapa del Circuito + Consistencia compacta -->
               <div class="rounded-xl border border-white/[0.08] bg-[#0d1118] p-2.5 flex flex-col justify-between min-h-0 overflow-hidden gap-2">
                 <div class="flex items-center justify-between shrink-0">
@@ -818,7 +845,7 @@
               </div>
             </div>
 
-            <div id="cornerCoachingPanel" class="shrink-0 rounded-xl border border-white/[0.08] bg-[#0d1118] px-3 py-2 max-h-[132px] overflow-y-auto">
+            <div id="cornerCoachingPanel" hidden class="shrink-0 rounded-xl border border-white/[0.08] bg-[#0d1118] px-3 py-2 max-h-[132px] overflow-y-auto">
               <div class="flex items-center justify-between gap-2 mb-1.5">
                 <h3 class="font-display uppercase tracking-wider text-[11px] text-white">Coach por curva</h3>
                 <span class="font-mono text-[10px] text-r-muted">Sin datos ficticios</span>
@@ -1977,7 +2004,7 @@
           <section id="viewSettings" hidden aria-labelledby="settingsTitle" class="w-full h-full min-h-0 flex flex-col overflow-hidden text-xs gap-2 p-2.5">
             <div class="flex items-center justify-between gap-2 shrink-0">
               <div class="flex items-baseline gap-2">
-                <h1 id="settingsTitle" class="font-display font-extrabold text-lg uppercase tracking-wider text-white">Ajustes</h1>
+                <h1 id="settingsTitle" class="font-display font-extrabold text-lg uppercase tracking-wider text-white" data-i18n="nav.settings">Ajustes</h1>
                 <span class="font-mono text-[10px] text-r-muted">Este ordenador · MMT Sync</span>
               </div>
               <div class="flex items-center gap-1.5">
@@ -2488,6 +2515,8 @@
           </div>
         </div>
       </div>
+
+      <div id="floatSpectatorBanner" hidden class="pointer-events-none"></div>
 
       <!-- 1. Top-Left: Clean Standings (Pos, Δ Pos, #, Piloto, Marca, Lic/iR, Últ. Box, Gap, Int, Vuelta) -->
       <div id="floatStandingsCard" class="mmt-float-widget fixed top-[1.2%] left-[1.2%] w-max rounded-[6px] text-white text-[11px] font-mono tabular-nums pointer-events-auto overflow-hidden" style="background: transparent !important; border: none !important; box-shadow: none !important;" data-widget="standings">

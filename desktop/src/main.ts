@@ -1,6 +1,7 @@
 import "./sync-picker";
 ﻿import { inTauri, isHudOverlayWindow } from "./env";
 import { I18nManager } from "./i18n/i18n-manager";
+import { initTelemetrySessionView, paintTelemetrySessionView } from "./telemetry/session-view-ui";
 import { initCareerModePanel } from "./career-mode";
 import { initQuickPalette } from "./quick-palette";
 if (!isHudOverlayWindow()) {
@@ -1873,6 +1874,9 @@ function paintLinkRequiredGates(logged: boolean, next: string): void {
 
 function showView(next: typeof view): void {
   view = next;
+  if (next === "analysis") {
+    try { paintTelemetrySessionView(); } catch {}
+  }
   closeAppNavMore();
   const logged = Boolean(snapshot?.pilot);
   const gated = !logged && LINK_GATED_VIEWS.has(next) && unlinkedNavChosen;
@@ -3009,6 +3013,18 @@ async function boot(): Promise<void> {
 
   applyTheme(theme());
   bind();
+  const localeSelect = document.getElementById("appLocaleSelect") as HTMLSelectElement | null;
+  if (localeSelect) {
+    localeSelect.value = I18nManager.getInstance().getLocale() === "custom" ? "es" : I18nManager.getInstance().getLocale();
+    localeSelect.addEventListener("change", () => {
+      const next = localeSelect.value;
+      if (next === "es" || next === "ca" || next === "en" || next === "fr" || next === "pt" || next === "it" || next === "de") {
+        I18nManager.getInstance().setLocale(next);
+      }
+    });
+    I18nManager.getInstance().updateDomTranslations();
+  }
+  initTelemetrySessionView();
   if (screen === "upload") {
     ($("carFolder") as HTMLInputElement).value = "ferrari296gt3";
     ($("track") as HTMLInputElement).value = "Spa-Francorchamps";
