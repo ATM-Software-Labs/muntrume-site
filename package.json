@@ -13,6 +13,7 @@
     "check": "astro check",
     "preview": "astro preview",
     "test:smoke": "node scripts/smoke-muntru.mjs",
+    "test:telemetry": "node --test src/lib/telemetry/session-view.test.mjs src/lib/overlays/overlays.test.mjs",
     "test:i18n": "node --test scripts/i18n-complete.test.mjs",
     "test:invites": "node scripts/check-discord-invites.mjs",
     "qa:check": "node scripts/run-qa-check.mjs",

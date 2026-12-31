@@ -9,7 +9,7 @@ import {
   boxesOverlap,
   type OverlayLayoutBox,
   type OverlayViewport,
-} from "./overlay-default-layout.ts";
+} from "./overlay-default-layout";
 
 export type SessionLayoutMode = "single-class" | "imsa" | "pitlane";
 export type AspectBucket = "16:9" | "21:9" | "32:9" | "triple";

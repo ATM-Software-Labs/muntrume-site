@@ -6,6 +6,7 @@
  */
 
 import type { IrsdkComputedState } from "./types";
+import { I18nManager } from "../i18n/i18n-manager";
 
 export interface RadarInputState {
   carLeftRight: number; // 0=Clear, 1=CarLeft, 2=CarRight, 3=3Wide, 4=2CarsLeft, 5=2CarsRight
@@ -20,19 +21,20 @@ export type SpotterStatus = "clear" | "car_left" | "car_right" | "three_wide";
 
 export class Radar360Engine {
   public evaluateSpotter(carLeftRight: number): { status: SpotterStatus; label: string; alertColor: string } {
+    const t = (key: string, fallback: string) => I18nManager.getInstance().t(key, fallback);
     switch (carLeftRight) {
       case 1:
-        return { status: "car_left", label: "CAR LEFT", alertColor: "#f59e0b" };
+        return { status: "car_left", label: t("spotter.car_left", "COCHE A LA IZQUIERDA"), alertColor: "#f59e0b" };
       case 4:
-        return { status: "car_left", label: "2 LEFT", alertColor: "#ef4444" };
+        return { status: "car_left", label: t("spotter.car_left", "COCHE A LA IZQUIERDA"), alertColor: "#ef4444" };
       case 2:
-        return { status: "car_right", label: "CAR RIGHT", alertColor: "#f59e0b" };
+        return { status: "car_right", label: t("spotter.car_right", "COCHE A LA DERECHA"), alertColor: "#f59e0b" };
       case 5:
-        return { status: "car_right", label: "2 RIGHT", alertColor: "#ef4444" };
+        return { status: "car_right", label: t("spotter.car_right", "COCHE A LA DERECHA"), alertColor: "#ef4444" };
       case 3:
-        return { status: "three_wide", label: "3-WIDE", alertColor: "#ef4444" };
+        return { status: "three_wide", label: t("spotter.three_wide", "¡TRES EN PARALELO!"), alertColor: "#ef4444" };
       default:
-        return { status: "clear", label: "CLEAR", alertColor: "#10b981" };
+        return { status: "clear", label: t("spotter.clear", "PISTA DESPEJADA"), alertColor: "#10b981" };
     }
   }
 

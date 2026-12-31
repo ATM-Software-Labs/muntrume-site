@@ -111,7 +111,8 @@ export class IrsdkClient {
       frame,
       this.sessionState.driverInfo,
       this.sessionState.sessionType,
-      activeResults
+      activeResults,
+      this.sessionState.qualifyResults
     );
 
     // 3. Fuel calculation

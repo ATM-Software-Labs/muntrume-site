@@ -72,6 +72,8 @@ export interface SessionInfoState {
   /** `SessionInfo.Sessions[].SessionType` keyed by SessionNum. Resolve with the live `SessionNum` var. */
   sessionTypes?: Record<number, string>;
   sessionResults?: Record<number, Record<number, SessionResultPosition>>;
+  /** QualifyResultsInfo.Results del YAML, indexado por CarIdx. */
+  qualifyResults?: Record<number, SessionResultPosition>;
   sectors?: Array<{ sectorNum: number; startPct: number }>;
 }
 
@@ -174,6 +176,10 @@ export interface LeaderboardEntry {
   classPosition: number;
   carClassId?: number;
   posDelta?: number;
+  /** Origen de la posición de salida usada para posDelta: qualy o parrilla. */
+  posDeltaSource?: "qualy" | "grid";
+  gridPos?: number;
+  gridClassPos?: number;
   lapDelta?: number;
   carIdx: number;
   userId?: number;

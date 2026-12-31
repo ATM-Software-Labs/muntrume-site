@@ -454,8 +454,42 @@ DriverInfo:
     IsSpectator: 0
 
 SessionInfo:
-  SessionType: "Race"
-  SessionNum: 2
+  - SessionNum: 1
+    SessionType: "Qualify"
+    ResultsPositions:
+    - Position: 1
+      ClassPosition: 4
+      CarIdx: 3
+      FastestTime: 119.210
+    - Position: 2
+      ClassPosition: 1
+      CarIdx: 29
+      FastestTime: 118.880
+    - Position: 3
+      ClassPosition: 2
+      CarIdx: 6
+      FastestTime: 119.040
+  - SessionNum: 2
+    SessionType: "Race"
+
+QualifyResultsInfo:
+  Results:
+  - Position: 0
+    ClassPosition: 3
+    CarIdx: 3
+    FastestTime: 119.210
+  - Position: 1
+    ClassPosition: 0
+    CarIdx: 29
+    FastestTime: 118.880
+  - Position: 2
+    ClassPosition: 1
+    CarIdx: 6
+    FastestTime: 119.040
+  - Position: 3
+    ClassPosition: 2
+    CarIdx: 31
+    FastestTime: 0.000
 `;
 
 export class MockTelemetryProvider {

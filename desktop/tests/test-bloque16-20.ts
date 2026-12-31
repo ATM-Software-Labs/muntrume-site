@@ -121,6 +121,9 @@ assert.equal(i18n.t("spotter.clear"), "PISTE DÉGAGÉE");
 i18n.setLocale("it");
 assert.equal(i18n.t("spotter.clear"), "PISTA LIBERA");
 
+i18n.setLocale("ca");
+assert.equal(i18n.t("spotter.clear"), "PISTA LLIURE");
+
 // Custom language load test
 const customLangLoaded = i18n.loadCustomLang(JSON.stringify({
   "spotter.clear": "PISTA NETTA (DIALETTO)"

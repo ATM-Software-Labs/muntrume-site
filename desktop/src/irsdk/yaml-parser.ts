@@ -114,8 +114,10 @@ export function parseSessionInfoYaml(yamlText: string, updateNum: number = 0): S
   const sectors: Array<{ sectorNum: number; startPct: number }> = [];
   let currentSectorNum: number | null = null;
   const sessionResults: Record<number, Record<number, SessionResultPosition>> = {};
+  const qualifyResults: Record<number, SessionResultPosition> = {};
   let currentSessNum = 0;
   let inResultsPositions = false;
+  let inQualifyResults = false;
   let currentResult: Partial<SessionResultPosition> | null = null;
 
   const commitResult = () => {
@@ -123,16 +125,21 @@ export function parseSessionInfoYaml(yamlText: string, updateNum: number = 0): S
       currentResult = null;
       return;
     }
-    if (!sessionResults[currentSessNum]) sessionResults[currentSessNum] = {};
-    sessionResults[currentSessNum][currentResult.carIdx] = {
+    const packed: SessionResultPosition = {
       carIdx: currentResult.carIdx,
-      position: currentResult.position || 0,
-      classPosition: currentResult.classPosition || 0,
+      position: currentResult.position ?? 0,
+      classPosition: currentResult.classPosition ?? 0,
       fastestTime: currentResult.fastestTime && currentResult.fastestTime > 0 ? currentResult.fastestTime : 0,
       lastTime: currentResult.lastTime && currentResult.lastTime > 0 ? currentResult.lastTime : 0,
       lapsComplete: currentResult.lapsComplete || 0,
       timeGap: currentResult.timeGap && currentResult.timeGap > 0 ? currentResult.timeGap : 0,
     };
+    if (inQualifyResults) {
+      qualifyResults[currentResult.carIdx] = packed;
+    } else {
+      if (!sessionResults[currentSessNum]) sessionResults[currentSessNum] = {};
+      sessionResults[currentSessNum][currentResult.carIdx] = packed;
+    }
     currentResult = null;
   };
 
@@ -191,6 +198,7 @@ export function parseSessionInfoYaml(yamlText: string, updateNum: number = 0): S
       commitResult();
       inDriversList = false;
       inResultsPositions = false;
+      inQualifyResults = false;
       currentSection = trimmed.split(":")[0];
       continue;
     }
@@ -304,6 +312,26 @@ export function parseSessionInfoYaml(yamlText: string, updateNum: number = 0): S
           }
         }
       }
+    } else if (currentSection === "QualifyResultsInfo") {
+      if (trimmed.startsWith("Results:")) {
+        commitResult();
+        inQualifyResults = true;
+      } else if (inQualifyResults) {
+        if (trimmed.startsWith("- ")) {
+          commitResult();
+          currentResult = {};
+          const content = trimmed.slice(2).trim();
+          const colonIdx = content.indexOf(":");
+          if (colonIdx > 0) {
+            applyResultField(currentResult, content.slice(0, colonIdx).trim(), sanitizeYamlString(content.slice(colonIdx + 1)));
+          }
+        } else if (currentResult) {
+          const colonIdx = trimmed.indexOf(":");
+          if (colonIdx > 0) {
+            applyResultField(currentResult, trimmed.slice(0, colonIdx).trim(), sanitizeYamlString(trimmed.slice(colonIdx + 1)));
+          }
+        }
+      }
     } else if (currentSection === "SplitTimeInfo") {
       if (trimmed.startsWith("- SectorNum:")) {
         currentSectorNum = parseInt(trimmed.slice(12).trim(), 10);
@@ -335,6 +363,7 @@ export function parseSessionInfoYaml(yamlText: string, updateNum: number = 0): S
     sessionNum,
     sessionTypes,
     sessionResults,
+    qualifyResults: Object.keys(qualifyResults).length > 0 ? qualifyResults : undefined,
     sectors: sectors.length > 0 ? sectors : undefined,
   };
 }

@@ -56,18 +56,34 @@ if (-not [string]::IsNullOrWhiteSpace($ZipPath)) {
     if ($parts.Length -gt 1) { $carName = $parts[0] }
     $cars[$carName] = $true
     $destFile = Join-Path $setupsRoot $rel
+    $destDir = Split-Path -Parent $destFile
+    if ([string]::IsNullOrWhiteSpace($entry.Name)) { continue }
     if (Test-Path -LiteralPath $destFile) {
-      if ($DryRun) {
-        Write-Host "[DRY-RUN] Sobrescribiria: $rel" -ForegroundColor Yellow
-      } else {
+      $tmp = Join-Path $env:TEMP ("mmt-sto-" + [guid]::NewGuid().ToString() + ".sto")
+      [System.IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $tmp, $true)
+      $srcHash = (Get-FileHash -LiteralPath $tmp -Algorithm SHA256).Hash
+      $dstHash = (Get-FileHash -LiteralPath $destFile -Algorithm SHA256).Hash
+      $srcTime = $entry.LastWriteTime.UtcDateTime
+      $dstTime = (Get-Item -LiteralPath $destFile).LastWriteTimeUtc
+      if ($srcHash -eq $dstHash) {
         $skipped = $skipped + 1
+        Write-Host "[OMITIDO] $rel (hash identico)" -ForegroundColor DarkGray
+        Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
         continue
       }
+      if ($DryRun) {
+        Write-Host "[DRY-RUN] Actualizaria: $rel" -ForegroundColor Yellow
+        Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
+      } else {
+        Copy-Item -LiteralPath $tmp -Destination $destFile -Force
+        Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
+      }
+      $copied = $copied + 1
+      continue
     } else {
       if ($DryRun) {
         Write-Host "[DRY-RUN] Copiaria: $rel" -ForegroundColor Green
       } else {
-        $destDir = Split-Path -Parent $destFile
         if (-not (Test-Path -LiteralPath $destDir)) {
           New-Item -ItemType Directory -Path $destDir -Force | Out-Null
         }

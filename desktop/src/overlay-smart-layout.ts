@@ -148,6 +148,7 @@ const PRIORITY: string[] = [
   "inputs",
   "cluster",
   "delta",
+  "laptimes",
   "fuel",
   "trackmap",
   "pit",
@@ -185,8 +186,9 @@ function preferredFor(id: string, w: number, h: number, vp: Required<SmartViewpo
       // En replay, keeps stable offset top-left sin bajar cuando aparece la barra inferior
       return replayMode ? [{ x: L, y: T }] : [{ x: L, y: T }, { x: L, y: B }];
     case "relative":
-      // Esquina inferior izquierda, encima o al lado de Inputs, sin tapar el centro.
-      return replayMode ? [{ x: L, y: B }, { x: R, y: B }] : [{ x: L, y: B }, { x: R, y: B }, { x: L, y: midY }];
+      // Abajo a la izquierda, o arriba a la izquierda si la clasificación ya ocupa esa esquina.
+      // La esquina inferior derecha queda para el historial de vueltas.
+      return replayMode ? [{ x: L, y: B }, { x: L, y: T }] : [{ x: L, y: B }, { x: L, y: T }, { x: L, y: midY }];
     case "inputs":
     case "cluster":
     case "tachometer":
@@ -205,8 +207,13 @@ function preferredFor(id: string, w: number, h: number, vp: Required<SmartViewpo
     case "flagMatrix":
     case "conditions":
       return [{ x: C, y: belowMirror }, { x: C, y: B }, { x: L, y: midY }];
-    case "fuel":
-      return [{ x: R, y: B }, { x: R, y: T }, { x: L, y: B }];
+    case "laptimes":
+      return [{ x: R, y: B }, { x: R, y: midY }, { x: L, y: B }];
+    case "fuel": {
+      // Encima del historial de vueltas, en la columna derecha.
+      const aboveLaps = Math.max(T, B - 96);
+      return [{ x: R, y: aboveLaps }, { x: R, y: T }, { x: R, y: B }, { x: L, y: B }];
+    }
     case "trackmap":
       return [{ x: R, y: T }, { x: R, y: midY }, { x: R, y: B }];
     case "pit":

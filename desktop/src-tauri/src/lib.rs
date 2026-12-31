@@ -6,6 +6,7 @@ mod hardware;
 mod history;
 mod hotlaps;
 mod ibt_parser;
+mod iracing_monitor;
 mod live;
 // La captura IRSDK solo se alimenta desde live.rs en Windows; en Linux compila sin avisos.
 #[cfg_attr(not(windows), allow(dead_code))]
@@ -117,6 +118,7 @@ pub fn run() {
             spawn_companion_scheduler(app.handle().clone());
             spawn_update_check(app.handle().clone());
             live::spawn(app.handle().clone());
+            spawn_iracing_monitor_watch(app.handle().clone());
             spawn_overlay_hotkeys(app.handle().clone());
             spawn_local_bridge(app.handle().clone());
             cleanup_stale_overlay_profiles(&overlay_profile_root());
@@ -169,6 +171,7 @@ pub fn run() {
             detect_hardware,
             toggle_overlay,
             recenter_overlay,
+            get_iracing_monitor_frame,
             set_overlay_edit,
             set_overlay_interactive,
             set_hide_off_track,
@@ -1201,6 +1204,114 @@ fn primary_overlay_frame(app: &AppHandle) -> OverlayFrame {
         .unwrap_or(OverlayFrame { x: 0.0, y: 0.0, width: 1920.0, height: 1080.0 })
 }
 
+fn physical_monitor_rects(app: &AppHandle) -> Vec<iracing_monitor::MonitorRect> {
+    let Ok(monitors) = app.available_monitors() else {
+        return Vec::new();
+    };
+    monitors
+        .into_iter()
+        .map(|monitor| {
+            let name = monitor
+                .name()
+                .cloned()
+                .unwrap_or_else(|| {
+                    format!(
+                        "{}x{}@{},{}",
+                        monitor.size().width,
+                        monitor.size().height,
+                        monitor.position().x,
+                        monitor.position().y
+                    )
+                });
+            iracing_monitor::MonitorRect {
+                name,
+                x: monitor.position().x as f64,
+                y: monitor.position().y as f64,
+                width: monitor.size().width as f64,
+                height: monitor.size().height as f64,
+            }
+        })
+        .collect()
+}
+
+fn logical_frame_for_physical(app: &AppHandle, physical: &iracing_monitor::MonitorRect) -> OverlayFrame {
+    if let Ok(monitors) = app.available_monitors() {
+        for monitor in monitors {
+            let same_origin = (monitor.position().x as f64 - physical.x).abs() <= 8.0
+                && (monitor.position().y as f64 - physical.y).abs() <= 8.0;
+            let same_size = (monitor.size().width as f64 - physical.width).abs() <= 8.0
+                && (monitor.size().height as f64 - physical.height).abs() <= 8.0;
+            if same_origin || same_size && (monitor.position().x as f64 - physical.x).abs() <= 16.0 {
+                return logical_monitor_frame(&monitor);
+            }
+        }
+    }
+    OverlayFrame {
+        x: physical.x,
+        y: physical.y,
+        width: physical.width.max(320.0),
+        height: physical.height.max(240.0),
+    }
+}
+
+/// Monitor real de iRacing; si no hay ventana, preferencia guardada; primario solo como último recurso.
+fn iracing_overlay_frame(app: &AppHandle) -> OverlayFrame {
+    let monitors = physical_monitor_rects(app);
+    let detected = iracing_monitor::detect_iracing_monitor(&monitors);
+    if let Some((mon, _win, fullscreen)) = detected.as_ref() {
+        iracing_monitor::persist_monitor(mon, *fullscreen);
+        return logical_frame_for_physical(app, mon);
+    }
+    let saved = iracing_monitor::load_screen_pref();
+    if let Some(mon) = iracing_monitor::resolve_overlay_monitor(&monitors, None, saved) {
+        return logical_frame_for_physical(app, &mon);
+    }
+    if let Some(saved_frame) = load_overlay_frame() {
+        if saved_frame.width >= 320.0 && saved_frame.height >= 240.0 {
+            if let Some(full) = monitor_frame_at(app, saved_frame.x, saved_frame.y, saved_frame.width, saved_frame.height) {
+                return full;
+            }
+        }
+    }
+    primary_overlay_frame(app)
+}
+
+fn spawn_iracing_monitor_watch(app: AppHandle) {
+    std::thread::Builder::new()
+        .name("mmt-iracing-monitor".into())
+        .spawn(move || {
+            let mut last: Option<iracing_monitor::MonitorRect> = None;
+            let mut last_fullscreen: Option<bool> = None;
+            loop {
+                std::thread::sleep(Duration::from_millis(800));
+                if !OVERLAY_WANTED.load(Ordering::Relaxed) {
+                    continue;
+                }
+                let monitors = physical_monitor_rects(&app);
+                let Some((mon, _win, fullscreen)) = iracing_monitor::detect_iracing_monitor(&monitors) else {
+                    continue;
+                };
+                let changed = last
+                    .as_ref()
+                    .map(|prev| iracing_monitor::frames_differ(prev, &mon))
+                    .unwrap_or(true)
+                    || last_fullscreen != Some(fullscreen);
+                if !changed {
+                    continue;
+                }
+                last = Some(mon.clone());
+                last_fullscreen = Some(fullscreen);
+                iracing_monitor::persist_monitor(&mon, fullscreen);
+                let frame = logical_frame_for_physical(&app, &mon);
+                for window in overlay_windows(&app) {
+                    place_overlay_window(&window, &frame);
+                    let _ = window.emit("mmt-overlay-repaint", ());
+                }
+            }
+        })
+        .ok();
+}
+
 fn monitor_frame_at(app: &AppHandle, x: f64, y: f64, w: f64, h: f64) -> Option<OverlayFrame> {
     let monitors = app.available_monitors().ok()?;
     let cx = x + w / 2.0;
@@ -1213,21 +1324,7 @@ fn monitor_frame_at(app: &AppHandle, x: f64, y: f64, w: f64, h: f64) -> Option<O
 }
 
 fn resolved_overlay_frame(app: &AppHandle) -> OverlayFrame {
-    let Some(saved) = load_overlay_frame() else {
-        return primary_overlay_frame(app);
-    };
-    if saved.width < 320.0 || saved.height < 240.0 {
-        return primary_overlay_frame(app);
-    }
-    match monitor_frame_at(app, saved.x, saved.y, saved.width, saved.height) {
-        Some(full) => {
-            let covers = (saved.width - full.width).abs() <= 8.0 && (saved.height - full.height).abs() <= 8.0
-                && (saved.x - full.x).abs() <= 8.0
-                && (saved.y - full.y).abs() <= 8.0;
-            if covers { saved } else { full }
-        }
-        None => primary_overlay_frame(app),
-    }
+    iracing_overlay_frame(app)
 }
 
 fn place_overlay_window(window: &tauri::WebviewWindow, frame: &OverlayFrame) {
@@ -1340,7 +1437,7 @@ fn watch_overlay_geometry(window: &tauri::WebviewWindow) {
                         let too_small = w < full.width * 0.5 || h < full.height * 0.5;
                         too_small.then_some(full)
                     }
-                    None => Some(primary_overlay_frame(app)),
+                    None => Some(iracing_overlay_frame(app)),
                 }
             }
             _ => None,
@@ -1913,7 +2010,7 @@ fn notify_overlay_ready(app: AppHandle) {
 
 #[tauri::command]
 fn reset_overlay_positions(app: AppHandle) {
-    let frame = primary_overlay_frame(&app);
+    let frame = iracing_overlay_frame(&app);
     for window in overlay_windows(&app) {
         place_overlay_window(&window, &frame);
         let _ = window.emit("mmt-overlay-repaint", ());
@@ -1976,8 +2073,13 @@ fn allowed_public_url(raw: &str) -> Option<String> {
 }
 
 #[tauri::command]
+fn get_iracing_monitor_frame(app: AppHandle) -> OverlayFrame {
+    iracing_overlay_frame(&app)
+}
+
+#[tauri::command]
 async fn recenter_overlay(app: AppHandle) -> Result<bool, String> {
-    let frame = primary_overlay_frame(&app);
+    let frame = iracing_overlay_frame(&app);
     let mut found = false;
     for window in overlay_windows(&app) {
         place_overlay_window(&window, &frame);

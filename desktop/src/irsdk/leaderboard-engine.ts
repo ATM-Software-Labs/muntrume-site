@@ -6,6 +6,7 @@
 
 import type { DriverInfo, IrsdkTelemetryFrame, LeaderboardEntry, SessionResultPosition } from "./types";
 import { formatIRating } from "./relative-engine";
+import { positionsGained, resolveStartPosition } from "./qualify-start";
 
 export function formatLapTime(seconds: number): string {
   if (!seconds || seconds <= 0 || !isFinite(seconds)) return "--:--.---";
@@ -22,6 +23,7 @@ export function formatGap(seconds: number, isLeader: boolean): string {
 
 export class LeaderboardEngine {
   private initialPosByCarIdx = new Map<number, number>();
+  private startSourceByCarIdx = new Map<number, "qualy" | "grid">();
   private recentLapsByCarIdx = new Map<number, number[]>();
   private lastRecordedLapByCarIdx = new Map<number, number>();
   private bestLapTrackByCarIdx = new Map<number, { time: number; lap: number }>();
@@ -39,7 +41,8 @@ export class LeaderboardEngine {
     frame: IrsdkTelemetryFrame,
     driverInfo: DriverInfo,
     sessionType: string = "Practice",
-    sessionResults?: Record<number, SessionResultPosition>
+    sessionResults?: Record<number, SessionResultPosition>,
+    qualifyResults?: Record<number, SessionResultPosition>
   ): LeaderboardEntry[] {
     let activeCarIdx = frame.camCarIdx;
     if (activeCarIdx === undefined || activeCarIdx < 0 || activeCarIdx > 63) {
@@ -65,6 +68,7 @@ export class LeaderboardEngine {
     if (frame.sessionNum !== this.lastSessionNum) {
       this.lastSessionNum = frame.sessionNum;
       this.initialPosByCarIdx.clear();
+      this.startSourceByCarIdx.clear();
       this.recentLapsByCarIdx.clear();
       this.lastRecordedLapByCarIdx.clear();
       this.bestLapTrackByCarIdx.clear();
@@ -244,8 +248,20 @@ export class LeaderboardEngine {
       if (!isPracticeOrWarmup && clsRank > 0 && !this.initialPosByCarIdx.has(item.carIdx)) {
         this.initialPosByCarIdx.set(item.carIdx, clsRank);
       }
-      const startPos = this.initialPosByCarIdx.get(item.carIdx) ?? clsRank;
-      const posDelta = !isPracticeOrWarmup && startPos > 0 && clsRank > 0 ? startPos - clsRank : 0;
+      const gridClassPos = this.initialPosByCarIdx.get(item.carIdx) ?? 0;
+      const start = resolveStartPosition({
+        carIdx: item.carIdx,
+        qualify: qualifyResults,
+        gridClassPos,
+        gridOverallPos: item.position,
+        carNumber: driver.carNumber,
+      });
+      if (start) {
+        this.startSourceByCarIdx.set(item.carIdx, start.source);
+      }
+      const startPos = start?.startPos ?? 0;
+      const startSource = start?.source;
+      const posDelta = !isPracticeOrWarmup && startPos > 0 && clsRank > 0 ? positionsGained(startPos, clsRank) : 0;
       const lapDelta = activePlayerLap > 0 && item.laps > 0 ? item.laps - activePlayerLap : 0;
 
       result.push({
@@ -253,6 +269,9 @@ export class LeaderboardEngine {
         classPosition: clsRank,
         carClassId: driver.carClassId,
         posDelta,
+        posDeltaSource: startSource,
+        gridPos: item.position > 0 ? item.position : undefined,
+        gridClassPos: gridClassPos > 0 ? gridClassPos : undefined,
         lapDelta,
         carIdx: item.carIdx,
         userId: driver.userId,

@@ -57,6 +57,7 @@ import { renderPitStrategyWidget } from "./irsdk/pit-exit-predictor";
 import { renderHelicorsaRadar } from "./irsdk/radar-360";
 import { observeTrackAutoMap } from "./irsdk/track-paths";
 import { computeClassSof, estimateLiveIRating, formatIRatingDelta, formatSofShort } from "./irsdk/irating-calc";
+import { buildSpectatorOverlayModel, renderSpectatorBannerHtml } from "./irsdk/spectator-overlay";
 import { sharedLapHistoryTracker } from "./irsdk/weather-laps-widget";
 import { AeroSuspensionAnalyzer, renderAeroAnalysisPanel } from "./telemetry/aero-analyzer";
 import { LocalTelemetryBus } from "./plugins/telemetry-bus";
@@ -81,7 +82,7 @@ import { markStageMountReady, mountOnlyEnabledWidgets, publishDisabledWidgets, r
 import { readUserSpeedUnit, resolveDisplayUnit, writeUserSpeedUnit } from "./irsdk/pit-speed";
 import { computeTrailBrakingScore } from "./telemetry/comparator";
 import { computeSmartOverlayLayout } from "./overlay-smart-layout";
-import { defaultOverlayPointFromLayout } from "./overlay-default-layout";
+import { computeSeparatedOverlayLayout, defaultOverlayPointFromLayout } from "./overlay-default-layout";
 import { clampAllToViewport } from "./viewport-clamp";
 import { applySessionHideRules, loadSessionHideRules, sanitizeRules, saveSessionHideRules } from "./irsdk/session-hide-rules";
 
@@ -2011,8 +2012,37 @@ function hudMockAllowed(): boolean {
   return previewDemoActive || forcedDevHudMock() || isLinuxDesktop();
 }
 
+function applyDemoSpectator(state: ReturnType<IrsdkClient["getLatestState"]>): ReturnType<IrsdkClient["getLatestState"]> {
+  if (!state) return state;
+  try {
+    if (new URLSearchParams(location.search).get("spectate") !== "1") return state;
+  } catch {
+    return state;
+  }
+  return { ...state, camCarIdx: 29, playerCarIdx: 3 };
+}
+
+function paintSpectatorBanner(state: ReturnType<IrsdkClient["getLatestState"]>): void {
+  const host = document.getElementById("floatSpectatorBanner");
+  if (!host) return;
+  const model = buildSpectatorOverlayModel(state, I18nManager.getInstance().t("overlay.grid", "Grid"));
+  if (!model) {
+    host.hidden = true;
+    host.innerHTML = "";
+    return;
+  }
+  host.hidden = false;
+  host.innerHTML = renderSpectatorBannerHtml(model, {
+    spectating: I18nManager.getInstance().t("overlay.spectating", "Espectador"),
+    iRating: I18nManager.getInstance().t("overlay.irating_delta", "Delta iRating"),
+    gained: I18nManager.getInstance().t("overlay.pos_gained", "Posiciones ganadas"),
+    grid: I18nManager.getInstance().t("overlay.grid", "Grid"),
+  });
+}
+
 function renderStandbyWidgets(): void {
-  const irsdkState = IrsdkClient.getInstance().getLatestState();
+  const irsdkState = applyDemoSpectator(IrsdkClient.getInstance().getLatestState());
+  paintSpectatorBanner(irsdkState);
   document.querySelectorAll<HTMLElement>("#ovRelative, #ovRelativeFloat").forEach((rel) => {
     renderRelativeWidget(rel, irsdkState);
   });
@@ -3921,7 +3951,7 @@ type OverlayWorkRect = { x: number; y: number; w: number; h: number };
 type OverlayBox = { x: number; y: number; w: number; h: number };
 
 function overlayCards(host: HTMLElement): HTMLElement[] {
-  return Array.from(host.querySelectorAll<HTMLElement>(".mmt-float-widget, .mmt-trackmap-clean, #floatSteeringWheelCard")).filter(
+  return Array.from(host.querySelectorAll<HTMLElement>(".mmt-float-widget, .mmt-trackmap-clean, #floatSteeringWheelCard, #floatLapTimesPanel")).filter(
     (el) => !el.closest("#floatHudChrome, #floatWidgetToggleBar, #floatLayersControlPanel"),
   );
 }
@@ -3944,6 +3974,15 @@ async function readOverlayWorkRect(): Promise<OverlayWorkRect> {
     h: Math.max(240, window.innerHeight - 16),
   });
   try {
+    try {
+      const { invoke } = await import("@tauri-apps/api/core");
+      const iracing = await invoke<{ x: number; y: number; width: number; height: number }>("get_iracing_monitor_frame");
+      if (iracing && iracing.width >= 320 && iracing.height >= 240) {
+        return { x: 8, y: 8, w: Math.max(320, iracing.width - 16), h: Math.max(240, iracing.height - 16) };
+      }
+    } catch {
+      // Sin comando Tauri (vista web): seguir con enumeración de monitores.
+    }
     const { availableMonitors, currentMonitor, primaryMonitor } = await import("@tauri-apps/api/window");
     const monitors = await availableMonitors();
     if (!monitors.length) return fallback();
@@ -3972,7 +4011,7 @@ function defaultOverlayPoint(id: string, area: OverlayWorkRect, index: number): 
   const right = (width: number) => area.x + Math.max(m, area.w - width - m);
   const bottom = (height: number) => area.y + Math.max(m, area.h - height - m);
   const center = (width: number) => area.x + Math.max(m, (area.w - width) / 2);
-  if (id === "standings" || id === "relative" || id === "inputs" || id === "trackmap" || id === "fuel" || id === "cluster" || id === "pedals") {
+  if (id === "standings" || id === "relative" || id === "inputs" || id === "trackmap" || id === "fuel" || id === "laptimes" || id === "cluster" || id === "pedals") {
     const mapped = id === "cluster" || id === "pedals" ? "inputs" : id;
     return defaultOverlayPointFromLayout(mapped, area, index);
   }
@@ -4381,23 +4420,40 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
     }
   };
 
+  const visibleOverlayBoxes = (): OverlayBox[] => {
+    if (!floatHost) return [];
+    return overlayCards(floatHost)
+      .filter((el) => !el.hidden && el.getBoundingClientRect().width > 0)
+      .map((el) => cardBox(el));
+  };
+
+  const overlayHasOverlap = (): boolean => {
+    const boxes = visibleOverlayBoxes();
+    for (let i = 0; i < boxes.length; i += 1) {
+      for (let j = i + 1; j < boxes.length; j += 1) {
+        if (boxesOverlap(boxes[i], boxes[j])) return true;
+      }
+    }
+    return false;
+  };
+
   const validateFloatPositions = async () => {
     if (!floatHost) return;
     const area = await readOverlayWorkRect();
     const taken: OverlayBox[] = [];
-    overlayCards(floatHost).forEach((el, index) => {
+    let needsSmart = false;
+    overlayCards(floatHost).forEach((el) => {
       const box = cardBox(el);
-      const counts = !el.hidden;
-      const off = !visibleInWork(box, area);
+      const counts = !el.hidden && box.w > 0;
+      const off = counts && !visibleInWork(box, area);
       const overlap = counts && taken.some((other) => boxesOverlap(box, other));
-      if (off || overlap) {
-        const point = freeOverlayPoint(el.dataset.widget || "", area, index, box, taken);
-        placeOverlayCard(el, point.x, point.y);
-        if (counts) taken.push({ ...point, w: box.w, h: box.h });
-      } else if (counts) {
-        taken.push(box);
-      }
+      if (off || overlap) needsSmart = true;
+      else if (counts) taken.push(box);
     });
+    if (needsSmart || overlayHasOverlap()) {
+      await autoPlaceVisible();
+      return;
+    }
     saveFloatPositions();
   };
 
@@ -4553,11 +4609,18 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
     } catch {
       streamerMode = false;
     }
-    const smart = computeSmartOverlayLayout(
-      items.map((it) => ({ ...it, id: it.id === "cluster" ? "inputs" : it.id })),
+    const separated = computeSeparatedOverlayLayout(
+      items.map((it) => ({ id: it.id === "cluster" ? "inputs" : it.id, w: it.w, h: it.h })),
       { x: area.x, y: area.y, w: area.w, h: area.h },
-      { streamerMode },
     );
+    const separatedClear = separated.every((box, i) => separated.every((other, j) => i === j || !(box.x < other.x + other.w && box.x + box.w > other.x && box.y < other.y + other.h && box.y + box.h > other.y)));
+    const smart = separatedClear
+      ? separated.map((box) => ({ ...box, scale: 1 }))
+      : computeSmartOverlayLayout(
+          items.map((it) => ({ ...it, id: it.id === "cluster" ? "inputs" : it.id })),
+          { x: area.x, y: area.y, w: area.w, h: area.h },
+          { streamerMode },
+        );
     const points = smart;
     cards.forEach((el, i) => {
       const p = points[i];
@@ -4915,10 +4978,16 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
     if (isHudOverlayWindow() && localStorage.getItem("mmt_auto_place_pending") === "1") {
       await autoPlaceVisible();
     }
+    // Tras el primer pintado los standings multiclass crecen: recolocar si el mapa u otro widget queda debajo.
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    if (overlayHasOverlap()) await autoPlaceVisible();
     nudgeOverlayRepaint();
     refreshFinePanel();
   })();
   (window as Window & { __MMT_OVERLAY_LAYOUT__?: Promise<void> }).__MMT_OVERLAY_LAYOUT__ = layoutReady;
+  (window as Window & { __mmtResolveOverlayCollisions?: () => Promise<void> }).__mmtResolveOverlayCollisions = async () => {
+    if (overlayHasOverlap()) await autoPlaceVisible();
+  };
 }
 
 export function stopOverlayDemoLoop(): void {
@@ -4950,7 +5019,7 @@ if (typeof document !== "undefined") {
 }
 
 function startDemoOverlayLoop(): void {
-  if (isHudOverlayWindow() && !forcedDevHudMock()) {
+  if (isHudOverlayWindow() && !forcedDevHudMock() && !isLinuxDesktop()) {
     stopOverlayDemoLoop();
     setHudMode("closed");
     return;
@@ -5076,7 +5145,8 @@ const studioLapHistory: LapHistoryEntry[] = [];
 
 function updateHUDDisplay(sample: LiveSample): void {
   if (typeof document !== "undefined" && document.hidden) return;
-  const irsdkState = IrsdkClient.getInstance().getLatestState();
+  const irsdkState = applyDemoSpectator(IrsdkClient.getInstance().getLatestState());
+  paintSpectatorBanner(irsdkState);
   const kmh = Math.round(sample.speed * 3.6);
   const gearStr = sample.gear === -1 ? "R" : sample.gear === 0 ? "N" : String(sample.gear);
   const mock = hudMockAllowed();
@@ -5218,6 +5288,8 @@ function safeRenderWidget(el: HTMLElement | null, fn: () => void): void {
     document.querySelectorAll<HTMLElement>("#ovStandings, #ovStandingsFloat").forEach((standings) => {
       if (standings.offsetParent !== null) safeRenderWidget(standings, () => renderStandingsWidget(standings, irsdkState));
     });
+    const resolveCollisions = (window as Window & { __mmtResolveOverlayCollisions?: () => Promise<void> }).__mmtResolveOverlayCollisions;
+    if (resolveCollisions) void resolveCollisions();
     const raceDeltasEl = document.getElementById("ovRaceDeltasFloat");
     if (raceDeltasEl && raceDeltasEl.offsetParent !== null) {
       safeRenderWidget(raceDeltasEl, () => renderRaceDualDeltaWidget(raceDeltasEl, irsdkState));

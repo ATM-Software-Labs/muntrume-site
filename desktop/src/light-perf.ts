@@ -99,15 +99,16 @@ export function maybeSuggestLightPerf(): void {
   banner.setAttribute("aria-label", "Sugerencia de Modo Rendimiento");
   banner.className = "mx-2.5 mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-400/30 bg-[#14180f] px-3 py-2 text-[12px] text-amber-50";
   banner.innerHTML = `
-    <p class="min-w-0 flex-1 leading-snug">Este PC tiene pocos núcleos o una GPU básica. <strong>Modo Rendimiento (PC ligero)</strong> quita el desenfoque y baja el refresco visual. La telemetría no cambia.</p>
+    <p class="min-w-0 flex-1 leading-snug" data-i18n="perf.banner">Este PC tiene pocos núcleos o una GPU básica. Modo Rendimiento (PC ligero) quita el desenfoque y baja el refresco visual. La telemetría no cambia.</p>
     <div class="flex items-center gap-1.5 shrink-0">
-      <button type="button" data-suggest-dismiss class="h-7 px-2.5 rounded-md border border-white/15 text-white/80 font-semibold">Ahora no</button>
-      <button type="button" data-suggest-enable class="h-7 px-2.5 rounded-md bg-[#10b981] text-[#04130d] font-extrabold">Activar</button>
+      <button type="button" data-suggest-dismiss class="h-7 px-2.5 rounded-md border border-white/15 text-white/80 font-semibold" data-i18n="perf.later">Ahora no</button>
+      <button type="button" data-suggest-enable class="h-7 px-2.5 rounded-md bg-[#10b981] text-[#04130d] font-extrabold" data-i18n="perf.activate">Activar</button>
     </div>
   `;
   const header = host.querySelector("header");
   if (header?.nextSibling) host.insertBefore(banner, header.nextSibling);
   else host.prepend(banner);
+  void import("./i18n/i18n-manager").then(({ I18nManager }) => I18nManager.getInstance().updateDomTranslations(banner));
   banner.querySelector("[data-suggest-dismiss]")?.addEventListener("click", () => dismissLightPerfSuggest());
   banner.querySelector("[data-suggest-enable]")?.addEventListener("click", () => {
     setLightPerf(true);

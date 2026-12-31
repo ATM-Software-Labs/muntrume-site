@@ -36,6 +36,7 @@
     "allow-detect-hardware",
     "allow-toggle-overlay",
     "allow-recenter-overlay",
+    "allow-get-iracing-monitor-frame",
     "allow-set-overlay-edit",
     "allow-set-overlay-interactive",
     "allow-set-hide-off-track",
