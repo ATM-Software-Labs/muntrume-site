@@ -9,6 +9,7 @@
 import { detectChatLang } from "./teammate.mjs";
 import { mentionFallbackReply, withReplyTimeout } from "./lang.mjs";
 import { buildAyudaPayload } from "./team-commands.mjs";
+import { buildHelpReply, looksLikeHelpQuestion, unresolvedHelpReply } from "./driver-help.mjs";
 import { buildBopLapsPayload, buildHistoricalBopByTrack } from "./bop-laps.mjs";
 import { sanitizeBotText } from "./channel-policy.mjs";
 
@@ -421,6 +422,12 @@ export async function routeTranscriptToBotFlow({
       origin: env.PUBLIC_SITE_ORIGIN || "https://muntru.me",
     });
     return { content: lapsTextFromPayload(built, replyLang), source: "laps", lang: replyLang };
+  }
+
+  if (looksLikeHelpQuestion(combined)) {
+    const help = buildHelpReply({ text: combined, locale: replyLang, weeklyData })
+      || unresolvedHelpReply({ text: combined, locale: replyLang });
+    return { content: help.payload.content, source: "driver_help", lang: replyLang, resolved: help.resolved };
   }
 
   if (conversation && typeof conversation.reply === "function") {

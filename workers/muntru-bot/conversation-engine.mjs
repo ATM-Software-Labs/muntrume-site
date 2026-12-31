@@ -44,7 +44,7 @@ export function normalizeBotPersona(raw = {}) {
 
 export const STATIC_TEAM_CONTEXT = [
   "Equipo: Muntrume Motorsport (iRacing road/formula, 2027 Season 1).",
-  "Pack reciente destacado: Chevy Corvette Z06 GT3.R Monza (8 variantes nativas v3: MMT_Z06_MNZ_R, R_SAFE, Q, END, END_SAFE, R_WET, R_WET_SAFE, Q_WET) en Garage 61 (pack Muntrume Motorsport) y muntru.me/setups/.",
+  "Setups del equipo: usa solo el coche y circuito de esta semana (o el que pida el piloto) en muntru.me/setups/ y Garage 61 pack Muntrume Motorsport.",
   "BoP web: categorías multimarca (>3 marcas: GT3, GTP, GT4) en muntru.me/bop/ (sin nombres de piloto).",
   "Skins/liveries: skins.muntru.me y Trading Paints.",
 ].join(" ");

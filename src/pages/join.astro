@@ -11,6 +11,8 @@ const discordCode = discordInvite.replace(/^https:\/\/discord\.gg\//, "");
   title="Únete · Muntrume Motorsport"
   description="Accesos directos para nuevos pilotos de Muntrume Motorsport (MMT): Discord, Team iRacing, Calendario 2027S1, Setups .sto, MMT Sync 60 Hz y 24h Daytona."
   canonical="https://muntru.me/join/"
+  hideChatbot={true}
+  liteMotion={true}
   ogImage="https://muntru.me/og/default.png"
   ogImageAlt="Muntrume Motorsport · 2027 Season 1"
   ogImageWidth={1200}
@@ -22,7 +24,7 @@ const discordCode = discordInvite.replace(/^https:\/\/discord\.gg\//, "");
         <div class="jn-hero__glow" aria-hidden="true"></div>
         <div class="jn-hero__brand">
           <span class="jn-hero__logo">
-            <img src="/assets/img/logo-128.webp" alt="Logo de Muntrume Motorsport" width="72" height="72" decoding="async" />
+            <img src="/assets/img/logo-128.webp" alt="Logo de Muntrume Motorsport" width="72" height="72" decoding="async" loading="eager" />
           </span>
           <span class="jn-hero__kicker" data-i18n="join.hero.kicker">Discord oficial · iRacing · Barcelona</span>
         </div>
@@ -55,7 +57,7 @@ const discordCode = discordInvite.replace(/^https:\/\/discord\.gg\//, "");
               <li><span class="jn-chan jn-num"># RACE FORUM</span><span data-i18n="join.ch.forum">Debates y análisis de cada carrera</span></li>
               <li><span class="jn-chan jn-num"># COMMUNITY</span><span data-i18n="join.ch.community">Charla del equipo, clips y ayuda</span></li>
               <li><span class="jn-chan jn-num">Endurance</span><span data-i18n="join.ch.endurance">Resistencia, stints y estrategia</span></li>
-              <li><span class="jn-chan jn-num">/roles</span><span data-i18n="join.ch.roles">Elige tus roles: iRacing, Endurance Team, Setups y Fans</span></li>
+              <li><span class="jn-chan jn-num">/roles</span><span data-i18n="join.ch.roles">Elige tus roles: iRacing, Endurance Team, Ingeniería, Partners y Fans, más idioma Español o English</span></li>
             </ul>
           </div>
           <div class="jn-panel">
@@ -63,7 +65,7 @@ const discordCode = discordInvite.replace(/^https:\/\/discord\.gg\//, "");
             <ol class="jn-steps">
               <li><span class="jn-step jn-num" aria-hidden="true">1</span><span><strong data-i18n="join.step1.t">Acepta la invitación</strong><small data-i18n="join.step1.d">Pulsa «Unirse al Discord» y acepta en Discord.</small></span></li>
               <li><span class="jn-step jn-num" aria-hidden="true">2</span><span><strong data-i18n="join.step2.t">Completa el onboarding</strong><small data-i18n="join.step2.d">Responde las preguntas de bienvenida del servidor.</small></span></li>
-              <li><span class="jn-step jn-num" aria-hidden="true">3</span><span><strong data-i18n="join.step3.t">Elige tus roles en #roles</strong><small data-i18n="join.step3.d">Usa los botones o el comando /roles.</small></span></li>
+              <li><span class="jn-step jn-num" aria-hidden="true">3</span><span><strong data-i18n="join.step3.t">Elige idioma y al menos un rol</strong><small data-i18n="join.step3.d">Elige Español o English y al menos un rol antes de escribir en #general. El servidor lo exige.</small></span></li>
             </ol>
           </div>
         </div>

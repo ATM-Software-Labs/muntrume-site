@@ -142,7 +142,7 @@ test("mocked AI binding transcribes and hands the text to the bot flow", async (
   const ai = {
     async run(model, input) {
       calls.push({ model, hasAudio: Boolean(input && input.audio) });
-      return { text: "qué setup monto para Monza", language: "es" };
+      return { text: "hola, seguimos en boxes", language: "es" };
     },
   };
   let seen = "";
@@ -173,11 +173,11 @@ test("mocked AI binding transcribes and hands the text to the bot flow", async (
     log: (row) => logs.push(row),
   });
   assert.equal(out.handled, true);
-  assert.match(out.payload.content, /^Transcripción: qué setup monto para Monza/);
+  assert.match(out.payload.content, /^Transcripción: hola, seguimos en boxes/);
   assert.match(out.payload.content, /frenada de T1/);
-  assert.match(seen, /qué setup monto para Monza/);
+  assert.match(seen, /hola, seguimos en boxes/);
   assert.equal(calls[0].model, "@cf/openai/whisper-large-v3-turbo");
-  assert.equal(logs.some((r) => JSON.stringify(r).includes("qué setup")), false);
+  assert.equal(logs.some((r) => JSON.stringify(r).includes("seguimos en boxes")), false);
   assert.equal(out.tts, null);
 });
 
@@ -185,6 +185,10 @@ test("help and laps transcripts use the existing command flow", async () => {
   const help = await routeTranscriptToBotFlow({ transcript: "ayuda, lista de comandos", lang: "es" });
   assert.equal(help.source, "help");
   assert.match(help.content, /\/ayuda|Comandos de Muntru Bot/);
+
+  const setupDoubt = await routeTranscriptToBotFlow({ transcript: "dónde cargo el setup del porsche", lang: "es" });
+  assert.equal(setupDoubt.source, "driver_help");
+  assert.ok(setupDoubt.content.length > 10);
 
   const laps = await routeTranscriptToBotFlow({
     transcript: "laps include_old_bop",

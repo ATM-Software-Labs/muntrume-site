@@ -50,9 +50,7 @@ export function buildSetupsSnapshot({ auditJson = null, improveLogJson = null, s
     const label = e?.track ? `W${e.week} ${e.track}` : null;
     if (label && !activeTracks.includes(label)) activeTracks.push(label);
   }
-  if (!activeTracks.length) {
-    activeTracks.push("W1 Watkins Glen International", "W1 Autodromo Nazionale Monza");
-  }
+  // If the improve log has no tracks, leave activeTracks empty rather than inventing Week 1 circuits.
 
   const keyStr = JSON.stringify({
     carsWithTeam2027,
@@ -130,7 +128,7 @@ export function buildSetupsUpdatePayload({ snapshot, diff = null, lang = "es", o
   const isCa = String(lang || "").toLowerCase() === "ca";
   const baseOrigin = String(origin || "https://muntru.me").replace(/\/+$/, "");
   const variantsStr = (snapshot?.variants || VARIANTS).map((v) => `\`${v}\``).join("  ");
-  const tracksStr = (snapshot?.activeTracks || []).join(" · ") || "W1 Watkins Glen · Monza";
+  const tracksStr = (snapshot?.activeTracks || []).join(" · ") || (isEn ? "week schedule unknown" : "calendario de la semana desconocido");
   const carsPreview = (snapshot?.gt3Cars || []).length
     ? snapshot.gt3Cars.join(" · ")
     : "GT3 & Road 2027 S1";

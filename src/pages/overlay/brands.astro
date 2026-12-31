@@ -99,42 +99,38 @@ const brandsSchema = {
         <div class="space-y-2">
           <div class="flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-[var(--r-accent)] font-bold">
             <a data-i18n="p.afhtb9" href={ROUTES.overlay} class="hover:underline">← Volver a /overlay</a>
-            <span class="text-[var(--r-muted)] hidden sm:inline">·</span>
-            <span class="hidden sm:inline text-[var(--r-muted)]">desktop/src/brand-logos.ts</span>
           </div>
           <h1 data-i18n="p.n4f0rc" class="text-2xl sm:text-3xl font-extrabold font-display tracking-tight text-[var(--r-text)]">
             Fabricantes y colores HUD
           </h1>
-          <p class="text-xs sm:text-sm text-[var(--r-muted)] max-w-2xl font-mono">
+          <p class="text-xs sm:text-sm text-[var(--r-muted)] max-w-2xl">
             Cada tarjeta es un fabricante del catálogo. El emblema conserva la forma y los colores reales.
             <span class="text-[var(--r-accent)] font-bold ml-1">{withLogo} con logo</span>.
-            <span class="block mt-1 text-[11px] text-[var(--r-muted)]">Exportador local .ibt → JSON/NDJSON (0..1) activo · Modo Navidad opcional auto-caducable el 10 de enero (nunca sobre el HUD en carrera).</span>
           </p>
         </div>
 
-        <!-- Instant Filter + Logo Color Mode (Original / Blanco / Negro) + Surface Preview -->
-        <div class="w-full lg:w-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-2 lg:shrink-0">
-          <div data-i18n-aria="p.1nn583c" class="inline-flex items-center rounded-xl border border-[var(--r-line)] bg-[var(--r-surface)] p-1 font-mono text-[11px]" role="group" aria-label="Estilo de color de los logos">
-            <button type="button" class="logo-tone-btn px-2.5 py-1 rounded-lg font-bold cursor-pointer transition" data-tone="original" aria-pressed="true">Original</button>
-            <button type="button" class="logo-tone-btn px-2.5 py-1 rounded-lg font-bold cursor-pointer transition" data-tone="white" aria-pressed="false">Blanco</button>
-            <button type="button" class="logo-tone-btn px-2.5 py-1 rounded-lg font-bold cursor-pointer transition" data-tone="black" aria-pressed="false">Negro</button>
+        <div class="brand-toolbar">
+          <div class="brand-toolbar__row">
+            <div data-i18n-aria="p.1nn583c" class="inline-flex items-center border border-[var(--r-line)] bg-[var(--r-surface)] p-1 font-mono text-[11px]" role="group" aria-label="Estilo de color de los logos">
+              <button type="button" class="logo-tone-btn px-2.5 py-1 font-bold cursor-pointer" data-tone="original" aria-pressed="true" data-i18n="brands.tone.original">Original</button>
+              <button type="button" class="logo-tone-btn px-2.5 py-1 font-bold cursor-pointer" data-tone="white" aria-pressed="false" data-i18n="brands.tone.white">Blanco</button>
+              <button type="button" class="logo-tone-btn px-2.5 py-1 font-bold cursor-pointer" data-tone="black" aria-pressed="false" data-i18n="brands.tone.black">Negro</button>
+            </div>
+            <div class="inline-flex items-center border border-[var(--r-line)] bg-[var(--r-surface)] p-1 font-mono text-[11px]" role="group" aria-label="Fondo de previsualización">
+              <button type="button" class="logo-surface-btn px-2 py-1 font-bold cursor-pointer" data-surface="dark" aria-pressed="true" data-i18n="brands.surface.dark">Oscuro</button>
+              <button type="button" class="logo-surface-btn px-2 py-1 font-bold cursor-pointer" data-surface="light" aria-pressed="false" data-i18n="brands.surface.light">Claro</button>
+              <button type="button" class="logo-surface-btn px-2 py-1 font-bold cursor-pointer" data-surface="stream" aria-pressed="false" data-i18n="brands.surface.stream">Stream</button>
+            </div>
+            <span id="brandCountBadge" class="brand-count">{brands.length}/{brands.length}</span>
           </div>
-          <div class="inline-flex items-center rounded-xl border border-[var(--r-line)] bg-[var(--r-surface)] p-1 font-mono text-[11px]" role="group" aria-label="Fondo de previsualización">
-            <button type="button" class="logo-surface-btn px-2 py-1 rounded-lg font-bold cursor-pointer transition" data-surface="dark" aria-pressed="true">Oscuro</button>
-            <button type="button" class="logo-surface-btn px-2 py-1 rounded-lg font-bold cursor-pointer transition" data-surface="light" aria-pressed="false">Claro</button>
-            <button type="button" class="logo-surface-btn px-2 py-1 rounded-lg font-bold cursor-pointer transition" data-surface="stream" aria-pressed="false">Stream</button>
-          </div>
-          <div class="relative sm:w-64">
+          <div class="brand-search">
             <label data-i18n="p.1kpvyvf" for="brandSearchInput" class="sr-only">Buscar marca, CarPath o color hex</label>
             <input data-i18n-placeholder="p.1b2pp4p"
               id="brandSearchInput"
               type="search"
               placeholder="Buscar marca, CarPath o #HEX..."
-              class="w-full bg-[var(--r-surface)] border border-[var(--r-line)] focus:border-[var(--r-accent)] rounded-xl pl-3 pr-14 py-2 text-xs font-mono text-[var(--r-text)] placeholder-[var(--r-muted)] outline-none transition"
+              class="w-full bg-[var(--r-surface)] border border-[var(--r-line)] focus:border-[var(--r-accent)] py-2 text-xs font-mono text-[var(--r-text)] placeholder-[var(--r-muted)] outline-none"
             />
-            <span id="brandCountBadge" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-mono tabular-nums text-[var(--r-accent)]">
-              {brands.length}/{brands.length}
-            </span>
           </div>
         </div>
       </header>
