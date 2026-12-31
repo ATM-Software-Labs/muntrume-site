@@ -178,7 +178,7 @@ const simList = Object.values(SIM_BADGES);
         {simList.map((s) => (
           <button type="button" class="rd-comm-item" data-sim={s.id} title={s.name}>
             <span class="rd-logo-box">
-              <img src={s.logoUrl} alt={s.name} class="rd-real-logo" loading="lazy" decoding="async" />
+              <img src={s.logoUrl} alt={s.name} width="24" height="24" class="rd-real-logo" loading="lazy" decoding="async" />
             </span>
             <span class="rd-comm-meta">
               <strong>{s.community}</strong>
@@ -191,9 +191,10 @@ const simList = Object.values(SIM_BADGES);
 
     <!-- CENTER COLUMN: Quick Composer, Search/Sort Bar, Reddit Post Cards -->
     <main class="rd-main">
+      <h1 class="sr-only">Muntrume Forum · Comunidad Sim Racing</h1>
       <!-- Quick Create Post Bar (Reddit-style) -->
       <div class="rd-create-bar">
-        <img src="/assets/img/logo-64.webp" alt="Muntrume" width="34" height="34" class="rd-create-avatar" />
+        <img src="/assets/img/logo-64.webp" alt="Muntrume" width="34" height="34" class="rd-create-avatar" loading="lazy" decoding="async" />
         <button type="button" id="rdQuickCreate" class="rd-create-input">
           Publicar análisis de carrera, setup, telemetría o debate...
         </button>
@@ -289,7 +290,7 @@ const simList = Object.values(SIM_BADGES);
         {simList.map((s) => (
           <button type="button" class="rd-msim" data-sim={s.id} title={s.name}>
             <span class="rd-logo-box rd-logo-box--xs">
-              <img src={s.logoUrl} alt={s.name} class="rd-real-logo" loading="lazy" decoding="async" />
+              <img src={s.logoUrl} alt={s.name} class="rd-real-logo" loading="lazy" decoding="async" width="48" height="48" />
             </span>
             <span>{s.short}</span>
           </button>
@@ -331,7 +332,7 @@ const simList = Object.values(SIM_BADGES);
                 <div class="rd-post-meta">
                   <button type="button" class="rd-comm-pill" data-sim={post.sim} title={`Filtrar por ${simMeta.name}`}>
                     <span class="rd-logo-box rd-logo-box--xs">
-                      <img src={simMeta.logoUrl} alt={simMeta.name} class="rd-real-logo" loading="lazy" decoding="async" />
+                      <img src={simMeta.logoUrl} alt={simMeta.name} class="rd-real-logo" loading="lazy" decoding="async" width="48" height="48" />
                     </span>
                     <strong>{simMeta.community}</strong>
                   </button>
@@ -437,7 +438,7 @@ const simList = Object.values(SIM_BADGES);
     <aside class="rd-right" aria-label="Información de la comunidad">
       <div class="rd-side-card rd-about-card">
         <div class="rd-about-banner">
-          <img src="/assets/img/logo-64.webp" alt="Muntrume Motorsport" width="38" height="38" />
+          <img src="/assets/img/logo-64.webp" alt="Muntrume Motorsport" width="38" height="38" loading="lazy" decoding="async" />
           <div>
             <strong>m/muntrume</strong>
             <span>Foro Oficial · Sim Racing</span>

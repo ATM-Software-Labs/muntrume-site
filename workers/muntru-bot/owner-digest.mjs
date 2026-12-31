@@ -11,7 +11,7 @@ import { formatNewsletterResult } from "./newsletter-trigger.mjs";
 
 export const OWNER_DIGEST_COUNTERS_KEY = "owner_digest_counters_v1";
 export const OWNER_DIGEST_LAST_KEY = "owner_digest_last_v1";
-export const OWNER_DIGEST_COLOR = 0xe1251b;
+export const OWNER_DIGEST_COLOR = 0x00e699;
 export const OWNER_DIGEST_HOUR_MADRID = 21;
 const SNOWFLAKE_RE = /^\d{15,22}$/;
 
@@ -135,82 +135,76 @@ function fmtDuration(ms) {
   return h > 0 ? h + " h " + m + " min" : m + " min";
 }
 
+function formatFooterStamp(ms) {
+  const utc = new Date(ms).toISOString().slice(0, 16).replace("T", " ") + " UTC";
+  return `${utc} · ${madridStamp(ms)} CET`;
+}
+
 /**
- * Builds the compact embed. Zero/empty sections are omitted. `extra` carries live snapshots:
- * { g61: {total, pending}|null, gateway: {connected, lastReady, lastError}|null, disabled: string[], title? }
+ * Builds a minimalist, aligned Discord Embed (zero emojis, structured inline-code counters, <= 5 visual lines).
+ * `extra` carries live snapshots:
+ * { g61: {total, pending}|null, gateway: {connected, lastReady, lastError}|null, disabled: string[], title?, lapsCount? }
  */
 export function buildOwnerDigestEmbed(counters, extra = {}, nowMs = Date.now()) {
   const c = normalize(counters, nowMs);
   const fields = [];
-  const add = (name, value) => { if (value) fields.push({ name, value: String(value).slice(0, 1024), inline: false }); };
+  const addInline = (name, value) => { if (value) fields.push({ name, value: String(value).slice(0, 1024), inline: true }); };
+  const addBlock = (name, value) => { if (value) fields.push({ name, value: String(value).slice(0, 1024), inline: false }); };
 
-  const repostTotal = sumMap(c.reposts);
-  if (repostTotal > 0) add("Reposts por canal", fmtMap(c.reposts, (id) => (/^\d+$/.test(id) ? "<#" + id + ">" : id)) + " · total " + repostTotal);
-  if (c.autosort > 0) add("AutoSort", c.autosort + " mensajes reenviados");
-
-  const roleParts = [];
-  if (sumMap(c.rolesAdded) > 0) roleParts.push("Puestos: " + fmtMap(c.rolesAdded));
-  if (sumMap(c.rolesRemoved) > 0) roleParts.push("Quitados: " + fmtMap(c.rolesRemoved));
-  if (c.rolesBlocked > 0) roleParts.push("Bloqueados por el guard: " + c.rolesBlocked);
-  add("Roles autoasignados", roleParts.join("\n"));
-
-  const inv = [];
-  if (c.invitesSent > 0) inv.push(c.invitesSent + (c.invitesSent === 1 ? " invitación enviada" : " invitaciones enviadas"));
-  if (c.optOuts > 0) inv.push(c.optOuts + (c.optOuts === 1 ? " baja" : " bajas"));
-  if (c.promosSent > 0) inv.push(c.promosSent + " promos");
-  add("Invitaciones y promos", inv.join(" · "));
-
-  const setups = [];
-  if (c.setupDiagnoses > 0) setups.push(c.setupDiagnoses + " diagnósticos");
-  if (c.setupRequests > 0) setups.push(c.setupRequests + " peticiones de setup atendidas");
-  if (c.g61Queued > 0) setups.push(c.g61Queued + " nuevos en cola Garage 61");
-  if (extra.g61 && Number(extra.g61.total) > 0) setups.push("cola Garage 61: " + extra.g61.total + " (" + (extra.g61.pending || 0) + " pendientes de acceso)");
-  add("Setups", setups.join(" · "));
-
-  if (c.levelUps > 0) add("Subidas de nivel", String(c.levelUps));
-  if (c.membersJoined > 0 || c.membersLeft > 0) add("Miembros", [c.membersJoined > 0 ? "+" + c.membersJoined + " altas" : "", c.membersLeft > 0 ? "−" + c.membersLeft + " bajas" : ""].filter(Boolean).join(" · "));
-  if (c.guardBlocks > 0) add("Guards", c.guardBlocks + " escrituras bloqueadas por los guards");
-
-  const errs = [];
-  if (c.errors > 0) errs.push(c.errors + " errores");
-  const lastErr = c.lastError || extra.gateway?.lastError || null;
-  if (lastErr) errs.push("último: " + String(lastErr).slice(0, 160));
-  add("Errores", errs.join(" · "));
-
+  // Gateway (compact inline-code status)
   if (extra.gateway) {
     const g = extra.gateway;
-    const parts = [g.connected ? "conectado" : "desconectado"];
+    const stateTag = g.connected ? "`ONLINE`" : "`SLEEP`";
     const readyMs = g.lastReady ? Date.parse(g.lastReady) : NaN;
-    if (Number.isFinite(readyMs)) {
-      parts.push("última conexión " + madridStamp(readyMs) + " (Madrid)");
-      if (g.connected) { const up = fmtDuration(nowMs - readyMs); if (up) parts.push("activo desde hace " + up); }
-    }
-    add("Gateway", parts.join(" · "));
+    const up = g.connected && Number.isFinite(readyMs) ? fmtDuration(nowMs - readyMs) : null;
+    addInline("Gateway", up ? `${stateTag} · \`${up}\`` : stateTag);
+  } else {
+    addInline("Gateway", "`STANDBY`");
   }
 
-  if (extra.campaign && Array.isArray(extra.campaign.interested) && extra.campaign.interested.length) {
-    const ids = extra.campaign.interested.slice(0, 20).map((id) => "<@" + id + ">").join(" · ");
-    add("Campaña: interesados", extra.campaign.interested.length + " persona(s) respondieron «me interesa»: " + ids);
+  // Vueltas / actividad principal en inline code tabular
+  const repostTotal = sumMap(c.reposts);
+  const lapsTotal = Number(extra.lapsCount || 0) + repostTotal;
+  addInline("Vueltas", `\`${lapsTotal}\``);
+
+  // Miembros (+altas / -bajas)
+  if (c.membersJoined > 0 || c.membersLeft > 0) {
+    addInline("Miembros", `\`+${c.membersJoined}\` / \`-${c.membersLeft}\``);
   }
-  if (extra.campaign && extra.campaign.counts) {
-    const k = extra.campaign.counts;
-    const parts = [["sent", "pendientes"], ["interested", "interesados"], ["declined", "rechazados"], ["expired", "sin respuesta (30 días)"], ["failed", "DM cerrado"]].filter(([key]) => Number(k[key]) > 0).map(([key, label]) => k[key] + " " + label);
-    if (parts.length) add("Campaña por DM", parts.join(" · "));
+
+  // Setups & diagnósticos
+  const setupsOps = c.setupDiagnoses + c.setupRequests + c.g61Queued;
+  if (setupsOps > 0 || (extra.g61 && Number(extra.g61.total) > 0)) {
+    const g61Total = extra.g61 ? Number(extra.g61.total || 0) : 0;
+    addInline("Setups", `\`${setupsOps}\` · G61 \`${g61Total}\``);
   }
-  if (extra.newsletter !== undefined) add("Newsletter diaria (10:00)", formatNewsletterResult(extra.newsletter));
-  if (Array.isArray(extra.disabled) && extra.disabled.length) add("Funciones apagadas", extra.disabled.map((s) => "• " + s).join("\n"));
+
+  // AutoSort / Roles / Invites (solo si > 0)
+  const opsCount = c.autosort + sumMap(c.rolesAdded) + sumMap(c.rolesRemoved) + c.invitesSent;
+  if (opsCount > 0) {
+    addInline("Operaciones", `AS \`${c.autosort}\` · Roles \`${sumMap(c.rolesAdded) + sumMap(c.rolesRemoved)}\` · Inv \`${c.invitesSent}\``);
+  }
+
+  // Errores (compacto, solo si hay)
+  const lastErr = c.lastError || extra.gateway?.lastError || null;
+  if (c.errors > 0 || lastErr) {
+    addBlock("Errores", `\`${c.errors}\`` + (lastErr ? ` · ${String(lastErr).slice(0, 120)}` : ""));
+  }
+
+  if (extra.newsletter !== undefined) {
+    addBlock("Newsletter", formatNewsletterResult(extra.newsletter));
+  }
 
   const sinceMs = Date.parse(c.since);
-  const period = Number.isFinite(sinceMs) ? "Desde " + madridStamp(sinceMs) + " hasta " + madridStamp(nowMs) + " (Madrid)" : "";
-  const quiet = !fields.some((f) => f.name !== "Funciones apagadas" && f.name !== "Gateway");
-  const description = (quiet ? "Sin actividad registrada del bot en este periodo.\n" : "") + period;
+  const period = Number.isFinite(sinceMs)
+    ? `Periodo \`${madridStamp(sinceMs)}\` — \`${madridStamp(nowMs)}\` CET`
+    : "";
   return {
-    title: extra.title || "Resumen diario del bot",
-    color: OWNER_DIGEST_COLOR,
-    description: description.slice(0, 4096),
-    fields,
-    footer: { text: "Muntru Bot · solo para ti · 0 lecturas D1" },
-    timestamp: new Date(nowMs).toISOString(),
+    title: extra.title || "Resumen diario · Muntru Bot",
+    color: c.errors > 0 ? 0xe1251b : OWNER_DIGEST_COLOR,
+    description: period.slice(0, 240),
+    fields: fields.slice(0, 6),
+    footer: { text: `Muntru Bot · 0 D1 · ${formatFooterStamp(nowMs)}` },
   };
 }
 

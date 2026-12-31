@@ -6,7 +6,7 @@ const pageTitle = "Team Dispatch · Muntrume Motorsport";
 const pageDescription = "Muntrume Motorsport";
 ---
 
-<Layout title={pageTitle} description={pageDescription}>
+<Layout title={pageTitle} description={pageDescription} canonical="https://muntru.me/article/">
 <!-- ========================================================================= -->
   <!-- 2. ARTICLE READER MAIN WRAPPER                                            -->
   <!-- ========================================================================= -->
@@ -82,7 +82,7 @@ const pageDescription = "Muntrume Motorsport";
       <!-- Featured Image Banner -->
       <div class="mb-10 rounded-3xl overflow-hidden bg-[var(--r-surface)] border border-[var(--r-line)] shadow-xl relative">
         <div class="h-64 sm:h-96 w-full overflow-hidden bg-[var(--r-bg-2)] relative">
-          <img id="articleImage" src="/assets/img/race1.webp" onerror="this.onerror=null;this.src='/assets/img/coche1.webp';" alt="Dispatch cover" width="1600" height="900" class="w-full h-full object-cover object-center">
+          <img id="articleImage" src="/assets/img/race1.webp" onerror="this.onerror=null;this.src='/assets/img/coche1.webp';" alt="Dispatch cover" width="1600" height="900" class="w-full h-full object-cover object-center" decoding="async">
         </div>
         <div class="p-4 bg-[var(--r-surface)] border-t border-[var(--r-line)] flex items-center justify-between text-[11px] text-[var(--r-muted)]">
           <span id="imageCaption"></span>

@@ -111,7 +111,7 @@ const specialEventsSchema = {
       <!-- Live Hero Countdown -->
       <article id="seHero" class="se-hero" aria-live="polite">
         <div class="se-hero__media">
-          <img id="seHeroLogo" src={events[0].logo} alt={events[0].title} loading="eager" decoding="async" />
+          <img id="seHeroLogo" src={events[0].logo} alt={events[0].title} loading="eager" decoding="async" width="48" height="48" />
         </div>
         <div class="se-hero__body">
           <div class="se-hero__badges">
@@ -171,7 +171,7 @@ const specialEventsSchema = {
             data-poster={ev.poster}
           >
             <a href={linkTo.specialEvent(ev.slug)} class="se-card__img">
-              <img src={ev.logo} alt={ev.title} loading="lazy" decoding="async" />
+              <img src={ev.logo} alt={ev.title} loading="lazy" decoding="async" width="48" height="48" />
               <span class="se-card__status" data-status-badge>—</span>
             </a>
             <div class="se-card__body">

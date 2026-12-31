@@ -17,6 +17,7 @@ import { classifyRaceOutcome } from "./teammate.mjs";
 import { raceNoiseReason, raceResultKey, extractDrivers, createMemberResolver, driverMention } from "./races-feed.mjs";
 import { parseGarage61, garage61Line } from "./garage61.mjs";
 import { withRacesTranslateButton } from "./races-translate.mjs";
+import { isGarage61RecordEmbed, sanitizeEmbedThumbnail } from "./embed-sanitizer.mjs";
 import seriesLogosCatalog from "../../src/data/iracing-series-logos.json" with { type: "json" };
 
 export const RACE_PHRASES_KEY = "race_result_phrases_v1";
@@ -163,14 +164,25 @@ export function enhanceRaceResultEmbed(embed) {
  * Best-effort in-place PATCH of a Race Control webhook embed (permanent raster logo + inline code stats).
  * Never throws, never duplicates messages, 0 D1 reads.
  */
-export async function patchWebhookRaceEmbed({ msg, channelId, api, webhookCache = null, timeoutMs = API_TIMEOUT_MS, log = () => {} } = {}) {
+export async function patchWebhookRaceEmbed({ msg, channelId, api, webhookCache = null, timeoutMs = API_TIMEOUT_MS, log = () => {}, probeHead = true } = {}) {
   if (!msg || !msg.webhook_id || !Array.isArray(msg.embeds) || !msg.embeds.length) return { ok: true, skipped: true, reason: "not_webhook" };
   let anyChanged = false;
-  const embeds = msg.embeds.map((e) => {
+  const embeds = [];
+  for (const e of msg.embeds) {
+    if (isGarage61RecordEmbed(e)) {
+      // Garage 61 team record embeds: validate thumbnail via HEAD and omit completely if broken/empty
+      const san = await sanitizeEmbedThumbnail(e, { probeHead, fallbackUrl: null, timeoutMs: Math.min(timeoutMs, 2500) });
+      if (san.changed) anyChanged = true;
+      embeds.push(san.embed);
+      continue;
+    }
     const up = enhanceRaceResultEmbed(e);
+    let candidate = up.changed ? up.embed : e;
     if (up.changed) anyChanged = true;
-    return up.changed ? up.embed : e;
-  });
+    const san = await sanitizeEmbedThumbnail(candidate, { probeHead, fallbackUrl: null, timeoutMs: Math.min(timeoutMs, 2500) });
+    if (san.changed) anyChanged = true;
+    embeds.push(san.embed);
+  }
   if (!anyChanged) return { ok: true, skipped: true, reason: "already_clean" };
   const whId = String(msg.webhook_id);
   let token = webhookCache && webhookCache.get(whId);

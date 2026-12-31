@@ -342,7 +342,7 @@ const pageDescription = `${car.brand} ${car.model} (${car.carClass}): ${dossier.
                         alt={sr.name}
                         loading="lazy"
                         decoding="async"
-                        class="w-14 h-10 object-cover rounded-lg border border-[var(--r-line)] shrink-0"
+                        class="w-14 h-10 object-cover rounded-lg border border-[var(--r-line)] shrink-0" width="640" height="360"
                       />
                       <div class="min-w-0 leading-snug">
                         <span class="block text-[11px] font-semibold text-[var(--r-text)] group-hover:text-[var(--r-accent)] truncate">{sr.name}</span>
@@ -394,7 +394,7 @@ const pageDescription = `${car.brand} ${car.model} (${car.carClass}): ${dossier.
                   src={vid.thumbnail}
                   alt={vid.title}
                   class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 opacity-90 group-hover:opacity-100"
-                  loading="lazy"
+                  loading="lazy" width="640" height="360" decoding="async"
                 />
                 <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-black/30"></div>
 

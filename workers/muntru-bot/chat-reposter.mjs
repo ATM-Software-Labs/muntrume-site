@@ -14,6 +14,7 @@
  */
 import { isGeneralChannel, isAutomatedPostBlocked, CHANNEL_ROUTES, sanitizeBotText } from "./channel-policy.mjs";
 import { parseLapTimeMs, formatLapTimeMs, CATEGORY_BRANDS_AZ } from "./bop-laps.mjs";
+import { sanitizeEmbedThumbnailSync } from "./embed-sanitizer.mjs";
 
 export const COLOR_GT_SPRINT = 0xE1251B;
 export const COLOR_IMSA = 0x0057B8;
@@ -259,7 +260,11 @@ export function createChatReposter({ maxSeen = 300 } = {}) {
 
     if (!api) return { ok: false, error: "discord_api_unavailable", d1Reads: 0 };
 
-    const res = await api("POST", `/channels/${item.targetChannelId}/messages`, item.payload);
+    const safePayload = item.payload && Array.isArray(item.payload.embeds)
+      ? { ...item.payload, embeds: item.payload.embeds.map((e) => sanitizeEmbedThumbnailSync(e).embed) }
+      : item.payload;
+
+    const res = await api("POST", `/channels/${item.targetChannelId}/messages`, safePayload);
     if (!res?.ok) {
       return { ok: false, error: "discord_post_failed", status: res?.status || 0, targetChannelId: item.targetChannelId, d1Reads: 0 };
     }

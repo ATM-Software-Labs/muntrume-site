@@ -101,7 +101,7 @@ const canonical = "https://muntru.me/series/";
         {seriesList.map((sr) => (
           <article class="sr-card" data-cat={sr.category} data-search={`${sr.name} ${sr.currentTrack} ${sr.license}`.toLowerCase()}>
             <a href={linkTo.series(sr.id)} class="sr-card__media">
-              <img src={sr.logo} alt={sr.name} loading="lazy" decoding="async" />
+              <img src={sr.logo} alt={sr.name} loading="lazy" decoding="async" width="48" height="48" />
               <span class="sr-lic" style={`border-color:${sr.color}66;color:${sr.color};background:${sr.color}1a`}>{sr.license}</span>
             </a>
             <div class="sr-card__body">

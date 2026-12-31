@@ -19,7 +19,7 @@ import Layout from '../layouts/Layout.astro';
       <!-- LEFT EDITORIAL BRAND PANEL -->
       <section class="ml-aside" aria-label="Muntrume ID">
         <div class="ml-brand">
-          <img src="/assets/img/icon-192.png" alt="Muntrume Motorsport" width="32" height="32" class="ml-brand__logo" />
+          <img src="/assets/img/icon-192.png" alt="Muntrume Motorsport" width="32" height="32" class="ml-brand__logo" decoding="async" />
           <div class="ml-brand__meta">
             <strong>Muntrume ID</strong>
             <span data-i18n="p.e0q7cf">ZERO-TRUST · SESIÓN HASTA 30 DÍAS</span>
@@ -161,7 +161,7 @@ import Layout from '../layouts/Layout.astro';
             <div data-i18n="p.15we401" style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--r-muted);">Número de confirmación</div>
             <div id="appApproveCode" style="font:800 36px/1 var(--r-mono,monospace);color:var(--r-accent);letter-spacing:0.12em;">--</div>
             <p style="margin:0;font-size:12.5px;color:var(--r-muted);line-height:1.45;">Abre la <strong>App Muntrume</strong> en tu teléfono (<a href={ROUTES.app} style="color:var(--r-accent);">muntru.me/app</a>), comprueba este número y pulsa <strong data-i18n="p.hx3q9k">Aprobar</strong>, o escanea este QR:</p>
-            <img data-i18n-alt="p.1kyyooi" id="appApproveQr" alt="QR de aprobación móvil" width="150" height="150" style="margin:0 auto;border-radius:10px;background:#fff;padding:6px;border:1px solid var(--r-line);" />
+            <img data-i18n-alt="p.1kyyooi" id="appApproveQr" alt="QR de aprobación móvil" width="150" height="150" style="margin:0 auto;border-radius:10px;background:#fff;padding:6px;border:1px solid var(--r-line);" loading="lazy" decoding="async" />
             <div id="appApproveState" style="font-size:12px;font-weight:600;color:var(--r-accent);">⏳ Esperando aprobación en tu teléfono…</div>
           </div>
           <button type="submit" id="btnStartAppApprove" class="ml-btn-primary">Enviar solicitud a mi App Móvil</button>

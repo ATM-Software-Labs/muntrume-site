@@ -160,7 +160,7 @@ const setupUrl = `/garage/?${setupParams.toString()}`;
 
       <header class="sed-hero" data-start={event.startUtc} data-end={event.endUtc}>
         <div class="sed-hero__logo">
-          <img src={event.logo} alt={event.title} loading="eager" decoding="async" />
+          <img src={event.logo} alt={event.title} loading="eager" decoding="async" width="48" height="48" />
         </div>
         <div class="sed-hero__body">
           <div class="sed-badges">
@@ -224,7 +224,7 @@ const setupUrl = `/garage/?${setupParams.toString()}`;
         <div class="sed-more__grid">
           {others.map((o) => (
             <a href={linkTo.specialEvent(o.slug)} class="sed-mini">
-              <img src={o.logo} alt={o.title} loading="lazy" decoding="async" />
+              <img src={o.logo} alt={o.title} loading="lazy" decoding="async" width="48" height="48" />
               <div>
                 <strong>{o.title}</strong>
                 <span>{o.dateLabel} · {o.duration}</span>

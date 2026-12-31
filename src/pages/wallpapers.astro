@@ -1,9 +1,7 @@
 ---
-import { linkTo } from "../lib/site-links";
 import Layout from "../layouts/Layout.astro";
 import { absoluteWallpaperUrl, getWallpaperCatalog } from "../lib/wallpaper-catalog";
 import communityManifest from "../data/gallery-community-photos.json";
-import { carGroup } from "../lib/car-group";
 
 const catalog = await getWallpaperCatalog();
 const ROAD_EXCLUDE_RE = /\b(oval|dirt|nascar|sprint\s*car|midget|rallycross)\b/i;
@@ -260,8 +258,8 @@ const pageSchema = {
           </div>
         </div>
         <div class="relative w-full aspect-video max-h-[68vh] bg-[#05070b] overflow-hidden flex items-center justify-center">
-          <img id="wpModalImgA" src="" alt="" referrerpolicy="no-referrer" class="wp-kb-layer absolute inset-0 w-full h-full object-contain opacity-0" />
-          <img id="wpModalImgB" src="" alt="" referrerpolicy="no-referrer" class="wp-kb-layer absolute inset-0 w-full h-full object-contain opacity-0" />
+          <img id="wpModalImgA" src="" alt="" referrerpolicy="no-referrer" class="wp-kb-layer absolute inset-0 w-full h-full object-contain opacity-0" width="640" height="360" loading="lazy" decoding="async" />
+          <img id="wpModalImgB" src="" alt="" referrerpolicy="no-referrer" class="wp-kb-layer absolute inset-0 w-full h-full object-contain opacity-0" width="640" height="360" loading="lazy" decoding="async" />
           <div class="absolute inset-x-0 bottom-0 h-[3px] bg-white/10 z-20 pointer-events-none">
             <div id="wpSlideProgress" class="h-full bg-emerald-500 origin-left" style="width: 0%;"></div>
           </div>

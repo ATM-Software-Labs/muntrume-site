@@ -162,7 +162,7 @@ const pageDescription = track.history
               alt={track.name}
               width="1024"
               height="576"
-              class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+              class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]" decoding="async"
             />
           )}
           <span data-i18n="p.54lg8q" class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/80 border border-white/15 text-[11px] font-mono text-white/90">
@@ -310,7 +310,7 @@ const pageDescription = track.history
                   src={vid.thumbnail}
                   alt={vid.title}
                   class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 opacity-90 group-hover:opacity-100"
-                  loading="lazy"
+                  loading="lazy" width="640" height="360" decoding="async"
                 />
                 <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-black/30"></div>
 
@@ -395,7 +395,7 @@ const pageDescription = track.history
               class="p-3.5 rounded-xl bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-accent)] transition flex items-center gap-3"
             >
               {entry.logo ? (
-                <img src={entry.logo} alt="" width="40" height="40" class="w-10 h-10 rounded-lg object-cover shrink-0 border border-white/10" loading="lazy" />
+                <img src={entry.logo} alt="" width="40" height="40" class="w-10 h-10 rounded-lg object-cover shrink-0 border border-white/10" loading="lazy" decoding="async" />
               ) : (
                 <span
                   class="w-10 h-10 rounded-lg shrink-0 flex items-center justify-center text-[11px] font-mono font-bold border"
@@ -423,7 +423,7 @@ const pageDescription = track.history
                   class="p-3.5 rounded-xl bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-accent)] transition flex items-center gap-3"
                 >
                   {entry.logo ? (
-                    <img src={entry.logo} alt="" width="40" height="40" class="w-10 h-10 rounded-lg object-cover shrink-0 border border-white/10" loading="lazy" />
+                    <img src={entry.logo} alt="" width="40" height="40" class="w-10 h-10 rounded-lg object-cover shrink-0 border border-white/10" loading="lazy" decoding="async" />
                   ) : (
                     <span
                       class="w-10 h-10 rounded-lg shrink-0 flex items-center justify-center text-[11px] font-mono font-bold border"

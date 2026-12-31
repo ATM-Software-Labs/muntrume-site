@@ -12,9 +12,28 @@ import { emailOwnerSafe } from "./owner-mail.mjs";
 export const OWNER_DM_STATE_KEY = "owner_dm_state_v1";
 export const OWNER_DM_RATE_MAX = 12;
 export const OWNER_DM_RATE_WINDOW_MS = 10 * 60 * 1000;
+export const OWNER_EMBED_ACCENT = 0x00e699;
+export const OWNER_EMBED_DARK = 0x141a19;
+export const OWNER_EMBED_WARN = 0xe1251b;
 const SNOWFLAKE_RE = /^\d{15,22}$/;
 const DEFAULT_OWNER_QUERY = "Alberto Trujillo II";
 const DEFAULT_GUILD_ID = "1188239582865661992";
+
+/** Discreet UTC + CET timestamp for minimalist Discord embed footers (zero emojis). */
+export function formatOwnerFooterStamp(nowMs = Date.now()) {
+  const d = new Date(nowMs);
+  const utc = d.toISOString().slice(0, 16).replace("T", " ") + " UTC";
+  let cet = "";
+  try {
+    cet = new Intl.DateTimeFormat("es-ES", {
+      timeZone: "Europe/Madrid",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    }).format(d) + " CET";
+  } catch {}
+  return cet ? `Muntru Bot · ${utc} · ${cet}` : `Muntru Bot · ${utc}`;
+}
 
 export function emptyOwnerDmState() {
   return { muteUntil: 0, sends: [], lastByKind: {} };
@@ -82,7 +101,8 @@ export async function sendOwnerDmText({
   api,
   env = {},
   store = null,
-  content,
+  content = "",
+  embed = null,
   kind = "alert",
   cooldownMs = 0,
   bypassMute = false,
@@ -90,7 +110,7 @@ export async function sendOwnerDmText({
   now = () => Date.now(),
 } = {}) {
   const text = String(content || "").trim();
-  if (!text) return { ok: false, reason: "empty" };
+  if (!text && !embed) return { ok: false, reason: "empty" };
   if (typeof api !== "function") return { ok: false, reason: "no_api" };
   const t = now();
   const state = await loadOwnerDmState(store);
@@ -109,18 +129,18 @@ export async function sendOwnerDmText({
   if (dm.data.recipients && Array.isArray(dm.data.recipients) && dm.data.recipients.length && !dm.data.recipients.some((u) => String(u.id) === owner)) {
     return { ok: false, reason: "recipient_refused" };
   }
-  const sent = await api("POST", "/channels/" + dm.data.id + "/messages", {
-    content: text.slice(0, 1900),
-    flags: 4,
-    allowed_mentions: { parse: [] },
-  });
+  const msgBody = embed
+    ? { embeds: [embed], allowed_mentions: { parse: [] } }
+    : { content: text.slice(0, 1900), flags: 4, allowed_mentions: { parse: [] } };
+  const sent = await api("POST", "/channels/" + dm.data.id + "/messages", msgBody);
   if (!sent || !sent.ok) return { ok: false, reason: "dm_send_failed", status: sent ? sent.status : 0 };
 
   state.sends.push(t);
   state.lastByKind[kind] = t;
   await saveOwnerDmState(store, state);
-  const mail = await emailOwnerSafe({ env, subject: "Muntru Bot · " + kind, text });
-  return { ok: true, messageId: sent.data?.id || null, recipientId: owner, email: mail };
+  const mailText = text || (embed && embed.title ? embed.title : "");
+  const mail = await emailOwnerSafe({ env, subject: "Muntru Bot · " + kind, text: mailText });
+  return { ok: true, messageId: sent.data?.id || null, recipientId: owner, email: mail, embed: embed || null };
 }
 
 export function isOwnerUser(userId, env = {}) {

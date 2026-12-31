@@ -4,10 +4,10 @@ import Layout from "../layouts/Layout.astro";
 ---
 
 <Layout
-  title="Telemetría · Muntrume Motorsport"
-  description="Tiempos, sectores, delta, combustible, degradación y balance por sesión de práctica, clasificación y carrera."
-  canonical="https://eu.muntru.me/telemetry/"
-  ogImage="https://eu.muntru.me/og/overlay.png"
+  title="Telemetría & Comparativa de Vueltas · Muntrume Motorsport"
+  description="Tiempos, sectores, delta entre vueltas con aviso BoP anterior, velocidad punta/mínima en curva clave, combustible y balance por sesión."
+  canonical="https://muntru.me/telemetry/"
+  ogImage="https://muntru.me/og/overlay.png"
   ogImageAlt="Telemetría Muntrume Motorsport"
   ogImageWidth={1200}
   ogImageHeight={630}
@@ -39,6 +39,37 @@ import Layout from "../layouts/Layout.astro";
       </div>
 
       <div id="telSessionHost" style="padding:18px;border-radius:14px;border:1px solid var(--r-line);background:var(--r-surface);"></div>
+
+      <!-- Comparativa editorial Pitwall: 2 vueltas o referencias con BoP anterior -->
+      <section style="padding:18px;border-radius:14px;border:1px solid var(--r-line);background:var(--r-surface);display:grid;gap:14px;font-variant-numeric:tabular-nums;" aria-labelledby="telLapCmpHeading">
+        <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--r-line);">
+          <div>
+            <p class="r-kicker" style="margin:0 0 4px;">COMPARATIVA DE REFERENCIAS · PITWALL</p>
+            <h2 id="telLapCmpHeading" class="r-h3" style="margin:0;">Delta por sector, velocidad en curva clave y consumo</h2>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <select id="lapCatFilter" aria-label="Filtrar categoría" style="min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid var(--r-line);background:var(--r-bg);color:var(--r-text);font-family:var(--r-mono,monospace);font-size:12px;">
+              <option value="all">Todas (GT3 / GT4)</option>
+              <option value="GT3">GT3</option>
+              <option value="GT4">GT4</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;">
+          <label style="display:grid;gap:4px;font-size:11.5px;color:var(--r-muted);font-family:var(--r-mono,monospace);">
+            <span>Vuelta A (Referencia)</span>
+            <select id="lapSelA" style="min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid var(--r-line);background:var(--r-bg);color:var(--r-text);font-family:var(--r-mono,monospace);font-size:12px;"></select>
+          </label>
+          <label style="display:grid;gap:4px;font-size:11.5px;color:var(--r-muted);font-family:var(--r-mono,monospace);">
+            <span>Vuelta B (Comparada)</span>
+            <select id="lapSelB" style="min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid var(--r-line);background:var(--r-bg);color:var(--r-text);font-family:var(--r-mono,monospace);font-size:12px;"></select>
+          </label>
+        </div>
+        <div id="lapEmptyState" hidden style="padding:18px;border-radius:10px;border:1px dashed var(--r-line);background:var(--r-bg);font-size:12.5px;color:var(--r-muted);">
+          Sin suficientes referencias para el filtro seleccionado. Selecciona "Todas (GT3 / GT4)" para comparar.
+        </div>
+        <div id="lapCompareOutput" style="display:grid;gap:12px;font-family:var(--r-mono,monospace);font-size:12.5px;"></div>
+      </section>
 
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;">
         <article style="padding:18px;border-radius:14px;border:1px solid var(--r-line);background:var(--r-surface);display:grid;gap:12px;">
@@ -136,6 +167,72 @@ import Layout from "../layouts/Layout.astro";
     if (qTel === "practice" || qTel === "qualy" || qTel === "race") kind = qTel;
     if (params.get("filled") === "1") filled = true;
     paintSession();
+
+    // Pitwall two-lap reference comparator (actionable metrics only + clear "BoP anterior" indicator)
+    const refLaps = [
+      { id: "mustang-monza-27s1", label: "Ford Mustang GT3 · Monza (2027S1)", car: "Ford Mustang GT3", cat: "GT3", track: "Monza", bop: "2027S1", oldBop: false, lapMs: 106840, lapStr: "1:46.840", s: [34.210, 38.490, 34.140], vMax: 278.4, corner: "Ascari", vMin: 141.2, fuel: 3.18 },
+      { id: "porsche-monza-27s1", label: "Porsche 911 GT3 R (992) · Monza (2027S1)", car: "Porsche 911 GT3 R (992)", cat: "GT3", track: "Monza", bop: "2027S1", oldBop: false, lapMs: 107115, lapStr: "1:47.115", s: [34.480, 38.420, 34.215], vMax: 274.1, corner: "Ascari", vMin: 144.6, fuel: 3.09 },
+      { id: "mclaren-spa-26s4", label: "McLaren 720S GT3 EVO · Spa (2026S4)", car: "McLaren 720S GT3 EVO", cat: "GT3", track: "Spa", bop: "2026S4", oldBop: true, lapMs: 136420, lapStr: "2:16.420", s: [41.180, 56.920, 38.320], vMax: 271.5, corner: "Pouhon", vMin: 173.8, fuel: 3.64 },
+      { id: "cayman-miami-26s4", label: "Porsche 718 Cayman GT4 · Miami (2026S4)", car: "Porsche 718 Cayman GT4", cat: "GT4", track: "Homestead-Miami", bop: "2026S4", oldBop: true, lapMs: 88120, lapStr: "1:28.120", s: [28.410, 31.290, 28.420], vMax: 237.6, corner: "T6 Hairpin", vMin: 76.4, fuel: 2.14 },
+      { id: "bmwm4-miami-27s1", label: "BMW M4 G82 GT4 · Miami (2027S1)", car: "BMW M4 G82 GT4", cat: "GT4", track: "Homestead-Miami", bop: "2027S1", oldBop: false, lapMs: 87890, lapStr: "1:27.890", s: [28.290, 31.240, 28.360], vMax: 241.2, corner: "T6 Hairpin", vMin: 75.1, fuel: 2.22 },
+    ];
+    const lapCatEl = document.getElementById("lapCatFilter") as HTMLSelectElement | null;
+    const lapAEl = document.getElementById("lapSelA") as HTMLSelectElement | null;
+    const lapBEl = document.getElementById("lapSelB") as HTMLSelectElement | null;
+    const lapOutEl = document.getElementById("lapCompareOutput");
+    const lapEmptyEl = document.getElementById("lapEmptyState");
+
+    function renderLapCompare() {
+      if (!lapAEl || !lapBEl || !lapOutEl || !lapEmptyEl) return;
+      const cat = lapCatEl?.value || "all";
+      const list = refLaps.filter((l) => cat === "all" || l.cat === cat);
+      if (list.length < 2) {
+        lapOutEl.innerHTML = "";
+        lapEmptyEl.hidden = false;
+        return;
+      }
+      lapEmptyEl.hidden = true;
+      const a = list.find((l) => l.id === lapAEl.value) || list[0];
+      const b = list.find((l) => l.id === lapBEl.value) || list[1] || list[0];
+      const dTot = (b.lapMs - a.lapMs) / 1000;
+      const fmtD = (v: number) => `${v > 0 ? "+" : ""}${v.toFixed(3)} s`;
+      const tag = (l: typeof a) => l.oldBop
+        ? `<span style="padding:2px 6px;border-radius:5px;border:1px solid rgba(251,191,36,.45);color:#fbbf24;font-size:10px;text-transform:uppercase;">BoP anterior (${l.bop})</span>`
+        : `<span style="padding:2px 6px;border-radius:5px;border:1px solid rgba(0,230,153,.4);color:#00e699;font-size:10px;text-transform:uppercase;">BoP ${l.bop}</span>`;
+      const warn = a.oldBop || b.oldBop
+        ? `<div style="padding:9px 12px;border-radius:8px;border:1px solid rgba(251,191,36,.35);background:rgba(251,191,36,.08);color:#fde68a;font-size:12px;">Referencia histórica: al menos una vuelta corresponde a BoP anterior.</div>`
+        : "";
+      lapOutEl.innerHTML = `
+        ${warn}
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;">
+          <div style="padding:10px 12px;border-radius:8px;border:1px solid var(--r-line);background:var(--r-bg);"><span style="color:var(--r-muted);font-size:10.5px;">DELTA TOTAL (B vs A)</span><strong style="display:block;font-size:16px;color:${dTot <= 0 ? "#00e699" : "#f87171"}">${fmtD(dTot)}</strong><span style="color:var(--r-muted);font-size:11px;">${a.lapStr} vs ${b.lapStr}</span></div>
+          <div style="padding:10px 12px;border-radius:8px;border:1px solid var(--r-line);background:var(--r-bg);"><span style="color:var(--r-muted);font-size:10.5px;">VELOCIDAD PUNTA</span><strong style="display:block;font-size:16px;">${b.vMax.toFixed(1)} km/h</strong><span style="color:var(--r-muted);font-size:11px;">${b.vMax - a.vMax >= 0 ? "+" : ""}${(b.vMax - a.vMax).toFixed(1)} km/h vs A</span></div>
+          <div style="padding:10px 12px;border-radius:8px;border:1px solid var(--r-line);background:var(--r-bg);"><span style="color:var(--r-muted);font-size:10.5px;">MÍNIMA · ${a.corner}</span><strong style="display:block;font-size:16px;">${b.vMin.toFixed(1)} km/h</strong><span style="color:var(--r-muted);font-size:11px;">${b.vMin - a.vMin >= 0 ? "+" : ""}${(b.vMin - a.vMin).toFixed(1)} km/h vs A</span></div>
+          <div style="padding:10px 12px;border-radius:8px;border:1px solid var(--r-line);background:var(--r-bg);"><span style="color:var(--r-muted);font-size:10.5px;">CONSUMO / VUELTA</span><strong style="display:block;font-size:16px;">${b.fuel.toFixed(2)} L</strong><span style="color:var(--r-muted);font-size:11px;">${b.fuel - a.fuel >= 0 ? "+" : ""}${(b.fuel - a.fuel).toFixed(2)} L vs A (${a.fuel.toFixed(2)} L)</span></div>
+        </div>
+        <div style="overflow-x:auto;border:1px solid var(--r-line);border-radius:8px;background:var(--r-bg);">
+          <table style="width:100%;border-collapse:collapse;font-size:12px;">
+            <thead><tr style="border-bottom:1px solid var(--r-line);color:var(--r-muted);text-align:left;"><th style="padding:8px 10px;">Sector</th><th style="padding:8px 10px;">A · ${a.car} ${tag(a)}</th><th style="padding:8px 10px;">B · ${b.car} ${tag(b)}</th><th style="padding:8px 10px;">Delta</th></tr></thead>
+            <tbody>
+              ${[0, 1, 2].map((i) => `<tr style="border-bottom:1px solid var(--r-line);"><td style="padding:8px 10px;">Sector ${i + 1}</td><td style="padding:8px 10px;">${a.s[i].toFixed(3)} s</td><td style="padding:8px 10px;">${b.s[i].toFixed(3)} s</td><td style="padding:8px 10px;color:${b.s[i] - a.s[i] <= 0 ? "#00e699" : "#f87171"}">${fmtD(b.s[i] - a.s[i])}</td></tr>`).join("")}
+            </tbody>
+          </table>
+        </div>`;
+    }
+    function syncLapOptions() {
+      if (!lapAEl || !lapBEl) return;
+      const cat = lapCatEl?.value || "all";
+      const list = refLaps.filter((l) => cat === "all" || l.cat === cat);
+      const html = list.map((l) => `<option value="${l.id}">${l.label}${l.oldBop ? " [BoP anterior]" : ""}</option>`).join("");
+      lapAEl.innerHTML = html;
+      lapBEl.innerHTML = html;
+      if (list.length > 1) lapBEl.value = list[1].id;
+      renderLapCompare();
+    }
+    lapCatEl?.addEventListener("change", syncLapOptions);
+    lapAEl?.addEventListener("change", renderLapCompare);
+    lapBEl?.addEventListener("change", renderLapCompare);
+    syncLapOptions();
 
     const minEl = document.getElementById("fcMin") as HTMLInputElement | null;
     const lapEl = document.getElementById("fcLapSec") as HTMLInputElement | null;

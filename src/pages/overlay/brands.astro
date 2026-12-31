@@ -92,7 +92,7 @@ const brandsSchema = {
   ogImage={ogImage}
   schemaJson={brandsSchema}
 >
-  <main class="brand-hud min-h-screen bg-[var(--r-bg)] text-[var(--r-text)] py-12 px-4 sm:px-6">
+  <main class="brand-hud min-h-screen bg-[var(--r-bg)] text-[var(--r-text)] py-12 px-4 sm:px-6" data-logo-tone="original" data-surface="dark">
     <div class="r-wrap space-y-6">
       <!-- Header -->
       <header class="flex flex-col gap-4 border-b border-[var(--r-line)] pb-5 lg:flex-row lg:items-end lg:justify-between">
@@ -396,17 +396,21 @@ const brandsSchema = {
     .logo-tone-btn[aria-pressed="true"], .logo-surface-btn[aria-pressed="true"] { background: var(--r-accent); color: #04140d; }
     main.brand-hud[data-surface="light"] .brand-mark,
     main.brand-hud[data-surface="light"] .brand-standings-row { background-color: #f1f5f9 !important; color: #0f172a !important; border-color: rgba(15, 23, 42, 0.18) !important; }
+    main.brand-hud[data-surface="light"] .brand-standings-row span { color: #0f172a !important; }
     main.brand-hud[data-surface="stream"] .brand-mark,
     main.brand-hud[data-surface="stream"] .brand-standings-row { background: linear-gradient(135deg, rgba(15, 23, 42, 0.72), rgba(30, 41, 59, 0.55)) !important; backdrop-filter: blur(8px); border-color: rgba(248, 250, 252, 0.22) !important; }
     main.brand-hud[data-logo-tone="white"] { --mmt-logo-color: #f8fafc; }
     main.brand-hud[data-logo-tone="white"] .brand-mark > svg,
-    main.brand-hud[data-logo-tone="white"] .brand-standings-row svg { color: #f8fafc !important; filter: none; }
+    main.brand-hud[data-logo-tone="white"] .brand-standings-row svg { color: #f8fafc !important; filter: brightness(0) saturate(100%) invert(1); }
+    main.brand-hud[data-logo-tone="white"][data-surface="light"] .brand-mark,
+    main.brand-hud[data-logo-tone="white"][data-surface="light"] .brand-standings-row { background-color: #334155 !important; color: #f8fafc !important; border-color: rgba(15, 23, 42, 0.28) !important; }
+    main.brand-hud[data-logo-tone="white"][data-surface="light"] .brand-standings-row span { color: #f8fafc !important; }
     main.brand-hud[data-logo-tone="black"] { --mmt-logo-color: #0f172a; }
     main.brand-hud[data-logo-tone="black"] .brand-mark { background-color: #f1f5f9 !important; border-color: rgba(15, 23, 42, 0.16) !important; }
-    main.brand-hud[data-logo-tone="black"] .brand-mark > svg { color: #0f172a !important; filter: none; }
+    main.brand-hud[data-logo-tone="black"] .brand-mark > svg { color: #0f172a !important; filter: brightness(0) saturate(100%); }
     main.brand-hud[data-logo-tone="black"] .brand-standings-row { background-color: #f1f5f9 !important; color: #0f172a !important; border-color: rgba(15, 23, 42, 0.16) !important; }
     main.brand-hud[data-logo-tone="black"] .brand-standings-row span { color: #0f172a !important; }
-    main.brand-hud[data-logo-tone="black"] .brand-standings-row svg { color: #0f172a !important; filter: none; }
+    main.brand-hud[data-logo-tone="black"] .brand-standings-row svg { color: #0f172a !important; filter: brightness(0) saturate(100%); }
   </style>
   <script is:inline>
     (() => {

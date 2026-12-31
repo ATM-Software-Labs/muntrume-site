@@ -238,3 +238,94 @@ export function estimateAllDriversIRatingDeltas(state: IrsdkComputedState | null
   }
   return result;
 }
+
+export type NormalizedSessionKind = "Practice" | "Qualify" | "Race" | "Offline";
+
+/** Cleanly separates telemetry session context into Practice, Qualify, Race, or Offline. */
+export function normalizeSessionKind(sessionType?: string): NormalizedSessionKind {
+  const s = String(sessionType || "").trim().toLowerCase();
+  if (!s || /offline|test/.test(s)) return "Offline";
+  if (/qual/.test(s)) return "Qualify";
+  if (/race/.test(s)) return "Race";
+  return "Practice";
+}
+
+export interface SpectatorCarSummary {
+  isSpectating: boolean;
+  sessionKind: NormalizedSessionKind;
+  carIdx: number;
+  driverName: string;
+  carNumber: string;
+  currentPos: number;
+  startPos: number | null;
+  posDelta: number;
+  startPosSource: "qualy" | "grid" | "live";
+  sof: number;
+  currentIr: number;
+  estimatedIrDelta: number | null;
+  projectedIr: number;
+}
+
+/**
+ * Computes spectator/broadcast telemetry summary for the currently watched car (`camCarIdx`):
+ * - Separates Practice / Qualify / Race cleanly (`estimatedIrDelta` is strictly `null` outside Race).
+ * - Calculates positions gained/lost strictly from real Qualify/Grid start position (NEVER dorsal/carNumber).
+ */
+export function computeSpectatorSummary(state: IrsdkComputedState | null): SpectatorCarSummary | null {
+  if (!state || !Array.isArray(state.leaderboard) || state.leaderboard.length === 0) return null;
+  const activeSessionType =
+    state.session?.sessionTypes?.[state.frame?.sessionNum ?? -1] ?? state.session?.sessionType;
+  const sessionKind = normalizeSessionKind(activeSessionType);
+  const watched = state.leaderboard.find((e) => e.carIdx === state.camCarIdx || e.isActiveCam);
+  if (!watched) return null;
+
+  const isSpectating =
+    state.playerCarIdx < 0 ||
+    state.camCarIdx !== state.playerCarIdx ||
+    Boolean(state.session?.driverInfo?.drivers?.[state.playerCarIdx]?.isSpectator);
+
+  // Real Qualy -> Grid -> Leaderboard recorded startPos (NEVER carNumber / dorsal)
+  const qPos = state.session?.qualifyPositions?.[watched.carIdx];
+  const gPos = state.session?.gridPositions?.[watched.carIdx];
+  const startPos =
+    sessionKind === "Race"
+      ? (qPos && qPos > 0 ? qPos : gPos && gPos > 0 ? gPos : watched.startPosition ?? watched.classPosition)
+      : null;
+  const startPosSource: "qualy" | "grid" | "live" =
+    qPos && qPos > 0 ? "qualy" : gPos && gPos > 0 ? "grid" : watched.startPosSource ?? "live";
+  const posDelta =
+    sessionKind === "Race" && startPos !== null && startPos > 0 && watched.classPosition > 0
+      ? startPos - watched.classPosition
+      : 0;
+
+  let estimatedIrDelta: number | null = null;
+  let sof = 0;
+  let currentIr = watched.iRatingExact ?? 0;
+  let projectedIr = currentIr;
+
+  if (sessionKind === "Race") {
+    const est = estimateLiveIRating(state);
+    if (est) {
+      sof = est.sof;
+      currentIr = est.currentIr;
+      estimatedIrDelta = est.delta;
+      projectedIr = est.projectedIr;
+    }
+  }
+
+  return {
+    isSpectating,
+    sessionKind,
+    carIdx: watched.carIdx,
+    driverName: watched.driverName,
+    carNumber: watched.carNumber,
+    currentPos: watched.classPosition,
+    startPos,
+    posDelta,
+    startPosSource,
+    sof,
+    currentIr,
+    estimatedIrDelta,
+    projectedIr,
+  };
+}

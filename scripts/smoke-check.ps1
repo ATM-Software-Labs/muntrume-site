@@ -41,6 +41,10 @@ $urls = @(
   "https://muntru.me/paddock/",
   "https://muntru.me/garage/",
   "https://muntru.me/setups/",
+  "https://muntru.me/login/",
+  "https://muntru.me/noticias/",
+  "https://muntru.me/news/",
+  "https://muntru.me/telemetry/",
   "https://muntru.me/overlay/brands/",
   "https://muntru.me/llms.txt",
   "https://muntru.me/robots.txt",
@@ -52,6 +56,9 @@ $urls = @(
 foreach ($u in $urls) {
   $code = & $curlBin -s -o $nullDevice -w "%{http_code}" -H "Cache-Control: no-cache" $u
   $isOk = ($code -eq "200")
+  if (-not $isOk -and $u -eq "https://muntru.me/news/" -and ($code -eq "301" -or $code -eq "302" -or $code -eq "308")) {
+    $isOk = $true
+  }
   Add-Check $u $isOk "HTTP $code"
 }
 

@@ -282,7 +282,7 @@ const carVideos = carMeta ? getCarVideos(carMeta.brand, carMeta.model, carMeta.c
                     src={vid.thumbnail}
                     alt={vid.title}
                     class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 opacity-90 group-hover:opacity-100"
-                    loading="lazy"
+                    loading="lazy" width="640" height="360" decoding="async"
                   />
                   <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-black/30"></div>
 

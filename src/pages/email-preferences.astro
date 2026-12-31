@@ -6,14 +6,14 @@ const pageTitle = "Preferencias de correo · Muntrume Motorsport";
 const pageDescription = "Gestiona las notificaciones y suscripciones por correo de Muntrume Motorsport.";
 ---
 
-<Layout title={pageTitle} description={pageDescription} noindex={true}>
+<Layout title={pageTitle} description={pageDescription} canonical="https://muntru.me/email-preferences/" noindex={true}>
   <div class="min-h-screen bg-[var(--r-bg)] text-[var(--r-text)] flex flex-col justify-center items-center px-4 sm:px-6 lg:px-8 pt-24 pb-16">
     <div class="max-w-xl w-full space-y-6">
       
       <!-- Brand Header -->
       <div class="text-center">
         <a href={ROUTES.home} class="inline-flex items-center gap-3 group focus:outline-none mb-2">
-          <img src="/assets/img/logo-sm.webp" alt="Muntrume Motorsport" class="h-10 w-auto object-contain transition-transform group-hover:scale-105" width="40" height="40" />
+          <img src="/assets/img/logo-sm.webp" alt="Muntrume Motorsport" class="h-10 w-auto object-contain transition-transform group-hover:scale-105" width="40" height="40" decoding="async" />
           <div class="text-left">
             <span class="font-extrabold tracking-tight text-[var(--r-text)] text-lg block leading-tight">MUNTRUME</span>
             <span class="text-[10px] font-semibold tracking-wider text-[var(--r-accent)] uppercase">MOTORSPORT</span>
@@ -25,7 +25,7 @@ const pageDescription = "Gestiona las notificaciones y suscripciones por correo 
       <div class="bg-[var(--r-surface)] border border-[var(--r-line)] rounded-3xl p-6 sm:p-10 shadow-2xl space-y-6 relative overflow-hidden" aria-live="polite">
         <div class="border-b border-[var(--r-line)] pb-5">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[var(--r-accent)] text-xs font-semibold uppercase tracking-wider mb-2">
-            <span data-i18n="p.pdgltd">⚙️ Centro de Notificaciones · @muntru.me</span>
+            <span data-i18n="p.pdgltd">Centro de Notificaciones · @muntru.me</span>
           </div>
           <h1 id="title" class="text-2xl sm:text-3xl font-black text-[var(--r-text)] tracking-tight">Preferencias de correo</h1>
           <p id="who" class="text-xs text-[var(--r-muted)] mt-1 leading-relaxed">Cargando tus preferencias…</p>

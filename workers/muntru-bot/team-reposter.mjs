@@ -14,6 +14,7 @@ import { isAutomatedPostBlocked, isGeneralChannel, CHANNEL_ROUTES } from "./chan
 import { ROLES, resolveChannelRole } from "./channel-roles.mjs";
 import { buildSetupDiagnosis, detectSetupIssues } from "./setup-doctor.mjs";
 import { detectTeamLang, normalizeLang } from "./team-voice.mjs";
+import { sanitizeEmbedThumbnailSync } from "./embed-sanitizer.mjs";
 
 export const TEAM_REPOST_KEY = "team_repost_seen_v1";
 
@@ -189,7 +190,10 @@ export function createTeamReposter({ maxSeen = 400 } = {}) {
     }
     if (dryRun) return { ok: true, dryRun: true, kind: item.kind, targetChannelId: item.targetChannelId, payload: item.payload, d1Reads: 0 };
     if (!api) return { ok: false, error: "discord_api_unavailable", d1Reads: 0 };
-    const res = await api("POST", "/channels/" + item.targetChannelId + "/messages", item.payload);
+    const safePayload = item.payload && Array.isArray(item.payload.embeds)
+      ? { ...item.payload, embeds: item.payload.embeds.map((e) => sanitizeEmbedThumbnailSync(e).embed) }
+      : item.payload;
+    const res = await api("POST", "/channels/" + item.targetChannelId + "/messages", safePayload);
     if (!res?.ok) return { ok: false, error: "discord_post_failed", status: res?.status || 0, d1Reads: 0 };
     memSeen.add(item.dedupeKey);
     if (memSeen.size > maxSeen * 2) memSeen.clear();

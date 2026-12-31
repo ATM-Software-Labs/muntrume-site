@@ -43,7 +43,7 @@ const apiHref = `/api/wallpapers/${item.id}.json`;
 
     <article class="rounded-2xl border border-[var(--r-line)] bg-[var(--r-surface)] overflow-hidden">
       <div class="bg-[var(--r-bg-2)] border-b border-[var(--r-line)]">
-        <img src={item.img} alt={item.alt || title} loading="eager" decoding="async" class="w-full max-h-[70vh] object-contain mx-auto" />
+        <img src={item.img} alt={item.alt || title} loading="eager" decoding="async" class="w-full max-h-[70vh] object-contain mx-auto" width="640" height="360" />
       </div>
       <div class="p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4">
         <div class="space-y-1">

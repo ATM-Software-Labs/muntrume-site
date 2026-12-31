@@ -1,0 +1,278 @@
+{
+    "generatedAtUtc":  "2026-12-31T20:32:27Z",
+    "activeSeason":  "2027S1",
+    "activeWeek":  "W01",
+    "totalStoFiles":  666903,
+    "carsWithSetups":  118,
+    "emptyCarFoldersCount":  83,
+    "emptyCarFoldersSample":  [
+                                  "audir18",
+                                  "bmwz4gt3",
+                                  "c7vettedp",
+                                  "crosscartn11",
+                                  "dallara",
+                                  "dallaradw12",
+                                  "dirtlatemodel 350",
+                                  "dirtmicrosprint nonwinged outlaw",
+                                  "dirtmicrosprint winged outlaw",
+                                  "dirtmidget",
+                                  "dirtministock",
+                                  "dirtmodified 358",
+                                  "dirtsprint nonwinged 360",
+                                  "dirtsprint nonwinged 410",
+                                  "dirtsprint winged 305",
+                                  "dirtstreetstock",
+                                  "ferrari488gt3",
+                                  "ferrarievogt3",
+                                  "fordfiestarswrc",
+                                  "fordfiestawrc",
+                                  "fordgt gt3",
+                                  "fordgtgt3",
+                                  "fordv8sc",
+                                  "formulamazda",
+                                  "formularenault20"
+                              ],
+    "tracksDetectedCount":  91,
+    "activeSeasonTaggedCount":  11913,
+    "oldBopTaggedCount":  83581,
+    "sha256SampledFiles":  1500,
+    "sha256DuplicateGroups":  262,
+    "sha256DuplicateExtra":  385,
+    "gt3Gt4MissingActiveWeek":  [
+                                    "audir8gt3",
+                                    "bmwm4gt4",
+                                    "ferrari296challenge",
+                                    "lamborghinievogt3",
+                                    "mercedesamggt3"
+                                ],
+    "bySeason":  {
+                     "unknown":  571409,
+                     "2027S1":  11913,
+                     "2026S4":  31132,
+                     "2026S3":  12896,
+                     "2026S2":  10672,
+                     "2026S1":  13152,
+                     "2025S4":  10115,
+                     "2025S3":  425,
+                     "2025S2":  126,
+                     "2025S1":  1871,
+                     "2024S4":  802,
+                     "2024S3":  933,
+                     "2024S2":  423,
+                     "2024S1":  56,
+                     "2023S4":  98,
+                     "2023S3":  30
+                 },
+    "topCars":  [
+                    {
+                        "car":  "fordmustanggt3",
+                        "stoCount":  18917,
+                        "tracksDetected":  7,
+                        "oldBopCount":  4132,
+                        "hasActiveWeek":  true
+                    },
+                    {
+                        "car":  "ferrari296gt3",
+                        "stoCount":  18652,
+                        "tracksDetected":  7,
+                        "oldBopCount":  4143,
+                        "hasActiveWeek":  true
+                    },
+                    {
+                        "car":  "amvantageevogt3",
+                        "stoCount":  17512,
+                        "tracksDetected":  6,
+                        "oldBopCount":  3158,
+                        "hasActiveWeek":  true
+                    },
+                    {
+                        "car":  "mercedesamgevogt3",
+                        "stoCount":  17429,
+                        "tracksDetected":  7,
+                        "oldBopCount":  3246,
+                        "hasActiveWeek":  true
+                    },
+                    {
+                        "car":  "porsche992rgt3",
+                        "stoCount":  17245,
+                        "tracksDetected":  6,
+                        "oldBopCount":  3298,
+                        "hasActiveWeek":  true
+                    },
+                    {
+                        "car":  "acuransxevo22gt3",
+                        "stoCount":  17220,
+                        "tracksDetected":  6,
+                        "oldBopCount":  3261,
+                        "hasActiveWeek":  true
+                    },
+                    {
+                        "car":  "mclaren720sgt3",
+                        "stoCount":  16861,
+                        "tracksDetected":  6,
+                        "oldBopCount":  3103,
+                        "hasActiveWeek":  true
+                    },
+                    {
+                        "car":  "bmwm4gt3",
+                        "stoCount":  16831,
+                        "tracksDetected":  7,
+                        "oldBopCount":  3022,
+                        "hasActiveWeek":  true
+                    },
+                    {
+                        "car":  "lamborghinievogt3",
+                        "stoCount":  16543,
+                        "tracksDetected":  6,
+                        "oldBopCount":  3353,
+                        "hasActiveWeek":  false
+                    },
+                    {
+                        "car":  "chevyvettez06rgt3",
+                        "stoCount":  16208,
+                        "tracksDetected":  6,
+                        "oldBopCount":  2941,
+                        "hasActiveWeek":  true
+                    },
+                    {
+                        "car":  "porsche718gt4",
+                        "stoCount":  15274,
+                        "tracksDetected":  6,
+                        "oldBopCount":  1598,
+                        "hasActiveWeek":  true
+                    },
+                    {
+                        "car":  "amvantagegt4",
+                        "stoCount":  14732,
+                        "tracksDetected":  6,
+                        "oldBopCount":  1558,
+                        "hasActiveWeek":  true
+                    },
+                    {
+                        "car":  "mercedesamggt4",
+                        "stoCount":  14714,
+                        "tracksDetected":  6,
+                        "oldBopCount":  2264,
+                        "hasActiveWeek":  true
+                    },
+                    {
+                        "car":  "audir8lmsevo2gt3",
+                        "stoCount":  13654,
+                        "tracksDetected":  6,
+                        "oldBopCount":  1482,
+                        "hasActiveWeek":  true
+                    },
+                    {
+                        "car":  "mclaren570sgt4",
+                        "stoCount":  12859,
+                        "tracksDetected":  6,
+                        "oldBopCount":  1355,
+                        "hasActiveWeek":  true
+                    },
+                    {
+                        "car":  "bmwm4evogt4",
+                        "stoCount":  12414,
+                        "tracksDetected":  6,
+                        "oldBopCount":  1765,
+                        "hasActiveWeek":  true
+                    },
+                    {
+                        "car":  "nissangtpzxt",
+                        "stoCount":  11590,
+                        "tracksDetected":  4,
+                        "oldBopCount":  142,
+                        "hasActiveWeek":  true
+                    },
+                    {
+                        "car":  "fordmustanggt4",
+                        "stoCount":  11525,
+                        "tracksDetected":  6,
+                        "oldBopCount":  1348,
+                        "hasActiveWeek":  true
+                    },
+                    {
+                        "car":  "ligierjsp320",
+                        "stoCount":  11352,
+                        "tracksDetected":  6,
+                        "oldBopCount":  1447,
+                        "hasActiveWeek":  true
+                    },
+                    {
+                        "car":  "mx5 mx52016",
+                        "stoCount":  10914,
+                        "tracksDetected":  7,
+                        "oldBopCount":  2052,
+                        "hasActiveWeek":  true
+                    },
+                    {
+                        "car":  "acuraarx06gtp",
+                        "stoCount":  10648,
+                        "tracksDetected":  6,
+                        "oldBopCount":  1504,
+                        "hasActiveWeek":  true
+                    },
+                    {
+                        "car":  "cadillacvseriesrgtp",
+                        "stoCount":  10543,
+                        "tracksDetected":  6,
+                        "oldBopCount":  1682,
+                        "hasActiveWeek":  true
+                    },
+                    {
+                        "car":  "audi90gto",
+                        "stoCount":  10516,
+                        "tracksDetected":  4,
+                        "oldBopCount":  1053,
+                        "hasActiveWeek":  true
+                    },
+                    {
+                        "car":  "toyotagr86",
+                        "stoCount":  10440,
+                        "tracksDetected":  6,
+                        "oldBopCount":  1269,
+                        "hasActiveWeek":  true
+                    },
+                    {
+                        "car":  "ferrari499p",
+                        "stoCount":  9424,
+                        "tracksDetected":  6,
+                        "oldBopCount":  1489,
+                        "hasActiveWeek":  true
+                    },
+                    {
+                        "car":  "superformulalights324",
+                        "stoCount":  9339,
+                        "tracksDetected":  7,
+                        "oldBopCount":  967,
+                        "hasActiveWeek":  true
+                    },
+                    {
+                        "car":  "porsche963gtp",
+                        "stoCount":  9299,
+                        "tracksDetected":  6,
+                        "oldBopCount":  1510,
+                        "hasActiveWeek":  true
+                    },
+                    {
+                        "car":  "dallarap217",
+                        "stoCount":  9241,
+                        "tracksDetected":  7,
+                        "oldBopCount":  1509,
+                        "hasActiveWeek":  true
+                    },
+                    {
+                        "car":  "bmwlmdh",
+                        "stoCount":  9218,
+                        "tracksDetected":  7,
+                        "oldBopCount":  1395,
+                        "hasActiveWeek":  true
+                    },
+                    {
+                        "car":  "hyundaielantracn7",
+                        "stoCount":  8458,
+                        "tracksDetected":  6,
+                        "oldBopCount":  863,
+                        "hasActiveWeek":  true
+                    }
+                ]
+}

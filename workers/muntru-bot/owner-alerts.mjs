@@ -3,7 +3,17 @@
  * Events: onboarding complete, onboarding unfinished 24h, laps/bop-laps/G61 sync fail, new team record.
  * Format: no emojis, max 4 lines, labels padded so values align. PII limited to the listed fields.
  */
-import { sendOwnerDmText, isOwnerOrTeamAdmin, setOwnerMute, loadOwnerDmState, muteStatus } from "./owner-dm.mjs";
+import {
+  sendOwnerDmText,
+  isOwnerOrTeamAdmin,
+  setOwnerMute,
+  loadOwnerDmState,
+  muteStatus,
+  OWNER_EMBED_ACCENT,
+  OWNER_EMBED_DARK,
+  OWNER_EMBED_WARN,
+  formatOwnerFooterStamp,
+} from "./owner-dm.mjs";
 import { hasCompletedOnboarding, hasLanguageRole, hasInterestRole, memberRoleIds, LANGUAGE_ROLES, ONBOARD_ROLE_LABELS } from "./welcome-guide.mjs";
 import { SELF_ROLES } from "./self-roles.mjs";
 import { formatLapTimeMs } from "./bop-laps.mjs";
@@ -82,12 +92,82 @@ export function buildLapsFailAlert({ source = "bop-laps", detail = "error" } = {
   ]);
 }
 
+function inlineCode(v) {
+  const s = String(v == null || v === "" ? "—" : v).replace(/`/g, "").trim();
+  return "`" + s.slice(0, 80) + "`";
+}
+
+/** Builds a minimalist Discord Embed (zero emojis, structured fields, max 5 fields, UTC/CET footer). */
+export function buildAlertEmbed(title, rows, { color = OWNER_EMBED_ACCENT, nowMs = Date.now() } = {}) {
+  const fields = [];
+  for (const [name, value, mono = false] of rows || []) {
+    if (fields.length >= 5) break;
+    const raw = value == null || value === "" ? "—" : String(value).slice(0, 120);
+    fields.push({ name: String(name || "Info").slice(0, 40), value: mono ? inlineCode(raw) : raw, inline: true });
+  }
+  return {
+    title: String(title || "Aviso · Muntru Bot").slice(0, 100),
+    color,
+    fields,
+    footer: { text: formatOwnerFooterStamp(nowMs) },
+  };
+}
+
 export function buildTeamRecordAlert({ track = "-", car = "-", lap = "-" } = {}) {
   return formatAlertLines("Record equipo", [
     ["Pista", track],
     ["Coche", car],
     ["Tiempo", lap],
   ]);
+}
+
+export function buildTeamRecordEmbed({ track = "—", car = "—", lap = "—", lapsCount = 1, gateway = "ONLINE", nowMs = Date.now() } = {}) {
+  return buildAlertEmbed(
+    "Récord de equipo",
+    [
+      ["Pista", track, false],
+      ["Coche", car, false],
+      ["Tiempo", lap, true],
+      ["Vueltas", String(Math.max(1, Number(lapsCount) || 1)), true],
+      ["Gateway", String(gateway || "ONLINE").toUpperCase(), true],
+    ],
+    { color: OWNER_EMBED_ACCENT, nowMs },
+  );
+}
+
+export function buildOnboardingCompleteEmbed({ displayName, iracingId = "—", category = "—", language = "—", nowMs = Date.now() } = {}) {
+  return buildAlertEmbed(
+    "Alta completada",
+    [
+      ["Piloto", displayName || "piloto", false],
+      ["iRacing", iracingId || "—", true],
+      ["Categoría", category || "—", false],
+      ["Idioma", language || "—", true],
+    ],
+    { color: OWNER_EMBED_ACCENT, nowMs },
+  );
+}
+
+export function buildOnboardingStaleEmbed({ displayName, missing = "—", nowMs = Date.now() } = {}) {
+  return buildAlertEmbed(
+    "Onboarding pendiente (24h)",
+    [
+      ["Piloto", displayName || "piloto", false],
+      ["Falta", missing || "—", true],
+    ],
+    { color: OWNER_EMBED_DARK, nowMs },
+  );
+}
+
+export function buildLapsFailEmbed({ source = "bop-laps", detail = "error", nowMs = Date.now() } = {}) {
+  return buildAlertEmbed(
+    "Fallo de sincronización",
+    [
+      ["Origen", source, true],
+      ["Detalle", String(detail || "error").slice(0, 100), false],
+    ],
+    { color: OWNER_EMBED_WARN, nowMs },
+  );
 }
 
 export function missingOnboardingBits(roles = []) {
@@ -134,8 +214,8 @@ export async function alreadyAlertedOnboarding(store, userId) {
   return Boolean(done[String(userId)]);
 }
 
-export async function sendOwnerAlert({ api, env, store, content, kind = "alert", now } = {}) {
-  return sendOwnerDmText({ api, env, store, content, kind, cooldownMs: ALERT_COOLDOWN_MS, now });
+export async function sendOwnerAlert({ api, env, store, content = "", embed = null, kind = "alert", now } = {}) {
+  return sendOwnerDmText({ api, env, store, content, embed, kind, cooldownMs: ALERT_COOLDOWN_MS, now });
 }
 
 export async function alertOnboardingComplete({ api, env, store, member, user, prefs = null, now } = {}) {
@@ -144,13 +224,16 @@ export async function alertOnboardingComplete({ api, env, store, member, user, p
   const roles = memberRoleIds(member);
   if (!hasCompletedOnboarding({ ...(member || {}), roles, user: user || member?.user })) return { ok: true, skipped: true, reason: "incomplete" };
   if (await alreadyAlertedOnboarding(store, userId)) return { ok: true, skipped: true, reason: "already" };
-  const content = buildOnboardingCompleteAlert({
+  const info = {
     displayName: displayNameOf(member, user || member?.user),
     iracingId: optionalIracingId(prefs, member?.nick),
     category: favouriteCategoryOf(roles, prefs),
     language: languageOfRoles(roles),
-  });
-  const res = await sendOwnerAlert({ api, env, store, content, kind: "alert:onboard", now });
+  };
+  const nowMs = typeof now === "function" ? now() : Date.now();
+  const content = buildOnboardingCompleteAlert(info);
+  const embed = buildOnboardingCompleteEmbed({ ...info, nowMs });
+  const res = await sendOwnerAlert({ api, env, store, content, embed, kind: "alert:onboard", now });
   if (res.ok) await markOnboardingAlerted(store, userId);
   return res;
 }
@@ -161,11 +244,13 @@ export async function sweepStaleOnboarding({ api, env, store, nowMs = Date.now()
   for (const [userId, row] of Object.entries(pending)) {
     if (!row || nowMs - Number(row.joinedAt || 0) < maxAgeMs) continue;
     if (row.staleAlerted) continue;
-    const content = buildOnboardingStaleAlert({
+    const info = {
       displayName: row.displayName || "piloto",
       missing: missingOnboardingBits(row.roles || []),
-    });
-    const res = await sendOwnerAlert({ api, env, store, content, kind: "alert:stale:" + userId, now: () => nowMs });
+    };
+    const content = buildOnboardingStaleAlert(info);
+    const embed = buildOnboardingStaleEmbed({ ...info, nowMs });
+    const res = await sendOwnerAlert({ api, env, store, content, embed, kind: "alert:stale:" + userId, now: () => nowMs });
     if (res.ok) {
       pending[userId] = { ...row, staleAlerted: true };
       sent.push(userId);
@@ -176,9 +261,11 @@ export async function sweepStaleOnboarding({ api, env, store, nowMs = Date.now()
 }
 
 export async function alertLapsFailure({ api, env, store, source, detail, now } = {}) {
+  const nowMs = typeof now === "function" ? now() : Date.now();
   return sendOwnerAlert({
     api, env, store,
     content: buildLapsFailAlert({ source, detail }),
+    embed: buildLapsFailEmbed({ source, detail, nowMs }),
     kind: "alert:laps",
     now,
   });
@@ -213,12 +300,14 @@ export async function alertNewTeamRecords({ api, env, store, prevSnapshot, currS
   const fresh = listNewTeamRecords(prevSnapshot, currSnapshot);
   const seen = await loadMap(store, TEAM_RECORDS_KEY);
   const sent = [];
+  const nowMs = typeof now === "function" ? now() : Date.now();
   for (const rec of fresh) {
     const stamp = rec.key + ":" + rec.lapMs;
     if (seen[stamp]) continue;
     const res = await sendOwnerAlert({
       api, env, store,
       content: buildTeamRecordAlert({ track: rec.track, car: rec.car, lap: rec.lap }),
+      embed: buildTeamRecordEmbed({ track: rec.track, car: rec.car, lap: rec.lap, lapsCount: fresh.length, gateway: "ONLINE", nowMs }),
       kind: "alert:record",
       now,
     });

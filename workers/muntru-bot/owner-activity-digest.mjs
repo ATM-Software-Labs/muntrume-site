@@ -4,7 +4,7 @@
  * or BoP/build changes for GT3, GT4 and Porsche Cup. Reuses the existing daily owner summary
  * counters instead of sending a second DM. Hour and on/off live in DO storage.
  */
-import { sendOwnerDmText, isOwnerUser } from "./owner-dm.mjs";
+import { sendOwnerDmText, isOwnerUser, OWNER_EMBED_ACCENT, OWNER_EMBED_WARN, formatOwnerFooterStamp } from "./owner-dm.mjs";
 import { madridHour, madridDate, OWNER_DIGEST_HOUR_MADRID } from "./owner-digest.mjs";
 
 export const DIGEST_SETTINGS_KEY = "owner_activity_digest_settings_v1";
@@ -142,6 +142,45 @@ function madridWeekday(ms) {
   return new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", weekday: "short" }).format(new Date(ms));
 }
 
+/** Minimalist Discord Embed for daily/weekly owner digest (inline-code counters, <= 5 visual lines, zero emojis). */
+export function buildActivityDigestEmbed(activity, { weekly = false, gateway = null, membersJoined = 0, errors = 0, nowMs = Date.now() } = {}) {
+  const a = normalizeActivity(activity, nowMs);
+  const fields = [];
+  const lapEntries = Object.entries(a.laps).filter(([, n]) => Number(n) > 0).sort((x, y) => y[1] - x[1]);
+  const lapTotal = lapEntries.reduce((n, [, v]) => n + Number(v), 0);
+
+  if (lapEntries.length) {
+    const [topKey, topN] = lapEntries[0];
+    const [topTrack, topCar] = String(topKey).split(" / ");
+    fields.push({ name: "Pista", value: String(topTrack || "—").slice(0, 100), inline: true });
+    fields.push({ name: "Coche", value: String(topCar || "—").slice(0, 100), inline: true });
+    fields.push({ name: "Vueltas", value: `\`${lapTotal}\`` + (lapEntries.length > 1 ? ` (top \`${topN}\`)` : ""), inline: true });
+  } else {
+    fields.push({ name: "Vueltas", value: "`0`", inline: true });
+  }
+
+  if (a.pilots.length || membersJoined > 0) {
+    const count = Math.max(a.pilots.length, Number(membersJoined) || 0);
+    const names = a.pilots.slice(0, 3).map((p) => p.displayName).join(", ");
+    fields.push({ name: "Altas", value: `\`${count}\`` + (names ? ` · ${names}` : ""), inline: true });
+  }
+
+  if (a.bop.length || a.builds.length) {
+    const items = [...a.bop.slice(0, 2), ...a.builds.slice(0, 2)].join(" · ");
+    fields.push({ name: "BoP / Builds", value: `\`${a.bop.length + a.builds.length}\` · ${items.slice(0, 90)}`, inline: true });
+  }
+
+  const gwText = gateway ? (gateway.connected ? "`ONLINE`" : "`SLEEP`") : "`STANDBY`";
+  fields.push({ name: "Gateway", value: errors > 0 ? `${gwText} · err \`${errors}\`` : gwText, inline: true });
+
+  return {
+    title: weekly ? "Resumen semanal · Muntru Bot" : "Resumen diario · Muntru Bot",
+    color: errors > 0 ? OWNER_EMBED_WARN : OWNER_EMBED_ACCENT,
+    fields: fields.slice(0, 6),
+    footer: { text: formatOwnerFooterStamp(nowMs) },
+  };
+}
+
 export async function runActivityDigest({
   env = {},
   store,
@@ -186,17 +225,28 @@ export async function runActivityDigest({
   }
 
   const extraLines = [];
+  let membersJoined = 0;
+  let errors = 0;
   if (counters && typeof counters.load === "function") {
     const c = await counters.load();
-    if (c.membersJoined) extraLines.push(pad("Miembros") + "+" + c.membersJoined);
-    if (c.errors) extraLines.push(pad("Errores") + String(c.errors));
+    membersJoined = Number(c.membersJoined || 0);
+    errors = Number(c.errors || 0);
+    if (membersJoined) extraLines.push(pad("Miembros") + "+" + membersJoined);
+    if (errors) extraLines.push(pad("Errores") + String(errors));
   }
   const snap = await snapshots().catch(() => ({}));
   if (snap && snap.gateway) extraLines.push(pad("Gateway") + (snap.gateway.connected ? "conectado" : "desconectado"));
 
   const content = formatActivityDigest(activity, { weekly, extraLines });
+  const embed = buildActivityDigestEmbed(activity, {
+    weekly,
+    gateway: snap && snap.gateway ? snap.gateway : null,
+    membersJoined,
+    errors,
+    nowMs: t,
+  });
   const res = await sendOwnerDmText({
-    api, env, store, content,
+    api, env, store, content, embed,
     kind: weekly ? "digest:weekly" : "digest:daily",
     cooldownMs: 0,
     bypassMute: mode === "manual",
@@ -219,7 +269,7 @@ export async function runActivityDigest({
     });
   }
   log({ msg: "activity_digest_sent", weekly, mode });
-  return { ok: true, action: "sent", content };
+  return { ok: true, action: "sent", content, embed };
 }
 
 export const DIGEST_COMMAND = {
