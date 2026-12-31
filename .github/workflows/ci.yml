@@ -37,6 +37,9 @@ jobs:
       - name: Smoke tests
         run: npm run test:smoke
 
+      - name: Discord invite allowlist
+        run: npm run test:invites
+
       - name: Build site
         run: npm run build
 

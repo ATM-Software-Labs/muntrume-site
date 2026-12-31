@@ -20,33 +20,200 @@ Disallow: /*?xmas=
 Disallow: /*?navidad=
 Disallow: /*?tone=
 
-# Explicit welcome for Brave Search, Bing, DuckDuckGo, Apple & AI crawlers
+# Explicit welcome for Brave Search, Bing, DuckDuckGo, Apple & AI crawlers.
+# Named groups repeat the private-route Disallow list: a matching User-agent
+# block replaces the * rules, so Allow: / alone would reopen /admin and /login.
 User-agent: Bravebot
 Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /email-preferences
+Disallow: /email-preferences/
+Disallow: /login
+Disallow: /login/
+Disallow: /ajustes
+Disallow: /ajustes/
+Disallow: /settings
+Disallow: /settings/
+Disallow: /paddock/sala
+Disallow: /paddock/sala/
+Disallow: /app/vincular
+Disallow: /app/vincular/
+
 User-agent: Bingbot
 Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /email-preferences
+Disallow: /email-preferences/
+Disallow: /login
+Disallow: /login/
+Disallow: /ajustes
+Disallow: /ajustes/
+Disallow: /settings
+Disallow: /settings/
+Disallow: /paddock/sala
+Disallow: /paddock/sala/
+Disallow: /app/vincular
+Disallow: /app/vincular/
+
 User-agent: DuckDuckBot
 Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /login
+Disallow: /login/
+Disallow: /settings
+Disallow: /settings/
+
 User-agent: Applebot
 Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /login
+Disallow: /login/
+Disallow: /settings
+Disallow: /settings/
+
 User-agent: YandexBot
 Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /login
+Disallow: /login/
+Disallow: /settings
+Disallow: /settings/
+
 User-agent: GPTBot
 Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /email-preferences
+Disallow: /email-preferences/
+Disallow: /login
+Disallow: /login/
+Disallow: /ajustes
+Disallow: /ajustes/
+Disallow: /settings
+Disallow: /settings/
+Disallow: /paddock/sala
+Disallow: /paddock/sala/
+Disallow: /app/vincular
+Disallow: /app/vincular/
+
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /email-preferences
+Disallow: /email-preferences/
+Disallow: /login
+Disallow: /login/
+Disallow: /ajustes
+Disallow: /ajustes/
+Disallow: /settings
+Disallow: /settings/
+Disallow: /paddock/sala
+Disallow: /paddock/sala/
+Disallow: /app/vincular
+Disallow: /app/vincular/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /email-preferences
+Disallow: /email-preferences/
+Disallow: /login
+Disallow: /login/
+Disallow: /ajustes
+Disallow: /ajustes/
+Disallow: /settings
+Disallow: /settings/
+Disallow: /paddock/sala
+Disallow: /paddock/sala/
+Disallow: /app/vincular
+Disallow: /app/vincular/
+
 User-agent: ClaudeBot
 Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /email-preferences
+Disallow: /email-preferences/
+Disallow: /login
+Disallow: /login/
+Disallow: /ajustes
+Disallow: /ajustes/
+Disallow: /settings
+Disallow: /settings/
+Disallow: /paddock/sala
+Disallow: /paddock/sala/
+Disallow: /app/vincular
+Disallow: /app/vincular/
+
 User-agent: PerplexityBot
 Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /email-preferences
+Disallow: /email-preferences/
+Disallow: /login
+Disallow: /login/
+Disallow: /ajustes
+Disallow: /ajustes/
+Disallow: /settings
+Disallow: /settings/
+Disallow: /paddock/sala
+Disallow: /paddock/sala/
+Disallow: /app/vincular
+Disallow: /app/vincular/
+
 User-agent: Google-Extended
 Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /email-preferences
+Disallow: /email-preferences/
+Disallow: /login
+Disallow: /login/
+Disallow: /ajustes
+Disallow: /ajustes/
+Disallow: /settings
+Disallow: /settings/
+Disallow: /paddock/sala
+Disallow: /paddock/sala/
+Disallow: /app/vincular
+Disallow: /app/vincular/
+
 User-agent: Applebot-Extended
 Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /email-preferences
+Disallow: /email-preferences/
+Disallow: /login
+Disallow: /login/
+Disallow: /ajustes
+Disallow: /ajustes/
+Disallow: /settings
+Disallow: /settings/
+Disallow: /paddock/sala
+Disallow: /paddock/sala/
+Disallow: /app/vincular
+Disallow: /app/vincular/
+
 User-agent: CCBot
 Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /login
+Disallow: /login/
+Disallow: /settings
+Disallow: /settings/
 
 # LLM Documentation: https://muntru.me/llms.txt
 # Extended LLM Reference: https://muntru.me/llms-full.txt
+# About / FAQ: https://muntru.me/about/
 Sitemap: https://muntru.me/sitemap.xml
 Sitemap: https://muntru.me/sitemap-images.xml

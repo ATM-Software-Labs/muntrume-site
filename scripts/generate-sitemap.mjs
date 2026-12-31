@@ -20,6 +20,9 @@ function getPriorityAndFreq(urlPath) {
   if (p === '/news/' || p === '/noticias/' || p === '/drivers/' || p === '/pilotos/' || p === '/paddock/') {
     return { priority: '0.9', changefreq: 'daily' };
   }
+  if (p === '/about/' || p === '/official/' || p === '/join/' || p === '/contact/') {
+    return { priority: '0.9', changefreq: 'weekly' };
+  }
   if (p.startsWith('/news/') || p.startsWith('/noticias/')) {
     return { priority: '0.8', changefreq: 'weekly' };
   }

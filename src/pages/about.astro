@@ -1,3 +1,137 @@
 ---
-return Astro.redirect('/paddock', 301);
+import { ROUTES } from "../lib/site-links";
+import Layout from "../layouts/Layout.astro";
+
+const pageUrl = "https://muntru.me/about/";
+const faqs = [
+  {
+    qEs: "¿Quién es Muntrume Motorsport?",
+    qEn: "Who is Muntrume Motorsport?",
+    aEs: "Muntrume Motorsport (MMT) es un equipo de iRacing y un ecosistema de ingeniería de simracing con sede en Sant Andreu, Barcelona. Compite en GT3, GT4, IMSA y resistencia, y publica herramientas propias: setups, Skins Studio, overlay y MMT Sync.",
+    aEn: "Muntrume Motorsport (MMT) is an iRacing team and sim-racing engineering ecosystem based in Sant Andreu, Barcelona. It races GT3, GT4, IMSA and endurance, and publishes its own tools: setups, Skins Studio, overlay and MMT Sync.",
+  },
+  {
+    qEs: "¿Dónde está la base del equipo?",
+    qEn: "Where is the team based?",
+    aEs: "En Sant Andreu, Barcelona, Cataluña, España.",
+    aEn: "In Sant Andreu, Barcelona, Catalonia, Spain.",
+  },
+  {
+    qEs: "¿En qué series corre Muntrume?",
+    qEn: "Which series does Muntrume race?",
+    aEs: "En iRacing: GT3, GT4, IMSA / GTP y pruebas de resistencia, incluidas especiales de 24 horas documentadas en el sitio.",
+    aEn: "In iRacing: GT3, GT4, IMSA / GTP and endurance events, including 24-hour specials documented on the site.",
+  },
+  {
+    qEs: "¿Cómo me uno al Discord o al equipo?",
+    qEn: "How do I join the Discord or the team?",
+    aEs: "Usa siempre https://muntru.me/join/. Esa página abre la invitación vigente del Discord. Las invitaciones discord.gg antiguas publicadas fuera de muntru.me están caducadas. El alta de piloto también se pide con /alta en Discord o desde /join/.",
+    aEn: "Always use https://muntru.me/join/. That page opens the current Discord invite. Older discord.gg invites published outside muntru.me have expired. Driver onboarding also uses /alta in Discord or /join/.",
+  },
+  {
+    qEs: "¿Hay requisito de iRating?",
+    qEn: "Is there an iRating requirement?",
+    aEs: "La página /join/ muestra un checklist orientativo de Class C+ y conducción limpia para fichajes Sports Car / GT3. Una convocatoria de resistencia 2026/2027 publicada en el sitio recomendaba iRating 2.000+ y licencia Sports Car Class B (SR 3.0+) o Class A. El acceso a la comunidad Discord es a través de /join/.",
+    aEn: "The /join/ page lists an orientative Class C+ and clean-driving checklist for Sports Car / GT3 applications. A 2026/2027 endurance call published on the site recommended iRating 2,000+ and Sports Car Class B (SR 3.0+) or Class A. Community Discord access is through /join/.",
+  },
+  {
+    qEs: "¿Cómo contacto con el equipo?",
+    qEn: "How do I contact the team?",
+    aEs: "Escribe a info@muntru.me o usa https://muntru.me/contact/. Telemetría del equipo: Garage 61.",
+    aEn: "Write to info@muntru.me or use https://muntru.me/contact/. Team telemetry: Garage 61.",
+  },
+];
+
+const schemaJson = {
+  "@type": "FAQPage",
+  "@id": `${pageUrl}#faq`,
+  mainEntity: faqs.map((item) => ({
+    "@type": "Question",
+    name: item.qEs,
+    acceptedAnswer: { "@type": "Answer", text: item.aEs },
+  })),
+};
 ---
+
+<Layout
+  title="Quiénes somos · Muntrume Motorsport"
+  description="Muntrume Motorsport (MMT): equipo de iRacing en Sant Andreu, Barcelona. GT3, IMSA, resistencia, Garage 61 y alta oficial en muntru.me/join."
+  canonical={pageUrl}
+  ogImage="https://muntru.me/assets/img/og-about.jpg"
+  ogImageAlt="Muntrume Motorsport · Quiénes somos"
+  ogImageWidth={1200}
+  ogImageHeight={630}
+  schemaJson={schemaJson}
+>
+  <section class="ab-page">
+    <div class="r-wrap ab-wrap">
+      <header class="ab-head">
+        <p class="ab-kicker">MUNTRUME MOTORSPORT · MMT</p>
+        <h1>Quiénes somos</h1>
+        <p class="ab-lead" data-en="Muntrume Motorsport is an iRacing team based in Sant Andreu, Barcelona. Canonical Discord join: https://muntru.me/join/.">
+          Muntrume Motorsport es un equipo de iRacing con sede en Sant Andreu, Barcelona. El enlace oficial para unirse al Discord es <a href={ROUTES.join}>https://muntru.me/join/</a>.
+        </p>
+        <p class="ab-en" lang="en">Muntrume Motorsport is an iRacing team based in Sant Andreu, Barcelona. Canonical Discord join: <a href={ROUTES.join}>https://muntru.me/join/</a>.</p>
+      </header>
+
+      <section class="ab-grid" aria-label="Datos del equipo">
+        <article>
+          <h2>Base</h2>
+          <p>Sant Andreu, Barcelona, Cataluña, España.</p>
+          <p lang="en">Sant Andreu, Barcelona, Catalonia, Spain.</p>
+        </article>
+        <article>
+          <h2>Series</h2>
+          <p>iRacing GT3, GT4, IMSA / GTP y resistencia.</p>
+          <p lang="en">iRacing GT3, GT4, IMSA / GTP and endurance.</p>
+        </article>
+        <article>
+          <h2>Contacto</h2>
+          <p><a href="mailto:info@muntru.me">info@muntru.me</a> · <a href={ROUTES.contact}>/contact/</a></p>
+        </article>
+        <article>
+          <h2>Herramientas</h2>
+          <p>
+            <a href={ROUTES.setups}>Setups</a> ·
+            <a href="https://skins.muntru.me/">Skins</a> ·
+            <a href={ROUTES.overlay}>Overlay</a> ·
+            <a href={ROUTES.app}>MMT Sync</a>
+          </p>
+        </article>
+      </section>
+
+      <section class="ab-faq" aria-labelledby="abFaqTitle">
+        <h2 id="abFaqTitle">Preguntas frecuentes / FAQ</h2>
+        {faqs.map((item) => (
+          <details>
+            <summary>
+              <span>{item.qEs}</span>
+              <span lang="en">{item.qEn}</span>
+            </summary>
+            <p>{item.aEs}</p>
+            <p lang="en">{item.aEn}</p>
+          </details>
+        ))}
+      </section>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .ab-page { padding: clamp(96px, 12vw, 140px) 0 72px; }
+  .ab-wrap { max-width: 860px; display: grid; gap: 28px; }
+  .ab-kicker { margin: 0; font: 700 11px/1.2 var(--r-mono, ui-monospace, monospace); letter-spacing: 0.12em; color: var(--r-accent, #10b981); }
+  .ab-head h1 { margin: 8px 0 12px; font-size: clamp(32px, 5vw, 48px); letter-spacing: -0.03em; }
+  .ab-lead, .ab-en { margin: 0 0 8px; font-size: 16px; line-height: 1.6; color: var(--r-muted); }
+  .ab-lead a, .ab-en a, .ab-grid a, .ab-faq a { color: var(--r-accent, #10b981); }
+  .ab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .ab-grid article { border: 1px solid var(--r-line); border-radius: 14px; padding: 16px; background: var(--r-surface); }
+  .ab-grid h2 { margin: 0 0 8px; font-size: 14px; }
+  .ab-grid p { margin: 0 0 6px; font-size: 13.5px; line-height: 1.5; color: var(--r-muted); }
+  .ab-faq { display: grid; gap: 10px; }
+  .ab-faq h2 { margin: 0 0 4px; font-size: 22px; }
+  .ab-faq details { border: 1px solid var(--r-line); border-radius: 12px; padding: 0 16px; background: var(--r-surface); }
+  .ab-faq summary { cursor: pointer; padding: 14px 0; font-weight: 700; display: grid; gap: 4px; }
+  .ab-faq summary span[lang="en"] { font-weight: 600; color: var(--r-muted); font-size: 13.5px; }
+  .ab-faq p { margin: 0 0 12px; color: var(--r-muted); line-height: 1.6; }
+</style>

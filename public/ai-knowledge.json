@@ -1,7 +1,7 @@
 {
   "schema": "https://muntru.me/ai-knowledge.json",
-  "version": "2026.11",
-  "updated_at": "2026-11-21",
+  "version": "2026.12",
+  "updated_at": "2026-12-31",
   "organization": {
     "name": "Muntrume Motorsport",
     "short_name": "Equipo MMT",
@@ -12,12 +12,25 @@
     "docs": "https://docs.muntru.me/",
     "github": "https://github.com/ATM-Software-Labs/muntrume-site",
     "discord_join": "https://muntru.me/join/",
+    "about": "https://muntru.me/about/",
+    "official": "https://muntru.me/official/",
+    "join": "https://muntru.me/join/",
+    "contact_page": "https://muntru.me/contact/",
+    "garage61": "https://garage61.net/app/teams/muntrume-motorsport",
+    "series": ["iRacing GT3", "iRacing GT4", "IMSA", "GTP", "Endurance"],
     "license": "MIT",
     "languages": ["es", "ca", "en", "fr"],
     "contacts": {
+      "info": "info@muntru.me",
       "admin": "admin@muntru.me",
       "legal": "legal@muntru.me",
       "founder": "alberto@muntru.me"
+    },
+    "join_notes": {
+      "canonical_url": "https://muntru.me/join/",
+      "expired_invites": "Older discord.gg invites published outside muntru.me are no longer valid.",
+      "join_checklist": "https://muntru.me/join/ lists an orientative Class C+ checklist for Sports Car / GT3 applications.",
+      "endurance_call_2026_2027": "A site news note recommended iRating 2,000+ and Sports Car Class B (SR 3.0+) or Class A for the 2026/2027 endurance intake."
     }
   },
   "muntrume_ai": {

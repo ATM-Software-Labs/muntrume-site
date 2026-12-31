@@ -19,8 +19,8 @@ const canonical = "https://muntru.me/discord/";
           <p class="dc-sub">Consulta cada categoría y canal del servidor o genera tu comando <code>/alta</code> para incorporarte al equipo.</p>
         </div>
         <div class="dc-head-actions">
-          <a data-i18n="p.1pyfwqt" href={discordData.inviteUrl} target="_blank" rel="noopener noreferrer" class="r-btn r-btn--primary">Entrar al Discord ↗</a>
-          <button type="button" id="dcCopyInviteBtn" data-invite-url={discordData.inviteUrl} class="r-btn r-btn--ghost">Copiar invitación</button>
+          <a data-i18n="p.1pyfwqt" href={ROUTES.join} class="r-btn r-btn--primary">Entrar al Discord ↗</a>
+          <button type="button" id="dcCopyInviteBtn" data-invite-url="https://muntru.me/join/" class="r-btn r-btn--ghost">Copiar invitación</button>
           <a data-i18n="p.x3r8tg" href="/api/discord/index.json" target="_blank" rel="noopener noreferrer" class="r-btn r-btn--ghost">Ver JSON API</a>
         </div>
       </header>
@@ -35,7 +35,7 @@ const canonical = "https://muntru.me/discord/";
           <a href={linkTo.discordChannel("car-setup")} class="underline underline-offset-2">#car-setup</a>
         </div>
         <span id="dcInviteFallback" class="text-[11px] text-[var(--r-muted)]">
-          Invitación directa: <a href={discordData.inviteUrl} target="_blank" rel="noopener noreferrer" class="underline">{discordData.inviteUrl}</a>
+          Invitación oficial: <a href={ROUTES.join} class="underline">https://muntru.me/join/</a>
         </span>
       </div>
 
