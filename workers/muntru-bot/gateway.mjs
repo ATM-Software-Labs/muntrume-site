@@ -941,6 +941,7 @@ export class GatewayBot extends DurableObject {
       globalPayload,
       prune,
       request: (method, route, body) => this.api(method, route, body),
+      token: this.env.DISCORD_BOT_TOKEN,
       log: () => {},
     });
     const unauthorized = synced.guild?.status === 401;

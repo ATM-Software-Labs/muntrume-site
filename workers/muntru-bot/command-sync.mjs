@@ -59,10 +59,71 @@ export function commandKey(cmd) {
   return String(cmd?.type || 1) + ":" + String(cmd?.name || "").toLowerCase();
 }
 
+export function retryDelayMs(headers, data) {
+  let seconds = null;
+  if (data && typeof data.retry_after === "number" && Number.isFinite(data.retry_after)) {
+    seconds = data.retry_after;
+  } else if (headers && typeof headers.get === "function") {
+    const header = headers.get("retry-after");
+    if (header !== null && header !== undefined && header !== "") {
+      const parsed = Number(header);
+      if (Number.isFinite(parsed)) seconds = parsed;
+    }
+  }
+  if (seconds === null || seconds < 0) seconds = 1;
+  const ms = Math.ceil(seconds * 1000);
+  if (ms > 60000) return 60000;
+  return ms;
+}
+
+function defaultSleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+export async function discordJson(method, url, body, deps = {}) {
+  const fetchFn = deps.fetchFn || fetch;
+  const sleepFn = deps.sleepFn || defaultSleep;
+  const token = deps.token;
+  const maxRetries = deps.maxRetries === undefined ? 5 : deps.maxRetries;
+  let attempt = 0;
+  while (true) {
+    const res = await fetchFn(url, {
+      method,
+      headers: { Authorization: "Bot " + token, "Content-Type": "application/json" },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+    let data = null;
+    try {
+      data = res.status === 204 ? null : await res.json();
+    } catch {
+      data = null;
+    }
+    if (res.status === 429 && attempt < maxRetries) {
+      const waitMs = retryDelayMs(res.headers, data);
+      await sleepFn(waitMs);
+      attempt += 1;
+      continue;
+    }
+    return { ok: res.ok, status: res.status, data };
+  }
+}
+
+/** Prefer an injected requester (tests, gateway). Otherwise call Discord with deps.token. */
+export function resolveCommandRequest(deps = {}) {
+  if (typeof deps.discordJson === "function") return deps.discordJson;
+  if (typeof deps.request === "function") return deps.request;
+  if (deps.token) return (method, url, body) => discordJson(method, url, body, deps);
+  return null;
+}
+
 export async function upsertCommands(label, url, payload, deps = {}) {
-  const request = deps.discordJson || deps.request;
+  const request = resolveCommandRequest(deps);
   const log = deps.log || (() => {});
   const prune = deps.prune === true;
+  if (typeof request !== "function") {
+    log("[register] " + label + " skipped: missing Discord requester");
+    return { ok: false, created: 0, updated: 0, skipped: 0, deleted: 0 };
+  }
   const listed = await request("GET", url);
   if (!listed.ok) {
     if (listed.status === 401) {
@@ -119,8 +180,9 @@ export async function upsertCommands(label, url, payload, deps = {}) {
 }
 
 /** Sync guild commands and, only when the global payload is non-empty, global commands. Never bulk-PUT. */
-export async function syncRegisteredCommands({ guildUrl, globalUrl, guildPayload, globalPayload, prune = false, request, log }) {
-  const guild = await upsertCommands("guild", guildUrl, guildPayload || [], { request, log, prune });
+export async function syncRegisteredCommands({ guildUrl, globalUrl, guildPayload, globalPayload, prune = false, request, token, fetchFn, log }) {
+  const deps = { request, token, fetchFn, log, prune };
+  const guild = await upsertCommands("guild", guildUrl, guildPayload || [], deps);
   if (!guild.ok) {
     return { ok: false, guild, global: { ok: true, skippedScope: true, created: 0, updated: 0, skipped: 0, deleted: 0 } };
   }
@@ -131,6 +193,6 @@ export async function syncRegisteredCommands({ guildUrl, globalUrl, guildPayload
       global: { ok: true, skippedScope: true, created: 0, updated: 0, skipped: 0, deleted: 0 },
     };
   }
-  const global = await upsertCommands("global", globalUrl, globalPayload, { request, log, prune });
+  const global = await upsertCommands("global", globalUrl, globalPayload, deps);
   return { ok: Boolean(guild.ok && global.ok), guild, global };
 }
