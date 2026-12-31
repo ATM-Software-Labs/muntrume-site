@@ -1,20 +1,23 @@
 /**
  * MMT Sync — Community i18n & Translation Manager (Bloque 18)
- * Flat JSON localization for ES, EN, PT, DE, FR, IT and custom_lang.json testing.
+ * Flat JSON localization for ES, CA, EN, PT, DE, FR, IT and custom_lang.json testing.
  * Updates interface and spotter strings in real-time without app restart.
  */
 
 import esDict from "../../locales/es.json";
+import caDict from "../../locales/ca.json";
 import enDict from "../../locales/en.json";
 import ptDict from "../../locales/pt.json";
 import deDict from "../../locales/de.json";
 import frDict from "../../locales/fr.json";
 import itDict from "../../locales/it.json";
+import spanishSource from "../../locales/spanish-source.json";
 
-export type SupportedLocale = "es" | "en" | "pt" | "de" | "fr" | "it" | "custom";
+export type SupportedLocale = "es" | "ca" | "en" | "pt" | "de" | "fr" | "it" | "custom";
 
 export const BUILTIN_LOCALES: Record<Exclude<SupportedLocale, "custom">, { name: string; dict: Record<string, string> }> = {
   es: { name: "Español", dict: esDict },
+  ca: { name: "Català", dict: caDict },
   en: { name: "English", dict: enDict },
   pt: { name: "Português", dict: ptDict },
   de: { name: "Deutsch", dict: deDict },
@@ -22,8 +25,11 @@ export const BUILTIN_LOCALES: Record<Exclude<SupportedLocale, "custom">, { name:
   it: { name: "Italiano", dict: itDict },
 };
 
+export const REQUIRED_LOCALES: Array<Exclude<SupportedLocale, "custom">> = ["es", "ca", "en", "fr", "pt", "it", "de"];
+
 const LOCALE_STORAGE_KEY = "mmt_locale_v1";
 const CUSTOM_LANG_KEY = "mmt_custom_lang_v1";
+const SPANISH_SOURCE = spanishSource as Record<string, string>;
 
 export class I18nManager {
   private static instance: I18nManager;
@@ -101,7 +107,6 @@ export class I18nManager {
     if (builtin && builtin.dict[key]) {
       return builtin.dict[key];
     }
-    // Fallback to Spanish or English
     if (esDict[key as keyof typeof esDict]) {
       return esDict[key as keyof typeof esDict];
     }
@@ -118,6 +123,39 @@ export class I18nManager {
         el.textContent = this.t(key, el.textContent || "");
       }
     });
+    target.querySelectorAll<HTMLElement>("[data-i18n-title]").forEach((el) => {
+      const key = el.getAttribute("data-i18n-title");
+      if (key) el.setAttribute("title", this.t(key, el.getAttribute("title") || ""));
+    });
+    target.querySelectorAll<HTMLElement>("[data-i18n-aria]").forEach((el) => {
+      const key = el.getAttribute("data-i18n-aria");
+      if (key) el.setAttribute("aria-label", this.t(key, el.getAttribute("aria-label") || ""));
+    });
+    this.translateKnownSpanish(target);
+    if (typeof document !== "undefined") {
+      document.documentElement.lang = this.currentLocale === "custom" ? "es" : this.currentLocale;
+    }
+  }
+
+  private translateKnownSpanish(root: ParentNode): void {
+    if (typeof document === "undefined") return;
+    const walker = document.createTreeWalker(root as Node, NodeFilter.SHOW_TEXT);
+    const nodes: Text[] = [];
+    let current = walker.nextNode();
+    while (current) {
+      nodes.push(current as Text);
+      current = walker.nextNode();
+    }
+    for (const node of nodes) {
+      const raw = (node.textContent || "").trim();
+      if (!raw) continue;
+      const key = SPANISH_SOURCE[raw];
+      if (!key) continue;
+      const next = this.t(key, raw);
+      if (node.textContent && node.textContent.trim() === raw) {
+        node.textContent = node.textContent.replace(raw, next);
+      }
+    }
   }
 
   public subscribe(fn: () => void): () => void {

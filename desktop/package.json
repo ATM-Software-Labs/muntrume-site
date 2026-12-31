@@ -8,7 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1 --port 1420",
     "check": "tsc --noEmit",
-    "test": "npx tsx tests/test-bloque1.ts",
+    "test": "npx tsx tests/test-bloque1.ts && npx tsx tests/test-bloque16-20.ts && npx tsx tests/test-qualify-positions.ts && npx tsx tests/test-spectator-irating.ts && npx tsx tests/test-telemetry-guards.ts && npx tsx tests/test-i18n-keys.ts",
     "tauri": "tauri"
   },
   "dependencies": {
