@@ -57,6 +57,7 @@ import { renderPitStrategyWidget } from "./irsdk/pit-exit-predictor";
 import { renderHelicorsaRadar } from "./irsdk/radar-360";
 import { observeTrackAutoMap } from "./irsdk/track-paths";
 import { computeClassSof, estimateLiveIRating, formatIRatingDelta, formatSofShort } from "./irsdk/irating-calc";
+import { buildSpectatorOverlayModel, renderSpectatorBannerHtml } from "./irsdk/spectator-overlay";
 import { sharedLapHistoryTracker } from "./irsdk/weather-laps-widget";
 import { AeroSuspensionAnalyzer, renderAeroAnalysisPanel } from "./telemetry/aero-analyzer";
 import { LocalTelemetryBus } from "./plugins/telemetry-bus";
@@ -2011,8 +2012,37 @@ function hudMockAllowed(): boolean {
   return previewDemoActive || forcedDevHudMock() || isLinuxDesktop();
 }
 
+function applyDemoSpectator(state: ReturnType<IrsdkClient["getLatestState"]>): ReturnType<IrsdkClient["getLatestState"]> {
+  if (!state) return state;
+  try {
+    if (new URLSearchParams(location.search).get("spectate") !== "1") return state;
+  } catch {
+    return state;
+  }
+  return { ...state, camCarIdx: 29, playerCarIdx: 3 };
+}
+
+function paintSpectatorBanner(state: ReturnType<IrsdkClient["getLatestState"]>): void {
+  const host = document.getElementById("floatSpectatorBanner");
+  if (!host) return;
+  const model = buildSpectatorOverlayModel(state, I18nManager.getInstance().t("overlay.grid", "Grid"));
+  if (!model) {
+    host.hidden = true;
+    host.innerHTML = "";
+    return;
+  }
+  host.hidden = false;
+  host.innerHTML = renderSpectatorBannerHtml(model, {
+    spectating: I18nManager.getInstance().t("overlay.spectating", "Espectador"),
+    iRating: I18nManager.getInstance().t("overlay.irating_delta", "Delta iRating"),
+    gained: I18nManager.getInstance().t("overlay.pos_gained", "Posiciones ganadas"),
+    grid: I18nManager.getInstance().t("overlay.grid", "Grid"),
+  });
+}
+
 function renderStandbyWidgets(): void {
-  const irsdkState = IrsdkClient.getInstance().getLatestState();
+  const irsdkState = applyDemoSpectator(IrsdkClient.getInstance().getLatestState());
+  paintSpectatorBanner(irsdkState);
   document.querySelectorAll<HTMLElement>("#ovRelative, #ovRelativeFloat").forEach((rel) => {
     renderRelativeWidget(rel, irsdkState);
   });
@@ -3944,6 +3974,15 @@ async function readOverlayWorkRect(): Promise<OverlayWorkRect> {
     h: Math.max(240, window.innerHeight - 16),
   });
   try {
+    try {
+      const { invoke } = await import("@tauri-apps/api/core");
+      const iracing = await invoke<{ x: number; y: number; width: number; height: number }>("get_iracing_monitor_frame");
+      if (iracing && iracing.width >= 320 && iracing.height >= 240) {
+        return { x: 8, y: 8, w: Math.max(320, iracing.width - 16), h: Math.max(240, iracing.height - 16) };
+      }
+    } catch {
+      // Sin comando Tauri (vista web): seguir con enumeración de monitores.
+    }
     const { availableMonitors, currentMonitor, primaryMonitor } = await import("@tauri-apps/api/window");
     const monitors = await availableMonitors();
     if (!monitors.length) return fallback();
@@ -4950,7 +4989,7 @@ if (typeof document !== "undefined") {
 }
 
 function startDemoOverlayLoop(): void {
-  if (isHudOverlayWindow() && !forcedDevHudMock()) {
+  if (isHudOverlayWindow() && !forcedDevHudMock() && !isLinuxDesktop()) {
     stopOverlayDemoLoop();
     setHudMode("closed");
     return;
@@ -5076,7 +5115,8 @@ const studioLapHistory: LapHistoryEntry[] = [];
 
 function updateHUDDisplay(sample: LiveSample): void {
   if (typeof document !== "undefined" && document.hidden) return;
-  const irsdkState = IrsdkClient.getInstance().getLatestState();
+  const irsdkState = applyDemoSpectator(IrsdkClient.getInstance().getLatestState());
+  paintSpectatorBanner(irsdkState);
   const kmh = Math.round(sample.speed * 3.6);
   const gearStr = sample.gear === -1 ? "R" : sample.gear === 0 ? "N" : String(sample.gear);
   const mock = hudMockAllowed();
