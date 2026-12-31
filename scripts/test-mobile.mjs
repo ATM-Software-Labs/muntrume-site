@@ -197,6 +197,10 @@ try {
   await checkPage('/paddock');
   await checkPage('/garage');
   await checkPage('/news');
+  await checkPage('/calendar');
+  await checkPage('/join');
+  await checkPage('/setups');
+  await checkPage('/series');
 } catch (e) {
   console.error('Test execution error:', e);
 } finally {

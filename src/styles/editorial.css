@@ -406,7 +406,6 @@ section.rounded-2xl {
 }
 .cal .r-h1 { font-size: clamp(32px, 8vw, 56px); }
 @media (max-width: 720px) {
-  .cal-head-meta { display: grid; gap: 8px; }
-  .cal-head-meta .r-link { min-height: 40px; display: inline-flex; align-items: center; }
+  .cal-head-meta { width: 100%; min-width: 0; }
 }
 .contact-page, .lg { padding-top: clamp(28px, 5vw, 48px) !important; }
