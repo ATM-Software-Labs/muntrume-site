@@ -272,12 +272,15 @@ test("gateway hooks the audio module and wrangler stays within 64 bindings", () 
   assert.doesNotMatch(gw, /No puedo transcribir audio todavía/);
   const wrangler = readFileSync(join(workerDir, "muntru-bot.wrangler.jsonc"), "utf8");
   assert.doesNotMatch(wrangler, /"AUDIO_ENABLED"/);
-  assert.doesNotMatch(wrangler, /"ai": \{ "binding": "AI" \}/);
+  assert.match(wrangler, /"ai": \{ "binding": "AI" \}/);
+  assert.match(wrangler, /"send_email": \[\{ "name": "SEND_EMAIL" \}\]/);
   const varsMatch = wrangler.match(/"vars"\s*:\s*\{([\s\S]*?)\n\s*\}/);
   const doMatch = wrangler.match(/"bindings"\s*:\s*\[([^\]]*)\]/);
   const doCount = doMatch ? (doMatch[1].match(/"name"\s*:/g) || []).length : 0;
   const varCount = varsMatch ? (varsMatch[1].match(/^\s{4}"[A-Z0-9_]+"\s*:/gm) || []).length : 0;
   const aiCount = /"ai"\s*:\s*\{/.test(wrangler) ? 1 : 0;
-  assert.equal(doCount + varCount + aiCount, 59);
-  assert.ok(doCount + varCount + aiCount <= 64);
+  const sendEmailMatch = wrangler.match(/"send_email"\s*:\s*\[([\s\S]*?)\]/);
+  const sendEmailCount = sendEmailMatch ? (sendEmailMatch[1].match(/"name"\s*:/g) || []).length : 0;
+  assert.equal(doCount + varCount + aiCount + sendEmailCount, 61);
+  assert.ok(doCount + varCount + aiCount + sendEmailCount <= 64);
 });
