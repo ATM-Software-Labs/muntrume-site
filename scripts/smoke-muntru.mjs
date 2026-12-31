@@ -59,11 +59,14 @@ try {
   const doMatch = raw.match(/"bindings"\s*:\s*\[([^\]]*)\]/);
   const doCount = doMatch ? (doMatch[1].match(/"name"\s*:/g) || []).length : 0;
   const varCount = varsMatch ? (varsMatch[1].match(/^\s{4}"[A-Z0-9_]+"\s*:/gm) || []).length : 0;
-  const total = doCount + varCount;
+  const aiCount = /"ai"\s*:\s*\{/.test(raw) ? 1 : 0;
+  const sendEmailMatch = raw.match(/"send_email"\s*:\s*\[([\s\S]*?)\]/);
+  const sendEmailCount = sendEmailMatch ? (sendEmailMatch[1].match(/"name"\s*:/g) || []).length : 0;
+  const total = doCount + varCount + aiCount + sendEmailCount;
   if (total > 64) {
     fail(`muntru-bot declared bindings (${total}) exceed 64 limit`);
   } else {
-    ok(`muntru-bot declared bindings: ${total}/64 (DO=${doCount}, vars=${varCount})`);
+    ok(`muntru-bot declared bindings: ${total}/64 (DO=${doCount}, vars=${varCount}, AI=${aiCount}, send_email=${sendEmailCount})`);
   }
 } catch (err) {
   fail(`Failed to check muntru-bot.wrangler.jsonc: ${err?.message || err}`);

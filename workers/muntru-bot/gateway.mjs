@@ -89,7 +89,7 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "72";
+export const CODE_REV = "73";
 const DISCORD_API_TIMEOUT_MS = 8000;
 import { runChannelAutomation, channelRecentlyPosted, AUTOMATION_SLOTS, weekKey as automationWeekKey } from "./channel-automations.mjs";
 import { runAppUpdates } from "./app-updates.mjs";
@@ -100,6 +100,7 @@ import { createRaceDedupe, createMemberResolver } from "./races-feed.mjs";
 import { isGarage61Request, buildGarage61Reply } from "./garage61.mjs";
 import { detectChatLang } from "./teammate.mjs";
 import { mentionFallbackReply, withReplyTimeout } from "./lang.mjs";
+import { messageHasAudio, shouldHandleAudioMessage, handleInboundAudio } from "./audio.mjs";
 
 export class GatewayBot extends DurableObject {
   constructor(ctx, env) {
@@ -417,6 +418,34 @@ export class GatewayBot extends DurableObject {
       env: effEnv,
       api: (m, r, b) => this.api(m, r, b),
     });
+  }
+  /** Multipart Discord upload for a short TTS clip. Audio bytes stay in memory and are not stored. */
+  async postChannelAudio(channelId, payload, audio, env = null) {
+    const eventId = payload && payload.message_reference && payload.message_reference.message_id ? String(payload.message_reference.message_id) : null;
+    const who = eventId && this.inboundAuthors ? this.inboundAuthors.get(eventId) : null;
+    const gateBlock = this.getReplyGate().allow({ channelId, eventId, userId: who ? who.userId : null, isDm: Boolean((who && who.isDm) || this.getDmBreaker().isDmChannel(channelId)), content: payload && payload.content });
+    if (gateBlock) { log({ msg: "reply_gate_blocked", reason: gateBlock, channel: String(channelId).slice(0, 24) }); return { ok: false, status: 429, data: { blocked: gateBlock } }; }
+    const effEnv = env || ((this.conf && this.conf.vars) ? { ...this.env, ...this.conf.vars } : this.env);
+    const blocked = guardDiscordWrite("POST", "/channels/" + channelId + "/messages", payload, { env: effEnv, meta: this.channelMeta });
+    if (blocked) { log({ msg: "discord_write_blocked", reason: blocked, method: "POST", route: "/channels/" + String(channelId).slice(0, 24) + "/messages" }); return { ok: false, status: 403, data: { blocked } }; }
+    const form = new FormData();
+    form.append("payload_json", JSON.stringify(payload || {}));
+    const filename = String(audio && audio.filename || "muntru-reply.mp3");
+    const type = String(audio && audio.contentType || "audio/mpeg");
+    form.append("files[0]", new Blob([audio.bytes], { type }), filename);
+    try {
+      const res = await fetch("https://discord.com/api/v10/channels/" + channelId + "/messages", {
+        method: "POST",
+        headers: { Authorization: "Bot " + this.env.DISCORD_BOT_TOKEN },
+        body: form,
+        signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(DISCORD_API_TIMEOUT_MS) : undefined,
+      });
+      let data = null; try { data = res.status === 204 ? null : await res.json(); } catch {}
+      return { ok: res.ok, status: res.status, data };
+    } catch (e) {
+      log({ msg: "discord_api_error", route: "/channels/messages", error: String(e && e.name || e).slice(0, 40) });
+      return { ok: false, status: 0, data: { error: "network" } };
+    }
   }
   getTeamStore() {
     return this.store;
@@ -1818,6 +1847,38 @@ export class GatewayBot extends DurableObject {
               break;
             }
             if (env.PROMO_ENABLED !== "0" && (await this.maybePromoReply(m.d, { env, isDm, viaMention: true }))) break;
+            // Voice notes / audio attachments: in-memory STT, never persisted. Same DM/mention gate as text.
+            if (messageHasAudio(m.d) && shouldHandleAudioMessage({ isDm, isMention, inGeneral })) {
+              const audioEnv = { ...env, AI: this.env.AI, WHISPER_API_KEY: this.env.WHISPER_API_KEY, WHISPER_API_URL: this.env.WHISPER_API_URL };
+              const cachedLaps = await this.getBopLapsCache({ refreshIfStale: false }).catch(() => null);
+              const botPersonaAudio = await this.getBotPersona();
+              const audioOut = await handleInboundAudio({
+                message: m.d,
+                env: audioEnv,
+                isDm,
+                isOwner: String(m.d.author?.id || "") === String(env.OWNER_USER_ID || ""),
+                conversation: this.conversation,
+                persona: botPersonaAudio,
+                weeklyData: weeklyBriefingData,
+                cachedLaps,
+                log,
+              });
+              if (audioOut && audioOut.handled) {
+                const audioPayload = {
+                  ...(audioOut.payload || {}),
+                  flags: 4,
+                  message_reference: m.d.id ? { message_id: m.d.id } : undefined,
+                  allowed_mentions: { parse: [] },
+                };
+                if (audioOut.tts && audioOut.tts.bytes) {
+                  await this.postChannelAudio(m.d.channel_id, audioPayload, audioOut.tts, env);
+                  audioOut.tts.bytes = null;
+                } else {
+                  await this.replyWithTyping(m.d.channel_id, audioPayload, env);
+                }
+                break;
+              }
+            }
             if (looksLikeHelpQuestion(m.d.content)) {
               const help = buildHelpReply({ text: m.d.content, locale: m.d.author?.locale, messageId: m.d.id, weeklyData: weeklyBriefingData, member: m.d.member })
                 || unresolvedHelpReply({ text: m.d.content, locale: m.d.author?.locale, messageId: m.d.id });
@@ -1833,23 +1894,6 @@ export class GatewayBot extends DurableObject {
                   member: m.d.member, text: m.d.content,
                 }).catch(() => {});
               }
-              break;
-            }
-            // Audio adjunto sin STT en el Worker: aviso explícito, nunca silencio ni fallback genérico.
-            const hasAudio = Array.isArray(m.d.attachments) && m.d.attachments.some((a) => /\.(mp3|wav|ogg|m4a)$/i.test(String(a?.filename || a?.name || "")));
-            if (hasAudio) {
-              const aLang = detectChatLang(m.d.content, "es");
-              const audioNotice = aLang === "en"
-                ? "I can't transcribe audio yet: voice messages (.mp3) are not converted to text in this Worker. Write me in text and I'll reply right away."
-                : aLang === "ca"
-                  ? "No em puc transcriure àudio encara: els missatges de veu (.mp3) no es converten a text en aquest Worker. Escriviu-me en text i us respon al moment."
-                  : "No puedo transcribir audio todavía: los mensajes de voz (.mp3) no se convierten a texto en este Worker. Escríbeme en texto y te respondo al momento.";
-              await this.replyWithTyping(m.d.channel_id, {
-                content: audioNotice,
-                flags: 4,
-                message_reference: m.d.id ? { message_id: m.d.id } : undefined,
-                allowed_mentions: { parse: [] },
-              }, env);
               break;
             }
             const botPersona = await this.getBotPersona();
