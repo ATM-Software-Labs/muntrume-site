@@ -4420,23 +4420,40 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
     }
   };
 
+  const visibleOverlayBoxes = (): OverlayBox[] => {
+    if (!floatHost) return [];
+    return overlayCards(floatHost)
+      .filter((el) => !el.hidden && el.getBoundingClientRect().width > 0)
+      .map((el) => cardBox(el));
+  };
+
+  const overlayHasOverlap = (): boolean => {
+    const boxes = visibleOverlayBoxes();
+    for (let i = 0; i < boxes.length; i += 1) {
+      for (let j = i + 1; j < boxes.length; j += 1) {
+        if (boxesOverlap(boxes[i], boxes[j])) return true;
+      }
+    }
+    return false;
+  };
+
   const validateFloatPositions = async () => {
     if (!floatHost) return;
     const area = await readOverlayWorkRect();
     const taken: OverlayBox[] = [];
-    overlayCards(floatHost).forEach((el, index) => {
+    let needsSmart = false;
+    overlayCards(floatHost).forEach((el) => {
       const box = cardBox(el);
-      const counts = !el.hidden;
-      const off = !visibleInWork(box, area);
+      const counts = !el.hidden && box.w > 0;
+      const off = counts && !visibleInWork(box, area);
       const overlap = counts && taken.some((other) => boxesOverlap(box, other));
-      if (off || overlap) {
-        const point = freeOverlayPoint(el.dataset.widget || "", area, index, box, taken);
-        placeOverlayCard(el, point.x, point.y);
-        if (counts) taken.push({ ...point, w: box.w, h: box.h });
-      } else if (counts) {
-        taken.push(box);
-      }
+      if (off || overlap) needsSmart = true;
+      else if (counts) taken.push(box);
     });
+    if (needsSmart || overlayHasOverlap()) {
+      await autoPlaceVisible();
+      return;
+    }
     saveFloatPositions();
   };
 
@@ -4954,10 +4971,16 @@ export function initFloatingOverlayControls(onClose?: () => void): void {
     if (isHudOverlayWindow() && localStorage.getItem("mmt_auto_place_pending") === "1") {
       await autoPlaceVisible();
     }
+    // Tras el primer pintado los standings multiclass crecen: recolocar si el mapa u otro widget queda debajo.
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    if (overlayHasOverlap()) await autoPlaceVisible();
     nudgeOverlayRepaint();
     refreshFinePanel();
   })();
   (window as Window & { __MMT_OVERLAY_LAYOUT__?: Promise<void> }).__MMT_OVERLAY_LAYOUT__ = layoutReady;
+  (window as Window & { __mmtResolveOverlayCollisions?: () => Promise<void> }).__mmtResolveOverlayCollisions = async () => {
+    if (overlayHasOverlap()) await autoPlaceVisible();
+  };
 }
 
 export function stopOverlayDemoLoop(): void {
@@ -5258,6 +5281,8 @@ function safeRenderWidget(el: HTMLElement | null, fn: () => void): void {
     document.querySelectorAll<HTMLElement>("#ovStandings, #ovStandingsFloat").forEach((standings) => {
       if (standings.offsetParent !== null) safeRenderWidget(standings, () => renderStandingsWidget(standings, irsdkState));
     });
+    const resolveCollisions = (window as Window & { __mmtResolveOverlayCollisions?: () => Promise<void> }).__mmtResolveOverlayCollisions;
+    if (resolveCollisions) void resolveCollisions();
     const raceDeltasEl = document.getElementById("ovRaceDeltasFloat");
     if (raceDeltasEl && raceDeltasEl.offsetParent !== null) {
       safeRenderWidget(raceDeltasEl, () => renderRaceDualDeltaWidget(raceDeltasEl, irsdkState));
