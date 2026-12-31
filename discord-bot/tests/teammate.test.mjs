@@ -305,7 +305,12 @@ test("commands: buildDeduplicatedCommandSets removes duplicates, keeps essential
   assert.ok(names.includes("niveles"));
   assert.ok(names.includes("pista"));
   assert.ok(names.includes("recordatorio"));
-  assert.ok(!names.includes("comando-obsoleto-extra"));
+  assert.ok(names.includes("laps"));
+  assert.ok(names.includes("tracks"));
+  assert.ok(names.includes("cars"));
+  assert.ok(names.includes("guia"));
+  assert.ok(names.includes("onboarding"));
+  assert.equal(names.filter((n) => n === "roles").length, 1);
   assert.deepEqual(globalPayload, [], "global payload stays empty to prevent 2x guild/global duplicates");
 });
 

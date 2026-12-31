@@ -415,7 +415,7 @@ export default {
       if (url.pathname === "/api/panel/channels-repair") return json(await stub.applyProgressiveAccess({ dryRun: Boolean(opts.dryRun), guildId }));
       if (url.pathname === "/api/panel/roles-colors") return json(await stub.syncRoleColors({ dryRun: Boolean(opts.dryRun), guildId }));
       if (url.pathname === "/api/panel/wake") return json(await stub.wake());
-      if (url.pathname === "/api/panel/register-commands") return json(await stub.registerSlashCommands({ guildId }));
+      if (url.pathname === "/api/panel/register-commands") return json(await stub.registerSlashCommands({ guildId, prune: opts.prune === true }));
       return json({ ok: false, error: "not_found" }, 404);
     }
     if (url.pathname === "/panel" || url.pathname === "/panel/") {

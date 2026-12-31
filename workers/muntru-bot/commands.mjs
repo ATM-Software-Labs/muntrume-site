@@ -213,56 +213,28 @@ AUTOSORT_COMMANDS.push(buildRolesCommand());
 for (const cmd of TEAM_COMMANDS) AUTOSORT_COMMANDS.push(cmd);
 for (const cmd of OWNER_OPS_COMMANDS) AUTOSORT_COMMANDS.push(cmd);
 
-/**
- * Essential slash commands allowed in guild registration: removes duplicates/redundant aliases
- * and prevents registering the same command in both guild + global scopes (which causes 2x duplicates in Discord).
- */
-export const ESSENTIAL_COMMAND_NAMES = new Set([
-  "roles",
-  "invitar",
-  "niveles",
-  "autosort",
-  "anunciar",
-  "organizar",
-  "colores-roles",
-  "bop",
-  "bop-laps",
-  "combustible",
-  "estado-bot",
-  "pack-promo",
-  "opina",
-  "alta",
-  "semana",
-  "condiciones",
-  "novedades-setups",
-  "radar",
-  "setup",
-  "calendario",
-  "proxima-carrera",
-  "preguntar",
-  "ayuda",
-  "canales",
-  "perfil",
-  "pista",
-  "recordatorio",
-  "alerts",
-  "digest",
-  MENU_FORWARD_NAME.toLowerCase(),
-]);
+export function commandNameKey(cmd) {
+  return String(cmd?.name || "").trim().toLowerCase();
+}
 
+/** Live guild commands: every unique definition passed in. No hardcoded allowlist. */
 export function buildDeduplicatedCommandSets(onboardingCommands = [], autosortCommands = []) {
   const seen = new Set();
   const guildPayload = [];
   for (const cmd of [...autosortCommands, ...onboardingCommands]) {
-    if (!cmd || !cmd.name) continue;
-    const key = String(cmd.name).trim().toLowerCase();
-    if (!ESSENTIAL_COMMAND_NAMES.has(key) || seen.has(key)) continue;
+    const key = commandNameKey(cmd);
+    if (!key || seen.has(key)) continue;
     seen.add(key);
     guildPayload.push(cmd);
   }
   // Keep global list empty when syncing guild-scoped commands so Discord never shows duplicate commands.
   return { guildPayload, globalPayload: [] };
 }
+
+/** Derived from the staff/team command definitions. Assistant commands are added by buildDeduplicatedCommandSets. */
+export const ESSENTIAL_COMMAND_NAMES = new Set(
+  AUTOSORT_COMMANDS.map((cmd) => commandNameKey(cmd)).filter(Boolean),
+);
 const PERM_ADMIN = 1n << 3n, PERM_MANAGE_GUILD = 1n << 5n, PERM_MANAGE_MESSAGES = 1n << 13n;
 export function isStaffMember(member) {
   try { const p = BigInt(member?.permissions || "0"); return (p & (PERM_ADMIN | PERM_MANAGE_GUILD | PERM_MANAGE_MESSAGES)) !== 0n; } catch { return false; }
