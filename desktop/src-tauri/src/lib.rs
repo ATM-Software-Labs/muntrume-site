@@ -1,6 +1,7 @@
 mod advisor;
 mod api;
 mod credentials;
+mod diagnostics;
 mod folders;
 mod hardware;
 mod history;
@@ -204,6 +205,9 @@ pub fn run() {
             open_overlay_editing,
             sync_overlay_widgets,
             set_light_perf,
+            diagnostics::run_quick_diagnostics,
+            diagnostics::read_sanitized_logs,
+            diagnostics::get_pending_queue_count,
             quit
         ])
         .build(tauri::generate_context!())

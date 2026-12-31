@@ -313,7 +313,20 @@ async fn run(app: &AppHandle) -> Result<SyncReport, String> {
     // Push telemetry, race history, streaks, and setup sync snapshot to D1 Cloud for mobile PWA companion
     auto_discover_cached_sessions();
     let companion_payload = build_companion_payload(Some(&index));
-    let _ = state.api.push_companion(&token, &companion_payload).await;
+    if let Err(err) = state.api.push_companion(&token, &companion_payload).await {
+        let _ = crate::diagnostics::enqueue_pending_op(
+            "companion-sync",
+            "push_companion",
+            companion_payload,
+        );
+        crate::diagnostics::log_event(
+            "warn",
+            "sync",
+            &format!("push_companion encolado localmente por error transitorio: {}", explain(err)),
+        );
+    } else {
+        crate::diagnostics::remove_pending_op("companion-sync");
+    }
 
     Ok(report)
 }
@@ -365,7 +378,10 @@ fn write_with_backup(root: &Path, dest: &Path, bytes: &[u8]) -> Result<(), Strin
         }
         backup_sto(root, dest)?;
     }
-    mmt_sync_core::atomic_write(dest, bytes).map_err(|err| err.to_string())
+    match mmt_sync_core::atomic_write(dest, bytes) {
+        Ok(()) => Ok(()),
+        Err(_) => crate::diagnostics::write_file_resilient(dest, bytes),
+    }
 }
 
 fn mirror_to_garage61(root: &Path, relative: &str, bytes: &[u8]) {

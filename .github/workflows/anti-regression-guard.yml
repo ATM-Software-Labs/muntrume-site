@@ -1,0 +1,92 @@
+name: Anti-Regression Guard
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository with history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Enforce protected files lock (studio-app.ts, live.rs, mmt-redesign.ts)
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE_SHA="${{ github.event.pull_request.base.sha }}"
+          else
+            BASE_SHA="${{ github.event.before }}"
+          fi
+          if [ -z "$BASE_SHA" ] || [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ]; then
+            BASE_SHA="HEAD~1"
+          fi
+          CHANGED=$(git diff --name-only "$BASE_SHA" HEAD || true)
+          if echo "$CHANGED" | grep -E '(^|/)(studio-app\.ts|live\.rs|mmt-redesign\.ts)$'; then
+            echo "ERROR: Protected file modified (studio-app.ts, live.rs, or mmt-redesign.ts)."
+            exit 1
+          fi
+          echo "Protected files lock passed."
+
+      - name: Block forbidden binary/template extensions (.tga, .psd, .dds, .reg)
+        shell: bash
+        run: |
+          if git ls-files | grep -iE '\.(tga|psd|dds|reg)$'; then
+            echo "ERROR: Forbidden binary/registry extension tracked in repository."
+            exit 1
+          fi
+          echo "Forbidden extension check passed."
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run resilience, contract and bot unit tests
+        run: |
+          node --test workers/muntru-bot/owner-embeds.test.mjs
+          node --test desktop/src/sync-resilience.test.mjs
+          node --test desktop/src/api-contracts.test.mjs
+
+      - name: Validate local App/API/Web contract snapshots
+        run: node scripts/validate-contracts.mjs --skip-live
+
+      - name: Validate 7-language i18n JSON files (es, ca, en, fr, pt, it, de)
+        run: |
+          node -e '
+            const fs = require("fs");
+            for (const lang of ["es", "ca", "en", "fr", "pt", "it", "de"]) {
+              const p = `public/assets/i18n/${lang}.json`;
+              const data = JSON.parse(fs.readFileSync(p, "utf8"));
+              if (!data || typeof data !== "object") throw new Error(`${lang} invalid`);
+            }
+            console.log("7-language i18n JSON integrity passed.");
+          '
+
+      - name: Build site and verify guest-first + artifact hygiene
+        run: |
+          npm run build
+          if grep -Eq 'id="skStudioShell"[^>]*sk-hidden' _site/skins/index.html; then
+            echo "ERROR: #skStudioShell rendered hidden on initial load."
+            exit 1
+          fi
+          if grep -rnE '[A-Za-z]:\\Users\\' _site public/data src 2>/dev/null; then
+            echo "ERROR: Local Windows user path leaked."
+            exit 1
+          fi
+          if grep -rnE '(sk_live_[A-Za-z0-9]{16,}|ghp_[A-Za-z0-9]{20,}|xkeysib-[A-Za-z0-9]{20,}|Bearer [A-Za-z0-9._-]{24,})' _site public/data src 2>/dev/null; then
+            echo "ERROR: Potential live secret leaked."
+            exit 1
+          fi
+          echo "Build, guest-first and hygiene checks passed."

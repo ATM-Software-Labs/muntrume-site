@@ -164,7 +164,7 @@ impl Api {
         if let Some(etag) = etag {
             request = request.header(reqwest::header::IF_NONE_MATCH, etag);
         }
-        let response = request.send().await.map_err(offline)?;
+        let response = self.send_with_retry(request).await?;
         let status = response.status();
         if status.as_u16() == 304 {
             return Ok(ManifestFetch::NotModified);
@@ -210,7 +210,7 @@ impl Api {
             path.push_str(types);
         }
         let url = api_url(&path).map_err(|err| ApiError::Message(err.to_string()))?;
-        let response = self.authed(self.client.get(url), token)?.send().await.map_err(offline)?;
+        let response = self.send_with_retry(self.authed(self.client.get(url), token)?).await?;
         if response.status().is_redirection() {
             return Err(ApiError::Message("Demasiadas redirecciones en el API.".into()));
         }
@@ -237,7 +237,7 @@ impl Api {
             return Ok(DailyQuota { used: 12, limit: 100, remaining: 88, reset_at: String::new() });
         }
         let url = api_url("/api/desktop/quota").map_err(|err| ApiError::Message(err.to_string()))?;
-        let response = self.authed(self.client.get(url), token)?.send().await.map_err(offline)?;
+        let response = self.send_with_retry(self.authed(self.client.get(url), token)?).await?;
         if response.status().as_u16() == 401 {
             return Err(ApiError::Unauthorized);
         }
@@ -334,7 +334,7 @@ impl Api {
 
     async fn get_json<T: for<'de> Deserialize<'de>>(&self, path: &str, token: &str) -> Result<T, ApiError> {
         let url = api_url(path).map_err(|err| ApiError::Message(err.to_string()))?;
-        let response = self.authed(self.client.get(url), token)?.send().await.map_err(offline)?;
+        let response = self.send_with_retry(self.authed(self.client.get(url), token)?).await?;
         if is_html_response(&response) {
             return Err(ApiError::Message("Cloudflare WAF/Under Attack devolvió HTML en lugar de JSON.".into()));
         }
@@ -354,11 +354,55 @@ impl Api {
     }
 
     async fn send(&self, request: reqwest::RequestBuilder) -> Result<reqwest::Response, ApiError> {
-        let response = request.send().await.map_err(offline)?;
-        if response.status().is_redirection() {
-            return Err(ApiError::Message("Demasiadas redirecciones en el API.".into()));
+        self.send_with_retry(request).await
+    }
+
+    /// Reintento acotado con backoff exponencial (400ms, 900ms) solo ante caídas de red, timeouts, 429 o 502/503/504.
+    /// Nunca reintenta 401/403/404 ni cuerpos no clonables.
+    async fn send_with_retry(&self, request: reqwest::RequestBuilder) -> Result<reqwest::Response, ApiError> {
+        let backoff_ms = [400u64, 900u64];
+        let mut current = Some(request);
+        for attempt in 0..=backoff_ms.len() {
+            let req = match current.take() {
+                Some(r) => r,
+                None => return Err(ApiError::Message("No se pudo reintentar la petición.".into())),
+            };
+            let retry_clone = if attempt < backoff_ms.len() { req.try_clone() } else { None };
+            match req.send().await {
+                Ok(response) => {
+                    if response.status().is_redirection() {
+                        return Err(ApiError::Message("Demasiadas redirecciones en el API.".into()));
+                    }
+                    let code = response.status().as_u16();
+                    let transient = matches!(code, 429 | 502 | 503 | 504);
+                    if transient && retry_clone.is_some() && attempt < backoff_ms.len() {
+                        crate::diagnostics::log_event(
+                            "warn",
+                            "api",
+                            &format!("transient HTTP {code}, retrying in {}ms", backoff_ms[attempt]),
+                        );
+                        tokio::time::sleep(Duration::from_millis(backoff_ms[attempt])).await;
+                        current = retry_clone;
+                        continue;
+                    }
+                    return Ok(response);
+                }
+                Err(err) => {
+                    if (err.is_connect() || err.is_timeout()) && retry_clone.is_some() && attempt < backoff_ms.len() {
+                        crate::diagnostics::log_event(
+                            "warn",
+                            "api",
+                            &format!("network/timeout error, retrying in {}ms", backoff_ms[attempt]),
+                        );
+                        tokio::time::sleep(Duration::from_millis(backoff_ms[attempt])).await;
+                        current = retry_clone;
+                        continue;
+                    }
+                    return Err(offline(err));
+                }
+            }
         }
-        Ok(response)
+        Err(ApiError::Message("No hay conexión con muntru.me tras reintentar.".into()))
     }
 }
 
@@ -497,7 +541,15 @@ async fn message_from(status: u16, response: reqwest::Response) -> String {
     if lower.starts_with("<!doctype html") || lower.starts_with("<html") || lower.contains("cf-browser-verification") {
         return "Cloudflare está verificando la conexión (WAF). Reintenta en unos segundos.".into();
     }
-    format!("El API respondió {status}.")
+    match status {
+        401 => "La sesión ha caducado. Vuelve a iniciar sesión.".into(),
+        403 => "Acceso denegado para este recurso.".into(),
+        404 => "Recurso no encontrado en muntru.me.".into(),
+        429 => "Demasiadas peticiones. Espera unos segundos y reintenta.".into(),
+        503 => "Servicio temporalmente limitado (mantenimiento o cuota D1). Reintenta más tarde.".into(),
+        500..=599 => format!("Incidencia temporal en el servidor ({status}). Reintenta en unos minutos."),
+        _ => format!("El API respondió {status}."),
+    }
 }
 
 fn offline(err: reqwest::Error) -> ApiError {
