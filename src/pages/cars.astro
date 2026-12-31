@@ -145,18 +145,14 @@ const pageDescription = `Catálogo de ${roadCars.length} coches de competición 
               alt={car.fullName}
               loading="lazy"
               decoding="async"
-              class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+              class="w-full h-full object-cover object-center"
             />
-            <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">
-              <span class="px-2 py-0.5 rounded bg-black/75 border border-white/15 text-[10px] font-mono font-bold uppercase text-white/95">
-                {car.cls}
-              </span>
-              {car.isFeatured && (
-                <span class="px-2 py-0.5 rounded bg-emerald-500/90 text-[10px] font-mono font-extrabold uppercase text-[#04130d]">
-                  2027 S1 · NEW
-                </span>
-              )}
-            </div>
+          </div>
+          <div class="car-meta-row">
+            <span class="car-chip">{car.cls}</span>
+            <span class="car-chip">2027 S1</span>
+            <span class="car-chip">BoP comunidad</span>
+            <span class="car-chip car-chip--accent">{car.isFeatured ? "Nuevo" : "Catálogo"}</span>
           </div>
 
           <div class="p-4 flex-1 flex flex-col justify-between gap-3">
