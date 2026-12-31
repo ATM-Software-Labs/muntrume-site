@@ -8,7 +8,11 @@ import {
   buildLanguageWelcomeGuide,
   handleLanguageOnboardingInteraction,
   syncWelcomeGuideMessage,
+  hasCompletedOnboarding,
+  enforceOnboardingGate,
+  handleInterestOnboardingInteraction,
 } from "../../workers/muntru-bot/welcome-guide.mjs";
+import { SELF_ROLES, setRoleCache, clearRoleCache } from "../../workers/muntru-bot/self-roles.mjs";
 import { handleSelfRoleInteraction } from "../../workers/muntru-bot/self-roles.mjs";
 
 const G = WELCOME_GUIDE_IDS.guildId;
@@ -45,7 +49,7 @@ function guideText(out) {
 
 test("welcome guide builder is bilingual ES/EN with lang and Partners buttons, no Catalan", () => {
   const { payload } = buildWelcomeGuidePayload();
-  const buttons = payload.components.flatMap((row) => row.components);
+  const buttons = payload.components[0].components;
   assert.deepEqual(buttons.map((b) => b.custom_id), ["lang:es", "lang:en", "selfrole:partners"]);
   assert.equal(buttons[0].label, "Español");
   assert.equal(buttons[0].emoji?.name, "🇪🇸");
@@ -53,6 +57,11 @@ test("welcome guide builder is bilingual ES/EN with lang and Partners buttons, n
   assert.equal(buttons[1].emoji?.name, "🇬🇧");
   assert.equal(buttons[2].label, "Partners");
   assert.equal(buttons[2].emoji?.name, "🤝");
+  const select = payload.components[1].components[0];
+  assert.equal(select.custom_id, "onboard:interests");
+  assert.deepEqual(select.options.map((o) => o.label), ["iRacing", "Endurance", "Ingenieria", "Partners", "Fans"]);
+  assert.match(payload.embeds[0].description, /Antes de escribir en general/);
+  assert.match(payload.embeds[0].description, /Before writing in general/);
   assert.equal(LANGUAGE_ROLES.es.id, "1586100222948413440");
   assert.equal(LANGUAGE_ROLES.en.id, "1586100226240938227");
   assert.equal(WELCOME_GUIDE_IDS.welcomeChannelId, "1310642995489538168");
@@ -65,8 +74,8 @@ test("welcome guide builder is bilingual ES/EN with lang and Partners buttons, n
   assert.match(blob, /1581462692743356499/);
   assert.match(blob, /https:\/\/muntru\.me/);
   assert.match(blob, /iRacing/);
-  assert.match(blob, /Endurance Team/);
-  assert.match(blob, /Ingeniería/);
+  assert.match(blob, /Endurance/);
+  assert.match(blob, /Ingenieria/);
   assert.match(blob, /Partners/);
   assert.match(blob, /Fans/);
   assert.doesNotMatch(blob, /catal[aà]|lang:ca|Catalunya/i);
@@ -167,4 +176,56 @@ test("localized welcome guides stay ES or EN only", () => {
   assert.match(es.description, /desbloqueado/);
   assert.match(en.description, /unlocked/);
   assert.doesNotMatch(es.description + en.description, /catal[aà]/i);
+});
+
+test("onboarding gate blocks general until language and one interest role are set", async () => {
+  assert.equal(hasCompletedOnboarding({ user: { bot: false }, roles: [] }), false);
+  assert.equal(hasCompletedOnboarding({ user: { bot: false }, roles: [LANGUAGE_ROLES.es.id] }), false);
+  assert.equal(hasCompletedOnboarding({ user: { bot: false }, roles: [SELF_ROLES[0].id] }), false);
+  assert.equal(hasCompletedOnboarding({ user: { bot: false }, roles: [LANGUAGE_ROLES.es.id, SELF_ROLES[0].id] }), true);
+  assert.equal(hasCompletedOnboarding({ user: { bot: true }, roles: [] }), true);
+
+  const calls = [];
+  const api = async (method, route, body) => {
+    calls.push({ method, route, body });
+    if (method === "POST" && route === "/users/@me/channels") return { ok: true, status: 200, data: { id: "dm1" } };
+    return { ok: true, status: 200, data: { id: "x" } };
+  };
+  const blocked = await enforceOnboardingGate({
+    id: "m1",
+    channel_id: WELCOME_GUIDE_IDS.generalChannelId,
+    author: { id: USER, bot: false },
+    member: { roles: [], user: { id: USER, bot: false } },
+  }, { api });
+  assert.equal(blocked.action, "gated");
+  assert.ok(calls.some((c) => c.method === "DELETE" && c.route.includes("/messages/m1")));
+
+  const allowed = await enforceOnboardingGate({
+    id: "m2",
+    channel_id: WELCOME_GUIDE_IDS.generalChannelId,
+    author: { id: USER, bot: false },
+    member: { roles: [LANGUAGE_ROLES.en.id, SELF_ROLES.find((r) => r.key === "fan").id], user: { id: USER, bot: false } },
+  }, { api });
+  assert.equal(allowed.reason, "complete");
+});
+
+test("onboard:interests assigns allowlisted roles from the welcome select", async () => {
+  clearRoleCache();
+  setRoleCache(G, SELF_ROLES.map((r) => ({ id: r.id, name: r.label, permissions: "0" })));
+  const calls = [];
+  const api = async (method, route) => {
+    calls.push({ method, route });
+    if (method === "GET") return { ok: true, status: 200, data: SELF_ROLES.map((r) => ({ id: r.id, name: r.label, permissions: "0" })) };
+    return { ok: true, status: 204, data: null };
+  };
+  const out = await handleInterestOnboardingInteraction({
+    type: 3,
+    guild_id: G,
+    member: { user: { id: USER }, roles: [LANGUAGE_ROLES.es.id] },
+    data: { custom_id: "onboard:interests", values: ["fan", "iracing"] },
+  }, { api });
+  assert.equal(out.response.data.flags, 64);
+  assert.match(out.response.data.content, /Fans/);
+  assert.match(out.response.data.content, /iRacing/);
+  assert.ok(calls.some((c) => c.method === "PUT" && c.route.endsWith("/roles/" + SELF_ROLES.find((r) => r.key === "fan").id)));
 });

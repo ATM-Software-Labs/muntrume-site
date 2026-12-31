@@ -9,6 +9,10 @@
 
 export const G61_ORIGIN = "https://garage61.net";
 export const G61_URL_RE = /https?:\/\/(?:www\.)?garage61\.net\/[^\s<>()\]]+/i;
+/** Raster logos on our domain. Discord does not render SVG thumbnails. */
+export const G61_TEAM_LOGO = "https://muntru.me/assets/img/logo-128.png";
+export const G61_COVER_LOGO = "https://muntru.me/og/garage.png";
+export const G61_PORSCHE_LOGO = "https://muntru.me/assets/brand/logos/logo-porsche.webp";
 const LAP_RE = "(\\d{1,2}:[0-5]\\d[.,]\\d{2,3}|\\d{2,3}[.,]\\d{3})";
 
 export const G61_TEXT = Object.freeze({
@@ -89,4 +93,83 @@ export function buildGarage61Reply(msg, lang = "es") {
   const t = G61_TEXT[langOf(lang)];
   if (data && (data.url || data.bestLap || data.avgLap)) return formatGarage61Summary(data, lang);
   return t.link + " " + t.team;
+}
+
+export function isGarage61LapMessage(msg) {
+  if (!msg) return false;
+  const author = String(msg.author?.username || msg.author?.global_name || "");
+  if (/garage\s*61/i.test(author)) return true;
+  const text = messageText(msg);
+  if (/garage\s*61/i.test(text) || G61_URL_RE.test(text)) return true;
+  return (Array.isArray(msg.embeds) ? msg.embeds : []).some((e) => /garage\s*61|lap|vuelta/i.test(String(e?.title || "") + " " + String(e?.description || "")));
+}
+
+function rasterLogoForLap(msg) {
+  const text = messageText(msg).toLowerCase();
+  if (/\bporsche\b/.test(text)) return G61_PORSCHE_LOGO;
+  return G61_COVER_LOGO;
+}
+
+function missingRaster(url) {
+  const u = String(url || "").trim();
+  return !u || !/^https:\/\//i.test(u) || /\.svg(?:\?|$)/i.test(u);
+}
+
+/** Adds a muntru.me raster thumbnail + author icon when a Garage 61 lap embed arrived without a logo. */
+export function enhanceGarage61LapEmbed(embed, msg = null) {
+  if (!embed || typeof embed !== "object") return { changed: false, embed };
+  const logo = rasterLogoForLap(msg || { embeds: [embed] });
+  const next = { ...embed };
+  let changed = false;
+  const thumb = embed.thumbnail && embed.thumbnail.url ? String(embed.thumbnail.url) : "";
+  if (missingRaster(thumb)) {
+    next.thumbnail = { url: logo };
+    changed = true;
+  }
+  const icon = embed.author && embed.author.icon_url ? String(embed.author.icon_url) : "";
+  if (!embed.author || missingRaster(icon)) {
+    next.author = { name: (embed.author && embed.author.name) || "Garage 61", icon_url: G61_TEAM_LOGO, ...(embed.author && embed.author.url ? { url: embed.author.url } : {}) };
+    changed = true;
+  }
+  return { changed, embed: next };
+}
+
+async function bounded(fn, ms) {
+  let timer;
+  try {
+    return await Promise.race([Promise.resolve().then(fn), new Promise((r) => { timer = setTimeout(() => r({ ok: false, status: 0 }), ms); })]);
+  } catch {
+    return { ok: false, status: 0 };
+  } finally { clearTimeout(timer); }
+}
+
+/**
+ * Best-effort PATCH of a Garage 61 webhook lap embed so #laps shows our logo.
+ * Bot-authored (non-webhook) messages cannot be edited; those stay unchanged.
+ */
+export async function patchGarage61LapMessage({ msg, channelId, api, webhookCache = null, timeoutMs = 6000 } = {}) {
+  if (!msg || !isGarage61LapMessage(msg)) return { ok: true, skipped: true, reason: "not_g61" };
+  if (!msg.webhook_id || !Array.isArray(msg.embeds) || !msg.embeds.length) return { ok: true, skipped: true, reason: "not_webhook" };
+  let anyChanged = false;
+  const embeds = msg.embeds.map((e) => {
+    const up = enhanceGarage61LapEmbed(e, msg);
+    if (up.changed) anyChanged = true;
+    return up.changed ? up.embed : e;
+  });
+  if (!anyChanged) return { ok: true, skipped: true, reason: "already_clean" };
+  if (typeof api !== "function") return { ok: false, reason: "no_api" };
+  const whId = String(msg.webhook_id);
+  let token = webhookCache && webhookCache.get(whId);
+  if (!token) {
+    const list = await bounded(() => api("GET", "/channels/" + channelId + "/webhooks"), timeoutMs);
+    if (!list || !list.ok || !Array.isArray(list.data)) return { ok: false, reason: "webhooks_unavailable" };
+    for (const w of list.data) {
+      if (w && w.id && w.token && webhookCache) webhookCache.set(String(w.id), String(w.token));
+      if (w && String(w.id) === whId && w.token) token = String(w.token);
+    }
+  }
+  if (!token) return { ok: false, reason: "webhook_token_missing" };
+  const res = await bounded(() => api("PATCH", "/webhooks/" + whId + "/" + token + "/messages/" + msg.id, { embeds }), timeoutMs);
+  if (!res || !res.ok) return { ok: false, status: res && res.status };
+  return { ok: true, patched: true, messageId: String(msg.id) };
 }

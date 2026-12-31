@@ -1,12 +1,17 @@
 /**
- * Muntru Bot · Bilingual ES/EN welcome guide + language onboarding buttons. 0 Cloudflare D1 reads.
+ * Muntru Bot · Bilingual ES/EN welcome guide + language and interest-role onboarding. 0 Cloudflare D1 reads.
  *
  * Live Discord IDs (guild 1188239582865661992) stay in code: wrangler vars are already at the Free-plan cap.
  * Language roles are additive: picking Español or English never removes the other language.
- * ONLY Spanish and English.
+ * New members pick a language and at least one interest role before writing in general / community channels.
+ * ONLY Spanish and English. Role labels are one word.
  */
 
+import { SELF_ROLES, SELF_ROLE_REASON, evaluateSelfRole, getCachedRole, setRoleCache } from "./self-roles.mjs";
+
 export const LANGUAGE_ROLE_REASON = "Muntru language role";
+export const ONBOARD_INTEREST_ID = "onboard:interests";
+export const STAFF_ROLE_ID = "1188244948546506843";
 
 export const LANGUAGE_ROLES = Object.freeze({
   es: Object.freeze({
@@ -49,7 +54,14 @@ const HELP = "<#" + WELCOME_GUIDE_IDS.helpChannelId + ">";
 const GENERAL = "<#" + WELCOME_GUIDE_IDS.generalChannelId + ">";
 const ES_CH = "<#" + LANGUAGE_ROLES.es.channelId + ">";
 const EN_CH = "<#" + LANGUAGE_ROLES.en.channelId + ">";
-const ROLE_LIST = "`iRacing`, `Endurance Team`, `Ingeniería`, `Partners`, `Fans`";
+const ROLE_LIST = "`iRacing`, `Endurance`, `Ingenieria`, `Partners`, `Fans`";
+export const ONBOARD_ROLE_LABELS = Object.freeze({
+  iracing: "iRacing",
+  endurance: "Endurance",
+  setups: "Ingenieria",
+  partners: "Partners",
+  fan: "Fans",
+});
 
 function fnv1a(str) {
   let h = 0x811c9dc5;
@@ -68,8 +80,8 @@ export function buildWelcomeGuidePayload() {
     title: "Bienvenida · Welcome | Muntrume Motorsport",
     color: 0xe1251b,
     description: [
-      "Elige tu idioma para desbloquear tu canal y recibir la guía de bienvenida.",
-      "Pick your language to unlock your channel and get the welcome guide.",
+      "Antes de escribir en general: elige idioma y al menos un rol de interés.",
+      "Before writing in general: pick a language and at least one interest role.",
       "",
       "**Español** → " + ES_CH,
       "**English** → " + EN_CH,
@@ -78,20 +90,37 @@ export function buildWelcomeGuidePayload() {
       "• Normas · Rules: " + RULES,
       "• Roles: " + ROLES + " — " + ROLE_LIST,
       "• Ayuda · Help: " + HELP,
-      "• Lobby compartido · Shared lobby: " + GENERAL + " (`💬┃general`)",
+      "• Lobby compartido · Shared lobby: " + GENERAL + " (`💬┃general`) — se abre al terminar este paso · opens after this step",
       "",
       "Web: " + SITE,
     ].join("\n"),
     footer: { text: "Muntrume Motorsport · ES / EN" },
   };
-  const components = [{
-    type: 1,
-    components: [
-      { type: 2, style: 1, custom_id: LANGUAGE_ROLES.es.customId, label: LANGUAGE_ROLES.es.label, emoji: { name: LANGUAGE_ROLES.es.emoji } },
-      { type: 2, style: 2, custom_id: LANGUAGE_ROLES.en.customId, label: LANGUAGE_ROLES.en.label, emoji: { name: LANGUAGE_ROLES.en.emoji } },
-      { type: 2, style: 3, custom_id: "selfrole:partners", label: "Partners", emoji: { name: "🤝" } },
-    ],
-  }];
+  const components = [
+    {
+      type: 1,
+      components: [
+        { type: 2, style: 1, custom_id: LANGUAGE_ROLES.es.customId, label: LANGUAGE_ROLES.es.label, emoji: { name: LANGUAGE_ROLES.es.emoji } },
+        { type: 2, style: 2, custom_id: LANGUAGE_ROLES.en.customId, label: LANGUAGE_ROLES.en.label, emoji: { name: LANGUAGE_ROLES.en.emoji } },
+        { type: 2, style: 3, custom_id: "selfrole:partners", label: "Partners", emoji: { name: "🤝" } },
+      ],
+    },
+    {
+      type: 1,
+      components: [{
+        type: 3,
+        custom_id: ONBOARD_INTEREST_ID,
+        min_values: 1,
+        max_values: SELF_ROLES.length,
+        placeholder: "Roles · iRacing / Endurance / Ingenieria / Partners / Fans",
+        options: SELF_ROLES.map((r) => ({
+          label: ONBOARD_ROLE_LABELS[r.key] || r.label,
+          value: r.key,
+          description: String(r.es || "").slice(0, 100),
+        })),
+      }],
+    },
+  ];
   const payload = { content: "", embeds: [embed], components, allowed_mentions: { parse: [] } };
   return { hash: fnv1a(JSON.stringify(payload)), payload };
 }
@@ -106,6 +135,7 @@ export function buildLanguageWelcomeGuide(lang) {
       title: "Welcome to Muntrume Motorsport",
       description: [
         "Your **English** role is on, and " + channel + " is unlocked for you.",
+        "Next: pick at least one interest role below. General opens after language + one role.",
         "",
         "**Quick channel map**",
         "• Rules: " + RULES,
@@ -121,6 +151,7 @@ export function buildLanguageWelcomeGuide(lang) {
     title: "Bienvenido a Muntrume Motorsport",
     description: [
       "Tu rol **Español** está activo y el canal " + channel + " queda desbloqueado.",
+      "Siguiente: elige al menos un rol de interés. General se abre con idioma + un rol.",
       "",
       "**Mapa rápido de canales**",
       "• Normas: " + RULES,
@@ -135,17 +166,152 @@ export function buildLanguageWelcomeGuide(lang) {
 
 const eph = (data) => ({ response: { type: 4, data: { flags: 64, allowed_mentions: { parse: [] }, ...data } } });
 
+function interestSelectRow() {
+  return {
+    type: 1,
+    components: [{
+      type: 3,
+      custom_id: ONBOARD_INTEREST_ID,
+      min_values: 1,
+      max_values: SELF_ROLES.length,
+      placeholder: "Roles · iRacing / Endurance / Ingenieria / Partners / Fans",
+      options: SELF_ROLES.map((r) => ({
+        label: ONBOARD_ROLE_LABELS[r.key] || r.label,
+        value: r.key,
+        description: String(r.es || "").slice(0, 100),
+      })),
+    }],
+  };
+}
+
 function languageGuideReply(lang) {
   const guide = buildLanguageWelcomeGuide(lang);
   return eph({
     embeds: [{ title: guide.title, description: guide.description, color: 0xe1251b }],
+    components: [interestSelectRow()],
   });
+}
+
+export function memberRoleIds(member) {
+  return (member?.roles || []).map(String);
+}
+
+export function hasLanguageRole(roles = []) {
+  const set = new Set((roles || []).map(String));
+  return set.has(LANGUAGE_ROLES.es.id) || set.has(LANGUAGE_ROLES.en.id);
+}
+
+export function hasInterestRole(roles = []) {
+  const set = new Set((roles || []).map(String));
+  return SELF_ROLES.some((r) => set.has(r.id));
+}
+
+export function isStaffMember(member) {
+  const roles = memberRoleIds(member);
+  if (roles.includes(STAFF_ROLE_ID)) return true;
+  try { return (BigInt(member?.permissions || 0) & 8n) !== 0n; } catch { return false; }
+}
+
+/** Language + at least one interest role. Staff and bots skip the gate. */
+export function hasCompletedOnboarding(member) {
+  if (!member || member.user?.bot) return true;
+  if (isStaffMember(member)) return true;
+  const roles = memberRoleIds(member);
+  return hasLanguageRole(roles) && hasInterestRole(roles);
+}
+
+export const GATED_CHANNEL_IDS = Object.freeze([
+  WELCOME_GUIDE_IDS.generalChannelId,
+  LANGUAGE_ROLES.es.channelId,
+  LANGUAGE_ROLES.en.channelId,
+  "1581462690357051534", // offtopic
+  "1310645684059504640", // liveries
+  "1310645521664311328", // clips
+]);
+
+export function isGatedChannel(channelId) {
+  return GATED_CHANNEL_IDS.includes(String(channelId || ""));
+}
+
+export function onboardingReminder(lang = "es") {
+  return lang === "en"
+    ? "Pick **English** or **Español** and at least one role (iRacing, Endurance, Ingenieria, Partners, Fans) in <#" + WELCOME_GUIDE_IDS.welcomeChannelId + "> before writing here."
+    : "Elige **Español** o **English** y al menos un rol (iRacing, Endurance, Ingenieria, Partners, Fans) en <#" + WELCOME_GUIDE_IDS.welcomeChannelId + "> antes de escribir aquí.";
+}
+
+/**
+ * Deletes a gated-channel message from a member who has not finished onboarding, then DMs a reminder.
+ * Never acts on bots, webhooks, staff, welcome/roles channels, or completed members.
+ */
+export async function enforceOnboardingGate(msg, { api, env = {} } = {}) {
+  if (!msg || msg.author?.bot || msg.webhook_id) return { ok: true, skipped: true, reason: "bot" };
+  if (!isGatedChannel(msg.channel_id)) return { ok: true, skipped: true, reason: "channel" };
+  if (hasCompletedOnboarding(msg.member || { roles: [], user: msg.author })) return { ok: true, skipped: true, reason: "complete" };
+  if (typeof api !== "function") return { ok: false, reason: "no_api" };
+  const lang = memberRoleIds(msg.member).includes(LANGUAGE_ROLES.en.id) ? "en" : "es";
+  if (msg.id && msg.channel_id) {
+    await api("DELETE", "/channels/" + msg.channel_id + "/messages/" + msg.id).catch(() => null);
+  }
+  const userId = String(msg.author?.id || "");
+  if (userId) {
+    const dm = await api("POST", "/users/@me/channels", { recipient_id: userId }).catch(() => null);
+    const dmId = dm && dm.ok && dm.data && dm.data.id ? String(dm.data.id) : "";
+    if (dmId) {
+      await api("POST", "/channels/" + dmId + "/messages", { content: onboardingReminder(lang), allowed_mentions: { parse: [] } }).catch(() => null);
+    }
+  }
+  return { ok: true, action: "gated", userId };
 }
 
 /**
  * Handles `lang:es` and `lang:en` buttons. Returns null when the interaction is not ours.
  */
-export async function handleLanguageOnboardingInteraction(interaction, { api } = {}) {
+export async function handleInterestOnboardingInteraction(interaction, { api, env = {} } = {}) {
+  if (interaction?.type !== 3) return null;
+  const cid = String(interaction?.data?.custom_id || "");
+  if (cid !== ONBOARD_INTEREST_ID) return null;
+  const values = Array.isArray(interaction?.data?.values) ? interaction.data.values.map(String) : [];
+  const userId = String(interaction.member?.user?.id || interaction.user?.id || "");
+  const guildId = String(interaction.guild_id || "");
+  const lang = memberRoleIds(interaction.member).includes(LANGUAGE_ROLES.en.id) ? "en" : "es";
+  if (!guildId || !userId) {
+    return eph({ content: lang === "en" ? "Use the welcome menu inside the server." : "Usa el menú de bienvenida dentro del servidor." });
+  }
+  if (interaction.member?.user?.bot) {
+    return eph({ content: lang === "en" ? "Bots keep their own roles." : "Los bots mantienen sus propios roles." });
+  }
+  if (typeof api !== "function") {
+    return eph({ content: lang === "en" ? "Role service unavailable." : "Servicio de roles no disponible." });
+  }
+  if (!values.length) {
+    return eph({ content: lang === "en" ? "Pick at least one role." : "Elige al menos un rol." });
+  }
+  const rolesRes = await api("GET", "/guilds/" + guildId + "/roles");
+  if (rolesRes?.ok && Array.isArray(rolesRes.data)) setRoleCache(guildId, rolesRes.data);
+  const current = memberRoleIds(interaction.member);
+  const added = [];
+  for (const key of values) {
+    const entry = SELF_ROLES.find((r) => r.key === key);
+    if (!entry) continue;
+    const ev = evaluateSelfRole(entry.id, { env, roleMeta: getCachedRole(guildId, entry.id), action: "add" });
+    if (!ev.ok) continue;
+    if (current.includes(entry.id)) { added.push(ONBOARD_ROLE_LABELS[entry.key] || entry.label); continue; }
+    const res = await api("PUT", "/guilds/" + guildId + "/members/" + userId + "/roles/" + entry.id, undefined, SELF_ROLE_REASON);
+    if (res?.ok) added.push(ONBOARD_ROLE_LABELS[entry.key] || entry.label);
+  }
+  if (!added.length) {
+    return eph({ content: lang === "en" ? "Could not assign those roles." : "No se pudieron asignar esos roles." });
+  }
+  const ready = hasLanguageRole(current) && (hasInterestRole(current) || added.length);
+  const done = lang === "en"
+    ? "Roles on: **" + added.join("**, **") + "**." + (ready && hasLanguageRole(current) ? " You can write in general." : " Now pick Español or English.")
+    : "Roles activos: **" + added.join("**, **") + "**." + (ready && hasLanguageRole(current) ? " Ya puedes escribir en general." : " Ahora elige Español o English.");
+  return eph({ content: done });
+}
+
+export async function handleLanguageOnboardingInteraction(interaction, { api, env = {} } = {}) {
+  const interest = await handleInterestOnboardingInteraction(interaction, { api, env });
+  if (interest) return interest;
   if (interaction?.type !== 3) return null;
   const cid = String(interaction?.data?.custom_id || "");
   if (cid !== "lang:es" && cid !== "lang:en") return null;

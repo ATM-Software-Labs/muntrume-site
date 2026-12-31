@@ -28,7 +28,8 @@ import { runServerHealthAudit } from "./server-health.mjs";
 import { auditGuildRoles, consolidateGuildRoles, syncGuildRoleColors, PROTECTED_ROLES } from "./roles-manager.mjs";
 import { applyProgressiveAccess } from "./progressive-access.mjs";
 import { handleSelfRoleInteraction, guardSelfRoleWrite, setRoleCache } from "./self-roles.mjs";
-import { handleLanguageOnboardingInteraction, syncWelcomeGuideMessage } from "./welcome-guide.mjs";
+import { handleLanguageOnboardingInteraction, syncWelcomeGuideMessage, enforceOnboardingGate } from "./welcome-guide.mjs";
+import { patchGarage61LapMessage } from "./garage61.mjs";
 import { handleCondicionesInteraction } from "./event-conditions.mjs";
 import eventConditionsData from "virtual:event-conditions-data";
 import { isGeneralChannel, canReplyToGeneralMention, sanitizeBotText, CHANNEL_ROUTES } from "./channel-policy.mjs";
@@ -673,6 +674,7 @@ export class GatewayBot extends DurableObject {
       force: Boolean(opts.force),
       dryRun: Boolean(opts.dryRun),
       now: new Date(),
+      weeklyData: weeklyBriefingData,
     });
   }
   async handlePromoSetupsAction({ userId, action = "estado", car = "" } = {}) {
@@ -1526,7 +1528,7 @@ export class GatewayBot extends DurableObject {
             if (selfRoleOut) this.countSelfRole(selfRoleOut);
             const langOut = (own || selfRoleOut) ? null : await handleLanguageOnboardingInteraction(interaction, { api: (m, r, b, why) => this.api(m, r, b, why) });
             const cachedLaps = interaction?.data?.name === "bop-laps" ? await this.getBopLapsCache({ refreshIfStale: true }) : null;
-            const briefingOut = (own || selfRoleOut || langOut) ? null : (handleSemanaBriefingInteraction(interaction, weeklyBriefingData, env) || handleNovedadesSetupsInteraction(interaction, setupsUpdatesSnapshot, env) || handleRadarInteraction(interaction, raceForumFeed, env) || handleCondicionesInteraction(interaction, eventConditionsData, env) || handleBopLapsInteraction(interaction, { weeklyData: weeklyBriefingData, cachedLaps, env }));
+            const briefingOut = (own || selfRoleOut || langOut) ? null : (handleSemanaBriefingInteraction(interaction, weeklyBriefingData, env) || handleNovedadesSetupsInteraction(interaction, setupsUpdatesSnapshot, env) || handleRadarInteraction(interaction, raceForumFeed, { ...env, weeklyData: weeklyBriefingData }) || handleCondicionesInteraction(interaction, eventConditionsData, env) || handleBopLapsInteraction(interaction, { weeklyData: weeklyBriefingData, cachedLaps, env }));
             const out = own || selfRoleOut || langOut || briefingOut || await handleDiscordInteraction(interaction, env, (method, route, body, reason) => this.api(method, route, body, reason), await this.getAssistant());
             const resp = enforceEphemeralInGeneral(interaction, out && out.response ? out.response : { type: 4, data: { flags: 64, content: "…" } }, env);
             if (resp && resp.data && typeof resp.data.content === "string") {
@@ -1591,6 +1593,10 @@ export class GatewayBot extends DurableObject {
           const isDm = !m.d.guild_id;
           const isMention = Boolean(selfId && (m.d.mentions || []).some((u) => String(u.id) === String(selfId)));
           const inGeneral = isGeneralChannel(m.d.channel_id, env);
+          if (!isDm && !isBotOrHook) {
+            const gated = await enforceOnboardingGate(m.d, { api: (mm, rr, bb) => this.api(mm, rr, bb), env }).catch(() => null);
+            if (gated && gated.action === "gated") break;
+          }
           if (env.UNLOCKS_ENABLED === "1" && !isDm && !inGeneral) {
             await this.trackUnlock(m.d, env).catch((e) => log({ msg: "unlock_err", error: String(e && e.message).slice(0, 120) }));
           }
@@ -1835,6 +1841,7 @@ export class GatewayBot extends DurableObject {
           // Incremental BoP table refresh when a new lap is posted in #laps (0 D1, in-place PATCH in #setups)
           const lapsChId = String(env.AUTOSORT?.targets?.laps || env.DISCORD_CH_TELEMETRY || "1302272941643272243");
           if (String(m.d.channel_id) === lapsChId) {
+            patchGarage61LapMessage({ msg: m.d, channelId: lapsChId, api: (mm, rr, bb) => this.api(mm, rr, bb) }).catch((e) => log({ msg: "g61_logo_err", error: String(e && e.message).slice(0, 120) }));
             this.syncBopLaps({ dryRun: false }).catch((e) => log({ msg: "bop_laps_incremental_err", error: String(e && e.message).slice(0, 120) }));
           }
           const racesChId = String(env.DISCORD_CH_RACES || CHANNEL_ROUTES.series || "1374758830977712148");
