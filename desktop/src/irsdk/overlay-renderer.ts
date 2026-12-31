@@ -772,13 +772,14 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
 
         // Positions gained/lost since the start (aligned across class; collapsed when entire class is unchanged)
         const pd = isPractice ? 0 : (e.posDelta ?? 0);
+        const startTag = e.posDeltaSource === "grid" ? "Grid" : "Qualy";
         const pdCell = !hasAnyPosDelta
           ? ""
           : pd > 0
-            ? `<span class="c-pd n up" title="Posiciones ganadas: ${pd}">${V2_CHEVRON_UP}${pd}</span>`
+            ? `<span class="c-pd n up" title="${startTag}: posiciones ganadas ${pd}">${V2_CHEVRON_UP}${pd}</span>`
             : pd < 0
-              ? `<span class="c-pd n down" title="Posiciones perdidas: ${Math.abs(pd)}">${V2_CHEVRON_DOWN}${Math.abs(pd)}</span>`
-              : '<span class="c-pd n"></span>';
+              ? `<span class="c-pd n down" title="${startTag}: posiciones perdidas ${Math.abs(pd)}">${V2_CHEVRON_DOWN}${Math.abs(pd)}</span>`
+              : `<span class="c-pd n" title="${startTag}"></span>`;
 
         const numCell = `<span class="c-num n">${v2Esc(e.carNumber)}</span>`;
         const displayName = isStreamer
