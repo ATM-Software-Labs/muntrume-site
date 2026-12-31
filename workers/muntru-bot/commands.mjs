@@ -4,6 +4,7 @@ import { buildRolesCommand } from "./self-roles.mjs";
 import { buildTeammateOpinion } from "./teammate.mjs";
 import { resolveInteractionLang, pickLang, ui } from "./lang.mjs";
 import { TEAM_COMMANDS } from "./team-commands.mjs";
+import { OWNER_OPS_COMMANDS } from "./owner-ops.mjs";
 
 export const MENU_FORWARD_NAME = "Reenviar a…";
 const MANAGE_MESSAGES = "8192";
@@ -210,6 +211,7 @@ export const AUTOSORT_COMMANDS = [
 // /roles: open self-selectable roles from the shared allowlist (self-roles.mjs), same as the roles channel.
 AUTOSORT_COMMANDS.push(buildRolesCommand());
 for (const cmd of TEAM_COMMANDS) AUTOSORT_COMMANDS.push(cmd);
+for (const cmd of OWNER_OPS_COMMANDS) AUTOSORT_COMMANDS.push(cmd);
 
 /**
  * Essential slash commands allowed in guild registration: removes duplicates/redundant aliases
@@ -243,6 +245,8 @@ export const ESSENTIAL_COMMAND_NAMES = new Set([
   "perfil",
   "pista",
   "recordatorio",
+  "alerts",
+  "digest",
   MENU_FORWARD_NAME.toLowerCase(),
 ]);
 

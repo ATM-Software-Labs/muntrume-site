@@ -35,6 +35,8 @@ export const TASK_DEFS = {
   dailyDigest: { label: "Parte diario (21:00)", hour: 21 },
   radar: { label: "Radar (cada 6 h)", intervalMs: 6 * HOUR },
   serverHealth: { label: "Salud del servidor (cada 24 h)", intervalMs: 24 * HOUR },
+  siteHealth: { label: "Salud web publica (cada 15 min)", intervalMs: 15 * 60_000 },
+  onboardSweep: { label: "Onboarding pendiente 24 h (cada 1 h)", intervalMs: 60 * 60_000 },
   bopLaps: { label: "Tabla BoP/vueltas (cada 24 h)", intervalMs: 24 * HOUR },
   weeklyBriefing: { label: "Briefing semanal (revisión diaria 09:00)", hour: 9 },
   setupsUpdates: { label: "Novedades de setups (revisión diaria 09:00)", hour: 9 },
@@ -62,7 +64,8 @@ export function planTasks(nowMs, state = {}, env = {}) {
     else sched.push({ name, at: nextMadridHour(nowMs, hour) });
   };
   daily("newsletter", 10, state.newsletterDoneDay, env.NEWSLETTER_TRIGGER_ENABLED !== "0");
-  daily("ownerDigest", 21, state.ownerDoneDay, env.OWNER_DIGEST_ENABLED !== "0");
+  const digestHour = Number.isFinite(Number(state.digestHour)) ? Number(state.digestHour) : 21;
+  daily("ownerDigest", digestHour, state.ownerDoneDay, state.digestEnabled !== false);
   daily("dailyDigest", 21, state.dailyDoneDay, env.DAILY_DIGEST_ENABLED === "1");
   const interval = (name, last, ms) => {
     const at = last ? Number(last) + ms : 0;
@@ -71,6 +74,8 @@ export function planTasks(nowMs, state = {}, env = {}) {
   };
   interval("radar", state.radarLast, 6 * HOUR);
   interval("serverHealth", state.healthLast, 24 * HOUR);
+  interval("siteHealth", state.siteHealthLast, 15 * 60_000);
+  interval("onboardSweep", state.onboardSweepLast, 60 * 60_000);
   interval("bopLaps", state.bopLast, 24 * HOUR);
   if (env.IRACING_NEWS_ENABLED !== "0") interval("iracingNews", state.iracingNewsLast, 6 * HOUR);
   for (const name of ["weeklyBriefing", "setupsUpdates", ...(env.APP_UPDATES_ENABLED !== "0" ? ["appUpdates"] : [])]) {

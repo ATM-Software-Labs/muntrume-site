@@ -15,7 +15,7 @@ function weekTracks(weeklyData, weekNum) {
 }
 
 function lapMatchesWeek(lap, tracks) {
-  if (!tracks.length) return true;
+  if (!tracks.length) return false;
   const lapKey = trackKey(lap.track) || String(lap.track || "").toLowerCase();
   return tracks.some((t) => {
     const k = trackKey(t);

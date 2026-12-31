@@ -65,6 +65,13 @@ import { recordRaceReport, summarizeRaceReports } from "./race-summaries.mjs";
 import { maybeTriggerNewsletter, newsletterTriggerStatus } from "./newsletter-trigger.mjs";
 import { createPromoCampaign } from "./promo-campaign.mjs";
 import { createOwnerCounters, classifySelfRoleReply, listDisabledFeatures, runOwnerDigest } from "./owner-digest.mjs";
+import { handleOwnerOpsInteraction, isOwnerOpsInteraction } from "./owner-ops.mjs";
+import { alertOnboardingComplete, notePendingOnboarding, sweepStaleOnboarding, alertLapsFailure, alertNewTeamRecords, afterOnboardingRoles, displayNameOf, favouriteCategoryOf, languageOfRoles } from "./owner-alerts.mjs";
+import { runActivityDigest, loadDigestSettings, recordOnboardedPilot, recordNewLaps, recordBopOrBuildChange, DIGEST_LAST_KEY } from "./owner-activity-digest.mjs";
+import { runSiteHealthWatch } from "./site-health.mjs";
+import { formatWeekScopeLine } from "./week-scope.mjs";
+import { buildHelpReply, looksLikeHelpQuestion, unresolvedHelpReply, escalateHelpToOwner } from "./driver-help.mjs";
+import { hasCompletedOnboarding } from "./welcome-guide.mjs";
 import { isOptOutMessage, recordOptOut, detectOutreachLang } from "./outreach-optout.mjs";
 import { createCachedDoStore, createAlarmScheduler } from "./do-budget.mjs";
 import { createConversationEngine, normalizeBotPersona, parseAndComputeNaturalFuel, buildQuickDebrief, buildPreStintBrief, buildQuickSetupHelp } from "./conversation-engine.mjs";
@@ -82,7 +89,7 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "71";
+export const CODE_REV = "72";
 const DISCORD_API_TIMEOUT_MS = 8000;
 import { runChannelAutomation, channelRecentlyPosted, AUTOMATION_SLOTS, weekKey as automationWeekKey } from "./channel-automations.mjs";
 import { runAppUpdates } from "./app-updates.mjs";
@@ -691,7 +698,7 @@ export class GatewayBot extends DurableObject {
   }
   async checkSetupsUpdates(opts = {}) {
     const env = await this.mergedEnv();
-    return maybeNotifySetupsUpdate({
+    const result = await maybeNotifySetupsUpdate({
       env,
       api: (method, route, body) => this.api(method, route, body),
       store: { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) },
@@ -700,6 +707,12 @@ export class GatewayBot extends DurableObject {
       dryRun: Boolean(opts.dryRun),
       now: new Date(),
     });
+    if (result && result.diff && result.diff.changed && !result.diff.isInitial) {
+      const cars = Array.isArray(setupsUpdatesSnapshot?.gt3Cars) ? setupsUpdatesSnapshot.gt3Cars.slice(0, 3).join(", ") : "GT3, GT4, Porsche Cup";
+      await recordBopOrBuildChange(this.getTeamStore(), { kind: "build", label: "setups " + cars }).catch(() => null);
+      await recordBopOrBuildChange(this.getTeamStore(), { kind: "bop", label: "BoP/build GT3 GT4 Porsche Cup" }).catch(() => null);
+    }
+    return result;
   }
   async runRadar(opts = {}) {
     const env = await this.mergedEnv();
@@ -971,16 +984,91 @@ export class GatewayBot extends DurableObject {
   }
   async syncBopLaps(opts = {}) {
     const env = await this.mergedEnv();
-    return syncBopLapsTable({
-      env,
-      api: (method, route, body) => this.api(method, route, body),
-      store: { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) },
-      weeklyData: weeklyBriefingData,
-      weekNum: opts.weekNum ? Number(opts.weekNum) : null,
-      force: Boolean(opts.force),
-      dryRun: Boolean(opts.dryRun),
-      now: new Date(),
+    const store = { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) };
+    const prev = await store.get("bop_laps_table_message").catch(() => null);
+    let result;
+    try {
+      result = await syncBopLapsTable({
+        env,
+        api: (method, route, body) => this.api(method, route, body),
+        store,
+        weeklyData: weeklyBriefingData,
+        weekNum: opts.weekNum ? Number(opts.weekNum) : null,
+        force: Boolean(opts.force),
+        dryRun: Boolean(opts.dryRun),
+        now: new Date(),
+      });
+    } catch (e) {
+      await alertLapsFailure({ api: (m, r, b) => this.api(m, r, b), env, store: this.getTeamStore(), source: "bop-laps", detail: String(e && e.message).slice(0, 80) }).catch(() => null);
+      throw e;
+    }
+    if (result && result.ok === false) {
+      await alertLapsFailure({ api: (m, r, b) => this.api(m, r, b), env, store: this.getTeamStore(), source: "bop-laps", detail: result.action || ("HTTP " + (result.status || 0)) }).catch(() => null);
+    } else if (result && result.recordsSnapshot) {
+      const recs = await alertNewTeamRecords({
+        api: (m, r, b) => this.api(m, r, b), env, store: this.getTeamStore(),
+        prevSnapshot: prev && prev.recordsSnapshot ? prev.recordsSnapshot : {},
+        currSnapshot: result.recordsSnapshot,
+      }).catch(() => ({ sent: [] }));
+      if (recs && recs.sent && recs.sent.length) await recordNewLaps(this.getTeamStore(), recs.sent).catch(() => null);
+    }
+    return result;
+  }
+  async runSiteHealthWatch() {
+    const env = await this.mergedEnv();
+    const out = await runSiteHealthWatch({ store: this.getTeamStore(), api: (m, r, b) => this.api(m, r, b), env });
+    await this.ctx.storage.put("site_health_last_run_ms", Date.now());
+    return out;
+  }
+  async sweepOnboardingPending() {
+    const env = await this.mergedEnv();
+    const out = await sweepStaleOnboarding({ api: (m, r, b) => this.api(m, r, b), env, store: this.getTeamStore() });
+    await this.ctx.storage.put("onboard_sweep_last_run_ms", Date.now());
+    return out;
+  }
+  async runMergedOwnerDigest({ mode = "scheduled", weekly = false } = {}) {
+    const env = await this.mergedEnv();
+    return runActivityDigest({
+      env, store: this.getTeamStore(), api: (m, r, b) => this.api(m, r, b),
+      counters: this.getOwnerCounters(), snapshots: () => this.ownerDigestSnapshots(),
+      mode, weekly, log,
     });
+  }
+  async handleOwnerOpsRemote(interaction) {
+    const env = await this.mergedEnv();
+    const out = await handleOwnerOpsInteraction(interaction, {
+      env, store: this.getTeamStore(), api: (m, r, b) => this.api(m, r, b),
+      runNow: () => this.runMergedOwnerDigest({ mode: "manual" }),
+      fetchMessage: async (channelId, messageId) => {
+        const res = await this.api("GET", "/channels/" + channelId + "/messages/" + messageId);
+        return res && res.ok ? res.data : null;
+      },
+    });
+    return out && out.response ? out.response : { type: 4, data: { flags: 64, content: "…" } };
+  }
+  async noteOnboardingInteraction(interaction, langOut) {
+    if (!interaction || !langOut) return;
+    const env = await this.mergedEnv();
+    const cid = String(interaction.data?.custom_id || "");
+    const assignedLang = cid === "lang:en" ? "en" : cid === "lang:es" ? "es" : null;
+    const assignedInterest = cid === "onboard:interests";
+    if (!assignedLang && !assignedInterest) return;
+    const roles = afterOnboardingRoles(interaction, assignedLang, assignedInterest);
+    const member = { ...(interaction.member || {}), roles, user: interaction.member?.user || interaction.user };
+    const user = member.user || {};
+    const store = this.getTeamStore();
+    if (hasCompletedOnboarding(member)) {
+      const alert = await alertOnboardingComplete({ api: (m, r, b) => this.api(m, r, b), env, store, member, user }).catch(() => null);
+      if (alert && alert.ok && !alert.skipped) {
+        await recordOnboardedPilot(store, {
+          displayName: displayNameOf(member, user),
+          category: favouriteCategoryOf(roles),
+          language: languageOfRoles(roles),
+        }).catch(() => null);
+      }
+    } else {
+      await notePendingOnboarding({ store, userId: user.id, displayName: displayNameOf(member, user), roles }).catch(() => null);
+    }
   }
   async getBopLapsCache(opts = {}) {
     const cached = (await this.ctx.storage.get("bop_laps_cache")) || null;
@@ -1056,16 +1144,15 @@ export class GatewayBot extends DurableObject {
     if (raceForumId && !postedSet.has(digestKey)) {
       const forumCh = chRes?.ok && Array.isArray(chRes.data) ? chRes.data.find((c) => String(c.id) === raceForumId) : null;
       const digestText = stripLeadingEmoji([
-        "Resumen oficial de arranque 2027 Season 1 (solo road/formula, sin óvalos ni fixed):",
-        "• Semana 1 IMSA: Watkins Glen International · Semana 1 GT Sprint: Autodromo Nazionale Monza",
-        "• Semana 2 IMSA: Circuit Paul Ricard · Semana 2 GT Sprint: Road America",
+        "Resumen de la semana activa 2027 Season 1 (solo road/formula, sin ovalos ni fixed):",
+        "• " + formatWeekScopeLine(weeklyBriefingData, "es"),
         "• Setups del equipo (`_Q`, `_R`, `_END`, `_W`): <https://muntru.me/setups/> · Calendario: <https://muntru.me/calendar/> · BoP: <https://muntru.me/bop/>",
       ].join("\n"));
       let threadRes;
       if (forumCh && forumCh.type === 15) {
         const firstTag = Array.isArray(forumCh.available_tags) && forumCh.available_tags.length > 0 ? [forumCh.available_tags[0].id] : [];
         const payload = {
-          name: "2027 Season 1 · Guía Road W1 (IMSA Watkins Glen · GT Sprint Monza)",
+          name: "2027 Season 1 · Semana activa",
           message: { content: digestText, flags: 4, allowed_mentions: { parse: [] } },
         };
         if (firstTag.length > 0) payload.applied_tags = firstTag;
@@ -1254,7 +1341,8 @@ export class GatewayBot extends DurableObject {
   async taskState() {
     const st = async (k) => { try { return await this.ctx.storage.get(k); } catch { return null; } };
     let nl = null; try { nl = await this.getTeamStore().get("newsletter_offd1_v1"); } catch {} // off-D1 bulletin (team store)
-    const od = await st("owner_digest_last_v1");
+    const od = await st(DIGEST_LAST_KEY);
+    const digestSettings = await loadDigestSettings(this.getTeamStore()).catch(() => ({ enabled: true, hour: 21 }));
     const bop = await st("bop_laps_table_message");
     const marks = (await st("sched_marks_v1")) || {};
     const asst = await st("assistant_state_json");
@@ -1264,10 +1352,14 @@ export class GatewayBot extends DurableObject {
     }
     return {
       newsletterDoneDay: nl && (nl.ok || (nl.attempts || 0) >= 3) ? nl.day : null,
-      ownerDoneDay: od && od.scheduledDate ? od.scheduledDate : null,
+      ownerDoneDay: od && od.dailyDate ? od.dailyDate : null,
+      digestHour: digestSettings.hour,
+      digestEnabled: digestSettings.enabled,
       dailyDoneDay: marks.dailyDigestDay || null,
       radarLast: Number((await st("radar_last_run_ms")) || 0),
       healthLast: Number((await st("server_health_last_run_ms")) || 0),
+      siteHealthLast: Number((await st("site_health_last_run_ms")) || 0),
+      onboardSweepLast: Number((await st("onboard_sweep_last_run_ms")) || 0),
       bopLast: Math.max(Number((bop && bop.lastPublishedMs) || 0), Number(marks.bopLastMs || 0)),
       weeklyBriefingDay: marks.weeklyBriefingDay || null,
       setupsUpdatesDay: marks.setupsUpdatesDay || null,
@@ -1324,10 +1416,16 @@ export class GatewayBot extends DurableObject {
     const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date(now));
     const run = async (name, fn) => { if (!due.includes(name)) return; try { const r = await fn(); results[name] = r && typeof r === "object" ? { action: r.action || (r.skipped ? "skipped" : "ok"), skipped: !!r.skipped, reason: r.reason, ok: r.ok } : r; } catch (e) { results[name] = { error: String(e && e.message).slice(0, 100) }; } };
     await run("newsletter", () => this.runNewsletterOffD1({ env, now }));
-    await run("ownerDigest", () => this.runOwnerDigestNow({ mode: "scheduled" }));
+    await run("ownerDigest", async () => {
+      const daily = await this.runMergedOwnerDigest({ mode: "scheduled", weekly: false });
+      const weekly = await this.runMergedOwnerDigest({ mode: "scheduled", weekly: true });
+      return daily && daily.action === "sent" ? daily : weekly;
+    });
     await run("dailyDigest", async () => { const d = await this.getDigest(); const r = typeof d.maybeSendDaily === "function" ? await d.maybeSendDaily() : null; marks.dailyDigestDay = today; return r; });
     await run("radar", () => this.runRadar({ dryRun: false }));
     await run("serverHealth", () => this.runServerHealth({ dryRun: false }));
+    await run("siteHealth", () => this.runSiteHealthWatch());
+    await run("onboardSweep", () => this.sweepOnboardingPending());
     await run("bopLaps", async () => { const r = await this.syncBopLaps({ dryRun: false }); marks.bopLastMs = now; return r; });
     await run("weeklyBriefing", async () => {
       const r = await this.sendWeeklyBriefing({ dryRun: false });
@@ -1557,6 +1655,13 @@ export class GatewayBot extends DurableObject {
             this.trackCommand({ name: interaction.data.name, userId: uid, query: qOpt ? String(qOpt.value || "") : "", isAi: interaction.data.name === "preguntar" || interaction.data.name === "pregunta" }).catch(() => {});
           }
           try {
+            if (isOwnerOpsInteraction(interaction)) {
+              await this.api("POST", `/interactions/${interaction.id}/${interaction.token}/callback`, { type: 5, data: { flags: 64 } });
+              const opsResp = await this.handleOwnerOpsRemote(interaction);
+              const appIdOps = String(env.DISCORD_APPLICATION_ID || this.env.DISCORD_APPLICATION_ID || "");
+              await this.api("PATCH", `/webhooks/${appIdOps}/${interaction.token}/messages/@original`, { allowed_mentions: { parse: [] }, ...(opsResp.data || opsResp) });
+              break;
+            }
             if (interaction.type === 2 && interaction.data?.name === "alta") {
               await this.api("POST", `/interactions/${interaction.id}/${interaction.token}/callback`, { type: 5, data: { flags: 64 } });
               const altaOut = await handleDiscordInteraction(interaction, env, (method, route, body, reason) => this.api(method, route, body, reason), await this.getAssistant());
@@ -1580,6 +1685,7 @@ export class GatewayBot extends DurableObject {
             const selfRoleOut = own ? null : await handleSelfRoleInteraction(interaction, { env, api: (m, r, b, why) => this.api(m, r, b, why) });
             if (selfRoleOut) this.countSelfRole(selfRoleOut);
             const langOut = (own || selfRoleOut) ? null : await handleLanguageOnboardingInteraction(interaction, { api: (m, r, b, why) => this.api(m, r, b, why) });
+            if (langOut) this.noteOnboardingInteraction(interaction, langOut).catch(() => {});
             const cachedLaps = interaction?.data?.name === "bop-laps" ? await this.getBopLapsCache({ refreshIfStale: false }) : null;
             if (interaction?.data?.name === "bop-laps") this.getBopLapsCache({ refreshIfStale: true }).catch(() => {});
             const briefingOut = (own || selfRoleOut || langOut) ? null : (handleSemanaBriefingInteraction(interaction, weeklyBriefingData, env) || handleNovedadesSetupsInteraction(interaction, setupsUpdatesSnapshot, env) || handleRadarInteraction(interaction, raceForumFeed, { ...env, weeklyData: weeklyBriefingData }) || handleCondicionesInteraction(interaction, eventConditionsData, env) || handleBopLapsInteraction(interaction, { weeklyData: weeklyBriefingData, cachedLaps, env }) || handleTeamCommandInteraction(interaction, { weeklyData: weeklyBriefingData, conditions: eventConditionsData, env }));
@@ -1613,6 +1719,7 @@ export class GatewayBot extends DurableObject {
           if (!m.d?.user?.bot) this.countOwner((k) => k.memberLeave());
         } else if (m.t === "GUILD_MEMBER_ADD") {
           if (!m.d?.user?.bot) this.countOwner((k) => k.memberJoin());
+          if (!m.d?.user?.bot) this.getTeamStore() && notePendingOnboarding({ store: this.getTeamStore(), userId: m.d.user.id, displayName: displayNameOf(m.d, m.d.user), roles: m.d.roles || [] }).catch(() => {});
           const envJ = await this.mergedEnv();
           if (envJ.INVITES_ENABLED !== "0" && envJ.INVITE_ON_JOIN !== "0") {
             // Single invitation flow replaces the generic welcome DM (never both; never #general).
@@ -1650,7 +1757,10 @@ export class GatewayBot extends DurableObject {
           const inGeneral = isGeneralChannel(m.d.channel_id, env);
           if (!isDm && !isBotOrHook) {
             const gated = await enforceOnboardingGate(m.d, { api: (mm, rr, bb) => this.api(mm, rr, bb), env }).catch(() => null);
-            if (gated && gated.action === "gated") break;
+            if (gated && gated.action === "gated") {
+              notePendingOnboarding({ store: this.getTeamStore(), userId: m.d.author?.id, displayName: displayNameOf(m.d.member, m.d.author), roles: m.d.member?.roles || [] }).catch(() => {});
+              break;
+            }
           }
           if (env.UNLOCKS_ENABLED === "1" && !isDm && !inGeneral) {
             await this.trackUnlock(m.d, env).catch((e) => log({ msg: "unlock_err", error: String(e && e.message).slice(0, 120) }));
@@ -1708,6 +1818,23 @@ export class GatewayBot extends DurableObject {
               break;
             }
             if (env.PROMO_ENABLED !== "0" && (await this.maybePromoReply(m.d, { env, isDm, viaMention: true }))) break;
+            if (looksLikeHelpQuestion(m.d.content)) {
+              const help = buildHelpReply({ text: m.d.content, locale: m.d.author?.locale, messageId: m.d.id, weeklyData: weeklyBriefingData, member: m.d.member })
+                || unresolvedHelpReply({ text: m.d.content, locale: m.d.author?.locale, messageId: m.d.id });
+              if (inGeneral) this.lastGeneralMentionReplyMs = Date.now();
+              await this.replyWithTyping(m.d.channel_id, {
+                ...help.payload,
+                message_reference: m.d.id ? { message_id: m.d.id } : undefined,
+              }, env);
+              if (!help.resolved) {
+                escalateHelpToOwner({
+                  api: (mm, rr, bb) => this.api(mm, rr, bb), env, store: this.getTeamStore(),
+                  guildId: m.d.guild_id, channelId: m.d.channel_id, messageId: m.d.id,
+                  member: m.d.member, text: m.d.content,
+                }).catch(() => {});
+              }
+              break;
+            }
             // Audio adjunto sin STT en el Worker: aviso explícito, nunca silencio ni fallback genérico.
             const hasAudio = Array.isArray(m.d.attachments) && m.d.attachments.some((a) => /\.(mp3|wav|ogg|m4a)$/i.test(String(a?.filename || a?.name || "")));
             if (hasAudio) {
@@ -1733,6 +1860,7 @@ export class GatewayBot extends DurableObject {
               authorName: m.d.member?.nick || m.d.author?.global_name || m.d.author?.username || "Piloto",
               persona: botPersona,
               env,
+              extraContext: formatWeekScopeLine(weeklyBriefingData, detectChatLang(m.d.content, "es")),
             }))) || { content: mentionFallbackReply(detectChatLang(m.d.content, "es"), env.PUBLIC_SITE_ORIGIN) };
             const finalContent = convOut && convOut.content ? convOut.content : mentionFallbackReply(detectChatLang(m.d.content, "es"), env.PUBLIC_SITE_ORIGIN);
             if (inGeneral) this.lastGeneralMentionReplyMs = Date.now();
@@ -2044,7 +2172,9 @@ export class GatewayBot extends DurableObject {
         if (env.PROMO_CAMPAIGN_ENABLED === "1") {
           await this.getPromoCampaign().tick().catch((e) => log({ msg: "promo_campaign_err", error: String(e && e.message).slice(0, 120) }));
         }
-        await this.runOwnerDigestNow({ mode: "scheduled" }).catch((e) => log({ msg: "owner_digest_err", error: String(e && e.message).slice(0, 120) }));
+        await this.runMergedOwnerDigest({ mode: "scheduled" }).catch((e) => log({ msg: "owner_digest_err", error: String(e && e.message).slice(0, 120) }));
+        await this.runSiteHealthWatch().catch((e) => log({ msg: "site_health_err", error: String(e && e.message).slice(0, 120) }));
+        await this.sweepOnboardingPending().catch((e) => log({ msg: "onboard_sweep_err", error: String(e && e.message).slice(0, 120) }));
         await this.sendWeeklyBriefing({ dryRun: false });
         await this.syncBopLaps({ dryRun: false });
         await this.runRadar({ dryRun: false });

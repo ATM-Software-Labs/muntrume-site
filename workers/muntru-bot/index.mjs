@@ -40,6 +40,7 @@ import { handleIncomingBotEmail } from "./bot-email.mjs";
 import { publishLiveryToDesigns } from "./liveries-sync.mjs";
 import { guardDiscordWrite, enforceEphemeralInGeneral } from "./channel-roles.mjs";
 import { classifySelfRoleReply } from "./owner-digest.mjs";
+import { isOwnerOpsInteraction } from "./owner-ops.mjs";
 export { GatewayBot } from "./gateway.mjs";
 
 async function discordRestApi(env, method, route, body, reason) {
@@ -634,9 +635,12 @@ export default {
         cmdName === "estado-bot" ||
         cmdName === "pack-promo" ||
         cmdName === "Reenviar a…" ||
+        cmdName === "alerts" ||
+        cmdName === "digest" ||
         isPersistedAssistantCommand(interaction) ||
         cid.startsWith("fwd:") ||
-        /^ann_lang:(es|en|ca)$/.test(cid);
+        /^ann_lang:(es|en|ca)$/.test(cid) ||
+        cid.startsWith("help:alberto:");
       // Never block fast slash commands (/rapido, /salud, /estado, /ayuda, /consejo, etc.) on DO RPC!
       const stub = needsDoStub && env.GATEWAY ? await configureGateway(env) : null;
       if (env.GATEWAY && interaction.type === 2 && cmdName) {
@@ -653,6 +657,22 @@ export default {
       if (racesTr) return json(racesTr); // #races translate button: ephemeral, only for the person who pressed it
       const bopAutoOut = interaction.type === 4 ? handleBopLapsAutocomplete(interaction, weeklyBriefingData) : null;
       if (bopAutoOut) return json(bopAutoOut.response);
+      if (isOwnerOpsInteraction(interaction) && env.GATEWAY) {
+        ctx.waitUntil((async () => {
+          const s = stub || await configureGateway(env);
+          const persisted = s && typeof s.handleOwnerOpsRemote === "function"
+            ? await s.handleOwnerOpsRemote(interaction)
+            : { type: 4, data: { flags: 64, content: "No se pudo completar. · Could not complete." } };
+          const data = persisted && persisted.data ? persisted.data : persisted;
+          const appId = String(env.DISCORD_APPLICATION_ID || "");
+          await fetch("https://discord.com/api/v10/webhooks/" + appId + "/" + interaction.token + "/messages/@original", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ allowed_mentions: { parse: [] }, ...data }),
+          });
+        })().catch((e) => console.error(JSON.stringify({ msg: "owner_ops_followup_failed", error: String(e && e.message).slice(0, 120) }))));
+        return json({ type: 5, data: { flags: 64 } });
+      }
       const own = handleAutosortInteraction(interaction, { stub, env });
       const selfRoleOut = own ? null : await handleSelfRoleInteraction(interaction, { env, api: (m, r, b, why) => discordRestApi(env, m, r, b, why) });
       if (selfRoleOut && env.GATEWAY) {
@@ -663,6 +683,12 @@ export default {
         })().catch(() => {}));
       }
       const langOut = (own || selfRoleOut) ? null : await handleLanguageOnboardingInteraction(interaction, { api: (m, r, b, why) => discordRestApi(env, m, r, b, why) });
+      if (langOut && env.GATEWAY) {
+        ctx.waitUntil((async () => {
+          const s = stub || env.GATEWAY.getByName("main");
+          if (s && typeof s.noteOnboardingInteraction === "function") await s.noteOnboardingInteraction(interaction, langOut);
+        })().catch(() => {}));
+      }
       const bopStub = cmdName === "bop-laps" && env.GATEWAY ? await configureGateway(env) : null;
       const cachedLaps = bopStub ? await bopStub.getBopLapsCache({ refreshIfStale: false }).catch(() => null) : null;
       if (bopStub) ctx.waitUntil(bopStub.getBopLapsCache({ refreshIfStale: true }).catch(() => null));
