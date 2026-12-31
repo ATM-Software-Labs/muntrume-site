@@ -271,14 +271,13 @@ test("gateway hooks the audio module and wrangler stays within 64 bindings", () 
   assert.match(gw, /messageHasAudio/);
   assert.doesNotMatch(gw, /No puedo transcribir audio todavía/);
   const wrangler = readFileSync(join(workerDir, "muntru-bot.wrangler.jsonc"), "utf8");
-  assert.match(wrangler, /"ai": \{ "binding": "AI" \}/);
-  assert.match(wrangler, /"AUDIO_ENABLED": "0"/);
-  assert.match(wrangler, /"AUDIO_TTS_ENABLED": "0"/);
+  assert.doesNotMatch(wrangler, /"AUDIO_ENABLED"/);
+  assert.doesNotMatch(wrangler, /"ai": \{ "binding": "AI" \}/);
   const varsMatch = wrangler.match(/"vars"\s*:\s*\{([\s\S]*?)\n\s*\}/);
   const doMatch = wrangler.match(/"bindings"\s*:\s*\[([^\]]*)\]/);
   const doCount = doMatch ? (doMatch[1].match(/"name"\s*:/g) || []).length : 0;
   const varCount = varsMatch ? (varsMatch[1].match(/^\s{4}"[A-Z0-9_]+"\s*:/gm) || []).length : 0;
   const aiCount = /"ai"\s*:\s*\{/.test(wrangler) ? 1 : 0;
-  assert.equal(doCount + varCount + aiCount, 62);
+  assert.equal(doCount + varCount + aiCount, 59);
   assert.ok(doCount + varCount + aiCount <= 64);
 });

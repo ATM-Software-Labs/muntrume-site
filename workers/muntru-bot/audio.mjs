@@ -3,7 +3,8 @@
  *
  * Detects Discord voice messages (IS_VOICE_MESSAGE) and .ogg/.mp3/.wav/.m4a (or audio/*) attachments
  * in DMs and in allowed channels where the bot is mentioned. Fetches into memory, transcribes, drops
- * the buffer. Flags AUDIO_ENABLED / AUDIO_TTS_ENABLED default off.
+ * the buffer. Flags AUDIO_ENABLED / AUDIO_TTS_ENABLED default off (code defaults;
+ * wrangler.jsonc is shielded). Workers AI uses env.AI when the dashboard binding exists.
  */
 import { detectChatLang } from "./teammate.mjs";
 import { mentionFallbackReply, withReplyTimeout } from "./lang.mjs";
