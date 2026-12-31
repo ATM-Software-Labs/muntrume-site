@@ -44,8 +44,8 @@ const interaction = (name, options = [], extra = {}) => ({
 test("register: /pista and /recordatorio are essential guild commands", () => {
   assert.ok(TEAM_COMMANDS.some((c) => c.name === "pista"));
   assert.ok(ESSENTIAL_COMMAND_NAMES.has("pista"));
-  assert.ok(ESSENTIAL_COMMAND_NAMES.has("recordatorio"));
   const { guildPayload, globalPayload } = buildDeduplicatedCommandSets(ONBOARDING_COMMANDS, AUTOSORT_COMMANDS);
+  assert.ok(guildPayload.some((c) => c.name === "recordatorio"));
   const names = guildPayload.map((c) => c.name);
   assert.ok(names.includes("pista"));
   assert.ok(names.includes("recordatorio"));

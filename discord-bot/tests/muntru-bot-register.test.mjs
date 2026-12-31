@@ -6,6 +6,9 @@ import {
   retryDelayMs,
   upsertCommands,
 } from "../../workers/muntru-bot/register.mjs";
+import { syncRegisteredCommands } from "../../workers/muntru-bot/command-sync.mjs";
+import { ALL_COMMANDS } from "../../scripts/discord-onboarding-bot.mjs";
+import { AUTOSORT_COMMANDS, buildDeduplicatedCommandSets } from "../../workers/muntru-bot/commands.mjs";
 
 test("retryDelayMs prefers JSON retry_after and falls back to Retry-After", () => {
   assert.equal(retryDelayMs({ get: () => "9" }, { retry_after: 1.25 }), 1250);
@@ -96,4 +99,63 @@ test("upsertCommands skips PATCH when a command is unchanged", async () => {
   assert.equal(result.created, 0);
   assert.equal(calls.filter((c) => c.method === "PATCH").length, 1);
   assert.equal(calls.find((c) => c.method === "PATCH").url, "https://example.test/commands/11");
+});
+
+test("registered guild set includes every ALL_COMMANDS entry, including the new live commands", () => {
+  const { guildPayload, globalPayload } = buildDeduplicatedCommandSets(ALL_COMMANDS, AUTOSORT_COMMANDS);
+  const registered = new Set(guildPayload.map((c) => c.name));
+  for (const cmd of ALL_COMMANDS) {
+    assert.ok(registered.has(cmd.name), "ALL_COMMANDS missing from registered set: " + cmd.name);
+  }
+  for (const name of ["laps", "tracks", "cars", "guia", "onboarding"]) {
+    assert.ok(registered.has(name), "live command not registered: " + name);
+  }
+  assert.deepEqual(globalPayload, []);
+});
+
+test("upsert keeps leftover guild and global commands unless prune=true", async () => {
+  const calls = [];
+  const request = async (method, url, body) => {
+    calls.push({ method, url, body });
+    if (method === "GET" && url.endsWith("/guild")) {
+      return { ok: true, status: 200, data: [
+        { id: "g1", type: 1, name: "laps", description: "Laps" },
+        { id: "g2", type: 1, name: "legacy-guild", description: "Keep me" },
+      ] };
+    }
+    if (method === "GET" && url.endsWith("/global")) {
+      return { ok: true, status: 200, data: [
+        { id: "c1", type: 1, name: "global-keep", description: "Global" },
+      ] };
+    }
+    return { ok: true, status: method === "DELETE" ? 204 : 200, data: body || null };
+  };
+  const kept = await syncRegisteredCommands({
+    guildUrl: "https://example.test/guild",
+    globalUrl: "https://example.test/global",
+    guildPayload: [{ name: "laps", description: "Laps" }],
+    globalPayload: [],
+    prune: false,
+    request,
+    log: () => {},
+  });
+  assert.equal(kept.ok, true);
+  assert.equal(kept.global.skippedScope, true);
+  assert.equal(calls.some((c) => c.method === "PUT"), false);
+  assert.equal(calls.some((c) => c.method === "DELETE"), false);
+  assert.equal(calls.some((c) => c.method === "GET" && c.url.endsWith("/global")), false);
+
+  const pruned = await syncRegisteredCommands({
+    guildUrl: "https://example.test/guild",
+    globalUrl: "https://example.test/global",
+    guildPayload: [{ name: "laps", description: "Laps" }],
+    globalPayload: [],
+    prune: true,
+    request,
+    log: () => {},
+  });
+  assert.equal(pruned.ok, true);
+  assert.equal(pruned.guild.deleted, 1);
+  assert.equal(calls.some((c) => c.method === "DELETE" && c.url.endsWith("/g2")), true);
+  assert.equal(calls.some((c) => c.method === "DELETE" && c.url.endsWith("/c1")), false);
 });
