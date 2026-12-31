@@ -198,6 +198,7 @@ function Test-SetupTree {
 
 function Find-FuelWingModule {
   $candidates = @(
+    (Join-Path (Join-Path $repoRoot "scripts") "setup-fuel-aero-validate.mjs"),
     (Join-Path (Join-Path $repoRoot "scripts") "setup-fuel-wing.mjs"),
     (Join-Path (Join-Path $repoRoot "scripts") "validate-setup-fuel-wing.mjs"),
     (Join-Path (Join-Path $repoRoot "scripts") "fuel-wing-validate.mjs"),
@@ -221,6 +222,35 @@ function Find-FuelWingModule {
     }
   }
   return $null
+}
+
+function Get-FuelWingSummaryFromModule {
+  $nodeCmd = Get-Command node -ErrorAction SilentlyContinue
+  if ($null -eq $nodeCmd) {
+    return $null
+  }
+  $js = "import path from 'node:path'; import { pathToFileURL } from 'node:url'; const root = process.cwd(); const mod = await import(pathToFileURL(path.join(root, 'scripts', 'setup-fuel-aero-validate.mjs')).href); const ctx = mod.loadDefaultContext(root); const report = mod.validateSetupTree({ srcDir: path.join(root, 'public', 'setups'), rules: ctx.rules, manifest: ctx.manifest, bopLaps: ctx.bopLaps }); const c = report.counts; process.stdout.write(JSON.stringify({ cars: c.cars, sto: c.sto, ok: c.ok, setupsWithRed: c.setupsWithRed, redAlerts: c.redAlerts, warnings: c.warnings }));"
+  $prev = Get-Location
+  try {
+    Set-Location -LiteralPath $repoRoot
+    $raw = $js | & node --input-type=module -
+    $code = $LASTEXITCODE
+  } finally {
+    Set-Location -LiteralPath $prev
+  }
+  if ($code -ne 0) {
+    return $null
+  }
+  $text = (($raw | ForEach-Object { "$_" }) -join "").Trim()
+  if ([string]::IsNullOrWhiteSpace($text)) {
+    return $null
+  }
+  try {
+    $parsed = $text | ConvertFrom-Json
+  } catch {
+    return $null
+  }
+  return ("cars=" + $parsed.cars + " sto=" + $parsed.sto + " ok=" + $parsed.ok + " redSetups=" + $parsed.setupsWithRed + " redAlerts=" + $parsed.redAlerts + " warnings=" + $parsed.warnings)
 }
 
 function Get-HostExe {
@@ -322,7 +352,8 @@ $zipSearchRoots = @(
   (Join-Path (Join-Path $repoRoot "public") "downloads"),
   (Join-Path $repoRoot "packs"),
   (Join-Path $repoRoot "dist"),
-  (Join-Path $repoRoot "_site")
+  (Join-Path $repoRoot "_site"),
+  (Join-Path $repoRoot "artifacts")
 )
 foreach ($root in $zipSearchRoots) {
   if (Test-Path -LiteralPath $root) {
@@ -350,32 +381,12 @@ $fuelModule = Find-FuelWingModule
 if ($null -eq $fuelModule) {
   $fuelWingSummary = "sin datos"
 } else {
-  $manifestPath = Join-Path (Join-Path (Join-Path $repoRoot "public") "data") "setups-2027-s1-manifest.json"
-  if (Test-Path -LiteralPath $manifestPath) {
-    try {
-      $manifestRaw = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8
-      $manifest = $manifestRaw | ConvertFrom-Json
-      $items = @($manifest.items)
-      $withFuel = 0
-      $withWing = 0
-      foreach ($item in $items) {
-        if ($null -ne $item.fuelL) {
-          $withFuel = $withFuel + 1
-        }
-        $wingVal = $item.rearWingDeg
-        if ($null -eq $wingVal) {
-          $wingVal = $item.downforce
-        }
-        if ($null -ne $wingVal -and -not [string]::IsNullOrWhiteSpace([string]$wingVal)) {
-          $withWing = $withWing + 1
-        }
-      }
-      $fuelWingSummary = "setups=$($items.Count) fuel=$withFuel ala=$withWing"
-    } catch {
-      $fuelWingSummary = "sin datos"
-    }
-  } else {
+  $moduleSummary = Get-FuelWingSummaryFromModule
+  if ($null -eq $moduleSummary) {
     $fuelWingSummary = "sin datos"
+    Add-Fail "no se pudo leer el resumen de combustible y ala" "Ejecutar node scripts/setup-fuel-aero-validate.mjs en solo lectura y repetir scripts/qa-check.ps1."
+  } else {
+    $fuelWingSummary = $moduleSummary
   }
 }
 
@@ -419,7 +430,7 @@ if (-not (Test-Path -LiteralPath $smokePath)) {
 # Salida estricta: PASS/FAIL + 3 pasos
 $passSteps = @(
   "Mantener sin cambios src/lib/skins/studio-app.ts, desktop/src-tauri/src/live.rs y desktop/src/mmt-redesign.ts.",
-  "Resumen ala/combustible: $fuelWingSummary. Cuando exista el modulo de validacion, repetir scripts/qa-check.ps1.",
+  "Resumen ala/combustible: $fuelWingSummary. Si hay alertas rojas, revisar scripts/setup-fuel-aero-validate.mjs antes de empaquetar.",
   "Revisar workers/muntru-bot/muntru-bot.wrangler.jsonc y no superar 64 bindings."
 )
 

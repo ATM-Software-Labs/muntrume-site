@@ -188,7 +188,7 @@ npm ci; npm run check; npm run test:smoke
 
 ## Chequeo QA continuo (PowerShell 5.1 y 7+)
 
-`scripts/qa-check.ps1` es de **solo lectura**: no modifica, no borra y no sobrescribe archivos (tampoco `.sto`). Comprueba que `studio-app.ts`, `live.rs` y `mmt-redesign.ts` no tengan diffs, que `muntru-bot.wrangler.jsonc` no pase de 64 bindings, la integridad de los packs de setups (`.zip` si existen; si no, `public/setups/`) y ejecuta `scripts/smoke-check.ps1`. La salida es solo `PASS` o `FAIL` y 3 pasos. Si el módulo de combustible/ala aún no está en `main`, el resumen queda en `sin datos`.
+`scripts/qa-check.ps1` es de **solo lectura**: no modifica, no borra y no sobrescribe archivos (tampoco `.sto`). Comprueba que `studio-app.ts`, `live.rs` y `mmt-redesign.ts` no tengan diffs, que `muntru-bot.wrangler.jsonc` no pase de 64 bindings, la integridad de los packs de setups (`.zip` si existen; si no, `public/setups/`) y ejecuta `scripts/smoke-check.ps1`. La salida es solo `PASS` o `FAIL` y 3 pasos. El resumen de ala/combustible sale de `scripts/setup-fuel-aero-validate.mjs` (solo lectura, sin escribir informes). Si ese módulo no está, el resumen queda en `sin datos`.
 
 Desde la raíz del repo, en Windows:
 
