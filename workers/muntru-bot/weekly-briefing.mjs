@@ -12,10 +12,13 @@
 import { resolveInteractionLang } from "./lang.mjs";
 import { SERIES_GUIDES } from "./guides-hotlaps.mjs";
 import { isAutomatedPostBlocked, CHANNEL_ROUTES } from "./channel-policy.mjs";
+import { isExternalBrandText } from "./brand-filter.mjs";
+
+export { isExternalBrandText };
 
 const OVAL_RE = /\b(oval|nascar|dirt|short track|super speedway|superspeedway|speedway\s*-\s*oval|indy oval|legends|draft master|stock car|late model|modified|sprint car|midget|street stock|arca)\b/i;
 const EXCLUDED_SERIES_RE = /\b(fixed|regional[\s-]*tour|oval|nascar|dirt)\b/i;
-const EXTERNAL_BRAND_RE = /\b(hymo|vrs|cda|coach\s*dave|grid\s*and\s*go|p1doks|majors\s*garage|apex\s*racing\s*academy)\b/i;
+const EXTERNAL_BRAND_RE = { test: (s) => isExternalBrandText(s) };
 
 export const BRIEFING_VARIANTS = ["_Q", "_R", "_END", "_W"];
 

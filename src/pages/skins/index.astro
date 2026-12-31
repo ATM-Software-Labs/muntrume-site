@@ -1354,6 +1354,14 @@ const skinsSeoSchema = {
     });
     const boot = () => {
       try {
+        const token = (localStorage.getItem("mrt_vault_token") || localStorage.getItem("mm_token") || "").trim();
+        if (!token) {
+          localStorage.setItem("mmt_skins_guest_mode", "1");
+        }
+      } catch {
+        // Ignore storage errors
+      }
+      try {
         initSkinsStudio();
       } catch (err) {
         console.error("[MMT Skins Studio] Boot error:", err);

@@ -1,0 +1,231 @@
+{
+  "schemaVersion": 1,
+  "title": "Muntrume setup fuel + aero validation rules",
+  "currentBopSeason": "27S1",
+  "currentBopSeasonName": "2027 Season 1",
+  "notes": "Rules keyed by carId + trackId, with fallback to category. Values marked placeholder:true need Alberto confirmation before they are treated as measured garage data.",
+  "sources": {
+    "fuelPerLapL": "src/lib/setups-seo.ts getSetupTechSheet() high end of the published L/lap band, used as conservative consumption",
+    "fuelMarginL": "scripts/setup-manifest-27s1.mjs SETUP_VARIANT_MATRIX race safetyMarginL",
+    "extraSafetyLaps": "scripts/assistant/core.mjs fuelPlan default safetyLaps = 1",
+    "classFuelFillL": "scripts/generate-2027-s1-setups.ts CLASS_PRESETS.fuelL",
+    "classWingDeg": "scripts/generate-2027-s1-setups.ts CLASS_PRESETS.wingDeg",
+    "trackAeroBuckets": "scripts/generate-2027-s1-setups.ts trackAeroProfile()",
+    "carTrackMap": "setups-manifest.json compatibility.cars / compatibility.tracks / entries",
+    "lapTimes": "public/data/bop-laps-snapshot.json when a car+track lap exists"
+  },
+  "placeholdersNeedingConfirmation": [
+    {
+      "key": "pitStopAllowanceL",
+      "value": 1.0,
+      "reason": "No measured pit in-lap / out-lap fuel allowance exists in the repo. 1.0 L is a conservative placeholder."
+    },
+    {
+      "key": "tankCapacityL",
+      "reason": "Repo has no official tank sizes. Category tankCapacityL currently mirrors CLASS_PRESETS.fuelL fill values and companion/strategy defaults are inconsistent (60 L vs 104 L)."
+    },
+    {
+      "key": "defaultLapTimeSec",
+      "reason": "Used only when public/data/bop-laps-snapshot.json has no lap for that car+track."
+    },
+    {
+      "key": "sessionMinutes.qualy / sessionMinutes.endurance",
+      "reason": "Qualy uses a short lap count; endurance default 90 min is not taken from a single official series length."
+    },
+    {
+      "key": "wingDeg ranges",
+      "reason": "Windows are derived from CLASS_PRESETS.wingDeg plus the generator track aero delta, not from measured garage min/max per car."
+    },
+    {
+      "key": "fuelPerLapL for LMP3/GT4/CUP/TCR/ROAD",
+      "reason": "setups-seo.ts only publishes GTP/LMP2, GT3/GTE, Formula and a generic else band. Other categories reuse the else band 1.8-2.3 L/lap until Alberto confirms."
+    }
+  ],
+  "fuel": {
+    "fuelMarginL": 0.4,
+    "fuelMarginLPlaceholder": false,
+    "extraSafetyLaps": 1,
+    "extraSafetyLapsPlaceholder": false,
+    "pitStopAllowanceL": 1.0,
+    "pitStopAllowanceLPlaceholder": true,
+    "useConservativeHighConsumption": true
+  },
+  "session": {
+    "qualyLaps": 4,
+    "qualyLapsPlaceholder": true,
+    "raceMinutesDefault": 45,
+    "raceMinutesDefaultPlaceholder": false,
+    "enduranceMinutesDefault": 90,
+    "enduranceMinutesDefaultPlaceholder": true
+  },
+  "trackAero": {
+    "low": ["monza", "mans", "sarthe", "daytona", "spa", "paul ricard", "fuji", "road america", "bathurst", "watkins", "indianapolis"],
+    "high": ["hungar", "zandvoort", "barcelona", "suzuka", "laguna", "imola", "brands", "oulton", "cadwell", "tsukuba", "okayama", "vir", "barber", "navarra", "ledenon", "long beach", "adelaide", "st petersburg", "st. petersburg", "detroit"]
+  },
+  "trackAliases": {
+    "monza": "autodromo-nazionale-monza",
+    "spa": "circuit-de-spa-francorchamps",
+    "hungaroring": "hungaroring"
+  },
+  "categories": {
+    "GT3": {
+      "fuelPerLapL": 3.1,
+      "fuelPerLapLMin": 2.5,
+      "fuelPerLapLMax": 3.1,
+      "fuelPerLapPlaceholder": false,
+      "tankCapacityL": 60,
+      "tankCapacityLPlaceholder": true,
+      "defaultLapTimeSec": 110,
+      "defaultLapTimeSecPlaceholder": true,
+      "wingRequired": true,
+      "wingDeg": { "low": [4.5, 6.5], "medium": [6.0, 8.0], "high": [7.5, 9.5] },
+      "wingPlaceholder": true
+    },
+    "GTE": {
+      "fuelPerLapL": 3.1,
+      "fuelPerLapLMin": 2.5,
+      "fuelPerLapLMax": 3.1,
+      "fuelPerLapPlaceholder": false,
+      "tankCapacityL": 64,
+      "tankCapacityLPlaceholder": true,
+      "defaultLapTimeSec": 112,
+      "defaultLapTimeSecPlaceholder": true,
+      "wingRequired": true,
+      "wingDeg": { "low": [4.0, 6.0], "medium": [5.5, 7.5], "high": [7.0, 9.0] },
+      "wingPlaceholder": true
+    },
+    "GT4": {
+      "fuelPerLapL": 2.3,
+      "fuelPerLapLMin": 1.8,
+      "fuelPerLapLMax": 2.3,
+      "fuelPerLapPlaceholder": true,
+      "tankCapacityL": 48,
+      "tankCapacityLPlaceholder": true,
+      "defaultLapTimeSec": 115,
+      "defaultLapTimeSecPlaceholder": true,
+      "wingRequired": true,
+      "wingDeg": { "low": [2.0, 4.0], "medium": [3.5, 5.5], "high": [5.0, 7.0] },
+      "wingPlaceholder": true
+    },
+    "GTP": {
+      "fuelPerLapL": 3.4,
+      "fuelPerLapLMin": 2.9,
+      "fuelPerLapLMax": 3.4,
+      "fuelPerLapPlaceholder": false,
+      "tankCapacityL": 68,
+      "tankCapacityLPlaceholder": true,
+      "defaultLapTimeSec": 105,
+      "defaultLapTimeSecPlaceholder": true,
+      "wingRequired": true,
+      "wingDeg": { "low": [2.5, 4.5], "medium": [4.0, 6.0], "high": [5.5, 7.5] },
+      "wingPlaceholder": true
+    },
+    "LMP2": {
+      "fuelPerLapL": 3.4,
+      "fuelPerLapLMin": 2.9,
+      "fuelPerLapLMax": 3.4,
+      "fuelPerLapPlaceholder": false,
+      "tankCapacityL": 62,
+      "tankCapacityLPlaceholder": true,
+      "defaultLapTimeSec": 100,
+      "defaultLapTimeSecPlaceholder": true,
+      "wingRequired": true,
+      "wingDeg": { "low": [3.0, 5.0], "medium": [4.5, 6.5], "high": [6.0, 8.0] },
+      "wingPlaceholder": true
+    },
+    "LMP3": {
+      "fuelPerLapL": 2.3,
+      "fuelPerLapLMin": 1.8,
+      "fuelPerLapLMax": 2.3,
+      "fuelPerLapPlaceholder": true,
+      "tankCapacityL": 54,
+      "tankCapacityLPlaceholder": true,
+      "defaultLapTimeSec": 108,
+      "defaultLapTimeSecPlaceholder": true,
+      "wingRequired": true,
+      "wingDeg": { "low": [3.5, 5.5], "medium": [5.0, 7.0], "high": [6.5, 8.5] },
+      "wingPlaceholder": true
+    },
+    "FORMULA": {
+      "fuelPerLapL": 1.9,
+      "fuelPerLapLMin": 1.4,
+      "fuelPerLapLMax": 1.9,
+      "fuelPerLapPlaceholder": false,
+      "tankCapacityL": 34,
+      "tankCapacityLPlaceholder": true,
+      "defaultLapTimeSec": 95,
+      "defaultLapTimeSecPlaceholder": true,
+      "wingRequired": true,
+      "wingDeg": { "low": [11.5, 13.5], "medium": [13.0, 15.0], "high": [14.5, 16.5] },
+      "wingPlaceholder": true
+    },
+    "CUP": {
+      "fuelPerLapL": 2.3,
+      "fuelPerLapLMin": 1.8,
+      "fuelPerLapLMax": 2.3,
+      "fuelPerLapPlaceholder": true,
+      "tankCapacityL": 44,
+      "tankCapacityLPlaceholder": true,
+      "defaultLapTimeSec": 115,
+      "defaultLapTimeSecPlaceholder": true,
+      "wingRequired": true,
+      "wingDeg": { "low": [3.0, 5.0], "medium": [4.5, 6.5], "high": [6.0, 8.0] },
+      "wingPlaceholder": true
+    },
+    "TCR": {
+      "fuelPerLapL": 2.3,
+      "fuelPerLapLMin": 1.8,
+      "fuelPerLapLMax": 2.3,
+      "fuelPerLapPlaceholder": true,
+      "tankCapacityL": 38,
+      "tankCapacityLPlaceholder": true,
+      "defaultLapTimeSec": 118,
+      "defaultLapTimeSecPlaceholder": true,
+      "wingRequired": true,
+      "wingDeg": { "low": [1.5, 3.5], "medium": [3.0, 5.0], "high": [4.5, 6.5] },
+      "wingPlaceholder": true
+    },
+    "ROAD": {
+      "fuelPerLapL": 2.3,
+      "fuelPerLapLMin": 1.8,
+      "fuelPerLapLMax": 2.3,
+      "fuelPerLapPlaceholder": true,
+      "tankCapacityL": 42,
+      "tankCapacityLPlaceholder": true,
+      "defaultLapTimeSec": 120,
+      "defaultLapTimeSecPlaceholder": true,
+      "wingRequired": true,
+      "wingDeg": { "low": [1.0, 3.0], "medium": [2.5, 4.5], "high": [4.0, 6.0] },
+      "wingPlaceholder": true
+    }
+  },
+  "carTrackOverrides": [
+    {
+      "carId": "bmwm4gt3",
+      "trackId": "autodromo-nazionale-monza",
+      "bopSeason": "27S1",
+      "lapTimeSec": 105.718,
+      "lapTimeSource": "public/data/bop-laps-snapshot.json BMW M4 GT3 EVO Monza 1:45.718",
+      "fuelPerLapL": 3.1,
+      "fuelPerLapPlaceholder": false,
+      "notes": "Lap time is real BoP snapshot data. Consumption still uses the GT3 conservative high band until a measured burn is confirmed."
+    },
+    {
+      "carId": "porsche992rgt3",
+      "trackId": "autodromo-nazionale-monza",
+      "bopSeason": "27S1",
+      "lapTimeSec": 105.719,
+      "lapTimeSource": "public/data/bop-laps-snapshot.json Porsche 911 GT3 R (992) Monza 1:45.719",
+      "fuelPerLapL": 3.1,
+      "fuelPerLapPlaceholder": false
+    },
+    {
+      "carId": "chevyvettez06rgt3",
+      "trackId": "autodromo-nazionale-monza",
+      "bopSeason": "27S1",
+      "fuelPerLapL": 3.1,
+      "fuelPerLapPlaceholder": false,
+      "notes": "No Z06 Monza lap in the current BoP snapshot; lap time falls back to category default until confirmed."
+    }
+  ]
+}

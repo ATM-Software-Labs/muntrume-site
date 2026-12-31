@@ -1,4 +1,5 @@
 import { isGeneralChannel, isAutomatedPostBlocked, CHANNEL_ROUTES, sanitizeBotText } from "./channel-policy.mjs";
+import { resolveActiveWeekNum } from "./weekly-briefing.mjs";
 import { composeNaturalReply, detectSimracingTopic } from "./voice-lexicon.mjs";
 
 export const DEFAULT_REACT_COOLDOWN_MS = 5 * 60_000;
@@ -378,10 +379,11 @@ export async function runAutonomousPulse({
   const setupsCh = String(env.DISCORD_CH_SETUPS || CHANNEL_ROUTES.setups || "1218987338600939590").trim();
   const bopCh = String(env.DISCORD_CH_BOP_LAPS || "1581819115767599194").trim();
 
-  const w1 = Array.isArray(weeklyData?.weeks) ? weeklyData.weeks[0] : null;
-  const tracksLabel = w1 && Array.isArray(w1.tracks) && w1.tracks.length
-    ? w1.tracks.slice(0, 2).join(" · ")
-    : "Autodromo Nazionale Monza · Watkins Glen International";
+  const weekNum = resolveActiveWeekNum(weeklyData, new Date(nowMs));
+  const active = Array.isArray(weeklyData?.weeks) ? weeklyData.weeks.find((w) => Number(w.weekNum) === Number(weekNum)) : null;
+  const tracksLabel = active && Array.isArray(active.tracks) && active.tracks.length
+    ? active.tracks.slice(0, 2).join(" · ")
+    : "calendario de esta semana desconocido";
 
   const condCount = Array.isArray(conditionsData?.events) ? conditionsData.events.length : 0;
   const setupTotal = Number(setupsSnapshot?.totalRealVariantSto || setupsSnapshot?.localTeam2027S1?.totalRealVariantSto || 0);

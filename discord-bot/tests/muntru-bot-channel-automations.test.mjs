@@ -65,8 +65,8 @@ test("SETUPS / AUTOMATED / COMMUNITY posts are brief, structured, trilingual, no
       assert.ok(p && p.content.length > 40 && p.content.length < 700, name + lang);
       assert.match(p.content, /^\*\*/, "starts with a bold title, no emoji");
       assert.ok(!/faq|preguntas frecuentes|support ticket|¿en qué puedo ayudarte|how can i help/i.test(p.content));
-      assert.ok(!/https?:\/\/(?!muntru\.me)/.test(p.content), "links only to muntru.me");
-      assert.ok(!/<https:\/\/muntru\.me\/[^>]*>/.test(p.content) || /<https:\/\/muntru\.me\/(guides|tracks|setups|calendar|bop|recursos)\/>/.test(p.content));
+      assert.ok(!/https?:\/\/(?!(?:[a-z0-9-]+\.)?muntru\.me)/.test(p.content), "links only to muntru.me");
+      assert.ok(!/<https:\/\/(?:[a-z0-9-]+\.)?muntru\.me\/[^>]*>/.test(p.content) || /<https:\/\/(?:muntru\.me\/(guides|tracks|setups|calendar|bop|recursos|noticias|overlay)|skins\.muntru\.me)\//.test(p.content));
       all.push(p.content);
     }
   }

@@ -5,6 +5,9 @@
 $ErrorActionPreference = "Continue"
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
+if (-not $repoRoot) {
+  $repoRoot = (Get-Location).Path
+}
 $failed = 0
 $rows = @()
 $nullDevice = "NUL"
@@ -14,6 +17,9 @@ if ($env:OS -ne "Windows_NT") {
 $curlBin = "curl.exe"
 if (-not (Get-Command "curl.exe" -ErrorAction SilentlyContinue)) {
   $curlBin = "curl"
+  if (Test-Path -LiteralPath "/usr/bin/curl") {
+    $curlBin = "/usr/bin/curl"
+  }
 }
 
 function Add-Check([string]$name, [bool]$ok, [string]$detail) {

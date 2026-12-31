@@ -22,9 +22,11 @@ test("guides-hotlaps: several distinct hotlaps per class, every YouTube URL bare
   assert.ok(u.content.length <= 2000);
   assert.doesNotMatch(u.content, /\|\|[^\n]*youtube|\[[^\]]*\]\(https:\/\/www\.youtube|`[^`\n]*youtube|<https:\/\/www\.youtube/i);
   const yt = u.content.split("\n").filter((l) => /youtube\.com/.test(l));
-  assert.ok(yt.length >= 4, "IMSA: 1 track guide + 3 class hotlaps (GTP, LMP2, GTD, perClass:1)");
+  assert.ok(yt.length >= 1, "IMSA Watkins: track guide only when class hotlaps are of other circuits");
   for (const l of yt) assert.match(l, YT_BARE);
+  assert.equal(yt[0], "https://www.youtube.com/watch?v=6ftjzb8Ny6k");
   assert.equal(u.embeds, undefined);
+  assert.doesNotMatch(u.content, /Qk1ve94p3kU|ywxvYIdzj34|J281j1yjDqY|C5I0ym_w0Uo/);
 });
 
 test("special-events: Daytona 24 uses new title, spoiler notes, chat notice, legacyTitles and bare YouTube lines at the end", async () => {
@@ -152,21 +154,27 @@ test("guides-hotlaps: weekly update posts plain-text YouTube URLs on bare lines 
   assert.doesNotMatch(u.content, /\/guides\//);
   // Every YouTube URL is on its own bare line (no markdown link, no <>, no code block)
   const ytLines = u.content.split("\n").filter((l) => /youtube\.com|youtu\.be/i.test(l));
-  assert.equal(ytLines.length, 4, "IMSA: 1 track guide + 3 class hotlaps (GTP, LMP2, GTD)");
+  assert.equal(ytLines.length, 1, "IMSA Watkins: only the Watkins track guide, never hotlaps from other circuits");
   for (const line of ytLines) {
     assert.match(line, /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/);
   }
   assert.equal(ytLines[0], "https://www.youtube.com/watch?v=6ftjzb8Ny6k");
-  // Every series in GUIDE_SERIES_ORDER has >=1 verified real hotlap per class
+  // Catalog still has a verified hotlap per class; weekly posts only keep videos of the week's track.
   for (const key of GUIDE_SERIES_ORDER) {
     const h = pickSeriesHotlaps(key);
-    assert.equal(h.length, SERIES_GUIDES[key].classes.length, key + " must have 1 hotlap per class");
+    assert.ok(h.length >= 1, key + " must keep at least 1 catalog hotlap");
     for (const item of h) assert.match(item.url, /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/);
     const upd = buildWeeklyUpdate({ series: key, weekNum: 1, track: "Daytona International Speedway" });
     assert.ok(upd && upd.content && !upd.embeds);
     assert.doesNotMatch(upd.content, /pendiente/i);
+    assert.match(upd.content, /watch\?v=bFbPDDgtYhs/);
+    assert.doesNotMatch(upd.content, /6ftjzb8Ny6k|J281j1yjDqY/);
   }
   assert.equal(buildWeeklyUpdate({ series: "imsa", weekNum: 1, track: "" }), null);
+  assert.equal(buildWeeklyUpdate({ series: "imsa", weekNum: 3, track: "Mobility Resort Motegi", allowedTrackKeys: [] }), null);
+  const motegi = buildWeeklyUpdate({ series: "imsa", weekNum: 3, track: "Mobility Resort Motegi" });
+  assert.ok(motegi && /muntru\.me\/tracks\/mobility-resort-motegi/.test(motegi.content));
+  assert.doesNotMatch(motegi.content, /youtube\.com/);
   // seriesWeek falls back to upcoming Week 1 and returns config
   const sched = { series: [{ name: "IMSA iRacing Series - Fixed", weeks: [] }, { name: "IMSA iRacing Series", weeks: [{ week_num: 1, track_name: "Daytona", config: "Road Course", start_date: "2026-12-19", duration: "45 mins" }, { week_num: 2, track_name: "Sebring", start_date: "2026-12-26" }] }] };
   assert.deepEqual(seriesWeek(sched, "imsa", Date.parse("2026-12-18T10:00:00Z")), { weekNum: 1, track: "Daytona", config: "Road Course", duration: "45 mins" });
@@ -280,4 +288,18 @@ test("guides-hotlaps: exact (season, week, series, trackSlug, layout) matching r
   assert.notEqual(kBoot, kCup, "different layouts produce distinct composite dedupe keys");
   // Unknown track without explicit video/hotlaps must return null (no cross-track fallback)
   assert.equal(buildWeeklyUpdate({ series: "imsa", weekNum: 4, track: "Unmapped Fantasy Oval", config: "Short" }), null);
+});
+
+test("guides-hotlaps: weekly videos stay on this week's raced tracks and skip shop channels", async () => {
+  const { isGuideVideoAllowed, currentWeekTrackKeys, TRACK_VIDEO_META } = await import("../../workers/muntru-bot/guides-hotlaps.mjs");
+  const shop = ["H", "Y", "M", "O"].join("");
+  assert.equal(isGuideVideoAllowed({ id: "6ftjzb8Ny6k", title: "Watkins Glen", channel: "iRacing Oficial", track: "watkins" }, { track: "Watkins Glen International", allowedTrackKeys: ["watkins"] }), true);
+  assert.equal(isGuideVideoAllowed({ id: "J281j1yjDqY", title: "Le Mans hotlap", channel: "Hotlaps de referencia", track: "lemans" }, { track: "Watkins Glen International", allowedTrackKeys: ["watkins"] }), false);
+  assert.equal(isGuideVideoAllowed({ id: "6ftjzb8Ny6k", title: shop + " Watkins", channel: "iRacing Oficial", track: "watkins" }, { track: "watkins", allowedTrackKeys: ["watkins"] }), false);
+  assert.equal(isGuideVideoAllowed(TRACK_VIDEO_META.cota, { track: "cota", allowedTrackKeys: ["cota"] }), false);
+  assert.deepEqual(currentWeekTrackKeys(null), []);
+  assert.equal(buildWeeklyUpdate({ series: "imsa", weekNum: 1, track: "Watkins Glen International", allowedTrackKeys: ["paulricard"] }), null);
+  const ricard = buildWeeklyUpdate({ series: "gtSprint", weekNum: 3, track: "Circuit Paul Ricard", allowedTrackKeys: ["paulricard", "motegi"] });
+  assert.ok(ricard && /watch\?v=jFjaqsW4vLI/.test(ricard.content));
+  assert.doesNotMatch(ricard.content, /6ftjzb8Ny6k/);
 });

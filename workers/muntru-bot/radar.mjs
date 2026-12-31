@@ -16,7 +16,9 @@
 
 import { resolveInteractionLang } from "./lang.mjs";
 import { isAutomatedPostBlocked, CHANNEL_ROUTES } from "./channel-policy.mjs";
-import { youtubeId } from "./guides-hotlaps.mjs";
+import { youtubeId, trackKey, currentWeekTrackKeys, isGuideVideoAllowed } from "./guides-hotlaps.mjs";
+import { preferOwnItem } from "./own-links.mjs";
+import { isExternalBrandText } from "./brand-filter.mjs";
 import { buildSpecialEventThread } from "./special-events-forum.mjs";
 import {
   buildRadarSourcesConfig,
@@ -155,11 +157,24 @@ export function isRadarRelevant(item) {
   return RELEVANT_RE.test(text);
 }
 
+/** YouTube items only when they name a track raced this week. Unknown week tracks: drop every video. */
+export function isRadarVideoAllowed(item, allowedTrackKeys = []) {
+  if (!item) return false;
+  const src = String(item.source || "").toLowerCase();
+  const isYt = src === "youtube" || Boolean(youtubeId(item.url));
+  if (!isYt) return true;
+  if (isExternalBrandText(item.title) || isExternalBrandText(item.channel) || isExternalBrandText(item.summary)) return false;
+  if (!Array.isArray(allowedTrackKeys) || !allowedTrackKeys.length) return false;
+  const mentioned = trackKey((item.title || "") + " " + (item.summary || ""));
+  if (!mentioned) return false;
+  return allowedTrackKeys.includes(mentioned) && isGuideVideoAllowed({ id: youtubeId(item.url) || "xxxxxxxxxxx", title: item.title, channel: item.channel, track: mentioned }, { allowedTrackKeys });
+}
+
 /**
  * Fetches live items from modular Radar connectors (Official iRacing RSS, YouTube, Reddit, and optional X.com),
  * merges with the local Race Forum feed fallback, filters strictly, and deduplicates by URL/ID.
  */
-export async function fetchLiveRadarItems({ fetchImpl = globalThis.fetch, fallbackItems = [], env = {}, sourcesConfig = null } = {}) {
+export async function fetchLiveRadarItems({ fetchImpl = globalThis.fetch, fallbackItems = [], env = {}, sourcesConfig = null, allowedTrackKeys = null } = {}) {
   const cfg = buildRadarSourcesConfig(env, sourcesConfig);
   const gathered = [];
   const sourcesStatus = {
@@ -195,10 +210,12 @@ export async function fetchLiveRadarItems({ fetchImpl = globalThis.fetch, fallba
   const filtered = [];
   for (const item of gathered) {
     if (!isRadarRelevant(item)) continue;
-    const key = normalizeItemKey(item);
+    if (Array.isArray(allowedTrackKeys) && !isRadarVideoAllowed(item, allowedTrackKeys)) continue;
+    const owned = preferOwnItem(item, env.PUBLIC_SITE_ORIGIN || "https://muntru.me");
+    const key = normalizeItemKey(owned);
     if (seen.has(key)) continue;
     seen.add(key);
-    filtered.push({ ...item, dedupeKey: key });
+    filtered.push({ ...owned, dedupeKey: key });
   }
 
   return { items: filtered, sourcesStatus };
@@ -299,6 +316,7 @@ export async function runRadarCycle({
   force = false,
   dryRun = false,
   now = new Date(),
+  weeklyData = null,
 }) {
   const nowMs = now instanceof Date ? now.getTime() : Number(now) || Date.now();
   const lastRunMs = store ? Number((await store.get("radar_last_run_ms")) || 0) : 0;
@@ -308,7 +326,8 @@ export async function runRadarCycle({
 
   const fallbackItems = Array.isArray(fallbackFeed?.items) ? fallbackFeed.items : [];
   const xSourcesCount = Number(fallbackFeed?.sourcesChecked?.xCuratedSources?.count || 12);
-  const { items, sourcesStatus } = await fetchLiveRadarItems({ fetchImpl, fallbackItems, env, sourcesConfig });
+  const allowedTrackKeys = currentWeekTrackKeys(weeklyData && weeklyData.guideSchedule, nowMs);
+  const { items, sourcesStatus } = await fetchLiveRadarItems({ fetchImpl, fallbackItems, env, sourcesConfig, allowedTrackKeys });
 
   const prevSeen = store ? (await store.get("radar_seen_ids")) : [];
   const seenSet = new Set(Array.isArray(prevSeen) ? prevSeen : []);
@@ -441,7 +460,8 @@ export function handleRadarInteraction(interaction, fallbackFeed = null, env = {
 
   const lang = resolveInteractionLang(interaction);
 
-  const rawItems = Array.isArray(fallbackFeed?.items) ? fallbackFeed.items.filter(isRadarRelevant) : [];
+  const allowedTrackKeys = currentWeekTrackKeys(env.weeklyData && env.weeklyData.guideSchedule, Date.now());
+  const rawItems = Array.isArray(fallbackFeed?.items) ? fallbackFeed.items.filter(isRadarRelevant).filter((it) => isRadarVideoAllowed(it, allowedTrackKeys)).map((it) => preferOwnItem(it, env.PUBLIC_SITE_ORIGIN || "https://muntru.me")) : [];
   const filtered = sourceFilter === "todas"
     ? rawItems
     : rawItems.filter((it) => String(it.source || "").toLowerCase() === sourceFilter);

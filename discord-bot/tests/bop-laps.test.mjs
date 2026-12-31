@@ -142,6 +142,8 @@ test("bop-laps: enforces max 1/day automatic post ONLY on new weekly records & e
   assert.equal(cmdGeneral.response.data.flags, 64);
   assert.ok(cmdGeneral.response.data.embeds.length >= 1);
   assert.ok(cmdGeneral.response.data.embeds[0].fields.length >= 1);
+  assert.equal(cmdGeneral.response.data.embeds[0].thumbnail.url, "https://muntru.me/og/garage.png");
+  assert.equal(cmdGeneral.response.data.embeds[0].author.icon_url, "https://muntru.me/assets/img/logo-128.png");
   assert.match(cmdGeneral.response.data.content, /^[A-Za-z0-9]/);
   assert.doesNotMatch(JSON.stringify(cmdGeneral.response.data), /\bhymo\b|◈|\[ACU\]/i);
 

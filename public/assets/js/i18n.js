@@ -1,9 +1,9 @@
-/* Spanish is the HTML source. en/ca/fr are key dictionaries.
+/* Spanish is the HTML source. en/ca/fr/pt/it/de are key dictionaries.
    Choice persists in muntrume_lang and mm_lang. ?lang= overrides. */
 (function () {
   "use strict";
-  var LANGS = ["es", "en", "ca", "fr"];
-  var V = "t379";
+  var LANGS = ["es", "en", "ca", "fr", "pt", "it", "de"];
+  var V = "t380";
   var dict = null;
   var DICT_CACHE = {};
   var lang = "es";
@@ -78,7 +78,7 @@
     return typeof value === "string" ? value : null;
   }
   function applyNums() {
-    var loc = { es: "es-ES", en: "en-GB", ca: "ca-ES", fr: "fr-FR" }[lang] || "es-ES";
+    var loc = { es: "es-ES", en: "en-GB", ca: "ca-ES", fr: "fr-FR", pt: "pt-PT", it: "it-IT", de: "de-DE" }[lang] || "es-ES";
     var nodes = document.querySelectorAll("[data-i18n-num]");
     for (var i = 0; i < nodes.length; i++) {
       var n = Number(nodes[i].getAttribute("data-i18n-num"));
@@ -118,7 +118,7 @@
   }
   function applyLocale() {
     document.documentElement.lang = lang;
-    var loc = { es: "es_ES", en: "en_US", ca: "ca_ES", fr: "fr_FR" }[lang];
+    var loc = { es: "es_ES", en: "en_US", ca: "ca_ES", fr: "fr_FR", pt: "pt_PT", it: "it_IT", de: "de_DE" }[lang];
     var og = document.querySelector('meta[property="og:locale"]');
     if (og && loc) og.setAttribute("content", loc);
   }
@@ -126,7 +126,10 @@
     es: '<svg viewBox="0 0 18 12" width="18" height="12" aria-hidden="true"><rect width="18" height="12" rx="2" fill="#AA151B"/><rect y="3" width="18" height="6" fill="#F1BF00"/></svg>',
     ca: '<svg viewBox="0 0 18 12" width="18" height="12" aria-hidden="true"><rect width="18" height="12" rx="2" fill="#FCDD09"/><rect y="1.33" width="18" height="1.33" fill="#DA121A"/><rect y="4" width="18" height="1.33" fill="#DA121A"/><rect y="6.66" width="18" height="1.33" fill="#DA121A"/><rect y="9.33" width="18" height="1.33" fill="#DA121A"/></svg>',
     en: '<svg viewBox="0 0 18 12" width="18" height="12" aria-hidden="true"><rect width="18" height="12" rx="2" fill="#012169"/><path d="M0 0l18 12M18 0L0 12" stroke="#FFF" stroke-width="2.2"/><path d="M0 0l18 12M18 0L0 12" stroke="#C8102E" stroke-width="1.1"/><path d="M9 0v12M0 6h18" stroke="#FFF" stroke-width="3.6"/><path d="M9 0v12M0 6h18" stroke="#C8102E" stroke-width="2"/></svg>',
-    fr: '<svg viewBox="0 0 18 12" width="18" height="12" aria-hidden="true"><rect width="6" height="12" rx="2" fill="#002395"/><rect x="6" width="6" height="12" fill="#FFF"/><rect x="12" width="6" height="12" rx="2" fill="#ED2939"/><rect x="4" width="2" height="12" fill="#002395"/><rect x="12" width="2" height="12" fill="#ED2939"/></svg>'
+    fr: '<svg viewBox="0 0 18 12" width="18" height="12" aria-hidden="true"><rect width="6" height="12" rx="2" fill="#002395"/><rect x="6" width="6" height="12" fill="#FFF"/><rect x="12" width="6" height="12" rx="2" fill="#ED2939"/><rect x="4" width="2" height="12" fill="#002395"/><rect x="12" width="2" height="12" fill="#ED2939"/></svg>',
+    pt: '<svg viewBox="0 0 18 12" width="18" height="12" aria-hidden="true"><rect width="18" height="12" rx="2" fill="#006600"/><rect x="7" width="11" height="12" fill="#FF0000"/><circle cx="7" cy="6" r="2.2" fill="#FFCC00"/></svg>',
+    it: '<svg viewBox="0 0 18 12" width="18" height="12" aria-hidden="true"><rect width="6" height="12" rx="2" fill="#009246"/><rect x="6" width="6" height="12" fill="#FFF"/><rect x="12" width="6" height="12" rx="2" fill="#CE2B37"/></svg>',
+    de: '<svg viewBox="0 0 18 12" width="18" height="12" aria-hidden="true"><rect width="18" height="4" rx="2" fill="#000"/><rect y="4" width="18" height="4" fill="#DD0000"/><rect y="8" width="18" height="4" rx="2" fill="#FFCE00"/></svg>'
   };
   function paintSwitch() {
     var code = lang.toUpperCase();
