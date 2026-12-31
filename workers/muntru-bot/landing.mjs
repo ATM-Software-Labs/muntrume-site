@@ -99,7 +99,7 @@ function renderSharedHeader({ site = "https://muntru.me", isPanel = false } = {}
 }
 
 function renderSharedFooter({ site = "https://muntru.me", inviteUrl = "#" } = {}) {
-  const year = new Date().getFullYear();
+  const year = Math.max(2027, new Date().getFullYear());
   return `
   <footer class="mmt-ft">
     <div class="mmt-ft-in">

@@ -405,7 +405,7 @@ function validateSetupBoPAndTech(setup) {
   const checks = [
     {
       label: "Línea Base & Versión Oficial",
-      value: "iRacing Fixed Oficial 2026 Season 4 (26S4)",
+      value: "iRacing Fixed Oficial 2027 Season 1 (27S1)",
       limit: "Base Fixed Mejorada con Telemetría 60 Hz",
       passed: true
     },
@@ -3573,9 +3573,9 @@ function renderSetupFacts(setup, binaryInfo) {
   const facts = [
     ["Coche Oficial", `${CAR_LABELS[setup.car] || setup.car} (${bop.modelCode})`],
     ["Circuito", `${setup.circuit} (${bop.circuitCode})`],
-    ["Línea Base Oficial", "iRacing Fixed Oficial (2026 Season 4) + Telemetría 60 Hz"],
+    ["Línea Base Oficial", "iRacing Fixed Oficial (2027 Season 1) + Telemetría 60 Hz"],
     ["Nivel / Modo del Setup", tierLabel],
-    ["Temporada & Semana", [setup.season, setup.week].filter(Boolean).join(" · ") || "26S4"],
+    ["Temporada & Semana", [setup.season, setup.week].filter(Boolean).join(" · ") || "27S1"],
     ["Código de Sesión MMT", `${bop.sessionCode} — ${bop.sessionDescription}`],
     ["Archivo Oficial MMT", bop.officialFilename],
     ["Ruta Local iRacing", `Documents\\iRacing\\setups\\${setup.car}\\`],

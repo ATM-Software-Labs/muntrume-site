@@ -11,6 +11,7 @@ Official iRacing team based in Sant Andreu, Barcelona, Catalonia, Spain. GT3, GT
 - Join Discord / driver intake: https://muntru.me/join/ (HTTP 200 landing page; older discord.gg invites published elsewhere are expired)
 - About / FAQ: https://muntru.me/about/ and https://muntru.me/official/
 - Series: iRacing GT3, GT4, IMSA / GTP and endurance (including 24h events)
+- Active season: 2027 Season 1 (2027)
 - Telemetry: Garage 61 team hub https://garage61.net/app/teams/muntrume-motorsport
 - Driver application: https://muntru.me/join/ (Garage 61 profile + dorsal). Competitive GT3 / endurance selection notes on the site include an orientative Class C+ checklist on /join/ and a 2026/2027 endurance call that recommended iRating 2,000+ plus Sports Car Class B (SR 3.0+) or Class A. Community Discord access is through /join/.
 - Languages: ES, CA, EN, FR, PT, IT, DE

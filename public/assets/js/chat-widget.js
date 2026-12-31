@@ -257,9 +257,9 @@ function renderLog() {
     quick.className = "mm-acts";
     quick.style.cssText = "margin-top:4px;gap:6px;";
     [
-      { label: "Setups GT3 esta semana", prompt: "¿Qué setups GT3 recomiendas para esta semana de 2026 Season 4?" },
+      { label: "Setups GT3 esta semana", prompt: "¿Qué setups GT3 recomiendas para esta semana de 2027 Season 1?" },
       { label: "Instalar MMT Sync", prompt: "¿Cómo instalo y vinculo MMT Sync para sincronizar setups y overlays 60 FPS?" },
-      { label: "Special Events 2026", prompt: "¿Cuáles son los próximos iRacing Special Events de 2026?" },
+      { label: "Special Events 2027", prompt: "¿Cuáles son los próximos iRacing Special Events de 2027?" },
     ].forEach((q) => {
       const btn = document.createElement("button");
       btn.type = "button";
@@ -486,7 +486,7 @@ function build() {
       <button type="button" data-chip="Calcula combustible para 45 min GT3 (2.9 L/vuelta, 2:17)." data-i18n="ai.widget.chip.strategy">Estrategia</button>
       <button type="button" data-chip="¿Cómo funciona Smart Auto-Fuel Pro en MMT Sync?" data-i18n="ai.widget.chip.fuel">Auto-Fuel Pro</button>
       <button type="button" data-chip="¿Cómo abro un ticket de soporte o recupero mi cuenta con Muntrume Guard?" data-i18n="ai.widget.support">Soporte</button>
-      <button type="button" data-chip="¿Qué guías hay en docs.muntru.me y qué incluye el calendario 2026?" data-i18n="ai.widget.chip.docs">Docs y Calendario</button>
+      <button type="button" data-chip="¿Qué guías hay en docs.muntru.me y qué incluye el calendario 2027?" data-i18n="ai.widget.chip.docs">Docs y Calendario</button>
     </div>
     <div id="mmAttBar" class="mm-attbar" hidden><span id="mmAttLbl"></span><button type="button" id="mmAttClear">×</button></div>
     <form id="mmForm" autocomplete="off">

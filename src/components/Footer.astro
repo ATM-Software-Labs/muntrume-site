@@ -1,7 +1,7 @@
 ---
 import { ROUTES, EXTERNAL } from "../lib/site-links";
 import { OFFICIAL_SOCIAL } from "../lib/social-links";
-const year = new Date().getFullYear();
+const year = Math.max(2027, new Date().getFullYear());
 // Rutas relativas a la raíz: cada nodo (muntru.me / eu.muntru.me) navega dentro de sí mismo.
 const BASE = "";
 

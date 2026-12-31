@@ -23,7 +23,7 @@ export const SITE_METRICS: SiteMetrics = {
     ? (catalog as { circuits: unknown[] }).circuits.length
     : 0,
   appVersion: String(desktopPkg.version || "0.7.9"),
-  currentSeason: "2026 S4",
+  currentSeason: "2027 S1",
 };
 
 export function formatMetricEs(n: number): string {

@@ -11,7 +11,7 @@ Todas las geometrías de suspensión, mapas aerodinámicos, distribuciones de pr
 1. **Datos Telemétricos Propios (.IBT a 60 Hz):**
    - Los modelos de optimización se alimentan de canales telemétricos reales (velocidad de amortiguador, flexión de bump stop, temperaturas de banda interna/media/externa, ángulo de deriva y fuerzas G longitudinales/laterales) registrados en pista durante sesiones de prueba oficiales.
 2. **Línea Base Oficial Reglamentaria (Baseline iRacing Fixed):**
-   - Todo setup parte del estándar oficial publicado por el simulador para la temporada en curso (2026 Season 4).
+   - Todo setup parte del estándar oficial publicado por el simulador para la temporada en curso (2027 Season 1).
    - Se aplican correcciones de escrutinio técnico estricto (*Tech Inspection*) garantizando el cumplimiento de la altura estática mínima legal (incluyendo el límite de ≥70.0 mm en Nürburgring Nordschleife / VLN) y presiones en frío reglamentarias (152.0 kPa GTP / 159.0 kPa GT3 / 165.0 kPa Wet) con **cero Failed Tech (100% Pass Tech)**.
 3. **Ausencia de Propiedad Intelectual de Terceros:**
    - No se utiliza, almacena ni distribuye código propietario ni material protegido por derechos de autor perteneciente a tiendas comerciales o proveedores externos de setups.

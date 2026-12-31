@@ -9,8 +9,8 @@
   function normSeason(v) {
     return String(v || "").toLowerCase().replace(/^20(\d{2})/, "$1").replace(/[^a-z0-9]/g, "");
   }
-  var currentSeason = String(meta.currentSeason || "2026 S4").toLowerCase();
-  var currentSeasonKey = normSeason(currentSeason) || "26s4";
+  var currentSeason = String(meta.currentSeason || "2027 S1").toLowerCase();
+  var currentSeasonKey = normSeason(currentSeason) || "27s1";
   var brandByCar = meta.brandByCar || {};
   var brandPaths = meta.brandPaths || {};
   var carsByTrack = meta.carsByTrack || {};

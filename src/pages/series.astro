@@ -19,7 +19,7 @@ interface ScheduleSeries {
   weeks?: ScheduleWeek[];
 }
 
-const SEASON_START_MS = Date.UTC(2026, 8, 15);
+const SEASON_START_MS = Date.UTC(2026, 11, 15);
 const buildWeek = Math.max(1, Math.min(12, Math.floor((Date.now() - SEASON_START_MS) / 604_800_000) + 1));
 
 function logoForSeries(name: string): string {
@@ -46,7 +46,7 @@ const seriesList = ((schedule as { series?: ScheduleSeries[] }).series ?? []).ma
   const week = (sr.weeks ?? []).find((w) => w.week_num === buildWeek);
   return {
     id: sr.id,
-    name: sr.name.replace(/\s*-\s*2026 Season \d+$/i, "").trim(),
+    name: sr.name.replace(/\s*-\s*202[67] Season \d+$/i, "").trim(),
     category: sr.category,
     tier: sr.tier,
     license: sr.license,
@@ -61,9 +61,9 @@ const catOrder = ["SPORTS CAR", "FORMULA CAR", "OVAL", "DIRT OVAL", "DIRT ROAD"]
   seriesList.some((s) => s.category === c)
 );
 
-const pageTitle = "Series Oficiales iRacing 2026 S4 | Muntrume Motorsport";
+const pageTitle = "Series Oficiales iRacing 2027 S1 | Muntrume Motorsport";
 const pageDescription =
-  "Catálogo completo de las 154 series oficiales de iRacing 2026 Season 4 con logos oficiales, licencia requerida, disciplina y circuito de la semana.";
+  "Catálogo completo de las 154 series oficiales de iRacing 2027 Season 1 con logos oficiales, licencia requerida, disciplina y circuito de la semana.";
 const canonical = "https://muntru.me/series/";
 ---
 
@@ -75,7 +75,7 @@ const canonical = "https://muntru.me/series/";
           <p class="r-kicker">IRACING SERIES DIRECTORY · SEMANA {buildWeek}</p>
           <h1 id="srTitle" class="r-h1">Series Oficiales iRacing</h1>
           <p class="sr-sub">
-            Las {seriesList.length} series oficiales de la temporada 2026 S4 con su logotipo oficial, licencia requerida y circuito activo esta semana.
+            Las {seriesList.length} series oficiales de la temporada 2027 S1 con su logotipo oficial, licencia requerida y circuito activo esta semana.
           </p>
         </div>
         <div class="sr-actions">
