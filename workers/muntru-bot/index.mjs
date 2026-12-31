@@ -33,6 +33,7 @@ import { handleSelfRoleInteraction, guardSelfRoleWrite } from "./self-roles.mjs"
 import { handleLanguageOnboardingInteraction } from "./welcome-guide.mjs";
 import { handleCondicionesInteraction } from "./event-conditions.mjs";
 import eventConditionsData from "virtual:event-conditions-data";
+import { handleTeamCommandInteraction, isPersistedAssistantCommand } from "./team-commands.mjs";
 import { handleBopLapsInteraction, handleBopLapsAutocomplete, isRealisticBopLapMs, IMSA_EXCLUDED_BRANDS } from "./bop-laps.mjs";
 import { processIracingProtest, verifyProtestWebhookAuth } from "./iracing-protest.mjs";
 import { handleIncomingBotEmail } from "./bot-email.mjs";
@@ -633,6 +634,7 @@ export default {
         cmdName === "estado-bot" ||
         cmdName === "pack-promo" ||
         cmdName === "Reenviar a…" ||
+        isPersistedAssistantCommand(interaction) ||
         cid.startsWith("fwd:") ||
         /^ann_lang:(es|en|ca)$/.test(cid);
       // Never block fast slash commands (/rapido, /salud, /estado, /ayuda, /consejo, etc.) on DO RPC!
@@ -664,7 +666,23 @@ export default {
       const bopStub = cmdName === "bop-laps" && env.GATEWAY ? await configureGateway(env) : null;
       const cachedLaps = bopStub ? await bopStub.getBopLapsCache({ refreshIfStale: false }).catch(() => null) : null;
       if (bopStub) ctx.waitUntil(bopStub.getBopLapsCache({ refreshIfStale: true }).catch(() => null));
-      const briefingOut = (own || selfRoleOut || langOut) ? null : (handleSemanaBriefingInteraction(interaction, weeklyBriefingData, env) || handleNovedadesSetupsInteraction(interaction, setupsUpdatesSnapshot, env) || handleRadarInteraction(interaction, raceForumFeed, { ...env, weeklyData: weeklyBriefingData }) || handleCondicionesInteraction(interaction, eventConditionsData, env) || handleBopLapsInteraction(interaction, { weeklyData: weeklyBriefingData, cachedLaps, env }));
+      const briefingOut = (own || selfRoleOut || langOut) ? null : (handleSemanaBriefingInteraction(interaction, weeklyBriefingData, env) || handleNovedadesSetupsInteraction(interaction, setupsUpdatesSnapshot, env) || handleRadarInteraction(interaction, raceForumFeed, { ...env, weeklyData: weeklyBriefingData }) || handleCondicionesInteraction(interaction, eventConditionsData, env) || handleBopLapsInteraction(interaction, { weeklyData: weeklyBriefingData, cachedLaps, env }) || handleTeamCommandInteraction(interaction, { weeklyData: weeklyBriefingData, conditions: eventConditionsData, env }));
+      if (!own && !selfRoleOut && !langOut && !briefingOut && isPersistedAssistantCommand(interaction) && env.GATEWAY) {
+        ctx.waitUntil((async () => {
+          const s = stub || await configureGateway(env);
+          const persisted = s && typeof s.handlePersistedAssistant === "function"
+            ? await s.handlePersistedAssistant(interaction)
+            : { type: 4, data: { flags: 64, content: "No se pudo guardar. · Could not save." } };
+          const data = persisted && persisted.data ? persisted.data : { flags: 64, content: "No se pudo guardar. · Could not save." };
+          const appId = String(env.DISCORD_APPLICATION_ID || "");
+          await fetch("https://discord.com/api/v10/webhooks/" + appId + "/" + interaction.token + "/messages/@original", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ allowed_mentions: { parse: [] }, ...data }),
+          });
+        })().catch((e) => console.error(JSON.stringify({ msg: "persist_followup_failed", error: String(e && e.message).slice(0, 120) }))));
+        return json({ type: 5, data: { flags: 64 } });
+      }
       if (!own && !selfRoleOut && !langOut && !briefingOut && interaction.type === 2 && cmdName === "alta") {
         ctx.waitUntil((async () => {
           const altaOut = await handleDiscordInteraction(interaction, env, undefined, getAssistant(env));

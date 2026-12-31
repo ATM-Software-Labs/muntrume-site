@@ -32,6 +32,8 @@ import { handleLanguageOnboardingInteraction, syncWelcomeGuideMessage, enforceOn
 import { patchGarage61LapMessage } from "./garage61.mjs";
 import { handleCondicionesInteraction } from "./event-conditions.mjs";
 import eventConditionsData from "virtual:event-conditions-data";
+import { handleTeamCommandInteraction } from "./team-commands.mjs";
+import { maybeSendWeeklyLapsRecap } from "./weekly-laps-recap.mjs";
 import { isGeneralChannel, canReplyToGeneralMention, sanitizeBotText, CHANNEL_ROUTES } from "./channel-policy.mjs";
 import { syncBopLapsTable, handleBopLapsInteraction, handleBopLapsAutocomplete } from "./bop-laps.mjs";
 import { runFullGeneralMaintenance } from "./general-cleanup-and-archive.mjs";
@@ -80,7 +82,7 @@ const PRESENCE = { since: null, afk: false, status: "online", activities: [{ nam
 const log = (o) => console.log(JSON.stringify(o));
 
 /** Bump when this file changes: the Worker passes it in configure(); a mismatch makes an old long-lived instance restart itself with the new code. */
-export const CODE_REV = "70";
+export const CODE_REV = "71";
 const DISCORD_API_TIMEOUT_MS = 8000;
 import { runChannelAutomation, channelRecentlyPosted, AUTOMATION_SLOTS, weekKey as automationWeekKey } from "./channel-automations.mjs";
 import { runAppUpdates } from "./app-updates.mjs";
@@ -251,7 +253,11 @@ export class GatewayBot extends DurableObject {
             this.ctx.storage.put("assistant_state_json", snap).catch(() => {});
             return;
           }
-          this.ctx.storage.put("assistant_state_json", { users, reminders: mem.allReminders ? mem.allReminders() : [] }).catch(() => {});
+          this.ctx.storage.put("assistant_state_json", {
+            users: mem.data && mem.data.users ? mem.data.users : users,
+            reminders: mem.allReminders ? mem.allReminders() : [],
+            agenda: mem.data && Array.isArray(mem.data.agenda) ? mem.data.agenda : [],
+          }).catch(() => {});
         } catch {}
       };
       const store = {
@@ -637,6 +643,39 @@ export class GatewayBot extends DurableObject {
       force: Boolean(opts.force),
       dryRun: Boolean(opts.dryRun),
     });
+  }
+  async sendWeeklyLapsRecap(opts = {}) {
+    const env = await this.mergedEnv();
+    const cache = await this.getBopLapsCache({ refreshIfStale: false }).catch(() => null);
+    return maybeSendWeeklyLapsRecap({
+      env,
+      api: (method, route, body) => this.api(method, route, body),
+      store: { get: (k) => this.ctx.storage.get(k), put: (k, v) => this.ctx.storage.put(k, v) },
+      weeklyData: weeklyBriefingData,
+      parsedLaps: Array.isArray(cache?.parsedLaps) ? cache.parsedLaps : [],
+      now: new Date(),
+      weekNum: opts.weekNum ? Number(opts.weekNum) : null,
+      force: Boolean(opts.force),
+      dryRun: Boolean(opts.dryRun),
+    });
+  }
+  /** Persist /perfil set|borrar, /recordatorio and /agenda in DO storage (HTTP isolate memory is not durable). */
+  async handlePersistedAssistant(interaction) {
+    const env = await this.mergedEnv();
+    const asst = await this.getAssistant();
+    const out = await asst.handle(interaction);
+    let payload = out && out.response ? out.response : { type: 4, data: { flags: 64, content: "…" } };
+    if (out && out.response && out.response.type === 5 && typeof out.after === "function") {
+      let built = null;
+      await out.after(async (_m, _r, body) => { built = body; return { ok: true, status: 200 }; });
+      payload = { type: 4, data: built || { flags: 64, content: "…" } };
+    } else if (out && typeof out.after === "function") {
+      await Promise.resolve().then(out.after).catch(() => {});
+    }
+    if (interaction?.data?.name === "recordatorio" || interaction?.data?.name === "reminder") {
+      await this.scheduleTasks().catch(() => {});
+    }
+    return payload;
   }
   /** MMT Sync release notes -> #app-updates, once per version (DO storage + channel scan, 0 D1). */
   async runAppUpdates({ env = null, dryRun = false } = {}) {
@@ -1290,7 +1329,12 @@ export class GatewayBot extends DurableObject {
     await run("radar", () => this.runRadar({ dryRun: false }));
     await run("serverHealth", () => this.runServerHealth({ dryRun: false }));
     await run("bopLaps", async () => { const r = await this.syncBopLaps({ dryRun: false }); marks.bopLastMs = now; return r; });
-    await run("weeklyBriefing", async () => { const r = await this.sendWeeklyBriefing({ dryRun: false }); marks.weeklyBriefingDay = today; return r; });
+    await run("weeklyBriefing", async () => {
+      const r = await this.sendWeeklyBriefing({ dryRun: false });
+      const recap = await this.sendWeeklyLapsRecap({ dryRun: false }).catch((e) => ({ ok: false, error: String(e && e.message).slice(0, 80) }));
+      marks.weeklyBriefingDay = today;
+      return { ...r, recap };
+    });
     await run("setupsUpdates", async () => { const r = await this.checkSetupsUpdates({ dryRun: false }); marks.setupsUpdatesDay = today; return r; });
     await run("appUpdates", async () => { marks.appUpdatesDay = today; return this.runAppUpdates({ env }); }); // marked first: one check per day
     await run("iracingNews", async () => { marks.iracingNewsLastMs = now; return this.runIracingNews({ env, now }); }); // marked first: one pass per 6 h
@@ -1538,8 +1582,9 @@ export class GatewayBot extends DurableObject {
             const langOut = (own || selfRoleOut) ? null : await handleLanguageOnboardingInteraction(interaction, { api: (m, r, b, why) => this.api(m, r, b, why) });
             const cachedLaps = interaction?.data?.name === "bop-laps" ? await this.getBopLapsCache({ refreshIfStale: false }) : null;
             if (interaction?.data?.name === "bop-laps") this.getBopLapsCache({ refreshIfStale: true }).catch(() => {});
-            const briefingOut = (own || selfRoleOut || langOut) ? null : (handleSemanaBriefingInteraction(interaction, weeklyBriefingData, env) || handleNovedadesSetupsInteraction(interaction, setupsUpdatesSnapshot, env) || handleRadarInteraction(interaction, raceForumFeed, { ...env, weeklyData: weeklyBriefingData }) || handleCondicionesInteraction(interaction, eventConditionsData, env) || handleBopLapsInteraction(interaction, { weeklyData: weeklyBriefingData, cachedLaps, env }));
+            const briefingOut = (own || selfRoleOut || langOut) ? null : (handleSemanaBriefingInteraction(interaction, weeklyBriefingData, env) || handleNovedadesSetupsInteraction(interaction, setupsUpdatesSnapshot, env) || handleRadarInteraction(interaction, raceForumFeed, { ...env, weeklyData: weeklyBriefingData }) || handleCondicionesInteraction(interaction, eventConditionsData, env) || handleBopLapsInteraction(interaction, { weeklyData: weeklyBriefingData, cachedLaps, env }) || handleTeamCommandInteraction(interaction, { weeklyData: weeklyBriefingData, conditions: eventConditionsData, env }));
             const out = own || selfRoleOut || langOut || briefingOut || await handleDiscordInteraction(interaction, env, (method, route, body, reason) => this.api(method, route, body, reason), await this.getAssistant());
+            if (interaction?.data?.name === "recordatorio" || interaction?.data?.name === "reminder") this.scheduleTasks().catch(() => {});
             const resp = enforceEphemeralInGeneral(interaction, out && out.response ? out.response : { type: 4, data: { flags: 64, content: "…" } }, env);
             if (resp && resp.data && typeof resp.data.content === "string") {
               resp.data.content = stripLeadingEmoji(resp.data.content);
