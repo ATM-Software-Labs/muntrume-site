@@ -4,16 +4,16 @@ pub fn detect_setups_dir() -> Option<PathBuf> {
     #[cfg(windows)]
     {
         let mut candidates: Vec<PathBuf> = Vec::new();
+        // Equivale a [Environment]::GetFolderPath("MyDocuments") vía Known Folder.
+        if let Some(docs) = known_folders::get_known_folder_path(known_folders::KnownFolder::Documents) {
+            candidates.push(docs.join("iRacing").join("setups"));
+        }
         if let Ok(profile) = std::env::var("USERPROFILE") {
             let p = PathBuf::from(&profile);
             candidates.push(p.join("Documents").join("iRacing").join("setups"));
+            candidates.push(p.join("Documentos").join("iRacing").join("setups"));
             candidates.push(p.join("OneDrive").join("Documents").join("iRacing").join("setups"));
-        }
-        if let Some(docs) = known_folders::get_known_folder_path(known_folders::KnownFolder::Documents) {
-            let c = docs.join("iRacing").join("setups");
-            if !candidates.contains(&c) {
-                candidates.push(c);
-            }
+            candidates.push(p.join("OneDrive").join("Documentos").join("iRacing").join("setups"));
         }
         if let Some(found) = candidates.iter().find(|p| p.exists()) {
             return Some(found.clone());

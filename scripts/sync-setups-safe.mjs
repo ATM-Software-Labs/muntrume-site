@@ -43,9 +43,35 @@ export const CONFLICT_POLICIES = Object.freeze(["skip", "keep-both", "backup-ove
 export const STATE_FILENAME = ".mmt-setups-sync-state.json";
 export const BACKUP_FOLDER_NAME = "MMT Sync backups";
 
-export function defaultIracingSetupsDir() {
+export function documentsCandidates() {
   const home = process.env.USERPROFILE || os.homedir();
-  return path.join(home, "Documents", "iRacing", "setups");
+  const known = process.env.MMT_MY_DOCUMENTS || "";
+  const oneDrive = process.env.OneDrive || process.env.ONEDRIVE || "";
+  const out = [];
+  const push = (p) => {
+    if (p && !out.includes(p)) out.push(p);
+  };
+  if (known) push(known);
+  if (home) {
+    push(path.join(home, "Documents"));
+    push(path.join(home, "Documentos"));
+    push(path.join(home, "OneDrive", "Documents"));
+    push(path.join(home, "OneDrive", "Documentos"));
+  }
+  if (oneDrive) {
+    push(path.join(oneDrive, "Documents"));
+    push(path.join(oneDrive, "Documentos"));
+  }
+  return out;
+}
+
+export function defaultIracingSetupsDir() {
+  const candidates = documentsCandidates().map((docs) => path.join(docs, "iRacing", "setups"));
+  for (const c of candidates) {
+    if (fs.existsSync(c)) return c;
+  }
+  const docs = documentsCandidates()[0] || path.join(process.env.USERPROFILE || os.homedir(), "Documents");
+  return path.join(docs, "iRacing", "setups");
 }
 
 function makeTimestamp(now = new Date()) {
