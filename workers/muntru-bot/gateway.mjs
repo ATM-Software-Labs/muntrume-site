@@ -1715,8 +1715,9 @@ export class GatewayBot extends DurableObject {
             if (selfRoleOut) this.countSelfRole(selfRoleOut);
             const langOut = (own || selfRoleOut) ? null : await handleLanguageOnboardingInteraction(interaction, { api: (m, r, b, why) => this.api(m, r, b, why) });
             if (langOut) this.noteOnboardingInteraction(interaction, langOut).catch(() => {});
-            const cachedLaps = interaction?.data?.name === "bop-laps" ? await this.getBopLapsCache({ refreshIfStale: false }) : null;
-            if (interaction?.data?.name === "bop-laps") this.getBopLapsCache({ refreshIfStale: true }).catch(() => {});
+            const lapsCmd = interaction?.data?.name === "bop-laps" || interaction?.data?.name === "laps";
+            const cachedLaps = lapsCmd ? await this.getBopLapsCache({ refreshIfStale: false }) : null;
+            if (lapsCmd) this.getBopLapsCache({ refreshIfStale: true }).catch(() => {});
             const briefingOut = (own || selfRoleOut || langOut) ? null : (handleSemanaBriefingInteraction(interaction, weeklyBriefingData, env) || handleNovedadesSetupsInteraction(interaction, setupsUpdatesSnapshot, env) || handleRadarInteraction(interaction, raceForumFeed, { ...env, weeklyData: weeklyBriefingData }) || handleCondicionesInteraction(interaction, eventConditionsData, env) || handleBopLapsInteraction(interaction, { weeklyData: weeklyBriefingData, cachedLaps, env }) || handleTeamCommandInteraction(interaction, { weeklyData: weeklyBriefingData, conditions: eventConditionsData, env }));
             const out = own || selfRoleOut || langOut || briefingOut || await handleDiscordInteraction(interaction, env, (method, route, body, reason) => this.api(method, route, body, reason), await this.getAssistant());
             if (interaction?.data?.name === "recordatorio" || interaction?.data?.name === "reminder") this.scheduleTasks().catch(() => {});
