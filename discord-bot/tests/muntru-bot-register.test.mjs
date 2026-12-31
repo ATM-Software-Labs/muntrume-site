@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   commandsUnchanged,
   discordJson,
+  main as registerMain,
   retryDelayMs,
   upsertCommands,
 } from "../../workers/muntru-bot/register.mjs";
@@ -158,4 +159,77 @@ test("upsert keeps leftover guild and global commands unless prune=true", async 
   assert.equal(pruned.guild.deleted, 1);
   assert.equal(calls.some((c) => c.method === "DELETE" && c.url.endsWith("/g2")), true);
   assert.equal(calls.some((c) => c.method === "DELETE" && c.url.endsWith("/c1")), false);
+});
+
+function jsonResponse(status, data) {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    headers: { get: () => null },
+    json: async () => data,
+  };
+}
+
+test("upsertCommands builds the Discord request from token when no requester is injected", async () => {
+  const calls = [];
+  const previousFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    calls.push({ url: String(url), method: init.method, auth: init.headers.Authorization, body: init.body });
+    if (init.method === "GET") return jsonResponse(200, []);
+    return jsonResponse(200, { id: "created-1" });
+  };
+  try {
+    const result = await upsertCommands(
+      "guild test",
+      "https://discord.com/api/v10/applications/1/guilds/2/commands",
+      [{ name: "laps", description: "Laps" }],
+      { token: "only-token", log: () => {} },
+    );
+    assert.equal(result.ok, true);
+    assert.equal(result.created, 1);
+    assert.equal(calls[0].method, "GET");
+    assert.equal(calls[1].method, "POST");
+    assert.equal(calls.every((c) => c.auth === "Bot only-token"), true);
+    assert.equal(calls.some((c) => c.method === "PUT"), false);
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});
+
+test("register.mjs main upserts guild commands with the bot token and mocked fetch", async () => {
+  const calls = [];
+  const previousFetch = globalThis.fetch;
+  const previous = {
+    token: process.env.DISCORD_BOT_TOKEN,
+    app: process.env.DISCORD_APPLICATION_ID,
+    guild: process.env.DISCORD_GUILD_ID,
+    exitCode: process.exitCode,
+  };
+  process.env.DISCORD_BOT_TOKEN = "main-token";
+  process.env.DISCORD_APPLICATION_ID = "app-main";
+  process.env.DISCORD_GUILD_ID = "guild-main";
+  process.exitCode = 0;
+  globalThis.fetch = async (url, init) => {
+    calls.push({ url: String(url), method: init.method, auth: init.headers.Authorization });
+    if (init.method === "GET") return jsonResponse(200, []);
+    return jsonResponse(200, { id: "created" });
+  };
+  try {
+    await registerMain();
+    assert.equal(process.exitCode || 0, 0);
+    assert.ok(calls.some((c) => c.method === "GET" && c.url.includes("/applications/app-main/guilds/guild-main/commands")));
+    assert.ok(calls.some((c) => c.method === "POST" && c.url.includes("/guilds/guild-main/commands")));
+    assert.equal(calls.every((c) => c.auth === "Bot main-token"), true);
+    assert.equal(calls.some((c) => c.method === "PUT"), false);
+    assert.equal(calls.some((c) => c.url.endsWith("/applications/app-main/commands")), false);
+  } finally {
+    globalThis.fetch = previousFetch;
+    if (previous.token === undefined) delete process.env.DISCORD_BOT_TOKEN;
+    else process.env.DISCORD_BOT_TOKEN = previous.token;
+    if (previous.app === undefined) delete process.env.DISCORD_APPLICATION_ID;
+    else process.env.DISCORD_APPLICATION_ID = previous.app;
+    if (previous.guild === undefined) delete process.env.DISCORD_GUILD_ID;
+    else process.env.DISCORD_GUILD_ID = previous.guild;
+    process.exitCode = previous.exitCode;
+  }
 });

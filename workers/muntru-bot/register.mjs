@@ -11,7 +11,7 @@ import { ALL_COMMANDS } from "../../scripts/discord-onboarding-bot.mjs";
 import { AUTOSORT_COMMANDS, buildDeduplicatedCommandSets } from "./commands.mjs";
 import { upsertCommands } from "./command-sync.mjs";
 
-export { commandBody, commandsUnchanged, upsertCommands } from "./command-sync.mjs";
+export { commandBody, commandsUnchanged, discordJson, retryDelayMs, upsertCommands } from "./command-sync.mjs";
 
 function loadEnvFallback() {
   const out = { ...process.env };
@@ -26,56 +26,7 @@ function loadEnvFallback() {
   return out;
 }
 
-export function retryDelayMs(headers, data) {
-  let seconds = null;
-  if (data && typeof data.retry_after === "number" && Number.isFinite(data.retry_after)) {
-    seconds = data.retry_after;
-  } else if (headers && typeof headers.get === "function") {
-    const header = headers.get("retry-after");
-    if (header !== null && header !== undefined && header !== "") {
-      const parsed = Number(header);
-      if (Number.isFinite(parsed)) seconds = parsed;
-    }
-  }
-  if (seconds === null || seconds < 0) seconds = 1;
-  const ms = Math.ceil(seconds * 1000);
-  if (ms > 60000) return 60000;
-  return ms;
-}
-
-function defaultSleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-export async function discordJson(method, url, body, deps = {}) {
-  const fetchFn = deps.fetchFn || fetch;
-  const sleepFn = deps.sleepFn || defaultSleep;
-  const token = deps.token;
-  const maxRetries = deps.maxRetries === undefined ? 5 : deps.maxRetries;
-  let attempt = 0;
-  while (true) {
-    const res = await fetchFn(url, {
-      method,
-      headers: { Authorization: "Bot " + token, "Content-Type": "application/json" },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
-    });
-    let data = null;
-    try {
-      data = res.status === 204 ? null : await res.json();
-    } catch {
-      data = null;
-    }
-    if (res.status === 429 && attempt < maxRetries) {
-      const waitMs = retryDelayMs(res.headers, data);
-      await sleepFn(waitMs);
-      attempt += 1;
-      continue;
-    }
-    return { ok: res.ok, status: res.status, data };
-  }
-}
-
-async function main() {
+export async function main() {
   const { guildPayload: all, globalPayload: globalCommands } = buildDeduplicatedCommandSets(ALL_COMMANDS, AUTOSORT_COMMANDS);
 
   if (process.argv.includes("--print")) {
