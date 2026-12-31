@@ -651,7 +651,7 @@ export default {
       if (racesTr) return json(racesTr); // #races translate button: ephemeral, only for the person who pressed it
       const bopAutoOut = interaction.type === 4 ? handleBopLapsAutocomplete(interaction, weeklyBriefingData) : null;
       if (bopAutoOut) return json(bopAutoOut.response);
-      const own = stub ? handleAutosortInteraction(interaction, { stub, env }) : null;
+      const own = handleAutosortInteraction(interaction, { stub, env });
       const selfRoleOut = own ? null : await handleSelfRoleInteraction(interaction, { env, api: (m, r, b, why) => discordRestApi(env, m, r, b, why) });
       if (selfRoleOut && env.GATEWAY) {
         const roleChange = classifySelfRoleReply(selfRoleOut);
@@ -661,8 +661,24 @@ export default {
         })().catch(() => {}));
       }
       const langOut = (own || selfRoleOut) ? null : await handleLanguageOnboardingInteraction(interaction, { api: (m, r, b, why) => discordRestApi(env, m, r, b, why) });
-      const cachedLaps = cmdName === "bop-laps" && env.GATEWAY ? await (await configureGateway(env)).getBopLapsCache({ refreshIfStale: true }).catch(() => null) : null;
-      const briefingOut = (own || selfRoleOut || langOut) ? null : (handleSemanaBriefingInteraction(interaction, weeklyBriefingData, env) || handleNovedadesSetupsInteraction(interaction, setupsUpdatesSnapshot, env) || handleRadarInteraction(interaction, raceForumFeed, env) || handleCondicionesInteraction(interaction, eventConditionsData, env) || handleBopLapsInteraction(interaction, { weeklyData: weeklyBriefingData, cachedLaps, env }));
+      const bopStub = cmdName === "bop-laps" && env.GATEWAY ? await configureGateway(env) : null;
+      const cachedLaps = bopStub ? await bopStub.getBopLapsCache({ refreshIfStale: false }).catch(() => null) : null;
+      if (bopStub) ctx.waitUntil(bopStub.getBopLapsCache({ refreshIfStale: true }).catch(() => null));
+      const briefingOut = (own || selfRoleOut || langOut) ? null : (handleSemanaBriefingInteraction(interaction, weeklyBriefingData, env) || handleNovedadesSetupsInteraction(interaction, setupsUpdatesSnapshot, env) || handleRadarInteraction(interaction, raceForumFeed, { ...env, weeklyData: weeklyBriefingData }) || handleCondicionesInteraction(interaction, eventConditionsData, env) || handleBopLapsInteraction(interaction, { weeklyData: weeklyBriefingData, cachedLaps, env }));
+      if (!own && !selfRoleOut && !langOut && !briefingOut && interaction.type === 2 && cmdName === "alta") {
+        ctx.waitUntil((async () => {
+          const altaOut = await handleDiscordInteraction(interaction, env, undefined, getAssistant(env));
+          const altaData = altaOut && altaOut.response && altaOut.response.data ? altaOut.response.data : { flags: 64, content: "No se pudo enviar tu solicitud al staff." };
+          const appId = String(env.DISCORD_APPLICATION_ID || "");
+          await fetch("https://discord.com/api/v10/webhooks/" + appId + "/" + interaction.token + "/messages/@original", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ allowed_mentions: { parse: [] }, ...altaData }),
+          });
+          if (altaOut && typeof altaOut.after === "function") await altaOut.after();
+        })().catch((e) => console.error(JSON.stringify({ msg: "alta_followup_failed", error: String(e && e.message).slice(0, 120) }))));
+        return json({ type: 5, data: { flags: 64 } });
+      }
       const out = own || selfRoleOut || langOut || briefingOut || await handleDiscordInteraction(interaction, env, undefined, getAssistant(env));
       if (out && typeof out.after === "function") ctx.waitUntil(Promise.resolve().then(out.after).catch((e) => console.error(JSON.stringify({ msg: "followup_failed", error: String(e && e.message).slice(0, 120) }))));
       const resp = enforceEphemeralInGeneral(interaction, out && out.response ? out.response : { type: 4, data: { flags: 64, content: "…" } }, env);

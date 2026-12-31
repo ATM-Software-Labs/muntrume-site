@@ -496,9 +496,12 @@ export function handleAutosortInteraction(interaction, { stub, env }) {
     const opts = d.options || [];
     const get = (n) => { const o = opts.find((x) => x.name === n); return o ? o.value : undefined; };
     const mins = Number(get("minutos") || 0);
-    const lapSec = Number(get("tiempo_vuelta_seg") || 0);
-    const lPerLap = Number(get("litros_vuelta") || 0);
-    const tankMax = Number(get("deposito_max") || 0);
+    const lapRaw = get("tiempo_vuelta_seg") ?? get("tiempo_vuelta") ?? 0;
+    const lapSec = typeof lapRaw === "string" && lapRaw.includes(":")
+      ? (() => { const p = lapRaw.split(":"); return Number(p[0]) * 60 + Number(p[1] || 0); })()
+      : Number(lapRaw || 0);
+    const lPerLap = Number(get("litros_vuelta") ?? get("consumo") ?? 0);
+    const tankMax = Number(get("deposito_max") ?? get("deposito") ?? 0);
     const isPrivate = get("solo_para_mi") === true || get("ephemeral") === true;
     if (!(mins > 0 && lapSec > 0 && lPerLap > 0)) {
       return { response: eph("Indica valores positivos para minutos, tiempo_vuelta_seg y litros_vuelta.") };
@@ -599,7 +602,7 @@ export function handleAutosortInteraction(interaction, { stub, env }) {
         data: {
           content: [
             `Muntru Bot operativo (0 lecturas nuevas a Cloudflare D1).`,
-            `• Ventana activa: \`09:00–23:00 Europe/Madrid\` · Comandos on-demand: \`24/7\``,
+            `• Ventana activa: \`08:00–01:00 Europe/Madrid\` · Comandos on-demand: \`24/7\``,
             `• Módulos: BoP Laps A–Z, Radar agrupado, AutoSort y Roles HEX`,
             `• Consola: <${botUrl}/panel> · BoP Web: <${origin}/bop/>`,
           ].join("\n"),

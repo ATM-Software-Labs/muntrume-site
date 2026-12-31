@@ -184,7 +184,7 @@ export function buildAutomationPost(name, { data = {}, nowMs = Date.now(), origi
   } else if (name === "automatedStatus") {
     lines = [head(t.feeds + " · " + t.week), ...sessions, "BoP: " + link("bop") + " · " + link("calendar"), t.feedsFoot];
   } else if (name === "communityDigest") {
-    lines = ["**" + t.res + " · " + t.week + " " + w.weekNum + "**", "• " + t.base + ": " + link("guides"), "• " + t.official + ": " + link("tracks"), "• Setups: " + link("setups"), "• " + link("calendar"), t.resFoot];
+    lines = ["**" + t.res + " · " + t.week + " " + w.weekNum + "**", "• " + t.base + ": " + link("guides"), "• " + t.official + ": " + link("tracks"), "• Setups: " + link("setups"), "• " + link("calendar"), "• News: <" + site + "/noticias/>", "• Skins: <" + site + "/skins/>", "• Overlay: <" + site + "/overlay/>", t.resFoot];
   } else if (name === "guidesHotlaps") {
     lines = [head(t.guides), "• " + t.base + ": " + link("guides"), "• " + t.official + ": " + link("tracks")];
     if (firstTrack) lines.push("• " + t.hotlap + ": " + t.hotlapAsk.replace("{track}", clean(firstTrack)).replace("{clips}", "<#" + CHANNELS.clips + ">"));

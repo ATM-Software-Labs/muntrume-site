@@ -10,6 +10,8 @@
  *   or public slash commands.
  */
 
+import { rewriteDiscordInvites } from "./invite-links.mjs";
+
 export const GENERAL_CHANNEL_ID = "1188239583478022167";
 export const DEFAULT_GENERAL_COOLDOWN_MS = 120_000; // 2 minutes anti-spam in #general
 
@@ -51,7 +53,7 @@ export function canReplyToGeneralMention(lastReplyMs, nowMs = Date.now(), cooldo
  */
 export function sanitizeBotText(text) {
   if (typeof text !== "string") return "";
-  return text
+  return rewriteDiscordInvites(text)
     .replace(LEADING_EMOJI_RE, "")
     .replace(BANNED_FILLER_RE, "")
     .trimStart();
