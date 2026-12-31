@@ -11,11 +11,13 @@ import {
 } from "../../workers/muntru-bot/radar-sources.mjs";
 import {
   isRadarRelevant,
+  isRadarVideoAllowed,
   normalizeItemKey,
   pickForumTagIds,
   runRadarCycle,
   handleRadarInteraction,
 } from "../../workers/muntru-bot/radar.mjs";
+import { preferOwnUrl } from "../../workers/muntru-bot/own-links.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const feedJson = JSON.parse(fs.readFileSync(path.join(ROOT, "public", "data", "race-forum-feed.json"), "utf8"));
@@ -27,6 +29,11 @@ test("radar: filters strictly to GT3/IMSA/NEC/BoP/2027 S1 road and rejects ovals
   assert.equal(isRadarRelevant({ title: "GT3 Challenge Fixed Series 2027 S1", summary: "Fixed setup" }), false);
   assert.equal(isRadarRelevant({ title: "GT3 Regional Tour Europe", summary: "Regional standings" }), false);
   assert.equal(isRadarRelevant({ title: "HYMO GT3 Setup Pack", summary: "External brand" }), false);
+  assert.equal(isRadarVideoAllowed({ source: "youtube", title: "Watkins Glen GT3 onboard", url: "https://www.youtube.com/watch?v=6ftjzb8Ny6k" }, ["watkins"]), true);
+  assert.equal(isRadarVideoAllowed({ source: "youtube", title: "Spa GT3 onboard", url: "https://www.youtube.com/watch?v=xQk9NoLs8_E" }, ["watkins"]), false);
+  assert.equal(isRadarVideoAllowed({ source: "youtube", title: "Watkins Glen GT3 onboard", url: "https://www.youtube.com/watch?v=6ftjzb8Ny6k" }, []), false);
+  assert.equal(preferOwnUrl("https://www.iracing.com/news/this-week-gt3/", { title: "THIS WEEK GT3" }), "https://muntru.me/noticias/");
+  assert.equal(preferOwnUrl("https://muntru.me/setups/"), "https://muntru.me/setups/");
 });
 
 test("radar: deduplicates by URL/ID in JSON storage (0 D1), opens #race-forum thread & posts digest with link", async () => {
@@ -51,6 +58,7 @@ test("radar: deduplicates by URL/ID in JSON storage (0 D1), opens #race-forum th
     fallbackFeed: feedJson,
     fetchImpl: null,
     now: new Date("2026-12-13T21:00:00Z"),
+    weeklyData: { guideSchedule: { series: [{ weeks: [{ week_num: 1, track_name: "Daytona International Speedway", start_date: "2026-12-15" }, { week_num: 1, track_name: "Circuit Paul Ricard", start_date: "2026-12-15" }] }] } },
   });
   assert.equal(first.ok, true);
   assert.equal(first.skipped, false);

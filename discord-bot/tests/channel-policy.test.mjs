@@ -29,6 +29,27 @@ test("channel-policy: strips banned filler phrases and leading emojis", () => {
   assert.equal(sanitizeBotText("**Radio check, paddock.** Setups W1 listos"), "Setups W1 listos");
   assert.equal(sanitizeBotText("No encuentro nada claro sobre eso. Usa /semana"), "Usa /semana");
   assert.equal(sanitizeBotText("🏁 2027 Season 1 W1"), "2027 Season 1 W1");
+  assert.equal(sanitizeBotText("Entra en https://discord.gg/ehX6B8JUtE"), "Entra en https://muntru.me/join");
+  assert.equal(sanitizeBotText("Live https://discord.gg/AbVd6kFNzb"), "Live https://discord.gg/AbVd6kFNzb");
+  assert.equal(sanitizeBotText("wss gateway.discord.gg"), "wss gateway.discord.gg");
+});
+
+test("muntru-bot source has no expired Discord invite; live invite may stay", async () => {
+  const fs = await import("node:fs");
+  const path = await import("node:path");
+  const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../../workers/muntru-bot");
+  const expired = "ehX6B8JUtE";
+  const walk = (dir) => {
+    for (const name of fs.readdirSync(dir)) {
+      const p = path.join(dir, name);
+      const st = fs.statSync(p);
+      if (st.isDirectory()) { if (name !== "dist" && name !== "node_modules") walk(p); continue; }
+      if (!/\.(mjs|js|json|html|md)$/.test(name)) continue;
+      const src = fs.readFileSync(p, "utf8");
+      assert.equal(src.includes(expired), false, p + " still contains the expired invite");
+    }
+  };
+  walk(root);
 });
 
 test("channel-policy: automated modules refuse to post if misconfigured to #general", async () => {

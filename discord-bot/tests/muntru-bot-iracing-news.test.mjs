@@ -33,7 +33,9 @@ test("iracing-news: thread always carries a photo (article image or clean cover)
   assert.match(item.summary, /^Road racing at VIR this weekend – join in!/);
   const t = buildNewsThread(item, { tagId: "tag1" });
   assert.equal(t.message.embeds[0].image.url, item.image);
-  assert.equal(t.message.embeds[0].url, item.url);
+  assert.equal(t.message.embeds[0].url, "https://muntru.me/noticias/");
+  assert.match(t.message.content, /https:\/\/muntru\.me\/noticias\//);
+  assert.match(t.message.content, new RegExp(item.url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   assert.deepEqual(t.applied_tags, ["tag1"]);
   assert.deepEqual(t.message.allowed_mentions, { parse: [] });
   assert.ok(t.name.length <= 100);

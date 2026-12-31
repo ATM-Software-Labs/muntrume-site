@@ -671,6 +671,8 @@ export function buildBopLapsPayload({
       title: `${grp.sectionTitle} · ${classNames} · ${weekCode}`,
       color: grp.color,
       fields,
+      thumbnail: { url: "https://muntru.me/og/garage.png" },
+      author: { name: "Muntrume Motorsport", icon_url: "https://muntru.me/assets/img/logo-128.png" },
     };
     if (isFirst && otherContextNote) {
       emb.description = otherContextNote.trim();
