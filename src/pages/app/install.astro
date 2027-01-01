@@ -14,6 +14,9 @@ const ogImage = "https://muntru.me/assets/img/og-setups.jpg";
 ---
 
 <Layout
+  translated
+  i18nTitle="inst.meta.title"
+  i18nDescription="inst.meta.desc"
   title={pageTitle}
   description={pageDescription}
   canonical={pageUrl}
@@ -32,7 +35,8 @@ const ogImage = "https://muntru.me/assets/img/og-setups.jpg";
       <p data-i18n="p.xncb0p" class="r-kicker">Guía oficial de instalación · Windows 10/11 y Linux</p>
       <h1 data-i18n="p.194uy08">Instalar MMT Sync</h1>
       <p class="r-lead">
-        MMT Sync v{appVersion} estable. En Windows usa PowerShell o el instalador `.exe` / `.msi`. En Linux usa `.deb` o AppImage. Comprueba el archivo con <a href={downloads.checksums}>SHA256SUMS.txt</a>.
+        <span data-i18n="inst.lead">MMT Sync estable. En Windows usa PowerShell o el instalador .exe / .msi. En Linux usa .deb o AppImage. Comprueba el archivo con SHA256SUMS.txt.</span>
+        {" "}v{appVersion}. <a href={downloads.checksums}>SHA256SUMS.txt</a>
       </p>
     </header>
 
@@ -65,9 +69,9 @@ const ogImage = "https://muntru.me/assets/img/og-setups.jpg";
         </div>
 
         <ol class="inst-steps">
-          <li>Abre <strong>PowerShell</strong> o <strong data-i18n="p.12v72u7">Terminal de Windows</strong> (Win + X &rarr; Terminal).</li>
-          <li>Pega el comando y pulsa <kbd>Enter</kbd>.</li>
-          <li>Se descargará y abrirá la última versión oficial de MMT Sync (v{appVersion}).</li>
+          <li data-i18n="inst.step1">Abre PowerShell o Terminal de Windows (Win + X → Terminal).</li>
+          <li data-i18n="inst.step2">Pega el comando y pulsa Enter.</li>
+          <li><span data-i18n="inst.step3">Se descargará y abrirá la última versión oficial de MMT Sync.</span> (v{appVersion})</li>
         </ol>
       </section>
 
@@ -88,7 +92,7 @@ const ogImage = "https://muntru.me/assets/img/og-setups.jpg";
             target="_blank"
             rel="noopener noreferrer"
           >
-            <span>Descargar .EXE (Setup v{appVersion})</span>
+            <span><span data-i18n="inst.exe">Descargar .EXE</span> (v{appVersion})</span>
           </a>
           <a
             class="r-btn app-btn inst-dl-btn"
@@ -96,14 +100,14 @@ const ogImage = "https://muntru.me/assets/img/og-setups.jpg";
             target="_blank"
             rel="noopener noreferrer"
           >
-            <span>Descargar .MSI (Paquete v{appVersion})</span>
+            <span><span data-i18n="inst.msi">Descargar .MSI</span> (v{appVersion})</span>
           </a>
         </div>
 
         <div class="inst-notice">
           <strong data-i18n="p.1o9v3qe">¿Aparece el aviso azul de Windows SmartScreen?</strong>
-          <p>
-            Al ser una aplicación de código abierto pendiente de firma Authenticode corporativa (SignPath Foundation), Windows puede mostrar «Windows protegió su PC». Para continuar: haz clic en <em data-i18n="p.gmxnt9">«Más información»</em> y luego en <em data-i18n="p.18d66h2">«Ejecutar de todas formas»</em>, o usa el comando de <strong>PowerShell</strong> superior.
+          <p data-i18n="inst.smartscreen.body">
+            Al ser una aplicación de código abierto pendiente de firma Authenticode corporativa, Windows puede mostrar «Windows protegió su PC». Para continuar: haz clic en «Más información» y luego en «Ejecutar de todas formas», o usa el comando de PowerShell superior.
           </p>
         </div>
       </section>
@@ -113,16 +117,16 @@ const ogImage = "https://muntru.me/assets/img/og-setups.jpg";
       <div class="inst-card-head">
         <span class="inst-icon">🐧</span>
         <div>
-          <h2>Linux (.deb y AppImage)</h2>
-          <p>Requisitos: WebKitGTK 4.1, GTK 3 y Ayatana AppIndicator. La telemetría IRSDK en vivo sigue en Windows; en Linux la app arranca en Replay / simulación y lee `.ibt` locales.</p>
+          <h2 data-i18n="inst.linux.title">Linux (.deb y AppImage)</h2>
+          <p data-i18n="inst.linux.lead">Requisitos: WebKitGTK 4.1, GTK 3 y Ayatana AppIndicator. La telemetría IRSDK en vivo sigue en Windows; en Linux la app arranca en Replay / simulación y lee `.ibt` locales.</p>
         </div>
       </div>
       <div class="inst-downloads">
         <a class="r-btn r-btn--primary inst-dl-btn" href={downloads.linuxDeb} target="_blank" rel="noopener noreferrer">
-          <span>Descargar .deb v{appVersion}</span>
+          <span><span data-i18n="inst.linux.deb">Descargar .deb</span> v{appVersion}</span>
         </a>
         <a class="r-btn app-btn inst-dl-btn" href={downloads.linuxAppImage} target="_blank" rel="noopener noreferrer">
-          <span>Descargar AppImage v{appVersion}</span>
+          <span><span data-i18n="inst.linux.appimage">Descargar AppImage</span> v{appVersion}</span>
         </a>
       </div>
       <div class="inst-cmd-box">
@@ -133,7 +137,7 @@ const ogImage = "https://muntru.me/assets/img/og-setups.jpg";
         <label class="inst-cmd-label">AppImage</label>
         <div class="inst-cmd-row"><code>chmod +x MMT.Sync_{appVersion}_amd64.AppImage && ./MMT.Sync_{appVersion}_amd64.AppImage</code></div>
       </div>
-      <p class="inst-notice">Checksums: <a href={downloads.checksums}>{artifacts.checksums}</a>. Detalle técnico en el repositorio: <code>docs/MMT_SYNC_LINUX.md</code>.</p>
+      <p class="inst-notice"><span data-i18n="inst.linux.checksums">Checksums y detalle técnico en el repositorio.</span> <a href={downloads.checksums}>{artifacts.checksums}</a> · <code>docs/MMT_SYNC_LINUX.md</code></p>
     </section>
 
     <!-- Pasos posteriores para vincular la cuenta -->
@@ -158,7 +162,7 @@ const ogImage = "https://muntru.me/assets/img/og-setups.jpg";
           <span class="inst-num">3</span>
           <div>
             <h3 data-i18n="p.w5wfn1">Sincroniza y rueda</h3>
-            <p>Tus setups se descargarán en <code>Documentos\iRacing\setups\MMT</code> listos para rodar en carrera.</p>
+            <p data-i18n="inst.sync.lead">Tus setups se descargarán en Documentos\iRacing\setups\MMT listos para rodar en carrera.</p>
           </div>
         </div>
       </div>
@@ -167,7 +171,7 @@ const ogImage = "https://muntru.me/assets/img/og-setups.jpg";
 </Layout>
 
 <style>
-  .inst-page { width: min(1040px, calc(100% - 2 * var(--r-gutter))); margin: 0 auto; padding: clamp(28px, 5vw, 64px) 0 80px; display: grid; gap: 24px; }
+  .inst-page { width: min(1040px, calc(100% - 2 * var(--r-gutter))); max-width: 100%; margin: 0 auto; padding: clamp(28px, 5vw, 64px) 0 calc(88px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 24px; overflow-x: clip; }
   .inst-hero { display: grid; gap: 12px; }
   .inst-crumb { display: flex; gap: 8px; font: 600 12px/1 var(--r-mono); color: var(--r-muted); }
   .inst-crumb a { color: var(--r-accent); text-decoration: none; }
@@ -190,8 +194,8 @@ const ogImage = "https://muntru.me/assets/img/og-setups.jpg";
 
   .inst-cmd-box { display: grid; gap: 8px; padding: 14px; background: var(--r-bg); border: 1px solid var(--r-line); border-radius: 12px; }
   .inst-cmd-label { font: 600 11px/1 var(--r-mono); color: var(--r-muted); }
-  .inst-cmd-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .inst-cmd-row code { color: var(--r-accent); font-family: var(--r-mono); font-size: 13px; font-weight: 700; }
+  .inst-cmd-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; min-width: 0; }
+  .inst-cmd-row code { color: var(--r-accent); font-family: var(--r-mono); font-size: 13px; font-weight: 700; overflow-wrap: anywhere; word-break: break-word; max-width: 100%; }
   .inst-copy-btn { background: var(--r-surface); border: 1px solid var(--r-line); color: var(--r-text); border-radius: 8px; padding: 6px 12px; font: 700 11px/1 var(--r-mono); cursor: pointer; transition: color .15s ease, background-color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .15s ease, opacity .15s ease; }
   .inst-copy-btn:hover { border-color: var(--r-accent); color: var(--r-accent); }
   .inst-copy-btn[data-copied="1"] { border-color: #10b981; background: #10b981; color: #000; }

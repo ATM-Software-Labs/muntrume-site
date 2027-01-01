@@ -14,7 +14,7 @@
   font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
   font-variant-numeric: tabular-nums;
   overflow: hidden;
-  max-width: 100%;
+  max-width: none;
   box-shadow: none;
 }
 .mmt-web-hud-box--transparent {
@@ -25,7 +25,7 @@
 }
 .mmt-web-hud-scroll {
   max-width: 100%;
-  overflow-x: auto;
+  overflow: hidden;
 }
 
 .mmt-std-header,
