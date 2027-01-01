@@ -7,7 +7,7 @@ import "../styles/overlay-page.css";
 
 const appVersion = SITE_METRICS.appVersion;
 const pageTitle = `Overlays 60 Hz · MMT Sync v${appVersion} | Muntrume Motorsport`;
-const pageDescription = `Prueba en vivo los 8 overlays reales de MMT Sync v${appVersion}: Standings, Relative, Track Map, Fuel & Pit Strategy, Pedales, Radar 3-Wide y Clima.`;
+const pageDescription = `Prueba en vivo los 8 overlays reales de MMT Sync v${appVersion}: clasificación, relativo, mapa, combustible, pedales, radar y clima.`;
 const canonical = "https://muntru.me/overlay/";
 const ogImage = "https://eu.muntru.me/og/overlay.png";
 
@@ -18,148 +18,190 @@ interface OverlayItem {
   title: string;
   desc: string;
   details: string[];
+  nameKey: string;
+  tagKey: string;
+  titleKey: string;
+  descKey: string;
+  detailKeys: string[];
 }
 
 const OVERLAYS: OverlayItem[] = [
   {
     id: "standings",
-    name: "Standings",
+    name: "Clasificación",
     tag: "Multiclase",
-    title: "Clasificación Multiclase en Tiempo Real",
-    desc: "Standings V2 compacto con el motor oficial de MMT Sync: cabecera por clase (sesión, vuelta/estimadas, tiempo, pista, SOF y coches), ▲/▼ posiciones, licencia + SR, iRating con delta, GAP/INT, vuelta con récord morado / personal verde y las 3 últimas vueltas en color.",
-    details: ["Renderer real desktop/src/irsdk/overlay-renderer.ts", "Logos verificados por marca", "Visible en Race, Qualy y Replay · opción ocultar en Lone Qualify"],
+    title: "Clasificación multiclase en tiempo real",
+    desc: "Clasificación V2 compacta con el motor oficial de MMT Sync: cabecera por clase (sesión, vuelta/estimadas, tiempo, pista, SOF y coches), ▲/▼ posiciones, licencia + SR, iRating con delta, GAP/INT, vuelta con récord morado / personal verde y las 3 últimas vueltas en color.",
+    details: ["Renderer real desktop/src/irsdk/overlay-renderer.ts", "Logos verificados por marca", "Visible en carrera, qualy y replay · opción ocultar en Lone Qualify"],
+    nameKey: "overlay.mod.standings.name",
+    tagKey: "overlay.mod.standings.tag",
+    titleKey: "overlay.mod.standings.title",
+    descKey: "overlay.mod.standings.desc",
+    detailKeys: ["overlay.mod.standings.d1", "overlay.mod.standings.d2", "overlay.mod.standings.d3"],
   },
   {
     id: "relative",
-    name: "Relative",
+    name: "Relativo",
     tag: "Tráfico",
-    title: "Relative de Tráfico y Doblados",
-    desc: "Relative compacto: aire/pista, SOF, incidentes y reloj en vivo arriba; coches delante y detrás con licencia + SR, iRating con delta y diferencia exacta; doblados en azul, coches que te doblan en rojo y tu coche en dorado.",
-    details: ["Motor RelativeEngine en tiempo real", "Pie con Lap: vuelta/estimadas y tiempo de carrera", "Resaltado de coche propio en ámbar"],
+    title: "Relativo de tráfico y doblados",
+    desc: "Relativo compacto: aire/pista, SOF, incidentes y reloj en vivo arriba; coches delante y detrás con licencia + SR, iRating con delta y diferencia exacta; doblados en azul, coches que te doblan en rojo y tu coche en dorado.",
+    details: ["Motor RelativeEngine en tiempo real", "Pie con vuelta/estimadas y tiempo de carrera", "Resaltado de coche propio en ámbar"],
+    nameKey: "overlay.mod.relative.name",
+    tagKey: "overlay.mod.relative.tag",
+    titleKey: "overlay.mod.relative.title",
+    descKey: "overlay.mod.relative.desc",
+    detailKeys: ["overlay.mod.relative.d1", "overlay.mod.relative.d2", "overlay.mod.relative.d3"],
   },
   {
     id: "trackmap",
-    name: "Track Map",
+    name: "Mapa 2D",
     tag: "Catmull-Rom",
-    title: "Mapa 2D Cerrado en Alta Nitidez (HiDPI)",
+    title: "Mapa 2D cerrado en alta nitidez (HiDPI)",
     desc: "Trazado cerrado suavizado con devicePixelRatio nativo y fondo 100 % transparente, sin cajas negras ni recortes.",
     details: ["Renderer real proximity-radar.ts", "Marcadores propio, MMT y líderes", "Fondo transparente sin marcos"],
+    nameKey: "overlay.mod.trackmap.name",
+    tagKey: "overlay.mod.trackmap.tag",
+    titleKey: "overlay.mod.trackmap.title",
+    descKey: "overlay.mod.trackmap.desc",
+    detailKeys: ["overlay.mod.trackmap.d1", "overlay.mod.trackmap.d2", "overlay.mod.trackmap.d3"],
   },
   {
     id: "flatmap",
-    name: "Flat Track Map",
+    name: "Mapa plano",
     tag: "Sectores S1–S3",
-    title: "Barra Lineal de Circuito (0 % → 100 %)",
+    title: "Barra lineal de circuito (0 % → 100 %)",
     desc: "Despliega todo el tráfico en línea recta con divisores de sector S1, S2 y S3 para salidas de boxes limpias.",
     details: ["Renderer real flat-track-map.ts", "Sectores S1 / S2 / S3 exactos", "Escalado HiDPI nativo"],
+    nameKey: "overlay.mod.flatmap.name",
+    tagKey: "overlay.mod.flatmap.tag",
+    titleKey: "overlay.mod.flatmap.title",
+    descKey: "overlay.mod.flatmap.desc",
+    detailKeys: ["overlay.mod.flatmap.d1", "overlay.mod.flatmap.d2", "overlay.mod.flatmap.d3"],
   },
   {
     id: "fuel",
-    name: "Fuel & Pit Strategy",
-    tag: "Auto-Fuel",
-    title: "Combustible y Estrategia de Parada",
+    name: "Combustible y boxes",
+    tag: "Auto-combustible",
+    title: "Combustible y estrategia de parada",
     desc: "Calcula consumo medio por vuelta, vueltas restantes de depósito, litros a repostar y margen al final de carrera en tiempo real.",
     details: ["Motor FuelCalculator de MMT Sync", "Uso LAST / AVG / MAX en vivo", "Siempre libre de la Black Box de iRacing"],
+    nameKey: "overlay.mod.fuel.name",
+    tagKey: "overlay.mod.fuel.tag",
+    titleKey: "overlay.mod.fuel.title",
+    descKey: "overlay.mod.fuel.desc",
+    detailKeys: ["overlay.mod.fuel.d1", "overlay.mod.fuel.d2", "overlay.mod.fuel.d3"],
   },
   {
     id: "inputs",
-    name: "Inputs & Delta",
+    name: "Inputs y delta",
     tag: "60 Hz",
-    title: "Pedales GPU y Barra de Delta",
+    title: "Pedales GPU y barra de delta",
     desc: "Telemetría directa de acelerador, freno, ABS y barra de delta frente a tu mejor vuelta de sesión usando los componentes reales de la app.",
     details: ["Renderers reales gpu-pedals.ts + live-delta-bar.ts", "Curva en vivo de gas y freno", "Delta instantáneo verde/rojo"],
+    nameKey: "overlay.mod.inputs.name",
+    tagKey: "overlay.mod.inputs.tag",
+    titleKey: "overlay.mod.inputs.title",
+    descKey: "overlay.mod.inputs.desc",
+    detailKeys: ["overlay.mod.inputs.d1", "overlay.mod.inputs.d2", "overlay.mod.inputs.d3"],
   },
   {
     id: "radar",
-    name: "Radar de Proximidad",
-    tag: "3-Wide",
-    title: "Radar Lateral de Espejo y Alerta 3-Wide",
-    desc: "Alertas laterales limpias y transparentes (izquierda, derecha y 3-Wide) sin franjas negras ni cajas opacas en el parabrisas.",
-    details: ["Renderer real renderMirrorProximityWings", "Detección izquierda / derecha / 3-Wide", "Contenedor 100 % transparente"],
+    name: "Radar de proximidad",
+    tag: "3 en paralelo",
+    title: "Radar lateral de espejo y alerta 3 en paralelo",
+    desc: "Alertas laterales limpias y transparentes (izquierda, derecha y 3 en paralelo) sin franjas negras ni cajas opacas en el parabrisas.",
+    details: ["Renderer real renderMirrorProximityWings", "Detección izquierda / derecha / 3 en paralelo", "Contenedor 100 % transparente"],
+    nameKey: "overlay.mod.radar.name",
+    tagKey: "overlay.mod.radar.tag",
+    titleKey: "overlay.mod.radar.title",
+    descKey: "overlay.mod.radar.desc",
+    detailKeys: ["overlay.mod.radar.d1", "overlay.mod.radar.d2", "overlay.mod.radar.d3"],
   },
   {
     id: "weather",
-    name: "Weather & Tires",
+    name: "Clima y neumáticos",
     tag: "Pista",
-    title: "Clima, SOF y Estado de Neumáticos",
+    title: "Clima, SOF y estado de neumáticos",
     desc: "Temperatura de pista, aire, viento, humedad y desgaste/temperatura por rueda (FL / FR / RL / RR) renderizados en directo.",
     details: ["Renderers reales weather-laps-widget.ts + overlay-renderer.ts", "4 ruedas en tiempo real", "Consumo mínimo de CPU/GPU"],
+    nameKey: "overlay.mod.weather.name",
+    tagKey: "overlay.mod.weather.tag",
+    titleKey: "overlay.mod.weather.title",
+    descKey: "overlay.mod.weather.desc",
+    detailKeys: ["overlay.mod.weather.d1", "overlay.mod.weather.d2", "overlay.mod.weather.d3"],
   },
 ];
 ---
 
-<Layout i18nTitle="meta.overlay.title" i18nDescription="meta.overlay.desc" title={pageTitle} description={pageDescription} canonical={canonical} ogImage={ogImage} ogImageAlt="MMT Sync Overlays 60 Hz · Muntrume Motorsport" ogImageWidth={1200} ogImageHeight={630}>
+<Layout translated i18nTitle="meta.overlay.title" i18nDescription="meta.overlay.desc" title={pageTitle} description={pageDescription} canonical={canonical} ogImage={ogImage} ogImageAlt="MMT Sync Overlays 60 Hz · Muntrume Motorsport" ogImageWidth={1200} ogImageHeight={630}>
   <section class="ov-page">
     <div class="ov-glow" aria-hidden="true"></div>
     <div class="r-wrap ov-wrap">
-      <!-- Encabezado compacto -->
       <header class="ov-head">
         <div class="ov-head__copy">
-          <span class="ov-kicker">MMT Sync v{appVersion} · Exportados en vivo desde la app</span>
-          <h1 class="ov-title">Overlays reales de <span>MMT Sync</span></h1>
-          <p class="ov-lead">
-            Renderizadores nativos de <strong>MMT Sync</strong> listos para iRacing.
+          <span class="ov-kicker"><span data-i18n="overlay.kicker">MMT Sync</span> v{appVersion} · <span data-i18n="overlay.kicker.live">Exportados en vivo desde la app</span></span>
+          <h1 class="ov-title"><span data-i18n="overlay.title">Overlays reales de</span> <span>MMT Sync</span></h1>
+          <p class="ov-lead" data-i18n="overlay.lead">
+            Renderizadores nativos de MMT Sync listos para iRacing.
           </p>
-          <p class="mt-2 font-mono text-[11px] tabular-nums text-[var(--r-muted)]" aria-label="Estados del overlay">
-            <span>iRacing / MMT Sync: <strong class="text-[var(--r-text)]">En espera</strong></span>
-            <span class="mx-2 opacity-40">·</span>
-            <span>Exportador .ibt: <strong class="text-[var(--r-text)]">0..1 / fallback Replay</strong></span>
-            <span class="mx-2 opacity-40">·</span>
-            <span>Ocultar: <strong class="text-[var(--r-text)]">F9</strong></span>
-            <span class="mx-2 opacity-40">·</span>
-            <span class="text-emerald-300 font-bold">Broadcast Clean 1080p/1440p</span>
+          <p class="ov-status" aria-label="Estados del overlay" data-i18n-aria="overlay.status.aria">
+            <span><span data-i18n="overlay.status.iracing">iRacing / MMT Sync:</span> <strong data-i18n="overlay.status.wait">En espera</strong></span>
+            <span class="ov-status__sep" aria-hidden="true">·</span>
+            <span><span data-i18n="overlay.status.ibt">Exportador .ibt:</span> <strong>0..1 / fallback Replay</strong></span>
+            <span class="ov-status__sep" aria-hidden="true">·</span>
+            <span><span data-i18n="overlay.status.hide">Ocultar:</span> <strong>F9</strong></span>
+            <span class="ov-status__sep" aria-hidden="true">·</span>
+            <span class="ov-status__ok" data-i18n="overlay.status.broadcast">Broadcast Clean 1080p/1440p</span>
           </p>
         </div>
         <div class="ov-head__actions">
-          <button type="button" id="ovLaunchBrowserHud" class="r-btn r-btn--primary">
+          <button type="button" id="ovLaunchBrowserHud" class="r-btn r-btn--primary" data-i18n="overlay.launch.browser">
             Lanzar HUD en navegador
           </button>
-          <button data-i18n-title="p.yhr0ou" type="button" id="ovLaunchNativeHud" class="r-btn r-btn--ghost" title="Abre el overlay transparente nativo sobre iRacing (Borderless)">
-            Abrir HUD Nativo (iRacing)
+          <button data-i18n-title="overlay.launch.nativeTitle" type="button" id="ovLaunchNativeHud" class="r-btn r-btn--ghost" title="Abre el overlay transparente nativo sobre iRacing (Borderless)">
+            <span data-i18n="overlay.launch.native">Abrir HUD nativo (iRacing)</span>
           </button>
           <a href="/app/" class="r-btn r-btn--ghost">
-            Descargar v{appVersion}
+            <span data-i18n="overlay.download">Descargar</span> v{appVersion}
           </a>
-          <a data-i18n="p.cb2w91" href={ROUTES.app} class="r-btn r-btn--ghost">Ver app</a>
-          <a data-i18n="p.1ijzym5" href={ROUTES.appAvanzado} class="r-btn r-btn--ghost">Avanzado / F9</a>
-          <a data-i18n="p.cmp.ov" href={ROUTES.appComparativa} class="r-btn r-btn--ghost">Comparativa</a>
+          <a data-i18n="overlay.viewApp" href={ROUTES.app} class="r-btn r-btn--ghost">Ver app</a>
+          <a data-i18n="overlay.advanced" href={ROUTES.appAvanzado} class="r-btn r-btn--ghost">Avanzado / F9</a>
+          <a data-i18n="overlay.compare" href={ROUTES.appComparativa} class="r-btn r-btn--ghost">Comparativa</a>
         </div>
       </header>
 
-      <div id="ovRegionBanner" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding:8px 12px;border-radius:10px;background:rgba(15,23,42,.65);border:1px solid rgba(148,163,184,.16);font-size:12px;color:#cbd5e1;">
-        <span id="ovRegionText">GLOBAL HUB (UTC) · Overlay web multi-nodo</span>
-        <a id="ovRegionSwitch" href="https://eu.muntru.me/overlay/" style="color:#34d399;font-weight:600;text-decoration:none;">Saltar a Nodo Europeo (eu.muntru.me) →</a>
+      <div id="ovRegionBanner" class="ov-region">
+        <span id="ovRegionText" data-i18n="overlay.region.global">GLOBAL HUB (UTC) · Overlay web multi-nodo</span>
+        <a id="ovRegionSwitch" href="https://eu.muntru.me/overlay/" data-i18n="overlay.region.switchEu">Saltar a nodo europeo (eu.muntru.me) →</a>
       </div>
 
-      <!-- Presets de sesión y ergonomía estilo iOverlay / SimHub -->
-      <div data-i18n-aria="p.miidsf" class="ov-modebar" role="group" aria-label="Modo de sesión y perfiles de HUD">
-        <span data-i18n="p.19cn7la" class="ov-modebar__label">Sesión:</span>
-        <button data-i18n="p.34x00v" type="button" class="ov-pill is-active" data-ov-session="race">Carrera / Endurance</button>
-        <button data-i18n="p.1g2tnw4" type="button" class="ov-pill" data-ov-session="qualy">Qualy / 1 vuelta</button>
+      <div data-i18n-aria="overlay.modebar.aria" class="ov-modebar" role="group" aria-label="Modo de sesión y perfiles de HUD">
+        <span data-i18n="overlay.session" class="ov-modebar__label">Sesión:</span>
+        <button data-i18n="overlay.session.race" type="button" class="ov-pill is-active" data-ov-session="race">Carrera / Resistencia</button>
+        <button data-i18n="overlay.session.qualy" type="button" class="ov-pill" data-ov-session="qualy">Qualy / 1 vuelta</button>
         <button type="button" class="ov-pill" data-ov-session="replay">Replay</button>
-        <span data-i18n="p.18o7u76" class="ov-modebar__label" style="margin-left:8px;">Perfil HUD:</span>
+        <span data-i18n="overlay.profile" class="ov-modebar__label">Perfil HUD:</span>
         <button type="button" class="ov-pill is-active" data-ov-profile="race">Race</button>
         <button type="button" class="ov-pill" data-ov-profile="telemetry">Telemetry</button>
         <button type="button" class="ov-pill" data-ov-profile="compact">Compact</button>
-        <label style="display:inline-flex;align-items:center;gap:6px;margin-left:8px;font-size:12px;color:#94a3b8;font-variant-numeric:tabular-nums;">
-          Escala <span id="ovScaleVal">100%</span>
-          <input id="ovScaleRange" type="range" min="70" max="130" step="5" value="100" style="width:84px;accent-color:#10b981;" />
+        <label class="ov-scale">
+          <span data-i18n="overlay.scale">Escala</span> <span id="ovScaleVal">100%</span>
+          <input id="ovScaleRange" type="range" min="70" max="130" step="5" value="100" />
         </label>
-        <button data-i18n-title="p.text60" type="button" id="ovLockToggle" class="ov-pill" title="Bloquear posición / click-through en modo HUD" data-i18n-title="overlay.lock" aria-label="Bloquear posición / click-through en modo HUD" data-i18n-aria="overlay.lock"><svg class="ov-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg> <span data-i18n="p.3lolsl" data-ov-lock-label>Libre</span></button>
-        <button data-i18n-title="p.icwmxo" type="button" id="ovShowAllHud" class="ov-pill" title="Mostrar todos los módulos del HUD a la vez">⊞ HUD Completo</button>
-        <button data-i18n-title="p.1b4nwkw" type="button" id="ovFullscreenBtn" class="ov-pill" title="Alternar pantalla completa" data-i18n-title="overlay.fs"><svg class="ov-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg> <span data-i18n="p.1htkov7">Pantalla completa</span></button>
-        <button data-i18n-title="p.xz2it1" type="button" id="ovDemoEuBtn" class="ov-pill" title="Modo Demo / Vuelta simulada en circuito europeo">▶ Demo EU</button>
+        <button data-i18n-title="overlay.lock" type="button" id="ovLockToggle" class="ov-pill" title="Bloquear posición / click-through en modo HUD" data-i18n-aria="overlay.lock" aria-label="Bloquear posición / click-through en modo HUD"><svg class="ov-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg> <span data-ov-lock-label data-i18n="overlay.lock.free">Libre</span></button>
+        <button data-i18n-title="overlay.hudAllTitle" type="button" id="ovShowAllHud" class="ov-pill" title="Mostrar todos los módulos del HUD a la vez"><span data-i18n="overlay.hudAll">HUD completo</span></button>
+        <button data-i18n-title="overlay.fs" type="button" id="ovFullscreenBtn" class="ov-pill" title="Alternar pantalla completa"><svg class="ov-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg> <span data-i18n="overlay.fullscreen">Pantalla completa</span></button>
+        <button data-i18n-title="overlay.demoEuTitle" type="button" id="ovDemoEuBtn" class="ov-pill" title="Modo demo / vuelta simulada en circuito europeo"><span data-i18n="overlay.demoEu">Demo EU</span></button>
       </div>
-      <div id="ovDiagBar" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;margin-bottom:12px;border-radius:10px;border:1px solid rgba(148,163,184,.2);background:rgba(15,23,42,.55);font-size:12px;color:#cbd5e1;">
-        <span><strong data-i18n="p.rwtfo2">Diagnóstico HUD:</strong> Modo vista previa estática (sin telemetría en vivo). Para superponer el HUD nativo sobre iRacing usa pantalla <strong data-i18n="p.10qhsep">Borderless / Ventana sin bordes</strong> y lanza <code>MMT Sync</code>.</span>
-        <span data-i18n="p.no9dqd" style="font-family:ui-monospace,monospace;font-size:11px;color:#34d399;">0 lecturas D1 · 60 Hz local</span>
+      <div id="ovDiagBar" class="ov-diag">
+        <span><strong data-i18n="overlay.diag.label">Diagnóstico HUD:</strong> <span data-i18n="overlay.diag.body">Modo vista previa estática (sin telemetría en vivo). Para superponer el HUD nativo sobre iRacing usa pantalla</span> <strong data-i18n="overlay.diag.borderless">Borderless / ventana sin bordes</strong> <span data-i18n="overlay.diag.launch">y lanza</span> <code>MMT Sync</code>.</span>
+        <span data-i18n="overlay.diag.reads" class="ov-diag__reads">0 lecturas D1 · 60 Hz local</span>
       </div>
-      <div id="ovStatusToast" aria-live="polite" style="position:fixed;bottom:16px;right:16px;z-index:9999;padding:8px 12px;border-radius:8px;background:rgba(15,23,42,.92);border:1px solid rgba(56,189,248,.3);color:#e2e8f0;font-size:12px;display:none;"></div>
+      <div id="ovStatusToast" aria-live="polite"></div>
 
-      <!-- Layout Modular 2 Columnas (Sidebar + Escenario Real MMT Sync) -->
       <div class="ov-grid">
-        <aside data-i18n-aria="p.tunuj6" class="ov-sidebar" aria-label="Overlays reales de MMT Sync">
-          <input data-i18n-aria="p.1umsffl" data-i18n-placeholder="p.d2y8uz" id="ovQuickFilter" type="search" placeholder="Filtrar módulos HUD..." aria-label="Filtrar módulos HUD" style="width:100%;margin-bottom:8px;padding:7px 10px;border-radius:8px;border:1px solid rgba(148,163,184,.2);background:rgba(15,23,42,.75);color:#f8fafc;font-size:12px;" />
+        <aside data-i18n-aria="overlay.sidebar.aria" class="ov-sidebar" aria-label="Overlays reales de MMT Sync">
+          <input data-i18n-aria="overlay.filter.aria" data-i18n-placeholder="overlay.filter.ph" class="ov-filter" id="ovQuickFilter" type="search" placeholder="Filtrar módulos HUD..." aria-label="Filtrar módulos HUD" />
           {OVERLAYS.map((item, idx) => (
             <button
               type="button"
@@ -167,95 +209,101 @@ const OVERLAYS: OverlayItem[] = [
               data-ov-select={item.id}
               aria-pressed={idx === 0 ? "true" : "false"}
             >
-              <span class="ov-nav-btn__name">{item.name}</span>
-              <span class="ov-nav-btn__tag">{item.tag}</span>
+              <span class="ov-nav-btn__name" data-i18n={item.nameKey}>{item.name}</span>
+              <span class="ov-nav-btn__tag" data-i18n={item.tagKey}>{item.tag}</span>
             </button>
           ))}
         </aside>
 
         <div class="ov-main">
-          <!-- Escenario de vista previa HUD (contraste oscuro óptimo tanto en Dark como en Light) -->
           <div class="ov-stage" id="ovLiveStage" data-no-translate>
             <div class="ov-stage__bar">
-              <span id="ovStageBadge" class="ov-stage__badge">RACE · IMSA MULTICLASS · LIVE</span>
-              <span data-i18n="p.1jxge5z" class="ov-stage__fps">MOTOR REAL MMT SYNC · iRSDK</span>
+              <span id="ovStageBadge" class="ov-stage__badge" data-i18n="overlay.stage.race">CARRERA · IMSA MULTICLASE · EN VIVO</span>
+              <span data-i18n="overlay.stage.engine" class="ov-stage__fps">MOTOR REAL MMT SYNC · iRSDK</span>
             </div>
 
             <div class="ov-stage__canvas">
-              <!-- 1. STANDINGS (Renderer real) -->
               <div class="ov-mount ov-mount--wide" data-ov-view="standings">
-                <div class="mmt-web-hud-box mmt-web-hud-scroll">
-                  <div id="mmtWebStandings"></div>
+                <div class="ov-hud-fit">
+                  <div class="ov-hud-fit__inner mmt-web-hud-box mmt-web-hud-scroll">
+                    <div id="mmtWebStandings"></div>
+                  </div>
                 </div>
               </div>
 
-              <!-- 2. RELATIVE (Renderer real) -->
               <div class="ov-mount" data-ov-view="relative" hidden>
-                <div class="mmt-web-hud-box" style="width:360px;max-width:100%;">
-                  <div id="mmtWebRelative"></div>
+                <div class="ov-hud-fit">
+                  <div class="ov-hud-fit__inner mmt-web-hud-box" style="width:360px;">
+                    <div id="mmtWebRelative"></div>
+                  </div>
                 </div>
               </div>
 
-              <!-- 3. TRACK MAP 2D (Renderer real) -->
               <div class="ov-mount" data-ov-view="trackmap" hidden>
-                <div class="mmt-web-hud-box mmt-web-hud-box--transparent">
-                  <canvas id="mmtWebTrackMap" width="320" height="220" style="width:320px;height:220px;max-width:100%;display:block;"></canvas>
+                <div class="ov-hud-fit">
+                  <div class="ov-hud-fit__inner mmt-web-hud-box mmt-web-hud-box--transparent">
+                    <canvas id="mmtWebTrackMap" width="320" height="220" style="width:320px;height:220px;display:block;"></canvas>
+                  </div>
                 </div>
               </div>
 
-              <!-- 4. FLAT TRACK MAP (Renderer real) -->
               <div class="ov-mount ov-mount--wide" data-ov-view="flatmap" hidden>
-                <div class="mmt-web-hud-box mmt-web-hud-box--transparent">
-                  <canvas id="mmtWebFlatMap" width="520" height="36" style="width:520px;height:36px;max-width:100%;display:block;"></canvas>
+                <div class="ov-hud-fit">
+                  <div class="ov-hud-fit__inner mmt-web-hud-box mmt-web-hud-box--transparent">
+                    <canvas id="mmtWebFlatMap" width="520" height="36" style="width:520px;height:36px;display:block;"></canvas>
+                  </div>
                 </div>
               </div>
 
-              <!-- 5. FUEL & PIT STRATEGY (Renderer real) -->
               <div class="ov-mount" data-ov-view="fuel" hidden>
-                <div class="mmt-web-hud-box mmt-web-hud-box--transparent" style="width:280px;max-width:100%;">
-                  <div id="mmtWebFuel"></div>
+                <div class="ov-hud-fit">
+                  <div class="ov-hud-fit__inner mmt-web-hud-box mmt-web-hud-box--transparent" style="width:280px;">
+                    <div id="mmtWebFuel"></div>
+                  </div>
                 </div>
               </div>
 
-              <!-- 6. INPUTS & DELTA (Renderers reales 60 FPS) -->
               <div class="ov-mount" data-ov-view="inputs" hidden>
-                <div class="ov-inputs-stack">
-                  <div class="mmt-web-hud-box mmt-web-hud-box--transparent" style="width:260px;height:26px;">
-                    <canvas id="mmtWebDelta" width="260" height="26" style="width:260px;height:26px;display:block;"></canvas>
-                  </div>
-                  <div class="mmt-web-hud-box mmt-web-hud-box--transparent" style="width:332px;height:82px;max-width:100%;">
-                    <div id="mmtWebPedals" style="width:332px;height:82px;max-width:100%;"></div>
+                <div class="ov-hud-fit">
+                  <div class="ov-hud-fit__inner ov-inputs-stack">
+                    <div class="mmt-web-hud-box mmt-web-hud-box--transparent" style="width:260px;height:26px;">
+                      <canvas id="mmtWebDelta" width="260" height="26" style="width:260px;height:26px;display:block;"></canvas>
+                    </div>
+                    <div class="mmt-web-hud-box mmt-web-hud-box--transparent" style="width:332px;height:82px;">
+                      <div id="mmtWebPedals" style="width:332px;height:82px;"></div>
+                    </div>
                   </div>
                 </div>
               </div>
 
-              <!-- 7. RADAR DE PROXIMIDAD (Renderer real) -->
               <div class="ov-mount ov-mount--wide" data-ov-view="radar" hidden>
-                <div class="mmt-web-hud-box mmt-web-hud-box--transparent" style="display:flex;justify-content:center;">
-                  <div id="mmtWebRadar"></div>
+                <div class="ov-hud-fit">
+                  <div class="ov-hud-fit__inner mmt-web-hud-box mmt-web-hud-box--transparent" style="display:flex;justify-content:center;">
+                    <div id="mmtWebRadar"></div>
+                  </div>
                 </div>
               </div>
 
-              <!-- 8. WEATHER & TIRES (Renderers reales) -->
               <div class="ov-mount" data-ov-view="weather" hidden>
-                <div class="ov-weather-stack">
-                  <div class="mmt-web-hud-box" style="padding:2px 4px;">
-                    <div id="mmtWebWeather"></div>
-                  </div>
-                  <div class="mmt-web-hud-box" style="padding:4px 6px;width:260px;max-width:100%;">
-                    <div id="mmtWebTires"></div>
+                <div class="ov-hud-fit">
+                  <div class="ov-hud-fit__inner ov-weather-stack">
+                    <div class="mmt-web-hud-box" style="padding:2px 4px;">
+                      <div id="mmtWebWeather"></div>
+                    </div>
+                    <div class="mmt-web-hud-box" style="padding:4px 6px;width:260px;">
+                      <div id="mmtWebTires"></div>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Descripción breve debajo del escenario (Dark & Light) -->
           <article class="ov-desc-card" id="ovDescCard">
-            <h2 id="ovDescTitle" class="ov-desc-card__title">{OVERLAYS[0].title}</h2>
-            <p id="ovDescText" class="ov-desc-card__text">{OVERLAYS[0].desc}</p>
+            <h2 id="ovDescTitle" class="ov-desc-card__title" data-i18n={OVERLAYS[0].titleKey}>{OVERLAYS[0].title}</h2>
+            <p id="ovDescText" class="ov-desc-card__text" data-i18n={OVERLAYS[0].descKey}>{OVERLAYS[0].desc}</p>
             <ul id="ovDescList" class="ov-desc-card__list">
-              {OVERLAYS[0].details.map((d) => <li>{d}</li>)}
+              {OVERLAYS[0].details.map((d, i) => <li data-i18n={OVERLAYS[0].detailKeys[i]}>{d}</li>)}
             </ul>
           </article>
         </div>
@@ -273,6 +321,13 @@ const OVERLAYS: OverlayItem[] = [
 <script is:inline>
   (function () {
     const PREFS_KEY = "mmt_browser_hud_prefs_v1";
+    const t = (key, fallback) => {
+      try {
+        const v = window.muntruI18n && window.muntruI18n.t && window.muntruI18n.t(key);
+        if (typeof v === "string" && v) return v;
+      } catch {}
+      return fallback;
+    };
     const loadPrefs = () => {
       try {
         const raw = localStorage.getItem(PREFS_KEY);
@@ -294,26 +349,30 @@ const OVERLAYS: OverlayItem[] = [
       toastTimer = setTimeout(() => { el.style.display = "none"; }, 2200);
     };
 
+    const lockIcon = (locked) => locked
+      ? "<svg class=\"ov-ico\" viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"4\" y=\"11\" width=\"16\" height=\"10\" rx=\"2\"/><path d=\"M8 11V7a4 4 0 0 1 8 0v4\"/></svg>"
+      : "<svg class=\"ov-ico\" viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"4\" y=\"11\" width=\"16\" height=\"10\" rx=\"2\"/><path d=\"M8 11V7a4 4 0 0 1 7.5-2\"/></svg>";
+
     const applyPrefs = () => {
-      const stage = document.querySelector(".ov-stage") || document.querySelector(".ov-grid");
+      const canvas = document.querySelector(".ov-stage__canvas");
       const scaleVal = document.getElementById("ovScaleVal");
       const scaleRange = document.getElementById("ovScaleRange");
       const lockBtn = document.getElementById("ovLockToggle");
       if (scaleVal) scaleVal.textContent = `${prefs.scale}%`;
       if (scaleRange) scaleRange.value = String(prefs.scale);
-      if (stage instanceof HTMLElement) {
-        stage.style.transform = `scale(${prefs.scale / 100})`;
-        stage.style.transformOrigin = "top left";
-        stage.style.fontVariantNumeric = "tabular-nums";
-        stage.style.pointerEvents = prefs.locked && document.documentElement.classList.contains("ov-browser-hud") ? "none" : "";
+      if (canvas instanceof HTMLElement) {
+        canvas.style.fontVariantNumeric = "tabular-nums";
+        canvas.style.pointerEvents = prefs.locked && document.documentElement.classList.contains("ov-browser-hud") ? "none" : "";
       }
       if (lockBtn) {
-        lockBtn.innerHTML = (prefs.locked ? "<svg class=\"ov-ico\" viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"4\" y=\"11\" width=\"16\" height=\"10\" rx=\"2\"/><path d=\"M8 11V7a4 4 0 0 1 8 0v4\"/></svg>" : "<svg class=\"ov-ico\" viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"4\" y=\"11\" width=\"16\" height=\"10\" rx=\"2\"/><path d=\"M8 11V7a4 4 0 0 1 7.5-2\"/></svg>") + " <span data-ov-lock-label>" + (prefs.locked ? "Bloqueado" : "Libre") + "</span>";
+        const label = prefs.locked ? t("overlay.lock.locked", "Bloqueado") : t("overlay.lock.free", "Libre");
+        lockBtn.innerHTML = lockIcon(Boolean(prefs.locked)) + " <span data-ov-lock-label>" + label + "</span>";
         lockBtn.classList.toggle("is-active", Boolean(prefs.locked));
       }
       document.querySelectorAll("[data-ov-profile]").forEach((b) => {
         b.classList.toggle("is-active", b.getAttribute("data-ov-profile") === prefs.profile);
       });
+      if (typeof window.__mmtFitHud === "function") window.__mmtFitHud();
     };
 
     document.querySelectorAll("[data-ov-profile]").forEach((btn) => {
@@ -329,7 +388,7 @@ const OVERLAYS: OverlayItem[] = [
         if (prof === "compact") prefs.scale = 85;
         savePrefs(prefs);
         applyPrefs();
-        showToast(`Perfil HUD: ${prof.toUpperCase()} (${prefs.scale}%)`);
+        showToast(`${t("overlay.toast.profile", "Perfil HUD")}: ${prof.toUpperCase()} (${prefs.scale}%)`);
       });
     });
 
@@ -343,13 +402,13 @@ const OVERLAYS: OverlayItem[] = [
       prefs.locked = !prefs.locked;
       savePrefs(prefs);
       applyPrefs();
-      showToast(prefs.locked ? "Posición bloqueada (click-through en HUD)" : "Posición desbloqueada");
+      showToast(prefs.locked ? t("overlay.toast.locked", "Posición bloqueada (click-through en HUD)") : t("overlay.toast.unlocked", "Posición desbloqueada"));
     });
 
     document.getElementById("ovFullscreenBtn")?.addEventListener("click", () => {
       if (!document.fullscreenElement) {
         document.documentElement.requestFullscreen?.().catch(() => {});
-        showToast("Modo pantalla completa");
+        showToast(t("overlay.toast.fs", "Modo pantalla completa"));
       } else {
         document.exitFullscreen?.().catch(() => {});
       }
@@ -387,7 +446,7 @@ const OVERLAYS: OverlayItem[] = [
       if (canvas instanceof HTMLElement) {
         if (showAllMode) {
           canvas.style.display = "grid";
-          canvas.style.gridTemplateColumns = "repeat(auto-fit, minmax(320px, 1fr))";
+          canvas.style.gridTemplateColumns = "repeat(auto-fit, minmax(min(320px, 100%), 1fr))";
           canvas.style.gap = "12px";
           canvas.style.alignItems = "start";
           document.querySelectorAll("[data-ov-view]").forEach((el) => {
@@ -404,11 +463,12 @@ const OVERLAYS: OverlayItem[] = [
           });
         }
       }
+      if (typeof window.__mmtFitHud === "function") window.__mmtFitHud();
     };
 
     document.getElementById("ovShowAllHud")?.addEventListener("click", () => {
       setShowAllHud(!showAllMode);
-      showToast(showAllMode ? "HUD Completo activado (todos los módulos)" : "Vista de módulo individual");
+      showToast(showAllMode ? t("overlay.toast.hudAllOn", "HUD completo activado (todos los módulos)") : t("overlay.toast.hudAllOff", "Vista de módulo individual"));
     });
 
     const launchBtn = document.getElementById("ovLaunchBrowserHud");
@@ -418,7 +478,7 @@ const OVERLAYS: OverlayItem[] = [
         const mod = activeBtn?.getAttribute("data-ov-select") || "standings";
         const url = `${window.location.pathname}?hud=1&all=1&mod=${encodeURIComponent(mod)}&profile=${encodeURIComponent(prefs.profile)}&scale=${prefs.scale}`;
         window.open(url, "mmt-browser-hud", "popup=yes,width=1280,height=760,menubar=no,toolbar=no,location=no,status=no");
-        showToast("Overlay HUD completo lanzado en ventana independiente");
+        showToast(t("overlay.toast.browserHud", "Overlay HUD completo lanzado en ventana independiente"));
       });
     }
 
@@ -428,7 +488,7 @@ const OVERLAYS: OverlayItem[] = [
         const h = (window.location.hostname || "").toLowerCase();
         const euActive = h === "eu.muntru.me" || h.endsWith(".amplifyapp.com") || h.endsWith(".amplify.app") || new URLSearchParams(window.location.search).get("node") === "eu";
         const nodeParam = euActive ? "?node=eu&region=eu-north-1" : "";
-        showToast(`Abriendo MMT Sync nativo (mmt-sync://overlay${nodeParam})... Si no abre, instala la app v0.9.1.`);
+        showToast(t("overlay.toast.nativeHud", "Abriendo MMT Sync nativo. Si no abre, instala la app."));
         window.location.href = `mmt-sync://overlay${nodeParam}`;
       });
     }
@@ -449,7 +509,7 @@ const OVERLAYS: OverlayItem[] = [
         html.ov-browser-hud #ovRegionBanner,
         html.ov-browser-hud #ovDescCard,
         html.ov-browser-hud .ov-desc-card { display: none !important; }
-        html.ov-browser-hud body { background: #06080d !important; margin: 0 !important; min-height: 100vh !important; overflow: auto !important; font-variant-numeric: tabular-nums; }
+        html.ov-browser-hud body { background: #06080d !important; margin: 0 !important; min-height: 100vh !important; overflow: auto !important; font-variant-numeric: tabular-nums; padding-bottom: 0 !important; }
         html.ov-browser-hud .ov-grid { display: block !important; padding: 10px !important; max-width: 100% !important; }
         html.ov-browser-hud .ov-stage { min-height: calc(100vh - 20px) !important; height: auto !important; overflow: visible !important; }
       `;
@@ -462,34 +522,41 @@ const OVERLAYS: OverlayItem[] = [
         if (btn instanceof HTMLElement) btn.click();
       }
     }
-    const host = (window.location.hostname || "").toLowerCase();
-    const isEu =
-      host === "eu.muntru.me" ||
-      host.endsWith(".amplifyapp.com") ||
-      host.endsWith(".amplify.app") ||
-      params.get("node") === "eu";
-    const regBanner = document.getElementById("ovRegionBanner");
-    const regText = document.getElementById("ovRegionText");
-    const regSwitch = document.getElementById("ovRegionSwitch");
-    const demoEuBtn = document.getElementById("ovDemoEuBtn");
-    if (isEu && regText && regSwitch) {
-      let euTime = "";
-      try {
-        euTime = new Intl.DateTimeFormat("es-ES", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" }).format(new Date()) + " CET/CEST";
-      } catch {}
-      regText.textContent = `NODO EU PRO · AWS eu-north-1 (${euTime}) · Visor HUD completo + puente mmtsync://launch-overlay + Demo EU (Spa · Monza · Barcelona · Nürburgring · Le Mans · Portimão)`;
-      regSwitch.textContent = "Ir al Portal Global (muntru.me) →";
-      regSwitch.setAttribute("href", "https://muntru.me/overlay/");
-      if (regBanner) {
-        regBanner.style.borderColor = "rgba(16,185,129,.45)";
-        regBanner.style.background = "rgba(16,185,129,.09)";
+    const paintRegion = () => {
+      const host = (window.location.hostname || "").toLowerCase();
+      const isEu =
+        host === "eu.muntru.me" ||
+        host.endsWith(".amplifyapp.com") ||
+        host.endsWith(".amplify.app") ||
+        params.get("node") === "eu";
+      const regBanner = document.getElementById("ovRegionBanner");
+      const regText = document.getElementById("ovRegionText");
+      const regSwitch = document.getElementById("ovRegionSwitch");
+      const demoEuBtn = document.getElementById("ovDemoEuBtn");
+      if (isEu && regText && regSwitch) {
+        let euTime = "";
+        try {
+          euTime = new Intl.DateTimeFormat("es-ES", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" }).format(new Date()) + " CET/CEST";
+        } catch {}
+        regText.textContent = `${t("overlay.region.eu", "NODO EU PRO")} · AWS eu-north-1 (${euTime}) · ${t("overlay.region.euDetail", "Visor HUD completo + Demo EU")}`;
+        regSwitch.textContent = t("overlay.region.switchGlobal", "Ir al portal global (muntru.me) →");
+        regSwitch.setAttribute("href", "https://muntru.me/overlay/");
+        if (regBanner) {
+          regBanner.style.borderColor = "rgba(16,185,129,.45)";
+          regBanner.style.background = "rgba(16,185,129,.09)";
+        }
+        if (demoEuBtn) demoEuBtn.style.borderColor = "rgba(16,185,129,.55)";
+      } else if (regText && regSwitch) {
+        regText.textContent = t("overlay.region.globalLight", "GLOBAL HUB (vista ligera) · Salta al nodo EU Pro para HUD completo, Demo EU y caché en borde.");
+        regSwitch.textContent = t("overlay.region.openEu", "Abrir nodo EU Pro (eu.muntru.me/overlay) →");
+        regSwitch.setAttribute("href", "https://eu.muntru.me/overlay/");
       }
-      if (demoEuBtn) demoEuBtn.style.borderColor = "rgba(16,185,129,.55)";
-    } else if (regText && regSwitch) {
-      regText.textContent = "GLOBAL HUB (GitHub Pages · Vista ligera) · Salta al Nodo EU Pro para HUD completo, Demo EU y caché en borde sin límites.";
-      regSwitch.textContent = "Abrir Nodo EU Pro (eu.muntru.me/overlay) →";
-      regSwitch.setAttribute("href", "https://eu.muntru.me/overlay/");
-    }
+    };
+    paintRegion();
+    document.addEventListener("muntru:i18n", () => {
+      paintRegion();
+      applyPrefs();
+    });
     applyPrefs();
   })();
 </script>

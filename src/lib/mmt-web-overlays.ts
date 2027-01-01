@@ -38,9 +38,64 @@ interface OverlayMeta {
   title: string;
   desc: string;
   details: string[];
+  titleKey?: string;
+  descKey?: string;
+  detailKeys?: string[];
 }
 
-type MmtWebOverlayWindow = Window & { __mmtWebOverlaysTeardown?: () => void };
+type MmtWebOverlayWindow = Window & {
+  __mmtWebOverlaysTeardown?: () => void;
+  __mmtFitHud?: () => void;
+  muntruI18n?: { t?: (key: string) => string | null; lang?: string };
+};
+
+function tOverlay(key: string | undefined, fallback: string): string {
+  if (!key) return fallback;
+  try {
+    const value = (window as MmtWebOverlayWindow).muntruI18n?.t?.(key);
+    if (typeof value === "string" && value) return value;
+  } catch {
+    /* Spanish source stays in the fallback */
+  }
+  return fallback;
+}
+
+function fitHudMounts(): void {
+  const scalePref = (() => {
+    try {
+      const raw = localStorage.getItem("mmt_browser_hud_prefs_v1");
+      const parsed = raw ? JSON.parse(raw) as { scale?: number } : null;
+      const n = Number(parsed?.scale);
+      return Number.isFinite(n) && n > 0 ? n / 100 : 1;
+    } catch {
+      return 1;
+    }
+  })();
+  document.querySelectorAll<HTMLElement>(".ov-hud-fit").forEach((fit) => {
+    const inner = fit.querySelector<HTMLElement>(":scope > .ov-hud-fit__inner");
+    if (!inner) return;
+    inner.style.transform = "none";
+    inner.style.marginBottom = "0px";
+    inner.style.marginRight = "0px";
+    inner.style.maxWidth = "none";
+    inner.style.width = "max-content";
+    inner.style.flexShrink = "0";
+    const avail = Math.max(1, fit.clientWidth);
+    const nested = inner.querySelector<HTMLElement>(".mmt-v2-std, .mmt-v2-rel, canvas, #mmtWebRadar, #mmtWebFuel, #mmtWebPedals, #mmtWebWeather, #mmtWebTires");
+    const naturalW = Math.max(inner.scrollWidth, inner.offsetWidth, nested?.scrollWidth || 0, nested?.offsetWidth || 0, 1);
+    const naturalH = Math.max(inner.scrollHeight, inner.offsetHeight, nested?.scrollHeight || 0, nested?.offsetHeight || 0, 1);
+    const fitScale = Math.min(1, avail / naturalW);
+    const scale = fitScale * scalePref;
+    const visualW = naturalW * scale;
+    const offsetX = Math.max(0, (avail - visualW) / 2);
+    if (scale < 0.999 || scalePref !== 1 || offsetX > 0.5) {
+      inner.style.transformOrigin = "top left";
+      inner.style.transform = `translateX(${offsetX}px) scale(${scale})`;
+      inner.style.marginBottom = `${Math.round(naturalH * (scale - 1))}px`;
+    }
+    fit.style.height = `${Math.ceil(naturalH * scale)}px`;
+  });
+}
 
 export function initMmtWebOverlays(): void {
   // Dedupe: re-running init (view transitions, HMR, double script) tears down the previous loops/listeners first.
@@ -158,6 +213,7 @@ export function initMmtWebOverlays(): void {
     latestState = state;
     try {
       renderActiveWidget(state);
+      fitHudMounts();
     } catch (err) {
       console.warn("[mmt-web-overlays] render skipped", err);
     }
@@ -175,10 +231,20 @@ export function initMmtWebOverlays(): void {
     views.forEach((v) => {
       v.hidden = v.dataset.ovView !== id;
     });
-    if (descTitle) descTitle.textContent = it.title;
-    if (descText) descText.textContent = it.desc;
+    if (descTitle) {
+      descTitle.textContent = tOverlay(it.titleKey, it.title);
+      if (it.titleKey) descTitle.setAttribute("data-i18n", it.titleKey);
+    }
+    if (descText) {
+      descText.textContent = tOverlay(it.descKey, it.desc);
+      if (it.descKey) descText.setAttribute("data-i18n", it.descKey);
+    }
     if (descList) {
-      descList.innerHTML = (it.details || []).map((d) => `<li>${d}</li>`).join("");
+      descList.innerHTML = (it.details || []).map((d, i) => {
+        const key = it.detailKeys?.[i];
+        const text = tOverlay(key, d);
+        return key ? `<li data-i18n="${key}">${text}</li>` : `<li>${text}</li>`;
+      }).join("");
     }
     if (latestState) {
       try {
@@ -188,6 +254,7 @@ export function initMmtWebOverlays(): void {
       }
     }
     syncInputsRaf();
+    requestAnimationFrame(() => fitHudMounts());
   }
 
   function applySessionMode(mode: WebSessionMode): void {
@@ -196,12 +263,15 @@ export function initMmtWebOverlays(): void {
       b.classList.toggle("is-active", b.dataset.ovSession === mode);
     });
     if (stageBadge) {
-      stageBadge.textContent =
+      const key = mode === "qualy" ? "overlay.stage.qualy" : mode === "replay" ? "overlay.stage.replay" : "overlay.stage.race";
+      const fallback =
         mode === "qualy"
-          ? "QUALY · 1 VUELTA · MOTORSPORT LIVE"
+          ? "QUALY · 1 VUELTA · EN VIVO"
           : mode === "replay"
             ? "REPLAY · REVISIÓN EN PISTA"
-            : "RACE · IMSA MULTICLASS · LIVE";
+            : "CARRERA · IMSA MULTICLASE · EN VIVO";
+      stageBadge.setAttribute("data-i18n", key);
+      stageBadge.textContent = tOverlay(key, fallback);
     }
     stepTelemetry();
   }
@@ -326,6 +396,22 @@ export function initMmtWebOverlays(): void {
     if (!document.hidden) stepTelemetry();
   }, 85);
   syncInputsRaf();
+  fitHudMounts();
+  w.__mmtFitHud = fitHudMounts;
+
+  const onResize = () => fitHudMounts();
+  window.addEventListener("resize", onResize, { signal: ac.signal });
+  document.addEventListener("muntru:i18n", () => {
+    const activeBtn = document.querySelector<HTMLElement>(".ov-nav-btn.is-active");
+    const id = (activeBtn?.dataset.ovSelect as WebOverlayId | undefined) || activeId;
+    selectOverlay(id);
+    applySessionMode(sessionMode);
+  }, { signal: ac.signal });
+  if (typeof ResizeObserver !== "undefined") {
+    const ro = new ResizeObserver(() => fitHudMounts());
+    document.querySelectorAll(".ov-hud-fit, .ov-stage__canvas").forEach((el) => ro.observe(el));
+    ac.signal.addEventListener("abort", () => ro.disconnect());
+  }
 
   document.addEventListener("visibilitychange", syncInputsRaf, { signal: ac.signal });
 
@@ -338,6 +424,7 @@ export function initMmtWebOverlays(): void {
     }
     ac.abort();
     if (w.__mmtWebOverlaysTeardown === teardown) delete w.__mmtWebOverlaysTeardown;
+    if (w.__mmtFitHud === fitHudMounts) delete w.__mmtFitHud;
   };
   w.__mmtWebOverlaysTeardown = teardown;
   window.addEventListener("pagehide", (ev) => {
