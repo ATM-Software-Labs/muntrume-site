@@ -2,6 +2,7 @@
 import Layout from "../../layouts/Layout.astro";
 import { ROUTES } from "../../lib/site-links";
 import SkinsZeroFriction from "../../components/SkinsZeroFriction.astro";
+import SkinsExternalAiPanel from "../../components/SkinsExternalAiPanel.astro";
 import "../../styles/skins-studio.css";
 
 const title = "Skins Studio · Editor 2D/3D PBR para iRacing (skins.muntru.me)";
@@ -398,6 +399,8 @@ const skinsSeoSchema = {
               <button type="button" id="skImportAddSeriesBtn" class="sk-hidden"></button>
             </div>
           </div>
+
+          <SkinsExternalAiPanel />
 
           <div id="skPresetList" class="sk-hidden"></div>
           <div id="skSavedLibrary" class="sk-hidden"></div>
@@ -1328,6 +1331,7 @@ const skinsSeoSchema = {
     import { initTradingPaintsSync } from "../../lib/skins/trading-paints-sync";
     import { initGuidedAiAssistant } from "../../lib/skins/guided-ai-assistant";
     import { initLocalTemplateFolders } from "../../lib/skins/local-template-folders";
+    import { initExternalAiBridge } from "../../lib/skins/external-ai-bridge";
     const APP_BUILD_VERSION = "mmt-skins-2026-12-12-v44";
     try {
       const prevVer = localStorage.getItem("sk_app_build_version");
@@ -1385,6 +1389,11 @@ const skinsSeoSchema = {
         initLocalTemplateFolders();
       } catch (err) {
         console.warn("[MMT Skins Studio] Local template folders helper skipped:", err);
+      }
+      try {
+        initExternalAiBridge();
+      } catch (err) {
+        console.warn("[MMT Skins Studio] External AI helper skipped:", err);
       }
     };
     if (document.readyState === "loading") {

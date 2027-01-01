@@ -1,0 +1,50 @@
+---
+/** External-AI export / re-import panel. Markup only; behaviour lives in external-ai-bridge.ts. */
+---
+<details id="skExternalAiPanel" class="sk-ai-ext">
+  <summary data-i18n="skn.ai.title">IA externa · plantilla y prompt</summary>
+  <p class="sk-help sk-ai-ext__lead" data-i18n="skn.ai.lead">
+    Descarga la plantilla UV, el mapa de zonas y un prompt en inglés. Píntalo fuera, súbelo aquí y el estudio vuelve a poner dorsales, logos y textos.
+  </p>
+  <label class="sk-label" for="skAiStyleInput">
+    <span data-i18n="skn.ai.style">Estilo de la librea</span>
+    <textarea
+      id="skAiStyleInput"
+      class="sk-input sk-ai-ext__style"
+      rows="2"
+      maxlength="800"
+      data-i18n-placeholder="skn.ai.stylePh"
+      placeholder="Ej. azul marino y oro, franjas de endurance, sin logos"
+    ></textarea>
+  </label>
+  <div class="sk-grid-2">
+    <button type="button" id="skAiExportBtn" class="sk-btn sk-btn-sm sk-btn-primary" data-i18n="skn.ai.export">Exportar para IA</button>
+    <button type="button" id="skAiCopyPromptBtn" class="sk-btn sk-btn-sm" data-i18n="skn.ai.copy">Copiar prompt</button>
+  </div>
+  <label class="sk-label" for="skAiPromptOut">
+    <span data-i18n="skn.ai.prompt">Prompt (inglés, para el modelo)</span>
+    <textarea id="skAiPromptOut" class="sk-input sk-ai-ext__prompt" rows="6" readonly></textarea>
+  </label>
+  <div class="sk-ai-ext__previews">
+    <figure>
+      <canvas id="skAiZonePreview" width="160" height="160" aria-hidden="true"></canvas>
+      <figcaption data-i18n="skn.ai.zoneMap">Mapa de zonas</figcaption>
+    </figure>
+    <figure>
+      <canvas id="skAiResultPreview" width="160" height="160" aria-hidden="true"></canvas>
+      <figcaption data-i18n="skn.ai.preview">Reimportación</figcaption>
+    </figure>
+  </div>
+  <label class="sk-btn sk-btn-sm" style="cursor:pointer;width:100%;">
+    <span data-i18n="skn.ai.import">Subir imagen de la IA</span>
+    <input id="skAiImportInput" type="file" accept=".png,.jpg,.jpeg,.webp,.tga,image/png,image/jpeg,image/webp" class="sk-hidden" />
+  </label>
+  <p id="skAiStatus" class="sk-help" role="status" data-i18n="skn.ai.importHint">
+    Se redimensiona al tamaño de la plantilla, se restauran las zonas excluidas y se reaplican tus capas.
+  </p>
+  <div id="skAiMissingBox" class="sk-ai-ext__missing" hidden>
+    <strong data-i18n="skn.ai.missing">Zonas vacías · añade decals o texto</strong>
+    <ul id="skAiMissingList"></ul>
+  </div>
+  <p class="sk-help" data-i18n="skn.ai.local">Todo ocurre en local. El estudio no llama a ninguna IA externa.</p>
+</details>
