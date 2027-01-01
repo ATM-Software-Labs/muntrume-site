@@ -46,11 +46,12 @@ try {
   function readUser() {
     try {
       var token = localStorage.getItem("mrt_vault_token") || sessionStorage.getItem("mrt_vault_token");
-      if (!token || token === "guest_token" || token === "local_session") return null;
+      var serverAuthed = window.__mmtAuthState === "AUTHENTICATED" || sessionStorage.getItem("mmt_auth_state") === "AUTHENTICATED" || localStorage.getItem("mmt_auth_state") === "AUTHENTICATED";
+      if ((!token || token === "guest_token" || token === "local_session") && !serverAuthed) return null;
       var raw = localStorage.getItem("mrt_vault_user") || sessionStorage.getItem("mrt_vault_user");
       if (!raw) return null;
       var user = JSON.parse(raw);
-      if (!user || !user.email || user.role === "guest") return null;
+      if (!user || !user.email || user.role === "guest" || user.role === "local") return null;
       return user;
     } catch (e) { return null; }
   }
@@ -76,7 +77,7 @@ try {
     return null;
   }
   function pictureOf(user, pilot) {
-    var keys = ["helmet_url", "photo", "avatar", "image"];
+    var keys = ["helmet_url", "avatar_url", "photo", "avatar", "image"];
     for (var i = 0; i < keys.length; i++) {
       var value = user[keys[i]];
       if (typeof value === "string" && (value.charAt(0) === "/" || value.indexOf("https://") === 0)) return value;

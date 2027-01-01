@@ -62,11 +62,16 @@ export function isLocalStaticMode(): boolean {
 function readStored(): Session | null {
   try {
     const token = localStorage.getItem("mrt_vault_token") || sessionStorage.getItem("mrt_vault_token") || "";
+    const serverAuthed =
+      (typeof window !== "undefined" && (window as unknown as { __mmtAuthState?: string }).__mmtAuthState === "AUTHENTICATED") ||
+      sessionStorage.getItem("mmt_auth_state") === "AUTHENTICATED" ||
+      localStorage.getItem("mmt_auth_state") === "AUTHENTICATED";
     const raw = localStorage.getItem("mrt_vault_user") || sessionStorage.getItem("mrt_vault_user") || "";
-    if (!token || token === "guest_token" || token === "local_session" || !raw) return null;
+    if (!raw) return null;
+    if ((!token || token === "guest_token" || token === "local_session") && !serverAuthed) return null;
     const user = JSON.parse(raw) as VaultUser;
     if (!user || !user.email || user.role === "guest" || user.role === "local") return null;
-    return { token, user };
+    return { token: token && token !== "guest_token" && token !== "local_session" ? token : "__cookie__", user };
   } catch {
     return null;
   }
@@ -191,12 +196,14 @@ async function downloadFile(id: string, file: string, car = ""): Promise<"ok" | 
   let targetFilename = file || "setup.sto";
 
   try {
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (session.token && session.token !== "__cookie__") {
+      headers.Authorization = `Bearer ${session.token}`;
+    }
     const res = await fetch(`${API}/api/setups/download`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${session.token}`,
-      },
+      credentials: "include",
+      headers,
       body: JSON.stringify({
         id: Number(id) || undefined,
         file: targetFilename,

@@ -31,24 +31,43 @@ const LICENSE_CATEGORIES = [
     <meta http-equiv="Expires" content="0" />
     <script is:inline>
       (function() {
-        try {
-          var t = localStorage.getItem('mrt_vault_token') || sessionStorage.getItem('mrt_vault_token');
-          var u = localStorage.getItem('mrt_vault_user') || sessionStorage.getItem('mrt_vault_user');
-          if (!t || t === 'guest_token' || !u) {
-            window.location.replace('/garage?auth=admin&redirect=' + encodeURIComponent(window.location.pathname + window.location.search));
-            return;
+        document.documentElement.classList.add('rc-auth-checking');
+        var failAdmin = function (reason) {
+          if (window.__mmtRedirectToLogin) {
+            var res = window.__mmtRedirectToLogin(reason || 'admin_required', window.location.pathname + window.location.search);
+            if (res && res.blocked) {
+              document.documentElement.classList.remove('rc-auth-checking');
+              window.addEventListener('DOMContentLoaded', function () {
+                var shell = document.getElementById('rcShell');
+                if (shell) {
+                  shell.innerHTML = '<div style="max-width:520px;margin:4rem auto;padding:24px;border:1px solid var(--r-line);border-radius:12px;background:var(--r-surface)"><h2>Acceso restringido (Race Control)</h2><p>Se detuvo un bucle de redirección. Inicia sesión con una cuenta administradora para continuar.</p><p><a href="/login/?next=%2Fadmin%2F" class="r-btn r-btn--primary">Ir al inicio de sesión</a></p></div>';
+                }
+              });
+            }
+          } else {
+            window.location.replace('/login/?next=' + encodeURIComponent(window.location.pathname + window.location.search) + '&reason=admin_required');
           }
-          var parsed = JSON.parse(u);
-          if (!parsed || parsed.role !== 'admin') {
-            window.location.replace('/garage?auth=admin&redirect=' + encodeURIComponent(window.location.pathname + window.location.search));
-          }
-        } catch (e) {
-          window.location.replace('/garage?auth=admin&redirect=' + encodeURIComponent(window.location.pathname + window.location.search));
-        }
+        };
+        var verify = function () {
+          var check = window.__mmtCheckSession
+            ? window.__mmtCheckSession({ fresh: true })
+            : fetch('https://api.muntru.me/api/auth/session', { credentials: 'include', cache: 'no-store' }).then(function (r) { return r.json(); });
+          Promise.resolve(check).then(function (sess) {
+            if (sess && sess.state === 'AUTHENTICATED' && sess.user && sess.user.role === 'admin') {
+              document.documentElement.classList.remove('rc-auth-checking');
+              return;
+            }
+            failAdmin(sess && sess.state === 'SESSION_EXPIRED' ? 'session_expired' : 'admin_required');
+          }).catch(function () {
+            failAdmin('admin_required');
+          });
+        };
+        verify();
       })();
     </script>
+    <style is:inline>html.rc-auth-checking #rcShell { visibility: hidden; }</style>
     <noscript>
-      <meta http-equiv="refresh" content="0;url=/garage?auth=admin" />
+      <meta http-equiv="refresh" content="0;url=/login/?next=%2Fadmin%2F&reason=admin_required" />
     </noscript>
   </Fragment>
 

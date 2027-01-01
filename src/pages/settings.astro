@@ -492,10 +492,12 @@ import Layout from '../layouts/Layout.astro';
       }
 
       async function apiCall(path, method, body) {
-        var headers = { "Content-Type": "application/json", "Authorization": "Bearer " + token };
+        var headers = { "Content-Type": "application/json" };
+        if (token && token !== "guest_token" && token !== "local_session") headers["Authorization"] = "Bearer " + token;
         if (isStepupActive()) headers["X-Stepup-Token"] = stepupToken;
         var res = await fetch(API + path, {
           method: method || "POST",
+          credentials: "include",
           headers: headers,
           body: method === "GET" ? undefined : JSON.stringify(body || {})
         });
@@ -596,9 +598,17 @@ import Layout from '../layouts/Layout.astro';
       }
 
       async function loadAll() {
-        if (!token) {
-          document.getElementById("setNeedLogin").hidden = false;
-          return;
+        var serverAuthed = false;
+        if (!token || token === "guest_token" || token === "local_session") {
+          token = "";
+          if (window.__mmtCheckSession) {
+            var sess = await window.__mmtCheckSession({ fresh: true }).catch(function () { return null; });
+            serverAuthed = Boolean(sess && sess.state === "AUTHENTICATED" && sess.user);
+          }
+          if (!serverAuthed) {
+            document.getElementById("setNeedLogin").hidden = false;
+            return;
+          }
         }
         try {
           var st = await apiCall("/api/auth/mfa/status", "GET");

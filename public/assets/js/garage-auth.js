@@ -116,6 +116,7 @@
     text(label, "Verificando…");
     fetch(API + "/api/setups/auth", {
       method: "POST",
+      credentials: "include",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email: email, password: password, remember: wantRemember("rememberMe") })
     }).then(function (res) {
@@ -347,6 +348,7 @@
     text(label, "Entrando con el enlace del correo…");
     fetch(API + "/api/setups/code/verify", {
       method: "POST",
+      credentials: "include",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ magic: tk })
     }).then(function (res) {
@@ -394,7 +396,18 @@
     try { history.replaceState({}, "", location.pathname + (qs ? "?" + qs : "") + location.hash); } catch (e) {}
     openSetPassword(setpw);
   } else if (wantsAdmin && hasSession && params.get("auth") === "admin" && redirectTo.charAt(0) === "/" && redirectTo.charAt(1) !== "/") {
-    location.replace(redirectTo);
+    // Verify with server before redirecting to prevent admin <-> garage redirect ping-pong
+    if (window.__mmtCheckSession) {
+      window.__mmtCheckSession({ fresh: true }).then(function (s) {
+        if (s && s.state === "AUTHENTICATED" && s.user && s.user.role === "admin") {
+          location.replace(redirectTo);
+        } else {
+          openAuth("login");
+        }
+      });
+    } else {
+      openAuth("login");
+    }
   } else if (wantsAdmin) {
     openAuth("login");
   } else if (params.get("mode") === "login" || location.hash === "#login") {

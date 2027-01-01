@@ -190,8 +190,8 @@ function getAdminToken() {
 async function rcAdminFetch(path, body = {}) {
   const token = getAdminToken();
   const headers = { "Content-Type": "application/json" };
-  if (token) headers.Authorization = `Bearer ${token}`;
-  const res = await fetch(`${RC_API_BASE}${path}`, { method: "POST", headers, body: JSON.stringify(body || {}) });
+  if (token && token !== "guest_token" && token !== "local_session") headers.Authorization = `Bearer ${token}`;
+  const res = await fetch(`${RC_API_BASE}${path}`, { method: "POST", credentials: "include", headers, body: JSON.stringify(body || {}) });
   const data = await res.json().catch(() => ({}));
   if (res.status === 401) {
     secureAdminLogout("invalid_token");
@@ -220,7 +220,8 @@ async function rcAdminFetch(path, body = {}) {
 
 function verifyAdminSession() {
   const token = getAdminToken();
-  if (!token || token === "guest_token") {
+  const serverAuthed = window.__mmtAuthState === "AUTHENTICATED" || sessionStorage.getItem("mmt_auth_state") === "AUTHENTICATED" || localStorage.getItem("mmt_auth_state") === "AUTHENTICATED";
+  if ((!token || token === "guest_token" || token === "local_session") && !serverAuthed) {
     secureAdminLogout("unauthorized");
     return false;
   }
@@ -241,18 +242,30 @@ function verifyAdminSession() {
 }
 
 function secureAdminLogout(reason) {
-  try { if (window.__mmtLogout) window.__mmtLogout({ revoke: !reason }); } catch {}
-  try {
-    ["mrt_vault_token", "mrt_vault_user", "muntrume_user_email", "muntrume_auth_state", "muntrume_is_admin", "muntrume_rc_audit_logs"].forEach((k) => localStorage.removeItem(k));
-    sessionStorage.clear();
-  } catch {}
   const shell = document.getElementById("rcShell") || document.querySelector(".rc-shell");
-  if (shell) shell.innerHTML = "";
-  const dest = reason === "unauthorized"
-    ? "/garage?auth=admin&redirect=" + encodeURIComponent(window.location.pathname)
-    : reason === "invalid_token"
-    ? "/garage?auth=expired&redirect=" + encodeURIComponent(window.location.pathname)
-    : "/garage?logged_out=1";
+  if (!reason) {
+    try { if (window.__mmtLogout) window.__mmtLogout({ revoke: true }); } catch {}
+    if (shell) shell.innerHTML = "";
+    try { window.location.replace("/garage/?logged_out=1"); } catch { window.location.href = "/garage/?logged_out=1"; }
+    return;
+  }
+  try {
+    ["mrt_vault_token", "mm_token", "mrt_vault_user", "muntrume_user_email", "muntrume_auth_state", "muntrume_is_admin", "muntrume_rc_audit_logs", "mmt_auth_state"].forEach((k) => localStorage.removeItem(k));
+    sessionStorage.removeItem("mrt_vault_token");
+    sessionStorage.removeItem("mrt_vault_user");
+    sessionStorage.removeItem("mmt_auth_state");
+  } catch {}
+  if (window.__mmtRedirectToLogin) {
+    const res = window.__mmtRedirectToLogin(reason === "invalid_token" ? "session_expired" : "admin_required", window.location.pathname + window.location.search);
+    if (res && res.blocked) {
+      if (shell) {
+        shell.innerHTML = '<div style="max-width:520px;margin:4rem auto;padding:24px;border:1px solid var(--r-line);border-radius:12px;background:var(--r-surface)"><h2>Acceso restringido (Race Control)</h2><p>Se detuvo un bucle de redirección. Inicia sesión manualmente para continuar.</p><p><a href="/login/?next=%2Fadmin%2F" class="r-btn r-btn--primary">Ir al inicio de sesión</a></p></div>';
+      }
+      return;
+    }
+    return;
+  }
+  const dest = "/login/?next=" + encodeURIComponent(window.location.pathname + window.location.search) + "&reason=" + encodeURIComponent(reason === "invalid_token" ? "session_expired" : "admin_required");
   try { window.location.replace(dest); } catch { window.location.href = dest; }
 }
 
