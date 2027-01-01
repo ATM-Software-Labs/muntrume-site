@@ -67,6 +67,9 @@ export default {
 
       const outHeaders = new Headers(resp.headers);
       outHeaders.delete("x-frame-options");
+      outHeaders.set("strict-transport-security", "max-age=31536000; includeSubDomains");
+      outHeaders.set("x-content-type-options", "nosniff");
+      outHeaders.set("referrer-policy", "strict-origin-when-cross-origin");
       const ct = (outHeaders.get("content-type") || "").toLowerCase();
       if (isRootHtml || ct.includes("text/html")) {
         outHeaders.set("cache-control", "no-cache, must-revalidate");
@@ -130,6 +133,9 @@ export default {
 
       const outHeaders = new Headers(resp.headers);
       outHeaders.delete("x-frame-options");
+      outHeaders.set("strict-transport-security", "max-age=31536000; includeSubDomains");
+      outHeaders.set("x-content-type-options", "nosniff");
+      outHeaders.set("referrer-policy", "strict-origin-when-cross-origin");
       const ct = (outHeaders.get("content-type") || "").toLowerCase();
       if (ct.includes("text/html")) {
         outHeaders.set("cache-control", "public, max-age=0, must-revalidate");

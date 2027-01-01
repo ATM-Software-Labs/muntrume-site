@@ -109,11 +109,12 @@ try {
     Add-CheckResult -Name "i18n 7-language JSON integrity" -Passed $false -Detail ($i18nErrors -join ", ")
   }
 
-  # 4. Tests unitarios (Bot embeds + Desktop resilience + Contracts)
+  # 4. Tests unitarios (Bot embeds + Desktop resilience + Contracts + Security/Guardrails)
   $testFiles = @(
     "workers/muntru-bot/owner-embeds.test.mjs",
     "desktop/src/sync-resilience.test.mjs",
-    "desktop/src/api-contracts.test.mjs"
+    "desktop/src/api-contracts.test.mjs",
+    "desktop/src/guardrails-and-security.test.mjs"
   )
   $testFailed = New-Object System.Collections.ArrayList
   foreach ($tf in $testFiles) {
@@ -127,9 +128,26 @@ try {
     }
   }
   if ($testFailed.Count -eq 0) {
-    Add-CheckResult -Name "Unit tests (bot, resilience, contracts)" -Passed $true -Detail "3/3 suites passed"
+    Add-CheckResult -Name "Unit tests (bot, resilience, sec, guard)" -Passed $true -Detail "4/4 suites passed"
   } else {
-    Add-CheckResult -Name "Unit tests (bot, resilience, contracts)" -Passed $false -Detail ($testFailed -join ", ")
+    Add-CheckResult -Name "Unit tests (bot, resilience, sec, guard)" -Passed $false -Detail ($testFailed -join ", ")
+  }
+
+  # 4b. Compatibilidad sintactica PowerShell 5.1/7+ en todos los scripts/*.ps1
+  $psErrors = New-Object System.Collections.ArrayList
+  $psScripts = Get-ChildItem -Path (Join-Path $repoRoot "scripts") -Filter "*.ps1" -File -ErrorAction SilentlyContinue
+  foreach ($ps in $psScripts) {
+    $tokens = $null
+    $parseErrs = $null
+    $null = [System.Management.Automation.Language.Parser]::ParseFile($ps.FullName, [ref]$tokens, [ref]$parseErrs)
+    if ($parseErrs -and $parseErrs.Count -gt 0) {
+      [void]$psErrors.Add($ps.Name + ":" + $parseErrs[0].Message)
+    }
+  }
+  if ($psErrors.Count -eq 0) {
+    Add-CheckResult -Name "PowerShell 5.1/7+ parser check" -Passed $true -Detail ($psScripts.Count.ToString() + " scripts/*.ps1 valid")
+  } else {
+    Add-CheckResult -Name "PowerShell 5.1/7+ parser check" -Passed $false -Detail (($psErrors | Select-Object -First 3) -join "; ")
   }
 
   # 5. Build Astro (si no se omite con -SkipBuild)

@@ -39,8 +39,7 @@ const LICENSE_CATEGORIES = [
             return;
           }
           var parsed = JSON.parse(u);
-          var email = parsed && parsed.email ? String(parsed.email).trim().toLowerCase() : '';
-          if (email !== 'atrumin16@gmail.com' && parsed.role !== 'admin') {
+          if (!parsed || parsed.role !== 'admin') {
             window.location.replace('/garage?auth=admin&redirect=' + encodeURIComponent(window.location.pathname + window.location.search));
           }
         } catch (e) {

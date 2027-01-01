@@ -11,7 +11,7 @@ interface VaultUser {
 function hasSetupAccess(session: { user?: VaultUser | null } | null): boolean {
   if (!session?.user) return false;
   const email = String(session.user.email || "").trim().toLowerCase();
-  if (email === "atrumin16@gmail.com" || email === "alberto@muntru.me") return true;
+  if (email === "alberto@muntru.me") return true;
   const role = String(session.user.role || "").toLowerCase();
   if (
     role === "admin" ||

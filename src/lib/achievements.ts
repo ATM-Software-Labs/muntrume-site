@@ -296,7 +296,7 @@ export const ALL_ACHIEVEMENTS: AchievementDef[] = [
     icon: "shield",
     eval: (m) => {
       const ok = /class\s*[dcba]|pro/i.test(m.classLabel);
-      return { unlocked: ok, pct: ok ? 100 : 25, label: m.classLabel || "Rookie" };
+      return { unlocked: ok, pct: ok ? 100 : 25, label: m.classLabel || "—" };
     },
   },
   {

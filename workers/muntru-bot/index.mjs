@@ -68,7 +68,24 @@ function getAssistant(env) {
   assistant = createAssistant({ env, store: createMemoryStore(), site });
   return assistant;
 }
-const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
+const BOT_SEC_HEADERS = {
+  "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+};
+const makeReqId = () => {
+  try { return crypto.randomUUID().slice(0, 12); } catch { return Date.now().toString(36); }
+};
+const json = (body, status = 200) => new Response(JSON.stringify(body), {
+  status,
+  headers: {
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store",
+    "X-Request-Id": makeReqId(),
+    ...BOT_SEC_HEADERS,
+  },
+});
 
 let configuredKey = "";
 let bopPublicMemCache = { ts: 0, body: "" };
@@ -141,7 +158,11 @@ export default {
           headers: {
             "Content-Type": "text/html; charset=utf-8",
             "Cache-Control": "public, max-age=300",
+            "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
             "X-Content-Type-Options": "nosniff",
+            "Referrer-Policy": "strict-origin-when-cross-origin",
+            "Content-Security-Policy": "default-src 'self' https://muntru.me; style-src 'self' 'unsafe-inline'; img-src 'self' https://muntru.me data:; frame-ancestors 'none'",
+            "X-Request-Id": makeReqId(),
           },
         });
       }
@@ -612,7 +633,19 @@ export default {
       if (!env.GATEWAY) return json({ ok: false, error: "gateway_disabled" }, 503);
       // Read-only: never connects or wakes the Gateway (the DO stays asleep/hibernated).
       const stub = await configureGateway(env); // pushes config / code rev only; does not connect
-      return json(await stub.status());
+      const full = await stub.status();
+      if (isAuthorizedAdmin(request, env)) {
+        return json(full);
+      }
+      // Public redacted summary: never expose internal Discord channel IDs, audits or DO budget to anonymous callers.
+      return json({
+        ok: true,
+        connected: Boolean(full?.connected),
+        codeRev: full?.codeRev || CODE_REV,
+        activeWindow: getActiveWindowStatus({ now: new Date(), env }),
+        d1Reads: 0,
+        redacted: true,
+      });
     }
     if (url.pathname !== "/interactions") return json({ ok: false, error: "not_found" }, 404);
     if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
