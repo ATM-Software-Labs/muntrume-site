@@ -116,6 +116,8 @@ const V2_CSS = `
 .mmt-v2-row.is-self .c-name,.mmt-v2-row.is-self .c-num,.mmt-v2-row.is-self .c-pos{color:#f0fdf4}
 .mmt-v2-row.is-dnf{opacity:.48}
 .mmt-v2-row.is-dnf .c-name{text-decoration:line-through;text-decoration-color:rgba(248,113,113,.7)}
+.mmt-v2 .c-poslot{display:inline-flex;align-items:center;gap:6px;flex-shrink:0;width:18px}
+.mmt-v2 .c-poslot.has-pd{width:48px}
 .mmt-v2 .c-pos{width:18px;height:16px;display:inline-flex;align-items:center;justify-content:center;text-align:center;font-weight:800;flex-shrink:0;border-radius:3px}
 .mmt-v2-row.is-p1 .c-pos{background:#f5c542;color:#1c1403}
 .mmt-v2-row.is-p2 .c-pos{background:#d6dde6;color:#111827}
@@ -746,6 +748,10 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
 
   const isReplay = Boolean(state.isReplayPlaying);
   const logoMode = getOverlayLogoMode();
+  // Reserve the position-change column for every class so GTP/LMP2/GT3 stay aligned.
+  const hasAnyPosDelta = !isPractice && custCols.posDelta && classBlocks.some((group) =>
+    group.rows.some((r) => r.kind === "entry" && (r.entry.posDelta ?? 0) !== 0),
+  );
   const blocksHtml = classBlocks
     .map((group, blockIdx) => {
       const accent = v2ClassAccent(group.className, group.color);
@@ -773,7 +779,6 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
         </div>
       `;
 
-      const hasAnyPosDelta = !isPractice && custCols.posDelta && group.rows.some((r) => r.kind === "entry" && (r.entry.posDelta ?? 0) !== 0);
       const hasAnyRecent = group.rows.some((r) => r.kind === "entry" && (r.entry.recentLaps ?? []).some((x) => x > 0));
       const hasAnyTag = custCols.pitBox && group.rows.some((r) => {
         if (r.kind !== "entry") return false;
@@ -813,6 +818,7 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
             : pd < 0
               ? `<span class="c-pd n down" title="${startTag}: posiciones perdidas ${Math.abs(pd)}">${V2_CHEVRON_DOWN}${Math.abs(pd)}</span>`
               : `<span class="c-pd n" title="${startTag}"></span>`;
+        const posSlot = `<span class="c-poslot${hasAnyPosDelta ? " has-pd" : ""}">${posCell}${pdCell}</span>`;
 
         const numCell = `<span class="c-num n">${v2Esc(e.carNumber)}</span>`;
         const displayName = isStreamer
@@ -903,7 +909,7 @@ export function renderStandingsWidget(container: HTMLElement, state: IrsdkComput
 
         const podium = clsPos === 1 ? " is-p1" : clsPos === 2 ? " is-p2" : clsPos === 3 ? " is-p3" : "";
         const rowCls = `mmt-v2-row${isSelf ? " is-self" : ""}${isDnf ? " is-dnf" : ""}${useOwnCls ? " has-own-cls" : ""}${podium}`;
-        return `<div class="${rowCls}" data-car-idx="${e.carIdx}" style="--cls:${rowColor}">${posCell}${pdCell}${numCell}${nameCell}${brandCell}${licIrCell}${gapCells}${lapCell}${recentCells}${tag}</div>`;
+        return `<div class="${rowCls}" data-car-idx="${e.carIdx}" style="--cls:${rowColor}">${posSlot}${numCell}${nameCell}${brandCell}${licIrCell}${gapCells}${lapCell}${recentCells}${tag}</div>`;
       };
 
       // Split rows on separator so Top-3 and mid-pack window render as crisp rounded cards (Kapps style)

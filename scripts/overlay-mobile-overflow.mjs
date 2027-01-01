@@ -97,6 +97,20 @@ const result = await page.evaluate(() => {
   const sr = std?.getBoundingClientRect();
   const fr = fit?.getBoundingClientRect();
   const st = stage?.getBoundingClientRect();
+  const classCols = [...document.querySelectorAll(".mmt-v2-block")].map((block) => {
+    const row = block.querySelector(".mmt-v2-row");
+    const ir = row?.querySelector(".c-ir, .c-licir");
+    const gap = row?.querySelector(".c-gap");
+    return {
+      cls: block.getAttribute("data-class"),
+      irLeft: ir ? ir.getBoundingClientRect().left : null,
+      gapLeft: gap ? gap.getBoundingClientRect().left : null,
+      hasPdSlot: Boolean(row?.querySelector(".c-poslot.has-pd, .c-pd")),
+    };
+  });
+  const irLefts = classCols.map((c) => c.irLeft).filter((n) => typeof n === "number");
+  const gapLefts = classCols.map((c) => c.gapLeft).filter((n) => typeof n === "number");
+  const spread = (vals) => (vals.length ? Math.max(...vals) - Math.min(...vals) : 0);
   return {
     scrollWidth: doc.scrollWidth,
     innerWidth: window.innerWidth,
@@ -105,12 +119,11 @@ const result = await page.evaluate(() => {
     standingsOutsideStage: Boolean(sr && st && (sr.right > st.right + 2 || sr.left < st.left - 2)),
     badgeHeight: badge ? badge.getBoundingClientRect().height : 0,
     names: [...document.querySelectorAll(".ov-nav-btn__name")].map((el) => el.textContent.trim()),
+    classCols,
+    irSpread: spread(irLefts),
+    gapSpread: spread(gapLefts),
   };
 });
-
-await browser.close();
-if (preview) preview.kill("SIGTERM");
-if (server) server.close();
 
 const failures = [];
 if (result.pageOverflow) failures.push(`page overflow: scrollWidth ${result.scrollWidth} > ${result.innerWidth}`);
@@ -120,6 +133,37 @@ if (result.badgeHeight > 20) failures.push(`stage badge wrapped awkwardly (heigh
 if (result.names.some((n) => /Inputs & Delta|Weather & Tires|Radar de Proximidad/.test(n))) {
   failures.push("ES overlay list still mixes English module names: " + result.names.join(", "));
 }
+if (result.irSpread > 2) failures.push(`iRating columns misaligned across classes (spread ${result.irSpread.toFixed(1)}px)`);
+if (result.gapSpread > 2) failures.push(`GAP columns misaligned across classes (spread ${result.gapSpread.toFixed(1)}px)`);
+if (result.classCols.some((c) => !c.hasPdSlot)) failures.push("position-change column is missing in one or more classes");
+
+await page.locator("#ovDescTitle").scrollIntoViewIfNeeded();
+await page.evaluate(() => {
+  const title = document.getElementById("ovDescTitle");
+  if (!title) return;
+  const rect = title.getBoundingClientRect();
+  const btn = document.getElementById("chatbotLaunchBtn")?.getBoundingClientRect();
+  if (!btn) return;
+  // Keep the title in the same vertical band as the floating button.
+  const delta = rect.top - (btn.top - 8);
+  if (Math.abs(delta) > 2) window.scrollBy(0, delta);
+});
+await page.waitForTimeout(200);
+const overlap = await page.evaluate(() => {
+  const title = document.getElementById("ovDescTitle");
+  const btn = document.getElementById("chatbotLaunchBtn");
+  if (!title || !btn) return { missing: true };
+  const a = title.getBoundingClientRect();
+  const b = btn.getBoundingClientRect();
+  const hit = !(a.right < b.left || a.left > b.right || a.bottom < b.top || a.top > b.bottom);
+  return { missing: false, hit, title: title.textContent, titleBox: { t: a.top, b: a.bottom, l: a.left, r: a.right }, btnBox: { t: b.top, b: b.bottom, l: b.left, r: b.right } };
+});
+if (overlap.missing) failures.push("missing standings title or AI button");
+if (overlap.hit) failures.push("Muntrume AI button overlaps the standings title");
+
+await browser.close();
+if (preview) preview.kill("SIGTERM");
+if (server) server.close();
 
 if (failures.length) {
   console.error("FAIL overlay mobile overflow");
