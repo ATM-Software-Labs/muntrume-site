@@ -512,14 +512,46 @@ fn remove_one(root: &Path, relative: &str) -> Result<(), String> {
     Err("no borro nada que no sea un archivo dentro de MMT".into())
 }
 
+fn prune_empty_dirs_recursive(dir: &Path) -> bool {
+    let Ok(entries) = fs::read_dir(dir) else {
+        return false;
+    };
+    let mut has_remaining = false;
+    for entry in entries.flatten() {
+        let p = entry.path();
+        if p.is_dir() {
+            if !prune_empty_dirs_recursive(&p) {
+                has_remaining = true;
+            }
+        } else {
+            has_remaining = true;
+        }
+    }
+    if !has_remaining {
+        let _ = fs::remove_dir(dir);
+        return true;
+    }
+    false
+}
+
 fn cleanup_legacy_empty_dirs(root: &Path) {
     if let Ok(entries) = fs::read_dir(root) {
         for entry in entries.flatten() {
-            let mmt_old = entry.path().join("MMT");
-            if mmt_old.is_dir() {
-                let s4 = mmt_old.join("26S4");
-                let _ = fs::remove_dir(&s4);
-                let _ = fs::remove_dir(&mmt_old);
+            let car_dir = entry.path();
+            if !car_dir.is_dir() {
+                continue;
+            }
+            for sub in ["MMT", "Garage 61 - Muntrume Motorsport"] {
+                let candidate = car_dir.join(sub);
+                if candidate.is_dir() {
+                    let _ = prune_empty_dirs_recursive(&candidate);
+                }
+            }
+            // Si la carpeta del coche quedó completamente vacía tras retirar setups, elimínala también.
+            if let Ok(mut inner) = fs::read_dir(&car_dir) {
+                if inner.next().is_none() {
+                    let _ = fs::remove_dir(&car_dir);
+                }
             }
         }
     }
@@ -1248,7 +1280,11 @@ pub async fn run_background_companion_cycle(app: &AppHandle) {
     }
     if remote_missing_sessions || !consume_ids.is_empty() || payload.get("recent_sessions").is_some() {
         if let Err(err) = state.api.push_companion(&token, &payload).await {
-            eprintln!("[mmt-companion] push_companion omitido: {err:?}");
+            crate::diagnostics::log_event(
+                "warn",
+                "companion",
+                &format!("push_companion omitido: {}", explain(err)),
+            );
         }
     }
     // Solo refresca la interfaz si el estado remoto pedía algo; evita repintados cada minuto.
@@ -1262,4 +1298,28 @@ pub fn spawn_companion_push(app: &AppHandle) {
     tauri::async_runtime::spawn(async move {
         run_background_companion_cycle(&app_clone).await;
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn cleanup_legacy_empty_dirs_removes_empty_trees_and_keeps_sto_files() {
+        let root = std::env::temp_dir().join(format!("mmt-sync-empty-test-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        let empty_tree = root.join("ferrari296gt3").join("MMT").join("27S1").join("W01");
+        let empty_g61 = root.join("ferrari296gt3").join("Garage 61 - Muntrume Motorsport");
+        let active_dir = root.join("fordmustanggt3").join("MMT").join("27S1");
+        fs::create_dir_all(&empty_tree).unwrap();
+        fs::create_dir_all(&empty_g61).unwrap();
+        fs::create_dir_all(&active_dir).unwrap();
+        fs::write(active_dir.join("MMT_MUST_MON_R.sto"), b"sto").unwrap();
+
+        cleanup_legacy_empty_dirs(&root);
+
+        assert!(!root.join("ferrari296gt3").exists(), "empty car folder should be pruned");
+        assert!(active_dir.join("MMT_MUST_MON_R.sto").is_file(), "active .sto file must remain");
+        let _ = fs::remove_dir_all(&root);
+    }
 }

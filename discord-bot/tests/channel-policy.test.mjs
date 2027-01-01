@@ -37,7 +37,8 @@ test("channel-policy: strips banned filler phrases and leading emojis", () => {
 test("muntru-bot source has no expired Discord invite; live invite may stay", async () => {
   const fs = await import("node:fs");
   const path = await import("node:path");
-  const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../../workers/muntru-bot");
+  const { fileURLToPath } = await import("node:url");
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../workers/muntru-bot");
   const expired = "ehX6B8JUtE";
   const walk = (dir) => {
     for (const name of fs.readdirSync(dir)) {

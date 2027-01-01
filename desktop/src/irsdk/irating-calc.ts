@@ -285,14 +285,15 @@ export function computeSpectatorSummary(state: IrsdkComputedState | null): Spect
     Boolean(state.session?.driverInfo?.drivers?.[state.playerCarIdx]?.isSpectator);
 
   // Real Qualy -> Grid -> Leaderboard recorded startPos (NEVER carNumber / dorsal)
-  const qPos = state.session?.qualifyPositions?.[watched.carIdx];
-  const gPos = state.session?.gridPositions?.[watched.carIdx];
+  const qRes = state.session?.qualifyResults?.[watched.carIdx];
+  const qPos = qRes && qRes.fastestTime > 0 ? (qRes.classPosition || qRes.position) : 0;
+  const gPos = watched.gridClassPos || watched.gridPos || 0;
   const startPos =
     sessionKind === "Race"
-      ? (qPos && qPos > 0 ? qPos : gPos && gPos > 0 ? gPos : watched.startPosition ?? watched.classPosition)
+      ? (qPos > 0 ? qPos : gPos > 0 ? gPos : watched.classPosition)
       : null;
   const startPosSource: "qualy" | "grid" | "live" =
-    qPos && qPos > 0 ? "qualy" : gPos && gPos > 0 ? "grid" : watched.startPosSource ?? "live";
+    qPos > 0 ? "qualy" : gPos > 0 ? "grid" : watched.posDeltaSource ?? "live";
   const posDelta =
     sessionKind === "Race" && startPos !== null && startPos > 0 && watched.classPosition > 0
       ? startPos - watched.classPosition

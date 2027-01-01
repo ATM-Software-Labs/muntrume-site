@@ -151,38 +151,67 @@ export function buildOwnerDigestEmbed(counters, extra = {}, nowMs = Date.now()) 
   const addInline = (name, value) => { if (value) fields.push({ name, value: String(value).slice(0, 1024), inline: true }); };
   const addBlock = (name, value) => { if (value) fields.push({ name, value: String(value).slice(0, 1024), inline: false }); };
 
-  // Gateway (compact inline-code status)
+  const repostEntries = Object.entries(c.reposts || {}).filter(([, n]) => Number(n) > 0);
+  const rolesAddedEntries = Object.entries(c.rolesAdded || {}).filter(([, n]) => Number(n) > 0);
+  const rolesRemovedEntries = Object.entries(c.rolesRemoved || {}).filter(([, n]) => Number(n) > 0);
+  const repostTotal = sumMap(c.reposts);
+  const lapsTotal = Number(extra.lapsCount || 0) + repostTotal;
+
+  // Gateway (solo cuando se reporta estado real)
   if (extra.gateway) {
     const g = extra.gateway;
     const stateTag = g.connected ? "`ONLINE`" : "`SLEEP`";
     const readyMs = g.lastReady ? Date.parse(g.lastReady) : NaN;
     const up = g.connected && Number.isFinite(readyMs) ? fmtDuration(nowMs - readyMs) : null;
     addInline("Gateway", up ? `${stateTag} · \`${up}\`` : stateTag);
-  } else {
-    addInline("Gateway", "`STANDBY`");
   }
 
-  // Vueltas / actividad principal en inline code tabular
-  const repostTotal = sumMap(c.reposts);
-  const lapsTotal = Number(extra.lapsCount || 0) + repostTotal;
-  addInline("Vueltas", `\`${lapsTotal}\``);
+  // Reposts por canal (omite canales con 0)
+  if (repostEntries.length > 0) {
+    addBlock("Reposts por canal", repostEntries.map(([ch, n]) => `<#${ch}> ${n}`).join(" · "));
+  }
+
+  // Roles autoasignados (omite 0)
+  if (rolesAddedEntries.length > 0 || rolesRemovedEntries.length > 0) {
+    const parts = [
+      ...rolesAddedEntries.map(([r, n]) => `+${r} \`${n}\``),
+      ...rolesRemovedEntries.map(([r, n]) => `-${r} \`${n}\``),
+    ];
+    addBlock("Roles autoasignados", parts.join(" · "));
+  }
+
+  // Vueltas registradas (solo si > 0)
+  if (Number(extra.lapsCount || 0) > 0) {
+    addInline("Vueltas", `\`${lapsTotal}\``);
+  }
 
   // Miembros (+altas / -bajas)
   if (c.membersJoined > 0 || c.membersLeft > 0) {
     addInline("Miembros", `\`+${c.membersJoined}\` / \`-${c.membersLeft}\``);
   }
 
-  // Setups & diagnósticos
+  // Setups & diagnósticos (solo si > 0)
   const setupsOps = c.setupDiagnoses + c.setupRequests + c.g61Queued;
   if (setupsOps > 0 || (extra.g61 && Number(extra.g61.total) > 0)) {
     const g61Total = extra.g61 ? Number(extra.g61.total || 0) : 0;
     addInline("Setups", `\`${setupsOps}\` · G61 \`${g61Total}\``);
   }
 
-  // AutoSort / Roles / Invites (solo si > 0)
-  const opsCount = c.autosort + sumMap(c.rolesAdded) + sumMap(c.rolesRemoved) + c.invitesSent;
-  if (opsCount > 0) {
-    addInline("Operaciones", `AS \`${c.autosort}\` · Roles \`${sumMap(c.rolesAdded) + sumMap(c.rolesRemoved)}\` · Inv \`${c.invitesSent}\``);
+  // AutoSort / Invites / Opt-outs (solo si > 0)
+  if (c.autosort > 0 || c.invitesSent > 0 || c.optOuts > 0) {
+    const bits = [];
+    if (c.autosort > 0) bits.push(`AS \`${c.autosort}\``);
+    if (c.invitesSent > 0) bits.push(`Inv \`${c.invitesSent}\``);
+    if (c.optOuts > 0) bits.push(`Bajas \`${c.optOuts}\``);
+    addInline("Operaciones", bits.join(" · "));
+  }
+
+  // Campaña: interesados (opt-in explícito, solo si hay interesados)
+  if (extra.campaign && Array.isArray(extra.campaign.interested) && extra.campaign.interested.length > 0) {
+    addBlock(
+      "Campaña: interesados",
+      extra.campaign.interested.map((u) => `<@${typeof u === "string" ? u : u.id}>`).join(" · "),
+    );
   }
 
   // Errores (compacto, solo si hay)
@@ -195,15 +224,26 @@ export function buildOwnerDigestEmbed(counters, extra = {}, nowMs = Date.now()) 
     addBlock("Newsletter", formatNewsletterResult(extra.newsletter));
   }
 
+  // Funciones apagadas (solo si se informan)
+  const disabledList = Array.isArray(extra.disabled) ? extra.disabled.filter(Boolean) : [];
+  if (disabledList.length > 0) {
+    addBlock("Funciones apagadas", disabledList.join(" · "));
+  }
+
+  const hasActivity = fields.some((f) => f.name !== "Funciones apagadas");
   const sinceMs = Date.parse(c.since);
   const period = Number.isFinite(sinceMs)
     ? `Periodo \`${madridStamp(sinceMs)}\` — \`${madridStamp(nowMs)}\` CET`
     : "";
+  const description = hasActivity
+    ? period
+    : (period ? `Sin actividad registrada. ${period}` : "Sin actividad registrada.");
+
   return {
     title: extra.title || "Resumen diario · Muntru Bot",
-    color: c.errors > 0 ? 0xe1251b : OWNER_DIGEST_COLOR,
-    description: period.slice(0, 240),
-    fields: fields.slice(0, 6),
+    color: c.errors > 0 || !hasActivity ? 0xe1251b : OWNER_DIGEST_COLOR,
+    description: description.slice(0, 240),
+    fields: fields.slice(0, 8),
     footer: { text: `Muntru Bot · 0 D1 · ${formatFooterStamp(nowMs)}` },
   };
 }

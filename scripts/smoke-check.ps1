@@ -54,7 +54,7 @@ $urls = @(
 )
 
 foreach ($u in $urls) {
-  $code = & $curlBin -s -o $nullDevice -w "%{http_code}" -H "Cache-Control: no-cache" $u
+  $code = & $curlBin -s --max-time 15 -o $nullDevice -w "%{http_code}" -H "Cache-Control: no-cache" $u
   $isOk = ($code -eq "200")
   if (-not $isOk -and $u -eq "https://muntru.me/news/" -and ($code -eq "301" -or $code -eq "302" -or $code -eq "308")) {
     $isOk = $true
@@ -82,7 +82,7 @@ foreach ($lang in $langs) {
 # 3. Validacion de privacidad en skins-template-catalog.json
 $catPath = Join-Path $repoRoot "public\data\skins-template-catalog.json"
 if (Test-Path -LiteralPath $catPath) {
-  $catRaw = Get-Content -LiteralPath $catPath -Raw -Encoding UTF8
+  $catRaw = [System.IO.File]::ReadAllText($catPath, [System.Text.Encoding]::UTF8)
   $hasLeak = ($catRaw -match "C:\\|Users\\|\.tga|\.psd|\.dds")
   if ($hasLeak) {
     Add-Check "skins-template-catalog.json" $false "posible ruta local o extension binaria"
@@ -92,6 +92,31 @@ if (Test-Path -LiteralPath $catPath) {
 } else {
   Add-Check "skins-template-catalog.json" $false "archivo ausente"
 }
+
+# 4. Smoke de Auth, CORS, Preferencias y Newsletter (/news + RFC 8058 opt-out, no destructivo)
+$prefCode = & $curlBin -s --max-time 15 -o $nullDevice -w "%{http_code}" -H "Cache-Control: no-cache" "https://muntru.me/email-preferences/"
+Add-Check "https://muntru.me/email-preferences/" ($prefCode -eq "200") "HTTP $prefCode"
+
+$corsHeaders = & $curlBin -s --max-time 15 -i -X OPTIONS -H "Origin: https://muntru.me" -H "Access-Control-Request-Method: POST" -H "Access-Control-Request-Headers: Content-Type" "https://api.muntru.me/api/auth/me"
+$corsText = ($corsHeaders -join "`n")
+$corsOk = ($corsText -match "204") -and ($corsText -match "Access-Control-Allow-Origin:\s*https://muntru\.me")
+Add-Check "auth:CORS OPTIONS /api/auth/me" $corsOk "204 + ACAO https://muntru.me"
+
+$mfaHeaders = & $curlBin -s --max-time 15 -i -H "Origin: https://muntru.me" "https://api.muntru.me/api/auth/mfa/status"
+$mfaText = ($mfaHeaders -join "`n")
+$mfaOk = ($mfaText -match "401") -and ($mfaText -match "no-store")
+Add-Check "auth:GET /api/auth/mfa/status (401 no-store)" $mfaOk "401 JSON protegido sin sesion"
+
+$newsRaw = & $curlBin -s --max-time 15 -w "`nHTTP:%{http_code}" -H "Cache-Control: no-cache" "https://api.muntru.me/api/news"
+$newsText = ($newsRaw -join "`n")
+$newsOk = ($newsText -match "HTTP:200") -and ($newsText -match '"success"\s*:\s*true') -and ($newsText -match '"items"\s*:\s*\[')
+Add-Check "news:GET /api/news (top items JSON)" $newsOk "HTTP 200 JSON con items"
+
+$nlSubCode = & $curlBin -s --max-time 15 -o $nullDevice -w "%{http_code}" -X POST -H "Origin: https://muntru.me" -H "Content-Type: application/json" -d '{"email":"invalid-no-at"}' "https://api.muntru.me/api/newsletter/subscribe"
+Add-Check "news:POST /api/newsletter/subscribe (guard)" ($nlSubCode -eq "400") "HTTP $nlSubCode rechaza correo invalido"
+
+$nlUnsubCode = & $curlBin -s --max-time 15 -o $nullDevice -w "%{http_code}" -X POST -H "Content-Type: application/x-www-form-urlencoded" -d "List-Unsubscribe=One-Click" "https://api.muntru.me/api/email/unsubscribe?u=invalid&t=invalid&l=all"
+Add-Check "email:POST /api/email/unsubscribe (RFC8058)" ($nlUnsubCode -eq "400") "HTTP $nlUnsubCode rechaza firma invalida"
 
 $rows | Format-Table -AutoSize
 if ($failed -gt 0) {

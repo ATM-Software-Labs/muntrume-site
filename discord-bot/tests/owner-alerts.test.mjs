@@ -51,9 +51,11 @@ test("onboarding complete alerts once with listed fields only", async () => {
   const first = await alertOnboardingComplete({ api: fakeApi(calls), env, store, member, user: member.user });
   assert.equal(first.ok, true);
   const dm = calls.find((c) => c.route === "/channels/dm1/messages");
-  assert.match(dm.body.content, /Alta lista/);
-  assert.match(dm.body.content, /Lucia/);
-  assert.doesNotMatch(dm.body.content, /111111111111111111/);
+  const emb = dm.body.embeds && dm.body.embeds[0];
+  const serialized = JSON.stringify(emb || dm.body.content || "");
+  assert.match(serialized, /Alta (lista|completada)/);
+  assert.match(serialized, /Lucia/);
+  assert.doesNotMatch(serialized, /111111111111111111/);
   const second = await alertOnboardingComplete({ api: fakeApi(calls), env, store, member, user: member.user });
   assert.equal(second.skipped, true);
 });
@@ -64,7 +66,8 @@ test("unfinished onboarding after 24h alerts the owner", async () => {
   await notePendingOnboarding({ store, userId: "222", displayName: "Nico", roles: [], nowMs: 1_000 });
   const r = await sweepStaleOnboarding({ api: fakeApi(calls), env: { OWNER_USER_ID: OWNER }, store, nowMs: 1_000 + 25 * 3600_000 });
   assert.equal(r.sent, 1);
-  assert.match(calls.find((c) => c.body && c.body.content).body.content, /Onboarding 24h/);
+  const staleMsg = calls.find((c) => c.route === "/channels/dm1/messages");
+  assert.match(JSON.stringify(staleMsg.body), /Onboarding (24h|pendiente \(24h\))/);
 });
 
 test("laps failure and mute/status commands", async () => {

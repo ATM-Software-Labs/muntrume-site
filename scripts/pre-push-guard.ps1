@@ -164,14 +164,25 @@ try {
 
   $scanRoots = @("public\data", "src")
   if (Test-Path "_site") {
-    $scanRoots += "_site"
+    # Recorrer _site excluyendo _site\setups antes de entrar (evita listar decenas de miles de .sto)
+    Get-ChildItem -Path "_site" -ErrorAction SilentlyContinue | ForEach-Object {
+      if ($_.PSIsContainer -and ($_.Name -ieq "setups")) { return }
+      $scanRoots += $_.FullName
+    }
   }
   $hygieneHits = New-Object System.Collections.ArrayList
   foreach ($root in $scanRoots) {
     if (-not (Test-Path $root)) { continue }
-    $files = Get-ChildItem -Path $root -Recurse -File -ErrorAction SilentlyContinue | Where-Object {
-      $_.Extension -in @(".json", ".html", ".js", ".mjs", ".ts", ".astro", ".txt", ".xml") -and
-      ($_.FullName -notmatch '[\\/]setups[\\/]')
+    $rootItem = Get-Item -LiteralPath $root -ErrorAction SilentlyContinue
+    if ($null -eq $rootItem) { continue }
+    if ($rootItem.PSIsContainer) {
+      $files = Get-ChildItem -LiteralPath $root -Recurse -File -ErrorAction SilentlyContinue | Where-Object {
+        $_.Extension -in @(".json", ".html", ".js", ".mjs", ".ts", ".astro", ".txt", ".xml")
+      }
+    } else {
+      $files = @($rootItem) | Where-Object {
+        $_.Extension -in @(".json", ".html", ".js", ".mjs", ".ts", ".astro", ".txt", ".xml")
+      }
     }
     foreach ($file in $files) {
       $content = ""
@@ -182,10 +193,14 @@ try {
       }
       if (-not $content) { continue }
       $rel = $file.FullName.Substring($repoRoot.Length).TrimStart('\', '/')
-      if ($winPathRx.IsMatch($content)) {
+      if (($content.IndexOf("Users\", [System.StringComparison]::OrdinalIgnoreCase) -ge 0) -and $winPathRx.IsMatch($content)) {
         [void]$hygieneHits.Add("win-path:$rel")
       }
-      if ($secretRx.IsMatch($content)) {
+      $maybeSecret = ($content.IndexOf("Bearer ", [System.StringComparison]::Ordinal) -ge 0) -or
+        ($content.IndexOf(("sk_" + "live_"), [System.StringComparison]::Ordinal) -ge 0) -or
+        ($content.IndexOf(("gh" + "p_"), [System.StringComparison]::Ordinal) -ge 0) -or
+        ($content.IndexOf(("xkey" + "sib-"), [System.StringComparison]::Ordinal) -ge 0)
+      if ($maybeSecret -and $secretRx.IsMatch($content)) {
         [void]$hygieneHits.Add("secret:$rel")
       }
     }
