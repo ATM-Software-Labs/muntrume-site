@@ -469,21 +469,49 @@ function maskBounds(mask, w, h) {
   return { minX, minY, maxX, maxY, count, cx: (minX + maxX) / 2, cy: (minY + maxY) / 2 };
 }
 
+function contentBounds(buf, delta = 18) {
+  const { width: w, height: h, data } = buf;
+  const corners = [0, (w - 1) * 4, (h - 1) * w * 4, ((h - 1) * w + (w - 1)) * 4];
+  let br = 0, bg = 0, bb = 0;
+  for (const i of corners) {
+    br += data[i];
+    bg += data[i + 1];
+    bb += data[i + 2];
+  }
+  br /= 4; bg /= 4; bb /= 4;
+  const mask = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      const dist = Math.abs(data[i] - br) + Math.abs(data[i + 1] - bg) + Math.abs(data[i + 2] - bb);
+      if (dist >= delta) mask[y * w + x] = 1;
+    }
+  }
+  return maskBounds(mask, w, h);
+}
+
 /**
  * Optional outline alignment: if the AI sheet is slightly shifted versus the
- * template edges, translate it back. Skips wild mismatches.
+ * template content bounds, translate it back. Skips wild mismatches.
  */
 export function alignToTemplateOutline(src, template, { maxShift = 0.08 } = {}) {
   if (!src || !template || src.width !== template.width || src.height !== template.height) {
     return { buffer: src, aligned: false, dx: 0, dy: 0, reason: "size-mismatch" };
   }
-  const a = maskBounds(edgeMask(src), src.width, src.height);
-  const b = maskBounds(edgeMask(template), template.width, template.height);
+  const a = contentBounds(src) || maskBounds(edgeMask(src), src.width, src.height);
+  const b = contentBounds(template) || maskBounds(edgeMask(template), template.width, template.height);
   if (!a || !b) return { buffer: clonePixelBuffer(src), aligned: false, dx: 0, dy: 0, reason: "no-outline" };
   const dx = Math.round(b.cx - a.cx);
   const dy = Math.round(b.cy - a.cy);
   const maxPx = Math.max(src.width, src.height) * maxShift;
-  if (Math.abs(dx) < 1 && Math.abs(dy) < 1) {
+  const srcW = Math.max(1, a.maxX - a.minX);
+  const srcH = Math.max(1, a.maxY - a.minY);
+  const dstW = Math.max(1, b.maxX - b.minX);
+  const dstH = Math.max(1, b.maxY - b.minY);
+  if (Math.abs(srcW - dstW) / dstW > 0.08 || Math.abs(srcH - dstH) / dstH > 0.08) {
+    return { buffer: clonePixelBuffer(src), aligned: false, dx, dy, reason: "outline-size-differs" };
+  }
+  if (Math.abs(dx) <= 1 && Math.abs(dy) <= 1) {
     return { buffer: clonePixelBuffer(src), aligned: false, dx: 0, dy: 0, reason: "already-aligned" };
   }
   if (Math.abs(dx) > maxPx || Math.abs(dy) > maxPx) {
@@ -544,10 +572,16 @@ export function maskExcludedZones(ai, template, def) {
 }
 
 export function zonePixelStats(buf, zone) {
-  const x0 = Math.max(0, Math.floor(zone.x * buf.width));
-  const y0 = Math.max(0, Math.floor(zone.y * buf.height));
-  const x1 = Math.min(buf.width, Math.ceil((zone.x + zone.w) * buf.width));
-  const y1 = Math.min(buf.height, Math.ceil((zone.y + zone.h) * buf.height));
+  const insetX = Math.max(1, Math.floor(zone.w * buf.width * 0.08));
+  const insetY = Math.max(1, Math.floor(zone.h * buf.height * 0.08));
+  const x0 = Math.max(0, Math.floor(zone.x * buf.width) + insetX);
+  const y0 = Math.max(0, Math.floor(zone.y * buf.height) + insetY);
+  let x1 = Math.min(buf.width, Math.ceil((zone.x + zone.w) * buf.width) - insetX);
+  let y1 = Math.min(buf.height, Math.ceil((zone.y + zone.h) * buf.height) - insetY);
+  if (x1 <= x0 || y1 <= y0) {
+    x1 = Math.min(buf.width, Math.ceil((zone.x + zone.w) * buf.width));
+    y1 = Math.min(buf.height, Math.ceil((zone.y + zone.h) * buf.height));
+  }
   let n = 0;
   let sum = 0;
   let sumSq = 0;
@@ -692,13 +726,20 @@ export function generateSampleAiPaint(def, size, { skip = [] } = {}) {
     const rgb = hexToRgb(z.color);
     fillNormRect(buf, z, [...rgb, 255]);
   }
-  for (let y = 0; y < buf.height; y++) {
-    for (let x = 0; x < buf.width; x++) {
-      if ((x + y) % 46 < 8) {
-        const i = (y * buf.width + x) * 4;
-        buf.data[i] = Math.min(255, buf.data[i] + 28);
-        buf.data[i + 1] = Math.min(255, buf.data[i + 1] + 28);
-        buf.data[i + 2] = Math.min(255, buf.data[i + 2] + 28);
+  for (const z of paintZones(def)) {
+    if (skipSet.has(z.id)) continue;
+    const x0 = Math.max(0, Math.floor(z.x * buf.width));
+    const y0 = Math.max(0, Math.floor(z.y * buf.height));
+    const x1 = Math.min(buf.width, Math.ceil((z.x + z.w) * buf.width));
+    const y1 = Math.min(buf.height, Math.ceil((z.y + z.h) * buf.height));
+    for (let y = y0; y < y1; y++) {
+      for (let x = x0; x < x1; x++) {
+        if ((x + y) % 46 < 8) {
+          const i = (y * buf.width + x) * 4;
+          buf.data[i] = Math.min(255, buf.data[i] + 28);
+          buf.data[i + 1] = Math.min(255, buf.data[i + 1] + 28);
+          buf.data[i + 2] = Math.min(255, buf.data[i + 2] + 28);
+        }
       }
     }
   }

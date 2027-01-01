@@ -136,10 +136,14 @@ describe("outline alignment", () => {
     const template = createPixelBuffer(32, 32, [0, 0, 0, 255]);
     fillNormRect(template, { x: 0.25, y: 0.25, w: 0.5, h: 0.5 }, [200, 200, 200, 255]);
     const shifted = createPixelBuffer(32, 32, [0, 0, 0, 255]);
-    fillNormRect(shifted, { x: 0.31, y: 0.25, w: 0.5, h: 0.5 }, [200, 200, 200, 255]);
+    fillNormRect(shifted, { x: 0.34, y: 0.25, w: 0.5, h: 0.5 }, [200, 200, 200, 255]);
     const result = alignToTemplateOutline(shifted, template, { maxShift: 0.2 });
     assert.equal(result.aligned, true);
     assert.ok(result.dx < 0);
+
+    const same = alignToTemplateOutline(template, template, { maxShift: 0.2 });
+    assert.equal(same.aligned, false);
+    assert.equal(same.reason, "already-aligned");
   });
 });
 

@@ -122,16 +122,26 @@ function drawLabeledZoneMap(def: ZoneDef, size: number): HTMLCanvasElement {
     const label = z.excluded ? `${z.id} · EXCL` : z.id;
     ctx.fillText(label, x + w / 2, y + h / 2, Math.max(24, w - 8));
   }
+  ctx.fillStyle = "rgba(10,13,12,0.82)";
+  ctx.fillRect(0, 0, size, Math.round(size * 0.045));
+  ctx.fillRect(0, size - Math.round(size * 0.055), size, Math.round(size * 0.055));
   ctx.fillStyle = "#f2f5f4";
-  ctx.font = `bold ${Math.max(18, Math.round(size / 42))}px sans-serif`;
-  ctx.fillText("THIS SIDE UP", size * 0.5, size * 0.035);
-  ctx.fillText("FRONT ←", size * 0.12, size * 0.5);
-  ctx.fillText("→ REAR", size * 0.88, size * 0.5);
-  ctx.fillText("RIGHT", size * 0.5, size * 0.08);
-  ctx.fillText("LEFT", size * 0.5, size * 0.94);
-  ctx.font = `${Math.max(12, Math.round(size / 80))}px sans-serif`;
+  ctx.font = `bold ${Math.max(16, Math.round(size / 48))}px sans-serif`;
+  ctx.fillText("THIS SIDE UP  ·  RIGHT", size * 0.5, size * 0.024);
+  ctx.fillText("LEFT", size * 0.5, size * 0.972);
+  ctx.save();
+  ctx.translate(size * 0.03, size * 0.5);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText("FRONT", 0, 0);
+  ctx.restore();
+  ctx.save();
+  ctx.translate(size * 0.97, size * 0.5);
+  ctx.rotate(Math.PI / 2);
+  ctx.fillText("REAR", 0, 0);
+  ctx.restore();
+  ctx.font = `${Math.max(11, Math.round(size / 90))}px sans-serif`;
   ctx.fillStyle = "#a3b0ac";
-  ctx.fillText("Left-side text/logos are mirrored in UV · do not paint them", size * 0.5, size * 0.975);
+  ctx.fillText("Left-side text/logos are mirrored in UV · do not paint them", size * 0.5, size * 0.992);
   return canvas;
 }
 
@@ -154,13 +164,7 @@ function drawPaintTemplate(def: ZoneDef, size: number, source?: HTMLCanvasElemen
   for (const z of def.zones) {
     ctx.fillStyle = z.excluded ? "#121413" : "#2e3432";
     ctx.fillRect(z.x * size, z.y * size, z.w * size, z.h * size);
-    ctx.strokeStyle = z.excluded ? "#6c757d" : "#8aa399";
-    ctx.lineWidth = Math.max(2, size / 512);
-    ctx.strokeRect(z.x * size, z.y * size, z.w * size, z.h * size);
   }
-  ctx.fillStyle = "#d7e3de";
-  ctx.font = `${Math.max(16, Math.round(size / 48))}px sans-serif`;
-  ctx.fillText("THIS SIDE UP · FRONT LEFT · REAR RIGHT", 24, 36);
   return canvas;
 }
 
