@@ -4,15 +4,22 @@ import Layout from "../../layouts/Layout.astro";
 import MediaLightbox from "../../components/MediaLightbox.astro";
 
 const pageTitle = "Marca y Brand Kit Oficial | Muntrume Motorsport";
-const pageDescription = "Subpágina oficial de identidad visual, logotipos vectoriales, wordmarks racing, escudo heráldico, pack descargable PNG + SVG + PDF (ZIP), paleta cromática y normativa de marca de Muntrume Motorsport™.";
+const pageDescription = "Subpágina oficial de identidad visual, logotipos vectoriales, wordmarks racing, escudo heráldico, pack profesional PNG HD + SVG (ZIP), paleta cromática y normativa de marca de Muntrume Motorsport™.";
 
 const brandPackMeta = {
   href: "/assets/brand/muntrume-logos.zip",
   filename: "muntrume-logos.zip",
   logosCount: 44,
-  filesCount: 132,
-  sizeLabel: "4.7 MB",
-  formats: "PNG transparente HD · SVG · PDF + README.txt"
+  filesCount: 88,
+  sizeLabel: "4.1 MB",
+  formats: "PNG transparente HD · SVG · Índice visual · manifest.json · README.txt",
+  folders: [
+    "01-wordmarks-racing/",
+    "02-escudos-y-emblemas/",
+    "03-monogramas-e-isotipos/",
+    "04-lockups-y-carroceria/",
+    "05-corporativo-y-submarcas/"
+  ]
 };
 
 const logoSectionLinks = [
@@ -27,7 +34,7 @@ const logoSectionLinks = [
 const racingWordmarkAssets = [
   {
     name: "MUNTRUME MOTORSPORT · Fondo Claro",
-    fmt: "SVG · PNG 2400×480 · PDF",
+    fmt: "SVG · PNG 2400×480",
     desc: "Wordmark oficial racing con tinta negra y verde competición para carrocerías claras, dosieres y prensa.",
     src: "/assets/brand/muntrume-racing-full-light.svg",
     pngSrc: "/assets/brand/muntrume-racing-full-light.png",
@@ -40,7 +47,7 @@ const racingWordmarkAssets = [
   },
   {
     name: "MUNTRUME MOTORSPORT · Fondo Oscuro",
-    fmt: "SVG · PNG 2400×480 · PDF",
+    fmt: "SVG · PNG 2400×480",
     desc: "Wordmark oficial racing en blanco puro y verde neón de alto contraste para fibra de carbono y fondos oscuros.",
     src: "/assets/brand/muntrume-racing-full-dark.svg",
     pngSrc: "/assets/brand/muntrume-racing-full-dark.png",
@@ -53,7 +60,7 @@ const racingWordmarkAssets = [
   },
   {
     name: "MUNTRUME Wordmark Solo · Fondo Oscuro",
-    fmt: "SVG · PNG 2400×384 · PDF",
+    fmt: "SVG · PNG 2400×384",
     desc: "Logotipo horizontal compacto en blanco puro para laterales, faldones, parabrisas tintados y overlays.",
     src: "/assets/brand/muntrume-racing-wordmark-dark.svg",
     pngSrc: "/assets/brand/muntrume-racing-wordmark-dark.png",
@@ -66,7 +73,7 @@ const racingWordmarkAssets = [
   },
   {
     name: "MUNTRUME Wordmark Solo · Fondo Claro",
-    fmt: "SVG · PNG 2400×384 · PDF",
+    fmt: "SVG · PNG 2400×384",
     desc: "Logotipo horizontal compacto en negro carbón para carrocerías blancas, cascos claros e impresión.",
     src: "/assets/brand/muntrume-racing-wordmark-light.svg",
     pngSrc: "/assets/brand/muntrume-racing-wordmark-light.png",
@@ -137,7 +144,7 @@ const racingWordmarkAssets = [
 const expandedBrandAssets = [
   {
     name: "Lockup Vertical Oficial · Fondo Oscuro",
-    fmt: "SVG · PNG 2400×1440 · PDF (en ZIP)",
+    fmt: "SVG · PNG 2400×1440 (en ZIP)",
     desc: "Composición vertical transparente con escudo heráldico y wordmark racing para capó, techo y mono oscuro.",
     src: "/assets/brand/muntrume-stacked-dark.svg",
     bg: "bg-[#090d12]",
@@ -148,7 +155,7 @@ const expandedBrandAssets = [
   },
   {
     name: "Lockup Vertical Oficial · Fondo Claro",
-    fmt: "SVG · PNG 2400×1440 · PDF (en ZIP)",
+    fmt: "SVG · PNG 2400×1440 (en ZIP)",
     desc: "Composición vertical limpia en tinta oscura sobre transparente para carrocerías claras, prensa y cartelería.",
     src: "/assets/brand/muntrume-stacked-light.svg",
     bg: "bg-white",
@@ -159,7 +166,7 @@ const expandedBrandAssets = [
   },
   {
     name: "Banda Parabrisas / Alerón · Oscuro",
-    fmt: "SVG · PNG 2560×400 · PDF (en ZIP)",
+    fmt: "SVG · PNG 2560×400 (en ZIP)",
     desc: "Sunstrip panorámico con barras aerodinámicas a 12.3° alineadas al wordmark para cristal tintado y alerones.",
     src: "/assets/brand/muntrume-visor-strip-dark.svg",
     bg: "bg-[#090d12]",
@@ -170,7 +177,7 @@ const expandedBrandAssets = [
   },
   {
     name: "Banda Parabrisas / Alerón · Claro",
-    fmt: "SVG · PNG 2560×400 · PDF (en ZIP)",
+    fmt: "SVG · PNG 2560×400 (en ZIP)",
     desc: "Versión limpia en tinta carbón y verde esmeralda para alerones traseros blancos y carrocerías claras.",
     src: "/assets/brand/muntrume-visor-strip-light.svg",
     bg: "bg-white",
@@ -181,7 +188,7 @@ const expandedBrandAssets = [
   },
   {
     name: "Icono Oficial M-Dot · Pastilla Oscura",
-    fmt: "SVG · PNG 2048×2048 · PDF (en ZIP)",
+    fmt: "SVG · PNG 2048×2048 (en ZIP)",
     desc: "Versión vectorial limpia del icono oficial M-Dot para apps, Discord, avatares y accesos directos.",
     src: "/assets/brand/muntrume-icon-mdot-dark.svg",
     bg: "bg-[#090d12]",
@@ -192,7 +199,7 @@ const expandedBrandAssets = [
   },
   {
     name: "Icono Oficial M-Dot · Pastilla Clara",
-    fmt: "SVG · PNG 2048×2048 · PDF (en ZIP)",
+    fmt: "SVG · PNG 2048×2048 (en ZIP)",
     desc: "Pareja clara del icono M-Dot con borde sutil de 1px proporcional para documentación y fondos blancos.",
     src: "/assets/brand/muntrume-icon-mdot-light.svg",
     bg: "bg-white",
@@ -203,7 +210,7 @@ const expandedBrandAssets = [
   },
   {
     name: "Símbolo M-Dot Transparente · Oscuro",
-    fmt: "SVG · PNG 2048×2048 · PDF (en ZIP)",
+    fmt: "SVG · PNG 2048×2048 (en ZIP)",
     desc: "Isotipo M-Dot sin caja en blanco y esmeralda para cascos, morros GT3 y overlays minimalistas.",
     src: "/assets/brand/muntrume-icon-mdot-mark-dark.svg",
     bg: "bg-[#090d12]",
@@ -214,7 +221,7 @@ const expandedBrandAssets = [
   },
   {
     name: "Símbolo M-Dot Transparente · Claro",
-    fmt: "SVG · PNG 2048×2048 · PDF (en ZIP)",
+    fmt: "SVG · PNG 2048×2048 (en ZIP)",
     desc: "Isotipo M-Dot sin caja en negro carbón y esmeralda para soportes claros e impresión vectorial.",
     src: "/assets/brand/muntrume-icon-mdot-mark-light.svg",
     bg: "bg-white",
@@ -225,7 +232,7 @@ const expandedBrandAssets = [
   },
   {
     name: "Escudo Heráldico Vectorial · Oscuro",
-    fmt: "SVG · PNG 2048×2048 · PDF (en ZIP)",
+    fmt: "SVG · PNG 2048×2048 (en ZIP)",
     desc: "Escudo heráldico ajustado con estrella dorada y halo sutil para destacar sobre fibra de carbono.",
     src: "/assets/brand/muntrume-escudo-vector-dark.svg",
     bg: "bg-[#090d12]",
@@ -236,7 +243,7 @@ const expandedBrandAssets = [
   },
   {
     name: "Monograma Técnico MTM · Claro",
-    fmt: "SVG · PNG 2048×2048 · PDF (en ZIP)",
+    fmt: "SVG · PNG 2048×2048 (en ZIP)",
     desc: "Versión de fondo blanco del monograma MTM para dossiers, firmas, presentaciones y carrocerías claras.",
     src: "/assets/brand/muntrume-monogram-mtm-light.svg",
     bg: "bg-white",
@@ -258,7 +265,7 @@ const expandedBrandAssets = [
   },
   {
     name: "Sello MTM 60Hz Verified · Claro",
-    fmt: "SVG · Circular · PNG + PDF (en ZIP)",
+    fmt: "SVG · Circular · PNG 2048×2048 (en ZIP)",
     desc: "Versión clara del distintivo técnico 60Hz Pass Tech 100% para hojas de setup e impresión.",
     src: "/assets/brand/muntrume-telemetry-badge-light.svg",
     bg: "bg-white",
@@ -272,7 +279,7 @@ const expandedBrandAssets = [
 const shieldAndRoundelAssets = [
   {
     name: "Escudo Hexagonal Motorsport · Oscuro",
-    fmt: "SVG · PNG 2048×2048 · PDF (en ZIP)",
+    fmt: "SVG · PNG 2048×2048 (en ZIP)",
     desc: "Escudo hexagonal biselado de fábrica con isotipo M-Dot y chevron esmeralda para morro GT3, pecho y avatares.",
     src: "/assets/brand/muntrume-shield-hex-dark.svg",
     bg: "bg-[#090d12]",
@@ -283,7 +290,7 @@ const shieldAndRoundelAssets = [
   },
   {
     name: "Escudo Hexagonal Motorsport · Claro",
-    fmt: "SVG · PNG 2048×2048 · PDF (en ZIP)",
+    fmt: "SVG · PNG 2048×2048 (en ZIP)",
     desc: "Pareja limpia en fondo blanco y contorno carbón para carrocerías claras, dosieres e impresión.",
     src: "/assets/brand/muntrume-shield-hex-light.svg",
     bg: "bg-white",
@@ -294,7 +301,7 @@ const shieldAndRoundelAssets = [
   },
   {
     name: "Isotipo Minimalista Apex MM · Oscuro",
-    fmt: "SVG · PNG 2048×2048 · PDF (en ZIP)",
+    fmt: "SVG · PNG 2048×2048 (en ZIP)",
     desc: "Monograma minimalista sin caja con geometría de vértice aerodinámico para fibra de carbono, cascos y marca de agua.",
     src: "/assets/brand/muntrume-apex-minimal-dark.svg",
     bg: "bg-[#090d12]",
@@ -305,7 +312,7 @@ const shieldAndRoundelAssets = [
   },
   {
     name: "Isotipo Minimalista Apex MM · Claro",
-    fmt: "SVG · PNG 2048×2048 · PDF (en ZIP)",
+    fmt: "SVG · PNG 2048×2048 (en ZIP)",
     desc: "Monograma minimalista limpio en negro carbón y esmeralda para soportes blancos y merchandising técnico.",
     src: "/assets/brand/muntrume-apex-minimal-light.svg",
     bg: "bg-white",
@@ -316,7 +323,7 @@ const shieldAndRoundelAssets = [
   },
   {
     name: "Sello Roundel Barcelona · Oscuro",
-    fmt: "SVG · PNG 2048×2048 · PDF (en ZIP)",
+    fmt: "SVG · PNG 2048×2048 (en ZIP)",
     desc: "Emblema circular de resistencia con leyenda MUNTRUME MOTORSPORT · BARCELONA SIMRACING para cascos y parches.",
     src: "/assets/brand/muntrume-roundel-endurance-dark.svg",
     bg: "bg-[#090d12]",
@@ -327,7 +334,7 @@ const shieldAndRoundelAssets = [
   },
   {
     name: "Sello Roundel Barcelona · Claro",
-    fmt: "SVG · PNG 2048×2048 · PDF (en ZIP)",
+    fmt: "SVG · PNG 2048×2048 (en ZIP)",
     desc: "Versión clara de alto contraste del roundel oficial para pegatinas, acreditaciones de paddock y prensa.",
     src: "/assets/brand/muntrume-roundel-endurance-light.svg",
     bg: "bg-white",
@@ -341,7 +348,7 @@ const shieldAndRoundelAssets = [
 const liveryCarPartsAssets = [
   {
     name: "Placa / Marco Dorsal GT3 · Oscuro",
-    fmt: "SVG · PNG 2400×1760 · PDF (en ZIP)",
+    fmt: "SVG · PNG 2400×1760 (en ZIP)",
     desc: "Marco oficial de dorsal stealth con cabecera MUNTRUME, línea esmeralda y zona limpia para colocar el número en Skins Studio.",
     src: "/assets/brand/muntrume-numberplate-dark.svg",
     bg: "bg-[#090d12]",
@@ -352,7 +359,7 @@ const liveryCarPartsAssets = [
   },
   {
     name: "Placa / Marco Dorsal GT3 · Claro",
-    fmt: "SVG · PNG 2400×1760 · PDF (en ZIP)",
+    fmt: "SVG · PNG 2400×1760 (en ZIP)",
     desc: "Placa reglamentaria de fondo blanco y cabecera negra MUNTRUME lista para dorsales en puertas y capó de iRacing.",
     src: "/assets/brand/muntrume-numberplate-light.svg",
     bg: "bg-white",
@@ -363,7 +370,7 @@ const liveryCarPartsAssets = [
   },
   {
     name: "Emblema Vertical Endplate / Pilar B · Oscuro",
-    fmt: "SVG · PNG 880×2400 · PDF (en ZIP)",
+    fmt: "SVG · PNG 880×2400 (en ZIP)",
     desc: "Formato vertical dedicado a aletas laterales de alerón trasero (endplates), pilares B y paneles de muro de boxes.",
     src: "/assets/brand/muntrume-endplate-vertical-dark.svg",
     bg: "bg-[#090d12]",
@@ -374,7 +381,7 @@ const liveryCarPartsAssets = [
   },
   {
     name: "Emblema Vertical Endplate / Pilar B · Claro",
-    fmt: "SVG · PNG 880×2400 · PDF (en ZIP)",
+    fmt: "SVG · PNG 880×2400 (en ZIP)",
     desc: "Versión en tinta carbón y raíles esmeralda para endplates claros, montantes y gráfica vertical impresa.",
     src: "/assets/brand/muntrume-endplate-vertical-light.svg",
     bg: "bg-white",
@@ -385,7 +392,7 @@ const liveryCarPartsAssets = [
   },
   {
     name: "Banda Piloto / Techo BCN · ES · Oscuro",
-    fmt: "SVG · PNG 2400×379 · PDF (en ZIP)",
+    fmt: "SVG · PNG 2400×379 (en ZIP)",
     desc: "Tira fina horizontal con franjas inclinadas heráldicas, wordmark y sello BCN · ES para arcos de techo y paragolpes.",
     src: "/assets/brand/muntrume-origin-strip-dark.svg",
     bg: "bg-[#090d12]",
@@ -396,7 +403,7 @@ const liveryCarPartsAssets = [
   },
   {
     name: "Banda Piloto / Techo BCN · ES · Claro",
-    fmt: "SVG · PNG 2400×379 · PDF (en ZIP)",
+    fmt: "SVG · PNG 2400×379 (en ZIP)",
     desc: "Versión clara de la banda de origen BCN · ES para carrocerías blancas, cascos y faldones laterales.",
     src: "/assets/brand/muntrume-origin-strip-light.svg",
     bg: "bg-white",
@@ -410,7 +417,7 @@ const liveryCarPartsAssets = [
 const subBrandAssets = [
   {
     name: "Muntrume Engineering · Lockup Oscuro",
-    fmt: "SVG · PNG 2400×537 · PDF (en ZIP)",
+    fmt: "SVG · PNG 2400×537 (en ZIP)",
     desc: "Identidad horizontal de la división de ingeniería, setups .sto y telemetría 60 Hz sobre fondos oscuros y streams.",
     src: "/assets/brand/muntrume-engineering-lockup-dark.svg",
     bg: "bg-[#090d12]",
@@ -421,7 +428,7 @@ const subBrandAssets = [
   },
   {
     name: "Muntrume Engineering · Lockup Claro",
-    fmt: "SVG · PNG 2400×537 · PDF (en ZIP)",
+    fmt: "SVG · PNG 2400×537 (en ZIP)",
     desc: "Versión de alta legibilidad para informes técnicos en PDF, hojas de telemetría y presentaciones corporativas.",
     src: "/assets/brand/muntrume-engineering-lockup-light.svg",
     bg: "bg-white",
@@ -432,7 +439,7 @@ const subBrandAssets = [
   },
   {
     name: "MMT Sync 60Hz · Logo Producto Oscuro",
-    fmt: "SVG · PNG 2400×638 · PDF (en ZIP)",
+    fmt: "SVG · PNG 2400×638 (en ZIP)",
     desc: "Logotipo oficial del cliente nativo MMT Sync con pulso telemétrico M-Wave para capturas, GitHub y overlays.",
     src: "/assets/brand/muntrume-sync-badge-dark.svg",
     bg: "bg-[#090d12]",
@@ -443,7 +450,7 @@ const subBrandAssets = [
   },
   {
     name: "MMT Sync 60Hz · Logo Producto Claro",
-    fmt: "SVG · PNG 2400×638 · PDF (en ZIP)",
+    fmt: "SVG · PNG 2400×638 (en ZIP)",
     desc: "Versión clara del logotipo oficial de MMT Sync para documentación, notas de versión y prensa especializada.",
     src: "/assets/brand/muntrume-sync-badge-light.svg",
     bg: "bg-white",
@@ -817,23 +824,30 @@ const applicationSpecs = [
 
     <!-- COMPLETE MUNTRUME LOGOS ZIP PACKAGE -->
     <section id="pack-logos" class="marca-card rounded-2xl border border-[var(--r-accent)]/40 bg-[var(--r-surface)] p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-      <div class="space-y-2.5 max-w-3xl">
+      <div class="space-y-3 max-w-3xl">
         <div class="flex flex-wrap items-center gap-2">
           <span class="r-kicker">Pack Oficial Exclusivo · muntrume-logos.zip</span>
           <span class="px-2 py-0.5 rounded border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[11px] font-mono text-[var(--r-text)] tabular-nums">
-            {brandPackMeta.logosCount} logos · {brandPackMeta.filesCount} archivos + README.txt
+            {brandPackMeta.logosCount} logos · {brandPackMeta.filesCount} archivos (PNG HD + SVG)
           </span>
         </div>
         <h2 class="text-xl sm:text-2xl font-extrabold text-[var(--r-text)] font-display">
-          Descargar todos los logos de Muntrume Motorsport (PNG HD + SVG + PDF)
+          Descargar todos los logos de Muntrume Motorsport (PNG transparente HD + SVG)
         </h2>
         <p class="text-xs sm:text-sm text-[var(--r-muted)] leading-relaxed">
-          Archivo ZIP listo para liveries de iRacing, Trading Paints, broadcast e imprenta: incluye versiones
-          <strong class="text-[var(--r-text)]">claras, oscuras y monocromas limpias</strong> (sin sombras extra ni recortes)
-          en <span class="font-mono text-[var(--r-text)]">png/</span> (transparente alta resolución),
-          <span class="font-mono text-[var(--r-text)]">svg/</span> y <span class="font-mono text-[var(--r-text)]">pdf/</span>.
+          Archivo ZIP profesional organizado en <strong class="text-[var(--r-text)]">5 carpetas por categoría</strong>
+          (cada una con <span class="font-mono text-[var(--r-text)]">svg/</span> y <span class="font-mono text-[var(--r-text)]">png/</span> de alta resolución transparente,
+          sin sombras extra ni recortes), acompañado de hoja de índice visual (<span class="font-mono text-[var(--r-text)]">00-BRAND-INDEX-PREVIEW.png</span>),
+          <span class="font-mono text-[var(--r-text)]">manifest.json</span> y <span class="font-mono text-[var(--r-text)]">README.txt</span>.
           Exclusivo de Muntrume Motorsport: los logos de Liveryhaus no están modificados ni incluidos aquí y se utilizan tal cual desde su paquete oficial.
         </p>
+        <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+          {brandPackMeta.folders.map((folder) => (
+            <span class="px-2 py-1 rounded-md border border-[var(--r-line)] bg-[var(--r-bg-2)] text-[11px] font-mono text-[var(--r-muted)]">
+              {folder}
+            </span>
+          ))}
+        </div>
       </div>
       <div class="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-2.5 shrink-0">
         <a
@@ -878,7 +892,7 @@ const applicationSpecs = [
           download={brandPackMeta.filename}
           class="marca-box min-h-[44px] px-4 rounded-xl bg-[var(--r-bg-2)] border border-[var(--r-line)] hover:border-[var(--r-accent)] text-xs font-mono font-bold text-[var(--r-text)] hover:text-[var(--r-accent)] inline-flex items-center transition-colors"
         >
-          Descargar todo en ZIP (PNG + SVG + PDF)
+          Descargar todo en ZIP (PNG HD + SVG)
         </a>
       </div>
 
@@ -1109,7 +1123,7 @@ const applicationSpecs = [
             Nuevos Logos de Competición y Variantes Limpias ({expandedBrandAssets.length} archivos SVG)
           </h2>
           <p class="text-xs text-[var(--r-muted)] mt-1">
-            Composiciones verticales para capó y mono, bandas de parabrisas/alerón, isotipos M-Dot y parejas claras/oscuras sin sombras ni recortes. Todas incluidas en PNG transparente HD, SVG y PDF dentro del ZIP.
+            Composiciones verticales para capó y mono, bandas de parabrisas/alerón, isotipos M-Dot y parejas claras/oscuras sin sombras ni recortes. Todas incluidas en PNG transparente HD y SVG dentro del ZIP.
           </p>
         </div>
       </div>
@@ -1151,7 +1165,7 @@ const applicationSpecs = [
                 href={brandPackMeta.href}
                 download={brandPackMeta.filename}
                 class="marca-box min-h-[44px] inline-flex items-center justify-center px-3 rounded-xl bg-[var(--r-bg-2)] hover:bg-[var(--r-accent)]/15 border border-[var(--r-line)] hover:border-[var(--r-accent)] text-xs font-mono font-bold text-[var(--r-muted)] hover:text-[var(--r-accent)] text-center transition-colors"
-                title="Descargar paquete completo PNG + SVG + PDF"
+                title="Descargar paquete completo PNG HD + SVG"
               >
                 ZIP
               </a>
@@ -1170,7 +1184,7 @@ const applicationSpecs = [
             Escudo Hexagonal, Isotipo Apex MM y Roundel Barcelona ({shieldAndRoundelAssets.length} variantes SVG)
           </h2>
           <p class="text-xs text-[var(--r-muted)] mt-1">
-            Nuevas familias de emblemas para morros GT3, cascos, parches de resistencia, ropa de equipo y perfiles oficiales. Incluidos en PNG 2048×2048, SVG y PDF dentro del ZIP.
+            Nuevas familias de emblemas para morros GT3, cascos, parches de resistencia, ropa de equipo y perfiles oficiales. Incluidos en PNG 2048×2048 y SVG dentro del ZIP.
           </p>
         </div>
       </div>
@@ -1212,7 +1226,7 @@ const applicationSpecs = [
                 href={brandPackMeta.href}
                 download={brandPackMeta.filename}
                 class="marca-box min-h-[44px] inline-flex items-center justify-center px-3 rounded-xl bg-[var(--r-bg-2)] hover:bg-[var(--r-accent)]/15 border border-[var(--r-line)] hover:border-[var(--r-accent)] text-xs font-mono font-bold text-[var(--r-muted)] hover:text-[var(--r-accent)] text-center transition-colors"
-                title="Descargar paquete completo PNG + SVG + PDF"
+                title="Descargar paquete completo PNG HD + SVG"
               >
                 ZIP
               </a>
@@ -1273,7 +1287,7 @@ const applicationSpecs = [
                 href={brandPackMeta.href}
                 download={brandPackMeta.filename}
                 class="marca-box min-h-[44px] inline-flex items-center justify-center px-3 rounded-xl bg-[var(--r-bg-2)] hover:bg-[var(--r-accent)]/15 border border-[var(--r-line)] hover:border-[var(--r-accent)] text-xs font-mono font-bold text-[var(--r-muted)] hover:text-[var(--r-accent)] text-center transition-colors"
-                title="Descargar paquete completo PNG + SVG + PDF"
+                title="Descargar paquete completo PNG HD + SVG"
               >
                 ZIP
               </a>
@@ -1334,7 +1348,7 @@ const applicationSpecs = [
                 href={brandPackMeta.href}
                 download={brandPackMeta.filename}
                 class="marca-box min-h-[44px] inline-flex items-center justify-center px-3 rounded-xl bg-[var(--r-bg-2)] hover:bg-[var(--r-accent)]/15 border border-[var(--r-line)] hover:border-[var(--r-accent)] text-xs font-mono font-bold text-[var(--r-muted)] hover:text-[var(--r-accent)] text-center transition-colors"
-                title="Descargar paquete completo PNG + SVG + PDF"
+                title="Descargar paquete completo PNG HD + SVG"
               >
                 ZIP
               </a>
