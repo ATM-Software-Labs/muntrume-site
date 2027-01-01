@@ -263,14 +263,12 @@ const canonical = "https://muntru.me/rewards/";
 
   async function loadState() {
     const tok = getToken();
-    if (!tok) {
-      state.signedIn = false;
-      renderAll();
-      return;
-    }
+    const headers = {};
+    if (tok && tok !== "guest_token" && tok !== "local_session") headers.Authorization = `Bearer ${tok}`;
     try {
       const res = await fetch(`${API}/api/rewards/me`, {
-        headers: { Authorization: `Bearer ${tok}` },
+        credentials: "include",
+        headers,
       });
       const data = await res.json().catch(() => ({}));
       if (res.status === 401 || !data.success) {
@@ -281,14 +279,17 @@ const canonical = "https://muntru.me/rewards/";
       state = { ...state, ...data, signedIn: true };
       renderAll();
     } catch {
+      state.signedIn = false;
       renderAll();
     }
   }
 
   async function claimMission(missionId, btn) {
     const tok = getToken();
-    if (!tok) {
-      location.href = "/login/?next=/rewards/";
+    const hasCookieAuth = window.__mmtAuthState === "AUTHENTICATED";
+    if (!tok && !hasCookieAuth) {
+      if (window.__mmtRedirectToLogin) window.__mmtRedirectToLogin("rewards_auth_required", "/rewards/");
+      else location.href = "/login/?next=/rewards/";
       return;
     }
     const proofEl = document.querySelector(`[data-proof-for="${missionId}"]`);
@@ -300,9 +301,12 @@ const canonical = "https://muntru.me/rewards/";
     }
     btn.disabled = true;
     try {
+      const hdrs = { "Content-Type": "application/json" };
+      if (tok && tok !== "guest_token" && tok !== "local_session") hdrs.Authorization = `Bearer ${tok}`;
       const res = await fetch(`${API}/api/rewards/claim`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${tok}` },
+        credentials: "include",
+        headers: hdrs,
         body: JSON.stringify({ mission_id: missionId, proof }),
       });
       const data = await res.json().catch(() => ({}));
@@ -318,15 +322,20 @@ const canonical = "https://muntru.me/rewards/";
 
   async function redeemReward(rewardId, btn) {
     const tok = getToken();
-    if (!tok) {
-      location.href = "/login/?next=/rewards/";
+    const hasCookieAuth = window.__mmtAuthState === "AUTHENTICATED";
+    if (!tok && !hasCookieAuth) {
+      if (window.__mmtRedirectToLogin) window.__mmtRedirectToLogin("rewards_auth_required", "/rewards/");
+      else location.href = "/login/?next=/rewards/";
       return;
     }
     btn.disabled = true;
     try {
+      const hdrs = { "Content-Type": "application/json" };
+      if (tok && tok !== "guest_token" && tok !== "local_session") hdrs.Authorization = `Bearer ${tok}`;
       const res = await fetch(`${API}/api/rewards/redeem`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${tok}` },
+        credentials: "include",
+        headers: hdrs,
         body: JSON.stringify({ reward_id: rewardId }),
       });
       const data = await res.json().catch(() => ({}));

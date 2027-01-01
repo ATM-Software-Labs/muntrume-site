@@ -164,8 +164,8 @@ try {
     show(sala, authed);
     show(panelSala, authed);
     if (authed) {
-      if (sala) sala.setAttribute("href", "/paddock/sala/");
-      if (panelSala) panelSala.setAttribute("href", "/paddock/sala/");
+      if (sala) sala.setAttribute("href", "/paddock/#sala");
+      if (panelSala) panelSala.setAttribute("href", "/paddock/#sala");
     } else {
       if (sala) sala.removeAttribute("href");
       if (panelSala) panelSala.removeAttribute("href");

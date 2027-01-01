@@ -126,6 +126,9 @@ import Layout from '../layouts/Layout.astro';
 
         <!-- FEEDBACK ALERT -->
         <div id="loginStatus" class="ml-alert" hidden role="status" aria-live="polite"></div>
+        <div id="authRetryBox" class="ml-local-fallback" hidden>
+          <button type="button" id="btnAuthRetry" class="ml-btn-subtle" style="width:100%;min-height:44px;">Volver a intentar</button>
+        </div>
         <div id="localFallbackBox" class="ml-local-fallback" hidden>
           <p data-i18n="p.1wy9n1v">El servidor remoto de cuentas está temporalmente saturado. Puedes seguir usando las herramientas locales y estáticas sin consumir D1.</p>
           <button type="button" id="btnLocalModeFallback" class="ml-btn-subtle" style="width:100%;">Continuar en modo local (sin D1) →</button>
@@ -362,6 +365,7 @@ import Layout from '../layouts/Layout.astro';
       });
 
       var statusEl = document.getElementById("loginStatus");
+      var authRetryBox = document.getElementById("authRetryBox");
       var localFallbackBox = document.getElementById("localFallbackBox");
       function trLogin(msg) {
         try {
@@ -375,13 +379,30 @@ import Layout from '../layouts/Layout.astro';
         if (!statusEl) return;
         if (!msg) {
           statusEl.hidden = true;
+          if (authRetryBox) authRetryBox.hidden = true;
           if (localFallbackBox) localFallbackBox.hidden = true;
           return;
         }
         statusEl.textContent = trLogin(msg);
         statusEl.className = "ml-alert ml-alert--" + (type || "info");
         statusEl.hidden = false;
+        if (authRetryBox) authRetryBox.hidden = (type !== "error");
       }
+      document.getElementById("btnAuthRetry")?.addEventListener("click", function () {
+        if (window.__mmtResetAuthError) window.__mmtResetAuthError();
+        discordLoginBusy = false;
+        if (btnDiscord) btnDiscord.disabled = false;
+        setStatus("");
+        try {
+          var cleanSp = new URLSearchParams(location.search);
+          cleanSp.delete("discord_error");
+          cleanSp.delete("auth_state");
+          cleanSp.delete("auth_reason");
+          cleanSp.delete("trace_id");
+          var qs = cleanSp.toString();
+          history.replaceState(null, "", location.pathname + (qs ? "?" + qs : ""));
+        } catch (e) {}
+      });
       try {
         var discordErr = (params.get("discord_error") || "").trim();
         var discordTrace = (params.get("trace_id") || "").trim();
@@ -712,7 +733,15 @@ import Layout from '../layouts/Layout.astro';
           setStatus("Solicitud enviada. Confirma el número " + res.match_code + " en tu App Muntrume.", "info");
 
           var cid = res.challenge_id;
+          var pollStartedAt = Date.now();
           appApproveTimer = setInterval(async function () {
+            if (Date.now() - pollStartedAt > 300000) {
+              clearInterval(appApproveTimer);
+              appApproveTimer = null;
+              if (stateEl) stateEl.textContent = "Tiempo agotado. Pulsa «Volver a intentar» para generar una nueva solicitud.";
+              setStatus("La aprobación móvil caducó por tiempo de espera (5 min).", "error");
+              return;
+            }
             try {
               var pr = await fetch(API + "/api/auth/app-approve/poll?id=" + encodeURIComponent(cid), {
                 credentials: "include",

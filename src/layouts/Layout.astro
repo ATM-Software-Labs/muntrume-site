@@ -496,10 +496,34 @@ const finalSchema = {
         if (initUser) localStorage.setItem('mrt_vault_user', JSON.stringify(initUser));
         window.__mmtAuthState = initUser && (tk || sessionStorage.getItem('mmt_auth_state') === 'AUTHENTICATED') ? 'AUTHENTICATED' : 'ANONYMOUS';
 
-        // Strict return URL sanitizer + redirect loop breaker (max 2 redirects per 15s window)
+        // Centralized redirect policy: strict sanitizer + dead-route map + MAX 1 automatic recovery + transition log
         var TRUSTED_ORIGINS = {
           'https://muntru.me': 1, 'https://skins.muntru.me': 1, 'https://ai.muntru.me': 1,
           'https://support.muntru.me': 1, 'https://eu.muntru.me': 1, 'https://forum.muntru.me': 1, 'https://docs.muntru.me': 1
+        };
+        var makeTrace = function () {
+          try {
+            var b = new Uint8Array(8);
+            crypto.getRandomValues(b);
+            return Array.prototype.map.call(b, function (x) { return x.toString(16).padStart(2, '0'); }).join('');
+          } catch (e) { return Date.now().toString(36); }
+        };
+        var recordTransition = function (entry) {
+          try {
+            var key = 'mmt_auth_transitions';
+            var list = JSON.parse(sessionStorage.getItem(key) || '[]');
+            if (!Array.isArray(list)) list = [];
+            list.push(entry);
+            if (list.length > 20) list = list.slice(list.length - 20);
+            sessionStorage.setItem(key, JSON.stringify(list));
+          } catch (e) {}
+        };
+        window.__mmtAuthTransitions = function () {
+          try { return JSON.parse(sessionStorage.getItem('mmt_auth_transitions') || '[]'); } catch (e) { return []; }
+        };
+        window.__mmtResetAuthError = function () {
+          window.__mmtAuthState = 'ANONYMOUS';
+          try { sessionStorage.removeItem('mmt_auth_redirect_guard'); } catch (e) {}
         };
         window.__mmtSanitizeReturnUrl = function (rawNext, fallback) {
           var fb = fallback || '/garage/';
@@ -510,6 +534,8 @@ const finalSchema = {
             if (u.protocol !== 'https:' && u.origin !== location.origin) return fb;
             if (!TRUSTED_ORIGINS[u.origin.toLowerCase()] && u.origin !== location.origin) return fb;
             if (/^\/(login|auth\/discord|auth\/discord\/callback)(\/|$)/i.test(u.pathname)) return fb;
+            if (/^\/paddock\/sala\/?$/i.test(u.pathname)) return u.origin === location.origin ? '/paddock/#sala' : 'https://muntru.me/paddock/#sala';
+            if (/^\/dashboard\/?$/i.test(u.pathname)) return u.origin === location.origin ? '/garage/' : 'https://muntru.me/garage/';
             u.hash = '';
             u.searchParams.delete('discord_error');
             u.searchParams.delete('auth_state');
@@ -521,24 +547,40 @@ const finalSchema = {
         window.__mmtRedirectToLogin = function (reason, targetPath) {
           var now = Date.now();
           var guardKey = 'mmt_auth_redirect_guard';
-          var rec = { count: 0, firstAt: now, lastReason: '' };
+          var initialState = window.__mmtAuthState || 'ANONYMOUS';
+          var traceId = makeTrace();
+          var rec = { count: 0, firstAt: now, lastReason: '', lastTraceId: traceId };
           try {
             var parsed = JSON.parse(sessionStorage.getItem(guardKey) || 'null');
             if (parsed && typeof parsed.firstAt === 'number' && (now - parsed.firstAt) < 15000) rec = parsed;
           } catch (e) {}
           rec.count = Number(rec.count || 0) + 1;
           rec.lastReason = String(reason || 'auth_required');
+          rec.lastTraceId = traceId;
           try { sessionStorage.setItem(guardKey, JSON.stringify(rec)); } catch (e) {}
-          if (rec.count > 2) {
+          // Strict policy: MAXIMUM ONE (1) automatic recovery redirect per login attempt
+          if (rec.count > 1) {
             window.__mmtAuthState = 'AUTH_ERROR';
-            return { redirected: false, blocked: true, state: 'AUTH_ERROR', reason: 'redirect_loop_blocked:' + rec.lastReason };
+            var blockedReason = 'redirect_loop_blocked:' + rec.lastReason;
+            recordTransition({ initial_state: initialState, reason: blockedReason, destination: 'stay:error_screen', result: 'blocked_loop', trace_id: traceId, ts: now });
+            return { redirected: false, blocked: true, state: 'AUTH_ERROR', reason: blockedReason, trace_id: traceId };
           }
           var safeNext = window.__mmtSanitizeReturnUrl(targetPath || (location.pathname + location.search), '/garage/');
           var dest = '/login/?next=' + encodeURIComponent(safeNext) + '&reason=' + encodeURIComponent(rec.lastReason) +
+            '&trace_id=' + encodeURIComponent(traceId) +
             (rec.lastReason === 'session_expired' ? '&auth_state=SESSION_EXPIRED' : '');
+          recordTransition({ initial_state: initialState, reason: rec.lastReason, destination: dest, result: 'redirected', trace_id: traceId, ts: now });
           location.replace(dest);
-          return { redirected: true, blocked: false, dest: dest };
+          return { redirected: true, blocked: false, dest: dest, trace_id: traceId };
         };
+        // Cross-tab logout/login synchronization without triggering redirect storms
+        window.addEventListener('storage', function (ev) {
+          if (!ev || (ev.key !== 'mmt_auth_state' && ev.key !== 'mrt_vault_user')) return;
+          var hasU = Boolean(localStorage.getItem('mrt_vault_user'));
+          var st = localStorage.getItem('mmt_auth_state');
+          window.__mmtAuthState = (hasU && st === 'AUTHENTICATED') ? 'AUTHENTICATED' : 'ANONYMOUS';
+          window.dispatchEvent(new Event('muntrume-auth-change'));
+        });
 
         var sessionInflight = null;
         window.__mmtCheckSession = function (opts) {

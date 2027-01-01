@@ -3,7 +3,7 @@ import { ROUTES, linkTo } from "../../lib/site-links";
 import DriverHelmet from "../DriverHelmet.astro";
 import { PILOTOS } from "../../lib/pilotos";
 
-const next = encodeURIComponent("/paddock/sala/");
+const next = encodeURIComponent("/paddock/#sala");
 ---
 
 <section class="sala" id="sala" aria-labelledby="salaTitle" data-no-i18n>
@@ -54,7 +54,7 @@ const next = encodeURIComponent("/paddock/sala/");
 
   <div id="paddockGate" class="sala__gate">
     <p data-i18n="p.180k1f2">Esta sala es para pilotos con sesión. Los archivos .sto siguen en el Garage, detrás del inicio de sesión.</p>
-    <a data-i18n="p.ovqznr" class="sala__go focus-ring" href={linkTo.login("/paddock/sala/")}>Inicia sesión</a>
+    <a data-i18n="p.ovqznr" class="sala__go focus-ring" href={linkTo.login("/paddock/#sala")}>Inicia sesión</a>
   </div>
 
   <div id="paddockRoom" class="sala__grid" hidden>
