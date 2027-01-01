@@ -46,7 +46,29 @@ const VECTOR_ASSETS = [
   { slug: "muntrume-visor-strip-dark", src: "muntrume-visor-strip-dark.svg", pngW: 2560, pngH: 400, pdfW: 960, pdfH: 150, desc: "Banda Parabrisas / Aleron Trasero (para cristal tintado y fondos oscuros)" },
   { slug: "muntrume-visor-strip-light", src: "muntrume-visor-strip-light.svg", pngW: 2560, pngH: 400, pdfW: 960, pdfH: 150, desc: "Banda Parabrisas / Aleron Trasero (para carrocerias claras)" },
   { slug: "muntrume-telemetry-badge-dark", src: "muntrume-telemetry-badge.svg", pngW: 2048, pngH: 2048, pdfW: 512, pdfH: 512, desc: "Sello Circular MTM 60Hz Pass Tech (fondo oscuro)" },
-  { slug: "muntrume-telemetry-badge-light", src: "muntrume-telemetry-badge-light.svg", pngW: 2048, pngH: 2048, pdfW: 512, pdfH: 512, desc: "Sello Circular MTM 60Hz Pass Tech (fondo claro)" }
+  { slug: "muntrume-telemetry-badge-light", src: "muntrume-telemetry-badge-light.svg", pngW: 2048, pngH: 2048, pdfW: 512, pdfH: 512, desc: "Sello Circular MTM 60Hz Pass Tech (fondo claro)" },
+
+  // Linea 04: Escudos, Roundels e Isotipos Minimalistas
+  { slug: "muntrume-shield-hex-dark", src: "muntrume-shield-hex-dark.svg", pngW: 2048, pngH: 2048, pdfW: 512, pdfH: 512, desc: "Escudo Hexagonal Motorsport (fondo oscuro, morro GT3 / pecho / perfil)" },
+  { slug: "muntrume-shield-hex-light", src: "muntrume-shield-hex-light.svg", pngW: 2048, pngH: 2048, pdfW: 512, pdfH: 512, desc: "Escudo Hexagonal Motorsport (fondo claro, prensa / carroceria blanca)" },
+  { slug: "muntrume-apex-minimal-dark", src: "muntrume-apex-minimal-dark.svg", pngW: 2048, pngH: 2048, pdfW: 512, pdfH: 512, desc: "Isotipo Minimalista Apex MM sin fondo (blanco + esmeralda, para fondos oscuros)" },
+  { slug: "muntrume-apex-minimal-light", src: "muntrume-apex-minimal-light.svg", pngW: 2048, pngH: 2048, pdfW: 512, pdfH: 512, desc: "Isotipo Minimalista Apex MM sin fondo (carbon + esmeralda, para fondos claros)" },
+  { slug: "muntrume-roundel-endurance-dark", src: "muntrume-roundel-endurance-dark.svg", pngW: 2048, pngH: 2048, pdfW: 512, pdfH: 512, desc: "Sello Circular Roundel Barcelona · SimRacing (fondo oscuro, cascos / parches / merch)" },
+  { slug: "muntrume-roundel-endurance-light", src: "muntrume-roundel-endurance-light.svg", pngW: 2048, pngH: 2048, pdfW: 512, pdfH: 512, desc: "Sello Circular Roundel Barcelona · SimRacing (fondo claro, impresion / stickers)" },
+
+  // Linea 05: Liveries GT3, Dorsales y Piezas de Coche
+  { slug: "muntrume-numberplate-dark", src: "muntrume-numberplate-dark.svg", pngW: 2400, pngH: 1760, pdfW: 600, pdfH: 440, desc: "Placa / Marco Oficial de Dorsal GT3 (version stealth oscura lista para numero)" },
+  { slug: "muntrume-numberplate-light", src: "muntrume-numberplate-light.svg", pngW: 2400, pngH: 1760, pdfW: 600, pdfH: 440, desc: "Placa / Marco Oficial de Dorsal GT3 (version blanca reglamentaria lista para numero)" },
+  { slug: "muntrume-endplate-vertical-dark", src: "muntrume-endplate-vertical-dark.svg", pngW: 880, pngH: 2400, pdfW: 220, pdfH: 600, desc: "Emblema Vertical Endplate / Pilar B (blanco + esmeralda, alerones traseros oscuros)" },
+  { slug: "muntrume-endplate-vertical-light", src: "muntrume-endplate-vertical-light.svg", pngW: 880, pngH: 2400, pdfW: 220, pdfH: 600, desc: "Emblema Vertical Endplate / Pilar B (carbon + esmeralda, alerones traseros claros)" },
+  { slug: "muntrume-origin-strip-dark", src: "muntrume-origin-strip-dark.svg", pngW: 2400, pngH: 379, pdfW: 760, pdfH: 120, desc: "Banda Piloto / Techo BCN · ES (para fondos oscuros, arcos de techo y paragolpes)" },
+  { slug: "muntrume-origin-strip-light", src: "muntrume-origin-strip-light.svg", pngW: 2400, pngH: 379, pdfW: 760, pdfH: 120, desc: "Banda Piloto / Techo BCN · ES (para carrocerias claras y cascos)" },
+
+  // Linea 06: Submarcas del Ecosistema (Engineering & MMT Sync)
+  { slug: "muntrume-engineering-lockup-dark", src: "muntrume-engineering-lockup-dark.svg", pngW: 2400, pngH: 537, pdfW: 760, pdfH: 170, desc: "Lockup Division Muntrume Engineering · Telemetry 60Hz (para fondos oscuros)" },
+  { slug: "muntrume-engineering-lockup-light", src: "muntrume-engineering-lockup-light.svg", pngW: 2400, pngH: 537, pdfW: 760, pdfH: 170, desc: "Lockup Division Muntrume Engineering · Telemetry 60Hz (para fondos claros / dossiers)" },
+  { slug: "muntrume-sync-badge-dark", src: "muntrume-sync-badge-dark.svg", pngW: 2400, pngH: 638, pdfW: 640, pdfH: 170, desc: "Logo Producto MMT Sync 60Hz Telemetry & Overlays (para fondos oscuros)" },
+  { slug: "muntrume-sync-badge-light", src: "muntrume-sync-badge-light.svg", pngW: 2400, pngH: 638, pdfW: 640, pdfH: 170, desc: "Logo Producto MMT Sync 60Hz Telemetry & Overlays (para fondos claros)" }
 ];
 
 function buildSvgHtml(svgMarkup, w, h) {

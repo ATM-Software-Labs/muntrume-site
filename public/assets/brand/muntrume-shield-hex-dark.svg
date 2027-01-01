@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none">
+  <polygon points="128,12 222,48 222,154 128,244 34,154 34,48" fill="#090D12" stroke="#10B981" stroke-width="6" stroke-linejoin="round"/>
+  <polygon points="128,24 210,56 210,149 128,228 46,149 46,56" fill="none" stroke="#1E293B" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- Top Apex Dot -->
+  <circle cx="128" cy="64" r="9.5" fill="#00F2A1"/>
+  <!-- Bold Geometric M -->
+  <path d="M68 158 V84 H90 L128 134 L166 84 H188 V158 H166 V114 L128 162 L90 114 V158 Z" fill="#FFFFFF"/>
+  <!-- Lower Racing Chevron Bars -->
+  <polygon points="84,174 128,202 172,174 172,186 128,214 84,186" fill="#10B981"/>
+  <rect x="116" y="168" width="24" height="5" rx="2.5" fill="#00F2A1"/>
+</svg>

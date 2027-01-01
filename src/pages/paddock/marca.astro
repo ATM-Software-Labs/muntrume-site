@@ -9,11 +9,20 @@ const pageDescription = "Subpágina oficial de identidad visual, logotipos vecto
 const brandPackMeta = {
   href: "/assets/brand/muntrume-logos.zip",
   filename: "muntrume-logos.zip",
-  logosCount: 28,
-  filesCount: 84,
-  sizeLabel: "3.0 MB",
+  logosCount: 44,
+  filesCount: 132,
+  sizeLabel: "4.7 MB",
   formats: "PNG transparente HD · SVG · PDF + README.txt"
 };
+
+const logoSectionLinks = [
+  { href: "#wordmarks-racing", label: "Wordmarks Racing (9)" },
+  { href: "#escudos-y-roundels", label: "Escudos & Roundels (6)" },
+  { href: "#liveries-gt3-piezas", label: "Liveries GT3 & Dorsales (6)" },
+  { href: "#submarcas-ecosistema", label: "Engineering & MMT Sync (4)" },
+  { href: "#lockups-y-variantes", label: "Lockups, Visor & M-Dot (12)" },
+  { href: "#banners", label: "Banners & GIFs" }
+];
 
 const racingWordmarkAssets = [
   {
@@ -257,6 +266,191 @@ const expandedBrandAssets = [
     badge: "Tech Light",
     w: 256,
     h: 256
+  }
+];
+
+const shieldAndRoundelAssets = [
+  {
+    name: "Escudo Hexagonal Motorsport · Oscuro",
+    fmt: "SVG · PNG 2048×2048 · PDF (en ZIP)",
+    desc: "Escudo hexagonal biselado de fábrica con isotipo M-Dot y chevron esmeralda para morro GT3, pecho y avatares.",
+    src: "/assets/brand/muntrume-shield-hex-dark.svg",
+    bg: "bg-[#090d12]",
+    file: "muntrume-shield-hex-dark.svg",
+    badge: "Escudo Dark",
+    w: 256,
+    h: 256
+  },
+  {
+    name: "Escudo Hexagonal Motorsport · Claro",
+    fmt: "SVG · PNG 2048×2048 · PDF (en ZIP)",
+    desc: "Pareja limpia en fondo blanco y contorno carbón para carrocerías claras, dosieres e impresión.",
+    src: "/assets/brand/muntrume-shield-hex-light.svg",
+    bg: "bg-white",
+    file: "muntrume-shield-hex-light.svg",
+    badge: "Escudo Light",
+    w: 256,
+    h: 256
+  },
+  {
+    name: "Isotipo Minimalista Apex MM · Oscuro",
+    fmt: "SVG · PNG 2048×2048 · PDF (en ZIP)",
+    desc: "Monograma minimalista sin caja con geometría de vértice aerodinámico para fibra de carbono, cascos y marca de agua.",
+    src: "/assets/brand/muntrume-apex-minimal-dark.svg",
+    bg: "bg-[#090d12]",
+    file: "muntrume-apex-minimal-dark.svg",
+    badge: "Apex Dark",
+    w: 256,
+    h: 256
+  },
+  {
+    name: "Isotipo Minimalista Apex MM · Claro",
+    fmt: "SVG · PNG 2048×2048 · PDF (en ZIP)",
+    desc: "Monograma minimalista limpio en negro carbón y esmeralda para soportes blancos y merchandising técnico.",
+    src: "/assets/brand/muntrume-apex-minimal-light.svg",
+    bg: "bg-white",
+    file: "muntrume-apex-minimal-light.svg",
+    badge: "Apex Light",
+    w: 256,
+    h: 256
+  },
+  {
+    name: "Sello Roundel Barcelona · Oscuro",
+    fmt: "SVG · PNG 2048×2048 · PDF (en ZIP)",
+    desc: "Emblema circular de resistencia con leyenda MUNTRUME MOTORSPORT · BARCELONA SIMRACING para cascos y parches.",
+    src: "/assets/brand/muntrume-roundel-endurance-dark.svg",
+    bg: "bg-[#090d12]",
+    file: "muntrume-roundel-endurance-dark.svg",
+    badge: "Roundel Dark",
+    w: 320,
+    h: 320
+  },
+  {
+    name: "Sello Roundel Barcelona · Claro",
+    fmt: "SVG · PNG 2048×2048 · PDF (en ZIP)",
+    desc: "Versión clara de alto contraste del roundel oficial para pegatinas, acreditaciones de paddock y prensa.",
+    src: "/assets/brand/muntrume-roundel-endurance-light.svg",
+    bg: "bg-white",
+    file: "muntrume-roundel-endurance-light.svg",
+    badge: "Roundel Light",
+    w: 320,
+    h: 320
+  }
+];
+
+const liveryCarPartsAssets = [
+  {
+    name: "Placa / Marco Dorsal GT3 · Oscuro",
+    fmt: "SVG · PNG 2400×1760 · PDF (en ZIP)",
+    desc: "Marco oficial de dorsal stealth con cabecera MUNTRUME, línea esmeralda y zona limpia para colocar el número en Skins Studio.",
+    src: "/assets/brand/muntrume-numberplate-dark.svg",
+    bg: "bg-[#090d12]",
+    file: "muntrume-numberplate-dark.svg",
+    badge: "Dorsal Dark",
+    w: 600,
+    h: 440
+  },
+  {
+    name: "Placa / Marco Dorsal GT3 · Claro",
+    fmt: "SVG · PNG 2400×1760 · PDF (en ZIP)",
+    desc: "Placa reglamentaria de fondo blanco y cabecera negra MUNTRUME lista para dorsales en puertas y capó de iRacing.",
+    src: "/assets/brand/muntrume-numberplate-light.svg",
+    bg: "bg-white",
+    file: "muntrume-numberplate-light.svg",
+    badge: "Dorsal Light",
+    w: 600,
+    h: 440
+  },
+  {
+    name: "Emblema Vertical Endplate / Pilar B · Oscuro",
+    fmt: "SVG · PNG 880×2400 · PDF (en ZIP)",
+    desc: "Formato vertical dedicado a aletas laterales de alerón trasero (endplates), pilares B y paneles de muro de boxes.",
+    src: "/assets/brand/muntrume-endplate-vertical-dark.svg",
+    bg: "bg-[#090d12]",
+    file: "muntrume-endplate-vertical-dark.svg",
+    badge: "Endplate Dark",
+    w: 220,
+    h: 600
+  },
+  {
+    name: "Emblema Vertical Endplate / Pilar B · Claro",
+    fmt: "SVG · PNG 880×2400 · PDF (en ZIP)",
+    desc: "Versión en tinta carbón y raíles esmeralda para endplates claros, montantes y gráfica vertical impresa.",
+    src: "/assets/brand/muntrume-endplate-vertical-light.svg",
+    bg: "bg-white",
+    file: "muntrume-endplate-vertical-light.svg",
+    badge: "Endplate Light",
+    w: 220,
+    h: 600
+  },
+  {
+    name: "Banda Piloto / Techo BCN · ES · Oscuro",
+    fmt: "SVG · PNG 2400×379 · PDF (en ZIP)",
+    desc: "Tira fina horizontal con franjas inclinadas heráldicas, wordmark y sello BCN · ES para arcos de techo y paragolpes.",
+    src: "/assets/brand/muntrume-origin-strip-dark.svg",
+    bg: "bg-[#090d12]",
+    file: "muntrume-origin-strip-dark.svg",
+    badge: "Techo Dark",
+    w: 760,
+    h: 120
+  },
+  {
+    name: "Banda Piloto / Techo BCN · ES · Claro",
+    fmt: "SVG · PNG 2400×379 · PDF (en ZIP)",
+    desc: "Versión clara de la banda de origen BCN · ES para carrocerías blancas, cascos y faldones laterales.",
+    src: "/assets/brand/muntrume-origin-strip-light.svg",
+    bg: "bg-white",
+    file: "muntrume-origin-strip-light.svg",
+    badge: "Techo Light",
+    w: 760,
+    h: 120
+  }
+];
+
+const subBrandAssets = [
+  {
+    name: "Muntrume Engineering · Lockup Oscuro",
+    fmt: "SVG · PNG 2400×537 · PDF (en ZIP)",
+    desc: "Identidad horizontal de la división de ingeniería, setups .sto y telemetría 60 Hz sobre fondos oscuros y streams.",
+    src: "/assets/brand/muntrume-engineering-lockup-dark.svg",
+    bg: "bg-[#090d12]",
+    file: "muntrume-engineering-lockup-dark.svg",
+    badge: "Engineering Dark",
+    w: 760,
+    h: 170
+  },
+  {
+    name: "Muntrume Engineering · Lockup Claro",
+    fmt: "SVG · PNG 2400×537 · PDF (en ZIP)",
+    desc: "Versión de alta legibilidad para informes técnicos en PDF, hojas de telemetría y presentaciones corporativas.",
+    src: "/assets/brand/muntrume-engineering-lockup-light.svg",
+    bg: "bg-white",
+    file: "muntrume-engineering-lockup-light.svg",
+    badge: "Engineering Light",
+    w: 760,
+    h: 170
+  },
+  {
+    name: "MMT Sync 60Hz · Logo Producto Oscuro",
+    fmt: "SVG · PNG 2400×638 · PDF (en ZIP)",
+    desc: "Logotipo oficial del cliente nativo MMT Sync con pulso telemétrico M-Wave para capturas, GitHub y overlays.",
+    src: "/assets/brand/muntrume-sync-badge-dark.svg",
+    bg: "bg-[#090d12]",
+    file: "muntrume-sync-badge-dark.svg",
+    badge: "MMT Sync Dark",
+    w: 640,
+    h: 170
+  },
+  {
+    name: "MMT Sync 60Hz · Logo Producto Claro",
+    fmt: "SVG · PNG 2400×638 · PDF (en ZIP)",
+    desc: "Versión clara del logotipo oficial de MMT Sync para documentación, notas de versión y prensa especializada.",
+    src: "/assets/brand/muntrume-sync-badge-light.svg",
+    bg: "bg-white",
+    file: "muntrume-sync-badge-light.svg",
+    badge: "MMT Sync Light",
+    w: 640,
+    h: 170
   }
 ];
 
@@ -655,6 +849,18 @@ const applicationSpecs = [
       </div>
     </section>
 
+    <!-- QUICK CATEGORY INDEX -->
+    <nav aria-label="Categorías de logotipos Muntrume Motorsport" class="flex flex-wrap items-center gap-2">
+      {logoSectionLinks.map((lnk) => (
+        <a
+          href={lnk.href}
+          class="marca-box min-h-[44px] px-3.5 rounded-xl bg-[var(--r-surface)] border border-[var(--r-line)] hover:border-[var(--r-accent)] text-xs font-mono font-bold text-[var(--r-muted)] hover:text-[var(--r-accent)] inline-flex items-center transition-colors tabular-nums"
+        >
+          {lnk.label}
+        </a>
+      ))}
+    </nav>
+
     <!-- LINEA 00: RACING WORDMARKS OFICIALES -->
     <section id="wordmarks-racing" class="space-y-6">
       <div class="pb-3 border-b border-[var(--r-line)] flex flex-wrap items-end justify-between gap-4">
@@ -910,6 +1116,189 @@ const applicationSpecs = [
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
         {expandedBrandAssets.map((asset) => (
+          <article class="marca-card rounded-2xl border border-[var(--r-line)] bg-[var(--r-surface)] p-5 flex flex-col justify-between gap-4 hover:border-[var(--r-accent)] transition-colors">
+            <div class="space-y-3">
+              <button
+                type="button"
+                data-preview-src={asset.src}
+                data-preview-title={asset.name}
+                data-preview-sub={asset.fmt}
+                data-preview-id={`brand:${asset.file}`}
+                data-preview-download={asset.file}
+                class={`relative w-full h-36 rounded-xl ${asset.bg} border border-[var(--r-line)] flex items-center justify-center p-4 overflow-hidden cursor-zoom-in group`}
+                title="Ver imagen completa"
+              >
+                <img src={asset.src} alt={asset.name} loading="lazy" decoding="async" class="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105" width={asset.w} height={asset.h} />
+                <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded bg-black/80 border border-white/15 text-[10px] font-mono font-bold text-[var(--r-accent)] uppercase">
+                  {asset.badge}
+                </span>
+              </button>
+              <div>
+                <h3 class="text-sm font-bold text-[var(--r-text)] leading-tight">{asset.name}</h3>
+                <span class="text-[11px] font-mono text-[var(--r-accent)] block mt-0.5 tabular-nums">{asset.fmt}</span>
+                <p class="text-xs text-[var(--r-muted)] mt-1.5 leading-relaxed">{asset.desc}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <a
+                href={asset.src}
+                download={asset.file}
+                class="marca-box flex-1 min-h-[44px] inline-flex items-center justify-center px-3 rounded-xl bg-[var(--r-bg-2)] hover:bg-[var(--r-accent)]/15 border border-[var(--r-line)] hover:border-[var(--r-accent)] text-xs font-mono font-bold text-[var(--r-text)] hover:text-[var(--r-accent)] text-center transition-colors"
+              >
+                Descargar SVG
+              </a>
+              <a
+                href={brandPackMeta.href}
+                download={brandPackMeta.filename}
+                class="marca-box min-h-[44px] inline-flex items-center justify-center px-3 rounded-xl bg-[var(--r-bg-2)] hover:bg-[var(--r-accent)]/15 border border-[var(--r-line)] hover:border-[var(--r-accent)] text-xs font-mono font-bold text-[var(--r-muted)] hover:text-[var(--r-accent)] text-center transition-colors"
+                title="Descargar paquete completo PNG + SVG + PDF"
+              >
+                ZIP
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- LINEA 02C: ESCUDOS, ROUNDELS E ISOTIPOS MINIMALISTAS -->
+    <section id="escudos-y-roundels" class="space-y-6">
+      <div class="pb-3 border-b border-[var(--r-line)] flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span class="r-kicker">Línea 02C · Escudos, Roundels e Isotipos</span>
+          <h2 class="text-2xl font-extrabold text-[var(--r-text)] font-display mt-1 tabular-nums">
+            Escudo Hexagonal, Isotipo Apex MM y Roundel Barcelona ({shieldAndRoundelAssets.length} variantes SVG)
+          </h2>
+          <p class="text-xs text-[var(--r-muted)] mt-1">
+            Nuevas familias de emblemas para morros GT3, cascos, parches de resistencia, ropa de equipo y perfiles oficiales. Incluidos en PNG 2048×2048, SVG y PDF dentro del ZIP.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {shieldAndRoundelAssets.map((asset) => (
+          <article class="marca-card rounded-2xl border border-[var(--r-line)] bg-[var(--r-surface)] p-5 flex flex-col justify-between gap-4 hover:border-[var(--r-accent)] transition-colors">
+            <div class="space-y-3">
+              <button
+                type="button"
+                data-preview-src={asset.src}
+                data-preview-title={asset.name}
+                data-preview-sub={asset.fmt}
+                data-preview-id={`brand:${asset.file}`}
+                data-preview-download={asset.file}
+                class={`relative w-full h-40 rounded-xl ${asset.bg} border border-[var(--r-line)] flex items-center justify-center p-4 overflow-hidden cursor-zoom-in group`}
+                title="Ver imagen completa"
+              >
+                <img src={asset.src} alt={asset.name} loading="lazy" decoding="async" class="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105" width={asset.w} height={asset.h} />
+                <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded bg-black/80 border border-white/15 text-[10px] font-mono font-bold text-[var(--r-accent)] uppercase">
+                  {asset.badge}
+                </span>
+              </button>
+              <div>
+                <h3 class="text-sm font-bold text-[var(--r-text)] leading-tight">{asset.name}</h3>
+                <span class="text-[11px] font-mono text-[var(--r-accent)] block mt-0.5 tabular-nums">{asset.fmt}</span>
+                <p class="text-xs text-[var(--r-muted)] mt-1.5 leading-relaxed">{asset.desc}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <a
+                href={asset.src}
+                download={asset.file}
+                class="marca-box flex-1 min-h-[44px] inline-flex items-center justify-center px-3 rounded-xl bg-[var(--r-bg-2)] hover:bg-[var(--r-accent)]/15 border border-[var(--r-line)] hover:border-[var(--r-accent)] text-xs font-mono font-bold text-[var(--r-text)] hover:text-[var(--r-accent)] text-center transition-colors"
+              >
+                Descargar SVG
+              </a>
+              <a
+                href={brandPackMeta.href}
+                download={brandPackMeta.filename}
+                class="marca-box min-h-[44px] inline-flex items-center justify-center px-3 rounded-xl bg-[var(--r-bg-2)] hover:bg-[var(--r-accent)]/15 border border-[var(--r-line)] hover:border-[var(--r-accent)] text-xs font-mono font-bold text-[var(--r-muted)] hover:text-[var(--r-accent)] text-center transition-colors"
+                title="Descargar paquete completo PNG + SVG + PDF"
+              >
+                ZIP
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- LINEA 02D: LIVERIES GT3, DORSALES Y PIEZAS DE COCHE -->
+    <section id="liveries-gt3-piezas" class="space-y-6">
+      <div class="pb-3 border-b border-[var(--r-line)] flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span class="r-kicker">Línea 02D · Liveries GT3, Dorsales &amp; Piezas de Carrocería</span>
+          <h2 class="text-2xl font-extrabold text-[var(--r-text)] font-display mt-1 tabular-nums">
+            Placas de Dorsal, Endplates Verticales y Banda BCN · ES ({liveryCarPartsAssets.length} variantes SVG)
+          </h2>
+          <p class="text-xs text-[var(--r-muted)] mt-1">
+            Gráficas diseñadas específicamente para zonas de coche en iRacing y Skins Studio: puertas (numberplate), aletas de alerón trasero, pilares B y arcos de techo.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {liveryCarPartsAssets.map((asset) => (
+          <article class="marca-card rounded-2xl border border-[var(--r-line)] bg-[var(--r-surface)] p-5 flex flex-col justify-between gap-4 hover:border-[var(--r-accent)] transition-colors">
+            <div class="space-y-3">
+              <button
+                type="button"
+                data-preview-src={asset.src}
+                data-preview-title={asset.name}
+                data-preview-sub={asset.fmt}
+                data-preview-id={`brand:${asset.file}`}
+                data-preview-download={asset.file}
+                class={`relative w-full h-40 rounded-xl ${asset.bg} border border-[var(--r-line)] flex items-center justify-center p-4 overflow-hidden cursor-zoom-in group`}
+                title="Ver imagen completa"
+              >
+                <img src={asset.src} alt={asset.name} loading="lazy" decoding="async" class="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105" width={asset.w} height={asset.h} />
+                <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded bg-black/80 border border-white/15 text-[10px] font-mono font-bold text-[var(--r-accent)] uppercase">
+                  {asset.badge}
+                </span>
+              </button>
+              <div>
+                <h3 class="text-sm font-bold text-[var(--r-text)] leading-tight">{asset.name}</h3>
+                <span class="text-[11px] font-mono text-[var(--r-accent)] block mt-0.5 tabular-nums">{asset.fmt}</span>
+                <p class="text-xs text-[var(--r-muted)] mt-1.5 leading-relaxed">{asset.desc}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <a
+                href={asset.src}
+                download={asset.file}
+                class="marca-box flex-1 min-h-[44px] inline-flex items-center justify-center px-3 rounded-xl bg-[var(--r-bg-2)] hover:bg-[var(--r-accent)]/15 border border-[var(--r-line)] hover:border-[var(--r-accent)] text-xs font-mono font-bold text-[var(--r-text)] hover:text-[var(--r-accent)] text-center transition-colors"
+              >
+                Descargar SVG
+              </a>
+              <a
+                href={brandPackMeta.href}
+                download={brandPackMeta.filename}
+                class="marca-box min-h-[44px] inline-flex items-center justify-center px-3 rounded-xl bg-[var(--r-bg-2)] hover:bg-[var(--r-accent)]/15 border border-[var(--r-line)] hover:border-[var(--r-accent)] text-xs font-mono font-bold text-[var(--r-muted)] hover:text-[var(--r-accent)] text-center transition-colors"
+                title="Descargar paquete completo PNG + SVG + PDF"
+              >
+                ZIP
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- LINEA 02E: SUBMARCAS DEL ECOSISTEMA (ENGINEERING & MMT SYNC) -->
+    <section id="submarcas-ecosistema" class="space-y-6">
+      <div class="pb-3 border-b border-[var(--r-line)] flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span class="r-kicker">Línea 02E · Submarcas &amp; Software del Ecosistema</span>
+          <h2 class="text-2xl font-extrabold text-[var(--r-text)] font-display mt-1 tabular-nums">
+            Muntrume Engineering y MMT Sync 60Hz ({subBrandAssets.length} variantes SVG)
+          </h2>
+          <p class="text-xs text-[var(--r-muted)] mt-1">
+            Identidades propias para la división de ingeniería de setups y el software de telemetría y overlays MMT Sync, listas en claro y oscuro.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        {subBrandAssets.map((asset) => (
           <article class="marca-card rounded-2xl border border-[var(--r-line)] bg-[var(--r-surface)] p-5 flex flex-col justify-between gap-4 hover:border-[var(--r-accent)] transition-colors">
             <div class="space-y-3">
               <button
