@@ -90,7 +90,7 @@ export function layoutZoneMap(def: AiZoneDefinition, size?: number): {
   size: number;
   zones: Array<{ id: string; x: number; y: number; w: number; h: number }>;
   markers: Array<{ id: string; n: number; text: string; fontSize: number; x: number; y: number; w: number; h: number; zone: { x: number; y: number; w: number; h: number } }>;
-  legend: { x: number; y: number; w: number; h: number; fontSize: number; lines: string[] } | null;
+  legend: { x: number; y: number; w: number; h: number; fontSize: number; cols?: number; lines: string[] } | null;
   orientation: Array<{ id: string; text: string; fontSize: number; x: number; y: number; w: number; h: number }>;
 };
 export function zoneMapLabelIssues(layout: ReturnType<typeof layoutZoneMap>): string[];

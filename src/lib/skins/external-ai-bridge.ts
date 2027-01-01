@@ -230,10 +230,14 @@ function drawLabeledZoneMap(def: ZoneDef, size: number, template?: HTMLCanvasEle
     ctx.fillStyle = "#f2f5f4";
     const font = Math.max(9, Math.round(layout.legend.fontSize || 12));
     ctx.font = `${font}px sans-serif`;
-    const lineH = font + 6;
-    const maxLines = Math.max(1, Math.floor((layout.legend.h - 12) / lineH));
-    layout.legend.lines.slice(0, maxLines).forEach((line, i) => {
-      ctx.fillText(line, layout.legend!.x + 8, layout.legend!.y + 10 + i * lineH + font / 2, layout.legend!.w - 16);
+    const lineH = font + 5;
+    const cols = Math.max(1, layout.legend.cols || 1);
+    const rows = Math.ceil(layout.legend.lines.length / cols);
+    const colW = (layout.legend.w - 16) / cols;
+    layout.legend.lines.forEach((line, i) => {
+      const col = Math.floor(i / rows);
+      const row = i % rows;
+      ctx.fillText(line, layout.legend!.x + 8 + col * colW, layout.legend!.y + 10 + row * lineH + font / 2, colW - 6);
     });
   }
   ctx.textAlign = "center";

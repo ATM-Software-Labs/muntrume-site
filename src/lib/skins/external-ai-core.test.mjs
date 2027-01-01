@@ -161,6 +161,8 @@ describe("zone map labels", () => {
       assert.ok(layout.orientation.some((o) => o.text === "THIS SIDE UP"));
       assert.ok(layout.orientation.some((o) => o.text === "FRONT"));
       assert.ok(layout.orientation.some((o) => o.text === "REAR"));
+      assert.equal(layout.legend?.lines.length, def.zones.length + 1);
+      assert.ok((layout.legend?.h || 0) >= Math.ceil((def.zones.length + 1) / (layout.legend?.cols || 1)) * 12);
       const issues = zoneMapLabelIssues(layout);
       assert.deepEqual(issues, [], slug + " label issues:\n" + issues.join("\n"));
     }

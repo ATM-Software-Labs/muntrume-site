@@ -924,29 +924,31 @@ export function layoutZoneMap(def, size = 2048) {
   const empty = emptyRects(occ, canvasSize);
   const legendLines = markers.map((m) => `${m.n}  ${m.label}`);
   legendLines.push("X  excluded number plate");
-  const legendFont = Math.max(11, Math.round(canvasSize / 110));
-  const legendW = Math.min(
-    canvasSize - 16,
-    Math.max(...legendLines.map((line) => estimateLabelWidth(line, legendFont))) + 20,
-  );
-  const legendH = legendLines.length * (legendFont + 6) + 16;
+  const legendCols = legendLines.length > 12 ? 2 : 1;
+  const legendRows = Math.ceil(legendLines.length / legendCols);
   let legend = null;
   for (const r of empty) {
-    if (r.w >= legendW + 8 && r.h >= Math.min(legendH, r.h) && r.h >= legendFont * 4) {
-      const h = Math.min(legendH, r.h - 8);
-      legend = { x: r.x + 4, y: r.y + 4, w: Math.min(legendW, r.w - 8), h, fontSize: legendFont, lines: legendLines };
-      if (!overlapsAny(legend, placed, 4) && !zoneBoxes.some((z) => rectsOverlap(legend, z, 2))) break;
-      legend = null;
+    const fontSize = Math.max(10, Math.min(Math.round(canvasSize / 110), Math.floor((r.h - 16) / legendRows) - 4));
+    const colW = Math.max(...legendLines.map((line) => estimateLabelWidth(line, fontSize))) + 16;
+    const legendW = colW * legendCols + 12;
+    const legendH = legendRows * (fontSize + 5) + 14;
+    if (r.w < legendW + 8 || r.h < legendH + 8) continue;
+    const candidate = { x: r.x + 4, y: r.y + 4, w: legendW, h: legendH, fontSize, cols: legendCols, lines: legendLines };
+    if (!overlapsAny(candidate, placed, 4) && !zoneBoxes.some((z) => rectsOverlap(candidate, z, 2))) {
+      legend = candidate;
+      break;
     }
   }
   if (!legend && empty[0]) {
     const r = empty[0];
+    const fontSize = Math.max(9, Math.min(14, Math.floor((r.h - 16) / legendRows) - 3));
     legend = {
       x: r.x + 4,
       y: r.y + 4,
       w: Math.max(40, r.w - 8),
-      h: Math.max(40, r.h - 8),
-      fontSize: Math.max(9, Math.min(legendFont, Math.floor((r.h - 16) / Math.max(4, legendLines.length)) - 2)),
+      h: Math.max(40, Math.min(r.h - 8, legendRows * (fontSize + 5) + 14)),
+      fontSize,
+      cols: legendCols,
       lines: legendLines,
     };
   }
