@@ -746,6 +746,263 @@ export function generateSampleAiPaint(def, size, { skip = [] } = {}) {
   return buf;
 }
 
+export function estimateLabelWidth(text, fontSize) {
+  return String(text || "").length * Number(fontSize || 12) * 0.62;
+}
+
+function rectsOverlap(a, b, pad = 2) {
+  return a.x < b.x + b.w + pad && a.x + a.w + pad > b.x && a.y < b.y + b.h + pad && a.y + a.h + pad > b.y;
+}
+
+function rectInside(inner, outer, pad = 0) {
+  return (
+    inner.x >= outer.x + pad &&
+    inner.y >= outer.y + pad &&
+    inner.x + inner.w <= outer.x + outer.w - pad &&
+    inner.y + inner.h <= outer.y + outer.h - pad
+  );
+}
+
+function clampBox(box, size) {
+  const w = Math.max(1, Math.min(box.w, size));
+  const h = Math.max(1, Math.min(box.h, size));
+  return {
+    ...box,
+    w,
+    h,
+    x: Math.max(0, Math.min(size - w, box.x)),
+    y: Math.max(0, Math.min(size - h, box.y)),
+  };
+}
+
+function zonePixelBox(zone, size) {
+  return {
+    id: zone.id,
+    x: zone.x * size,
+    y: zone.y * size,
+    w: zone.w * size,
+    h: zone.h * size,
+  };
+}
+
+function overlapsAny(box, list, pad = 2) {
+  return list.some((other) => rectsOverlap(box, other, pad));
+}
+
+function placeMarker(zoneBox, text, placed, size) {
+  const maxSide = Math.max(8, Math.min(zoneBox.w, zoneBox.h) - 4);
+  let fontSize = Math.max(9, Math.min(26, Math.floor(maxSide * 0.34)));
+  let side = Math.min(maxSide, Math.max(fontSize + 8, estimateLabelWidth(text, fontSize) + 10));
+  const inset = 3;
+  const candidates = [];
+  const cx = zoneBox.x + (zoneBox.w - side) / 2;
+  const cy = zoneBox.y + (zoneBox.h - side) / 2;
+  candidates.push({ x: cx, y: cy });
+  candidates.push({ x: zoneBox.x + inset, y: zoneBox.y + inset });
+  candidates.push({ x: zoneBox.x + zoneBox.w - side - inset, y: zoneBox.y + inset });
+  candidates.push({ x: zoneBox.x + inset, y: zoneBox.y + zoneBox.h - side - inset });
+  candidates.push({ x: zoneBox.x + zoneBox.w - side - inset, y: zoneBox.y + zoneBox.h - side - inset });
+  for (let shrink = 0; shrink < 4; shrink++) {
+    for (const c of candidates) {
+      const box = clampBox({ x: c.x, y: c.y, w: side, h: side }, size);
+      if (rectInside(box, zoneBox, 1) && !overlapsAny(box, placed, 3)) {
+        return { box, fontSize: Math.min(fontSize, side - 4) };
+      }
+    }
+    side = Math.max(8, side * 0.82);
+    fontSize = Math.max(8, fontSize - 2);
+  }
+  const fallback = clampBox({ x: cx, y: cy, w: Math.min(side, zoneBox.w - 2), h: Math.min(side, zoneBox.h - 2) }, size);
+  return { box: fallback, fontSize: Math.max(8, Math.min(fontSize, fallback.h - 2)) };
+}
+
+function occupancyGrid(zoneBoxes, size, cell) {
+  const cols = Math.ceil(size / cell);
+  const rows = Math.ceil(size / cell);
+  const grid = new Uint8Array(cols * rows);
+  for (const z of zoneBoxes) {
+    const x0 = Math.max(0, Math.floor(z.x / cell));
+    const y0 = Math.max(0, Math.floor(z.y / cell));
+    const x1 = Math.min(cols - 1, Math.floor((z.x + z.w) / cell));
+    const y1 = Math.min(rows - 1, Math.floor((z.y + z.h) / cell));
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) grid[y * cols + x] = 1;
+    }
+  }
+  return { grid, cols, rows, cell };
+}
+
+function emptyRects(occ, size) {
+  const { grid, cols, rows, cell } = occ;
+  const seen = new Uint8Array(grid.length);
+  const rects = [];
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      const i = y * cols + x;
+      if (grid[i] || seen[i]) continue;
+      let x1 = x;
+      while (x1 + 1 < cols && !grid[y * cols + x1 + 1] && !seen[y * cols + x1 + 1]) x1++;
+      let y1 = y;
+      let grow = true;
+      while (grow && y1 + 1 < rows) {
+        for (let xx = x; xx <= x1; xx++) {
+          if (grid[(y1 + 1) * cols + xx] || seen[(y1 + 1) * cols + xx]) {
+            grow = false;
+            break;
+          }
+        }
+        if (grow) y1++;
+      }
+      for (let yy = y; yy <= y1; yy++) {
+        for (let xx = x; xx <= x1; xx++) seen[yy * cols + xx] = 1;
+      }
+      rects.push({
+        x: x * cell,
+        y: y * cell,
+        w: Math.min(size, (x1 + 1) * cell) - x * cell,
+        h: Math.min(size, (y1 + 1) * cell) - y * cell,
+      });
+    }
+  }
+  return rects.sort((a, b) => b.w * b.h - a.w * a.h);
+}
+
+function placeInEmpty(text, fontSize, empty, placed, prefer) {
+  const w = Math.ceil(estimateLabelWidth(text, fontSize) + 12);
+  const h = Math.ceil(fontSize + 10);
+  const spots = [];
+  for (const r of empty) {
+    if (r.w < w + 4 || r.h < h + 4) continue;
+    spots.push({ x: r.x + (r.w - w) / 2, y: r.y + (r.h - h) / 2, w, h, r });
+    spots.push({ x: r.x + 4, y: r.y + 4, w, h, r });
+    spots.push({ x: r.x + r.w - w - 4, y: r.y + 4, w, h, r });
+    spots.push({ x: r.x + 4, y: r.y + r.h - h - 4, w, h, r });
+    spots.push({ x: r.x + r.w - w - 4, y: r.y + r.h - h - 4, w, h, r });
+  }
+  spots.sort((a, b) => prefer(a) - prefer(b));
+  for (const s of spots) {
+    const box = { x: s.x, y: s.y, w: s.w, h: s.h };
+    if (!overlapsAny(box, placed, 4)) return box;
+  }
+  return null;
+}
+
+/**
+ * Layout for the external-AI zone map. Numbered markers stay inside their zone.
+ * Orientation hints and the legend sit only in empty margins.
+ */
+export function layoutZoneMap(def, size = 2048) {
+  const canvasSize = Math.max(64, Math.round(Number(size) || 2048));
+  const zones = Array.isArray(def?.zones) ? def.zones : [];
+  const zoneBoxes = zones.map((z) => zonePixelBox(z, canvasSize));
+  const markers = [];
+  const placed = [];
+  const order = zones
+    .map((z, i) => ({ z, i }))
+    .sort((a, b) => Number(Boolean(b.z.excluded)) - Number(Boolean(a.z.excluded)));
+
+  for (const { z, i } of order) {
+    const text = z.excluded ? "X" : String(i + 1);
+    const zoneBox = zoneBoxes[i];
+    const fit = placeMarker(zoneBox, text, placed, canvasSize);
+    const marker = {
+      kind: z.excluded ? "excluded" : "zone",
+      n: i + 1,
+      id: z.id,
+      text,
+      label: z.excluded ? `${z.id} · excluded` : z.id,
+      fontSize: fit.fontSize,
+      zone: zoneBox,
+      ...fit.box,
+    };
+    markers.push(marker);
+    placed.push(fit.box);
+  }
+  markers.sort((a, b) => a.n - b.n);
+
+  const occ = occupancyGrid(zoneBoxes, canvasSize, Math.max(8, Math.round(canvasSize / 64)));
+  const empty = emptyRects(occ, canvasSize);
+  const legendLines = markers.map((m) => `${m.n}  ${m.label}`);
+  legendLines.push("X  excluded number plate");
+  const legendFont = Math.max(11, Math.round(canvasSize / 110));
+  const legendW = Math.min(
+    canvasSize - 16,
+    Math.max(...legendLines.map((line) => estimateLabelWidth(line, legendFont))) + 20,
+  );
+  const legendH = legendLines.length * (legendFont + 6) + 16;
+  let legend = null;
+  for (const r of empty) {
+    if (r.w >= legendW + 8 && r.h >= Math.min(legendH, r.h) && r.h >= legendFont * 4) {
+      const h = Math.min(legendH, r.h - 8);
+      legend = { x: r.x + 4, y: r.y + 4, w: Math.min(legendW, r.w - 8), h, fontSize: legendFont, lines: legendLines };
+      if (!overlapsAny(legend, placed, 4) && !zoneBoxes.some((z) => rectsOverlap(legend, z, 2))) break;
+      legend = null;
+    }
+  }
+  if (!legend && empty[0]) {
+    const r = empty[0];
+    legend = {
+      x: r.x + 4,
+      y: r.y + 4,
+      w: Math.max(40, r.w - 8),
+      h: Math.max(40, r.h - 8),
+      fontSize: Math.max(9, Math.min(legendFont, Math.floor((r.h - 16) / Math.max(4, legendLines.length)) - 2)),
+      lines: legendLines,
+    };
+  }
+  if (legend) placed.push(legend);
+
+  const orientFont = Math.max(12, Math.round(canvasSize / 90));
+  const hints = [
+    { id: "thisSideUp", text: "THIS SIDE UP", prefer: (s) => s.y * 4 + Math.abs(s.x + s.w / 2 - canvasSize / 2) },
+    { id: "front", text: "FRONT", prefer: (s) => s.x * 4 + Math.abs(s.y + s.h / 2 - canvasSize / 2) },
+    { id: "rear", text: "REAR", prefer: (s) => (canvasSize - (s.x + s.w)) * 4 + Math.abs(s.y + s.h / 2 - canvasSize / 2) },
+    { id: "left", text: "LEFT", prefer: (s) => (canvasSize - (s.y + s.h)) * 4 + Math.abs(s.x + s.w / 2 - canvasSize / 2) },
+    { id: "right", text: "RIGHT", prefer: (s) => s.y * 4 + Math.abs(s.x + s.w / 2 - canvasSize / 2) },
+  ];
+  const orientation = [];
+  for (const hint of hints) {
+    const box = placeInEmpty(hint.text, orientFont, empty, placed, hint.prefer);
+    if (!box) continue;
+    const item = { ...hint, ...box, fontSize: orientFont };
+    orientation.push(item);
+    placed.push(box);
+  }
+
+  return { size: canvasSize, zones: zoneBoxes, markers, legend, orientation };
+}
+
+export function zoneMapLabelIssues(layout) {
+  const issues = [];
+  const size = layout?.size || 0;
+  const labels = [
+    ...(layout?.markers || []).map((m) => ({ ...m, role: "marker" })),
+    ...(layout?.orientation || []).map((m) => ({ ...m, role: "orientation" })),
+  ];
+  if (layout?.legend) labels.push({ ...layout.legend, role: "legend", id: "legend" });
+  for (const label of labels) {
+    if (label.x < 0 || label.y < 0 || label.x + label.w > size + 0.01 || label.y + label.h > size + 0.01) {
+      issues.push(`${label.id || label.role} exceeds canvas`);
+    }
+    if (label.role === "marker" && label.zone && !rectInside(label, label.zone, 0)) {
+      issues.push(`${label.id} exceeds zone`);
+    }
+    if (label.role === "orientation") {
+      for (const z of layout.zones || []) {
+        if (rectsOverlap(label, z, 0)) issues.push(`${label.id} overlaps zone ${z.id}`);
+      }
+    }
+  }
+  for (let i = 0; i < labels.length; i++) {
+    for (let j = i + 1; j < labels.length; j++) {
+      if (rectsOverlap(labels[i], labels[j], 0)) {
+        issues.push(`${labels[i].id || labels[i].role} overlaps ${labels[j].id || labels[j].role}`);
+      }
+    }
+  }
+  return issues;
+}
+
 export function compositeOrientedDecals(base, orientedDecals) {
   const out = clonePixelBuffer(base);
   for (const d of orientedDecals || []) {

@@ -20,6 +20,7 @@ import {
   planSizeNormalization,
   reapplyDecalOrientation,
   resizePixelBuffer,
+  layoutZoneMap,
   zoneRectsFromDefinition,
 } from "./external-ai-core.mjs";
 
@@ -69,14 +70,31 @@ function currentSize(): number {
   return n === 4096 ? 4096 : 2048;
 }
 
+function applyStudioOverlayZones(def: ZoneDef): ZoneDef {
+  try {
+    const raw = localStorage.getItem(STATE_KEY);
+    if (!raw) return def;
+    const parsed = JSON.parse(raw) as { carId?: string; zones?: Record<string, { x?: number; y?: number; w?: number; h?: number }> };
+    if (!parsed?.zones || (parsed.carId && parsed.carId !== def.carSlug)) return def;
+    const zones = def.zones.map((z) => {
+      const live = parsed.zones?.[z.id];
+      if (!live || ![live.x, live.y, live.w, live.h].every((n) => Number.isFinite(Number(n)))) return z;
+      return { ...z, x: Number(live.x), y: Number(live.y), w: Number(live.w), h: Number(live.h) };
+    });
+    return { ...def, zones, source: `${def.source}+studio-overlay` };
+  } catch {
+    return def;
+  }
+}
+
 function resolveZoneDef(carId: string, carName: string, size: number): ZoneDef {
   const uv = getLocalUvMap(carId);
   if (uv) {
     const def = buildZoneDefinitionFromUvMap(uv, { size, carSlug: carId, carName }) as ZoneDef;
-    return { ...def, width: size, height: size, nativeResolution: `${size}x${size}` };
+    return applyStudioOverlayZones({ ...def, width: size, height: size, nativeResolution: `${size}x${size}` });
   }
   const rects = getArchetypeZones("", carId);
-  return buildZoneDefinitionFromRects(carId, carName, rects, size) as ZoneDef;
+  return applyStudioOverlayZones(buildZoneDefinitionFromRects(carId, carName, rects, size) as ZoneDef);
 }
 
 function canvasToBuffer(canvas: HTMLCanvasElement): PixelBuf {
@@ -95,53 +113,137 @@ function bufferToCanvas(buf: PixelBuf): HTMLCanvasElement {
   return canvas;
 }
 
-function drawLabeledZoneMap(def: ZoneDef, size: number): HTMLCanvasElement {
+function templatePanelMask(template: HTMLCanvasElement, size: number): Uint8Array | null {
+  const src = document.createElement("canvas");
+  src.width = size;
+  src.height = size;
+  const sctx = src.getContext("2d", { willReadFrequently: true });
+  if (!sctx) return null;
+  sctx.drawImage(template, 0, 0, size, size);
+  const img = sctx.getImageData(0, 0, size, size).data;
+  const bg = [img[0], img[1], img[2]];
+  const mask = new Uint8Array(size * size);
+  let hits = 0;
+  for (let i = 0, p = 0; i < img.length; i += 4, p++) {
+    const dist = Math.abs(img[i] - bg[0]) + Math.abs(img[i + 1] - bg[1]) + Math.abs(img[i + 2] - bg[2]);
+    if (img[i + 3] > 24 && dist > 28) {
+      mask[p] = 1;
+      hits++;
+    }
+  }
+  return hits > size * size * 0.02 ? mask : null;
+}
+
+function fillZoneShape(
+  ctx: CanvasRenderingContext2D,
+  zone: ZoneDef["zones"][number],
+  size: number,
+  mask: Uint8Array | null,
+): void {
+  const x0 = Math.max(0, Math.floor(zone.x * size));
+  const y0 = Math.max(0, Math.floor(zone.y * size));
+  const x1 = Math.min(size, Math.ceil((zone.x + zone.w) * size));
+  const y1 = Math.min(size, Math.ceil((zone.y + zone.h) * size));
+  if (!mask) {
+    ctx.fillStyle = zone.color;
+    ctx.globalAlpha = zone.excluded ? 0.55 : 0.92;
+    ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+    ctx.globalAlpha = 1;
+  } else {
+    const img = ctx.getImageData(0, 0, size, size);
+    const rgb = zone.color.replace("#", "");
+    const r = parseInt(rgb.slice(0, 2), 16) || 0;
+    const g = parseInt(rgb.slice(2, 4), 16) || 0;
+    const b = parseInt(rgb.slice(4, 6), 16) || 0;
+    let painted = 0;
+    for (let y = y0; y < y1; y++) {
+      for (let x = x0; x < x1; x++) {
+        if (!mask[y * size + x]) continue;
+        const i = (y * size + x) * 4;
+        img.data[i] = r;
+        img.data[i + 1] = g;
+        img.data[i + 2] = b;
+        img.data[i + 3] = 255;
+        painted++;
+      }
+    }
+    if (painted < (x1 - x0) * (y1 - y0) * 0.12) {
+      ctx.fillStyle = zone.color;
+      ctx.globalAlpha = zone.excluded ? 0.55 : 0.92;
+      ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+      ctx.globalAlpha = 1;
+    } else {
+      ctx.putImageData(img, 0, 0);
+    }
+  }
+  ctx.strokeStyle = "#0a0d0c";
+  ctx.lineWidth = Math.max(2, size / 700);
+  ctx.strokeRect(x0 + 0.5, y0 + 0.5, x1 - x0 - 1, y1 - y0 - 1);
+  if (zone.excluded) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x0, y0, x1 - x0, y1 - y0);
+    ctx.clip();
+    ctx.strokeStyle = "rgba(10,13,12,0.85)";
+    ctx.lineWidth = Math.max(1.5, size / 900);
+    const step = Math.max(8, Math.round(size / 90));
+    for (let t = -size; t < size * 2; t += step) {
+      ctx.beginPath();
+      ctx.moveTo(x0 + t, y0);
+      ctx.lineTo(x0 + t + (y1 - y0), y1);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
+function drawLabeledZoneMap(def: ZoneDef, size: number, template?: HTMLCanvasElement | null): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = size;
-  const ctx = canvas.getContext("2d");
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
   if (!ctx) return canvas;
   ctx.fillStyle = "#111413";
   ctx.fillRect(0, 0, size, size);
-  ctx.font = `${Math.max(14, Math.round(size / 64))}px sans-serif`;
+  const mask = template && template.width > 8 ? templatePanelMask(template, size) : null;
+  const paintFirst = [...def.zones].sort((a, b) => Number(Boolean(a.excluded)) - Number(Boolean(b.excluded)));
+  for (const z of paintFirst) fillZoneShape(ctx, z, size, mask);
+
+  const layout = layoutZoneMap(def, size);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  for (const z of def.zones) {
-    const x = z.x * size;
-    const y = z.y * size;
-    const w = z.w * size;
-    const h = z.h * size;
-    ctx.fillStyle = z.color;
-    ctx.globalAlpha = z.excluded ? 0.85 : 0.92;
-    ctx.fillRect(x, y, w, h);
-    ctx.globalAlpha = 1;
-    ctx.strokeStyle = "#0a0d0c";
-    ctx.lineWidth = Math.max(2, size / 512);
-    ctx.strokeRect(x, y, w, h);
-    ctx.fillStyle = "#0a0d0c";
-    const label = z.excluded ? `${z.id} · EXCL` : z.id;
-    ctx.fillText(label, x + w / 2, y + h / 2, Math.max(24, w - 8));
+  for (const m of layout.markers) {
+    ctx.beginPath();
+    ctx.fillStyle = m.text === "X" ? "#f8fafc" : "#0a0d0c";
+    ctx.arc(m.x + m.w / 2, m.y + m.h / 2, m.w / 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = m.text === "X" ? "#0a0d0c" : "#f8fafc";
+    ctx.font = `700 ${Math.max(8, Math.round(m.fontSize || m.h * 0.55))}px sans-serif`;
+    ctx.fillText(m.text, m.x + m.w / 2, m.y + m.h / 2 + 0.5);
   }
-  ctx.fillStyle = "rgba(10,13,12,0.82)";
-  ctx.fillRect(0, 0, size, Math.round(size * 0.045));
-  ctx.fillRect(0, size - Math.round(size * 0.055), size, Math.round(size * 0.055));
-  ctx.fillStyle = "#f2f5f4";
-  ctx.font = `bold ${Math.max(16, Math.round(size / 48))}px sans-serif`;
-  ctx.fillText("THIS SIDE UP  ·  RIGHT", size * 0.5, size * 0.024);
-  ctx.fillText("LEFT", size * 0.5, size * 0.972);
-  ctx.save();
-  ctx.translate(size * 0.03, size * 0.5);
-  ctx.rotate(-Math.PI / 2);
-  ctx.fillText("FRONT", 0, 0);
-  ctx.restore();
-  ctx.save();
-  ctx.translate(size * 0.97, size * 0.5);
-  ctx.rotate(Math.PI / 2);
-  ctx.fillText("REAR", 0, 0);
-  ctx.restore();
-  ctx.font = `${Math.max(11, Math.round(size / 90))}px sans-serif`;
-  ctx.fillStyle = "#a3b0ac";
-  ctx.fillText("Left-side text/logos are mirrored in UV · do not paint them", size * 0.5, size * 0.992);
+  if (layout.legend) {
+    ctx.fillStyle = "rgba(10,13,12,0.88)";
+    ctx.fillRect(layout.legend.x, layout.legend.y, layout.legend.w, layout.legend.h);
+    ctx.strokeStyle = "#2a3633";
+    ctx.strokeRect(layout.legend.x, layout.legend.y, layout.legend.w, layout.legend.h);
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#f2f5f4";
+    const font = Math.max(9, Math.round(layout.legend.fontSize || 12));
+    ctx.font = `${font}px sans-serif`;
+    const lineH = font + 6;
+    const maxLines = Math.max(1, Math.floor((layout.legend.h - 12) / lineH));
+    layout.legend.lines.slice(0, maxLines).forEach((line, i) => {
+      ctx.fillText(line, layout.legend!.x + 8, layout.legend!.y + 10 + i * lineH + font / 2, layout.legend!.w - 16);
+    });
+  }
+  ctx.textAlign = "center";
+  for (const hint of layout.orientation) {
+    ctx.fillStyle = "rgba(10,13,12,0.82)";
+    ctx.fillRect(hint.x, hint.y, hint.w, hint.h);
+    ctx.fillStyle = "#f2f5f4";
+    ctx.font = `700 ${Math.round(hint.fontSize || 14)}px sans-serif`;
+    ctx.fillText(hint.text, hint.x + hint.w / 2, hint.y + hint.h / 2);
+  }
   return canvas;
 }
 
@@ -284,7 +386,7 @@ export function initExternalAiBridge(): void {
       zones: def.zones,
     });
     if (promptOut) promptOut.value = prompt;
-    const zoneCanvas = drawLabeledZoneMap(def, Math.min(size, 1024));
+    const zoneCanvas = drawLabeledZoneMap(def, size, cachedTemplate);
     paintPreview("skAiZonePreview", zoneCanvas);
     return { car, size, def, prompt, zoneCanvas };
   };
@@ -328,7 +430,7 @@ export function initExternalAiBridge(): void {
     const template = drawPaintTemplate(def, size, cachedTemplate);
     const zip = new JSZip();
     zip.file(`${car.id}-template-${size}.png`, await canvasToPngBlob(template));
-    zip.file(`${car.id}-zone-map-${size}.png`, await canvasToPngBlob(drawLabeledZoneMap(def, size)));
+    zip.file(`${car.id}-zone-map-${size}.png`, await canvasToPngBlob(drawLabeledZoneMap(def, size, cachedTemplate)));
     zip.file(`${car.id}-prompt.txt`, prompt);
     zip.file(
       `${car.id}-zones.json`,

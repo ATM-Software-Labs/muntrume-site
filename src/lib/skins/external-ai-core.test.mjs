@@ -13,8 +13,10 @@ import {
   generateSampleAiPaint,
   maskExcludedZones,
   planSizeNormalization,
+  layoutZoneMap,
   rasterizePaintTemplate,
   reapplyDecalOrientation,
+  zoneMapLabelIssues,
   resizePixelBuffer,
   zoneRectsFromDefinition,
 } from "./external-ai-core.mjs";
@@ -144,6 +146,24 @@ describe("outline alignment", () => {
     const same = alignToTemplateOutline(template, template, { maxShift: 0.2 });
     assert.equal(same.aligned, false);
     assert.equal(same.reason, "already-aligned");
+  });
+});
+
+describe("zone map labels", () => {
+  it("keeps numbered markers inside zones and orientation hints in empty margins at 2048", () => {
+    for (const slug of ["bmwm4gt3", "porsche992rgt3"]) {
+      const uv = JSON.parse(readFileSync(path.join(root, `src/data/uv-maps/${slug}.json`), "utf8"));
+      const def = buildZoneDefinitionFromUvMap(uv);
+      const layout = layoutZoneMap(def, 2048);
+      assert.equal(layout.size, 2048);
+      assert.equal(layout.markers.length, def.zones.length);
+      assert.ok(layout.markers.some((m) => m.text === "X"), slug + " should mark excluded plates with X");
+      assert.ok(layout.orientation.some((o) => o.text === "THIS SIDE UP"));
+      assert.ok(layout.orientation.some((o) => o.text === "FRONT"));
+      assert.ok(layout.orientation.some((o) => o.text === "REAR"));
+      const issues = zoneMapLabelIssues(layout);
+      assert.deepEqual(issues, [], slug + " label issues:\n" + issues.join("\n"));
+    }
   });
 });
 

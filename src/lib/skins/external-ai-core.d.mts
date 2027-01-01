@@ -86,3 +86,11 @@ export function zoneRectsFromDefinition(def: AiZoneDefinition): Record<string, {
 export function generateSampleAiPaint(def: AiZoneDefinition, size?: number, opts?: { skip?: string[] }): PixelBuffer;
 export function rasterizePaintTemplate(def: AiZoneDefinition, size?: number): PixelBuffer;
 export function rasterizeZoneMap(def: AiZoneDefinition, size?: number): PixelBuffer;
+export function layoutZoneMap(def: AiZoneDefinition, size?: number): {
+  size: number;
+  zones: Array<{ id: string; x: number; y: number; w: number; h: number }>;
+  markers: Array<{ id: string; n: number; text: string; fontSize: number; x: number; y: number; w: number; h: number; zone: { x: number; y: number; w: number; h: number } }>;
+  legend: { x: number; y: number; w: number; h: number; fontSize: number; lines: string[] } | null;
+  orientation: Array<{ id: string; text: string; fontSize: number; x: number; y: number; w: number; h: number }>;
+};
+export function zoneMapLabelIssues(layout: ReturnType<typeof layoutZoneMap>): string[];
