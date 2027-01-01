@@ -4,6 +4,7 @@ import DriverHelmet from "./DriverHelmet.astro";
 import { formatoAprox, localeDeIdioma } from "../lib/formato-licencia.js";
 import { licenciaPrincipal } from "../lib/licencias";
 import { LICENCE_UPDATED_LABEL, computeAsymptoticRating, type Piloto } from "../lib/pilotos";
+import { rosterEntry } from "../lib/roster.ts";
 import { resolveSimBadges } from "../lib/sim-badges";
 import { computeDriverAchievements, renderAchievementBadgeSvg } from "../lib/achievements";
 
@@ -18,13 +19,26 @@ interface Props {
 const { driver, heading = "h2", headingId, hero = false, profileHref = linkTo.driver(driver.slug), eagerHelmet = false } = Astro.props;
 const Tag = heading;
 const BlockTag = hero ? "h2" : "h3";
-const lic = licenciaPrincipal(driver.slug);
+const snap = rosterEntry(driver.slug);
+const licBase = licenciaPrincipal(driver.slug);
+const lic = snap?.license || snap?.irating || snap?.sr
+  ? {
+      classLabel: snap.license ? `Class ${snap.license}` : (licBase?.classLabel || ""),
+      sr: snap.sr != null ? String(snap.sr) : (licBase?.sr || ""),
+      irating: snap.irating ?? licBase?.irating ?? null,
+    }
+  : licBase;
+const hasLicense = Boolean(lic && (lic.classLabel || lic.sr || lic.irating));
+const hasSr = Boolean(lic?.sr && Number(lic.sr) > 0);
+const hasIr = lic?.irating != null && Number(lic.irating) > 0;
 const loc = localeDeIdioma("es");
 const bio = driver.bio.trim();
 const ROLE_ES: Record<string, string> = {
   albertot: "Director de equipo y telemetría",
   mateob: "Resistencia y sprint GT3",
   eduardoc: "Resistencia GT3 y GT4",
+  juanluc: "Cofundador y staff multi-sim",
+  pedropuga: "Sports Car Racing",
 };
 const SPEC_ES: Record<string, string> = {
   albertot: "Resistencia multiclase y GT3",
@@ -42,33 +56,24 @@ const specText = SPEC_ES[driver.slug] || driver.specialty;
 const specKey = SPEC_ES[driver.slug] ? `driver.specialty.${driver.slug}` : undefined;
 const bioText = BIO_ES[driver.slug] || bio;
 const bioKey = BIO_ES[driver.slug] ? `driver.bio.${driver.slug}` : undefined;
-const cars = driver.favouriteCars.map((s) => s.trim()).filter(Boolean);
-const series = driver.favouriteSeries.map((s) => s.trim()).filter(Boolean);
 const achievements = driver.achievements.map((s) => s.trim()).filter(Boolean);
 const since = driver.memberSince.trim();
 const club = driver.club.trim();
 const tracks = driver.topTracks || [];
 const usedCars = driver.topCars || [];
 const topTrack = tracks[0];
-const sumTrackHours = driver.totalTrackHours || tracks.reduce((m, item) => m + item.hours, 0) || 1;
-const sumCarHours = driver.totalCarHours || usedCars.reduce((m, item) => m + item.hours, 0) || 1;
+const sumTrackHours = driver.totalTrackHours || tracks.reduce((m, item) => m + item.hours, 0) || 0;
+const sumCarHours = driver.totalCarHours || usedCars.reduce((m, item) => m + item.hours, 0) || 0;
 const maxTrackHours = tracks.length ? Math.max(...tracks.map((t) => t.hours), 1) : 1;
 const maxCarHours = usedCars.length ? Math.max(...usedCars.map((c) => c.hours), 1) : 1;
 const maxTrackLaps = tracks.length ? Math.max(...tracks.map((t) => t.laps), 1) : 1;
 const hoursText = (h: number) => formatoAprox(h, "h", loc);
-const share = (val: number, total: number) => Math.max(2, Math.round((100 * val) / total));
+const share = (val: number, total: number) => total > 0 ? Math.max(2, Math.round((100 * val) / total)) : 0;
 const barWidth = (val: number, maxVal: number) => Math.max(8, Math.round((100 * val) / maxVal));
-const fav = (driver.favoriteTrack || "").trim();
-
-const srNum = Number(lic?.sr) || 3.0;
-const srProgress = Math.min(100, Math.max(12, Math.round((srNum / 4.99) * 100)));
-const ovrScore = computeAsymptoticRating(lic?.irating || 1500, srNum, sumTrackHours);
-const sparklines: Record<string, string> = {
-  albertot: "M2,20 Q28,17 55,14 T95,9 T126,4",
-  mateob: "M2,21 Q30,18 60,14 T98,10 T126,6",
-  eduardoc: "M2,22 Q32,19 64,15 T100,11 T126,8"
-};
-const sparkPath = sparklines[driver.slug] || "M2,20 Q30,16 65,12 T126,5";
+const srNum = hasSr ? Number(lic?.sr) : 0;
+const srProgress = hasSr ? Math.min(100, Math.max(12, Math.round((srNum / 4.99) * 100))) : 0;
+const ovrScore = hasIr ? computeAsymptoticRating(Number(lic?.irating), srNum || 3.0, sumTrackHours) : null;
+const showHours = sumTrackHours > 0;
 
 const DRIVER_RECIPIENT_IDS: Record<string, string> = {
   albertot: "alberto",
@@ -125,21 +130,21 @@ const achData = computeDriverAchievements(
         <div class="d-hero-main">
           <div class="d-hero-identity">
             <p class="d-kicker">
-              <span class="d-flag" aria-hidden="true">{driver.flag}</span>
-              <span data-f="country">{driver.country}</span>
-              <span>·</span>
-              <span data-f="role" data-i18n={roleKey}>{roleText}</span>
+              {driver.flag && <span class="d-flag" aria-hidden="true">{driver.flag}</span>}
+              {driver.country && <span data-f="country">{driver.country}</span>}
+              {driver.country && roleText && <span>·</span>}
+              {roleText && <span data-f="role" data-i18n={roleKey}>{roleText}</span>}
             </p>
             <Tag class="d-name" id={headingId}>
-              <span class="d-num-pill" data-f="dorsal">{driver.dorsal}</span>
+              {driver.dorsal && <span class="d-num-pill" data-f="dorsal">{driver.dorsal}</span>}
               <span data-f="name">{driver.fullName}</span>
             </Tag>
             <div class="d-badges-row">
-              {lic && <p class="sc-badge"><span data-lic-f="class">{lic.classLabel}</span></p>}
+              {hasLicense && lic?.classLabel && <p class="sc-badge"><span data-lic-f="class">{lic.classLabel}</span></p>}
               {isStaffOnly && (
                 <span class="d-staff-pill">STAFF &amp; INGENIERÍA</span>
               )}
-              {!isStaffOnly && (
+              {ovrScore != null && (
                 <span class="d-ovr-pill" title="Muntrume Telemetry Index (MTI)">
                   OVR <strong data-f="ovr">{ovrScore}</strong>
                 </span>
@@ -181,36 +186,42 @@ const achData = computeDriverAchievements(
                 <dd>{achData.unlocked.length}</dd>
                 <span class="d-stats__sub">Insignias MMT</span>
               </div>
+              {since && (
               <div>
                 <dt data-i18n="p.1386ni4">En el equipo</dt>
-                <dd>{since || "2026"}</dd>
-                <span class="d-stats__sub">{club || "Muntrume"}</span>
+                <dd>{since}</dd>
+                {club && <span class="d-stats__sub">{club}</span>}
               </div>
+              )}
             </dl>
           ) : (
             <dl class="d-stats d-stats--hero" id="stats">
+              {driver.dorsal && (
               <div>
                 <dt data-i18n="card.dorsal">Dorsal</dt>
                 <dd class="d-stats__dorsal" data-f="dorsal">{driver.dorsal}</dd>
-                <span class="d-stats__sub">Muntrume Roster</span>
               </div>
+              )}
+              {hasSr && (
               <div>
                 <dt id="licencia">SR Sports Car</dt>
-                <dd data-approx="sr" data-n={lic?.sr ?? ""} data-lic-f="sr">{lic ? formatoAprox(Number(lic.sr), "sr", loc) : "—"}</dd>
+                <dd data-approx="sr" data-n={lic?.sr ?? ""} data-lic-f="sr">{formatoAprox(Number(lic?.sr), "sr", loc)}</dd>
                 <span class="d-sr-bar" aria-hidden="true"><span class="d-sr-fill" style={`width:${srProgress}%`}></span></span>
               </div>
+              )}
+              {hasIr && (
               <div>
                 <dt>iRating</dt>
-                <dd data-approx="k" data-n={lic?.irating ?? ""} data-f="irating" data-lic-f="irating">{lic?.irating != null ? formatoAprox(lic.irating, "k", loc) : "—"}</dd>
-                <svg class="d-sparkline" viewBox="0 0 130 24" width="68" height="12" fill="none" preserveAspectRatio="none" aria-hidden="true">
-                  <path d={sparkPath} stroke="#00E699" stroke-width="2" stroke-linecap="round"/>
-                </svg>
+                <dd data-approx="k" data-n={lic?.irating ?? ""} data-f="irating" data-lic-f="irating">{formatoAprox(Number(lic?.irating), "k", loc)}</dd>
               </div>
+              )}
+              {showHours && (
               <div>
                 <dt data-i18n="card.trackHours">Horas en pista</dt>
                 <dd data-approx="h" data-n={sumTrackHours} data-f="total_track_hours">{hoursText(sumTrackHours)}</dd>
                 <span class="d-stats__sub">Garage 61</span>
               </div>
+              )}
             </dl>
           )}
 
@@ -228,8 +239,8 @@ const achData = computeDriverAchievements(
                 <span data-i18n="card.updated">Actualizado:</span> <time datetime="2026-11-07">{LICENCE_UPDATED_LABEL}</time>
               </span>
             </div>
+            {socials.length > 0 && (
             <div id="redes" data-block="socials">
-              {socials.length > 0 ? (
                 <ul class="d-socials">
                   {socials.map((s) => (
                     <li>
@@ -239,30 +250,14 @@ const achData = computeDriverAchievements(
                     </li>
                   ))}
                 </ul>
-              ) : (
-                <p class="d-pending" data-i18n="card.pending">Pendiente. Este piloto todavía no ha publicado redes.</p>
-              )}
             </div>
+            )}
           </div>
         </div>
       </div>
 
-      <!-- 2. FAVORITE TRACK & MOST DRIVEN TRACK: Symmetrical 2-Column Grid -->
+      {topTrack && (
       <div class="d-track-cards">
-        {fav && (
-          <div class="d-track-card" id="favorito">
-            <div class="flex items-center gap-2">
-              <span class="p-1.5 rounded-lg bg-[var(--r-bg)] border border-[var(--r-line)] text-amber-500 shrink-0">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 2.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.2 6.8 18.6l1-5.8L3.6 8.7l5.8-.8z"/></svg>
-              </span>
-              <span class="text-[10px] font-mono font-semibold uppercase tracking-wider text-[var(--r-muted)]" data-i18n="card.fav">Circuito favorito</span>
-            </div>
-            <div class="my-1">
-              <h3 class="font-sans font-bold text-lg text-[var(--r-text)] leading-tight" data-f="favorite_track">{fav}</h3>
-            </div>
-            <p class="text-xs font-mono text-[var(--r-muted)]" data-i18n="card.favNote">Elegido por el equipo: el circuito con menos incidentes.</p>
-          </div>
-        )}
         {topTrack && (
           <div class="d-track-card">
             <div class="flex items-center gap-2">
@@ -278,6 +273,7 @@ const achData = computeDriverAchievements(
           </div>
         )}
       </div>
+      )}
 
       <!-- 2B. GITHUB-STYLE ACHIEVEMENTS & TROPHIES SHOWCASE (108 LOGROS) -->
       <section data-i18n-aria="p.x1kuz5" class="d-ach-section" id="logros" aria-label="Logros e insignias del piloto">
@@ -357,10 +353,11 @@ const achData = computeDriverAchievements(
       </section>
 
       <!-- 3. BIO, SPORTS CARS & SERIES: Symmetrical 3-Column Grid -->
+      {(bio || achievements.length > 0) && (
       <div class="d-info-grid">
         <div class="d-block d-info-card" id="bio" data-block="bio">
           <BlockTag class="d-block__title">Perfil</BlockTag>
-          {bio ? <p class="d-bio" data-f="bio" data-i18n={bioKey}>{bioText}</p> : <p class="d-pending" data-i18n="card.bioPending">Pendiente de publicación. La biografía todavía no está escrita.</p>}
+          {bio && <p class="d-bio" data-f="bio" data-i18n={bioKey}>{bioText}</p>}
           {achievements.length > 0 && (
             <div class="d-info-card__sub" data-block="achievements">
               <span data-i18n="p.g0rs5i" class="r-kicker">Palmarés destacado</span>
@@ -370,21 +367,8 @@ const achData = computeDriverAchievements(
             </div>
           )}
         </div>
-
-        <div class="d-block d-info-card" data-block="cars" hidden={!cars.length}>
-          <BlockTag class="d-block__title">Coches principales</BlockTag>
-          <ul data-list="cars">
-            {cars.map((item) => <li>{item}</li>)}
-          </ul>
-        </div>
-
-        <div class="d-block d-info-card" data-block="series" hidden={!series.length}>
-          <BlockTag class="d-block__title">Series</BlockTag>
-          <ul data-list="series">
-            {series.map((item) => <li>{item}</li>)}
-          </ul>
-        </div>
       </div>
+      )}
 
       {tracks.length > 0 && (
         <section class="d-laps-chart" id="vueltas" aria-labelledby={`${driver.slug}-laps`}>
@@ -488,17 +472,19 @@ const achData = computeDriverAchievements(
         <!-- Top Group: Balanced Header + Badges + 3-Column Stats -->
         <div class="d-card__top">
           <p class="d-kicker">
-            <span class="d-flag" aria-hidden="true">{driver.flag}</span>
-            <span data-f="country">{driver.country}</span> · <span data-f="role" data-i18n={roleKey}>{roleText}</span>
+            {driver.flag && <span class="d-flag" aria-hidden="true">{driver.flag}</span>}
+            {driver.country && <span data-f="country">{driver.country}</span>}
+            {driver.country && roleText && <span> · </span>}
+            {roleText && <span data-f="role" data-i18n={roleKey}>{roleText}</span>}
           </p>
           <Tag class="d-name" id={headingId}>
-            <span class="d-num-pill d-num-pill--sm" data-f="dorsal">{driver.dorsal}</span>
+            {driver.dorsal && <span class="d-num-pill d-num-pill--sm" data-f="dorsal">{driver.dorsal}</span>}
             <span data-f="name">{driver.fullName}</span>
           </Tag>
           <div class="d-badges-row">
-            {lic && <p class="sc-badge"><span data-lic-f="class">{lic.classLabel}</span></p>}
+            {hasLicense && lic?.classLabel && <p class="sc-badge"><span data-lic-f="class">{lic.classLabel}</span></p>}
             {isStaffOnly && <span class="d-staff-pill">STAFF</span>}
-            {!isStaffOnly && (
+            {ovrScore != null && (
               <span class="d-ovr-pill" title="Muntrume Telemetry Index (MTI)">
                 OVR <strong data-f="ovr">{ovrScore}</strong>
               </span>
@@ -533,29 +519,33 @@ const achData = computeDriverAchievements(
                 <dt>Plataformas</dt>
                 <dd>{simBadges.length}</dd>
               </div>
+              {since && (
               <div>
                 <dt>Desde</dt>
-                <dd>{since || "2026"}</dd>
+                <dd>{since}</dd>
               </div>
+              )}
             </dl>
           ) : (
             <dl class="d-stats">
+              {hasSr && (
               <div>
                 <dt>SR</dt>
-                <dd data-approx="sr" data-n={lic?.sr ?? ""} data-lic-f="sr">{lic ? formatoAprox(Number(lic.sr), "sr", loc) : "—"}</dd>
-                <span class="d-sr-bar" aria-hidden="true"><span class="d-sr-fill" style={`width:${srProgress}%`}></span></span>
+                <dd data-approx="sr" data-n={lic?.sr ?? ""} data-lic-f="sr">{formatoAprox(Number(lic?.sr), "sr", loc)}</dd>
               </div>
+              )}
+              {hasIr && (
               <div>
                 <dt>iRating</dt>
-                <dd data-approx="k" data-n={lic?.irating ?? ""} data-f="irating" data-lic-f="irating">{lic?.irating != null ? formatoAprox(lic.irating, "k", loc) : "—"}</dd>
-                <svg class="d-sparkline" viewBox="0 0 130 24" width="68" height="12" fill="none" preserveAspectRatio="none" aria-hidden="true">
-                  <path d={sparkPath} stroke="#00E699" stroke-width="2" stroke-linecap="round"/>
-                </svg>
+                <dd data-approx="k" data-n={lic?.irating ?? ""} data-f="irating" data-lic-f="irating">{formatoAprox(Number(lic?.irating), "k", loc)}</dd>
               </div>
+              )}
+              {showHours && (
               <div>
                 <dt data-i18n="card.hours">Horas</dt>
                 <dd data-approx="h" data-n={sumTrackHours}>{hoursText(sumTrackHours)}</dd>
               </div>
+              )}
             </dl>
           )}
         </div>
@@ -563,13 +553,6 @@ const achData = computeDriverAchievements(
         <!-- Bottom Group: Compact Tracks + Expandable Circuits + Aligned Full Profile Button -->
         <div class="d-card__bottom">
           <div class="d-compact-tracks">
-            {fav && (
-              <p class="d-fav">
-                <svg class="d-star" viewBox="0 0 24 24" width="14" height="14" role="img" aria-label="Circuito favorito" data-i18n-aria="card.favAria"><path fill="currentColor" d="M12 2.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.2 6.8 18.6l1-5.8L3.6 8.7l5.8-.8z"/></svg>
-                <span class="d-fav__k" data-i18n="card.fav">Circuito favorito</span>
-                <span class="d-fav__n">{fav}</span>
-              </p>
-            )}
             {topTrack && (
               <p class="d-lap">
                 <span class="d-lap__k"><span data-i18n="card.most">Más usado</span> ({hoursText(topTrack.hours)})</span>

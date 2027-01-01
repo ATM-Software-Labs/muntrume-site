@@ -37,6 +37,15 @@
       "badge": "STAFF",
       "countryCode": "ES",
       "flag": "🇪🇸"
+    },
+    {
+      "slug": "pedropuga",
+      "number": "#7",
+      "shortName": "Pedro Puga",
+      "role": "Sports Car Racing",
+      "badge": "DRIVER",
+      "countryCode": "",
+      "flag": ""
     }
   ]
 }

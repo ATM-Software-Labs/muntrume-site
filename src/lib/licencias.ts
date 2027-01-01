@@ -35,14 +35,14 @@ function row(category: LicenceCategory, classLabel: string, sr: string, irating:
 export const LICENCIAS: Record<string, Licence[]> = {
   mateob: [
     row("oval", "Rookie", "2.50", null, 1350),
-    row("sports_car", "Class A", "2.13", 2448, 1093),
+    row("sports_car", "Class B", "2.09", 3191, 1093),
     row("formula", "Class D", "2.68", 1426, 1350),
     row("dirt_oval", "Rookie", "2.50", null, 1350),
     row("dirt_road", "Rookie", "2.50", null, 1350),
   ],
   albertot: [
     row("oval", "Class B", "2.67", 1575, 1275),
-    row("sports_car", "Class A", "3.13", 3141, 1419),
+    row("sports_car", "Class A", "3.57", 3567, 1419),
     row("formula", "Class C", "2.37", 2542, 1348),
     row("dirt_oval", "Rookie", "2.73", null, 1350),
     row("dirt_road", "Rookie", "2.45", null, 1350),
@@ -53,6 +53,9 @@ export const LICENCIAS: Record<string, Licence[]> = {
     row("formula", "Rookie", "2.50", null, 1350),
     row("dirt_oval", "Rookie", "2.50", null, 1350),
     row("dirt_road", "Rookie", "2.50", null, 1350),
+  ],
+  pedropuga: [
+    row("sports_car", "Class C", "2.75", 1372, 1350),
   ],
 };
 
