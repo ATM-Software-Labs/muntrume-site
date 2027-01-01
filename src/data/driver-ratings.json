@@ -4,6 +4,8 @@
   "category": "Sports Car Racing",
   "drivers": [
     {
+      "slug": "albertot",
+      "custId": 993381,
       "name": "Alberto Trujillo",
       "number": 16,
       "car": "Ford Mustang GT3",
@@ -14,6 +16,8 @@
       "updatedAt": "2026-12-26T14:08:00+01:00"
     },
     {
+      "slug": "mateob",
+      "custId": 1134615,
       "name": "Mateo Berbis",
       "number": 1,
       "car": "Porsche 911 GT3 R",
@@ -24,6 +28,8 @@
       "updatedAt": "2026-12-26T14:08:00+01:00"
     },
     {
+      "slug": "eduardoc",
+      "custId": 1076585,
       "name": "Eduardo Chongkan",
       "number": 22,
       "car": "McLaren 720S GT3",
@@ -34,6 +40,8 @@
       "updatedAt": "2026-12-26T14:08:00+01:00"
     },
     {
+      "slug": "pedropuga",
+      "custId": null,
       "name": "Pedro Puga Garrido",
       "number": 7,
       "car": null,

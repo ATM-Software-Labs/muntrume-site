@@ -1,0 +1,57 @@
+---
+import { ROSTER } from "../lib/roster.ts";
+
+interface Props {
+  heading?: "h2" | "h3";
+}
+const { heading = "h2" } = Astro.props;
+const Tag = heading;
+const ROLE_ES: Record<string, string> = {
+  albertot: "Director de equipo y telemetría",
+  mateob: "Resistencia y sprint GT3",
+  eduardoc: "Resistencia GT3 y GT4",
+  juanluc: "Cofundador y staff multi-sim",
+  pedropuga: "Sports Car Racing",
+};
+---
+<ol class="roster-list" id="rosterList">
+  {ROSTER.map((driver) => {
+    const inner = (
+      <>
+        {driver.dorsal && <span class="roster-num" data-no-translate>{driver.dorsal}</span>}
+        <span class="roster-id">
+          <Tag class="roster-name">{driver.fullName}</Tag>
+          {(ROLE_ES[driver.slug] || driver.role) && (
+            <span class="roster-role" data-i18n={ROLE_ES[driver.slug] ? `driver.role.${driver.slug}` : undefined}>
+              {ROLE_ES[driver.slug] || driver.role}
+            </span>
+          )}
+        </span>
+        <span class="roster-meta">
+          {driver.license && (
+            <span class="roster-lic" data-no-translate>
+              <span data-i18n="pilots.license">Licencia</span> {driver.license}
+            </span>
+          )}
+          {driver.irating != null && (
+            <span class="roster-ir" data-no-translate>
+              {driver.irating} <span data-i18n="pilots.irating">iRating</span>
+            </span>
+          )}
+        </span>
+        {driver.profileHref && (
+          <span class="roster-go" data-i18n="card.profile">Ver ficha</span>
+        )}
+      </>
+    );
+    return (
+      <li class="roster-item" data-driver={driver.slug || driver.id} data-roster-id={driver.id}>
+        {driver.profileHref ? (
+          <a class="roster-row" href={driver.profileHref}>{inner}</a>
+        ) : (
+          <div class="roster-row">{inner}</div>
+        )}
+      </li>
+    );
+  })}
+</ol>

@@ -9,6 +9,7 @@
  *     Asymptotic logarithmic curve calibrated at 1,500 iRating = 40 and 12,000 iRating = 97, hard-capped via Math.min(98, ...).
  */
 import data from "../data/pilotos.json";
+import { dedupeDrivers } from "./roster.mjs";
 
 export interface Socials {
   twitch: string;
@@ -254,7 +255,7 @@ function deriveDynamicSpecialty(role: string, explicitSpecialty: string | undefi
 export const LICENCE_UPDATED = data.updated;
 export const LICENCE_UPDATED_LABEL = data.updatedLabel;
 
-export const PILOTOS: Piloto[] = data.drivers.map((d) => {
+export const PILOTOS: Piloto[] = (dedupeDrivers(data.drivers) as typeof data.drivers).map((d) => {
   // 1. Strict Sports Car Road tracks + weighted hours on track
   const roadTracks: LapStat[] = (d.topTracks || [])
     .filter((t) => isRoadTrack(t.name) && Number(t.laps) > 0)
@@ -312,7 +313,7 @@ export const PILOTOS: Piloto[] = data.drivers.map((d) => {
     country: d.country,
     flag: d.flag,
     flag_code: d.countryCode,
-    helmet_url: `/img/helmets/${d.slug}.webp`,
+    helmet_url: d.slug === "pedropuga" ? null : `/img/helmets/${d.slug}.webp`,
     bio: d.bio || "",
     favouriteCars: (d.favouriteCars || []).filter(isSportsCarVehicle),
     favouriteSeries: d.favouriteSeries || [],

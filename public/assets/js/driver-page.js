@@ -137,6 +137,12 @@
       dirt_oval: "Dirt Oval"
     };
     var licBox = document.getElementById("driverAllLicenses");
+    licenses = licenses.filter(function (l) {
+      if (!l) return false;
+      var cls = String(l.class_label || l.classLabel || "");
+      if (/rookie/i.test(cls) && !(l.irating > 0) && l.sr == null) return false;
+      return Boolean(l.irating > 0 || l.sr != null || (cls && !/rookie/i.test(cls)));
+    });
     if (licBox && licenses.length > 0) {
       var extraLics = licenses.filter(function (l) { return l && (l.irating || l.sr != null || l.class_label); });
       if (extraLics.length > 1) {
@@ -165,7 +171,6 @@
     if (hoursVal > 0) {
       approx(root.querySelector('[data-f="total_track_hours"]'), "h", hoursVal);
     }
-    if (d.favorite_track) set("favorite_track", d.favorite_track);
 
     if (Array.isArray(d.top_tracks) && d.top_tracks.length > 0) {
       var tracksSum = d.top_tracks.reduce(function (a, t) { return a + (Number(t.hours) || 0); }, 0);
@@ -230,8 +235,6 @@
         }));
       } catch (e) {}
     }
-    if (d.fav_car && d.fav_car.name && isSportsCarVehicle(d.fav_car.name)) showList("cars", [d.fav_car.name]);
-    if (d.top_category && d.top_category.name && !/\b(gtp|oval|formula|dirt)\b/i.test(d.top_category.name)) showList("series", [d.top_category.name]);
     if (d.bio) showText("bio", sanitizeSpecialty(d.bio));
     showMeta("member_since", d.member_since || d.memberSince);
     showMeta("club", d.club || d.club_name);

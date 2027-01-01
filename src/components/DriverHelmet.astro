@@ -27,21 +27,20 @@ function pngSize(file: string) {
 }
 
 const hasOwnHelmet = existsSync(join(dir, `${slug}.webp`)) || existsSync(join(dir, `${slug}.png`));
-const chosen = hasOwnHelmet ? slug : "albertot";
-const pngFile = join(dir, `${chosen}.png`);
-const webpFile = join(dir, `${chosen}.webp`);
-const hasPng = existsSync(pngFile);
-const dim = hasPng ? pngSize(pngFile) : webpSize(webpFile);
-const webp = `/img/helmets/${chosen}.webp?v=ir3`;
-const png = `/img/helmets/${chosen}.png?v=ir3`;
-const defaultFilter = !hasOwnHelmet && slug === "juanluc" ? "hue-rotate(85deg) saturate(1.25) brightness(1.04)" : undefined;
+const chosen = hasOwnHelmet ? slug : "";
+const pngFile = chosen ? join(dir, `${chosen}.png`) : "";
+const webpFile = chosen ? join(dir, `${chosen}.webp`) : "";
+const hasPng = Boolean(pngFile && existsSync(pngFile));
+const dim = hasPng ? pngSize(pngFile) : (webpFile && existsSync(webpFile) ? webpSize(webpFile) : { w: 168, h: 180 });
+const webp = chosen ? `/img/helmets/${chosen}.webp?v=ir3` : "";
+const png = chosen ? `/img/helmets/${chosen}.png?v=ir3` : "";
 ---
+{hasOwnHelmet && (
 <picture class="driver-helmet-picture">
   {hasPng && <source type="image/png" srcset={`${png} ${dim.w}w`} sizes="168px" />}
   <img
     class="driver-helmet"
-    data-helmet-img={hasOwnHelmet ? "own" : "custom"}
-    style={defaultFilter ? `filter:${defaultFilter}` : undefined}
+    data-helmet-img="own"
     src={webp}
     srcset={`${webp} ${dim.w}w`}
     sizes="168px"
@@ -53,3 +52,4 @@ const defaultFilter = !hasOwnHelmet && slug === "juanluc" ? "hue-rotate(85deg) s
     decoding="async"
   />
 </picture>
+)}

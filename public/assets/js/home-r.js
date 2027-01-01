@@ -141,7 +141,6 @@
         '</div>' +
         '<div class="d-card__bottom">' +
           '<div class="d-compact-tracks">' +
-            (d.favorite_track ? '<p class="d-fav"><span class="d-fav__k">Circuito favorito</span> <span class="d-fav__n">' + esc(d.favorite_track) + '</span></p>' : '') +
             (d.bio ? '<p style="font-size:12px;line-height:1.45;color:var(--r-muted);margin:4px 0 0;">' + esc(d.bio) + '</p>' : '') +
           '</div>' +
           '<div style="display:flex;align-items:center;margin:4px 0 6px;"><a href="/contact/?to=admin" style="display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:8px;border:1px solid var(--r-line,rgba(255,255,255,.14));background:var(--r-bg,#090b0f);color:var(--r-accent,#00e699);font:700 12.5px/1.3 ui-monospace,monospace;text-decoration:none;"><span>✉</span><span>Contactar con ' + esc(d.name || d.fullName) + ' →</span></a></div>' +
@@ -168,6 +167,7 @@
   }
 
   var isRosterPage = /^\/(drivers|pilotos)\/?$/i.test(location.pathname);
+  if (isRosterPage) return;
   cachedJson(API + '/api/drivers', 'mmt_cache_drivers_v3', isRosterPage ? 20000 : 300000).then(function (list) {
     var latest = null;
     var irSum = 0, irCount = 0;
@@ -242,8 +242,6 @@
         var cleanSpec = String(d.specialty).replace(/\bGTP\b/gi, "Multiclass").replace(/Multiclass\s+Endurance\s+Endurance/gi, "Multiclass Endurance");
         if (specEl) specEl.textContent = cleanSpec;
       }
-      if (d.fav_car && d.fav_car.name && !/\b(gtp|hypercar|lmdh|lmp|499p|valkyrie)\b/i.test(d.fav_car.name)) showList(card, "cars", [d.fav_car.name]);
-      if (d.top_category && d.top_category.name && !/\b(gtp|oval|formula|dirt)\b/i.test(d.top_category.name)) showList(card, "series", [d.top_category.name]);
       if (d.bio) showText(card, "bio", String(d.bio).replace(/\bGTP\b/gi, "Multiclass"));
       showMeta(card, "member_since", d.member_since || d.memberSince);
       showMeta(card, "club", d.club || d.club_name);

@@ -13,10 +13,10 @@ const history = getDriverRatingHistory(driver.slug);
 const sportsCarHistory = history.sports_car || [];
 const peakIr = sportsCarHistory.length
   ? Math.max(...sportsCarHistory.map((p) => p.irating))
-  : lic?.irating || 1500;
-const currentIr = lic?.irating || 1500;
-const currentSr = Number(lic?.sr) || 3.0;
-const trackHours = driver.totalTrackHours || 100;
+  : (lic?.irating || 0);
+const currentIr = lic?.irating || 0;
+const currentSr = Number(lic?.sr) || 0;
+const trackHours = driver.totalTrackHours || 0;
 
 const f1 = computeF1DriverStats(currentIr, currentSr, trackHours, peakIr);
 
