@@ -88,6 +88,22 @@ try {
   fail(`Discord invite allowlist error: ${err?.message || err}`);
 }
 
+// 4b. Unique roster: each driver once by custId/slug/name
+try {
+  const { spawnSync } = await import("node:child_process");
+  const rosterCheck = spawnSync(process.execPath, ["--test", path.join(ROOT, "scripts", "roster-unique.test.mjs")], {
+    cwd: ROOT,
+    encoding: "utf8",
+  });
+  if (rosterCheck.status !== 0) {
+    fail(`roster uniqueness failed:\n${rosterCheck.stdout || ""}${rosterCheck.stderr || ""}`.trim());
+  } else {
+    ok("roster uniqueness passed");
+  }
+} catch (err) {
+  fail(`roster uniqueness error: ${err?.message || err}`);
+}
+
 // 5. Optional live HTTP checks
 if (LIVE) {
   for (const url of [
