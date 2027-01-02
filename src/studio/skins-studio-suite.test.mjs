@@ -405,3 +405,68 @@ test("Chatbot v2 LiveryPlanV2 passes all 3 reference scenarios (Paul Ricard GT3,
   assert.equal(c3.layers[0].id, importedBase.id); // Imported base preserved underneath!
   assert.ok(c3.layers.slice(1).some((l) => l.sourceTag === "liveryhaus" && l.name.includes("ink"))); // Light background >= 0.45 picked dark ink variant!
 });
+
+import { LAYOUT_PRESETS, compileLayoutPresetToLayers, mergeLayoutBelowSponsors } from "./layoutPresets.ts";
+import { generateSponsorAutoLayout, restoreTemplateAnchors, shuffleSponsorPositions } from "./sponsorAutoLayout.ts";
+import { evaluateTradingPaintsExportGate, generateLiveryPack } from "./liveryPackGenerator.ts";
+
+test("Master UV templates include bgLuminance, occupiedMasks and calibrated anchorPresets (>=15% safeMargin)", () => {
+  for (const id of ["porsche_911_cup_992_2", "ferrari_296_gt3", "ford_mustang_gt3", "porsche_911_gt3_r", "mclaren_720s_gt3_evo"]) {
+    const z = loadRealZones(id);
+    assert.equal(z.anchorStatus, "calibrated", `${id} should have calibrated anchors`);
+    assert.ok(z.bgLuminance && typeof z.bgLuminance.side_l === "number");
+    assert.ok(z.occupiedMasks && z.occupiedMasks.numberPlates.length > 0 && z.occupiedMasks.airIntakes.length > 0);
+    assert.ok(z.anchorPresets && z.anchorPresets.muntrume_wordmark.mirrorX === false);
+    assert.ok(z.anchorPresets.liveryhaus_banner.safeMargin >= 0.15);
+  }
+});
+
+test("sponsorAutoLayout (Clean/Endurance/Full), shuffle, restoreAnchors, layoutPresets & Prompt-to-Pack 3 variants", () => {
+  const cupZones = loadRealZones("porsche_911_cup_992_2");
+  const clean = generateSponsorAutoLayout("clean_factory", cupZones, []);
+  const enduro = generateSponsorAutoLayout("team_endurance", cupZones, []);
+  const full = generateSponsorAutoLayout("full_grid", cupZones, []);
+  assert.ok(clean.layers.length >= 3 && enduro.layers.length >= 5 && full.layers.length >= 6);
+  assert.ok(enduro.layers.every((l) => l.transform.mirrorX === false));
+
+  // Light background selects ink Liveryhaus variant
+  const lightEnduro = generateSponsorAutoLayout("team_endurance", cupZones, [], {
+    liveLuminance: { wing: 0.85, bumper: 0.85, side_l: 0.85 },
+  });
+  assert.ok(lightEnduro.layers.some((l) => l.sourceTag === "liveryhaus" && l.name.includes("ink")));
+
+  // Shuffle & restore anchors
+  const shuffled = shuffleSponsorPositions(enduro.layers, cupZones, 1);
+  assert.notEqual(shuffled.layers[0].slot, enduro.layers[0].slot);
+  const restored = restoreTemplateAnchors(shuffled.layers, cupZones);
+  assert.ok(restored.layers.some((l) => l.sourceTag === "liveryhaus" && l.slot === "rear_wing"));
+
+  // Parametric base layouts strictly sit BELOW sponsors
+  assert.deepEqual(
+    LAYOUT_PRESETS.map((p) => p.id),
+    ["split_aero", "endurance_band", "heritage_stripes", "stealth_accent"],
+  );
+  const splitAero = compileLayoutPresetToLayers("split_aero", { angleDeg: -20, thickness: 0.16, finish: "satin", accentTone: "coral" }, cupZones);
+  const merged = mergeLayoutBelowSponsors(enduro.layers, splitAero.layers);
+  const lastBaseIdx = Math.max(...merged.map((l, i) => (l.kind === "base" || l.kind === "stripe" ? i : -1)));
+  const firstSponsorIdx = merged.findIndex((l) => l.kind === "sponsor");
+  assert.ok(lastBaseIdx < firstSponsorIdx, "Parametric base layout MUST remain strictly below sponsor layers");
+
+  // Prompt-to-Pack generates 3 coherent editable variants (Principal, Oscura/Nocturna, Limpia/Media)
+  const pack = generateLiveryPack("#16 endurance ferrari_296_gt3 con MUNTRUME y liveryhaus", loadRealZones("ferrari_296_gt3"), []);
+  assert.equal(pack.plan.teamNumber, "16");
+  assert.deepEqual(
+    pack.variants.map((v) => v.label),
+    ["Principal", "Oscura/Nocturna", "Limpia/Media"],
+  );
+  assert.ok(pack.variants.every((v) => v.layers.length >= 4 && v.layers.every((l) => l.transform.mirrorX === false)));
+
+  // Pre-Trading Paints Export Gate blocks mirrored wordmark and passes clean variant
+  const gateOk = evaluateTradingPaintsExportGate(pack.variants[0].layers, loadRealZones("ferrari_296_gt3"), 2048);
+  assert.equal(gateOk.canExport, true);
+  const mirroredCopy = pack.variants[0].layers.map((l) =>
+    l.sourceTag === "liveryhaus" ? { ...l, transform: { ...l.transform, mirrorX: true } } : l,
+  );
+  const gateBlocked = evaluateTradingPaintsExportGate(mirroredCopy, loadRealZones("ferrari_296_gt3"), 2048);
+  assert.equal(gateBlocked.canExport, false);
+});

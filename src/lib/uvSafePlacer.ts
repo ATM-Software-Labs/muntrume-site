@@ -35,18 +35,49 @@ export interface SeamRect extends NormRect {
   id: string;
 }
 
+export interface AnchorPreset {
+  slot: UvSlotName | "sides_lr";
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  scale: number;
+  offsetX: number;
+  offsetY: number;
+  safeMargin: number;
+  mirrorX: boolean;
+  calibrated: boolean;
+}
+
 export interface CarUvZonesManifest {
   carId: string;
   displayName: string;
   class: string;
   resolution: 2048 | 4096;
   source: "extracted" | "hybrid" | "class-fallback";
+  anchorStatus?: "calibrated" | "class-fallback";
   hasDynamicSimNumberPlates: boolean;
   needsUvCalibration?: boolean;
   safeMargin: number;
   slots: Record<UvSlotName, NormRect>;
+  bgLuminance?: Record<UvSlotName, number>;
   numberPlates: NumberPlateRect[];
   seams: SeamRect[];
+  occupiedMasks?: {
+    numberPlates: NumberPlateRect[];
+    seams: SeamRect[];
+    airIntakes: NormRect[];
+  };
+  anchorPresets?: Record<
+    "muntrume_wordmark" | "muntrume_escudo" | "liveryhaus_banner" | "series_badge" | "manufacturer_logo",
+    AnchorPreset
+  >;
+  templateGroups?: {
+    wireframes: number;
+    uvGuides: number;
+    baseLayers: number;
+    referenceSkins: number;
+  };
   availableAssets: {
     uvGuide: boolean;
     decal: boolean;

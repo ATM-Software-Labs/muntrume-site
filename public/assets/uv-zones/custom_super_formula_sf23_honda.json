@@ -4,6 +4,7 @@
   "class": "Fórmula",
   "resolution": 2048,
   "source": "extracted",
+  "anchorStatus": "calibrated",
   "hasDynamicSimNumberPlates": false,
   "needsUvCalibration": false,
   "safeMargin": 0.15,
@@ -44,6 +45,14 @@
       "w": 0.3175,
       "h": 0.0645
     }
+  },
+  "bgLuminance": {
+    "hood": 0.287,
+    "side_l": 0.287,
+    "side_r": 0.287,
+    "wing": 0.287,
+    "bumper": 0.287,
+    "windshield": 0.287
   },
   "numberPlates": [
     {
@@ -88,6 +97,138 @@
       "h": 0.012
     }
   ],
+  "occupiedMasks": {
+    "numberPlates": [
+      {
+        "id": "plate-1",
+        "label": "Placa Dorsal 1",
+        "x": 0.2129,
+        "y": 0.4707,
+        "w": 0.0469,
+        "h": 0.0586
+      },
+      {
+        "id": "plate-2",
+        "label": "Placa Dorsal 2",
+        "x": 0.748,
+        "y": 0.0449,
+        "w": 0.0547,
+        "h": 0.043
+      },
+      {
+        "id": "plate-3",
+        "label": "Placa Dorsal 3",
+        "x": 0.748,
+        "y": 0.9121,
+        "w": 0.0547,
+        "h": 0.043
+      },
+      {
+        "id": "plate-4",
+        "label": "Placa Dorsal 4",
+        "x": 0.8145,
+        "y": 0.7012,
+        "w": 0.043,
+        "h": 0.0313
+      }
+    ],
+    "seams": [
+      {
+        "id": "seam-outer-top",
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 0.012
+      }
+    ],
+    "airIntakes": [
+      {
+        "x": 0.3739,
+        "y": 0.0887,
+        "w": 0.2445,
+        "h": 0.0339
+      },
+      {
+        "x": 0.4572,
+        "y": 0.227,
+        "w": 0.0778,
+        "h": 0.048
+      }
+    ]
+  },
+  "anchorPresets": {
+    "muntrume_wordmark": {
+      "slot": "sides_lr",
+      "x": 0.0937,
+      "y": 0.4494,
+      "w": 0.1597,
+      "h": 0.1528,
+      "scale": 0.88,
+      "offsetX": 0,
+      "offsetY": 0,
+      "safeMargin": 0.15,
+      "mirrorX": false,
+      "calibrated": true
+    },
+    "muntrume_escudo": {
+      "slot": "hood",
+      "x": 0.3989,
+      "y": 0.251,
+      "w": 0.1945,
+      "h": 0.1528,
+      "scale": 0.68,
+      "offsetX": 0,
+      "offsetY": 0,
+      "safeMargin": 0.15,
+      "mirrorX": false,
+      "calibrated": true
+    },
+    "liveryhaus_banner": {
+      "slot": "wing",
+      "x": 0.3016,
+      "y": 0.8399,
+      "w": 0.3889,
+      "h": 0.0764,
+      "scale": 0.86,
+      "offsetX": 0,
+      "offsetY": 0,
+      "safeMargin": 0.15,
+      "mirrorX": false,
+      "calibrated": true
+    },
+    "series_badge": {
+      "slot": "windshield",
+      "x": 0.3849,
+      "y": 0.1585,
+      "w": 0.2222,
+      "h": 0.0451,
+      "scale": 0.72,
+      "offsetX": 0,
+      "offsetY": 0,
+      "safeMargin": 0.15,
+      "mirrorX": false,
+      "calibrated": true
+    },
+    "manufacturer_logo": {
+      "slot": "bumper",
+      "x": 0.3016,
+      "y": 0.0538,
+      "w": 0.3889,
+      "h": 0.066,
+      "scale": 0.62,
+      "offsetX": 0,
+      "offsetY": 0,
+      "safeMargin": 0.15,
+      "mirrorX": false,
+      "calibrated": true
+    }
+  },
+  "templateGroups": {
+    "wireframes": 2,
+    "uvGuides": 4,
+    "baseLayers": 1,
+    "referenceSkins": 0
+  },
   "availableAssets": {
     "uvGuide": true,
     "decal": true,

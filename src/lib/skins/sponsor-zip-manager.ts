@@ -6,7 +6,13 @@
  * Strictly isolated from studio-app.ts, live.rs, and mmt-redesign.ts.
  */
 import JSZip from "jszip";
-import { SERIES_DECALS } from "./decals-library";
+import {
+  STUDIO_BRAND_LOGOS,
+  STUDIO_IMSA_CATALOG,
+  STUDIO_MMT_BRAND_KIT,
+  searchStudioMenu,
+  type StudioTabId,
+} from "../../studio/studioMenuRegistry";
 import {
   DEFAULT_NUMBER_ZONES,
   SPONSOR_UV_SLOTS,
@@ -74,6 +80,27 @@ import {
   validateTradingPaintsReadiness,
 } from "../../studio/uvValidator";
 import { inferBaseFinishFromLayers } from "../../studio/specMap";
+import {
+  compileLayoutPresetToLayers,
+  drawParametricLayoutToCanvas,
+  mergeLayoutBelowSponsors,
+  type AccentTone,
+  type LayoutPresetId,
+} from "../../studio/layoutPresets";
+import {
+  generateSponsorAutoLayout,
+  restoreTemplateAnchors,
+  shuffleSponsorPositions,
+  type SponsorDensityProfile,
+} from "../../studio/sponsorAutoLayout";
+import {
+  evaluateTradingPaintsExportGate,
+  generateLiveryPack,
+  saveLiveryPackToIndexedDb,
+  type GeneratedLiveryPack,
+} from "../../studio/liveryPackGenerator";
+import { autoPlaceDefaultSponsors } from "../../studio/autoSponsorPlacer";
+import { indexLocalTemplateFiles, resolveCarUvZonesCascade } from "../../studio/uvResolver";
 import { exportCanvasOffThread } from "../../worker/exportWorker";
 import type { SkinDesignState } from "./types";
 
@@ -126,95 +153,57 @@ export interface SponsorUvLayer {
   showSafeGuide: boolean;
 }
 
-type CompactTabId = "slots" | "layer" | "export";
+type CompactTabId = StudioTabId;
 type AssetSourceId = "liveryhaus" | "mmt" | "imsa" | "brand";
 
 const STORAGE_LAYERS_KEY = "mmt_skins_studio_layers_v3";
 const STORAGE_VARIANTS_KEY = "mmt_skins_ai_variants_v1";
 const LIVERYHAUS_MANIFEST_URL = "/assets/sponsors/liveryhaus/manifest.json";
 
-const MMT_BRAND_ASSETS: SponsorZipAsset[] = [
-  { id: "mmt-escudo-color", name: "Escudo MMT Color", group: "Escudo", file: "muntrume-escudo-color.png", url: "/assets/brand/muntrume-escudo-color.png", format: "png", width: 1024, height: 1024, proportion: "square-icon", contrast: "neutral", recommendedSlot: "hood", hasAlpha: true, warnings: [], source: "mmt" },
-  { id: "mmt-escudo-white", name: "Escudo MMT Blanco", group: "Escudo", file: "muntrume-escudo-mono-white.svg", url: "/assets/brand/muntrume-escudo-mono-white.svg", format: "svg", width: 1024, height: 1024, proportion: "square-icon", contrast: "dark-bg", recommendedSlot: "hood", hasAlpha: true, warnings: [], source: "mmt" },
-  { id: "mmt-escudo-black", name: "Escudo MMT Negro", group: "Escudo", file: "muntrume-escudo-mono-black.svg", url: "/assets/brand/muntrume-escudo-mono-black.svg", format: "svg", width: 1024, height: 1024, proportion: "square-icon", contrast: "light-bg", recommendedSlot: "hood", hasAlpha: true, warnings: [], source: "mmt" },
-  { id: "mmt-escudo-emerald", name: "Escudo MMT Esmeralda", group: "Escudo", file: "muntrume-escudo-emerald.svg", url: "/assets/brand/muntrume-escudo-emerald.svg", format: "svg", width: 1024, height: 1024, proportion: "square-icon", contrast: "dark-bg", recommendedSlot: "hood", hasAlpha: true, warnings: [], source: "mmt" },
-  { id: "mmt-full-light", name: "MUNTRUME MOTORSPORT Claro", group: "Racing Full", file: "muntrume-racing-full-emerald-light.svg", url: "/assets/brand/muntrume-racing-full-emerald-light.svg", format: "svg", width: 1200, height: 320, proportion: "wide-banner", contrast: "dark-bg", recommendedSlot: "sides_lr", hasAlpha: true, warnings: [], source: "mmt" },
-  { id: "mmt-full-dark", name: "MUNTRUME MOTORSPORT Oscuro", group: "Racing Full", file: "muntrume-racing-full-emerald-dark.svg", url: "/assets/brand/muntrume-racing-full-emerald-dark.svg", format: "svg", width: 1200, height: 320, proportion: "wide-banner", contrast: "light-bg", recommendedSlot: "sides_lr", hasAlpha: true, warnings: [], source: "mmt" },
-  { id: "mmt-full-outline", name: "MUNTRUME MOTORSPORT Outline", group: "Racing Full", file: "muntrume-racing-full-outline.svg", url: "/assets/brand/muntrume-racing-full-outline.svg", format: "svg", width: 1200, height: 320, proportion: "wide-banner", contrast: "dark-bg", recommendedSlot: "sides_lr", hasAlpha: true, warnings: [], source: "mmt" },
-  { id: "mmt-wordmark-light", name: "MUNTRUME Wordmark Blanco", group: "Wordmark", file: "muntrume-racing-wordmark-light.svg", url: "/assets/brand/muntrume-racing-wordmark-light.svg", format: "svg", width: 1200, height: 220, proportion: "wide-banner", contrast: "dark-bg", recommendedSlot: "rear_wing", hasAlpha: true, warnings: [], source: "mmt" },
-  { id: "mmt-wordmark-dark", name: "MUNTRUME Wordmark Oscuro", group: "Wordmark", file: "muntrume-racing-wordmark-dark.svg", url: "/assets/brand/muntrume-racing-wordmark-dark.svg", format: "svg", width: 1200, height: 220, proportion: "wide-banner", contrast: "light-bg", recommendedSlot: "rear_wing", hasAlpha: true, warnings: [], source: "mmt" },
-  { id: "mmt-wordmark-emerald", name: "MUNTRUME Wordmark Esmeralda", group: "Wordmark", file: "muntrume-racing-wordmark-emerald.svg", url: "/assets/brand/muntrume-racing-wordmark-emerald.svg", format: "svg", width: 1200, height: 220, proportion: "wide-banner", contrast: "dark-bg", recommendedSlot: "rear_wing", hasAlpha: true, warnings: [], source: "mmt" },
-  { id: "mmt-domain-light", name: "muntru.me Blanco", group: "Dominio", file: "muntrume-domain-light.svg", url: "/assets/brand/muntrume-domain-light.svg", format: "svg", width: 1200, height: 200, proportion: "wide-banner", contrast: "dark-bg", recommendedSlot: "bumpers", hasAlpha: true, warnings: [], source: "mmt" },
-  { id: "mmt-domain-dark", name: "muntru.me Oscuro", group: "Dominio", file: "muntrume-domain-dark.svg", url: "/assets/brand/muntrume-domain-dark.svg", format: "svg", width: 1200, height: 200, proportion: "wide-banner", contrast: "light-bg", recommendedSlot: "bumpers", hasAlpha: true, warnings: [], source: "mmt" },
-  { id: "mmt-domain-outline", name: "muntru.me Outline", group: "Dominio", file: "muntrume-domain-outline.svg", url: "/assets/brand/muntrume-domain-outline.svg", format: "svg", width: 1200, height: 200, proportion: "wide-banner", contrast: "dark-bg", recommendedSlot: "bumpers", hasAlpha: true, warnings: [], source: "mmt" },
-  { id: "mmt-visor-light", name: "Parabrisas MUNTRUME Claro", group: "Parabrisas", file: "muntrume-visor-strip-light.svg", url: "/assets/brand/muntrume-visor-strip-light.svg", format: "svg", width: 1600, height: 220, proportion: "wide-banner", contrast: "dark-bg", recommendedSlot: "windshield", hasAlpha: true, warnings: [], source: "mmt" },
-  { id: "mmt-visor-dark", name: "Parabrisas MUNTRUME Oscuro", group: "Parabrisas", file: "muntrume-visor-strip-dark.svg", url: "/assets/brand/muntrume-visor-strip-dark.svg", format: "svg", width: 1600, height: 220, proportion: "wide-banner", contrast: "light-bg", recommendedSlot: "windshield", hasAlpha: true, warnings: [], source: "mmt" },
-  { id: "mmt-monogram", name: "Monograma MTM", group: "Monograma", file: "muntrume-monogram-mtm.svg", url: "/assets/brand/muntrume-monogram-mtm.svg", format: "svg", width: 800, height: 420, proportion: "wordmark", contrast: "dark-bg", recommendedSlot: "hood", hasAlpha: true, warnings: [], source: "mmt" },
-];
-
-const LOCAL_BRAND_LOGOS: Array<{ id: string; name: string; file: string; keywords: string[]; contrast: "dark-bg" | "light-bg" | "neutral" }> = [
-  { id: "brand-porsche", name: "Porsche", file: "logo-porsche.svg", keywords: ["porsche", "911", "992", "gt3 r", "cayman", "963", "cup"], contrast: "neutral" },
-  { id: "brand-ferrari", name: "Ferrari", file: "logo-ferrari.svg", keywords: ["ferrari", "296", "488", "499p"], contrast: "neutral" },
-  { id: "brand-mercedes", name: "Mercedes-AMG", file: "logo-mercedes.svg", keywords: ["mercedes", "amg"], contrast: "dark-bg" },
-  { id: "brand-bmw", name: "BMW M", file: "logo-bmw.svg", keywords: ["bmw", "m4", "m8", "m hybrid", "g82"], contrast: "neutral" },
-  { id: "brand-lamborghini", name: "Lamborghini", file: "logo-lambo.svg", keywords: ["lamborghini", "huracan", "temerario"], contrast: "neutral" },
-  { id: "brand-mclaren", name: "McLaren", file: "logo-mclaren.svg", keywords: ["mclaren", "720s", "570s", "mp4"], contrast: "neutral" },
-  { id: "brand-aston", name: "Aston Martin", file: "logo-aston.svg", keywords: ["aston", "vantage", "valkyrie"], contrast: "dark-bg" },
-  { id: "brand-ford", name: "Ford Mustang", file: "logo-ford.svg", keywords: ["ford", "mustang"], contrast: "neutral" },
-  { id: "brand-chevy", name: "Chevrolet Corvette", file: "logo-chevy.svg", keywords: ["chevrolet", "corvette", "camaro", "z06"], contrast: "neutral" },
-  { id: "brand-audi", name: "Audi Sport", file: "logo-audi.svg", keywords: ["audi", "r8", "rs3"], contrast: "dark-bg" },
-  { id: "brand-cadillac", name: "Cadillac", file: "logo-cadillac.svg", keywords: ["cadillac", "v-series"], contrast: "neutral" },
-  { id: "brand-acura", name: "Acura", file: "logo-acura.svg", keywords: ["acura", "arx", "nsx"], contrast: "dark-bg" },
-  { id: "brand-toyota", name: "Toyota Gazoo", file: "logo-toyota.svg", keywords: ["toyota", "gr86", "supra", "camry"], contrast: "neutral" },
-  { id: "brand-honda", name: "Honda", file: "logo-honda.svg", keywords: ["honda", "civic"], contrast: "neutral" },
-  { id: "brand-hyundai", name: "Hyundai N", file: "logo-hyundai.svg", keywords: ["hyundai", "elantra", "veloster"], contrast: "dark-bg" },
-  { id: "brand-mazda", name: "Mazda", file: "logo-mazda.svg", keywords: ["mazda", "mx-5", "mx5"], contrast: "dark-bg" },
-  { id: "brand-dallara", name: "Dallara", file: "logo-dallara.svg", keywords: ["dallara", "p217", "f3", "ir18", "sf23", "sfl"], contrast: "neutral" },
-  { id: "brand-ligier", name: "Ligier", file: "logo-ligier.svg", keywords: ["ligier", "js p320"], contrast: "neutral" },
-];
-
-function makeClassPillSvg(label: string, accent: string, bg: string, fg: string): string {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 112" width="720" height="224"><rect x="4" y="4" width="352" height="104" rx="14" fill="${bg}" stroke="${accent}" stroke-width="6"/><text x="180" y="72" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-size="48" font-weight="900" letter-spacing="4" fill="${fg}">${label}</text></svg>`;
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-}
+const MMT_BRAND_ASSETS: SponsorZipAsset[] = STUDIO_MMT_BRAND_KIT.map((item) => ({
+  id: item.id,
+  name: item.name,
+  group: item.group,
+  file: item.file,
+  url: item.url,
+  format: item.format,
+  width: item.width,
+  height: item.height,
+  proportion: item.proportion,
+  contrast: item.contrast,
+  recommendedSlot: item.recommendedSlot,
+  hasAlpha: true,
+  warnings: [],
+  source: "mmt",
+}));
 
 function buildImsaLocalAssets(): SponsorZipAsset[] {
-  const localSeries = SERIES_DECALS.filter((d) => d.src.startsWith("data:")).map((d) => ({
-    id: d.id,
-    name: d.label,
-    group: d.id.includes("imsa") ? "IMSA" : "iRacing",
-    file: `${d.id}.svg`,
-    url: d.src,
-    format: "svg" as const,
-    width: 640,
-    height: 220,
-    proportion: "wordmark",
-    contrast: (d.id.includes("light") || d.id.includes("gtp") || d.id.includes("gtd-pro") ? "light-bg" : "dark-bg") as "dark-bg" | "light-bg" | "neutral",
-    recommendedSlot: "bumpers",
+  return STUDIO_IMSA_CATALOG.map((item) => ({
+    id: item.id,
+    name: item.name,
+    group: item.group,
+    file: item.file,
+    url: item.url,
+    format: item.format,
+    width: item.width,
+    height: item.height,
+    proportion: item.proportion,
+    contrast: item.contrast,
+    recommendedSlot: item.recommendedSlot,
     hasAlpha: true,
     warnings: [],
-    source: "imsa" as const,
+    source: "imsa",
   }));
-
-  const extraClasses: SponsorZipAsset[] = [
-    { id: "cls-gt3-dark", name: "GT3 Clase (Oscuro)", group: "Clases", file: "gt3-class-dark.svg", url: makeClassPillSvg("GT3", "#10b981", "#090d12", "#f8fafc"), format: "svg", width: 720, height: 224, proportion: "wordmark", contrast: "dark-bg", recommendedSlot: "sides_lr", hasAlpha: true, warnings: [], source: "imsa" },
-    { id: "cls-gt3-light", name: "GT3 Clase (Claro)", group: "Clases", file: "gt3-class-light.svg", url: makeClassPillSvg("GT3", "#0f172a", "#ffffff", "#090d12"), format: "svg", width: 720, height: 224, proportion: "wordmark", contrast: "light-bg", recommendedSlot: "sides_lr", hasAlpha: true, warnings: [], source: "imsa" },
-    { id: "cls-cup-dark", name: "PORSCHE CUP", group: "Clases", file: "cup-class-dark.svg", url: makeClassPillSvg("CUP", "#ef4444", "#090d12", "#f8fafc"), format: "svg", width: 720, height: 224, proportion: "wordmark", contrast: "dark-bg", recommendedSlot: "sides_lr", hasAlpha: true, warnings: [], source: "imsa" },
-    { id: "cls-gt4-dark", name: "GT4 Clase (Oscuro)", group: "Clases", file: "gt4-class-dark.svg", url: makeClassPillSvg("GT4", "#38bdf8", "#090d12", "#f8fafc"), format: "svg", width: 720, height: 224, proportion: "wordmark", contrast: "dark-bg", recommendedSlot: "sides_lr", hasAlpha: true, warnings: [], source: "imsa" },
-    { id: "cls-endurance", name: "ENDURANCE 24H", group: "Clases", file: "endurance-24h.svg", url: makeClassPillSvg("24H", "#f59e0b", "#090d12", "#f8fafc"), format: "svg", width: 720, height: 224, proportion: "wordmark", contrast: "dark-bg", recommendedSlot: "rear_wing", hasAlpha: true, warnings: [], source: "imsa" },
-  ];
-
-  return [...localSeries, ...extraClasses];
 }
 
 function buildBrandAssets(activeCarLabel: string): SponsorZipAsset[] {
   const carLow = activeCarLabel.toLowerCase();
-  const list: SponsorZipAsset[] = LOCAL_BRAND_LOGOS.map((b) => ({
+  const list: SponsorZipAsset[] = STUDIO_BRAND_LOGOS.map((b) => ({
     id: b.id,
     name: b.name,
     group: b.keywords.some((kw) => carLow.includes(kw)) ? "Coche activo" : "Fabricantes",
     file: b.file,
-    url: `/assets/skins/brands/${b.file}`,
+    url: b.url,
     format: "svg",
     width: 512,
     height: 256,
@@ -446,6 +435,7 @@ function drawTransformedImage(
 }
 
 function drawVectorStripeLayer(ctx: CanvasRenderingContext2D, layer: StudioLayer, size: number): void {
+  if (drawParametricLayoutToCanvas(ctx, layer, size)) return;
   const st = layer.stripeConfig;
   if (!st) return;
   ctx.save();
@@ -668,13 +658,28 @@ export function initSponsorZipManager(): void {
 
   restorePersistedLayers();
 
-  // Tabs
+  // Exact 4 Fixed Tabs
   const tabBtns = Array.from(host.querySelectorAll<HTMLButtonElement>("[data-compact-tab]"));
   const tabPanels: Record<CompactTabId, HTMLElement | null> = {
-    slots: document.getElementById("skCompactTab-slots"),
-    layer: document.getElementById("skCompactTab-layer"),
+    brand_slots: document.getElementById("skCompactTab-brand_slots"),
+    layer_uv: document.getElementById("skCompactTab-layer_uv"),
+    cars_local: document.getElementById("skCompactTab-cars_local"),
     export: document.getElementById("skCompactTab-export"),
   };
+
+  // Global Instant Search + Quick Actions Bar
+  const globalSearchInput = document.getElementById("skGlobalMenuSearch") as HTMLInputElement | null;
+  const globalSearchPop = document.getElementById("skGlobalSearchResults");
+  const quickUndoBtn = document.getElementById("skQuickUndoBtn") as HTMLButtonElement | null;
+  const quickRedoBtn = document.getElementById("skQuickRedoBtn") as HTMLButtonElement | null;
+  const quickRelocateBtn = document.getElementById("skAutoPlaceSelectedBtn") as HTMLButtonElement | null;
+  const quickAutoFixUvBtn = document.getElementById("skQuickAutoFixUvBtn") as HTMLButtonElement | null;
+  const activeCarQuickChip = document.getElementById("skActiveCarQuickChip");
+  const jumpToCarsTabBtn = document.getElementById("skJumpToCarsTabBtn") as HTMLButtonElement | null;
+  const safeMirrorLogoBtn = document.getElementById("skSafeMirrorLogoBtn") as HTMLButtonElement | null;
+  const safeRotBtns = Array.from(host.querySelectorAll<HTMLButtonElement>("[data-safe-rot]"));
+  const exportSpecQuickBtn = document.getElementById("skExportSpecQuickBtn") as HTMLButtonElement | null;
+  const exportUvChecklist = document.getElementById("skExportUvChecklist");
 
   // Tab 1: Discipline tabs, subcategories, car selector, team presets, slots, asset sources & Chatbot v2
   const disciplineBtns = Array.from(host.querySelectorAll<HTMLButtonElement>("[data-car-discipline]"));
@@ -703,6 +708,30 @@ export function initSponsorZipManager(): void {
   const luminanceHint = document.getElementById("skSlotLuminanceHint");
   const assetGrid = document.getElementById("skSponsorZipAssetGrid");
   const slotStatusEl = document.getElementById("skCompactSlotStatus");
+
+  // Auto-layout, parametric base layout, default auto-placer & finishes
+  const densityProfileBtns = Array.from(host.querySelectorAll<HTMLButtonElement>("[data-density-profile]"));
+  const shuffleSponsorsBtn = document.getElementById("skShuffleSponsorsBtn") as HTMLButtonElement | null;
+  const restoreAnchorsBtn = document.getElementById("skRestoreAnchorsBtn") as HTMLButtonElement | null;
+  const autoPlaceToggleChk = document.getElementById("skAutoPlaceOnCarChangeChk") as HTMLInputElement | null;
+  const quickFinishBtns = Array.from(host.querySelectorAll<HTMLButtonElement>("[data-quick-finish]"));
+  const autoFixOverlapsBtn = document.getElementById("skAutoFixOverlapsBtn") as HTMLButtonElement | null;
+  const layerAutoFixNotice = document.getElementById("skLayerAutoFixNotice");
+  const localKitsFolderInput = document.getElementById("skLocalKitsFolderInput") as HTMLInputElement | null;
+  const localKitsBadge = document.getElementById("skLocalKitsBadge");
+  const generatePack3Btn = document.getElementById("skGeneratePack3Btn") as HTMLButtonElement | null;
+  const packVariantsGrid = document.getElementById("skPackVariantsGrid");
+  const layoutPresetBtns = Array.from(host.querySelectorAll<HTMLButtonElement>("[data-layout-preset]"));
+  const layoutAngleRange = document.getElementById("skLayoutAngleRange") as HTMLInputElement | null;
+  const layoutThicknessRange = document.getElementById("skLayoutThicknessRange") as HTMLInputElement | null;
+  const layoutContrastRange = document.getElementById("skLayoutContrastRange") as HTMLInputElement | null;
+  const layoutFinishSel = document.getElementById("skLayoutFinishSelect") as HTMLSelectElement | null;
+  const layoutAccentSel = document.getElementById("skLayoutAccentSelect") as HTMLSelectElement | null;
+
+  let activeLayoutPreset: LayoutPresetId = "split_aero";
+  let shuffleStep = 0;
+  let autoPlaceOnCarChange = autoPlaceToggleChk ? autoPlaceToggleChk.checked : true;
+  let activeQuickFinish: "matte" | "satin" | "gloss" | "metallic" = "satin";
 
   // Chatbot v2 controls (compact <details> inside Tab 1)
   const aiPromptInput = document.getElementById("skCompactAiPrompt") as HTMLTextAreaElement | null;
@@ -736,13 +765,14 @@ export function initSponsorZipManager(): void {
 
   let activeDiscipline: IracingDiscipline = "sports_car";
   let activeSubcategory = "all";
-  let activeCarId = "ferrari_296_gt3";
+  let activeCarId = "porsche_911_cup_992_2";
   let recentCars = loadRecentCarIds();
   let favoriteCars = loadFavoriteCarIds();
   let activeSlotId = "sides_lr";
   let activeSource: AssetSourceId = "liveryhaus";
   let allowMultipleInSlot = false;
   let showAllFormats = false;
+  let wordmarkMirrorOverride = false;
   let liveryhausAssets: SponsorZipAsset[] = [];
   let lastAiPlanV2: LiveryPlanV2 | null = null;
   let lastActivePreset: TeamLiveryPreset = loadTeamPresets()[0];
@@ -753,7 +783,9 @@ export function initSponsorZipManager(): void {
   const imsaAssets = buildImsaLocalAssets();
   const activeObjectUrls: string[] = [];
 
-  const setTab = (tab: CompactTabId) => {
+  const setTab = (rawTab: CompactTabId | "slots" | "layer") => {
+    const tab: CompactTabId =
+      rawTab === "slots" ? "brand_slots" : rawTab === "layer" ? "layer_uv" : rawTab;
     for (const btn of tabBtns) {
       const isMatch = btn.dataset.compactTab === tab;
       btn.classList.toggle("is-active", isMatch);
@@ -762,7 +794,7 @@ export function initSponsorZipManager(): void {
     (Object.keys(tabPanels) as CompactTabId[]).forEach((k) => {
       tabPanels[k]?.classList.toggle("sk-hidden", k !== tab);
     });
-    if (tab === "layer") renderActiveLayerTab();
+    if (tab === "layer_uv") renderActiveLayerTab();
     if (tab === "export") renderPreExportAudit();
   };
 
@@ -787,9 +819,12 @@ export function initSponsorZipManager(): void {
 
   const getActiveCarLabel = (): string => getStudioCarById(activeCarId).displayName;
 
-  const updateCarHeaderMetadata = (zones: CarUvZonesManifest) => {
+  const updateCarHeaderMetadata = (zones: CarUvZonesManifest, badgeOverride?: string, isPartialOverride?: boolean) => {
     activeCarZones = zones;
     const carMeta = getIracingCarOrCustom(zones.carId);
+    if (activeCarQuickChip) {
+      activeCarQuickChip.textContent = zones.displayName || carMeta.displayName;
+    }
     if (carPopBadge) {
       const popLbl = popularityBadgeLabel(carMeta.popularity);
       carPopBadge.textContent = popLbl;
@@ -803,9 +838,9 @@ export function initSponsorZipManager(): void {
     if (carMapsBadge) {
       const found = zones.mapCompleteness?.found ?? 0;
       const total = zones.mapCompleteness?.total ?? 6;
-      const ok = found >= total;
-      carMapsBadge.textContent = ok ? `OK · ${found}/${total} mapas` : `${found}/${total} mapas · ${zones.source}`;
-      carMapsBadge.classList.toggle("is-ok", ok);
+      const isPartial = typeof isPartialOverride === "boolean" ? isPartialOverride : found < total;
+      carMapsBadge.textContent = badgeOverride || (isPartial ? "Parcial (fallback OK)" : `OK · ${found}/${total} mapas`);
+      carMapsBadge.classList.toggle("is-ok", !isPartial);
     }
     if (missingKitBar) {
       const missingLocal = !zones.availableAssets?.uvGuide || !zones.availableAssets?.decal;
@@ -874,14 +909,26 @@ export function initSponsorZipManager(): void {
       }
     }
 
-    const zones = await loadCarUvZones(car.carId);
+    const resolved = await resolveCarUvZonesCascade(car.carId);
+    const zones = resolved.zones;
     // Apply discipline-adapted number plates when zones come from class-fallback
     const discSafe = DISCIPLINE_SAFE_ZONES[car.discipline];
     if (zones.source === "class-fallback" && discSafe) {
       zones.numberPlates = discSafe.numberPlates.map((p) => ({ ...p }));
     }
-    updateCarHeaderMetadata(zones);
+    updateCarHeaderMetadata(zones, resolved.badgeText, resolved.isPartial);
+    if (autoPlaceOnCarChange) {
+      const placed = autoPlaceDefaultSponsors(car.carId, zones, MMT_BRAND_ASSETS, liveryhausAssets, {
+        existingLayers: layersStore.getState().present,
+        multiLayer: allowMultipleInSlot,
+      });
+      layersStore.dispatch({ type: "INIT", layers: placed.layers });
+      persistLayers();
+      setSlotStatus(placed.summary);
+    }
     renderSlotsGrid();
+    renderActiveLayerTab();
+    renderPreExportAudit();
     if (activeSource === "brand") renderAssetGrid();
     setTimeout(() => applySlotAutoContrast(activeSlotId, false), 140);
     triggerStudioRedraw();
@@ -922,9 +969,16 @@ export function initSponsorZipManager(): void {
       compactCarSelect.appendChild(og);
     };
 
-    const pinned = list.filter((c) => favoriteCars.includes(c.carId) || recentCars.includes(c.carId));
+    const PRIORITY_CAR_ORDER = ["porsche_911_cup_992_2", "ferrari_296_gt3"];
+    const priorityRank = (id: string) => {
+      const idx = PRIORITY_CAR_ORDER.indexOf(id);
+      return idx >= 0 ? idx : 99;
+    };
+    const pinned = list
+      .filter((c) => PRIORITY_CAR_ORDER.includes(c.carId) || favoriteCars.includes(c.carId) || recentCars.includes(c.carId))
+      .sort((a, b) => priorityRank(a.carId) - priorityRank(b.carId));
     const rest = list.filter((c) => !pinned.includes(c));
-    addGroup("Recientes / Favoritos", pinned);
+    addGroup("Prioritarios / Favoritos", pinned);
     addGroup("Por popularidad", rest);
 
     if (list.some((c) => c.carId === activeCarId)) {
@@ -1312,6 +1366,7 @@ export function initSponsorZipManager(): void {
               <button type="button" data-stack-act="dup" data-id="${item.id}" title="Duplicar">Dup</button>
               <button type="button" data-stack-act="merge" data-id="${item.id}" title="Fusionar hacia abajo">Fus</button>
               <button type="button" data-stack-act="solo" data-id="${item.id}" class="${item.id === storeState.soloLayerId ? "is-on" : ""}" title="Aislar capa (Solo)">Solo</button>
+              <button type="button" data-stack-act="del" data-id="${item.id}" title="Borrar capa">Borrar</button>
             </div>
           </div>
         `;
@@ -1377,9 +1432,17 @@ export function initSponsorZipManager(): void {
 
         <div class="sk-cad-mirror-box">
           <label class="sk-cad-check">
-            <input type="checkbox" id="skLayerFlipXChk" ${layer.transform.mirrorX ? "checked" : ""} />
-            <span>Espejar X</span>
+            <input type="checkbox" id="skLayerFlipXChk" ${layer.transform.mirrorX ? "checked" : ""} ${isWordmark && !wordmarkMirrorOverride && !layer.transform.mirrorX ? "disabled" : ""} />
+            <span>↔ Espejo seguro (Espejar X)${isWordmark && !wordmarkMirrorOverride ? " · bloqueado en wordmark" : ""}</span>
           </label>
+          ${
+            isWordmark
+              ? `<label class="sk-cad-check">
+                  <input type="checkbox" id="skAllowWordmarkMirrorOverrideChk" ${wordmarkMirrorOverride ? "checked" : ""} />
+                  <span>Override explícito (permitir espejo en texto)</span>
+                </label>`
+              : ""
+          }
           ${mirrorWarnHtml}
         </div>
 
@@ -1559,11 +1622,30 @@ export function initSponsorZipManager(): void {
       });
     });
 
+    activeLayerHost.querySelector<HTMLInputElement>("#skAllowWordmarkMirrorOverrideChk")?.addEventListener("change", (ev) => {
+      wordmarkMirrorOverride = Boolean((ev.target as HTMLInputElement).checked);
+      if (!wordmarkMirrorOverride && layer.transform.mirrorX) {
+        layersStore.dispatch({
+          type: "UPDATE_LAYER",
+          id: layer.id,
+          patch: { transform: { ...layer.transform, mirrorX: false } },
+        });
+        persistLayers();
+        triggerStudioRedraw();
+      }
+      renderActiveLayerTab();
+    });
+
     activeLayerHost.querySelector<HTMLInputElement>("#skLayerFlipXChk")?.addEventListener("change", (ev) => {
+      const wantFlip = Boolean((ev.target as HTMLInputElement).checked);
+      if (isWordmark && wantFlip && !wordmarkMirrorOverride) {
+        (ev.target as HTMLInputElement).checked = false;
+        return;
+      }
       layersStore.dispatch({
         type: "UPDATE_LAYER",
         id: layer.id,
-        patch: { transform: { ...layer.transform, mirrorX: (ev.target as HTMLInputElement).checked } },
+        patch: { transform: { ...layer.transform, mirrorX: wantFlip } },
       });
       persistLayers();
       renderActiveLayerTab();
@@ -1612,6 +1694,7 @@ export function initSponsorZipManager(): void {
         else if (act === "dup") layersStore.dispatch({ type: "DUPLICATE_LAYER", id });
         else if (act === "merge") layersStore.dispatch({ type: "MERGE_DOWN", id });
         else if (act === "solo") layersStore.dispatch({ type: "TOGGLE_SOLO", id });
+        else if (act === "del") layersStore.dispatch({ type: "REMOVE_LAYER", id });
         persistLayers();
         renderSlotsGrid();
         renderActiveLayerTab();
@@ -1688,6 +1771,29 @@ export function initSponsorZipManager(): void {
       preExportBar.querySelector("#skAutoFixAndExportBtn")?.addEventListener("click", () => {
         autoFixAllExportIssues();
       });
+    }
+
+    if (exportUvChecklist) {
+      const targetRes = Number(exportResSel?.value) >= 4096 ? 4096 : 2048;
+      const gate = evaluateTradingPaintsExportGate(layersStore.getState().present, activeCarZones, targetRes);
+      const specOn = includeSpecChk ? includeSpecChk.checked : true;
+      exportUvChecklist.innerHTML = [
+        ...gate.checks.map((c) => `<li class="${c.pass ? "is-ok" : c.blocking ? "is-fail" : "is-warn"}">${c.label}</li>`),
+        `<li class="${specOn ? "is-ok" : "is-warn"}">${specOn ? "car_spec PBR incluido + TGA 24-bit" : "car_spec desactivado (solo diffuse TGA)"}</li>`,
+      ].join("");
+
+      if (exportTgaBtn) {
+        exportTgaBtn.disabled = !gate.canExport;
+        exportTgaBtn.title = gate.canExport
+          ? "Aplanar y exportar TGA listo para Trading Paints"
+          : `Bloqueado hasta corregir: ${gate.blockingReason} (usa Auto-fix UV)`;
+      }
+      if (exportTpZipBtn) {
+        exportTpZipBtn.disabled = !gate.canExport;
+        exportTpZipBtn.title = gate.canExport
+          ? "Descargar ZIP completo Trading Paints"
+          : `Bloqueado hasta corregir: ${gate.blockingReason}`;
+      }
     }
   };
 
@@ -2029,12 +2135,433 @@ export function initSponsorZipManager(): void {
     triggerStudioRedraw();
   });
 
-  // Wire Tab buttons
+  // Wire 4 Fixed Tabs
   tabBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
       const next = btn.dataset.compactTab as CompactTabId | undefined;
-      if (next === "slots" || next === "layer" || next === "export") setTab(next);
+      if (next === "brand_slots" || next === "layer_uv" || next === "cars_local" || next === "export") {
+        setTab(next);
+      }
     });
+  });
+
+  jumpToCarsTabBtn?.addEventListener("click", () => setTab("cars_local"));
+
+  // Wire Global Quick Actions Bar (Undo, Redo, Reubicar libre, Auto-fix UV)
+  quickUndoBtn?.addEventListener("click", () => {
+    if (layersStore.canUndo()) {
+      layersStore.dispatch({ type: "UNDO" });
+      persistLayers();
+      renderSlotsGrid();
+      renderActiveLayerTab();
+      renderPreExportAudit();
+      triggerStudioRedraw();
+    } else {
+      (document.getElementById("skUndoBtn") as HTMLButtonElement | null)?.click();
+    }
+  });
+
+  quickRedoBtn?.addEventListener("click", () => {
+    if (layersStore.canRedo()) {
+      layersStore.dispatch({ type: "REDO" });
+      persistLayers();
+      renderSlotsGrid();
+      renderActiveLayerTab();
+      renderPreExportAudit();
+      triggerStudioRedraw();
+    } else {
+      (document.getElementById("skRedoBtn") as HTMLButtonElement | null)?.click();
+    }
+  });
+
+  quickRelocateBtn?.addEventListener("click", () => {
+    const st = layersStore.getState();
+    const sel = st.present.find((l) => l.id === st.selectedLayerId && (l.kind === "sponsor" || l.kind === "decal"));
+    if (!sel) return;
+    const numZones = activeCarZones.numberPlates.length > 0 ? activeCarZones.numberPlates : DEFAULT_NUMBER_ZONES;
+    const fitted = autoFitSponsorLayer(toLegacySponsorLayer(sel), numZones);
+    layersStore.dispatch({
+      type: "UPDATE_LAYER",
+      id: sel.id,
+      patch: {
+        transform: {
+          ...sel.transform,
+          x: fitted.offsetX,
+          y: fitted.offsetY,
+          scaleX: fitted.scale,
+          scaleY: fitted.scale,
+        },
+      },
+    });
+    persistLayers();
+    renderActiveLayerTab();
+    renderPreExportAudit();
+    triggerStudioRedraw();
+    setSlotStatus(`Capa "${sel.name}" reubicada en zona visible libre.`);
+  });
+
+  quickAutoFixUvBtn?.addEventListener("click", () => {
+    const logs = autoFixAllExportIssues();
+    setSlotStatus(`Auto-fix UV: ${logs[0] || "OK (safe-zone >= 15 %)"}`);
+  });
+
+  // Wire Safe Rotation & Safe Mirror buttons in Tab 2 to ALSO operate on active layersStore layer
+  safeRotBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const st = layersStore.getState();
+      const sel = st.present.find((l) => l.id === st.selectedLayerId);
+      if (!sel) return;
+      layersStore.dispatch({
+        type: "UPDATE_LAYER",
+        id: sel.id,
+        patch: { transform: { ...sel.transform, rotation: Number(btn.dataset.safeRot) || 0 } },
+      });
+      persistLayers();
+      renderActiveLayerTab();
+      triggerStudioRedraw();
+    });
+  });
+
+  safeMirrorLogoBtn?.addEventListener("click", () => {
+    const st = layersStore.getState();
+    const sel = st.present.find((l) => l.id === st.selectedLayerId);
+    if (!sel) return;
+    const isWordmark = isTextOrWordmarkAsset(sel.name, sel.assetFile || "");
+    if (isWordmark && !wordmarkMirrorOverride) {
+      setSlotStatus("Espejo seguro: bloqueado en wordmark para evitar texto invertido (activa Override en Capa y UV).");
+      return;
+    }
+    layersStore.dispatch({
+      type: "UPDATE_LAYER",
+      id: sel.id,
+      patch: { transform: { ...sel.transform, mirrorX: !sel.transform.mirrorX } },
+    });
+    persistLayers();
+    renderActiveLayerTab();
+    renderPreExportAudit();
+    triggerStudioRedraw();
+  });
+
+  exportSpecQuickBtn?.addEventListener("click", () => {
+    (document.getElementById("skExportSpecBtn") as HTMLButtonElement | null)?.click();
+  });
+  includeSpecChk?.addEventListener("change", renderPreExportAudit);
+
+  // Wire Global Instant Search across logos, sponsors, cars, layers, and actions
+  const renderGlobalSearch = () => {
+    if (!globalSearchInput || !globalSearchPop) return;
+    const q = globalSearchInput.value.trim();
+    if (!q) {
+      globalSearchPop.classList.add("sk-hidden");
+      globalSearchPop.innerHTML = "";
+      return;
+    }
+    const allAssets = [
+      ...deduplicateSponsorAssets(liveryhausAssets, { showAllFormats }).map((a: SponsorZipAsset) => ({
+        id: a.id,
+        name: a.name,
+        group: a.groupLabel || a.group,
+        source: "liveryhaus" as const,
+      })),
+      ...MMT_BRAND_ASSETS.map((a) => ({ id: a.id, name: a.name, group: a.group, source: "mmt" as const })),
+      ...imsaAssets.map((a) => ({ id: a.id, name: a.name, group: a.group, source: "imsa" as const })),
+      ...buildBrandAssets(getActiveCarLabel()).map((a) => ({ id: a.id, name: a.name, group: a.group, source: "brand" as const })),
+    ];
+    const allCars = [
+      ...listCarsByDiscipline("sports_car"),
+      ...listCarsByDiscipline("formula"),
+      ...listCarsByDiscipline("oval"),
+      ...listCarsByDiscipline("dirt"),
+    ];
+    const matches = searchStudioMenu(q, {
+      assets: allAssets,
+      cars: allCars,
+      layers: layersStore.getState().present.map((l) => ({ id: l.id, name: l.name, kind: l.kind, slot: l.slot })),
+    });
+    if (matches.length === 0) {
+      globalSearchPop.innerHTML = `<div class="sk-cad-empty-inline">Sin coincidencias para "${q}".</div>`;
+      globalSearchPop.classList.remove("sk-hidden");
+      return;
+    }
+    globalSearchPop.innerHTML = "";
+    for (const m of matches) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sk-cad-gsearch-item";
+      btn.setAttribute("role", "option");
+      btn.innerHTML = `<span>${m.label}</span><small>${m.subtitle}</small>`;
+      btn.addEventListener("click", () => {
+        globalSearchPop.classList.add("sk-hidden");
+        globalSearchInput.value = "";
+        if (m.kind === "car" && m.carId) {
+          setTab("cars_local");
+          void selectStudioCar(m.carId, true);
+          return;
+        }
+        if (m.kind === "layer" && m.layerId) {
+          layersStore.dispatch({ type: "SELECT_LAYER", id: m.layerId });
+          setTab("layer_uv");
+          return;
+        }
+        if (m.kind === "asset" && m.assetSource) {
+          setTab("brand_slots");
+          activeSource = m.assetSource;
+          sourceBtns.forEach((b) => {
+            const on = b.dataset.assetSource === activeSource;
+            b.classList.toggle("is-active", on);
+            b.setAttribute("aria-pressed", on ? "true" : "false");
+          });
+          if (searchInput) searchInput.value = m.label;
+          renderAssetGrid();
+          return;
+        }
+        if (m.tab !== "global") setTab(m.tab);
+        if (m.domId) {
+          const targetEl = document.getElementById(m.domId);
+          const parentDetails = targetEl?.closest("details");
+          if (parentDetails) parentDetails.open = true;
+          if (m.kind === "action" && targetEl instanceof HTMLButtonElement) {
+            targetEl.click();
+          } else {
+            targetEl?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            if (targetEl instanceof HTMLElement) targetEl.focus();
+          }
+        }
+      });
+      globalSearchPop.appendChild(btn);
+    }
+    globalSearchPop.classList.remove("sk-hidden");
+  };
+
+  globalSearchInput?.addEventListener("input", renderGlobalSearch);
+  globalSearchInput?.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") {
+      globalSearchInput.value = "";
+      globalSearchPop?.classList.add("sk-hidden");
+    }
+  });
+  document.addEventListener("click", (ev) => {
+    if (!globalSearchPop || globalSearchPop.classList.contains("sk-hidden")) return;
+    if (ev.target instanceof Element && !ev.target.closest(".sk-cad-gsearch-wrap")) {
+      globalSearchPop.classList.add("sk-hidden");
+    }
+  });
+
+  // Wire 1-Click Rapid Sponsor Auto-Layout (Clean/Factory · Team Endurance · Full Grid · Re-barajar · Restaurar anclaje)
+  const getLiveLuminanceMap = () => {
+    const hood = sampleSlotMeanLuminance("hood");
+    const side = sampleSlotMeanLuminance("sides_lr");
+    const wing = sampleSlotMeanLuminance("rear_wing");
+    const bumper = sampleSlotMeanLuminance("bumpers");
+    const windshield = sampleSlotMeanLuminance("windshield");
+    return {
+      ...(hood !== null ? { hood: hood / 255 } : {}),
+      ...(side !== null ? { side_l: side / 255, side_r: side / 255 } : {}),
+      ...(wing !== null ? { wing: wing / 255 } : {}),
+      ...(bumper !== null ? { bumper: bumper / 255 } : {}),
+      ...(windshield !== null ? { windshield: windshield / 255 } : {}),
+    };
+  };
+
+  densityProfileBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const profile = (btn.dataset.densityProfile || "team_endurance") as SponsorDensityProfile;
+      densityProfileBtns.forEach((b) => b.classList.toggle("is-active", b === btn));
+      const res = generateSponsorAutoLayout(profile, activeCarZones, liveryhausAssets, {
+        existingLayers: layersStore.getState().present,
+        multiLayer: allowMultipleInSlot,
+        liveLuminance: getLiveLuminanceMap(),
+      });
+      layersStore.dispatch({ type: "INIT", layers: res.layers });
+      persistLayers();
+      renderSlotsGrid();
+      renderActiveLayerTab();
+      renderPreExportAudit();
+      triggerStudioRedraw();
+      setSlotStatus(res.summary);
+    });
+  });
+
+  shuffleSponsorsBtn?.addEventListener("click", () => {
+    shuffleStep++;
+    const res = shuffleSponsorPositions(layersStore.getState().present, activeCarZones, shuffleStep);
+    layersStore.dispatch({ type: "INIT", layers: res.layers });
+    persistLayers();
+    renderSlotsGrid();
+    renderActiveLayerTab();
+    renderPreExportAudit();
+    triggerStudioRedraw();
+    setSlotStatus(res.summary);
+  });
+
+  restoreAnchorsBtn?.addEventListener("click", () => {
+    const res = restoreTemplateAnchors(layersStore.getState().present, activeCarZones);
+    layersStore.dispatch({ type: "INIT", layers: res.layers });
+    persistLayers();
+    renderSlotsGrid();
+    renderActiveLayerTab();
+    renderPreExportAudit();
+    triggerStudioRedraw();
+    setSlotStatus(res.summary);
+  });
+
+  // Wire Parametric Base Layouts (Split Aero, Endurance Band, Heritage Stripes, Stealth Accent) strictly below sponsors
+  const applyActiveParametricLayout = () => {
+    const hasImportedBase = layersStore.getState().present.some((l) => l.kind === "base" && l.sourceTag === "imported");
+    const angleDeg = Number(layoutAngleRange?.value ?? -16);
+    const thickness = Number(layoutThicknessRange?.value ?? 0.14);
+    const contrast = Number(layoutContrastRange?.value ?? 0.85);
+    const finish = (layoutFinishSel?.value || "satin") as "matte" | "satin" | "gloss" | "metallic";
+    const accentTone = (layoutAccentSel?.value || "emerald") as AccentTone;
+
+    const aOut = document.getElementById("skLayoutAngleVal");
+    const tOut = document.getElementById("skLayoutThicknessVal");
+    const cOut = document.getElementById("skLayoutContrastVal");
+    if (aOut) aOut.textContent = `${angleDeg}°`;
+    if (tOut) tOut.textContent = `${Math.round(thickness * 100)}%`;
+    if (cOut) cOut.textContent = `${Math.round(contrast * 100)}%`;
+
+    const compiled = compileLayoutPresetToLayers(
+      activeLayoutPreset,
+      { angleDeg, thickness, contrast, finish, accentTone },
+      activeCarZones,
+      { preserveImportedBase: hasImportedBase },
+    );
+    const merged = mergeLayoutBelowSponsors(layersStore.getState().present, compiled.layers);
+    layersStore.dispatch({ type: "INIT", layers: merged });
+    persistLayers();
+    renderActiveLayerTab();
+    renderPreExportAudit();
+    triggerStudioRedraw();
+  };
+
+  layoutPresetBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeLayoutPreset = (btn.dataset.layoutPreset || "split_aero") as LayoutPresetId;
+      layoutPresetBtns.forEach((b) => b.classList.toggle("is-active", b === btn));
+      applyActiveParametricLayout();
+      setSlotStatus(`Layout base ${activeLayoutPreset} aplicado bajo las capas de sponsors.`);
+    });
+  });
+
+  [layoutAngleRange, layoutThicknessRange, layoutContrastRange, layoutFinishSel, layoutAccentSel].forEach((el) => {
+    el?.addEventListener("input", applyActiveParametricLayout);
+    el?.addEventListener("change", applyActiveParametricLayout);
+  });
+
+  // Wire Prompt-to-Pack AI Chatbot (generates 3 coherent editable variants in IndexedDB)
+  const renderPackVariantButtons = (pack: GeneratedLiveryPack, activeVariantId: string) => {
+    if (!packVariantsGrid) return;
+    packVariantsGrid.classList.remove("sk-hidden");
+    packVariantsGrid.innerHTML = "";
+    for (const v of pack.variants) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = `sk-cad-chip${v.id === activeVariantId ? " is-active" : ""}`;
+      b.dataset.packVariant = v.id;
+      b.textContent = `${v.label} (${v.finish})`;
+      b.addEventListener("click", () => {
+        layersStore.dispatch({ type: "INIT", layers: v.layers.map((l) => ({ ...l })) });
+        persistLayers();
+        renderSlotsGrid();
+        renderActiveLayerTab();
+        renderPreExportAudit();
+        triggerStudioRedraw();
+        renderPackVariantButtons(pack, v.id);
+        renderAiCardSummary({
+          paletteAndFinish: `Pack #${pack.plan.teamNumber} · ${v.label} (${v.finish})`,
+          zonesLine: `Layout: ${v.layoutId} · ${v.layers.length} capas editables (IndexedDB)`,
+          collisionLine: v.validation.ok ? "Trading Paints OK · safe-zone >= 15 %" : `Avisos: ${v.validation.issues.length}`,
+        });
+      });
+      packVariantsGrid.appendChild(b);
+    }
+  };
+
+  generatePack3Btn?.addEventListener("click", async () => {
+    const prompt = aiPromptInput?.value.trim() || `#16 endurance ${activeCarZones.displayName} con MUNTRUME y liveryhaus`;
+    const pack = generateLiveryPack(prompt, activeCarZones, liveryhausAssets);
+    await saveLiveryPackToIndexedDb(pack);
+    if (pack.plan.carId !== activeCarId) {
+      await selectStudioCar(pack.plan.carId, true);
+    }
+    const primary = pack.variants[0];
+    layersStore.dispatch({ type: "INIT", layers: primary.layers.map((l) => ({ ...l })) });
+    persistLayers();
+    renderSlotsGrid();
+    renderActiveLayerTab();
+    renderPreExportAudit();
+    triggerStudioRedraw();
+    renderPackVariantButtons(pack, primary.id);
+    renderAiCardSummary({
+      paletteAndFinish: `Pack 3 variantes guardado en IndexedDB (#${pack.plan.teamNumber} · ${pack.plan.style})`,
+      zonesLine: `Variantes: Principal · Oscura/Nocturna · Limpia/Media (${primary.layers.length} capas editables)`,
+      collisionLine: primary.validation.ok ? "Trading Paints OK · safe-zone >= 15 % · mirrorX OFF" : primary.validation.summary,
+    });
+  });
+
+  // Wire Auto-colocar al cambiar coche toggle (ON by default)
+  autoPlaceToggleChk?.addEventListener("change", () => {
+    autoPlaceOnCarChange = Boolean(autoPlaceToggleChk.checked);
+    setSlotStatus(
+      autoPlaceOnCarChange
+        ? "Auto-colocador activo: al cambiar coche o importar plantilla se colocan MUNTRUME, Liveryhaus, serie y marca."
+        : "Auto-colocador en modo manual.",
+    );
+  });
+
+  // Wire 1-click Finish Presets (Mate / Satinado / Brillo / Metálico -> preview + car_spec)
+  quickFinishBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const f = (btn.dataset.quickFinish || "satin") as "matte" | "satin" | "gloss" | "metallic";
+      activeQuickFinish = f;
+      quickFinishBtns.forEach((b) => b.classList.toggle("is-active", b === btn));
+      if (layoutFinishSel) layoutFinishSel.value = f;
+      // Sync to native studio-app.ts finish preset button so 3D PBR + car_spec stay in sync
+      const nativePresetBtn = document.querySelector<HTMLButtonElement>(`[data-finish-preset="${f}"]`);
+      nativePresetBtn?.click();
+      // Update any base/stripe layers finish metadata
+      const cur = layersStore.getState().present.map((l) =>
+        l.kind === "base" || l.kind === "stripe" ? { ...l, finish: f } : l,
+      );
+      layersStore.dispatch({ type: "INIT", layers: cur });
+      persistLayers();
+      triggerStudioRedraw();
+      if (layerAutoFixNotice) {
+        layerAutoFixNotice.textContent = `Acabado ${f} activo (preview + car_spec_${activeCarZones.carId}.tga sincronizado).`;
+      }
+    });
+  });
+
+  // Wire Auto-corregir solapes button in Tab 2 with 1-line summary
+  autoFixOverlapsBtn?.addEventListener("click", () => {
+    const logs = autoFixAllExportIssues();
+    const oneLine = logs[0] || "Todas las capas respetan safe-zone >= 15 % y dorsales.";
+    if (layerAutoFixNotice) layerAutoFixNotice.textContent = `Auto-corregir solapes: ${oneLine}`;
+    setSlotStatus(`Auto-corregir solapes: ${oneLine}`);
+  });
+
+  // Index local templates with hash dedup when folder input changes (preserves saved skins!)
+  localKitsFolderInput?.addEventListener("change", async () => {
+    const files = Array.from(localKitsFolderInput.files || []);
+    if (files.length === 0) return;
+    const res = await indexLocalTemplateFiles(files);
+    if (localKitsBadge) localKitsBadge.textContent = res.summary;
+    const resolved = await resolveCarUvZonesCascade(activeCarId);
+    updateCarHeaderMetadata(resolved.zones, resolved.badgeText, resolved.isPartial);
+    if (autoPlaceOnCarChange) {
+      const placed = autoPlaceDefaultSponsors(activeCarId, resolved.zones, MMT_BRAND_ASSETS, liveryhausAssets, {
+        existingLayers: layersStore.getState().present,
+        multiLayer: allowMultipleInSlot,
+        liveLuminance: getLiveLuminanceMap(),
+      });
+      layersStore.dispatch({ type: "INIT", layers: placed.layers });
+      persistLayers();
+      renderSlotsGrid();
+      renderActiveLayerTab();
+      renderPreExportAudit();
+      triggerStudioRedraw();
+    }
   });
 
   // Wire Tab 1 controls
@@ -2120,7 +2647,7 @@ export function initSponsorZipManager(): void {
     const canvas = document.getElementById("skUvCanvas") as HTMLCanvasElement | null;
     if (!canvas) return;
     const res = Number(exportResSel?.value) >= 4096 ? 4096 : 2048;
-    const finish = inferBaseFinishFromLayers(layersStore.getState().present, "matte");
+    const finish = inferBaseFinishFromLayers(layersStore.getState().present, activeQuickFinish);
     const custId = (document.getElementById("skCustomerId") as HTMLInputElement | null)?.value || "994512";
     if (exportStatusEl) exportStatusEl.textContent = `Empaquetando ZIP Trading Paints (${res}×${res}) en Worker...`;
     try {
@@ -2163,7 +2690,16 @@ export function initSponsorZipManager(): void {
         asGhostReference: Boolean(importGhostChk?.checked),
       });
       layersStore.dispatch({ type: "ADD_LAYER", layer: imported.layer, insertAboveImportedBase: false });
+      if (autoPlaceOnCarChange) {
+        const placed = autoPlaceDefaultSponsors(activeCarId, activeCarZones, MMT_BRAND_ASSETS, liveryhausAssets, {
+          existingLayers: layersStore.getState().present,
+          multiLayer: allowMultipleInSlot,
+          liveLuminance: getLiveLuminanceMap(),
+        });
+        layersStore.dispatch({ type: "INIT", layers: placed.layers });
+      }
       persistLayers();
+      renderSlotsGrid();
       renderActiveLayerTab();
       renderPreExportAudit();
       triggerStudioRedraw();

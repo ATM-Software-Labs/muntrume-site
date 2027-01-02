@@ -526,54 +526,65 @@ const skinsSeoSchema = {
         </div>
       </section>
 
-      <!-- RIGHT COLUMN: Compact 3-Tab CAD Inspector (1. Marca y Slots · 2. Capa activa · 3. Exportar) -->
+      <!-- RIGHT COLUMN: Unified 4-Tab CAD Inspector (Search + Quick Actions + 1. Marca y Slots · 2. Capa y UV · 3. Coches y Local · 4. Exportar) -->
       <aside class="sk-inspector" id="skCompactInspector">
-        <div class="sk-cad-tabs" role="tablist" aria-label="Panel lateral del editor">
-          <button type="button" class="sk-cad-tab is-active" data-compact-tab="slots" role="tab" aria-selected="true">Marca y Slots</button>
-          <button type="button" class="sk-cad-tab" data-compact-tab="layer" role="tab" aria-selected="false">Capa activa</button>
-          <button type="button" class="sk-cad-tab" data-compact-tab="export" role="tab" aria-selected="false">Exportar</button>
+        <!-- 1. Global Instant Search (logos, sponsors, cars, layers, actions) -->
+        <div class="sk-cad-global-head">
+          <div class="sk-cad-gsearch-wrap">
+            <input
+              id="skGlobalMenuSearch"
+              type="search"
+              class="sk-cad-input sk-cad-gsearch-input"
+              placeholder="Buscar logos, sponsors, coches, capas o acciones..."
+              aria-label="Buscador global del estudio"
+              autocomplete="off"
+            />
+            <div id="skGlobalSearchResults" class="sk-cad-gsearch-pop sk-hidden" role="listbox" aria-label="Resultados de búsqueda instantánea"></div>
+          </div>
+
+          <!-- 2. Always-Visible Quick Actions Bar -->
+          <div id="skQuickActionsBar" class="sk-cad-quickbar" role="toolbar" aria-label="Acciones rápidas">
+            <button type="button" id="skCompactClearBadgesBtn" class="sk-cad-qbtn sk-cad-qbtn--danger" title="Vacía todas las insignias y sponsors en 1 clic">Vaciar insignias (1 clic)</button>
+            <button type="button" id="skQuickUndoBtn" class="sk-cad-qbtn" title="Deshacer último cambio (Ctrl+Z)">Undo</button>
+            <button type="button" id="skQuickRedoBtn" class="sk-cad-qbtn" title="Rehacer cambio (Ctrl+Y)">Redo</button>
+            <button type="button" id="skAutoPlaceSelectedBtn" class="sk-cad-qbtn" title="Reubica el logo o capa seleccionada en zona visible libre sin tapar dorsales">Reubicar libre</button>
+            <button type="button" id="skQuickAutoFixUvBtn" class="sk-cad-qbtn sk-cad-qbtn--accent" title="Corrige automáticamente safe-zone >= 15 %, dorsales y wordmarks espejados">Auto-fix UV</button>
+          </div>
+
+          <!-- 3. Exact 4 Fixed Tabs -->
+          <div class="sk-cad-tabs sk-cad-tabs--4" role="tablist" aria-label="4 pestañas fijas del panel lateral">
+            <button type="button" id="skTabBtn-brand_slots" class="sk-cad-tab is-active" data-compact-tab="brand_slots" role="tab" aria-selected="true">Marca y Slots</button>
+            <button type="button" id="skTabBtn-layer_uv" class="sk-cad-tab" data-compact-tab="layer_uv" role="tab" aria-selected="false">Capa y UV</button>
+            <button type="button" id="skTabBtn-cars_local" class="sk-cad-tab" data-compact-tab="cars_local" role="tab" aria-selected="false">Coches y Local</button>
+            <button type="button" id="skTabBtn-export" class="sk-cad-tab" data-compact-tab="export" role="tab" aria-selected="false">Exportar</button>
+          </div>
         </div>
 
         <!-- TAB 1: MARCA Y SLOTS -->
-        <section id="skCompactTab-slots" class="sk-cad-pane" role="tabpanel" aria-label="Marca y Slots">
-          <div class="sk-cad-car-box">
-            <div class="sk-cad-disciplines" role="tablist" aria-label="Disciplina iRacing">
-              <button type="button" class="sk-cad-disc-tab is-active" data-car-discipline="sports_car" role="tab" aria-selected="true">Sports Car</button>
-              <button type="button" class="sk-cad-disc-tab" data-car-discipline="formula" role="tab" aria-selected="false">Formula</button>
-              <button type="button" class="sk-cad-disc-tab" data-car-discipline="oval" role="tab" aria-selected="false">Oval</button>
-              <button type="button" class="sk-cad-disc-tab" data-car-discipline="dirt" role="tab" aria-selected="false">Dirt</button>
+        <section id="skCompactTab-brand_slots" class="sk-cad-pane" role="tabpanel" aria-label="Marca y Slots">
+          <div class="sk-cad-active-car-strip">
+            <span id="skActiveCarQuickChip" class="sk-cad-active-car-label">Porsche 911 Cup (992.2)</span>
+            <button type="button" id="skJumpToCarsTabBtn" class="sk-cad-link-btn">Cambiar coche</button>
+          </div>
+
+          <div id="skAutoLayoutBox" class="sk-cad-section">
+            <div class="sk-cad-section-head">
+              <span>Maquetación rápida (1 clic)</span>
+              <span class="sk-cad-hint">Safe-zone &gt;= 15 %</span>
             </div>
-            <div class="sk-cad-class-chips" id="skCarSubcatChips" role="group" aria-label="Filtrar coches por subcategoría">
-              <button type="button" class="sk-cad-chip is-active" data-car-class="all">Todos</button>
-              <button type="button" class="sk-cad-chip" data-car-class="GT3">GT3</button>
-              <button type="button" class="sk-cad-chip" data-car-class="Cup">Cup</button>
-              <button type="button" class="sk-cad-chip" data-car-class="GT4">GT4</button>
-              <button type="button" class="sk-cad-chip" data-car-class="GTP">GTP</button>
+            <div class="sk-cad-shortcuts-row" role="group" aria-label="Perfiles de densidad de sponsors">
+              <button type="button" id="skAutoLayoutCleanBtn" class="sk-cad-chip" data-density-profile="clean_factory">Clean / Factory</button>
+              <button type="button" id="skAutoLayoutEnduranceBtn" class="sk-cad-chip is-active" data-density-profile="team_endurance">Team Endurance</button>
+              <button type="button" id="skAutoLayoutFullBtn" class="sk-cad-chip" data-density-profile="full_grid">Full Grid</button>
             </div>
             <div class="sk-cad-row">
-              <input id="skCompactCarFilterInput" type="search" class="sk-cad-input sk-cad-input--xs" placeholder="Buscar coche..." aria-label="Buscar coche" />
-              <span id="skRosterCountBadge" class="sk-cad-roster-badge" title="Plantillas y guías UV detectadas por disciplina">Listos</span>
+              <button type="button" id="skShuffleSponsorsBtn" class="sk-cad-btn sk-cad-btn--xs" style="flex:1;">Re-barajar posiciones</button>
+              <button type="button" id="skRestoreAnchorsBtn" class="sk-cad-btn sk-cad-btn--xs" style="flex:1;">Restaurar anclaje de plantilla</button>
             </div>
-            <div class="sk-cad-topbar">
-              <select id="skCompactCarSelect" class="sk-cad-select" aria-label="Coche activo"></select>
-              <button type="button" id="skCompactCarFavBtn" class="sk-cad-btn sk-cad-btn--xs" title="Marcar coche favorito">Fav</button>
-              <button type="button" id="skCompactClearBadgesBtn" class="sk-cad-btn sk-cad-btn--danger sk-cad-btn--xs">Vaciar insignias</button>
-            </div>
-            <div class="sk-cad-audit-row">
-              <span id="skCarPopBadge" class="sk-cad-pop-badge">Top</span>
-              <span id="skCarMapsBadge" class="sk-cad-map-badge">UV listo</span>
-              <button type="button" id="skRegenManifestInfoBtn" class="sk-cad-link-btn">Regenerar manifest</button>
-            </div>
-            <div id="skMissingLocalKitBar" class="sk-cad-fallback-bar sk-hidden">
-              <span>Sin plantilla local</span>
-              <button type="button" id="skUseGenericUvBtn" class="sk-cad-btn sk-cad-btn--xs">Usar plantilla base / UV genérico</button>
-            </div>
-            <div class="sk-cad-team-presets" aria-label="Presets de equipo Muntrume Motorsport">
-              <button type="button" class="sk-cad-chip" data-team-preset="mmt_16">#16 Mustang</button>
-              <button type="button" class="sk-cad-chip" data-team-preset="mmt_1">#1 Porsche</button>
-              <button type="button" class="sk-cad-chip" data-team-preset="mmt_22">#22 McLaren</button>
-              <button type="button" id="skCloneTeamPresetBtn" class="sk-cad-chip" title="Clonar preset actual al coche activo sin quemar dorsales">Clonar aquí</button>
-            </div>
+            <label class="sk-cad-check">
+              <input id="skAutoPlaceOnCarChangeChk" type="checkbox" checked />
+              <span>Auto-colocar al cambiar coche</span>
+            </label>
           </div>
 
           <div class="sk-cad-section">
@@ -584,16 +595,24 @@ const skinsSeoSchema = {
             <div id="skCompactSlotsGrid" class="sk-cad-slots" aria-label="Slots fijos del vehículo"></div>
             <label class="sk-cad-check sk-cad-multi-toggle">
               <input id="skAllowMultiSlotChk" type="checkbox" />
-              <span>Permitir múltiples capas en este slot</span>
+              <span>Multi-capa (apilar en este slot)</span>
             </label>
           </div>
 
           <div class="sk-cad-section sk-cad-catalog">
             <div class="sk-cad-sources" role="group" aria-label="Fuente de insignias y sponsors">
-              <button type="button" class="sk-cad-src-btn is-active" data-asset-source="liveryhaus" aria-pressed="true">Liveryhaus</button>
-              <button type="button" class="sk-cad-src-btn" data-asset-source="mmt" aria-pressed="false">MMT</button>
-              <button type="button" class="sk-cad-src-btn" data-asset-source="imsa" aria-pressed="false">IMSA</button>
-              <button type="button" class="sk-cad-src-btn" data-asset-source="brand" aria-pressed="false">Marca</button>
+              <button type="button" id="skSrcBtn-liveryhaus" class="sk-cad-src-btn is-active" data-asset-source="liveryhaus" aria-pressed="true">Liveryhaus</button>
+              <button type="button" id="skSrcBtn-mmt" class="sk-cad-src-btn" data-asset-source="mmt" aria-pressed="false">MMT</button>
+              <button type="button" id="skSrcBtn-imsa" class="sk-cad-src-btn" data-asset-source="imsa" aria-pressed="false">IMSA</button>
+              <button type="button" id="skSrcBtn-brand" class="sk-cad-src-btn" data-asset-source="brand" aria-pressed="false">Marca</button>
+            </div>
+
+            <div class="sk-cad-shortcuts-row" role="group" aria-label="Atajos Brand Kit MMT y Catálogo">
+              <button type="button" id="skQuickAddMmtLogoBtn" class="sk-cad-chip">+ MMT</button>
+              <button type="button" id="skQuickAddWebBtn" class="sk-cad-chip">+ muntru.me</button>
+              <button type="button" id="skDecalTeamTextOnlyBtn" class="sk-cad-chip" title="Añadir letras MUNTRUME MOTORSPORT sin icono">+ Letras</button>
+              <button type="button" id="skOpenImsaLogosBtn" class="sk-cad-chip" title="Abrir catálogo completo filtrado en IMSA">IMSA 128</button>
+              <button type="button" id="skOpenSponsorsModalBtn" class="sk-cad-chip">+ Catálogo</button>
             </div>
 
             <div class="sk-cad-filters">
@@ -612,7 +631,7 @@ const skinsSeoSchema = {
               <input id="skSponsorZipSearch" type="search" class="sk-cad-input" placeholder="Buscar diseño..." aria-label="Buscar logo" />
               <label id="skLiveryhausFilterRow" class="sk-cad-switch" title="Mostrar duplicados PNG y SVG por separado">
                 <input id="skShowAllFormatsChk" type="checkbox" />
-                <span>Ver PNG/SVG</span>
+                <span>Ver todos los formatos</span>
               </label>
             </div>
 
@@ -628,10 +647,14 @@ const skinsSeoSchema = {
           </div>
 
           <details id="skCompactAiDetails" class="sk-cad-adv">
-            <summary>Chatbot de Skins v2 · Diseño y migración</summary>
+            <summary>Chatbot de Skins v2 · Prompt-to-Pack (3 variantes)</summary>
             <div class="sk-cad-adv-body">
-              <textarea id="skCompactAiPrompt" class="sk-cad-textarea" rows="2" placeholder="Ej: GT Endurance Paul Ricard rojo mate con MUNTRUME en puertas y liveryhaus en alerón · o pasa este Ferrari 296 GT3 al Porsche 911 Cup 992.2"></textarea>
-              <button type="button" id="skCompactAiGenBtn" class="sk-cad-btn sk-cad-btn--accent">Generar / Migrar (v2)</button>
+              <textarea id="skCompactAiPrompt" class="sk-cad-textarea" rows="2" placeholder="Ej: #16 Endurance Paul Ricard rojo mate con MUNTRUME en puertas y liveryhaus en alerón · o porsche_911_cup_992_2 retro"></textarea>
+              <div class="sk-cad-row">
+                <button type="button" id="skCompactAiGenBtn" class="sk-cad-btn sk-cad-btn--xs" style="flex:1;">Generar / Migrar (v2)</button>
+                <button type="button" id="skGeneratePack3Btn" class="sk-cad-btn sk-cad-btn--accent sk-cad-btn--xs" style="flex:1;">Generar Pack 3 variantes</button>
+              </div>
+              <div id="skPackVariantsGrid" class="sk-cad-shortcuts-row sk-hidden" role="group" aria-label="Variantes editables del pack en IndexedDB"></div>
               <div id="skCompactAiSummary" class="sk-cad-ai-card" role="status">
                 <span>Paleta y acabado: listo (modo estricto MMT + Liveryhaus)</span>
                 <span>Zonas: safe-zone &gt;= 15 % · mirrorX OFF</span>
@@ -647,14 +670,243 @@ const skinsSeoSchema = {
           </details>
         </section>
 
-        <!-- TAB 2: CAPA ACTIVA -->
-        <section id="skCompactTab-layer" class="sk-cad-pane sk-hidden" role="tabpanel" aria-label="Capa activa">
+        <!-- TAB 2: CAPA Y UV -->
+        <section id="skCompactTab-layer_uv" class="sk-cad-pane sk-hidden" role="tabpanel" aria-label="Capa y UV">
+          <!-- Text & Custom Logo Upload (100% wired to studio-app.ts) -->
+          <div class="sk-cad-section">
+            <div class="sk-cad-section-head">
+              <span>Añadir texto o logo propio</span>
+              <span class="sk-cad-hint">Zona visible libre</span>
+            </div>
+            <select data-i18n-aria="skn.1oh4qqd" id="skCustomZoneSelect" class="sk-cad-select" aria-label="Zona visible del coche en carrera">
+              <option data-i18n="skn.19cnnq5" value="auto" selected>Automático (mejor zona visible libre)</option>
+              <option data-i18n="skn.w3avld" value="hood">Capó (cámara TV / frontal)</option>
+              <option data-i18n="skn.hl8u46" value="sides">Ambos Laterales L/R (esquivando dorsal)</option>
+              <option data-i18n="skn.19q8oh2" value="rearWing">Alerón Trasero (vista persecución)</option>
+              <option data-i18n="skn.xcr0mq" value="roof">Techo (vista aérea)</option>
+              <option data-i18n="skn.1ts2azz" value="frontBumper">Morro / Paragolpes Delantero</option>
+              <option value="rearBumper">Paragolpes Trasero</option>
+            </select>
+            <div class="sk-cad-row">
+              <input data-i18n-placeholder="skn.li34rt" id="skCustomTextInput" type="text" class="sk-cad-input" placeholder="Texto, sponsor o piloto..." style="flex:1;" />
+              <input data-i18n-title="skn.9qvn2l" id="skCustomTextColor" type="color" value="#ffffff" title="Color del texto" style="width:30px;height:30px;border:1px solid rgba(255,255,255,0.16);border-radius:6px;background:transparent;cursor:pointer;padding:1px;flex-shrink:0;" />
+              <button data-i18n="skn.ih4fhg" type="button" id="skAddTextDecal" class="sk-cad-btn sk-cad-btn--accent sk-cad-btn--xs">+ Texto</button>
+            </div>
+            <div class="sk-cad-row">
+              <label data-i18n-title="skn.azotb3" class="sk-cad-btn sk-cad-btn--xs" style="flex:1;cursor:pointer;justify-content:center;" title="Sube tu propio logo (PNG/SVG/WEBP)">
+                + Subir PNG/SVG
+                <input id="skUploadLogoInput" type="file" accept=".png,.svg,.webp" class="sk-hidden" />
+              </label>
+              <button type="button" id="skSafeMirrorLogoBtn" class="sk-cad-btn sk-cad-btn--xs sk-cad-btn--accent" title="Refleja L/R manteniendo el texto siempre legible sin invertir">↔ Espejo seguro</button>
+            </div>
+            <div class="sk-cad-rot-group" role="group" aria-label="Giro rápido seguro">
+              <button type="button" id="skSafeRot0Btn" class="sk-cad-rot-btn" data-safe-rot="0">0°</button>
+              <button type="button" id="skSafeRotM90Btn" class="sk-cad-rot-btn" data-safe-rot="-90">-90°</button>
+              <button type="button" id="skSafeRotP90Btn" class="sk-cad-rot-btn" data-safe-rot="90">+90°</button>
+              <button type="button" id="skSafeRot180Btn" class="sk-cad-rot-btn" data-safe-rot="180">180°</button>
+            </div>
+          </div>
+
+          <!-- Active Sponsor/UV Layer Inspector + Real Z-index / blendMode / Opacity Stack -->
           <div id="skCompactActiveLayerHost">
             <div class="sk-cad-empty" id="skCompactLayerEmpty">Selecciona una capa en el mapa UV o en Marca y Slots</div>
           </div>
+
+          <!-- 1-Click Finish Presets (car_spec) + Auto-corregir solapes -->
+          <div class="sk-cad-section">
+            <div class="sk-cad-section-head">
+              <span>Acabado (preview + car_spec)</span>
+              <button type="button" id="skAutoFixOverlapsBtn" class="sk-cad-btn sk-cad-btn--accent sk-cad-btn--xs">Auto-corregir solapes</button>
+            </div>
+            <div id="skFinishPresetBar" class="sk-cad-rot-group" role="group" aria-label="Presets de acabado en 1 clic">
+              <button type="button" id="skFinishBtn-matte" class="sk-cad-rot-btn" data-quick-finish="matte">Mate</button>
+              <button type="button" id="skFinishBtn-satin" class="sk-cad-rot-btn is-active" data-quick-finish="satin">Satinado</button>
+              <button type="button" id="skFinishBtn-gloss" class="sk-cad-rot-btn" data-quick-finish="gloss">Brillo</button>
+              <button type="button" id="skFinishBtn-metallic" class="sk-cad-rot-btn" data-quick-finish="metallic">Metálico</button>
+            </div>
+            <div id="skLayerAutoFixNotice" class="sk-cad-help" role="status">Listo · nuevas capas entran arriba sin sobrescribir la base.</div>
+          </div>
+
+          <!-- Logical Layer Group Visibility (Base / Sponsors / Dorsales) -->
+          <div class="sk-cad-section">
+            <div class="sk-cad-section-head">
+              <span>Visibilidad (Base / Sponsors / Dorsales)</span>
+            </div>
+            <div id="skLayerGroupVisBar" data-i18n-aria="skn.t1ktr9" class="sk-cad-vis-grid" role="group" aria-label="Visibilidad por grupo de capa">
+              <button data-i18n-title="skn.17t437q" type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-layer-group="base" title="Mostrar/ocultar capa Base">Base</button>
+              <button data-i18n="skn.dxt48t" data-i18n-title="skn.d0py0w" type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-layer-group="stripes" title="Mostrar/ocultar Franjas">Franjas</button>
+              <button data-i18n="skn.13kttyd" data-i18n-title="skn.9yxgkh" type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-layer-group="accents" title="Mostrar/ocultar Acentos">Acentos</button>
+              <button data-i18n-title="skn.cfp3ip" type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-layer-group="specMap" title="Activar/desactivar Spec Map PBR">Spec Map</button>
+              <button data-i18n="skn.1qt9n6d" data-i18n-title="skn.1mkufqr" type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-layer-group="numbers" title="Mostrar/ocultar Dorsales">Dorsales</button>
+              <button data-i18n-title="skn.nhosl6" type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-layer-group="sponsors" title="Mostrar/ocultar Sponsors y Logos">Sponsors</button>
+            </div>
+          </div>
+
+          <!-- Native Studio Text/Sticker Layers List & Editor -->
+          <div id="skDecalList" class="sk-layer-list-compact"></div>
+          <div id="skDecalEditor"></div>
+
+          <!-- Parametric Base Layouts (strictly separated below sponsors) -->
+          <details id="skParametricLayoutsDetails" class="sk-cad-adv">
+            <summary>Bases / Layouts paramétricos (bajo sponsors)</summary>
+            <div class="sk-cad-adv-body">
+              <div class="sk-cad-shortcuts-row" role="group" aria-label="Layouts paramétricos base">
+                <button type="button" id="skLayoutBtn-split_aero" class="sk-cad-chip" data-layout-preset="split_aero">Split Aero</button>
+                <button type="button" id="skLayoutBtn-endurance_band" class="sk-cad-chip" data-layout-preset="endurance_band">Endurance Band</button>
+                <button type="button" id="skLayoutBtn-heritage_stripes" class="sk-cad-chip" data-layout-preset="heritage_stripes">Heritage Stripes</button>
+                <button type="button" id="skLayoutBtn-stealth_accent" class="sk-cad-chip" data-layout-preset="stealth_accent">Stealth Accent</button>
+              </div>
+              <div class="sk-cad-sliders">
+                <label class="sk-cad-slider">
+                  <span>Ángulo</span>
+                  <input type="range" id="skLayoutAngleRange" min="-45" max="45" step="2" value="-16" />
+                  <output id="skLayoutAngleVal">-16°</output>
+                </label>
+                <label class="sk-cad-slider">
+                  <span>Grosor</span>
+                  <input type="range" id="skLayoutThicknessRange" min="0.04" max="0.28" step="0.01" value="0.14" />
+                  <output id="skLayoutThicknessVal">14%</output>
+                </label>
+                <label class="sk-cad-slider">
+                  <span>Contr.</span>
+                  <input type="range" id="skLayoutContrastRange" min="0.2" max="1" step="0.05" value="0.85" />
+                  <output id="skLayoutContrastVal">85%</output>
+                </label>
+              </div>
+              <div class="sk-cad-row">
+                <select id="skLayoutFinishSelect" class="sk-cad-select" style="flex:1;" aria-label="Acabado car_spec">
+                  <option value="matte">Acabado: Matte</option>
+                  <option value="satin" selected>Acabado: Satin</option>
+                  <option value="gloss">Acabado: Gloss</option>
+                  <option value="metallic">Acabado: Metallic</option>
+                </select>
+                <select id="skLayoutAccentSelect" class="sk-cad-select" style="flex:1;" aria-label="Acento">
+                  <option value="emerald" selected>Acento: Esmeralda</option>
+                  <option value="coral">Acento: Coral</option>
+                </select>
+              </div>
+            </div>
+          </details>
+
+          <!-- Collapsible Vector Graphics & Stickers -->
+          <details id="skVectorStickersDetails" class="sk-cad-adv">
+            <summary>Gráficos y Stickers Vectoriales</summary>
+            <div class="sk-cad-adv-body">
+              <div id="skBuiltinDecals" class="sk-row" style="flex-wrap:wrap;gap:4px;"></div>
+              <div class="sk-cad-row">
+                <input data-i18n-placeholder="skn.10cevii" id="skStampSearch" type="search" class="sk-cad-input sk-cad-input--xs" placeholder="Buscar gráfico..." style="flex:1;" />
+                <input id="skStampColor" type="color" value="#00e699" style="width:28px;height:28px;border:1px solid rgba(255,255,255,0.16);border-radius:5px;background:transparent;cursor:pointer;" />
+              </div>
+              <div id="skDefaultStampsGrid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-height:138px;overflow-y:auto;"></div>
+            </div>
+          </details>
         </section>
 
-        <!-- TAB 3: EXPORTAR -->
+        <!-- TAB 3: COCHES Y LOCAL -->
+        <section id="skCompactTab-cars_local" class="sk-cad-pane sk-hidden" role="tabpanel" aria-label="Coches y Local">
+          <div class="sk-cad-car-box">
+            <div class="sk-cad-disciplines" role="tablist" aria-label="Disciplina iRacing">
+              <button type="button" id="skDiscBtn-sports_car" class="sk-cad-disc-tab is-active" data-car-discipline="sports_car" role="tab" aria-selected="true">Sports Car</button>
+              <button type="button" id="skDiscBtn-formula" class="sk-cad-disc-tab" data-car-discipline="formula" role="tab" aria-selected="false">Formula</button>
+              <button type="button" id="skDiscBtn-oval" class="sk-cad-disc-tab" data-car-discipline="oval" role="tab" aria-selected="false">Oval</button>
+              <button type="button" id="skDiscBtn-dirt" class="sk-cad-disc-tab" data-car-discipline="dirt" role="tab" aria-selected="false">Dirt</button>
+            </div>
+            <div class="sk-cad-class-chips" id="skCarSubcatChips" role="group" aria-label="Filtrar coches por subcategoría">
+              <button type="button" class="sk-cad-chip is-active" data-car-class="all">Todos</button>
+              <button type="button" class="sk-cad-chip" data-car-class="GT3">GT3</button>
+              <button type="button" class="sk-cad-chip" data-car-class="Cup">Cup</button>
+              <button type="button" class="sk-cad-chip" data-car-class="GT4">GT4</button>
+              <button type="button" class="sk-cad-chip" data-car-class="GTP">GTP</button>
+            </div>
+            <div class="sk-cad-row">
+              <input id="skCompactCarFilterInput" type="search" class="sk-cad-input sk-cad-input--xs" placeholder="Buscar coche (Cup 992.2, Ferrari 296)..." aria-label="Buscar coche" />
+              <span id="skRosterCountBadge" class="sk-cad-roster-badge" title="Plantillas y guías UV detectadas por disciplina">Listos</span>
+            </div>
+            <div class="sk-cad-topbar sk-cad-topbar--2">
+              <select id="skCompactCarSelect" class="sk-cad-select" aria-label="Coche activo"></select>
+              <button type="button" id="skCompactCarFavBtn" class="sk-cad-btn sk-cad-btn--xs" title="Marcar coche favorito">Fav</button>
+            </div>
+            <div class="sk-cad-audit-row">
+              <span id="skCarPopBadge" class="sk-cad-pop-badge">Top</span>
+              <span id="skCarMapsBadge" class="sk-cad-map-badge">UV listo</span>
+              <button type="button" id="skRegenManifestInfoBtn" class="sk-cad-link-btn">Regenerar manifest</button>
+            </div>
+            <div id="skMissingLocalKitBar" class="sk-cad-fallback-bar sk-hidden">
+              <span>Sin plantilla local</span>
+              <button type="button" id="skUseGenericUvBtn" class="sk-cad-btn sk-cad-btn--xs">Usar plantilla base / UV genérico</button>
+            </div>
+            <div class="sk-cad-team-presets" aria-label="Presets de equipo Muntrume Motorsport">
+              <button type="button" class="sk-cad-chip" data-team-preset="mmt_16">#16 Mustang</button>
+              <button type="button" class="sk-cad-chip" data-team-preset="mmt_1">#1 Porsche</button>
+              <button type="button" class="sk-cad-chip" data-team-preset="mmt_22">#22 McLaren</button>
+              <button type="button" id="skCloneTeamPresetBtn" class="sk-cad-chip" title="Clonar preset actual al coche activo sin quemar dorsales">Clonar aquí</button>
+            </div>
+          </div>
+
+          <!-- Local Folders, Templates & Sponsor ZIP -->
+          <div id="skOfficialKitDropZone" class="sk-cad-section">
+            <span class="sk-cad-adv-title">Plantillas y Decals Locales (IndexedDB)</span>
+            <button type="button" id="skLoadLocalKitsFolderBtn" class="sk-cad-btn sk-cad-btn--accent">Cargar Carpeta de Plantillas y Decals</button>
+            <input id="skLocalKitsFolderInput" type="file" multiple class="sk-hidden" />
+            <span id="skLocalKitsBadge" class="sk-cad-help">Carpeta principal <code>iRacing-Skins-Plantillas</code> (100 % local).</span>
+            <button type="button" id="skLoadFallbackKitsFolderBtn" class="sk-cad-btn">Completar desde otra carpeta</button>
+            <span id="skFallbackKitsBadge" class="sk-cad-help">Completa solo archivos faltantes desde <code>Documents\iRacing</code>.</span>
+          </div>
+
+          <div class="sk-cad-section">
+            <span class="sk-cad-adv-title">Importar ZIP de sponsor / Skin editable</span>
+            <div class="sk-cad-row">
+              <label class="sk-cad-btn sk-cad-btn--accent" style="flex:1;cursor:pointer;">
+                Importar ZIP de sponsor
+                <input id="skSponsorZipInput" type="file" accept=".zip,application/zip" class="sk-hidden" />
+              </label>
+              <button type="button" id="skLoadLiveryhausPackBtn" class="sk-cad-btn">Liveryhaus</button>
+            </div>
+            <div id="skSponsorZipStatus" class="sk-cad-help" role="status">Catálogo oficial Liveryhaus listo (102 archivos, ZIP intacto).</div>
+            <div class="sk-cad-row" style="margin-top:2px;">
+              <label class="sk-cad-btn" style="flex:1;cursor:pointer;">
+                Importar skin editable (.png/.tga/.zip)
+                <input id="skImportEditableSkinInput" type="file" accept=".png,.tga,.zip,image/png,application/zip" class="sk-hidden" />
+              </label>
+            </div>
+            <label class="sk-cad-check">
+              <input id="skImportGhostRefChk" type="checkbox" />
+              <span>Usar skin importada como referencia fantasma</span>
+            </label>
+            <div id="skImportEditableSkinStatus" class="sk-cad-help" role="status">Crea una capa imported_base editable sin bloquear.</div>
+          </div>
+
+          <!-- Official 1:1 Car Elements (moved from legacy so studio-app.ts binds directly) -->
+          <details id="skOfficialKitSection" class="sk-cad-adv" open>
+            <summary>Elementos Oficiales del Coche (1:1)</summary>
+            <div class="sk-cad-adv-body">
+              <p class="sk-cad-help" id="skOfficialKitStatus" style="margin:0;">Colocación 1:1 sobre el mapa UV del coche activo.</p>
+              <button type="button" id="skKitAddAll" class="sk-cad-btn sk-cad-btn--accent" style="width:100%;" title="Carga y añade todas las capas oficiales 1:1 disponibles para este coche">
+                + Añadir Paquete Oficial Completo (1:1)
+              </button>
+              <div id="skOfficialKitBar" class="sk-grid-2" style="gap:4px;">
+                <button data-i18n="skn.4vw0lh" type="button" id="skKitAddBrand" class="sk-cad-btn sk-cad-btn--xs">+ Logos Marca (1:1)</button>
+                <button data-i18n="skn.35g3g8" type="button" id="skKitAddCarDecal" class="sk-cad-btn sk-cad-btn--xs">+ Decal Coche (1:1)</button>
+                <button type="button" id="skKitAddImsa" class="sk-cad-btn sk-cad-btn--xs">+ IMSA (1:1)</button>
+                <button data-i18n="skn.rndbke" type="button" id="skKitAddSeries" class="sk-cad-btn sk-cad-btn--xs">+ Placas iRacing (1:1)</button>
+                <button data-i18n="skn.p9vbiu" type="button" id="skKitAddWire" class="sk-cad-btn sk-cad-btn--xs">+ Cascarón UV (1:1)</button>
+                <button data-i18n="skn.1xjm5iq" type="button" id="skKitAddShell" class="sk-cad-btn sk-cad-btn--xs">+ Guía UV (1:1)</button>
+              </div>
+            </div>
+          </details>
+
+          <!-- Recent Skins in IndexedDB + Clear Local Data -->
+          <div class="sk-cad-section">
+            <div class="sk-cad-row" style="justify-content:space-between;">
+              <span class="sk-cad-adv-title">Mis últimas skins (IndexedDB)</span>
+              <button type="button" id="skSaveRecentSkinBtn" class="sk-cad-btn sk-cad-btn--xs">Guardar actual</button>
+            </div>
+            <div id="skRecentSkinsList" class="sk-cad-recent-list"></div>
+            <button type="button" id="skExportClearLocalDataBtn" class="sk-cad-btn sk-cad-btn--danger">Borrar datos locales</button>
+          </div>
+        </section>
+
+        <!-- TAB 4: EXPORTAR -->
         <section id="skCompactTab-export" class="sk-cad-pane sk-hidden" role="tabpanel" aria-label="Exportar">
           <div class="sk-cad-section">
             <label class="sk-cad-field">
@@ -673,12 +925,19 @@ const skinsSeoSchema = {
             <div class="sk-cad-row">
               <label class="sk-cad-check" style="flex:1;">
                 <input id="skIncludeSpecMapChk" type="checkbox" checked />
-                <span>Incluir <code>car_spec_&lt;id&gt;.tga</code></span>
+                <span>Incluir <code>car_spec</code> (.tga)</span>
               </label>
-              <button type="button" id="skExportTradingPaintsZipBtn" class="sk-cad-btn">ZIP Trading Paints</button>
+              <button type="button" id="skExportSpecQuickBtn" class="sk-cad-btn sk-cad-btn--xs">car_spec.tga</button>
             </div>
+            <button type="button" id="skExportTradingPaintsZipBtn" class="sk-cad-btn" style="width:100%;">Descargar ZIP Trading Paints</button>
 
             <div id="skPreExportAuditBar" class="sk-cad-traffic is-green" role="status"></div>
+            <ul id="skExportUvChecklist" class="sk-cad-checklist" aria-label="Checklist de validación UV">
+              <li class="is-ok">Safe-zone &gt;= 15 % libre de costuras</li>
+              <li class="is-ok">Dorsales dinámicos de iRacing sin solapes</li>
+              <li class="is-ok">Wordmarks sin espejo X invertido</li>
+              <li class="is-ok">car_spec PBR sincronizado y TGA 24-bit</li>
+            </ul>
             <div id="skAutoFixLogBox" class="sk-cad-help sk-hidden" role="status"></div>
 
             <div id="skCompactExportStatus" class="sk-cad-status" role="status">
@@ -686,53 +945,19 @@ const skinsSeoSchema = {
             </div>
           </div>
 
-          <details id="skExportAdvancedDetails" class="sk-cad-adv">
-            <summary>Avanzado · Plantillas locales / IndexedDB</summary>
-            <div class="sk-cad-adv-body">
-              <div class="sk-cad-adv-group">
-                <span class="sk-cad-adv-title">Importar skin existente (.png / .tga / .zip)</span>
-                <label class="sk-cad-btn sk-cad-btn--accent" style="cursor:pointer;">
-                  Importar skin editable
-                  <input id="skImportEditableSkinInput" type="file" accept=".png,.tga,.zip,image/png,application/zip" class="sk-hidden" />
-                </label>
-                <label class="sk-cad-check">
-                  <input id="skImportGhostRefChk" type="checkbox" />
-                  <span>Usar como referencia fantasma</span>
-                </label>
-                <div id="skImportEditableSkinStatus" class="sk-cad-help" role="status">Crea una capa imported_base editable sin bloquear.</div>
-              </div>
-
-              <div id="skOfficialKitDropZone" class="sk-cad-adv-group">
-                <span class="sk-cad-adv-title">Plantillas locales (IndexedDB)</span>
-                <button type="button" id="skLoadLocalKitsFolderBtn" class="sk-cad-btn sk-cad-btn--accent">Cargar carpeta de plantillas</button>
-                <input id="skLocalKitsFolderInput" type="file" multiple class="sk-hidden" />
-                <span id="skLocalKitsBadge" class="sk-cad-help">Carpeta principal <code>iRacing-Skins-Plantillas</code> (100 % local).</span>
-                <button type="button" id="skLoadFallbackKitsFolderBtn" class="sk-cad-btn">Completar desde otra carpeta</button>
-                <span id="skFallbackKitsBadge" class="sk-cad-help">Completa solo archivos faltantes desde <code>Documents\iRacing</code>.</span>
-              </div>
-
-              <div class="sk-cad-adv-group">
-                <span class="sk-cad-adv-title">Paquete ZIP de sponsor (local)</span>
-                <div class="sk-cad-row">
-                  <label class="sk-cad-btn sk-cad-btn--accent" style="flex:1;cursor:pointer;">
-                    Importar ZIP de sponsor
-                    <input id="skSponsorZipInput" type="file" accept=".zip,application/zip" class="sk-hidden" />
-                  </label>
-                  <button type="button" id="skLoadLiveryhausPackBtn" class="sk-cad-btn">Liveryhaus oficial</button>
-                </div>
-                <div id="skSponsorZipStatus" class="sk-cad-help" role="status">Catálogo oficial Liveryhaus listo (ZIP intacto).</div>
-              </div>
-
-              <div class="sk-cad-adv-group">
-                <div class="sk-cad-row" style="justify-content:space-between;">
-                  <span class="sk-cad-adv-title">Últimas skins en IndexedDB</span>
-                  <button type="button" id="skSaveRecentSkinBtn" class="sk-cad-btn">Guardar actual</button>
-                </div>
-                <div id="skRecentSkinsList" class="sk-cad-recent-list"></div>
-                <button type="button" id="skExportClearLocalDataBtn" class="sk-cad-btn sk-cad-btn--danger">Borrar datos locales</button>
-              </div>
+          <div id="skExportLegalPartnersBox" class="sk-cad-section sk-cad-legal-box">
+            <span class="sk-cad-adv-title">Partners y Legal</span>
+            <p class="sk-cad-help" style="margin:0;">
+              100 % Local-First (IndexedDB). Sin afiliación oficial con iRacing, Trading Paints, IMSA ni fabricantes.
+            </p>
+            <div class="sk-cad-legal-links">
+              <a href="https://liveryhaus.app/muntrume" target="_blank" rel="noopener noreferrer sponsored" class="sk-link">liveryhaus.app/muntrume</a>
+              <a href="/sponsors" class="sk-link">/sponsors</a>
+              <a href="/privacidad" class="sk-link">RGPD</a>
+              <a href="/aviso-legal" class="sk-link">Aviso legal</a>
+              <a href={ROUTES.legalRetirada} class="sk-link">DMCA</a>
             </div>
-          </details>
+          </div>
         </section>
 
         <!-- Hidden compatibility DOM for studio-app.ts (never visible; keeps Trading Paints export & state intact) -->
@@ -1062,127 +1287,12 @@ const skinsSeoSchema = {
           </details>
         </div>
 
-        <!-- STEP 2: LOGOS E IMSA (Acceso directo a IMSA, Escudería MMT, eToro, ATM Labs y Marcas) -->
+        <!-- STEP 2 COMPAT STUB (promoted visible controls live in the 4 tabs above; zero duplicate IDs) -->
         <div id="skTab-decals" class="sk-card sk-hidden">
-          <h2 class="sk-card-title">
-            <span data-i18n="skn.10y56pk">Logos e IMSA</span>
-            <button data-i18n="skn.1nt47ob" type="button" id="skClearAllDecalsBtn" class="sk-btn sk-btn-sm sk-btn-danger" style="padding:2px 6px;font-size:10px;">Vaciar</button>
-          </h2>
-
-          <!-- Direct 1-click IMSA & Series Badges (ALWAYS VISIBLE on every car) -->
-          <div style="display:flex;flex-direction:column;gap:5px;padding:7px;border:1px solid rgba(0,230,153,0.28);border-radius:8px;background:rgba(0,230,153,0.05);">
-            <div class="sk-row" style="justify-content:space-between;">
-              <span data-i18n="skn.1854d3p" style="font-size:10px;font-weight:800;color:var(--sk-accent);text-transform:uppercase;letter-spacing:0.04em;">Insignias IMSA y Series (1 clic)</span>
-              <button data-i18n="skn.lhh4nt" data-i18n-title="skn.dnauj8" type="button" id="skOpenImsaLogosBtn" class="sk-btn sk-btn-sm" style="padding:1px 6px;font-size:9.5px;border-color:rgba(0,230,153,0.45);color:#6ee7b7;" title="Abrir catálogo completo filtrado en IMSA">Catálogo IMSA</button>
-            </div>
-            <div id="skSeriesDecals" class="sk-row" style="flex-wrap:wrap;gap:4px;"></div>
-          </div>
-
-          <!-- Direct Team MMT, eToro & ATM Software Labs Logos -->
-          <div style="display:flex;flex-direction:column;gap:4px;">
-            <span style="font-size:9.5px;font-weight:800;color:var(--sk-muted);text-transform:uppercase;letter-spacing:0.05em;">MMT · eToro · ATM Software Labs</span>
-            <div id="skTeamDecals" class="sk-row" style="flex-wrap:wrap;gap:4px;"></div>
-          </div>
-
-          <!-- Direct Brand Logos (Lamborghini, Temerario, Chevrolet, GT3) -->
-          <div style="display:flex;flex-direction:column;gap:4px;">
-            <span data-i18n="skn.ue2fal" style="font-size:9.5px;font-weight:800;color:var(--sk-muted);text-transform:uppercase;letter-spacing:0.05em;">Logos de Marca (Coche activo primero)</span>
-            <div id="skBrandDecals" class="sk-row" style="flex-wrap:wrap;gap:4px;max-height:92px;overflow-y:auto;"></div>
-          </div>
-
-          <!-- Custom Logo & Text Smart Race-Safe Placer -->
-          <div style="display:flex;flex-direction:column;gap:5px;padding:7px;border:1px solid var(--sk-border-strong);border-radius:8px;background:rgba(255,255,255,0.025);">
-            <div class="sk-row" style="justify-content:space-between;gap:6px;">
-              <span data-i18n="skn.1hpoflq" style="font-size:10px;font-weight:800;color:var(--sk-text);text-transform:uppercase;letter-spacing:0.04em;">Mi Logo o Texto (Zona visible · sin solapes)</span>
-            </div>
-            <select data-i18n-aria="skn.1oh4qqd" id="skCustomZoneSelect" class="sk-select" style="font-size:11px;padding:4px 7px;" aria-label="Zona visible del coche en carrera">
-              <option data-i18n="skn.19cnnq5" value="auto" selected>Automático (mejor zona visible libre)</option>
-              <option data-i18n="skn.w3avld" value="hood">Capó (cámara TV / frontal)</option>
-              <option data-i18n="skn.hl8u46" value="sides">Ambos Laterales L/R (esquivando dorsal)</option>
-              <option data-i18n="skn.19q8oh2" value="rearWing">Alerón Trasero (vista persecución)</option>
-              <option data-i18n="skn.xcr0mq" value="roof">Techo (vista aérea)</option>
-              <option data-i18n="skn.1ts2azz" value="frontBumper">Morro / Paragolpes Delantero</option>
-              <option value="rearBumper">Paragolpes Trasero</option>
-            </select>
-            <div class="sk-row" style="gap:5px;">
-              <input data-i18n-placeholder="skn.li34rt" id="skCustomTextInput" type="text" class="sk-input" placeholder="Texto, sponsor o piloto..." style="flex:1;" />
-              <input data-i18n-title="skn.9qvn2l" id="skCustomTextColor" type="color" value="#ffffff" title="Color del texto" style="width:28px;height:28px;border:1px solid var(--sk-border);border-radius:5px;background:transparent;cursor:pointer;padding:1px;" />
-              <button data-i18n="skn.ih4fhg" type="button" id="skAddTextDecal" class="sk-btn sk-btn-primary sk-btn-sm">+ Texto</button>
-            </div>
-            <div class="sk-row" style="gap:5px;">
-              <label data-i18n-title="skn.azotb3" class="sk-btn sk-btn-sm" style="flex:1;cursor:pointer;justify-content:center;" title="Sube tu propio logo (PNG/SVG/WEBP) y colócalo automáticamente en una zona visible libre sin tapar dorsales ni otros logos">
-                + Subir mi Logo (PNG/SVG)
-                <input id="skUploadLogoInput" type="file" accept=".png,.svg,.webp" class="sk-hidden" />
-              </label>
-              <button data-i18n="skn.16vdhuu" data-i18n-title="skn.17lx4qg" type="button" id="skAutoPlaceSelectedBtn" class="sk-btn sk-btn-sm" title="Reubica el logo o texto seleccionado en la zona visible libre elegida sin solapar dorsales ni otros logos">
-                ✦ Reubicar libre
-              </button>
-            </div>
-            <div class="sk-row" style="gap:5px;">
-              <button data-i18n="skn.1jzzapt" type="button" id="skOpenSponsorsModalBtn" class="sk-btn sk-btn-sm" style="flex:1;">
-                + Catálogo Sponsors
-              </button>
-              <button type="button" id="skQuickAddMmtLogoBtn" class="sk-btn sk-btn-sm">+ MMT</button>
-              <button type="button" id="skQuickAddWebBtn" class="sk-btn sk-btn-sm">+ muntru.me</button>
-              <button type="button" id="skDecalTeamTextOnlyBtn" class="sk-btn sk-btn-sm" title="Añadir letras MUNTRUME MOTORSPORT sin icono">+ Letras</button>
-            </div>
-            <!-- Safe Rotation & Anti-Invert Mirror controls -->
-            <div class="sk-row" style="gap:4px;flex-wrap:wrap;padding-top:4px;border-top:1px solid rgba(255,255,255,0.08);">
-              <span style="font-size:9.5px;color:var(--sk-muted);font-weight:700;">Giro / Espejo seguro:</span>
-              <button type="button" class="sk-btn sk-btn-sm" data-safe-rot="0" style="padding:2px 6px;font-size:10px;">0°</button>
-              <button type="button" class="sk-btn sk-btn-sm" data-safe-rot="-90" style="padding:2px 6px;font-size:10px;">-90°</button>
-              <button type="button" class="sk-btn sk-btn-sm" data-safe-rot="90" style="padding:2px 6px;font-size:10px;">+90°</button>
-              <button type="button" class="sk-btn sk-btn-sm" data-safe-rot="180" style="padding:2px 6px;font-size:10px;">180°</button>
-              <button type="button" id="skSafeMirrorLogoBtn" class="sk-btn sk-btn-sm" style="padding:2px 7px;font-size:10px;border-color:rgba(0,230,153,0.4);color:#6ee7b7;" title="Refleja L ↔ R manteniendo el texto siempre legible sin invertir">↔ Espejo seguro</button>
-            </div>
-          </div>
-
-          <!-- Contained Layer List (internal scroll only when needed) -->
-          <div id="skDecalList" class="sk-layer-list-compact"></div>
-
-          <!-- Selected Layer Controls -->
-          <div id="skDecalEditor"></div>
-
-          <!-- 6 Separated Logical Layer Group Toggles -->
-          <details class="sk-accordion">
-            <summary>Visibilidad de capas (Base / Sponsors / Dorsales) <span>▾</span></summary>
-            <div data-i18n-aria="skn.t1ktr9" class="sk-finish-grid" role="group" aria-label="Visibilidad por grupo de capa" style="margin-top:4px;">
-              <button data-i18n-title="skn.17t437q" type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-layer-group="base" title="Mostrar/ocultar capa Base">✓ Base</button>
-              <button data-i18n="skn.dxt48t" data-i18n-title="skn.d0py0w" type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-layer-group="stripes" title="Mostrar/ocultar capa de Franjas / Patrón">✓ Franjas</button>
-              <button data-i18n="skn.13kttyd" data-i18n-title="skn.9yxgkh" type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-layer-group="accents" title="Mostrar/ocultar capa de Acentos">✓ Acentos</button>
-              <button data-i18n-title="skn.cfp3ip" type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-layer-group="specMap" title="Activar/desactivar Spec Map PBR">✓ Spec Map</button>
-              <button data-i18n="skn.1qt9n6d" data-i18n-title="skn.1mkufqr" type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-layer-group="numbers" title="Mostrar/ocultar Dorsales">✓ Dorsales</button>
-              <button data-i18n-title="skn.nhosl6" type="button" class="sk-btn sk-btn-sm sk-btn-primary" data-layer-group="sponsors" title="Mostrar/ocultar Sponsors y Logos">✓ Sponsors</button>
-            </div>
-          </details>
-
-          <details class="sk-accordion">
-            <summary>Gráficos y Stickers Vectoriales <span>▾</span></summary>
-            <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px;">
-              <div id="skBuiltinDecals" class="sk-row" style="flex-wrap:wrap;gap:4px;"></div>
-              <div class="sk-row" style="gap:5px;">
-                <input data-i18n-placeholder="skn.10cevii" id="skStampSearch" type="search" class="sk-input" placeholder="Buscar gráfico..." style="flex:1;" />
-                <input id="skStampColor" type="color" value="#00e699" style="width:30px;height:28px;border:1px solid var(--sk-border);border-radius:5px;background:transparent;cursor:pointer;" />
-              </div>
-              <div id="skDefaultStampsGrid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-height:130px;overflow-y:auto;"></div>
-            </div>
-          </details>
-
-          <details class="sk-accordion">
-            <summary>Elementos Oficiales del Coche (IMSA / Marca / UV 1:1) <span>▾</span></summary>
-            <p class="sk-help" id="skOfficialKitStatus" style="margin:0 0 6px;font-size:10.5px;">Colocación 1:1 sobre el mapa UV del coche activo.</p>
-            <button type="button" id="skKitAddAll" class="sk-btn sk-btn-primary sk-btn-sm" style="width:100%;margin-bottom:6px;" title="Carga y añade en un solo clic todas las capas oficiales 1:1 disponibles para este coche (Logos Marca, IMSA, Placas iRacing y Decal Coche)">
-              + Añadir Paquete Oficial Completo (1:1)
-            </button>
-            <div id="skOfficialKitBar" class="sk-grid-2" style="gap:5px;margin-bottom:6px;">
-              <button data-i18n="skn.4vw0lh" type="button" id="skKitAddBrand" class="sk-btn sk-btn-sm">+ Logos Marca (1:1)</button>
-              <button data-i18n="skn.35g3g8" type="button" id="skKitAddCarDecal" class="sk-btn sk-btn-sm">+ Decal Coche (1:1)</button>
-              <button type="button" id="skKitAddImsa" class="sk-btn sk-btn-sm">+ IMSA (1:1)</button>
-              <button data-i18n="skn.rndbke" type="button" id="skKitAddSeries" class="sk-btn sk-btn-sm">+ Placas iRacing (1:1)</button>
-              <button data-i18n="skn.p9vbiu" type="button" id="skKitAddWire" class="sk-btn sk-btn-sm">+ Cascarón UV (1:1)</button>
-              <button data-i18n="skn.1xjm5iq" type="button" id="skKitAddShell" class="sk-btn sk-btn-sm">+ Guía UV (1:1)</button>
-            </div>
-          </details>
+          <button data-i18n="skn.1nt47ob" type="button" id="skClearAllDecalsBtn" class="sk-btn sk-btn-sm sk-btn-danger">Vaciar</button>
+          <div id="skSeriesDecals"></div>
+          <div id="skTeamDecals"></div>
+          <div id="skBrandDecals"></div>
         </div>
 
         <!-- STEP 2: ACABADO Y SPEC (PBR Spec Map, Finishes & Reflections) -->

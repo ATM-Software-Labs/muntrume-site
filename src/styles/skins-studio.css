@@ -3113,9 +3113,179 @@ html.light .sk-root #skSessionUserPill {
   border-color: #10b981;
   color: #6ee7b7;
 }
+/* Unified 4-Tab Header, Global Instant Search & Quick Actions */
+.sk-cad-global-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+.sk-cad-gsearch-wrap {
+  position: relative;
+}
+.sk-cad-gsearch-input {
+  width: 100%;
+  min-height: 32px;
+  padding: 0 9px;
+  font-size: 11px;
+}
+.sk-cad-gsearch-pop {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 60;
+  max-height: 260px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 5px;
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  border-radius: 7px;
+  background: #090d14;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72);
+}
+.sk-cad-gsearch-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: #f8fafc;
+  text-align: left;
+  cursor: pointer;
+  font: 600 10.5px/1.2 ui-monospace, Consolas, monospace;
+}
+.sk-cad-gsearch-item:hover,
+.sk-cad-gsearch-item:focus-visible {
+  border-color: rgba(16, 185, 129, 0.5);
+  background: rgba(16, 185, 129, 0.12);
+  outline: none;
+}
+.sk-cad-gsearch-item small {
+  color: #94a3b8;
+  font-size: 9.5px;
+  flex-shrink: 0;
+}
+.sk-cad-quickbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.sk-cad-qbtn {
+  min-height: 26px;
+  padding: 0 7px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 5px;
+  background: #0b1018;
+  color: #cbd5e1;
+  font: 600 9.5px/1 ui-monospace, Consolas, monospace;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sk-cad-qbtn:hover {
+  border-color: #10b981;
+  color: #6ee7b7;
+}
+.sk-cad-qbtn--accent {
+  border-color: rgba(16, 185, 129, 0.45);
+  background: rgba(16, 185, 129, 0.12);
+  color: #6ee7b7;
+}
+.sk-cad-qbtn--danger {
+  border-color: rgba(239, 68, 68, 0.4);
+  color: #fca5a5;
+}
+.sk-cad-qbtn--danger:hover {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.14);
+  color: #fecaca;
+}
+.sk-cad-tabs--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 3px;
+}
+.sk-cad-tabs--4 .sk-cad-tab {
+  padding: 6px 3px;
+  font-size: 10px;
+}
+.sk-cad-active-car-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 6px;
+  background: #0b1018;
+  flex-shrink: 0;
+}
+.sk-cad-active-car-label {
+  font: 700 10.5px/1.2 ui-monospace, Consolas, monospace;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sk-cad-shortcuts-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.sk-cad-vis-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+.sk-cad-topbar--2 {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.sk-cad-checklist {
+  list-style: none;
+  margin: 0;
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 6px;
+  background: #080c12;
+  font: 500 10px/1.35 ui-monospace, Consolas, monospace;
+}
+.sk-cad-checklist li::before {
+  content: "[OK] ";
+  color: #10b981;
+  font-weight: 700;
+}
+.sk-cad-checklist li.is-warn::before {
+  content: "[!] ";
+  color: #f59e0b;
+}
+.sk-cad-checklist li.is-fail::before {
+  content: "[X] ";
+  color: #ef4444;
+}
+.sk-cad-legal-box {
+  gap: 6px;
+}
+.sk-cad-legal-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font: 600 10px/1.2 ui-monospace, Consolas, monospace;
+}
 @media (max-width: 960px) {
   .sk-cad-tab,
   .sk-cad-btn,
+  .sk-cad-qbtn,
   .sk-cad-select,
   .sk-cad-input,
   .sk-cad-switch,

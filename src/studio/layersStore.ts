@@ -5,6 +5,8 @@
 
 export type StudioLayerKind = "base" | "stripe" | "sponsor" | "number" | "decal" | "overlay";
 
+export type PaintFinishType = "matte" | "satin" | "gloss" | "metallic" | "chrome" | "carbon";
+
 export type StudioBlendMode =
   | "source-over"
   | "multiply"
@@ -24,12 +26,13 @@ export interface LayerTransform {
 }
 
 export interface StudioStripeConfig {
-  type: "racing" | "diagonal" | "side-blade" | "minimal-band" | "endurance-split";
+  type: "racing" | "diagonal" | "side-blade" | "minimal-band" | "endurance-split" | "band" | "accent";
   angle: number;
   thickness: number;
   position: number;
   color: string;
   secondaryColor?: string;
+  layoutSpec?: unknown;
 }
 
 export interface StudioLayer {
@@ -49,6 +52,7 @@ export interface StudioLayer {
   /** Render payload (data URL / static URL / solid fill / vector stripe) */
   src?: string;
   fillColor?: string;
+  finish?: PaintFinishType;
   stripeConfig?: StudioStripeConfig;
   assetWidth?: number;
   assetHeight?: number;

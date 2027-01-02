@@ -24,6 +24,7 @@ import os from "node:os";
 import path from "node:path";
 import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
+import JSZip from "jszip";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "..");
@@ -43,7 +44,7 @@ const KNOWN_CARS = [
   { carId: "ferrari_296_gt3", displayName: "Ferrari 296 GT3", class: "GT3", dynamicPlates: true, aliases: ["ferrari296gt3"] },
   { carId: "ford_mustang_gt3", displayName: "Ford Mustang GT3", class: "GT3", dynamicPlates: true, aliases: ["fordmustanggt3"] },
   { carId: "bmw_m4_gt3", displayName: "BMW M4 GT3", class: "GT3", dynamicPlates: true, aliases: ["bmwm4gt3"] },
-  { carId: "porsche_911_gt3_r", displayName: "Porsche 911 GT3 R (992)", class: "GT3", dynamicPlates: true, aliases: ["porsche992rgt3", "porsche_992r_gt3", "porsche_911r_gt3"] },
+  { carId: "porsche_911_gt3_r", displayName: "Porsche 911 GT3 R (992)", class: "GT3", dynamicPlates: true, aliases: ["porsche_911_gt3_r_992", "porsche992rgt3", "porsche_992r_gt3", "porsche_911r_gt3"] },
   { carId: "mercedes_amg_gt3_2020", displayName: "Mercedes-AMG GT3 (2020)", class: "GT3", dynamicPlates: true, aliases: ["mercedesamgevogt3", "mercedes_amg_evo_gt3", "mercedes_amg_gt3"] },
   { carId: "lamborghini_huracan_gt3_evo", displayName: "Lamborghini Huracán GT3 EVO", class: "GT3", dynamicPlates: true, aliases: ["lamborghinievogt3", "lamborghini_evo_gt3"] },
   { carId: "lamborghini_temerario_gt3", displayName: "Lamborghini Temerario GT3", class: "GT3", dynamicPlates: true, aliases: ["lamborghinitemerariogt3"] },
@@ -245,10 +246,9 @@ function resolveCarMeta(rawFolderOrFile) {
  * Pure Node.js PNG header + alpha/contrast bounding-box extractor (no native C++ canvas needed).
  * Reads IHDR (width, height, colorType) and optionally samples IDAT alpha/luminance on 8-bit RGBA/RGB PNGs.
  */
-function inspectPngBoundingBox(filePath) {
+function inspectPngBuffer(buf, slotsForLuminance) {
   try {
-    const buf = fs.readFileSync(filePath);
-    if (buf.length < 33 || buf.readUInt32BE(0) !== 0x89504e47) return null;
+    if (!buf || buf.length < 33 || buf.readUInt32BE(0) !== 0x89504e47) return null;
 
     let width = 0;
     let height = 0;
@@ -277,9 +277,9 @@ function inspectPngBoundingBox(filePath) {
     }
 
     if (!width || !height) return null;
-    const result = { width, height, opaqueBounds: null };
+    const result = { width, height, opaqueBounds: null, slotLuminance: null };
 
-    // Fast alpha/contrast bounding box on 8-bit RGB (2) or RGBA (6) up to 4096px
+    // Fast alpha/contrast bounding box + per-slot luminance on 8-bit RGB (2) or RGBA (6) up to 4096px
     if (bitDepth === 8 && (colorType === 6 || colorType === 2) && width <= 4096 && height <= 4096 && idatChunks.length > 0) {
       const bpp = colorType === 6 ? 4 : 3;
       const stride = width * bpp;
@@ -292,6 +292,8 @@ function inspectPngBoundingBox(filePath) {
         let maxX = -1;
         let maxY = -1;
         const step = Math.max(1, Math.floor(width / 128));
+        const slotEntries = slotsForLuminance ? Object.entries(slotsForLuminance) : [];
+        const lumAcc = Object.fromEntries(slotEntries.map(([k]) => [k, { sum: 0, count: 0 }]));
 
         for (let y = 0; y < height; y++) {
           const rowStart = y * (stride + 1);
@@ -316,16 +318,30 @@ function inspectPngBoundingBox(filePath) {
             curr[i] = val;
           }
           if (y % step === 0) {
+            const ny = y / height;
             for (let px = 0; px < width; px += step) {
               const idx = px * bpp;
+              const r = curr[idx];
+              const g = curr[idx + 1];
+              const bl = curr[idx + 2];
               const active = colorType === 6
                 ? curr[idx + 3] > 20
-                : curr[idx] + curr[idx + 1] + curr[idx + 2] > 24 && curr[idx] + curr[idx + 1] + curr[idx + 2] < 745;
+                : r + g + bl > 24 && r + g + bl < 745;
               if (active) {
                 if (px < minX) minX = px;
                 if (px > maxX) maxX = px;
                 if (y < minY) minY = y;
                 if (y > maxY) maxY = y;
+                if (slotEntries.length > 0) {
+                  const nx = px / width;
+                  const lum01 = (0.2126 * r + 0.7152 * g + 0.0722 * bl) / 255;
+                  for (const [sk, sr] of slotEntries) {
+                    if (nx >= sr.x && nx <= sr.x + sr.w && ny >= sr.y && ny <= sr.y + sr.h) {
+                      lumAcc[sk].sum += lum01;
+                      lumAcc[sk].count++;
+                    }
+                  }
+                }
               }
             }
           }
@@ -339,9 +355,24 @@ function inspectPngBoundingBox(filePath) {
             h: Number(((maxY - minY) / height).toFixed(4)),
           };
         }
+        if (slotEntries.length > 0) {
+          const outLum = {};
+          for (const [sk, acc] of Object.entries(lumAcc)) {
+            outLum[sk] = acc.count > 0 ? Number((acc.sum / acc.count).toFixed(3)) : null;
+          }
+          result.slotLuminance = outLum;
+        }
       }
     }
     return result;
+  } catch {
+    return null;
+  }
+}
+
+function inspectPngBoundingBox(filePath, slotsForLuminance) {
+  try {
+    return inspectPngBuffer(fs.readFileSync(filePath), slotsForLuminance);
   } catch {
     return null;
   }
@@ -379,14 +410,18 @@ function scalePresetIntoBounds(presetSlots, bounds) {
 function parseArgs(argv) {
   let dryRun = false;
   let scanRoot = DEFAULT_SCAN_ROOT;
+  let zipPath = null;
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--dry-run") dryRun = true;
     else if (argv[i] === "--root" && argv[i + 1]) {
       scanRoot = argv[i + 1];
       i++;
+    } else if (argv[i] === "--zip" && argv[i + 1]) {
+      zipPath = argv[i + 1];
+      i++;
     }
   }
-  return { dryRun, scanRoot };
+  return { dryRun, scanRoot, zipPath };
 }
 
 function getOrCreateBucket(map, meta) {
@@ -542,55 +577,147 @@ function scanPlantillasRoot(scanRoot) {
   return buckets;
 }
 
+async function scanZipArchive(zipPath) {
+  const buckets = new Map();
+  for (const car of KNOWN_CARS) getOrCreateBucket(buckets, { ...car, isCustom: false });
+  const zip = await JSZip.loadAsync(fs.readFileSync(zipPath));
+  const entries = Object.values(zip.files).filter((f) => !f.dir);
+  for (const ent of entries) {
+    const parts = ent.name.split("/").filter(Boolean);
+    const folderGuess = parts.length >= 2 ? parts[parts.length - 2] : parts[0];
+    const meta = resolveCarMeta(folderGuess) || resolveCarMeta(parts[parts.length - 1]);
+    if (!meta) continue;
+    const b = getOrCreateBucket(buckets, meta);
+    const low = ent.name.toLowerCase();
+    if (/kit\.json$/.test(low)) {
+      try {
+        b.kitJsonInline = JSON.parse(await ent.async("string"));
+      } catch { /* ignore */ }
+    } else if (/\.(psd|xcf)$/.test(low)) b.files.template++;
+    else if (/(wire|uv_guide|wireframe)/.test(low)) {
+      b.files.wireframe++;
+      if (/\.png$/.test(low) && !b.maskOrWireBuf) b.maskOrWireBuf = await ent.async("nodebuffer");
+    } else if (/decal/.test(low)) b.files.decal++;
+    else if (/shell/.test(low)) b.files.shell++;
+    else if (/logo/.test(low)) b.files.logos++;
+    else if (/\.(tga|png|webp|jpg)$/.test(low)) {
+      b.files.reference_skins++;
+      if (/\.png$/.test(low) && !b.refPngBuf) b.refPngBuf = await ent.async("nodebuffer");
+    }
+  }
+  return buckets;
+}
+
+function buildSafeAnchorPreset(slotKey, rect, scale, mirrorX, calibrated) {
+  const m = 0.15;
+  const insetX = rect.x + rect.w * m;
+  const insetY = rect.y + rect.h * m;
+  const insetW = rect.w * (1 - m * 2);
+  const insetH = rect.h * (1 - m * 2);
+  return {
+    slot: slotKey,
+    x: Number(insetX.toFixed(4)),
+    y: Number(insetY.toFixed(4)),
+    w: Number(insetW.toFixed(4)),
+    h: Number(insetH.toFixed(4)),
+    scale,
+    offsetX: 0,
+    offsetY: 0,
+    safeMargin: m,
+    mirrorX: Boolean(mirrorX),
+    calibrated: Boolean(calibrated),
+  };
+}
+
 function buildCarZoneManifest(bucket) {
   const preset = CLASS_PRESETS[bucket.class] || CLASS_PRESETS.GT3;
   let resolution = bucket.resolution || 2048;
   let extractedPlates = [];
   let source = "class-fallback";
   let opaqueBounds = null;
+  let sampledLum = null;
 
-  if (bucket.kitJsonPath && fs.existsSync(bucket.kitJsonPath)) {
-    try {
-      const kit = JSON.parse(fs.readFileSync(bucket.kitJsonPath, "utf8"));
-      if (typeof kit.resolution === "string") {
-        const m = kit.resolution.match(/(\d+)/);
-        if (m) {
-          const parsed = Number(m[1]);
-          resolution = parsed >= 4096 ? 4096 : 2048;
-        }
+  const kitObj =
+    bucket.kitJsonInline ||
+    (bucket.kitJsonPath && fs.existsSync(bucket.kitJsonPath)
+      ? (() => {
+          try {
+            return JSON.parse(fs.readFileSync(bucket.kitJsonPath, "utf8"));
+          } catch {
+            return null;
+          }
+        })()
+      : null);
+
+  if (kitObj) {
+    if (typeof kitObj.resolution === "string") {
+      const m = kitObj.resolution.match(/(\d+)/);
+      if (m) {
+        const parsed = Number(m[1]);
+        resolution = parsed >= 4096 ? 4096 : 2048;
       }
-      const numBlocks = kit?.decal_zones?.series_number_blocks;
-      if (Array.isArray(numBlocks) && numBlocks.length > 0) {
-        extractedPlates = numBlocks.slice(0, 6).map((b, idx) => ({
-          id: `plate-${idx + 1}`,
-          label: `Placa Dorsal ${idx + 1}`,
-          ...clampRect01({
-            x: b.x / resolution,
-            y: b.y / resolution,
-            w: b.w / resolution,
-            h: b.h / resolution,
-          }),
-        }));
-      }
-      source = "extracted";
-    } catch {
-      /* fallback cleanly */
     }
+    const numBlocks = kitObj?.decal_zones?.series_number_blocks;
+    if (Array.isArray(numBlocks) && numBlocks.length > 0) {
+      extractedPlates = numBlocks.slice(0, 6).map((b, idx) => ({
+        id: `plate-${idx + 1}`,
+        label: `Placa Dorsal ${idx + 1}`,
+        ...clampRect01({
+          x: b.x / resolution,
+          y: b.y / resolution,
+          w: b.w / resolution,
+          h: b.h / resolution,
+        }),
+      }));
+    }
+    source = "extracted";
   }
 
-  if (bucket.maskOrWirePath && fs.existsSync(bucket.maskOrWirePath)) {
-    const info = inspectPngBoundingBox(bucket.maskOrWirePath);
-    if (info) {
-      if (info.width >= 4096) resolution = 4096;
-      if (info.opaqueBounds) {
-        opaqueBounds = info.opaqueBounds;
-        if (source === "class-fallback") source = "hybrid";
-      }
+  const wireInfo = bucket.maskOrWireBuf
+    ? inspectPngBuffer(bucket.maskOrWireBuf, preset.slots)
+    : bucket.maskOrWirePath && fs.existsSync(bucket.maskOrWirePath)
+      ? inspectPngBoundingBox(bucket.maskOrWirePath, preset.slots)
+      : null;
+
+  if (wireInfo) {
+    if (wireInfo.width >= 4096) resolution = 4096;
+    if (wireInfo.opaqueBounds) {
+      opaqueBounds = wireInfo.opaqueBounds;
+      if (source === "class-fallback") source = "hybrid";
     }
+    if (wireInfo.slotLuminance) sampledLum = wireInfo.slotLuminance;
+  }
+
+  if (bucket.refPngBuf) {
+    const refInfo = inspectPngBuffer(bucket.refPngBuf, preset.slots);
+    if (refInfo?.slotLuminance) sampledLum = refInfo.slotLuminance;
   }
 
   const slots = opaqueBounds ? scalePresetIntoBounds(preset.slots, opaqueBounds) : preset.slots;
   const numberPlates = extractedPlates.length > 0 ? extractedPlates : preset.numberPlates;
+  const calibrated = source !== "class-fallback";
+
+  const bgLuminance = {
+    hood: sampledLum?.hood ?? 0.22,
+    side_l: sampledLum?.side_l ?? 0.2,
+    side_r: sampledLum?.side_r ?? 0.2,
+    wing: sampledLum?.wing ?? 0.16,
+    bumper: sampledLum?.bumper ?? 0.18,
+    windshield: sampledLum?.windshield ?? 0.12,
+  };
+
+  const airIntakes = [
+    clampRect01({ x: slots.bumper.x + slots.bumper.w * 0.28, y: slots.bumper.y + slots.bumper.h * 0.52, w: slots.bumper.w * 0.44, h: slots.bumper.h * 0.36 }),
+    clampRect01({ x: slots.hood.x + slots.hood.w * 0.36, y: slots.hood.y + slots.hood.h * 0.04, w: slots.hood.w * 0.28, h: slots.hood.h * 0.22 }),
+  ];
+
+  const anchorPresets = {
+    muntrume_wordmark: buildSafeAnchorPreset("sides_lr", slots.side_l, 0.88, false, calibrated),
+    muntrume_escudo: buildSafeAnchorPreset("hood", slots.hood, 0.68, false, calibrated),
+    liveryhaus_banner: buildSafeAnchorPreset("wing", slots.wing, 0.86, false, calibrated),
+    series_badge: buildSafeAnchorPreset("windshield", slots.windshield, 0.72, false, calibrated),
+    manufacturer_logo: buildSafeAnchorPreset("bumper", slots.bumper, 0.62, false, calibrated),
+  };
 
   const availableAssets = {
     uvGuide: bucket.files.wireframe > 0,
@@ -612,12 +739,26 @@ function buildCarZoneManifest(bucket) {
     class: bucket.class,
     resolution,
     source,
+    anchorStatus: calibrated ? "calibrated" : "class-fallback",
     hasDynamicSimNumberPlates: bucket.hasDynamicSimNumberPlates,
-    needsUvCalibration: bucket.needsUvCalibration && source === "class-fallback",
+    needsUvCalibration: bucket.needsUvCalibration && !calibrated,
     safeMargin: 0.15,
     slots,
+    bgLuminance,
     numberPlates,
     seams: preset.seams,
+    occupiedMasks: {
+      numberPlates,
+      seams: preset.seams,
+      airIntakes,
+    },
+    anchorPresets,
+    templateGroups: {
+      wireframes: bucket.files.wireframe,
+      uvGuides: bucket.files.shell + bucket.files.wireframe,
+      baseLayers: bucket.files.template,
+      referenceSkins: bucket.files.reference_skins,
+    },
     availableAssets,
     mapCompleteness: {
       found: foundMaps,
@@ -631,27 +772,35 @@ function buildCarZoneManifest(bucket) {
   };
 }
 
-function main() {
-  const { dryRun, scanRoot } = parseArgs(process.argv.slice(2));
-  const buckets = scanPlantillasRoot(scanRoot);
+async function main() {
+  const { dryRun, scanRoot, zipPath } = parseArgs(process.argv.slice(2));
+  const buckets = zipPath && fs.existsSync(zipPath)
+    ? await scanZipArchive(zipPath)
+    : scanPlantillasRoot(scanRoot);
   const manifests = Array.from(buckets.values())
     .map(buildCarZoneManifest)
     .sort((a, b) => a.carId.localeCompare(b.carId));
 
+  const calibratedCount = manifests.filter((m) => m.anchorStatus === "calibrated").length;
+  const fallbackCount = manifests.filter((m) => m.anchorStatus === "class-fallback").length;
+
   const indexJson = {
-    schemaVersion: 1,
+    schemaVersion: 2,
     generatedAt: new Date().toISOString().slice(0, 10),
     totalCars: manifests.length,
     extractedCount: manifests.filter((m) => m.source === "extracted").length,
-    fallbackCount: manifests.filter((m) => m.source === "class-fallback").length,
+    calibratedAnchorsCount: calibratedCount,
+    fallbackCount,
     cars: manifests.map((m) => ({
       carId: m.carId,
       displayName: m.displayName,
       class: m.class,
       resolution: m.resolution,
       source: m.source,
+      anchorStatus: m.anchorStatus,
       hasDynamicSimNumberPlates: m.hasDynamicSimNumberPlates,
       needsUvCalibration: m.needsUvCalibration,
+      bgLuminance: m.bgLuminance,
       availableAssets: {
         uvGuide: m.availableAssets.uvGuide,
         decal: m.availableAssets.decal,
@@ -671,30 +820,32 @@ function main() {
     fs.writeFileSync(path.join(OUT_DIR, "index.json"), JSON.stringify(indexJson, null, 2) + "\n", "utf8");
   }
 
-  // Concise structured CLI summary
+  // Concise structured CLI summary (explicit calibrated vs class-fallback report)
   const modeLabel = dryRun ? "DRY-RUN (no files written)" : "WRITTEN";
-  console.log(`[uv:manifest] ${modeLabel} · ${manifests.length} coches (${indexJson.extractedCount} extraídos de kit/PNG, ${indexJson.fallbackCount} con fallback seguro de clase)`);
+  console.log(`[uv:manifest] ${modeLabel} · ${manifests.length} coches (${calibratedCount} con anclajes calibrados, ${fallbackCount} con fallback de clase)`);
   const keyCars = [
     "porsche_911_cup_992_2",
-    "porsche_911_gt3_cup_992_1",
     "ferrari_296_gt3",
+    "ford_mustang_gt3",
+    "porsche_911_gt3_r",
+    "mclaren_720s_gt3_evo",
+    "porsche_911_gt3_cup_992_1",
     "bmw_m4_gt3",
     "bmw_m4_g82_gt4_evo",
-    "mclaren_720s_gt3_evo",
     "mclaren_570s_gt4",
-    "ford_mustang_gt3",
     "aston_martin_vantage_gt3_evo",
     "chevrolet_corvette_z06_gt3_r",
   ];
-  console.log("--- Resumen coches principales ---");
+  console.log("--- Resumen coches prioritarios (Anclajes + Luminancia UV) ---");
   for (const id of keyCars) {
     const m = manifests.find((x) => x.carId === id);
     if (!m) continue;
+    const lumSides = Math.round((m.bgLuminance?.side_l ?? 0.2) * 100);
     const miss = m.mapCompleteness.missing.length ? `faltan: ${m.mapCompleteness.missing.join(", ")}` : "completo";
-    console.log(`  ${m.carId.padEnd(30)} | ${m.class.padEnd(7)} | ${m.resolution}px | ${m.mapCompleteness.found}/${m.mapCompleteness.total} | ${m.source.padEnd(14)} | ${miss}`);
+    console.log(`  ${m.carId.padEnd(30)} | ${m.class.padEnd(7)} | ${m.resolution}px | ${m.anchorStatus.padEnd(14)} | L=${String(lumSides).padStart(2)}% | ${miss}`);
   }
-  const incompleteCount = manifests.filter((m) => m.mapCompleteness.missing.length > 0).length;
-  console.log(`[uv:manifest] Coches con algún mapa faltante cubierto por fallback seguro: ${incompleteCount}/${manifests.length}`);
+  const fallbackNames = manifests.filter((m) => m.anchorStatus === "class-fallback").slice(0, 12).map((m) => m.carId);
+  console.log(`[uv:manifest] Fallback de clase (${fallbackCount}): ${fallbackNames.join(", ")}${fallbackCount > 12 ? " ..." : ""}`);
 }
 
-main();
+void main();
