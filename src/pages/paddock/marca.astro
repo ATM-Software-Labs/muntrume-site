@@ -3,35 +3,36 @@ import { ROUTES, EXTERNAL, withHash } from "../../lib/site-links";
 import Layout from "../../layouts/Layout.astro";
 import MediaLightbox from "../../components/MediaLightbox.astro";
 
-const pageTitle = "Identidad Visual y Brand System | Muntrume Motorsport";
-const pageDescription = "Sistema oficial de marca de Muntrume Motorsport: 16 activos depurados en SVG vectorial y PNG transparente HD, pruebas de escala UI, aplicaciones en vehículo GT3, reglas de espaciado y descarga de muntrume-logos.zip.";
+const pageTitle = "Identidad Visual y Logos Oficiales | Muntrume Motorsport";
+const pageDescription = "Sistema oficial de logotipos de Muntrume Motorsport: únicamente los 3 logos auténticos del equipo (Escudo Oficial, MUNTRUME MOTORSPORT y wordmark MUNTRUME) en sus colores y aplicaciones para coche GT3, ropa, web y prensa.";
 
 const brandPack = {
   href: "/assets/brand/muntrume-logos.zip",
   filename: "muntrume-logos.zip",
-  assetsCount: 16,
-  filesCount: 32,
-  sizeLabel: "0.81 MB",
+  assetsCount: 25,
+  filesCount: 50,
+  sizeLabel: "2.80 MB",
   folders: [
-    "01-marca-principal/",
-    "02-isotipo-ui/",
-    "03-vehiculo-y-livery/"
+    "01-escudo-oficial/",
+    "02-muntrume-motorsport/",
+    "03-muntrume-wordmark/",
+    "04-usos-coche-y-prensa/"
   ]
 };
 
 const palette = [
   { name: "Carbon Pitch", hex: "#090D12", rgb: "9, 13, 18", role: "Superficie oscura principal y tinta sobre soportes claros." },
   { name: "Pure White", hex: "#FFFFFF", rgb: "255, 255, 255", role: "Superficie clara principal y tinta sobre carbono o fondo oscuro." },
-  { name: "Emerald Racing", hex: "#10B981", rgb: "16, 185, 129", role: "Acento único sobre fondos oscuros, HUD y liveries." },
+  { name: "Emerald Racing", hex: "#10B981", rgb: "16, 185, 129", role: "Acento oficial sobre fondos oscuros, carbono y HUD." },
   { name: "Emerald Print", hex: "#059669", rgb: "5, 150, 105", role: "Acento calibrado para alto contraste sobre fondo blanco." }
 ];
 
 const avoidRules = [
-  { item: "Verdes neón (#0EF50E / #00F2A1) y trazos cian (#00E5FF)", reason: "Rompen la sobriedad técnica del equipo y vibran en pantalla o retransmisión." },
-  { item: "Escudos heráldicos con degradados o sombreado raster", reason: "Microdetalles que se empastan en coche GT3, miniaturas UI y bordado." },
-  { item: "Sellos circulares o subtítulos largos (< 64 px)", reason: "Tipografía curva o diminuta ilegible en tablas de tiempos y avatares." },
-  { item: "Monogramas antiguos (MTM / Apex) mezclados con M-Dot", reason: "Duplicidad visual: el único símbolo vigente es M-Dot." },
-  { item: "PDFs incrustados o activos de Liveryhaus modificados", reason: "Usar solo SVG/PNG del ZIP; los logos de Liveryhaus se toman intactos de su paquete oficial." }
+  { item: "Símbolos inventados o monogramas ajenos", reason: "Usar exclusivamente los 3 tipos oficiales: Escudo Heráldico, MUNTRUME MOTORSPORT y wordmark MUNTRUME." },
+  { item: "Deformar proporciones o rotar fuera de eje", reason: "Respetar siempre el ángulo original de 12.3° del wordmark y la proporción 1:1 del escudo." },
+  { item: "Verdes neón (#0EF50E) o trazos cian (#00E5FF)", reason: "Mantener el acento esmeralda oficial (#10B981 oscuro / #059669 claro) o monocromo puro." },
+  { item: "Fondos con poco contraste", reason: "Sobre fibra de carbono o negro usar siempre variante oscura o monocromo blanco; sobre blanco usar variante clara o monocromo negro." },
+  { item: "PDFs o archivos de Liveryhaus modificados", reason: "Trabajar con SVG vectorial o PNG transparente HD del ZIP; los logos de Liveryhaus se usan intactos desde su paquete oficial." }
 ];
 
 const promoCopies = [
@@ -103,7 +104,7 @@ const legacySocialAssets = [
         <nav aria-label="Ruta de navegación" class="flex items-center gap-2 text-xs font-mono uppercase tracking-[0.18em] text-[var(--r-muted)]">
           <a href={ROUTES.paddock} class="hover:text-[var(--r-text)] transition-colors">Paddock</a>
           <span>/</span>
-          <span class="text-[var(--r-accent)]">Brand System · Rev. 2027</span>
+          <span class="text-[var(--r-accent)]">Brand System · 3 Logos Oficiales</span>
         </nav>
 
         <h1 data-i18n="p.qpwcyb" class="font-display font-extrabold text-4xl sm:text-6xl lg:text-[64px] leading-[0.94] tracking-tight text-[var(--r-text)]">
@@ -111,7 +112,7 @@ const legacySocialAssets = [
         </h1>
 
         <p class="text-sm sm:text-base text-[var(--r-muted)] max-w-xl leading-relaxed">
-          Sistema gráfico depurado para competición, telemetría y prensa. Dieciséis activos vectoriales y transparentes defendibles en producción, sin degradados artificiales ni variantes redundantes.
+          Únicamente los <strong class="text-[var(--r-text)]">3 logotipos auténticos</strong> del equipo —<strong class="text-[var(--r-text)]">Escudo Oficial</strong>, <strong class="text-[var(--r-text)]">MUNTRUME MOTORSPORT</strong> y <strong class="text-[var(--r-text)]">MUNTRUME</strong>— en sus colores limpios y preparados para cada soporte real: coche GT3, ropa, web y prensa.
         </p>
 
         <div class="flex flex-wrap items-center gap-3 pt-2">
@@ -144,19 +145,19 @@ const legacySocialAssets = [
           <span class="text-[var(--r-text)] font-bold tabular-nums">{brandPack.filename} · {brandPack.sizeLabel}</span>
         </div>
         <div class="py-3 flex items-baseline justify-between gap-4">
-          <span class="text-[var(--r-muted)] uppercase tracking-wider">Activos curados</span>
-          <span class="text-[var(--r-text)] tabular-nums">{brandPack.assetsCount} logos · {brandPack.filesCount} archivos</span>
+          <span class="text-[var(--r-muted)] uppercase tracking-wider">Variantes incluidas</span>
+          <span class="text-[var(--r-text)] tabular-nums">{brandPack.assetsCount} variantes · {brandPack.filesCount} archivos</span>
         </div>
         <div class="py-3 flex items-baseline justify-between gap-4">
-          <span class="text-[var(--r-muted)] uppercase tracking-wider">Formatos incluidos</span>
+          <span class="text-[var(--r-muted)] uppercase tracking-wider">Formatos</span>
           <span class="text-[var(--r-text)]">SVG vectorial + PNG transparente HD</span>
         </div>
         <div class="py-3 flex items-baseline justify-between gap-4">
-          <span class="text-[var(--r-muted)] uppercase tracking-wider">Estructura</span>
-          <span class="text-[var(--r-muted)] text-right">{brandPack.folders.join(" · ")}</span>
+          <span class="text-[var(--r-muted)] uppercase tracking-wider">Carpetas</span>
+          <span class="text-[var(--r-muted)] text-right">01 Escudo · 02 Motorsport · 03 Wordmark · 04 Usos</span>
         </div>
         <div class="py-3 flex items-baseline justify-between gap-4">
-          <span class="text-[var(--r-muted)] uppercase tracking-wider">Incluye índice</span>
+          <span class="text-[var(--r-muted)] uppercase tracking-wider">Índice incluido</span>
           <span class="text-[var(--r-text)]">00-BRAND-INDEX-PREVIEW.png + manifest.json</span>
         </div>
         <div class="py-3 text-[11px] font-sans text-[var(--r-muted)] leading-relaxed">
@@ -165,226 +166,129 @@ const legacySocialAssets = [
       </aside>
     </header>
 
-    <!-- 01 · MARCA PRINCIPAL EN CONTRASTE REAL -->
-    <section id="marca-principal" class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+    <!-- 01 · ESCUDO OFICIAL (COLOR, MONOCROMOS, ESMERALDA Y UI) -->
+    <section id="escudo-oficial" class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
       <div class="lg:col-span-4 space-y-5 lg:sticky lg:top-24">
         <div class="flex items-baseline gap-3">
           <span class="font-mono text-xs text-[var(--r-accent)] tracking-widest">01</span>
           <span class="h-px flex-1 bg-[var(--r-line)]"></span>
         </div>
         <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-[var(--r-text)] leading-none">
-          Marca Principal
+          Escudo Oficial
         </h2>
         <p class="text-sm text-[var(--r-muted)] leading-relaxed">
-          El lockup horizontal <strong class="text-[var(--r-text)]">MUNTRUME MOTORSPORT</strong> es el identificador titular del equipo. Utiliza un único acento esmeralda calibrado por superficie y se apoya en dos variantes monocromas puras y un wordmark compacto.
+          El emblema heráldico real de Muntrume Motorsport —casco, torre almenada, paloma, mano abierta, aspa dorada y estrella— en su versión a color transparente y en tres versiones vectoriales limpias a 1 tinta para fibra de carbono, bordado y vinilo.
         </p>
         <dl class="pt-2 border-t border-[var(--r-line)] space-y-2.5 text-xs">
           <div class="flex justify-between gap-4">
-            <dt class="font-mono text-[var(--r-muted)]">Uso preferente</dt>
-            <dd class="text-[var(--r-text)] text-right">Portada, prensa, laterales GT3</dd>
+            <dt class="font-mono text-[var(--r-muted)]">Usos</dt>
+            <dd class="text-[var(--r-text)] text-right">Morro GT3, perfiles, casco, ropa</dd>
           </div>
           <div class="flex justify-between gap-4">
-            <dt class="font-mono text-[var(--r-muted)]">Altura mínima</dt>
-            <dd class="font-mono text-[var(--r-text)] tabular-nums">40 px digital · 28 mm impreso</dd>
+            <dt class="font-mono text-[var(--r-muted)]">Resolución PNG</dt>
+            <dd class="font-mono text-[var(--r-text)] tabular-nums">1024–2048 px transparente</dd>
           </div>
           <div class="flex justify-between gap-4">
             <dt class="font-mono text-[var(--r-muted)]">Carpeta ZIP</dt>
-            <dd class="font-mono text-[var(--r-accent)]">01-marca-principal/</dd>
+            <dd class="font-mono text-[var(--r-accent)]">01-escudo-oficial/</dd>
           </div>
         </dl>
       </div>
 
       <div class="lg:col-span-8 space-y-6">
-        <!-- Split Dark / Light Flagship Specimens -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <figure class="border border-[var(--r-line)] rounded-md overflow-hidden flex flex-col">
-            <button
-              type="button"
-              data-preview-src="/assets/brand/muntrume-racing-full-emerald-dark.svg"
-              data-preview-title="MUNTRUME MOTORSPORT · Fondo Oscuro"
-              data-preview-sub="SVG vectorial · PNG 2400×480"
-              data-preview-download="muntrume-primary-dark.svg"
-              class="marca-plate-dark flex-1 min-h-[220px] p-10 flex items-center justify-center cursor-zoom-in group"
-              title="Ampliar specimen oscuro"
-            >
-              <img
-                src="/assets/brand/muntrume-racing-full-emerald-dark.svg"
-                alt="Muntrume Motorsport logotipo principal sobre fondo oscuro"
-                width="600"
-                height="120"
-                decoding="async"
-                class="w-full max-w-[360px] h-auto object-contain transition-transform duration-300 group-hover:scale-[1.03]"
-              />
-            </button>
-            <figcaption class="marca-surface px-4 py-3 border-t border-[var(--r-line)] flex items-center justify-between gap-3">
-              <div>
-                <div class="text-xs font-mono font-bold text-[var(--r-text)]">Fondo oscuro · #090D12</div>
-                <div class="text-[11px] font-mono text-[var(--r-muted)]">#FFFFFF + #10B981</div>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <a href="/assets/brand/muntrume-racing-full-emerald-dark.svg" download="muntrume-primary-dark.svg" class="min-h-[44px] px-3 inline-flex items-center rounded border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[11px] font-mono font-bold text-[var(--r-text)] hover:text-[var(--r-accent)] transition-colors">SVG</a>
-                <a href="/assets/brand/muntrume-racing-full-emerald-dark.png" download="muntrume-primary-dark.png" class="min-h-[44px] px-3 inline-flex items-center rounded border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[11px] font-mono text-[var(--r-muted)] hover:text-[var(--r-accent)] transition-colors">PNG</a>
-              </div>
-            </figcaption>
-          </figure>
-
-          <figure class="border border-[var(--r-line)] rounded-md overflow-hidden flex flex-col">
-            <button
-              type="button"
-              data-preview-src="/assets/brand/muntrume-racing-full-emerald-light.svg"
-              data-preview-title="MUNTRUME MOTORSPORT · Fondo Claro"
-              data-preview-sub="SVG vectorial · PNG 2400×480"
-              data-preview-download="muntrume-primary-light.svg"
-              class="marca-plate-light flex-1 min-h-[220px] p-10 flex items-center justify-center cursor-zoom-in group"
-              title="Ampliar specimen claro"
-            >
-              <img
-                src="/assets/brand/muntrume-racing-full-emerald-light.svg"
-                alt="Muntrume Motorsport logotipo principal sobre fondo claro"
-                width="600"
-                height="120"
-                decoding="async"
-                class="w-full max-w-[360px] h-auto object-contain transition-transform duration-300 group-hover:scale-[1.03]"
-              />
-            </button>
-            <figcaption class="marca-surface px-4 py-3 border-t border-[var(--r-line)] flex items-center justify-between gap-3">
-              <div>
-                <div class="text-xs font-mono font-bold text-[var(--r-text)]">Fondo claro · #FFFFFF</div>
-                <div class="text-[11px] font-mono text-[var(--r-muted)]">#090D12 + #059669</div>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <a href="/assets/brand/muntrume-racing-full-emerald-light.svg" download="muntrume-primary-light.svg" class="min-h-[44px] px-3 inline-flex items-center rounded border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[11px] font-mono font-bold text-[var(--r-text)] hover:text-[var(--r-accent)] transition-colors">SVG</a>
-                <a href="/assets/brand/muntrume-racing-full-emerald-light.png" download="muntrume-primary-light.png" class="min-h-[44px] px-3 inline-flex items-center rounded border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[11px] font-mono text-[var(--r-muted)] hover:text-[var(--r-accent)] transition-colors">PNG</a>
-              </div>
-            </figcaption>
-          </figure>
-        </div>
-
-        <!-- Monochrome 1-ink & Compact Wordmark Strip -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div class="border border-[var(--r-line)] rounded-md overflow-hidden">
-            <div class="grid grid-cols-2 divide-x divide-[var(--r-line)]">
-              <div class="bg-black p-6 h-28 flex items-center justify-center">
-                <img src="/assets/brand/muntrume-racing-full-mono-white.svg" alt="Monocromo blanco" width="600" height="120" loading="lazy" decoding="async" class="max-h-10 w-auto object-contain" />
-              </div>
-              <div class="bg-white p-6 h-28 flex items-center justify-center">
-                <img src="/assets/brand/muntrume-racing-full-mono-black.svg" alt="Monocromo negro" width="600" height="120" loading="lazy" decoding="async" class="max-h-10 w-auto object-contain" />
-              </div>
-            </div>
-            <div class="marca-surface px-4 py-3 border-t border-[var(--r-line)] flex items-center justify-between gap-2">
-              <span class="text-xs font-mono text-[var(--r-muted)]">Monocromo 1 tinta (carbono / vinilo)</span>
-              <div class="flex items-center gap-1.5">
-                <a href="/assets/brand/muntrume-racing-full-mono-white.svg" download="muntrume-primary-mono-white.svg" class="min-h-[44px] px-2.5 inline-flex items-center rounded border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[11px] font-mono text-[var(--r-text)]">Blanco</a>
-                <a href="/assets/brand/muntrume-racing-full-mono-black.svg" download="muntrume-primary-mono-black.svg" class="min-h-[44px] px-2.5 inline-flex items-center rounded border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[11px] font-mono text-[var(--r-text)]">Negro</a>
-              </div>
-            </div>
-          </div>
-
-          <div class="border border-[var(--r-line)] rounded-md overflow-hidden">
-            <div class="grid grid-cols-2 divide-x divide-[var(--r-line)]">
-              <div class="marca-plate-dark p-6 h-28 flex items-center justify-center">
-                <img src="/assets/brand/muntrume-racing-wordmark-dark.svg" alt="Wordmark compacto oscuro" width="600" height="96" loading="lazy" decoding="async" class="max-h-8 w-auto object-contain" />
-              </div>
-              <div class="marca-plate-light p-6 h-28 flex items-center justify-center">
-                <img src="/assets/brand/muntrume-racing-wordmark-light.svg" alt="Wordmark compacto claro" width="600" height="96" loading="lazy" decoding="async" class="max-h-8 w-auto object-contain" />
-              </div>
-            </div>
-            <div class="marca-surface px-4 py-3 border-t border-[var(--r-line)] flex items-center justify-between gap-2">
-              <span class="text-xs font-mono text-[var(--r-muted)]">Wordmark compacto (&lt; 40 px / faldones)</span>
-              <div class="flex items-center gap-1.5">
-                <a href="/assets/brand/muntrume-racing-wordmark-dark.svg" download="muntrume-wordmark-dark.svg" class="min-h-[44px] px-2.5 inline-flex items-center rounded border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[11px] font-mono text-[var(--r-text)]">Oscuro</a>
-                <a href="/assets/brand/muntrume-racing-wordmark-light.svg" download="muntrume-wordmark-light.svg" class="min-h-[44px] px-2.5 inline-flex items-center rounded border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[11px] font-mono text-[var(--r-text)]">Claro</a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 02 · ISOTIPO M-DOT Y PRUEBA REAL DE ESCALA UI -->
-    <section id="isotipo-ui" class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 pt-16 border-t border-[var(--r-line)] items-start">
-      <div class="lg:col-span-4 space-y-5 lg:sticky lg:top-24">
-        <div class="flex items-baseline gap-3">
-          <span class="font-mono text-xs text-[var(--r-accent)] tracking-widest">02</span>
-          <span class="h-px flex-1 bg-[var(--r-line)]"></span>
-        </div>
-        <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-[var(--r-text)] leading-none">
-          Isotipo y Escala UI
-        </h2>
-        <p class="text-sm text-[var(--r-muted)] leading-relaxed">
-          Cuando el espacio horizontal no permite leer el wordmark, entra en juego el símbolo único <strong class="text-[var(--r-text)]">M-Dot</strong>. Su geometría plana y el punto esmeralda mantienen la silueta reconocible incluso a <span class="font-mono text-[var(--r-text)] tabular-nums">16×16 px</span>.
-        </p>
-        <dl class="pt-2 border-t border-[var(--r-line)] space-y-2.5 text-xs">
-          <div class="flex justify-between gap-4">
-            <dt class="font-mono text-[var(--r-muted)]">Escala mínima</dt>
-            <dd class="font-mono text-[var(--r-text)] tabular-nums">16 px digital · 10 mm bordado</dd>
-          </div>
-          <div class="flex justify-between gap-4">
-            <dt class="font-mono text-[var(--r-muted)]">Pastilla app</dt>
-            <dd class="text-[var(--r-text)] text-right">Discord, favicon, MMT Sync</dd>
-          </div>
-          <div class="flex justify-between gap-4">
-            <dt class="font-mono text-[var(--r-muted)]">Carpeta ZIP</dt>
-            <dd class="font-mono text-[var(--r-accent)]">02-isotipo-ui/</dd>
-          </div>
-        </dl>
-      </div>
-
-      <div class="lg:col-span-8 space-y-6">
-        <!-- 4 Mark & Avatar Specimens -->
+        <!-- 4 Core Crest Color Variants -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div class="border border-[var(--r-line)] rounded-md overflow-hidden flex flex-col">
-            <div class="marca-plate-dark h-36 p-7 flex items-center justify-center">
-              <img src="/assets/brand/muntrume-icon-mdot-mark-dark.svg" alt="Isotipo M-Dot oscuro" width="256" height="256" loading="lazy" decoding="async" class="h-16 w-16 object-contain" />
-            </div>
-            <a href="/assets/brand/muntrume-icon-mdot-mark-dark.svg" download="muntrume-mark-dark.svg" class="marca-surface min-h-[44px] px-3 border-t border-[var(--r-line)] flex items-center justify-between text-[11px] font-mono text-[var(--r-text)] hover:text-[var(--r-accent)] transition-colors">
-              <span>Mark Dark</span><span>SVG</span>
-            </a>
-          </div>
+          <figure class="border border-[var(--r-line)] rounded-md overflow-hidden flex flex-col">
+            <button
+              type="button"
+              data-preview-src="/assets/brand/muntrume-escudo-color.png"
+              data-preview-title="Escudo Oficial · Color Original"
+              data-preview-sub="PNG 1024×1024 transparente · SVG"
+              data-preview-download="muntrume-escudo-color.png"
+              class="marca-plate-light h-40 p-5 flex items-center justify-center cursor-zoom-in group"
+              title="Ampliar Escudo Oficial"
+            >
+              <img src="/assets/brand/muntrume-escudo-color.png" alt="Escudo oficial Muntrume Motorsport a color" width="256" height="256" decoding="async" class="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105" />
+            </button>
+            <figcaption class="marca-surface px-3 py-2 border-t border-[var(--r-line)] flex items-center justify-between gap-1 text-[11px] font-mono">
+              <span class="text-[var(--r-text)] font-bold">Color</span>
+              <a href="/assets/brand/muntrume-escudo-color.png" download="muntrume-escudo-color.png" class="min-h-[44px] px-2 inline-flex items-center text-[var(--r-accent)] hover:underline">PNG</a>
+            </figcaption>
+          </figure>
 
-          <div class="border border-[var(--r-line)] rounded-md overflow-hidden flex flex-col">
-            <div class="marca-plate-light h-36 p-7 flex items-center justify-center">
-              <img src="/assets/brand/muntrume-icon-mdot-mark-light.svg" alt="Isotipo M-Dot claro" width="256" height="256" loading="lazy" decoding="async" class="h-16 w-16 object-contain" />
-            </div>
-            <a href="/assets/brand/muntrume-icon-mdot-mark-light.svg" download="muntrume-mark-light.svg" class="marca-surface min-h-[44px] px-3 border-t border-[var(--r-line)] flex items-center justify-between text-[11px] font-mono text-[var(--r-text)] hover:text-[var(--r-accent)] transition-colors">
-              <span>Mark Light</span><span>SVG</span>
-            </a>
-          </div>
+          <figure class="border border-[var(--r-line)] rounded-md overflow-hidden flex flex-col">
+            <button
+              type="button"
+              data-preview-src="/assets/brand/muntrume-escudo-mono-white.svg"
+              data-preview-title="Escudo Oficial · Monocromo Blanco"
+              data-preview-sub="SVG vectorial · PNG 2048×2048"
+              data-preview-download="muntrume-escudo-mono-white.svg"
+              class="marca-plate-dark h-40 p-5 flex items-center justify-center cursor-zoom-in group"
+              title="Ampliar Escudo Monocromo Blanco"
+            >
+              <img src="/assets/brand/muntrume-escudo-mono-white.svg" alt="Escudo oficial Muntrume Motorsport monocromo blanco" width="256" height="256" loading="lazy" decoding="async" class="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105" />
+            </button>
+            <figcaption class="marca-surface px-3 py-2 border-t border-[var(--r-line)] flex items-center justify-between gap-1 text-[11px] font-mono">
+              <span class="text-[var(--r-text)] font-bold">Blanco</span>
+              <a href="/assets/brand/muntrume-escudo-mono-white.svg" download="muntrume-escudo-mono-white.svg" class="min-h-[44px] px-2 inline-flex items-center text-[var(--r-accent)] hover:underline">SVG</a>
+            </figcaption>
+          </figure>
 
-          <div class="border border-[var(--r-line)] rounded-md overflow-hidden flex flex-col">
-            <div class="marca-plate-dark h-36 p-7 flex items-center justify-center">
-              <img src="/assets/brand/muntrume-icon-mdot-dark.svg" alt="Pastilla M-Dot oscura" width="256" height="256" loading="lazy" decoding="async" class="h-20 w-20 object-contain" />
-            </div>
-            <a href="/assets/brand/muntrume-icon-mdot-dark.svg" download="muntrume-avatar-dark.svg" class="marca-surface min-h-[44px] px-3 border-t border-[var(--r-line)] flex items-center justify-between text-[11px] font-mono text-[var(--r-text)] hover:text-[var(--r-accent)] transition-colors">
-              <span>Avatar Dark</span><span>SVG</span>
-            </a>
-          </div>
+          <figure class="border border-[var(--r-line)] rounded-md overflow-hidden flex flex-col">
+            <button
+              type="button"
+              data-preview-src="/assets/brand/muntrume-escudo-mono-black.svg"
+              data-preview-title="Escudo Oficial · Monocromo Negro"
+              data-preview-sub="SVG vectorial · PNG 2048×2048"
+              data-preview-download="muntrume-escudo-mono-black.svg"
+              class="marca-plate-light h-40 p-5 flex items-center justify-center cursor-zoom-in group"
+              title="Ampliar Escudo Monocromo Negro"
+            >
+              <img src="/assets/brand/muntrume-escudo-mono-black.svg" alt="Escudo oficial Muntrume Motorsport monocromo negro" width="256" height="256" loading="lazy" decoding="async" class="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105" />
+            </button>
+            <figcaption class="marca-surface px-3 py-2 border-t border-[var(--r-line)] flex items-center justify-between gap-1 text-[11px] font-mono">
+              <span class="text-[var(--r-text)] font-bold">Negro</span>
+              <a href="/assets/brand/muntrume-escudo-mono-black.svg" download="muntrume-escudo-mono-black.svg" class="min-h-[44px] px-2 inline-flex items-center text-[var(--r-accent)] hover:underline">SVG</a>
+            </figcaption>
+          </figure>
 
-          <div class="border border-[var(--r-line)] rounded-md overflow-hidden flex flex-col">
-            <div class="marca-plate-light h-36 p-7 flex items-center justify-center">
-              <img src="/assets/brand/muntrume-icon-mdot-light.svg" alt="Pastilla M-Dot clara" width="256" height="256" loading="lazy" decoding="async" class="h-20 w-20 object-contain" />
-            </div>
-            <a href="/assets/brand/muntrume-icon-mdot-light.svg" download="muntrume-avatar-light.svg" class="marca-surface min-h-[44px] px-3 border-t border-[var(--r-line)] flex items-center justify-between text-[11px] font-mono text-[var(--r-text)] hover:text-[var(--r-accent)] transition-colors">
-              <span>Avatar Light</span><span>SVG</span>
-            </a>
-          </div>
+          <figure class="border border-[var(--r-line)] rounded-md overflow-hidden flex flex-col">
+            <button
+              type="button"
+              data-preview-src="/assets/brand/muntrume-escudo-emerald.svg"
+              data-preview-title="Escudo Oficial · Verde Esmeralda"
+              data-preview-sub="SVG vectorial · #10B981"
+              data-preview-download="muntrume-escudo-emerald.svg"
+              class="marca-plate-dark h-40 p-5 flex items-center justify-center cursor-zoom-in group"
+              title="Ampliar Escudo Esmeralda"
+            >
+              <img src="/assets/brand/muntrume-escudo-emerald.svg" alt="Escudo oficial Muntrume Motorsport verde esmeralda" width="256" height="256" loading="lazy" decoding="async" class="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105" />
+            </button>
+            <figcaption class="marca-surface px-3 py-2 border-t border-[var(--r-line)] flex items-center justify-between gap-1 text-[11px] font-mono">
+              <span class="text-[var(--r-text)] font-bold">Esmeralda</span>
+              <a href="/assets/brand/muntrume-escudo-emerald.svg" download="muntrume-escudo-emerald.svg" class="min-h-[44px] px-2 inline-flex items-center text-[var(--r-accent)] hover:underline">SVG</a>
+            </figcaption>
+          </figure>
         </div>
 
-        <!-- Real Context Proof: Small UI Scales (Timing Tower + Pilot Card + Favicon) -->
+        <!-- Real Context Proof: Avatar / Timing Tower / Favicon with REAL Crest -->
         <div class="marca-plate-dark border border-[var(--r-line)] rounded-md p-6 sm:p-7 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10">
-            <span class="font-mono text-[11px] uppercase tracking-widest text-[#10B981]">Prueba de contexto real · UI y Ficha de Piloto</span>
-            <span class="font-mono text-[11px] text-slate-400 tabular-nums">16 px · 24 px · 40 px</span>
+            <span class="font-mono text-[11px] uppercase tracking-widest text-[#10B981]">Contexto UI · Avatares, Timing Tower y Ficha</span>
+            <div class="flex items-center gap-2">
+              <a href="/assets/brand/muntrume-escudo-avatar-dark.png" download="muntrume-escudo-avatar-dark.png" class="text-[11px] font-mono text-slate-300 hover:text-[#10B981] underline">Avatar Oscuro PNG</a>
+              <span class="text-slate-600">·</span>
+              <a href="/assets/brand/muntrume-escudo-avatar-light.png" download="muntrume-escudo-avatar-light.png" class="text-[11px] font-mono text-slate-300 hover:text-[#10B981] underline">Avatar Claro PNG</a>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
-            <!-- Timing Tower HUD Row (24px) -->
             <div class="md:col-span-7 space-y-2">
               <span class="font-mono text-[10px] uppercase tracking-wider text-slate-400">Overlay Standings / Timing Tower (24 px)</span>
               <div class="border border-white/10 bg-[#0d1219] rounded px-3.5 py-2.5 flex items-center justify-between gap-3 font-mono text-xs tabular-nums">
                 <div class="flex items-center gap-3 min-w-0">
                   <span class="text-[#10B981] font-bold w-6">P01</span>
-                  <img src="/assets/brand/muntrume-icon-mdot-mark-dark.svg" alt="" width="24" height="24" class="w-5 h-5 shrink-0" />
+                  <img src="/assets/brand/muntrume-escudo-color.png" alt="" width="24" height="24" class="w-5 h-5 shrink-0 object-contain" />
                   <span class="text-slate-400">#16</span>
                   <span class="text-white font-semibold truncate">A. TRUJILLO</span>
                 </div>
@@ -404,17 +308,16 @@ const legacySocialAssets = [
               </div>
             </div>
 
-            <!-- Pilot Card + Browser Tab (40px & 16px) -->
             <div class="md:col-span-5 space-y-3">
               <div class="border border-white/10 bg-[#0d1219] rounded p-3 flex items-center gap-3">
-                <img src="/assets/brand/muntrume-icon-mdot-dark.svg" alt="" width="40" height="40" class="w-10 h-10 shrink-0 rounded" />
+                <img src="/assets/brand/muntrume-escudo-avatar-dark.png" alt="" width="44" height="44" class="w-11 h-11 shrink-0 rounded" />
                 <div class="min-w-0">
                   <div class="text-xs font-bold text-white truncate">Muntrume Motorsport</div>
-                  <div class="text-[11px] font-mono text-slate-400 tabular-nums">Avatar 40 px · Discord / Paddock</div>
+                  <div class="text-[11px] font-mono text-slate-400 tabular-nums">Discord · Paddock · MMT Sync</div>
                 </div>
               </div>
               <div class="inline-flex items-center gap-2 border border-white/10 bg-[#0d1219] rounded-t px-3 py-1.5 text-[11px] font-mono text-slate-300">
-                <img src="/assets/brand/muntrume-icon-mdot-dark.svg" alt="" width="16" height="16" class="w-4 h-4 shrink-0" />
+                <img src="/assets/brand/muntrume-escudo-color.png" alt="" width="16" height="16" class="w-4 h-4 shrink-0 object-contain" />
                 <span>muntru.me · 16 px</span>
               </div>
             </div>
@@ -423,7 +326,164 @@ const legacySocialAssets = [
       </div>
     </section>
 
-    <!-- 03 · APLICACION EN VEHICULO Y EQUIPACION (CONTEXTO REAL) -->
+    <!-- 02 · MUNTRUME MOTORSPORT & WORDMARK MUNTRUME (EN SUS COLORES) -->
+    <section id="marca-principal" class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 pt-16 border-t border-[var(--r-line)] items-start">
+      <div class="lg:col-span-4 space-y-5 lg:sticky lg:top-24">
+        <div class="flex items-baseline gap-3">
+          <span class="font-mono text-xs text-[var(--r-accent)] tracking-widest">02</span>
+          <span class="h-px flex-1 bg-[var(--r-line)]"></span>
+        </div>
+        <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-[var(--r-text)] leading-none">
+          MUNTRUME MOTORSPORT &amp; Wordmark
+        </h2>
+        <p class="text-sm text-[var(--r-muted)] leading-relaxed">
+          Los dos formatos tipográficos oficiales en todas sus variantes cromáticas: <strong class="text-[var(--r-text)]">oscuro</strong>, <strong class="text-[var(--r-text)]">claro</strong>, <strong class="text-[var(--r-text)]">esmeralda</strong> y <strong class="text-[var(--r-text)]">monocromos 1 tinta</strong>. Trazados vectoriales puros sin dependencia de fuentes externas.
+        </p>
+        <dl class="pt-2 border-t border-[var(--r-line)] space-y-2.5 text-xs">
+          <div class="flex justify-between gap-4">
+            <dt class="font-mono text-[var(--r-muted)]">Resolución PNG</dt>
+            <dd class="font-mono text-[var(--r-text)] tabular-nums">2400 px de ancho</dd>
+          </div>
+          <div class="flex justify-between gap-4">
+            <dt class="font-mono text-[var(--r-muted)]">Carpetas ZIP</dt>
+            <dd class="font-mono text-[var(--r-accent)] text-right">02-muntrume-motorsport/<br />03-muntrume-wordmark/</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="lg:col-span-8 space-y-6">
+        <!-- Primary Dark & Light Specimens -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <figure class="border border-[var(--r-line)] rounded-md overflow-hidden flex flex-col">
+            <button
+              type="button"
+              data-preview-src="/assets/brand/muntrume-racing-full-emerald-dark.svg"
+              data-preview-title="MUNTRUME MOTORSPORT · Fondo Oscuro"
+              data-preview-sub="SVG vectorial · PNG 2400×480"
+              data-preview-download="muntrume-motorsport-dark.svg"
+              class="marca-plate-dark flex-1 min-h-[200px] p-9 flex items-center justify-center cursor-zoom-in group"
+              title="Ampliar"
+            >
+              <img src="/assets/brand/muntrume-racing-full-emerald-dark.svg" alt="MUNTRUME MOTORSPORT fondo oscuro" width="600" height="120" decoding="async" class="w-full max-w-[350px] h-auto object-contain transition-transform duration-300 group-hover:scale-[1.03]" />
+            </button>
+            <figcaption class="marca-surface px-4 py-2.5 border-t border-[var(--r-line)] flex items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-mono font-bold text-[var(--r-text)]">Oscuro · #FFFFFF + #10B981</div>
+                <div class="text-[11px] font-mono text-[var(--r-muted)]">Carbono, web y broadcast</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <a href="/assets/brand/muntrume-racing-full-emerald-dark.svg" download="muntrume-motorsport-dark.svg" class="min-h-[44px] px-3 inline-flex items-center rounded border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[11px] font-mono font-bold text-[var(--r-text)]">SVG</a>
+                <a href="/assets/brand/muntrume-racing-full-emerald-dark.png" download="muntrume-motorsport-dark.png" class="min-h-[44px] px-3 inline-flex items-center rounded border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[11px] font-mono text-[var(--r-muted)]">PNG</a>
+              </div>
+            </figcaption>
+          </figure>
+
+          <figure class="border border-[var(--r-line)] rounded-md overflow-hidden flex flex-col">
+            <button
+              type="button"
+              data-preview-src="/assets/brand/muntrume-racing-full-emerald-light.svg"
+              data-preview-title="MUNTRUME MOTORSPORT · Fondo Claro"
+              data-preview-sub="SVG vectorial · PNG 2400×480"
+              data-preview-download="muntrume-motorsport-light.svg"
+              class="marca-plate-light flex-1 min-h-[200px] p-9 flex items-center justify-center cursor-zoom-in group"
+              title="Ampliar"
+            >
+              <img src="/assets/brand/muntrume-racing-full-emerald-light.svg" alt="MUNTRUME MOTORSPORT fondo claro" width="600" height="120" decoding="async" class="w-full max-w-[350px] h-auto object-contain transition-transform duration-300 group-hover:scale-[1.03]" />
+            </button>
+            <figcaption class="marca-surface px-4 py-2.5 border-t border-[var(--r-line)] flex items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-mono font-bold text-[var(--r-text)]">Claro · #090D12 + #059669</div>
+                <div class="text-[11px] font-mono text-[var(--r-muted)]">Carrocerías blancas y prensa</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <a href="/assets/brand/muntrume-racing-full-emerald-light.svg" download="muntrume-motorsport-light.svg" class="min-h-[44px] px-3 inline-flex items-center rounded border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[11px] font-mono font-bold text-[var(--r-text)]">SVG</a>
+                <a href="/assets/brand/muntrume-racing-full-emerald-light.png" download="muntrume-motorsport-light.png" class="min-h-[44px] px-3 inline-flex items-center rounded border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[11px] font-mono text-[var(--r-muted)]">PNG</a>
+              </div>
+            </figcaption>
+          </figure>
+        </div>
+
+        <!-- Additional Colors of MUNTRUME MOTORSPORT: Emerald All, Mono White, Mono Black -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="border border-[var(--r-line)] rounded-md overflow-hidden">
+            <div class="marca-plate-dark h-24 p-5 flex items-center justify-center">
+              <img src="/assets/brand/muntrume-racing-full-emerald-all.svg" alt="MUNTRUME MOTORSPORT todo esmeralda" width="600" height="120" loading="lazy" decoding="async" class="max-h-9 w-auto object-contain" />
+            </div>
+            <a href="/assets/brand/muntrume-racing-full-emerald-all.svg" download="muntrume-motorsport-emerald.svg" class="marca-surface min-h-[44px] px-3.5 border-t border-[var(--r-line)] flex items-center justify-between text-[11px] font-mono text-[var(--r-text)] hover:text-[var(--r-accent)]">
+              <span>Todo Esmeralda</span><span>SVG</span>
+            </a>
+          </div>
+
+          <div class="border border-[var(--r-line)] rounded-md overflow-hidden">
+            <div class="bg-black h-24 p-5 flex items-center justify-center">
+              <img src="/assets/brand/muntrume-racing-full-mono-white.svg" alt="MUNTRUME MOTORSPORT monocromo blanco" width="600" height="120" loading="lazy" decoding="async" class="max-h-9 w-auto object-contain" />
+            </div>
+            <a href="/assets/brand/muntrume-racing-full-mono-white.svg" download="muntrume-motorsport-mono-white.svg" class="marca-surface min-h-[44px] px-3.5 border-t border-[var(--r-line)] flex items-center justify-between text-[11px] font-mono text-[var(--r-text)] hover:text-[var(--r-accent)]">
+              <span>Mono Blanco</span><span>SVG</span>
+            </a>
+          </div>
+
+          <div class="border border-[var(--r-line)] rounded-md overflow-hidden">
+            <div class="bg-white h-24 p-5 flex items-center justify-center">
+              <img src="/assets/brand/muntrume-racing-full-mono-black.svg" alt="MUNTRUME MOTORSPORT monocromo negro" width="600" height="120" loading="lazy" decoding="async" class="max-h-9 w-auto object-contain" />
+            </div>
+            <a href="/assets/brand/muntrume-racing-full-mono-black.svg" download="muntrume-motorsport-mono-black.svg" class="marca-surface min-h-[44px] px-3.5 border-t border-[var(--r-line)] flex items-center justify-between text-[11px] font-mono text-[var(--r-text)] hover:text-[var(--r-accent)]">
+              <span>Mono Negro</span><span>SVG</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Wordmark MUNTRUME solo in all 3 colors (White, Black, Emerald) -->
+        <div class="border border-[var(--r-line)] rounded-md overflow-hidden">
+          <div class="marca-surface px-4 py-2.5 border-b border-[var(--r-line)] flex items-center justify-between text-[11px] font-mono">
+            <span class="text-[var(--r-text)] font-bold">Wordmark compacto MUNTRUME · 3 colores</span>
+            <span class="text-[var(--r-muted)]">Laterales, faldones, espejos y HUD</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[var(--r-line)]">
+            <div class="flex flex-col">
+              <div class="marca-plate-dark h-24 p-6 flex items-center justify-center">
+                <img src="/assets/brand/muntrume-racing-wordmark-dark.svg" alt="MUNTRUME blanco" width="600" height="96" loading="lazy" decoding="async" class="max-h-7 w-auto object-contain" />
+              </div>
+              <div class="marca-surface px-3 py-1.5 border-t border-[var(--r-line)] flex items-center justify-between text-[11px] font-mono">
+                <span class="text-[var(--r-muted)]">Blanco</span>
+                <div class="flex gap-2">
+                  <a href="/assets/brand/muntrume-racing-wordmark-dark.svg" download="muntrume-wordmark-dark.svg" class="min-h-[40px] inline-flex items-center text-[var(--r-text)] hover:text-[var(--r-accent)]">SVG</a>
+                  <a href="/assets/brand/muntrume-racing-wordmark-dark.png" download="muntrume-wordmark-dark.png" class="min-h-[40px] inline-flex items-center text-[var(--r-muted)] hover:text-[var(--r-accent)]">PNG</a>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-col">
+              <div class="marca-plate-light h-24 p-6 flex items-center justify-center">
+                <img src="/assets/brand/muntrume-racing-wordmark-light.svg" alt="MUNTRUME negro" width="600" height="96" loading="lazy" decoding="async" class="max-h-7 w-auto object-contain" />
+              </div>
+              <div class="marca-surface px-3 py-1.5 border-t border-[var(--r-line)] flex items-center justify-between text-[11px] font-mono">
+                <span class="text-[var(--r-muted)]">Negro</span>
+                <div class="flex gap-2">
+                  <a href="/assets/brand/muntrume-racing-wordmark-light.svg" download="muntrume-wordmark-light.svg" class="min-h-[40px] inline-flex items-center text-[var(--r-text)] hover:text-[var(--r-accent)]">SVG</a>
+                  <a href="/assets/brand/muntrume-racing-wordmark-light.png" download="muntrume-wordmark-light.png" class="min-h-[40px] inline-flex items-center text-[var(--r-muted)] hover:text-[var(--r-accent)]">PNG</a>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-col">
+              <div class="marca-plate-dark h-24 p-6 flex items-center justify-center">
+                <img src="/assets/brand/muntrume-racing-wordmark-emerald.svg" alt="MUNTRUME verde esmeralda" width="600" height="96" loading="lazy" decoding="async" class="max-h-7 w-auto object-contain" />
+              </div>
+              <div class="marca-surface px-3 py-1.5 border-t border-[var(--r-line)] flex items-center justify-between text-[11px] font-mono">
+                <span class="text-[var(--r-muted)]">Esmeralda</span>
+                <div class="flex gap-2">
+                  <a href="/assets/brand/muntrume-racing-wordmark-emerald.svg" download="muntrume-wordmark-emerald.svg" class="min-h-[40px] inline-flex items-center text-[var(--r-text)] hover:text-[var(--r-accent)]">SVG</a>
+                  <a href="/assets/brand/muntrume-racing-wordmark-emerald.png" download="muntrume-wordmark-emerald.png" class="min-h-[40px] inline-flex items-center text-[var(--r-muted)] hover:text-[var(--r-accent)]">PNG</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 · APLICACIONES POR USO (COCHE, ROPA Y PRENSA — SOLO LOS 3 LOGOS REALES) -->
     <section id="vehiculo-equipacion" class="pt-16 border-t border-[var(--r-line)] space-y-12">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
         <div class="lg:col-span-7 space-y-3">
@@ -432,61 +492,90 @@ const legacySocialAssets = [
             <span class="h-px flex-1 bg-[var(--r-line)]"></span>
           </div>
           <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-[var(--r-text)] leading-none">
-            Aplicación en Vehículo y Equipación
+            Aplicaciones por Uso (Coche, Ropa y Prensa)
           </h2>
         </div>
         <p class="lg:col-span-5 text-sm text-[var(--r-muted)] leading-relaxed">
-          Piezas proporcionadas a la geometría real de un coche GT3 / Endurance y ropa técnica. Carpeta <span class="font-mono text-[var(--r-accent)]">03-vehiculo-y-livery/</span> del ZIP lista para importar en <a href={EXTERNAL.skinsStudio} target="_blank" rel="noopener noreferrer" class="underline hover:text-[var(--r-accent)]">Skins Studio</a> o Photoshop.
+          Composiciones reales que combinan únicamente el Escudo Oficial y las tipografías <strong class="text-[var(--r-text)]">MUNTRUME</strong>. Carpeta <span class="font-mono text-[var(--r-accent)]">04-usos-coche-y-prensa/</span> lista para <a href={EXTERNAL.skinsStudio} target="_blank" rel="noopener noreferrer" class="underline hover:text-[var(--r-accent)]">Skins Studio</a>, impresión y broadcast.
         </p>
+      </div>
+
+      <!-- Row 0: Vertical (Capo/Techo/Cartel) & Horizontal (Prensa/Cabecera) Official Lockups -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <article class="lg:col-span-5 border border-[var(--r-line)] rounded-md overflow-hidden flex flex-col justify-between">
+          <div class="grid grid-cols-2 divide-x divide-[var(--r-line)] flex-1">
+            <div class="marca-plate-dark p-6 flex items-center justify-center min-h-[210px]">
+              <img src="/assets/brand/muntrume-vertical-dark.png" alt="Lockup vertical oscuro Escudo + MUNTRUME MOTORSPORT" width="600" height="360" loading="lazy" decoding="async" class="w-full max-w-[190px] h-auto object-contain" />
+            </div>
+            <div class="marca-plate-light p-6 flex items-center justify-center min-h-[210px]">
+              <img src="/assets/brand/muntrume-vertical-light.png" alt="Lockup vertical claro Escudo + MUNTRUME MOTORSPORT" width="600" height="360" loading="lazy" decoding="async" class="w-full max-w-[190px] h-auto object-contain" />
+            </div>
+          </div>
+          <div class="marca-surface px-5 py-3.5 border-t border-[var(--r-line)] flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-xs font-mono font-bold text-[var(--r-text)]">Lockup Vertical (Capó / Techo / Cartel)</h3>
+              <p class="text-[11px] text-[var(--r-muted)]">Escudo oficial arriba + MUNTRUME MOTORSPORT.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <a href="/assets/brand/muntrume-vertical-dark.png" download="muntrume-vertical-dark.png" class="min-h-[44px] px-3 inline-flex items-center rounded border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[11px] font-mono text-[var(--r-text)]">Oscuro</a>
+              <a href="/assets/brand/muntrume-vertical-light.png" download="muntrume-vertical-light.png" class="min-h-[44px] px-3 inline-flex items-center rounded border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[11px] font-mono text-[var(--r-text)]">Claro</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="lg:col-span-7 border border-[var(--r-line)] rounded-md overflow-hidden flex flex-col justify-between">
+          <div class="grid grid-cols-1 divide-y divide-[var(--r-line)] flex-1">
+            <div class="marca-plate-dark px-8 py-6 flex items-center justify-center">
+              <img src="/assets/brand/muntrume-horizontal-dark.png" alt="Lockup horizontal oscuro Escudo + MUNTRUME MOTORSPORT" width="780" height="190" loading="lazy" decoding="async" class="w-full max-w-[430px] h-auto object-contain" />
+            </div>
+            <div class="marca-plate-light px-8 py-6 flex items-center justify-center">
+              <img src="/assets/brand/muntrume-horizontal-light.png" alt="Lockup horizontal claro Escudo + MUNTRUME MOTORSPORT" width="780" height="190" loading="lazy" decoding="async" class="w-full max-w-[430px] h-auto object-contain" />
+            </div>
+          </div>
+          <div class="marca-surface px-5 py-3.5 border-t border-[var(--r-line)] flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-xs font-mono font-bold text-[var(--r-text)]">Lockup Horizontal (Prensa / Cabeceras / Broadcast)</h3>
+              <p class="text-[11px] text-[var(--r-muted)]">Escudo oficial a la izquierda + MUNTRUME MOTORSPORT.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <a href="/assets/brand/muntrume-horizontal-dark.png" download="muntrume-horizontal-dark.png" class="min-h-[44px] px-3 inline-flex items-center rounded border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[11px] font-mono text-[var(--r-text)]">Oscuro</a>
+              <a href="/assets/brand/muntrume-horizontal-light.png" download="muntrume-horizontal-light.png" class="min-h-[44px] px-3 inline-flex items-center rounded border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[11px] font-mono text-[var(--r-text)]">Claro</a>
+            </div>
+          </div>
+        </article>
       </div>
 
       <!-- Row A: 7 cols Windshield/Wing Visor + 5 cols GT3 Door Numberplate -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Windshield Sunstrip & Rear Wing -->
         <article class="lg:col-span-7 border border-[var(--r-line)] rounded-md overflow-hidden flex flex-col justify-between">
-          <div class="marca-carbon p-6 sm:p-8 space-y-6 flex-1 flex flex-col justify-center">
+          <div class="marca-carbon p-6 sm:p-8 space-y-5 flex-1 flex flex-col justify-center">
             <div class="flex items-center justify-between text-[11px] font-mono text-slate-400">
               <span>PARABRISAS / ALERÓN TRASERO · 2560×400</span>
-              <span class="text-[#10B981]">12.3° AERO SLANT</span>
+              <span class="text-[#10B981]">3 VARIANTES</span>
             </div>
-            <!-- Dark smoked visor context -->
-            <div class="border-y border-white/15 bg-[#090d12] py-5 px-4 sm:px-8 flex items-center justify-center">
-              <img
-                src="/assets/brand/muntrume-visor-strip-dark.svg"
-                alt="Banda parabrisas Muntrume Motorsport oscura"
-                width="960"
-                height="150"
-                loading="lazy"
-                decoding="async"
-                class="w-full max-w-[560px] h-auto object-contain"
-              />
+            <div class="border-y border-white/15 bg-[#090d12] py-4 px-4 sm:px-8 flex items-center justify-center">
+              <img src="/assets/brand/muntrume-visor-strip-dark.svg" alt="Banda parabrisas oscura" width="960" height="150" loading="lazy" decoding="async" class="w-full max-w-[540px] h-auto object-contain" />
             </div>
-            <!-- Light aero wing context -->
-            <div class="border border-slate-200 bg-white py-5 px-4 sm:px-8 flex items-center justify-center rounded-sm">
-              <img
-                src="/assets/brand/muntrume-visor-strip-light.svg"
-                alt="Banda alerón Muntrume Motorsport clara"
-                width="960"
-                height="150"
-                loading="lazy"
-                decoding="async"
-                class="w-full max-w-[560px] h-auto object-contain"
-              />
+            <div class="border border-slate-200 bg-white py-4 px-4 sm:px-8 flex items-center justify-center rounded-sm">
+              <img src="/assets/brand/muntrume-visor-strip-light.svg" alt="Banda alerón clara" width="960" height="150" loading="lazy" decoding="async" class="w-full max-w-[540px] h-auto object-contain" />
+            </div>
+            <div class="border border-white/10 bg-black py-4 px-4 sm:px-8 flex items-center justify-center rounded-sm">
+              <img src="/assets/brand/muntrume-visor-strip-mono-white.svg" alt="Banda parabrisas monocromo blanco" width="960" height="150" loading="lazy" decoding="async" class="w-full max-w-[540px] h-auto object-contain" />
             </div>
           </div>
           <div class="marca-surface px-5 py-3.5 border-t border-[var(--r-line)] flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 class="text-xs font-mono font-bold text-[var(--r-text)]">Banda Visor &amp; Alerón</h3>
-              <p class="text-[11px] text-[var(--r-muted)]">Cristal tintado superior y plano superior del alerón trasero.</p>
+              <p class="text-[11px] text-[var(--r-muted)]">Cristal tintado, alerón blanco y versión monocromo blanco.</p>
             </div>
-            <div class="flex items-center gap-2">
-              <a href="/assets/brand/muntrume-visor-strip-dark.svg" download="muntrume-visor-dark.svg" class="min-h-[44px] px-3 inline-flex items-center rounded border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[11px] font-mono text-[var(--r-text)]">SVG Oscuro</a>
-              <a href="/assets/brand/muntrume-visor-strip-light.svg" download="muntrume-visor-light.svg" class="min-h-[44px] px-3 inline-flex items-center rounded border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[11px] font-mono text-[var(--r-text)]">SVG Claro</a>
+            <div class="flex flex-wrap items-center gap-2">
+              <a href="/assets/brand/muntrume-visor-strip-dark.svg" download="muntrume-visor-dark.svg" class="min-h-[44px] px-3 inline-flex items-center rounded border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[11px] font-mono text-[var(--r-text)]">Oscuro</a>
+              <a href="/assets/brand/muntrume-visor-strip-light.svg" download="muntrume-visor-light.svg" class="min-h-[44px] px-3 inline-flex items-center rounded border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[11px] font-mono text-[var(--r-text)]">Claro</a>
+              <a href="/assets/brand/muntrume-visor-strip-mono-white.svg" download="muntrume-visor-mono-white.svg" class="min-h-[44px] px-3 inline-flex items-center rounded border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[11px] font-mono text-[var(--r-text)]">Blanco</a>
             </div>
           </div>
         </article>
 
-        <!-- GT3 Door Numberplate Context -->
         <article class="lg:col-span-5 border border-[var(--r-line)] rounded-md overflow-hidden flex flex-col justify-between">
           <div class="marca-carbon p-6 sm:p-8 flex-1 flex flex-col items-center justify-center gap-4">
             <div class="w-full flex items-center justify-between text-[11px] font-mono text-slate-400">
@@ -494,21 +583,13 @@ const legacySocialAssets = [
               <span class="text-[#10B981]">DEMO #16</span>
             </div>
             <div class="relative w-full max-w-[300px]">
-              <img
-                src="/assets/brand/muntrume-numberplate-light.svg"
-                alt="Placa oficial de dorsal GT3 Muntrume Motorsport"
-                width="600"
-                height="440"
-                loading="lazy"
-                decoding="async"
-                class="w-full h-auto block"
-              />
+              <img src="/assets/brand/muntrume-numberplate-light.svg" alt="Placa oficial de dorsal GT3" width="600" height="440" loading="lazy" decoding="async" class="w-full h-auto block" />
               <span aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-[35%] text-center font-display font-extrabold text-[84px] leading-none tracking-tight text-[#090d12] tabular-nums">
                 16
               </span>
             </div>
-            <div class="w-full max-w-[300px] flex items-center justify-between text-[11px] font-mono text-slate-400">
-              <span>Zona interior vacía en el archivo descargable</span>
+            <div class="w-full max-w-[300px] text-[11px] font-mono text-slate-400">
+              Zona interior vacía en el archivo descargable
             </div>
           </div>
           <div class="marca-surface px-5 py-3.5 border-t border-[var(--r-line)] flex flex-wrap items-center justify-between gap-3">
@@ -517,45 +598,28 @@ const legacySocialAssets = [
               <p class="text-[11px] text-[var(--r-muted)]">Blanca reglamentaria y stealth oscura.</p>
             </div>
             <div class="flex items-center gap-2">
-              <a href="/assets/brand/muntrume-numberplate-light.svg" download="muntrume-numberplate-light.svg" class="min-h-[44px] px-3 inline-flex items-center rounded border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[11px] font-mono text-[var(--r-text)]">SVG Blanca</a>
-              <a href="/assets/brand/muntrume-numberplate-dark.svg" download="muntrume-numberplate-dark.svg" class="min-h-[44px] px-3 inline-flex items-center rounded border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[11px] font-mono text-[var(--r-text)]">SVG Stealth</a>
+              <a href="/assets/brand/muntrume-numberplate-light.svg" download="muntrume-numberplate-light.svg" class="min-h-[44px] px-3 inline-flex items-center rounded border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[11px] font-mono text-[var(--r-text)]">Blanca</a>
+              <a href="/assets/brand/muntrume-numberplate-dark.svg" download="muntrume-numberplate-dark.svg" class="min-h-[44px] px-3 inline-flex items-center rounded border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[11px] font-mono text-[var(--r-text)]">Stealth</a>
             </div>
           </div>
         </article>
       </div>
 
-      <!-- Row B: 5 cols Vertical Endplate + 7 cols Apparel / Driver Suit Context -->
+      <!-- Row B: 5 cols Vertical Endplate (REAL Crest + MUNTRUME) + 7 cols Apparel / Suit -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Vertical Wing Endplate -->
         <article class="lg:col-span-5 border border-[var(--r-line)] rounded-md overflow-hidden flex flex-col justify-between">
           <div class="marca-carbon p-6 sm:p-8 flex-1 flex items-center justify-center gap-8">
             <div class="border border-white/15 bg-[#090d12] rounded-sm px-5 py-6 flex items-center justify-center">
-              <img
-                src="/assets/brand/muntrume-endplate-vertical-dark.svg"
-                alt="Emblema vertical endplate oscuro"
-                width="220"
-                height="600"
-                loading="lazy"
-                decoding="async"
-                class="h-52 w-auto object-contain"
-              />
+              <img src="/assets/brand/muntrume-endplate-vertical-dark.svg" alt="Emblema vertical endplate oscuro con Escudo Oficial y MUNTRUME" width="220" height="600" loading="lazy" decoding="async" class="h-52 w-auto object-contain" />
             </div>
             <div class="border border-slate-200 bg-white rounded-sm px-5 py-6 flex items-center justify-center">
-              <img
-                src="/assets/brand/muntrume-endplate-vertical-light.svg"
-                alt="Emblema vertical endplate claro"
-                width="220"
-                height="600"
-                loading="lazy"
-                decoding="async"
-                class="h-52 w-auto object-contain"
-              />
+              <img src="/assets/brand/muntrume-endplate-vertical-light.svg" alt="Emblema vertical endplate claro con Escudo Oficial y MUNTRUME" width="220" height="600" loading="lazy" decoding="async" class="h-52 w-auto object-contain" />
             </div>
           </div>
           <div class="marca-surface px-5 py-3.5 border-t border-[var(--r-line)] flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 class="text-xs font-mono font-bold text-[var(--r-text)]">Endplate Vertical &amp; Pilar B</h3>
-              <p class="text-[11px] text-[var(--r-muted)]">Aletas de alerón trasero y paneles verticales (880×2400).</p>
+              <p class="text-[11px] text-[var(--r-muted)]">Escudo oficial + MUNTRUME vertical (880×2400).</p>
             </div>
             <div class="flex items-center gap-2">
               <a href="/assets/brand/muntrume-endplate-vertical-dark.svg" download="muntrume-endplate-dark.svg" class="min-h-[44px] px-3 inline-flex items-center rounded border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[11px] font-mono text-[var(--r-text)]">Oscuro</a>
@@ -564,48 +628,30 @@ const legacySocialAssets = [
           </div>
         </article>
 
-        <!-- Technical Apparel & Driver Suit Context -->
         <article class="lg:col-span-7 border border-[var(--r-line)] rounded-md overflow-hidden flex flex-col justify-between">
           <div class="marca-fabric p-6 sm:p-10 flex-1 flex flex-col justify-between gap-8">
             <div class="flex items-center justify-between text-[11px] font-mono text-slate-400">
               <span>EQUIPACIÓN · MONO DE PILOTO Y ROPA TÉCNICA</span>
-              <span class="text-[#10B981]">TRANSFER 1–2 TINTAS</span>
+              <span class="text-[#10B981]">BORDADO / VINILO 1 TINTA</span>
             </div>
 
-            <!-- Minimal Technical Garment Chest Layout -->
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-6 items-center border border-white/10 bg-[#090d12]/80 rounded p-6 sm:p-8">
               <div class="sm:col-span-5 flex flex-col items-start gap-3 border-b sm:border-b-0 sm:border-r border-white/10 pb-5 sm:pb-0 sm:pr-6">
-                <span class="font-mono text-[10px] uppercase tracking-widest text-slate-500">Pecho izquierdo · 38 mm</span>
-                <img
-                  src="/assets/brand/muntrume-icon-mdot-mark-dark.svg"
-                  alt="Aplicación en pecho de equipación"
-                  width="256"
-                  height="256"
-                  loading="lazy"
-                  decoding="async"
-                  class="w-12 h-12 object-contain"
-                />
-                <span class="font-mono text-[11px] text-slate-400">Bordado o vinilo sin fondo</span>
+                <span class="font-mono text-[10px] uppercase tracking-widest text-slate-500">Pecho izquierdo · 55 mm</span>
+                <img src="/assets/brand/muntrume-escudo-mono-white.svg" alt="Escudo oficial monocromo blanco sobre equipación" width="256" height="256" loading="lazy" decoding="async" class="w-16 h-16 object-contain" />
+                <span class="font-mono text-[11px] text-slate-400">Escudo en 1 tinta blanca o color</span>
               </div>
               <div class="sm:col-span-7 space-y-3">
                 <span class="font-mono text-[10px] uppercase tracking-widest text-slate-500">Espalda / Cintura / Casco · 220 mm</span>
-                <img
-                  src="/assets/brand/muntrume-racing-full-mono-white.svg"
-                  alt="Aplicación monocroma en espalda o casco"
-                  width="600"
-                  height="120"
-                  loading="lazy"
-                  decoding="async"
-                  class="w-full max-w-[300px] h-auto object-contain"
-                />
+                <img src="/assets/brand/muntrume-racing-full-mono-white.svg" alt="MUNTRUME MOTORSPORT monocromo blanco" width="600" height="120" loading="lazy" decoding="async" class="w-full max-w-[300px] h-auto object-contain" />
                 <p class="text-xs text-slate-400 leading-relaxed">
-                  Sobre tejido técnico negro o mono ignífugo, usar exclusivamente <span class="font-mono text-white">muntrume-mark-dark</span> en pecho y <span class="font-mono text-white">muntrume-primary-mono-white</span> en espalda o visera.
+                  Sobre tejido técnico negro o mono ignífugo, combinar <span class="font-mono text-white">muntrume-escudo-mono-white</span> (o color) en pecho con <span class="font-mono text-white">muntrume-motorsport-mono-white</span> en espalda o visera.
                 </p>
               </div>
             </div>
           </div>
           <div class="marca-surface px-5 py-3.5 border-t border-[var(--r-line)] flex flex-wrap items-center justify-between gap-3">
-            <span class="text-xs font-mono text-[var(--r-muted)]">Todos los archivos de carrocería y ropa están incluidos en SVG + PNG HD</span>
+            <span class="text-xs font-mono text-[var(--r-muted)]">Todos los archivos incluidos en PNG transparente HD + SVG</span>
             <a href={brandPack.href} download={brandPack.filename} class="min-h-[44px] px-4 inline-flex items-center rounded border border-[var(--r-accent)]/50 hover:bg-[var(--r-accent)]/15 text-[11px] font-mono font-bold text-[var(--r-accent)] transition-colors">
               Descargar pack ZIP ({brandPack.sizeLabel})
             </a>
@@ -614,10 +660,9 @@ const legacySocialAssets = [
       </div>
     </section>
 
-    <!-- 04 · REGLAS DE ESPACIADO, PALETA Y ARCHIVOS A EVITAR -->
+    <!-- 04 · MARGEN DE SEGURIDAD, PALETA Y QUE EVITAR -->
     <section id="reglas-y-paleta" class="pt-16 border-t border-[var(--r-line)] space-y-14">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-        <!-- Clear Space Architectural Diagram -->
         <div class="lg:col-span-6 space-y-5">
           <div class="flex items-baseline gap-3">
             <span class="font-mono text-xs text-[var(--r-accent)] tracking-widest">04</span>
@@ -627,30 +672,20 @@ const legacySocialAssets = [
             Margen de Seguridad y Paleta
           </h2>
           <p class="text-sm text-[var(--r-muted)] leading-relaxed">
-            Ningún elemento gráfico, texto, dorsal o borde de carrocería debe invadir el área de exclusión equivalente al <strong class="text-[var(--r-text)]">15% del ancho del logotipo</strong> (o una unidad <span class="font-mono text-[var(--r-text)]">X</span> igual al grosor del asta de la letra M).
+            Ningún elemento gráfico, dorsal o corte de carrocería debe invadir el área de exclusión equivalente al <strong class="text-[var(--r-text)]">15% del ancho del logotipo</strong> alrededor de cualquiera de los 3 tipos oficiales.
           </p>
 
-          <!-- Clear Space Blueprint -->
           <div class="marca-plate-dark border border-[var(--r-line)] rounded-md p-6 sm:p-8">
             <div class="relative border border-dashed border-[#10B981]/60 p-8 sm:p-10 flex items-center justify-center">
-              <span class="absolute top-1.5 left-2 font-mono text-[10px] text-[#10B981] tabular-nums">CLEAR SPACE >= 15% (1X)</span>
-              <span class="absolute bottom-1.5 right-2 font-mono text-[10px] text-slate-400 tabular-nums">MIN H: 40 PX</span>
-              <div class="border border-white/15 px-3 py-2">
-                <img
-                  src="/assets/brand/muntrume-racing-full-emerald-dark.svg"
-                  alt="Diagrama de margen de seguridad del logotipo Muntrume Motorsport"
-                  width="600"
-                  height="120"
-                  loading="lazy"
-                  decoding="async"
-                  class="w-full max-w-[300px] h-auto object-contain"
-                />
+              <span class="absolute top-1.5 left-2 font-mono text-[10px] text-[#10B981] tabular-nums">CLEAR SPACE &gt;= 15%</span>
+              <span class="absolute bottom-1.5 right-2 font-mono text-[10px] text-slate-400 tabular-nums">SVG + PNG HD</span>
+              <div class="border border-white/15 px-4 py-3">
+                <img src="/assets/brand/muntrume-horizontal-dark.png" alt="Diagrama de margen de seguridad" width="780" height="190" loading="lazy" decoding="async" class="w-full max-w-[330px] h-auto object-contain" />
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Sober 4-Color Palette -->
         <div class="lg:col-span-6 space-y-5 lg:pt-8">
           <div class="flex items-baseline justify-between">
             <h3 class="font-mono text-xs uppercase tracking-widest text-[var(--r-muted)]">Paleta Activa · Clic para copiar HEX</h3>
@@ -681,11 +716,10 @@ const legacySocialAssets = [
         </div>
       </div>
 
-      <!-- Explicit "What to Avoid" Editorial Block -->
       <div class="border border-[var(--r-line)] rounded-md overflow-hidden">
         <div class="marca-surface px-6 py-4 border-b border-[var(--r-line)] flex flex-wrap items-center justify-between gap-2">
-          <h3 class="font-mono text-xs font-bold uppercase tracking-widest text-[var(--r-text)]">Archivos Retirados y Usos a Evitar</h3>
-          <span class="font-mono text-[11px] text-rose-400">No publicar ni aplicar en nuevos diseños</span>
+          <h3 class="font-mono text-xs font-bold uppercase tracking-widest text-[var(--r-text)]">Usos y Archivos a Evitar</h3>
+          <span class="font-mono text-[11px] text-rose-400">Mantener solo los 3 tipos oficiales</span>
         </div>
         <div class="divide-y divide-[var(--r-line)]">
           {avoidRules.map((rule) => (
@@ -743,7 +777,6 @@ const legacySocialAssets = [
           ))}
         </div>
 
-        <!-- Secondary Social Banners & GIFs tucked neatly out of primary brand grid -->
         <details class="border border-[var(--r-line)] rounded-md">
           <summary class="min-h-[44px] px-5 py-3 cursor-pointer font-mono text-xs text-[var(--r-muted)] hover:text-[var(--r-text)] flex items-center justify-between">
             <span>Recursos complementarios de comunidad (Banners Discord/X/YouTube y GIFs &lt; 45 KB)</span>
@@ -764,7 +797,6 @@ const legacySocialAssets = [
         </details>
       </div>
 
-      <!-- Legal & Ownership -->
       <div class="lg:col-span-5 space-y-5 lg:pt-8">
         <div class="border border-[var(--r-line)] rounded-md p-6 space-y-4 text-xs text-[var(--r-muted)] leading-relaxed">
           <h3 class="font-mono text-xs font-bold uppercase tracking-widest text-[var(--r-text)]">Propiedad Intelectual y Fair Use</h3>
