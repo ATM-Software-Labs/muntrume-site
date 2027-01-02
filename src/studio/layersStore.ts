@@ -7,6 +7,46 @@ export type StudioLayerKind = "base" | "stripe" | "sponsor" | "number" | "decal"
 
 export type PaintFinishType = "matte" | "satin" | "gloss" | "metallic" | "chrome" | "carbon";
 
+export type PaintBaseFinish = "matte" | "satin" | "gloss" | "metallic";
+
+export type ImportedBaseMode = "paint_plus_decals" | "imported_only" | "ghost_30";
+
+export interface PaintBaseConfig {
+  primary: string;
+  secondary: string;
+  accent: string;
+  finish: PaintBaseFinish;
+}
+
+export const PAINT_BASE_LAYER_ID = "paint_base";
+
+export const DEFAULT_PAINT_BASE: PaintBaseConfig = {
+  primary: "#0f1722",
+  secondary: "#1a2c3a",
+  accent: "#00e699",
+  finish: "satin",
+};
+
+export function createDefaultPaintBaseLayer(cfg: Partial<PaintBaseConfig> = {}): StudioLayer {
+  const merged: PaintBaseConfig = { ...DEFAULT_PAINT_BASE, ...cfg };
+  return {
+    id: PAINT_BASE_LAYER_ID,
+    name: "Pintura Base (paint_base)",
+    kind: "base",
+    slot: null,
+    blendMode: "source-over",
+    opacity: 1,
+    transform: { x: 0, y: 0, scaleX: 1, scaleY: 1, rotation: 0, mirrorX: false },
+    visible: true,
+    locked: false,
+    fillColor: merged.primary,
+    finish: merged.finish,
+    paintConfig: merged,
+    sourceTag: "paint_base",
+    zIndex: 0,
+  };
+}
+
 export type StudioBlendMode =
   | "source-over"
   | "multiply"
@@ -53,11 +93,23 @@ export interface StudioLayer {
   src?: string;
   fillColor?: string;
   finish?: PaintFinishType;
+  paintConfig?: PaintBaseConfig;
+  importedBaseMode?: ImportedBaseMode;
+  /** Optional SVG/monogram recolor tint (hex string, e.g. "#00e699") */
+  tintColor?: string | null;
+  /** L/R car symmetry (opposite door / mirrored X position on car without flipping text) */
+  mirrorSymmetry?: boolean;
+  /** Horizontal pixel flip of text/artwork (strictly blocked on wordmarks unless explicit override) */
+  flipText?: boolean;
+  /** Optional editable text content for vector text decals */
+  textContent?: string;
+  /** Explicit numeric z-index synchronized with stack order */
+  zIndex?: number;
   stripeConfig?: StudioStripeConfig;
   assetWidth?: number;
   assetHeight?: number;
   assetFile?: string;
-  sourceTag?: "liveryhaus" | "mmt" | "imsa" | "brand" | "imported" | "ai";
+  sourceTag?: "paint_base" | "liveryhaus" | "mmt" | "imsa" | "brand" | "imported" | "ai";
 }
 
 export interface LayersHistoryState {
@@ -72,6 +124,10 @@ export type LayersAction =
   | { type: "INIT"; layers: StudioLayer[]; selectedLayerId?: string | null }
   | { type: "ADD_LAYER"; layer: StudioLayer; replaceSlot?: boolean; insertAboveImportedBase?: boolean }
   | { type: "UPDATE_LAYER"; id: string; patch: Partial<StudioLayer> }
+  | { type: "UPDATE_LAYER_SILENT"; id: string; patch: Partial<StudioLayer> }
+  | { type: "COMMIT_HISTORY_SNAPSHOT"; previousLayers: StudioLayer[] }
+  | { type: "SET_PAINT_BASE"; patch: Partial<PaintBaseConfig> }
+  | { type: "SET_IMPORTED_BASE_MODE"; mode: ImportedBaseMode }
   | { type: "REMOVE_LAYER"; id: string }
   | { type: "SELECT_LAYER"; id: string | null }
   | { type: "MOVE_UP"; id: string }
@@ -90,31 +146,57 @@ export type LayersAction =
 
 const MAX_HISTORY = 50;
 
+function normalizeZIndices(layers: StudioLayer[]): StudioLayer[] {
+  return layers.map((l, idx) => (l.zIndex === idx ? l : { ...l, zIndex: idx }));
+}
+
+export function ensurePaintBaseLayer(layers: StudioLayer[], fallbackPaint?: Partial<PaintBaseConfig>): StudioLayer[] {
+  const existing = layers.find((l) => l.id === PAINT_BASE_LAYER_ID || l.sourceTag === "paint_base");
+  const rest = layers.filter((l) => l.id !== PAINT_BASE_LAYER_ID && l.sourceTag !== "paint_base");
+  const baseLayer: StudioLayer = existing
+    ? {
+        ...existing,
+        id: PAINT_BASE_LAYER_ID,
+        kind: "base",
+        sourceTag: "paint_base",
+        paintConfig: {
+          ...DEFAULT_PAINT_BASE,
+          ...(existing.paintConfig || {}),
+          ...(existing.fillColor && !existing.paintConfig ? { primary: existing.fillColor } : {}),
+        },
+        fillColor: existing.paintConfig?.primary || existing.fillColor || DEFAULT_PAINT_BASE.primary,
+      }
+    : createDefaultPaintBaseLayer(fallbackPaint);
+  return normalizeZIndices([baseLayer, ...rest]);
+}
+
 export function createInitialLayersState(initialLayers: StudioLayer[] = []): LayersHistoryState {
+  const synced = normalizeZIndices(initialLayers);
   return {
     past: [],
-    present: initialLayers,
+    present: synced,
     future: [],
-    selectedLayerId: initialLayers.length > 0 ? initialLayers[initialLayers.length - 1].id : null,
+    selectedLayerId: synced.length > 0 ? synced[synced.length - 1].id : null,
     soloLayerId: null,
   };
 }
 
 function pushHistory(state: LayersHistoryState, nextLayers: StudioLayer[], nextSelectedId?: string | null): LayersHistoryState {
+  const normalized = normalizeZIndices(nextLayers);
   const past = [...state.past, state.present].slice(-MAX_HISTORY);
   const selectedLayerId =
     nextSelectedId !== undefined
       ? nextSelectedId
-      : state.selectedLayerId && nextLayers.some((l) => l.id === state.selectedLayerId)
+      : state.selectedLayerId && normalized.some((l) => l.id === state.selectedLayerId)
         ? state.selectedLayerId
-        : nextLayers.length > 0
-          ? nextLayers[nextLayers.length - 1].id
+        : normalized.length > 0
+          ? normalized[normalized.length - 1].id
           : null;
   const soloLayerId =
-    state.soloLayerId && nextLayers.some((l) => l.id === state.soloLayerId) ? state.soloLayerId : null;
+    state.soloLayerId && normalized.some((l) => l.id === state.soloLayerId) ? state.soloLayerId : null;
   return {
     past,
-    present: nextLayers,
+    present: normalized,
     future: [],
     selectedLayerId,
     soloLayerId,
@@ -123,14 +205,16 @@ function pushHistory(state: LayersHistoryState, nextLayers: StudioLayer[], nextS
 
 export function layersReducer(state: LayersHistoryState, action: LayersAction): LayersHistoryState {
   switch (action.type) {
-    case "INIT":
+    case "INIT": {
+      const normalized = normalizeZIndices([...action.layers]);
       return {
         past: [],
-        present: [...action.layers],
+        present: normalized,
         future: [],
-        selectedLayerId: action.selectedLayerId ?? (action.layers[action.layers.length - 1]?.id || null),
+        selectedLayerId: action.selectedLayerId ?? (normalized[normalized.length - 1]?.id || null),
         soloLayerId: null,
       };
+    }
 
     case "SELECT_LAYER":
       return { ...state, selectedLayerId: action.id };
@@ -138,18 +222,77 @@ export function layersReducer(state: LayersHistoryState, action: LayersAction): 
     case "TOGGLE_SOLO":
       return { ...state, soloLayerId: state.soloLayerId === action.id ? null : action.id };
 
+    case "SET_PAINT_BASE": {
+      const withBase = ensurePaintBaseLayer(state.present);
+      const next = withBase.map((l) => {
+        if (l.id !== PAINT_BASE_LAYER_ID && l.sourceTag !== "paint_base") return l;
+        const merged: PaintBaseConfig = {
+          ...DEFAULT_PAINT_BASE,
+          ...(l.paintConfig || {}),
+          ...action.patch,
+        };
+        return {
+          ...l,
+          fillColor: merged.primary,
+          finish: merged.finish,
+          paintConfig: merged,
+        };
+      });
+      return pushHistory(state, next, state.selectedLayerId);
+    }
+
+    case "SET_IMPORTED_BASE_MODE": {
+      const next = state.present.map((l) => {
+        if (!(l.kind === "base" && l.sourceTag === "imported")) return l;
+        if (action.mode === "ghost_30") {
+          return {
+            ...l,
+            importedBaseMode: "ghost_30" as const,
+            ghostReference: true,
+            opacity: 0.3,
+            blendMode: "source-over" as const,
+          };
+        }
+        if (action.mode === "paint_plus_decals") {
+          return {
+            ...l,
+            importedBaseMode: "paint_plus_decals" as const,
+            ghostReference: false,
+            opacity: 1,
+            blendMode: "multiply" as const,
+          };
+        }
+        return {
+          ...l,
+          importedBaseMode: "imported_only" as const,
+          ghostReference: false,
+          opacity: 1,
+          blendMode: "source-over" as const,
+        };
+      });
+      return pushHistory(state, next, state.selectedLayerId);
+    }
+
     case "ADD_LAYER": {
       let next = [...state.present];
       if (action.replaceSlot && action.layer.slot) {
         next = next.filter((l) => l.slot !== action.layer.slot || l.kind === "base");
       }
-      if (action.layer.kind === "base") {
-        // Insert editable imported_base at the bottom (below sponsors/decals) so new sponsors sit on top
-        next = [action.layer, ...next.filter((l) => l.id !== action.layer.id)];
-      } else if (action.insertAboveImportedBase !== false) {
-        // Ensure sponsors/decals/text always append ABOVE imported_base while preserving user order
-        next.push(action.layer);
+      if (action.layer.id === PAINT_BASE_LAYER_ID || action.layer.sourceTag === "paint_base") {
+        next = [action.layer, ...next.filter((l) => l.id !== PAINT_BASE_LAYER_ID && l.sourceTag !== "paint_base")];
+      } else if (action.layer.kind === "base") {
+        // Insert editable imported_base directly above paint_base (below sponsors/decals) so new sponsors sit on top
+        const hasPaintBase = next.some((l) => l.id === PAINT_BASE_LAYER_ID || l.sourceTag === "paint_base");
+        const filtered = next.filter((l) => l.id !== action.layer.id);
+        if (hasPaintBase) {
+          const pIdx = filtered.findIndex((l) => l.id === PAINT_BASE_LAYER_ID || l.sourceTag === "paint_base");
+          filtered.splice(pIdx + 1, 0, action.layer);
+          next = filtered;
+        } else {
+          next = [action.layer, ...filtered];
+        }
       } else {
+        // Ensure sponsors/decals/text always append ABOVE imported_base & paint_base while preserving user order
         next.push(action.layer);
       }
       return pushHistory(state, next, action.layer.id);
@@ -168,9 +311,31 @@ export function layersReducer(state: LayersHistoryState, action: LayersAction): 
       return pushHistory(state, next);
     }
 
+    case "UPDATE_LAYER_SILENT": {
+      const next = normalizeZIndices(
+        state.present.map((l) =>
+          l.id === action.id
+            ? {
+                ...l,
+                ...action.patch,
+                transform: action.patch.transform ? { ...l.transform, ...action.patch.transform } : l.transform,
+              }
+            : l,
+        ),
+      );
+      return { ...state, present: next };
+    }
+
+    case "COMMIT_HISTORY_SNAPSHOT": {
+      const past = [...state.past, normalizeZIndices(action.previousLayers)].slice(-MAX_HISTORY);
+      return { ...state, past, future: [] };
+    }
+
     case "REMOVE_LAYER": {
       const target = state.present.find((l) => l.id === action.id);
-      if (!target || target.locked) return state;
+      if (!target || target.locked || target.id === PAINT_BASE_LAYER_ID || target.sourceTag === "paint_base") {
+        return state;
+      }
       const next = state.present.filter((l) => l.id !== action.id);
       return pushHistory(state, next, state.selectedLayerId === action.id ? null : state.selectedLayerId);
     }
@@ -186,7 +351,8 @@ export function layersReducer(state: LayersHistoryState, action: LayersAction): 
 
     case "MOVE_DOWN": {
       const idx = state.present.findIndex((l) => l.id === action.id);
-      if (idx <= 0) return state;
+      const minIdx = state.present[0]?.id === PAINT_BASE_LAYER_ID ? 1 : 0;
+      if (idx <= minIdx) return state;
       const next = [...state.present];
       const [item] = next.splice(idx, 1);
       next.splice(idx - 1, 0, item);
@@ -204,10 +370,14 @@ export function layersReducer(state: LayersHistoryState, action: LayersAction): 
 
     case "SEND_TO_BACK": {
       const idx = state.present.findIndex((l) => l.id === action.id);
-      if (idx <= 0) return state;
+      const minIdx =
+        state.present[0]?.id === PAINT_BASE_LAYER_ID || state.present[0]?.sourceTag === "paint_base"
+          ? 1
+          : 0;
+      if (idx <= minIdx) return state;
       const next = [...state.present];
       const [item] = next.splice(idx, 1);
-      next.unshift(item);
+      next.splice(minIdx, 0, item);
       return pushHistory(state, next, action.id);
     }
 
@@ -276,12 +446,13 @@ export function layersReducer(state: LayersHistoryState, action: LayersAction): 
       const updated: StudioLayer = {
         ...item,
         ghostReference: action.enabled,
-        opacity: action.enabled ? 0.32 : 1,
-        blendMode: "source-over",
+        importedBaseMode: action.enabled ? "ghost_30" : "paint_plus_decals",
+        opacity: action.enabled ? 0.3 : 1,
+        blendMode: action.enabled ? "source-over" : "multiply",
       };
       if (action.enabled) {
-        // Place translucent tracing reference at the very bottom beneath editable layers
-        next.unshift(updated);
+        const insertAt = next[0]?.id === PAINT_BASE_LAYER_ID || next[0]?.sourceTag === "paint_base" ? 1 : 0;
+        next.splice(insertAt, 0, updated);
       } else {
         next.splice(idx, 0, updated);
       }

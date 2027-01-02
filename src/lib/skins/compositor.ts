@@ -3,7 +3,7 @@ import { compilePattern116ToVectorRecipe } from "./patterns-110-catalog";
 import { DEFAULT_STAMPS } from "./stamps-library";
 import { renderFreeformVectorRecipe } from "./vector-ai-engine";
 import { maxDecalSpanFactor, uprightTextRotation } from "./zone-decal-templates";
-import { renderSponsorZipLayersToContext } from "./sponsor-zip-manager";
+import { getPaintBaseRenderState, renderSponsorZipLayersToContext } from "./sponsor-zip-manager";
 import {
   DEFAULT_PBR_STUDIO_FX,
   getCachedCarAoImage,
@@ -1870,32 +1870,93 @@ export async function renderSkinToCanvas(
   if (!ctx) throw new Error("No se pudo obtener contexto Canvas 2D.");
 
   const effectiveNumberMode: NumberPlateMode = opts.numberModeOverride ?? state.numberMode ?? "sim-stamped";
+  const paintOverride = getPaintBaseRenderState();
+  const effectiveState: SkinDesignState = paintOverride.active
+    ? {
+        ...state,
+        palette: {
+          ...state.palette,
+          primary: paintOverride.paint.primary || state.palette.primary,
+          secondary: paintOverride.paint.secondary || state.palette.secondary,
+          accent: paintOverride.paint.accent || state.palette.accent,
+        },
+      }
+    : state;
+
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
   ctx.clearRect(0, 0, size, size);
+
+  // Always fill clean paint_base background under transparent layers so chosen color is never hidden
+  const baseFill = effectiveState.palette.primary || "#0f1722";
+  ctx.fillStyle = baseFill;
+  ctx.fillRect(0, 0, size, size);
+
+  try {
+    canvas.dataset.paintPrimary = effectiveState.palette.primary;
+    canvas.dataset.paintSecondary = effectiveState.palette.secondary;
+    canvas.dataset.paintAccent = effectiveState.palette.accent;
+    canvas.dataset.paintFinish = paintOverride.paint.finish || state.spec.finish;
+    canvas.dataset.importedBaseMode = paintOverride.importedBaseMode;
+  } catch {
+    /* headless canvas without dataset */
+  }
+
   const importedBase = opts.importedSkinCanvas ?? activeImportedSkinCanvas;
+  const baseMode = paintOverride.importedBaseMode;
+
   if (importedBase) {
-    ctx.save();
-    const flt = state.importedSkinFilter;
-    if (flt && (flt.hue !== 0 || flt.sat !== 100 || flt.bright !== 100)) {
-      ctx.filter = `hue-rotate(${flt.hue}deg) saturate(${flt.sat}%) brightness(${flt.bright}%)`;
+    if (baseMode === "imported_only") {
+      ctx.save();
+      const flt = effectiveState.importedSkinFilter;
+      if (flt && (flt.hue !== 0 || flt.sat !== 100 || flt.bright !== 100)) {
+        ctx.filter = `hue-rotate(${flt.hue}deg) saturate(${flt.sat}%) brightness(${flt.bright}%)`;
+      }
+      ctx.drawImage(importedBase, 0, 0, size, size);
+      ctx.restore();
+    } else if (baseMode === "ghost_30") {
+      drawPatternGeometry(ctx, effectiveState, size, opts.psdPatternCanvas);
+      const activeVec = effectiveState.activePattern116
+        ? compilePattern116ToVectorRecipe(effectiveState.activePattern116, effectiveState.palette)
+        : effectiveState.freeformRecipe;
+      if (activeVec && effectiveState.layerVisibility?.stripes !== false) {
+        renderFreeformVectorRecipe(ctx, activeVec, size, effectiveState.zones);
+      }
+      if (!opts.forExport) {
+        ctx.save();
+        ctx.globalAlpha = 0.3;
+        ctx.globalCompositeOperation = "source-over";
+        ctx.drawImage(importedBase, 0, 0, size, size);
+        ctx.restore();
+      }
+    } else {
+      // paint_plus_decals: paint_base filled cleanly underneath + imported shading multiplied on top
+      drawPatternGeometry(ctx, effectiveState, size, opts.psdPatternCanvas);
+      const activeVec = effectiveState.activePattern116
+        ? compilePattern116ToVectorRecipe(effectiveState.activePattern116, effectiveState.palette)
+        : effectiveState.freeformRecipe;
+      if (activeVec && effectiveState.layerVisibility?.stripes !== false) {
+        renderFreeformVectorRecipe(ctx, activeVec, size, effectiveState.zones);
+      }
+      ctx.save();
+      ctx.globalCompositeOperation = "multiply";
+      ctx.drawImage(importedBase, 0, 0, size, size);
+      ctx.restore();
     }
-    ctx.drawImage(importedBase, 0, 0, size, size);
-    ctx.restore();
   } else {
-    drawPatternGeometry(ctx, state, size, opts.psdPatternCanvas);
-    const activeVec = state.activePattern116
-      ? compilePattern116ToVectorRecipe(state.activePattern116, state.palette)
-      : state.freeformRecipe;
-    if (activeVec && state.layerVisibility?.stripes !== false) {
-      renderFreeformVectorRecipe(ctx, activeVec, size, state.zones);
+    drawPatternGeometry(ctx, effectiveState, size, opts.psdPatternCanvas);
+    const activeVec = effectiveState.activePattern116
+      ? compilePattern116ToVectorRecipe(effectiveState.activePattern116, effectiveState.palette)
+      : effectiveState.freeformRecipe;
+    if (activeVec && effectiveState.layerVisibility?.stripes !== false) {
+      renderFreeformVectorRecipe(ctx, activeVec, size, effectiveState.zones);
     }
   }
-  drawZonePaintOverrides(ctx, state, size);
-  drawBrushStrokes(ctx, state, size);
-  drawDriverNumbers(ctx, state, size, effectiveNumberMode);
-  await drawDecals(ctx, state, size, opts.selectedDecalId, opts.forExport, opts.for3dPreview);
-  await renderSponsorZipLayersToContext(ctx, state, size, {
+  drawZonePaintOverrides(ctx, effectiveState, size);
+  drawBrushStrokes(ctx, effectiveState, size);
+  drawDriverNumbers(ctx, effectiveState, size, effectiveNumberMode);
+  await drawDecals(ctx, effectiveState, size, opts.selectedDecalId, opts.forExport, opts.for3dPreview);
+  await renderSponsorZipLayersToContext(ctx, effectiveState, size, {
     forExport: opts.forExport,
     for3dPreview: opts.for3dPreview,
   });

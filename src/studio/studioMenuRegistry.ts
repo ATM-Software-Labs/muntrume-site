@@ -6,7 +6,7 @@
  */
 import { makeCleanImsaBadgeSvg, makeImsaClassBadgeSvg, makeOfficialIracingNoseBadgeSvg } from "../lib/skins/series-kits";
 
-export type StudioTabId = "brand_slots" | "layer_uv" | "cars_local" | "export";
+export type StudioTabId = "logos" | "layers" | "cars_export";
 
 export interface StudioTabDef {
   id: StudioTabId;
@@ -81,39 +81,31 @@ function makeVectorBadgeSvg(title: string, sub: string, accent: string, bg = "#0
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
-// 1. Exact 4 Fixed Tabs
+// 1. Exact 3 Fixed Tabs (Minimalist Full Parity with Sub-Chips)
 export const STUDIO_TABS: StudioTabDef[] = [
   {
-    id: "brand_slots",
-    domId: "skTabBtn-brand_slots",
-    panelDomId: "skCompactTab-brand_slots",
-    label: "Marca y Slots",
-    shortLabel: "Marca",
-    keywords: ["marca", "slots", "sponsors", "imsa", "liveryhaus", "mmt", "logos", "brand kit", "etoro", "atm"],
+    id: "logos",
+    domId: "skTabBtn-logos",
+    panelDomId: "skCompactTab-logos",
+    label: "Logos y Liveryhaus",
+    shortLabel: "Logos",
+    keywords: ["logos", "liveryhaus", "fijados", "slots", "sponsors", "imsa", "mmt", "etoro", "atm", "marcas", "brand kit"],
   },
   {
-    id: "layer_uv",
-    domId: "skTabBtn-layer_uv",
-    panelDomId: "skCompactTab-layer_uv",
-    label: "Capa y UV",
-    shortLabel: "Capa/UV",
-    keywords: ["capa", "uv", "z-index", "blend", "opacidad", "texto", "subir", "stickers", "rotacion", "espejo", "semaforo"],
+    id: "layers",
+    domId: "skTabBtn-layers",
+    panelDomId: "skCompactTab-layers",
+    label: "Capas y UV",
+    shortLabel: "Capas/UV",
+    keywords: ["capas", "uv", "z-index", "blend", "opacidad", "ratio", "texto", "subir", "stickers", "rotacion", "espejo", "semaforo", "acabado"],
   },
   {
-    id: "cars_local",
-    domId: "skTabBtn-cars_local",
-    panelDomId: "skCompactTab-cars_local",
-    label: "Coches y Local",
-    shortLabel: "Coches",
-    keywords: ["coches", "roster", "porsche", "ferrari", "formula", "oval", "dirt", "plantillas", "carpeta", "zip", "indexeddb", "oficiales"],
-  },
-  {
-    id: "export",
-    domId: "skTabBtn-export",
-    panelDomId: "skCompactTab-export",
-    label: "Exportar",
-    shortLabel: "Exportar",
-    keywords: ["exportar", "tga", "png", "2048", "4096", "car_spec", "spec", "trading paints", "checklist", "legal", "dmca", "rgpd"],
+    id: "cars_export",
+    domId: "skTabBtn-cars_export",
+    panelDomId: "skCompactTab-cars_export",
+    label: "Coches y Export",
+    shortLabel: "Coches/Export",
+    keywords: ["coches", "roster", "porsche", "ferrari", "formula", "oval", "dirt", "plantillas", "carpeta", "zip", "indexeddb", "oficiales", "exportar", "tga", "png", "2048", "4096", "car_spec", "trading paints", "legal", "dmca", "rgpd"],
   },
 ];
 
@@ -122,10 +114,26 @@ export const STUDIO_QUICK_ACTIONS: StudioQuickActionDef[] = [
   {
     id: "qa_clear_badges",
     domId: "skCompactClearBadgesBtn",
-    label: "Vaciar insignias (1 clic)",
+    label: "Vaciar insignias",
     shortLabel: "Vaciar insignias",
     title: "Vacía todas las insignias y sponsors en 1 clic",
     keywords: ["vaciar", "insignias", "limpiar", "borrar", "sponsors", "clear"],
+  },
+  {
+    id: "qa_relocate_free",
+    domId: "skAutoPlaceSelectedBtn",
+    label: "✦ Reubicar libre",
+    shortLabel: "✦ Reubicar libre",
+    title: "Reubica el logo o capa seleccionada en zona visible libre sin tapar dorsales",
+    keywords: ["reubicar", "libre", "autoplace", "mover", "dorsal", "zona"],
+  },
+  {
+    id: "qa_autofix_uv",
+    domId: "skQuickAutoFixUvBtn",
+    label: "Auto-fix UV",
+    shortLabel: "Auto-fix UV",
+    title: "Corrige automáticamente safe-zone >= 15 %, dorsales y wordmarks espejados",
+    keywords: ["autofix", "auto-fix", "uv", "corregir", "safe-zone", "colision"],
   },
   {
     id: "qa_undo",
@@ -142,22 +150,6 @@ export const STUDIO_QUICK_ACTIONS: StudioQuickActionDef[] = [
     shortLabel: "Redo",
     title: "Rehacer cambio (Ctrl+Y)",
     keywords: ["redo", "rehacer", "ctrl+y", "adelante"],
-  },
-  {
-    id: "qa_relocate_free",
-    domId: "skAutoPlaceSelectedBtn",
-    label: "Reubicar libre",
-    shortLabel: "Reubicar libre",
-    title: "Reubica el logo o capa seleccionada en zona visible libre sin tapar dorsales",
-    keywords: ["reubicar", "libre", "autoplace", "mover", "dorsal", "zona"],
-  },
-  {
-    id: "qa_autofix_uv",
-    domId: "skQuickAutoFixUvBtn",
-    label: "Auto-fix UV",
-    shortLabel: "Auto-fix UV",
-    title: "Corrige automáticamente safe-zone >= 15 %, dorsales y wordmarks espejados",
-    keywords: ["autofix", "auto-fix", "uv", "corregir", "safe-zone", "colision"],
   },
 ];
 
@@ -240,7 +232,8 @@ export const STUDIO_BRAND_LOGOS: Array<{
 // 6. Complete DOM Component & Action Registry (Single Source of Truth for Regression Tests + Instant Search)
 export const STUDIO_MENU_ITEMS: StudioMenuItem[] = [
   // Global header
-  { id: "global_search", domId: "skGlobalMenuSearch", tab: "global", section: "Buscador", label: "Buscador global del estudio", keywords: ["buscar", "search", "filtrar"], requiredInDom: true },
+  { id: "global_search", domId: "skGlobalMenuSearch", tab: "global", section: "Buscador", label: "Buscador global del estudio", keywords: ["buscar", "search", "filtrar", "esc"], requiredInDom: true },
+  { id: "top_uv_status_badge", domId: "skTopUvStatusBadge", tab: "global", section: "Estado UV", label: "Estado UV compacto (X/6 mapas + OK/Aviso)", keywords: ["mapas", "uv", "ok", "aviso", "estado"], requiredInDom: true },
   ...STUDIO_QUICK_ACTIONS.map((qa) => ({
     id: qa.id,
     domId: qa.domId,
@@ -260,64 +253,63 @@ export const STUDIO_MENU_ITEMS: StudioMenuItem[] = [
     requiredInDom: true,
   })),
 
-  // Tab 1: Marca y Slots
-  { id: "auto_layout_clean", domId: "skAutoLayoutCleanBtn", tab: "brand_slots", section: "Maquetación rápida", label: "Perfil Clean / Factory (1 clic)", keywords: ["clean", "factory", "maquetacion", "1 clic", "auto"], requiredInDom: true },
-  { id: "auto_layout_endurance", domId: "skAutoLayoutEnduranceBtn", tab: "brand_slots", section: "Maquetación rápida", label: "Perfil Team Endurance (1 clic)", keywords: ["endurance", "team", "maquetacion", "1 clic"], requiredInDom: true },
-  { id: "auto_layout_full", domId: "skAutoLayoutFullBtn", tab: "brand_slots", section: "Maquetación rápida", label: "Perfil Full Grid (1 clic)", keywords: ["full grid", "maquetacion", "todos los slots"], requiredInDom: true },
-  { id: "auto_layout_shuffle", domId: "skShuffleSponsorsBtn", tab: "brand_slots", section: "Maquetación rápida", label: "Re-barajar posiciones", keywords: ["re-barajar", "shuffle", "posiciones", "huecos"], requiredInDom: true },
-  { id: "auto_layout_restore_anchors", domId: "skRestoreAnchorsBtn", tab: "brand_slots", section: "Maquetación rápida", label: "Restaurar anclaje de plantilla", keywords: ["restaurar", "anclaje", "anchor", "plantilla"], requiredInDom: true },
-  { id: "ai_pack_3_variants", domId: "skGeneratePack3Btn", tab: "brand_slots", section: "Chatbot Pack", label: "Generar Pack 3 variantes (Principal / Oscura / Limpia)", keywords: ["pack", "3 variantes", "chatbot", "principal", "nocturna", "limpia"], requiredInDom: true },
-  { id: "slots_grid", domId: "skCompactSlotsGrid", tab: "brand_slots", section: "Slots fijos", label: "Slots fijos UV (Capó, Laterales, Alerón, Paragolpes, Parabrisas)", keywords: ["slots", "capo", "laterales", "aleron", "paragolpes", "parabrisas"], requiredInDom: true },
-  { id: "slots_multi_toggle", domId: "skAllowMultiSlotChk", tab: "brand_slots", section: "Slots fijos", label: "Toggle Multi-capa por slot", keywords: ["multi-capa", "apilar", "reemplazo", "slot"], requiredInDom: true },
-  { id: "src_liveryhaus", domId: "skSrcBtn-liveryhaus", tab: "brand_slots", section: "Catálogos", label: "Paquete ZIP Liveryhaus (102 archivos)", keywords: ["liveryhaus", "zip", "sponsor", "102"], requiredInDom: true },
-  { id: "src_mmt", domId: "skSrcBtn-mmt", tab: "brand_slots", section: "Catálogos", label: "Brand Kit MMT (Escudo, Muntrume, ATM, eToro)", keywords: ["mmt", "brand kit", "escudo", "atm", "etoro", "monograma", "telemetria"], requiredInDom: true },
-  { id: "src_imsa", domId: "skSrcBtn-imsa", tab: "brand_slots", section: "Catálogos", label: "Catálogo IMSA y Series (16 insignias)", keywords: ["imsa", "gtd", "gtp", "gtwc", "wec", "iracing", "trading paints", "nascar", "formula"], requiredInDom: true },
-  { id: "src_brand", domId: "skSrcBtn-brand", tab: "brand_slots", section: "Catálogos", label: "Logos de Marca (coche activo primero)", keywords: ["marca", "bmw", "ferrari", "porsche", "mustang", "temerario", "corvette", "super formula", "ray"], requiredInDom: true },
-  { id: "mmt_quick_logo", domId: "skQuickAddMmtLogoBtn", tab: "brand_slots", section: "Atajos MMT", label: "+ MMT (Atajo Brand Kit)", keywords: ["mmt", "atajo", "logo"], requiredInDom: true },
-  { id: "mmt_quick_web", domId: "skQuickAddWebBtn", tab: "brand_slots", section: "Atajos MMT", label: "+ muntru.me (Atajo dominio)", keywords: ["muntru.me", "web", "dominio"], requiredInDom: true },
-  { id: "mmt_quick_letters", domId: "skDecalTeamTextOnlyBtn", tab: "brand_slots", section: "Atajos MMT", label: "+ Letras MUNTRUME", keywords: ["letras", "wordmark", "texto"], requiredInDom: true },
-  { id: "sponsors_modal_btn", domId: "skOpenSponsorsModalBtn", tab: "brand_slots", section: "Atajos MMT", label: "Catálogo 128 Sponsors", keywords: ["catalogo", "128", "sponsors", "modal"], requiredInDom: true },
-  { id: "liveryhaus_all_formats", domId: "skShowAllFormatsChk", tab: "brand_slots", section: "Filtros", label: "Ver todos los formatos (PNG/SVG)", keywords: ["formatos", "png", "svg", "duplicados", "ver todos"], requiredInDom: true },
-  { id: "slot_contrast_filter", domId: "skSponsorZipContrast", tab: "brand_slots", section: "Filtros", label: "Filtro de contraste UV", keywords: ["contraste", "oscuro", "claro", "luminancia"], requiredInDom: true },
+  // Tab 1: Logos y Liveryhaus
+  { id: "auto_layout_clean", domId: "skAutoLayoutCleanBtn", tab: "logos", section: "Maquetación rápida", label: "Perfil Clean / Factory (1 clic)", keywords: ["clean", "factory", "maquetacion", "1 clic", "auto"], requiredInDom: true },
+  { id: "auto_layout_endurance", domId: "skAutoLayoutEnduranceBtn", tab: "logos", section: "Maquetación rápida", label: "Perfil Team Endurance (1 clic)", keywords: ["endurance", "team", "maquetacion", "1 clic"], requiredInDom: true },
+  { id: "auto_layout_full", domId: "skAutoLayoutFullBtn", tab: "logos", section: "Maquetación rápida", label: "Perfil Full Grid (1 clic)", keywords: ["full grid", "maquetacion", "todos los slots"], requiredInDom: true },
+  { id: "auto_layout_shuffle", domId: "skShuffleSponsorsBtn", tab: "logos", section: "Maquetación rápida", label: "Re-barajar posiciones", keywords: ["re-barajar", "shuffle", "posiciones", "huecos"], requiredInDom: true },
+  { id: "auto_layout_restore_anchors", domId: "skRestoreAnchorsBtn", tab: "logos", section: "Maquetación rápida", label: "Restaurar anclaje de plantilla", keywords: ["restaurar", "anclaje", "anchor", "plantilla"], requiredInDom: true },
+  { id: "ai_pack_3_variants", domId: "skGeneratePack3Btn", tab: "logos", section: "Chatbot Pack", label: "Generar Pack 3 variantes (Principal / Oscura / Limpia)", keywords: ["pack", "3 variantes", "chatbot", "principal", "nocturna", "limpia"], requiredInDom: true },
+  { id: "slots_grid", domId: "skCompactSlotsGrid", tab: "logos", section: "Slots fijos", label: "Slots fijos UV (Capó, Laterales, Alerón, Paragolpes, Parabrisas)", keywords: ["slots", "capo", "laterales", "aleron", "paragolpes", "parabrisas"], requiredInDom: true },
+  { id: "slots_safe_guides_toggle", domId: "skShowSafeGuidesChk", tab: "logos", section: "Slots fijos", label: "Guías >=15%", keywords: ["guias", "15%", "safe-zone"], requiredInDom: true },
+  { id: "slots_multi_toggle", domId: "skAllowMultiSlotChk", tab: "logos", section: "Slots fijos", label: "Toggle Multi-capa por slot", keywords: ["multi-capa", "apilar", "reemplazo", "slot"], requiredInDom: true },
+  { id: "src_liveryhaus", domId: "skSrcBtn-liveryhaus", tab: "logos", section: "Catálogos", label: "Paquete ZIP Liveryhaus (102 archivos)", keywords: ["liveryhaus", "zip", "sponsor", "102"], requiredInDom: true },
+  { id: "src_mmt", domId: "skSrcBtn-mmt", tab: "logos", section: "Catálogos", label: "MMT · eToro · ATM (Brand Kit)", keywords: ["mmt", "brand kit", "escudo", "atm", "etoro", "monograma", "telemetria"], requiredInDom: true },
+  { id: "src_imsa", domId: "skSrcBtn-imsa", tab: "logos", section: "Catálogos", label: "Catálogo IMSA y Series (16 insignias)", keywords: ["imsa", "gtd", "gtp", "gtwc", "wec", "iracing", "trading paints", "nascar", "formula"], requiredInDom: true },
+  { id: "src_brand", domId: "skSrcBtn-brand", tab: "logos", section: "Catálogos", label: "Logos de Marca (coche activo primero)", keywords: ["marca", "bmw", "ferrari", "porsche", "mustang", "temerario", "corvette", "super formula", "ray"], requiredInDom: true },
+  { id: "mmt_quick_logo", domId: "skQuickAddMmtLogoBtn", tab: "logos", section: "Atajos MMT", label: "+ MMT (Atajo Brand Kit)", keywords: ["mmt", "atajo", "logo"], requiredInDom: true },
+  { id: "mmt_quick_web", domId: "skQuickAddWebBtn", tab: "logos", section: "Atajos MMT", label: "+ muntru.me (Atajo dominio)", keywords: ["muntru.me", "web", "dominio"], requiredInDom: true },
+  { id: "mmt_quick_letters", domId: "skDecalTeamTextOnlyBtn", tab: "logos", section: "Atajos MMT", label: "+ Letras MUNTRUME", keywords: ["letras", "wordmark", "texto"], requiredInDom: true },
+  { id: "liveryhaus_all_formats", domId: "skShowAllFormatsChk", tab: "logos", section: "Filtros", label: "Ver todos los formatos (PNG/SVG)", keywords: ["formatos", "png", "svg", "duplicados", "ver todos"], requiredInDom: true },
+  { id: "slot_contrast_filter", domId: "skSponsorZipContrast", tab: "logos", section: "Filtros", label: "Filtro de contraste UV", keywords: ["contraste", "oscuro", "claro", "luminancia"], requiredInDom: true },
 
-  // Tab 2: Capa y UV
-  { id: "layer_add_text_input", domId: "skCustomTextInput", tab: "layer_uv", section: "Añadir capa", label: "Texto personalizado", keywords: ["texto", "escribir", "piloto"], requiredInDom: true },
-  { id: "layer_add_text_btn", domId: "skAddTextDecal", tab: "layer_uv", section: "Añadir capa", label: "+ Texto", keywords: ["+ texto", "añadir texto", "decal"], requiredInDom: true },
-  { id: "layer_upload_logo", domId: "skUploadLogoInput", tab: "layer_uv", section: "Añadir capa", label: "+ Subir PNG/SVG", keywords: ["subir", "png", "svg", "logo propio"], requiredInDom: true },
-  { id: "layer_safe_mirror_btn", domId: "skSafeMirrorLogoBtn", tab: "layer_uv", section: "Giro y Espejo", label: "Espejo seguro (L/R sin invertir texto)", keywords: ["espejo", "seguro", "mirror", "wordmark"], requiredInDom: true },
-  { id: "layer_rot_0", domId: "skSafeRot0Btn", tab: "layer_uv", section: "Giro y Espejo", label: "Rotación 0°", keywords: ["0", "rotar", "angulo"], requiredInDom: true },
-  { id: "layer_rot_m90", domId: "skSafeRotM90Btn", tab: "layer_uv", section: "Giro y Espejo", label: "Rotación -90°", keywords: ["-90", "rotar"], requiredInDom: true },
-  { id: "layer_rot_p90", domId: "skSafeRotP90Btn", tab: "layer_uv", section: "Giro y Espejo", label: "Rotación +90°", keywords: ["+90", "rotar"], requiredInDom: true },
-  { id: "layer_rot_180", domId: "skSafeRot180Btn", tab: "layer_uv", section: "Giro y Espejo", label: "Rotación 180°", keywords: ["180", "rotar"], requiredInDom: true },
-  { id: "layer_active_host", domId: "skCompactActiveLayerHost", tab: "layer_uv", section: "Pila de capas", label: "Inspector de capa (Z-index, blendMode, opacidad, semáforo)", keywords: ["z-index", "blend", "opacidad", "semaforo", "pila", "capas"], requiredInDom: true },
-  { id: "layer_vis_groups", domId: "skLayerGroupVisBar", tab: "layer_uv", section: "Visibilidad", label: "Visibilidad (Base / Sponsors / Dorsales)", keywords: ["visibilidad", "base", "sponsors", "dorsales", "franjas", "spec map"], requiredInDom: true },
-  { id: "layer_parametric_layouts", domId: "skParametricLayoutsDetails", tab: "layer_uv", section: "Layouts paramétricos", label: "Bases / Layouts paramétricos (Split Aero, Endurance Band, Heritage, Stealth)", keywords: ["layout", "parametrico", "split_aero", "endurance_band", "heritage_stripes", "stealth_accent", "acabado"], requiredInDom: true },
-  { id: "layer_vector_stickers", domId: "skVectorStickersDetails", tab: "layer_uv", section: "Stickers", label: "Gráficos y Stickers Vectoriales", keywords: ["graficos", "stickers", "vectoriales", "stamps"], requiredInDom: true },
+  // Tab 2: Capas y UV
+  { id: "layer_add_text_input", domId: "skCustomTextInput", tab: "layers", section: "Añadir capa", label: "Texto personalizado", keywords: ["texto", "escribir", "piloto"], requiredInDom: true },
+  { id: "layer_add_text_btn", domId: "skAddTextDecal", tab: "layers", section: "Añadir capa", label: "+ Texto", keywords: ["+ texto", "añadir texto", "decal"], requiredInDom: true },
+  { id: "layer_upload_logo", domId: "skUploadLogoInput", tab: "layers", section: "Añadir capa", label: "+ Subir PNG/SVG", keywords: ["subir", "png", "svg", "logo propio"], requiredInDom: true },
+  { id: "sponsors_modal_btn", domId: "skOpenSponsorsModalBtn", tab: "layers", section: "Añadir capa", label: "+ Catálogo Sponsors", keywords: ["catalogo", "128", "sponsors", "modal"], requiredInDom: true },
+  { id: "layer_safe_mirror_btn", domId: "skSafeMirrorLogoBtn", tab: "layers", section: "Giro y Espejo", label: "↔ Espejo seguro (L/R sin invertir texto)", keywords: ["espejo", "seguro", "mirror", "wordmark"], requiredInDom: true },
+  { id: "layer_rot_0", domId: "skSafeRot0Btn", tab: "layers", section: "Giro y Espejo", label: "Rotación 0°", keywords: ["0", "rotar", "angulo"], requiredInDom: true },
+  { id: "layer_rot_m90", domId: "skSafeRotM90Btn", tab: "layers", section: "Giro y Espejo", label: "Rotación -90°", keywords: ["-90", "rotar"], requiredInDom: true },
+  { id: "layer_rot_p90", domId: "skSafeRotP90Btn", tab: "layers", section: "Giro y Espejo", label: "Rotación +90°", keywords: ["+90", "rotar"], requiredInDom: true },
+  { id: "layer_rot_180", domId: "skSafeRot180Btn", tab: "layers", section: "Giro y Espejo", label: "Rotación 180°", keywords: ["180", "rotar"], requiredInDom: true },
+  { id: "layer_active_host", domId: "skCompactActiveLayerHost", tab: "layers", section: "Pila de capas", label: "Inspector de capa (Z-index, blendMode, ratio, opacidad, semáforo)", keywords: ["z-index", "blend", "opacidad", "ratio", "semaforo", "pila", "capas"], requiredInDom: true },
+  { id: "layer_vis_groups", domId: "skLayerGroupVisBar", tab: "layers", section: "Visibilidad", label: "Visibilidad (Base / Sponsors / Dorsales)", keywords: ["visibilidad", "base", "sponsors", "dorsales", "franjas", "spec map"], requiredInDom: true },
+  { id: "layer_parametric_layouts", domId: "skParametricLayoutsDetails", tab: "layers", section: "Layouts paramétricos", label: "Bases / Layouts paramétricos (Split Aero, Endurance Band, Heritage, Stealth)", keywords: ["layout", "parametrico", "split_aero", "endurance_band", "heritage_stripes", "stealth_accent", "acabado"], requiredInDom: true },
+  { id: "layer_vector_stickers", domId: "skVectorStickersDetails", tab: "layers", section: "Stickers", label: "Gráficos y Stickers Vectoriales", keywords: ["graficos", "stickers", "vectoriales", "stamps"], requiredInDom: true },
 
-  // Tab 3: Coches y Local
-  { id: "cars_disc_sports", domId: "skDiscBtn-sports_car", tab: "cars_local", section: "Roster iRacing", label: "Disciplina Sports Car (Cup 992.2 / Ferrari 296 GT3)", keywords: ["sports car", "gt3", "cup", "porsche_911_cup_992_2", "ferrari_296_gt3"], requiredInDom: true },
-  { id: "cars_disc_formula", domId: "skDiscBtn-formula", tab: "cars_local", section: "Roster iRacing", label: "Disciplina Formula", keywords: ["formula", "f3", "f4", "sf23", "indy"], requiredInDom: true },
-  { id: "cars_disc_oval", domId: "skDiscBtn-oval", tab: "cars_local", section: "Roster iRacing", label: "Disciplina Oval", keywords: ["oval", "nascar", "arca"], requiredInDom: true },
-  { id: "cars_disc_dirt", domId: "skDiscBtn-dirt", tab: "cars_local", section: "Roster iRacing", label: "Disciplina Dirt", keywords: ["dirt", "rallycross", "sprint"], requiredInDom: true },
-  { id: "cars_select", domId: "skCompactCarSelect", tab: "cars_local", section: "Roster iRacing", label: "Selector de coche activo", keywords: ["coche", "seleccionar", "modelo"], requiredInDom: true },
-  { id: "local_load_kits", domId: "skLoadLocalKitsFolderBtn", tab: "cars_local", section: "Local", label: "Cargar Carpeta de Plantillas y Decals (iRacing-Skins-Plantillas)", keywords: ["carpeta", "plantillas", "decals", "iracing-skins-plantillas"], requiredInDom: true },
-  { id: "local_fallback_kits", domId: "skLoadFallbackKitsFolderBtn", tab: "cars_local", section: "Local", label: "Completar desde otra carpeta", keywords: ["completar", "otra carpeta", "fallback"], requiredInDom: true },
-  { id: "local_import_zip", domId: "skSponsorZipInput", tab: "cars_local", section: "Local", label: "Importar ZIP de sponsor", keywords: ["importar", "zip", "sponsor", "liveryhaus"], requiredInDom: true },
-  { id: "local_import_skin", domId: "skImportEditableSkinInput", tab: "cars_local", section: "Local", label: "Importar skin existente (.png / .tga / .zip)", keywords: ["importar", "skin", "tga", "png", "base editable"], requiredInDom: true },
-  { id: "local_official_1to1", domId: "skOfficialKitSection", tab: "cars_local", section: "Elementos Oficiales (1:1)", label: "Elementos Oficiales del Coche (1:1)", keywords: ["elementos oficiales", "1:1", "guia uv", "cascaron", "decal coche"], requiredInDom: true },
-  { id: "local_kit_add_all", domId: "skKitAddAll", tab: "cars_local", section: "Elementos Oficiales (1:1)", label: "+ Añadir Paquete Oficial Completo (1:1)", keywords: ["paquete oficial", "1:1", "kit"], requiredInDom: true },
-  { id: "local_recent_skins", domId: "skRecentSkinsList", tab: "cars_local", section: "IndexedDB", label: "Mis últimas skins (IndexedDB)", keywords: ["ultimas", "skins", "indexeddb", "guardar", "recientes"], requiredInDom: true },
-  { id: "local_clear_data", domId: "skExportClearLocalDataBtn", tab: "cars_local", section: "IndexedDB", label: "Borrar datos locales", keywords: ["borrar", "datos locales", "reset", "indexeddb"], requiredInDom: true },
-
-  // Tab 4: Exportar
-  { id: "export_res", domId: "skSponsorExportRes", tab: "export", section: "Exportar", label: "Resolución 2048×2048 / 4096×4096", keywords: ["2048", "4096", "resolucion", "2k", "4k"], requiredInDom: true },
-  { id: "export_png", domId: "skSponsorExportPngBtn", tab: "export", section: "Exportar", label: "Aplanar PNG", keywords: ["aplanar", "png", "descargar"], requiredInDom: true },
-  { id: "export_tga", domId: "skSponsorExportTgaBtn", tab: "export", section: "Exportar", label: "Aplanar TGA", keywords: ["aplanar", "tga", "trading paints", "iracing"], requiredInDom: true },
-  { id: "export_spec_chk", domId: "skIncludeSpecMapChk", tab: "export", section: "Exportar", label: "Incluir car_spec (.tga)", keywords: ["car_spec", "spec", "metalizado", "roughness"], requiredInDom: true },
-  { id: "export_spec_btn", domId: "skExportSpecQuickBtn", tab: "export", section: "Exportar", label: "Descargar car_spec.tga", keywords: ["car_spec", "spec", "descargar"], requiredInDom: true },
-  { id: "export_tp_zip", domId: "skExportTradingPaintsZipBtn", tab: "export", section: "Exportar", label: "ZIP Trading Paints (car + car_spec + meta)", keywords: ["zip", "trading paints", "pack"], requiredInDom: true },
-  { id: "export_uv_checklist", domId: "skExportUvChecklist", tab: "export", section: "Validación UV", label: "Checklist de validación UV", keywords: ["checklist", "validacion", "uv", "dorsal", "safe-zone"], requiredInDom: true },
-  { id: "export_legal_partners", domId: "skExportLegalPartnersBox", tab: "export", section: "Legal y Partners", label: "Pie legal y partners (liveryhaus.app/muntrume, /sponsors, RGPD, DMCA)", keywords: ["liveryhaus", "sponsors", "rgpd", "privacidad", "dmca", "legal"], requiredInDom: true },
+  // Tab 3: Coches y Export
+  { id: "cars_disc_sports", domId: "skDiscBtn-sports_car", tab: "cars_export", section: "Roster iRacing", label: "Disciplina Sports Car (Cup 992.2 / Ferrari 296 GT3)", keywords: ["sports car", "gt3", "cup", "porsche_911_cup_992_2", "ferrari_296_gt3"], requiredInDom: true },
+  { id: "cars_disc_formula", domId: "skDiscBtn-formula", tab: "cars_export", section: "Roster iRacing", label: "Disciplina Formula", keywords: ["formula", "f3", "f4", "sf23", "indy"], requiredInDom: true },
+  { id: "cars_disc_oval", domId: "skDiscBtn-oval", tab: "cars_export", section: "Roster iRacing", label: "Disciplina Oval", keywords: ["oval", "nascar", "arca"], requiredInDom: true },
+  { id: "cars_disc_dirt", domId: "skDiscBtn-dirt", tab: "cars_export", section: "Roster iRacing", label: "Disciplina Dirt", keywords: ["dirt", "rallycross", "sprint"], requiredInDom: true },
+  { id: "cars_select", domId: "skCompactCarSelect", tab: "cars_export", section: "Roster iRacing", label: "Selector de coche activo", keywords: ["coche", "seleccionar", "modelo"], requiredInDom: true },
+  { id: "local_load_kits", domId: "skLoadLocalKitsFolderBtn", tab: "cars_export", section: "Local", label: "Cargar Carpeta de Plantillas y Decals (iRacing-Skins-Plantillas)", keywords: ["carpeta", "plantillas", "decals", "iracing-skins-plantillas"], requiredInDom: true },
+  { id: "local_fallback_kits", domId: "skLoadFallbackKitsFolderBtn", tab: "cars_export", section: "Local", label: "Completar desde otra carpeta", keywords: ["completar", "otra carpeta", "fallback"], requiredInDom: true },
+  { id: "local_import_zip", domId: "skSponsorZipInput", tab: "cars_export", section: "Local", label: "Importar ZIP de sponsor", keywords: ["importar", "zip", "sponsor", "liveryhaus"], requiredInDom: true },
+  { id: "local_import_skin", domId: "skImportEditableSkinInput", tab: "cars_export", section: "Local", label: "Importar skin existente (.png / .tga / .zip)", keywords: ["importar", "skin", "tga", "png", "base editable"], requiredInDom: true },
+  { id: "local_official_1to1", domId: "skOfficialKitSection", tab: "cars_export", section: "Elementos Oficiales (1:1)", label: "Elementos Oficiales del Coche (1:1)", keywords: ["elementos oficiales", "1:1", "guia uv", "cascaron", "decal coche"], requiredInDom: true },
+  { id: "local_kit_add_all", domId: "skKitAddAll", tab: "cars_export", section: "Elementos Oficiales (1:1)", label: "+ Añadir Paquete Oficial Completo (1:1)", keywords: ["paquete oficial", "1:1", "kit"], requiredInDom: true },
+  { id: "local_recent_skins", domId: "skRecentSkinsList", tab: "cars_export", section: "IndexedDB", label: "Mis últimas skins (IndexedDB)", keywords: ["ultimas", "skins", "indexeddb", "guardar", "recientes"], requiredInDom: true },
+  { id: "local_clear_data", domId: "skExportClearLocalDataBtn", tab: "cars_export", section: "IndexedDB", label: "Borrar datos locales", keywords: ["borrar", "datos locales", "reset", "indexeddb"], requiredInDom: true },
+  { id: "export_res", domId: "skSponsorExportRes", tab: "cars_export", section: "Exportar", label: "Resolución 2048×2048 / 4096×4096", keywords: ["2048", "4096", "resolucion", "2k", "4k"], requiredInDom: true },
+  { id: "export_png", domId: "skSponsorExportPngBtn", tab: "cars_export", section: "Exportar", label: "Aplanar PNG", keywords: ["aplanar", "png", "descargar"], requiredInDom: true },
+  { id: "export_tga", domId: "skSponsorExportTgaBtn", tab: "cars_export", section: "Exportar", label: "Aplanar TGA", keywords: ["aplanar", "tga", "trading paints", "iracing"], requiredInDom: true },
+  { id: "export_spec_chk", domId: "skIncludeSpecMapChk", tab: "cars_export", section: "Exportar", label: "Incluir car_spec (.tga)", keywords: ["car_spec", "spec", "metalizado", "roughness"], requiredInDom: true },
+  { id: "export_spec_btn", domId: "skExportSpecQuickBtn", tab: "cars_export", section: "Exportar", label: "Descargar car_spec.tga", keywords: ["car_spec", "spec", "descargar"], requiredInDom: true },
+  { id: "export_tp_zip", domId: "skExportTradingPaintsZipBtn", tab: "cars_export", section: "Exportar", label: "ZIP Trading Paints (car + car_spec + meta)", keywords: ["zip", "trading paints", "pack"], requiredInDom: true },
+  { id: "export_uv_checklist", domId: "skExportUvChecklist", tab: "cars_export", section: "Validación UV", label: "Checklist de validación UV", keywords: ["checklist", "validacion", "uv", "dorsal", "safe-zone"], requiredInDom: true },
+  { id: "export_legal_partners", domId: "skExportLegalPartnersBox", tab: "cars_export", section: "Legal y Partners", label: "Pie legal y partners (liveryhaus.app/muntrume, /sponsors, RGPD, DMCA)", keywords: ["liveryhaus", "sponsors", "rgpd", "privacidad", "dmca", "legal"], requiredInDom: true },
 ];
 
 export function validateMenuRegistry(): { ok: boolean; duplicateIds: string[]; duplicateDomIds: string[] } {
@@ -378,7 +370,7 @@ export function searchStudioMenu(
         kind: "layer",
         label: l.name,
         subtitle: `Capa · ${l.kind}`,
-        tab: "layer_uv",
+        tab: "layers",
         layerId: l.id,
       });
     }
@@ -392,7 +384,7 @@ export function searchStudioMenu(
         kind: "car",
         label: c.displayName,
         subtitle: `Coche · ${c.subcategory || c.discipline || "iRacing"}`,
-        tab: "cars_local",
+        tab: "cars_export",
         carId: c.carId,
       });
     }
@@ -406,7 +398,7 @@ export function searchStudioMenu(
         kind: "asset",
         label: a.name,
         subtitle: `Logo · ${a.source.toUpperCase()}${a.group ? ` (${a.group})` : ""}`,
-        tab: "brand_slots",
+        tab: "logos",
         assetId: a.id,
         assetSource: a.source,
       });

@@ -56,11 +56,22 @@ import {
   type CarUvZonesManifest,
 } from "../uvSafePlacer";
 import {
+  DEFAULT_PAINT_BASE,
+  PAINT_BASE_LAYER_ID,
   StudioLayersStore,
+  ensurePaintBaseLayer,
   getVisibleRenderLayers,
+  type ImportedBaseMode,
+  type PaintBaseConfig,
+  type PaintBaseFinish,
   type StudioBlendMode,
   type StudioLayer,
 } from "../../studio/layersStore";
+import {
+  clearStudioStateInIndexedDb,
+  loadStudioStateFromIndexedDb,
+  saveStudioStateToIndexedDb,
+} from "../../studio/layersDb";
 import { importExistingSkinFile } from "../../studio/skinImporter";
 import type { LiveryCatalogEntry } from "../../studio/liveryAiCompiler";
 import {
@@ -225,10 +236,86 @@ function buildBrandAssets(activeCarLabel: string): SponsorZipAsset[] {
 }
 
 const imageCache = new Map<string, HTMLImageElement>();
+const tintCanvasCache = new Map<string, HTMLCanvasElement>();
 const layersStore = new StudioLayersStore();
 let activeCarZones: CarUvZonesManifest = buildFallbackCarUvZones("ferrari_296_gt3");
 let showAllSafeGuides = true;
 let onLayerSelectedFromCanvas: ((layerId: string) => void) | null = null;
+let currentPaintBase: PaintBaseConfig = { ...DEFAULT_PAINT_BASE };
+let currentImportedBaseMode: ImportedBaseMode = "paint_plus_decals";
+let paintBaseTouched = false;
+let suppressNativeColorSync = false;
+let activeCarIdForPersistence = "porsche_911_cup_992_2";
+
+function normalizeHexColor(raw: string, fallback: string): string {
+  const clean = String(raw || "").trim().replace(/^#/, "");
+  if (/^[0-9a-fA-F]{6}$/.test(clean)) return `#${clean.toLowerCase()}`;
+  if (/^[0-9a-fA-F]{3}$/.test(clean)) {
+    return `#${clean
+      .split("")
+      .map((c) => c + c)
+      .join("")
+      .toLowerCase()}`;
+  }
+  return fallback;
+}
+
+export function getPaintBaseRenderState(): {
+  active: boolean;
+  paint: PaintBaseConfig;
+  importedBaseMode: ImportedBaseMode;
+} {
+  return {
+    active: paintBaseTouched,
+    paint: { ...currentPaintBase },
+    importedBaseMode: currentImportedBaseMode,
+  };
+}
+
+function makeVectorTextDecalSvg(text: string, color = "#ffffff"): string {
+  const safe = String(text || "MUNTRUME")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+  const fontSize = safe.length > 16 ? 76 : safe.length > 10 ? 96 : 122;
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 220" width="1200" height="220">` +
+    `<text x="600" y="150" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-style="italic" font-weight="900" font-size="${fontSize}" letter-spacing="4" fill="${color}">${safe}</text>` +
+    `</svg>`;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
+function mapCustomZoneChoiceToSlot(choice: string, fallbackSlot: string): string {
+  if (choice === "hood") return "hood";
+  if (choice === "sides") return "sides_lr";
+  if (choice === "rearWing") return "rear_wing";
+  if (choice === "frontBumper" || choice === "rearBumper") return "bumpers";
+  if (choice === "roof") return "windshield";
+  return fallbackSlot || "sides_lr";
+}
+
+function getTintedImageSource(img: HTMLImageElement, tintColor?: string | null): HTMLImageElement | HTMLCanvasElement {
+  if (!tintColor || !/^#[0-9a-fA-F]{6}$/.test(tintColor)) return img;
+  const key = `${img.src.slice(0, 120)}::${tintColor.toLowerCase()}`;
+  const cached = tintCanvasCache.get(key);
+  if (cached) return cached;
+  const w = Math.max(16, Math.min(1024, img.naturalWidth || 512));
+  const h = Math.max(16, Math.min(1024, img.naturalHeight || 256));
+  const off = document.createElement("canvas");
+  off.width = w;
+  off.height = h;
+  const octx = off.getContext("2d");
+  if (!octx) return img;
+  octx.clearRect(0, 0, w, h);
+  octx.drawImage(img, 0, 0, w, h);
+  octx.globalCompositeOperation = "source-in";
+  octx.fillStyle = tintColor;
+  octx.fillRect(0, 0, w, h);
+  if (tintCanvasCache.size > 48) tintCanvasCache.clear();
+  tintCanvasCache.set(key, off);
+  return off;
+}
 
 function mapSlotFromUvToCad(slot: string | null | undefined): string {
   if (!slot) return "sides_lr";
@@ -259,8 +346,8 @@ function toLegacySponsorLayer(l: StudioLayer): SponsorUvLayer {
     offsetX: l.transform.x || 0,
     offsetY: l.transform.y || 0,
     rotationDeg: l.transform.rotation || 0,
-    flipX: Boolean(l.transform.mirrorX),
-    lockRatio: true,
+    flipX: Boolean(l.flipText ?? l.transform.mirrorX),
+    lockRatio: Math.abs((l.transform.scaleX || 0.9) - (l.transform.scaleY || l.transform.scaleX || 0.9)) < 0.001,
     visible: l.visible,
     showSafeGuide: true,
   };
@@ -345,37 +432,59 @@ async function inspectImageMetrics(src: string, filePath: string): Promise<{
 }
 
 function persistLayers(): void {
+  const st = layersStore.getState();
+  const serializable = st.present.filter((l) => !(l.src && l.src.startsWith("blob:")));
   try {
-    const serializable = layersStore.getState().present.filter((l) => !(l.src && l.src.startsWith("blob:")));
     localStorage.setItem(STORAGE_LAYERS_KEY, JSON.stringify(serializable));
   } catch {
     /* ignore storage quota */
   }
+  void saveStudioStateToIndexedDb({
+    carId: activeCarIdForPersistence,
+    updatedAt: new Date().toISOString(),
+    activeLayerId: st.selectedLayerId,
+    paintBase: currentPaintBase,
+    importedBaseMode: currentImportedBaseMode,
+    layers: serializable,
+  });
 }
 
 function restorePersistedLayers(): void {
   try {
     const raw = localStorage.getItem(STORAGE_LAYERS_KEY);
-    if (!raw) return;
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed)) {
-      const valid = parsed.filter((x) => x && typeof x.id === "string" && typeof x.kind === "string");
-      layersStore.dispatch({ type: "INIT", layers: valid, selectedLayerId: null });
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        const valid = parsed.filter((x) => x && typeof x.id === "string" && typeof x.kind === "string");
+        const withBase = ensurePaintBaseLayer(valid, currentPaintBase);
+        const pb = withBase.find((l) => l.id === PAINT_BASE_LAYER_ID);
+        if (pb?.paintConfig) {
+          currentPaintBase = { ...DEFAULT_PAINT_BASE, ...pb.paintConfig };
+        }
+        layersStore.dispatch({ type: "INIT", layers: withBase, selectedLayerId: null });
+        return;
+      }
     }
   } catch {
     /* ignore corrupt storage */
   }
+  layersStore.dispatch({ type: "INIT", layers: ensurePaintBaseLayer([], currentPaintBase), selectedLayerId: null });
 }
 
 function triggerStudioRedraw(): void {
-  const primaryColor = document.getElementById("skColorPrimary") as HTMLInputElement | null;
-  if (primaryColor) {
-    primaryColor.dispatchEvent(new Event("input", { bubbles: true }));
-    return;
-  }
-  const anyRange = document.querySelector<HTMLInputElement>("#skStudioShell input[type='range']");
-  if (anyRange) {
-    anyRange.dispatchEvent(new Event("input", { bubbles: true }));
+  suppressNativeColorSync = true;
+  try {
+    const primaryColor = document.getElementById("skColorPrimary") as HTMLInputElement | null;
+    if (primaryColor) {
+      primaryColor.dispatchEvent(new Event("input", { bubbles: true }));
+      return;
+    }
+    const anyRange = document.querySelector<HTMLInputElement>("#skStudioShell input[type='range']");
+    if (anyRange) {
+      anyRange.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+  } finally {
+    suppressNativeColorSync = false;
   }
 }
 
@@ -421,7 +530,9 @@ function drawTransformedImage(
   flipX: boolean,
   opacity = 1,
   blendMode: StudioBlendMode = "source-over",
+  tintColor?: string | null,
 ): void {
+  const source = getTintedImageSource(img, tintColor);
   ctx.save();
   ctx.globalAlpha = Math.max(0, Math.min(1, opacity));
   ctx.globalCompositeOperation = blendMode;
@@ -430,7 +541,35 @@ function drawTransformedImage(
   ctx.translate(px.cx, px.cy);
   if (rotationDeg) ctx.rotate((rotationDeg * Math.PI) / 180);
   if (flipX) ctx.scale(-1, 1);
-  ctx.drawImage(img, -px.w / 2, -px.h / 2, px.w, px.h);
+  ctx.drawImage(source, -px.w / 2, -px.h / 2, px.w, px.h);
+  ctx.restore();
+}
+
+function drawSelectedLayerSelectionBox(
+  ctx: CanvasRenderingContext2D,
+  norm: { x: number; y: number; w: number; h: number },
+  size: number,
+): void {
+  const x = norm.x * size;
+  const y = norm.y * size;
+  const w = norm.w * size;
+  const h = norm.h * size;
+  const hs = Math.max(6, size * 0.0075);
+  ctx.save();
+  ctx.strokeStyle = "#00e699";
+  ctx.lineWidth = Math.max(1.5, size * 0.0018);
+  ctx.setLineDash([]);
+  ctx.strokeRect(x, y, w, h);
+  ctx.fillStyle = "#00e699";
+  const corners = [
+    [x, y],
+    [x + w, y],
+    [x, y + h],
+    [x + w, y + h],
+  ];
+  for (const [cx, cy] of corners) {
+    ctx.fillRect(cx - hs / 2, cy - hs / 2, hs, hs);
+  }
   ctx.restore();
 }
 
@@ -533,12 +672,21 @@ export async function renderSponsorZipLayersToContext(
 
   for (const layer of visibleLayers) {
     // Skip ghost reference layers during final export so tracing guides are never baked into Trading Paints TGA
-    if (opts.forExport && layer.ghostReference) continue;
+    const isGhost = Boolean(layer.ghostReference) || (layer.sourceTag === "imported" && currentImportedBaseMode === "ghost_30");
+    if (opts.forExport && isGhost) continue;
 
     if (layer.kind === "base") {
+      // paint_base is rendered at the very bottom by compositor.ts so patterns, shading & decals always sit cleanly on top
+      if (layer.id === PAINT_BASE_LAYER_ID || layer.sourceTag === "paint_base") {
+        continue;
+      }
       if (layer.src) {
         try {
           const img = await loadImage(layer.src);
+          const effMode: ImportedBaseMode = layer.importedBaseMode || currentImportedBaseMode;
+          const effBlend: StudioBlendMode =
+            effMode === "paint_plus_decals" ? "multiply" : effMode === "ghost_30" ? "source-over" : layer.blendMode;
+          const effAlpha = effMode === "ghost_30" ? 0.3 : layer.opacity;
           drawTransformedImage(
             ctx,
             img,
@@ -549,14 +697,14 @@ export async function renderSponsorZipLayersToContext(
               h: size * (layer.transform.scaleY || 1),
             },
             layer.transform.rotation,
-            layer.transform.mirrorX,
-            layer.opacity,
-            layer.blendMode,
+            false,
+            effAlpha,
+            effBlend,
           );
         } catch {
           /* ignore */
         }
-      } else if (layer.fillColor) {
+      } else if (layer.fillColor && !paintBaseTouched) {
         ctx.save();
         ctx.globalAlpha = layer.opacity;
         ctx.globalCompositeOperation = layer.blendMode;
@@ -582,22 +730,39 @@ export async function renderSponsorZipLayersToContext(
 
     const legacy = toLegacySponsorLayer(layer);
     const box = resolveSponsorLayerBox(legacy, size);
-    const singleSideOnly = layer.slot === "side_l" || layer.slot === "side_r";
-    const drawPrimary = layer.slot !== "side_r";
-    const drawPaired = Boolean(box.paired) && (!singleSideOnly || layer.slot === "side_r");
+    const useSymmetry =
+      typeof layer.mirrorSymmetry === "boolean"
+        ? layer.mirrorSymmetry
+        : layer.slot === "sides_lr" || !layer.slot;
+    const flipPixelsX = Boolean(layer.flipText ?? layer.transform.mirrorX);
+    const singleSideOnly = !useSymmetry && (layer.slot === "side_l" || layer.slot === "side_r");
+    const drawPrimary = singleSideOnly ? layer.slot !== "side_r" : true;
+    const drawPaired = Boolean(box.paired) && (useSymmetry || layer.slot === "side_r");
+    const drawCenterSymCopy =
+      !box.paired && useSymmetry && Math.abs(layer.transform.x || 0) > 0.005;
 
     if (drawPrimary) {
-      drawTransformedImage(ctx, img, box.px, box.rotationDeg, box.flipX, layer.opacity, layer.blendMode);
+      drawTransformedImage(ctx, img, box.px, box.rotationDeg, flipPixelsX, layer.opacity, layer.blendMode, layer.tintColor);
     }
     if (drawPaired && box.paired) {
-      drawTransformedImage(ctx, img, box.paired.px, box.rotationDeg, box.flipX, layer.opacity, layer.blendMode);
+      drawTransformedImage(ctx, img, box.paired.px, box.rotationDeg, flipPixelsX, layer.opacity, layer.blendMode, layer.tintColor);
+    }
+    if (drawCenterSymCopy) {
+      const symLegacy = { ...legacy, offsetX: -(legacy.offsetX || 0) };
+      const symBox = resolveSponsorLayerBox(symLegacy, size);
+      drawTransformedImage(ctx, img, symBox.px, -box.rotationDeg, flipPixelsX, layer.opacity, layer.blendMode, layer.tintColor);
+    }
+
+    const isSelected = layer.id === storeState.selectedLayerId;
+    if (!opts.forExport && !opts.for3dPreview && isSelected) {
+      if (drawPrimary) drawSelectedLayerSelectionBox(ctx, box.norm, size);
+      if (drawPaired && box.paired) drawSelectedLayerSelectionBox(ctx, box.paired.norm, size);
     }
 
     if (!opts.forExport && !opts.for3dPreview && showAllSafeGuides) {
       const safety = evaluateSponsorLayerSafety(legacy, numZones);
-      const isSelected = layer.id === storeState.selectedLayerId;
       const level = safety.trafficLight.level as "green" | "amber" | "red";
-      const tag = `${box.slot.label.toUpperCase()} · ${safety.trafficLight.label}${box.flipX ? " · MIRROR X" : ""}`;
+      const tag = `${box.slot.label.toUpperCase()} · ${safety.trafficLight.label}${flipPixelsX ? " · FLIP X" : ""}`;
       if (drawPrimary) {
         drawSlotGuideRect(ctx, safety.slotBox, safety.safeBox, size, level, isSelected, tag);
       }
@@ -633,17 +798,41 @@ export async function renderSponsorZipLayersToContext(
   }
 }
 
-function hitTestLayerAtUv(u: number, v: number): StudioLayer | null {
+function hitTestLayerAtUv(u: number, v: number): { layer: StudioLayer; side: "primary" | "paired" } | null {
   const list = layersStore.getState().present;
+  const hitRotatedBox = (
+    norm: { cx: number; cy: number; drawW?: number; drawH?: number; w: number; h: number },
+    rotDeg: number,
+  ): boolean => {
+    const rad = (-(rotDeg || 0) * Math.PI) / 180;
+    const dx = u - norm.cx;
+    const dy = v - norm.cy;
+    const lx = dx * Math.cos(rad) - dy * Math.sin(rad);
+    const ly = dx * Math.sin(rad) + dy * Math.cos(rad);
+    const halfW = Math.max(0.025, (norm.drawW ?? norm.w) * 0.52);
+    const halfH = Math.max(0.025, (norm.drawH ?? norm.h) * 0.52);
+    return Math.abs(lx) <= halfW && Math.abs(ly) <= halfH;
+  };
+
   for (let i = list.length - 1; i >= 0; i--) {
     const layer = list[i];
     if (!layer.visible || layer.kind === "base" || layer.kind === "stripe") continue;
     const legacy = toLegacySponsorLayer(layer);
     const box = resolveSponsorLayerBox(legacy, 1);
-    const inBox = (r: { x: number; y: number; w: number; h: number }) =>
-      u >= r.x && u <= r.x + r.w && v >= r.y && v <= r.y + r.h;
-    if (inBox(box.norm) || inBox(box.slot.rect)) return layer;
-    if (box.paired && (inBox(box.paired.norm) || (box.slot.pairedRect && inBox(box.slot.pairedRect)))) return layer;
+    const useSymmetry =
+      typeof layer.mirrorSymmetry === "boolean"
+        ? layer.mirrorSymmetry
+        : layer.slot === "sides_lr" || !layer.slot;
+    const singleSideOnly = !useSymmetry && (layer.slot === "side_l" || layer.slot === "side_r");
+    const drawPrimary = singleSideOnly ? layer.slot !== "side_r" : true;
+    const drawPaired = Boolean(box.paired) && (useSymmetry || layer.slot === "side_r");
+
+    if (drawPrimary && hitRotatedBox(box.norm, box.rotationDeg)) {
+      return { layer, side: "primary" };
+    }
+    if (drawPaired && box.paired && hitRotatedBox(box.paired.norm, box.rotationDeg)) {
+      return { layer, side: "paired" };
+    }
   }
   return null;
 }
@@ -658,28 +847,31 @@ export function initSponsorZipManager(): void {
 
   restorePersistedLayers();
 
-  // Exact 4 Fixed Tabs
+  // Exact 3 Fixed Tabs (Minimalist Full Parity with Quick-Jump Sub-Chips)
   const tabBtns = Array.from(host.querySelectorAll<HTMLButtonElement>("[data-compact-tab]"));
   const tabPanels: Record<CompactTabId, HTMLElement | null> = {
-    brand_slots: document.getElementById("skCompactTab-brand_slots"),
-    layer_uv: document.getElementById("skCompactTab-layer_uv"),
-    cars_local: document.getElementById("skCompactTab-cars_local"),
-    export: document.getElementById("skCompactTab-export"),
+    logos: document.getElementById("skCompactTab-logos"),
+    layers: document.getElementById("skCompactTab-layers"),
+    cars_export: document.getElementById("skCompactTab-cars_export"),
   };
+  const jumpSubchips = Array.from(host.querySelectorAll<HTMLButtonElement>("[data-jump-target]"));
 
-  // Global Instant Search + Quick Actions Bar
+  // Global Instant Search + Quick Actions Bar + Compact UV Status Badge
   const globalSearchInput = document.getElementById("skGlobalMenuSearch") as HTMLInputElement | null;
   const globalSearchPop = document.getElementById("skGlobalSearchResults");
   const quickUndoBtn = document.getElementById("skQuickUndoBtn") as HTMLButtonElement | null;
   const quickRedoBtn = document.getElementById("skQuickRedoBtn") as HTMLButtonElement | null;
   const quickRelocateBtn = document.getElementById("skAutoPlaceSelectedBtn") as HTMLButtonElement | null;
   const quickAutoFixUvBtn = document.getElementById("skQuickAutoFixUvBtn") as HTMLButtonElement | null;
+  const topUvStatusBadge = document.getElementById("skTopUvStatusBadge");
+  const showSafeGuidesChk = document.getElementById("skShowSafeGuidesChk") as HTMLInputElement | null;
   const activeCarQuickChip = document.getElementById("skActiveCarQuickChip");
   const jumpToCarsTabBtn = document.getElementById("skJumpToCarsTabBtn") as HTMLButtonElement | null;
   const safeMirrorLogoBtn = document.getElementById("skSafeMirrorLogoBtn") as HTMLButtonElement | null;
   const safeRotBtns = Array.from(host.querySelectorAll<HTMLButtonElement>("[data-safe-rot]"));
   const exportSpecQuickBtn = document.getElementById("skExportSpecQuickBtn") as HTMLButtonElement | null;
   const exportUvChecklist = document.getElementById("skExportUvChecklist");
+  const layerLockRatioMap = new Map<string, boolean>();
 
   // Tab 1: Discipline tabs, subcategories, car selector, team presets, slots, asset sources & Chatbot v2
   const disciplineBtns = Array.from(host.querySelectorAll<HTMLButtonElement>("[data-car-discipline]"));
@@ -783,9 +975,15 @@ export function initSponsorZipManager(): void {
   const imsaAssets = buildImsaLocalAssets();
   const activeObjectUrls: string[] = [];
 
-  const setTab = (rawTab: CompactTabId | "slots" | "layer") => {
+  const setTab = (rawTab: CompactTabId | "slots" | "layer" | "brand_slots" | "layer_uv" | "cars_local" | "export") => {
     const tab: CompactTabId =
-      rawTab === "slots" ? "brand_slots" : rawTab === "layer" ? "layer_uv" : rawTab;
+      rawTab === "slots" || rawTab === "brand_slots"
+        ? "logos"
+        : rawTab === "layer" || rawTab === "layer_uv"
+          ? "layers"
+          : rawTab === "cars_local" || rawTab === "export"
+            ? "cars_export"
+            : rawTab;
     for (const btn of tabBtns) {
       const isMatch = btn.dataset.compactTab === tab;
       btn.classList.toggle("is-active", isMatch);
@@ -794,8 +992,23 @@ export function initSponsorZipManager(): void {
     (Object.keys(tabPanels) as CompactTabId[]).forEach((k) => {
       tabPanels[k]?.classList.toggle("sk-hidden", k !== tab);
     });
-    if (tab === "layer_uv") renderActiveLayerTab();
-    if (tab === "export") renderPreExportAudit();
+    if (tab === "layers") renderActiveLayerTab();
+    if (tab === "cars_export") renderPreExportAudit();
+  };
+
+  const syncTopUvStatusBadge = () => {
+    if (!topUvStatusBadge) return;
+    const found = activeCarZones.mapCompleteness?.found ?? 0;
+    const total = activeCarZones.mapCompleteness?.total ?? 6;
+    const report = validateTradingPaintsReadiness(layersStore.getState().present, activeCarZones);
+    const isOk = report.ok && found >= total;
+    const stateLabel = report.ok ? (found < total ? "Fallback OK" : "OK") : "Aviso";
+    topUvStatusBadge.textContent = `${found}/${total} mapas · ${stateLabel}`;
+    topUvStatusBadge.classList.toggle("is-ok", report.ok);
+    topUvStatusBadge.classList.toggle("is-warn", !report.ok);
+    topUvStatusBadge.title = isOk
+      ? `${activeCarZones.displayName}: ${found}/${total} mapas UV · Trading Paints OK`
+      : `${activeCarZones.displayName}: ${found}/${total} mapas · ${report.summary}`;
   };
 
   const setSlotStatus = (msg: string, isError = false) => {
@@ -846,6 +1059,7 @@ export function initSponsorZipManager(): void {
       const missingLocal = !zones.availableAssets?.uvGuide || !zones.availableAssets?.decal;
       missingKitBar.classList.toggle("sk-hidden", !missingLocal);
     }
+    syncTopUvStatusBadge();
     renderPreExportAudit();
   };
 
@@ -876,6 +1090,7 @@ export function initSponsorZipManager(): void {
   const selectStudioCar = async (carId: string, syncNative = true) => {
     const car = getIracingCarOrCustom(carId);
     activeCarId = car.carId;
+    activeCarIdForPersistence = car.carId;
     if (car.discipline !== activeDiscipline) {
       activeDiscipline = car.discipline;
       activeSubcategory = "all";
@@ -922,9 +1137,11 @@ export function initSponsorZipManager(): void {
         existingLayers: layersStore.getState().present,
         multiLayer: allowMultipleInSlot,
       });
-      layersStore.dispatch({ type: "INIT", layers: placed.layers });
+      layersStore.dispatch({ type: "INIT", layers: ensurePaintBaseLayer(placed.layers, currentPaintBase) });
       persistLayers();
       setSlotStatus(placed.summary);
+    } else {
+      layersStore.dispatch({ type: "INIT", layers: ensurePaintBaseLayer(layersStore.getState().present, currentPaintBase) });
     }
     renderSlotsGrid();
     renderActiveLayerTab();
@@ -1347,42 +1564,61 @@ export function initSponsorZipManager(): void {
           </label>`
         : "";
 
-    // Compact drag-and-drop layer stack list (topmost rendered first)
+    // Compact drag-and-drop layer stack list (topmost rendered first with explicit zIndex)
     const stackItemsHtml = [...storeState.present]
       .reverse()
       .map((item, revIdx) => {
         const realIdx = storeState.present.length - 1 - revIdx;
         const activeCls = item.id === storeState.selectedLayerId ? " is-active" : "";
         const soloCls = item.id === storeState.soloLayerId ? " is-solo" : "";
+        const isPaintBase = item.id === PAINT_BASE_LAYER_ID || item.sourceTag === "paint_base";
+        const metaLabel = isPaintBase
+          ? `Z${realIdx} · ${currentPaintBase.primary} · ${currentPaintBase.finish}`
+          : `Z${realIdx} · ${item.kind}${item.ghostReference ? " · fantasma 30%" : item.tintColor ? ` · tint ${item.tintColor}` : ""}`;
         return `
-          <div class="sk-cad-stack-item${activeCls}${soloCls}" draggable="true" data-stack-idx="${realIdx}" data-stack-id="${item.id}">
+          <div class="sk-cad-stack-item${activeCls}${soloCls}" draggable="${isPaintBase ? "false" : "true"}" data-stack-idx="${realIdx}" data-stack-id="${item.id}">
             <button type="button" class="sk-cad-stack-sel" data-stack-select="${item.id}">
               <strong>${item.name}</strong>
-              <span>${item.kind}${item.ghostReference ? " · fantasma" : ""}</span>
+              <span>${metaLabel}</span>
             </button>
             <div class="sk-cad-stack-ops">
-              <button type="button" data-stack-act="up" data-id="${item.id}" title="Subir">↑</button>
-              <button type="button" data-stack-act="down" data-id="${item.id}" title="Bajar">↓</button>
-              <button type="button" data-stack-act="dup" data-id="${item.id}" title="Duplicar">Dup</button>
-              <button type="button" data-stack-act="merge" data-id="${item.id}" title="Fusionar hacia abajo">Fus</button>
-              <button type="button" data-stack-act="solo" data-id="${item.id}" class="${item.id === storeState.soloLayerId ? "is-on" : ""}" title="Aislar capa (Solo)">Solo</button>
-              <button type="button" data-stack-act="del" data-id="${item.id}" title="Borrar capa">Borrar</button>
+              ${
+                isPaintBase
+                  ? `<button type="button" data-stack-act="paint" data-id="${item.id}" title="Editar colores de paint_base">Color</button>`
+                  : `<button type="button" data-stack-act="up" data-id="${item.id}" title="Subir">↑</button>
+                     <button type="button" data-stack-act="down" data-id="${item.id}" title="Bajar">↓</button>
+                     <button type="button" data-stack-act="dup" data-id="${item.id}" title="Duplicar">Dup</button>
+                     <button type="button" data-stack-act="solo" data-id="${item.id}" class="${item.id === storeState.soloLayerId ? "is-on" : ""}" title="Aislar capa (Solo)">Solo</button>
+                     <button type="button" data-stack-act="del" data-id="${item.id}" title="Borrar capa">Borrar</button>`
+              }
             </div>
           </div>
         `;
       })
       .join("");
 
+    const isRatioLocked = layerLockRatioMap.has(layer.id)
+      ? Boolean(layerLockRatioMap.get(layer.id))
+      : Math.abs((layer.transform.scaleX || 1) - (layer.transform.scaleY || 1)) < 0.001;
+    const isPaintBaseSelected = layer.id === PAINT_BASE_LAYER_ID || layer.sourceTag === "paint_base";
+    const isSymmetryOn =
+      typeof layer.mirrorSymmetry === "boolean"
+        ? layer.mirrorSymmetry
+        : layer.slot === "sides_lr" || !layer.slot;
+    const isFlipTextOn = Boolean(layer.flipText ?? layer.transform.mirrorX);
+    const activeTintVal = layer.tintColor || "#ffffff";
+    const layerZ = storeState.present.findIndex((l) => l.id === layer.id);
+
     activeLayerHost.innerHTML = `
-      <div class="sk-cad-layer-panel">
+      <div class="sk-cad-layer-panel" data-active-layer-id="${layer.id}">
         <div class="sk-cad-layer-head">
-          <strong class="sk-cad-layer-name" title="${layer.name}">${layer.name}</strong>
+          <strong class="sk-cad-layer-name" title="${layer.name}">${layer.name} (Z${Math.max(0, layerZ)})</strong>
           <div class="sk-cad-layer-actions">
             <label class="sk-cad-toggle">
-              <input type="checkbox" id="skLayerVisibleChk" ${layer.visible ? "checked" : ""} />
+              <input type="checkbox" id="skLayerVisibleChk" data-control-id="layers.active.visible" ${layer.visible ? "checked" : ""} />
               <span>Visible</span>
             </label>
-            <button type="button" id="skLayerRemoveBtn" class="sk-cad-btn sk-cad-btn--danger">Quitar</button>
+            <button type="button" id="skLayerRemoveBtn" data-control-id="layers.active.remove" class="sk-cad-btn sk-cad-btn--danger" ${isPaintBaseSelected ? "disabled" : ""}>Quitar</button>
           </div>
         </div>
 
@@ -1391,24 +1627,41 @@ export function initSponsorZipManager(): void {
             ? `<label class="sk-cad-field">
                 <span>Slot</span>
                 <select id="skLayerSlotSelect" class="sk-cad-select" aria-label="Slot de la capa activa">${slotOptions}</select>
-              </label>`
+              </label>
+              <div class="sk-cad-field">
+                <span>Color / Tint (SVG / monogramas)</span>
+                <div class="sk-cad-tint-row">
+                  <input type="color" id="skLayerTintColor" data-control-id="layers.active.tint" value="${activeTintVal}" aria-label="Color o tinte de la capa" />
+                  <input type="text" id="skLayerTintHex" class="sk-cad-input sk-cad-hex-input" style="flex:1;" value="${layer.tintColor || "ORIGINAL"}" maxlength="8" aria-label="HEX de tinte" />
+                  <button type="button" id="skLayerTintResetBtn" class="sk-cad-btn sk-cad-btn--xs">Orig.</button>
+                </div>
+              </div>`
             : ""
         }
 
         <div class="sk-cad-sliders">
           <label class="sk-cad-slider">
             <span>Escala</span>
-            <input type="range" id="skLayerScaleRange" min="0.2" max="2.2" step="0.05" value="${layer.transform.scaleX}" />
+            <input type="range" id="skLayerScaleRange" data-control-id="layers.active.scale" min="0.2" max="2.2" step="0.05" value="${layer.transform.scaleX}" />
             <output id="skLayerScaleVal">${layer.transform.scaleX.toFixed(2)}x</output>
           </label>
+          ${
+            !isRatioLocked
+              ? `<label class="sk-cad-slider">
+                  <span>Esc. Y</span>
+                  <input type="range" id="skLayerScaleYRange" min="0.2" max="2.2" step="0.05" value="${layer.transform.scaleY}" />
+                  <output id="skLayerScaleYVal">${layer.transform.scaleY.toFixed(2)}x</output>
+                </label>`
+              : ""
+          }
           <label class="sk-cad-slider">
             <span>Pos X</span>
-            <input type="range" id="skLayerPosXRange" min="-0.25" max="0.25" step="0.005" value="${layer.transform.x}" />
+            <input type="range" id="skLayerPosXRange" data-control-id="layers.active.pos_x" min="-0.45" max="0.45" step="0.005" value="${layer.transform.x}" />
             <output id="skLayerPosXVal">${Math.round(layer.transform.x * 100)}%</output>
           </label>
           <label class="sk-cad-slider">
             <span>Pos Y</span>
-            <input type="range" id="skLayerPosYRange" min="-0.25" max="0.25" step="0.005" value="${layer.transform.y}" />
+            <input type="range" id="skLayerPosYRange" data-control-id="layers.active.pos_y" min="-0.45" max="0.45" step="0.005" value="${layer.transform.y}" />
             <output id="skLayerPosYVal">${Math.round(layer.transform.y * 100)}%</output>
           </label>
           <label class="sk-cad-slider">
@@ -1419,34 +1672,46 @@ export function initSponsorZipManager(): void {
         </div>
 
         <div class="sk-cad-row">
-          <select id="skLayerBlendSelect" class="sk-cad-select" style="flex:1;" aria-label="Modo de fusión">${blendHtml}</select>
-          <button type="button" id="skStackUndoBtn" class="sk-cad-btn" ${layersStore.canUndo() ? "" : "disabled"} title="Deshacer (Ctrl+Z)">Undo</button>
-          <button type="button" id="skStackRedoBtn" class="sk-cad-btn" ${layersStore.canRedo() ? "" : "disabled"} title="Rehacer (Ctrl+Y)">Redo</button>
+          <select id="skLayerBlendSelect" data-control-id="layers.active.blend" class="sk-cad-select" style="flex:1;" aria-label="Modo de fusión">${blendHtml}</select>
+          <label class="sk-cad-check" title="Mantener proporción al escalar">
+            <input type="checkbox" id="skLayerLockRatioChk" data-control-id="layers.active.lock_ratio" ${isRatioLocked ? "checked" : ""} />
+            <span>Bloquear ratio</span>
+          </label>
+        </div>
+
+        <div class="sk-cad-zorder-row">
+          <button type="button" id="skLayerBringFrontBtn" data-control-id="layers.active.bring_front" class="sk-cad-btn sk-cad-btn--xs" ${isPaintBaseSelected ? "disabled" : ""}>Traer al frente</button>
+          <button type="button" id="skLayerSendBackBtn" data-control-id="layers.active.send_back" class="sk-cad-btn sk-cad-btn--xs" ${isPaintBaseSelected ? "disabled" : ""}>Enviar atrás</button>
         </div>
         ${ghostControlHtml}
 
         <div class="sk-cad-field">
-          <span>Rotación</span>
+          <span>Rotación (${Math.round(layer.transform.rotation || 0)}°)</span>
           <div class="sk-cad-rot-group" role="group" aria-label="Rotación de capa">${rotButtons}</div>
+          <input type="range" id="skLayerRotRange" min="-180" max="180" step="1" value="${Math.round(layer.transform.rotation || 0)}" aria-label="Rotación fina en grados" />
         </div>
 
         <div class="sk-cad-mirror-box">
+          <label class="sk-cad-check" title="Replica el decal en el lado opuesto del coche sin invertir las letras">
+            <input type="checkbox" id="skLayerMirrorSymChk" data-control-id="layers.active.mirror_sym" ${isSymmetryOn ? "checked" : ""} />
+            <span>Simetría coche L/R (mirrorX · slot opuesto sin voltear texto)</span>
+          </label>
           <label class="sk-cad-check">
-            <input type="checkbox" id="skLayerFlipXChk" ${layer.transform.mirrorX ? "checked" : ""} ${isWordmark && !wordmarkMirrorOverride && !layer.transform.mirrorX ? "disabled" : ""} />
-            <span>↔ Espejo seguro (Espejar X)${isWordmark && !wordmarkMirrorOverride ? " · bloqueado en wordmark" : ""}</span>
+            <input type="checkbox" id="skLayerFlipXChk" data-control-id="layers.active.flip_x" ${isFlipTextOn ? "checked" : ""} ${isWordmark && !wordmarkMirrorOverride && !isFlipTextOn ? "disabled" : ""} />
+            <span>Voltear texto/gráfico (flipText)${isWordmark && !wordmarkMirrorOverride ? " · bloqueado en wordmark" : ""}</span>
           </label>
           ${
             isWordmark
               ? `<label class="sk-cad-check">
                   <input type="checkbox" id="skAllowWordmarkMirrorOverrideChk" ${wordmarkMirrorOverride ? "checked" : ""} />
-                  <span>Override explícito (permitir espejo en texto)</span>
+                  <span>Override explícito (permitir voltear texto)</span>
                 </label>`
               : ""
           }
           ${mirrorWarnHtml}
         </div>
 
-        <div class="sk-cad-traffic is-${tl.level}" id="skCollisionTrafficLight" role="status">
+        <div class="sk-cad-traffic is-${tl.level}" id="skCollisionTrafficLight" data-control-id="layers.active.traffic" role="status">
           <div class="sk-cad-traffic__info">
             <span class="sk-cad-traffic__dot" aria-hidden="true"></span>
             <div class="sk-cad-traffic__text">
@@ -1454,10 +1719,10 @@ export function initSponsorZipManager(): void {
               <span>${tl.detail}</span>
             </div>
           </div>
-          <button type="button" id="skLayerAutoFitBtn" class="sk-cad-btn sk-cad-btn--accent">Auto-ajustar</button>
+          <button type="button" id="skLayerAutoFitBtn" class="sk-cad-btn sk-cad-btn--accent">Auto-encajar UV</button>
         </div>
 
-        <details class="sk-cad-adv" ${storeState.present.length > 1 ? "open" : ""}>
+        <details class="sk-cad-adv" open>
           <summary>Pila de capas (${storeState.present.length}) · Arrastrar para reordenar</summary>
           <div class="sk-cad-stack-list" id="skCompactLayerStackList">${stackItemsHtml}</div>
         </details>
@@ -1536,12 +1801,37 @@ export function initSponsorZipManager(): void {
 
     activeLayerHost.querySelector<HTMLInputElement>("#skLayerScaleRange")?.addEventListener("input", (ev) => {
       const val = Number((ev.target as HTMLInputElement).value) || 1;
-      patchCurrentTransform({ scaleX: val, scaleY: val });
+      const locked = layerLockRatioMap.has(layer.id) ? Boolean(layerLockRatioMap.get(layer.id)) : true;
+      patchCurrentTransform(locked ? { scaleX: val, scaleY: val } : { scaleX: val });
       const out = activeLayerHost.querySelector("#skLayerScaleVal");
       if (out) out.textContent = `${val.toFixed(2)}x`;
       persistLayers();
       refreshTrafficInPlace();
+      syncTopUvStatusBadge();
       triggerStudioRedraw();
+    });
+
+    activeLayerHost.querySelector<HTMLInputElement>("#skLayerScaleYRange")?.addEventListener("input", (ev) => {
+      const val = Number((ev.target as HTMLInputElement).value) || 1;
+      patchCurrentTransform({ scaleY: val });
+      const out = activeLayerHost.querySelector("#skLayerScaleYVal");
+      if (out) out.textContent = `${val.toFixed(2)}x`;
+      persistLayers();
+      refreshTrafficInPlace();
+      syncTopUvStatusBadge();
+      triggerStudioRedraw();
+    });
+
+    activeLayerHost.querySelector<HTMLInputElement>("#skLayerLockRatioChk")?.addEventListener("change", (ev) => {
+      const locked = Boolean((ev.target as HTMLInputElement).checked);
+      layerLockRatioMap.set(layer.id, locked);
+      if (locked) {
+        const cur = layersStore.getState().present.find((l) => l.id === layer.id);
+        if (cur) patchCurrentTransform({ scaleY: cur.transform.scaleX });
+        persistLayers();
+        triggerStudioRedraw();
+      }
+      renderActiveLayerTab();
     });
 
     activeLayerHost.querySelector<HTMLInputElement>("#skLayerPosXRange")?.addEventListener("input", (ev) => {
@@ -1609,6 +1899,77 @@ export function initSponsorZipManager(): void {
       triggerStudioRedraw();
     });
 
+    activeLayerHost.querySelector<HTMLInputElement>("#skLayerTintColor")?.addEventListener("input", (ev) => {
+      const hex = normalizeHexColor((ev.target as HTMLInputElement).value, "#ffffff");
+      layersStore.dispatch({ type: "UPDATE_LAYER", id: layer.id, patch: { tintColor: hex } });
+      const hexEl = activeLayerHost.querySelector<HTMLInputElement>("#skLayerTintHex");
+      if (hexEl) hexEl.value = hex.toUpperCase();
+      persistLayers();
+      triggerStudioRedraw();
+    });
+
+    activeLayerHost.querySelector<HTMLInputElement>("#skLayerTintHex")?.addEventListener("change", (ev) => {
+      const raw = (ev.target as HTMLInputElement).value.trim();
+      if (!raw || raw.toUpperCase() === "ORIGINAL") {
+        layersStore.dispatch({ type: "UPDATE_LAYER", id: layer.id, patch: { tintColor: null } });
+      } else {
+        const hex = normalizeHexColor(raw, "#ffffff");
+        layersStore.dispatch({ type: "UPDATE_LAYER", id: layer.id, patch: { tintColor: hex } });
+        const picker = activeLayerHost.querySelector<HTMLInputElement>("#skLayerTintColor");
+        if (picker) picker.value = hex;
+      }
+      persistLayers();
+      triggerStudioRedraw();
+    });
+
+    activeLayerHost.querySelector<HTMLButtonElement>("#skLayerTintResetBtn")?.addEventListener("click", () => {
+      layersStore.dispatch({ type: "UPDATE_LAYER", id: layer.id, patch: { tintColor: null } });
+      persistLayers();
+      renderActiveLayerTab();
+      triggerStudioRedraw();
+    });
+
+    activeLayerHost.querySelector<HTMLButtonElement>("#skLayerBringFrontBtn")?.addEventListener("click", () => {
+      layersStore.dispatch({ type: "BRING_TO_FRONT", id: layer.id });
+      persistLayers();
+      renderActiveLayerTab();
+      triggerStudioRedraw();
+      const zIdx = layersStore.getState().present.findIndex((l) => l.id === layer.id);
+      console.info("[MMT-Skins] decal_zorder", { id: layer.id, action: "bring_to_front", zIndex: zIdx });
+    });
+
+    activeLayerHost.querySelector<HTMLButtonElement>("#skLayerSendBackBtn")?.addEventListener("click", () => {
+      layersStore.dispatch({ type: "SEND_TO_BACK", id: layer.id });
+      persistLayers();
+      renderActiveLayerTab();
+      triggerStudioRedraw();
+      const zIdx = layersStore.getState().present.findIndex((l) => l.id === layer.id);
+      console.info("[MMT-Skins] decal_zorder", { id: layer.id, action: "send_to_back", zIndex: zIdx });
+    });
+
+    activeLayerHost.querySelector<HTMLInputElement>("#skLayerRotRange")?.addEventListener("input", (ev) => {
+      const deg = Number((ev.target as HTMLInputElement).value) || 0;
+      patchCurrentTransform({ rotation: deg });
+      persistLayers();
+      triggerStudioRedraw();
+    });
+
+    activeLayerHost.querySelector<HTMLInputElement>("#skLayerMirrorSymChk")?.addEventListener("change", (ev) => {
+      const symOn = Boolean((ev.target as HTMLInputElement).checked);
+      layersStore.dispatch({
+        type: "UPDATE_LAYER",
+        id: layer.id,
+        patch: {
+          mirrorSymmetry: symOn,
+          slot: symOn && (layer.slot === "side_l" || layer.slot === "side_r") ? "sides_lr" : layer.slot,
+        },
+      });
+      persistLayers();
+      renderActiveLayerTab();
+      renderPreExportAudit();
+      triggerStudioRedraw();
+    });
+
     activeLayerHost.querySelectorAll<HTMLButtonElement>("[data-layer-rot]").forEach((btn) => {
       btn.addEventListener("click", () => {
         layersStore.dispatch({
@@ -1624,11 +1985,11 @@ export function initSponsorZipManager(): void {
 
     activeLayerHost.querySelector<HTMLInputElement>("#skAllowWordmarkMirrorOverrideChk")?.addEventListener("change", (ev) => {
       wordmarkMirrorOverride = Boolean((ev.target as HTMLInputElement).checked);
-      if (!wordmarkMirrorOverride && layer.transform.mirrorX) {
+      if (!wordmarkMirrorOverride && (layer.flipText || layer.transform.mirrorX)) {
         layersStore.dispatch({
           type: "UPDATE_LAYER",
           id: layer.id,
-          patch: { transform: { ...layer.transform, mirrorX: false } },
+          patch: { flipText: false, transform: { ...layer.transform, mirrorX: false } },
         });
         persistLayers();
         triggerStudioRedraw();
@@ -1645,7 +2006,7 @@ export function initSponsorZipManager(): void {
       layersStore.dispatch({
         type: "UPDATE_LAYER",
         id: layer.id,
-        patch: { transform: { ...layer.transform, mirrorX: wantFlip } },
+        patch: { flipText: wantFlip, transform: { ...layer.transform, mirrorX: wantFlip } },
       });
       persistLayers();
       renderActiveLayerTab();
@@ -1655,17 +2016,45 @@ export function initSponsorZipManager(): void {
 
     activeLayerHost.querySelector<HTMLButtonElement>("#skLayerAutoFitBtn")?.addEventListener("click", () => {
       if (!isSponsorLayer) return;
-      const fitted = autoFitSponsorLayer(toLegacySponsorLayer(layer), numZones);
+      const slot = getSponsorSlotById(mapSlotFromUvToCad(layer.slot));
+      const uvSlot = mapStudioSlotToUvSlot(slot.id);
+      const lum = sampleSlotMeanLuminance(slot.id);
+      const safePlaced = placeSponsorSafely(
+        activeCarZones,
+        uvSlot,
+        {
+          id: layer.id,
+          name: layer.name,
+          file: layer.assetFile || layer.name,
+          width: layer.assetWidth || 1024,
+          height: layer.assetHeight || 256,
+          proportion: "wordmark",
+          requestedScale: 0.9,
+          requestedMirrorX: false,
+        },
+        lum === null ? 0.15 : lum / 255,
+      );
+      const fitted = autoFitSponsorLayer(
+        {
+          ...toLegacySponsorLayer(layer),
+          slotId: slot.id,
+          scale: safePlaced.scale,
+          scaleY: safePlaced.scale,
+        },
+        numZones,
+      );
       layersStore.dispatch({
         type: "UPDATE_LAYER",
         id: layer.id,
         patch: {
+          flipText: false,
           transform: {
             ...layer.transform,
             x: fitted.offsetX,
             y: fitted.offsetY,
             scaleX: fitted.scale,
             scaleY: fitted.scale,
+            mirrorX: false,
           },
         },
       });
@@ -1678,7 +2067,11 @@ export function initSponsorZipManager(): void {
     // Stack list actions + drag-and-drop reordering
     activeLayerHost.querySelectorAll<HTMLButtonElement>("[data-stack-select]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        layersStore.dispatch({ type: "SELECT_LAYER", id: btn.dataset.stackSelect || null });
+        const targetId = btn.dataset.stackSelect || null;
+        layersStore.dispatch({ type: "SELECT_LAYER", id: targetId });
+        if (targetId === PAINT_BASE_LAYER_ID) {
+          document.getElementById("skSecPaintBase")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
         renderActiveLayerTab();
         triggerStudioRedraw();
       });
@@ -1689,6 +2082,11 @@ export function initSponsorZipManager(): void {
         ev.stopPropagation();
         const act = btn.dataset.stackAct;
         const id = btn.dataset.id || "";
+        if (act === "paint") {
+          document.getElementById("skSecPaintBase")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          document.getElementById("skColorPrimary")?.focus();
+          return;
+        }
         if (act === "up") layersStore.dispatch({ type: "MOVE_UP", id });
         else if (act === "down") layersStore.dispatch({ type: "MOVE_DOWN", id });
         else if (act === "dup") layersStore.dispatch({ type: "DUPLICATE_LAYER", id });
@@ -1743,6 +2141,7 @@ export function initSponsorZipManager(): void {
   };
 
   const renderPreExportAudit = () => {
+    syncTopUvStatusBadge();
     if (!preExportBar) return;
     const report = validateTradingPaintsReadiness(layersStore.getState().present, activeCarZones);
     if (report.ok) {
@@ -1797,22 +2196,153 @@ export function initSponsorZipManager(): void {
     }
   };
 
-  // Click on UV map selects layer in Capa activa
+  // Unified UV Map Hit-Test Selection + Smooth Capture-Phase Dragging (x, y, zIndex -> IndexedDB)
   const uvCanvas = document.getElementById("skUvCanvas") as HTMLCanvasElement | null;
   onLayerSelectedFromCanvas = (layerId: string) => {
     layersStore.dispatch({ type: "SELECT_LAYER", id: layerId });
     const found = layersStore.getState().present.find((l) => l.id === layerId);
     if (found?.slot) activeSlotId = mapSlotFromUvToCad(found.slot);
     renderSlotsGrid();
-    setTab("layer");
+    setTab("layers");
     triggerStudioRedraw();
   };
-  uvCanvas?.addEventListener("click", (ev) => {
+
+  let uvDragState: {
+    pointerId: number;
+    layerId: string;
+    side: "primary" | "paired";
+    startU: number;
+    startV: number;
+    origX: number;
+    origY: number;
+    snapshotBeforeDrag: StudioLayer[];
+    moved: boolean;
+  } | null = null;
+
+  const getUvPointFromPointer = (ev: PointerEvent): { u: number; v: number } | null => {
+    if (!uvCanvas) return null;
     const rect = uvCanvas.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return;
-    const hit = hitTestLayerAtUv((ev.clientX - rect.left) / rect.width, (ev.clientY - rect.top) / rect.height);
-    if (hit && onLayerSelectedFromCanvas) onLayerSelectedFromCanvas(hit.id);
-  });
+    if (rect.width <= 0 || rect.height <= 0) return null;
+    return {
+      u: Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width)),
+      v: Math.max(0, Math.min(1, (ev.clientY - rect.top) / rect.height)),
+    };
+  };
+
+  uvCanvas?.addEventListener(
+    "pointerdown",
+    (ev) => {
+      if (ev.button !== 0) return;
+      const pt = getUvPointFromPointer(ev);
+      if (!pt) return;
+      const hit = hitTestLayerAtUv(pt.u, pt.v);
+      if (!hit) return;
+
+      ev.stopImmediatePropagation();
+      ev.preventDefault();
+
+      layersStore.dispatch({ type: "SELECT_LAYER", id: hit.layer.id });
+      if (hit.layer.slot) activeSlotId = mapSlotFromUvToCad(hit.layer.slot);
+
+      uvDragState = {
+        pointerId: ev.pointerId,
+        layerId: hit.layer.id,
+        side: hit.side,
+        startU: pt.u,
+        startV: pt.v,
+        origX: hit.layer.transform.x || 0,
+        origY: hit.layer.transform.y || 0,
+        snapshotBeforeDrag: layersStore.getState().present.map((l) => ({ ...l, transform: { ...l.transform } })),
+        moved: false,
+      };
+      try {
+        uvCanvas.setPointerCapture(ev.pointerId);
+      } catch {
+        /* headless synthetic pointer events */
+      }
+      uvCanvas.style.cursor = "grabbing";
+      renderSlotsGrid();
+      setTab("layers");
+      triggerStudioRedraw();
+    },
+    { capture: true },
+  );
+
+  uvCanvas?.addEventListener(
+    "pointermove",
+    (ev) => {
+      if (!uvDragState || ev.pointerId !== uvDragState.pointerId) return;
+      const pt = getUvPointFromPointer(ev);
+      if (!pt) return;
+
+      ev.stopImmediatePropagation();
+      ev.preventDefault();
+
+      const du = pt.u - uvDragState.startU;
+      const dv = pt.v - uvDragState.startV;
+      const dx = uvDragState.side === "paired" ? -du : du;
+      const dy = dv;
+      const clampUv = (val: number) => Math.max(-0.45, Math.min(0.45, Number(val.toFixed(4))));
+      const nextX = clampUv(uvDragState.origX + dx);
+      const nextY = clampUv(uvDragState.origY + dy);
+
+      if (Math.abs(du) > 0.001 || Math.abs(dv) > 0.001) uvDragState.moved = true;
+
+      layersStore.dispatch({
+        type: "UPDATE_LAYER_SILENT",
+        id: uvDragState.layerId,
+        patch: { transform: { x: nextX, y: nextY } as StudioLayer["transform"] },
+      });
+
+      const posXRange = document.getElementById("skLayerPosXRange") as HTMLInputElement | null;
+      const posYRange = document.getElementById("skLayerPosYRange") as HTMLInputElement | null;
+      const posXOut = document.getElementById("skLayerPosXVal");
+      const posYOut = document.getElementById("skLayerPosYVal");
+      if (posXRange) posXRange.value = String(nextX);
+      if (posYRange) posYRange.value = String(nextY);
+      if (posXOut) posXOut.textContent = `${Math.round(nextX * 100)}%`;
+      if (posYOut) posYOut.textContent = `${Math.round(nextY * 100)}%`;
+      triggerStudioRedraw();
+    },
+    { capture: true },
+  );
+
+  const finishUvDrag = (ev: PointerEvent) => {
+    if (!uvDragState || ev.pointerId !== uvDragState.pointerId) return;
+    ev.stopImmediatePropagation();
+    const ended = uvDragState;
+    uvDragState = null;
+    if (uvCanvas) {
+      uvCanvas.style.cursor = "";
+      try {
+        uvCanvas.releasePointerCapture(ev.pointerId);
+      } catch {
+        /* ignore */
+      }
+    }
+    if (ended.moved) {
+      layersStore.dispatch({ type: "COMMIT_HISTORY_SNAPSHOT", previousLayers: ended.snapshotBeforeDrag });
+      const curList = layersStore.getState().present;
+      const curIdx = curList.findIndex((l) => l.id === ended.layerId);
+      const curLayer = curIdx >= 0 ? curList[curIdx] : null;
+      persistLayers();
+      renderActiveLayerTab();
+      renderPreExportAudit();
+      triggerStudioRedraw();
+      if (curLayer) {
+        console.info("[MMT-Skins] decal_drag_commit", {
+          id: curLayer.id,
+          x: curLayer.transform.x,
+          y: curLayer.transform.y,
+          zIndex: curIdx,
+          storage: "IndexedDB",
+        });
+      }
+    }
+  };
+
+  uvCanvas?.addEventListener("pointerup", finishUvDrag, { capture: true });
+  uvCanvas?.addEventListener("pointercancel", finishUvDrag, { capture: true });
 
   // Global Ctrl+Z / Ctrl+Y keyboard Undo/Redo
   window.addEventListener("keydown", (ev) => {
@@ -2135,17 +2665,59 @@ export function initSponsorZipManager(): void {
     triggerStudioRedraw();
   });
 
-  // Wire 4 Fixed Tabs
+  // Wire Exact 3 Fixed Tabs
   tabBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
       const next = btn.dataset.compactTab as CompactTabId | undefined;
-      if (next === "brand_slots" || next === "layer_uv" || next === "cars_local" || next === "export") {
+      if (next === "logos" || next === "layers" || next === "cars_export") {
         setTab(next);
       }
     });
   });
 
-  jumpToCarsTabBtn?.addEventListener("click", () => setTab("cars_local"));
+  // Wire Quick-Jump Sub-Chips (smooth scroll inside active tab + auto-switch source when present)
+  jumpSubchips.forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const nav = chip.closest(".sk-cad-subchips");
+      nav?.querySelectorAll(".sk-cad-subchip").forEach((c) => c.classList.toggle("is-active", c === chip));
+
+      const jumpSrc = chip.dataset.jumpSource as AssetSourceId | undefined;
+      if (jumpSrc) {
+        activeSource = jumpSrc;
+        sourceBtns.forEach((b) => {
+          const on = b.dataset.assetSource === jumpSrc;
+          b.classList.toggle("is-active", on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        if (familyFilter) familyFilter.value = "all";
+        renderAssetGrid();
+      }
+
+      const targetId = chip.dataset.jumpTarget;
+      if (targetId) {
+        const targetEl = document.getElementById(targetId);
+        if (targetEl instanceof HTMLDetailsElement) targetEl.open = true;
+        const pane = targetEl?.closest(".sk-cad-pane") as HTMLElement | null;
+        if (targetEl && pane) {
+          const paneRect = pane.getBoundingClientRect();
+          const elRect = targetEl.getBoundingClientRect();
+          const nextTop = pane.scrollTop + (elRect.top - paneRect.top) - 36;
+          pane.scrollTo({ top: Math.max(0, nextTop), behavior: "smooth" });
+        }
+      }
+    });
+  });
+
+  showSafeGuidesChk?.addEventListener("change", () => {
+    showAllSafeGuides = Boolean(showSafeGuidesChk.checked);
+    triggerStudioRedraw();
+    setSlotStatus(showAllSafeGuides ? "Guías safe-zone >= 15 % visibles en 2D UV." : "Guías safe-zone ocultas (la validación de exportación sigue activa).");
+  });
+
+  jumpToCarsTabBtn?.addEventListener("click", () => {
+    setTab("cars_export");
+    document.getElementById("skSecCars")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
 
   // Wire Global Quick Actions Bar (Undo, Redo, Reubicar libre, Auto-fix UV)
   quickUndoBtn?.addEventListener("click", () => {
@@ -2294,17 +2866,17 @@ export function initSponsorZipManager(): void {
         globalSearchPop.classList.add("sk-hidden");
         globalSearchInput.value = "";
         if (m.kind === "car" && m.carId) {
-          setTab("cars_local");
+          setTab("cars_export");
           void selectStudioCar(m.carId, true);
           return;
         }
         if (m.kind === "layer" && m.layerId) {
           layersStore.dispatch({ type: "SELECT_LAYER", id: m.layerId });
-          setTab("layer_uv");
+          setTab("layers");
           return;
         }
         if (m.kind === "asset" && m.assetSource) {
-          setTab("brand_slots");
+          setTab("logos");
           activeSource = m.assetSource;
           sourceBtns.forEach((b) => {
             const on = b.dataset.assetSource === activeSource;
@@ -2681,30 +3253,332 @@ export function initSponsorZipManager(): void {
     }
   });
 
+  // ─── Visible Paint Base Layer (paint_base) Controls + Imported Base Mode Selector ───
+  const primaryPicker = document.getElementById("skColorPrimary") as HTMLInputElement | null;
+  const secondaryPicker = document.getElementById("skColorSecondary") as HTMLInputElement | null;
+  const accentPicker = document.getElementById("skColorAccent") as HTMLInputElement | null;
+  const primaryHexInput = document.getElementById("skPaintPrimaryHex") as HTMLInputElement | null;
+  const secondaryHexInput = document.getElementById("skPaintSecondaryHex") as HTMLInputElement | null;
+  const accentHexInput = document.getElementById("skPaintAccentHex") as HTMLInputElement | null;
+  const quickPrimaryPicker = document.getElementById("skQuickPaintPrimary") as HTMLInputElement | null;
+  const quickSecondaryPicker = document.getElementById("skQuickPaintSecondary") as HTMLInputElement | null;
+  const quickAccentPicker = document.getElementById("skQuickPaintAccent") as HTMLInputElement | null;
+  const quickPaintOpenBtn = document.getElementById("skQuickPaintOpenBtn") as HTMLButtonElement | null;
+  const paintChannelBtns = Array.from(host.querySelectorAll<HTMLButtonElement>("[data-paint-channel]"));
+  const paintSwatchBtns = Array.from(host.querySelectorAll<HTMLButtonElement>("[data-paint-swatch]"));
+  const importedBaseModeSel = document.getElementById("skImportedBaseModeSelect") as HTMLSelectElement | null;
+  let activePaintChannel: "primary" | "secondary" | "accent" = "primary";
+
+  const syncPaintInputsFromState = () => {
+    if (primaryPicker) primaryPicker.value = currentPaintBase.primary;
+    if (secondaryPicker) secondaryPicker.value = currentPaintBase.secondary;
+    if (accentPicker) accentPicker.value = currentPaintBase.accent;
+    if (primaryHexInput) primaryHexInput.value = currentPaintBase.primary.toUpperCase();
+    if (secondaryHexInput) secondaryHexInput.value = currentPaintBase.secondary.toUpperCase();
+    if (accentHexInput) accentHexInput.value = currentPaintBase.accent.toUpperCase();
+    if (quickPrimaryPicker) quickPrimaryPicker.value = currentPaintBase.primary;
+    if (quickSecondaryPicker) quickSecondaryPicker.value = currentPaintBase.secondary;
+    if (quickAccentPicker) quickAccentPicker.value = currentPaintBase.accent;
+    if (importedBaseModeSel) importedBaseModeSel.value = currentImportedBaseMode;
+  };
+
+  const applyPaintBasePatch = (patch: Partial<PaintBaseConfig>, notifyNative = true) => {
+    paintBaseTouched = true;
+    currentPaintBase = {
+      primary: patch.primary ? normalizeHexColor(patch.primary, currentPaintBase.primary) : currentPaintBase.primary,
+      secondary: patch.secondary ? normalizeHexColor(patch.secondary, currentPaintBase.secondary) : currentPaintBase.secondary,
+      accent: patch.accent ? normalizeHexColor(patch.accent, currentPaintBase.accent) : currentPaintBase.accent,
+      finish: (patch.finish || currentPaintBase.finish) as PaintBaseFinish,
+    };
+    activeQuickFinish = currentPaintBase.finish;
+    layersStore.dispatch({ type: "SET_PAINT_BASE", patch: currentPaintBase });
+    syncPaintInputsFromState();
+
+    if (notifyNative) {
+      suppressNativeColorSync = true;
+      try {
+        if (patch.primary && primaryPicker) primaryPicker.dispatchEvent(new Event("input", { bubbles: true }));
+        if (patch.secondary && secondaryPicker) secondaryPicker.dispatchEvent(new Event("input", { bubbles: true }));
+        if (patch.accent && accentPicker) accentPicker.dispatchEvent(new Event("input", { bubbles: true }));
+        if (!patch.primary && !patch.secondary && !patch.accent && primaryPicker) {
+          primaryPicker.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+      } finally {
+        suppressNativeColorSync = false;
+      }
+    }
+
+    if (patch.finish) {
+      quickFinishBtns.forEach((b) => b.classList.toggle("is-active", b.dataset.quickFinish === patch.finish));
+      if (layoutFinishSel) layoutFinishSel.value = patch.finish;
+      document.querySelector<HTMLButtonElement>(`[data-finish-preset="${patch.finish}"]`)?.click();
+    }
+
+    persistLayers();
+    renderActiveLayerTab();
+    console.info("[MMT-Skins] paint_base", {
+      primary: currentPaintBase.primary,
+      secondary: currentPaintBase.secondary,
+      accent: currentPaintBase.accent,
+      finish: currentPaintBase.finish,
+      importedBaseMode: currentImportedBaseMode,
+      fillStyle: currentPaintBase.primary,
+    });
+  };
+
+  primaryPicker?.addEventListener("input", () => {
+    if (suppressNativeColorSync) return;
+    applyPaintBasePatch({ primary: primaryPicker.value }, false);
+  });
+  secondaryPicker?.addEventListener("input", () => {
+    if (suppressNativeColorSync) return;
+    applyPaintBasePatch({ secondary: secondaryPicker.value }, false);
+  });
+  accentPicker?.addEventListener("input", () => {
+    if (suppressNativeColorSync) return;
+    applyPaintBasePatch({ accent: accentPicker.value }, false);
+  });
+
+  quickPrimaryPicker?.addEventListener("input", () => applyPaintBasePatch({ primary: quickPrimaryPicker.value }, true));
+  quickSecondaryPicker?.addEventListener("input", () => applyPaintBasePatch({ secondary: quickSecondaryPicker.value }, true));
+  quickAccentPicker?.addEventListener("input", () => applyPaintBasePatch({ accent: quickAccentPicker.value }, true));
+
+  primaryHexInput?.addEventListener("change", () => applyPaintBasePatch({ primary: primaryHexInput.value }, true));
+  secondaryHexInput?.addEventListener("change", () => applyPaintBasePatch({ secondary: secondaryHexInput.value }, true));
+  accentHexInput?.addEventListener("change", () => applyPaintBasePatch({ accent: accentHexInput.value }, true));
+
+  paintChannelBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const ch = btn.dataset.paintChannel as "primary" | "secondary" | "accent" | undefined;
+      if (!ch) return;
+      activePaintChannel = ch;
+      paintChannelBtns.forEach((b) => b.classList.toggle("is-active", b === btn));
+    });
+  });
+
+  paintSwatchBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const hex = btn.dataset.paintSwatch;
+      if (!hex) return;
+      applyPaintBasePatch({ [activePaintChannel]: hex }, true);
+    });
+  });
+
+  quickPaintOpenBtn?.addEventListener("click", () => {
+    setTab("layers");
+    const pane = tabPanels.layers;
+    if (pane) pane.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  importedBaseModeSel?.addEventListener("change", () => {
+    const mode = (importedBaseModeSel.value || "paint_plus_decals") as ImportedBaseMode;
+    currentImportedBaseMode = mode;
+    paintBaseTouched = true;
+    layersStore.dispatch({ type: "SET_IMPORTED_BASE_MODE", mode });
+    if (importGhostChk) importGhostChk.checked = mode === "ghost_30";
+    persistLayers();
+    renderActiveLayerTab();
+    triggerStudioRedraw();
+    console.info("[MMT-Skins] imported_base_mode", { mode, fillStyle: currentPaintBase.primary });
+  });
+
+  // Unified Capture-Phase Placement for + Texto and + Subir PNG/SVG (all decals in single layersStore!)
+  const addTextDecalBtn = document.getElementById("skAddTextDecal") as HTMLButtonElement | null;
+  const uploadLogoFileInput = document.getElementById("skUploadLogoInput") as HTMLInputElement | null;
+
+  addTextDecalBtn?.addEventListener(
+    "click",
+    (ev) => {
+      ev.stopImmediatePropagation();
+      ev.preventDefault();
+      const txtEl = document.getElementById("skCustomTextInput") as HTMLInputElement | null;
+      const colorEl = document.getElementById("skCustomTextColor") as HTMLInputElement | null;
+      const zoneEl = document.getElementById("skCustomZoneSelect") as HTMLSelectElement | null;
+      const txt = txtEl?.value.trim() || "MUNTRUME";
+      const color = normalizeHexColor(colorEl?.value || "#ffffff", "#ffffff");
+      const slotId = mapCustomZoneChoiceToSlot(zoneEl?.value || "auto", activeSlotId);
+      const slot = getSponsorSlotById(slotId);
+      const uvSlot = mapStudioSlotToUvSlot(slot.id);
+      const safePlaced = placeSponsorSafely(activeCarZones, uvSlot, {
+        id: `txt-${Date.now()}`,
+        name: `Texto: ${txt}`,
+        file: `${txt}.svg`,
+        width: 1200,
+        height: 220,
+        proportion: "wordmark",
+        requestedScale: 0.9,
+        requestedMirrorX: false,
+      });
+      const fitted = autoFitSponsorLayer(
+        {
+          slotId: slot.id,
+          assetWidth: 1200,
+          assetHeight: 220,
+          scale: safePlaced.scale,
+          scaleY: safePlaced.scale,
+          offsetX: 0,
+          offsetY: slot.defaultOffsetY || 0,
+          rotationDeg: 0,
+          lockRatio: true,
+        },
+        activeCarZones.numberPlates.length > 0 ? activeCarZones.numberPlates : DEFAULT_NUMBER_ZONES,
+      );
+      const newLayer: StudioLayer = {
+        id: `decal-txt-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+        name: `Texto: ${txt}`,
+        kind: "decal",
+        slot: slot.id,
+        blendMode: "source-over",
+        opacity: 1,
+        transform: {
+          x: fitted.offsetX,
+          y: fitted.offsetY,
+          scaleX: fitted.scale,
+          scaleY: fitted.scale,
+          rotation: 0,
+          mirrorX: false,
+        },
+        visible: true,
+        locked: false,
+        src: makeVectorTextDecalSvg(txt, color),
+        tintColor: color,
+        textContent: txt,
+        mirrorSymmetry: slot.id === "sides_lr",
+        flipText: false,
+        assetWidth: 1200,
+        assetHeight: 220,
+        assetFile: `${txt}-wordmark.svg`,
+        sourceTag: "mmt",
+      };
+      layersStore.dispatch({ type: "ADD_LAYER", layer: newLayer, replaceSlot: false, insertAboveImportedBase: true });
+      activeSlotId = slot.id;
+      persistLayers();
+      renderSlotsGrid();
+      renderActiveLayerTab();
+      renderPreExportAudit();
+      triggerStudioRedraw();
+      setSlotStatus(`Texto "${txt}" colocado en ${slot.label} (editable y arrastrable en UV).`);
+    },
+    { capture: true },
+  );
+
+  uploadLogoFileInput?.addEventListener(
+    "change",
+    (ev) => {
+      const file = uploadLogoFileInput.files && uploadLogoFileInput.files[0];
+      if (!file) return;
+      ev.stopImmediatePropagation();
+      const zoneEl = document.getElementById("skCustomZoneSelect") as HTMLSelectElement | null;
+      const slotId = mapCustomZoneChoiceToSlot(zoneEl?.value || "auto", activeSlotId);
+      const slot = getSponsorSlotById(slotId);
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const dataUrl = String(reader.result || "");
+        if (!dataUrl) return;
+        let w = 1024;
+        let h = 256;
+        try {
+          const img = await loadImage(dataUrl);
+          w = img.naturalWidth || w;
+          h = img.naturalHeight || h;
+        } catch {
+          /* fallback dimensions */
+        }
+        const fitted = autoFitSponsorLayer(
+          {
+            slotId: slot.id,
+            assetWidth: w,
+            assetHeight: h,
+            scale: 0.9,
+            scaleY: 0.9,
+            offsetX: 0,
+            offsetY: slot.defaultOffsetY || 0,
+            rotationDeg: 0,
+            lockRatio: true,
+          },
+          activeCarZones.numberPlates.length > 0 ? activeCarZones.numberPlates : DEFAULT_NUMBER_ZONES,
+        );
+        const newLayer: StudioLayer = {
+          id: `decal-up-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+          name: file.name.replace(/\.[^.]+$/, ""),
+          kind: "decal",
+          slot: slot.id,
+          blendMode: "source-over",
+          opacity: 1,
+          transform: {
+            x: fitted.offsetX,
+            y: fitted.offsetY,
+            scaleX: fitted.scale,
+            scaleY: fitted.scale,
+            rotation: 0,
+            mirrorX: false,
+          },
+          visible: true,
+          locked: false,
+          src: dataUrl,
+          mirrorSymmetry: slot.id === "sides_lr",
+          flipText: false,
+          assetWidth: w,
+          assetHeight: h,
+          assetFile: file.name,
+          sourceTag: "imported",
+        };
+        layersStore.dispatch({ type: "ADD_LAYER", layer: newLayer, replaceSlot: false, insertAboveImportedBase: true });
+        activeSlotId = slot.id;
+        persistLayers();
+        renderSlotsGrid();
+        renderActiveLayerTab();
+        renderPreExportAudit();
+        triggerStudioRedraw();
+        setSlotStatus(`Logo "${newLayer.name}" colocado en ${slot.label} (arrastrable en UV).`);
+      };
+      reader.readAsDataURL(file);
+      uploadLogoFileInput.value = "";
+    },
+    { capture: true },
+  );
+
+  // Sync quickFinishBtns to paint_base
+  quickFinishBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const f = (btn.dataset.quickFinish || "satin") as PaintBaseFinish;
+      applyPaintBasePatch({ finish: f }, false);
+    });
+  });
+
   importSkinInput?.addEventListener("change", async () => {
     const file = importSkinInput.files && importSkinInput.files[0];
     if (!file) return;
     if (importSkinStatus) importSkinStatus.textContent = `Importando ${file.name} en local...`;
     try {
+      const wantGhost = Boolean(importGhostChk?.checked);
       const imported = await importExistingSkinFile(file, {
-        asGhostReference: Boolean(importGhostChk?.checked),
+        asGhostReference: wantGhost,
       });
-      layersStore.dispatch({ type: "ADD_LAYER", layer: imported.layer, insertAboveImportedBase: false });
+      currentImportedBaseMode = wantGhost ? "ghost_30" : "paint_plus_decals";
+      const taggedImported: StudioLayer = {
+        ...imported.layer,
+        importedBaseMode: currentImportedBaseMode,
+        blendMode: currentImportedBaseMode === "paint_plus_decals" ? "multiply" : "source-over",
+        opacity: currentImportedBaseMode === "ghost_30" ? 0.3 : 1,
+      };
+      layersStore.dispatch({ type: "ADD_LAYER", layer: taggedImported, insertAboveImportedBase: false });
       if (autoPlaceOnCarChange) {
         const placed = autoPlaceDefaultSponsors(activeCarId, activeCarZones, MMT_BRAND_ASSETS, liveryhausAssets, {
           existingLayers: layersStore.getState().present,
           multiLayer: allowMultipleInSlot,
           liveLuminance: getLiveLuminanceMap(),
         });
-        layersStore.dispatch({ type: "INIT", layers: placed.layers });
+        layersStore.dispatch({ type: "INIT", layers: ensurePaintBaseLayer(placed.layers, currentPaintBase) });
       }
+      syncPaintInputsFromState();
       persistLayers();
       renderSlotsGrid();
       renderActiveLayerTab();
       renderPreExportAudit();
       triggerStudioRedraw();
       if (importSkinStatus) {
-        importSkinStatus.textContent = `Capa editable creada (${imported.width}×${imported.height}, ${imported.sourceFormat.toUpperCase()})${imported.layer.ghostReference ? " · modo fantasma" : ""}.`;
+        importSkinStatus.textContent = `Capa editable creada (${imported.width}×${imported.height}, ${imported.sourceFormat.toUpperCase()}) · modo ${currentImportedBaseMode}.`;
       }
     } catch (err) {
       if (importSkinStatus) {
@@ -2727,7 +3601,10 @@ export function initSponsorZipManager(): void {
   });
 
   clearLocalDataProxyBtn?.addEventListener("click", () => {
-    layersStore.dispatch({ type: "INIT", layers: [], selectedLayerId: null });
+    currentPaintBase = { ...DEFAULT_PAINT_BASE };
+    currentImportedBaseMode = "paint_plus_decals";
+    layersStore.dispatch({ type: "INIT", layers: ensurePaintBaseLayer([], currentPaintBase), selectedLayerId: null });
+    void clearStudioStateInIndexedDb();
     try {
       localStorage.removeItem(STORAGE_LAYERS_KEY);
       localStorage.removeItem(STORAGE_VARIANTS_KEY);
@@ -2736,11 +3613,19 @@ export function initSponsorZipManager(): void {
     }
     const footerClearBtn = document.getElementById("skClearLocalDataBtn") as HTMLButtonElement | null;
     footerClearBtn?.click();
+    syncPaintInputsFromState();
     renderSlotsGrid();
     renderActiveLayerTab();
     renderPreExportAudit();
     triggerStudioRedraw();
   });
+
+  // Expose read-only dev verification hook for IndexedDB & canvas state checks
+  (window as unknown as Record<string, unknown>).__mmtSkinsDebug = {
+    getState: () => layersStore.getState(),
+    getPaintBase: () => getPaintBaseRenderState(),
+    loadIndexedDb: (carId?: string) => loadStudioStateFromIndexedDb(carId || activeCarIdForPersistence),
+  };
 
   // Respect ?sponsor=liveryhaus deep-link from muntru.me/sponsors
   try {
@@ -2753,6 +3638,7 @@ export function initSponsorZipManager(): void {
   }
 
   // Boot initial state
+  syncPaintInputsFromState();
   renderSubcategoryChips();
   renderCarSelectorOptions();
   setTab("slots");

@@ -191,10 +191,10 @@ test("layersStore supports editable imported_base, sponsors on top, reorder, dup
   assert.equal(store.getState().present[0].id, base.id);
   assert.equal(store.getState().present[1].id, "sp-1");
 
-  // Ghost reference mode puts imported base underneath at translucent opacity
+  // Ghost reference mode puts imported base underneath at translucent 30% opacity
   store.dispatch({ type: "SET_GHOST_REFERENCE", id: base.id, enabled: true });
   assert.equal(store.getState().present[0].ghostReference, true);
-  assert.equal(store.getState().present[0].opacity, 0.32);
+  assert.equal(store.getState().present[0].opacity, 0.3);
 
   // Duplicate + Solo + Merge Down
   store.dispatch({ type: "DUPLICATE_LAYER", id: "sp-1" });

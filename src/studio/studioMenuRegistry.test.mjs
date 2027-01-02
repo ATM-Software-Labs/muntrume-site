@@ -26,17 +26,17 @@ function countIdOccurrences(html, id) {
   return (html.match(re) || []).length;
 }
 
-test("studioMenuRegistry has zero duplicate IDs or DOM IDs and defines exact 4 tabs + 5 quick actions", () => {
+test("studioMenuRegistry has zero duplicate IDs or DOM IDs and defines exact 3 tabs + 5 quick actions", () => {
   const check = validateMenuRegistry();
   assert.equal(check.ok, true, `Duplicates found: ${JSON.stringify(check)}`);
 
   assert.deepEqual(
     STUDIO_TABS.map((t) => t.label),
-    ["Marca y Slots", "Capa y UV", "Coches y Local", "Exportar"],
+    ["Logos y Liveryhaus", "Capas y UV", "Coches y Export"],
   );
   assert.deepEqual(
     STUDIO_QUICK_ACTIONS.map((a) => a.label),
-    ["Vaciar insignias (1 clic)", "Undo", "Redo", "Reubicar libre", "Auto-fix UV"],
+    ["Vaciar insignias", "✦ Reubicar libre", "Auto-fix UV", "Undo", "Redo"],
   );
 });
 
