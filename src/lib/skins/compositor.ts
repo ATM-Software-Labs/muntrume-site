@@ -3,6 +3,7 @@ import { compilePattern116ToVectorRecipe } from "./patterns-110-catalog";
 import { DEFAULT_STAMPS } from "./stamps-library";
 import { renderFreeformVectorRecipe } from "./vector-ai-engine";
 import { maxDecalSpanFactor, uprightTextRotation } from "./zone-decal-templates";
+import { renderSponsorZipLayersToContext } from "./sponsor-zip-manager";
 import {
   DEFAULT_PBR_STUDIO_FX,
   getCachedCarAoImage,
@@ -1894,6 +1895,10 @@ export async function renderSkinToCanvas(
   drawBrushStrokes(ctx, state, size);
   drawDriverNumbers(ctx, state, size, effectiveNumberMode);
   await drawDecals(ctx, state, size, opts.selectedDecalId, opts.forExport, opts.for3dPreview);
+  await renderSponsorZipLayersToContext(ctx, state, size, {
+    forExport: opts.forExport,
+    for3dPreview: opts.for3dPreview,
+  });
 
   // Pro PBR Studio FX: Micro-Texture Albedo, Ambient Occlusion (AO) + Panel Lines (Multiply 0-40%), and Optional Endurance Grime (0-100%)
   const pbrFx = { ...DEFAULT_PBR_STUDIO_FX, ...(state.pbrFx || {}) };

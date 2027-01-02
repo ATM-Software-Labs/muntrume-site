@@ -3,6 +3,7 @@ import Layout from "../../layouts/Layout.astro";
 import { ROUTES } from "../../lib/site-links";
 import SkinsZeroFriction from "../../components/SkinsZeroFriction.astro";
 import SkinsExternalAiPanel from "../../components/SkinsExternalAiPanel.astro";
+import SponsorStrip from "../../components/SponsorStrip.astro";
 import "../../styles/skins-studio.css";
 
 const title = "Skins Studio · Editor 2D/3D PBR para iRacing (skins.muntru.me)";
@@ -933,6 +934,68 @@ const skinsSeoSchema = {
           <!-- Selected Layer Controls -->
           <div id="skDecalEditor"></div>
 
+          <!-- Dedicated Sponsor ZIP Pack Manager (Liveryhaus / Third-party · strictly isolated from Muntrume Brand Kit) -->
+          <details class="sk-accordion" open id="skSponsorZipManager">
+            <summary>Paquetes ZIP de Sponsors (Liveryhaus · UV Seguro) <span>▾</span></summary>
+            <div class="sk-sz-wrap">
+              <p class="sk-sz-desc">
+                Separado del Brand Kit de Muntrume. Procesado 100 % local en navegador (JSZip) o desde <code>/assets/sponsors/liveryhaus/</code> sin modificar el ZIP original.
+              </p>
+
+              <div class="sk-sz-row">
+                <label class="sk-sz-btn sk-sz-btn--primary" style="flex:1;justify-content:center;cursor:pointer;">
+                  Importar ZIP de sponsor
+                  <input id="skSponsorZipInput" type="file" accept=".zip,application/zip" class="sk-hidden" />
+                </label>
+                <button type="button" id="skLoadLiveryhausPackBtn" class="sk-sz-btn" title="Carga el catálogo oficial intacto de Liveryhaus">
+                  Liveryhaus oficial
+                </button>
+              </div>
+
+              <div id="skSponsorZipStatus" class="sk-sz-status" role="status">
+                Listo para cargar ZIP de sponsor o pack oficial de Liveryhaus.
+              </div>
+
+              <div class="sk-sz-row">
+                <select id="skSponsorZipSlotSelect" class="sk-sz-select" aria-label="Slot UV de destino">
+                  <option value="left_side">Slot: Lateral Izq</option>
+                  <option value="right_side">Slot: Lateral Der</option>
+                  <option value="windshield">Slot: Parabrisas</option>
+                  <option value="rear_wing">Slot: Alerón / Endplates</option>
+                  <option value="bumpers">Slot: Paragolpes</option>
+                </select>
+                <select id="skSponsorZipContrast" class="sk-sz-select" aria-label="Filtrar por contraste">
+                  <option value="all">Contraste: Todos</option>
+                  <option value="dark-bg">Para fondo oscuro</option>
+                  <option value="light-bg">Para fondo claro</option>
+                  <option value="neutral">Neutro / color</option>
+                </select>
+              </div>
+
+              <div class="sk-sz-row">
+                <input id="skSponsorZipSearch" type="search" class="sk-input" placeholder="Filtrar logos del ZIP (wordmark, icon, windshield...)" style="flex:1;min-height:36px;" />
+                <label class="sk-sz-chk" title="Mostrar guías safe-zone >= 15 % en el lienzo UV">
+                  <input id="skSponsorZipGuidesChk" type="checkbox" checked />
+                  <span>Guías &gt;=15%</span>
+                </label>
+              </div>
+
+              <div id="skSponsorZipAssetGrid" class="sk-sz-grid" aria-label="Logos del paquete de sponsor"></div>
+
+              <div class="sk-sz-subhead">Capas UV de sponsor activas (Espejar X · Bloquear ratio)</div>
+              <div id="skSponsorZipLayerList" class="sk-sz-layers"></div>
+
+              <div class="sk-sz-export">
+                <select id="skSponsorExportRes" class="sk-sz-select" aria-label="Resolución de exportación con sponsors">
+                  <option value="2048" selected>2048×2048</option>
+                  <option value="4096">4096×4096</option>
+                </select>
+                <button type="button" id="skSponsorExportPngBtn" class="sk-sz-btn">Aplanar PNG</button>
+                <button type="button" id="skSponsorExportTgaBtn" class="sk-sz-btn sk-sz-btn--primary">Aplanar TGA</button>
+              </div>
+            </div>
+          </details>
+
           <!-- 6 Separated Logical Layer Group Toggles -->
           <details class="sk-accordion">
             <summary>Visibilidad de capas (Base / Sponsors / Dorsales) <span>▾</span></summary>
@@ -1315,6 +1378,7 @@ const skinsSeoSchema = {
       <span data-i18n="skn.jng1ks" data-i18n-title="skn.13zkvck" style="overflow:hidden;text-overflow:ellipsis;" title="Los diseños, modelos .GLB y logos se procesan y guardan localmente en tu navegador (IndexedDB). Sin afiliación oficial con iRacing, Trading Paints, IMSA, SRO/GT World Challenge, FIA WEC ni fabricantes; los logos o modelos cargados son responsabilidad de quien los aporta para uso en simulación.">
         © 2027 Muntrume Motorsport · Open-Source (MIT) · 100 % Local-First (IndexedDB, sin subida a terceros) · Sin afiliación con iRacing, Trading Paints, IMSA, SRO/GTWC, FIA WEC ni fabricantes.
       </span>
+      <SponsorStrip variant="compact" surface="dark" />
       <nav data-i18n-aria="skn.1x5m91p" aria-label="Enlaces legales y privacidad" style="display:flex;gap:10px;align-items:center;flex-shrink:0;">
         <a data-i18n="skn.hvo5gs" href="/aviso-legal" class="sk-link">Aviso legal</a>
         <a data-i18n="skn.19kj4n0" href="/privacidad" class="sk-link">Privacidad</a>
@@ -1332,6 +1396,7 @@ const skinsSeoSchema = {
     import { initGuidedAiAssistant } from "../../lib/skins/guided-ai-assistant";
     import { initLocalTemplateFolders } from "../../lib/skins/local-template-folders";
     import { initExternalAiBridge } from "../../lib/skins/external-ai-bridge";
+    import { initSponsorZipManager } from "../../lib/skins/sponsor-zip-manager";
     const APP_BUILD_VERSION = "mmt-skins-2026-12-12-v44";
     try {
       const prevVer = localStorage.getItem("sk_app_build_version");
@@ -1394,6 +1459,11 @@ const skinsSeoSchema = {
         initExternalAiBridge();
       } catch (err) {
         console.warn("[MMT Skins Studio] External AI helper skipped:", err);
+      }
+      try {
+        initSponsorZipManager();
+      } catch (err) {
+        console.warn("[MMT Skins Studio] Sponsor ZIP manager skipped:", err);
       }
     };
     if (document.readyState === "loading") {

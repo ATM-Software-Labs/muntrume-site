@@ -1,0 +1,290 @@
+---
+interface Props {
+  variant?: "footer" | "section" | "compact";
+  surface?: "auto" | "dark" | "light";
+}
+
+const { variant = "footer", surface = "auto" } = Astro.props;
+
+const SPONSOR_URL = "https://liveryhaus.app/muntrume";
+const isSection = variant === "section";
+const isCompact = variant === "compact";
+
+const logoDark = isSection
+  ? "/assets/sponsors/liveryhaus/1-wordmark/liveryhaus-cuts-and-lines-white-and-coral.svg"
+  : "/assets/sponsors/liveryhaus/2-wordmark-for-small-sizes/liveryhaus-lines-only-white-and-coral.svg";
+
+const logoLight = isSection
+  ? "/assets/sponsors/liveryhaus/1-wordmark/liveryhaus-cuts-and-lines-ink-and-coral.svg"
+  : "/assets/sponsors/liveryhaus/2-wordmark-for-small-sizes/liveryhaus-lines-only-ink-and-coral.svg";
+
+const logoW = isSection ? 228 : isCompact ? 128 : 152;
+const logoH = isSection ? 30 : isCompact ? 17 : 20;
+---
+
+<aside
+  class:list={[
+    "mmt-sponsor-strip",
+    `mmt-sponsor-strip--${variant}`,
+    `mmt-sponsor-strip--surf-${surface}`,
+  ]}
+  aria-label="Partner / Sponsor oficial: Liveryhaus"
+>
+  <div class="mmt-sponsor-strip__meta">
+    <span class="mmt-sponsor-strip__tag" data-es="Partner / Sponsor" data-en="Partner / Sponsor">
+      Partner / Sponsor
+    </span>
+    {isSection && (
+      <p
+        class="mmt-sponsor-strip__note"
+        data-es="Herramienta de creación y gestión de liveries para iRacing. Enlace de patrocinio: Muntrume Motorsport puede recibir una comisión por suscripciones a través de liveryhaus.app/muntrume."
+        data-en="iRacing livery design and paint management platform. Sponsorship link: Muntrume Motorsport may receive a commission on subscriptions via liveryhaus.app/muntrume."
+      >
+        Herramienta de creación y gestión de liveries para iRacing. Enlace de patrocinio: Muntrume Motorsport puede recibir una comisión por suscripciones a través de <span class="mmt-sponsor-strip__domain">liveryhaus.app/muntrume</span>.
+      </p>
+    )}
+    {variant === "footer" && (
+      <span
+        class="mmt-sponsor-strip__sub"
+        data-es="Enlace de patrocinio oficial · liveryhaus.app/muntrume"
+        data-en="Official sponsorship link · liveryhaus.app/muntrume"
+      >
+        Enlace de patrocinio oficial · liveryhaus.app/muntrume
+      </span>
+    )}
+  </div>
+
+  <a
+    href={SPONSOR_URL}
+    target="_blank"
+    rel="sponsored noopener noreferrer"
+    aria-label="Liveryhaus — Partner / Sponsor oficial de Muntrume Motorsport (abre liveryhaus.app/muntrume en una pestaña nueva)"
+    class="mmt-sponsor-strip__link"
+  >
+    <span class="mmt-sponsor-strip__plate">
+      <img
+        src={logoDark}
+        alt="Liveryhaus"
+        width={logoW}
+        height={logoH}
+        decoding="async"
+        class="mmt-sponsor-strip__logo mmt-sponsor-strip__logo--dark"
+      />
+      <img
+        src={logoLight}
+        alt="Liveryhaus"
+        width={logoW}
+        height={logoH}
+        decoding="async"
+        class="mmt-sponsor-strip__logo mmt-sponsor-strip__logo--light"
+      />
+    </span>
+    {!isCompact && (
+      <span class="mmt-sponsor-strip__cta" aria-hidden="true">
+        liveryhaus.app/muntrume &#8599;
+      </span>
+    )}
+  </a>
+</aside>
+
+<style is:inline>
+  .mmt-sponsor-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    border: 1px solid var(--r-line, rgba(255, 255, 255, 0.1));
+    border-radius: 8px;
+    background: var(--r-surface, #111827);
+    padding: 12px 16px;
+    font-variant-numeric: tabular-nums;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .mmt-sponsor-strip--section {
+    padding: 20px 24px;
+    gap: 16px 28px;
+  }
+
+  .mmt-sponsor-strip--compact {
+    padding: 2px 8px;
+    gap: 8px;
+    flex-wrap: nowrap;
+    border-radius: 5px;
+    background: #090d12;
+  }
+
+  .mmt-sponsor-strip--compact .mmt-sponsor-strip__link {
+    min-height: 24px;
+  }
+
+  .mmt-sponsor-strip__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    flex: 1 1 240px;
+  }
+
+  .mmt-sponsor-strip--compact .mmt-sponsor-strip__meta {
+    flex: 0 1 auto;
+  }
+
+  .mmt-sponsor-strip__tag {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    font: 700 10.5px/1.2 var(--r-mono, ui-monospace, Consolas, monospace);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--r-muted, #94a3b8);
+  }
+
+  .mmt-sponsor-strip__sub {
+    font: 500 11.5px/1.4 var(--r-mono, ui-monospace, Consolas, monospace);
+    color: var(--r-muted, #64748b);
+    overflow-wrap: anywhere;
+  }
+
+  .mmt-sponsor-strip__note {
+    margin: 2px 0 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--r-muted, #94a3b8);
+    max-width: 60ch;
+  }
+
+  .mmt-sponsor-strip__domain {
+    font-family: var(--r-mono, ui-monospace, Consolas, monospace);
+    color: var(--r-text, #f8fafc);
+  }
+
+  .mmt-sponsor-strip__link {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    text-decoration: none;
+    max-width: 100%;
+    border-radius: 6px;
+    transition: opacity 140ms ease;
+  }
+
+  .mmt-sponsor-strip__link:focus-visible {
+    outline: 2px solid var(--r-accent, #10b981);
+    outline-offset: 2px;
+  }
+
+  /* Clear space >= 15% of logo width around all sides (horizontal >= 16%, vertical >= 45%) */
+  .mmt-sponsor-strip__plate {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 26px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: #090d12;
+    max-width: 100%;
+    box-sizing: border-box;
+    transition: border-color 140ms ease;
+  }
+
+  .mmt-sponsor-strip--section .mmt-sponsor-strip__plate {
+    padding: 18px 36px;
+  }
+
+  .mmt-sponsor-strip--compact .mmt-sponsor-strip__plate {
+    padding: 3px 16px;
+  }
+
+  .mmt-sponsor-strip__link:hover .mmt-sponsor-strip__plate {
+    border-color: var(--r-accent, #10b981);
+  }
+
+  .mmt-sponsor-strip__logo {
+    display: block;
+    width: 152px;
+    height: 20px;
+    max-width: 100%;
+    flex-shrink: 0;
+    object-fit: contain;
+    filter: none !important;
+    box-shadow: none !important;
+  }
+
+  .mmt-sponsor-strip--section .mmt-sponsor-strip__logo {
+    width: 228px;
+    height: 30px;
+  }
+
+  .mmt-sponsor-strip--compact .mmt-sponsor-strip__logo {
+    width: 92px;
+    height: 12px;
+  }
+
+  .mmt-sponsor-strip__cta {
+    font: 600 11.5px/1.2 var(--r-mono, ui-monospace, Consolas, monospace);
+    color: var(--r-muted, #94a3b8);
+    white-space: nowrap;
+  }
+
+  .mmt-sponsor-strip__link:hover .mmt-sponsor-strip__cta {
+    color: var(--r-accent, #10b981);
+  }
+
+  /* Auto theme adaptation: dark (#090D12) vs light (#FFFFFF) */
+  .mmt-sponsor-strip__logo--light {
+    display: none;
+  }
+
+  html:not(.dark) .mmt-sponsor-strip--surf-auto .mmt-sponsor-strip__plate,
+  html.light .mmt-sponsor-strip--surf-auto .mmt-sponsor-strip__plate,
+  html[data-theme="light"] .mmt-sponsor-strip--surf-auto .mmt-sponsor-strip__plate,
+  .mmt-sponsor-strip--surf-light .mmt-sponsor-strip__plate {
+    background: #ffffff;
+    border-color: #cbd5e1;
+  }
+
+  html:not(.dark) .mmt-sponsor-strip--surf-auto .mmt-sponsor-strip__logo--dark,
+  html.light .mmt-sponsor-strip--surf-auto .mmt-sponsor-strip__logo--dark,
+  html[data-theme="light"] .mmt-sponsor-strip--surf-auto .mmt-sponsor-strip__logo--dark,
+  .mmt-sponsor-strip--surf-light .mmt-sponsor-strip__logo--dark {
+    display: none;
+  }
+
+  html:not(.dark) .mmt-sponsor-strip--surf-auto .mmt-sponsor-strip__logo--light,
+  html.light .mmt-sponsor-strip--surf-auto .mmt-sponsor-strip__logo--light,
+  html[data-theme="light"] .mmt-sponsor-strip--surf-auto .mmt-sponsor-strip__logo--light,
+  .mmt-sponsor-strip--surf-light .mmt-sponsor-strip__logo--light {
+    display: block;
+  }
+
+  .mmt-sponsor-strip--surf-dark .mmt-sponsor-strip__plate {
+    background: #090d12;
+    border-color: rgba(255, 255, 255, 0.14);
+  }
+
+  .mmt-sponsor-strip--surf-dark .mmt-sponsor-strip__logo--dark {
+    display: block;
+  }
+
+  .mmt-sponsor-strip--surf-dark .mmt-sponsor-strip__logo--light {
+    display: none;
+  }
+
+  @media (max-width: 640px) {
+    .mmt-sponsor-strip {
+      padding: 12px;
+    }
+    .mmt-sponsor-strip--section .mmt-sponsor-strip__plate {
+      padding: 14px 24px;
+    }
+    .mmt-sponsor-strip__link {
+      width: 100%;
+      justify-content: space-between;
+    }
+  }
+</style>

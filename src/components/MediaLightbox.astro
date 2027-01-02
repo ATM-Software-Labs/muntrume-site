@@ -1,66 +1,97 @@
 ---
+interface Props {
+  hideLike?: boolean;
+  bgModes?: boolean;
+}
+const { hideLike = false, bgModes = false } = Astro.props;
+const EMPTY_SVG = "data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'1'%20height%3D'1'%2F%3E";
 ---
+<style is:inline>
+  .mmt-lb-checker {
+    background-color: #1e293b;
+    background-image:
+      linear-gradient(45deg, #334155 25%, transparent 25%),
+      linear-gradient(-45deg, #334155 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #334155 75%),
+      linear-gradient(-45deg, transparent 75%, #334155 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+  }
+</style>
 <div
   id="mmt-lightbox"
-  class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4 sm:p-6"
+  class="fixed inset-0 z-[10000] hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4 sm:p-6"
   role="dialog"
   aria-modal="true"
   aria-labelledby="mmt-lb-title"
 >
-  <div class="relative w-full max-w-4xl rounded-2xl border border-[var(--r-line)] bg-[var(--r-surface)] shadow-2xl overflow-hidden">
-    <div class="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-[var(--r-line)]">
+  <div class="relative w-full max-w-4xl rounded-xl border border-[var(--r-line)] bg-[var(--r-surface)] shadow-2xl overflow-hidden">
+    <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-b border-[var(--r-line)]">
       <div class="min-w-0">
         <h3 id="mmt-lb-title" class="text-base sm:text-lg font-extrabold text-[var(--r-text)] font-display truncate"></h3>
         <p id="mmt-lb-sub" class="text-[11px] font-mono text-[var(--r-muted)] truncate"></p>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <button
-          id="mmt-lb-bg-toggle"
-          type="button"
-          class="px-2.5 py-1 rounded-lg bg-[var(--r-bg-2)] border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[11px] font-mono text-[var(--r-muted)] hover:text-[var(--r-text)] transition cursor-pointer"
-          title="Alternar fondo claro/oscuro"
-        >
-          Fondo
-        </button>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        {bgModes ? (
+          <div id="mmt-lb-bg-group" class="inline-flex items-center gap-1 rounded-md border border-[var(--r-line)] bg-[var(--r-bg-2)] p-1" role="group" aria-label="Fondo de contraste">
+            <button type="button" data-lb-bg="dark" class="min-h-[36px] px-2.5 rounded text-[11px] font-mono font-bold text-[var(--r-text)] bg-[#090d12] border border-white/15 cursor-pointer" title="Fondo oscuro #090D12">Oscuro</button>
+            <button type="button" data-lb-bg="light" class="min-h-[36px] px-2.5 rounded text-[11px] font-mono font-bold text-[#090d12] bg-white border border-slate-300 cursor-pointer" title="Fondo blanco #FFFFFF">Blanco</button>
+            <button type="button" data-lb-bg="emerald" class="min-h-[36px] px-2.5 rounded text-[11px] font-mono font-bold text-[#04130d] bg-[#10b981] border border-emerald-400 cursor-pointer" title="Fondo esmeralda #10B981">Esmeralda</button>
+            <button type="button" data-lb-bg="checker" class="min-h-[36px] px-2.5 rounded text-[11px] font-mono font-bold text-[var(--r-text)] mmt-lb-checker border border-white/20 cursor-pointer" title="Damero de transparencia">Damero</button>
+          </div>
+        ) : (
+          <button
+            id="mmt-lb-bg-toggle"
+            type="button"
+            class="min-h-[44px] px-3 rounded-lg bg-[var(--r-bg-2)] border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[11px] font-mono text-[var(--r-muted)] hover:text-[var(--r-text)] transition cursor-pointer"
+            title="Alternar fondo claro/oscuro"
+          >
+            Fondo
+          </button>
+        )}
         <button data-i18n-aria="p.y2l8r6"
           id="mmt-lb-close"
           type="button"
           aria-label="Cerrar vista previa"
-          class="w-8 h-8 rounded-lg bg-[var(--r-bg-2)] border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[var(--r-text)] flex items-center justify-center font-bold transition cursor-pointer"
+          class="min-w-[44px] min-h-[44px] rounded-lg bg-[var(--r-bg-2)] border border-[var(--r-line)] hover:border-[var(--r-accent)] text-[var(--r-text)] flex items-center justify-center font-bold transition cursor-pointer"
         >
           ✕
         </button>
       </div>
     </div>
 
-    <div id="mmt-lb-stage" class="bg-[#090d12] flex items-center justify-center p-3 sm:p-5 h-[56vh] sm:h-[64vh] overflow-hidden">
+    <div id="mmt-lb-stage" class="bg-[#090d12] flex items-center justify-center p-5 sm:p-8 h-[54vh] sm:h-[60vh] overflow-hidden transition-colors">
       <img
         id="mmt-lb-img"
-        src=""
-        alt=""
-        class="w-full h-full object-contain rounded-lg"
+        src={EMPTY_SVG}
+        alt="Vista previa"
+        class="max-w-full max-h-full object-contain"
       />
     </div>
 
     <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-t border-[var(--r-line)] bg-[var(--r-bg-2)]">
-      <button
-        id="mmt-lb-like"
-        type="button"
-        class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-[var(--r-line)] bg-[var(--r-surface)] hover:border-rose-500/60 text-xs font-mono font-bold text-[var(--r-muted)] transition cursor-pointer"
-      >
-        <span data-heart>♡</span>
-        <span data-i18n="p.grfmij">Me gusta</span>
-        <span data-count class="text-[var(--r-text)]">0</span>
-      </button>
+      {!hideLike ? (
+        <button
+          id="mmt-lb-like"
+          type="button"
+          class="inline-flex items-center gap-2 min-h-[44px] px-3.5 rounded-xl border border-[var(--r-line)] bg-[var(--r-surface)] hover:border-rose-500/60 text-xs font-mono font-bold text-[var(--r-muted)] transition cursor-pointer"
+        >
+          <span data-heart>♡</span>
+          <span data-i18n="p.grfmij">Me gusta</span>
+          <span data-count class="text-[var(--r-text)] tabular-nums">0</span>
+        </button>
+      ) : (
+        <span id="mmt-lb-bg-label" class="text-[11px] font-mono text-[var(--r-muted)] tabular-nums">Fondo activo: #090D12</span>
+      )}
 
       <div class="flex flex-wrap items-center gap-2">
         <a
           id="mmt-lb-download"
           href="#"
           download=""
-          class="hidden px-4 py-1.5 rounded-xl bg-[var(--r-accent)] text-[#090d12] hover:opacity-90 text-xs font-mono font-bold transition"
+          class="hidden min-h-[44px] inline-flex items-center px-4 rounded-lg bg-[var(--r-accent)] text-[#090d12] hover:opacity-90 text-xs font-mono font-bold transition"
         >
-          Descargar archivo ↓
+          Descargar archivo
         </a>
       </div>
     </div>
@@ -91,11 +122,32 @@
     var stage = document.getElementById('mmt-lb-stage');
     var closeBtn = document.getElementById('mmt-lb-close');
     var bgBtn = document.getElementById('mmt-lb-bg-toggle');
+    var bgLabel = document.getElementById('mmt-lb-bg-label');
     var lbLikeBtn = document.getElementById('mmt-lb-like');
     var dlLink = document.getElementById('mmt-lb-download');
     var setupsLink = document.getElementById('mmt-lb-setups');
     var currentId = '';
     var lightStage = false;
+
+    var STAGE_BASE = 'flex items-center justify-center p-5 sm:p-8 h-[54vh] sm:h-[60vh] overflow-hidden transition-colors';
+    var BG_META = {
+      dark: { cls: 'bg-[#090d12]', label: 'Fondo activo: Oscuro #090D12' },
+      light: { cls: 'bg-white', label: 'Fondo activo: Blanco #FFFFFF' },
+      emerald: { cls: 'bg-[#10b981]', label: 'Fondo activo: Esmeralda #10B981' },
+      checker: { cls: 'mmt-lb-checker', label: 'Fondo activo: Damero transparencia' }
+    };
+
+    function applyStageBg(mode) {
+      if (!stage) return;
+      var key = BG_META[mode] ? mode : 'dark';
+      stage.className = BG_META[key].cls + ' ' + STAGE_BASE;
+      if (bgLabel) bgLabel.textContent = BG_META[key].label;
+      document.querySelectorAll('[data-lb-bg]').forEach(function (b) {
+        var on = b.getAttribute('data-lb-bg') === key;
+        b.style.outline = on ? '2px solid #10b981' : 'none';
+        b.style.outlineOffset = on ? '1px' : '0';
+      });
+    }
 
     function syncLikeButton(btn, id) {
       var isLiked = !!likes[id];
@@ -129,6 +181,12 @@
     }
 
     document.addEventListener('click', function (e) {
+      var lbBgBtn = e.target.closest ? e.target.closest('[data-lb-bg]') : null;
+      if (lbBgBtn) {
+        applyStageBg(lbBgBtn.getAttribute('data-lb-bg') || 'dark');
+        return;
+      }
+
       var likeBtn = e.target.closest ? e.target.closest('[data-like-btn]') : null;
       if (likeBtn) {
         e.preventDefault();
@@ -145,11 +203,15 @@
         var sub = trigger.getAttribute('data-preview-sub') || '';
         var dl = trigger.getAttribute('data-preview-download') || '';
         var setups = trigger.getAttribute('data-preview-setups') || '';
+        var bgPref = trigger.getAttribute('data-preview-bg') || '';
         currentId = trigger.getAttribute('data-preview-id') || src;
         img.setAttribute('src', src);
-        img.setAttribute('alt', title);
+        img.setAttribute('alt', title || 'Vista previa');
         if (titleEl) titleEl.textContent = title;
         if (subEl) subEl.textContent = sub;
+        if (bgPref) {
+          applyStageBg(bgPref);
+        }
         if (dlLink) {
           if (dl) {
             dlLink.setAttribute('href', src);
@@ -193,7 +255,7 @@
     if (bgBtn && stage) {
       bgBtn.addEventListener('click', function () {
         lightStage = !lightStage;
-        stage.className = (lightStage ? 'bg-slate-100' : 'bg-[#090d12]') + ' flex items-center justify-center p-3 sm:p-5 h-[56vh] sm:h-[64vh] overflow-hidden';
+        applyStageBg(lightStage ? 'light' : 'dark');
       });
     }
     document.addEventListener('keydown', function (e) {

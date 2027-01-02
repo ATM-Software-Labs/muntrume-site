@@ -1,6 +1,7 @@
 ---
 import { ROUTES, EXTERNAL } from "../lib/site-links";
 import { OFFICIAL_SOCIAL } from "../lib/social-links";
+import SponsorStrip from "./SponsorStrip.astro";
 const year = Math.max(2027, new Date().getFullYear());
 // Rutas relativas a la raíz: cada nodo (muntru.me / eu.muntru.me) navega dentro de sí mismo.
 const BASE = "";
@@ -197,6 +198,9 @@ const columns: FooterColumn[] = [
         </div>
       ))}
     </div>
+
+    <!-- Partner / Sponsor oficial (aislado del Brand Kit de Muntrume) -->
+    <SponsorStrip variant="footer" surface="auto" />
 
     <div class="mmt-footer__bottom">
       <span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;">

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 128" width="640" height="128" fill="none">
+  <polygon points="40,34 62,34 48,94 26,94" fill="#10B981" stroke="#090D12" stroke-width="4" stroke-linejoin="round" paint-order="stroke fill"/>
+  <polygon points="72,34 84,34 70,94 58,94" fill="#FFFFFF" fill-opacity="0.88" stroke="#090D12" stroke-width="4" stroke-linejoin="round" paint-order="stroke fill"/>
+  <text x="108" y="88" font-family="Arial Black, Arial Narrow, Segoe UI, sans-serif" font-weight="900" font-style="italic" font-size="68" letter-spacing="4" fill="#FFFFFF" stroke="#090D12" stroke-width="10" stroke-linejoin="round" paint-order="stroke fill">MUNTRU<tspan fill="#FFFFFF" stroke="#090D12" stroke-width="10" stroke-linejoin="round" paint-order="stroke fill">.ME</tspan></text>
+</svg>
