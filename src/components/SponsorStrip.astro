@@ -31,9 +31,14 @@ const logoH = isSection ? 30 : isCompact ? 17 : 20;
   aria-label="Partner / Sponsor oficial: Liveryhaus"
 >
   <div class="mmt-sponsor-strip__meta">
-    <span class="mmt-sponsor-strip__tag" data-es="Partner / Sponsor" data-en="Partner / Sponsor">
+    <a
+      href="https://muntru.me/sponsors/"
+      class="mmt-sponsor-strip__tag mmt-sponsor-strip__tag-link"
+      data-es="Partner / Sponsor"
+      data-en="Partner / Sponsor"
+    >
       Partner / Sponsor
-    </span>
+    </a>
     {isSection && (
       <p
         class="mmt-sponsor-strip__note"
@@ -140,6 +145,11 @@ const logoH = isSection ? 30 : isCompact ? 17 : 20;
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--r-muted, #94a3b8);
+    text-decoration: none;
+  }
+  .mmt-sponsor-strip__tag-link:hover {
+    color: var(--r-accent, #10b981);
+    text-decoration: underline;
   }
 
   .mmt-sponsor-strip__sub {

@@ -1,0 +1,108 @@
+{
+  "carId": "aston_martin_vantage_gt4",
+  "displayName": "Aston Martin Vantage GT4",
+  "class": "GT4",
+  "resolution": 2048,
+  "source": "extracted",
+  "hasDynamicSimNumberPlates": true,
+  "needsUvCalibration": false,
+  "safeMargin": 0.15,
+  "slots": {
+    "hood": {
+      "x": 0.2977,
+      "y": 0.258,
+      "w": 0.3969,
+      "h": 0.1786
+    },
+    "side_l": {
+      "x": 0.0496,
+      "y": 0.4068,
+      "w": 0.2381,
+      "h": 0.2183
+    },
+    "side_r": {
+      "x": 0.7045,
+      "y": 0.4068,
+      "w": 0.2381,
+      "h": 0.2183
+    },
+    "wing": {
+      "x": 0.258,
+      "y": 0.8285,
+      "w": 0.4763,
+      "h": 0.0992
+    },
+    "bumper": {
+      "x": 0.2381,
+      "y": 0.0347,
+      "w": 0.5159,
+      "h": 0.0893
+    },
+    "windshield": {
+      "x": 0.2381,
+      "y": 0.1488,
+      "w": 0.5159,
+      "h": 0.0843
+    }
+  },
+  "numberPlates": [
+    {
+      "id": "plate-1",
+      "label": "Placa Dorsal 1",
+      "x": 0.252,
+      "y": 0.0176,
+      "w": 0.0547,
+      "h": 0.043
+    },
+    {
+      "id": "plate-2",
+      "label": "Placa Dorsal 2",
+      "x": 0.4668,
+      "y": 0.3457,
+      "w": 0.0586,
+      "h": 0.0391
+    },
+    {
+      "id": "plate-3",
+      "label": "Placa Dorsal 3",
+      "x": 0.4668,
+      "y": 0.834,
+      "w": 0.0586,
+      "h": 0.0391
+    }
+  ],
+  "seams": [
+    {
+      "id": "seam-outer-top",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 0.012
+    },
+    {
+      "id": "seam-outer-bottom",
+      "x": 0,
+      "y": 0.988,
+      "w": 1,
+      "h": 0.012
+    }
+  ],
+  "availableAssets": {
+    "uvGuide": true,
+    "decal": true,
+    "shell": true,
+    "logos": true,
+    "template": true,
+    "numberPlates": true,
+    "referenceSkins": true
+  },
+  "mapCompleteness": {
+    "found": 6,
+    "total": 6,
+    "missing": []
+  },
+  "counts": {
+    "referenceSkins": 1,
+    "logos": 9
+  }
+}

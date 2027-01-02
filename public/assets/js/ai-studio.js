@@ -1311,6 +1311,11 @@
   let activeArtifactsTab = "cloud";
   let pendingPostLoginAction = null;
   let editorDebounce = null;
+  const artQueue = rootScope.MMTArtifactQueue || null;
+  const publishGuard = artQueue ? artQueue.createPublishGuard(2500) : null;
+  const formSnapshotCache = new Map();
+  let activeBridgeToken = "";
+  let activeArtifactLocalKey = "";
 
   function getVaultToken() {
     try {
@@ -1348,14 +1353,27 @@
     return authed;
   }
 
-  function renderArtifactFrame(artifact) {
+  function getArtifactLocalKey(artifact) {
+    if (!artifact) return "";
+    if (artQueue) return artQueue.makeLocalKey(artifact);
+    return artifact.slug || artifact.title || "artefacto";
+  }
+
+  function renderArtifactFrame(artifact, initialFields) {
     const frame = $("aiArtFrame");
     if (!frame || !artifact) return;
+    const localKey = getArtifactLocalKey(artifact);
+    activeArtifactLocalKey = localKey;
+    const savedFields = Array.isArray(initialFields) ? initialFields : (formSnapshotCache.get(localKey) || []);
     let srcDoc = "";
     if (artifact.type === "html") {
       srcDoc = /<html|<body|<!doctype/i.test(artifact.code)
         ? artifact.code
         : `<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;padding:20px;font-family:system-ui,sans-serif;background:#111317;color:#f3f5f8}</style></head><body>${artifact.code}</body></html>`;
+      if (artQueue) {
+        activeBridgeToken = `mmt_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+        srcDoc = artQueue.injectFormStateBridge(srcDoc, activeBridgeToken, savedFields);
+      }
     } else if (artifact.type === "svg") {
       srcDoc = `<!doctype html><html><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#111317;padding:24px">${artifact.code}</body></html>`;
     } else if (artifact.type === "mermaid") {
@@ -1374,13 +1392,53 @@
     const bar = $("aiArtPublishedBar");
     const link = $("aiArtPubLink");
     const visBtn = $("aiArtPubVis");
+    const copyBtn = $("aiArtPubCopy");
     const pubBtn = $("aiArtPublishBtn");
+    const badge = $("aiArtSyncBadge");
+    const retryBtn = $("aiArtRetrySyncBtn");
     if (!bar || !link || !pubBtn) return;
+
+    const status = currentArtifact?.syncStatus || (currentArtifact?.publishedUrl ? "published" : "draft");
+    if (status === "pending_sync") {
+      bar.hidden = false;
+      bar.classList.add("ai-art-pub-bar--pending");
+      if (badge) {
+        badge.textContent = "Guardado local (pendiente de sync D1)";
+        badge.className = "ai-sync-badge ai-sync-badge--pending";
+      }
+      if (retryBtn) retryBtn.hidden = false;
+      if (currentArtifact?.publishedUrl) {
+        link.hidden = false;
+        link.href = currentArtifact.publishedUrl;
+        link.textContent = currentArtifact.publishedUrl.replace(/^https?:\/\//, "");
+        if (copyBtn) copyBtn.hidden = false;
+      } else {
+        link.hidden = true;
+        link.textContent = "";
+        if (copyBtn) copyBtn.hidden = true;
+      }
+      if (visBtn) visBtn.hidden = true;
+      pubBtn.textContent = "Publicar en ai.muntru.me";
+      return;
+    }
+
+    bar.classList.remove("ai-art-pub-bar--pending");
+    if (retryBtn) retryBtn.hidden = true;
+
     if (currentArtifact?.publishedUrl) {
       bar.hidden = false;
+      if (badge) {
+        badge.textContent = "Publicado";
+        badge.className = "ai-sync-badge ai-sync-badge--ok";
+      }
+      link.hidden = false;
       link.href = currentArtifact.publishedUrl;
       link.textContent = currentArtifact.publishedUrl.replace(/^https?:\/\//, "");
-      if (visBtn) visBtn.textContent = currentArtifact.isPublic === false ? "Privado" : "Público";
+      if (copyBtn) copyBtn.hidden = false;
+      if (visBtn) {
+        visBtn.hidden = false;
+        visBtn.textContent = currentArtifact.isPublic === false ? "Privado" : "Público";
+      }
       pubBtn.textContent = "Actualizar URL";
     } else {
       bar.hidden = true;
@@ -1395,7 +1453,8 @@
       type: artifact.type || "doc",
       lang: artifact.lang || artifact.type || "md",
       code: artifact.code || "",
-      isPublic: artifact.isPublic !== false
+      isPublic: artifact.isPublic !== false,
+      syncStatus: artifact.syncStatus || (artifact.publishedUrl ? "published" : "draft")
     };
     const pane = $("aiArtifactPane");
     const ws = $("aiWorkspace");
@@ -1407,11 +1466,36 @@
     const ed = $("aiArtEditor");
     if (ed) ed.value = currentArtifact.code;
 
+    const localKey = getArtifactLocalKey(currentArtifact);
+    currentArtifact.localKey = localKey;
     renderArtifactFrame(currentArtifact);
     syncPublishedBar();
     switchArtifactTab("preview");
     pane.hidden = false;
     ws.classList.add("has-artifact");
+
+    if (artQueue) {
+      artQueue.getArtifactRecord(localKey).then((saved) => {
+        if (saved && currentArtifact && currentArtifact.localKey === localKey) {
+          if (saved.syncStatus === "pending_sync") {
+            currentArtifact.syncStatus = "pending_sync";
+            if (saved.publishedUrl && !currentArtifact.publishedUrl) currentArtifact.publishedUrl = saved.publishedUrl;
+            syncPublishedBar();
+          }
+        }
+      }).catch(() => {});
+      artQueue.loadFormState(localKey).then((fields) => {
+        if (Array.isArray(fields) && fields.length) {
+          formSnapshotCache.set(localKey, fields);
+          const frame = $("aiArtFrame");
+          if (frame && frame.contentWindow && activeArtifactLocalKey === localKey && activeBridgeToken) {
+            try {
+              frame.contentWindow.postMessage({ type: "mmt-art-restore-form", token: activeBridgeToken, fields }, "*");
+            } catch {}
+          }
+        }
+      }).catch(() => {});
+    }
 
     if (!state.artifacts.some((a) => a.code === currentArtifact.code)) {
       state.artifacts.unshift({ ...currentArtifact, createdAt: Date.now() });
@@ -1419,8 +1503,70 @@
     }
   }
 
+  async function persistPendingLocalFallback(payload, extra) {
+    if (!currentArtifact) return;
+    currentArtifact.title = payload.title;
+    currentArtifact.code = payload.code;
+    currentArtifact.syncStatus = "pending_sync";
+    if (extra?.slug) currentArtifact.slug = extra.slug;
+    if (extra?.publishedUrl) currentArtifact.publishedUrl = extra.publishedUrl;
+    if (artQueue) {
+      const rec = await artQueue.saveArtifactRecord(currentArtifact, {
+        syncStatus: "pending_sync",
+        publishedUrl: currentArtifact.publishedUrl || "",
+        lastError: extra?.reason || "d1_quota_or_offline",
+      });
+      currentArtifact.localKey = rec.localKey;
+    }
+    const localMatch = state.artifacts.find((a) => a.code === currentArtifact.code || (a.title && a.title === currentArtifact.title));
+    if (localMatch) {
+      Object.assign(localMatch, {
+        title: currentArtifact.title,
+        code: currentArtifact.code,
+        syncStatus: "pending_sync",
+        publishedUrl: currentArtifact.publishedUrl || localMatch.publishedUrl || "",
+      });
+    }
+    saveState();
+    syncPublishedBar();
+  }
+
   async function publishCurrentArtifact() {
     if (!currentArtifact) return;
+    const title = ($("aiArtTitleInput")?.value || currentArtifact.title || "Artefacto").trim();
+    const code = $("aiArtEditor")?.value ?? currentArtifact.code;
+    const payload = {
+      id: currentArtifact.cloudId || undefined,
+      slug: currentArtifact.slug || undefined,
+      title,
+      type: currentArtifact.type || "doc",
+      lang: currentArtifact.lang || currentArtifact.type || "md",
+      code,
+      is_public: currentArtifact.isPublic !== false,
+    };
+
+    // Always persist draft in IndexedDB immediately so user edits are never lost
+    let payloadSha = "";
+    if (artQueue) {
+      const saved = await artQueue.saveArtifactRecord({ ...currentArtifact, title, code });
+      currentArtifact.localKey = saved.localKey;
+      payloadSha = saved.sha256;
+    }
+
+    // Cooldown + client SHA-256 deduplication against double-click bursts
+    if (publishGuard) {
+      if (publishGuard.isBusy()) return;
+      if (currentArtifact.syncStatus === "published" && publishGuard.isDuplicate(payloadSha)) {
+        showToast("Sin cambios pendientes · URL ya publicada");
+        return;
+      }
+      const waitMs = publishGuard.remainingCooldownMs();
+      if (waitMs > 0) {
+        showToast(`Espera ${(waitMs / 1000).toFixed(1)}s antes de volver a publicar`);
+        return;
+      }
+    }
+
     const token = getVaultToken();
     if (!token) {
       pendingPostLoginAction = () => publishCurrentArtifact();
@@ -1428,21 +1574,21 @@
       $("aiLoginEmail")?.focus();
       return;
     }
+
+    // Level 3 immediate offline fallback without blocking toast
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      await persistPendingLocalFallback(payload, { reason: "offline" });
+      return;
+    }
+
     const pubBtn = $("aiArtPublishBtn");
+    if (publishGuard) publishGuard.begin();
     if (pubBtn) { pubBtn.disabled = true; pubBtn.textContent = "Publicando…"; }
     try {
       const res = await fetch(`${API_ORIGIN}/api/ai/artifacts/publish`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({
-          id: currentArtifact.cloudId || undefined,
-          slug: currentArtifact.slug || undefined,
-          title: ($("aiArtTitleInput")?.value || currentArtifact.title || "Artefacto").trim(),
-          type: currentArtifact.type || "doc",
-          lang: currentArtifact.lang || currentArtifact.type || "md",
-          code: $("aiArtEditor")?.value ?? currentArtifact.code,
-          is_public: currentArtifact.isPublic !== false
-        })
+        body: JSON.stringify(payload)
       });
       const j = await res.json().catch(() => ({}));
       if (res.status === 401) {
@@ -1450,22 +1596,77 @@
         openModal("aiLoginModal");
         return;
       }
+
+      // Level 2 Edge Fallback (202 Accepted queued_fallback) OR D1 quota/transient 503/429
+      if (
+        res.status === 202 ||
+        j.status === "queued_fallback" ||
+        res.status === 503 ||
+        res.status === 429 ||
+        j.code === "d1_quota_exceeded" ||
+        j.code === "d1_transient_lock"
+      ) {
+        await persistPendingLocalFallback(payload, {
+          slug: j.artifact?.slug,
+          publishedUrl: j.artifact?.url,
+          reason: j.code || j.reason || `http_${res.status}`,
+        });
+        return;
+      }
+
       if (!res.ok || !j.success) throw new Error(j.error || "Error al publicar");
+
       currentArtifact.cloudId = j.artifact.id;
       currentArtifact.slug = j.artifact.slug;
       currentArtifact.publishedUrl = j.artifact.url;
       currentArtifact.isPublic = j.artifact.is_public;
       currentArtifact.title = j.artifact.title;
+      currentArtifact.code = code;
+      currentArtifact.syncStatus = "published";
+      if (publishGuard) publishGuard.recordPublished(payloadSha, j.artifact.url);
+      if (artQueue) {
+        await artQueue.saveArtifactRecord(currentArtifact, { syncStatus: "published", lastError: "" });
+      }
       syncPublishedBar();
       const localMatch = state.artifacts.find((a) => a.code === currentArtifact.code || (a.slug && a.slug === currentArtifact.slug));
-      if (localMatch) Object.assign(localMatch, { cloudId: currentArtifact.cloudId, slug: currentArtifact.slug, publishedUrl: currentArtifact.publishedUrl, title: currentArtifact.title });
+      if (localMatch) Object.assign(localMatch, { cloudId: currentArtifact.cloudId, slug: currentArtifact.slug, publishedUrl: currentArtifact.publishedUrl, title: currentArtifact.title, syncStatus: "published" });
       saveState();
       try { await navigator.clipboard.writeText(j.artifact.url); } catch {}
-      showToast(j.updated ? "URL actualizada y copiada al portapapeles" : `Publicado en ${j.artifact.url.replace(/^https?:\/\//, "")}`);
+      showToast(j.deduplicated ? "Publicado sin cambios (0 escrituras D1)" : (j.updated ? "URL actualizada y copiada al portapapeles" : `Publicado en ${j.artifact.url.replace(/^https?:\/\//, "")}`));
     } catch (err) {
-      showToast(err?.message || "No se pudo publicar el artefacto");
+      // Network failure -> graceful Level 3 IndexedDB persistence instead of losing work
+      await persistPendingLocalFallback(payload, { reason: err?.message || "network_error" });
     } finally {
+      if (publishGuard) publishGuard.end();
       if (pubBtn) pubBtn.disabled = false;
+      syncPublishedBar();
+    }
+  }
+
+  async function retryPendingArtifactSync(silent) {
+    if (!artQueue) return;
+    const retryBtn = $("aiArtRetrySyncBtn");
+    if (retryBtn) { retryBtn.disabled = true; retryBtn.textContent = "Sincronizando…"; }
+    try {
+      const result = await artQueue.syncPendingQueue({
+        apiOrigin: API_ORIGIN,
+        getToken: getVaultToken,
+        onItemSynced(updated, art) {
+          if (currentArtifact && currentArtifact.localKey === updated.localKey) {
+            currentArtifact.cloudId = art.id || currentArtifact.cloudId;
+            currentArtifact.slug = art.slug || currentArtifact.slug;
+            currentArtifact.publishedUrl = art.url || currentArtifact.publishedUrl;
+            currentArtifact.syncStatus = "published";
+            syncPublishedBar();
+          }
+        },
+      });
+      if (!silent) {
+        if (result.synced > 0) showToast(`Sincronizado en ai.muntru.me (${result.synced})`);
+        else if (result.remaining > 0) showToast("D1 sigue limitado · tus datos siguen seguros en local");
+      }
+    } finally {
+      if (retryBtn) { retryBtn.disabled = false; retryBtn.textContent = "Reintentar sync"; }
       syncPublishedBar();
     }
   }
@@ -2323,12 +2524,23 @@
     $("aiArtReload")?.addEventListener("click", () => {
       if (!currentArtifact) return;
       renderArtifactFrame(currentArtifact);
-      showToast("Vista previa reiniciada");
+      const hasSavedForm = (formSnapshotCache.get(activeArtifactLocalKey) || []).length > 0;
+      showToast(hasSavedForm ? "Vista previa recargada (datos conservados)" : "Vista previa reiniciada");
     });
     $("aiArtNewTab")?.addEventListener("click", () => {
       const frame = $("aiArtFrame");
       if (!frame?.srcdoc) return;
-      const blobUrl = URL.createObjectURL(new Blob([frame.srcdoc], { type: "text/html;charset=utf-8" }));
+      let html = frame.srcdoc;
+      if (currentArtifact?.type === "html" && artQueue) {
+        const latestFields = formSnapshotCache.get(activeArtifactLocalKey) || [];
+        if (latestFields.length) {
+          const cleanHtml = /<html|<body|<!doctype/i.test(currentArtifact.code)
+            ? currentArtifact.code
+            : `<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;padding:20px;font-family:system-ui,sans-serif;background:#111317;color:#f3f5f8}</style></head><body>${currentArtifact.code}</body></html>`;
+          html = artQueue.injectFormStateBridge(cleanHtml, "standalone", latestFields);
+        }
+      }
+      const blobUrl = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
       window.open(blobUrl, "_blank", "noopener");
       setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
     });
@@ -2380,6 +2592,15 @@
       editorDebounce = setTimeout(() => renderArtifactFrame(currentArtifact), 350);
     });
     $("aiArtPublishBtn")?.addEventListener("click", publishCurrentArtifact);
+    $("aiArtRetrySyncBtn")?.addEventListener("click", () => retryPendingArtifactSync(false));
+    window.addEventListener("message", (ev) => {
+      const d = ev?.data;
+      if (!d || d.type !== "mmt-art-form-state" || !activeBridgeToken || d.token !== activeBridgeToken) return;
+      if (!activeArtifactLocalKey || !Array.isArray(d.fields)) return;
+      formSnapshotCache.set(activeArtifactLocalKey, d.fields);
+      if (artQueue) artQueue.saveFormState(activeArtifactLocalKey, d.fields).catch(() => {});
+    });
+    window.addEventListener("online", () => { retryPendingArtifactSync(true); });
     $("aiArtPubCopy")?.addEventListener("click", () => {
       if (currentArtifact?.publishedUrl) { navigator.clipboard.writeText(currentArtifact.publishedUrl); showToast("URL copiada al portapapeles"); }
     });

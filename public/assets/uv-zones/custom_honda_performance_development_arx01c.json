@@ -1,0 +1,108 @@
+{
+  "carId": "custom_honda_performance_development_arx01c",
+  "displayName": "Honda Performance Development Arx01c",
+  "class": "GTP",
+  "resolution": 2048,
+  "source": "extracted",
+  "hasDynamicSimNumberPlates": false,
+  "needsUvCalibration": false,
+  "safeMargin": 0.15,
+  "slots": {
+    "hood": {
+      "x": 0.3076,
+      "y": 0.2381,
+      "w": 0.377,
+      "h": 0.1885
+    },
+    "side_l": {
+      "x": 0.0496,
+      "y": 0.4068,
+      "w": 0.2381,
+      "h": 0.2183
+    },
+    "side_r": {
+      "x": 0.7045,
+      "y": 0.4068,
+      "w": 0.2381,
+      "h": 0.2183
+    },
+    "wing": {
+      "x": 0.2183,
+      "y": 0.8235,
+      "w": 0.5556,
+      "h": 0.1091
+    },
+    "bumper": {
+      "x": 0.258,
+      "y": 0.0347,
+      "w": 0.4763,
+      "h": 0.0893
+    },
+    "windshield": {
+      "x": 0.2778,
+      "y": 0.1439,
+      "w": 0.4366,
+      "h": 0.0794
+    }
+  },
+  "numberPlates": [
+    {
+      "id": "plate-1",
+      "label": "Placa Dorsal 1",
+      "x": 0.2129,
+      "y": 0.1934,
+      "w": 0.0547,
+      "h": 0.0352
+    },
+    {
+      "id": "plate-2",
+      "label": "Placa Dorsal 2",
+      "x": 0.1074,
+      "y": 0.2949,
+      "w": 0.0352,
+      "h": 0.0547
+    },
+    {
+      "id": "plate-3",
+      "label": "Placa Dorsal 3",
+      "x": 0.2129,
+      "y": 0.9395,
+      "w": 0.0547,
+      "h": 0.0352
+    }
+  ],
+  "seams": [
+    {
+      "id": "seam-outer-top",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 0.012
+    },
+    {
+      "id": "seam-sharkfin",
+      "x": 0.495,
+      "y": 0.5,
+      "w": 0.01,
+      "h": 0.28
+    }
+  ],
+  "availableAssets": {
+    "uvGuide": true,
+    "decal": true,
+    "shell": true,
+    "logos": true,
+    "template": true,
+    "numberPlates": true,
+    "referenceSkins": false
+  },
+  "mapCompleteness": {
+    "found": 6,
+    "total": 6,
+    "missing": []
+  },
+  "counts": {
+    "referenceSkins": 0,
+    "logos": 9
+  }
+}

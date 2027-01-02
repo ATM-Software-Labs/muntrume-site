@@ -1,0 +1,101 @@
+{
+  "carId": "custom_formula_vee",
+  "displayName": "Formula Vee",
+  "class": "Fórmula",
+  "resolution": 2048,
+  "source": "extracted",
+  "hasDynamicSimNumberPlates": false,
+  "needsUvCalibration": false,
+  "safeMargin": 0.15,
+  "slots": {
+    "hood": {
+      "x": 0.3572,
+      "y": 0.2183,
+      "w": 0.2778,
+      "h": 0.2183
+    },
+    "side_l": {
+      "x": 0.0595,
+      "y": 0.4167,
+      "w": 0.2282,
+      "h": 0.2183
+    },
+    "side_r": {
+      "x": 0.7045,
+      "y": 0.4167,
+      "w": 0.2282,
+      "h": 0.2183
+    },
+    "wing": {
+      "x": 0.2183,
+      "y": 0.8235,
+      "w": 0.5556,
+      "h": 0.1091
+    },
+    "bumper": {
+      "x": 0.2183,
+      "y": 0.0397,
+      "w": 0.5556,
+      "h": 0.0943
+    },
+    "windshield": {
+      "x": 0.3373,
+      "y": 0.1488,
+      "w": 0.3175,
+      "h": 0.0645
+    }
+  },
+  "numberPlates": [
+    {
+      "id": "plate-1",
+      "label": "Placa Dorsal 1",
+      "x": 0.8262,
+      "y": 0.4551,
+      "w": 0.1016,
+      "h": 0.0781
+    },
+    {
+      "id": "plate-2",
+      "label": "Placa Dorsal 2",
+      "x": 0.8262,
+      "y": 0.8809,
+      "w": 0.1016,
+      "h": 0.0781
+    },
+    {
+      "id": "plate-3",
+      "label": "Placa Dorsal 3",
+      "x": 0.3535,
+      "y": 0.6582,
+      "w": 0.0781,
+      "h": 0.0977
+    }
+  ],
+  "seams": [
+    {
+      "id": "seam-outer-top",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 0.012
+    }
+  ],
+  "availableAssets": {
+    "uvGuide": true,
+    "decal": true,
+    "shell": true,
+    "logos": true,
+    "template": true,
+    "numberPlates": true,
+    "referenceSkins": false
+  },
+  "mapCompleteness": {
+    "found": 6,
+    "total": 6,
+    "missing": []
+  },
+  "counts": {
+    "referenceSkins": 0,
+    "logos": 9
+  }
+}

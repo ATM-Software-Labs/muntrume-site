@@ -52,6 +52,10 @@
     "setups:pack": "node scripts/pack-setups.mjs --apply",
     "setups:validate:test": "node --test scripts/setup-fuel-aero-validate.test.mjs",
     "graph:build": "node scripts/muntrume-graph.mjs",
+    "uv:manifest": "node scripts/build-uv-manifest.mjs",
+    "uv:manifest:dry": "node scripts/build-uv-manifest.mjs --dry-run",
+    "uv:roster": "node scripts/sync-iracing-roster.mjs",
+    "skins:batch": "node scripts/batch-skins.mjs",
     "harness:check": "node scripts/muntrume-harness.mjs",
     "harness:loop": "node scripts/muntrume-harness.mjs --loop"
   },

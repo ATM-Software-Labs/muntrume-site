@@ -1,0 +1,117 @@
+{
+  "carId": "custom_dallara_ir01",
+  "displayName": "Dallara Ir01",
+  "class": "Fórmula",
+  "resolution": 2048,
+  "source": "extracted",
+  "hasDynamicSimNumberPlates": false,
+  "needsUvCalibration": false,
+  "safeMargin": 0.15,
+  "slots": {
+    "hood": {
+      "x": 0.3572,
+      "y": 0.2183,
+      "w": 0.2778,
+      "h": 0.2183
+    },
+    "side_l": {
+      "x": 0.0595,
+      "y": 0.4167,
+      "w": 0.2282,
+      "h": 0.2183
+    },
+    "side_r": {
+      "x": 0.7045,
+      "y": 0.4167,
+      "w": 0.2282,
+      "h": 0.2183
+    },
+    "wing": {
+      "x": 0.2183,
+      "y": 0.8235,
+      "w": 0.5556,
+      "h": 0.1091
+    },
+    "bumper": {
+      "x": 0.2183,
+      "y": 0.0397,
+      "w": 0.5556,
+      "h": 0.0943
+    },
+    "windshield": {
+      "x": 0.3373,
+      "y": 0.1488,
+      "w": 0.3175,
+      "h": 0.0645
+    }
+  },
+  "numberPlates": [
+    {
+      "id": "plate-1",
+      "label": "Placa Dorsal 1",
+      "x": 0.8105,
+      "y": 0.5566,
+      "w": 0.043,
+      "h": 0.0625
+    },
+    {
+      "id": "plate-2",
+      "label": "Placa Dorsal 2",
+      "x": 0.6309,
+      "y": 0.9277,
+      "w": 0.0547,
+      "h": 0.043
+    },
+    {
+      "id": "plate-3",
+      "label": "Placa Dorsal 3",
+      "x": 0.9199,
+      "y": 0.95,
+      "w": 0.0547,
+      "h": 0.043
+    },
+    {
+      "id": "plate-4",
+      "label": "Placa Dorsal 4",
+      "x": 0.0215,
+      "y": 0.1426,
+      "w": 0.0508,
+      "h": 0.0391
+    },
+    {
+      "id": "plate-5",
+      "label": "Placa Dorsal 5",
+      "x": 0.0215,
+      "y": 0.2754,
+      "w": 0.0508,
+      "h": 0.0391
+    }
+  ],
+  "seams": [
+    {
+      "id": "seam-outer-top",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 0.012
+    }
+  ],
+  "availableAssets": {
+    "uvGuide": true,
+    "decal": true,
+    "shell": true,
+    "logos": true,
+    "template": true,
+    "numberPlates": true,
+    "referenceSkins": false
+  },
+  "mapCompleteness": {
+    "found": 6,
+    "total": 6,
+    "missing": []
+  },
+  "counts": {
+    "referenceSkins": 0,
+    "logos": 8
+  }
+}

@@ -386,8 +386,10 @@ const aiJsonLd = {
         <button type="button" id="aiArtCopy" class="ai-mini-btn">Copiar</button>
       </div>
       <div id="aiArtPublishedBar" class="ai-art-pub-bar" hidden>
-        <span class="ai-dot"></span>
+        <span class="ai-dot" id="aiArtPubDot"></span>
+        <span id="aiArtSyncBadge" class="ai-sync-badge ai-sync-badge--ok">Publicado</span>
         <a id="aiArtPubLink" href="#" target="_blank" rel="noopener noreferrer" class="ai-art-pub-url"></a>
+        <button type="button" id="aiArtRetrySyncBtn" class="ai-mini-btn ai-mini-btn--warn" hidden>Reintentar sync</button>
         <button type="button" id="aiArtPubCopy" class="ai-mini-btn">Copiar URL</button>
         <button type="button" id="aiArtPubVis" class="ai-mini-btn">Público</button>
       </div>
@@ -1204,15 +1206,38 @@ const aiJsonLd = {
     }
     .ai-art-title-input:hover, .ai-art-title-input:focus { background: var(--ai-surface); border-color: var(--ai-line-strong); }
     .ai-art-pub-bar {
-      display: flex; align-items: center; gap: 8px; padding: 7px 14px;
+      display: flex; align-items: center; gap: 8px; padding: 7px 14px; flex-wrap: wrap;
       background: var(--ai-accent-soft); border-bottom: 1px solid color-mix(in srgb, var(--ai-accent) 32%, var(--ai-line));
-      font-size: 12px;
+      font-size: 12px; font-variant-numeric: tabular-nums;
     }
+    .ai-art-pub-bar--pending {
+      background: rgba(245, 158, 11, 0.10);
+      border-bottom-color: rgba(245, 158, 11, 0.35);
+    }
+    .ai-art-pub-bar--pending .ai-dot { background: #f59e0b; box-shadow: none; }
     .ai-art-pub-bar[hidden] { display: none !important; }
+    .ai-sync-badge {
+      display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 6px;
+      font: 700 10.5px/1 var(--r-mono, ui-monospace, monospace); letter-spacing: 0.02em;
+      border: 1px solid transparent; white-space: nowrap; flex-shrink: 0;
+    }
+    .ai-sync-badge--ok {
+      color: var(--ai-accent); border-color: color-mix(in srgb, var(--ai-accent) 42%, transparent);
+      background: color-mix(in srgb, var(--ai-accent) 12%, transparent);
+    }
+    .ai-sync-badge--pending {
+      color: #f59e0b; border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.12);
+    }
+    .ai-mini-btn--warn {
+      border-color: rgba(245, 158, 11, 0.48); color: #f59e0b; background: rgba(245, 158, 11, 0.10);
+    }
+    .ai-mini-btn--warn:hover { border-color: #f59e0b; color: #fff; background: rgba(245, 158, 11, 0.22); }
     .ai-art-pub-url {
       flex: 1; min-width: 0; font: 600 11.5px var(--r-mono); color: var(--ai-accent);
       text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
+    .ai-art-pub-url[hidden] { display: none !important; }
     .ai-art-pub-url:hover { text-decoration: underline; }
     .ai-art-tabs { display: inline-flex; gap: 4px; background: var(--ai-surface); padding: 2px; border-radius: 8px; border: 1px solid var(--ai-line); }
     .ai-art-tabs button { border: 0; background: transparent; color: var(--ai-muted); padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
@@ -1381,5 +1406,6 @@ const aiJsonLd = {
     }
   </style>
 
-  <script is:inline src="/assets/js/ai-studio.js?v=t394"></script>
+  <script is:inline src="/assets/js/ai-artifact-queue.js?v=t395"></script>
+  <script is:inline src="/assets/js/ai-studio.js?v=t395"></script>
 </Layout>

@@ -1,0 +1,108 @@
+{
+  "carId": "dallara_f3",
+  "displayName": "Dallara F3",
+  "class": "Fórmula",
+  "resolution": 2048,
+  "source": "class-fallback",
+  "hasDynamicSimNumberPlates": true,
+  "needsUvCalibration": false,
+  "safeMargin": 0.15,
+  "slots": {
+    "hood": {
+      "x": 0.36,
+      "y": 0.22,
+      "w": 0.28,
+      "h": 0.22
+    },
+    "side_l": {
+      "x": 0.06,
+      "y": 0.42,
+      "w": 0.23,
+      "h": 0.22
+    },
+    "side_r": {
+      "x": 0.71,
+      "y": 0.42,
+      "w": 0.23,
+      "h": 0.22
+    },
+    "wing": {
+      "x": 0.22,
+      "y": 0.83,
+      "w": 0.56,
+      "h": 0.11
+    },
+    "bumper": {
+      "x": 0.22,
+      "y": 0.04,
+      "w": 0.56,
+      "h": 0.095
+    },
+    "windshield": {
+      "x": 0.34,
+      "y": 0.15,
+      "w": 0.32,
+      "h": 0.065
+    }
+  },
+  "numberPlates": [
+    {
+      "id": "num-nose",
+      "label": "Dorsal Morro",
+      "x": 0.45,
+      "y": 0.24,
+      "w": 0.1,
+      "h": 0.075
+    },
+    {
+      "id": "num-side-l",
+      "label": "Dorsal Pontón Izq",
+      "x": 0.13,
+      "y": 0.46,
+      "w": 0.09,
+      "h": 0.08
+    },
+    {
+      "id": "num-side-r",
+      "label": "Dorsal Pontón Der",
+      "x": 0.78,
+      "y": 0.46,
+      "w": 0.09,
+      "h": 0.08
+    }
+  ],
+  "seams": [
+    {
+      "id": "seam-outer-top",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 0.012
+    }
+  ],
+  "availableAssets": {
+    "uvGuide": false,
+    "decal": false,
+    "shell": false,
+    "logos": false,
+    "template": false,
+    "numberPlates": false,
+    "referenceSkins": true
+  },
+  "mapCompleteness": {
+    "found": 0,
+    "total": 6,
+    "missing": [
+      "uvGuide",
+      "decal",
+      "shell",
+      "logos",
+      "template",
+      "numberPlates"
+    ]
+  },
+  "counts": {
+    "referenceSkins": 4,
+    "logos": 0
+  }
+}

@@ -1,26 +1,80 @@
 /**
- * Muntrume Motorsport · Browser Sponsor ZIP Pack Manager & UV-Safe Layers (skins.muntru.me).
- * Strictly separated from Muntrume's own Brand Kit:
- * - Parses sponsor .zip archives 100% locally in the browser with JSZip (never modifies source ZIP)
- *   or loads untouched official partner manifests from /assets/sponsors/<partner>/manifest.json.
- * - Auto-classifies assets by contrast & proportion, validates alpha channels & edge margins.
- * - Renders UV-safe layers into compositor.ts for live 2D/3D previews and 2048/4096 PNG/TGA flattening.
- * - Never touches studio-app.ts, live.rs, or mmt-redesign.ts.
+ * Muntrume Motorsport · Compact 3-Tab CAD Inspector, Hybrid UV-Zones Loader, Full Layer Stack,
+ * Existing Skin Importer (.png/.tga/.zip) & Structured AI Livery Compiler/Migrator (skins.muntru.me).
+ *
+ * 100% local-first (IndexedDB / localStorage, zero backend uploads).
+ * Strictly isolated from studio-app.ts, live.rs, and mmt-redesign.ts.
  */
 import JSZip from "jszip";
+import { SERIES_DECALS } from "./decals-library";
 import {
   DEFAULT_NUMBER_ZONES,
-  SPONSOR_SAFE_MARGIN_RATIO,
   SPONSOR_UV_SLOTS,
   analyzeAlphaAndMargin,
+  autoFitSponsorLayer,
   buildSponsorCatalogFromEntries,
   classifyContrast,
   classifyProportion,
+  classifySlotLuminanceToContrast,
+  deduplicateSponsorAssets,
   evaluateSponsorLayerSafety,
   getSponsorSlotById,
+  isTextOrWordmarkAsset,
+  normalizeSponsorSlotId,
   resolveSponsorLayerBox,
   suggestSlotFromAsset,
 } from "./sponsor-zip-core.mjs";
+import {
+  detectCarFromName,
+  getStudioCarById,
+  loadFavoriteCarIds,
+  loadRecentCarIds,
+  saveRecentCarId,
+  toggleFavoriteCarId,
+} from "../../studio/carsCatalog";
+import {
+  DISCIPLINE_META,
+  DISCIPLINE_SAFE_ZONES,
+  getIracingCarOrCustom,
+  listCarsByDiscipline,
+  popularityBadgeLabel,
+  type IracingCarItem,
+  type IracingDiscipline,
+} from "../../studio/iracingCars";
+import {
+  buildFallbackCarUvZones,
+  loadCarUvZones,
+  mapStudioSlotToUvSlot,
+  placeSponsorSafely,
+  recommendLiveryhausVariant,
+  type CarUvZonesManifest,
+} from "../uvSafePlacer";
+import {
+  StudioLayersStore,
+  getVisibleRenderLayers,
+  type StudioBlendMode,
+  type StudioLayer,
+} from "../../studio/layersStore";
+import { importExistingSkinFile } from "../../studio/skinImporter";
+import type { LiveryCatalogEntry } from "../../studio/liveryAiCompiler";
+import {
+  compileLiveryPlanV2,
+  parsePromptToLiveryPlanV2,
+  type LiveryPlanV2,
+} from "../../studio/liveryAiV2";
+import {
+  cloneTeamPresetToCar,
+  loadTeamPresets,
+  saveTeamPreset,
+  type TeamLiveryPreset,
+} from "../../studio/teamPresets";
+import {
+  autoFixAllLayers,
+  buildTradingPaintsZip,
+  validateTradingPaintsReadiness,
+} from "../../studio/uvValidator";
+import { inferBaseFinishFromLayers } from "../../studio/specMap";
+import { exportCanvasOffThread } from "../../worker/exportWorker";
 import type { SkinDesignState } from "./types";
 
 export interface SponsorAssetWarning {
@@ -33,9 +87,11 @@ export interface SponsorZipAsset {
   id: string;
   name: string;
   group: string;
+  groupLabel?: string;
   file: string;
   url: string;
   format: "svg" | "png";
+  availableFormats?: string[];
   width: number;
   height: number;
   proportion: string;
@@ -45,13 +101,16 @@ export interface SponsorZipAsset {
   edgeClipped?: boolean;
   minMarginPct?: number;
   warnings: SponsorAssetWarning[];
+  source: "liveryhaus" | "mmt" | "imsa" | "brand";
 }
 
 export interface SponsorUvLayer {
   id: string;
   sponsor: string;
+  source: "liveryhaus" | "mmt" | "imsa" | "brand";
   assetId: string;
   assetName: string;
+  assetFile: string;
   src: string;
   slotId: string;
   assetWidth: number;
@@ -67,12 +126,163 @@ export interface SponsorUvLayer {
   showSafeGuide: boolean;
 }
 
-const STORAGE_LAYERS_KEY = "mmt_skins_sponsor_uv_layers_v1";
+type CompactTabId = "slots" | "layer" | "export";
+type AssetSourceId = "liveryhaus" | "mmt" | "imsa" | "brand";
+
+const STORAGE_LAYERS_KEY = "mmt_skins_studio_layers_v3";
+const STORAGE_VARIANTS_KEY = "mmt_skins_ai_variants_v1";
 const LIVERYHAUS_MANIFEST_URL = "/assets/sponsors/liveryhaus/manifest.json";
 
+const MMT_BRAND_ASSETS: SponsorZipAsset[] = [
+  { id: "mmt-escudo-color", name: "Escudo MMT Color", group: "Escudo", file: "muntrume-escudo-color.png", url: "/assets/brand/muntrume-escudo-color.png", format: "png", width: 1024, height: 1024, proportion: "square-icon", contrast: "neutral", recommendedSlot: "hood", hasAlpha: true, warnings: [], source: "mmt" },
+  { id: "mmt-escudo-white", name: "Escudo MMT Blanco", group: "Escudo", file: "muntrume-escudo-mono-white.svg", url: "/assets/brand/muntrume-escudo-mono-white.svg", format: "svg", width: 1024, height: 1024, proportion: "square-icon", contrast: "dark-bg", recommendedSlot: "hood", hasAlpha: true, warnings: [], source: "mmt" },
+  { id: "mmt-escudo-black", name: "Escudo MMT Negro", group: "Escudo", file: "muntrume-escudo-mono-black.svg", url: "/assets/brand/muntrume-escudo-mono-black.svg", format: "svg", width: 1024, height: 1024, proportion: "square-icon", contrast: "light-bg", recommendedSlot: "hood", hasAlpha: true, warnings: [], source: "mmt" },
+  { id: "mmt-escudo-emerald", name: "Escudo MMT Esmeralda", group: "Escudo", file: "muntrume-escudo-emerald.svg", url: "/assets/brand/muntrume-escudo-emerald.svg", format: "svg", width: 1024, height: 1024, proportion: "square-icon", contrast: "dark-bg", recommendedSlot: "hood", hasAlpha: true, warnings: [], source: "mmt" },
+  { id: "mmt-full-light", name: "MUNTRUME MOTORSPORT Claro", group: "Racing Full", file: "muntrume-racing-full-emerald-light.svg", url: "/assets/brand/muntrume-racing-full-emerald-light.svg", format: "svg", width: 1200, height: 320, proportion: "wide-banner", contrast: "dark-bg", recommendedSlot: "sides_lr", hasAlpha: true, warnings: [], source: "mmt" },
+  { id: "mmt-full-dark", name: "MUNTRUME MOTORSPORT Oscuro", group: "Racing Full", file: "muntrume-racing-full-emerald-dark.svg", url: "/assets/brand/muntrume-racing-full-emerald-dark.svg", format: "svg", width: 1200, height: 320, proportion: "wide-banner", contrast: "light-bg", recommendedSlot: "sides_lr", hasAlpha: true, warnings: [], source: "mmt" },
+  { id: "mmt-full-outline", name: "MUNTRUME MOTORSPORT Outline", group: "Racing Full", file: "muntrume-racing-full-outline.svg", url: "/assets/brand/muntrume-racing-full-outline.svg", format: "svg", width: 1200, height: 320, proportion: "wide-banner", contrast: "dark-bg", recommendedSlot: "sides_lr", hasAlpha: true, warnings: [], source: "mmt" },
+  { id: "mmt-wordmark-light", name: "MUNTRUME Wordmark Blanco", group: "Wordmark", file: "muntrume-racing-wordmark-light.svg", url: "/assets/brand/muntrume-racing-wordmark-light.svg", format: "svg", width: 1200, height: 220, proportion: "wide-banner", contrast: "dark-bg", recommendedSlot: "rear_wing", hasAlpha: true, warnings: [], source: "mmt" },
+  { id: "mmt-wordmark-dark", name: "MUNTRUME Wordmark Oscuro", group: "Wordmark", file: "muntrume-racing-wordmark-dark.svg", url: "/assets/brand/muntrume-racing-wordmark-dark.svg", format: "svg", width: 1200, height: 220, proportion: "wide-banner", contrast: "light-bg", recommendedSlot: "rear_wing", hasAlpha: true, warnings: [], source: "mmt" },
+  { id: "mmt-wordmark-emerald", name: "MUNTRUME Wordmark Esmeralda", group: "Wordmark", file: "muntrume-racing-wordmark-emerald.svg", url: "/assets/brand/muntrume-racing-wordmark-emerald.svg", format: "svg", width: 1200, height: 220, proportion: "wide-banner", contrast: "dark-bg", recommendedSlot: "rear_wing", hasAlpha: true, warnings: [], source: "mmt" },
+  { id: "mmt-domain-light", name: "muntru.me Blanco", group: "Dominio", file: "muntrume-domain-light.svg", url: "/assets/brand/muntrume-domain-light.svg", format: "svg", width: 1200, height: 200, proportion: "wide-banner", contrast: "dark-bg", recommendedSlot: "bumpers", hasAlpha: true, warnings: [], source: "mmt" },
+  { id: "mmt-domain-dark", name: "muntru.me Oscuro", group: "Dominio", file: "muntrume-domain-dark.svg", url: "/assets/brand/muntrume-domain-dark.svg", format: "svg", width: 1200, height: 200, proportion: "wide-banner", contrast: "light-bg", recommendedSlot: "bumpers", hasAlpha: true, warnings: [], source: "mmt" },
+  { id: "mmt-domain-outline", name: "muntru.me Outline", group: "Dominio", file: "muntrume-domain-outline.svg", url: "/assets/brand/muntrume-domain-outline.svg", format: "svg", width: 1200, height: 200, proportion: "wide-banner", contrast: "dark-bg", recommendedSlot: "bumpers", hasAlpha: true, warnings: [], source: "mmt" },
+  { id: "mmt-visor-light", name: "Parabrisas MUNTRUME Claro", group: "Parabrisas", file: "muntrume-visor-strip-light.svg", url: "/assets/brand/muntrume-visor-strip-light.svg", format: "svg", width: 1600, height: 220, proportion: "wide-banner", contrast: "dark-bg", recommendedSlot: "windshield", hasAlpha: true, warnings: [], source: "mmt" },
+  { id: "mmt-visor-dark", name: "Parabrisas MUNTRUME Oscuro", group: "Parabrisas", file: "muntrume-visor-strip-dark.svg", url: "/assets/brand/muntrume-visor-strip-dark.svg", format: "svg", width: 1600, height: 220, proportion: "wide-banner", contrast: "light-bg", recommendedSlot: "windshield", hasAlpha: true, warnings: [], source: "mmt" },
+  { id: "mmt-monogram", name: "Monograma MTM", group: "Monograma", file: "muntrume-monogram-mtm.svg", url: "/assets/brand/muntrume-monogram-mtm.svg", format: "svg", width: 800, height: 420, proportion: "wordmark", contrast: "dark-bg", recommendedSlot: "hood", hasAlpha: true, warnings: [], source: "mmt" },
+];
+
+const LOCAL_BRAND_LOGOS: Array<{ id: string; name: string; file: string; keywords: string[]; contrast: "dark-bg" | "light-bg" | "neutral" }> = [
+  { id: "brand-porsche", name: "Porsche", file: "logo-porsche.svg", keywords: ["porsche", "911", "992", "gt3 r", "cayman", "963", "cup"], contrast: "neutral" },
+  { id: "brand-ferrari", name: "Ferrari", file: "logo-ferrari.svg", keywords: ["ferrari", "296", "488", "499p"], contrast: "neutral" },
+  { id: "brand-mercedes", name: "Mercedes-AMG", file: "logo-mercedes.svg", keywords: ["mercedes", "amg"], contrast: "dark-bg" },
+  { id: "brand-bmw", name: "BMW M", file: "logo-bmw.svg", keywords: ["bmw", "m4", "m8", "m hybrid", "g82"], contrast: "neutral" },
+  { id: "brand-lamborghini", name: "Lamborghini", file: "logo-lambo.svg", keywords: ["lamborghini", "huracan", "temerario"], contrast: "neutral" },
+  { id: "brand-mclaren", name: "McLaren", file: "logo-mclaren.svg", keywords: ["mclaren", "720s", "570s", "mp4"], contrast: "neutral" },
+  { id: "brand-aston", name: "Aston Martin", file: "logo-aston.svg", keywords: ["aston", "vantage", "valkyrie"], contrast: "dark-bg" },
+  { id: "brand-ford", name: "Ford Mustang", file: "logo-ford.svg", keywords: ["ford", "mustang"], contrast: "neutral" },
+  { id: "brand-chevy", name: "Chevrolet Corvette", file: "logo-chevy.svg", keywords: ["chevrolet", "corvette", "camaro", "z06"], contrast: "neutral" },
+  { id: "brand-audi", name: "Audi Sport", file: "logo-audi.svg", keywords: ["audi", "r8", "rs3"], contrast: "dark-bg" },
+  { id: "brand-cadillac", name: "Cadillac", file: "logo-cadillac.svg", keywords: ["cadillac", "v-series"], contrast: "neutral" },
+  { id: "brand-acura", name: "Acura", file: "logo-acura.svg", keywords: ["acura", "arx", "nsx"], contrast: "dark-bg" },
+  { id: "brand-toyota", name: "Toyota Gazoo", file: "logo-toyota.svg", keywords: ["toyota", "gr86", "supra", "camry"], contrast: "neutral" },
+  { id: "brand-honda", name: "Honda", file: "logo-honda.svg", keywords: ["honda", "civic"], contrast: "neutral" },
+  { id: "brand-hyundai", name: "Hyundai N", file: "logo-hyundai.svg", keywords: ["hyundai", "elantra", "veloster"], contrast: "dark-bg" },
+  { id: "brand-mazda", name: "Mazda", file: "logo-mazda.svg", keywords: ["mazda", "mx-5", "mx5"], contrast: "dark-bg" },
+  { id: "brand-dallara", name: "Dallara", file: "logo-dallara.svg", keywords: ["dallara", "p217", "f3", "ir18", "sf23", "sfl"], contrast: "neutral" },
+  { id: "brand-ligier", name: "Ligier", file: "logo-ligier.svg", keywords: ["ligier", "js p320"], contrast: "neutral" },
+];
+
+function makeClassPillSvg(label: string, accent: string, bg: string, fg: string): string {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 112" width="720" height="224"><rect x="4" y="4" width="352" height="104" rx="14" fill="${bg}" stroke="${accent}" stroke-width="6"/><text x="180" y="72" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-size="48" font-weight="900" letter-spacing="4" fill="${fg}">${label}</text></svg>`;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
+function buildImsaLocalAssets(): SponsorZipAsset[] {
+  const localSeries = SERIES_DECALS.filter((d) => d.src.startsWith("data:")).map((d) => ({
+    id: d.id,
+    name: d.label,
+    group: d.id.includes("imsa") ? "IMSA" : "iRacing",
+    file: `${d.id}.svg`,
+    url: d.src,
+    format: "svg" as const,
+    width: 640,
+    height: 220,
+    proportion: "wordmark",
+    contrast: (d.id.includes("light") || d.id.includes("gtp") || d.id.includes("gtd-pro") ? "light-bg" : "dark-bg") as "dark-bg" | "light-bg" | "neutral",
+    recommendedSlot: "bumpers",
+    hasAlpha: true,
+    warnings: [],
+    source: "imsa" as const,
+  }));
+
+  const extraClasses: SponsorZipAsset[] = [
+    { id: "cls-gt3-dark", name: "GT3 Clase (Oscuro)", group: "Clases", file: "gt3-class-dark.svg", url: makeClassPillSvg("GT3", "#10b981", "#090d12", "#f8fafc"), format: "svg", width: 720, height: 224, proportion: "wordmark", contrast: "dark-bg", recommendedSlot: "sides_lr", hasAlpha: true, warnings: [], source: "imsa" },
+    { id: "cls-gt3-light", name: "GT3 Clase (Claro)", group: "Clases", file: "gt3-class-light.svg", url: makeClassPillSvg("GT3", "#0f172a", "#ffffff", "#090d12"), format: "svg", width: 720, height: 224, proportion: "wordmark", contrast: "light-bg", recommendedSlot: "sides_lr", hasAlpha: true, warnings: [], source: "imsa" },
+    { id: "cls-cup-dark", name: "PORSCHE CUP", group: "Clases", file: "cup-class-dark.svg", url: makeClassPillSvg("CUP", "#ef4444", "#090d12", "#f8fafc"), format: "svg", width: 720, height: 224, proportion: "wordmark", contrast: "dark-bg", recommendedSlot: "sides_lr", hasAlpha: true, warnings: [], source: "imsa" },
+    { id: "cls-gt4-dark", name: "GT4 Clase (Oscuro)", group: "Clases", file: "gt4-class-dark.svg", url: makeClassPillSvg("GT4", "#38bdf8", "#090d12", "#f8fafc"), format: "svg", width: 720, height: 224, proportion: "wordmark", contrast: "dark-bg", recommendedSlot: "sides_lr", hasAlpha: true, warnings: [], source: "imsa" },
+    { id: "cls-endurance", name: "ENDURANCE 24H", group: "Clases", file: "endurance-24h.svg", url: makeClassPillSvg("24H", "#f59e0b", "#090d12", "#f8fafc"), format: "svg", width: 720, height: 224, proportion: "wordmark", contrast: "dark-bg", recommendedSlot: "rear_wing", hasAlpha: true, warnings: [], source: "imsa" },
+  ];
+
+  return [...localSeries, ...extraClasses];
+}
+
+function buildBrandAssets(activeCarLabel: string): SponsorZipAsset[] {
+  const carLow = activeCarLabel.toLowerCase();
+  const list: SponsorZipAsset[] = LOCAL_BRAND_LOGOS.map((b) => ({
+    id: b.id,
+    name: b.name,
+    group: b.keywords.some((kw) => carLow.includes(kw)) ? "Coche activo" : "Fabricantes",
+    file: b.file,
+    url: `/assets/skins/brands/${b.file}`,
+    format: "svg",
+    width: 512,
+    height: 256,
+    proportion: "wordmark",
+    contrast: b.contrast,
+    recommendedSlot: "hood",
+    hasAlpha: true,
+    warnings: [],
+    source: "brand",
+  }));
+
+  list.sort((a, b) => {
+    const aMatch = a.group === "Coche activo" ? 0 : 1;
+    const bMatch = b.group === "Coche activo" ? 0 : 1;
+    if (aMatch !== bMatch) return aMatch - bMatch;
+    return a.name.localeCompare(b.name);
+  });
+  return list;
+}
+
 const imageCache = new Map<string, HTMLImageElement>();
-let activeSponsorLayers: SponsorUvLayer[] = [];
+const layersStore = new StudioLayersStore();
+let activeCarZones: CarUvZonesManifest = buildFallbackCarUvZones("ferrari_296_gt3");
 let showAllSafeGuides = true;
+let onLayerSelectedFromCanvas: ((layerId: string) => void) | null = null;
+
+function mapSlotFromUvToCad(slot: string | null | undefined): string {
+  if (!slot) return "sides_lr";
+  if (slot === "side_l" || slot === "side_r" || slot === "left_side" || slot === "right_side" || slot === "sides_lr") {
+    return "sides_lr";
+  }
+  if (slot === "wing" || slot === "rear_wing") return "rear_wing";
+  if (slot === "bumper" || slot === "bumpers") return "bumpers";
+  if (slot === "hood") return "hood";
+  if (slot === "windshield") return "windshield";
+  return normalizeSponsorSlotId(slot);
+}
+
+function toLegacySponsorLayer(l: StudioLayer): SponsorUvLayer {
+  return {
+    id: l.id,
+    sponsor: l.sourceTag === "liveryhaus" ? "Liveryhaus" : (l.sourceTag || "MMT").toUpperCase(),
+    source: l.sourceTag === "mmt" || l.sourceTag === "imsa" || l.sourceTag === "brand" ? l.sourceTag : "liveryhaus",
+    assetId: l.id,
+    assetName: l.name,
+    assetFile: l.assetFile || l.name,
+    src: l.src || "",
+    slotId: mapSlotFromUvToCad(l.slot),
+    assetWidth: l.assetWidth || 1024,
+    assetHeight: l.assetHeight || 256,
+    scale: l.transform.scaleX || 0.9,
+    scaleY: l.transform.scaleY || l.transform.scaleX || 0.9,
+    offsetX: l.transform.x || 0,
+    offsetY: l.transform.y || 0,
+    rotationDeg: l.transform.rotation || 0,
+    flipX: Boolean(l.transform.mirrorX),
+    lockRatio: true,
+    visible: l.visible,
+    showSafeGuide: true,
+  };
+}
+
+export function getActiveSponsorUvLayers(): SponsorUvLayer[] {
+  return layersStore
+    .getState()
+    .present.filter((l) => l.kind === "sponsor" || l.kind === "decal")
+    .map(toLegacySponsorLayer);
+}
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   const cached = imageCache.get(src);
@@ -86,7 +296,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
       imageCache.set(src, img);
       resolve(img);
     };
-    img.onerror = () => reject(new Error("No se pudo decodificar la imagen del sponsor."));
+    img.onerror = () => reject(new Error("No se pudo decodificar la imagen."));
     img.src = src;
   });
 }
@@ -105,7 +315,6 @@ async function inspectImageMetrics(src: string, filePath: string): Promise<{
   const natW = img.naturalWidth || 512;
   const natH = img.naturalHeight || 128;
 
-  // Sample onto a bounded offscreen canvas (max 256px) for fast deterministic alpha & margin inspection
   const maxDim = 256;
   const scale = Math.min(1, maxDim / Math.max(natW, natH));
   const sw = Math.max(8, Math.round(natW * scale));
@@ -146,50 +355,12 @@ async function inspectImageMetrics(src: string, filePath: string): Promise<{
   };
 }
 
-function getActiveNumberZones(state?: SkinDesignState): Array<{ id: string; label: string; x: number; y: number; w: number; h: number }> {
-  const z = (state as unknown as { zones?: Record<string, { x: number; y: number; w: number; h: number }> })?.zones;
-  if (!z) return DEFAULT_NUMBER_ZONES;
-  const out: Array<{ id: string; label: string; x: number; y: number; w: number; h: number }> = [];
-  if (z.leftDoor) {
-    out.push({
-      id: "num-door-l",
-      label: "Dorsal Lateral Izq",
-      x: z.leftDoor.x + z.leftDoor.w * 0.25,
-      y: z.leftDoor.y + z.leftDoor.h * 0.2,
-      w: z.leftDoor.w * 0.45,
-      h: z.leftDoor.h * 0.45,
-    });
-  }
-  if (z.rightDoor) {
-    out.push({
-      id: "num-door-r",
-      label: "Dorsal Lateral Der",
-      x: z.rightDoor.x + z.rightDoor.w * 0.25,
-      y: z.rightDoor.y + z.rightDoor.h * 0.2,
-      w: z.rightDoor.w * 0.45,
-      h: z.rightDoor.h * 0.45,
-    });
-  }
-  if (z.hood) {
-    out.push({
-      id: "num-hood",
-      label: "Dorsal Capó",
-      x: z.hood.x + z.hood.w * 0.3,
-      y: z.hood.y + z.hood.h * 0.55,
-      w: z.hood.w * 0.4,
-      h: z.hood.h * 0.35,
-    });
-  }
-  return out.length > 0 ? out : DEFAULT_NUMBER_ZONES;
-}
-
 function persistLayers(): void {
   try {
-    // Only persist non-blob URLs so local static sponsor assets survive reload cleanly
-    const serializable = activeSponsorLayers.filter((l) => !l.src.startsWith("blob:"));
+    const serializable = layersStore.getState().present.filter((l) => !(l.src && l.src.startsWith("blob:")));
     localStorage.setItem(STORAGE_LAYERS_KEY, JSON.stringify(serializable));
   } catch {
-    /* ignore storage quota errors */
+    /* ignore storage quota */
   }
 }
 
@@ -199,25 +370,18 @@ function restorePersistedLayers(): void {
     if (!raw) return;
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed)) {
-      activeSponsorLayers = parsed.filter((x) => x && typeof x.src === "string" && typeof x.slotId === "string");
+      const valid = parsed.filter((x) => x && typeof x.id === "string" && typeof x.kind === "string");
+      layersStore.dispatch({ type: "INIT", layers: valid, selectedLayerId: null });
     }
   } catch {
     /* ignore corrupt storage */
   }
 }
 
-export function getActiveSponsorUvLayers(): SponsorUvLayer[] {
-  return activeSponsorLayers;
-}
-
-/**
- * Trigger studio-app.ts to re-render BOTH the 2D UV canvas and the 3D PBR texture
- * without modifying studio-app.ts (dispatches an idempotent input event on the current base color).
- */
 function triggerStudioRedraw(): void {
-  const baseColor = document.getElementById("skColorBase") as HTMLInputElement | null;
-  if (baseColor) {
-    baseColor.dispatchEvent(new Event("input", { bubbles: true }));
+  const primaryColor = document.getElementById("skColorPrimary") as HTMLInputElement | null;
+  if (primaryColor) {
+    primaryColor.dispatchEvent(new Event("input", { bubbles: true }));
     return;
   }
   const anyRange = document.querySelector<HTMLInputElement>("#skStudioShell input[type='range']");
@@ -226,21 +390,199 @@ function triggerStudioRedraw(): void {
   }
 }
 
+function sampleSlotMeanLuminance(slotId: string): number | null {
+  const canvas = document.getElementById("skUvCanvas") as HTMLCanvasElement | null;
+  if (!canvas || canvas.width < 16 || canvas.height < 16) return null;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return null;
+
+  const uvSlot = mapStudioSlotToUvSlot(slotId);
+  const slotRect = activeCarZones.slots[uvSlot] || getSponsorSlotById(slotId).rect;
+  const rx = Math.max(0, Math.floor(slotRect.x * canvas.width));
+  const ry = Math.max(0, Math.floor(slotRect.y * canvas.height));
+  const rw = Math.max(4, Math.min(canvas.width - rx, Math.floor(slotRect.w * canvas.width)));
+  const rh = Math.max(4, Math.min(canvas.height - ry, Math.floor(slotRect.h * canvas.height)));
+
+  try {
+    const data = ctx.getImageData(rx, ry, rw, rh).data;
+    const stepX = Math.max(1, Math.floor(rw / 12));
+    const stepY = Math.max(1, Math.floor(rh / 12));
+    let sum = 0;
+    let count = 0;
+    for (let y = 0; y < rh; y += stepY) {
+      for (let x = 0; x < rw; x += stepX) {
+        const idx = (y * rw + x) * 4;
+        if (data[idx + 3] < 20) continue;
+        sum += 0.2126 * data[idx] + 0.7152 * data[idx + 1] + 0.0722 * data[idx + 2];
+        count++;
+      }
+    }
+    if (count === 0) return null;
+    return Math.round(sum / count);
+  } catch {
+    return null;
+  }
+}
+
+function drawTransformedImage(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  px: { cx: number; cy: number; w: number; h: number },
+  rotationDeg: number,
+  flipX: boolean,
+  opacity = 1,
+  blendMode: StudioBlendMode = "source-over",
+): void {
+  ctx.save();
+  ctx.globalAlpha = Math.max(0, Math.min(1, opacity));
+  ctx.globalCompositeOperation = blendMode;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.translate(px.cx, px.cy);
+  if (rotationDeg) ctx.rotate((rotationDeg * Math.PI) / 180);
+  if (flipX) ctx.scale(-1, 1);
+  ctx.drawImage(img, -px.w / 2, -px.h / 2, px.w, px.h);
+  ctx.restore();
+}
+
+function drawVectorStripeLayer(ctx: CanvasRenderingContext2D, layer: StudioLayer, size: number): void {
+  const st = layer.stripeConfig;
+  if (!st) return;
+  ctx.save();
+  ctx.globalAlpha = Math.max(0, Math.min(1, layer.opacity));
+  ctx.globalCompositeOperation = layer.blendMode;
+  ctx.translate(size * 0.5 + layer.transform.x * size, size * 0.5 + layer.transform.y * size);
+  ctx.rotate(((layer.transform.rotation || st.angle || 0) * Math.PI) / 180);
+  const bandH = Math.max(6, st.thickness * size * (layer.transform.scaleY || 1));
+  const offsetY = (st.position - 0.5) * size * 0.45;
+  ctx.fillStyle = st.color;
+  if (st.type === "racing") {
+    ctx.fillRect(-size, offsetY - bandH * 0.65, size * 2, bandH * 0.45);
+    ctx.fillRect(-size, offsetY + bandH * 0.2, size * 2, bandH * 0.45);
+  } else {
+    ctx.fillRect(-size, offsetY - bandH * 0.5, size * 2, bandH);
+    if (st.secondaryColor) {
+      ctx.fillStyle = st.secondaryColor;
+      ctx.fillRect(-size, offsetY + bandH * 0.56, size * 2, Math.max(3, bandH * 0.14));
+    }
+  }
+  ctx.restore();
+}
+
+function drawSlotGuideRect(
+  ctx: CanvasRenderingContext2D,
+  slotBox: { x: number; y: number; w: number; h: number },
+  safeBox: { x: number; y: number; w: number; h: number },
+  size: number,
+  level: "green" | "amber" | "red",
+  isSelected: boolean,
+  tagLabel?: string,
+): void {
+  const colorMain =
+    level === "red"
+      ? "rgba(239, 68, 68, 0.92)"
+      : level === "amber"
+        ? "rgba(245, 158, 11, 0.92)"
+        : isSelected
+          ? "rgba(16, 185, 129, 0.95)"
+          : "rgba(16, 185, 129, 0.42)";
+  const colorSafe =
+    level === "red"
+      ? "rgba(248, 113, 113, 0.72)"
+      : level === "amber"
+        ? "rgba(251, 191, 36, 0.8)"
+        : "rgba(52, 211, 153, 0.52)";
+
+  ctx.save();
+  ctx.strokeStyle = colorMain;
+  ctx.lineWidth = Math.max(1.5, size * (isSelected ? 0.0022 : 0.0012));
+  ctx.setLineDash(isSelected ? [] : [Math.max(4, size * 0.004), Math.max(4, size * 0.004)]);
+  ctx.strokeRect(slotBox.x * size, slotBox.y * size, slotBox.w * size, slotBox.h * size);
+
+  ctx.strokeStyle = colorSafe;
+  ctx.lineWidth = Math.max(1, size * 0.0011);
+  ctx.setLineDash([Math.max(3, size * 0.003), Math.max(3, size * 0.003)]);
+  ctx.strokeRect(safeBox.x * size, safeBox.y * size, safeBox.w * size, safeBox.h * size);
+
+  if (tagLabel) {
+    ctx.setLineDash([]);
+    const fontSize = Math.max(10, Math.round(size * 0.0105));
+    ctx.font = `700 ${fontSize}px ui-monospace, Consolas, monospace`;
+    const tw = ctx.measureText(tagLabel).width + 10;
+    const th = fontSize + 6;
+    const tx = slotBox.x * size;
+    const ty = Math.max(2, slotBox.y * size - th - 2);
+    ctx.fillStyle =
+      level === "red"
+        ? "rgba(153, 27, 27, 0.92)"
+        : level === "amber"
+          ? "rgba(146, 64, 14, 0.92)"
+          : "rgba(6, 78, 59, 0.9)";
+    ctx.fillRect(tx, ty, tw, th);
+    ctx.fillStyle = "#f8fafc";
+    ctx.fillText(tagLabel, tx + 5, ty + fontSize + 1);
+  }
+  ctx.restore();
+}
+
 /**
  * Called by compositor.ts -> renderSkinToCanvas() for BOTH live 2D/3D rendering AND 2048/4096 PNG/TGA export.
- * Flattens all visible sponsor UV layers cleanly onto the livery; draws >=15% safe-zone guides only in 2D editor mode.
+ * Renders the full ordered StudioLayersStore stack (imported_base / ghost reference, AI stripes, and UV-safe sponsors).
  */
 export async function renderSponsorZipLayersToContext(
   ctx: CanvasRenderingContext2D,
-  state: SkinDesignState,
+  _state: SkinDesignState,
   size: number,
   opts: { forExport?: boolean; for3dPreview?: boolean } = {},
 ): Promise<void> {
-  if (activeSponsorLayers.length === 0) return;
-  const numZones = getActiveNumberZones(state);
+  const storeState = layersStore.getState();
+  const visibleLayers = getVisibleRenderLayers(storeState);
+  if (visibleLayers.length === 0) return;
 
-  for (const layer of activeSponsorLayers) {
-    if (!layer.visible) continue;
+  const numZones = activeCarZones.numberPlates.length > 0 ? activeCarZones.numberPlates : DEFAULT_NUMBER_ZONES;
+
+  for (const layer of visibleLayers) {
+    // Skip ghost reference layers during final export so tracing guides are never baked into Trading Paints TGA
+    if (opts.forExport && layer.ghostReference) continue;
+
+    if (layer.kind === "base") {
+      if (layer.src) {
+        try {
+          const img = await loadImage(layer.src);
+          drawTransformedImage(
+            ctx,
+            img,
+            {
+              cx: size * 0.5 + layer.transform.x * size,
+              cy: size * 0.5 + layer.transform.y * size,
+              w: size * (layer.transform.scaleX || 1),
+              h: size * (layer.transform.scaleY || 1),
+            },
+            layer.transform.rotation,
+            layer.transform.mirrorX,
+            layer.opacity,
+            layer.blendMode,
+          );
+        } catch {
+          /* ignore */
+        }
+      } else if (layer.fillColor) {
+        ctx.save();
+        ctx.globalAlpha = layer.opacity;
+        ctx.globalCompositeOperation = layer.blendMode;
+        ctx.fillStyle = layer.fillColor;
+        ctx.fillRect(0, 0, size, size);
+        ctx.restore();
+      }
+      continue;
+    }
+
+    if (layer.kind === "stripe") {
+      drawVectorStripeLayer(ctx, layer, size);
+      continue;
+    }
+
+    if (!layer.src) continue;
     let img: HTMLImageElement;
     try {
       img = await loadImage(layer.src);
@@ -248,91 +590,192 @@ export async function renderSponsorZipLayersToContext(
       continue;
     }
 
-    const box = resolveSponsorLayerBox(layer, size);
-    const { px, flipX, rotationDeg } = box;
+    const legacy = toLegacySponsorLayer(layer);
+    const box = resolveSponsorLayerBox(legacy, size);
+    const singleSideOnly = layer.slot === "side_l" || layer.slot === "side_r";
+    const drawPrimary = layer.slot !== "side_r";
+    const drawPaired = Boolean(box.paired) && (!singleSideOnly || layer.slot === "side_r");
 
-    ctx.save();
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
-    ctx.translate(px.cx, px.cy);
-    if (rotationDeg) {
-      ctx.rotate((rotationDeg * Math.PI) / 180);
+    if (drawPrimary) {
+      drawTransformedImage(ctx, img, box.px, box.rotationDeg, box.flipX, layer.opacity, layer.blendMode);
     }
-    if (flipX) {
-      ctx.scale(-1, 1);
+    if (drawPaired && box.paired) {
+      drawTransformedImage(ctx, img, box.paired.px, box.rotationDeg, box.flipX, layer.opacity, layer.blendMode);
     }
-    ctx.drawImage(img, -px.w / 2, -px.h / 2, px.w, px.h);
-    ctx.restore();
 
-    // Draw safe-zone >= 15% and seam/number alerts ONLY in live 2D UV view (never baked into PNG/TGA or 3D)
-    if (!opts.forExport && !opts.for3dPreview && (showAllSafeGuides || layer.showSafeGuide)) {
-      const safety = evaluateSponsorLayerSafety(layer, numZones);
-      const sb = safety.slotBox;
-      const safeB = safety.safeBox;
+    if (!opts.forExport && !opts.for3dPreview && showAllSafeGuides) {
+      const safety = evaluateSponsorLayerSafety(legacy, numZones);
+      const isSelected = layer.id === storeState.selectedLayerId;
+      const level = safety.trafficLight.level as "green" | "amber" | "red";
+      const tag = `${box.slot.label.toUpperCase()} · ${safety.trafficLight.label}${box.flipX ? " · MIRROR X" : ""}`;
+      if (drawPrimary) {
+        drawSlotGuideRect(ctx, safety.slotBox, safety.safeBox, size, level, isSelected, tag);
+      }
+      if (drawPaired && safety.pairedSlotBox && safety.pairedSafeBox) {
+        drawSlotGuideRect(
+          ctx,
+          safety.pairedSlotBox,
+          safety.pairedSafeBox,
+          size,
+          level,
+          isSelected,
+          drawPrimary ? undefined : tag,
+        );
+      }
+    }
+  }
 
+  // Soft-red translucent audit overlay for areas violating safe-zone >= 15%, numberPlates or mirrored wordmarks
+  // Visible in both 2D UV and 3D preview (never baked into final PNG/TGA export!)
+  if (!opts.forExport) {
+    const validation = validateTradingPaintsReadiness(storeState.present, activeCarZones);
+    if (validation.highlightZones.length > 0) {
       ctx.save();
-      // Outer UV slot boundary (seam boundary)
-      ctx.strokeStyle = safety.ok ? "rgba(16, 185, 129, 0.55)" : "rgba(239, 68, 68, 0.9)";
-      ctx.lineWidth = Math.max(1.5, size * 0.0014);
-      ctx.setLineDash([Math.max(4, size * 0.004), Math.max(4, size * 0.004)]);
-      ctx.strokeRect(sb.x * size, sb.y * size, sb.w * size, sb.h * size);
-
-      // Inner >= 15% safe-zone guide
-      ctx.strokeStyle = safety.ok ? "rgba(52, 211, 153, 0.7)" : "rgba(245, 158, 11, 0.9)";
-      ctx.setLineDash([Math.max(3, size * 0.003), Math.max(3, size * 0.003)]);
-      ctx.strokeRect(safeB.x * size, safeB.y * size, safeB.w * size, safeB.h * size);
-
-      // Compact tag
-      ctx.setLineDash([]);
-      const fontSize = Math.max(10, Math.round(size * 0.011));
-      ctx.font = `700 ${fontSize}px ui-monospace, Consolas, monospace`;
-      const tagText = safety.ok
-        ? `${box.slot.label.toUpperCase()} · SAFE >=${Math.round(SPONSOR_SAFE_MARGIN_RATIO * 100)}%${flipX ? " · MIRROR X" : ""}`
-        : `${box.slot.label.toUpperCase()} · ${safety.alerts[0]?.code || "ALERTA"}`;
-      const tw = ctx.measureText(tagText).width + 10;
-      const th = fontSize + 6;
-      const tx = sb.x * size;
-      const ty = Math.max(2, sb.y * size - th - 2);
-      ctx.fillStyle = safety.ok ? "rgba(6, 78, 59, 0.88)" : "rgba(153, 27, 27, 0.92)";
-      ctx.fillRect(tx, ty, tw, th);
-      ctx.fillStyle = "#f8fafc";
-      ctx.fillText(tagText, tx + 5, ty + fontSize + 1);
+      for (const hz of validation.highlightZones) {
+        ctx.fillStyle = "rgba(239, 68, 68, 0.24)";
+        ctx.strokeStyle = "rgba(239, 68, 68, 0.92)";
+        ctx.lineWidth = Math.max(2, size * 0.0022);
+        ctx.fillRect(hz.x * size, hz.y * size, hz.w * size, hz.h * size);
+        ctx.strokeRect(hz.x * size, hz.y * size, hz.w * size, hz.h * size);
+      }
       ctx.restore();
     }
   }
+}
+
+function hitTestLayerAtUv(u: number, v: number): StudioLayer | null {
+  const list = layersStore.getState().present;
+  for (let i = list.length - 1; i >= 0; i--) {
+    const layer = list[i];
+    if (!layer.visible || layer.kind === "base" || layer.kind === "stripe") continue;
+    const legacy = toLegacySponsorLayer(layer);
+    const box = resolveSponsorLayerBox(legacy, 1);
+    const inBox = (r: { x: number; y: number; w: number; h: number }) =>
+      u >= r.x && u <= r.x + r.w && v >= r.y && v <= r.y + r.h;
+    if (inBox(box.norm) || inBox(box.slot.rect)) return layer;
+    if (box.paired && (inBox(box.paired.norm) || (box.slot.pairedRect && inBox(box.slot.pairedRect)))) return layer;
+  }
+  return null;
 }
 
 let initialized = false;
 
 export function initSponsorZipManager(): void {
   if (initialized || typeof document === "undefined") return;
-  const host = document.getElementById("skSponsorZipManager");
+  const host = document.getElementById("skCompactInspector");
   if (!host) return;
   initialized = true;
 
   restorePersistedLayers();
 
-  const fileInput = document.getElementById("skSponsorZipInput") as HTMLInputElement | null;
-  const loadLiveryhausBtn = document.getElementById("skLoadLiveryhausPackBtn") as HTMLButtonElement | null;
+  // Tabs
+  const tabBtns = Array.from(host.querySelectorAll<HTMLButtonElement>("[data-compact-tab]"));
+  const tabPanels: Record<CompactTabId, HTMLElement | null> = {
+    slots: document.getElementById("skCompactTab-slots"),
+    layer: document.getElementById("skCompactTab-layer"),
+    export: document.getElementById("skCompactTab-export"),
+  };
+
+  // Tab 1: Discipline tabs, subcategories, car selector, team presets, slots, asset sources & Chatbot v2
+  const disciplineBtns = Array.from(host.querySelectorAll<HTMLButtonElement>("[data-car-discipline]"));
+  const subcatHost = document.getElementById("skCarSubcatChips");
+  const carSearchInput = document.getElementById("skCompactCarFilterInput") as HTMLInputElement | null;
+  const rosterCountBadge = document.getElementById("skRosterCountBadge");
+  const compactCarSelect = document.getElementById("skCompactCarSelect") as HTMLSelectElement | null;
+  const carFavBtn = document.getElementById("skCompactCarFavBtn") as HTMLButtonElement | null;
+  const carPopBadge = document.getElementById("skCarPopBadge");
+  const carMapsBadge = document.getElementById("skCarMapsBadge");
+  const regenManifestBtn = document.getElementById("skRegenManifestInfoBtn") as HTMLButtonElement | null;
+  const missingKitBar = document.getElementById("skMissingLocalKitBar");
+  const useGenericUvBtn = document.getElementById("skUseGenericUvBtn") as HTMLButtonElement | null;
+  const teamPresetBtns = Array.from(host.querySelectorAll<HTMLButtonElement>("[data-team-preset]"));
+  const cloneTeamPresetBtn = document.getElementById("skCloneTeamPresetBtn") as HTMLButtonElement | null;
+  const nativeCarSelect = document.getElementById("skCarSelect") as HTMLSelectElement | null;
+  const clearBadgesBtn = document.getElementById("skCompactClearBadgesBtn") as HTMLButtonElement | null;
+  const slotsGrid = document.getElementById("skCompactSlotsGrid");
+  const allowMultiChk = document.getElementById("skAllowMultiSlotChk") as HTMLInputElement | null;
+  const sourceBtns = Array.from(host.querySelectorAll<HTMLButtonElement>("[data-asset-source]"));
+  const liveryhausTools = document.getElementById("skLiveryhausFilterRow");
+  const showAllFormatsChk = document.getElementById("skShowAllFormatsChk") as HTMLInputElement | null;
   const contrastFilter = document.getElementById("skSponsorZipContrast") as HTMLSelectElement | null;
-  const slotSelect = document.getElementById("skSponsorZipSlotSelect") as HTMLSelectElement | null;
+  const familyFilter = document.getElementById("skSponsorZipFamily") as HTMLSelectElement | null;
   const searchInput = document.getElementById("skSponsorZipSearch") as HTMLInputElement | null;
-  const statusEl = document.getElementById("skSponsorZipStatus");
+  const luminanceHint = document.getElementById("skSlotLuminanceHint");
   const assetGrid = document.getElementById("skSponsorZipAssetGrid");
-  const layerList = document.getElementById("skSponsorZipLayerList");
-  const guidesChk = document.getElementById("skSponsorZipGuidesChk") as HTMLInputElement | null;
+  const slotStatusEl = document.getElementById("skCompactSlotStatus");
+
+  // Chatbot v2 controls (compact <details> inside Tab 1)
+  const aiPromptInput = document.getElementById("skCompactAiPrompt") as HTMLTextAreaElement | null;
+  const aiGenerateBtn = document.getElementById("skCompactAiGenBtn") as HTMLButtonElement | null;
+  const aiSummaryEl = document.getElementById("skCompactAiSummary");
+  const aiActionsRow = document.getElementById("skCompactAiActions");
+  const aiApplyTopBtn = document.getElementById("skAiApplyTopBtn") as HTMLButtonElement | null;
+  const aiReplaceGenBtn = document.getElementById("skAiReplaceGenBtn") as HTMLButtonElement | null;
+  const aiMigrateCarBtn = document.getElementById("skAiDarkerBtn") as HTMLButtonElement | null;
+  const aiDupVariantBtn = document.getElementById("skAiDupVariantBtn") as HTMLButtonElement | null;
+
+  // Tab 2: Capa activa + compact layer stack
+  const activeLayerHost = document.getElementById("skCompactActiveLayerHost");
+
+  // Tab 3: Exportar + pre-export validator + Trading Paints ZIP + Avanzado
   const exportResSel = document.getElementById("skSponsorExportRes") as HTMLSelectElement | null;
   const exportPngBtn = document.getElementById("skSponsorExportPngBtn") as HTMLButtonElement | null;
   const exportTgaBtn = document.getElementById("skSponsorExportTgaBtn") as HTMLButtonElement | null;
+  const includeSpecChk = document.getElementById("skIncludeSpecMapChk") as HTMLInputElement | null;
+  const exportTpZipBtn = document.getElementById("skExportTradingPaintsZipBtn") as HTMLButtonElement | null;
+  const preExportBar = document.getElementById("skPreExportAuditBar");
+  const autoFixLogBox = document.getElementById("skAutoFixLogBox");
+  const exportStatusEl = document.getElementById("skCompactExportStatus");
+  const importSkinInput = document.getElementById("skImportEditableSkinInput") as HTMLInputElement | null;
+  const importGhostChk = document.getElementById("skImportGhostRefChk") as HTMLInputElement | null;
+  const importSkinStatus = document.getElementById("skImportEditableSkinStatus");
+  const fileInput = document.getElementById("skSponsorZipInput") as HTMLInputElement | null;
+  const loadLiveryhausBtn = document.getElementById("skLoadLiveryhausPackBtn") as HTMLButtonElement | null;
+  const zipStatusEl = document.getElementById("skSponsorZipStatus");
+  const clearLocalDataProxyBtn = document.getElementById("skExportClearLocalDataBtn") as HTMLButtonElement | null;
 
-  let currentSponsorName = "Liveryhaus";
-  let currentAssets: SponsorZipAsset[] = [];
+  let activeDiscipline: IracingDiscipline = "sports_car";
+  let activeSubcategory = "all";
+  let activeCarId = "ferrari_296_gt3";
+  let recentCars = loadRecentCarIds();
+  let favoriteCars = loadFavoriteCarIds();
+  let activeSlotId = "sides_lr";
+  let activeSource: AssetSourceId = "liveryhaus";
+  let allowMultipleInSlot = false;
+  let showAllFormats = false;
+  let liveryhausAssets: SponsorZipAsset[] = [];
+  let lastAiPlanV2: LiveryPlanV2 | null = null;
+  let lastActivePreset: TeamLiveryPreset = loadTeamPresets()[0];
+  let rosterData: {
+    byDiscipline?: Record<string, { ready: number; total: number }>;
+    cars?: Array<{ carId: string; displayName: string; discipline: IracingDiscipline; subcategory: string; popularity: 1 | 2 | 3; dynamicNumbers: boolean }>;
+  } | null = null;
+  const imsaAssets = buildImsaLocalAssets();
   const activeObjectUrls: string[] = [];
 
-  const setStatus = (msg: string, isError = false) => {
-    if (!statusEl) return;
-    statusEl.textContent = msg;
-    statusEl.style.color = isError ? "#fca5a5" : "#94a3b8";
+  const setTab = (tab: CompactTabId) => {
+    for (const btn of tabBtns) {
+      const isMatch = btn.dataset.compactTab === tab;
+      btn.classList.toggle("is-active", isMatch);
+      btn.setAttribute("aria-selected", isMatch ? "true" : "false");
+    }
+    (Object.keys(tabPanels) as CompactTabId[]).forEach((k) => {
+      tabPanels[k]?.classList.toggle("sk-hidden", k !== tab);
+    });
+    if (tab === "layer") renderActiveLayerTab();
+    if (tab === "export") renderPreExportAudit();
+  };
+
+  const setSlotStatus = (msg: string, isError = false) => {
+    if (!slotStatusEl) return;
+    slotStatusEl.textContent = msg;
+    slotStatusEl.style.color = isError ? "#fca5a5" : "#94a3b8";
+  };
+
+  const setZipStatus = (msg: string, isError = false) => {
+    if (!zipStatusEl) return;
+    zipStatusEl.textContent = msg;
+    zipStatusEl.style.color = isError ? "#fca5a5" : "#94a3b8";
   };
 
   const revokeObjectUrls = () => {
@@ -342,224 +785,1077 @@ export function initSponsorZipManager(): void {
     }
   };
 
-  const renderAssetGrid = () => {
-    if (!assetGrid) return;
-    const cf = contrastFilter?.value || "all";
-    const q = (searchInput?.value || "").trim().toLowerCase();
-    const filtered = currentAssets.filter((a) => {
-      if (cf !== "all" && a.contrast !== cf) return false;
-      if (q && !a.name.toLowerCase().includes(q) && !a.group.toLowerCase().includes(q)) return false;
-      return true;
-    });
+  const getActiveCarLabel = (): string => getStudioCarById(activeCarId).displayName;
 
-    assetGrid.innerHTML = "";
-    if (filtered.length === 0) {
-      assetGrid.innerHTML = `<div style="grid-column:1/-1;font-size:11px;color:#94a3b8;padding:8px;">Sin logos en este filtro. Importa un ZIP de sponsor o carga el pack oficial de Liveryhaus.</div>`;
-      return;
+  const updateCarHeaderMetadata = (zones: CarUvZonesManifest) => {
+    activeCarZones = zones;
+    const carMeta = getIracingCarOrCustom(zones.carId);
+    if (carPopBadge) {
+      const popLbl = popularityBadgeLabel(carMeta.popularity);
+      carPopBadge.textContent = popLbl;
+      carPopBadge.classList.toggle("is-top", carMeta.popularity === 1);
     }
+    if (carFavBtn) {
+      const isFav = favoriteCars.includes(zones.carId);
+      carFavBtn.classList.toggle("is-active", isFav);
+      carFavBtn.textContent = isFav ? "Fav ON" : "Fav";
+    }
+    if (carMapsBadge) {
+      const found = zones.mapCompleteness?.found ?? 0;
+      const total = zones.mapCompleteness?.total ?? 6;
+      const ok = found >= total;
+      carMapsBadge.textContent = ok ? `OK · ${found}/${total} mapas` : `${found}/${total} mapas · ${zones.source}`;
+      carMapsBadge.classList.toggle("is-ok", ok);
+    }
+    if (missingKitBar) {
+      const missingLocal = !zones.availableAssets?.uvGuide || !zones.availableAssets?.decal;
+      missingKitBar.classList.toggle("sk-hidden", !missingLocal);
+    }
+    renderPreExportAudit();
+  };
 
-    const visibleSlice = filtered.slice(0, 36);
-    for (const asset of visibleSlice) {
-      const card = document.createElement("button");
-      card.type = "button";
-      card.className = "sk-sz-card";
-      card.title = `${asset.name} (${asset.format.toUpperCase()} · ${asset.contrast} · ${asset.proportion})`;
-
-      const bg = asset.contrast === "light-bg" ? "#ffffff" : "#090d12";
-      const warnBadge =
-        asset.warnings.length > 0
-          ? `<span class="sk-sz-warn" title="${asset.warnings.map((w) => w.message).join(" | ")}">${asset.warnings[0].code === "NO_ALPHA" ? "SIN ALPHA" : "MARGEN"}</span>`
-          : `<span class="sk-sz-ok">ALPHA OK</span>`;
-
-      card.innerHTML = `
-        <span class="sk-sz-thumb" style="background:${bg};">
-          <img src="${asset.url}" alt="${asset.name}" loading="lazy" />
-        </span>
-        <span class="sk-sz-name">${asset.name}</span>
-        <span class="sk-sz-meta"><span>${asset.format.toUpperCase()} · ${asset.proportion}</span>${warnBadge}</span>
-      `;
-
-      card.addEventListener("click", async () => {
-        const chosenSlot = slotSelect?.value || asset.recommendedSlot || "left_side";
-        let w = asset.width;
-        let h = asset.height;
-        let warnings = asset.warnings;
-
-        // Run pixel alpha & margin inspection on selection if not yet inspected
-        if (w <= 0 || h <= 0 || typeof asset.minMarginPct !== "number") {
-          try {
-            const metrics = await inspectImageMetrics(asset.url, asset.file);
-            w = metrics.width;
-            h = metrics.height;
-            asset.width = w;
-            asset.height = h;
-            asset.hasAlpha = metrics.hasAlpha;
-            asset.edgeClipped = metrics.edgeClipped;
-            asset.minMarginPct = metrics.minMarginPct;
-            asset.warnings = metrics.warnings;
-            warnings = metrics.warnings;
-            renderAssetGrid();
-          } catch {
-            w = 1024;
-            h = 256;
-          }
-        }
-
-        const defaultOffsetY = chosenSlot === "left_side" || chosenSlot === "right_side" ? 0.058 : 0;
-        const layer: SponsorUvLayer = {
-          id: `sp-layer-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-          sponsor: currentSponsorName,
-          assetId: asset.id,
-          assetName: asset.name,
-          src: asset.url,
-          slotId: chosenSlot,
-          assetWidth: w,
-          assetHeight: h,
-          scale: 0.9,
-          scaleY: 0.9,
-          offsetX: 0,
-          offsetY: defaultOffsetY,
-          rotationDeg: 0,
-          flipX: false,
-          lockRatio: true,
-          visible: true,
-          showSafeGuide: true,
-        };
-        activeSponsorLayers.push(layer);
-        persistLayers();
-        renderLayerList();
-        triggerStudioRedraw();
-
-        const slotLabel = getSponsorSlotById(chosenSlot).label;
-        if (warnings.length > 0) {
-          setStatus(`Añadido a ${slotLabel} con aviso: ${warnings[0].message}`, false);
-        } else {
-          setStatus(`Capa añadida en ${slotLabel} (${w}×${h}, alpha OK, ratio bloqueado).`);
-        }
+  const renderSubcategoryChips = () => {
+    if (!subcatHost) return;
+    const meta = DISCIPLINE_META.find((d) => d.id === activeDiscipline) || DISCIPLINE_META[0];
+    const items = ["all", ...meta.subcategories];
+    subcatHost.innerHTML = items
+      .map((sub) => {
+        const label = sub === "all" ? "Todos" : sub.replace("_", " ");
+        const cls = activeSubcategory === sub ? " is-active" : "";
+        return `<button type="button" class="sk-cad-chip${cls}" data-car-class="${sub}">${label}</button>`;
+      })
+      .join("");
+    subcatHost.querySelectorAll<HTMLButtonElement>("[data-car-class]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeSubcategory = btn.dataset.carClass || "all";
+        renderSubcategoryChips();
+        renderCarSelectorOptions();
       });
-
-      assetGrid.appendChild(card);
+    });
+    if (rosterCountBadge && rosterData?.byDiscipline?.[activeDiscipline]) {
+      const st = rosterData.byDiscipline[activeDiscipline];
+      rosterCountBadge.textContent = `${st.ready}/${st.total} listos`;
     }
   };
 
-  const renderLayerList = () => {
-    if (!layerList) return;
-    layerList.innerHTML = "";
-    if (activeSponsorLayers.length === 0) {
-      layerList.innerHTML = `<div style="font-size:11px;color:#94a3b8;padding:6px 2px;">Sin capas de sponsor activas. Pulsa cualquier logo arriba para añadirlo a un slot UV seguro.</div>`;
+  const selectStudioCar = async (carId: string, syncNative = true) => {
+    const car = getIracingCarOrCustom(carId);
+    activeCarId = car.carId;
+    if (car.discipline !== activeDiscipline) {
+      activeDiscipline = car.discipline;
+      activeSubcategory = "all";
+      disciplineBtns.forEach((b) => {
+        const on = b.dataset.carDiscipline === activeDiscipline;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      renderSubcategoryChips();
+      renderCarSelectorOptions();
+    }
+    recentCars = saveRecentCarId(car.carId);
+
+    if (compactCarSelect && compactCarSelect.value !== car.carId) {
+      if (!Array.from(compactCarSelect.options).some((o) => o.value === car.carId)) {
+        const opt = document.createElement("option");
+        opt.value = car.carId;
+        opt.textContent = `[${popularityBadgeLabel(car.popularity)}] ${car.displayName}`;
+        compactCarSelect.appendChild(opt);
+      }
+      compactCarSelect.value = car.carId;
+    }
+
+    if (syncNative && nativeCarSelect) {
+      const matchOpt = Array.from(nativeCarSelect.options).find(
+        (o) => detectCarFromName(o.value).carId === car.carId || detectCarFromName(o.textContent || "").carId === car.carId,
+      );
+      if (matchOpt && nativeCarSelect.value !== matchOpt.value) {
+        nativeCarSelect.value = matchOpt.value;
+        nativeCarSelect.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    }
+
+    const zones = await loadCarUvZones(car.carId);
+    // Apply discipline-adapted number plates when zones come from class-fallback
+    const discSafe = DISCIPLINE_SAFE_ZONES[car.discipline];
+    if (zones.source === "class-fallback" && discSafe) {
+      zones.numberPlates = discSafe.numberPlates.map((p) => ({ ...p }));
+    }
+    updateCarHeaderMetadata(zones);
+    renderSlotsGrid();
+    if (activeSource === "brand") renderAssetGrid();
+    setTimeout(() => applySlotAutoContrast(activeSlotId, false), 140);
+    triggerStudioRedraw();
+  };
+
+  const renderCarSelectorOptions = () => {
+    if (!compactCarSelect) return;
+    const extraRosterCars: IracingCarItem[] = (rosterData?.cars || []).map((rc) => ({
+      carId: rc.carId,
+      displayName: rc.displayName,
+      brand: rc.displayName.split(" ")[0] || "Custom",
+      discipline: rc.discipline,
+      subcategory: rc.subcategory as IracingCarItem["subcategory"],
+      popularity: rc.popularity,
+      aliases: [rc.carId],
+      dynamicNumbers: rc.dynamicNumbers,
+      defaultResolution: 2048,
+    }));
+    const list = listCarsByDiscipline(activeDiscipline, {
+      subcategory: activeSubcategory,
+      query: carSearchInput?.value || "",
+      extraCars: extraRosterCars,
+    });
+
+    compactCarSelect.innerHTML = "";
+    const addGroup = (label: string, items: IracingCarItem[]) => {
+      if (items.length === 0) return;
+      const og = document.createElement("optgroup");
+      og.label = label;
+      for (const car of items) {
+        const opt = document.createElement("option");
+        opt.value = car.carId;
+        const pop = popularityBadgeLabel(car.popularity);
+        const favMark = favoriteCars.includes(car.carId) ? "★ " : "";
+        opt.textContent = `${favMark}[${pop}] ${car.displayName}`;
+        og.appendChild(opt);
+      }
+      compactCarSelect.appendChild(og);
+    };
+
+    const pinned = list.filter((c) => favoriteCars.includes(c.carId) || recentCars.includes(c.carId));
+    const rest = list.filter((c) => !pinned.includes(c));
+    addGroup("Recientes / Favoritos", pinned);
+    addGroup("Por popularidad", rest);
+
+    if (list.some((c) => c.carId === activeCarId)) {
+      compactCarSelect.value = activeCarId;
+    } else if (list.length > 0) {
+      compactCarSelect.value = list[0].carId;
+    }
+  };
+
+  // Sync when native #skCarSelect changes from left sidebar
+  if (nativeCarSelect) {
+    nativeCarSelect.addEventListener("change", () => {
+      const detected = detectCarFromName(nativeCarSelect.value || nativeCarSelect.options[nativeCarSelect.selectedIndex]?.textContent || "");
+      if (detected.carId !== activeCarId) {
+        void selectStudioCar(detected.carId, false);
+      }
+    });
+  }
+
+  const applySlotAutoContrast = (slotId: string, silent = false) => {
+    const meanLum = sampleSlotMeanLuminance(slotId);
+    const recommended = classifySlotLuminanceToContrast(meanLum);
+    const slotLabel = getSponsorSlotById(slotId).label;
+    if (contrastFilter && (recommended === "dark-bg" || recommended === "light-bg")) {
+      contrastFilter.value = recommended;
+    }
+    if (luminanceHint) {
+      if (meanLum === null) {
+        luminanceHint.textContent = `${slotLabel} · Contraste automático listo`;
+      } else {
+        const bgText = recommended === "dark-bg" ? "Para fondo oscuro (white/cream)" : "Para fondo claro (ink/ocean blue)";
+        luminanceHint.textContent = `UV ${slotLabel} (L=${meanLum}) · ${bgText}`;
+      }
+    }
+    if (!silent) renderAssetGrid();
+  };
+
+  const renderSlotsGrid = () => {
+    if (!slotsGrid) return;
+    const layers = layersStore.getState().present.filter((l) => l.kind === "sponsor" || l.kind === "decal");
+    slotsGrid.innerHTML = "";
+    for (const slot of SPONSOR_UV_SLOTS) {
+      const slotLayers = layers.filter((l) => mapSlotFromUvToCad(l.slot) === slot.id);
+      const occupied = slotLayers.length > 0;
+      const topLayer = slotLayers[slotLayers.length - 1];
+      const isActive = activeSlotId === slot.id;
+
+      const card = document.createElement("div");
+      card.className = `sk-cad-slot${isActive ? " is-active" : ""}${occupied ? " is-occupied" : ""}`;
+      card.dataset.slotId = slot.id;
+
+      const mainBtn = document.createElement("button");
+      mainBtn.type = "button";
+      mainBtn.className = "sk-cad-slot__btn";
+      mainBtn.setAttribute("aria-pressed", isActive ? "true" : "false");
+
+      const stateText = occupied
+        ? slotLayers.length > 1
+          ? `Ocupado (${slotLayers.length})`
+          : "Ocupado"
+        : "Vacío";
+      const subText = occupied ? topLayer.name : "Sin insignia";
+
+      const slotLabel = DISCIPLINE_SAFE_ZONES[activeDiscipline]?.slotLabels[slot.id] || slot.label;
+      mainBtn.innerHTML = `
+        <span class="sk-cad-slot__top">
+          <strong>${slotLabel}</strong>
+          <span class="sk-cad-dot ${occupied ? "is-busy" : "is-free"}">${stateText}</span>
+        </span>
+        <span class="sk-cad-slot__sub">${subText}</span>
+      `;
+
+      mainBtn.addEventListener("click", () => {
+        activeSlotId = slot.id;
+        if (occupied) {
+          layersStore.dispatch({ type: "SELECT_LAYER", id: topLayer.id });
+        }
+        renderSlotsGrid();
+        applySlotAutoContrast(slot.id, false);
+        renderActiveLayerTab();
+        triggerStudioRedraw();
+      });
+
+      card.appendChild(mainBtn);
+
+      if (occupied) {
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "sk-cad-slot__edit";
+        editBtn.title = `Editar capa en ${slot.label}`;
+        editBtn.textContent = "Editar";
+        editBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          activeSlotId = slot.id;
+          layersStore.dispatch({ type: "SELECT_LAYER", id: topLayer.id });
+          renderSlotsGrid();
+          setTab("layer");
+          triggerStudioRedraw();
+        });
+        card.appendChild(editBtn);
+      }
+
+      slotsGrid.appendChild(card);
+    }
+  };
+
+  const getActiveSourceAssets = (): SponsorZipAsset[] => {
+    if (activeSource === "mmt") return MMT_BRAND_ASSETS;
+    if (activeSource === "imsa") return imsaAssets;
+    if (activeSource === "brand") return buildBrandAssets(getActiveCarLabel());
+    const deduped = deduplicateSponsorAssets(liveryhausAssets, { showAllFormats }) as SponsorZipAsset[];
+    const lum = sampleSlotMeanLuminance(activeSlotId);
+    if (lum !== null) {
+      return recommendLiveryhausVariant(deduped, lum / 255).recommended;
+    }
+    return deduped;
+  };
+
+  const syncFamilyFilterOptions = (assets: SponsorZipAsset[]) => {
+    if (!familyFilter) return;
+    const prev = familyFilter.value || "all";
+    const families = Array.from(new Set(assets.map((a) => a.groupLabel || a.group).filter(Boolean)));
+    familyFilter.innerHTML = `<option value="all">Familia: Todas (${assets.length})</option>`;
+    for (const fam of families) {
+      const count = assets.filter((a) => (a.groupLabel || a.group) === fam).length;
+      const opt = document.createElement("option");
+      opt.value = fam;
+      opt.textContent = `${fam} (${count})`;
+      familyFilter.appendChild(opt);
+    }
+    familyFilter.value = families.includes(prev) ? prev : "all";
+  };
+
+  const placeAssetInActiveSlot = async (asset: SponsorZipAsset) => {
+    let w = asset.width;
+    let h = asset.height;
+    let warnings = asset.warnings || [];
+
+    if (w <= 0 || h <= 0 || (asset.source === "liveryhaus" && typeof asset.minMarginPct !== "number")) {
+      try {
+        const metrics = await inspectImageMetrics(asset.url, asset.file);
+        w = metrics.width;
+        h = metrics.height;
+        asset.width = w;
+        asset.height = h;
+        asset.hasAlpha = metrics.hasAlpha;
+        asset.edgeClipped = metrics.edgeClipped;
+        asset.minMarginPct = metrics.minMarginPct;
+        asset.warnings = metrics.warnings;
+        warnings = metrics.warnings;
+      } catch {
+        w = asset.width || 1024;
+        h = asset.height || 256;
+      }
+    }
+
+    const slot = getSponsorSlotById(activeSlotId);
+    const uvSlot = mapStudioSlotToUvSlot(slot.id);
+    const lum = sampleSlotMeanLuminance(slot.id);
+    const placement = placeSponsorSafely(
+      activeCarZones,
+      uvSlot,
+      {
+        id: asset.id,
+        name: asset.name,
+        file: asset.file,
+        width: w,
+        height: h,
+        proportion: asset.proportion,
+        requestedScale: 0.9,
+        requestedMirrorX: false,
+      },
+      lum === null ? 0.15 : lum / 255,
+    );
+
+    // Also align through autoFitSponsorLayer so CAD 5-slot overlay & uvSafePlacer stay 100% green OK
+    const fitted = autoFitSponsorLayer(
+      {
+        slotId: slot.id,
+        assetWidth: w,
+        assetHeight: h,
+        scale: placement.scale,
+        scaleY: placement.scale,
+        offsetX: 0,
+        offsetY: slot.defaultOffsetY || 0,
+        rotationDeg: 0,
+        lockRatio: true,
+      },
+      activeCarZones.numberPlates.length > 0 ? activeCarZones.numberPlates : DEFAULT_NUMBER_ZONES,
+    );
+
+    const layer: StudioLayer = {
+      id: `sp-layer-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      name: asset.name,
+      kind: "sponsor",
+      slot: slot.id,
+      blendMode: "source-over",
+      opacity: 1,
+      transform: {
+        x: fitted.offsetX,
+        y: fitted.offsetY,
+        scaleX: fitted.scale,
+        scaleY: fitted.scale,
+        rotation: 0,
+        mirrorX: false,
+      },
+      visible: true,
+      locked: false,
+      src: asset.url,
+      assetWidth: w,
+      assetHeight: h,
+      assetFile: asset.file,
+      sourceTag: asset.source,
+    };
+
+    layersStore.dispatch({
+      type: "ADD_LAYER",
+      layer,
+      replaceSlot: !allowMultipleInSlot,
+      insertAboveImportedBase: true,
+    });
+
+    persistLayers();
+    renderSlotsGrid();
+    renderActiveLayerTab();
+    renderPreExportAudit();
+    triggerStudioRedraw();
+
+    const modeMsg = allowMultipleInSlot ? "Añadido" : "Aplicado";
+    if (warnings.length > 0) {
+      setSlotStatus(`${modeMsg} en ${slot.label} · Aviso: ${warnings[0].message}`);
+    } else {
+      setSlotStatus(`${modeMsg} en ${slot.label} (${asset.name}) · Safe-zone OK.`);
+    }
+  };
+
+  const renderAssetGrid = () => {
+    if (!assetGrid) return;
+    const rawList = getActiveSourceAssets();
+
+    if (liveryhausTools) {
+      liveryhausTools.classList.toggle("sk-hidden", activeSource !== "liveryhaus");
+    }
+    syncFamilyFilterOptions(rawList);
+
+    const cf = contrastFilter?.value || "all";
+    const fam = familyFilter?.value || "all";
+    const q = (searchInput?.value || "").trim().toLowerCase();
+
+    const applyFilter = (ignoreContrast: boolean) =>
+      rawList.filter((a) => {
+        if (!ignoreContrast && cf !== "all" && a.contrast !== "neutral" && a.contrast !== cf) return false;
+        const aFam = a.groupLabel || a.group;
+        if (fam !== "all" && aFam !== fam) return false;
+        if (q && !a.name.toLowerCase().includes(q) && !aFam.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+    let filtered = applyFilter(false);
+    if (filtered.length === 0 && cf !== "all") filtered = applyFilter(true);
+
+    assetGrid.innerHTML = "";
+    if (filtered.length === 0) {
+      assetGrid.innerHTML = `<div class="sk-cad-empty-inline">Sin logos en este filtro.</div>`;
       return;
     }
 
-    for (const layer of activeSponsorLayers) {
-      const safety = evaluateSponsorLayerSafety(layer, DEFAULT_NUMBER_ZONES);
-      const row = document.createElement("div");
-      row.className = "sk-sz-layer";
+    const grouped = new Map<string, SponsorZipAsset[]>();
+    for (const item of filtered.slice(0, 120)) {
+      const key = item.groupLabel || item.group || "General";
+      const arr = grouped.get(key) || [];
+      arr.push(item);
+      grouped.set(key, arr);
+    }
 
-      const slotOpts = SPONSOR_UV_SLOTS.map(
-        (s) => `<option value="${s.id}" ${s.id === layer.slotId ? "selected" : ""}>${s.label}</option>`,
-      ).join("");
+    for (const [groupName, items] of grouped.entries()) {
+      const head = document.createElement("div");
+      head.className = "sk-cad-group-head";
+      head.innerHTML = `<span>${groupName}</span><span>${items.length}</span>`;
+      assetGrid.appendChild(head);
 
-      const alertsHtml =
-        safety.alerts.length > 0
-          ? `<div class="sk-sz-alerts">${safety.alerts.map((a) => `<span>${a.message}</span>`).join("")}</div>`
-          : `<div class="sk-sz-safe">Safe-zone &gt;= 15 % · Sin solapes de costura ni dorsal</div>`;
+      for (const asset of items) {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "sk-cad-asset";
+        card.dataset.assetId = asset.id;
+        card.title = `${asset.name} (${asset.format.toUpperCase()})`;
 
-      row.innerHTML = `
-        <div class="sk-sz-layer-head">
-          <strong class="sk-sz-layer-title">${layer.assetName}</strong>
-          <div class="sk-sz-layer-actions">
-            <button type="button" class="sk-sz-btn" data-act="vis">${layer.visible ? "Visible" : "Oculta"}</button>
-            <button type="button" class="sk-sz-btn sk-sz-btn--danger" data-act="del">Quitar</button>
+        const thumbBg = asset.contrast === "light-bg" ? "#f8fafc" : "#090d12";
+        const fmtTag =
+          showAllFormats || !asset.availableFormats || asset.availableFormats.length <= 1
+            ? asset.format.toUpperCase()
+            : "SVG/PNG";
+
+        card.innerHTML = `
+          <span class="sk-cad-asset__thumb" style="background:${thumbBg};">
+            <img src="${asset.url}" alt="${asset.name}" loading="lazy" />
+          </span>
+          <span class="sk-cad-asset__name">${asset.name}</span>
+          <span class="sk-cad-asset__meta">${fmtTag}</span>
+        `;
+
+        card.addEventListener("click", () => {
+          void placeAssetInActiveSlot(asset);
+        });
+        assetGrid.appendChild(card);
+      }
+    }
+  };
+
+  const renderActiveLayerTab = () => {
+    if (!activeLayerHost) return;
+    const storeState = layersStore.getState();
+    const layer = storeState.present.find((l) => l.id === storeState.selectedLayerId) || null;
+
+    if (!layer) {
+      activeLayerHost.innerHTML = `<div class="sk-cad-empty" id="skCompactLayerEmpty">Selecciona una capa en el mapa UV o en Marca y Slots</div>`;
+      return;
+    }
+
+    const numZones = activeCarZones.numberPlates.length > 0 ? activeCarZones.numberPlates : DEFAULT_NUMBER_ZONES;
+    const isSponsorLayer = layer.kind === "sponsor" || layer.kind === "decal";
+    const legacy = toLegacySponsorLayer(layer);
+    const safety = isSponsorLayer
+      ? evaluateSponsorLayerSafety(legacy, numZones)
+      : { trafficLight: { level: "green", label: "OK", detail: "Capa base / gráfica lista" } };
+    const tl = safety.trafficLight;
+    const isWordmark = isSponsorLayer && isTextOrWordmarkAsset(layer.name, layer.assetFile || "");
+
+    const slotOptions = SPONSOR_UV_SLOTS.map(
+      (s) => `<option value="${s.id}" ${mapSlotFromUvToCad(layer.slot) === s.id ? "selected" : ""}>${s.label}</option>`,
+    ).join("");
+
+    const rotButtons = [0, -90, 90, 180]
+      .map((deg) => {
+        const label = deg === 90 ? "+90°" : `${deg}°`;
+        const isCurrent = Math.round(layer.transform.rotation || 0) === deg;
+        return `<button type="button" class="sk-cad-rot-btn${isCurrent ? " is-active" : ""}" data-layer-rot="${deg}">${label}</button>`;
+      })
+      .join("");
+
+    const mirrorWarnHtml = isWordmark
+      ? `<div class="sk-cad-mirror-warn${layer.transform.mirrorX ? " is-danger" : ""}" id="skMirrorWordmarkWarn">${
+          layer.transform.mirrorX
+            ? "Aviso: esta capa es texto/wordmark y está espejada en X (puede verse invertida o ilegible)."
+            : "Texto/wordmark detectado (MUNTRUME / liveryhaus): mantén Espejar X desactivado para lectura correcta."
+        }</div>`
+      : "";
+
+    const blendOptions: Array<{ v: StudioBlendMode; l: string }> = [
+      { v: "source-over", l: "Normal" },
+      { v: "multiply", l: "Multiply" },
+      { v: "screen", l: "Screen" },
+      { v: "overlay", l: "Overlay" },
+      { v: "soft-light", l: "Soft Light" },
+    ];
+    const blendHtml = blendOptions
+      .map((b) => `<option value="${b.v}" ${layer.blendMode === b.v ? "selected" : ""}>${b.l}</option>`)
+      .join("");
+
+    const ghostControlHtml =
+      layer.kind === "base" && layer.sourceTag === "imported"
+        ? `<label class="sk-cad-check" style="margin-top:2px;">
+            <input type="checkbox" id="skLayerGhostChk" ${layer.ghostReference ? "checked" : ""} />
+            <span>Usar como referencia fantasma (opacidad baja debajo)</span>
+          </label>`
+        : "";
+
+    // Compact drag-and-drop layer stack list (topmost rendered first)
+    const stackItemsHtml = [...storeState.present]
+      .reverse()
+      .map((item, revIdx) => {
+        const realIdx = storeState.present.length - 1 - revIdx;
+        const activeCls = item.id === storeState.selectedLayerId ? " is-active" : "";
+        const soloCls = item.id === storeState.soloLayerId ? " is-solo" : "";
+        return `
+          <div class="sk-cad-stack-item${activeCls}${soloCls}" draggable="true" data-stack-idx="${realIdx}" data-stack-id="${item.id}">
+            <button type="button" class="sk-cad-stack-sel" data-stack-select="${item.id}">
+              <strong>${item.name}</strong>
+              <span>${item.kind}${item.ghostReference ? " · fantasma" : ""}</span>
+            </button>
+            <div class="sk-cad-stack-ops">
+              <button type="button" data-stack-act="up" data-id="${item.id}" title="Subir">↑</button>
+              <button type="button" data-stack-act="down" data-id="${item.id}" title="Bajar">↓</button>
+              <button type="button" data-stack-act="dup" data-id="${item.id}" title="Duplicar">Dup</button>
+              <button type="button" data-stack-act="merge" data-id="${item.id}" title="Fusionar hacia abajo">Fus</button>
+              <button type="button" data-stack-act="solo" data-id="${item.id}" class="${item.id === storeState.soloLayerId ? "is-on" : ""}" title="Aislar capa (Solo)">Solo</button>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+
+    activeLayerHost.innerHTML = `
+      <div class="sk-cad-layer-panel">
+        <div class="sk-cad-layer-head">
+          <strong class="sk-cad-layer-name" title="${layer.name}">${layer.name}</strong>
+          <div class="sk-cad-layer-actions">
+            <label class="sk-cad-toggle">
+              <input type="checkbox" id="skLayerVisibleChk" ${layer.visible ? "checked" : ""} />
+              <span>Visible</span>
+            </label>
+            <button type="button" id="skLayerRemoveBtn" class="sk-cad-btn sk-cad-btn--danger">Quitar</button>
           </div>
         </div>
-        <div class="sk-sz-layer-controls">
-          <select class="sk-sz-select" data-act="slot" aria-label="Slot UV del sponsor">${slotOpts}</select>
-          <button type="button" class="sk-sz-btn ${layer.flipX ? "is-on" : ""}" data-act="flipx" title="Compensa UVs invertidos sin rotar letras">Espejar X${layer.flipX ? " · ON" : ""}</button>
-          <button type="button" class="sk-sz-btn ${layer.lockRatio ? "is-on" : ""}" data-act="ratio" title="Mantiene proporción original sin estirar">Bloquear ratio${layer.lockRatio ? " · ON" : ""}</button>
+
+        ${
+          isSponsorLayer
+            ? `<label class="sk-cad-field">
+                <span>Slot</span>
+                <select id="skLayerSlotSelect" class="sk-cad-select" aria-label="Slot de la capa activa">${slotOptions}</select>
+              </label>`
+            : ""
+        }
+
+        <div class="sk-cad-sliders">
+          <label class="sk-cad-slider">
+            <span>Escala</span>
+            <input type="range" id="skLayerScaleRange" min="0.2" max="2.2" step="0.05" value="${layer.transform.scaleX}" />
+            <output id="skLayerScaleVal">${layer.transform.scaleX.toFixed(2)}x</output>
+          </label>
+          <label class="sk-cad-slider">
+            <span>Pos X</span>
+            <input type="range" id="skLayerPosXRange" min="-0.25" max="0.25" step="0.005" value="${layer.transform.x}" />
+            <output id="skLayerPosXVal">${Math.round(layer.transform.x * 100)}%</output>
+          </label>
+          <label class="sk-cad-slider">
+            <span>Pos Y</span>
+            <input type="range" id="skLayerPosYRange" min="-0.25" max="0.25" step="0.005" value="${layer.transform.y}" />
+            <output id="skLayerPosYVal">${Math.round(layer.transform.y * 100)}%</output>
+          </label>
+          <label class="sk-cad-slider">
+            <span>Opac.</span>
+            <input type="range" id="skLayerOpacityRange" min="0.05" max="1" step="0.05" value="${layer.opacity}" />
+            <output id="skLayerOpacityVal">${Math.round(layer.opacity * 100)}%</output>
+          </label>
         </div>
-        <div class="sk-sz-sliders">
-          <label>Escala <input type="range" min="0.2" max="2.2" step="0.05" value="${layer.scale}" data-act="scale" /> <span>${layer.scale.toFixed(2)}x</span></label>
-          ${!layer.lockRatio ? `<label>Alto Y <input type="range" min="0.2" max="2.2" step="0.05" value="${layer.scaleY}" data-act="scaley" /> <span>${layer.scaleY.toFixed(2)}x</span></label>` : ""}
-          <label>Pos X <input type="range" min="-0.25" max="0.25" step="0.005" value="${layer.offsetX}" data-act="ox" /> <span>${Math.round(layer.offsetX * 100)}%</span></label>
-          <label>Pos Y <input type="range" min="-0.25" max="0.25" step="0.005" value="${layer.offsetY}" data-act="oy" /> <span>${Math.round(layer.offsetY * 100)}%</span></label>
+
+        <div class="sk-cad-row">
+          <select id="skLayerBlendSelect" class="sk-cad-select" style="flex:1;" aria-label="Modo de fusión">${blendHtml}</select>
+          <button type="button" id="skStackUndoBtn" class="sk-cad-btn" ${layersStore.canUndo() ? "" : "disabled"} title="Deshacer (Ctrl+Z)">Undo</button>
+          <button type="button" id="skStackRedoBtn" class="sk-cad-btn" ${layersStore.canRedo() ? "" : "disabled"} title="Rehacer (Ctrl+Y)">Redo</button>
         </div>
-        ${alertsHtml}
+        ${ghostControlHtml}
+
+        <div class="sk-cad-field">
+          <span>Rotación</span>
+          <div class="sk-cad-rot-group" role="group" aria-label="Rotación de capa">${rotButtons}</div>
+        </div>
+
+        <div class="sk-cad-mirror-box">
+          <label class="sk-cad-check">
+            <input type="checkbox" id="skLayerFlipXChk" ${layer.transform.mirrorX ? "checked" : ""} />
+            <span>Espejar X</span>
+          </label>
+          ${mirrorWarnHtml}
+        </div>
+
+        <div class="sk-cad-traffic is-${tl.level}" id="skCollisionTrafficLight" role="status">
+          <div class="sk-cad-traffic__info">
+            <span class="sk-cad-traffic__dot" aria-hidden="true"></span>
+            <div class="sk-cad-traffic__text">
+              <strong id="skCollisionTrafficLabel">${tl.label}</strong>
+              <span>${tl.detail}</span>
+            </div>
+          </div>
+          <button type="button" id="skLayerAutoFitBtn" class="sk-cad-btn sk-cad-btn--accent">Auto-ajustar</button>
+        </div>
+
+        <details class="sk-cad-adv" ${storeState.present.length > 1 ? "open" : ""}>
+          <summary>Pila de capas (${storeState.present.length}) · Arrastrar para reordenar</summary>
+          <div class="sk-cad-stack-list" id="skCompactLayerStackList">${stackItemsHtml}</div>
+        </details>
+      </div>
+    `;
+
+    // Bind layer controls
+    activeLayerHost.querySelector<HTMLInputElement>("#skLayerVisibleChk")?.addEventListener("change", (ev) => {
+      layersStore.dispatch({ type: "UPDATE_LAYER", id: layer.id, patch: { visible: (ev.target as HTMLInputElement).checked } });
+      persistLayers();
+      renderPreExportAudit();
+      triggerStudioRedraw();
+    });
+
+    activeLayerHost.querySelector<HTMLButtonElement>("#skLayerRemoveBtn")?.addEventListener("click", () => {
+      layersStore.dispatch({ type: "REMOVE_LAYER", id: layer.id });
+      persistLayers();
+      renderSlotsGrid();
+      renderActiveLayerTab();
+      renderPreExportAudit();
+      triggerStudioRedraw();
+    });
+
+    activeLayerHost.querySelector<HTMLSelectElement>("#skLayerSlotSelect")?.addEventListener("change", (ev) => {
+      const nextSlot = normalizeSponsorSlotId((ev.target as HTMLSelectElement).value);
+      const fitted = autoFitSponsorLayer(
+        { ...toLegacySponsorLayer(layer), slotId: nextSlot },
+        numZones,
+      );
+      layersStore.dispatch({
+        type: "UPDATE_LAYER",
+        id: layer.id,
+        patch: {
+          slot: nextSlot,
+          transform: {
+            ...layer.transform,
+            x: fitted.offsetX,
+            y: fitted.offsetY,
+            scaleX: fitted.scale,
+            scaleY: fitted.scale,
+          },
+        },
+      });
+      activeSlotId = nextSlot;
+      persistLayers();
+      renderSlotsGrid();
+      renderActiveLayerTab();
+      renderPreExportAudit();
+      triggerStudioRedraw();
+    });
+
+    const refreshTrafficInPlace = () => {
+      const cur = layersStore.getState().present.find((l) => l.id === layer.id);
+      if (!cur || !isSponsorLayer) return;
+      const nextTl = evaluateSponsorLayerSafety(toLegacySponsorLayer(cur), numZones).trafficLight;
+      const box = activeLayerHost.querySelector<HTMLElement>("#skCollisionTrafficLight");
+      const lbl = activeLayerHost.querySelector<HTMLElement>("#skCollisionTrafficLabel");
+      const det = box?.querySelector<HTMLElement>(".sk-cad-traffic__text span");
+      if (box) {
+        box.classList.remove("is-green", "is-amber", "is-red");
+        box.classList.add(`is-${nextTl.level}`);
+      }
+      if (lbl) lbl.textContent = nextTl.label;
+      if (det) det.textContent = nextTl.detail;
+    };
+
+    const patchCurrentTransform = (tPatch: Partial<StudioLayer["transform"]>) => {
+      const cur = layersStore.getState().present.find((l) => l.id === layer.id);
+      if (!cur) return;
+      layersStore.dispatch({
+        type: "UPDATE_LAYER",
+        id: layer.id,
+        patch: { transform: { ...cur.transform, ...tPatch } },
+      });
+    };
+
+    activeLayerHost.querySelector<HTMLInputElement>("#skLayerScaleRange")?.addEventListener("input", (ev) => {
+      const val = Number((ev.target as HTMLInputElement).value) || 1;
+      patchCurrentTransform({ scaleX: val, scaleY: val });
+      const out = activeLayerHost.querySelector("#skLayerScaleVal");
+      if (out) out.textContent = `${val.toFixed(2)}x`;
+      persistLayers();
+      refreshTrafficInPlace();
+      triggerStudioRedraw();
+    });
+
+    activeLayerHost.querySelector<HTMLInputElement>("#skLayerPosXRange")?.addEventListener("input", (ev) => {
+      const val = Number((ev.target as HTMLInputElement).value) || 0;
+      patchCurrentTransform({ x: val });
+      const out = activeLayerHost.querySelector("#skLayerPosXVal");
+      if (out) out.textContent = `${Math.round(val * 100)}%`;
+      persistLayers();
+      refreshTrafficInPlace();
+      triggerStudioRedraw();
+    });
+
+    activeLayerHost.querySelector<HTMLInputElement>("#skLayerPosYRange")?.addEventListener("input", (ev) => {
+      const val = Number((ev.target as HTMLInputElement).value) || 0;
+      patchCurrentTransform({ y: val });
+      const out = activeLayerHost.querySelector("#skLayerPosYVal");
+      if (out) out.textContent = `${Math.round(val * 100)}%`;
+      persistLayers();
+      refreshTrafficInPlace();
+      triggerStudioRedraw();
+    });
+
+    activeLayerHost.querySelector<HTMLInputElement>("#skLayerOpacityRange")?.addEventListener("input", (ev) => {
+      const val = Number((ev.target as HTMLInputElement).value) || 1;
+      layersStore.dispatch({ type: "UPDATE_LAYER", id: layer.id, patch: { opacity: val } });
+      const out = activeLayerHost.querySelector("#skLayerOpacityVal");
+      if (out) out.textContent = `${Math.round(val * 100)}%`;
+      persistLayers();
+      triggerStudioRedraw();
+    });
+
+    activeLayerHost.querySelector<HTMLSelectElement>("#skLayerBlendSelect")?.addEventListener("change", (ev) => {
+      const val = (ev.target as HTMLSelectElement).value as StudioBlendMode;
+      layersStore.dispatch({ type: "UPDATE_LAYER", id: layer.id, patch: { blendMode: val } });
+      persistLayers();
+      triggerStudioRedraw();
+    });
+
+    activeLayerHost.querySelector<HTMLInputElement>("#skLayerGhostChk")?.addEventListener("change", (ev) => {
+      layersStore.dispatch({
+        type: "SET_GHOST_REFERENCE",
+        id: layer.id,
+        enabled: (ev.target as HTMLInputElement).checked,
+      });
+      persistLayers();
+      renderActiveLayerTab();
+      triggerStudioRedraw();
+    });
+
+    activeLayerHost.querySelector<HTMLButtonElement>("#skStackUndoBtn")?.addEventListener("click", () => {
+      layersStore.dispatch({ type: "UNDO" });
+      persistLayers();
+      renderSlotsGrid();
+      renderActiveLayerTab();
+      renderPreExportAudit();
+      triggerStudioRedraw();
+    });
+
+    activeLayerHost.querySelector<HTMLButtonElement>("#skStackRedoBtn")?.addEventListener("click", () => {
+      layersStore.dispatch({ type: "REDO" });
+      persistLayers();
+      renderSlotsGrid();
+      renderActiveLayerTab();
+      renderPreExportAudit();
+      triggerStudioRedraw();
+    });
+
+    activeLayerHost.querySelectorAll<HTMLButtonElement>("[data-layer-rot]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        layersStore.dispatch({
+          type: "UPDATE_LAYER",
+          id: layer.id,
+          patch: { transform: { ...layer.transform, rotation: Number(btn.dataset.layerRot) || 0 } },
+        });
+        persistLayers();
+        renderActiveLayerTab();
+        triggerStudioRedraw();
+      });
+    });
+
+    activeLayerHost.querySelector<HTMLInputElement>("#skLayerFlipXChk")?.addEventListener("change", (ev) => {
+      layersStore.dispatch({
+        type: "UPDATE_LAYER",
+        id: layer.id,
+        patch: { transform: { ...layer.transform, mirrorX: (ev.target as HTMLInputElement).checked } },
+      });
+      persistLayers();
+      renderActiveLayerTab();
+      renderPreExportAudit();
+      triggerStudioRedraw();
+    });
+
+    activeLayerHost.querySelector<HTMLButtonElement>("#skLayerAutoFitBtn")?.addEventListener("click", () => {
+      if (!isSponsorLayer) return;
+      const fitted = autoFitSponsorLayer(toLegacySponsorLayer(layer), numZones);
+      layersStore.dispatch({
+        type: "UPDATE_LAYER",
+        id: layer.id,
+        patch: {
+          transform: {
+            ...layer.transform,
+            x: fitted.offsetX,
+            y: fitted.offsetY,
+            scaleX: fitted.scale,
+            scaleY: fitted.scale,
+          },
+        },
+      });
+      persistLayers();
+      renderActiveLayerTab();
+      renderPreExportAudit();
+      triggerStudioRedraw();
+    });
+
+    // Stack list actions + drag-and-drop reordering
+    activeLayerHost.querySelectorAll<HTMLButtonElement>("[data-stack-select]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        layersStore.dispatch({ type: "SELECT_LAYER", id: btn.dataset.stackSelect || null });
+        renderActiveLayerTab();
+        triggerStudioRedraw();
+      });
+    });
+
+    activeLayerHost.querySelectorAll<HTMLButtonElement>("[data-stack-act]").forEach((btn) => {
+      btn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const act = btn.dataset.stackAct;
+        const id = btn.dataset.id || "";
+        if (act === "up") layersStore.dispatch({ type: "MOVE_UP", id });
+        else if (act === "down") layersStore.dispatch({ type: "MOVE_DOWN", id });
+        else if (act === "dup") layersStore.dispatch({ type: "DUPLICATE_LAYER", id });
+        else if (act === "merge") layersStore.dispatch({ type: "MERGE_DOWN", id });
+        else if (act === "solo") layersStore.dispatch({ type: "TOGGLE_SOLO", id });
+        persistLayers();
+        renderSlotsGrid();
+        renderActiveLayerTab();
+        renderPreExportAudit();
+        triggerStudioRedraw();
+      });
+    });
+
+    let dragFromIdx = -1;
+    activeLayerHost.querySelectorAll<HTMLElement>("[data-stack-idx]").forEach((el) => {
+      el.addEventListener("dragstart", () => {
+        dragFromIdx = Number(el.dataset.stackIdx);
+      });
+      el.addEventListener("dragover", (ev) => {
+        ev.preventDefault();
+      });
+      el.addEventListener("drop", (ev) => {
+        ev.preventDefault();
+        const toIdx = Number(el.dataset.stackIdx);
+        if (dragFromIdx >= 0 && toIdx >= 0 && dragFromIdx !== toIdx) {
+          layersStore.dispatch({ type: "REORDER_LAYER", fromIndex: dragFromIdx, toIndex: toIdx });
+          persistLayers();
+          renderActiveLayerTab();
+          triggerStudioRedraw();
+        }
+        dragFromIdx = -1;
+      });
+    });
+  };
+
+  // 1-Click Trading Paints Validator + Auto-corregir todo (with 1-line fix logs)
+  const autoFixAllExportIssues = (): string[] => {
+    const lum = sampleSlotMeanLuminance(activeSlotId);
+    const res = autoFixAllLayers(layersStore.getState().present, activeCarZones, lum === null ? 0.15 : lum / 255);
+    layersStore.dispatch({ type: "INIT", layers: res.layers });
+    persistLayers();
+    renderSlotsGrid();
+    renderActiveLayerTab();
+    renderPreExportAudit();
+    triggerStudioRedraw();
+    if (autoFixLogBox) {
+      autoFixLogBox.classList.remove("sk-hidden");
+      autoFixLogBox.textContent = res.logs.join(" · ");
+    }
+    return res.logs;
+  };
+
+  const renderPreExportAudit = () => {
+    if (!preExportBar) return;
+    const report = validateTradingPaintsReadiness(layersStore.getState().present, activeCarZones);
+    if (report.ok) {
+      preExportBar.className = "sk-cad-traffic is-green";
+      preExportBar.innerHTML = `
+        <div class="sk-cad-traffic__info">
+          <span class="sk-cad-traffic__dot" aria-hidden="true"></span>
+          <div class="sk-cad-traffic__text">
+            <strong>Trading Paints OK</strong>
+            <span>${report.summary}</span>
+          </div>
+        </div>
       `;
-
-      row.querySelector('[data-act="vis"]')?.addEventListener("click", () => {
-        layer.visible = !layer.visible;
-        persistLayers();
-        renderLayerList();
-        triggerStudioRedraw();
+    } else {
+      preExportBar.className = "sk-cad-traffic is-amber";
+      preExportBar.innerHTML = `
+        <div class="sk-cad-traffic__info">
+          <span class="sk-cad-traffic__dot" aria-hidden="true"></span>
+          <div class="sk-cad-traffic__text">
+            <strong>${report.issues.length} aviso(s)</strong>
+            <span>${report.issues[0].message}</span>
+          </div>
+        </div>
+        <button type="button" id="skAutoFixAndExportBtn" class="sk-cad-btn sk-cad-btn--accent">Auto-corregir</button>
+      `;
+      preExportBar.querySelector("#skAutoFixAndExportBtn")?.addEventListener("click", () => {
+        autoFixAllExportIssues();
       });
+    }
+  };
 
-      row.querySelector('[data-act="del"]')?.addEventListener("click", () => {
-        activeSponsorLayers = activeSponsorLayers.filter((l) => l.id !== layer.id);
+  // Click on UV map selects layer in Capa activa
+  const uvCanvas = document.getElementById("skUvCanvas") as HTMLCanvasElement | null;
+  onLayerSelectedFromCanvas = (layerId: string) => {
+    layersStore.dispatch({ type: "SELECT_LAYER", id: layerId });
+    const found = layersStore.getState().present.find((l) => l.id === layerId);
+    if (found?.slot) activeSlotId = mapSlotFromUvToCad(found.slot);
+    renderSlotsGrid();
+    setTab("layer");
+    triggerStudioRedraw();
+  };
+  uvCanvas?.addEventListener("click", (ev) => {
+    const rect = uvCanvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const hit = hitTestLayerAtUv((ev.clientX - rect.left) / rect.width, (ev.clientY - rect.top) / rect.height);
+    if (hit && onLayerSelectedFromCanvas) onLayerSelectedFromCanvas(hit.id);
+  });
+
+  // Global Ctrl+Z / Ctrl+Y keyboard Undo/Redo
+  window.addEventListener("keydown", (ev) => {
+    const tag = (ev.target as HTMLElement | null)?.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "z") {
+      if (layersStore.canUndo()) {
+        ev.preventDefault();
+        layersStore.dispatch({ type: "UNDO" });
         persistLayers();
-        renderLayerList();
+        renderSlotsGrid();
+        renderActiveLayerTab();
+        renderPreExportAudit();
         triggerStudioRedraw();
-      });
-
-      row.querySelector<HTMLSelectElement>('[data-act="slot"]')?.addEventListener("change", (ev) => {
-        const val = (ev.target as HTMLSelectElement).value;
-        layer.slotId = val;
-        layer.offsetX = 0;
-        layer.offsetY = val === "left_side" || val === "right_side" ? 0.058 : 0;
+      }
+    } else if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "y") {
+      if (layersStore.canRedo()) {
+        ev.preventDefault();
+        layersStore.dispatch({ type: "REDO" });
         persistLayers();
-        renderLayerList();
+        renderSlotsGrid();
+        renderActiveLayerTab();
+        renderPreExportAudit();
         triggerStudioRedraw();
-      });
+      }
+    }
+  });
 
-      row.querySelector('[data-act="flipx"]')?.addEventListener("click", () => {
-        layer.flipX = !layer.flipX;
-        persistLayers();
-        renderLayerList();
-        triggerStudioRedraw();
-      });
+  // AI Livery Assistant (structured LiveryPlanJSON + cross-car migration)
+  const buildAiCatalog = (): LiveryCatalogEntry[] => [
+    ...MMT_BRAND_ASSETS.map((a) => ({
+      id: a.id,
+      name: a.name,
+      file: a.file,
+      url: a.url,
+      brand: "muntrume" as const,
+      contrast: a.contrast,
+      format: a.format,
+      width: a.width,
+      height: a.height,
+      proportion: a.proportion,
+    })),
+    ...liveryhausAssets.map((a) => ({
+      id: a.id,
+      name: a.name,
+      file: a.file,
+      url: a.url,
+      brand: "liveryhaus" as const,
+      contrast: a.contrast,
+      format: a.format,
+      width: a.width || 3000,
+      height: a.height || 394,
+      proportion: a.proportion,
+    })),
+  ];
 
-      row.querySelector('[data-act="ratio"]')?.addEventListener("click", () => {
-        layer.lockRatio = !layer.lockRatio;
-        if (layer.lockRatio) layer.scaleY = layer.scale;
-        persistLayers();
-        renderLayerList();
-        triggerStudioRedraw();
-      });
+  const renderAiCardSummary = (card: { paletteAndFinish: string; zonesLine: string; collisionLine: string }) => {
+    if (!aiSummaryEl) return;
+    aiSummaryEl.innerHTML = `
+      <span>${card.paletteAndFinish}</span>
+      <span>${card.zonesLine}</span>
+      <span>${card.collisionLine}</span>
+    `;
+  };
 
-      row.querySelector<HTMLInputElement>('[data-act="scale"]')?.addEventListener("input", (ev) => {
-        layer.scale = Number((ev.target as HTMLInputElement).value) || 1;
-        if (layer.lockRatio) layer.scaleY = layer.scale;
-        persistLayers();
-        renderLayerList();
-        triggerStudioRedraw();
-      });
+  const applyCompiledPlanV2 = async (plan: LiveryPlanV2) => {
+    lastAiPlanV2 = plan;
+    const targetId = plan.action === "migrate_car" && plan.targetCarId ? plan.targetCarId : plan.carId;
+    const zones = await loadCarUvZones(targetId);
+    const lum = sampleSlotMeanLuminance(activeSlotId);
+    const compiled = compileLiveryPlanV2(plan, zones, buildAiCatalog(), {
+      existingLayers: layersStore.getState().present,
+      baseLuminance01: lum === null ? undefined : lum / 255,
+    });
 
-      row.querySelector<HTMLInputElement>('[data-act="scaley"]')?.addEventListener("input", (ev) => {
-        layer.scaleY = Number((ev.target as HTMLInputElement).value) || 1;
-        persistLayers();
-        renderLayerList();
-        triggerStudioRedraw();
-      });
+    if (plan.action === "migrate_car" && plan.targetCarId) {
+      await selectStudioCar(plan.targetCarId, true);
+      layersStore.dispatch({ type: "INIT", layers: compiled.layers });
+    } else if (plan.action === "apply_on_top") {
+      layersStore.dispatch({ type: "REPLACE_GENERATED_LAYERS", layers: compiled.layers, keepExistingBase: true });
+    } else {
+      layersStore.dispatch({ type: "REPLACE_GENERATED_LAYERS", layers: compiled.layers, keepExistingBase: false });
+    }
 
-      row.querySelector<HTMLInputElement>('[data-act="ox"]')?.addEventListener("input", (ev) => {
-        layer.offsetX = Number((ev.target as HTMLInputElement).value) || 0;
-        persistLayers();
-        renderLayerList();
-        triggerStudioRedraw();
-      });
+    persistLayers();
+    renderSlotsGrid();
+    renderActiveLayerTab();
+    renderPreExportAudit();
+    triggerStudioRedraw();
+    renderAiCardSummary(compiled.cardSummary);
+    aiActionsRow?.classList.remove("sk-hidden");
+  };
 
-      row.querySelector<HTMLInputElement>('[data-act="oy"]')?.addEventListener("input", (ev) => {
-        layer.offsetY = Number((ev.target as HTMLInputElement).value) || 0;
-        persistLayers();
-        renderLayerList();
-        triggerStudioRedraw();
-      });
+  aiGenerateBtn?.addEventListener("click", () => {
+    const prompt = aiPromptInput?.value.trim() || "";
+    if (!prompt) return;
+    const plan = parsePromptToLiveryPlanV2(prompt, activeCarId);
+    void applyCompiledPlanV2(plan);
+  });
 
-      layerList.appendChild(row);
+  aiApplyTopBtn?.addEventListener("click", () => {
+    if (lastAiPlanV2) void applyCompiledPlanV2({ ...lastAiPlanV2, action: "apply_on_top" });
+  });
+  aiReplaceGenBtn?.addEventListener("click", () => {
+    if (lastAiPlanV2) void applyCompiledPlanV2({ ...lastAiPlanV2, action: "replace_generated" });
+  });
+  aiMigrateCarBtn?.addEventListener("click", () => {
+    const nextTarget = activeCarId === "porsche_911_cup_992_2" ? "ferrari_296_gt3" : "porsche_911_cup_992_2";
+    const base = lastAiPlanV2 || parsePromptToLiveryPlanV2("endurance verde mate", activeCarId);
+    void applyCompiledPlanV2({ ...base, carId: activeCarId, targetCarId: nextTarget, action: "migrate_car" });
+  });
+  aiDupVariantBtn?.addEventListener("click", () => {
+    try {
+      const prev = JSON.parse(localStorage.getItem(STORAGE_VARIANTS_KEY) || "[]");
+      const next = [
+        {
+          id: `var-${Date.now()}`,
+          carId: activeCarId,
+          createdAt: new Date().toISOString(),
+          layers: layersStore.getState().present.filter((l) => !(l.src && l.src.startsWith("blob:"))),
+        },
+        ...(Array.isArray(prev) ? prev : []),
+      ].slice(0, 12);
+      localStorage.setItem(STORAGE_VARIANTS_KEY, JSON.stringify(next));
+      renderAiCardSummary({
+        paletteAndFinish: `Variante duplicada en IndexedDB/local (${next.length})`,
+        zonesLine: `Coche: ${getActiveCarLabel()}`,
+        collisionLine: "Sin sobrescribir el diseño actual",
+      });
+    } catch {
+      /* ignore */
+    }
+  });
+
+  // Load /assets/uv-roster.json (X/Y listos per discipline)
+  const loadUvRoster = async () => {
+    try {
+      const res = await fetch("/assets/uv-roster.json", { cache: "no-cache" });
+      if (!res.ok) return;
+      rosterData = await res.json();
+      renderSubcategoryChips();
+      renderCarSelectorOptions();
+    } catch {
+      /* fallback cleanly */
     }
   };
 
   const loadLiveryhausOfficial = async () => {
-    setStatus("Cargando catálogo oficial /assets/sponsors/liveryhaus/...");
+    setZipStatus("Cargando catálogo oficial /assets/sponsors/liveryhaus/...");
     try {
       const res = await fetch(LIVERYHAUS_MANIFEST_URL, { cache: "no-cache" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -569,17 +1865,20 @@ export function initSponsorZipManager(): void {
         manifestJson: json,
         zipFiles: [],
       });
-      currentSponsorName = catalog.sponsor;
-      currentAssets = catalog.assets as SponsorZipAsset[];
-      setStatus(`${catalog.sponsor}: ${currentAssets.length} archivos oficiales intactos cargados (separados del Brand Kit MMT).`);
-      renderAssetGrid();
+      liveryhausAssets = (catalog.assets as SponsorZipAsset[]).map((a) => ({
+        ...a,
+        source: "liveryhaus",
+      }));
+      const uniqueCount = deduplicateSponsorAssets(liveryhausAssets, { showAllFormats: false }).length;
+      setZipStatus(`${catalog.sponsor}: ${uniqueCount} diseños base (${liveryhausAssets.length} archivos PNG/SVG intactos).`);
+      applySlotAutoContrast(activeSlotId, false);
     } catch (err) {
-      setStatus(`No se pudo cargar Liveryhaus oficial: ${err instanceof Error ? err.message : String(err)}`, true);
+      setZipStatus(`Error cargando Liveryhaus: ${err instanceof Error ? err.message : String(err)}`, true);
     }
   };
 
   const handleZipImport = async (file: File) => {
-    setStatus(`Analizando ZIP local "${file.name}" en navegador (sin subir archivos)...`);
+    setZipStatus(`Leyendo ZIP local "${file.name}" en navegador (sin subir)...`);
     try {
       const zip = await JSZip.loadAsync(file);
       let manifestJson: unknown = null;
@@ -603,8 +1902,7 @@ export function initSponsorZipManager(): void {
       const built: SponsorZipAsset[] = [];
       let warnCount = 0;
 
-      // Decode up to 80 assets locally into object URLs, inspecting alpha/margin on first 24 PNG/SVG immediately
-      const slice = catalog.assets.slice(0, 80);
+      const slice = catalog.assets.slice(0, 120);
       for (let i = 0; i < slice.length; i++) {
         const entry = slice[i];
         const zipFile =
@@ -621,6 +1919,7 @@ export function initSponsorZipManager(): void {
           ...(entry as SponsorZipAsset),
           url,
           warnings: [],
+          source: "liveryhaus",
         };
 
         if (i < 24) {
@@ -637,23 +1936,247 @@ export function initSponsorZipManager(): void {
             item.warnings = metrics.warnings;
             if (metrics.warnings.length > 0) warnCount++;
           } catch {
-            /* defer until selection */
+            /* defer */
           }
         }
         built.push(item);
       }
 
-      currentSponsorName = catalog.sponsor;
-      currentAssets = built;
-      const modeTag = catalog.fromManifest ? "manifest.json" : "auto-indexado SVG/PNG";
-      setStatus(
-        `${file.name}: ${built.length} logos listos (${modeTag}, ${warnCount} con aviso de alpha/margen). ZIP original intacto.`,
-      );
+      liveryhausAssets = built;
+      const uniqueCount = deduplicateSponsorAssets(built, { showAllFormats: false }).length;
+      setZipStatus(`${file.name}: ${uniqueCount} diseños agrupados (${built.length} archivos, ${warnCount} avisos).`);
+      activeSource = "liveryhaus";
+      sourceBtns.forEach((b) => b.classList.toggle("is-active", b.dataset.assetSource === "liveryhaus"));
       renderAssetGrid();
     } catch (err) {
-      setStatus(`Error leyendo ZIP de sponsor: ${err instanceof Error ? err.message : String(err)}`, true);
+      setZipStatus(`Error leyendo ZIP: ${err instanceof Error ? err.message : String(err)}`, true);
     }
   };
+
+  // Wire 4 discipline tabs, car search, hover preloading & team presets (#16/#1/#22 + clone)
+  disciplineBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const d = (btn.dataset.carDiscipline || "sports_car") as IracingDiscipline;
+      activeDiscipline = d;
+      activeSubcategory = "all";
+      disciplineBtns.forEach((b) => {
+        const on = b === btn;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      renderSubcategoryChips();
+      renderCarSelectorOptions();
+      renderSlotsGrid();
+      if (compactCarSelect?.value) void selectStudioCar(compactCarSelect.value, true);
+    });
+  });
+
+  carSearchInput?.addEventListener("input", renderCarSelectorOptions);
+
+  compactCarSelect?.addEventListener("pointerenter", () => {
+    if (compactCarSelect.value) void loadCarUvZones(compactCarSelect.value);
+  });
+
+  compactCarSelect?.addEventListener("change", () => {
+    if (compactCarSelect.value) void selectStudioCar(compactCarSelect.value, true);
+  });
+
+  teamPresetBtns.forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const id = btn.dataset.teamPreset;
+      const preset = loadTeamPresets().find((p) => p.id === id);
+      if (!preset) return;
+      lastActivePreset = preset;
+      await selectStudioCar(preset.carId, true);
+      layersStore.dispatch({ type: "INIT", layers: preset.layers.map((l) => ({ ...l })) });
+      persistLayers();
+      renderSlotsGrid();
+      renderActiveLayerTab();
+      renderPreExportAudit();
+      triggerStudioRedraw();
+      setSlotStatus(`Preset cargado: ${preset.label} (dorsales dinámicos sin quemar).`);
+    });
+  });
+
+  cloneTeamPresetBtn?.addEventListener("click", async () => {
+    const zones = await loadCarUvZones(activeCarId);
+    const cloned = cloneTeamPresetToCar(lastActivePreset, activeCarId, zones);
+    saveTeamPreset(cloned.preset);
+    layersStore.dispatch({ type: "INIT", layers: cloned.preset.layers });
+    persistLayers();
+    renderSlotsGrid();
+    renderActiveLayerTab();
+    renderPreExportAudit();
+    triggerStudioRedraw();
+    setSlotStatus(cloned.summary);
+  });
+
+  carFavBtn?.addEventListener("click", () => {
+    favoriteCars = toggleFavoriteCarId(activeCarId);
+    renderCarSelectorOptions();
+    updateCarHeaderMetadata(activeCarZones);
+  });
+
+  regenManifestBtn?.addEventListener("click", () => {
+    const miss = activeCarZones.mapCompleteness?.missing || [];
+    const missText = miss.length > 0 ? `Faltan: ${miss.join(", ")}.` : "Todos los mapas presentes (6/6).";
+    setSlotStatus(`${activeCarZones.displayName}: ${missText} Ejecuta "npm run uv:manifest" para reindexar plantillas locales.`);
+  });
+
+  useGenericUvBtn?.addEventListener("click", () => {
+    missingKitBar?.classList.add("sk-hidden");
+    setSlotStatus(`Plantilla base / UV genérico activa para ${activeCarZones.displayName} (${activeCarZones.source}).`);
+    triggerStudioRedraw();
+  });
+
+  // Wire Tab buttons
+  tabBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const next = btn.dataset.compactTab as CompactTabId | undefined;
+      if (next === "slots" || next === "layer" || next === "export") setTab(next);
+    });
+  });
+
+  // Wire Tab 1 controls
+  clearBadgesBtn?.addEventListener("click", () => {
+    layersStore.dispatch({ type: "CLEAR_SPONSORS" });
+    persistLayers();
+    const nativeClear = document.getElementById("skClearAllDecalsBtn") as HTMLButtonElement | null;
+    nativeClear?.click();
+    renderSlotsGrid();
+    renderActiveLayerTab();
+    renderPreExportAudit();
+    triggerStudioRedraw();
+    setSlotStatus("Insignias vaciadas en todos los slots.");
+  });
+
+  allowMultiChk?.addEventListener("change", () => {
+    allowMultipleInSlot = Boolean(allowMultiChk.checked);
+    setSlotStatus(
+      allowMultipleInSlot
+        ? "Modo múltiple activo: los nuevos logos se apilarán en el slot."
+        : "Modo reemplazo activo: elegir un logo sustituye el anterior del slot.",
+    );
+  });
+
+  sourceBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const src = btn.dataset.assetSource as AssetSourceId | undefined;
+      if (!src) return;
+      activeSource = src;
+      sourceBtns.forEach((b) => {
+        const on = b.dataset.assetSource === src;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      if (familyFilter) familyFilter.value = "all";
+      renderAssetGrid();
+    });
+  });
+
+  showAllFormatsChk?.addEventListener("change", () => {
+    showAllFormats = Boolean(showAllFormatsChk.checked);
+    renderAssetGrid();
+  });
+
+  contrastFilter?.addEventListener("change", renderAssetGrid);
+  familyFilter?.addEventListener("change", renderAssetGrid);
+  searchInput?.addEventListener("input", renderAssetGrid);
+
+  // Wire Tab 3 controls (Exportar + Avanzado)
+  const syncResolutionToStudio = (res: string) => {
+    const resBtn = document.querySelector<HTMLButtonElement>(`[data-res-mode="${res}"]`);
+    resBtn?.click();
+  };
+
+  exportResSel?.addEventListener("change", () => {
+    syncResolutionToStudio(exportResSel.value || "2048");
+  });
+
+  document.querySelectorAll<HTMLButtonElement>("[data-res-mode]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (exportResSel && (btn.dataset.resMode === "2048" || btn.dataset.resMode === "4096")) {
+        exportResSel.value = btn.dataset.resMode;
+      }
+    });
+  });
+
+  const runFlattenedExport = (targetBtnId: string, formatLabel: string) => {
+    const targetRes = exportResSel?.value || "2048";
+    syncResolutionToStudio(targetRes);
+    const nativeBtn = document.getElementById(targetBtnId) as HTMLButtonElement | null;
+    if (nativeBtn) {
+      nativeBtn.click();
+      if (exportStatusEl) {
+        exportStatusEl.textContent = `Aplanando ${formatLabel} (${targetRes}×${targetRes}) · compatible con Trading Paints.`;
+      }
+    }
+  };
+
+  exportPngBtn?.addEventListener("click", () => runFlattenedExport("skExportPngBtn", "PNG"));
+  exportTgaBtn?.addEventListener("click", () => runFlattenedExport("skExportTgaBtn", "TGA"));
+
+  exportTpZipBtn?.addEventListener("click", async () => {
+    const canvas = document.getElementById("skUvCanvas") as HTMLCanvasElement | null;
+    if (!canvas) return;
+    const res = Number(exportResSel?.value) >= 4096 ? 4096 : 2048;
+    const finish = inferBaseFinishFromLayers(layersStore.getState().present, "matte");
+    const custId = (document.getElementById("skCustomerId") as HTMLInputElement | null)?.value || "994512";
+    if (exportStatusEl) exportStatusEl.textContent = `Empaquetando ZIP Trading Paints (${res}×${res}) en Worker...`;
+    try {
+      const { diffuseBlob, specBlob } = await exportCanvasOffThread(canvas, {
+        format: "tga",
+        resolution: res,
+        includeSpecMap: Boolean(includeSpecChk?.checked),
+        finish,
+      });
+      const validation = validateTradingPaintsReadiness(layersStore.getState().present, activeCarZones);
+      const pack = await buildTradingPaintsZip({
+        carId: activeCarZones.carId,
+        displayName: activeCarZones.displayName,
+        customerId: custId,
+        format: "tga",
+        resolution: res,
+        finish,
+        diffuseBlob,
+        specBlob,
+        layers: layersStore.getState().present,
+        validation,
+      });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(pack.blob);
+      a.download = pack.filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      if (exportStatusEl) exportStatusEl.textContent = `ZIP listo: ${pack.filename} (${res}px${specBlob ? " + car_spec" : ""}).`;
+    } catch (err) {
+      if (exportStatusEl) exportStatusEl.textContent = `Error ZIP: ${err instanceof Error ? err.message : String(err)}`;
+    }
+  });
+
+  importSkinInput?.addEventListener("change", async () => {
+    const file = importSkinInput.files && importSkinInput.files[0];
+    if (!file) return;
+    if (importSkinStatus) importSkinStatus.textContent = `Importando ${file.name} en local...`;
+    try {
+      const imported = await importExistingSkinFile(file, {
+        asGhostReference: Boolean(importGhostChk?.checked),
+      });
+      layersStore.dispatch({ type: "ADD_LAYER", layer: imported.layer, insertAboveImportedBase: false });
+      persistLayers();
+      renderActiveLayerTab();
+      renderPreExportAudit();
+      triggerStudioRedraw();
+      if (importSkinStatus) {
+        importSkinStatus.textContent = `Capa editable creada (${imported.width}×${imported.height}, ${imported.sourceFormat.toUpperCase()})${imported.layer.ghostReference ? " · modo fantasma" : ""}.`;
+      }
+    } catch (err) {
+      if (importSkinStatus) {
+        importSkinStatus.textContent = `Error importando skin: ${err instanceof Error ? err.message : String(err)}`;
+      }
+    }
+    importSkinInput.value = "";
+  });
 
   fileInput?.addEventListener("change", () => {
     const f = fileInput.files && fileInput.files[0];
@@ -667,33 +2190,41 @@ export function initSponsorZipManager(): void {
     void loadLiveryhausOfficial();
   });
 
-  contrastFilter?.addEventListener("change", renderAssetGrid);
-  searchInput?.addEventListener("input", renderAssetGrid);
-  guidesChk?.addEventListener("change", () => {
-    showAllSafeGuides = Boolean(guidesChk.checked);
+  clearLocalDataProxyBtn?.addEventListener("click", () => {
+    layersStore.dispatch({ type: "INIT", layers: [], selectedLayerId: null });
+    try {
+      localStorage.removeItem(STORAGE_LAYERS_KEY);
+      localStorage.removeItem(STORAGE_VARIANTS_KEY);
+    } catch {
+      /* ignore */
+    }
+    const footerClearBtn = document.getElementById("skClearLocalDataBtn") as HTMLButtonElement | null;
+    footerClearBtn?.click();
+    renderSlotsGrid();
+    renderActiveLayerTab();
+    renderPreExportAudit();
     triggerStudioRedraw();
   });
 
-  const applyExportResolutionAndClick = (targetBtnId: string) => {
-    const targetRes = exportResSel?.value || "2048";
-    const resBtn = document.querySelector<HTMLButtonElement>(`[data-resolution="${targetRes}"], [data-res="${targetRes}"]`);
-    resBtn?.click();
-    const resSelect = document.getElementById("skResolutionSelect") as HTMLSelectElement | null;
-    if (resSelect && (targetRes === "2048" || targetRes === "4096")) {
-      resSelect.value = targetRes;
-      resSelect.dispatchEvent(new Event("change", { bubbles: true }));
+  // Respect ?sponsor=liveryhaus deep-link from muntru.me/sponsors
+  try {
+    const spParam = new URLSearchParams(window.location.search).get("sponsor");
+    if (spParam === "liveryhaus") {
+      activeSource = "liveryhaus";
     }
-    const btn = document.getElementById(targetBtnId) as HTMLButtonElement | null;
-    if (btn) {
-      btn.click();
-      setStatus(`Exportando livery aplanada con capas de sponsor (${targetRes}×${targetRes}) sin alterar el ZIP original.`);
-    }
-  };
+  } catch {
+    /* ignore */
+  }
 
-  exportPngBtn?.addEventListener("click", () => applyExportResolutionAndClick("skExportPngBtn"));
-  exportTgaBtn?.addEventListener("click", () => applyExportResolutionAndClick("skExportTgaBtn"));
-
-  renderLayerList();
-  // Auto-load untouched official Liveryhaus catalog in the background so it's ready in 1 click
+  // Boot initial state
+  renderSubcategoryChips();
+  renderCarSelectorOptions();
+  setTab("slots");
+  renderSlotsGrid();
+  renderActiveLayerTab();
+  renderPreExportAudit();
+  void loadUvRoster();
+  void selectStudioCar(activeCarId, false);
   void loadLiveryhausOfficial();
+  setTimeout(() => applySlotAutoContrast(activeSlotId, false), 550);
 }

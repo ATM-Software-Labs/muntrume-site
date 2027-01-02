@@ -1,0 +1,122 @@
+{
+  "carId": "custom_raygr22",
+  "displayName": "Raygr22",
+  "class": "Custom",
+  "resolution": 2048,
+  "source": "class-fallback",
+  "hasDynamicSimNumberPlates": false,
+  "needsUvCalibration": true,
+  "safeMargin": 0.15,
+  "slots": {
+    "hood": {
+      "x": 0.3,
+      "y": 0.26,
+      "w": 0.4,
+      "h": 0.18
+    },
+    "side_l": {
+      "x": 0.05,
+      "y": 0.41,
+      "w": 0.24,
+      "h": 0.22
+    },
+    "side_r": {
+      "x": 0.71,
+      "y": 0.41,
+      "w": 0.24,
+      "h": 0.22
+    },
+    "wing": {
+      "x": 0.24,
+      "y": 0.83,
+      "w": 0.52,
+      "h": 0.11
+    },
+    "bumper": {
+      "x": 0.24,
+      "y": 0.035,
+      "w": 0.52,
+      "h": 0.09
+    },
+    "windshield": {
+      "x": 0.24,
+      "y": 0.15,
+      "w": 0.52,
+      "h": 0.09
+    }
+  },
+  "numberPlates": [
+    {
+      "id": "num-door-l",
+      "label": "Dorsal Puerta Izq",
+      "x": 0.12,
+      "y": 0.45,
+      "w": 0.1,
+      "h": 0.09
+    },
+    {
+      "id": "num-door-r",
+      "label": "Dorsal Puerta Der",
+      "x": 0.78,
+      "y": 0.45,
+      "w": 0.1,
+      "h": 0.09
+    },
+    {
+      "id": "num-hood",
+      "label": "Dorsal Capó",
+      "x": 0.44,
+      "y": 0.27,
+      "w": 0.12,
+      "h": 0.08
+    }
+  ],
+  "seams": [
+    {
+      "id": "seam-outer-top",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 0.012
+    },
+    {
+      "id": "seam-outer-bottom",
+      "x": 0,
+      "y": 0.988,
+      "w": 1,
+      "h": 0.012
+    },
+    {
+      "id": "seam-splitter",
+      "x": 0.24,
+      "y": 0.128,
+      "w": 0.52,
+      "h": 0.01
+    }
+  ],
+  "availableAssets": {
+    "uvGuide": false,
+    "decal": false,
+    "shell": false,
+    "logos": false,
+    "template": false,
+    "numberPlates": false,
+    "referenceSkins": true
+  },
+  "mapCompleteness": {
+    "found": 0,
+    "total": 6,
+    "missing": [
+      "uvGuide",
+      "decal",
+      "shell",
+      "logos",
+      "template",
+      "numberPlates"
+    ]
+  },
+  "counts": {
+    "referenceSkins": 3,
+    "logos": 0
+  }
+}

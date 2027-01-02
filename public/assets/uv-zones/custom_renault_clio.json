@@ -1,0 +1,117 @@
+{
+  "carId": "custom_renault_clio",
+  "displayName": "Renault Clio",
+  "class": "Custom",
+  "resolution": 2048,
+  "source": "extracted",
+  "hasDynamicSimNumberPlates": false,
+  "needsUvCalibration": false,
+  "safeMargin": 0.15,
+  "slots": {
+    "hood": {
+      "x": 0.2977,
+      "y": 0.258,
+      "w": 0.3969,
+      "h": 0.1786
+    },
+    "side_l": {
+      "x": 0.0496,
+      "y": 0.4068,
+      "w": 0.2381,
+      "h": 0.2183
+    },
+    "side_r": {
+      "x": 0.7045,
+      "y": 0.4068,
+      "w": 0.2381,
+      "h": 0.2183
+    },
+    "wing": {
+      "x": 0.2381,
+      "y": 0.8235,
+      "w": 0.5159,
+      "h": 0.1091
+    },
+    "bumper": {
+      "x": 0.2381,
+      "y": 0.0347,
+      "w": 0.5159,
+      "h": 0.0893
+    },
+    "windshield": {
+      "x": 0.2381,
+      "y": 0.1488,
+      "w": 0.5159,
+      "h": 0.0893
+    }
+  },
+  "numberPlates": [
+    {
+      "id": "num-door-l",
+      "label": "Dorsal Puerta Izq",
+      "x": 0.12,
+      "y": 0.45,
+      "w": 0.1,
+      "h": 0.09
+    },
+    {
+      "id": "num-door-r",
+      "label": "Dorsal Puerta Der",
+      "x": 0.78,
+      "y": 0.45,
+      "w": 0.1,
+      "h": 0.09
+    },
+    {
+      "id": "num-hood",
+      "label": "Dorsal Capó",
+      "x": 0.44,
+      "y": 0.27,
+      "w": 0.12,
+      "h": 0.08
+    }
+  ],
+  "seams": [
+    {
+      "id": "seam-outer-top",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 0.012
+    },
+    {
+      "id": "seam-outer-bottom",
+      "x": 0,
+      "y": 0.988,
+      "w": 1,
+      "h": 0.012
+    },
+    {
+      "id": "seam-splitter",
+      "x": 0.24,
+      "y": 0.128,
+      "w": 0.52,
+      "h": 0.01
+    }
+  ],
+  "availableAssets": {
+    "uvGuide": true,
+    "decal": true,
+    "shell": true,
+    "logos": true,
+    "template": true,
+    "numberPlates": false,
+    "referenceSkins": false
+  },
+  "mapCompleteness": {
+    "found": 5,
+    "total": 6,
+    "missing": [
+      "numberPlates"
+    ]
+  },
+  "counts": {
+    "referenceSkins": 0,
+    "logos": 22
+  }
+}

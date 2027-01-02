@@ -1,0 +1,4527 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2027-01-02",
+  "totalCars": 201,
+  "extractedCount": 167,
+  "fallbackCount": 31,
+  "cars": [
+    {
+      "carId": "acura_arx_06_gtp",
+      "displayName": "Acura ARX-06 GTP",
+      "class": "GTP",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": true,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/acura_arx_06_gtp.json"
+    },
+    {
+      "carId": "acura_nsx_gt3_evo22",
+      "displayName": "Acura NSX GT3 EVO 22",
+      "class": "GT3",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": true,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/acura_nsx_gt3_evo22.json"
+    },
+    {
+      "carId": "aston_martin_valkyrie_gtp",
+      "displayName": "Aston Martin Valkyrie GTP",
+      "class": "GTP",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": true,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/aston_martin_valkyrie_gtp.json"
+    },
+    {
+      "carId": "aston_martin_vantage_gt3_evo",
+      "displayName": "Aston Martin Vantage GT3 EVO",
+      "class": "GT3",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": true,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/aston_martin_vantage_gt3_evo.json"
+    },
+    {
+      "carId": "aston_martin_vantage_gt4",
+      "displayName": "Aston Martin Vantage GT4",
+      "class": "GT4",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": true,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/aston_martin_vantage_gt4.json"
+    },
+    {
+      "carId": "audi_r8_lms_evo_ii_gt3",
+      "displayName": "Audi R8 LMS EVO II GT3",
+      "class": "GT3",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": true,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/audi_r8_lms_evo_ii_gt3.json"
+    },
+    {
+      "carId": "bmw_m_hybrid_v8",
+      "displayName": "BMW M Hybrid V8",
+      "class": "GTP",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": true,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/bmw_m_hybrid_v8.json"
+    },
+    {
+      "carId": "bmw_m4_g82_gt4_evo",
+      "displayName": "BMW M4 G82 GT4 EVO",
+      "class": "GT4",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": true,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/bmw_m4_g82_gt4_evo.json"
+    },
+    {
+      "carId": "bmw_m4_gt3",
+      "displayName": "BMW M4 GT3",
+      "class": "GT3",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": true,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/bmw_m4_gt3.json"
+    },
+    {
+      "carId": "cadillac_v_series_r_gtp",
+      "displayName": "Cadillac V-Series.R GTP",
+      "class": "GTP",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": true,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/cadillac_v_series_r_gtp.json"
+    },
+    {
+      "carId": "chevrolet_corvette_z06_gt3_r",
+      "displayName": "Chevrolet Corvette Z06 GT3.R",
+      "class": "GT3",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": true,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/chevrolet_corvette_z06_gt3_r.json"
+    },
+    {
+      "carId": "custom_arca_chevy_ss",
+      "displayName": "ARCA Chevy Ss",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_arca_chevy_ss.json"
+    },
+    {
+      "carId": "custom_arca_ford_mustang",
+      "displayName": "ARCA Ford Mustang",
+      "class": "GT3",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_arca_ford_mustang.json"
+    },
+    {
+      "carId": "custom_arca_toyota_camry",
+      "displayName": "ARCA Toyota Camry",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_arca_toyota_camry.json"
+    },
+    {
+      "carId": "custom_aston_martin_dbr9_gt1",
+      "displayName": "Aston Martin Dbr9 GT1",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_aston_martin_dbr9_gt1.json"
+    },
+    {
+      "carId": "custom_audi_90_gto",
+      "displayName": "Audi 90 GTO",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_audi_90_gto.json"
+    },
+    {
+      "carId": "custom_audi_r18",
+      "displayName": "Audi R18",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_audi_r18.json"
+    },
+    {
+      "carId": "custom_audi_rs3_lms",
+      "displayName": "Audi Rs3 LMS",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_audi_rs3_lms.json"
+    },
+    {
+      "carId": "custom_audi_rs3_lms_gen_2",
+      "displayName": "Audi Rs3 LMS Gen 2",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_audi_rs3_lms_gen_2.json"
+    },
+    {
+      "carId": "custom_bmw_m2_cs_racing",
+      "displayName": "BMW M2 Cs Racing",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_bmw_m2_cs_racing.json"
+    },
+    {
+      "carId": "custom_bmw_m2_racing_g87",
+      "displayName": "BMW M2 Racing G87",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_bmw_m2_racing_g87.json"
+    },
+    {
+      "carId": "custom_bmw_m8_gte",
+      "displayName": "BMW M8 GTE",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_bmw_m8_gte.json"
+    },
+    {
+      "carId": "custom_bmw_z4_gt3",
+      "displayName": "BMW Z4 GT3",
+      "class": "GT3",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": true,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_bmw_z4_gt3.json"
+    },
+    {
+      "carId": "custom_bmwm2csr",
+      "displayName": "Bmwm2csr",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "class-fallback",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": true,
+      "availableAssets": {
+        "uvGuide": false,
+        "decal": false,
+        "shell": false,
+        "logos": false
+      },
+      "mapCompleteness": {
+        "found": 0,
+        "total": 6,
+        "missing": [
+          "uvGuide",
+          "decal",
+          "shell",
+          "logos",
+          "template",
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_bmwm2csr.json"
+    },
+    {
+      "carId": "custom_bmwm2g87",
+      "displayName": "Bmwm2g87",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "class-fallback",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": true,
+      "availableAssets": {
+        "uvGuide": false,
+        "decal": false,
+        "shell": false,
+        "logos": false
+      },
+      "mapCompleteness": {
+        "found": 0,
+        "total": 6,
+        "missing": [
+          "uvGuide",
+          "decal",
+          "shell",
+          "logos",
+          "template",
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_bmwm2g87.json"
+    },
+    {
+      "carId": "custom_bmwm8gte",
+      "displayName": "Bmwm8gte",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "class-fallback",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": true,
+      "availableAssets": {
+        "uvGuide": false,
+        "decal": false,
+        "shell": false,
+        "logos": false
+      },
+      "mapCompleteness": {
+        "found": 0,
+        "total": 6,
+        "missing": [
+          "uvGuide",
+          "decal",
+          "shell",
+          "logos",
+          "template",
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_bmwm8gte.json"
+    },
+    {
+      "carId": "custom_buick_lesabre_1987",
+      "displayName": "Buick Lesabre 1987",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_buick_lesabre_1987.json"
+    },
+    {
+      "carId": "custom_cadillac_cts_vr",
+      "displayName": "Cadillac Cts Vr",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_cadillac_cts_vr.json"
+    },
+    {
+      "carId": "custom_cadillacctsvr",
+      "displayName": "Cadillacctsvr",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "class-fallback",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": true,
+      "availableAssets": {
+        "uvGuide": false,
+        "decal": false,
+        "shell": false,
+        "logos": false
+      },
+      "mapCompleteness": {
+        "found": 0,
+        "total": 6,
+        "missing": [
+          "uvGuide",
+          "decal",
+          "shell",
+          "logos",
+          "template",
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_cadillacctsvr.json"
+    },
+    {
+      "carId": "custom_caterham_420r",
+      "displayName": "Caterham 420r",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_caterham_420r.json"
+    },
+    {
+      "carId": "custom_caterham_academy",
+      "displayName": "Caterham Academy",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 5,
+        "total": 6,
+        "missing": [
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_caterham_academy.json"
+    },
+    {
+      "carId": "custom_chevrolet_camaro_class_b",
+      "displayName": "Chevrolet Camaro Class B",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_chevrolet_camaro_class_b.json"
+    },
+    {
+      "carId": "custom_chevrolet_camaro_class_b_2019",
+      "displayName": "Chevrolet Camaro Class B 2019",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_chevrolet_camaro_class_b_2019.json"
+    },
+    {
+      "carId": "custom_chevrolet_camaro_zl1_gen_6",
+      "displayName": "Chevrolet Camaro Zl1 Gen 6",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 5,
+        "total": 6,
+        "missing": [
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_chevrolet_camaro_zl1_gen_6.json"
+    },
+    {
+      "carId": "custom_chevrolet_camaro_zl1_nextgen",
+      "displayName": "Chevrolet Camaro Zl1 Nextgen",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_chevrolet_camaro_zl1_nextgen.json"
+    },
+    {
+      "carId": "custom_chevrolet_corvette_c7_daytona_prototype",
+      "displayName": "Chevrolet Corvette C7 Daytona Prototype",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_chevrolet_corvette_c7_daytona_prototype.json"
+    },
+    {
+      "carId": "custom_chevrolet_corvette_c8r_gte",
+      "displayName": "Chevrolet Corvette C8r GTE",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_chevrolet_corvette_c8r_gte.json"
+    },
+    {
+      "carId": "custom_chevrolet_impala_class_a",
+      "displayName": "Chevrolet Impala Class A",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_chevrolet_impala_class_a.json"
+    },
+    {
+      "carId": "custom_chevrolet_impala_class_b_2011",
+      "displayName": "Chevrolet Impala Class B 2011",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_chevrolet_impala_class_b_2011.json"
+    },
+    {
+      "carId": "custom_chevrolet_impala_gen_4",
+      "displayName": "Chevrolet Impala Gen 4",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_chevrolet_impala_gen_4.json"
+    },
+    {
+      "carId": "custom_chevrolet_impala_ss_class_b",
+      "displayName": "Chevrolet Impala Ss Class B",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_chevrolet_impala_ss_class_b.json"
+    },
+    {
+      "carId": "custom_chevrolet_monte_carlo_1987",
+      "displayName": "Chevrolet Monte Carlo 1987",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_chevrolet_monte_carlo_1987.json"
+    },
+    {
+      "carId": "custom_chevrolet_monte_carlo_gen4",
+      "displayName": "Chevrolet Monte Carlo Gen4",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_chevrolet_monte_carlo_gen4.json"
+    },
+    {
+      "carId": "custom_chevrolet_monte_carlo_gen4_ss",
+      "displayName": "Chevrolet Monte Carlo Gen4 Ss",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_chevrolet_monte_carlo_gen4_ss.json"
+    },
+    {
+      "carId": "custom_chevrolet_silverado_truck",
+      "displayName": "Chevrolet Silverado Truck",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_chevrolet_silverado_truck.json"
+    },
+    {
+      "carId": "custom_chevrolet_silverado_truck_2015",
+      "displayName": "Chevrolet Silverado Truck 2015",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_chevrolet_silverado_truck_2015.json"
+    },
+    {
+      "carId": "custom_chevrolet_silverado_truck_2019",
+      "displayName": "Chevrolet Silverado Truck 2019",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_chevrolet_silverado_truck_2019.json"
+    },
+    {
+      "carId": "custom_chevrolet_ss",
+      "displayName": "Chevrolet Ss",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_chevrolet_ss.json"
+    },
+    {
+      "carId": "custom_corvette_c6r",
+      "displayName": "Corvette C6r",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 5,
+        "total": 6,
+        "missing": [
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_corvette_c6r.json"
+    },
+    {
+      "carId": "custom_dallara_f312_f3",
+      "displayName": "Dallara F312 F3",
+      "class": "Fórmula",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 5,
+        "total": 6,
+        "missing": [
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_dallara_f312_f3.json"
+    },
+    {
+      "carId": "custom_dallara_il15",
+      "displayName": "Dallara Il15",
+      "class": "Fórmula",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_dallara_il15.json"
+    },
+    {
+      "carId": "custom_dallara_ir01",
+      "displayName": "Dallara Ir01",
+      "class": "Fórmula",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_dallara_ir01.json"
+    },
+    {
+      "carId": "custom_dallara_p217",
+      "displayName": "Dallara P217",
+      "class": "GTP",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_dallara_p217.json"
+    },
+    {
+      "carId": "custom_dallaradw12",
+      "displayName": "Dallaradw12",
+      "class": "Fórmula",
+      "resolution": 2048,
+      "source": "class-fallback",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": true,
+      "availableAssets": {
+        "uvGuide": false,
+        "decal": false,
+        "shell": false,
+        "logos": false
+      },
+      "mapCompleteness": {
+        "found": 0,
+        "total": 6,
+        "missing": [
+          "uvGuide",
+          "decal",
+          "shell",
+          "logos",
+          "template",
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_dallaradw12.json"
+    },
+    {
+      "carId": "custom_dallarair18",
+      "displayName": "Dallarair18",
+      "class": "Fórmula",
+      "resolution": 2048,
+      "source": "class-fallback",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": true,
+      "availableAssets": {
+        "uvGuide": false,
+        "decal": false,
+        "shell": false,
+        "logos": false
+      },
+      "mapCompleteness": {
+        "found": 0,
+        "total": 6,
+        "missing": [
+          "uvGuide",
+          "decal",
+          "shell",
+          "logos",
+          "template",
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_dallarair18.json"
+    },
+    {
+      "carId": "custom_dallarap217",
+      "displayName": "Dallarap217",
+      "class": "GTP",
+      "resolution": 2048,
+      "source": "class-fallback",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": true,
+      "availableAssets": {
+        "uvGuide": false,
+        "decal": true,
+        "shell": false,
+        "logos": false
+      },
+      "mapCompleteness": {
+        "found": 1,
+        "total": 6,
+        "missing": [
+          "uvGuide",
+          "shell",
+          "logos",
+          "template",
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_dallarap217.json"
+    },
+    {
+      "carId": "custom_dirt_late_model",
+      "displayName": "Dirt Late Model",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_dirt_late_model.json"
+    },
+    {
+      "carId": "custom_dirt_micro_sprint",
+      "displayName": "Dirt Micro Sprint",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_dirt_micro_sprint.json"
+    },
+    {
+      "carId": "custom_dirt_midget",
+      "displayName": "Dirt Midget",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_dirt_midget.json"
+    },
+    {
+      "carId": "custom_dirt_mini_stock",
+      "displayName": "Dirt Mini Stock",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_dirt_mini_stock.json"
+    },
+    {
+      "carId": "custom_dirt_modified",
+      "displayName": "Dirt Modified",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 5,
+        "total": 6,
+        "missing": [
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_dirt_modified.json"
+    },
+    {
+      "carId": "custom_dirt_sprint",
+      "displayName": "Dirt Sprint",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": false,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 4,
+        "total": 6,
+        "missing": [
+          "decal",
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_dirt_sprint.json"
+    },
+    {
+      "carId": "custom_dirt_street_stock",
+      "displayName": "Dirt Street Stock",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_dirt_street_stock.json"
+    },
+    {
+      "carId": "custom_dirt_ump_modified",
+      "displayName": "Dirt Ump Modified",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_dirt_ump_modified.json"
+    },
+    {
+      "carId": "custom_dirtministock",
+      "displayName": "Dirtministock",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "class-fallback",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": true,
+      "availableAssets": {
+        "uvGuide": false,
+        "decal": false,
+        "shell": false,
+        "logos": false
+      },
+      "mapCompleteness": {
+        "found": 0,
+        "total": 6,
+        "missing": [
+          "uvGuide",
+          "decal",
+          "shell",
+          "logos",
+          "template",
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_dirtministock.json"
+    },
+    {
+      "carId": "custom_driver_suit",
+      "displayName": "Driver Suit",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": false,
+        "shell": true,
+        "logos": false
+      },
+      "mapCompleteness": {
+        "found": 3,
+        "total": 6,
+        "missing": [
+          "decal",
+          "logos",
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_driver_suit.json"
+    },
+    {
+      "carId": "custom_euro_nascar_rc01",
+      "displayName": "Euro Nascar Rc01",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_euro_nascar_rc01.json"
+    },
+    {
+      "carId": "custom_ferrari_488_gt3",
+      "displayName": "Ferrari 488 GT3",
+      "class": "GT3",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": true,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_ferrari_488_gt3.json"
+    },
+    {
+      "carId": "custom_ferrari_488_gte",
+      "displayName": "Ferrari 488 GTE",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_ferrari_488_gte.json"
+    },
+    {
+      "carId": "custom_ferrari_evo_gt3",
+      "displayName": "Ferrari EVO GT3",
+      "class": "GT3",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": true,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 5,
+        "total": 6,
+        "missing": [
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_ferrari_evo_gt3.json"
+    },
+    {
+      "carId": "custom_fia_cross_car",
+      "displayName": "FIA Cross Car",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_fia_cross_car.json"
+    },
+    {
+      "carId": "custom_ford_f150",
+      "displayName": "Ford F150",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_ford_f150.json"
+    },
+    {
+      "carId": "custom_ford_fiesta_st_wrc",
+      "displayName": "Ford Fiesta St Wrc",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 5,
+        "total": 6,
+        "missing": [
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_ford_fiesta_st_wrc.json"
+    },
+    {
+      "carId": "custom_ford_fusion_gen_6",
+      "displayName": "Ford Fusion Gen 6",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 5,
+        "total": 6,
+        "missing": [
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_ford_fusion_gen_6.json"
+    },
+    {
+      "carId": "custom_ford_gt",
+      "displayName": "Ford Gt",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_ford_gt.json"
+    },
+    {
+      "carId": "custom_ford_gt_2017",
+      "displayName": "Ford Gt 2017",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_ford_gt_2017.json"
+    },
+    {
+      "carId": "custom_ford_gt_gt3",
+      "displayName": "Ford Gt GT3",
+      "class": "GT3",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": true,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_ford_gt_gt3.json"
+    },
+    {
+      "carId": "custom_ford_mustang_class_b_2013",
+      "displayName": "Ford Mustang Class B 2013",
+      "class": "GT3",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_ford_mustang_class_b_2013.json"
+    },
+    {
+      "carId": "custom_ford_mustang_class_b_2019",
+      "displayName": "Ford Mustang Class B 2019",
+      "class": "GT3",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_ford_mustang_class_b_2019.json"
+    },
+    {
+      "carId": "custom_ford_mustang_gen_6",
+      "displayName": "Ford Mustang Gen 6",
+      "class": "GT3",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 5,
+        "total": 6,
+        "missing": [
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_ford_mustang_gen_6.json"
+    },
+    {
+      "carId": "custom_ford_mustang_nextgen",
+      "displayName": "Ford Mustang Nextgen",
+      "class": "GT3",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_ford_mustang_nextgen.json"
+    },
+    {
+      "carId": "custom_ford_taurus_gen4",
+      "displayName": "Ford Taurus Gen4",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_ford_taurus_gen4.json"
+    },
+    {
+      "carId": "custom_ford_taurus_gen4_ss",
+      "displayName": "Ford Taurus Gen4 Ss",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_ford_taurus_gen4_ss.json"
+    },
+    {
+      "carId": "custom_ford_thunderbird_1987",
+      "displayName": "Ford Thunderbird 1987",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 5,
+        "total": 6,
+        "missing": [
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_ford_thunderbird_1987.json"
+    },
+    {
+      "carId": "custom_ford_v8",
+      "displayName": "Ford V8",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_ford_v8.json"
+    },
+    {
+      "carId": "custom_ford_v8sc_2014",
+      "displayName": "Ford V8sc 2014",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 5,
+        "total": 6,
+        "missing": [
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_ford_v8sc_2014.json"
+    },
+    {
+      "carId": "custom_fordgt2017",
+      "displayName": "Fordgt2017",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "class-fallback",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": true,
+      "availableAssets": {
+        "uvGuide": false,
+        "decal": false,
+        "shell": false,
+        "logos": false
+      },
+      "mapCompleteness": {
+        "found": 0,
+        "total": 6,
+        "missing": [
+          "uvGuide",
+          "decal",
+          "shell",
+          "logos",
+          "template",
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_fordgt2017.json"
+    },
+    {
+      "carId": "custom_formula_mazda",
+      "displayName": "Formula Mazda",
+      "class": "Fórmula",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 5,
+        "total": 6,
+        "missing": [
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_formula_mazda.json"
+    },
+    {
+      "carId": "custom_formula_renault_2_0",
+      "displayName": "Formula Renault 2 0",
+      "class": "Fórmula",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_formula_renault_2_0.json"
+    },
+    {
+      "carId": "custom_formula_renault_3_5",
+      "displayName": "Formula Renault 3 5",
+      "class": "Fórmula",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_formula_renault_3_5.json"
+    },
+    {
+      "carId": "custom_formula_skip_barber_2000",
+      "displayName": "Formula Skip Barber 2000",
+      "class": "Fórmula",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_formula_skip_barber_2000.json"
+    },
+    {
+      "carId": "custom_formula_vee",
+      "displayName": "Formula Vee",
+      "class": "Fórmula",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_formula_vee.json"
+    },
+    {
+      "carId": "custom_formula_vee_2",
+      "displayName": "Formula Vee 2",
+      "class": "Fórmula",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_formula_vee_2.json"
+    },
+    {
+      "carId": "custom_formula_vee_3",
+      "displayName": "Formula Vee 3",
+      "class": "Fórmula",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 5,
+        "total": 6,
+        "missing": [
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_formula_vee_3.json"
+    },
+    {
+      "carId": "custom_formulavee",
+      "displayName": "Formulavee",
+      "class": "Fórmula",
+      "resolution": 2048,
+      "source": "class-fallback",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": true,
+      "availableAssets": {
+        "uvGuide": false,
+        "decal": false,
+        "shell": false,
+        "logos": false
+      },
+      "mapCompleteness": {
+        "found": 0,
+        "total": 6,
+        "missing": [
+          "uvGuide",
+          "decal",
+          "shell",
+          "logos",
+          "template",
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_formulavee.json"
+    },
+    {
+      "carId": "custom_fr500s_mustang",
+      "displayName": "Fr500s Mustang",
+      "class": "GT3",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_fr500s_mustang.json"
+    },
+    {
+      "carId": "custom_gt4",
+      "displayName": "GT4",
+      "class": "GT4",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": true,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_gt4.json"
+    },
+    {
+      "carId": "custom_helmet",
+      "displayName": "Helmet",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": false,
+        "shell": true,
+        "logos": false
+      },
+      "mapCompleteness": {
+        "found": 3,
+        "total": 6,
+        "missing": [
+          "decal",
+          "logos",
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_helmet.json"
+    },
+    {
+      "carId": "custom_holden_commodore_vf_v8",
+      "displayName": "Holden Commodore Vf V8",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 5,
+        "total": 6,
+        "missing": [
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_holden_commodore_vf_v8.json"
+    },
+    {
+      "carId": "custom_honda_civic_type_r",
+      "displayName": "Honda Civic Type R",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_honda_civic_type_r.json"
+    },
+    {
+      "carId": "custom_honda_performance_development_arx01c",
+      "displayName": "Honda Performance Development Arx01c",
+      "class": "GTP",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_honda_performance_development_arx01c.json"
+    },
+    {
+      "carId": "custom_hpdarx01c",
+      "displayName": "Hpdarx01c",
+      "class": "GTP",
+      "resolution": 2048,
+      "source": "class-fallback",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": true,
+      "availableAssets": {
+        "uvGuide": false,
+        "decal": false,
+        "shell": false,
+        "logos": false
+      },
+      "mapCompleteness": {
+        "found": 0,
+        "total": 6,
+        "missing": [
+          "uvGuide",
+          "decal",
+          "shell",
+          "logos",
+          "template",
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_hpdarx01c.json"
+    },
+    {
+      "carId": "custom_hyundai_elantra_n_tc",
+      "displayName": "Hyundai Elantra N Tc",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_hyundai_elantra_n_tc.json"
+    },
+    {
+      "carId": "custom_hyundai_veloster_n",
+      "displayName": "Hyundai Veloster N",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 5,
+        "total": 6,
+        "missing": [
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_hyundai_veloster_n.json"
+    },
+    {
+      "carId": "custom_indy_pro_pm18",
+      "displayName": "Indy Pro Pm18",
+      "class": "Fórmula",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 5,
+        "total": 6,
+        "missing": [
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_indy_pro_pm18.json"
+    },
+    {
+      "carId": "custom_indycar_dallara_dw12",
+      "displayName": "Indycar Dallara Dw12",
+      "class": "Fórmula",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_indycar_dallara_dw12.json"
+    },
+    {
+      "carId": "custom_indycar_dallara_ir18",
+      "displayName": "Indycar Dallara Ir18",
+      "class": "Fórmula",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 5,
+        "total": 6,
+        "missing": [
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_indycar_dallara_ir18.json"
+    },
+    {
+      "carId": "custom_irl_dallara",
+      "displayName": "Irl Dallara",
+      "class": "Fórmula",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_irl_dallara.json"
+    },
+    {
+      "carId": "custom_kia_optima",
+      "displayName": "Kia Optima",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_kia_optima.json"
+    },
+    {
+      "carId": "custom_kiaoptima",
+      "displayName": "Kiaoptima",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "class-fallback",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": true,
+      "availableAssets": {
+        "uvGuide": false,
+        "decal": false,
+        "shell": false,
+        "logos": false
+      },
+      "mapCompleteness": {
+        "found": 0,
+        "total": 6,
+        "missing": [
+          "uvGuide",
+          "decal",
+          "shell",
+          "logos",
+          "template",
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_kiaoptima.json"
+    },
+    {
+      "carId": "custom_late_model_stock",
+      "displayName": "Late Model Stock",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_late_model_stock.json"
+    },
+    {
+      "carId": "custom_legends_ford34c",
+      "displayName": "Legends Ford34c",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_legends_ford34c.json"
+    },
+    {
+      "carId": "custom_legends_ford34c_dirt",
+      "displayName": "Legends Ford34c Dirt",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_legends_ford34c_dirt.json"
+    },
+    {
+      "carId": "custom_ligier_js_p320",
+      "displayName": "Ligier Js P320",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_ligier_js_p320.json"
+    },
+    {
+      "carId": "custom_lotus",
+      "displayName": "Lotus",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_lotus.json"
+    },
+    {
+      "carId": "custom_lotus_49",
+      "displayName": "Lotus 49",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "hybrid",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": false,
+        "decal": false,
+        "shell": true,
+        "logos": false
+      },
+      "mapCompleteness": {
+        "found": 1,
+        "total": 6,
+        "missing": [
+          "uvGuide",
+          "decal",
+          "logos",
+          "template",
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_lotus_49.json"
+    },
+    {
+      "carId": "custom_lotus_79",
+      "displayName": "Lotus 79",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "hybrid",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": false,
+        "decal": false,
+        "shell": true,
+        "logos": false
+      },
+      "mapCompleteness": {
+        "found": 1,
+        "total": 6,
+        "missing": [
+          "uvGuide",
+          "decal",
+          "logos",
+          "template",
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_lotus_79.json"
+    },
+    {
+      "carId": "custom_mazda_mx5",
+      "displayName": "Mazda Mx5",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_mazda_mx5.json"
+    },
+    {
+      "carId": "custom_mazda_mx5_2016",
+      "displayName": "Mazda Mx5 2016",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_mazda_mx5_2016.json"
+    },
+    {
+      "carId": "custom_mclaren_mp4",
+      "displayName": "Mclaren Mp4",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_mclaren_mp4.json"
+    },
+    {
+      "carId": "custom_mclaren_mp4_30",
+      "displayName": "Mclaren Mp4 30",
+      "class": "Fórmula",
+      "resolution": 2048,
+      "source": "hybrid",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": false,
+        "decal": false,
+        "shell": true,
+        "logos": false
+      },
+      "mapCompleteness": {
+        "found": 1,
+        "total": 6,
+        "missing": [
+          "uvGuide",
+          "decal",
+          "logos",
+          "template",
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_mclaren_mp4_30.json"
+    },
+    {
+      "carId": "custom_mercedes_amg_gt4",
+      "displayName": "Mercedes AMG GT4",
+      "class": "GT4",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": true,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_mercedes_amg_gt4.json"
+    },
+    {
+      "carId": "custom_mercedesamggt4",
+      "displayName": "Mercedesamggt4",
+      "class": "GT4",
+      "resolution": 2048,
+      "source": "class-fallback",
+      "hasDynamicSimNumberPlates": true,
+      "needsUvCalibration": true,
+      "availableAssets": {
+        "uvGuide": false,
+        "decal": false,
+        "shell": false,
+        "logos": false
+      },
+      "mapCompleteness": {
+        "found": 0,
+        "total": 6,
+        "missing": [
+          "uvGuide",
+          "decal",
+          "shell",
+          "logos",
+          "template",
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_mercedesamggt4.json"
+    },
+    {
+      "carId": "custom_mini_stock",
+      "displayName": "Mini Stock",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_mini_stock.json"
+    },
+    {
+      "carId": "custom_ministock",
+      "displayName": "Ministock",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "class-fallback",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": true,
+      "availableAssets": {
+        "uvGuide": false,
+        "decal": false,
+        "shell": false,
+        "logos": false
+      },
+      "mapCompleteness": {
+        "found": 0,
+        "total": 6,
+        "missing": [
+          "uvGuide",
+          "decal",
+          "shell",
+          "logos",
+          "template",
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_ministock.json"
+    },
+    {
+      "carId": "custom_mx5_mx52016",
+      "displayName": "Mx5 Mx52016",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "class-fallback",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": true,
+      "availableAssets": {
+        "uvGuide": false,
+        "decal": false,
+        "shell": false,
+        "logos": false
+      },
+      "mapCompleteness": {
+        "found": 0,
+        "total": 6,
+        "missing": [
+          "uvGuide",
+          "decal",
+          "shell",
+          "logos",
+          "template",
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_mx5_mx52016.json"
+    },
+    {
+      "carId": "custom_nissan_gtp_zxt",
+      "displayName": "Nissan GTP Zxt",
+      "class": "GTP",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": true,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 5,
+        "total": 6,
+        "missing": [
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_nissan_gtp_zxt.json"
+    },
+    {
+      "carId": "custom_nissangtpzxt",
+      "displayName": "Nissangtpzxt",
+      "class": "GTP",
+      "resolution": 2048,
+      "source": "class-fallback",
+      "hasDynamicSimNumberPlates": true,
+      "needsUvCalibration": true,
+      "availableAssets": {
+        "uvGuide": false,
+        "decal": false,
+        "shell": false,
+        "logos": false
+      },
+      "mapCompleteness": {
+        "found": 0,
+        "total": 6,
+        "missing": [
+          "uvGuide",
+          "decal",
+          "shell",
+          "logos",
+          "template",
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_nissangtpzxt.json"
+    },
+    {
+      "carId": "custom_pontiac_grand_prix_1987",
+      "displayName": "Pontiac Grand Prix 1987",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_pontiac_grand_prix_1987.json"
+    },
+    {
+      "carId": "custom_pontiac_solstice",
+      "displayName": "Pontiac Solstice",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_pontiac_solstice.json"
+    },
+    {
+      "carId": "custom_porsche_911_rsr",
+      "displayName": "Porsche 911 Rsr",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_porsche_911_rsr.json"
+    },
+    {
+      "carId": "custom_porsche_mission_r",
+      "displayName": "Porsche Mission R",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_porsche_mission_r.json"
+    },
+    {
+      "carId": "custom_pro2_stadium_truck",
+      "displayName": "Pro2 Stadium Truck",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_pro2_stadium_truck.json"
+    },
+    {
+      "carId": "custom_pro4_stadium_truck",
+      "displayName": "Pro4 Stadium Truck",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_pro4_stadium_truck.json"
+    },
+    {
+      "carId": "custom_racer",
+      "displayName": "Racer",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_racer.json"
+    },
+    {
+      "carId": "custom_radical_sr10",
+      "displayName": "Radical Sr10",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_radical_sr10.json"
+    },
+    {
+      "carId": "custom_radical_sr8",
+      "displayName": "Radical Sr8",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 5,
+        "total": 6,
+        "missing": [
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_radical_sr8.json"
+    },
+    {
+      "carId": "custom_ram_2026",
+      "displayName": "Ram 2026",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_ram_2026.json"
+    },
+    {
+      "carId": "custom_ray_ff1600",
+      "displayName": "Ray Ff1600",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_ray_ff1600.json"
+    },
+    {
+      "carId": "custom_raygr22",
+      "displayName": "Raygr22",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "class-fallback",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": true,
+      "availableAssets": {
+        "uvGuide": false,
+        "decal": false,
+        "shell": false,
+        "logos": false
+      },
+      "mapCompleteness": {
+        "found": 0,
+        "total": 6,
+        "missing": [
+          "uvGuide",
+          "decal",
+          "shell",
+          "logos",
+          "template",
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_raygr22.json"
+    },
+    {
+      "carId": "custom_renault_clio",
+      "displayName": "Renault Clio",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 5,
+        "total": 6,
+        "missing": [
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_renault_clio.json"
+    },
+    {
+      "carId": "custom_riley_daytona_prototype",
+      "displayName": "Riley Daytona Prototype",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_riley_daytona_prototype.json"
+    },
+    {
+      "carId": "custom_ruf_rt12r",
+      "displayName": "Ruf Rt12r",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 5,
+        "total": 6,
+        "missing": [
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_ruf_rt12r.json"
+    },
+    {
+      "carId": "custom_silvercrown",
+      "displayName": "Silvercrown",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_silvercrown.json"
+    },
+    {
+      "carId": "custom_sk_modified",
+      "displayName": "Sk Modified",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 5,
+        "total": 6,
+        "missing": [
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_sk_modified.json"
+    },
+    {
+      "carId": "custom_specracer",
+      "displayName": "Specracer",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "class-fallback",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": true,
+      "availableAssets": {
+        "uvGuide": false,
+        "decal": false,
+        "shell": false,
+        "logos": false
+      },
+      "mapCompleteness": {
+        "found": 0,
+        "total": 6,
+        "missing": [
+          "uvGuide",
+          "decal",
+          "shell",
+          "logos",
+          "template",
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_specracer.json"
+    },
+    {
+      "carId": "custom_sprint_car",
+      "displayName": "Sprint Car",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_sprint_car.json"
+    },
+    {
+      "carId": "custom_srx",
+      "displayName": "Srx",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_srx.json"
+    },
+    {
+      "carId": "custom_stock_car_pro_chevy_cruze",
+      "displayName": "Stock Car Pro Chevy Cruze",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_stock_car_pro_chevy_cruze.json"
+    },
+    {
+      "carId": "custom_stock_car_pro_toyota_corolla",
+      "displayName": "Stock Car Pro Toyota Corolla",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_stock_car_pro_toyota_corolla.json"
+    },
+    {
+      "carId": "custom_stockcars_fordmustang2022",
+      "displayName": "Stockcars Fordmustang2022",
+      "class": "GT3",
+      "resolution": 2048,
+      "source": "class-fallback",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": true,
+      "availableAssets": {
+        "uvGuide": false,
+        "decal": false,
+        "shell": false,
+        "logos": false
+      },
+      "mapCompleteness": {
+        "found": 0,
+        "total": 6,
+        "missing": [
+          "uvGuide",
+          "decal",
+          "shell",
+          "logos",
+          "template",
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_stockcars_fordmustang2022.json"
+    },
+    {
+      "carId": "custom_stockcars_fordtaurus03",
+      "displayName": "Stockcars Fordtaurus03",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "class-fallback",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": true,
+      "availableAssets": {
+        "uvGuide": false,
+        "decal": false,
+        "shell": false,
+        "logos": false
+      },
+      "mapCompleteness": {
+        "found": 0,
+        "total": 6,
+        "missing": [
+          "uvGuide",
+          "decal",
+          "shell",
+          "logos",
+          "template",
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_stockcars_fordtaurus03.json"
+    },
+    {
+      "carId": "custom_stockcars_impala",
+      "displayName": "Stockcars Impala",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "class-fallback",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": true,
+      "availableAssets": {
+        "uvGuide": false,
+        "decal": false,
+        "shell": false,
+        "logos": false
+      },
+      "mapCompleteness": {
+        "found": 0,
+        "total": 6,
+        "missing": [
+          "uvGuide",
+          "decal",
+          "shell",
+          "logos",
+          "template",
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_stockcars_impala.json"
+    },
+    {
+      "carId": "custom_stockcars2_chevy_cot",
+      "displayName": "Stockcars2 Chevy Cot",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "class-fallback",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": true,
+      "availableAssets": {
+        "uvGuide": false,
+        "decal": false,
+        "shell": false,
+        "logos": false
+      },
+      "mapCompleteness": {
+        "found": 0,
+        "total": 6,
+        "missing": [
+          "uvGuide",
+          "decal",
+          "shell",
+          "logos",
+          "template",
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_stockcars2_chevy_cot.json"
+    },
+    {
+      "carId": "custom_street_stock",
+      "displayName": "Street Stock",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_street_stock.json"
+    },
+    {
+      "carId": "custom_street_stock_casino",
+      "displayName": "Street Stock Casino",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_street_stock_casino.json"
+    },
+    {
+      "carId": "custom_street_stock_eagle",
+      "displayName": "Street Stock Eagle",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_street_stock_eagle.json"
+    },
+    {
+      "carId": "custom_streetstock",
+      "displayName": "Streetstock",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "class-fallback",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": true,
+      "availableAssets": {
+        "uvGuide": false,
+        "decal": false,
+        "shell": false,
+        "logos": false
+      },
+      "mapCompleteness": {
+        "found": 0,
+        "total": 6,
+        "missing": [
+          "uvGuide",
+          "decal",
+          "shell",
+          "logos",
+          "template",
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_streetstock.json"
+    },
+    {
+      "carId": "custom_subaru_wrx_sti",
+      "displayName": "Subaru Wrx Sti",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 5,
+        "total": 6,
+        "missing": [
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_subaru_wrx_sti.json"
+    },
+    {
+      "carId": "custom_super_formula_lights_sf23",
+      "displayName": "Super Formula Lights Sf23",
+      "class": "Fórmula",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_super_formula_lights_sf23.json"
+    },
+    {
+      "carId": "custom_super_formula_sf23_honda",
+      "displayName": "Super Formula Sf23 Honda",
+      "class": "Fórmula",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_super_formula_sf23_honda.json"
+    },
+    {
+      "carId": "custom_super_formula_sf23_toyota",
+      "displayName": "Super Formula Sf23 Toyota",
+      "class": "Fórmula",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_super_formula_sf23_toyota.json"
+    },
+    {
+      "carId": "custom_super_late_model",
+      "displayName": "Super Late Model",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_super_late_model.json"
+    },
+    {
+      "carId": "custom_supercars_chevy_camaro_gen_3",
+      "displayName": "Supercars Chevy Camaro Gen 3",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_supercars_chevy_camaro_gen_3.json"
+    },
+    {
+      "carId": "custom_supercars_ford_mustang_gen_3",
+      "displayName": "Supercars Ford Mustang Gen 3",
+      "class": "GT3",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_supercars_ford_mustang_gen_3.json"
+    },
+    {
+      "carId": "custom_supercars_ford_mustang_gt",
+      "displayName": "Supercars Ford Mustang Gt",
+      "class": "GT3",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 5,
+        "total": 6,
+        "missing": [
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_supercars_ford_mustang_gt.json"
+    },
+    {
+      "carId": "custom_supercars_holden_zb_commodore",
+      "displayName": "Supercars Holden Zb Commodore",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_supercars_holden_zb_commodore.json"
+    },
+    {
+      "carId": "custom_superformulalights324",
+      "displayName": "Superformulalights324",
+      "class": "Fórmula",
+      "resolution": 2048,
+      "source": "class-fallback",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": true,
+      "availableAssets": {
+        "uvGuide": false,
+        "decal": false,
+        "shell": false,
+        "logos": false
+      },
+      "mapCompleteness": {
+        "found": 0,
+        "total": 6,
+        "missing": [
+          "uvGuide",
+          "decal",
+          "shell",
+          "logos",
+          "template",
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_superformulalights324.json"
+    },
+    {
+      "carId": "custom_superformulasf23_honda",
+      "displayName": "Superformulasf23 Honda",
+      "class": "Fórmula",
+      "resolution": 2048,
+      "source": "class-fallback",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": true,
+      "availableAssets": {
+        "uvGuide": false,
+        "decal": false,
+        "shell": false,
+        "logos": false
+      },
+      "mapCompleteness": {
+        "found": 0,
+        "total": 6,
+        "missing": [
+          "uvGuide",
+          "decal",
+          "shell",
+          "logos",
+          "template",
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_superformulasf23_honda.json"
+    },
+    {
+      "carId": "custom_superformulasf23_toyota",
+      "displayName": "Superformulasf23 Toyota",
+      "class": "Fórmula",
+      "resolution": 2048,
+      "source": "class-fallback",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": true,
+      "availableAssets": {
+        "uvGuide": false,
+        "decal": false,
+        "shell": false,
+        "logos": false
+      },
+      "mapCompleteness": {
+        "found": 0,
+        "total": 6,
+        "missing": [
+          "uvGuide",
+          "decal",
+          "shell",
+          "logos",
+          "template",
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_superformulasf23_toyota.json"
+    },
+    {
+      "carId": "custom_toyota_camry_class_b",
+      "displayName": "Toyota Camry Class B",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_toyota_camry_class_b.json"
+    },
+    {
+      "carId": "custom_toyota_camry_gen_6",
+      "displayName": "Toyota Camry Gen 6",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_toyota_camry_gen_6.json"
+    },
+    {
+      "carId": "custom_toyota_camry_nextgen",
+      "displayName": "Toyota Camry Nextgen",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_toyota_camry_nextgen.json"
+    },
+    {
+      "carId": "custom_toyota_gr86",
+      "displayName": "Toyota Gr86",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_toyota_gr86.json"
+    },
+    {
+      "carId": "custom_toyota_supra_class_b",
+      "displayName": "Toyota Supra Class B",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_toyota_supra_class_b.json"
+    },
+    {
+      "carId": "custom_toyota_tundra_truck_2015",
+      "displayName": "Toyota Tundra Truck 2015",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_toyota_tundra_truck_2015.json"
+    },
+    {
+      "carId": "custom_toyota_tundra_truck_2022",
+      "displayName": "Toyota Tundra Truck 2022",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_toyota_tundra_truck_2022.json"
+    },
+    {
+      "carId": "custom_toyotagr86",
+      "displayName": "Toyotagr86",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "class-fallback",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": true,
+      "availableAssets": {
+        "uvGuide": false,
+        "decal": false,
+        "shell": false,
+        "logos": false
+      },
+      "mapCompleteness": {
+        "found": 0,
+        "total": 6,
+        "missing": [
+          "uvGuide",
+          "decal",
+          "shell",
+          "logos",
+          "template",
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_toyotagr86.json"
+    },
+    {
+      "carId": "custom_trucks_silverado",
+      "displayName": "Trucks Silverado",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "class-fallback",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": true,
+      "availableAssets": {
+        "uvGuide": false,
+        "decal": false,
+        "shell": false,
+        "logos": false
+      },
+      "mapCompleteness": {
+        "found": 0,
+        "total": 6,
+        "missing": [
+          "uvGuide",
+          "decal",
+          "shell",
+          "logos",
+          "template",
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_trucks_silverado.json"
+    },
+    {
+      "carId": "custom_usf_2000_usf17",
+      "displayName": "Usf 2000 Usf17",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_usf_2000_usf17.json"
+    },
+    {
+      "carId": "custom_vw_beetle_grc",
+      "displayName": "Vw Beetle Grc",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 5,
+        "total": 6,
+        "missing": [
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_vw_beetle_grc.json"
+    },
+    {
+      "carId": "custom_vw_jetta_tdi",
+      "displayName": "Vw Jetta Tdi",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/custom_vw_jetta_tdi.json"
+    },
+    {
+      "carId": "custom_vwbeetlegrc",
+      "displayName": "Vwbeetlegrc",
+      "class": "Custom",
+      "resolution": 2048,
+      "source": "class-fallback",
+      "hasDynamicSimNumberPlates": false,
+      "needsUvCalibration": true,
+      "availableAssets": {
+        "uvGuide": false,
+        "decal": false,
+        "shell": false,
+        "logos": false
+      },
+      "mapCompleteness": {
+        "found": 0,
+        "total": 6,
+        "missing": [
+          "uvGuide",
+          "decal",
+          "shell",
+          "logos",
+          "template",
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/custom_vwbeetlegrc.json"
+    },
+    {
+      "carId": "dallara_f3",
+      "displayName": "Dallara F3",
+      "class": "Fórmula",
+      "resolution": 2048,
+      "source": "class-fallback",
+      "hasDynamicSimNumberPlates": true,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": false,
+        "decal": false,
+        "shell": false,
+        "logos": false
+      },
+      "mapCompleteness": {
+        "found": 0,
+        "total": 6,
+        "missing": [
+          "uvGuide",
+          "decal",
+          "shell",
+          "logos",
+          "template",
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/dallara_f3.json"
+    },
+    {
+      "carId": "ferrari_296_challenge",
+      "displayName": "Ferrari 296 Challenge",
+      "class": "Cup",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": true,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/ferrari_296_challenge.json"
+    },
+    {
+      "carId": "ferrari_296_gt3",
+      "displayName": "Ferrari 296 GT3",
+      "class": "GT3",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": true,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/ferrari_296_gt3.json"
+    },
+    {
+      "carId": "ferrari_499p",
+      "displayName": "Ferrari 499P",
+      "class": "GTP",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": true,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/ferrari_499p.json"
+    },
+    {
+      "carId": "ford_mustang_gt3",
+      "displayName": "Ford Mustang GT3",
+      "class": "GT3",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": true,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/ford_mustang_gt3.json"
+    },
+    {
+      "carId": "ford_mustang_gt4",
+      "displayName": "Ford Mustang GT4",
+      "class": "GT4",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": true,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/ford_mustang_gt4.json"
+    },
+    {
+      "carId": "formula_ir04",
+      "displayName": "FIA F4 (Formula iR-04)",
+      "class": "Fórmula",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": true,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/formula_ir04.json"
+    },
+    {
+      "carId": "lamborghini_huracan_gt3_evo",
+      "displayName": "Lamborghini Huracán GT3 EVO",
+      "class": "GT3",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": true,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/lamborghini_huracan_gt3_evo.json"
+    },
+    {
+      "carId": "lamborghini_temerario_gt3",
+      "displayName": "Lamborghini Temerario GT3",
+      "class": "GT3",
+      "resolution": 2048,
+      "source": "class-fallback",
+      "hasDynamicSimNumberPlates": true,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": false,
+        "decal": false,
+        "shell": false,
+        "logos": false
+      },
+      "mapCompleteness": {
+        "found": 0,
+        "total": 6,
+        "missing": [
+          "uvGuide",
+          "decal",
+          "shell",
+          "logos",
+          "template",
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/lamborghini_temerario_gt3.json"
+    },
+    {
+      "carId": "mclaren_570s_gt4",
+      "displayName": "McLaren 570S GT4",
+      "class": "GT4",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": true,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/mclaren_570s_gt4.json"
+    },
+    {
+      "carId": "mclaren_720s_gt3_evo",
+      "displayName": "McLaren 720S GT3 EVO",
+      "class": "GT3",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": true,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/mclaren_720s_gt3_evo.json"
+    },
+    {
+      "carId": "mercedes_amg_gt3_2020",
+      "displayName": "Mercedes-AMG GT3 (2020)",
+      "class": "GT3",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": true,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/mercedes_amg_gt3_2020.json"
+    },
+    {
+      "carId": "porsche_718_cayman_gt4",
+      "displayName": "Porsche 718 Cayman GT4 Clubsport",
+      "class": "GT4",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": true,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/porsche_718_cayman_gt4.json"
+    },
+    {
+      "carId": "porsche_911_cup_992_2",
+      "displayName": "Porsche 911 Cup (992.2)",
+      "class": "Cup",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": true,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/porsche_911_cup_992_2.json"
+    },
+    {
+      "carId": "porsche_911_gt3_cup_992_1",
+      "displayName": "Porsche 911 GT3 Cup (992.1)",
+      "class": "Cup",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": true,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/porsche_911_gt3_cup_992_1.json"
+    },
+    {
+      "carId": "porsche_911_gt3_r",
+      "displayName": "Porsche 911 GT3 R (992)",
+      "class": "GT3",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": true,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/porsche_911_gt3_r.json"
+    },
+    {
+      "carId": "porsche_919_lmp1",
+      "displayName": "Porsche 919 Hybrid (LMP1)",
+      "class": "GTP",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": true,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 6,
+        "total": 6,
+        "missing": []
+      },
+      "url": "/assets/uv-zones/porsche_919_lmp1.json"
+    },
+    {
+      "carId": "porsche_963_gtp",
+      "displayName": "Porsche 963 GTP",
+      "class": "GTP",
+      "resolution": 2048,
+      "source": "extracted",
+      "hasDynamicSimNumberPlates": true,
+      "needsUvCalibration": false,
+      "availableAssets": {
+        "uvGuide": true,
+        "decal": true,
+        "shell": true,
+        "logos": true
+      },
+      "mapCompleteness": {
+        "found": 5,
+        "total": 6,
+        "missing": [
+          "numberPlates"
+        ]
+      },
+      "url": "/assets/uv-zones/porsche_963_gtp.json"
+    }
+  ]
+}

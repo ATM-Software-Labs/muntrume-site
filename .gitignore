@@ -35,7 +35,7 @@ desktop/target/
 desktop/src-tauri/target/
 desktop/src-tauri/gen/
 assets/data/cars/
-worker/
+/worker/
 functions/
 wrangler.toml
 wrangler.jsonc
