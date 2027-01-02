@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none">
-  <!-- Outer Swept Apex Wing M -->
-  <path d="M24 202 L68 58 H100 L128 122 L156 58 H188 L232 202 H198 L168 100 L138 168 H118 L88 100 L58 202 Z" fill="#FFFFFF"/>
-  <!-- Inner Precision Telemetry Apex Chevron -->
-  <path d="M84 202 L128 132 L172 202 H146 L128 170 L110 202 Z" fill="#10B981"/>
-  <!-- Signature Apex Dot -->
-  <circle cx="128" cy="40" r="12" fill="#00F2A1"/>
-</svg>

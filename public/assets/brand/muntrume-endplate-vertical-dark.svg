@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 600" width="220" height="600" fill="none">
   <!-- Top M-Dot Mark -->
-  <circle cx="110" cy="40" r="9.5" fill="#00F2A1"/>
+  <circle cx="110" cy="40" r="9.5" fill="#10B981"/>
   <path d="M46 146 V58 H68 L110 112 L152 58 H174 V146 H152 V90 L110 142 L68 90 V146 Z" fill="#FFFFFF"/>
   <!-- Slanted Aero Divider Bars -->
   <polygon points="48,166 174,166 168,176 42,176" fill="#10B981"/>

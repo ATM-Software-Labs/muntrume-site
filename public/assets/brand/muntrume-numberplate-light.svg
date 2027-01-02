@@ -17,7 +17,7 @@
     <path d="M44 166 V148 H62 M556 166 V148 H538 M44 358 V376 H62 M556 358 V376 H538" stroke="#CBD5E1" stroke-width="3" stroke-linecap="square"/>
     <!-- Footer Strip -->
     <rect x="16" y="388" width="568" height="36" fill="#F1F5F9"/>
-    <text x="300" y="411" text-anchor="middle" fill="#090D12" font-family="ui-monospace, Consolas, monospace" font-weight="800" font-size="13" letter-spacing="4">MMT · GT3 · GT4 · ENDURANCE</text>
+    <text x="300" y="411" text-anchor="middle" fill="#334155" font-family="ui-monospace, Consolas, monospace" font-weight="700" font-size="13" letter-spacing="5">MUNTRUME · MMT</text>
   </g>
   <rect x="16" y="16" width="568" height="408" rx="18" stroke="#090D12" stroke-width="5"/>
 </svg>
